@@ -82,6 +82,8 @@ fn the_log_is_read_as_holds_each_ended_by_its_release_or_the_next_handout() {
     let one = clone_with(&d, "one", &rows);
     // a second clone's own log, and the first named again (a worktree's base): each log read once
     let two = clone_with(&d, "two", &[row("11:00", "take", "/c/z", "451 T6")]);
+    // the checkout a report reads is of the develop branch layout: its registry names the coordinator's tree (476 T85)
+    crate::layout_world::coordinator_of(&two);
     let hold = |from: &str, until: Option<&str>, tree: &str, feature: &str, tasks: &[&str]| Hold {
         from: secs(from),
         until: until.map_or(f64::INFINITY, secs),

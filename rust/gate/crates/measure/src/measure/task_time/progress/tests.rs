@@ -186,6 +186,8 @@ fn world() -> l7r_shared::tempdir::TempDir {
     );
     let usage = json!({"type": "assistant", "message": {"role": "assistant", "usage": {"input_tokens": 1000, "cache_read_input_tokens": 200_000, "cache_creation_input_tokens": 9000}}});
     put(&d, "home/p/s/subagents/agent-aaaaaaaa1.jsonl", &[usage]);
+    // the develop branch layout's world: the registry names the coordinator's tree (476 T85)
+    crate::layout_world::coordinator_of(&d.join("root"));
     d
 }
 
@@ -332,6 +334,7 @@ fn a_resumed_builder_runs_its_stopped_time_no_turn_and_a_model_turn_is_a_row() {
         "started sid1 p1-write.md\nALL DONE\n",
     )
     .unwrap();
+    crate::layout_world::coordinator_of(&d.join("root"));
     let v = view(
         &d.join("root"),
         &d.join("home"),
@@ -493,6 +496,7 @@ fn gaps() -> l7r_shared::tempdir::TempDir {
     );
     // a run log with no brief started yet
     put(&d, "root/.git/page-sessions/run-empty.log", &[]);
+    crate::layout_world::coordinator_of(&d.join("root"));
     d
 }
 
@@ -554,6 +558,7 @@ fn a_foreground_landing_whose_end_line_is_written_is_named_by_its_run() {
 fn nothing_running_and_a_stop_that_names_no_list() {
     let d = crate::checks::scratch("task-progress-none");
     std::fs::create_dir_all(d.join("root/.git")).unwrap();
+    crate::layout_world::coordinator_of(&d.join("root"));
     let v = seen(&d);
     assert!(v.blocks.is_empty() && v.landings.is_empty());
     let text = render::render(&v);
@@ -581,6 +586,7 @@ fn with_no_read_back_given_the_lines_are_read_from_the_earliest_held_tree() {
         {"tree": "/c/h1", "feature": "451", "tasks": ["T1"], "since": "2026-11-26T17:00:00Z"},
         {"tree": "/c/f1", "feature": "", "tasks": [], "since": "2026-11-26T15:00:00Z"}]});
     std::fs::write(d.join("root/.git/builder-pool.json"), pool.to_string()).unwrap();
+    crate::layout_world::coordinator_of(&d.join("root"));
     let now = ts(&at("30:00")).unwrap();
     let v = view(&d.join("root"), &d.join("home"), now, None).unwrap();
     assert_eq!(v.span, (ts("2026-11-26T17:00:00Z").unwrap(), now));

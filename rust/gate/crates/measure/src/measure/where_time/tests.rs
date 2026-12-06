@@ -595,6 +595,7 @@ fn the_columns_book_make_runs_compile_and_until() {
     ];
     let log: String = lines.iter().map(|l| l.to_string() + "\n").collect();
     put(&d, ".git/l7r-events/901-s.jsonl", &log);
+    crate::layout_world::coordinator_of(&d);
     let queued = json!({"type": "queue-operation", "operation": "enqueue", "timestamp": at("08:09:00"), "content": "<task-notification>\n<task-id>b2</task-id>\n<tool-use-id>toolu_m2</tool-use-id>\n<status>completed</status>\n</task-notification>"});
     put(&d, "home/-proj/s.jsonl", &format!("{queued}\n"));
     let stop = json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "toolu_k1", "name": "TaskStop", "input": {"task_id": "b7"}}]}});
@@ -764,6 +765,7 @@ fn a_pool_tree_s_phase_is_tied_to_its_holder_s_run() {
     ];
     let log: String = lines.iter().map(|l| l.to_string() + "\n").collect();
     put(&d, ".git/l7r-events/901-s.jsonl", &log);
+    crate::layout_world::coordinator_of(&d);
     let root = d.display().to_string();
     let r = cli(&args(&["901", "--root", &root]), &d.join("home"));
     assert_eq!(r.code, 0, "{}", r.stderr);

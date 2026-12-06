@@ -32,6 +32,7 @@ fn shells(tag: &str, extra: &[Value], queued: Option<&str>) -> l7r_shared::tempd
     ];
     lines.extend_from_slice(extra);
     put(&d, "root/.git/l7r-events/451-x.jsonl", &lines);
+    crate::layout_world::coordinator_of(&d.join("root"));
     if let Some(t) = queued {
         let note = json!({"type": "attachment", "agentId": "xxxxxxxx1", "timestamp": at(t), "attachment": {"type": "queued_command",
             "timestamp": at(t), "prompt": "<task-notification>\n<task-id>bgx</task-id>\n<tool-use-id>toolu_bg</tool-use-id>\n</task-notification>"}});

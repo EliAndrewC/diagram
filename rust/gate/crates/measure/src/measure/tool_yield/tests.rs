@@ -96,6 +96,8 @@ pub fn repo(r: &Path) {
     );
     put(r, "guard-log/20260103T000000-a.json", "[1]");
     put(r, "guard-log/20260104T000000-a.json", "{}");
+    // the develop branch layout's checkout: the registry names the coordinator's tree (476 T85)
+    crate::layout_world::coordinator_of(r);
 }
 
 #[test]

@@ -66,6 +66,8 @@ fn at(hms: &str) -> String {
 pub fn tree(tag: &str) -> TempDir {
     let d = crate::checks::scratch(tag);
     git(&d, "2026-11-01T08:00:00Z", &["init", "-q"]);
+    // the develop branch layout's checkout: the registry names the coordinator's tree (476 T85)
+    crate::layout_world::coordinator_of(&d);
     let s = "specs/901-s";
     put(&d, &format!("{s}/spec.md"), "- Round 1 (2026-11-01): CHANGES REQUIRED - x\n- spec-fidelity, Mode 2, round 2 (2026-11-01): FAITHFUL. ok\n");
     put(&d, &format!("{s}/tasks.md"), "- [ ] T01\n- [ ] T02\n");

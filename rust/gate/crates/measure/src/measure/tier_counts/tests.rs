@@ -412,6 +412,7 @@ fn the_command_reads_the_common_directory_and_refuses_a_bad_window() {
     assert_eq!(ask(&["--since", "1h"]).code, 0);
     // an event log the reader cannot read: the cross-blocking cell says why, and the report still prints
     std::fs::create_dir_all(dir.join(".git/l7r-events/unreadable.jsonl")).unwrap();
+    crate::layout_world::coordinator_of(&dir);
     let r = ask(&["--common", &there, "--since", "2h"]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     let why = "| tasks that waited on a landing | - | not read (";
