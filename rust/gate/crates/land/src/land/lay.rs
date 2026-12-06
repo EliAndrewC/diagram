@@ -46,7 +46,8 @@ pub fn lay(
     Ok(inserted(onto, base, changed))
 }
 
-/// `onto` with the lines `changed` inserts into `base` put beside the line each run was inserted before, or at its end; None where
+/// `onto` with the lines `changed` inserts into `base` put beside the line each run was inserted before, or at its end, less the lines
+/// `onto` already holds ([`fresh`]); None where
 /// `changed` does more than insert, an anchor is not found exactly once, or `onto` has no final newline to append after.
 fn inserted(onto: &str, base: &str, changed: &str) -> Option<String> {
     let base: Vec<&str> = base.split_inclusive('\n').collect();
@@ -76,9 +77,45 @@ fn inserted(onto: &str, base: &str, changed: &str) -> Option<String> {
                 found.next().is_none().then_some(first)?
             }
         };
-        out.splice(place..place, run.iter().copied());
+        let run = fresh(run, &out, &base);
+        out.splice(place..place, run);
     }
     Some(out.concat())
+}
+
+/// `run` without the lines `onto` already holds (468 T267; lane-217's 470 T138 and lane-225's 470 T168, 2026-12-05 and -06: the
+/// session committed the carry's first box before the carry committed both, and the box stood twice): a task's line - its box or
+/// its plan heading, [`names_task`] - new to `base` and found once in `onto` is already laid, with the run's lines beside it that
+/// stand beside it there in the same order. Only a task's line seeds it: a blank line or a table's rule found once is no filing.
+fn fresh<'a>(run: &[&'a str], onto: &[&str], base: &[&str]) -> Vec<&'a str> {
+    let mut keep = vec![true; run.len()];
+    for s in 0..run.len() {
+        let mut found = (0..onto.len()).filter(|&i| onto[i] == run[s]);
+        let new = keep[s] && names_task(run[s]) && !base.contains(&run[s]);
+        let (Some(p), None, true) = (found.next(), found.next(), new) else {
+            continue;
+        };
+        let back = (1..=s.min(p))
+            .take_while(|&b| keep[s - b] && run[s - b] == onto[p - b])
+            .count();
+        let ahead = (s..run.len())
+            .zip(p..onto.len())
+            .take_while(|&(r, o)| keep[r] && run[r] == onto[o])
+            .count();
+        keep[s - back..s + ahead].fill(false);
+    }
+    run.iter()
+        .zip(keep)
+        .filter(|(_, k)| *k)
+        .map(|(l, _)| *l)
+        .collect()
+}
+
+/// A line that opens with a task's id, `T<digits>`, after a box's or a heading's marks (`- [ ] T168 ...`, `### T168 (...)`).
+fn names_task(line: &str) -> bool {
+    let rest = line.trim_start_matches(['#', '-', ' ', '[', ']']);
+    rest.strip_prefix('T')
+        .is_some_and(|n| n.starts_with(|c: char| c.is_ascii_digit()))
 }
 
 #[cfg(test)]

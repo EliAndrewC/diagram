@@ -49,3 +49,30 @@ fn an_insertion_lays_only_beside_a_line_found_once_after_a_final_newline() {
     // no final newline to append after
     assert_eq!(inserted("a", "a\n", "a\nb\n"), None);
 }
+
+#[test]
+fn lines_the_other_text_already_inserted_at_the_place_are_not_inserted_twice() {
+    // lane-225 (470 T168) and lane-217 (470 T138): the session committed the carry's first box, then the carry laid both of its
+    // boxes onto that HEAD - merge-file's conflict, and the first box stood twice
+    let base = "- [ ] T166\n      research: rendering\n- [ ] GM review\n";
+    let head = "- [ ] T166\n      research: rendering\n- [ ] T168 f293\n      research: rendering\n- [ ] GM review\n";
+    let changed = "- [ ] T166\n      research: rendering\n- [ ] T168 f293\n      research: rendering\n- [ ] T169 f294\n      research: rendering\n- [ ] GM review\n";
+    let laid = lay(&scratch("lay-twice"), head, base, changed).unwrap();
+    assert_eq!(laid.as_deref(), Some(changed));
+    // the plan's stubs at its end, each its blank line, heading, body and two blank lines, as plan.md held them
+    let head = "# P\n\n\n\n### T168 (why)\n- a\n\n\n";
+    let changed = format!("{head}\n### T169 (why)\n- a\n\n\n");
+    let laid = lay(&scratch("lay-twice"), head, "# P\n\n\n", &changed).unwrap();
+    assert_eq!(laid, Some(changed));
+    // the other writer's own box between: only what is new is put, before the GM's line
+    let laid = inserted(
+        "- [ ] T1\n- [ ] T8 f1\n  r\n- [ ] S9\n  r\n- [ ] GM\n",
+        "- [ ] T1\n- [ ] GM\n",
+        "- [ ] T1\n- [ ] T8 f1\n  r\n- [ ] T9 f2\n  r\n- [ ] GM\n",
+    );
+    let want = "- [ ] T1\n- [ ] T8 f1\n  r\n- [ ] S9\n  r\n- [ ] T9 f2\n  r\n- [ ] GM\n";
+    assert_eq!(laid.as_deref(), Some(want));
+    // a line the base holds before the place is not counted as already inserted
+    let laid = inserted("a\nr\ng\n", "a\nr\ng\n", "a\nr\nr\nx\ng\n");
+    assert_eq!(laid.as_deref(), Some("a\nr\nr\nx\ng\n"));
+}
