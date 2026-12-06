@@ -399,7 +399,7 @@ fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
         "builders takes a whole number of builders, at least 1, not \"0\""
     );
     assert_eq!(k.takes("5"), Ok(()));
-    let (t, common) = recorded("tiers-builders", &json!({"builders": {"state": "5"}}));
+    let (t, _common) = recorded("tiers-builders", &json!({"builders": {"state": "5"}}));
     assert_eq!(builders_at(t.path()), Some(5));
     assert_eq!(builders_at(&t.path().join("dev")), Some(5));
     assert_eq!(builders_at(&t.checkout.join(".worktrees/b1")), Some(5));
