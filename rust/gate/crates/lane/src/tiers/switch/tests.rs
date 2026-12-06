@@ -1,5 +1,9 @@
 //! The switch on a real repository (464 T05): every ground refused together, nothing written; a record part-way met as it
-//! stands; both directions, each knob's line on the lane's log in the order set; a log that cannot be written said, exit 1.
+//! stands; both directions, each knob's line on the lane's log in the order set; a log that cannot be written said, exit 1. Every
+//! world in the develop branch layout (476 T38, step 11's unit R-T13): the main checkout holding the common directory, the
+//! coordinator's tree under its `.worktrees/` named in the registry, where the switch is run and its record written.
+
+use std::path::PathBuf;
 
 use l7r_gate_core::ci::fixtures::{commit, git, repo};
 use l7r_shared::builder_pool::{self, Tree, CHECK, LANE};
@@ -26,8 +30,9 @@ fn reserved(dir: &std::path::Path, holder: &str) -> Tree {
     }
 }
 
-/// A clone with both branches at origin/main and both tool trees in the pool: every ground of D24 standing.
-fn ready(tag: &str) -> l7r_shared::tempdir::TempDir {
+/// A repository with both branches at origin/main and both tool trees in the pool: every ground of D24 standing; with the
+/// coordinator's tree it is set from.
+fn ready(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let dir = repo(tag);
     git(dir.path(), &["config", "user.name", "Tester"]);
     for b in ["staging", "develop"] {
@@ -39,7 +44,8 @@ fn ready(tag: &str) -> l7r_shared::tempdir::TempDir {
     let common = dir.path().join(".git");
     let trees = [reserved(dir.path(), CHECK), reserved(dir.path(), LANE)];
     builder_pool::write(&common, &trees).unwrap();
-    dir
+    let coordinator = crate::layout_world::coordinator_tree(dir.path());
+    (dir, coordinator)
 }
 
 fn knobs(common: &std::path::Path) -> Vec<(String, String)> {
@@ -59,6 +65,7 @@ fn knobs(common: &std::path::Path) -> Vec<(String, String)> {
 fn every_ground_that_does_not_stand_is_named_at_once_and_nothing_is_written() {
     let dir = repo("switch-grounds");
     let common = dir.path().join(".git");
+    let coordinator = crate::layout_world::coordinator_tree(dir.path());
     lane_hold::write(
         &common,
         &Hold {
@@ -68,7 +75,7 @@ fn every_ground_that_does_not_stand_is_named_at_once_and_nothing_is_written() {
         },
     )
     .unwrap();
-    let said = super::staged(&common, dir.path(), "go", NOW);
+    let said = super::staged(&common, &coordinator, "go", NOW);
     assert_eq!(said.code, 2);
     let e = &said.stderr;
     assert!(e.starts_with("tiers: refused - nothing written: the switch to staged waits on 5 grounds (461 plan D24):\n"), "{e}");
@@ -79,9 +86,10 @@ fn every_ground_that_does_not_stand_is_named_at_once_and_nothing_is_written() {
     let held = "by S: by hand), so its runner cannot start - make lane-release";
     assert!(e.contains(held), "{e}");
     assert!(!dir.path().join("dev/switches.json").exists());
+    assert!(!coordinator.join("dev/switches.json").exists());
     assert!(knobs(&common).is_empty());
-    // no reason, and a tree that is not the clone: refused before the grounds are read
-    let none = super::staged(&common, dir.path(), " ", NOW);
+    // no reason, and a tree that is not the coordinator's: refused before the grounds are read
+    let none = super::staged(&common, &coordinator, " ", NOW);
     assert!(
         none.stderr.contains("a reason is required"),
         "{}",
@@ -98,14 +106,14 @@ fn every_ground_that_does_not_stand_is_named_at_once_and_nothing_is_written() {
 
 #[test]
 fn branches_behind_main_and_no_main_are_refused_with_their_fixes() {
-    let dir = ready("switch-behind");
+    let (dir, coordinator) = ready("switch-behind");
     let common = dir.path().join(".git");
     commit(dir.path(), "a.txt", "a\n");
     git(
         dir.path(),
         &["update-ref", "refs/remotes/origin/main", "HEAD"],
     );
-    let said = super::staged(&common, dir.path(), "go", NOW);
+    let said = super::staged(&common, &coordinator, "go", NOW);
     assert_eq!(said.code, 2);
     assert!(
         said.stderr.contains("waits on 2 grounds"),
@@ -123,7 +131,7 @@ fn branches_behind_main_and_no_main_are_refused_with_their_fixes() {
         dir.path(),
         &["update-ref", "-d", "refs/remotes/origin/main"],
     );
-    let said = super::staged(&common, dir.path(), "go", NOW);
+    let said = super::staged(&common, &coordinator, "go", NOW);
     assert!(
         said.stderr.contains("waits on 1 ground (461"),
         "{}",
@@ -139,9 +147,9 @@ fn branches_behind_main_and_no_main_are_refused_with_their_fixes() {
 
 #[test]
 fn a_record_part_way_sets_only_the_other_knob_and_the_way_back_sets_both_in_order() {
-    let dir = ready("switch-part-way");
+    let (dir, coordinator) = ready("switch-part-way");
     let common = dir.path().join(".git");
-    let clone = dir.path();
+    let clone = coordinator.as_path();
     let by = tiers::By {
         why: "by hand",
         who: "GM",
@@ -210,9 +218,9 @@ fn a_record_part_way_sets_only_the_other_knob_and_the_way_back_sets_both_in_orde
 #[test]
 fn from_the_defaults_both_are_set_through_the_command_line_and_a_log_that_cannot_be_written_is_exit_1(
 ) {
-    let dir = ready("switch-both");
+    let (dir, coordinator) = ready("switch-both");
     let common = dir.path().join(".git");
-    let said = ask(&["tiers", "staged", "--why", "go"], dir.path());
+    let said = ask(&["tiers", "staged", "--why", "go"], &coordinator);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert!(
         said.stdout.starts_with(
@@ -224,7 +232,7 @@ fn from_the_defaults_both_are_set_through_the_command_line_and_a_log_that_cannot
     assert_eq!(tiers::start_base(&common), Ok(tiers::Start::Develop));
     std::fs::remove_dir_all(common.join(log::DIR)).unwrap();
     std::fs::write(common.join(log::DIR), "").unwrap();
-    let back = super::origin(&common, dir.path(), "back", NOW);
+    let back = super::origin(&common, &coordinator, "back", NOW);
     assert_eq!(back.code, 1);
     assert!(
         back.stdout.starts_with(
@@ -247,15 +255,12 @@ fn from_the_defaults_both_are_set_through_the_command_line_and_a_log_that_cannot
 
 #[test]
 fn a_record_that_does_not_read_and_a_set_that_fails_are_said() {
-    let dir = ready("switch-malformed");
+    let (dir, coordinator) = ready("switch-malformed");
     let common = dir.path().join(".git");
-    std::fs::create_dir_all(dir.path().join("dev")).unwrap();
-    std::fs::write(
-        dir.path().join("dev/switches.json"),
-        r#"{"start-base": {"state": "nowhere"}}"#,
-    )
-    .unwrap();
-    let said = super::staged(&common, dir.path(), "go", NOW);
+    let ro = coordinator.join("dev/switches.json");
+    std::fs::create_dir_all(coordinator.join("dev")).unwrap();
+    std::fs::write(&ro, r#"{"start-base": {"state": "nowhere"}}"#).unwrap();
+    let said = super::staged(&common, &coordinator, "go", NOW);
     assert_eq!(said.code, 2);
     assert!(
         said.stderr
@@ -264,12 +269,11 @@ fn a_record_that_does_not_read_and_a_set_that_fails_are_said() {
         said.stderr
     );
     // a record that cannot be written once read: the first set fails, nothing written, said on stderr (exit 2)
-    std::fs::write(dir.path().join("dev/switches.json"), "{}").unwrap();
-    let ro = dir.path().join("dev/switches.json");
+    std::fs::write(&ro, "{}").unwrap();
     let mut perm = std::fs::metadata(&ro).unwrap().permissions();
     perm.set_readonly(true);
     std::fs::set_permissions(&ro, perm).unwrap();
-    let failed = super::staged(&common, dir.path(), "go", NOW);
+    let failed = super::staged(&common, &coordinator, "go", NOW);
     assert_eq!(failed.code, 2, "{failed:?}");
     assert!(
         failed
@@ -310,44 +314,11 @@ fn with_both_runners_running_the_switch_names_none_to_start() {
     assert!(!said.contains("not running"), "{said}");
 }
 
-/// A main checkout in the develop branch layout (463 D2, D3): the coordinator's tree a worktree under `.worktrees/`, named in
-/// the pool's registry, beside `extra` (the tool trees a test wants in the pool).
-fn layout(dir: &std::path::Path, extra: &[Tree]) -> std::path::PathBuf {
-    let coordinator = dir.join(".worktrees/coordinator");
-    git(
-        dir,
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &coordinator.to_string_lossy(),
-        ],
-    );
-    git(&coordinator, &["config", "user.name", "Tester"]);
-    let mut trees = vec![Tree {
-        tasks: vec![builder_pool::COORDINATOR.to_owned()],
-        ..reserved(dir, CHECK)
-    }];
-    trees[0].tree.clone_from(&coordinator);
-    trees.extend_from_slice(extra);
-    builder_pool::write(&dir.join(".git"), &trees).unwrap();
-    coordinator
-}
-
 #[test]
-fn the_tool_trees_a_refusal_names_are_the_layout_s_own_in_both_shapes() {
-    // today's: beside the clone, `<clone>-check` and `<clone>-land`
-    let dir = repo("switch-roles");
-    let said = super::blockers(&dir.path().join(".git")).join("\n");
-    let clone = dir.path().display();
-    let check = format!("in the clone, makes it at {clone}-check (its");
-    assert!(said.contains(&check), "{said}");
-    let land = format!("make builder-tree-adopt TREE={clone}-land");
-    assert!(said.contains(&land), "{said}");
-    // the develop branch layout: `<checkout>/.worktrees/check` and `.worktrees/land`, never beside the coordinator's tree
+fn the_tool_trees_a_refusal_names_are_the_layout_s_own() {
+    // `<checkout>/.worktrees/check` and `.worktrees/land`, never beside the coordinator's tree
     let dir = repo("switch-roles-layout");
-    let coordinator = layout(dir.path(), &[]);
+    let coordinator = crate::layout_world::coordinator_tree(dir.path());
     let said = super::blockers(&dir.path().join(".git")).join("\n");
     let check = format!(
         "makes it at {} (its",
@@ -361,17 +332,9 @@ fn the_tool_trees_a_refusal_names_are_the_layout_s_own_in_both_shapes() {
 }
 
 #[test]
-fn in_the_develop_branch_layout_the_switch_runs_in_the_coordinator_s_tree_and_writes_its_record() {
-    let dir = repo("switch-layout");
-    for b in ["staging", "develop"] {
-        git(
-            dir.path(),
-            &["update-ref", &format!("refs/heads/{b}"), "HEAD"],
-        );
-    }
+fn the_switch_runs_in_the_coordinator_s_tree_and_writes_its_record_there() {
+    let (dir, coordinator) = ready("switch-layout");
     let common = dir.path().join(".git");
-    let tools = [reserved(dir.path(), CHECK), reserved(dir.path(), LANE)];
-    let coordinator = layout(dir.path(), &tools);
     // the main checkout is no tree a knob is set from
     let checkout = super::staged(&common, dir.path(), "go", NOW);
     assert_eq!(checkout.code, 2);

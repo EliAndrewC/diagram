@@ -31,3 +31,15 @@ pub(crate) fn coordinator_of(checkout: &Path) -> PathBuf {
     name_coordinator(&checkout.join(".git"), &tree);
     tree
 }
+
+/// [`coordinator_of`] with the tree made: a linked worktree of `checkout` at its `HEAD`, detached, so it holds what the checkout
+/// committed (476 T38, for the tiers' and the switch's worlds, whose knobs are set in that tree).
+pub(crate) fn coordinator_tree(checkout: &Path) -> PathBuf {
+    let tree = checkout
+        .join(l7r_shared::layout::WORKTREES)
+        .join(COORDINATOR);
+    let at = tree.to_string_lossy();
+    l7r_gate_core::ci::fixtures::git(checkout, &["worktree", "add", "-q", "--detach", &at]);
+    assert!(tree.join(".git").is_file());
+    coordinator_of(checkout)
+}

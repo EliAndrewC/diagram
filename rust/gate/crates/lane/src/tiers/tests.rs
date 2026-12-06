@@ -1,5 +1,6 @@
-//! `make tiers` on a real repository (461 T130): the record shown; a set written in the clone with its `knob` line on the lane's
-//! log; each refusal, nothing written.
+//! `make tiers` on a real repository (461 T130): the record shown; a set written in the coordinator's tree with its `knob` line on
+//! the lane's log; each refusal, nothing written. Every world in the develop branch layout (476 T38, step 11's unit R-T13): the
+//! main checkout holding the common directory, the coordinator's tree under its `.worktrees/` named in the registry.
 
 use l7r_gate_core::ci::fixtures::{git, repo};
 use serde_json::json;
@@ -9,19 +10,27 @@ use crate::log;
 
 const NOW: &str = "2026-11-28T20:00:00Z";
 
+/// Neither the coordinator's tree nor the main checkout holds a record, and the lane's log has no line.
+fn unwritten(checkout: &std::path::Path, coordinator: &std::path::Path) -> bool {
+    let record = "dev/switches.json";
+    let none = !coordinator.join(record).exists() && !checkout.join(record).exists();
+    none && log::read(&checkout.join(".git")).is_empty()
+}
+
 #[test]
 fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() {
     let dir = repo("lane-tiers");
     let common = dir.path().join(".git");
+    let coordinator = crate::layout_world::coordinator_tree(dir.path());
     git(dir.path(), &["config", "user.name", "Tester"]);
-    let shown = ask(&["tiers"], dir.path());
+    let shown = ask(&["tiers"], &coordinator);
     assert_eq!(shown.code, 0);
     assert!(shown
         .stdout
         .contains("  hand-in-base       origin                 (default)\n"));
     let set = super::set(
         &common,
-        dir.path(),
+        &coordinator,
         "hand-in-base=clone",
         " phase 1 again ",
         NOW,
@@ -47,7 +56,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
             "--why",
             "the three branches",
         ],
-        dir.path(),
+        &coordinator,
     );
     assert_eq!(staged.code, 0);
     // built since 461 T133: no note (464 T05 took it out)
@@ -58,7 +67,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
         "{}",
         staged.stdout
     );
-    let develop = super::set(&common, dir.path(), "start-base=develop", "w", NOW);
+    let develop = super::set(&common, &coordinator, "start-base=develop", "w", NOW);
     // built since 461 T134: no note
     assert!(
         develop
@@ -70,6 +79,11 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     assert_eq!(log::read(&common).len(), 3);
     // a knob line is no batch's and no hand-in's: the lane reads as it did
     assert!(log::batches(&log::read(&common)).is_empty());
+    // the record is the coordinator's tree's, never the main checkout's
+    assert!(coordinator.join("dev/switches.json").is_file());
+    assert!(!dir.path().join("dev/switches.json").exists());
+    let shown = super::show(&common).stdout;
+    assert!(shown.contains("  hand-in-base       staged "), "{shown}");
 }
 
 #[test]
@@ -77,7 +91,8 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
 ) {
     let dir = repo("lane-tiers-refused");
     let common = dir.path().join(".git");
-    let tree = dir.path().join("tree");
+    let coordinator = crate::layout_world::coordinator_tree(dir.path());
+    let tree = dir.path().join(".worktrees/tree");
     git(
         dir.path(),
         &["worktree", "add", "-q", "--detach", &tree.to_string_lossy()],
@@ -87,43 +102,47 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
         assert!(
             said.stderr
                 .starts_with("tiers: refused - nothing written: ")
-                && said.stderr.contains(why)
+                && said.stderr.contains(why),
+            "{}",
+            said.stderr
         );
-        assert!(!dir.path().join("dev/switches.json").exists() && log::read(&common).is_empty());
+        assert!(unwritten(dir.path(), &coordinator));
     };
-    let elsewhere = super::set(&common, &tree, "hand-in-base=clone", "w", NOW);
+    // a pool tree and the main checkout alike are told the coordinator's tree
+    for elsewhere in [tree.as_path(), dir.path()] {
+        nothing(
+            &super::set(&common, elsewhere, "hand-in-base=clone", "w", NOW),
+            &format!(
+                "and this tree is {} - run it in {}",
+                elsewhere.display(),
+                coordinator.display()
+            ),
+        );
+    }
     nothing(
-        &elsewhere,
-        &format!(
-            "and this tree is {} - run it in {}",
-            tree.display(),
-            dir.path().display()
-        ),
-    );
-    nothing(
-        &super::set(&common, dir.path(), "hand-in-base", "w", NOW),
+        &super::set(&common, &coordinator, "hand-in-base", "w", NOW),
         "SET=hand-in-base names no value - make tiers SET=<knob>=<value>",
     );
     nothing(
-        &super::set(&common, dir.path(), "hand-in-base=soon", "w", NOW),
+        &super::set(&common, &coordinator, "hand-in-base=soon", "w", NOW),
         "hand-in-base takes clone, origin, staged, not \"soon\"",
     );
     nothing(
-        &super::set(&common, dir.path(), "base=clone", "w", NOW),
+        &super::set(&common, &coordinator, "base=clone", "w", NOW),
         "no knob \"base\": the knobs are hand-in-base, start-base",
     );
     nothing(
-        &super::set(&common, dir.path(), "hand-in-base=clone", "", NOW),
+        &super::set(&common, &coordinator, "hand-in-base=clone", "", NOW),
         "a reason is required (REASON=...)",
     );
     nothing(
-        &super::set(&common, dir.path(), "hand-in-base=origin", "w", NOW),
+        &super::set(&common, &coordinator, "hand-in-base=origin", "w", NOW),
         "hand-in-base is origin already",
     );
     // no user.name: the record says unknown; a lane log that cannot be written is said, the record standing (exit 1)
     git(dir.path(), &["config", "user.name", ""]);
     std::fs::write(common.join(log::DIR), "").unwrap();
-    let unlogged = super::set(&common, dir.path(), "land-tier-wait-s=60", "w", NOW);
+    let unlogged = super::set(&common, &coordinator, "land-tier-wait-s=60", "w", NOW);
     assert_eq!(unlogged.code, 1);
     assert!(unlogged
         .stdout
@@ -162,12 +181,12 @@ fn the_lane_s_command_line_as_the_make_recipe_runs_it() {
     std::process::exit(said.code);
 }
 
-/// `make builders-set N= REASON=` end to end in a scratch clone (461 T161): the Makefile's own recipe, the gate binary stood in for
-/// by this test binary ([`the_lane_s_command_line_as_the_make_recipe_runs_it`]), sets the knob `builders`, commits the clone's
-/// `dev/switches.json` and writes the lane's `knob` line; every tree of the clone reads the count; N missing is refused naming
-/// the command, nothing written.
+/// `make builders-set N= REASON=` end to end in a scratch repository (461 T161): the Makefile's own recipe, run in the coordinator's
+/// tree, the gate binary stood in for by this test binary ([`the_lane_s_command_line_as_the_make_recipe_runs_it`]), sets the knob
+/// `builders`, commits that tree's `dev/switches.json` and writes the lane's `knob` line; every tree of the repository reads the
+/// count; N missing is refused naming the command, nothing written.
 #[test]
-fn make_builders_set_commits_the_count_in_the_clone_and_writes_the_lane_s_knob_line() {
+fn make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line() {
     let dir = repo("lane-builders-set");
     let root = dir.path();
     let common = root.join(".git");
@@ -188,17 +207,18 @@ fn make_builders_set_commits_the_count_in_the_clone_and_writes_the_lane_s_knob_l
     std::fs::set_permissions(&stub, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
     git(root, &["add", "-A"]);
     git(root, &["commit", "-q", "-m", "the recipe and its stub"]);
+    let coordinator = crate::layout_world::coordinator_tree(root);
     let make = |args: &[&str]| {
         std::process::Command::new("make")
             .args(args)
-            .current_dir(root)
+            .current_dir(&coordinator)
             .env_remove("MAKEFLAGS")
             .env_remove("MFLAGS")
             .env_remove("MAKELEVEL")
             .output()
             .unwrap()
     };
-    let head = || git(root, &["rev-parse", "HEAD"]);
+    let head = || git(&coordinator, &["rev-parse", "HEAD"]);
     let before = head();
     // N missing: refused naming the command, nothing set or committed
     let bare = make(&["builders-set", "REASON=five"]);
@@ -207,7 +227,7 @@ fn make_builders_set_commits_the_count_in_the_clone_and_writes_the_lane_s_knob_l
         "make builders-set: N=<count> is required - make builders-set N=<count> REASON=\"<why>\""
     ));
     assert_eq!(head(), before);
-    assert!(!root.join("dev/switches.json").exists() && log::read(&common).is_empty());
+    assert!(unwritten(root, &coordinator));
     // N=5: the record written and committed, the knob line on the lane's log
     let set = make(&["builders-set", "N=5", "REASON=five at once"]);
     let said = format!(
@@ -222,10 +242,11 @@ fn make_builders_set_commits_the_count_in_the_clone_and_writes_the_lane_s_knob_l
     assert_eq!(code, Some(0), "{said}");
     assert!(said.contains(want), "{said}");
     assert_eq!(
-        git(root, &["log", "-1", "--format=%s", "--name-only"]),
+        git(&coordinator, &["log", "-1", "--format=%s", "--name-only"]),
         "chore: tiers builders=5 - five at once\n\ndev/switches.json"
     );
-    assert_eq!(git(root, &["status", "--porcelain"]), "");
+    assert_eq!(git(&coordinator, &["status", "--porcelain"]), "");
+    assert!(!root.join("dev/switches.json").exists());
     let line = log::read(&common).pop().unwrap();
     assert_eq!(
         (
@@ -240,14 +261,16 @@ fn make_builders_set_commits_the_count_in_the_clone_and_writes_the_lane_s_knob_l
         (line["why"].clone(), line["who"].clone()),
         (json!("five at once"), json!("Tester"))
     );
-    // every tree of the clone reads it
-    let tree = root.join("tree");
+    // every tree of the repository reads it
+    let tree = root.join(".worktrees/tree");
     git(
         root,
         &["worktree", "add", "-q", "--detach", &tree.to_string_lossy()],
     );
-    assert_eq!(l7r_shared::tiers::builders_at(&tree), Some(5));
-    assert_eq!(l7r_shared::tiers::builders_at(root), Some(5));
+    for at in [tree.as_path(), root, coordinator.as_path()] {
+        let (got, at) = (l7r_shared::tiers::builders_at(at), at.display());
+        assert_eq!(got, Some(5), "{at}");
+    }
 }
 
 /// THE CORRECTNESS TIER LINTS ITS DELTA'S OWN CRATES (464 T101): lane-26, -27 and -29 each reached `develop` with a lint red the tier
@@ -295,45 +318,4 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
     let calls = std::fs::read_to_string(&seen).unwrap();
     let called: Vec<&str> = calls.lines().filter(|l| !l.starts_with("log ")).collect();
     assert_eq!(called, ["rust lint --own develop"], "{calls}");
-}
-
-#[test]
-fn in_the_develop_branch_layout_a_knob_is_set_and_shown_in_the_coordinator_s_tree() {
-    let dir = repo("lane-tiers-layout");
-    let common = dir.path().join(".git");
-    let coordinator = dir.path().join(".worktrees/coordinator");
-    git(
-        dir.path(),
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &coordinator.to_string_lossy(),
-        ],
-    );
-    git(&coordinator, &["config", "user.name", "Tester"]);
-    let entry = l7r_shared::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
-        since: NOW.to_owned(),
-    };
-    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
-    let checkout = super::set(&common, dir.path(), "hand-in-base=clone", "w", NOW);
-    assert_eq!(checkout.code, 2);
-    assert!(
-        checkout
-            .stderr
-            .contains(&format!("- run it in {}", coordinator.display())),
-        "{}",
-        checkout.stderr
-    );
-    let set = super::set(&common, &coordinator, "hand-in-base=clone", "w", NOW);
-    assert_eq!((set.code, set.stderr.as_str()), (0, ""));
-    assert!(coordinator.join("dev/switches.json").is_file());
-    assert!(!dir.path().join("dev/switches.json").exists());
-    assert!(super::show(&common)
-        .stdout
-        .contains("  hand-in-base       clone "));
 }
