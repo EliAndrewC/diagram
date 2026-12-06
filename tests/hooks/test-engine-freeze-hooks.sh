@@ -11,9 +11,12 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 export GUARD_LOG_DIR="$T/guard-log"
 
-# A diagram-shaped clone: delta.py (the engine list) copied from this repository, an engine module, a doc, a test.
-C=$T/clone
-git init -q "$C"
+# A diagram-shaped tree in the new shape (476 T70): a checkout, the coordinator's tree under its `.worktrees/` with the registry naming
+# it, and in the tree an engine module, a doc, a test.
+g() { git -c user.name=Test -c user.email=test@example.invalid -c init.defaultBranch=main -c commit.gpgsign=false "$@"; }
+N=$T/n; C=$N/.worktrees/coordinator
+g init -q "$N" && echo .worktrees/ > "$N/.gitignore" && g -C "$N" add -A && g -C "$N" commit -qm base && g -C "$N" worktree add -q --detach "$C"
+printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$C" > "$N/.git/builder-pool.json"
 mkdir -p "$C/l7r/diagram/ci" "$C/l7r/diagram/settlement" "$C/docs" "$C/tests" "$C/pool/hamlets/sawada"
 mkdir -p "$C/scripts/gates"; : > "$C/scripts/gates/l7r-gate.sh"
 SESSION=$T/proj/sess; SUB=$SESSION/subagents; mkdir -p "$SUB"
@@ -87,7 +90,7 @@ mkdir -p "$C/l7r/diagram/interactive/classes"; IA=$C/l7r/diagram/interactive/cla
 printf 'class Lane:\n    """A worn path."""\n' > "$IA"
 edit2 "$IA" "A worn path." "A lane.";         check "an interactive class docstring is modal text: refused" 2 "$RC"
 touch "$SESSION/stall-ack/a5"
-# A RUST GATE, COHORT OR WORK-BUDGET ROLL IN THE CLONE FREEZES THE ENGINE TOO (feature 444, 2026-11-05: a crate edit mid-gate rebuilt
+# A RUST GATE, COHORT OR WORK-BUDGET ROLL IN THE TREE FREEZES THE ENGINE TOO (feature 444, 2026-11-05: a crate edit mid-gate rebuilt
 # the extension under the rolls still to come); a roll in another tree does not
 printf 'def f():\n    return 1\n' > "$ENG"
 # a roll is waited for until /proc names it, never a fixed sleep: under a full hook run's load the subshell had not yet exec'd as the
@@ -95,20 +98,20 @@ printf 'def f():\n    return 1\n' > "$ENG"
 rolling() { for _ in $(seq 50); do grep -q "$2" <<< "$(tr '\0' ' ' < "/proc/$1/cmdline" 2>/dev/null)" && return 0; sleep 0.1; done; return 1; }
 (cd "$C" && exec -a python3 bash -c 'sleep 30; :' l7r.diagram.tools.rust_gate) & ROLL=$!
 rolling "$ROLL" l7r.diagram.tools.rust_gate
-edit2 "$ENG" "return 1" "return 2";           check "a Rust gate rolling in the clone refuses an engine edit" 2 "$RC"
+edit2 "$ENG" "return 1" "return 2";           check "a Rust gate rolling in the tree refuses an engine edit" 2 "$RC"
 says "the refusal names the roll" "rust_gate rolling"
 says "the refusal says why" "rebuilt under the rolls still to come"
 kill "$ROLL" 2>/dev/null; wait "$ROLL" 2>/dev/null
 (cd "$T" && exec -a python3 bash -c 'sleep 30; :' l7r.diagram.tools.cohort) & ROLL=$!
 rolling "$ROLL" l7r.diagram.tools.cohort
-edit2 "$ENG" "return 1" "return 2";           check "a roll in another tree does not freeze this clone" 0 "$RC"
+edit2 "$ENG" "return 1" "return 2";           check "a roll in another tree does not freeze this tree" 0 "$RC"
 kill "$ROLL" 2>/dev/null; wait "$ROLL" 2>/dev/null
-# A REVIEW THAT READS ITS OWN REVIEW TREE HOLDS THAT TREE ALONE (451 T175; since 451 T164 a review reads <clone>-review, a worktree at a
-# commit, named by its prompt's `Review tree:` line, which an edit in the clone cannot change - observed 2026-11-23, 451 T170's builder
-# blocked on every rust/ edit in the clone by 449's building-reviews); a review naming no tree holds every tree, and a roll in the clone
-# still freezes it
-RT=$T/clone-review
-git init -q "$RT"
+# A REVIEW THAT READS ITS OWN REVIEW TREE HOLDS THAT TREE ALONE (451 T175; since 451 T164 a review reads its review tree, a worktree at a
+# commit - `<checkout>/.worktrees/review` in the new shape - named by its prompt's `Review tree:` line, which an edit in the coordinator's
+# tree cannot change - observed 2026-11-23, 451 T170's builder blocked on every rust/ edit by 449's building-reviews); a review naming no
+# tree holds every tree, and a roll in the coordinator's tree still freezes it
+RT=$N/.worktrees/review
+g -C "$N" worktree add -q --detach "$RT"
 mkdir -p "$RT/l7r/diagram/settlement" "$RT/scripts/gates"; : > "$RT/scripts/gates/l7r-gate.sh"
 printf 'def f():\n    return 1\n' > "$RT/l7r/diagram/settlement/lanes.py"
 agent_tree() { # agent_tree <id> <type> <last record json> <review tree>
@@ -118,17 +121,17 @@ agent_tree() { # agent_tree <id> <type> <last record json> <review tree>
 }
 lacks() { case "$OUT" in *"$2"*) printf 'FAIL  %s - text has: %s\n      out: %s\n' "$1" "$2" "$OUT"; FAIL=$((FAIL+1));; *) printf 'ok    %s\n' "$1"; PASS=$((PASS+1));; esac; }
 agent_tree a6 glyph-check "$MIDTOOL" "$RT"
-edit2 "$ENG" "return 1" "return 2";           check "a clone edit while the review reads its own review tree passes" 0 "$RC"
+edit2 "$ENG" "return 1" "return 2";           check "an edit in the coordinator's tree while the review reads its own review tree passes" 0 "$RC"
 edit2 "$RT/l7r/diagram/settlement/lanes.py" "return 1" "return 2"; check "an edit in the tree a live review reads is refused" 2 "$RC"
 says "the refusal names the review reading that tree" "a6 glyph-check live"
 agent a7 glyph-check "$MIDTOOL"
-edit2 "$ENG" "return 1" "return 2";           check "a review with no review tree on record still freezes the clone" 2 "$RC"
+edit2 "$ENG" "return 1" "return 2";           check "a review with no review tree on record still freezes the coordinator's tree" 2 "$RC"
 says "the refusal names the review with no tree" "a7 glyph-check live"
 lacks "...and not the review reading its own tree" "a6 glyph-check"
 touch "$SESSION/stall-ack/a7"
 (cd "$C" && exec -a python3 bash -c 'sleep 30; :' l7r.diagram.tools.rust_gate) & ROLL=$!
 rolling "$ROLL" l7r.diagram.tools.rust_gate
-edit2 "$ENG" "return 1" "return 2";           check "a roll in the clone still freezes it under a tree-reading review" 2 "$RC"
+edit2 "$ENG" "return 1" "return 2";           check "a roll in the coordinator's tree still freezes it under a tree-reading review" 2 "$RC"
 says "the refusal names the roll" "rust_gate rolling"
 lacks "...and not the review reading its own tree" "a6 glyph-check"
 kill "$ROLL" 2>/dev/null; wait "$ROLL" 2>/dev/null

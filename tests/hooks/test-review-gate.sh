@@ -21,10 +21,27 @@ export GUARD_LOG_DIR="$T/guard-log"
 # The map fixture lives in its own folder, like every real map since feature 161.
 POOL="pool/hamlets/m"
 
+# EVERY FIXTURE IN THE NEW SHAPE (476 T70): a checkout `$T/<name>` holding the git common directory, and its coordinator's tree
+# `tree <name>` - a worktree under the checkout's `.worktrees/`, the pool's registry naming it - where the gate runs, as every
+# push does; the checkout holds no branch, so its tree takes any. From the tree the common directory is `$G` (the checkout's `.git`,
+# `$T/<name>/.git`): the verdicts, the started-task mark, the landing mark and the fixture's own files are there.
+WT=.worktrees/coordinator
+G=../../.git
+tree() { case $1 in */*) printf '%s/%s' "$T" "$1" ;; *) printf '%s/%s/%s' "$T" "$1" "$WT" ;; esac; }  # a fixture's, or a path under $T
+checkout() {  # name: the checkout, made and entered, its base still to commit
+  rm -rf "$T/$1"; mkdir -p "$T/$1"; cd "$T/$1" || return 1
+  git init -q .; git config user.email t@t; git config user.name t; echo .worktrees/ >> .git/info/exclude
+}
+treed() {  # name: the base committed as main, the coordinator's tree made on `work` and registered, and entered
+  git add -A; git commit -qm base; git branch -q -M main; git checkout -q --detach
+  git worktree add -q -b work "$WT" main
+  printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$(tree "$1")" > .git/builder-pool.json
+  cd "$(tree "$1")" || return 1
+}
+
 # A repo whose `main` already holds $2 (the pre-existing state), then a `work` branch to change on.
 mkrepo() {
-  rm -rf "$T/$1"; mkdir -p "$T/$1/$POOL" "$T/$1/specs/900-x" "$T/$1"; cd "$T/$1" || return 1
-  git init -q .; git config user.email t@t; git config user.name t
+  checkout "$1"; mkdir -p "$POOL"
   echo base > seed.txt
   # GUARD_EDIT_OK: feature 248 - the gate reads the pushed tree's ENGINE KEY (a stub target, never the engine) and
   # asks `l7r-gate reviews owed` (449 T89), which needs an origin/main to diff against; both are fixture state, like the map itself
@@ -34,9 +51,9 @@ mkrepo() {
   [ "${2:-}" = withmap ] && { echo '{}' > "$POOL/m.spec.json"; echo '{"v":1,"ink_classes":{"farmhouse":1}}' > "$POOL/m.json"; echo "notes" > "$POOL/m.notes.md"; }
   # GUARD_EDIT_OK: feature 444 FR-023 - the cases below are the integrated port's; case_4 throws the switch to rust-only
   mkdir -p dev; echo '{"port": {"state": "integrated"}}' > dev/switches.json
+  treed "$1"; mkdir -p "$POOL" specs/900-x  # (git carries no empty directory into the tree)
   # GUARD_EDIT_OK: feature 449 T230 - the map drawn as the base holds it, so a case that owes nothing reads a current drawing
   [ "${2:-}" = withmap ] && drawn '{"v":1,"ink_classes":{"farmhouse":1}}'
-  git add -A; git commit -qm base; git branch -q -M main; git checkout -q -b work
   git update-ref refs/remotes/origin/main main
 }
 
@@ -45,16 +62,17 @@ mkrepo() {
 # and the cache entry (its engine id the stand-in's hash, its spec's stat and digest), as test-pair-hooks.sh's `cached` does; the
 # base's census, with no mirror beside the fixture, is its tracked `m.json`
 drawn() {
-  mkdir -p scripts/gates; printf 'stand-in hamlet engine\n' > .git/stand-in-hamlet
-  printf '#!/bin/sh\n[ "$1" = hamlet ] && { echo "%s/.git/stand-in-hamlet"; exit 0; }\nexit 1\n' "$PWD" > scripts/gates/l7r-gate.sh
-  chmod +x scripts/gates/l7r-gate.sh; printf 'scripts/\n.gencache/\n*.driver.json\n' >> .git/info/exclude
+  mkdir -p scripts/gates; printf 'stand-in hamlet engine\n' > "$G/stand-in-hamlet"
+  printf '#!/bin/sh\n[ "$1" = hamlet ] && { echo "%s/stand-in-hamlet"; exit 0; }\nexit 1\n' "$(cd "$G" && pwd)" > scripts/gates/l7r-gate.sh
+  chmod +x scripts/gates/l7r-gate.sh; printf 'scripts/\n.gencache/\n*.driver.json\n' >> "$G/info/exclude"
   printf '%s' "$1" > "$POOL/m.driver.json"
   # GUARD_EDIT_OK: feature 449 T231 - the cache entry is written by a script the fixture keeps, so a stub `map` target (b1) redraws
   # the hamlet as the Rust driver would: its census written and its entry made current again
-  cat > .git/draw.py <<'PY'
+  # (the stand-in read from the tree's checkout's common directory, `../../.git`, so any tree under `.worktrees/` draws with it)
+  cat > "$G/draw.py" <<'PY'
 import hashlib, json, os, sys
 root = sys.argv[1]
-eng = "sha256:" + hashlib.sha256(open(os.path.join(root, ".git/stand-in-hamlet"), "rb").read()).hexdigest()
+eng = "sha256:" + hashlib.sha256(open(os.path.join(root, "../../.git/stand-in-hamlet"), "rb").read()).hexdigest()
 spec = os.path.join(root, "pool/hamlets/m/m.spec.json")
 st = os.stat(spec)
 meta = {"engine": "hamlet", "engine_id": eng, "skip_render": os.environ.get("DIAGRAM_SKIP_RENDER") == "1",
@@ -67,11 +85,11 @@ os.makedirs(entry, exist_ok=True)
 open(os.path.join(root, ".gencache/rust/reads.tsv"), "w").write("# l7r pool read table 1\n")
 open(os.path.join(entry, "meta.json"), "w").write(json.dumps(meta))
 PY
-  python3 .git/draw.py "$PWD"
+  python3 "$G/draw.py" "$PWD"
 }
 
 check() { # label repo expected
-  local rc; ( cd "$T/$2" && "$GATE" main..HEAD >/dev/null 2>&1 ); rc=$?
+  local rc; ( cd "$(tree "$2")" && "$GATE" main..HEAD >/dev/null 2>&1 ); rc=$?
   if { [ "$3" = ok ] && [ "$rc" -eq 0 ]; } || { [ "$3" = blocked ] && [ "$rc" -ne 0 ]; }; then
     echo "  ok      $1"; PASS=$((PASS+1))
   else echo "  FAIL    $1 (expected $3, rc=$rc)"; FAIL=$((FAIL+1)); fi
@@ -79,10 +97,9 @@ check() { # label repo expected
 
 ruling() { printf '{"trigger": "round:spec-fidelity|900-x#1@6", "kind": "round", "ruling": "%s", "why": "w", "utc": "t", "spec_sha": "%s"}\n' "$1" "${2:-$SHA}" > specs/900-x/arbiter.jsonl; }
 prerepo() {  # a repo whose main already holds specs/900-x/spec.md with the given body
-  rm -rf "$T/$1"; mkdir -p "$T/$1/specs/900-x"; cd "$T/$1" || return 1
-  git init -q .; git config user.email t@t; git config user.name t
+  checkout "$1"; mkdir -p specs/900-x
   echo base > seed.txt; printf '%s' "$2" > specs/900-x/spec.md
-  git add -A; git commit -qm base; git branch -q -M main; git checkout -q -b work
+  treed "$1"
 }
 
 # GUARD_EDIT_OK: feature 449 T231 - a hamlet edited on a branch and not redrawn, its main holding a stub `map` target with this recipe
@@ -92,11 +109,11 @@ b1() {  # repo, the stub map target's recipe
   git add -A; git commit -qm gen; git update-ref refs/remotes/origin/main main; git checkout -q -b stale
   echo '{"seed": 2}' > "$POOL/m.spec.json"; git add -A; git commit -qm "the hamlet edited, not redrawn" -m "Occasion: none: reseeded, no rule changed"
 }
-said() { ( cd "$T/$1" && "$GATE" main..HEAD 2>&1 ); }
+said() { ( cd "$(tree "$1")" && "$GATE" main..HEAD 2>&1 ); }
 has() {  # label, repo, condition (run in the repo; a here-string, never a pipe into `grep -q`, which pipefail fails on its SIGPIPE)
-  if ( cd "$T/$2" && eval "$3" ); then echo "  ok      $1"; PASS=$((PASS+1)); else echo "  FAIL    $1"; FAIL=$((FAIL+1)); fi
+  if ( cd "$(tree "$2")" && eval "$3" ); then echo "  ok      $1"; PASS=$((PASS+1)); else echo "  FAIL    $1"; FAIL=$((FAIL+1)); fi
 }
-REDRAW='cp .git/next-census pool/hamlets/m/m.driver.json && python3 .git/draw.py "$$PWD" && touch .git/redrawn'
+REDRAW='cp ../../.git/next-census pool/hamlets/m/m.driver.json && python3 ../../.git/draw.py "$$PWD" && touch ../../.git/redrawn'
 NEW='{"v":2,"ink_classes":{"farmhouse":1,"well":1}}'  # a constant the cases share, defined before them (383 amendment 4)
 case_1() {
 echo "1. IT FIRES on work that skipped a mandated review"
@@ -121,42 +138,42 @@ else echo "  FAIL    the refused push did not mark the work landing"; FAIL=$((FA
 # hamlet's elements are its Rust drawing's), so it passed without testing anything. Now the hamlet's SPEC is edited and not redrawn:
 # its drawing is not current, `reviews owed` cannot know its elements, and the gate must redraw it (`make map MAP=`, the stub below
 # writing the census the redraw draws and making the cache entry current) before it asks what is owed
-b1 b1 "$REDRAW"; printf '%s' "$NEW" > .git/next-census
+b1 b1 "$REDRAW"; printf '%s' "$NEW" > "$G/next-census"
 check "a hamlet edited and not redrawn, at integrated: refused" b1 blocked
-has "...because the gate redrew it" b1 '[ -f .git/redrawn ]'
+has "...because the gate redrew it" b1 '[ -f "$G/redrawn" ]'
 has "...and the glyph-check its redraw owes has no verdict" b1 'grep -q "glyph-check--well--m is owed and has no verdict record" <<<"$(said b1)"'
 mkdir -p "$T/b1/.git/review-verdicts"; echo '{"map":"glyph-check--well--m","engine_key":"k","verdict":"PASS","findings":[]}' > "$T/b1/.git/review-verdicts/glyph-check--well--m.json"
 check "...and ships once that glyph-check returned PASS" b1 ok
-b1 b1s "$REDRAW"; printf '%s' '{"v":1,"ink_classes":{"farmhouse":1}}' > .git/next-census
+b1 b1s "$REDRAW"; printf '%s' '{"v":1,"ink_classes":{"farmhouse":1}}' > "$G/next-census"
 check "a hamlet whose redraw draws nothing new owes nothing" b1s ok
-has "...redrawn all the same" b1s '[ -f .git/redrawn ]'
+has "...redrawn all the same" b1s '[ -f "$G/redrawn" ]'
 b1 b1f 'echo "the hamlet engine panicked: no seat for the well" >&2; exit 1'
 check "a redraw that fails: refused" b1f blocked
 has "...naming what the draw said and the fix" b1f 'o="$(said b1f)"; grep -q "the hamlet engine panicked" <<<"$o" && grep -q "make map MAP=pool/hamlets/m" <<<"$o"'
-b1 b1n 'touch .git/redrawn'
+b1 b1n 'touch ../../.git/redrawn'
 check "a redraw that leaves the drawing not current: refused" b1n blocked
 has "...naming the map" b1n 'grep -q "pool/hamlets/m is still not current" <<<"$(said b1n)"'
-mkrepo b1c withmap; printf 'map:\n\t@touch .git/redrawn\n' >> Makefile; echo work >> seed.txt; git add -A; git commit -qm work
+mkrepo b1c withmap; printf 'map:\n\t@touch ../../.git/redrawn\n' >> Makefile; echo work >> seed.txt; git add -A; git commit -qm work
 check "a current drawing is not redrawn" b1c ok
-has "...the map target never run" b1c '[ ! -f .git/redrawn ]'
-# GUARD_EDIT_OK: feature 449 T231 - A FRESH TREE (land-tooling's worktree, a new clone) draws nothing, so every map reads not current;
+has "...the map target never run" b1c '[ ! -f "$G/redrawn" ]'
+# GUARD_EDIT_OK: feature 449 T231 - A FRESH TREE (a new pool tree, a fresh checkout) draws nothing, so every map reads not current;
 # a push whose delta touches no engine path (`l7r-gate delta engine-paths`, the route's one list) changes no drawing, so it redraws none
-mkrepo b1t withmap; printf 'map:\n\t@touch .git/redrawn\n' >> Makefile; git add -A; git commit -qm gen; git update-ref refs/remotes/origin/main HEAD
+mkrepo b1t withmap; printf 'map:\n\t@touch ../../.git/redrawn\n' >> Makefile; git add -A; git commit -qm gen; git update-ref refs/remotes/origin/main HEAD
 rm -rf .gencache; echo tooling >> seed.txt; git add -A; git commit -qm tooling
 check "a fresh tree's push that touches no engine path ships" b1t ok
-has "...nothing redrawn" b1t '[ ! -f .git/redrawn ]'
+has "...nothing redrawn" b1t '[ ! -f "$G/redrawn" ]'
 # GUARD_EDIT_OK: 462 T590 - A DELTA NO DRAWING IS DRAWN FROM REDRAWS NOTHING: the route's list counts every `rust/**/*.rs`, so a change
 # to a tooling crate (461 T169's hand-in, rust/gate/crates/lane alone) ran the redraw, which drew every map a stale engine binary left
 # not current (23.6 s); only a path an engine is built from or a map's spec (`l7r-gate pool drawn-from`) asks the drawing
-mkrepo b1l withmap; printf 'map:\n\t@touch .git/redrawn\n' >> Makefile; git add -A; git commit -qm gen; git update-ref refs/remotes/origin/main HEAD
+mkrepo b1l withmap; printf 'map:\n\t@touch ../../.git/redrawn\n' >> Makefile; git add -A; git commit -qm gen; git update-ref refs/remotes/origin/main HEAD
 rm -rf .gencache; mkdir -p rust/gate/crates/lane/src; echo 'fn f() {}' > rust/gate/crates/lane/src/lane.rs; git add -A; git commit -qm lane
 check "a fresh tree's push that changes a tooling crate alone ships" b1l ok
-has "...nothing redrawn" b1l '[ ! -f .git/redrawn ]'
+has "...nothing redrawn" b1l '[ ! -f "$G/redrawn" ]'
 # ...and the gate's job on the other side: a change to an engine's source redraws the map its stale binary left not current
-mkrepo b1e withmap; printf 'map:\n\t@touch .git/redrawn\n' >> Makefile; git add -A; git commit -qm gen; git update-ref refs/remotes/origin/main HEAD
+mkrepo b1e withmap; printf 'map:\n\t@touch ../../.git/redrawn\n' >> Makefile; git add -A; git commit -qm gen; git update-ref refs/remotes/origin/main HEAD
 rm -rf .gencache; mkdir -p rust/phases/src; echo 'fn f() {}' > rust/phases/src/lib.rs; git add -A; git commit -qm phases
 check "a fresh tree's push that changes the hamlet engine: refused while its map is not current" b1e blocked
-has "...the map redrawn" b1e '[ -f .git/redrawn ]'
+has "...the map redrawn" b1e '[ -f "$G/redrawn" ]'
 
 # The two shapes the bare `grep FAITHFUL` used to let through (feature 156, 2026-08-29). The first is
 # the dangerous one: a spec a reviewer REJECTED shipped as if it had passed.
@@ -185,7 +202,7 @@ mkrepo b6; printf '# spec\n\n**Status**: In progress\n\n## Review history\n- rou
 echo work >> seed.txt; git add -A; git commit -qm s
 check "...a process-fault ruling stands in too" b6 ok
 printf '# spec, amended\n\n## Review history\n- round 5: CHANGES REQUIRED\n- the ruling\n' > specs/900-x/spec.md; git add -A; git commit -qm amend
-check "...but not for the spec once it is amended, whichever clone pushes it" b6 blocked
+check "...but not for the spec once it is amended, whichever tree pushes it" b6 blocked
 
 # feature 330: a FILED spec (status Filed, no tasks.md) is deferred work, not an implementation - it ships with other
 # files and no verdict; the same spec given a tasks.md is being implemented and owes its verdict again
@@ -295,8 +312,8 @@ check "a map that has no notes file" f ok
 # GUARD_EDIT_OK: feature 240 FR-002 - a notes file touched is not a review that happened: a map whose latest
 # verdict record is NOT-REVIEWABLE is refused even with its notes updated, and a PASS lets it through.
 mkrepo nr withmap; echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; echo "reviewed 2026-09-13" >> "$POOL/m.notes.md"
-git add -A; git commit -qm reroll-with-notes; mkdir -p .git/review-verdicts
-echo '{"map":"glyph-check--well--m","engine_key":"k","verdict":"NOT-REVIEWABLE","findings":[]}' > .git/review-verdicts/glyph-check--well--m.json
+git add -A; git commit -qm reroll-with-notes; mkdir -p "$G/review-verdicts"
+echo '{"map":"glyph-check--well--m","engine_key":"k","verdict":"NOT-REVIEWABLE","findings":[]}' > "$G/review-verdicts/glyph-check--well--m.json"
 check "an owed unit whose last verdict is NOT-REVIEWABLE, notes updated or not" nr blocked
 echo '{"map":"glyph-check--well--m","engine_key":"k","verdict":"PASS","findings":[]}' > "$T/nr/.git/review-verdicts/glyph-check--well--m.json"
 check "...and the same map once a review returned PASS" nr ok
@@ -311,47 +328,48 @@ echo
 
 case_3() {
 echo "3. A MAP SHIPS ON ITS REVIEWER'S RECORD (feature 248)"
-V=.git/review-verdicts/glyph-check--well--m.json
-mkrepo r1 withmap; echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; git add -A; git commit -qm reroll; mkdir -p .git/review-verdicts
-echo '{"map":"glyph-check--well--m","engine_key":"k","verdict":"PASS","findings":[]}' > "$V"
+V=review-verdicts/glyph-check--well--m.json
+mkrepo r1 withmap; echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; git add -A; git commit -qm reroll; mkdir -p "$G/review-verdicts"
+echo '{"map":"glyph-check--well--m","engine_key":"k","verdict":"PASS","findings":[]}' > "$G/$V"
 check "a PASS record at this engine key, no notes touch" r1 ok
-# GUARD_EDIT_OK: feature 451 T442 - A LINKED WORKTREE of the clone (a builder's pool tree, land-alone's landing tree) reads the record
-# the review wrote in the clone's COMMON git dir: it looked in the tree's own, so a reviewed unit read as owed with no record. The
-# tree's untracked drawing is the clone's, its cache entry made current on the tree's own spec (draw.py's engine read from the clone)
-( cd "$T/r1" && git worktree add -q --detach "$T/r1w" HEAD && cp -a scripts .gencache "$T/r1w/" && cp "$POOL/m.driver.json" "$T/r1w/$POOL/" \
-  && sed 's#os.path.join(root, ".git/stand-in-hamlet")#sys.argv[2]#' .git/draw.py > "$T/r1-draw.py" \
-  && python3 "$T/r1-draw.py" "$T/r1w" "$T/r1/.git/stand-in-hamlet" )
-check "...and from a linked worktree of the clone, the record in its common git dir (451 T442)" r1w ok
-has "...not read as owed with no record" r1w '! grep -q "has no verdict record" <<<"$(said r1w)"'
-echo '{"map":"glyph-check--well--m","engine_key":"k","verdict":"NEEDS-WORK","findings":[{"id":"F1"}]}' > "$T/r1/$V"
+# GUARD_EDIT_OK: feature 451 T442 - ANOTHER TREE OF THE CHECKOUT (a builder's pool tree, the lane's landing tree) reads the record
+# the review wrote in the COMMON git dir: it looked in the tree's own, so a reviewed unit read as owed with no record. The tree's
+# untracked drawing is the coordinator's tree's, its cache entry made current on the tree's own spec (476 T70: the tree a pool tree
+# under the checkout's `.worktrees/`, `b1`, where the old shape stood it beside its clone)
+B1=r1/.worktrees/b1
+( cd "$(tree r1)" && git worktree add -q --detach "$(tree "$B1")" HEAD && cp -a scripts .gencache "$(tree "$B1")/" \
+  && cp "$POOL/m.driver.json" "$(tree "$B1")/$POOL/" && python3 "$G/draw.py" "$(tree "$B1")" )
+check "...and from another tree of the checkout, the record in its common git dir (451 T442)" "$B1" ok
+has "...not read as owed with no record" "$B1" '! grep -q "has no verdict record" <<<"$(said "$B1")"'
+echo '{"map":"glyph-check--well--m","engine_key":"k","verdict":"NEEDS-WORK","findings":[{"id":"F1"}]}' > "$T/r1/.git/$V"
 check "...a NEEDS-WORK record at this key too (the findings are fixed under the same key)" r1 ok
-echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"PASS","findings":[]}' > "$T/r1/$V"
+echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"PASS","findings":[]}' > "$T/r1/.git/$V"
 check "a PASS record at ANOTHER key, no notes touch: refused" r1 blocked
 # GUARD_EDIT_OK: feature 374 batch 4, the round arbiter's tooling fix - a verdict stales on ITS sheet, not on the engine's key:
 # a record at another engine key whose content key matches the sheet now ships; the sheet's notes changed, it is refused again
-CK="$(cd "$T/r1" && "$HERE/../../scripts/gates/l7r-gate.sh" reviews prereq content-key --clone "$T/r1" --map glyph-check--well--m)"
-echo "{\"map\":\"glyph-check--well--m\",\"engine_key\":\"stale\",\"content_key\":\"$CK\",\"verdict\":\"PASS\",\"findings\":[]}" > "$T/r1/$V"
+CK="$(cd "$(tree r1)" && "$HERE/../../scripts/gates/l7r-gate.sh" reviews prereq content-key --clone "$(tree r1)" --map glyph-check--well--m)"
+echo "{\"map\":\"glyph-check--well--m\",\"engine_key\":\"stale\",\"content_key\":\"$CK\",\"verdict\":\"PASS\",\"findings\":[]}" > "$T/r1/.git/$V"
 check "a PASS record at another engine key whose sheet is unchanged ships" r1 ok
-( cd "$T/r1" && echo "a later line" >> "$POOL/m.notes.md" && git add -A && git commit -qm notes )
+( cd "$(tree r1)" && echo "a later line" >> "$POOL/m.notes.md" && git add -A && git commit -qm notes )
 check "...and once the sheet's notes change, it is refused" r1 blocked
 # GUARD_EDIT_OK: feature 451 T199 - a clean change-scoped round (`make review-fixed`, a nitpick fixed on the sheet) carries the verdict
 # to the sheet as edited: the gate asks the prereq reader's `answered`, not a compare of its own
-CKN="$(cd "$T/r1" && "$HERE/../../scripts/gates/l7r-gate.sh" reviews prereq content-key --clone "$T/r1" --map glyph-check--well--m)"
-echo "{\"map\":\"glyph-check--well--m\",\"engine_key\":\"stale\",\"content_key\":\"$CK\",\"verdict\":\"NEEDS-WORK\",\"findings\":[{\"id\":\"N1\",\"severity\":\"nitpick\"}],\"scoped\":{\"clean\":false,\"from\":\"$CK\",\"to\":\"$CKN\"}}" > "$T/r1/$V"
+CKN="$(cd "$(tree r1)" && "$HERE/../../scripts/gates/l7r-gate.sh" reviews prereq content-key --clone "$(tree r1)" --map glyph-check--well--m)"
+echo "{\"map\":\"glyph-check--well--m\",\"engine_key\":\"stale\",\"content_key\":\"$CK\",\"verdict\":\"NEEDS-WORK\",\"findings\":[{\"id\":\"N1\",\"severity\":\"nitpick\"}],\"scoped\":{\"clean\":false,\"from\":\"$CK\",\"to\":\"$CKN\"}}" > "$T/r1/.git/$V"
 check "...a change-scoped round that was not clean carries nothing: refused" r1 blocked
-echo "{\"map\":\"glyph-check--well--m\",\"engine_key\":\"stale\",\"content_key\":\"$CK\",\"verdict\":\"NEEDS-WORK\",\"findings\":[{\"id\":\"N1\",\"severity\":\"nitpick\"}],\"scoped\":{\"clean\":true,\"from\":\"$CK\",\"to\":\"$CKN\"}}" > "$T/r1/$V"
+echo "{\"map\":\"glyph-check--well--m\",\"engine_key\":\"stale\",\"content_key\":\"$CK\",\"verdict\":\"NEEDS-WORK\",\"findings\":[{\"id\":\"N1\",\"severity\":\"nitpick\"}],\"scoped\":{\"clean\":true,\"from\":\"$CK\",\"to\":\"$CKN\"}}" > "$T/r1/.git/$V"
 check "...and a clean change-scoped round of the edit ships it" r1 ok
 # GUARD_EDIT_OK: feature 374 batch 5 - the round arbiter's ACCEPT on a unit stands for its verdict while the sheet reads as ruled
-CK2="$(cd "$T/r1" && "$HERE/../../scripts/gates/l7r-gate.sh" reviews prereq content-key --clone "$T/r1" --map glyph-check--well--m)"
-( cd "$T/r1" && mkdir -p .specify specs/902-a && echo '{"feature_directory":"specs/902-a"}' > .specify/feature.json \
+CK2="$(cd "$(tree r1)" && "$HERE/../../scripts/gates/l7r-gate.sh" reviews prereq content-key --clone "$(tree r1)" --map glyph-check--well--m)"
+( cd "$(tree r1)" && mkdir -p .specify specs/902-a && echo '{"feature_directory":"specs/902-a"}' > .specify/feature.json \
   && echo "{\"trigger\":\"round:glyph-check|glyph-check--well--m@3\",\"unit\":\"glyph-check--well--m\",\"ruling\":\"accept\",\"why\":\"fixed\",\"content_key\":\"$CK2\"}" > specs/902-a/arbiter.jsonl \
   && git add -A && git commit -qm ruled )
-echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"NEEDS-WORK","findings":[{"id":"E1"}]}' > "$T/r1/$V"
+echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"NEEDS-WORK","findings":[{"id":"E1"}]}' > "$T/r1/.git/$V"
 check "a NEEDS-WORK record at another key ships on the arbiter's accept of the sheet as it reads" r1 ok
-( cd "$T/r1" && echo "another line" >> "$POOL/m.notes.md" && git add -A && git commit -qm notes2 )
+( cd "$(tree r1)" && echo "another line" >> "$POOL/m.notes.md" && git add -A && git commit -qm notes2 )
 check "...and once the sheet changes after the ruling, it is refused" r1 blocked
 mkrepo r2 withmap; echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; echo "reviewed 2026-09-14" >> "$POOL/m.notes.md"; git add -A; git commit -qm reroll
-mkdir -p .git/review-verdicts; echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"PASS","findings":[]}' > "$V"
+mkdir -p "$G/review-verdicts"; echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"PASS","findings":[]}' > "$G/$V"
 check "...and a stale-key record with the notes touched is refused too (D5: no substitute on a map with a record)" r2 blocked
 # GUARD_EDIT_OK: feature 294 D2 - the rendering waiver is gone; drawing or placement code that moved must DECLARE its occasions
 mkrepo r3 withmap; mkdir -p .specify specs/901-r l7r
@@ -360,11 +378,11 @@ printf -- '- [x] T01 the placer\n      research: rendering\n' > specs/901-r/task
 echo '{"feature_directory":"specs/901-r"}' > .specify/feature.json; git add -A; git commit -qm placer
 check "placement code moved with no Occasions section in the active feature: refused" r3 blocked
 # GUARD_EDIT_OK: feature 449 T238 round 2 - a section answers the delta only by a line naming the started task (`make task-start`)
-printf -- '## Occasions\n\n- none: T01 - a refactor, every element placed under rules already judged\n\n- [x] T01 the placer\n      research: rendering\n' > "$T/r3/specs/901-r/tasks.md"
-( cd "$T/r3" && printf '{"feature": "901-r", "task": "T01"}\n' > .git/active-task && git add -A && git commit -qm declared )
+printf -- '## Occasions\n\n- none: T01 - a refactor, every element placed under rules already judged\n\n- [x] T01 the placer\n      research: rendering\n' > "$(tree r3)/specs/901-r/tasks.md"
+( cd "$(tree r3)" && printf '{"feature": "901-r", "task": "T01"}\n' > "$G/active-task" && git add -A && git commit -qm declared )
 check "...and shipped once the feature declares its occasions" r3 ok
-printf -- '## Occasions\n\n- placement-changed: farmhouse\n\n- [x] T01 the placer\n      research: rendering\n' > "$T/r3/specs/901-r/tasks.md"
-( cd "$T/r3" && git add -A && git commit -qm re-placed )
+printf -- '## Occasions\n\n- placement-changed: farmhouse\n\n- [x] T01 the placer\n      research: rendering\n' > "$(tree r3)/specs/901-r/tasks.md"
+( cd "$(tree r3)" && git add -A && git commit -qm re-placed )
 check "...but a declared re-placement owes its glyph check (the GM's tannery)" r3 blocked
 # GUARD_EDIT_OK: feature 449 T238 - RED FIRST: a Rust stage's placement change (`rust/phases/src/` outside the driver, the compound's
 # layout) owed nothing and refused nothing, where the deleted Python's placement code was refused until the feature declared
@@ -372,7 +390,7 @@ mkrepo r7 withmap; mkdir -p rust/phases/src; printf 'const GAP_FT: f64 = 7.0;\n'
 git update-ref refs/remotes/origin/main HEAD; printf 'const GAP_FT: f64 = 8.0;\n' > rust/phases/src/seat.rs; git add -A; git commit -qm "the seat's gap"
 check "a Rust stage's placement change with no Occasions: refused" r7 blocked
 has "...naming the stage" r7 'grep -q "drawing or placement code moved (rust/phases/src/seat.rs)" <<<"$(said r7)"'
-( cd "$T/r7" && git commit -q --allow-empty -m "declared" -m "Occasion: none: the gap a guess moved, no element re-placed" )
+( cd "$(tree r7)" && git commit -q --allow-empty -m "declared" -m "Occasion: none: the gap a guess moved, no element re-placed" )
 check "...and shipped once an occasion is declared" r7 ok
 mkrepo r8 withmap; mkdir -p rust/phases/src; printf 'const GAP_FT: f64 = 7.0;\n' > rust/phases/src/seat.rs; git add -A; git commit -qm stage
 git update-ref refs/remotes/origin/main HEAD; printf '// the seat\nconst GAP_FT: f64 = 7.0;\n' > rust/phases/src/seat.rs; git add -A; git commit -qm "a comment"
@@ -384,9 +402,9 @@ printf -- '## Occasions\n\n- placement-changed: - on m\n\n- [ ] T01 the placer\n
 echo '{"feature_directory":"specs/901-r"}' > .specify/feature.json; git add -A; git commit -qm declared
 check "a declaration naming no element: refused" r9 blocked
 has "...with its form, never as an owed unit glyph-check--" r9 'o="$(said r9)"; grep -q "names no element - write it \`- placement-changed: <element>\`" <<<"$o" && ! grep -q "glyph-check-- is owed" <<<"$o"'
-printf -- '## Occasions\n\n- placement-changed: farmhouse on m\n\n- [ ] T01 the placer\n      research: rendering\n' > "$T/r9/specs/901-r/tasks.md"
-( cd "$T/r9" && git add -A && git commit -qm fixed && mkdir -p .git/review-verdicts \
-  && echo '{"map":"glyph-check--farmhouse--m","engine_key":"k","verdict":"PASS","findings":[]}' > .git/review-verdicts/glyph-check--farmhouse--m.json )
+printf -- '## Occasions\n\n- placement-changed: farmhouse on m\n\n- [ ] T01 the placer\n      research: rendering\n' > "$(tree r9)/specs/901-r/tasks.md"
+( cd "$(tree r9)" && git add -A && git commit -qm fixed && mkdir -p "$G/review-verdicts" \
+  && echo '{"map":"glyph-check--farmhouse--m","engine_key":"k","verdict":"PASS","findings":[]}' > "$G/review-verdicts/glyph-check--farmhouse--m.json" )
 check "...and shipped once it names the element and its review passed" r9 ok
 # GUARD_EDIT_OK: feature 449 T238 round 2 - RED FIRST: any `## Occasions` section silenced the refusal - one whose every line had landed,
 # another task's (T236's commit replayed undeclared, 444's and 451's sections in place); only a line naming the started task answers
@@ -395,11 +413,11 @@ printf -- '- [ ] T05 other work\n\n## Occasions\n\n- none: tooling only - no map
 printf -- '- [x] T01 the old placer\n- [ ] T02 the seat\n      research: rendering\n\n## Occasions\n\n- none: T01 - a refactor\n' > specs/901-r/tasks.md
 echo '{"feature_directory":"specs/901-r"}' > .specify/feature.json; git add -A; git commit -qm sections; git update-ref refs/remotes/origin/main HEAD
 printf 'const GAP_FT: f64 = 8.0;\n' > rust/phases/src/seat.rs; sed -i 's/^- \[ \] T05/- [x] T05/' specs/902-o/tasks.md
-printf '{"feature": "901-r", "task": "T02"}\n' > .git/active-task; git add -A; git commit -qm "the seat's gap"
+printf '{"feature": "901-r", "task": "T02"}\n' > "$G/active-task"; git add -A; git commit -qm "the seat's gap"
 check "placement code under sections naming only other tasks, their lines landed: refused" r10 blocked
 has "...naming the started task a line must name" r10 'grep -q "the started task, specs/901-r T02 (\`make task-start\`), is named by no line" <<<"$(said r10)"'
-printf -- '- none: T02 - the gap a guess moved, no element re-placed\n' >> "$T/r10/specs/901-r/tasks.md"
-( cd "$T/r10" && git add -A && git commit -qm declared )
+printf -- '- none: T02 - the gap a guess moved, no element re-placed\n' >> "$(tree r10)/specs/901-r/tasks.md"
+( cd "$(tree r10)" && git add -A && git commit -qm declared )
 check "...and shipped once a line names the started task" r10 ok
 # GUARD_EDIT_OK: feature 449 T238 round 2 - RED FIRST: a declaration naming no pool map (`farmhouse on mm`) became a unit on no map; a
 # map's name is checked with no redraw, and refused with its form, naming the pool's closest maps
@@ -422,37 +440,37 @@ git update-ref refs/remotes/origin/main HEAD; printf 'const GAP_FT: f64 = 8.0;\n
 git commit -qm "the seat's gap" -m "Occasion: placement-changed: farmhous on m - the gap"
 check "placement code answered only by a commit line naming an element the map does not draw: refused" r13 blocked
 has "...as undeclared, after the redraw" r13 'grep -q "commit lines name only elements their maps. current drawings do not hold" <<<"$(said r13)"'
-( cd "$T/r13" && git commit -q --allow-empty -m "declared" -m "Occasion: none: the gap a guess moved, no element re-placed" )
+( cd "$(tree r13)" && git commit -q --allow-empty -m "declared" -m "Occasion: none: the gap a guess moved, no element re-placed" )
 check "...and shipped once a commit line answers it" r13 ok
 
 mkrepo g; echo "# spec" > specs/900-x/spec.md; git add -A; git commit -qm s
-if ( cd "$T/g" && REVIEW_GATE_OK="superseded before implementation" "$GATE" main..HEAD >/dev/null 2>&1 ); then
+if ( cd "$(tree g)" && REVIEW_GATE_OK="superseded before implementation" "$GATE" main..HEAD >/dev/null 2>&1 ); then
   echo "  ok      the documented escape"; PASS=$((PASS+1))
 else echo "  FAIL    the escape did not work"; FAIL=$((FAIL+1)); fi
 
-# GUARD_EDIT_OK: 2026-09-26 - ANOTHER SESSION'S PUSH IS NOT THIS CLONE'S CHANGE. The default range was two-dot, a tree
-# diff, and the gate runs before the pull: a map another session pushed after this clone synced read as ours.
+# GUARD_EDIT_OK: 2026-09-26 - ANOTHER SESSION'S PUSH IS NOT THIS TREE'S CHANGE. The default range was two-dot, a tree
+# diff, and the gate runs before the pull: a map another session pushed after this tree synced read as ours.
 mkrepo mv withmap; echo tool > tool.sh; git add -A; git commit -qm tooling
 git checkout -q main; echo '{"v":2}' > "$POOL/m.json"; git commit -qam "another session's map"; git update-ref refs/remotes/origin/main main; git checkout -q work
-if ( cd "$T/mv" && "$GATE" >/dev/null 2>&1 ); then
-  echo "  ok      main moved on a map after this clone synced: the default range does not charge it here"; PASS=$((PASS+1))
-else echo "  FAIL    another session's map change was charged to this clone"; FAIL=$((FAIL+1)); fi
+if ( cd "$(tree mv)" && "$GATE" >/dev/null 2>&1 ); then
+  echo "  ok      main moved on a map after this tree synced: the default range does not charge it here"; PASS=$((PASS+1))
+else echo "  FAIL    another session's map change was charged to this tree"; FAIL=$((FAIL+1)); fi
 
 }
 
 case_4() {
 echo "4. AT RUST-ONLY A HAMLET'S MAP REVIEW WAITS FOR THE THROW BACK (feature 444 FR-023)"
-V=.git/review-verdicts/glyph-check--well--m.json
-mkrepo r4 withmap; echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; git add -A; git commit -qm reroll; mkdir -p .git/review-verdicts
-echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"PASS","findings":[]}' > "$V"
+V=review-verdicts/glyph-check--well--m.json
+mkrepo r4 withmap; echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; git add -A; git commit -qm reroll; mkdir -p "$G/review-verdicts"
+echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"PASS","findings":[]}' > "$G/$V"
 check "a stale record on a hamlet's map, the switch at integrated: refused" r4 blocked
-( cd "$T/r4" && echo '{"port": {"state": "rust-only"}}' > dev/switches.json && git add -A && git commit -qm rust-only )
+( cd "$(tree r4)" && echo '{"port": {"state": "rust-only"}}' > dev/switches.json && git add -A && git commit -qm rust-only )
 check "...at rust-only it waits for the throw back and ships, no map redrawn" r4 ok
 # GUARD_EDIT_OK: feature 449 T232 - at rust-only a hamlet IS redrawn for the gate (T231 had it not: then an edited hamlet owed no unit
 # to set aside, and nothing was kept for the throw back); a redraw that leaves it not current refuses nothing, and is recorded
-b1 r5 'touch .git/redrawn'; echo '{"port": {"state": "rust-only"}}' > dev/switches.json; git add -A; git commit -qm rust-only
+b1 r5 'touch ../../.git/redrawn'; echo '{"port": {"state": "rust-only"}}' > dev/switches.json; git add -A; git commit -qm rust-only
 check "a hamlet edited and not redrawn, at rust-only: ships" r5 ok
-has "...redrawn, and recorded as not known" r5 '[ -f .git/redrawn ] && grep -q "\"hamlet\":\"pool/hamlets/m\"" dev/deferred-reviews.jsonl'
+has "...redrawn, and recorded as not known" r5 '[ -f "$G/redrawn" ] && grep -q "\"hamlet\":\"pool/hamlets/m\"" dev/deferred-reviews.jsonl'
 }
 
 # GUARD_EDIT_OK: feature 449 T232 - A REVIEW SET ASIDE AT RUST-ONLY IS NOT LOST BEFORE THE THROW BACK. What a delta owes is read
@@ -464,51 +482,51 @@ landed() { git checkout -q main && git merge -q --ff-only "$1" && git update-ref
 thrown() { echo '{"port": {"state": "integrated"}}' > dev/switches.json; git add -A; git commit -qm thrown; }
 case_5() {
 echo "5. A HAMLET REVIEW SET ASIDE AT RUST-ONLY IS OWED AT THE THROW BACK (449 T232)"
-V=.git/review-verdicts/glyph-check--well--m.json
+V=review-verdicts/glyph-check--well--m.json
 mkrepo d1 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > dev/switches.json; git add -A; git commit -qm rust-only
 git update-ref refs/remotes/origin/main main; git checkout -q -B work main
 echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; git add -A; git commit -qm "the hamlet gains a well"
 check "a hamlet's new element at rust-only: set aside, ships" d1 ok
 has "...its unit recorded, committed" d1 'grep -q "glyph-check--well--m" dev/deferred-reviews.jsonl && git diff --quiet HEAD -- dev/deferred-reviews.jsonl'
-( cd "$T/d1" && landed work && thrown )
+( cd "$(tree d1)" && landed work && thrown )
 check "...landed, then the switch thrown back: owed" d1 blocked
 has "...named as set aside at rust-only" d1 'grep -q "glyph-check--well--m is owed and has no verdict record" <<<"$(said d1)"'
-mkdir -p "$T/d1/.git/review-verdicts"; echo '{"map":"glyph-check--well--m","engine_key":"k","verdict":"PASS","findings":[]}' > "$T/d1/$V"
+mkdir -p "$T/d1/.git/review-verdicts"; echo '{"map":"glyph-check--well--m","engine_key":"k","verdict":"PASS","findings":[]}' > "$T/d1/.git/$V"
 # GUARD_EDIT_OK: feature 449 T233 - the hamlet the port drew at rust-only owes its settlement-review at the throw back too (case_6)
-SR=.git/review-verdicts/settlement-review--m.json
-echo '{"map":"settlement-review--m","engine_key":"k","verdict":"PASS","findings":[]}' > "$T/d1/$SR"
-( cd "$T/d1" && echo "# spec" > specs/900-x/spec.md && git add -A && git commit -qm "a spec with no verdict" )
+SR=review-verdicts/settlement-review--m.json
+echo '{"map":"settlement-review--m","engine_key":"k","verdict":"PASS","findings":[]}' > "$T/d1/.git/$SR"
+( cd "$(tree d1)" && echo "# spec" > specs/900-x/spec.md && git add -A && git commit -qm "a spec with no verdict" )
 check "...its review found on a push refused for another reason: refused" d1 blocked
 has "...and its review not recorded, so it stays owed" d1 '! grep -q "\"reviewed\"" dev/deferred-reviews.jsonl'
-( cd "$T/d1" && git rm -q specs/900-x/spec.md && git commit -qm "the spec withdrawn" )
+( cd "$(tree d1)" && git rm -q specs/900-x/spec.md && git commit -qm "the spec withdrawn" )
 check "...and ships once its glyph-check returned PASS" d1 ok
 has "...its review recorded" d1 'grep -q "\"reviewed\":\"glyph-check--well--m\"" dev/deferred-reviews.jsonl'
 
-rm -f "$T/d1/$V" "$T/d1/$SR"; ( cd "$T/d1" && landed work )
-check "...its review recorded on main: another clone with no verdict file owes it no more" d1 ok
+rm -f "$T/d1/.git/$V" "$T/d1/.git/$SR"; ( cd "$(tree d1)" && landed work )
+check "...its review recorded on main: another checkout with no verdict file owes it no more" d1 ok
 # the gate redraws a hamlet at rust-only too: a hamlet edited and not redrawn owed nothing it could set aside, so nothing was kept
-b1 d2 "$REDRAW"; printf '%s' "$NEW" > .git/next-census; echo '{"port": {"state": "rust-only"}}' > dev/switches.json; git add -A; git commit -qm rust-only
+b1 d2 "$REDRAW"; printf '%s' "$NEW" > "$G/next-census"; echo '{"port": {"state": "rust-only"}}' > dev/switches.json; git add -A; git commit -qm rust-only
 check "a hamlet edited and not redrawn, at rust-only: ships" d2 ok
-has "...redrawn, its new element's unit recorded" d2 '[ -f .git/redrawn ] && grep -q "glyph-check--well--m" dev/deferred-reviews.jsonl'
-( cd "$T/d2" && landed stale && thrown )
+has "...redrawn, its new element's unit recorded" d2 '[ -f "$G/redrawn" ] && grep -q "glyph-check--well--m" dev/deferred-reviews.jsonl'
+( cd "$(tree d2)" && landed stale && thrown )
 check "...landed, then thrown back: owed" d2 blocked
 # the escape skips the refusal, never the record: an escaped push at rust-only still records what it sets aside
 mkrepo d4 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > dev/switches.json; git add -A; git commit -qm rust-only
 git update-ref refs/remotes/origin/main main; git checkout -q -B work main
 echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; echo "# spec" > specs/900-x/spec.md; git add -A; git commit -qm "a well, and a spec with no verdict"
-if ( cd "$T/d4" && REVIEW_GATE_OK="superseded before implementation" "$GATE" main..HEAD >/dev/null 2>&1 ); then
+if ( cd "$(tree d4)" && REVIEW_GATE_OK="superseded before implementation" "$GATE" main..HEAD >/dev/null 2>&1 ); then
   echo "  ok      an escaped push at rust-only ships"; PASS=$((PASS+1))
 else echo "  FAIL    the escape did not work"; FAIL=$((FAIL+1)); fi
 has "...and still records the unit it set aside, committed" d4 'grep -q "glyph-check--well--m" dev/deferred-reviews.jsonl && git diff --quiet HEAD -- dev/deferred-reviews.jsonl'
-( cd "$T/d4" && git rm -q specs/900-x/spec.md && git commit -qm "the spec withdrawn" && landed work && thrown )
+( cd "$(tree d4)" && git rm -q specs/900-x/spec.md && git commit -qm "the spec withdrawn" && landed work && thrown )
 check "...landed, then thrown back: owed" d4 blocked
 # a redraw that fails at rust-only refuses nothing (444 FR-023), and the hamlet is recorded with its elements before, so the
 # throw back owes what it draws new since
 b1 d3 'echo "the hamlet engine panicked" >&2; exit 1'; echo '{"port": {"state": "rust-only"}}' > dev/switches.json; git add -A; git commit -qm rust-only
 check "a hamlet whose redraw fails at rust-only: ships" d3 ok
 has "...recorded with its elements before" d3 'grep -q "\"hamlet\":\"pool/hamlets/m\"" dev/deferred-reviews.jsonl && grep -q "farmhouse" dev/deferred-reviews.jsonl'
-( cd "$T/d3" && landed stale && printf '%s' "$NEW" > pool/hamlets/m/m.json && printf '%s' "$NEW" > pool/hamlets/m/m.driver.json \
-  && python3 .git/draw.py "$PWD" && git add -A && git commit -qm "main's drawing catches up" && landed stale && thrown )
+( cd "$(tree d3)" && landed stale && printf '%s' "$NEW" > pool/hamlets/m/m.json && printf '%s' "$NEW" > pool/hamlets/m/m.driver.json \
+  && python3 "$G/draw.py" "$PWD" && git add -A && git commit -qm "main's drawing catches up" && landed stale && thrown )
 check "...drawn with a new element since, landed, thrown back: owed" d3 blocked
 has "...the element new since the set-aside" d3 'grep -q "glyph-check--well--m is owed" <<<"$(said d3)"'
 }
@@ -527,7 +545,7 @@ git add -A; git commit -qm "a Rust stage moves the hamlet" -m "Occasion: none: t
 check "a hamlet the port moved, at rust-only: ships" s1 ok
 has "...its settlement-review recorded, committed" s1 'grep -q "\"unit\":\"settlement-review--m\"" dev/deferred-reviews.jsonl && git diff --quiet HEAD -- dev/deferred-reviews.jsonl'
 has "...once: a second push records nothing more" s1 'said s1 >/dev/null; [ "$(grep -c "settlement-review--m" dev/deferred-reviews.jsonl)" = 1 ]'
-( cd "$T/s1" && landed work && thrown )
+( cd "$(tree s1)" && landed work && thrown )
 check "...landed, then the switch thrown back: owed" s1 blocked
 has "...named as set aside at rust-only" s1 'grep -q "settlement-review--m is owed and has no verdict record" <<<"$(said s1)"'
 mkdir -p "$T/s1/.git/review-verdicts"; echo '{"map":"settlement-review--m","engine_key":"k","verdict":"PASS","findings":[]}' > "$T/s1/.git/review-verdicts/settlement-review--m.json"
@@ -542,7 +560,7 @@ git mv pool/hamlets/m pool/hamlets/m2; for f in spec.json json notes.md; do git 
 git commit -qm "the hamlet renamed" -m "Occasion: none: a rename"
 check "a hamlet renamed at rust-only: ships" s2 ok
 has "...its row carried to the new name, committed" s2 'grep -q "\"unit\":\"settlement-review--m2\"" dev/deferred-reviews.jsonl && git diff --quiet HEAD -- dev/deferred-reviews.jsonl'
-( cd "$T/s2" && landed work && thrown )
+( cd "$(tree s2)" && landed work && thrown )
 check "...landed, then thrown back: owed under the new name" s2 blocked
 has "...named" s2 'grep -q "settlement-review--m2 is owed and has no verdict record" <<<"$(said s2)"'
 }

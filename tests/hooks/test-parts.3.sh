@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # test-parts.3.sh - the third shard of parts.sh's suite (feature 451 T281): THE RENDERED GUARD MESSAGES, A TREE AT A TIME. The real
-# `make hooks-test` and `make guard-messages` recipes run in a fixture repository of stub guards with a linked worktree beside its
-# main one, as two builders' trees sit beside each other in a clone. The store of rendered messages lay in the git COMMON directory,
+# `make hooks-test` and `make guard-messages` recipes run in a fixture repository of stub guards with a second worktree beside its
+# main one, as two builders' trees sit beside each other under the checkout's `.worktrees/` (where they stand is no matter here: each
+# tree's store is its own git directory's). The store of rendered messages lay in the git COMMON directory,
 # so (a) one tree's run replaced another's renderings - `make guard-messages` then said nothing was owed for the wording that tree's
 # own red hooks-test had just named - and (b) a tree's check went red on the wordings of a guard only the other tree holds (both seen
 # 2026-11-26, both reproduced here on the code before the fix). The suites' stamps STAY shared (a fresh worktree reran 5 suites of 46
