@@ -287,6 +287,17 @@ fn put(
     for _ in 0..TRIES {
         let tip =
             branches::tip(clone, STAGING)?.ok_or_else(|| format!("{STAGING} does not exist"))?;
+        // 468 T265: a hunk the tip already holds at its place left out of the delta, never laid twice
+        let (delta, left) = stands::narrowed(clone, &tip, delta);
+        let delta = delta.as_str();
+        let message = if left.is_empty() {
+            message.clone()
+        } else {
+            format!(
+                "{message}Left out, staging already holding them at their place (468 T265): hunks of {}.\n",
+                left.join(", ")
+            )
+        };
         let (rc, out) = git(clone, &["merge-tree", "--write-tree", &base, &tip, delta]);
         let mut said = out.lines();
         let mut tree = said.next().unwrap_or_default().trim().to_owned();
@@ -597,6 +608,8 @@ fn outside_carry(
         Err(why) => keep(clone, fix, id, &why),
     }
 }
+
+mod stands;
 
 #[cfg(test)]
 mod tests;

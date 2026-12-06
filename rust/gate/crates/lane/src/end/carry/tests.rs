@@ -265,4 +265,5 @@ fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
     assert_eq!(git(p, &["rev-parse", STAGING]), to);
 }
 
+mod stands;
 mod tasks;
