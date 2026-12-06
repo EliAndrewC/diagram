@@ -1,0 +1,24 @@
+fix-up re-runs 2026-12-06T05:40:00Z..2026-12-06T13:20:52Z (a batch's first fixup line of lane.jsonl in the window; 468 T223's method): 3
+lane-225  repair r274  fixed f0908bc45d
+  reds answered: rust/gate/crates/lane lint; rust/guard lint; rust/guard/shared lint; rust/guard/shared/src/builder_queue/idle.rs cover-run; rust/guard/shared/src/builder_queue/policy.rs cover-run
+  runner build: afab7abfd0 (T203 yes, T222 yes)
+  minutes: red attempt 21, fix-up re-run -
+  no fix-up re-run on the log yet
+lane-226  repair r277  fixed 3761fbcb33
+  reds answered: rust/gate/crates/lane lint; rust/gate/crates/measure lint; rust/guard lint; rust/gate/crates/measure/src/measure/fixup_builders.rs cover-run; rust/guard/src/guards/builder_confine_hooks/tests.rs cover-run; review f298 prose; review f299 prose
+  runner build: cc924eccb6 (T203 yes, T222 yes)
+  minutes: red attempt 12.3, fix-up re-run 5.5
+  hooks-test: 67 kept, 3 run, 4 unchanged; ran 3 shards, 59.4 suite-s, longest 47.6 s
+  kept suites at the red attempt: 70 shards, 1874.0 suite-s, longest 258.5 s
+  rust-checks run/unchanged/kept: test-counters 32/3/0, dead 31/4/0, format 0/35/0, lint 5/0/0, cover 7/26/2
+  rust cover s: build 174.7, tests and reports 43.5, whole 227.2
+  next batch's first gate: lane-227: no red in a kept crate or suite
+lane-229  repair r279  fixed ff1db40d15
+  reds answered: review f301 scope
+  runner build: a7bc361c68 (T203 yes, T222 yes)
+  minutes: red attempt 1.9, fix-up re-run 0.1
+  hooks-test: 0 kept, - run, - unchanged; ran 0 shards, 0.0 suite-s, longest 0.0 s
+  kept suites at the red attempt: 0 shards, 0.0 suite-s, longest 0.0 s
+  rust-checks run/unchanged/kept: -
+  rust cover s: build -, tests and reports -, whole -
+  next batch's first gate: lane-230: no gate of it on the log yet

@@ -1,0 +1,3 @@
+r274	b2	2026-12-06T06:12:28Z	first_run_lines=1	crates=1	compiled=1	secs=67	code=0	prewarm_builds=21
+r277	b1	2026-12-06T07:42:22Z	first_run_lines=2	crates=3	compiled=3	secs=58	code=0	prewarm_builds=37
+r279	b1	2026-12-06T08:54:03Z	first_run_lines=0	crates=0	compiled=0	secs=0	code=-	prewarm_builds=5

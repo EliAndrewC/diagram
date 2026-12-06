@@ -1306,6 +1306,20 @@ A later session reopening one starts from its task's record and its results file
     - Keep the coverage pre-warm going past a test or lint run, with the red crates first: **468 T254**, ~46 min/day ceiling.
     - The pre-warm's `--cover` and its log are not kept: **468 T255**. r267's log was overwritten within 41 min.
   - **T235 closed:** further fix-ups measure nothing new until T254 lands.
+- `dev/measurements/2026-12-06/468-t257-cover-prewarm/` - 468 T257: 468 T254's fix-up coverage pre-warm on the first 3 fix-ups
+  after it landed (r274, r277, r279; 05:40Z to 13:20Z on 2026-12-06). Read from T235's scripts run in place, each
+  `prewarm-<repair>.log` (T255), `make fixup-builders` and `make fixup-reruns`.
+  - **Adopted: T254 works.** Its pre-warms warmed 21, 34 and 2 coverage builds, against 0 of 2 before. r274 stopped at its 900 s
+    ceiling and r279's tree moved at the hand-in.
+  - **The builder's coverage:**
+    - The first coverage run took 67 s and 58 s (T235 median 114 s, 23 of 29 cold). Each compiled only the crates its builder
+      had edited, the floor no pre-warm reaches.
+    - Cover-build was 2.8 and 1.0 min a fix-up, against T220's 3.07 for a lint+coverage fix-up.
+    - Only 2 of the 3 ran coverage, both with leads over 20 min.
+  - **Filed:**
+    - Only the repair entry's first red crate is asked first: **468 T276**. Its cost was 0 here; at T235's 7.8 min median lead
+      it would leave a 54 s build to the builder.
+    - The reading as a `measure` subcommand, done by hand twice: **468 T277**.
 
 ## Round two runs unattended under fixed stop rules (the GM, 2026-12-03)
 

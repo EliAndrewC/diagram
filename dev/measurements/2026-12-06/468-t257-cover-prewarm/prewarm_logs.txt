@@ -1,0 +1,85 @@
+=== /diagram/.git/worktrees/b2/prewarm-r274.log
+warning: unused import: `self`
+  --> guard/src/guards/pool_idle_hooks/full.rs:33:29
+   |
+33 | use crate::shared::memuse::{self, Use};
+   |                             ^^^^
+   |
+   = note: `#[warn(unused_imports)]` on by default
+
+prewarm: 34 crate(s) whose build moved since b2cd8713e90e75dd8d7c56e4cf820f2f2bacf2b0
+prewarm: 34 crate(s) whose coverage build moved since b2cd8713e90e75dd8d7c56e4cf820f2f2bacf2b0 (no coverage base kept that git can diff from: the test builds' base)
+prewarm: the gate's red crate(s) rust/gate/crates/lane - their coverage build(s) asked first
+prewarm: rust/gate/crates/lane - its coverage build is warm (239.9 s)
+prewarm: a run of the checks started in this tree and has the test builds and lint passes from here - 34 crate(s) left to it, and 74 lint pass(es) with them; its 33 coverage build(s) go on until a coverage run starts
+prewarm: rust/guard/shared - its coverage build is warm (99.8 s)
+prewarm: rust/browser - its coverage build is warm (5.3 s)
+prewarm: rust/embed - its coverage build is warm (65.6 s)
+prewarm: rust/gate/crates/core - its coverage build is warm (5.7 s)
+prewarm: rust/guard - its coverage build is warm (47.4 s)
+prewarm: rust/gate/crates/author - its coverage build is warm (17.6 s)
+prewarm: rust/gate/crates/diffrun - its coverage build is warm (11.0 s)
+prewarm: rust/gate/crates/downloads - its coverage build is warm (9.0 s)
+prewarm: rust/gate/crates/pool - its coverage build is warm (4.2 s)
+prewarm: rust/gate/crates/research - its coverage build is warm (15.8 s)
+prewarm: rust/gate/crates/tree - its coverage build is warm (3.7 s)
+prewarm: rust/gate/crates/registry - its coverage build is warm (5.7 s)
+prewarm: rust/gate/crates/reviews - its coverage build is warm (18.3 s)
+prewarm: rust/gate/crates/rustc - its coverage build is warm (15.3 s)
+prewarm: rust/gate/crates/archive - its coverage build is warm (10.7 s)
+prewarm: rust/gate/crates/owed - its coverage build is warm (20.8 s)
+prewarm: rust/gate/crates/pages - its coverage build is warm (9.2 s)
+prewarm: rust/gate/crates/plan - its coverage build is warm (19.1 s)
+prewarm: rust/gate/crates/semantic - its coverage build is warm (11.8 s, 6.5 s of it finishing after a run started, no slot was spare or the ceiling passed)
+prewarm: rust/gate/crates/uncited - its coverage build is warm (15.2 s, 12.0 s of it finishing after a run started, no slot was spare or the ceiling passed)
+prewarm: stopped at its ceiling of 900 s (L7R_PREWARM_CEILING) - 0 crate(s) not built, and 13 coverage build(s) not run
+=== /diagram/.git/worktrees/b1/prewarm-r277.log
+prewarm: 34 crate(s) whose build moved since a230a543e4f6fb1473e8844ef7e2dfacf53c9d9e
+prewarm: 34 crate(s) whose coverage build moved since a230a543e4f6fb1473e8844ef7e2dfacf53c9d9e (no coverage base kept that git can diff from: the test builds' base)
+prewarm: the gate's red crate(s) rust/gate/crates/lane - their coverage build(s) asked first
+prewarm: rust/gate/crates/lane - its coverage build is warm (193.3 s)
+prewarm: rust/guard/shared - its test build is warm (53.6 s, 51.5 s of it finishing after a run started, no slot was spare or the ceiling passed)
+prewarm: a run of the checks started in this tree and has the test builds and lint passes from here - 33 crate(s) left to it, and 74 lint pass(es) with them; its 33 coverage build(s) go on until a coverage run starts
+prewarm: rust/guard/shared - its coverage build is warm (80.9 s)
+prewarm: rust/browser - its coverage build is warm (5.8 s)
+prewarm: rust/embed - its coverage build is warm (61.0 s)
+prewarm: rust/gate/crates/core - its coverage build is warm (5.7 s)
+prewarm: rust/guard - its coverage build is warm (41.5 s)
+prewarm: rust/gate/crates/author - its coverage build is warm (2.7 s)
+prewarm: rust/gate/crates/diffrun - its coverage build is warm (6.7 s)
+prewarm: rust/gate/crates/downloads - its coverage build is warm (4.2 s)
+prewarm: rust/gate/crates/pool - its coverage build is warm (4.2 s)
+prewarm: rust/gate/crates/research - its coverage build is warm (13.8 s)
+prewarm: rust/gate/crates/tree - its coverage build is warm (3.7 s)
+prewarm: rust/gate/crates/registry - its coverage build is warm (4.2 s)
+prewarm: rust/gate/crates/reviews - its coverage build is warm (13.8 s)
+prewarm: rust/gate/crates/rustc - its coverage build is warm (14.8 s)
+prewarm: rust/gate/crates/archive - its coverage build is warm (10.7 s)
+prewarm: rust/gate/crates/owed - its coverage build is warm (9.7 s)
+prewarm: rust/gate/crates/pages - its coverage build is warm (5.2 s)
+prewarm: rust/gate/crates/plan - its coverage build is warm (15.8 s)
+prewarm: rust/gate/crates/semantic - its coverage build is warm (4.2 s)
+prewarm: rust/gate/crates/uncited - its coverage build is warm (4.7 s)
+prewarm: rust/mode_a - its coverage build is warm (111.2 s)
+prewarm: rust/gate/crates/bundle - its coverage build is warm (7.2 s)
+prewarm: rust/gate/crates/cohort - its coverage build is warm (7.2 s)
+prewarm: rust/gate/crates/trials - its coverage build is warm (11.7 s)
+prewarm: rust/gate/crates/claims - its coverage build is warm (18.3 s)
+prewarm: rust/gate/crates/checks - its coverage build is warm (8.2 s)
+prewarm: rust/gate/crates/measure - its coverage build is warm (54.1 s)
+prewarm: rust/gate/crates/task - its coverage build is warm (18.3 s)
+prewarm: rust/gate/crates/arbiter - its coverage build is warm (7.2 s)
+prewarm: rust/gate/crates/ci - its coverage build is warm (2.2 s)
+prewarm: rust/gate/crates/record - its coverage build is warm (12.2 s)
+prewarm: rust/gate/crates/land - its coverage build is warm (34.9 s)
+prewarm: rust/gate - its coverage build is warm (24.9 s)
+=== /diagram/.git/worktrees/b1/prewarm-r279.log
+prewarm: 34 crate(s) whose build moved since a230a543e4f6fb1473e8844ef7e2dfacf53c9d9e
+prewarm: 6 crate(s) whose coverage build moved since cc924eccb643806fb6b67fe2577da6ab28fc83e0 (the tree's coverage base, prewarm-cover-built)
+prewarm: 83 build(s) warm at this commit from an earlier pre-warm, not asked again
+prewarm: rust/gate/crates/rustc - its test build is warm (4.6 s)
+prewarm: rust/gate/crates/lane - its test build is warm (0.6 s)
+prewarm: rust/gate - its test build is warm (0.7 s)
+prewarm: rust/guard - its coverage build is warm (10.2 s)
+prewarm: rust/gate/crates/rustc - its coverage build is warm (11.8 s)
+prewarm: the tree moved from a7bc361c68 to ec36112b52 (a handout brought it on, or a commit was made) - it builds for a commit no longer there: 0 crate(s) left to it, 4 coverage build(s) with them, and 22 lint pass(es) with them
