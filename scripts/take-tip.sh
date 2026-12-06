@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# take-tip.sh [--owed] <tip> - THE CLONE TAKES A TIP, ITS UNCOMMITTED WORK KEPT (feature 461 T30, plan D11): the one step of the retired
-# `land-alone.sh` (451 T88, its step 7) the clone still needs, because the coordinator's clone takes main after every lane push while
-# its plan.md, tasks.md, plan-review.json and review ledger hold uncommitted text - where `git pull` stops ("Your local changes would
-# be overwritten"). `scripts/sync-with-main.sh sync-in` runs it in place of the pull where `--owed` names a file: a sectioned file
-# (`specs/<feature>/plan.md`, `tasks.md`, `plan-review.json`, `dev/review-ledger.md`) the clone holds edited that the tip changed.
+# take-tip.sh [--owed] <tip> - THE COORDINATOR'S TREE TAKES A TIP, ITS UNCOMMITTED WORK KEPT (feature 461 T30, plan D11): the one step
+# of the retired `land-alone.sh` (451 T88, its step 7) the coordinator's tree still needs, because it takes main after every lane push
+# while its plan.md, tasks.md, plan-review.json and review ledger hold uncommitted text - where `git pull` stops ("Your local changes
+# would be overwritten"). `scripts/sync-with-main.sh sync-in` runs it in place of the pull where `--owed` names a file: a sectioned
+# file (`specs/<feature>/plan.md`, `tasks.md`, `plan-review.json`, `dev/review-ledger.md`) the tree holds edited that the tip changed.
 #
-# The take: HEAD moved to the tip (or, the clone holding commits the tip lacks, to a merge of the two built without touching the tree);
-# each changed file the clone holds no work in written from the tip; each one it does merged three ways with its uncommitted edit kept
+# The take: HEAD moved to the tip (or, the tree holding commits the tip lacks, to a merge of the two built without touching its files);
+# each changed file the tree holds no work in written from the tip; each one it does merged three ways with its uncommitted edit kept
 # on top - git's line merge, each hunk both sides only added to taken whole where one side's lines hold the other's; an append-only
 # `.jsonl` keeps both sides' lines; a sectioned file whose line merge conflicts merged piece by piece: a section, a task's line, a
 # verdict, a ledger row keyed by its pass (the tip's row kept where both answer one), each archive mark a piece of its own (451 T105:
-# the three shapes the take gave up on, 2026-11-21; 451 T202: a piece the clone changed only in its blank lines is no change of its
+# the three shapes the take gave up on, 2026-11-21; 451 T202: a piece the tree changed only in its blank lines is no change of its
 # own). Only a piece both changed otherwise conflicts, every conflict named at once, and a conflict moves nothing.
 # The pulls' rules hold here too (464 T135): commits conflicting only in features' archive/index.json and INDEX.md (two ticks' parts
 # numbered alike) are merged in a scratch sparse worktree and finished by `l7r-gate land --merge-archive` (464 T133), and an uncommitted
@@ -29,14 +29,14 @@ read -r -d '' PYLIB <<'PY'
 import json, os, re, shutil, subprocess, sys, tempfile
 # a feature's sectioned files, under specs/<feature>/: merged piece by piece where the line merge conflicts
 SECTIONED = re.compile(r'specs/[^/]+/(plan\.md|tasks\.md|plan-review\.json)$')
-# the review ledger, merged at the take by line (451 T105): the clone's `make ledger-owed` rows and the tip's beside them
+# the review ledger, merged at the take by line (451 T105): the tree's `make ledger-owed` rows and the tip's beside them
 LEDGER = ('dev/review-ledger.md', 'review-ledger.md')
 # a feature's archive - its index, its note (464 T133) and a part (465 T06) - and its flat done files (465 T13): a merge of commits
 # conflicting only here is finished by the archive's rule and the done files' beside it
 ARCHIVE = re.compile(r'(specs/[^/]+)/(archive/.+|tasks-done\.md|plan-done\.md)$')
 HEADING = re.compile(r'#{2,4}\s')
 # the line a tick leaves where a landed task's section was (`plan/sections.rs`'s ARCHIVE_MARK, feature 375 FR-044): a piece of its
-# own, never the tail of the section before it, which the clone may be editing (451 T105, T113's landing)
+# own, never the tail of the section before it, which the tree may be editing (451 T105, T113's landing)
 MARKER = '<!-- plan-archive: '
 OWN = re.compile(r'#{2,4}\s+(T\d+[a-z]?)\b')
 TASK = re.compile(r'(\s*)- \[[ xX]\] (T\d+[a-z]?)\b')
@@ -106,7 +106,7 @@ def grouped(us):
 
 def anchor(out, ours, key, past=()):
     # where `key` goes in `out`: after the piece `ours` puts nearest before it, and after the pieces `past` names that follow it (the
-    # tip's own new pieces there - an archived section's markers - go before the clone's)
+    # tip's own new pieces there - an archived section's markers - go before the tree's)
     first = next((i for i, (k, _) in enumerate(ours) if k == key), 0)
     for k, _ in reversed(ours[:first]):
         if not k.rsplit('#', 1)[0].strip():  # a blank line, repeated everywhere, places nothing
@@ -135,7 +135,7 @@ def dump(v):
 def merge3(base, ours, theirs, hunks=True, union=False):
     # git's line merge of three texts, and (`hunks`) of each hunk it leaves where both sides only added lines, the side whose added
     # lines hold the other's in order (the same lines written on both sides, one side's with more: 451 T105) - or, `union` (an
-    # append-only `.jsonl` log: the arbiter's, 451 T202), both sides' lines, the clone's first and the tip's it does not hold after;
+    # append-only `.jsonl` log: the arbiter's, 451 T202), both sides' lines, the tree's first and the tip's it does not hold after;
     # None while any is more
     with tempfile.TemporaryDirectory() as d:
         tmp = [os.path.join(d, k) for k in ('ours', 'base', 'theirs')]
@@ -179,23 +179,23 @@ def holds(big, small):
     return all(any(x == y for y in it) for x in small)
 
 def merge_pieces(name, base, ours, theirs):
-    # a three-way merge piece by piece: each piece the clone changed put on the tip's; a piece both changed, merged by line (merge3);
-    # (text, None), or (None, the piece's key) where the tip changed a piece the clone changed otherwise
+    # a three-way merge piece by piece: each piece the tree changed put on the tip's; a piece both changed, merged by line (merge3);
+    # (text, None), or (None, the piece's key) where the tip changed a piece the tree changed otherwise
     if name == 'plan-review.json':
         return merge_review(*(json.loads(x) if x.strip() else {} for x in (base, ours, theirs)))
     b, o, t = (dict(grouped(units(name, x))) for x in (base, ours, theirs))
     out, olist = list(t.items()), list(o.items())
     past = {k for k in t if k not in b and k not in o}
     for k, v in olist:
-        # a piece the clone changed only in its blank lines is no change of the clone's (451 T202: the blank line the clone put after
+        # a piece the tree changed only in its blank lines is no change of the tree's (451 T202: the blank line the tree put after
         # an archive mark the tick then rewrote gave up the take twice on 2026-11-23, T187+T191's and T184+T196's)
         if b.get(k) == v or t.get(k) == v or (k in b and unblank(b[k]) == unblank(v)):
             continue
         if k in b and k not in t:
-            return None, k  # the tip archived or removed a piece the clone changed
+            return None, k  # the tip archived or removed a piece the tree changed
         if k in t and t[k] != b.get(k):
             if name == LEDGER[1] and k not in b and k.startswith('row:'):
-                continue  # one pass answered on both sides: the tip's row answers it, the clone's is dropped
+                continue  # one pass answered on both sides: the tip's row answers it, the tree's is dropped
             v = merge3(*(x.encode() for x in (b.get(k, ''), v, t[k])))
             if v is None:
                 return None, k
@@ -238,15 +238,15 @@ def merge_review(b, o, t):
 def archive_merge(root, old, tip, msg, conflicted):
     # THE ARCHIVE'S MERGE RULE (464 T133, here by 464 T135): where the commits conflict only in features' archives and flat done
     # files (ARCHIVE) - two ticks' parts numbered alike (2026-11-30, merge 2901fef6cb), two ticks at a done file's end (465 T13) - the merge is made in a scratch worktree of the
-    # clone, sparse to those features (the merge's drivers passed on as the take's environment holds them), and finished there by
-    # `l7r-gate land --merge-archive`, the rule sync-in's pull runs after a stop: main's parts kept, the clone's renumbered after
-    # them, both indexes in one. The merge's sha, or None where any other path conflicts, the clone has no gate, or the rule refuses.
-    # A scratch worktree, not a merge driver: the rule renames a part (git mv), which a driver cannot; the clone's own tree is never
+    # repository, sparse to those features (the merge's drivers passed on as the take's environment holds them), and finished there by
+    # `l7r-gate land --merge-archive`, the rule sync-in's pull runs after a stop: main's parts kept, the tree's renumbered after
+    # them, both indexes in one. The merge's sha, or None where any other path conflicts, the tree has no gate, or the rule refuses.
+    # A scratch worktree, not a merge driver: the rule renames a part (git mv), which a driver cannot; the tree itself is never
     # touched, so a refusal moves nothing.
     gate = os.path.join(root, 'scripts', 'gates', 'l7r-gate.sh')
     if not conflicted or not all(ARCHIVE.match(p) for p in conflicted) or not os.access(gate, os.X_OK):
         return None
-    # the common directory is the layout resolver's (463 T072, plan D2): `l7r-gate layout common`, asked in the tree, in both shapes
+    # the common directory is the layout resolver's (463 T072, plan D2): `l7r-gate layout common`, asked in the tree
     r = subprocess.run(['bash', gate, 'layout', 'common'], cwd=root, capture_output=True)
     common = r.stdout.decode().strip()
     if r.returncode or not common:
@@ -254,7 +254,7 @@ def archive_merge(root, old, tip, msg, conflicted):
         return None
     at = tempfile.mkdtemp(prefix='take-tip-', dir=common)
     # sparse by the environment's config and the worktree's own pattern file, never `git sparse-checkout set`, which turns on
-    # extensions.worktreeConfig in the clone's shared config for good
+    # extensions.worktreeConfig in the repository's shared config for good
     env, n = dict(os.environ), int(os.environ.get('GIT_CONFIG_COUNT', '0') or 0)
     for i, (k, v) in enumerate((('core.sparseCheckout', 'true'), ('core.sparseCheckoutCone', 'true')), n):
         env[f'GIT_CONFIG_KEY_{i}'], env[f'GIT_CONFIG_VALUE_{i}'] = k, v
@@ -279,7 +279,7 @@ def archive_merge(root, old, tip, msg, conflicted):
 
 def driven(root, path, base, ours, theirs):
     # a tasks.md by the pulls' `tasks` driver (461 T240; 464 T135), where sync-in names it (merge.tasks.driver, passed on the take's
-    # environment, never the clone's config): the carry's rules - a block one side ticked over the other's edited one taken from the
+    # environment, never the tree's config): the carry's rules - a block one side ticked over the other's edited one taken from the
     # tick, both sides' filed blocks kept - before the piece merge; None where no driver is named or it does not settle the file
     cmd = subprocess.run(['git', '-C', root, 'config', '--get', 'merge.tasks.driver'], capture_output=True).stdout.decode().strip()
     if not cmd:
@@ -295,21 +295,21 @@ def driven(root, path, base, ours, theirs):
         return open(a, 'rb').read()
 
 def take(root, tip):
-    # the tip, or - the clone holding commits the tip lacks - a merge of the two, made without touching the tree
+    # the tip, or - the tree holding commits the tip lacks - a merge of the two, made without touching its working files
     old = git(root, 'rev-parse', 'HEAD').stdout.decode().strip()
     tip = git(root, 'rev-parse', '--verify', f'{tip}^{{commit}}').stdout.decode().strip()
     if git(root, 'merge-base', '--is-ancestor', tip, old, ok=(0, 1)).returncode == 0:
-        print(f'take-tip: the clone already holds {tip[:10]}')
+        print(f'take-tip: the tree already holds {tip[:10]}')
         return
     if git(root, 'merge-base', '--is-ancestor', old, tip, ok=(0, 1)).returncode == 0:
         new = tip
     else:
-        msg = f'Merge {tip[:10]} into the clone (take-tip, 461 T30)'
+        msg = f'Merge {tip[:10]} into the tree (take-tip, 461 T30)'
         r = git(root, 'merge-tree', '--write-tree', '--name-only', old, tip, ok=(0, 1))
         if r.returncode:
             new = archive_merge(root, old, tip, msg, [p for p in r.stdout.decode().split('\n\n')[0].split('\n')[1:] if p])
             if new is None:
-                sys.exit(f"take-tip: the clone's commits conflict with {tip[:10]} - nothing moved; commit or set aside the uncommitted work, then git -C {root} pull --no-rebase origin main")
+                sys.exit(f"take-tip: the tree's commits conflict with {tip[:10]} - nothing moved; commit or set aside the uncommitted work, then git -C {root} pull --no-rebase origin main")
         else:
             tree = r.stdout.decode().split('\n')[0]
             new = git(root, 'commit-tree', tree, '-p', old, '-p', tip, '-m', msg).stdout.decode().strip()
@@ -346,7 +346,7 @@ def take(root, tip):
             out, why = merged(p, ours)
             held[p] = (ours, out)
             if why:
-                conflicts.append(f"{p} - the tip's change and the clone's uncommitted edit conflict: {why}")
+                conflicts.append(f"{p} - the tip's change and the tree's uncommitted edit conflict: {why}")
     if conflicts:
         sys.exit('take-tip: nothing moved: ' + '; '.join(conflicts))
     git(root, 'update-ref', '-m', f'take-tip: take {new[:10]}', 'HEAD', new, old)
@@ -363,16 +363,16 @@ def take(root, tip):
         if here(p) != ours:  # a builder wrote it since it was read: merged again from what it holds now
             out, why = merged(p, here(p))
             if why:
-                sys.exit(f"take-tip: {p}, written while the clone took the tip, conflicts with the tip's change: {why} - the clone is at {new[:10]}, the file as it was")
+                sys.exit(f"take-tip: {p}, written while the tree took the tip, conflicts with the tip's change: {why} - the tree is at {new[:10]}, the file as it was")
         os.makedirs(os.path.dirname(os.path.join(root, p)) or root, exist_ok=True)
         t = os.path.join(root, p + '.take-tip')
         open(t, 'wb').write(out)
         os.replace(t, os.path.join(root, p))
-    print(f"take-tip: {len(changed)} file(s) moved to {new[:10]}, {len(held)} of them merged with the clone's uncommitted edits")
+    print(f"take-tip: {len(changed)} file(s) moved to {new[:10]}, {len(held)} of them merged with the tree's uncommitted edits")
 
 
 def owed(root, tip):
-    # would `git pull` of `tip` stop on a dirty sectioned file: one the tip changes since the merge base that the clone holds edited
+    # would `git pull` of `tip` stop on a dirty sectioned file: one the tip changes since the merge base that the tree holds edited
     dirty = dirty_of(root)
     base = git(root, 'merge-base', 'HEAD', tip, ok=(0, 1)).stdout.decode().strip()
     if not base:

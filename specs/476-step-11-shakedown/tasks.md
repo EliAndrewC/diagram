@@ -172,3 +172,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T89 step 11: task-add's refusals still name the coordinator's tree 'the clone' as they print - rust/gate/crates/task/src/task_add/held.rs line 49 ('the session files it from the clone <tree>') and released.rs line 50 ('or from the clone: make task-add ... in <tree>'), with their module docs (held.rs 10, released.rs 25, 30) and the pins in task_add/tests/released.rs; the tree named is Layout::coordinator(), so say the coordinator's tree (left by 476 T50, tests-only unit)
       research: rendering
+- [ ] T90 scripts/state-sync.sh still names its unit 'the clone' (usage '[<clone name>]', header 'PER-CLONE TOOLING STATE', the log line's 'clone' field read by dev/audits/tooling-state.md, about 15 comment lines): reword to the coordinator's tree and the branch name, the log field kept or renamed with its reader - found by T57, which reworded only the both-shapes lines (lands after T61, which rebuilds tests/hooks/test-state-sync.sh)
+      research: rendering

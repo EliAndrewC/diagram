@@ -1,10 +1,10 @@
-//! `scripts/take-tip.sh`'s tests (feature 461 T30, plan D11): the clone takes a tip with its uncommitted work kept - the one step of
-//! the retired `land-alone.sh` (its step 7) the clone still needs, run now by `sync-with-main.sh`'s `sync-in` where `git pull` would
-//! stop on a dirty sectioned file. The take gave up three times on 2026-11-21, each needing a hand merge (451 T105) - the review
-//! ledger's rows written on both sides, plan.md and tasks.md after the same landing, and at T113's landing an archived section beside
-//! the clone's new ones - and twice on 2026-11-23 on an archive mark the clone changed only by a blank line (451 T202). Each shape is
-//! taken; only a piece both sides changed otherwise still gives up, named, nothing moved. Kept in this crate, whose tests ran the
-//! take inside land-alone's since 451 T88 (its `Cargo.toml` declares the read).
+//! `scripts/take-tip.sh`'s tests (feature 461 T30, plan D11): the coordinator's tree takes a tip with its uncommitted work kept - the
+//! one step of the retired `land-alone.sh` (its step 7) that tree still needs, run now by `sync-with-main.sh`'s `sync-in` where
+//! `git pull` would stop on a dirty sectioned file. The take gave up three times on 2026-11-21, each needing a hand merge (451 T105) - the
+//! review ledger's rows written on both sides, plan.md and tasks.md after the same landing, and at T113's landing an archived section
+//! beside the tree's new ones - and twice on 2026-11-23 on an archive mark the tree changed only by a blank line (451 T202). Each
+//! shape is taken; only a piece both sides changed otherwise still gives up, named, nothing moved. Kept in this crate, whose tests ran
+//! the take inside land-alone's since 451 T88 (its `Cargo.toml` declares the read).
 
 use std::path::{Path, PathBuf};
 
@@ -33,17 +33,26 @@ fn sh(cwd: &Path, line: &str) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-/// A bare origin, the clone `c` and another clone `o` that pushes the tip; each `(rel, text)` of `base` committed and pushed from `c`
-/// before `o` clones it.
+/// A bare origin, the coordinator's tree `c` and another clone `o` that pushes the tip; each `(rel, text)` of `base` committed and
+/// pushed from the main checkout before `o` clones it. THE DEVELOP BRANCH LAYOUT (476 T57, step 11's R-S4): `c` is the linked tree
+/// `diagram/.worktrees/coordinator` of the main checkout `diagram`, whose `.git` is the common directory, and the pool's registry
+/// names it the coordinator's (D3), where sync-in runs the take; the origin is named by its absolute path, which a linked tree's
+/// fetch reads from where it stands.
 fn world(tag: &str, base: &[(&str, &str)]) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
     let dir = l7r_gate_core::ci::fixtures::scratch(tag);
-    let (c, o) = (dir.join("c"), dir.join("o"));
-    // the clone's own identity: the take's `git commit-tree` read the machine's `~/.gitconfig` before (451 T312)
-    sh(&dir, "git init -q --bare -b main origin.git && git init -q -b main c && git -C c config user.name t && git -C c config user.email t@t");
+    let (m, o) = (dir.join("diagram"), dir.join("o"));
+    let c = m.join(".worktrees/coordinator");
+    // the checkout's own identity: the take's `git commit-tree` read the machine's `~/.gitconfig` before (451 T312)
+    sh(&dir, "git init -q --bare -b main origin.git && git init -q -b main diagram && git -C diagram config user.name t && git -C diagram config user.email t@t");
     for (rel, text) in base {
-        put(&c, rel, text);
+        put(&m, rel, text);
     }
-    sh(&c, "git add -A && git commit -qm base && git remote add origin ../origin.git && git push -q origin HEAD:main 2>/dev/null");
+    sh(&m, "printf '.worktrees/\\n' > .git/info/exclude && git add -A && git commit -qm base && git remote add origin \"$(cd .. && pwd)/origin.git\" && git push -q origin HEAD:main 2>/dev/null && git worktree add -q --detach .worktrees/coordinator");
+    let registry = format!(
+        "{{\"trees\": [{{\"tree\": \"{}\", \"feature\": \"\", \"tasks\": [\"coordinator\"], \"since\": \"\"}}]}}\n",
+        c.display()
+    );
+    std::fs::write(m.join(".git/builder-pool.json"), registry).unwrap();
     sh(&dir, "git clone -q origin.git o && git -C o config user.name t && git -C o config user.email t@t");
     (dir, c, o)
 }
@@ -61,7 +70,7 @@ fn tip(c: &Path, o: &Path, files: &[(&str, &str)]) -> String {
     sh(o, "git rev-parse HEAD")
 }
 
-/// The script run from the clone: (its exit, its stdout and stderr together).
+/// The script run from the tree: (its exit, its stdout and stderr together).
 fn take(c: &Path, args: &[&str]) -> (i32, String) {
     let out = std::process::Command::new("bash")
         .arg(script())
@@ -75,7 +84,7 @@ fn take(c: &Path, args: &[&str]) -> (i32, String) {
     )
 }
 
-/// `rel` of the clone.
+/// `rel` of the tree.
 fn read(c: &Path, rel: &str) -> String {
     std::fs::read_to_string(c.join(rel)).unwrap()
 }
@@ -98,11 +107,11 @@ fn row(check: &str, wall: &str, at: &str) -> String {
 }
 
 /// Shapes 1 and 2, the T82-T101 landing: the session's `make ledger-owed` and the landing wrote rows for the same passes (their
-/// `applied or filed as` cells differ), and the tick archived T1's section and line between the clone's edits of the next ones. The
-/// tip's rows answer the passes, the clone's other row kept; the clone's text kept, T1's dropped, the tick's mark in its place; and in
-/// a file no merge knows, the clone's lines that hold the tip's same added line.
+/// `applied or filed as` cells differ), and the tick archived T1's section and line between the tree's edits of the next ones. The
+/// tip's rows answer the passes, the tree's other row kept; the tree's text kept, T1's dropped, the tick's mark in its place; and in
+/// a file no merge knows, the tree's lines that hold the tip's same added line.
 #[test]
-fn the_clone_takes_a_tip_that_wrote_its_rows_and_archived_beside_its_edits() {
+fn the_tree_takes_a_tip_that_wrote_its_rows_and_archived_beside_its_edits() {
     let plan = "### T0 the section before\n\nT0's words.\n\n### T1 the landing's\n\nT1's words.\n\n### T2 the section after\n\nT2's words.\n";
     let old = row("old-check", "1 s", "x");
     let ledger = format!("{HEAD}{old}");
@@ -118,7 +127,7 @@ fn the_clone_takes_a_tip_that_wrote_its_rows_and_archived_beside_its_edits() {
             ("docs/notes.md", "a\n"),
         ],
     );
-    // the clone, uncommitted: the session's rows for the two passes and one more, T0's and T2's edits beside T1, a new T3
+    // the tree, uncommitted: the session's rows for the two passes and one more, T0's and T2's edits beside T1, a new T3
     let session = |wall: &str| row("spec-fidelity", wall, "451 T1 (CLEAR by its builder)");
     let other = row("quote-check", "9 s", "451 T2");
     let ledger = format!("{HEAD}{old}{}{}{other}", session("56 s"), session("41 s"));
@@ -157,7 +166,7 @@ fn the_clone_takes_a_tip_that_wrote_its_rows_and_archived_beside_its_edits() {
     );
     let (rc, said) = take(&c, &["origin/main"]);
     assert_eq!(rc, 0, "{said}");
-    has(&said, "4 of them merged with the clone's uncommitted edits");
+    has(&said, "4 of them merged with the tree's uncommitted edits");
     assert_eq!(sh(&c, "git rev-parse HEAD"), sha);
     assert_eq!(
         read(&c, "dev/review-ledger.md"),
@@ -168,18 +177,18 @@ fn the_clone_takes_a_tip_that_wrote_its_rows_and_archived_beside_its_edits() {
     let want = "- [ ] T0 zero, reworded\n- [ ] T2 two, reworded\n- [ ] T3 three\n";
     assert_eq!(read(&c, "specs/451-x/tasks.md"), want);
     assert_eq!(read(&c, "docs/notes.md"), "a\nb\nc\n");
-    // taken again: the clone already holds it
+    // taken again: the tree already holds it
     let (rc, said) = take(&c, &["origin/main"]);
     assert_eq!(rc, 0, "{said}");
-    has(&said, "the clone already holds");
+    has(&said, "the tree already holds");
 }
 
 /// Shape 3, T113's landing (its sides as they were, `take_tip/fixtures/t113-take/`, each piece cut to its first lines): the tick
-/// archived T113's section and line, its marks left at the end of T112's text, which the clone had rewritten, with T114's new section
-/// after. Taken as the hand resolution was: the clone's text, T113's section and line dropped, the tick's marks kept - but for one
+/// archived T113's section and line, its marks left at the end of T112's text, which the tree had rewritten, with T114's new section
+/// after. Taken as the hand resolution was: the tree's text, T113's section and line dropped, the tick's marks kept - but for one
 /// blank line the hand resolution put after the marks, where the tick puts none.
 #[test]
-fn t113_s_landing_is_taken_beside_the_clone_s_new_sections() {
+fn t113_s_landing_is_taken_beside_the_tree_s_new_sections() {
     let side = |name: &str, which: &str| match (name, which) {
         ("plan.md", "base") => include_str!("take_tip/fixtures/t113-take/plan.md.base"),
         ("plan.md", "ours") => include_str!("take_tip/fixtures/t113-take/plan.md.ours"),
@@ -222,11 +231,11 @@ fn t113_s_landing_is_taken_beside_the_clone_s_new_sections() {
 }
 
 /// T184+T196's landing (`take_tip/fixtures/t196-take/`, the sides as they were, each section cut to its first lines; T187+T191's had
-/// the same shape on T188-T190's mark): the tick archived T196's section and rewrote the marks after T186's, and the clone's one change
+/// the same shape on T188-T190's mark): the tick archived T196's section and rewrote the marks after T186's, and the tree's one change
 /// to T186's mark was the blank line it put after it, before T193's new section. A piece changed only in its blank lines is no change
-/// of the clone's: taken as the tip has it, T196's section dropped, T193's kept.
+/// of the tree's: taken as the tip has it, T196's section dropped, T193's kept.
 #[test]
-fn an_archive_mark_the_clone_changed_only_by_a_blank_line_is_taken_from_the_tip() {
+fn an_archive_mark_the_tree_changed_only_by_a_blank_line_is_taken_from_the_tip() {
     let side = |which: &str| match which {
         "base" => include_str!("take_tip/fixtures/t196-take/plan.md.base"),
         "ours" => include_str!("take_tip/fixtures/t196-take/plan.md.ours"),
@@ -238,7 +247,7 @@ fn an_archive_mark_the_clone_changed_only_by_a_blank_line_is_taken_from_the_tip(
     let sha = tip(&c, &o, &[("specs/451-x/plan.md", side("theirs"))]);
     let (rc, said) = take(&c, &["origin/main"]);
     assert_eq!(rc, 0, "{said}");
-    assert_eq!(sh(&c, "git rev-parse HEAD"), sha, "the clone holds the tip");
+    assert_eq!(sh(&c, "git rev-parse HEAD"), sha, "the tree holds the tip");
     let plan = read(&c, "specs/451-x/plan.md");
     assert_eq!(unblank(&plan), unblank(side("resolved")));
     assert!(!plan.contains("### T196"), "{plan}");
@@ -256,9 +265,9 @@ fn a_section_both_sides_changed_otherwise_still_gives_up_naming_it() {
         &[("specs/451-x/plan.md", plan), ("docs/notes.md", "a\n")],
     );
     let before = sh(&c, "git rev-parse HEAD");
-    let ours = "### T1 the landing's\n\nT1's words.\n\n### T2 the section after\n\nT2's words, the clone's.\n";
+    let ours = "### T1 the landing's\n\nT1's words.\n\n### T2 the section after\n\nT2's words, the tree's.\n";
     put(&c, "specs/451-x/plan.md", ours);
-    put(&c, "docs/notes.md", "a\nthe clone's\n");
+    put(&c, "docs/notes.md", "a\nthe tree's\n");
     let tip_plan = format!("{MARK}### T2 the section after\n\nT2's words, the landing's.\n");
     tip(
         &c,
@@ -270,14 +279,14 @@ fn a_section_both_sides_changed_otherwise_still_gives_up_naming_it() {
     );
     let (rc, said) = take(&c, &["origin/main"]);
     assert_eq!(rc, 1, "{said}");
-    has(&said, "take-tip: nothing moved: docs/notes.md - the tip's change and the clone's uncommitted edit conflict: a hunk both changed otherwise; specs/451-x/plan.md - the tip's change and the clone's uncommitted edit conflict: T2's section, changed otherwise on both sides");
+    has(&said, "take-tip: nothing moved: docs/notes.md - the tip's change and the tree's uncommitted edit conflict: a hunk both changed otherwise; specs/451-x/plan.md - the tip's change and the tree's uncommitted edit conflict: T2's section, changed otherwise on both sides");
     assert_eq!(sh(&c, "git rev-parse HEAD"), before);
     assert_eq!(read(&c, "specs/451-x/plan.md"), ours);
-    assert_eq!(read(&c, "docs/notes.md"), "a\nthe clone's\n");
+    assert_eq!(read(&c, "docs/notes.md"), "a\nthe tree's\n");
 }
 
-/// The arbiter's log, appended on both sides (the clone's `make arbiter-ask` row, the tip's settled row): an append-only `.jsonl`
-/// keeps both sides' new lines, the clone's first; a line both sides wrote is kept once; a line rewritten on both sides conflicts.
+/// The arbiter's log, appended on both sides (the tree's `make arbiter-ask` row, the tip's settled row): an append-only `.jsonl`
+/// keeps both sides' new lines, the tree's first; a line both sides wrote is kept once; a line rewritten on both sides conflicts.
 #[test]
 fn an_append_only_log_appended_on_both_sides_keeps_both() {
     let rel = "specs/451-x/arbiter.jsonl";
@@ -285,7 +294,7 @@ fn an_append_only_log_appended_on_both_sides_keeps_both() {
     put(
         &c,
         rel,
-        "{\"trigger\": \"a\"}\n{\"trigger\": \"same\"}\n{\"trigger\": \"the clone's\"}\n",
+        "{\"trigger\": \"a\"}\n{\"trigger\": \"same\"}\n{\"trigger\": \"the tree's\"}\n",
     );
     let theirs =
         "{\"trigger\": \"a\"}\n{\"trigger\": \"same\"}\n{\"trigger\": \"the landing's\"}\n";
@@ -294,10 +303,10 @@ fn an_append_only_log_appended_on_both_sides_keeps_both() {
     assert_eq!(rc, 0, "{said}");
     assert_eq!(
         read(&c, rel),
-        "{\"trigger\": \"a\"}\n{\"trigger\": \"same\"}\n{\"trigger\": \"the clone's\"}\n{\"trigger\": \"the landing's\"}\n"
+        "{\"trigger\": \"a\"}\n{\"trigger\": \"same\"}\n{\"trigger\": \"the tree's\"}\n{\"trigger\": \"the landing's\"}\n"
     );
     let (_dir, c, o) = world("take-tip-jsonl-rewrite", &[(rel, "{\"trigger\": \"a\"}\n")]);
-    put(&c, rel, "{\"trigger\": \"a\", \"by\": \"the clone\"}\n");
+    put(&c, rel, "{\"trigger\": \"a\", \"by\": \"the tree\"}\n");
     tip(
         &c,
         &o,
@@ -307,10 +316,10 @@ fn an_append_only_log_appended_on_both_sides_keeps_both() {
     assert_eq!(rc, 1, "{said}");
 }
 
-/// The clone holding a commit of its own the tip lacks: the take builds the merge of the two without touching the tree - the tip's
+/// The tree holding a commit of its own the tip lacks: the take builds the merge of the two without touching the tree - the tip's
 /// deleted file removed, its clean file written, the dirty one merged - and HEAD has both parents. A merge that conflicts moves nothing.
 #[test]
-fn a_clone_with_its_own_commit_takes_a_merge_of_the_two() {
+fn a_tree_with_its_own_commit_takes_a_merge_of_the_two() {
     let tasks = "- [ ] T1 one\n- [ ] T2 two\n";
     let base = [
         ("specs/451-x/tasks.md", tasks),
@@ -319,8 +328,8 @@ fn a_clone_with_its_own_commit_takes_a_merge_of_the_two() {
         ("mine.md", "m\n"),
     ];
     let (_dir, c, o) = world("take-tip-merge", &base);
-    put(&c, "mine.md", "m, the clone's commit\n");
-    sh(&c, "git commit -qam 'the clone' ");
+    put(&c, "mine.md", "m, the tree's commit\n");
+    sh(&c, "git commit -qam 'the tree' ");
     let own = sh(&c, "git rev-parse HEAD");
     put(
         &c,
@@ -344,25 +353,25 @@ fn a_clone_with_its_own_commit_takes_a_merge_of_the_two() {
     );
     assert!(!c.join("gone.md").exists());
     assert_eq!(read(&c, "clean.md"), "a\nb\n");
-    assert_eq!(read(&c, "mine.md"), "m, the clone's commit\n");
+    assert_eq!(read(&c, "mine.md"), "m, the tree's commit\n");
     assert_eq!(
         read(&c, "specs/451-x/tasks.md"),
         "- [ ] T1 one, reworded\n- [x] T2 two\n"
     );
     assert_eq!(sh(&c, "git status --porcelain"), "M specs/451-x/tasks.md");
-    // the clone's commit and the tip's change one line two ways: nothing moved
-    put(&c, "clean.md", "a\nthe clone's\n");
-    sh(&c, "git commit -qam 'the clone again'");
+    // the tree's commit and the tip's change one line two ways: nothing moved
+    put(&c, "clean.md", "a\nthe tree's\n");
+    sh(&c, "git commit -qam 'the tree again'");
     let before = sh(&c, "git rev-parse HEAD");
     tip(&c, &o, &[("clean.md", "a\nb\nthe tip's\n")]);
     let (rc, said) = take(&c, &["origin/main"]);
     assert_eq!(rc, 1, "{said}");
-    has(&said, "the clone's commits conflict with");
+    has(&said, "the tree's commits conflict with");
     assert_eq!(sh(&c, "git rev-parse HEAD"), before);
 }
 
 /// `--owed` names only a dirty sectioned file the tip changed: not a dirty one it left, not a dirty plain file it changed; none at
-/// all where the clone shares no history with the tip; and outside a git checkout the script exits 2.
+/// all where the tree shares no history with the tip; and outside a git checkout the script exits 2.
 #[test]
 fn owed_names_only_the_dirty_sectioned_files_the_tip_changed() {
     let (dir, c, o) = world(
@@ -375,9 +384,9 @@ fn owed_names_only_the_dirty_sectioned_files_the_tip_changed() {
         ],
     );
     for (rel, text) in [
-        ("specs/451-x/tasks.md", "- [ ] T1 one, the clone's\n"),
+        ("specs/451-x/tasks.md", "- [ ] T1 one, the tree's\n"),
         ("specs/451-x/plan-review.json", "{\"feature\": \"x\"}\n"),
-        ("docs/notes.md", "a, the clone's\n"),
+        ("docs/notes.md", "a, the tree's\n"),
     ] {
         put(&c, rel, text);
     }
@@ -403,67 +412,57 @@ fn owed_names_only_the_dirty_sectioned_files_the_tip_changed() {
     assert_eq!(take(&dir.join("bare"), &["origin/main"]).0, 2);
 }
 
-/// THE ARCHIVE MERGE'S SCRATCH TREE IN BOTH SHAPES (463 T072, plan D2): where the clone's commits and the tip's conflict only in a
-/// feature's done file, take-tip makes its scratch worktree in the git common directory the tree's `l7r-gate layout common` names
-/// (asked, never derived) in today's clone (the take run in the clone itself) and in the develop branch layout (the take run in a
-/// linked tree under `.worktrees/`, whose common directory is the main checkout's `.git`). The tree's gate is a stub that logs each
-/// call, answers `layout common` as git does (the resolver's own answers are `rust/gate/src/layout/tests.rs`'s) and refuses
-/// `land --merge-archive`, so the take stops, nothing moved, and the scratch tree is gone after.
+/// THE ARCHIVE MERGE'S SCRATCH TREE IN THE DEVELOP BRANCH LAYOUT (463 T072, plan D2; today's-clone case removed by 476 T57): where the
+/// coordinator's commits and the tip's conflict only in a feature's done file, take-tip makes its scratch worktree in the git common
+/// directory the tree's `l7r-gate layout common` names (asked, never derived): the take run in the linked tree under `.worktrees/`,
+/// whose common directory is the main checkout's `.git`. The tree's gate is a stub that logs each call, answers `layout common` as
+/// git does (the resolver's own answers are `rust/gate/src/layout/tests.rs`'s) and refuses `land --merge-archive`, so the take
+/// stops, nothing moved, and the scratch tree is gone after.
 #[test]
-fn the_archive_merge_asks_the_resolver_for_its_scratch_tree_s_home_in_both_shapes() {
-    for linked in [false, true] {
-        let tag = if linked { "layout-new" } else { "layout-clone" };
-        let (dir, c, o) = world(
-            tag,
-            &[(
-                "specs/465-x/tasks-done.md",
-                "# 465-x - ticked\n\n- [x] T1 one\n",
-            )],
-        );
-        let log = dir.join("gate.log");
-        let stub = format!(
-            "#!/usr/bin/env bash\necho \"$* | $PWD\" >> '{}'\ncase \"$1\" in\n  layout) git rev-parse --path-format=absolute --git-common-dir ;;\n  *) exit 1 ;;\nesac\n",
-            log.display()
-        );
-        put(&c, "scripts/gates/l7r-gate.sh", &stub);
-        // the origin by its absolute path: a linked tree's fetch reads `../origin.git` from where it stands
-        sh(&c, "git remote set-url origin \"$(cd .. && pwd)/origin.git\" && chmod +x scripts/gates/l7r-gate.sh && git add -A && git commit -qm gate && git push -q origin HEAD:main 2>/dev/null");
-        sh(&o, "git pull -q origin main 2>/dev/null");
-        let tree = if linked {
-            sh(&c, "git worktree add -q --detach .worktrees/coordinator");
-            c.join(".worktrees/coordinator")
-        } else {
-            c.clone()
-        };
-        let common = std::fs::canonicalize(c.join(".git")).unwrap();
-        sh(&tree, "printf -- '- [x] T92 ninety-two\\n' >> specs/465-x/tasks-done.md && git commit -qam 'tick T92'");
-        tip(
-            &tree,
-            &o,
-            &[(
-                "specs/465-x/tasks-done.md",
-                "# 465-x - ticked\n\n- [x] T1 one\n- [x] T240 two-four-oh\n",
-            )],
-        );
-        let before = sh(&tree, "git rev-parse HEAD");
-        let (code, out) = take(&tree, &["origin/main"]);
-        assert_eq!(code, 1, "{tag}: {out}");
-        assert!(out.contains("nothing moved"), "{tag}: {out}");
-        assert_eq!(sh(&tree, "git rev-parse HEAD"), before, "{tag}");
-        let calls = std::fs::read_to_string(&log).unwrap_or_default();
-        let lines: Vec<&str> = calls.lines().collect();
-        assert_eq!(lines.len(), 2, "{tag}: {calls}");
-        let first = format!("layout common | {}", tree.display());
-        assert_eq!(lines[0], first);
-        let scratch = format!("land --merge-archive | {}/take-tip-", common.display());
-        assert!(lines[1].starts_with(&scratch), "{tag}: {calls}");
-        let trees = sh(&tree, "git worktree list");
-        assert!(!trees.contains("/take-tip-"), "{trees}");
-        let left = std::fs::read_dir(&common).unwrap().flatten();
-        let names: Vec<String> = left
-            .map(|e| e.file_name().to_string_lossy().into_owned())
-            .collect();
-        let stray = names.iter().any(|n| n.starts_with("take-tip-"));
-        assert!(!stray, "{names:?}");
-    }
+fn the_archive_merge_asks_the_resolver_for_its_scratch_tree_s_home() {
+    let (dir, tree, o) = world(
+        "layout-new",
+        &[(
+            "specs/465-x/tasks-done.md",
+            "# 465-x - ticked\n\n- [x] T1 one\n",
+        )],
+    );
+    let log = dir.join("gate.log");
+    let stub = format!(
+        "#!/usr/bin/env bash\necho \"$* | $PWD\" >> '{}'\ncase \"$1\" in\n  layout) git rev-parse --path-format=absolute --git-common-dir ;;\n  *) exit 1 ;;\nesac\n",
+        log.display()
+    );
+    put(&tree, "scripts/gates/l7r-gate.sh", &stub);
+    sh(&tree, "chmod +x scripts/gates/l7r-gate.sh && git add -A && git commit -qm gate && git push -q origin HEAD:main 2>/dev/null");
+    sh(&o, "git pull -q origin main 2>/dev/null");
+    let common = std::fs::canonicalize(dir.join("diagram/.git")).unwrap();
+    sh(&tree, "printf -- '- [x] T92 ninety-two\\n' >> specs/465-x/tasks-done.md && git commit -qam 'tick T92'");
+    tip(
+        &tree,
+        &o,
+        &[(
+            "specs/465-x/tasks-done.md",
+            "# 465-x - ticked\n\n- [x] T1 one\n- [x] T240 two-four-oh\n",
+        )],
+    );
+    let before = sh(&tree, "git rev-parse HEAD");
+    let (code, out) = take(&tree, &["origin/main"]);
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("nothing moved"), "{out}");
+    assert_eq!(sh(&tree, "git rev-parse HEAD"), before);
+    let calls = std::fs::read_to_string(&log).unwrap_or_default();
+    let lines: Vec<&str> = calls.lines().collect();
+    assert_eq!(lines.len(), 2, "{calls}");
+    let first = format!("layout common | {}", tree.display());
+    assert_eq!(lines[0], first);
+    let scratch = format!("land --merge-archive | {}/take-tip-", common.display());
+    assert!(lines[1].starts_with(&scratch), "{calls}");
+    let trees = sh(&tree, "git worktree list");
+    assert!(!trees.contains("/take-tip-"), "{trees}");
+    let left = std::fs::read_dir(&common).unwrap().flatten();
+    let names: Vec<String> = left
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    let stray = names.iter().any(|n| n.starts_with("take-tip-"));
+    assert!(!stray, "{names:?}");
 }

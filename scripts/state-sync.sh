@@ -5,8 +5,8 @@
 #
 # WHAT. A clone's check answers (<common .git>/record-checks, 2,837 small files that churn) and its event logs (<common .git>/l7r-events,
 # append-only, 122 MB) live only in that clone's .git, so a lost container lost every check answer and every measurement. `push`
-# commits both into a bare mirror at <common .git>/tooling-state.git and pushes the branch named for the clone (a worktree's is its
-# clone's; in the develop branch layout, `coordinator`, 463 T87); `restore` fetches that branch (or another clone's, by name) and
+# commits both into a bare mirror at <common .git>/tooling-state.git and pushes the branch named for the coordinator's tree (every
+# tree's: `coordinator`, 463 T87); `restore` fetches that branch (or another's by name, an old clone's among them) and
 # MERGES it in: an answer by its record's utc, the newer kept with every fingerprint either answered (`l7r-gate record merge-answers`, the answer store's one other writer), a log by the
 # lines the local one lacks, appended (its readers sort by `t`). Nothing local is overwritten by something older, nothing is removed.
 #
@@ -31,7 +31,7 @@
 # THE TOKEN is the project's (`l7r-gate github-token`), handed to git through GIT_ASKPASS (git-askpass-token.sh) as sync-with-main.sh
 # hands it: never printed, never on a command line, never in a config - so in the develop branch layout, whose trees share
 # /diagram's config, the credential stays per process and per worktree and /diagram's `origin` is never changed (463 T072, S4). Seams (tests/hooks/test-state-sync.sh): STATE_REMOTE (the
-# remote; a test's is a local bare fixture), STATE_SEGMENT. With no STATE_REMOTE, a clone whose origin is not GitHub main's does
+# remote; a test's is a local bare fixture), STATE_SEGMENT. With no STATE_REMOTE, a checkout whose origin is not GitHub main's does
 # nothing - a fixture clone of another suite can never reach the real repository.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -40,17 +40,16 @@ case "$ACTION" in push) SAY=state-push ;; restore) SAY=state-restore ;; *) echo 
 DETACH=""; FRESH=""; FROM=""
 for a in "$@"; do case "$a" in --detach) DETACH=1 ;; --if-fresh) FRESH=1 ;; *) FROM=$a ;; esac; done
 
-# THE COMMON DIRECTORY IS THE LAYOUT RESOLVER'S (463 T072, plan D2): `l7r-gate layout common`, asked in the working directory, in both
-# shapes - today's clone (`<clone>/.git`) and the develop branch layout (`/diagram/.git`, every tree under `/diagram/.worktrees/`).
+# THE COMMON DIRECTORY IS THE LAYOUT RESOLVER'S (463 T072, plan D2): `l7r-gate layout common`, asked in the working directory -
+# `/diagram/.git` in the develop branch layout, every tree under `/diagram/.worktrees/` sharing it.
 C=$("$HERE/gates/l7r-gate.sh" layout common 2>/dev/null) || { echo "$SAY: not inside a git checkout" >&2; [ "$ACTION" = push ] && exit 0; exit 1; }
-# the tree whose `.git` the common directory is - the clone today, `/diagram` in the new layout - so a worktree's state is its
-# repository's: the root `record merge-answers` joins `.git/record-checks` to. Its parent, not a resolver name: no one name is that
-# tree in both shapes (the coordinator's is a worktree in the new layout), and `.git`'s parent is git's own fact, no layout rule.
+# the tree whose `.git` the common directory is - `/diagram`, the main checkout - so a worktree's state is its repository's: the root
+# `record merge-answers` joins `.git/record-checks` to. Its parent: `.git`'s parent is git's own fact, no layout rule.
 OWNER=$(dirname "$C")
-# THE BRANCH IS NAMED FOR THE COORDINATOR'S TREE (463 T87): the basename of `l7r-gate layout coordinator` - the clone's own name today
-# (the resolver's fallback, the common directory's parent: unchanged), `coordinator` in the new layout (`/diagram/.worktrees/coordinator`,
-# the registry's entry). Not the checkout's directory, which in the new layout is `diagram`, a session name the root CLAUDE.md forbids.
-# The old clone's branch is carried onto `coordinator` at the cutover, its history kept (migration.md, step 8's tooling-state branch).
+# THE BRANCH IS NAMED FOR THE COORDINATOR'S TREE (463 T87): the basename of `l7r-gate layout coordinator` - `coordinator`
+# (`/diagram/.worktrees/coordinator`, the registry's entry). Not the checkout's directory, `diagram`, a session name the root CLAUDE.md
+# forbids. The old clone's branch was carried onto `coordinator` at the cutover, its history kept (migration.md, step 8's
+# tooling-state branch), and stays readable by name (`restore <its name>`).
 CLONE=$(basename "$("$HERE/gates/l7r-gate.sh" layout coordinator 2>/dev/null)")
 [ -n "$CLONE" ] && [ "$CLONE" != / ] || { echo "$SAY: the layout resolver named no coordinator's tree" >&2; [ "$ACTION" = push ] && exit 0; exit 1; }
 FROM=${FROM:-$CLONE}
@@ -60,7 +59,7 @@ M="$C/tooling-state.git"; STAGE="$C/tooling-state.stage"; LOG="$C/tooling-state.
 SEGMENT=${STATE_SEGMENT:-8m}
 GITHUB_MAIN=https://github.com/EliAndrewC/diagram
 if [ -z "${STATE_REMOTE:-}" ] && [ "$(git config --get remote.origin.url 2>/dev/null)" != "$GITHUB_MAIN" ]; then
-  [ -n "$FRESH" ] || echo "$SAY: skipped - this clone's origin is not $GITHUB_MAIN, and no STATE_REMOTE names a remote"
+  [ -n "$FRESH" ] || echo "$SAY: skipped - this checkout's origin is not $GITHUB_MAIN, and no STATE_REMOTE names a remote"
   exit 0
 fi
 REMOTE=${STATE_REMOTE:-https://github.com/EliAndrewC/diagram-tooling-state}
