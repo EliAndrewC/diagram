@@ -1520,3 +1520,15 @@ the trial begins, so the guard reads TRIPPED at the start: `prose` stays fix-in-
 "rising past 0.92" - a threshold neither the task line nor the GM set). Prose joins the carried classes only if the GM rules so.
 
 **After:** owed - the same two numbers over the week after this lands, written here beside the before-figures.
+
+## Validation's lint goes back to the small lane (468 T231, measured by its builder, 2026-12-06)
+
+**DECIDED** (T231's line: "keep the width or set it 0"): **set it 0**, built by 468 T256. Measured
+(`dev/measurements/2026-12-06/468-t231-lint-width/results.md`): in the lane's 15 validations since `LINT_OWN` (2026-12-05T20:16Z
+to 2026-12-06T02:35Z, 8 one pass at a time, 7 wide) the static group's wall was `rust cover`'s in 14, the wide lint ending 109-449
+s before the cover, so the width cannot shorten the group's wall while the cover runs; interleaved in a pool tree at matched load,
+4 runs a side, the wide lint took 154.1 s mean (CPU 169.0 s, 84 units compiled, wide-slot waits 0-109 s) against the lane's 119.3 s
+(CPU 60.0 s, 33 units). The cover build started a median 32 s into a wide validation against 12 s before - a reading, not
+attributed to the lint's wide slot. **Declined:** a wider width or a shared place (each place re-checks a changed dependency; one
+place serializes on cargo's lock). **Reopens** if the cover leaves the static group's critical path (the lint then setting the
+wall in most validations).

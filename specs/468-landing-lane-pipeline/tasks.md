@@ -48,6 +48,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T255 a fix-up's pre-warm leaves no trace past its tree's next two handouts: the pool log's prewarm line does not say whether --cover was asked, and prewarm.log keeps one rotation (prewarm.log.1), so r267's (b1, 2026-12-06T01:46Z) was gone by 02:27Z and 468 T235 could not read whether its coverage builds were asked; say cover on the prewarm line and keep a fix-up's log by its repair id (rust/gate/crates/task/src/builder_tree.rs, builder_tree/prewarm.rs; dev/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md)
       research: rendering
+- [ ] T256 [benefit: 17 min/day, dev/measurements/2026-12-06/468-t231-lint-width/results.md] validation's lint back to the small lane: set rust/gate/crates/rustc/src/rustc/lint/wide.rs WIDTH (L7R_LINT_WIDE) to 0 and rewrite its MEASURED note from 468 T231's record (dev/measurements/2026-12-06/468-t231-lint-width/results.md) - interleaved in a pool tree, 4 runs a side, wide 154.1 s mean lint wall (CPU 169.0 s, 84 units, wide-slot waits 0-109 s) against the lane's 119.3 s (CPU 60.0 s, 33 units); in the lane's 15 validations since LINT_OWN the static group's wall was rust cover's in 14 (lint 61-223 s against cover 231-660 s wide), so the width saves no wall and holds a wide slot 1-4 min a validation; the cover build started a median 32 s after the static group wide against 12 s before
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
