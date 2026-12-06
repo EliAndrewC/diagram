@@ -6,7 +6,7 @@
 
 **Status**: Open - a container for feature 449's three open tasks, filed at the GM's asking (2026-12-06)
 
-**Affects**: tooling, interactive page
+**Affects**: tooling, interactive page, hamlet
 
 **Approved**: the GM, 2026-12-06, "Okay. I think I still like closing those things for tidiness, even if it does not end up saving tokens. And... So I think I would like to... Close out... 468 and 470 in addition to 463 and 449."
 
@@ -37,11 +37,16 @@ still held, to 18,555 bytes (observed 2026-12-06, method: `wc -c` before the mov
   `T<n>` in a moved line or section means 449's task of that number, and a phase, D-number, FR, SC or `ask:` id it names is 449's.
   The line's text is otherwise unchanged, its `ask:` ids (T158's `ask:449-phase4-slices`) and the order it states (T437 "lands
   before the port resumes", T438 "lands with or after that stage's port") kept. Each plan section moves whole with only its headings
-  renumbered: T158's section and its Approach were filled, T437's and T438's were unfilled stubs. These are the session's rules,
-  after 475's move from 463, not the GM's words. **A choice, the session's:** T158's third section, the part B answer
+  renumbered, and one line added to T01's section, its carried review verdict (below): T158's section and its Approach were filled,
+  T437's and T438's were unfilled stubs. These are the session's rules, after 475's move from 463, not the GM's words. **A choice, the session's:** T158's third section, the part B answer
   `### T158, T197, ... T274 part B (2026-11-22T13:33Z)`, stays with 449, since it is one answer shared with 35 ticked 449 tasks; T158's
-  tick at the move archived it in 449's plan archive (`specs/449-rust-codebase/archive/plan-done/032-T158-T439.md`), and this
-  feature's `plan.md` points to it. T158's plan review verdict stays in 449's `plan-review.json`; none is carried here.
+  tick at the move archived it in 449's plan archive (`specs/449-rust-codebase/archive/plan-done/032-T158-T439.md`), where
+  `make plan-section T=T158 F=449` still prints it, and this feature's `plan.md` points to it by that command (the coordinator's
+  ruling, 2026-12-06). **T158's plan review verdict is carried** (the coordinator's ruling, 2026-12-06: "Carry T158's review
+  verdict into 478 beside the moved task"): one line in T01's plan section states it - CLEAR, spec-fidelity, 2026-11-22, its 16
+  decisions and two narrowings ruled legitimate - as 449's verdict on the section as 449 held it, its row staying at
+  `tasks.T158` in 449's `plan-review.json`. **A choice, the session's:** the line rather than a ledger row in a `plan-review.json`
+  of this feature's, since the row's `section_sha256` hashes 449's `### T158` heading and the renumbered section would not match it.
 
 - **FR-003 T02 is a talk, not a build task.** T02 (449 T437) stays what it was filed as: "NOT a build task: the talk the GM asked
   for before resuming the port", in his words of 2026-11-25 quoted on its line ("you could file a task or something where the task
@@ -55,8 +60,9 @@ still held, to 18,555 bytes (observed 2026-12-06, method: `wc -c` before the mov
   from its `tasks.md`. Leaving them where they are is the session's ruling (the dispatch of 2026-12-06), not the GM's words.
 
 - **FR-005 No box dropped.** Each of the three boxes in 449's `tasks.md` is ticked at the move with the pointer `moved to 478 T<n>`,
-  the task as filed kept on that line: T437 and T438 by `make task-withdraw`, T158 by `make tick` with that note, since a withdrawal
-  refuses a task whose plan section carries a review verdict. 449's `tasks.md` says in one paragraph what moved. The pointer, the
+  the task as filed kept on that line: T437 and T438 by `make task-withdraw`, T158 by `make tick NOTE="moved to 478 T01"`, since a
+  withdrawal refuses a task whose plan section carries a review verdict and no code lands for a move (the coordinator's ruling,
+  2026-12-06, on the precedent of 464 T179, 467 T61 and 475). 449's `tasks.md` says in one paragraph what moved. The pointer, the
   paragraph and the no-drop rule are the session's (`request.md`: "each with its plan section and a pointer from its old box, none
   dropped"), not the GM's words.
 
@@ -64,7 +70,8 @@ still held, to 18,555 bytes (observed 2026-12-06, method: `wc -c` before the mov
   the GM's, and nothing here ticks it.
 
 - **FR-007 Scheduling: as filed.** The GM said nothing about when these tasks are worked. Each keeps the order its own line states
-  (FR-002) and its entry in 449's builders' queue, carried into this feature's `queue.txt` with the same wait, `waits=GM:449#8` (the
+  (FR-002) and its entry in 449's builders' queue, moved into this feature's `queue.txt` under its new id and removed from 449's
+  (the coordinator's ruling, 2026-12-06), with the same wait, `waits=GM:449#8` (the
   GM's question 449#8, still 449's row: "Stop before homesteads, and talk first", 2026-11-21), its note opening with its 449 id; no tag, `[benefit: ...]`, rank or hold is added, and this feature writes no line into `dev/builder-policy.txt`. This is
   the session's choice, the simpler route, not the GM's words.
 
@@ -72,7 +79,8 @@ still held, to 18,555 bytes (observed 2026-12-06, method: `wc -c` before the mov
 
 **Affects, the session's choice:** the dispatch named "tooling, plus whatever 449's own Affects line names that these three tasks
 touch". T158 deletes the interactive page's Python under `l7r/diagram/interactive/` (its `assets/` kept), so `interactive page`;
-T437 is a talk about the tooling; T438 draws groves on hamlet maps, but `hamlet` is not on 449's line, so it is not added here.
+T437 is a talk about the tooling; T438 draws groves on hamlet maps, so `hamlet`: the record decides it, not 449's line (the
+coordinator's ruling, 2026-12-06).
 
 ## Out of scope
 
@@ -98,9 +106,12 @@ records.
 
 - **SC-005** (FR-006): 449's `spec.md` Status opens with `Done`, and `make speckit-todo` no longer lists 449.
 
-- **SC-006** (FR-007): `make queue F=478` lists T01, T02 and T03 each waiting on the GM (question 449#8); no line of this feature's
+- **SC-006** (FR-007): `make queue F=478` lists T01, T02 and T03 each waiting on the GM (question 449#8), and 449's `queue.txt`
+  holds no entry; no line of this feature's
   `tasks.md` carries a tag or a `[benefit: ...]`, and this feature writes no line into `dev/builder-policy.txt`.
 
 - **SC-007** (FR-008): this feature's `tasks.md` holds no open box, and `make speckit-todo` no longer lists 478.
 
 ## Review history
+
+- 2026-12-06: the coordinator's rulings on the drafter's NOT SETTLED items of 2ca1c50e48, 6 items (Affects adds hamlet; T158's tick note kept; part B pointer by plan-section; T158's verdict carried; GM review box left open; queue entries moved from 449), applied.
