@@ -357,8 +357,8 @@ r1  batch lane-1  tree /w/b9  pid 7
 r2  batch lane-2  tree /w/b6  pid 9
   briefed -, dispatched 11:00:00, fixed -: - min
   transcript: none found in the tree's project directory
-window: 40.0 min dispatch to fixed; by target, min (runs): builder-done 2.0 (2), crate-checks 24.0 (3), lint-fix 4.0 (1); the model's rest 10.0 min; killed 1, again 3 (1 after a kill)
-window lint --fix by crate, against its builder's last clean lint --fix: first 2 (3.5 min), changed 1 (0.8 min), UNCHANGED 1 (1.5 min), 1 (1.5 min) of them with a crate it builds on edited
+window, over 1 builder fixed with their transcript read (1 left out): 40.0 min dispatch to fixed; by target, min (runs): builder-done 2.0 (2), crate-checks 24.0 (3), lint-fix 4.0 (1); the model's rest 10.0 min; killed 1, again 3 (1 after a kill)
+window lint --fix by crate, over the same builders, against its builder's last clean lint --fix: first 2 (3.5 min), changed 1 (0.8 min), UNCHANGED 1 (1.5 min), 1 (1.5 min) of them with a crate it builds on edited
 ";
 
 #[test]
@@ -411,6 +411,28 @@ fn a_builder_not_yet_fixed_has_no_rest() {
     assert!(got.contains("fixed -: - min\n  transcript /"), "{got}");
     let rest = "the model's rest: - min of - (dispatch";
     assert!(got.contains(rest), "{got}");
+}
+
+/// 468 T273 (f297): the window's sums cover only builders fixed with their transcript read; an unfixed builder's runs and crate
+/// lints stay on its own rows, and the window lines say how many builders they cover.
+#[test]
+fn the_window_adds_up_finished_builders_only() {
+    let dir = crate::checks::scratch("fixup-builders-window-finished");
+    let (common, projects) = world(&dir);
+    let lane = LANE.replace("\"code\":0", "\"code\":1");
+    std::fs::write(common.join("l7r-lane/lane.jsonl"), lane).unwrap();
+    let window = (
+        epoch_iso("2026-12-05T09:00:00Z"),
+        epoch_iso("2026-12-05T12:00:00Z"),
+    );
+    let got = report(&common, &projects, &dir, window);
+    let own = "  by target, min (runs): builder-done 2.0 (2), crate-checks";
+    assert!(got.contains(own), "{got}");
+    let all = "window, over 0 builders fixed with their transcript read (2 left out): 0.0 min dispatch to fixed; \
+by target, min (runs): -; the model's rest 0.0 min; killed 0, again 0 (0 after a kill)\n\
+window lint --fix by crate, over the same builders, against its builder's last clean lint --fix: first 0 (0.0 min), changed 0 (0.0 min), \
+UNCHANGED 0 (0.0 min), 0 (0.0 min) of them with a crate it builds on edited\n";
+    assert!(got.ends_with(all), "{got}");
 }
 
 #[test]

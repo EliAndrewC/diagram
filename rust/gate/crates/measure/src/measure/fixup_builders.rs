@@ -168,10 +168,12 @@ fn short(dir: &str) -> &str {
     dir.rsplit('/').next().unwrap_or(dir)
 }
 
-/// What the window's builders add up to: seconds by target, the rest, the whole, kills, repeats and repeats after a kill, and the
-/// crate lints by their mark.
+/// What the window's builders fixed with their transcript read add up to - their count, seconds by target, the rest, the whole, kills,
+/// repeats and repeats after a kill, and the crate lints by their mark. An unfinished builder's runs are left out (468 T273): its
+/// dispatch to fixed and its rest are unknown, so a share read off the window line would mix two groups of builders.
 #[derive(Default)]
 struct Sums {
+    read: usize,
     by: BTreeMap<String, (f64, usize)>,
     rest: f64,
     whole: f64,
@@ -315,15 +317,17 @@ fn rows(
         "  lint --fix by crate, against its last clean lint --fix: {}",
         marked.text()
     );
+    let (Some(w), Some(r)) = (whole, rest) else {
+        return;
+    };
+    sums.read += 1;
+    sums.whole += w;
+    sums.rest += r;
     sums.lints.merge(marked);
     for (t, (s, n)) in by {
         let slot = sums.by.entry(t).or_default();
         slot.0 += s;
         slot.1 += n;
-    }
-    if let (Some(w), Some(r)) = (whole, rest) {
-        sums.whole += w;
-        sums.rest += r;
     }
     sums.killed += killed.len();
     sums.repeated += repeated;
@@ -444,7 +448,11 @@ pub fn report(common: &Path, projects: &Path, root: &Path, window: (f64, f64)) -
         .collect();
     let _ = writeln!(
         out,
-        "window: {} min dispatch to fixed; by target, min (runs): {}; the model's rest {} min; killed {}, again {} ({} after a kill)",
+        "window, over {} builder{} fixed with their transcript read ({} left out): {} min dispatch to fixed; \
+         by target, min (runs): {}; the model's rest {} min; killed {}, again {} ({} after a kill)",
+        sums.read,
+        if sums.read == 1 { "" } else { "s" },
+        found.len() - sums.read,
         min(sums.whole),
         if each.is_empty() { "-".to_owned() } else { each.join(", ") },
         min(sums.rest),
@@ -454,7 +462,7 @@ pub fn report(common: &Path, projects: &Path, root: &Path, window: (f64, f64)) -
     );
     let _ = writeln!(
         out,
-        "window lint --fix by crate, against its builder's last clean lint --fix: {}",
+        "window lint --fix by crate, over the same builders, against its builder's last clean lint --fix: {}",
         sums.lints.text()
     );
     out
