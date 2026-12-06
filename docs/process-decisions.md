@@ -1317,8 +1317,9 @@ A later session reopening one starts from its task's record and its results file
     - Cover-build was 2.8 and 1.0 min a fix-up, against T220's 3.07 for a lint+coverage fix-up.
     - Only 2 of the 3 ran coverage, both with leads over 20 min.
   - **Filed:**
-    - Only the repair entry's first red crate is asked first: **468 T276**. Its cost was 0 here; at T235's 7.8 min median lead
-      it would leave a 54 s build to the builder.
+    - Reds appended to the repair after the pre-warm started are never asked first: **468 T276**. The pre-warm reads the
+      entry's red crates once, at handout, while the gate is still appending to it. Its cost was 0 here; at T235's 7.8 min
+      median lead it would leave a 54 s build to the builder.
     - The reading as a `measure` subcommand, done by hand twice: **468 T277**.
 
 ## Round two runs unattended under fixed stop rules (the GM, 2026-12-03)

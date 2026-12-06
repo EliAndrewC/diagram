@@ -57,9 +57,14 @@ build(s) go on until a coverage run starts").
 
 ## Found
 
-- **Only the first red crate is asked first** (filed as **468 T276**). The red crates after `--cover` come from the repair entry,
-  and the lane's `fixup` line keeps only its first unit (`units: ["rust/gate/crates/lane lint"]` for both lane-225 and lane-226).
-  So r274 asked lane first and not guard or guard/shared, and r277 asked lane first and not measure or guard.
+- **Reds appended to the repair after the pre-warm started are never asked first** (filed as **468 T276**). The red crates
+  after `--cover` are read once, at handout, from the open repair entry (`builder_tree/prewarm.rs` `kept_by`), and the lane
+  appends to that entry while the gate is still running. Lane alone was the known red set when each pre-warm started: r274's at
+  06:12:30, its other reds appended 06:13:21; r277's at 07:42:24, measure and guard lint appended 07:44:02 and the coverage reds
+  07:44:28 (`lane.jsonl`). `repairs.jsonl` r274 and r277 now hold all 5 and 7 units. So r274 asked lane first and not guard or
+  guard/shared, and r277 asked lane first and not measure or guard. Reading the brief's RED line or the gate's reds when the
+  pre-warm starts would leave r277 unchanged; the running pre-warm has to take the reds appended later and move their coverage
+  builds to the front of its queue.
   - **The cost here was 0.** The queue order reached those crates 5.7 min (shared, r274), 7.5-7.8 min (guard) and 13.2 min
     (measure, r277) after the brief, inside leads of 21.7 and 23.6 min.
   - **It would cost at a shorter lead.** At T235's median lead of 7.8 min, measure's coverage build (54 s) would have been left
