@@ -10,9 +10,8 @@ const OWED_MOVED: &str = r#"{"utc": "2026-11-28T03:00:10Z", "event": "owed", "ba
 const OWED_WOKE: &str = r#"{"utc": "2026-11-28T03:00:20Z", "event": "owed", "batch": "461-7", "repair": "r1", "line": "lane: r1's builder ended with nothing handed in"}"#;
 
 fn runner(common: &std::path::Path, state: &str) {
-    let clone = common.parent().unwrap();
     put(
-        &clone.join(crate::switches::FILE),
+        &super::coordinator(common).join(crate::switches::FILE),
         &format!(r#"{{"lane-dispatch": {{"state": "{state}"}}}}"#),
     );
 }
@@ -182,8 +181,7 @@ fn a_stop_s_runner_held_and_lane_rule_parse_each_log_once() {
 fn a_stop_s_runners_and_ranking_build_the_open_repairs_once() {
     // 470 T149: the runners' count (runners_open) and the ranking's offer (offer_in) each built the lane's open repairs, the repairs
     // read and their git reads twice a Stop (208M and 203M of a 1.48G-instruction Stop, callgrind 2026-12-05)
-    let (_dir, clone) = super::clone_with_queue("runner-offer");
-    let common = clone.join(".git");
+    let (_dir, clone, common) = super::coordinator_with_queue("runner-offer");
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
     let trees = crate::builder_pool::read(&common);
@@ -206,16 +204,17 @@ fn a_stop_s_runners_and_ranking_build_the_open_repairs_once() {
 #[test]
 fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
     // 468 T219: at a count of 1 the one tree held is the runner's fix-up builder's, outside the count - a free tree is still idle
-    let (dir, clone) = super::clone_with_queue("runner-idle");
-    let common = clone.join(".git");
-    std::fs::create_dir_all(dir.join("c-b2")).unwrap();
-    put(
-        &common.join("builder-pool.json"),
-        &format!(
-            r#"{{"trees": [{{"tree": "{0}/c-b1", "feature": "", "tasks": [], "since": ""}}, {{"tree": "{0}/c-b2", "feature": "461", "tasks": ["T13"], "since": "2026-12-05T12:00:00Z"}}]}}"#,
-            dir.display()
-        ),
-    );
+    let (_dir, clone, common) = super::coordinator_with_queue("runner-idle");
+    let b2 = common.parent().unwrap().join(".worktrees/b2");
+    std::fs::create_dir_all(&b2).unwrap();
+    let mut trees = crate::builder_pool::read_all(&common);
+    trees.push(crate::builder_pool::Tree {
+        tree: b2,
+        feature: "461".to_owned(),
+        tasks: vec!["T13".to_owned()],
+        since: "2026-12-05T12:00:00Z".to_owned(),
+    });
+    crate::builder_pool::write(&common, &trees).unwrap();
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
     assert!(matches!(idle(&clone, 1), Verdict::Idle(_)));
@@ -230,8 +229,7 @@ fn a_lint_only_early_fix_up_is_the_runner_s_while_its_head_start_runs_and_pool_i
     // 468 T238 (f283; r264, 2026-12-05): at lane-dispatch=runner an early fix-up's `fixup` line comes minutes before any `owed` line
     // names it - the lint head start runs between (fixup 23:48:34Z, linted 23:56:30Z) - and pool-idle named it the session's pick
     // in between, which briefed it into b2 at 23:50:43Z
-    let (_dir, clone) = super::clone_with_queue("runner-head-start");
-    let common = clone.join(".git");
+    let (_dir, clone, common) = super::coordinator_with_queue("runner-head-start");
     runner(&common, "runner");
     // 468 T248: the lane's runner lives through its head start
     let lock =
@@ -320,7 +318,7 @@ fn a_runner_owned_repair_is_owed_a_tree_until_a_tree_holds_its_tasks() {
         .unwrap()
         .0;
     let tree = |feature: &str| crate::builder_pool::Tree {
-        tree: "/c/.worktrees/b1".into(),
+        tree: "/diagram/.worktrees/b1".into(),
         feature: feature.to_owned(),
         tasks: r1.tasks.clone(),
         since: "2026-11-28T03:00:30Z".to_owned(),

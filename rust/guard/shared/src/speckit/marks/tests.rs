@@ -1,7 +1,7 @@
 //! The started-task marks (feature 451 T254): one a task, a tree's own newest, the legacy mark as the main worktree's oldest, the
 //! set-down's clear of one tree's and the landing's removal.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::json;
 
@@ -14,36 +14,50 @@ fn git(at: &Path, args: &[&str]) {
     assert!(said.ok(), "git {args:?}: {}", said.err);
 }
 
-/// RED FIRST: two worktrees each start a task; each tree reads its own, neither start moves the other's, and the main worktree's
-/// one-mark file of before is read until its next start replaces it.
+/// The develop branch layout as a real repository under `at` (476 T10): the checkout `diagram`, the coordinator's tree and a
+/// builder's (`.worktrees/coordinator`, `.worktrees/b1`) linked worktrees of it, and the registry naming the coordinator's. Answers
+/// the checkout and the two trees.
+fn layout(at: &Path) -> (PathBuf, PathBuf, PathBuf) {
+    let checkout = at.join("diagram");
+    std::fs::create_dir_all(&checkout).unwrap();
+    git(&checkout, &["init", "-q"]);
+    let id = ["-c", "user.email=t@t", "-c", "user.name=t"];
+    let base = [&id[..], &["commit", "-q", "--allow-empty", "-m", "base"]].concat();
+    git(&checkout, &base);
+    let [coord, b1] = ["coordinator", "b1"].map(|r| checkout.join(".worktrees").join(r));
+    for tree in [&coord, &b1] {
+        let add = ["worktree", "add", "-q", "--detach", &tree.to_string_lossy()];
+        git(&checkout, &add);
+    }
+    let entry = crate::builder_pool::Tree {
+        tree: coord.clone(),
+        feature: String::new(),
+        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::builder_pool::write(&checkout.join(".git"), &[entry]).unwrap();
+    (checkout, coord, b1)
+}
+
+// GUARD_EDIT_OK: feature 476 T10 - step 11 unit R-G8: the marks' worlds built in the develop branch layout alone
+/// RED FIRST: two worktrees each start a task; each tree reads its own, neither start moves the other's, and the coordinator's
+/// tree, the one the registry names (463 T010), reads the one-mark file of before until its next start replaces it - never the
+/// checkout, the mirror, though it holds the common directory.
 #[test]
 fn each_tree_keeps_its_own_mark() {
     let d = TempDir::new("guard-marks");
-    let at = d.canonicalize().unwrap();
-    git(&at, &["init", "-q"]);
-    let id = ["-c", "user.email=t@t", "-c", "user.name=t"];
-    git(
-        &at,
-        &[&id[..], &["commit", "-q", "--allow-empty", "-m", "base"]].concat(),
-    );
-    let other = at.join("other");
-    git(
-        &at,
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &other.to_string_lossy(),
-        ],
-    );
-    let common = at.join(".git");
+    let (checkout, at, other) = layout(&d.canonicalize().unwrap());
+    let common = checkout.join(".git");
     assert!(of_tree(&at).unwrap().is_null());
     assert!(of_tree(Path::new("/no/such/dir")).unwrap().is_null());
     std::fs::write(common.join(LEGACY), r#"{"feature": "9-x", "task": "T01"}"#).unwrap();
     assert_eq!(of_tree(&at).unwrap()["task"], "T01");
-    // the legacy mark is the main worktree's
+    // the legacy mark is the coordinator's, its tree never gone, and neither another tree's nor the checkout's
+    let legacy = &all(&common)[0];
+    assert_eq!(legacy["tree"], json!(at.to_string_lossy()));
+    assert!(!super::gone(&common, legacy));
     assert!(of_tree(&other).unwrap().is_null());
+    assert!(of_tree(&checkout).unwrap().is_null());
     let theirs = json!({"feature": "9-x", "task": "T02"});
     write(&common, &other, theirs, "2026-11-25T10:00:00Z").unwrap();
     assert_eq!(of_tree(&at).unwrap()["task"], "T01");
@@ -97,41 +111,18 @@ fn each_tree_keeps_its_own_mark() {
     assert!(write(&common, &at, blocked, "x").is_err());
 }
 
-/// 463 T010 (unit G8): the clone's top - the tree the legacy mark is read as, never gone - is the coordinator's tree: today the
-/// common directory's parent, in the develop branch layout the tree the registry names (not `/diagram`, the mirror).
-#[test]
-fn the_clone_s_top_is_the_coordinator_s_tree_in_either_layout() {
-    let d = TempDir::new("guard-marks-layout");
-    let at = d.canonicalize().unwrap();
-    let common = at.join("diagram/.git");
-    std::fs::create_dir_all(&common).unwrap();
-    assert_eq!(super::main_top(&common), at.join("diagram"));
-    let coord = at.join("diagram/.worktrees/coordinator");
-    let entry = crate::builder_pool::Tree {
-        tree: coord.clone(),
-        feature: String::new(),
-        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    crate::builder_pool::write(&common, &[entry]).unwrap();
-    assert_eq!(super::main_top(&common), coord);
-    // the legacy mark is the coordinator's, and its tree is never gone
-    std::fs::write(common.join(LEGACY), r#"{"feature": "9-x", "task": "T01"}"#).unwrap();
-    let marks = all(&common);
-    assert_eq!(marks[0]["tree"], json!(coord.to_string_lossy()));
-    assert!(!super::gone(&common, &marks[0]));
-}
-
 /// 451 T369 (its red is the task crate's `a_task_started_in_two_trees_keeps_each_tree_s_mark`): a task started in two trees keeps a mark in each - the second start moves no other tree's, a tree's own
 /// next start replaces its own (in the layout of before T369 too), the landing's sweep removes every tree's, and a mark that cannot
 /// be replaced is the start's error.
 #[test]
 fn a_task_started_in_two_trees_keeps_a_mark_in_each() {
-    let d = TempDir::new("guard-marks-two");
-    let at = d.canonicalize().unwrap();
-    let common = at.join(".git");
-    let other = at.join("other");
-    std::fs::create_dir_all(&other).unwrap();
+    // the develop branch layout, the registry naming the coordinator's tree: it and a builder's start the task
+    let checkout = crate::checks::testkit::new_layout("guard-marks-two", true);
+    let common = checkout.join(".git");
+    let (at, other) = (
+        checkout.join(".worktrees/coordinator"),
+        checkout.join(".worktrees/b1"),
+    );
     let mark = || json!({"feature": "9-x", "task": "T01"});
     let trees = || -> Vec<String> {
         let all = all(&common);
@@ -255,11 +246,13 @@ fn a_start_and_its_unstart_read_as_no_start() {
 /// by number - and leaves another tree's, another task's and another feature's.
 #[test]
 fn a_hand_in_ends_its_tree_s_marks_of_its_tasks_alone() {
-    let d = TempDir::new("guard-marks-end");
-    let at = d.canonicalize().unwrap();
-    let pool = at.join("pool");
-    std::fs::create_dir_all(&pool).unwrap();
-    let common = at.join(".git");
+    // the develop branch layout, the registry naming the coordinator's tree: a builder's tree hands in beside it
+    let checkout = crate::checks::testkit::new_layout("guard-marks-end", true);
+    let common = checkout.join(".git");
+    let (at, pool) = (
+        checkout.join(".worktrees/coordinator"),
+        checkout.join(".worktrees/b1"),
+    );
     let at_ = |tree: &Path, feature: &str, task: &str| {
         let mark = json!({"feature": feature, "task": task, "tasks": [task, "T09"]});
         write(&common, tree, mark, "2026-11-28T11:42:00Z").unwrap();
@@ -279,7 +272,7 @@ fn a_hand_in_ends_its_tree_s_marks_of_its_tasks_alone() {
             let tree = if m["tree"] == json!(pool.to_string_lossy()) {
                 "pool"
             } else {
-                "clone"
+                "coordinator"
             };
             format!(
                 "{tree} {} {}",
@@ -288,7 +281,10 @@ fn a_hand_in_ends_its_tree_s_marks_of_its_tasks_alone() {
             )
         })
         .collect();
-    assert_eq!(left, ["pool 19-y T01", "clone 9-x T01", "pool 9-x T02"]);
+    assert_eq!(
+        left,
+        ["pool 19-y T01", "coordinator 9-x T01", "pool 9-x T02"]
+    );
     assert_eq!(end_in(&common, &pool, "9-x", &["T01".to_owned()]), 0);
     assert_eq!(end_in(&common, &pool, "7", &["T02".to_owned()]), 0);
 }

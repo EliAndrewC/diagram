@@ -43,19 +43,25 @@ fn a_repair_held_by_its_id_is_passed_over_a_remembered_sched_ok_holds_none() {
 
 #[test]
 fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
-    let (dir, common) = world("arbiter-fix");
-    let clone = dir.join("c");
-    git(&clone, &["init", "-q", "-b", "main"]);
-    git(&clone, &["config", "user.email", "t@t"]);
-    git(&clone, &["config", "user.name", "t"]);
-    let rows = clone.join("specs/461-landing-lane/arbiter.jsonl");
+    let (_dir, common) = world("arbiter-fix");
+    let checkout = common.parent().unwrap();
+    git(&checkout, &["init", "-q", "-b", "main"]);
+    git(&checkout, &["config", "user.email", "t@t"]);
+    git(&checkout, &["config", "user.name", "t"]);
+    let rows = checkout.join("specs/461-landing-lane/arbiter.jsonl");
     put(
         &rows,
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"eject nothing behind a red probe\"}\n",
     );
-    git(&clone, &["add", "-A"]);
-    git(&clone, &["commit", "-qm", "ruled"]);
-    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&checkout, &["add", "-A"]);
+    git(&checkout, &["commit", "-qm", "ruled"]);
+    git(
+        &checkout,
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    );
+    // the coordinator's tree, the registry's, a worktree of the checkout: where the rulings are read, through origin/main
+    let coord = super::coordinator(&common).to_string_lossy().into_owned();
+    git(&checkout, &["worktree", "add", "-q", "--detach", &coord]);
     // made under 461 T13 and settling on its landing: r1, T13's own repair, carries it
     put(
         &common.join("arbiter-fix-landing.json"),
@@ -71,12 +77,12 @@ fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
     assert!(passed(&common)[0]
         .1
         .contains("ask:x-stuck (open, not yet made)"));
-    // only in the clone's own files: not yet on main, still waiting
+    // only in the checkout's own files: not yet on main, still waiting
     put(
         &rows,
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"eject nothing\"}\n{\"status\": \"done\", \"fix_of\": \"ask:x-stuck\"}\n",
     );
-    git(&clone, &["commit", "-qam", "settled"]);
+    git(&checkout, &["commit", "-qam", "settled"]);
     assert_eq!(ids(&offer(&common, &[]).ready), Vec::<&str>::new());
     // a SCHED_OK's pass over r1 kept at a state it no longer reads (its state now names the open fix): the pass stands no more,
     // and the fix still holds it
@@ -91,7 +97,10 @@ fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
         .1
         .contains("ask:x-stuck (open, not yet made)"));
     // settled on origin/main: offered again
-    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(
+        &checkout,
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    );
     assert_eq!(ids(&offer(&common, &[]).ready), ["r1", "r2", "r3"]);
 }
 
@@ -99,8 +108,7 @@ fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
 /// later Stop with no line names the next again - and writes no hold.
 #[test]
 fn a_sched_ok_naming_a_repair_passes_it_over_until_it_changes() {
-    let (_dir, clone) = super::clone_with_queue("sched-repair");
-    let common = clone.join(".git");
+    let (_dir, clone, common) = super::coordinator_with_queue("sched-repair");
     let pick = |skip: &str| match crate::builder_queue::idle_past(&clone, 3, skip) {
         crate::builder_queue::Verdict::Idle(i) => i.tasks,
         other => format!("{other:?}"),

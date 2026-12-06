@@ -2,7 +2,7 @@
 //! done line's `repair_of` or a later hand-in of its task, passed over in flight, an `integrate` one briefed as a fix (T95), and offered by the
 //! idle rule before a READY queue entry.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use super::super::{idle, Idle, Verdict};
 use super::*;
@@ -42,12 +42,44 @@ const DONES: &str = concat!(
     "\n",
 );
 
-fn world(tag: &str) -> (TempDir, std::path::PathBuf) {
+// GUARD_EDIT_OK: feature 476 T10 - step 11 unit R-G8: the repairs' worlds built in the develop branch layout alone
+/// The coordinator's tree of the develop branch layout whose common directory is `common` (`<checkout>/.git`): where the readers
+/// of its files - an arbiter's rulings, the switches - read them, never the checkout.
+pub(super) fn coordinator(common: &Path) -> PathBuf {
+    common.parent().unwrap().join(".worktrees/coordinator")
+}
+
+/// The registry's entries naming `common`'s coordinator's tree (the develop branch layout's word, 463 T010) and `free` trees beside.
+pub(super) fn registry(common: &Path, free: &[&str]) {
+    let tree = |t: PathBuf, holder: &str| Tree {
+        tree: t,
+        feature: String::new(),
+        tasks: [holder]
+            .iter()
+            .filter(|h| !h.is_empty())
+            .map(|h| (*h).to_owned())
+            .collect(),
+        since: String::new(),
+    };
+    let mut trees = vec![tree(coordinator(common), crate::builder_pool::COORDINATOR)];
+    let checkout = common.parent().unwrap();
+    trees.extend(
+        free.iter()
+            .map(|r| tree(checkout.join(".worktrees").join(r), "")),
+    );
+    std::fs::create_dir_all(common).unwrap();
+    crate::builder_pool::write(common, &trees).unwrap();
+}
+
+/// A lane's repairs, ejects and done lines in the develop branch layout: the checkout `diagram` holds the common directory, the
+/// registry naming the coordinator's tree.
+fn world(tag: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("builder-queue-repairs-{tag}"));
-    let common = dir.join("c/.git");
+    let common = dir.join("diagram/.git");
     put(&common.join("l7r-lane/repairs.jsonl"), ENTRIES);
     put(&common.join("l7r-lane/lane.jsonl"), LANE);
     put(&common.join("builder-pool.log"), DONES);
+    registry(&common, &[]);
     (dir, common)
 }
 
@@ -135,16 +167,16 @@ fn git(at: &Path, args: &[&str]) {
 }
 
 /// 461 T79: an entry whose every task `origin/main` ticks - in tasks.md, or archived in a part of tasks-done.md - is landed, closed;
-/// one task of a bundle still open there, the ticks of the clone's own HEAD alone, and an arbiter's entry close nothing (462 T278's repair r2,
+/// one task of a bundle still open there, the ticks of the checkout's own HEAD alone, and an arbiter's entry close nothing (462 T278's repair r2,
 /// 2026-11-28: its task landed by hand, the entry offered first to every free builder).
 #[test]
 fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
-    let (dir, common) = world("landed");
-    let clone = dir.join("c");
-    git(&clone, &["init", "-q", "-b", "main"]);
-    git(&clone, &["config", "user.email", "t@t"]);
-    git(&clone, &["config", "user.name", "t"]);
-    let spec = clone.join("specs/461-landing-lane");
+    let (_dir, common) = world("landed");
+    let checkout = common.parent().unwrap();
+    git(&checkout, &["init", "-q", "-b", "main"]);
+    git(&checkout, &["config", "user.email", "t@t"]);
+    git(&checkout, &["config", "user.name", "t"]);
+    let spec = checkout.join("specs/461-landing-lane");
     put(
         &spec.join("tasks.md"),
         "- [x] T13 one\n- [x] T14 two\n- [ ] T15 three\n- [ ] T16 four\n",
@@ -157,9 +189,12 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
         &spec.join("archive/tasks-done/001.md"),
         "# part\n\n- [x] T17 five\n",
     );
-    git(&clone, &["add", "-A"]);
-    git(&clone, &["commit", "-qm", "ticks"]);
-    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&checkout, &["add", "-A"]);
+    git(&checkout, &["commit", "-qm", "ticks"]);
+    git(
+        &checkout,
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    );
     // r4 ejected too, its T17 archived in a part; r2 is T14 and T15, one still open
     // r5, an arbiter's repair of T13, whose ruling may ask a repair of the process: never closed by the ticks
     let lane = format!(
@@ -179,23 +214,28 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
         &DONES.replace(r#""detail": "461 T14""#, r#""detail": "461 T14,T15""#),
     );
     assert_eq!(ids(&open(&common)), ["r2", "r3", "r5"]);
-    // ticked on the clone's HEAD alone: still open
+    // ticked on the checkout's own HEAD alone: still open
     put(
         &spec.join("tasks.md"),
         "- [x] T13 one\n- [x] T14 two\n- [x] T15 three\n- [x] T16 four\n",
     );
-    git(&clone, &["commit", "-qam", "ticked here"]);
+    git(&checkout, &["commit", "-qam", "ticked here"]);
     assert_eq!(ids(&open(&common)), ["r2", "r3", "r5"]);
-    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(
+        &checkout,
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    );
     assert_eq!(ids(&open(&common)), ["r5"]);
 }
 
 /// 461 T67: an arbiter's repair (T18's `file_ruled`: `attempt` the trigger, `units` the ruling's words) reads the ruling's row in
-/// the clone's `specs/<spec>/arbiter.jsonl` - the last holding its trigger - and the batch `stop` line's attempts, and names no crate.
+/// the coordinator's tree's `specs/<spec>/arbiter.jsonl` (the tree the registry names, 463 T010) - the last holding its trigger -
+/// and the batch `stop` line's attempts, and names no crate.
 #[test]
 fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
     let dir = TempDir::new("builder-queue-repairs-arbiter");
-    let common = dir.join("c/.git");
+    let common = dir.join("diagram/.git");
+    registry(&common, &[]);
     let entry = |id: &str, batch: &str| {
         format!("{{\"repair\": \"{id}\", \"feature\": \"461-landing-lane\", \"tasks\": [\"T13\"], \"kind\": \"fix\", \"batch\": \"{batch}\", \"why\": \"arbiter\", \"units\": [\"continue: fix the test\"], \"attempt\": \"ask:lane-T13\"}}\n")
     };
@@ -216,14 +256,20 @@ fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
         "\n",
     );
     put(&common.join("l7r-lane/lane.jsonl"), lane);
-    let rulings = dir.join("c/specs/461-landing-lane/arbiter.jsonl");
+    let coord = coordinator(&common);
+    let rulings = coord.join("specs/461-landing-lane/arbiter.jsonl");
     let rows = "{\"trigger\": \"ask:lane-T13\", \"ruling\": \"accept\"}\n{\"trigger\": \"ask:other\"}\n{\"trigger\": \"ask:lane-T13\", \"ruling\": \"continue\"}\n";
     put(&rulings, rows);
+    // a stale copy at the checkout, the mirror, is not the record
+    put(
+        &dir.join("diagram/specs/461-landing-lane/arbiter.jsonl"),
+        "{\"trigger\": \"ask:other\"}\n",
+    );
     let all = open(&common);
     let (r1, r2) = (&all[0], &all[1]);
-    // paths outside the clone, and an attempt in another directory than the first's, named whole
-    let clone = dir.join("c");
-    assert_eq!(r1.read(), format!("the ruling of ask:lane-T13 and the red attempts, in {}: specs/461-landing-lane/arbiter.jsonl line 3, /a/461-1-2.log /b/461-3-1.log", clone.display()));
+    // paths outside the coordinator's tree, and an attempt in another directory than the first's, named whole
+    assert_eq!(r1.clone, coord.display().to_string());
+    assert_eq!(r1.read(), format!("the ruling of ask:lane-T13 and the red attempts, in {}: specs/461-landing-lane/arbiter.jsonl line 3, /a/461-1-2.log /b/461-3-1.log", coord.display()));
     assert!(r1.crates().is_empty());
     assert_eq!(
         r1.command(),
@@ -238,48 +284,11 @@ fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
     );
 }
 
-/// 463 T010 (unit G8): in the develop branch layout the ruling is read in the coordinator's tree the registry names, never the
-/// common directory's parent (`/diagram`, the mirror); today's shape (above) still reads the clone.
-#[test]
-fn an_arbiter_s_ruling_is_read_in_the_coordinator_s_tree_in_the_new_layout() {
-    let dir = TempDir::new("builder-queue-repairs-layout");
-    let checkout = dir.join("diagram");
-    let common = checkout.join(".git");
-    let coord = checkout.join(".worktrees/coordinator");
-    put(
-        &common.join("l7r-lane/repairs.jsonl"),
-        "{\"repair\": \"r1\", \"feature\": \"461-landing-lane\", \"tasks\": [\"T13\"], \"kind\": \"fix\", \"batch\": \"461-3\", \"why\": \"arbiter\", \"units\": [], \"attempt\": \"ask:lane-T13\"}\n",
-    );
-    put(
-        &common.join("l7r-lane/lane.jsonl"),
-        "{\"event\": \"eject\", \"of_batch\": \"461-3\", \"change\": \"aaa\", \"repair\": \"r1\", \"why\": \"arbiter\"}\n",
-    );
-    let entry = Tree {
-        tree: coord.clone(),
-        feature: String::new(),
-        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    crate::builder_pool::write(&common, &[entry]).unwrap();
-    // a stale copy at the checkout is not the record; the coordinator's is
-    put(
-        &checkout.join("specs/461-landing-lane/arbiter.jsonl"),
-        "{\"trigger\": \"ask:other\"}\n",
-    );
-    put(
-        &coord.join("specs/461-landing-lane/arbiter.jsonl"),
-        "{\"trigger\": \"ask:lane-T13\"}\n",
-    );
-    let r = &open(&common)[0];
-    assert_eq!(r.clone, coord.display().to_string());
-    assert_eq!(r.ruling, "specs/461-landing-lane/arbiter.jsonl line 1");
-}
-
 #[test]
 fn in_flight_is_passed_over_and_an_integrate_entry_is_briefed_as_a_fix() {
-    let (dir, common) = world("offer");
+    let (_dir, common) = world("offer");
     let held = vec![Tree {
-        tree: dir.join("c-b0"),
+        tree: common.parent().unwrap().join(".worktrees/b0"),
         feature: "461".to_owned(),
         tasks: vec!["T13".to_owned()],
         since: String::new(),
@@ -359,32 +368,30 @@ fn an_integrate_entry_is_briefed_as_a_fix_with_its_log_and_its_conflicting_files
     assert_eq!(carry.read(), "the carry's log /l/9-carry-abc.log");
 }
 
-/// A clone whose pool has one free tree, a queue with a READY entry, and the lane's repair entries.
-pub(super) fn clone_with_queue(tag: &str) -> (TempDir, std::path::PathBuf) {
+/// The coordinator's tree of a develop branch layout whose pool has one free tree (`.worktrees/b1`), a queue with a READY entry,
+/// and the lane's repair entries; answered with the common directory.
+pub(super) fn coordinator_with_queue(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, common) = world(tag);
-    let clone = common.parent().unwrap().to_path_buf();
-    put(&clone.join("specs/451-x/tasks.md"), "- [ ] T3 open\n");
+    let coord = coordinator(&common);
+    crate::checks::testkit::worktree(&common, &coord, "coordinator");
+    put(&coord.join("specs/451-x/tasks.md"), "- [ ] T3 open\n");
     put(
-        &clone.join("specs/451-x/queue.txt"),
+        &coord.join("specs/451-x/queue.txt"),
         "T3 fix crates=rust/guard files=-\n",
     );
-    std::fs::create_dir_all(dir.join("c-b1")).unwrap();
-    let pool = format!(
-        r#"{{"trees": [{{"tree": "{}/c-b1", "feature": "", "tasks": [], "since": ""}}]}}"#,
-        dir.display()
-    );
-    put(&common.join("builder-pool.json"), &pool);
+    std::fs::create_dir_all(common.parent().unwrap().join(".worktrees/b1")).unwrap();
+    registry(&common, &["b1"]);
     // no `.git` repository is needed for the queue: the done refs read as none
-    (dir, clone)
+    (dir, coord, common)
 }
 
 #[test]
 // GUARD_EDIT_OK: feature 461 T234 - an owed repair ranks first of all, over another feature's READY entry (LANE_REPAIR_FIRST stays retired)
 fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
-    let (dir, clone) = clone_with_queue("idle");
+    let (_dir, clone, common) = coordinator_with_queue("idle");
     // two `share` features: 461's owed repair before 451's READY entry, which the name order put first until 461 T234
     let want = Idle {
-        tree: dir.join("c-b1"),
+        tree: common.parent().unwrap().join(".worktrees/b1"),
         tasks: "461 T13 (repair r1), a FRESH builder".to_owned(),
         command: "make builder-brief T=T13 F=461 KIND=fix CRATE=\"rust/gate/crates/land rust/a rust/b rust/c\" REPAIR=r1".to_owned(),
         flag: String::new(),
@@ -402,7 +409,6 @@ fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
     assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
     // GUARD_EDIT_OK: feature 468 T130 - a lane repair is never held by make pool-hold
     // 468 T130: a repair whose task is held for the GM's go is offered all the same (the lane's critical path, 461 T234)
-    let common = clone.join(".git");
     crate::pool_hold::set(&common, &["461 T13".to_owned()], "the GM's go", "t").unwrap();
     assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
     assert_eq!(crate::pool_hold::clear(&common, &[]), ["461 T13"]);
@@ -598,24 +604,33 @@ fn a_repair_spanning_features_names_another_feature_s_task_with_its_feature() {
     assert_eq!(ids(&all), ["r9"]);
     assert_eq!(all[0].tasks, ["T621", "464:T82"]);
     // LANDED (461 T79) asks 464's T82 of 464's tasks: 462's T82 ticked closes nothing, 464's closes it
-    let clone = common.parent().unwrap();
-    git(clone, &["init", "-q", "-b", "main"]);
-    git(clone, &["config", "user.email", "t@t"]);
-    git(clone, &["config", "user.name", "t"]);
+    let checkout = common.parent().unwrap();
+    git(checkout, &["init", "-q", "-b", "main"]);
+    git(checkout, &["config", "user.email", "t@t"]);
+    git(checkout, &["config", "user.name", "t"]);
     put(
-        &clone.join("specs/462-x/tasks.md"),
+        &checkout.join("specs/462-x/tasks.md"),
         "- [x] T621 a\n- [x] T82 b\n",
     );
-    put(&clone.join("specs/464-y/tasks.md"), "- [ ] T82 c\n");
-    git(clone, &["add", "specs"]);
-    git(clone, &["commit", "-qm", "ticks"]);
-    git(clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    put(&checkout.join("specs/464-y/tasks.md"), "- [ ] T82 c\n");
+    git(checkout, &["add", "specs"]);
+    git(checkout, &["commit", "-qm", "ticks"]);
+    git(
+        checkout,
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    );
     assert_eq!(ids(&open(&common)), ["r9"]);
-    put(&clone.join("specs/464-y/tasks.md"), "- [x] T82 c\n");
-    git(clone, &["commit", "-qam", "ticked"]);
-    git(clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    put(&checkout.join("specs/464-y/tasks.md"), "- [x] T82 c\n");
+    git(checkout, &["commit", "-qam", "ticked"]);
+    git(
+        checkout,
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    );
     assert!(open(&common).is_empty());
-    git(clone, &["update-ref", "refs/remotes/origin/main", "HEAD~1"]);
+    git(
+        checkout,
+        &["update-ref", "refs/remotes/origin/main", "HEAD~1"],
+    );
     assert_eq!(
         all[0].command(),
         "make builder-brief T=T621,464:T82 F=462 KIND=fix REPAIR=r9"
@@ -675,24 +690,24 @@ fn a_taskless_repair_is_held_under_main_with_its_id_its_task() {
 #[test]
 fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moot() {
     let dir = TempDir::new("builder-queue-repairs-empty-apply");
-    let clone = dir.join("c");
-    std::fs::create_dir_all(&clone).unwrap();
-    git(&clone, &["init", "-q", "-b", "main"]);
-    git(&clone, &["config", "user.email", "t@t"]);
-    git(&clone, &["config", "user.name", "t"]);
-    put(&clone.join("rust/a.rs"), "fn a() {}\n");
-    put(&clone.join("rust/b.rs"), "fn b() {}\n");
-    git(&clone, &["add", "-A"]);
-    git(&clone, &["commit", "-qm", "base"]);
-    put(&clone.join("rust/a.rs"), "fn a() {\n    one();\n}\n");
-    git(&clone, &["commit", "-qam", "the change"]);
-    let change = sha(&clone, "HEAD");
-    git(&clone, &["revert", "--no-edit", &change]);
+    let checkout = dir.join("diagram");
+    std::fs::create_dir_all(&checkout).unwrap();
+    git(&checkout, &["init", "-q", "-b", "main"]);
+    git(&checkout, &["config", "user.email", "t@t"]);
+    git(&checkout, &["config", "user.name", "t"]);
+    put(&checkout.join("rust/a.rs"), "fn a() {}\n");
+    put(&checkout.join("rust/b.rs"), "fn b() {}\n");
+    git(&checkout, &["add", "-A"]);
+    git(&checkout, &["commit", "-qm", "base"]);
+    put(&checkout.join("rust/a.rs"), "fn a() {\n    one();\n}\n");
+    git(&checkout, &["commit", "-qam", "the change"]);
+    let change = sha(&checkout, "HEAD");
+    git(&checkout, &["revert", "--no-edit", &change]);
     // a later edit of another file: the apply is asked by merge, not by the tip's own files
-    put(&clone.join("rust/b.rs"), "fn b() {\n    bee();\n}\n");
-    git(&clone, &["commit", "-qam", "later work"]);
-    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
-    let common = clone.join(".git");
+    put(&checkout.join("rust/b.rs"), "fn b() {\n    bee();\n}\n");
+    git(&checkout, &["commit", "-qam", "later work"]);
+    git(&checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let common = checkout.join(".git");
     let entry = format!(
         r#"{{"utc": "2026-12-02T03:00:00Z", "repair": "r9", "feature": "463-x", "tasks": ["T43"], "kind": "fix", "ejected": ["{change}"], "batch": "lane-75", "why": "arbiter", "units": ["continue: resubmit with no repair"], "attempt": "ask:lane-463-T43"}}"#
     );
@@ -706,17 +721,18 @@ fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moo
     put(&common.join("l7r-lane/lane.jsonl"), &format!("{eject}\n"));
     // the origin hand-in base (no knob): offered, whatever staging holds
     assert_eq!(ids(&offer(&common, &[]).ready), ["r9"]);
-    std::fs::create_dir_all(clone.join("dev")).unwrap();
+    // the knob in the coordinator's tree, the registry's, never the checkout
+    registry(&common, &[]);
     put(
-        &clone.join(crate::switches::FILE),
+        &coordinator(&common).join(crate::switches::FILE),
         r#"{"hand-in-base": {"state": "staged"}}"#,
     );
     // staged, the change only reverted on staging: its apply brings it back - offered
     assert_eq!(ids(&offer(&common, &[]).ready), ["r9"]);
     // put back on staging by hand: the apply is empty - passed over, naming the command that closes it
-    put(&clone.join("rust/a.rs"), "fn a() {\n    one();\n}\n");
-    git(&clone, &["commit", "-qam", "the change put back"]);
-    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    put(&checkout.join("rust/a.rs"), "fn a() {\n    one();\n}\n");
+    git(&checkout, &["commit", "-qam", "the change put back"]);
+    git(&checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
     let o = offer(&common, &[]);
     assert!(o.ready.is_empty(), "{o:?}");
     let (r, why) = &o.passed[0];
@@ -732,29 +748,30 @@ fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moo
 #[test]
 fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
     let dir = TempDir::new("builder-queue-repairs-empty-apply-refused");
-    let clone = dir.join("c");
-    std::fs::create_dir_all(&clone).unwrap();
-    git(&clone, &["init", "-q", "-b", "main"]);
-    git(&clone, &["config", "user.email", "t@t"]);
-    git(&clone, &["config", "user.name", "t"]);
-    put(&clone.join("rust/a.rs"), "fn a() {}\n");
-    put(&clone.join("rust/b.rs"), "fn b() {\n    bee();\n}\n");
-    git(&clone, &["add", "-A"]);
-    git(&clone, &["commit", "-qm", "base"]);
-    put(&clone.join("rust/a.rs"), "fn a() {\n    one();\n}\n");
-    git(&clone, &["commit", "-qam", "the change"]);
-    let adds = sha(&clone, "HEAD");
+    let checkout = dir.join("diagram");
+    std::fs::create_dir_all(&checkout).unwrap();
+    git(&checkout, &["init", "-q", "-b", "main"]);
+    git(&checkout, &["config", "user.email", "t@t"]);
+    git(&checkout, &["config", "user.name", "t"]);
+    put(&checkout.join("rust/a.rs"), "fn a() {}\n");
+    put(&checkout.join("rust/b.rs"), "fn b() {\n    bee();\n}\n");
+    git(&checkout, &["add", "-A"]);
+    git(&checkout, &["commit", "-qm", "base"]);
+    put(&checkout.join("rust/a.rs"), "fn a() {\n    one();\n}\n");
+    git(&checkout, &["commit", "-qam", "the change"]);
+    let adds = sha(&checkout, "HEAD");
     // deletions only (a record file's added line counts for nothing)
-    put(&clone.join("rust/b.rs"), "fn b() {\n}\n");
-    put(&clone.join("specs/463-x/tasks.md"), "- [ ] T44\n");
-    git(&clone, &["add", "-A"]);
-    git(&clone, &["commit", "-qm", "the deletion"]);
-    let deletes = sha(&clone, "HEAD");
-    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
-    let common = clone.join(".git");
-    std::fs::create_dir_all(clone.join("dev")).unwrap();
+    put(&checkout.join("rust/b.rs"), "fn b() {\n}\n");
+    put(&checkout.join("specs/463-x/tasks.md"), "- [ ] T44\n");
+    git(&checkout, &["add", "-A"]);
+    git(&checkout, &["commit", "-qm", "the deletion"]);
+    let deletes = sha(&checkout, "HEAD");
+    git(&checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let common = checkout.join(".git");
+    // the knob in the coordinator's tree, the registry's, never the checkout
+    registry(&common, &[]);
     put(
-        &clone.join(crate::switches::FILE),
+        &coordinator(&common).join(crate::switches::FILE),
         r#"{"hand-in-base": {"state": "staged"}}"#,
     );
     let entry = |id: &str, task: &str, change: &str, why: &str, unit: &str| {
@@ -799,7 +816,7 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
     assert_eq!(o.passed.len(), 1, "{o:?}");
     assert_eq!(o.passed[0].0.id, "r2");
     // a change git cannot diff against its parent (a root commit) reads as no deletion
-    let root = sha(&clone, "HEAD~2");
+    let root = sha(&checkout, "HEAD~2");
     assert!(!super::staged::deletions_only(&common, &root));
     assert!(super::staged::deletions_only(&common, &deletes));
     assert!(!super::staged::deletions_only(&common, &adds));
