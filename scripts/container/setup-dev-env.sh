@@ -37,9 +37,8 @@ main_git_config() {
     echo "==> main's repo-local git config"
     # THE MAIN CHECKOUT FROM THE LAYOUT RESOLVER (feature 463 T069, plan D2): `l7r-gate.sh layout main-checkout`, asked in this tree
     # unbuilt - develop's shared tools build where on (L7R_GATE_TOOLS), else this tree's binary (a fresh container has none yet,
-    # and this runs before any build); no answer - no binary - leaves this script's own tree. That arm is no old shape's and stays
-    # (476 T54, step 11): the SessionStart hook runs this from /diagram, the main checkout itself, and from a linked tree under
-    # /diagram/.worktrees/ a repo-local setting is written to the common directory's config, the main checkout's own.
+    # and this runs before any build); no answer - no binary, or one built before
+    # T076 - leaves today's answer, this script's own tree, which the SessionStart hook runs from the mirror (step 11 deletes that arm).
     MAIN=$(cd "$REPO" && L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$REPO/scripts/gates/l7r-gate.sh" layout main-checkout 2>/dev/null) || MAIN=$REPO
     [ -n "$MAIN" ] || MAIN=$REPO
     if [ "$(git -C "$MAIN" config --get receive.denyCurrentBranch || true)" != updateInstead ]; then
@@ -261,7 +260,7 @@ echo "==> verifying"
 if check_all; then
     echo
     echo "dev environment ready. Next: make quick"
-    echo "(from your tree under /diagram/.worktrees/, never main; \`make map\` first in a fresh tree so"
+    echo "(from a .clones/<session> workspace, never main; \`make map\` first on a fresh clone so"
     echo "the reference hamlet has a render for the pool-artifact tests to check)"
 else
     echo
