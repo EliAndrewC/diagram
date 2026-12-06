@@ -424,6 +424,34 @@ land: refused before the ticks - nothing ticked, nothing pushed: review passes w
     assert!(w.lane().iter().all(|x| x["event"] != "eject"));
 }
 
+/// A world's mirror stand-in (463 T052), committed and on `origin/main` so every tree has it: `scripts/sync-with-main.sh` writing
+/// the tree it ran in to `<common>/mirrored-in`.
+fn mirror_recorded(w: &World) {
+    put(
+        &w.clone,
+        "scripts/sync-with-main.sh",
+        "#!/bin/sh\npwd -P > \"$(git rev-parse --git-common-dir)/mirrored-in\"\n",
+    );
+    std::process::Command::new("chmod")
+        .arg("+x")
+        .arg(w.clone.join("scripts/sync-with-main.sh"))
+        .status()
+        .unwrap();
+    git(&w.clone, &["add", "-A", "scripts"]);
+    git(&w.clone, &["commit", "-qm", "the mirror's stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+}
+
+/// The tree the mirror stand-in last ran in.
+fn mirrored_in(w: &World) -> PathBuf {
+    PathBuf::from(
+        std::fs::read_to_string(w.common.join("mirrored-in"))
+            .unwrap()
+            .trim(),
+    )
+}
+
 mod alone;
 mod filings;
 mod held_out;
@@ -432,13 +460,13 @@ mod review;
 mod spec_taken;
 mod unowned;
 
-/// 463 T052, the develop branch layout (`super::layout`): `develop`'s tip read, frozen and landed with the coordinator's tree, a
+/// 463 T052, the develop branch layout: `develop`'s tip read, frozen and landed with the coordinator's tree, a
 /// linked worktree, as the resolver names it and the staged setting read from its record there - today's behavior.
 #[test]
-fn in_the_new_layout_develop_is_frozen_and_landed_from_the_coordinator_s_tree() {
+fn develop_is_frozen_and_landed_from_the_coordinator_s_tree() {
     let w = world("lane-snapshot-layout");
     w.staged();
-    let coordinator = super::layout::coordinated_staged(&w);
+    let coordinator = w.clone.clone();
     let one = w.on_develop("T01", "a.txt", "a\n");
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true), "{:?}", w.lane());

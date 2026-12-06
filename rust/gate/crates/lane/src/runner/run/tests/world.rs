@@ -87,7 +87,9 @@ pub(super) const ASK: &str = concat!(
 
 /// The world in the develop branch layout (`l7r_shared::layout`, [`Shape::Layout`](l7r_shared::layout::Shape::Layout); 476 T35, step
 /// 11's unit R-T10): the main checkout `repo` and the coordinator's tree `repo/.worktrees/coordinator` named in the pool's
-/// registry beside the lane's tree, so the runner reads its `specs/`, rulings and `origin/main` where the session keeps them.
+/// registry beside the lane's tree, so the runner reads its `specs/`, rulings and `origin/main` where the session keeps them. The
+/// coordinator's tree is `crate::layout_world::coordinator_tree`'s, then put on `main`, which the checkout left (476 T37, in place
+/// of this module's own `tests/layout.rs`).
 pub(super) fn world(tag: &str) -> World {
     let dir = scratch(tag);
     let origin = dir.path().join("origin.git");
@@ -159,14 +161,16 @@ pub(super) fn world(tag: &str) -> World {
     builder_pool::write(&common, &[held_by_lane]).unwrap();
     let checkout = clone;
     git(&checkout, &["checkout", "-q", "--detach"]);
-    let w = World {
-        clone: checkout
-            .join(l7r_shared::layout::WORKTREES)
-            .join(builder_pool::COORDINATOR),
+    let clone = crate::layout_world::coordinator_tree(&checkout);
+    git(&clone, &["checkout", "-q", "main"]);
+    assert_eq!(
+        l7r_shared::layout::Layout::from_common(&common).coordinator(),
+        clone
+    );
+    World {
+        clone,
         dir,
         checkout,
         common,
-    };
-    layout::coordinate(&w);
-    w
+    }
 }

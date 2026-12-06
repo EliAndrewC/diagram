@@ -94,7 +94,8 @@ pub const ALONE: &str = "alone";
 /// The `why` of a hold's `integrate` entry.
 pub const WHY_HOLD: &str = "hold";
 
-/// Whether the clone's record sets the staged hand-in base: the lane is then the develop-to-main tier.
+/// Whether the switch record, read in the coordinator's tree (`Layout::switch_home`), sets the staged hand-in base: the lane is then
+/// the develop-to-main tier.
 pub(super) fn staged(common: &Path) -> bool {
     matches!(l7r_shared::tiers::hand_in_base(common), Ok(Base::Staged))
 }
@@ -243,8 +244,12 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
 /// 468 T150: the same while the correctness tier's TAKING of that main stopped in conflict and its repair is open (`staging` without
 /// main, the repair's `main` this tip): `d`'s merge meets the conflict the repair is settling, and the batch filed an integrate repair
 /// behind it (2026-12-04 lane-154's r205 behind r204). The open repairs are read only once `d` is found not to merge clean.
-fn main_in_flight(common: &Path, clone: &Path, d: &str) -> bool {
-    let main = git(clone, &["rev-parse", "-q", "--verify", branches::MAIN]).1;
+fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> bool {
+    let main = git(
+        coordinator,
+        &["rev-parse", "-q", "--verify", branches::MAIN],
+    )
+    .1;
     let main = main.trim();
     let taking = || {
         l7r_shared::builder_queue::repairs::open(common)
@@ -252,13 +257,13 @@ fn main_in_flight(common: &Path, clone: &Path, d: &str) -> bool {
             .any(|r| r.main == main && r.snapshot.is_empty())
     };
     !main.is_empty()
-        && !holds(clone, d, main)
+        && !holds(coordinator, d, main)
         && git(
-            clone,
+            coordinator,
             &["merge-tree", "--write-tree", "--no-messages", d, main],
         )
         .0 != Some(0)
-        && (holds(clone, branches::STAGING, main) || taking())
+        && (holds(coordinator, branches::STAGING, main) || taking())
 }
 
 /// THE STEP under the staged setting, the tree's lock the caller's (`super::step`): `develop`'s snapshot formed and run where it holds
@@ -275,16 +280,16 @@ pub(super) fn step(
     lane: &[Value],
 ) -> Result<bool, String> {
     red::hand_ins_built_on(l.common)?;
-    let clone = l.coordinator_tree();
-    let Some(d) = branches::tip(&clone, DEVELOP)? else {
+    let coordinator = l.coordinator_tree();
+    let Some(d) = branches::tip(&coordinator, DEVELOP)? else {
         return Ok(false);
     };
-    let changes = of_snapshot(&clone, &d, hand_ins, all, on_main, lane);
+    let changes = of_snapshot(&coordinator, &d, hand_ins, all, on_main, lane);
     // NO CHANGE FOR MAIN (464 T159, [`filings`]): a develop ahead of main by filings alone is fast-forwarded onto it
     if changes.is_empty() {
         return filings::step(l, &d, lane);
     }
-    if quiet(l, lane, &d) || main_in_flight(l.common, &clone, &d) {
+    if quiet(l, lane, &d) || main_in_flight(l.common, &coordinator, &d) {
         return Ok(false);
     }
     let id = batch::next_id(lane);
@@ -293,7 +298,7 @@ pub(super) fn step(
     }
     let shas: Vec<&str> = changes.iter().map(|h| h.commit.as_str()).collect();
     let mut entry = json!({"batch": id, "mode": MODE, "snapshot": d, "changes": shas});
-    let review = review_only(l.common, &clone, &d);
+    let review = review_only(l.common, &coordinator, &d);
     if !review.is_empty() {
         entry[REVIEW_ONLY] = json!(review);
     }
@@ -326,11 +331,11 @@ pub(super) fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), Str
         .unwrap_or_default()
         .to_owned();
     let all = super::all_hand_ins(l.common);
-    let clone = l.coordinator_tree();
+    let coordinator = l.coordinator_tree();
     let changes: Vec<HandIn> = remaining
         .iter()
         .filter_map(|c| all.iter().find(|h| log::names(&h.commit, c)).cloned())
-        .filter(|h| holds(&clone, &d, &h.commit))
+        .filter(|h| holds(&coordinator, &d, &h.commit))
         .collect();
     run(l, &b.id, &d, &changes)
 }

@@ -836,7 +836,6 @@ mod freeze;
 mod gate_wait;
 mod halving;
 mod hold;
-mod layout;
 mod mixed;
 mod other_route;
 mod outrun;

@@ -306,12 +306,12 @@ fn a_first_pass_row_naming_a_task_is_routed_as_a_refusal_never_a_red_or_a_pin() 
     assert!(!w.common.join("asked").exists());
 }
 
-/// 463 T051, the develop branch layout (`super::layout`): the hold's `main` is `origin/main` as the coordinator's tree, a linked
+/// 463 T051, the develop branch layout: the hold's `main` is `origin/main` as the coordinator's tree, a linked
 /// worktree, reads it, so the held change is put off while it stands and formed again once it moves - today's behavior.
 #[test]
 fn in_the_new_layout_a_held_change_is_put_off_against_origin_main_read_in_the_coordinator_s_tree() {
     let w = world("lane-run-hold-layout");
-    let coordinator = super::layout::coordinated(&w);
+    let coordinator = w.clone.clone();
     let shas = hand_ins(&w, &["T01", "T02"]);
     held(&w);
     let l = lane_of(&w);

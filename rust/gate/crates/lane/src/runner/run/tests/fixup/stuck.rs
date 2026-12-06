@@ -192,13 +192,12 @@ fn a_superseded_batch_names_its_earlier_ejection_and_a_fix_up_never_briefed() {
     );
 }
 
-/// 463 T051, the develop branch layout (`super::super::layout`): the superseded batch is read against `origin/main` and its fix-up's
+/// 463 T051, the develop branch layout: the superseded batch is read against `origin/main` and its fix-up's
 /// tree kept held, read from the coordinator's tree, a linked worktree, as the resolver names it - the same end as today's.
 #[test]
 fn in_the_new_layout_a_superseded_batch_ends_itself_and_keeps_its_fix_up_s_tree_held_from_the_coordinator_s_tree(
 ) {
     let w = gapped("lane-fixup-superseded-layout", BOTH);
-    super::super::layout::coordinated(&w);
     let one = w.hand_in("461", "T01", "a.txt", "a\n");
     let two = w.hand_in("461", "T02", "b.txt", "b\n");
     let l = lane_of(&w);

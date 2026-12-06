@@ -172,15 +172,14 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_filings_batch() {
     assert!(moved.take().is_some());
 }
 
-/// 463 T052, the develop branch layout (`super::super::layout`): a develop ahead of main by filings alone is fetched, read and
+/// 463 T052, the develop branch layout: a develop ahead of main by filings alone is fetched, read and
 /// pushed from the coordinator's tree, a linked worktree, and the mirror refreshed by the script there - not in the main checkout.
 #[test]
-fn in_the_new_layout_a_filings_batch_is_pushed_and_its_mirror_refreshed_from_the_coordinator_s_tree(
-) {
+fn a_filings_batch_is_pushed_and_its_mirror_refreshed_from_the_coordinator_s_tree() {
     let w = world("lane-snapshot-filings-layout");
-    super::super::layout::mirror_recorded(&w);
+    super::mirror_recorded(&w);
     w.staged();
-    let coordinator = super::super::layout::coordinated_staged(&w);
+    let coordinator = w.clone.clone();
     let tip = w.filing("specs/464-z/plan.md", "# plan\n");
     w.tier_moved(&tip, &tip, false);
     assert_eq!(step(&lane_of(&w)), Ok(true), "{:?}", w.lane());
@@ -191,10 +190,7 @@ fn in_the_new_layout_a_filings_batch_is_pushed_and_its_mirror_refreshed_from_the
         .find(|x| x["event"] == "landed")
         .unwrap();
     assert_eq!(landed["mirror"], true, "{landed}");
-    assert_eq!(
-        super::super::layout::mirrored_in(&w),
-        coordinator.canonicalize().unwrap()
-    );
+    assert_eq!(super::mirrored_in(&w), coordinator.canonicalize().unwrap());
 }
 
 impl World {

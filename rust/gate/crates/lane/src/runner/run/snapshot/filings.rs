@@ -94,18 +94,18 @@ pub(super) fn hold(l: &Lane, d: &str, batch: Option<&str>, why: &str) -> Result<
 ///
 /// A line that could not be written, or the run's own (`outrun`).
 pub(in crate::runner::run) fn step(l: &Lane, d: &str, lane: &[Value]) -> Result<bool, String> {
-    let clone = l.coordinator_tree();
-    let _ = git(&clone, &["fetch", "-q", "origin", "main"]);
-    let ahead = rev_list(&clone, &[&format!("origin/main..{d}")]);
-    if ahead.is_empty() || !holds(&clone, d, "origin/main") {
+    let coordinator = l.coordinator_tree();
+    let _ = git(&coordinator, &["fetch", "-q", "origin", "main"]);
+    let ahead = rev_list(&coordinator, &[&format!("origin/main..{d}")]);
+    if ahead.is_empty() || !holds(&coordinator, d, "origin/main") {
         return Ok(false);
     }
     if said(lane, d, (l.now)()) {
         return Ok(true);
     }
     // ENGINE CODE OR AN INTEGRATE REPAIR WITH NO HAND-IN (464 T163, [`super::alone`]): a batch of its own, reviewed and gated
-    let review = review_only(l.common, &clone, d);
-    let code = engine(&clone, d);
+    let review = review_only(l.common, &coordinator, d);
+    let code = engine(&coordinator, d);
     if !review.is_empty() || !code.is_empty() {
         return super::alone::step(l, d, lane, &review, &code);
     }
@@ -122,7 +122,7 @@ pub(in crate::runner::run) fn step(l: &Lane, d: &str, lane: &[Value]) -> Result<
         "batch",
         &json!({"batch": id, "mode": MODE, "snapshot": d, "changes": [], FILINGS: n}),
     )?;
-    let pushed = crate::snapshot::direct::push(&clone, d);
+    let pushed = crate::snapshot::direct::push(&coordinator, d);
     l.append(
         "push",
         &json!({"batch": id, "set": [], "code": i32::from(pushed.is_err()), "failed": pushed.is_err()}),
@@ -135,7 +135,7 @@ pub(in crate::runner::run) fn step(l: &Lane, d: &str, lane: &[Value]) -> Result<
         let why = format!("the push of its {n} filing commit(s) was refused or failed: {e}");
         return hold(l, d, Some(&id), &why).map(|()| true);
     }
-    let mirror = crate::snapshot::direct::mirror(&clone);
+    let mirror = crate::snapshot::direct::mirror(&coordinator);
     landed["mirror"] = json!(mirror.is_ok());
     if let Err(e) = mirror {
         landed["mirror_why"] = json!(e);

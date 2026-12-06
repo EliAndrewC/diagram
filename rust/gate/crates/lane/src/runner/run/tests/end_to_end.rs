@@ -25,7 +25,7 @@ use crate::runner::run::done_refs;
 use crate::snapshot::{self as check, Seen, Tier};
 
 /// The world of the new shape, at the staged setting: the launcher committed to main; the coordinator's tree registered
-/// ([`super::layout::coordinated`]); the lane's tree at `.worktrees/land`, where the world made it (476 T35); `staging` and `develop` made by
+/// ([`super::world`]); the lane's tree at `.worktrees/land`, where the world made it (476 T35); `staging` and `develop` made by
 /// `make tiers-init`'s own function; the correctness tier's tree made by the pool; `review-tier` `builder` (no tier review asked) and
 /// the switch to `staged` run from the coordinator's tree, whose `dev/switches.json` is the record. The coordinator's tree.
 fn new_shape(w: &World) -> PathBuf {
@@ -34,7 +34,7 @@ fn new_shape(w: &World) -> PathBuf {
     git(&w.clone, &["commit", "-qm", "the launcher"]);
     git(&w.clone, &["push", "-q", "origin", "main"]);
     git(&w.clone, &["fetch", "-q", "origin"]);
-    let coordinator = super::layout::coordinated(w);
+    let coordinator = w.clone.clone();
     let layout = Layout::from_common(&w.common);
     let land = layout.role_tree("land");
     assert_eq!(land, w.land());

@@ -62,8 +62,8 @@ fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
         .iter()
         .any(|x| x["event"] == "landed" && x["landed"].as_array().is_some_and(Vec::is_empty));
     let snapshot = b.lines[0]["snapshot"].as_str().unwrap_or_default();
-    let clone = l.coordinator_tree();
-    if !red || super::holds(&clone, "origin/main", snapshot) {
+    let coordinator = l.coordinator_tree();
+    if !red || super::holds(&coordinator, "origin/main", snapshot) {
         return None;
     }
     let entry = crate::repairs::read(l.common)
@@ -92,7 +92,7 @@ fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
             x["event"] == l7r_shared::lane_log::MOOT
                 || x["commit"]
                     .as_str()
-                    .is_some_and(|c| super::holds(&clone, d, c))
+                    .is_some_and(|c| super::holds(&coordinator, d, c))
         });
     if reached {
         return None;

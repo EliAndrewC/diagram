@@ -192,7 +192,7 @@ fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_
 #[test]
 fn in_the_new_layout_the_ruling_is_read_from_the_coordinator_s_tree_and_the_lane_still_lands() {
     let (w, again, _) = tripped("lane-trip-layout");
-    let coordinator = super::layout::coordinated(&w);
+    let coordinator = w.clone.clone();
     let row = json!({"trigger": "ask:lane-461-T02", "kind": "ask", "unit": "", "asked": "q", "ruling": "continue", "why": "w", "what": "fix it"});
     put(
         &coordinator,
