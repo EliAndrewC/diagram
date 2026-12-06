@@ -422,38 +422,9 @@ fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
     assert_eq!(none.code, 2, "{}", none.stdout);
 }
 
-/// RED FIRST (451 T442): from a linked worktree of the clone the set-down reads the clone's owed part B and task starts, in the COMMON
-/// git directory where `make decide` and `make task-start` write them.
-#[test]
-fn a_linked_worktree_reads_the_clones_owed_part_b() {
-    let dir = repo("set-down-linked");
-    let root = root_of(&dir);
-    let wt = dir.join("linked");
-    let added = l7r_gate_core::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&root)
-            .args(["worktree", "add", "-q", "--detach"])
-            .arg(&wt),
-    )
-    .unwrap()
-    .status;
-    assert!(added.success());
-    std::fs::write(
-        root.join(".git/approach-owed.json"),
-        r#"[{"feature": "9001-x", "task": "T01", "trigger": "cohort@x", "part": "B", "utc": "2026-10-21T19:28:05Z"}]"#,
-    )
-    .unwrap();
-    assert_eq!(
-        git_dir(&wt),
-        Some(std::fs::canonicalize(root.join(".git")).unwrap())
-    );
-    assert_eq!(down(&wt, &[]).code, 2);
-}
-
-/// 463 T063: the common directory is the layout resolver's, read from the files: in the develop branch layout the coordinator's tree
-/// (`<checkout>/.worktrees/coordinator`, its `.git` a FILE) reads the checkout's owed part B and writes its row in the checkout's
-/// `.git`; where no `.git` stands above a path there is none, never `<path>/.git` joined on.
+/// 463 T063, 451 T442: the common directory is the layout resolver's, read from the files: in the develop branch layout the
+/// coordinator's tree (`<checkout>/.worktrees/coordinator`, its `.git` a FILE) reads the checkout's owed part B and writes its row
+/// in the checkout's `.git`; where no `.git` stands above a path there is none, never `<path>/.git` joined on.
 #[test]
 fn in_the_new_layout_the_coordinator_s_tree_reads_and_writes_the_checkout_s_git_directory() {
     let dir = repo("set-down-layout");

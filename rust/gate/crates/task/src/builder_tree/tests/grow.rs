@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 use l7r_gate_core::write_executable;
 
-use super::{env, pool_of, words, world};
+use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::Env;
 
 const MAIN: &str = "refs/remotes/origin/main";
@@ -65,7 +65,7 @@ fn brief(root: &Path, tasks: &str, e: &Env) -> l7r_gate_core::Reply {
 /// T01 (C2 still committed there) and its builder edited it; then C2 ejected too - reverted on `staging` (and, with `clash`, a
 /// later commit there adding the file C1 adds), and joined to r1. The tree, C1, C2 and the tip it was handed out at.
 fn joined(tag: &str, clash: bool) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf, [String; 3]) {
-    let (dir, root) = world(tag);
+    let (dir, root) = layout_world(tag);
     let back = git(&root, &["rev-parse", "--abbrev-ref", "HEAD"]);
     git(&root, &["update-ref", MAIN, "HEAD"]);
     commit(&root, "scripts/n.py", "n = 1\n");
@@ -77,7 +77,7 @@ fn joined(tag: &str, clash: bool) -> (l7r_shared::tempdir::TempDir, PathBuf, Pat
     let s1 = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", STAGING, &s1]);
     git(&root, &["reset", "-q", "--hard", MAIN]);
-    let lane = root.join(".git/l7r-lane");
+    let lane = common_of(&root).join("l7r-lane");
     let entry = |tasks: &str| {
         format!("{{\"utc\": \"2026-12-05T10:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [{tasks}], \"kind\": \"fix\", \"ejected\": [\"{c1}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"a red\"], \"attempt\": \"a.log\"}}\n")
     };
@@ -161,7 +161,7 @@ fn a_restart_s_brief_grows_its_tree_s_hold_and_carries_its_work_onto_staging_wit
         .collect();
     assert_eq!(held[0].tasks, ["T01", "T02"]);
     // the hold's take, then what it builds on under its new holder - C1 again, C2 new
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let lines: Vec<&str> = log.lines().collect();
     let grown = lines
         .iter()
@@ -225,7 +225,7 @@ fn an_apply_that_cannot_end_puts_the_tree_back_as_it_stood_and_grows_no_hold() {
     assert!(r.stderr.contains("uncommitted work ("), "{}", r.stderr);
     stood(&r.stderr);
     // the hold's reading under its old holder finds C1 again
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(
         log.lines()
             .last()
@@ -254,11 +254,11 @@ fn work_that_conflicts_with_staging_s_tip_is_kept_for_the_builder_and_the_joined
     let rest = std::fs::read_to_string(crate::builder_done::rest::path(&tree).unwrap()).unwrap();
     assert_eq!(rest, format!("make carry-stacked COMMIT={c2}\n"));
     // a tree holding an unmerged path is not grown again: its builder resolves it first
-    let mut held = pool_of(&root);
+    let mut held = l7r_shared::builder_pool::read_all(&common_of(&root));
     for t in held.iter_mut().filter(|t| t.tree == tree) {
         t.tasks = vec!["T01".to_owned()];
     }
-    l7r_shared::builder_pool::write(&root.join(".git"), &held).unwrap();
+    l7r_shared::builder_pool::write(&common_of(&root), &held).unwrap();
     let r = brief(&root, "T01,T02", &staged(&dir));
     assert_eq!(r.code, 2, "{}", r.stderr);
     assert!(
@@ -289,7 +289,7 @@ fn a_tree_with_no_work_and_no_change_new_to_it_is_grown_at_staging_s_tip_with_no
     git(&tree, &["clean", "-fdq"]);
     // the join named a task but no change the tree does not build on
     put(
-        &root.join(".git/l7r-lane"),
+        &common_of(&root).join("l7r-lane"),
         "lane.jsonl",
         &format!("{{\"utc\": \"2026-12-05T10:00:01Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{c1}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"),
     );
@@ -401,7 +401,7 @@ fn a_task_handed_in_before_a_grow_stays_handed_in_and_the_last_hand_in_releases_
     let s3 = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", STAGING, &s3]);
     git(&root, &["checkout", "-q", &back]);
-    let lane = root.join(".git/l7r-lane");
+    let lane = common_of(&root).join("l7r-lane");
     let repairs = std::fs::read_to_string(lane.join("repairs.jsonl")).unwrap();
     put(
         &lane,

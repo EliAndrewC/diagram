@@ -2,7 +2,7 @@
 //! the command names holding the most threads, and hands back a tree the task already holds; under the line, unlimited or unread,
 //! the handout stands.
 
-use super::{env, words, world};
+use super::{env, layout_world, words};
 use crate::builder_tree::run;
 
 fn put(path: &std::path::Path, text: &str) {
@@ -12,7 +12,7 @@ fn put(path: &std::path::Path, text: &str) {
 
 #[test]
 fn a_new_tree_is_refused_past_the_process_slots_hard_line_and_a_held_one_handed_back() {
-    let (dir, root) = world("pool-pids");
+    let (dir, root) = layout_world("pool-pids");
     let e = env(&dir);
     put(&e.cgroup.join("pids.current"), "1500\n");
     put(&e.cgroup.join("pids.max"), "2048\n");

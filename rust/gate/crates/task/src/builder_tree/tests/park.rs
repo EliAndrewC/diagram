@@ -6,7 +6,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
-use super::{env, words, world};
+use super::{env, layout_world, words};
 use crate::builder_tree::run;
 
 fn tools(dir: &Path, on: &Path, good: &str) {
@@ -18,9 +18,9 @@ fn tools(dir: &Path, on: &Path, good: &str) {
 
 #[test]
 fn a_freed_tree_is_parked_at_the_tools_build_else_at_the_clone_s_head() {
-    let (dir, root) = world("park");
+    let (dir, root) = layout_world("park");
     let e = env(&dir);
-    let b1 = dir.join("repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
     let good = git(&root, &["rev-parse", "HEAD"]);
     commit(&root, "scripts/later.py", "w = 1\n");
     let head = git(&root, &["rev-parse", "HEAD"]);

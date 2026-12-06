@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 use l7r_gate_core::write_executable;
 
-use super::{env, words, world};
+use super::{common_of, env, layout_world, words};
 use crate::builder_tree::Env;
 
 const MAIN: &str = "refs/remotes/origin/main";
@@ -49,7 +49,7 @@ fn ejected_on_staging(root: &Path) -> (String, String) {
     let staging = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", STAGING, &staging]);
     git(root, &["reset", "-q", "--hard", "HEAD~2"]);
-    let lane = root.join(".git/l7r-lane");
+    let lane = common_of(&root).join("l7r-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-30T10:46:44Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{change}\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"review f1 edge\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-30T10:46:44Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"{change}\", \"repair\": \"r1\", \"why\": \"red\", \"revert\": \"{staging}\"}}\n"));
     (change, staging)
@@ -70,7 +70,7 @@ fn staged(dir: &Path) -> Env {
 #[test]
 fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_uncommitted() {
     // RED FIRST (r77, 2026-11-30): the tree stood at develop's tip, the change committed and nothing applied
-    let (dir, root) = world("pool-repair-staged");
+    let (dir, root) = layout_world("pool-repair-staged");
     let (change, staging) = ejected_on_staging(&root);
     let e = staged(&dir);
     let r = crate::builder_brief::run(
@@ -104,7 +104,7 @@ fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_unco
         r.stderr
     );
     // the builds-on line logged, so the done supersedes any ref of the change
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(
         log.lines()
             .any(|l| l.contains("\"event\":\"builds-on\"") && l.contains(&change)),
@@ -141,7 +141,7 @@ fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_unco
 /// The same entry outside the staged setting is handed out as before: at the clone's HEAD, building on the task's done commits.
 #[test]
 fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
-    let (dir, root) = world("pool-repair-clone");
+    let (dir, root) = layout_world("pool-repair-clone");
     let (_, staging) = ejected_on_staging(&root);
     let head = git(&root, &["rev-parse", "HEAD"]);
     let e = Env {
@@ -207,7 +207,7 @@ fn ejected_then_moved(root: &Path, script: bool, then: bool) -> (Vec<String>, St
         .map(|c| format!("\"{c}\""))
         .collect::<Vec<_>>()
         .join(", ");
-    let lane = root.join(".git/l7r-lane");
+    let lane = common_of(&root).join("l7r-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-12-02T10:46:44Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [{list}], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"review f1 edge\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}}\n"));
     let ejects = ejected.iter().fold(String::new(), |all, c| all + &format!("{{\"utc\": \"2026-12-02T10:46:44Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"{c}\", \"repair\": \"r1\", \"why\": \"red\", \"revert\": \"{staging}\"}}\n"));
     put(&lane, "lane.jsonl", &ejects);
@@ -232,7 +232,7 @@ fn briefed(root: &Path, e: &Env) -> (l7r_gate_core::Reply, Option<PathBuf>) {
 #[test]
 fn a_staged_repair_whose_change_conflicts_is_handed_out_with_what_no_rule_resolves_left_unmerged() {
     // RED FIRST (468 T51, r116 for 463 T069, 2026-12-02): the apply's conflict refused the handout, so no repair could be briefed
-    let (dir, root) = world("pool-repair-conflict");
+    let (dir, root) = layout_world("pool-repair-conflict");
     let (ejected, staging) = ejected_then_moved(&root, true, false);
     let change = &ejected[0];
     let e = Env {
@@ -260,7 +260,7 @@ fn a_staged_repair_whose_change_conflicts_is_handed_out_with_what_no_rule_resolv
         "{}",
         r.stderr
     );
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(
         log.lines()
             .any(|l| l.contains("\"event\":\"builds-on\"") && l.contains(change.as_str())),
@@ -271,7 +271,7 @@ fn a_staged_repair_whose_change_conflicts_is_handed_out_with_what_no_rule_resolv
 /// A conflict its rules resolve whole is handed out with nothing left; a resolve door that fails still refuses, the tree put back.
 #[test]
 fn a_staged_repair_s_conflict_its_rules_resolve_whole_is_handed_out_and_a_failing_door_refuses() {
-    let (dir, root) = world("pool-repair-resolved");
+    let (dir, root) = layout_world("pool-repair-resolved");
     let (ejected, _) = ejected_then_moved(&root, false, false);
     let e = Env {
         land: resolving_doors(&dir),
@@ -299,7 +299,7 @@ fn a_staged_repair_s_conflict_its_rules_resolve_whole_is_handed_out_and_a_failin
 /// A conflict in the first of two ejected changes: the second is not applied but logged and named in the tree's rest.
 #[test]
 fn a_staged_repair_s_later_change_after_a_kept_conflict_is_named_in_the_rest() {
-    let (dir, root) = world("pool-repair-rest");
+    let (dir, root) = layout_world("pool-repair-rest");
     let (ejected, _) = ejected_then_moved(&root, true, true);
     let e = Env {
         land: resolving_doors(&dir),
@@ -311,7 +311,7 @@ fn a_staged_repair_s_later_change_after_a_kept_conflict_is_named_in_the_rest() {
     let rest = std::fs::read_to_string(crate::builder_done::rest::path(&tree).unwrap()).unwrap();
     assert_eq!(rest, format!("make carry-stacked COMMIT={}\n", ejected[1]));
     assert!(!tree.join("scripts/m.py").exists());
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let logged = log
         .lines()
         .any(|l| l.contains("\"event\":\"builds-on\"") && l.contains(ejected[1].as_str()));

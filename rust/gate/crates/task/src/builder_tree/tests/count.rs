@@ -2,12 +2,12 @@
 //! one too - while a tree the tasks hold is handed back and a repair the lane owes takes one past the count; each refusal a line of
 //! the pool's log.
 
-use super::{env, pool_of, words, world};
+use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::run;
 
 /// The lane's repair `id` of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files (as `memuse.rs`'s).
 fn owe(root: &std::path::Path, id: &str, task: &str) {
-    let lane = root.join(".git/l7r-lane");
+    let lane = common_of(&root).join("l7r-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let append = |file: &str, line: String| {
         let path = lane.join(file);
@@ -22,7 +22,7 @@ fn owe(root: &std::path::Path, id: &str, task: &str) {
 fn a_new_tree_waits_at_the_stepped_count_a_free_warm_one_too_and_an_owed_repair_passes() {
     // RED FIRST (470 T66; 2026-12-01..02): at a stepped count of 2 the pool held 3.90 trees time-weighted - 325 of 478 takes found
     // the trees held at or past the count the handout read, since only a NEW tree past the unlowered cap was ever refused
-    let (dir, root) = world("pool-count");
+    let (dir, root) = layout_world("pool-count");
     let mut e = env(&dir);
     e.cap = 4;
     for t in ["T01", "T02", "T03"] {
@@ -60,7 +60,7 @@ fn a_new_tree_waits_at_the_stepped_count_a_free_warm_one_too_and_an_owed_repair_
     let up = run(&words(&["take", "T04", "9001-x"]), &root, &e);
     assert_eq!(up.code, 0, "{}", up.stderr);
     // each refusal a line of the pool's log
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let refusals: Vec<String> = log
         .lines()
         .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
@@ -81,7 +81,7 @@ fn a_new_tree_waits_at_the_stepped_count_a_free_warm_one_too_and_an_owed_repair_
 fn a_ticked_task_s_tree_is_named_held_before_the_count_refuses() {
     // 468 T172: the fixture's T09 is ticked, its tree left held (its builder may still be working) and named with its release
     // ahead of the count's refusal, which counts it with T01 and T02
-    let (dir, root) = world("pool-count-landed");
+    let (dir, root) = layout_world("pool-count-landed");
     let mut e = env(&dir);
     e.cap = 4;
     for t in ["T01", "T02", "T09"] {
@@ -100,7 +100,7 @@ fn a_fix_up_the_runner_holds_for_its_gate_s_end_takes_a_tree_past_the_count() {
     // RED FIRST (468 T155; lane-168's r218, 2026-12-05): a fix-up filed early is written `owed` moved and deferred - the runner's
     // to brief at its gate's end - so the queue passed it over as the runner's (468 T141) and the count did not read it as owed:
     // the runner's brief at 01:54:11Z was count-refused (2 held, 2 builders) and the fix-up fell to the session
-    let (dir, root) = world("pool-count-deferred");
+    let (dir, root) = layout_world("pool-count-deferred");
     let mut e = env(&dir);
     e.cap = 4;
     for t in ["T01", "T02"] {
@@ -120,11 +120,11 @@ fn a_fix_up_the_runner_holds_for_its_gate_s_end_takes_a_tree_past_the_count() {
     )
     .unwrap();
     owe(&root, "r1", "T05");
-    let lane = root.join(".git/l7r-lane/lane.jsonl");
+    let lane = common_of(&root).join("l7r-lane/lane.jsonl");
     let was = std::fs::read_to_string(&lane).unwrap();
     std::fs::write(&lane, format!("{was}{{\"utc\": \"2026-12-05T01:48:16Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true, \"deferred\": true}}\n")).unwrap();
     assert!(
-        l7r_shared::builder_queue::repairs::runner_owned(&root.join(".git"))
+        l7r_shared::builder_queue::repairs::runner_owned(&common_of(&root))
             .contains(&"r1".to_owned())
     );
     let repair = run(&words(&["take", "T05", "9001-x"]), &root, &e);
@@ -150,7 +150,7 @@ fn runner_knob(root: &std::path::Path) {
 
 /// The runner's `owed` line for repair `id`, moved, its builder started in `tree`.
 fn started(root: &std::path::Path, id: &str, tree: &str) {
-    let lane = root.join(".git/l7r-lane/lane.jsonl");
+    let lane = common_of(&root).join("l7r-lane/lane.jsonl");
     let was = std::fs::read_to_string(&lane).unwrap();
     std::fs::write(&lane, format!("{was}{{\"utc\": \"2026-12-05T12:00:01Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"{id}\", \"line\": \"lane: ...\", \"moved\": true, \"builder\": \"{tree}\"}}\n")).unwrap();
 }
@@ -159,7 +159,7 @@ fn started(root: &std::path::Path, id: &str, tree: &str) {
 fn the_runner_s_fix_up_builder_starts_on_a_full_pool_and_holds_no_place_of_the_count() {
     // RED FIRST (468 T219; the GM 2026-12-05): a fix-up or repair builder the lane's runner starts is outside the builder count -
     // on a full pool its brief was refused at the cap, and once started its tree took an ordinary builder's place
-    let (dir, root) = world("pool-count-runner");
+    let (dir, root) = layout_world("pool-count-runner");
     let mut e = env(&dir);
     e.cap = 2;
     e.builders = 2;

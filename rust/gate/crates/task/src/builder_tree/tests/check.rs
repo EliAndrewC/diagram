@@ -6,19 +6,19 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
-use super::{env, pool_of, words, world};
+use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::run;
 
 fn registry(root: &Path) -> String {
-    std::fs::read_to_string(root.join(".git/builder-pool.json")).unwrap_or_default()
+    std::fs::read_to_string(common_of(&root).join("builder-pool.json")).unwrap_or_default()
 }
 
 #[test]
 fn the_correctness_tier_s_tree_is_made_once_held_by_check_and_outside_the_cap() {
-    let (dir, root) = world("pool-check");
+    let (dir, root) = layout_world("pool-check");
     let mut e = env(&dir);
     e.cap = 1;
-    let tree = dir.join("repo-check");
+    let tree = dir.join("repo/.worktrees/check");
     let tree_text = tree.to_string_lossy().into_owned();
     let made = run(&words(&["check"]), &root, &e);
     assert_eq!(made.code, 0, "{}", made.stderr);
@@ -39,7 +39,7 @@ fn the_correctness_tier_s_tree_is_made_once_held_by_check_and_outside_the_cap() 
     assert_ne!(b1.stdout, made.stdout);
     let full = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert!(full.stderr.contains("at its cap of 1"), "{}", full.stderr);
-    assert!(!full.stderr.contains("repo-check"), "{}", full.stderr);
+    assert!(!full.stderr.contains(".worktrees/check"), "{}", full.stderr);
     let listed = run(&words(&["list"]), &root, &e);
     assert!(
         listed
@@ -105,13 +105,13 @@ fn the_correctness_tier_s_tree_is_made_once_held_by_check_and_outside_the_cap() 
 
 #[test]
 fn the_correctness_tier_s_tree_is_made_again_where_gone_and_dropped_only_while_no_runner_lives() {
-    let (dir, root) = world("pool-check-gone");
+    let (dir, root) = layout_world("pool-check-gone");
     let mut e = env(&dir);
-    let tree = dir.join("repo-check");
+    let tree = dir.join("repo/.worktrees/check");
     let tree_text = tree.to_string_lossy().into_owned();
     assert_eq!(run(&words(&["check"]), &root, &e).code, 0);
     // gone from disk: made again at its path, its cache kept
-    std::fs::create_dir_all(e.cache.join("repo-check/debug")).unwrap();
+    std::fs::create_dir_all(e.cache.join("check/debug")).unwrap();
     std::fs::remove_dir_all(&tree).unwrap();
     let remade = run(&words(&["check"]), &root, &e);
     assert_eq!(remade.code, 0, "{}", remade.stderr);
@@ -122,7 +122,7 @@ fn the_correctness_tier_s_tree_is_made_again_where_gone_and_dropped_only_while_n
         "{}",
         remade.stderr
     );
-    assert!(e.cache.join("repo-check/debug").is_dir());
+    assert!(e.cache.join("check/debug").is_dir());
     // a file in its way: refused, saying so
     std::fs::remove_dir_all(&tree).unwrap();
     std::fs::write(&tree, "in the way\n").unwrap();
@@ -139,7 +139,7 @@ fn the_correctness_tier_s_tree_is_made_again_where_gone_and_dropped_only_while_n
     assert_eq!(run(&words(&["check"]), &root, &e).code, 0);
     // the drop: refused while its runner holds its lock, then it goes
     e.reason = "the test is done".to_owned();
-    let lock_dir = root.join(".git/l7r-lane");
+    let lock_dir = common_of(&root).join("l7r-lane");
     std::fs::create_dir_all(&lock_dir).unwrap();
     let lock = std::fs::File::create(lock_dir.join("check.lock")).unwrap();
     assert!(l7r_shared::tool::flock(&lock, "-n"));
@@ -154,9 +154,9 @@ fn the_correctness_tier_s_tree_is_made_again_where_gone_and_dropped_only_while_n
 
 #[test]
 fn a_correctness_tier_s_tree_that_cannot_be_made_is_refused_naming_it() {
-    let (dir, root) = world("pool-check-blocked");
+    let (dir, root) = layout_world("pool-check-blocked");
     let e = env(&dir);
-    std::fs::write(dir.join("repo-check"), "in the way\n").unwrap();
+    std::fs::write(dir.join("repo/.worktrees/check"), "in the way\n").unwrap();
     let said = run(&words(&["check"]), &root, &e);
     assert_eq!(said.code, 2);
     assert!(said.stderr.contains("could not be made"), "{}", said.stderr);
@@ -165,9 +165,9 @@ fn a_correctness_tier_s_tree_that_cannot_be_made_is_refused_naming_it() {
 
 #[test]
 fn the_correctness_tier_s_tree_made_with_its_registry_unwritable_is_refused_naming_the_file() {
-    let (dir, root) = world("pool-check-unwritable");
+    let (dir, root) = layout_world("pool-check-unwritable");
     // the registry's temporary file a directory: the write fails
-    std::fs::create_dir_all(root.join(".git/builder-pool.json.tmp/x")).unwrap();
+    std::fs::create_dir_all(common_of(&root).join("builder-pool.json.tmp/x")).unwrap();
     let said = run(&words(&["check"]), &root, &env(&dir));
     assert_ne!(said.code, 0, "{}", said.stdout);
     assert!(said.stderr.contains("builder-pool.json"), "{}", said.stderr);
@@ -182,15 +182,16 @@ fn the_correctness_tier_s_tree_made_with_its_registry_unwritable_is_refused_nami
 /// names it, and the registry is left as it was.
 #[test]
 fn the_coordinator_s_word_is_reserved_as_the_lane_s_and_the_check_s_are() {
-    let (dir, root) = world("pool-coordinator");
+    let (dir, root) = layout_world("pool-coordinator");
     let e = env(&dir);
+    let before = registry(&root);
     for asked in [
         &["take", "coordinator", "9001"][..],
         &["release", "coordinator"],
         &["landed", "9001", "coordinator"],
         &[
             "adopt",
-            &dir.join("repo-t1").to_string_lossy(),
+            &dir.join("repo/.worktrees/t1").to_string_lossy(),
             "T01,coordinator",
             "9001",
         ],
@@ -206,9 +207,5 @@ fn the_coordinator_s_word_is_reserved_as_the_lane_s_and_the_check_s_are() {
             said.stderr
         );
     }
-    assert!(
-        !registry(&root).contains("coordinator"),
-        "{}",
-        registry(&root)
-    );
+    assert_eq!(registry(&root), before);
 }

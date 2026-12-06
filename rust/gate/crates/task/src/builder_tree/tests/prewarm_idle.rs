@@ -8,7 +8,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{commit, git};
 
-use super::{env, warm_world, words};
+use super::{common_of, env, warm_world, words};
 use crate::builder_tree::run;
 
 const GIB: u64 = 1 << 30;
@@ -36,7 +36,7 @@ fn settled(root: &Path, tree: &Path) -> usize {
 /// The pool log's lines of `event`.
 fn events(root: &Path, event: &str) -> usize {
     let quoted = format!("\"event\":\"{event}\"");
-    std::fs::read_to_string(root.join(".git/builder-pool.log"))
+    std::fs::read_to_string(common_of(&root).join("builder-pool.log"))
         .unwrap()
         .lines()
         .filter(|l| l.contains(&quoted))
@@ -48,8 +48,8 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
     let (dir, root) = warm_world("pool-prewarm-idle");
     let mut e = env(&dir);
     e.prewarm_idle = true;
-    let b1 = dir.join("repo-b1");
-    let own = root.join(".git/worktrees/repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
+    let own = common_of(&root).join("worktrees/b1");
     run(&words(&["take", "T01", "9001"]), &root, &e);
     let first = git(&b1, &["rev-parse", "HEAD"]);
     // others land a crate's edit while T01 works: its release brings the tree to it and pre-warms what moved since its cache was warm
@@ -136,8 +136,8 @@ fn a_pre_warm_s_log_still_written_by_an_earlier_run_is_set_aside_whole() {
     use std::io::Write as _;
     let (dir, root) = warm_world("pool-prewarm-log");
     let mut e = env(&dir);
-    let b1 = dir.join("repo-b1");
-    let own = root.join(".git/worktrees/repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
+    let own = common_of(&root).join("worktrees/b1");
     run(&words(&["take", "T01", "9001"]), &root, &e);
     commit(&root, "rust/a/src/lib.rs", "//! x\n");
     run(&words(&["release", "T01", "9001"]), &root, &e);

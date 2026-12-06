@@ -6,7 +6,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{commit, git};
 
-use super::{env, warm_world, words};
+use super::{common_of, env, warm_world, words};
 use crate::builder_tree::run;
 
 /// The `since` of the `n`th pre-warm the fixture's gate wrapper noted for `tree`, waited for (it runs detached).
@@ -30,8 +30,8 @@ fn nth_since(tree: &Path, n: usize) -> String {
 fn a_pool_tree_s_pre_warm_base_advances_only_as_far_as_its_pre_warm_built() {
     let (dir, root) = warm_world("pool-prewarm-built");
     let e = env(&dir);
-    let b1 = dir.join("repo-b1");
-    let built = root.join(".git/worktrees/repo-b1/prewarm-built");
+    let b1 = dir.join("repo/.worktrees/b1");
+    let built = common_of(&root).join("worktrees/b1/prewarm-built");
     run(&words(&["take", "T01", "9001"]), &root, &e);
     let first = git(&b1, &["rev-parse", "HEAD"]);
     // a cold tree's first handout is what its cache is next measured from
@@ -59,7 +59,7 @@ fn a_pool_tree_s_pre_warm_base_advances_only_as_far_as_its_pre_warm_built() {
     // the handout's commit is still kept for the tree's own work (`pushed`)
     let fourth = git(&b1, &["rev-parse", "HEAD"]);
     assert_eq!(
-        std::fs::read_to_string(root.join(".git/worktrees/repo-b1/prewarm-base")).unwrap(),
+        std::fs::read_to_string(common_of(&root).join("worktrees/b1/prewarm-base")).unwrap(),
         format!("{fourth}\n")
     );
     // commits that moved no crate's build carry the base on to the handout's commit, nothing being unbuilt

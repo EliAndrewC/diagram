@@ -4,7 +4,7 @@
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
-use super::{env, warm_world, words};
+use super::{common_of, env, warm_world, words};
 use crate::builder_tree::run;
 
 /// The fixture's gate wrapper's lines for `tree`, waited for until there are `n` (it runs detached).
@@ -23,7 +23,7 @@ fn noted(tree: &std::path::Path, n: usize) -> Vec<String> {
 fn a_fix_up_s_handout_at_its_batch_warms_the_coverage_builds_and_an_ordinary_one_does_not() {
     let (dir, root) = warm_world("pool-prewarm-cover");
     let e = env(&dir);
-    let b1 = dir.join("repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
     run(&words(&["take", "T01", "9001"]), &root, &e);
     let first = git(&b1, &["rev-parse", "HEAD"]);
     run(&words(&["release", "T01", "9001"]), &root, &e);
@@ -77,7 +77,7 @@ fn a_fix_up_s_handout_at_its_batch_warms_the_coverage_builds_and_an_ordinary_one
 fn a_fix_up_s_handout_with_its_test_builds_warm_still_starts_the_coverage_pre_warm() {
     let (dir, root) = warm_world("pool-prewarm-cover-warm");
     let e = env(&dir);
-    let b1 = dir.join("repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
     run(&words(&["take", "T01", "9001"]), &root, &e);
     run(&words(&["release", "T01", "9001"]), &root, &e);
     let head = git(&root, &["rev-parse", "HEAD"]);
@@ -125,7 +125,7 @@ fn a_fix_up_s_handout_with_its_test_builds_warm_still_starts_the_coverage_pre_wa
 fn a_fix_up_s_pre_warm_says_cover_on_its_pool_line_and_keeps_its_log_by_its_repair_id() {
     let (dir, root) = warm_world("pool-prewarm-cover-kept");
     let e = env(&dir);
-    let b1 = dir.join("repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
     run(&words(&["take", "T01", "9001"]), &root, &e);
     run(&words(&["release", "T01", "9001"]), &root, &e);
     commit(&root, "rust/a/src/lib.rs", "//! the batch\n");
@@ -133,14 +133,10 @@ fn a_fix_up_s_pre_warm_says_cover_on_its_pool_line_and_keeps_its_log_by_its_repa
     let at = "refs/l7r/batch/lane-9";
     git(&root, &["update-ref", at, &base]);
     // the lane's open fix-up entry r7, handed out at that ref
-    put(
-        &root,
-        ".git/l7r-lane/repairs.jsonl",
+    put(&common_of(&root), "l7r-lane/repairs.jsonl",
         "{\"repair\": \"r7\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fixup\", \"ejected\": [], \"batch\": \"lane-9\", \"why\": \"fixup\", \"units\": [\"rust/a cover-run\"], \"attempt\": \"/l/lane-9-1.log\"}\n",
     );
-    put(
-        &root,
-        ".git/l7r-lane/lane.jsonl",
+    put(&common_of(&root), "l7r-lane/lane.jsonl",
         &format!("{{\"event\": \"batch\", \"batch\": \"lane-9\", \"changes\": [\"aaa\"]}}\n{{\"event\": \"fixup\", \"batch\": \"lane-9\", \"n\": 1, \"repair\": \"r7\", \"base\": \"{base}\", \"ref\": \"{at}\", \"carried\": [\"aaa\"]}}\n"),
     );
     let fixup = run(
@@ -178,7 +174,7 @@ fn a_fix_up_s_pre_warm_says_cover_on_its_pool_line_and_keeps_its_log_by_its_repa
         noted(&b1, n + 2);
     }
     assert!(kept.is_file(), "{}", kept.display());
-    let lines: Vec<String> = std::fs::read_to_string(root.join(".git/builder-pool.log"))
+    let lines: Vec<String> = std::fs::read_to_string(common_of(&root).join("builder-pool.log"))
         .unwrap()
         .lines()
         .filter(|l| l.contains("\"event\":\"prewarm\""))

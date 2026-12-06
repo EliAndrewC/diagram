@@ -1,31 +1,19 @@
 //! THE POOL IN THE DEVELOP BRANCH LAYOUT (463 T063, step 3 unit T23): once the registry names the coordinator's tree
 //! (`/diagram/.worktrees/coordinator`, `l7r_shared::layout`), every tree the pool makes or names is `<checkout>/.worktrees/<role>` as
 //! the resolver answers it - a builder's `b<N>`, the lane's `land`, the correctness tier's `check` - and the checkout and the
-//! coordinator's tree are no builder's to adopt. Today's shape is the rest of this suite, unchanged.
+//! coordinator's tree are no builder's to adopt. The rest of this suite stands in the same layout ([`super::layout_world`], 476 T48);
+//! these cases also ask from the checkout itself.
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_shared::builder_pool::{self, Tree};
-
-use super::{env, pool_of, words, world};
+use super::{env, pool_of, words};
 use crate::builder_tree::run;
+use l7r_gate_core::ci::fixtures::git;
 
-/// `world`'s repository as the new layout's checkout: the coordinator's tree made at `.worktrees/coordinator` and named in the
-/// registry, `.worktrees/` kept out of the checkout's status. Answers the checkout and the coordinator's tree.
+/// [`super::layout_world`]'s world with its checkout: answers the checkout and the coordinator's tree.
 fn layout_world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
-    let (dir, root) = world(tag);
-    std::fs::create_dir_all(root.join(".git/info")).unwrap();
-    std::fs::write(root.join(".git/info/exclude"), ".worktrees/\n").unwrap();
-    let coordinator = root.join(".worktrees").join("coordinator");
-    worktree(&root, &coordinator);
-    let entry = Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    builder_pool::write(&root.join(".git"), &[entry]).unwrap();
+    let (dir, coordinator) = super::layout_world(tag);
+    let root = dir.join("repo");
     (dir, root, coordinator)
 }
 

@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::{commit, git};
 use l7r_gate_core::write_executable;
 use l7r_shared::builder_pool::{self, Started};
 
-use super::{env, pool_of, words, world};
+use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::{run, Env};
 
 const MAIN: &str = "refs/remotes/origin/main";
@@ -62,12 +62,12 @@ pub(super) fn at_develop(dir: &Path, take: i32) -> Env {
 }
 
 fn started(root: &Path, tree: &Path) -> Option<Started> {
-    builder_pool::started(&root.join(".git"), tree)
+    builder_pool::started(&common_of(&root), tree)
 }
 
 #[test]
 fn a_develop_handout_takes_main_into_staging_and_stands_on_its_own_merged_base_until_released() {
-    let (dir, root) = world("pool-develop");
+    let (dir, root) = layout_world("pool-develop");
     let (develop, main) = branches(&root);
     let e = at_develop(&dir, 0);
     let take = |t: &str| run(&words(&["take", t, "9001"]), &root, &e);
@@ -138,7 +138,7 @@ fn a_develop_handout_takes_main_into_staging_and_stands_on_its_own_merged_base_u
 
 #[test]
 fn a_develop_handout_is_refused_released_where_develop_is_missing_or_its_base_will_not_merge() {
-    let (dir, root) = world("pool-develop-refused");
+    let (dir, root) = layout_world("pool-develop-refused");
     git(&root, &["update-ref", MAIN, "HEAD"]);
     // no develop: refused before any tree is made
     let e = at_develop(&dir, 0);
@@ -173,7 +173,7 @@ fn a_develop_handout_is_refused_released_where_develop_is_missing_or_its_base_wi
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
     assert!(crate::git(&root, &["rev-parse", "-q", "--verify", BASE]).0 != Some(0));
     // 470 T108: the refusal recorded over develop's and main's tips, which the pool-idle Stop reads
-    let kept = l7r_shared::base_refused::standing(&root.join(".git")).unwrap();
+    let kept = l7r_shared::base_refused::standing(&common_of(&root)).unwrap();
     assert_eq!(
         (kept.develop, kept.main),
         (
@@ -228,7 +228,7 @@ fn a_develop_handout_is_refused_released_where_develop_is_missing_or_its_base_wi
 
 #[test]
 fn a_start_on_a_tree_no_entry_holds_is_said_not_recorded() {
-    let (dir, root) = world("pool-unrecorded");
+    let (dir, root) = layout_world("pool-unrecorded");
     let p = crate::builder_tree::pool(&root).unwrap();
     let said =
         crate::builder_tree::base::record(&p, &env(&dir), &dir.join("nowhere"), "origin", "abc");
@@ -241,7 +241,7 @@ fn a_start_on_a_tree_no_entry_holds_is_said_not_recorded() {
 
 #[test]
 fn an_origin_handout_records_its_start_at_the_clone_s_head() {
-    let (dir, root) = world("pool-origin-start");
+    let (dir, root) = layout_world("pool-origin-start");
     let e = env(&dir);
     let took = run(&words(&["take", "T01", "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
@@ -258,7 +258,7 @@ fn an_origin_handout_records_its_start_at_the_clone_s_head() {
 
 /// The pool's log's lines of `event`, parsed.
 fn events(root: &Path, event: &str) -> Vec<serde_json::Value> {
-    std::fs::read_to_string(root.join(".git/builder-pool.log"))
+    std::fs::read_to_string(common_of(&root).join("builder-pool.log"))
         .unwrap_or_default()
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
@@ -269,7 +269,7 @@ fn events(root: &Path, event: &str) -> Vec<serde_json::Value> {
 #[test]
 fn a_handout_refused_on_main_not_merging_is_logged_and_the_first_handout_past_it_logs_its_end() {
     // 468 T221: each refusal one `base-refused` line (the files, both tips), the first handout that merges past it one `base-cleared`
-    let (dir, root) = world("pool-develop-episode");
+    let (dir, root) = layout_world("pool-develop-episode");
     git(&root, &["update-ref", STAGING, "HEAD"]);
     commit(&root, "scripts/both.py", "a = 1\n");
     let develop = git(&root, &["rev-parse", "HEAD"]);

@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::{commit, git};
 use l7r_shared::builder_pool::{self, Started};
 
 use super::develop::at_develop;
-use super::{words, world};
+use super::{common_of, layout_world, words};
 use crate::builder_tree::run;
 
 const MAIN: &str = "refs/remotes/origin/main";
@@ -45,13 +45,13 @@ fn filed(root: &Path, parent: &str, tasks: &str) -> String {
 }
 
 fn started(root: &Path, tree: &Path) -> Option<Started> {
-    builder_pool::started(&root.join(".git"), tree)
+    builder_pool::started(&common_of(&root), tree)
 }
 
 #[test]
 fn a_blocking_task_or_one_naming_a_staging_only_commit_starts_at_staging_s_tip_any_other_at_develop(
 ) {
-    let (dir, root) = world("pool-staging-start");
+    let (dir, root) = layout_world("pool-staging-start");
     let (develop, staging) = three(&root, "- [ ] T01 [blocking] staging is red: fix it\n");
     let e = at_develop(&dir, 0);
     let take = || run(&words(&["take", "T01", "9001"]), &root, &e);

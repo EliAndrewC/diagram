@@ -4,16 +4,16 @@
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::{env, words, world};
+use super::{common_of, env, layout_world, words};
 use crate::builder_tree::run;
 
 #[test]
 fn a_free_tree_s_parked_work_is_pinned_to_a_keep_ref_and_the_tree_taken() {
     // RED FIRST (t271, 472 T23, 2026-12-02): the handout refused outright, and the session pinned the work by hand through a scratch
     // index, `git stash create` having refused on the newly added file
-    let (dir, root) = world("pool-pin");
+    let (dir, root) = layout_world("pool-pin");
     let e = env(&dir);
-    let b1 = dir.join("repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
     run(&words(&["take", "T01", "9001"]), &root, &e);
     put(&b1, "scripts/new.py", "parked\n");
     git(&b1, &["add", "scripts/new.py"]);
@@ -46,9 +46,11 @@ fn a_free_tree_s_parked_work_is_pinned_to_a_keep_ref_and_the_tree_taken() {
         ),
         "untracked"
     );
-    assert!(std::fs::read_to_string(root.join(".git/builder-pool.log"))
-        .unwrap()
-        .contains("\"event\":\"pin\""));
+    assert!(
+        std::fs::read_to_string(common_of(&root).join("builder-pool.log"))
+            .unwrap()
+            .contains("\"event\":\"pin\"")
+    );
     // parked again under the same holder: a second ref, the first kept as it was
     run(&words(&["release", "T02", "9001"]), &root, &e);
     run(&words(&["take", "T01", "9001"]), &root, &e);
@@ -78,14 +80,14 @@ fn a_free_tree_s_parked_work_is_pinned_to_a_keep_ref_and_the_tree_taken() {
 
 #[test]
 fn a_pin_that_cannot_write_its_ref_refuses_as_before_saying_why() {
-    let (dir, root) = world("pool-pin-refused");
+    let (dir, root) = layout_world("pool-pin-refused");
     let e = env(&dir);
-    let b1 = dir.join("repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
     run(&words(&["take", "T01", "9001"]), &root, &e);
     put(&b1, "scripts/w.py", "untracked\n");
     run(&words(&["release", "T01", "9001"]), &root, &e);
     // a file where the keep refs' directory goes: no ref can be written under it
-    put(&root, ".git/refs/l7r/keep", "");
+    put(&common_of(&root), "refs/l7r/keep", "");
     let held = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(held.code, 2);
     assert!(
@@ -95,5 +97,5 @@ fn a_pin_that_cannot_write_its_ref_refuses_as_before_saying_why() {
         held.stderr
     );
     assert_eq!(git(&b1, &["status", "--porcelain"]), "?? scripts/w.py");
-    assert!(!dir.join("repo-b2").exists());
+    assert!(!dir.join("repo/.worktrees/b2").exists());
 }

@@ -9,68 +9,17 @@ use l7r_gate_core::write_executable;
 use l7r_shared::builder_pool;
 
 use super::{run, Env};
-use crate::tests::{repo, root_of};
 
-pub(crate) fn words(a: &[&str]) -> Vec<String> {
-    a.iter().map(|s| (*s).to_owned()).collect()
-}
-
-pub(crate) fn env(dir: &Path) -> Env {
-    Env {
-        cache: dir.join("cache"),
-        cap: 2,
-        builders: 3,
-        now: "2026-11-26T12:00:00Z".to_owned(),
-        lock_tries: 1,
-        discard: String::new(),
-        reason: String::new(),
-        guard_secs: "5".to_owned(),
-        prewarm: true,
-        // a release's pre-warm (468 T240) is its own tests', `prewarm_idle.rs`: the others count the handouts' pre-warms
-        prewarm_idle: false,
-        sampler: Vec::new(),
-        lane_tree: String::new(),
-        apply: Vec::new(),
-        // phase 1's base: these worlds have no origin (461 T22's tests set it)
-        origin: false,
-        staged: false,
-        develop: false,
-        land: Vec::new(),
-        knobs: String::new(),
-        sched: String::new(),
-        repair_hand: String::new(),
-        lane_agent: false,
-        tools: dir.join("tools"),
-        cgroup: dir.join("cgroup"),
-        proc: dir.join("proc"),
-    }
-}
-
-/// The fixture's clone with a guard wrapper committed, which leaves `<tree>.guard-built` beside the tree it runs from.
-pub(crate) fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
-    let dir = repo(tag);
-    let root = root_of(&dir);
-    std::fs::create_dir_all(root.join("scripts/hooks")).unwrap();
-    write_executable(
-        &root.join("scripts/hooks/l7r-guard.sh"),
-        "#!/bin/sh\n[ \"$L7R_GUARD_PRINT_FRESH\" = 1 ] && [ \"$L7R_GUARD_BUILD_SECS\" = 5 ] && touch \"$(cd \"$(dirname \"$0\")/../..\" && pwd).guard-built\"\n",
-    );
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "the guard wrapper"]);
-    (dir, root)
-}
-
-pub(crate) fn pool_of(root: &Path) -> Vec<builder_pool::Tree> {
-    builder_pool::read(&root.join(".git"))
-}
+mod world;
+pub(crate) use world::{common_of, coordinator_entry, env, layout_world, pool_of, words, world};
 
 #[test]
 fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
-    let (dir, root) = world("pool-take");
+    let (dir, root) = layout_world("pool-take");
     let e = env(&dir);
     // none in the pool: one made, held, said to be cold, its guard built
     let first = run(&words(&["take", "T01", "9001-x"]), &root, &e);
-    let b1 = dir.join("repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
     assert_eq!(first.code, 0, "{}", first.stderr);
     assert_eq!(first.stdout, format!("{}\n", b1.display()));
     assert!(
@@ -80,10 +29,10 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     );
     assert!(
         first.stderr.contains("its guard binary is built")
-            && dir.join("repo-b1.guard-built").exists()
+            && dir.join("repo/.worktrees/b1.guard-built").exists()
     );
     assert_eq!(pool_of(&root)[0].holder(), "9001 T01");
-    assert!(!root.join(".git/builder-pool.lock").exists());
+    assert!(!common_of(&root).join("builder-pool.lock").exists());
     // asked again by its task, from the tree itself: the same tree
     let again = run(&words(&["take", "T01", "9001"]), &b1, &e);
     assert_eq!(
@@ -97,11 +46,11 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     put(&root, "scripts/a.py", "x = 2\n");
     put(&root, "scripts/new.py", "y = 1\n");
     commit(&root, "scripts/landed.py", "z = 1\n");
-    std::fs::create_dir_all(e.cache.join("repo-b1/tool")).unwrap();
+    std::fs::create_dir_all(e.cache.join("b1/tool")).unwrap();
     let landed = run(&words(&["landed", "9001", "T01", "T02"]), &root, &e);
     assert_eq!(landed.code, 0);
     assert!(landed.stdout.contains("is free (9001 T01 released), the tree and its build cache left in place, at the clone's HEAD"), "{}", landed.stdout);
-    assert!(b1.join("scripts/landed.py").exists() && e.cache.join("repo-b1/tool").is_dir());
+    assert!(b1.join("scripts/landed.py").exists() && e.cache.join("b1/tool").is_dir());
     assert_eq!(git(&b1, &["status", "--porcelain"]), "");
     // a task that holds none: quiet
     let none = run(&words(&["release", "T07"]), &root, &e);
@@ -133,10 +82,14 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     assert!(
         listed
             .stdout
-            .contains("repo-b1  9001 T02,T03  since 2026-11-26T12:00:00Z  cache ")
-            && !listed.stdout.contains("cache none")
+            .contains(".worktrees/b1  9001 T02,T03  since 2026-11-26T12:00:00Z  cache ")
+            && !listed
+                .stdout
+                .contains("T02,T03  since 2026-11-26T12:00:00Z  cache none"),
+        "{}",
+        listed.stdout
     );
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert_eq!(log.lines().count(), 3, "{log}");
     // each line names the builder count the pool ran at (461 T189), so a later report reads it, not the knob then
     assert!(log.lines().all(|l| l.contains("\"builders\":3")), "{log}");
@@ -144,9 +97,9 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
 
 #[test]
 fn a_discard_takes_a_free_tree_over_its_work_and_no_cold_one_is_made_past_it() {
-    let (dir, root) = world("pool-held");
+    let (dir, root) = layout_world("pool-held");
     let mut e = env(&dir);
-    let b1 = dir.join("repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
     run(&words(&["take", "T01", "9001"]), &root, &e);
     for n in 0..7 {
         put(&b1, &format!("scripts/w{n}.py"), "unlanded\n");
@@ -164,26 +117,30 @@ fn a_discard_takes_a_free_tree_over_its_work_and_no_cold_one_is_made_past_it() {
     let taken = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(taken.code, 0, "{}", taken.stderr);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "");
-    assert!(std::fs::read_to_string(root.join(".git/builder-pool.log"))
-        .unwrap()
-        .contains("\"event\":\"discard\""));
+    assert!(
+        std::fs::read_to_string(common_of(&root).join("builder-pool.log"))
+            .unwrap()
+            .contains("\"event\":\"discard\"")
+    );
     assert_eq!(git(&root, &["for-each-ref", "refs/l7r/keep"]), "");
-    assert!(!dir.join("repo-b2").exists());
+    assert!(!dir.join("repo/.worktrees/b2").exists());
     // a holder that died left the lock: the next command takes its turn
-    put(&root, ".git/builder-pool.lock", "");
+    put(&common_of(&root), "builder-pool.lock", "");
     e.discard.clear();
     // a second tree while the first is held, then the cap, naming who holds each
     let second = run(&words(&["take", "T03", "9001"]), &root, &e);
     assert_eq!(
         second.stdout,
-        format!("{}\n", dir.join("repo-b2").display())
+        format!("{}\n", dir.join("repo/.worktrees/b2").display())
     );
     let full = run(&words(&["take", "T04", "9001"]), &root, &e);
     assert_eq!(full.code, 2);
     assert!(
         full.stderr.contains("at its cap of 2")
-            && full.stderr.contains("repo-b1  held by 9001 T02 since")
-            && full.stderr.contains("repo-b2  held by 9001 T03"),
+            && full
+                .stderr
+                .contains(".worktrees/b1  held by 9001 T02 since")
+            && full.stderr.contains(".worktrees/b2  held by 9001 T03"),
         "{}",
         full.stderr
     );
@@ -192,12 +149,15 @@ fn a_discard_takes_a_free_tree_over_its_work_and_no_cold_one_is_made_past_it() {
         .stdout
         .contains("holds no pool tree"));
     run(&words(&["release", "T02 T03"]), &root, &e);
-    std::fs::rename(dir.join("repo-b1"), dir.join("moved")).unwrap();
+    std::fs::rename(dir.join("repo/.worktrees/b1"), dir.join("moved")).unwrap();
     let gone = run(&words(&["take", "T05", "9001"]), &root, &e);
-    assert_eq!(gone.stdout, format!("{}\n", dir.join("repo-b2").display()));
+    assert_eq!(
+        gone.stdout,
+        format!("{}\n", dir.join("repo/.worktrees/b2").display())
+    );
     assert!(
         gone.stderr
-            .contains("repo-b1 is in the pool and gone from disk - make builder-tree-drop"),
+            .contains(".worktrees/b1 is in the pool and gone from disk - make builder-tree-drop"),
         "{}",
         gone.stderr
     );
@@ -210,12 +170,12 @@ fn a_discard_takes_a_free_tree_over_its_work_and_no_cold_one_is_made_past_it() {
 
 #[test]
 fn a_tree_goes_only_by_the_drop_with_its_cache_and_its_reason() {
-    let (dir, root) = world("pool-drop");
+    let (dir, root) = layout_world("pool-drop");
     let mut e = env(&dir);
-    let b1 = dir.join("repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
     let b1_text = b1.to_string_lossy().into_owned();
     run(&words(&["take", "T01", "9001"]), &root, &e);
-    std::fs::create_dir_all(e.cache.join("repo-b1/debug")).unwrap();
+    std::fs::create_dir_all(e.cache.join("b1/debug")).unwrap();
     assert!(run(&words(&["drop", &b1_text]), &root, &e)
         .stderr
         .contains("REASON needs two words"));
@@ -242,7 +202,7 @@ fn a_tree_goes_only_by_the_drop_with_its_cache_and_its_reason() {
         "{}",
         done.stdout
     );
-    assert!(!b1.exists() && !e.cache.join("repo-b1").exists() && pool_of(&root).is_empty());
+    assert!(!b1.exists() && !e.cache.join("b1").exists() && pool_of(&root).is_empty());
     // one already gone from disk drops too
     run(&words(&["take", "T02", "9001"]), &root, &e);
     run(&words(&["release", "T02"]), &root, &e);
@@ -255,11 +215,16 @@ fn a_tree_goes_only_by_the_drop_with_its_cache_and_its_reason() {
 
 #[test]
 fn a_tree_made_before_the_pool_is_adopted_under_its_own_name() {
-    let (dir, root) = world("pool-adopt");
+    let (dir, root) = layout_world("pool-adopt");
     let e = env(&dir);
-    let old = dir.join("repo-t269");
+    let old = dir.join("repo/.worktrees/t269");
     let old_text = old.to_string_lossy().into_owned();
-    for name in ["repo-t269", "repo-review", "repo-t270", "repo-t271"] {
+    for name in [
+        "repo/.worktrees/t269",
+        "repo/.worktrees/review",
+        "repo/.worktrees/t270",
+        "repo/.worktrees/t271",
+    ] {
         git(
             &root,
             &[
@@ -274,7 +239,9 @@ fn a_tree_made_before_the_pool_is_adopted_under_its_own_name() {
     }
     for not in [
         root.to_string_lossy().into_owned(),
-        dir.join("repo-review").to_string_lossy().into_owned(),
+        dir.join("repo/.worktrees/review")
+            .to_string_lossy()
+            .into_owned(),
         "/nowhere".to_owned(),
     ] {
         let said = run(&words(&["adopt", &not]), &root, &e);
@@ -290,13 +257,13 @@ fn a_tree_made_before_the_pool_is_adopted_under_its_own_name() {
         .stderr
         .contains("already in the pool"));
     let free = run(
-        &words(&["adopt", &dir.join("repo-t270").to_string_lossy()]),
+        &words(&["adopt", &dir.join("repo/.worktrees/t270").to_string_lossy()]),
         &root,
         &e,
     );
     assert!(free.stdout.contains("(free)"), "{}", free.stdout);
     assert!(run(
-        &words(&["adopt", &dir.join("repo-t271").to_string_lossy()]),
+        &words(&["adopt", &dir.join("repo/.worktrees/t271").to_string_lossy()]),
         &root,
         &e
     )
@@ -305,13 +272,13 @@ fn a_tree_made_before_the_pool_is_adopted_under_its_own_name() {
     // the adopted free tree is the one handed out
     assert_eq!(
         run(&words(&["take", "T09", "9001"]), &root, &e).stdout,
-        format!("{}\n", dir.join("repo-t270").display())
+        format!("{}\n", dir.join("repo/.worktrees/t270").display())
     );
 }
 
 #[test]
 fn what_cannot_be_done_says_so_and_a_landing_s_release_never_fails() {
-    let (dir, root) = world("pool-fail");
+    let (dir, root) = layout_world("pool-fail");
     let e = env(&dir);
     let outside = dir.join("outside");
     std::fs::create_dir_all(&outside).unwrap();
@@ -340,7 +307,10 @@ fn what_cannot_be_done_says_so_and_a_landing_s_release_never_fails() {
     }
     assert!(super::cli(&[], &root).stderr.starts_with("usage:"));
     // a hold names its feature, so every hold is one the handout's freeing step reads
-    let old = dir.join("repo-old").to_string_lossy().into_owned();
+    let old = dir
+        .join("repo/.worktrees/old")
+        .to_string_lossy()
+        .into_owned();
     for unnamed in [&["take", "T01"][..], &["adopt", &old, "T01"]] {
         let no = run(&words(unnamed), &root, &e);
         assert_eq!((no.code, no.stderr.as_str()), (2, super::NO_FEATURE));
@@ -361,10 +331,10 @@ fn what_cannot_be_done_says_so_and_a_landing_s_release_never_fails() {
     assert!(made.stderr.contains("the disk floor of its first `make closing-checks`, `make done` or `make land` builds it, waiting up to L7R_GUARD_COLD_SECS (600 s) for another call's build"), "{}", made.stderr);
     assert!(!made.stderr.contains("45 s limit"), "{}", made.stderr);
     // the registry unwritable: a release says so and fails, a landing's says so and does not
-    let registry = root.join(".git/builder-pool.json");
+    let registry = common_of(&root).join("builder-pool.json");
     let kept = std::fs::read_to_string(&registry).unwrap();
     let block = |on: bool| {
-        let tmp = root.join(".git/builder-pool.json.tmp");
+        let tmp = common_of(&root).join("builder-pool.json.tmp");
         if on {
             std::fs::create_dir_all(tmp.join("x")).unwrap();
         } else {
@@ -389,9 +359,14 @@ fn what_cannot_be_done_says_so_and_a_landing_s_release_never_fails() {
     );
     block(false);
     std::fs::write(&registry, kept).unwrap();
-    // git cannot make the next tree where its place is taken by a registered path's twin: the clones directory read-only
-    let lock_dir =
-        |mode: u32| std::fs::set_permissions(&*dir, std::fs::Permissions::from_mode(mode)).unwrap();
+    // git cannot make the next tree where its place is taken by a registered path's twin: the trees' directory read-only
+    let lock_dir = |mode: u32| {
+        std::fs::set_permissions(
+            dir.join("repo/.worktrees"),
+            std::fs::Permissions::from_mode(mode),
+        )
+        .unwrap();
+    };
     lock_dir(0o555);
     let refused = run(&words(&["take", "T02", "9001"]), &root, &e);
     lock_dir(0o755);
@@ -408,7 +383,7 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
     // builder still working on it - its task ticked by the lane, by hand or by a moot tick - was refused its hand-in ("holds no
     // pool tree"), as b2 and b3 were on 2026-12-05. A held tree is freed only by its builder's make builder-done or by make
     // builder-tree-release; the handout names it with that release and leaves it held.
-    let (dir, root) = world("pool-landed");
+    let (dir, root) = layout_world("pool-landed");
     let e = env(&dir);
     // T09 is ticked in the fixture's tasks.md, as a land-batch, a hand tick or a moot tick leaves it while its builder works
     let first = run(&words(&["take", "T09", "9001"]), &root, &e);
@@ -417,12 +392,15 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
     l7r_shared::speckit::archive::fold(&root.join("specs/9001-x"), true).unwrap();
     assert!(!root.join("specs/9001-x/tasks-done.md").exists());
     // (461 T151) the round arbiter's fix its builder's hand-in kept pending stays while the tree is held
-    let pending = root.join(".git/arbiter-fix-landing.json");
+    let pending = common_of(&root).join("arbiter-fix-landing.json");
     let entry = serde_json::json!([{"trigger": "ask:f", "feature": "9001-x", "task": "T09", "tree": first.stdout.trim()}]);
     std::fs::write(&pending, entry.to_string()).unwrap();
     let again = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(again.code, 0, "{}", again.stderr);
-    assert_eq!(again.stdout, format!("{}\n", dir.join("repo-b2").display()));
+    assert_eq!(
+        again.stdout,
+        format!("{}\n", dir.join("repo/.worktrees/b2").display())
+    );
     assert!(again.stderr.contains(&format!("builder-tree: {} is held by 9001 T09, whose tasks are all ticked: left held - its builder's make builder-done frees it, or make builder-tree-release T=T09 F=9001 once that builder has ended\n", first.stdout.trim())), "{}", again.stderr);
     assert!(pending.exists());
     assert_eq!(pool_of(&root)[0].holder(), "9001 T09");
@@ -443,7 +421,10 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
     let b2 = run(&words(&["take", "T08", "9001"]), &root, &e);
     assert_eq!(b2.stdout, first.stdout);
     let next = run(&words(&["take", "T03", "9001"]), &root, &e);
-    assert_eq!(next.stdout, format!("{}\n", dir.join("repo-b2").display()));
+    assert_eq!(
+        next.stdout,
+        format!("{}\n", dir.join("repo/.worktrees/b2").display())
+    );
     assert!(
         next.stderr
             .contains("is held by 9001 T08, whose tasks are all ticked: left held"),
@@ -451,7 +432,7 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
         next.stderr
     );
     // a held tree gone from disk is released as gone, never called at the clone's HEAD
-    std::fs::remove_dir_all(dir.join("repo-b2")).unwrap();
+    std::fs::remove_dir_all(dir.join("repo/.worktrees/b2")).unwrap();
     let gone = run(&words(&["release", "T03", "9001"]), &root, &e);
     assert_eq!(gone.code, 0, "{}", gone.stderr);
     assert!(gone.stdout.contains("GONE from disk"), "{}", gone.stdout);
@@ -460,7 +441,7 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
 
 /// The fixture's clone with a gate wrapper too, which notes its words in `<tree>.prewarm` beside the tree it runs from.
 pub(super) fn warm_world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
-    let (dir, root) = world(tag);
+    let (dir, root) = layout_world(tag);
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     write_executable(
         &root.join("scripts/gates/l7r-gate.sh"),
@@ -473,7 +454,7 @@ pub(super) fn warm_world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
 
 /// The pre-warms the pool's log says were started.
 fn prewarms(root: &Path) -> usize {
-    std::fs::read_to_string(root.join(".git/builder-pool.log"))
+    std::fs::read_to_string(common_of(&root).join("builder-pool.log"))
         .unwrap()
         .lines()
         .filter(|l| l.contains("\"event\":\"prewarm\""))
@@ -484,7 +465,7 @@ fn prewarms(root: &Path) -> usize {
 fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handout() {
     let (dir, root) = warm_world("pool-prewarm");
     let mut e = env(&dir);
-    let b1 = dir.join("repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
     // a cold tree: nothing to warm it for, and its handout is what the next is measured from
     let cold = run(&words(&["take", "T01", "9001"]), &root, &e);
     assert!(!cold.stderr.contains("pre-warm"), "{}", cold.stderr);
@@ -501,11 +482,11 @@ fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handou
         (warm.code, warm.stdout.as_str()),
         (0, format!("{}\n", b1.display()).as_str())
     );
-    let log = root.join(".git/worktrees/repo-b1/prewarm.log");
+    let log = common_of(&root).join("worktrees/b1/prewarm.log");
     assert!(warm.stderr.contains(&format!("builder-tree: pre-warming it in the background - the test builds of the crates moved since its cache was last warm ({}); log {} (L7R_PREWARM=0 for none)", &first[..10], log.display())), "{}", warm.stderr);
     assert_eq!(prewarms(&root), 1);
     // the tree's own gate was started in the tree, told the commit, and was not waited for
-    let marker = dir.join("repo-b1.prewarm");
+    let marker = dir.join("repo/.worktrees/b1.prewarm");
     let began = std::time::Instant::now();
     // a wait that sleeps before each read, so every line runs whether the marker is written yet or not (lane-23's cover red)
     let mut said = String::new();
@@ -520,7 +501,7 @@ fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handou
     assert!(log.is_file());
     // the stand-in pre-warm says it built everything, as a real one that ended green does (470 T08)
     std::fs::write(
-        root.join(".git/worktrees/repo-b1/prewarm-built"),
+        common_of(&root).join("worktrees/b1/prewarm-built"),
         format!("{}\n", git(&b1, &["rev-parse", "HEAD"])),
     )
     .unwrap();
@@ -548,8 +529,8 @@ fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handou
     // a tree with no handout on record is measured from where it stood: brought on by its release, nothing
     commit(&root, "rust/a/src/lib.rs", "//! z\n");
     run(&words(&["release", "T04", "9001"]), &root, &e);
-    std::fs::remove_file(root.join(".git/worktrees/repo-b1/prewarm-base")).unwrap();
-    std::fs::remove_file(root.join(".git/worktrees/repo-b1/prewarm-built")).unwrap();
+    std::fs::remove_file(common_of(&root).join("worktrees/b1/prewarm-base")).unwrap();
+    std::fs::remove_file(common_of(&root).join("worktrees/b1/prewarm-built")).unwrap();
     let unknown = run(&words(&["take", "T05", "9001"]), &root, &e);
     assert!(
         unknown.stderr.contains("nothing to pre-warm"),
@@ -579,7 +560,7 @@ fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handou
 
 #[test]
 fn a_handout_asks_for_the_clone_s_sampler_and_never_fails_on_it() {
-    let (dir, root) = world("pool-sampler");
+    let (dir, root) = layout_world("pool-sampler");
     let mut e = env(&dir);
     // the gate's `measure sampler start`, stood in for: it says where it ran, on standard error, and fails
     let stub = dir.join("sampler-start");
@@ -629,9 +610,9 @@ fn a_handout_asks_for_the_clone_s_sampler_and_never_fails_on_it() {
 fn a_warm_handout_empties_the_tree_s_store_of_rendered_messages() {
     // 451 T486: a pool tree's `<git dir>/hooks-test/messages` outlived its handout, so `make guard-messages` there named wordings its
     // new HEAD does not render (T485's two keys, a pre-T282 wording; t269's nine of T483's uncarried edit)
-    let (dir, root) = world("pool-messages");
+    let (dir, root) = layout_world("pool-messages");
     let e = env(&dir);
-    let b1 = dir.join("repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
     assert_eq!(run(&words(&["take", "T01", "9001-x"]), &root, &e).code, 0);
     let store = super::tree_git_dir(&b1)
         .unwrap()
@@ -650,7 +631,7 @@ fn a_warm_handout_empties_the_tree_s_store_of_rendered_messages() {
 fn from_phase_two_s_base_a_handout_waits_until_the_clone_s_own_commits_are_pushed() {
     // 461 T22, plan D13: the hand-in applies onto origin/main, so a tree handed out over the clone's unpushed commits would build on
     // work its hand-in's base lacks
-    let (dir, root) = world("pool-unpushed");
+    let (dir, root) = layout_world("pool-unpushed");
     let mut e = env(&dir);
     e.origin = true;
     // the world's guard-wrapper commit is the clone's own: origin/main lacks it
@@ -690,8 +671,8 @@ fn from_phase_two_s_base_a_handout_waits_until_the_clone_s_own_commits_are_pushe
 /// (so at `staged`), a start base of `develop` read (built by T134), the old variable refused naming `make tiers`.
 #[test]
 fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
-    let (dir, root) = world("pool-knobs");
-    let common = root.join(".git").to_string_lossy().into_owned();
+    let (dir, root) = layout_world("pool-knobs");
+    let common = common_of(&root).to_string_lossy().into_owned();
     let record = |body: &str| {
         std::fs::create_dir_all(root.join("dev")).unwrap();
         std::fs::write(root.join("dev/switches.json"), body).unwrap();
@@ -764,7 +745,7 @@ mod unstarted;
 /// ref naming no commit hands nothing out.
 #[test]
 fn a_fix_up_s_tree_is_handed_out_at_the_batch_s_ref_and_builds_on_no_done_commit() {
-    let (dir, root) = world("at-batch");
+    let (dir, root) = layout_world("at-batch");
     let mut e = env(&dir);
     // an apply program that never ends verified: any handout that builds on a done commit is refused
     e.apply = vec!["false".to_owned()];
@@ -815,11 +796,11 @@ fn a_fix_up_s_tree_is_handed_out_at_the_batch_s_ref_and_builds_on_no_done_commit
 fn a_handout_leaves_the_clone_and_every_pool_tree_with_git_s_large_tree_settings() {
     // RED FIRST (462 T594): none was set at any handout. Cold, the clone's config gets each and the new tree reads it; warm, a
     // setting taken off the clone is put back, and the one still held is not written twice
-    let (dir, root) = world("pool-large");
+    let (dir, root) = layout_world("pool-large");
     let e = env(&dir);
     let first = run(&words(&["take", "T01", "9001-x"]), &root, &e);
     assert_eq!(first.code, 0, "{}", first.stderr);
-    let b1 = dir.join("repo-b1");
+    let b1 = dir.join("repo/.worktrees/b1");
     for (key, value) in super::large::SETTINGS {
         assert_eq!(git(&root, &["config", "--local", "--get", key]), value);
         assert_eq!(git(&b1, &["config", "--get", key]), value);
@@ -875,7 +856,7 @@ fn keep_door(dir: &Path, code: i32) -> Vec<String> {
 /// a door that refuses, or a keep of no form, hands nothing out and holds nothing, cold or warm.
 #[test]
 fn a_staged_repair_s_tree_stands_at_staging_and_keeps_its_merge_or_revert_in_conflict() {
-    let (dir, root) = world("keep-staged");
+    let (dir, root) = layout_world("keep-staged");
     let tree_of = git(&root, &["rev-parse", "HEAD^{tree}"]);
     let made = |m: &str| git(&root, &["commit-tree", &tree_of, "-p", "HEAD", "-m", m]);
     let done = made("9001 T01: the failing change");
@@ -988,9 +969,9 @@ fn a_git_that_cannot_name_the_tree_s_git_dir_is_an_error_never_a_relative_path()
         assert_eq!(said.get(..want.len()), Some(want.as_str()));
     }
     // a real tree's is its own, absolute
-    let (_world, root) = world("pool-git-dir-names");
+    let (_world, root) = layout_world("pool-git-dir-names");
     let named = super::tree_git_dir(&root).unwrap();
-    assert_eq!(named, root.canonicalize().unwrap().join(".git"));
+    assert_eq!(named, common_of(&root).join("worktrees/coordinator"));
     // and the handout's readers say the failure instead of acting on a relative path: the base kept is HEAD's before the handout
     assert_eq!(
         super::last_handout(&dir.path().join("gone"), "was", "head"),

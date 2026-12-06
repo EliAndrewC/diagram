@@ -5,9 +5,9 @@
 //! builders at once"). The registry and why membership is not a name: `l7r_shared::builder_pool`.
 //!
 //! - `take <tasks> [feature]` (`make builder-tree`): the tree the tasks already hold, else the first free tree brought to the
-//!   clone's HEAD (detached) and marked held, its path on stdout; with none free, ONE more made (`<clone>-b<N>`) up to the cap
-//!   (`L7R_BUILDER_POOL`, `builder_pool::CAP`), said to be cold, its guard binary built before it is handed out (451 T286: a fresh
-//!   tree's first closing checks died on the hook wrapper's 45 s build limit under load); at the cap, who holds each. From phase
+//!   clone's HEAD (detached) and marked held, its path on stdout; with none free, ONE more made (`<checkout>/.worktrees/b<N>`) up to
+//!   the cap (`L7R_BUILDER_POOL`, `builder_pool::CAP`), said to be cold, its guard binary built before it is handed out (451 T286:
+//!   a fresh tree's first closing checks died on the hook wrapper's 45 s build limit under load); at the cap, who holds each. From phase
 //!   2's base (the clone's `hand-in-base` not `clone`, `l7r_shared::tiers`, 461 T22, T130) a handout is refused while the clone's HEAD
 //!   holds commits `origin/main` lacks, naming `scripts/sync-with-main.sh done` (plan D13, `settled.rs`).
 //!   A BATCH'S FIX-UP IS HANDED OUT AT THE BATCH (`take <tasks> <feature> at=<ref>`, 461 T155; `make builder-brief KIND=fixup`
@@ -56,9 +56,9 @@
 //! - `drop <tree>` with `REASON` (`make builder-tree-drop`): the ONE way a pool tree and its cache are removed.
 //! - `adopt <tree> [tasks] [feature]` (`make builder-tree-adopt`): a worktree of this clone made before the pool joins it under its
 //!   own name, its cache as warm as it was.
-//! - THE LANE'S TREE (feature 461 T13, plan D1): `<clone>-land`, the worktree the retired `land-alone.sh` landed in (`L7R_LANE_TREE` names
-//!   another: a path, or a name beside the clone), is adopted by the same command, with no task, under the reserved holder `lane`
-//!   (`builder_pool::LANE`): never free, so no handout takes it; holding no feature, so no landing frees it; and outside the cap,
+//! - THE LANE'S TREE (feature 461 T13, plan D1): `.worktrees/land`, the worktree the retired `land-alone.sh` landed in
+//!   (`L7R_LANE_TREE` names another: a path, or a name beside the lane's tree), is adopted by the same command, with no task,
+//!   under the reserved holder `lane` (`builder_pool::LANE`): never free, so no handout takes it; holding no feature, so no landing frees it; and outside the cap,
 //!   which counts builders' trees. The word is reserved: a take, release, landing or adoption naming it is refused. `lane` (the
 //!   runner's call at each batch's start, through [`cli`]) brings it to `origin/main` by the retired `land-alone.sh` step 4's rule - `reset
 //!   --hard`, `clean -fd`, `checkout --detach`, after a fetch: the tree is the tool's, nobody's work lives there, so whatever it
@@ -104,7 +104,7 @@ pub(crate) const KEEP: &str = "keep=";
 pub(crate) const MEASUREMENT: &str = "measurement";
 
 /// The clone a command runs in: its git common directory, its layout (`l7r_shared::layout`, 463 T063: where each tree of a role is
-/// made), the coordinator's tree - today's clone, `.worktrees/coordinator` in the develop branch layout - and that tree's HEAD.
+/// made), the coordinator's tree - `.worktrees/coordinator`, the registry's - and that tree's HEAD.
 pub(crate) struct Pool {
     pub(crate) common: PathBuf,
     pub(crate) layout: Layout,
@@ -443,7 +443,7 @@ fn reserved(tasks: &[String]) -> bool {
 }
 
 /// Where the lane's tree is: `L7R_LANE_TREE` - a path, or a name beside the lane's own tree - else the resolver's tree of the role
-/// `land` (`<clone>-land` today, `.worktrees/land` in the develop branch layout, 463 T063).
+/// `land` (`.worktrees/land`, 463 T063).
 fn lane_path(p: &Pool, env: &Env) -> PathBuf {
     let land = p.layout.role_tree(LAND);
     if env.lane_tree.is_empty() {

@@ -5,14 +5,14 @@
 use l7r_gate_core::ci::fixtures::{commit, git};
 
 use super::develop::at_develop;
-use super::{env, pool_of, words, world};
+use super::{env, layout_world, pool_of, words};
 use crate::builder_tree::run;
 
 const STAGING: &str = "refs/heads/staging";
 
 #[test]
 fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
-    let (dir, root) = world("pool-filed");
+    let (dir, root) = layout_world("pool-filed");
     let mut e = env(&dir);
     e.origin = true;
     e.staged = true;
@@ -52,7 +52,7 @@ fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
 /// the stand-in here); a commit of the clone's own is still refused, naming `make file-staged`.
 #[test]
 fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
-    let (dir, root) = world("pool-sync-merge");
+    let (dir, root) = layout_world("pool-sync-merge");
     let e = crate::builder_tree::Env {
         origin: true,
         staged: true,
@@ -98,7 +98,7 @@ fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
 /// real one refuses off `staged` ("hand-in-base is not staged") and would refuse every handout in that setting.
 #[test]
 fn a_develop_start_off_staged_files_nothing_onto_staging() {
-    let (dir, root) = world("pool-develop-clone");
+    let (dir, root) = layout_world("pool-develop-clone");
     let mut e = at_develop(&dir, 0);
     // the real door's refusal off `staged`; the other doors the stand-in's
     let refusing = dir.join("land-doors-refusing");
@@ -125,7 +125,7 @@ fn a_develop_start_off_staged_files_nothing_onto_staging() {
 /// 464 T155: at `staged`, a sync merge the door refuses to file stops the handout naming `make file-staged`, `staging` unmoved.
 #[test]
 fn at_staged_a_sync_merge_the_door_refuses_to_file_stops_the_handout() {
-    let (dir, root) = world("pool-sync-refused");
+    let (dir, root) = layout_world("pool-sync-refused");
     let mut e = crate::builder_tree::Env {
         origin: true,
         staged: true,
@@ -170,7 +170,7 @@ fn at_staged_a_sync_merge_the_door_refuses_to_file_stops_the_handout() {
 /// the handout with its HEAD, said in one line; one that changes anything else is still refused, named, with the one command.
 #[test]
 fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused() {
-    let (dir, root) = world("pool-spec-cycle");
+    let (dir, root) = layout_world("pool-spec-cycle");
     let e = crate::builder_tree::Env {
         origin: true,
         staged: true,
@@ -228,7 +228,7 @@ fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused
 /// a commit whose change `staging` lacks counts: compared by content, `staging` against the clone's HEAD.
 #[test]
 fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds() {
-    let (dir, root) = world("pool-held-draft");
+    let (dir, root) = layout_world("pool-held-draft");
     let mut e = crate::builder_tree::Env {
         origin: true,
         staged: true,
@@ -283,7 +283,7 @@ fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds()
 /// FAITHFUL. A commit wholly inside spec directories is left out; a merge and any other commit still count.
 #[test]
 fn at_staged_from_origin_a_held_spec_draft_refuses_no_handout() {
-    let (dir, root) = world("pool-held-origin");
+    let (dir, root) = layout_world("pool-held-origin");
     let mut e = env(&dir);
     e.origin = true;
     e.staged = true;

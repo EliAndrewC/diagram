@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
-use super::{env, pool_of, words, world};
+use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::run;
 
 fn worktree(root: &Path, tree: &Path) {
@@ -27,14 +27,14 @@ fn picking(tree: &Path) -> bool {
 }
 
 fn registry(root: &Path) -> String {
-    std::fs::read_to_string(root.join(".git/builder-pool.json")).unwrap_or_default()
+    std::fs::read_to_string(common_of(&root).join("builder-pool.json")).unwrap_or_default()
 }
 
 #[test]
 fn the_lane_s_tree_is_adopted_under_a_holder_no_handout_takes_and_the_cap_does_not_count() {
-    let (dir, root) = world("pool-lane");
+    let (dir, root) = layout_world("pool-lane");
     let e = env(&dir);
-    let land = dir.join("repo-land");
+    let land = dir.join("repo/.worktrees/land");
     let land_text = land.to_string_lossy().into_owned();
     worktree(&root, &land);
     let adopted = run(&words(&["adopt", &land_text]), &root, &e);
@@ -48,17 +48,23 @@ fn the_lane_s_tree_is_adopted_under_a_holder_no_handout_takes_and_the_cap_does_n
         .contains("already in the pool"));
     // the cap of 2 is two builders' trees, the lane's beside them
     let b1 = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(b1.stdout, format!("{}\n", dir.join("repo-b1").display()));
+    assert_eq!(
+        b1.stdout,
+        format!("{}\n", dir.join("repo/.worktrees/b1").display())
+    );
     assert!(b1.stderr.contains("(1 of 2 now)"), "{}", b1.stderr);
     let b2 = run(&words(&["take", "T02", "9001"]), &root, &e);
-    assert_eq!(b2.stdout, format!("{}\n", dir.join("repo-b2").display()));
+    assert_eq!(
+        b2.stdout,
+        format!("{}\n", dir.join("repo/.worktrees/b2").display())
+    );
     let full = run(&words(&["take", "T03", "9001"]), &root, &e);
     assert!(
         full.code == 2 && full.stderr.contains("at its cap of 2"),
         "{}",
         full.stderr
     );
-    assert!(!full.stderr.contains("repo-land"), "{}", full.stderr);
+    assert!(!full.stderr.contains(".worktrees/land"), "{}", full.stderr);
     // the holder's word is reserved: no take, release or adoption names it
     for asked in [
         &["take", "lane", "9001"][..],
@@ -66,7 +72,7 @@ fn the_lane_s_tree_is_adopted_under_a_holder_no_handout_takes_and_the_cap_does_n
         &["landed", "9001", "lane"],
         &[
             "adopt",
-            &dir.join("repo-t1").to_string_lossy(),
+            &dir.join("repo/.worktrees/t1").to_string_lossy(),
             "T01,lane",
             "9001",
         ],
@@ -92,7 +98,7 @@ fn the_lane_s_tree_is_adopted_under_a_holder_no_handout_takes_and_the_cap_does_n
     assert!(
         listed
             .stdout
-            .contains("repo-land  lane  since 2026-11-26T12:00:00Z"),
+            .contains(".worktrees/land  lane  since 2026-11-26T12:00:00Z"),
         "{}",
         listed.stdout
     );
@@ -113,13 +119,13 @@ fn the_lane_s_tree_is_adopted_under_a_holder_no_handout_takes_and_the_cap_does_n
 /// the runner lives or the batch is open.
 #[test]
 fn a_lane_tree_gone_from_disk_is_made_again_at_its_path_and_its_cache_kept() {
-    let (dir, root) = world("pool-lane-gone");
+    let (dir, root) = layout_world("pool-lane-gone");
     let e = env(&dir);
-    let land = dir.join("repo-land");
+    let land = dir.join("repo/.worktrees/land");
     let land_text = land.to_string_lossy().into_owned();
     worktree(&root, &land);
     assert_eq!(run(&words(&["adopt", &land_text]), &root, &e).code, 0);
-    std::fs::create_dir_all(e.cache.join("repo-land/debug")).unwrap();
+    std::fs::create_dir_all(e.cache.join("land/debug")).unwrap();
     // a batch open, and the tree removed by hand with git's own record of it left (no prune)
     lane_log(&root, &[r#"{"event":"batch","batch":"b1"}"#]);
     std::fs::remove_dir_all(&land).unwrap();
@@ -130,9 +136,9 @@ fn a_lane_tree_gone_from_disk_is_made_again_at_its_path_and_its_cache_kept() {
     assert!(again.stderr.contains("is at origin/main"));
     let main = git(&root, &["rev-parse", "origin/main"]);
     assert_eq!(git(&land, &["rev-parse", "HEAD"]), main);
-    assert!(e.cache.join("repo-land/debug").is_dir());
+    assert!(e.cache.join("land/debug").is_dir());
     assert!(registry(&root).contains("\"lane\""));
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(
         log.lines().any(|l| l.contains("\"event\":\"remake\"")),
         "{log}"
@@ -148,9 +154,9 @@ fn a_lane_tree_gone_from_disk_is_made_again_at_its_path_and_its_cache_kept() {
 
 #[test]
 fn a_batch_s_start_brings_the_lane_s_tree_to_origin_main_over_whatever_it_holds() {
-    let (dir, root) = world("pool-lane-main");
+    let (dir, root) = layout_world("pool-lane-main");
     let e = env(&dir);
-    let land = dir.join("repo-land");
+    let land = dir.join("repo/.worktrees/land");
     // none adopted: the command to adopt it
     let none = run(&words(&["lane"]), &root, &e);
     assert_eq!(none.code, 2);
@@ -192,7 +198,7 @@ fn a_batch_s_start_brings_the_lane_s_tree_to_origin_main_over_whatever_it_holds(
     assert_eq!(git(&land, &["status", "--porcelain"]), "");
     assert!(!picking(&land));
     assert!(!land.join("scripts/b.py").exists());
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(
         log.lines().any(|l| l.contains("\"event\":\"lane\"")),
         "{log}"
@@ -201,9 +207,9 @@ fn a_batch_s_start_brings_the_lane_s_tree_to_origin_main_over_whatever_it_holds(
 
 #[test]
 fn the_knob_names_another_tree_and_the_pool_holds_one_lane() {
-    let (dir, root) = world("pool-lane-knob");
-    let land = dir.join("repo-land");
-    let other = dir.join("lane-two");
+    let (dir, root) = layout_world("pool-lane-knob");
+    let land = dir.join("repo/.worktrees/land");
+    let other = dir.join("repo/.worktrees/lane-two");
     worktree(&root, &land);
     worktree(&root, &other);
     let e = super::Env {
@@ -268,7 +274,7 @@ fn the_knob_names_another_tree_and_the_pool_holds_one_lane() {
 }
 
 fn lane_log(root: &Path, lines: &[&str]) {
-    let dir = root.join(".git/l7r-lane");
+    let dir = common_of(&root).join("l7r-lane");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("lane.jsonl"), format!("{}\n", lines.join("\n"))).unwrap();
 }
@@ -278,18 +284,18 @@ fn lane_log(root: &Path, lines: &[&str]) {
 /// cache removed otherwise, and adopted again after.
 #[test]
 fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() {
-    let (dir, root) = world("pool-lane-drop");
+    let (dir, root) = layout_world("pool-lane-drop");
     let mut e = env(&dir);
-    let land = dir.join("repo-land");
+    let land = dir.join("repo/.worktrees/land");
     let land_text = land.to_string_lossy().into_owned();
     worktree(&root, &land);
     assert_eq!(run(&words(&["adopt", &land_text]), &root, &e).code, 0);
-    std::fs::create_dir_all(e.cache.join("repo-land/debug")).unwrap();
+    std::fs::create_dir_all(e.cache.join("land/debug")).unwrap();
     let asked = |e: &super::Env| run(&words(&["drop", &land_text]), &root, e);
     assert!(asked(&e).stderr.contains("REASON needs two words"));
     e.reason = "the lane retires".to_owned();
     // the runner lives: its lock held
-    let lock = root.join(".git/l7r-lane/lane.lock");
+    let lock = common_of(&root).join("l7r-lane/lane.lock");
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
     std::fs::write(&lock, "4242\n").unwrap();
     let held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap().unwrap();
@@ -334,7 +340,7 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
     let done = asked(&e);
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert!(done.stdout.contains("are removed (the lane retires)"));
-    assert!(!land.exists() && !e.cache.join("repo-land").exists());
+    assert!(!land.exists() && !e.cache.join("land").exists());
     assert!(!registry(&root).contains("\"lane\""), "{}", registry(&root));
     // adopted again, and gone from disk: the drop takes it
     worktree(&root, &land);

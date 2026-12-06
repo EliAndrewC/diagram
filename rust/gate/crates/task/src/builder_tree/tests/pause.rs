@@ -2,12 +2,12 @@
 //! already holds is still handed back; a second pause keeps the first's start; `unpause` ends it, saying the minutes no handout was
 //! taken (the drain's cost, D7), and each is a line on the pool's log; an unpause with no pause is a quiet exit 0.
 
-use super::{env, words, world};
+use super::{common_of, env, layout_world, words};
 use crate::builder_tree::run;
 
 #[test]
 fn a_pause_refuses_a_new_handout_hands_a_held_tree_back_and_ends_at_the_unpause() {
-    let (dir, root) = world("pool-pause");
+    let (dir, root) = layout_world("pool-pause");
     let mut e = env(&dir);
     assert_eq!(run(&words(&["take", "T01", "9001-x"]), &root, &e).code, 0);
     let paused = run(&words(&["pause"]), &root, &e);
@@ -31,7 +31,7 @@ fn a_pause_refuses_a_new_handout_hands_a_held_tree_back_and_ends_at_the_unpause(
     assert_eq!(ended.stderr, "builder-tree: handouts unpaused - paused since 2026-11-26T12:00:00Z, 47 minutes with no new tree handed out (463 D7's drain)\n");
     assert_eq!(run(&words(&["take", "T02", "9001-x"]), &root, &e).code, 0);
     let log =
-        std::fs::read_to_string(root.join(".git").join(l7r_shared::builder_queue::LOG)).unwrap();
+        std::fs::read_to_string(common_of(&root).join(l7r_shared::builder_queue::LOG)).unwrap();
     assert!(log.contains("\"event\":\"pause\"") && log.contains("\"event\":\"unpause\""));
     assert!(log.contains("\"detail\":\"47 minutes\""), "{log}");
     // nothing paused: said, exit 0
@@ -45,10 +45,10 @@ fn a_pause_refuses_a_new_handout_hands_a_held_tree_back_and_ends_at_the_unpause(
 
 #[test]
 fn a_pause_whose_marker_reads_no_time_still_refuses_and_its_unpause_counts_no_minutes() {
-    let (dir, root) = world("pool-pause-blank");
+    let (dir, root) = layout_world("pool-pause-blank");
     let e = env(&dir);
     std::fs::write(
-        root.join(".git").join(crate::builder_tree::pause::MARKER),
+        common_of(&root).join(crate::builder_tree::pause::MARKER),
         "",
     )
     .unwrap();
@@ -64,9 +64,9 @@ fn a_pause_whose_marker_reads_no_time_still_refuses_and_its_unpause_counts_no_mi
 #[test]
 fn a_pause_that_cannot_be_written_or_ended_is_refused_and_said() {
     use std::os::unix::fs::PermissionsExt as _;
-    let (dir, root) = world("pool-pause-fail");
+    let (dir, root) = layout_world("pool-pause-fail");
     let e = env(&dir);
-    let marker = root.join(".git").join(crate::builder_tree::pause::MARKER);
+    let marker = common_of(&root).join(crate::builder_tree::pause::MARKER);
     // a directory where the marker goes: no pause read, none written
     std::fs::create_dir(&marker).unwrap();
     let unwritten = run(&words(&["pause"]), &root, &e);
@@ -77,7 +77,7 @@ fn a_pause_that_cannot_be_written_or_ended_is_refused_and_said() {
     std::fs::remove_dir(&marker).unwrap();
     assert_eq!(run(&words(&["pause"]), &root, &e).code, 0);
     // the common directory read-only: the marker cannot be removed, the pause stands
-    let git_dir = root.join(".git");
+    let git_dir = common_of(&root);
     std::fs::set_permissions(&git_dir, std::fs::Permissions::from_mode(0o555)).unwrap();
     let unended = run(&words(&["unpause"]), &root, &e);
     std::fs::set_permissions(&git_dir, std::fs::Permissions::from_mode(0o755)).unwrap();

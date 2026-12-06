@@ -2,7 +2,7 @@
 //! `l7r_shared::memuse::REFUSE_FRAC` of its `memory.max` refuses a new tree and hands back a tree the task already holds; a fresh
 //! sample's shared figure is read over the own one; under the line, uncapped or unread, the handout stands.
 
-use super::{env, words, world};
+use super::{common_of, env, layout_world, words};
 use crate::builder_tree::run;
 
 fn put(path: &std::path::Path, text: &str) {
@@ -15,7 +15,7 @@ const GIB: u64 = 1 << 30;
 /// The clone `root`'s lane and tier runners under `proc`, each session at its peak's anon (470 T38): nothing reserved, so the
 /// line is 0.7 of the cap as these tests' figures read it.
 fn at_peak(proc: &std::path::Path, root: &std::path::Path) {
-    let common = root.join(".git").to_string_lossy().into_owned();
+    let common = common_of(&root).to_string_lossy().into_owned();
     let kb = l7r_shared::memuse::RESERVE_BYTES / 1024 + 1;
     for (pid, argv) in [
         (10, vec!["/x/l7r-gate", "lane", "--work", &common]),
@@ -36,7 +36,7 @@ fn at_peak(proc: &std::path::Path, root: &std::path::Path) {
 
 #[test]
 fn a_new_tree_is_refused_past_the_memory_line_and_a_held_one_handed_back() {
-    let (dir, root) = world("pool-memuse");
+    let (dir, root) = layout_world("pool-memuse");
     let mut e = env(&dir);
     at_peak(&e.proc, &root);
     // room for three tasks' trees
@@ -61,7 +61,7 @@ fn a_new_tree_is_refused_past_the_memory_line_and_a_held_one_handed_back() {
     assert_eq!(none.code, 2);
     assert_eq!(none.stderr, "builder-tree: refused - no tree handed out: memory in use is 8.00 of 10.00 GiB (anon + kernel, this container's own - no fresh sample of the containers' shared cap), past the line of 0.7 of the cap less 0.00 GiB held for the lane gate's and tier's peaks (7.00 GiB); a builder's compile adds up to 2.54 GiB, and at 9.0 GB in use memguard killed the tier runner (2026-12-02, 470 T25, T38)\nbuilder-tree: wait for a running compile to end and ask again (make sampler shows the reading each sample, `mem_use`)\n");
     // a fresh sample's shared figure is read over the own one: under the line, handed out
-    let samples = root.join(".git/l7r-events/samples/mem-samples.jsonl");
+    let samples = common_of(&root).join("l7r-events/samples/mem-samples.jsonl");
     put(
         &samples,
         &format!(
@@ -97,7 +97,7 @@ fn a_new_tree_is_refused_past_the_memory_line_and_a_held_one_handed_back() {
 
 /// The lane's repair r1 of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files.
 fn owe(root: &std::path::Path, id: &str, task: &str) {
-    let lane = root.join(".git/l7r-lane");
+    let lane = common_of(&root).join("l7r-lane");
     let append = |file: &str, line: String| {
         let path = lane.join(file);
         let was = std::fs::read_to_string(&path).unwrap_or_default();
@@ -111,7 +111,7 @@ fn owe(root: &std::path::Path, id: &str, task: &str) {
 fn a_lane_repair_owed_gets_the_next_tree_and_an_ordinary_handout_yields_to_it() {
     // RED FIRST (470 T28; r129, lane-84, 2026-12-02): the repair was refused at 6.33 and 6.05 GiB as an ordinary task, while five
     // ordinary builders held the memory and nothing held their next handouts back for it
-    let (dir, root) = world("pool-memuse-lane");
+    let (dir, root) = layout_world("pool-memuse-lane");
     let mut e = env(&dir);
     at_peak(&e.proc, &root);
     e.cap = 4;
@@ -150,7 +150,7 @@ fn a_lane_repair_owed_gets_the_next_tree_and_an_ordinary_handout_yields_to_it() 
         waits.stderr
     );
     // each refusal a line of the pool's log, its why said (470 T32): the ordinary handout's yield, then the repair's past the line
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let whys: Vec<String> = log
         .lines()
         .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
@@ -170,7 +170,7 @@ fn a_lane_repair_owed_gets_the_next_tree_and_an_ordinary_handout_yields_to_it() 
 /// left no line there nor in `l7r-events`, so no tool could count the handouts held; a handout the reading lets through writes none.
 #[test]
 fn a_memory_refusal_is_a_line_of_the_pool_s_log_with_its_reading() {
-    let (dir, root) = world("pool-memuse-log");
+    let (dir, root) = layout_world("pool-memuse-log");
     let e = env(&dir);
     at_peak(&e.proc, &root);
     put(
@@ -180,7 +180,8 @@ fn a_memory_refusal_is_a_line_of_the_pool_s_log_with_its_reading() {
     put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
     let none = run(&words(&["take", "T02,T03", "9001-x"]), &root, &e);
     assert_eq!(none.code, 2);
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap_or_default();
+    let log =
+        std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap_or_default();
     let lines: Vec<serde_json::Value> = log
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
@@ -197,7 +198,7 @@ fn a_memory_refusal_is_a_line_of_the_pool_s_log_with_its_reading() {
     put(&e.cgroup.join("memory.stat"), &format!("anon {GIB}\n"));
     let took = run(&words(&["take", "T02,T03", "9001-x"]), &root, &e);
     assert_eq!(took.code, 0, "{}", took.stderr);
-    let after = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let after = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert_eq!(after.matches("memory-refused").count(), 1);
 }
 
@@ -207,7 +208,7 @@ fn a_memory_refusal_is_a_line_of_the_pool_s_log_with_its_reading() {
 #[test]
 fn the_idle_tier_s_and_gate_s_peaks_are_held_under_the_line() {
     // RED FIRST: 6 GiB in use, under 0.7 of 10 GiB, was handed out with neither runner holding its peak
-    let (dir, root) = world("pool-memuse-reserve");
+    let (dir, root) = layout_world("pool-memuse-reserve");
     let e = env(&dir);
     std::fs::create_dir_all(&e.proc).unwrap();
     put(
@@ -234,7 +235,7 @@ fn the_idle_tier_s_and_gate_s_peaks_are_held_under_the_line() {
 #[test]
 fn a_third_builder_at_4_76_gib_with_both_runners_idle_is_handed_out() {
     // RED FIRST: at REFUSE_FRAC 0.6 this handout was refused, past the line of 4.19 GiB
-    let (dir, root) = world("pool-memuse-t69");
+    let (dir, root) = layout_world("pool-memuse-t69");
     let e = env(&dir);
     std::fs::create_dir_all(&e.proc).unwrap();
     put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
@@ -258,7 +259,7 @@ fn a_third_builder_at_4_76_gib_with_both_runners_idle_is_handed_out() {
 /// unwarmed and yielding to no lane repair; a cold one (its guard built) and a reading past the share are refused as any.
 #[test]
 fn a_measurement_takes_a_warm_tree_a_small_share_past_the_line_unwarmed() {
-    let (dir, root) = world("pool-memuse-measure");
+    let (dir, root) = layout_world("pool-memuse-measure");
     let mut e = env(&dir);
     at_peak(&e.proc, &root);
     e.cap = 2;
@@ -322,7 +323,7 @@ fn a_measurement_takes_a_warm_tree_a_small_share_past_the_line_unwarmed() {
 /// code refused it; a warm tree still passes, yielding to no repair (470 T47).
 #[test]
 fn a_measurement_s_cold_tree_yields_to_an_owed_repair_under_the_line() {
-    let (dir, root) = world("pool-memuse-measure-band");
+    let (dir, root) = layout_world("pool-memuse-measure-band");
     let mut e = env(&dir);
     at_peak(&e.proc, &root);
     e.cap = 3;
@@ -356,7 +357,7 @@ fn a_measurement_s_cold_tree_yields_to_an_owed_repair_under_the_line() {
     let cold = run(&words(&["take", "T04", "9001-x", "measurement"]), &root, &e);
     assert_eq!(cold.code, 2, "{}", cold.stderr);
     assert!(cold.stderr.starts_with("builder-tree: refused - no tree handed out: the lane's owed repair 9001 T02 (repair r1) holds no tree yet, and memory in use is 5.00 of 10.00 GiB"), "{}", cold.stderr);
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(
         log.lines().any(|l| l.contains("\"memory-refused\"")
             && l.contains("9001 T04")
@@ -369,7 +370,7 @@ fn a_measurement_s_cold_tree_yields_to_an_owed_repair_under_the_line() {
 /// one - nothing to yield to: the share refuses no cold tree there.
 #[test]
 fn a_measurement_s_cold_tree_is_made_under_the_line_with_no_repair_owed() {
-    let (dir, root) = world("pool-memuse-measure-cold");
+    let (dir, root) = layout_world("pool-memuse-measure-cold");
     let mut e = env(&dir);
     at_peak(&e.proc, &root);
     e.cap = 3;
@@ -393,7 +394,7 @@ fn a_measurement_s_cold_tree_is_made_under_the_line_with_no_repair_owed() {
 /// tooling fix landed, refused every other tree and gave the coordinator no way to set it aside.
 #[test]
 fn an_ordinary_handout_yields_to_no_repair_the_session_holds() {
-    let (dir, root) = world("pool-memuse-held");
+    let (dir, root) = layout_world("pool-memuse-held");
     let mut e = env(&dir);
     at_peak(&e.proc, &root);
     e.cap = 4;
@@ -406,7 +407,7 @@ fn an_ordinary_handout_yields_to_no_repair_the_session_holds() {
     let ordinary = run(&words(&["take", "T03", "9001-x"]), &root, &e);
     assert_eq!(ordinary.code, 2);
     put(
-        &root.join(".git/pool-hold.json"),
+        &common_of(&root).join("pool-hold.json"),
         r#"{"tasks": [{"name": "r1", "reason": "waits on its tooling fix", "utc": "2026-12-05T05:00:00Z"}]}"#,
     );
     let after = run(&words(&["take", "T03", "9001-x"]), &root, &e);
@@ -419,7 +420,7 @@ fn an_ordinary_handout_yields_to_a_fix_up_the_runner_holds_for_its_gate_s_end() 
     // as the runner's (468 T141), and the yield read it as no repair owed. Kept by 468 T219's fix-up (f268): the room is the
     // runner's brief's at its gate's end, else that brief is refused at the line and falls to the session. Once the runner gives
     // the fix-up back (its line written unmoved), the session's brief is yielded to as ever
-    let (dir, root) = world("pool-memuse-deferred");
+    let (dir, root) = layout_world("pool-memuse-deferred");
     let mut e = env(&dir);
     at_peak(&e.proc, &root);
     e.cap = 4;
@@ -440,7 +441,7 @@ fn an_ordinary_handout_yields_to_a_fix_up_the_runner_holds_for_its_gate_s_end() 
     )
     .unwrap();
     owe(&root, "r1", "T02");
-    let lane = root.join(".git/l7r-lane/lane.jsonl");
+    let lane = common_of(&root).join("l7r-lane/lane.jsonl");
     let was = std::fs::read_to_string(&lane).unwrap();
     put(&lane, &format!("{was}{{\"utc\": \"2026-12-05T01:48:16Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true, \"deferred\": true}}\n"));
     let given = std::fs::read_to_string(&lane).unwrap();
@@ -462,7 +463,7 @@ fn an_ordinary_handout_yields_to_a_fix_up_the_runner_holds_for_its_gate_s_end() 
 fn the_runner_s_own_brief_yields_to_no_repair() {
     // 468 T219: the runner's own brief starts outside the builder count and yields to no repair, its own deferred fix-up or a
     // repair the session must brief; an ordinary handout still yields to both (468 T155, kept by the fix-up of f268)
-    let (dir, root) = world("pool-memuse-runner");
+    let (dir, root) = layout_world("pool-memuse-runner");
     let mut e = env(&dir);
     at_peak(&e.proc, &root);
     e.cap = 4;
@@ -484,7 +485,7 @@ fn the_runner_s_own_brief_yields_to_no_repair() {
     .unwrap();
     owe(&root, "r1", "T02");
     // the runner's to brief at its gate's end: moved and deferred, holding no tree
-    let lane = root.join(".git/l7r-lane/lane.jsonl");
+    let lane = common_of(&root).join("l7r-lane/lane.jsonl");
     let was = std::fs::read_to_string(&lane).unwrap();
     put(&lane, &format!("{was}{{\"utc\": \"2026-12-05T12:00:01Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true, \"deferred\": true}}\n"));
     let ordinary = run(&words(&["take", "T03", "9001-x"]), &root, &e);
