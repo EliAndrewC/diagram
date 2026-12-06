@@ -1,4 +1,4 @@
-//! `record merge-answers <queue-clone> <root>` (feature 449 T87): a queue's check answers brought home at a pull (`scripts/pages/pull-queue.sh`), the one writer of the answer store besides `record owed`. A unit this clone never answered is copied; one both answered keeps every fingerprint either answered and the newer record, written by atomic rename. Replaces that script's `jq` merge.
+//! `record merge-answers <source-tree> <root>` (feature 449 T87): the check answers of a tree or a fetched store (`<source-tree>/.git/record-checks`) merged into `<root>`'s - since 476 T59 `scripts/state-sync.sh`'s restore, a fetched state branch unpacked under a scratch `.git/`; until then a queue's answers at `scripts/pages/pull-queue.sh`'s pull - the one writer of the answer store besides `record owed`. A unit `<root>` never answered is copied; one both answered keeps every fingerprint either answered and the newer record, written by atomic rename. Replaced pull-queue.sh's `jq` merge.
 
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
@@ -61,19 +61,19 @@ fn jq_order(a: &Value, b: &Value) -> Ordering {
     }
 }
 
-/// The merged record: `$m` with `answered` the unique union, and, where the queue's record is newer, its `fingerprint`, `result` and `utc`.
-fn merged(mine: &Map<String, Value>, queue: &Map<String, Value>) -> Option<Map<String, Value>> {
+/// The merged record: `$m` with `answered` the unique union, and, where the source's record is newer, its `fingerprint`, `result` and `utc`.
+fn merged(mine: &Map<String, Value>, theirs: &Map<String, Value>) -> Option<Map<String, Value>> {
     let mut all = alternative_list(mine)?;
-    all.extend(alternative_list(queue)?);
+    all.extend(alternative_list(theirs)?);
     all.sort_by(jq_order);
     all.dedup_by(|a, b| jq_order(a, b) == Ordering::Equal && a == b);
     let mut out = mine.clone();
     out.insert("answered".to_owned(), Value::Array(all));
-    if jq_greater(&utc_of(queue), &utc_of(mine)) {
+    if jq_greater(&utc_of(theirs), &utc_of(mine)) {
         for key in ["fingerprint", "result", "utc"] {
             out.insert(
                 key.to_owned(),
-                queue.get(key).cloned().unwrap_or(Value::Null),
+                theirs.get(key).cloned().unwrap_or(Value::Null),
             );
         }
     }
@@ -88,8 +88,8 @@ fn read_map(path: &Path) -> Option<Map<String, Value>> {
         .cloned()
 }
 
-/// The queue's store files, in file-name order, as the shell's glob lists them.
-fn queue_files(store: &Path) -> Vec<PathBuf> {
+/// The source's store files, in file-name order, as the shell's glob lists them.
+fn store_files(store: &Path) -> Vec<PathBuf> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(store)
         .into_iter()
         .flatten()
@@ -101,7 +101,7 @@ fn queue_files(store: &Path) -> Vec<PathBuf> {
     files
 }
 
-/// One queue file's fate. A file jq cannot merge (not an object, a bad `answered`) leaves `$m` as it was and an empty `$m.tmp`, as the shell left it.
+/// One source file's fate. A file jq cannot merge (not an object, a bad `answered`) leaves `$m` as it was and an empty `$m.tmp`, as the shell left it.
 fn merge_one(source: &Path, target: &Path) -> std::io::Result<()> {
     if !target.is_file() {
         std::fs::copy(source, target)?;
@@ -120,16 +120,16 @@ fn merge_one(source: &Path, target: &Path) -> std::io::Result<()> {
     std::fs::rename(&tmp, target)
 }
 
-/// Merge every record of the queue clone's store into `root`'s.
+/// Merge every record of the source tree's store into `root`'s.
 pub(super) fn cli(args: &[String]) -> Reply {
-    let (Some(queue), Some(root)) = (args.first(), args.get(1)) else {
+    let (Some(source), Some(root)) = (args.first(), args.get(1)) else {
         return Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-gate record merge-answers <queue-clone> <root>\n".to_owned(),
+            stderr: "usage: l7r-gate record merge-answers <source-tree> <root>\n".to_owned(),
             code: 2,
         };
     };
-    let from = Path::new(queue).join(".git/record-checks");
+    let from = Path::new(source).join(".git/record-checks");
     if !from.is_dir() {
         return Reply {
             stdout: String::new(),
@@ -145,7 +145,7 @@ pub(super) fn cli(args: &[String]) -> Reply {
             code: 1,
         };
     }
-    let failed: Vec<String> = queue_files(&from)
+    let failed: Vec<String> = store_files(&from)
         .iter()
         .filter_map(|f| {
             let name = f.file_name()?;

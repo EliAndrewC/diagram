@@ -1,4 +1,4 @@
-//! The queue's answers merged as the shell's jq merged them.
+//! The source tree's answers merged as the shell's jq merged them.
 
 use serde_json::{json, Value};
 
@@ -9,7 +9,7 @@ fn args(list: &[&str]) -> Vec<String> {
 }
 
 #[test]
-fn a_queue_store_merges_into_the_clone() {
+fn a_source_store_merges_into_the_root() {
     let base = crate::checks::scratch("merge-answers");
     let (q, m) = (
         base.join("q/.git/record-checks"),
@@ -78,7 +78,12 @@ fn a_queue_store_merges_into_the_clone() {
 #[test]
 fn nothing_to_merge_and_a_bad_command_line() {
     assert_eq!(cli(&args(&["/nonexistent/q", "/nonexistent/m"])).code, 0);
-    assert_eq!(cli(&[]).code, 2);
+    let usage = cli(&[]);
+    assert_eq!(usage.code, 2);
+    assert_eq!(
+        usage.stderr,
+        "usage: l7r-gate record merge-answers <source-tree> <root>\n"
+    );
     let base = crate::checks::scratch("merge-answers-fail");
     std::fs::create_dir_all(base.join("q/.git/record-checks")).unwrap();
     std::fs::write(base.join("q/.git/record-checks/a.json"), "{}").unwrap();
