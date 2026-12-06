@@ -22,10 +22,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T07 step 11 unit R-G5 (twin of 463 step 2's G5), HELD files: rust/guard/shared/src/guards/event_log_hooks.rs, rust/guard/shared/src/guards/event_log_hooks/fields.rs, rust/guard/shared/src/guards/set_down_hooks.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
       research: rendering
-- [ ] T09 step 11 unit R-G7 (twin of 463 step 2's G7), HELD files: rust/guard/shared/src/checks.rs, rust/guard/shared/src/consulted.rs, rust/guard/shared/src/usage.rs - their old-shape test cases removed, their test worlds built in the new shape
-      research: rendering
-- [ ] T10 step 11 unit R-G8 (twin of 463 step 2's G8), HELD files: rust/guard/shared/src/builder_queue/repairs.rs, rust/guard/shared/src/speckit/marks.rs - their old-shape test cases removed, their test worlds built in the new shape
-      research: rendering
 - [ ] T11 step 11 unit R-H1 (twin of 463 step 2's H1), HELD files: rust/guard/src/guards/main_tree_hooks.rs, rust/guard/src/guards/no_branch_hooks.rs, rust/guard/src/guards/no_branch_hooks/main_push.rs - their old-shape test cases removed, their test worlds built in the new shape (NOTE, from 476 T63: no_branch_hooks.rs's refusal message still says `.clones/<session-name>` - reword it here)
       research: rendering
 - [ ] T12 step 11 unit R-H2 (twin of 463 step 2's H2), HELD files: rust/guard/src/guards/clone_sync_hooks.rs, rust/guard/src/guards/clone_sync_hooks/settings.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
@@ -60,49 +56,15 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T37 (waits: T36 lands) step 11 unit R-T12 (twin of 463 step 3's T12): rust/gate/crates/lane/src/runner/run/snapshot.rs, rust/gate/crates/lane/src/runner/run/snapshot/alone.rs, rust/gate/crates/lane/src/runner/run/snapshot/filings.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section) (NOTE, from 476 T53 d6c004762a: retire runner/run/tests/layout.rs, the twin of crate::layout_world::coordinator_tree, once T36 and this unit no longer use it)
       research: rendering
-- [ ] T38 step 11 unit R-T13 (twin of 463 step 3's T13): rust/gate/crates/lane/src/tiers.rs, rust/gate/crates/lane/src/tiers/switch.rs - their old-shape test cases removed, their test worlds built in the new shape
-      research: rendering
-- [ ] T49 step 11 unit R-T24 (twin of 463 step 3's T24): rust/gate/crates/task/src/builder_done.rs, rust/gate/crates/task/src/builder_done/whole.rs - their old-shape test cases removed, their test worlds built in the new shape
-      research: rendering
-- [ ] T50 step 11 unit R-T25 (twin of 463 step 3's T25): rust/gate/crates/task/src/task_add.rs, rust/gate/crates/task/src/task_add/held.rs, rust/gate/crates/task/src/task_add/released.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
-      research: rendering
-- [ ] T53 step 11 unit R-T28 (twin of 463 step 3's T28): rust/gate/crates/lane/src/end.rs, rust/gate/crates/lane/src/snapshot.rs, rust/gate/crates/lane/src/runner/clone_of.rs - their old-shape test cases removed, their test worlds built in the new shape
-      research: rendering
-- [ ] T54 step 11 unit R-S1 (twin of 463 step 4's S1), HELD files: Makefile, scripts/container/builder-brief.md, scripts/container/setup-dev-env.sh - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
-      research: rendering
-- [ ] T55 step 11 unit R-S2 (twin of 463 step 4's S2): scripts/gates/l7r-gate.sh, scripts/gates/review-tree.sh, scripts/hooks/lib/failed-open-log.sh - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
-      research: rendering
 - [ ] T56 (waits: T40 lands) step 11 unit R-S3 (twin of 463 step 4's S3): scripts/hooks/lib/tool-source.sh, scripts/land-tooling.sh, scripts/sync-with-main.sh, tests/hooks/test-sync-with-main.sh - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
       research: rendering
-- [ ] T57 step 11 unit R-S4 (twin of 463 step 4's S4): scripts/git-askpass-token.sh, scripts/take-tip.sh, scripts/state-sync.sh - their old-shape test cases removed, their test worlds built in the new shape
-      research: rendering
-- [ ] T58 step 11 unit R-S5 (twin of 463 step 4's S5), HELD files: scripts/hooks/l7r-guard.sh, scripts/records-move.sh, scripts/pages/page-session.sh - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
-      research: rendering
-- [ ] T59 step 11 unit R-S6 (twin of 463 step 4's S6): scripts/pages/pull-queue.sh, scripts/gates/verify_wait.sh, tests/hooks/test-queue-and-wait-layout.sh - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
-      research: rendering
 - [ ] T60 (waits: T12 lands) step 11 unit R-X1 (the tests no unit owns): tests/hooks/test-clone-sync-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
-      research: rendering
-- [ ] T61 step 11 unit R-X2 (the tests no unit owns): tests/hooks/test-readme-hooks.sh, tests/hooks/test-state-sync.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
-      research: rendering
-- [ ] T62 step 11 unit R-X3 (the tests no unit owns): tests/hooks/test-land-tooling.sh, tests/hooks/test-l7r-guard.sh, tests/hooks/test-main-tree-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed (NOTE, from 476 T55 b82b676d7f: test-l7r-guard.sh's failed-open cases are already rebuilt - do the remaining files only)
-      research: rendering
-- [ ] T63 step 11 unit R-X4 (the tests no unit owns): tests/hooks/test-no-branch-hooks.sh, tests/hooks/test-claims-file-hooks.sh, tests/hooks/test-make-only-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
-      research: rendering
-- [ ] T64 step 11 unit R-X5 (the tests no unit owns): tests/hooks/test-blocked-fetch-hooks.sh, tests/hooks/test-context-cap-hooks.sh, tests/hooks/test-gm-tree-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
-      research: rendering
-- [ ] T65 step 11 unit R-X6 (the tests no unit owns): tests/hooks/test-idle-tests-hooks.sh, tests/hooks/test-pair-hooks.sh, tests/hooks/test-escalation-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
       research: rendering
 - [ ] T66 step 11 unit R-X7 (the tests no unit owns): tests/hooks/test-finished-run-hooks.sh, tests/hooks/test-pool-idle-hooks.sh, tests/hooks/test-review-tree.sh - their old-shaped worlds built in the new shape, their old-shape cases removed (NOTE, from 476 T55 b82b676d7f: test-review-tree.sh is already rebuilt - do the remaining files only)
       research: rendering
 - [ ] T67 step 11 unit R-X8 (the tests no unit owns): tests/hooks/test-workflow-hooks.sh, tests/hooks/test-new-file-hooks.sh, tests/hooks/test-l7r-gate.3.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
       research: rendering
-- [ ] T68 step 11 unit R-X9 (the tests no unit owns): tests/hooks/test-builder-brief-hooks.sh, tests/hooks/test-builder-pool-hooks.sh, tests/hooks/test-check-bundle-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
-      research: rendering
-- [ ] T69 step 11 unit R-X10 (the tests no unit owns): tests/hooks/test-gate-hooks.sh, tests/hooks/test-l7r-gate.4.sh, tests/hooks/test-l7r-gate.6.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
-      research: rendering
 - [ ] T70 step 11 unit R-X11 (the tests no unit owns): tests/hooks/test-review-gate.sh, tests/hooks/test-engine-freeze-hooks.sh, tests/hooks/test-parts.3.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
-      research: rendering
-- [ ] T71 step 11 unit R-X12 (the tests no unit owns): tests/hooks/test-layout-world.sh, tests/hooks/test-static-run.sh, tests/tooling/fixtures/brief_load/g1-check-a.md, tests/tooling/fixtures/brief_load/owed-buildings-1.md, tests/tooling/fixtures/brief_load/s-write.md - their old-shaped worlds built in the new shape, their old-shape cases removed
       research: rendering
 - [ ] T72 (waits: T03-T71 land) step 11 unit R0, LAST, HELD files: rust/guard/shared/src/layout.rs's old-shape answers and the claim map's routing deleted (an old-shape path then refused, naming the migration), with their old-shape cases; rust/gate/src/layout.rs's old-shape names; the claim map's last readers and /diagram/.clones/'s .session-clones/ and sealed RESEARCH-CLAIMS.md retired; CLAUDE.md's 'Session clones' sentence and docs/worktrees.md's docs/session-clones.md pointer dropped (notes in its section) (KEEP, from 476 T46: the gm-review listing's `.clones` arm (`where_`) - four features' recorded gm-review rows name .clones paths and reading them needs it) (NOTE, from 476 T58: `layout shape` may go once its last callers move - sync-with-main.sh (T56) and pull-queue.sh (R-S6) still ask it) (NOTE, from 476 T64: the blocked-fetch guard's clone_of `.clones/` arm may go - no shell suite exercises it; KEEP the gm-tree guard's `.clones/` exception, gm-assistant's own route) (NOTE, from 476 T71: the `.clones` in test-layout-world.sh (a comment on old behavior) and the three brief_load fixtures (dated briefs) stay on purpose - not work owed) (NOTE, from 476 T69 and its T94: tool-source.sh's old-shape arms - tools_holds' layout-parked-pending marker and tools_clone_of's common-directory fallback - are untested now; cut them here)
       research: rendering

@@ -233,3 +233,158 @@ The unit's files, notes and order: this plan's "The units T01 writes", and its t
 The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G6).
 
 
+<!-- plan-archive: archived 2026-12-06 -->
+### T38 (step 11's unit R-T13, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T13).
+
+
+<!-- plan-archive: T39 to T39 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T40 to T40 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T41 to T41 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T45 to T45 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T47 to T47 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-06 -->
+### T49 (step 11's unit R-T24, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T24).
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T09 (step 11's unit R-G7, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G7).
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T55 (step 11's unit R-S2, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=4`, unit S2).
+
+Notes (T01): `failed-open-log.sh`'s read of the claim map `$main/.clones/.session-clones/` (its lines 63, 64) stays until R0.
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T53 (step 11's unit R-T28, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T28).
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T50 (step 11's unit R-T25, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T25).
+
+Notes (T01): The comment at `task_add/tests.rs`'s line 826 ("two worktrees of one clone") still says clone: reword it to tree (463 T174's report).
+
+
+<!-- plan-archive: T51 to T51 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T52 to T52 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T53 to T53 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-06 -->
+### T57 (step 11's unit R-S4, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=4`, unit S4).
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T59 (step 11's unit R-S6, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=4`, unit S6).
+
+Notes (T01): It owns its own suite, `tests/hooks/test-queue-and-wait-layout.sh` (both layouts, 463 T074).
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T58 (step 11's unit R-S5, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=4`, unit S5).
+
+Notes (T01): `page-session.sh`'s header still says clone: reword it to tree, as `page-session-rules.md` does (463 T174's report).
+
+
+<!-- plan-archive: T59 to T59 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-06 -->
+### T10 (step 11's unit R-G8, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G8).
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T63 (step 11's unit R-X4, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-no-branch-hooks.sh, tests/hooks/test-claims-file-hooks.sh, tests/hooks/test-make-only-hooks.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T61 (step 11's unit R-X2, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-readme-hooks.sh, tests/hooks/test-state-sync.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T64 (step 11's unit R-X5, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-blocked-fetch-hooks.sh, tests/hooks/test-context-cap-hooks.sh, tests/hooks/test-gm-tree-hooks.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T54 (step 11's unit R-S1, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=4`, unit S1).
+
+Notes (T01): The Makefile's echo at its line 1496 sends a reader to CLAUDE.md 'Session clones': reword it to CLAUDE.md's "Worktrees" (463 T164's report).
+
+
+<!-- plan-archive: T55 to T55 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-06 -->
+### T62 (step 11's unit R-X3, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-land-tooling.sh, tests/hooks/test-l7r-guard.sh, tests/hooks/test-main-tree-hooks.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+<!-- plan-archive: T63 to T63 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T64 to T64 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-06 -->
+### T65 (step 11's unit R-X6, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-idle-tests-hooks.sh, tests/hooks/test-pair-hooks.sh, tests/hooks/test-escalation-hooks.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T71 (step 11's unit R-X12, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-layout-world.sh, tests/hooks/test-static-run.sh, tests/tooling/fixtures/brief_load/g1-check-a.md, tests/tooling/fixtures/brief_load/owed-buildings-1.md, tests/tooling/fixtures/brief_load/s-write.md.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+Notes (T01): `test-layout-world.sh` and `test-static-run.sh` match in comments only; the three `tests/tooling` fixtures are recorded briefs, one line each.
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T69 (step 11's unit R-X10, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-gate-hooks.sh, tests/hooks/test-l7r-gate.4.sh, tests/hooks/test-l7r-gate.6.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T68 (step 11's unit R-X9, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-builder-brief-hooks.sh, tests/hooks/test-builder-pool-hooks.sh, tests/hooks/test-check-bundle-hooks.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+<!-- plan-archive: T69 to T69 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
