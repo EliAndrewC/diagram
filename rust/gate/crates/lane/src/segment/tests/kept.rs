@@ -247,7 +247,11 @@ fn the_blank_log_is_rolled_over_past_its_bound() {
     let root = dir.path();
     let log = kept::blank_log(&kept_file(root));
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
-    std::fs::write(&log, "x".repeat(kept::BLANK_LOG_BOUND as usize + 1)).unwrap();
+    std::fs::write(
+        &log,
+        "x".repeat(usize::try_from(kept::BLANK_LOG_BOUND).unwrap() + 1),
+    )
+    .unwrap();
     assert_eq!(
         kept::shown(
             &kept_file(root),

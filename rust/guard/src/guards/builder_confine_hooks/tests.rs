@@ -392,10 +392,24 @@ fn the_lane_runner_s_headless_builder_is_confined() {
     assert!(refusal(&refused).is_some_and(|t| t.contains(&w.tree.display().to_string())));
 }
 
-/// A builder's Bash call of `cmd` with run_in_background (468 T263).
+/// A builder's Bash call of `cmd` with `run_in_background` (468 T263).
 fn background(w: &World, agent: &str, cmd: &str) -> Vec<Answer> {
     let input = json!({"command": cmd, "run_in_background": true, "description": "d"});
     w.ask(agent, "Bash", &input, &w.clone)
+}
+
+/// A rewrite and its notice, or `Null` and no text where the answers are not that pair (so the caller's assert names them).
+fn rewritten(a: &[Answer]) -> (Value, String) {
+    let [Answer::Rewrite(v), Answer::Notice(n)] = a else {
+        return (Value::Null, String::new());
+    };
+    (v.clone(), n.clone())
+}
+
+/// The helper's own miss, so its give-back is a line a test reaches (repair r277).
+#[test]
+fn rewritten_reads_no_pair_as_none() {
+    assert_eq!(rewritten(&[]), (Value::Null, String::new()));
 }
 
 #[test]
@@ -408,9 +422,8 @@ fn a_builder_s_long_make_in_the_background_is_run_in_the_foreground() {
             w.base.display()
         );
         let said = background(&w, "a1", &cmd);
-        let [Answer::Rewrite(ti), Answer::Notice(text)] = &said[..] else {
-            panic!("{target}: {said:?}")
-        };
+        let (ti, text) = rewritten(&said);
+        assert!(!text.is_empty(), "{target}: {said:?}");
         // the same call, in the foreground at the harness's longest timeout
         assert_eq!(ti["command"], json!(cmd));
         assert_eq!(ti["run_in_background"], json!(false));

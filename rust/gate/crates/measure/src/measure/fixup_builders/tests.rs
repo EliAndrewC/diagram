@@ -58,18 +58,12 @@ fn notice(t: &str, id: &str, status: &str) -> Value {
 /// -  u6 builder-done blocked by a hook; u7 tick with no result; a call and a result with no stamp: none a run.
 /// 6. u8 builder-done 10:38-10:39, done, a repeat of 5.
 ///
-/// Its edits (468 T266): 10:05:30 an Edit of x/b; 10:05:40 an Edit of x/a its result refused (none); 10:05:45 a NotebookEdit under
-/// the tree in no crate; 10:05:50 a Write outside the tree (none); 10:06:10 a MultiEdit with no result (none); 10:24 a `sed -i` of
+/// Its edits (468 T266): 10:05:30 an Edit of x/b; 10:05:40 an Edit of x/a its result refused (none); 10:05:45 a `NotebookEdit` under
+/// the tree in no crate; 10:05:50 a Write outside the tree (none); 10:06:10 a `MultiEdit` with no result (none); 10:24 a `sed -i` of
 /// x/a a hook blocked (none); 10:25 a `sed -i` of x/a.
 fn transcript() -> Vec<Value> {
     let none = json!({});
-    let edit = |t: &str, id: &str, name: &str, input: Value| {
-        json!({"type": "assistant", "timestamp": t, "message": {"content": [
-            {"type": "tool_use", "id": id, "name": name, "input": input}
-        ]}})
-    };
-    let ok = |t: &str, id: &str| result(t, id, &json!("ok"), false, &json!({}));
-    vec![
+    let mut rows = vec![
         json!({"type": "agent-setting", "sessionId": "s1"}),
         json!({"type": "queue-operation", "operation": "enqueue", "timestamp": "2026-12-05T10:00:03Z"}),
         json!({"type": "assistant", "timestamp": "2026-12-05T10:01:00Z", "message": {"content": [
@@ -149,6 +143,21 @@ fn transcript() -> Vec<Value> {
             false,
             &none,
         ),
+    ];
+    rows.extend(edit_rows());
+    rows
+}
+
+/// The transcript's edits, after its runs.
+fn edit_rows() -> Vec<Value> {
+    let none = json!({});
+    let edit = |t: &str, id: &str, name: &str, input: Value| {
+        json!({"type": "assistant", "timestamp": t, "message": {"content": [
+            {"type": "tool_use", "id": id, "name": name, "input": input}
+        ]}})
+    };
+    let ok = |t: &str, id: &str| result(t, id, &json!("ok"), false, &json!({}));
+    vec![
         edit(
             "2026-12-05T10:05:30Z",
             "e1",
@@ -389,6 +398,29 @@ fn a_builder_with_no_runs_says_so() {
 }
 
 #[test]
+fn a_builder_not_yet_fixed_has_no_rest() {
+    let dir = crate::checks::scratch("fixup-builders-unfixed");
+    let (common, projects) = world(&dir);
+    let lane = LANE.replace("\"code\":0", "\"code\":1");
+    std::fs::write(common.join("l7r-lane/lane.jsonl"), lane).unwrap();
+    let window = (
+        epoch_iso("2026-12-05T09:00:00Z"),
+        epoch_iso("2026-12-05T12:00:00Z"),
+    );
+    let got = report(&common, &projects, &dir, window);
+    assert!(got.contains("fixed -: - min\n  transcript /"), "{got}");
+    let rest = "the model's rest: - min of - (dispatch";
+    assert!(got.contains(rest), "{got}");
+}
+
+#[test]
+fn an_unchanged_crate_with_no_dependency_edited_is_said_so() {
+    use super::edits::Was;
+    let plain = Was::Unchanged { at: 2, dep: false };
+    assert_eq!(super::was_text(&plain), "UNCHANGED since 2");
+}
+
+#[test]
 fn crates_are_read_in_each_quoting() {
     assert_eq!(crates("make lint-fix CRATE=\"b a\""), ["a", "b"]);
     assert_eq!(crates("make lint-fix CRATE='b'"), ["b"]);
@@ -425,7 +457,7 @@ fn a_run_with_no_end_and_no_lines_has_no_steps() {
         green: false,
         named_clean: vec!["x/b".to_owned()],
     };
-    let line = Phase {
+    let seen = Phase {
         step: "slot-small".to_owned(),
         t0: 12.0,
         t1: 13.0,
@@ -433,7 +465,7 @@ fn a_run_with_no_end_and_no_lines_has_no_steps() {
         make: "lint-fix".to_owned(),
         verdict: None,
     };
-    let s = steps(&run, std::slice::from_ref(&line));
+    let s = steps(&run, std::slice::from_ref(&seen));
     // x/b, named clean, has no line in it
     // its one crate's last line green, but the run never seen to end: not clean
     let want = Lint {
@@ -450,7 +482,7 @@ fn a_run_with_no_end_and_no_lines_has_no_steps() {
         named_clean: vec!["x/a".to_owned()],
         ..run.clone()
     };
-    let lint = steps(&named, std::slice::from_ref(&line)).lint.unwrap().1;
+    let lint = steps(&named, std::slice::from_ref(&seen)).lint.unwrap().1;
     assert!(lint[0].clean);
     assert_eq!(steps(&run, &[]), super::transcript::Steps::default());
 }
@@ -485,6 +517,10 @@ fn the_door() {
     // the home's own projects directory, which holds no transcript of the fixture's trees
     let home = ask(&["--common", &c, "--until", "2026-12-05T12:00:00Z"], 0.0).stdout;
     assert!(home.contains("transcript: none found"), "{home}");
+    // the crate graph read from a --root given
+    let r = dir.display().to_string();
+    let rooted = ask(&["--common", &c, "--projects", &p, "--root", &r], now);
+    assert_eq!(rooted.stdout, out);
 }
 
 /// A crate's lint over `start`..`end`.
