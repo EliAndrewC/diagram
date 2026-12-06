@@ -139,3 +139,4 @@ asked for, and T02 does not reach it without the GM's approval.
 ## Review history
 
 - 2026-12-06, round 1: CHANGES REQUIRED, 3 items (Why's closing answer measured again; automatic closing removed from reviewer; T02 narrowed to 468 470), applied.
+- 2026-12-06, round 2: FAITHFUL.
