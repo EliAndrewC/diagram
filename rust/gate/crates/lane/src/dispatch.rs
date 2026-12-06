@@ -178,7 +178,8 @@ pub fn start_in(common: &Path, tree: &Path, batch: &str, cmd: &[String]) -> Opti
     let stamp = l7r_gate_core::record::repo::utc_now().replace(':', "");
     let file = dir.join(format!("{batch}-{stamp}.log"));
     let out = std::fs::File::create(&file).ok()?;
-    let err = out.try_clone().ok()?;
+    // 477 T12 (f310): stderr beside, never in the output file the reap reads as the run's end
+    let err = std::fs::File::create(stderr_of(&file)).ok()?;
     let mut child = Command::new(program)
         .args(args)
         .current_dir(tree)
@@ -193,6 +194,17 @@ pub fn start_in(common: &Path, tree: &Path, batch: &str, cmd: &[String]) -> Opti
     std::thread::spawn(move || child.wait());
     settle(Path::new("/proc"), pid, batch);
     Some(Sent { pid, log: file })
+}
+
+/// The file beside output file `out` that an agent's stderr goes to (`<out>.err`, 477 T12, f310). WHY: `claude -p` writes a
+/// 164-byte stderr line within seconds of its start (`Plugin "frontend-design" is enabled in project settings but isn't installed
+/// ...`, the opening of 235 of the 236 files in `l7r-lane/agents/` on 2026-12-06), so in the one file the reap's `ran_out` read
+/// every agent's run as ended at its start.
+#[must_use]
+pub fn stderr_of(out: &Path) -> PathBuf {
+    let mut name = out.as_os_str().to_owned();
+    name.push(".err");
+    PathBuf::from(name)
 }
 
 /// The longest [`start_in`] waits for its agent to read as started ([`settle`]), a GUESS knob: far past the measured gap.

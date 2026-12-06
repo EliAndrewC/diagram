@@ -290,3 +290,21 @@ fn an_agent_that_ends_at_once_is_not_waited_on() {
         "lane-1"
     )));
 }
+
+/// 477 T12 (f310): an agent's stderr goes to `<output>.err`, its output file holding its stdout alone, so the reap's `ran_out`
+/// never reads `claude -p`'s startup stderr line as its run's end.
+#[test]
+fn an_agents_stderr_is_kept_beside_its_output() {
+    let (t, common) = clone("lane-dispatch-stderr");
+    let sh = [
+        "sh".to_owned(),
+        "-c".to_owned(),
+        "echo started >&2; echo said".to_owned(),
+    ];
+    let s = super::start_in(&common, t.path(), "lane-1", &sh).unwrap();
+    let err = super::stderr_of(&s.log);
+    assert!(within(FIVE_S, || std::fs::read_to_string(&s.log)
+        .is_ok_and(|o| o == "said\n")
+        && std::fs::read_to_string(&err)
+            .is_ok_and(|e| e == "started\n")));
+}
