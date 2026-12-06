@@ -233,6 +233,10 @@ fn a_lint_only_early_fix_up_is_the_runner_s_while_its_head_start_runs_and_pool_i
     let (_dir, clone) = super::clone_with_queue("runner-head-start");
     let common = clone.join(".git");
     runner(&common, "runner");
+    // 468 T248: the lane's runner lives through its head start
+    let lock =
+        std::fs::File::create(common.join("l7r-lane").join(crate::lane_wake::RUNNER_LOCK)).unwrap();
+    assert!(crate::tool::flock(&lock, "-x"));
     let fixup = r#"{"utc": "2026-12-05T23:48:34Z", "event": "fixup", "batch": "461-7", "n": 1, "repair": "r1", "base": "b", "ref": "refs/l7r/batch/461-7"}"#;
     lane_with(&common, &[fixup]);
     let o = offer(&common, &[]);
@@ -262,4 +266,35 @@ fn a_lint_only_early_fix_up_is_the_runner_s_while_its_head_start_runs_and_pool_i
     runner(&common, "session");
     lane_with(&common, &[fixup]);
     assert!(runner_owned(&common).is_empty());
+    drop(lock);
+}
+
+/// 468 T248 (tier finding f285, batch lane-221): a fix-up's `fixup` line is the lane's runner's only while that runner lives (its
+/// lock, `lane_wake::RUNNER_LOCK`) and until an UNBUILT `owed` line of its batch (`stuck::reowe`, which names no repair) - a runner
+/// dead or stopped with `NOW=1` mid head start writes no `linted` or `owed` line naming it, and nothing else gives the repair back.
+#[test]
+fn a_fix_up_s_head_start_is_the_runner_s_only_while_it_lives_and_until_its_batch_is_owed_unbuilt() {
+    let (_dir, common) = world("runner-fixup-dead");
+    runner(&common, "runner");
+    let fixup = r#"{"utc": "2026-12-05T23:48:34Z", "event": "fixup", "batch": "461-7", "n": 1, "repair": "r1", "base": "b", "ref": "refs/l7r/batch/461-7"}"#;
+    lane_with(&common, &[fixup]);
+    // no lane runner lives: no `linted` or `owed` line will come, so the session's
+    assert!(runner_owned(&common).is_empty());
+    assert_eq!(ready(&common), ["r1", "r2", "r3"]);
+    let lock =
+        std::fs::File::create(common.join("l7r-lane").join(crate::lane_wake::RUNNER_LOCK)).unwrap();
+    assert!(crate::tool::flock(&lock, "-x"));
+    assert_eq!(runner_owned(&common), ["r1"]);
+    // the batch's fix-up owed unbuilt past the ceiling: the session's to brief, the runner alive
+    let unbuilt = r#"{"utc": "2026-12-06T00:33:40Z", "event": "owed", "batch": "461-7", "why": "fixup-unbuilt", "at": 1.0, "line": "lane: batch 461-7's fix-up r1 is owed 45 minutes"}"#;
+    lane_with(&common, &[fixup, unbuilt]);
+    assert!(runner_owned(&common).is_empty());
+    assert_eq!(ready(&common), ["r1", "r2", "r3"]);
+    // another batch's unbuilt line, or one before the `fixup` line, gives nothing back
+    let other = unbuilt.replace("\"batch\": \"461-7\"", "\"batch\": \"461-6\"");
+    lane_with(&common, &[fixup, &other]);
+    assert_eq!(runner_owned(&common), ["r1"]);
+    lane_with(&common, &[unbuilt, fixup]);
+    assert_eq!(runner_owned(&common), ["r1"]);
+    drop(lock);
 }

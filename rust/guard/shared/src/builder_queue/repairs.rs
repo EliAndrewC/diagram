@@ -794,7 +794,7 @@ pub const RUNNER_OWNS: &str = "the lane's runner owns it (lane-dispatch=runner):
 /// entry whose LAST `owed` line naming it (`repair`) is moved - its builder started by the runner, or due at its gate's end (a
 /// deferred fix-up) - so a hand brief would start a second builder for it. A line naming it written unmoved after (the runner's wake:
 /// its builder ended with nothing handed in, or its brief refused) gives it back to the session. 468 T238 (f283) adds a third rule:
-/// a fix-up whose lint head start the runner is running, from its `fixup` line until a `linted` or `owed` line names it. WHY: on 2026-12-03 pool-idle offered
+/// a fix-up whose lint head start the runner is running, from its `fixup` line until a `linted` or `owed` line names it - while the lane's runner lives and until an UNBUILT `owed` line of its batch (468 T248, f285). WHY: on 2026-12-03 pool-idle offered
 /// the deferred fix-ups r187 and r188 while the runner was to brief them at their gate's end, and main r198 twice (15:57Z, 15:58Z);
 /// its tree held, a started builder was already passed over as in flight, but a deferred one holds no tree yet. None at the
 /// session's dispatch, read for nothing.
@@ -832,6 +832,12 @@ fn runner_owned_read(read: &crate::lane_wake::Reading) -> Vec<(String, &'static 
     runner_owned_in(common, read.lane())
 }
 
+// GUARD_EDIT_OK: feature 468 T248 (f285) - the UNBUILT `owed` line's `why`, read here and written by the lane's runner
+/// The `why` of the lane runner's `owed` line for a fix-up owed past its ceiling with no commit (the lane crate's
+/// `runner::run::fixup::stuck::UNBUILT`, which is this): it names the batch, never the repair, and gives the batch's head start back
+/// to the session ([`runner_owned_in`]).
+pub const FIXUP_UNBUILT: &str = "fixup-unbuilt";
+
 /// [`runner_owned_why`] over the lane's log `lane` as the caller parsed it (470 T135).
 fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'static str)> {
     if !crate::tiers::runner_dispatches(common) {
@@ -856,11 +862,25 @@ fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'static str)>
         .filter(|l| l["event"] == linted::EVENT)
         .filter_map(|l| l["repair"].as_str())
         .collect();
-    for l in lane.iter().filter(|l| l["event"] == "fixup") {
-        let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) else {
-            continue;
-        };
-        if !last.contains_key(r) && !linted.contains(r) && !out.iter().any(|(o, _)| o == r) {
+    // GUARD_EDIT_OK: feature 468 T248 (f285) - and only while the lane's runner lives and until an UNBUILT `owed` line of its batch:
+    // a runner dead or stopped (`NOW=1`) mid head start writes neither line naming the repair, and the UNBUILT line names none
+    let mut heads: Vec<(&str, &str)> = Vec::new();
+    for l in lane {
+        if l["event"] == "fixup" {
+            if let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) {
+                heads.push((l["batch"].as_str().unwrap_or_default(), r));
+            }
+        } else if l["event"] == "owed" && l["why"] == FIXUP_UNBUILT {
+            heads.retain(|(b, _)| l["batch"] != *b);
+        }
+    }
+    let mut lane_lives = None;
+    for (_, r) in heads {
+        if !last.contains_key(r)
+            && !linted.contains(r)
+            && !out.iter().any(|(o, _)| o == r)
+            && *lane_lives.get_or_insert_with(|| crate::lane_wake::runner_lives(common))
+        {
             out.push((r.to_owned(), RUNNER_OWNS));
         }
     }

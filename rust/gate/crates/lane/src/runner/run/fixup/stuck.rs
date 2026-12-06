@@ -36,7 +36,7 @@ pub const FIXUP_UNBUILT_S: f64 = 45.0 * 60.0;
 /// The `why` of the `owed` line of a batch ended as superseded, and the `ended` object's.
 pub const SUPERSEDED: &str = "superseded";
 /// The `why` of the `owed` line of a fix-up owed past the ceiling.
-pub const UNBUILT: &str = "fixup-unbuilt";
+pub const UNBUILT: &str = l7r_shared::builder_queue::repairs::FIXUP_UNBUILT;
 
 /// The newest `brief` line of the pool's log under `common` naming `repair`.
 fn brief_of(common: &Path, repair: &str) -> Option<Value> {
