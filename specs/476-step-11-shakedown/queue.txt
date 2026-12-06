@@ -93,3 +93,4 @@ T87 fix crates=- files=Makefile note=Makefile's 'the clone' wording
 T88 fix crates=- files=tests/hooks/test-l7r-gate.5.sh note=test-l7r-gate.5.sh sections 10-13's old-shape world
 T89 fix crates=rust/gate/crates/task files=rust/gate/crates/task/src/task_add/held.rs,rust/gate/crates/task/src/task_add/released.rs note=task-add refusals' 'the clone' wording
 T90 fix crates=- files=scripts/state-sync.sh waits=T61 note=state-sync's 'clone' wording; after T61 (test-state-sync.sh)
+T93 fix crates=rust/guard/shared files=rust/guard/shared/src/guards/pair_hooks/review.rs note=pair review's /rename advice
