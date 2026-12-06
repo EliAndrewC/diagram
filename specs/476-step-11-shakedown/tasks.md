@@ -150,3 +150,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T94 scripts/hooks/lib/tool-source.sh's old-shape arms untested since T69: tools_holds' layout-parked-pending marker arm (its parked-clone case removed from tests/hooks/test-l7r-gate.4.sh) and tools_clone_of's common-directory's-parent fallback (a silent registry; only test-l7r-gate.4.sh case 9's coordinator-beside-a-task case reaches it) - drop with R0's layout.rs old arm, which tool-source.sh mirrors
       research: rendering
+- [ ] T95 The guard and gate messages still say 'clone' for the repository or the trees (found by 476 T87, the Makefile's twin): rust/gate/crates/rustc/src/rustc/changed.rs:72 'name a commit or branch of this clone' (pinned by tests/changed.rs:141,145), rust/guard/src/guards/builder_pool_hooks.rs:47,50 ADD 'under the clones directory' though it refuses .worktrees/ too, rust/guard/src/guards/pool_idle_hooks.rs:324 'no make lane-wait of this clone' (pinned by tests/hooks/test-pool-idle-hooks.sh:165,181); reword to the develop branch layout's words, each message through make guard-messages
+      research: rendering

@@ -150,7 +150,7 @@ research-open:  ## [project] RESEARCH OPEN - the shipped rules: a search pass ru
 ##  REASON=<text>  why research reopens - recorded with who and when
 	@$(MAKE) --no-print-directory _switch AXIS=research STATE=open MSG="research open"
 # THE KNOBS OF THE THREE BRANCHES ARE AXES OF THE SAME FILE (feature 461 T130, plan D19; FR-012, US7: "each of the knobs is one
-# recorded setting with its reason, changed in one place"): read from the CLONE'S dev/switches.json by every tree
+# recorded setting with its reason, changed in one place"): read from the COORDINATOR'S TREE'S dev/switches.json by every tree
 # (rust/guard/shared/src/tiers.rs, the one reader), never from the environment - a variable on one make line reached one process.
 tiers:          ## [project] the knobs of the three branches (feature 461 T130, FR-012): hand-in-base (clone, origin, staged), start-base (origin, develop), check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders (the builder count, 461 T161; make builders-set), builder-reuse (fresh, warm: a builder kept warm across tasks, 462 T588) and slot-wait-report-only (off, on: the sampler's build-slot waits only reported, stepping no builder down, 470 T106), host-io-report-only (off, on: the sampler's host io full avg300 only reported, stepping no builder down, 470 T119), each with its value, reason, who and when, what it takes and what it sets, read from the coordinator's tree's dev/switches.json by every tree of the repository; with SET= one knob is set in the coordinator's tree (refused in a pool tree or the lane's), a knob line written on the lane's log and the file committed - an unknown knob or value refused with the list; make tiers-staged and make tiers-origin set both bases together   [SET=<knob>=<value> REASON="<why>"]
 ##  SET=<knob>=<value>  the knob to set - make tiers lists each with what it takes
@@ -187,10 +187,10 @@ _switch:
 # THE OWED LIST IS READ AGAIN AFTER THE REDRAW (449 T289, 2026-11-22): a compound not current has no legend now, so the list read before
 # `make map` redrew it held none of the units its new elements owe; the snapshot took that list and dropped the genkan's glyph-check
 # and size-audit and the round-trip's ten. Don't snapshot the first reading once a map was redrawn.
-# THE REVIEW TREE (451 T164, 2026-11-22): the gate and the snapshot judged the clone's shared working tree, so three builders' half-done
+# THE REVIEW TREE (451 T164, 2026-11-22): the gate and the snapshot judged the coordinator's shared working tree, so three builders' half-done
 # edits turned the 449 T312 bundle's gate red or "tree moved" four times and seven finished verdicts NOT-REVIEWABLE. Both build in a
 # worktree at a temporary commit of the bundle's own files on HEAD (scripts/gates/review-tree.sh, which keeps the redraw rule above);
-# each unit is judged by that gate's record, never the clone's stamp.
+# each unit is judged by that gate's record, never the coordinator's tree's stamp.
 verify:        ## [tests] THE PAIRED RUN: the gate and the review snapshot built together in the review tree, a worktree at a commit of the bundle's own files (feature 151; 451 T164)   T=<task(s)> [F=<feature>] [FILES="<paths no task's edit names>"] [REVIEW_TREE_OK="<why>"]
 ##  T=<task(s)>      the bundle whose work is reviewed: the files lines filed under its tasks name go into the review commit
 ##  F=<feature>      the tasks' feature (default: $SPECIFY_FEATURE)
@@ -285,7 +285,7 @@ compound:       ## [maps] compose a Mode A compound sheet from its feet-based pr
 # fails stops neither later step (the driver draws every other map first; the index and the site do not depend on one map), and the
 # recipe exits 1 at the end, so the runner's status file says FAILED. `guard` keeps it out of main's tree but under DIAGRAM_ALLOW_MAIN=1,
 # which sync-with-main.sh sets under the sync lock. It renders the tree it runs in: render_cache's ARGS (--skill-dir/--main-repo) are taken
-# only where they name that tree - a clone's sync-with-main.sh not yet merged past T222 still passes main's own path - and refused otherwise.
+# only where they name that tree - a tree's sync-with-main.sh not yet merged past T222 still passes main's own path - and refused otherwise.
 render-sync: guard ## [maps] {internal} regenerate MAIN's renders (called by sync-with-main.sh; not for hand use): every live map, the pool index, the record site
 	@here="$$(cd "$$(git rev-parse --show-toplevel)" && pwd -P)"; set -- $(ARGS); while [ $$# -gt 0 ]; do \
 	  case "$$1" in --skill-dir|--main-repo) [ "$$(cd "$${2:-/nonexistent}" 2>/dev/null && pwd -P)" = "$$here" ] || { printf 'render-sync: ARGS names %s %s, not this tree - it renders the tree it runs in (feature 449 T222): cd there and run it with no ARGS\n' "$$1" "$${2:-<nothing>}" >&2; exit 2; }; shift 2 ;; \
@@ -366,7 +366,7 @@ hooks-test:     ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each
 	: "THE GUARD BUILT FIRST, OR NOTHING RUNS (feature 451 T449): with no fresh guard binary every fixture that execs it failed for a cause no suite named (2026-11-27: test-parts.3.sh 14 FAIL, an exec of an empty path; test-context-cap-hooks.sh on the old rules), so the run stops on the build log's first error; this first call builds outside any hook, so it takes 600 s, not a hook's 45 s, and a loaded machine does not cut it"; \
 	gfresh=$$(L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$$root/scripts/hooks/l7r-guard.sh" 2> "$$work/guard-fresh" </dev/null) || { echo "hooks-test: the guard does not build - $$(head -1 "$$work/guard-fresh")" >&2; exit 1; }; \
 	: "ONLY THE CHANGED HOOKS' SUITES WITH HOOKS_OWN (feature 461 T182): the freshness key holds a suite to the guard and gate binaries' whole sources, so a promotion re-ran 34 to 136 suites (2026-11-29, the Phase lines under make=check-tier); here a suite runs where its hook's own sources changed since the merge base, the rest held at their last renderings"; \
-	if [ -n "$(HOOKS_OWN)" ]; then mb=$$(git merge-base "$(HOOKS_OWN)" HEAD) || { echo "hooks-test: HOOKS_OWN=$(HOOKS_OWN) has no merge base with HEAD - name a commit or branch of this clone (the correctness tier's is develop)" >&2; exit 1; }; \
+	if [ -n "$(HOOKS_OWN)" ]; then mb=$$(git merge-base "$(HOOKS_OWN)" HEAD) || { echo "hooks-test: HOOKS_OWN=$(HOOKS_OWN) has no merge base with HEAD - name a commit or branch of this repository (the correctness tier's is develop)" >&2; exit 1; }; \
 	  git diff --name-only --no-renames "$$mb" > "$$work/changed" && picked=" $$("$$root/scripts/hooks/l7r-guard.sh" deps --own "$$work/changed" $$roster | tr '\n' ' ')" || { echo "hooks-test: l7r-guard deps --own failed" >&2; exit 1; }; fi; \
 	: "A REACH KEEP RUNS ONLY THE SUITES ITS FIX-UP'S PATHS SELECT (468 T203; the GM 2026-12-05: \"I feel like the rerun gate should be partial\"): at land-tier-checks fixup-partial the lane tells a fix-up's attempt the scope reach, and the suites deps --own names over its commit's files - the hooks-changed reading - run, the rest stand on the red attempt's mark; a commit or a selection that does not read is '!', and every suite runs"; \
 	reached=; case " $${L7R_KEPT_ACROSS:-} " in *" reach "* | *"hooks:reach"*) git diff-tree -r --root --no-commit-id --name-only --no-renames "$${L7R_KEPT_ACROSS%% *}" > "$$work/reached" 2>/dev/null && reached=" $$("$$root/scripts/hooks/l7r-guard.sh" deps --own "$$work/reached" $$roster | tr '\n' ' ') " || reached='!' ;; esac; \
@@ -491,14 +491,14 @@ guard-edit: export GUARD_WHY = $(WHY)
 guard-edit:     ## [project] permit edits to one guard file for an hour, the reason recorded in the guard log - the root Makefile takes no marker comment (feature 170 amendment 1)   FILE=Makefile WHY="<why the edit is legitimate>"
 	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" permit grant "$(abspath $(FILE))" "$$GUARD_WHY"
 
-# D9's per-agent permit (feature 451 T13): the key is the clone's top level, not a bare `context-cap:<id>`, so the permit store is found.
+# D9's per-agent permit (feature 451 T13): the key is the tree's top level, not a bare `context-cap:<id>`, so the permit store is found.
 context-ok: export CONTEXT_WHY = $(WHY)
 context-ok:     ## [project] let one builder past the context cap for an hour, after its resume was escaped with CONTEXT_OK - each call it lets through recorded in the guard log (feature 451 T13, plan D9)   AID=<agent id> WHY="<why this builder goes on past the cap>"
 	@[ -n "$(AID)" ] && [ -n "$$CONTEXT_WHY" ] || { echo 'Usage: make context-ok AID=<agent id> WHY="<why this builder goes on past the cap>"' >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" permit grant "$$(git rev-parse --show-toplevel)/context-cap:$(AID)" "$$CONTEXT_WHY"
 
 # The sweep a prompt starts once a day (rust/guard/src/guards/scratch_sweep_hooks.rs), run now; DRY=1 takes no lock and stamps nothing.
-scratch-sweep:  ## [project] remove finished sessions' scratch under /tmp/claude-<uid> now - idle 3 days, held by no live process, never this session's (449 T103), and the clones' review snapshots idle a week and dead .gencache stores (451 T246); DRY=1 lists what it would remove and the total   [DRY=1]
+scratch-sweep:  ## [project] remove finished sessions' scratch under /tmp/claude-<uid> now - idle 3 days, held by no live process, never this session's (449 T103), and the review snapshots of the main checkout and the old shape's session clones idle a week and dead .gencache stores (451 T246); DRY=1 lists what it would remove and the total   [DRY=1]
 	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep $(if $(DRY),dry,now)
 
 # THE DISK AND THE BUILD CACHE (451 T158, rust/guard/src/guards/scratch_sweep_hooks/disk.rs; the GM 2026-11-22: "make sure that we clean
@@ -506,7 +506,7 @@ scratch-sweep:  ## [project] remove finished sessions' scratch under /tmp/claude
 # cargo or rustc process runs; DISK_FLOOR, the first line of make done, make land and make closing-checks, refuses below the free-space
 # floor (L7R_DISK_FLOOR_GB, 15, a GUESS knob), naming the largest build directories and the scratch worktrees; DISK_OK="<reason>" escapes,
 # recorded. make land, once it lands, removes the landed tasks' own /tmp/t<N> scratch (`landed`; left to the age rule where another
-# feature started a task of that number within the day) and names every scratch worktree (a clone's worktree outside /diagram/.clones)
+# feature started a task of that number within the day) and names every scratch worktree (a registered worktree of the main checkout outside its .worktrees/, or of an old-shape session clone outside /diagram/.clones)
 # with the command removing it. The day's sweep (make scratch-sweep, and a session's first prompt) takes /tmp/t<N> and /tmp/tmp.* idle a
 # day, task outputs idle a day, and past the cache's size budget (L7R_CACHE_BUDGET_GB, 100) what in the cache is not in use, whatever its age.
 # THE BUDGET HELD (451 T245, sweep/evict.rs): past the budget, live trees' profiles idle HOURS go, an idle tree's first and the least
@@ -519,7 +519,7 @@ cache-clean:    ## [project] free the build cache (~/.cache/l7r-cargo-target): a
 # falsifier; `make static` and the push refuse a new guard module, threshold, gate-chain target or agent file that no entry names.
 audits:         ## [project] the audit register (dev/audits/): every entry, the overdue first by its cadence, each with its falsifier, threshold and last audit (451 T259)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check audit-register --list --root "$$(git rev-parse --show-toplevel)"
-disk-audit:     ## [project] every place this container writes - the build cache by tree, /tmp/claude-<uid> by session, /tmp/l7r-*, the rest of /tmp, this project's transcripts, the guard log, the clones, the mirror, ~/.cache, and within the clones their tasks' .git/t<N>, handoff folders, review snapshots and .gencache - each with its size, owner, age and budget, the total against the disk, the host's podman storage named as the host's, and what the low-disk eviction would free now; removes nothing (451 T245, T246)
+disk-audit:     ## [project] every place this container writes - the build cache by tree, /tmp/claude-<uid> by session, /tmp/l7r-*, the rest of /tmp, this project's transcripts, the guard log, the old shape's session clones, the mirror, ~/.cache, and within the clones and the mirror their tasks' .git/t<N>, handoff folders, review snapshots and .gencache - each with its size, owner, age and budget, the total against the disk, the host's podman storage named as the host's, and what the low-disk eviction would free now; removes nothing (451 T245, T246)
 	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep audit </dev/null
 done land closing-checks: export DISK_OK := $(DISK_OK)
 # THE FLOOR BUILDS A NEVER-BUILT GUARD (451 T286): its call is often a tree's first of its own guard binary (hooks run the mirror's), and
@@ -766,7 +766,7 @@ land-tooling:  ## [project] land the named TOOLING files on main by themselves, 
 	@"$$(git rev-parse --show-toplevel)/scripts/land-tooling.sh" $(FILES); rc=$$?; \
 	  if [ $$rc = 0 ]; then "$$(git rev-parse --show-toplevel)/scripts/state-sync.sh" push --detach || :; fi; exit $$rc
 
-# THE TOOLING STATE (feature 451 T258): a landing's own push made, the clone's check answers and event logs follow it to the private
+# THE TOOLING STATE (feature 451 T258): a landing's own push made, this repository's check answers and event logs follow it to the private
 # tooling-state repository, detached - the landing's exit is its own, and a failed state push is one line at the next landing.
 state-push:     ## [project] push this repository's check answers, event logs and run records (.git/record-checks, .git/l7r-events, .git/l7r-records, 462 T595) to the private tooling-state repository, on the coordinator's tree's branch (coordinator, 463 T87) - what make land and make land-tooling run, detached, after their own push; never a refusal (feature 451 T258)
 	@"$$(git rev-parse --show-toplevel)/scripts/state-sync.sh" push
@@ -803,9 +803,9 @@ land:           ## [project] land one task or several and tick them: each task's
 	  $(SCRATCH_TREES); exit $$rc
 
 # THE BUILDER POOL (feature 451 T285, the GM 2026-11-26: "whatever tooling we use to create worktrees automatically enforces and
-# performs the correct behavior"): a builder's worktree is one of the clone's standing pool, so its build cache is warm (a cold
+# performs the correct behavior"): a builder's worktree is one of the repository's standing pool (.worktrees/b1..b6), so its build cache is warm (a cold
 # tree's first closing checks: 14-30 minutes against about one, 2026-11-26). `rust/gate/crates/task/src/builder_tree.rs`; a hand
-# `git worktree add` under the clones directory, and the removal of a pool tree or its cache, are refused by `builder_pool_hooks`.
+# `git worktree add` under the main checkout's .worktrees/ (or the old shape's clones directory), and the removal of a pool tree or its cache, are refused by `builder_pool_hooks`.
 .PHONY: builder-tree builder-trees builder-tree-release builder-tree-adopt builder-tree-drop
 builder-tree: export DISCARD := $(DISCARD)
 builder-tree:   ## [project] a builder's worktree from the repository's standing pool: a free tree brought to the coordinator's tree's HEAD and held by the task, its path printed; none free, ONE more made up to the cap (the recorded builder count, make builders-set, default 4; L7R_BUILDER_POOL over it), said to be cold, its guard built; make land releases it (feature 451 T285); a task whose own make builder-done commit is not yet carried has it applied onto the tree uncommitted, its next done superseding the ref (461 T09), and is refused, the make carry to run printed, only where that apply does not end verified (451 T398); a warm handout pre-warms the tree in the background - the test builds of the crates moved since its cache was last warm (470 T08), starting a crate only while a build slot is spare and never cutting one in flight (451 T336), L7R_PREWARM=0 for none (451 T316); every handout starts the repository's memory sampler where none runs, L7R_SAMPLER=0 for none (451 T274); from phase 2's base (HAND_IN_BASE origin, the default) refused while the coordinator's tree's HEAD holds commits origin/main lacks, naming scripts/sync-with-main.sh done (461 T22, plan D13)   T=<task(s)> [F=<feature>] [DISCARD="<why a free tree's uncommitted work may go>"]
@@ -836,7 +836,7 @@ layout-restore:  ## [project] THE MOVE UNDONE (feature 463 T116, plan D6; step 7
 
 # THE MEMORY AND LOAD SAMPLER (feature 451 T274): the builder count is certified against the container's 10 GiB limit from samples,
 # and on 2026-11-26 those were a shell loop the session started by hand, so the three- and four-at-once batches ran unsampled. One
-# detached sampler a clone, started by every make builder-tree; `rust/gate/crates/measure/src/measure/sampler.rs`,
+# detached sampler a repository, started by every make builder-tree; `rust/gate/crates/measure/src/measure/sampler.rs`,
 # `dev/audits/memory-sampler.md`.
 .PHONY: sampler sampler-start sampler-stop sampler-report
 sampler:        ## [project] the repository's memory and load sampler: running or not, its samples file's lines and size, its log's last line (feature 451 T274)
@@ -953,7 +953,7 @@ tiers-init:      ## [project] make the two branches of the tools, refs/heads/sta
 file-staged:     ## [project] the coordinator's filing under the tiers (feature 464 T61; the GM 2026-11-29, evening: "Why not file tasks in develop?"): at hand-in-base staged, in the coordinator's tree, its tracked changes to the coordinator's own files (tasks.md, request.md, the reviewer notes, the review ledger, a feature's report.md and its report/ parts new or changed, 462 T630) and the paths FILES names committed on its HEAD as MSG, any other changed path - another agent's draft - left alone and named (462 T626), then that HEAD brought under refs/heads/staging by the swap - a fast-forward, or merged onto the tip a hand-in moved by the taking of main's rules, a lost swap done again - the coordinator's tree left at staging's new tip, main never touched; the correctness tier promotes it to develop, its runner started by the filing as a hand-in starts it (468 T184). Refused, nothing done, at origin or clone (scripts/sync-with-main.sh done, as before), in a linked tree, on unfinished work, or with changes and no MSG; a merge no rule finishes stops, staging unmoved, naming the hand merge; COMMITTED=1 files the coordinator's tree's HEAD alone, committing nothing and leaving every uncommitted change as it stands (the tier-cycle's own commits, 468 T117)   MSG="<the commit's subject>" [FILES="<paths>"] | COMMITTED=1
 	@MSG="$$MSG" FILES="$(FILES)" COMMITTED="$(COMMITTED)" $(LAND_RUN) --file-staged
 
-# A BUILDER'S WORK REACHES THE CLONE BY ONE COMMAND (451 T292): three landings ran over a hand cherry-pick left unfinished on a
+# A BUILDER'S WORK REACHES THIS TREE BY ONE COMMAND (451 T292): three landings ran over a hand cherry-pick left unfinished on a
 # conflict (451 T235, T262, T270), which `make land` now refuses; this carries the commit, keeps both sides of the conflicts every
 # parallel carry-over met (a tasks.md list line each side added, plan-review.json), stops on any other, and verifies its end.
 carry:           ## [project] carry a builder worktree's HEAD commit (or COMMIT=) into this tree by cherry-pick: both sides kept where each only added a specs/*/tasks.md list line (a filed task's box whole, 451 T289; a bare open box given back the lines a side holds under it) or a specs/*/request.md dated section, a specs/*/plan.md merged by `### T<n>` section, each keyed by its whole heading line (the builder's filled stub taken, its removed one dropped, this tree's kept, its new one placed after its task's last, then each task's sections put together; one section both changed stops, 451 T300, T419) and a plan-review.json by the record's merge; outside the spec files (451 T300 part 2) docs/make-targets.html regenerated and never merged, a prose hunk - a .md line, a Makefile comment or `##` help line, a .rs comment line - merged by words against the merge base (overlapping changes stop), two Makefile target blocks or two .md bullets added at one place kept both, this tree's first, and a .jsonl's records kept (each side's appended, what either pruned dropped; 451 T399); any other conflict stopped with the files and the next command; ends verified - nothing in progress, unmerged or staged, the commit's non-spec files in HEAD - its last line naming each file resolved and its rule (451 T292); COMMIT= alone carries a commit this repository's own objects hold, as make builder-done keeps one, and the ref it was kept under is deleted at the carry's verified end, an empty pick's too (451 T397), where the carry runs in the coordinator's tree - in any other tree it is kept (451 T404)   FROM=<builder's worktree> [COMMIT=<sha>] | COMMIT=<sha>
@@ -1420,7 +1420,7 @@ _quick:
 # decide and report, none of which needs their result; started in the background the moment the code is done, they run side by side.
 # One run of `make static` for static-runs-hooks; FRESH=1 REASON= and HOOKS_ALL=1 reach the checks as on their own targets.
 # THE CALLER'S TASK (451 T86): T= (F= when two features share a task number) judges the files and crates that task changed, another
-# task's red in the same clone reported apart and not counted (the script's header); with no T= the whole clone, as before.
+# task's red in the same tree reported apart and not counted (the script's header); with no T= the whole tree, as before.
 closing-checks:  ## [tests] make static, make hooks-test and make quick at once, one combined result (each verdict and log; red if any is): start it with run_in_background once the code is done, then write the plan section and run make decide while it runs (451 T55); T= judges that task's files and crates, another task's red reported apart, not counted (451 T86); T=a,b,c judges a bundle's files as one task's (451 T141); without F= the task's feature is SPECIFY_FEATURE, else the pool registry's holder of this tree, else this tree's start mark, else refused with the command, as is a run that sets files apart while none is one the task's own edits name (451 T303)   T=<task> [F=<feature>] [FRESH=1 REASON="..."] [HOOKS_ALL=1]
 	$(DISK_FLOOR)
 	@CLOSING_TASK="$(T)" CLOSING_FEATURE="$(F)" "$$(git rev-parse --show-toplevel)/scripts/gates/closing-checks.sh"
@@ -1556,10 +1556,10 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 	  CARGO_TARGET_DIR="$${L7R_GATE_TARGET:-$$real/.cache/l7r-cargo-target/$${top##*/}}" "$$cargo" check --all-targets --quiet --manifest-path "$$top/$$c/Cargo.toml" || exit 1; done
 
 # THE FIRST TIER (feature 451 T308, the GM 2026-11-26: the full rigor belongs where work reaches main, not where a builder's tree
-# reaches the session clone). A builder's tree runs this and nothing heavier: the changed crates' tests, lint and format - no coverage
+# hands in). A builder's tree runs this and nothing heavier: the changed crates' tests, lint and format - no coverage
 # build, no hook-suite fan-out. Measured 2026-11-26: of a three-builder run's compile minutes coverage builds were 57.9 and coverage
 # runs 19.8 against lint 33.2 and test builds 6.2, and every memory and compiler peak fell where three trees were in a coverage build
-# at once. The second tier is the landing's gate (make land), once over the batch carried into the clone.
+# at once. The second tier is the landing's gate (make land), once over the batch carried into the lane's tree.
 # IT FORMATS BEFORE IT CHECKS, AND ASKS THE LINE BAR (feature 462 T586, the GM 2026-11-28: "twenty minutes as the floor of a tiny change
 # is unacceptable"; dev/measurements/2026-11-28/small-task-floor/results.md, cut 5): 3 of the six smallest tasks paid a format-only red
 # and the re-run it forced, and 461 T110 and T153 first met the 1,000-line bar at make builder-done. So its first step rewrites the
