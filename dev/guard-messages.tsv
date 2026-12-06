@@ -402,6 +402,7 @@ key	verdict	chars	guard	kind	by	over	head
 9e21b927328774fa	PASS	514	pool-idle-hooks	block	a6a47367a408211d6		pool-idle: <path> is free. N TN has no queue line and is
 9e2e372849b9273e	PASS	629	context-cap-hooks	refuse	message-check aa08dbd20e04e5641		BLOCKED: this builder's context is N tokens, past the cap of N.
 9f75bd8c83aa6891	BASELINE	567	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): the process pattern [r]esvg --width matches this command's own text
+9fcfe6bd5cdc6dd9	PASS	474	builder-brief-hooks	refuse	a5f9c96b095b39333		BLOCKED (builder-brief): a line of N TN's brief asks its builder to
 a0175bbdf73a33dc	BASELINE	419	house-style-hooks	notice	unreviewed - house-style's edit notice, a family of 6 keys: 10 shown a session, 4,220 characters, under 6 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this edit for you (`colour` -> `color`).
 a06738e311e2e4cb	PASS	725	pair-hooks	block	ace1afc5bc6430da1		BLOCKED: N dispatch(es) a guard refused this turn were neither sent again
 a097cfe0889f2c0a	BASELINE	474	static-runs-hooks	notice	unreviewed - stood before 451 T170		TN order (feature N): your last code edit not landed (Makefile, N-N-NTN:N:N.NZ)

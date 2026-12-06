@@ -50,6 +50,8 @@ expect_block '' "BUILDER-BRIEF 451 T299,T300 KIND=fix JOBS=2 TREE=$B" 'is not he
 # --- blocked: a measurement that orders a source edit; the escape with no reason
 expect_block '' "$M KIND=measurement JOBS=1 TREE=$T"$'\n'"Job 1, the measurement."$'\n'"Job 2, only if job 1 shows a safe rule: build it in the callers, red-first." 'make builder-brief T=T334 F=451 KIND=fix'
 expect_block '' "$BRIEF"$'\n'"BUILDER_BRIEF_OK:" 'BUILDER_BRIEF_OK with no reason'
+# --- blocked (468 T242): a brief line that asks its builder to build on another task's commit, moving its tree's HEAD
+expect_block builder "$M KIND=fix JOBS=1 TREE=$T"$'\n'"T240 is handed in, not landed: build on their commits." 'make builder-done carries staging'"'"'s tip forward itself'
 # --- blocked (451 T353): a builder's brief written by hand - the block's STOP POINT line, no marker - into the clone, or naming no tree
 expect_block '' "Fix 451 T240 in $C/c, the session clone."$'\n'"STOP POINT (fix): red-first, then the plan section." 'make builder-brief T=<task> F=<feature> KIND='
 expect_block general-purpose "Build 451 T237."$'\n'"  STOP POINT: stop at the plan review." 'a STOP POINT line and no BUILDER-BRIEF line'

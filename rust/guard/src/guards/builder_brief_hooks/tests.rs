@@ -389,3 +389,45 @@ fn the_new_layout_s_pool_trees_are_read_and_held() {
 
 mod agent;
 mod resume;
+
+/// RED FIRST (468 T242): on 2026-12-05 the session's brief told 468 T241's builder to build on 468 T240's commits, it moved its
+/// tree's HEAD there, and its hand-in met T240's changes as its own. Such a line is refused for every kind.
+#[test]
+fn a_brief_line_that_asks_to_build_on_another_task_s_commit_is_refused() {
+    for kind in ["fix", "measurement", "build-half", "closing-half"] {
+        for line in [
+            "T240 is handed in, not landed: build on their commits.",
+            "Build on 468 T240's commit 26b0d2c702 first.",
+            "building on top of T240, then add the refusal",
+            "First git checkout 26b0d2c702 in the tree.",
+            "Reset your HEAD to staging's tip before you start.",
+            "Move the tree's HEAD to T240's done commit.",
+        ] {
+            let (got, want) = (
+                said(&brief(kind, line)),
+                Said::BuildOn(marker(kind, 1, "T334", T271), line.to_owned()),
+            );
+            assert_eq!(got, want, "{line}");
+        }
+    }
+    // the tooling's own lines, and a line of work that names no commit to stand on
+    for body in [
+        "builder-tree: it builds on task/468-T240 (26b0d2c702, \"x\"), not yet carried: applied onto the clone's HEAD uncommitted",
+        "builder-brief: dispatch it as subagent_type \"builder\"",
+        "HAND IN last, the checks clean, your one commit.",
+        "The hand-in builds the commit itself; check out the plan section first.",
+        "Build the refusal on the guard's verdict.",
+    ] {
+        assert_eq!(said(&brief("fix", body)), Said::Pass, "{body}");
+    }
+    let m = marker("fix", 1, "T334", T271);
+    let (text, rule) = refusal(&Said::BuildOn(m, "build on their commits".to_owned())).unwrap();
+    assert_eq!(rule, "build-on-commit");
+    for words in [
+        "commit:\n  build on their commits\nA builder",
+        "make builder-done carries staging's tip forward itself",
+        "first: make builder-brief T=T334 F=451 KIND=fix BLOCKS=\"<feature> T<n>\"",
+    ] {
+        assert!(text.contains(words), "{text}");
+    }
+}

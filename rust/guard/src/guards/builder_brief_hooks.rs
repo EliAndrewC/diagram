@@ -23,6 +23,10 @@
 //! - a marker borne out on a dispatch of another type than the builder's own agent (`builder_brief::AGENT`, 470 T107): sent as
 //!   `general-purpose`, `claude` or no type a builder loads both CLAUDE.md files (27,859 bytes), and only a note of the block asked
 //!   for the type (a workflow's `agent()` call is not held to it: a defined type is its `GUARDED` rule's there);
+//! - a brief line that asks its builder to build on another task's commit (`BUILD_ON`, 468 T242; every kind): on 2026-12-05 the
+//!   session told 468 T241's builder to "build on" 468 T240's commits, it moved b1's HEAD to 26b0d2c702, and its hand-in met T240's
+//!   changes as its own (3 files in conflict, resolved by hand). The hand-in carries `staging`'s tip forward itself, and a handout
+//!   applies the task's own done commits; the hand-in now also takes the delta from such a moved HEAD (`land`'s `since_base.rs`);
 //! - a `KIND=measurement` brief with a line that orders a source edit. This one is NARROW (`EDITS`): a line opening `Job <n>`,
 //!   `Part <n>` or `Step <n>` that holds `fix`, `fixes`, `implement`, `patch`, `build it` or `red-first`. It does NOT catch an edit
 //!   ordered in a sentence with no such opening ("then fix what you find"), in a numbered list (`(2) ...`), or in other words
@@ -97,6 +101,15 @@ static EDITS: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
+/// A brief line that asks its builder to build on another task's commit - to move its tree's HEAD (468 T242): `build(s|ing) on`,
+/// `on top of` or `stack on` with a commit, a sha or a task named after it; a `git checkout`, `switch` or `reset` to a sha; or a
+/// HEAD moved or reset. The tooling's own lines (`builder-tree:`, `builder-brief:`, a handout building on a done commit) are none.
+static BUILD_ON: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"(?im)^(?![ \t]*builder-(?:tree|brief):)[^\n]*(?:\b(?:build|builds|building|stack)[ \t]+(?:on(?:[ \t]+top[ \t]+of)?|atop)\b[^\n]*\b(?:commits?|[0-9a-f]{7,40}|T\d+)\b|\bgit[ \t]+(?:checkout|switch|reset)\b[^\n]*\b[0-9a-f]{7,40}\b|\b(?:move|reset)[ \t]+(?:your[ \t]+|the[ \t]+|its[ \t]+)?(?:tree'?s[ \t]+)?HEAD\b)[^\n]*",
+    )
+});
+
 /// What the guard says of one call.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Said {
@@ -118,6 +131,8 @@ pub(crate) enum Said {
     Tree(Marker, String),
     /// A measurement brief that orders a source edit: the line.
     Edits(Marker, String),
+    /// A brief line that asks its builder to build on another task's commit (468 T242): the line.
+    BuildOn(Marker, String),
     /// A brief sent by `SendMessage` to a builder that has reported while the knob `builder-reuse` is `fresh` (470 T15).
     Fresh(Marker),
     /// A marked builder dispatched as another type than the builder's own agent (470 T107): that type (empty for none).
@@ -237,6 +252,9 @@ fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
     if let Some(holder) = not_held(&m, pool) {
         return Said::Tree(m, holder);
     }
+    if let Some(line) = BUILD_ON.find(text).ok().flatten() {
+        return Said::BuildOn(m, line.as_str().trim().chars().take(120).collect());
+    }
     let edit = EDITS.find(text).ok().flatten();
     match edit {
         Some(line) if m.kind == "measurement" => {
@@ -298,6 +316,10 @@ pub(crate) fn refusal(said: &Said) -> Option<(String, &'static str)> {
         Said::Edits(m, line) => (
             format!("BLOCKED (builder-brief): a KIND=measurement brief orders a source edit: `{line}`. A measurement changes no source; its report is the next builder's brief.\n\nSend the measurement alone, then: {}\n{OUT}", made(&m.task, &m.feature, "fix")),
             "measurement-edits",
+        ),
+        Said::BuildOn(m, line) => (
+            format!("BLOCKED (builder-brief): a line of {} {}'s brief asks its builder to build on another task's commit:\n  {line}\nA builder never moves its tree's HEAD: make builder-done carries staging's tip forward itself.\n\nDrop the line. Work that must land first: {} BLOCKS=\"<feature> T<n>\"\n{OUT}", m.feature, m.task, made(&m.task, &m.feature, &m.kind)),
+            "build-on-commit",
         ),
         Said::Fresh(m) => (
             format!("BLOCKED (builder-brief): this SendMessage sends {} {}'s brief to a builder that has reported, and builder-reuse is\nfresh (make tiers): each task goes to a new builder.\n\nDispatch the block as a new Agent call's prompt ({} printed it).\nNot a brief for that builder? A message line: {TOKEN}: <reason, two words or more>", m.feature, m.task, made(&m.task, &m.feature, &m.kind)),
