@@ -25,7 +25,7 @@ pub struct Passed {
 /// ([`crate::pool_hold`]) dropped, said in `passed` with its reason; a lane repair stays, held by its id alone in the repairs' offer
 /// (`repairs::set_aside`). A held task whose box is ticked is lifted from the hold first (470 T151, [`ticked`]): its go is moot.
 /// Beside the hold, a piece a `SCHED_OK` passed over is dropped while its command and hand-ins read as the pass kept them
-/// (`crate::sched_pass`, 470 T158; GUARD_EDIT_OK: its own record, said as set aside, never as held for the GM's go).
+/// (`crate::sched_pass`, 470 T158; `GUARD_EDIT_OK`: its own record, said as set aside, never as held for the GM's go).
 pub(super) fn held_over(
     out: &mut Vec<super::Work>,
     clone: &std::path::Path,
@@ -46,15 +46,15 @@ pub(super) fn held_over(
     }
     // GUARD_EDIT_OK: feature 470 T158 - a SCHED_OK's pass, kept in sched-pass.json, stands while its pick reads the same; a ticked
     // task's pass ended as its hold is
-    let mut passes = crate::sched_pass::read(&common);
-    let done: Vec<String> = passes
+    let mut sched = crate::sched_pass::read(&common);
+    let done: Vec<String> = sched
         .iter()
         .filter(|p| ticked(clone, reads, &p.name))
         .map(|p| p.name.clone())
         .collect();
     if !done.is_empty() {
         let _ = crate::sched_pass::clear(&common, &done);
-        passes.retain(|p| !done.contains(&p.name));
+        sched.retain(|p| !done.contains(&p.name));
     }
     // 470 T145: the hand-ins' states over the ranking's logs, never parsed again; read only where a pass names the work
     let mut hand_ins = super::super::remember::HandIns::new(&common, reads.pool(), reads.lane());
@@ -75,10 +75,10 @@ pub(super) fn held_over(
         } else {
             let pass = w.tasks.iter().find_map(|t| {
                 let name = format!("{} {t}", w.key);
-                if !passes.iter().any(|p| p.name == name) {
+                if !sched.iter().any(|p| p.name == name) {
                     return None;
                 }
-                crate::sched_pass::standing(&passes, &name, &hand_ins.state(&w.key, t, &w.command))
+                crate::sched_pass::standing(&sched, &name, &hand_ins.state(&w.key, t, &w.command))
             });
             let Some(p) = pass else {
                 return true;

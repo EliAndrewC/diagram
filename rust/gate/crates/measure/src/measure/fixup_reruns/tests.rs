@@ -227,3 +227,25 @@ fn the_door() {
     let tail = "): 1\nlane-5  repair -  fixed -\n  reds answered: -\n  runner build: -\n  minutes: red attempt -, fix-up re-run -\n  no fix-up re-run on the log yet\n";
     assert!(out.ends_with(tail), "{out}");
 }
+
+/// A next batch with no gate on the log yet is said so, its log never read; one with a gate is read through `attempt`.
+#[test]
+fn the_next_gate_without_a_log_is_said_so() {
+    let mut b = super::Batch {
+        name: "lane-1".to_owned(),
+        repair: "r1".to_owned(),
+        reds: Vec::new(),
+        fixed: None,
+        red: None,
+        rerun: None,
+        built: None,
+        next: Some(("lane-2".to_owned(), None)),
+    };
+    let none = std::collections::BTreeSet::new();
+    let read = |log: &str| format!("hooks-test FAILED: {log}\n");
+    let said = super::next_gate(&b, &read, &none, &std::collections::BTreeSet::new());
+    assert_eq!(said, "lane-2: no gate of it on the log yet");
+    b.next = Some(("lane-2".to_owned(), Some("lane-2.log".to_owned())));
+    let said = super::next_gate(&b, &read, &none, &std::collections::BTreeSet::new());
+    assert_eq!(said, "lane-2: no red in a kept crate or suite");
+}

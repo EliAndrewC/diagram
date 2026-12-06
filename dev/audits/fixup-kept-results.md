@@ -21,7 +21,10 @@ covers: KEEP
 necessary to rerun the unit tests, because the risk of a test failing because of a lint error is very small, and even in the worst
 case where it happens, and then a failing test ends up on main, that will be caught during the next landing."
 
-THE CLASS TABLE, `KEEPS` (a GUESS table; nothing measured stands behind any row - the GM's judgment of the risk is the whole ground):
+THE CLASS TABLE, `KEEPS` and `REVIEW` (a GUESS table; nothing measured stands behind any row - the GM's judgment of the risk is the
+whole ground of the lint, format, test and coverage rows; the review row's is the escalation check's cut of 2026-12-06, which left it
+to the tooling rather than the GM, the precedent of 468 T23's test and coverage rows, which it keeps exactly as, and the next landing's
+gate, which runs every crate over the fixed code):
 
 | red the fix-up answers | passed checks it keeps | re-run as before (by their kept keys) |
 |---|---|---|
@@ -29,7 +32,8 @@ THE CLASS TABLE, `KEEPS` (a GUESS table; nothing measured stands behind any row 
 | a crate's `format` | `test`, `test-counters`, `cover`, `hooks` | the same |
 | a test red (`<dir> test`, `<file> test`) | `test`, `test-counters`, `cover` in the crates the fix-up's commit does not touch (468 T23, `untouched`) | the touched crates' checks, and the rest as for lint |
 | a coverage red (a gap `<file> cover-run`, a failed run `<dir> cover-run`) | the same (468 T23) | the same |
-| a build red, a first-pass row, a guard message | nothing | everything |
+| a tier review's finding of class `edge`, `redo`, `scope` or `prose` (`review <f> <class>`, 468 T253, the row `REVIEW` beside `KEEPS`) | `test`, `test-counters`, `cover` in the crates the fix-up's commit does not touch, as the test and coverage rows | the same |
+| a build red, a first-pass row, a guard message, a review finding of class `interface` or of a class not in the table | nothing | everything |
 
 A fix-up keeps what every class of its reds keeps; one red of no class keeps nothing; one test or coverage red among them limits the
 keep to the untouched crates. A crate is TOUCHED where the fix-up's commit (`git diff-tree` against its parent) changes one of its own

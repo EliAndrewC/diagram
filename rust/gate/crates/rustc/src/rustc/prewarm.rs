@@ -546,6 +546,39 @@ fn jobs(
     todo
 }
 
+/// The work a pre-warm holds: each crate's manifest and the build or pass asked of it.
+type Queue = VecDeque<(PathBuf, Job)>;
+
+/// The gate's red crates the workspace holds, moved or not (468 T254) - none named is none (`crates` reads none as every crate).
+fn reds(world: &World, red: &[String]) -> Vec<PathBuf> {
+    red.iter()
+        .flat_map(|r| super::crates(&world.root, std::slice::from_ref(r)))
+        .filter(|m| m.is_file())
+        .collect()
+}
+
+/// The line naming the gate's red crates whose coverage builds are asked first, none where none is named.
+fn said_red(out: &mut String, world: &World, red: &[PathBuf]) {
+    if !red.is_empty() {
+        let named: Vec<String> = red.iter().map(|m| shown(world, m)).collect();
+        let _ = writeln!(
+            out,
+            "prewarm: the gate's red crate(s) {} - their coverage build(s) asked first",
+            named.join(" ")
+        );
+    }
+}
+
+/// The line naming the builds an earlier pre-warm left warm at this commit, none where there are none.
+fn said_fresh(out: &mut String, fresh: usize) {
+    if fresh > 0 {
+        let _ = writeln!(
+            out,
+            "prewarm: {fresh} build(s) warm at this commit from an earlier pre-warm, not asked again"
+        );
+    }
+}
+
 /// `l7r-gate rust prewarm --since <commit> [--cover [<red crate dir> ...]]`: what it did, a line a crate, exit 0 but for a usage error.
 pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     let (since, cover, red) = match args {
@@ -577,11 +610,7 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     };
     let crates = lists.pop().unwrap_or_default();
     // the gate's red crates the workspace holds, moved or not (468 T254) - none named is none (`crates` reads none as every crate)
-    let red: Vec<PathBuf> = red
-        .iter()
-        .flat_map(|r| super::crates(&world.root, std::slice::from_ref(r)))
-        .filter(|m| m.is_file())
-        .collect();
+    let red = reds(world, red);
     let mut todo = jobs(world, &crates, (&red, &covers));
     // whether every test build and lint pass, and every coverage build, it ran ended green: each base advances on its own
     let (mut green, mut green_covers) = (true, true);
@@ -591,23 +620,10 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
         covered.as_ref().map(|(base, _, how)| (base.as_str(), *how)),
         &covers,
     );
-    if !red.is_empty() {
-        let named: Vec<String> = red.iter().map(|m| shown(world, m)).collect();
-        let _ = writeln!(
-            out,
-            "prewarm: the gate's red crate(s) {} - their coverage build(s) asked first",
-            named.join(" ")
-        );
-    }
+    said_red(&mut out, world, &red);
     // the builds an earlier pre-warm, cut short, left warm at a commit since which nothing they read moved (468 T237, `warm.rs`)
     let mut warm = warm::Warm::read(dir.as_deref());
-    let fresh = warm.leave_out(world, &kept, &head, &mut todo);
-    if fresh > 0 {
-        let _ = writeln!(
-            out,
-            "prewarm: {fresh} build(s) warm at this commit from an earlier pre-warm, not asked again"
-        );
-    }
+    said_fresh(&mut out, warm.leave_out(world, &kept, &head, &mut todo));
     let until = Instant::now() + knobs.ceiling;
     // the test builds and lint passes a test or lint run took from it, its coverage builds going on (468 T254)
     let mut handed: VecDeque<(PathBuf, Job)> = VecDeque::new();
@@ -737,7 +753,7 @@ fn stop_before(
     world: &World,
     knobs: &Knobs,
     head: &str,
-    (todo, handed): (&mut VecDeque<(PathBuf, Job)>, &mut VecDeque<(PathBuf, Job)>),
+    (todo, handed): (&mut Queue, &mut Queue),
     until: Instant,
 ) -> Next {
     if let Some(now) = moved_on(world, head) {

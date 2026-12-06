@@ -78,6 +78,18 @@ fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
     );
     git(&clone, &["commit", "-qam", "settled"]);
     assert_eq!(ids(&offer(&common, &[]).ready), Vec::<&str>::new());
+    // a SCHED_OK's pass over r1 kept at a state it no longer reads (its state now names the open fix): the pass stands no more,
+    // and the fix still holds it
+    crate::sched_pass::record(
+        &common,
+        &[("r1".to_owned(), "stale".to_owned())],
+        "r1 waits",
+        "t",
+    )
+    .unwrap();
+    assert!(passed(&common)[0]
+        .1
+        .contains("ask:x-stuck (open, not yet made)"));
     // settled on origin/main: offered again
     git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     assert_eq!(ids(&offer(&common, &[]).ready), ["r1", "r2", "r3"]);

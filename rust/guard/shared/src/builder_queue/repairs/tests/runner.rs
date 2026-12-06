@@ -298,3 +298,34 @@ fn a_fix_up_s_head_start_is_the_runner_s_only_while_it_lives_and_until_its_batch
     assert_eq!(runner_owned(&common), ["r1"]);
     drop(lock);
 }
+
+/// 468 T155, as 470 T157 moved it to `handout::owed`: a repair the runner owns is owed a tree while no held tree carries its tasks,
+/// and owed none once one does (its brief took that tree).
+#[test]
+fn a_runner_owned_repair_is_owed_a_tree_until_a_tree_holds_its_tasks() {
+    let (_dir, common) = world("runner-owed-tree");
+    runner(&common, "runner");
+    lane_with(&common, &[OWED_MOVED]);
+    let owed = |held: &[crate::builder_pool::Tree]| -> Vec<String> {
+        crate::handout::owed(&common, held)
+            .into_iter()
+            .map(|r| r.id)
+            .collect()
+    };
+    assert_eq!(owed(&[]), ["r2", "r3", "r1"]);
+    let r1 = offer(&common, &[])
+        .passed
+        .into_iter()
+        .find(|(r, _)| r.id == "r1")
+        .unwrap()
+        .0;
+    let tree = |feature: &str| crate::builder_pool::Tree {
+        tree: "/c/.worktrees/b1".into(),
+        feature: feature.to_owned(),
+        tasks: r1.tasks.clone(),
+        since: "2026-11-28T03:00:30Z".to_owned(),
+    };
+    // another feature's tree with the same task ids holds none of r1's
+    assert_eq!(owed(&[tree("999")]), ["r2", "r3", "r1"]);
+    assert_eq!(owed(&[tree(&r1.key)]), ["r2", "r3"]);
+}
