@@ -158,25 +158,14 @@ pub fn utc_now() -> String {
 
 /// The mirror, the main checkout: the layout resolver's answer for the tree holding `root` (feature 463 T046, plan D2) - `/diagram`
 /// for a tree `/diagram/.worktrees/<role>` (whose `.git` is a file, so the mirror is read from the common directory, never a `.git`
-/// joined onto the tree). Where no `.git` stands above `root`, the old layout's textual rule, kept until the other crates' path-only
-/// test worlds move (476 T73): a clone's grandparent when its parent is the old layout's directory, else the root itself.
+/// joined onto the tree). Where no `.git` stands above `root`, the root itself (the old layout's textual `.clones/` rule deleted by
+/// 476 T73).
 /// One copy (feature 449 T135, `ask:449-phase3-remainder`, FR-003): `make download-add`'s numbers and `make claim`'s both take their
 /// lock under it, where each held its own until the claim's port.
 #[must_use]
 pub fn mirror_of(root: &Path) -> std::path::PathBuf {
-    l7r_shared::layout::Layout::of(root).map_or_else(
-        || match root.parent() {
-            Some(parent)
-                if parent
-                    .file_name()
-                    .is_some_and(|n| n == l7r_shared::layout::CLONES) =>
-            {
-                parent.parent().unwrap_or(root).to_owned()
-            }
-            _ => root.to_owned(),
-        },
-        |layout| layout.main_checkout(),
-    )
+    l7r_shared::layout::Layout::of(root)
+        .map_or_else(|| root.to_owned(), |layout| layout.main_checkout())
 }
 
 /// `flock` on the lock file at `path`, polled every 20 ms so a hung holder is a refusal rather than a hang: the open file holding it

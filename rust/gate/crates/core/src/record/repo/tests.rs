@@ -45,7 +45,11 @@ fn files_and_the_seam() {
 #[test]
 fn the_mirror_and_the_polled_lock() {
     use super::{flock_within, mirror_of};
-    assert_eq!(mirror_of(Path::new("/m/.clones/c")), Path::new("/m"));
+    // no `.git` above it: the root itself, the old layout's `.clones/` rule gone (476 T73)
+    assert_eq!(
+        mirror_of(Path::new("/m/.clones/c")),
+        Path::new("/m/.clones/c")
+    );
     assert_eq!(mirror_of(Path::new("/m/c")), Path::new("/m/c"));
     assert_eq!(mirror_of(Path::new("/")), Path::new("/"));
     let dir = crate::checks::scratch("repo-lock");
