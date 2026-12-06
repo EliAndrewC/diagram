@@ -282,11 +282,40 @@ fn clone(dir: &Path, name: &str, hours: u64) -> PathBuf {
     c
 }
 
+/// The develop branch layout (feature 463 T045, FR-008; every world here built so by 476 T30): the main checkout `diagram` holding
+/// the common directory, the coordinator's worktree `.worktrees/coordinator` (its `.git` a file) named by the registry. Answers (the
+/// world, the checkout, the coordinator's tree, its features written as [`tree`] writes them).
+fn layout(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
+    let world = scratch(tag);
+    let checkout = world.join("diagram");
+    let common = checkout.join(".git");
+    let own = common.join("worktrees/coordinator");
+    put(&own, "commondir", "../..\n");
+    let coordinator = checkout.join(".worktrees/coordinator");
+    put(
+        &coordinator,
+        ".git",
+        &format!("gitdir: {}\n", own.display()),
+    );
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    tree(&coordinator);
+    put(&coordinator, "specs/4-done/tasks.md", "- [x] T1\n");
+    (world, checkout, coordinator)
+}
+
+/// The session clones still standing are the main checkout's `.clones/`, found through the layout resolver from the coordinator's
+/// worktree - not a `.clones/` under the worktree. A clone holding a feature differently is shown as it holds it, one whose session
+/// is stale is not, and a tree beside a clone (its `.git` a file) is no session of its own.
 #[test]
 fn a_clone_holding_a_feature_differently_is_shown_as_it_holds_it() {
-    let dir = scratch("todo-clones");
-    let root = clone(&dir, "main", 100);
-    let b = clone(&dir, "b", 1);
+    let (_world, checkout, root) = layout("todo-clones");
+    let b = clone(&checkout, "b", 1);
     put(
         &b,
         "specs/3-going/tasks.md",
@@ -299,7 +328,7 @@ fn a_clone_holding_a_feature_differently_is_shown_as_it_holds_it() {
     );
     put(&b, "specs/4-done/tasks.md", "- [x] T1\n- [ ] T2 reopened\n");
     put(&b, "specs/5-ticked/tasks.md", "- [x] T1\n- [x] T2\n");
-    let c = clone(&dir, "c", 2);
+    let c = clone(&checkout, "c", 2);
     put(
         &c,
         "specs/3-going/tasks.md",
@@ -307,20 +336,37 @@ fn a_clone_holding_a_feature_differently_is_shown_as_it_holds_it() {
     );
     put(&c, "specs/1-filed/spec.md", "# moved\n");
     std::fs::remove_dir_all(c.join("specs/1-filed")).unwrap();
-    let stale = clone(&dir, "stale", 30);
+    let stale = clone(&checkout, "stale", 30);
     put(
         &stale,
         "specs/3-going/tasks.md",
         "- [x] T1\n- [x] T2\n- [x] T3\n",
     );
-    std::fs::create_dir_all(dir.join(".clones/no-git")).unwrap();
-    put(&dir, ".clones/not-a-repo/.git/l7r-events/f.jsonl", "{}\n");
+    let beside = checkout.join(".clones/b-b1");
+    git(
+        &b,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &beside.to_string_lossy(),
+        ],
+    );
+    put(&beside, "specs/3-going/tasks.md", "- [x] T1\n");
+    std::fs::create_dir_all(checkout.join(".clones/no-git")).unwrap();
+    put(
+        &checkout,
+        ".clones/not-a-repo/.git/l7r-events/f.jsonl",
+        "{}\n",
+    );
     let r = run(&root, &["--root", &root.to_string_lossy(), "--all"]);
     assert!(r.stdout.contains("    3-going  Going  3/3  [town]  [in b (done there), not landed]\n    3-going  Going  2/3  [town]  [in c, not landed]\n"), "{}", r.stdout);
     assert!(r
         .stdout
         .contains("    4-done  Done  1/2  [in b, not landed]\n"));
     assert!(!r.stdout.contains("in stale"));
+    assert!(!r.stdout.contains("in b-b1"), "{}", r.stdout);
     assert!(r.stdout.contains("CLOSED (1)\n  5-ticked"));
     let away = scratch("todo-away");
     let gone = away.join("nowhere");
@@ -456,59 +502,6 @@ fn the_landing_asks_the_holding_box_in_process() {
     assert!(usage.contains("\"speckit-todo\""));
     put(&dir, ".git/active-task", "[1]");
     assert_eq!(super::holding_reply(&at, "", &dir).code, 1);
-}
-
-/// The develop branch layout (feature 463 T045, FR-008): the session works in the coordinator's worktree
-/// (`<checkout>/.worktrees/coordinator`, its `.git` a file), and the session clones still standing are the main checkout's
-/// `.clones/`, found through the layout resolver - not a `.clones/` under the worktree. A tree beside a clone (its `.git` a file) is
-/// no session of its own, as today.
-#[test]
-fn the_coordinator_s_worktree_reads_the_main_checkout_s_clones() {
-    let world = scratch("todo-layout");
-    let checkout = world.join("diagram");
-    let common = checkout.join(".git");
-    let own = common.join("worktrees/coordinator");
-    put(&own, "commondir", "../..\n");
-    let coordinator = checkout.join(".worktrees/coordinator");
-    put(
-        &coordinator,
-        ".git",
-        &format!("gitdir: {}\n", own.display()),
-    );
-    let entry = l7r_shared::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
-    tree(&coordinator);
-    let b = clone(&checkout, "b", 1);
-    put(
-        &b,
-        "specs/3-going/tasks.md",
-        "- [x] T1\n- [x] T2\n- [x] T3\n",
-    );
-    let beside = checkout.join(".clones/b-b1");
-    git(
-        &b,
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &beside.to_string_lossy(),
-        ],
-    );
-    put(&beside, "specs/3-going/tasks.md", "- [x] T1\n");
-    let r = run(&world, &["--root", &coordinator.to_string_lossy(), "--all"]);
-    assert!(
-        r.stdout
-            .contains("    3-going  Going  3/3  [town]  [in b (done there), not landed]\n"),
-        "{}",
-        r.stdout
-    );
-    assert!(!r.stdout.contains("in b-b1"), "{}", r.stdout);
 }
 
 /// The implementation check's stand-in: one entry owed by a feature whose name ends `-owes`, none by any other.

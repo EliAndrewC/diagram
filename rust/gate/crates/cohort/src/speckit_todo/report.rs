@@ -171,9 +171,9 @@ fn budget_under_444(out: &mut Vec<String>, root: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// The `.clones/` directory the session clones stand in: the main checkout's, from the layout resolver (feature 463 T045) - today the
-/// parent of a session clone or of a tree beside it, in the develop branch layout `<checkout>/.clones/` read from the coordinator's
-/// worktree (`<checkout>/.worktrees/coordinator`), whose parent is no `.clones/`. Outside any repository, the tree's own.
+/// The `.clones/` directory the session clones stand in: the main checkout's, from the layout resolver (feature 463 T045) -
+/// `<checkout>/.clones/` read from the coordinator's worktree (`<checkout>/.worktrees/coordinator`), whose parent is no `.clones/`.
+/// Outside any repository, the tree's own.
 fn clones_dir(root: &Path) -> PathBuf {
     Layout::of(root).map_or_else(|| root.join(CLONES), |l| l.main_checkout().join(CLONES))
 }

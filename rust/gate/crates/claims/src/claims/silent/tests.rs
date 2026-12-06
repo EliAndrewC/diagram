@@ -163,6 +163,14 @@ fn the_develop_branch_layout_s_trees_each_keep_their_own_searches() {
     put(&own, "commondir", "../..\n");
     let tree = checkout.join(".worktrees/coordinator");
     put(&tree, ".git", &format!("gitdir: {}\n", own.display()));
+    // the registry names the coordinator's tree: the new shape, as the resolver reads it (476 T30)
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: tree.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(kept_at(&tree), own.join(super::SEARCHED));
     put(&tree, ".git", "gitdir: ../../.git/worktrees/coordinator\n");
     assert_eq!(
@@ -172,6 +180,7 @@ fn the_develop_branch_layout_s_trees_each_keep_their_own_searches() {
     );
     assert_eq!(kept_at(&checkout), common.join(super::SEARCHED));
     let layout = l7r_shared::layout::Layout::of(&tree).unwrap();
+    assert_eq!(layout.shape(), l7r_shared::layout::Shape::Layout);
     let dir = kept_at(&tree).parent().unwrap().canonicalize().unwrap();
     assert_eq!(dir, own.canonicalize().unwrap());
     assert_ne!(dir, layout.common());
