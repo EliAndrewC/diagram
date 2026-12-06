@@ -165,3 +165,29 @@ fn the_entry_is_read_again_only_where_it_moved_and_a_crate_built_is_not_asked_ag
     let mut none = Late::of(&world, None, &todo, &[]);
     assert_eq!(none.join(&world, &mut todo), "");
 }
+
+#[test]
+fn a_late_red_never_queued_nor_asked_is_added_before_the_rest() {
+    use crate::rustc::prewarm::late::Late;
+    use crate::rustc::prewarm::Job;
+    // only `b` moved: `a`'s coverage build was never queued, so `a` red since is added at the front
+    let (root, _) = moved_tree("b");
+    let world = world_with(&root, "exit 0");
+    let (a, b) = (
+        root.path().join("rust/a/Cargo.toml"),
+        root.path().join("rust/b/Cargo.toml"),
+    );
+    entry(&root, &[]);
+    let mut todo = std::collections::VecDeque::from([(b.clone(), Job::Cover)]);
+    let mut late = Late::of(&world, Some("r7"), &todo, &[]);
+    assert_eq!(late.join(&world, &mut todo), "");
+    entry(&root, &["rust/a lint"]);
+    assert_eq!(
+        late.join(&world, &mut todo),
+        "prewarm: red since in its repair r7: rust/a - its coverage build asked next\n"
+    );
+    assert!(todo == [(a.clone(), Job::Cover), (b, Job::Cover)]);
+    // asked once: red again, never asked twice
+    entry(&root, &["rust/a lint", "rust/a format"]);
+    assert_eq!(late.join(&world, &mut todo), "");
+}
