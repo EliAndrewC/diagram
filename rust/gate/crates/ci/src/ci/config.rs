@@ -11,8 +11,8 @@ pub struct Secrets {
 }
 
 /// Where the secrets file is looked for: the environment's, the tree's own, the main checkout's as the layout resolver names it
-/// (463 T044: the mirror for a clone or a tree beside it today, the checkout for a `.worktrees/<role>` tree in the develop branch
-/// layout; none for a directory in no repository), then the host's.
+/// (463 T044: the checkout for its own `.worktrees/<role>` trees in the develop branch layout; none for a directory in no
+/// repository), then the host's.
 fn candidates(root: &Path, from_env: Option<PathBuf>) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = from_env
         .into_iter()

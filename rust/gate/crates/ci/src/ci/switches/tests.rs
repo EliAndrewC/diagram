@@ -224,7 +224,7 @@ fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
 }
 
 /// 461 T130: the tiers' knobs are axes of the same file, set by `make tiers` - a throw of a switch keeps each as it stands (it
-/// wrote the three axes alone, and would have reset every knob), and `make switches` shows them from the clone's file.
+/// wrote the three axes alone, and would have reset every knob), and `make switches` shows them from the switch home's file.
 #[test]
 fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     let dir = repo("tiers-kept");
@@ -306,7 +306,7 @@ fn a_worktree_reads_the_idle_timer_s_mark_from_the_common_directory() {
 }
 
 /// 463 T044: `make switches` shows the tiers' knobs from the switch record's home the layout resolver names - in the new layout
-/// the coordinator's tree, whichever tree asks; today the clone, as `tiers::clone_of` answers.
+/// the coordinator's tree, whichever tree asks.
 #[test]
 fn the_show_reads_the_tiers_from_the_resolver_s_switch_home() {
     let dir = scratch("tiers-layout");

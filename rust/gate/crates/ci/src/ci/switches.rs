@@ -254,8 +254,8 @@ fn knobs(path: &Path) -> serde_json::Map<String, Value> {
 }
 
 /// The tiers' knobs as `make tiers` shows them (461 T130, plan D19: "`make switches` shows it"), read from the switch record's home
-/// the layout resolver names (463 T044) - the clone today, the coordinator's tree in the develop branch layout, whichever tree asks -
-/// else from `root`'s where no git directory stands above it.
+/// the layout resolver names (463 T044) - the coordinator's tree in the develop branch layout, whichever tree asks - else from
+/// `root`'s where no git directory stands above it.
 fn tiers(root: &Path) -> String {
     let home = Layout::of(root).map_or_else(|| root.to_path_buf(), |l| l.switch_home());
     l7r_shared::tiers::describe(&home)

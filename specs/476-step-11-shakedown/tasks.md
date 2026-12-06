@@ -170,3 +170,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T77 step 11, author's old shape left by R-T1 (476 T26): rust/gate/crates/author/src/claim.rs's collect still scans <mirror>/.clones/ beside .worktrees/ (layout::CLONES, its 'a root outside .clones/' comment, its 'clones=' source label), and author/src/trial/tests.rs's a_trial_claims_its_number_and_writes_its_brief builds its tree at <m>/.clones/t, which stands on the resolver's /.clones/ cut that R0 (T72) deletes - move that world under .worktrees/ and drop the CLONES scan; lands before T72
       research: rendering
+- [ ] T78 make switches' tiers heading still says 'the clone's dev/switches.json' (rust/guard/shared/src/tiers.rs line 619, asserted by rust/gate/crates/ci/src/ci/switches/tests.rs line 248): reword to the switch home, the coordinator's tree, with its test - found by T29
+      research: rendering

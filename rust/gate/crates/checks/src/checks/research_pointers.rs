@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use fancy_regex::{Captures, Regex};
-use l7r_shared::layout::{CLONES, WORKTREES};
+use l7r_shared::layout::WORKTREES;
 use serde_json::Value;
 
 use super::{git_text, py_lines, Outcome};
@@ -103,8 +103,8 @@ fn wordish(c: char) -> bool {
 
 /// Whether a `research/` that follows `before` is the record's: the path it opens names it from the repository's root (467 T28).
 /// A bare `research/` is; one below another directory only where what precedes it is a root - `.` and `..` alone, a shell variable,
-/// or a path ending in the repository (`.../diagram/`, a clone's `.../diagram/.clones/<name>/`, a worktree's
-/// `.../diagram/.worktrees/<name>/` in the develop branch layout (463 T044), its GitHub `.../diagram/blob/<ref>/`).
+/// or a path ending in the repository (`.../diagram/`, a worktree's `.../diagram/.worktrees/<name>/` in the develop
+/// branch layout (463 T044), its GitHub `.../diagram/blob/<ref>/`).
 /// So a crate's `rust/gate/crates/research/src/`, or a site's `/papers/research/`, is no pointer: the substring match read the
 /// first as the retired page directory `research/src/`, red at the correctness tier's check-491 and check-498 (2026-12-01).
 fn from_root(before: &str) -> bool {
@@ -122,7 +122,7 @@ fn from_root(before: &str) -> bool {
         || at(1) == Some("diagram")
         || (n >= 3
             && at(3) == Some("diagram")
-            && matches!(at(2), Some(CLONES | WORKTREES | "blob" | "tree")))
+            && matches!(at(2), Some(WORKTREES | "blob" | "tree")))
 }
 
 /// `finditer` for a form anchored at `research/`: each occurrence not glued to what precedes it, tried once, so that a long line costs its occurrences rather than a scan per character (the look-behind, by hand).
@@ -541,7 +541,7 @@ fn line_problems(
 /// A self-test row: (the line, fixture, refusal data, landed spec, what the first finding must contain, or "" for none).
 type Row = (&'static str, bool, bool, bool, &'static str);
 
-const SELFTEST: [Row; 34] = [
+const SELFTEST: [Row; 33] = [
     ("see research/questions/0412-reservoir-ponds-tameike.html, research/contents.json#water and research/sources/ and research/site/q/x.html", false, false, false, ""),
     ("research/questions/0499-gone.html", false, false, false, "no such question file"),
     ("research/contents.json#nowhere", false, false, false, "no such section"),
@@ -571,7 +571,6 @@ const SELFTEST: [Row; 34] = [
     ("specs/229-rule-files-into-research/audit/x.md", false, false, false, ""),
     // a directory named research below another is no pointer into the record (467 T28): only a path from the repository's root is
     ("the crate rust/gate/crates/research/src/ and https://example.org/papers/research/water/", false, false, false, ""),
-    ("/diagram/.clones/x/research/water/", false, false, false, "name research/contents.json#water"),
     // a worktree of the develop branch layout is a root too (463 T044): a pointer written from one is still read
     ("/diagram/.worktrees/x/research/water/", false, false, false, "name research/contents.json#water"),
     ("/diagram/research/questions/0499-gone.html", false, false, false, "no such question file"),

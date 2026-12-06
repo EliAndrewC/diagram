@@ -43,23 +43,6 @@ fn the_environment_s_file_comes_first_and_an_empty_one_is_none() {
     );
 }
 
-#[test]
-fn a_clone_finds_the_main_tree_s_file() {
-    let main = scratch("main");
-    put(
-        &main,
-        "development-secrets.ini",
-        "[github]\ncodebuild_pat = main-token\n",
-    );
-    let clone = main.join(".clones/c");
-    std::fs::create_dir_all(clone.join(".git")).unwrap();
-    assert_eq!(load_secrets(&clone).unwrap().github_pat, "main-token");
-    // a tree beside the clone (`<clone>-b1`) is its worktree, and finds the same file (463 T044)
-    let b1 = main.join(".clones/c-b1");
-    worktree(&clone.join(".git"), &b1, "c-b1");
-    assert_eq!(load_secrets(&b1).unwrap().github_pat, "main-token");
-}
-
 /// A worktree at `tree` of the repository whose common directory is `common`, from the files alone, as git writes it.
 fn worktree(common: &Path, tree: &Path, id: &str) {
     let gd = common.join("worktrees").join(id);
@@ -70,7 +53,7 @@ fn worktree(common: &Path, tree: &Path, id: &str) {
 }
 
 /// 463 T044 (FR-008): in the develop branch layout every tree is `<checkout>/.worktrees/<role>`, and each finds the checkout's
-/// file through the layout resolver, as a clone finds the mirror's today.
+/// file through the layout resolver.
 #[test]
 fn a_worktree_of_the_develop_branch_layout_finds_the_checkout_s_file() {
     let dir = scratch("layout");
