@@ -116,7 +116,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T61 step 11 unit R-X2 (the tests no unit owns): tests/hooks/test-readme-hooks.sh, tests/hooks/test-state-sync.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
       research: rendering
-- [ ] T62 step 11 unit R-X3 (the tests no unit owns): tests/hooks/test-land-tooling.sh, tests/hooks/test-l7r-guard.sh, tests/hooks/test-main-tree-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
+- [ ] T62 step 11 unit R-X3 (the tests no unit owns): tests/hooks/test-land-tooling.sh, tests/hooks/test-l7r-guard.sh, tests/hooks/test-main-tree-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed (NOTE, from 476 T55 b82b676d7f: test-l7r-guard.sh's failed-open cases are already rebuilt - do the remaining files only)
       research: rendering
 - [ ] T63 step 11 unit R-X4 (the tests no unit owns): tests/hooks/test-no-branch-hooks.sh, tests/hooks/test-claims-file-hooks.sh, tests/hooks/test-make-only-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
       research: rendering
@@ -124,7 +124,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T65 step 11 unit R-X6 (the tests no unit owns): tests/hooks/test-idle-tests-hooks.sh, tests/hooks/test-pair-hooks.sh, tests/hooks/test-escalation-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
       research: rendering
-- [ ] T66 step 11 unit R-X7 (the tests no unit owns): tests/hooks/test-finished-run-hooks.sh, tests/hooks/test-pool-idle-hooks.sh, tests/hooks/test-review-tree.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
+- [ ] T66 step 11 unit R-X7 (the tests no unit owns): tests/hooks/test-finished-run-hooks.sh, tests/hooks/test-pool-idle-hooks.sh, tests/hooks/test-review-tree.sh - their old-shaped worlds built in the new shape, their old-shape cases removed (NOTE, from 476 T55 b82b676d7f: test-review-tree.sh is already rebuilt - do the remaining files only)
       research: rendering
 - [ ] T67 step 11 unit R-X8 (the tests no unit owns): tests/hooks/test-workflow-hooks.sh, tests/hooks/test-new-file-hooks.sh, tests/hooks/test-l7r-gate.3.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
       research: rendering
