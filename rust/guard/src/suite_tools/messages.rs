@@ -11,8 +11,6 @@
 //! ```text
 //! l7r-guard messages check <corpus dir> <record>            exit 1 naming each message unreviewed or over its budget, with the fix
 //! l7r-guard messages owed <corpus dir> <record> <bundle>    the unreviewed messages, one unit each, written for message-check
-//! l7r-guard messages owed <corpus dir> <record> <bundles dir> <tree>   the same, written to `<bundles dir>/<tree>/<guard|all>/MANIFEST.md`
-//!                                         (each tree's and suite's own, 477 T21; `make guard-messages BUNDLE=1`)
 //!                                         (check and owed take `--only=<guard>` last: that guard's worst cases alone, 470 T09)
 //! l7r-guard messages verdict <corpus dir> <record> <key> <PASS|FAIL|BREVITY:<failed key>> <by> [<over>]   a review's verdict by its key
 //!                                         (BREVITY:<failed key>: a second review failing on brevity alone, <failed key> the failed wording
@@ -326,19 +324,6 @@ fn check(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>) -> Re
     )
 }
 
-/// The bundle `make guard-messages BUNDLE=1` writes for the tree at `tree` (its suite's guard, `only`, or `all`), under `bundles`.
-/// 477 T21: every bundle had been the one `/tmp/l7r-check/guard-messages/MANIFEST.md`, so a second builder's bundle replaced the
-/// first's before its message-check read it. The tree is spelled with `-` for `/`, never as its own path: the ledger's pool rung
-/// (`ledger_passes/left/pool.rs`) reads a tree path in a pass's subject, cut at 100 characters, as the tree it ran from, and a cut
-/// `/diagram/.worktrees/b1` of `.../b10` would hand the pass to b1's holder.
-fn bundle_in(bundles: &Path, tree: &str, only: Option<&str>) -> std::path::PathBuf {
-    let tree = tree.trim_matches('/').replace('/', "-");
-    bundles
-        .join(tree)
-        .join(only.unwrap_or("all"))
-        .join("MANIFEST.md")
-}
-
 /// `owed`: the bundle message-check reads, one unit a message, and the units named on stdout.
 fn owed(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>, bundle: &Path) -> Reply {
     let mut text =
@@ -473,17 +458,6 @@ pub fn cli(args: &[String]) -> Reply {
     match (*verb, &a[3..]) {
         ("check", []) => check(&found, &rows),
         ("owed", [bundle]) => owed(&found, &rows, Path::new(bundle)),
-        ("owed", [bundles, tree]) => {
-            let bundle = bundle_in(Path::new(bundles), tree, only);
-            if let Some(Err(e)) = bundle.parent().map(std::fs::create_dir_all) {
-                return reply(
-                    String::new(),
-                    format!("guard-messages: cannot write {}: {e}\n", bundle.display()),
-                    1,
-                );
-            }
-            owed(&found, &rows, &bundle)
-        }
         ("verdict", [k, "BASELINE", why]) => baselined(&found, rows, path, k, why),
         ("verdict", [k, v, by, over @ ..])
             if over.len() <= 1 && (matches!(*v, "PASS" | "FAIL") || v.starts_with("BREVITY")) =>
