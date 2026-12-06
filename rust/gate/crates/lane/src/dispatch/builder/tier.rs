@@ -33,7 +33,7 @@ use l7r_shared::lane_wake::agent::{self, LOG, MOVED, PID};
 use serde_json::{json, Value};
 
 use super::{send_as, Built, CLAIMED, FIELD};
-use crate::dispatch::reap::{Sweep, REAP};
+use crate::dispatch::reap::{answered, ran_out, Sweep, RAN_OUT, REAP};
 use crate::dispatch::{DISPATCH, WOKE};
 use crate::log;
 use crate::moves;
@@ -199,17 +199,7 @@ fn handed_in(common: &Path, l: &Value, open: &[repairs::Repair]) -> Option<f64> 
     if open.iter().any(|r| r.id == repair && left(r)) {
         return None;
     }
-    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
-    let answer = pool.iter().rev().find(|d| {
-        d["repair_of"] == repair
-            && (d["event"] == "done" || d["event"] == l7r_shared::lane_log::MOOT)
-    })?;
-    Some(
-        answer["utc"]
-            .as_str()
-            .and_then(l7r_shared::iso::parse)
-            .unwrap_or(0.0),
-    )
+    answered(common, repair)
 }
 
 /// Why a reaped repair builder's work is done (477 T09), its `reap` move's `why`.
@@ -261,14 +251,18 @@ pub fn reap(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
     };
     let mut made = Vec::new();
     for (pid, l) in live {
-        let Some(at) = handed_in(common, l, &open) else {
+        // 477 T12: a run that ended with nothing handed in, held open by a hook's waiter, is reaped too
+        let Some(done) = handed_in(common, l, &open)
+            .map(|t| (t, HANDED_IN))
+            .or_else(|| ran_out(l).map(|t| (t, RAN_OUT)))
+        else {
             continue;
         };
         let (out, repair) = (
             l[LOG].as_str().unwrap_or_default(),
             l["repair"].as_str().unwrap_or_default(),
         );
-        made.extend(sweep.end(pid, (at, HANDED_IN), out, ("repair", repair)));
+        made.extend(sweep.end(pid, done, out, ("repair", repair)));
     }
     made
 }

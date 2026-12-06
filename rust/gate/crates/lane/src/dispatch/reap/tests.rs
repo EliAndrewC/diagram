@@ -305,3 +305,106 @@ fn an_agent_still_alive_after_its_kill_is_sent_nothing_more() {
     assert!(reap(&common, LATE, Path::new(PROC), 0.0).is_empty());
     assert!(a.alive());
 }
+
+/// Batch `id`'s `batch` line, its moved fix-up builder `owed` line for repair `repair` naming `pid` and output `out`, and its `stop`.
+fn ended_builder(id: &str, repair: &str, pid: u32, out: &str) -> [Value; 3] {
+    [
+        json!({"utc": "2026-12-06T04:00:00Z", "event": "batch", "batch": id, "changes": ["a"]}),
+        json!({"utc": "2026-12-06T04:07:00Z", "event": "owed", "batch": id, "line": "fix-up", "repair": repair, "moved": true, "pid": pid, "agent_log": out, "builder": "/t/b1"}),
+        json!({"utc": "2026-12-06T05:00:00Z", "event": "stop", "batch": id}),
+    ]
+}
+
+#[test]
+fn a_fix_up_builder_of_an_ended_batch_is_left_until_its_repair_is_answered() {
+    // 477 T11 (f307): lane-78's r124 handed in 10 min after its batch ended - a builder at work then is not reaped
+    let t = TempDir::new("477-t11-reap-ended-builder");
+    let a = Agent::lingering("lane-12");
+    let common = lane_at(
+        t.path(),
+        &ended_builder("lane-12", "r124", a.pid, "/no/such.log"),
+        &[],
+    );
+    // another repair's done line answers nothing
+    put(
+        t.path(),
+        ".git/builder-pool.log",
+        &lines(&[json!({"utc": "2026-12-06T05:10:00Z", "event": "done", "repair_of": "r9"})]),
+    );
+    assert!(reap(&common, LATE, Path::new(PROC), REAP_S).is_empty());
+    assert!(a.alive());
+    // its hand-in's done line: reaped past the grace from it, not from the batch's end
+    put(
+        t.path(),
+        ".git/builder-pool.log",
+        &lines(&[json!({"utc": "2026-12-06T14:50:00Z", "event": "done", "repair_of": "r124"})]),
+    );
+    assert!(reap(&common, LATE, Path::new(PROC), REAP_S).is_empty());
+    let made = reap(&common, "2026-12-06T15:05:00Z", Path::new(PROC), REAP_S);
+    assert_eq!(made.len(), 1, "{made:?}");
+    assert_eq!(made[0]["why"], "its batch ended");
+    assert_eq!(made[0]["quiet_s"], 900);
+    assert!(within(|| !a.alive()));
+}
+
+#[test]
+fn a_fix_up_builder_of_an_ended_batch_whose_repair_is_moot_is_reaped() {
+    let t = TempDir::new("477-t11-reap-moot");
+    let a = Agent::lingering("lane-13");
+    let common = lane_at(
+        t.path(),
+        &ended_builder("lane-13", "r5", a.pid, "/no/such.log"),
+        &[],
+    );
+    put(
+        t.path(),
+        ".git/builder-pool.log",
+        &lines(&[json!({"utc": "2026-12-06T05:10:00Z", "event": "moot", "repair_of": "r5"})]),
+    );
+    let made = reap(&common, LATE, Path::new(PROC), REAP_S);
+    assert_eq!(made.len(), 1, "{made:?}");
+    assert!(within(|| !a.alive()));
+}
+
+#[test]
+fn an_agent_whose_run_ended_with_no_reply_is_reaped_past_its_grace() {
+    // 477 T12 (f308): `claude -p` writes its output only at its end, so an output that holds its final message while the process
+    // lives means only its process tree is left (a Stop hook's waiter) - in an open batch, its reply never recorded
+    let t = TempDir::new("477-t12-reap-ran-out");
+    let a = Agent::lingering("lane-14");
+    let out = t.path().join("agent.log");
+    let common = lane_at(
+        t.path(),
+        &review("lane-14", a.pid, &out.to_string_lossy()),
+        &[],
+    );
+    // an output not yet written (created empty at the start) is a run still under way
+    std::fs::write(&out, "").unwrap();
+    assert!(reap(&common, "2099-01-01T00:00:00Z", Path::new(PROC), 0.0).is_empty());
+    std::fs::write(&out, "its final message\n").unwrap();
+    let now = l7r_gate_core::record::repo::utc_now();
+    assert!(reap(&common, &now, Path::new(PROC), 600.0).is_empty());
+    assert!(a.alive());
+    let made = reap(&common, "2099-01-01T00:00:00Z", Path::new(PROC), 600.0);
+    assert_eq!(made.len(), 1, "{made:?}");
+    assert_eq!(made[0]["why"], "its run ended");
+    assert!(within(|| !a.alive()));
+}
+
+#[test]
+fn a_fix_up_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
+    // 477 T12: the builder's own arm - its batch open, its commit never arrived, its run ended
+    let t = TempDir::new("477-t12-reap-builder-ran-out");
+    let a = Agent::lingering("lane-15");
+    let out = t.path().join("agent.log");
+    std::fs::write(&out, "nothing handed in\n").unwrap();
+    let lane = [
+        json!({"utc": "2026-12-06T04:00:00Z", "event": "batch", "batch": "lane-15", "changes": ["a"]}),
+        json!({"utc": "2026-12-06T04:07:00Z", "event": "owed", "batch": "lane-15", "line": "fix-up", "repair": "r7", "moved": true, "pid": a.pid, "agent_log": out.to_string_lossy(), "builder": "/t/b1"}),
+    ];
+    let common = lane_at(t.path(), &lane, &[]);
+    let made = reap(&common, "2099-01-01T00:00:00Z", Path::new(PROC), 0.0);
+    assert_eq!(made.len(), 1, "{made:?}");
+    assert_eq!(made[0]["why"], "its run ended");
+    assert!(within(|| !a.alive()));
+}

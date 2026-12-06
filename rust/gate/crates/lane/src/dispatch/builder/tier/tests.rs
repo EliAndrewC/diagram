@@ -496,3 +496,22 @@ fn a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open() {
     };
     assert_eq!(super::handed_in(&common, &briefed, &[joined]), at);
 }
+
+/// 477 T12: a repair builder whose run ended with nothing handed in, held open by a hook's waiter - its output holding its final
+/// message - is reaped past its grace from that write, its entry still open.
+#[test]
+fn a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
+    let (t, common) = repo("477-t12-tier-ran-out");
+    let built = lingering(&t, &common);
+    let pid = built.sent.pid;
+    let proc = Path::new("/proc");
+    // its output empty (created at its start): at work
+    assert!(super::reap(&common, "2099-01-01T00:00:00Z", proc, 0.0).is_empty());
+    std::fs::write(&built.sent.log, "nothing handed in\n").unwrap();
+    let made = super::reap(&common, "2099-01-01T00:00:00Z", proc, 600.0);
+    let ended = within(|| !l7r_shared::lane_wake::agent::lives(proc, u64::from(pid), "check-7-r1"));
+    crate::dispatch::builder::stop(&[pid]);
+    assert_eq!(made.len(), 1, "{made:?}");
+    assert!(ended);
+    assert_eq!(made[0]["why"], crate::dispatch::reap::RAN_OUT);
+}

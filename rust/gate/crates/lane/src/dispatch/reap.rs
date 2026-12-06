@@ -6,13 +6,15 @@
 //!
 //! WHAT IS REAPED, in the runner's sweep after every step (`crate::moves`): each agent the runner started (a moved `owed` line of a
 //! batch naming its pid: the tier review, the fix-up check, the fix-up builder) that still lives with its batch's marker
-//! (`agent::lives`) and whose work is DONE ([`done`]) - its batch ended (landed or stopped: nothing it does is read any more), its
-//! reply recorded (the review's `reviewed`, the check's `fixed` or `voided` of its fix-up commit, `lane_wake::owed::replied`), or,
-//! a builder's, its fix-up's commit arrived at the batch's ref - and quiet since for [`REAP_S`]: the later of the moment the work was
-//! done and its output file's last write. Its process group, its process and every process under it are sent TERM, one `reap` move
-//! logged; still alive [`KILL_S`] after, KILL, a second `reap` move; then nothing more. A DECISION (the task line's "its process tree
-//! is the only thing left"): read as the work's record standing, not as a census of what runs under the agent - a hook's waiter
-//! cannot be told from a builder's own `make` by its command line alone, and the record is what the runner already reads.
+//! (`agent::lives`) and whose work is DONE ([`done`]) - its batch ended (landed or stopped: nothing it does is read any more, but a
+//! fix-up builder's hand-in, taken after the end and parked, 468 T62, so a builder's ends once a `done` or `moot` line of the pool's
+//! log answers its repair, [`answered`], 477 T11), its reply recorded (the review's `reviewed`, the check's `fixed` or `voided` of
+//! its fix-up commit, `lane_wake::owed::replied`), a builder's fix-up commit arrived at the batch's ref, or, whatever its record
+//! says, its run ended ([`ran_out`], 477 T12) - and quiet since for [`REAP_S`]: the later of the moment the work was done and its
+//! output file's last write. Its process group, its process and every process under it are sent TERM, one `reap` move logged;
+//! still alive [`KILL_S`] after, KILL, a second `reap` move; then nothing more. The task line's "its process tree is the only thing
+//! left" (477 T12, f308) is read without a census of what runs under the agent - a hook's waiter cannot be told from a builder's
+//! own `make` by its command line - but by its output file, which `claude -p` writes only at its run's end.
 //!
 //! WHY A GRACE: a builder writes its report file after its hand-in, and any agent its final message after its reply - so its work is
 //! done before its process is. The task line asks for the grace; its length is [`REAP_S`].
@@ -49,8 +51,18 @@ pub fn grace(env: &dyn Fn(&str) -> Option<String>) -> f64 {
         .unwrap_or(REAP_S)
 }
 
-/// The moment (epoch seconds) agent line `line` of batch `b` had its work done, and why; none where it is not done.
+/// The moment (epoch seconds) agent line `line` of batch `b` had its work done, and why; none where it is not done. Its run ended
+/// ([`ran_out`], 477 T12) counts whatever its record says.
 fn done(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str)> {
+    recorded(common, b, line).or_else(|| ran_out(line).map(|t| (t, RAN_OUT)))
+}
+
+/// Why an agent whose run ended with its work unrecorded is reaped (477 T12), its `reap` move's `why`.
+pub const RAN_OUT: &str = "its run ended";
+
+/// The moment the work of agent line `line` of batch `b` stands done by its record, and why: its batch ended (a fix-up builder's
+/// once its repair is answered, [`answered`]), its fix-up's commit arrived, or its reply recorded.
+fn recorded(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str)> {
     let at = |l: &Value| l["utc"].as_str().and_then(l7r_shared::iso::parse);
     if !b.open() {
         let end = b
@@ -58,7 +70,14 @@ fn done(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str)> {
             .iter()
             .rev()
             .find(|l| l["event"] == "landed" || l["event"] == "stop");
-        return Some((end.and_then(at).unwrap_or(0.0), "its batch ended"));
+        let end = end.and_then(at).unwrap_or(0.0);
+        // 477 T11: a fix-up builder's hand-in is still taken after its batch ends (468 T62, `crate::moot`'s `fixup_ended` parks it)
+        let end = if line[FIELD].is_string() {
+            end.max(answered(common, line["repair"].as_str()?)?)
+        } else {
+            end
+        };
+        return Some((end, "its batch ended"));
     }
     if line[FIELD].is_string() {
         return arrived(common, b).map(|t| (t, "its fix-up's commit arrived"));
@@ -76,6 +95,33 @@ fn done(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str)> {
             }
     })?;
     Some((at(reply).unwrap_or(0.0), "its reply is recorded"))
+}
+
+/// The moment a `done` or `moot` line of the pool's log under `common` answers repair `repair` (its `repair_of`), the last one's (0
+/// where it carries none); none where none does. Read for a fix-up builder of an ended batch (477 T11) and the tier's `handed_in`.
+/// WHY: a builder still at work after its batch ended hands in a commit the lane parks for a carry by hand (468 T62), and its output
+/// file is written only at its end, so ending it at the batch's end alone would lose that work.
+pub(crate) fn answered(common: &Path, repair: &str) -> Option<f64> {
+    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let answer = pool.iter().rev().find(|d| {
+        d["repair_of"] == repair
+            && (d["event"] == "done" || d["event"] == l7r_shared::lane_log::MOOT)
+    })?;
+    Some(
+        answer["utc"]
+            .as_str()
+            .and_then(l7r_shared::iso::parse)
+            .unwrap_or(0.0),
+    )
+}
+
+/// The last write of agent line `line`'s output file where it holds anything (477 T12): `claude -p` writes its output only at its
+/// end (the file is created empty at its start, `super::start_in`), so a written output while the process lives means only its
+/// process tree is left - a Stop hook's waiter holding it open. None where the file is empty or unreadable.
+pub(crate) fn ran_out(line: &Value) -> Option<f64> {
+    let out = line[LOG].as_str()?;
+    let size = std::fs::metadata(out).ok()?.len();
+    (size > 0).then(|| written(out))?
 }
 
 /// The commit time of what batch `b`'s fix-up ref holds, where it holds a commit other than its `fixup` line's base.
