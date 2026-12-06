@@ -414,6 +414,13 @@ pub fn ask_close_check(owed: CloseOwed) {
     let _ = CLOSE_OWED.set(owed);
 }
 
+/// The close check this process was handed, if any: the feature-approval guard's reading at a revision asks it in the gate's process
+/// and the gate's launcher in the guard's (477 T10).
+#[must_use]
+pub fn close_check() -> Option<CloseOwed> {
+    CLOSE_OWED.get().copied()
+}
+
 /// What `d` owes its close check, said as the state's why (`owes 3 implementation-check entries (...)`), or `None` where it passes or
 /// no check was handed in. A check that raises closes nothing: its last line is the why.
 fn owes(d: &Path) -> Option<String> {

@@ -7,9 +7,10 @@
 //! Plan T025's decisions: (a) the staging check in-process; (b) the push's check in-process too, a past revision read through git; (c) the library stays for its
 //! other importers until T051.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
-use std::sync::LazyLock;
+use std::sync::{LazyLock, Mutex};
+use std::time::Duration;
 
 use fancy_regex::Regex;
 
@@ -21,7 +22,7 @@ use crate::tree::realpath;
 // the status line, the closing words and the task box are `make speckit-todo`'s, one copy (feature 449 T118)
 use crate::speckit::{gm_box_open, BOX, CLOSING, STATUS};
 use crate::state::field;
-use crate::tool::{ask, Said};
+use crate::tool::{ask, ask_gate_within, Said};
 use crate::transcript::norm;
 
 /// The guard.
@@ -225,6 +226,42 @@ pub struct AtRev {
     pub status_closed: bool,
 }
 
+/// The close checks asked in this process, by tree and feature directory: a push's base and HEAD, and the glyph clock's walk over a
+/// feature's revisions, ask the same one.
+static CLOSE_ASKED: LazyLock<Mutex<BTreeMap<(String, String), bool>>> =
+    LazyLock::new(|| Mutex::new(BTreeMap::new()));
+
+/// Does `specs/<dir>` of the tree `top` owe its close check, which the state rule asks of a feature whose only open box is the GM
+/// review (477 T07)? Asked of the tree as it stands, not at the revision read: the implementation check reads the working tree and
+/// its history, so no revision can answer it, and the guard and `make speckit-todo` then agree on the feature's state (477 T10).
+/// In the gate's process the check it handed in (`speckit::close_check`); in the guard's, the tree's gate launcher's
+/// `close-check --reasons-json`. Only an empty list passes: a check that raised or never answered owes, as the state rule reads one.
+fn close_owed(top: &str, dir: &str) -> bool {
+    let key = (top.to_owned(), dir.to_owned());
+    if let Some(owed) = CLOSE_ASKED.lock().ok().and_then(|m| m.get(&key).copied()) {
+        return owed;
+    }
+    let owed = owes_close(top, dir, crate::speckit::close_check());
+    if let Ok(mut m) = CLOSE_ASKED.lock() {
+        m.insert(key, owed);
+    }
+    owed
+}
+
+/// [`close_owed`]'s answer, unkept: `handed` the check the process was handed, else the tree's gate launcher.
+fn owes_close(top: &str, dir: &str, handed: Option<crate::speckit::CloseOwed>) -> bool {
+    let root = Path::new(top);
+    if let Some(check) = handed {
+        return !matches!(check(&root.join("specs").join(dir)), Ok(r) if r.is_empty());
+    }
+    let script = root.join("scripts/gates/l7r-gate.sh");
+    let d = format!("specs/{dir}");
+    let args = ["close-check", "--reasons-json", d.as_str(), "specs"];
+    // waited on as long as the gate-write guard's tree check (451 T500)
+    let said = ask_gate_within(root, &script, &args, Duration::from_secs(20));
+    !(said.ok() && serde_json::from_str::<Vec<String>>(&said.out).is_ok_and(|r| r.is_empty()))
+}
+
 /// `specs/<dir>` at `rev` in the repository `top`, or None where it did not exist.
 #[must_use]
 pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
@@ -263,11 +300,12 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
         .lines()
         .filter(|l| !l.trim().is_empty() && !l.contains("\"reviewed\""))
         .count();
-    // `make speckit-todo`'s rule: the GM's box the one open and no row of his to review closes it too (477 T04)
+    // `make speckit-todo`'s rule: the GM's box the one open and no row of his to review closes it too (477 T04), where its close check
+    // passes (477 T07, T10)
     let last = total > 0 && ticked + 1 == total;
     let state = if status_closed
         || (total > 0 && ticked == total)
-        || (last && gm_box_open(&tasks) && open_rows == 0)
+        || (last && gm_box_open(&tasks) && open_rows == 0 && !close_owed(top, dir))
     {
         "closed"
     } else if last && open_rows > 0 {

@@ -344,6 +344,7 @@ fn a_feature_one_gm_box_from_done_stays_settled() {
 #[test]
 fn a_feature_whose_one_open_box_is_the_gm_review_closes_as_its_rows_are_reviewed() {
     let (_dir, at, tr) = repo("gm-box");
+    launcher(&at); // its close check passes (477 T10)
     spec(&at, "305-pending", "**Status**: Filed\n");
     std::fs::write(
         format!("{at}/specs/305-pending/tasks.md"),
@@ -440,4 +441,75 @@ fn a_feature_whose_ticked_tasks_were_archived_reads_as_it_did() {
         super::at_rev(&at, "HEAD", "376-older").unwrap().state,
         "closed"
     );
+}
+
+/// A stand-in for the tree's gate launcher (477 T10): its `close-check --reasons-json specs/<dir> specs` owes one entry where the
+/// feature's `close-owed` file is there, and nothing where it is not - the same fixture `speckit`'s tests hand the state rule as the
+/// gate's close check, so a feature reads alike whichever this test process asks.
+fn launcher(at: &str) {
+    let d = format!("{at}/scripts/gates");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(
+        format!("{d}/l7r-gate.sh"),
+        "[ \"$1 $2 $4\" = 'close-check --reasons-json specs' ] || exit 2\n\
+         if [ -s \"$3/close-owed\" ]; then echo '[\"owed\"]'; else echo '[]'; fi\n",
+    )
+    .unwrap();
+}
+
+/// 477 T10: a feature whose only open box is the GM review reads closed only when its close check passes, as `make speckit-todo`
+/// reads it (477 T07): one that owes it reads open, so a task added to it (385 and 413, owing implementation-check entries) reopens
+/// nothing, while one whose check passes is still refused as reopened.
+#[test]
+fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_nothing() {
+    let (_dir, at, tr) = repo("gm-owes");
+    launcher(&at);
+    for f in ["385-owes", "386-passes"] {
+        spec(&at, f, "**Status**: In progress\n");
+        std::fs::write(
+            format!("{at}/specs/{f}/tasks.md"),
+            "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=385)\n",
+        )
+        .unwrap();
+    }
+    std::fs::write(format!("{at}/specs/385-owes/close-owed"), "385 owes one\n").unwrap();
+    git(&at, &["add", "."]);
+    git(&at, &["commit", "-q", "-m", "base"]);
+    git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let state = |dir: &str| super::at_rev(&at, "HEAD", dir).unwrap().state;
+    assert_eq!((state("385-owes"), state("386-passes")), ("open", "closed"));
+    for f in ["385-owes", "386-passes"] {
+        std::fs::write(
+            format!("{at}/specs/{f}/tasks.md"),
+            "- [x] T01 a\n- [ ] T02 new\n- [ ] GM review (make gm-reviewed F=385)\n",
+        )
+        .unwrap();
+    }
+    commit(&at, "a task added to each");
+    let got = run_push(&at, &tr);
+    assert!(refused(&got, "386-passes/spec.md: closed before"));
+    assert!(matches!(&got[..], [Answer::Refuse(t)] if !t.contains("385-owes")));
+}
+
+/// 477 T10: the close check asked by the check the process was handed, else by the tree's launcher - only an empty list passes; a
+/// raise, a launcher that fails or answers no list, owes.
+#[test]
+fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_passes() {
+    let (_dir, at, _tr) = repo("close-ask");
+    let ask = |dir: &str, handed| super::owes_close(&at, dir, handed);
+    assert!(ask("376-older", None));
+    launcher(&at);
+    std::fs::write(format!("{at}/specs/376-older/close-owed"), "owed\n").unwrap();
+    assert!(ask("376-older", None));
+    assert!(!ask("377-new", None));
+    let passes: crate::speckit::CloseOwed = |_| Ok(Vec::new());
+    let owes: crate::speckit::CloseOwed = |_| Ok(vec!["owed".to_owned()]);
+    let raises: crate::speckit::CloseOwed = |_| Err("raised".to_owned());
+    assert!(!ask("376-older", Some(passes)));
+    assert!(ask("377-new", Some(owes)));
+    assert!(ask("377-new", Some(raises)));
+    // kept for the process: the launcher's answer for the tree and directory is asked once
+    assert!(super::close_owed(&at, "376-older"));
+    std::fs::remove_file(format!("{at}/specs/376-older/close-owed")).unwrap();
+    assert!(super::close_owed(&at, "376-older"));
 }
