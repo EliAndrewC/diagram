@@ -84,8 +84,8 @@ impl World {
 }
 
 /// 468 T165 (the GM, 2026-12-05, his fifty-fourth message and follow-up; a trial): a batch review's `edge` finding is CARRIED as a
-/// task tied to its commit when the reply is recorded - filed under its change's feature (468's and 470's into 477, 477 T02) and
-/// deferred to that task - so it holds nothing and gets no fix-up; a `prose` one (held back by the trial's guard, review f239) and a `scope` one beside it stay the
+/// task tied to its commit when the reply is recorded - filed under its change's feature and deferred to that task - so it holds
+/// nothing and gets no fix-up; a `prose` one (held back by the trial's guard, review f239) and a `scope` one beside it stay the
 /// batch's red, fix-in-place.
 #[test]
 fn a_batch_review_s_edge_findings_are_carried_as_tasks_and_prose_and_scope_hold_the_batch() {
@@ -108,10 +108,10 @@ fn a_batch_review_s_edge_findings_are_carried_as_tasks_and_prose_and_scope_hold_
         "{said}"
     );
     assert!(said.contains("carried (edge, 468 T165): f1"), "{said}");
-    assert!(said.contains("  carried: f1 filed as 477 T9\n"), "{said}");
+    assert!(said.contains("  carried: f1 filed as 468 T9\n"), "{said}");
     assert!(!said.contains("folded"), "{said}");
     assert_eq!(asked.len(), 1, "{asked:?}");
-    assert_eq!(asked[0].0, "477");
+    assert_eq!(asked[0].0, "468");
     let tied = asked[0]
         .1
         .contains(&format!("finding f1 (edge, on {}, 468 T01;", &w.a[..10]));
@@ -140,7 +140,7 @@ fn an_edge_finding_alone_is_green_at_once_and_a_refused_filing_stays_red() {
         said.contains("1 finding(s), f1 - each carried, the review green (468 T165: edge is"),
         "{said}"
     );
-    assert!(said.contains("  carried: f1 filed as 477 T9\n"), "{said}");
+    assert!(said.contains("  carried: f1 filed as 470 T9\n"), "{said}");
     assert_eq!(w.state("lane-2").code, 0);
     let (said, code, asked) = w.record(
         "lane-4",
@@ -165,7 +165,7 @@ fn an_edge_finding_alone_is_green_at_once_and_a_refused_filing_stays_red() {
     assert_eq!(code, 1, "{said}");
     assert!(
         said.contains(
-            "  carried: f3 NOT filed (task-add: refused) - file it by hand: make task-add F=477"
+            "  carried: f3 NOT filed (task-add: refused) - file it by hand: make task-add F=468"
         ),
         "{said}"
     );

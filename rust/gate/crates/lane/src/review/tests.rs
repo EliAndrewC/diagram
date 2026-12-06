@@ -793,13 +793,13 @@ fn a_finding_the_fix_up_deferred_to_a_filed_task_stays_answered_when_the_fix_up_
     )
     .unwrap();
     assert_eq!(code, 0, "{said}");
-    assert!(said.contains("  carried: f2 filed as 477 T116\n"), "{said}");
+    assert!(said.contains("  carried: f2 filed as 468 T116\n"), "{said}");
     let log = tier_review::read(common);
     let deferred: Vec<_> = log.iter().filter(|l| l["event"] == "deferred").collect();
     assert_eq!(deferred.len(), 1, "{log:?}");
     assert_eq!(
         (&deferred[0]["id"], &deferred[0]["task"]),
-        (&json!("f2"), &json!("477 T116"))
+        (&json!("f2"), &json!("468 T116"))
     );
     tier_review::void(common, "v", "lane-125", "48c4a2da2d").unwrap();
     let units = tier_review::state(&tier_review::read(common), "lane-125").units();
@@ -833,7 +833,7 @@ fn a_deferral_the_log_cannot_take_is_said() {
     let (said, code) =
         super::fixed((common, common), "u", "lane-1", "fff999", &check, &file).unwrap();
     assert_eq!(code, 1, "{said}");
-    let both = "  carried: f1 filed as 477 T9\n  deferred: f1 NOT recorded - tier review: ";
+    let both = "  carried: f1 filed as 468 T9\n  deferred: f1 NOT recorded - tier review: ";
     assert!(said.contains(both), "{said}");
 }
 
@@ -880,7 +880,7 @@ fn a_fix_up_check_s_trivial_findings_are_folded_into_the_next_fix_up_and_a_real_
     let f3 = "  folded: f3 (trivial: `prose`) into the next fix-up's list to mend - no task (468 T152)\n";
     assert!(said.contains(f3), "{said}");
     assert!(said.contains("  folded: f2 (trivial: "), "{said}");
-    assert!(said.contains("  carried: f4 filed as 477 T200\n"), "{said}");
+    assert!(said.contains("  carried: f4 filed as 468 T200\n"), "{said}");
     let asked = asked.into_inner();
     assert_eq!(asked.len(), 1, "{asked:?}");
     let scope = asked[0].1.contains("own finding f4 (scope, stops: no");
