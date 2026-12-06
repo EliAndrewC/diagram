@@ -60,6 +60,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T244 a fix-up hand-in's refusal for appended reds names a tier review finding by its unit alone (review f<n> <class>), not its text: since 468 T228 a builder at work learns of an appended finding only there, where T100's restart handed it the finding whole in its Mend list (rust/gate/crates/land/src/land/hand_in/fixup/later.rs held; rust/gate/crates/lane/src/dispatch/builder.rs mend_folding)
       research: rendering
+- [ ] T245 [bugfix] the clone-sync hook's automatic sync-in leaves the coordinator's tree mid-merge on a conflict: twice on 2026-12-05 (stamp.rs ~20:00Z, prewarm.rs ~01:25Z) its merge of main into /diagram/.worktrees/coordinator stopped on the same main-vs-develop conflict promotion's integrate repair was already resolving, and left MERGE_HEAD and conflicted files for the coordinator to abort by hand (git merge --abort under CARRY_HERE_OK); the hook must abort its own merge when it does not finish - the tree left as it was, one line saying which files stopped it and that the repair owns the conflict - never leave a half merge; red-first on a sync-in whose merge conflicts
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
