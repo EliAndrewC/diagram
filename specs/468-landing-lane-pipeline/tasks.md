@@ -48,6 +48,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T247 [blocking] [bugfix] deadlock: a red develop's own repair cannot get a tree while origin/main does not merge onto develop: at 2026-12-06 ~01:30Z check-1313 found develop 4c7b99f06a red alone (468 T241's test a_pre_warm_s_log_still_written_by_an_earlier_run_is_set_aside_whole) and filed repair r266, but every handout - r266's included - is refused ('origin/main could not be merged onto develop's tip ... prewarm.rs') because main's lane-220 fix-up conflicts with develop, and develop cannot move until r266 is fixed; a repair of develop's own red (and a take-main repair) must be handed a tree at staging's tip, where repair r265 already merged main, or the handout must fall back to develop alone without merging main; red-first on that state
       research: rendering
+- [ ] T246 [bugfix] builder_tree::tests::prewarm_idle's a_pre_warm_s_log_still_written_by_an_earlier_run_is_set_aside_whole fails 3 of 3 alone and 1 of 2 in the crate on 2026-12-05 ~21:10Z (noted(&b1, 2) reads 3 marker lines: an extra pre-warm, likely the first release's idle pre-warm started where the machine's memory left a compile's room), and one crate run left its TMPDIR entry l7r-gate-ci-task-pool-prewarm-log-*; the test reads the live memory state - pin it (rust/gate/crates/task/src/builder_tree/tests/prewarm_idle.rs:149, 468 T240/T241)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

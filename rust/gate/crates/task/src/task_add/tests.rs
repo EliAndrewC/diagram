@@ -871,6 +871,7 @@ fn the_entry_refuses_a_call_with_no_feature() {
 }
 
 mod benefit;
+mod closed;
 mod in_flight;
 mod regresses;
 mod released;

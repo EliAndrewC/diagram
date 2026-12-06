@@ -698,6 +698,7 @@ mod benefit;
 mod bugfix_rank;
 // GUARD_EDIT_OK: feature 461 T225 - the handout names a bundle of small related tasks
 mod bundle;
+mod closed;
 // GUARD_EDIT_OK: feature 470 T27 - an unlisted task and a READY entry held back by a held tree's paths
 mod held;
 // GUARD_EDIT_OK: feature 463 T77 - the ranking in the develop branch layout reads the pool's held trees from the common directory

@@ -1,0 +1,68 @@
+//! 470 T153: an open box of a feature its spec's Status closes is reached by no walk - 467 T60 [bugfix] and T61 (`Done 2026-12-04`)
+//! and 464 T179 and T180 (`Done 2026-12-01`) sat unnamed on 2026-12-05 - so [`policy_closed::passed`] names each, the newest feature first,
+//! less those the ranking already names: passed over, held by a tree or on a queue line.
+
+use super::*;
+use crate::builder_queue::policy::closed as policy_closed;
+
+fn feature(clone: &Path, name: &str, status: &str) {
+    put(
+        &clone.join(format!("specs/{name}/spec.md")),
+        &format!(
+            "# A feature\n\n**Status**: {status}\n\n## Review history\n\n- round 1: FAITHFUL.\n"
+        ),
+    );
+    put(
+        &clone.join(format!("specs/{name}/tasks.md")),
+        "- [x] T1 landed\n- [ ] T2 [bugfix] filed after the close\n- [ ] T3 on its queue\n- [ ] T4 held\n- [ ] T5 named\n- [ ] GM review (make gm-reviewed)\n",
+    );
+}
+
+#[test]
+fn an_open_box_of_a_closed_feature_is_named_passed_over() {
+    let (_dir, clone) = world("closed", "");
+    answered(&clone);
+    feature(
+        &clone,
+        "9131-done",
+        "Done 2026-12-04 - every task ticked or moved",
+    );
+    feature(&clone, "9132-gone", "Superseded by 9133");
+    feature(&clone, "9133-open", "Open");
+    put(
+        &clone.join("specs/9131-done/queue.txt"),
+        "T3 fix crates=- files=-\n",
+    );
+    let mut r = ranked(&clone, "");
+    // 9131 T2 [bugfix]: no walk offered it - the defect itself; its queue's line T3 is its board's, offered there
+    let offered: Vec<String> = r.work.iter().map(|w| w.work.name()).collect();
+    assert!(
+        !offered.contains(&"9131 T2".to_owned()) && offered.contains(&"9131 T3".to_owned()),
+        "{offered:?}"
+    );
+    r.held.push(Tree {
+        tree: clone.join("t"),
+        feature: "9131".to_owned(),
+        tasks: vec!["T4".to_owned()],
+        since: String::new(),
+    });
+    r.passed.push(Passed {
+        name: "9131 T5".to_owned(),
+        why: "named already".to_owned(),
+    });
+    let names: Vec<String> = policy_closed::passed(&clone, &r)
+        .into_iter()
+        .map(|p| p.name)
+        .collect();
+    assert_eq!(
+        names,
+        ["9132 T2", "9132 T3", "9132 T4", "9132 T5", "9131 T2"]
+    );
+    assert!(policy_closed::passed(&clone, &r)
+        .iter()
+        .all(|p| p.why == policy_closed::WHY));
+    assert!(crate::speckit::closed_text(
+        "**Status**: Withdrawn 2026-10-28"
+    ));
+    assert!(!crate::speckit::closed_text("**Status**: Open"));
+}

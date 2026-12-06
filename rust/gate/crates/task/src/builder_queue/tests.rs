@@ -128,6 +128,25 @@ fn with_no_pick_the_open_tasks_passed_over_are_said_by_reason() {
     );
     let said = ask("builder-next", &["9001"], &root).stdout;
     assert!(said.contains("builder-next: no pick - no queue has a READY entry free (each queue's line above), no lane repair is ready, and 1 open task(s) passed over, by reason:\n  1 passed over - overlaps 9001 T01's held tree at rust/guard: 9002 T1\n"), "{said}");
+    // 470 T153: an open box of a feature its spec's Status closes is named too - 467 T60 and T61 and 464 T179 and T180 (Done) sat
+    // unnamed on 2026-12-05, the newest feature first
+    for (name, status) in [
+        ("9003-z", "Done 2026-12-04"),
+        ("9004-w", "Withdrawn - the GM's word"),
+    ] {
+        put(
+            &root,
+            &format!("specs/{name}/spec.md"),
+            &format!("# Z\n\n**Status**: {status}\n\n## Review history\n\n- round 1: FAITHFUL.\n"),
+        );
+        put(&root, &format!("specs/{name}/tasks.md"), "- [x] T1 landed\n- [ ] T2 [bugfix] filed after the close\n- [ ] GM review (make gm-reviewed F=9003)\n");
+    }
+    let said = ask("builder-next", &["9001"], &root).stdout;
+    assert!(
+        said.contains("and 3 open task(s) passed over, by reason:\n"),
+        "{said}"
+    );
+    assert!(said.contains("  2 passed over - its feature's spec Status closes it (Done, Superseded by or Withdrawn), so no walk offers it: reopen the Status (a spec amendment), or tick, withdraw or move the box: 9004 T2, 9003 T2\n"), "{said}");
 }
 
 #[test]

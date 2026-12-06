@@ -65,7 +65,8 @@ pub mod benefit;
 pub mod stopped;
 // GUARD_EDIT_OK: feature 461 T225 - the handout's bundle of small related unlisted tasks
 pub mod bundle;
-// GUARD_EDIT_OK: feature 470 T27 - work checked against every held tree by the paths its line names
+pub mod closed; // GUARD_EDIT_OK: feature 470 T153 - open boxes of closed features, named passed over
+                // GUARD_EDIT_OK: feature 470 T27 - work checked against every held tree by the paths its line names
 pub mod held;
 // GUARD_EDIT_OK: feature 470 T68 - the work passed over with why, and the sizing's set-aside beside it
 pub mod passed;

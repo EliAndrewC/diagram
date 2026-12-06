@@ -454,6 +454,13 @@ pub fn closed_by_status(d: &Path) -> Result<bool, String> {
     Ok(closes(&status_of(&read_text(&spec)?)))
 }
 
+// GUARD_EDIT_OK: feature 470 T153 - the status line's closing word asked of spec text already read
+/// Does the spec text `text`'s `**Status**:` line open with one of [`CLOSING`]? [`closed_by_status`] over text already read (470 T153).
+#[must_use]
+pub fn closed_text(text: &str) -> bool {
+    closes(&status_of(text))
+}
+
 /// Python's `str()` of a JSON value, and whether it is truthy.
 fn py_str(v: &Value) -> (String, bool) {
     match v {
