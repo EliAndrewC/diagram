@@ -1322,6 +1322,26 @@ A later session reopening one starts from its task's record and its results file
       median lead it would leave a 54 s build to the builder.
     - The reading as a `measure` subcommand, done by hand twice: **468 T277**.
 
+### 2026-12-07
+
+- `dev/measurements/2026-12-07/477-t102-md-reads/` - 477 T102: the `.md` files read most over 2026-11-30 to 2026-12-07 15:00Z
+  (the GM's token-budget ask), read from 2,792 `-diagram*` transcripts. A read is a Read, a Grep, a Bash print, `make
+  plan-section`, or a folder `CLAUDE.md` attached as a `nested_memory`. In all, `.md` reads came to 35.43M entry tokens.
+  - **The cost is the folder indexes:** folder `CLAUDE.md` files took 17.88M of the 35.43M.
+    - `rust/gate/CLAUDE.md` alone took 14.24M (40%). It is 115,765 bytes, up from 62,264 on 2026-11-28, and was attached whole
+      to 654 transcripts, almost all builders.
+    - `rust/guard/CLAUDE.md` took 2.70M.
+  - **`docs/guards.md` (481's) is not the cost:** 58,923 line-matched tokens, mostly greps.
+  - **Filed:**
+    - Split `rust/gate/CLAUDE.md` per crate: **477 T110**. It would save 78.3%, about 14.8M tokens a week (500 of the 654
+      transcripts touched one crate).
+    - Split `rust/guard/CLAUDE.md`, after 481 FR-009: **477 T111**.
+    - Trim `scripts/container/builder/common.md`: **477 T112**. It has 3.36M entry tokens over 877 builder reads, about 219k a
+      week for each 1,000 bytes cut.
+  - **Not filed:** the plan-section route, the generated review and check bundles (each read once by its reviewer) and the
+    grepped large docs.
+  - The threshold is over 20,000 bytes and 1M entry tokens in a week, a GUESS.
+
 ## Round two runs unattended under fixed stop rules (the GM, 2026-12-03)
 
 The GM, leaving for work, asked whether to run round two, 470 T59 and the rest without him looking, or wait ("I don't want to waste my token budget on running in circles"). ADOPTED, his words: "please proceed with your proposal". Round two (12 small process tasks) passes on: at least 10 of 12 on main through the lane, a task closed as a duplicate not counting against it ("we shouldn't penalize ourselves if some of them turn out to be duplicates"); under 1 task filed per 2 closed (his bar); at most 2 session hand steps; develop to main median under 60 min (the three others the session's, GUESS). 470 T59 runs either way in one build; the rest (468 T95, T125; 472 T11, T25, T35; 474 T51) only on a pass. Everything stops with a report on filed/closed of 0.5 or more over the last 10 closes, the lane stuck an hour with no fix in hand, the weekly soft cap, or the round arbiter called twice on one subject. DECLINED: waiting for his review of round two (a day's idle pool; the stop rules bound the cost). Owed #144.

@@ -1,0 +1,5 @@
+rust/gate/CLAUDE.md now 115765 bytes: index text 11651, crate rows 104114 over 28 crates
+transcripts that got it attached: 654
+crates touched per transcript (count: transcripts): {0: 59, 1: 500, 2: 80, 3: 13, 4: 1, 10: 1}
+attached at today's size: 75710310 bytes (~18927577 tokens)
+per-crate split would attach: 16447465 bytes (~4111866 tokens); saved 78.3%

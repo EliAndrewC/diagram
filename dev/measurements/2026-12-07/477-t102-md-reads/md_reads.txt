@@ -1,0 +1,144 @@
+window 2026-11-30T00:00:00Z .. 2026-12-07T15:00:00Z; transcripts scanned 2792; .md read events 21253; distinct files 2418
+all .md reads: entry tokens 35425978; carried token-calls 1200291208
+
+RANK by entry tokens, files now over 20 KB (20,480 bytes) or with one read over 20 KB:
+rank | file | size now (bytes) | reads | transcripts | entry tokens | whole-output tokens | carried token-calls | max one read (bytes) | by agent type (reads/entry tokens) | by tool
+1 | rust/gate/CLAUDE.md | 115765 | 955 | 683 | 14244489 | 14343638 | 382134140 | 115765 | builder 426/6340k, builder(general-purpose) 400/5601k, builder(headless) 101/1820k, spec-amend 11/248k, spec-fidelity 11/107k, session 2/51k | nested_memory 654, Bash 293, Read 8
+2 | rust/guard/CLAUDE.md | 32840 | 535 | 443 | 2704168 | 2744026 | 173926275 | 32840 | builder(general-purpose) 305/1432k, builder 173/935k, builder(headless) 39/268k, session 5/26k, spec-fidelity 5/11k, spec-amend 4/11k | nested_memory 434, Bash 97, Read 4
+3 | <plan.md via plan-section> | - | 1528 | 958 | 2274701 | 2274701 | 89425201 | 29962 | builder(general-purpose) 782/1658k, builder 726/606k, session 10/1k, spec-amend 8/6k, builder(headless) 1/2k, builder(fork) 1/0k | Bash 1528
+4 | scripts/container/builder-brief.md | 17980 | 506 | 360 | 400997 | 866080 | 18247458 | 28912 | builder(general-purpose) 480/398k, builder 18/2k, spec-fidelity 4/0k, builder(headless) 2/0k, session 1/0k, spec-amend 1/0k | Bash 502, Read 4
+5 | specs/463-develop-branch-layout/plan.md | 103278 | 307 | 97 | 183762 | 250658 | 12447043 | 77154 | spec-amend 133/56k, builder(general-purpose) 94/57k, spec-fidelity 40/63k, session 23/1k, builder 6/2k, spec-fidelity-verify 5/3k | Bash 272, Read 35
+6 | specs/479-process-idents/plan.md | 82832 | 163 | 39 | 161674 | 205679 | 3601442 | 67705 | spec-amend 107/73k, builder 28/18k, spec-fidelity 17/70k, session 7/0k, spec-fidelity-verify 2/0k, spec-cycle 1/0k | Bash 139, Read 24
+7 | specs/463-develop-branch-layout/migration.md | 68107 | 273 | 103 | 125243 | 195308 | 6019530 | 18324 | builder(general-purpose) 181/78k, builder 50/37k, session 13/1k, spec-fidelity 12/2k, spec-amend 10/3k, general-purpose 5/3k | Bash 264, Read 9
+8 | docs/process-decisions.md | 156251 | 441 | 153 | 118351 | 242235 | 17447277 | 14469 | builder(general-purpose) 141/34k, builder 107/43k, session 78/6k, spec-fidelity 42/8k, builder(headless) 25/5k, escalation-check 18/5k | Bash 429, Read 12
+9 | .git/l7r-lane/reviews/lane-221.md | 423734 | 15 | 2 | 115614 | 115712 | 1625526 | 58896 | spec-fidelity 14/116k, session 1/0k | Read 13, Bash 2
+10 | plan.md | - | 298 | 123 | 101870 | 101870 | 5961582 | 29675 | builder(general-purpose) 120/16k, spec-amend 74/27k, spec-fidelity 34/39k, session 29/1k, builder 20/4k, spec-fidelity-verify 11/13k | Bash 298
+11 | .git/l7r-lane/reviews/lane-261.md | 357057 | 14 | 2 | 97793 | 98148 | 2497282 | 49957 | spec-fidelity 13/98k, session 1/0k | Read 11, Bash 3
+12 | research/CLAUDE.md | 24557 | 53 | 24 | 94464 | 94856 | 8694742 | 24557 | session 30/84k, builder(general-purpose) 15/10k, builder 5/0k, spec-fidelity 3/0k | Bash 43, nested_memory 10
+13 | /tmp/l7r-check/guard-messages/MANIFEST.md | 9956 | 117 | 96 | 92733 | 100843 | 443778 | 33589 | message-check 78/91k, builder 15/1k, builder(general-purpose) 11/1k, session 8/0k, builder(fork) 3/0k, builder(message-check) 1/0k | Read 79, Bash 38
+14 | .git/l7r-lane/reviews/lane-224.md | 401917 | 21 | 1 | 92719 | 92730 | 1864830 | 55257 | spec-fidelity 21/93k | Read 19, Bash 2
+15 | specs/479-process-idents/spec.md | 48210 | 143 | 52 | 91816 | 126502 | 1896940 | 37727 | spec-amend 97/46k, builder 19/12k, spec-fidelity 11/30k, session 6/0k, spec-cycle 4/1k, spec-fidelity-verify 3/3k | Bash 129, Read 14
+16 | .git/l7r-lane/reviews/lane-265.md | 334588 | 15 | 2 | 89100 | 89188 | 1738172 | 45544 | spec-fidelity 14/89k, session 1/0k | Read 13, Bash 2
+17 | spec.md | - | 136 | 79 | 79162 | 79162 | 3971745 | 24911 | builder(general-purpose) 38/6k, spec-amend 32/11k, round-arbiter 20/33k, spec-fidelity 17/18k, builder 10/3k, session 9/1k | Bash 136
+18 | .git/l7r-lane/reviews/lane-256.md | 274264 | 13 | 2 | 75871 | 76030 | 1186390 | 44234 | spec-fidelity 12/76k, session 1/0k | Read 11, Bash 2
+19 | /tmp/l7r-check/claims-owed/MANIFEST.md | 75163 | 18 | 5 | 75660 | 78158 | 2845025 | 55998 | impl-drift 15/75k, session 3/1k | Read 12, Bash 3, Grep 3
+20 | specs/479-process-idents/request.md | 26123 | 75 | 42 | 74296 | 80179 | 1402024 | 25868 | spec-amend 30/38k, spec-cycle 16/7k, spec-fidelity 12/26k, builder 7/0k, session 5/0k, spec-fidelity-verify 3/4k | Bash 68, Read 7
+21 | specs/463-develop-branch-layout/tasks.md | 39826 | 360 | 123 | 73109 | 281494 | 2001083 | 52980 | builder(general-purpose) 131/13k, session 75/0k, spec-amend 72/8k, builder 44/22k, spec-fidelity 18/27k, builder(headless) 8/1k | Bash 345, Read 15
+22 | .git/l7r-lane/reviews/lane-170.md | 303603 | 21 | 2 | 72793 | 76720 | 796109 | 38993 | spec-fidelity 20/73k, session 1/0k | Bash 13, Read 8
+23 | docs/worktrees.md | 57111 | 96 | 32 | 68734 | 89837 | 2314759 | 24507 | builder 78/64k, session 11/1k, spec-fidelity 5/3k, builder(headless) 1/0k, spec-amend 1/1k | Bash 95, Read 1
+24 | .git/l7r-lane/reviews/lane-250.md | 253366 | 12 | 1 | 68511 | 68510 | 1738285 | 55410 | spec-fidelity 12/69k | Read 11, Bash 1
+25 | .git/l7r-lane/reviews/lane-196.md | 259731 | 11 | 1 | 68481 | 68481 | 789223 | 60599 | spec-fidelity 11/68k | Read 10, Bash 1
+26 | .git/l7r-lane/reviews/lane-226.md | 237542 | 10 | 2 | 66014 | 66169 | 365356 | 45194 | spec-fidelity 9/66k, session 1/0k | Read 8, Bash 2
+27 | .git/l7r-lane/reviews/lane-255.md | 240956 | 10 | 1 | 65588 | 65588 | 708104 | 57824 | spec-fidelity 10/66k | Read 9, Bash 1
+28 | .git/l7r-lane/reviews/lane-225.md | 220264 | 13 | 2 | 62308 | 63567 | 683800 | 54712 | spec-fidelity 12/62k, session 1/0k | Bash 8, Read 5
+29 | .git/l7r-lane/reviews/lane-220.md | 224575 | 7 | 1 | 61275 | 61282 | 372073 | 59844 | spec-fidelity 7/61k | Read 6, Bash 1
+30 | docs/guards.md | 202276 | 206 | 79 | 58923 | 146496 | 1894912 | 49392 | builder(general-purpose) 116/42k, builder 51/11k, spec-amend 12/4k, spec-fidelity 10/1k, session 6/0k, escalation-check 5/0k | Bash 203, Read 3
+31 | docs/measurement.md | 51438 | 139 | 25 | 58616 | 97011 | 1562027 | 19835 | measure-reader 65/43k, builder 64/15k, spec-amend 5/0k, builder(headless) 4/0k, round-arbiter 1/0k | Bash 116, Read 23
+32 | .git/l7r-lane/reviews/lane-123.md | 209128 | 6 | 1 | 58463 | 58507 | 1120018 | 55089 | spec-fidelity 6/58k | Read 5, Bash 1
+33 | .git/l7r-lane/reviews/lane-219.md | 206062 | 10 | 2 | 56009 | 56270 | 553392 | 44347 | spec-fidelity 9/56k, session 1/0k | Read 7, Bash 3
+34 | .git/l7r-lane/reviews/lane-142.md | 209739 | 10 | 1 | 55835 | 55876 | 874029 | 46069 | spec-fidelity 10/56k | Read 9, Bash 1
+35 | specs/358-found-feature280-settlement-reviews-measured-fixed/plan.md | 40209 | 27 | 14 | 55478 | 59788 | 813230 | 39974 | spec-amend 12/31k, session 5/0k, spec-fidelity 5/19k, spec-fidelity-verify 3/0k, builder(general-purpose) 2/6k | Bash 19, Read 8
+36 | .git/l7r-lane/reviews/lane-174.md | 206216 | 8 | 2 | 53711 | 53799 | 727071 | 49952 | spec-fidelity 7/54k, session 1/0k | Read 6, Bash 2
+37 | /tmp/l7r-check/q-0359-quote-check/MANIFEST.md | 127206 | 10 | 3 | 52464 | 53040 | 1017727 | 54722 | quote-check 9/50k, session 1/3k | Read 9, Bash 1
+38 | .git/l7r-lane/reviews/lane-259.md | 191194 | 6 | 2 | 50711 | 50780 | 844600 | 61906 | spec-fidelity 5/51k, session 1/0k | Read 4, Bash 2
+39 | .git/l7r-lane/reviews/lane-73.md | 181744 | 7 | 1 | 48819 | 48823 | 402769 | 44932 | spec-fidelity 7/49k | Read 6, Bash 1
+40 | .git/l7r-lane/reviews/lane-217.md | 174147 | 9 | 1 | 48495 | 48494 | 1408218 | 46151 | spec-fidelity 9/48k | Read 7, Bash 2
+41 | .git/l7r-lane/reviews/lane-127.md | 232958 | 11 | 1 | 47766 | 48227 | 793798 | 43377 | spec-fidelity 11/48k | Read 6, Bash 5
+42 | /tmp/l7r-check/key-ng-1980-amoy-network-whole/MANIFEST.md | 80001 | 9 | 6 | 47248 | 48172 | 351904 | 47492 | source-reader 6/47k, session 3/0k | Read 6, Bash 3
+43 | .git/l7r-lane/reviews/lane-42.md | 195407 | 10 | 2 | 47042 | 47086 | 1588850 | 47895 | spec-fidelity 9/47k, tier-cycle 1/0k | Read 8, Bash 2
+44 | .git/l7r-lane/reviews/lane-153.md | 167187 | 6 | 2 | 45411 | 45787 | 619365 | 55895 | spec-fidelity 5/45k, session 1/0k | Read 4, Bash 2
+45 | /tmp/l7r-check/q-0359-record-format/MANIFEST.md | 117124 | 6 | 2 | 45264 | 45264 | 161759 | 55049 | record-format 6/45k | Read 6
+46 | .git/l7r-lane/reviews/lane-28.md | 165351 | 9 | 1 | 44540 | 44807 | 655948 | 43770 | spec-fidelity 9/45k | Read 6, Bash 3
+47 | .git/l7r-lane/reviews/lane-169.md | 160204 | 6 | 2 | 43899 | 44300 | 410202 | 54102 | spec-fidelity 5/44k, session 1/0k | Read 4, Bash 2
+48 | .git/l7r-lane/reviews/lane-242.md | 153494 | 4 | 1 | 42021 | 42524 | 461158 | 57907 | spec-fidelity 4/42k | Read 3, Bash 1
+49 | docs/process-idents.md | 29723 | 134 | 46 | 41895 | 71692 | 1353200 | 19398 | builder 98/35k, builder(headless) 13/2k, spec-amend 7/2k, measure-reader 6/1k, spec-fidelity 6/1k, session 2/1k | Bash 130, Read 4
+50 | .git/l7r-lane/reviews/lane-214.md | 152574 | 6 | 1 | 41706 | 41998 | 1594030 | 50373 | spec-fidelity 6/42k | Read 5, Bash 1
+51 | /tmp/l7r-check/claims--src-compound-ground-rs-open-ground-the-granary-s-cart-route/MANIFEST.md | 191112 | 6 | 2 | 41591 | 41978 | 316620 | 65107 | impl-drift 4/41k, session 2/0k | Read 3, Bash 2, Grep 1
+52 | .git/l7r-lane/reviews/lane-126.md | 270646 | 14 | 1 | 41542 | 45447 | 826241 | 20212 | spec-fidelity 14/42k | Bash 13, Read 1
+53 | .git/l7r-lane/reviews/lane-257.md | 152873 | 5 | 1 | 40901 | 40901 | 506027 | 51682 | spec-fidelity 5/41k | Read 5
+54 | .git/l7r-lane/reviews/lane-252.md | 204765 | 8 | 2 | 40461 | 40696 | 883539 | 48700 | spec-fidelity 7/40k, session 1/0k | Bash 4, Read 4
+55 | .git/l7r-lane/reviews/lane-74.md | 202215 | 9 | 1 | 40342 | 40405 | 1125184 | 58061 | spec-fidelity 9/40k | Read 7, Bash 2
+56 | .git/l7r-lane/reviews/lane-251.md | 148292 | 6 | 1 | 40210 | 41012 | 329677 | 48607 | spec-fidelity 6/40k | Read 5, Bash 1
+57 | .git/l7r-lane/reviews/lane-198.md | 146779 | 6 | 1 | 40000 | 40438 | 900421 | 45241 | spec-fidelity 6/40k | Read 5, Bash 1
+58 | .git/l7r-lane/reviews/lane-266.md | 149895 | 6 | 2 | 39736 | 39784 | 1218710 | 53181 | spec-fidelity 5/40k, session 1/0k | Read 4, Bash 2
+59 | .git/l7r-lane/reviews/lane-67.md | 147226 | 4 | 2 | 39456 | 39473 | 683106 | 59892 | spec-fidelity 3/39k, tier-cycle 1/0k | Read 3, Bash 1
+60 | /tmp/l7r-check/q-0359-translation-check/MANIFEST.md | 102846 | 5 | 2 | 38990 | 38990 | 74591 | 51038 | translation-check 5/39k | Read 5
+
+TOP 25 of all .md files by entry tokens (any size):
+rust/gate/CLAUDE.md | size 115765 | reads 955 | entry tokens 14244489 | carried 382134140
+scripts/container/builder/common.md | size 19510 | reads 877 | entry tokens 3362903 | carried 127521282
+rust/guard/CLAUDE.md | size 32840 | reads 535 | entry tokens 2704168 | carried 173926275
+<plan.md via plan-section> | size - | reads 1528 | entry tokens 2274701 | carried 89425201
+scripts/container/builder-report-format.md | size 5368 | reads 1526 | entry tokens 1676356 | carried 13100638
+l7r/diagram/CLAUDE.md | size 17393 | reads 140 | entry tokens 513500 | carried 13113382
+scripts/container/builder-brief.md | size 17980 | reads 506 | entry tokens 400997 | carried 18247458
+scripts/container/builder/fix.md | size 2256 | reads 629 | entry tokens 291183 | carried 11141549
+scripts/CLAUDE.md | size 6136 | reads 165 | entry tokens 194939 | carried 9126262
+specs/463-develop-branch-layout/plan.md | size 103278 | reads 307 | entry tokens 183762 | carried 12447043
+specs/479-process-idents/plan.md | size 82832 | reads 163 | entry tokens 161674 | carried 3601442
+specs/463-develop-branch-layout/migration.md | size 68107 | reads 273 | entry tokens 125243 | carried 6019530
+docs/process-decisions.md | size 156251 | reads 441 | entry tokens 118351 | carried 17447277
+.git/l7r-lane/reviews/lane-221.md | size 423734 | reads 15 | entry tokens 115614 | carried 1625526
+scripts/container/builder/fixup.md | size 4707 | reads 149 | entry tokens 105272 | carried 4822884
+plan.md | size - | reads 298 | entry tokens 101870 | carried 5961582
+tasks.md | size - | reads 452 | entry tokens 101437 | carried 9031327
+.git/l7r-lane/reviews/lane-261.md | size 357057 | reads 14 | entry tokens 97793 | carried 2497282
+research/CLAUDE.md | size 24557 | reads 53 | entry tokens 94464 | carried 8694742
+/tmp/l7r-check/guard-messages/MANIFEST.md | size 9956 | reads 117 | entry tokens 92733 | carried 443778
+.git/l7r-lane/reviews/lane-224.md | size 401917 | reads 21 | entry tokens 92719 | carried 1864830
+specs/479-process-idents/spec.md | size 48210 | reads 143 | entry tokens 91816 | carried 1896940
+.git/l7r-lane/reviews/lane-265.md | size 334588 | reads 15 | entry tokens 89100 | carried 1738172
+spec.md | size - | reads 136 | entry tokens 79162 | carried 3971745
+.git/l7r-lane/reviews/lane-256.md | size 274264 | reads 13 | entry tokens 75871 | carried 1186390
+
+CLASSES (generated bundles and per-feature files): class | files | reads | transcripts | entry tokens | carried
+lane tier-review bundles .git/l7r-lane/reviews/*.md | 419 | 1066 | 469 | 4165905 | 77241808
+check bundles /tmp/l7r-check/*/MANIFEST.md | 232 | 485 | 383 | 1895508 | 15265065
+specs/*/tasks.md | 84 | 2131 | 790 | 157798 | 4890066
+specs/*/plan.md read directly | 44 | 988 | 281 | 448949 | 23257213
+specs/*/spec.md | 59 | 648 | 228 | 276141 | 10586028
+specs/*/request.md | 39 | 315 | 154 | 152182 | 6241638
+folder CLAUDE.md files | 43 | 2380 | 1155 | 17878649 | 595852819
+scripts/container/**.md (builder rules) | 12 | 3786 | 1454 | 5873523 | 177676476
+
+BY DAY, the top 8 files: file | day: reads/entry tokens (k) ...
+rust/gate/CLAUDE.md | 11-30 78/1156k, 12-01 99/1402k, 12-02 145/1986k, 12-03 69/1084k, 12-04 39/553k, 12-05 156/2709k, 12-06 173/2828k, 12-07 196/2527k
+scripts/container/builder/common.md | 12-02 83/232k, 12-03 122/363k, 12-04 59/163k, 12-05 239/925k, 12-06 216/940k, 12-07 158/740k
+rust/guard/CLAUDE.md | 11-30 57/252k, 12-01 112/516k, 12-02 91/474k, 12-03 38/159k, 12-04 25/124k, 12-05 86/376k, 12-06 69/454k, 12-07 57/348k
+<plan.md via plan-section> | 11-30 83/112k, 12-01 275/540k, 12-02 322/851k, 12-03 80/119k, 12-04 26/36k, 12-05 234/236k, 12-06 332/204k, 12-07 176/176k
+scripts/container/builder-report-format.md | 11-30 183/136k, 12-01 292/269k, 12-02 287/327k, 12-03 122/143k, 12-04 50/56k, 12-05 221/261k, 12-06 208/271k, 12-07 163/213k
+l7r/diagram/CLAUDE.md | 11-30 11/43k, 12-01 23/78k, 12-02 27/101k, 12-03 10/35k, 12-04 7/26k, 12-05 20/53k, 12-06 22/96k, 12-07 20/83k
+scripts/container/builder-brief.md | 11-30 184/207k, 12-01 204/149k, 12-02 88/41k, 12-03 5/1k, 12-04 6/1k, 12-05 14/2k, 12-06 4/0k, 12-07 1/0k
+scripts/container/builder/fix.md | 12-02 44/9k, 12-03 85/29k, 12-04 36/13k, 12-05 171/78k, 12-06 177/98k, 12-07 116/65k
+
+BY AGENT TYPE (all .md reads): type | reads | entry tokens
+builder(general-purpose) | 7839 | 12028085
+builder | 5456 | 11895196
+spec-fidelity | 1471 | 4732750
+builder(headless) | 1073 | 3019010
+spec-amend | 1603 | 880882
+record-format | 40 | 413617
+session | 2451 | 377137
+quote-check | 47 | 366304
+source-reader | 100 | 354689
+translation-check | 33 | 308763
+general-purpose | 193 | 203821
+round-arbiter | 107 | 159282
+impl-drift | 24 | 157591
+message-check | 98 | 116772
+spec-fidelity-verify | 81 | 91361
+measure-reader | 127 | 67882
+source-applicability | 56 | 49070
+spec-cycle | 193 | 39888
+intro-check | 8 | 36048
+escalation-check | 115 | 35449
+modal-depiction | 2 | 29830
+modal-triage | 2 | 20918
+builder(fork) | 10 | 18794
+claims-triage | 1 | 6822
+builder(spec-fidelity-verify) | 14 | 5819
+glyph-check | 2 | 4326
+modal-form | 1 | 3626
+tier-cycle | 100 | 1645
+research-pass | 5 | 449
+builder(message-check) | 1 | 150
