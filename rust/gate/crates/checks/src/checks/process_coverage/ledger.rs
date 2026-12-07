@@ -140,7 +140,7 @@ pub(super) fn ruling_fault(
 }
 
 /// Whether `ident` is of D8's form: upper snake case, two words or more, at most 40 characters, no word all digits.
-pub(super) fn ident_form(ident: &str) -> bool {
+pub(in crate::checks) fn ident_form(ident: &str) -> bool {
     let words: Vec<&str> = ident.split('_').collect();
     ident.len() <= 40
         && words.len() >= 2
