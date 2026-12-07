@@ -1,0 +1,366 @@
+//! The calibration's figures from fixture records: a capped round by its ruling (never as an overturn, which no ruling's field
+//! says), a wording-only fix and a regression mark each counted to their reviewer (479 T13's fixtures), a pass read from its rows' classes, what the records cannot say printed as such, and the
+//! command line.
+
+use super::super::tests::{dir, put};
+use super::{cli, figures, read, report, wording, Figures, Reading};
+
+const HEAD: &str = "## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n";
+const COST: &str = "10 s | 1k in (0k cached) / 1k out |";
+
+fn row(date: &str, check: &str, subject: &str, finding: &str, class: &str, acted: &str) -> String {
+    format!("| {date} | {check} | {subject} | X | {finding} | {class} | - | {acted} | {COST}\n")
+}
+
+fn args(words: &[&str]) -> Vec<String> {
+    words.iter().map(|w| (*w).to_owned()).collect()
+}
+
+/// A clone holding the three fixtures: spec-fidelity's capped rounds the arbiter ruled, quote-check's wording-only fix, and
+/// glyph-check's pass of 470 T5 that a later task line marks a regression.
+fn clone(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
+    let d = dir(name);
+    let ledger = [
+        row(
+            "2026-12-01",
+            "spec-fidelity",
+            "470 plan",
+            "D3 unsound",
+            "judgment",
+            "applied or filed as x",
+        ),
+        row(
+            "2026-12-01",
+            "spec-fidelity",
+            "470 plan",
+            "D4 unsound",
+            "judgment",
+            "applied or filed as x",
+        ),
+        row(
+            "2026-12-02",
+            "spec-fidelity",
+            "470 plan again",
+            "-",
+            "nothing",
+            "-",
+        ),
+        row(
+            "2026-12-01",
+            "quote-check",
+            "q:0104",
+            "a comma",
+            "paperwork",
+            "reworded",
+        ),
+        row(
+            "2026-12-01",
+            "quote-check",
+            "q:0105",
+            "a title",
+            "paperwork",
+            "applied or filed as y",
+        ),
+        row(
+            "2026-12-01",
+            "quote-check",
+            "q:0106",
+            "a gloss",
+            "paperwork",
+            "declined: the source's own",
+        ),
+        row(
+            "2026-12-01",
+            "quote-check",
+            "q:0107",
+            "a figure",
+            "judgment",
+            "fixed",
+        ),
+        row(
+            "2026-12-03",
+            "glyph-check",
+            "470 T5's well",
+            "-",
+            "nothing",
+            "-",
+        ),
+        row(
+            "2026-12-03",
+            "glyph-check",
+            "470 T6's kiln",
+            "-",
+            "nothing",
+            "-",
+        ),
+        row(
+            "2026-12-04",
+            "glyph-check",
+            "commit 3f2a9c1d's privy",
+            "-",
+            "nothing",
+            "-",
+        ),
+    ]
+    .concat();
+    // a repeat of one finding, as two trees' writers left it, is read once
+    let repeat = row(
+        "2026-12-01",
+        "quote-check",
+        "q:0104",
+        "a comma",
+        "paperwork",
+        "reworded again",
+    );
+    put(
+        &d,
+        "dev/review-ledger.md",
+        &format!("# ledger\n\n{HEAD}{ledger}{repeat}\n## after\n"),
+    );
+    put(
+        &d,
+        "specs/470-x/arbiter.jsonl",
+        "{\"trigger\": \"round:spec-fidelity|plan@3\", \"kind\": \"round\", \"unit\": \"spec-fidelity|plan\", \"ruling\": \"accept\"}\n\
+         {\"trigger\": \"round:spec-fidelity|plan@4\", \"kind\": \"round\", \"unit\": \"\", \"ruling\": \"continue\"}\n\
+         {\"trigger\": \"ask:470-close\", \"kind\": \"ask\", \"unit\": \"\", \"ruling\": \"accept\"}\n\
+         {\"fix_of\": \"round:quote-check|q:0104@3\", \"status\": \"done\"}\n\
+         not json\n\n",
+    );
+    put(
+        &d,
+        "specs/471-y/arbiter.jsonl",
+        "{\"trigger\": \"round:quote-check|q:0104@3\", \"kind\": \"round\", \"ruling\": \"accept\"}\n",
+    );
+    put(
+        &d,
+        "specs/471-y/tasks.md",
+        "# tasks\n- [ ] T1 [bugfix] [regresses: 470 T5] the well moved\n\
+         - [ ] T2 [regresses: 3f2a9c1d4e] the privy\n\
+         - [ ] T3 [regresses: T9] nobody reviewed it\n\
+         - [ ] T4 [regresses: soon] unreadable\n\
+         - [ ] T5 an ordinary line\n",
+    );
+    put(
+        &d,
+        "specs/470-x/tasks-done.md",
+        "- [X] T7 [regresses: 470 T50] not T5\n",
+    );
+    d
+}
+
+#[test]
+fn each_fixture_is_counted_to_its_reviewer() {
+    let d = clone("calibration-fixtures");
+    let c = read(&d).unwrap();
+    let spec = &c.by["spec-fidelity"];
+    assert_eq!(
+        (
+            spec.runs,
+            spec.passes,
+            spec.findings,
+            spec.rounds,
+            spec.accepts,
+            spec.continues
+        ),
+        (2, 1, 2, 2, 1, 1)
+    );
+    let quote = &c.by["quote-check"];
+    assert_eq!(
+        (
+            quote.runs,
+            quote.findings,
+            quote.wording,
+            quote.wording_unsure,
+            quote.accepts
+        ),
+        (4, 4, 1, 1, 1)
+    );
+    let glyph = &c.by["glyph-check"];
+    assert_eq!((glyph.runs, glyph.passes), (3, 3));
+    assert_eq!(
+        glyph.regressions,
+        ["471 T1 (470 T5)", "471 T2 (3f2a9c1d4e)"]
+    );
+    assert_eq!((c.marks, c.asks), (5, 1));
+    assert_eq!(c.untied, ["470 T7 (470 T50)", "471 T3 (471 T9)"]);
+    assert_eq!(c.unread, ["471 T4"]);
+}
+
+/// Two real rulings (`specs/343-receiving-court-swept/arbiter.jsonl` lines 10 and 11, guest-quarters' capped rounds): each an
+/// `accept` that upheld its reviewer - modal-depiction's round 2 came back clean, modal-form's edits were applied and what it left
+/// was filed. Closing a unit is not overturning its reviewer, and no field of a ruling says which of its accepts did.
+const UPHELD: &str = include_str!("upheld.jsonl");
+
+#[test]
+fn an_accept_that_upheld_its_reviewer_is_not_an_overturn() {
+    let d = dir("calibration-upheld");
+    let ledger: String = ["modal-depiction", "modal-form"]
+        .iter()
+        .flat_map(|check| {
+            (1..=20).map(move |n| {
+                row(
+                    "2026-10-11",
+                    check,
+                    &format!("m{n}"),
+                    "a gap",
+                    "judgment",
+                    "fixed",
+                )
+            })
+        })
+        .collect();
+    put(&d, "dev/review-ledger.md", &format!("{HEAD}{ledger}"));
+    put(&d, "specs/343-x/arbiter.jsonl", UPHELD);
+    let c = read(&d).unwrap();
+    let v = figures(&c);
+    for check in ["modal-depiction", "modal-form"] {
+        let f = &c.by[check];
+        let got = (
+            check,
+            f.runs,
+            f.rounds,
+            f.reading(),
+            &v["reviewers"][check]["overturned"],
+        );
+        assert_eq!(
+            got,
+            (check, 20, 1, Reading::Within, &serde_json::Value::Null)
+        );
+    }
+}
+
+#[test]
+fn a_paperwork_finding_is_a_wording_fix_by_its_acted_on() {
+    assert_eq!(wording("paperwork", "reworded"), Some(Some(true)));
+    assert_eq!(
+        wording("paperwork", "Fixed: two EDITs applied"),
+        Some(Some(true))
+    );
+    assert_eq!(wording("paperwork", "applied or filed as z"), Some(None));
+    assert_eq!(wording("paperwork", "declined"), Some(Some(false)));
+    assert_eq!(wording("judgment", "fixed"), None);
+}
+
+#[test]
+fn the_reading_follows_the_guessed_lines() {
+    let f = |runs, passes, findings, wording, accepts, regressions: usize| Figures {
+        runs,
+        passes,
+        findings,
+        wording,
+        accepts,
+        regressions: vec![String::new(); regressions],
+        ..Figures::default()
+    };
+    assert_eq!(f(19, 19, 0, 0, 5, 3).reading(), Reading::TooFew);
+    assert_eq!(f(100, 50, 50, 0, 0, 0).reading(), Reading::Within);
+    // accepts alone read as within, however many
+    assert_eq!(f(100, 50, 50, 0, 60, 0).reading(), Reading::Within);
+    assert_eq!(f(100, 50, 50, 26, 0, 0).reading(), Reading::Harsh);
+    assert_eq!(f(100, 95, 5, 0, 0, 0).reading(), Reading::Within);
+    assert_eq!(f(100, 95, 5, 0, 0, 1).reading(), Reading::Lenient);
+    assert_eq!(f(100, 95, 5, 5, 0, 1).reading(), Reading::Both);
+}
+
+#[test]
+fn the_report_names_what_the_records_cannot_give() {
+    let d = clone("calibration-report");
+    let out = report(&read(&d).unwrap());
+    assert!(out.starts_with("reviewer | runs | pass rate | findings | wording-only fixes | capped rounds: accept / continue / fault | regressions passed | reading\n"));
+    assert!(out.contains("\nquote-check | 4 | 0.000 | 4 | 1 (+1 cannot tell) | 1: 1 / 0 / 0 | 0 | too few runs (under 20)\n"));
+    assert!(out.contains(
+        "\nglyph-check | 3 | 1.000 | 0 | 0 | 0: 0 / 0 / 0 | 2 | too few runs (under 20)\n"
+    ));
+    assert!(out.contains("1 arbiter ask ruling(s) not read"));
+    assert!(out.contains("- 471 T3 (471 T9)\n"));
+    assert!(out.contains("- 471 T4\n"));
+    assert!(out.contains("glyph-check: 471 T1 (470 T5); 471 T2 (3f2a9c1d4e)\n"));
+}
+
+/// A reviewer known only from the arbiter's rounds has no pass rate, and an empty list says none.
+#[test]
+fn a_reviewer_with_no_runs_and_no_marks() {
+    let d = dir("calibration-empty");
+    put(&d, "dev/review-ledger.md", "# ledger\n");
+    put(
+        &d,
+        "specs/470-x/arbiter.jsonl",
+        "{\"trigger\": \"round:size-audit|hall@3\", \"kind\": \"round\", \"ruling\": \"continue\"}\n\
+         {\"trigger\": \"round:size-audit|hall@4\", \"kind\": \"round\", \"ruling\": \"process-fault\"}\n\
+         {\"trigger\": \"round:size-audit|hall@5\", \"kind\": \"round\", \"ruling\": \"unheard-of\"}\n\
+         {\"trigger\": \"hour:470@1\", \"kind\": \"round\", \"unit\": \"\", \"ruling\": \"accept\"}\n\
+         {\"trigger\": \"round:|x@3\", \"kind\": \"round\", \"unit\": \"\", \"ruling\": \"accept\"}\n",
+    );
+    put(&d, "specs/not-a-dir", "");
+    let out = report(&read(&d).unwrap());
+    assert!(
+        out.contains("\nsize-audit | 0 | - | 0 | 0 | 3: 0 / 1 / 1 | 0 | too few runs (under 20)\n")
+    );
+    assert!(out.contains("Regression marks read: 0\n"));
+    assert!(out.ends_with(": none\nMarks whose tag cannot be read: none\n"));
+}
+
+#[test]
+fn each_reading_has_its_words() {
+    let words: Vec<String> = [
+        Reading::TooFew,
+        Reading::Within,
+        Reading::Harsh,
+        Reading::Lenient,
+        Reading::Both,
+    ]
+    .iter()
+    .map(|r| r.words())
+    .collect();
+    assert_eq!(
+        words,
+        [
+            "too few runs (under 20)",
+            "within",
+            "too harsh",
+            "too lenient",
+            "too harsh and too lenient"
+        ]
+    );
+}
+
+#[test]
+fn the_command_line() {
+    let d = clone("calibration-cli");
+    let root = d.to_string_lossy().into_owned();
+    let table = cli(&args(&["--root", &root]), &d.join("nowhere"));
+    assert_eq!((table.code, table.stderr.as_str()), (0, ""));
+    assert!(table.stdout.starts_with("reviewer | runs"));
+    let own = cli(&[], &d);
+    assert_eq!(own.stdout, table.stdout);
+    let json = cli(&args(&["--root", &root, "--json"]), &d);
+    let v: serde_json::Value = serde_json::from_str(json.stdout.trim()).unwrap();
+    assert_eq!(v["reviewers"]["spec-fidelity"]["accept"], 1);
+    assert_eq!(v["reviewers"]["spec-fidelity"]["continue"], 1);
+    assert_eq!(
+        v["reviewers"]["spec-fidelity"]["overturned"],
+        serde_json::Value::Null
+    );
+    assert_eq!(v["reviewers"]["glyph-check"]["pass_rate"], 1.0);
+    assert_eq!(v["reviewers"]["glyph-check"]["regressions"], 2);
+    assert_eq!(
+        v["reviewers"]["quote-check"]["reading"],
+        "too few runs (under 20)"
+    );
+    assert_eq!(
+        (
+            v["marks"].as_u64(),
+            v["untied"].as_u64(),
+            v["unread"].as_u64()
+        ),
+        (Some(5), Some(2), Some(1))
+    );
+    let bad = cli(&args(&["--nope"]), &d);
+    assert_eq!(bad.code, 2);
+    assert!(bad
+        .stderr
+        .starts_with("usage: l7r-gate reviews calibration [--root ROOT] [--json]\n"));
+    let gone = cli(&args(&["--root", &d.join("none").to_string_lossy()]), &d);
+    assert_eq!(gone.code, 1);
+    assert!(gone.stderr.contains("review-ledger.md"));
+}

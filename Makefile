@@ -1395,6 +1395,11 @@ review-cost:     ## [project] a finished review agent's wall time and tokens - t
 review-census:   ## [project] is each review check pulling its weight? the ledger's totals by check (feature 294)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews census --root "$$(git rev-parse --show-toplevel)"
 
+# PROCESS: REVIEWER_CALIBRATION
+reviewer-calibration: ## [project] each reviewer's calibration, one measure for every reviewer (479 T13, plan D22): its runs, pass rate, wording-only fixes, capped rounds by the round arbiter's ruling (an overturn no field records, so none counted) and regression marks naming a change it passed, read against the GUESS lines   [JSON=1]
+##  JSON=1   the figures as the one JSON line dev/process/REVIEWER_CALIBRATION/measurements.jsonl records
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews calibration --root "$$(git rev-parse --show-toplevel)" $(if $(JSON),--json,)
+
 review-verdict:  ## [project] a review check's LAST act - write the unit's verdict record   UNIT=<unit> VERDICT=PASS|NEEDS-WORK|NOT-REVIEWABLE [FINDINGS=<json file>] [SCOPE=change]
 ##  UNIT=<unit>        the owed unit reviewed (its prompt's UNIT: line; MAP= is the same field)
 ##  VERDICT=<v>        PASS, NEEDS-WORK or NOT-REVIEWABLE

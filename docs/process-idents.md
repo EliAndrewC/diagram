@@ -291,4 +291,5 @@ a JSON knob) is not compared.
 
 `dev/process/` holds no ident directory until feature 479 T12 writes the three meta-idents. Test idents live in the checker's
 fixtures alone. T06 adds the settings' citations and their baseline, T07 the rule that new tooling cites its idents, T08 the
-self-assessment checklist's check, and T11 the reviewer criteria.
+self-assessment checklist's check, and T11 the reviewer criteria. T13 writes `REVIEWER_CALIBRATION`, the one ident every
+reviewer's calibration is recorded under, measured by `make reviewer-calibration` (plan D22).

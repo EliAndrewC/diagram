@@ -60,3 +60,5 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T28 self-assessment's record is committed by hand after the assessor's bundle (479 T27, rust/gate/crates/checks/src/checks/process_self_assessment/run.rs unchanged_since_record): an author who amends and commits author.md, then rewrites bundled.json before its first commit, leaves a history the close cannot tell from an honest one - have make self-assessment-bundle ROLE=assessor commit bundled.json itself (a path-limited commit) so the record's commit precedes any sight of assessor.md - SC-016
       research: rendering
+- [ ] T29 round arbiter's ruling records whether the reviewer was upheld or overruled: an accept closes a unit either way and no arbiter.jsonl field tells them apart (7 of 8 modal accepts read 2026-12-07 upheld the reviewer, garden-pond's modal-form overturned in prose alone), so make reviewer-calibration (rust/gate/crates/reviews/src/reviews/calibration.rs) cannot read FR-028's overturn measure; add a field to .claude/agents/round-arbiter.md's ruling form and make arbiter-ruled, then count it
+      research: rendering

@@ -14,6 +14,7 @@
 //! `cohort`'s `l7r-gate close-check` serves to the push and `make tick`.
 
 pub mod agent_sync;
+pub mod calibration;
 pub mod census;
 pub mod checkpoint;
 pub mod closing;
@@ -48,6 +49,7 @@ pub fn cli(args: &[String]) -> Reply {
         Some("checkpoint") => checkpoint::cli(rest),
         Some("snapshot") => snapshot::cli(rest),
         Some("census") => census::cli(rest, &gate_tree()),
+        Some("calibration") => calibration::cli(rest, &gate_tree()),
         Some("agent-sync") => agent_sync::cli(rest, &gate_tree(), agent_sync::SYNC),
         Some("ledger-lint") => ledger::lint_cli(
             rest,
@@ -62,7 +64,7 @@ pub fn cli(args: &[String]) -> Reply {
         Some("coverage-checked") => coverage::checked_cli(rest, &gate_tree()),
         _ => reply(
             String::new(),
-            "usage: l7r-gate reviews owed|deferred|discharge|prereq|checkpoint|snapshot|census|agent-sync|ledger-lint|ledger-rows|review-cost|ledger-owed|ledger-passes|wait-reply|coverage-bundle|coverage-checked ...\n".to_owned(),
+            "usage: l7r-gate reviews owed|deferred|discharge|prereq|checkpoint|snapshot|census|calibration|agent-sync|ledger-lint|ledger-rows|review-cost|ledger-owed|ledger-passes|wait-reply|coverage-bundle|coverage-checked ...\n".to_owned(),
             2,
         ),
     }
