@@ -11,6 +11,9 @@
 //! `coverage`, with an ask - one of `ASK`'s verbs, or the sentence opening with the command - and no negation (`no`, `not`,
 //! `never`, `don't`, `without`, `skip`). A sentence only naming coverage ("the CHECKS line names `make crate-checks`") passes, and
 //! so does an ask in words outside `ASK` (a GUESS of the forms a note takes; the four of 2026-12-07 were "prove 100% coverage").
+//! 477 T94: `coverage` inside a hyphenated or underscored name (`check-process-coverage`) is no coverage, the `cover-run` and
+//! `cover-build` steps are; and a sentence is judged only up to where it turns to telling a refusal (`refuses`, `asks the
+//! builder to`), so a note telling what this guard refuses passes while "prove 100% coverage: the gate refuses less" is held.
 //!
 //! Not held: a batch gate's coverage repair - its block's `REPAIR` line names a coverage red, or its CHECKS line opens with
 //! `make crate-checks` (a fix-up's, which runs coverage). The escape: a notes line `COVERAGE_ASK_OK: <reason of two words or more>`
@@ -24,9 +27,18 @@ use super::re;
 use crate::shared::builder_brief::MARKER;
 use crate::shared::escape::enough;
 
-/// A sentence that names a coverage run.
-static TERM: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)\bmake[ \t]+(?:crate-checks|coverage)\b|\bllvm-cov\b|\bcoverage\b"));
+/// A sentence that names a coverage run: the word `coverage` alone, never inside a hyphenated or underscored name
+/// (`check-process-coverage`, 477 T94), or a coverage step's name.
+static TERM: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"(?i)\bmake[ \t]+(?:crate-checks|coverage)\b|\bllvm-cov\b|\bcover-(?:run|build)\b|(?<![\w-])coverage(?![\w-])",
+    )
+});
+/// Where a sentence turns to telling what the guard refuses (477 T94): a refusal named, or a note's ask to a builder told in the
+/// third person ("a note ... that asks the builder to run coverage"). Only the words before it are judged an ask.
+static TOLD: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?i)\brefus\w*|\bask(?:s|ed|ing)[ \t]+(?:the|a|an|its|their)[ \t]+builders?\b")
+});
 /// An ask's verb.
 static ASK: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)\b(?:run|rerun|prove|show|reach|confirm|verify|measure|ensure|check|keep)\b")
@@ -79,9 +91,14 @@ fn split(text: &str) -> (Vec<&str>, Vec<&str>) {
     (lines[start..end].to_vec(), notes)
 }
 
-/// Does `sentence` ask for a coverage run?
+/// Does `sentence` ask for a coverage run? Only its words before a told refusal (`TOLD`) are read.
 fn asks(sentence: &str) -> bool {
-    hit(&TERM, sentence) && (hit(&ASK, sentence) || hit(&OPENS, sentence)) && !hit(&NOT, sentence)
+    let head = TOLD
+        .find(sentence)
+        .ok()
+        .flatten()
+        .map_or(sentence, |m| &sentence[..m.start()]);
+    hit(&TERM, head) && (hit(&ASK, head) || hit(&OPENS, head)) && !hit(&NOT, head)
 }
 
 /// The notes under `text`'s block judged for a coverage ask.

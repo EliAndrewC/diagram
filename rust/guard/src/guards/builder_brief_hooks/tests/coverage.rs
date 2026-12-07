@@ -198,3 +198,31 @@ fn the_guard_refuses_the_note_and_records_its_escape() {
     );
     assert!(run(&format!("{asked}\nCOVERAGE_ASK_OK: the GM asked this run")).is_empty());
 }
+
+/// 477 T94, RED FIRST: two notes that ask no coverage run were refused on 2026-12-07 - 479 T33's re-brief naming a check
+/// (`check-process-coverage`, whose `coverage` read as the word and whose sentence held `check`), and 477 T94's own first send,
+/// whose note told what the guard refuses ("which refuses a note ... that asks the builder to run coverage"). Both pass now; the
+/// genuine asks beside them, an ask before a refusal named in its sentence and the `cover-run` step, are still refused.
+#[test]
+fn a_named_check_and_a_told_refusal_pass_and_a_genuine_ask_does_not() {
+    for notes in [
+        "Its siblings, check-process-coverage and check-process-idents, say nothing to check there.",
+        "From the coordinator: the guard is the one 477 T71 and T75 built (e8166c3161, d3537d832e), which refuses a note in a builder brief that asks the builder to run coverage. It has misfired twice today:\n- on the task line's case, a check named check-process-coverage;\n- on this very brief's first send, where a note describing the guard's own true refusals was refused.\nMake both of those red-first cases. Every genuine ask that the guard refuses today must still be refused.",
+        "A note that asks its builder to prove 100% coverage was refused at 09:12.",
+        "Keep `coverage_ask` and `llvm_coverage_report` as they are.",
+    ] {
+        assert_eq!(said(&block("fix", "", notes)), Said::Pass, "{notes}");
+    }
+    let m = marker("fix", 1, "T334", T271);
+    for note in [
+        "Prove 100% coverage: the batch gate refuses anything under it.",
+        "Run the cover-run step for rust/guard before the hand-in.",
+        "Check coverage of check-process-coverage's new branch.",
+    ] {
+        assert_eq!(
+            said(&block("fix", "", note)),
+            Said::CoverageAsk(m.clone(), note.to_owned()),
+            "{note}"
+        );
+    }
+}
