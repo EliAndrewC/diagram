@@ -1,3 +1,5 @@
+//! PROCESS: FEATURE_FILED_WITH_GM_APPROVAL
+//!
 //! `feature-approval-hooks` (feature 377; ported from the shell of the same name and the staging half of `lib/hm_approval.py`, feature 449
 //! T025): A NEW SPEC-KIT FEATURE IS FILED ONLY WITH THE GM'S APPROVAL (the GM, 2026-10-10: "spec kit features should not be filed without my
 //! explicit approval"). The `spec.md` of a new feature numbered 377 or above carries `**Approved**: the GM, YYYY-MM-DD, "<his words>"`, the

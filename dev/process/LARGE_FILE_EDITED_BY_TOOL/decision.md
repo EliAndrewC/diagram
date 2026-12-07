@@ -1,0 +1,11 @@
+# LARGE_FILE_EDITED_BY_TOOL: a large file a process edits is edited through tooling
+
+## The decision
+
+A potentially large file that a process edits is read and written through tooling that prints only what is asked, never opened by hand; the research claims sheet, asked and claimed through `make research-claim` and `make research-claims`, is its guarded instance. The GM, 2026-10-10. The record of his words: `specs/376-research-group-fixed-costs/request.md`.
+
+## Its guards
+
+| rule | mechanism |
+|---|---|
+| **the research claims sheet is never opened by hand** (GM 2026-10-10: *"any time we have a process that requires editing a potentially large file, then we should use tooling to edit the file. And this is basically the same sensibility that is why we have a make target for doing a task tick"*). The sheet (`/diagram/.worktrees/RESEARCH-CLAIMS.md` since 463's cutover) had grown to 1,138 lines; a check by page name returned a median of 4,147 characters, carried on every later turn (about 16 M tokens over the groups after feature 274, feature 376's spec). A Read, Edit or Write of it, and a Bash command acting on it (its path an operand of `cat`, `>>`, `sed`, `make lines`, `make append`, ...; a mere mention passes), is refused naming `make research-claim` / `research-claims`, which print only the live claims on the questions asked and record under a lock; the sheet is MOVED only by `make research-claims-move TO= THEN=` (463 T104: under its lock, waiting at most 2 s, temp and rename, compared, the switch inside the hold, the old sealed), which the refusal names. A claim is live while it is its owner's latest line on the question and that line carries no done-like word; a closed feature's forgotten claims are released by `sweep`, one written line each. No escape: the tool reads every old line and releases any claim | [`rust/guard/src/guards/claims_file_hooks.rs`](../../../rust/guard/src/guards/claims_file_hooks.rs) + [`rust/gate/crates/pages/src/research_claims.rs`](../../../rust/gate/crates/pages/src/research_claims.rs). `tests/hooks/test-claims-file-hooks.sh` (24 cases), `rust/gate/crates/pages/src/research_claims/tests.rs` (`test_research_claims.py`'s port, feature 449 T137) |

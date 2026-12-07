@@ -1,3 +1,5 @@
+//! PROCESS: CONFLICT_MARKERS_NEVER_STAGED
+//!
 //! `conflict-marker-hooks` (feature 241; ported from the shell of the same name, feature 449 T023): A `git add` OR `git commit` THAT WOULD
 //! STAGE AN UNRESOLVED MERGE CONFLICT IS REFUSED. Twice in one day a conflicted merge was committed with its markers in it (the GM,
 //! 2026-09-13), and history here is never rewritten, so a marker that lands stays. What counts is the TRIPLE `git merge` leaves, in order,

@@ -1,3 +1,5 @@
+//! PROCESS: SPEC_LINTED_BEFORE_REVIEW
+//!
 //! The things a review round kept finding in a spec that a script can find for nothing (feature 236; feature 449 T066, from
 //! `spec-lint.py`). Twenty `spec-fidelity` rounds over two features cost 91 minutes (observed 2026-09-12, method: the review ledger),
 //! and at least eight of their findings were mechanical.

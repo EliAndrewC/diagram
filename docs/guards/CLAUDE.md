@@ -36,7 +36,6 @@ first cell of the part's first and last table row, enough to find each by `grep 
 
 | part | section | lines | bytes | first row | last row |
 |---|---|---|---|---|---|
-| `07-guard-table.md` | the guard table, rows | 113-122 | 18,797 | **a plan's decisions are reviewed before its tasks are ticked** | **the archive is read before the web** |
 | `08-guard-table.md` | the guard table, its last rows | 123-131 | 4,468 | **A POINTER TO THE RESEARCH NAMES ITS FRAGMENT** | **IN A CONTAINER, A MISSING PROGRAM IS A REMINDER OF SUDO** |
 | `10-old-claude-md.md` | `## The guard table of the root CLAUDE.md, in full` and its header | 216-254 | 19,395 | `guard` (the header) | the deferral form |
 | `11-old-claude-md.md` | the old root guard table, rows | 255-269 | 16,429 | the context-cap guard | `cohort-gate.sh` (push, GATED route only) |

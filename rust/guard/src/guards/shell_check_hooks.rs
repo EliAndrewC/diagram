@@ -1,3 +1,5 @@
+//! PROCESS: SHELL_COMMAND_CHECKED_FIRST
+//!
 //! `shell-check-hooks` (feature 236; ported from the shell of the same name and `lib/hm_shell.py`, feature 449 T035): WHAT A BASH COMMAND WOULD DO WRONG, DECIDED
 //! BEFORE IT RUNS. Four rules, each measured before it was written: it does not parse, a backtick span that would run, a `git commit -m` that needs a heredoc, a
 //! co-author address that is not ours. A `-m` whose message is unambiguous is rewritten into a quoted `-F -` heredoc (the GM, 2026-10-02: "I do indeed want that git
