@@ -210,19 +210,34 @@ fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, Strin
 }
 
 /// Where a merge whose end did not verify leaves `tree`: at `old`, or where `own` (the clone's filing, 477 T105) where its HEAD stands
-/// while that holds `main` - a commit another writer made on the merge under it kept - else back at `main`, said for the reply.
-/// WHY: on 2026-12-07 at 09:46:29 the clone's 26d7e1fcd5, merged onto `staging`'s 4ad7e81852, did not verify (the ledger's rows
-/// written in the clone in that second) and the checkout of `old` left the clone's own commits off its HEAD.
+/// while that is past the merge and holds `main` - a commit another writer made on the merge under it kept - else back at `main`,
+/// said for the reply. WHY: on 2026-12-07 at 09:46:29 the clone's 26d7e1fcd5, merged onto `staging`'s 4ad7e81852, did not verify
+/// (the ledger's rows written in the clone in that second) and the checkout of `old` left the clone's own commits off its HEAD.
+/// NEVER ON THE MERGE ITSELF (477 T114, f350): left there, the next filing finds `staging`'s tip under HEAD, fast-forwards and puts
+/// the unverified merge on `staging` - whatever failed, a dropped file of `main` ([`carry::missing`]) as much as a second writer.
+/// The checkout of `main` carries the tree's uncommitted rows; one it stops on leaves the tree on the merge, which the reply names.
 fn unverified_end(tree: &Path, main: &str, old: &str, own: bool) -> Result<String, String> {
     if !own {
         git(tree, &["checkout", "-q", "--detach", old])?;
         return Ok(String::new());
     }
-    if git(tree, &["merge-base", "--is-ancestor", main, "HEAD"])?.0 != 0 {
-        git(tree, &["checkout", "-q", "--detach", main])?;
+    let parents = git(tree, &["rev-list", "--parents", "-n", "1", "HEAD"])?.1;
+    let merge = parents.split_whitespace().skip(1).eq([old, main]);
+    let holds = git(tree, &["merge-base", "--is-ancestor", main, "HEAD"])?.0 == 0;
+    let mut stops = String::new();
+    if merge || !holds {
+        let (rc, out) = git(tree, &["checkout", "-q", "--detach", main])?;
+        if rc != 0 {
+            stops = format!(
+                " (its checkout of {} stops: {} - never file this merge; check {} out once that work is committed)",
+                short(main),
+                lines(&out).join(" | "),
+                short(main)
+            );
+        }
     }
     let at = branches::tip(tree, "HEAD")?.unwrap_or_default();
-    Ok(format!(", the clone at {}", short(&at)))
+    Ok(format!(", the clone at {}{stops}", short(&at)))
 }
 
 /// [`merge`] with its commit's subject and its [`Sides`] given: the clone's filing onto `staging` (464 T61, `super::file_staged`)

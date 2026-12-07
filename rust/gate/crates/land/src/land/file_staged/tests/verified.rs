@@ -14,6 +14,10 @@ use super::{World, STAGED};
 
 const LEDGER: &str = "dev/review-ledger.md";
 
+/// The merge made again as one that lost the clone's side, `staging`'s tree under both parents (as `-s ours` makes it).
+const LOST: &str =
+    "c=$(git commit-tree HEAD^1^{tree} -p HEAD^1 -p HEAD^2 -m lost) && git reset -q --hard $c";
+
 /// A clone whose own commits `staging` lacks (a new feature's draft, held back where filed, and a filing), `staging` moved past
 /// its base by a hand-in so the filing merges, and a post-merge hook in the clone running `hook` - the second writer.
 fn raced(tag: &str, hook: &str) -> (World, String, String) {
@@ -205,4 +209,39 @@ fn an_unverified_end_whose_head_lacks_the_clone_s_commit_goes_back_to_it() {
     );
     assert_eq!(w.rev(STAGING), handed);
     assert_eq!(w.rev("HEAD"), head);
+}
+
+/// 477 T114 (f350): a merge whose end fails on `carry::missing` - the resolved merge lost the clone's
+/// own file, no other writer anywhere - leaves the clone at its own commit, never on that merge: else the next filing finds
+/// `staging`'s tip under HEAD, fast-forwards and puts the unverified merge on `staging`.
+#[test]
+fn a_merge_that_lost_a_file_is_never_filed_by_the_next_filing() {
+    let (w, head, handed) = raced("file-staged-unverified-lost", LOST);
+    let said = file_committed(&w.root, None);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(said.stderr.contains("rust/filed.rs"), "{}", said.stderr);
+    assert_eq!(w.rev(STAGING), handed);
+    assert_eq!(w.rev("HEAD"), head);
+    git(&w.root, &["config", "--unset", "core.hooksPath"]);
+    let again = file_committed(&w.root, None);
+    assert_eq!(again.code, 0, "{}", again.stderr);
+    let files = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING]);
+    assert!(files.lines().any(|f| f == "rust/filed.rs"), "{files}");
+}
+
+/// The checkout of the clone's own commit stopped by another writer's file in the way: the clone is left on the merge, the reply
+/// naming the stop and that the merge is never to be filed.
+#[test]
+fn an_unverified_merge_whose_checkout_stops_is_named_never_to_be_filed() {
+    let hook = format!("{LOST} && echo x > rust/filed.rs");
+    let (w, head, handed) = raced("file-staged-unverified-stops", &hook);
+    let said = file_committed(&w.root, None);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(
+        said.stderr.contains("never file this merge"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(w.rev(STAGING), handed);
+    assert_ne!(w.rev("HEAD"), head);
 }
