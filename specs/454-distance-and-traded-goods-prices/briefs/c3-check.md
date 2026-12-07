@@ -1,7 +1,7 @@
 <!-- page-load: kind=check -->
 # Brief - feature 454, session C3: check and apply
 
-You are a FRESH session for one part of one feature. This brief is the whole of what you need. Work in this clone (`/diagram/.clones/diagram-research`); the research record's `CLAUDE.md` applies to you above all.
+You are a FRESH session for one part of one feature. This brief is the whole of what you need. Work in this tree (`/diagram/.worktrees/pages`, the pages tree); the research record's `CLAUDE.md` applies to you above all.
 
 **What moved.** Session S3 wrote what a trader kept in commits opening `454: `. Its handoff is `specs/454-distance-and-traded-goods-prices/briefs/handoff.md` (its `## Session S3` section, read with `make lines`), which names the questions and keys.
 
