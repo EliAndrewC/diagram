@@ -68,7 +68,7 @@ fn run(tree: &Path) -> Result<Reply, String> {
 
 /// THE SYNC: the tree moved to `staging`'s tip where `staging` holds its HEAD and has moved past it; what is said of it, empty where
 /// nothing moved.
-fn synced(tree: &Path) -> Result<String, String> {
+pub(super) fn synced(tree: &Path) -> Result<String, String> {
     let (Some(tip), head) = (
         branches::tip(tree, STAGING)?,
         must(tree, &["rev-parse", "HEAD"])?,

@@ -69,9 +69,9 @@ pub(in crate::rustc) fn line(cmd: &str, shown: &str, kept: Option<u64>) -> Strin
     let when = kept.map_or_else(
         || "kept at an unrecorded time".to_owned(),
         |at| {
-            let (y, m, d, h, mi, s) = l7r_shared::log::civil(at);
+            let (year, month, day, hour, min, sec) = l7r_shared::log::civil(at);
             let ago = ago(now().saturating_sub(at));
-            format!("kept {y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z, {ago}")
+            format!("kept {year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z, {ago}")
         },
     );
     format!("rust-checks: {cmd} unchanged on {shown} - its last green result stands ({when})\n")
@@ -84,5 +84,25 @@ pub(in crate::rustc) fn ago(secs: u64) -> String {
         120..7_200 => format!("{} min ago", secs / 60),
         7_200..172_800 => format!("{} h ago", secs / 3_600),
         _ => format!("{} days ago", secs / 86_400),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{keep_line, kept_lines};
+
+    /// A stand on a line that names no time keeps its key with none, and the file keeps its last eight lines (lane-279's r330: the
+    /// timeless arm no test reached).
+    #[test]
+    fn a_key_kept_with_no_time_is_kept_bare_and_the_file_keeps_its_last_eight() {
+        let dir = std::env::temp_dir().join(format!("477-t85-stood-{}", std::process::id()));
+        let path = dir.join("kept/test-a");
+        let old: Vec<String> = (0..9).map(|i| format!("k{i} {i}")).collect();
+        keep_line(Some(&path), old, Some("k3".to_owned()), None);
+        let got = kept_lines(Some(&path));
+        assert_eq!(got.len(), 8, "{got:?}");
+        assert_eq!(got.last().map(String::as_str), Some("k3"));
+        assert!(!got.iter().any(|l| l == "k3 3"), "{got:?}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

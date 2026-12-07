@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
-use super::super::pages::file_pages;
+use super::super::pages::{file_pages, synced};
 use super::{World, STAGED};
 
 const PAGE: &str = "research/questions/0001-x.html";
@@ -138,4 +138,53 @@ fn only_the_pages_tree_files_by_its_door_and_the_hand_door_refuses_it() {
     let pages = pages_tree(&off);
     assert_eq!(file_pages(&pages).code, 2);
     assert_eq!(file_pages(&off.dir.join("nowhere")).code, 1);
+}
+
+#[test]
+fn a_sync_stopped_by_a_session_s_untracked_file_says_so_and_leaves_the_tree() {
+    let w = World::new("file-pages-stopped", STAGED);
+    let pages = pages_tree(&w);
+    let head = git(&pages, &["rev-parse", "HEAD"]);
+    w.hand_in(&[("docs/a.md", "a hand-in\n")]);
+    // a session's untracked file where the tip adds one: the checkout stops, and no edit of a tracked file is there to carry
+    put(&pages, "docs/a.md", "a session's own\n");
+    let said = file_pages(&pages);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout.contains(&format!(
+            "the pages tree left at its commit {}, which {STAGING} holds",
+            &head[..10]
+        )),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(git(&pages, &["rev-parse", "HEAD"]), head);
+    assert_eq!(
+        std::fs::read_to_string(pages.join("docs/a.md")).unwrap(),
+        "a session's own\n"
+    );
+}
+
+#[test]
+fn a_tree_with_no_staging_branch_is_not_synced() {
+    let w = World::new("file-pages-no-staging", STAGED);
+    let pages = pages_tree(&w);
+    git(&w.root, &["update-ref", "-d", STAGING]);
+    assert_eq!(synced(&pages), Ok(String::new()));
+}
+
+#[test]
+fn a_filing_its_merge_stops_is_not_synced() {
+    let w = World::new("file-pages-merge-stops", STAGED);
+    let pages = pages_tree(&w);
+    put(&pages, "docs/c.md", "the page session's line\n");
+    git(&pages, &["add", "-A"]);
+    git(&pages, &["commit", "-qm", "a page session's commit"]);
+    let head = git(&pages, &["rev-parse", "HEAD"]);
+    let tip = w.hand_in(&[("docs/c.md", "a hand-in's line\n")]);
+    let said = file_pages(&pages);
+    assert_ne!(said.code, 0, "{}", said.stdout);
+    assert!(!said.stdout.contains("synced"), "{}", said.stdout);
+    assert_eq!(w.rev(STAGING), tip);
+    assert_eq!(git(&pages, &["rev-parse", "HEAD"]), head);
 }

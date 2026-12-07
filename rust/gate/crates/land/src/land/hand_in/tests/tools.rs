@@ -42,8 +42,8 @@ fn a_fix_up_s_first_pass_runs_the_batch_tree_s_own_tools_and_inherits_no_pin() {
     // the push's table run through the tree's own launcher
     assert_eq!(land.gate(), "/batch/tree/scripts/gates/l7r-gate.sh");
     // the lane's own pass of its head start judges the same way
-    let lane = crate::land::Land::own_tools(tree);
-    assert_eq!(dropped(&lane), pins());
+    let own = crate::land::Land::own_tools(tree);
+    assert_eq!(dropped(&own), pins());
 }
 
 #[test]

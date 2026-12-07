@@ -11,6 +11,7 @@
 //! in `verbs.rs` one of three alike (`return` and the root's call rewritten for the new home) - so no reading of the lines tells a
 //! moved change from a dropped one, and a rule that guessed would pass the drop the end exists to catch. A decision.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use super::super::unfinished::{git, lines};
@@ -50,7 +51,7 @@ pub(super) fn told(fails: &[String]) -> String {
         .iter()
         .any(|f| f.contains(" does not hold the applied commit's "))
     {
-        said.push_str(&format!("\n  a file whose change the resolution moved into another file (its own side taken whole, the base having moved the code): name it on the run again, {VAR}=\"<file>=<the file it moved to>\"; a change dropped is put back in the file"));
+        let _ = write!(said, "\n  a file whose change the resolution moved into another file (its own side taken whole, the base having moved the code): name it on the run again, {VAR}=\"<file>=<the file it moved to>\"; a change dropped is put back in the file");
     }
     said
 }
