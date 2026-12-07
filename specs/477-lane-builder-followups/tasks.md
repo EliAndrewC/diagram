@@ -43,3 +43,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T86 [bugfix] guard_file_hooks.rs let a builder's first `sed -i` on the root Makefile through and refused a second of the same shape (477 T84's builder, report /diagram/.git/l7r-reports/477-T84.md): find which form slips past the Makefile's guard, red-first with the passing form
       research: rendering
+- [ ] T87 make rust-test and make builder-checks said 'test unchanged on rust/guard/shared - its last green result stands' in /diagram/.worktrees/b2 after 477 T86 changed rust/guard/shared/src/tree/bind.rs and tree/tests/binds.rs, with no whole run of that crate since (only ONLY= runs, said not kept); L7R_RUST_FRESH=1 ran it, 1045 passed - find which kept key (rust/gate/crates/rustc/src/rustc/kept.rs Verdict::ask, or across.rs) stood over a changed source; red-first with the stale stand
+      research: rendering

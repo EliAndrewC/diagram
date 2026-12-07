@@ -534,3 +534,31 @@ fn an_array_elements_assignment_is_the_names() {
         ["elsewhere", "elsewhere"]
     );
 }
+
+/// 477 T86: a loop, a read, an append or a `printf -v` inside a quoted string binds nothing, so the name keeps the value its
+/// assignment gave it - 477 T84's builder's Makefile sed, its script holding `for f in .*$`, was read as writing an unknown `$f`.
+#[test]
+fn a_binding_word_inside_quotes_binds_nothing() {
+    let (_d, m, _c) = mirror("quotedbind");
+    let here = at(&format!("{m}/Makefile"), "main", "shell");
+    for cmd in [
+        "f=Makefile && sed -i 's|for f in .*$|&|' $f",
+        "f=Makefile; sed -i \"s|select f in .*|x|\" \"$f\"",
+        "f=Makefile && sed -i 's|read f|x|' $f",
+        "f=Makefile && sed -i 's|a|f+=1|' $f",
+        "f=Makefile && sed -i 's|printf -v f x|y|' $f",
+    ] {
+        assert_eq!(writes(cmd, &m, &m), [here.clone()], "{cmd}");
+    }
+    // the same words bare still read the name as unknown (beside its assigned value, 451 T79); a read's quoted word is still its name
+    for cmd in [
+        "f=Makefile; for f in *; do :; done; sed -i x $f",
+        "f=Makefile; read f; sed -i x $f",
+        "f=Makefile; read \"f\"; sed -i x $f",
+    ] {
+        assert!(
+            writes(cmd, &m, &m).contains(&(None, "main", "shell")),
+            "{cmd}"
+        );
+    }
+}

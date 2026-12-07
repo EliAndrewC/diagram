@@ -316,6 +316,11 @@ fn spans(text: &str, assigned: &[fancy_regex::Captures<'_>]) -> (Vec<Span>, Vec<
 /// How each name `text` reads is bound.
 // GUARD_EDIT_OK: fix-up r162 - develop's too_many_lines expect dropped, unfulfilled once r159's `spans` split brought it under the bar
 fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
+    // 477 T86: a loop, a read, an append or a `printf -v` counts only where the shell reads it, bare - one inside a quoted string
+    // binds nothing (477 T84's `f=Makefile && sed -i 's|... for f in .*$|...|' $f`, its `$f` read as unknown, wrote the Makefile
+    // past make-only); a READS match is placed by the blank before its words, as a word may open with a quote (`read "F"`)
+    let st = stands(text);
+    let bare = |at: usize| st.get(at) == Some(&Stands::Bare);
     let names = |p: &Lazy| -> Vec<(String, usize)> {
         p.captures_iter(text)
             .map_while(Result::ok)
@@ -328,6 +333,7 @@ fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
     let mut unknown: HashSet<String> = names(&APPEND)
         .into_iter()
         .chain(printf_v_names(text))
+        .filter(|(_, at)| bare(*at))
         .map(|(n, _)| n)
         .collect();
     for c in &assigned {
@@ -337,14 +343,21 @@ fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
             at += m.get(0).map_or(text.len() - at, |m| m.end());
         }
     }
-    for (words, _) in names(&READS) {
+    for (words, _) in names(&READS)
+        .into_iter()
+        .filter(|(_, at)| at.checked_sub(1).is_some_and(bare))
+    {
         unknown.extend(words.split_whitespace().map(|w| {
             w.trim_matches(|c: char| !c.is_alphanumeric() && c != '_')
                 .to_owned()
         }));
     }
     let mut values: HashMap<String, Vec<(String, Split)>> = HashMap::new();
-    for c in LOOP.captures_iter(text).map_while(Result::ok) {
+    for c in LOOP
+        .captures_iter(text)
+        .map_while(Result::ok)
+        .filter(|c| c.get(0).is_some_and(|m| bare(m.start())))
+    {
         let name = c.get(1).map_or("", |m| m.as_str()).to_owned();
         if let Some(v) = c.get(2).and_then(|l| loop_values(l.as_str())) {
             values.entry(name).or_default().extend(v);
