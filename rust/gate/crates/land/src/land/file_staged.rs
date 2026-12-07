@@ -21,9 +21,11 @@
 //!    (`take_main::merge_as`) - so the clone's HEAD is always an ancestor of `staging` after, and what is unfiled is
 //!    `staging..HEAD`, which `make builder-tree` reads (`builder_tree/settled.rs`);
 //!    - but a feature directory the landing's first pass would refuse on `staging` - a spec.md with no FAITHFUL, a directory with
-//!      no spec.md, a spec the Affects check names - is HELD BACK (468 T13, [`held`]): `staging` takes a commit of its own with each
-//!      such directory as its tip had it, and the clone stays at its own commit, keeping the drafts, until the spec-cycle records
-//!      FAITHFUL and a later filing files them; the held-tree filing below ([`file_from`], 468 T10's door) holds the same back;
+//!      no spec.md, a spec the Affects check names, a closing that owes what closing owes (477 T34: the push's `closing` row,
+//!      which lane-254 met first) - is HELD BACK (468 T13, [`held`]): `staging` takes a commit of its own with each such directory
+//!      as its tip had it, and the clone stays at its own commit, keeping the drafts, until what it owes is paid (the spec-cycle
+//!      records FAITHFUL, the closing's owes are met) and a later filing files them; the held-tree filing below ([`file_from`],
+//!      468 T10's door) holds the same back;
 //!    - and at `start-base` `develop`, a filing whose every path is spec-only is laid onto `develop` at once, `staging` taking that
 //!      commit by a merge ([`super::fast_track`], 468 T192), so its tasks are offered while `staging` stands ahead of `develop`;
 //! 4. a lost swap (a hand-in moved `staging` first) is done again on the tip that stands, at most [`take_main::TAKE_TRIES`] times;
@@ -92,7 +94,7 @@ impl Done {
             return String::new();
         }
         format!(
-            "file-staged: held back, not filed until its spec-cycle records FAITHFUL (the landing's first pass would refuse it on {STAGING}; the clone keeps it at its HEAD, and the next make file-staged files it then): {}\n",
+            "file-staged: held back, not filed until what each owes is paid - its spec-cycle's FAITHFUL, or what closing owes (the landing's first pass would refuse it on {STAGING}; the clone keeps it at its HEAD, and the next make file-staged files it then): {}\n",
             self.held.iter().map(held::Held::said).collect::<Vec<_>>().join("; ")
         )
     }

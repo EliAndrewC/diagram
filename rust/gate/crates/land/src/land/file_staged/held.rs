@@ -2,6 +2,7 @@
 //! 2026-12-01 the session filed eight new features' drafts - first with no spec.md (their request.md alone), then with unreviewed
 //! specs - and every lane batch stopped on its first pass: lane-67 on the Affects push-check ("no spec.md - write one first"),
 //! lane-68 on the review gate ("has no fidelity verdict"), each "a row naming no change of the batch" that no builder could answer.
+//! A closing that owes what closing owes is held the same way, the push's own reasons asked ([`closing`], 477 T34).
 //!
 //! The judgment is the landing's own, asked of the one reading each check uses, never a copy: the review gate's
 //! [`l7r_gate_arbiter::arbiter::spec_owes`] (the gate asks it as `l7r-gate arbiter spec-owes`) and the Affects check's
@@ -93,6 +94,7 @@ pub(super) fn held(tree: &Path, tip: &str, to: &str) -> Result<Vec<Held>, String
     written(tree, to, &dirs, root)?;
     let vocab = vocabulary(root)?;
     let mut out = Vec::new();
+    let mut rest = Vec::new();
     for dir in dirs {
         let d = root.join(&dir);
         if !d.is_dir() {
@@ -116,8 +118,12 @@ pub(super) fn held(tree: &Path, tip: &str, to: &str) -> Result<Vec<Held>, String
         };
         if let Some(why) = why {
             out.push(Held { dir, why });
+        } else {
+            rest.push(dir);
         }
     }
+    // a closing that owes what closing owes, which the push's closing row would refuse (477 T34)
+    out.extend(closing::held(tree, to, root, &rest)?);
     Ok(out)
 }
 
@@ -187,6 +193,8 @@ fn checked(args: &[&str], out: std::io::Result<std::process::Output>) -> Result<
         Err(e) => Err(format!("git: {e}")),
     }
 }
+
+mod closing;
 
 #[cfg(test)]
 mod tests;

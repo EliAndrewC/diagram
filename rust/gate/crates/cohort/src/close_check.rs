@@ -74,6 +74,16 @@ fn states(dirs: &[PathBuf]) -> Result<Vec<String>, String> {
         .collect()
 }
 
+/// The directories of `dirs` that read closed (their tasks all ticked, or a closing status word), in order.
+fn closed_of(dirs: &[PathBuf]) -> Result<Vec<PathBuf>, String> {
+    Ok(dirs
+        .iter()
+        .zip(states(dirs)?)
+        .filter(|(_, s)| s == "closed")
+        .map(|(d, _)| d.clone())
+        .collect())
+}
+
 /// Every touched feature that reads closed (its tasks all ticked, or a closing status word) and may not close.
 fn push_reasons(tools: &Tools, root: &Path, range: &str) -> Result<Closing, String> {
     let dirs: Vec<PathBuf> = crate::plan::touched_features(root, range)
@@ -81,13 +91,31 @@ fn push_reasons(tools: &Tools, root: &Path, range: &str) -> Result<Closing, Stri
         .map(|name| root.join(name))
         .filter(|d| d.is_dir())
         .collect();
-    let closed: Vec<PathBuf> = dirs
-        .iter()
-        .zip(states(&dirs)?)
-        .filter(|(_, s)| s == "closed")
-        .map(|(d, _)| d.clone())
-        .collect();
-    reasons(tools, &root.join("specs"), &closed)
+    reasons(tools, &root.join("specs"), &closed_of(&dirs)?)
+}
+
+/// What each of `dirs` (feature directories of the tree at `root`) owes its closing where it reads closed, as the push's closing
+/// row asks it - its state, then the reasons - the closing list `root`'s own: each directory that owes, with its reasons, in
+/// order. Asked where a closing is filed (477 T34: lane-254's push was the first to ask 449's closing, and refused the batch).
+///
+/// # Errors
+/// A directory whose state cannot be read, or what the check raised.
+pub fn closing_owed(
+    root: &Path,
+    dirs: &[PathBuf],
+    impl_check: ImplCheck,
+) -> Result<Vec<(PathBuf, Vec<String>)>, String> {
+    let closed = closed_of(dirs)?;
+    let tools = Tools {
+        tree: root,
+        impl_check,
+    };
+    let found = reasons(&tools, &root.join("specs"), &closed)?;
+    Ok(closed
+        .into_iter()
+        .zip(found.each)
+        .filter(|(_, r)| !r.is_empty())
+        .collect())
 }
 
 /// The features closed when the check lands - the only ones it does not ask (plan D13); run once, at that commit.

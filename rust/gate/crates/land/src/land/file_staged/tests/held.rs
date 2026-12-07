@@ -152,3 +152,33 @@ fn a_filing_from_a_held_tree_holds_the_same_back() {
     assert_eq!(w.rev(&format!("{STAGING}^1")), handed);
     assert_eq!(w.rev("HEAD"), head);
 }
+
+/// 477 T34, RED FIRST on lane-254's shape: 449's closing commit (its last box ticked, its report) was filed spec-only while it
+/// still owed what closing owes, and the closing check was first asked by the lane's push, which refused the whole batch. A closing
+/// the push would refuse is held back where it is filed, naming the same reasons; once paid, the next filing files it.
+#[test]
+fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() {
+    let w = World::new("file-staged-held-closing", STAGED);
+    put(&w.root, "specs/449-r/spec.md", FAITHFUL_SPEC);
+    put(
+        &w.root,
+        "specs/449-r/tasks.md",
+        "# Tasks\n\n- [x] T1 one\n- [x] T2 two\n",
+    );
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "449: closed"]);
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    let said = file(&w.root, "file it", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(git(&w.root, &["show", &format!("{STAGING}:{TASKS_MD}")]).contains("T10 filed"));
+    assert!(!on_staging(&w, "specs/449-r/tasks.md"));
+    assert!(said.stdout.contains("specs/449-r (what closing owes (feature 375), as the push would refuse it: 449-r has no report.md - `make feature-report F=449 WRITE=1` writes it (FR-009))"), "{}", said.stdout);
+    // the report written: the closing is filed
+    put(&w.root, "specs/449-r/report.md", "# Report\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "449: its report"]);
+    let said = file(&w.root, "", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!said.stdout.contains("held back"), "{}", said.stdout);
+    assert!(on_staging(&w, "specs/449-r/tasks.md"));
+}

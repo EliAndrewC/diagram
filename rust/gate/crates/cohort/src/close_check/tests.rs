@@ -7,7 +7,7 @@ use std::process::Command;
 
 use l7r_gate_reviews::reviews::closing::{ImplCheck, Tools};
 
-use super::{cli, cli_in, resolve, USAGE};
+use super::{cli, cli_in, closing_owed, resolve, USAGE};
 use crate::checks::scratch;
 use crate::Reply;
 
@@ -249,4 +249,31 @@ fn the_process_form_reads_its_working_directory() {
         .code,
         1
     );
+}
+
+/// 477 T34: what a filing asks of the directories it would put on `staging` - each that reads closed and owes, with the push's
+/// reasons; one open, or closed and owing nothing, is not named.
+#[test]
+fn what_each_closed_directory_owes_is_the_push_s_reasons() {
+    let root = repo("close-owed");
+    put(&root, "specs/200-a/tasks.md", "- [x] T1\n");
+    put(&root, "specs/201-b/tasks.md", "- [ ] T1\n");
+    put(&root, "specs/202-c/tasks.md", "- [x] T1\n");
+    put(&root, "specs/202-c/report.md", "r");
+    let dirs: Vec<_> = ["200-a", "201-b", "202-c"]
+        .iter()
+        .map(|d| root.join("specs").join(d))
+        .collect();
+    let got = closing_owed(&root, &dirs, nothing).unwrap();
+    assert_eq!(
+        got,
+        vec![(
+            root.join("specs/200-a"),
+            vec![
+                "200-a has no report.md - `make feature-report F=200 WRITE=1` writes it (FR-009)"
+                    .to_owned()
+            ]
+        )]
+    );
+    assert!(closing_owed(&root, &dirs, raises).is_err());
 }
