@@ -248,7 +248,8 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   spec's choice and not his words (the coordinating session's direction for T04, 2026-12-07, "an index plus a part per area", as
   477 T110 split `rust/gate/CLAUDE.md`), for a file whose body is a table, as `rust/guard/CLAUDE.md`'s is:
   - (a) the index keeps the file's lines before its table (the preamble) and after it (the closing lines), verbatim, beside a
-    note on the split and a table of the parts; where the file is a directory's `CLAUDE.md`, the index stays at its path, so no pointer to it moves;
+    note on the split and a table of the parts; where the file is a directory's `CLAUDE.md`, the index stays at its path, so a pointer to the file itself still
+    resolves, and only a pointer to a row or a passage that moved to a part follows it there;
   - (b) the table's header and separator lines are repeated at the head of each part, so each part's table renders;
   - (c) each part opens with a heading and a short note saying what it holds, added text, the only text a part adds;
   - (d) the table's rows are divided by area, a part for each area a reader looks for (for `rust/guard/CLAUDE.md`: the crate's
