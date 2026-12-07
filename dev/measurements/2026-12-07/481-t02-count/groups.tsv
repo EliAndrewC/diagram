@@ -13,7 +13,7 @@ row	01	51	a feature in progress lands only its finished work (GM 2026-	scripts/s
 row	01	52	a spec is reviewed before implementation (XVI); a Mode B map	scripts/gates/review-gate.sh	SPEC_REVIEWED_BEFORE_BUILD,REVIEW_OWED_ON_OCCASION	T06,T06	-
 row	01	53	nothing is pushed that a green gate did not see (XIII): engi	rust/gate/crates/tree/src/stamp.rs	PUSH_NEEDS_GREEN_GATE	T06	-
 row	01	54	both perf bookends exist (VI) - RETIRED: `make perf-gate`, t	none	PERF_BOOKENDS_REQUIRED	T06	exception (a) marked RETIRED
-row	01	55	no `-k` subset before the gate; no branches | the `gate` and	rust/guard/src/guards/gate_hooks.rs	GATE_RUNS_WHOLE_SUITE,NO_LOCAL_BRANCHES	T06,T06	the gate and no-branch hooks named by name, found by ls; also rust/guard/src/guards/no_branch_hooks.rs for NO_LOCAL_BRANCHES
+row	01	55	no `-k` subset before the gate; no branches | the `gate` and	rust/guard/src/guards/gate_hooks.rs,rust/guard/src/guards/no_branch_hooks.rs	GATE_RUNS_WHOLE_SUITE,NO_LOCAL_BRANCHES	T06,T06	the gate and no-branch hooks named by name, found by ls; cite_in per ident (481 T23)
 row	01	56	**unlanded work is backed up, to a branch that is not a loca	scripts/sync-with-main.sh	UNLANDED_WORK_BACKED_UP	T06	-
 row	01	57	no polling. `no-poll` refuses a busy-wait and CORRECTS a sel	rust/guard/src/guards/no_poll_hooks.rs	NO_POLLING,WAIT_BOUNDED_BY_PRODUCER	T06,T06	-
 row	01	58	batching: a run of single-call recon turns is blocked, and t	rust/guard/src/guards/batching_hooks.rs	TOOL_CALLS_BATCHED	T06	-
@@ -35,12 +35,12 @@ row	03	6	a FINISHED background run cannot be reported as still going 	scripts/ho
 row	03	7	**...AND A WAITER SPINNING ON A DEAD PRODUCER IS REPORTED** 	scripts/hooks/finished-run-hooks.sh	WAIT_BOUNDED_BY_PRODUCER	T06	same script
 row	03	8	**...AND A RUN STILL GOING MUST NOT BE ABANDONED** (GM 2026-	scripts/hooks/finished-run-hooks.sh	LIVE_RUN_NOT_ABANDONED	T08	same script
 row	03	9	**A STALL IS SEEN FROM OUTSIDE EVERY SESSION** (feature 295 	rust/guard/src/guards/stall_watchdog_hooks.rs	STALLED_SESSION_MARKED	T08	-
-row	03	10	**FEATURE 295's FIXES TO FOUR GUARDS AND THE RUNNER** (2026-	scripts/hooks/finished-run-hooks.sh	FINISHED_RUN_REPORTED,LATER_ROUND_READS_DIFF,HEADLESS_SESSION_RESUMED,NO_POLLING	T08,T07,T08,T06	finished-run-hooks.sh named first, bare; also rust/gate/crates/pages/src/runner/watch.rs for HEADLESS_SESSION_RESUMED
+row	03	10	**FEATURE 295's FIXES TO FOUR GUARDS AND THE RUNNER** (2026-	scripts/hooks/finished-run-hooks.sh,rust/guard/src/guards/review_round_hooks.rs,rust/gate/crates/pages/src/runner/watch.rs,rust/guard/src/guards/no_poll_hooks.rs	FINISHED_RUN_REPORTED,LATER_ROUND_READS_DIFF,HEADLESS_SESSION_RESUMED,NO_POLLING	T08,T07,T08,T06	cite_in per ident, as T08 cited them (481 T23); finished-run-hooks.sh named first in T02
 row	03	11	a TARGET THAT GETS SLOWER FAILS (GM 2026-08-30, on `make don	rust/gate/crates/tree/src/measure/ratchet.rs	TARGET_TIME_RATCHETED	T08	mechanism dev/ratchets.json, a JSON knob file: cited in its reader (grep -rln ratchets.json)
 row	04	1	a write that would LAND in the mirror through the shell's di	rust/guard/src/guards/main_tree_hooks.rs	SESSION_WRITES_IN_OWN_TREE	T09	-
 row	04	2	an ESCAPE token is an invocation, not a mention: every token	rust/guard/shared/src/escape.rs	GUARD_ESCAPE_STATES_REASON	T08	-
 row	04	3	a checkout or restore that would DISCARD uncommitted work in	rust/guard/src/guards/discard_hooks.rs	UNCOMMITTED_WORK_NOT_DISCARDED	T09	-
-row	04	4	a builder's worktree comes from the pool and nothing else (f	rust/guard/src/guards/builder_pool_hooks.rs	BUILDER_TREES_FROM_POOL,LANE_STOPPED_BY_COMMAND,WHO_MAY_WRITE_WHERE	T09,T09,T06	also rust/guard/src/guards/builder_pool_hooks/runner.rs for LANE_STOPPED_BY_COMMAND; WHO_MAY_WRITE_WHERE added by 481 T06 for T20 (f354)
+row	04	4	a builder's worktree comes from the pool and nothing else (f	rust/guard/src/guards/builder_pool_hooks.rs,rust/guard/src/guards/builder_pool_hooks/runner.rs,rust/guard/src/guards/builder_pool_hooks.rs	BUILDER_TREES_FROM_POOL,LANE_STOPPED_BY_COMMAND,WHO_MAY_WRITE_WHERE	T09,T09,T06	cite_in per ident (481 T23); WHO_MAY_WRITE_WHERE added by 481 T06 for T20 (f354)
 row	04	5	a builder is dispatched with the block the tooling made (fea	rust/guard/src/guards/builder_brief_hooks.rs	BUILDER_BRIEF_FROM_TOOLING	T09	-
 row	04	6	a free pool tree is not left idle, and the builders' queue i	rust/guard/src/guards/pool_idle_hooks.rs	POOL_TREES_KEPT_BUSY,MEASURED_MAX_BUILDERS,BUILDER_SCHEDULING_POLICY,LANE_HOLD_RELEASED	T09,T09,T09,T09	also rust/guard/src/guards/clone_sync_hooks.rs for LANE_HOLD_RELEASED
 row	04	7	an IDLE session runs the expensive tests unattended (GM 2026	rust/guard/src/guards/idle_tests_hooks.rs	IDLE_SESSION_RUNS_TESTS	T09	-
@@ -55,7 +55,7 @@ row	05	7	NO ROUTE CLOSES A FEATURE WITHOUT ITS REPORT AND ITS CARRIED	rust/gate/
 row	05	8	THE GM'S REVIEW AFTER LANDING (feature 375, FR-012; ONE DOOR	rust/gate/crates/reviews/src/reviews/gm_review.rs	GM_REVIEW_AFTER_LANDING	T10	-
 row	05	9	the box that lands open RETIRED (feature 405 T32, D4; the GM	rust/guard/shared/src/speckit.rs	LANDING_TAKES_FINISHED_WORK	T06	marked RETIRED in part; mechanism stands, not an exception (D12)
 row	05	10	the type check is one-shot pyrefly (about 0.6 s cold over th	none	PYTHON_TYPECHECK_ONE_SHOT	T10	exception (a) retired in substance
-row	05	11	ONE READING OF A SPEC'S VERDICT (feature 442): the review ga	scripts/gates/review-gate.sh	SPEC_VERDICT_READ_ONCE,SYNC_IN_LOCK_BOUNDED,STALE_TERMS_SEARCHED	T10,T10,T07	hm_arbiter.py gone (46386c5712); first standing file named
+row	05	11	ONE READING OF A SPEC'S VERDICT (feature 442): the review ga	scripts/gates/review-gate.sh,scripts/sync-with-main.sh,rust/gate/crates/record/src/record/stale_terms.rs	SPEC_VERDICT_READ_ONCE,SYNC_IN_LOCK_BOUNDED,STALE_TERMS_SEARCHED	T10,T10,T07	hm_arbiter.py gone (46386c5712); cite_in per ident, as T10 cited them (481 T23)
 row	05	12	AN UNFINISHED CARRY-OVER LANDS NOTHING (feature 451 T292; 20	rust/gate/crates/land/src/land/unfinished.rs	UNFINISHED_CARRY_LANDS_NOTHING	T10	-
 row	05	13	THE ONE ROUTE TO LAND (feature 461 T29, plan D11 phase 4; FR	rust/gate/crates/land/src/land/route.rs	LANDING_ONLY_IN_LANE	T10	-
 row	05	14	THE THIN COORDINATOR, HELD BY A GUARD (feature 461 T129; the	rust/guard/src/guards/coordinator_hooks.rs	COORDINATOR_ONLY_ORCHESTRATES,WHO_MAY_WRITE_WHERE	T10,T06	WHO_MAY_WRITE_WHERE added by 481 T06 for T20 (f354)
