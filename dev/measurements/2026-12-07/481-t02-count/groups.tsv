@@ -6,7 +6,7 @@ row	01	44	hyphens only; American spellings | [`rust/guard/shared/src/g	rust/guar
 row	01	45	a README is the GM's to write (XVII) | [`rust/guard/src/guar	rust/guard/src/guards/readme_hooks.rs	README_WRITTEN_BY_GM	T06	-
 row	01	46	research waits while the GM defers it (feature 451 T244, the	rust/guard/src/guards/research_switch_hooks.rs	RESEARCH_WAITS_ON_SWITCH	T06	-
 row	01	47	the GM's copy of the download list is theirs to mark (featur	rust/guard/src/guards/download_copy_hooks.rs	DOWNLOAD_COPY_MARKED_BY_GM	T06	-
-row	01	48	everything runs through `make` | [`rust/guard/src/guards/mak	rust/guard/src/guards/make_only_hooks.rs	EVERYTHING_RUNS_THROUGH_MAKE	T06	-
+row	01	48	everything runs through `make` | [`rust/guard/src/guards/mak	rust/guard/src/guards/make_only_hooks.rs	EVERYTHING_RUNS_THROUGH_MAKE,WHO_MAY_WRITE_WHERE	T06,T06	WHO_MAY_WRITE_WHERE added by 481 T06 for T20 (f354)
 row	01	49	guard files are not edited casually | [`rust/guard/src/guard	rust/guard/src/guards/guard_file_hooks.rs	GUARD_EDIT_STATES_REASON	T06	-
 row	01	50	**a recipe comment must not RUN**: an Edit or Write to ANY M	rust/guard/src/guards/guard_file_hooks.rs	RECIPE_COMMENT_NEVER_RUNS	T06	same script
 row	01	51	a feature in progress lands only its finished work (GM 2026-	scripts/sync-with-main.sh	LANDING_TAKES_FINISHED_WORK	T06	-
@@ -40,7 +40,7 @@ row	03	11	a TARGET THAT GETS SLOWER FAILS (GM 2026-08-30, on `make don	rust/gate
 row	04	1	a write that would LAND in the mirror through the shell's di	rust/guard/src/guards/main_tree_hooks.rs	SESSION_WRITES_IN_OWN_TREE	T09	-
 row	04	2	an ESCAPE token is an invocation, not a mention: every token	rust/guard/shared/src/escape.rs	GUARD_ESCAPE_STATES_REASON	T08	-
 row	04	3	a checkout or restore that would DISCARD uncommitted work in	rust/guard/src/guards/discard_hooks.rs	UNCOMMITTED_WORK_NOT_DISCARDED	T09	-
-row	04	4	a builder's worktree comes from the pool and nothing else (f	rust/guard/src/guards/builder_pool_hooks.rs	BUILDER_TREES_FROM_POOL,LANE_STOPPED_BY_COMMAND	T09,T09	also rust/guard/src/guards/builder_pool_hooks/runner.rs for LANE_STOPPED_BY_COMMAND
+row	04	4	a builder's worktree comes from the pool and nothing else (f	rust/guard/src/guards/builder_pool_hooks.rs	BUILDER_TREES_FROM_POOL,LANE_STOPPED_BY_COMMAND,WHO_MAY_WRITE_WHERE	T09,T09,T06	also rust/guard/src/guards/builder_pool_hooks/runner.rs for LANE_STOPPED_BY_COMMAND; WHO_MAY_WRITE_WHERE added by 481 T06 for T20 (f354)
 row	04	5	a builder is dispatched with the block the tooling made (fea	rust/guard/src/guards/builder_brief_hooks.rs	BUILDER_BRIEF_FROM_TOOLING	T09	-
 row	04	6	a free pool tree is not left idle, and the builders' queue i	rust/guard/src/guards/pool_idle_hooks.rs	POOL_TREES_KEPT_BUSY,MEASURED_MAX_BUILDERS,BUILDER_SCHEDULING_POLICY,LANE_HOLD_RELEASED	T09,T09,T09,T09	also rust/guard/src/guards/clone_sync_hooks.rs for LANE_HOLD_RELEASED
 row	04	7	an IDLE session runs the expensive tests unattended (GM 2026	rust/guard/src/guards/idle_tests_hooks.rs	IDLE_SESSION_RUNS_TESTS	T09	-
@@ -58,7 +58,7 @@ row	05	10	the type check is one-shot pyrefly (about 0.6 s cold over th	none	PYTH
 row	05	11	ONE READING OF A SPEC'S VERDICT (feature 442): the review ga	scripts/gates/review-gate.sh	SPEC_VERDICT_READ_ONCE,SYNC_IN_LOCK_BOUNDED,STALE_TERMS_SEARCHED	T10,T10,T07	hm_arbiter.py gone (46386c5712); first standing file named
 row	05	12	AN UNFINISHED CARRY-OVER LANDS NOTHING (feature 451 T292; 20	rust/gate/crates/land/src/land/unfinished.rs	UNFINISHED_CARRY_LANDS_NOTHING	T10	-
 row	05	13	THE ONE ROUTE TO LAND (feature 461 T29, plan D11 phase 4; FR	rust/gate/crates/land/src/land/route.rs	LANDING_ONLY_IN_LANE	T10	-
-row	05	14	THE THIN COORDINATOR, HELD BY A GUARD (feature 461 T129; the	rust/guard/src/guards/coordinator_hooks.rs	COORDINATOR_ONLY_ORCHESTRATES	T10	-
+row	05	14	THE THIN COORDINATOR, HELD BY A GUARD (feature 461 T129; the	rust/guard/src/guards/coordinator_hooks.rs	COORDINATOR_ONLY_ORCHESTRATES,WHO_MAY_WRITE_WHERE	T10,T06	WHO_MAY_WRITE_WHERE added by 481 T06 for T20 (f354)
 row	06	1	THE LANDING REFUSES AT ONCE WHAT ITS CLAIMS WAIT CANNOT CURE	rust/gate/crates/land/src/land/claims_wait.rs	CLAIMS_REFUSAL_ROUTED_EARLY,TARGET_TIME_RATCHETED,STALE_TERMS_SEARCHED	T12,T08,T07	-
 row	06	2	A TRIAL RUNNING PUSHES UNREVIEWED (feature 438, the GM 2026-	scripts/gates/review-gate.sh	SPEC_REVIEWED_BEFORE_BUILD	T06	-
 row	06	3	RETIRED (feature 449 T223, T225: `make perf-ab` and `perf_ab	none	PERF_AB_QUICK_FIRST	T12	exception (a) marked RETIRED

@@ -1,0 +1,19 @@
+{
+  "label": "RULED",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/no_poll_hooks.rs adds a proof of life and a ceiling to a permitted wait"
+    }
+  ],
+  "self_assessment": {
+    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
+  }
+}

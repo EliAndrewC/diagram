@@ -1,3 +1,4 @@
+//! PROCESS: GUARD_EDIT_STATES_REASON, RECIPE_COMMENT_NEVER_RUNS
 //! `guard-file-hooks` (feature 127, layer 3; features 164, 170, 212, 217, 443; ported from the shell of the same name, feature 449 T029): AN EDIT OF A FILE THAT IS A GUARD IS DELIBERATE. It carries
 //! `GUARD_EDIT_OK` and a reason, or follows `make guard-edit` within the hour; the root Makefile takes only the second. A recipe comment that would RUN is refused on any Makefile, with no escape: it is a shell
 //! fact, not a policy. A Read of a guard file says all this free, before an edit is written.

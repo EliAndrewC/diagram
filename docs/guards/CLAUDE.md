@@ -25,7 +25,7 @@ FR-002, FR-009, FR-010 or FR-011 of `specs/481-guard-process-idents/spec.md` put
 
 ## The tables' columns
 
-- The guard table (parts 01 to 08): `| rule | mechanism |`, its header at line 39 of part 01.
+- The guard table (parts 02 to 08): `| rule | mechanism |`, its header at line 39 of part 01, which 481 T06 removed; the header now opens `## Its guards` in each ident's `decision.md` under `dev/process/`.
 - The old root CLAUDE.md's guard table (parts 10 to 12): `| guard | what it does | escape |`, its header at line 5 of part 10.
 - The knob table (part 13): `| knob (where) | value | label | the data that retunes it |`, its header at line 10 of part 13.
 
@@ -36,7 +36,6 @@ first cell of the part's first and last table row, enough to find each by `grep 
 
 | part | section | lines | bytes | first row | last row |
 |---|---|---|---|---|---|
-| `01-guard-table.md` | the title, the record's preface and the guard table's header | 1-59 | 19,677 | `rule` (the header) | a repeated EXPENSIVE MEASUREMENT with nothing changed between |
 | `02-guard-table.md` | the guard table, rows | 60-67 | 18,417 | what a guard actually COSTS is a total, not an impression | **A SPEC-FIDELITY ROUND AFTER THE FIRST READS THE DIFF, BY THE TOOLING'S HAND** |
 | `03-guard-table.md` | the guard table, rows | 68-78 | 19,587 | **AN AD-HOC AGENT NAMES ITS MODEL, OR IS REFUSED** | a TARGET THAT GETS SLOWER FAILS |
 | `04-guard-table.md` | the guard table, rows | 79-86 | 19,469 | a write that would LAND in the mirror through the shell's directory is MOVED | every hook event is a line of the feature's EVENT LOG |

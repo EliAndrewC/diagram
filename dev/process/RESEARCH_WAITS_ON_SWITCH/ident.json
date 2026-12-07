@@ -1,0 +1,19 @@
+{
+  "label": "RULED",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/research_switch_hooks.rs refuses a research-pass dispatch and make page-session while the switch is deferred"
+    }
+  ],
+  "self_assessment": {
+    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
+  }
+}

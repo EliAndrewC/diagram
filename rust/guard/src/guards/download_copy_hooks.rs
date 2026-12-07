@@ -1,3 +1,4 @@
+//! PROCESS: DOWNLOAD_COPY_MARKED_BY_GM
 //! `download-copy-hooks` (feature 313; ported from the shell of the same name, feature 449 T033): A SESSION DOES NOT WRITE THE GM'S COPY OF THE
 //! DOWNLOAD LIST. `/host-l7r-repo/academic-sources/TO-DOWNLOAD.md` is his working copy, whose boxes he ticks; the canonical list is
 //! `research/to-download.md`. `DOWNLOAD_COPY_OK` with a reason that quotes the GM is the escape.

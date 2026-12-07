@@ -1,3 +1,4 @@
+//! PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE
 //! `source-block-hooks` (constitution V, NON-NEGOTIABLE; ported from the shell of the same name, feature 449 T037): THE GM'S OWN WRITING IS NOT EDITABLE. Text
 //! between the SOURCE markers is the GM's original prose. An Edit whose anchor lies inside such a block, or a Write that does not keep every block the file
 //! already had, is refused, judged against the file on disk. `SOURCE_EDIT_OK` with the GM's instruction as its reason is the escape, recorded.

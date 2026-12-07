@@ -1,3 +1,4 @@
+//! PROCESS: RESEARCH_WAITS_ON_SWITCH
 //! `research-switch-hooks` (feature 451 T244, the GM 2026-11-25: "I would like to essentially defer all of it until at least tomorrow
 //! ... will our current procedures end up inadvertently kicking off a bunch of research tasks"): WHILE THE RESEARCH SWITCH IS `deferred`
 //! (`dev/switches.json`, read by `shared::switches`), NO SEARCH PASS AND NO PAGE SESSION STARTS UNASKED. A `research-pass` dispatch (a

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PROCESS: SPEC_REVIEWED_BEFORE_BUILD, REVIEW_OWED_ON_OCCASION
 # review-gate.sh - the two independent reviews this project mandates, checked at SHIPPING time.
 #
 # Both are constitutional and both were unenforced (audit 2026-08-24). Both have already been skipped

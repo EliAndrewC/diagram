@@ -1,3 +1,4 @@
+//! PROCESS: README_WRITTEN_BY_GM
 //! `readme-hooks` (constitution XVII; ported from the shell of the same name, feature 449 T032): A SESSION DOES NOT WRITE A README. A README is
 //! not loaded into a session's context; a directory `CLAUDE.md` is, automatically, whenever work happens in that directory, so anything a README
 //! holds is invisible to the next session unless it happens to look. `README_OK` with a reason that quotes the GM's authorization is the escape.

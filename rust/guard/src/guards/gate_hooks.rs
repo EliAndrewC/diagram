@@ -1,3 +1,4 @@
+//! PROCESS: GATE_RUNS_WHOLE_SUITE
 //! `gate-hooks` (features 152, 162; ported from `scripts/hooks/gate-hooks.sh`, feature 449 T007): a command running both `make quick` and
 //! `make done` is rewritten to `done` alone, its superset. `GATE_OK` with a reason stands the guard aside. The refusal's words are the
 //! shell's; the reasons behind each rule stand in its comments, kept in git history.
