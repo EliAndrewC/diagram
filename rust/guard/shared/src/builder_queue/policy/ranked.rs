@@ -62,6 +62,7 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &crate::lane_wake::Reading) -
     let owed = on_main::read_from(clone, reads.pool(), reads.lane(), &open_of); // GUARD_EDIT_OK: 470 T135
                                                                                 // 470 T149: the open repairs the Stop's count of the runners' trees built, taken from its reading
     let offered = super::super::repairs::offer_in(&held, logs);
+    let unqueued = crate::guards::set_down_hooks::open_unqueued(clone, &common);
     let ground = Ground {
         clone,
         held: &held,
@@ -77,11 +78,16 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &crate::lane_wake::Reading) -
             &std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default(),
         ),
         on_main: owed.iter().map(on_main::Owed::name).collect(),
-        unqueued: crate::guards::set_down_hooks::open_unqueued(clone, &common)
-            .unwrap_or_default()
-            .iter()
-            .map(|f| super::super::key_of(Path::new(f)))
-            .collect(),
+        unqueued: unqueued
+            .as_ref()
+            .map(|v| {
+                v.iter()
+                    .map(|f| super::super::key_of(Path::new(f)))
+                    .collect()
+            })
+            .unwrap_or_default(),
+        // 477 T66: its reading's error kept, so a feature it would have put forward is never said set down
+        unqueued_err: unqueued.err(),
         reads: &reads,
     };
     // 472 T13: and the features the ground puts forward, read in one more before the gather asks them

@@ -541,10 +541,7 @@ fn active(
         return Ok(Vec::new());
     }
     let boxes = open_boxes(&read(&tasks)?);
-    let set_down = !starting
-        && downs
-            .iter()
-            .any(|r| field(r, "feature") == feature && field(r, "utc") >= since);
+    let set_down = !starting && set_down_since::down_since(downs, feature, since);
     if boxes.is_empty() || set_down || closed_by_status(&spec_dir) {
         return Ok(Vec::new());
     }
@@ -986,12 +983,14 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 mod builders;
 pub mod holds;
 mod idle;
+mod set_down_since;
 mod stalls;
 use builders::asks_the_gm;
 pub use builders::{
     agent_builder, builder_brief, page_session_brief, page_session_listed, session_dispatched,
 };
 pub use idle::{idle_check, idle_check_with, status, Procs};
+pub use set_down_since::set_down_since_start;
 
 #[cfg(test)]
 mod tests;

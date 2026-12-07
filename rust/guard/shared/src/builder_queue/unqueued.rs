@@ -64,8 +64,37 @@ pub fn held_back(spec: &str) -> Option<String> {
     }
 }
 
+// GUARD_EDIT_OK: feature 477 T66 - the reason a feature is not put forward names only a cause it checked
+/// Why a feature the policy's unlisted walk reached (by its class work) is not put forward, from the causes checked in turn: its spec
+/// ([`held_back`]), a page session's queue (`foreign`), its set-down since its last start (`set_down`, the log's own reading), the
+/// open features' reading that failed (`unread`, [`crate::guards::set_down_hooks::open_unqueued`]'s error), its log unread, and
+/// else a reason that names no cause (477 T66: "set down since its last start" was said where nothing was set down).
+#[must_use]
+pub fn not_forward(
+    spec: &str,
+    foreign: bool,
+    set_down: Result<bool, String>,
+    unread: Option<&str>,
+) -> String {
+    if let Some(held) = held_back(spec) {
+        return held;
+    }
+    if foreign {
+        return "its queue.txt is a page session's, not a builders' queue".to_owned();
+    }
+    match (set_down, unread) {
+        (Ok(true), _) => "set down since its last start".to_owned(),
+        (_, Some(e)) => format!("the open features could not be read: {e}"),
+        (Err(e), None) => format!("its set-down or start log could not be read: {e}"),
+        (Ok(false), None) => {
+            "not among the open features put forward, its Status, verdict, queue and set-downs clear"
+                .to_owned()
+        }
+    }
+}
+
 /// Does the feature directory `dir` hold a `queue.txt` of another form than the builders' (a page session's), which walks it out?
-fn foreign_queue(dir: &Path) -> bool {
+pub(crate) fn foreign_queue(dir: &Path) -> bool {
     std::fs::read_to_string(dir.join(super::FILE)).is_ok_and(|t| super::parse(&t).is_err())
 }
 
@@ -102,7 +131,40 @@ fn read_features(clone: &Path) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::ready;
+    use super::{not_forward, ready};
+
+    /// 477 T66: each cause said only where it was checked and holds, in turn; "set down" only where the log says so.
+    #[test]
+    fn a_feature_not_put_forward_is_said_by_the_cause_that_holds() {
+        let open = "**Status**: Open\n## Review history\n- round 1: FAITHFUL.\n";
+        let say = |spec: &str, foreign: bool, down: Result<bool, String>, unread: Option<&str>| {
+            not_forward(spec, foreign, down, unread)
+        };
+        assert_eq!(
+            say("**Status**: Draft\n", true, Ok(true), None),
+            "its spec's Status is Draft, not open"
+        );
+        assert_eq!(
+            say(open, true, Ok(true), None),
+            "its queue.txt is a page session's, not a builders' queue"
+        );
+        assert_eq!(
+            say(open, false, Ok(true), Some("e")),
+            "set down since its last start"
+        );
+        assert_eq!(
+            say(open, false, Ok(false), Some("tasks.md: bad")),
+            "the open features could not be read: tasks.md: bad"
+        );
+        assert_eq!(
+            say(open, false, Err("log: bad".to_owned()), None),
+            "its set-down or start log could not be read: log: bad"
+        );
+        assert_eq!(
+            say(open, false, Ok(false), None),
+            "not among the open features put forward, its Status, verdict, queue and set-downs clear"
+        );
+    }
 
     #[test]
     fn a_spec_is_ready_when_open_and_its_last_verdict_is_faithful() {

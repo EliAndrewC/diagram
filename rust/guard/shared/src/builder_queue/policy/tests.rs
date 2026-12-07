@@ -419,6 +419,7 @@ fn a_repair_is_classed_by_its_own_task_s_box() {
         known: BTreeSet::new(),
         on_main: BTreeSet::new(),
         unqueued: BTreeSet::new(),
+        unqueued_err: None,
         reads: &reads,
     };
     let w = repairs_of(&g);

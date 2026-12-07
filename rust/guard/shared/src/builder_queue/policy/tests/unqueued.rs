@@ -208,3 +208,41 @@ fn an_open_task_the_walk_drops_is_said_with_why() {
         "  1 passed over - a: 8 T1\n  10 passed over - b: 9 T1, 9 T2, 9 T3, 9 T4, 9 T5, 9 T6, 9 T7, 9 T8 and 2 more\n"
     );
 }
+
+/// 477 T66 (f332 on 5aa89e962a): "set down since its last start" was the fallback reason, given too where nothing was set down - a
+/// started feature holding a page session's `queue.txt` (`unqueued::features` walks it out) whose bugfix brings it into the walk. A
+/// feature's set-down is said only where `set-downs.jsonl` holds one since its last start, and a page session's queue as its own.
+#[test]
+fn a_feature_not_put_forward_is_said_set_down_only_where_its_log_says_so() {
+    let (_dir, clone) = world("setdown", "");
+    answered(&clone);
+    // a page session's queue (not a builders' queue) on a started, open and FAITHFUL feature: its bugfix T2 is walked by its class
+    feature(&clone, "9131-page", "Open", FAITHFUL);
+    put(
+        &clone.join("specs/9131-page/queue.txt"),
+        "T1 nokind files=-\n",
+    );
+    put(
+        &clone.join(".git/task-starts.jsonl"),
+        "{\"feature\": \"9131-page\", \"task\": \"T2\", \"utc\": \"2026-12-01T10:00:00Z\"}\n",
+    );
+    // set down after its start: walked only as the caller's preferred feature, whose set-downs the class walk does not count
+    feature(&clone, "9132-down", "Open", FAITHFUL);
+    put(
+        &clone.join(".git/set-downs.jsonl"),
+        "{\"feature\": \"9132-down\", \"utc\": \"2026-12-01T13:00:00Z\"}\n",
+    );
+    let of = |r: &Ranking, n: &str| r.passed.iter().find(|p| p.name == n).map(|p| p.why.clone());
+    let r = ranked(&clone, "");
+    assert_eq!(of_key(&r, "9131"), ["9131 T2"]);
+    assert_eq!(
+        of(&r, "9131 T3").as_deref(),
+        Some("its feature is not put forward (its queue.txt is a page session's, not a builders' queue), only its class work offered")
+    );
+    let r = ranked(&clone, "9132");
+    assert_eq!(of_key(&r, "9132"), ["9132 T2"]);
+    assert_eq!(
+        of(&r, "9132 T3").as_deref(),
+        Some("its feature is not put forward (set down since its last start), only its class work offered")
+    );
+}

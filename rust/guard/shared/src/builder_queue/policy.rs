@@ -593,6 +593,8 @@ pub struct Ground<'a> {
     // GUARD_EDIT_OK: feature 470 T16 - an open FAITHFUL feature with no queue is put forward at its form
     /// The keys of the open features no queue names ([`crate::guards::set_down_hooks::open_unqueued`]): their boxes are their list.
     pub unqueued: BTreeSet<String>,
+    /// Why [`Ground::unqueued`] could not be read, where it could not (477 T66): its features then named by this, never as set down.
+    pub unqueued_err: Option<String>,
     /// The ranking's shared reads, its spec files read once ([`super::Reads::spec`], 472 T13).
     pub reads: &'a super::Reads,
 }
@@ -661,9 +663,13 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
             let why = if quiet {
                 None
             } else if !(forward(&key) || classed(&format!("{key} {id}"))) {
-                // a ready feature the walk did not put forward is one set down since its last start (`open_unqueued`'s other test)
-                let held = super::unqueued::held_back(&g.reads.spec(&dir, "spec.md"))
-                    .unwrap_or_else(|| "set down since its last start".to_owned());
+                // GUARD_EDIT_OK: feature 477 T66 - set down said only where its log says so, each other cause by its own name
+                let held = super::unqueued::not_forward(
+                    &g.reads.spec(&dir, "spec.md"),
+                    super::unqueued::foreign_queue(&dir),
+                    crate::guards::set_down_hooks::set_down_since_start(&common, &name),
+                    g.unqueued_err.as_deref(),
+                );
                 Some(format!(
                     "its feature is not put forward ({held}), only its class work offered"
                 ))
