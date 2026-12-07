@@ -3,9 +3,9 @@
 //! it - against the GM's ruling of 2026-11-26 that a builder runs no coverage (`scripts/container/builder/common.md`, TWO TIERS;
 //! `docs/process-decisions.md`, "REVERSED the same night"). The landing tier measures it.
 //!
-//! Read: only the session's notes - the text after the block's `REPORT to` line, the block's last. The block itself names coverage
-//! and `make crate-checks` in its CHECKS line and is never refused; text above the marker, and a prompt with no REPORT line under
-//! it, is not read (the coordinator's ruling for T71: the notes after REPORT alone).
+//! Read: only the session's notes - every line outside the block, above its marker and after its `REPORT to` line, the block's last
+//! (477 T75: T71 read only the lines after REPORT, so an ask above the marker reached its builder). The block itself names coverage
+//! and `make crate-checks` in its CHECKS line and is never refused; with no REPORT line under the marker the block runs to the end.
 //!
 //! Asked: a sentence of the notes (split at a line, `. ` and `; `) naming `make crate-checks`, `make coverage`, `llvm-cov` or
 //! `coverage`, with an ask - one of `ASK`'s verbs, or the sentence opening with the command - and no negation (`no`, `not`,
@@ -60,7 +60,8 @@ fn hit(re: &Regex, text: &str) -> bool {
     re.is_match(text).unwrap_or(false)
 }
 
-/// The block's lines (the marker to its REPORT line) and the notes after it; no notes where there is no REPORT line under a marker.
+/// The block's lines (the marker to its REPORT line, or to the end where there is none) and the notes - every line outside it,
+/// above the marker and after the REPORT line; neither where there is no marker.
 fn split(text: &str) -> (Vec<&str>, Vec<&str>) {
     let lines: Vec<&str> = text.lines().collect();
     let Some(start) = lines
@@ -69,14 +70,13 @@ fn split(text: &str) -> (Vec<&str>, Vec<&str>) {
     else {
         return (Vec::new(), Vec::new());
     };
-    let Some(end) = lines[start..]
+    let end = lines[start..]
         .iter()
         .position(|l| l.trim_start().starts_with("REPORT to "))
-    else {
-        return (Vec::new(), Vec::new());
-    };
-    let report = start + end;
-    (lines[start..report].to_vec(), lines[report + 1..].to_vec())
+        .map_or(lines.len(), |end| start + end + 1);
+    let mut notes = lines[..start].to_vec();
+    notes.extend_from_slice(&lines[end..]);
+    (lines[start..end].to_vec(), notes)
 }
 
 /// Does `sentence` ask for a coverage run?

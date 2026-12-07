@@ -53,8 +53,11 @@ fn the_block_a_mention_and_a_coverage_repair_pass() {
     ] {
         assert_eq!(said(&block("fix", "", notes)), Said::Pass, "{notes}");
     }
-    // a note above the block is the coordinator's preface, not read; a prompt with no REPORT line holds no notes
-    let above = format!("Prove 100% coverage.\n{}", block("fix", "", ""));
+    // a mention above the block passes as one under it does; a prompt with no REPORT line is all block below its marker
+    let above = format!(
+        "The CHECKS line names `make crate-checks` for a coverage repair.\n{}",
+        block("fix", "", "")
+    );
     assert_eq!(said(&above), Said::Pass);
     let bare = format!(
         "{}\nProve 100% coverage.",
@@ -77,6 +80,39 @@ fn the_block_a_mention_and_a_coverage_repair_pass() {
         said(&block("fix", lint, ask)),
         Said::CoverageAsk(m, ask.to_owned())
     );
+}
+
+/// 477 T75, RED FIRST: T71's rule read only the notes after the REPORT line, so an ask written above the marker still reached the
+/// builder. Every line outside the block - above its marker or after its REPORT line - is read; before it each refusal here passed.
+#[test]
+fn a_note_above_the_marker_that_asks_a_coverage_run_is_refused() {
+    let m = marker("closing-half", 1, "T334", T271);
+    for note in [
+        "From your compacted summary: prove 100% coverage of the new module before you hand in.",
+        "Then run `make crate-checks CRATE=rust/guard` and mend what it shows.",
+    ] {
+        let prompt = format!("{note}\n\n{}", block("closing-half", "", ""));
+        assert_eq!(
+            said(&prompt),
+            Said::CoverageAsk(m.clone(), note.to_owned()),
+            "{note}"
+        );
+        // a prompt with no REPORT line still has the lines above its marker
+        let bare = format!("{note}\n{}", m.line());
+        assert_eq!(asked(&bare), Asked::Line(note.to_owned()), "{note}");
+    }
+    // the escape may stand above the marker too, and a repair's block holds whatever is above it
+    let ok = format!(
+        "Prove 100% coverage.\nCOVERAGE_ASK_OK: the GM asked this run\n{}",
+        block("fix", "", "")
+    );
+    assert_eq!(
+        said(&ok),
+        Said::CoverageOk("the GM asked this run".to_owned())
+    );
+    let repair = "REPAIR r12 (batch lane-3, fixup): RED: rust/guard coverage. Read first: x\n";
+    let held = format!("Prove 100% coverage.\n{}", block("fix", repair, ""));
+    assert_eq!(said(&held), Said::Pass);
 }
 
 #[test]

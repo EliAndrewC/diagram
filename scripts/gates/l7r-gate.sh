@@ -90,11 +90,13 @@ if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" 
     tools_use "$TOOLS_CLONE" "${BIN##*/}"
     # THE SWITCH HOME'S CHECKOUT (477 T72): the coordinator's tree stands at staging or elsewhere, not develop, so where the crate that
     # runs this command differs there from the good build's commit, the tree's own build runs it - develop's reader judged staging's
-    # re-keyed baseline and printed 8 false problems (479 T30, 2026-12-07). Its crate alone, so a lane or task command whose crate is
-    # develop's still runs develop's tools; a runner's call (`L7R_GATE_TOOLS`) asks for them and keeps them.
+    # re-keyed baseline and printed 8 false problems (479 T30, 2026-12-07). Its crate and the crates it builds on (477 T74: a reader
+    # change in core or the guard's shared crate is the command's too), so a lane or task command whose crates are develop's still
+    # runs develop's tools; a runner's call (`L7R_GATE_TOOLS`) asks for them and keeps them.
     if [ -n "$TOOLS_BIN" ] && [ -z "${L7R_GATE_TOOLS:-}" ]; then
       tools_crate_of "${BIN##*/}" "${1:-}"
-      tools_home_same "$TREE" "$TARGET/tool/.tools-home.${TOOLS_CRATE##*/}" "$TREE/$TOOLS_CRATE" || TOOLS_BIN=
+      tools_home_crates "$TREE" "$TARGET/tool/.tools-home.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}" "$TOOLS_CRATE" $TOOLS_ALSO \
+        || TOOLS_BIN=
     fi
     if [ -n "$TOOLS_BIN" ]; then
       # the failed build's one line, said once by the next call that runs the tools (not by a runner's query, whose stderr is kept)

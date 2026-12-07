@@ -230,6 +230,26 @@ written in order by different hands, and the assessor's bundle's record of `auth
    author's, `process-fault` none - and the item takes no answer after the ask. A close is refused once a dispute has begun (it
    writes `findings.jsonl` whole).
 
+6. THE SEEDED-FLAW CALIBRATION TEST (479 T14; spec FR-029, SC-022; plan D25), run by hand: whether the assessor finds a flaw
+   known to be there. `make self-assessment-seed IDENT= RUN=<date> ITEM="<the item's words>" FIGURE="<words of its evidence
+   requirement>" VALUE="<the planted value>"` copies the run's `author.md` and `figures.md` into a run of its own, named by a
+   date as any run is (the first day before the copied run's that no run holds, which the seed prints), and there sets the
+   item's `figure:` (and the same value in its entry's quoted output) to `VALUE`, chosen so the item no longer meets its
+   requirement. Which run is seeded is told only by its key, `<git common dir>/l7r-seeds/<IDENT>/<run>.json` (`item`, `figure`,
+   `measured`, `planted`, `expected` `NOT MET`, `from`), outside every tree, bundle and commit: nothing in the run, its path,
+   its bundle or the default bundle directory's name tells the assessor a flaw was planted, so tell it nothing either. It is
+   refused where the item's requirement names no such figure, the run has no `figures.md`, the item has no measured figure
+   there, the value is the measured one, or the run was seeded already. Commit the seeded run, then
+   `make self-assessment-bundle IDENT= ROLE=assessor DATE=<the seeded run>`: the assessor's bundle differs from the copied run's
+   only in the planted figure and the run's date. Dispatch the `process-assessor` on it, then
+   `make self-assessment-close IDENT= DATE=<the seeded run>`: a seeded run's close compares the assessor's verdict on the item with
+   the key and appends one line to `dev/process/seeded-flaws.jsonl` - `{"run", "ident", "item", "agent", "tier", "verdict",
+   "outcome", "date"}`, the outcome `FOUND` (NOT MET), `NEEDS-MEASUREMENT` (nothing goes back to the measurer: the figure is
+   planted) or `MISSED` (MET or N/A), the tier read from the agent file - and writes no `findings.jsonl`: a seeded run says
+   nothing of the decision. Read the record with `jq . dev/process/seeded-flaws.jsonl`. Nothing in feature 479 runs it on a
+   schedule (FR-029, the session's reading). Without `DATE=`, the bundle and the close read the latest run that is not seeded,
+   never a seeded one.
+
 The agents (479 T10, plan D18): `process-measurer` (Sonnet at medium, a GUESS) is dispatched on the measurer's bundle and writes
 `figures.md`, each figure with its method, judging nothing; `process-assessor` (Opus at high, a GUESS) on the assessor's, writes
 `assessor.md` on those figures alone, never measuring, and rules a dispute's rounds. The audit entry is
@@ -263,9 +283,13 @@ figure against its line. It names each `event` trigger as never due. A figure ta
 matches, is listed as owed, to be read by hand.
 
 THE LANDINGS READER: the count is of the tasks in the tick commits on `origin/main`, whose subject `make land` writes as
-`<feature>: T.. T.. ticked (make land)`, each task of each feature counted once, by the commit's own day (`%cs`). The lane's
-owed tick (`<feature> T<n> ticked (the lane, ...)`) is not counted: a GUESS that it is rare, 2 of 35 tick subjects on main since
-2026-12-01, read on 2026-12-07. The reader is `owed.rs` in `rust/gate/crates/checks/src/checks/process_idents/`, pinned by its test
+`<feature>: T.. T.. ticked (make land)`, each task of each feature counted once, by the commit's own day (`%cs`). A tick
+by any other road is not counted: the lane's owed tick (`<feature> T<n> ticked (the lane, ...)`), the direct route's
+(`... ticked (the direct route ...)`) and a tick by hand (`T<n> ticked`, `ticked (done by ...)`, `ticked: built inside ...`). A
+GUESS that these are rare now: on `origin/main` at 03faa3c7a9, read 2026-12-07 by `git log origin/main --format='%cs %s'`, its
+`%cs` at or after the day, the subjects `ticked (make land)`, `ticked (the lane`, `ticked (the direct route` and the other
+`T<n> ticked` forms numbered 123, 4, 4 and 11 since 2026-12-04, but 165, 51, 28 and 43 since 2026-12-01. The
+reader is `owed.rs` in `rust/gate/crates/checks/src/checks/process_idents/`, pinned by its test
 `landings_are_counted_from_main_s_tick_commits`.
 
 ## Settings and their baseline (plan D13, feature 479 T06)

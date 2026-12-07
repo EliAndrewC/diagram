@@ -23,6 +23,7 @@ use crate::checks::process_coverage::ledger::ident_form;
 use crate::checks::process_idents::DIR;
 
 pub mod dispute;
+pub mod seed;
 
 /// Which agent a bundle is for (FR-026).
 #[derive(Clone, Copy)]
@@ -73,18 +74,19 @@ struct Run {
     dir: PathBuf,
 }
 
-/// The run of `date`, else the latest run by its date (the directory names sort as dates).
+/// The run of `date`, else the latest run by its date (the directory names sort as dates) that is no seeded run.
 fn run_of(root: &Path, ident: &str, date: Option<&str>) -> Result<Run, String> {
     let dir = ident_dir(root, ident)?.join("assessments");
     let date = match date {
         Some(d) => d.to_owned(),
-        // PROCESS: GUESS - no DATE= reads the latest run
+        // PROCESS: GUESS - no DATE= reads the latest run, never a seeded one (479 T14: a seeded run is named by date too)
         None => std::fs::read_dir(&dir)
             .into_iter()
             .flatten()
             .flatten()
             .filter(|e| e.path().is_dir())
             .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|name| !seed::seeded(root, ident, name))
             .max()
             .ok_or_else(|| {
                 format!("{ident} has no run - make self-assessment-start IDENT={ident}")
@@ -489,6 +491,10 @@ fn open_answers(text: &str) -> Vec<String> {
 /// `findings.jsonl`; held while the assessor leaves an item NEEDS-MEASUREMENT (SC-016, SC-017, SC-019).
 pub(super) fn close(root: &Path, ident: &str, date: Option<&str>) -> Result<String, String> {
     let run = run_of(root, ident, date)?;
+    // 479 T14: a seeded run's close records whether the assessor found the planted flaw, never a finding of the decision
+    if seed::seeded(root, ident, &run.date) {
+        return seed::close(root, ident, &run, &l7r_gate_core::record::bundle::today());
+    }
     let author_at = format!("{}/author.md", run.rel);
     if !committed(root, &author_at) {
         return Err(format!(

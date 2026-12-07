@@ -22,6 +22,12 @@ cp "$ROOT/scripts/hooks/lib/tool-source.sh" "$ROOT/scripts/hooks/lib/lld-path.sh
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; echo v1 > "$M/VERSION"; echo a > "$M/rust/gate/lib.rs"; echo a > "$M/rust/guard/lib.rs"
 echo a > "$M/rust/gate/crates/core/lib.rs"; echo a > "$M/docs/x.md"
 for k in checks lane rustc; do echo a > "$M/rust/gate/crates/$k/lib.rs"; done
+# the manifests the switch home walks for a command's dependency closure (477 T74): checks builds on core, core on the guard's shared
+# crate (the table form too); lane is only a dev-dependency of checks, not in the binary
+mkdir -p "$M/rust/guard/shared"; echo a > "$M/rust/guard/shared/lib.rs"; : > "$M/rust/guard/shared/Cargo.toml"
+printf '[package]\nname = "c"\n\n[dependencies]\nl7r_gate_core = { path = "../core" }\n\n[dev-dependencies]\nl7r_gate_lane = { path = "../lane" }\n' \
+  > "$M/rust/gate/crates/checks/Cargo.toml"
+printf '[package]\nname = "k"\n\n[dependencies.l7r_shared]\npath = "../../../guard/shared"\n' > "$M/rust/gate/crates/core/Cargo.toml"
 printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$M/dev/switches.json"
 git init -q -b main "$M" && git -C "$M" add -A && git -C "$M" commit -qm base && git -C "$M" branch develop
 echo .worktrees/ >> "$M/.git/info/exclude"
@@ -201,6 +207,27 @@ git -C "$C" checkout -q -- rust/gate/crates/rustc/lib.rs; echo n > "$C/rust/gate
 is "switch home: a new untracked file in the lane crate, its own" "own lane x" "$(cgate lane x)"
 rm -f "$C/rust/gate/crates/lane/new.rs"; git -C "$C" checkout -q --detach develop
 is "switch home back at develop: the tools again" "develop v10 l7r-gate check x" "$(cgate check x)"
+
+# 7. THE COMMAND'S CRATES ARE ITS DEPENDENCY CLOSURE (477 T74): a change in a crate the command's crate builds on - core, or the
+# guard's shared crate core builds on - is staging's reader too, so the tree's own build runs it; a dev-dependency is not in the
+# binary, and `plan` runs the checks crate's lint as well as its own.
+echo c > "$C/rust/gate/crates/core/lib.rs"
+is "switch home: a check over an edited core (its dependency), its own" "own check x" "$(cgate check x)"
+is "switch home: an edited core, the lane command's crate builds on none of it, the tools" "develop v10 l7r-gate lane x" "$(cgate lane x)"
+git -C "$C" checkout -q -- rust/gate/crates/core/lib.rs
+is "switch home: core put back, the tools again" "develop v10 l7r-gate check x" "$(cgate check x)"
+echo c > "$C/rust/guard/shared/lib.rs"; git -C "$C" commit -qm staging -- rust/guard/shared/lib.rs
+is "switch home: the guard's shared crate committed past develop, two steps down, its own" "own check x" "$(cgate check x)"
+git -C "$C" checkout -q --detach develop
+echo n > "$C/rust/gate/crates/lane/new.rs"
+is "switch home: a change in a dev-dependency alone, the tools" "develop v10 l7r-gate check x" "$(cgate check x)"
+rm -f "$C/rust/gate/crates/lane/new.rs"; echo c > "$C/rust/gate/crates/checks/lib.rs"
+is "switch home: plan over an edited checks crate (its lint), its own" "own plan x" "$(cgate plan x)"
+git -C "$C" checkout -q -- rust/gate/crates/checks/lib.rs
+is "switch home: all put back, the tools" "develop v10 l7r-gate check x" "$(cgate check x)"
+is "the match keeps the closure walked, the dev-dependency left out" "checks core shared" \
+  "$(tail -n +2 "$TMP/c-target/tool/.tools-home.checks" | sed 's|.*/||' | tr '\n' ' ' | sed 's/ $//')"
+is "a kept match answers again with no walk" "develop v10 l7r-gate check x" "$(cgate check x)"
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.6.sh: all passed"
 exit "$FAILED"
