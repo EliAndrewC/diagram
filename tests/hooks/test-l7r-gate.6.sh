@@ -16,11 +16,12 @@ is() { # label wanted got
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 unset L7R_GATE_FRESH L7R_GATE_PRINT_FRESH L7R_GATE_TOOLS L7R_GATE_STALE_OK L7R_GATE_NO_BUILD
 
-M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/guard" "$M/dev" "$M/docs"
+M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/gate/crates/checks" "$M/rust/gate/crates/lane" "$M/rust/gate/crates/rustc" "$M/rust/guard" "$M/dev" "$M/docs"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"
 cp "$ROOT/scripts/hooks/lib/tool-source.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$M/scripts/hooks/lib/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; echo v1 > "$M/VERSION"; echo a > "$M/rust/gate/lib.rs"; echo a > "$M/rust/guard/lib.rs"
 echo a > "$M/rust/gate/crates/core/lib.rs"; echo a > "$M/docs/x.md"
+for k in checks lane rustc; do echo a > "$M/rust/gate/crates/$k/lib.rs"; done
 printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$M/dev/switches.json"
 git init -q -b main "$M" && git -C "$M" add -A && git -C "$M" commit -qm base && git -C "$M" branch develop
 echo .worktrees/ >> "$M/.git/info/exclude"
@@ -177,6 +178,29 @@ is "a library that asks layout inside the wrapper: a few asks, bounded" yes "$([
 is "the refusal names the loop" yes "$(grep -q "asked from inside a layout call's own wrapper" "$TMP/loop-err" 2>/dev/null && echo yes)"
 # a marker whose wrapper has exec'd or ended (a detached child asking later) is no loop
 is "a stale marker: answered" "own layout shape" "$(L7R_GATE_IN_LAYOUT=999999999 lgate layout shape)"
+
+# 6. THE SWITCH HOME JUDGES WITH THE BUILD OF WHAT IT HAS CHECKED OUT (477 T72): the coordinator's tree runs develop's tools build,
+# but where its checkout's crate of the command differs from that build's commit, the tree's own build runs it - on 2026-12-07 a
+# `check process-idents` there at staging printed 8 false problems, develop's reader judging staging's re-keyed baseline (479 T30).
+# A command whose crate matches, and a runner's call (L7R_GATE_TOOLS), still run the tools.
+printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$C/dev/switches.json"
+develop v10; refresh
+git -C "$C" checkout -q --detach develop
+cgate() { L7R_GATE_TARGET="$TMP/c-target" "$C/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }
+is "switch home at develop: a check runs the tools" "develop v10 l7r-gate check x" "$(cgate check x)"
+echo c > "$C/rust/gate/crates/checks/lib.rs"; git -C "$C" commit -qm staging -- rust/gate/crates/checks/lib.rs
+is "switch home past develop in the checks crate: a check runs its own build" "own check x" "$(cgate check x)"
+is "switch home past develop in the checks crate: a lane command, its crate develop's, runs the tools" "develop v10 l7r-gate lane x" \
+  "$(cgate lane x)"
+is "switch home past develop in the checks crate: a runner's call runs the tools" "develop v10 l7r-gate check x" \
+  "$(L7R_GATE_TOOLS=1 cgate check x)"
+is "switch home: l7r-rust's crate develop's, the tools" "develop v10 l7r-rust y" "$(cgate rust y)"
+echo d > "$C/rust/gate/crates/rustc/lib.rs"
+is "switch home: an uncommitted edit of l7r-rust's crate, its own" "own y" "$(cgate rust y)"
+git -C "$C" checkout -q -- rust/gate/crates/rustc/lib.rs; echo n > "$C/rust/gate/crates/lane/new.rs"
+is "switch home: a new untracked file in the lane crate, its own" "own lane x" "$(cgate lane x)"
+rm -f "$C/rust/gate/crates/lane/new.rs"; git -C "$C" checkout -q --detach develop
+is "switch home back at develop: the tools again" "develop v10 l7r-gate check x" "$(cgate check x)"
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.6.sh: all passed"
 exit "$FAILED"

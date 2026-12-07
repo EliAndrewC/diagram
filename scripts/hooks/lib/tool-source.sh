@@ -209,6 +209,52 @@ tools_same() {
   return 1
 }
 
+# tools_crate_of <bin> <subcommand>: TOOLS_CRATE, the directory (from the tree's root) of the crate that runs <subcommand> - the
+# crate `rust/gate/src/lib.rs`'s `cli` hands it to; `l7r-rust` is the rustc crate's; an unnamed one, the binary's own `rust/gate/src`
+tools_crate_of() {
+  local c
+  if [ "$1" = l7r-rust ]; then TOOLS_CRATE=rust/gate/crates/rustc; return 0; fi
+  case $2 in
+    check) c=checks ;; plan) c=plan ;; record) c=record ;; registry) c=registry ;; pool) c=pool ;; lane) c=lane ;;
+    cohort|close-check|make-docs|push-gate|push-checks|speckit-todo) c=cohort ;;
+    ci|switches|github-token) c=ci ;;
+    measure|preflight|work-budget-bundle|budget-change) c=measure ;;
+    arbiter|checks-close) c=arbiter ;;
+    reviews|gm-review) c=reviews ;;
+    claims|impl-check|tunables|research-backlog) c=claims ;;
+    tick|task-*|set-down|phase-read|builder-*|queue|queue-add|closing-split|own-split|pool-hold|pool-pause|pool-resume) c=task ;;
+    land|backup-push) c=land ;;
+    page-session|brief-load|coord|research-claims) c=pages ;;
+    claim|trial-start|trial-review|patch|speckit) c=author ;;
+    stamp|delta|lock|own-make|state|coverage-exempt) c=tree ;;
+    log|escape|json-field|content-ids) c=core ;;
+    *) TOOLS_CRATE=rust/gate/src; return 0 ;;
+  esac
+  TOOLS_CRATE=rust/gate/crates/$c
+}
+
+# tools_home_same <tree> <stamp> <path>...: true where the good build's commit holds the tree's own <path>s, uncommitted and untracked
+# files included (477 T72: the switch home runs develop's build, so a command whose crate its checkout changed - staging's reader with
+# staging's data - is judged by the tree's own build; on 2026-12-07 `check process-idents` there printed 8 false problems, 479 T30).
+# A match is kept in <stamp> (the good build's sha): a later call pays one `find -newer` of the paths while neither moved.
+tools_home_same() {
+  local tree=$1 stamp=$2 sha
+  shift 2
+  tools_first "$TOOLS/good/commit"; sha=$TOOLS_LINE
+  [ -n "$sha" ] || return 1
+  tools_first "$stamp"
+  [ "$TOOLS_LINE" = "$sha" ] && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ] && return 0
+  # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
+  mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null
+  if git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null \
+    && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]; then
+    [ -e "$stamp.new" ] && printf '%s\n' "$sha" >> "$stamp.new" && mv -f "$stamp.new" "$stamp"
+    return 0
+  fi
+  rm -f "$stamp.new" "$stamp"
+  return 1
+}
+
 # tools_cargo: TOOLS_CARGO, the cargo the refresh runs, and TOOLS_REAL, the account's home - resolved as l7r-gate.sh resolves its
 # own (464 T105): the seam `L7R_TOOLS_CARGO`, else the account's ~/.cargo/bin/cargo, else PATH's. The account's home is the passwd
 # entry's (`L7R_TOOLS_HOME`, a test seam), never $HOME: a refresh started from a process with another HOME and no ~/.cargo/bin on
