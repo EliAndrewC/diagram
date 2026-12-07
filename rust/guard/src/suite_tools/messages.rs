@@ -22,8 +22,10 @@
 //!                                         characters a session under T177's break-even (451 T174)
 //! l7r-guard messages baseline <corpus dir> <record> <why>   the first record: every message rendered, BASELINE, unreviewed
 //! l7r-guard messages rehead <corpus dir> <record>           every stored head written again, its paths masked; no other column moves
-//! l7r-guard messages prune <corpus dir> <record> [--only=<guard>]   the recorded wordings no suite renders now dropped, of a guard
-//!                                         the store holds, once it owes nothing (477 T101; `check` names them)
+//! l7r-guard messages prune <corpus dir> <record> [<kept dir>] [--only=<guard>]   the recorded wordings no suite renders now dropped,
+//!                                         of a guard the store holds, once it owes nothing (477 T101; `check` names them); a wording
+//!                                         <kept dir> renders is kept, never owed (477 T137: another suite's rendering at no key of
+//!                                         this tree's content)
 //! ```
 //!
 //! The corpus directory is the TREE's own store, never one the clone's worktrees share (451 T281): [`store`].
@@ -332,8 +334,11 @@ fn named(stale: &[(&String, &Row)]) -> String {
 
 /// `prune`: the stale rows dropped (477 T101) - refused while a guard of the scope owes a review or a cut, since the owed bundle shows
 /// its reviewer the recorded wordings no suite renders (one may be the text it replaced) and a second review names a failed one.
+/// 477 T137: `kept` holds renderings at no key of this tree's content (another suite's, the key not this tree's) - a guess that only
+/// keeps the rows it renders, never owing nor clearing a review.
 fn prune(
     found: &BTreeMap<String, Message>,
+    kept: &BTreeMap<String, Message>,
     mut rows: BTreeMap<String, Row>,
     path: &Path,
     guards: &BTreeSet<String>,
@@ -346,6 +351,7 @@ fn prune(
     }
     let gone: Vec<String> = stale(found, &rows, guards)
         .into_iter()
+        .filter(|(k, _)| !kept.contains_key(*k))
         .map(|(k, _)| k.clone())
         .collect();
     for k in &gone {
@@ -548,7 +554,8 @@ pub fn cli(args: &[String]) -> Reply {
     let mut rows = record(path);
     match (*verb, &a[3..]) {
         ("check", []) => check(&found, &rows, &named(&stale(&found, &rows, &guards))),
-        ("prune", []) => prune(&found, rows, path, &guards),
+        ("prune", []) => prune(&found, &BTreeMap::new(), rows, path, &guards),
+        ("prune", [kept]) => prune(&found, &corpus(Path::new(kept)), rows, path, &guards),
         ("owed", [bundle]) => owed(&found, &rows, Path::new(bundle)),
         ("owed", [bundles, tree]) => {
             let bundle = bundle_in(Path::new(bundles), tree, only);

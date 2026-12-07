@@ -179,12 +179,32 @@ out=$(mk "$A" guard-messages SUITE=fx-hooks PRUNE=1); rc=$?
 check "PRUNE=1 keeps a guard's recorded wording another suite renders (its newest keyed rendering)" '[ "$rc" = 0 ] && grep -q "	fx-hooks	refuse	fixture		the old wording of fx$" "$A/dev/guard-messages.tsv" || { echo "$out"; false; }'
 check "... and drops the row no suite renders" '! grep -q "^deadbeefdeadbeef" "$A/dev/guard-messages.tsv"'
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
-check "... an older keyed rendering of that suite is not judged" '[ "$rc" = 0 ] && case $out in *"2 wordings, each reviewed"*) true ;; *) echo "$out"; false ;; esac'
+check "... and outside PRUNE=1 neither rendering of a suite this tree lacks is judged (477 T137: no key of it here)" '[ "$rc" = 0 ] && case $out in *"1 wordings, each reviewed"*) true ;; *) echo "$out"; false ;; esac'
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"notice","text":"a wording of fx only another suite renders"}\n{"guard":"state-sync","event":"PreToolUse","kind":"refuse","text":"an unreviewed state-sync wording in that suite"}\n' > "$M/yy-hooks.sh.jsonl"
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
 check "SUITE= owes a review for a guard's wording another suite in the tree's store renders" '[ "$rc" != 0 ] && [ "$(printf "%s\n" "$out" | grep -c "NOT REVIEWED: fx-hooks notice")" = 1 ] || { echo "$out"; false; }'
 check "... never that suite's renderings of another guard" '[ "$(owed "$out" state-sync)" = 0 ]'
 rm -f "$M/yy-hooks.sh.jsonl"
+# feature 477 T137: ONLY A RENDERING AT THIS TREE'S KEY IS JUDGED. T128 judged a suite the store lacks on its NEWEST keyed rendering,
+# its key not computed, so another tree's content stood for this one's: ba4d3d828f's builder was judged on checks-hooks' and
+# workflow-hooks' old wordings until it ran those suites here. Now that suite's key at this tree's content picks its rendering; with
+# none at it, the suite is named with its run here and nothing of it is owed or cleared. Here state-sync, out of the store, renders
+# fx-hooks' wordings: a rendering at another tree's key alone, then a newer one there beside one at this tree's key.
+ssk=$(cd "$A" && scripts/hooks/l7r-guard.sh deps --keys state-sync.sh | awk '{ print $2 }')
+mv "$M/state-sync.sh.jsonl" "$D/ss-store"; mv "$R/state-sync.sh@$ssk.jsonl" "$D/ss-keyed"
+printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"refuse","text":"a wording of fx at another tree'"'"'s content"}\n' > "$R/state-sync.sh@ffffffffffffffff.jsonl"
+out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
+check "SUITE= owes nothing on another suite's rendering at a key not this tree's" '[ "$(owed "$out" fx-hooks)" = 0 ] || { echo "$out"; false; }'
+check "... names that suite with its run here, and fails" '[ "$rc" != 0 ] || echo "rc 0: $out"; [ "$rc" != 0 ] && case $out in *"fix: make guard-messages SUITE=state-sync"*) true ;; *) echo "$out"; false ;; esac'
+check "... and judges nothing of it" 'case $out in *"at another tree"*) echo "$out"; false ;; *) true ;; esac'
+out=$(mk "$A" guard-messages SUITE=fx-hooks PRUNE=1); rc=$?
+check "PRUNE=1 owes nothing on it either" '[ "$rc" = 0 ] || { echo "$out"; false; }'
+cp "$D/ss-keyed" "$R/state-sync.sh@$ssk.jsonl"
+printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"notice","text":"a wording of fx at this tree'"'"'s content"}\n' >> "$R/state-sync.sh@$ssk.jsonl"
+touch "$R/state-sync.sh@ffffffffffffffff.jsonl"
+out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
+check "its rendering at this tree's key is judged, the newer one at another tree's not" '[ "$rc" != 0 ] && [ "$(owed "$out" fx-hooks)" = 1 ] && case $out in *"| a wording of fx at this tree"*) true ;; *) echo "$out"; false ;; esac'
+mv "$D/ss-store" "$M/state-sync.sh.jsonl"; mv "$D/ss-keyed" "$R/state-sync.sh@$ssk.jsonl"; rm -f "$R/state-sync.sh@ffffffffffffffff.jsonl"
 # 477 T84: A GREEN STAMPED OUTSIDE THE CORRECTNESS TIER IS NOT GREEN INSIDE IT. From check-1595 (2026-12-07 10:54Z) the tier held
 # test-l7r-guard.sh "unchanged since it last went green" on a key a pool tree's run had stamped, while the tier's own runs of that key
 # had been red since check-1591 (477 T73), so a red seen only in the tier stayed hidden. A tier run (HOOKS_OWN) skips a suite only at

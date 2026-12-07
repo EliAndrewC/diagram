@@ -12,8 +12,9 @@
 #        hookrun.sh --mark <gitdir>                                      mark each `<guard> <key>` line of stdin green at L7R_LANE_ATTEMPT
 #        hookrun.sh --across <gitdir> <guard>                            the key, sha and red attempt a fix-up's attempt stands on (exit 1: none)
 #        hookrun.sh --suite <gitdir> <tree store> <guard>                run one guard's suite (every shard) into the tree's store, stamped
-#        hookrun.sh --stored <tree store> <guard> <out-dir> [<rendered>] copy that guard's stored renderings into <out-dir>, with every
-#                                                                        other suite's of it (477 T128; exit 2: none)
+#        hookrun.sh --stored <tree store> <guard> <out-dir> [<rendered> [<kept-dir>]]   copy that guard's stored renderings into
+#                                                                        <out-dir>, with every other suite's of it at this tree's key
+#                                                                        (477 T128, T137; exit 2: none, 3: a suite named unjudged)
 #
 # WHY THIS EXISTS: `hooks-test` ran its 21 suites one after another - 94 s, against 17 s for the
 # entire 2,286-test Python suite, which pytest runs in parallel. When a shared helper changes, the
@@ -156,6 +157,14 @@ shards_of() { local f; local -a by=(); for f in "$1/${2%.sh}".*.sh; do [ -f "$f"
 # a guard as `make guard-messages SUITE=` names it - `static-runs-hooks`, `static-runs-hooks.sh` or `test-static-runs-hooks.sh`, a
 # path before any - as the guard's file name B and its suite's T
 one_names() { local n=${1##*/}; n=${n#test-}; n=${n%.sh}; B=$n.sh; T=test-$n.sh; }
+# a guard's suite key at this tree's content, as the full run computes it (`deps --keys`, a split suite's hashed with its shards')
+suite_key() { # <launcher> <guard file> <its jobs>
+  local keys sha j
+  keys=$("$1" deps --keys "$2" $([ "$3" = "test-$2" ] || echo "$3"))
+  sha=$(printf '%s\n' "$keys" | awk -v b="$2" '$1 == b { print $2 }'); [ -n "$sha" ] || sha=unkeyed-$RANDOM
+  if [ "$3" != "test-$2" ]; then sha=$( { echo "$sha"; for j in $3; do printf '%s\n' "$keys" | awk -v b="$j" '$1 == b { print $2 }'; done; } | sha256sum | cut -c1-16); fi
+  printf '%s\n' "$sha"
+}
 case ${1:-} in
 --jobs)
   # one line a suite: `<suite> <job>...`, the suite alone where it has no job; a suite beside its shards is `<suite> !`
@@ -222,9 +231,7 @@ case ${1:-} in
   # the guard built first, outside any hook's 45 s, as the full run builds it (451 T449)
   gfresh=$(L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" 2> "$W/guard-fresh" < /dev/null) || { printf 'guard-messages: the guard does not build - %s\n' "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
   export L7R_GUARD_FRESH=$gfresh
-  keys=$("$G" deps --keys "$B" $([ "$jobs" = "$T" ] || echo "$jobs"))
-  sha=$(printf '%s\n' "$keys" | awk -v b="$B" '$1 == b { print $2 }'); [ -n "$sha" ] || sha=unkeyed-$RANDOM
-  if [ "$jobs" != "$T" ]; then sha=$( { echo "$sha"; for j in $jobs; do printf '%s\n' "$keys" | awk -v b="$j" '$1 == b { print $2 }'; done; } | sha256sum | cut -c1-16); fi
+  sha=$(suite_key "$G" "$B" "$jobs")
   for j in $jobs; do "$0" "$W" "$GITDIR" "$B" "$j" "$sha"; done
   [ "$jobs" = "$T" ] || "$0" --close "$W" "$GITDIR" "$B" "$sha" $jobs
   red=""
@@ -242,22 +249,41 @@ case ${1:-} in
   # GUARD_EDIT_OK: 477 T128 - AND ITS WORDINGS AS EVERY OTHER SUITE RENDERS THEM: test-checks-hooks.sh renders check-bundle-hooks'
   # and record-edit-hooks' refusals, so judged on its own file a guard's 7 such wordings owed a review only the whole-store check
   # named, and PRUNE=1 could drop a row only another suite renders. Each other suite's lines OF THIS GUARD are copied too (never
-  # another guard's): its file in the tree's store, or for a suite the store lacks, its newest keyed rendering in <rendered dir> -
-  # a GUESS at what it renders now (its stamp's key is not computed here), stale where another tree's content ran it last
-  S=${2:?tree store}; O=${4:?out dir}; R=${5:-}; one_names "${3:?guard}"
+  # another guard's): its file in the tree's store, or for a suite the store lacks, its keyed rendering in <rendered dir>.
+  # GUARD_EDIT_OK: 477 T137 - ONLY AT THIS TREE'S KEY: T128 took a suite's NEWEST keyed rendering, its key not computed, so another
+  # tree's content stood for this one's (ba4d3d828f's builder was judged on checks-hooks' and workflow-hooks' old wordings until it
+  # ran them here). The rendering at the suite's key here is taken; with none, the newest is a guess that only keeps rows - copied to
+  # <kept dir> for `messages prune`, given one (PRUNE=1) - and otherwise the suite is named with its run here, its wordings neither
+  # owed nor cleared (exit 3: judge the rest, then fail). A suite this tree lacks has no key here and no run to name.
+  S=${2:?tree store}; O=${4:?out dir}; R=${5:-}; K=${6:-}; one_names "${3:?guard}"
   mkdir -p "$O"; for f in "$S/$B.jsonl" "$S/$B".[0-9]*.jsonl; do [ -f "$f" ] && cp "$f" "$O/"; done
   ls "$O"/*.jsonl > /dev/null 2>&1 && own=1 || own=""
-  G=${B%.sh}; seen=" "
-  also() { # <rendering> <job>: its lines of guard G, where it is not this guard's own suite and no newer one of its job was read
-    case $2 in "$B" | "$B".[0-9]*) return ;; esac
-    case $seen in *" $2 "*) return ;; esac
-    seen="$seen$2 "; grep -qF "\"$G\"" "$1" || return 0; jq -cR --arg g "$G" 'fromjson? | select(.guard == $g)' "$1" > "$O/also-$2.jsonl" 2> /dev/null
-    [ -s "$O/also-$2.jsonl" ] || rm -f "$O/also-$2.jsonl"
+  G=${B%.sh}; seen=" "; named=""; declare -A key=()
+  mine() { case $1 in "$B" | "$B".[0-9]*) return 0 ;; esac; case $seen in *" $1 "*) return 0 ;; esac; return 1; }
+  pick() { # <rendering> <job> <dir>: its lines of guard G into <dir>
+    mkdir -p "$3"; jq -cR --arg g "$G" 'fromjson? | select(.guard == $g)' "$1" > "$3/also-$2.jsonl" 2> /dev/null
+    [ -s "$3/also-$2.jsonl" ] || rm -f "$3/also-$2.jsonl"
   }
-  for f in "$S"/*.jsonl; do [ -f "$f" ] && { j=${f##*/}; also "$f" "${j%.jsonl}"; }; done
-  if [ -n "$R" ]; then for f in $(ls -t "$R"/*@*.jsonl 2> /dev/null); do j=${f##*/}; also "$f" "${j%@*}"; done; fi
-  [ -n "$own" ] && [ -n "$(cat "$O"/*.jsonl 2>/dev/null | grep -v '^$')" ] && exit 0
+  for f in "$S"/*.jsonl; do [ -f "$f" ] || continue; j=${f##*/}; j=${j%.jsonl}; mine "$j" && continue; seen="$seen$j "; grep -qF "\"$G\"" "$f" && pick "$f" "$j" "$O"; done
+  if [ -n "$R" ]; then
+    ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+    for f in $(ls -t "$R"/*@*.jsonl 2> /dev/null); do
+      j=${f##*/}; j=${j%@*}; mine "$j" && continue; grep -qF "\"$G\"" "$f" || continue; seen="$seen$j "; b=${j%.sh*}.sh
+      if [ -z "${key[$b]:-}" ]; then
+        jobs=$("$0" --jobs "$ROOT/tests/hooks" "test-$b" 2> /dev/null | awk '{ $1 = ""; print substr($0, 2) }')
+        case $jobs in '' | '!') key[$b]=none ;; *) key[$b]=$(suite_key "$ROOT/scripts/hooks/l7r-guard.sh" "$b" "$jobs") ;; esac
+      fi
+      if [ -f "$R/$j@${key[$b]}.jsonl" ]; then pick "$R/$j@${key[$b]}.jsonl" "$j" "$O"
+      elif [ -n "$K" ]; then pick "$f" "$j" "$K"
+      elif [ "${key[$b]}" != none ]; then case " $named " in *" ${b%.sh} "*) ;; *) named="$named ${b%.sh}" ;; esac; fi
+    done
+  fi
   [ -n "$own" ] || { printf 'guard-messages: %s has not run green in this tree, so its store holds nothing of it\n  fix: make guard-messages SUITE=%s (BUNDLE=1 after it)\n' "$T" "${B%.sh}" >&2; exit 1; }
+  for n in $named; do
+    printf 'guard-messages: test-%s.sh renders %s wordings too, but none at this tree'"'"'s content, so none of them is judged here\n  fix: make guard-messages SUITE=%s\n' "$n" "$G" "$n" >&2
+  done
+  [ -n "$(cat "$O"/*.jsonl 2>/dev/null | grep -v '^$')" ] && { [ -z "$named" ] || exit 3; exit 0; }
+  [ -z "$named" ] || exit 1
   printf 'guard-messages: %s renders no message in this tree'"'"'s store - a wording no case of it renders is owed no review, so give a new or changed one a case that renders it\n' "$T"
   exit 2 ;;
 esac

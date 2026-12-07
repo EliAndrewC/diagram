@@ -827,6 +827,30 @@ fn two_bundles_written_back_to_back_each_keep_their_own_units() {
     );
 }
 
+/// 477 T137: `prune`'s kept dir - another suite's rendering at no key of this tree's content, a guess - keeps the rows it renders,
+/// and its own unreviewed wording owes nothing there and is recorded nowhere.
+#[test]
+fn a_kept_dir_keeps_its_rows_and_owes_nothing() {
+    let d = TempDir::new("messages-kept");
+    let (c, k, rec) = (d.join("c"), d.join("k"), d.join("guard-messages.tsv"));
+    let [cs, ks, rs] = [&c, &k, &rec].map(|p| p.to_string_lossy().into_owned());
+    let said = |t: &str| ("g-hooks", "refuse", t.to_owned());
+    put(&c, "g.jsonl", &[said("own"), said("another suite's")]);
+    assert_eq!(run(&["baseline", &cs, &rs, "before T137"]).code, 0);
+    put(&c, "g.jsonl", &[said("own")]);
+    put(
+        &k,
+        "also.jsonl",
+        &[said("another suite's"), said("a guess's own")],
+    );
+    let kept = run(&["prune", &cs, &rs, &ks, "--only=g-hooks"]);
+    let (code, out) = (kept.code, kept.stdout);
+    assert!(code == 0 && out.contains("0 row(s) dropped"), "{out}");
+    assert!(record(&rec).values().all(|r| r.head != "a guess's own"));
+    let dropped = run(&["prune", &cs, &rs, "--only=g-hooks"]).stdout;
+    assert!(dropped.contains("1 row(s) dropped"), "{dropped}");
+}
+
 /// 477 T101: a recorded wording no suite renders now - workflow-hooks' three UNTYPED BASELINE rows from before 451 T216's cut, which
 /// 477 T96's audit read as live findings - is named by the check, of a guard the store holds (one it lacks is unknown here, never
 /// stale), and `prune` drops such rows once the guard owes nothing, so the record holds live wordings alone.
