@@ -19,6 +19,7 @@ use std::process::Command;
 use super::Outcome;
 
 mod cite;
+pub mod criteria;
 mod ident;
 mod owed;
 

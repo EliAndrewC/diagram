@@ -886,6 +886,7 @@ dependencies = [
 name = "l7r_gate_lane"
 version = "0.1.0"
 dependencies = [
+ "l7r_gate_checks",
  "l7r_gate_core",
  "l7r_gate_land",
  "l7r_gate_owed",

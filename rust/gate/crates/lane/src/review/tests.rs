@@ -261,7 +261,9 @@ fn a_decisions_list_ends_at_its_items_and_a_long_diff_is_cut_at_a_char_boundary(
             diff: String::new(),
             repair_of: None,
             earlier: None,
+            cites: std::collections::BTreeSet::new(),
         }],
+        "",
     );
     assert!(t.contains("## abc - s\n\nFeature -, tasks (no hand-in names it)."));
 }
@@ -971,4 +973,5 @@ fn a_fold_the_log_cannot_take_is_said() {
     assert!(uncarried, "{said}");
 }
 
+mod criteria;
 mod record_carry;

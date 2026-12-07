@@ -40,3 +40,5 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T23 phase 2: check process-idents refuses an ident whose ident.json self_assessment declares a checklist (kind checklist) with no self-assessment.md in its directory - plan D10's 'where a checklist is declared'; T05's ident.rs and T08's form check read the file only where it exists (rust/gate/crates/checks/src/checks/process_idents/ident.rs) - after T08
       research: rendering
+- [ ] T24 process_coverage/tests.rs:438, 479 T21's test deleting_the_notes_and_the_ledger_with_rows_at_the_base_reports_every_row_gone: its exists closure (absent) is never called, so make crate-checks CRATE=rust/gate/crates/checks fails cover on that line (found by T11's coverage run, 2026-12-07)
+      research: rendering

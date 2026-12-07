@@ -148,6 +148,23 @@ its judgment (FR-022): it fails an item with no verdict, with two, or with any w
 a MET with no evidence after it, a NOT MET with no short and an N/A with no why; it passes a complete reply whatever its verdicts,
 NEEDS-MEASUREMENT included. The lines under the open question are not read.
 
+## A reviewer criterion and the reviewer it goes to (479 T11; spec FR-020, SC-013; plan D17)
+
+An `enforcement` entry of kind `reviewer` is `{"kind": "reviewer", "what": "<the criterion>", "agent": "<the agent>"}`. `what`
+names a criterion of the ident's own `criteria.md`, which holds each criterion as a `## <the criterion>` heading and the text under
+it; `agent` names the existing agent that applies it, a file `.claude/agents/<agent>.md` (no new reviewer is made for a criterion).
+The checker refuses such an entry with no `agent`, an `agent` with no file, and a criterion `criteria.md` has no heading for. A
+`self_assessment` entry of kind `reviewer` is the assessor's (plan D18) and names no agent.
+
+The criterion reaches its reviewer in that reviewer's bundle, never its brief: the GM asked (2026-12-07) whether "the shared standard
+subagent(s) get a detailed structural brief and then are fed additional context per process decision", and the session's answer he
+approved was a few shared agents fed each decision's criteria with the work. The lane's tier review (`make tier-review DO=bundle`,
+and a fix-up's check) reads each change's diff for its `PROCESS:` lines - added, removed or context, under the paths and in the
+kinds a citation is read from - and, for each ident cited whose entry names `spec-fidelity` (the tier review's agent), adds its
+criteria as they stand at the last citing change, under `## The process decisions' reviewer criteria`, a `### <IDENT>` heading
+each. The reading is `checks`' `process_idents::criteria` (`cited`, `for_agent`); another agent's bundle takes the same functions
+when a criterion first names it.
+
 ## The checker and what is owed
 
 `l7r-gate check process-idents [ROOT]` runs in `make quick` and in the push's table. It refuses:
