@@ -14,14 +14,6 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
 
 ## Tasks
 
-- [ ] T01 the split of docs/guards.md into parts of at most 20,000 bytes under docs/guards/ with a docs/guards/CLAUDE.md index, the file removed, its live pointers and the tools' path lists moved in the same commit - the feature's first build commit (spec FR-014, SC-009, FR-008; plan D1 to D9); its files include rust/guard/src/guards/builder_confine_hooks/background.rs and rust/guard/shared/src/tree/program.rs (HELD)
-      research: rendering
-- [ ] T02 the count of the process idents the guard table's rows and the knob table's knobs come to, each sorted into the decisions it enforces and recorded with its date and command under dev/measurements/ before any ident of this feature is written (spec FR-004, SC-003; plan D10, D11)
-      research: rendering
-- [x] T03 the split of rust/gate/CLAUDE.md, which the harness loads whole into every agent that reads a file under rust/gate/, into parts of at most 20,000 bytes under rust/gate/guide/ with rust/gate/CLAUDE.md as their index, its path lists following in the same task (spec FR-015, SC-010; plan D15) Withdrawn 2026-12-07: 477 T110 (56b374fe8e, 2026-12-07) split rust/gate/CLAUDE.md into a 13,340-byte index and one CLAUDE.md per crate before any step of 481 reads it, so FR-015 has no split of it left (plan D15)
-      research: rendering
-- [ ] T04 the split of rust/guard/CLAUDE.md, which the harness loads whole into every agent that reads a file under rust/guard/, into parts of at most 20,000 bytes under rust/guard/guide/ with rust/guard/CLAUDE.md as their index, its path lists following in the same task (spec FR-015, SC-010; plan D15)
-      research: rendering
 - [ ] T05 Writing a guard and the guard table's preamble moved verbatim into rust/guard/CLAUDE.md, the preamble's lines that describe docs/guards.md itself (its lines 1-10) to the feature's archive file, the part that held Writing a guard removed (spec FR-009, FR-005, FR-010; plan D16, D17, D19)
       research: rendering
 - [ ] T06 the idents of the guard table's part 01 (docs/guards/01-guard-table.md): each ident's directory written or extended, each row's guard citing it with PROCESS:, each row moved verbatim into its decision.md with a history.md entry, the part removed (spec FR-001 to FR-003, FR-005, SC-001, SC-002; plan D11 to D14, D16); its files include HELD guard sources
@@ -33,8 +25,6 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
 - [ ] T09 the idents of the guard table's part 04 (docs/guards/04-guard-table.md): each ident's directory written or extended, each row's guard citing it with PROCESS:, each row moved verbatim into its decision.md with a history.md entry, the part removed (spec FR-001 to FR-003, FR-005, SC-001, SC-002; plan D11 to D14, D16); its files include HELD guard sources
       research: rendering
 - [ ] T10 the idents of the guard table's part 05 (docs/guards/05-guard-table.md): each ident's directory written or extended, each row's guard citing it with PROCESS:, each row moved verbatim into its decision.md with a history.md entry, the part removed (spec FR-001 to FR-003, FR-005, SC-001, SC-002; plan D11 to D14, D16); its files include HELD guard sources
-      research: rendering
-- [ ] T11 [bugfix] 481 T01 (21ef4242a4) moved docs/guards.md's text into docs/guards/NN-*.md unchanged, so its relative links now resolve from docs/guards/ and point nowhere (a link written for docs/ - e.g. ](process-decisions.md) or ](../rust/...) - is one level off); rewrite each relative link in docs/guards/*.md for its new directory, and make the split's own test fail on a link that resolves to no file, red-first
       research: rendering
 - [ ] T12 the idents of the guard table's part 06 (docs/guards/06-guard-table.md): each ident's directory written or extended, each row's guard citing it with PROCESS:, each row moved verbatim into its decision.md with a history.md entry, the part removed (spec FR-001 to FR-003, FR-005, SC-001, SC-002; plan D11 to D14, D16); its files include HELD guard sources
       research: rendering
