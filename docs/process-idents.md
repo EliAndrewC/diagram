@@ -1,0 +1,141 @@
+# Process idents: naming a process decision and citing it
+
+Load this file when: you write or change a setting, a check, a checklist or an agent file that a process decision governs; you
+write an ident's directory under `dev/process/`; or `l7r-gate check process-idents` or `make process-owed` names something.
+
+Feature 479 (spec FR-007 to FR-012, FR-018, FR-019; plan D8 to D12, D16). A process decision is a choice about how the project's
+work is done - how many builders run at once, when a review is asked, what a check refuses - as distinct from what the map draws.
+Each such decision has a stable name, its IDENT, and a directory of files with predictable names. Code cites the name; a checker
+says when a citation is dangling, a directory incomplete, or a decision due to be measured again.
+
+## The ident names the decision, not its outcome
+
+The GM, 2026-12-07: "the thing being cited is not the specific result of the decision, but rather what the decision even is". His
+example: `MEASURED_MAX_BUILDERS` for "Max builder count is set based on measured capacity and throughput.", never a name like "the
+max number of builders is 5". The ident stays while the value it governs, and how that value is measured, change. Several settings
+may cite one ident.
+
+A CHANGED RULE (not a changed value) is a new ident. The old ident's `ident.json` gains `retired`, naming the new one, and every
+place that cites the old one is listed as owed a check (`make process-owed`) until it is moved.
+
+## The ident's form (plan D8)
+
+Upper snake case, two words or more, matching `^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$`, at most 40 characters (a GUESS), no word all digits
+(a number in a name is an outcome). The name says what the decision is. A label word in it (`MEASURED_...`) is allowed, never
+required.
+
+## The citation, in each kind of file (plan D9)
+
+| file | the citation |
+|---|---|
+| Rust | a `//`, `///` or `//!` comment opening with `PROCESS:`, e.g. `// PROCESS: <IDENT>` |
+| shell, a Makefile, TOML | a `#` comment opening with `PROCESS:`, e.g. `# PROCESS: <IDENT>, <IDENT>` |
+| Markdown (an agent file, a checklist, a doc) | an HTML comment, `<!-- PROCESS: <IDENT> -->` |
+| a JSON knob file (`dev/*.json`) | none: JSON has no comments, so the code that reads the knob cites |
+
+Two words stand in an ident's place: `PROCESS: GUESS`, a setting chosen with no ident behind it yet, and `PROCESS: NONE`, no
+process decision behind the item. Several idents are comma-separated.
+
+How the checker reads a citation:
+
+- The comment marker counts only at the start of a line or after white space, so a string literal holding the form, as a test
+  fixture does, is no citation. A citation may close a line of code (`X = 4  # PROCESS: GUESS`).
+- `PROCESS:` must open the comment. A sentence that says "in process:" partway through a comment is no citation.
+- A citation whose words open with `<` is the form written out with a placeholder, as this page writes it, and is no citation.
+- A citation is read under `rust/gate`, `rust/guard`, `scripts`, the Makefile, `.claude/agents` and `docs`, from every tracked file
+  and every untracked file git does not ignore.
+
+## The directory and its files (plan D10)
+
+`dev/process/<IDENT>/`, holding:
+
+| file | holds | |
+|---|---|---|
+| `decision.md` | the decision, stated as what it is, and its motivation | required |
+| `ident.json` | the fields the checker reads (below) | required |
+| `history.md` | append-only, a dated entry for each change | required |
+| `measurements.jsonl` | dated measurements, one JSON line each, each with its `date` and its `command` | where a value is MEASURED |
+| `declined.md` | declined options, each with its numbers and what would reopen it | where one was declined |
+| `self-assessment.md` | the self-assessment checklist (plan D19) | where a checklist is declared |
+| `criteria.md` | the adversarial reviewer criteria (plan D17) | where a reviewer criterion is declared |
+| `assessments/<YYYY-MM-DD>/` | each self-assessment run's record (plan D20) | where one has run |
+
+The checker refuses a missing or empty required file and a file of any other name: the names are predictable so that a reader and
+a tool find them, and a misspelled `measurement.jsonl` would hide a record. The coverage ledger's files (`reviewer-notes.md`,
+`coverage.jsonl` and the rest) sit at `dev/process/`'s top level and are no ident. A directory there whose name is not an ident's
+form is no ident either, but one holding an `ident.json` is refused, since it was meant as one.
+
+## `ident.json`
+
+```json
+{
+  "label": "MEASURED",
+  "values": [{"name": "L7R_BUILDERS", "value": 5, "date": "2026-12-01", "measurement": 1, "at": "Makefile:L7R_BUILDERS"}],
+  "triggers": [{"kind": "landings", "count": 50, "since": "2026-12-01"}],
+  "enforcement": [{"kind": "tool", "what": "make builder-tree refuses a tree past the count"}],
+  "self_assessment": [{"kind": "checklist", "what": "self-assessment.md"}],
+  "retired": {"date": "2027-01-10", "replaced_by": "<the new ident>", "why": "the rule changed: ..."}
+}
+```
+
+- `label`, one of the five (plan D11). It is the basis of the current outcome, so it may change while the ident stays.
+  - `MEASURED`: a measurement in `measurements.jsonl` backs the current value. The checker requires that file, each line with its
+    `date` and `command`.
+  - `RULED`: the GM's ruling, the record of his words named as `check gm-attributions` requires.
+  - `CONVENTION`: a choice made for consistency, with no figure behind it.
+  - `GUESS`: a value stands with no measurement behind it.
+  - `UNMEASURED`: no value stands yet, or there is nothing to measure yet (the meta-idents, which have no procedure).
+- `values`, where a value stands: each `{name, value, date, measurement, at}`. `measurement` is its line in `measurements.jsonl`, or
+  `null`. `at` is the code item that holds it (plan D13).
+- `triggers`, one or more (plan D12), each of four kinds:
+  - `{"kind": "date", "due": "YYYY-MM-DD"}`: due on that day.
+  - `{"kind": "landings", "count": <n>, "since": "YYYY-MM-DD"}`: due once n tasks have landed on `origin/main` since that day.
+  - `{"kind": "figure", "target": "<make target>", "figure": "<a pattern whose first group is the number>", "above": <n>}`, or
+    `"below"`: due when the target's printed figure crosses the line.
+  - `{"kind": "event", "case": "<the case in words>"}`: never due by any tool. A meta-ident's trigger is "the first case that
+    arises".
+- `enforcement` and `self_assessment`, two fields kept apart (plan D16; spec FR-018, FR-019). Each is either a list of `{kind, what}`,
+  `kind` one of `tool`, `checklist` or `reviewer`, or `{"none": "<why>"}`.
+  - `enforcement` says how the process itself is carried: a tool (the mechanically detectable), a checklist step (a judgment at a
+    known moment), an adversarial reviewer's criterion (a judgment the author cannot make of their own work).
+  - `self_assessment` says how we know the decision is doing a good job when it is evaluated, measured again or tuned. What
+    enforces a decision does not answer for its self-assessment.
+  - The checker refuses either one missing, a `none` with an empty why, an empty list, an entry without its `what`, or a kind
+    outside the three. A fourth kind is added when one is needed (FR-019's named exception).
+- `retired`, once the ident is retired: `{date, replaced_by, why}`. `replaced_by` names the new ident, which must have a directory,
+  or is `null` where the decision was dropped with no successor. A retired ident's triggers are no longer read.
+
+## The checker and what is owed
+
+`l7r-gate check process-idents [ROOT]` runs in `make quick` and in the push's table. It refuses:
+
+- an incomplete directory or a malformed `ident.json`, as above;
+- a citation naming a word not of an ident's form, other than GUESS and NONE;
+- a citation naming an ident with no directory;
+- a citation naming nothing;
+- a `COVERED` row of the coverage ledger (`dev/process/coverage.jsonl`) whose `by` names an ident with no directory. The ident's
+  form there is `check process-coverage`'s check.
+
+What is OWED is listed and never refused:
+
+- a `date` trigger whose day has come;
+- a `landings` trigger whose count has landed;
+- each place that cites a retired ident.
+
+`make quick`'s run reads dates and landings only.
+
+`make process-owed` (`check process-idents --owed`) lists the same, and also runs each `figure` trigger's make target and reads its
+figure against its line. It names each `event` trigger as never due. A figure target that fails, or prints no figure its pattern
+matches, is listed as owed, to be read by hand.
+
+THE LANDINGS READER: the count is of the tasks in the tick commits on `origin/main`, whose subject `make land` writes as
+`<feature>: T.. T.. ticked (make land)`, each task of each feature counted once, by the commit's own day (`%cs`). The lane's
+owed tick (`<feature> T<n> ticked (the lane, ...)`) is not counted: a GUESS that it is rare, 2 of 35 tick subjects on main since
+2026-12-01, read on 2026-12-07. The reader is `owed.rs` in `rust/gate/crates/checks/src/checks/process_idents/`, pinned by its test
+`landings_are_counted_from_main_s_tick_commits`.
+
+## Where the idents come from
+
+`dev/process/` holds no ident directory until feature 479 T12 writes the three meta-idents. Test idents live in the checker's
+fixtures alone. T06 adds the settings' citations and their baseline, T07 the rule that new tooling cites its idents, T08 the
+self-assessment checklist's check, and T11 the reviewer criteria.

@@ -21,6 +21,10 @@
       "kind": "check",
       "what": "rust/gate/crates/checks/src/checks/process_coverage.rs (479 T03) - a refusing check (make quick, the push, make file-staged of the notes or the ledger); each run recorded passed or refused"
     },
+    "check-process-idents": {
+      "kind": "check",
+      "what": "rust/gate/crates/checks/src/checks/process_idents.rs (479 T05) - a refusing check of the process idents' directories and their citations (make quick, the push), with --owed listing what is owed a new measurement (make process-owed); each run recorded passed or refused"
+    },
     "check-file-scale": {
       "kind": "check",
       "what": "rust/gate/crates/checks/src/checks/file_scale.rs - a refusing check; each run recorded passed or refused"
