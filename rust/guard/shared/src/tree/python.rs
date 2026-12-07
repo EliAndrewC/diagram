@@ -270,6 +270,14 @@ fn script_word(toks: &[&str]) -> Option<usize> {
     None
 }
 
+/// Whether a script's path lies in the home directory's `.claude/hooks/`, where the GM's own hooks and tools are installed (477 T46).
+fn installed(path: &str, home: &str) -> bool {
+    !home.is_empty()
+        && path
+            .strip_prefix(home.trim_end_matches('/'))
+            .is_some_and(|rest| rest.starts_with("/.claude/hooks/") && !rest.contains("/../"))
+}
+
 /// A regular file's text at the call, of at most `SCRIPT_BYTES`; None where it is absent, no regular file, larger or unreadable.
 fn file_text(path: &str) -> Option<String> {
     std::fs::metadata(path)
@@ -391,6 +399,11 @@ pub(super) fn script_program(
     };
     if let Some((_, (q, body))) = written.iter().rev().find(|(p, _)| *p == path) {
         return (Stdin::Program(*q, body.clone()), Some(at));
+    }
+    // 477 T46: a script at rest in the home's `.claude/hooks/` is the GM's own installed tool (`issue_watch.py`), run, not read -
+    // its text names what each of its subcommands may write (`install` into `~/.claude/settings.json`), a run of another none
+    if installed(&path, home) {
+        return (Stdin::None, Some(at));
     }
     let stdin = file_text(&path).map_or(Stdin::None, |text| Stdin::Program('\'', text));
     (stdin, Some(at))

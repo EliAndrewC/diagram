@@ -186,24 +186,36 @@ pub(super) fn without(
 /// alone, where with `head` alone its common ancestor with `staging` was older than both copies and the two conflicted (staging's
 /// 12792fc41d, then 606365254d's filing stopped on 479's spec.md). The held directories read, against that tip, as the clone's
 /// change still, so the next filing judges them again.
-pub(super) fn kept(tree: &Path, head: &str, merged: &str, filed: &str) -> Result<String, String> {
+///
+/// Its tree is `merged` merged with `filed` (477 T47, f322): on the fast track `filed` is the tip the filing read again from
+/// `staging`, which a hand-in may have moved past the filing's own commit `own` since the swap - with `merged`'s tree alone the
+/// clone's commit stood on that tip without the hand-in's change, and the next filing from it reverted the hand-in on `staging`.
+/// Where the two do not merge cleanly (a hand-in that wrote a path a held draft writes), its second parent is `own` in place of
+/// `filed` and its tree `merged`'s: nothing of `staging` is lost to the clone, and the next filing merges the hand-in then.
+pub(super) fn kept(
+    tree: &Path,
+    head: &str,
+    merged: &str,
+    filed: &str,
+    own: &str,
+) -> Result<String, String> {
+    let (rc, out) = git(tree, &["merge-tree", "--write-tree", merged, filed])?;
+    let (of, beside) = if rc == 0 {
+        (
+            out.lines().next().unwrap_or_default().trim().to_owned(),
+            filed,
+        )
+    } else {
+        (format!("{merged}^{{tree}}"), own)
+    };
     let msg = format!(
         "file-staged: the clone's {} beside staging {}, keeping what was held back (477 T41)",
         super::short(head),
-        super::short(filed)
+        super::short(beside)
     );
     must(
         tree,
-        &[
-            "commit-tree",
-            &format!("{merged}^{{tree}}"),
-            "-p",
-            head,
-            "-p",
-            filed,
-            "-m",
-            &msg,
-        ],
+        &["commit-tree", &of, "-p", head, "-p", beside, "-m", &msg],
     )
 }
 

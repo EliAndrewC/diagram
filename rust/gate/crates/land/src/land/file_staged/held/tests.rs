@@ -52,3 +52,52 @@ fn a_feature_directory_the_delta_removes_holds_nothing_back() {
     let err = held(dir.path(), "no-such-rev", &to).unwrap_err();
     assert!(err.starts_with("git diff "), "{err}");
 }
+
+/// A clone's `head` off `tip` with a held draft and a filed task list, the filing's own commit `own` (`tip` with the task list
+/// alone), and `staging`'s final tip: `own` and a hand-in on it, `hand_in` its one file - as the fast track reads it again.
+fn filed_then_handed_in(
+    tag: &str,
+    hand_in: (&str, &str),
+) -> (l7r_shared::tempdir::TempDir, [String; 3]) {
+    let dir = repo(tag);
+    commit(&dir, "rust/a.rs", "fn a() {}\n");
+    let tip = git(&dir, &["rev-parse", "HEAD"]);
+    put(&dir, "specs/9-a/draft.md", "# Draft\n");
+    commit(&dir, "specs/8-b/tasks.md", "- [ ] T1 filed\n");
+    let head = git(&dir, &["rev-parse", "HEAD"]);
+    git(&dir, &["checkout", "-q", "--detach", &tip]);
+    commit(&dir, "specs/8-b/tasks.md", "- [ ] T1 filed\n");
+    let own = git(&dir, &["rev-parse", "HEAD"]);
+    commit(&dir, hand_in.0, hand_in.1);
+    let last = git(&dir, &["rev-parse", "HEAD"]);
+    (dir, [head, own, last])
+}
+
+#[test]
+fn a_hand_in_on_the_tip_the_fast_track_read_stays_in_the_clone_s_commit() {
+    // f322 (477 T47): the hand-in moved staging between the filing's swap and the fast track's read of its tip
+    let (dir, [head, own, last]) =
+        filed_then_handed_in("held-kept-handed", ("rust/handed.rs", "fn h() {}\n"));
+    let at = super::kept(dir.path(), &head, &head, &last, &own).unwrap();
+    let files = git(&dir, &["ls-tree", "-r", "--name-only", &at]);
+    for f in ["rust/handed.rs", "specs/9-a/draft.md", "specs/8-b/tasks.md"] {
+        assert!(files.lines().any(|l| l == f), "{f} missing: {files}");
+    }
+    assert_eq!(git(&dir, &["rev-parse", &format!("{at}^1")]), head);
+    assert_eq!(git(&dir, &["rev-parse", &format!("{at}^2")]), last);
+}
+
+#[test]
+fn a_hand_in_that_conflicts_with_a_held_draft_leaves_the_clone_beside_its_own_filing() {
+    // the hand-in wrote the path the held draft writes: no clean merge, so the clone stands beside the filing's own commit, its tree
+    // its own, and the hand-in is merged at the next filing - never a parent whose change its tree lacks
+    let (dir, [head, own, last]) =
+        filed_then_handed_in("held-kept-conflict", ("specs/9-a/draft.md", "# Theirs\n"));
+    let at = super::kept(dir.path(), &head, &head, &last, &own).unwrap();
+    let tree_of = |c: &str| git(&dir, &["rev-parse", &format!("{c}^{{tree}}")]);
+    assert_eq!(tree_of(&at), tree_of(&head));
+    assert_eq!(git(&dir, &["rev-parse", &format!("{at}^2")]), own);
+    let said = git(&dir, &["log", "-1", "--format=%s", &at]);
+    let want = format!("beside staging {}, keeping", &own[..10]);
+    assert!(said.contains(&want), "{said}");
+}
