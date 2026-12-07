@@ -1619,7 +1619,7 @@
   ]
  },
  "go": {
-  "def": "A tenth of a tsubo, about a third of a square meter - the fraction a surveyed site area is given to.",
+  "def": "A tenth of a larger measure: of a sho, in measuring capacity (rice, sake, or what a pot holds); or of a tsubo, about a third of a square meter - the fraction a surveyed site area is given to.",
   "variants": [
    "go",
    "gō"
@@ -20418,6 +20418,36 @@
   "def": "The domain at the southern tip of Ezo (Hokkaido), at the far northern end of the Sea of Japan shipping route.",
   "variants": [
    "Matsumae"
+  ]
+ },
+ "dobin": {
+  "def": "A Japanese earthenware or stoneware teapot, often a large one, with a hoop handle arching over its lid; Edo's price return of 1842 priced dobin holding 1 sho.",
+  "variants": [
+   "dobin"
+  ]
+ },
+ "kyusu": {
+  "def": "A small Japanese teapot, usually with a straight handle set at its side; the Tokoname kilns made them in large numbers.",
+  "variants": [
+   "kyusu"
+  ]
+ },
+ "tenmoku": {
+  "def": "A conical tea bowl with a dark iron glaze, brown to black, named after the Tianmu mountains of China; also the glaze itself.",
+  "variants": [
+   "tenmoku"
+  ]
+ },
+ "chazuke": {
+  "def": "Cooked rice with hot tea poured over it, a quick plain meal; a chazuke bowl is the bowl it is eaten from.",
+  "variants": [
+   "chazuke"
+  ]
+ },
+ "jiashen": {
+  "def": "The twenty-first year of the Chinese sixty-year cycle, which fell in 1584, 1644 and 1704.",
+  "variants": [
+   "jiashen"
   ]
  }
 }
