@@ -34,3 +34,5 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T24 the tier review of batch lane-286: finding f363 (edge, on ebda9acf90, 481 T12; carried, not fixed in place, 468 T165) - Same gap as above, on four rows. groups.tsv still names files the commit did not cite in:
       research: rendering
+- [ ] T25 after T15 lands, the old root guard table's rows T16 sorted before T15's knob idents stood copied verbatim into their history.md (FR-010): the context-cap row (part 11 line 1) and the scratch-sweep row (part 12 line 6), now in specs/481-guard-process-idents/archive/old-claude-md-guards.md, to BUILDER_CONTEXT_CAP and DISK_SWEPT_BY_AGE; the static-runs row (11-3, in EXPENSIVE_RUN_NOT_REPEATED) also to STATIC_RUNS_PER_TASK and the set-down row (10-13) also to SESSION_SET_DOWN_CHECKED, each as T16's dated entry (481 T16 ran beside T15)
+      research: rendering

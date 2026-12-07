@@ -27,7 +27,7 @@ table's header `| rule | mechanism |`, with a dated `history.md` entry, as `docs
 ## The tables' columns
 
 - The guard table (no part left: 481 T06 to T14 moved its rows, T14 removing the last part, 08): `| rule | mechanism |`, its header at line 39 of part 01, which 481 T06 removed; the header now opens `## Its guards` in each ident's `decision.md` under `dev/process/`.
-- The old root CLAUDE.md's guard table (parts 10 to 12): `| guard | what it does | escape |`, its header at line 5 of part 10.
+- The old root CLAUDE.md's guard table (no part left: 481 T16 moved each row to the `history.md` of the idents of the decision it covers, and the rows covering none, with its heading, its note and its subsection "What the root CLAUDE.md said of the guards, as of 2026-12-04", to `specs/481-guard-process-idents/archive/old-claude-md-guards.md`): `| guard | what it does | escape |`, its header at line 5 of part 10, which 481 T16 removed.
 - The knob table (part 13): `| knob (where) | value | label | the data that retunes it |`, its header at line 10 of part 13.
 
 ## The parts
@@ -37,7 +37,4 @@ first cell of the part's first and last table row, enough to find each by `grep 
 
 | part | section | lines | bytes | first row | last row |
 |---|---|---|---|---|---|
-| `10-old-claude-md.md` | `## The guard table of the root CLAUDE.md, in full` and its header | 216-254 | 19,395 | `guard` (the header) | the deferral form |
-| `11-old-claude-md.md` | the old root guard table, rows | 255-269 | 16,429 | the context-cap guard | `cohort-gate.sh` (push, GATED route only) |
-| `12-old-claude-md.md` | the old root guard table's last rows, then `### What the root CLAUDE.md said of the guards, as of 2026-12-04` | 270-299 | 13,913 | `record_edit_hooks.rs` (T011, T86) | the gate |
 | `13-knob-table.md` | `## The knob table (451 plan D14)` | 300-343 | 6,525 | `knob (where)` (the header) | `STAMP_KEEP` |

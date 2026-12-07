@@ -5,3 +5,11 @@ Append-only: one dated entry a change.
 ## 2026-12-07
 
 Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "never git push --force; never rewrite history" (line 41) moved verbatim from `docs/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `CONVENTION`; cited by `rust/guard/src/guards/repo_safety_hooks.rs`.
+
+## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+
+Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 19 of `docs/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-19: cited, both: the row states both.
+
+| guard | what it does | escape |
+|---|---|---|
+| `repo_safety_hooks.rs` | no force push, no history rewrite; no git writes to `/host-l7r-repo` | none; `HOST_GIT_OK` |
