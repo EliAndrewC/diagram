@@ -185,6 +185,39 @@ criteria as they stand at the last citing change, under `## The process decision
 each. The reading is `checks`' `process_idents::criteria` (`cited`, `for_agent`); another agent's bundle takes the same functions
 when a criterion first names it.
 
+## A self-assessment run (plan D20)
+
+Spec FR-023, FR-024, FR-026, SC-016, SC-017, SC-019. The GM, 2026-12-07: "two DIFFERENT subagents: one which gathers the metrics
+and then a different one that makes the assessment". A run is `dev/process/<IDENT>/assessments/<YYYY-MM-DD>/`, its four files
+written in order by different hands, and the assessor's bundle's record of `author.md`:
+
+| file | written by | holds |
+|---|---|---|
+| `author.md` | the author, first, committed | the checklist filled: each item's verdict and what backs it |
+| `figures.md` | the measurer | each figure with its method - the command run and its output |
+| `assessor.md` | the assessor, blind to `author.md` | the checklist filled on `figures.md` alone |
+| `bundled.json` | `make self-assessment-bundle ROLE=assessor` | `{"author_md": "<blob>"}`, `author.md`'s committed blob as the assessor's bundle was written |
+| `findings.jsonl` | `make self-assessment-close` | each item the two verdicts differ on, `{"kind": "differs", "item", "author", "assessor"}` (a verdict `null` where a copy lacks the item), and each open-question answer, `{"kind": "proposed", "by", "item"}` |
+
+1. `make self-assessment-start IDENT=` makes today's run (refused where one stands) and copies `self-assessment.md` into
+   `author.md`. The author fills it, passes `make self-assessment-check FILE=` and commits it.
+2. `make self-assessment-bundle IDENT= ROLE=measurer` writes the measurer's bundle: each `command` of `measurements.jsonl` with its
+   date, and each item's words with its `evidence:` requirement - no value of `ident.json` or a measurement's line, no verdict, no
+   answer of either copy. The measurer writes `figures.md`.
+3. `make self-assessment-bundle IDENT= ROLE=assessor` writes the assessor's: `checklist.md` (the blank checklist), `ident/` (each
+   file of the ident's directory, `assessments/` left out) and `figures.md`. It is refused while `author.md` is not committed as
+   it stands, fails `make self-assessment-check`, or no `figures.md` is written, and records `author.md`'s blob in
+   `bundled.json`; a later assessor's bundle is refused where `author.md` differs from it. The assessor writes `assessor.md`.
+4. `make self-assessment-close IDENT=` writes `findings.jsonl`, items matched by their words. It is refused while `author.md` is
+   not committed, no `bundled.json` is written, `author.md` differs from the blob it records (an author's amend after seeing
+   `assessor.md` would make the comparison no longer two blind first judgments, SC-016; the refusal names the blob to put back),
+   either copy fails `make self-assessment-check`, or the assessor leaves an item NEEDS-MEASUREMENT: those items
+   go back to the measurer, whose next bundle (step 2) holds them alone, and the assessor rules again on the figures added.
+
+The bundle and the close read the latest run, or `DATE=`; a bundle is written under `l7r-self-assessment/<IDENT>-<date>-<role>/`
+of the git common directory, or `OUT=`. Under the open question, each list item or paragraph is one answer; an answer reading
+`none` or `nothing` proposes no item.
+
 ## The checker and what is owed
 
 `l7r-gate check process-idents [ROOT]` runs in `make quick` and in the push's table. It refuses:

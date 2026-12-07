@@ -1182,6 +1182,18 @@ self-assessment-check: ## [project] a filled self-assessment checklist checked f
 	@test -n "$(FILE)" || { echo "usage: make self-assessment-check FILE=<the filled self-assessment.md>" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-self-assessment "$(FILE)"
 
+self-assessment-start: ## [project] start a self-assessment run: dev/process/<IDENT>/assessments/<today>/ made and the checklist copied into its author.md for the author to fill and commit first (479 T09, plan D20, docs/process-idents.md)   IDENT=<the ident>
+	@test -n "$(IDENT)" || { echo "usage: make self-assessment-start IDENT=<the ident>" >&2; exit 2; }
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-self-assessment --start "$(IDENT)" "$$(git rev-parse --show-toplevel)"
+
+self-assessment-bundle: ## [project] a self-assessment run's bundle for one agent (479 T09, plan D20): ROLE=measurer the recorded measurement commands and each item's evidence requirement, never a value or a verdict (only the items the assessor left NEEDS-MEASUREMENT, where it did); ROLE=assessor the checklist, the ident's directory but assessments/ and figures.md, never author.md, refused until author.md is committed and passes make self-assessment-check; the latest run, else DATE=, under l7r-self-assessment/ of the git common directory, else OUT=   IDENT=<the ident> ROLE=measurer|assessor [DATE=<run>] [OUT=<dir>]
+	@test -n "$(IDENT)" -a -n "$(ROLE)" || { echo "usage: make self-assessment-bundle IDENT=<the ident> ROLE=measurer|assessor [DATE=<run>] [OUT=<dir>]" >&2; exit 2; }
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-self-assessment --bundle "$(IDENT)" "$(ROLE)" "$$(git rev-parse --show-toplevel)" $(if $(DATE),--date "$(DATE)",) $(if $(OUT),--out "$(OUT)",)
+
+self-assessment-close: ## [project] close a self-assessment run (479 T09, plan D20): author.md and assessor.md compared item by item, each verdict they differ on and each answer to the open question (a proposed item) a line of its findings.jsonl; refused while the assessor leaves an item NEEDS-MEASUREMENT, naming the measurer's next bundle   IDENT=<the ident> [DATE=<run>]
+	@test -n "$(IDENT)" || { echo "usage: make self-assessment-close IDENT=<the ident> [DATE=<run>]" >&2; exit 2; }
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-self-assessment --close "$(IDENT)" "$$(git rev-parse --show-toplevel)" $(if $(DATE),--date "$(DATE)",)
+
 record-owed: ## [project] every record check this delta owes (intro-check, record-format, source-reader, quote-check, source-applicability, translation-check, entry-drift), with the command that answers each   [Q=0412] [UNANSWERED=1] [BETWEEN="<a> <b>"]
 ##  Q=<NNNN>        only that question's units
 ##  UNANSWERED=1    only the units with no current answer record (what the push refuses)
