@@ -165,8 +165,8 @@ evaluated are separate things". FR-018 to FR-020 are the result.
   mechanically detectable), a checklist step (a judgment at a known moment) and an adversarial reviewer's criterion (a judgment the
   author cannot make of their own work) carry the process, several allowed, or `none: <why>`, required by the checker. So each
   ident's directory (FR-009) declares its enforcement in that form, and the checker (FR-012) fails an ident that does not. No
-  decision is owed a checklist as such: the session's answer to his "rule of thumb ... or maybe even a hard requirement", which he
-  answered "I think that your point is valid". Where in the directory the declaration sits is the plan's.
+  decision is owed a checklist as such: the session's answer to his "a good rule of thumb? Or maybe even a hard requirement", which
+  he answered "I think that your point is valid". Where in the directory the declaration sits is the plan's.
 
 - **FR-019 Every decision declares its self-assessment, apart from its enforcement.** The GM, 2026-12-07: "when we evaluate the
   process decision itself and consider how it is enforced and what its settings are and how we tune it, then how do we know that
@@ -176,21 +176,23 @@ evaluated are separate things". FR-018 to FR-020 are the result.
   adversarial reviewer criterion, or whatever"; "in many cases, a process decision might contain literally a tool and a checklist
   and an adversarial reviewer criterion where that is the process itself, and then it might separately have a tool and a checklist
   and adversarial reviewer criterion for self-evaluating". So each ident's directory declares, separately from its enforcement, the
-  means by which those questions are asked when the decision is evaluated, re-measured or tuned; what is declared as its
-  enforcement does not answer for its self-assessment, and the checker reads each on its own. The checker requiring this
-  declaration is the session's agreement closing the amendment ("each required by the checker"), to which no reply of his is on
-  record; he said "should". **Named exceptions, for spec-fidelity to rule on:** (a) the session's choice, not his: the kinds are
-  the three he named, and his "or whatever" is met by adding a kind when one is needed, not by the checker taking any text; (b) the
-  dispatch's, not his: a self-assessment may be `none: <why>`, as an enforcement may (FR-018); `request.md` gives that form for
-  enforcement only.
+  means by which those questions are asked when the decision is evaluated, re-measured or tuned; what is declared as its enforcement
+  does not answer for its self-assessment, and the checker reads each on its own. The checker requiring this declaration is the
+  session's agreement closing the amendment ("each required by the checker"), to which no reply of his is on record; he said
+  "should". **Named exceptions, for spec-fidelity to rule on:** (a) the session's choice, not his: the kinds are the three he named,
+  and his "or whatever" is met by adding a kind when one is needed, not by the checker taking any text; (b) the session's, in its
+  instruction for this amendment, not his and not in `request.md`: a self-assessment may be `none: <why>`, as an enforcement may
+  (FR-018); `request.md` gives that form for enforcement only.
 
 - **FR-020 Reviewer criteria live with their decision and go to shared reviewer agents.** The GM asked the question above (separate
   briefs per standard, or shared agents with a structural brief "fed additional context per process decision") and said "I'm not
   sure - what do you think?" The session's answer: few shared reviewer agents, each with a structural brief, each decision's
-  criteria fed to them in its bundle (impl-drift's pattern), a new agent only where the verdicts, reading or tools differ. The
-  session's, from that answer: an adversarial reviewer criterion a decision declares (FR-018 or FR-019) is kept in that decision's
-  directory, and the shared agent that judges it receives it in that decision's bundle. **Named exception, for spec-fidelity to rule
-  on:** his reply did not address this answer, and the session takes his not disputing it as accepting it. Which shared agents there
+  criteria fed to them in its bundle (impl-drift's pattern), a new agent only where the verdicts, reading or tools differ. From
+  it: an adversarial reviewer criterion a decision declares (FR-018 or FR-019) is kept in that decision's
+  directory, and the shared agent that judges it receives it in that decision's bundle. `request.md` says only "fed in its bundle";
+  keeping the criterion in the decision's directory is the session's, in its instruction for this amendment. **Named exceptions, for
+  spec-fidelity to rule on:** (a) his reply did not address this answer, and the session takes his not disputing it as accepting it;
+  (b) the criterion's place in the decision's directory, which rests on the session alone. Which shared agents there
   are and how many is the plan's.
 
 ### Phase 3: the meta-decisions as the first idents
