@@ -267,3 +267,33 @@
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 <!-- plan-archive: T20 to T20 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-07 -->
+### T05 (the citation convention, the ident directory and the checker: spec FR-007 to FR-011, FR-012's existence checks, FR-018, FR-019, SC-004, SC-011, SC-012; plan D8 to D12, D16)
+
+- **Approach**: three jobs. (1) `docs/process-idents.md`, the convention whole: the ident format (D8), the citation in each kind of file (D9), the directory and its files (D10), the labels (D11), the triggers (D12), the two declarations (D16), retiring an ident (a changed rule is a new ident, the old one's `retired` naming it, FR-007). (2) `l7r-gate check process-idents` (`checks` crate): every `dev/process/<IDENT>/` has its required files and a well-formed `ident.json`; its name is of D8's form; its label one of D11's; its `enforcement` and `self_assessment` each present, each a list of the three kinds or `none` with a why (SC-011, SC-012); every `PROCESS:` citation under `rust/gate`, `rust/guard`, `scripts`, the Makefile, `.claude/agents` and `docs` names an ident with a directory, or `GUESS` or `NONE`; every ledger `COVERED BY` ident exists (T03's form check widened). In `make quick` and the push's table. (3) `make process-owed`: each ident whose `date` or `landings` trigger is due, each `figure` trigger's target run and read, each citer of a retired ident, listed as owed; `event` triggers listed, never due. Test idents live in fixtures only; `dev/process/` holds no ident directory until T12, and the checker reads as an ident only a directory of D8's form (the ledger's files sit at its top, D1).
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the checker and the owed listing | fixtures: an ident missing `ident.json`, an unknown label, a missing self-assessment, a `none` with no why, a fourth kind, a citation of no ident fail; a due date and a retired ident's citer listed owed | no engine output changes | none | - |
+
+### T05 Approach (checklist part A)
+
+1. **The goal, in the world.** A process decision has a stable name and a directory of predictable files; code cites the name; a tool says when a citation is dangling, a directory incomplete or a decision due to be measured again.
+2. **The constraints.** FR-007 to FR-011, FR-018, FR-019 and its named exceptions, SC-004, SC-011, SC-012; D8 to D12, D16.
+3. **Where each comes from.** G: the GM 2026-12-07 ("a specific directory that is named for that ident, whose files are themselves standard and have predictable file names"; "should declare its enforcement ... it should also declare its means of self-assessment"); the GM 2026-12-06 ("in some cases it might be time, and in other cases it might be number of tasks landed").
+4. **Do they describe the world here?** The `landings` reader is chosen at the build from what records main's landed tasks (the tick's commits on `origin/main`), named in the doc and pinned by a test.
+5. **The order.** After T03 (SC-010); before T06, T07, T08, T11 and T12.
+6. **The exits.** Green: the checks crate's tests, `make quick` green with no ident directory under `dev/process/`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The fixtures above, and `make process-owed` on the tree printing none owed.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: a new convention (FR-008).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

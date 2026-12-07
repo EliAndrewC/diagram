@@ -139,35 +139,7 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 <!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T03 to T03 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T04 to T04 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-### T05 (the citation convention, the ident directory and the checker: spec FR-007 to FR-011, FR-012's existence checks, FR-018, FR-019, SC-004, SC-011, SC-012; plan D8 to D12, D16)
-
-- **Approach**: three jobs. (1) `docs/process-idents.md`, the convention whole: the ident format (D8), the citation in each kind of file (D9), the directory and its files (D10), the labels (D11), the triggers (D12), the two declarations (D16), retiring an ident (a changed rule is a new ident, the old one's `retired` naming it, FR-007). (2) `l7r-gate check process-idents` (`checks` crate): every `dev/process/<IDENT>/` has its required files and a well-formed `ident.json`; its name is of D8's form; its label one of D11's; its `enforcement` and `self_assessment` each present, each a list of the three kinds or `none` with a why (SC-011, SC-012); every `PROCESS:` citation under `rust/gate`, `rust/guard`, `scripts`, the Makefile, `.claude/agents` and `docs` names an ident with a directory, or `GUESS` or `NONE`; every ledger `COVERED BY` ident exists (T03's form check widened). In `make quick` and the push's table. (3) `make process-owed`: each ident whose `date` or `landings` trigger is due, each `figure` trigger's target run and read, each citer of a retired ident, listed as owed; `event` triggers listed, never due. Test idents live in fixtures only; `dev/process/` holds no ident directory until T12, and the checker reads as an ident only a directory of D8's form (the ledger's files sit at its top, D1).
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the checker and the owed listing | fixtures: an ident missing `ident.json`, an unknown label, a missing self-assessment, a `none` with no why, a fourth kind, a citation of no ident fail; a due date and a retired ident's citer listed owed | no engine output changes | none | - |
-
-### T05 Approach (checklist part A)
-
-1. **The goal, in the world.** A process decision has a stable name and a directory of predictable files; code cites the name; a tool says when a citation is dangling, a directory incomplete or a decision due to be measured again.
-2. **The constraints.** FR-007 to FR-011, FR-018, FR-019 and its named exceptions, SC-004, SC-011, SC-012; D8 to D12, D16.
-3. **Where each comes from.** G: the GM 2026-12-07 ("a specific directory that is named for that ident, whose files are themselves standard and have predictable file names"; "should declare its enforcement ... it should also declare its means of self-assessment"); the GM 2026-12-06 ("in some cases it might be time, and in other cases it might be number of tasks landed").
-4. **Do they describe the world here?** The `landings` reader is chosen at the build from what records main's landed tasks (the tick's commits on `origin/main`), named in the doc and pinned by a test.
-5. **The order.** After T03 (SC-010); before T06, T07, T08, T11 and T12.
-6. **The exits.** Green: the checks crate's tests, `make quick` green with no ident directory under `dev/process/`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** The fixtures above, and `make process-owed` on the tree printing none owed.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: a new convention (FR-008).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T05 to T05 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T06 (every new or changed setting in tooling code cites an ident or says GUESS, behind a baseline that only shrinks: spec FR-012 (a) and (b), SC-005; plan D9, D13, D14)
 
 - **Approach**: three jobs. (1) The settings rule in `l7r-gate check process-idents` (T05's check), over D13's settings: in the tooling crates (`rust/gate/`, `rust/guard/`), a `const` or `static` item whose initializer holds a numeric literal, of any type, `Duration` included; in the root `Makefile` and any file under `scripts/`, a whole line `NAME = <number>` or `NAME=<number>`; and in the same files, a default `${NAME:-<number>}` or `${NAME-<number>}` with an upper-case NAME, anywhere on its line. One added or changed against the merge base carries `PROCESS: <IDENT>`, `PROCESS: GUESS` or `PROCESS: NONE` in its doc comment or the comment beside it, else fails naming the setting and the three forms; the Rust items read with the `claims` crate's Rust unit reader (D14), its tooling-crate pruning bypassed, the knobs and defaults by a line reader of D13's three patterns. (2) `dev/process-citation-baseline.jsonl`, every such setting standing when this lands (634 measured 2026-12-07 at d7ec4fd401 by D13's four commands: 609 Rust items, 2 Makefile knobs, 5 script knobs, 18 parameter-expansion defaults), keyed by file, name and initializer or default (D13), a baselined setting whose initializer changes owing its marker; the check fails a baseline that gains a line, and drops a line whose setting now cites or is gone (the `gm-attributions` pattern). (3) The value match: an `ident.json` value whose `at` names a setting (`<file>:<NAME>`, or `<file>:<NAME>#<n>` for the n-th of several literals, D13) fails where that literal differs from the recorded value, or where `at` gives no `#<n>` on an initializer of more than one.
