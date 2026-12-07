@@ -184,6 +184,19 @@ fn a_glob_or_a_recursive_search_of_a_spec_directory_reads_its_plan() {
         ("grep -Rn x /c/specs/481-x", "/c/specs/481-x/plan.md"),
         ("grep --recursive -n x specs", "specs/*/plan.md"),
         ("rg -n x specs/481-x", "specs/481-x/plan.md"),
+        // its archive, or the archive's plan-done, by a recursive search (477 T141)
+        (
+            "grep -rn x specs/481-x/archive",
+            "specs/481-x/archive/plan-done/*",
+        ),
+        (
+            "grep -rn x specs/481-x/archive/plan-done",
+            "specs/481-x/archive/plan-done/*",
+        ),
+        (
+            "rg x /c/specs/481-x/archive/",
+            "/c/specs/481-x/archive/plan-done/*",
+        ),
     ] {
         assert_eq!(bash(cmd), vec![file], "{cmd}");
     }
@@ -195,7 +208,8 @@ fn a_glob_or_a_recursive_search_of_a_spec_directory_reads_its_plan() {
         "grep -rn x .",
         "grep -rn x rust/guard specs/481-x/tasks.md",
         "grep -rln x specs/",
-        "grep -rn x specs/481-x/archive",
+        "grep -n x specs/481-x/archive",
+        "grep -rn x specs/481-x/notes/plan-done",
     ] {
         assert!(bash(cmd).is_empty(), "{cmd}");
     }
@@ -214,6 +228,11 @@ fn the_grep_tool_s_search_of_a_spec_directory_reads_its_plan() {
     assert_eq!(grep("specs", "plan.md"), vec!["specs/*/plan.md"]);
     assert!(grep("specs/481-x", "*.rs").is_empty());
     assert!(grep("rust", "").is_empty());
+    // its archive, or the archive's plan-done, where the glob, if any, takes an archived plan file (477 T141)
+    let archived = vec!["specs/481-x/archive/plan-done/*"];
+    assert_eq!(grep("specs/481-x/archive", ""), archived);
+    assert_eq!(grep("specs/481-x/archive/plan-done", "*.md"), archived);
+    assert!(grep("specs/481-x/archive", "*.rs").is_empty());
 }
 
 #[test]
@@ -228,4 +247,11 @@ fn plan_section_serves_a_glob_that_reaches_its_own_feature_s_plan() {
     }
     assert!(!served("specs/451-*/plan.md", home, "470", &["T06"]));
     assert!(!served("specs/*", home, "470", &["T06"]));
+    // a recursive search's archive reach, served as its other plan reads (477 T141)
+    assert!(served(
+        "specs/470-x/archive/plan-done/*",
+        home,
+        "470",
+        &["T06"]
+    ));
 }
