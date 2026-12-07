@@ -403,3 +403,4 @@ it is not out of scope (FR-029).
 - 2026-12-06, round 1: FAITHFUL.
 - 2026-12-07, round 2: CHANGES REQUIRED, 2 items (status and FR-016 cite proceed; seeded-flaw test kept open task), applied.
 - 2026-12-07, round 3: FAITHFUL.
+- 2026-12-07, round 1 (amendment 3, on 78a84b8636): FAITHFUL.
