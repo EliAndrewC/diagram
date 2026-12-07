@@ -431,6 +431,32 @@ fn a_tree_with_neither_file_has_nothing_to_check_and_a_bad_argument_is_usage() {
     assert_eq!(cli(&["a".to_owned(), "b".to_owned()]).code, 2);
 }
 
+/// Both files deleted while the base's ledger has rows: each base row is reported gone, never "nothing to check" (479 T21, f331).
+#[test]
+fn deleting_the_notes_and_the_ledger_with_rows_at_the_base_reports_every_row_gone() {
+    let none = |_: &str| None;
+    let absent = |_: &str| false;
+    let tree = Tree {
+        read: &none,
+        exists: &absent,
+    };
+    let v = judge(&tree, Some(&ledger(&plain())));
+    assert_eq!(v.problems.len(), 3, "{:?}", v.problems);
+    for id in ["RN-001", "RN-002", "RN-003"] {
+        let gone = format!("{id} was a row at the base and is gone");
+        let found = v.problems.iter().any(|p| p.contains(&gone));
+        assert!(found, "{id}");
+    }
+    assert!(judge(&tree, None).summary.contains("nothing to check"));
+    assert!(judge(&tree, Some("")).problems.is_empty());
+    let root = repo("pc-deleted");
+    put(&root, LEDGER, &ledger(&plain()));
+    commit(&root);
+    based(&root);
+    std::fs::remove_file(root.join(LEDGER)).unwrap();
+    refused(&run(&root), "RN-003 was a row at the base and is gone");
+}
+
 /// What `make file-staged` hands in: a tree read through closures, and the base ledger as text.
 #[test]
 fn the_judgment_reads_any_tree_it_is_handed() {

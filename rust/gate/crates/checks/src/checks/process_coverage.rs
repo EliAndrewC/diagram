@@ -78,11 +78,14 @@ fn summary(rows: &[ledger::Row]) -> String {
 }
 
 /// The check over `tree`, the ratchet against `base`, the ledger's text at the base (none: no ratchet).
+///
+/// Neither file and no base is nothing to check; with a base, the ratchet still runs, so deleting both files reports each base row
+/// gone (479 T21, plan D6's "a row removed fails").
 #[must_use]
 pub fn judge(tree: &Tree<'_>, base: Option<&str>) -> Verdict {
     let notes_text = (tree.read)(NOTES);
     let ledger_text = (tree.read)(LEDGER);
-    if notes_text.is_none() && ledger_text.is_none() {
+    if notes_text.is_none() && ledger_text.is_none() && base.is_none() {
         return Verdict {
             problems: Vec::new(),
             summary: format!("no {NOTES} and no {LEDGER}: nothing to check"),
