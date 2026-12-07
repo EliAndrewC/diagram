@@ -364,6 +364,7 @@ booting	booting
 border defense council	Border Defense Council
 borrowed scenery	borrowed scenery
 borrowed-scenery	borrowed scenery
+bottomry	bottomry
 boubana	bobana
 boundary post	bojikui
 boundary posts	bojikui
@@ -563,6 +564,8 @@ chemically hydrolyzed soy protein	hydrolyzed soy protein
 chemically hydrolyzed soy proteins	hydrolyzed soy protein
 chen fu	Chen Fu
 chen hour	hour of chen
+cheng family	Zheng regime
+cheng group	Zheng regime
 cheng-zhu	Cheng-Zhu Neo-Confucianism
 cheng-zhu neo-confucianism	Cheng-Zhu Neo-Confucianism
 chenghe	chenghe
@@ -2678,6 +2681,8 @@ kosode	kosode
 kotai-yoriai	kotaiyoriai
 kotaiyoriai	kotaiyoriai
 kotobank	kotobank
+koxinga	Koxinga
+koxinga's	Koxinga
 koya	koya
 koyasan	Kōyasan
 kozashi	kozashi
