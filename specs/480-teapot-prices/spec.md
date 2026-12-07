@@ -27,7 +27,8 @@ wholesale price was against the shop price. The canon has nothing on pottery; th
 Tokoname's kiln sites numbering over a thousand, about fifty households making Imado ware at the end of the Edo period), the same Imado
 households (0138, beside Kyoto's kiln houses at Awataguchi; 0171, at Imado and Hashiba, roof tiles among their ware) and the day wages a
 price is to stand beside (0250, 0275); none of those pages gives a price for a pot, a potter's pieces a day or a wholesale-to-retail
-ratio.
+ratio. On the China side, 0283 searched Jingdezhen porcelain at the kilns against a city's price and found no price; its notes record
+d'Entrecolles' letters of 1712 and 1722 read, with pigment prices and a piece-rate but no kiln-against-city pair.
 
 This feature records only the history. What a teapot costs in Rokugan stays with the money skill and the GM.
 
@@ -58,10 +59,15 @@ open, Japan first, then China:
    from. EXCEPTION (this spec's, for `spec-fidelity` to rule on): where no wage of that place and period is found, the nearest wage stands
    beside it, named as of another place or decade, and the missing wage is listed under what is still open.
 3. What the record already holds is named by file, not repeated. The search, `grep -lIiE
-   'teapot|kyusu|急須|土瓶|dobin|yixing|宜興|紫砂|pottery|potter|陶器|焼物|瀬戸物|setomono|茶碗|rice bowl' research/questions/*.html`, run
-   2026-12-06, returns: 0192 (the climbing kiln; Seto ware, Tokoname's kiln sites, Imado's fifty households), 0138 (Imado's households,
-   Kyoto's Awataguchi kiln houses), 0171 (Imado's households, tiles among their ware), 0183 (a pointer to 0192) - held; and 0047, 0058, 0196, 0237, 0333 (excavated pottery), 0280 (Yixing as
-   the source of lime) and 0331 (a URL host named "teapot") - false hits. The wage questions 0250 and 0275 are read for the wages.
+   'teapot|kyusu|急須|土瓶|dobin|yixing|宜興|紫砂|pottery|potter|陶器|焼物|瀬戸物|setomono|茶碗|rice bowl|porcelain|磁器|陶磁|ceramic|stoneware|earthenware|jingdezhen|景徳鎮|景德镇|萬古|banko|信楽|shigaraki|常滑|tokoname|茶壺'
+   research/questions/*.html`, run 2026-12-06, returns: 0192 (the climbing kiln; Seto ware, Tokoname's kiln sites, Imado's fifty
+   households), 0138 (Imado's households, Kyoto's Awataguchi kiln houses), 0171 (Imado's households, tiles among their ware), 0183 (a
+   pointer to 0192) and 0283 (Jingdezhen porcelain at the kilns against a city's price searched, no price found; d'Entrecolles' letters of
+   1712 and 1722 read, pigment prices and a piece-rate but no kiln-against-city pair) - held, and 0283's searches are not run again; and
+   0047, 0058, 0196, 0237, 0333 (excavated pottery), 0023, 0042, 0235, 0238 (earthenware or ceramic jars, urns and fire beds), 0280 (Yixing
+   as the source of lime), 0281 (porcelain in a list of goods brought to Beijing), 0282 (`茶壺`, Uji's tea jars), 0297 ("banko" inside
+   a bankofengland.co.uk address), 0340 (Shigaraki's leaf tea in a tea dealer's price list) and 0331 (a URL host named "teapot") - false
+   hits. The wage questions 0250 and 0275 are read for the wages.
 4. Japan comes first, then China, as the issue orders.
 5. The canon beside it (none on pottery; the unskilled day 12.5 sen, the skilled day 17-34 sen) is quoted beside the history, never altered
    or applied to a price.
@@ -102,6 +108,8 @@ The issue states none of these; each is this spec's choice, for `spec-fidelity` 
   as the check rounds read them.
 
 ## Review history
+
+- 2026-12-06, round 1: CHANGES REQUIRED, 1 item (widen search, list 0283 held), applied.
 
 ## Assumptions
 
