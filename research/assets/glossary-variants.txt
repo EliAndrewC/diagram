@@ -3012,6 +3012,7 @@ matou	gangi
 mats	mat
 matsu	matsu
 matsudaira tadaaki	Matsudaira Tadaaki
+matsumae	Matsumae
 mature harappan	Harappan
 mayasaki	mayasaki
 meander	meander
@@ -5504,6 +5505,7 @@ yayoi period	Yayoi period
 yazhou	Yazhou
 yi dynasty	Joseon
 yi network	shukuba
+yiyou	sexagenary year
 yizhan	shukuba
 yizhong	yizhong
 yohaisui bunri	yohaisui bunri
