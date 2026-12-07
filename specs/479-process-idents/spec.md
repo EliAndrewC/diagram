@@ -208,6 +208,6 @@ research record or its claims: the claims machinery's code is reused, its record
   check fails because an item with an id is UNCOVERED, so a later round of the audit changes statuses, not the checks.
 
 - **SC-010** (FR-017): no phase 2 task lands before phase 1's ledger and completeness check have landed, and no phase 3 task before
-  phase 2's checker has landed. Reading "in order" as a landing order is the session's choice.
+  phase 2's checker has landed. Taking FR-017's order as a landing order is the session's choice.
 
 ## Review history
