@@ -569,19 +569,6 @@ fn fixup_ended(common: &Path, entry: &Value, batch: &str, reason: &str, now: &st
     }
 }
 
-/// A FIX-UP FILED BY ITS BATCH'S END (477 T127, folded: lane-280's r331): the fix-up `id` of batch `batch` whose stopped carry the end
-/// filed as integrate repair `filed` (`end::carry::kept_or_filed`) answered moot by that filing at `now`, as [`fixup_ended`] answers
-/// it, its done refs parked - that repair carries the commit now, so a hand-in no longer names `id` to close by hand (477 T121's did,
-/// and the session ran `make repair-moot R=r331`). True where the moot line was written.
-pub(crate) fn filed(common: &Path, id: &str, batch: &str, filed: &str, now: &str) -> bool {
-    let reason =
-        format!("its delta filed as integrate repair {filed} by its batch's end (477 T127)");
-    crate::repairs::read(common)
-        .into_iter()
-        .find(|e| e["kind"] == repairs::FIXUP && e["repair"] == id)
-        .is_some_and(|e| fixup_ended(common, &e, batch, &reason, now).code == 0)
-}
-
 /// One fix-up the runner closed ([`routine`]): its entry, its ended batch, each commit's evidence and the moot's own words.
 pub struct Closed {
     pub id: String,

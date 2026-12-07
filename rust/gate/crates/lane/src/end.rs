@@ -20,9 +20,7 @@
 //! deleted, so no runner starts in between; a batch the log has none of, or one not open (exit 1).
 //!
 //! ITS FIX-UP IS NOT LOST WITH THE REF (464 T69 (4), [`carry`]): one that arrived is carried onto `staging` at `hand-in-base`
-//! `staged`, or kept at `refs/l7r/fixup-ended/<id>` and named in the `owed` line; one whose carry stopped and was filed as an
-//! integrate repair has its own entry answered moot by that filing, its done refs parked (477 T127: lane-280's r331, left beside
-//! r333 for a hand `make repair-moot`).
+//! `staged`, or kept at `refs/l7r/fixup-ended/<id>` and named in the `owed` line.
 
 use std::path::{Path, PathBuf};
 

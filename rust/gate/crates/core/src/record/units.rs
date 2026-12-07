@@ -16,9 +16,6 @@ pub const SOURCE_DIRS: [&str; 2] = [
     "research/sources/010-works-cited",
     "research/sources/040-uncited-works",
 ];
-/// The words `record-owed --unanswered` opens its line with for units answered only at `develop`'s content (477 T127), which the
-/// lane's runner reads in a record gate's refusal to end a snapshot batch frozen before that content: one string, writer and reader.
-pub const AT_DEVELOP: &str = "answered only at develop's content, not this";
 /// An absence note's own words: it cites no page, so no source-reader round is owed on it.
 const ABSENCE: &str = "no publicly readable source";
 

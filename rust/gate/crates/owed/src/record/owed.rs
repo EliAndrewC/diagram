@@ -1,7 +1,6 @@
 //! Which record checks this delta owes, and which are still unanswered (from `record_owed.py`, feature 449 T87): the one scripted answer, read against the merge base and the working tree or between two revisions. `make record-owed`, the push's record gate and the check bundles ask it; `answers.rs` is its record of what was answered.
 
 pub mod answers;
-pub mod at_develop;
 pub mod reply;
 
 use l7r_shared::env::Rooted;
@@ -676,13 +675,6 @@ pub fn listing(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
     if !skip.is_empty() {
         rows.retain(|u| u.check() != skip);
     }
-    // 477 T127: a unit answered only at develop's content, said so - the gate's mode alone
-    let elsewhere = if between.is_none() && parsed.on("--unanswered") {
-        at_develop::units(delta, &rows)?
-    } else {
-        Vec::new()
-    };
-    at_develop::mark(&mut rows, &elsewhere);
     if parsed.on("--slugs") {
         let body: String = rows.iter().map(|u| u.slug.clone() + "\n").collect();
         return Ok(Reply {
@@ -706,7 +698,7 @@ pub fn listing(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
     };
     let named = touched_of(&delta.store())?;
     let now = read_at(root, between.map(|p| p.1), None)?;
-    let text = at_develop::said(&elsewhere, report(&rows, &now, &done, &named));
+    let text = report(&rows, &now, &done, &named);
     if between.is_none() {
         let batches: serde_json::Map<String, Value> = modal_batches(&rows, &done, &named)
             .into_iter()

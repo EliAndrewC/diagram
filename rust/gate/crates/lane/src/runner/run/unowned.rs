@@ -19,18 +19,12 @@
 //! owing what closing owes (lane-254, 2026-12-07: 449's 5ddc212fa2, the runner stopped twice) ends the batch so, and its owes paid
 //! on `develop` move the snapshot the changes re-form on. An arbiter's open fix, the one reason naming no feature, still stops.
 //!
-//! A RECORD CHECK ANSWERED ONLY AT `develop`'S CONTENT (477 T127): the record gate's listing names the question pages that differ from
-//! `develop` beside `l7r_gate_core::record::units::AT_DEVELOP` (`owed`'s `record/owed/at_develop.rs`), so its row names files and the
-//! batch ends here; the `owed` line says the answer stands at develop's content and names no hand step - lane-280 (2026-12-07)
-//! stopped the runner on such a row at attempts 1-5, and the round arbiter's ruling `ask:lane-280-stale-originals` ended it by hand.
-//!
 //! STOPS AS BEFORE (the algorithmically easier route: what clears them is not known to move `develop`): a row naming no file (a
 //! lock, an owed round, a row its cut left pathless, as lane-63's), an `origin` batch, a bisection's prefix - the stop line naming
 //! whatever files the rows do name.
 
 use std::path::Path;
 
-use l7r_gate_core::record::units::AT_DEVELOP;
 use serde_json::{json, Value};
 
 use super::{git, short, stopped, Attempt, Lane};
@@ -200,15 +194,6 @@ pub(super) fn read(
     )?;
     if again {
         return Ok(Attempt::Unowned(None));
-    }
-    // A RECORD CHECK ANSWERED ONLY AT DEVELOP'S CONTENT (477 T127, the module's doc): no run of this snapshot can pass, and develop's
-    // next snapshot carries what was answered - nothing for the session to fix or file
-    if whole.iter().any(|t| t.contains(AT_DEVELOP)) {
-        return Ok(Attempt::Unowned(Some(format!(
-            "lane: batch {id} (develop's snapshot {}) ended - nothing landed, nothing ejected: make land's first pass refused at attempt {n} on record checks answered only at develop's content, not the snapshot's ({}) - the answer stands for content this batch does not carry, so no run of it can pass; its changes re-form on develop's next snapshot, which carries that content, and nothing is the session's to do (477 T127, as the round arbiter ruled ask:lane-280-stale-originals): {at}",
-            short(&d),
-            files.join(", ")
-        ))));
     }
     let mut named: Vec<&str> = Vec::new();
     for c in whole.iter().flat_map(|t| t.split('`').skip(1).step_by(2)) {

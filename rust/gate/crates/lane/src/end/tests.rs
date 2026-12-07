@@ -484,46 +484,6 @@ fn a_fix_up_whose_carry_stops_is_filed_for_a_builder() {
     assert_eq!(crate::repairs::read(&s.common).len(), 1);
 }
 
-/// 477 T127 (folded: lane-280's r331, 2026-12-07): the fix-up whose stopped carry is filed as an integrate repair is answered moot by
-/// that filing - its handed-in commit's done ref parked at `refs/l7r/fixup-ended/<id>` - so no hand-in after names it to close by hand
-/// (477 T121's named r331 beside r333, filed for the same commit, and the session ran `make repair-moot`).
-#[test]
-fn a_fix_up_filed_as_an_integrate_repair_is_answered_moot_by_the_filing() {
-    let (s, _, fix) = arrived("lane-end-fixup-filed-moot", true, true);
-    let p = s.dir.path();
-    let done_ref = "refs/l7r/done/464-T09";
-    git(p, &["update-ref", done_ref, &fix]);
-    let pool = s.common.join(l7r_shared::builder_queue::LOG);
-    let done = json!({"event": "done", "handed_in": true, "detail": "464 T09", "commit": fix, "repair_of": "r34", "base": "staged", "utc": "2026-11-29T09:40:00Z"});
-    let text = std::fs::read_to_string(&pool).unwrap() + &done.to_string() + "\n";
-    std::fs::write(&pool, text).unwrap();
-    s.end(Some("lane-13"), Some(REASON));
-    let moot: Vec<Value> = log::lines_of(&pool)
-        .into_iter()
-        .filter(|l| l["event"] == l7r_shared::lane_log::MOOT)
-        .collect();
-    assert_eq!(moot.len(), 1, "{moot:?}");
-    assert_eq!(
-        (
-            &moot[0]["repair_of"],
-            &moot[0]["batch"],
-            &moot[0]["changes"]
-        ),
-        (&json!("r34"), &json!("lane-13"), &json!([fix]))
-    );
-    let why = moot[0]["moot"].as_str().unwrap_or_default();
-    assert!(why.contains("filed as integrate repair r35"), "{why}");
-    assert!(!s.has_ref(done_ref));
-    assert_eq!(git(p, &["rev-parse", KEPT]), fix);
-    let words = s.lane().last().unwrap()["line"]
-        .as_str()
-        .unwrap()
-        .to_owned();
-    assert!(words.contains("filed as integrate repair r35"), "{words}");
-    let moot_said = "its fix-up r34 answered moot by that filing";
-    assert!(words.contains(moot_said), "{words}");
-}
-
 /// 464 T69 (4): a fix-up a run of the batch dropped (its `fixed` line's code not 0) is kept, never carried, and named so.
 #[test]
 fn a_fix_up_a_run_dropped_is_kept_not_carried() {
