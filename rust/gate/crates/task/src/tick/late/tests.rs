@@ -41,7 +41,7 @@ fn a_late_note_is_kept_open_as_a_lettered_box_and_a_plain_one_rides() {
 fn a_late_note_no_letter_is_left_for_stays_under_its_task_and_is_said() {
     let dir = l7r_shared::tempdir::TempDir::new("task-late-full");
     let d = dir.join("specs/9001-x");
-    let every: String = ('a'..='z').map(|l| format!("T05{l} ")).collect();
+    let every: String = ('a'..='z').flat_map(|l| ['T', '0', '5', l, ' ']).collect();
     put(&d, "plan.md", &every);
     let text = format!("- [ ] T05 five\n{FOLDED}x{LATE}b2 held T05]\n");
     let (out, said) = split(&dir, &d, &text, "T05");
