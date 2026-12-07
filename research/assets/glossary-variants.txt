@@ -1047,6 +1047,8 @@ draw-basin	draw-basin
 draw-basins	draw-basin
 drawdown	drawdown
 dressed stone	dressed stone
+drift record	drift record
+drift records	drift record
 drill ground	drill ground
 drip ground	dishui
 drip line	drip line
@@ -1798,6 +1800,9 @@ hanshō	hansho
 hantei	Hantei
 hao	hao
 haori	half-fold
+happi	happi
+happi coat	happi
+happi coats	happi
 harakata	harakata-shu
 harakata-shu	harakata-shu
 harappan	Harappan
@@ -2583,6 +2588,8 @@ kitamaebune	Kitamaebune
 kizuma	kizuma
 knob	knob
 knobs	knob
+knot	nautical mile
+knots	nautical mile
 ko	kō
 ko-aza	koaza
 ko-sedo	katte
@@ -3310,6 +3317,8 @@ natural levee	natural levee
 natural levees	natural levee
 natural village	natural village
 natural villages	natural village
+nautical mile	nautical mile
+nautical miles	nautical mile
 navvies	navvy
 navvy	navvy
 nawabari	nawabari
@@ -5193,6 +5202,7 @@ urajirodo	urajiro
 urajirogashi	urajirogashi
 ushi-waku	ushi-waku
 ushiwaku	ushi-waku
+ushu	Ushu
 ussuriland	Ussuriland
 usufruct	usufruct
 uwadori	uwadori
@@ -5357,6 +5367,7 @@ wengcheng	wengcheng
 wenmiao	wenmiao
 western han	Han dynasty
 western regions	Western Regions
+western route	western route
 western wei	Western Wei
 western xia	Western Xia
 western zhou	Zhou dynasty

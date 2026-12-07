@@ -20335,5 +20335,41 @@
    "four-to bale",
    "four-to bales"
   ]
+ },
+ "happi": {
+  "def": "A short, straight-sleeved cotton jacket worn by workmen and festival crews, often dyed with a crest or a shop's name.",
+  "variants": [
+   "happi",
+   "happi coat",
+   "happi coats"
+  ]
+ },
+ "western route": {
+  "def": "The sea route from the Sea of Japan coast west round Shimonoseki and through the Inland Sea to Osaka, and on round the Kii and Izu peninsulas to Edo.",
+  "variants": [
+   "western route"
+  ]
+ },
+ "Ushu": {
+  "def": "Another name for Dewa province, on the Sea of Japan side of northern Honshu, whose port was Sakata.",
+  "variants": [
+   "Ushu"
+  ]
+ },
+ "drift record": {
+  "def": "A record of a junk driven by storm onto a foreign coast, taken down there from its crew, giving where it sailed from, where it was bound and the dates; Matsuura's voyage-day table is drawn from them.",
+  "variants": [
+   "drift record",
+   "drift records"
+  ]
+ },
+ "nautical mile": {
+  "def": "A sea measure of distance, 1.852 km; a speed of one knot is one nautical mile an hour, so 3.6 knots is about 6.7 km an hour.",
+  "variants": [
+   "nautical mile",
+   "nautical miles",
+   "knot",
+   "knots"
+  ]
  }
 }
