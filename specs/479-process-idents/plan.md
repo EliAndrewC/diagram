@@ -603,4 +603,5 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 
 - 2026-12-07, round 1: CHANGES REQUIRED, 6 items (session prose joins passage words; splits tied to recorded rulings; settings include Duration and knobs; search both forms, all files; settings count by exact command; new notes written in notes only), applied.
 - 2026-12-07, round 2: CHANGES REQUIRED, 1 item (parameter-expansion defaults count as settings), applied.
-- 2026-12-06, round 3: CHANGES REQUIRED, 1 item (guard build default read four times), applied.
+- 2026-12-07, round 3: CHANGES REQUIRED, 1 item (guard build default read four times), applied.
+- 2026-12-07, round 4: FAITHFUL.
