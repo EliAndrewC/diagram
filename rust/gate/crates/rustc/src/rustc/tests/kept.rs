@@ -281,19 +281,9 @@ fn a_test_run_is_kept_and_an_unchanged_binary_runs_no_test() {
     // nothing moved: the first key stands, and no build is asked
     let builds = calls(&world).len();
     let again = answer(&world, "test", &[], false);
-    // each stand's line ends with when its green was kept (477 T91, `stood.rs`), cut off here
-    let lines: Vec<&str> = again
-        .stdout
-        .lines()
-        .map(|l| l.split(" (kept ").next().unwrap_or(l))
-        .collect();
     assert_eq!(
-        lines,
-        [
-            "rust-checks: test unchanged on rust/a - its last green result stands",
-            "rust-checks: test unchanged on rust/b - its last green result stands",
-            "rust-checks: test clean on 2 crate(s)"
-        ]
+        again.stdout,
+        "rust-checks: test unchanged on rust/a - its last green result stands\nrust-checks: test unchanged on rust/b - its last green result stands\nrust-checks: test clean on 2 crate(s)\n"
     );
     // only the compiler's version
     assert_eq!(calls(&world).len(), builds + 1);
