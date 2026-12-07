@@ -1,3 +1,5 @@
+//! PROCESS: BUILDER_BRIEF_FROM_TOOLING
+//!
 //! `builder-brief-hooks` (feature 451 T334; the GM, 2026-11-26: "is this also part of our checklist-based process for kicking off
 //! and managing builders? Or do we not have such a checklist? ... I just want to make sure that we're putting the instructions in the
 //! right place"): A BUILDER IS DISPATCHED WITH THE BLOCK THE TOOLING MADE. The rules for sizing a builder's brief lived in

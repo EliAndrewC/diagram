@@ -1,3 +1,5 @@
+//! PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED
+//!
 //! `discard-hooks` (feature 133 T33; ported from the shell of the same name, feature 449 T022): A GIT COMMAND THAT WOULD DISCARD
 //! UNCOMMITTED WORK DOES NOT RUN UNANNOUNCED. A session typed `git checkout -- ways.py` into a command as a NOTE, and the shell ran it:
 //! the task's working diff was gone (GM 2026-08-27). Only a checkout or restore whose target is a PATH, and only a path git says is

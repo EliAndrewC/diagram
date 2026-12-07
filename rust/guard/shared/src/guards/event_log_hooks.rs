@@ -1,3 +1,5 @@
+//! PROCESS: HOOK_EVENTS_LOGGED
+//!
 //! `event-log-hooks` (feature 375 FR-008; ported from `scripts/hooks/event-log-hooks.sh` and the hook half of
 //! `scripts/measure/event_log.py`, feature 449 T012): ONE LINE A HOOK EVENT into the feature's event log, so where a feature's time
 //! went is counted, not remembered (`make feature-report` reads it). It never refuses and never prints: a hook that adds a line to

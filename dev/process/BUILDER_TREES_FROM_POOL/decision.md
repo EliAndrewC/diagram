@@ -1,0 +1,13 @@
+# BUILDER_TREES_FROM_POOL: a builder's worktree comes from the pool and nothing else
+
+## The decision
+
+A builder's worktree comes from the standing pool and nothing else: a `git worktree add` under the pool's directories, a `worktree remove` or `move` of a pool tree, and an `rm` of a pool tree or its build cache are refused, each naming the pool's own command (`make builder-tree`, `make builder-tree-release`, `make builder-tree-drop`). It is one of the guards of `WHO_MAY_WRITE_WHERE`, keeping this narrower ident.
+
+Label `RULED`: the GM, 2026-11-26, asked that the tooling that makes worktrees enforce and perform the correct behavior itself. The record of his words: `specs/451-time-retro-and-efficiency/request.md`.
+
+## Its guards
+
+| rule | mechanism |
+|---|---|
+| a builder's worktree comes from the pool and nothing else (feature 451 T285; the GM 2026-11-26: "whatever tooling we use to create worktrees automatically enforces and performs the correct behavior", after the session made each builder a fresh worktree by hand and deleted it and its build cache at the landing - a cold first closing-checks run of 14-30 minutes against about one): `git worktree add` of a tree under `/diagram/.worktrees/` (or the parked session clone's directory, while it stands: 463 T013) is refused, naming `make builder-tree T=<task>`; `git worktree remove` or `move` of a pool tree (one the registry `/diagram/.git/builder-pool.json` names) and an `rm` of a pool tree, its build cache or a directory holding either are refused, naming `make builder-tree-release` and `make builder-tree-drop TREE= REASON=`; the landing's, the tooling landing's and the review's trees are made inside their scripts, which no hook reads; a scratch worktree outside those directories, another tree's removal and a mention pass; escape `BUILDER_TREE_OK` with a reason. And (464 T89, after the session's `kill 1387051` of the lane's runner at 01:27Z on 2026-11-30 left its `make land` gate running in the lane's tree) a `kill`, `pkill` or `killall` reaching a live `l7r-gate lane --work` process - the lane's runner or the correctness tier's, read from `/proc` - is refused naming `make lane-stop NOW=1`, which ends both runners' process groups and writes their stop lines; `kill -0`, another pid and a mention pass; escape `LANE_KILL_OK` with a reason | [`rust/guard/src/guards/builder_pool_hooks.rs`](../../../rust/guard/src/guards/builder_pool_hooks.rs) - asks git whether each named path is dirty in the tree the command names; `tests/hooks/test-builder-pool-hooks.sh` (28 cases), the kill rule `builder_pool_hooks/runner.rs` |

@@ -1,0 +1,19 @@
+{
+  "label": "CONVENTION",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/pool_idle_hooks.rs cites it: the Stop names the policy's pick and records each SCHED_OK ground"
+    }
+  ],
+  "self_assessment": {
+    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
+  }
+}

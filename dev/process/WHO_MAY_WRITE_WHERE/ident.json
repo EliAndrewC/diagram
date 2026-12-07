@@ -11,6 +11,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/src/guards/make_only_hooks.rs rewrites a wrapped entry point to its make target and refuses the rest"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/builder_pool_hooks.rs refuses a builder tree made, moved or removed outside the pool's commands"
     }
   ],
   "self_assessment": {

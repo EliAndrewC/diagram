@@ -1,3 +1,5 @@
+//! PROCESS: SESSION_WRITES_IN_OWN_TREE
+//!
 //! `main-tree-hooks` (features 169, 204; ported from `scripts/hooks/main-tree-hooks.sh`, feature 449 T010): A WRITE THAT WOULD LAND
 //! IN THE MIRROR IS MOVED TO THE SESSION'S CLONE; ONE THAT NAMES THE MIRROR IS REFUSED. The verdict is `shared::tree::judge`; the
 //! clone is resolved only when a write would land in main. `MAIN_TREE_OK` with a reason stands it aside. The history behind the

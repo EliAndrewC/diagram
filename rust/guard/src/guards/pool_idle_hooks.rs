@@ -1,3 +1,5 @@
+//! PROCESS: POOL_TREES_KEPT_BUSY, MEASURED_MAX_BUILDERS, BUILDER_SCHEDULING_POLICY, LANE_HOLD_RELEASED
+//!
 //! `pool-idle-hooks` (feature 451 T313; the GM, 2026-11-26: "what you are doing sounds like something that we want our tooling to
 //! actually enforce. Because otherwise you just have to remember to keep our tasks in flight"): THE COORDINATING SESSION DOES NOT END
 //! A TURN OVER A FREE POOL TREE AND A READY TASK. WHY: measured 2026-11-27 (`dev/measurements/2026-11-27/tree-idle/results.md`), the
