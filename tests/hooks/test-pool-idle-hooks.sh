@@ -71,7 +71,14 @@ printf '{"develop": "%s", "main": "%s", "said": "merge-main: stops in scripts/bo
 run 'The builders are running.' '{"session_id": "s-base"}'
 if [ "$RC" -eq 0 ] && ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'every handout is refused while origin/main 2222222222' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the wait named (a refused base), got rc=$RC: $OUT"; fi
 expect_allow 'a refused base, its wait said already' 'The builders are running.' '{"session_id": "s-base"}'
-rm -f "$CM/pool-base-refused.json" "$CM/refs/heads/develop" "$CM/refs/remotes/origin/main"
+rm -f "$CM/pool-base-refused.json" "$CM/refs/heads/develop"
+# --- 477 T133: every take refused for the clone's own commits holds no Stop, the refusal and its route said once
+echo "$D" > "$CM/refs/heads/staging"
+printf '{"staging": "%s", "main": "%s", "said": "builder-tree: refused - no tree handed out: the clone'"'"'s HEAD holds 1 commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator'"'"'s commits reach a builder only through staging and develop - file them: make file-staged MSG=\\"<subject>\\" in /c, then make builder-tree again"}\n' "$D" "$M" > "$CM/pool-clone-refused.json"
+run 'The builders are running.' '{"session_id": "s-clone"}'
+if [ "$RC" -eq 0 ] && ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'every handout is refused until staging or origin/main moves - builder-tree said: refused' <<< "$OUT" && grep -qF 'make file-staged' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the take's refusal named (the clone's own commits), got rc=$RC: $OUT"; fi
+expect_allow 'the take refused, its refusal said already' 'The builders are running.' '{"session_id": "s-clone"}'
+rm -f "$CM/pool-clone-refused.json" "$CM/refs/heads/staging" "$CM/refs/remotes/origin/main"
 expect_block 'the refused base gone' '451 T4 is READY'
 expect_block 'the bare escape says where it goes' 'Start a line with: POOL_IDLE_OK: <why the free tree stays free, two words or more>' 'POOL_IDLE_OK:'
 

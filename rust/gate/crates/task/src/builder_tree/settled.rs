@@ -64,12 +64,26 @@ pub(super) fn settled(
         )
     });
     if let Some(why) = knobs
-        .or_else(|| unpushed(p, env))
+        .or_else(|| noted(p, env, unpushed(p, env)))
         .or_else(|| crate::builder_done::handout_waits(p, tasks, feature, env))
     {
         return Some(refused(why));
     }
     None
+}
+
+/// EVERY TAKE'S REFUSAL RECORDED (477 T133): [`unpushed`]'s answer `why` is the clone's, not the pick's - every take meets it until
+/// `staging` or `origin/main` moves - so it is recorded against those tips (`l7r_shared::clone_refused`), where the pool-idle Stop
+/// reads it and names it once in place of a pick no handout serves; a take that passes the check clears it. Off phase 2's base
+/// (`env.origin` unset) nothing is checked and nothing recorded. A record that cannot be written costs only the Stop's one block.
+fn noted(p: &Pool, env: &Env, why: Option<String>) -> Option<String> {
+    if env.origin {
+        let _ = match &why {
+            Some(w) => l7r_shared::clone_refused::record(&p.common, w),
+            None => l7r_shared::clone_refused::clear(&p.common),
+        };
+    }
+    why
 }
 
 /// [`unpushed`] at `staged`: the clone's commits `refs/heads/staging` lacks, with `make file-staged` that files them.

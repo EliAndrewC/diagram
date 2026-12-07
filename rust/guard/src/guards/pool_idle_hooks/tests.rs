@@ -927,6 +927,8 @@ mod resume;
 mod sched;
 // GUARD_EDIT_OK: feature 470 T133 - POOL_IDLE_OK over a standing undecided pick is held, its own module (the file-scale bar)
 mod undecided;
+// GUARD_EDIT_OK: feature 477 T133 - every take refused for the clone's own commits holds no Stop, its own module (the file-scale bar)
+mod unfiled;
 // GUARD_EDIT_OK: feature 470 T157 - the Stop asks the handout's own refusal: the yield to an owed repair, its own module
 mod yields;
 // GUARD_EDIT_OK: feature 470 T160 - the Stop walks the ranked work to the first pick the handout serves, its own module

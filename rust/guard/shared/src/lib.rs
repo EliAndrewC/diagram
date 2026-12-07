@@ -16,6 +16,8 @@ pub mod builder_pool;
 pub mod builder_queue;
 pub mod checks;
 pub mod cited_url;
+// GUARD_EDIT_OK: feature 477 T133 - adding an operation, the handout's refusal for the clone's own commits recorded for the pool-idle Stop
+pub mod clone_refused;
 pub mod consulted;
 pub mod context;
 // GUARD_EDIT_OK: feature 462 T626 - adding an operation, the coordinator's kept files the guard and file-staged share

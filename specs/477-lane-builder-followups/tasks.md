@@ -95,3 +95,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T133 the pool-idle Stop names a fresh pick each stop while builder-tree refuses EVERY handout for one cause (the coordinator's commit staging lacks, 17:36-18:05Z on 2026-12-07): r336, T131, T132 each named in turn, each answered by a SCHED_OK until make pool-pause; pool-idle should read the standing refusal (pool-base-refused.json or a dry take) and say the cause and its route once, not a pick
       research: rendering
+- [ ] T134 make builder-next and the lane's offer (rust/gate/crates/task/src/builder_queue.rs, rust/gate/crates/lane/src/wake/offer.rs) still name a pick while builder-tree refuses every take for the clone's own commits: 477 T133 recorded that refusal (l7r_shared::clone_refused, pool-clone-refused.json) and taught only the pool-idle Stop to read it; shared::handout::refusal_in, which both ask, does not
+      research: rendering

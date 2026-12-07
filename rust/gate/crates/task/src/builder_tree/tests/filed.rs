@@ -5,7 +5,7 @@
 use l7r_gate_core::ci::fixtures::{commit, git};
 
 use super::develop::at_develop;
-use super::{env, layout_world, pool_of, words};
+use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::run;
 
 const STAGING: &str = "refs/heads/staging";
@@ -30,10 +30,16 @@ fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
         said.stderr
     );
     assert!(pool_of(&root).is_empty());
+    // 477 T133: the refusal is every take's, recorded against staging's and origin/main's tips for the pool-idle Stop
+    let common = common_of(&root);
+    let kept = l7r_shared::clone_refused::standing(&common).unwrap();
+    assert!(kept.said.contains("make file-staged"), "{kept:?}");
     // filed onto staging (as make file-staged leaves it): ahead of origin/main, and handed out all the same
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
     assert_eq!(said.code, 0, "{}", said.stderr);
+    // the take that passed the check cleared the record
+    assert!(!l7r_shared::clone_refused::path(&common).exists());
     // no staging to read
     git(&root, &["update-ref", "-d", STAGING]);
     let said = run(&words(&["take", "T02", "9001"]), &root, &e);

@@ -39,6 +39,13 @@
 //! start there hold no Stop; the pass is recorded (`base-refused`) and the wait printed once a session. A lane repair, or a pick
 //! whose handout starts at `staging`'s tip by the handout's own rule (`staging_start`: a `[blocking]` line, 468 T49), still holds
 //! it (470 T157: the ranking's blocking flag, which a `[bugfix]` naming a stop carries, starts no handout at `staging`).
+//!
+//! A TAKE REFUSED FOR THE CLONE'S OWN COMMITS (477 T133; `shared::clone_refused`): where `make builder-tree` recorded that it
+//! refuses every take before a tree is touched - the clone's commits `staging` (or `origin/main`) lacks - and `staging`'s and
+//! `origin/main`'s tips are unchanged, every handout, a repair's too, would be refused, so a free tree holds no Stop; the pass is
+//! recorded (`clone-refused`) and the refusal with its route printed once a session. WHY: from 17:36Z to 18:05Z on 2026-12-07 the
+//! Stop named r336, 477 T131 and T132 in turn over one such refusal, each answered by a `SCHED_OK`, until `make pool-pause`.
+// GUARD_EDIT_OK: feature 477 T133 - the module's doc names the take's refusal for the clone's own commits
 // GUARD_EDIT_OK: feature 470 T108 - the module's doc names the refused base
 // GUARD_EDIT_OK: feature 468 T140 - the module's doc names the pool's pause
 // GUARD_EDIT_OK: feature 468 T130 - the module's doc names the next picks and make pool-hold
@@ -78,7 +85,9 @@ use serde_json::Value;
 use crate::guards::stall_watchdog_hooks::pass;
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::base_refused::Refused;
+// GUARD_EDIT_OK: feature 477 T133 - the take's standing refusal for the clone's own commits read by the Stop
 use crate::shared::builder_queue::{self, repairs, Idle, Verdict, Walk};
+use crate::shared::clone_refused;
 use crate::shared::escape::enough;
 use crate::shared::guards::event_log_hooks;
 use crate::shared::handout;
@@ -150,6 +159,11 @@ pub(crate) enum Said {
     /// `develop` and `origin/main` as they are (`shared::base_refused`), so every handout would be refused - the refusal, and the git
     /// common directory whose said-once record names it once.
     Waits(Refused, PathBuf),
+    // GUARD_EDIT_OK: feature 477 T133 - every take refused for the clone's own commits: no handout can serve the tree
+    /// Not held, recorded and named once: a tree is free, but `make builder-tree` stands refused before any tree is touched for the
+    /// clone's own commits, against `staging` and `origin/main` as they are (`shared::clone_refused`), so every take - a repair's
+    /// too - would be refused - the refusal with its route, and the git common directory whose said-once record names it once.
+    Unfiled(clone_refused::Refused, PathBuf),
     // GUARD_EDIT_OK: feature 470 T140 - the handout would refuse every pick (the count, the memory line, or a SCHED_OK naming a refusal that stands)
     /// Not held, recorded: `make builder-tree` itself would refuse every pick - the builder count reached, the memory line passed, or
     /// a `SCHED_OK` naming the tool's refusal that the pool's log holds with no tree released since ([`full`]) - its reason.
@@ -589,6 +603,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         ),
         // GUARD_EDIT_OK: feature 470 T108 - a refused base's pass recorded
         Said::Waits(r, _) => log("passed", r.said.trim(), "base-refused"),
+        // GUARD_EDIT_OK: feature 477 T133 - the take's refusal for the clone's own commits recorded as the pass's reason
+        Said::Unfiled(r, _) => log("passed", r.said.trim(), "clone-refused"),
         // GUARD_EDIT_OK: feature 470 T140 - the handout's own refusal of every pick recorded as the pass's reason
         Said::Refused(why) => log("passed", why, "handout-refused"),
         Said::Held(i) => log(
@@ -669,16 +685,19 @@ fn hold_logged(said: &Hold, log: &dyn Fn(&str, &str, &str)) {
     }
 }
 
-/// A refused base's wait line, said once while its text is unchanged (`shared::once`: the same pair of tips says nothing again).
+// GUARD_EDIT_OK: feature 477 T133 - the take's refusal for the clone's own commits named once, as the refused base's wait is
+/// A refused base's wait line, or a take's refusal for the clone's own commits (477 T133), said once while its text is unchanged
+/// (`shared::once`: the same tips say nothing again).
 fn waits_once(input: &Value, said: &Said) -> Option<String> {
-    let Said::Waits(r, common) = said else {
-        return None;
+    let (line, common, key) = match said {
+        Said::Waits(r, common) => (r.line(), common, "pool-idle-base"),
+        Said::Unfiled(r, common) => (r.line(), common, "pool-idle-clone"),
+        _ => return None,
     };
-    let line = r.line();
     #[expect(clippy::cast_possible_truncation, reason = "epoch seconds")]
     let now = crate::shared::checks::now() as i64;
     let file = crate::shared::once::file(common, input);
-    crate::shared::once::repeat(file.as_deref(), "pool-idle-base", &line, now)
+    crate::shared::once::repeat(file.as_deref(), key, &line, now)
         .is_none()
         .then_some(line)
 }
@@ -732,6 +751,10 @@ pub(crate) fn judge_in(
     let passed = |said: Said| escape.clone().map_or(said, Said::Escaped);
     // GUARD_EDIT_OK: feature 470 T140 - the handout's own refusal of every pick (the count, the memory line, a SCHED_OK naming a refusal that stands) passes the Stop
     let common = common_of(clone);
+    // GUARD_EDIT_OK: feature 477 T133 - every take refused for the clone's own commits: read first, as the take reads it first
+    if let Some(r) = clone_refused::standing(&common) {
+        return passed(Said::Unfiled(r, common));
+    }
     let env = |n: &str| crate::shared::env::opt(n);
     let proc = PathBuf::from(env("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned()));
     let memory = full::Memory::read(
@@ -787,9 +810,13 @@ pub(crate) fn refusal(said: &Said) -> Option<String> {
     match said {
         // GUARD_EDIT_OK: feature 470 T108 - a refused base says no block
         // GUARD_EDIT_OK: feature 470 T140 - the handout's refusal of every pick says no block
-        Said::Quiet | Said::Escaped(_) | Said::Unread(_) | Said::Waits(..) | Said::Refused(_) => {
-            None
-        }
+        // GUARD_EDIT_OK: feature 477 T133 - every take refused for the clone's own commits says no block
+        Said::Quiet
+        | Said::Escaped(_)
+        | Said::Unread(_)
+        | Said::Waits(..)
+        | Said::Unfiled(..)
+        | Said::Refused(_) => None,
         // GUARD_EDIT_OK: feature 470 T133 - a POOL_IDLE_OK over an undecided pick: the pick named, then the held block (its reason in the log alone, message-check r2)
         Said::Undecided(i, _) => Some(format!(
             "pool-idle: {TOKEN} does not clear {} - only a recorded decision does.\n{}",
