@@ -93,6 +93,8 @@ fn a_scripts_agent_calls_name_their_model_as_the_rules_say() {
     )
     .starts_with("SESSION builder opus agent('x'"));
     assert!(refusal("SESSION builder opus agent('x')").contains("omit model"));
+    // a refused check-wave unit's wrapper ends at its way out, no trailer (message-check, 477 T130)
+    assert!(refusal("UNIT u2\nits own words").ends_with("run check-wave again."));
     // a builder file that pins a model is a defined agent as any other
     std::fs::write(
         d.join(".claude/agents/builder.md"),

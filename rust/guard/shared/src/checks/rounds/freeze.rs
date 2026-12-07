@@ -74,7 +74,7 @@ pub fn edit_refusal(state: &Value, path: &str, old: &str, new: &str, now: f64) -
     if blocks.is_empty() {
         format!("{s}'s checks returned no edit to apply; answer them (`make record-checked`) before editing it (FR-003b)")
     } else {
-        format!("{s}'s checks have returned, and this edit is none of the {} edit(s) they proposed - apply those (`make apply-edits REPLY=<the reply>`, or by hand), answer the checks, and make any other change after", blocks.len())
+        format!("{s}'s checks have returned, and this edit is none of the {} edit(s) they proposed - apply those (`make apply-edits FROM=<the reply>`, or by hand), answer the checks, then make any other change", blocks.len())
     }
 }
 

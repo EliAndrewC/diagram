@@ -603,8 +603,12 @@ fn refusal(got: &str) -> String {
         }
         _ => bold(rest),
     };
-    // The model rule's refusals name no source: message-check (451 T216) ruled the trailer a word their reader can spare.
-    if matches!(kind, "UNTYPED" | "MODEL" | "NAMED" | "PINNED" | "SESSION") {
+    // The model rule's refusals name no source: message-check (451 T216) ruled the trailer a word their reader can spare; and a
+    // refused unit's wrapper, its inner refusal ending at its own way out (477 T130).
+    if matches!(
+        kind,
+        "UNTYPED" | "MODEL" | "NAMED" | "PINNED" | "SESSION" | "UNIT"
+    ) {
         return body.trim_end().to_owned();
     }
     format!("{body}{TRAILER}")

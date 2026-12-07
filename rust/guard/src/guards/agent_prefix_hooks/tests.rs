@@ -144,7 +144,7 @@ fn the_refusals_name_the_way_out_and_a_headless_wave_passes() {
         false,
     );
     assert!(
-        matches!(&judge(&event("m", &format!("Two.\n{shared}")), &s, &d, 300.0, false, false)[..], [Answer::Refuse(t)] if t.contains(".claude/agents/<name>.md"))
+        matches!(&judge(&event("m", &format!("Two.\n{shared}")), &s, &d, 300.0, false, false)[..], [Answer::Refuse(t)] if t.contains(".claude/agents/<name>.md") && t.contains("AGENT_PREFIX_OK: <reason, two words or more>"))
     );
     assert!(judge(
         &event("m", &format!("Six. AGENT_PREFIX_OK: seeded here\n{shared}")),

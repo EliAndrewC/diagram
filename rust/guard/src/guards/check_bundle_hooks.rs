@@ -150,8 +150,8 @@ fn decide_first(
         .ok()
         .flatten()
         .map_or("its prompt", |m| m.as_str());
-    let line =
-        format!("{atype} on {named}: decide first, then check (feature 375 FR-003a) - {said}");
+    // Feature 375 FR-003a; its citation and the guard's path left the refusal at 477 T130 (message-check: the code's, not the reader's).
+    let line = format!("{atype} on {named}: decide first - {said}");
     fire(
         event,
         "blocked",
@@ -160,7 +160,9 @@ fn decide_first(
         Some(&line),
         session,
     );
-    Some(Answer::Refuse(format!("\nBLOCKED: {line}\n(or DECIDE_OK=\"<reason>\" in the prompt; scripts/hooks/check-bundle-hooks.sh, feature 375)\n")))
+    Some(Answer::Refuse(format!(
+        "\nBLOCKED: {line}\n(or DECIDE_OK=\"<reason, two words or more>\" in the prompt)\n"
+    )))
 }
 
 /// A check the bundle owes, or what its MANIFEST owes instead: `Some((manifest, owes))` when `atype` is not owed, the MANIFEST's words.

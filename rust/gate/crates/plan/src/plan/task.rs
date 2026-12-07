@@ -78,7 +78,7 @@ pub(super) fn decision_refusal(root: &Path) -> String {
             return String::new();
         }
         let number = name.split('-').next().unwrap_or("");
-        return format!("{name} {task}: its plan section carries no current CLEAR decision verdict - decide first, then check (feature 375 FR-003a): `make decide F={number} T={task}` names the review to dispatch");
+        return format!("{name} {task}: its plan section carries no current CLEAR verdict - run `make decide F={number} T={task}` and dispatch the MODE 4 review it prints yourself, then fix what it finds");
     }
     owed(&dir).map_or(String::new(), |(rule, reason)| format!("{name} {task}: the plan has no section for this task and its plan-stage review is not current and CLEAR ({rule}) - decide first (feature 375 FR-003a): {reason}"))
 }

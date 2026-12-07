@@ -244,7 +244,8 @@ fn wave_text(kind: &str) -> String {
 
 fn repeat_text(line: &str) -> String {
     format!(
-        "{}Only a subagent's system prompt - its agent file - is reused across launches: its first message, the launch\nprompt included, has no cache breakpoint, so a block the prompts repeat is written fresh on every dispatch WHEREVER it\nsits (feature 383 research R16). Move the shared text into the agent file (.claude/agents/<name>.md) - a new defined\nagent if this is a general-purpose job that recurs - and let the prompt carry only what is particular to the unit.\nIf this shape is right here: AGENT_PREFIX_OK: <reason> in the prompt.\n{TRAILER}",
+        // Research R16 and the guard's trailer left this refusal at 477 T130 (message-check: history the reader does not act on).
+        "{}Only a subagent's agent file is cached across launches; text the launch prompts repeat is written fresh on every\ndispatch, wherever it sits. Move the shared text into the agent file (.claude/agents/<name>.md), or a new defined\nagent if this job recurs, and keep only what is particular to the unit in the prompt.\nIf this shape is right here: AGENT_PREFIX_OK: <reason, two words or more> in the prompt.\n",
         bold(&format!("{line}."))
     )
 }

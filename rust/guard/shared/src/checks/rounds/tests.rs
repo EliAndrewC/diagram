@@ -738,6 +738,9 @@ fn an_edit_is_frozen_while_its_checks_run() {
     assert!(edit_refusal(&state, path, "o", "n", 1000.0).contains("returned no edit"));
     state["edits"] = json!({"q:0105": [[path, "the old words", "the new words"], ["bad"]]});
     assert_eq!(edit_refusal(&state, path, "old", "new words", 1000.0), "");
+    // the returned-edits refusal names the command as its target takes it (477 T130: `REPLY=` was no variable of `make apply-edits`)
+    assert!(edit_refusal(&state, path, "old", "other", 1000.0)
+        .contains("`make apply-edits FROM=<the reply>`"));
     assert!(edit_refusal(&state, path, "old", "other", 1000.0).contains("none of the 1 edit(s)"));
     assert!(edit_refusal(&state, path, "", "", 1000.0).contains("none of the 1"));
     assert!(edit_refusal(&state, path, "absent", "x", 1000.0).contains("none of the"));
