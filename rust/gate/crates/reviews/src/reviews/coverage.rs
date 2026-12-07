@@ -16,7 +16,8 @@
 //!
 //! INFORMAL (FR-005): run when asked, read by no gate. WHY files of their own and not the tier review's or impl-drift's records:
 //! its verdicts and its reading differ from both (FR-020's test for a new agent, D7). The record is the coordinating session's to
-//! file (`make file-staged FILES=dev/process/coverage-rulings.jsonl`): it is no kept file of `l7r_shared::coordinator`.
+//! file: a kept file of `l7r_shared::coordinator` since 479 T18, so `make file-staged` commits it with no `FILES=` and its filing
+//! is spec-only.
 
 mod record;
 mod words;
