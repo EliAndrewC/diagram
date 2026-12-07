@@ -263,6 +263,9 @@ beam ends	beam-end nose
 beam span	ridge span
 beam-end nose	beam-end nose
 beam-end noses	beam-end nose
+bean cake	bean cake
+bean cakes	bean cake
+beancake	bean cake
 bed load	bedload
 bed shear stress	bed shear stress
 bedload	bedload
@@ -1457,6 +1460,7 @@ fujomon	fujomon
 fukada	fukada
 fuki	fuki
 fukien	Fujian
+fukienese	Fujian
 fukugi	fukugi
 fukuro-zeki	fukuro-zeki
 full tile	hongawara
@@ -3275,6 +3279,7 @@ nanryo	nanryo
 nanryo nishu	nanryo
 nanryo nishugin	nanryo
 nanushi	shoya
+nanyang	Nanyang
 nara period	Nara period
 nara-period	Nara period
 narai	Narai
@@ -4986,6 +4991,8 @@ transom	openwork transom
 transoms	openwork transom
 transport commissioner	transport commissioner
 transport commissioners	transport commissioner
+transport merchant	transport merchant
+transport merchants	transport merchant
 tread	tread
 treadle pestle	treadle pestle
 treadle pestles	treadle pestle
