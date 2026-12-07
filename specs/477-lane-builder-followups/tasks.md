@@ -48,3 +48,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T96 audit past message-check ledger rows for a PASS the reply's VERDICT: FAIL contradicts: before 477 T93 verdict_of (rust/guard/shared/src/guards/event_log_hooks.rs) read a message-check reply's first verdict word (FIDELITY: PASS) over its VERDICT: FAIL, and a several-unit reply's first unit; 477 T81's 21 backfilled message-check rows (all PASS) and every write-from-reply message-check row in dev/review-ledger.md may carry it; 3 of T93's 6 message-check rows read FAIL once fixed
       research: rendering
+- [ ] T97 [bugfix] 477 T94 (ba9d5c62cc) narrowed the coverage-ask guard so a note describing the guard passes, but a genuine ask written as a third-person report ('The GM asks the builder to run coverage') now passes too (T94's report, /diagram/.git/l7r-reports/477-T94.md): exempt only a note that describes refusals (the word refuses/refused), red-first with the third-person ask
+      research: rendering
