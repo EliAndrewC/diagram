@@ -187,3 +187,39 @@ fn a_script_reads_a_root_from_its_own_arguments() {
         vec![Some(body.to_owned())]
     );
 }
+
+/// 477 T46 (2026-12-07, four refusals): a script at rest in the home directory's `.claude/hooks/` - the GM's own installed hooks and
+/// tools, `issue_watch.py` among them - is run, not read: its text names what its subcommands may write (`install` registering hooks
+/// in `~/.claude/settings.json`), which a run of another subcommand never touches. The command's own heredoc into that place is
+/// still the text run.
+#[test]
+fn a_script_installed_in_the_homes_claude_hooks_is_not_read() {
+    let d = crate::tempdir::TempDir::new("guard-tree-t46");
+    let home = d.display().to_string();
+    std::fs::create_dir_all(d.join(".claude/hooks")).unwrap();
+    let edit = "open('a.py', 'w').write('x')";
+    std::fs::write(d.join(".claude/hooks/tool.py"), edit).unwrap();
+    std::fs::write(d.join("edit.py"), edit).unwrap();
+    let walk = |cmd: &str| -> Vec<Option<String>> {
+        walk_scripts(cmd, Some("/w"), "", &home)
+            .targets
+            .into_iter()
+            .filter(|t| t.how == "shell" && t.program.is_some())
+            .map(|t| t.program.map(|b| b.trim_end().to_owned()))
+            .collect()
+    };
+    for cmd in [
+        "python3 ~/.claude/hooks/tool.py".to_owned(),
+        format!("python3 {home}/.claude/hooks/tool.py post x#1"),
+        format!("cd {home}/.claude/hooks && python3 tool.py"),
+    ] {
+        assert_eq!(walk(&cmd), Vec::<Option<String>>::new(), "{cmd}");
+    }
+    for cmd in [
+        format!("python3 {home}/edit.py"),
+        format!("python3 {home}/.claude/hooks/../../edit.py"),
+        format!("cat > {home}/.claude/hooks/new.py <<'EOF'\n{edit}\nEOF\npython3 ~/.claude/hooks/new.py"),
+    ] {
+        assert_eq!(walk(&cmd), vec![Some(edit.to_owned())], "{cmd}");
+    }
+}
