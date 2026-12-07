@@ -1194,6 +1194,13 @@ self-assessment-close: ## [project] close a self-assessment run (479 T09, plan D
 	@test -n "$(IDENT)" || { echo "usage: make self-assessment-close IDENT=<the ident> [DATE=<run>]" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-self-assessment --close "$(IDENT)" "$$(git rev-parse --show-toplevel)" $(if $(DATE),--date "$(DATE)",)
 
+self-assessment-seed: export SA_ITEM = $(ITEM)
+self-assessment-seed: export SA_FIGURE = $(FIGURE)
+self-assessment-seed: export SA_VALUE = $(VALUE)
+self-assessment-seed: ## [project] the seeded-flaw calibration test, run by hand (479 T14, plan D25): the run RUN= copied into a run of dev/process/<IDENT>/assessments/ named by date as any run is (author.md and figures.md), the figure FIGURE= (words of ITEM='s evidence requirement) set to VALUE= there so the item no longer meets it, its key under the git common directory (l7r-seeds/), which no tree, bundle or commit holds, so the assessor cannot tell the run seeded, and a bundle or close with no DATE= never reads it; that run's make self-assessment-close then records the assessor's verdict on the item as FOUND, MISSED or NEEDS-MEASUREMENT in dev/process/seeded-flaws.jsonl, writing no finding   IDENT=<the ident> RUN=<the run's date> ITEM="<the item's words>" FIGURE="<the figure's words>" VALUE="<the planted value>"
+	@test -n "$(IDENT)" -a -n "$(RUN)" -a -n "$$SA_ITEM" -a -n "$$SA_FIGURE" -a -n "$$SA_VALUE" || { echo 'usage: make self-assessment-seed IDENT=<the ident> RUN=<the run'"'"'s date> ITEM="<the item'"'"'s words>" FIGURE="<the figure'"'"'s words>" VALUE="<the planted value>"' >&2; exit 2; }
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-self-assessment --seed "$(IDENT)" "$$(git rev-parse --show-toplevel)" --date "$(RUN)" --item "$$SA_ITEM" --figure "$$SA_FIGURE" --value "$$SA_VALUE"
+
 self-assessment-dispute: export SA_ITEM = $(ITEM)
 self-assessment-dispute: export SA_WHY = $(WHY)
 self-assessment-dispute: ## [project] an author-assessor dispute over a closed run's finding (479 T10, plan D21): with BY=author|assessor VERDICT= WHY= one side's answer, in turn (the author first each round), a line of findings.jsonl, both verdicts agreeing settling it; with no BY= where it stands, and past 2 rounds (a GUESS) still apart the round arbiter asked through make arbiter-ask with the item, both verdicts, each round and the run's figures - run again once ruled, its ruling recorded (continue the assessor's verdict stands, accept the author's) and the run going on from it   IDENT=<the ident> ITEM="<the item's words>" [DATE=<run>] [BY=author|assessor VERDICT="<verdict>" WHY="<what backs it>"]

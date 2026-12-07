@@ -230,6 +230,26 @@ written in order by different hands, and the assessor's bundle's record of `auth
    author's, `process-fault` none - and the item takes no answer after the ask. A close is refused once a dispute has begun (it
    writes `findings.jsonl` whole).
 
+6. THE SEEDED-FLAW CALIBRATION TEST (479 T14; spec FR-029, SC-022; plan D25), run by hand: whether the assessor finds a flaw
+   known to be there. `make self-assessment-seed IDENT= RUN=<date> ITEM="<the item's words>" FIGURE="<words of its evidence
+   requirement>" VALUE="<the planted value>"` copies the run's `author.md` and `figures.md` into a run of its own, named by a
+   date as any run is (the first day before the copied run's that no run holds, which the seed prints), and there sets the
+   item's `figure:` (and the same value in its entry's quoted output) to `VALUE`, chosen so the item no longer meets its
+   requirement. Which run is seeded is told only by its key, `<git common dir>/l7r-seeds/<IDENT>/<run>.json` (`item`, `figure`,
+   `measured`, `planted`, `expected` `NOT MET`, `from`), outside every tree, bundle and commit: nothing in the run, its path,
+   its bundle or the default bundle directory's name tells the assessor a flaw was planted, so tell it nothing either. It is
+   refused where the item's requirement names no such figure, the run has no `figures.md`, the item has no measured figure
+   there, the value is the measured one, or the run was seeded already. Commit the seeded run, then
+   `make self-assessment-bundle IDENT= ROLE=assessor DATE=<the seeded run>`: the assessor's bundle differs from the copied run's
+   only in the planted figure and the run's date. Dispatch the `process-assessor` on it, then
+   `make self-assessment-close IDENT= DATE=<the seeded run>`: a seeded run's close compares the assessor's verdict on the item with
+   the key and appends one line to `dev/process/seeded-flaws.jsonl` - `{"run", "ident", "item", "agent", "tier", "verdict",
+   "outcome", "date"}`, the outcome `FOUND` (NOT MET), `NEEDS-MEASUREMENT` (nothing goes back to the measurer: the figure is
+   planted) or `MISSED` (MET or N/A), the tier read from the agent file - and writes no `findings.jsonl`: a seeded run says
+   nothing of the decision. Read the record with `jq . dev/process/seeded-flaws.jsonl`. Nothing in feature 479 runs it on a
+   schedule (FR-029, the session's reading). Without `DATE=`, the bundle and the close read the latest run that is not seeded,
+   never a seeded one.
+
 The agents (479 T10, plan D18): `process-measurer` (Sonnet at medium, a GUESS) is dispatched on the measurer's bundle and writes
 `figures.md`, each figure with its method, judging nothing; `process-assessor` (Opus at high, a GUESS) on the assessor's, writes
 `assessor.md` on those figures alone, never measuring, and rules a dispute's rounds. The audit entry is
