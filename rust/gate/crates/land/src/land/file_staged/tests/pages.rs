@@ -108,15 +108,17 @@ fn only_the_pages_tree_files_by_its_door_and_the_hand_door_refuses_it() {
     let pages = pages_tree(&w);
     page_commit(&pages, "<p>one</p>\n");
     let before = w.rev(STAGING);
-    // a builder's tree, or the coordinator's, is not the pages tree
+    // a builder's tree, or the coordinator's, is not the pages tree: its refusal names the clone, the door it files by, whole - the
+    // pages tree's rewrite of the filing's words never reaches it (477 T92)
     for tree in [&w.tool, &w.root] {
         let said = file_pages(tree);
         assert_eq!(said.code, 2, "{}", said.stdout);
-        assert!(
-            said.stderr
-                .contains("is not the pages tree - its queue's end files that tree alone"),
-            "{}",
-            said.stderr
+        assert_eq!(
+            said.stderr,
+            format!(
+                "file-staged: refused - nothing done: {} is not the pages tree - its queue's end files that tree alone; file the clone by make file-staged\n",
+                tree.display()
+            )
         );
     }
     // make file-staged in the pages tree names the queue's end, which files it; a running queue's tree is never moved by hand

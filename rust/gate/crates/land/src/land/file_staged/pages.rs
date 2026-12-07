@@ -20,7 +20,7 @@ use l7r_gate_core::Reply;
 
 use super::super::branches::{self, short, STAGING};
 use super::super::unfinished::{git, lines};
-use super::{filing, ground, moved, must, refused, said, Door};
+use super::{common_dir, filing, ground, moved, must, refused, said, Door};
 
 /// Whether `tree` is the pages role's tree of the layout its common directory `common` reads ([`l7r_shared::layout::Layout::role_tree`]).
 pub(super) fn is_pages_tree(tree: &Path, common: &Path) -> Result<bool, String> {
@@ -35,7 +35,14 @@ pub(super) fn is_pages_tree(tree: &Path, common: &Path) -> Result<bool, String> 
 pub fn file_pages(tree: &Path) -> Reply {
     let reply =
         run(tree).unwrap_or_else(|why| said(String::new(), format!("file-staged: {why}\n"), 1));
-    // the filing's words name the tree they moved: here the pages tree, never the clone
+    // the filing's words name the tree they moved: here the pages tree, never the clone - but only where the tree IS the pages
+    // tree: another tree's refusal names the clone as its own door, as `ground` words it (477 T92, lane-266's f347)
+    if !common_dir(tree)
+        .and_then(|common| is_pages_tree(tree, &common))
+        .unwrap_or(false)
+    {
+        return reply;
+    }
     let ours = |s: String| s.replace("the clone", "the pages tree");
     said(ours(reply.stdout), ours(reply.stderr), reply.code)
 }
