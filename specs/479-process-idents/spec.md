@@ -213,3 +213,5 @@ research record or its claims: the claims machinery's code is reused, its record
   phase 2's checker has landed. Taking FR-017's order as a landing order is the session's choice.
 
 ## Review history
+
+- 2026-12-06, round 1: FAITHFUL.
