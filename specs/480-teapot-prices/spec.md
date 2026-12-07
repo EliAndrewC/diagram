@@ -110,6 +110,7 @@ The issue states none of these; each is this spec's choice, for `spec-fidelity` 
 ## Review history
 
 - 2026-12-06, round 1: CHANGES REQUIRED, 1 item (widen search, list 0283 held), applied.
+- 2026-12-06, round 2: FAITHFUL.
 
 ## Assumptions
 
