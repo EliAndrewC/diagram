@@ -52,7 +52,7 @@
 //!   (T19, a push failed twice; T25, a carry stopped in conflict or failed) is briefed as a `fix` ([`Repair::brief_kind`], 461 T95),
 //!   read first from its push's output or its carry's log with its conflicting files ([`Repair::read`]), its handout leaving the
 //!   conflict in the tree for its builder (`builder_brief.rs`).
-//! - WAITING - a `with` entry whose revert is not on `develop` yet ([`staged::waits`], 464 T03);
+//! - WAITING - a `with` entry whose revert is not on `develop` yet, an unmerged snapshot behind an open taking ([`staged::waits`]);
 //! - HELD, SET ASIDE OR WAITING ON A TOOLING FIX - `make pool-hold TASKS=r<n>`, a remembered `SCHED_OK` while the entry is
 //!   unchanged, or a round-arbiter tooling fix open on `origin/main` in its feature ([`set_aside`], 468 T163);
 //! - ITS APPLY EMPTY - at `staged`, every ejected change already on `staging`, so its handout would apply nothing
@@ -788,9 +788,9 @@ pub(super) fn offer_in(held: &[Tree], read: &crate::lane_wake::Reading) -> Offer
         } else if let Some(w) = aside.why(&r) {
             Some(w)
         } else if crate::builder_brief::KINDS.contains(&r.brief_kind()) {
-            // a `with` entry waits until its failing change's revert is on `develop` (464 T03); one whose handout would apply nothing
-            // is passed over naming make repair-moot (468 T53)
-            staged::waits(&known, &r).or_else(|| staged::empty_apply(common, &r))
+            // a `with` entry waits on its revert on `develop` (464 T03), an unmerged snapshot on an open taking (477 T136); one whose
+            // handout would apply nothing is passed over naming make repair-moot (468 T53)
+            staged::waits(&known, &r, open_read(read)).or_else(|| staged::empty_apply(common, &r))
         } else {
             Some(format!(
                 "kind {} is no kind make builder-brief takes: brief its builder by hand",

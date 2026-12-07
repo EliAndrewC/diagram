@@ -664,6 +664,54 @@ fn a_snapshot_files_no_integrate_repair_while_a_take_main_conflict_is_open() {
     assert_eq!(repairs::read(&w.common).len(), 2);
 }
 
+/// RED FIRST (477 T136): the correctness tier's taking of an EARLIER tip of main stopped in conflict and its repair is open (r337,
+/// main 06ee6ac80d), then main moved (7518ab69c0) before the tier took it again - `develop`'s snapshot met the same conflict and
+/// filed r339 at 18:32:30Z, 24 s before the tier's own r340 for the new tip, and a builder spent 13 minutes on it. Any open taking
+/// holds the batch, whichever tip of main it took.
+#[test]
+fn a_snapshot_files_no_integrate_repair_while_a_taking_of_an_earlier_main_is_open() {
+    let w = world("lane-snapshot-take-earlier-main-open");
+    w.staged();
+    w.on_develop("T01", "a.txt", "a\n");
+    put(&w.clone, "a.txt", "z\n");
+    git(&w.clone, &["add", "-A"]);
+    git(&w.clone, &["commit", "-qm", "main writes a.txt too"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    let earlier = git(&w.clone, &["rev-parse", "origin/main"]);
+    let earlier = earlier.trim();
+    let e = l7r_shared::lane_log::write::Entry {
+        feature: String::new(),
+        tasks: Vec::new(),
+        kind: "integrate".to_owned(),
+        ejected: Vec::new(),
+        batch: format!("main-{earlier}"),
+        why: "main".to_owned(),
+        units: vec!["a.txt (both sides)".to_owned()],
+        attempt: "git merge of origin/main into staging, aborted".to_owned(),
+    };
+    let now = "2026-12-07T18:26:05Z";
+    let r = l7r_shared::lane_log::write::file(&w.common, now, &e).unwrap();
+    let took = json!({"main": earlier, "conflict": ["a.txt"], "repair": r});
+    l7r_shared::lane_log::write::append(&w.common, now, "take-main", &took).unwrap();
+    // main moves on, still in conflict, before the tier takes it again
+    put(&w.clone, "b.txt", "b\n");
+    git(&w.clone, &["add", "-A"]);
+    git(&w.clone, &["commit", "-qm", "main moves"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    let l = lane_of(&w);
+    let lines = w.lane().len();
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(
+        repairs::read(&w.common).len(),
+        1,
+        "{:?}",
+        repairs::read(&w.common)
+    );
+    assert_eq!(w.lane().len(), lines, "{:?}", w.lane());
+}
+
 /// A change that merges with `origin/main` only beside a held one is held out with it (468 T176; until then 464 T29's cut prefix that
 /// could not merge main, an `integrate` entry and the quiet rule's own recheck): its pick onto main stops without the held change, so
 /// it is read as built on it, the batch ends as the hold's with nothing landed and no entry filed, and once the hold clears develop's

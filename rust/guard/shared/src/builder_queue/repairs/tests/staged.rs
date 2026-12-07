@@ -543,3 +543,48 @@ fn ancestry_answers_each_commit_as_is_ancestor_does_gathered_or_not() {
         gathered.holds(&base, "refs/heads/staging") && !gathered.holds(&main, "refs/heads/staging")
     );
 }
+
+/// RED FIRST (477 T136): the lane's `unmerged` entry (r339: develop's snapshot efa8ec9c88 not merge-clean with origin/main
+/// 7518ab69c0) was offered while the correctness tier's own taking of main stood open (r337, then r340) - a builder spent 13 minutes
+/// on it and was refused at hand-in, r340's merge 287c3263b3 having answered it. Passed over while any taking is open; offered once
+/// none is.
+#[test]
+fn an_unmerged_snapshot_waits_while_a_taking_of_main_is_open() {
+    let (_dir, common, base, main) = clone("unmerged-behind-taking");
+    let clone = common.parent().unwrap();
+    let snap = commit_tree(clone, &format!("{base}^{{tree}}"), &[&base], "snapshot");
+    let taking = main_entry("r337", &format!("main-{main}"), r#""a.txt""#, "x");
+    let unmerged = format!(
+        r#"{{"utc": "2026-11-29T12:00:00Z", "repair": "r339", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-{snap}-{main}", "why": "main", "units": ["a.txt"], "attempt": "x", "main": "{main}", "snapshot": "{snap}"}}"#
+    );
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!("{taking}\n{unmerged}\n"),
+    );
+    let took = format!(
+        r#"{{"utc": "2026-11-29T01:00:00Z", "event": "take-main", "main": "{main}", "conflict": ["a.txt"], "repair": "r337"}}"#
+    );
+    put(&common.join("l7r-lane/lane.jsonl"), &format!("{took}\n"));
+    let o = offer(&common, &[]);
+    assert_eq!(ids(&o.ready), ["r337"]);
+    assert_eq!(
+        o.passed
+            .iter()
+            .map(|(r, w)| (r.id.as_str(), w.as_str()))
+            .collect::<Vec<_>>(),
+        [(
+            "r339",
+            &*format!(
+                "behind the correctness tier's taking of main {} (r337): its hand-in brings main onto staging, where this snapshot's merge closes or is met again",
+                &main[..10]
+            )
+        )]
+    );
+    // the taking answered: the snapshot's own entry is offered
+    put(
+        &common.join("builder-pool.log"),
+        r#"{"utc": "2026-11-29T02:00:00Z", "event": "done", "detail": "main r337", "commit": "fff", "repair_of": "r337"}
+"#,
+    );
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r339"]);
+}

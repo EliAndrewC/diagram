@@ -286,8 +286,22 @@ pub(super) fn waits_ask(r: &Repair) -> Option<(&'static str, String)> {
     (r.why == "with").then(|| (DEVELOP, r.revert.clone()))
 }
 
-/// Why the open entry `r` is not ready yet: a `with` entry whose revert is not on `develop` (a revert no line names never is).
-pub(super) fn waits(known: &Ancestry, r: &Repair) -> Option<String> {
+/// Why the open entry `r` is not ready yet: a `with` entry whose revert is not on `develop` (a revert no line names never is); or
+/// (477 T136) the lane's unmerged snapshot (`r.snapshot` set) while a taking of main is open among `open` (`main` set, no
+/// `snapshot`): the correctness tier owns main's taking, and its hand-in brings main onto `staging`, which closes the snapshot's entry
+/// or meets it again. WHY: on 2026-12-07 r339 was offered beside the tier's r337 and r340, a builder spent 13 minutes on it and was
+/// refused at hand-in, r340's merge 287c3263b3 having answered it.
+pub(super) fn waits(known: &Ancestry, r: &Repair, open: &[Repair]) -> Option<String> {
+    let taking = open
+        .iter()
+        .find(|t| !t.main.is_empty() && t.snapshot.is_empty());
+    if let Some(t) = taking.filter(|_| !r.snapshot.is_empty()) {
+        return Some(format!(
+            "behind the correctness tier's taking of main {} ({}): its hand-in brings main onto staging, where this snapshot's merge closes or is met again",
+            t.main.get(..10).unwrap_or(&t.main),
+            t.id
+        ));
+    }
     if r.why != "with" || known.holds(&r.revert, DEVELOP) {
         return None;
     }

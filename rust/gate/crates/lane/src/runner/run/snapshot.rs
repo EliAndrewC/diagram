@@ -249,7 +249,9 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
 ///
 /// 468 T150: the same while the correctness tier's TAKING of that main stopped in conflict and its repair is open (`staging` without
 /// main, the repair's `main` this tip): `d`'s merge meets the conflict the repair is settling, and the batch filed an integrate repair
-/// behind it (2026-12-04 lane-154's r205 behind r204). The open repairs are read only once `d` is found not to merge clean.
+/// behind it (2026-12-04 lane-154's r205 behind r204). The open repairs are read only once `d` is found not to merge clean. 477 T136:
+/// a taking of an earlier tip of main open holds it too - main moved before the tier took it again (r337 open, r339 filed 24 s
+/// before the tier's r340 for the new tip).
 fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> bool {
     let main = git(
         coordinator,
@@ -257,10 +259,11 @@ fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> bool {
     )
     .1;
     let main = main.trim();
+    // 477 T136: a taking of ANY tip of main open (r337, main since moved): the tier takes the new tip next, so r339 was filed behind it
     let taking = || {
         l7r_shared::builder_queue::repairs::open(common)
             .iter()
-            .any(|r| r.main == main && r.snapshot.is_empty())
+            .any(|r| !r.main.is_empty() && r.snapshot.is_empty())
     };
     !main.is_empty()
         && !holds(coordinator, d, main)
