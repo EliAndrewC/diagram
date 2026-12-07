@@ -8809,7 +8809,8 @@
   "def": "A dependent farming household of Edo Japan, named for the gate-hut on its master's plot where it lived; the huts inside a larger farm's enclosure held such households.",
   "variants": [
    "kadoya"
-  ]
+  ],
+  "cased": true
  },
  "kaisho": {
   "def": "A village's meeting hall; in the Kinki region, around Kyoto and Osaka, it often stood inside the precinct of the village's tutelary shrine.",
@@ -20078,6 +20079,124 @@
   "def": "A kami, Hikawa Daimyōjin, whose shrines the record finds in the villages of Musashi province around Edo; in the gazetteer of 1823 the Hikawa shrine was one Nerima village's own shrine.",
   "variants": [
    "Hikawa"
+  ]
+ },
+ "kaizumi": {
+  "def": "The trade of an Edo-period ship whose owner bought the cargo at one port and sold it at another, rather than carrying other merchants' goods for a freight.",
+  "variants": [
+   "kaizumi"
+  ]
+ },
+ "homachi": {
+  "def": "On a Kitamaebune, the captain's right to load a tenth of the ship's cargo as his own goods.",
+  "variants": [
+   "homachi"
+  ]
+ },
+ "kiridashi": {
+  "def": "On an Edo-period trading ship, the part of the traded goods given to the crew on top of their wages.",
+  "variants": [
+   "kiridashi"
+  ]
+ },
+ "Kitamaebune": {
+  "def": "The Edo-period trading ships of the Japan Sea coast that sailed between Osaka and Ezo (Hokkaido), their owners buying and selling the cargoes themselves.",
+  "variants": [
+   "Kitamaebune",
+   "Kitamae ship",
+   "Kitamae ships"
+  ]
+ },
+ "Higaki ship": {
+  "def": "One of the Edo-period cargo ships (higaki kaisen) that sailed between Osaka and Edo.",
+  "variants": [
+   "Higaki ship",
+   "Higaki ships",
+   "higaki kaisen"
+  ]
+ },
+ "Taru ship": {
+  "def": "One of the Edo-period cargo ships (taru kaisen) that sailed between Osaka and Edo and carried sake to Edo.",
+  "variants": [
+   "Taru ship",
+   "Taru ships",
+   "taru kaisen",
+   "tarukaisen"
+  ]
+ },
+ "nagegin": {
+  "def": "Silver lent on a written bond to an overseas trading voyage of the early 1600s from Nagasaki or Hirado, repaid with interest set for the whole voyage when the ship came back; under many bonds the lender bore the risk of loss at sea.",
+  "variants": [
+   "nagegin"
+  ]
+ },
+ "burthen": {
+  "def": "A ship's carrying capacity. In Japan it was counted in koku of rice, so a ship of 330 koku burthen could carry 330 koku.",
+  "variants": [
+   "burthen"
+  ]
+ },
+ "Lu-erh-men": {
+  "def": "The harbor entrance at Taiwanfu on Taiwan, which Amoy's junks ran to on short voyages in the half of the year when they were not sailing north.",
+  "variants": [
+   "Lu-erh-men",
+   "Luermen"
+  ]
+ },
+ "Nada": {
+  "def": "The sake-brewing coast between Osaka and Kobe, where the Taru ships loaded sake for Edo.",
+  "variants": [
+   "Nada"
+  ]
+ },
+ "Guandong": {
+  "def": "\"East of the pass\": the lands northeast of the Shanhai Pass (later called Manchuria). Shanghai's sea junks sailed there and came back loaded with beans and bean cake. Not to be confused with Guangdong in the far south.",
+  "variants": [
+   "Guandong"
+  ]
+ },
+ "sapanwood": {
+  "def": "The heartwood of a small tree of Southeast Asia, shipped to China and Japan and used to make a red dye.",
+  "variants": [
+   "sapanwood",
+   "sapan wood",
+   "sappanwood"
+  ]
+ },
+ "Zheng regime": {
+  "def": "The Zheng family's sea-trading state, based at Amoy and then on Taiwan, which ran its own overseas trading ships and held out against the Qing until 1683.",
+  "variants": [
+   "Zheng regime",
+   "Zheng"
+  ]
+ },
+ "four-handed net": {
+  "def": "A square lift net held open at its four corners by crossed poles; it is lowered into the water and raised with the fish above it.",
+  "variants": [
+   "four-handed net",
+   "four-handed nets",
+   "yotsude net",
+   "yotsude-net"
+  ]
+ },
+ "senshi": {
+  "def": "A cloth woven of selected thread, which the Mitsui house's Kyoto buying store bought from the Nishijin weavers and counted in bolts.",
+  "variants": [
+   "senshi",
+   "senshi cloth"
+  ]
+ },
+ "security merchant": {
+  "def": "A licensed merchant at a Qing port who stood surety for the traders and ships they dealt with and answered to the officials for their duties.",
+  "variants": [
+   "security merchant",
+   "security merchants"
+  ]
+ },
+ "exchange interest": {
+  "def": "Interest on money sent or advanced by bill of exchange (kawase). The Iwami ship's accounts subtract it from a voyage's gain together with sundry expenses, but they do not give its rate.",
+  "variants": [
+   "exchange interest"
   ]
  }
 }

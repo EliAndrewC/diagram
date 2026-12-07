@@ -425,6 +425,7 @@ burial grave	burial grave
 burial graves	burial grave
 bursaries	rent bursary
 bursary	rent bursary
+burthen	burthen
 bushel	bushel
 bushels	bushel
 bushi	bushi
@@ -1187,6 +1188,7 @@ ever-normal granary	ever-normal granary
 evocation	evocation
 examination hall	examination hall
 examination halls	examination hall
+exchange interest	exchange interest
 exempt land	jochi
 exempt lands	jochi
 exempt-land	jochi
@@ -1398,6 +1400,8 @@ four-and-a-half-mat	tatami
 four-blow	four-blow
 four-blow working	four-blow
 four-gods formulation	four gods
+four-handed net	four-handed net
+four-handed nets	four-handed net
 four-room	four-room type
 four-room type	four-room type
 fourier	Fourier
@@ -1683,6 +1687,7 @@ groynes	groyne
 gsi	GSI
 guan	guan
 guan-xiang	guanxiang
+guandong	Guandong
 guangdong	Kwangtung
 guangdong xinyu	Guangdong xinyu
 guangfu	Guangfu
@@ -1845,6 +1850,9 @@ hidden images	hidden image
 hidenin	hidenin
 hidetada	Hidetada
 hideyoshi	Hideyoshi
+higaki kaisen	Higaki ship
+higaki ship	Higaki ship
+higaki ships	Higaki ship
 high loom	high loom
 high looms	high loom
 high-loom	high loom
@@ -1930,6 +1938,7 @@ hokonin	hokonin
 hokora	hokora
 hokuriku	Hokuriku
 holding jail	holding jail
+homachi	homachi
 home ministry	Home Ministry
 homestead god	yashikigami
 homestead gods	yashikigami
@@ -2367,6 +2376,7 @@ kaishochi	kaishochi
 kaison	kaison
 kaiu wall	Kaiu Wall
 kaixiangong	Kaixiangong
+kaizumi	kaizumi
 kaji-ya	kaji-ya
 kajimachi	kajimachi
 kajiya	kaji-ya
@@ -2537,12 +2547,16 @@ kinki region	Kinki
 kinoe saru	kinoe-saru
 kinoe-saru	kinoe-saru
 kinsei fuzokushi	Morisada manko
+kiridashi	kiridashi
 kirime-en	kirime-en
 kirisute-gomen	kirisute-gomen
 kirizuma	gabled roof
 kishu	Kishu
 kishu school	Kishu school
 kishu-school	Kishu school
+kitamae ship	Kitamaebune
+kitamae ships	Kitamaebune
+kitamaebune	Kitamaebune
 kizuma	kizuma
 knob	knob
 knobs	knob
@@ -2867,9 +2881,11 @@ lower yangtze	Lower Yangzi
 lower yangzi	Lower Yangzi
 ltes	LTES
 lu guimeng	Lu Guimeng
+lu-erh-men	Lu-erh-men
 luantan	luantan
 luban ruler	Luban ruler
 luban rulers	Luban ruler
+luermen	Lu-erh-men
 lulu	lulu
 lumen	lumen
 lump village	kaison
@@ -3202,6 +3218,7 @@ myōken	Myōken
 myōshu	myoshu
 naca	NACA
 nachi gravel	Nachi gravel
+nada	Nada
 nagachi	nagachi
 nagachi type	nagachi
 nagachi-gata	nagachi
@@ -3213,6 +3230,7 @@ nagauta	nagauta
 nagaya	nagaya
 nagaya-mon	nagayamon
 nagayamon	nagayamon
+nagegin	nagegin
 nageshi	nageshi
 nagewatashi	nagewatashi
 nagewatashi weir	throw-across weir
@@ -4042,8 +4060,11 @@ sanuki	Sanuki
 sanuki plain	Sanuki
 sanyo-do	Sanyodo
 sanyodo	Sanyodo
+sapan wood	sapanwood
+sapanwood	sapanwood
 sapeck	sapeck
 sapecks	sapeck
+sappanwood	sapanwood
 sapper	sapper
 sappers	sapper
 sara ike	sara-ike
@@ -4085,6 +4106,8 @@ secondary forest	secondary forest
 secondary succession	secondary succession
 secondary woodland	secondary forest
 secondary woodlands	secondary forest
+security merchant	security merchant
+security merchants	security merchant
 sedan	sedan
 sedan chair	sedan
 sedan chairs	sedan
@@ -4131,6 +4154,8 @@ senmaida	senmaida
 senryu	senryu
 senryū	senryu
 sensei	sensei
+senshi	senshi
+senshi cloth	senshi
 senso-ji	Sensoji
 sensoji	Sensoji
 sento	sento
@@ -4716,7 +4741,11 @@ taper law	taper law
 tarama	Tarama
 taro	taro
 tartary	Tartary
+taru kaisen	Taru ship
+taru ship	Taru ship
+taru ships	Taru ship
 tarudai	tarudai
+tarukaisen	Taru ship
 tataki	tataki
 tatami	tatami
 tatara	tatara
@@ -5452,6 +5481,8 @@ yosui	yosui
 yosuiro	yosui
 yotsu	yotsu
 yotsu-takara	Yotsuho silver
+yotsude net	four-handed net
+yotsude-net	four-handed net
 yotsuho	Yotsuho silver
 yotsuho silver	Yotsuho silver
 you hour	hour of you
@@ -5496,6 +5527,8 @@ zhangzhou	Zhangzhou
 zhao rukuo	Zhao Rukuo
 zhejiang	Zhejiang
 zhen	zhen
+zheng	Zheng regime
+zheng regime	Zheng regime
 zhengde	Zhengde
 zhengguo canal	Zhengguo canal
 zhengtong	Zhengtong

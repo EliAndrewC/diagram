@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-07T02:36:46+00:00",
+ "final_url": "https://web.archive.org/web/20260419205109id_/https://kanagawa-u.repo.nii.ac.jp/record/11409/files/kana-8-11-1-0005.pdf",
+ "first": "97/976e9c5c44e4/20261207T023637Z",
+ "gm_copies": [],
+ "keys": [
+  "nishikawa-1994-mitsui-kaminotana"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "97/976e9c5c44e4/20261207T023637Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "62c0cb248854b3175e8f6b42eddff61d5c4b72e8c20f5d0e3433b96386fc1b37",
+ "url": "https://kanagawa-u.repo.nii.ac.jp/record/11409/files/kana-8-11-1-0005.pdf"
+}
