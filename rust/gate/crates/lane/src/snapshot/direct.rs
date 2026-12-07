@@ -45,6 +45,16 @@
 //! hand-in (check-1199) fast-forwarded main over 463 T194, which reached main with no gate and no batch review, and lane-208, gating
 //! it, was ended as superseded with its review owed no more. A move with no blocking change of its own still pushes nothing.
 //!
+//! WHAT THE ROUTE'S GATE RAN (477 T32): the correctness tier's checks alone, and on `develop`'s tip, not on what main takes - the
+//! tests of the crates whose own files changed (`rust test --own develop`; not the crates built on them) and the changed guards'
+//! suites. No coverage, no lint and no dependent crate run before main moves: the GM's ruling that files the route accepts it
+//! ("if there are e.g. test failures, future runs will catch them", 461 T232). The cost: check-1504 (2026-12-06 23:49:57Z) picked
+//! 477 T22 onto main as dd2ebaec16 with `speckit/tasks.rs` line 110 uncovered, and every batch after it went red in its cover-run
+//! (lane-253 landed nothing; 477 T28 covered the line). The later run that catches such a red is the next batch's gate, which since
+//! 477 T30 names it the base's (`runner/run/snapshot/red.rs`'s `base_red`: one repair keyed `main-<tip>`, no batch blamed). Gating the route
+//! on coverage would be the GM's to rule, as it reverses that acceptance: a coverage run of the picked changes' crates on the pick,
+//! before the push, at each blocking hand-in's cost in minutes.
+//!
 //! A PICK'S TASK WHOSE BOX MAIN LACKS (468 T278): a blocking hand-in's box a spec-only filing put on `develop` (468 T192) is not on
 //! the pick, so the tick on main has nothing to tick. Such a task is ticked on `develop`'s tip instead, by the same tick, and that
 //! commit carried onto `develop` under `staging` as a spec-only filing goes (`fast_track::carried`), its done ref dropped; the `direct`
