@@ -1121,20 +1121,20 @@ record-prepass: ## [project] the session notes and vocabulary candidates a patte
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record record-prepass --root "$$(git rev-parse --show-toplevel)" $(if $(Q),"$$Q",--in "$(IN)")
 
 claims-owed: ## [project] every research claim of the engine or the Mode A procedures owed an impl-drift check (no index row, or its code or cited research moved since), and why   [KIND=process: the process claims, PROCESS: citations, in dev/process/claims-index.json - 479 T15]
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" owed $(if $(KIND),--kind "$(KIND)",)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" owed $(if $(KIND),--kind "$$KIND",)
 
 claims-bundle: ## [project] the bundle impl-drift reads, copied out of the repository - dispatch it on the MANIFEST printed, which names the feature whose claims the round checks - F=, else none (never the active feature; a reply listing notes then refused) - for make claims-checked to read (477 T43)   MODULE=<file> | OWED=1 | UNITS="<key>,<key>"   [F=<feature>] [OUT=<dir>] [REASON="<why>" for claims not owed] [WITH="<path>::<qualname>,..." context] [PAGES="<question file>,..."]   [KIND=process: the process claims, PROCESS: citations, in dev/process/claims-index.json - 479 T15]
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" bundle $(if $(OWED),--owed,) $(if $(MODULE),--module "$(MODULE)",) $(if $(UNITS),--units "$$UNITS",) $(if $(OUT),--out "$(abspath $(OUT))",) $(if $(REASON),--reason "$$REASON",) $(if $(WITH),--with "$$WITH",) $(if $(PAGES),--pages "$(PAGES)",) $(if $(F),--feature "$(F)",) $(if $(KIND),--kind "$(KIND)",)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" bundle $(if $(OWED),--owed,) $(if $(MODULE),--module "$(MODULE)",) $(if $(UNITS),--units "$$UNITS",) $(if $(OUT),--out "$(abspath $(OUT))",) $(if $(REASON),--reason "$$REASON",) $(if $(WITH),--with "$$WITH",) $(if $(PAGES),--pages "$(PAGES)",) $(if $(F),--feature "$(F)",) $(if $(KIND),--kind "$$KIND",)
 
 claims-checked: ## [project] record an impl-drift reply into the claims index, at the fingerprints its bundle read; a finding that says the pages are silent is held, unrecorded and unfiled, until the record's three nearest pages for its words are in the bundle - it names them and the claims-bundle PAGES= call (451 T218); its listed notes kept in the noted.jsonl of F=, the feature whose claims the round checks (477 T36), else of the feature the bundle's MANIFEST names; a reply listing notes refused where neither names one (477 T43)   BUNDLE=<dir> REPLY=<file holding the agent's reply> [F=<feature>]   [KIND=process: the process claims, PROCESS: citations, in dev/process/claims-index.json - 479 T15]
 	@if [ -z "$(BUNDLE)" ] || [ -z "$(REPLY)" ]; then printf 'make claims-checked: BUNDLE=<dir> and REPLY=<file> are required\n' >&2; exit 2; fi
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" record --bundle "$(abspath $(BUNDLE))" --reply "$(abspath $(REPLY))" $(if $(F),--feature "$(F)",) $(if $(KIND),--kind "$(KIND)",)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" record --bundle "$(abspath $(BUNDLE))" --reply "$(abspath $(REPLY))" $(if $(F),--feature "$(F)",) $(if $(KIND),--kind "$$KIND",)
 
 claims-coverage: ## [project] every unit with no research claim, a malformed claim or a pointer to no question - the gate's coverage test, narrowed   [IN=<part of a file path>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" coverage $(if $(IN),--path "$(IN)",)
 
 claims-report: ## [project] the claims index: counts by verdict, every finding (drifted, needs research, mislabeled, unclaimed, undecided) and every UNRESEARCHED claim; DEFERRED findings, and a MISLABELED its claim's relabel answered (451 T221), are counted, not listed   [ALL=1 lists them]   [KIND=process: the process claims, PROCESS: citations, in dev/process/claims-index.json - 479 T15]
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" report $(if $(filter 1,$(ALL)),--all,) $(if $(KIND),--kind "$(KIND)",)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" report $(if $(filter 1,$(ALL)),--all,) $(if $(KIND),--kind "$$KIND",)
 
 tunables: ## [project] every claim whose value is ours - GUESS (searched, silent), UNRESEARCHED, CONVENTION - with its figure: a goal and a knob a fixing pass may move (feature 417 T28)   [UNDER=<file or dir>] [ALL=1 keeps claims with no figure] [COUNT=1] [INLINE=1 lists the numbers inside functions no claim states]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" tunables --root "$$(git rev-parse --show-toplevel)" $(if $(UNDER),--path $(UNDER),) $(if $(filter 1,$(ALL)),--all,) $(if $(filter 1,$(COUNT)),--count,) $(if $(filter 1,$(INLINE)),--inline,)
@@ -1147,11 +1147,11 @@ impl-check: ## [project] a research-record feature's changed questions, each wit
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" impl-check "$(F)"
 
 claims-triage: ## [project] the claims owed only a TRIAGE (a page they cite moved, the blocks they rest on stand): one bundle of the new or changed blocks for one agent   [OUT=<dir>]   [KIND=process: the process claims, PROCESS: citations, in dev/process/claims-index.json - 479 T15]
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" triage $(if $(OUT),--out "$(abspath $(OUT))",) $(if $(KIND),--kind "$(KIND)",)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" triage $(if $(OUT),--out "$(abspath $(OUT))",) $(if $(KIND),--kind "$$KIND",)
 
 claims-triaged: ## [project] record a triage reply: a claim it names (TOUCHES) is owed impl-drift, every other claim of the bundle is cleared   BUNDLE=<dir> REPLY=<file>   [KIND=process: the process claims, PROCESS: citations, in dev/process/claims-index.json - 479 T15]
 	@if [ -z "$(BUNDLE)" ] || [ -z "$(REPLY)" ]; then printf 'make claims-triaged: BUNDLE=<dir> and REPLY=<file> are required\n' >&2; exit 2; fi
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" triaged --bundle "$(abspath $(BUNDLE))" --reply "$(abspath $(REPLY))" $(if $(KIND),--kind "$(KIND)",)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" triaged --bundle "$(abspath $(BUNDLE))" --reply "$(abspath $(REPLY))" $(if $(KIND),--kind "$$KIND",)
 
 claims-carry: ## [project] file every carried claims finding (a page edit's, on unchanged code) as an open task of the active feature, so the push lands (feature 385 FR-013)   F=<feature> [T=<open task to file into>] [KEYS="<k>;<k>" RULING=<arbiter trigger>: findings a ruling carried]
 	@if [ -z "$(F)" ]; then printf 'make claims-carry: F=<feature> is required\n' >&2; exit 2; fi
@@ -1205,7 +1205,7 @@ self-assessment-dispute: export SA_ITEM = $(ITEM)
 self-assessment-dispute: export SA_WHY = $(WHY)
 self-assessment-dispute: ## [project] an author-assessor dispute over a closed run's finding (479 T10, plan D21): with BY=author|assessor VERDICT= WHY= one side's answer, in turn (the author first each round), a line of findings.jsonl, both verdicts agreeing settling it; with no BY= where it stands, and past 2 rounds (a GUESS) still apart the round arbiter asked through make arbiter-ask with the item, both verdicts, each round and the run's figures - run again once ruled, its ruling recorded (continue the assessor's verdict stands, accept the author's) and the run going on from it   IDENT=<the ident> ITEM="<the item's words>" [DATE=<run>] [BY=author|assessor VERDICT="<verdict>" WHY="<what backs it>"]
 	@test -n "$(IDENT)" -a -n "$$SA_ITEM" || { echo 'usage: make self-assessment-dispute IDENT=<the ident> ITEM="<the item'"'"'s words>" [DATE=<run>] [BY=author|assessor VERDICT="<verdict>" WHY="<what backs it>"]' >&2; exit 2; }
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-self-assessment --dispute "$(IDENT)" "$$(git rev-parse --show-toplevel)" --item "$$SA_ITEM" $(if $(DATE),--date "$(DATE)",) $(if $(BY),--by "$(BY)" --verdict "$(VERDICT)" --why "$$SA_WHY",)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-self-assessment --dispute "$(IDENT)" "$$(git rev-parse --show-toplevel)" --item "$$SA_ITEM" $(if $(DATE),--date "$(DATE)",) $(if $(BY),--by "$$BY" --verdict "$(VERDICT)" --why "$$SA_WHY",)
 
 record-owed: ## [project] every record check this delta owes (intro-check, record-format, source-reader, quote-check, source-applicability, translation-check, entry-drift), with the command that answers each   [Q=0412] [UNANSWERED=1] [BETWEEN="<a> <b>"]
 ##  Q=<NNNN>        only that question's units

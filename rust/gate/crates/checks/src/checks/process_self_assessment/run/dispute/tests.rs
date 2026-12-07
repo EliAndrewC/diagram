@@ -548,5 +548,5 @@ fn another_kind_of_line_is_no_round_and_an_unrunnable_make_is_said() {
         "round 1: the assessor rules again next",
     );
     let refused = ask("/no/such/make", &root, "sa-x", "a question here", "").unwrap_err();
-    has(&refused, "make cannot be run: ");
+    has(&refused, "the arbiter's ask could not be run: ");
 }

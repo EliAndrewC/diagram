@@ -328,7 +328,7 @@ fn ask(make: &str, root: &Path, subject: &str, why: &str, files: &str) -> Result
         .env_remove("MAKEFLAGS")
         .env_remove("MFLAGS")
         .output()
-        .map_err(|e| format!("make cannot be run: {e}"))?;
+        .map_err(|e| format!("the arbiter's ask could not be run: {e}"))?;
     let out = String::from_utf8_lossy(&done.stdout).into_owned();
     if done.status.success() {
         Ok(out)

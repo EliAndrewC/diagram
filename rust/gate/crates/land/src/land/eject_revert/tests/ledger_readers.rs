@@ -46,6 +46,10 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "the review census: rows counted by class",
     ),
     (
+        "rust/gate/crates/reviews/src/reviews/calibration.rs",
+        "each reviewer's calibration: its runs' rows counted by class and acted-on line - runs, not tasks (479 T13)",
+    ),
+    (
         "rust/gate/crates/reviews/src/reviews/ledger.rs",
         "the ledger's lint, its rows written and read as rows",
     ),
