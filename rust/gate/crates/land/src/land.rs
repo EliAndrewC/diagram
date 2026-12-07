@@ -64,6 +64,7 @@ pub mod taken_ids;
 mod ticked;
 mod ticks;
 pub mod unfinished;
+mod verbs;
 mod writers;
 
 pub use carry::{tasks_md, tasks_union};
@@ -817,52 +818,9 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
 /// [`cli`], a hand landing placing and lifting the lane's hold through `hold` (461 T160, [`route`]'s doc): the binary's.
 #[must_use]
 pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
-    // what stands unfinished in a tree, asked by the push's scripts, and a builder's commit carried into this one (451 T292): neither
-    // is a landing, so neither is recorded as one
-    match args.first().map(String::as_str) {
-        Some("--unfinished") if args.len() <= 2 => {
-            let tree = args.get(1).map_or(cwd, |t| Path::new(t));
-            return unfinished::cli(&l7r_gate_task::tick::repo_root(tree));
-        }
-        Some("--carry") => return carry::cli(&args[1..], &l7r_gate_task::tick::repo_root(cwd)),
-        Some("--hand-in") => return hand_in::cli(&args[1..], cwd, hold),
-        // git's union driver for the pulls of main (461 T187): the review ledger by row, every other union file git's union
-        Some("--merge-union") => return carry::ledger::driver(&args[1..]),
-        // git's tasks driver for the pulls of main (461 T240): a tasks.md by the carry's rules
-        Some("--merge-tasks") => return carry::pull_tasks::driver(&args[1..]),
-        // after a pull of main merged (468 T74): each plan.md's stale stub of a task a side closed, dropped and committed
-        Some("--pull-stubs") if args.len() == 2 => {
-            return carry::pull_stubs::cli(&l7r_gate_task::tick::repo_root(cwd), &args[1])
-        }
-        // a merge of main git stopped on a feature's archive, finished by the archive's rule (464 T133)
-        Some("--merge-archive") if args.len() == 1 => {
-            return pull_archive::cli(&l7r_gate_task::tick::repo_root(cwd))
-        }
-        // the two branches made, and main taken into `staging` (461 T131): neither is a landing
-        Some("--tiers-init") if args.len() == 1 => return branches::init_cli(cwd),
-        // the coordinator's filing onto `staging` under the tiers (464 T61): no landing
-        Some("--file-staged") if args.len() == 1 => {
-            return file_staged::cli(&l7r_gate_task::tick::repo_root(cwd))
-        }
-        // the clone's sync merge filed onto `staging` from a handout's held tree (464 T130): no landing
-        Some("--file-onto-staging") if args.len() == 2 => {
-            return file_staged::file_from(&l7r_gate_task::tick::repo_root(cwd), &args[1])
-        }
-        Some("--take-main") if args.len() == 1 => {
-            return take_main::cli(
-                &l7r_gate_task::tick::repo_root(cwd),
-                &l7r_gate_core::record::repo::utc_now(),
-            )
-        }
-        // a builder's own base at start-base develop (461 T134): origin/main merged onto develop's tip, no branch moved
-        // a staged integrate repair's handout (464 T03): main merged, or a change reverted, uncommitted, its conflict kept
-        Some("--keep") if args.len() == 3 => {
-            return keep::cli(&l7r_gate_task::tick::repo_root(cwd), &args[1], &args[2])
-        }
-        Some("--merge-main") if args.len() == 2 => {
-            return take_main::base::cli(&l7r_gate_task::tick::repo_root(cwd), &args[1])
-        }
-        _ => {}
+    // a verb that is not a landing ([`verbs`], 477 T89): what stands unfinished, a carry, a hand-in, a merge driver, a filing, a base
+    if let Some(reply) = verbs::dispatch(args, cwd, hold) {
+        return reply;
     }
     let done = if args == ["--stop"] {
         stop::stop(
