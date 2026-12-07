@@ -42,3 +42,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T93 [blocking] [bugfix] lane-266's make land first pass refuses on 26 review passes with no ledger row, none traced to the coordinator session (whose 7 were written by make ledger-owed WRITE, 2026-12-07): write each from its agent's reply through make ledger-owed WRITE=, as 477 T81 did for 27, and report any pass whose reply is gone; the lane's batch lane-266 is stopped on it
       research: rendering
+- [ ] T94 [bugfix] the builder-brief coverage-ask guard refused a coordinator note that named a check, not a coverage run: 'Its siblings, check-process-coverage and check-process-idents, say nothing to check there' (479 T33's re-brief, 2026-12-07) - the word coverage inside a check's name reads as an ask; match a coverage ask (run coverage, prove coverage, make coverage, cover-run) and not a hyphenated identifier, red-first with that note
+      research: rendering
