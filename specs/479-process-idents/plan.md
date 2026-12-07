@@ -137,35 +137,7 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 
 <!-- plan-archive: T01 to T01 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-### T03 (the ledger's completeness check and its ratchet: spec FR-003, FR-004, SC-001, SC-002, SC-009; plan D3, D5, D6)
-
-- **Approach**: three jobs. (1) `l7r-gate check process-coverage` (`rust/gate/crates/checks/src/checks/process_coverage.rs`), D5's rules: every GM block of the notes closed and with an id line before it, every `##` or `###` section holding no block with an id line after its heading, ids unique, every id exactly one ledger row, every row a valid status with its fields (`COVERED`: `by` and `extent`; `DECLINED`: `reason`), a row sourced outside the notes naming a file that exists, a `COVERED BY` ident of D8's form (its directory's existence joins at T05), and a split's rows (`split_into` and `split_from` naming each other, a child's anchor words standing in its passage's words, D3's: the block and the session's text with it; a `split_ruling` naming a `coverage-rulings.jsonl` line that rules this passage `PARTIAL` with each child's anchor among its `concerns`, an absent rulings file read as none). (2) The ratchet (D6), against the ledger at `git merge-base HEAD origin/main`: an item `COVERED` or `DECLINED` there and `UNCOVERED` here with no new `returns` entry fails; a split of a passage `COVERED` or `DECLINED` there with an `UNCOVERED` child fails unless the passage carries a `split_ruling` that holds (above) or that child a `returns` entry with its reason (D6); returns, and a split's UNCOVERED children, counted and printed apart from the UNCOVERED count; a split passage counted by its children, not itself; a new row passes (`UNCOVERED`, or any status for a split's child within the rule above); a removed row fails. (3) Wired into `make quick`, the push's table, and `make file-staged` where the filing changes the notes or the ledger (`rust/gate/crates/land/src/land/file_staged.rs`), the refusal naming the item and the fix.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the check and the ratchet | fixtures: a block with no id, a blockless section with no id, an open block, a missing row, a bad status, a COVERED with no `by`, a DECLINED with no reason, a return with no reason, a `split_into` naming one row, a COVERED passage split into an UNCOVERED child with no `split_ruling` and no `returns` entry on the child, a `split_ruling` naming a ruling that is not a PARTIAL of that passage or lacks a child's anchor among its concerns fail; a new UNCOVERED row, a recorded return, a split of an UNCOVERED passage, a split of a COVERED passage into a COVERED and an UNCOVERED child with a `split_ruling` that holds (its ruling line written by hand in D7's form), the same split with no ruling but a `returns` entry on the UNCOVERED child, and a split child's anchor quoting the session's text after its block pass, as does the title's header with no id | no engine output changes | none | - |
-
-### T03 Approach (checklist part A)
-
-1. **The goal, in the world.** A note added without an id, or an item without a status, is refused where it is filed; an item loses its coverage only with a reason on record, by a return or by a split on a recorded ruling.
-2. **The constraints.** FR-003, FR-004 and its named exceptions (the ratchet per item; a return with a reason), FR-006 (UNCOVERED items never fail the check), SC-001, SC-002, SC-009; D5, D6.
-3. **Where each comes from.** G: the proposal ("a check that every item has a status and that a new note without an id is refused"; "the UNCOVERED count a ratchet that only falls"); the session's ruling recorded in FR-004.
-4. **Do they describe the world here?** The fast track's route for a spec-only filing (468 T192) read at the build in `land/src/land/fast_track.rs`, which takes a kept file (`kept_path`) as one, to confirm the filing check is the one that sees a note.
-5. **The order.** After T02; before T05 (SC-010: phase 2 lands after phase 1's ledger and check).
-6. **The exits.** Green: the checks crate's tests over the fixtures above, `make quick` green on the real ledger with its items UNCOVERED. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `l7r-gate check process-coverage` on the tree prints the item count, the UNCOVERED count and the return count, and passes.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: a new check (FR-003).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T03 to T03 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T04 (the adversarial coverage check, run as a wave: spec FR-005, SC-003; plan D3, D7)
 
 - **Approach**: three jobs. (1) The agent `.claude/agents/coverage-check.md`: reads one bundle, rules each item `CAPTURED`, `PARTIAL` or `MISSED` with its why, quoting the item's words and the decision's, a `PARTIAL` saying whether the passage holds distinct concerns, quoting each (the ground for a split, D3), or is one concern partly spoken to; its tier pinned in `rust/gate/crates/checks/src/checks/documents/agent_models.rs`'s table (Opus, high effort, a GUESS). (2) `make coverage-bundle [IDS=<ids>]`: for each `COVERED` item (or those named), its original words whole (D3's words of an item, a passage's block with the session's text after it, and before it for a section's first block) and every file of each ident directory it names, in bundles of 8 items (a GUESS), each with the dispatch line for a wave. (3) `make coverage-checked FILE=<reply>`: each ruling a line of `dev/process/coverage-rulings.jsonl` (its `id`, the next `CR-<n>` of the series, D7; item, idents, ruling, why, concerns, date, the ledger's commit), a reply missing an item, a ruling outside the three, or a `PARTIAL` saying neither refused. The bundle and record code in the `reviews` crate, beside the other review records.
@@ -522,34 +494,7 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 - 2026-12-07, round 3: CHANGES REQUIRED, 1 item (guard build default read four times), applied.
 - 2026-12-07, round 4: FAITHFUL.
 
-### T17 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T17 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
+<!-- plan-archive: T17 to T17 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T18 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
