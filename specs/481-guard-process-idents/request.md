@@ -33,3 +33,7 @@ exist under `dev/process/`.
 ## His addition (2026-12-07, after approving; dictated: "spuitting" read as "splitting")
 
 > Okay, sounds good, and we should make sure we're not blowing through our token budget by reading and processing any especially large files over and over again, e.g. doing the guard work might require spuitting up guards.md first- same with any other .md file we need to read a lot.
+
+## His sequencing change (2026-12-07)
+
+> If you run out of work you can do on 479 without me today, you can start on 481 on your own without waiting for 479 to close
