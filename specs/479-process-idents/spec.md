@@ -1,0 +1,190 @@
+# Feature 479: process idents - stable, citable process decisions, and a coverage ledger for the process reviewer's notes
+
+**Feature Branch**: none (main, in a session clone)
+
+**Created**: 2026-12-07
+
+**Status**: Draft - filed, not worked: no phase is worked until 477's tooling fixes and the lane drain (FR-016)
+
+**Approved**: the GM, 2026-12-07, "Yes, that sounds good. Please file that feature now as per your proposal."
+
+A feature he asked to be filed is approved by the asking (the GM 2026-10-18: "you should treat features that I have asked to be
+filed as automatic approval, and therefore you should not ask in the future").
+
+**Affects**: tooling, review process
+
+The checker, ratchets, citation lint and ledger check are tooling. The adversarial coverage check, run as a wave, is review
+process. Not research process: the research record and its claims are unchanged, and only the claims machinery's code is reused
+for a new kind of claim.
+
+**Input**: `request.md` - the GM's words of 2026-12-06 and 2026-12-07, verbatim, the session's answers between them (summarized),
+and the session's three-phase proposal, which he approved.
+
+## Why
+
+The GM, 2026-12-06 (`request.md`), on beginning the process reviewer: "a thing that we are certainly not going to do is just say,
+'Hey, let's turn this into a feature and work it.' Because really, the whole thing needs quite a lot of consideration and breakdown
+and whatnot." He asked for a convention like the map code's, where "implementation details must be tied to research, and that is
+annotated in the code in ways that is checked and checkable": tooling documented with "how we made the decision and why and when and
+what measurements we took", the implementation citing those sections by "some kind of ident or ID", so that static checks find what
+is out of date or due to be "measured again", where due "might be time, and in other cases it might be number of tasks landed or
+whatever". He named it as "one of the first things that we need to add to the project guidelines, maybe, so that as we implement
+the process reviewer itself, we are also implementing the means by which the process reviewer will do its job from the very
+beginning", checklists included.
+
+The GM, 2026-12-07, on what is cited: "the thing being cited is not the specific result of the decision, but rather what the
+decision even is" - not "`The max number of builders is 5.`" but "`Max builder count is set based on measured capacity and
+throughput.`", under an ident "like `MEASURED_MAX_BUILDERS`", which "is stable, and that ident can allow us to quickly look up where
+that lives", perhaps in "a specific directory that is named for that ident, whose files are themselves standard and have predictable
+file names". He added that "deciding when something falls under an existing process decision, when it needs its own, and when an
+existing process decision must be split up" is a requirement, "even if the answer for starters is that we just don't have a process
+for that yet".
+
+And the reason for the ledger, the same message: "having spent literal weeks of time capturing many dozens of messages with detailed
+findings ... there is some risk ... that much of it will simply be forgotten. And so I want some kind of rigorous procedure by which
+we are able to later audit this and make sure that that didn't happen". The session proposed three phases (`request.md`, "The
+session's proposal (2026-12-07)"); he approved: "Yes, that sounds good. Please file that feature now as per your proposal." This
+spec is those three phases. What follows them he will discuss next (Out of scope).
+
+## Requirements
+
+Three voices are kept apart below: **the GM's words** (verbatim, `request.md`); **the proposal** (the session's three-phase
+proposal of 2026-12-07, approved by the GM as a whole); **the session's** (its answers between his messages, which he endorsed in
+direction only - "I do like your idea for reusing the existing machinery", "that seems like the right granularity to me" - and of
+whose particulars he said "I have not thought through what all of those specifics are"). A requirement resting on the session's
+words alone is the plan's to settle, the simpler route first.
+
+### Phase 1: the reviewer-notes coverage ledger
+
+- **FR-001 Every note item has a stable id.** The proposal: "A coverage ledger for the process reviewer notes
+  (`specs/449-rust-codebase/port-talk-gm-goal.md` and wherever else they are kept): every item a stable id". What one item is (a
+  message, a section, a single concern within a message) and where else the notes are kept are the plan's to find and say; the
+  proposal names no other file.
+
+- **FR-002 Every item has a status.** The proposal: "each item UNCOVERED, COVERED BY <IDENT> (partly or fully) or DECLINED with its
+  reason". COVERED means what the GM said: "there is now a process decision that is documented and subject to review and part of
+  the system and able to be integrated into our tooling", "even if the thing that we have captured is not fully in place or measured
+  or addressed". So an item is COVERED when an ident speaks to its concern, not when the concern is solved.
+
+- **FR-003 The completeness check.** The proposal: "a check that every item has a status and that a new note without an id is
+  refused". The GM: "make sure that literally everything that is captured in them has been translated into one of these process
+  decisions or something equivalent". Where the refusal fires (when a note is written, or when the ledger is checked) is the plan's.
+
+- **FR-004 The UNCOVERED count is a ratchet.** The proposal: "the UNCOVERED count a ratchet that only falls". **Named exception, for
+  spec-fidelity to rule on:** the GM's notes keep arriving, and a new note's items begin UNCOVERED (FR-002), so a count that only
+  falls would refuse every new note. Neither he nor the proposal says how the two meet; the spec does not settle it as his. The
+  plan names its reading (for one, a new item entering UNCOVERED raises the baseline, while marking an existing item back to
+  UNCOVERED is refused) as the session's choice.
+
+- **FR-005 The adversarial coverage check.** The GM: "some informal adversarial sub-agent review process that goes back later and
+  then looks at the original process reviewer notes, and then for each annotation, checks and sees whether or not it seems like we
+  actually have captured and fully spoken to the concerns that were raised." The proposal: "an adversarial check that reads each
+  covered item's original words beside the cited decision and rules CAPTURED, PARTIAL or MISSED, runnable as a wave." It is
+  informal, his word: run when asked, not a gate on any landing. How its rulings are recorded beside the ledger is the plan's.
+
+- **FR-006 The audit is ongoing, not one round.** The GM: "go through all of our process reviewer notes over time", "even if we
+  know that at first, like tonight, we're certainly not going to have spoken to all of those individual things"; "it would be nice
+  to have that question sorted out as we take our first steps so that we know that what we are doing is not fraught and likely to
+  miss something later." So phase 1 lands with most items UNCOVERED, and that is its expected state.
+
+### Phase 2: the process-ident citation convention
+
+- **FR-007 A citation names the decision, not its outcome.** The GM, 2026-12-07: "the thing being cited is not the specific result of
+  the decision, but rather what the decision even is"; his example, `MEASURED_MAX_BUILDERS` for "Max builder count is set based on
+  measured capacity and throughput.", not "The max number of builders is 5." An ident stays stable while the value it governs, and
+  how that value is measured, change. The session's: several settings may cite one ident; a changed rule (not a changed value) is a
+  new ident, the old one retired with a pointer to it and its citers owed a check.
+
+- **FR-008 The ident format.** The GM's example is upper snake case (`MEASURED_MAX_BUILDERS`). The proposal: "the ident format";
+  the session's example of a citation in code, `// PROCESS: MEASURED_MAX_BUILDERS`. The exact syntax, and its form in each kind of
+  file that cites, is the plan's.
+
+- **FR-009 A directory per ident.** The GM: "we may even have a specific directory that is named for that ident, whose files are
+  themselves standard and have predictable file names based on the kinds of things that always exist for a process decision, which
+  includes things like measurements and history and motivation and so on". The session's layout, `dev/process/<IDENT>/`, holding:
+  the decision and its motivation; the current value with its date and measurement; dated measurements, each with its command; an
+  append-only history; its re-measure triggers; declined options with their numbers and what would reopen them. The file names are
+  the plan's; the session's list is a starting point, not his.
+
+- **FR-010 Labels.** The proposal: "the labels". The session's set: MEASURED, RULED, CONVENTION, GUESS, UNMEASURED. The GM's own
+  word for the kind: "those implementations can even be flagged as being unverified by research or implemented based on research".
+  The final set is the plan's, starting from the session's.
+
+- **FR-011 Re-measure triggers.** The GM: a check of "whether or not something has gone an amount of time that needs it to be measured
+  again ... in some cases it might be time, and in other cases it might be number of tasks landed or whatever". Each ident's record
+  names its trigger; the checker shows a due trigger as owed. The session adds a third kind, a figure crossing a line.
+
+- **FR-012 The checker and its ratchet baseline.** The proposal: "the checker, the ratchet baseline for existing code". The session's
+  checks: every cited ident exists; every setting cites an ident or says GUESS; a plain number in code matches its ident's current
+  value; a due trigger shows as owed (FR-011). The GM: "allows the tooling itself to do static checks of the code to make sure that
+  things are doing that or that things are up to date". The session's: the claims machinery (grammar, units, triage, impl-drift) is
+  reused for a process claim, which he endorsed ("I do like your idea for reusing the existing machinery"). **Named exceptions, for
+  spec-fidelity to rule on:** (a) existing tooling code that cites nothing sits in a baseline that only shrinks, after
+  `dev/gm-attribution-baseline.jsonl`'s pattern (the session's), so the check binds new and changed code only; (b) only a choice
+  with a number, a ruling or a real alternative behind it cites (the session's), so a line with no decision behind it is not owed a
+  citation.
+
+- **FR-013 The project-guidelines rule, and checklists.** The proposal: "the rule in the project guidelines so new tooling cites
+  from day one". The GM: "this might be one of the first things that we need to add to the project guidelines, maybe"; and "each
+  checklist that we write to itself be tagged in a certain way. Like, the checklist has an ident, and the checklist also Uses that
+  ident to refer to the documentation for the process which that checklist encapsulates, and then other things which were
+  implemented using that checklist reference that ident as the thing that implemented them, as well as having other idents that are
+  relevant to their particular process or procedure or implementation". So a checklist carries the ident of the process it
+  encapsulates, and work done by it cites that ident and any others relevant. Which guideline file holds the rule is the plan's.
+
+### Phase 3: the meta-decisions as the first idents
+
+- **FR-014 Three meta-decisions, each an ident.** The GM: "deciding when something falls under an existing process decision, when
+  it needs its own, and when an existing process decision must be split up is, I guess, a set of considerations around this whole
+  thing." The proposal: "The meta-decisions as the first idents: when a concern falls under an existing decision, when it needs its
+  own, when a decision must be split". Their ident names are the plan's.
+
+- **FR-015 Each starts with no procedure.** The GM: "even if the answer for starters is that we just don't have a process for that
+  yet, because we won't need one at first. But I'm sure that we eventually will". The proposal: "each starting as 'no procedure yet;
+  revisit when the first case arises', with that as its trigger." So each meta-ident's record says it has no procedure yet, and its
+  re-measure trigger (FR-011) is the first case that arises.
+
+### Scheduling
+
+- **FR-016 Not worked until 477's tooling fixes and the lane drain.** The proposal: "Nothing of it is worked until 477's tooling
+  fixes and the lane drain." Filing it is not working it (the GM: "file that feature now", and on the first step, "even if we are
+  not yet actually working the feature"). Until then this feature has a spec and no tasks; its plan and tasks come when it is taken
+  up.
+
+- **FR-017 Phase order.** The proposal numbers the phases 1, 2, 3, and the session takes them in that order; the order is the
+  proposal's, not a ruling of his. The ledger (phase 1) is useful before any ident exists, since its items begin UNCOVERED (FR-006).
+
+## Out of scope
+
+The reviewer's own work: the notes sorted into themes, the themes into idents, coverage marked as each lands. The proposal: "Then
+the reviewer's own work ..., in this feature's later phases or later features." The GM: "we can talk more about what the later
+phases of that feature look like, or I guess maybe they will be the later phases of this work, whether or not they are part of that
+same feature or not." So whether they join this feature or another is his to discuss next, and this spec holds none of them.
+The process reviewer itself. Taking `docs/process-decisions.md`'s sections or the audit register as the first inventory of idents
+(the session's suggestion, 2026-12-07): part of the reviewer's own work above, beyond the three meta-idents. Any change to the
+research record or its claims: the claims machinery's code is reused, its records untouched.
+
+## Success criteria
+
+- **SC-001** (FR-001, FR-002, FR-003): every item of the process reviewer notes has an id and a status in the ledger; a note added
+  without an id, or an item without a status, fails the completeness check.
+
+- **SC-002** (FR-004): a change that marks an existing item back to UNCOVERED without the exception the plan names fails the ratchet.
+
+- **SC-003** (FR-005): the adversarial check, run as a wave over the COVERED items, records CAPTURED, PARTIAL or MISSED for each, and
+  no landing waits on it.
+
+- **SC-004** (FR-007, FR-008, FR-009, FR-010, FR-011): an ident's directory exists with its standard files; a citation of an ident
+  with no directory, or with an unknown label, fails the checker; an ident whose trigger is due is listed as owed.
+
+- **SC-005** (FR-012): new or changed tooling code with an uncited setting outside the baseline fails the checker; the baseline
+  never grows.
+
+- **SC-006** (FR-013): the project guidelines state the citation rule; a checklist carries the ident of the process it
+  encapsulates.
+
+- **SC-007** (FR-014, FR-015): three meta-idents exist, each recorded as having no procedure yet, its trigger the first case.
+
+- **SC-008** (FR-016): no task of this feature lands before 477's tooling fixes have landed and the lane has drained.
+
+## Review history
