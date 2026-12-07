@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-07T07:10:41+00:00",
+ "final_url": "https://web.archive.org/web/20251012070541id_/https://kansai-u.repo.nii.ac.jp/record/19749/files/KU-0200-20200331-02.pdf",
+ "first": "36/36fa08d290f5/20261207T071039Z",
+ "gm_copies": [],
+ "keys": [
+  "nishikawa-2020-taru-kaisen"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "36/36fa08d290f5/20261207T071039Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "dd92b118b1a1ab095b717c60a28d8eb2d4f38b61571a8ae82dd07f5c48233fc1",
+ "url": "https://kansai-u.repo.nii.ac.jp/record/19749/files/KU-0200-20200331-02.pdf"
+}
