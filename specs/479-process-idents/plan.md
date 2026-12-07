@@ -197,64 +197,7 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 <!-- plan-archive: T18 to T18 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T19 to T19 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T21 to T21 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-### T29 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T29 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
-<!-- plan-archive: T31 to T31 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-### T32 (the one measurement document, `docs/measurement.md`: spec FR-030 to FR-033, SC-023 to SC-025; the GM 2026-12-07, "if it's scattered, then isn't that bad for us as well?", and the shape he approved, "sounds good, please do that"; plan D28)
-
-- **Approach**: three jobs. (1) Sections 1 to 5 of D28 (why we measure, the units, minutes versus blocking minutes with the GM's ruling quoted verbatim from `docs/process-decisions.md`, categories, how the data is captured), each fact read from the module or record D28 names. (2) Sections 6 to 8: a line for every target the check requires, by both of D29's rules (rule 1's 41 by D29's command and rule 2's six, 47 at d0f9d01afa), and the `measure turn-time` subcommand; the uses; the known limits, FR-034's known limit among them. (3) Section 9, porting, and the reference table; every module directly under `rust/gate/crates/measure/src/measure/` named by its repository path, in the table or in its report's line (D28), so T33's check passes when it lands.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the document | n/a: a document, no code; D29's commands and rule 2's six subcommands run against it by hand before the hand-in, every target and module found in its text | no engine output changes | none | - |
-
-### T32 Approach (checklist part A)
-
-1. **The goal, in the world.** A session, the process reviewer's parts and a Claude from outside the project learn how the project measures from one file, and know where each concept's code and test are.
-2. **The constraints.** FR-030 to FR-033, SC-023 to SC-025; D28; house style (hyphens, American spelling, "domain").
-3. **Where each comes from.** G: the GM's four messages of 2026-12-07 (`request.md`, "Amendment 4"), the shape he approved; O: the code and records D28 names, read at the build.
-4. **Do they describe the world here?** Each fact is read from the tree at the build; T34 checks every one by a reader that did not write it.
-5. **The order.** Waits on nothing (D24); before T33, T34 and T35.
-6. **The exits.** Green: every target of D29's two rules and every module found named; `make stale-terms` and the house-style checks clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** D29's rule 1 command, rule 2's six targets and the module count against the document: no target or module missing.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: a new document (FR-030).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no - it describes the measurements; nothing is adopted or declined on one here.
-
+<!-- plan-archive: T29 to T29 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T33 (the drift check: every measurement make target and every measure-crate module named in `docs/measurement.md`, as tooling with a test: spec FR-034, SC-026; plan D29)
 
 - **Approach**: three jobs. (1) `l7r-gate check measurement-doc` in `rust/gate/crates/checks/src/checks/documents/`, beside `docs_mechanism.rs`: the target set read from the Makefile's recipe lines by D29's two rules (rule 1, `l7r-gate.sh" measure ` or `scripts/measure/`; rule 2, the targets the check's one constant finds by its three entry kinds: a gate subcommand or a script outside `scripts/measure/`, finding every target with a recipe line running it and stale when no recipe runs it, and a target name, finding the target of that name and stale when no Makefile target has it; six subcommand entries at d0f9d01afa; a stale entry failing, naming it and its kind), the ruled-out list read from `dev/measurement-ruled-out.jsonl`, every other Makefile target (D29's definition) required to be on it, the module set from the files directly under `rust/gate/crates/measure/src/measure/`, each looked for in the document as `make <target>` or as its repository path, a missing one failing with its name and where to place it (for a target no rule places: rule 2's constant and section 6, or the list with its reason); a ruled-out entry with an empty reason, one either rule finds, or one naming no target failing. (2) The list's seed, 240 lines at b94db3372c, from D29's stated search as D29 gives each its reason, not judged again; the counts run again at the build. (3) Its tests over fixtures (a document lacking a rule 1 target fails, lacking `make review-census` fails, lacking one module fails, a listed subcommand no recipe runs fails, a target whose recipe runs no gate subcommand, entered in the constant by its name and named in section 6, passes, the same target dropped from the document fails, a name entry whose target is gone fails as stale, a new target neither placed nor ruled out fails, whether or not the document names it, a ruled-out entry with no reason, one rule 1 finds and one naming no target each fail, naming all passes) and its wiring where the other document checks run; a root `Makefile` edit is HELD (`make guard-edit`).
@@ -284,64 +227,7 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 
 **Decided by a measurement?** no - a check; nothing is adopted or declined on a measurement here.
 
-### T34 (the measurement document's facts read against the code by a reader that did not write them: spec FR-037, SC-024, SC-029; plan D31)
-
-- **Approach**: two jobs. (1) One `measure-reader` dispatch a section of `docs/measurement.md`, the reference table its own (ten, a GUESS), each told to list every factual claim and return HOLDS, WRONG or CANNOT-TELL with the file and line read; the verdicts recorded in `dev/audits/measurement-doc.md`, one row a claim. (2) Each WRONG fixed in the document's text and each CANNOT-TELL reworded or removed, each read again by a fresh dispatch; a code defect found filed with `make task-add`, never fixed here.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the reading | n/a: a reading; every claim's verdict recorded, none WRONG or CANNOT-TELL at the tick, T33's check passing after the fixes | no engine output changes | none | - |
-
-### T34 Approach (checklist part A)
-
-1. **The goal, in the world.** Every fact `docs/measurement.md` states is true of the code, checked by a reader that did not write it.
-2. **The constraints.** FR-037, SC-024, SC-029; D31; the document's text changed, never the code (Out of scope).
-3. **Where each comes from.** G: the shape the GM approved 2026-12-07 ("the document's author is not its reviewer"); O: the readers' verdicts.
-4. **Do they describe the world here?** Each verdict names the file and line it read, at the build's commit.
-5. **The order.** After T32 and T33 (`waits=T32,T33`, D24).
-6. **The exits.** Green: every claim HOLDS in `dev/audits/measurement-doc.md`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** The audit's rows: every claim with a verdict, none WRONG or CANNOT-TELL.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** A WRONG claim is a defect of the document: a reader acting on it would look in the wrong place or misread a figure; it is fixed in the text.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no - a reading of facts; nothing is adopted or declined on a measurement here.
-
-### T35 (pointers to `docs/measurement.md` from the root `CLAUDE.md` index, `docs/process-idents.md`, and the self-assessment run's bundles and agents, which stand for the process reviewer's bundle and criteria, and the ledger row that holds the reviewer to them: spec FR-035, FR-036, SC-027, SC-028; the GM 2026-12-07, "shouldn't the process reviewer need a high-level description of these metrics"; plan D30)
-
-- **Approach**: four jobs. (1) The root `CLAUDE.md`'s "Key paths" `docs/` list gains `measurement.md`; `docs/process-idents.md`'s MEASURED definition and "A self-assessment run" each gain a line naming it. (2) `make self-assessment-bundle` (T09's code under `rust/gate/crates/checks/src/checks/process_self_assessment/`): the measurer's and the assessor's bundles each carry a line naming `docs/measurement.md`, the bundle's test pinning it. (3) `.claude/agents/process-measurer.md` and `process-assessor.md` (T10) name it as D30 (d) says. (4) The ledger row of FR-036 appended to `dev/process/coverage.jsonl` as D30's "The ledger item" gives it, unless the session has appended it first, and the completeness check run with it.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the bundles | the bundle test: both roles' bundles hold the line naming `docs/measurement.md` | no engine output changes | none | - |
-
-### T35 Approach (checklist part A)
-
-1. **The goal, in the world.** Whoever judges a measured value in this feature, and every session through the index, is pointed at how it was measured.
-2. **The constraints.** FR-035, FR-036, SC-027, SC-028; D30; the agents' tiers unchanged (`agent_models.rs`).
-3. **Where each comes from.** G: the GM 2026-12-07, his third message of amendment 4, and the shape he approved; the session's reading that the self-assessment run's bundles and agents stand for the process reviewer's (FR-035).
-4. **Do they describe the world here?** T09's bundle code and T10's agent files read at the build.
-5. **The order.** After T32, T09 and T10 (`waits=T32,T09,T10`, D24).
-6. **The exits.** Green: the bundle test and `make quick`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `grep -l docs/measurement.md` finds the root `CLAUDE.md`, `docs/process-idents.md` and both agent files; both bundles carry the line; `grep -c 'Amendment 4: one measurement document' dev/process/coverage.jsonl` gives 1, and the completeness check passes.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: pointers (FR-035).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no - pointers; nothing is adopted or declined on a measurement here.
-
+<!-- plan-archive: T34 to T34 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T36 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -370,34 +256,7 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T37 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T37 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
+<!-- plan-archive: T37 to T37 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T38 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.

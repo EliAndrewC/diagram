@@ -269,6 +269,11 @@ fn a_batch_and_the_command_line() {
             "- `round:quote-check|q:0094@3` - its bundle: `round-quote-check-q-0094-3/MANIFEST.md`"
         ) && text.contains("Left out - owed in another feature")
     );
+    // the reply form asks `reviewer` of the batch and of each exception, as `make arbiter-ruled BATCH=1` refuses a round's accept without it (479 T29)
+    let asked = text
+        .matches("\"reviewer\": \"upheld|overturned (a round's accept)\"")
+        .count();
+    assert_eq!(asked, 2);
     assert!(bundle_cli(
         &root,
         &[
