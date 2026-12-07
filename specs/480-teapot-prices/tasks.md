@@ -23,6 +23,8 @@ The question task is `research: physical` with its five boxes; the rest are `res
       research: rendering
 - [ ] T05 0359: reconsider 'the people's response' for 諸民 in oishi-1966-tenpo13-bukka-kakiage-2 #5 (the house style keeps 'people' for samurai; 諸民 is the commoners at large) - a style point record-format passed on; translation-check found #5 faithful; filed as a row by the round arbiter's batch ruling on q:0359
       research: rendering
+- [ ] T06 0359 Yixing section: Zhang Dai's price line says 'a pot ... fetched five or six gold, so that the clay or pewter and its price weighed the same' - pewter arrives unannounced; record-format's EDIT: 'a clay pot or a pewter ewer, just off the maker's hands, fetched five or six "gold"' (Zhang prices 'one pot or one ewer'); filed as a row, not applied, since applying re-owes every check (477 T123) and lane-280 waits
+      research: rendering
 - [ ] GM review (make gm-reviewed F=480) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
