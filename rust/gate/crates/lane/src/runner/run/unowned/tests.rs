@@ -20,14 +20,14 @@ fn a_row_names_the_files_of_its_tree_and_every_feature_s_spec_each_once_with_its
         ]
     );
     assert_eq!(
-        by_owner(&dir, &files),
+        by_owner(&dir, &files, &[]),
         format!("feature 467-a's spec: specs/467-a/spec.md; the session's filing {} (\"c\"): specs/470-c/spec.md; main's own file: l7r/diagram/m.py", short(&head))
     );
     assert!(paths(&dir, "the clone's lock is held (pid 42)").is_empty());
     // two files of one owner: one group, each named in order
     let two = ["l7r/diagram/m.py".to_owned(), "l7r/diagram/n.py".to_owned()];
     assert_eq!(
-        by_owner(&dir, &two),
+        by_owner(&dir, &two, &[]),
         "main's own file: l7r/diagram/m.py, l7r/diagram/n.py"
     );
 }
@@ -55,11 +55,40 @@ fn a_closing_row_names_each_feature_its_reasons_name_by_its_spec_directory_and_n
     assert_eq!(paths(&dir, row), ["specs/449-a/", "specs/450-b/"]);
     let head = run(&dir, &["rev-parse", "HEAD~1"]);
     assert_eq!(
-        by_owner(&dir, &paths(&dir, row)[..1]),
+        by_owner(&dir, &paths(&dir, row)[..1], &[]),
         format!(
             "the session's filing {} (\"c\"): specs/449-a/",
             short(&head)
         )
     );
     assert!(paths(&dir, "spec-lint: 449-a owes its implementation check").is_empty());
+}
+
+#[test]
+fn a_spec_directory_s_owner_passes_over_the_batch_s_own_changes_to_the_filing_before_them() {
+    let dir = repo("lane-unowned-batch-owner");
+    commit(&dir, "specs/449-a/tasks.md", "- [X] T01\n");
+    let filed = run(&dir, &["rev-parse", "HEAD"]);
+    // lane-256's a0bc8d71e1 (477 T36): a change of the batch writing under the closing feature's directory
+    commit(&dir, "specs/449-a/noted.jsonl", "{}\n");
+    let change = run(&dir, &["rev-parse", "HEAD"]);
+    let files = ["specs/449-a/".to_owned()];
+    assert_eq!(
+        by_owner(&dir, &files, &[change.clone()]),
+        format!(
+            "the session's filing {} (\"c\"): specs/449-a/",
+            short(&filed)
+        )
+    );
+    // every commit that wrote it the batch's: the feature's spec, never one of the batch's changes
+    assert_eq!(
+        by_owner(&dir, &files, &[change, filed]),
+        "feature 449-a's spec: specs/449-a/"
+    );
+    let lane = [
+        json!({"event": "batch", "batch": "lane-1", "changes": ["a", "b"], "review_only": ["c"]}),
+        json!({"event": "batch", "batch": "lane-1", "changes": ["z"]}),
+    ];
+    assert_eq!(of_batch(&lane, "lane-1"), ["a", "b", "c"]);
+    assert!(of_batch(&lane, "lane-2").is_empty());
 }

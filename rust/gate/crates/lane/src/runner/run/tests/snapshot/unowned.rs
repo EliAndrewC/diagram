@@ -121,3 +121,30 @@ fn a_closing_row_on_a_filed_closing_ends_the_batch_naming_its_feature_s_spec_and
         .unwrap();
     assert_eq!(last["landed"], json!([one]));
 }
+
+/// Lane-256's batch (477 T50; f325 on c56326e0b9): a change of the batch writes under the closing feature's directory (a0bc8d71e1,
+/// 477 T36, `specs/449-rust-codebase/noted.jsonl`), so it is the last commit there - the owed line still names the filing.
+#[test]
+fn a_closing_row_names_the_filing_not_a_change_of_the_batch_that_wrote_under_its_feature_last() {
+    let w = world("lane-unowned-closing-batch");
+    w.staged();
+    let filed = w.filing(PART, CLOSING);
+    let one = w.on_develop("T01", "specs/461-x/noted.jsonl", "{}\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let owed = w.owed();
+    assert_eq!(owed.len(), 1, "{owed:?}");
+    assert!(
+        owed[0].contains(&format!(
+            "the session's filing {} (\"file-staged: a filing\"): specs/461-x/",
+            &filed[..10]
+        )),
+        "{owed:?}"
+    );
+    // the change is the snapshot it froze, never its owner
+    assert!(
+        owed[0].contains(&format!("snapshot {})", &one[..10])),
+        "{owed:?}"
+    );
+    assert!(!owed[0].contains("461 T01: work"), "{owed:?}");
+}

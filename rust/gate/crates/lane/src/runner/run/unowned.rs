@@ -2,8 +2,11 @@
 //! the batch, where those rows name files - a path the candidate holds, or a feature's spec directory - ENDS THE BATCH, nothing
 //! landed or ejected, with ONE `owed` line naming each file, its OWNER and the command, and the batch re-forms on `develop`'s next
 //! snapshot ([`waits`]: no batch forms again on the snapshot it froze). A file's owner is the last commit of the candidate past
-//! `origin/main` that wrote it - none of the batch's changes, so the session's filing - else, under `specs/<feature>/`, that
-//! feature's spec. The same files refusing the batch that follows say nothing new: its `landed` line alone (the session woken once).
+//! `origin/main` that wrote it and is none of the batch's own (its `batch` line's changes and review-only commits), so the
+//! session's filing - else, under `specs/<feature>/`, that feature's spec. WHY the batch's are passed over (477 T50): lane-256's
+//! a0bc8d71e1 (477 T36) wrote `specs/449-rust-codebase/noted.jsonl`, the last commit under the closing feature's directory, and
+//! would have been named the session's filing. The same files refusing the batch that follows say nothing new: its `landed` line
+//! alone (the session woken once).
 //!
 //! WHY: batches lane-63, lane-67 and lane-68 (2026-12-01) were refused so - spec-lint, the Affects check and the review gate, on
 //! specs the session filed - and each stopped the runner with no command named and nothing owed (89, about 60 and 3 minutes), each
@@ -70,18 +73,15 @@ pub(super) fn paths(tree: &Path, text: &str) -> Vec<String> {
     out
 }
 
-/// The owner of `p` in `tree` (the module's doc).
-fn owner(tree: &Path, p: &str) -> String {
-    let args = [
-        "log",
-        "-1",
-        "--format=%H%x09%s",
-        "origin/main..HEAD",
-        "--",
-        p,
-    ];
+/// The owner of `p` in `tree` (the module's doc): the last commit past `origin/main` that wrote it and is none of `batch`.
+fn owner(tree: &Path, p: &str, batch: &[String]) -> String {
+    let args = ["log", "--format=%H%x09%s", "origin/main..HEAD", "--", p];
     let said = git(tree, &args).1;
-    if let Some((sha, subject)) = said.trim().split_once('\t') {
+    let filed = said
+        .lines()
+        .filter_map(|x| x.split_once('\t'))
+        .find(|(sha, _)| !batch.iter().any(|b| b == sha));
+    if let Some((sha, subject)) = filed {
         return format!("the session's filing {} (\"{subject}\")", short(sha));
     }
     match p.strip_prefix("specs/").and_then(|r| r.split_once('/')) {
@@ -91,10 +91,10 @@ fn owner(tree: &Path, p: &str) -> String {
 }
 
 /// `files` by owner, in the order first named: `<owner>: <path>, <path>; <owner>: ...`.
-fn by_owner(tree: &Path, files: &[String]) -> String {
+fn by_owner(tree: &Path, files: &[String], batch: &[String]) -> String {
     let mut groups: Vec<(String, Vec<&str>)> = Vec::new();
     for f in files {
-        let o = owner(tree, f);
+        let o = owner(tree, f, batch);
         match groups.iter_mut().find(|(g, _)| *g == o) {
             Some((_, ps)) => ps.push(f),
             None => groups.push((o, vec![f])),
@@ -105,6 +105,22 @@ fn by_owner(tree: &Path, files: &[String]) -> String {
         .map(|(o, ps)| format!("{o}: {}", ps.join(", ")))
         .collect();
     each.join("; ")
+}
+
+/// Batch `id`'s own commits (its `batch` line's `changes` and review-only ones): never a file's owner (the module's doc).
+fn of_batch(lines: &[Value], id: &str) -> Vec<String> {
+    let Some(first) = lines
+        .iter()
+        .find(|x| x["event"] == "batch" && x["batch"] == id)
+    else {
+        return Vec::new();
+    };
+    ["changes", super::snapshot::REVIEW_ONLY]
+        .iter()
+        .filter_map(|k| first[*k].as_array())
+        .flatten()
+        .filter_map(|s| s.as_str().map(str::to_owned))
+        .collect()
 }
 
 /// The snapshot batch `id` froze (its `batch` line's), where it is a snapshot batch.
@@ -149,7 +165,7 @@ pub(super) fn read(
         }
     }
     let lines = log::read(l.common);
-    let owners = by_owner(tree, &files);
+    let owners = by_owner(tree, &files, &of_batch(&lines, id));
     let d = frozen(&lines, id).filter(|_| !halving && !files.is_empty());
     let Some(d) = d else {
         let named = if owners.is_empty() {
