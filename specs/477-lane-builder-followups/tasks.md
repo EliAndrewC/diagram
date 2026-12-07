@@ -24,3 +24,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T139 builders grep plan.md though the brief says to read plan sections by make plan-section only: 481 T14 and T17 each ran one recursive grep over specs/481-guard-process-idents/plan.md on 2026-12-07 (both self-reported, nothing edited from it) - a PreToolUse refusal in a builder tree for Grep/Read/grep/sed/cat over specs/*/plan.md and plan-done.md, naming make plan-section T=, would close it
       research: rendering
+- [ ] T140 lane: a tier-review finding whose text ends in a colon before a list is stored and carried cut at the colon - lane-286's f363 (findings.jsonl text ends 'did not cite in:') became 481 T24's task line cut there, with a stray line 'research: rendering' below the box in specs/481-guard-process-idents/tasks.md; keep the finding's following list lines in its text, write the carried box as one line, and repair 481 T24's line
+      research: rendering
