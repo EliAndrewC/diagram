@@ -346,8 +346,9 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         Ok(t) => t,
         Err(why) => return raised("tick", out, &err, &why),
     };
-    // 477 T37: a note folded in while the task's builder was in flight kept open as a box of its own, never archived with it unbuilt
-    let (text, kept_open) = late::split(dir, &text, task);
+    // 477 T37: a note folded in while the task's builder was in flight kept open as a box of its own, never archived with it unbuilt -
+    // and (477 T42) one its last hand-in's commit did not hold, filed after it
+    let (text, kept_open) = late::split(root, dir, &text, task);
     let (new, line) = match tick_text(dir, &text, task, note, boxes) {
         Ok(done) => done,
         Err(Refused::Value(why)) => {

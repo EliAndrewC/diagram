@@ -9,11 +9,19 @@
 //! its research `rendering` as `make task-add`'s, before the GM's box; a plain note rides with T<n> as before. A DECISION of 477 T37:
 //! a letter of T<n>'s own number, not the next free number, which `make task-add` reserves across trees under its filing lock - the
 //! tick holds no such lock, and a lettered id no other tree's filing ever takes (`make task-add` hands out numbers only).
+//!
+//! THE TWO WINDOWS 477 T37 LEFT (477 T42). A note filed after T<n>'s hand-in was made but before its tick - the carry has deleted
+//! its refs, so `make task-add`'s in-flight reading finds no one - is marked late here, at the tick: a plain note under T<n> that
+//! its last hand-in's commit (the pool log's last `done` line naming T<n>) does not hold was filed after it, unseen. And a late
+//! note the builder's own tree held, which `make plan-section` printed beside its section, loses its mark at the hand-in (the land
+//! crate's `hand_in/late.rs`), so it rides with T<n> as built.
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_gate_plan::plan::folded;
+use l7r_shared::builder_queue::LOG;
+use l7r_shared::lane_log::lines_of;
 use l7r_shared::speckit::tasks::{done_text, id_key};
 
 /// Every task id any of the feature's texts at `dir` names - `tasks` (its tasks.md as the tick read it), its archive and its plan
@@ -36,9 +44,50 @@ fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
         .collect()
 }
 
+/// THE TASK'S LAST HAND-IN (477 T42): the commit of the pool log's last `done` line naming `task` of the feature at `dir` (its
+/// `detail` `<feature> <tasks>`, the tasks joined by `,`), and its tasks.md as that commit holds it; none where no line names it or
+/// git cannot show the file.
+fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
+    let name = dir.file_name()?.to_string_lossy().into_owned();
+    let key = crate::builder_tree::feature_key(&name);
+    let pool = lines_of(&l7r_shared::checks::common_dir(root).join(LOG));
+    let sha = pool
+        .iter()
+        .rev()
+        .filter(|l| l["event"] == "done")
+        .find_map(|l| {
+            let (feature, tasks) = l["detail"].as_str()?.split_once(' ')?;
+            let named = feature == key && tasks.split(',').any(|t| t == task);
+            named
+                .then(|| l["commit"].as_str().map(str::to_owned))
+                .flatten()
+        })?;
+    let shown = crate::git_out(root, &["show", &format!("{sha}:specs/{name}/tasks.md")]).ok()?;
+    shown
+        .status
+        .success()
+        .then(|| (sha, String::from_utf8_lossy(&shown.stdout).into_owned()))
+}
+
+/// `text` with each plain note under open `task`'s box that its last hand-in's commit ([`handed`]) did not hold marked late (477
+/// T42): it was filed after that commit was made, so its builder never saw it - the window where the carry has deleted the task's
+/// refs and its landing has not yet ticked it, which `make task-add`'s in-flight reading cannot see. Left as it is where no hand-in
+/// is found, or its commit holds no open box of `task`.
+fn after_hand_in(root: &Path, dir: &Path, text: &str, task: &str) -> String {
+    let Some((sha, then)) = handed(root, dir, task).filter(|(_, t)| folded::at(t, task).is_some())
+    else {
+        return text.to_owned();
+    };
+    let short: String = sha.chars().take(10).collect();
+    let who = format!("filed after {task}'s hand-in {short}");
+    folded::marked(text, task, &folded::findings(&then, task), &who)
+}
+
 /// `text` (the tasks.md of the feature at `dir`) with each late note under open `task`'s box taken out and filed as an open box of
 /// its own (the module's doc); what the tick says of each, one line a note. A note no letter is left for stays under `task`, said.
-pub(super) fn split(dir: &Path, text: &str, task: &str) -> (String, Vec<String>) {
+pub(super) fn split(root: &Path, dir: &Path, text: &str, task: &str) -> (String, Vec<String>) {
+    let marked = after_hand_in(root, dir, text, task);
+    let text = marked.as_str();
     let notes = folded::late(text, task);
     if notes.is_empty() {
         return (text.to_owned(), Vec::new());

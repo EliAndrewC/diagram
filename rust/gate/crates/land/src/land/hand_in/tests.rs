@@ -23,6 +23,7 @@ mod direct;
 mod fix;
 mod fixup;
 mod integrate;
+mod late;
 mod layout;
 mod makefile;
 mod moved;

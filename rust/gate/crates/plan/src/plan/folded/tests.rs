@@ -1,6 +1,6 @@
 //! 477 T26: where a folded finding goes under an open box, and the findings read back.
 
-use super::{at, late, notes, Late, FOLDED, LATE};
+use super::{at, findings, late, marked, notes, unmarked, Late, FOLDED, LATE};
 
 #[test]
 fn a_note_goes_after_the_box_s_own_lines_and_before_a_verify_line() {
@@ -39,4 +39,20 @@ fn a_late_note_is_read_with_its_finding_and_no_plain_one() {
     assert_eq!(late(&text, "T02"), [want]);
     assert_eq!(late(&text, "T03").len(), 1);
     assert!(late(&text, "T04").is_empty());
+}
+
+/// 477 T42: a note is known by its finding, its mark cut; a late note a builder's tree held loses its mark, one it did not keeps it,
+/// a plain note is left; a plain note a hand-in's commit did not hold is marked late, a held one and a late one are left - each line's
+/// end kept, and another box's notes untouched.
+#[test]
+fn a_note_s_mark_is_cut_where_held_and_written_where_not() {
+    let text = format!("- [ ] T02 two\n{FOLDED}a lint\n{FOLDED}a quote{LATE}b4 held T02]\n{FOLDED}a slip{LATE}b4 held T02]\r\n- [ ] T03 three\n{FOLDED}a quote{LATE}y]\n");
+    assert_eq!(findings(&text, "T02"), ["a lint", "a quote", "a slip"]);
+    let cut = unmarked(&text, "T02", &["a slip", "a lint"]);
+    let want = text.replacen(&format!("a slip{LATE}b4 held T02]"), "a slip", 1);
+    assert_eq!(cut, want);
+    let after = format!("- [ ] T02 two\n{FOLDED}a lint\n{FOLDED}new\n{FOLDED}a slip{LATE}z]\n- [ ] T03 three\n{FOLDED}its own\n");
+    let got = marked(&after, "T02", &["a lint"], "after T02's hand-in");
+    let want = after.replace("new\n", &format!("new{LATE}after T02's hand-in]\n"));
+    assert_eq!(got, want);
 }
