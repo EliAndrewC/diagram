@@ -2,7 +2,7 @@
 
 **Branch**: none (main, in the coordinator's tree) | **Date**: 2026-12-07 | **Spec**: `spec.md`
 
-**Input**: `spec.md` (FAITHFUL at round 3, f7acc69396); `request.md`, its sections "The GM's request", "Amendment 1: enforcement and self-assessment (2026-12-07)" and "Amendment 2: how a self-assessment is run (2026-12-07)". A bare `T<n>` below is this feature's; another feature's is written `<feature> T<n>`.
+**Input**: `spec.md` (FAITHFUL at round 3, f7acc69396); `request.md`, its sections "The GM's request", "Amendment 1: enforcement and self-assessment (2026-12-07)" "Amendment 2: how a self-assessment is run (2026-12-07)" and "Amendment 3: build the seeded-flaw test now (2026-12-07)". A bare `T<n>` below is this feature's; another feature's is written `<feature> T<n>`.
 
 ## Summary
 
@@ -12,7 +12,7 @@ The spec's three phases, in the order the GM approved (`request.md`, its last pa
 - **Phase 1, the coverage ledger** (FR-001 to FR-006): T02 gives every item (each quoted GM passage, and each headed section of the notes with none, D3) an id and a ledger row, the seeded-flaw test's among them; T03 the completeness check and the ratchet; T04 the adversarial coverage check, run as a wave.
 - **Phase 2, the citation convention** (FR-007 to FR-013, amendment 1's FR-018 to FR-020, amendment 2's FR-021 to FR-027): T05 the convention, the ident directory and the checker; T06 the settings rule and its baseline; T15 process claims through the claims machinery (D14); T07 the project-guidelines rule and checklist tags; T08 the self-assessment checklist and its completeness tool; T09 a self-assessment run's record; T10 the measurer and assessor agents and the arbiter's route; T11 reviewer criteria carried in a shared reviewer's bundle.
 - **Phase 3, the first idents** (FR-014, FR-015): T12 the three meta-idents; then T13 the reviewer-calibration ident (FR-028).
-- **Kept open, not built** (FR-029): T14, the seeded-flaw calibration test, DEFERRED.
+- **The seeded-flaw test** (FR-029, amendment 3): T14, the seeded-flaw calibration test, built after T09 and T10 and run by hand, on no schedule (D25).
 
 Most items stand UNCOVERED when phase 1 lands, and that is its expected state (FR-006). The reviewer's own work (the notes sorted into themes, themes into idents) is out of scope (spec, "Out of scope").
 
@@ -125,9 +125,9 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 
 - **D23 The meta-idents (FR-014, FR-015).** `CONCERN_FITS_EXISTING_IDENT` (when a concern falls under an existing decision), `CONCERN_NEEDS_OWN_IDENT` (when it needs its own) and `IDENT_SPLIT_WHEN_OVERGROWN` (when a decision must be split). Each: label `UNMEASURED`; `decision.md` saying no procedure yet, revisit when the first case arises; one `event` trigger, the first case; `enforcement` and `self_assessment` each `{"none": "no procedure yet (FR-015)"}`. None covers a ledger item at T12: whether a note is spoken to by one is the adversarial check's to rule, not the plan's to assume.
 
-- **D24 The landing order and the queue's waits (FR-017, SC-010).** T01 waits on nothing (D1), nor does T16 (D27); T02 `waits=T01,T16`; T03 and T04 `waits=T02`; T05 `waits=T03`; T06, T07, T08 and T11 `waits=T05`; T15 `waits=T06` (it reads the citations T06's reader finds); T09 `waits=T08`; T10 `waits=T09`; T12 `waits=T05,T06` (phase 2's checker, SC-010); T13 `waits=T12,T09`. Each line goes into `queue.txt` as the session queues it; the spec's Status opens with "Draft", which the builders' unlisted walk reads as not open, so only queued lines are offered.
+- **D24 The landing order and the queue's waits (FR-017, SC-010).** T01 waits on nothing (D1), nor does T16 (D27); T02 `waits=T01,T16`; T03 and T04 `waits=T02`; T05 `waits=T03`; T06, T07, T08 and T11 `waits=T05`; T15 `waits=T06` (it reads the citations T06's reader finds); T09 `waits=T08`; T10 `waits=T09`; T12 `waits=T05,T06` (phase 2's checker, SC-010); T13 `waits=T12,T09`; T14 `waits=T09,T10` (D25). Each line goes into `queue.txt` as the session queues it; the spec's Status opens with "Draft", which the builders' unlisted walk reads as not open, so only queued lines are offered.
 
-- **D25 The seeded-flaw test (FR-029).** T14, an open box marked DEFERRED, never queued, and held from the pool (`make pool-hold TASKS=T14 REASON="deferred: FR-029"`), since an open unqueued box of a queued feature is otherwise offered at its form (`builder_queue/unqueued.rs`, 470 T68) - the hold matters from the day this feature has a `queue.txt` (D24), or its Status no longer opens with "Draft", and the session sets it then at the latest; T02 files its ledger row, sourced from `request.md`'s amendment 2, `UNCOVERED`. Building it is out of scope.
+- **D25 The seeded-flaw test (FR-029).** T14, built in this feature (the GM, amendment 3: "T14 should be built now even if we're not actively making use of it right away"), on T09's run record and bundles and T10's measurer and assessor agents, so `waits=T09,T10` (D24). A seeded run is a run directory of its own beside the run it copies, so no real assessment's record is changed (the plan's choice). The flaw planted is one figure of `figures.md` changed so that a named item no longer meets its evidence requirement (the plan's choice: the assessor rules on the figures alone, FR-026, so a flaw put anywhere else it could not find). The key, `seed.json`, never enters the assessor's bundle, and nothing in the bundle says which item holds the flaw (SC-022). Its close records the assessor's verdict on the seeded item in `dev/process/seeded-flaws.jsonl`: `FOUND` for NOT MET, `MISSED` for MET or N/A, `NEEDS-MEASUREMENT` as itself, not sent back to the measurer (the plan's choice: the run is a test of the assessor, not an assessment of the decision, so it writes no finding of the decision either). No trigger, no step of `make quick` and no entry of `make process-owed` is built here to run it: it is run by hand (the session's reading of "not actively making use of it right away": nothing has to run it on a schedule yet). Reading `seeded-flaws.jsonl` into `make reviewer-calibration` (T13) is not part of it (the plan's choice, kept by the session, 2026-12-07). Why: the GM asked for the test built "even if we're not actively making use of it right away", and feeding its outcomes into T13's calibration figures would be a use of it he did not ask for; it is also the simpler route, since T14 then waits on T09 and T10 alone. The names T14 builds are the plan's choices too, kept by the session on the same date: the command `make self-assessment-seed`, the seeded run's directory `dev/process/<IDENT>/assessments/<date>-seeded/`, the key `seed.json` and the record `dev/process/seeded-flaws.jsonl` (T14); so are the seeded copy as a run directory of its own and a planted figure as the flaw, above. Its ledger row, filed by T02 from `request.md`'s amendment 2 as `UNCOVERED`, is left as it stands. The pool hold this decision named while T14 was deferred is not wanted now; lifting it, if set, and queuing T14 are the session's (D24).
 
 - **D26 No task folded into another.** At filing, `make task-add` told that T02, T06, T07, T09 and T11 share a file or crate with an earlier open task (477 T25's hint, never a refusal). None is folded: each is a task of up to three jobs on its own, and folding would put more than three jobs in one builder's brief, against the sizing this plan holds to. T15, filed 2026-12-07 for D14's reuse, is likewise unfolded: its three jobs are its own. T16, filed 2026-12-07 for D27, was told it shares `rust/guard` with T01, T02 and T06; it is unfolded: T01 and T02 hold three jobs each, T06 waits on T05, and T16 must land before T02. The session ruled on 2026-12-07 that leaving T16 unfolded stands, per this decision.
 
@@ -428,34 +428,34 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 
 **Decided by a measurement?** no - it records the first measurement; nothing is adopted or declined on it here.
 
-### T14 (DEFERRED, not built in this feature: the seeded-flaw calibration test, kept open so it is not forgotten: spec FR-029, SC-022; plan D25)
+### T14 (the seeded-flaw calibration test, built and run by hand: an assessment given a known seeded flaw, the assessor's verdict on it recorded as found or missed: spec FR-029, SC-022; plan D25)
 
-- **Approach**: none yet. The test, as the session described it in amendment 2: an assessment given a known seeded flaw now and then, the cleanest test of a reviewer's calibration (`REVIEWER_CALIBRATION`, T13). This box stays open and unbuilt; it is never queued and is held from the pool (`make pool-hold TASKS=T14 REASON="deferred: FR-029"`), and the ledger carries its item (T02). It is taken up when the process reviewer's measurement of need asks for it, or the GM does; its plan is written then.
+- **Approach**: three jobs. (1) `make self-assessment-seed IDENT= RUN=<date> ITEM= FIGURE= VALUE=`: copies a run made by T09's `make self-assessment-start`, its `author.md` and the measurer's `figures.md`, into a run directory of its own, `dev/process/<IDENT>/assessments/<date>-seeded/`, and there changes the named figure to the given value, the flaw: a figure the named item's evidence requirement rests on, set so the item no longer meets it; the key, `seed.json` (the item, the figure, its measured and planted values, the verdict it should draw, NOT MET), written beside them; refused where the item names no such figure or the run has no `figures.md`. (2) T09's code on a seeded run: `make self-assessment-bundle ROLE=assessor` never holds `seed.json`, and its bundle differs from the copied run's only in the planted figure; `make self-assessment-close` compares the assessor's verdict on the seeded item with the key and appends one line to `dev/process/seeded-flaws.jsonl` (the run, the ident, the item, the assessor agent and its tier, the outcome `FOUND`, `MISSED` or `NEEDS-MEASUREMENT`, the date), writing no finding of the decision and sending nothing back to the measurer (D25). (3) The hand-run use written into `docs/process-idents.md`'s self-assessment part: how to seed a run and read `seeded-flaws.jsonl`, and that nothing in this feature runs it on a schedule (FR-029).
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
-| deferred | - | - | - | - |
+| the seeded run and its outcome | fixtures: a planted figure a stand-in assessor rules NOT MET recorded `FOUND`, one ruled MET recorded `MISSED`; the seeded run's assessor bundle holding no `seed.json` and differing from the copied run's in the planted figure alone; the copied run's files unchanged | no engine output changes | none | - |
 
 ### T14 Approach (checklist part A)
 
-1. **The goal, in the world.** Deferred: a reviewer's calibration tested against a flaw known to be there.
-2. **The constraints.** FR-029, SC-022; D25.
-3. **Where each comes from.** G: the GM 2026-12-07 ("we should MENTION the seeded-flaw calibration test in some way that ensures it is captured and not forgotten, but we dont'need to IMPLEMENT it right away").
-4. **Do they describe the world here?** Deferred.
-5. **The order.** After T13; not before it is taken up.
-6. **The exits.** Deferred. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** n/a.
-8. **The budget.** Not set while deferred.
-9. **Done, measured.** Deferred.
+1. **The goal, in the world.** Whether a reviewer finds a flaw known to be there can be tested, by hand, whenever it is wanted.
+2. **The constraints.** FR-029 (built and tested; nothing has to run it on a schedule), FR-023, FR-026, SC-022; D25.
+3. **Where each comes from.** G: the GM 2026-12-07 ~08:15Z ("T14 should be built now even if we're not actively making use of it right away"); the session's form of the test in amendment 2 (an assessment given a known seeded flaw now and then); the session's reading that nothing has to run it on a schedule yet.
+4. **Do they describe the world here?** T09's run directory and bundle code and T10's assessor agent read at the build; fixtures carry the test, since no ident has had a self-assessment run yet.
+5. **The order.** After T09 and T10 (`waits=T09,T10`, D24).
+6. **The exits.** Green: the crate's tests over the fixtures. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** A fixture seeded run from seed to close, its outcome line in `seeded-flaws.jsonl`.
 10. **Before moving a constant.** n/a.
 11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix.
+12. **Before any fix.** Not a defect fix: new tooling (FR-029).
 
 **Found and left?** none
 
 **Performance work?** no
 
-**Decided by a measurement?** no
+**Decided by a measurement?** no - it records whether a seeded flaw was found; nothing is adopted or declined on it here.
 
 ### T15 (process claims through the claims machinery - owed, triaged and judged as research claims are, in their own index, report-only: spec FR-012, the GM 2026-12-07 "I do like your idea for reusing the existing machinery"; plan D14, the session's ruling of 2026-12-07)
 
@@ -643,6 +643,90 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 |---|---|---|---|---|
 
 ### T23 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+### T25 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T25 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+### T26 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T26 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+### T27 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T27 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
