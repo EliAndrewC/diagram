@@ -303,6 +303,7 @@ key	verdict	chars	guard	kind	by	over	head
 6db5b1c603b85b40	PASS	200	conflict-marker-hooks	refuse	message-check a4beff929301454d7		BLOCKED: CONFLICT_MARKERS_OK with no reason given. Give one where the token is,
 6dc586b1423c80b9	BASELINE	622	guard-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of
 6e32d671cd4cb82c	BASELINE	509	archive-first-hooks	refuse	unreviewed - stood before 451 T170		The source archive already holds this page (captured N-N-N) - read it
+6e771de5224586d0	PASS	272	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git commit would include another agent's uncommitted edits. <path> (spec-cycle,
 6ec871c327db9467	PASS	118	idle-tests-hooks	notice	ade188681db217a73		idle-tests: ran NTNZ on N: skipped - unchanged since the green run
 6f2059b7c3ad8fc8	PASS	1230	static-runs-hooks	refuse	round-arbiter	arbiter ask:t295-static-runs-message: round 2's remaining cuts (the crate list, the measured-tree words) declined; the list is make crate-checks' own argument, the words are T295's point	BLOCKED: TN of N-rust-codebase has run `make static` N times since its
 6fdae66aba45d955	FAIL	940	claims-file-hooks	refuse	message-check a45937b4bf96d917b		BLOCKED: the research claims sheet is not opened by hand (Bash). Ask
@@ -400,6 +401,7 @@ key	verdict	chars	guard	kind	by	over	head
 9065ba1ec898f734	PASS	332	gate-write-hooks	refuse	acc4117fe6be11a4c		BLOCKED (gate-write): an Edit of <path> while this tree's `make done` runs.
 90810f96d5282f4d	PASS	664	claims-file-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: the research claims sheet is not opened by hand (Bash). Ask
 9095964b13c22e8f	PASS	180	static-runs-hooks	refuse	message-check a4beff929301454d7		BLOCKED: STATIC_OK with no reason given. Give one where the token is,
+9156687b74d9305e	PASS	404	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git add would stage another agent's uncommitted edits, and your
 918371f0fee430ab	PASS	291	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): an Edit of <path> while this tree's `make done` runs.
 91d1633cfb457e68	PASS	200	coordinator-hooks	refuse	message-check a86b8c8350a9b5e20		BLOCKED: COORDINATOR_EDIT_OK with no reason given. Give one where the token is,
 92394bca63807c7a	BASELINE	1108	main-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: your shell is standing in <path>, inside <path> - the MIRROR
@@ -510,6 +512,7 @@ ba4003e5af51e83d	BASELINE	208	new-file-hooks	refuse	unreviewed - stood before 45
 ba57ec8c56dbda5c	BASELINE	1013	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a write declaring `homesteads` in <path> - a parked hamlet stage
 bab208a705eb23c9	BASELINE	120	finished-run-hooks	notice	unreviewed - stood before 451 T170		finished-run: `make done` finished N h ago and it is failed (Ns)
 bbc570729c6330b7	PASS	366	builder-brief-hooks	refuse	a582c045033d2a95f		BLOCKED (builder-brief): this SendMessage sends N TN's brief to a builder that
+bc61df0d998b33bb	PASS	302	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git add would stage another agent's uncommitted edits, and your
 bc97abc2340b6e21	BASELINE	303	clone-sync-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: '<path>' is a FORBIDDEN clone name (a repository's name, not a
 bca25f7ec29e376e	PASS	538	pool-idle-hooks	block	ac044f2fa011cb9b4		pool-idle: POOL_IDLE_OK does not clear N TN - only a recorded decision
 bd7ca924db8c7ff6	BASELINE	183	workflow-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: check-wave is run by name from the Workflow tool, its args
@@ -624,6 +627,7 @@ dfdf5f6f62936f43	PASS	1060	spec-commit-hooks	refuse	a995cca88c355f063		BLOCKED: 
 e034cf298ddd968b	PASS	476	escalation-hooks	refuse	a6708cfa2cd08ad9f		AN HOUR RANGE, NO LIST OF WHAT REMAINS: your final message gives
 e09f17b92e1ea58c	BASELINE	797	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a settlement-review with no green gate for this content. A review
 e0d7b1fff5fe779c	PASS	318	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): KIND=mechanism-build is no builder's kind. Run: make builder-brief T=TN F=N
+e1e56c45531b56e6	PASS	397	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git commit would include another agent's uncommitted edits. <path> (spec-cycle,
 e2dc742eaf6b9c98	PASS	188	static-runs-hooks	refuse	message-check a4beff929301454d7		BLOCKED: FOREGROUND_OK with no reason given. Give one where the token is,
 e36233fd99666c88	PASS	633	pool-idle-hooks	block	message-check a32161f2cb05f336f		pool-idle: hand-in N TN (N) waiting on the lane, and no make
 e4515d42a8c9fec3	PASS	405	escalation-hooks	refuse	message-check a86aec18df8c571c0		STANDING PROMISE, ITS CHECK NOT BACK: escalation-check, dispatched over N minutes ago,

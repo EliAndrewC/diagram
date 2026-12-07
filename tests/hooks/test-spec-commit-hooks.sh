@@ -5,7 +5,8 @@
 # with its reason pass. Red when the guard's refusal is removed: every expect_block then finds no decision. 477 T33: with a
 # spec-cycle's edit recorded and uncommitted, the main session's broad add or commit is refused naming the path-only add (red on
 # the old guard: 6 of 24 failed). 477 T48: a spec agent's Bash command, recorded before it runs, is not spent by the session's calls
-# while it runs (red on the old guard: 1 of 28 failed).
+# while it runs (red on the old guard: 1 of 28 failed). 477 T53: the refusal reworded - the add or commit that takes only the
+# agent's files says to drop it (red on the old wording: 4 of 32 failed).
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"
 HOOK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/spec-commit-hooks.sh"
@@ -63,6 +64,11 @@ edit() {  # <agent> <file>: the agent's Edit call, its hook seen first, then the
   echo changed > "$2"
 }
 edit spec-cycle "$C/specs/470-other/spec.md"
+# 477 T53: the add or commit that takes only the agent's files says to drop it
+expect_block 'none of it yours, an add' '' "git -C $C add specs/" 'None of the changed files is yours: drop this git add.'
+expect_block 'none of it yours, a commit' '' "git -C $C commit -am '477 T32: filed'" 'None of the changed files is yours: drop this git commit.'
+expect_block 'the commit headline' '' "git -C $C commit -am '477 T32: filed'" "this git commit would include another agent's uncommitted edits."
+expect_block 'the headline' '' "git -C $C add -A" "this git add would stage another agent's uncommitted edits, and your commit would then include them."
 echo changed > "$C/specs/467-guard-hook-correctness/spec.md"
 expect_block 'the broad add' '' "git -C $C add specs/" 'specs/470-other/spec.md'
 expect_block 'the path-only add named' '' "cd $C && git add specs/" "add -- specs/467-guard-hook-correctness/spec.md"

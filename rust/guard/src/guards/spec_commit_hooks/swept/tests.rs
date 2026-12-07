@@ -121,7 +121,10 @@ fn a_later_commit_of_the_file_by_anyone_spends_the_record_and_other_agents_recor
     let at = r.as_str();
     agent_edits("tier-cycle", "Write", at, "specs/479-b/spec.md");
     let got = main_runs(&format!("git -C {at} add ."), at);
-    let ok = refused(&got, "None of its files is yours: nothing to add.");
+    let ok = refused(
+        &got,
+        "None of the changed files is yours: drop this git add.",
+    );
     assert!(ok, "{got:?}");
     git(&format!("{at}/specs"), &["commit", "-qam", "the session's"]);
     std::fs::write(Path::new(at).join("specs/479-b/spec.md"), "again\n").unwrap();

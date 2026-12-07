@@ -383,7 +383,7 @@ pub(crate) fn refusal(
         .join("\n");
     let top = top.to_string_lossy();
     let alone = if own.is_empty() {
-        format!("None of its files is yours: nothing to {verb}.\n")
+        format!("None of the changed files is yours: drop this git {verb}.\n")
     } else if is_add {
         format!(
             "Add your own paths only:\n  git -C {top} add -- {}\n",
@@ -397,8 +397,15 @@ pub(crate) fn refusal(
             own.join(" ")
         )
     };
+    // 477 T53: message-check f8ada95651338c0e - an add stages the edits and the session's commit then carries them; a commit
+    // carries them at once
+    let what = if is_add {
+        "would stage another agent's uncommitted edits, and your commit would then include them"
+    } else {
+        "would include another agent's uncommitted edits"
+    };
     format!(
-        "\n\u{1b}[1mBLOCKED: this git {verb} takes another agent's uncommitted edits; its own commit takes them.\u{1b}[0m\n\
+        "\n\u{1b}[1mBLOCKED: this git {verb} {what}.\u{1b}[0m\n\
 {listed}\n\n{alone}\
 To {verb} as it stands: {TOKEN}=\"<reason, two words or more>\" in the command.\n"
     )
