@@ -8,8 +8,9 @@ weak, and how to build the same thing in another workflow. It is written for thr
 process reviewer (the planned reviewer of the process itself, which judges whether the process is getting better or worse; until it
 is built, the self-assessment runs of `docs/process-idents.md` do that judging), and a Claude
 from outside the project that wants to build the same kind of tracking at the level of merge requests. Every fact here was read from
-the code as built (feature 479 T32, 2026-12-07); where this file and the code differ, the code is right and this file is to be fixed, and the reference table at the end
-names the module and a test for each concept.
+the code as built (feature 479 T32, 2026-12-07) and read again against it, claim by claim, by a reader that did not write it (479
+T34, `dev/audits/measurement-doc-reading.md`); where this file and the code differ, the code is right and this file is to be fixed, and
+the reference table at the end names the module and a test for each concept.
 
 **Words this file uses.** The project's own terms, defined once here:
 
@@ -21,8 +22,8 @@ names the module and a test for each concept.
   the landing; it rarely writes code itself.
 - **Builder**: a subagent the main session dispatches to build one task, in a **pool tree** (one of a few long-lived git worktrees
   kept warm for builders). A builder ends by **handing in** its one commit (`make builder-done`).
-- **Review agent**: a subagent dispatched to judge something (a plan review, a claims check, a pop-up check, a round arbiter and
-  others); its whole span is booked by its kind, never as building.
+- **Review agent**: a subagent dispatched to judge something (a plan review, a claims round, a record or pop-up check, the round
+  arbiter and others; section 4 lists the kinds); its whole span is booked by its kind, never as building.
 - **Page session**: a separate headless Claude session a runner script starts on a brief, outside the pool, mostly for research
   pages.
 - **Landing**: taking handed-in commits through the full check (the **gate**) and on toward `main`. It runs in batches in its own tree
@@ -59,9 +60,8 @@ On why no single figure rules (the same notes, `dev/process/reviewer-notes.md`, 
 > This is why we are trying to collect a lot of metrics and not give any one of them supremacy
 <!-- END SOURCE -->
 
-And the project's own rule, from the root `CLAUDE.md`: when stuck, the next step is a measurement. A claim that something cannot be
-done, or is not worth doing, is settled by measuring it first. (No words of the GM's own were found for this rule; it is stated here in
-the project's words.)
+And the project's own rule, from the root `CLAUDE.md`: "when stuck, the next step is a measurement" (and
+`docs/spec-kit-and-reviews.md`: "when stuck, the next step is a MEASUREMENT, not another speculative edit").
 
 The wider goal these serve is in `docs/efficiency-tooling.md`: iterations are expensive in wall-clock time, and a transcript profile
 once put 78% of wall time in model turn latency, so the number of sequential turns is often the cost, not the speed of any one
@@ -88,12 +88,14 @@ Everything measured is built from a few units, each read by code named in the re
   - In the task time breakdown's turns and tokens table, the **turns** of a task are its **model calls**: its transcripts' distinct
     message ids (`task_time/turns.rs`).
 - **Tokens**: read from Claude Code's transcripts, per model call, each message id counted once (its first usage row; a message is
-  written once per content block with the same usage). Four kinds, the fields of `Tok` (`where_time/columns/spent.rs`): **fresh**
-  (input not read from the cache), **cached** (input read from the cache), **created** (input written to the cache) and **out**
-  (output). An agent's advisor calls are counted apart (`adv`), since their usage sits in no top-level field. The model is each
-  call's `message.model`. Besides the measure crate, two other readers read tokens: `make review-cost`
-  (`rust/gate/crates/reviews/src/reviews/ledger.rs`, one review agent's tokens for the review ledger) and `make agent-census`
-  (`rust/gate/crates/trials/src/record/agent_census.rs`, every subagent check's cost by agent type).
+  written once per content block with the same usage). Four kinds, four of the five fields of `Tok` (`where_time/columns/spent.rs`):
+  **fresh** (input not read from the cache), **cached** (input read from the cache), **created** (input written to the cache) and
+  **out** (output). An agent's advisor calls are counted apart (`Tok`'s fifth field, `adv`), since their usage sits in no top-level
+  field. The model is each call's `message.model`. Outside the measure crate other readers read tokens too, among them `make
+  review-cost` (one review agent's tokens for the review ledger: the command is `rust/gate/crates/reviews/src/reviews/ledger.rs`, the
+  reading the guard's `rust/guard/shared/src/ledger/cost.rs`), `make agent-census`
+  (`rust/gate/crates/trials/src/record/agent_census.rs`, every subagent check's cost by agent type, its usage summed by the trials
+  crate's `model_trial::fold_usage`) and `make subagent-cache` (`rust/gate/crates/trials/src/measure/subagent_cache.rs`).
 - **A make run and its phases**: a Bash call's first make target is its `make` field (every target where it runs more than one,
   `makes`); a long target splits its own time into timed **phases** (compile, tests, hook suites, map generation, a landing's gate)
   by writing `Phase` lines (section 5).
@@ -177,12 +179,19 @@ Every second of an actor's time is booked to a **category**, and categories are 
   several targets, the first in `PRECEDENCE` (`where_time/columns.rs`: land, gate, tests, review, docs, spec-kit step, other) wins.
   A run's own `Phase` lines then split out its compile, hook suites and map generation, and a landing's gate.
 - **A run with no make target, by its program** (`task_time/program.rs`): a wait loop (`sleep`, `until`/`while` with `sleep`) is
-  "wait loops (held open, no work)"; otherwise cargo, the hamlet binary, the gate binary called directly, python3, git, fetching and
-  extracting sources, or "shell reads and file edits".
+  "wait loops (held open, no work)", or "wait loops on page sessions (held open, no work)" where it waits on a page session's run
+  log; a builder's scratch `run.sh` sweep is "map generation"; otherwise cargo, the hamlet binary, the gate binary called directly,
+  python3, git, fetching and extracting sources, or "shell reads and file edits" - ten classes in all.
 - **A review agent, by its kind** (`task_time/book/cats.rs`, `review_cat`): plan review, claims round, record and pop-up checks, the
   GM's filter (`escalation-check`), research and page sessions, map and building reviews, the arbiter, and other review agents. A
   subagent no kind claims is a builder.
-- **The waits**: waiting on work (with what was in flight), wait loops, waiting on the GM, the GM away, idle.
+- **The waits** (`task_time/book.rs`, `task_time/book/cats.rs`): a wait on work in flight is booked to that work's own categories,
+  never to a wait category of its own; a wait with nothing in flight is "waiting: nothing in flight", split by what came before and
+  after it (a page session running with no monitor, after the work its `Stop` named had ended, until a notification or reminder woke
+  it, until the session started again, else "unexplained, then a <event> line"), or "waiting: a monitor alone"; a stopped builder's
+  is "builders: stopped, waiting to be resumed"; a wait loop is its program class above; the GM's rows are "the GM", "the GM away"
+  (past an hour) and "waiting on the soft cap"; and a gap of over an hour with nothing open is "idle (over an hour)". `make
+  where-time`'s columns name a wait on work "waiting on work".
 
 The summary **groups** (`task_time/beside.rs`, `GROUPS`, pinned by `every_category_has_its_group`): builder thinking, code
 read/write, tests, compile, review, session, other; the GM's rows and a carry belong to no group.
@@ -197,7 +206,8 @@ column, `COLUMNS` lists the 24 columns, from "model", "tests" and "compile" to "
 Nothing is remembered; four sources are written as the work happens, and every report reads them after the fact.
 
 **The hook event log.** The guard's `event-log-hooks` (`rust/guard/shared/src/guards/event_log_hooks.rs`) writes ONE JSON line a
-hook event (`PreToolUse`, `PostToolUse`, `SubagentStart`, `SubagentStop`, `UserPromptSubmit`, `Stop`) to
+hook event (`PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `SubagentStart`, `SubagentStop`, `UserPromptSubmit`, `Stop`; `ev`
+is the payload's own event name) to
 `<git common dir>/l7r-events/<feature dir>.jsonl` (`_unassigned.jsonl` with no feature). It never refuses and never prints: a hook on
 every tool call must not be able to stop one. The GM's reason for it (2026-10-10, quoted in that module): *"maybe the actual solution
 here is that we have hooks built into our tooling which will save off timestamps that allow us to mechanically and trivially calculate
@@ -222,7 +232,7 @@ these numbers"*. A line's fields, where they apply:
 | `bg` | a backgrounded call's run id |
 | `inflight` | on a `Stop` or `SubagentStop`: the background runs still in flight |
 | `tok`, `ctx` | on a `SubagentStop`: the agent's tokens and its last call's context |
-| `path`, `old`, `new`, `heading` | an edit's path and digests of its strings |
+| `path`, `old`, `new`, `heading` | an edit's path, digests of its old and new strings, and `heading` true where the new string is a heading alone |
 
 Two line kinds are no hook event's own: **`BgEnd`**, a background shell's end (its `status`, `exit`, start `t0`, and its launch's
 `make`, `cat` and `task`), written when the main session is notified the run finished; and **`Phase`**, below. The model's own time is
@@ -252,16 +262,19 @@ itself, for when a task's box was ticked and what a landing carried.
 
 ## 6. The reports
 
-One line each on the question it answers, from its help line (`make help`) and its module's doc. Most reports only read; one
-that writes something says so. Paths of the measure crate's modules are given whole; the reference table gives their tests.
+One line each on the question it answers, from its help line (`make help`) and its module's doc. The text
+says so where writing is the target's work (`make coordinator-handover`, `make sampler-start`, `make step-back`); a few others
+write only on an option: `make task-time SINCE=last` marks where its report ended, `make feature-report WRITE=1` writes the report
+to a file, `make agent-census OUT=` writes JSON and `turn-time --record` records its figure. Paths of the measure crate's modules
+are given whole; the reference table gives their tests.
 
 **Time and blocking**
 
 | report | the question it answers | code |
 |---|---|---|
 | `make task-time` | THE TASK TIME BREAKDOWN: for each task landed in the window, across features, where its time went by category and by make target or program, in minutes and blocking minutes, each as a share of the task and of the window; the landings' side apart; turns and tokens per task by model | `rust/gate/crates/measure/src/measure/task_time.rs` |
-| `make task-progress` | the tasks in flight NOW: each pool tree's builders with task, minutes since dispatch, context against the cap, the open step and minutes so far by category; machine minutes, no blocking | `task_time/progress.rs` |
-| `make measure-compare` | two windows of the task time breakdown side by side: tasks landed per pool tree-hour, each side's minutes and blocking, the cross-blocking, each side's blocking by category | `task_time/compare.rs` |
+| `make task-progress` | the tasks in flight NOW: each pool tree's builders with task, minutes since dispatch, context against the cap, the open step and minutes so far by category; machine minutes, no blocking | `rust/gate/crates/measure/src/measure/task_time/progress.rs` |
+| `make measure-compare` | two windows of the task time breakdown side by side: tasks landed per pool tree-hour, each side's minutes and blocking, the cross-blocking, each side's blocking by category | `rust/gate/crates/measure/src/measure/task_time/compare.rs` |
 | `make where-time` | where one feature's time went, by task and bucket, with each agent's minutes and tokens; `BY=tick` books each tick-to-tick window instead | `rust/gate/crates/measure/src/measure/where_time.rs` |
 | `make feature-report` | where a feature's time and dispatches went, as a table from the event log, the run log and git, with its review rounds and its regression rate | `rust/gate/crates/measure/src/measure/feature_report.rs` |
 | `l7r-gate measure turn-time <transcript> [--record <measurements.json> --key <key>]` | how long the model takes per turn against the context it reads: a least-squares fit of seconds on context and output size, and how much of the model time the context explains (no make target runs it; the subcommand is kept as the command it was) | `rust/gate/crates/measure/src/measure/turn_time.rs` |
@@ -295,7 +308,7 @@ that writes something says so. Paths of the measure crate's modules are given wh
 | `make review-yield` | each review check's passes, findings acted on, dismissed or deferred, findings its author missed, hours and tokens | `rust/gate/crates/measure/src/measure/review_yield.rs` |
 | `make reviewer-calibration` | each reviewer's calibration, one measure for every reviewer: runs, pass rate, wording-only fixes, capped rounds | `rust/gate/crates/reviews/src/reviews/calibration.rs` |
 | `make tier-findings` | the tier review's findings a class at a time, and how many a dependent had to change for | `rust/gate/crates/measure/src/measure/tier_findings.rs` |
-| `make fix-yield` | did each tooling fix save what it was meant to: its measure's rate before its ruling and since | `rust/gate/crates/measure/src/measure/fix_yield.rs` |
+| `make fix-yield` | is each tooling fix doing anything: its tools' uses, interventions and likely misfires since the fix was made, read as too new to say, doing something, no outcome record, record too new, or doing nothing | `rust/gate/crates/measure/src/measure/fix_yield.rs` |
 
 **Builds, tests, memory and the machine**
 
@@ -306,7 +319,7 @@ that writes something says so. Paths of the measure crate's modules are given wh
 | `make holder-peaks` | each build-slot holder kind's memory over its base, read alone, beside no other wide holder, and as an upper bound | `rust/gate/crates/measure/src/measure/holders.rs` |
 | `make census` | a live census of every compiler process for some seconds: each one's tree, profile, crate, build slot and origin | `rust/gate/crates/measure/src/measure/census.rs` |
 | `make sampler`, `make sampler-start`, `make sampler-stop` | the one memory and load sampler: its state, start it (a JSON line every ten seconds into `<git common dir>/l7r-events/samples/`), stop it | `rust/gate/crates/measure/src/measure/sampler.rs` |
-| `make sampler-report` | the samples of a window as a table, a row for each count of pool trees held: memory, stalls, load, compilers, OOM kills | `sampler.rs` (its `report`) |
+| `make sampler-report` | the samples of a window as a table, a row for each count of pool trees held: memory, stalls, load, compilers, OOM kills | `rust/gate/crates/measure/src/measure/sampler.rs` (its `report`, `rust/gate/crates/measure/src/measure/sampler/report.rs`) |
 | `make callgrind` | a gate tool under valgrind's callgrind at a given commit: its total instructions | `scripts/measure/callgrind.sh` |
 | `make inline-census` | every inline Python site left under the hook scripts and tests, each under a named group | `scripts/measure/inline-census.sh` |
 
@@ -346,9 +359,10 @@ features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec
 `make step-back` writes the round arbiter's step-back bundle, the hour's time, dispatches, refusals and fix yields
 (`rust/gate/crates/measure/src/measure/stepback_bundle.rs`).
 
-**Helpers the reports share** (no command of their own): `rust/gate/crates/measure/src/measure/events.rs` (every clone's event log for
-a feature, deduplicated and in time order), `rust/gate/crates/measure/src/measure/lean.rs` (reads a few fields of a JSON line without
-building the whole value, for transcripts and event logs), `rust/gate/crates/measure/src/measure/task_phases.rs` (tells the session's
+**Helpers the reports share** (no command of their own): `rust/gate/crates/measure/src/measure/events.rs` (the event log for
+a feature, the one log in the git common directory that every tree writes to, and any transcript, deduplicated and in time
+order), `rust/gate/crates/measure/src/measure/lean.rs` (reads a few fields of a JSON line without building the whole value, for
+transcripts and event logs), `rust/gate/crates/measure/src/measure/task_phases.rs` (tells the session's
 tool calls from its subagents', for `make feature-report` and `make where-time`), and
 `rust/gate/crates/measure/src/measure/regressions.rs` (the regression rate: tasks filed with `REGRESSES=` per task landed, for
 `make task-time` and `make feature-report`).
@@ -362,8 +376,9 @@ tool calls from its subagents', for `make feature-report` and `make where-time`)
   those commands (`make self-assessment-bundle IDENT=<ident> ROLE=measurer`) and judges the result; an adopted decision's audit entry (for
   example `dev/audits/builder-count.md`) states the falsifier and threshold that would undo it.
 - **A performance task's BENEFIT.** A performance task is filed with its expected benefit, `make task-add BENEFIT="<n> min/day|turns/day,
-  <source>"` (or `BENEFIT_OK=` for an unknown, written `[benefit: unknown, GUESS]`), its rank within its class; the source is a figure
-  from these reports (`docs/performance-checklist.md`). A task's plan section states whether it was decided by a measurement.
+  <source>"` (or `BENEFIT_OK=` for an unknown, written `[benefit: unknown, GUESS]`), its rank within its class (`make task-add`'s help
+  line, 461 T220), the source being where the figure came from, for example one of these reports. A task's plan section states
+  whether it was decided by a measurement (`docs/performance-checklist.md`, question 7).
 - **The builder count.** How many builders run at once is set from these measurements (`dev/audits/builder-count.md`): the sampler's
   memory by trees held, hand-ins per clock hour, the lane's queue wait and `make task-time`'s tokens per landed task by model.
 - **Whether a tool earns its place.** `make tool-yield`, `make fix-yield`, `make review-census` and `make review-yield` say whether a
@@ -395,11 +410,12 @@ tool calls from its subagents', for `make feature-report` and `make where-time`)
   a stop written before 451 T69 carries no advisor tokens, so such an agent's advisor tokens go uncounted there
   (`where_time/columns/spent.rs`). Main-session calls that name no task are counted apart, by why (`task_time/turns.rs`).
 - **Lines written before a field existed** carry no value for it (`blocks`, `by`, `bg`, the main session's `names`): a reader falls
-  back to the defaults, or for `names` to the transcript's own tool call.
-- **The drift check's known limit** (spec FR-034): the check that every measurement make target is named here (`l7r-gate check
-  measurement-doc`, 479 T33) places each target by two rules or by a ruled-out list with a reason each, `dev/measurement-ruled-out.jsonl`.
-  A target wrongly recorded as ruled out is caught by no check, since whether a target reports a figure is a judgment no check can
-  make.
+  back: for `blocks` and `bg` to the defaults (no clue; a foreground run), for `by` to the transcript's call id or else the
+  subagent's time window (`task_phases.rs`), and for `names` to the transcript's own tool call (`task_time/turns.rs`).
+- **The drift check's known limit** (spec FR-034): 479 T33 builds the check that every measurement make target is named here
+  (`l7r-gate check measurement-doc`), which places each target by two rules or by a ruled-out list with a reason each,
+  `dev/measurement-ruled-out.jsonl`. A target wrongly recorded as ruled out is caught by no check, since whether a target reports a
+  figure is a judgment no check can make.
 
 
 ## 9. Porting to another workflow
@@ -469,14 +485,15 @@ repository root; a test is in its module's `tests.rs` or the `*_tests.rs` file n
 | each subagent check's cost by agent type | `rust/gate/crates/trials/src/record/agent_census.rs` | `the_census_renders_each_agent_with_its_means_and_the_adhoc_block` (`agent_census/tests.rs`) |
 | the event-log line, appended and never refused | `rust/gate/crates/measure/src/measure/event_log.rs` (the line itself: `rust/guard/shared/src/guards/event_log_hooks.rs`) | `a_hook_payload_is_appended_and_never_refused` (`event_log/tests.rs`) |
 | a Phase line, one a timed step | `rust/gate/crates/measure/src/measure/event_log/phase.rs` | `each_span_writes_its_phase_line` (`event_log/phase/tests.rs`) |
-| the event logs read back, every clone's, in time order | `rust/gate/crates/measure/src/measure/events.rs` | `an_event_is_read_as_the_python_read_its_dict` (`events/tests.rs`) |
+| the event log read back, deduplicated and in time order | `rust/gate/crates/measure/src/measure/events.rs` | `events_load_deduplicated_and_in_time_order` (`events/tests.rs`) |
 | a transcript or log row read by its few fields | `rust/gate/crates/measure/src/measure/lean.rs` | `a_usage_row_takes_the_message_fields_and_content_only_where_asked` (`lean/tests.rs`) |
 | a tool call told the session's or a subagent's | `rust/gate/crates/measure/src/measure/task_phases.rs` | `a_subagent_call_is_told_by_its_transcript_hook_or_window` (`task_phases/tests.rs`) |
 | a tool's uses against its interventions and misfires | `rust/gate/crates/measure/src/measure/tool_yield.rs` | `every_tool_is_counted_and_reported` (`tool_yield/tests.rs`) |
 | the tasks in flight now | `rust/gate/crates/measure/src/measure/task_time/progress.rs` | `a_builder_mid_compile_shows_its_open_run_its_last_phase_and_its_categories` (`task_time/progress/tests.rs`) |
 | two windows compared | `rust/gate/crates/measure/src/measure/task_time/compare.rs` | `the_table_sets_each_figure_beside_the_other_and_each_share_of_its_side` (`task_time/compare_tests.rs`) |
 
-The report modules of section 6, each with a test of its own:
+The measure crate's other modules that section 6 names, those the table above does not, each with a test of its own (modules of
+other crates are not listed here):
 
 | module | its test |
 |---|---|
@@ -503,6 +520,7 @@ The report modules of section 6, each with a test of its own:
 | `rust/gate/crates/measure/src/measure/review_yield.rs` | `each_column_is_counted_from_its_cells` |
 | `rust/gate/crates/measure/src/measure/runstats.rs` | `end_without_a_start_is_empty_and_end_reports_both_ends_and_the_deltas` |
 | `rust/gate/crates/measure/src/measure/sampler.rs` | `a_second_start_says_one_is_running_and_a_stop_ends_it` |
+| `rust/gate/crates/measure/src/measure/sampler/report.rs` | `a_row_for_each_count_of_trees_at_work` |
 | `rust/gate/crates/measure/src/measure/spec.rs` | `an_unknown_measurement_is_refused_with_the_list` |
 | `rust/gate/crates/measure/src/measure/stepback_bundle.rs` | `the_bundle_holds_every_file` |
 | `rust/gate/crates/measure/src/measure/tier_counts.rs` | `the_window_is_cut_at_each_knob_line_and_its_first_piece_is_what_the_first_knob_moved_from` |

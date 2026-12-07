@@ -28,3 +28,5 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T37 [bugfix] make lint-fix (clippy doc_markdown) wraps a doc-line PROCESS citation's ident in backticks, and check process-idents then reads the line as citing nothing, so the setting turns uncited (rust/gate/crates/checks/src/checks/process_self_assessment calibration.rs, lane-263 fix-up r319 6a3a12f1dc, fixed there by hand): the citation reader must accept a backticked ident, red-first with a backticked doc-line case
       research: rendering
+- [ ] T38 rust/gate/crates/measure/src/measure/events.rs module doc (line 2) still says the report reads every clone's event log; event_logs (events.rs:368-374) reads the one log in the root's git common directory since 476 T79 - correct the doc comment (found by 479 T34's reading of docs/measurement.md)
+      research: rendering
