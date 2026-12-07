@@ -1,0 +1,44 @@
+# Tasks - feature 479, process idents: stable, citable process decisions, and a coverage ledger for the process reviewer's notes
+
+Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
+
+**Input**: `request.md` (the GM's words of 2026-12-06 and 2026-12-07, and amendments 1 and 2); `spec.md` (FAITHFUL, round 3); `plan.md`, whose decisions D1 to D26 and task sections these tasks build.
+
+**The order** (spec FR-017, SC-010; plan D24): T01 moves the notes, then phase 1 (T02 to T04), then phase 2 (T05 to T11), then phase 3 (T12) and the calibration ident (T13). Each task's queue line carries its `waits=` from plan D24. T14 is DEFERRED (FR-029): open, never queued and held from the pool, not built in this feature.
+
+Every task is tooling, so every task is `research: rendering`. A task whose files include a HELD file (`rust/guard/src/**` and `rust/guard/shared/src/**` but their tests, `scripts/hooks/*.sh`, the root `Makefile`; `guard_file_hooks.rs`'s `named`) says so; its builder runs `make guard-edit FILE=<file> WHY="<reason>"` for each before the first edit. Every task writes prose or code: American spellings, hyphens only.
+
+## Occasions
+
+- none: tooling only - no map feature, sheet, glyph, placement rule or research page changes.
+
+## Tasks
+
+- [ ] T01 move the process reviewer notes from specs/449-rust-codebase/port-talk-gm-goal.md to specs/479-process-idents/reviewer-notes.md with a pointer left at the old path, and the coordinator's kept-files list (rust/guard/shared/src/coordinator.rs, HELD) and the docs that point at them moved with it - 449 is closed and its owed closing check held the notes from staging twice on 2026-12-07; lands after 478 T04, before T02 writes item ids (plan D1)
+      research: rendering
+- [ ] T02 phase 1, the coverage ledger: an id (RN-001 on) written under each ## and ### heading of specs/479-process-idents/reviewer-notes.md, specs/479-process-idents/coverage.jsonl with one UNCOVERED row an item, the rows for reviewer notes kept elsewhere (plan D2's search run again) and for the seeded-flaw calibration test (T14, FR-029), and coverage.jsonl on the coordinator's kept-files list (rust/guard/shared/src/coordinator.rs, HELD) - after T01 (plan D2, D3, D4, D25)
+      research: rendering
+- [ ] T03 phase 1: l7r-gate check process-coverage - every heading of the notes an id, every id one ledger row with a valid status, and the per-item ratchet against the merge base (an item back to UNCOVERED only with a recorded return, returns counted apart), run in make quick, the push's table and make file-staged for a filing of the notes or the ledger - after T02 (plan D5, D6)
+      research: rendering
+- [ ] T04 phase 1: the adversarial coverage check, run as a wave - the coverage-check agent (CAPTURED, PARTIAL or MISSED per COVERED item), make coverage-bundle with each item's original words beside its idents' directories, and make coverage-checked recording rulings in specs/479-process-idents/coverage-rulings.jsonl; informal, no gate reads it - after T02 (plan D7)
+      research: rendering
+- [ ] T05 phase 2: the process-ident convention in docs/process-idents.md (ident format, citation per file kind, dev/process/<IDENT>/ files, labels, triggers, enforcement and self-assessment declarations), l7r-gate check process-idents over the directories and every PROCESS: citation, and make process-owed for due triggers and a retired ident's citers - after T03 (plan D8 to D12, D16)
+      research: rendering
+- [ ] T06 phase 2: a numeric const or static added or changed in rust/gate or rust/guard carries PROCESS: <IDENT>, GUESS or NONE, the 434 standing ones in dev/process-citation-baseline.jsonl which only shrinks, and an ident.json value checked against the code item it names - after T05 (plan D13, D14)
+      research: rendering
+- [ ] T07 phase 2: the root CLAUDE.md rule that new tooling cites its process idents and a checklist carries the ident of the process it encapsulates (pointing at docs/process-idents.md), and check process-idents failing an untagged new checklist, the standing ones baselined - after T05 (plan D15)
+      research: rendering
+- [ ] T08 phase 2: the self-assessment checklist as the reviewer's answer form (each item's evidence requirement and origin, the open question last) and make self-assessment-check failing an item with no verdict, a MET with no evidence or an N/A with no why, origin-less items listed as pruning candidates - after T05 (plan D19)
+      research: rendering
+- [ ] T09 phase 2: a self-assessment run's record under dev/process/<IDENT>/assessments/<date>/ - make self-assessment-start, the measurer's bundle with no expected value and the assessor's refused until author.md is committed and never holding it, and make self-assessment-close writing each author-assessor difference as a finding and holding the close on a NEEDS-MEASUREMENT - after T08 (plan D20)
+      research: rendering
+- [ ] T10 phase 2: the process-measurer (Sonnet) and process-assessor (Opus) agents, their tiers pinned, and make self-assessment-dispute sending an author-assessor dispute past 2 rounds (GUESS) to the round arbiter through make arbiter-ask, its ruling recorded - after T09 (plan D18, D21)
+      research: rendering
+- [ ] T11 phase 2: an ident's adversarial reviewer criteria kept in dev/process/<IDENT>/criteria.md and carried into the lane's tier review bundle for each ident a reviewed change cites, a reviewer entry naming a criterion criteria.md lacks failing check process-idents - after T05 (plan D17)
+      research: rendering
+- [ ] T12 phase 3: the three meta-decisions as the first idents - dev/process/CONCERN_FITS_EXISTING_IDENT, CONCERN_NEEDS_OWN_IDENT and IDENT_SPLIT_WHEN_OVERGROWN, each UNMEASURED with no procedure yet, its trigger the first case that arises, its enforcement and self-assessment none: no procedure yet - after T05 and T06 (plan D23)
+      research: rendering
+- [ ] T13 dev/process/REVIEWER_CALIBRATION, one ident for every reviewer (too harsh: overturned or wording-only fixes; too lenient: high pass rate with later regression marks), make reviewer-calibration measuring it from the review ledger, the arbiter's rulings and [regresses:] marks, its first measurement recorded - after T12 and T09 (plan D22)
+      research: rendering
+- [ ] T14 DEFERRED, not to be built in this feature: the seeded-flaw calibration test (an assessment given a known seeded flaw now and then, to test a reviewer's calibration) - kept open so it is not forgotten, the GM 2026-12-07; never queued, held with make pool-hold, its ledger item filed by T02 (FR-029, plan D25)
+      research: rendering
