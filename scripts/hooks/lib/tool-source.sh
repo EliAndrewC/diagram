@@ -211,9 +211,15 @@ tools_same() {
 
 # tools_crate_of <bin> <subcommand>: TOOLS_CRATE, the directory (from the tree's root) of the crate that runs <subcommand> - the
 # crate `rust/gate/src/lib.rs`'s `cli` hands it to; `l7r-rust` is the rustc crate's; an unnamed one, the binary's own `rust/gate/src`
+# - and TOOLS_ALSO, a crate the arm hands a function of its own besides (477 T74): `plan`'s lint is the checks crate's, `gm-review`'s
+# and `close-check`'s missing-claims reader the claims crate's
 tools_crate_of() {
   local c
+  TOOLS_ALSO=
   if [ "$1" = l7r-rust ]; then TOOLS_CRATE=rust/gate/crates/rustc; return 0; fi
+  case $2 in
+    plan|gm-review|close-check) TOOLS_ALSO=rust/gate/crates/checks; [ "$2" = plan ] || TOOLS_ALSO=rust/gate/crates/claims ;;
+  esac
   case $2 in
     check) c=checks ;; plan) c=plan ;; record) c=record ;; registry) c=registry ;; pool) c=pool ;; lane) c=lane ;;
     cohort|close-check|make-docs|push-gate|push-checks|speckit-todo) c=cohort ;;
@@ -233,10 +239,67 @@ tools_crate_of() {
   TOOLS_CRATE=rust/gate/crates/$c
 }
 
+# tools_closure <tree> <crate>...: TOOLS_PATHS, the absolute directories of each <crate> (a directory from the tree's root; one with
+# no manifest of its own whose parent has one, `rust/gate/src`, is its parent's package) and of every crate it builds on, read from the `path =` of each
+# manifest's `[dependencies]`, `[build-dependencies]` and target tables, transitively (477 T74: a reader change in core, tree or the
+# guard's shared crate is the command's too). Dev-dependencies are left out: they are not in the binary. One awk, no cargo: the walk
+# costs one process's start (8.5 ms a call, as an empty awk's, 20 calls, 2026-12-07), so `tools_home_crates` keeps it off a kept match.
+tools_closure() {
+  local tree=$1 c
+  shift
+  local roots=()
+  for c in "$@"; do
+    if [ ! -e "$tree/$c/Cargo.toml" ] && [ -e "$tree/${c%/*}/Cargo.toml" ]; then roots+=("${c%/*}"); else roots+=("$c"); fi
+  done
+  mapfile -t TOOLS_PATHS < <(awk -v root="$tree" '
+    function norm(p,   n, a, i, k, o, s) {
+      n = split(p, a, "/"); k = 0
+      for (i = 1; i <= n; i++) {
+        if (a[i] == "" || a[i] == ".") continue
+        if (a[i] == "..") { if (k > 0) k--; continue }
+        o[++k] = a[i]
+      }
+      s = ""; for (i = 1; i <= k; i++) s = s "/" o[i]
+      return s
+    }
+    BEGIN {
+      for (i = 1; i < ARGC; i++) q[++t] = norm(root "/" ARGV[i])
+      while (h < t) {
+        d = q[++h]; if (d in seen) continue
+        seen[d] = 1; print d; m = d "/Cargo.toml"; dep = 0
+        while ((getline l < m) > 0) {
+          if (l ~ /^\[/) { dep = (l ~ /^\[(target\..*\.)?(build-)?dependencies(\.[^]]*)?\]/); continue }
+          if (dep && match(l, /(^|[ {,])path *= *"[^"]*"/)) {
+            p = substr(l, RSTART, RLENGTH); sub(/^.*path *= *"/, "", p); sub(/"$/, "", p); q[++t] = norm(d "/" p)
+          }
+        }
+        close(m)
+      }
+    }' "${roots[@]}")
+}
+
+# tools_home_crates <tree> <stamp> <crate>...: `tools_home_same` over the <crate>s' closure (`tools_closure`); a match kept in <stamp>
+# keeps the closure too, so a later call reads it there and pays only the `find -newer` of its directories (a manifest's new
+# dependency is an edit inside one of them, which sends the call to the walk again).
+tools_home_crates() {
+  local tree=$1 stamp=$2 sha
+  shift 2
+  tools_first "$TOOLS/good/commit"; sha=$TOOLS_LINE
+  if [ -n "$sha" ] && [ -r "$stamp" ]; then
+    mapfile -t TOOLS_PATHS < "$stamp"
+    if [ "${TOOLS_PATHS[0]}" = "$sha" ] && [ "${#TOOLS_PATHS[@]}" -gt 1 ]; then
+      TOOLS_PATHS=("${TOOLS_PATHS[@]:1}")
+      [ -z "$(find "${TOOLS_PATHS[@]}" -newer "$stamp" -print -quit 2>/dev/null)" ] && return 0
+    fi
+  fi
+  tools_closure "$tree" "$@"
+  tools_home_same "$tree" "$stamp" "${TOOLS_PATHS[@]}"
+}
+
 # tools_home_same <tree> <stamp> <path>...: true where the good build's commit holds the tree's own <path>s, uncommitted and untracked
 # files included (477 T72: the switch home runs develop's build, so a command whose crate its checkout changed - staging's reader with
 # staging's data - is judged by the tree's own build; on 2026-12-07 `check process-idents` there printed 8 false problems, 479 T30).
-# A match is kept in <stamp> (the good build's sha): a later call pays one `find -newer` of the paths while neither moved.
+# A match is kept in <stamp> (the good build's sha, then the <path>s): a later call pays one `find -newer` of the paths while neither moved.
 tools_home_same() {
   local tree=$1 stamp=$2 sha
   shift 2
@@ -248,7 +311,7 @@ tools_home_same() {
   mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null
   if git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null \
     && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]; then
-    [ -e "$stamp.new" ] && printf '%s\n' "$sha" >> "$stamp.new" && mv -f "$stamp.new" "$stamp"
+    [ -e "$stamp.new" ] && printf '%s\n' "$sha" "$@" >> "$stamp.new" && mv -f "$stamp.new" "$stamp"
     return 0
   fi
   rm -f "$stamp.new" "$stamp"
