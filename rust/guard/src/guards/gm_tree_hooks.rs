@@ -1,5 +1,3 @@
-//! PROCESS: GM_ASSISTANT_TREE_UNWRITTEN
-//!
 //! `gm-tree-hooks` (feature 429; ported from the shell of the same name and `lib/hm_gm_tree.py`, feature 449 T019): NO WRITE LANDS IN
 //! GM-ASSISTANT'S MAIN WORKING TREE FROM A DIAGRAM SESSION. A money session left setting-note edits uncommitted there (2026-10-20,
 //! diagram#10), and a dirty main tree refuses every gm-assistant push. Judged: the file a file tool names, and a Bash command's WRITE

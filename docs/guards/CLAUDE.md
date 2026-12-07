@@ -37,6 +37,7 @@ first cell of the part's first and last table row, enough to find each by `grep 
 | part | section | lines | bytes | first row | last row |
 |---|---|---|---|---|---|
 | `01-guard-table.md` | the title, the record's preface and the guard table's header | 1-59 | 19,677 | `rule` (the header) | a repeated EXPENSIVE MEASUREMENT with nothing changed between |
+| `02-guard-table.md` | the guard table, rows | 60-67 | 18,417 | what a guard actually COSTS is a total, not an impression | **A SPEC-FIDELITY ROUND AFTER THE FIRST READS THE DIFF, BY THE TOOLING'S HAND** |
 | `03-guard-table.md` | the guard table, rows | 68-78 | 19,587 | **AN AD-HOC AGENT NAMES ITS MODEL, OR IS REFUSED** | a TARGET THAT GETS SLOWER FAILS |
 | `04-guard-table.md` | the guard table, rows | 79-86 | 19,469 | a write that would LAND in the mirror through the shell's directory is MOVED | every hook event is a line of the feature's EVENT LOG |
 | `05-guard-table.md` | the guard table, rows | 87-100 | 19,143 | DECIDE, THEN FREEZE | THE THIN COORDINATOR, HELD BY A GUARD |
