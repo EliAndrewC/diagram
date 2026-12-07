@@ -153,6 +153,40 @@ fn a_repeat_is_one_pass_and_a_row_answers_by_its_cells() {
 }
 
 #[test]
+fn a_row_answers_one_pass_of_its_cells_not_every_one() {
+    // 477 T80: message-checks a1e5c4cfa51d2edf4 and a42ef66db0870edce (6 s, 16k in (11k cached) / 0.5k out) went unrowed beside two
+    // older rows of the same check and cells; each row answers one pass, oldest first
+    let cost = json!({"wall": "6 s", "tokens": "16k in (11k cached) / 0.5k out"});
+    let ps = passes(&[
+        pass("message-check", "a1", "s", &cost),
+        pass("message-check", "a2", "s", &cost),
+        pass("message-check", "a3", "s", &cost),
+    ]);
+    let row = "| d | message-check | s | v | f | nothing | - | - | 6 s | 16k in (11k cached) / 0.5k out |\n";
+    let ledger = |rows: usize| format!("{}{}", super::super::tests::HEAD, row.repeat(rows));
+    let owed = |rows: usize| -> Vec<String> {
+        unanswered(&ps, &ledger(rows))
+            .unwrap()
+            .iter()
+            .map(|p| p["agent"].to_string())
+            .collect()
+    };
+    assert_eq!(owed(0).len(), 3);
+    assert_eq!(owed(1), [json!("a2").to_string(), json!("a3").to_string()]);
+    assert_eq!(owed(2), [json!("a3").to_string()]);
+    assert!(owed(3).is_empty() && owed(4).is_empty());
+    // a row a pass's logged cells answer is spent on it too: the next pass of those cells is owed
+    let mut logged = ps[0].clone();
+    logged.insert("wall".to_owned(), json!("9 s"));
+    logged.insert(
+        "logged".to_owned(),
+        json!("6 s | 16k in (11k cached) / 0.5k out"),
+    );
+    let got = unanswered(&[logged, ps[1].clone()], &ledger(1)).unwrap();
+    assert_eq!((got.len(), got[0]["agent"].clone()), (1, json!("a2")));
+}
+
+#[test]
 fn a_line_is_its_pass_by_check_and_cost_whatever_its_other_cells() {
     // 461 T149: the carry's merge of the ledger asks the writer's own identity of a row, line by line
     let row = |acted: &str, cost: &str| {

@@ -1,7 +1,7 @@
 //! The logged passes, read, costed from their transcripts and kept (`load_passes`, `settled`, `distinct`, `unanswered`); their costs are timings gathered in support of
 //! the task time breakdown (`make task-time`, 451 T243).
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use l7r_shared::checks::falsy;
@@ -291,14 +291,22 @@ pub fn line_key(line: &str) -> Option<RowKey> {
 /// The passes no measured row answers - a row of the same check carrying the pass's wall and tokens cells, or the cells it logged
 /// (`unanswered`).
 ///
+/// ONE ROW ANSWERS ONE PASS (477 T80): the rows are counted by key and each pass, oldest first, spends one of its cells' rows (its own
+/// cells first, then its logged ones), so two short passes of one check and the same cost cells owe two rows. A row carries no agent
+/// id to match on. Until T80 a row answered every pass of its key: message-checks a1e5c4cfa51d2edf4 and a42ef66db0870edce (6 s,
+/// 16k in (11k cached) / 0.5k out) went unrowed beside two older 470 rows of the same cells (477 T78).
+///
 /// # Errors
 ///
 /// Where a pass has no tokens cell (the Python's `KeyError`).
 pub fn unanswered(passes: &[Pass], ledger_text: &str) -> Result<Vec<Pass>, String> {
-    let keys: HashSet<RowKey> = measured_rows(ledger_text)
+    let mut rows: HashMap<RowKey, usize> = HashMap::new();
+    for key in measured_rows(ledger_text)
         .into_iter()
         .filter_map(|(_, c)| row_key(&c))
-        .collect();
+    {
+        *rows.entry(key).or_default() += 1;
+    }
     let mut out = Vec::new();
     for p in passes {
         let mut cells = vec![(required(p, "wall")?, required(p, "tokens")?)];
@@ -306,11 +314,13 @@ pub fn unanswered(passes: &[Pass], ledger_text: &str) -> Result<Vec<Pass>, Strin
             cells.push(pair);
         }
         let check = norm(required(p, "check")?);
-        if !cells
+        let spent = cells
             .iter()
-            .any(|(w, k)| keys.contains(&(check.clone(), norm(w), norm(k))))
-        {
-            out.push(p.clone());
+            .map(|(w, k)| (check.clone(), norm(w), norm(k)))
+            .find(|key| rows.get(key).is_some_and(|n| *n > 0));
+        match spent.and_then(|key| rows.get_mut(&key)) {
+            Some(n) => *n -= 1,
+            None => out.push(p.clone()),
         }
     }
     Ok(out)
