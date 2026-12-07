@@ -271,6 +271,7 @@ key	verdict	chars	guard	kind	by	over	head
 8d8d965e504a23a9	PASS	480	workflow-hooks	refuse	a327b183d7f2b1341		BLOCKED: an agent() call of type `Explore` would not run on the
 8e20d7713ce6b3c3	PASS	639	pool-idle-hooks	block	ad0388fce1b17e7b4		pool-idle: <path> is free and N TN is READY, overlapping no task
 8e32a146cf4fd856	PASS	357	no-poll-hooks	refuse	round-arbiter aad643ace8004667b (ask:guard-wordings-sleep-and-slot: the original first line, no further review)		BLOCKED (no-poll): `sleep` was invoked in a form that evades the harness's
+8ec2a05412ee3d7e	PASS	199	new-file-hooks	refuse	ad2f28cad595f26d8		BLOCKED: a new question file takes a RESERVED prefix, so parallel queues
 901ed7703834409b	BASELINE	393	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review would spend its round on work that has not
 90810f96d5282f4d	PASS	664	claims-file-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: the research claims sheet is not opened by hand (Bash). Ask
 9156687b74d9305e	PASS	404	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git add would stage another agent's uncommitted edits, and your
@@ -487,3 +488,4 @@ fea86051af136fca	PASS	448	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an a
 ff059246d00efa07	PASS	153	gate-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: GATE_OK with no reason given. Give one where the token is,
 ff0eedda411337c1	BASELINE	640	feature-approval-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would add a feature with open work the GM has
 ff3c1b1913177287	PASS	383	clone-sync-hooks	refuse	a2dd035ad298f1924		BLOCKED: <path> is clean (a new work unit) but behind develop, a
+ff8983905809d86d	PASS	387	no-branch-hooks	refuse	ad2f28cad595f26d8		BLOCKED (no-branch): only the lane moves main while hand-in-base is staged. File

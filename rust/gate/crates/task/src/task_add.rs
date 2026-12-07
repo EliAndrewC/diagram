@@ -518,11 +518,7 @@ fn cli_into(
             2,
         );
     }
-    let marked = match regresses(title, env) {
-        Ok(t) => t,
-        Err(refused) => return refused,
-    };
-    let estimated = match benefit(&marked, performance, env) {
+    let estimated = match regresses(title, env).and_then(|m| benefit(&m, performance, env)) {
         Ok(t) => t,
         Err(refused) => return refused,
     };

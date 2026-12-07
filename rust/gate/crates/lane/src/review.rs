@@ -63,7 +63,7 @@ pub(crate) use carry::record;
 pub(crate) use carry::Filed;
 use carry::{file_task, fixed};
 #[cfg(test)]
-use carry::{filed_id, home};
+use carry::{filed_id, filing_of, home};
 
 /// The bundles' directory, in the lane's directory of the git common directory.
 pub const DIR: &str = "reviews";

@@ -188,7 +188,7 @@ fn keep(dir: &Path, guard: &str, event: &str, answer: &Answer) {
     }
 }
 
-/// GUARD_EDIT_OK: 477 T129 - an answer said outside [`run`] is kept as [`keep`] keeps a hook's: the Stop's background idle check
+/// 477 T129: an answer said outside [`run`] is kept as [`keep`] keeps a hook's: the Stop's background idle check
 /// (`l7r-guard --idle-check`, 451 T183) speaks set-down-hooks' block with no hook path, so its suite rendered none of it and its
 /// rows of `dev/guard-messages.tsv` could be neither judged nor pruned.
 pub fn keep_said(guard: &str, event: &str, answer: &Answer) {

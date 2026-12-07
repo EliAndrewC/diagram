@@ -25,6 +25,14 @@ pub(crate) struct Filed {
 /// its reply names and the text it wrote, or the reply's words where it filed nothing.
 pub(super) fn file_task(tree: &Path, feature: &str, title: &str) -> Result<Filed, String> {
     let (said, wrote) = l7r_gate_task::task_add::cli_wrote(&[feature.to_owned()], tree, title);
+    filing_of(&said, wrote)
+}
+
+/// A `task-add` reply read as a filing: the id it names with the text it `wrote`, or the reply's words where it names none.
+pub(super) fn filing_of(
+    said: &l7r_gate_core::Reply,
+    wrote: Vec<(std::path::PathBuf, String)>,
+) -> Result<Filed, String> {
     filed_id(&said.stdout)
         .map(|id| Filed { id, wrote })
         .ok_or_else(|| format!("{}{}", said.stdout, said.stderr).trim().to_owned())

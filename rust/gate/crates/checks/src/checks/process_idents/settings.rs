@@ -106,7 +106,10 @@ fn cites(like: &str, lines: &[&str]) -> bool {
 fn stray(like: &str, lines: &[(usize, &str)]) -> Option<(usize, String)> {
     lines.iter().find_map(|&(at, line)| {
         let mark = line.find("PROCESS:")?;
-        let opener = if like.ends_with(".rs") {
+        let opener = if std::path::Path::new(like)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("rs"))
+        {
             let open = line[..mark].find("//")?;
             let next = line[open + 2..]
                 .chars()
