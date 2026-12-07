@@ -23,10 +23,65 @@ pub const GUARD: Guard = Guard {
 
 const TOKEN: &str = "SOURCE_EDIT_OK";
 
-static BLOCK: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r"(?si)<!--\s*SOURCE: GM NOTES.*?<!--\s*END SOURCE\s*-->")
+static OPENING: LazyLock<Regex> = LazyLock::new(|| {
+    crate::shared::regex::build(r"(?i)<!--\s*SOURCE: GM NOTES")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
+
+static CLOSING: LazyLock<Regex> = LazyLock::new(|| {
+    crate::shared::regex::build(r"(?i)<!--\s*END SOURCE\s*-->")
+        .unwrap_or_else(|e| unreachable!("{e}"))
+});
+
+/// The first match of `re` in `disk` at or after `from`, as its start and end.
+fn find(re: &Regex, disk: &str, from: usize) -> Option<(usize, usize)> {
+    re.find_from_pos(disk, from)
+        .ok()
+        .flatten()
+        .map(|m| (m.start(), m.end()))
+}
+
+/// The file's SOURCE blocks, in order. A block is an opening to its next closing; an opening met by another opening before
+/// any closing (left open, 479 T16, plan D27) is its opening line and the run of quoted (`>`) lines after it, blank lines
+/// between them included - read to the next closing, it took in the session's own text and the next block. An opening with
+/// no closing after it is no block, as before.
+pub(crate) fn blocks(disk: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut at = 0;
+    while let Some((start, end)) = find(&OPENING, disk, at) {
+        let next = find(&OPENING, disk, end).map(|(s, _)| s);
+        match (next, find(&CLOSING, disk, end)) {
+            (Some(n), c) if c.is_none_or(|(c, _)| n < c) => {
+                out.push(&disk[start..quoted(disk, start)]);
+                at = n;
+            }
+            (_, Some((_, c))) => {
+                out.push(&disk[start..c]);
+                at = c;
+            }
+            _ => break,
+        }
+    }
+    out
+}
+
+/// Where an unclosed block opening at `start` ends: the end of its last quoted line, or of its opening line if none follows.
+fn quoted(disk: &str, start: usize) -> usize {
+    let line_end = |from: usize| disk[from..].find('\n').map_or(disk.len(), |i| from + i);
+    let mut end = line_end(start);
+    let mut pos = end;
+    while pos < disk.len() {
+        let next = line_end(pos + 1);
+        let line = disk[pos + 1..next].trim_start();
+        if line.starts_with('>') {
+            end = next;
+        } else if !line.is_empty() {
+            break;
+        }
+        pos = next;
+    }
+    end
+}
 
 /// What the call would do to a block, or None.
 pub(crate) fn report(path: &str, old: &str, new: &str) -> Option<String> {
@@ -35,11 +90,7 @@ pub(crate) fn report(path: &str, old: &str, new: &str) -> Option<String> {
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let blocks: Vec<&str> = BLOCK
-        .find_iter(&disk)
-        .map_while(Result::ok)
-        .map(|m| m.as_str())
-        .collect();
+    let blocks = blocks(&disk);
     let anchor = old.trim();
     if !anchor.is_empty() && blocks.iter().any(|b| b.contains(anchor)) {
         return Some(format!(

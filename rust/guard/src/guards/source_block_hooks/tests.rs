@@ -68,3 +68,73 @@ fn the_refusal_and_the_escape() {
     };
     assert!(decide(&bare, &Session::from_input(&bare.input)).is_empty());
 }
+
+/// Shaped as the reviewer notes' lines 893 to 919 (479 T16, plan D27): two openings each met by the next before any closing,
+/// then a closed block.
+const OPEN: &str = "<!-- SOURCE: GM NOTES -->";
+const FIRST: &str = "> Okay, carry on then.";
+const OURS: &str = "The case (measured 2026-12-02): 106 open, 71 filed.";
+const SECOND: &str = "> I see a lot more stuff in the main orchestration session.";
+const THEIRS: &str = "The reviewer's measure, repeated on its occasion.";
+
+fn notes() -> String {
+    format!(
+        "## His forty-ninth message\n\n{OPEN}\n{FIRST}\n\n{OURS}\n\n## His fiftieth message\n\n{OPEN}\n{SECOND}\n\n\
+         {THEIRS}\n\n## His fifty-first message\n\n{OPEN}\n> Why am I still seeing so many?\n\n> Also, the third time.\n\
+         <!-- END SOURCE -->\n\nafter\n"
+    )
+}
+
+#[test]
+fn an_unclosed_block_is_its_opening_and_its_quoted_lines() {
+    let path = file("unclosed", &notes());
+    assert_eq!(report(&path, OURS, ""), None);
+    assert_eq!(report(&path, THEIRS, ""), None);
+    assert_eq!(report(&path, "## His fiftieth message", ""), None);
+    for held in [
+        FIRST,
+        SECOND,
+        "Okay, carry on",
+        "> Also, the third time.",
+        "so many?\n\n> Also",
+    ] {
+        assert!(report(&path, held, "").is_some(), "{held}");
+    }
+    let closed = notes().replace(
+        &format!("{FIRST}\n"),
+        &format!("{FIRST}\n<!-- END SOURCE -->\n"),
+    );
+    let closed = closed.replace(
+        &format!("{SECOND}\n"),
+        &format!("{SECOND}\n<!-- END SOURCE -->\n"),
+    );
+    assert_eq!(report(&path, "", &closed), None);
+    let dropped = notes().replace(FIRST, "> Okay.");
+    assert!(report(&path, "", &dropped)
+        .unwrap()
+        .contains("change or drop 1 SOURCE block(s)"));
+}
+
+#[test]
+fn the_blocks_read() {
+    let text = notes();
+    let got = super::blocks(&text);
+    assert_eq!(got.len(), 3);
+    assert_eq!(got[0], format!("{OPEN}\n{FIRST}"));
+    assert_eq!(got[1], format!("{OPEN}\n{SECOND}"));
+    assert!(
+        got[2].starts_with(OPEN)
+            && got[2].ends_with("<!-- END SOURCE -->")
+            && !got[2].contains(THEIRS)
+    );
+    let gap = format!("{OPEN}\n\n> one\n   \n> two\nours\n{OPEN}\n> three\n<!-- END SOURCE -->");
+    assert_eq!(
+        super::blocks(&gap)[0],
+        format!("{OPEN}\n\n> one\n   \n> two")
+    );
+    assert_eq!(
+        super::blocks(&format!("{OPEN}\n{OPEN}\nlast <!-- END SOURCE -->"))[0],
+        OPEN
+    );
+    assert!(super::blocks(&format!("ours\n{OPEN}\n> never closed\n")).is_empty());
+}

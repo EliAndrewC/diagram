@@ -128,6 +128,15 @@ fn source_block_cases() {
     let keep = format!("intro\n{open}\n{held}\n<!-- END SOURCE -->\nnew tail\n");
     let (path, none) = (doc.to_str().unwrap(), dir.join("none.md"));
     std::fs::write(&none, "no blocks here\n").unwrap();
+    // 479 T16 (plan D27): a block left open, met by the next opening, is its opening and its quoted lines alone
+    std::fs::create_dir(dir.join("open")).unwrap();
+    let open_doc = dir.join("open").join("doc.md");
+    std::fs::write(
+        &open_doc,
+        format!("{open}\n> {held}\n\nours, between.\n\n{open}\n> theirs\n<!-- END SOURCE -->\n"),
+    )
+    .unwrap();
+    let open_path = open_doc.to_str().unwrap();
     replay(
         "source-block-hooks",
         &[
@@ -160,6 +169,16 @@ fn source_block_cases() {
                 "the documented escape",
                 edit(path, &held, "SOURCE_EDIT_OK - the GM asked"),
                 "ok",
+            ),
+            (
+                "OUR text after a block left open",
+                edit(open_path, "ours, between.", "ours, between, mended."),
+                "ok",
+            ),
+            (
+                "the GM's words in a block left open",
+                edit(open_path, &held, "The color was gray."),
+                "blocked",
             ),
             (
                 "a file with no SOURCE block",
