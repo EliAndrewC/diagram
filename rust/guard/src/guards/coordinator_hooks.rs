@@ -32,7 +32,8 @@
 //! - (d) `other` (461 T255; the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): an Edit,
 //!   Write or `NotebookEdit` of ANY file of the clone but those the coordinator keeps (`l7r_shared::coordinator`) - a
 //!   feature's `tasks.md` and `request.md`, the reviewer notes (`dev/process/reviewer-notes.md`, 479 T01), their coverage ledger
-//!   (`dev/process/coverage.jsonl`, 479 T02) and `dev/review-ledger.md` - or its git directory is refused,
+//!   (`dev/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`dev/process/coverage-rulings.jsonl`, 479 T18) and
+//!   `dev/review-ledger.md` - or its git directory is refused,
 //!   naming `make builder-brief` and the tasks that automate the session's hand fixes (that day it wrote
 //!   `dev/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 dev/audits
 //!   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the kept files). Since 461 T260 the shell's writes take the
@@ -122,8 +123,8 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
 }
 
 /// Whether the clone's file `parts` is one the coordinator keeps by hand (461 T255): a feature's `tasks.md` and `request.md`, the
-/// reviewer notes, their coverage ledger, the review ledger (the one list, `l7r_shared::coordinator`, which `make file-staged`
-/// commits alone, 462 T626) - and its git directory, the records and reports its make targets write.
+/// reviewer notes, their coverage ledger and its rulings, the review ledger (the one list, `l7r_shared::coordinator`, which
+/// `make file-staged` commits alone, 462 T626) - and its git directory, the records and reports its make targets write.
 // GUARD_EDIT_OK: feature 462 T626 - the kept list moved to the shared library, unchanged, so file-staged reads the same four files
 fn kept(parts: &[&str]) -> bool {
     matches!(parts, [".git", ..]) || crate::shared::coordinator::kept(parts)
@@ -440,8 +441,8 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
         }
         Rule::Other => format!(
             "BLOCKED: {rel} - the coordinating session writes only a feature's tasks.md and request.md, the reviewer notes \
-             (dev/process/reviewer-notes.md), their coverage ledger (dev/process/coverage.jsonl) and dev/review-ledger.md; a \
-             source, doc or dev/audits entry goes to a builder.\n\
+             (dev/process/reviewer-notes.md), their coverage ledger (dev/process/coverage.jsonl), its rulings \
+             (dev/process/coverage-rulings.jsonl) and dev/review-ledger.md; a source, doc or dev/audits entry goes to a builder.\n\
              Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> TITLE=\"<title>\")\n\
              {HAND_FIXES}\n\
              {escape}\n"

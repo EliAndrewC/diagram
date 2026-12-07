@@ -1,6 +1,7 @@
 //! THE FILES THE COORDINATING SESSION KEEPS BY HAND, ONE LIST (461 T255; 462 T626): a feature's `tasks.md` and `request.md`, the
 //! reviewer notes (`dev/process/reviewer-notes.md`, out of 449's directory since 479 T01), their coverage ledger
-//! (`dev/process/coverage.jsonl`, 479 T02) and `dev/review-ledger.md`. The guard refuses the session's Edit of any other file of
+//! (`dev/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`dev/process/coverage-rulings.jsonl`, 479 T18) and
+//! `dev/review-ledger.md`. The guard refuses the session's Edit of any other file of
 //! the clone (`coordinator_hooks.rs`, which adds the git directory), and `make file-staged` commits only these and the paths its
 //! FILES names (`l7r_gate_land`'s `file_staged.rs`): on 2026-12-01 its `git add -u` swept a dispatched spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6. In the guard's library
 //! because both read it and the guard reaches no gate crate.
@@ -12,7 +13,11 @@ pub fn kept(parts: &[&str]) -> bool {
     matches!(
         parts,
         ["specs", _, "tasks.md" | "request.md"]
-            | ["dev", "process", "reviewer-notes.md" | "coverage.jsonl"]
+            | [
+                "dev",
+                "process",
+                "reviewer-notes.md" | "coverage.jsonl" | "coverage-rulings.jsonl"
+            ]
             | ["dev", "review-ledger.md"]
     )
 }
@@ -28,13 +33,14 @@ mod tests {
     use super::kept_path;
 
     #[test]
-    fn the_five_kept_files_and_nothing_beside_them() {
+    fn the_kept_files_and_nothing_beside_them() {
         for rel in [
             "specs/462-x/tasks.md",
             "specs/346-y/request.md",
             "dev/process/reviewer-notes.md",
             "dev/review-ledger.md",
             "dev/process/coverage.jsonl",
+            "dev/process/coverage-rulings.jsonl",
         ] {
             assert!(kept_path(rel), "{rel}");
         }
@@ -46,6 +52,7 @@ mod tests {
             "dev/process/other.md",
             "dev/process/coverage-sources.md",
             "dev/coverage.jsonl",
+            "dev/coverage-rulings.jsonl",
             "dev/reviewer-notes.md",
             "tasks.md",
             "dev/audits/review-ledger.md",

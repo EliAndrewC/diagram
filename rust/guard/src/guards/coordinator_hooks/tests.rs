@@ -594,6 +594,8 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     ));
     // 479 T17: the coverage ledger, the session's since 479 T02, is named among the kept files a refused session may write
     assert!(refused(&got, "dev/process/coverage.jsonl"));
+    // 479 T18: so are its coverage-check rulings, kept beside the ledger
+    assert!(refused(&got, "dev/process/coverage-rulings.jsonl"));
     assert!(refused(
         &got,
         "make builder-brief T=<task> F=<feature> KIND=fix"

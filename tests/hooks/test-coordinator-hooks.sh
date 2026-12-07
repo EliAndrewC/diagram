@@ -85,7 +85,7 @@ echo "4b. (d) ANY OTHER FILE OF THE CLONE, AND A SCRIPT OVER THE LOGS (461 T255)
 check "Write of a dev/audits entry"      blocked "$(edit_ev "$C/dev/audits/lane-end-carry-tries.md" Write)" 'make builder-brief T=<task> F=<feature> KIND=fix'
 check "Edit of plan-done.md"             blocked "$(edit_ev "$C/specs/461-lane/plan-done.md")" 'BLOCKED: specs/461-lane/plan-done.md - the coordinating session writes only'
 check "Edit of another port-talk note"   blocked "$(edit_ev "$C/specs/449-rust-codebase/port-talk-handoff.md")" 'a sync merge, a stale done ref.'
-check "Edit of the notes' old path (479)" blocked "$(edit_ev "$C/specs/449-rust-codebase/port-talk-gm-goal.md")" 'the reviewer notes (dev/process/reviewer-notes.md), their coverage ledger (dev/process/coverage.jsonl)'
+check "Edit of the notes' old path (479)" blocked "$(edit_ev "$C/specs/449-rust-codebase/port-talk-gm-goal.md")" 'their coverage ledger (dev/process/coverage.jsonl), its rulings (dev/process/coverage-rulings.jsonl)'
 check "a shell append to another note"   blocked "$(bash_ev 'echo note >> specs/449-rust-codebase/port-talk-handoff.md')" 'BLOCKED: specs/449-rust-codebase/port-talk-handoff.md - the coordinating session writes only'
 check "a heredoc into dev/audits (T260)" blocked "$(bash_ev $'cat > dev/audits/x.md <<\'EOF\'\n# x\nEOF')" 'before the command'
 check "a loop over the lane's attempts"  blocked "$(bash_ev 'git fetch -q; for f in .git/l7r-lane/attempts/*.log; do tail -1 $f; done')" 'KIND=measurement'
