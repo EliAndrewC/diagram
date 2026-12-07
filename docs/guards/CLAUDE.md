@@ -7,10 +7,12 @@ changing a guard, or you are auditing what the guards cost (`make audit`). Read 
 **What the parts are.** The file these parts were split from (the guards' record, at the split commit's parent) was 202,276
 bytes in 343 lines, too large to read whole. Feature 481 T01 (plan D1 to D3) divided it at each level-2 heading, then by whole
 lines up to 20,000 bytes, into the parts below: every line unchanged, in exactly one part, in order, so
-`cat docs/guards/[0-9]*.md` is the old file byte for byte. A part adds no heading or table header of its own: a table's header
-and separator lines stand only in the part that holds them, and its other parts are rows alone (their columns are named below).
-A relative link inside a part was written from `docs/`, so `../CLAUDE.md` there means the root `CLAUDE.md` and `worktrees.md`
-means `docs/worktrees.md`.
+`cat docs/guards/[0-9]*.md` is the old file but for its link targets (the split's commit, 21ef4242a4, holds it byte
+for byte). A part adds no heading or table header of its own: a table's header and separator lines stand only in the part
+that holds them, and its other parts are rows alone (their columns are named below).
+A relative link inside a part resolves from `docs/guards/` (481 T11 rewrote each one written for `docs/`), so `../../CLAUDE.md`
+there means the root `CLAUDE.md` and `../worktrees.md` means `docs/worktrees.md`; `make rust-test` fails on one that resolves to
+no file (`rust/gate/crates/checks/src/checks/documents/guard_part_links.rs`).
 
 **A working step.** The parts serve feature 481 only until its later steps: each part is removed once its lines stand where
 FR-002, FR-009, FR-010 or FR-011 of `specs/481-guard-process-idents/spec.md` put them (FR-005).

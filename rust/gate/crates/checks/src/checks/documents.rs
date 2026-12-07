@@ -13,6 +13,7 @@ mod citation_inventory;
 mod claude_md_quotes;
 mod derived_quick;
 mod docs_mechanism;
+mod guard_part_links;
 mod item_labels;
 mod modal_split_pointer;
 mod one_root_claude_md;

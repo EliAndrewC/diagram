@@ -63,7 +63,7 @@ turns, which no rewrite of one command can do), and the destructive or decision-
 above.
 
 **An escape is an invocation too.** Every guard's BLOCKING decision is anchored through
-[`rust/guard/shared/src/escape.rs`](../rust/guard/shared/src/escape.rs), and every token matched in a COMMAND goes through
+[`rust/guard/shared/src/escape.rs`](../../rust/guard/shared/src/escape.rs), and every token matched in a COMMAND goes through
 `shared::escape::used` (`hm_escape.py escape <TOKEN>` until feature 449 T129), which blanks heredocs and quoted strings, drops search-command
 segments and drops `for VAR in` word lists. The census of which tokens those are is DERIVED
 (`tests/tooling/test_guard_firing_log.py`): it enumerates every `*_OK` in `scripts/` and the skill
