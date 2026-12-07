@@ -109,6 +109,8 @@ areca	areca
 areca nut	areca
 areca palm	areca
 ares	are
+arita mandarin	Arita mandarins
+arita mandarins	Arita mandarins
 arresting tools	three arresting tools
 arrow bamboo	yadake
 arrow lane	archery strip
@@ -578,6 +580,8 @@ chikugo	Chikugo
 chikugo province	Chikugo
 chikurin	take-yabu
 chimei	chimei
+china merchants	China Merchants
+china merchants'	China Merchants
 chinese toon	toon
 chinese turkestan	Chinese Turkestan
 chinese-leaning	Chinese-leaning village
@@ -1416,6 +1420,8 @@ four-handed net	four-handed net
 four-handed nets	four-handed net
 four-room	four-room type
 four-room type	four-room type
+four-to bale	four-to bale
+four-to bales	four-to bale
 fourier	Fourier
 fox	Fox Clan
 fox clan	Fox Clan
@@ -2544,6 +2550,8 @@ kido	kido
 kidoban	kidoban
 kidobans	kidoban
 kigoya	kigoya
+kii	Kii
+kii province	Kii
 kikaijima	Kikaijima
 kikaijima's	Kikaijima
 kiku	kiku
@@ -3073,6 +3081,7 @@ million btu	BTU
 mimasaka	Mimasaka
 mimasaka province	Mimasaka
 mimizuka	ear mound
+min-zhe	Min-Zhe
 minbusho note	Minbusho notes
 minbusho notes	Minbusho notes
 miner's	siege mining
@@ -4047,6 +4056,7 @@ san-no-ma	ni-no-ma
 san-no-maru	sannomaru
 san-no-torii	ichi-no-torii
 sanban yuan	three-squads courtyard
+sanbuxiang	sanbuxiang
 sanctuaries	honden
 sanctuary	honden
 sand field	shatian
@@ -4122,6 +4132,8 @@ seams	seam
 season word	season word
 season words	season word
 secondary forest	secondary forest
+secondary river	secondary river
+secondary rivers	secondary river
 secondary succession	secondary succession
 secondary woodland	secondary forest
 secondary woodlands	secondary forest
@@ -4788,6 +4800,7 @@ tea gardens	tea garden
 tea-factor	tea-factor
 tea-factors	tea-factor
 tea-factors'	tea-factor
+tea-rice	tea-rice
 tedai	tedai
 teien	teien
 teikaku	teikaku
@@ -4979,6 +4992,8 @@ tosho-gu	Toshogu
 toshogu	Toshogu
 toshuko	toshuko
 total length and fall	fall
+totomi	Totomi
+totomi province	Totomi
 town elder	toshiyori
 town elders	toshiyori
 town grain	town grain
