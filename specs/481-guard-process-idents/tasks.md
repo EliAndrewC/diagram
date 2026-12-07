@@ -2,9 +2,9 @@
 
 Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
 
-**Input**: `request.md` (the GM's words of 2026-12-07); `spec.md` (FAITHFUL, round 2, c850deda45); `plan.md`, whose first section (D1 to D9) its first task builds.
+**Input**: `request.md` (the GM's words of 2026-12-07); `spec.md` (FAITHFUL, round 2, c850deda45); `plan.md`, whose first section (D1 to D9) T01 builds and whose second (D10 to D23) T02 to T10 and T12 to T18 build; T11 is a `[bugfix]` of T01 the coordinating session filed.
 
-**The order** (spec FR-012, FR-014; plan D9): T01, the split of `docs/guards.md`, is the feature's first build commit and goes before every other task; it is made on 2026-12-07 while the session's record of that date serves, or else after 479 closes. **Owed, not drafted**: T02 onward, with the plan's later sections, are a separate later amendment, by the coordinating session's instruction (2026-12-07).
+**The order** (spec FR-012, FR-014; plan D9): T01, the split of `docs/guards.md`, is the feature's first build commit and goes before every other task; it is made on 2026-12-07 while the session's record of that date serves, or else after 479 closes. The rest (plan D10, D14, D15, D17 to D22): T02, T03 and T04 after T01, in any order; T05 after T04; T06 after T02, T03 and T05; then T07, T08, T09, T10, T12, T13 and T14 in that order, each after the one before it lands, since they share ident directories (D14); T15 after T14; T16 after T15; T17 after T03 and T06; T18 last, after T05 and T14 to T17. A task that writes or checks an ident (T02, T06 to T10, T12 to T18) is built only where 479's ident format and checker stand in its tree (D10).
 
 Every task is tooling, so every task is `research: rendering`. A task whose files include a HELD file (`rust/guard/src/**` and `rust/guard/shared/src/**` but their tests, `scripts/hooks/*.sh`, the root `Makefile`) says so; its builder runs `make guard-edit FILE=<file> WHY="<reason>"` for each before the first edit. Every task writes prose or code: American spellings, hyphens only.
 
@@ -45,4 +45,8 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
 - [ ] T15 the knob table's knobs moved into the idents of the decisions they serve - each row verbatim into decision.md, its value in ident.json, its constant citing the ident and its baseline row pruned - and the knob table's part removed (spec FR-011, FR-005; plan D16, D18); its files include HELD guard sources
       research: rendering
 - [ ] T16 the copy of the old root CLAUDE.md's guard table moved, each row to the history.md of the idents its guards cite and the rest to the feature's archive file, and its parts removed (spec FR-010, FR-005; plan D16, D19)
+      research: rendering
+- [ ] T17 the view of what is enforced, make guards, printed on demand from the PROCESS: citations and each ident.json, and FR-013's route from make guard-log to an ident's measurements.jsonl with its first line (spec FR-006, FR-013, SC-005, SC-008; plan D20, D21); its files include the root Makefile (HELD)
+      research: rendering
+- [ ] T18 the close: docs/guards/CLAUDE.md made FR-007's index naming make guards and no part, the tools' path lists moved from the parts to dev/process/, and the closing checks (spec FR-005, FR-007, FR-008, SC-001, SC-002, SC-004, SC-006; plan D22)
       research: rendering
