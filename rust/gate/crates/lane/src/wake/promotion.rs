@@ -30,18 +30,21 @@ use crate::snapshot::TIER;
 /// `develop` before the wait says so, and the period it is said again. WHY half an hour: of the tier's 1,725 `run` lines (2026-11-29
 /// to 2026-12-07, read 2026-12-07) a snapshot ran a median 1.2 minutes, 10.4 at the 95th percentile, 78.5 the longest; with
 /// `check-tier-wait-s` at 0 a healthy tier starts one within a poll of `staging` moving, so 30 minutes is three times the 95th
-/// percentile's run - and the freeze of 2026-12-07 would have been said by 14:21Z, half an hour before the GM saw it. PROCESS: GUESS
+/// percentile's run - and the freeze of 2026-12-07 would have been said by 14:21Z, half an hour before the GM saw it.
+/// PROCESS: GUESS
 pub const FROZEN_S: f64 = 30.0 * 60.0;
 /// The knob's variable.
 pub const FROZEN_KNOB: &str = "LANE_TIER_FROZEN_S";
 /// GUESS knob (`LANE_REPAIR_UNHELD_S`, 477 T104): how long an open repair entry may stand with no builder's tree holding it before
 /// the wait says so. WHY half an hour: of 280 entries briefed (`repairs.jsonl` against the pool log's `brief` lines, 2026-11-26 to
-/// 2026-12-07, read 2026-12-07) the brief came a median 1 minute after the filing, 11 at the 90th percentile. PROCESS: GUESS
+/// 2026-12-07, read 2026-12-07) the brief came a median 1 minute after the filing, 11 at the 90th percentile.
+/// PROCESS: GUESS
 pub const UNHELD_S: f64 = 30.0 * 60.0;
 /// The knob's variable.
 pub const UNHELD_KNOB: &str = "LANE_REPAIR_UNHELD_S";
 /// GUESS: the least seconds between two askings of the open repairs ([`Watch::unheld`]), which read two logs and some git; a repair
-/// waits its [`UNHELD_S`] anyway, so a minute more is nothing. PROCESS: GUESS
+/// waits its [`UNHELD_S`] anyway, so a minute more is nothing.
+/// PROCESS: GUESS
 pub const ASK_S: f64 = 60.0;
 /// The `why` of the frozen tier's `owed` line, the key - with `develop`, `since` and `period` - of "said once a ceiling".
 pub const FROZEN: &str = "frozen";
