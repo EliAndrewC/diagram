@@ -41,6 +41,7 @@ static DO_DONE: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|[;\n&])\s*(do|done)
 /// How slowly the main session's wait may check, at most (s): GUESS (feature 451 D13, FR-008) - research R5's waits slept 300 to
 /// 1,500 s between checks of an agent's output, so an agent gone idle sat unnoticed for minutes; a minute is the spec's knob, retuned
 /// from the waits FR-004's data records.
+/// PROCESS: `NO_POLLING`
 pub(super) const POLL_CHECK_S: u64 = 60;
 
 /// A main-session wait loop slower than its check refused, or stood aside by `SLOW_POLL_OK` and its reason (D13); None where the

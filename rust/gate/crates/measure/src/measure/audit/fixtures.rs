@@ -44,6 +44,7 @@ pub(super) struct LeftOut {
 
 /// The told rows a rate is given over (451 T480). GUESS: below 20 one row moves the rate by five points or more, so it would read
 /// as a measurement it is not; a knob to move.
+/// PROCESS: `GUARD_FIRINGS_LOGGED`
 pub(super) const TOLD_ENOUGH: usize = 20;
 
 /// The guard whose `closing-owes` rows only a signal from outside the row tells apart.

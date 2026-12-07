@@ -50,3 +50,16 @@ Every escape states a reason of two words or more, and every firing is recorded 
 is for a destructive action or a decision only the session can supply. When you add one: match
 invocations, not mentions; check the escape first; prove it fires by deleting it and watching a test
 go red.
+
+## The knob table's heading and note (lines 300-307 of `docs/guards.md`, part 13's lines 1-8; moved by 481 T15, plan D18)
+
+Each row of the table under it went verbatim to the `decision.md` of the ident of the decision its knob serves (`dev/process/<IDENT>/`, under `## Its knobs`), and each constant it names cites that ident by `PROCESS:`, its value a `values` entry of the ident's `ident.json`.
+
+## The knob table (451 plan D14)
+
+When retuning a guard's or the gate's threshold, or adding one, read this. Each knob is labeled at its constant too; `make
+tunables` does not walk the tooling crates (its walk skips them on purpose: claims are the engine's), so this table is where the
+tooling's knobs are listed. It holds the four knobs of 451's `data-model.md` and every module-level numeric constant of `rust/guard`
+and `rust/gate` whose comment labels it GUESS and names feature 451 (`dev/measurements/2026-12-01/472-t01-close/knobs.py` lists
+them, 472 T01 (d)); a knob added under 451's rules gets a row. A GUESS is a knob to move on its data, never a target to defend.
+Paths are under `rust/guard/src/` (guard), `rust/guard/shared/src/` (shared) and `rust/gate/crates/` (gate).

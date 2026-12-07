@@ -23,6 +23,7 @@ use std::path::Path;
 use memchr::memmem::Finder;
 
 /// The bytes read at a time: a GUESS knob (451 T508), small enough to stay in cache, large enough that the read calls are few.
+/// PROCESS: `CHECK_PASS_OWES_LEDGER_ROW`
 pub const CHUNK: usize = 64 * 1024;
 
 /// What is asked of the text after the key: its UTF-8 prefix as read so far and whether the read is at its end; None reads more.

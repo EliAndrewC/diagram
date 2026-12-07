@@ -51,16 +51,19 @@ const MAGIC: &str = "l7r-reversal-index 1";
 
 /// The bytes at each end of the covered prefix the index keeps and checks against the log (a GUESS knob, 451 T443): 4 KiB holds the
 /// last 10 to 15 lines of a log whose lines run 250 to 400 bytes (observed 2026-11-27, the 451 log's 169,220 lines over 44.4 MB).
+/// PROCESS: `ROUND_ARBITER_RULES_AT_TRIPWIRE`
 const WINDOW: u64 = 4096;
 
 /// How far the log may grow past the index before a hook rewrites it (a GUESS knob, 451 T443): the tail is scanned on every call
 /// either way, about 0.5 ms a MB (`t392-results.md`), so this trades that scan against a write of the index.
+/// PROCESS: `ROUND_ARBITER_RULES_AT_TRIPWIRE`
 const STALE: u64 = 1024 * 1024;
 
 /// How old a temporary index file must be before a write sweeps it (a GUESS knob, 451 T459): a hook killed between [`store`]'s write
 /// and its rename leaves one that nothing else removes; a running writer's is milliseconds to seconds old (a rebuild scans the whole
 /// log between them: about 12 ms for the 451 log's 44.4 MB read a chunk at a time, measured 2026-11-27, `t392-results.md`), so an
 /// hour is far past any writer still alive.
+/// PROCESS: `ROUND_ARBITER_RULES_AT_TRIPWIRE`
 const SWEEP_AGE: std::time::Duration = std::time::Duration::from_secs(3600);
 
 /// The index of a log at `log`: `<its directory>/reversal/<its stem>.idx`; None for a path with no directory or name.

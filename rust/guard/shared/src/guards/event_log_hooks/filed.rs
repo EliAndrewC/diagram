@@ -61,6 +61,7 @@ use crate::shape::strip_heredocs;
 /// 72 h. Of 571 task-only briefs in the clone's logs, the start their log's feature made of that task was p50 0.3 h, p90 1.8 h old,
 /// 14 past 24 h, the longest of them 34.1 h (444's T16), and then 313, 618 and 799 h (7 agents), measured 2026-11-21 (each such
 /// subagent's first line against the clone's `task-starts.jsonl`); the bound keeps the 34 h one and drops the three weeks-old ones.
+/// PROCESS: `HOOK_EVENTS_LOGGED`
 pub(super) const STALE_START_S: f64 = 72.0 * 3600.0;
 
 pattern!(FEATURE_ARG, r#"(?:^|\s)F=["']?([A-Za-z0-9][\w.-]*)"#);

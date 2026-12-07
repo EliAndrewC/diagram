@@ -334,6 +334,7 @@ fn stamp_path(root: &Path, area: &Area) -> Option<PathBuf> {
 /// landing and review trees, three pool trees. The stamp held ONE key in the COMMON git directory, so a tree's green gate replaced the
 /// key another tree's content had gone green at: of the gate runs from 2026-11-20 to 11-27, hooks-test reran in 32 of 37 that followed
 /// another tree's gate, against 72 of 134 that followed the same tree's (the event log's gate Phase lines). A key past it gates again.
+/// PROCESS: `PUSH_NEEDS_GREEN_GATE`
 const STAMP_KEEP: usize = 6;
 
 /// The keys an area's stamp keeps, newest first: one a line (a stamp written before T304 is its one key).

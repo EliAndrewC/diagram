@@ -1,0 +1,48 @@
+{
+  "label": "GUESS",
+  "values": [
+    {
+      "name": "IDLE_HOURS",
+      "value": 12,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/src/guards/scratch_sweep_hooks/disk.rs:IDLE_HOURS"
+    },
+    {
+      "name": "STALE_HOURS",
+      "value": 48,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/src/guards/scratch_sweep_hooks/disk.rs:STALE_HOURS"
+    },
+    {
+      "name": "FREE_PCT",
+      "value": 20,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/src/guards/scratch_sweep_hooks/disk.rs:FREE_PCT"
+    },
+    {
+      "name": "SNAPSHOT_DAYS",
+      "value": 7,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/src/guards/scratch_sweep_hooks/disk.rs:SNAPSHOT_DAYS"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the data its knob row names moves a knob, or a tool citing it misfires, as make guard-log shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/scratch_sweep_hooks/disk.rs cites it at its knob constant(s)"
+    }
+  ],
+  "self_assessment": {
+    "none": "no self-assessment checklist yet; its knobs are retuned on the data their rows name (481 plan D18)"
+  }
+}

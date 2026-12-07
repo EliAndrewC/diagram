@@ -1,0 +1,42 @@
+{
+  "label": "MEASURED",
+  "values": [
+    {
+      "name": "CAP_TOKENS",
+      "value": 300000,
+      "date": "2026-12-07",
+      "measurement": 1,
+      "at": "rust/guard/shared/src/context.rs:CAP_TOKENS"
+    },
+    {
+      "name": "CEILING_TOKENS",
+      "value": 340000,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/src/guards/context_cap_hooks/band.rs:CEILING_TOKENS"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the data its knob row names moves a knob, or a tool citing it misfires, as make guard-log shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/context_cap_hooks.rs cites it at its knob constant(s)"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/context.rs cites it at its knob constant(s)"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/context_cap_hooks/band.rs cites it at its knob constant(s)"
+    }
+  ],
+  "self_assessment": {
+    "none": "no self-assessment checklist yet; its knobs are retuned on the data their rows name (481 plan D18)"
+  }
+}

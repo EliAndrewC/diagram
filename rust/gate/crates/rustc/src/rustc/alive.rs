@@ -61,6 +61,7 @@ const CAP: usize = 64 * 1024;
 /// `CAP`, so the directory stays under about 3.2 MiB, and a slow run is rare - T455 saw six in its window and 70 runs reproduced
 /// none (`dev/measurements/2026-11-27/land-test-time/results.md`) - so 50 holds weeks of them; a loaded day of large crates past
 /// `AFTER` costs the oldest records first.
+/// PROCESS: `COMPILER_RUNS_SUPERVISED`
 const KEEP: usize = 50;
 
 /// A command line's most characters in the record, as `watch.sh` cut it.

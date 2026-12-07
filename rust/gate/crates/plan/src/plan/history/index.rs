@@ -266,6 +266,7 @@ pub(super) fn text_file(file: &Path, commit: &str, block: bool, key: &str) -> Pa
 /// The kept texts' most bytes, every plan's together: a GUESS knob (451 T478). WHY 4 MiB: one 35-task landing check and plan push
 /// kept 60 texts, 728 KB (T465's scratch clone, measured 2026-11-27), and the clone's own directory held 108, 1.3 MB, that day, so
 /// the cap holds about five such passes; a text past it costs one version's fetch when it is asked again, never a wrong answer.
+/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 pub(super) const TEXTS_CAP: u64 = 4 << 20;
 
 /// Keep `text` at `path` where it is not kept already, the directory then pruned to [`TEXTS_CAP`]; where it is, a read (touched).

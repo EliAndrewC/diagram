@@ -1,0 +1,27 @@
+{
+  "label": "GUESS",
+  "values": [
+    {
+      "name": "IDLE_SECS",
+      "value": 300,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/shared/src/guards/set_down_hooks/idle.rs:IDLE_SECS"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the data its knob row names moves a knob, or a tool citing it misfires, as make guard-log shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/guards/set_down_hooks/idle.rs cites it at its knob constant(s)"
+    }
+  ],
+  "self_assessment": {
+    "none": "no self-assessment checklist yet; its knobs are retuned on the data their rows name (481 plan D18)"
+  }
+}

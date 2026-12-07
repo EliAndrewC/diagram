@@ -1,6 +1,14 @@
 {
   "label": "RULED",
-  "values": [],
+  "values": [
+    {
+      "name": "MEASURES_MAX",
+      "value": 6,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/shared/src/builder_brief.rs:MEASURES_MAX"
+    }
+  ],
   "triggers": [
     {
       "kind": "event",
@@ -11,6 +19,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/src/guards/builder_brief_hooks.rs cites it: a dispatch naming a pool tree without a sound marker is refused"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/builder_brief.rs cites it at its knob constant(s)"
     }
   ],
   "self_assessment": {

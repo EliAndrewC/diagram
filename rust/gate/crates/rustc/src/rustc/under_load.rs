@@ -42,6 +42,7 @@ pub(super) const STEP: &str = "under-load";
 /// Set on the warden's environment: the run that does the work (taken off every process it starts).
 pub(super) const WARDEN: &str = "L7R_UNDER_LOAD_WARDEN";
 /// THE LONGEST BOUND ASKED (GUESS, a knob): an hour, the length 451 T104's and T304's hand loads ran past.
+/// PROCESS: `COMPILER_RUNS_SUPERVISED`
 const MAX_MINUTES_CAP: f64 = 60.0;
 /// THE MOST PROCESSES AT ONCE, copies and burners together, a multiple of the cores (GUESS, a knob): three, past tonight's 30
 /// copies on 22 cores (a load of 38 to 86) and short of the loads of 240 to 400 this exists to prevent.

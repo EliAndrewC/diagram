@@ -14,6 +14,7 @@ use crate::sha256;
 /// The items a capped list shows before its `and N more`: a GUESS (451 T170, the brief's "a few items") - three of the longest
 /// measured, review-round's candidates at about 385 characters and a prerequisite's at 511 (2026-11-23), put those refusals past
 /// their budget; a knob, moved by a measurement of what a session does with the rest.
+/// PROCESS: `GUARD_MESSAGE_TERSE`
 pub const SHOWN: usize = 2;
 
 /// `items`' first `shown`, one a line, then `<indent>and N more:` and `rest` in backticks when there are more; the items carry their own indent and

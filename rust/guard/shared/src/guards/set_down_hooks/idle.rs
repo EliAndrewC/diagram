@@ -44,6 +44,7 @@ pub(super) fn last_start(root: &Path) -> Result<Option<(PathBuf, String, String)
 /// How long the idle check waits after a Stop before it looks again, in seconds: `L7R_IDLE_CHECK_SECS`, a GUESS of 300 - the GM's
 /// "a cron that fires every 5 minutes" (2026-11-23). It and [`WAIT_SECS`] are held under the hook entry's `timeout` in
 /// `.claude/settings.json` (2,760 s: the two, and 60 s for the reads; 960 s before 451 T201).
+/// PROCESS: `SESSION_SET_DOWN_CHECKED`
 pub(super) const IDLE_SECS: u64 = 300;
 
 // GUARD_EDIT_OK: feature 470 T110 - fixing a guard that holds correct work: a headless session waited 300 s for a wake it cannot take

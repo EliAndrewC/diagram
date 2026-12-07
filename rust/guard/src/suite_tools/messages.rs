@@ -44,6 +44,7 @@ use crate::shared::sha256;
 /// a fix. Set 2026-11-23 from the wordings `make hooks-test HOOKS_ALL=1` rendered after T170's cuts: the longest notice 838
 /// characters (main-tree's), refusal 1,777 (measure's), block 514, each rounded up; the 90th percentiles, 675 and 967, were priced
 /// and not taken, since a baselined message is not yet known to be needed. A knob, moved by a measurement, never a target to defend.
+/// PROCESS: `GUARD_MESSAGE_TERSE`
 pub const NOTICE_BUDGET: usize = 900;
 /// A refusal's or a block's budget (see [`NOTICE_BUDGET`]).
 pub const REFUSE_BUDGET: usize = 1_800;

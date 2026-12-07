@@ -1,6 +1,14 @@
 {
   "label": "CONVENTION",
-  "values": [],
+  "values": [
+    {
+      "name": "STAMP_KEEP",
+      "value": 6,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/gate/crates/tree/src/stamp.rs:STAMP_KEEP"
+    }
+  ],
   "triggers": [
     {
       "kind": "event",

@@ -1,7 +1,31 @@
 {
   "label": "RULED",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/src/guards/agent_prefix_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "values": [
+    {
+      "name": "WAVE_WAIT_S",
+      "value": 6,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/shared/src/checks/rounds.rs:WAVE_WAIT_S#1"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/agent_prefix_hooks.rs cites it"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/checks/rounds.rs cites it at its knob constant(s)"
+    }
+  ],
+  "self_assessment": {
+    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
+  }
 }

@@ -1,6 +1,14 @@
 {
   "label": "RULED",
-  "values": [],
+  "values": [
+    {
+      "name": "STALE_START_S",
+      "value": 72,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/shared/src/guards/event_log_hooks/filed.rs:STALE_START_S#1"
+    }
+  ],
   "triggers": [
     {
       "kind": "event",
@@ -11,6 +19,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/shared/src/guards/event_log_hooks.rs cites it: one line a hook event into the feature's log"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/guards/event_log_hooks/filed.rs cites it at its knob constant(s)"
     }
   ],
   "self_assessment": {

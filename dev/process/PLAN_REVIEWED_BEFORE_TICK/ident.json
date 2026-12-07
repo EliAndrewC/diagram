@@ -1,7 +1,31 @@
 {
   "label": "CONVENTION",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/plan/src/plan.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "values": [
+    {
+      "name": "TEXTS_CAP",
+      "value": 4,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/gate/crates/plan/src/plan/history/index.rs:TEXTS_CAP#1"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/plan/src/plan.rs cites it"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/plan/src/plan/history/index.rs cites it at its knob constant(s)"
+    }
+  ],
+  "self_assessment": {
+    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
+  }
 }

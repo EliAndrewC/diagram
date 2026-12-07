@@ -1,0 +1,27 @@
+{
+  "label": "GUESS",
+  "values": [
+    {
+      "name": "NOOP_BELOW_S",
+      "value": 1,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/gate/crates/measure/src/measure/where_time/columns/ran.rs:NOOP_BELOW_S"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the data its knob row names moves a knob, or a tool citing it misfires, as make guard-log shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/measure/src/measure/where_time/columns/ran.rs cites it at its knob constant(s)"
+    }
+  ],
+  "self_assessment": {
+    "none": "no self-assessment checklist yet; its knobs are retuned on the data their rows name (481 plan D18)"
+  }
+}

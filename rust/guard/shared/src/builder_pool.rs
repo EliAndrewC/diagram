@@ -24,6 +24,7 @@ use serde_json::{json, Value};
 pub const FILE: &str = "builder-pool.json";
 /// The most trees a clone's pool holds unless `L7R_BUILDER_POOL` says otherwise. GUESS: the largest count of builders at once that
 /// was ever run (four, 2026-11-26's comment batches), each tree's cache about 9 GB; the count worth running is 451 T284's to measure.
+/// PROCESS: `MEASURED_MAX_BUILDERS`
 pub const CAP: usize = 4;
 
 /// The pool's cap for the clone holding `at`: `var` (`L7R_BUILDER_POOL`'s value) where it names a number, else the builder count

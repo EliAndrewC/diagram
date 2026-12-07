@@ -1,0 +1,78 @@
+{
+  "label": "GUESS",
+  "values": [
+    {
+      "name": "DRAIN",
+      "value": 250,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/drain.rs:DRAIN"
+    },
+    {
+      "name": "AGAIN",
+      "value": 50,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/drain.rs:AGAIN"
+    },
+    {
+      "name": "GRACE",
+      "value": 1,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/left.rs:GRACE"
+    },
+    {
+      "name": "LOCK_S",
+      "value": 120,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/stale.rs:LOCK_S"
+    },
+    {
+      "name": "MAX_MINUTES_CAP",
+      "value": 60,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/under_load.rs:MAX_MINUTES_CAP"
+    },
+    {
+      "name": "KEEP",
+      "value": 50,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/gate/crates/rustc/src/rustc/alive.rs:KEEP"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the data its knob row names moves a knob, or a tool citing it misfires, as make guard-log shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/rustc/src/rustc/drain.rs cites it at its knob constant(s)"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/rustc/src/rustc/left.rs cites it at its knob constant(s)"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/rustc/src/rustc/stale.rs cites it at its knob constant(s)"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/rustc/src/rustc/under_load.rs cites it at its knob constant(s)"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/rustc/src/rustc/alive.rs cites it at its knob constant(s)"
+    }
+  ],
+  "self_assessment": {
+    "none": "no self-assessment checklist yet; its knobs are retuned on the data their rows name (481 plan D18)"
+  }
+}

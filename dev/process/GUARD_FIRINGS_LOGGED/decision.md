@@ -9,3 +9,9 @@ Every branch of a guard that acts - a block, a rewrite, a reminder, an escape - 
 | rule | mechanism |
 |---|---|
 | what a guard actually COSTS is a total, not an impression (GM 2026-08-30: *"I notice I've been seeing a lot of this in the output of my claude code sessions over time"*): EVERY acting branch of every guard - block, rewrite, reminder, escape - records to `~/.claude/guard-log/`, one file per entry, and the entry names the RULE (`no-poll` distinguishes busy-wait from disguised-sleep, `clone-sync` its five refusals, `make-only` its five verdicts), because the unit a future improvement acts on is a rule, not a script. `make audit` prints the census with the escape rate. `idle-tests` is deliberately out of class (it refuses a session nothing - it is a runner, and keeps `dev/idle-log/`) | [`scripts/hooks/lib/guardlog.sh`](../../../scripts/hooks/lib/guardlog.sh) + [`l7r-gate measure gatecost`](../../../scripts/gates/l7r-gate.sh); every guard's own suite, plus `tests/tooling/test_guard_firing_log.py`, which drives each guard with a REAL payload and asserts the `(event, rule)` on the entry that lands (a grep proves a call site exists, not that it fires), and `tests/tooling/test_guard_message_durations.py`, which fails the gate if any guard message states how long a command takes |
+
+## Its knobs
+
+| knob (where) | value | label | the data that retunes it |
+|---|---|---|---|
+| `TOLD_ENOUGH` (gate `measure/src/measure/audit/fixtures.rs`) | 20 rows | GUESS (451 T480) | the told rows a rate is given over |

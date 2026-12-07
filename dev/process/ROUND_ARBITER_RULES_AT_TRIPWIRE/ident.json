@@ -1,6 +1,35 @@
 {
   "label": "CONVENTION",
-  "values": [],
+  "values": [
+    {
+      "name": "CHUNK",
+      "value": 256,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/shared/src/guards/event_log_hooks/reversal.rs:CHUNK#1"
+    },
+    {
+      "name": "WINDOW",
+      "value": 4096,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs:WINDOW"
+    },
+    {
+      "name": "STALE",
+      "value": 1024,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs:STALE#1"
+    },
+    {
+      "name": "SWEEP_AGE",
+      "value": 3600,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs:SWEEP_AGE"
+    }
+  ],
   "triggers": [
     {
       "kind": "event",
@@ -19,6 +48,14 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/record/src/record/apply_edits.rs cites it"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/guards/event_log_hooks/reversal.rs cites it at its knob constant(s)"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs cites it at its knob constant(s)"
     }
   ],
   "self_assessment": {

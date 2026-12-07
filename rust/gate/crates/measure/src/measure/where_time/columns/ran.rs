@@ -40,6 +40,7 @@ use super::super::task_at;
 use super::{category, scratch_wait, Parts, Run, Runs, Split, SCRATCH};
 
 /// A compile line's span under which it is counted a no-op check: a GUESS knob, the module's doc (feature 451 T522).
+/// PROCESS: `GATE_TIME_ATTRIBUTED`
 pub const NOOP_BELOW_S: f64 = 1.0;
 
 /// A pool tree's pre-warm step (feature 451 T316, `rustc/prewarm.rs`): held by no Bash run, so counted under its line's own task.

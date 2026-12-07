@@ -23,18 +23,19 @@ FR-002, FR-009, FR-010 or FR-011 of `specs/481-guard-process-idents/spec.md` put
 **A new guard's row (plan D14).** No part of the guard table is left for it (481 T14 removed the last, `08-guard-table.md`): a guard
 written by another feature records its rule in the `decision.md` of the ident it cites, under `## Its guards`, opened by the
 table's header `| rule | mechanism |`, with a dated `history.md` entry, as `docs/process-idents.md` ("The rule") asks of a new hook.
+A new tooling knob (481 T15 removed the knob table, part 13) cites the ident of the decision it serves by `PROCESS:` at its
+constant, its value a `values` entry of that ident's `ident.json` and its row under `## Its knobs` in its `decision.md`, as
+`docs/process-idents.md` ("Settings and their baseline") asks.
 
 ## The tables' columns
 
 - The guard table (no part left: 481 T06 to T14 moved its rows, T14 removing the last part, 08): `| rule | mechanism |`, its header at line 39 of part 01, which 481 T06 removed; the header now opens `## Its guards` in each ident's `decision.md` under `dev/process/`.
 - The old root CLAUDE.md's guard table (no part left: 481 T16 moved each row to the `history.md` of the idents of the decision it covers, and the rows covering none, with its heading, its note and its subsection "What the root CLAUDE.md said of the guards, as of 2026-12-04", to `specs/481-guard-process-idents/archive/old-claude-md-guards.md`): `| guard | what it does | escape |`, its header at line 5 of part 10, which 481 T16 removed.
-- The knob table (part 13): `| knob (where) | value | label | the data that retunes it |`, its header at line 10 of part 13.
+- The knob table (no part left: 481 T15 moved its rows and removed part 13): `| knob (where) | value | label | the data that retunes it |`, its header at line 10 of part 13; the header now opens `## Its knobs` in the `decision.md` of each ident a knob serves, under `dev/process/`.
 
 ## The parts
 
 Lines and bytes are those of the file the parts were split from. "First row" and "last row" are the opening words of the
 first cell of the part's first and last table row, enough to find each by `grep -F`.
 
-| part | section | lines | bytes | first row | last row |
-|---|---|---|---|---|---|
-| `13-knob-table.md` | `## The knob table (451 plan D14)` | 300-343 | 6,525 | `knob (where)` (the header) | `STAMP_KEEP` |
+No part is left: 481 T16 removed parts 10 to 12, and T15 part 13, the last. The parts stand in git history, at the commit before each removal.

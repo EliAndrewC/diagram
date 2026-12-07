@@ -57,6 +57,7 @@ pub const GUARD: Guard = Guard {
 
 /// The runs of `make static` a task makes between landings before the next is refused: GUESS, 2 (plan D11) - one to see the static
 /// checks' findings, one to confirm them fixed before the landing. Retuned from SC-005's count of runs per task (T22).
+/// PROCESS: `STATIC_RUNS_PER_TASK`
 pub const STATIC_RUNS_A_TASK: usize = 2;
 
 const TOKEN: &str = "STATIC_OK";

@@ -1,7 +1,31 @@
 {
   "label": "RULED",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "scripts/hooks/lib/guardlog.sh cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "values": [
+    {
+      "name": "TOLD_ENOUGH",
+      "value": 20,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/gate/crates/measure/src/measure/audit/fixtures.rs:TOLD_ENOUGH"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "scripts/hooks/lib/guardlog.sh cites it"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/measure/src/measure/audit/fixtures.rs cites it at its knob constant(s)"
+    }
+  ],
+  "self_assessment": {
+    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
+  }
 }

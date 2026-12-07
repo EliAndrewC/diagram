@@ -77,6 +77,7 @@ pub const GUARD: Guard = Guard {
 
 /// The context, in tokens, past which a builder's next tool call is refused: the shared crate's [`crate::shared::context::CAP_TOKENS`]
 /// (moved there by 451 T193, whose idle check tells a capped builder's wake from a stalled one's).
+/// PROCESS: `BUILDER_CONTEXT_CAP`
 pub const CONTEXT_CAP_TOKENS: u64 = crate::shared::context::CAP_TOKENS;
 
 const TOKEN: &str = "CONTEXT_OK";

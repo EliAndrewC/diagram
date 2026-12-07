@@ -101,6 +101,7 @@ pub const DONE_REFS: &str = "refs/l7r/done/";
 /// resources only, not of throughput, which integration bounded that night; 461 T35 measures 3, 4 and 5 through the lane over like
 /// windows and sets it (the GM, 2026-11-27: "do those measurements and then settle on something for now"). Was 3, the warm trees run
 /// by hand on 2026-11-26 (451 T313).
+/// PROCESS: `MEASURED_MAX_BUILDERS`
 pub const BUILDERS: usize = 4;
 /// A builder's kinds, as `make builder-brief` takes them.
 pub const KINDS: [&str; 4] = ["fix", "measurement", "build-half", "closing-half"];

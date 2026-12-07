@@ -19,6 +19,7 @@ pub const TAIL_BYTES: u64 = 16 << 20;
 /// 800k, tokens favoring the handoff; `dev/measurements/2026-11-25/ctxcap/`). It was a GUESS (spec FR-006), set between the
 /// window's two figures, a 400k cap saving about 44 minutes and a 200k one about 95. The context-cap guard's (`context_cap_hooks::CONTEXT_CAP_TOKENS`), here since 451 T193 so the
 /// idle check tells a builder past it - which FR-006 resumes only by a fresh dispatch - from one a message wakes.
+/// PROCESS: `BUILDER_CONTEXT_CAP`
 pub const CAP_TOKENS: u64 = 300_000;
 
 /// The bytes read a step, backwards.

@@ -42,6 +42,7 @@ pub(super) const EDIT: &str = "\"Edit\"";
 /// The bytes read from the log at a time (a GUESS knob, 451 T392): 64, 256 and 1,024 KiB read the 44.4 MB log in 10.7 to 17.2 ms
 /// alone, within the noise of one another, against 33 to 59 ms for the whole file at once, measured 2026-11-27
 /// (`t392-pricing.tsv`); any size reads the same lines.
+/// PROCESS: `ROUND_ARBITER_RULES_AT_TRIPWIRE`
 const CHUNK: usize = 256 * 1024;
 
 // THE FULL READ (T383's screen and T392's chunked read) is the index's ORACLE since 451 T443: the tests and the differential hold the

@@ -38,6 +38,7 @@ pub(super) const SIGN: &str = "undefined hidden symbol";
 pub(super) const STEP: &str = "link-heal";
 /// The seconds it waits for cargo's lock of a build directory (GUESS, a knob): past the longest single crate's build measured,
 /// 82.7 s (451 T316), which a pre-warm finishing its crate in the tree can hold it for.
+/// PROCESS: `COMPILER_RUNS_SUPERVISED`
 pub(super) const LOCK_S: f64 = 120.0;
 
 /// What the linker's words name, under this tree's target directory.

@@ -42,6 +42,7 @@ const WAVE_PENDING_S: f64 = 30.0 * 60.0;
 /// (`check-passes.jsonl`'s wall cells), many times over. Unbounded, 14 rows returned empty 861 to 863 hours before had every
 /// `SubagentStop` book and rewrite the whole 2.6 MB state, 92 to 95 ms of CPU a stop. A reply later than this is not paired: its
 /// round is not counted and its blocks are not booked as the row's edits, as for any agent no row names.
+/// PROCESS: `AGENT_WAVE_THROUGH_WORKFLOW`
 const WAVE_WAIT_S: f64 = 6.0 * 3600.0;
 
 /// Whether a wave row in `state`, with or without a `reply`, dispatched at `t`, still waits for an agent at `now`.

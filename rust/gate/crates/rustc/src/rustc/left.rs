@@ -17,6 +17,7 @@ use super::alive::stat;
 /// test has signalled and not yet seen end on a loaded machine. WHY 1 s: a falsely red batch gate costs about ten minutes and an
 /// arbiter round, and the machine's load reached 37 on 2026-11-27, where 100 ms is thin; it is waited only where something was found,
 /// never on a clean run, so a real leak pays it and a clean run does not (451 T363, the coordinating session's call, 2026-11-27).
+/// PROCESS: `COMPILER_RUNS_SUPERVISED`
 const GRACE: Duration = Duration::from_secs(1);
 
 /// SIGKILL: a process a test left is ended outright, since nothing of it is wanted.

@@ -1,6 +1,14 @@
 {
   "label": "CONVENTION",
-  "values": [],
+  "values": [
+    {
+      "name": "POLL_CHECK_S",
+      "value": 60,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/src/guards/no_poll_hooks/pace.rs:POLL_CHECK_S"
+    }
+  ],
   "triggers": [
     {
       "kind": "event",
@@ -11,6 +19,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/src/guards/no_poll_hooks.rs refuses a busy-wait and corrects a self-matching pattern"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/no_poll_hooks/pace.rs cites it at its knob constant(s)"
     }
   ],
   "self_assessment": {

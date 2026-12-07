@@ -1,6 +1,21 @@
 {
   "label": "CONVENTION",
-  "values": [],
+  "values": [
+    {
+      "name": "BUILDERS",
+      "value": 4,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/shared/src/builder_queue.rs:BUILDERS"
+    },
+    {
+      "name": "CAP",
+      "value": 4,
+      "date": "2026-12-07",
+      "measurement": null,
+      "at": "rust/guard/shared/src/builder_pool.rs:CAP"
+    }
+  ],
   "triggers": [
     {
       "kind": "event",
@@ -11,6 +26,14 @@
     {
       "kind": "tool",
       "what": "rust/guard/src/guards/pool_idle_hooks.rs cites it: the Stop is held only while fewer trees than the count are held"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/builder_queue.rs cites it at its knob constant(s)"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/builder_pool.rs cites it at its knob constant(s)"
     }
   ],
   "self_assessment": {

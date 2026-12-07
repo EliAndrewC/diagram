@@ -48,6 +48,7 @@ pub const REVIEW: &str = "plan-review.json";
 /// A part's most bytes, but a single task larger than it, which stands in a part alone. 64 KiB (a GUESS knob, 451 T537): about 16,000
 /// tokens at 4 bytes a token, under the Read tool's cap for one call, and about 390 lines of 451's plan-done.md, under its 2,000-line
 /// default.
+/// PROCESS: `PLAN_READ_BY_SECTION`
 pub const BOUND: usize = 65_536;
 
 /// A flat record's most bytes before a tick folds it unasked (473 T01, 462 T546): 1 MiB (a GUESS knob), about sixteen parts of
