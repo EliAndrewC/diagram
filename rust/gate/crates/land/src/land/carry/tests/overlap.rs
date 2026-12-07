@@ -39,7 +39,7 @@ fn each_class_is_named() {
         ("dev/review-ledger.md", "record-log"),
         ("research/not-kept.jsonl", "record-log"),
         ("Makefile", "registry"),
-        ("docs/guards.md", "registry"),
+        ("docs/guards/08-guard-table.md", "registry"),
         ("rust/gate/CLAUDE.md", "registry"),
         ("rust/gate/crates/land/Cargo.toml", "registry"),
         ("dev/audits/x.md", "registry"),

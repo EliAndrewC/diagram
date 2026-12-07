@@ -461,7 +461,7 @@ fn each(
 /// sink. Measured 2026-11-21 (`/tmp/t110/scripts/measure.py`): 0 of T93's 9,646 commands take the shape, all 10 of T92's command's
 /// calls do, and 82 literals in 22 of the session's 34,785 subagent Bash calls since 2026-11-12, every one by `+`. Plain code behind a
 /// `def ` gate: it builds no pattern (the module's note on what it builds). Beside them, each write whose path joins a root and
-/// literals alone (`open(root+'docs/guards.md', 'w')`), which `joined_on` drops as a tail on a base it cannot see: 3 writes in 1 of
+/// literals alone (`open(root+'docs/guards/CLAUDE.md', 'w')`), which `joined_on` drops as a tail on a base it cannot see: 3 writes in 1 of
 /// T93's commands, 36 in 27 of the session's, measured 2026-11-21 (`/tmp/t110/scripts/toplevel.py`); its gate a top-level line that
 /// could bind a root.
 fn bound(body: &str) -> Vec<(usize, String)> {

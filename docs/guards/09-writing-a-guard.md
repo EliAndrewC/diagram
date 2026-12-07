@@ -1,0 +1,84 @@
+## Writing a guard
+
+**A PROGRAM IS READ BY ITS NAME, HOWEVER IT IS SPELLED, BY ONE READER, AND WHAT IT CANNOT READ IS A LIMIT ACCEPTED** (451 T295,
+T306). `rust/guard/shared/src/spelled.rs` names a command's program by its word's last path part, past a `\`, its quotes, its
+`VAR=` words and its wrappers with their options - `xargs` among them since T306, past `-I {}`, `-n 50` and the rest (`xargs -0
+git add --` ran five times in the week to 2026-11-27 and was a write no reader saw); a guard that asks "is this git" asks it there.
+What no guard reads, each accepted as a limit with its count over the 71,565 Bash calls of 2026-11-20 to 11-27 (the session
+transcripts; the event logs keep no command text): a name the shell builds (`$GIT`, `g\it`, `$(which git)`), 0 uses - reading it
+means running the shell; and a program a shell runs from its `-c` string (`sh -c 'git ...'`), 1 use, a probe under `/tmp`, for the
+walk's guards (make-only, no-poll and readme read the string themselves). The walk would have to unquote the string it blanks, read
+`-c` among bundled options, walk it where the shell stands and give its writes a segment no guard finds in the command (451 T453's
+section). Since 451 T453 the rest read `spelled` too: a quoted `"git"` at the history guard, and claims-file's git exemption,
+`shared/parked.rs`'s `git mv`, phase-source's readers, house-style's held `$(git grep ...)` and shell-check's `is_git_commit` -
+which also read `git -C <dir> commit` as no commit, 456 real calls in the week, their `-m` messages never judged.
+
+**A MESSAGE COSTS ITS READER EVERY CHARACTER, SO EACH IS HELD TO A BUDGET AND REVIEWED** (feature 451 T170; the GM 2026-11-23,
+451's request.md "on hook output length": *"could we accomplish the same thing with no loss of fidelity and fewer tokens? ...
+Maybe even something mechanically enforced"*). A per-hook comment giving its word count and its reviewer was the GM's sketch; a
+comment drifts from the text it describes, so the TEXT is read instead. Every refusal, block and notice a guard suite renders is
+kept (`protocol::keep`, under `tests/hooks/hookrun.sh`, in `<git dir>/hooks-test/messages/`), and `make hooks-test` ends with
+`l7r-guard messages check` (`rust/guard/src/suite_tools/messages.rs`): each wording - the text with its paths, ids and numbers
+masked, keyed by a SHA-256 of guard, kind and wording - must be within its kind's budget (a notice 900 characters, a refusal or
+block 1,800, both a GUESS set from the longest of the 279 wordings measured after T170's cuts, its plan section) and have a verdict in `dev/guard-messages.tsv`:
+`PASS` from the `message-check` agent, or `BASELINE` (stood before T170, unreviewed; or a wording sessions already read that a
+suite renders newly, whose review would not repay itself - T177's break-even, 31,680 characters a key - recorded with its measured
+figure, `make guard-messages KEY=<key> VERDICT=BASELINE BY="<its characters a session>"`, 451 T174). A new or changed wording fails it,
+printing the message, its length, its budget and the fix: `make guard-messages BUNDLE=1`, one `message-check` dispatch on the bundle,
+`make guard-messages KEY=<key> VERDICT=PASS BY="<agent id>"` (past the budget, only with `OVER="<why every word is needed>"`
+from the check). Writing one: say what was refused or done and what to do; keep the fix command and the escape in full the first
+time; a list gives its count, its first row and the command that prints the rest; a repeat unchanged is one line
+(`shared::once`); the history behind a rule goes in the code's comment, not the reader's message; a word the message only names
+(a spelling it corrected) goes in a code span, since the record keeps the text and the push's house-style delta check reads it.
+
+**A GUARD THAT CAN PRODUCE THE COMPLIANT COMMAND SHOULD PRODUCE IT** (GM 2026-08-30: *"are there
+places where a makefile command is refusing to do something but a tool could do a rewrite or return
+additional context or whatever?"*). A `PreToolUse` hook may return `updatedInput` - the command
+REWRITTEN - and `additionalContext` - a line the model reads - both at exit 0 and both costing
+nothing, while exit code 2 costs a model round trip. The ladder:
+
+- **REWRITE** where the guard already names the compliant command in its own refusal (`make-only`,
+  `no-poll`, `pair`, `house-style`, `main-tree`, `clone-sync`'s stale head). Never guess: a shape the
+  matcher cannot rebuild exactly keeps the refusal, because a wrong rewrite costs a session its
+  command while a refusal costs one turn.
+- **TEACH FIRST, FREE** where a block cannot be avoided but the lesson can arrive earlier
+  (`guard-file` at Read time, `batching` one turn below its bar, `measure` on the first run).
+- **STAY A REFUSAL** where the action is destructive or irreversible, or the refusal IS the content:
+  `repo-safety`, `source-block`, `readme`, `discard`, `clone-sync`'s name-routing and live-claim,
+  `no-branch`, and the blocks inside `measure` and `gate`. `specs/164-guards-that-correct/research.md`
+  R3 records why for each, and R6 does the same for the Makefile's own refusals - nearly all ask for
+  a DECISION (a written reason, an authorization at a terminal, a procedure), which no substitution
+  can supply.
+
+**Do the right thing and say so** (GM 2026-09-07: *"anytime we are able to say that a command was run
+incorrectly and then supply the correct thing to do, then it is at least possible that what we should
+do is simply do the correct thing and then inform the session through hook context that we have done
+it"*). The verdict is made PER REFUSAL BRANCH rather than per guard, because a guard-level verdict
+converts one branch and leaves the rest unexamined:
+`specs/212-guards-that-do-the-right-thing/research.md` R1 classifies every branch, and the corpus
+`tests/hooks/fixtures/guard-refusals-2026-09.json` is replayed by `tests/tooling/test_guard_corpus.py`.
+What stays refused, and why: `make-only`'s `guard-write` and `guard-file`'s no-marker (the compliant
+form is an Edit carrying a REASON, which only the session has), `batching` (the fix is to make fewer
+turns, which no rewrite of one command can do), and the destructive or decision-shaped refusals
+above.
+
+**An escape is an invocation too.** Every guard's BLOCKING decision is anchored through
+[`rust/guard/shared/src/escape.rs`](../rust/guard/shared/src/escape.rs), and every token matched in a COMMAND goes through
+`shared::escape::used` (`hm_escape.py escape <TOKEN>` until feature 449 T129), which blanks heredocs and quoted strings, drops search-command
+segments and drops `for VAR in` word lists. The census of which tokens those are is DERIVED
+(`tests/tooling/test_guard_firing_log.py`): it enumerates every `*_OK` in `scripts/` and the skill
+Makefile and fails on any that is not classified as `command`, `content` (a marker inside edit
+text), `environment` (read as `${TOKEN:-}`, which a mention cannot set), `make-variable` or
+`not-an-escape`; a second check fails the build if a guard ever decides a command escape by
+substring. Why it matters: the escape RATE is the statistic this project acts on, and `measure`
+clears its counter and `gate` removes its state file on the escape branch, so a session grepping for
+a token to learn how the escape works would otherwise switch the guard off for its next command. The
+one deliberate exclusion, stated at the point of change: `pair`'s AGENT-PROMPT branch, because a
+prompt is prose with no command grammar.
+
+**When you add a guard**, three properties, each learned by getting it wrong: match INVOCATIONS not
+mentions (seven false positives in one feature - a grep, a commit message, a docstring, a fixture
+argument, a redirect, a test harness, and a hook that blocked its own repair); check the ESCAPE FIRST
+or the guard cannot be repaired through the channel it guards; and prove it FIRES by deleting it and
+watching a test go red.
+

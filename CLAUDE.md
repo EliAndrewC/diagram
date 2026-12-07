@@ -109,13 +109,13 @@ section (463 step 11 rewords them).
 
 Every guard has a test companion (`make hooks-test`), a message naming the compliant command, and an escape stating a
 reason of two words or more; every firing is recorded (`make audit`, `make guard-log GUARD=<name>`). The table, with each
-guard's rule and ruling: `docs/guards.md`.
+guard's rule and ruling: `docs/guards/CLAUDE.md`.
 
 ## Key paths
 
 - `.specify/memory/constitution.md`; `.specify/templates/plan-template.md` - the Constitution Check gate.
 - `.claude/agents/` - the review and verification agents; `dev/review-ledger.md` - every review pass.
-- `docs/` - `worktrees.md`, `spec-kit-and-reviews.md`, `efficiency-tooling.md`, `guards.md`, `gm-rulings.md` (his
+- `docs/` - `worktrees.md`, `spec-kit-and-reviews.md`, `efficiency-tooling.md`, `guards/CLAUDE.md`, `gm-rulings.md` (his
   words no spec records), `process-decisions.md`, `research-doctrine.md`, `switches.md`, `iteration-loop.md`,
   `container.md`, `measurement.md` (how the project measures its own work).
 - `specs/NNN-*/` - the features; current status is the highest-numbered spec, its `tasks.md` and `git log`. A pre-329 path
