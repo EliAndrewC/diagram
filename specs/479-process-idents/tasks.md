@@ -4,7 +4,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 
 **Input**: `request.md` (the GM's words of 2026-12-06 and 2026-12-07, and amendments 1 and 2); `spec.md` (FAITHFUL, round 3); `plan.md`, whose decisions D1 to D26 and task sections these tasks build.
 
-**The order** (spec FR-017, SC-010; plan D24): T01 moves the notes, then phase 1 (T02 to T04), then phase 2 (T05 to T11), then phase 3 (T12) and the calibration ident (T13). Each task's queue line carries its `waits=` from plan D24. T14 is DEFERRED (FR-029): open, never queued and held from the pool, not built in this feature.
+**The order** (spec FR-017, SC-010; plan D24): T01 moves the notes, then phase 1 (T02 to T04), then phase 2 (T05 to T11), then phase 3 (T12) and the calibration ident (T13). Each task's queue line carries its `waits=` from plan D24. T14 is DEFERRED (FR-029): open, never queued, not built in this feature; its hold from the pool (`make pool-hold`, plan D25) is the session's, owed.
 
 Every task is tooling, so every task is `research: rendering`. A task whose files include a HELD file (`rust/guard/src/**` and `rust/guard/shared/src/**` but their tests, `scripts/hooks/*.sh`, the root `Makefile`; `guard_file_hooks.rs`'s `named`) says so; its builder runs `make guard-edit FILE=<file> WHY="<reason>"` for each before the first edit. Every task writes prose or code: American spellings, hyphens only.
 
@@ -14,7 +14,7 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
 
 ## Tasks
 
-- [ ] T01 move the process reviewer notes from specs/449-rust-codebase/port-talk-gm-goal.md to specs/479-process-idents/reviewer-notes.md with a pointer left at the old path, and the coordinator's kept-files list (rust/guard/shared/src/coordinator.rs, HELD) and the docs that point at them moved with it - 449 is closed and its owed closing check held the notes from staging twice on 2026-12-07; lands after 478 T04, before T02 writes item ids (plan D1)
+- [ ] T01 move the process reviewer notes from specs/449-rust-codebase/port-talk-gm-goal.md to specs/479-process-idents/reviewer-notes.md with a pointer left at the old path, and the coordinator's kept-files list (rust/guard/shared/src/coordinator.rs, HELD) and the docs that point at them moved with it - 449 is closed and its owed closing check held the notes from staging twice on 2026-12-07; lands once 449 owes nothing at closing (read with l7r-gate close-check; 478 T05 open at filing), before T02 writes item ids (plan D1)
       research: rendering
 - [ ] T02 phase 1, the coverage ledger: an id (RN-001 on) written under each ## and ### heading of specs/479-process-idents/reviewer-notes.md, specs/479-process-idents/coverage.jsonl with one UNCOVERED row an item, the rows for reviewer notes kept elsewhere (plan D2's search run again) and for the seeded-flaw calibration test (T14, FR-029), and coverage.jsonl on the coordinator's kept-files list (rust/guard/shared/src/coordinator.rs, HELD) - after T01 (plan D2, D3, D4, D25)
       research: rendering
@@ -40,5 +40,5 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T13 dev/process/REVIEWER_CALIBRATION, one ident for every reviewer (too harsh: overturned or wording-only fixes; too lenient: high pass rate with later regression marks), make reviewer-calibration measuring it from the review ledger, the arbiter's rulings and [regresses:] marks, its first measurement recorded - after T12 and T09 (plan D22)
       research: rendering
-- [ ] T14 DEFERRED, not to be built in this feature: the seeded-flaw calibration test (an assessment given a known seeded flaw now and then, to test a reviewer's calibration) - kept open so it is not forgotten, the GM 2026-12-07; never queued, held with make pool-hold, its ledger item filed by T02 (FR-029, plan D25)
+- [ ] T14 DEFERRED, not to be built in this feature: the seeded-flaw calibration test (an assessment given a known seeded flaw now and then, to test a reviewer's calibration) - kept open so it is not forgotten, the GM 2026-12-07; never queued, to be held with make pool-hold, its ledger item filed by T02 (FR-029, plan D25)
       research: rendering
