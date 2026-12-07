@@ -134,7 +134,7 @@ it in the tree the step is built in (FR-012).
     `rust/gate/crates/plan/src/plan/lint/deferral/tests.rs`, `rust/gate/crates/plan/src/plan/bundle/fixtures/451-d14-d17.md`,
     `tests/hooks/test-record-edit-hooks.sh`;
   - dated records, under the EXCEPTION below: files under `dev/measurements/`, and `dev/review-ledger.md`.
-  The plan runs the same command again when it plans FR-008's step. EXCEPTION, ruled LEGITIMATE by `spec-fidelity` (round 1) for
+  The spec's choice, not his or the proposal's: the plan runs the same command again when it plans FR-008's step. EXCEPTION, ruled LEGITIMATE by `spec-fidelity` (round 1) for
   dated records only: a dated record, which says what was true when it was written - a `specs/` directory, an archive,
   `dev/measurements/`, `dev/review-ledger.md`, a dated audit - is left as it stands. A `kind: adopted` register under
   `dev/audits/` is not a dated record: its `covers:` lines say where a rule lives now, so its pointers follow this rule like any
@@ -169,7 +169,8 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   record with no build commit is the judgment that permits the start, not the start. So that commit is made on 2026-12-07, at a
   time when 479 has no work the session can do without the GM, with a dated record saying so. The session's record, dated
   2026-12-07, not his words: his condition held when the record was made - every 479 task (T29-T38) built and handed in, only
-  landing remaining; it serves for that commit only while no 479 work that can go ahead without the GM has arisen since it. The
+  landing remaining. The spec's reading of the round-1 ruling, not his words: that record serves for the first build commit only
+  while no 479 work that can go ahead without the GM has arisen since it. The
   session's ruling (2026-12-07), not his words: if 2026-12-07 ends and this feature has not started, it waits for 479 to close,
   as originally approved (the proposal's item 6). His permission is for his "today"; for it to last past 2026-12-07, the GM must
   be asked - this spec does not grant it.
@@ -243,9 +244,8 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   rust/guard/src/guards rust/guard/shared/src/guards -name '*.rs' -not -name tests.rs -not -path '*/tests/*' -size +20000c`, in
   the coordinator tree, 2026-12-07). The plan names the files that are not `.md` files, over FR-014's 20,000 bytes (the same
   GUESS, a knob no claim states), that the build's steps read, and for each, how each step that reads it avoids reading it whole
-  over and over. The spec's choice: any route will do - reading only the lines a step needs, one step's single read serving every
-  later step, or another the plan names; a split is not required, and splitting such a file is out of this feature (Out of
-  scope).
+  over and over. The spec's choice: any route other than a split will do - reading only the lines a step needs, one step's single
+  read serving every later step, or another the plan names; splitting such a file is out of this feature (Out of scope).
 
 ## Out of scope
 
