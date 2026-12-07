@@ -9,6 +9,10 @@
 # - THE MIRROR'S COPY FIRST: /diagram is main's mirror, so its scripts are what every session runs once they land (feature 449
 #   research R6); the copy beside this file only where the mirror has none. This file is the project tree's own, found by
 #   $CLAUDE_PROJECT_DIR, which the harness sets for every hook. CLONE_MAIN is the mirror's test seam, as in scripts/sync-with-main.sh.
+#   WHAT IS MAIN'S AND WHAT IS DEVELOP'S (477 T45): this launcher and the dispatcher stay main's, the GUARDS (the binary) are develop's -
+#   the dispatcher runs develop's good tools build (464 T62) and falls back to main's own guard where that build failed or the guard
+#   crashes, so one bad promotion cannot lock every session out (its header, "MAIN'S COPY IS THE LOCKOUT FALLBACK"). The shell stays
+#   main's because it IS the fallback: a develop copy with a syntax error exits 2, a block on every call.
 # - <event>: the Rust guards' one dispatcher, scripts/hooks/l7r-guard.sh (feature 449 T005). Each entry's timeout (60 s; PreToolUse
 #   600 s) stays above the wrapper's 45 s build limit (L7R_GUARD_BUILD_SECS), the longest an unmarked call waits for a build, as a
 #   margin; the suite checks it. A hook's call waits for none (below).

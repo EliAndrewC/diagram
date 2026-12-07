@@ -49,10 +49,25 @@ if [ -n "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" 
   # here: whether a named tree stands needs none, and every hook call pays a process). The good build must be that tree's develop's,
   # by its `clone` stamp (463 T147, `tools_use`'s rule): 'on' taken at the layout cutover with a build from before it served a guard
   # that did not know the new layout
-  if [ -r "$tools/on" ] && read -r on < "$tools/on" && [ -e "$on/.git" ] && [ -x "$tools/good/l7r-guard" ] \
+  # MAIN'S COPY IS THE LOCKOUT FALLBACK (477 T45; the GM 2026-12-07 asked the hooks onto develop "until it gets reviewed later",
+  # docs/process-decisions.md "The hooks and guards run develop's copy, main's the fallback"): where develop's last tools build FAILED
+  # (`failed`, stamped by tool-source.sh's refresh and cleared by its next good build), or develop's guard CRASHES - any exit but 0, a
+  # pass, and 2, a block: a panic's 101, a signal's 128+n, an exec failure's 126 - the call falls through to this tree's (main's) own
+  # guard below, given the same input, and the crash goes to the guard log. So the input is read first (one fork, `$(< /dev/stdin)`)
+  # and develop's guard runs as a child, not by `exec`. NOT A FALLBACK: a develop guard that blocks wrongly with exit 2 (a block is
+  # its answer), or one that hangs (the harness's timeout ends the hook, a non-blocking error). This wrapper is main's on purpose: a
+  # develop copy of it with a syntax error would exit 2, bash's own code for one - a block on every call, the lockout itself.
+  if [ ! -e "$tools/failed" ] && [ -r "$tools/on" ] && read -r on < "$tools/on" && [ -e "$on/.git" ] && [ -x "$tools/good/l7r-guard" ] \
     && read -r built < "$tools/good/clone" 2>/dev/null && [ "$built" = "$on" ]; then
-    export L7R_GUARD_TREE="$TREE"
-    exec "$tools/good/l7r-guard" "$@"
+    INPUT=$(< /dev/stdin)
+    L7R_GUARD_TREE="$TREE" "$tools/good/l7r-guard" "$@" <<< "$INPUT"
+    rc=$?
+    case $rc in 0|2) exit "$rc" ;; esac
+    exec 0<<< "$INPUT"
+    . "$HERE/lib/guardlog.sh"
+    _guard_log_write l7r-guard develop-crashed "develop's guard ($tools/good/l7r-guard) exit $rc on $EVENT; main's copy answered (477 T45)" \
+      develop-crashed > /dev/null 2>&1 || true
+    echo "l7r-guard: develop's guard exit $rc on $EVENT; main's copy in $TREE answered (477 T45)" >&2
   fi
 fi
 

@@ -1578,3 +1578,43 @@ s before the cover, so the width cannot shorten the group's wall while the cover
 attributed to the lint's wide slot. **Declined:** a wider width or a shared place (each place re-checks a changed dependency; one
 place serializes on cargo's lock). **Reopens** if the cover leaves the static group's critical path (the lint then setting the
 wall in most validations).
+
+## The hooks and guards run develop's copy, main's the fallback (477 T45, the GM 2026-12-07; candidate ident HOOK_AND_GUARD_BRANCH, 479)
+
+**The question** (the GM, 2026-12-07): *"Most of the project uses develop, so my intuition is we should use develop as well for
+guards and hooks ... does it make sense to switch it over for now until it gets reviewed later?"* The task line's reason: T33, T37
+and T38 waited behind a 2h40m stall.
+
+**What was already so** (read 2026-12-07 by T45's builder): the guard BINARY a hook runs has been develop's since 464 T62
+(`scripts/hooks/l7r-guard.sh`, "THE TOOLS FROM DEVELOP": `~/.cache/l7r-tools/good`, at develop's tip dcc4a69937 at the time,
+`on` naming the coordinator's tree). T33's guard fix (953e14d2ed) reached develop at 01:13Z and main at 01:58Z, so a guard fix
+waits for promotion to develop, not for main. What stayed main's: the launcher `scripts/hooks/l7r-hook` and the dispatcher
+`l7r-guard.sh` (the `/diagram` mirror's copies, 449 R6). A build that failed kept develop's last good build. A crash of develop's
+guard had no fallback: `exec` handed the hook's exit to the harness, where it counted as a non-blocking error and the call went
+through unguarded.
+
+**DECIDED** (built by 477 T45):
+- **The guards are develop's, the shell main's.** The dispatcher stays main's because it IS the fallback: a develop copy with a
+  syntax error exits 2, bash's own code for one. The harness reads exit 2 as a block, so every call of every session would be
+  blocked: the lockout itself.
+- **The lockout fallback** (the part that cannot be negotiated away): a hook's call runs develop's good guard as a child, its
+  input read first. Where that guard crashes (any exit but 0, a pass, and 2, a block: a panic's 101, a signal's 128+n, an exec
+  failure's 126), main's own guard answers the same input. The crash is written to the guard log (event `develop-crashed`, with
+  its exit) and said on stderr. Where develop's last tools build failed (`~/.cache/l7r-tools/failed`, stamped by
+  `lib/tool-source.sh` and cleared by its next good build), main's guard answers without asking develop's. This is the task
+  line's literal ask; until T45 the last good develop build answered instead.
+- **Pinned** by `tests/hooks/test-l7r-guard.sh` case 6j: a crashing develop guard, one killed by a signal, a stamped failed
+  build, and develop's own block and pass passed through. Run against the old wrapper: 5 of the new checks failed (the crash's
+  answer, exit and guard-log entry, the signal, the failed build). After the change: 159 passed, 0 failed.
+- **Cost**: reading the input first costs about 0.6 ms a hook call. Medians of 80 interleaved calls at a 55-byte input were 3.33
+  ms before and 3.96 ms after, under a stub guard at load 76, 2026-12-07. Reproduce: time the HEAD^ and HEAD copies of
+  `l7r-guard.sh` with `L7R_GUARD_HOOK=1 L7R_TOOLS_DIR=<a tools fixture>` alternately.
+
+**Not covered**: a develop guard that blocks wrongly with exit 2 (a block is its answer, so no wrapper can tell it from a right
+one), and a develop guard that hangs (the harness's hook timeout ends it as a non-blocking error, unguarded). Both are mended by a
+revert on develop, as 464 T62 accepted.
+
+**Reopens** if the process reviewer's ruling on HOOK_AND_GUARD_BRANCH (479) takes the guards back to main. It also reopens if a
+develop guard's wrong block locks sessions out (the case above that the fallback does not catch), or if the guard log's
+`develop-crashed` entries show main's guard answering for long stretches. In that last case main's older guards would be doing
+the work, and the last good develop build may be the better fallback for a failed build.

@@ -432,6 +432,32 @@ check "tools on: a print-fresh call names this tree's" "$(L7R_TOOLS_DIR="$TD" L7
 mv "$TD/good" "$TD/none"
 check "tools on, no good build yet: a hook's call runs its own" "$(L7R_TOOLS_DIR="$TD" hook ok d5)" "d3 PreToolUse"
 settle
+# 6j. ONE BAD PROMOTION CANNOT LOCK EVERY SESSION OUT (477 T45; the GM 2026-12-07 asked the hooks onto develop "until it gets reviewed
+# later"): develop's guard runs, and where it CRASHES (an exit but 0, a pass, or 2, a block: a panic's 101, a signal's 128+n, an exec
+# failure's 126) or develop's last tools build FAILED (`failed` stamped by lib/tool-source.sh's refresh, cleared by its next good
+# build), main's copy - this tree's own guard - answers instead, given the same input, and the crash is written to the guard log
+mv "$TD/none" "$TD/good"; run ok j0 > /dev/null
+printf '#!/usr/bin/env bash\nprintf "main %%s|%%s" "$*" "$(cat)"\n' > "$W/target/l7r-guard.good"  # main's copy, showing the input it got
+printf '#!/usr/bin/env bash\ncat > /dev/null; echo "thread main panicked at guards.rs" >&2; exit 101\n' > "$TD/good/l7r-guard"
+check "develop's guard crashes: main's copy answers, given the same input" "$(L7R_TOOLS_DIR="$TD" hook ok j1 2>/dev/null)" "main PreToolUse|$IN"
+check "develop's guard crashes: the call's exit is main's" "$(L7R_TOOLS_DIR="$TD" hook ok j1 >/dev/null 2>&1; echo $?)" 0
+log=$(cat "$W/log"/*.json 2>/dev/null)
+case "$log" in *'"event": "develop-crashed"'*'exit 101'*|*'exit 101'*'"event": "develop-crashed"'*) ok ;; *) bad "develop's guard crashes: a guard-log entry naming its exit [$log]" ;; esac
+printf '#!/usr/bin/env bash\ncat > /dev/null; kill -SEGV $$\n' > "$TD/good/l7r-guard"
+check "develop's guard killed by a signal: main's copy answers" "$(L7R_TOOLS_DIR="$TD" hook ok j2 2>/dev/null)" "main PreToolUse|$IN"
+# ...a block (exit 2) and a pass (exit 0) are develop's answers, never a crash: passed through, main's copy not asked
+printf '#!/usr/bin/env bash\ncat > /dev/null; echo "develop blocks"; echo "refused" >&2; exit 2\n' > "$TD/good/l7r-guard"
+check "develop's guard blocks: its answer stands" "$(L7R_TOOLS_DIR="$TD" hook ok j3 2>/dev/null)" "develop blocks"
+check "develop's guard blocks: exit 2 passed through" "$(L7R_TOOLS_DIR="$TD" hook ok j3 >/dev/null 2>&1; echo $?)" 2
+check "develop's guard blocks: its stderr passed through" "$(L7R_TOOLS_DIR="$TD" hook ok j3 2>&1 >/dev/null)" "refused"
+printf '#!/usr/bin/env bash\nprintf "develop %%s|%%s" "$*" "$(cat)"\n' > "$TD/good/l7r-guard"
+check "develop's guard passes: its answer stands, given the whole input" "$(L7R_TOOLS_DIR="$TD" hook ok j4 2>/dev/null)" "develop PreToolUse|$IN"
+# ...A BROKEN DEVELOP BUILD: its sha stamped `failed` (the good build an older develop's), main's copy answers until a build passes
+echo 0123abcd > "$TD/failed"
+check "develop's last build failed: main's copy answers" "$(L7R_TOOLS_DIR="$TD" hook ok j5 2>/dev/null)" "main PreToolUse|$IN"
+rm "$TD/failed"
+check "develop's next build passed: develop's guard again" "$(L7R_TOOLS_DIR="$TD" hook ok j6 2>/dev/null)" "develop PreToolUse|$IN"
+mv "$TD/good" "$TD/none"; settle
 # 6g. THE STALENESS WALK IS ONE `find` (451 T439): the bash walk of rust/guard/** (449 paths, 8.8 ms a call in place, 2026-11-27) is
 # one `find -newer -print -quit` (4.1 ms less); a `find` on PATH that records each call and its exit stands in front of the real one.
 # A fresh call asks it once and it succeeds (no start path missing: `.cargo/config.toml` is absent here); an edit of a nested source,
