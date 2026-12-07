@@ -22,3 +22,6 @@ T17 fix crates=- files=-
 T18 fix crates=- files=- waits=T17 note=same kept-files list and guard message as T17
 T19 fix crates=- files=-
 T20 fix crates=- files=-
+T21 fix crates=- files=-
+T22 fix crates=- files=- waits=T06
+T23 fix crates=- files=- waits=T08
