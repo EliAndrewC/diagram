@@ -15,7 +15,9 @@
 //! - its BUILDER: the agent its meta names as `parentAgentId`, read as the Stop hook reads a builder (`set_down_hooks::builder_brief`, a
 //!   bundle's every member);
 //! - its PAGE SESSION: its transcript's session directory looked up in the clone's `page-sessions/index.txt`, the brief's
-//!   `specs/<feature>/` path and its first line's task, else its file name's (`t283-checks.md`).
+//!   `specs/<feature>/` path and its first line's task (below a page-load comment), else its file name's (`t283-checks.md`), else
+//!   for a brief named by its session step (`s1-write.md`, `c1-check.md`) the tasks whose tasks.md line names that session after its
+//!   id (`- [ ] T01 S1+C1:`; 477 T95: 480 T01's 19 passes of 2026-12-07 refused lane-266's landing for want of it).
 //!
 //! A source naming only a task never started in its feature gives way to the next (451 T167): a page session's bundle carries its
 //! session's letter (`q-0123-quote-check-t330a`, read as T330a), and the reading stopped there, short of the brief's T330 - a 451
@@ -50,6 +52,11 @@ static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"(?:\b(\d{3})\s+)?\b(T\d+[a
 static BUNDLE: LazyLock<Regex> = LazyLock::new(|| re(r"/l7r-check/[^/\s]*-t(\d+[a-z]?)/"));
 /// A page-session brief's file name: `t283-checks.md`.
 static BRIEF_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"^t(\d+[a-z]?)-"));
+/// A page-session brief named by its session step, not its task: `s1-write.md`, `c1-check.md` (477 T95).
+static BRIEF_STEP: LazyLock<Regex> = LazyLock::new(|| re(r"^([a-z]\d+)-"));
+/// A tasks.md line whose session tokens follow its id: `- [ ] T01 S1+C1: teapots` (477 T95).
+static SESSION_LINE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^- \[[ xX]\] (T\d+[a-z]?) ([A-Z]\d+(?:\+[A-Z]\d+)*)\b"));
 
 /// The tasks a pass serves: the feature named (a number, a specs directory's name, or none) and its tasks.
 struct Named {
@@ -208,18 +215,39 @@ impl<'a> Clues<'a> {
             .get(parts.iter().rposition(|p| p == "specs")? + 1)?
             .clone();
         let body = std::fs::read_to_string(&brief).unwrap_or_default();
-        let head = body.lines().next().unwrap_or_default();
+        // its first line below a page-load comment (`<!-- page-load: kind=check -->`, 480's briefs), its heading there
+        let head = body
+            .lines()
+            .find(|l| !l.trim_start().starts_with("<!--"))
+            .unwrap_or_default();
         let name = brief
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let task = group(&NAMED, head, 2)
-            .or_else(|| group(&BRIEF_FILE, &name, 1).map(|n| format!("T{n}")))?;
-        Some(Named {
+        let tasks = match group(&NAMED, head, 2)
+            .or_else(|| group(&BRIEF_FILE, &name, 1).map(|n| format!("T{n}")))
+        {
+            Some(task) => vec![task],
+            None => self.session_tasks(&feature, &group(&BRIEF_STEP, &name, 1)?),
+        };
+        (!tasks.is_empty()).then_some(Named {
             feature: Some(feature),
-            tasks: vec![task],
+            tasks,
             held: false,
         })
+    }
+
+    /// The tasks of `feature`'s tasks.md whose session tokens follow the id (`- [ ] T01 S1+C1: teapots`), for a brief named by its
+    /// session step (`s1-write.md`, `c1-check.md`; 477 T95) - a later mention in a line's text (`in the shape of s1-write.md`) not one.
+    fn session_tasks(&self, feature: &str, step: &str) -> Vec<String> {
+        let step = step.to_uppercase();
+        let text = std::fs::read_to_string(self.repo.join("specs").join(feature).join("tasks.md"))
+            .unwrap_or_default();
+        text.lines()
+            .filter_map(|l| SESSION_LINE.captures(l).ok().flatten())
+            .filter(|c| c[2].split('+').any(|s| s == step))
+            .map(|c| c[1].to_owned())
+            .collect()
     }
 }
 

@@ -360,6 +360,61 @@ fn a_page_session_pass_naming_its_session_letter_is_left_to_its_briefs_task() {
     );
 }
 
+/// 477 T95: 480's briefs open with a page-load comment and are named by session step (`s1-write.md`, `c1-check.md`), so neither the
+/// first line nor a `t<n>-` name gave a task, and 480 T01's 19 passes of 2026-12-07 refused lane-266's landing. A brief's heading below
+/// its comment names its task (`x1-write.md`, T4), else the open line of tasks.md whose session tokens follow its id (`T2 S1+C1:`); a
+/// session no line names (`a1-write.md`), and a mention of `s1-write.md` in another line's text (T5's), still refuse.
+#[test]
+fn a_page_session_brief_named_by_its_step_is_left_to_the_task_naming_its_session() {
+    let log = ["sa", "sb", "sc", "sd"].map(|q| {
+        pass(
+            "quote-check",
+            q,
+            &format!("pass-{q} Run your check on the bundle: /tmp/l7r-check/q-0359-quote-check/MANIFEST.md"),
+            &json!({}),
+        )
+    });
+    let meta = json!({"description": "quote-check 0359", "spawnDepth": 1});
+    let metas = [
+        ("pss", "sa", meta.clone()),
+        ("psc", "sb", meta.clone()),
+        ("psx", "sc", meta.clone()),
+        ("psn", "sd", meta),
+    ];
+    let (_d, env) = record_world("left-step", &log, &metas);
+    put(
+        &env.cwd,
+        "specs/449-x/tasks.md",
+        "- [ ] T1 one\n- [ ] T2 S1+C1: teapots (D1)\n- [x] T3 three\n- [ ] T4 four\n- [ ] T5 the briefs a1-write.md, in the shape of s1-write.md: S1\n",
+    );
+    let briefs = [
+        ("pss", "s1-write.md", "<!-- page-load: kind=assertions -->\n# Brief - feature 449, teapots. Session S1: write\n"),
+        ("psc", "c1-check.md", "<!-- page-load: kind=check -->\n# Brief - feature 449, session C1: check and apply\n"),
+        ("psx", "x1-write.md", "<!-- page-load: kind=assertions -->\n# Brief - feature 449 T4, session X1: write\n"),
+        ("psn", "a1-write.md", "<!-- page-load: kind=assertions -->\n# Brief - feature 449, session A1: write\n"),
+    ];
+    let index = env.cwd.join(".git/page-sessions/index.txt");
+    let mut text = std::fs::read_to_string(&index).unwrap();
+    for (sid, name, body) in briefs {
+        put(&env.cwd, &format!("specs/449-x/briefs/{name}"), body);
+        let brief = env.cwd.join("specs/449-x/briefs").join(name);
+        text += &format!("{sid} {}\n", brief.display());
+    }
+    std::fs::write(&index, text).unwrap();
+    let got = cli(
+        &args(&[&L[..], &["--refuse", "--landing", "451-y", "--tasks", "T9"]].concat()),
+        &env,
+    );
+    let owed = ["sa", "sb", "sc", "sd"].map(|q| got.stderr.contains(&format!("pass-{q} ")));
+    assert_eq!((got.code, owed), (1, [false, false, false, true]));
+    assert!(
+        got.stdout
+            .contains("which write their rows: 449-x T2, 449-x T4"),
+        "{}",
+        got.stdout
+    );
+}
+
 /// 451 T231's pin: a recorded plan review of an OPEN task (a `- [ ]` line) is its own landing's row - an unrelated push's
 /// `--write-plan-reviews` writes none of it, the listing and a commit's notice name it as left (never "write them: WRITE=", which
 /// refuses it), and the landing of that task writes it; a task with no open line (ticked, withdrawn, absent) is the next push's.
