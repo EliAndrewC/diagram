@@ -5598,8 +5598,8 @@ zhangzhou	Zhangzhou
 zhao rukuo	Zhao Rukuo
 zhejiang	Zhejiang
 zhen	zhen
-zheng	Zheng regime
 zheng regime	Zheng regime
+zheng ships	Zheng regime
 zhengde	Zhengde
 zhengguo canal	Zhengguo canal
 zhengtong	Zhengtong
