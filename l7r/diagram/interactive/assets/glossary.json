@@ -18675,7 +18675,8 @@
  "calico": {
   "def": "A cotton cloth that William Adams, writing in the Keicho years (1596-1615), found had no demand in Japan because the country had so much cotton of its own.",
   "variants": [
-   "calico"
+   "calico",
+   "calicoes"
   ]
  },
  "Kunlun": {
@@ -20231,6 +20232,48 @@
   "variants": [
    "transport merchant",
    "transport merchants"
+  ]
+ },
+ "consignment wholesaler": {
+  "def": "In Edo-period Japan, a wholesaler who sold goods on a shipper's behalf for a commission (kosen), a fixed share of the selling price set by its guild, rather than buying them on its own account.",
+  "variants": [
+   "consignment wholesaler",
+   "consignment wholesalers"
+  ]
+ },
+ "hang merchant": {
+  "def": "In Qing China, a merchant licensed by the authorities to trade in a given line - in Fujian's sea trade, a wealthy shopkeeper selected for the license. The system grew out of the brokers' institution, and at Amoy brokerage was only a part of a hang merchant's business.",
+  "variants": [
+   "hang merchant",
+   "hang merchants"
+  ]
+ },
+ "monsoon": {
+  "def": "the seasonal wind of the China seas, blowing from the south and southwest in summer and from the north and northeast in winter, so a sailing junk could go north in one season and return only in the other",
+  "variants": [
+   "monsoon",
+   "monsoons"
+  ]
+ },
+ "Siam": {
+  "def": "the older name of Thailand, the kingdom on the mainland of Southeast Asia whose junks traded to China",
+  "variants": [
+   "Siam"
+  ]
+ },
+ "Batavia": {
+  "def": "the Dutch East India Company's port and capital on Java, today's Jakarta, the main Southeast Asian port for China's junk trade",
+  "variants": [
+   "Batavia"
+  ]
+ },
+ "clearance": {
+  "def": "a ship's leaving port, recorded when it paid the port's dues or levy on the way out; a count of clearances counts departures, not completed voyages",
+  "variants": [
+   "clearance",
+   "clearances",
+   "clearing",
+   "cleared"
   ]
  }
 }

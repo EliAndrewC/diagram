@@ -247,6 +247,7 @@ bast fibers	bast fiber
 bastion	bastion
 bastions	bastion
 batata	batata
+batavia	Batavia
 batik	batik
 battalion cities	guard city
 battalion city	guard city
@@ -458,6 +459,7 @@ calenderer	calenderer
 calenderers	calenderer
 calibrated liberty	calibrated liberty
 calico	calico
+calicoes	calico
 calyx	calyx
 cambay cloth	Cambay cloth
 cambered beam	cambered beam
@@ -647,6 +649,10 @@ clay mills	clay mill
 clay-mill	clay mill
 clear width	clear width
 clear widths	clear width
+clearance	clearance
+clearances	clearance
+cleared	clearance
+clearing	clearance
 climax type	climax type
 climbing kiln	noborigama
 climbing kilns	noborigama
@@ -711,6 +717,8 @@ confraternities	kō
 congou	Congou
 conservation headland	conservation headland
 conservation headlands	conservation headland
+consignment wholesaler	consignment wholesaler
+consignment wholesalers	consignment wholesaler
 consolidated paddies	kochi seiri
 consolidated paddy	kochi seiri
 consumer price index	consumer price index
@@ -1769,6 +1777,8 @@ hanchō	hancho
 hane-tsurube	hanetsurube
 hanebashi	hanebashi
 hanetsurube	hanetsurube
+hang merchant	hang merchant
+hang merchants	hang merchant
 hang white chrysanthemum	Hang white chrysanthemum
 hang white chrysanthemums	Hang white chrysanthemum
 hangtu	rammed earth
@@ -3139,6 +3149,8 @@ monk outlet	monk outlet
 monk-style outlet	monk outlet
 monme	monme
 monospecific	monospecific
+monsoon	monsoon
+monsoons	monsoon
 montane	montane
 monto	monto
 monzen	monzen
@@ -4366,6 +4378,7 @@ shōwa	Showa
 shōya	shoya
 shūson	shuson
 si	SI
+siam	Siam
 siberian high	Siberian high
 side range	main range
 side ranges	main range
