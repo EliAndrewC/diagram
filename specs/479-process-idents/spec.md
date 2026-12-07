@@ -518,3 +518,4 @@ self-assessment run's bundles and agents.
 - 2026-12-07, round 1 (amendment 4, on d0f9d01afa): CHANGES REQUIRED, 4 items (check requires every known target; stated search adds review-census; task appends ledger row; quote ONE canonical document), applied.
 - 2026-12-07, round 2 (amendment 4, on b94db3372c): CHANGES REQUIRED, 1 item (unplaced targets recorded ruled out), applied.
 - 2026-12-07, round 3 (amendment 4, on d723b669e3): CHANGES REQUIRED, 1 item (rule 2 entry kinds, staleness), applied.
+- 2026-12-07, round 4 (amendment 4, on 53d60f7d71): FAITHFUL.
