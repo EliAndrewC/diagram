@@ -192,3 +192,117 @@ fn a_merge_stopped_on_the_unarchived_done_files_is_finished_and_committed() {
     assert_eq!(read("plan-done.md"), plan(&["T01", "T04", "T09"]));
     assert!(!root.join(d).join("archive").exists());
 }
+
+/// 477 T145's case (the pages tree's 8eaf4441ba merging main's c54c4fc6a8, 2026-12-07): main archived T139 (its marker where its
+/// section stood) and dropped T140's stub, while the stopped side kept both open and filed T141's stub after them - plan.md
+/// conflicted, and the merge was left to a hand (e7efe9c132). Finished by the carry's section rule: main's marker kept, the two
+/// sections it removed gone, the stopped side's new T141 kept.
+#[test]
+fn a_merge_stopped_on_a_plan_whose_section_main_archived_is_finished_by_section() {
+    let (_dir, root) = repo("merge-plan-archived");
+    let plan = "specs/477-x/plan.md";
+    let stub = |t: &str| format!("### {t} (<why>)\n\n- **Approach**: <what changes>.\n\n");
+    let head = "# 477-x plan\n\nThe opening.\n\n### T136 (why)\n\n- T136's.\n\n<!-- plan-archive: T137 to T137 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->\n\n";
+    let marker = "<!-- plan-archive: T139 to T139 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->\n";
+    let base = format!("{head}{}{}", stub("T139"), stub("T140"));
+    let commit = |root: &Path, text: &str| {
+        put(root, plan, text);
+        git(root, &["add", "-A"]);
+        git(root, &["commit", "-qm", "the plan"]);
+    };
+    commit(&root, &base);
+    git(&root, &["checkout", "-q", "-b", "ours"]);
+    commit(&root, &format!("{base}{}", stub("T141")));
+    git(&root, &["checkout", "-q", "main"]);
+    let mains = format!("{}{marker}", head.trim_end_matches('\n').to_owned() + "\n");
+    commit(&root, &mains);
+    git(&root, &["checkout", "-q", "ours"]);
+    let stopped = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["merge", "-q", "--no-edit", "main"])
+        .output()
+        .unwrap();
+    assert!(!stopped.status.success());
+    let said = cli(&root);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stderr.contains("specs/477-x/plan.md (by section"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(
+        git(&root, &["rev-list", "--count", "--merges", "HEAD"]),
+        "1"
+    );
+    let merged = std::fs::read_to_string(root.join(plan)).unwrap();
+    assert_eq!(merged, format!("{mains}\n{}", stub("T141")));
+}
+
+/// A plan both sides changed in one section is no case the section rule settles: left to the merge's own resolution, its why named.
+#[test]
+fn a_plan_both_sides_changed_in_one_section_is_left_with_the_rules_why() {
+    let (_dir, root) = repo("merge-plan-both");
+    let plan = "specs/477-x/plan.md";
+    let commit = |root: &Path, body: &str| {
+        put(root, plan, &format!("# plan\n\n### T1 (why)\n\n- {body}\n"));
+        git(root, &["add", "-A"]);
+        git(root, &["commit", "-qm", "the plan"]);
+    };
+    commit(&root, "stub");
+    git(&root, &["checkout", "-q", "-b", "ours"]);
+    commit(&root, "ours");
+    git(&root, &["checkout", "-q", "main"]);
+    commit(&root, "main's");
+    git(&root, &["checkout", "-q", "ours"]);
+    let stopped = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["merge", "-q", "--no-edit", "main"])
+        .output()
+        .unwrap();
+    assert!(!stopped.status.success());
+    let said = cli(&root);
+    assert_eq!(said.code, 1);
+    assert!(
+        said.stderr.contains("left to the merge's own resolution: specs/477-x/plan.md (both sides changed the section `### T1 (why)`"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(
+        git(&root, &["diff", "--name-only", "--diff-filter=U"]),
+        plan
+    );
+}
+
+/// A plan one side removed and the other changed has no three sides to merge by section: left to the merge's own resolution.
+#[test]
+fn a_plan_one_side_removed_is_left_to_the_merge() {
+    let (_dir, root) = repo("merge-plan-gone");
+    let plan = "specs/477-x/plan.md";
+    put(&root, plan, "# plan\n\n### T1 (why)\n\n- stub\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the plan"]);
+    git(&root, &["checkout", "-q", "-b", "ours"]);
+    git(&root, &["rm", "-q", plan]);
+    git(&root, &["commit", "-qm", "removed"]);
+    git(&root, &["checkout", "-q", "main"]);
+    put(&root, plan, "# plan\n\n### T1 (why)\n\n- main's\n");
+    git(&root, &["commit", "-qam", "changed"]);
+    git(&root, &["checkout", "-q", "ours"]);
+    let stopped = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["merge", "-q", "--no-edit", "main"])
+        .output()
+        .unwrap();
+    assert!(!stopped.status.success());
+    let said = cli(&root);
+    assert_eq!(said.code, 1);
+    assert!(
+        said.stderr
+            .ends_with("left to the merge's own resolution: specs/477-x/plan.md\n"),
+        "{}",
+        said.stderr
+    );
+}
