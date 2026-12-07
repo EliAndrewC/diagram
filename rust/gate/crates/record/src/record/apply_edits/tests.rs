@@ -105,6 +105,46 @@ fn each_edit_is_applied_once_or_refused() {
         .contains(&format!("REFUSED - no file {}", scratch("none"))));
 }
 
+/// 477 T69: an EDIT whose new text sits inside a quotation in its file keeps the source's spelling - the house style stops at the
+/// quotation the file holds around it, not only at one the new text carries itself (`centre` in Ng 1980's quoted sentence, 0354's
+/// notes, was written back as `center`); a new text outside any quotation is still styled.
+#[test]
+fn a_quoted_source_s_spelling_is_kept_where_the_file_quotes_it() {
+    let root = record("apply-edits-quoted");
+    let brit = "cent\u{72}e";
+    let quoted = ONCE.replace(
+        "A short way apart.",
+        "Ng: \"Amoy was the center of their overseas trade.\"",
+    );
+    assert_eq!(
+        run(
+            &root,
+            &format!("quote-check: x\n{}", edit(PAGE, ONCE, Some(&quoted))),
+            &[]
+        )
+        .code,
+        0
+    );
+    let said = run(
+        &root,
+        &format!(
+            "source-reader: x\n{}{}",
+            edit(
+                PAGE,
+                "was the center of",
+                Some(&format!("was the {brit} of"))
+            ),
+            edit(PAGE, "More here.", Some("More col\u{6f}ur here."))
+        ),
+        &[],
+    );
+    assert_eq!(said.code, 0, "{}", said.stdout);
+    let got = page(&root);
+    let kept = got.contains(&format!("\"Amoy was the {brit} of their overseas trade.\""));
+    assert!(kept, "{got}");
+    assert!(got.contains("More color here."));
+}
+
 // The parts of the edits' test after its first, each on a record of its own (feature 449 T167): every round with EDITs reads what is
 // owed before and after its blocks, nine git processes a reading, and the one test that held them all took over FR-008's tenth of a
 // second; each part starts from the record as the parts before it left the lines it reads.

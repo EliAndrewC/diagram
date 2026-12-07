@@ -1,7 +1,7 @@
 //! Apply the ready-made edits a check agent's report ends its findings with (`scripts/record/apply_edits.py`, feature 250 D15; ported by
 //! feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): `l7r-gate record apply-edits` (`make apply-edits`). An EDIT block is
-//! applied only where its old text occurs exactly once in a record file or a modal's file, each new text in the house style first; a
-//! GLOSSARY block reserves its file under the host-wide lock ([`super::reserve`], in process). The round settles: the owed units of the
+//! applied only where its old text occurs exactly once in a record file or a modal's file, each new text in the house style where it
+//! lands, the file's own quotations held out (477 T69); a GLOSSARY block reserves its file under the host-wide lock ([`super::reserve`], in process). The round settles: the owed units of the
 //! reply's check are fingerprinted before and after the blocks go in, and a unit whose content moved by them alone settles with its round's
 //! answer (feature 335's round arbiter; features 375, 385, 399). What the Python asked through `scripts/owed_door.py` and
 //! `scripts/record_door.py` (the owed tools, the modal bundle's `research_held`, `americanize`) is asked in process here.
@@ -15,7 +15,7 @@ use fancy_regex::Regex;
 use l7r_gate_research::prepass::prepass_words;
 use l7r_gate_research::pyre::py;
 use l7r_shared::env::Rooted;
-use l7r_shared::guards::house_style_hooks::americanize;
+use l7r_shared::guards::house_style_hooks::americanize_within;
 use l7r_shared::py_text::{repr, strip};
 use l7r_shared::pyjson::{dumps, py_str};
 use serde_json::{json, Value};
@@ -48,9 +48,10 @@ static QUESTION: LazyLock<Regex> =
     LazyLock::new(|| py(r"(?:^|/)research/questions/(\d{4})-[^/]*\.html$"));
 static MODAL: LazyLock<Regex> = LazyLock::new(|| py(r"modals/(\w+)/([^/]+)\.md$"));
 
-/// An EDIT block: its file, its old and new text, whether its new text is a lone empty line (a paragraph break), the new text in
-/// the house style, the category its header names (`EDIT (LINKS) <path>`, "" for none, 451 T188) and its finding - the reply's text
-/// since the block before it (451 T190: a reversal's `REVERSES round <n>:` and evidence are read there).
+/// An EDIT block: its file, its old and new text, whether its new text is a lone empty line (a paragraph break), the category its
+/// header names (`EDIT (LINKS) <path>`, "" for none, 451 T188) and its finding - the reply's text since the block before it (451 T190:
+/// a reversal's `REVERSES round <n>:` and evidence are read there). Its new text is put in the house style where it lands
+/// (`apply_edit`, 477 T69), not here: a quotation the file holds around it is held out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Edit {
     pub n: usize,
@@ -58,7 +59,6 @@ pub struct Edit {
     pub old: String,
     pub new: String,
     pub brk: bool,
-    pub styled: String,
     pub category: String,
     pub finding: String,
 }
@@ -134,7 +134,6 @@ pub fn blocks(report: &str) -> Vec<Block> {
                 old: dedent(g("old"), ind),
                 new: dedent(new.unwrap_or(""), ind),
                 brk: new == Some(""),
-                styled: String::new(),
                 category: g("cat").trim().to_uppercase(),
                 finding,
             }),
@@ -218,8 +217,9 @@ fn held_of(root: &Path, uid: &str, text: &str) -> Vec<String> {
     research_held(root, uid, text)
 }
 
-/// `replaced`: the file with the block's one occurrence replaced - a break a blank line, an emptied whole line taking its newline.
-fn replaced(text: &str, old: &str, new: &str, brk: bool) -> String {
+/// `replaced`: the file with the block's one occurrence replaced - a break a blank line, an emptied whole line taking its newline - and
+/// the byte range the new text takes in it.
+fn replaced(text: &str, old: &str, new: &str, brk: bool) -> (String, usize, usize) {
     let i = text.find(old).unwrap_or(0);
     let mut j = i + old.len();
     let whole =
@@ -236,7 +236,11 @@ fn replaced(text: &str, old: &str, new: &str, brk: bool) -> String {
     } else {
         new
     };
-    format!("{}{new}{}", &text[..i], &text[j..])
+    (
+        format!("{}{new}{}", &text[..i], &text[j..]),
+        i,
+        i + new.len(),
+    )
 }
 
 /// `apply_edit`: one EDIT block applied, skipped as already applied, or refused with why.
@@ -246,7 +250,6 @@ fn apply_edit(root: &Path, b: &Edit, dry: bool, form: bool) -> Result<String, St
         old,
         new,
         brk,
-        styled,
         ..
     } = b;
     if form {
@@ -282,7 +285,9 @@ fn apply_edit(root: &Path, b: &Edit, dry: bool, form: bool) -> Result<String, St
         ));
     }
     if !dry {
-        std::fs::write(&target, replaced(&text, old, styled, *brk)).map_err(os_error)?;
+        let (out, at, end) = replaced(&text, old, new, *brk);
+        // the house style on the new text where it lands, the file's own quotations held out (477 T69)
+        std::fs::write(&target, americanize_within(&out, at, end)).map_err(os_error)?;
     }
     Ok(format!("applied to {name}"))
 }
@@ -449,15 +454,6 @@ pub fn cli_in(args: &[String], cwd: &Rooted) -> Reply {
         }
     }
     let dry = p.on("--dry-run");
-    if !dry {
-        for b in &mut found {
-            if let Block::Edit(e) = b {
-                if !skip.contains(&e.n) {
-                    e.styled = americanize(&e.new);
-                }
-            }
-        }
-    }
     // a re-run's EDITs on text answered before are listed, not applied (451 T232)
     let held = rerun::held(&root, &report, &found, &skip);
     let said = if dry {

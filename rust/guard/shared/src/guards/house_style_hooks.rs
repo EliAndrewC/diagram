@@ -187,14 +187,40 @@ fn correct(text: &str, spans: &Regex) -> (String, Vec<String>) {
     (out + &piece, notes)
 }
 
+/// The spans [`americanize`] holds out: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>` and a straight-quoted span on one
+/// line.
+static HELD: LazyLock<Regex> = LazyLock::new(|| {
+    re("(?s)```.*?```|`[^`]*`|「[^」]*」|『[^』]*』|“[^”]*”|<q\\b[^>]*>.*?</q>|<blockquote\\b[^>]*>.*?</blockquote>|\"[^\"\n]*\"")
+});
+
 /// Text a tool writes from an agent's reply, in the house style (feature 385 T78): spans and quotations are held out as this hook holds
 /// them in a prose file.
 #[must_use]
 pub fn americanize(text: &str) -> String {
-    static HELD: LazyLock<Regex> = LazyLock::new(|| {
-        re("(?s)```.*?```|`[^`]*`|「[^」]*」|『[^』]*』|“[^”]*”|<q\\b[^>]*>.*?</q>|<blockquote\\b[^>]*>.*?</blockquote>|\"[^\"\n]*\"")
-    });
     correct(text, &HELD).0
+}
+
+/// `text` with only its bytes `at..end` in the house style, every span [`americanize`] holds read over the WHOLE text (477 T69): a
+/// tool's new words written into a file keep a source's spelling where the file quotes them, though the words carry no quote mark of
+/// their own - `make apply-edits` wrote `centre` back as `center` inside Ng 1980's quoted sentence. `at` and `end` are char bounds.
+#[must_use]
+pub fn americanize_within(text: &str, at: usize, end: usize) -> String {
+    let mut out = text[..at].to_owned();
+    let mut from = at;
+    for m in HELD.find_iter(text).map_while(Result::ok) {
+        let (s, e) = (m.start().max(from), m.end().min(end));
+        if m.start() >= end {
+            break;
+        }
+        if s >= e {
+            continue;
+        }
+        out += &correct_plain(&text[from..s]).0;
+        out += &text[s..e];
+        from = e;
+    }
+    out += &correct_plain(&text[from..end]).0;
+    out + &text[end..]
 }
 
 /// Text a recorder writes into a JSON record, in the house style (feature 449 T242): as [`americanize`], but a straight-quoted span is

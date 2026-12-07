@@ -260,6 +260,19 @@ fn a_tool_s_text_is_americanized_its_quotations_held_out() {
     );
 }
 
+/// 477 T69: only the range is styled, and the quotations are read over the whole text - one before the range, one it starts inside
+/// (its words kept though the range holds no quote mark), one after it - so a word outside the range stays as written.
+#[test]
+fn a_range_is_americanized_in_place_the_text_s_quotations_held_out() {
+    let (brit, us) = (format!("gr{}", "ey"), "gray");
+    let text = format!("{brit} \"q {brit}\" \"a {brit}\" b {brit} c \u{2014} \"{brit}\" {brit}");
+    let (at, end) = (text.find("a ").unwrap(), text.rfind(" \"").unwrap() + 1);
+    assert_eq!(
+        super::americanize_within(&text, at, end),
+        format!("{brit} \"q {brit}\" \"a {brit}\" b {us} c - \"{brit}\" {brit}")
+    );
+}
+
 /// Feature 449 T242: a JSON record's straight quotes are no quotation to the delta check, so they are corrected; the spans it holds
 /// everywhere are kept.
 #[test]
