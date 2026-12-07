@@ -189,9 +189,12 @@ pub const CLAIMS_BESIDE: &[&str] = &[
 ];
 
 /// Can the uncommitted file `path` of a build change what the verbs of `closure` do? In order:
+/// - a directory's `CLAUDE.md`: no, a session's notes on the code, never compiled in (477 T110 split `rust/gate/CLAUDE.md` into one
+///   per crate; a builder editing its crate's beside the claims crate's code would otherwise mix every claims answer, the 49 of 53
+///   of `ask:mixed-build-53-record-answers` again);
 /// - a file of the closure: yes - a Markdown file too (the `plan` crate includes some by `include_str!`), and a `tests.rs` too,
 ///   since whether a file is test-only is its `mod` line's `cfg`, not its name;
-/// - a Markdown file anywhere else (`rust/gate/CLAUDE.md`): no, it cannot run, and [`closure::gaps`] fails on a file a crate of
+/// - a Markdown file anywhere else (`docs/guards.md`): no, it cannot run, and [`closure::gaps`] fails on a file a crate of
 ///   the closure includes from outside it;
 /// - a file of another crate of `rust/gate/crates` or of `rust/guard`: no, but for its `Cargo.toml` (a feature it turns on in a
 ///   shared crate changes that crate for every verb);
@@ -203,6 +206,9 @@ pub fn runs_in(path: &str, closure: &[&str]) -> bool {
         path.strip_prefix(dir)
             .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
     };
+    if path == "CLAUDE.md" || path.ends_with("/CLAUDE.md") {
+        return false;
+    }
     if closure.iter().any(|dir| under(dir)) {
         return true;
     }
@@ -569,6 +575,8 @@ mod tests {
             ("rust/gate/CLAUDE.md", false, false),
             ("rust/gate/crates/owed/NOTES.md", true, true),
             ("rust/gate/crates/claims/NOTES.md", false, true),
+            ("rust/gate/crates/claims/CLAUDE.md", false, false),
+            ("rust/gate/crates/owed/CLAUDE.md", false, false),
             ("docs/guards.md", false, false),
             (check, true, false),
             ("rust/gate/crates/owed/src/record/owed/tests.rs", true, true),

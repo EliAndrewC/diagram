@@ -1,0 +1,13 @@
+# `rust/gate/crates/pages/` - the `pages` crate
+
+This crate's rows of the gate's module table, split out of `rust/gate/CLAUDE.md` (477 T110) so a session working in one
+crate loads its own entries alone. The index - every crate, what each builds on, how the binary and its checks are put
+together - stays `rust/gate/CLAUDE.md`; a path a row names bare is under this crate's `src/` unless it says otherwise.
+
+One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
+so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
+
+| crate | look here when | builds on |
+|---|---|---|
+| `pages` | the page sessions' tools (T137, `ask:449-phase3-remainder`): `l7r-gate page-session` (`runner.rs`, `make page-session`'s detached runner, which starts itself again as `page-session --work`, the argv the stall watchdog knows; its loop `runner/work.rs`, the watch `runner/watch.rs`, the retry `runner/retry.rs`), `brief-load` (`brief_load.rs`, the write cap's count, asked in process), `coord` (`coord.rs`, `make lines` and `make append`, the ledger row's lint and cost `reviews`', in process), `research-claims` (`research_claims.rs`, `make research-claim(s)`, the sheet's `flock` the one `flock(1)` takes), the escape taken outside a hook (`escape_log.rs`, `make reserve`'s key cap and the runner's write cap, in process; its command form `escape take` left with `reserve-prefix.py`'s reservation, T145) | core, reviews |
+|  | `runner/work.rs`'s `filed` (477 T88): a page-session queue's end runs the gate's `land --file-pages` in its tree before `ALL DONE`, its words one `filed rc=<code>` line of the run log |  |

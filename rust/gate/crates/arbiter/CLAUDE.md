@@ -1,0 +1,14 @@
+# `rust/gate/crates/arbiter/` - the `arbiter` crate
+
+This crate's rows of the gate's module table, split out of `rust/gate/CLAUDE.md` (477 T110) so a session working in one
+crate loads its own entries alone. The index - every crate, what each builds on, how the binary and its checks are put
+together - stays `rust/gate/CLAUDE.md`; a path a row names bare is under this crate's `src/` unless it says otherwise.
+
+One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
+so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
+
+| crate | look here when | builds on |
+|---|---|---|
+| `arbiter` | the round arbiter's rulings and tripwires (`arbiter ruled`, `ask`, `fix`, `gate-held`, `spec-verdict`, ..., T86; the verbs' command lines `arbiter/commands.rs`, a red gate's ruling filed in the feature of the landing that tripped it, its owed row's `home`, and its part B owed by that landing's open tasks, 461 T84), its bundle (`arbiter/bundle.rs`, `sections.rs`, `reviews.rs`, T88), `checks-close` (`checks_door.rs`; the door `checks-door` left with its last caller, T132); | core, plan, cohort, owed, bundle, claims, reviews, pool |
+|  | `arbiter::pend_at_hand_in`, `fix done ... --landing` asked by a task's own hand-in, nothing asked committed (`fixes.rs`, 461 T144) |  |
+|  | `arbiter.rs`'s `reviewer_of` (479 T29): a capped round's `accept` names `reviewer`, `upheld` or `overturned`, refused without (a batch's checked for every trigger before any row is written), recorded on its `arbiter.jsonl` row for `reviews calibration`'s overturn share |  |
