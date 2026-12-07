@@ -15,3 +15,18 @@ fn a_snapshot_batch_formed_since_the_spent_end_holds_the_next_snapshot_no_longer
     let formed = json!({"event": "batch", "batch": "lane-2", "mode": MODE});
     assert!(!waits(nowhere, nowhere, &[spent, formed], "d1"));
 }
+
+/// 477 T29: a kept carry the end filed as a repair of its own is named as that repair's, never picked a second time; one not filed
+/// is taken first, as before.
+#[test]
+fn a_filed_carry_is_named_never_taken_twice() {
+    let kept = "refs/l7r/fixup-ended/lane-1";
+    assert_eq!(
+        super::carry_unit(kept, "abc", Some("r2")),
+        "carry refs/l7r/fixup-ended/lane-1: filed apart as repair r2, whose hand-in carries it"
+    );
+    assert_eq!(
+        super::carry_unit(kept, "abc", None),
+        "carry refs/l7r/fixup-ended/lane-1: take it first, git cherry-pick -n abc"
+    );
+}

@@ -267,6 +267,15 @@ impl Repair {
                     self.units.join("; ")
                 )
             }
+            // GUARD_EDIT_OK: feature 477 T29 - an ended batch's stopped carry, read from its kept ref with why it stopped
+            staged::WHY_ENDED => {
+                let picked = self.changes.first().map_or("", |c| c.get(..10).unwrap_or(c));
+                return format!(
+                    "the ended batch's fix-up kept at {} ({picked}): {}",
+                    self.attempt,
+                    self.units.join("; ")
+                );
+            }
             // 464 T51: develop's snapshot that did not merge clean with main - the lane's tree keeps no conflict, so it is redone
             "main" if !self.snapshot.is_empty() => format!(
                 "the merge of origin/main {} into develop's snapshot {}, which did not end clean (no conflict is kept: merge them again in your tree)",

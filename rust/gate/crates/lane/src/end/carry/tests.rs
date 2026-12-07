@@ -259,3 +259,41 @@ fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
 
 mod stands;
 mod tasks;
+
+/// 477 T29: a stopped carry whose repair entry cannot be written (here the lane's directory a file) is kept with the hand words and
+/// says why, its delta still kept at its ref; one never tried files nothing.
+#[test]
+fn a_stopped_carry_that_cannot_be_filed_keeps_the_hand_words() {
+    let (dir, fix) = world("lane-end-carry-unfiled");
+    let p: &Path = dir.path();
+    let common = l7r_gate_core::ci::fixtures::scratch("lane-end-carry-unfiled-common");
+    std::fs::write(common.path().join("l7r-lane"), "not a directory").unwrap();
+    let said = super::kept_or_filed(
+        common.path(),
+        p,
+        &fix,
+        &fix.commit,
+        "lane-9",
+        "it stops",
+        true,
+    );
+    let hand = said.contains("carry it onto staging by hand")
+        && said.contains("its repair could not be filed");
+    assert!(hand, "{said}");
+    assert_eq!(
+        git(p, &["rev-parse", "refs/l7r/fixup-carry/lane-9"]),
+        fix.commit
+    );
+    let said = super::kept_or_filed(
+        common.path(),
+        p,
+        &fix,
+        &fix.commit,
+        "lane-8",
+        "dropped",
+        false,
+    );
+    let tail = "not carried: dropped - carry it onto staging by hand, then make file-staged";
+    let ends = said.ends_with(tail);
+    assert!(ends, "{said}");
+}

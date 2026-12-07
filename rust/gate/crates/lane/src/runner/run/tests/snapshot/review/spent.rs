@@ -150,12 +150,19 @@ fn a_spent_end_whose_carry_stops_names_the_kept_fix_up_on_its_repair_and_a_moote
     set(&w.clone, LANE_DISPATCH, "session", by("the trial ends")).unwrap();
     let kept = git(&w.clone, &["rev-parse", "refs/l7r/fixup-ended/lane-1"]);
     assert_eq!(kept, fixed);
-    let entry = repairs::read(&w.common).last().unwrap().clone();
+    // 477 T29: the stopped carry filed apart (r2, its delta to pick), the findings' repair (r3) naming it, never taking it twice
+    let all = repairs::read(&w.common);
+    let carried = &all[all.len() - 2];
+    assert_eq!(
+        (&carried["why"], &carried["ejected"]),
+        (&json!("ended"), &json!([fixed]))
+    );
+    let entry = all.last().unwrap().clone();
     let unit =
-        format!("carry refs/l7r/fixup-ended/lane-1: take it first, git cherry-pick -n {fixed}");
+        "carry refs/l7r/fixup-ended/lane-1: filed apart as repair r2, whose hand-in carries it";
     assert_eq!(entry["units"], json!(["review f2 scope", unit]));
     let owed = w.owed();
-    let said = owed.iter().rev().find(|x| x.contains("repair r2")).unwrap();
+    let said = owed.iter().rev().find(|x| x.contains("repair r3")).unwrap();
     assert!(
         said.contains(&unit) && said.contains("its builder not started"),
         "{owed:?}"
@@ -168,7 +175,7 @@ fn a_spent_end_whose_carry_stops_names_the_kept_fix_up_on_its_repair_and_a_moote
     let _ = writeln!(
         text,
         "{}",
-        json!({"utc": "u", "event": "moot", "repair_of": "r2"})
+        json!({"utc": "u", "event": "moot", "repair_of": "r3"})
     );
     std::fs::write(&log, text).unwrap();
     assert_eq!(step(&l), Ok(true));

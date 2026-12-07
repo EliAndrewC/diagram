@@ -43,6 +43,12 @@ pub const WHY_DEVELOP: &str = "develop";
 /// out (468 T157, the lane's `runner/run/snapshot/spent.rs`): filed with no `eject` line and no task, held and briefed as a red
 /// merge's `why` `main` entry is, open until a done line answers it.
 pub const WHY_SPENT: &str = "spent";
+// GUARD_EDIT_OK: feature 477 T29 - a new operation, an ended batch's stopped fix-up carry offered as a repair
+/// The `why` of an ended batch's fix-up whose carry onto `staging` stopped (477 T29, the lane's `end/carry.rs`): filed with no
+/// `eject` line and no task, its `ejected` the delta kept at its own ref (the entry's `attempt`), held under `main` as a red merge's
+/// entry is and handed out at `staging` with that delta picked onto it, its conflict kept for the builder; open until answered.
+/// WHY: lane-253's r298 was left to the session as a hand carry the coordinator may not make, costing a task and a builder (477 T28).
+pub const WHY_ENDED: &str = "ended";
 
 /// The branch a `with` entry's revert must be on before it is ready.
 const DEVELOP: &str = "refs/heads/develop";
@@ -176,11 +182,14 @@ pub(super) fn hold_open(known: &Ancestry, e: &Value, dones: &[&Value]) -> Option
     })
 }
 
-/// Whether `e` is a `why` `main` entry, or a `why` [`WHY_DEVELOP`] (468 T156) or [`WHY_SPENT`] (468 T157) one, read by the same
-/// rule.
+// GUARD_EDIT_OK: feature 477 T29 - a new operation, the `ended` entry read by the `main` rule
+/// Whether `e` is a `why` `main` entry, or a `why` [`WHY_DEVELOP`] (468 T156), [`WHY_SPENT`] (468 T157) or [`WHY_ENDED`] (477
+/// T29) one, read by the same rule.
 pub(super) fn is_main(e: &Value) -> bool {
     e["kind"] == super::INTEGRATE
-        && (e["why"] == "main" || e["why"] == WHY_DEVELOP || e["why"] == WHY_SPENT)
+        && [MAIN_KEY, WHY_DEVELOP, WHY_SPENT, WHY_ENDED]
+            .iter()
+            .any(|w| e["why"] == *w)
 }
 
 /// A `why` `main` entry `e`, where it is open (the module's doc): its id its task, [`MAIN_KEY`] its feature, and for a conflict the
@@ -221,6 +230,8 @@ pub(super) fn main_open(
         why: text("why"),
         units: super::strings(&e["units"]),
         attempt: text("attempt"),
+        // GUARD_EDIT_OK: feature 477 T29 - an ended batch's stopped carry names the delta its handout picks
+        changes: super::strings(&e["ejected"]),
         main,
         snapshot,
         ..Repair::default()

@@ -82,10 +82,14 @@ pub(in crate::runner::run) fn filed(
     let kept = format!("{}{id}", crate::end::carry::KEPT);
     let carry = git(l.common, &["rev-parse", "-q", "--verify", &kept]).1;
     let carry = carry.trim();
+    // 477 T29: a carry that stopped is filed as a repair of its own (`end::carry`'s `ended` entry), never taken here a second time
+    let ended = format!("ended-{id}");
+    let filed = crate::repairs::read(l.common)
+        .into_iter()
+        .find(|e| e["batch"] == ended.as_str())
+        .and_then(|e| e["repair"].as_str().map(str::to_owned));
     if !carry.is_empty() {
-        units.push(format!(
-            "carry {kept}: take it first, git cherry-pick -n {carry}"
-        ));
+        units.push(carry_unit(&kept, carry, filed.as_deref()));
     }
     let first = changes.first().map_or("", |h| h.feature.as_str());
     let entry = crate::repairs::Entry {
@@ -115,6 +119,15 @@ pub(in crate::runner::run) fn filed(
         ", {}",
         if built.is_some() { STARTED } else { APART }
     )))
+}
+
+/// The repair's unit for the fix-up `carry` kept at `kept`: taken first by its builder, or - where the stopped carry was `filed` as
+/// a repair of its own (477 T29) - named as that repair's, never picked twice.
+fn carry_unit(kept: &str, carry: &str, filed: Option<&str>) -> String {
+    match filed {
+        Some(r) => format!("carry {kept}: filed apart as repair {r}, whose hand-in carries it"),
+        None => format!("carry {kept}: take it first, git cherry-pick -n {carry}"),
+    }
 }
 
 /// Whether the last such end still holds `develop`'s next snapshot (the module's doc, step 4), `d` its tip in `clone`: no snapshot

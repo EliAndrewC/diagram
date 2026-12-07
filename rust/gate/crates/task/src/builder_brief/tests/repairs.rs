@@ -301,6 +301,25 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
         super::super::take(&ask_of("r3"), "main", Some(&red), true),
         words(&["take", "r3", "main", "at=refs/heads/staging"])
     );
+    // 477 T29: an ended batch's stopped carry stands at staging with the kept fix-up picked onto it, its conflict kept
+    let ended = Repair {
+        why: "ended".to_owned(),
+        batch: "ended-lane-9".to_owned(),
+        attempt: "refs/l7r/fixup-carry/lane-9".to_owned(),
+        units: vec!["its carry onto staging stops in conflict on rust/a.rs".to_owned()],
+        ..revert.clone()
+    };
+    assert_eq!(super::super::repair_line(&ended, std::path::Path::new("/nowhere")), format!("REPAIR r3 (batch ended-lane-9, integrate: an ended batch's fix-up not carried): your tree stands at staging's tip, the fix-up {} applied uncommitted - resolve what stands unmerged, `git add` it, make it green; your hand-in is the carry. Read first: the ended batch's fix-up kept at refs/l7r/fixup-carry/lane-9 ({}): its carry onto staging stops in conflict on rust/a.rs", "c".repeat(10), "c".repeat(10)));
+    assert_eq!(
+        super::super::take(&ask_of("r3"), "main", Some(&ended), true),
+        words(&[
+            "take",
+            "r3",
+            "main",
+            "at=refs/heads/staging",
+            &format!("keep=pick:{}", "c".repeat(40))
+        ])
+    );
     let with = Repair {
         why: "with".to_owned(),
         ..revert
