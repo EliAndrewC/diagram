@@ -292,11 +292,13 @@ reviewer's criterion.
 
 - **FR-016 Plan and tasks now; each task built as the builder pool frees.** The GM, 2026-12-07: "please proceed with your 'How
   I'd start' work". So the feature is taken up: its `plan.md` and `tasks.md` are written now, in the phase order of FR-017. This
-  replaces the proposal's "Nothing of it is worked until 477's tooling fixes and the lane drain" as to the plan and tasks. When its
-  tasks are built rests on the session's words, not his (`request.md`, its record of his message): "each built as the builder pool
-  frees behind the open tooling bugs". The spec's choice, the simpler reading of those words: a task of this feature is dispatched to
-  a builder only when a builder is free and no open tooling bug it would build on is unfixed. Whether the proposal's lane-drain
-  condition also still holds for building is not settled here: the session's record does not name it.
+  replaces the proposal's "Nothing of it is worked until 477's tooling fixes and the lane drain", for the plan and tasks and for
+  building alike. When its tasks are built rests on the session's record of his message, not his words (`request.md`, its last
+  paragraph): "each built as the builder pool frees behind the open tooling bugs". The session's ruling on this spec (2026-12-07) is
+  that this record gives the build condition in full. So each task of this feature is built as the pool frees, by the scheduling
+  policy's pick (`dev/builder-policy.txt`, 461 FR-011), behind the open tooling bugs, which that policy ranks above it as class
+  `bugfix` work. No task waits for the lane to drain: the proposal's lane-drain condition no longer holds. The scheduling policy is
+  the session's naming, not his.
 
 - **FR-017 Phase order.** The proposal numbers the phases 1, 2, 3, and the session takes them in that order; the order is the
   proposal's, not a ruling of his. The ledger (phase 1) is useful before any ident exists, since its items begin UNCOVERED (FR-006).
@@ -338,8 +340,9 @@ flaws nor requires calibration to use them; keeping the test recorded and open i
 - **SC-007** (FR-014, FR-015): three meta-idents exist, each recorded as having no procedure yet, its trigger the first case, and
   each passes the checker's FR-018 and FR-019 checks.
 
-- **SC-008** (FR-016): `plan.md` and `tasks.md` exist for this feature before any of its tasks is built; no task is dispatched to a
-  builder while an open tooling bug it would build on is unfixed.
+- **SC-008** (FR-016): `plan.md` and `tasks.md` exist for this feature before any of its tasks is built; each of its tasks is
+  dispatched to a builder as the scheduling policy's pick, after the open `bugfix`-class work that policy ranks above it, and no task
+  waits for the lane to drain.
 
 - **SC-009** (FR-006): phase 1 lands with its completeness check and its ratchet passing while items stand UNCOVERED; neither
   check fails because an item with an id is UNCOVERED, so a later round of the audit changes statuses, not the checks.
@@ -392,4 +395,4 @@ flaws nor requires calibration to use them; keeping the test recorded and open i
 ## Review history
 
 - 2026-12-06, round 1: FAITHFUL.
-- 2026-12-06, round 1: CHANGES REQUIRED, 2 items (status and FR-016 cite proceed; seeded-flaw test kept open task), applied.
+- 2026-12-07, round 2: CHANGES REQUIRED, 2 items (status and FR-016 cite proceed; seeded-flaw test kept open task), applied.
