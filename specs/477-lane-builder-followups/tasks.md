@@ -93,3 +93,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T132 make tier-review DO=record commits the whole spec files it touches, sweeping another writer's uncommitted edits into its commit: lane-281's tier review (d2eb2b8d64) carried a running spec-cycle's 481 plan D12 edit, a history line and T19's hand deletion, and the cycle lost T20's section and its own commit boundary - commit only the lines the record writes (git add -p or a scratch index), or refuse while the tree holds others' uncommitted edits to those files
       research: rendering
+- [ ] T133 the pool-idle Stop names a fresh pick each stop while builder-tree refuses EVERY handout for one cause (the coordinator's commit staging lacks, 17:36-18:05Z on 2026-12-07): r336, T131, T132 each named in turn, each answered by a SCHED_OK until make pool-pause; pool-idle should read the standing refusal (pool-base-refused.json or a dry take) and say the cause and its route once, not a pick
+      research: rendering
