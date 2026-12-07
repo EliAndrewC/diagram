@@ -72,3 +72,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T120 measure why lane's test binary key did not stand when only rust/gate/crates/lane/CLAUDE.md moved (477 T117, dev/measurements/2026-12-07/477-t117-claude-md-keys/record.md run 3: no source changed, yet all 953 tests ran again, 60.0 s against 0.8 s standing; rust/gate/CLAUDE.md says a moved key's build runs nothing when that binary already passed - rustc/kept.rs binary key, a rebuilt binary's bytes or its key's inputs)
       research: rendering
+- [ ] T119 rust/gate/crates/measure/CLAUDE.md (477 T110's per-crate split) has no row for reads/rank.rs, the measure reads --rank mode 477 T113 (763f877977) added - T113's tree predated the split; add the row in the crate file's form
+      research: rendering
