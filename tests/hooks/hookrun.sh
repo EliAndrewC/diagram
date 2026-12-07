@@ -84,6 +84,14 @@ stamp_key() { # <gitdir> <guard> <key> [<shard>...]: the key first with its shar
   line=$key; [ "$#" -eq 0 ] || line="$key $*"
   mkdir -p "${f%/*}" && { printf '%s\n' "$line"; if [ -f "$f" ]; then cat "$f"; echo; fi; } | awk -v k="$key" -v n="$(stamp_keep)" 'NF && (NR == 1 || $1 != k) && ++c <= n' > "$f.$$.part" && mv -f "$f.$$.part" "$f" && rm -f "$f.jobs"   # the one shard list before T304
 }
+# THE CORRECTNESS TIER'S OWN GREENS (477 T84): from check-1595 (2026-12-07 10:54Z) the tier held test-l7r-guard.sh "unchanged since
+# it last went green" on a key a pool tree's run had stamped, while every tier run of that key since check-1591 had been red (477 T73),
+# so a red seen only in the tier stayed hidden. A green run by the tier's `make hooks-test` (HOOKS_OWN, which tells this script by
+# HOOKS_TIER=1) is kept besides in `hooks-test/<guard>.tier`, the same key set and bound, and a tier run skips a suite only at a key
+# kept there; every other run still counts any stamp. Read once and taken out of the environment, so no suite's own fixture run of
+# this script, nor --suite (a builder's `make guard-messages SUITE=`), stamps for the tier.
+TIER=${HOOKS_TIER:-}; unset HOOKS_TIER
+stamp_tier() { [ -z "$TIER" ] || stamp_key "$@"; }   # <gitdir> <guard>.tier <key> [<shard>...]
 # A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP (feature 468 T24, after 468 T19 did it for the crate checks; the GM
 # 2026-12-01: "if all of our unit tests have passed, but there were linting errors, and then we fix the linting errors, then I don't
 # think it's necessary to rerun the unit tests ... that will be caught during the next landing"). The lane tells each attempt's
@@ -182,6 +190,7 @@ case ${1:-} in
   [ "$#" -gt 0 ] || exit 1
   for s in "$@"; do shard_k "$s" && [ "$(cat "$WORK/$GUARD.$SK.rc" 2>/dev/null)" = ok ] || exit 1; done
   stamp_key "$GITDIR" "$GUARD" "$SHA" "$@" || exit 1
+  stamp_tier "$GITDIR" "$GUARD.tier" "$SHA" "$@"
   mark_attempt "$GITDIR" "$GUARD" "$SHA"
   if [ -n "${HOOKS_SHIM:-}" ]; then
     for s in "$@"; do shard_k "$s" && cat "$WORK/$GUARD.$SK.reads" 2>/dev/null; done > "$WORK/$GUARD.reads"
@@ -397,7 +406,7 @@ if [ "$rc" -eq 0 ]; then
   # a rendering a kept key (451 T304), the oldest past the bound removed
   ls -t -- "$R/$ID@"*.jsonl | awk -v n="$(stamp_keep)" 'NR > n' | while IFS= read -r f; do rm -f "$f"; done
   # a shard stamps nothing: its suite is stamped by --close once every shard is green
-  [ -n "$K" ] || { stamp_key "$GITDIR" "$GUARD" "$SHA"; mark_attempt "$GITDIR" "$GUARD" "$SHA"; }
+  [ -n "$K" ] || { stamp_key "$GITDIR" "$GUARD" "$SHA"; stamp_tier "$GITDIR" "$GUARD.tier" "$SHA"; mark_attempt "$GITDIR" "$GUARD" "$SHA"; }
   [ -z "$K" ] && [ -n "${HOOKS_SHIM:-}" ] && "$HERE/../../scripts/hooks/l7r-guard.sh" trace stamp "$GITDIR" "$GUARD" "$SHA" "$(stamp_keep)" "$WORK/$ID.reads" "$HOOKS_ROOT" >/dev/null 2>&1
   printf 'ok' > "$WORK/$ID.rc"
 else

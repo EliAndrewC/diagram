@@ -165,6 +165,20 @@ out=$(mk "$A" guard-messages SUITE=nr-hooks BUNDLE=1); rc=$?
 check "a bundle of a suite not yet run here is refused with the run to make first" '[ "$rc" != 0 ] && [ "$(runs "$A" nr-hooks)" = 0 ] && case $out in *"fix: make guard-messages SUITE=nr-hooks (BUNDLE=1 after it)"*) true ;; *) echo "$out"; false ;; esac'
 out=$(mk "$A" guard-messages SUITE=no-such-hooks); rc=$?
 check "a guard with no suite is refused with its fix" '[ "$rc" != 0 ] && case $out in *"no tests/hooks/test-no-such-hooks.sh"*"fix:"*) true ;; *) echo "$out"; false ;; esac'
+# 477 T84: A GREEN STAMPED OUTSIDE THE CORRECTNESS TIER IS NOT GREEN INSIDE IT. From check-1595 (2026-12-07 10:54Z) the tier held
+# test-l7r-guard.sh "unchanged since it last went green" on a key a pool tree's run had stamped, while the tier's own runs of that key
+# had been red since check-1591 (477 T73), so a red seen only in the tier stayed hidden. A tier run (HOOKS_OWN) skips a suite only at
+# a key a tier run stamped green; a tier stamp still counts for every other run. fx-hooks, changed since HEAD, is green-stamped above
+# by guard-messages SUITE= and the full run alone.
+f0=$(runs "$A" fx-hooks); s0=$(runs "$A" state-sync)
+out=$(mk "$A" hooks-test HOOKS_OWN=HEAD)
+check "the tier runs a changed suite whose only green stamp is from outside the tier" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ] || { echo "$out"; false; }'
+check "... while a suite whose hook did not change, which it never runs, still stands on that stamp (464 T65's hooks stamp)" '[ "$(runs "$A" state-sync)" = "$s0" ] && case $out in *" 1 guard suites green, 15 unchanged since"*) true ;; *) echo "$out"; false ;; esac'
+out=$(mk "$A" hooks-test HOOKS_OWN=HEAD)
+check "... and holds it on its own green at that key" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ] || { echo "$out"; false; }'
+mk "$A" hooks-test > /dev/null
+check "... which every other run counts as green too" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ]'
+
 printf '#!/bin/sh\necho "case 3: FAILED"\nexit 1\n' > "$A/tests/hooks/test-fx-hooks.sh"
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
 check "a red suite fails the run with its log, nothing judged" '[ "$rc" != 0 ] && case $out in *"case 3: FAILED"*) true ;; *) echo "$out"; false ;; esac'
