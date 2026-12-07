@@ -1,4 +1,4 @@
-//! PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED
+//! PROCESS: `UNCOMMITTED_WORK_NOT_DISCARDED`
 //!
 //! `discard-hooks` (feature 133 T33; ported from the shell of the same name, feature 449 T022): A GIT COMMAND THAT WOULD DISCARD
 //! UNCOMMITTED WORK DOES NOT RUN UNANNOUNCED. A session typed `git checkout -- ways.py` into a command as a NOTE, and the shell ran it:

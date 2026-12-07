@@ -1,4 +1,4 @@
-//! PROCESS: STALLED_SESSION_MARKED
+//! PROCESS: `STALLED_SESSION_MARKED`
 //!
 //! `stall-watchdog-hooks` (feature 295 item 4; ported from the shell of the same name, feature 449 T016): A STALL IS SEEN FROM OUTSIDE
 //! EVERY SESSION. Nothing outside a session saw it stop: a headless check session sat two and a half hours with its work done and

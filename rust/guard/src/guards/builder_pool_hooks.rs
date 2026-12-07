@@ -1,4 +1,4 @@
-//! PROCESS: BUILDER_TREES_FROM_POOL, WHO_MAY_WRITE_WHERE
+//! PROCESS: `BUILDER_TREES_FROM_POOL`, `WHO_MAY_WRITE_WHERE`
 //!
 //! `builder-pool-hooks` (feature 451 T285; the GM, 2026-11-26: "we should make it so that whatever tooling we use to create
 //! worktrees automatically enforces and performs the correct behavior without the opportunity for this kind of mistake in the

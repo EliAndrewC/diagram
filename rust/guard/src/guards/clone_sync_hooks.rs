@@ -1,4 +1,4 @@
-//! PROCESS: LANE_HOLD_RELEASED
+//! PROCESS: `LANE_HOLD_RELEASED`
 //!
 //! `clone-sync-hooks` (features 129, 168, 204, 212, 385; ported from `scripts/hooks/clone-sync-hooks.sh`, feature 449 T013): EVERY
 //! SESSION WORKS IN ITS OWN CLONE, ON A CURRENT BASE. On a prompt the session's clone is synced with main (or, mid-task, only the
