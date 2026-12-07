@@ -1,4 +1,4 @@
-//! `l7r-gate check process-idents [--owed | --prune | --seed] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
+//! `l7r-gate check process-idents [--owed | --prune | --seed | --view] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
 //! SC-012; plan D8 to D12, D16): the process decisions' idents, their directories and every citation of them.
 //!
 //! WHY: a process decision has a stable name, an ident, and a directory of predictable files under `dev/process/<IDENT>/`; code
@@ -12,7 +12,8 @@
 //! make target run and read and each `event` trigger named, never due. What is owed is listed, never refused. In `make quick` and
 //! the push's table. The settings rule (479 T06, plan D13): every tooling setting cites, or stands in the baseline, which `--prune`
 //! shrinks and `--seed` writes where none exists, and an ident's value matches the setting its `at` names (`settings.rs`). A run
-//! is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+//! is recorded by `usage_log` under `USAGE_LOG_TOOL`. `--view` (`make guards`, 481 T17, plan D20) prints what is enforced, each citing
+//! file with its idents and what each `ident.json` gives, and judges nothing (`view.rs`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -26,6 +27,7 @@ pub mod criteria;
 mod ident;
 mod owed;
 mod settings;
+mod view;
 
 pub use owed::landed;
 
@@ -194,12 +196,12 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     let mode = args
         .first()
         .map(String::as_str)
-        .filter(|a| ["--owed", "--prune", "--seed"].contains(a));
+        .filter(|a| ["--owed", "--prune", "--seed", "--view"].contains(a));
     let owed_flag = mode == Some("--owed");
     let rest = &args[usize::from(mode.is_some())..];
     if rest.len() > 1 || rest.first().is_some_and(|a| a.starts_with("--")) {
         return Outcome::usage(
-            "usage: l7r-gate check process-idents [--owed | --prune | --seed] [ROOT]\n",
+            "usage: l7r-gate check process-idents [--owed | --prune | --seed | --view] [ROOT]\n",
         );
     }
     let root = PathBuf::from(rest.first().map_or(".", String::as_str));
@@ -208,6 +210,9 @@ pub(super) fn cli(args: &[String]) -> Outcome {
             Ok(said) => Outcome::out(format!("check-process-idents: {said}\n")),
             Err(e) => Outcome::refuse(format!("check-process-idents: {e}\n")),
         };
+    }
+    if mode == Some("--view") {
+        return Outcome::out(view::print(&root));
     }
     let figure = |target: &str| run_target(&root, target);
     let verdict = judge(

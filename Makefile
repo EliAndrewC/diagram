@@ -1183,6 +1183,9 @@ claims-backfill-sections: ## [project] re-key every procedure-section claim to i
 translation-owed: ## [project] the translated quotations new or changed since the merge base - each owes a translation-check   [Q=0412]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record translation-owed --root "$$(git rev-parse --show-toplevel)" $(if $(Q),--q "$$Q",)
 
+guards: ## [project] what is enforced, printed now and written nowhere: each file citing a process ident with PROCESS: and its idents, and under each what its dev/process/<IDENT>/ident.json gives - label, values, triggers, enforcement, self_assessment, retired; GUESS and NONE left out (481 T17, plan D20, docs/process-idents.md)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --view "$$(git rev-parse --show-toplevel)"
+
 process-owed: ## [project] every process ident owed a new measurement - a date or landings trigger due, a figure trigger's make target run and its figure past its line - and each citer of a retired ident; event triggers named, never due (479 T05, docs/process-idents.md)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --owed "$$(git rev-parse --show-toplevel)"
 

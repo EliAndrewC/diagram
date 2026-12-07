@@ -85,6 +85,14 @@ a tool find them, and a misspelled `measurement.jsonl` would hide a record. The 
 `coverage.jsonl` and the rest) sit at `dev/process/`'s top level and are no ident. A directory there whose name is not an ident's
 form is no ident either, but one holding an `ident.json` is refused, since it was meant as one.
 
+A decision's measurements can take its guards' firings (481 FR-013, plan D21; possible, not owed of every ident). `make guards`
+names the files citing the ident; for each guard among them, `make guard-log GUARD=<name> SINCE=<YYYY-MM-DD>` lists its firings,
+and run again with `EVENT=blocked`, `rewrote`, `escaped` and `reminded` counts each event (an escape is the guard's bypass used);
+`make audit`'s second step, `measure audit guards`, counts every guard's at once. The counts are written as one line of the
+ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and the `since` date, and the counts. The first is
+`dev/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements.jsonl`, the `make-only` guard's firings since 2026-11-30 (481 T17). A
+`measurements.jsonl` is owed only under `MEASURED`, so such a line stands under any label.
+
 ## `ident.json`
 
 ```json
@@ -284,6 +292,12 @@ What is OWED is listed and never refused:
 `make process-owed` (`check process-idents --owed`) lists the same, and also runs each `figure` trigger's make target and reads its
 figure against its line. It names each `event` trigger as never due. A figure target that fails, or prints no figure its pattern
 matches, is listed as owed, to be read by hand.
+
+`make guards` (`check process-idents --view`, 481 T17, plan D20) is what is enforced, printed on demand and written to no file:
+each file citing an ident, with its idents, and under each what its `ident.json` gives - `label`, `values`, `triggers`,
+`enforcement`, `self_assessment` and `retired`, a line each. It reads the citations with this check's reader and each
+`ident.json` on every run, so a new citation shows on the next run with no other edit; GUESS and NONE are left out, and it
+refuses nothing (an ident with no directory or an `ident.json` that does not parse is said where it stands).
 
 THE LANDINGS READER: the count is of the tasks in the tick commits on `origin/main`, whose subject `make land` writes as
 `<feature>: T.. T.. ticked (make land)`, each task of each feature counted once, by the commit's own day (`%cs`). A tick

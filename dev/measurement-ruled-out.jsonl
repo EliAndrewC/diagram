@@ -97,6 +97,7 @@
 {"target":"guard","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"guard-edit","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"guard-messages","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
+{"target":"guards","reason":"a view of what is enforced, each citing file's idents and their ident.json, not a figure"}
 {"target":"hamlet","reason":"it acts and prints a figure only beside its own work"}
 {"target":"hookbench","reason":"a test, a test harness or a replay, not a figure of work"}
 {"target":"hooks-changed","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
