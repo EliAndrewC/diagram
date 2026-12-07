@@ -556,6 +556,7 @@ charity graveyards	charity graveyard
 charity ground	charity graveyard
 charity grounds	charity graveyard
 chaya	chaya
+chazuke	chazuke
 che-kiang	Zhejiang
 chekiang	Zhejiang
 chemically hydrolyzed soy protein	hydrolyzed soy protein
@@ -993,6 +994,7 @@ division works	bunsuiguchi
 doba	dōba
 dobashi	dobashi
 dobei	neribei
+dobin	dobin
 dobu	dobu
 dobuita	dobuita
 dochu bugyo	road magistrate
@@ -2274,6 +2276,7 @@ jiangren	Jiangren
 jiangsu	Kiangsu
 jiaochang	jiaochang
 jiaqing	Jiaqing
+jiashen	jiashen
 jiaxing	Huzhou-Jiaxing
 jiayou	Jiayou
 jiazhi	Jiazhi
@@ -2742,6 +2745,7 @@ kyuhi	kyuhi
 kyunin	kyunin
 kyunins	kyunin
 kyushu	Kyushu
+kyusu	kyusu
 kyuyo	Kyuyo
 kyō-ma	Kyoto measure
 kyōgen	kyogen
@@ -4850,6 +4854,7 @@ tenmangū	Tenmangu
 tenmei	Tenmei
 tenmei era	Tenmei
 tenmei famine	Tenmei
+tenmoku	tenmoku
 tenmon	Tenbun
 tenna	Tenna
 tenon	mortise and tenon
