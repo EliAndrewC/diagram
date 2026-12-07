@@ -48,3 +48,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T35 [bugfix] the lane stops on a closing it cannot eject: a push-checks closing row naming a feature develop closed (lane-254, 449's 5ddc212fa2) is 'a row naming no change of the batch', so the runner stops (rust/gate/crates/lane/src/runner/run/unowned.rs, attribute.rs); set the closing commit aside or route it as an integrate repair rather than stop - 477 T34 holds such a closing at make file-staged (land/file_staged/held/closing.rs), so only one reaching develop another way meets it
       research: rendering
+- [ ] T36 [bugfix] records follow the claimed feature, not their subject: after make claim pointed .specify/feature.json at 479-process-idents, the round arbiter's lane-254 ruling (ask:lane-254-closing) was written to specs/479-process-idents/arbiter.jsonl and claims-checked's note on 449's claims to specs/479-process-idents/noted.jsonl (2026-12-07) - a lane ruling belongs to the lane's record and a claims note to the feature whose code it reads; route each by its subject, the active feature only where none is named
+      research: rendering
