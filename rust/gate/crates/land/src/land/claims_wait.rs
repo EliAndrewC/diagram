@@ -1,4 +1,4 @@
-//! PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY
+//! PROCESS: `CLAIMS_REFUSAL_ROUTED_EARLY`
 //!
 //! The claims round the landing waits for after its gate (405 T50, D23), what waiting cannot cure (feature 426 D1, feature 440 T01), and
 //! the gate's own lint, committed while it waited (the GM 2026-10-24), left with ruff (feature 449 T158; its step deleted by T247).

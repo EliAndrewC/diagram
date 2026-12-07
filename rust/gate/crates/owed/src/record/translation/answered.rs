@@ -17,8 +17,11 @@ use serde_json::{Map, Value};
 use super::{fingerprint, pairs_in, unit_of, File, Pairs, Row, Where, GLOSS_KEY};
 use crate::record::delta::Delta;
 use crate::record::owed::answers::{answered, read_answer};
-use crate::record::repo::{cat_blobs, git, Fail};
+use crate::record::repo::{cat_blobs, git};
 use crate::record::units::{Keyed, Record};
+
+/// A pair a unit was asked about, with where it stands.
+type Asked<'a> = (&'a (String, String), &'a Where);
 
 /// The commits of a note's history read at most: a note answered further back than this owes nothing more than the base.
 /// PROCESS: GUESS (a bound on the walk, no process decision behind its size).
@@ -119,10 +122,6 @@ fn last_read(
 }
 
 /// Each pair `then` holds that its unit's last answer did not read: (notes file, key, language, translation, original), one row a pair.
-///
-/// # Errors
-///
-/// Where what it reads fails: the error says which and why.
 pub(super) fn changed(
     delta: &mut Delta,
     files: &[File],
@@ -130,7 +129,7 @@ pub(super) fn changed(
     then: &HashSet<(String, String)>,
     parser: &str,
     cache: &mut Map<String, Value>,
-) -> Result<Vec<Row>, Fail> {
+) -> Vec<Row> {
     let (root, store) = (delta.root().to_path_buf(), delta.store());
     let by_name: HashMap<&str, &File> = files.iter().map(|f| (f.0.as_str(), f)).collect();
     // the units answered, but none at the note's words now: a unit never answered owes nothing more than the base, and the record
@@ -172,7 +171,7 @@ pub(super) fn changed(
         .into_iter()
         .filter_map(|unit| Some((unit.0, last_read(&root, &store, unit, &walked)?)))
         .collect();
-    let mut asked: BTreeMap<&String, Vec<(&(String, String), &Where)>> = BTreeMap::new();
+    let mut asked: BTreeMap<&String, Vec<Asked>> = BTreeMap::new();
     for (slug, pair, w) in &candidates {
         if let Some(c) = read.get(slug.as_str()) {
             asked.entry(c).or_default().push((pair, w));
@@ -211,5 +210,5 @@ pub(super) fn changed(
             }
         }
     }
-    Ok(rows)
+    rows
 }

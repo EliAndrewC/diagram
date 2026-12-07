@@ -1,7 +1,7 @@
 //! The translated quotations a delta owes, read in process by the `research` crate (feature 449 T145).
 
 use super::{cli, language_of, owed, report};
-use crate::record::testkit::{commit, edit_everything, git, put, record};
+use crate::record::testkit::{commit, edit_everything, git, put, record, PAGE};
 use std::os::unix::fs::PermissionsExt as _;
 
 fn args(list: &[&str]) -> Vec<String> {
@@ -97,17 +97,23 @@ fn a_pair_changed_since_its_answer_is_owed_though_the_base_holds_it() {
             .find(|u| u.slug == slug)
             .map(|u| u.fingerprint)
     };
-    let (t, m) = ("translation-check:0094#t", "translation-check:0094#m");
-    let read = fp(&root, t).unwrap();
+    let (t, m, g) = (
+        "translation-check:0094#t",
+        "translation-check:0094#m",
+        "translation-check:0094#gloss",
+    );
+    let (read, glossed) = (fp(&root, t).unwrap(), fp(&root, g).unwrap());
     commit(&root, "the pairs");
     let s = store(&root);
+    // a gloss answered at the words committed: its unit reads the page beside the notes, so its walk reads three names
+    write_answer(&s, g, &glossed, "1 pair: 1 FAITHFUL", None).unwrap();
     // the build an answer names is the gate's, not the record's (0018's answer named a commit without its note): it is not read
     let gate = format!("{{\"commit\": \"{}\", \"dirty\": {{}}}}", "1".repeat(40));
     with(Some(&gate), false, || {
         write_answer(&s, t, &read, "1 pair: 1 FAITHFUL", None)
     })
     .unwrap();
-    // words no commit holds were answered (uncommitted, then changed): nothing more than the base is owed; the gloss is never answered
+    // words no commit holds were answered (uncommitted, then changed): nothing more than the base is owed
     write_answer(&s, m, "0000000000000000", "1 pair: 1 FAITHFUL", None).unwrap();
     let notes = "research/questions/0094-trade.notes.html";
     let fixed = TRANSLATED
@@ -115,16 +121,27 @@ fn a_pair_changed_since_its_answer_is_owed_though_the_base_holds_it() {
         .replace("a run", "one run")
         .replace("\"tree\"", "\"timber\"");
     put(&root, notes, &fixed);
+    // the gloss's unit reads its page's words: a gloss put on the page after its check makes its answer stale
+    let page = std::fs::read_to_string(root.join(PAGE)).unwrap();
+    put(
+        &root,
+        PAGE,
+        &page.replace("More here.", "More \u{6728} (ki, \"timber\") here."),
+    );
     let landed = commit(&root, "translations fixed after their check")
         .trim()
         .to_owned();
     git(&root, &["update-ref", "refs/remotes/origin/main", &landed]);
     let rows = owed(&root).unwrap();
-    assert_eq!(rows.len(), 1, "{rows:?}");
-    assert_eq!(
-        (rows[0].1.as_str(), rows[0].3.as_str()),
-        ("t", "the hedge rows")
-    );
+    let mut got: Vec<(&str, &str)> = rows.iter().map(|r| (r.1.as_str(), r.3.as_str())).collect();
+    got.sort_unstable();
+    let want = [
+        ("a term's gloss", "timber (read ki)"),
+        ("t", "the hedge rows"),
+    ];
+    assert_eq!(got, want, "{rows:?}");
+    let now = fp(&root, g).expect("the changed gloss owes its translation-check");
+    write_answer(&s, g, &now, "1 pair: 1 FAITHFUL", None).unwrap();
     let now = fp(&root, t).expect("the changed note owes its translation-check");
     write_answer(&s, t, &now, "1 pair: 1 FAITHFUL", None).unwrap();
     assert!(owed(&root).unwrap().is_empty());

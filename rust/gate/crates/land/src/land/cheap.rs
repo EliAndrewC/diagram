@@ -1,4 +1,4 @@
-//! PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE
+//! PROCESS: `ROUND_ARBITER_RULES_AT_TRIPWIRE`
 //!
 //! Pass 1: every refusal the landing would meet that costs seconds to ask, all of them (`land.py`'s `cheap_refusals` and what it calls) -
 //! and the records the landing writes for itself on the way: the ledger rows, the make-targets page, the claims' moved rows, the carries,
