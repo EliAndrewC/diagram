@@ -1112,7 +1112,7 @@
   ]
  },
  "daikan": {
-  "def": "An intendant: the magistrate who administered a tract of the shogunate's own land from a local office. In Qing China an intendant (daotai) was the official over a circuit of several prefectures, such as the intendant at Shanghai.",
+  "def": "An intendant: the magistrate who administered a tract of the shogunate's own land from a local office. Sources on Qing China use the same word for the Su-Song-Tai intendant at Shanghai, who fixed the freight of the tribute grain shipped by sea in 1825.",
   "variants": [
    "daikan",
    "intendancy",
@@ -5768,7 +5768,7 @@
   ]
  },
  "omote": {
-  "def": "The front, public part of a warrior's residence: the entrance, the halls and the rooms where the lord received and governed. On a coastal trading ship, the navigator, the officer next under the captain.",
+  "def": "The front, public part of a warrior's residence: the entrance, the halls and the rooms where the lord received and governed. On a Kitamaebune, the coastal trading ship, the navigator.",
   "variants": [
    "omote",
    "omote-muki"
@@ -13048,7 +13048,7 @@
   ]
  },
  "sexagenary year": {
-  "def": "A year's name in the sixty-year cycle, which pairs one of ten \"stems\" with one of the twelve zodiac animals. Inscriptions gave it beside the era year.",
+  "def": "A year's name in the sixty-year cycle, which pairs one of ten \"stems\" with one of the twelve zodiac animals. Inscriptions and documents gave it beside the era year, or alone.",
   "variants": [
    "sexagenary year",
    "tsuchinoe-ne",
@@ -20168,7 +20168,7 @@
   ]
  },
  "Zheng regime": {
-  "def": "The Zheng family's sea-trading state, based at Amoy and then on Taiwan, which ran its own overseas trading ships and held out against the Qing until 1683.",
+  "def": "The Zheng (Cheng) family's maritime regime, based at Amoy and, from 1680, on Taiwan; its top officials owned the merchant ships of its overseas trade, and it held out against the Qing until 1683.",
   "variants": [
    "Zheng regime",
    "Zheng",
@@ -20391,7 +20391,7 @@
   ]
  },
  "bird-ship": {
-  "def": "A sea-going trading junk of China's southern coast - Zhejiang, Fujian and Guangdong - built for deep water among rocky islands, as the sand junk was built for the shallow, sandbanked north. Fujian's were reported in 1825 at 1,600 to 3,000 shi, twice the size of a sand junk.",
+  "def": "A sea-going junk of China's southern coast - Zhejiang, Fujian and Guangdong - the only kind, a Qing scholar wrote, that could sail its rocky islands, deep water and great waves, as only the sand junk could sail the shallow, sandbanked north. Fujian's were reported in 1825 at 1,600 to 3,000 shi, twice the size of a sand junk.",
   "variants": [
    "bird-ship",
    "bird-ships"
@@ -20405,7 +20405,7 @@
   ]
  },
  "Kanpo": {
-  "def": "Two words. With a year, Kanpo is an era of Japan, 1741 to 1744. With a number, it is Japan's official gazette of the Meiji era and after, in which the government published laws, notices and reports from its consuls abroad; numbers of 1896 and 1897 printed the Amoy consul's reports on the junk trade.",
+  "def": "Two words. With a year, Kanpo is an era of Japan that began in 1741. With a number, it is Japan's official gazette, whose numbers of 1896 and 1897 printed the reports of the Japanese consul at Amoy on the junk trade.",
   "variants": [
    "Kanpo"
   ]
@@ -20417,7 +20417,7 @@
   ]
  },
  "Matsumae": {
-  "def": "The domain at the southern tip of Ezo (Hokkaido), at the far northern end of the Sea of Japan shipping route.",
+  "def": "The domain seated at Matsumae, in the south of Ezo (Hokkaido).",
   "variants": [
    "Matsumae"
   ]
@@ -20453,7 +20453,7 @@
   ]
  },
  "Koxinga": {
-  "def": "A leader of the Cheng (Zheng) family, whose maritime enterprise traded overseas from Amoy and held Taiwan until the Qing conquered it in 1683.",
+  "def": "Cheng Ch'eng-kung (Zheng Chenggong), son of the head of the Cheng (Zheng) family, who led its resistance to the Qing from Amoy; the family's maritime enterprise traded overseas from Amoy and held Taiwan until the Qing conquered it in 1683.",
   "variants": [
    "Koxinga",
    "Koxinga's"
