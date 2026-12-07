@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use super::super::{cli, DIR};
-use super::{literals, number, BASELINE};
+use super::{literals, number, to_semicolon, BASELINE};
 use crate::checks::tests::{based, commit, put, repo};
 use crate::checks::Outcome;
 
@@ -588,4 +588,13 @@ fn literals_are_read_outside_strings_chars_and_comments() {
     assert_eq!(number("2.5f32"), Some(2.5));
     assert_eq!(number("0xzz"), None);
     assert_eq!(number("1e"), None);
+}
+
+/// 479 T31: an item's text read to its ending `;` at depth 0 - one with none (an initializer left open at a file's end) is read whole.
+#[test]
+fn an_item_with_no_ending_semicolon_is_read_to_its_end() {
+    let at = |s: &str| to_semicolon(&s.chars().collect::<Vec<_>>());
+    assert_eq!(at("= { 1; } 2; 3"), 10);
+    assert_eq!(at("= \"a;\" // ;\n 7"), 14);
+    assert_eq!(at("= ( 1; 2"), 8);
 }
