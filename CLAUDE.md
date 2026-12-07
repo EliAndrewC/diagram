@@ -117,6 +117,6 @@ guard's rule and ruling: `docs/guards.md`.
 - `.claude/agents/` - the review and verification agents; `dev/review-ledger.md` - every review pass.
 - `docs/` - `worktrees.md`, `spec-kit-and-reviews.md`, `efficiency-tooling.md`, `guards.md`, `gm-rulings.md` (his
   words no spec records), `process-decisions.md`, `research-doctrine.md`, `switches.md`, `iteration-loop.md`,
-  `container.md`.
+  `container.md`, `measurement.md` (how the project measures its own work).
 - `specs/NNN-*/` - the features; current status is the highest-numbered spec, its `tasks.md` and `git log`. A pre-329 path
   under `.claude/skills/` + the project's name now drops that prefix.
