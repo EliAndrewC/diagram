@@ -144,3 +144,34 @@ fn a_file_the_base_deleted_and_the_resolution_kept_deleted_is_held() {
         ]))
     );
 }
+
+/// A DELETION THE BASE NEVER MADE (477 T70, the tier review's f336 on 477 T65): the builder starts from a tree holding
+/// `rust/staged.rs` that the landing tree has not received, and edits it; the apply stops on a modify/delete, and the hand
+/// `git rm` drops the edit. The base never held the file - the merge base of `before` and the commit lacks it - so the absence is
+/// no kept deletion: the file is not held.
+#[test]
+fn a_deletion_the_base_never_made_is_not_held() {
+    let (_dir, root, builder) = super::trees("held-never-based");
+    commit(
+        &builder,
+        "staging's file",
+        &[("rust/staged.rs", "fn staged() {}\n")],
+    );
+    commit(
+        &builder,
+        "T70: code",
+        &[("rust/staged.rs", "fn staged() { builder() }\n")],
+    );
+    let sha = git(&builder, &["rev-parse", "HEAD"]);
+    assert!(matches!(
+        apply(&root, &sha, false),
+        Ok(Applied::Conflict(_))
+    ));
+    git(&root, &["rm", "-q", "--", "rust/staged.rs"]);
+    assert_eq!(
+        verified(&root, &sha, &[]),
+        Ok(Err(vec![
+            "the working tree does not hold the applied commit's rust/staged.rs".to_owned()
+        ]))
+    );
+}
