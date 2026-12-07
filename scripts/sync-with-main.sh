@@ -136,7 +136,9 @@ TASKS_BY_BLOCK='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-tasks
 # A PULL STOPPED ON A FEATURE'S ARCHIVE ALONE IS FINISHED BY ITS RULE (464 T133): two ticks on two branches number their archive parts
 # alike (main's 461 T240 and the coordinator's T92 both 093, 2026-11-30), so archive/index.json and INDEX.md conflict; a driver sees one
 # file and cannot rename the part, so after a pull that stops, `land --merge-archive` keeps main's parts, renumbers the clone's after
-# them, unions both indexes and commits the merge - where anything else stands unmerged it says so and the conflict stays, as before.
+# them, unions both indexes and commits the merge. A feature's conflicted plan.md it merges by the carry's section rule (477 T145), main
+# standing as the clone: a section main archived (its marker) and the stopped side left open is dropped, the stopped side's new sections
+# kept; where that rule stops it names the stop, and anything else unmerged it says, the conflict staying, as before.
 MERGE_ARCHIVE='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-archive'
 # A CLOSED TASK'S STALE STUB DROPPED AFTER EACH PULL (468 T74): the tasks driver keeps a withdrawn box withdrawn (468 T72), but plan.md
 # merges as text, so the side that filed the task open brought its unfilled stub back; a driver cannot help (git runs one only where both
