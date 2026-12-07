@@ -58,3 +58,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T101 [bugfix] dev/guard-messages.tsv keeps BASELINE rows no guard suite renders any more (477 T99: three workflow-hooks UNTYPED rows, their wording cut by 451 T216 15b43068db), and 477 T96's audit read their old verdicts as live findings: make guard-messages should name or drop a row whose key no suite produces, red-first with a stale row
       research: rendering
+- [ ] T102 measurement for the GM's token-budget ask (2026-12-07: 'make sure we're not blowing through our token budget by reading and processing any especially large files over and over again ... same with any other .md file we need to read a lot'): over the last 7 days of session and subagent transcripts, which .md files over 20 KB were Read (or cat/sed'd) most, how many times, by which agent types, and at what token cost - ranked, with docs/guards.md (202 KB) first among the candidates; each one over a threshold becomes a split task (481 covers guards.md)
+      research: rendering
