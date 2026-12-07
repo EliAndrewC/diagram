@@ -1,0 +1,14 @@
+{
+ "captured": "2026-12-07T07:11:11+00:00",
+ "final_url": "https://web.archive.org/web/20240912031334id_/https://kansai-u.repo.nii.ac.jp/record/16004/files/KU-0150-20100125-04.pdf",
+ "first": "fc/fc19429e1dbb/20261207T071108Z",
+ "gm_copies": [],
+ "keys": [],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "fc/fc19429e1dbb/20261207T071108Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "788df5f9a0cd5f122337f3ace62ae5ecb44353f9361e7e1a53c175b25de6248f",
+ "url": "https://kansai-u.repo.nii.ac.jp/record/16004/files/KU-0150-20100125-04.pdf"
+}

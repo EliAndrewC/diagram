@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-07T07:10:49+00:00",
+ "final_url": "https://web.archive.org/web/20241115114832id_/https://kansai-u.repo.nii.ac.jp/record/16004/files/KU-0150-20100125-02.pdf",
+ "first": "1b/1b041b470eec/20261207T071047Z",
+ "gm_copies": [],
+ "keys": [
+  "matsuura-2010-qing-junk-shipping"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "1b/1b041b470eec/20261207T071047Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "8b101d1ee5644b820a8632498ceb0cfa6af15560aa09bf2de8b2a2a09e306668",
+ "url": "https://kansai-u.repo.nii.ac.jp/record/16004/files/KU-0150-20100125-02.pdf"
+}

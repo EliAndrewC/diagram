@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-07T07:09:49+00:00",
+ "final_url": "https://web.archive.org/web/20241119000339id_/https://yamagata.repo.nii.ac.jp/record/2993/files/mogami3-02520264.pdf",
+ "first": "51/514f8d0509a5/20261207T070941Z",
+ "gm_copies": [],
+ "keys": [
+  "kudo-1967-sakata-jomai"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "51/514f8d0509a5/20261207T070941Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "326f6b00c1eb7510ce20f5c3a0c28bcedf09a8d98e4df365b7dd3e00b07dd733",
+ "url": "https://yamagata.repo.nii.ac.jp/record/2993/files/mogami3-02520264.pdf"
+}
