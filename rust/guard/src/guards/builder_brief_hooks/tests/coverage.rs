@@ -1,0 +1,164 @@
+//! 477 T71, RED FIRST: on 2026-12-07 the session's notes under four 479 closing halves' blocks (T09, T15, T10, T13) asked their
+//! builders to "prove 100% coverage", against the GM's ruling of 2026-11-26 that a builder runs none, and one builder spent its run on
+//! it. A note after the block's REPORT line that asks for a coverage run is refused; the block itself, a note that names coverage
+//! without asking it, and a batch gate's coverage repair pass. Before it every refusal below passed.
+
+use super::super::coverage::{asked, Asked};
+use super::super::{decide, dispatched, refusal, Said};
+use super::{call, layout_world, marker, pool, said, T271};
+use crate::protocol::{Answer, Event};
+use crate::shared::session::Session;
+
+/// The block as `make builder-brief` prints it for `kind`, its own CHECKS line naming `make crate-checks`, `repair` its REPAIR line
+/// (empty for none), then the session's `notes`.
+fn block(kind: &str, repair: &str, notes: &str) -> String {
+    format!(
+        "{}\nBlocks: none\nTree (held for T334): {T271} - work ONLY there.\n{repair}STOP POINT ({kind}): red-first.\nCHECKS, first tier only: `make builder-checks CRATE=\"x\"`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`).\nHAND IN last, the checks clean.\nREPORT to <git common dir>/l7r-reports/451-T334.md as the format says.\n{notes}",
+        marker(kind, 1, "T334", T271).line()
+    )
+}
+
+#[test]
+fn a_note_under_the_block_that_asks_a_coverage_run_is_refused() {
+    for kind in ["fix", "build-half", "closing-half"] {
+        for note in [
+            "From your compacted summary: prove 100% coverage of the new module before you hand in.",
+            "Then run `make crate-checks CRATE=rust/guard` and mend what it shows.",
+            "Tests first. Run make coverage CRATE=rust/gate/crates/task.",
+            "make crate-checks CRATE=rust/guard before the hand-in",
+            "- `make crate-checks CRATE=rust/guard`, then the hand-in",
+            "Check the line coverage of each new file; reach 100% on every one.",
+        ] {
+            let (got, want) = (
+                said(&block(kind, "", note)),
+                Said::CoverageAsk(marker(kind, 1, "T334", T271), note.to_owned()),
+            );
+            assert_eq!(got, want, "{note}");
+        }
+    }
+}
+
+#[test]
+fn the_block_a_mention_and_a_coverage_repair_pass() {
+    for notes in [
+        // the block alone, whose CHECKS line names coverage and `make crate-checks`
+        "",
+        // this task's own brief's notes: a mention, no ask
+        "From the coordinator: the block's own CHECKS line names `make crate-checks` for a coverage repair. The guard must read only the text after the block's REPORT line (the session's own notes) and never refuse the block itself.",
+        // a note that says no coverage, and one of other work
+        "Run the first tier only; do not run make crate-checks.",
+        "Coverage is the landing tier's; run make builder-checks and hand in.",
+        "Never run coverage here.",
+        "Add a test for each new branch.",
+    ] {
+        assert_eq!(said(&block("fix", "", notes)), Said::Pass, "{notes}");
+    }
+    // a note above the block is the coordinator's preface, not read; a prompt with no REPORT line holds no notes
+    let above = format!("Prove 100% coverage.\n{}", block("fix", "", ""));
+    assert_eq!(said(&above), Said::Pass);
+    let bare = format!(
+        "{}\nProve 100% coverage.",
+        marker("fix", 1, "T334", T271).line()
+    );
+    assert_eq!(said(&bare), Said::Pass);
+    // a batch gate's coverage repair (its REPAIR line names a coverage red), and a fix-up whose CHECKS run crate-checks
+    let ask = "Prove 100% coverage of every unreached line.";
+    let repair = "REPAIR r12 (batch lane-3, fixup): RED: rust/guard coverage. Read first: x\n";
+    assert_eq!(said(&block("fix", repair, ask)), Said::Pass);
+    let fixup = block("fixup", "", ask).replace(
+        "CHECKS, first tier only: `make builder-checks CRATE=\"x\"`",
+        "CHECKS: `make crate-checks CRATE=\"x\"` - lint-fix, test, then COVERAGE",
+    );
+    assert_eq!(said(&fixup), Said::Pass);
+    // a lint repair's REPAIR line is no coverage repair
+    let lint = "REPAIR r13 (batch lane-3, fixup): RED: rust/guard lint. Read first: x\n";
+    let m = marker("fix", 1, "T334", T271);
+    assert_eq!(
+        said(&block("fix", lint, ask)),
+        Said::CoverageAsk(m, ask.to_owned())
+    );
+}
+
+#[test]
+fn the_escape_is_a_note_line_with_a_reason() {
+    let ask = "Prove 100% coverage of the new module.";
+    let ok = format!("{ask}\nCOVERAGE_ASK_OK=\"the GM asked this one run\"");
+    assert_eq!(
+        said(&block("fix", "", &ok)),
+        Said::CoverageOk("the GM asked this one run".to_owned())
+    );
+    let m = marker("fix", 1, "T334", T271);
+    for weak in [
+        format!("{ask}\nCOVERAGE_ASK_OK: x"),
+        format!("{ask}\nCOVERAGE_ASK_OK=\"<why>\""),
+        format!("{ask} COVERAGE_ASK_OK=\"named in a sentence\""),
+    ] {
+        let got = said(&block("fix", "", &weak));
+        assert_eq!(
+            got,
+            Said::CoverageAsk(m.clone(), weak.lines().next().unwrap_or("").to_owned()),
+            "{weak}"
+        );
+    }
+}
+
+#[test]
+fn the_refusal_quotes_the_ruling_and_names_the_landing_tier() {
+    assert_eq!(refusal(&Said::CoverageOk("a b c".to_owned())), None);
+    let m = marker("closing-half", 1, "T334", T271);
+    let (text, rule) = refusal(&Said::CoverageAsk(m, "prove 100% coverage".to_owned())).unwrap();
+    assert_eq!(rule, "coverage-ask");
+    for words in [
+        "BLOCKED (builder-brief): a note under 451 T334's block asks its builder for a coverage run:\n  prove 100% coverage\n",
+        "(the GM: \"Our goal is to maximize task throughput.\");\nthe landing tier measures it and its failures go to the batch's fix-up.\n\nDrop the line from the notes. Batch-gate coverage repair: make builder-brief T=T334 F=451 KIND=fix REPAIR=<r<n>>",
+        "COVERAGE_ASK_OK: <reason, two words or more>",
+    ] {
+        assert!(text.contains(words), "{text}");
+    }
+}
+
+#[test]
+fn notes_are_read_only_under_a_marker_s_report_line() {
+    assert_eq!(
+        asked("Prove 100% coverage.\nREPORT to x\nProve 100% coverage."),
+        Asked::No
+    );
+    // an escaped note is still held to the builder's own type
+    let ok = block(
+        "fix",
+        "",
+        "Prove 100% coverage.\nCOVERAGE_ASK_OK: the GM asked this run",
+    );
+    let m = marker("fix", 1, "T334", T271);
+    assert_eq!(
+        dispatched(&call("claude", &ok), &pool()),
+        Said::Type(m, "claude".to_owned())
+    );
+}
+
+#[test]
+fn the_guard_refuses_the_note_and_records_its_escape() {
+    crate::shared::log::quiet();
+    let dir = crate::shared::tempdir::TempDir::new("builder-brief-coverage");
+    let (main, _, tree) = layout_world(&dir);
+    let mut good = marker("fix", 1, "T334", T271);
+    good.tree = tree;
+    let run = |notes: &str| {
+        let prompt = format!("{}\nREPORT to x.md\n{notes}", good.line());
+        let input = call("builder", &prompt);
+        let mut s = Session::from_input(&input);
+        s.main_seam = Some(main.to_string_lossy().into_owned());
+        decide(
+            &Event {
+                name: "PreToolUse".to_owned(),
+                input,
+            },
+            &s,
+        )
+    };
+    let asked = "Prove 100% coverage.";
+    assert!(
+        matches!(&run(asked)[..], [Answer::Refuse(t)] if t.contains("asks its builder for a coverage run"))
+    );
+    assert!(run(&format!("{asked}\nCOVERAGE_ASK_OK: the GM asked this run")).is_empty());
+}

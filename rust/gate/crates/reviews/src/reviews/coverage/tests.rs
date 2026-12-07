@@ -246,7 +246,7 @@ fn items_past_a_bundles_size_go_to_the_next_bundle() {
     let said = bundle(&d, None, &out, "c").unwrap();
     assert!(said.contains("in 2 bundle(s)"), "{said}");
     let second = std::fs::read_to_string(out.join("bundle-02.md")).unwrap();
-    assert!(second.contains(&format!("bundle 2 of 2 (479 T04)")));
+    assert!(second.contains(&"bundle 2 of 2 (479 T04)".to_string()));
     assert!(second.contains("NO WORDS FOUND: x.md cannot be read"));
     assert!(second.contains("ANCHOR: line 1: \"x\""));
 }
@@ -454,4 +454,38 @@ fn the_commands_bundle_in_a_repository_and_record_a_saved_reply() {
     assert_eq!(super::super::cli(&["coverage-checked".to_owned()]).code, 2);
     let usage = super::super::cli(&[]).stderr;
     assert!(usage.contains("coverage-bundle|coverage-checked"));
+}
+
+#[test]
+fn a_split_child_is_marked_an_uncommitted_ledger_named_and_a_record_not_json_refused() {
+    let d = world("cov-child-bundle");
+    put(
+        &d,
+        LEDGER,
+        "{\"id\": \"RN-300\", \"source\": \"dev/process/reviewer-notes.md\", \"anchor\": \"Second block words.\", \"status\": \"COVERED\", \"by\": [\"A_B\"], \"split_from\": \"RN-002\"}\n",
+    );
+    sh(
+        &d,
+        "git init -q . && git add dev/process/MEASURED_MAX_BUILDERS && git -c user.email=a@b -c user.name=a commit -qm x",
+    );
+    let got = bundle_cli(&[], &d);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    let md = got
+        .stdout
+        .lines()
+        .find_map(|l| l.split("Read the bundle ").nth(1))
+        .unwrap()
+        .split(" and rule")
+        .next()
+        .unwrap()
+        .to_owned();
+    let text = std::fs::read_to_string(&md).unwrap();
+    assert!(text.contains("LEDGER: uncommitted\n"), "{text}");
+    let child = text.contains("A SPLIT CHILD: its words are its concern");
+    assert!(child, "{text}");
+    put(&d, "out/bundle-07.json", "not json\n");
+    let bad = reply(&d.join("out/bundle-07.md"), GOOD);
+    assert!(record::record(&d, &bad, "d")
+        .unwrap_err()
+        .contains("expected"));
 }
