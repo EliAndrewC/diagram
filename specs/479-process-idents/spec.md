@@ -20,7 +20,7 @@ for a new kind of claim.
 **Input**: `request.md` - the GM's words of 2026-12-06 and 2026-12-07, verbatim, the session's answers between them (summarized),
 and the session's three-phase proposal, which he approved; and its section "Amendment 1: enforcement and self-assessment
 (2026-12-07)", the GM's two messages on checklists and reviewer briefs, verbatim, and the session's answers to them (summarized),
-which FR-018 to FR-020 carry; and its section "Amendment 2: how a self-assessment is run (2026-12-07)", his three messages on
+which FR-018 to FR-020 carry; and its section "Amendment 2: how a self-assessment is run (2026-12-07)", his two messages on
 checklists, measurement and arbitration, verbatim, the session's answers to them (summarized), and his approval of both amendments,
 which FR-021 to FR-028 carry.
 
@@ -133,7 +133,9 @@ he approved the proposal; they are still not his words, and are marked as the se
   reused for a process claim. The session's 2026-12-06 answer also held that existing code sits in a baseline that only shrinks,
   after `dev/gm-attribution-baseline.jsonl`'s pattern, and that only a choice with a number, a ruling or a real alternative behind
   it cites; the GM answered it, 2026-12-07, "I do like your idea for reusing the existing machinery". The checker also requires
-  each ident's two declarations, its enforcement and its self-assessment (FR-018, FR-019).
+  each ident's two declarations, its enforcement and its self-assessment (FR-018, FR-019): the session's, approved with the rest of
+  what was discussed, "Go ahead and let's incorporate what we've talked about into that feature now" (2026-12-07), and recorded in
+  `request.md`'s closing paragraph of amendment 2 as "the checker requires both declarations of every decision".
 
   (a) **The baseline for existing code.** Existing tooling code that cites nothing sits in a baseline that only shrinks, so the
   check binds new and changed code only. This rests on the request, not on the session alone: the proposal he approved names "the
@@ -202,8 +204,9 @@ evaluated are separate things". FR-018 to FR-020 are the result.
 
 Amendment 2 (`request.md`, "Amendment 2: how a self-assessment is run (2026-12-07)"). The GM, 2026-12-07: "I don't want to bias us
 toward using checklists for enforcement. But I think I do have an intuition that checklists are... a good tool for self-assessment";
-he wondered "whether the adversarial sub-agent review should itself use a checklist", and named two risks, rubber-stamping and "the
-opposite, i.e. adversarial subagents always saying that something falls short or is problematic". He approved the session's answers
+he wondered "whether the adversarial sub-agent review should itself use a checklist". The session named one risk, rubber-stamping;
+he answered "Rubber stamping is indeed a real concern", and added "the opposite, i.e. adversarial subagents always saying that
+something falls short or is problematic". He approved the session's answers
 with "Go ahead and let's incorporate what we've talked about into that feature now." FR-021 to FR-028 are how a self-assessment
 (FR-019) is run. Enforcement (FR-018) is unchanged by them: no kind is preferred for it, a checklist no more than a tool or a
 reviewer's criterion.
@@ -217,8 +220,8 @@ reviewer's criterion.
   (the session's "the checklist's evidence requirements", FR-026).
 
 - **FR-022 A tool checks the reply's completeness, not its judgment.** The session's answer: a tool reads a filled checklist and
-  fails it where an item has no verdict, a MET has no evidence, a NOT MET says nothing of what falls short, or an N/A has no why;
-  it does not judge whether a verdict is right. NEEDS-MEASUREMENT counts as a verdict. What the tool is (a new make target or a
+  fails it where an item has no verdict, a MET has no evidence, or an N/A has no why; it does not judge whether a verdict is
+  right. NEEDS-MEASUREMENT counts as a verdict. What the tool is (a new make target or a
   mode of the FR-012 checker) is the plan's.
 
 - **FR-023 The author answers first; the reviewer re-judges blind.** The session's answer: the author of a self-assessment (whoever
@@ -227,11 +230,12 @@ reviewer's criterion.
   session's answer named one shared reviewer before the measurer was split from it, and the session's choice is that the assessor
   is the one who re-judges.
 
-- **FR-024 Every checklist ends in one open question.** The session's answer: the last item of every self-assessment checklist asks
-  what is wrong that no item covers; each answer to it is recorded as a proposed new item.
+- **FR-024 Every checklist ends in one open question.** The session's answer: every self-assessment checklist ends, after its
+  items, in one open question, what is wrong that no item covers; each answer to it is recorded as a proposed new item. The question
+  is not an item: FR-021's verdicts, FR-022's tool and FR-025's origin do not apply to it.
 
 - **FR-025 Every item names its origin.** The GM, amendment 1: "are we looking out for the pitfalls that we know have been an issue
-  in the past?" The session's answer: each item names the incident, measurement or ledger item (FR-001) that taught it; an item
+  in the past?" The session's answer: each item names the incident, measurement or ledger item that taught it; an item
   that names none is listed as a pruning candidate, not refused. The items are kept in the decision's directory, in
   `dev/process/<IDENT>/self-assessment.md` as the session's answer names it; this one file name is fixed by that approval, the rest
   of FR-009's names stay the plan's.
@@ -242,7 +246,10 @@ reviewer's criterion.
   recorded measurement commands and reports each figure with its method; it sees the checklist's evidence requirements but not the
   hoped-for answer. An ASSESSOR rules the checklist on those figures alone and never re-measures; where they do not settle an item,
   its verdict is NEEDS-MEASUREMENT, and that item goes back to the measurer. Whether they are new agents or existing ones (the
-  session's answer cites `measure-reader`, which measures read-only, as a precedent) is the plan's.
+  session's answer cites `measure-reader`, which measures read-only, as a precedent) is the plan's. Both are shared across
+  decisions, as FR-020's reviewer agents are: the session's answer has "one shared reviewer agent, the decision's directory,
+  measurement and checklist in its bundle", and the session's reading is that the measurer-assessor split makes that two shared
+  agents, each given what it needs of that bundle.
 
 - **FR-027 The round arbiter resolves a dispute.** The GM: "we probably need an arbiter to resolve the back and forth". The session's
   answer: an assessor's dispute with the author that runs past its round cap goes to the round arbiter, whose ruling settles it.
@@ -340,15 +347,14 @@ reviewer's measurement of need", so this feature neither seeds flaws nor require
   gives each item exactly one of MET, NOT MET, N/A and NEEDS-MEASUREMENT; an item answered "considered", or with no verdict, is no
   answer.
 
-- **SC-015** (FR-022): the completeness tool fails a filled checklist with an item lacking a verdict, a MET lacking evidence, a NOT
-  MET lacking what falls short, or an N/A lacking its why, and passes one complete in those terms, NEEDS-MEASUREMENT verdicts
-  included, whatever its verdicts are.
+- **SC-015** (FR-022): the completeness tool fails a filled checklist with an item lacking a verdict, a MET lacking evidence, or
+  an N/A lacking its why, and passes one complete in those terms, NEEDS-MEASUREMENT verdicts included, whatever its verdicts are.
 
 - **SC-016** (FR-023): in every self-assessment run, the author's filled checklist is recorded before the assessor's, the assessor's
   input carries none of the author's answers, and each item on which their verdicts differ is recorded as a finding.
 
-- **SC-017** (FR-024): every self-assessment checklist's last item is the open question of what is wrong that no item covers, and
-  each answer given to it is recorded as a proposed new item.
+- **SC-017** (FR-024): every self-assessment checklist ends, after its items, in the open question of what is wrong that no item
+  covers, which needs no verdict, evidence or origin; each answer given to it is recorded as a proposed new item.
 
 - **SC-018** (FR-025): every checklist item names its origin, an incident, a measurement or a ledger item; the checklist sits in
   `dev/process/<IDENT>/self-assessment.md`; an item naming none is listed as a pruning candidate and does not fail the checker.
