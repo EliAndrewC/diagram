@@ -364,6 +364,26 @@ fn a_claim_citing_two_decisions_is_triaged_under_the_one_that_moved_alone() {
     assert!(!manifest.contains("## FAST_RULE"), "{manifest}");
 }
 
+/// 479 T37: clippy's `doc_markdown` machine fix (`make lint-fix`) wraps a doc line's ident in backticks, as it did to
+/// calibration.rs's four `REVIEWER_CALIBRATION` doc lines in lane-263's fix-up r319; the citation still names its idents.
+#[test]
+fn a_backticked_ident_is_still_cited() {
+    let names = |text: &str| {
+        super::cite::of("rust/gate/src/c.rs", text)
+            .into_iter()
+            .map(|c| c.names)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(names(&format!("/// {P} `SLOW_RULE`\n")), [["SLOW_RULE"]]);
+    assert_eq!(
+        names(&format!("/// {P} `SLOW_RULE`, `FAST_RULE`, GUESS\n")),
+        [["SLOW_RULE", "FAST_RULE", "GUESS"]]
+    );
+    // a lone or a doubled backtick is no ident's quoting: the citation reads as citing nothing, as before
+    assert!(names(&format!("/// {P} `SLOW_RULE\n"))[0].is_empty());
+    assert!(names(&format!("/// {P} ``SLOW_RULE``\n"))[0].is_empty());
+}
+
 #[test]
 fn a_method_cites_from_itself_not_its_impl_and_a_placeholder_cites_nothing() {
     let root = world("process-impl");

@@ -1,5 +1,5 @@
 //! The citations (plan D9): in Rust a `//`, `///` or `//!` comment, in shell, a Makefile or TOML a `#` comment, opening with
-//! `PROCESS:` and its idents, comma-separated; in Markdown an HTML comment `<!-- PROCESS: ... -->`. Read from every tracked or
+//! `PROCESS:` and its idents, comma-separated, each bare or in one pair of backticks (479 T37); in Markdown an HTML comment `<!-- PROCESS: ... -->`. Read from every tracked or
 //! untracked (not ignored) file under `CITED`; a file of another kind (a JSON knob file has no comments) cites nothing.
 //!
 //! A comment marker counts only at a line's start or after white space, so a string literal holding the form (a test's fixture) is
@@ -33,8 +33,11 @@ fn build(pattern: &str) -> Regex {
 static SLASHES: LazyLock<Regex> = LazyLock::new(|| build(r"(?:^|\s)//[/!]?\s*PROCESS:(.*)$"));
 static HASH: LazyLock<Regex> = LazyLock::new(|| build(r"(?:^|\s)#+\s*PROCESS:(.*)$"));
 static HTML: LazyLock<Regex> = LazyLock::new(|| build(r"<!--\s*PROCESS:(.*?)-->"));
+/// An ident, bare or quoted in one pair of backticks (479 T37: clippy's `doc_markdown` machine fix, `make lint-fix`, quotes a doc
+/// line's ident so).
+const NAME: &str = r"(?:`[A-Za-z][A-Za-z0-9_]*`|[A-Za-z][A-Za-z0-9_]*)";
 static NAMES: LazyLock<Regex> =
-    LazyLock::new(|| build(r"^\s*([A-Za-z][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z][A-Za-z0-9_]*)*)"));
+    LazyLock::new(|| build(&format!(r"^\s*({NAME}(?:\s*,\s*{NAME})*)")));
 
 /// One citation: its file, its line and the idents it names (none: a citation naming nothing).
 pub struct Citation {
@@ -69,7 +72,7 @@ fn names(words: &str) -> Option<Vec<String>> {
         .map_or("", |m| m.as_str());
     Some(
         list.split(',')
-            .map(str::trim)
+            .map(|w| w.trim().trim_matches('`'))
             .filter(|w| !w.is_empty())
             .map(str::to_owned)
             .collect(),
