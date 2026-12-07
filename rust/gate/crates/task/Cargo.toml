@@ -10,11 +10,11 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# What the tests read of the tree at run time (feature 449 T93): the research boxes' rule over every `specs/*/tasks.md` (the port of
-# `tests/test_task_research_boxes.py`), and the Makefile, whose `crate-checks` recipe a test runs (468 T230). A change there runs them
-# again.
+# What the tests read of the tree at run time (feature 449 T93): the Makefile, whose `crate-checks` recipe a test runs (468 T230). A
+# change there runs them again. No `specs/`: the research boxes' test over every `specs/*/tasks.md` moved to `checks` (477 T121), so a
+# tick or `make task-add` leaves this crate's kept result standing.
 [package.metadata.l7r]
-reads = ["specs/", "Makefile"]
+reads = ["Makefile"]
 
 [dependencies]
 fancy-regex = { workspace = true }

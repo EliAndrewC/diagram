@@ -170,7 +170,7 @@ pub fn tick(text: &str, task: &str, note: &str, boxes: bool) -> Result<(String, 
 ///
 /// A box answered `deferred: UNRESEARCHED` on its line (451 T244) is no refusal while the research switch is `deferred`
 /// (`research_deferred`, `l7r_shared::switches`); while it is `open` the answer is refused, `--boxes` or not, since `--boxes` does not
-/// tick an answered box and the standing rule (`research_boxes.rs`) accepts it whatever the switch says.
+/// tick an answered box and the standing rule (`checks`' `documents/research_boxes.rs`) accepts it whatever the switch says.
 #[must_use]
 pub fn boxes_refusal(text: &str, task: &str, boxes: bool, research_deferred: bool) -> String {
     let lines = splitlines(text);

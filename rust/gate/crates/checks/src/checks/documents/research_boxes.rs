@@ -1,6 +1,9 @@
 //! A ticked `research: physical` task carries its research boxes ticked (constitution v2.12.0, GM 2026-08-27) - the port of
-//! `tests/test_task_research_boxes.py` by feature 449 T131, with the tick whose box rule it checks (FR-001b: a kept test goes with the
-//! piece it tests).
+//! `tests/test_task_research_boxes.py` by feature 449 T131. Moved here from the `task` crate by 477 T121: its one test over the live
+//! tree reads every `specs/*/tasks.md`, and in `task` it made that crate declare `specs/`, so every tick or `make task-add` anywhere
+//! ran all of `task`'s tests again (773 compiled-nothing reruns, 8,414 s, 2026-11-27 to 2026-12-07,
+//! `dev/measurements/2026-12-07/477-t120-binary-key/record.md`). This crate declares the whole tree already (`reads = ["."]`), so the
+//! test costs its own run here and nothing more; the rule has no other reader, the tick's box rule being `task`'s `tick/text.rs`.
 //!
 //! THE REQUIREMENT IS A SHAPE, NOT A MEMORY. *"anytime we have a documented requirement that requires that we remember to do something,
 //! then there is always a chance that it will be skipped."* So every spec-kit task says `research: rendering | physical | procedure`, and a
@@ -10,11 +13,11 @@
 //! `research: physical` has a box unticked or missing. Entries without a `research:` line are older than the rule and are not judged; the
 //! rule binds from the day it was made, and each later box from its own feature, older task files being history.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use l7r_shared::switches::DEFERRED_ANSWER;
 
-use crate::tick::text::re;
+use super::{re, read, root};
 
 const BOXES: [&str; 3] = [
     "research pass",
@@ -87,15 +90,23 @@ fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
     bad
 }
 
-fn top() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..")
+/// 477 T121: the `task` crate's tests read nothing under `specs/` of the live tree (this module's test, which does, moved here), so its
+/// manifest declares no read there and a tick or `make task-add` leaves its kept result standing.
+#[test]
+fn the_task_crate_declares_no_read_of_specs() {
+    let manifest = read(&root().join("rust/gate/crates/task/Cargo.toml"));
+    let reads = manifest
+        .lines()
+        .find(|l| l.starts_with("reads = "))
+        .unwrap_or_default();
+    assert_eq!(reads, r#"reads = ["Makefile"]"#);
 }
 
 /// FR-008's one end-to-end test (ask:449-T167-realtree): the live tree's every `specs/*/tasks.md`, each ticked physical task read for its
 /// research boxes.
 #[test]
 fn every_ticked_physical_task_has_its_research_boxes_ticked() {
-    let specs = top().join("specs");
+    let specs = root().join("specs");
     let mut files: Vec<PathBuf> = std::fs::read_dir(&specs)
         .unwrap()
         .flatten()

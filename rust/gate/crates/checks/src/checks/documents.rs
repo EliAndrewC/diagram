@@ -18,6 +18,7 @@ mod item_labels;
 mod modal_split_pointer;
 mod one_root_claude_md;
 mod regex_scans;
+mod research_boxes;
 mod settlement_review_contract;
 
 use std::path::{Path, PathBuf};
