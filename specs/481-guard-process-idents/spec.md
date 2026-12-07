@@ -144,7 +144,16 @@ it in the tree the step is built in (FR-012).
 
 The proposal, item 4: "Three parts are not decisions and go elsewhere".
 
-- **FR-009 "Writing a guard" moves to rust/guard/CLAUDE.md.** The proposal, item 4: "'Writing a guard' to `rust/guard/CLAUDE.md`".
+- **FR-009 "Writing a guard" moves to rust/guard/CLAUDE.md, into a part its index names.** The proposal, item 4: "'Writing a
+  guard' to `rust/guard/CLAUDE.md`". Since FR-015's split (481 T04, e969c6fdda, 2026-12-07), `rust/guard/CLAUDE.md` is an index
+  and its text stands in parts under `rust/guard/guide/`. The spec's reading, not his or the proposal's words (the coordinating
+  session's direction, 2026-12-07, after T04's report): "Writing a guard" goes to a new part,
+  `rust/guard/guide/04-writing-a-guard.md`, which `rust/guard/CLAUDE.md` names in its table of parts, and not into the index
+  itself; with it go the lines of the guard table's preamble that are guidance on writing or reading a guard (the plan names
+  which). The ground is the GM's addition (2026-12-07): "we should make sure we're not blowing through our token budget by
+  reading and processing any especially large files over and over again" - the harness attaches the index whole to every agent
+  that reads a file under `rust/guard/`, and "Writing a guard" is read by the agent that writes or changes a guard, through the
+  index. The part is opened with a heading and a note, as FR-015's parts are.
 
 - **FR-010 The 50 KB copy of the old CLAUDE.md moves to its decisions' history.** The proposal, item 4: "the 50 KB copy of the old
   CLAUDE.md to the `history.md` of the decisions it covers (or an archive)". The proposal leaves the choice open. The spec's choice:
@@ -218,7 +227,7 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   where a tool reads `docs/guards.md` at a fixed path, the split's own task moves that path to the split's parts or index, in
   the same task.
 
-- **FR-015 Another .md file the guard work reads repeatedly is split the same way; the rest are 477 T102's.** The GM's words,
+- **FR-015 Another .md file the guard work reads repeatedly is split into an index and parts; the rest are 477 T102's.** The GM's words,
   his addition (2026-12-07): "doing the guard work might require splitting up guards.md first- same with any other .md file we
   need to read a lot." The session's ruling (2026-12-07), not his words: this feature splits only what the guard work reads -
   `docs/guards.md` (FR-014) and any other `.md` file this feature's build must read repeatedly - tying his last clause to his
@@ -229,11 +238,25 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   must read it repeatedly (the session's ruling).
   Which files qualify: the plan names the `.md` files the build's steps read whole; a file other than `docs/guards.md` that is
   over FR-014's 20,000 bytes and that more than one step of the build reads whole is split (the spec's reading of "read
-  repeatedly", the simpler route; "more than one step" is a GUESS, a knob no claim states). This spec names no file; the plan may
-  find none. Each such file is split as FR-014 splits `docs/guards.md`: into files under a directory with a `CLAUDE.md` index,
-  every line kept in exactly one part, in its order, no part over FR-014's 20,000 bytes, and its pointers and the path lists that
-  name it following it as FR-008's do; it is split after FR-014's split (FR-012) and before the first step that reads it. The
-  session's ruling (2026-12-07): where a tool reads such a file at a fixed path, its split moves the tool's path in the same task.
+  repeatedly", the simpler route; "more than one step" is a GUESS, a knob no claim states). This spec, as first written, named no
+  file; the plan names one, `rust/guard/CLAUDE.md`, a directory's `CLAUDE.md` that the harness attaches whole to every agent that reads a file
+  under `rust/guard/`, whose body is one file table; 481 T04 split it (e969c6fdda, 2026-12-07). Each such file is split into an
+  index and parts, the parts under a directory, the index a `CLAUDE.md` naming each part and what it holds, no part and not the
+  index over FR-014's 20,000 bytes, its text kept and none dropped, and its pointers and the path lists that name it following it
+  as FR-008's do; it is split after FR-014's split (FR-012) and before the first step that reads it. The session's ruling
+  (2026-12-07): where a tool reads such a file at a fixed path, its split moves the tool's path in the same task. The shape, the
+  spec's choice and not his words (the coordinating session's direction for T04, 2026-12-07, "an index plus a part per area", as
+  477 T110 split `rust/gate/CLAUDE.md`), for a file whose body is a table, as `rust/guard/CLAUDE.md`'s is:
+  - (a) the index keeps the file's lines before its table (the preamble) and after it (the closing lines), verbatim, beside a
+    note on the split and a table of the parts; where the file is a directory's `CLAUDE.md`, the index stays at its path, so no pointer to it moves;
+  - (b) the table's header and separator lines are repeated at the head of each part, so each part's table renders;
+  - (c) each part opens with a heading and a short note saying what it holds, added text, the only text a part adds;
+  - (d) the table's rows are divided by area, a part for each area a reader looks for (for `rust/guard/CLAUDE.md`: the crate's
+    own rows, `shared/`, the guards - `rust/guard/guide/01-crate.md`, `02-shared.md`, `03-guards.md`); each row stands, unchanged,
+    in exactly one part, in the file's order within its part; the order across parts is the areas', not the file's.
+  So, unlike FR-014's split, the parts joined in order are not the file: its preamble and closing lines are in the index, its
+  table's header is in every part, and its rows are grouped by area. Such a file whose body is not a table is split as FR-014
+  splits `docs/guards.md`, every line in exactly one part, in its order.
   The spec's choice: unlike FR-014's split, these splits are the end state - the file does not go away into idents.
 
 - **FR-016 A large file that is not a .md file is not read whole over and over either.** The GM's words, his addition
@@ -275,7 +298,7 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   the commit that splits `docs/guards.md` and before the first ident of this feature is written.
 - **SC-004** (FR-005, FR-009, FR-010, FR-011): `docs/guards.md` does not exist, nor does any part of its split (FR-014), and its
   index `docs/guards/CLAUDE.md` exists only if the plan makes it FR-007's index; "Writing a guard" stands in
-  `rust/guard/CLAUDE.md`; each passage of the 50 KB copy stands in a `history.md` or the archive file; each knob of the knob table
+  `rust/guard/guide/04-writing-a-guard.md`, a part `rust/guard/CLAUDE.md` names (FR-009); each passage of the 50 KB copy stands in a `history.md` or the archive file; each knob of the knob table
   stands in an ident.
 - **SC-005** (FR-006, FR-007): the make target prints each guard with its idents and what each `ident.json` gives; adding a
   `PROCESS:` citation to a guard changes the next run's output with no other edit; the index file names the target.
@@ -294,9 +317,12 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   it as that commit's parent held it stands, unchanged, in exactly one part under `docs/guards/`, in its order; no part is over
   20,000 bytes; `docs/guards/CLAUDE.md` names every part.
 - **SC-010** (FR-015): the plan names the `.md` files the build's steps read whole, and which of them FR-015 splits (none is a
-  passing answer); each file it splits is split after SC-009's commit and before the first step that reads it, and meets
-  SC-009's line, order, size and index checks; a tool that read it at a fixed path reads it from its new place, changed in the
-  split's own task; no split of a file the build does not read repeatedly is a task of this feature.
+  passing answer); each file it splits is split after SC-009's commit and before the first step that reads it; for a file whose
+  body is a table (FR-015's (a) to (d)), against the file as the split's parent held it: its lines before and after the table
+  stand, unchanged, in the index; every row of the table stands, unchanged, in exactly one part, in the parent's order within
+  that part; each part holds the table's header and separator lines and opens with a heading and a note; for any other file,
+  SC-009's line and order checks; and for either, no part and not the index is over 20,000 bytes and the index names every
+  part; a tool that read it at a fixed path reads it from its new place, changed in the split's own task; no split of a file the build does not read repeatedly is a task of this feature.
 - **SC-011** (FR-016): the plan names the files that are not `.md` files, over 20,000 bytes, that the build's steps read, and for
   each, the route by which no step reads it whole over and over; a file over that size that a step reads and the plan does not
   name fails.
