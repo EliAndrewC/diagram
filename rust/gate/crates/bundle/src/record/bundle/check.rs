@@ -527,7 +527,7 @@ pub fn entry_bundle(run: &mut Run, root: &Path, e: &Entry<'_>) -> Result<i32, Fa
     let text = manifest(out, &title, &rows)?
         + &e.owed
         + &changed_section(root, &fragments)?
-        + &super::keys::images_section(out, e.images)?;
+        + &super::keys::images_section(out, e.images, None)?;
     write(&out.join(MANIFEST), &with_earlier(root, out, &text)?)?;
     run.say(&format!(
         "check-bundle: {} file(s) in {} - hand the agent {}",

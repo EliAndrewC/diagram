@@ -245,34 +245,58 @@ fn claims_read(root: &Path, rows: &[Unit]) -> Result<String, Fail> {
     Ok(parts.join("\n") + "\n")
 }
 
-/// The page images a scanned source is read from, copied into `images/` and listed BY NAME (feature 395).
-pub fn images_section(out: &Path, images: &[String]) -> Result<String, Fail> {
-    let mut files: Vec<PathBuf> = Vec::new();
+/// The page images a scanned source is read from, copied into `images/` and listed BY NAME (feature 395), each named by its source
+/// key as well as its page (477 T68): an entry `<key>=<file|dir>` names its key, a source bundle's own key names an entry without
+/// one, and two images left one name are refused with the fix before any is copied - two sources' `pdf-p2-02.png` overwrote each
+/// other in 454 C3's quote-check bundle (2026-12-07).
+pub fn images_section(out: &Path, images: &[String], key: Option<&str>) -> Result<String, Fail> {
+    let mut files: Vec<(String, PathBuf)> = Vec::new();
     for i in images {
-        let p = py_path(i);
-        if p.is_dir() {
+        let (source, path) = match i.split_once('=') {
+            Some((k, p)) if !k.is_empty() && !k.contains('/') => (Some(k), p),
+            _ => (key, i.as_str()),
+        };
+        let p = py_path(path);
+        let mut found = if p.is_dir() {
             let mut inside: Vec<PathBuf> = std::fs::read_dir(&p)
                 .map_err(fail)?
                 .flatten()
                 .map(|e| e.path())
                 .collect();
             super::sort_paths(&mut inside);
-            files.extend(inside);
+            inside
         } else {
-            files.push(p);
+            vec![p]
+        };
+        found.retain(|f| f.is_file());
+        for f in found {
+            let page = f
+                .file_name()
+                .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+            let name = match source {
+                Some(k) if !page.starts_with(&format!("{k}-")) => format!("{k}-{page}"),
+                _ => page,
+            };
+            files.push((name, f));
         }
     }
-    files.retain(|f| f.is_file());
     if files.is_empty() {
         return Ok(String::new());
     }
+    let mut seen: BTreeMap<&str, &Path> = BTreeMap::new();
+    for (name, f) in &files {
+        if let Some(first) = seen.insert(name, f) {
+            return Err(format!(
+                "check-bundle: REFUSED - page images {} and {} would both be images/{name}; name each by its source key: IMAGES=\"<key>=<file|dir> ...\"",
+                shown(first),
+                shown(f)
+            ));
+        }
+    }
     std::fs::create_dir_all(out.join("images")).map_err(fail)?;
     let mut listing = String::new();
-    for f in &files {
-        let name = f
-            .file_name()
-            .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-        std::fs::copy(f, out.join("images").join(&name)).map_err(fail)?;
+    for (name, f) in &files {
+        std::fs::copy(f, out.join("images").join(name)).map_err(fail)?;
         let _ = writeln!(listing, "- `images/{name}`");
     }
     Ok(format!(
@@ -449,7 +473,7 @@ pub fn key_bundle(
     };
     fresh(out)?;
     let rows = key_rows(run, root, (key, &entry), out, read, "pages")?;
-    let extra = images_section(out, images)? + &since_last_round(root, rows_owed)?;
+    let extra = images_section(out, images, Some(key))? + &since_last_round(root, rows_owed)?;
     let text = manifest(out, &format!("source {key}"), &rows)?
         + owed
         + &claims_read(root, rows_owed)?
