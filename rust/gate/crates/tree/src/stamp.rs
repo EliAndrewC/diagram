@@ -1,4 +1,4 @@
-//! PROCESS: PUSH_NEEDS_GREEN_GATE
+//! PROCESS: `PUSH_NEEDS_GREEN_GATE`
 //! The green-gate stamps (feature 449 T063 slice 2, from `scripts/gates/gate-stamp.py`): each area's key is a hash of what its gate ran over, kept under the git directory when the gate goes green, and the
 //! push refuses an area whose code changed with no matching stamp. The keys equaled the Python's byte for byte at the port; the diagram area
 //! has since grown to every engine path (feature 449 T224), so a stamp kept before that verifies nothing.

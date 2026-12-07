@@ -1,4 +1,4 @@
-//! PROCESS: LATER_ROUND_READS_DIFF, STALE_TERMS_SEARCHED
+//! PROCESS: `LATER_ROUND_READS_DIFF`, `STALE_TERMS_SEARCHED`
 //!
 //! `review-round-hooks` (feature 249; features 251, 253, 266, 295, 379; ported from the shell of the same name and `lib/hm_review_round.py`, feature 449 T045): A SPEC-FIDELITY ROUND AFTER THE FIRST READS
 //! THE DIFF, BY THE TOOLING'S HAND (the GM, 2026-09-14: "I want this all to be automatic"). On a later round of a spec review the prompt is rewritten: the round, the previous verdict verbatim, the diff of the

@@ -1,4 +1,4 @@
-//! PROCESS: TOOL_CALLS_BATCHED
+//! PROCESS: `TOOL_CALLS_BATCHED`
 //! `batching-hooks` (ported from the shell of the same name, feature 449 T020): A RUN OF SINGLE BARE READS IS REFUSED. Each turn is a
 //! round trip of the whole context, so lookups a session already knows it needs go together, as parallel tool calls. History is one
 //! entry a TURN, `1` for a bare quick read and `0` for anything else (GM 2026-09-26, option A); a notice speaks one turn before the bar

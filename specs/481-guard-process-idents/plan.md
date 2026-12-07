@@ -95,64 +95,7 @@ Measured in the coordinator tree on 2026-12-07 at cb4248fd16 unless a decision s
 <!-- plan-archive: T01 to T01 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T05 to T05 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-### T06 (the idents of the guard table's part 01, `docs/guards/01-guard-table.md`: spec FR-001 to FR-003, FR-005, SC-001, SC-002, FR-012; plan D10 to D14, D16)
-
-- **Approach**: three jobs, one commit (D14). (1) The idents: for each ident `groups.tsv` names for the part's rows (`grep` of its lines for part 01), write its directory where `groups.tsv` names this task its writer, else add to it - `decision.md` (D13: the decision, then `## Its guards` with the rows), a dated `history.md` entry, `ident.json` (D13's fields); a row added since T02's base sorted as T02 would and added to `groups.tsv`, marked `late` (D14). (2) The citations: a `PROCESS:` line at the head of each row's citation file (D12), each HELD file through `make guard-edit` first; D12's exceptions, classes (a) and (b), cite nowhere, and a row `groups.tsv` marks `runner?` cites as its MODE 1 ruling says, the task not dispatched before that ruling stands (D12). (3) The move and removal: each row verbatim into its idents' `decision.md` (D13), D16's check over the part, then `git rm` of the part and its line in `docs/guards/CLAUDE.md`. The part's preamble lines, before its table's header, are found by D16's check where T05 put them: lines 12-17 and 21-38 in `rust/guard/guide/04-writing-a-guard.md`, lines 1-10 in the archive file (D17). 479's format and checker must stand in the tree (D10). A file over 20,000 bytes is read at the lines `grep -n` finds (D23).
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the part | `check process-idents` passing over the new idents and citations; each row's citation file showing its `PROCESS:` line (`grep -n`); D16's `grep -Fxq` over every line of the part; the part absent and not named in the index | no engine output changes | none | - |
-
-### T06 Approach (checklist part A)
-
-1. **The goal, in the world.** Each guard of the part's rows names, in its source, the decisions it carries out, and each row's rule, ruling and why stand in those decisions' files; the part is gone.
-2. **The constraints.** FR-001 to FR-003 (the citations, the rows' moves, the grouping); FR-005 (the part removed once its lines stand elsewhere); FR-012 (479's format in the tree); SC-001, SC-002; plan D10 to D14, D16, and D12's EXCEPTION.
-3. **Where each comes from.** G: the GM's question, 2026-12-07, "should any guard be itself the result of a process decision, and therefore each guard (or in some cases each set of guards) gets a process ident? The latter makes sense to me"; the proposal he approved, items 1 and 2. O: T02's record.
-4. **Do they describe the world here?** The part is read at the task's base; a row T02 did not count is sorted here (D14); a citation file is found by `ls` at the base, not taken from the row on trust.
-5. **The order.** After T02, T04, T05 and T11 (D24). Before T07.
-6. **The exits.** Green: `check process-idents`, D16's check and `make quick` passing. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** Every row of the part has its citation (or is one of D12's exceptions) and stands in its idents' `decision.md`, and the part is gone; D16's output in the tick note.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: citations and a move (FR-001, FR-002).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no - nothing is adopted or declined on a measurement here.
-
-### T07 (the idents of the guard table's part 02, `docs/guards/02-guard-table.md`: spec FR-001 to FR-003, FR-005, SC-001, SC-002, FR-012; plan D10 to D14, D16)
-
-- **Approach**: three jobs, one commit (D14). (1) The idents: for each ident `groups.tsv` names for the part's rows (`grep` of its lines for part 02), write its directory where `groups.tsv` names this task its writer, else add to it - `decision.md` (D13: the decision, then `## Its guards` with the rows), a dated `history.md` entry, `ident.json` (D13's fields); a row added since T02's base sorted as T02 would and added to `groups.tsv`, marked `late` (D14). (2) The citations: a `PROCESS:` line at the head of each row's citation file (D12), each HELD file through `make guard-edit` first; D12's exceptions, classes (a) and (b), cite nowhere, and a row `groups.tsv` marks `runner?` cites as its MODE 1 ruling says, the task not dispatched before that ruling stands (D12). (3) The move and removal: each row verbatim into its idents' `decision.md` (D13), D16's check over the part, then `git rm` of the part and its line in `docs/guards/CLAUDE.md`. 479's format and checker must stand in the tree (D10). A file over 20,000 bytes is read at the lines `grep -n` finds (D23).
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the part | `check process-idents` passing over the new idents and citations; each row's citation file showing its `PROCESS:` line (`grep -n`); D16's `grep -Fxq` over every line of the part; the part absent and not named in the index | no engine output changes | none | - |
-
-### T07 Approach (checklist part A)
-
-1. **The goal, in the world.** Each guard of the part's rows names, in its source, the decisions it carries out, and each row's rule, ruling and why stand in those decisions' files; the part is gone.
-2. **The constraints.** FR-001 to FR-003 (the citations, the rows' moves, the grouping); FR-005 (the part removed once its lines stand elsewhere); FR-012 (479's format in the tree); SC-001, SC-002; plan D10 to D14, D16, and D12's EXCEPTION.
-3. **Where each comes from.** G: the GM's question, 2026-12-07, "should any guard be itself the result of a process decision, and therefore each guard (or in some cases each set of guards) gets a process ident? The latter makes sense to me"; the proposal he approved, items 1 and 2. O: T02's record.
-4. **Do they describe the world here?** The part is read at the task's base; a row T02 did not count is sorted here (D14); a citation file is found by `ls` at the base, not taken from the row on trust.
-5. **The order.** After T06 lands (D14). Before T08.
-6. **The exits.** Green: `check process-idents`, D16's check and `make quick` passing. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** Every row of the part has its citation (or is one of D12's exceptions) and stands in its idents' `decision.md`, and the part is gone; D16's output in the tick note.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: citations and a move (FR-001, FR-002).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no - nothing is adopted or declined on a measurement here.
-
+<!-- plan-archive: T06 to T06 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T08 (the idents of the guard table's part 03, `docs/guards/03-guard-table.md`: spec FR-001 to FR-003, FR-005, SC-001, SC-002, FR-012; plan D10 to D14, D16)
 
 - **Approach**: three jobs, one commit (D14). (1) The idents: for each ident `groups.tsv` names for the part's rows (`grep` of its lines for part 03), write its directory where `groups.tsv` names this task its writer, else add to it - `decision.md` (D13: the decision, then `## Its guards` with the rows), a dated `history.md` entry, `ident.json` (D13's fields); a row added since T02's base sorted as T02 would and added to `groups.tsv`, marked `late` (D14). (2) The citations: a `PROCESS:` line at the head of each row's citation file (D12), each HELD file through `make guard-edit` first; D12's exceptions, classes (a) and (b), cite nowhere, and a row `groups.tsv` marks `runner?` cites as its MODE 1 ruling says, the task not dispatched before that ruling stands (D12). (3) The move and removal: each row verbatim into its idents' `decision.md` (D13), D16's check over the part, then `git rm` of the part and its line in `docs/guards/CLAUDE.md`. 479's format and checker must stand in the tree (D10). A file over 20,000 bytes is read at the lines `grep -n` finds (D23).
@@ -444,34 +387,7 @@ Measured in the coordinator tree on 2026-12-07 at cb4248fd16 unless a decision s
 
 **Decided by a measurement?** no - nothing is adopted or declined on a measurement here.
 
-### T20 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T20 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
+<!-- plan-archive: T20 to T20 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T21 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
