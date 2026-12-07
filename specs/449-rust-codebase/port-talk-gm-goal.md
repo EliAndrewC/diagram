@@ -1207,3 +1207,25 @@ The direct route and base reds (the GM, 2026-12-07), a first case for the proces
 >
 > Now, overall, where I think I probably disagree with you in my intuition, though the process reviewer might be able to measure how much this is actually a problem in practice, is that I don't actually think it's that big of a problem if the bypassing of our normal procedures to get something on main quickly ends up causing something to be red, because we know that it will be fixed on the next landing. So, that's why my intuition is that making sure that everything is green every time we validate is good, because it actually allows us to more cheaply land things on main when we need to bypass, because we know that it will soon be fixed on the next validation if anything like that slips through. And frankly, when we need to do a bypass, it's usually because that is the thing that needs to be happening quickly. So, I don't think I agree with you that the real failure is that the direct route lets changes onto main without the coverage check. I think it's perfectly okay for that to happen, because our bypasses are meant to be quick, and slowing them down adds time to the thing we most want to be quick in order to speed up a thing that is not generally a bottleneck for us, which is validations.
 <!-- END SOURCE -->
+
+Checklists and adversarial briefs, per process decision? (the GM, 2026-12-07):
+
+<!-- SOURCE: GM NOTES -->
+> So the other thing that I expect to come out of the process reviewer, which I guess is linked to this idea of labeled process decisions which get an ident, is the idea of checklists being used in just, like, so many places. I don't know offhand whether it makes sense to say that every process decision has a checklist associated with it, but I wonder if that is a good rule of thumb?  Or maybe even a hard requirement, because every single pitfall that we've encountered and documented could potentially translate into a checklist step... or perhaps not because maybe some of that is instead in an adversarial subagent brief?  Or both?  I have the same question about whether each standard gets its own distinct adversarial subagent brief, or whether it's more that the shared standard subagent(s) get a detailed structural brief and then are fed additional context per process decision?  I'm not sure - what do you think?
+<!-- END SOURCE -->
+
+The session's answer, 2026-12-07: not a checklist per decision, but a declared ENFORCEMENT per decision, required by the checker - which of a tool (guard or gate: the mechanically detectable), a checklist step (a judgment at a known moment the doer can make), and an adversarial reviewer's criterion (a judgment the author cannot make of their own work) carry it, several allowed, or `none: <why>`; every pitfall a ledger item routed to the strongest form that can catch it, a tool first; a checklist step that a tool now enforces pruned. Few shared reviewer agents with a structural brief, each decision's own criteria fed in its bundle (impl-drift's pattern: one agent, the cited research bundled), a new agent only where the verdicts, reading or tools differ.
+
+Checklists for self-assessment, and the reviewer working through one (the GM, 2026-12-07):
+
+<!-- SOURCE: GM NOTES -->
+> Okay. And then... I think that when it comes to the checklists in particular, then I don't want to bias us toward using checklists for enforcement. But I think I do have an intuition that checklists are... a good tool for self-assessment. Though I suppose I'm not completely certain that checklists are better than adversarial sub-agent reviews. Though I actually wonder, now that I'm saying that out loud, whether the adversarial sub-agent review should itself use a checklist, so that the checklist for self-assessment of a process decision has the sub-agent actually considering each of the things and then checking them off, rather than just being told to consider each of the things and then possibly not making a real determination on them, you know? What do you think about that? I would like to figure out how we are going to structure this before I have you move forward with actually doing it.
+<!-- END SOURCE -->
+
+Rubber stamping, over-harshness, and measuring apart from judging (the GM, 2026-12-07):
+
+<!-- SOURCE: GM NOTES -->
+> Rubber stamping is indeed a real concern, even with adversarial subagent reviews.  As is the opposite, i.e. adversarial subagents always saying that something falls short or is problematic, etc.  Which means we probably need an arbiter to resolve the back and forth, and we should be tuning the degree of "adversarialness" if you understand what I mean.
+>
+> But yeah, the checklists could require actual measurements rather than just asserting "yeah that's fine", etc.  And one way to avoid both extremes might be to have two DIFFERENT subagents: one which gathers the metrics and then a different one that makes the assessment. I think we do similar things in our research, don't we?
+<!-- END SOURCE -->

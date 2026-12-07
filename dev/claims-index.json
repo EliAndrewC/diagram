@@ -171,20 +171,6 @@
   "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
- "docs/building-programs.md::Country shrine (a village district's shrine)#bell tower band 6-16 by 6-16 ft": {
-  "body": "ac6bdec997dbc2ce",
-  "claim": "bell tower band 6-16 by 6-16 ft - GUESS: searched, the record silent (feature 417 T36 pass P4, 2026-10-25); no account says whether a village shrine kept by a monk had its bell",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
-  "code": "7961914a7c17294a",
-  "core": "cb352ec458edb72f",
-  "date": "2026-11-24",
-  "note": "carried at its last recorded verdict (the record is silent on a village bell and on its size) under the arbiter's accept",
-  "pages": {},
-  "research": "",
-  "section": "7c62337c34b69528",
-  "triaged": "2026-12-02",
-  "verdict": "IN-STEP"
- },
  "docs/building-programs.md::Country shrine (a village district's shrine)#bell tower band inside a temple's measured towers": {
   "body": "71a562c7c1b2e223",
   "claim": "bell tower band inside a temple's measured towers - city-temples-the-precinct-its-halls-bell-tower-and-pagoda-garan: a temple bell tower ran from about one bay to 23 ft square (Ryosenji's single bay; the Zhihua temple's drum tower, of its bell tower's form, 23 ft), so the band's 6 ft floor is one bay and its 16 ft top lies inside the record's range; no village shrine's bell tower is measured",
@@ -20685,11 +20671,11 @@
  },
  "rust/mode_a/src/compound/ground.rs::open_ground#the granary's cart route": {
   "body": "e8a19e3f5c68c5f0",
-  "claim": "the granary's cart route - moving-goods-carts-packhorses-and-river-landings-kashi.drawing, moving-goods-carts-packhorses-and-river-landings-kashi: a compound that ships or receives bulk goods has a cart gate, a cart yard and a cart lane, rice bales coming and going by cart (goods moved by hand cart, horse and ox cart, and in this setting wagons and carts use the roads between towns)",
-  "code": "28004abd8a8631cf",
+  "claim": "the granary's cart route - moving-goods-carts-packhorses-and-river-landings-kashi.drawing, moving-goods-carts-packhorses-and-river-landings-kashi: a compound that ships or receives bulk goods keeps a cart lane, rice bales coming and going by cart (goods moved by hand cart, horse and ox cart, and in this setting wagons and carts use the roads between towns), so a way at least a cart wide runs from any gate of the granary's court to the granary's door; the cart gate itself is another claim's (docs/building-programs.md, the granary's cart gate)",
+  "code": "6536c6e45b90ff8c",
   "core": "1f9264e8a7ef8e2d",
   "date": "2026-12-06",
-  "note": "the claim says the code gives the compound a cart gate, a cart yard and a cart lane, but this unit makes no yard and names no cart gate: it passes `cart_route` the ground with only the buildings and the roofed hearing court blocking, and lets any gate of the court start the route, the formal main gate included; the claim should say what the unit does: a way at least a cart wide from a gate of the court to the granary's door, the cart gate and yard being other claims' (the granary's cart gate); fix: claim; effect: none",
+  "note": "open_ground sweeps each court's ground (only the buildings and the roofed hearing court block it) and hands it to cart_route, which refuses a granary door that no gate reaches by a way at least a cart wide; this matches the page's cart lane for a compound that ships bulk goods, with goods carried by hand cart, horse and ox cart, and carts on the setting's roads",
   "pages": {
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html": "d54a93efb4435822",
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.html": "a79ab2185fbffde6"
@@ -20698,14 +20684,11 @@
   "research": "799c555c162fad5c",
   "rests": [
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html:0358140771a70ed0",
-   "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html:59bf78a352966db8",
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html:cae772605b4340ee",
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.html:5605f900b65e8a4e",
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.html:6b735fae283c101e"
   ],
-  "said": "the granary's cart route - moving-goods-carts-packhorses-and-river-landings-kashi.drawing, moving-goods-carts-packhorses-and-river-landings-kashi: a compound that ships or receives bulk goods has a cart gate, a cart yard and a cart lane, rice bales coming and going by cart (goods moved by hand cart, horse and ox cart, and in this setting wagons and carts use the roads between towns)",
-  "siblings": "2e1dfc42fcf65bc3",
-  "verdict": "DRIFTED"
+  "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/ground.rs::reaches#the open ground": {
   "body": "229e27f22867f25b",
