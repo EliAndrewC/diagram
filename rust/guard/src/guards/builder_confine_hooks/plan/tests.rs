@@ -233,6 +233,22 @@ fn the_grep_tool_s_search_of_a_spec_directory_reads_its_plan() {
     assert_eq!(grep("specs/481-x/archive", ""), archived);
     assert_eq!(grep("specs/481-x/archive/plan-done", "*.md"), archived);
     assert!(grep("specs/481-x/archive", "*.rs").is_empty());
+    // a glob naming one archived file, or any other that does not rule out `.md` (477 T142)
+    for glob in [
+        "013-*",
+        "*T17*",
+        "013-T1-T9.md",
+        "*.m?",
+        "*.{rs,md}",
+        "!*.rs",
+    ] {
+        let got = grep("specs/481-x/archive/plan-done", glob);
+        assert_eq!(got, archived, "{glob}");
+    }
+    for glob in ["*.rs", "*.md.bak", "notes.txt", "*.{rs,toml}", "!*.md"] {
+        let got = grep("specs/481-x/archive/plan-done", glob);
+        assert!(got.is_empty(), "{glob}");
+    }
     // a path no spec directory, the glob naming a plan file: that glob read
     assert_eq!(
         grep("rust", "specs/481-x/plan.md"),
