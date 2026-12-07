@@ -131,35 +131,7 @@ Measured in the coordinator tree on 2026-12-07 at cb4248fd16 unless a decision s
 
 **Decided by a measurement?** no - nothing is adopted or declined on a measurement here.
 
-### T16 (the old copy of the root CLAUDE.md's guard table, to its decisions' history: spec FR-010, FR-005, FR-012; plan D10, D11, D16, D19)
-
-- **Approach**: two jobs, one commit. (1) For each row of `docs/guards/10-old-claude-md.md` to `12-old-claude-md.md`, the ident or idents of the decision it covers - the one ident its guard cell's file cites (`grep -h 'PROCESS:'`) where that file cites one, else the builder's sorting as T02 sorts a guard row, each such sorting in the tick note (D19) - and the row verbatim into each one's `history.md` as D19's dated entry; the rows that cover no decision of this feature, the section's heading and note, and the subsection "What the root CLAUDE.md said of the guards, as of 2026-12-04" to `specs/481-guard-process-idents/archive/old-claude-md-guards.md` (D19). (2) D16's check over the three parts, then `git rm` of each and its line in the index. Each part is read once (D23). 479's format and checker must stand in the tree (D10).
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the copy | D16's check over every line of parts 10 to 12; the three parts absent; `check process-idents` passing | no engine output changes | none | - |
-
-### T16 Approach (checklist part A)
-
-1. **The goal, in the world.** What the root `CLAUDE.md` once said of each guard stands in the history of the decisions that guard carries out, the rest in the feature's archive, and the copy's parts are gone.
-2. **The constraints.** FR-010 (each passage to the `history.md` of the decision it covers, else the archive the plan names); FR-005; FR-012; SC-004; plan D10, D11 (the sorting of a row no single citation decides), D16, D19.
-3. **Where each comes from.** G: the proposal he approved, item 4, "the 50 KB copy of the old CLAUDE.md to the `history.md` of the decisions it covers (or an archive)". O: the citations T06 to T14 wrote.
-4. **Do they describe the world here?** A single-ident file's ident is read from its citation at the task's base, not from T02's record, since a part task may have sorted a late row; a row the builder sorts is sorted against the idents standing at the base.
-5. **The order.** After T15. Before T18.
-6. **The exits.** Green: D16's check, `check process-idents` and `make quick` passing. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** Every line of parts 10 to 12 stands in a `history.md` or the archive file, and the parts are gone; D16's output, and each row the builder sorted with its idents, in the tick note.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: a move (FR-010).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no - nothing is adopted or declined on a measurement here.
-
+<!-- plan-archive: T16 to T16 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T17 (the view of what is enforced, and FR-013's route: spec FR-006, FR-013, SC-005, SC-008, FR-012; plan D10, D20, D21)
 
 - **Approach**: three jobs, one commit. (1) `l7r-gate check process-idents --view` in `rust/gate/crates/checks/src/checks/process_idents/`, reading the citations with the checker's own reader and each `ident.json` on every run, and its test, SC-005's (D20). (2) `make guards` in the root `Makefile` (HELD: `make guard-edit FILE=Makefile` first), its `##` line saying what it prints. (3) FR-013's route as a paragraph of `docs/process-idents.md` (D21), and one `measurements.jsonl` line for an ident T06 wrote, from `make guard-log` for its guards, with its `date` and `command` (SC-008). 479's format and checker must stand in the tree (D10).
