@@ -32,3 +32,9 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T145 scripts/sync-with-main.sh sync-in of the pages tree stopped on a specs/477-lane-builder-followups/plan.md conflict merge-archive left unresolved: main had archived T139's section (its plan-archive marker), the pages tree's staging side still held T139's open section beside T141's new one - merge-archive should take the marker over a section plan-done.md holds and keep the other side's new sections
       research: rendering
+- [ ] T146 lane: a record-gate refusal naming no change of the batch (lane-292, 3 attempts) stops the runner, and every later hand-in starts it again into the same refusal - a hand lane-hold, lane-end and lane-release (ask:lane-292-record-gate) took 13 min; have the runner keep such a batch waiting until record-owed answers what it named, and give make lane an eject of one change (none exists by hand)
+      research: rendering
+- [ ] T147 the page-session queue's end filing (l7r-gate land --file-pages) stopped on a merge with staging (C8's run-2b44f498: c8-checks.md added both sides, 477 plan.md and tasks.md hunks) and left no retry route - make file-staged there refuses and names the queue's end; the coordinator merged by hand and ran scripts/gates/l7r-gate.sh land --file-pages; give that door a make target and resolve a briefs/*-checks.md stub the session appended to by its side
+      research: rendering
+- [ ] T148 scripts/sync-with-main.sh's MERGE_ARCHIVE comment (line ~141) still says merge-archive finishes archive paths only; 477 T145 (7c456e0b83) made it take a plan-done.md section's archive marker and keep the other side's new sections
+      research: rendering
