@@ -14,8 +14,6 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
 
 ## Tasks
 
-- [ ] T03 phase 1: l7r-gate check process-coverage - every GM block of the notes closed and with an id, every section holding no block with an id after its heading, a split passage's child rows checked, every id one ledger row with a valid status, and the per-item ratchet against the merge base (an item back to UNCOVERED only with a recorded return, a COVERED or DECLINED passage split into an UNCOVERED child only on its recorded PARTIAL ruling or that child's return, returns counted apart), run in make quick, the push's table and make file-staged for a filing of the notes or the ledger - after T02 (plan D5, D6)
-      research: rendering
 - [ ] T04 phase 1: the adversarial coverage check, run as a wave - the coverage-check agent (CAPTURED, PARTIAL or MISSED per COVERED item), make coverage-bundle with each item's original words (a passage's block and the session's text with it) beside its idents' directories, and make coverage-checked recording rulings, each with a CR- id, in dev/process/coverage-rulings.jsonl, a PARTIAL naming the distinct concerns a passage is split on; informal, no gate reads it - after T02 (plan D7)
       research: rendering
 - [ ] T05 phase 2: the process-ident convention in docs/process-idents.md (ident format, citation per file kind, dev/process/<IDENT>/ files, labels, triggers, enforcement and self-assessment declarations), l7r-gate check process-idents over the directories and every PROCESS: citation, and make process-owed for due triggers and a retired ident's citers - after T03 (plan D8 to D12, D16)
@@ -39,8 +37,6 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
 - [ ] T14 DEFERRED, not to be built in this feature: the seeded-flaw calibration test (an assessment given a known seeded flaw now and then, to test a reviewer's calibration) - kept open so it is not forgotten, the GM 2026-12-07; never queued, to be held with make pool-hold, its ledger item filed by T02 (FR-029, plan D25)
       research: rendering
 - [ ] T15 phase 2: process claims through the claims machinery - a PROCESS: citation owed a check when its unit or its ident's decision.md or ident.json moves, its own index dev/process/claims-index.json, claims-triage reused on a changed decision.md, a process-drift agent of impl-drift's shape judging each owed claim, findings report-only - after T06 (plan D14)
-      research: rendering
-- [ ] T17 the coordinator guard's kept-file wording names dev/process/coverage.jsonl: since 479 T02 the session may write it (rust/guard/shared/src/coordinator.rs kept), but coordinator_hooks.rs's header (line 34) and its refusal message (line 442, a guard message owing make guard-messages) and docs/guards.md's coordinator row still list the reviewer notes and the review ledger alone, so a refused session is not told the ledger is its to write (rust/guard/src/guards/coordinator_hooks.rs, HELD; docs/guards.md)
       research: rendering
 - [ ] T18 dev/process/coverage-rulings.jsonl (479 T04's record, written by make coverage-checked in the coordinator's tree) is not among the kept files in rust/guard/shared/src/coordinator.rs, so filing it is not spec-only (land/fast_track.rs spec_only) and make file-staged needs FILES=; add it to the coordinator's kept files beside coverage.jsonl and reviewer-notes.md (a guard change; its test is the_five_kept_files_and_nothing_beside_them) - found by 479 T04's build half, 2026-12-07
       research: rendering

@@ -246,3 +246,36 @@ fn a_feature_not_put_forward_is_said_set_down_only_where_its_log_says_so() {
         Some("its feature is not put forward (set down since its last start), only its class work offered")
     );
 }
+
+/// 477 T63 (lane-260 r311), as 477 T66 reads it: a ready feature (open, FAITHFUL) the walk reached by its class work alone, not put
+/// forward, with no set-down logged, no page session's queue and the open features read, is said by the reason that names no cause -
+/// no longer "set down since its last start", which T66 says only where `set-downs.jsonl` holds one.
+#[test]
+fn a_ready_feature_reached_by_its_class_alone_with_no_cause_is_said_so() {
+    let (_dir, clone) = world("set-down-said", "");
+    feature(&clone, "9131-open", "Open", FAITHFUL);
+    let reads = super::super::super::Reads::of(&clone, &super::super::super::common_of(&clone));
+    let g = Ground {
+        clone: &clone,
+        held: &[],
+        uncarried: BTreeSet::new(),
+        repairs: Vec::new(),
+        unlisted: Vec::new(),
+        bugfixes: ["9131 T2".to_owned()].into(),
+        known: BTreeSet::new(),
+        on_main: BTreeSet::new(),
+        unqueued: BTreeSet::new(),
+        unqueued_err: None,
+        reads: &reads,
+    };
+    let (work, passed) = gather_passed(&Policy::default(), &g, &[]);
+    assert_eq!(work.iter().map(Work::name).collect::<Vec<_>>(), ["9131 T2"]);
+    let why = passed
+        .iter()
+        .find(|p| p.name == "9131 T3")
+        .map(|p| p.why.as_str());
+    assert_eq!(
+        why,
+        Some("its feature is not put forward (not among the open features put forward, its Status, verdict, queue and set-downs clear), only its class work offered")
+    );
+}
