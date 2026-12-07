@@ -175,11 +175,8 @@ fn a_red_two_hand_ins_could_hold_names_both() {
     assert!(said[0].contains(&both), "{}", said[0]);
 }
 
-#[test]
-fn a_red_merge_whose_repair_was_handed_in_files_the_whole_red_onto_the_hand_ins() {
-    let w = World::new("check-hand-ins-answered");
-    let (merge, _) = merged_first(&w, &["a.txt", "bad.txt"]);
-    // check-1591's r315: the merge's repair, filed and handed in before this snapshot
+/// check-1591's r315: the merge `merge`'s repair `r1`, filed, and handed in as `commit`.
+fn handed_in(w: &World, merge: &str, commit: &str) {
     let first = format!(
         r#"{{"utc": "2026-12-07T08:51:45Z", "repair": "r1", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-{merge}", "why": "main", "units": ["hooks-test"], "attempt": "/a/check-0.log"}}"#
     );
@@ -187,10 +184,41 @@ fn a_red_merge_whose_repair_was_handed_in_files_the_whole_red_onto_the_hand_ins(
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     std::fs::write(&file, format!("{first}\n")).unwrap();
     done(
-        &w,
-        &serde_json::json!({"event": "done", "tree": "/x/b4", "detail": "main r1", "commit": "f".repeat(40),
+        w,
+        &serde_json::json!({"event": "done", "tree": "/x/b4", "detail": "main r1", "commit": commit,
             "repair_of": "r1", "utc": "2026-12-07T09:19:09Z"}),
     );
+}
+
+/// The merge's repair `r1` not in the snapshot's chain after the merge: main's red is filed as before, onto `r1` (filed once), and
+/// the hand-ins' entry holds only the red the merge's prefix lacks.
+fn main_red_filed_again(w: &World, hand_ins: &[&str]) {
+    assert!(step_with(w, &suites("bad.txt")));
+    let said: Vec<String> = of(w, "owed")
+        .iter()
+        .map(|l| l["line"].as_str().unwrap().to_owned())
+        .collect();
+    assert!(
+        said.iter()
+            .any(|s| s.contains("filed as integrate repair r1")),
+        "{said:?}"
+    );
+    assert!(
+        said.iter().all(|s| !s.contains("was handed in")),
+        "{said:?}"
+    );
+    let ours = entries(w, HAND_INS);
+    let units: Vec<&Value> = ours.iter().map(|e| &e["units"]).collect();
+    let want = serde_json::json!(hand_ins);
+    assert!(units.iter().all(|u| **u == want), "{ours:?}");
+}
+
+#[test]
+fn a_red_merge_whose_repair_was_handed_in_files_the_whole_red_onto_the_hand_ins() {
+    let w = World::new("check-hand-ins-answered");
+    let (merge, shas) = merged_first(&w, &["a.txt", "bad.txt"]);
+    // handed in before this snapshot was cut: its commit is on the chain after the merge
+    handed_in(&w, &merge, &shas[0]);
     assert!(step_with(&w, &suites("bad.txt")));
     // no line says the answered r1 was filed again
     for l in of(&w, "owed") {
@@ -209,6 +237,24 @@ fn a_red_merge_whose_repair_was_handed_in_files_the_whole_red_onto_the_hand_ins(
     let said = of(&w, "owed").pop().unwrap();
     let said = said["line"].as_str().unwrap();
     assert!(said.contains("repair r1 was handed in"), "{said}");
+}
+
+#[test]
+fn a_repair_handed_in_after_the_snapshot_was_cut_does_not_answer_its_merge() {
+    // 477 T83 (f342): the done line's commit is in no chain - the repair came after this snapshot was cut
+    let w = World::new("check-hand-ins-later");
+    let (merge, _) = merged_first(&w, &["a.txt", "bad.txt"]);
+    handed_in(&w, &merge, &"f".repeat(40));
+    main_red_filed_again(&w, &["hooks make-only-hooks.sh"]);
+}
+
+#[test]
+fn a_merge_last_in_the_chain_is_never_answered() {
+    // 477 T83 (f342): the merge is the snapshot's last change (`whole`), so no hand-in after it holds its repair
+    let w = World::new("check-hand-ins-whole");
+    let (merge, _) = merged_first(&w, &[]);
+    handed_in(&w, &merge, &merge);
+    main_red_filed_again(&w, &[]);
 }
 
 #[test]

@@ -13,7 +13,9 @@
 //!   479 T15's fix of check-1594 had to move its own tree from `develop` to `staging`); an owed repair ranks first of all (461 T234).
 //!   Its owed line names the hand-ins the record places the red on, where it places it.
 //! - A MERGE WHOSE REPAIR WAS HANDED IN (a `done` line of the pool's log answers the `main-<merge>` entry) is filed no more: its red
-//!   standing with the repair in the chain is no main repair's, and the whole red is the hand-ins' entry's.
+//!   standing with the repair in the chain is no main repair's, and the whole red is the hand-ins' entry's. Only where the `done`
+//!   line's commit is on the snapshot's chain after the merge (477 T83, f342): a repair handed in after the snapshot was cut, or a
+//!   merge last in the chain, leaves main's red filed as before (filed once, onto the same entry), never the hand-ins'.
 //! - ONE ENTRY: an open [`WHY`] entry sharing a unit is joined by a line that owes nothing (`info`), no second entry or builder - the
 //!   next snapshot is red the same way until its hand-in lands on `staging`.
 //!
@@ -46,7 +48,9 @@ pub(super) fn merge_red(
     hand_ins: &[log::HandIn],
     (merge, k, d): (&str, usize, &str),
 ) -> Result<(), String> {
-    let answered = answered(t.common, merge);
+    // 477 T83 (f342): answered only by a repair this snapshot holds - its hand-in on the chain after the merge (`chain[k..]`, none
+    // where the merge is last), never one handed in after the snapshot was cut
+    let answered = answered(t.common, merge, snap.chain.get(k..).unwrap_or_default());
     if answered.is_none() {
         super::main_red(t, snap, merge, d)?;
     }
@@ -118,10 +122,16 @@ pub(super) fn merge_red(
     owe(t, snap, &units, &head, d)
 }
 
-/// The `main-<merge>` entry's id where a `done` line of the pool's log answers it.
-fn answered(common: &Path, merge: &str) -> Option<String> {
+/// The `main-<merge>` entry's id where a `done` line of the pool's log answers it with a commit of `after`, the snapshot's chain
+/// after the merge.
+fn answered(common: &Path, merge: &str, after: &[String]) -> Option<String> {
     let batch = format!("main-{merge}");
     let dones = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let held = |l: &Value| {
+        l["commit"]
+            .as_str()
+            .is_some_and(|c| after.iter().any(|s| log::names(s, c)))
+    };
     crate::repairs::read(common)
         .iter()
         .filter(|e| e["batch"] == batch.as_str())
@@ -129,7 +139,7 @@ fn answered(common: &Path, merge: &str) -> Option<String> {
         .find(|id| {
             dones
                 .iter()
-                .any(|l| l["event"] == "done" && l["repair_of"] == *id)
+                .any(|l| l["event"] == "done" && l["repair_of"] == *id && held(l))
         })
         .map(str::to_owned)
 }
