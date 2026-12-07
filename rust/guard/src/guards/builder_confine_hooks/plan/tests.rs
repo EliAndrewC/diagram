@@ -241,6 +241,7 @@ fn the_grep_tool_s_search_of_a_spec_directory_reads_its_plan() {
         "*.m?",
         "*.{rs,md}",
         "!*.rs",
+        "{013.md",
     ] {
         let got = grep("specs/481-x/archive/plan-done", glob);
         assert_eq!(got, archived, "{glob}");

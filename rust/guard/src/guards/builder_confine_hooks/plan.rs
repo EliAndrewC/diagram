@@ -112,6 +112,10 @@ fn alternatives(pattern: &str) -> Vec<String> {
 /// Whether the file-name glob `glob` (ripgrep's: a `{a,b}` set, a leading `!` excluding) may take a name ending `.md`, an
 /// archived plan's (477 T142): any glob naming one archived file (`013-*`, `*T17*`) does, `*.rs` does not. Ruled from the
 /// literal tail after its last wildcard, so `*.m?` counts: a doubt is a read.
+#[expect(
+    clippy::case_sensitive_file_extension_comparisons,
+    reason = "a glob fragment, not a path: ripgrep matches its `.md` case-sensitively, and a bare tail `.md` has no extension to Path"
+)]
 fn takes_md(glob: &str) -> bool {
     if let Some(rest) = glob.strip_prefix('!') {
         // excluded: every `.md` only by `*` and a tail of `.md` (`!*.md`, `!*md`)

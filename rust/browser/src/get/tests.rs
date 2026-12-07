@@ -235,9 +235,7 @@ fn trickle(body: &'static [u8], pause: Duration, gap: Duration) -> u16 {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     std::thread::spawn(move || {
-        let Some(Ok(mut s)) = listener.incoming().next() else {
-            return;
-        };
+        let (mut s, _) = listener.accept().unwrap();
         let mut r = BufReader::new(s.try_clone().unwrap());
         let mut h = String::new();
         while r.read_line(&mut h).is_ok_and(|n| n > 0) && h != "\r\n" {

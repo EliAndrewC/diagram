@@ -1,4 +1,4 @@
-//! PROCESS: UNFINISHED_CARRY_LANDS_NOTHING
+//! PROCESS: `UNFINISHED_CARRY_LANDS_NOTHING`
 //!
 //! AN UNFINISHED CARRY-OVER LANDS NOTHING (feature 451 T292). WHY: on 2026-11-26 the coordinating session ran `git cherry-pick` of a
 //! builder worktree's commit (558d9af6ea) and `make land F=451 T=T270` in one shell command. The cherry-pick stopped on a tasks.md

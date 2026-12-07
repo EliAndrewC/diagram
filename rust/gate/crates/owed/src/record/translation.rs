@@ -317,7 +317,7 @@ pub fn owed_in(delta: &mut Delta) -> Result<Vec<Row>, Fail> {
     };
     let files = record_files(delta, None)?;
     let now = pairs_in(&files, &parser, &mut cache);
-    let since = answered::changed(delta, &files, &now, &then, &parser, &mut cache)?;
+    let since = answered::changed(delta, &files, &now, &then, &parser, &mut cache);
     if cache.len() != size {
         save_cache(&path, &cache);
     }
