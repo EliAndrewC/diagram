@@ -45,3 +45,21 @@ fn a_batch_waits_only_on_the_snapshot_it_froze_and_reads_frozen_from_its_batch_l
     assert_eq!(frozen(&lane, "lane-2"), None);
     assert_eq!(frozen(&lane, "lane-3"), None);
 }
+
+#[test]
+fn a_closing_row_names_each_feature_its_reasons_name_by_its_spec_directory_and_no_other_row_does() {
+    let dir = repo("lane-unowned-closing-paths");
+    commit(&dir, "specs/449-a/tasks.md", "- [X] T01\n");
+    commit(&dir, "specs/450-b/spec.md", "# 450\n");
+    let row = "push-checks: sync-with-main: REFUSED: a feature this push closes owes what closing owes (feature 375) - it said: 449-a owes its implementation check (feature 378): 0028 | 449-a owes its implementation check: 0229 | 375-gone has no report.md | 450-b's x is carried here and `k` is not in 450-b/measurements.json (FR-014)";
+    assert_eq!(paths(&dir, row), ["specs/449-a/", "specs/450-b/"]);
+    let head = run(&dir, &["rev-parse", "HEAD~1"]);
+    assert_eq!(
+        by_owner(&dir, &paths(&dir, row)[..1]),
+        format!(
+            "the session's filing {} (\"c\"): specs/449-a/",
+            short(&head)
+        )
+    );
+    assert!(paths(&dir, "spec-lint: 449-a owes its implementation check").is_empty());
+}

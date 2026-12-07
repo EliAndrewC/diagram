@@ -79,3 +79,45 @@ fn a_row_on_a_filed_spec_ends_the_batch_once_says_it_once_and_the_fix_lands_the_
     );
     assert!(w.holds_main("refs/heads/staging"));
 }
+
+/// Lane-254's row (477 T35; `l7r-lane/attempts/lane-254-1.log`, 2026-12-07): the push's `closing` row, naming a feature by its
+/// directory's name alone - `449-rust-codebase owes ...`, 449's closing a filing that reached `develop` - and no path.
+const CLOSING: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
+  push-checks: sync-with-main: REFUSED: a feature this push closes owes what closing owes (feature 375) - the reasons above; a case that is genuinely exempt: CLOSE_OK=\"<reason>\" (recorded) - it said: 461-x owes its implementation check (feature 378): 0028: cite it in the `Research:` claim of the code that decides it (then its impl-drift check), or, only if NO code decides it, add `- 0028: no code implements it - <why>; searc... | (+4 more line(s)) | 461-x owes its implementation check (feature 378): 0229: cite it\n";
+
+#[test]
+fn a_closing_row_on_a_filed_closing_ends_the_batch_naming_its_feature_s_spec_and_the_filing_never_stops(
+) {
+    let w = world("lane-unowned-closing");
+    w.staged();
+    let filed = w.filing(PART, CLOSING);
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let owed = w.owed();
+    assert_eq!(owed.len(), 1, "{owed:?}");
+    assert!(
+        owed[0].contains(" ended - nothing landed, nothing ejected"),
+        "{owed:?}"
+    );
+    assert!(
+        owed[0].contains(&format!(
+            "the session's filing {} (\"file-staged: a filing\"): specs/461-x/",
+            &filed[..10]
+        )),
+        "{owed:?}"
+    );
+    assert!(w
+        .lane()
+        .iter()
+        .all(|x| x["event"] != "eject" && x[crate::wake::STOPPED] != true));
+    // the owes paid on develop: the next snapshot lands the change
+    w.removed_on_develop(PART);
+    assert_eq!(step(&l), Ok(true));
+    let last = w
+        .lane()
+        .into_iter()
+        .rfind(|x| x["event"] == "landed")
+        .unwrap();
+    assert_eq!(last["landed"], json!([one]));
+}
