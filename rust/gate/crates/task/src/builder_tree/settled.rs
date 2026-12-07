@@ -271,7 +271,40 @@ fn lacks(p: &Pool, sha: &str, code: Vec<String>) -> Option<Vec<String>> {
 /// change from the commit's parent only ADDS lines, each of them a line of `staging`'s copy, is held; a removed or replaced line,
 /// a commit with no parent, or a path `staging` lacks still counts.
 /// PROCESS: GUESS - lines compared as a set, not in order.
+///
+/// Or `staging` HELD THE COMMIT'S VERY BLOB and moved past it (the round arbiter's ruling `ask:handouts-blocked-superseded-line`,
+/// 2026-12-07): a commit filed by content, one of its added lines rewritten by a later `staging` commit - 477 T126 split a doc
+/// line of the coordinator's df0547b4c4 - lacked an added line for good, and refused every handout from ~17:36Z.
 fn holds_change(p: &Pool, sha: &str, path: &str) -> bool {
+    held_blob(p, sha, path) || holds_lines(p, sha, path)
+}
+
+/// Whether `refs/heads/staging`'s history of `path` ever held the blob commit `sha` has there.
+fn held_blob(p: &Pool, sha: &str, path: &str) -> bool {
+    let (named, blob) = git(&p.clone, &["rev-parse", &format!("{sha}:{path}")]);
+    let blob = String::from_utf8_lossy(&blob).trim().to_owned();
+    let (logged, raw) = git(
+        &p.clone,
+        &[
+            "log",
+            "--raw",
+            "--no-abbrev",
+            "--format=",
+            "refs/heads/staging",
+            "--",
+            path,
+        ],
+    );
+    named == Some(0)
+        && logged == Some(0)
+        && !blob.is_empty()
+        && String::from_utf8_lossy(&raw)
+            .lines()
+            .any(|l| l.split_whitespace().nth(3) == Some(blob.as_str()))
+}
+
+/// Whether every line commit `sha` adds to `path`, and none it removes, is a line of `staging`'s copy (477 T124).
+fn holds_lines(p: &Pool, sha: &str, path: &str) -> bool {
     let from = format!("{sha}^");
     let (diffed, change) = git(
         &p.clone,

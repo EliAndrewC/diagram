@@ -314,6 +314,44 @@ fn at_staged_a_held_spec_draft_refuses_no_handout_for_lines_staging_grew_past() 
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
+/// RED FIRST (the round arbiter's ruling `ask:handouts-blocked-superseded-line`, 2026-12-07): a commit filed onto `staging` by
+/// content, not by hash, and then one of its added lines rewritten by a later `staging` commit - 477 T126 split a doc line of the
+/// coordinator's T124 commit df0547b4c4 - is held: `staging` held the commit's very blob and moved past it. On added lines alone it
+/// counted for good, and refused every handout from ~17:36Z.
+#[test]
+fn at_staged_a_commit_whose_blob_staging_held_and_moved_past_refuses_no_handout() {
+    let (dir, root) = layout_world("pool-held-moved-past");
+    let mut e = crate::builder_tree::Env {
+        origin: true,
+        staged: true,
+        ..at_develop(&dir, 0)
+    };
+    let holding = dir.join("land-doors-holding");
+    l7r_gate_core::write_executable(
+        &holding,
+        &format!(
+            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            e.land[0]
+        ),
+    );
+    e.land[0] = holding.to_string_lossy().into_owned();
+    commit(&root, "rust/x.rs", "a\n");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
+        git(&root, &["update-ref", r, &base]);
+    }
+    // staging: the clone's change filed by content, then a later commit rewriting its added line
+    commit(&root, "rust/x.rs", "a\nb\n");
+    commit(&root, "rust/x.rs", "a\nB\n");
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    // the clone: the held draft, then its own commit adding `b`, unreachable from staging
+    git(&root, &["reset", "-q", "--hard", &base]);
+    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(&root, "rust/x.rs", "a\nb\n");
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+}
+
 /// 468 T43, RED FIRST: at `hand-in-base` `staged` with `start-base` `origin` - reachable: `make tiers` refuses only `develop` with
 /// `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make tiers-origin` passes through it - every commit
 /// `staging..HEAD` counted, so a spec draft 468 T13 holds back (which `make file-staged` cannot file) refused every handout until
