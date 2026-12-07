@@ -1,4 +1,4 @@
-//! PROCESS: GM_ESCALATIONS_FILTERED
+//! PROCESS: `GM_ESCALATIONS_FILTERED`
 //!
 //! `escalation-hooks` (the GM 2026-09-12; features 375, 429, 432; ported from the shell of the same name and `lib/hm_gm_question.py`, feature 449 T044): FINDINGS DO NOT REACH THE GM UNTIL AN
 //! INDEPENDENT CHECK HAS FILTERED THEM. A review agent's dispatch arms a requirement and an `escalation-check` dispatch disarms it; the turn may not close between (once per armed review, never a loop).

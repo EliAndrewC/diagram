@@ -1,4 +1,4 @@
-//! PROCESS: EXPENSIVE_RUN_NOT_REPEATED
+//! PROCESS: `EXPENSIVE_RUN_NOT_REPEATED`
 //! `measure-hooks` (features 146, 162, 328; ported from `scripts/hooks/measure-hooks.sh`, feature 449 T008): THE EXPENSIVE
 //! MEASUREMENT IS BATCHED. A second `make done FULL=1` in a row with no engine edit and no commit between is
 //! refused once; a full gate within three hours of a green one is refused once (a run after a red gate is fixing what it found).

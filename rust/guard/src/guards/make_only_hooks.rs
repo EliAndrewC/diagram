@@ -1,4 +1,4 @@
-//! PROCESS: EVERYTHING_RUNS_THROUGH_MAKE, WHO_MAY_WRITE_WHERE
+//! PROCESS: `EVERYTHING_RUNS_THROUGH_MAKE`, `WHO_MAY_WRITE_WHERE`
 //! `make-only-hooks` (feature 127; features 164, 212, 385, 444; ported from the shell of the same name and the deciding half of `lib/hm_make.py`, feature 449 T028): EVERY OPERATION GOES THROUGH ITS MAKE
 //! TARGET, so an expensive run can ask whether the cheap one would do first. An engine entry point, a bare cargo or a replacement's binary, a foreign makefile, an inline override and a guard file
 //! written from the shell are refused; an entry point a make target wraps is rewritten into that target. `GUARD_EDIT_OK` with a reason is the escape. The bare-pytest branch
