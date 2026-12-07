@@ -20,6 +20,7 @@ use super::{cli, take, take_main, verified, Sides, Took, MAIN, TAKE_TRIES};
 const TAKEN: Sides = Sides {
     taken: MAIN,
     onto: "staging",
+    own: false,
 };
 
 const NOW: &str = "2026-11-28T21:00:00Z";

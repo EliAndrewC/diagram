@@ -58,6 +58,7 @@ use super::unfinished::{git, lines, refusals_sparing};
 const THE_CLONE_S: take_main::Sides = take_main::Sides {
     taken: "the clone's HEAD",
     onto: "staging",
+    own: true,
 };
 
 /// Why a filing stopped with `staging` unmoved.
@@ -331,11 +332,42 @@ fn filed_aside(
     Ok((done, note))
 }
 
+/// What [`under`]'s note says, which the filing's reply reads to name where the clone stands.
+const UNDER: &str = "moved under the filing";
+
+/// HELD COMMITS NEVER CHECKED OUT OVER (477 T105): where the tree's HEAD no longer stands at `from`, the commit the filing left it at
+/// - another writer committed there while the filing ran - the note that it is left there, else none. WHY: on 2026-12-07 at
+/// 09:52:02 the spec-cycle committed 481's FR-014 (2e9101c03d) on the clone's 9f4534b8a5 while a filing run aside of its draft read
+/// that HEAD, and at 09:52:23 the filing's checkout of its own commit moved the clone off 2e9101c03d; the agent made it again.
+fn under(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
+    let now = must(tree, &["rev-parse", "HEAD"])?;
+    Ok((now != from).then(|| {
+        format!(
+            "file-staged: the clone's HEAD {UNDER}, {} -> {} (a commit made in it while the filing ran), so it was left there, not moved to {} - the next make file-staged files it\n",
+            short(from),
+            short(&now),
+            short(to)
+        )
+    }))
+}
+
+/// The tree moved from `from` to `to` where [`under`] finds its HEAD still at `from`; else left, the note said.
+fn onto(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
+    let note = under(tree, from, to)?;
+    if note.is_none() {
+        must(tree, &["checkout", "-q", "--detach", to])?;
+    }
+    Ok(note)
+}
+
 /// The clone at `tree` moved from `head` to `to` by a plain checkout, which carries its uncommitted work; the session's own edits of
 /// a file `to` changed too laid onto its text ([`carried`], 468 T139). Where they do not lay, the clone is left at `head` and the
 /// note returned names the checkout to run once that work is committed - `kept_back` whether the filing held something back, so
 /// `staging` lacks `head` and the clone's place is `to`, its own merge (477 T41).
 fn moved(tree: &Path, head: &str, to: &str, kept_back: bool) -> Result<Option<String>, String> {
+    if let Some(note) = under(tree, head, to)? {
+        return Ok(Some(note));
+    }
     let (rc, out) = git(tree, &["checkout", "-q", "--detach", to])?;
     if rc == 0 || carried::carried(tree, head, to)? {
         return Ok(None);
@@ -373,7 +405,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                 Ok((to, kept)) if kept.is_empty() => (to, "merged".to_owned()),
                 Ok((to, kept)) => (to, format!("merged, resolved: {}", kept.join(", "))),
                 Err(stops) => {
-                    must(tree, &["checkout", "-q", "--detach", head])?;
+                    onto(tree, &tip, head)?;
                     return Ok(Err(Stop::Merge(stops)));
                 }
             }
@@ -381,13 +413,13 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
         // a task id on a second task line, which the filing would put on `staging` (464 T131): stopped before the swap
         let taken = super::taken_ids::introduced(tree, &tip, &to)?;
         if !taken.is_empty() {
-            must(tree, &["checkout", "-q", "--detach", head])?;
+            onto(tree, &to, head)?;
             return Ok(Err(Stop::Taken(taken)));
         }
         // the process reviewer notes or their ledger not whole, or coverage lost with no reason (479 T03): stopped before the swap
         let coverage = coverage::refusals(tree, &tip, &to)?;
         if !coverage.is_empty() {
-            must(tree, &["checkout", "-q", "--detach", head])?;
+            onto(tree, &to, head)?;
             return Ok(Err(Stop::Coverage(coverage)));
         }
         // what the landing's first pass would refuse once on `staging`, held back (468 T13)
@@ -406,7 +438,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
             if let Some(f) = held::without(tree, &tip, &merged, &held_back, &subject)? {
                 f
             } else {
-                must(tree, &["checkout", "-q", "--detach", head])?;
+                onto(tree, &merged, head)?;
                 return Ok(Ok(Done {
                     from: first,
                     to: tip,
@@ -435,8 +467,9 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                 } else {
                     held::kept(tree, head, &merged, &to, &own)?
                 };
+                // left where a commit made under the filing stands, which [`filing`] says (477 T105)
                 let at = if held_back.is_empty() { &to } else { head };
-                must(tree, &["checkout", "-q", "--detach", at])?;
+                onto(tree, &merged, at)?;
                 return Ok(Ok(Done {
                     from: first,
                     to,
@@ -447,7 +480,13 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                 }));
             }
             Swap::Lost(stands) => {
-                must(tree, &["checkout", "-q", "--detach", head])?;
+                // a commit made under the filing is never merged over by the next try (477 T105)
+                if let Some(note) = onto(tree, &merged, head)? {
+                    return Err(format!(
+                        "the swap of {STAGING} was lost and {}",
+                        note.trim_start_matches("file-staged: ").trim_end()
+                    ));
+                }
                 tip = stands;
             }
         }
@@ -545,16 +584,19 @@ fn filing(
     }
     let (done, note) = if left.is_empty() {
         let done = filed(tree, &head, between)?;
-        // where something was held, the clone to its own commit merged with the tip (477 T41)
-        if let Some(at) = done
-            .as_ref()
-            .ok()
-            .filter(|d| !d.held.is_empty())
-            .and_then(|d| d.clone_at.as_ref())
-        {
-            must(tree, &["checkout", "-q", "--detach", at])?;
-        }
-        (done, None)
+        // where something was held, the clone to its own commit merged with the tip (477 T41); a commit made in it under the
+        // filing left where it stands and said (477 T105)
+        let placed = done.as_ref().ok().and_then(|d| {
+            d.clone_at
+                .as_ref()
+                .map(|at| (at.clone(), d.held.is_empty()))
+        });
+        let note = match placed {
+            Some((at, true)) => under(tree, &at, &at)?,
+            Some((at, false)) => onto(tree, &head, &at)?,
+            None => None,
+        };
+        (done, note)
     } else {
         filed_aside(tree, &head, between)?
     };
@@ -567,11 +609,12 @@ fn filing(
                 short(&d.from),
                 short(&d.to),
                 d.how,
-                match (d.held.is_empty(), note.is_some()) {
-                    (false, false) => "the clone at its own commit merged with that tip, which keeps what was held",
-                    (false, true) => "the clone at its own commit, which keeps what was held",
-                    (true, true) => "the clone at its commit below it",
-                    (true, false) => "the clone stands at it",
+                match (d.held.is_empty(), note.as_deref().map(|n| n.contains(UNDER))) {
+                    (_, Some(true)) => "the clone left where it stands, said below",
+                    (false, None) => "the clone at its own commit merged with that tip, which keeps what was held",
+                    (false, Some(false)) => "the clone at its own commit, which keeps what was held",
+                    (true, Some(false)) => "the clone at its commit below it",
+                    (true, None) => "the clone stands at it",
                 },
                 d.held_said(),
                 note.unwrap_or_default(),
