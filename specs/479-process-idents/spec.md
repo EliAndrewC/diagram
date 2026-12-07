@@ -70,11 +70,14 @@ words alone is the plan's to settle, the simpler route first.
   refused". The GM: "make sure that literally everything that is captured in them has been translated into one of these process
   decisions or something equivalent". Where the refusal fires (when a note is written, or when the ledger is checked) is the plan's.
 
-- **FR-004 The UNCOVERED count is a ratchet.** The proposal: "the UNCOVERED count a ratchet that only falls". **Named exception, for
-  spec-fidelity to rule on:** the GM's notes keep arriving, and a new note's items begin UNCOVERED (FR-002), so a count that only
-  falls would refuse every new note. Neither he nor the proposal says how the two meet; the spec does not settle it as his. The
-  plan names its reading (for one, a new item entering UNCOVERED raises the baseline, while marking an existing item back to
-  UNCOVERED is refused) as the session's choice.
+- **FR-004 The ratchet is on items, not on a bare count.** The proposal: "the UNCOVERED count a ratchet that only falls". The GM's
+  notes keep arriving, and a new note's items begin UNCOVERED (FR-002), so a bare count that only falls would refuse every new
+  note; neither he nor the proposal says how the two meet. The session's ruling (2026-12-07), not his: an item, once it has an id,
+  may move from UNCOVERED to COVERED or DECLINED, but never back to UNCOVERED without a recorded reason; the UNCOVERED count of the
+  items that existed at the last baseline only falls; a new note's items enter UNCOVERED and are added to the baseline as they are
+  given ids. So the count may rise only by new notes, never by an item losing its coverage. **Named exceptions, for spec-fidelity
+  to rule on:** the ratchet is read per item rather than as the proposal's bare count, and an item returns to UNCOVERED when a
+  reason is recorded. Where that reason is recorded is the plan's.
 
 - **FR-005 The adversarial coverage check.** The GM: "some informal adversarial sub-agent review process that goes back later and
   then looks at the original process reviewer notes, and then for each annotation, checks and sees whether or not it seems like we
@@ -119,11 +122,22 @@ words alone is the plan's to settle, the simpler route first.
   checks: every cited ident exists; every setting cites an ident or says GUESS; a plain number in code matches its ident's current
   value; a due trigger shows as owed (FR-011). The GM: "allows the tooling itself to do static checks of the code to make sure that
   things are doing that or that things are up to date". The session's: the claims machinery (grammar, units, triage, impl-drift) is
-  reused for a process claim, which he endorsed ("I do like your idea for reusing the existing machinery"). **Named exceptions, for
-  spec-fidelity to rule on:** (a) existing tooling code that cites nothing sits in a baseline that only shrinks, after
-  `dev/gm-attribution-baseline.jsonl`'s pattern (the session's), so the check binds new and changed code only; (b) only a choice
-  with a number, a ruling or a real alternative behind it cites (the session's), so a line with no decision behind it is not owed a
-  citation.
+  reused for a process claim. The session's 2026-12-06 answer also held that existing code sits in a baseline that only shrinks,
+  after `dev/gm-attribution-baseline.jsonl`'s pattern, and that only a choice with a number, a ruling or a real alternative behind
+  it cites; the GM answered it, 2026-12-07, "I do like your idea for reusing the existing machinery".
+
+  (a) **The baseline for existing code.** Existing tooling code that cites nothing sits in a baseline that only shrinks, so the
+  check binds new and changed code only. This rests on the request, not on the session alone: the proposal he approved names "the
+  ratchet baseline for existing code", and the GM, 2026-12-07, asked whether the first step is "taking this basic idea, which, as
+  you say, we implement as a ratchet", after answering the session's baseline "I do like your idea for reusing the existing
+  machinery".
+
+  (b) **Only a decision cites.** Only a choice with a number, a ruling or a real alternative behind it cites, so a line with no
+  decision behind it is not owed a citation. The session's reading of his approval of its proposals: the GM, 2026-12-07, "I do
+  like your idea for reusing the existing machinery" (answering the session's 2026-12-06 answer, which holds this line) and "Yes,
+  that seems like the right granularity to me" (answering its 2026-12-07 answer, one ident per decision, not per setting).
+  **Named exception, for spec-fidelity to rule on:** whether those words approve this line, given that he endorsed the session's
+  particulars in direction only (Requirements, above).
 
 - **FR-013 The project-guidelines rule, and checklists.** The proposal: "the rule in the project guidelines so new tooling cites
   from day one". The GM: "this might be one of the first things that we need to add to the project guidelines, maybe"; and "each
@@ -170,7 +184,9 @@ research record or its claims: the claims machinery's code is reused, its record
 - **SC-001** (FR-001, FR-002, FR-003): every item of the process reviewer notes has an id and a status in the ledger; a note added
   without an id, or an item without a status, fails the completeness check.
 
-- **SC-002** (FR-004): a change that marks an existing item back to UNCOVERED without the exception the plan names fails the ratchet.
+- **SC-002** (FR-004): a change that marks an item with an id back to UNCOVERED without a recorded reason fails the ratchet; a
+  change that raises the UNCOVERED count of the items at the last baseline fails it; a new note whose items enter UNCOVERED with
+  their ids passes it.
 
 - **SC-003** (FR-005): the adversarial check, run as a wave over the COVERED items, records CAPTURED, PARTIAL or MISSED for each, and
   no landing waits on it.
@@ -187,5 +203,11 @@ research record or its claims: the claims machinery's code is reused, its record
 - **SC-007** (FR-014, FR-015): three meta-idents exist, each recorded as having no procedure yet, its trigger the first case.
 
 - **SC-008** (FR-016): no task of this feature lands before 477's tooling fixes have landed and the lane has drained.
+
+- **SC-009** (FR-006): phase 1 lands with its completeness check and its ratchet passing while items stand UNCOVERED; neither
+  check fails because an item with an id is UNCOVERED, so a later round of the audit changes statuses, not the checks.
+
+- **SC-010** (FR-017): no phase 2 task lands before phase 1's ledger and completeness check have landed, and no phase 3 task before
+  phase 2's checker has landed. Reading "in order" as a landing order is the session's choice.
 
 ## Review history
