@@ -242,10 +242,24 @@ fn add_section(plan: &str, tid: &str, section: &str) -> Insert {
             at: close.start(),
             text: body,
         },
+        // ONE blank line before it, the form the by-section merge (`land`'s `carry/sections.rs`, `append`) writes, so a filing that
+        // merge rebuilt and the filer's own text meet in a later merge as the same lines (477 T39: a second blank line before each
+        // section filed at the end conflicted on every carry of `staging` into the coordinator's tree)
         None => Insert {
             at: plan.len(),
-            text: format!("{}\n{body}", if plan.ends_with('\n') { "" } else { "\n" }),
+            text: format!("{}{body}", blank_before(plan)),
         },
+    }
+}
+
+/// What puts one blank line between `plan`'s end and a section after it: none on an empty plan or one already ending in a blank line.
+fn blank_before(plan: &str) -> &'static str {
+    if plan.is_empty() || plan.ends_with("\n\n") {
+        ""
+    } else if plan.ends_with('\n') {
+        "\n"
+    } else {
+        "\n\n"
     }
 }
 
