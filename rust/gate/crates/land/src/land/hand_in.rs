@@ -285,8 +285,17 @@ pub(super) fn base_of(cwd: &Path, var: Option<&str>) -> Result<Base, String> {
 /// The first pass at hand-in as the process asks it: a landing rooted at the builder's tree - never at `cwd`, since the registry
 /// finds the tree and `make builder-done` may be run from the clone - its tools where a landing's are.
 pub(super) fn first_pass(fix: Option<&Fix>, asked: &Asked) -> Vec<String> {
-    let land = Land::new(asked.tree, &super::scripts_of(asked.tree));
-    pass_with(&land, fix, asked)
+    pass_with(&land_for(asked), fix, asked)
+}
+
+/// The landing [`first_pass`] asks: a batch's fix-up by the batch tree's own tools ([`Land::own_tools`], 477 T85) - the lane's
+/// gate judges that tree by them, and the hand-in process's tools (`L7R_GATE_TREE`, the coordinator's) carry checks the batch was
+/// cut without; any other hand-in by the hand-in's.
+fn land_for(asked: &Asked) -> Land {
+    if asked.kind == repairs::FIXUP {
+        return Land::own_tools(asked.tree);
+    }
+    Land::new(asked.tree, &super::scripts_of(asked.tree))
 }
 
 /// T06's hand-in mode ([`Pass::HandIn`], D4) asked of `land` over the applied tree: each reason with its fixing command. A pass that

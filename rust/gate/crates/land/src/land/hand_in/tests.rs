@@ -33,6 +33,7 @@ mod record;
 mod since_base;
 mod staged;
 mod stray;
+mod tools;
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";

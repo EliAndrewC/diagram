@@ -188,7 +188,19 @@ pub struct Land {
     /// The message the hand-in's commit will carry, told to the gates as `l7r_gate_core::pending_message::VAR` (461 T194: a commit
     /// `Occasion:` line in `MSG` answers the review gate before the commit exists). Empty outside a hand-in's first pass.
     pending_message: RefCell<String>,
+    /// The variables no command it runs inherits ([`Land::own_tools`]); empty but there.
+    unset: &'static [&'static str],
 }
+
+/// The launcher's variables that send a call to another tree's tool build, never its own (477 T85): the shared build named fresh,
+/// develop's tools asked by a runner, the binary there is run stale, and none built.
+pub(crate) const TOOL_PINS: [&str; 5] = [
+    "L7R_GATE_FRESH",
+    "L7R_GATE_PRINT_FRESH",
+    "L7R_GATE_TOOLS",
+    "L7R_GATE_STALE_OK",
+    "L7R_GATE_NO_BUILD",
+];
 
 impl Land {
     /// The landing of `root`, its tools under `scripts`, as the process runs it.
@@ -229,6 +241,19 @@ impl Land {
             primary: std::cell::Cell::new(0),
             hand_in: RefCell::new(None),
             pending_message: RefCell::new(String::new()),
+            unset: &[],
+        }
+    }
+
+    /// THE TREE'S OWN TOOLS (477 T85): the landing of `tree` judged by `tree`'s own `scripts/` and its own tool build, none of
+    /// [`TOOL_PINS`] inherited by what it runs. A batch's fix-up's first pass runs here: the hand-in process is the coordinator's
+    /// (`L7R_GATE_TREE`, its launcher's `L7R_GATE_STALE_OK`), whose push table judged the batch by checks the batch does not carry -
+    /// lane-265's fix-up r324 was refused by develop's `check-measurement-doc`, 241 problems, a check ejected from that batch.
+    #[must_use]
+    pub fn own_tools(tree: &Path) -> Self {
+        Self {
+            unset: &TOOL_PINS,
+            ..Self::new(tree, &tree.join("scripts"))
         }
     }
 
@@ -265,6 +290,9 @@ impl Land {
     fn command(&self, cmd: &[&str]) -> Command {
         let mut c = Command::new(cmd[0]);
         c.args(&cmd[1..]).current_dir(&self.root);
+        for k in self.unset {
+            c.env_remove(k);
+        }
         for (k, v) in self.exported.borrow().iter() {
             c.env(k, v);
         }

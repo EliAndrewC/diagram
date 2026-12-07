@@ -59,11 +59,12 @@ pub(super) fn is(f: &Found) -> bool {
 /// THE FIRST PASS OF A COMMIT THE LANE MAKES ITSELF (468 T209): the lane's lint head start (the lane's `runner/run/fixup/head.rs`),
 /// its fixes uncommitted in `tree` over `base`, asked what step 4 asks of a fix-up's hand-in - the delta-wide part, `feature` the
 /// repair's filing feature, `message` the commit's - so that an engine crate's head start the pass asks nothing of is taken whole as
-/// the fix-up, as a builder's hand-in of the same fixes would be. Its tools are the tree's own (`scripts/`), as the lane's landing in
-/// that tree runs them. Each reason, as [`super::pass`] says it; none where it is clear.
+/// the fix-up, as a builder's hand-in of the same fixes would be. Its tools are the tree's own (`scripts/` and its own build, no
+/// tool pin inherited: [`Land::own_tools`], 477 T85), as the lane's landing in that tree runs them. Each reason, as [`super::pass`]
+/// says it; none where it is clear.
 #[must_use]
 pub fn lane_pass(tree: &std::path::Path, base: &str, feature: &str, message: &str) -> Vec<String> {
-    let land = Land::new(tree, &tree.join("scripts"));
+    let land = Land::own_tools(tree);
     pass(
         &land,
         &Asked {
