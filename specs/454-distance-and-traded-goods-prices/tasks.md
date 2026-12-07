@@ -51,6 +51,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: rendering
 - [ ] T18 research: a translation-check gloss unit's fingerprint omits the glosses' own words - translation.rs fingerprint() reads the note keyed "a term's gloss", which no note has, plus the page's blocks, so a gloss changed in a notes file (page unchanged) keeps an answered fingerprint and record-owed owes no translation-check:<q>#gloss for it (rust/gate/crates/owed/src/record/translation.rs, found by 454 T15)
       research: rendering
+- [ ] T19 454 T17's two new settings cite no process decision, so make quick's check-process-idents refuses batch lane-292 (attempt 1, ask:lane-292-record-gate): rust/gate/crates/archive/src/client.rs:25 WHOLE (Duration::from_secs(1_800)) and rust/gate/crates/archive/src/store.rs:19 POST_BUFFER (512 << 20) - tag each PROCESS: <IDENT>, GUESS or NONE
+      research: rendering
+- [ ] T20 the C8 brief: a page session answering the translation-check units 454 T15's fixed make translation-owed newly owes (the record gate of batch lane-292 names 4, first 0018#wuhurec-wanchun-5; T15's report names 0018#wuhurec-wanchun-5, 0093#netease-pingyao-yamen, 0357#canpan-bezaisen-booklet-4, 0357#kibe-1999-hagi-kaimai-unchin-5, 0358#matsuura-2010-qing-junk-shipping-3) at develop's content, as C7's brief (briefs/c7-check.md) is shaped, with a c8-checks.md stub; the ruling ask:lane-292-record-gate
+      research: rendering
 - [ ] GM review (make gm-reviewed F=454) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
