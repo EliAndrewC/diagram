@@ -1,0 +1,5 @@
+# 478-rust-port-remainder - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
+
+- [x] T04 [blocking] 449 closes owing its implementation check (feature 378): lane-254's land refused at its first pass (sync-with-main push-checks: 'a feature this push closes owes what closing owes'), 7 decisions of 449 owed - 0028, 0048, 0082, 0229 and 3 more (the refusal in /diagram/.git/l7r-lane/attempts/lane-254-1.log lists them) - each cited in the Research: claim of the code that decides it (then its impl-drift check) or recorded '- <id>: no code implements it - <why>; searched ...'; the whole lane is stopped on it, main unmoved since dd2ebaec16
+      research: rendering
+      verify: DONE. landed in batch 476:T14+476:T15+476:T16+477:T20+477:T21+477:T23+477:T25+477:T24+477:T27+477:T26+477:T28+477:T30+477:T29+477:T34+477:T33+478:T04: 478 T04: 449's owed implementation check discharged - 0082, 0101, 0118, 0227, 0229 cited by their deciding claims; 0028, 0048, 0217 no-code lines - landed by the lane, batch lane-255

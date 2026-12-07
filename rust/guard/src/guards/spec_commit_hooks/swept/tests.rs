@@ -197,7 +197,14 @@ fn a_write_outside_any_repository_or_into_its_git_directory_records_nothing() {
         "agent_type": "spec-amend", "agent_id": "s1", "cwd": at}),
     );
     assert!(got.is_empty());
+    // an edit naming the top of the repository itself is no file of it
+    let got = call(
+        json!({"tool_name": "Edit", "tool_input": {"file_path": at}, "agent_type": "spec-amend", "agent_id": "s1", "cwd": at}),
+    );
+    assert!(got.is_empty());
     assert!(!Path::new(at).join(".git/l7r-agent-edits.json").exists());
+    // the main session's call that neither adds nor commits is not read
+    assert!(main_runs("git status", at).is_empty());
     // a read tool records nothing
     let got = call(
         json!({"tool_name": "Read", "tool_input": {"file_path": format!("{at}/x")}, "agent_type": "spec-amend", "agent_id": "s1", "cwd": at}),

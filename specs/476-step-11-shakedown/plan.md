@@ -39,25 +39,9 @@ A revert, which gives the tools back their old-shape arms. There is no way back 
 <!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 <!-- plan-archive: T07 to T07 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 <!-- plan-archive: T12 to T12 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
-### T14 (step 11's unit R-H4, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H4).
-
-
-### T15 (step 11's unit R-H5, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H5).
-
-Notes (T01): A fourth file added by T01: `repo_safety_hooks.rs`, its message at line 161 naming CLAUDE.md "Session clones" - reword it to CLAUDE.md's "Worktrees" (463 T164's report), the wording only.
-
-
-### T16 (step 11's unit R-H6, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H6).
-
-Notes (T01): If this unit renames the `CLONE=` key `coordinator_hooks.rs` writes (its line 433), `.claude/agents/spec-cycle.md` changes to match (463 T171's report).
-
-
+<!-- plan-archive: T14 to T14 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T15 to T15 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T16 to T16 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T17 (step 11's unit R-H7, written by T01)
 
 The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H7).

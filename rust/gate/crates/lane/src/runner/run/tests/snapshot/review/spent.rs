@@ -164,7 +164,7 @@ fn a_spent_end_whose_carry_stops_names_the_kept_fix_up_on_its_repair_and_a_moote
     let owed = w.owed();
     let said = owed.iter().rev().find(|x| x.contains("repair r3")).unwrap();
     assert!(
-        said.contains(&unit) && said.contains("its builder not started"),
+        said.contains(unit) && said.contains("its builder not started"),
         "{owed:?}"
     );
     // held while open; mooted, the next snapshot forms
