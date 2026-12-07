@@ -59,17 +59,17 @@ row	05	11	ONE READING OF A SPEC'S VERDICT (feature 442): the review ga	scripts/g
 row	05	12	AN UNFINISHED CARRY-OVER LANDS NOTHING (feature 451 T292; 20	rust/gate/crates/land/src/land/unfinished.rs	UNFINISHED_CARRY_LANDS_NOTHING	T10	-
 row	05	13	THE ONE ROUTE TO LAND (feature 461 T29, plan D11 phase 4; FR	rust/gate/crates/land/src/land/route.rs	LANDING_ONLY_IN_LANE	T10	-
 row	05	14	THE THIN COORDINATOR, HELD BY A GUARD (feature 461 T129; the	rust/guard/src/guards/coordinator_hooks.rs	COORDINATOR_ONLY_ORCHESTRATES,WHO_MAY_WRITE_WHERE	T10,T06	WHO_MAY_WRITE_WHERE added by 481 T06 for T20 (f354)
-row	06	1	THE LANDING REFUSES AT ONCE WHAT ITS CLAIMS WAIT CANNOT CURE	rust/gate/crates/land/src/land/claims_wait.rs	CLAIMS_REFUSAL_ROUTED_EARLY,TARGET_TIME_RATCHETED,STALE_TERMS_SEARCHED	T12,T08,T07	-
+row	06	1	THE LANDING REFUSES AT ONCE WHAT ITS CLAIMS WAIT CANNOT CURE	rust/gate/crates/land/src/land/claims_wait.rs,rust/gate/crates/tree/src/measure/ratchet.rs,rust/gate/crates/record/src/record/stale_terms.rs	CLAIMS_REFUSAL_ROUTED_EARLY,TARGET_TIME_RATCHETED,STALE_TERMS_SEARCHED	T12,T08,T07	cite_in per ident, as T12 cited them (481 T24)
 row	06	2	A TRIAL RUNNING PUSHES UNREVIEWED (feature 438, the GM 2026-	scripts/gates/review-gate.sh	SPEC_REVIEWED_BEFORE_BUILD	T06	-
 row	06	3	RETIRED (feature 449 T223, T225: `make perf-ab` and `perf_ab	none	PERF_AB_QUICK_FIRST	T12	exception (a) marked RETIRED
 row	06	4	RETIRED (feature 449 T223): the push ran `make perf-review`,	none	PERF_CALL_COUNTS_GATED	T12	exception (a) marked RETIRED
-row	06	5	a paid CodeBuild run starts only when five conditions pass (	scripts/sync-with-main.sh	PAID_CI_RUN_CONDITIONS	T12	l7r/diagram/ci/ outside the roots; runs from sync-with-main.sh (D12)
+row	06	5	a paid CodeBuild run starts only when five conditions pass (	rust/gate/crates/ci/src/ci/gated.rs	PAID_CI_RUN_CONDITIONS	T12	l7r/diagram/ci/ gone; the conditions stand as the local gated route, cited where they are held (481 T24)
 row	06	6	the gate cannot finish below **100% coverage** (GM 2026-08-3	Makefile	COVERAGE_FLOOR_FULL	T12	the skill Makefile's done target, named first; also rust/gate/crates/tree/src/stamp.rs (GATE_RECIPE)
-row	06	7	a Python file past **1,000 raw lines** fails, on the gate AN	rust/gate/crates/checks/src/checks.rs	FILE_LINE_CAP	T12	test_file_scale.py gone; check file-scale runs from checks.rs (D12)
+row	06	7	a Python file past **1,000 raw lines** fails, on the gate AN	rust/gate/crates/checks/src/checks/file_scale.rs	FILE_LINE_CAP	T12	test_file_scale.py gone; cited in check file-scale's own module, not checks.rs, its dispatcher (481 T24)
 row	06	8	a function past **100 statements** (ruff's count, `PLR0915`)	none	PYTHON_FUNCTION_STATEMENT_CAP	T12	exception (a) retired in substance
 row	06	9	**no crate builds on the guard** (feature 451 T66, pinning T	rust/gate/crates/checks/src/checks/guard_deps.rs	GUARD_CRATE_NOT_DEPENDED_ON	T12	-
 row	06	10	**a new mechanism arrives with its audit entry** (feature 45	rust/gate/crates/checks/src/checks/audit_register.rs	MECHANISM_ARRIVES_WITH_AUDIT	T12	-
-row	06	11	**a modal whose research section moved underneath it does no	rust/gate/crates/owed/src/record/entry.rs	MODAL_ENTRY_DRIFT_CHECKED,RECORD_CHECKS_OWED_BY_WORDS	T12,T12	-
+row	06	11	**a modal whose research section moved underneath it does no	rust/gate/crates/owed/src/record/entry.rs,rust/gate/crates/owed/src/record/owed.rs	MODAL_ENTRY_DRIFT_CHECKED,RECORD_CHECKS_OWED_BY_WORDS	T12,T12	cite_in per ident, as T12 cited them (481 T24)
 row	06	12	**the code's research claims are checked against the researc	rust/gate/crates/claims/src/claims.rs	RESEARCH_CLAIMS_CHECKED	T12	-
 row	07	1	**a plan's decisions are reviewed before its tasks are ticke	rust/gate/crates/plan/src/plan.rs	PLAN_REVIEWED_BEFORE_TICK	T13	-
 row	07	2	**a task's approach is answered before its tick, and again a	rust/gate/crates/plan/src/plan/approach.rs	TASK_APPROACH_ANSWERED	T13	-
