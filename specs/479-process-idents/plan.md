@@ -183,38 +183,7 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 <!-- plan-archive: T04 to T04 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T05 to T05 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T06 to T06 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-### T09 (a self-assessment run's record and bundles: author first, measurer apart, assessor blind, disagreements as findings: spec FR-023, FR-024, FR-026, SC-016, SC-017, SC-019; plan D20)
-
-- **Approach**: three jobs. (1) The run's directory, `dev/process/<IDENT>/assessments/<YYYY-MM-DD>/` (`author.md`, `figures.md`, `assessor.md`, `findings.jsonl`), and `make self-assessment-start IDENT=`, which makes it and copies the checklist into `author.md` for the author to fill. (2) `make self-assessment-bundle IDENT= ROLE=measurer|assessor`: the measurer's bundle holds the ident's recorded measurement commands (`measurements.jsonl`) and each item's evidence requirement, never the current value or any verdict; the assessor's holds the checklist, the decision's directory but `assessments/`, and `figures.md`, never `author.md`, and is refused until `author.md` is committed and passes `make self-assessment-check`. (3) `make self-assessment-close IDENT=`: compares `author.md` and `assessor.md` item by item, each difference a `findings.jsonl` line, each open-question answer a proposed item line; refuses to close while an item stands NEEDS-MEASUREMENT, naming the measurer's next bundle. The code beside T08's tool.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the record and the bundles | fixtures: the assessor's bundle refused before `author.md` is committed and never holding its text; the measurer's holding no value; a differing item a finding; a NEEDS-MEASUREMENT holding the close | no engine output changes | none | - |
-
-### T09 Approach (checklist part A)
-
-1. **The goal, in the world.** The measuring and the judging are done by different hands, the judge never sees the author's answers, and where they differ it is written down.
-2. **The constraints.** FR-023, FR-024, FR-026, SC-016, SC-017, SC-019; D20.
-3. **Where each comes from.** G: the GM 2026-12-07 ("two DIFFERENT subagents: one which gathers the metrics and then a different one that makes the assessment"); the session's answers he approved (the author fills first, the reviewer re-judges blind).
-4. **Do they describe the world here?** Fixtures carry the test; no ident has a checklist yet.
-5. **The order.** After T08; before T10 and T13.
-6. **The exits.** Green: the crate's tests over the fixtures. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** A fixture run from start to close.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: new tooling (FR-023, FR-026).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-<!-- plan-archive: T10 to T10 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-<!-- plan-archive: T14 to T14 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-<!-- plan-archive: T15 to T15 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T09 to T09 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ## Review history
 
 - 2026-12-07, round 1: CHANGES REQUIRED, 6 items (session prose joins passage words; splits tied to recorded rulings; settings include Duration and knobs; search both forms, all files; settings count by exact command; new notes written in notes only), applied.
