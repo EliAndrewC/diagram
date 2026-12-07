@@ -538,3 +538,35 @@ fn the_command_line_seeds_and_names_its_usage() {
     let routed = crate::checks::process_self_assessment::cli(&args(&full));
     assert_eq!(routed.code, 1);
 }
+
+#[test]
+fn a_seed_whose_key_cannot_be_written_and_a_close_whose_record_cannot_be_written_are_refused() {
+    let root = measured("psa-seed-unwritable");
+    // the keys' directory stands as a file, so neither the key nor the seeded run is written
+    std::fs::create_dir_all(root.join(".git/l7r-seeds")).unwrap();
+    std::fs::write(root.join(".git/l7r-seeds/SOME_RULE"), "").unwrap();
+    let refused = seed(
+        &root,
+        "SOME_RULE",
+        "2026-12-07",
+        ITEM,
+        "longest wait",
+        "14 minutes",
+    )
+    .unwrap_err();
+    has(&refused, &format!("{SEEDED}/ cannot be written"));
+    assert!(!root.join(SEEDED).exists());
+    std::fs::remove_file(root.join(".git/l7r-seeds/SOME_RULE")).unwrap();
+    assessed(
+        &root,
+        &root.join("out"),
+        "NOT MET\n  short: 14 minutes passes ten",
+    );
+    // the outcomes' record stands as a directory, so the close writes no line
+    std::fs::create_dir_all(root.join(LOG)).unwrap();
+    let run = run_of(&root, "SOME_RULE", Some(SEEDED_DATE)).unwrap();
+    has(
+        &close(&root, "SOME_RULE", &run, "2026-12-09").unwrap_err(),
+        &format!("{LOG} cannot be written"),
+    );
+}

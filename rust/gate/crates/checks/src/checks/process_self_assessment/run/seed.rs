@@ -169,11 +169,37 @@ pub(super) fn seed(
             run.rel
         ));
     };
-    let parsed = read(&author);
+    let (measured, text) = plant(&run.rel, &author, &figures, item, figure, value)?;
+    let key = json!({"item": item, "figure": figure, "measured": measured, "planted": value, "expected": EXPECTED, "from": run.rel});
+    std::fs::create_dir_all(&dir)
+        .and_then(|()| std::fs::write(&key_at, format!("{key:#}\n")))
+        .and_then(|()| std::fs::create_dir_all(&to))
+        .and_then(|()| std::fs::write(to.join("author.md"), &author))
+        .and_then(|()| std::fs::write(to.join("figures.md"), text))
+        .map_err(|e| format!("{to_rel}/ cannot be written: {e}"))?;
+    Ok(format!(
+        "self-assessment-seed: {to_rel}/ - \"{item}\"'s figure {measured} planted as {value}, the key in {} (never in the \
+         run, so tell no assessor which run is seeded); commit the run, then make self-assessment-bundle IDENT={ident} \
+         ROLE=assessor DATE={name}, dispatch the {AGENT} on it, and make self-assessment-close IDENT={ident} DATE={name}\n",
+        key_at.display()
+    ))
+}
+
+/// The figure planted: `item`'s `figure:` line of `figures` set to `value` (and its quoted output with it), checked against
+/// the item's evidence requirement in `author`; the measured figure and the planted text, refused where the item names no such
+/// figure or the run measured none.
+fn plant(
+    rel: &str,
+    author: &str,
+    figures: &str,
+    item: &str,
+    figure: &str,
+    value: &str,
+) -> Result<(String, String), String> {
+    let parsed = read(author);
     let Some(found) = parsed.items.iter().find(|i| i.title == item) else {
         return Err(format!(
-            "{}/author.md holds no item \"{item}\" - ITEM= is an item's words as the checklist gives them",
-            run.rel
+            "{rel}/author.md holds no item \"{item}\" - ITEM= is an item's words as the checklist gives them"
         ));
     };
     let needs = found
@@ -205,11 +231,11 @@ pub(super) fn seed(
     };
     let [entry] = picked[..] else {
         return Err(if picked.is_empty() {
-            format!("{}/figures.md holds no figure for \"{item}\" - a seed plants a figure the measurer wrote", run.rel)
+            format!("{rel}/figures.md holds no figure for \"{item}\" - a seed plants a figure the measurer wrote")
         } else {
             format!(
                 "{}/figures.md holds {} figures for \"{item}\" naming \"{figure}\" - FIGURE= words that name one alone",
-                run.rel,
+                rel,
                 picked.len()
             )
         });
@@ -218,8 +244,7 @@ pub(super) fn seed(
         (entry.head + 1..entry.end).find(|n| lines[*n].trim_start().starts_with("figure:"))
     else {
         return Err(format!(
-            "{}/figures.md's entry for \"{item}\" holds no `figure:` line",
-            run.rel
+            "{rel}/figures.md's entry for \"{item}\" holds no `figure:` line"
         ));
     };
     let measured = lines[at]
@@ -229,8 +254,7 @@ pub(super) fn seed(
         .to_owned();
     if measured.starts_with("NOT MEASURED") {
         return Err(format!(
-            "\"{item}\" was NOT MEASURED in {}/figures.md - a seed plants into a measured figure",
-            run.rel
+            "\"{item}\" was NOT MEASURED in {rel}/figures.md - a seed plants into a measured figure"
         ));
     }
     if measured.eq_ignore_ascii_case(value.trim()) {
@@ -238,13 +262,13 @@ pub(super) fn seed(
             "VALUE={value} is the measured figure - a seed plants a value the item no longer meets"
         ));
     }
-    let indent = &lines[at][..lines[at].len() - lines[at].trim_start().len()];
+    let lead = &lines[at][..lines[at].len() - lines[at].trim_start().len()];
     let planted: Vec<String> = lines
         .iter()
         .enumerate()
         .map(|(n, l)| {
             if n == at {
-                format!("{indent}figure: {value}")
+                format!("{lead}figure: {value}")
             } else if n > entry.head && n < entry.end {
                 // the entry's quoted output says the planted value too, so the flaw is one figure, not a figure and its contradiction
                 l.replace(&measured, value)
@@ -257,19 +281,7 @@ pub(super) fn seed(
     if figures.ends_with('\n') {
         text.push('\n');
     }
-    let key = json!({"item": item, "figure": figure, "measured": measured, "planted": value, "expected": EXPECTED, "from": run.rel});
-    std::fs::create_dir_all(&dir)
-        .and_then(|()| std::fs::write(&key_at, format!("{key:#}\n")))
-        .and_then(|()| std::fs::create_dir_all(&to))
-        .and_then(|()| std::fs::write(to.join("author.md"), &author))
-        .and_then(|()| std::fs::write(to.join("figures.md"), text))
-        .map_err(|e| format!("{to_rel}/ cannot be written: {e}"))?;
-    Ok(format!(
-        "self-assessment-seed: {to_rel}/ - \"{item}\"'s figure {measured} planted as {value}, the key in {} (never in the \
-         run, so tell no assessor which run is seeded); commit the run, then make self-assessment-bundle IDENT={ident} \
-         ROLE=assessor DATE={name}, dispatch the {AGENT} on it, and make self-assessment-close IDENT={ident} DATE={name}\n",
-        key_at.display()
-    ))
+    Ok((measured, text))
 }
 
 /// The assessor's tier as its agent file states it, `<model> at <effort>`, else `unstated`.
@@ -343,7 +355,8 @@ pub(super) fn close(root: &Path, ident: &str, run: &Run, today: &str) -> Result<
     if !log.is_empty() && !log.ends_with('\n') {
         log.push('\n');
     }
-    log.push_str(&format!("{line}\n"));
+    log.push_str(&line.to_string());
+    log.push('\n');
     std::fs::create_dir_all(path.parent().unwrap_or(root))
         .and_then(|()| std::fs::write(&path, log))
         .map_err(|e| format!("{LOG} cannot be written: {e}"))?;

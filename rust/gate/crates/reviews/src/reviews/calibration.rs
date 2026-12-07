@@ -48,17 +48,13 @@ use crate::record::repo::universal;
 use crate::Reply;
 
 /// The fewest runs a reviewer is read on; under it the reading is "too few runs".
-/// PROCESS: REVIEWER_CALIBRATION
-pub const MIN_RUNS: usize = 20;
+pub const MIN_RUNS: usize = 20; // PROCESS: REVIEWER_CALIBRATION
 /// Too harsh above this share of its findings fixed with no visible change.
-/// PROCESS: REVIEWER_CALIBRATION
-pub const HARSH_WORDING: f64 = 0.25;
+pub const HARSH_WORDING: f64 = 0.25; // PROCESS: REVIEWER_CALIBRATION
 /// Too lenient above this pass rate, with at least `LENIENT_REGRESSIONS` regressions passed.
-/// PROCESS: REVIEWER_CALIBRATION
-pub const LENIENT_PASS: f64 = 0.9;
+pub const LENIENT_PASS: f64 = 0.9; // PROCESS: REVIEWER_CALIBRATION
 /// The regressions passed that make a high pass rate read as too lenient.
-/// PROCESS: REVIEWER_CALIBRATION
-pub const LENIENT_REGRESSIONS: usize = 1;
+pub const LENIENT_REGRESSIONS: usize = 1; // PROCESS: REVIEWER_CALIBRATION
 
 /// The words of an `acted on` that say a finding was fixed.
 static FIXED: LazyLock<Regex> = LazyLock::new(|| {
@@ -279,9 +275,8 @@ fn mark(feature: &str, line: &str, runs: &[Run], c: &mut Calibration) {
         .and_then(|(_, rest)| rest.split_whitespace().next())
         .unwrap_or_default();
     let own = format!("{} {id}", number(feature));
-    let target = match tag {
-        Ok(t) => t,
-        Err(_) => return c.unread.push(own),
+    let Ok(target) = tag else {
+        return c.unread.push(own);
     };
     let change = match &target {
         Target::Commit(sha) => sha.clone(),
