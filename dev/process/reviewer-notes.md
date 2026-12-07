@@ -14,6 +14,7 @@ The session had recorded, as decided under his standing pre-approval, that a bui
 own crates. He asked why; the decision had been made on the count of batch gates that failed, where the goal is task
 throughput; it was reversed the same night (`docs/process-decisions.md`, "Two tiers of checking", "REVERSED the same night").
 
+<!-- item: RN-001 -->
 <!-- SOURCE: GM NOTES -->
 
 > Okay, glad that that's already been fixed, but I guess at a high level, my question is how we can stop this general kind of wrong decision from being made in the future. This relates to a overall project goal that I have not quite figured out how to implement but which is something I want to try to achieve, or at least begin putting in place before we resume our port of the scripted map generation.
@@ -32,6 +33,7 @@ throughput; it was reversed the same night (`docs/process-decisions.md`, "Two ti
 
 ## His second message, the same evening (2026-11-26, about 01:00 UTC on the 27th)
 
+<!-- item: RN-002 -->
 <!-- SOURCE: GM NOTES -->
 
 > Okay, thanks. I will want some number breakdowns on the 21 tasks that have landed under 2 tiers. Before we move forward, but for now I will finish my thought.
@@ -54,6 +56,7 @@ Reading note (the session's, not his): in the second paragraph "because it was g
 "because it was NOT making good decisions" - dictation.
 
 ## What the session found when it looked for the earlier version (2026-11-27)
+<!-- item: RN-003 -->
 
 It is still in the code, switched off: the HOURLY STEP-BACK of feature 383 (`specs/383-tooling-caches-and-hourly-step-back/`),
 suspended by his words of 2026-10-21 - "let's suspend but not remove the hourly step-back arbitur for now" (405 amendment 4,
@@ -68,6 +71,7 @@ The session had answered his alarm at the second tier's 123 blocking minutes wit
 the window, `dev/measurements/2026-11-27/tree-idle/results.md`), a fix (451 T394) and a re-measurement target of "under 10%
 idle, a guess".
 
+<!-- item: RN-004 -->
 <!-- SOURCE: GM NOTES -->
 
 > Yeah, I feel like we can probably capture a lot of the work that we've done over the last few days as examples of things that our goal is that it should be able to know to look for these things and notice these things and suggest these kind of changes. I mean, really, I think at this point we have many dozens of tasks, and broadly speaking, probably at least 10 different, like, categories of interrogating our processes that I have directed over the last few days that might be good reference examples to include when we file the feature, because I think we probably, for each category of thing, want to make sure that it is something that we know to look for and know how to check for, and have a checklist-based procedure for ensuring that we are asking the right questions, and so on and so forth. I don't know if that's something that you can just what, but that probably is something that we will want to do relatively soon.
@@ -83,6 +87,7 @@ idle, a guess".
 He says of it: "What I am saying here needs to be the fundamental framing for this feature." It answers the session's proposal,
 after his second message, of "one stated number that every proposal is judged against".
 
+<!-- item: RN-005 -->
 <!-- SOURCE: GM NOTES -->
 
 > So you had mentioned that your thinking was that we needed to have a single metric that we were optimizing around. But I think that that is both dangerous and probably likely counterproductive. For example, most of what we have been doing over the last few days has been oriented around optimizing task throughput. And that's great because it is the thing that I have been most interested in for the last few days... and also because I trust myself to ask for and approve changes that I think are actually helping with the underlying productivity that I care about rather than with the metric. But consider that if we were literally focusing everything around optimizing task throughput, then we could literally double our task throughput by cutting the scope of each task in half. And we could do exactly the same amount of work with twice as many tasks. Which would not only fail to accomplish the kinds of real productivity that we actually care about in reality, it would actually decrease our productivity by literally doubling our tasking overhead by having us file and land twice as many tasks.
@@ -100,6 +105,7 @@ after his second message, of "one stated number that every proposal is judged ag
 He asks that it be added to these notes. It extends the fourth message's holistic assessment: token cost is one of the measures
 that assessment must weigh, with a breakdown by task, and the tooling it needs belongs to the process reviewer feature.
 
+<!-- item: RN-006 -->
 <!-- SOURCE: GM NOTES -->
 
 > Sure - something I didn't emphasize in my discussion of a process reviewer before but which is crucially important, is token cost.  That's just as important as task throughput, since over the course of a week, the real limit on throughput is often tokens.  So whatever metrics we gather must include token cost, such that our holistic assessment of whether things are getting better or worse includes the token costs of each task, ideally with some kind of breakdown.  that will probably require additional tooling improvements, which we can handle as part of that feature - please update our notes so far to include this message about it
@@ -114,6 +120,7 @@ many bytes of the plan builders read into context.
 
 ## His sixth message (2026-11-27, the afternoon after): the MACHINE's resources as metrics - CPU, memory, disk space, disk writes and the file-system journal
 
+<!-- item: RN-007 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, that sounds good. And then I guess we should probably also add on to our process reviewer something about how the metrics that it is monitoring to see how the system is doing should include things like CPU usage, disk space usage, memory usage, and also probably something disk writes, we have had periods of time in which the thing that is the bottleneck that we're in contention for is the file system journal. That's actually not something that I have made any attempt to optimize just yet, but literally might be something that I could imagine speeding things up if we made some tweaks. So it feels like a thing that we want to make sure that we are able to keep an eye on. So please add this message to our running list of my messages about the design of the process reviewer. So that this is something that we will take into account when we design and implement that. Thank you.
 <!-- END SOURCE -->
@@ -127,6 +134,7 @@ cache at 246.8 GB against 100 GB that day, filed as 451 T515); nothing records d
 
 ## His seventh message (2026-11-27, the afternoon after): every measurement says HOW MUCH WAS GOING ON - compare like with like
 
+<!-- item: RN-008 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, that sounds great. And yeah, good catch on the coverage in the builders, because that was not something that I realized had somehow slipped back in. I mean, I am obviously reading what you're sending to me, but there's a lot of stuff, and so I am liable to miss things. So I'm glad that that was caught rather than us redoing a costly mistake. I do look forward to seeing the final numbers after we are done putting everything together and I guess we should make sure when we're measuring performance that we are kind of like generally how much is going on at the time, you know, like we don't want to do anything silly like capture performance metrics when only one builder is running, and then capture performance metrics when four builders are running, and then compare them without noting how much was happening at the time, because that sort of thing could cause us to think that things are getting better or worse when actually all that's happening is that we are looking at the system when it is implementing different numbers of tasks. Of course, this is something that I would hope that a process reviewer would be smart enough to see, and indeed the entire purpose of having an intelligent process reviewer is to not fall into this kind of trap. But we still want to clear away as many pitfalls as we can think of in advance to minimize the chances of having the process reviewer step on those rakes, so to speak.
 <!-- END SOURCE -->
@@ -140,6 +148,7 @@ concurrency it was measured under, so two windows can be compared without it.
 
 ## His eighth message (2026-11-27, the afternoon after): METRICS THAT DO NOT MEASURE WHAT THEY SEEM TO - and checklists, proportionate, that are themselves measured
 
+<!-- item: RN-009 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, that all makes sense. And I guess thinking about our process reviewer, this is also a new category of thing that I want to make sure that our process reviewer is looking out for. Because even if we manage to avoid the Goodhart's Law trap of ruthlessly optimizing for some metrics which do not actually accomplish what we are trying to accomplish, Another pitfall with these kinds of metrics is that they may end up not actually measuring what it is that they intuitively seem like they would be reflecting. And when we are interrogating the results, then it will make sense from time to time to sanity check whether we are looking at what we think we are looking at.
 >
@@ -168,6 +177,7 @@ tooling fix, read the other way: a metric that does not move is evidence about t
 
 ## His ninth message (2026-11-27, the afternoon after): the reviewer TUNES ITS OWN DEPTH AND FREQUENCY - and a long run of constant tweaks is a red flag to escalate
 
+<!-- item: RN-010 -->
 <!-- SOURCE: GM NOTES -->
 > I haven't looked into what you're actually talking about when you mention the upfront bookkeeping problem again. But if you keep running into the same problem, then is that something where a process fix is reasonable? And also, it looks like this is an issue with the landing reviewer rather than the mechanical landing stuff. And I guess evaluating our subagent checks should also be a thing that our process reviewer is able to do. Again, not like every time or whatever. And I think that one of the toughest things is going to be to try to figure out how to get it to engage deeply enough to get real findings without having it scrutinize every little aspect of every task that we do in a way that would essentially double our work and token consumption and whatnot. which itself is something that the process reviewer should be able to self-evaluate about itself. You know, like, that is a tunable knob in terms of how often it fires and how often it goes deep on a task and how often it finds things that it should be able to adjust over time.
 >
@@ -186,6 +196,7 @@ at landing because nothing runs them where the work is written.
 
 ## His tenth message (2026-11-27, the afternoon after): the SIZE LIMITS as tunable knobs - files, functions, documents - reviewed eventually, without rethinking everything every time
 
+<!-- item: RN-011 -->
 <!-- SOURCE: GM NOTES -->
 > Speaking of token efficiency, a good example of a tunable threshold, or actually I guess it's a set of tunable thresholds that I picked somewhat arbitrarily a long time ago and then have not really ever tried to measure or evaluate or compare to best practices: limits on file sizes, and I guess also function lengths, although I think the limits on function lengths have perhaps gone away after we ported from Python to Rust, and maybe should come back, or maybe has not been an issue in the new code. But we have a limit to how large our documentation files can be before they have to be split. And we also have a similar limit on how large source code files can be before they have to be split. And I definitely never tried to figure out what optimal sizes were there. I just saw that things being many thousands of lines of code was a problem, and that Claude.md files and other documentation files being very large was a problem, and so I did something about it by having our tooling enforce file size limits, but that's exactly the kind of thing that probably deserves some eventual review, some eventual informal research about best practices, and then if we make some tweaks, then the kinds of measurements that we are now capturing should be able to give us some insight into whether those tweaks appear to actually matter in a meaningful way or not. And of course, the way in which we are enforcing those limits might also be worth a look, because, for example, I think that for source code we check lines of code, and for documentation files like aclaude.md we enforce a file size limit, and for all I know file size is just the correct one to use everywhere rather than lines of code. But again, that wasn't something that I put a lot of thought into. I just addressed a problem, but now that we are trying to think these things through in a more rigorous way, these are the kinds of questions where I want to make sure our process reviewer does not end up rethinking our entire project structure from first principles every time it looks at anything... but I also don't want it to just miss these kinds of tunable knobs that have a real impact on the time and tokens that our tasks can take. So go ahead and record this message as well alongside the others for when we pick that up. And I will continue to leave these kinds of musings as we go for when we try to design this, which I must say seems very daunting, but I still ultimately look forward to giving it a try, you know?
 <!-- END SOURCE -->
@@ -200,6 +211,7 @@ for research prose), as the GM supposed.
 
 ## His eleventh message (2026-11-27, the afternoon after): INFORMAL RESEARCH on best practice before a tweak - structured, recorded where it is found again, never the formal record's rigor
 
+<!-- item: RN-012 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, so looking a little bit more at these numbers, I believe that we already might have some tooling in place that urges us to batch our commands in order to limit the number of turns that we do, which itself limits the amount of like thinking and stuff that we end up doing and whatnot. That is an example of the kind of thing that our process reviewer should be evaluating and measuring the effects of, and possibly even tweaking, or maybe not tweaking because it seems like it's fine. But I guess something that we would want the process reviewer to do as part of making these changes in a way that is probably integrated into its checklists is doing informal research on best practices. As we've discussed when planning the orchestrator system, we ourselves have been converging on a lot of best practices that already existed, and our implementation of the orchestrator pattern is mostly us combining our project's structure that we developed independently with the lessons learned from the rest of the internet, using the same tools and trying to accomplish the same kinds of tasks. which is great. And I think that it would be a mistake if our process reviewer were to do a whole bunch of exhaustive research every time it considered tweaking a setting. On the other hand, it would be just as bad if it tried to discover everything from first principles itself, rather than going out and looking up the current state of the art and the existing best practices and guidelines and recommendations made by others about this kind of thing.
 >
@@ -216,6 +228,7 @@ which process questions were researched when, which is what he asks for.
 
 ## His twelfth message (2026-11-27, the afternoon after): REVIEW ROUNDS AND THE ARBITER as tunable process; each review leaves a RECORD found again; attribution across many changes; checklists that prompt the step back
 
+<!-- item: RN-013 -->
 <!-- SOURCE: GM NOTES -->
 > Other examples of things that I would want the process reviewer to be able to take a look at and to perhaps periodically inspect and be able to measure and evaluate when it made sense to do so, which I bring up because I just saw a reference to it in this very session in the message that you sent right before my previous message: our way of handling review rounds and an arbiter. we kind of arrived at that through trial and error based on when I noticed things going haywire. And that resulting in me doing things like adding an arbiter and limiting the number of rounds. But those kinds of decisions, which include things like what the number of rounds even is, are things that probably should be looked at, because I can imagine a different number of rounds being optimal, or the job of the arbiter needing to shift, or who performs the edits, where there's a lot of options where the original writer could be the one to perform the edits, or it could make sense for the reviewer to perform the edits, or it could make the most sense for the arbiter to perform the edits, or some combination. You know, I've been through this at work, and we actually bounced through multiple different implementations of the same thing for a different type of subagent review and editing process. And that has been very instructive. And so I have some expectations about which of these options is likely to be best, but it does occur to me that I have not really backported most of that into this project. And I expect that that is something that it will make sense for the process reviewer to look at.
 >
@@ -234,6 +247,7 @@ reviewer only judging.
 
 ## His thirteenth message (2026-11-27, the afternoon after): a LABEL for each process decision, named where it applies, its record in one place
 
+<!-- item: RN-014 -->
 <!-- SOURCE: GM NOTES -->
 > One thing that probably is worth adapting from our formal research is the convention of having our processes or decisions or names or, you know, just like anything that has an associated research record be labeled or ID'd or whatever, such that in the code itself, you know, we don't want to repeat all of the information, but, you know, If we have a name or ident or label for the review round limits, you know, like maybe it's literally just `REVIEW_ROUNDS_LIMIT` then that string could show up in the comments of the code or CLAUDE.md files or wherever it is that it gets mentioned, and then that is the way in which, when we are reviewing things, we find the previous decisions and measurements and informal research into best practices and what have you. I mean, otherwise we might end up just re-explaining everything in a bunch of places, which violates the dry principle and means that we don't have a single source of truth and all of that, whereas having this kind of label that has an implicit meaning that tells us where it is that we can look to find that information in its one canonical source of truth that is able to be kept up to date because it follows the dry principle, then that is probably a good thing to do. So please add this to the process reviewer notes. Thank you.
 <!-- END SOURCE -->
@@ -247,6 +261,7 @@ he describes.
 
 ## His fourteenth message (2026-11-27, the afternoon after): HOW OFTEN TO COMPILE AND TEST - turns cost time and tokens, but the naive cut makes things worse; a change judged on every metric, at once and days and weeks later, automatically
 
+<!-- item: RN-015 -->
 <!-- SOURCE: GM NOTES -->
 > Now getting back to the actual numbers, We ran the unit tests 19 times and we ran the compiler 40 times. This is for a task which had 369 new lines of code and an associated 831 new lines of unit tests. So just doing some quick math on that, We're looking at about 1,200 lines of code. And so just doing a bit of rounding, that means that we were running the unit tests once for about every 60 lines of code that we wrote, and we were running the compiler about once per every 30 lines of code that we wrote.
 >
@@ -262,6 +277,7 @@ and `last-audited` are its nearest piece.
 
 ## His fifteenth message (2026-11-27, the afternoon after): TOKENS, never dollars - and a model switch must not read as a process change
 
+<!-- item: RN-016 -->
 <!-- SOURCE: GM NOTES -->
 > Great. Quick question about tokens. First, we are storing token usage rather than dollar usage, right? Because I don't want to have to go back when prices change to grab historical token prices in order to do apples-to-apples comparisons over time. Second, I know that some models have different token costs in terms of like against your weekly usage. You know, like sometimes I use Fable and sometimes I use Opus, and I think Fable has like a 2 times or a 2.5 times token cost, but I wouldn't want that to throw off our numbers, you know? Like if I switch to Fable for a day and then switch back because I have a Fable reset, and so I want my usage to be all Fable so that I can reset it back down and reclaim that usage within my weekly window, then I really don't want that to make it look like everything was twice as expensive that day in terms of tokens in a way that throws off our metrics. Do you think this will be a problem that will require some adjustments to our tooling? Do you think it's something that we should add to our notes for the process reviewer? Or is this actually just fine and it always automatically works the way I would expect and I don't even need to worry about it?
 <!-- END SOURCE -->
@@ -277,6 +293,7 @@ by model in `make task-time`.
 
 ## His sixteenth message (2026-11-27, the afternoon after): THE NUMBER OF BUILDERS - a knob the reviewer watches, but settled sooner, in feature 461
 
+<!-- item: RN-017 -->
 <!-- SOURCE: GM NOTES -->
 > Yeah, what did our measurements show about the number of builders? Like, is it correct for it to be 4 on this host? I know we tried 3 and then said we'd move to 4 if 3 seemed to have slack, and I don't know where we actually settled on that, but I guess that's the kind of thing that should be handled by the process reviewer in the long run, right?
 >
@@ -291,6 +308,7 @@ task to measure three against four over like windows once the lane runs, and set
 
 ## His seventeenth message (2026-11-27, the afternoon after): A FEATURE'S RECORDS OUTGROWING A SESSION'S CONTEXT - split them, and warn the sessions that come back
 
+<!-- item: RN-018 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, that sounds good. And yeah, it sounds like we should both make sure that this general kind of thing is something that our process reviewer knows to look at and also that we address it soon. And while I don't usually put that much effort into going back and cleaning up old features that have already closed, this might end up being a case where we need to do something like that, because we landed so many hundreds of tasks as a result of this feature that it is not unlikely that future sessions will come back and look at what we did. And if they end up naively just opening these very large files and then blowing through their own context windows, then that is the kind of thing that is likely to ruin a future session's efficiency. So I wonder if we should preemptively do some things like mechanically split up the large files into smaller files that exist in notes explaining what we did and why, and cautioning future sessions that look here to be careful to avoid like wrecking their context usage, because even doing something like grepping for what you need could turn up just so much context that I actually wonder if this might be a key part of why so many of our builders were hitting their 300 K token context window size, you know?
 <!-- END SOURCE -->
@@ -304,6 +322,7 @@ what a read costs over the turns that follow it (it is re-read from cache every 
 
 ## His eighteenth message (2026-11-27, the afternoon after): IF THE COST WAS THERE DESPITE HIS ASKING, THE MEASURING WAS DEFICIENT
 
+<!-- item: RN-019 -->
 <!-- SOURCE: GM NOTES -->
 > Okay.  And I mean, I did ask about this a few times just to sanity check things, and so I know that we're definitely not just loading a full megabyte of context into everything that we're doing, because that would have been immediately obvious. But this does make me wonder whether our token usage this week has been just massively higher as a result of working off of the same feature. And I think that an important thing that we want to achieve with our process reviewer is that, you know, I did ask about this a few times, and if it turns out that this was true in spite of me asking about it, then that really implies some serious deficiencies in how we conduct our measurements and what we think to look at, that our process reviewer absolutely needs to be smart enough and to be well equipped to handle in order to ensure that this kind of thing doesn't happen again.
 <!-- END SOURCE -->
@@ -318,6 +337,7 @@ for both (461 T01's figures are the before).
 
 ## His nineteenth message (2026-11-27, the afternoon after): FROM NOTICING TO REMEDY - the reviewer weighs the possible changes, picks one, and checks it afterwards
 
+<!-- item: RN-020 -->
 <!-- SOURCE: GM NOTES -->
 > This is also something where I would hope that the process reviewer would be able to not only notice when something like this is happening, but then have some kind of command the sorts of changes that it might make sense to make. So for example, it might just be simplest to always close out a feature after a certain number of tasks. Or maybe we should just start enforcing file size limits on our spec kit files the way we do for other things. Or maybe it would have made sense to update our tooling so that the files that get mechanically parsed still get split up into subfiles within directories, in order to ensure that we don't accidentally consume too many tokens on something that is ordinarily cheap. Or maybe there are some safety hooks that could have been implemented that would have made sense. I don't really know. But these are the kinds of changes that if we have a sensible process reviewer that is able to not only diagnose this sort of thing after noticing it, but then also able to think through different possible approaches and then settle on one and then check its work after the fact to make sure that whatever it has done is achieving what we want and not coming along with other costs, then that will be a very positive sign that we have a process reviewer that is functioning properly and doing a good job. So this is probably also a good message to append to that growing list for when we eventually start that. Thank you.
 <!-- END SOURCE -->
@@ -328,6 +348,7 @@ within directories; a guard against a whole read of a large record.
 
 ## His twentieth message (2026-11-28): THE LANE'S EJECTIONS AND STALLS - work thrown back is the reviewer's to watch
 
+<!-- item: RN-021 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, and FWIW this should probably also be the kind of thing the process reviewer eventually looks at as well, so please add a note to our running list of things for that feature for when we eventually start it.
 <!-- END SOURCE -->
@@ -348,6 +369,7 @@ moving - each weighed with how much was going on (his seventh message), none a t
 
 ## His twenty-first message (2026-11-28): A LANDING'S TIME CREPT UP AND NOTHING NOTICED - the reviewer watches it
 
+<!-- item: RN-022 -->
 <!-- SOURCE: GM NOTES -->
 > I don't care whether this is on main so long as it is in use by this session. And as for the landing time, you're telling me that it takes between 8 and 36 minutes to do a landing?! That seems insanely long. Where does that time go? This feels like one of the things that we are in the process of building a process reviewer to address, because I stopped paying attention to the landing time for like a day or two, and then it went from taking a few minutes to taking over half an hour without you noticing or escalating it to me or doing anything about it. Unless I'm misunderstanding something.
 <!-- END SOURCE -->
@@ -367,6 +389,7 @@ with how much was going on (his seventh message), raised when it climbs - and a 
 
 ## His twenty-second message (2026-11-28, in two parts): THE REVIEWER FINDS THE CURRENT BOTTLENECK - noticing without being hostage to the metric
 
+<!-- item: RN-023 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, sounds good. I will leave it to you to do this stuff in the correct order, and then I'll check in again in a little while to see how it's going. I would say that a general note for the process reviewer that is worth adding, which I think is something that we have talked about generally, but I want to make sure that it is an explicit is that to a large extent the goal of the process reviewer is to identify whatever the current bottleneck in the system is. And then from there, it should be able to identify whether or not that bottleneck is unavoidable, or if there are changes that we could make that would alleviate the bottleneck.
 >
@@ -375,6 +398,7 @@ with how much was going on (his seventh message), raised when it climbs - and a 
 
 (He wrote that the message was cut off, and finished the thought in the next.)
 
+<!-- item: RN-024 -->
 <!-- SOURCE: GM NOTES -->
 > ...query all landings over some period of time in order to look at the change and whether or not it is a problem, but that should be something that the process reviewer should be able to cheaply do and should do in some kind of periodic way. because the two problems that we have seen that we need to make sure the process reviewer avoids are, firstly, just not noticing this kind of thing, and secondarily, being so aggressive about keeping it under control that the work to prevent very small and acceptable increases in things like unit test time end up themselves being the thing that causes everything to take a lot longer than it should. I have seen both of those things happen, and I think we can have some kind of periodic review process that avoids both of them. If we can put together a sensible set of checklists and guardrails and metrics which give us the information that we need without being hostage to the metrics in a Goodhart's Law kind of way, or just failing to notice them when things suddenly get a lot worse in a way that something becomes a bottleneck. So that previous message combined with this one should probably be a note for the process reviewer, work added to the others for when we begin that, which I'm hoping will be later today. hoping that we do not actually have 10 more hours of work on the orchestrator, and that estimate was only because of the inefficiencies that we are now addressing as a high priority.
 <!-- END SOURCE -->
@@ -392,6 +416,7 @@ change would relieve it.
 
 ## His twenty-third message (2026-11-28): TWO THINGS SENSIBLE ALONE, NONSENSICAL TOGETHER - a category for the reviewer
 
+<!-- item: RN-025 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, so why do we have a 45-second timeout on the hooks? I mean, it seems like we should either have a really short timeout if we're not going to bother to wait for compilation to complete, or we should have a longer timeout so that the compilation can complete. Waiting 45 seconds for a 63-second compilation seems like the worst of both worlds to me. This is also a good example of something that I would hope that a process reviewer might flag once we have one, for what it's worth. Because this is arguably its own category of thing. It is not inherently a problem if a hook takes 63 seconds to compile, if that compilation is not something we do very often, and it is not necessarily a problem if we have a 45-second timeout on hooks if that is the amount of time that we need, but I guess something for a process reviewer to think about is whether two individual things that both might arguably make sense on their own could be nonsensical when considered together. which I believe is what happened in this case, unless I'm missing something.
 <!-- END SOURCE -->
@@ -407,6 +432,7 @@ message) - checked together.
 
 ## His twenty-fourth message (2026-11-28): THE BATCH RULE, AND LANDING FOREVER - for the reviewer's periodic look
 
+<!-- item: RN-026 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, yeah, that sounds good. And this is exactly the kind of thing that a process reviewer should be able to periodically look at and see whether it's an issue. In this case, the only thing that I expect we should keep an eye on is that if we are working on fixing the set of all things that were completed since the last time we did a landing, then we probably want to iterate on fixing one set of things at a time. Such that if we have other tasks completed while we are iterating on fixing the set of things to land which we already began, then we probably want to complete those before pulling in the next thing. because otherwise we could end up in a state where we are just landing forever. Because the rate at which we are fixing things is slower than the rate at which tasks are being completed. But I don't think that that is the same as needing to enforce a maximum size, because that's more about not in more things mid-landing.
 <!-- END SOURCE -->
@@ -419,6 +445,7 @@ slower than completions); and a rule built as the opposite of the one agreed, th
 
 ## His twenty-fifth message (2026-11-28): A DECISION THAT METRICS CAN MEASURE BUT THAT IS NOT A METRIC - the builders' base
 
+<!-- item: RN-027 -->
 <!-- SOURCE: GM NOTES -->
 > Actually, I do have one more process question, which I have just realized relates to this. What exactly are our builder work trees branching off of? Are they branching off of main, or are they branching off of the staging branch, which we will eventually call develop, but which currently I think is just named for the Claude Code session that we are in? because that affects how much it even matters that the landing takes a while to land on main. And I can see arguments for and against branching off of main, which I imagine is probably the best practice, and that's why we are probably doing it, but this is the kind of thing that I didn't want happen without us thinking about whether we are following the idiomatic best practices and choosing something deliberately. And this is the kind of decision that is able to be measured by metrics, but which itself is not an actual metric itself. And therefore, I would still want the process reviewer to be able to review and consider and maybe even tweak and measure if we ever found ourselves in a situation where that made sense.
 <!-- END SOURCE -->
@@ -431,6 +458,7 @@ of; the reviewer keeps a list of them, each with the measures that would show it
 
 ## His twenty-sixth message (2026-11-28): PROMISES CHECKED FOR TOOLING, and the rejection rate as a measure with no target
 
+<!-- item: RN-028 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, so we already have an escalation check that runs on your words to me to make sure that you're not doing things like asking me questions that I should not be asked. So could we update that hook to also account for this case as well, where basically any time that you say that you will do something in the future, then we ask whether or not that deserves a tooling change? because this has been such a consistent issue that I feel like we need to do something, and I am a bit concerned that this will result in us filing many, many unnecessary tooling changes, because I don't want literally every request that I make of you that results in you doing something to come with an associated tooling change. But on the other hand, if you need me to catch this kind of thing myself, then I'm going to keep missing things because I can't catch this every time. So what do you think? I mean, I guess to some extent this is what the review process is for, and I think it is already the case, if I'm not mistaken, that the process by which we review tasks and features is supposed to not only review them for fidelity, but also sanity check whether they should exist in the first place. So hopefully that would at least partially address this shortcoming. Though it would still be bad if we were filing a whole lot of tasks that we were throwing out, which, come to think of it, is an example of something that the process reviewer should probably be monitoring. Like, weirdly, I would consider it a problem if no task was ever rejected and the rejection rate for all features and tasks by the reviewers was literally 0%, because it seems unlikely that everything that we ever work will not turn out to be unnecessary on further reflection or obviated by events or whatever. But on the other hand, if the percentage gets large, then that is also troubling and implies a process issue. to be honest, I'm not really sure what percentage would be large enough to constitute a problem in terms of where that threshold should be, but presumably those are the kinds of things that other measurements could help us holistically assess. And then, of course, once we have a process reviewer, then these kinds of things that I would want this new hook to ensure we actually do right, rather than just trying to have you remember, would be measurable and would, when implemented, suggest their own way of assessing in the hours, days, and weeks following their implementation. So that would probably help as well. What do you think?
 <!-- END SOURCE -->
@@ -443,6 +471,7 @@ the hours, days and weeks after it landed.
 
 ## His twenty-seventh message (2026-11-28): THE REVIEWER PROPOSES ITS OWN HOOKS - and a reversal rate by KIND of intervention
 
+<!-- item: RN-029 -->
 <!-- SOURCE: GM NOTES -->
 > More generally, I wonder if the process reviewer could eventually itself spot the need for these kinds of additional hooks and then propose implementing new ones with those same guardrails and measurements and sanity checking and post hoc evaluation to see whether they are doing their job or causing more problems than they solve, etc. Along those lines, I suppose that what I said before about tasks and features having a 0% rejection rate indicating a problem probably also applies to this kind of thing as well. Like, when the process reviewer makes a process change of any kind, then if we literally never reversed anything that we did, such that we had a 100% success rate and a 0% incidence of looking back hours, days, or weeks later, and then seeing that on balance we should get rid of something that we added, then that's probably a problem, because it probably means that we're being too conservative in what we choose to add. On the other hand, I'm sure that there is a percentage that would be too high. Though I am uncertain what that threshold should actually look like, which seems like something that our other measurements could help us holistically assess. And then in addition to tracking our overall post hoc rejection rate, it is probably worth categorizing the different kinds of interventions that we do, and then seeing what the rejection rate is for each of them. So for example, modifications to checklists would be a very simple alteration and its own category of process tweak. Changing a threshold or tuning a number would be another. Implementing an entirely new hook for sessions to ensure that your messages to me do not contain any rakes or flaws, are their own separate type. And then, of course, larger changes to the way that we do merge queuing and such are also their own type. I mean, I don't know exactly how we want to break down the categories, but I could imagine a situation in which we have an acceptable rate which is higher than 0% but not troublingly high for one category of intervention, and a completely unacceptable rate in a different category where it's 80% of the time things get reversed, and then a third category in which nothing ever gets overturned because all of our interventions are good, which speaks well for those specific interventions but also possibly suggests that we are under attempting on that type of intervention, and it suggests that there is perhaps more low-hanging fruit to be plucked there. So please add this to the ever-growing list of messages for when we pick up the process reviewer task, which I still hope will be later today, despite the numerous setbacks that we have faced over the last couple of days.
 <!-- END SOURCE -->
@@ -457,10 +486,12 @@ beside the other measures (his fourth message: no single metric is the target).
 
 ## His twenty-eighth message (2026-11-28): A PRIORITY THAT STOPS SHORT OF THE QUEUE IT WAITS IN - where a rule's reach ends
 
+<!-- item: RN-030 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, so that all sounds good, though I do wonder whether this speaks to a need to have an extra level of prioritization. I mean, we already have a process by which we do performance tasks first, right? But it sounds like this one was going to be waiting for a while. Is that because every other task it was waiting behind was also a performance task, and we don't currently distinguish between different types of performance tasks? Or was it for some other reason? I mean, we are currently in a very uncharacteristic batch of development, so I don't know that we actually need a process change based on this. because I don't know how common it will be that we will have so many more performance tasks than builders. Because after we are done with our refactors and orchestration and all of that, and then are able to resume the actual port that is the purpose of the project, then I feel like this kind of thing might just not come up very much, but I just want to make sure I understand why it was that we had the ability to remove a bottleneck immediately, and then our default procedures were going to cause it to wait over an hour to happen. and whether or not that does reflect a structural issue that needs to be fixed, or if that is just particular to the unusual situation we find ourselves in that is not liable to come up again very often, if at all.
 <!-- END SOURCE -->
 
+<!-- item: RN-031 -->
 <!-- SOURCE: GM NOTES -->
 > Okay. That all sounds good and is more or less what I expected, so thank you for clarifying that for me. And I think that our existing messages about the process reviewer include enough context that this is also the kind of thing that when we build it, it will look at, probably with some kind of checklist-based process and a set of metrics and all that good stuff. But just in case, let's add something about this to the still growing list of messages for when we circle back to that. Thanks.
 <!-- END SOURCE -->
@@ -478,6 +509,7 @@ uncharacteristic batch of development") recurs once the work returns to the port
 
 ## His twenty-ninth message (2026-11-28): A SAFEGUARD THAT HAS NEVER FIRED is reviewed for its COST, not its strictness
 
+<!-- item: RN-032 -->
 <!-- SOURCE: GM NOTES -->
 > That all sounds good. And then these are the kinds of thresholds that the process reviewer can sanity check at a later time. And I mean, in general, since we never have had local work lost and thus had to rely on these backup branches, then for the most part, I would expect the process reviewer to really only be looking at it from the perspective of whether the tooling is slowing things down to a noticeable degree, and thus needs to be relaxed even further rather than checking whether it's stringent enough, you know?
 <!-- END SOURCE -->
@@ -490,14 +522,17 @@ What would change that reading: a loss, once.
 
 ## His thirtieth message (2026-11-28): AN OFFICIAL EXPEDITED ROUTE, built with the process reviewer, which then watches its use
 
+<!-- item: RN-033 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, I mean, I guess I'm glad that we're close to the end, but you're saying that our expedited process in order to get something deployed as quickly as possible took a really long time, and it's now in what you describe as its last gate 15 minutes in. And I think my basic question is why there had to be so many gates for something that we specifically said we were skipping past the normal procedures in order to deploy quickly, because it is our biggest bottleneck in productivity for the things that we're trying to get done today.
 <!-- END SOURCE -->
 
+<!-- item: RN-034 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, well, it sounds like this was just kind of a weird one-time thing that is not likely to repeat in the future, so what I am taking away from this is that there are no larger process changes that we need to make above and beyond what we are already in the middle of doing. But I guess at least for the rest of this session that we find ourselves it seems pretty important that if we have something that is an incredibly serious bug that has cost us the majority of wall clock time and is slowing us to a crawl relative to how fast we should be going, and then we say we it in an expedited way that bypasses our normal procedures that we do that in a way that does not go through like an hour worth of checks or whatever it is that it's been. I think it might genuinely be more than that.
 <!-- END SOURCE -->
 
+<!-- item: RN-035 -->
 <!-- SOURCE: GM NOTES -->
 > Though, to be clear, if we do find ourselves in this position again, then we probably do want to have some kind of officially supported expedited process for getting something on main. And even if we don't end up using that very often, maybe it's better to have it and not need it than to need it and not have it. Like, how about instead of actually trying to do something official now, we list of things that our process reviewer will consider, with the expectation that one of the things that we would do as part of building the process reviewer is to build an expedited process that allows us to cherry pick small change sets to go directly to the develop branch and or directly to main as needed, and then our process reviewer can monitor how often it is that we are doing that and whether it seems like it's a good idea in the cases where we are doing it, and then checking whether we would have benefited enormously from having done it more often in cases where we did not do it, etc. So if we record that as something that we expect build the process reviewer by adding this to the list of things by saving this message along with some of the context that generated it, then that is probably good enough for us to not need to worry about remembering anything later.
 <!-- END SOURCE -->
@@ -517,6 +552,7 @@ idea, and whether cases where it was NOT used would have gained much from it.
 
 ## His thirty-first message (2026-11-28): BLOCKING MINUTES AGAINST NON-BLOCKING MINUTES - a sum of minutes is not the measure
 
+<!-- item: RN-036 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, but just with regards to the linter, stuff. blocking minutes against non-blocking minutes? like any amount of time that we spend fixing lint errors in the builders affects our task throughput for how many tasks are landing per hour on the develop branch. Whereas adding more rounds to the lengthier step of having to land develop branch changes on main is not something that blocks future tasks. And therefore, does not affect our throughput of tasks completed per hour, so your numbers seem irrelevant. You appear to have drawn the wrong conclusion just by looking at which of two numbers is bigger while actually considering the wrong metrics. Am I missing something?
 <!-- END SOURCE -->
@@ -531,11 +567,13 @@ smaller total is no verdict (his fourth message: no single metric is the target)
 
 ## His thirty-second message (2026-11-28): THE REVIEWER WILL MAKE THESE SAME MISTAKES - the lint trial as the worked failure
 
+<!-- item: RN-037 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, so I'm glad that we have gotten to the bottom of this, and I guess a generalized concern that I would like to make sure that our process reviewer addresses is that a big concern that I have with building the kind of process reviewer that we keep capturing messages about is that when the time comes that it is going to just make the same kinds of decisions that you just made here. Right? So like if we look at the errors involved, then you compared two numbers together without concern for what they actually meant. And then after I corrected that, you proceeded to reveal that one of those two numbers was fundamentally wrong and misunderstood what it was that we were even looking at. So I guess we just need to be really careful about making sure that our process reviewer does not do the same thing that you just did. which is going to be difficult because it will be using the same models that you are using, like Fable 5.2 or Opus 5.5 or whatever happens to be turned on at that moment. Which means that without really rigorously defined guardrails and checklists and adversarial subagent reviews and whatever else it is that would stop this from happening, then the process reviewer is going to just keep making the same bad decisions. That doesn't mean that the process reviewer is a doomed undertaking, but I feel that this incident highlights my biggest concern with it, and is the thing that has stopped me in the past up until now from even attempting it. So I think that this incident is worth capturing, not only my message here, but also my previous messages, and then just kind of our exchange, and then the data, and the task that you did where you took measurements and then jumped to multiple wrong conclusions by looking at the wrong data and also misunderstanding what numbers you were actually seeing and what their significance was. because those failures cases are instructive about what the system that we need to build when creating a process reviewer needs to be able to avoid. And I don't feel that I, right now, am able to dictate what the solution will be. But I am harping on this because it is a very pernicious failure mode where I called out specifically a thing that seemed like it would be a good improvement, and then we agreed that it was likely to be a good improvement, and then you took measurements in order to measure the improvement, and then because of these mistakes, then had I not been here to catch this, you would not have made the improvement even though it was valid and even though the measurements actually do justify it because of these mistakes in which numbers we were collecting, understanding what those numbers actually meant, and then comprehending the relationship between those numbers and the process changes that were being reviewed. So one imagines that even a carefully designed process reviewer might fall victim to this kind of failure mode, because it might identify a potential change and then dispatch builder tasks to evaluate it, and then just have its recommendations effectively ignored or never move forward because of these categories of errors. And so we need to make sure that when we design that system, that we create the framework by which these categories of mistakes can be prevented. For example, maybe there is an adversarial subagent review anytime the process reviewer selects which metrics are up for consideration. And maybe that adversarial subagent check can help us determine whether or not we are even comparing two numbers that are comparable. And then similarly, if a conclusion is reached based on those numbers, then maybe that needs to be its own separate adversarial subagent review that would be able to tell us that, hey, just because a landing takes this many minutes does not mean that one additional failed lint check performed at the beginning of that landing will double the amount of time. be clear, this feels difficult to avoid because I can imagine setting up this kind of system and then having the adversarial subagent reviewers fail to catch these things because we might not give them enough context, or they might not be able to look at the code that would have told them what was wrong, or they might be capable of looking at that code but fail to do so, or they might have so much context that the actual important facts get buried in the middle of hundreds of kilobytes of other data that only serves to make the salient point into a needle in a haystack that would be difficult to find. Also, for what it's worth, I am noticing that Many words are getting dropped in the middle of my voice-to-text messages today, probably because of the load on the system. So that is the reason for why some of what I am saying is probably less coherent than normal, because things are just being randomly dropped from the middle of my sentences, though I think that my overall meaning is clear. And I think that this is ultimately good enough for you to add onto the still growing list of messages for our eventual creation of a process reviewer, along with the other contexts that will allow that future session that tackles this to see the details of what we're talking about in order to help it create a suitable plan.
 <!-- END SOURCE -->
 
 ### The incident, in order (2026-11-28, evening) - for the session that designs the reviewer
+<!-- item: RN-038 -->
 
 His earlier messages of the exchange are verbatim in `specs/462-efficiency-backlog/request.md` (three sections: "lint and the
 test build - one compile, or lint at a later stage (T579)"; "blocking minutes against non-blocking minutes"; "a lint error does
@@ -569,6 +607,7 @@ not cost a full landing - lint runs first") and his thirty-first message above. 
    declined, with a reopening condition that would rarely have been met.
 
 ### The same failure, twice more that day
+<!-- item: RN-039 -->
 
 - **A count read as time.** The session said "more builder time went to repairs than to new work" from 20 ejections against 15
   landings; measured, 79 of 2,282 builder minutes (3%) were on tasks after their ejection (his twentieth message's note).
@@ -576,6 +615,7 @@ not cost a full landing - lint runs first") and his thirty-first message above. 
   of those minutes were one hung run (462 T572; his twenty-first message's note, corrected the same evening).
 
 ### What he asks of the reviewer's design (his words, no more)
+<!-- item: RN-040 -->
 
 Guardrails, checklists and adversarial subagent reviews that are rigorously defined, since the reviewer runs on the same models
 that made these errors. His two examples: an adversarial review whenever the reviewer SELECTS the metrics under consideration
@@ -588,6 +628,7 @@ the change under review.
 
 ## His thirty-third message (2026-11-28): THE EXISTING CHECKS TOO - and past failures as test cases, with a caution about overfitting
 
+<!-- item: RN-041 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, yeah, and then that is a good point, that the task that we were doing itself had reviewers which failed to catch this, which is a good thing to recognize about the existing deficiencies in our current checks. And I expect that some of what I have described is therefore relevant not only for the process reviewer, but for our adversarial checks generally. And when we design the process reviewer, one of the things that we will need to make sure we do is not only ensure that the actions of the process reviewer reviewed in the manner that I have described, but also we should think through the implications for our existing checks and for tasks such as this, which are just normal performance improvement tasks. outside of the context of a process reviewer, then we need to make sure that the adversarial subagent reviewers that are already running are equipped to handle this kind of thing, and they probably need special instructions and processes and maybe even their own checklists for ensuring that proposed are sensible, that they are measuring what task measure in order for the task to make sense, and whether or not The numbers being compared are themselves sensible. Etc.
 >
@@ -614,15 +655,18 @@ incident, step 6). For the session that designs the reviewer (the session's read
 
 ## His thirty-fourth message (2026-11-28): THE FLOOR OF A SMALL TASK - a bottleneck the reviewer must notice unasked
 
+<!-- item: RN-042 -->
 <!-- SOURCE: GM NOTES -->
 > So as far as the overhead that you're describing, can we agree that 20 minutes as a minimum amount of time to make a tiny change is unacceptable? Like, this is something that we keep going over and I keep bringing up, and then we keep making remediations, and then they sort of just go away, and then we revert back to the bad version of what we're doing that makes things take, like, an order of magnitude longer than they should. I realize that this is in large part because we don't yet have a process And hopefully the process reviewer will stop this in the future, but this kind of overhead today is why I thought that we were bundling together tasks. And then not doing really tiny things with a huge amount of overhead. But it sounds like you're saying that even a few lines of code will take 20 minutes. Is that what I'm hearing? And if so, then should we just stop moving forward until we address that? Because that is now the thing that is fundamentally bottlenecking us. Like, if it's going to take hours of work to have us use 3 branches instead of 2, then that makes me believe that what we are doing is so fundamentally broken that we should hit the pause button and fix what we are doing before we move forward. Does that ring true to you? Or am I missing something?
 <!-- END SOURCE -->
 
+<!-- item: RN-043 -->
 <!-- SOURCE: GM NOTES -->
 > Okay. Sounds good. Keep running those measurements and let me know when you're ready to discuss what you think we should do and how you think we should measure it and what your plan is for getting that implemented quickly. And I suppose this exchange is a good thing to save to our running notes for a process reviewer, because it is exactly the kind of thing that a process reviewer must be able to notice without me having to point it out. I remain uncertain whether we will be able to build a process reviewer that is capable of doing that, but I sure would like to try, and I think it will be a very interesting undertaking, and it is certainly worth the attempt. And we certainly will not succeed if we do not try. So let's go ahead and capture this exchange and its context for when we eventually pick that up. And then in the meantime, you can let me know when you are ready to resume our discussion. Thank you.
 <!-- END SOURCE -->
 
 ### The exchange and its context
+<!-- item: RN-044 -->
 
 His earlier question that opened it (~20:50Z): "Okay, and how long are these kinds of tasks taking to complete, as defined by landing into the staging branch?  For example, \" the guards still read the count as four, because the hooks' environment has no setting for it\" sounds like a small task which I would hope would be a matter of no more than a few minutes at most.  Is that what we expect it to be?"
 The session's figures in reply: 35 hand-ins since 15:44Z, brief to hand-in median 20.2 min (9 under 10 - six of them re-hand-ins under 2 min - 8 at 10-20, 14 at 20-40, 4 at 40+); make task-time SINCE=6h over 31 landed tasks: median 175 non-test code lines, 317 prose lines, 23 make runs, 95 builder turns; 23 of 31 wrote more prose than code; the smallest code task, 461 T110, 47 lines in 18.8 min (8.8 builder thinking, 3.6 compile, 1.8 tests, 1.3 review; 63 turns, 21 make runs); no task of a few lines in the window; "builder thinking" 40-59% of the small tasks. What the session did: paused new feature dispatches, started the step timeline of the six smallest tasks (scratchpad small-task-floor.md). What the session had NOT noticed unasked: it reported a 22-minute median twice that day as a plain fact, and dispatched 30+ single small tasks without bundling.
@@ -636,6 +680,7 @@ shortens a wait the lane fixes had already cut to about five minutes). The step 
 ranked cuts: the measurement's record, pointed to from 462's request when it lands.
 
 ### Added to his thirtieth message (the expedited route): what the first attempt met
+<!-- item: RN-045 -->
 
 What happened when the session tried the ruling above on 461 T130 (2026-11-28, ~21:00Z): `GATE_STAMP_OK` skips only the gate-stamp
 check of `scripts/sync-with-main.sh`; the gated route's `green-local-since-edit` and `merged-engine-green`
@@ -648,6 +693,7 @@ The step timeline of the six smallest tasks, what each fixed step bought and the
 (measured 2026-11-28 from the builders' transcripts and `make task-time SINCE=6h`; its scripts beside it).
 
 ### CORRECTION to the thirty-fourth entry (2026-11-28, ~22:00Z): the session's claims in that exchange, against the measurement
+<!-- item: RN-046 -->
 
 The session agreed with him BEFORE the measurement came back, and four of its statements did not survive it
 (`dev/measurements/2026-11-28/small-task-floor/results.md`; the shares below computed 2026-11-28 from `make task-time SINCE=6h`'s
@@ -670,6 +716,7 @@ calling it the bottleneck.
 
 ## His thirty-fifth message (2026-11-28): THE TASK REVIEW LEAVES THE BUILDER TOO - the normal process made efficient, not a route beside it; warm against cold builders a knob
 
+<!-- item: RN-047 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, so it sounds like maybe what we are moving towards is saying that just as we have taken away lengthy checks like our landing gates and linting from the builders that the task review maybe gets taken away from the builders as well. and that also gets batched as part of having something go from the develop branch into main. Does that sound right to you? because we can measure what effect that kind of thing has on landing code and whether we are catching errors too late in the process in the way that in practice interferes with other things. which is one of the things that the process reviewer is meant to catch, right? But in general, what you're basically saying is that the builders will be small and simple and do only a minimum of checks, which is basically the whole design that we've been trying to implement. And I mean, I'm not even sure that the size rule to keep things honest is actually the way to go, nor am I sure that this is a matter of small changes versus big changes. I think that what you're proposing is something that exists between an expedited change and our normal process, but I suspect that what we actually want is for our normal process to be more efficient and to do many of the checks that get performed as part of our later tiered landing rather than within the builder itself. And then at that point, I honestly don't know whether we need to worry about warm builders versus cold builders or not. I mean, that feels like something that we can measure. And the fact that warm builders can make use of cached context maybe does imply that it would be better to use them sometimes, but again, that's the kind of thing that a process reviewer should be able to affect with a tunable knob and review and so on and so forth. How does all of that sound to you?
 <!-- END SOURCE -->
@@ -683,6 +730,7 @@ landed as fix-forward), and the warm-or-cold builder as a setting it can move an
 
 ## His thirty-sixth message (2026-11-28): A COUNT IS THE WRONG METRIC UNLESS ITS ITEMS ARE CLASSIFIED - and the review's tier is a setting
 
+<!-- item: RN-048 -->
 <!-- SOURCE: GM NOTES -->
 > Sure, so I don't have a really strong feeling about whether this should land in the staging to develop phase versus the develop to main phase. though that does actually seem like a setting that should be tunable and something that the process reviewer should be able to look at.
 >
@@ -704,10 +752,12 @@ of the 17 that changed code the wrong case occurred in 3, was plausible in 8, do
 
 ## His thirty-seventh message (2026-11-29): THE RECORDS' HOME - the committed run logs and the clone's local state, settled by the reviewer's first work
 
+<!-- item: RN-049 -->
 <!-- SOURCE: GM NOTES -->
 > I mean, I'm mostly just wondering about whether this would affect the 2 seconds worth of Git actions that we're seeing. And more generally, whether those event logs should be going to like a separate repository or whatever. I suspect that they should be, but I'm not sure how much that matters when it comes to builder efficiency.
 <!-- END SOURCE -->
 
+<!-- item: RN-050 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, yeah, well, why don't you go ahead and add a note for the process reviewer work about this, because updating that does seem like something that our process reviewer feature should probably do as part of its initial work, but I agree that we don't need to do it right now. And this way we will capture it for later and not forget.
 <!-- END SOURCE -->
@@ -734,6 +784,7 @@ the measure crate among them), counted 2026-11-29 by grep over rust/ and scripts
 
 ## His thirty-eighth message (2026-11-29): WHICH TIER A CHECK RUNS AT IS A SETTING TO MEASURE - the dependents' tests the worked case
 
+<!-- item: RN-051 -->
 <!-- SOURCE: GM NOTES -->
 > This is obviously the kind of decision / setting that the process reviewer should eventually measure and evaluate, but for now doing it at the develop to main level seems sensible to me unless you have data indicating otherwise.
 <!-- END SOURCE -->
@@ -742,6 +793,7 @@ The case (461 request.md, 2026-11-29): the correctness tier (staging to develop)
 
 ## His thirty-ninth message (2026-11-29): A FEATURE'S SIZE - whether it has a maximum, and whether the tooling holds its files to a limit while it is open
 
+<!-- item: RN-052 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, do we already have something in our process reviewer notes about feature size?  If not then we should add it, like whether there sbould be a max size, whether our tooling should be enforcing file size limits while a feature is open, etc.
 <!-- END SOURCE -->
@@ -760,10 +812,12 @@ who needs the history.
 
 ## His fortieth message (2026-11-29, evening): A PROCESS PATH NOBODY MOVED WHEN ITS GROUND CHANGED - filing on main under the tiers, the worked case
 
+<!-- item: RN-053 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, so it sounds like you've designed a process where you must push to main to file a task.  Why?  Why not file tasks in develop?
 <!-- END SOURCE -->
 
+<!-- item: RN-054 -->
 <!-- SOURCE: GM NOTES -->
 > Hopefully this is these are the kind of process and tooling changes the process reviewer will eventually be smart enough to notice.
 <!-- END SOURCE -->
@@ -772,10 +826,12 @@ The case (the session's reading, 2026-11-29): when the three tiers went live (46
 
 ## His forty-first message (2026-11-29, evening): A MEASUREMENT LEAVES A TOOL, NOT A TRANSCRIPT
 
+<!-- item: RN-055 -->
 <!-- SOURCE: GM NOTES -->
 > Okay.  In general when doing measurement tasks, are we usually running a ton of one-off code snippets, or do we end up capturing whatever measurements we took into reusable scripts?
 <!-- END SOURCE -->
 
+<!-- item: RN-056 -->
 <!-- SOURCE: GM NOTES -->
 > This might be a good thing to pass along to the process reviewer, i.e. measurement / review tasks should default to producing reusable metrics-gathering scripts, even if those scripts are rarely used and the metrics are rarely consulted.
 <!-- END SOURCE -->
@@ -784,10 +840,12 @@ The case (the session's reading, 2026-11-29, on develop): 249 scripts saved in 6
 
 ## His forty-second message (2026-11-30, early morning): A DEFECT THAT BLOCKS THE COORDINATOR WAITS IN THE QUEUE - the worked case, 464 T58
 
+<!-- item: RN-057 -->
 <!-- SOURCE: GM NOTES -->
 > When you say it should be fixed soon, you should be able to escalate those fixes to bypass the normal processes when necessary, right?
 <!-- END SOURCE -->
 
+<!-- item: RN-058 -->
 <!-- SOURCE: GM NOTES -->
 > Also, while the process reviewer should think about this question in general, this is really more of a thing about the orchestrator: why did you need me to remind you about the ecalation/bypass as an option for things you know are crucial and causing issues and need to land on an emergency basis?  Does that reflect a needed hook or subagent check or something which is currently missing?
 <!-- END SOURCE -->
@@ -796,10 +854,12 @@ The case (the session's reading, 2026-11-30): 464 T58 - `make lane-stop` stoppin
 
 ## His forty-third message (2026-11-30, morning): AN ESTIMATE STATED AS A FIGURE, AND A DECISION BUILT ON IT - the worked case, builder lint
 
+<!-- item: RN-059 -->
 <!-- SOURCE: GM NOTES -->
 > I can't imagine this is correct: "All of that saved three ejections, worth perhaps 45 to 90 minutes of repair work." Surely 3 ejections due to linting don't actually take 45-90 minutes to repair?!  Fixing 3 lint failures would take that long... why exactly?!?!
 <!-- END SOURCE -->
 
+<!-- item: RN-060 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, this is an extremely instructive example of somehing to capture and pass along to the process reviewer notes, since it's EXACTLY the failure case we need to avoid in the future.
 <!-- END SOURCE -->
@@ -810,10 +870,12 @@ A second case, the same morning (the session's reading): lane-42's stop printed 
 
 ## His forty-fourth message (2026-11-30, morning): THE BUILD SLOTS UNDER THE THREE TIERS - figures and design questions for the reviewer
 
+<!-- item: RN-061 -->
 <!-- SOURCE: GM NOTES -->
 > you're telling me that only 2 builders can compile at a time?  Even on a warm cache?  That's surprising to me - what is the resource limit we hit that limits us to only 2?  Are you sure we're capping it at the right number?
 <!-- END SOURCE -->
 
+<!-- item: RN-062 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, these are good example figures and tweaks to pass along to the process reviewer notes, since these are highly relevant numbers and design questions for it to consider.
 <!-- END SOURCE -->
@@ -834,6 +896,7 @@ A correction to the forty-third and forty-fourth entries' lint figures, the same
 
 ## His forty-fifth message (2026-11-30, morning): A RULED-OUT DESIGN BROUGHT BACK - builder lint, the third time
 
+<!-- item: RN-063 -->
 <!-- SOURCE: GM NOTES -->
 > wait wait, every time we do lintingin the builders itends up being a bad idea - I'm extremely skeptical of putting it back
 <!-- END SOURCE -->
@@ -846,6 +909,7 @@ A second correction to the forty-fourth entry (461 T259's measurement, 979c462f3
 
 ## The session's own entry (2026-11-30, evening): TWELVE SILENT HOURS - a lane held by a fix-up that would never come, and a coordinator woken only by events
 
+<!-- item: RN-064 -->
 <!-- SOURCE: GM NOTES -->
 > did you do that move and close the features?
 <!-- END SOURCE -->
@@ -854,6 +918,7 @@ The case (the session's reading, 2026-12-01 ~00:55Z): at ~13:30Z lane-43's fix-u
 
 ## His forty-sixth message (2026-12-01, afternoon): A CHECK PASSED STAYS PASSED - split the gate, and do not re-run what a fix cannot plausibly have broken
 
+<!-- item: RN-065 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, and it sounds like what you're saying is that if there are lint failures that we would be able to see relatively quickly, then we still have to wait for the rest of `make done` to complete before we would even see them. Is that right? How long does a make done take to complete? Because it sounds as if iterating on getting lint fixes probably takes a long time. If we have to wait for all the other stuff. And it would probably be more efficient for us to have separate things that can be shown to work independently so that we don't have to rerun everything every time. for what it's worth, that feels like it applies to more than just linting, right? I mean, if linting takes long enough that it adds to our time, and something else fails, then it seems like splitting linting out into its own separate thing is probably worthwhile. because then we can iterate on running only linting until it passes. and we can separately iterate on other things until they pass, rather than having to rerun the entire make done every time any change is made, right? I mean, it sounds like that is what we're doing now, and that it's probably not very efficient. Does that sound accurate to you? What all is involved in a make done, that it would make sense to split out into separate types of checks that can be run independently so that each individual thing can be iterated on as part of the landing? It might also be worth thinking about the idea that once linting has passed on a landing, we might consider it to be done even if other code changes are made. As part of the other things making their own fixes. Because even though it is technically the case that new linting errors could have been introduced, This is a minor risk, and that will be caught during the next landing, and it does not affect the correctness of our project overall, right? The same probably goes for other types of checks. So for instance, if all of our unit tests have passed, but there were linting errors, and then we fix the linting errors, then I don't think it's necessary to rerun the unit tests, because the risk of a test failing because of a lint error is very small, and even in the worst case where it happens, and then a failing test ends up on main, that will be caught during the next landing. So the efficiency improvement justifies the process. I would like for this general sensibility to be handed off to the process reviewer notes in addition to us talking about making this change here, because this is exactly the kind of thing that I want the process reviewer to be capable of thinking of, considering, measuring, analyzing, and making decisions about in the future.
 <!-- END SOURCE -->
@@ -866,6 +931,7 @@ The measurement the forty-sixth entry waited on (a read agent, 2026-12-01 ~15:10
 
 ## His forty-seventh message (2026-12-02, just after midnight UTC): A FIX THAT MUST PASS THROUGH WHAT IT FIXES - land it by the bypass the first time
 
+<!-- item: RN-066 -->
 <!-- SOURCE: GM NOTES -->
 > Why did you not fix it directly through the bypass overide the frist time you realized what was happening? Do we need an update to our checklist based processes? Ands maybe a note for the process reviewer about this category of problem?
 <!-- END SOURCE -->
@@ -878,6 +944,7 @@ What closes it, as tooling, not a checklist line (the user CLAUDE.md: "Tooling, 
 
 ## His forty-eighth message (2026-12-02, early morning): FILED AGAINST CLOSED - an important metric, and one easy to misread or game
 
+<!-- item: RN-067 -->
 <!-- SOURCE: GM NOTES -->
 > 114 closed with 79 new things filed is a terrible ratio, I must say. So is 173 ticked and 100 filed. basically we are filing more than one bug for every 2 things we close. Is that correct? If so, then I have serious concerns about the state of the project, frankly. we've built a system that by many measures is working well. Like, we've gotten our throughput up, we're moving stuff through very quickly, etc. But if all of this work has led to something that is so brittle that no two changes can ever be made without breaking something, then that seems bad, doesn't it? Am I missing something?
 
@@ -892,8 +959,10 @@ The reviewer's questions: what is the regression rate, and where do regressions 
 
 ## His forty-ninth message (2026-12-02, midday): THREE WEEKS TO SETTLE - the filed-to-closed ratio must fall as the tooling matures
 
+<!-- item: RN-068 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, carry on then.  The fact that we continue to file tasks almost as quickly as we close them seems concerning, but since this still new, then hopefully this will settle down once our orchestration and tooling has had time to mature.  If three weeks from now we're still unable to do work on the project without filing nearly as many tasks as we're closing, then that would be an extremely bad sign
+<!-- END SOURCE -->
 
 The case (measured 2026-12-02 12:22Z by distinct task id, features 463-475 less 466, over 05:00Z to 12:22Z): 106 open, 71 filed, 90 closed, 87 open - about 0.8 filed per closed. 470 (builder throughput) filed 28, mostly the memory investigation followed one measurement at a time (T38 to T50); 468 (the landing lane) filed 18, about half carries and lint left by batches superseded mid-fix-up, the rest the lane's own tooling defects. 463 (the project's own work, the GM's first priority) filed 4 and closed 6.
 
@@ -903,8 +972,10 @@ The reviewer's questions: is the ratio falling week on week, and in which class?
 
 ## His fiftieth message (2026-12-02, midday): THE COORDINATOR'S CHATTER - what the orchestrating session costs against what it buys
 
+<!-- item: RN-069 -->
 <!-- SOURCE: GM NOTES -->
 > I see a lot more stuff in the main orchestration session than I used to.  How is the amount of chatter there affecting our token usage disproportionate to the benefit?  Is this something that needs tweaking?  This also seems like a good thing for the process reviewer to eventually measure.
+<!-- END SOURCE -->
 
 The case (measured 2026-12-02 from the coordinating session's own transcript, by a reader agent; its script is the session scratchpad's m.py): the night 00:00-06:00Z took 1,237 coordinator model calls, the day 06:00-12:50Z 1,018. Each call re-read 590k (night) and 430k (day) tokens of cached context, so cache reads were 93% and 87% of the input-equivalent cost (cache read 0.1x, creation 1.25x, output 5x): 78.3M and 50.2M. Output was 4-5% of it, and prose to the GM about 4.5% of output - the visible chatter is cheap. Builder and lane notifications caused 75-87% of the calls, at 8.6-10.1 calls each; Stop-hook re-prompts 57 wakes. The cost is context size times calls per wake.
 
@@ -914,6 +985,7 @@ The reviewer's questions: what is the coordinator's cost per closed task, and is
 
 ## His fifty-first message (2026-12-03, afternoon): HOOK CHATTER, THE THIRD TIME - wasteful Stop-hook output he keeps having to point out
 
+<!-- item: RN-070 -->
 <!-- SOURCE: GM NOTES -->
 > Why am I still seeing so many stop hook messages?! [a paste of the session's blocks: OWED, DUE on #140; pool-idle offering repair r198 twice; pool-idle for 472 T38 and T39, each answered by one hold] etc.  Most of that looks wasteful and/or unnecessary.
 
@@ -930,6 +1002,7 @@ The reviewer's questions: per day, how many Stop blocks and hook-forced turns di
 
 ## His fifty-second message (2026-12-04, afternoon): THE PROMPT CACHE - what never changes goes first, what changes goes last
 
+<!-- item: RN-071 -->
 <!-- SOURCE: GM NOTES -->
 > Do headless builders also get the benefits we get from workflows w.r.t. caching the system prompt?  That's a pretty big deal for token savings.  If a subagent gets to reuse the cache for its system prompt but a headless builder does not, then that's a huge issue.
 
@@ -948,6 +1021,7 @@ The reviewer's questions: does every kind of launch read its fixed prefix from c
 
 ## His fifty-third message (2026-12-04, afternoon): A TRIAL JUDGED ON THE METRIC WE CARE ABOUT
 
+<!-- item: RN-072 -->
 <!-- SOURCE: GM NOTES -->
 > Yes please start the trial. Th9ugh we've done this before and I suspect we end up measuring the wrong thing, so I'm worried that we'll end  up seeinga higher task completion throughput but going back down to 4 builders anyway because some other metric gets worse evenif it's not the one we actually care about. That's another good note to pass along to the process reviewew notes.
 <!-- END SOURCE -->
@@ -960,6 +1034,7 @@ The reviewer's questions: did each trial name its deciding metric before it star
 
 ## His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid
 
+<!-- item: RN-073 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, so it is presumably worth thinking about how to improve our landings to main even if it's not usually a bottleneck.  Why does it get so backed up?  I thought we could iterate on what has been promoted to develop and land, but is it something like, we iterate and by the time we iterate, more stuff has been promoted?  Or does it just take so darn long to go through all the promotion gates that it backs up solely because of that?  Or is it that our "fix in place" policy is too rigid, and it makes sense to apply it to things like lint errors or minor tweaks, but then we end up applying it to things like "oh, this mostly works and we could just land this now, but let's go through a time-consuming new fix that could be a task"?  I realize there is tension here, because we try to fix in place to avoid filing more tasks than we are closing, so "just file tasks so we can land" has a huge downside we've worked hard to avoid, and I don't want to undo that.  But at the same time, there is a balance, and I want to make sure we're striking the correct balance.  What do you think?  Either way please pass this along to our process reviewer notes.
 <!-- END SOURCE -->
@@ -972,6 +1047,7 @@ The reviewer's questions: what share of main's idle time is the gates' run time,
 
 His follow-up, the same morning:
 
+<!-- item: RN-074 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, sounds good. And to be honest, 10 - 45 minutes is a HUGE range, and 45 minutes in particular is quite a long time for a SUCCESSFUL landing!  That will be worth its own look when we're ready, separate from these other questions.  Your other ideas are all good though and I look forward to seeing them proposed in the meantime.
 <!-- END SOURCE -->
@@ -980,6 +1056,7 @@ The ideas he meant: a non-stopping review finding (edge or minor) is carried as 
 
 For the process reviewer, 2026-12-05 - count four kinds of new task apart (the GM, dictated):
 
+<!-- item: RN-075 -->
 <!-- SOURCE: GM NOTES -->
 > we've talked a lot about the ratio of tasks closed to tasks open, but there is a specific type of situation that you mentioned earlier that really is its own separate kind of thing that should be counted separately> oftentimes, we will have a feature or a set of tasks within a feature where one or more of the initial tasks is to perform an assessment or a review or take some measurements or do some design work or gather requirements or whatever it is in order to be able to file a bunch of other tasks. so anytime that happens, we're gonna find ourselves in a situation where we completed one task and then we opened 10, or sometimes more than that. sometimes we complete a task and then file a new feature that has 50 tasks already filed. and if we were counting that as being kind of part of the same type of measurement that we take when we do a bunch of work on a part of the code base and fix some bugs, but then break some things as we are fixing them, then it is really going to distort those measurements and metrics. Because, you know, if we make five bug fixes, and in the course of making those five bug fixes, we realize as part of landing on main that we introduced two new bugs, then that is an important ratio to understand. but that is different from us fixing five bugs and then having a linting error. And that situation, as well as the other one, are different from us fixing five bugs and then realizing that there is another bug that was already present that we had never noticed. and all of those situations are extremely categorically different from fixing five bugs as the initial part of a feature and then as the initial part of that same feature, filing 10 more tasks that the feature had asked to be filed once we were at the appropriate place for it. So we should make sure that whatever measurements we're taking or metrics that we are using to decide what is us doing well versus doing poorly kind of recognizes the inherent differences between these things.
 <!-- END SOURCE -->
@@ -988,12 +1065,14 @@ Four example kinds, not a fixed list (a regression; a landing finding of no defe
 
 His correction, minutes later:
 
+<!-- item: RN-076 -->
 <!-- SOURCE: GM NOTES -->
 > To be clear, I am NOT saying those are the ONLY categories - those were examples.  The process reviewer might need to periodically assess the categories for itself, including when creating them in the first place!
 <!-- END SOURCE -->
 
 For the process reviewer, 2026-12-05 - how promotion finds a failing change (the GM, dictated):
 
+<!-- item: RN-077 -->
 <!-- SOURCE: GM NOTES -->
 > it does seem good that we first try to locate the bad commit by looking at which tests or crates failed and then matching them to the commits that changed those files. That all does seem good. But then, do we think that doing linear testing is the correct fallback for that? With a small number of commits, it probably doesn't matter very much, but if we ever have a lot of commits, then I wonder whether something like a binary search would be better, or taking a percentage at a time. Like, taking the first third of commits instead of the first one commit, rounding down or something. These are just ideas, and I don't think that we should change it now. And I am only mentioning it so that we can hand off this question to the process reviewer, which might be able to look up whether our process here is the established best practice that we are simply implementing, in which case we should probably just keep it because it is the idiomatic way that this works, or if there is some better solution that's already been established that we should copy, or if it is just really unclear and people are doing different things and we need to work it out for ourselves.
 <!-- END SOURCE -->
@@ -1008,10 +1087,12 @@ splitting the batch, testing halves in parallel, or the like) to copy, or is pra
 
 For the process reviewer, 2026-12-05 - one repair builder for several ejected commits, or one each? (the GM, dictated)
 
+<!-- item: RN-078 -->
 <!-- SOURCE: GM NOTES -->
 > Let's say that we eject two commits. ... if we eject two commits, does a single builder end up handling both of them, or does that end up being two different tasks or whatever? I think it probably should be just one, right? Like, that does seem optimal to me. But what is the current behavior, and why?
 <!-- END SOURCE -->
 
+<!-- item: RN-079 -->
 <!-- SOURCE: GM NOTES -->
 > Well, I mean, if the thing that is broken is that there are failing unit tests, for example, then I guess just all of the correctness checks are fundamentally things that have the same shape of repair, which is keep iterating on them until failing correctness checks pass. So even if the two tasks that produce the commits are from completely different features, which are completely unrelated and from different parts of the code base, it still seems like a single builder feels intuitively right to me, because the only thing that that builder is really doing is getting the checks to pass. So why is two ever better than one then? Obviously, all of this, this question and our exchange here, is good context to pass along to our process reviewer notes, regardless of what we end up settling here and now.
 <!-- END SOURCE -->
@@ -1038,6 +1119,7 @@ builder for promotion's ejected commits". The reviewer's part is to measure it a
 
 For the process reviewer, 2026-12-05 - validation's fix-up rounds, and A/B trials of the process (the GM, dictated):
 
+<!-- item: RN-080 -->
 <!-- SOURCE: GM NOTES -->
 > Okay. Well, I feel like the rerun gate should be partial, right? I mean, even if they rerun fast, that's not guaranteed to be the case because we will always have some tests and checks which are inherently slow. So being able to skip them probably massively speeds up the process, right? And then as for one fix-up per batch, that seems fine for now, and I don't want to change that part now, even though I do want to change the rerun gate to be partial now. But I think that the question of whether one fix-up per batch or multiple fix-ups per batch are better is something that I would like the process reviewer to look at. I would similarly like the process reviewer to look at whether or not the fix-up starting immediately and doing things iteratively seems to be better or worse in practice. Like, we could try it both ways and then check, which again, I don't want to do now, but that's the kind of thing that the process reviewer should be able to, to check. And in fact, to be honest, um, here's an idea that I think the process reviewer should generally be able to do for this kind of thing, which is tunable or configurable, which is that we could A/B test this in the sense of having some random percentage of executions do things one way, and then other times it is done a different way, and then our measurements can tell us over a large sample size which one seems to work better. And even ideally, we would look at not only the overall numbers on what seemed to work better, but perhaps what degenerative cases we had, where when it worked a lot better in one case than another, then was that for a specific class of types of changes? Because that is the kind of thing that we could perhaps detect and optimize around if it turned out to be the case that some categories of changes had very different behaviors in terms of how their problems are most efficiently fixed. Like, if some of our static checks benefit from one type of approach, but then lint errors or unit test failures benefit from a different type of approach than the checks which read the code and enforce research citations being a certain way, then that would be a good thing to know. So please pass all of that along to the process reviewer for when we start it so that the notes reflect this, and then go ahead and make that change to make reruns partial, unless there's some reason why we aren't doing that that I'm unaware of.
 <!-- END SOURCE -->
@@ -1055,6 +1137,7 @@ What the reviewer owes from it:
 
 For the process reviewer, 2026-12-05 - how long the GM's messages wait, queued, before the coordinator sees them (the GM, dictated):
 
+<!-- item: RN-081 -->
 <!-- SOURCE: GM NOTES -->
 > Oh, incidentally, one other thing I want the process reviewer to be able to look at, which I actually am not 100% sure is something that can be measured, but I hope it is, and it's how long my human messages to our Claude Code sessions stay queued and not delivered. Because I think that a big part of the design of our orchestrator process is that the orchestrator thread is for coordinating other things, and it does do some actions itself because it is more efficient for it to do certain things, especially things that involve updating some of our specs and docs and things, you know? Like what you've been doing here in this session, it makes sense for you to do, as far as I have seen, without passing it off to sub-agents, which would be less efficient, both in terms of time and tokens and everything. However, if we find that my messages to you are often queued for long periods of time, like not just a handful of seconds, like a single-digit number of seconds, especially if it's under five seconds, but for much longer periods of time than that, then that feels like it is likely to be a process issue, because it probably means that our main Claude Code session is just doing more stuff than it should be doing. If there are blocking calls that are happening that are making the session unavailable for me, the human, to be able to ask questions or things like that. So let's make sure that that is one of the many and ever-growing things that the process reviewer knows to look at and monitor, if it is even possible for it to track that.
 <!-- END SOURCE -->
@@ -1071,6 +1154,7 @@ thread (into the background or to an agent) to keep his waits under 5 s.
 
 His follow-up the same evening, on that metric and on every trade-off the reviewer weighs:
 
+<!-- item: RN-082 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, yeah. And I mean, one thing you should add to the process reviewer notes is that as with all things, while I do consider this to be suboptimal, like the current state of affairs is suboptimal from a user experience perspective, if it turns out that the costs of doing things differently are significant, then everything is about trade-offs, and it might be that what we are doing now is actually the best combination for my needs. So as an example, if we made this specific problem better by massively increasing the number of sub-agents that we use, but those sub-agents consume a lot more tokens and also do a worse job because they lack the context that the main session has, then I would not want that. Now, on the other hand, if the sub-agents take longer in wall clock time and use a very small marginal increase in the number of tokens that is below the threshold of something that I would notice or care about, and in exchange for that, the main session is available to me considerably more, then that is a good trade-off, even though neither one is strictly better than the other. So, this kind of thing is inherent to everything that the process reviewer needs to care about, but I felt that I should mention these specific sensibilities here to make sure that they are part of the notes in particular.
 <!-- END SOURCE -->
@@ -1083,6 +1167,7 @@ as he does, never one alone.
 
 For the process reviewer, 2026-12-05 - how often does main conflicting with develop block the handout, and what does it cost? (the GM)
 
+<!-- item: RN-083 -->
 <!-- SOURCE: GM NOTES -->
 > How often does this happen and how much does it delay us in general? ... This seems like a good question to put to the process reviewer in the long run, regardless of what we are able to answer now. But I am also curious.
 <!-- END SOURCE -->
@@ -1091,6 +1176,7 @@ What he asked it of: the session's note that "the same main-vs-develop conflict 
 
 For the process reviewer, 2026-12-05 - builders that hold a slot for hours, and measurements sized past their worth (the GM, dictated):
 
+<!-- item: RN-084 -->
 <!-- SOURCE: GM NOTES -->
 > Well, it's the first case that we've noticed. We don't know whether it is the first case. I suspect this has happened a number of times before. And, yeah, I mean, it does seem like a good idea to maybe have some kind of hook or something that if a builder exceeds a certain amount of time active, or if its task looks like it's going to take more than a certain amount of time, or both, then I guess it can escalate that to you, and then you can make a determination about whether that is called for in this case or if that was something that just seems excessive given what we are trying to accomplish. Because it sounds like in this case, we probably don't need quite so many measurements, and when the task was created, then probably the plan reviewer just didn't think very hard about whether the juice was worth the squeeze, so to speak. And I mean, obviously, taking more measurements is good because having a larger sample size is always good, but that has to be weighed against other factors, like whether or not we are going to tie up an entire builder for hours. And in this case, it was probably exacerbated by the fact that it's not just taking up a builder, it's doing so many compiles that it's taking up a compiler slot. So, it probably made every other builder slower as well, if I had to guess, which seems like a different problem. And I don't think that we need a rule that, like, measurement tasks that involve running the compiler a lot need to be deprioritized or whatever, but those kinds of tasks probably do need to be given some extra scrutiny in a way that is both built into our tooling and part of the process reviewer. So, why don't we pass this along to the process reviewer? And other than that, I think you're right that this can just be in the shakedown's watch list rather than filed as a set of tooling improvements at this exact moment, even though I believe that we will want tooling improvements for this. But I'm happy to wait and let the process reviewer do that and make recommendations rather than treating that as something that we feel like we have to fix now or even file now.
 <!-- END SOURCE -->
@@ -1099,6 +1185,7 @@ The case: 468 T213 (measure one compile for lint and coverage), dispatched ~19:5
 
 For the process reviewer, 2026-12-05 - a hook made to close a gap that then costs turns (the GM, dictated, again):
 
+<!-- item: RN-085 -->
 <!-- SOURCE: GM NOTES -->
 > And it makes me nervous that we are once again falling into the trap of making a hook to address a problem that we saw, but then having that hook create a whole bunch of extra turns that eat up a lot of time and tokens. Is that what's happening here? If so, then in addition to trying to address it in some way, we should also pass this along to the process reviewer notes as yet another example of something that we keep falling victim to.
 <!-- END SOURCE -->
@@ -1107,6 +1194,7 @@ The case: 470 T133 (landed ~21:30Z) made the pool-idle Stop guard compute the pi
 
 His addition, the same evening, on that pattern:
 
+<!-- item: RN-086 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, that sounds good. And one thing that we can pass along as part of this set of notes, to the process reviewer notes, is that this is exactly the kind of thing that I would hope a checklist-based approach to creating new hooks would help with. Because what we're describing as having missed is the kind of thing that if there was an actual checkbox that had to be checked that always got created anytime we made a hook, then that means that whether or not we did a good job, we would not just forget to check that kind of thing, you know?
 <!-- END SOURCE -->
@@ -1115,6 +1203,7 @@ So the reviewer owes a CHECKLIST for every new or changed guard, its boxes requi
 
 For the process reviewer, 2026-12-05 - fix-up builders re-running coverage before every gap is attempted (the GM, dictated):
 
+<!-- item: RN-087 -->
 <!-- SOURCE: GM NOTES -->
 > I agree that the fix would be mostly a brief change in that case, but I do think that this is something that our tooling could probably help and even enforce. Like, if we found that this was enough of a problem to be worth it, and this is the kind of thing I would hope that a process reviewer would be able to measure and compare costs and benefits on, but, like, if we run coverage and then there are let's say 20 uncovered lines, and then we try to begin another coverage run, but we find that there were files with uncovered lines that have not changed since the last run, we could just immediately fail. We don't have to actually do the coverage run. We could just immediately exit and say, "No, the coverage is still bad because you have not even attempted to fix all of the missing coverage. So please try to fix all of the missing coverage, and then we will actually do this." And that seems like the kind of thing that could be executed relatively quickly, such that if the brief fails to direct the fix-up agent to do things correctly, then the tooling can further enforce it. I don't know that we need to make that change now. Like, we could start by just changing the brief and then pass this idea along to the process reviewer. But then if we do change the brief and find that this is an ongoing issue, even in advance of us making the process reviewer, then maybe that means that we will do it.
 <!-- END SOURCE -->
@@ -1123,6 +1212,7 @@ Done now: the fix-up brief (scripts/container/builder/fixup.md, "COVERAGE GAPS: 
 
 For the process reviewer, 2026-12-05 - the builder count's step-down: its times and thresholds (the GM)
 
+<!-- item: RN-088 -->
 <!-- SOURCE: GM NOTES -->
 > Okay. Well, for what it's worth, none of the other containers are active. So, we could probably just begin raising back up now instead of waiting. And I agree that the process reviewer should take a look at these times and thresholds, so we can pass that along. I mean, to be honest, it's probably already in the, like, 60-something notes that we've already left for it, but we might as well pass this along here, because even just having duplicates can be useful data to let it know what we were thinking about when designing it.
 <!-- END SOURCE -->
@@ -1132,6 +1222,7 @@ The case: at 22:04:36Z the sampler (rust/gate/crates/measure/src/measure/sampler
 
 For the process reviewer, 2026-12-06 - the early fix-up builder: start it at once, or wait for the head start (the GM)
 
+<!-- item: RN-089 -->
 <!-- SOURCE: GM NOTES -->
 > Your decision in that case is reasonable, but please pass this question off to the process reviewer notes, because it's the kind of thing that I would probably want a more thorough assessment of at a later date. Because there might be things that you and I are not considering right now about the early builder and what it saves versus what it gives up that a thorough process reviewer might think of. And even if our decision turns out to be correct after a thorough review, it's still a good exercise for the process reviewer once it exists.
 <!-- END SOURCE -->
@@ -1144,6 +1235,7 @@ What the review should weigh, and what this ruling did not: whether the 6 is nea
 
 For the process reviewer, 2026-12-06 - a batch with a fix-up still takes 40+ minutes to validate (the GM)
 
+<!-- item: RN-090 -->
 <!-- SOURCE: GM NOTES -->
 > Okay, that's fine. And I'm not gonna worry too much about these times, but... I had actually kind of expected that the fixes that we've already made were going to speed up this kind of thing. I'm not that worried because this is not impeding builders, and therefore it is not having a large effect on our throughput. So, this is the kind of thing that the process reviewer can take a look at once we build it.
 <!-- END SOURCE -->
@@ -1152,6 +1244,7 @@ The case: batch lane-223 (4 changes) began at 03:01Z 2026-12-06 and was still on
 
 For the process reviewer, 2026-12-06 - a hook that blocks constantly is a failed hook: the pool-idle Stop (the GM)
 
+<!-- item: RN-091 -->
 <!-- SOURCE: GM NOTES -->
 > And then as for the hook, I think the current behavior is just not acceptable, and you should implement the real fix overnight. Because just constantly seeing that stop hook reporting a problem and forcing you to structure your output to end with a message formatted a certain way with the sched okay format is just not a good way to do this. It really has not been doing what we want it to in terms of implementing its functionality within an acceptable price. Now, I don't have any strong opinions about the particular way it should be implemented. Like, whether what you are saying the real fix is, is the actual best behavior or not, I don't know. But quite frankly, no hook should be erroring this much. And that, in and of itself, is a good note for the process reviewer, which is that, like, a hook that just errors constantly, even if it is correct to block whatever is happening, means that we are using a failed hook as a normal way of ensuring correctness, when in fact the failed hook should be the safety net that fires only occasionally. And that just doesn't seem to be what's happening here. So, I don't know. Maybe we do need to leave it for the process reviewer rather than fixing it overnight, just because I don't have a lot of confidence that whatever you do overnight would actually work. So yeah, I guess unless you feel supremely confident that you understand what the fix is and that it'll be totally great and you don't have any qualms about your ability to knock out something perfect overnight, then if, if that's the case, then great, do it. But otherwise, yeah, I guess we should probably just leave this one for the process reviewer now that I talk it out.
 <!-- END SOURCE -->
@@ -1160,6 +1253,7 @@ The coordinator was not supremely confident, so it is left here. The record: the
 
 For the process reviewer, 2026-12-06 - is a large, long-running feature a problem at all? An open question, not a known defect (the GM)
 
+<!-- item: RN-092 -->
 <!-- SOURCE: GM NOTES -->
 > I think that rather than just presuming that we should do this in a tooling task in 477, uh, let's actually just pass that question off to the process reviewer, because I genuinely do not know whether it is a problem for things to grow this large. And that's something that, rather than us trying to guess that it's a problem, I would like the process reviewer to formally investigate it as an open question. But in the meantime, I don't want to spend time implementing a fix for something that might not be a problem. So my preference this morning was to clean up those old s- old tasks for tidiness just out of an abundance of caution, but I don't know that I will care in the future if we take measurements and find that it's not an issue. And that's why I would prefer to not have an open task for it now. Thank you.
 <!-- END SOURCE -->
@@ -1168,6 +1262,7 @@ The record at the time (2026-12-06): 468 reached 281 tasks and 470 reached 167 b
 
 For the process reviewer, 2026-12-06 - does filing a feature justify its time and tokens? (the GM)
 
+<!-- item: RN-093 -->
 <!-- SOURCE: GM NOTES -->
 > Out of curiosity, is it normal for spec reviews and these kinds of agents to take between 10 and 15 minutes to file a feature? We've done a whole lot of work, and so, uh, because of the size of what we're doing, it wouldn't surprise me if the answer is yes, and that that's a good thing. But this is probably yet another question for our process reviewer notes, where uh, filing new features is a thing that we do a lot. We've done it several hundred times already, and making sure that the process overall gets reviewed so that each piece justifies its time and tokens seems like a good idea. Uh I don't think we need to do anything now, because I don't see any obvious issues since these features that we have closed out were very large, and that probably affects the time that it's taking for these new features to be open. I would certainly consider it to be a problem if this amount of time was being spent on much simpler features than these. But in this case, I don't know that it's necessarily a problem. But that's something that the process reviewer can look at when the time comes.
 <!-- END SOURCE -->
@@ -1176,6 +1271,7 @@ The case that prompted it: features 476-478 (2026-12-06), each a first spec plus
 
 For the process reviewer, 2026-12-06 - small cleanups: one task each, or folded together? (the GM)
 
+<!-- item: RN-094 -->
 <!-- SOURCE: GM NOTES -->
 > I am also a little curious about the small cleanups that you were talking about, which you say are either wording tweaks or test tweaks. This might itself be a question for the process reviewer, but do you think it's better for those to be separate tasks as opposed to just all one single task? Or do you think it might not even matter that much because our overhead on doing a single task is relatively low? What do you think?
 <!-- END SOURCE -->
@@ -1186,6 +1282,7 @@ Follow-up, the same evening (the GM): `make task-add` now TELLS a filer which op
 
 For the process reviewer, 2026-12-07 - the first step: tooling decisions cited by stable process idents, the way the engine cites research (the GM)
 
+<!-- item: RN-095 -->
 <!-- SOURCE: GM NOTES -->
 > I think that we're probably going to need some convention in our code that is similar to something that we already have with the implementation of our map, which is that our maps and the map generation code already has this notion that implementation details must be tied to research, and that is annotated in the code in ways that is checked and checkable. [...] the tooling all has documentation around how we made the decision and why and when and what measurements we took and such [...] and then the implementation cites those sections in a way that uses some kind of ident or ID or whatever, which allows the tooling itself to do static checks of the code to make sure that things are doing that or that things are up to date, or we could even have this be one of the ways in which we see whether or not something has gone an amount of time that needs it to be measured again [...] in some cases it might be time, and in other cases it might be number of tasks landed or whatever [...] I think that this might be one of the first things that we need to add to the project guidelines, maybe, so that as we implement the process reviewer itself, we are also implementing the means by which the process reviewer will do its job from the very beginning. [...] as we do things like write checklists, then we want each checklist that we write to itself be tagged in a certain way. Like, the checklist has an ident, and the checklist also Uses that ident to refer to the documentation for the process which that checklist encapsulates, and then other things which were implemented using that checklist reference that ident as the thing that implemented them, as well as having other idents that are relevant to their particular process or procedure or implementation, just as many of our map implementation features refer to multiple bits of research and so forth.
 >
@@ -1196,6 +1293,7 @@ The session's proposal beside it (2026-12-07): reuse the research-claims machine
 
 Follow-ups, the same night (the GM), two requirements for the process-ident work:
 
+<!-- item: RN-096 -->
 <!-- SOURCE: GM NOTES -->
 > one of the things that the process reviewer will itself need to figure out is when a decision itself is found to be so involved and involve so many settings or options or aspects of the system that it itself needs to be split up, and then what that involves. So, I guess we can add that to the list of requirements, even if the answer for starters is that we just don't have a process for that yet [...] deciding when something falls under an existing process decision, when it needs its own, and when an existing process decision must be split up is, I guess, a set of considerations around this whole thing.
 >
@@ -1204,6 +1302,7 @@ Follow-ups, the same night (the GM), two requirements for the process-ident work
 
 The direct route and base reds (the GM, 2026-12-07), a first case for the process reviewer: 477 T22 reached main by the blocking direct route with an uncovered line; 477 T30 makes the next batch name such a red as main's own and hold the lane on one repair (lane-253: 3 changes held 24.4 min, once in about 8 hours); 477 T31 (land a batch past a red main already carries) is held for this; a full-lane coverage run took 373.6 s in lane-253.
 
+<!-- item: RN-097 -->
 <!-- SOURCE: GM NOTES -->
 > this is a good thing to hand off to the process reviewer, to be honest, because my intuition is that either approach is fine but that the current behavior of fixing everything before changes can land is probably the better one. Though it is a trade-off, as you say. But fixing any issues that are already in main and requiring those issues to be fixed so that things which are red Go green before changes land is a nice policy to have, because it kind of makes it so that anything that slips through to main gets fixed on the next landing where it gets noticed. But then, as you say, that does hold up some landings for longer.
 >
@@ -1212,6 +1311,7 @@ The direct route and base reds (the GM, 2026-12-07), a first case for the proces
 
 Checklists and adversarial briefs, per process decision? (the GM, 2026-12-07):
 
+<!-- item: RN-098 -->
 <!-- SOURCE: GM NOTES -->
 > So the other thing that I expect to come out of the process reviewer, which I guess is linked to this idea of labeled process decisions which get an ident, is the idea of checklists being used in just, like, so many places. I don't know offhand whether it makes sense to say that every process decision has a checklist associated with it, but I wonder if that is a good rule of thumb?  Or maybe even a hard requirement, because every single pitfall that we've encountered and documented could potentially translate into a checklist step... or perhaps not because maybe some of that is instead in an adversarial subagent brief?  Or both?  I have the same question about whether each standard gets its own distinct adversarial subagent brief, or whether it's more that the shared standard subagent(s) get a detailed structural brief and then are fed additional context per process decision?  I'm not sure - what do you think?
 <!-- END SOURCE -->
@@ -1220,12 +1320,14 @@ The session's answer, 2026-12-07: not a checklist per decision, but a declared E
 
 Checklists for self-assessment, and the reviewer working through one (the GM, 2026-12-07):
 
+<!-- item: RN-099 -->
 <!-- SOURCE: GM NOTES -->
 > Okay. And then... I think that when it comes to the checklists in particular, then I don't want to bias us toward using checklists for enforcement. But I think I do have an intuition that checklists are... a good tool for self-assessment. Though I suppose I'm not completely certain that checklists are better than adversarial sub-agent reviews. Though I actually wonder, now that I'm saying that out loud, whether the adversarial sub-agent review should itself use a checklist, so that the checklist for self-assessment of a process decision has the sub-agent actually considering each of the things and then checking them off, rather than just being told to consider each of the things and then possibly not making a real determination on them, you know? What do you think about that? I would like to figure out how we are going to structure this before I have you move forward with actually doing it.
 <!-- END SOURCE -->
 
 Rubber stamping, over-harshness, and measuring apart from judging (the GM, 2026-12-07):
 
+<!-- item: RN-100 -->
 <!-- SOURCE: GM NOTES -->
 > Rubber stamping is indeed a real concern, even with adversarial subagent reviews.  As is the opposite, i.e. adversarial subagents always saying that something falls short or is problematic, etc.  Which means we probably need an arbiter to resolve the back and forth, and we should be tuning the degree of "adversarialness" if you understand what I mean.
 >
@@ -1234,6 +1336,7 @@ Rubber stamping, over-harshness, and measuring apart from judging (the GM, 2026-
 
 Which branch the guards and hooks run (the GM, 2026-12-07), a candidate ident `HOOK_AND_GUARD_BRANCH`:
 
+<!-- item: RN-101 -->
 <!-- SOURCE: GM NOTES -->
 > Also, do we think guards and hooks should use main?  Or develop?  Most of the project uses develop, so my intuition is we should use develop as well for guards and hooks. Obviously the process reviewer can eventually judge this as a process decision called something like `HOOK_AND_GUARD_BRANCH` but does it make sense to switch it over for now until it gets reviewed later?
 <!-- END SOURCE -->
