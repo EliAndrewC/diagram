@@ -428,6 +428,7 @@ key	verdict	chars	guard	kind	by	over	head
 956b1499cd0877e5	PASS	163	builder-confine-hooks	refuse	message-check		BLOCKED: PLAN_READ_OK with no reason given. Give one where the token is,
 957db40e49e4f363	BASELINE	966	conflict-marker-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would stage a file that still carries a merge conflict.
 961314661bba5511	BASELINE	439	gate-write-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (gate-write): a git commit or add of a change the gate
+96bd24a06ec08600	PASS	533	builder-brief-hooks	refuse	a9a83f753eb6e7830		BLOCKED (builder-brief): a note under N TN's block asks its builder for
 974f9a8422813f72	BASELINE	598	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this `source-applicability` dispatch points the agent at files IN the repository.
 97b5f076ac22fe50	BASELINE	820	agent-prefix-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: N characters of this prompt repeat an earlier `modal-form` dispatch's, from
 98a1c8880e11bdbf	PASS	890	agent-model-hooks	refuse	ac1df8d661090ad85		BLOCKED: this `Explore` agent names `opus`, which would not follow the session's

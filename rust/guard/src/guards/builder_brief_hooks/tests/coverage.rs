@@ -226,3 +226,21 @@ fn a_named_check_and_a_told_refusal_pass_and_a_genuine_ask_does_not() {
         );
     }
 }
+
+/// 477 T97, RED FIRST: T94's told-refusal cut took a third-person ask to a builder ("asks the builder to") as a told refusal on its
+/// own, so a genuine ask written as a report passed. The third-person form now cuts a sentence only where it also names a refusal
+/// (`refuses`, `refused`); T94's notes above still pass.
+#[test]
+fn a_third_person_ask_with_no_refusal_named_is_refused() {
+    let m = marker("fix", 1, "T334", T271);
+    for note in [
+        "The GM asks the builder to run coverage before the hand-in.",
+        "The coordinator asked its builder to prove 100% coverage of the new module.",
+    ] {
+        assert_eq!(
+            said(&block("fix", "", note)),
+            Said::CoverageAsk(m.clone(), note.to_owned()),
+            "{note}"
+        );
+    }
+}

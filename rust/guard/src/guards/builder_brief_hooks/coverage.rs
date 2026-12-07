@@ -14,6 +14,8 @@
 //! 477 T94: `coverage` inside a hyphenated or underscored name (`check-process-coverage`) is no coverage, the `cover-run` and
 //! `cover-build` steps are; and a sentence is judged only up to where it turns to telling a refusal (`refuses`, `asks the
 //! builder to`), so a note telling what this guard refuses passes while "prove 100% coverage: the gate refuses less" is held.
+//! 477 T97: the third-person form cuts only a sentence that names a refusal too; alone ("The GM asks the builder to run
+//! coverage") it is a genuine ask, judged whole.
 //!
 //! Not held: a batch gate's coverage repair - its block's `REPAIR` line names a coverage red, or its CHECKS line opens with
 //! `make crate-checks` (a fix-up's, which runs coverage). The escape: a notes line `COVERAGE_ASK_OK: <reason of two words or more>`
@@ -34,11 +36,12 @@ static TERM: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)\bmake[ \t]+(?:crate-checks|coverage)\b|\bllvm-cov\b|\bcover-(?:run|build)\b|(?<![\w-])coverage(?![\w-])",
     )
 });
-/// Where a sentence turns to telling what the guard refuses (477 T94): a refusal named, or a note's ask to a builder told in the
-/// third person ("a note ... that asks the builder to run coverage"). Only the words before it are judged an ask.
-static TOLD: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?i)\brefus\w*|\bask(?:s|ed|ing)[ \t]+(?:the|a|an|its|their)[ \t]+builders?\b")
-});
+/// A refusal named (477 T94): where a sentence turns to telling what the guard refuses.
+static REFUSAL: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\brefus\w*"));
+/// A note's ask to a builder told in the third person ("a note ... that asks the builder to run coverage", 477 T94): a cut only in a
+/// sentence that also names a refusal (477 T97), so "The GM asks the builder to run coverage" is still an ask.
+static THIRD: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?i)\bask(?:s|ed|ing)[ \t]+(?:the|a|an|its|their)[ \t]+builders?\b"));
 /// An ask's verb.
 static ASK: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)\b(?:run|rerun|prove|show|reach|confirm|verify|measure|ensure|check|keep)\b")
@@ -91,13 +94,13 @@ fn split(text: &str) -> (Vec<&str>, Vec<&str>) {
     (lines[start..end].to_vec(), notes)
 }
 
-/// Does `sentence` ask for a coverage run? Only its words before a told refusal (`TOLD`) are read.
+/// Does `sentence` ask for a coverage run? Where it names a refusal (`REFUSAL`), only its words before that or before a
+/// third-person ask to a builder (`THIRD`), whichever comes first, are read; with no refusal named, all of it.
 fn asks(sentence: &str) -> bool {
-    let head = TOLD
-        .find(sentence)
-        .ok()
-        .flatten()
-        .map_or(sentence, |m| &sentence[..m.start()]);
+    let start = |re: &Regex| re.find(sentence).ok().flatten().map(|m| m.start());
+    let head = start(&REFUSAL).map_or(sentence, |refusal| {
+        &sentence[..start(&THIRD).map_or(refusal, |third| third.min(refusal))]
+    });
     hit(&TERM, head) && (hit(&ASK, head) || hit(&OPENS, head)) && !hit(&NOT, head)
 }
 
