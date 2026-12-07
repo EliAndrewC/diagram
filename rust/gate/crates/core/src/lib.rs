@@ -14,6 +14,7 @@ pub mod logs;
 pub mod measure;
 pub mod pending_message;
 pub mod plan;
+pub mod quoted;
 pub mod record;
 pub mod regresses;
 /// The retried start (462 T638), moved down to `l7r_shared` by 462 T640 so its git readers start through it too.

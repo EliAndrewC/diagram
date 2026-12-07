@@ -8,6 +8,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_gate_core::quoted::flat;
 use serde_json::{json, Value};
 
 use super::RULINGS;
@@ -36,11 +37,6 @@ fn keyed(line: &str) -> Option<(&str, &str)> {
     ["BUNDLE", "RULING", "WHY", "SPLIT", "CONCERN"]
         .contains(&key)
         .then(|| (key, value.trim_matches(markup)))
-}
-
-/// Text with every run of whitespace one space, for a quotation's search.
-fn squeezed(text: &str) -> String {
-    text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// The reply's bundle path and its rulings in order, or the first line out of form.
@@ -113,10 +109,11 @@ fn wrong(r: &Ruling, words: &str) -> Option<String> {
         Some("ONE") => None,
         Some("DISTINCT") if r.concerns.len() < 2 => Some(format!("{id}: a DISTINCT PARTIAL quotes two concerns or more, one CONCERN line each")),
         Some("DISTINCT") => {
-            let whole = squeezed(words);
+            // read as `check process-coverage` reads a split child's anchor (479 T26): the GM's blockquote marks dropped
+            let whole = flat(words);
             r.concerns
                 .iter()
-                .find(|c| !whole.contains(&squeezed(c)))
+                .find(|c| !whole.contains(&flat(c)))
                 .map(|c| format!("{id}: the concern \"{c}\" is not quoted from the item's words - quote them whole, no ellipsis (a split child's anchor, plan D3)"))
         }
         _ => Some(format!("{id}: a PARTIAL says SPLIT: DISTINCT (the passage holds distinct concerns, each quoted) or SPLIT: ONE (one concern partly spoken to)")),

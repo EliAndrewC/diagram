@@ -7,7 +7,7 @@ use serde_json::Value;
 use super::super::tests::{dir, put, sh};
 use super::*;
 
-const NOTES_TEXT: &str = "# Notes\n\nHeader text.\n\n## First message\n<!-- item: RN-001 -->\n<!-- SOURCE: GM NOTES -->\n> First words of the GM.\n<!-- END SOURCE -->\n\nSession text after the first block.\n\n<!-- item: RN-002 -->\n<!-- SOURCE: GM NOTES -->\n> Second block words.\n<!-- END SOURCE -->\n\nSession note after second.\n\n## A section with no block\n<!-- item: RN-003 -->\nSession prose of the section.\n\n### Third message\nSession text before the block.\n<!-- item: RN-004 -->\n<!-- SOURCE: GM NOTES -->\n> Fourth words.\n<!-- END SOURCE -->\nTrailing session text.\n";
+const NOTES_TEXT: &str = "# Notes\n\nHeader text.\n\n## First message\n<!-- item: RN-001 -->\n<!-- SOURCE: GM NOTES -->\n> First words of the GM.\n<!-- END SOURCE -->\n\nSession text after the first block.\n\n<!-- item: RN-002 -->\n<!-- SOURCE: GM NOTES -->\n> Second block words.\n<!-- END SOURCE -->\n\nSession note after second.\n\n## A section with no block\n<!-- item: RN-003 -->\nSession prose of the section.\n\n### Third message\nSession text before the block.\n<!-- item: RN-004 -->\n<!-- SOURCE: GM NOTES -->\n> Fourth words.\n>\n> Fifth words.\n<!-- END SOURCE -->\nTrailing session text.\n";
 
 const LEDGER_TEXT: &str = concat!(
     "{\"id\": \"RN-001\", \"source\": \"dev/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"COVERED\", \"by\": [\"MEASURED_MAX_BUILDERS\"], \"extent\": \"fully\", \"returns\": []}\n",
@@ -70,7 +70,7 @@ fn a_passage_holds_its_block_and_the_session_text_after_it_to_the_next_item() {
 fn a_sections_first_passage_takes_the_session_text_before_its_block() {
     assert_eq!(
         words("RN-004"),
-        "Session text before the block.\n<!-- SOURCE: GM NOTES -->\n> Fourth words.\n<!-- END SOURCE -->\nTrailing session text."
+        "Session text before the block.\n<!-- SOURCE: GM NOTES -->\n> Fourth words.\n>\n> Fifth words.\n<!-- END SOURCE -->\nTrailing session text."
     );
 }
 
@@ -383,6 +383,24 @@ fn a_bad_reply_is_refused_whole_and_nothing_written() {
     assert!(bundle(&e, None, &e.join("out"), "c")
         .unwrap_err()
         .contains("bundle-01.md cannot be written"));
+}
+
+/// A concern across two of the GM's quoted paragraphs stands in the words as `check process-coverage` reads them (479 T26, T03's
+/// `flat`): the blockquote marks dropped, so written without them it is taken, and written with them it is refused here, where its
+/// split child's anchor would fail T03's check.
+#[test]
+fn a_concern_across_two_quoted_paragraphs_is_read_as_the_coverage_check_reads_it() {
+    let d = world("cov-quoted");
+    let md = bundled(&d);
+    let body = |c: &str| {
+        format!("ITEM RN-001\nRULING: CAPTURED\nWHY: w\nITEM RN-004\nRULING: PARTIAL\nWHY: w\nSPLIT: DISTINCT\nCONCERN: \"Session text before the block.\"\nCONCERN: \"{c}\"\n")
+    };
+    let said = record::record(&d, &reply(&md, &body("Fourth words. Fifth words.")), "d");
+    assert!(said.is_ok(), "{said:?}");
+    let marked = reply(&md, &body("Fourth words. > > Fifth words."));
+    let got = record::record(&d, &marked, "d").unwrap_err();
+    let refused = got.contains("the concern \"Fourth words. > > Fifth words.\" is not quoted");
+    assert!(refused, "{got}");
 }
 
 #[test]

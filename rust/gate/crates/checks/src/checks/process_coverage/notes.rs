@@ -83,16 +83,9 @@ fn unclosed(file: &str, at: usize) -> String {
     format!("{file}:{}: a GM block opened here is not closed before the next opening or the file's end - write <!-- END SOURCE --> on the line after its last quoted line, outside his words", at + 1)
 }
 
-/// `text` as words: each line's blockquote marks dropped, every run of whitespace one space.
-pub(super) fn flat(text: &str) -> String {
-    text.lines()
-        .map(|l| l.trim_start().trim_start_matches(['>', ' ', '\t']))
-        .collect::<Vec<_>>()
-        .join(" ")
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-}
+/// `text` as words: each line's blockquote marks dropped, every run of whitespace one space - `core`'s, which `make
+/// coverage-checked` compares a concern by too (479 T26).
+pub(super) use l7r_gate_core::quoted::flat;
 
 /// The notes at `file`, `text` their content; `next` the id a new item takes, for the fixes.
 pub(super) fn read(text: &str, file: &str, next: &str) -> Notes {
