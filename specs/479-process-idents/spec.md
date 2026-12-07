@@ -186,8 +186,10 @@ evaluated are separate things". FR-018 to FR-020 are the result.
   does not answer for its self-assessment, and the checker reads each on its own. The checker requiring this declaration is the
   session's agreement closing the amendment ("each required by the checker"); he said "should", and then approved it with the rest
   of what was discussed, "Go ahead and let's incorporate what we've talked about into that feature now" (2026-12-07, `request.md`,
-  "Amendment 2"). A self-assessment may be `none: <why>`, as an enforcement may (FR-018): the session's, which `request.md`'s
-  closing paragraph of amendment 2, the session's record of what that approval covers, states ("each may be `none: <why>`").
+  "Amendment 2"). A self-assessment may be `none: <why>`, as an enforcement may (FR-018).
+  **Named exception, for spec-fidelity to rule on:** `none: <why>` for a self-assessment is the session's choice, not his, made
+  symmetric with enforcement's `none: <why>` (FR-018); `request.md`'s closing paragraph of amendment 2, the session's record of
+  what his approval covers, states it ("each may be `none: <why>`").
   **Named exception, for spec-fidelity to rule on:** the session's choice, not his: the kinds are the three he named, and his "or
   whatever" is met by adding a kind when one is needed, not by the checker taking any text.
 
@@ -235,10 +237,10 @@ reviewer's criterion.
   is not an item: FR-021's verdicts, FR-022's tool and FR-025's origin do not apply to it.
 
 - **FR-025 Every item names its origin.** The GM, amendment 1: "are we looking out for the pitfalls that we know have been an issue
-  in the past?" The session's answer: each item names the incident, measurement or ledger item that taught it; an item
-  that names none is listed as a pruning candidate, not refused. The items are kept in the decision's directory, in
-  `dev/process/<IDENT>/self-assessment.md` as the session's answer names it; this one file name is fixed by that approval, the rest
-  of FR-009's names stay the plan's.
+  in the past?" The session's answer: each item names the incident, measurement or ledger item that taught it, a ledger item
+  being an item of the coverage ledger of the process reviewer notes (FR-001); an item that names none is listed as a pruning
+  candidate, not refused. The items are kept in a standard file of the decision's directory (FR-009), whose name, like the rest of
+  FR-009's file names, is the plan's.
 
 - **FR-026 A measurer and an assessor, two agents.** The GM: "one way to avoid both extremes might be to have two DIFFERENT
   subagents: one which gathers the metrics and then a different one that makes the assessment. I think we do similar things in our
@@ -356,8 +358,9 @@ reviewer's measurement of need", so this feature neither seeds flaws nor require
 - **SC-017** (FR-024): every self-assessment checklist ends, after its items, in the open question of what is wrong that no item
   covers, which needs no verdict, evidence or origin; each answer given to it is recorded as a proposed new item.
 
-- **SC-018** (FR-025): every checklist item names its origin, an incident, a measurement or a ledger item; the checklist sits in
-  `dev/process/<IDENT>/self-assessment.md`; an item naming none is listed as a pruning candidate and does not fail the checker.
+- **SC-018** (FR-025): every checklist item names its origin, an incident, a measurement or an item of the coverage ledger
+  (FR-001); the checklist sits in a standard file of its ident's directory (FR-009); an item naming none is listed as a pruning
+  candidate and does not fail the checker.
 
 - **SC-019** (FR-026): in every self-assessment run, the figures come from the measurer, each with its method, and the assessor's
   verdicts cite only those figures; the measurer's input carries the evidence requirements and no expected answer; every
