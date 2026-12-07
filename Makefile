@@ -477,9 +477,10 @@ guard-messages: ## [tests] the guard messages the suites rendered that owe a rev
 	: "EACH TREE'S AND SUITE'S OWN BUNDLE (477 T21): one /tmp/l7r-check/guard-messages/MANIFEST.md for every bundle let a second builder's replace the first's before its message-check read it; a bundle is <that dir>/<tree, - for />/<guard|all>/MANIFEST.md, its path printed"; \
 	: "THE OLD WORDINGS NAMED AND DROPPED (477 T101): a recorded wording no suite renders now - workflow-hooks' three UNTYPED rows, cut by 451 T216 - was read as a live finding by 477 T96's audit; a guard the store lacks is unknown here, never stale"; \
 	: "ONE GUARD'S SUITE, ITS WORDINGS JUDGED ALONE (470 T09): only make hooks-test filled the store, a run the first tier forbids, so a builder's changed wording met its review at the landing tier (467 T21, T22, T32, T51 on 2026-12-01); a wording no case renders is owed nothing, so a new one gets a case"; \
+	: "A GUARD AS EVERY SUITE RENDERS IT (477 T128): test-checks-hooks.sh renders check-bundle-hooks' refusals, so SUITE=<guard> judged on its own suite's file left 7 such wordings to the whole-store check and PRUNE=1 could drop a row only another suite renders; hookrun.sh --stored adds each other suite's renderings of the guard, from the tree's store or the clone's newest keyed rendering"; \
 	if [ -n "$(SUITE)" ] && [ -z "$$KEY" ] && [ -z "$(REHEAD)" ]; then h="$$root/tests/hooks/hookrun.sh"; one=$$(mktemp -d); trap 'rm -rf "$$one"' EXIT; \
 	  [ -n "$(BUNDLE)" ] || "$$h" --suite "$$(git rev-parse --path-format=absolute --git-common-dir)" "$$c" "$(SUITE)" || exit 1; \
-	  "$$h" --stored "$$c" "$(SUITE)" "$$one"; s=$$?; [ "$$s" = 2 ] && exit 0; [ "$$s" = 0 ] || exit 1; \
+	  "$$h" --stored "$$c" "$(SUITE)" "$$one" "$$(git rev-parse --path-format=absolute --git-common-dir)/hooks-test/rendered"; s=$$?; [ "$$s" = 2 ] && exit 0; [ "$$s" = 0 ] || exit 1; \
 	  o=$(SUITE); o=$${o##*/}; o=$${o#test-}; o=--only=$${o%.sh}; \
 	  if [ -n "$(PRUNE)" ]; then "$$g" messages prune "$$one" "$$r" "$$o"; \
 	  elif [ -n "$(BUNDLE)" ]; then "$$g" messages owed "$$one" "$$r" /tmp/l7r-check/guard-messages "$$root" "$$o"; \

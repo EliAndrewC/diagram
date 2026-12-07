@@ -165,6 +165,26 @@ out=$(mk "$A" guard-messages SUITE=nr-hooks BUNDLE=1); rc=$?
 check "a bundle of a suite not yet run here is refused with the run to make first" '[ "$rc" != 0 ] && [ "$(runs "$A" nr-hooks)" = 0 ] && case $out in *"fix: make guard-messages SUITE=nr-hooks (BUNDLE=1 after it)"*) true ;; *) echo "$out"; false ;; esac'
 out=$(mk "$A" guard-messages SUITE=no-such-hooks); rc=$?
 check "a guard with no suite is refused with its fix" '[ "$rc" != 0 ] && case $out in *"no tests/hooks/test-no-such-hooks.sh"*"fix:"*) true ;; *) echo "$out"; false ;; esac'
+# feature 477 T128: A GUARD'S WORDINGS AS EVERY SUITE RENDERS THEM. SUITE=<guard> read <guard>.sh.jsonl alone, but another suite renders a
+# guard's wordings too (test-checks-hooks.sh renders check-bundle-hooks' and record-edit-hooks' refusals): 7 such wordings owed a review
+# only the whole-store check named, and PRUNE=1 could drop a row only another suite renders. Now every other suite's renderings OF THAT
+# GUARD are judged beside its own - the tree store's file, or, for a suite the store lacks, its newest keyed rendering - never another
+# guard's. Here zz-hooks, no suite of the tree's store, renders fx-hooks' first wording, recorded PASS; a row nothing renders is dropped.
+R="$A/.git/hooks-test/rendered"; M="$A/.git/hooks-test/messages"
+printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"refuse","text":"an older keyed wording of fx, superseded"}\n' > "$R/zz-hooks.sh@0000000000000001.jsonl"
+touch -d '1 hour ago' "$R/zz-hooks.sh@0000000000000001.jsonl"
+printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"refuse","text":"the old wording of fx"}\n{"guard":"state-sync","event":"PreToolUse","kind":"refuse","text":"a state-sync wording zz renders"}\n' >"$R/zz-hooks.sh@0000000000000002.jsonl"
+printf 'deadbeefdeadbeef\tPASS\t9\tfx-hooks\trefuse\tfixture\t\ta wording no suite renders\n' >> "$A/dev/guard-messages.tsv"
+out=$(mk "$A" guard-messages SUITE=fx-hooks PRUNE=1); rc=$?
+check "PRUNE=1 keeps a guard's recorded wording another suite renders (its newest keyed rendering)" '[ "$rc" = 0 ] && grep -q "	fx-hooks	refuse	fixture		the old wording of fx$" "$A/dev/guard-messages.tsv" || { echo "$out"; false; }'
+check "... and drops the row no suite renders" '! grep -q "^deadbeefdeadbeef" "$A/dev/guard-messages.tsv"'
+out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
+check "... an older keyed rendering of that suite is not judged" '[ "$rc" = 0 ] && case $out in *"2 wordings, each reviewed"*) true ;; *) echo "$out"; false ;; esac'
+printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"notice","text":"a wording of fx only another suite renders"}\n{"guard":"state-sync","event":"PreToolUse","kind":"refuse","text":"an unreviewed state-sync wording in that suite"}\n' > "$M/yy-hooks.sh.jsonl"
+out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
+check "SUITE= owes a review for a guard's wording another suite in the tree's store renders" '[ "$rc" != 0 ] && [ "$(printf "%s\n" "$out" | grep -c "NOT REVIEWED: fx-hooks notice")" = 1 ] || { echo "$out"; false; }'
+check "... never that suite's renderings of another guard" '[ "$(owed "$out" state-sync)" = 0 ]'
+rm -f "$M/yy-hooks.sh.jsonl"
 # 477 T84: A GREEN STAMPED OUTSIDE THE CORRECTNESS TIER IS NOT GREEN INSIDE IT. From check-1595 (2026-12-07 10:54Z) the tier held
 # test-l7r-guard.sh "unchanged since it last went green" on a key a pool tree's run had stamped, while the tier's own runs of that key
 # had been red since check-1591 (477 T73), so a red seen only in the tier stayed hidden. A tier run (HOOKS_OWN) skips a suite only at
