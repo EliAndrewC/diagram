@@ -29,3 +29,7 @@ exist under `dev/process/`.
 ## His approval (2026-12-07)
 
 > yes please file that - I agree with your proposal for how it should work
+
+## His addition (2026-12-07, after approving; dictated: "spuitting" read as "splitting")
+
+> Okay, sounds good, and we should make sure we're not blowing through our token budget by reading and processing any especially large files over and over again, e.g. doing the guard work might require spuitting up guards.md first- same with any other .md file we need to read a lot.
