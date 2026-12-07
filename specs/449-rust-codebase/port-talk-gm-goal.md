@@ -1229,3 +1229,11 @@ Rubber stamping, over-harshness, and measuring apart from judging (the GM, 2026-
 >
 > But yeah, the checklists could require actual measurements rather than just asserting "yeah that's fine", etc.  And one way to avoid both extremes might be to have two DIFFERENT subagents: one which gathers the metrics and then a different one that makes the assessment. I think we do similar things in our research, don't we?
 <!-- END SOURCE -->
+
+Which branch the guards and hooks run (the GM, 2026-12-07), a candidate ident `HOOK_AND_GUARD_BRANCH`:
+
+<!-- SOURCE: GM NOTES -->
+> Also, do we think guards and hooks should use main?  Or develop?  Most of the project uses develop, so my intuition is we should use develop as well for guards and hooks. Obviously the process reviewer can eventually judge this as a process decision called something like `HOOK_AND_GUARD_BRANCH` but does it make sense to switch it over for now until it gets reviewed later?
+<!-- END SOURCE -->
+
+Context: scripts/hooks/l7r-hook runs the /diagram mirror's copy first (main's, feature 449 R6), so every session - the coordinator's and every builder's - runs main's guards; tonight main stood still from 23:43Z to about 02:20Z while the guard fixes T33, T37, T38 waited in the lane. Develop has passed the correctness tier (tests) but not the full gate (coverage, lint, review).
