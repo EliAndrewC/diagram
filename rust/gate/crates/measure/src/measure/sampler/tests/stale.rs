@@ -51,6 +51,9 @@ fn a_sampler_on_a_versioned_tools_build_runs_the_next_build_the_good_link_names(
 #[test]
 fn a_start_replaces_a_running_sampler_whose_program_was_deleted() {
     let (dir, mut env) = real("stale-start");
+    // its stand-in copies `sleep` before it names itself: under a coverage run's load that `cp` outlasted the 3 s default (lane-257,
+    // its `cp` still running at the run's end), so this world waits up to 30 s - a poll, ended at the pid file's write
+    env.wait_tenths = 300;
     // a stand-in that names itself, then runs a copy of `sleep` that is deleted under it. The copy is made by `cp` inside the
     // stand-in, never by this test process: a file this process holds open for writing is inherited by whatever child a parallel
     // test forks in that moment, and the stand-in's exec of it then fails `Text file busy` (ETXTBSY) - the stand-in exits, its

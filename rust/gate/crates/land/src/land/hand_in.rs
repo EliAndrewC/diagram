@@ -744,8 +744,8 @@ enum Resumed {
 fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
     let base = std::fs::read_to_string(hand.file("base")).unwrap_or_default();
     // a stop left before 477 T49 kept no held file: its scratch commit is the first one
-    let held = std::fs::read_to_string(hand.file("held")).ok();
-    hand.held = held
+    let held_text = std::fs::read_to_string(hand.file("held")).ok();
+    hand.held = held_text
         .filter(|h| !h.is_empty())
         .unwrap_or_else(|| hand.sha.clone());
     let head = must(&hand.tree, &["rev-parse", "HEAD"])?;

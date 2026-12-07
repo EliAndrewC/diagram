@@ -72,9 +72,9 @@ fn a_spec_directory_s_owner_passes_over_the_batch_s_own_changes_to_the_filing_be
     // lane-256's a0bc8d71e1 (477 T36): a change of the batch writing under the closing feature's directory
     commit(&dir, "specs/449-a/noted.jsonl", "{}\n");
     let change = run(&dir, &["rev-parse", "HEAD"]);
-    let files = ["specs/449-a/".to_owned()];
+    let paths = ["specs/449-a/".to_owned()];
     assert_eq!(
-        by_owner(&dir, &files, &[change.clone()]),
+        by_owner(&dir, &paths, &[change.clone()]),
         format!(
             "the session's filing {} (\"c\"): specs/449-a/",
             short(&filed)
@@ -82,7 +82,7 @@ fn a_spec_directory_s_owner_passes_over_the_batch_s_own_changes_to_the_filing_be
     );
     // every commit that wrote it the batch's: the feature's spec, never one of the batch's changes
     assert_eq!(
-        by_owner(&dir, &files, &[change, filed]),
+        by_owner(&dir, &paths, &[change, filed]),
         "feature 449-a's spec: specs/449-a/"
     );
     let lane = [

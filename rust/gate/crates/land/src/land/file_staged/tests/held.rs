@@ -330,8 +330,9 @@ fn a_held_filing_from_a_held_tree_moves_the_clone_beside_staging_and_its_next_ro
     git(&w.root, &["commit", "-qm", "479: amendment 1"]);
     let own = w.rev("HEAD");
     hand_in_at(&w.tool, &[("rust/handed.rs", "fn h() {}\n")]);
-    // the session's uncommitted filing in the clone
+    // the session's uncommitted filing in the clone, staged: a staged path is no operation begun, so the clone still moves
     put(&w.root, TASKS_MD, &with_task("T10"));
+    git(&w.root, &["add", "--", TASKS_MD]);
     let said = file_from(&w.tool, &own);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("specs/467-a"), "{}", said.stdout);
@@ -356,6 +357,9 @@ fn a_held_filing_from_a_held_tree_moves_the_clone_beside_staging_and_its_next_ro
         .unwrap()
         .contains("T10 filed"));
     assert_eq!(git(&w.tool, &["rev-parse", "HEAD"]), own);
+    // still staged after the move; unstaged again, as the session's plain filing finds it
+    assert_eq!(git(&w.root, &["diff", "--cached", "--name-only"]), TASKS_MD);
+    git(&w.root, &["reset", "-q", "--", TASKS_MD]);
     // the next round on the same lines files
     let round = amended.replace(
         "its enforcement.",
