@@ -42,6 +42,8 @@ Measured in the coordinator tree on 2026-12-07 at c2dc0834c2 (`docs/guards.md` l
 
 ## Review history
 
+- 2026-12-07, round 1: FAITHFUL.
+
 ## Task sections
 
 ### T01 (the split of `docs/guards.md`, the feature's first build commit: spec FR-014, SC-009, FR-005, FR-008, FR-012; plan D1 to D9)
