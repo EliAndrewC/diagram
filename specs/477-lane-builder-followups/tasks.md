@@ -40,3 +40,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T75 [bugfix] 477 T71's coverage-ask rule (e8166c3161, builder_brief_hooks.rs) reads only the notes below the block's REPORT line, so a coverage ask written above the BUILDER-BRIEF marker still reaches the builder: read every line of the prompt outside the block (from its marker to its REPORT line), red-first with an above-the-marker case
       research: rendering
+- [ ] T76 [bugfix] spec-cycle's ledger rows go unwritten: make ledger-owed AGENT= lists none of a spec-cycle's spec-fidelity passes, under its own session id or the coordinator's, so it writes no dev/review-ledger.md row. Twice on 2026-12-07: 479 amendment 3 (1 pass, 3a99c15f17) and amendment 4 (4 passes, 696e4717ec). Find which id a nested agent's (spec-cycle -> spec-fidelity) transcript is filed under, and make ledger-owed read it; then write the 5 owed rows. Red-first
+      research: rendering
