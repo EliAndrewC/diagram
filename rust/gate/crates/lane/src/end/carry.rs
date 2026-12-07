@@ -279,9 +279,15 @@ fn kept_or_filed(
     let now = l7r_gate_core::record::repo::utc_now();
     let (head, _) = kept.split_once(HAND).unwrap_or((&kept, ""));
     match crate::repairs::file(common, &now, &entry) {
-        Ok(r) => format!(
-            "{head} - filed as integrate repair {r} for a builder: make builder-next offers it"
-        ),
+        Ok(r) => {
+            // 477 T127 (lane-280's r331): the fix-up's own entry answered by this filing, its done refs parked
+            let moot = crate::moot::filed(common, &fix.repair, id, &r, &now)
+                .then(|| format!("; its fix-up {} answered moot by that filing", fix.repair))
+                .unwrap_or_default();
+            format!(
+                "{head} - filed as integrate repair {r} for a builder: make builder-next offers it{moot}"
+            )
+        }
         Err(e) => format!("{kept} (its repair could not be filed: {e})"),
     }
 }
