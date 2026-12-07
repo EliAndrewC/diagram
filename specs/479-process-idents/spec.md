@@ -20,7 +20,9 @@ for a new kind of claim.
 **Input**: `request.md` - the GM's words of 2026-12-06 and 2026-12-07, verbatim, the session's answers between them (summarized),
 and the session's three-phase proposal, which he approved; and its section "Amendment 1: enforcement and self-assessment
 (2026-12-07)", the GM's two messages on checklists and reviewer briefs, verbatim, and the session's answers to them (summarized),
-which FR-018 to FR-020 carry.
+which FR-018 to FR-020 carry; and its section "Amendment 2: how a self-assessment is run (2026-12-07)", his three messages on
+checklists, measurement and arbitration, verbatim, the session's answers to them (summarized), and his approval of both amendments,
+which FR-021 to FR-028 carry.
 
 ## Why
 
@@ -54,7 +56,9 @@ Three voices are kept apart below: **the GM's words** (verbatim, `request.md`); 
 proposal of 2026-12-07, approved by the GM as a whole); **the session's** (its answers between his messages, which he endorsed in
 direction only - "I do like your idea for reusing the existing machinery", "that seems like the right granularity to me" - and of
 whose particulars he said "I have not thought through what all of those specifics are"). A requirement resting on the session's
-words alone is the plan's to settle, the simpler route first.
+words alone is the plan's to settle, the simpler route first. The session's answers within amendments 1 and 2 stand apart from
+that: he approved them as a whole, "Go ahead and let's incorporate what we've talked about into that feature now" (2026-12-07), as
+he approved the proposal; they are still not his words, and are marked as the session's where a requirement rests on them.
 
 ### Phase 1: the reviewer-notes coverage ledger
 
@@ -178,22 +182,79 @@ evaluated are separate things". FR-018 to FR-020 are the result.
   and adversarial reviewer criterion for self-evaluating". So each ident's directory declares, separately from its enforcement, the
   means by which those questions are asked when the decision is evaluated, re-measured or tuned; what is declared as its enforcement
   does not answer for its self-assessment, and the checker reads each on its own. The checker requiring this declaration is the
-  session's agreement closing the amendment ("each required by the checker"), to which no reply of his is on record; he said
-  "should". **Named exceptions, for spec-fidelity to rule on:** (a) the session's choice, not his: the kinds are the three he named,
-  and his "or whatever" is met by adding a kind when one is needed, not by the checker taking any text; (b) the session's, in its
-  instruction for this amendment, not his and not in `request.md`: a self-assessment may be `none: <why>`, as an enforcement may
-  (FR-018); `request.md` gives that form for enforcement only.
+  session's agreement closing the amendment ("each required by the checker"); he said "should", and then approved it with the rest
+  of what was discussed, "Go ahead and let's incorporate what we've talked about into that feature now" (2026-12-07, `request.md`,
+  "Amendment 2"). A self-assessment may be `none: <why>`, as an enforcement may (FR-018): the session's, which `request.md`'s
+  closing paragraph of amendment 2, the session's record of what that approval covers, states ("each may be `none: <why>`").
+  **Named exception, for spec-fidelity to rule on:** the session's choice, not his: the kinds are the three he named, and his "or
+  whatever" is met by adding a kind when one is needed, not by the checker taking any text.
 
 - **FR-020 Reviewer criteria live with their decision and go to shared reviewer agents.** The GM asked the question above (separate
   briefs per standard, or shared agents with a structural brief "fed additional context per process decision") and said "I'm not
   sure - what do you think?" The session's answer: few shared reviewer agents, each with a structural brief, each decision's
   criteria fed to them in its bundle (impl-drift's pattern), a new agent only where the verdicts, reading or tools differ. From
   it: an adversarial reviewer criterion a decision declares (FR-018 or FR-019) is kept in that decision's
-  directory, and the shared agent that judges it receives it in that decision's bundle. `request.md` says only "fed in its bundle";
-  keeping the criterion in the decision's directory is the session's, in its instruction for this amendment. **Named exceptions, for
-  spec-fidelity to rule on:** (a) his reply did not address this answer, and the session takes his not disputing it as accepting it;
-  (b) the criterion's place in the decision's directory, which rests on the session alone. Which shared agents there
-  are and how many is the plan's.
+  directory, and the shared agent that judges it receives it in that decision's bundle. Both rest on the session's answer, which he
+  approved with the rest of what was discussed, "Go ahead and let's incorporate what we've talked about into that feature now"
+  (2026-12-07, `request.md`, "Amendment 2"); the session's record of what that covers, closing that section, states "the reviewer
+  criteria live in the decision's own directory and reach the shared agents through their bundles". Which shared agents there are
+  and how many is the plan's.
+
+Amendment 2 (`request.md`, "Amendment 2: how a self-assessment is run (2026-12-07)"). The GM, 2026-12-07: "I don't want to bias us
+toward using checklists for enforcement. But I think I do have an intuition that checklists are... a good tool for self-assessment";
+he wondered "whether the adversarial sub-agent review should itself use a checklist", and named two risks, rubber-stamping and "the
+opposite, i.e. adversarial subagents always saying that something falls short or is problematic". He approved the session's answers
+with "Go ahead and let's incorporate what we've talked about into that feature now." FR-021 to FR-028 are how a self-assessment
+(FR-019) is run. Enforcement (FR-018) is unchanged by them: no kind is preferred for it, a checklist no more than a tool or a
+reviewer's criterion.
+
+- **FR-021 The checklist is the reviewer's answer form.** The GM: "the checklist for self-assessment of a process decision has the
+  sub-agent actually considering each of the things and then checking them off, rather than just being told to consider each of the
+  things and then possibly not making a real determination on them"; "the checklists could require actual measurements rather than
+  just asserting 'yeah that's fine'". The session's answer: a self-assessment checklist is the form the reviewer answers on, not its
+  brief. Each item gets one verdict: MET, with its evidence (a figure, a quote or a command's output); NOT MET, with what falls
+  short; N/A, with why; or NEEDS-MEASUREMENT (FR-026). "Considered" is no verdict. Each item states the evidence its MET needs
+  (the session's "the checklist's evidence requirements", FR-026).
+
+- **FR-022 A tool checks the reply's completeness, not its judgment.** The session's answer: a tool reads a filled checklist and
+  fails it where an item has no verdict, a MET has no evidence, a NOT MET says nothing of what falls short, or an N/A has no why;
+  it does not judge whether a verdict is right. NEEDS-MEASUREMENT counts as a verdict. What the tool is (a new make target or a
+  mode of the FR-012 checker) is the plan's.
+
+- **FR-023 The author answers first; the reviewer re-judges blind.** The session's answer: the author of a self-assessment (whoever
+  evaluates, re-measures or tunes the decision) fills the checklist first; the reviewer then judges every item without seeing the
+  author's answers, and an item on which the two differ is itself a finding. The reviewer here is the assessor of FR-026: the
+  session's answer named one shared reviewer before the measurer was split from it, and the session's choice is that the assessor
+  is the one who re-judges.
+
+- **FR-024 Every checklist ends in one open question.** The session's answer: the last item of every self-assessment checklist asks
+  what is wrong that no item covers; each answer to it is recorded as a proposed new item.
+
+- **FR-025 Every item names its origin.** The GM, amendment 1: "are we looking out for the pitfalls that we know have been an issue
+  in the past?" The session's answer: each item names the incident, measurement or ledger item (FR-001) that taught it; an item
+  that names none is listed as a pruning candidate, not refused. The items are kept in the decision's directory, in
+  `dev/process/<IDENT>/self-assessment.md` as the session's answer names it; this one file name is fixed by that approval, the rest
+  of FR-009's names stay the plan's.
+
+- **FR-026 A measurer and an assessor, two agents.** The GM: "one way to avoid both extremes might be to have two DIFFERENT
+  subagents: one which gathers the metrics and then a different one that makes the assessment. I think we do similar things in our
+  research, don't we?" The session's answer (the research already splits gathering from judging): a MEASURER runs the decision's
+  recorded measurement commands and reports each figure with its method; it sees the checklist's evidence requirements but not the
+  hoped-for answer. An ASSESSOR rules the checklist on those figures alone and never re-measures; where they do not settle an item,
+  its verdict is NEEDS-MEASUREMENT, and that item goes back to the measurer. Whether they are new agents or existing ones (the
+  session's answer cites `measure-reader`, which measures read-only, as a precedent) is the plan's.
+
+- **FR-027 The round arbiter resolves a dispute.** The GM: "we probably need an arbiter to resolve the back and forth". The session's
+  answer: an assessor's dispute with the author that runs past its round cap goes to the round arbiter, whose ruling settles it.
+  Using the existing `round-arbiter` agent, rather than a new arbiter, is the session's; the round cap is the plan's, and any
+  number it sets without a measurement is a GUESS.
+
+- **FR-028 Reviewer calibration is one shared decision.** The GM: "we should be tuning the degree of 'adversarialness' if you
+  understand what I mean". The session's answer: a reviewer's adversarialness is calibrated by measurement from the review ledger
+  and the round arbiter's rulings - too harsh when its findings are often overturned or fixed with no visible change; too lenient
+  when its pass rate is high while problems surface later in what it passed. Calibration is itself one process decision, one ident
+  shared across reviewers, not one per decision; the two measures are the session's, and every threshold on them is a GUESS until
+  measured. When that ident is created is the plan's. Seeded flaws are deferred (Out of scope).
 
 ### Phase 3: the meta-decisions as the first idents
 
@@ -227,6 +288,9 @@ same feature or not." So whether they join this feature or another is his to dis
 The process reviewer itself. Taking `docs/process-decisions.md`'s sections or the audit register as the first inventory of idents
 (the session's suggestion, 2026-12-07): part of the reviewer's own work above, beyond the three meta-idents. Any change to the
 research record or its claims: the claims machinery's code is reused, its records untouched.
+Seeded flaws, deferred: the session's answer to amendment 2 named, as the cleanest test of a reviewer's calibration (FR-028), an
+assessment given a known seeded flaw now and then; its record of what he approved says "seeded flaws may wait for the process
+reviewer's measurement of need", so this feature neither seeds flaws nor requires calibration to use them.
 
 ## Success criteria
 
@@ -271,6 +335,34 @@ research record or its claims: the claims machinery's code is reused, its record
 
 - **SC-013** (FR-020): each adversarial reviewer criterion an ident declares is kept in that ident's directory, and the bundle
   given to the shared reviewer agent that judges that ident carries it.
+
+- **SC-014** (FR-021): every self-assessment checklist states, for each item, the evidence its MET needs, and a filled checklist
+  gives each item exactly one of MET, NOT MET, N/A and NEEDS-MEASUREMENT; an item answered "considered", or with no verdict, is no
+  answer.
+
+- **SC-015** (FR-022): the completeness tool fails a filled checklist with an item lacking a verdict, a MET lacking evidence, a NOT
+  MET lacking what falls short, or an N/A lacking its why, and passes one complete in those terms, NEEDS-MEASUREMENT verdicts
+  included, whatever its verdicts are.
+
+- **SC-016** (FR-023): in every self-assessment run, the author's filled checklist is recorded before the assessor's, the assessor's
+  input carries none of the author's answers, and each item on which their verdicts differ is recorded as a finding.
+
+- **SC-017** (FR-024): every self-assessment checklist's last item is the open question of what is wrong that no item covers, and
+  each answer given to it is recorded as a proposed new item.
+
+- **SC-018** (FR-025): every checklist item names its origin, an incident, a measurement or a ledger item; the checklist sits in
+  `dev/process/<IDENT>/self-assessment.md`; an item naming none is listed as a pruning candidate and does not fail the checker.
+
+- **SC-019** (FR-026): in every self-assessment run, the figures come from the measurer, each with its method, and the assessor's
+  verdicts cite only those figures; the measurer's input carries the evidence requirements and no expected answer; every
+  NEEDS-MEASUREMENT item is returned to the measurer before the run closes.
+
+- **SC-020** (FR-027): an assessor-author dispute past its round cap is ruled by the round arbiter, the ruling recorded, and the run
+  goes on from that ruling.
+
+- **SC-021** (FR-028): exactly one ident records reviewer calibration, and no other ident records a reviewer's; its record measures each
+  reviewer's overturned or no-change findings and its pass rate against problems found later in what it passed, from the review
+  ledger and the round arbiter's rulings.
 
 ## Review history
 
