@@ -773,9 +773,7 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
         .find(|d| !prefer.is_empty() && key_of(Path::new(d)) == prefer);
     let open =
         crate::guards::set_down_hooks::open_performance(clone, common, &first.unwrap_or_default());
-    let known = crate::builder_brief::targets(
-        &std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default(),
-    );
+    let known = policy::unpromoted::known_here(clone); // 477 T155: a target handed in is no new mechanism
     let mut lines: BTreeMap<String, Option<BTreeSet<String>>> = BTreeMap::new();
     let mut out = Vec::new();
     for t in open.unwrap_or_default() {

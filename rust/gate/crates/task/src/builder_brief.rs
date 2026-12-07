@@ -51,11 +51,10 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
 use l7r_shared::builder_brief::{
-    measurement, mechanism, oversize, targets, Marker, Oversize, AGENT, JOBS_MAX, KINDS,
-    MEASURES_MAX,
+    measurement, mechanism, oversize, Marker, Oversize, AGENT, JOBS_MAX, KINDS, MEASURES_MAX,
 };
 use l7r_shared::builder_pool;
-use l7r_shared::builder_queue::policy;
+use l7r_shared::builder_queue::policy::{self, unpromoted};
 use l7r_shared::builder_queue::repairs::{self, staged, staged::MAIN_KEY, Repair};
 use l7r_shared::speckit::{marks, tasks};
 use l7r_shared::tiers::Reuse;
@@ -397,7 +396,7 @@ fn take(a: &Ask, key: &str, repair: Option<&Repair>, staged: bool) -> Vec<String
 }
 
 /// The branch a staged integrate repair's handout stands at (464 T03).
-const STAGING: &str = "refs/heads/staging";
+pub(super) const STAGING: &str = "refs/heads/staging";
 
 /// The handout's keep for a `why` `main` or `revert` entry - none more for a red merge, the merge already on `staging` - or none
 /// where `r` is neither, which builds on its done commits as any repair's handout does (a `with` entry's among them: its base is
@@ -667,7 +666,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
 /// is forward only from the `develop` it froze (a filing's move loses it, an error) and S must hold `develop` (a merged filing is in
 /// no snapshot), and a red's prefix move needs the same - so the tree still starts here, and a task whose line it lacks yet is told
 /// where to read it ([`unpromoted`]).
-const DEVELOP: &str = "refs/heads/develop";
+pub(super) const DEVELOP: &str = "refs/heads/develop";
 
 /// The feature directory's name and its tasks' text (`tasks.md` and `tasks-done.md`) - at `staged` as `staging` holds them (464
 /// T144), else the clone's own files; a `why` `main` repair's, `main` and none.
@@ -695,70 +694,6 @@ pub(crate) fn spec_of(
         return Ok((name, tasks::all_text_at(clone, STAGING, key)));
     }
     Ok((name, tasks::all_text(&dir).unwrap_or_default()))
-}
-
-/// THE REFUSAL OF A TICKED TASK (470 T26): the tasks of `lines` (feature `key`) whose box is ticked, open or archived, named with the
-/// lane repair's route and the filing of new work; none where every box is open. Why (as found; since 468 T172 such a tree is left held
-/// and named): `builder_tree`'s `landed` counted a tree held only by ticked tasks free at the next handout - the session briefed integrate repair r122's fix as 468 T49, ticked, and the pool
-/// handed its tree t269 to 473 T09 minutes later, which would have reset the builder's edits.
-fn ticked(key: &str, lines: &[(&String, String)]) -> Option<String> {
-    let done: Vec<&str> = lines
-        .iter()
-        .filter(|(_, l)| {
-            let l = l.trim_start();
-            l.starts_with("- [x]") || l.starts_with("- [X]")
-        })
-        .map(|(t, _)| t.as_str())
-        .collect();
-    (!done.is_empty()).then(|| format!("builder-brief: refused - {} is ticked: its work has landed, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F={key} TITLE=\"...\", then brief that task\n", done.join(", ")))
-}
-
-/// Why `task` has no line to brief from: at `staged` a task the clone's own tasks.md holds is not yet filed onto `staging` (464
-/// T144), else it is not filed at all.
-fn unlined(clone: &Path, name: &str, key: &str, task: &str, staged: bool) -> String {
-    let here = feature_dir(clone, key)
-        .and_then(|d| tasks::all_text(&d).ok())
-        .and_then(|all| task_line(&all, task));
-    if staged && here.is_some() {
-        return format!("builder-brief: refused - {task} is in the clone's specs/{name}/tasks.md but not on {STAGING}: at hand-in-base staged a task is briefed once it is filed - make file-staged MSG=\"<subject>\", then brief it again\n");
-    }
-    format!("builder-brief: refused - specs/{name}/tasks.md has no task {task} (make task-add F={key} TITLE=\"...\" files one)\n")
-}
-
-/// The block's line for the tasks of `lines` (the brief's feature `key`, directory `name`) whose line `staging` holds and `develop`
-/// lacks yet (464 T144): where the builder, its tree at `develop`, reads it; none where `develop` holds them all.
-fn unpromoted(clone: &Path, key: &str, name: &str, lines: &[(&String, String)]) -> String {
-    let on_develop = tasks::all_text_at(clone, DEVELOP, key);
-    let ids: Vec<&str> = lines
-        .iter()
-        .map(|(t, _)| t.as_str())
-        .filter(|t| !t.contains(':') && task_line(&on_develop, t).is_none())
-        .collect();
-    if ids.is_empty() {
-        return String::new();
-    }
-    format!(
-        "{}'s line is filed on staging, not yet in your tree: `git show {STAGING}:specs/{name}/tasks.md`.\n",
-        ids.join(",")
-    )
-}
-
-/// The refusal of a brief whose tree would start at `develop` lacking a task's line (468 T186): the first task of `lines` (feature
-/// `key`; another feature's as `<feature>:<task>`) whose line `develop` lacks, with its wait as the ranking names it; none where
-/// `develop` holds them all, or does not stand (the handout refuses that on its own).
-fn unpromoted_wait(clone: &Path, key: &str, lines: &[(&String, String)]) -> Option<String> {
-    let verify = format!("{DEVELOP}^{{commit}}");
-    if crate::git(clone, &["rev-parse", "-q", "--verify", &verify]).0 != Some(0) {
-        return None;
-    }
-    lines.iter().find_map(|(t, _)| {
-        let (f, id) = t.split_once(':').unwrap_or((key, t.as_str()));
-        let on = tasks::all_text_at(clone, DEVELOP, f);
-        task_line(&on, id).is_none().then(|| {
-            let wait = l7r_shared::builder_queue::policy::unpromoted::wait(clone, f, id);
-            format!("builder-brief: refused - {t}: {wait}. At start-base develop a tree starts at develop's tip, so a task is briefed once develop holds its line (468 T186); make builder-next offers the work it holds\n")
-        })
-    })
 }
 
 /// [`hinted`] with no sweep hint, as the crate's tests ask it.
@@ -890,16 +825,20 @@ pub(crate) fn hinted(
     // where the tree starts at `staging`'s tip, which holds it (468 T49)
     let at_staging = env.develop && builder_tree::staging_start(&clone, &key, &bundle).is_some();
     // 468 T186: ...and a task, no repair, whose tree would start at `develop` lacking its line is refused, its wait named, as the
-    // ranking passes it over - on 2026-12-05 468 T184 and 463 T163 were briefed so and released by hand
+    // ranking passes it over - on 2026-12-05 468 T184 and 463 T163 were briefed so and released by hand; 477 T155: so is one whose
+    // line names a target only staging holds, its wait that hand-in's promotion (a target handed in is no new mechanism)
     if env.develop && !main && repair.is_none() && !at_staging {
-        if let Some(why) = unpromoted_wait(&clone, &key, &lines) {
+        let staged = || {
+            unpromoted::Staged::read(&clone).first(&clone, &key, &bundle, &lines).map(|(t, w)| format!("builder-brief: refused - {t}: {w}. At start-base develop a tree starts at develop's tip, so a task is briefed once develop holds the targets its line names; make builder-next offers the work it holds\n"))
+        };
+        if let Some(why) = unpromoted_wait(&clone, &key, &lines).or_else(staged) {
             return refused(why);
         }
     }
     if env.staged && !main && !at_staging {
         tools.push_str(&unpromoted(&clone, &key, &name, &lines));
     }
-    let known = targets(&std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default());
+    let known = unpromoted::known(&clone, env.develop);
     let named = lines
         .iter()
         .find_map(|(t, line)| mechanism(line, &known).map(|what| (*t, what)));
@@ -994,5 +933,7 @@ mod repair_lines;
 #[cfg(test)]
 mod tests;
 mod tools;
+mod waits;
 
 use repair_lines::{repair_line, FIXUP_STOP};
+use waits::{ticked, unlined, unpromoted, unpromoted_wait};

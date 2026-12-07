@@ -107,11 +107,9 @@ pub fn idle_walk_in<R>(
     let work: Vec<&policy::Ranked> = r.work.iter().filter(|w| !passed(w)).collect();
     // GUARD_EDIT_OK: feature 451 T481 - the entry's fix flag, as make queue and make builder-next say it, so the block never names a
     // command make builder-brief refuses without saying so
-    let known = crate::builder_brief::targets(
-        &std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default(),
-    );
-    // GUARD_EDIT_OK: feature 470 T160 - each pick asked in turn, the first the handout serves named, those above it said passed
-    // GUARD_EDIT_OK: feature 470 T164 - the walk itself is served's, which make builder-next asks too
+    let known = policy::unpromoted::known_here(clone); // 477 T155: a target handed in is no new mechanism
+                                                       // GUARD_EDIT_OK: feature 470 T160 - each pick asked in turn, the first the handout serves named, those above it said passed
+                                                       // GUARD_EDIT_OK: feature 470 T164 - the walk itself is served's, which make builder-next asks too
     let Some(s) = served(&work, &mut refused) else {
         let verdict = r
             .unread

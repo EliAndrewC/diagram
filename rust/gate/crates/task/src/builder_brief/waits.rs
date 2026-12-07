@@ -1,0 +1,82 @@
+//! THE BRIEF'S REFUSALS FOR A TASK'S LINE (moved out of `builder_brief.rs` by 477 T155 under the file-scale bar): a ticked task
+//! ([`ticked`]), one with no line ([`unlined`]), where the builder reads a line its tree lacks ([`unpromoted`]) and the wait of one
+//! whose tree would start at `develop` lacking it ([`unpromoted_wait`]).
+
+use std::path::Path;
+
+use l7r_shared::speckit::tasks;
+
+use super::{feature_dir, task_line, DEVELOP, STAGING};
+
+/// THE REFUSAL OF A TICKED TASK (470 T26): the tasks of `lines` (feature `key`) whose box is ticked, open or archived, named with the
+/// lane repair's route and the filing of new work; none where every box is open. Why (as found; since 468 T172 such a tree is left held
+/// and named): `builder_tree`'s `landed` counted a tree held only by ticked tasks free at the next handout - the session briefed integrate repair r122's fix as 468 T49, ticked, and the pool
+/// handed its tree t269 to 473 T09 minutes later, which would have reset the builder's edits.
+pub(super) fn ticked(key: &str, lines: &[(&String, String)]) -> Option<String> {
+    let done: Vec<&str> = lines
+        .iter()
+        .filter(|(_, l)| {
+            let l = l.trim_start();
+            l.starts_with("- [x]") || l.starts_with("- [X]")
+        })
+        .map(|(t, _)| t.as_str())
+        .collect();
+    (!done.is_empty()).then(|| format!("builder-brief: refused - {} is ticked: its work has landed, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F={key} TITLE=\"...\", then brief that task\n", done.join(", ")))
+}
+
+/// Why `task` has no line to brief from: at `staged` a task the clone's own tasks.md holds is not yet filed onto `staging` (464
+/// T144), else it is not filed at all.
+pub(super) fn unlined(clone: &Path, name: &str, key: &str, task: &str, staged: bool) -> String {
+    let here = feature_dir(clone, key)
+        .and_then(|d| tasks::all_text(&d).ok())
+        .and_then(|all| task_line(&all, task));
+    if staged && here.is_some() {
+        return format!("builder-brief: refused - {task} is in the clone's specs/{name}/tasks.md but not on {STAGING}: at hand-in-base staged a task is briefed once it is filed - make file-staged MSG=\"<subject>\", then brief it again\n");
+    }
+    format!("builder-brief: refused - specs/{name}/tasks.md has no task {task} (make task-add F={key} TITLE=\"...\" files one)\n")
+}
+
+/// The block's line for the tasks of `lines` (the brief's feature `key`, directory `name`) whose line `staging` holds and `develop`
+/// lacks yet (464 T144): where the builder, its tree at `develop`, reads it; none where `develop` holds them all.
+pub(super) fn unpromoted(
+    clone: &Path,
+    key: &str,
+    name: &str,
+    lines: &[(&String, String)],
+) -> String {
+    let on_develop = tasks::all_text_at(clone, DEVELOP, key);
+    let ids: Vec<&str> = lines
+        .iter()
+        .map(|(t, _)| t.as_str())
+        .filter(|t| !t.contains(':') && task_line(&on_develop, t).is_none())
+        .collect();
+    if ids.is_empty() {
+        return String::new();
+    }
+    format!(
+        "{}'s line is filed on staging, not yet in your tree: `git show {STAGING}:specs/{name}/tasks.md`.\n",
+        ids.join(",")
+    )
+}
+
+/// The refusal of a brief whose tree would start at `develop` lacking a task's line (468 T186): the first task of `lines` (feature
+/// `key`; another feature's as `<feature>:<task>`) whose line `develop` lacks, with its wait as the ranking names it; none where
+/// `develop` holds them all, or does not stand (the handout refuses that on its own).
+pub(super) fn unpromoted_wait(
+    clone: &Path,
+    key: &str,
+    lines: &[(&String, String)],
+) -> Option<String> {
+    let verify = format!("{DEVELOP}^{{commit}}");
+    if crate::git(clone, &["rev-parse", "-q", "--verify", &verify]).0 != Some(0) {
+        return None;
+    }
+    lines.iter().find_map(|(t, _)| {
+        let (f, id) = t.split_once(':').unwrap_or((key, t.as_str()));
+        let on = tasks::all_text_at(clone, DEVELOP, f);
+        task_line(&on, id).is_none().then(|| {
+            let wait = l7r_shared::builder_queue::policy::unpromoted::wait(clone, f, id);
+            format!("builder-brief: refused - {t}: {wait}. At start-base develop a tree starts at develop's tip, so a task is briefed once develop holds its line (468 T186); make builder-next offers the work it holds\n")
+        })
+    })
+}

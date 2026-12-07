@@ -152,17 +152,24 @@ pub fn mechanism(line: &str, known: &BTreeSet<String>) -> Option<String> {
     if let Some(p) = phrase {
         return Some(format!("\"{p}\""));
     }
+    named_targets(line)
+        .find(|t| !known.contains(*t))
+        .map(|t| format!("`make {t}`, no target of the Makefile yet"))
+}
+
+/// The make targets a task's line names, as [`mechanism`] reads them: each `make <target>` whose target has a hyphen (477 T155
+/// asks them of `staging`'s Makefile, `builder_queue::policy::unpromoted::Staged`).
+pub fn named_targets(line: &str) -> impl Iterator<Item = &str> {
     let name = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-';
     line.split("make ")
         .skip(1)
-        .map(|rest| {
+        .map(move |rest| {
             first_target(rest)
                 .split(|c: char| !name(c))
                 .next()
                 .unwrap_or("")
         })
-        .find(|t| t.contains('-') && !known.contains(*t))
-        .map(|t| format!("`make {t}`, no target of the Makefile yet"))
+        .filter(|t| t.contains('-'))
 }
 
 // GUARD_EDIT_OK: feature 461 T237 - an unlisted task's line read for a measurement, so the policy's pick names KIND=measurement

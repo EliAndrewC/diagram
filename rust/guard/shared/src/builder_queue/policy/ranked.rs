@@ -74,9 +74,8 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &crate::lane_wake::Reading) -
             .into_iter()
             .map(|t| format!("{} {}", super::super::key_of(Path::new(&t.feature)), t.id))
             .collect(),
-        known: crate::builder_brief::targets(
-            &std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default(),
-        ),
+        // 477 T155: a target handed in onto staging or develop is no new mechanism
+        known: super::unpromoted::known_here(clone),
         on_main: owed.iter().map(on_main::Owed::name).collect(),
         unqueued: unqueued
             .as_ref()

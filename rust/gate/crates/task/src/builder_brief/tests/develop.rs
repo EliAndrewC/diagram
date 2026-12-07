@@ -166,3 +166,77 @@ fn at_start_base_develop_a_task_develop_holds_is_briefed_and_no_develop_refuses_
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
     assert!(!said.stderr.contains("468 T186"), "{}", said.stderr);
 }
+
+/// 477 T155, red first: on 2026-12-07 477 T152 (naming `make lane-eject`, 477 T146's hand-in 2dc7efc7d3 on `staging`) and T154
+/// (naming `make file-pages`, 477 T147's, by then on `develop`) were refused as a new mechanism, TWO builders, for the clone's
+/// Makefile lacking each. A target `develop` already holds is no new mechanism, and one `staging` holds and `develop` lacks is no
+/// new mechanism either: at start-base `develop` the brief is refused with its wait - the hand-in's promotion - and no tree taken.
+#[test]
+fn a_target_handed_in_onto_staging_waits_for_its_promotion_and_one_on_develop_is_a_fix() {
+    let (dir, root) = world("brief-develop-target");
+    let mut e = env(&dir);
+    e.staged = true;
+    e.develop = true;
+    let filed =
+        format!("{TASKS}- [ ] T50 make lane-eject's refusal reworded\n      research: rendering\n");
+    put(&root, "specs/9001-x/tasks.md", &filed);
+    git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
+    git(&root, &["update-ref", DEVELOP, "HEAD"]);
+    // the hand-in on staging alone: the clone (the tree on main) lacks it, as the coordinator's tree did
+    git(&root, &["checkout", "-q", "--detach"]);
+    let makefile = std::fs::read_to_string(root.join("Makefile")).unwrap();
+    put(&root, "Makefile", &format!("{makefile}lane-eject:\n"));
+    git(&root, &["commit", "-qam", "477 T146: make lane-eject"]);
+    let tip = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", STAGING, &tip]);
+    git(&root, &["checkout", "-q", "main"]);
+    let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
+    assert_eq!(
+        (said.code, said.stdout.as_str()),
+        (2, ""),
+        "{}",
+        said.stderr
+    );
+    let wait = format!("builder-brief: refused - T50: its line names `make lane-eject`, on staging, not yet on develop, where its tree would start - handed in by 477 T146's hand-in {}; it waits for the correctness tier to promote staging (477 T155). At start-base develop", &tip[..10]);
+    assert!(said.stderr.contains(&wait), "{}", said.stderr);
+    assert!(pool_of(&root).is_empty());
+    // promoted: develop holds it, the clone's Makefile still not - no new mechanism, no wait
+    git(&root, &["update-ref", DEVELOP, &tip]);
+    let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
+    for not in ["new mechanism", "477 T155"] {
+        assert!(!said.stderr.contains(not), "{not}: {}", said.stderr);
+    }
+}
+
+/// 477 T155: T152's own case - a line naming the hand-in's commit, which `staging` holds and `develop` lacks, starts at `staging`'s
+/// tip (468 T49), which holds the target: briefed as a fix, neither a new mechanism nor a wait.
+#[test]
+fn a_target_whose_hand_in_the_line_names_is_briefed_at_staging_as_a_fix() {
+    let (dir, root) = world("brief-develop-target-named");
+    let mut e = env(&dir);
+    e.staged = true;
+    e.develop = true;
+    let doors = dir.join("land-doors");
+    l7r_gate_core::write_executable(
+        &doors,
+        "#!/bin/sh\n[ \"$2\" = --take-main ] && exit 0\nexit 2\n",
+    );
+    e.land = vec![doors.to_string_lossy().into_owned(), "land".to_owned()];
+    git(&root, &["update-ref", DEVELOP, "HEAD"]);
+    git(&root, &["checkout", "-q", "--detach"]);
+    let makefile = std::fs::read_to_string(root.join("Makefile")).unwrap();
+    put(&root, "Makefile", &format!("{makefile}lane-eject:\n"));
+    git(&root, &["commit", "-qam", "477 T146: make lane-eject"]);
+    let built = git(&root, &["rev-parse", "HEAD"]);
+    let filed = format!(
+        "{TASKS}- [ ] T50 make lane-eject's refusal reworded ({})\n      research: rendering\n",
+        &built[..10]
+    );
+    put(&root, "specs/9001-x/tasks.md", &filed);
+    git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    git(&root, &["checkout", "-q", "main"]);
+    let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!said.stderr.contains("new mechanism"), "{}", said.stderr);
+}

@@ -150,3 +150,84 @@ fn the_wait_of_a_line_on_neither_branch_names_its_filing_first() {
         "its line is not yet on develop, where its tree would start, nor on staging - it waits for its filing or hand-in to reach staging, then for the correctness tier to promote staging (468 T186)"
     );
 }
+
+/// 477 T155, red first: on 2026-12-07 `make builder-next` offered 477 T154, naming `make file-pages` (477 T147's hand-in, then on
+/// `develop`), as `KIND=build-half` - a new mechanism, for the clone's Makefile lacking it - and the brief refused T152, naming `make
+/// lane-eject` on `staging` alone, the same way. At `start-base` `develop` a task whose line names a target `staging` holds and
+/// `develop` lacks is passed over with its wait, the hand-in's promotion; once `develop` holds it, it is offered as a fix.
+#[test]
+fn a_task_naming_a_target_only_staging_holds_waits_for_its_promotion_then_is_a_fix() {
+    let (_dir, clone) = world("unpromoted-target", &format!("461 all{WORDS}\n"));
+    answered(&clone);
+    tiers(
+        &clone,
+        "develop",
+        &[(
+            "file-staged: T90 filed",
+            "- [ ] T90 [bugfix] make lane-eject refuses a batch not open",
+        )],
+    );
+    git(
+        &clone,
+        &["update-ref", "refs/heads/develop", "refs/heads/staging"],
+    );
+    put(&clone.join("Makefile"), "lane-eject:\n");
+    git(&clone, &["add", "Makefile"]);
+    git(&clone, &["commit", "-q", "-m", "477 T146: make lane-eject"]);
+    let handed = git(&clone, &["rev-parse", "--short=10", "HEAD"]);
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    // the clone's own Makefile lacks it, as the main checkout's does
+    std::fs::remove_file(clone.join("Makefile")).unwrap();
+    let r = ranked(&clone, "");
+    assert!(
+        !names(&r.work).contains(&"461 T90".to_owned()),
+        "{:?}",
+        names(&r.work)
+    );
+    assert_eq!(
+        why_of(&r, "461 T90").as_deref(),
+        Some(format!("its line names `make lane-eject`, on staging, not yet on develop, where its tree would start - handed in by 477 T146's hand-in {handed}; it waits for the correctness tier to promote staging (477 T155)").as_str())
+    );
+    // a target put on staging by a commit of no task's subject is named by it; a line naming that commit starts at staging's tip
+    put(&clone.join("Makefile"), "lane-eject:\nfile-pages:\n");
+    git(&clone, &["add", "Makefile"]);
+    git(
+        &clone,
+        &["commit", "-q", "-m", "file-staged: the clone's Makefile"],
+    );
+    let put_by = git(&clone, &["rev-parse", "--short=10", "HEAD"]);
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    std::fs::remove_file(clone.join("Makefile")).unwrap();
+    let staged = crate::builder_queue::policy::unpromoted::Staged::read(&clone);
+    let tasks = ["T90".to_owned()];
+    let line = "- [ ] T90 make file-pages again".to_owned();
+    assert_eq!(
+        staged
+            .first(&clone, "461", &tasks, &[(&tasks[0], line)])
+            .map(|(_, w)| w),
+        Some(format!("its line names `make file-pages`, on staging, not yet on develop, where its tree would start - put there by {put_by} (file-staged: the clone's Makefile); it waits for the correctness tier to promote staging (477 T155)"))
+    );
+    let named = format!("- [ ] T93 make file-pages again ({put_by})");
+    let had = std::fs::read_to_string(clone.join(TASKS)).unwrap();
+    put(&clone.join(TASKS), &format!("{had}{named}\n"));
+    git(
+        &clone,
+        &["commit", "-q", "-m", "file-staged: T93 filed", "--", TASKS],
+    );
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    assert_eq!(
+        staged.wait(&clone, "461", &["T93".to_owned()], &named),
+        None
+    );
+    // promoted: offered, and as a fix
+    git(
+        &clone,
+        &["update-ref", "refs/heads/develop", "refs/heads/staging"],
+    );
+    let r = ranked(&clone, "");
+    let offered = r.work.iter().find(|w| w.work.name() == "461 T90");
+    assert_eq!(
+        offered.map(|w| w.work.command.as_str()),
+        Some("make builder-brief T=T90 F=461 KIND=fix")
+    );
+}

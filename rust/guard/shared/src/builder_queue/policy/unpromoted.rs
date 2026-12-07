@@ -7,6 +7,7 @@
 //! holds its line. A lane repair is never held: its entry is the lane's own, briefed with where to read its line.
 // GUARD_EDIT_OK: feature 468 T186 - a new operation: work whose line develop lacks, at start-base develop, passed over with its wait
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::super::facts::git_ok;
@@ -47,23 +48,144 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
     keys.dedup();
     let mut develop = crate::speckit::tasks::TextsAt::new(g.clone, DEVELOP);
     develop.prefetch(&keys);
+    let staged = Staged::read(g.clone);
     let mut kept = Vec::with_capacity(out.len());
     for w in out.drain(..) {
-        let lacking = if matches!(w.source, Source::Repair(_)) {
-            None
-        } else {
-            let on = develop.get(&w.key);
-            w.tasks.iter().find(|t| task_line(on, t).is_none()).cloned()
-        };
-        match lacking {
-            Some(t) if staging_start(g.clone, &w.key, &w.tasks).is_none() => passed.push(Passed {
-                name: w.name(),
-                why: wait(g.clone, &w.key, &t),
+        if matches!(w.source, Source::Repair(_)) {
+            kept.push(w);
+            continue;
+        }
+        let on = develop.get(&w.key);
+        let lacking = w.tasks.iter().find(|t| task_line(on, t).is_none()).cloned();
+        // 477 T155: a line develop holds that names a target only staging holds waits for that hand-in's promotion
+        let why = match lacking {
+            Some(t) => (staging_start(g.clone, &w.key, &w.tasks).is_none())
+                .then(|| wait(g.clone, &w.key, &t)),
+            None => w.tasks.iter().find_map(|t| {
+                let line = task_line(on, t)?;
+                staged.wait(g.clone, &w.key, &w.tasks, &line)
             }),
-            _ => kept.push(w),
+        };
+        match why {
+            Some(why) => passed.push(Passed {
+                name: w.name(),
+                why,
+            }),
+            None => kept.push(w),
         }
     }
     *out = kept;
+}
+
+/// The Makefile's targets at `rev` in `clone`, none where it cannot be read.
+fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
+    crate::builder_brief::targets(
+        &git_ok(clone, &["show", &format!("{rev}:Makefile")]).unwrap_or_default(),
+    )
+}
+
+/// THE TARGETS A TASK'S LINE MAY NAME AS BUILT (477 T155), by which its kind is sized ([`crate::builder_brief::mechanism`]): the
+/// clone's Makefile's and, where a tree starts at `develop` (`develop`, the knob `start-base`'s), `develop`'s and `staging`'s too.
+/// WHY: on 2026-12-07 477 T154 (`make file-pages`, on `develop`) and T152 (`make lane-eject`, on `staging`) were sized a new
+/// mechanism, two builders, for the clone's Makefile lacking targets already handed in.
+#[must_use]
+pub fn known(clone: &Path, develop: bool) -> BTreeSet<String> {
+    let mut known = crate::builder_brief::targets(
+        &std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default(),
+    );
+    if develop {
+        known.extend(targets_at(clone, DEVELOP));
+        known.extend(targets_at(clone, STAGING));
+    }
+    known
+}
+
+/// [`known`] at the clone's own `start-base`.
+#[must_use]
+pub fn known_here(clone: &Path) -> BTreeSet<String> {
+    let common = super::super::common_of(clone);
+    let develop = matches!(
+        crate::tiers::start_base(&common),
+        Ok(crate::tiers::Start::Develop)
+    );
+    known(clone, develop)
+}
+
+/// THE TARGETS A HAND-IN PUT ON `staging` THAT `develop` LACKS (477 T155): `staging`'s Makefile's targets that neither `develop`'s
+/// nor the clone's holds - read once, mostly none.
+#[derive(Debug, Default)]
+pub struct Staged {
+    only: BTreeSet<String>,
+}
+
+impl Staged {
+    /// The targets as `clone`'s refs stand.
+    #[must_use]
+    pub fn read(clone: &Path) -> Self {
+        let mut only = targets_at(clone, STAGING);
+        if only.is_empty() {
+            return Self::default();
+        }
+        let here = known(clone, false);
+        let develop = targets_at(clone, DEVELOP);
+        only.retain(|t| !here.contains(t) && !develop.contains(t));
+        Self { only }
+    }
+
+    /// The first of `lines` (each a task id and its line) with a [`Staged::wait`], its id and wait: the brief's refusal.
+    #[must_use]
+    pub fn first(
+        &self,
+        clone: &Path,
+        key: &str,
+        tasks: &[String],
+        lines: &[(&String, String)],
+    ) -> Option<(String, String)> {
+        lines
+            .iter()
+            .find_map(|(t, l)| Some(((*t).clone(), self.wait(clone, key, tasks, l)?)))
+    }
+
+    /// The wait of `line` (a task of `tasks`, feature `key`), whose tree would start at `develop`, where it names a target only
+    /// `staging` holds: the hand-in that put it there (the oldest commit of `develop..staging` adding its rule), and the
+    /// promotion it waits for; none where it names none, or its tree starts at `staging`'s tip ([`staging_start`]).
+    #[must_use]
+    pub fn wait(&self, clone: &Path, key: &str, tasks: &[String], line: &str) -> Option<String> {
+        let t = crate::builder_brief::named_targets(line).find(|t| self.only.contains(*t))?;
+        if staging_start(clone, key, tasks).is_some() {
+            return None;
+        }
+        let range = format!("{DEVELOP}..{STAGING}");
+        let added = format!("^{t}:");
+        let log = git_ok(
+            clone,
+            &[
+                "log",
+                "--format=%H%x09%s",
+                "-G",
+                &added,
+                &range,
+                "--",
+                "Makefile",
+            ],
+        )
+        .unwrap_or_default();
+        let by = log
+            .lines()
+            .last()
+            .and_then(|l| l.split_once('\t'))
+            .map(|(sha, subject)| {
+                let short = sha.get(..10).unwrap_or(sha);
+                match subject_tasks(subject).first() {
+                    Some((f, n)) => format!(" - handed in by {f} {n}'s hand-in {short}"),
+                    None => format!(" - put there by {short} ({subject})"),
+                }
+            });
+        Some(format!(
+            "its line names `make {t}`, on staging, not yet on develop, where its tree would start{}; it waits for the correctness tier to promote staging (477 T155)",
+            by.unwrap_or_default()
+        ))
+    }
 }
 
 /// The wait of task `task` of feature `key`, whose line `develop` lacks: on `staging`, filed or written by a hand-in (the commit of
