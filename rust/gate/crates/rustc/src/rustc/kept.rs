@@ -16,9 +16,11 @@ use super::{crates, own, re, run, rust_text, World};
 
 pub(super) mod alone;
 mod code;
+pub(super) mod stood;
 mod test_files;
 use crate::Reply;
 pub(super) use alone::Told;
+use stood::{keep_line, kept_lines, line_of, now, time_of};
 pub(super) use test_files::test_only;
 
 /// The append-only records every run writes in the tree: no test reads them, and keying on them would re-run every crate's tests after
@@ -206,26 +208,6 @@ fn blob_ids(root: &Path, paths: &[String]) -> Vec<String> {
         .lines()
         .map(str::to_owned)
         .collect()
-}
-
-/// The lines of a kept file, oldest first.
-fn kept_lines(path: Option<&Path>) -> Vec<String> {
-    path.and_then(|p| std::fs::read_to_string(p).ok())
-        .unwrap_or_default()
-        .lines()
-        .map(str::to_owned)
-        .collect()
-}
-
-/// Add `new` to a kept file's lines, the last eight kept: an edit tried and taken back finds its earlier green result.
-fn keep_line(path: Option<&Path>, mut lines: Vec<String>, new: Option<String>) {
-    if let (Some(path), Some(new)) = (path, new) {
-        lines.retain(|l| *l != new);
-        lines.push(new);
-        let from = lines.len().saturating_sub(8);
-        let _ = std::fs::create_dir_all(path.parent().unwrap_or(path));
-        let _ = std::fs::write(path, lines[from..].join("\n") + "\n");
-    }
 }
 
 pub(super) fn rel_dir(manifest: &Path, root: &Path) -> String {
@@ -588,13 +570,15 @@ impl Covered {
             at,
             key: run_key(&world.root, manifest, kept, "cover-binary", &[exe]),
         };
-        let stands = !world.no_reuse && covered.at.is_some() && covered.kept.contains(&covered.key);
+        let stands = !world.no_reuse
+            && covered.at.is_some()
+            && line_of(&covered.kept, &covered.key).is_some();
         (covered, stands)
     }
 
     /// A clean coverage run: its binary's key kept.
     pub(super) fn keep(self) {
-        keep_line(self.at.as_deref(), self.kept, Some(self.key));
+        keep_line(self.at.as_deref(), self.kept, Some(self.key), Some(now()));
     }
 }
 
@@ -832,6 +816,8 @@ pub(super) struct Verdict {
     /// What the binary key's build was told before it started (feature 451 T347, `kept/alone.rs`): the small lane where it compiles
     /// this crate alone. `stepped`'s second asking of a red build runs in the same lane. A build nothing told is a wide one.
     pub(super) told: Told,
+    /// Where the key stands, when the green it stands on was kept (477 T91, `kept/stood.rs`): none where its line names no time.
+    pub(super) stood: Option<u64>,
 }
 
 impl Verdict {
@@ -868,11 +854,17 @@ impl Verdict {
             exes: Vec::new(),
             built: false,
             told: Told::wide(),
+            stood: None,
         };
         if world.no_reuse || verdict.key.is_none() {
             return (verdict, false);
         }
-        if verdict.kept.iter().any(|l| Some(l) == verdict.key.as_ref()) {
+        if let Some(line) = verdict
+            .key
+            .as_deref()
+            .and_then(|key| line_of(&verdict.kept, key))
+        {
+            verdict.stood = time_of(line);
             return (verdict, true);
         }
         if cmd.starts_with("test") {
@@ -887,16 +879,15 @@ impl Verdict {
             }
             verdict.passed_at = k.and_then(|k| kept_path(&k.git_dir, "binary", manifest));
             verdict.passed = kept_lines(verdict.passed_at.as_deref());
-            if verdict
+            let passed = verdict
                 .binary
-                .as_ref()
-                .is_some_and(|b| verdict.passed.contains(b))
-            {
-                keep_line(
-                    verdict.at.as_deref(),
-                    verdict.kept.clone(),
-                    verdict.key.clone(),
-                );
+                .as_deref()
+                .and_then(|b| line_of(&verdict.passed, b));
+            if let Some(line) = passed {
+                // the key kept at the binary's own green, so a later stand on it names that run (477 T91)
+                verdict.stood = time_of(line);
+                let (at, kept) = (verdict.at.as_deref(), verdict.kept.clone());
+                keep_line(at, kept, verdict.key.clone(), verdict.stood);
                 return (verdict, true);
             }
         }
@@ -924,13 +915,23 @@ impl Verdict {
                 &inputs.tests,
             )),
         );
-        keep_line(at.as_deref(), kept_lines(at.as_deref()), Some(key));
+        keep_line(
+            at.as_deref(),
+            kept_lines(at.as_deref()),
+            Some(key),
+            Some(now()),
+        );
     }
 
     /// A green run: its key kept, and its binary among those that passed.
     pub(super) fn keep(self) {
-        keep_line(self.at.as_deref(), self.kept, self.key);
-        keep_line(self.passed_at.as_deref(), self.passed, self.binary);
+        keep_line(self.at.as_deref(), self.kept, self.key, Some(now()));
+        keep_line(
+            self.passed_at.as_deref(),
+            self.passed,
+            self.binary,
+            Some(now()),
+        );
     }
 }
 
