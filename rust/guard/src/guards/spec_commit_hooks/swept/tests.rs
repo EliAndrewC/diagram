@@ -323,6 +323,29 @@ fn a_record_whose_write_never_lands_is_spent_once_its_grace_is_past() {
 }
 
 #[test]
+fn a_record_whose_call_ends_unseen_lands_once_its_grace_is_past_and_its_file_differs() {
+    // 477 T54: a waiting record past GRACE whose file now differs from HEAD is marked landed, kept (lane-258's cover run)
+    let r = repo("unseen");
+    let at = r.as_str();
+    let file = format!("{at}/specs/477-a/tasks.md");
+    let ti = json!({"command": format!("echo changed > {file}")});
+    let got = call(
+        json!({"tool_name": "Bash", "tool_input": ti, "cwd": at, "agent_type": "spec-cycle", "agent_id": "s1"}),
+    );
+    assert!(got.is_empty(), "{got:?}");
+    let store = Path::new(at).join(".git/l7r-agent-edits.json");
+    let mut all: Value = serde_json::from_str(&std::fs::read_to_string(&store).unwrap()).unwrap();
+    assert_eq!(all[&file]["landed"], json!(false));
+    let t = all[&file]["t"].as_f64().unwrap() - super::GRACE.as_secs_f64() - 1.0;
+    all[&file]["t"] = json!(t);
+    std::fs::write(&store, all.to_string()).unwrap();
+    std::fs::write(&file, "changed\n").unwrap();
+    assert!(main_runs("ls", at).is_empty());
+    let left: Value = serde_json::from_str(&std::fs::read_to_string(&store).unwrap()).unwrap();
+    assert_eq!(left[&file]["landed"], json!(true), "{left}");
+}
+
+#[test]
 fn spend_at_drops_a_spent_record_and_starts_no_git_where_none_is_stored() {
     // outside any repository nothing is read (lane-256's cover run: no test reached `located`'s none here)
     super::spend_at("/proc");

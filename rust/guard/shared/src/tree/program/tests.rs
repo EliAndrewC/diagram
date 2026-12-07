@@ -232,6 +232,8 @@ fn a_join_onto_a_temporary_directory_names_nothing_for_make_only() {
         "d = tempfile.mkdtemp()\nopen(os.path.join('.claude', 'settings.json'), 'w')",
         "d = tempfile.mkdtemp()\nx = [d, '.claude' / 'settings.json']",
         "d = tempfile.mkdtemp()\nx = {} / '.claude' / 'settings.json'",
+        // a comma at the top level, no bracket open before it: no call's argument (lane-258's cover run, `unclosed`'s none)
+        "d = tempfile.mkdtemp()\nx = d, '.claude' / 'settings.json'",
         "d = tempfile.mkdtemp()\nx = d) / '.claude' / 'settings.json'",
         "d = tempfile.mkdtemp('x')\n(Path(d) / '.claude' / 'settings.json').write_text(s)",
     ] {

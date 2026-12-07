@@ -146,20 +146,25 @@ fn scratch(p: &Program, span: (usize, usize), depth: usize) -> bool {
     })
 }
 
-/// Whether a statement is a `with` one of whose items, `<maker>(..) as n`, binds `n`.
-fn with_item(p: &Program, (s, e): (usize, usize), n: &str) -> bool {
-    if !p.mask[s..e].starts_with("with ") {
+/// Whether a statement is a `with` one of whose items, `<maker>(..) as name`, binds `name`.
+fn with_item(p: &Program, (start, stop): (usize, usize), name: &str) -> bool {
+    if !p.mask[start..stop].starts_with("with ") {
         return false;
     }
-    let end = p.mask[s..e].find(':').map_or(e, |c| s + c);
-    split(&p.mask, (s + 5, end), b",").into_iter().any(|item| {
-        let (a, b) = trimmed(&p.mask, item);
-        p.mask[a..b]
-            .rsplit_once(" as ")
-            .is_some_and(|(call, bound)| {
-                bound.trim() == n && made(p, trimmed(&p.mask, (a, a + call.len())), &WITH_MAKERS)
-            })
-    })
+    let end = p.mask[start..stop]
+        .find(':')
+        .map_or(stop, |colon| start + colon);
+    split(&p.mask, (start + 5, end), b",")
+        .into_iter()
+        .any(|item| {
+            let (from, to) = trimmed(&p.mask, item);
+            p.mask[from..to]
+                .rsplit_once(" as ")
+                .is_some_and(|(call, bound)| {
+                    bound.trim() == name
+                        && made(p, trimmed(&p.mask, (from, from + call.len())), &WITH_MAKERS)
+                })
+        })
 }
 
 /// Whether the span is wholly a call of one of `makers`, each argument a keyword of `KEYWORDS`.
