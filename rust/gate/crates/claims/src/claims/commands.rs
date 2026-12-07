@@ -27,7 +27,7 @@ use super::report::{
 use super::scope::all_units;
 use super::triage::{
     clear_page_moves, keep_sections, keep_texts, read_reply, record_cleared, record_triage,
-    triage_bundle, vet,
+    triage_bundle,
 };
 use super::units::{sha, Pair};
 use crate::record::args::Parsed;
@@ -229,6 +229,18 @@ fn bundle_cmd(
         .into_iter()
         .filter(|(_, why)| !TRIAGED.contains(&why.as_str()))
         .collect();
+    // the feature whose claims the round checks, kept in the MANIFEST for `make claims-checked` to read (477 T43)
+    let named = p.text("--feature", "");
+    let feature_line = if named.is_empty() {
+        crate::plan::active_feature(root).map(|d| (d, "the active feature at bundling"))
+    } else {
+        let Some(d) = crate::plan::resolve_feature(named, root) else {
+            o.warn(&format!("claims-bundle: refused - F={named} names no feature (one directory specs/{named}-*); no bundle written"));
+            return Ok(2);
+        };
+        Some((d, "named F="))
+    }
+    .map(|(d, how)| format!("{FEATURE_TAG}{} ({how})\n", dir_name(&d)));
     let (module, units) = (p.text("--module", ""), p.text("--units", ""));
     let keys: Vec<String> = if p.on("--owed") {
         let mut k: Vec<String> = due.keys().cloned().collect();
@@ -310,6 +322,11 @@ fn bundle_cmd(
         .map(str::to_owned)
         .collect();
     let manifest = bundle(root, cur, &keys, &out, &with, &pages)?;
+    if let Some(line) = feature_line {
+        let text = std::fs::read_to_string(&manifest).map_err(fail)?;
+        let text = text.replacen(OWED_LINE, &format!("{OWED_LINE}{line}"), 1);
+        std::fs::write(&manifest, text).map_err(fail)?;
+    }
     o.say(&manifest.to_string_lossy());
     super::flight::mark(root, &out)?;
     if !not_owed.is_empty() {
@@ -337,102 +354,6 @@ fn save_recorded(
     save_store(&root.join(STORE), &merged)?;
     keep_sections(root, data, &rows, &merged)?;
     Ok(())
-}
-
-fn record_cmd(
-    root: &Path,
-    cur: &Cur,
-    index: &Index,
-    store: &Store,
-    p: &Parsed,
-    o: &mut Out,
-) -> Result<i32, Fail> {
-    // the feature whose claims the round checks (477 T36): its notes kept there, never in whatever feature the tree points at
-    let named = p.text("--feature", "");
-    let home = (!named.is_empty())
-        .then(|| crate::plan::resolve_feature(named, root))
-        .flatten();
-    if !named.is_empty() && home.is_none() {
-        o.warn(&format!("claims-checked: refused - F={named} names no feature (one directory specs/{named}-*); nothing recorded"));
-        return Ok(2);
-    }
-    let bundle_dir = PathBuf::from(p.text("--bundle", ""));
-    let units = load_units(&bundle_dir.join("units.json"))?;
-    let mut stems: Vec<String> = std::fs::read_dir(root.join(QUESTIONS))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| {
-            n.len() > 5
-                && n.as_bytes()[..4].iter().all(u8::is_ascii_digit)
-                && n.as_bytes()[4] == b'-'
-                && n.ends_with(".html")
-        })
-        .map(|n| n.split('.').next().unwrap_or_default().to_owned())
-        .collect::<HashSet<_>>()
-        .into_iter()
-        .collect();
-    stems.sort();
-    let reply = read_reply(
-        root,
-        p.text("--reply", ""),
-        "claims-checked",
-        "nothing recorded",
-        &mut o.err,
-    )?;
-    if l7r_shared::py_text::strip(&reply).is_empty() {
-        return Ok(2);
-    }
-    // a finding that says the pages are silent waits for the record's nearest pages (feature 451 T218)
-    let (reply, held) = super::silent::hold(
-        &super::reply::unelide(&reply, &stems),
-        &units,
-        &root.join(QUESTIONS),
-        &bundle_dir,
-        &super::silent::kept_at(root),
-    )?;
-    for h in &held {
-        let _ = writeln!(o.err, "claims-checked: {h}");
-    }
-    let (reply, bad) = vet(
-        &reply,
-        &units,
-        root,
-        home.as_deref(),
-        &mut o.out,
-        &mut o.err,
-    )?;
-    let blocks_file = bundle_dir.join("blocks.json");
-    let blocks = if blocks_file.is_file() {
-        Value::Object(load_map(&blocks_file)?)
-    } else {
-        json!({"numbered": {}, "snapshots": {}})
-    };
-    let numbered = blocks["numbered"].as_object().cloned().unwrap_or_default();
-    let (new, msgs) = super::reply::record(
-        index,
-        &units,
-        &reply,
-        &crate::record::bundle::today(),
-        &numbered,
-    );
-    save_recorded(root, cur, &new, store, &blocks)?;
-    keep_texts(&root.join(QUESTIONS), &units)?;
-    for m in &msgs {
-        o.say(&format!("claims-checked: {m}"));
-    }
-    let n = units
-        .iter()
-        .filter(|(k, u)| new.get(*k).and_then(|r| r.get("code")) == u.get("code"))
-        .count();
-    o.say(&format!("claims-checked: {n} of {} recorded", units.len()));
-    super::flight::clear(root, &bundle_dir);
-    Ok(if bad.is_empty() && held.is_empty() {
-        0
-    } else {
-        3
-    })
 }
 
 fn load_units(path: &Path) -> Result<Map<String, Value>, Fail> {
@@ -989,9 +910,11 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
 }
 
 mod backfill;
+mod record;
 use backfill::backfill_cmd;
 #[cfg(test)]
 use backfill::{backfill, backfill_sections};
+use record::{dir_name, record_cmd, FEATURE_TAG, OWED_LINE};
 
 #[cfg(test)]
 mod more;

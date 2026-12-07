@@ -193,7 +193,8 @@ stays a no-op for a session whose settings predate the change.
 `impl-drift` judges the engine's and the Mode A procedures' research claims against the questions they cite. It is not a map
 review: it is owed when `make claims-owed` names a claim (new, its code changed, or its question's findings moved), and the push
 (`scripts/gates/claims-gate.sh`) holds it. One bundle per file or per batch (`make claims-bundle MODULE=<file>`), the reply recorded
-with `make claims-checked BUNDLE=<dir> REPLY=<file> F=<the feature whose claims the round checks>` (its listed notes kept in that
-feature's `noted.jsonl`, the active feature's where none is named, 477 T36), a row of the ledger's measured table per pass as for
+with `make claims-checked BUNDLE=<dir> REPLY=<file>` (its listed notes kept in the `noted.jsonl` of the feature whose claims the
+round checks, 477 T36: `F=` where given, else the one the bundle's MANIFEST names - `make claims-bundle F=`, else the active
+feature at bundling - a reply listing notes refused where neither names one, 477 T43), a row of the ledger's measured table per pass as for
 any check. A DRIFTED line
 names its fix, `fix: claim` or `fix: code`, with its effect; `claims-checked` refuses one without it (feature 449 T196).

@@ -46,7 +46,7 @@ fn a_note_is_kept_in_the_feature_named_never_the_active_one() {
         "{}",
         got.stderr
     );
-    // none named: the active feature's, as before
+    // none named: the feature the bundle names, here the active one at bundling (477 T43)
     put(&root, "rust/phases/src/owed.rs", "//! Research:\n//!     plumbing - NONE\n\n/// Research: table - research/questions/0001-gap.html: 13 ft\npub const TABLE: u32 = 13;\n");
     let r = reply(&root, "VERDICT rust/phases/src/owed.rs::TABLE#table IN-STEP - fine [§1]\n\nNOTED, NOT FILED\n- rust/phases/src/owed.rs | TABLE | another note\n");
     let got = claims(&root, &["record", "--bundle", &o, "--reply", &r]);
@@ -56,4 +56,170 @@ fn a_note_is_kept_in_the_feature_named_never_the_active_one() {
         got.stdout,
         got.stderr
     );
+}
+
+/// The bundle records the feature its round is for (477 T43): `make claims-bundle F=` or, none named, the tree's active feature at
+/// bundling, in its MANIFEST, and `make claims-checked` reads it there, so a round needs no F= at the record and a `make claim`
+/// between the two moves nothing.
+#[test]
+fn the_bundle_names_its_feature_and_the_record_reads_it() {
+    let root = fixture("claims-cmd-noted-manifest");
+    owed_units(&root);
+    for d in ["specs/449-rust", "specs/479-idents"] {
+        put(&root, &format!("{d}/tasks.md"), "- [ ] T01 x\n");
+    }
+    let active = |d: &str| {
+        put(
+            &root,
+            ".specify/feature.json",
+            &format!("{{\"feature_directory\": \"specs/{d}\"}}"),
+        );
+    };
+    active("479-idents");
+    let units = "rust/phases/src/owed.rs::TABLE#table";
+    let note = "VERDICT rust/phases/src/owed.rs::TABLE#table IN-STEP - fine [§1]\n\nNOTED, NOT FILED\n- rust/phases/src/owed.rs | TABLE | ";
+    // F= at the bundle: its MANIFEST names 449, and the record keeps the note there with no F= of its own
+    let named = root.join("named");
+    let n = named.to_string_lossy().into_owned();
+    let got = claims(
+        &root,
+        &["bundle", "--units", units, "--out", &n, "--feature", "449"],
+    );
+    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    let manifest = std::fs::read_to_string(named.join("MANIFEST.md")).unwrap();
+    assert!(
+        manifest.contains("\nfeature: 449-rust (named F=)\n"),
+        "{manifest}"
+    );
+    let r = reply(&root, &format!("{note}the first note\n"));
+    let got = claims(&root, &["record", "--bundle", &n, "--reply", &r]);
+    assert!(
+        got.stdout.contains("kept in specs/449-rust/noted.jsonl"),
+        "{}{}",
+        got.stdout,
+        got.stderr
+    );
+    assert!(!root.join("specs/479-idents/noted.jsonl").exists());
+    // none named: the active feature AT BUNDLING, though the tree points elsewhere when the reply is recorded
+    let bare = root.join("bare");
+    let b = bare.to_string_lossy().into_owned();
+    assert_eq!(
+        claims(
+            &root,
+            &[
+                "bundle",
+                "--units",
+                units,
+                "--out",
+                &b,
+                "--reason",
+                "checked again"
+            ]
+        )
+        .code,
+        0
+    );
+    let manifest = std::fs::read_to_string(bare.join("MANIFEST.md")).unwrap();
+    assert!(
+        manifest.contains("\nfeature: 479-idents (the active feature at bundling)\n"),
+        "{manifest}"
+    );
+    active("449-rust");
+    let r = reply(&root, &format!("{note}the second note\n"));
+    let got = claims(&root, &["record", "--bundle", &b, "--reply", &r]);
+    assert!(
+        got.stdout.contains("kept in specs/479-idents/noted.jsonl"),
+        "{}{}",
+        got.stdout,
+        got.stderr
+    );
+    // F= at the record still wins over the MANIFEST's
+    let r = reply(&root, &format!("{note}the third note\n"));
+    let got = claims(
+        &root,
+        &["record", "--bundle", &b, "--reply", &r, "--feature", "449"],
+    );
+    assert!(
+        got.stdout.contains("kept in specs/449-rust/noted.jsonl"),
+        "{}{}",
+        got.stdout,
+        got.stderr
+    );
+    // an F= at the bundle that names no feature is refused, no bundle written
+    let gone = root.join("gone");
+    let g = gone.to_string_lossy().into_owned();
+    let got = claims(
+        &root,
+        &[
+            "bundle",
+            "--units",
+            units,
+            "--out",
+            &g,
+            "--feature",
+            "998",
+            "--reason",
+            "checked again",
+        ],
+    );
+    assert_eq!(got.code, 2, "{}", got.stdout);
+    assert!(
+        got.stderr.contains("F=998 names no feature"),
+        "{}",
+        got.stderr
+    );
+    assert!(!gone.exists());
+}
+
+/// Neither the record's F= nor the bundle's MANIFEST names a feature (a bundle from before 477 T43, or one made in a tree with no
+/// active feature): a reply listing a note is refused before anything is recorded, the fix named; one listing none is recorded.
+#[test]
+fn a_record_no_feature_names_is_refused() {
+    let root = fixture("claims-cmd-noted-none");
+    owed_units(&root);
+    put(&root, "specs/479-idents/tasks.md", "- [ ] T01 x\n");
+    put(
+        &root,
+        ".specify/feature.json",
+        "{\"feature_directory\": \"specs/479-idents\"}",
+    );
+    let out = root.join("b");
+    let o = out.to_string_lossy().into_owned();
+    let units = "rust/phases/src/owed.rs::TABLE#table";
+    assert_eq!(
+        claims(&root, &["bundle", "--units", units, "--out", &o]).code,
+        0
+    );
+    let m = out.join("MANIFEST.md");
+    let old: String = std::fs::read_to_string(&m)
+        .unwrap()
+        .lines()
+        .filter(|l| !l.starts_with("feature: "))
+        .map(|l| format!("{l}\n"))
+        .collect();
+    std::fs::write(&m, old).unwrap();
+    let r = reply(&root, "VERDICT rust/phases/src/owed.rs::TABLE#table IN-STEP - fine [§1]\n\nNOTED, NOT FILED\n- rust/phases/src/owed.rs | TABLE | a note\n");
+    let before = std::fs::read_to_string(root.join("dev/claims-index.json")).ok();
+    let got = claims(&root, &["record", "--bundle", &o, "--reply", &r]);
+    assert_eq!(got.code, 2, "{}", got.stdout);
+    assert!(got.stderr.contains("no feature named"), "{}", got.stderr);
+    assert!(
+        got.stderr
+            .contains("F=<the feature whose claims the round checks>"),
+        "{}",
+        got.stderr
+    );
+    assert!(!root.join("specs/479-idents/noted.jsonl").exists());
+    assert_eq!(
+        std::fs::read_to_string(root.join("dev/claims-index.json")).ok(),
+        before
+    );
+    // a reply keeping no note needs no feature: recorded as before
+    let r = reply(
+        &root,
+        "VERDICT rust/phases/src/owed.rs::TABLE#table IN-STEP - fine [§1]\n",
+    );
+    let got = claims(&root, &["record", "--bundle", &o, "--reply", &r]);
+    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    assert!(!root.join("specs/479-idents/noted.jsonl").exists());
 }

@@ -15,6 +15,24 @@ struct Note {
     may_file: bool,
 }
 
+impl Note {
+    /// Its (finding, effect) where it is filed in `found.jsonl` - an OUTSIDE row naming the wrong outcome its reader meets (451
+    /// T219) - else none: it is listed and kept in `noted.jsonl`.
+    fn filed(&self) -> Option<(String, String)> {
+        self.row
+            .as_ref()
+            .filter(|_| self.may_file)
+            .and_then(|(_, _, f)| crate::record::effect::named(f))
+    }
+}
+
+/// Does the reply list a note [`file_outside_with`] keeps in a feature's `noted.jsonl`? `make claims-checked` asks it before it
+/// refuses a record no feature names (477 T43): a reply keeping nothing there needs none.
+#[must_use]
+pub fn keeps_notes(reply: &str) -> bool {
+    outside(reply).iter().any(|n| n.filed().is_none())
+}
+
 /// Every line under the reply's `OUTSIDE THE CHANGE` and `NOTED, NOT FILED` headings (feature 451 T229, which read the second and
 /// a prose line: P7's cascade's two notes were one of each, and neither was echoed). A section ends at any other `#` heading, a
 /// `---` rule, or a prose line after a blank one - a closing paragraph, not a note; a bullet after a blank line is still its own.
@@ -213,11 +231,7 @@ pub fn file_outside_home(
     };
     for note in outside(reply) {
         // a note is filed only where it names the wrong outcome its reader or user meets (feature 451 T219); `effect: none` names none
-        let named = note
-            .row
-            .as_ref()
-            .filter(|_| note.may_file)
-            .and_then(|(_, _, f)| crate::record::effect::named(f));
+        let named = note.filed();
         let (Some((file, block, _)), Some((finding, effect))) = (&note.row, named) else {
             let (line, row) = match &note.row {
                 Some((file, block, finding)) => (

@@ -160,6 +160,7 @@ fn specs(cmd: &str) -> Option<(Vec<Spec>, &'static [&'static str])> {
                 v("--reason"),
                 v("--with"),
                 v("--pages"),
+                v("--feature"),
             ],
             &[],
         ),

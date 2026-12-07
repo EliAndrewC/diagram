@@ -81,3 +81,22 @@ fn a_listed_note_is_echoed_with_its_unit_and_kept() {
     let again = std::fs::read_to_string(root.join("specs/_unfiled/noted.jsonl")).unwrap();
     assert_eq!(again, kept);
 }
+
+/// Which replies keep a note in `noted.jsonl` (477 T43): `make claims-checked` refuses one no feature names only where it does.
+#[test]
+fn a_reply_keeps_a_note_only_where_it_lists_one_not_filed() {
+    use super::super::answers::keeps_notes;
+    assert!(!keeps_notes("VERDICT a.rs::f#x IN-STEP - fine [§1]\n"));
+    assert!(!keeps_notes(
+        "VERDICT a.rs::f#x IN-STEP - fine\n\nNOTED, NOT FILED\nNone.\n"
+    ));
+    assert!(keeps_notes(
+        "NOTED, NOT FILED\n- a.rs | f | the words differ\n"
+    ));
+    // an OUTSIDE row naming its wrong outcome is filed in found.jsonl, not kept; one naming none is kept
+    let filed = "OUTSIDE THE CHANGE\n- a.rs | f | a lane drawn through a house | effect: map - a lane through a house\n";
+    assert!(!keeps_notes(filed));
+    assert!(keeps_notes(
+        "OUTSIDE THE CHANGE\n- a.rs | f | an old wording\n"
+    ));
+}
