@@ -238,8 +238,26 @@ fn named(path: &str, files: &[String]) -> bool {
     })
 }
 
-/// What step 2 came to: whether a commit was made, and the uncommitted paths it left - not the coordinator's, not named.
-type Committed = (bool, Vec<String>);
+/// What step 2 came to: whether a commit was made, the uncommitted paths it left - not the coordinator's, not named - and the
+/// paths `FILES=` named that were already committed where nothing was (477 T143).
+type Committed = (bool, Vec<String>, Vec<String>);
+
+/// Of the paths `files` names, those tracked with nothing to add - committed already (477 T143); a path untracked, ignored or
+/// missing is not one, and its `git add` says why as before.
+fn already(tree: &Path, files: &[String]) -> Result<Vec<String>, String> {
+    let mut done = Vec::new();
+    for f in files {
+        let tracked = !git(tree, &["ls-files", "--", f])?.1.trim().is_empty();
+        let changed = !git(tree, &["status", "--porcelain", "--", f])?
+            .1
+            .trim()
+            .is_empty();
+        if tracked && !changed {
+            done.push(f.clone());
+        }
+    }
+    Ok(done)
+}
 
 /// Step 2 (462 T626): of the clone's tracked changes, the coordinator's own ([`l7r_shared::coordinator::kept_path`]: a feature's
 /// `tasks.md` and `request.md`, the reviewer notes, the review ledger; and a plan.md whose only change is the sections `make task-add`
@@ -287,13 +305,20 @@ fn committed(
     );
     mine.sort();
     let staged = git(tree, &["diff", "--cached", "--quiet"])?.0 != 0;
+    // a named path committed already has nothing to add: its commit was `git commit`'s "HEAD detached from <sha>" refusal (477 T143)
+    let done = already(tree, files)?;
+    let files: Vec<String> = files
+        .iter()
+        .filter(|f| !done.contains(f))
+        .cloned()
+        .collect();
     if mine.is_empty() && files.is_empty() && !staged {
-        return Ok(Ok((false, left)));
+        return Ok(Ok((false, left, done)));
     }
     if msg.trim().is_empty() {
         return Ok(Err("the clone holds changes to file and no MSG= names the commit: make file-staged MSG=\"<subject>\"".to_owned()));
     }
-    for paths in [&mine, &files.to_vec()] {
+    for paths in [&mine, &files] {
         if !paths.is_empty() {
             let mut args = vec!["add", "--"];
             args.extend(paths.iter().map(String::as_str));
@@ -301,7 +326,7 @@ fn committed(
         }
     }
     must(tree, &["commit", "-q", "-m", msg])?;
-    Ok(Ok((true, left)))
+    Ok(Ok((true, left, Vec::new())))
 }
 
 /// Steps 3 to 5 where another agent's uncommitted work stands in the clone (462 T626): the swap run in a scratch tree of the clone
@@ -525,11 +550,20 @@ fn run(
     if let Some(why) = ground(tree, Door::Clone)? {
         return Ok(refused(&why));
     }
-    let (made, left) = match committed(tree, msg, files)? {
+    let (made, left, done) = match committed(tree, msg, files)? {
         Ok(done) => done,
         Err(why) => return Ok(refused(&why)),
     };
     let mut reply = filing(tree, &left, made, between)?;
+    if !done.is_empty() {
+        reply.stdout.insert_str(
+            0,
+            &format!(
+                "file-staged: FILES= names only paths already committed, so nothing was committed: {}\n",
+                done.join("; ")
+            ),
+        );
+    }
     if !left.is_empty() {
         let _ = writeln!(
             reply.stdout,
