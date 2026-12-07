@@ -47,3 +47,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T88 [bugfix] the pages tree (/diagram/.worktrees/pages, 476 step 11) has no hand-in route: make file-staged there refuses ('a linked tree, not the clone ... a builder's tree hands in by make builder-done'), and page sessions are no builder, so 454's 34 research commits (S3-S5, C3-C5) sat only in that tree until the coordinator carried them by hand (merge 04cbd6f2da, filed as 0f5299d561, 2026-12-07). A page-session queue's end should file its tree's commits onto staging itself (or file-staged accept the pages role tree), and sync the tree before the next queue, red-first with a pages-tree filing
       research: rendering
+- [ ] T89 rust/gate/crates/land/src/land.rs stands at 998 lines, 2 under the 1,000-line bar: 477 T88's --file-pages arm (+4) took it to 1,002 and was folded into the --file-staged arm instead; split land.rs's cli_held verb dispatch (the --unfinished ... --keep arms, lines ~818-900) into a directory-module before the next arm is added
+      research: rendering

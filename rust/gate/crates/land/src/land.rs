@@ -840,9 +840,9 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
         }
         // the two branches made, and main taken into `staging` (461 T131): neither is a landing
         Some("--tiers-init") if args.len() == 1 => return branches::init_cli(cwd),
-        // the coordinator's filing onto `staging` under the tiers (464 T61): no landing
-        Some("--file-staged") if args.len() == 1 => {
-            return file_staged::cli(&l7r_gate_task::tick::repo_root(cwd))
+        // the coordinator's filing onto `staging` under the tiers (464 T61), or the pages tree's at its queue's end (477 T88): no landing
+        Some(verb @ ("--file-staged" | "--file-pages")) if args.len() == 1 => {
+            return file_staged::cli(verb, &l7r_gate_task::tick::repo_root(cwd))
         }
         // the clone's sync merge filed onto `staging` from a handout's held tree (464 T130): no landing
         Some("--file-onto-staging") if args.len() == 2 => {

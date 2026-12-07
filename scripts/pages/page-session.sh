@@ -15,7 +15,8 @@
 # transcript is known before it starts. The runner is DETACHED and this returns at once, printing each id,
 # transcript and log directory; `<log>/result.json` is written when that session ends, and the next begins.
 #
-# The sessions commit in the pages tree and do NOT push. Do not edit that tree while they run.
+# The sessions commit in the pages tree and do NOT push; the queue's end files those commits onto staging and syncs the tree to its tip
+# (`l7r-gate land --file-pages`, 477 T88), its line in the run log before ALL DONE. Do not edit that tree while they run.
 #
 # DETACHED BY THE RUNNER (`l7r-gate page-session`, the Rust port of page_session_runner.py since feature 449 T137),
 # in a session of its own and holding none of the caller's descriptors, not `setsid nohup ... &`: the shell form
