@@ -10,8 +10,11 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
+use std::sync::LazyLock;
 
-use super::sections::{blocks, leading_tasks, strip_archive, task_sections, TASK_ID};
+use fancy_regex::Regex;
+
+use super::sections::{blocks, leading_tasks, re, strip_archive, task_sections};
 
 /// The files a task's sections are looked for in, in order: the live plan, then its archive.
 const FILES: [&str; 2] = ["plan.md", "plan-done.md"];
@@ -68,10 +71,22 @@ fn is_decision(id: &str) -> bool {
         && number.chars().all(|c| c.is_ascii_digit())
 }
 
-/// Decision `id`'s section of `text`: a heading `### D21 - ...` to the next heading of its level or above, or an older plan's bold
-/// line `**D21 - ...` to the next heading or bold decision; None where `text` defines no such decision.
+/// Decision `id`'s section of `text`: a heading `### D21 - ...` to the next heading of its level or above; an older plan's bold line
+/// `**D21 - ...`, or a bullet at the line's start `- **D21 <title>.** ...` (`- **D21** ...`, `- **D21, ...`; 477 T59: 49 plans write
+/// their decisions so, 479's 27 of them), to the next heading or bold or bullet decision; None where `text` defines no such decision.
 fn decision_in(text: &str, id: &str) -> Option<String> {
     let opens = |rest: &str| rest.strip_prefix(id).is_some_and(|r| r.starts_with(" -"));
+    let bullet = |line: &str| {
+        line.strip_prefix("- **")
+            .and_then(|r| r.strip_prefix(id))
+            .is_some_and(|r| r.starts_with(|c: char| !c.is_alphanumeric()))
+    };
+    let any_decision = |line: &str| {
+        line.strip_prefix("- ")
+            .unwrap_or(line)
+            .strip_prefix("**D")
+            .is_some_and(|r| r.starts_with(|c: char| c.is_ascii_digit()))
+    };
     let mut out = String::new();
     let mut level = None;
     for line in text.split_inclusive('\n') {
@@ -79,16 +94,9 @@ fn decision_in(text: &str, id: &str) -> Option<String> {
         let heading = hashes > 0 && line[hashes..].starts_with(' ');
         match level {
             None if heading && opens(&line[hashes + 1..]) => level = Some(hashes),
-            None if line.strip_prefix("**").is_some_and(opens) => level = Some(0),
+            None if line.strip_prefix("**").is_some_and(opens) || bullet(line) => level = Some(0),
             None => continue,
-            Some(0)
-                if heading
-                    || line
-                        .strip_prefix("**D")
-                        .is_some_and(|r| r.starts_with(|c: char| c.is_ascii_digit())) =>
-            {
-                break
-            }
+            Some(0) if heading || any_decision(line) => break,
             Some(n) if heading && hashes <= n => break,
             Some(_) => {}
         }
@@ -157,13 +165,16 @@ fn decision(dir: &Path, id: &str) -> Option<(&'static str, String)> {
     })
 }
 
-/// The task ids `text` names, in order, once each, but `skip` and an id another feature's number qualifies (`449 T92` in 451's plan is
+/// A task's id or a decision's (`T5`, `D21`, `D3a`): `--cited` follows both (477 T59: a task's section names the decisions it builds).
+static CITED_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\b([TD]\d+[a-z]?)\b"));
+
+/// The task and decision ids `text` names, in order, once each, but `skip` and an id another feature's number qualifies (`449 T92` in 451's plan is
 /// 449's task, not 451's T92), across a line break too, and across a list of its ids ("449 T92, T93 and T94": all three 449's; the
 /// plan review's round 1 on T501) - a list's ids parted only by commas, dashes, spaces, line breaks, "and" or "or".
 pub(super) fn cited(text: &str, feature: &str, skip: &[String]) -> Vec<String> {
     let mut named: Vec<String> = Vec::new();
     let (mut end, mut number) = (None, "");
-    for m in TASK_ID.find_iter(text).map_while(Result::ok) {
+    for m in CITED_ID.find_iter(text).map_while(Result::ok) {
         let listed = end.is_some_and(|e| {
             text[e..m.start()]
                 .split([' ', '\n', ',', '-'])
@@ -304,7 +315,12 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
             );
         }
         for (by, id) in ids {
-            match plans.find(id) {
+            let found = if is_decision(id) {
+                decision(dir, id)
+            } else {
+                plans.find(id)
+            };
+            match found {
                 Some((file, text)) => {
                     out += &section(
                         &format!("{id} ({file}, cited by {by})"),

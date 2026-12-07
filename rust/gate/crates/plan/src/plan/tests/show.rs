@@ -215,6 +215,57 @@ fn a_decision_id_prints_its_section_from_the_plan_or_its_archive() {
     assert!(show("D21").starts_with("==> D21 (plan-done.md)\n### D21 - an archived decision\n"));
 }
 
+/// 477 T59: a decision written as a bullet (`- **D5 <title>.** ...`, 27 decisions of 479's plan and the form of 49 plans) prints from
+/// its line to the next bullet decision or heading - `T=D5` had answered "no decision of that id" (479 T01's builder, 2026-12-07) - and
+/// `--cited` adds the decisions a task's section names, as it adds the tasks; another feature's `449 D2` is not this plan's.
+#[test]
+fn a_bullet_decision_prints_its_section_and_is_cited() {
+    let plan = "# plan\n\n## Decisions\n\n- **D1 Where the notes live.** one\n  still one\n- a plain bullet, still D1's\n  - **D2**: a nested list, not a decision\n- **D10 - not D1.** ten\n- **D4, the grounds.** four\n\n**D6 - a bold decision.** six\n- **D7** seven\n\n## Tasks\n\n### T05 (the bath)\n\n- by D1 and D6, after T06; 449 D10, D7 and 451 D9\n\n### T06 (the wells)\n\n- six\n";
+    let root = repo();
+    feature_at(&root, Some(plan), None, "451-x");
+    let show = |t: &str| run(&root, &["section", "451", t]).stdout;
+    assert_eq!(
+        show("D1"),
+        "==> D1 (plan.md)\n- **D1 Where the notes live.** one\n  still one\n- a plain bullet, still D1's\n  - **D2**: a nested list, not a decision\n"
+    );
+    assert_eq!(show("D10"), "==> D10 (plan.md)\n- **D10 - not D1.** ten\n");
+    assert_eq!(
+        show("D4"),
+        "==> D4 (plan.md)\n- **D4, the grounds.** four\n\n"
+    );
+    // a bold decision ends at a bullet decision, and a bullet one at a heading
+    assert_eq!(
+        show("D6"),
+        "==> D6 (plan.md)\n**D6 - a bold decision.** six\n"
+    );
+    assert_eq!(show("D7"), "==> D7 (plan.md)\n- **D7** seven\n\n");
+    assert_eq!(
+        show("D2"),
+        "D2: no decision of that id in plan.md or plan-done.md\n"
+    );
+    let cited = run(&root, &["section", "451", "T05", "--cited"]).stdout;
+    assert!(
+        cited.contains("==> D1 (plan.md, cited by T05)\n- **D1 Where the notes live.**"),
+        "{cited}"
+    );
+    assert!(
+        cited.contains("==> D6 (plan.md, cited by T05)\n**D6 - a bold decision.**"),
+        "{cited}"
+    );
+    assert!(
+        cited.contains("==> T06 (plan.md, cited by T05)\n"),
+        "{cited}"
+    );
+    assert!(
+        !cited.contains("==> D10") && !cited.contains("==> D7"),
+        "{cited}"
+    );
+    assert!(
+        cited.ends_with("cited with no section of its own: D9\n"),
+        "{cited}"
+    );
+}
+
 /// 474 T22 (472 T32): a heading's text prints that heading's section - to the next heading of its level or above, from plan.md, else
 /// plan-done.md - so a builder of a plan's `### Step <n>` unit, which no task heading opens, reads it here: `T="Step 2"` had printed
 /// "`TStep`: no section of its own" (463 T016, T024, 2026-12-01). Its first words match, case aside, and never a longer number.
