@@ -22,3 +22,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T122 a declared read reruns its whole crate: give the tests that read the tree a key of their own so a moved read reruns only them - 3,488 test runs over compiled-nothing builds, 32,844 s since 2026-11-27 (checks 9,072 s, task 8,414, lane 4,217, guard/shared 4,147, guard 2,646); price per-test reads before building (dev/measurements/2026-12-07/477-t120-binary-key/record.md)
       research: rendering
+- [ ] T139 builders grep plan.md though the brief says to read plan sections by make plan-section only: 481 T14 and T17 each ran one recursive grep over specs/481-guard-process-idents/plan.md on 2026-12-07 (both self-reported, nothing edited from it) - a PreToolUse refusal in a builder tree for Grep/Read/grep/sed/cat over specs/*/plan.md and plan-done.md, naming make plan-section T=, would close it
+      research: rendering
