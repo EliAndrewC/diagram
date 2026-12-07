@@ -442,6 +442,8 @@ fn deleting_the_notes_and_the_ledger_with_rows_at_the_base_reports_every_row_gon
     };
     let v = judge(&tree, Some(&ledger(&plain())));
     assert_eq!(v.problems.len(), 3, "{:?}", v.problems);
+    // `judge` never asks `exists` with no notes to read; asked here so the stand-in is a line some test reaches.
+    assert!(!absent("dev/process/reviewer-notes.md"));
     for id in ["RN-001", "RN-002", "RN-003"] {
         let gone = format!("{id} was a row at the base and is gone");
         let found = v.problems.iter().any(|p| p.contains(&gone));

@@ -18,6 +18,7 @@ use std::process::Command;
 
 use super::Outcome;
 
+mod checklist;
 mod cite;
 mod ident;
 mod owed;
@@ -86,7 +87,9 @@ fn ledger(root: &Path, idents: &BTreeMap<String, ident::Ident>, problems: &mut V
 pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
     let mut problems = Vec::new();
     let idents = ident::read(root, &mut problems);
-    let cited = cite::read(root);
+    let mut cited = cite::read(root);
+    let checklists = checklist::judge(root, &mut problems);
+    cited.extend(checklists.cited);
     let mut owed = Vec::new();
     for c in &cited {
         for name in &c.names {
@@ -145,9 +148,11 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
         .collect::<std::collections::BTreeSet<_>>()
         .len();
     let summary = format!(
-        "{} ident(s), {} citation(s) in {files} file(s)",
+        "{} ident(s), {} citation(s) in {files} file(s); {} checklist(s), {} untagged in the baseline",
         idents.len(),
-        cited.iter().map(|c| c.names.len()).sum::<usize>()
+        cited.iter().map(|c| c.names.len()).sum::<usize>(),
+        checklists.found,
+        checklists.baselined
     );
     Verdict {
         problems,

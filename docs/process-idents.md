@@ -8,6 +8,16 @@ work is done - how many builders run at once, when a review is asked, what a che
 Each such decision has a stable name, its IDENT, and a directory of files with predictable names. Code cites the name; a checker
 says when a citation is dangling, a directory incomplete, or a decision due to be measured again.
 
+## The rule (plan D15, D5; the root `CLAUDE.md`'s "Process idents" points here)
+
+- New and changed tooling - a setting, a check, a hook, an agent file - cites the process idents it carries out, in a comment
+  opening `PROCESS:` (below), or `GUESS` where no ident stands yet, or `NONE` where no process decision is behind it.
+- A checklist carries the ident of the process it encapsulates, and work done by a checklist cites that ident and any others
+  relevant ("Checklists", below).
+- A new note for the process reviewer is written in `dev/process/reviewer-notes.md` alone; any other file that needs it points at
+  it there, never copies it.
+- `l7r-gate check process-idents`, in `make quick` and the push, holds the citations and the checklists' tags.
+
 ## The ident names the decision, not its outcome
 
 The GM, 2026-12-07: "the thing being cited is not the specific result of the decision, but rather what the decision even is". His
@@ -44,6 +54,16 @@ How the checker reads a citation:
 - A citation whose words open with `<` is the form written out with a placeholder, as this page writes it, and is no citation.
 - A citation is read under `rust/gate`, `rust/guard`, `scripts`, the Makefile, `.claude/agents` and `docs`, from every tracked file
   and every untracked file git does not ignore.
+
+## Checklists (plan D15)
+
+A checklist carries `<!-- PROCESS: <IDENT> -->` for the process it encapsulates (or `GUESS`, no ident standing yet), and work done
+by a checklist cites that ident and any others relevant (the GM 2026-12-06: "the checklist has an ident, and the checklist also
+Uses that ident to refer to the documentation for the process which that checklist encapsulates"). A checklist, for the check: a
+file named `*checklist*.md` under `docs/` or `.specify/`, or a `self-assessment.md` anywhere. One with no tag is refused; its tag
+is judged as any citation is, under `.specify/` and `dev/process/` too. The checklists standing untagged when 479 T07 landed are
+rows of `dev/process-citation-baseline.jsonl`, `{"kind": "checklist", "file": "<path>"}`, which only shrinks: a row whose
+checklist is now tagged or gone is refused until taken out, and so is a row the merge base's copy lacks.
 
 ## The directory and its files (plan D10)
 

@@ -50,6 +50,11 @@ Constitution XII; every rule in full, with the GM's words: `docs/research-doctri
 - A citation quotes a public page verbatim; every cited page is archived in the PRIVATE `EliAndrewC/diagram-research`,
   never linked or copied anywhere public.
 
+### Process idents
+
+New and changed tooling and every checklist cite their process idents (`PROCESS:`, or `GUESS` or `NONE`), and a new process
+reviewer note goes in `dev/process/reviewer-notes.md` alone - in full: `docs/process-idents.md`, "The rule".
+
 ## Development workflow
 
 Constitution `.specify/memory/constitution.md`; the full text with the GM's rulings: `docs/spec-kit-and-reviews.md`; how
