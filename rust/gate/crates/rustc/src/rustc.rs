@@ -681,10 +681,7 @@ fn answer_wide(
             continue;
         }
         if stands {
-            let _ = writeln!(
-                stdout,
-                "rust-checks: {cmd} unchanged on {shown} - its last green result stands"
-            );
+            stdout.push_str(&kept::stood::line(cmd, &shown, verdict.stood));
             across::mark(world, cmd, manifest, inputs.as_ref());
             continue;
         }
