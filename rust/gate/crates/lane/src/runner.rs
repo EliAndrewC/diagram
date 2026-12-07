@@ -956,8 +956,7 @@ pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, ex
 /// A hold does not stop it (the tier writes neither main nor the lane's tree: [`check`]'s doc). `make file-staged`
 /// (`--file-staged`) that succeeded starts it too (468 T184): on 2026-12-05 the session's filings onto `staging` from 10:31Z
 /// stood unpromoted at 12:40Z, no tier running, and `make builder-next` offered tasks whose lines no tree started at `develop`
-/// held. The page-session queue's filing of the pages tree (`--file-pages`, 477 T88) starts it the same way. Any other verb, a
-/// refused hand-in or filing, or another base passes the reply through unchanged; the start's failure
+/// held. Any other verb, a refused hand-in or filing, or another base passes the reply through unchanged; the start's failure
 /// never changes the hand-in's exit.
 #[must_use]
 pub fn on_hand_in_check_tier(
@@ -968,10 +967,7 @@ pub fn on_hand_in_check_tier(
     exe: &Path,
 ) -> Reply {
     let verb = land.first().map(String::as_str);
-    if !matches!(verb, Some("--hand-in" | "--file-staged" | "--file-pages"))
-        || done.code != 0
-        || !staged
-    {
+    if !matches!(verb, Some("--hand-in" | "--file-staged")) || done.code != 0 || !staged {
         return done;
     }
     let Some(common) =

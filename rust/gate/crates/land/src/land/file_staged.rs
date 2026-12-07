@@ -161,32 +161,16 @@ fn the_tick_s(path: &str) -> bool {
         })
 }
 
-/// Which door a filing came in by: `make file-staged` (the clone, or the coordinator's tree the registry names) or the page-session
-/// queue's end (the pages role's tree alone, [`pages`], 477 T88).
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Door {
-    Clone,
-    Pages,
-}
-
-/// Why the clone at `tree` files nothing yet (step 1), none where it may - by `door`: the pages tree files only by its own, and its
-/// own takes no other tree.
-fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
+/// Why the clone at `tree` files nothing yet (step 1), none where it may.
+fn ground(tree: &Path) -> Result<Option<String>, String> {
     let common = common_dir(tree)?;
     match l7r_shared::tiers::hand_in_base(&common) {
         Ok(Base::Staged) => {}
         Ok(_) => return Ok(Some("hand-in-base is not staged, so a filing goes to main as before: scripts/sync-with-main.sh done (make tiers says the setting)".to_owned())),
         Err(why) => return Ok(Some(format!("the knob hand-in-base cannot be read ({why}) - make tiers"))),
     }
-    let is_pages = pages::is_pages_tree(tree, &common)?;
-    if door == Door::Pages && !is_pages {
-        return Ok(Some(format!("{} is not the pages tree - its queue's end files that tree alone; file the clone by make file-staged", tree.display())));
-    }
-    if door == Door::Clone && is_pages {
-        return Ok(Some(format!("{} is the pages tree: its page-session queue's end files its commits onto staging (477 T88), never a hand filing that would move its checkout under a running session", tree.display())));
-    }
     let own = must(tree, &["rev-parse", "--path-format=absolute", "--git-dir"])?;
-    if door == Door::Clone && Path::new(&own) != common && !registry_coordinator(tree, &common)? {
+    if Path::new(&own) != common && !registry_coordinator(tree, &common)? {
         return Ok(Some(format!("{} is a linked tree, not the clone - a builder's tree hands in by make builder-done; file from the clone", tree.display())));
     }
     let open = refusals_sparing(tree, &the_tick_s)?;
@@ -476,7 +460,7 @@ fn run(
     files: &[String],
     between: Option<&dyn Fn()>,
 ) -> Result<Reply, String> {
-    if let Some(why) = ground(tree, Door::Clone)? {
+    if let Some(why) = ground(tree)? {
         return Ok(refused(&why));
     }
     let (made, left) = match committed(tree, msg, files)? {
@@ -509,7 +493,7 @@ pub fn file_committed(tree: &Path, between: Option<&dyn Fn()>) -> Reply {
 }
 
 fn committed_only(tree: &Path, between: Option<&dyn Fn()>) -> Result<Reply, String> {
-    if let Some(why) = ground(tree, Door::Clone)? {
+    if let Some(why) = ground(tree)? {
         return Ok(refused(&why));
     }
     let left = lines(&git(tree, &["diff", "HEAD", "--no-renames", "--name-only"])?.1);
@@ -748,12 +732,9 @@ fn beside(
 
 /// `l7r-gate land --file-staged` (`make file-staged`), from the clone: `MSG`, `FILES` and `COMMITTED` ([`file_committed`]) read from
 /// the environment, as
-/// `make builder-done` reads MSG; `verb` `--file-pages`, the pages tree's filing at its queue's end ([`pages`], 477 T88).
+/// `make builder-done` reads MSG.
 #[must_use]
-pub fn cli(verb: &str, tree: &Path) -> Reply {
-    if verb == "--file-pages" {
-        return pages::file_pages(tree);
-    }
+pub fn cli(tree: &Path) -> Reply {
     let msg = std::env::var("MSG").unwrap_or_default();
     let files: Vec<String> = std::env::var("FILES")
         .unwrap_or_default()
@@ -780,7 +761,6 @@ fn chosen(tree: &Path, msg: &str, files: &[String], committed: &str) -> Reply {
 mod carried;
 mod coverage;
 mod held;
-mod pages;
 mod sections;
 
 #[cfg(test)]

@@ -560,9 +560,6 @@ fn a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does()
     let filed = ask(&["--file-staged".to_owned()], done(), true);
     let tier = "handed in\nlane: the correctness tier has no staging";
     assert!(filed.stdout.starts_with(tier), "{filed:?}");
-    // 477 T88: the page-session queue's filing of the pages tree too
-    let pages = ask(&["--file-pages".to_owned()], done(), true);
-    assert!(pages.stdout.starts_with(tier), "{pages:?}");
     let nowhere = l7r_gate_core::ci::fixtures::scratch("lane-hand-in-check-norepo");
     let lost = on_hand_in_check_tier(&hand_in, done(), true, nowhere.path(), &exe);
     assert_eq!(lost, done());

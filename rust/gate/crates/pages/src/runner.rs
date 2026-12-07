@@ -442,7 +442,6 @@ pub fn cli(
         home: std::env::var("HOME").unwrap_or_default(),
         proc: PathBuf::from("/proc"),
         times: watch::Times::standing(),
-        gate: exe.to_path_buf(),
     };
     match work::work(&run, queue, run_log) {
         Ok(()) => reply(String::new(), String::new(), 0),
