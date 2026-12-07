@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
+use super::super::super::unfinished::tests::TASKS;
 use super::super::pages::{file_pages, synced};
 use super::{World, STAGED};
 
@@ -187,4 +188,124 @@ fn a_filing_its_merge_stops_is_not_synced() {
     assert!(!said.stdout.contains("synced"), "{}", said.stdout);
     assert_eq!(w.rev(STAGING), tip);
     assert_eq!(git(&pages, &["rev-parse", "HEAD"]), head);
+}
+
+const TASKS_MD: &str = "specs/451-x/tasks.md";
+const BRIEF: &str = "specs/451-x/briefs/c8-checks.md";
+const STUB: &str = "# C8 checks: session C8 appends one line per check below.\n";
+
+/// `files` committed in `tree` on `from`, as `msg`: its sha.
+fn commit_on(tree: &std::path::Path, from: &str, files: &[(&str, &str)], msg: &str) -> String {
+    git(tree, &["checkout", "-q", "--detach", from]);
+    for (rel, text) in files {
+        put(tree, rel, text);
+    }
+    git(tree, &["add", "-A"]);
+    git(tree, &["commit", "-qm", msg]);
+    git(tree, &["rev-parse", "HEAD"])
+}
+
+/// `theirs` merged onto `ours` in `tree`, its conflict settled by hand to `files`, as `msg`: its sha.
+fn merged_on(
+    tree: &std::path::Path,
+    ours: &str,
+    theirs: &str,
+    files: &[(&str, &str)],
+    msg: &str,
+) -> String {
+    git(tree, &["checkout", "-q", "--detach", ours]);
+    // the merge conflicts: its rc is the hand's, never asserted
+    let _ = std::process::Command::new("git")
+        .arg("-C")
+        .arg(tree)
+        .args(["merge", "-q", "--no-commit", "--no-ff", theirs])
+        .output()
+        .unwrap();
+    for (rel, text) in files {
+        put(tree, rel, text);
+    }
+    git(tree, &["add", "-A"]);
+    git(tree, &["commit", "-qm", msg]);
+    git(tree, &["rev-parse", "HEAD"])
+}
+
+/// 477 T147, RED FIRST: C8's queue's end (run-2b44f498, 2026-12-07) stopped on a merge whose two sides each merged the same two
+/// commits (a criss-cross: two merge bases, so git's base is a virtual merge of them holding its own conflict, and the tasks.md
+/// hunk had base lines no rule settles), and on its checks brief, a stub both sides added and the session appended to. The hand
+/// took staging's side for the first and the session's for the second; the rules do so now, and the stop that remains names the
+/// door's own make target.
+#[test]
+fn a_criss_cross_merge_and_a_checks_brief_the_session_appended_to_file_by_the_rules() {
+    let w = World::new("file-pages-crossed", STAGED);
+    let at = |extra: &str| TASKS.replace("- [ ] T9 nine\n", &format!("- [ ] T9 nine\n{extra}"));
+    let r = w.hand_in(&[(TASKS_MD, &at("- [ ] T19 r\n"))]);
+    let pages = pages_tree(&w);
+    // two commits on r, each merged by both sides: the tick of T19 on one, two tasks filed under it on the other
+    let c = commit_on(&w.tool, &r, &[(TASKS_MD, TASKS)], "T19 ticked");
+    let e = commit_on(
+        &w.tool,
+        &r,
+        &[(TASKS_MD, &at("- [ ] T19 r\n- [ ] T21 e\n- [ ] T22 f\n"))],
+        "T21, T22 filed",
+    );
+    let settled = at("- [ ] T22 f\n");
+    let staged = merged_on(&w.tool, &c, &e, &[(TASKS_MD, &settled)], "staging's merge");
+    let tip = commit_on(
+        &w.tool,
+        &staged,
+        &[(TASKS_MD, &at("- [ ] T22 f\n- [ ] T23 g\n")), (BRIEF, STUB)],
+        "T23 filed, C8's brief",
+    );
+    git(&w.root, &["update-ref", STAGING, &tip]);
+    let own = merged_on(
+        &pages,
+        &c,
+        &e,
+        &[(TASKS_MD, &settled)],
+        "the pages tree's merge",
+    );
+    let appended = format!("{STUB}- translation-check:0018 - FAITHFUL 1\nSTILL OWED: none\n");
+    commit_on(&pages, &own, &[(BRIEF, &appended)], "C8's checks");
+    let said = file_pages(&pages);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert_eq!(git(&pages, &["rev-parse", "HEAD"]), w.rev(STAGING));
+    let filed = |rel: &str| git(&w.root, &["show", &format!("{STAGING}:{rel}")]) + "\n";
+    assert_eq!(filed(TASKS_MD), at("- [ ] T22 f\n- [ ] T23 g\n"));
+    assert_eq!(filed(BRIEF), appended);
+    assert!(
+        said.stdout.contains(&format!(
+            "{BRIEF} (the checks brief its session appended to)"
+        )),
+        "{}",
+        said.stdout
+    );
+}
+
+/// 477 T147: a filing the rules cannot finish names the pages tree's own door to run again once it is merged by hand - `make
+/// file-staged` refuses that tree.
+#[test]
+fn a_stopped_filing_names_make_file_pages() {
+    let w = World::new("file-pages-stop-door", STAGED);
+    let pages = pages_tree(&w);
+    commit_on(
+        &pages,
+        "HEAD",
+        &[("a.rs", "fn one() {}\n")],
+        "a page session's code",
+    );
+    w.hand_in(&[("a.rs", "fn two() {}\n")]);
+    let said = file_pages(&pages);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(
+        said.stderr.contains("merge it by hand in the pages tree"),
+        "{}",
+        said.stderr
+    );
+    assert!(
+        said.stderr
+            .contains("then make file-pages (a fast-forward)"),
+        "{}",
+        said.stderr
+    );
+    assert!(!said.stderr.contains("make file-staged"), "{}", said.stderr);
 }

@@ -44,6 +44,9 @@
 //! - a file `.gitattributes` gives git's `union` merge ([`ledger`], 461 T149): the pick runs with that driver failing too, so the
 //!   file stops where both sides changed it - `dev/review-ledger.md` merged by its rows, a row the clone gained since the base
 //!   never added again; any other, and the ledger where that rule does not apply, git's own union of its three stages.
+//! - a page session's `specs/*/briefs/*-checks.md` both sides added, one side's text opening with the other's whole: the longer, the
+//!   stub its session appended to; and a merge of two merge bases, its file asked of each real base, not git's virtual one
+//!   ([`crossed`], 477 T147).
 //!
 //! Any other conflict - another file, code, or words both sides changed - stops: nothing is resolved, the files and the next command are
 //! printed, the pick is left standing, and `make land` refuses until it is finished. The carry ENDS by verifying: nothing in
@@ -75,6 +78,7 @@ use super::unfinished::{git, git_dir, lines, refusals};
 mod added;
 pub(super) mod apply;
 mod boxes;
+mod crossed;
 pub(super) mod ledger;
 pub(super) mod overlap;
 pub(super) mod pull_stubs;
@@ -417,17 +421,49 @@ fn resolved(
     if !named && !records && prose.is_none() && !union {
         return Err(NO_RULE.to_owned());
     }
-    let mut files = Vec::new();
+    // a page session's checks brief both sides added, the session appending to the stub (477 T147)
+    if let Some(done) = crossed::checks_brief(root, path)? {
+        return Ok(done);
+    }
     let mut sides = Vec::new();
     for stage in ["1", "2", "3"] {
         let (rc, text) = git(root, &["show", &format!(":{stage}:{path}")])?;
         if rc != 0 {
             return Err(ONE_SIDE.to_owned());
         }
-        let file = scratch.join(stage);
-        std::fs::write(&file, &text).map_err(super::io)?;
-        files.push(file.to_string_lossy().into_owned());
         sides.push(text);
+    }
+    let rule = |sides: Vec<String>| ruled(root, scratch, path, plan, sha, sides);
+    // a merge of two merge bases, whose stage 1 is git's virtual base, asked of each real base (477 T147)
+    match crossed::by_real_bases(root, path, &sides, &rule)? {
+        crossed::Bases::Agreed(text, name) => Ok((text, name)),
+        crossed::Bases::Differ if crossed::conflicted(&sides[0]) => {
+            Err(crossed::VIRTUAL.to_owned())
+        }
+        crossed::Bases::One | crossed::Bases::Differ => rule(sides),
+    }
+}
+
+/// One unmerged path's three sides - base, ours, theirs - merged by its file's rule, written under `scratch` and merged there.
+fn ruled(
+    root: &Path,
+    scratch: &Path,
+    path: &str,
+    plan: Option<&str>,
+    sha: &str,
+    sides: Vec<String>,
+) -> Result<(String, &'static str), String> {
+    let spec = |name: &str| spec_file(path, name);
+    let prose = words::kind(path);
+    let records = Path::new(path)
+        .extension()
+        .is_some_and(|ext| ext == "jsonl");
+    let union = ledger::is_union(root, path)?;
+    let mut files = Vec::new();
+    for (stage, text) in ["1", "2", "3"].iter().zip(&sides) {
+        let file = scratch.join(stage);
+        std::fs::write(&file, text).map_err(super::io)?;
+        files.push(file.to_string_lossy().into_owned());
     }
     if union {
         let by_row = Some(path)

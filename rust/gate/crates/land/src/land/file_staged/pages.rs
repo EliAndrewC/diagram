@@ -12,6 +12,11 @@
 //! 2026-12-07). The queue's end and not `make file-staged` in that tree: no session runs there at the end, while a hand filing could
 //! move the checkout under a running one, and the end needs nobody to remember it. `make file-staged` in the pages tree is refused,
 //! naming this door ([`super::ground`]).
+//!
+//! RUN AGAIN BY HAND (477 T147): `make file-pages` runs this door in the pages tree from anywhere, once its queue has ended. C8's
+//! queue's end (run-2b44f498, 2026-12-07) stopped on its merge with `staging`, its words naming `make file-staged`, which refuses
+//! that tree, so the coordinator merged by hand and ran the gate's `land --file-pages` itself; a stop here now names `make
+//! file-pages`, and the two conflicts it stopped on have rules (`carry/crossed.rs`).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -43,7 +48,15 @@ pub fn file_pages(tree: &Path) -> Reply {
     {
         return reply;
     }
-    let ours = |s: String| s.replace("the clone", "the pages tree");
+    // and a stopped filing, merged by hand, is run again by its own door: `make file-staged` refuses that tree (477 T147)
+    let ours = |s: String| {
+        s.replace("the clone", "the pages tree")
+            .replace("then make file-staged again", "then make file-pages")
+            .replace(
+                "then make file-staged MSG=\"<subject>\" again",
+                "then make file-pages",
+            )
+    };
     said(ours(reply.stdout), ours(reply.stderr), reply.code)
 }
 
