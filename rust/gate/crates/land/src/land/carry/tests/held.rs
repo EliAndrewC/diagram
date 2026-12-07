@@ -8,6 +8,7 @@ use l7r_shared::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::super::unfinished::tests::repo;
+use super::super::apply::{apply, verified, Applied};
 use super::super::{change_held, holds_change, missing, Form};
 use super::{carried, commit, git};
 
@@ -101,5 +102,45 @@ fn a_root_commit_s_file_head_rewrote_is_not_held_and_no_predecessor_is_asked() {
     assert_eq!(
         change_held(&root, &base, "rust/lib.rs", Form::Commit),
         Ok(false)
+    );
+}
+
+/// A MODIFY/DELETE RESOLVED AS THE BASE'S DELETION (477 T65): the builder edits `rust/lib.rs`, the base deletes it, the no-commit
+/// apply stops on it unmerged, and the builder resolves it by keeping the deletion (`git rm`) - met by 479 T18 (scratch 0bb1beb9ab,
+/// 2026-12-07), its resume refused "does not hold the applied commit's" the file. The deletion the resolution kept is held; a file
+/// the commit edits that the base still holds, dropped from the working tree, is not.
+#[test]
+fn a_file_the_base_deleted_and_the_resolution_kept_deleted_is_held() {
+    let (_dir, root, builder) = super::trees("held-base-deleted");
+    commit(
+        &builder,
+        "T65: code",
+        &[
+            ("rust/lib.rs", "fn builder() {}\n"),
+            ("rust/held.rs", "fn held() {}\n"),
+        ],
+    );
+    let sha = git(&builder, &["rev-parse", "HEAD"]);
+    git(&root, &["rm", "-q", "--", "rust/lib.rs"]);
+    git(&root, &["commit", "-qm", "the base retires it"]);
+    assert!(matches!(
+        apply(&root, &sha, false),
+        Ok(Applied::Conflict(_))
+    ));
+    git(&root, &["rm", "-q", "--", "rust/lib.rs"]);
+    assert_eq!(verified(&root, &sha, &[]), Ok(Ok(2)));
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    assert_eq!(
+        missing(&root, &sha, &head, &[], Form::Commit).map(|m| m.1),
+        Ok(vec!["rust/held.rs".to_owned()])
+    );
+    // the commit's new file dropped as well: the base never held it, so its absence is no kept deletion
+    git(&root, &["rm", "-q", "--cached", "--", "rust/held.rs"]);
+    std::fs::remove_file(root.join("rust/held.rs")).unwrap();
+    assert_eq!(
+        verified(&root, &sha, &[]),
+        Ok(Err(vec![
+            "the working tree does not hold the applied commit's rust/held.rs".to_owned()
+        ]))
     );
 }

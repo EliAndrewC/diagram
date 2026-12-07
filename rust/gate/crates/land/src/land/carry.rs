@@ -492,6 +492,8 @@ fn resolved(
 /// A file a RULE resolved is held whatever its text: the rule's result can be the clone's own (a page regenerated to what the clone
 /// had, records the clone already held), which the pick's commit then does not touch.
 ///
+/// A file the base deleted where the commit changed it, and the resolution kept deleted, is held (477 T65).
+///
 /// In the no-commit form (461 T05) HEAD never moves: the file is held where the WORKING TREE holds it - changed there against `before`
 /// (HEAD), or at the commit's content (a file the commit deletes held where the working tree lacks it too).
 pub(super) fn missing(
@@ -551,10 +553,17 @@ pub(super) fn missing(
             Form::NoCommit => (1, String::new()),
         };
         let ruled = kept.iter().any(|k| k.starts_with(&format!("{path} (")));
+        // A DELETION THE RESOLUTION KEPT (477 T65): a file the commit's parent held, the base (`before`) has deleted and the tree
+        // lacks too - a modify/delete conflict, which git never merges, resolved by hand as the base's deletion (479 T18,
+        // scratch 0bb1beb9ab, 2026-12-07) - is held: no rule names it, and the commit's change to it has no file left to stand in
+        let kept_deletion = |held: &(i32, String)| -> Result<bool, String> {
+            Ok(held.0 != 0 && blob(before)?.0 != 0 && blob(&format!("{sha}^"))?.0 == 0)
+        };
         if !ruled
             && !moved.contains(path)
             && held != blob(sha)?
             && !change_held(root, sha, path, form)?
+            && !kept_deletion(&held)?
         {
             lacks.push(path.clone());
         }
