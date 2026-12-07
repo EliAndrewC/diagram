@@ -79,3 +79,14 @@ The GM (verbatim), on the seeded-flaw calibration test and starting the work:
 > Agreed - we should MENTION the seeded-flaw calibration test in some way that ensures it is captured and not forgotten, but we dont'need to IMPLEMENT it right away.  So yeah, please proceed with your "How I'd start" work.
 
 So the seeded-flaw test is captured as an open, deferred task of this feature (and an item of the coverage ledger once it exists), never dropped; and the session proceeds: the plan and tasks now, the coverage ledger built first, then the citation convention and checker, then the three meta-decisions, each built as the builder pool frees behind the open tooling bugs.
+
+
+## Amendment 3: build the seeded-flaw test now (2026-12-07)
+
+The GM (verbatim), 2026-12-07 ~08:15Z, on T14, the seeded-flaw calibration test kept open by amendment 2:
+
+<!-- SOURCE: GM NOTES -->
+> T14 should be built now even if we're not actively making use of it right away
+<!-- END SOURCE -->
+
+The session's reading (summarized): T14 is no longer deferred; it is built and tested in this feature, after T09's assessment records and T10's measurer and assessor agents, and nothing has to run it on a schedule yet. The coverage ledger's item for the test is left as it stands; covering it is the work.
