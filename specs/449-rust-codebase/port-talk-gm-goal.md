@@ -1215,3 +1215,9 @@ Checklists and adversarial briefs, per process decision? (the GM, 2026-12-07):
 <!-- END SOURCE -->
 
 The session's answer, 2026-12-07: not a checklist per decision, but a declared ENFORCEMENT per decision, required by the checker - which of a tool (guard or gate: the mechanically detectable), a checklist step (a judgment at a known moment the doer can make), and an adversarial reviewer's criterion (a judgment the author cannot make of their own work) carry it, several allowed, or `none: <why>`; every pitfall a ledger item routed to the strongest form that can catch it, a tool first; a checklist step that a tool now enforces pruned. Few shared reviewer agents with a structural brief, each decision's own criteria fed in its bundle (impl-drift's pattern: one agent, the cited research bundled), a new agent only where the verdicts, reading or tools differ.
+
+Checklists for self-assessment, and the reviewer working through one (the GM, 2026-12-07):
+
+<!-- SOURCE: GM NOTES -->
+> Okay. And then... I think that when it comes to the checklists in particular, then I don't want to bias us toward using checklists for enforcement. But I think I do have an intuition that checklists are... a good tool for self-assessment. Though I suppose I'm not completely certain that checklists are better than adversarial sub-agent reviews. Though I actually wonder, now that I'm saying that out loud, whether the adversarial sub-agent review should itself use a checklist, so that the checklist for self-assessment of a process decision has the sub-agent actually considering each of the things and then checking them off, rather than just being told to consider each of the things and then possibly not making a real determination on them, you know? What do you think about that? I would like to figure out how we are going to structure this before I have you move forward with actually doing it.
+<!-- END SOURCE -->
