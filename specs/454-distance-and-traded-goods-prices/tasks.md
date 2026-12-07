@@ -37,6 +37,8 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T06 The implementation check, the reply on #24 and the report (D6; FR-001, FR-003, FR-004, FR-008)
       research: rendering
       verify: `make impl-check F=454` reports nothing missing; the reply is on diagram#24
+- [ ] T10 write the settle briefs s7-write.md and c7-check.md (+ c7-checks.md stub) for one page-session queue in /diagram/.worktrees/pages, in the shape of s6-write.md and c6-check.md: S7 settles C6's STILL OWED (briefs/c6-checks.md last line: the Yurihama .doc decoded text.txt in its archive entry; the new glossary wordings Koxinga, Cheng variants and C5's Kanpo/Matsumae/yiyou read by no check; 0355 kudo 'the year's tax rice' wording; ng-1980-amoy-network-4 p. 213 note 30 gloss; liu-jin's Chongming gazetteer comment; Tao's 900 later revised to over 1,000) and the round arbiter's rows in specs/454-distance-and-traded-goods-prices/arbiter.jsonl for round:quote-check|q:0358@4 (the nine 0358 PARTIALs and the 'In Rokugan the koku' block), round:translation-check|q:0357@3 (the 丑２日 translation), round:source-reader|q:0357@3 (the homachi EDIT) and q:0358@3; C7 checks what S7 moved; then T06 (implementation-check.md, make impl-check F=454) is the coordinator's (owed #194)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=454) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
