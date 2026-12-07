@@ -333,6 +333,7 @@ fn the_command_line_runs_a_fixture_from_start_to_close() {
         &out,
     ]));
     assert_eq!(assessor.code, 0, "{}", assessor.stderr);
+    commit(&root);
     put(
         &root,
         &format!("{RUN}/assessor.md"),
@@ -447,7 +448,7 @@ fn a_bundle_or_a_run_that_cannot_be_written_is_refused() {
     has(&blocked, "cannot be written");
 }
 
-/// `authored`, the measurer's figures written and the assessor's bundle taken.
+/// `authored`, the measurer's figures written and the assessor's bundle taken, its record committed.
 fn assessed(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = authored(tag);
     put(&root, &format!("{RUN}/figures.md"), "- 5 of 6\n");
@@ -459,7 +460,95 @@ fn assessed(tag: &str) -> l7r_shared::tempdir::TempDir {
         Some(&root.join("out-a")),
     )
     .unwrap();
+    commit(&root);
     root
+}
+
+/// `author.md`'s blob at HEAD, as the assessor's bundle records it.
+fn head_blob(root: &Path) -> String {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["rev-parse", &format!("HEAD:{RUN}/author.md")])
+        .output()
+        .unwrap();
+    String::from_utf8(out.stdout).unwrap().trim().to_owned()
+}
+
+/// The assessor's copy, one verdict off the author's.
+fn assessor_copy(root: &Path) {
+    put(
+        root,
+        &format!("{RUN}/assessor.md"),
+        &filled("MET\n  evidence: 5", "NOT MET\n  short: 14", ""),
+    );
+}
+
+/// The author's copy amended to agree with the assessor's.
+fn amend_author(root: &Path) {
+    put(
+        root,
+        &format!("{RUN}/author.md"),
+        &author().replace(
+            "verdict: MET\n  evidence: AUTHOR-SAW-9-MINUTES",
+            "verdict: NOT MET\n  short: 14",
+        ),
+    );
+}
+
+#[test]
+fn a_record_rewritten_with_author_md_after_the_bundle_holds_the_close() {
+    let root = assessed("psa-rewritten");
+    assessor_copy(&root);
+    amend_author(&root);
+    commit(&root);
+    put(
+        &root,
+        &format!("{RUN}/bundled.json"),
+        &format!("{}\n", serde_json::json!({ "author_md": head_blob(&root) })),
+    );
+    commit(&root);
+    let held = close(&root, "SOME_RULE", None).unwrap_err();
+    has(&held, "changed in a commit after the one that wrote");
+    has(&held, "bundled.json");
+    has(&held, "start another run");
+    assert!(!root.join(RUN).join("findings.jsonl").exists());
+}
+
+#[test]
+fn close_wants_the_record_committed_and_written_before_author_md_changed() {
+    let root = authored("psa-uncommitted-record");
+    put(&root, &format!("{RUN}/figures.md"), "- 5 of 6\n");
+    let said = bundle(
+        &root,
+        "SOME_RULE",
+        Role::Assessor,
+        None,
+        Some(&root.join("out-a")),
+    )
+    .unwrap();
+    has(&said, &format!("commit {RUN}/bundled.json"));
+    assessor_copy(&root);
+    let held = close(&root, "SOME_RULE", None).unwrap_err();
+    has(&held, "bundled.json is not committed");
+    // the record rewritten to an amended author.md and both committed in one commit
+    amend_author(&root);
+    let hashed = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&*root)
+        .args(["hash-object", &format!("{RUN}/author.md")])
+        .output()
+        .unwrap();
+    let blob = String::from_utf8(hashed.stdout).unwrap().trim().to_owned();
+    put(
+        &root,
+        &format!("{RUN}/bundled.json"),
+        &format!("{}\n", serde_json::json!({ "author_md": blob })),
+    );
+    commit(&root);
+    assert_eq!(head_blob(&root), blob);
+    let together = close(&root, "SOME_RULE", None).unwrap_err();
+    has(&together, "changed in the commit that wrote");
 }
 
 #[test]
@@ -497,7 +586,7 @@ fn an_author_md_amended_after_the_assessor_s_bundle_holds_the_close_and_the_next
         &held,
         "author.md changed since the assessor's bundle was written",
     );
-    has(&held, "git -C");
+    has(&held, "start another run");
     let again = bundle(
         &root,
         "SOME_RULE",
@@ -510,10 +599,12 @@ fn an_author_md_amended_after_the_assessor_s_bundle_holds_the_close_and_the_next
         &again,
         "author.md changed since the assessor's bundle was written",
     );
+    // put back, the amend still stands in the run's history
     put(&root, &format!("{RUN}/author.md"), &author());
     commit(&root);
-    let said = close(&root, "SOME_RULE", None).unwrap();
-    has(&said, "1 differ");
+    let back = close(&root, "SOME_RULE", None).unwrap_err();
+    has(&back, "changed in a commit after the one that wrote");
+    assert!(!root.join(RUN).join("findings.jsonl").exists());
 }
 
 #[test]

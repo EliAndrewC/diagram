@@ -58,3 +58,5 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T27 self-assessment-close trusts bundled.json, which sits in the run directory beside author.md, so an author can rewrite both after seeing assessor.md and the close still passes (git history shows it, nothing refuses it; 479 T09, 6a1f32044e, rust/gate/crates/checks/src/checks/process_self_assessment/): refuse a close where bundled.json or author.md changed in any commit after the one that wrote bundled.json, read from git log of the run directory - SC-016's blind re-judgment
       research: rendering
+- [ ] T28 self-assessment's record is committed by hand after the assessor's bundle (479 T27, rust/gate/crates/checks/src/checks/process_self_assessment/run.rs unchanged_since_record): an author who amends and commits author.md, then rewrites bundled.json before its first commit, leaves a history the close cannot tell from an honest one - have make self-assessment-bundle ROLE=assessor commit bundled.json itself (a path-limited commit) so the record's commit precedes any sight of assessor.md - SC-016
+      research: rendering

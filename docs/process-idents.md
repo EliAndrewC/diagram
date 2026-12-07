@@ -196,7 +196,7 @@ written in order by different hands, and the assessor's bundle's record of `auth
 | `author.md` | the author, first, committed | the checklist filled: each item's verdict and what backs it |
 | `figures.md` | the measurer | each figure with its method - the command run and its output |
 | `assessor.md` | the assessor, blind to `author.md` | the checklist filled on `figures.md` alone |
-| `bundled.json` | `make self-assessment-bundle ROLE=assessor` | `{"author_md": "<blob>"}`, `author.md`'s committed blob as the assessor's bundle was written |
+| `bundled.json` | `make self-assessment-bundle ROLE=assessor`, committed before the assessor is dispatched | `{"author_md": "<blob>"}`, `author.md`'s committed blob as the assessor's bundle was written |
 | `findings.jsonl` | `make self-assessment-close` | each item the two verdicts differ on, `{"kind": "differs", "item", "author", "assessor"}` (a verdict `null` where a copy lacks the item), and each open-question answer, `{"kind": "proposed", "by", "item"}` |
 
 1. `make self-assessment-start IDENT=` makes today's run (refused where one stands) and copies `self-assessment.md` into
@@ -207,10 +207,14 @@ written in order by different hands, and the assessor's bundle's record of `auth
 3. `make self-assessment-bundle IDENT= ROLE=assessor` writes the assessor's: `checklist.md` (the blank checklist), `ident/` (each
    file of the ident's directory, `assessments/` left out) and `figures.md`. It is refused while `author.md` is not committed as
    it stands, fails `make self-assessment-check`, or no `figures.md` is written, and records `author.md`'s blob in
-   `bundled.json`; a later assessor's bundle is refused where `author.md` differs from it. The assessor writes `assessor.md`.
+   `bundled.json`, which is committed before the assessor is dispatched; a later assessor's bundle is refused where `author.md`
+   differs from it. The assessor writes `assessor.md`.
 4. `make self-assessment-close IDENT=` writes `findings.jsonl`, items matched by their words. It is refused while `author.md` is
-   not committed, no `bundled.json` is written, `author.md` differs from the blob it records (an author's amend after seeing
-   `assessor.md` would make the comparison no longer two blind first judgments, SC-016; the refusal names the blob to put back),
+   not committed, no `bundled.json` is written or it is not committed, `author.md` differs from the blob it records, or the
+   run's git history shows `author.md` or `bundled.json` changed in the commit that wrote `bundled.json` or any commit after it
+   (479 T27: the record sits in the author's own tree, so an author who saw `assessor.md` could rewrite both and match them; an
+   amend makes the comparison no longer two blind first judgments, SC-016, and putting it back mends nothing - the refusal
+   names another run),
    either copy fails `make self-assessment-check`, or the assessor leaves an item NEEDS-MEASUREMENT: those items
    go back to the measurer, whose next bundle (step 2) holds them alone, and the assessor rules again on the figures added.
 

@@ -132,13 +132,85 @@ fn author_blobs(root: &Path, run: &Run) -> (String, Option<String>) {
 }
 
 /// The refusal of an `author.md` changed since the assessor's bundle: the assessor judged blind to it, so a copy amended after
-/// would make the comparison the author's second look, not two first ones.
-fn amended(root: &Path, run: &Run, then: &str) -> String {
+/// would make the comparison the author's second look, not two first ones. Putting it back mends nothing: the amend stays in the
+/// run's history, which the close reads (479 T27).
+fn amended(ident: &str, run: &Run) -> String {
     format!(
-        "{rel}/author.md changed since the assessor's bundle was written - the author's copy is judged as it stood then (spec          SC-016): put it back, git -C {root} show {then} > {rel}/author.md, and commit it, or start another run",
+        "{rel}/author.md changed since the assessor's bundle was written - the author's copy is judged as it stood then (spec SC-016), \
+         and this run cannot close: start another run, make self-assessment-start IDENT={ident} DATE=<another day>",
         rel = run.rel,
-        root = root.display()
     )
+}
+
+/// The run's history from the commit that wrote `bundled.json` (479 T27): the record committed, and neither it nor `author.md`
+/// changed in that commit's `author.md` or in any commit after it. WHY: `bundled.json` sits beside `author.md` in the author's own
+/// tree, so an author who saw `assessor.md` could rewrite both and match them; only git's history shows the amend.
+fn unchanged_since_record(root: &Path, ident: &str, run: &Run) -> Result<(), String> {
+    let record = format!("{}/{BUNDLED}", run.rel);
+    let author = format!("{}/author.md", run.rel);
+    let commit_it = format!(
+        "commit {record} as the assessor's bundle writes it, before the assessor is dispatched"
+    );
+    if !committed(root, &record) {
+        return Err(format!("{record} is not committed - {commit_it}"));
+    }
+    let writes = git(
+        root,
+        &[
+            "log",
+            "--full-history",
+            "--reverse",
+            "--format=%H",
+            "--",
+            &record,
+        ],
+    )
+    .unwrap_or_default();
+    let wrote = writes.lines().next().unwrap_or_default();
+    let short = &wrote[..wrote.len().min(10)];
+    let refuse = |when: String| {
+        format!(
+            "{author} or {record} changed in {when} (spec SC-016): the record no longer shows the assessor judged blind - \
+             start another run, make self-assessment-start IDENT={ident} DATE=<another day>",
+        )
+    };
+    let same = git(
+        root,
+        &[
+            "diff-tree",
+            "--root",
+            "--no-commit-id",
+            "--name-only",
+            "-r",
+            wrote,
+            "--",
+            &author,
+        ],
+    )
+    .unwrap_or_default();
+    if !same.is_empty() {
+        return Err(refuse(format!("the commit that wrote the record, {short}")));
+    }
+    let after = git(
+        root,
+        &[
+            "log",
+            "--full-history",
+            "--format=%h",
+            &format!("{wrote}..HEAD"),
+            "--",
+            &record,
+            &author,
+        ],
+    )
+    .unwrap_or_default();
+    if after.is_empty() {
+        return Ok(());
+    }
+    Err(refuse(format!(
+        "a commit after the one that wrote the record, {short}: {}",
+        after.lines().collect::<Vec<_>>().join(", ")
+    )))
 }
 
 /// A filled copy's completeness problems, `make self-assessment-check`'s, the copy missing named.
@@ -270,7 +342,7 @@ fn assessor(root: &Path, ident: &str, dir: &Path, run: &Run, out: &Path) -> Resu
     let (now, then) = author_blobs(root, run);
     if let Some(then) = &then {
         if *then != now {
-            return Err(amended(root, run, then));
+            return Err(amended(ident, run));
         }
     }
     let write = |rel: &Path, text: &str| {
@@ -336,8 +408,12 @@ pub(super) fn bundle(
         }
         Role::Assessor => assessor(root, ident, &dir, &run, &out)?,
     }
+    let first = match role {
+        Role::Measurer => String::new(),
+        Role::Assessor => format!("commit {}/{BUNDLED}, then ", run.rel),
+    };
     Ok(format!(
-        "self-assessment-bundle: the {}'s bundle of {}: {} - dispatch the {} on it\n",
+        "self-assessment-bundle: the {}'s bundle of {}: {} - {first}dispatch the {} on it\n",
         role.word(),
         run.rel,
         out.join("bundle.md").display(),
@@ -396,9 +472,10 @@ pub(super) fn close(root: &Path, ident: &str, date: Option<&str>) -> Result<Stri
                 run.rel, run.date
             ))
         }
-        Some(then) if then != now => return Err(amended(root, &run, &then)),
+        Some(then) if then != now => return Err(amended(ident, &run)),
         Some(_) => {}
     }
+    unchanged_since_record(root, ident, &run)?;
     let author = complete(&run, "author.md")?;
     let assessor = complete(&run, "assessor.md")?;
     let back = returned(&run);
