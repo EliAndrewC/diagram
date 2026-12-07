@@ -1,3 +1,5 @@
+//! PROCESS: `RESEARCH_POINTER_NAMES_FRAGMENT`
+//!
 //! Pointers to the research resolve, and none is of a retired form (features 301, 303; feature 449 T065, from `check-research-pointers.py`). A pointer names a question's file or a section of `research/contents.json`, never a built
 //! page. Only a line that can hold a pointer is asked. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 

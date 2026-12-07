@@ -1,0 +1,7 @@
+{
+  "label": "RULED",
+  "values": [],
+  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
+  "enforcement": [{"kind": "tool", "what": "~/.claude/hooks/missing-program-hook.sh, a user-level hook outside this repository, which the harness runs from ~/.claude/settings.json; no file under the citation reader's roots runs it, so none cites it (481 plan D12, class (b))"}],
+  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+}

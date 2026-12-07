@@ -115,3 +115,8 @@ argument, a redirect, a test harness, and a hook that blocked its own repair); c
 or the guard cannot be repaired through the channel it guards; and prove it FIRES by deleting it and
 watching a test go red.
 
+
+**Deliberately NOT enforced**, because a guard that fires on correct work teaches a session to bypass
+every guard: the caste sense of "people" (correct in narrative and vow voice), gender-neutral
+office-holders (named characters keep their pronouns), Principle XI's kanji triangle, and the
+behavioral principles XII/XIV/XV.
