@@ -29,7 +29,7 @@ pub(super) fn filled(args: &[String], cwd: &Path) -> Result<Vec<String>, String>
     out[0] = r.tasks.join(",");
     out[1].clone_from(&r.key);
     if out[2].is_empty() {
-        out[2] = r.brief_kind().to_owned();
+        r.brief_kind().clone_into(&mut out[2]);
     }
     Ok(out)
 }

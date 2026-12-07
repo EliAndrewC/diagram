@@ -277,6 +277,43 @@ fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds()
     );
 }
 
+/// 477 T124, RED FIRST: under a held spec draft, an own commit that APPENDED to a file `staging` has grown since (the record's
+/// `research/source-attempts.jsonl`, written by every `make check-bundle`) refused every handout from ~17:05Z on 2026-12-07 -
+/// `staging`'s copy differs from the commit's snapshot forever, though it holds the commit's lines. Only a change `staging` lacks
+/// counts: the commit's added lines, each in `staging`'s copy, are held; a replaced line still counts.
+#[test]
+fn at_staged_a_held_spec_draft_refuses_no_handout_for_lines_staging_grew_past() {
+    let (dir, root) = layout_world("pool-held-append");
+    let mut e = crate::builder_tree::Env {
+        origin: true,
+        staged: true,
+        ..at_develop(&dir, 0)
+    };
+    let holding = dir.join("land-doors-holding");
+    l7r_gate_core::write_executable(
+        &holding,
+        &format!(
+            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            e.land[0]
+        ),
+    );
+    e.land[0] = holding.to_string_lossy().into_owned();
+    commit(&root, "research/log.jsonl", "a\n");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
+        git(&root, &["update-ref", r, &base]);
+    }
+    // staging: the clone's appended line filed, then a page session's line after it
+    commit(&root, "research/log.jsonl", "a\nb\nc\n");
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    // the clone: the held draft, then its own append of `b` - staging holds `b`, its copy longer
+    git(&root, &["reset", "-q", "--hard", &base]);
+    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(&root, "research/log.jsonl", "a\nb\n");
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+}
+
 /// 468 T43, RED FIRST: at `hand-in-base` `staged` with `start-base` `origin` - reachable: `make tiers` refuses only `develop` with
 /// `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make tiers-origin` passes through it - every commit
 /// `staging..HEAD` counted, so a spec draft 468 T13 holds back (which `make file-staged` cannot file) refused every handout until
