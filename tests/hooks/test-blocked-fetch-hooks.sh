@@ -80,7 +80,7 @@ call WebFetch '{"url":"https://example.org/c","prompt":"x"}' "$N"
 
 echo "4. a page the archive holds is pointed at the archive first (the record's rule, feature 312 FR-005)"
 uid=$(printf %s https://held.org/p | sha256sum | cut -c1-12)
-mkdir -p "$W/research/archive/${uid:0:2}" && echo '{}' > "$W/research/archive/${uid:0:2}/$uid.json"
+mkdir -p "$W/research/archive/${uid:0:2}" && echo '{"outcome": "archived", "path": "ab/x/20261001T000000Z"}' > "$W/research/archive/${uid:0:2}/$uid.json"
 call WebFetch '{"url":"https://held.org/p","prompt":"x"}'
 grep -q "make archive-find URL='https://held.org/p'" "$T/out" && ok "an archived page names archive-find" || no "no archive notice" "$(cat "$T/out")"
 

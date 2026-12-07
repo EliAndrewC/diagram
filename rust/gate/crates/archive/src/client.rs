@@ -19,6 +19,10 @@ use crate::{Error, Result};
 /// Politeness (plan D8): one request at a time per host, this long between them; a 429 or 503 waits `RETRY_WAIT` once.
 pub const HOST_GAP: Duration = Duration::from_secs(1);
 pub const RETRY_WAIT: Duration = Duration::from_secs(30);
+/// A request's whole cap, past its 60 s wait for a connection or a byte (454 T17): the Ng 1980 thesis scan, 174.8 MB, came in 291 s at
+/// a steady 0.6 MB/s (curl, 2026-12-07), and the old 60 s cap on the whole request left it `unreachable`; half an hour holds six times
+/// that.
+pub const WHOLE: Duration = Duration::from_secs(1_800);
 pub const UA: &str =
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
 /// The request's own headers (beside the user agent the context sends).
@@ -169,7 +173,7 @@ impl Process {
         let out = self.scratch.join(format!("body-{}", self.asked));
         let got = self.ask(
             &json!({"op": "get", "url": url, "headers": HEADERS, "timeout_ms": 60_000,
-                                   "max_redirects": 10, "out": out}),
+                                   "whole_ms": WHOLE.as_millis(), "max_redirects": 10, "out": out}),
         );
         let body = std::fs::read(&out).unwrap_or_default();
         let _ = std::fs::remove_file(&out);

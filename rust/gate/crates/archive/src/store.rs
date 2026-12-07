@@ -14,6 +14,9 @@ use crate::{Error, Result};
 pub const WORKDIR: &str = "source-archive";
 pub const LOCK: &str = "source-archive.lock";
 pub const UNPUSHED: &str = "source-archive.unpushed";
+/// The push's HTTP post buffer, in bytes: 512 MiB, past a backfill batch ([`crate::backfill::PUSH_EVERY`], 200 MiB) with its last
+/// capture and past one large capture's pack (the Ng 1980 scan's two parts, 175 MB), so the pack goes in one request (454 T17).
+pub const POST_BUFFER: u64 = 512 << 20;
 
 /// The environment that authenticates git to GitHub with the PAT as an extra header (FR-011): the process's own, every `GIT_CONFIG_*`
 /// replaced.
@@ -283,7 +286,9 @@ impl Archive {
         {
             return Ok(String::new());
         }
-        let done = self.git(&["push", "-q", "origin", "HEAD:main"], false)?;
+        // a pack sent whole, not chunked past git's 1 MB default (454 T17: the 175 MB Ng 1980 scan's push was answered HTTP 408)
+        let buffer = format!("http.postBuffer={POST_BUFFER}");
+        let done = self.git(&["-c", &buffer, "push", "-q", "origin", "HEAD:main"], false)?;
         if !done.status.success() {
             let said = String::from_utf8_lossy(&done.stderr);
             let said = first_chars(l7r_shared::py_text::strip(&said), 300);

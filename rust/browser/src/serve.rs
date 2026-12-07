@@ -2,7 +2,8 @@
 //! (feature 449 T146) - the gate's `archive` crate, whose capture logic `archive.py` was, and the `uncited` crate's fetch (T147, where
 //! Python's `archive.Browser` forwarder reached it). One process a context, as `archive.py` held one Playwright context a `Browser`.
 //!
-//! In: `{"op": "get", "url", "headers": [[name, value], ...], "timeout_ms", "max_redirects", "out"}` (the body written to `out`),
+//! In: `{"op": "get", "url", "headers": [[name, value], ...], "timeout_ms", "whole_ms", "max_redirects", "out"}` (the body written to `out`;
+//! `timeout_ms` the longest wait for a connection or a byte, `whole_ms` the whole request's cap, never under `timeout_ms`),
 //! `{"op": "render", "url", "timeout_ms", "idle_ms"}`, `{"op": "close"}`. Out, a line each: `{"status", "url", "content_type"}`,
 //! `{"mhtml", "text"}`, or `{"error"}`; first of all `{"ready": true}` once the browser is up.
 
@@ -73,6 +74,7 @@ fn answer(b: &mut Browser, user_agent: &str, asked: &Value) -> Value {
                 url: text(asked, "url"),
                 headers: &headers,
                 timeout: Duration::from_millis(number(asked, "timeout_ms", 60_000)),
+                whole: Duration::from_millis(number(asked, "whole_ms", 0)),
                 max_redirects: u32::try_from(number(asked, "max_redirects", 10)).unwrap_or(10),
                 user_agent,
                 program: "curl",
