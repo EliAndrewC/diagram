@@ -20171,7 +20171,9 @@
   "def": "The Zheng family's sea-trading state, based at Amoy and then on Taiwan, which ran its own overseas trading ships and held out against the Qing until 1683.",
   "variants": [
    "Zheng regime",
-   "Zheng"
+   "Zheng",
+   "Cheng group",
+   "Cheng family"
   ]
  },
  "four-handed net": {
@@ -20448,6 +20450,19 @@
   "def": "The twenty-first year of the Chinese sixty-year cycle, which fell in 1584, 1644 and 1704.",
   "variants": [
    "jiashen"
+  ]
+ },
+ "Koxinga": {
+  "def": "A leader of the Cheng (Zheng) family, whose maritime enterprise traded overseas from Amoy and held Taiwan until the Qing conquered it in 1683.",
+  "variants": [
+   "Koxinga",
+   "Koxinga's"
+  ]
+ },
+ "bottomry": {
+  "def": "A loan on a ship and its cargo, such as the money advanced to junk traders at Canton about 1850.",
+  "variants": [
+   "bottomry"
   ]
  }
 }
