@@ -170,6 +170,29 @@ fn placed_takes_a_literal_that_is_a_path_where_the_shell_stands() {
     );
 }
 
+/// 477 T51 (found by T46, 2026-12-07, `~/.claude/hooks/issue_watch.py`): a joined pair whose first literal is itself a tail on a base
+/// the program computes (`home / '.claude' / 'settings.json'`, `Path(home, '.claude') / 'settings.json'`) lands under that base, not
+/// where the shell stands: `placed` names nothing for it, as for a single tail; make-only (fail-closed) still counts it by name. A
+/// pair rooted on a literal, or standing first, is named as before.
+#[test]
+fn a_pair_joined_onto_a_computed_root_is_unplaced() {
+    for body in [
+        "home = Path.home()\np = home / '.claude' / 'settings.json'\np.write_text(s)",
+        "p = Path(home, '.claude') / 'settings.json'\np.write_text(s)",
+        "p = d / 'a' / 'b.rs'\nopen(p, 'w')",
+    ] {
+        let placed = all_program_names(body, Some("/w"), true, true, &rs);
+        assert!(placed.is_empty(), "{body}: {placed:?}");
+        let closed = all_program_names(body, Some("/w"), true, false, &rs);
+        assert!(closed.len() >= 2, "{body}: {closed:?}");
+    }
+    let rooted = "(Path('dev') / 'y.json').write_text(s)\nopen(os.path.join('a', 'b.rs'), 'w')";
+    assert_eq!(
+        all_program_names(rooted, Some("/w"), true, true, &rs),
+        ["/w/dev/y.json", "/w/a/b.rs"]
+    );
+}
+
 /// Programs holding each shape the reader's patterns read, and their near misses, with Unicode whitespace where `\s` stands.
 const SHAPES: [&str; 10] = [
     "x.split('/'); '/'.join(p); a + '/' + b; p.join(\"read.sh\"); join('a'); join( 'a'\u{3000}, 'b'); 'a'/\"b\"; '' / 'b'; 'a' / ''; 'a b' / 'c'; join('a' 'b',",

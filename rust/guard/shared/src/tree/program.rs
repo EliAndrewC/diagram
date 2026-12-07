@@ -364,11 +364,16 @@ fn each(
         let at = resolve(&format!("{a}/{b}"), base);
         // the pair read whole through its join is a read (451 T118); written, it is named as before
         let quoted = c.get(6).map_or((0, 0), |m| (m.start() - 1, m.end() + 1));
+        // a pair whose first literal is itself a tail on a computed base (`home / '.claude' / 'settings.json'`) lands under that
+        // base, not where the shell stands: under `placed` it is unplaced, as a single tail is (477 T51); asked last, so a program
+        // whose pairs name no wanted file, or only read, builds no `TAIL_BEFORE`
+        let first = c.get(2).or_else(|| c.get(4)).map_or(1, |m| m.start());
         if path(a)
             && path(b)
             && !b.starts_with('/')
             && wanted(&at)
             && !(reads && chain_read(&body, &masked, quoted))
+            && !(placed && joined_on(&body, first - 1))
             && !found(at)
         {
             return;
