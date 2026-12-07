@@ -240,35 +240,7 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 
 **Decided by a measurement?** no
 
-### T08 (the self-assessment checklist as an answer form, and the tool that checks a reply's completeness: spec FR-021, FR-022, FR-024, FR-025, SC-014, SC-015, SC-017, SC-018; plan D19)
-
-- **Approach**: two jobs. (1) The form of `dev/process/<IDENT>/self-assessment.md`, written into `docs/process-idents.md`: items as `- [ ]` blocks, each with `evidence:` (what its MET needs) and `origin:` (an incident, a measurement or a ledger id); after the items, the open question under its own heading ("What is wrong that no item covers?"), which takes no verdict, evidence or origin; a filled copy's `verdict:` (`MET`, `NOT MET`, `N/A`, `NEEDS-MEASUREMENT`), with `evidence:` for MET, `short:` for NOT MET and `why:` for N/A; and `check process-idents` failing a checklist with an item lacking `evidence:` or no open question last. (2) `l7r-gate check process-self-assessment <file>` behind `make self-assessment-check FILE=`: fails an item with no verdict or with "considered" or any word outside the four, a MET with no evidence, an N/A with no why; passes a complete reply whatever its verdicts, NEEDS-MEASUREMENT included; lists items with no origin as pruning candidates, never failing them.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the form and the completeness tool | fixtures: each failing case of SC-015 and SC-014's "considered" fail; a complete reply with a NEEDS-MEASUREMENT passes; an origin-less item is listed, not failed | no engine output changes | none | - |
-
-### T08 Approach (checklist part A)
-
-1. **The goal, in the world.** A self-assessment cannot be answered by "considered": each item gets a real verdict with what backs it.
-2. **The constraints.** FR-021, FR-022, FR-024, FR-025, SC-014, SC-015, SC-017, SC-018; D19.
-3. **Where each comes from.** G: the GM 2026-12-07 ("actually considering each of the things and then checking them off"; "the checklists could require actual measurements rather than just asserting 'yeah that's fine'"); the session's answers he approved.
-4. **Do they describe the world here?** No ident has a checklist until the reviewer's own work: fixtures carry the test.
-5. **The order.** After T05; before T09.
-6. **The exits.** Green: the checks crate's tests. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** The fixtures above.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: a new tool (FR-022).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T09 (a self-assessment run's record and bundles: author first, measurer apart, assessor blind, disagreements as findings: spec FR-023, FR-024, FR-026, SC-016, SC-017, SC-019; plan D20)
 
 - **Approach**: three jobs. (1) The run's directory, `dev/process/<IDENT>/assessments/<YYYY-MM-DD>/` (`author.md`, `figures.md`, `assessor.md`, `findings.jsonl`), and `make self-assessment-start IDENT=`, which makes it and copies the checklist into `author.md` for the author to fill. (2) `make self-assessment-bundle IDENT= ROLE=measurer|assessor`: the measurer's bundle holds the ident's recorded measurement commands (`measurements.jsonl`) and each item's evidence requirement, never the current value or any verdict; the assessor's holds the checklist, the decision's directory but `assessments/`, and `figures.md`, never `author.md`, and is refused until `author.md` is committed and passes `make self-assessment-check`. (3) `make self-assessment-close IDENT=`: compares `author.md` and `assessor.md` item by item, each difference a `findings.jsonl` line, each open-question answer a proposed item line; refuses to close while an item stands NEEDS-MEASUREMENT, naming the measurer's next bundle. The code beside T08's tool.
@@ -327,35 +299,7 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 
 **Decided by a measurement?** no
 
-### T11 (an ident's reviewer criteria kept in its directory and carried in the shared reviewer's bundle: spec FR-020, SC-013; plan D17)
-
-- **Approach**: two jobs. (1) A function that, for a set of changed files, finds the idents they cite (`PROCESS:` lines in the change) and returns each one's `criteria.md` with the `reviewer` entries of its `enforcement` naming the agent; `check process-idents` fails an enforcement `reviewer` entry whose criterion `criteria.md` lacks. (2) The lane's tier review bundle carries, for each cited ident whose `reviewer` entry names the tier reviewer, its criteria under a heading of their own, so the shared agent judges them with the rest.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the criteria in the bundle | fixtures: a change citing an ident with a criterion bundles it; a change citing none bundles nothing new | no engine output changes | none | - |
-
-### T11 Approach (checklist part A)
-
-1. **The goal, in the world.** A reviewer applying a decision's criterion reads it from the decision's own directory, fed in its bundle, not from its brief.
-2. **The constraints.** FR-020, SC-013; D17.
-3. **Where each comes from.** G: the GM 2026-12-07 asked whether "the shared standard subagent(s) get a detailed structural brief and then are fed additional context per process decision"; the session's answer he approved.
-4. **Do they describe the world here?** The tier review's bundle writer located at the build (`reviews` crate's tier review).
-5. **The order.** After T05.
-6. **The exits.** Green: the crates' tests. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** The fixtures above.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: new tooling (FR-020).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T11 to T11 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T12 (the three meta-decisions as the first idents, each with no procedure yet: spec FR-014, FR-015, SC-007; plan D23)
 
 - **Approach**: one job. Three directories under `dev/process/`: `CONCERN_FITS_EXISTING_IDENT`, `CONCERN_NEEDS_OWN_IDENT`, `IDENT_SPLIT_WHEN_OVERGROWN`. Each `decision.md` states the decision (when a concern falls under an existing decision; when it needs its own; when a decision must be split) and that it has no procedure yet, quoting the GM's words of 2026-12-07; each `ident.json` label `UNMEASURED`, one `event` trigger ("the first case that arises"), `enforcement` and `self_assessment` each `{"none": "no procedure yet (FR-015)"}`; each `history.md` its first entry, the date it was made.
