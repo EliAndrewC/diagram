@@ -687,36 +687,47 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
             if quiet || why.is_some() {
                 continue;
             }
-            let line = format!("- [ ] {id} {title}");
-            // GUARD_EDIT_OK: feature 461 T237 - a line that implies a measurement is offered KIND=measurement with its MEASURES=, ahead
-            // of a mechanism (a measurement first is split off, the sizing rules say), and joins no bundle (a bundle is briefed KIND=fix)
-            let measures = crate::builder_brief::measurement(&line);
-            let kind = match measures {
-                Some(n) => format!("measurement MEASURES={n}"),
-                None if crate::builder_brief::mechanism(&line, &g.known).is_some() => {
-                    "build-half".to_owned()
-                }
-                None => "fix".to_owned(),
-            };
-            out.push(Work {
-                key: key.clone(),
-                tasks: vec![id.clone()],
-                source: Source::Unlisted(k),
-                // GUARD_EDIT_OK: feature 461 T178 - the brief that hands it out, as a READY entry's command is (FR-012's builder
-                // tier briefs a task directly; a queue line is written only to quiet one that waits)
-                command: format!("make builder-brief T={id} F={key} KIND={kind}"),
-                perf: is_perf,
-                bugfix: bugfix(title),
-                blocking: ranks_blocking(title),
-                benefit: benefit_of(&mut std::iter::once(title.as_str())),
-                touches: measures
-                    .is_none()
-                    .then(|| bundle::touches(&line, &g.known))
-                    .flatten(),
-            });
+            out.push(unlisted_work(g, &key, (k, id, title), is_perf));
         }
     }
     out
+}
+
+/// One unlisted open task as work, briefed by the kind its line implies (split out of [`unlisted_of`] for its length, 479 T21's
+/// repair r316).
+fn unlisted_work(
+    g: &Ground,
+    key: &str,
+    (k, id, title): (usize, &String, &String),
+    is_perf: bool,
+) -> Work {
+    let line = format!("- [ ] {id} {title}");
+    // GUARD_EDIT_OK: feature 461 T237 - a line that implies a measurement is offered KIND=measurement with its MEASURES=, ahead
+    // of a mechanism (a measurement first is split off, the sizing rules say), and joins no bundle (a bundle is briefed KIND=fix)
+    let measures = crate::builder_brief::measurement(&line);
+    let kind = match measures {
+        Some(n) => format!("measurement MEASURES={n}"),
+        None if crate::builder_brief::mechanism(&line, &g.known).is_some() => {
+            "build-half".to_owned()
+        }
+        None => "fix".to_owned(),
+    };
+    Work {
+        key: key.to_owned(),
+        tasks: vec![id.clone()],
+        source: Source::Unlisted(k),
+        // GUARD_EDIT_OK: feature 461 T178 - the brief that hands it out, as a READY entry's command is (FR-012's builder
+        // tier briefs a task directly; a queue line is written only to quiet one that waits)
+        command: format!("make builder-brief T={id} F={key} KIND={kind}"),
+        perf: is_perf,
+        bugfix: bugfix(title),
+        blocking: ranks_blocking(title),
+        benefit: benefit_of(&mut std::iter::once(title.as_str())),
+        touches: measures
+            .is_none()
+            .then(|| bundle::touches(&line, &g.known))
+            .flatten(),
+    }
 }
 
 /// The lane's ready repairs as work, each classed by its own tasks' boxes (FR-011: a repair ranks by its task's class and feature).

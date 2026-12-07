@@ -284,8 +284,11 @@ git -C "$FMAIN5" remote add origin "$FMAIN5"; git -C "$FMAIN5" fetch -q origin
 WT5=$FMAIN5/.worktrees/bare; git -C "$FMAIN5" worktree add -q --detach "$WT5"
 cp -r "$HERE/../../scripts" "$WT5/scripts"; printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > "$WT5/scripts/gates/l7r-gate.sh"   # the fixture has no rust/, so the gate is the real one; the push runs review-gate.sh and check-duplicate-defs.py from the tree
 mkdir -p "$WT5/pool/x" && echo 'def a(): return 1' > "$WT5/pool/x/a.py"   # check-duplicate-defs refuses to scan nothing
+# the push's process-idents row reads every setting in scripts/ against the citation baseline, so its scripts/ rows go with the scripts
+# (repair r316, as r315 for test-sync-with-main.sh; its other rows name files this fixture lacks, which the check refuses as stale)
+mkdir -p "$WT5/dev" && { grep -E '"file": ?"scripts/' "$HERE/../../dev/process-citation-baseline.jsonl" > "$WT5/dev/process-citation-baseline.jsonl" || true; }
 ( export GIT_AUTHOR_NAME=x GIT_AUTHOR_EMAIL=x@t GIT_COMMITTER_NAME=x GIT_COMMITTER_EMAIL=x@t
-  echo c1 > "$WT5/g"; git -C "$WT5" add g scripts pool; git -C "$WT5" commit -qm c1 )
+  echo c1 > "$WT5/g"; git -C "$WT5" add g scripts pool dev; git -C "$WT5" commit -qm c1 )
 ( cd "$WT5" && scripts/gates/l7r-gate.sh stamp --write hooks && scripts/gates/l7r-gate.sh stamp --write diagram )   # the commit changes scripts/, and a scripts/ change pushes only behind a green hooks-test stamp (GUARD_EDIT_OK: fixture follows the new gate)
 [ -z "$(git -C "$FMAIN5" config --get receive.denyCurrentBranch || true)" ] || { echo "FAIL  fixture: main5 already had denyCurrentBranch"; FAILED=1; }
 [ -z "$(git -C "$FMAIN5" config --local --get user.email || true)" ] || { echo "FAIL  fixture: main5 already had an identity"; FAILED=1; }
