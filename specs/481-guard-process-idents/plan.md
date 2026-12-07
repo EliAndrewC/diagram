@@ -120,6 +120,7 @@ Measured in the coordinator tree on 2026-12-07 at dbe15c065b (T01's parts as 21e
 - 2026-12-07, round 1: FAITHFUL.
 - 2026-12-07, round 1 (sections 2 and 3, T02 onward, on 5208a879da): CHANGES REQUIRED, 4 items (D12 retired-row class, no open class; D17 preamble lines 1-10 archived; D19 rows to their decisions; D22 patterns ident directories only), applied.
 - 2026-12-07, round 2 (sections 2 and 3, T02 onward, on 39b7255ee2): CHANGES REQUIRED, 1 item (D12 tilde-grep rows not runner?), applied.
+- 2026-12-07, round 3 (sections 2 and 3, T02 onward, on c0b4a72884): FAITHFUL.
 
 ## Task sections
 
