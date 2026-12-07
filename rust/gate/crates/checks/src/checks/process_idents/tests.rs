@@ -231,7 +231,54 @@ fn the_two_declarations_are_each_required_and_checked_apart() {
     );
     let root = repo("pi-three");
     ident(&root, "SOME_RULE", &with("self_assessment", "[{\"kind\": \"tool\", \"what\": \"a\"}, {\"kind\": \"checklist\", \"what\": \"b\"}, {\"kind\": \"reviewer\", \"what\": \"c\"}]"));
-    assert_eq!(run(&root, &[]).code, 0);
+    put(
+        &root,
+        &format!("{DIR}/SOME_RULE/self-assessment.md"),
+        &checklist(),
+    );
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+}
+
+/// A self-assessment checklist of the form T08 checks, tagged for `SOME_RULE` (its tag built, so this file holds no literal one).
+fn checklist() -> String {
+    format!("# SOME_RULE: self-assessment\n<!-- {}: SOME_RULE -->\n\n- [ ] The rule held.\n  evidence: a figure\n  origin: CR-1\n\n## What is wrong that no item covers?\n", "PROCESS")
+}
+
+#[test]
+fn a_self_assessment_checklist_declared_wants_its_file() {
+    let declares = |kinds: &str| with("self_assessment", kinds);
+    // 479 T23: a checklist declared with no self-assessment.md is refused, the fix named
+    refused_for(
+        &declares("[{\"kind\": \"checklist\", \"what\": \"the steps\"}]"),
+        "SOME_RULE declares a self-assessment checklist but dev/process/SOME_RULE/ holds no self-assessment.md",
+    );
+    // the file present, it passes; a self-assessment of another kind, or a checklist only enforcing, wants none
+    let root = repo("pi-sa-file");
+    ident(
+        &root,
+        "SOME_RULE",
+        &declares("[{\"kind\": \"checklist\", \"what\": \"the steps\"}]"),
+    );
+    put(
+        &root,
+        &format!("{DIR}/SOME_RULE/self-assessment.md"),
+        &checklist(),
+    );
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    for json in [
+        declares("[{\"kind\": \"reviewer\", \"what\": \"a reader\"}]"),
+        with(
+            "enforcement",
+            "[{\"kind\": \"checklist\", \"what\": \"the steps\"}]",
+        ),
+    ] {
+        let root = repo("pi-sa-none");
+        ident(&root, "SOME_RULE", &json);
+        let out = run(&root, &[]);
+        assert_eq!(out.code, 0, "{}", out.stderr);
+    }
 }
 
 #[test]

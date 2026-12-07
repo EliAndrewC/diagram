@@ -82,15 +82,16 @@ pub(super) fn read(root: &Path, problems: &mut Vec<String>) -> BTreeMap<String, 
         match serde_json::from_str::<Value>(&raw) {
             Err(e) => problems.push(format!("{}ident.json does not parse: {e}", place(&name))),
             Ok(v) if !v.is_object() => problems.push(format!("{}ident.json is not a JSON object - write {{\"label\": ..., \"triggers\": [...], \"enforcement\": ..., \"self_assessment\": ...}} (docs/process-idents.md)", place(&name))),
-            Ok(v) => parsed.push((name, v, dir.join("measurements.jsonl"))),
+            Ok(v) => parsed.push((name, v, dir)),
         }
     }
     let known: std::collections::BTreeSet<String> =
         parsed.iter().map(|(n, _, _)| n.clone()).collect();
     parsed
         .into_iter()
-        .map(|(name, v, measurements)| {
-            fields(&name, &v, &measurements, problems);
+        .map(|(name, v, dir)| {
+            fields(&name, &v, &dir.join("measurements.jsonl"), problems);
+            checklist_file(&name, &v, &dir, problems);
             super::criteria::check(root, &name, &v, problems);
             let retired = retired(&name, &v, &known, problems);
             let triggers = v
@@ -139,6 +140,21 @@ fn files(name: &str, dir: &Path, problems: &mut Vec<String>) {
                 OPTIONAL.join(", ")
             ));
         }
+    }
+}
+
+/// A self-assessment declared a checklist wants its `self-assessment.md` (479 T23, plan D10's "where a checklist is declared"): the
+/// form check of `files` reads the file only where it exists. An enforcement checklist is a step of the process, not this file.
+fn checklist_file(name: &str, v: &Value, dir: &Path, problems: &mut Vec<String>) {
+    let declares = v
+        .get("self_assessment")
+        .and_then(Value::as_array)
+        .is_some_and(|list| {
+            list.iter()
+                .any(|e| e.get("kind").and_then(Value::as_str) == Some("checklist"))
+        });
+    if declares && !dir.join("self-assessment.md").exists() {
+        problems.push(format!("{name} declares a self-assessment checklist but {} holds no self-assessment.md - write the checklist there (docs/process-idents.md, \"The self-assessment checklist\"), or declare a tool or reviewer self-assessment in its place (plan D10)", place(name)));
     }
 }
 
