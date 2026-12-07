@@ -399,15 +399,16 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
             Swap::Moved => {
                 // a spec-only filing put onto develop at once, staging taking it (468 T192)
                 let track = super::fast_track::filed(tree, &tip, &to)?;
+                let own = to.clone();
                 let to = match &track {
                     super::fast_track::Track::Moved { staging, .. } => staging.clone(),
                     _ => to,
                 };
-                // where something was held, the clone's own commit merged with the tip it filed (477 T41)
+                // where something was held, the clone's own commit merged with the tip it filed (477 T41), a hand-in since kept (477 T47)
                 let clone_at = if held_back.is_empty() {
                     to.clone()
                 } else {
-                    held::kept(tree, head, &merged, &to)?
+                    held::kept(tree, head, &merged, &to, &own)?
                 };
                 let at = if held_back.is_empty() { &to } else { head };
                 must(tree, &["checkout", "-q", "--detach", at])?;
