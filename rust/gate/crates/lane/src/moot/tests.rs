@@ -372,6 +372,69 @@ fn a_red_merge_not_yet_on_main_is_moot_on_a_later_green_run() {
     assert!(!open(&w.common).iter().any(|r| r.id == "r152"));
 }
 
+/// A `why` `develop` entry's line (develop's own red, `crate::snapshot::red`'s step 4), filed at `utc` for snapshot run `batch`.
+fn develop_entry(id: &str, utc: &str, batch: &str) -> Value {
+    json!({"utc": utc, "repair": id, "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": batch, "why": "develop", "units": ["rust/gate/crates/checks test"], "attempt": "/d.log"})
+}
+
+/// 477 T135 (r335, 2026-12-07): develop's own red, filed for snapshot check-1670 and cured by another task's hand-in (477 T126),
+/// names no change, so every moot was refused "it names no change"; it is moot on a later green correctness run of a snapshot
+/// holding the red one - never on one from before the filing, a red one, or one of a snapshot without the red one.
+#[test]
+fn a_develop_red_is_moot_on_a_later_green_run_holding_its_snapshot() {
+    let w = world("moot-develop-red", true);
+    let red = head(w.dir.path());
+    let mut run = check_run("2026-12-07T17:50:10Z", &red, false);
+    run["id"] = json!("check-1670");
+    w.add_lane(&run);
+    w.add_entry(&develop_entry("r335", "2026-12-07T17:50:16Z", "check-1670"));
+    assert!(open(&w.common).iter().any(|r| r.id == "r335"));
+    w.refused("r335", REASON, 1, "no green correctness run holds it since");
+    commit(w.dir.path(), "rust/cure.rs", "fn cure() {}\n");
+    let cured = head(w.dir.path());
+    git(
+        w.dir.path(),
+        &["checkout", "-q", "-b", "aside", &format!("{red}^")],
+    );
+    commit(w.dir.path(), "rust/x.rs", "fn x() {}\n");
+    let without = head(w.dir.path());
+    git(w.dir.path(), &["checkout", "-q", "main"]);
+    w.add_lane(&check_run("2026-12-07T17:40:00Z", &red, true));
+    w.add_lane(&check_run("2026-12-07T17:55:00Z", &cured, false));
+    w.add_lane(&check_run("2026-12-07T17:56:00Z", &without, true));
+    w.refused("r335", REASON, 1, "no green correctness run holds it since");
+    w.add_lane(&check_run("2026-12-07T17:57:00Z", &cured, true));
+    let r = moot(&w.common, Some("r335"), Some(REASON), NOW);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout.contains("r335 answered moot (1 on staging)"),
+        "{}",
+        r.stdout
+    );
+    let line = w.pool().last().unwrap().clone();
+    assert_eq!(line["on_main"][0]["change"], red.as_str());
+    assert_eq!(line["on_main"][0]["green"], cured.as_str());
+    assert!(!open(&w.common).iter().any(|r| r.id == "r335"));
+}
+
+/// 477 T135: a `develop` entry whose snapshot run the lane's log does not hold has no red snapshot to find a later green run over.
+#[test]
+fn a_develop_red_with_no_snapshot_run_is_refused() {
+    let w = world("moot-develop-none", true);
+    w.add_entry(&develop_entry("r336", "2026-12-07T17:50:16Z", "check-8"));
+    w.add_lane(&check_run(
+        "2026-12-07T18:00:00Z",
+        &head(w.dir.path()),
+        true,
+    ));
+    w.refused(
+        "r336",
+        REASON,
+        1,
+        "the lane's log holds no run of its snapshot check-8",
+    );
+}
+
 /// 464 T114 (f53): the taking of main names main's own tip, an ancestor of every later main - refused whatever runs say.
 #[test]
 fn a_taking_s_entry_is_refused_as_answered_by_its_hand_in() {

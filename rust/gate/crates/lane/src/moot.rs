@@ -40,6 +40,11 @@
 //!   (470 T71): r152's merge 49457fe2da, its red answered by a tasks.md fix on `staging` and the tier green after it, stayed open
 //!   until develop reached main, holding a builder tree in reserve (462 T650 refused at 3.87 of 10 GiB on it alone).
 //!
+//! A `why` `develop` entry (develop's own red, `crate::snapshot`'s step 4) names no change: moot where a green full correctness run
+//! after the filing is of a snapshot holding the red one - its batch's `run` line - so the red has passed, cured by another hand-in
+//! (477 T135: r335, check-1670's red cured by 477 T126's 69c02345a1, green from check-1671 on, was refused "it names no change").
+//! Its evidence is `on` `staging`, where the tier cuts its snapshots.
+//!
 //! REFUSED, nothing written: no id or a reason of under two words (exit 2); an id no entry has, an entry not open (answered,
 //! superseded, landed or not yet ejected), a batch's fix-up while its batch runs (answered by its fix-up or `make lane-end`; one whose batch ended is moot on that alone, 468 T62, [`fixup_ended`]) or an arbiter's repair whose
 //! ruling may ask what no commit answers (a unit not `accept:`, nor a `continue:` saying "no repair" or "no code change" - r116's
@@ -447,11 +452,38 @@ fn main_evidence(
     }
 }
 
+/// The evidence a `why` `develop` entry `r`, filed at `filed`, is answered (477 T135, the module's doc): a green full correctness run
+/// after the filing of a snapshot holding the red snapshot its batch names (the lane's `run` line of that id), else what is missing.
+fn develop_evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Value, String> {
+    let lane = l7r_shared::lane_log::lines_of(
+        &dir.join(l7r_shared::lane_wake::DIR)
+            .join(l7r_shared::lane_wake::FILE),
+    );
+    let Some(red) = lane
+        .iter()
+        .filter(|l| l["event"] == "run" && l["tier"] == "check" && l["id"] == r.batch.as_str())
+        .find_map(|l| l["snapshot"].as_str())
+    else {
+        return Err(format!(
+            "the lane's log holds no run of its snapshot {} - its hand-in answers it",
+            r.batch
+        ));
+    };
+    green_since(dir, &lane, filed, red)
+        .map(|g| json!({"change": red, "copy": red, "green": g, "on": ON_STAGING}))
+        .ok_or_else(|| format!("{}: no green correctness run holds it since its filing at {filed} - its hand-in answers it, or such a run", short(red)))
+}
+
 /// The evidence for every change of `r`, filed at `filed`, or each one missing.
 fn evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Vec<Value>, Vec<String>> {
     let (mut found, mut missing) = (Vec::new(), Vec::new());
     if r.why == "main" {
         main_evidence(dir, r, filed, &mut found, &mut missing);
+    } else if r.why == crate::snapshot::DEVELOP_RED {
+        match develop_evidence(dir, r, filed) {
+            Ok(v) => found.push(v),
+            Err(m) => missing.push(m),
+        }
     } else {
         if r.changes.is_empty() {
             missing.push("it names no change to find on origin/main".to_owned());
