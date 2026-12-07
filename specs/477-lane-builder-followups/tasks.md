@@ -38,3 +38,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T74 [bugfix] 477 T72's switch-home check (3764c7c943, scripts/gates/l7r-gate.sh) compares only the command's own crate between the tree's checkout and develop's tools build, so a change in a crate it builds on (core, tree, the guard's shared crates) is still judged silently by develop's build: compare every crate in the command's dependency closure (cargo metadata, or the build's own fingerprint), red-first with a shared-crate case
       research: rendering
+- [ ] T75 [bugfix] 477 T71's coverage-ask rule (e8166c3161, builder_brief_hooks.rs) reads only the notes below the block's REPORT line, so a coverage ask written above the BUILDER-BRIEF marker still reaches the builder: read every line of the prompt outside the block (from its marker to its REPORT line), red-first with an above-the-marker case
+      research: rendering
