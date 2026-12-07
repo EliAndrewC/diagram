@@ -16,6 +16,7 @@ pub const LOCK: &str = "source-archive.lock";
 pub const UNPUSHED: &str = "source-archive.unpushed";
 /// The push's HTTP post buffer, in bytes: 512 MiB, past a backfill batch ([`crate::backfill::PUSH_EVERY`], 200 MiB) with its last
 /// capture and past one large capture's pack (the Ng 1980 scan's two parts, 175 MB), so the pack goes in one request (454 T17).
+/// PROCESS: GUESS - a size chosen above both; no process decision sets it.
 pub const POST_BUFFER: u64 = 512 << 20;
 
 /// The environment that authenticates git to GitHub with the PAT as an extra header (FR-011): the process's own, every `GIT_CONFIG_*`

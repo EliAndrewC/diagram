@@ -22,6 +22,7 @@ pub const RETRY_WAIT: Duration = Duration::from_secs(30);
 /// A request's whole cap, past its 60 s wait for a connection or a byte (454 T17): the Ng 1980 thesis scan, 174.8 MB, came in 291 s at
 /// a steady 0.6 MB/s (curl, 2026-12-07), and the old 60 s cap on the whole request left it `unreachable`; half an hour holds six times
 /// that.
+/// PROCESS: GUESS - the margin over the one measured fetch is chosen; no process decision sets it.
 pub const WHOLE: Duration = Duration::from_secs(1_800);
 pub const UA: &str =
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
