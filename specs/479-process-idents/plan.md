@@ -1,0 +1,497 @@
+# Implementation Plan: process idents - stable, citable process decisions, and a coverage ledger for the process reviewer's notes
+
+**Branch**: none (main, in the coordinator's tree) | **Date**: 2026-12-07 | **Spec**: `spec.md`
+
+**Input**: `spec.md` (FAITHFUL at round 3, f7acc69396); `request.md`, its sections "The GM's request", "Amendment 1: enforcement and self-assessment (2026-12-07)" and "Amendment 2: how a self-assessment is run (2026-12-07)". A bare `T<n>` below is this feature's; another feature's is written `<feature> T<n>`.
+
+## Summary
+
+The spec's three phases, in the order the GM approved (`request.md`, its last paragraph: "the coverage ledger built first, then the citation convention and checker, then the three meta-decisions"), as fourteen tasks, each sized for one builder at three jobs or fewer:
+
+- **Before phase 1**: T01 moves the process reviewer notes out of `specs/449-rust-codebase/port-talk-gm-goal.md` into this feature's directory, a pointer left behind, before the ledger writes its item ids into them (D1).
+- **Phase 1, the coverage ledger** (FR-001 to FR-006): T02 gives every item an id and a ledger row, the seeded-flaw test's among them; T03 the completeness check and the ratchet; T04 the adversarial coverage check, run as a wave.
+- **Phase 2, the citation convention** (FR-007 to FR-013, amendment 1's FR-018 to FR-020, amendment 2's FR-021 to FR-027): T05 the convention, the ident directory and the checker; T06 the settings rule and its baseline; T07 the project-guidelines rule and checklist tags; T08 the self-assessment checklist and its completeness tool; T09 a self-assessment run's record; T10 the measurer and assessor agents and the arbiter's route; T11 reviewer criteria carried in a shared reviewer's bundle.
+- **Phase 3, the first idents** (FR-014, FR-015): T12 the three meta-idents; then T13 the reviewer-calibration ident (FR-028).
+- **Kept open, not built** (FR-029): T14, the seeded-flaw calibration test, DEFERRED.
+
+Most items stand UNCOVERED when phase 1 lands, and that is its expected state (FR-006). The reviewer's own work (the notes sorted into themes, themes into idents) is out of scope (spec, "Out of scope").
+
+## Decisions
+
+Each decision the spec leaves to the plan, with its why. A number no measurement backs is labeled GUESS. Where the simpler route was taken, the decision says so.
+
+### Phase 1: the ledger
+
+- **D1 Where the notes live.** The notes move to `specs/479-process-idents/reviewer-notes.md` (T01), the coordinating session's instruction of 2026-12-07, and the old path keeps a pointer file of a few lines naming the new one. Why: feature 449 is closed, and by the session's account of 2026-12-07 a closing check 449 owes held the notes back from `staging` twice that day; the ledger (T02) writes an id into every section, so the move comes first, and the ids are written once, at the new path. The move's own commit touches 449's directory once more (the pointer), so it meets that hold once: T01 lands after 478 T04, 449's owed closing check, open at this tree (D24). The comments in code that cite the old path are left to the pointer (T01's section says which references move and why). **Named risk**: the same hold returns when this feature closes; where the notes go then is decided at 479's closing, its trigger, not here.
+
+- **D2 Where else the notes are kept (FR-001).** Searched 2026-12-07 (method: `grep -rln "process reviewer" --include=*.md specs docs dev .claude` and `grep -rl "SOURCE: GM NOTES" specs docs dev`, each hit's lines read): the notes file is the one record kept as the reviewer's notes; other files hold passages addressed to the process reviewer - `docs/process-decisions.md`'s section "For the process reviewer: kinds of new task, counted apart" (the GM, 2026-12-05), and lines of other features' `request.md`, `spec.md` and `tasks.md` (461, 462, 464, 467 to 474, 477, 478) that name a question as the reviewer's. T02's builder runs that search again, by the same method, and gives each passage that records a concern for the reviewer, and is not already a section of the notes file, a ledger row naming its file and anchor (D3). A line that only points at the notes file is no item. Why: FR-001 asks for "wherever else they are kept", and the search is the only way to find them; writing them all into the notes file instead would copy other features' text, some of it in closed features' directories.
+
+- **D3 What one item is, and its id (FR-001).** An item is one `##` or `###` section of the notes file (62 sections, measured 2026-12-07 by `grep -c '^## \|^### '` of the file at its 449 path), its id written into the file on the line after its heading as `<!-- item: RN-001 -->`, numbered in file order at T02, never renumbered or reused. An item outside the notes file (D2), and the seeded-flaw test (D25), is a ledger row with an id of the same series, a `source` (its path) and an `anchor` (its heading, or its first words quoted), and no id is written into that file. A new item, wherever it is kept, takes one past the ledger's highest id. Why: a position in the file is no stable id, since sections are appended into earlier messages ("Added to his thirtieth message", "CORRECTION to the thirty-fourth entry"); a written id is what the completeness check can read; a section, not a single concern, because splitting a message into its concerns is the theme-sorting the spec puts out of scope, and the adversarial check's PARTIAL (D7) shows a section only part covered. The simpler route: a section with several concerns is one item.
+
+- **D4 The ledger.** `specs/479-process-idents/coverage.jsonl`, one JSON line an item: `id`; `source` and `anchor`; `status`, one of `UNCOVERED`, `COVERED`, `DECLINED`; for `COVERED`, `by` (one or more idents) and `extent` (`partly` or `fully`, the proposal's words); for `DECLINED`, `reason`; and `returns`, a list of `{date, reason}`, one entry each time the item went back to `UNCOVERED` (D6). Kept beside the notes, and both on the coordinating session's kept-files list (`rust/guard/shared/src/coordinator.rs`'s `kept`), so the session appends a new note's row as it appends the note. Why one JSON line an item: the project's records are kept so (`dev/gm-attribution-baseline.jsonl`, `coverage-rulings.jsonl` below), and a row is appended in one line by hand.
+
+- **D5 Where the refusal fires (FR-003).** `l7r-gate check process-coverage`, a check of the `checks` crate: every `##` and `###` heading of the notes has an id; ids are unique; every id has exactly one ledger row and every row one valid status with its fields; a row whose source is not the notes file names a file that exists. It runs in `make quick`, in the push's table, and at `make file-staged` when the filing changes the notes or the ledger. Why the filing too: the notes reach main through the session's spec-only filings, which the fast track lays onto `develop` with no gate of the lane's (468 T192), so a check at the push alone would never see a note added without an id. In phase 1 a `COVERED BY` ident is checked for its form only (D8), since no ident exists yet; T05 adds the check that its directory exists.
+
+- **D6 The ratchet (FR-004).** The check compares the ledger with its copy at the merge base with `origin/main`: an item that was `COVERED` or `DECLINED` there and is `UNCOVERED` here must carry one more `returns` entry than it did there, with a reason; the returns are counted and printed apart from the UNCOVERED count; a row new since the base enters as `UNCOVERED` and passes; a row removed fails. The reason is recorded in the row's own `returns` (where FR-004 leaves it to the plan). Why the row: the reason stays with the item it explains, and the check reads one file.
+
+- **D7 The adversarial coverage check (FR-005).** A new agent, `coverage-check`, its tier Opus at high effort (a GUESS: a judgment of whether words are spoken to, no lower tier tried). `make coverage-bundle [IDS=<ids>]` writes, for each `COVERED` item, its original words whole and the whole directory of each ident it names (whatever files are there, so T04 does not wait on T05's file names); the agent rules `CAPTURED`, `PARTIAL` or `MISSED` with its why; `make coverage-checked` records each ruling as a line of `specs/479-process-idents/coverage-rulings.jsonl` (item, idents, ruling, why, date, the ledger's commit). Run as a wave: bundles of 8 items each (a GUESS), dispatched at once. Informal (FR-005): run when asked, read by no gate. Why a new agent rather than `quote-check` or `impl-drift`: its verdicts and its reading differ from both, the test FR-020 records for a new agent. Until an item is `COVERED` (T12 covers none by design, D23) the wave has nothing to read; T04 is tested on fixtures.
+
+### Phase 2: the convention
+
+- **D8 The ident format (FR-008).** Upper snake case, two words or more, matching `^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$`, at most 40 characters (a GUESS), no word all digits (a number in a name is an outcome, FR-007's "not the specific result of the decision"). The name says what the decision is, after the GM's `MEASURED_MAX_BUILDERS`; a label word in it is allowed, never required.
+
+- **D9 The citation, in each kind of file (FR-008).** In Rust, shell, a Makefile or TOML: a comment holding `PROCESS: <IDENT>[, <IDENT>...]`. In Markdown (an agent file, a checklist, a doc): `<!-- PROCESS: <IDENT>[, <IDENT>...] -->`. A JSON knob file (`dev/*.json`) carries none, having no comments: the code that reads the knob cites. Two words stand in an ident's place: `PROCESS: GUESS` (a setting chosen with no ident behind it yet, FR-012's "or says GUESS") and `PROCESS: NONE` (no process decision behind the item, D13). Why: the session's example, `// PROCESS: MEASURED_MAX_BUILDERS`, in each file's own comment syntax.
+
+- **D10 The ident's directory and its file names (FR-009, FR-025).** `dev/process/<IDENT>/`, holding:
+  - `decision.md` - the decision, stated as what it is (FR-007), and its motivation (required);
+  - `ident.json` - its label (D11); its current values, each `{name, value, date, measurement, at}` (`at` the code item that holds it, D13); its triggers (D12); its `enforcement` and its `self_assessment` (D16); `retired`, `{date, replaced_by, why}`, once it is retired (required);
+  - `history.md` - append-only, a dated entry a change (required);
+  - `measurements.jsonl` - dated measurements, each with its command (where a value is MEASURED);
+  - `declined.md` - declined options, each with its numbers and what would reopen it (where one was declined);
+  - `self-assessment.md` - the self-assessment checklist (D19; where a checklist is declared);
+  - `criteria.md` - its adversarial reviewer criteria (D17; where a reviewer criterion is declared);
+  - `assessments/<YYYY-MM-DD>/` - each self-assessment run's record (D20).
+  Why three required and the rest where they apply: the meta-idents (T12) have no value, measurement or declined option, and an empty file is a file to keep that says nothing. The structured fields go in one JSON file because the checker reads them; the prose stays Markdown.
+
+- **D11 The labels (FR-010).** The session's five, each defined: `MEASURED` (a measurement in `measurements.jsonl` backs the current value); `RULED` (the GM's ruling, the record of his words named as `check gm-attributions` requires); `CONVENTION` (a choice made for consistency, no figure behind it); `GUESS` (a value stands with no measurement behind it); `UNMEASURED` (no value stands yet, or none to measure yet - the meta-idents, which have no procedure). A label is the basis of the decision's current outcome, so it may change while the ident stays.
+
+- **D12 The triggers (FR-011).** Four kinds in `ident.json`: `date` (due on a day); `landings` (due once a count of tasks has landed on `origin/main` since a date, counted from main's history by a reader T05's builder names and pins); `figure` (a make target and a line its output's figure crosses, the session's third kind); `event` (a case in words, never due by any tool - the meta-idents' "the first case that arises"). `make process-owed` lists every ident whose trigger is due, and the citers of a retired ident as owed a check (FR-007); `make quick` reads dates and landings only and never runs a `figure` target, which costs a run of its own.
+
+- **D13 What "a setting" is, and the baseline (FR-012).** Mechanically, a numeric `const` or `static` item in a tooling crate (`rust/gate/`, `rust/guard/`): 434 such items outside test files, measured 2026-12-07 (`grep -rnE` for `const|static NAME: <int or float type> = <digit>` over both trees, `/tests` paths excluded). In a file the change touches, an item added or changed must carry, in its doc comment or the comment beside it, `PROCESS: <IDENT>`, `PROCESS: GUESS` or `PROCESS: NONE`. The items standing when T06 lands sit in `dev/process-citation-baseline.jsonl`, keyed by file and item name (not by line, as `dev/gm-attribution-baseline.jsonl` keys by text), which only shrinks. `NONE` is the author's declaration that no decision lies behind the item (FR-012 (b): a line with no decision behind it owes no citation); the checker never judges it, and a reviewer reading the change sees it. The plan's reading, for spec-fidelity: a one-word declaration is not a citation; the alternative, the checker guessing which constants are decisions, has no mechanical ground. A value in `ident.json` whose `at` names an item is compared with that item's literal, and a mismatch fails (FR-012's "a plain number in code matches the ident's current value"). Left out of the mechanical check: shell and Makefile knobs, which have no item to read; the guideline (D15) covers them in words.
+
+- **D14 What of the claims machinery is reused (FR-012).** The Rust unit reader (`claims`' `units.rs`; its walk, `units::walked`, prunes the tooling crates, so the checker walks them itself with the same reader) and the grammar's shape, a marker and its backing on one line (D9). Triage and `impl-drift` are not reused in this feature: drift between a decision and its code is judged by the shared reviewers (D17) and the self-assessment (D20). Why: `impl-drift` judges code against research pages' text, and no ident has a decision text for it to judge until the reviewer's own work writes them; the simpler route.
+
+- **D15 Which guideline file holds the rule, and checklists (FR-013).** The root `CLAUDE.md`, "Core rules", gains a short rule - new and changed tooling cites its process idents, a checklist carries the ident of the process it encapsulates, work done by a checklist cites that ident and any others relevant - pointing at `docs/process-idents.md`, the convention's whole text (T05). Why `CLAUDE.md`: every session loads it; not the constitution, the simpler route for a rule the checker enforces. A checklist, for the check: a file named `*checklist*.md` under `docs/` or `.specify/`, or a `self-assessment.md`; one with no `PROCESS:` tag fails, those standing at T07 sit in the baseline of D13.
+
+- **D16 Where the two declarations sit (FR-018, FR-019).** In `ident.json`, two fields kept apart: `enforcement` and `self_assessment`, each either a list of `{kind, what}` with `kind` one of `tool`, `checklist`, `reviewer` (one or more), or `{"none": "<why>"}`. The checker fails an ident with either missing, a `none` with an empty why, or a kind outside the three (FR-019's named exception: a kind is added when one is needed). Why the JSON: the checker reads them.
+
+- **D17 The shared reviewer agents (FR-020).** An enforcement's `reviewer` entry names, in `what`, a criterion of the ident's `criteria.md` and the existing agent that applies it; T11 carries the criteria of every ident a reviewed change cites into the lane's tier review bundle, the one reviewer every landing passes, and other agents' bundles take the same function as a criterion names them. A self-assessment's reviewer is the assessor (D18). No new enforcement reviewer is made in this feature. Why: FR-020's "a new agent only where the verdicts, reading or tools differ", and no ident declares a reviewer criterion until the reviewer's own work writes them.
+
+- **D18 The measurer and the assessor (FR-026).** Two new shared agents, `process-measurer` (Sonnet, a GUESS: it runs recorded commands and reports figures) and `process-assessor` (Opus at high effort, a GUESS: it judges). Why new rather than `measure-reader`, which the session's answer names as precedent: the measurer's input is a decision's recorded commands and the checklist's evidence requirements with no expected answer, and the assessor's verdicts are FR-021's four; neither is an existing agent's reading or verdicts (FR-020's test).
+
+- **D19 The self-assessment checklist and its completeness tool (FR-021, FR-022, FR-024, FR-025).** `self-assessment.md`: one `- [ ]` item a line block, each with `evidence:` (what its MET needs) and `origin:` (the incident, measurement or ledger item id that taught it), ending in the open question under its own heading (no verdict, evidence or origin). A filled copy gives each item `verdict:` (`MET`, `NOT MET`, `N/A`, `NEEDS-MEASUREMENT`) and, as the verdict needs, `evidence:` (MET), `short:` (NOT MET, what falls short) or `why:` (N/A). The completeness tool is a mode of the checker, `l7r-gate check process-self-assessment <file>` behind `make self-assessment-check FILE=` (where FR-022 leaves it to the plan), failing an item with no verdict, a MET with no evidence or an N/A with no why, never a verdict's rightness; an item with no origin is listed as a pruning candidate, never failed. Why a mode of the checker: it reads the same directory with the same reader.
+
+- **D20 A self-assessment run's record (FR-023, FR-026).** `dev/process/<IDENT>/assessments/<YYYY-MM-DD>/`: `author.md` (the author's filled checklist), `figures.md` (the measurer's, each figure with its method), `assessor.md` (the assessor's), `findings.jsonl` (each item on which author and assessor differ, and each open-question answer as a proposed item). `make self-assessment-bundle IDENT= ROLE=measurer|assessor` writes each agent's bundle: the measurer's holds the recorded commands and the evidence requirements, not the current value or any verdict; the assessor's holds the checklist, the decision's directory and `figures.md`, never `author.md`, and is refused until `author.md` is committed. A NEEDS-MEASUREMENT item goes back to the measurer, and the run is not closed while one stands.
+
+- **D21 The round cap (FR-027).** Two rounds (a GUESS) of the author answering the assessor's findings and the assessor ruling again; a dispute standing past the second goes to the existing `round-arbiter` through `make arbiter-ask`, its ruling recorded in `findings.jsonl` and the run going on from it.
+
+- **D22 The calibration ident (FR-028).** `REVIEWER_CALIBRATION`, one ident for every reviewer, created by T13 after the meta-idents, since the proposal names those "the first idents"; label `UNMEASURED` until its first measurement; its two measures the session's, every threshold on them a GUESS; its measurement a make target T13 builds over the review ledger, the round arbiter's rulings and the regression marks (`[regresses: <ref>]`, 471 T18) that name a change a reviewer passed.
+
+### Phase 3, and the order
+
+- **D23 The meta-idents (FR-014, FR-015).** `CONCERN_FITS_EXISTING_IDENT` (when a concern falls under an existing decision), `CONCERN_NEEDS_OWN_IDENT` (when it needs its own) and `IDENT_SPLIT_WHEN_OVERGROWN` (when a decision must be split). Each: label `UNMEASURED`; `decision.md` saying no procedure yet, revisit when the first case arises; one `event` trigger, the first case; `enforcement` and `self_assessment` each `{"none": "no procedure yet (FR-015)"}`. None covers a ledger item at T12: whether a note is spoken to by one is the adversarial check's to rule, not the plan's to assume.
+
+- **D24 The landing order and the queue's waits (FR-017, SC-010).** T01 is queued once 478 T04 has landed: a `waits=` names only its own feature's tasks (`builder_queue.rs`, 470 T37), so the session holds T01's line until then; T02 `waits=T01`; T03 and T04 `waits=T02`; T05 `waits=T03`; T06, T07, T08 and T11 `waits=T05`; T09 `waits=T08`; T10 `waits=T09`; T12 `waits=T05,T06` (phase 2's checker, SC-010); T13 `waits=T12,T09`. Each line goes into `queue.txt` as the session queues it; the spec's Status opens with "Draft", which the builders' unlisted walk reads as not open, so only queued lines are offered.
+
+- **D25 The seeded-flaw test (FR-029).** T14, an open box marked DEFERRED, never queued, and held from the pool (`make pool-hold TASKS=T14 REASON="deferred: FR-029"`), since an open unqueued box of a queued feature is otherwise offered at its form (`builder_queue/unqueued.rs`, 470 T68); T02 files its ledger row, sourced from `request.md`'s amendment 2, `UNCOVERED`. Building it is out of scope.
+
+- **D26 No task folded into another.** At filing, `make task-add` told that T02, T06, T07, T09 and T11 share a file or crate with an earlier open task (477 T25's hint, never a refusal). None is folded: each is a task of up to three jobs on its own, and folding would put more than three jobs in one builder's brief, against the sizing this plan holds to.
+
+## Task sections
+
+### T01 (the notes move into this feature's directory before the ledger writes its ids into them: plan D1, the coordinating session's instruction of 2026-12-07)
+
+- **Approach**: three jobs. (1) `git mv specs/449-rust-codebase/port-talk-gm-goal.md specs/479-process-idents/reviewer-notes.md`, its text unchanged, and a pointer file left at the old path: its title line and "Moved to `specs/479-process-idents/reviewer-notes.md` (479 T01, 2026-12-07)", nothing else. (2) The coordinating session's kept-files list names the new path in place of the old: `rust/guard/shared/src/coordinator.rs`'s `kept` and its test (HELD), the guard's wording in `rust/guard/src/guards/coordinator_hooks.rs` (its header and its refusal message, HELD), the path in `rust/guard/src/guards/gate_write_hooks/tests.rs`, and the coordinator row of `docs/guards.md`. (3) The docs a session reads to find the notes name the new path: `docs/process-decisions.md` and `docs/gm-rulings.md` where they point at the notes, and the notes' own "Load this file when" header. Comments in code that cite the old path (`lane_wake/agent.rs`, `wake_calls_hooks.rs`, `lane/src/dispatch.rs`, `lane/src/snapshot/first.rs`, `task_time/turns.rs`, `task_add/fold.rs` and the like) keep it, and the pointer resolves them: changing them would rebuild and test six crates for comments. Closed features' records keep the old path as history.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the move and the kept list | the guard's tests (`coordinator.rs`'s kept-file test names the new path, the old one no longer kept) | no engine output changes | none | - |
+
+### T01 Approach (checklist part A)
+
+1. **The goal, in the world.** The process reviewer's notes live in this feature's directory, which the session may append to and file; the old path holds a pointer.
+2. **The constraints.** Spec FR-001 ("wherever else they are kept" is the plan's); plan D1.
+3. **Where each comes from.** G: the GM's approval of the proposal, which names the notes file (`request.md`, 2026-12-07); O: the session's account that 449's closing check held the notes twice on 2026-12-07.
+4. **Do they describe the world here?** Measured at the build: `git grep -n "449-rust-codebase/port-talk-gm-goal" -- rust docs` lists every reference, each classed as moved (2) or (3) or left (a comment).
+5. **The order.** After 478 T04 lands (449's owed closing check: the pointer is a change in 449's directory); before T02, which writes item ids into the moved file.
+6. **The exits.** Green: the guard's and gate's tests of the files touched, `make hooks-test` for the coordinator hooks, and a test that the session's Edit of `specs/479-process-idents/reviewer-notes.md` is not refused. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `git grep -n "449-rust-codebase/port-talk-gm-goal" -- rust/guard/shared/src/coordinator.rs rust/guard/src/guards/coordinator_hooks.rs docs/guards.md docs/process-decisions.md docs/gm-rulings.md` finds nothing; the notes file's text at its new path equals the old text byte for byte but its header line.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: a move the plan asks for (D1).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T02 (every item of the reviewer notes gets a stable id and a ledger row: spec FR-001, FR-002, FR-006, FR-029; plan D2, D3, D4, D25)
+
+- **Approach**: three jobs. (1) An id written after each `##` and `###` heading of `specs/479-process-idents/reviewer-notes.md` as `<!-- item: RN-001 -->`, in file order (62 sections at 2026-12-07, D3). (2) `specs/479-process-idents/coverage.jsonl`, one row an item, every row `UNCOVERED` (D4); D2's search run again by its method, each passage it finds that records a concern for the process reviewer and is not a section of the notes a row of its own (`source`, `anchor`, the next id), and the search's command and hits recorded in `specs/479-process-idents/coverage-sources.md`; and the seeded-flaw test's row (D25): `source` `specs/479-process-idents/request.md`, `anchor` "Amendment 2: how a self-assessment is run (2026-12-07)" with the words "MENTION the seeded-flaw calibration test", `UNCOVERED`. (3) `coverage.jsonl` added to the coordinating session's kept files (`rust/guard/shared/src/coordinator.rs`'s `kept` and its test, HELD), so the session appends a new note's row as it appends the note.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the ids, the ledger, the kept file | the guard's kept-file test names `coverage.jsonl` | no engine output changes | none | - |
+
+### T02 Approach (checklist part A)
+
+1. **The goal, in the world.** Every item of the notes has an id and a status; the seeded-flaw test is an item, never absent (SC-022).
+2. **The constraints.** FR-001, FR-002 (COVERED means an ident speaks to the concern, not that it is solved), FR-006 (most items UNCOVERED is the expected state), FR-029; D2, D3, D4, D25.
+3. **Where each comes from.** G: the proposal the GM approved ("every item a stable id; each item UNCOVERED, COVERED BY <IDENT> (partly or fully) or DECLINED with its reason"); the GM 2026-12-07 on the seeded-flaw test ("MENTION ... in some way that ensures it is captured and not forgotten").
+4. **Do they describe the world here?** The section count and D2's search re-measured at the build, by D2's and D3's methods, and the figures recorded in `coverage-sources.md`.
+5. **The order.** After T01 (the ids go into the moved file); before T03 and T04.
+6. **The exits.** Green: every heading has an id, ids unique, one row an id (a one-line `grep`/`jq` count recorded in `coverage-sources.md`), the guard's tests. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The count of `<!-- item:` lines equals the count of `##`/`###` headings of the notes; the ledger's rows number those plus the outside items plus one (the seeded-flaw row).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: new records (FR-001).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T03 (the ledger's completeness check and its ratchet: spec FR-003, FR-004, SC-001, SC-002, SC-009; plan D5, D6)
+
+- **Approach**: three jobs. (1) `l7r-gate check process-coverage` (`rust/gate/crates/checks/src/checks/process_coverage.rs`): every `##`/`###` heading of the notes has an id, ids unique, every id exactly one ledger row, every row a valid status with its fields (`COVERED`: `by` and `extent`; `DECLINED`: `reason`), a row sourced outside the notes naming a file that exists, a `COVERED BY` ident of D8's form (its directory's existence joins at T05). (2) The ratchet (D6), against the ledger at `git merge-base HEAD origin/main`: an item `COVERED` or `DECLINED` there and `UNCOVERED` here with no new `returns` entry fails; returns counted and printed apart from the UNCOVERED count; a new row passes; a removed row fails. (3) Wired into `make quick`, the push's table, and `make file-staged` where the filing changes the notes or the ledger (`rust/gate/crates/land/src/land/file_staged.rs`), the refusal naming the item and the fix.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the check and the ratchet | fixtures: a heading with no id, a missing row, a bad status, a COVERED with no `by`, a DECLINED with no reason, a return with no reason fail; a new UNCOVERED row and a recorded return pass | no engine output changes | none | - |
+
+### T03 Approach (checklist part A)
+
+1. **The goal, in the world.** A note added without an id, or an item without a status, is refused where it is filed; an item loses its coverage only with a reason on record.
+2. **The constraints.** FR-003, FR-004 and its named exceptions (the ratchet per item; a return with a reason), FR-006 (UNCOVERED items never fail the check), SC-001, SC-002, SC-009; D5, D6.
+3. **Where each comes from.** G: the proposal ("a check that every item has a status and that a new note without an id is refused"; "the UNCOVERED count a ratchet that only falls"); the session's ruling recorded in FR-004.
+4. **Do they describe the world here?** The fast track's route for a spec-only filing (468 T192) read at the build in `land/src/land/fast_track.rs`, to confirm the filing check is the one that sees a note.
+5. **The order.** After T02; before T05 (SC-010: phase 2 lands after phase 1's ledger and check).
+6. **The exits.** Green: the checks crate's tests over the fixtures above, `make quick` green on the real ledger with its items UNCOVERED. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `l7r-gate check process-coverage` on the tree prints the item count, the UNCOVERED count and the return count, and passes.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: a new check (FR-003).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T04 (the adversarial coverage check, run as a wave: spec FR-005, SC-003; plan D7)
+
+- **Approach**: three jobs. (1) The agent `.claude/agents/coverage-check.md`: reads one bundle, rules each item `CAPTURED`, `PARTIAL` or `MISSED` with its why, quoting the item's words and the decision's; its tier pinned in `rust/gate/crates/checks/src/checks/documents/agent_models.rs`'s table (Opus, high effort, a GUESS). (2) `make coverage-bundle [IDS=<ids>]`: for each `COVERED` item (or those named), its original words whole and every file of each ident directory it names, in bundles of 8 items (a GUESS), each with the dispatch line for a wave. (3) `make coverage-checked FILE=<reply>`: each ruling a line of `specs/479-process-idents/coverage-rulings.jsonl` (item, idents, ruling, why, date, the ledger's commit), a reply missing an item or a ruling outside the three refused. The bundle and record code in the `reviews` crate, beside the other review records.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the bundle and the record | fixtures: a ledger with two COVERED items and a stand-in ident directory bundles both; a reply with a fourth verdict is refused | no engine output changes | none | - |
+
+### T04 Approach (checklist part A)
+
+1. **The goal, in the world.** Later, an agent reads each covered item's original words beside the decision that claims it and says whether it was spoken to, and the rulings are kept.
+2. **The constraints.** FR-005 (informal: run when asked, never a gate on a landing), SC-003; D7; FR-020's test for a new agent.
+3. **Where each comes from.** G: the GM 2026-12-07 ("some informal adversarial sub-agent review process that goes back later and then looks at the original process reviewer notes, and then for each annotation, checks"); the proposal ("rules CAPTURED, PARTIAL or MISSED, runnable as a wave").
+4. **Do they describe the world here?** No item is COVERED until the reviewer's own work: the real ledger bundles nothing, said so by the tool; the fixtures carry the test.
+5. **The order.** After T02 (it reads ids); independent of T03; not needed before phase 2 (SC-010 names phase 1's ledger and check only).
+6. **The exits.** Green: the reviews crate's tests, the agent file's checks (`make static`'s documents checks), and `make coverage-bundle` on the real ledger printing "0 COVERED items". Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** A fixture round trip: bundle, a stand-in reply, the record's lines.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: a new check (FR-005).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T05 (the citation convention, the ident directory and the checker: spec FR-007 to FR-011, FR-012's existence checks, FR-018, FR-019, SC-004, SC-011, SC-012; plan D8 to D12, D16)
+
+- **Approach**: three jobs. (1) `docs/process-idents.md`, the convention whole: the ident format (D8), the citation in each kind of file (D9), the directory and its files (D10), the labels (D11), the triggers (D12), the two declarations (D16), retiring an ident (a changed rule is a new ident, the old one's `retired` naming it, FR-007). (2) `l7r-gate check process-idents` (`checks` crate): every `dev/process/<IDENT>/` has its required files and a well-formed `ident.json`; its name is of D8's form; its label one of D11's; its `enforcement` and `self_assessment` each present, each a list of the three kinds or `none` with a why (SC-011, SC-012); every `PROCESS:` citation under `rust/gate`, `rust/guard`, `scripts`, the Makefile, `.claude/agents` and `docs` names an ident with a directory, or `GUESS` or `NONE`; every ledger `COVERED BY` ident exists (T03's form check widened). In `make quick` and the push's table. (3) `make process-owed`: each ident whose `date` or `landings` trigger is due, each `figure` trigger's target run and read, each citer of a retired ident, listed as owed; `event` triggers listed, never due. Test idents live in fixtures only; `dev/process/` holds none until T12.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the checker and the owed listing | fixtures: an ident missing `ident.json`, an unknown label, a missing self-assessment, a `none` with no why, a fourth kind, a citation of no ident fail; a due date and a retired ident's citer listed owed | no engine output changes | none | - |
+
+### T05 Approach (checklist part A)
+
+1. **The goal, in the world.** A process decision has a stable name and a directory of predictable files; code cites the name; a tool says when a citation is dangling, a directory incomplete or a decision due to be measured again.
+2. **The constraints.** FR-007 to FR-011, FR-018, FR-019 and its named exceptions, SC-004, SC-011, SC-012; D8 to D12, D16.
+3. **Where each comes from.** G: the GM 2026-12-07 ("a specific directory that is named for that ident, whose files are themselves standard and have predictable file names"; "should declare its enforcement ... it should also declare its means of self-assessment"); the GM 2026-12-06 ("in some cases it might be time, and in other cases it might be number of tasks landed").
+4. **Do they describe the world here?** The `landings` reader is chosen at the build from what records main's landed tasks (the tick's commits on `origin/main`), named in the doc and pinned by a test.
+5. **The order.** After T03 (SC-010); before T06, T07, T08, T11 and T12.
+6. **The exits.** Green: the checks crate's tests, `make quick` green with `dev/process/` empty. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The fixtures above, and `make process-owed` on the tree printing none owed.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: a new convention (FR-008).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T06 (every new or changed setting in tooling code cites an ident or says GUESS, behind a baseline that only shrinks: spec FR-012 (a) and (b), SC-005; plan D9, D13, D14)
+
+- **Approach**: three jobs. (1) The settings rule in `l7r-gate check process-idents` (T05's check): in the tooling crates (`rust/gate/`, `rust/guard/`), a numeric `const` or `static` item added or changed against the merge base carries `PROCESS: <IDENT>`, `PROCESS: GUESS` or `PROCESS: NONE` in its doc comment or the comment beside it, else fails naming the item and the three forms; the items read with the `claims` crate's Rust unit reader (D14), its tooling-crate pruning bypassed. (2) `dev/process-citation-baseline.jsonl`, every such item standing when this lands (434 measured 2026-12-07, D13), keyed by file and item name; the check fails a baseline that gains a line, and drops a line whose item now cites or is gone (the `gm-attributions` pattern). (3) The value match: an `ident.json` value whose `at` names an item fails where the item's literal differs from the recorded value.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the settings rule, the baseline, the match | fixtures: a new uncited numeric const fails; with `PROCESS: GUESS` or `NONE` passes; a baselined one passes; a baseline line added fails; a value differing from its item fails | no engine output changes | none | - |
+
+### T06 Approach (checklist part A)
+
+1. **The goal, in the world.** No new tooling setting is chosen without saying which decision it follows, or that it is a guess, or that no decision lies behind it; existing code is held to it as it changes.
+2. **The constraints.** FR-012 (a), (b) and its named exception, SC-005; D13 (the plan's reading of NONE), D14.
+3. **Where each comes from.** G: the proposal ("the ratchet baseline for existing code"); the GM 2026-12-06 ("static checks of the code to make sure that things are doing that or that things are up to date"); O: 434 numeric constants, D13's count.
+4. **Do they describe the world here?** The count re-measured at the build by D13's method, the baseline's length matching it.
+5. **The order.** After T05; before T12 (SC-010: phase 3 after phase 2's checker).
+6. **The exits.** Green: the checks crate's tests, `make quick` green with the baseline in place. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The baseline's line count, and a scratch change adding an uncited constant refused by `make quick`.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: a new check (FR-012).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T07 (the project-guidelines rule and checklists tagged with their ident: spec FR-013, SC-006; plan D15)
+
+- **Approach**: two jobs. (1) The root `CLAUDE.md`, "Core rules", a short rule pointing at `docs/process-idents.md`: new and changed tooling cites its process idents; a checklist carries `<!-- PROCESS: <IDENT> -->` for the process it encapsulates; work done by a checklist cites that ident and any others relevant. (2) The checklist tag in `l7r-gate check process-idents`: a file named `*checklist*.md` under `docs/` or `.specify/`, or a `self-assessment.md`, with no `PROCESS:` tag fails; those standing untagged when this lands go into `dev/process-citation-baseline.jsonl` (D13's), which only shrinks.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the rule and the tag | fixtures: a new untagged checklist fails, a tagged one passes, a baselined one passes | no engine output changes | none | - |
+
+### T07 Approach (checklist part A)
+
+1. **The goal, in the world.** Every session reads the rule; a new checklist names the process it serves.
+2. **The constraints.** FR-013, SC-006; D15.
+3. **Where each comes from.** G: the GM 2026-12-06 ("one of the first things that we need to add to the project guidelines, maybe"; "the checklist has an ident, and the checklist also Uses that ident to refer to the documentation for the process").
+4. **Do they describe the world here?** The checklist files listed at the build (`git ls-files` of the patterns), each baselined.
+5. **The order.** After T05.
+6. **The exits.** Green: the checks crate's tests, `make quick` green, the CLAUDE.md quote checks green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The rule's line in `CLAUDE.md`; the count of baselined checklists.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: a new rule (FR-013).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T08 (the self-assessment checklist as an answer form, and the tool that checks a reply's completeness: spec FR-021, FR-022, FR-024, FR-025, SC-014, SC-015, SC-017, SC-018; plan D19)
+
+- **Approach**: two jobs. (1) The form of `dev/process/<IDENT>/self-assessment.md`, written into `docs/process-idents.md`: items as `- [ ]` blocks, each with `evidence:` (what its MET needs) and `origin:` (an incident, a measurement or a ledger id); after the items, the open question under its own heading ("What is wrong that no item covers?"), which takes no verdict, evidence or origin; a filled copy's `verdict:` (`MET`, `NOT MET`, `N/A`, `NEEDS-MEASUREMENT`), with `evidence:` for MET, `short:` for NOT MET and `why:` for N/A; and `check process-idents` failing a checklist with an item lacking `evidence:` or no open question last. (2) `l7r-gate check process-self-assessment <file>` behind `make self-assessment-check FILE=`: fails an item with no verdict or with "considered" or any word outside the four, a MET with no evidence, an N/A with no why; passes a complete reply whatever its verdicts, NEEDS-MEASUREMENT included; lists items with no origin as pruning candidates, never failing them.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the form and the completeness tool | fixtures: each failing case of SC-015 and SC-014's "considered" fail; a complete reply with a NEEDS-MEASUREMENT passes; an origin-less item is listed, not failed | no engine output changes | none | - |
+
+### T08 Approach (checklist part A)
+
+1. **The goal, in the world.** A self-assessment cannot be answered by "considered": each item gets a real verdict with what backs it.
+2. **The constraints.** FR-021, FR-022, FR-024, FR-025, SC-014, SC-015, SC-017, SC-018; D19.
+3. **Where each comes from.** G: the GM 2026-12-07 ("actually considering each of the things and then checking them off"; "the checklists could require actual measurements rather than just asserting 'yeah that's fine'"); the session's answers he approved.
+4. **Do they describe the world here?** No ident has a checklist until the reviewer's own work: fixtures carry the test.
+5. **The order.** After T05; before T09.
+6. **The exits.** Green: the checks crate's tests. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The fixtures above.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: a new tool (FR-022).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T09 (a self-assessment run's record and bundles: author first, measurer apart, assessor blind, disagreements as findings: spec FR-023, FR-024, FR-026, SC-016, SC-017, SC-019; plan D20)
+
+- **Approach**: three jobs. (1) The run's directory, `dev/process/<IDENT>/assessments/<YYYY-MM-DD>/` (`author.md`, `figures.md`, `assessor.md`, `findings.jsonl`), and `make self-assessment-start IDENT=`, which makes it and copies the checklist into `author.md` for the author to fill. (2) `make self-assessment-bundle IDENT= ROLE=measurer|assessor`: the measurer's bundle holds the ident's recorded measurement commands (`measurements.jsonl`) and each item's evidence requirement, never the current value or any verdict; the assessor's holds the checklist, the decision's directory but `assessments/`, and `figures.md`, never `author.md`, and is refused until `author.md` is committed and passes `make self-assessment-check`. (3) `make self-assessment-close IDENT=`: compares `author.md` and `assessor.md` item by item, each difference a `findings.jsonl` line, each open-question answer a proposed item line; refuses to close while an item stands NEEDS-MEASUREMENT, naming the measurer's next bundle. The code beside T08's tool.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the record and the bundles | fixtures: the assessor's bundle refused before `author.md` is committed and never holding its text; the measurer's holding no value; a differing item a finding; a NEEDS-MEASUREMENT holding the close | no engine output changes | none | - |
+
+### T09 Approach (checklist part A)
+
+1. **The goal, in the world.** The measuring and the judging are done by different hands, the judge never sees the author's answers, and where they differ it is written down.
+2. **The constraints.** FR-023, FR-024, FR-026, SC-016, SC-017, SC-019; D20.
+3. **Where each comes from.** G: the GM 2026-12-07 ("two DIFFERENT subagents: one which gathers the metrics and then a different one that makes the assessment"); the session's answers he approved (the author fills first, the reviewer re-judges blind).
+4. **Do they describe the world here?** Fixtures carry the test; no ident has a checklist yet.
+5. **The order.** After T08; before T10 and T13.
+6. **The exits.** Green: the crate's tests over the fixtures. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** A fixture run from start to close.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: new tooling (FR-023, FR-026).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T10 (the measurer and assessor agents, and the round arbiter for a dispute past its cap: spec FR-026, FR-027, SC-019, SC-020; plan D18, D21)
+
+- **Approach**: three jobs. (1) `.claude/agents/process-measurer.md`: runs each recorded command of its bundle and reports each figure with its method, read-only, judging nothing; tier Sonnet (a GUESS), pinned in `agent_models.rs`'s table. (2) `.claude/agents/process-assessor.md`: rules every item of the checklist on the figures alone (MET, NOT MET, N/A, NEEDS-MEASUREMENT, with its evidence, shortfall or why), never measuring, and answers the open question; tier Opus at high effort (a GUESS). (3) The dispute: the author's answer to a finding and the assessor's ruling again count rounds in `findings.jsonl`; past 2 rounds (a GUESS, D21) `make self-assessment-dispute IDENT= ITEM=` asks the existing `round-arbiter` through `make arbiter-ask` with the item, both verdicts and the figures, and records its ruling, the run going on from it.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the agents and the dispute | the agent files' checks; a fixture dispute at round 3 asks the arbiter and records a stand-in ruling | no engine output changes | none | - |
+
+### T10 Approach (checklist part A)
+
+1. **The goal, in the world.** A self-assessment is measured by one agent and judged by another, and a back-and-forth that does not settle is ruled.
+2. **The constraints.** FR-026, FR-027 (any round cap without a measurement is a GUESS), SC-019, SC-020; D18, D21.
+3. **Where each comes from.** G: the GM 2026-12-07 ("we probably need an arbiter to resolve the back and forth"; "two DIFFERENT subagents").
+4. **Do they describe the world here?** `round-arbiter`'s ask form read at the build (`make arbiter-ask`'s help).
+5. **The order.** After T09.
+6. **The exits.** Green: `make static`'s documents checks on the two agent files, the crate's tests. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The fixture dispute.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: new agents (FR-026).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T11 (an ident's reviewer criteria kept in its directory and carried in the shared reviewer's bundle: spec FR-020, SC-013; plan D17)
+
+- **Approach**: two jobs. (1) A function that, for a set of changed files, finds the idents they cite (`PROCESS:` lines in the change) and returns each one's `criteria.md` with the `reviewer` entries of its `enforcement` naming the agent; `check process-idents` fails an enforcement `reviewer` entry whose criterion `criteria.md` lacks. (2) The lane's tier review bundle carries, for each cited ident whose `reviewer` entry names the tier reviewer, its criteria under a heading of their own, so the shared agent judges them with the rest.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the criteria in the bundle | fixtures: a change citing an ident with a criterion bundles it; a change citing none bundles nothing new | no engine output changes | none | - |
+
+### T11 Approach (checklist part A)
+
+1. **The goal, in the world.** A reviewer applying a decision's criterion reads it from the decision's own directory, fed in its bundle, not from its brief.
+2. **The constraints.** FR-020, SC-013; D17.
+3. **Where each comes from.** G: the GM 2026-12-07 asked whether "the shared standard subagent(s) get a detailed structural brief and then are fed additional context per process decision"; the session's answer he approved.
+4. **Do they describe the world here?** The tier review's bundle writer located at the build (`reviews` crate's tier review).
+5. **The order.** After T05.
+6. **The exits.** Green: the crates' tests. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The fixtures above.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: new tooling (FR-020).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T12 (the three meta-decisions as the first idents, each with no procedure yet: spec FR-014, FR-015, SC-007; plan D23)
+
+- **Approach**: one job. Three directories under `dev/process/`: `CONCERN_FITS_EXISTING_IDENT`, `CONCERN_NEEDS_OWN_IDENT`, `IDENT_SPLIT_WHEN_OVERGROWN`. Each `decision.md` states the decision (when a concern falls under an existing decision; when it needs its own; when a decision must be split) and that it has no procedure yet, quoting the GM's words of 2026-12-07; each `ident.json` label `UNMEASURED`, one `event` trigger ("the first case that arises"), `enforcement` and `self_assessment` each `{"none": "no procedure yet (FR-015)"}`; each `history.md` its first entry, the date it was made.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the three idents | `check process-idents` passes them; `make process-owed` lists their event triggers, none due | no engine output changes | none | - |
+
+### T12 Approach (checklist part A)
+
+1. **The goal, in the world.** The questions of when a concern fits a decision, needs its own, or splits one are recorded as decisions to come back to, before any case forces them.
+2. **The constraints.** FR-014, FR-015 (the session's choice of `none: <why>` for both declarations), SC-007; D23.
+3. **Where each comes from.** G: the GM 2026-12-07 ("deciding when something falls under an existing process decision, when it needs its own, and when an existing process decision must be split up"; "even if the answer for starters is that we just don't have a process for that yet").
+4. **Do they describe the world here?** n/a: no case has arisen.
+5. **The order.** After T05 and T06 (SC-010: phase 2's checker landed); before T13.
+6. **The exits.** Green: `l7r-gate check process-idents` and `make quick` green with the three directories. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make process-owed` names the three with their event triggers.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: new records (FR-014).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T13 (reviewer calibration as one shared ident, and its measurement: spec FR-028, SC-021; plan D22)
+
+- **Approach**: three jobs. (1) `dev/process/REVIEWER_CALIBRATION/`: the decision (a reviewer's adversarialness is set by measurement, one ident for every reviewer), the two measures (too harsh: findings often overturned by the round arbiter or fixed with no visible change; too lenient: a high pass rate while problems surface later in what it passed), every threshold a GUESS, label `UNMEASURED`, a `landings` trigger (every 100 landed tasks, a GUESS), `enforcement` `{"none": "<why>"}` until a threshold is acted on, `self_assessment` naming a checklist and `self-assessment.md` with its first items, each with its origin. (2) `make reviewer-calibration`: per reviewer agent, from `dev/review-ledger.md` and the features' `arbiter.jsonl`, its findings overturned by the arbiter, its findings whose fix changed wording only (the `task` crate's wording-only check), its pass rate, and the later `[regresses: <ref>]` marks (471 T18) naming a change it passed; a measure the records cannot give printed as such, never guessed. (3) Its first run recorded in `measurements.jsonl`, the label moving to `MEASURED` where a figure stands.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the ident and its measurement | `check process-idents` passes the ident; fixtures: an overturned finding, a wording-only fix and a regression mark each counted to their reviewer | no engine output changes | none | - |
+
+### T13 Approach (checklist part A)
+
+1. **The goal, in the world.** Whether a reviewer is too harsh or too lenient is a figure, measured the same way for every reviewer.
+2. **The constraints.** FR-028 (one ident shared across reviewers; every threshold a GUESS until measured), SC-021; D22.
+3. **Where each comes from.** G: the GM 2026-12-07 ("we should be tuning the degree of 'adversarialness'"); the session's two measures he approved.
+4. **Do they describe the world here?** The ledgers' fields read at the build; what they cannot give is named in the measurement's output.
+5. **The order.** After T12 (the meta-idents are the first idents) and T09 (its checklist's run form).
+6. **The exits.** Green: the crate's tests, `make reviewer-calibration` on the tree, `check process-idents`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The first measurement's line in `measurements.jsonl`, with its command.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: a new ident and measurement (FR-028).
+
+**Found and left?** none
+
+**Performance work?** yes - a measurement task (451 FR-013: it measures where reviewing's cost and value go).
+
+**Decided by a measurement?** no - it records the first measurement; nothing is adopted or declined on it here.
+
+### T14 (DEFERRED, not built in this feature: the seeded-flaw calibration test, kept open so it is not forgotten: spec FR-029, SC-022; plan D25)
+
+- **Approach**: none yet. The test, as the session described it in amendment 2: an assessment given a known seeded flaw now and then, the cleanest test of a reviewer's calibration (`REVIEWER_CALIBRATION`, T13). This box stays open and unbuilt; it is never queued and is held from the pool (`make pool-hold TASKS=T14 REASON="deferred: FR-029"`), and the ledger carries its item (T02). It is taken up when the process reviewer's measurement of need asks for it, or the GM does; its plan is written then.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| deferred | - | - | - | - |
+
+### T14 Approach (checklist part A)
+
+1. **The goal, in the world.** Deferred: a reviewer's calibration tested against a flaw known to be there.
+2. **The constraints.** FR-029, SC-022; D25.
+3. **Where each comes from.** G: the GM 2026-12-07 ("we should MENTION the seeded-flaw calibration test in some way that ensures it is captured and not forgotten, but we dont'need to IMPLEMENT it right away").
+4. **Do they describe the world here?** Deferred.
+5. **The order.** After T13; not before it is taken up.
+6. **The exits.** Deferred. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** n/a.
+8. **The budget.** Not set while deferred.
+9. **Done, measured.** Deferred.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
