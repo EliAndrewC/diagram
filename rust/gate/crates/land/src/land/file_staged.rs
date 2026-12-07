@@ -242,8 +242,9 @@ fn named(path: &str, files: &[String]) -> bool {
 /// paths `FILES=` named that were already committed where nothing was (477 T143).
 type Committed = (bool, Vec<String>, Vec<String>);
 
-/// Of the paths `files` names, those tracked with nothing to add - committed already (477 T143); a path untracked, ignored or
-/// missing is not one, and its `git add` says why as before.
+/// Of the paths `files` names, those committed already (477 T143): tracked with nothing to add, or - its deletion committed by hand
+/// (477 T149, f367) - in neither the index nor the tree but named by HEAD's history; a path untracked, ignored or never committed
+/// is not one, and its `git add` says why as before.
 fn already(tree: &Path, files: &[String]) -> Result<Vec<String>, String> {
     let mut done = Vec::new();
     for f in files {
@@ -252,7 +253,13 @@ fn already(tree: &Path, files: &[String]) -> Result<Vec<String>, String> {
             .1
             .trim()
             .is_empty();
-        if tracked && !changed {
+        let deleted = !tracked
+            && std::fs::symlink_metadata(tree.join(f)).is_err()
+            && !git(tree, &["log", "-1", "--format=%H", "--", f])?
+                .1
+                .trim()
+                .is_empty();
+        if (tracked && !changed) || deleted {
             done.push(f.clone());
         }
     }
