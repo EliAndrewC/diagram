@@ -337,11 +337,12 @@ isn't that bad for us as well? ... what about future sessions where we need to i
 
 - **FR-034 A drift check, as tooling.** The shape: every measurement make target and every module directly under
   `rust/gate/crates/measure/src/measure/` is named in the document, enforced by a check with a test, "never by remembering". Which
-  targets count as measurement targets is the plan's, read mechanically from the Makefile (D29). **Named exception, for
-  spec-fidelity to rule on:** a measurement target whose recipe runs neither the gate's `measure` subcommand nor a script under
-  `scripts/measure/` (at c7c539c5b5, `review-cost`, `reviewer-calibration` and `agent-census`) is not found by the check; the
-  document names those three because the shape does, and a new target of that kind is caught by no check (the document's known
-  limits say so).
+  targets count as measurement targets is the plan's, read mechanically from the Makefile (D29). Every measurement target known
+  when the check is built is required by it, those whose recipe runs another gate subcommand than `measure` included: the
+  shape's `review-cost`, `reviewer-calibration` and `agent-census`, and `review-census` and the others the plan's stated search
+  finds (D29), so the document dropping any of them fails the check, and its test covers that case. **Named exception, for
+  spec-fidelity to rule on:** a measurement target added later that matches none of the check's rules is caught by no check,
+  since what is a measurement target is a matter of meaning no rule can read whole; the document's known limits say so.
 
 - **FR-035 Pointers to it.** The GM: "these measurements are a core part of our process reviewer, so shouldn't the process
   reviewer need a high-level description of these metrics and how they are gathered and what we use them for". The shape:
@@ -355,7 +356,7 @@ isn't that bad for us as well? ... what about future sessions where we need to i
 - **FR-036 His third message is a ledger item.** His third message records a concern for the process reviewer, so by the
   plan's rule for passages outside the notes (D2, with D25's row from amendment 2 the precedent) it is an item of the coverage
   ledger (FR-001), entering `UNCOVERED` (FR-006). His first, second and fourth messages name no concern for the reviewer and are
-  no items.
+  no items. The task that appends the row is named in the plan (D30).
 
 - **FR-037 Its author is not its reviewer.** The shape: "an independent check reads every factual claim against the code",
   planned as a task with its own agent dispatch, a Sonnet reading, or an existing check type if one fits. Every factual claim of
@@ -488,14 +489,16 @@ self-assessment run's bundles and agents.
   names the least capture to start with; no file outside this repository is written.
 
 - **SC-026** (FR-034): the drift check fails when the document lacks a measurement make target the Makefile has, or a module
-  directly under `rust/gate/crates/measure/src/measure/`, and passes when it names them all; its test pins both failures; the
-  three targets of FR-034's exception are named in the document and in its known limits.
+  directly under `rust/gate/crates/measure/src/measure/`, and passes when it names them all; every measurement target the plan's
+  stated search found at drafting (D29), `review-cost`, `reviewer-calibration`, `agent-census` and `review-census` among them,
+  is one the check requires; its test pins a missing target of each of the check's rules, a missing module, and a document
+  lacking `make review-census` failing; the document's known limits state FR-034's exception.
 
 - **SC-027** (FR-035): the root `CLAUDE.md` index and `docs/process-idents.md` name `docs/measurement.md`; a self-assessment
   run's measurer and assessor bundles carry its path, and the `process-measurer` and `process-assessor` agents' files name it.
 
 - **SC-028** (FR-036): the coverage ledger holds one row for his third message of amendment 4, its source `request.md`, and the
-  completeness check passes with it.
+  completeness check passes with it, once the task the plan names for the row (D30) is done.
 
 - **SC-029** (FR-037): a recorded verdict exists for every factual claim of the document, from a reader that is not its author;
   every claim found wrong is fixed in the document, and checked again, before the verification task is ticked.
@@ -508,3 +511,4 @@ self-assessment run's bundles and agents.
 - 2026-12-07, round 2: CHANGES REQUIRED, 2 items (status and FR-016 cite proceed; seeded-flaw test kept open task), applied.
 - 2026-12-07, round 3: FAITHFUL.
 - 2026-12-07, round 1 (amendment 3, on 78a84b8636): FAITHFUL.
+- 2026-12-07, round 1 (amendment 4, on d0f9d01afa): CHANGES REQUIRED, 4 items (check requires every known target; stated search adds review-census; task appends ledger row; quote ONE canonical document), applied.
