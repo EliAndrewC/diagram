@@ -1,4 +1,4 @@
-//! PROCESS: LARGE_FILE_EDITED_BY_TOOL
+//! PROCESS: `LARGE_FILE_EDITED_BY_TOOL`
 //!
 //! `claims-file-hooks` (feature 376 FR-002; ported from the shell of the same name, feature 449 T031): THE RESEARCH CLAIMS SHEET IS CLAIMED AND
 //! ASKED THROUGH `make research-claim` AND `make research-claims`, NEVER OPENED BY HAND (the GM, 2026-10-10: any time a process requires editing a

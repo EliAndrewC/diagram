@@ -93,7 +93,10 @@ pub(super) fn delta(root: &Path, cmd: &str, rev: &str) -> Result<BTreeSet<String
 /// `rust/guard/guide/NN-*.md`, and a row edit there moved rust/guard's keys again.
 pub(super) fn notes(path: &str) -> bool {
     let (dir, name) = path.rsplit_once('/').unwrap_or(("", path));
-    name == "CLAUDE.md" || (name.ends_with(".md") && (dir == "guide" || dir.ends_with("/guide")))
+    let md = std::path::Path::new(name)
+        .extension()
+        .is_some_and(|e| e == "md");
+    name == "CLAUDE.md" || (md && (dir == "guide" || dir.ends_with("/guide")))
 }
 
 /// Do `files` hold one of the crate's own inputs (this module's head) for `cmd`: a lint's leave out the declared reads?

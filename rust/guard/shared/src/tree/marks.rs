@@ -194,6 +194,7 @@ fn one(t: &Tok, c: char) -> bool {
 }
 
 /// Whether `name` matches the glob `glob` as bash matches a file name (477 T139: the plan guard's globbed operands).
+#[must_use]
 pub fn glob_is(glob: &str, name: &str) -> bool {
     matches(&tokens(glob), &name.chars().collect::<Vec<_>>())
 }

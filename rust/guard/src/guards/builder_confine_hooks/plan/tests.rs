@@ -233,6 +233,11 @@ fn the_grep_tool_s_search_of_a_spec_directory_reads_its_plan() {
     assert_eq!(grep("specs/481-x/archive", ""), archived);
     assert_eq!(grep("specs/481-x/archive/plan-done", "*.md"), archived);
     assert!(grep("specs/481-x/archive", "*.rs").is_empty());
+    // a path no spec directory, the glob naming a plan file: that glob read
+    assert_eq!(
+        grep("rust", "specs/481-x/plan.md"),
+        vec!["specs/481-x/plan.md"]
+    );
 }
 
 #[test]

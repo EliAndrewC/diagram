@@ -1,4 +1,4 @@
-//! PROCESS: MECHANISM_ARRIVES_WITH_AUDIT
+//! PROCESS: `MECHANISM_ARRIVES_WITH_AUDIT`
 //!
 //! The audit register (feature 451 T259; `specs/449-rust-codebase/port-talk-agenda.md` item 13, the GM 2026-11-25: "when we make this
 //! kind of optimization, then we should be documenting the logic behind it, the measurements that we took, and then also crucially
