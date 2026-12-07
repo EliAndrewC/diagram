@@ -198,36 +198,7 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 <!-- plan-archive: T19 to T19 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T21 to T21 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T29 to T29 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-### T33 (the drift check: every measurement make target and every measure-crate module named in `docs/measurement.md`, as tooling with a test: spec FR-034, SC-026; plan D29)
-
-- **Approach**: three jobs. (1) `l7r-gate check measurement-doc` in `rust/gate/crates/checks/src/checks/documents/`, beside `docs_mechanism.rs`: the target set read from the Makefile's recipe lines by D29's two rules (rule 1, `l7r-gate.sh" measure ` or `scripts/measure/`; rule 2, the targets the check's one constant finds by its three entry kinds: a gate subcommand or a script outside `scripts/measure/`, finding every target with a recipe line running it and stale when no recipe runs it, and a target name, finding the target of that name and stale when no Makefile target has it; six subcommand entries at d0f9d01afa; a stale entry failing, naming it and its kind), the ruled-out list read from `dev/measurement-ruled-out.jsonl`, every other Makefile target (D29's definition) required to be on it, the module set from the files directly under `rust/gate/crates/measure/src/measure/`, each looked for in the document as `make <target>` or as its repository path, a missing one failing with its name and where to place it (for a target no rule places: rule 2's constant and section 6, or the list with its reason); a ruled-out entry with an empty reason, one either rule finds, or one naming no target failing. (2) The list's seed, 240 lines at b94db3372c, from D29's stated search as D29 gives each its reason, not judged again; the counts run again at the build. (3) Its tests over fixtures (a document lacking a rule 1 target fails, lacking `make review-census` fails, lacking one module fails, a listed subcommand no recipe runs fails, a target whose recipe runs no gate subcommand, entered in the constant by its name and named in section 6, passes, the same target dropped from the document fails, a name entry whose target is gone fails as stale, a new target neither placed nor ruled out fails, whether or not the document names it, a ruled-out entry with no reason, one rule 1 finds and one naming no target each fail, naming all passes) and its wiring where the other document checks run; a root `Makefile` edit is HELD (`make guard-edit`).
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the check | fixtures: a rule 1 target missing fails, `make review-census` missing fails, one module missing fails, a stale listed subcommand fails, a target with no gate subcommand entered by name and named in section 6 passes, the same target dropped from the document fails, a name entry whose target is gone fails as stale, an unclassified new target fails, named in the document or not, a ruled-out entry with no reason, one rule 1 finds and one naming no target each fail, all named passes; the real tree passes at the hand-in | no engine output changes | none | - |
-
-### T33 Approach (checklist part A)
-
-1. **The goal, in the world.** A measurement target or module added without a word in `docs/measurement.md` fails the check, and any other Makefile target added fails until it is recorded as ruled out with its reason, so the document does not drift by forgetting.
-2. **The constraints.** FR-034 (every target no rule places recorded as ruled out with its reason; its known limit, a target wrongly recorded as ruled out, the document's stated known limit), SC-026; D29; the settings rule (T06) for the check's own constants.
-3. **Where each comes from.** G: the shape the GM approved 2026-12-07 ("enforced as tooling with a test, never by remembering"); O: D29's counts (41 targets by rule 1 at 9d7d42dbde and d0f9d01afa, six by rule 2's stated search at d0f9d01afa, 38 modules at 9d7d42dbde, 287 Makefile targets and 240 ruled out at b94db3372c).
-4. **Do they describe the world here?** D29's commands run again at the build; the check's counts match them.
-5. **The order.** After T32 (`waits=T32`, D24).
-6. **The exits.** Green: the crate's tests and `make quick` with the real document. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** The check on the tree: every target of both rules (47 at d0f9d01afa and b94db3372c, more if added since) and every module found, and every other Makefile target on the ruled-out list with a reason (240 at b94db3372c); its test fixtures failing as above.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: new tooling (FR-034).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no - a check; nothing is adopted or declined on a measurement here.
-
-<!-- plan-archive: T34 to T34 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T33 to T33 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T36 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
