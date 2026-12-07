@@ -67,3 +67,11 @@ edit moved that crate's kept keys and `make rust-changed` picked it - `lane`'s t
 appended line, and 245 of the 264 commits that edited `rust/gate/CLAUDE.md` before the split touched no other file of the gate crate.
 No test reads a crate's own CLAUDE.md (`checks`' tree-wide ones declare `.`), so `rustc`'s `changed::notes` leaves it out of both
 but where compiled in or declared read (`dev/measurements/2026-12-07/477-t117-claude-md-keys/record.md`).
+
+**WHY LANE'S BINARY KEY DID NOT SAVE THE CLAUDE.md RERUN (2026-12-07, 477 T120):** the key's inputs, not the binary's bytes.
+`kept.rs`'s `run_key` hashes every non-`.rs` input of the crate beside the binaries, and before T117 the crate's CLAUDE.md was one;
+T117's run 3 built with `compiled` 0 (no unit rebuilt, the dep-info names no CLAUDE.md) and still ran its 59 s of tests. T117's
+`changed::notes` filter in `inputs` covers both keys: the same edit now stands at the first key in 0.41 s. Of 3,488 test runs over
+compiled-nothing builds since 2026-11-27 (32,844 s), the crates that declare no read hold 72 runs and 164 s (the workspace manifests'
+ceiling, not taken); the rest are declared reads, `task`'s `specs/` (one live-tree test) 616 runs and 7,217 s at this tier
+(`dev/measurements/2026-12-07/477-t120-binary-key/record.md`).

@@ -74,3 +74,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T119 rust/gate/crates/measure/CLAUDE.md (477 T110's per-crate split) has no row for reads/rank.rs, the measure reads --rank mode 477 T113 (763f877977) added - T113's tree predated the split; add the row in the crate file's form
       research: rendering
+- [ ] T121 narrow rust/gate/crates/task's declared read specs/ - one test (research_boxes.rs's live-tree test, every specs/*/tasks.md) makes every tick or task-add rerun all of task's tests: 773 compiled-nothing reruns, 8,414 s since 2026-11-27, 616 runs and 7,217 s of them at check-tier (move that test to checks, which reads ., or give it its own key; dev/measurements/2026-12-07/477-t120-binary-key/record.md)
+      research: rendering
+- [ ] T122 a declared read reruns its whole crate: give the tests that read the tree a key of their own so a moved read reruns only them - 3,488 test runs over compiled-nothing builds, 32,844 s since 2026-11-27 (checks 9,072 s, task 8,414, lane 4,217, guard/shared 4,147, guard 2,646); price per-test reads before building (dev/measurements/2026-12-07/477-t120-binary-key/record.md)
+      research: rendering
