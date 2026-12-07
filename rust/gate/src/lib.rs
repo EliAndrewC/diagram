@@ -126,6 +126,15 @@ fn here() -> PathBuf {
     std::env::current_dir().unwrap_or_default()
 }
 
+/// The task crate's verb `verb` from `cwd`; `make builder-next` first has the lane close each owed repair whose change origin/main
+/// already holds (477 T115, `l7r_gate_lane::moves::before_next`), so it never names one.
+fn task_verb(verb: &str, args: &[String], cwd: &Path) -> Reply {
+    if verb == "builder-next" {
+        l7r_gate_lane::moves::before_next(cwd);
+    }
+    l7r_gate_task::cli(verb, args, cwd)
+}
+
 /// This binary, which the lane's start runs again as its runner (feature 461 T12).
 fn exe() -> PathBuf {
     std::env::current_exe().unwrap_or_default()
@@ -246,11 +255,7 @@ pub fn cli(args: &[String]) -> Reply {
             | "task-tag" | "set-down" | "phase-read" | "builder-tree" | "builder-brief"
             | "builder-done" | "queue" | "queue-add" | "builder-next" | "closing-split"
             | "own-split" | "pool-hold" | "pool-pause" | "pool-resume"),
-        ) => l7r_gate_task::cli(
-            verb,
-            &args[1..],
-            &std::env::current_dir().unwrap_or_default(),
-        ),
+        ) => task_verb(verb, &args[1..], &here()),
         Some("land") => land_or_hand_in(&args[1..]),
         // the detached backup push of staging or develop (461 T145, plan D16), started by the swap of either ref
         Some("backup-push") => land::backup::cli(&args[1..], &here()),
@@ -342,6 +347,23 @@ mod tests {
         bad.push(OsString::from_vec(vec![0xff]));
         let r = super::cli_os(&bad);
         assert_eq!((r.code, r.stderr.contains("not UTF-8")), (101, true));
+    }
+
+    /// 477 T115: `builder-next` asks the lane's close first, then the task crate's verb - outside a repository both answer from
+    /// there, the close doing nothing; another verb goes straight to the task crate.
+    #[test]
+    fn builder_next_asks_the_lane_s_close_first() {
+        let root = l7r_shared::tempdir::TempDir::new("gate-builder-next");
+        let next = super::task_verb("builder-next", &[], root.path());
+        let queue = super::task_verb("queue", &[], root.path());
+        assert_eq!(
+            next.code,
+            l7r_gate_task::cli("builder-next", &[], root.path()).code
+        );
+        assert_eq!(
+            queue.code,
+            l7r_gate_task::cli("queue", &[], root.path()).code
+        );
     }
 
     fn said(stdout: &str, stderr: &str, code: i32) -> super::Reply {

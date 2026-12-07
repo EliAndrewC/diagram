@@ -1,0 +1,185 @@
+//! 477 T115: AN OWED REPAIR WHOSE CHANGE `origin/main` ALREADY HOLDS, closed by the lane on its own. r329's shape (2026-12-07): lane-267
+//! ejected 5b145f35a1 (`with` r328) by a revert, 477 T91's carry put its line back, and both reached `origin/main` - the entry stayed
+//! owed from 14:05Z to past 16:00Z, the batch behind it waiting, until its builder found nothing to do.
+
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_shared::builder_queue::repairs::open;
+use l7r_shared::lane_log::{lines_of, mooted};
+use l7r_shared::tempdir::TempDir;
+use serde_json::{json, Value};
+
+use super::super::{before_next, sweep, ON_MAIN_REASON};
+
+const NOW: &str = "2026-12-07T14:06:00Z";
+const STOOD: &str = "rust/gate/crates/rustc/src/rustc/kept/stood.rs";
+const BARE: &str = "const KEEP: usize = 8;\n";
+const GUESS: &str = "/// PROCESS: GUESS\nconst KEEP: usize = 8;\n";
+
+struct World {
+    dir: TempDir,
+    common: PathBuf,
+    change: String,
+}
+
+fn lines(entries: &[Value]) -> String {
+    entries
+        .iter()
+        .fold(String::new(), |t, l| t + &l.to_string() + "\n")
+}
+
+fn head(root: &Path) -> String {
+    git(root, &["rev-parse", "HEAD"])
+}
+
+/// r329's entry, its eject line and its change's hand-in (r326): the change, its ejecting revert and (`restored`) 477 T91's carry
+/// putting its line back, `origin/main` at the last.
+fn world(tag: &str, restored: bool) -> World {
+    let dir = repo(tag);
+    let root = dir.path();
+    let common = root.join(".git");
+    commit(root, STOOD, BARE);
+    commit(root, STOOD, GUESS);
+    let change = head(root);
+    git(root, &["revert", "--no-edit", &change]);
+    if restored {
+        commit(root, STOOD, &format!("{GUESS}const MORE: usize = 1;\n"));
+    }
+    git(
+        root,
+        &["update-ref", "refs/remotes/origin/main", &head(root)],
+    );
+    let done = json!({"utc": "2026-12-07T13:50:00Z", "event": "done", "handed_in": true, "detail": "main r326", "commit": change, "repair_of": "r326", "tree": "/t"});
+    put(root, ".git/builder-pool.log", &lines(&[done]));
+    let eject = json!({"utc": "2026-12-07T14:05:26Z", "event": "eject", "batch": "lane-267", "change": change, "repair": "r329", "why": "with", "with": "r328"});
+    put(root, ".git/l7r-lane/lane.jsonl", &lines(&[eject]));
+    let entry = json!({"utc": "2026-12-07T14:05:26Z", "repair": "r329", "feature": "", "tasks": [], "kind": "integrate", "ejected": [change], "batch": "lane-267", "why": "with", "units": ["rust/gate/crates/rustc/src/rustc/kept/stood.rs (added or deleted by one side)"], "attempt": "reverted with c95a7d6971 (repair r328) and carried back onto refs/heads/staging 4875283ab0, it stops - it rests on that change's lines"});
+    put(root, ".git/l7r-lane/repairs.jsonl", &lines(&[entry]));
+    World {
+        dir,
+        common,
+        change,
+    }
+}
+
+impl World {
+    fn root(&self) -> &Path {
+        self.dir.path()
+    }
+
+    fn pool(&self) -> Vec<Value> {
+        lines_of(&self.common.join(l7r_shared::builder_queue::LOG))
+    }
+
+    fn lane(&self) -> Vec<Value> {
+        lines_of(&self.common.join("l7r-lane/lane.jsonl"))
+    }
+
+    /// No move made, both logs as they were, the entry still open.
+    fn left(&self) {
+        let (pool, lane) = (self.pool(), self.lane());
+        assert!(sweep(&self.common, NOW).is_empty());
+        assert_eq!((self.pool(), self.lane()), (pool, lane));
+        assert_eq!(open(&self.common).len(), 1);
+    }
+}
+
+/// RED FIRST (r329): the runner's sweep closes the entry moot - its moot line on origin/main's evidence, its own `move` line - so
+/// the queue's reader no longer offers it, and the next poll finds nothing.
+#[test]
+fn r329_s_change_standing_on_origin_main_is_closed_moot_by_the_runner() {
+    let w = world("on-main-r329", true);
+    assert_eq!(open(&w.common).len(), 1);
+    let made = sweep(&w.common, NOW);
+    assert_eq!(made.len(), 1, "{made:?}");
+    let pool = w.pool();
+    let line = pool.last().unwrap();
+    assert_eq!(line["event"], "moot");
+    assert_eq!(line["on_main"][0]["on"], "origin/main");
+    assert_eq!(line["on_main"][0]["change"], w.change.as_str());
+    assert_eq!(mooted(&pool, "r329"), Some(ON_MAIN_REASON));
+    let moved = w.lane().last().unwrap().clone();
+    assert_eq!(
+        (
+            &moved["event"],
+            &moved["move"],
+            &moved["repair"],
+            &moved["batch"]
+        ),
+        (
+            &json!("move"),
+            &json!("moot"),
+            &json!("r329"),
+            &json!("lane-267")
+        )
+    );
+    assert_eq!(moved["carried"][0]["change"], w.change.as_str());
+    assert!(moved["said"]
+        .as_str()
+        .unwrap()
+        .contains("r329 answered moot (1 on origin/main)"));
+    assert_eq!(made[0], moved);
+    assert!(open(&w.common).is_empty());
+    let lane = w.lane();
+    assert!(sweep(&w.common, NOW).is_empty());
+    assert_eq!(w.lane(), lane);
+}
+
+/// The same close is made before `make builder-next` reads the queue, from any tree of the clone; outside a repository, nothing.
+#[test]
+fn builder_next_closes_it_first() {
+    let w = world("on-main-next", true);
+    before_next(w.root());
+    assert!(mooted(&w.pool(), "r329").is_some());
+    assert!(open(&w.common).is_empty());
+    let nowhere = TempDir::new("on-main-nowhere");
+    before_next(nowhere.path());
+}
+
+/// A change only reverted on main - its line gone - is not moot: the entry is left owed.
+#[test]
+fn a_change_main_holds_only_reverted_is_left() {
+    world("on-main-reverted", false).left();
+}
+
+/// A change on `staging` alone is not origin/main's: left (the queue passes it over naming make repair-moot, 468 T53).
+#[test]
+fn a_change_on_staging_alone_is_left() {
+    let w = world("on-main-staging", true);
+    let root = w.root();
+    git(root, &["update-ref", "refs/heads/staging", &head(root)]);
+    git(
+        root,
+        &[
+            "update-ref",
+            "refs/remotes/origin/main",
+            &format!("{}^", w.change),
+        ],
+    );
+    w.left();
+}
+
+/// A builder already holding the repair's tree is left its work: closing the entry under it would refuse its hand-in.
+#[test]
+fn an_entry_in_flight_is_left() {
+    let w = world("on-main-flight", true);
+    let pool =
+        json!({"trees": [{"tree": "/t/b1", "feature": "main", "tasks": ["r329"], "since": NOW}]});
+    put(w.root(), ".git/builder-pool.json", &pool.to_string());
+    w.left();
+}
+
+/// An arbiter's repair whose ruling asks work of the change, and an entry no eject line names, are not the lane's to close.
+#[test]
+fn an_arbiter_s_work_and_an_unejected_entry_are_left() {
+    let w = world("on-main-arbiter", true);
+    let entry = json!({"utc": "2026-12-07T14:05:26Z", "repair": "r329", "feature": "", "tasks": [], "kind": "fix", "ejected": [w.change], "batch": "lane-267", "why": "arbiter", "units": ["continue: fix the hang and resubmit"], "attempt": "t"});
+    put(w.root(), ".git/l7r-lane/repairs.jsonl", &lines(&[entry]));
+    w.left();
+    let w = world("on-main-unejected", true);
+    put(w.root(), ".git/l7r-lane/lane.jsonl", "");
+    let (pool, lane) = (w.pool(), w.lane());
+    assert!(sweep(&w.common, NOW).is_empty());
+    assert_eq!((w.pool(), w.lane()), (pool, lane));
+}

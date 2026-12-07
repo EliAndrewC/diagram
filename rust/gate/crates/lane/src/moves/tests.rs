@@ -337,3 +337,5 @@ fn a_lane_end_carry_of_another_commit_carries_nothing_of_this_one() {
     git(root, &["update-ref", "refs/heads/staging", &copy]);
     w.untouched();
 }
+
+mod on_main;

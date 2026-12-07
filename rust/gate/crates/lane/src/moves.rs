@@ -40,13 +40,9 @@ pub const REASON: &str =
 /// written leaves its move made and unlogged - the moot line of the pool's log stands as its record.
 #[must_use]
 pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
-    let mut made = Vec::new();
-    for c in crate::moot::routine(common, REASON, now) {
-        let fields = json!({"move": MOOT, "repair": c.id, "batch": c.batch, "carried": c.carried, "said": c.said});
-        if log::append(common, now, MOVE, &fields).is_ok() {
-            made.extend(log::read(common).pop());
-        }
-    }
+    let mut made = moots(common, crate::moot::routine(common, REASON, now), now);
+    // 477 T115: an owed repair whose change origin/main already holds (r329), closed as make repair-moot closes it
+    made.extend(on_main(common, now));
     // 468 T78: a tier-cycle agent the runner started that ended with no reply recorded - its owed line written again, a wake
     made.extend(crate::dispatch::wake(common, now, Path::new("/proc")));
     // 468 T87: a fix-up builder the runner started that ended with nothing handed in - the same
@@ -91,6 +87,37 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
 pub fn after(common: &Path, ran: Result<bool, String>) -> Result<bool, String> {
     let _ = sweep(common, &l7r_gate_core::record::repo::utc_now());
     ran
+}
+
+/// The reason the lane's moot line gives an owed repair whose change `origin/main` already holds (477 T115).
+pub const ON_MAIN_REASON: &str =
+    "its change already stands on origin/main - closed by the lane (477 T115)";
+
+/// Each moot `closed` logged as one `move` line at `now`: the lines written.
+fn moots(common: &Path, closed: Vec<crate::moot::Closed>, now: &str) -> Vec<Value> {
+    let mut made = Vec::new();
+    for c in closed {
+        let fields = json!({"move": MOOT, "repair": c.id, "batch": c.batch, "carried": c.carried, "said": c.said});
+        if log::append(common, now, MOVE, &fields).is_ok() {
+            made.extend(log::read(common).pop());
+        }
+    }
+    made
+}
+
+/// The owed repairs of the lane under `common` whose changes `origin/main` already holds, closed moot and logged at `now` (477
+/// T115, `crate::moot::on_main`).
+fn on_main(common: &Path, now: &str) -> Vec<Value> {
+    let closed = crate::moot::on_main::held_by_main(common, ON_MAIN_REASON, now);
+    moots(common, closed, now)
+}
+
+/// Before `make builder-next` reads the queue (477 T115): the clone of `cwd`'s owed repairs that `origin/main` already holds closed,
+/// so it never names one - r329's builder found nothing to do. Nothing outside a repository.
+pub fn before_next(cwd: &Path) {
+    if let Ok(Some(common)) = crate::lane::common_dir(cwd) {
+        let _ = on_main(&common, &l7r_gate_core::record::repo::utc_now());
+    }
 }
 
 #[cfg(test)]
