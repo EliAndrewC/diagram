@@ -1,5 +1,4 @@
-//! `l7r-gate measure reads` - the bytes builders' tool calls return from named files, by day and window (472 T24); with `--rank`,
-//! every transcript's reads of every `.md` file ranked (477 T113, `reads/rank.rs`).
+//! `l7r-gate measure reads` - the bytes builders' tool calls return from named files, by day and window (472 T24).
 //!
 //! WHY: the analysis was copied three times as a scratch script (451 T499's `dev/measurements/2026-11-27/plan-reads/plan-reads.py`,
 //! 451 T536's `t536-builder-reads.py`, 472 T05's adaptation); a repeat analysis is a `measure` subcommand, never another copy.
@@ -154,26 +153,16 @@ fn text_of(c: &Value) -> String {
 /// The bytes of `text` that are the named files' text (the module's LINE-MATCHED).
 #[must_use]
 pub fn matched<S: BuildHasher>(text: &str, lines: &HashSet<String, S>, ask: &Ask) -> usize {
-    matched_by(text, |l| lines.contains(l), |h| ask.named(h))
-}
-
-/// [`matched`]'s rule over any set of known lines (`known`) and any test of a `==> ` header (`header`): `measure reads --rank`
-/// knows each file's lines by their hashes (477 T113).
-pub fn matched_by(
-    text: &str,
-    known: impl Fn(&str) -> bool,
-    header: impl Fn(&str) -> bool,
-) -> usize {
     let (mut total, mut prev) = (0, false);
     let mut segs = text.split('\n').peekable();
     while let Some(ln) = segs.next() {
         let body = PREFIX.replace(ln, "");
-        let ok = if ln.starts_with("==> ") && header(ln) {
+        let ok = if ln.starts_with("==> ") && ask.named(ln) {
             true
         } else if body.trim().chars().count() >= LONE {
-            known(body.as_ref()) || known(ln)
+            lines.contains(body.as_ref()) || lines.contains(ln)
         } else {
-            prev && (body.trim().is_empty() || known(body.as_ref()))
+            prev && (body.trim().is_empty() || lines.contains(body.as_ref()))
         };
         if ok {
             // a newline only where one follows: the last segment has none (472 T05's script counted one byte over; 472 T24 f131)
@@ -232,17 +221,14 @@ pub fn known_lines(root: &Path, ask: &Ask, since: &str) -> HashSet<String> {
 /// Every subagent transcript under the `-diagram*` projects of `projects`, one a file name, in path order.
 #[must_use]
 pub fn transcripts(projects: &Path) -> Vec<PathBuf> {
-    every_transcript(projects, |p| p.to_string_lossy().contains("/subagents/"))
-}
-
-/// Every transcript under the `-diagram*` projects of `projects` that `keep` keeps, one a file name, in path order.
-pub fn every_transcript(projects: &Path, keep: impl Fn(&Path) -> bool) -> Vec<PathBuf> {
-    fn walk(dir: &Path, keep: &dyn Fn(&Path) -> bool, out: &mut Vec<PathBuf>) {
+    fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
         for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
             let p = e.path();
             if p.is_dir() {
-                walk(&p, keep, out);
-            } else if p.extension().is_some_and(|x| x == "jsonl") && keep(&p) {
+                walk(&p, out);
+            } else if p.extension().is_some_and(|x| x == "jsonl")
+                && p.to_string_lossy().contains("/subagents/")
+            {
                 out.push(p);
             }
         }
@@ -250,7 +236,7 @@ pub fn every_transcript(projects: &Path, keep: impl Fn(&Path) -> bool) -> Vec<Pa
     let mut all = Vec::new();
     for e in std::fs::read_dir(projects).into_iter().flatten().flatten() {
         if e.file_name().to_string_lossy().starts_with("-diagram") {
-            walk(&e.path(), &keep, &mut all);
+            walk(&e.path(), &mut all);
         }
     }
     all.sort();
@@ -468,7 +454,7 @@ pub fn report(builders: &[Builder], ask: &Ask, known: usize, top: usize) -> Stri
     out
 }
 
-const USAGE: &str = "usage: l7r-gate measure reads --name REGEX [--name REGEX ...] --day YYYY-MM-DD[,YYYY-MM-DD...] [--also REGEX] [--before ISO] [--skip \"<feature> T<n>\" ...] [--root DIR] [--projects DIR] [--top N]\n   or: l7r-gate measure reads --rank --since ISO --until ISO [--over BYTES] [--top N] [--root DIR] [--projects DIR]\n";
+const USAGE: &str = "usage: l7r-gate measure reads --name REGEX [--name REGEX ...] --day YYYY-MM-DD[,YYYY-MM-DD...] [--also REGEX] [--before ISO] [--skip \"<feature> T<n>\" ...] [--root DIR] [--projects DIR] [--top N]\n";
 
 fn usage(why: &str) -> Reply {
     reply(
@@ -490,22 +476,11 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
         Spec::value("--root"),
         Spec::value("--projects"),
         Spec::value("--top"),
-        Spec::flag("--rank"),
-        Spec::value("--since"),
-        Spec::value("--until"),
-        Spec::value("--over"),
     ];
     let p = match parse(args, &specs) {
         Ok(p) => p,
         Err(why) => return usage(&why),
     };
-    let projects = p
-        .has("--projects")
-        .then(|| PathBuf::from(p.text("--projects", "")));
-    let projects = projects.unwrap_or_else(|| home.join(".claude/projects"));
-    if p.on("--rank") {
-        return rank::cli(&p, &projects, usage);
-    }
     let build =
         |s: &str| l7r_shared::regex::build(s).map_err(|e| format!("not a pattern: {s}: {e}"));
     let names: Result<Vec<Regex>, String> = p.all("--name").into_iter().map(build).collect();
@@ -538,6 +513,10 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
         days,
     };
     let lines = known_lines(Path::new(p.text("--root", ".")), &ask, &ask.days[0]);
+    let projects = p
+        .has("--projects")
+        .then(|| PathBuf::from(p.text("--projects", "")));
+    let projects = projects.unwrap_or_else(|| home.join(".claude/projects"));
     let mut builders: Vec<Builder> = transcripts(&projects)
         .iter()
         .filter_map(|t| builder(t, &ask, &lines))
@@ -545,8 +524,6 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
     builders.sort_by(|a, b| a.ts.cmp(&b.ts));
     reply(report(&builders, &ask, lines.len(), top), String::new(), 0)
 }
-
-pub mod rank;
 
 #[cfg(test)]
 mod tests;
