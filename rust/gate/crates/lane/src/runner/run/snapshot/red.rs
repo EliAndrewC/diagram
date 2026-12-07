@@ -120,7 +120,24 @@ pub(in crate::runner::run) fn placed(
     placed: &[(usize, Vec<String>)],
     why: &str,
 ) -> Result<Out, String> {
-    let mut out = Out::default();
+    placed_at(l, s, todo, &r.attempt, placed, why, false)
+}
+
+/// [`placed`] of a red read in `attempt` (a change asked ejected by hand: its ruling's trigger, 477 T146), `spent` the fix-up an
+/// earlier ejection of the same step already dropped.
+pub(in crate::runner::run) fn placed_at(
+    l: &Lane,
+    s: &Snap,
+    todo: &[&HandIn],
+    attempt: &str,
+    placed: &[(usize, Vec<String>)],
+    why: &str,
+    spent: bool,
+) -> Result<Out, String> {
+    let mut out = Out {
+        dropped: spent,
+        ..Out::default()
+    };
     for (i, units) in placed {
         let h = todo[*i];
         if out.gone.contains(&h.commit) {
@@ -133,7 +150,7 @@ pub(in crate::runner::run) fn placed(
         };
         // a fix-up an earlier ejection of this call dropped is not picked again by a later rebuild: its code-1 `fixed` line is written
         // only once `placed` returns (review f193)
-        let one = eject_twice(l, s, h, why, units, &r.attempt, record_red, out.dropped)?;
+        let one = eject_twice(l, s, h, why, units, attempt, record_red, out.dropped)?;
         out.gone.extend(one.gone);
         out.carried.extend(one.carried);
         // an ejection never ends the batch since 468 T175, T176: a revert that cannot be made holds its change out
@@ -176,14 +193,19 @@ fn eject_twice(
     clean(tree);
     let log_lines = log::read(l.common);
     let hand_ins = super::super::all_hand_ins(l.common);
-    let trips = tripwire::trips(
-        &log_lines,
-        &crate::repairs::read(l.common),
-        &hand_ins,
-        &h.feature,
-        &h.tasks,
-        s.id,
-    );
+    // a change asked ejected on the round arbiter's ruling (477 T146, [`ARBITER`]) carries a ruling out: it pins nothing, and asks none
+    let trips = if why == ARBITER {
+        Vec::new()
+    } else {
+        tripwire::trips(
+            &log_lines,
+            &crate::repairs::read(l.common),
+            &hand_ins,
+            &h.feature,
+            &h.tasks,
+            s.id,
+        )
+    };
     let subject = tripwire::subject(&h.feature, &trips);
     let feature = spec_of(tree, s.id, &h.feature)?;
     let ejection = Ejection {
@@ -202,6 +224,7 @@ fn eject_twice(
         repair: None,
     };
     let stamp = l7r_gate_core::record::repo::utc_now();
+    let cause = cause(why, units, attempt);
     let whose = format!("{feature} {} ({})", h.tasks.join(" "), short(&h.commit));
     let (revert, repair, with) = match eject(tree, &stamp, &ejection)? {
         Ejected::Reverted {
@@ -232,7 +255,7 @@ fn eject_twice(
         // candidate, nothing reverted there, and the rest runs again in this batch
         Ejected::Cannot { repair, stops } => {
             return held_out(l, s, vec![h.commit.clone()], spent, |named| {
-                format!("lane: batch {} (develop's snapshot {}) red in {} on {whose}, whose revert on staging cannot be made ({}) - filed as integrate repair {repair}; {named} held out of the candidate, left on develop, and the rest runs again: {attempt}", s.id, short(s.d), units.join(", "), stops.join("; "))
+                format!("lane: batch {} (develop's snapshot {}) {cause} on {whose}, whose revert on staging cannot be made ({}) - filed as integrate repair {repair}; {named} held out of the candidate, left on develop, and the rest runs again: {attempt}", s.id, short(s.d), stops.join("; "))
             });
         }
     };
@@ -251,7 +274,7 @@ fn eject_twice(
                 .chain(with_old(&with))
                 .collect();
             let mut out = held_out(l, s, held, spent, |named| {
-                format!("lane: batch {} (develop's snapshot {}) red in {} on {whose}, ejected from staging by the revert {} {repair}, whose revert on the candidate cannot be made ({why}); {named} held out of the candidate, and the rest runs again: {attempt}", s.id, short(s.d), units.join(", "), short(&revert))
+                format!("lane: batch {} (develop's snapshot {}) {cause} on {whose}, ejected from staging by the revert {} {repair}, whose revert on the candidate cannot be made ({why}); {named} held out of the candidate, and the rest runs again: {attempt}", s.id, short(s.d), short(&revert))
             })?;
             out.carried = carried(&with);
             return Ok(out);
@@ -265,7 +288,7 @@ fn eject_twice(
                 "staging": revert, "commits": commits}),
     )?;
     built_on_refused(l.common, tree, s.id, &h.commit)?;
-    let said = format!("lane: batch {} (develop's snapshot {}) red in {} - {whose} ejected by the revert {} on the candidate and {} on staging, {repair} - make builder-next hands it to a fresh builder; the rest runs again: {attempt}", s.id, short(s.d), units.join(", "), short(&on_candidate), short(&revert));
+    let said = format!("lane: batch {} (develop's snapshot {}) {cause} - {whose} ejected by the revert {} on the candidate and {} on staging, {repair} - make builder-next hands it to a fresh builder; the rest runs again: {attempt}", s.id, short(s.d), short(&on_candidate), short(&revert));
     l.append("owed", &json!({"batch": s.id, "line": said}))?;
     Ok(Out {
         gone,
@@ -273,6 +296,22 @@ fn eject_twice(
         dropped,
         ..Out::default()
     })
+}
+
+/// The `why` of a change asked ejected by hand on the round arbiter's ruling (477 T146, `asked`): its repair is the ruling's, as the
+/// tripwire's hold files one (`eject::file_ruled`), and it pins nothing (`tripwire::PINS`).
+pub(in crate::runner::run) const ARBITER: &str = "arbiter";
+
+/// What an ejection's line says brought it: `red in <units>`, or for [`ARBITER`] the ruling (`attempt` its trigger) and its words.
+fn cause(why: &str, units: &[String], attempt: &str) -> String {
+    if why == ARBITER {
+        format!(
+            "asked ejected on the round arbiter's ruling {attempt} ({})",
+            units.join(", ")
+        )
+    } else {
+        format!("red in {}", units.join(", "))
+    }
 }
 
 /// The changes of `with` reverted with the ejected one (their old commits).

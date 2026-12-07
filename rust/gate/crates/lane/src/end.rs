@@ -180,6 +180,7 @@ fn write(common: &Path, b: &log::Batch, reason: &str, trigger: &str) -> Result<S
 }
 
 pub(crate) mod carry;
+pub mod eject;
 
 #[cfg(test)]
 mod tests;

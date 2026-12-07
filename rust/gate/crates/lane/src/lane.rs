@@ -23,7 +23,7 @@ use crate::log::{self, HandInState, World};
 use crate::runner;
 use crate::wake;
 
-const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|release|end|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, scripts/statusline-segment)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|release|end|eject|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, scripts/statusline-segment)\n";
 
 /// `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 /// the process's environment (the runner's knobs).
@@ -87,6 +87,17 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         ["end"] => in_clone(&|c| {
             let (batch, reason) = (env("BATCH"), env("REASON"));
             crate::end::end(c, cwd, batch.as_deref(), reason.as_deref())
+        }),
+        // 477 T146: one change of an open batch asked ejected on the round arbiter's ruling, `make lane-eject BATCH= C= REASON=`
+        ["eject"] => in_clone(&|c| {
+            let (batch, change, reason) = (env("BATCH"), env("C"), env("REASON"));
+            crate::end::eject::eject(
+                c,
+                cwd,
+                batch.as_deref(),
+                change.as_deref(),
+                reason.as_deref(),
+            )
         }),
         // 464 T97: a repair whose change is already on origin/main answered moot, `make repair-moot R= REASON=` exporting both
         ["moot"] => in_clone(&|c| {

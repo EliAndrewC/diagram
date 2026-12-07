@@ -69,6 +69,7 @@ use serde_json::{json, Value};
 use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Attempt, Lane};
 
 mod alone;
+mod asked;
 mod filings;
 mod out;
 mod recheck;
@@ -414,6 +415,18 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             d: &d,
             tree: &tree,
         };
+        // A CHANGE ASKED EJECTED BY HAND (477 T146, [`asked`]): ejected before the gate, the candidate formed again without it
+        if let Some(out) = asked::eject(l, &s, &set)? {
+            if out.dropped {
+                review::dropped(l, id, fix.commit.as_deref())?;
+                fix.drop_off(l, id)?;
+            }
+            moved.extend(out.carried.iter().cloned());
+            todo.retain(|h| {
+                !out.gone.contains(&h.commit) && !out.gone.contains(&now_of(&moved, &h.commit))
+            });
+            continue;
+        }
         // THE TIER REVIEW (464 T09, [`review`]): owed holds the batch open before its gate; red is a red of the gate's kind
         let attempt = match review::ask(l, &s, &set, &fix, runs + 1)? {
             review::Ask::Owed => return Ok(()),

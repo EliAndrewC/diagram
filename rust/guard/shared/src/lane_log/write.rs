@@ -29,7 +29,7 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 468 T73 - the event list grows by the linted event
 // GUARD_EDIT_OK: feature 470 T39 - adding an operation, the restart event of a killed correctness tier's runner
 // GUARD_EDIT_OK: feature 470 T134 - adding two operations, the rebuild and rebuilt events of a runner's tools build
-pub const EVENTS: [&str; 41] = [
+pub const EVENTS: [&str; 42] = [
     "start",
     "stop",
     "batch",
@@ -121,6 +121,10 @@ pub const EVENTS: [&str; 41] = [
     "rebuild",
     // that build ended (470 T134): `pid`, `tier` as above, `seconds`, `moved` (the runner goes on as the new build), `ok`
     "rebuilt",
+    // GUARD_EDIT_OK: feature 477 T146 - a new operation, one change of an open batch asked ejected by hand on the arbiter's ruling
+    // one change of an open snapshot batch asked ejected on the round arbiter's ruling (477 T146, the lane's `end/eject.rs`, `make
+    // lane-eject`): `batch`, `change`, `reason`, `ruling`, `units` - the runner ejects it by a revert before its next run
+    "eject-asked",
 ];
 
 /// The repairs' file, in the lane's directory.

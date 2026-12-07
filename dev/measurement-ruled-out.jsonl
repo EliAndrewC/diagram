@@ -110,6 +110,7 @@
 {"target":"land-tooling","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"lane","reason":"a list or a state, not a figure"}
 {"target":"lane-end","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
+{"target":"lane-eject","reason":"its help line names no figure: it asks one change of an open lane batch ejected on the round arbiter's ruling, acting on the lane"}
 {"target":"lane-hold","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"lane-release","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"lane-start","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
