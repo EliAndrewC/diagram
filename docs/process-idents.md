@@ -105,6 +105,49 @@ form is no ident either, but one holding an `ident.json` is refused, since it wa
 - `retired`, once the ident is retired: `{date, replaced_by, why}`. `replaced_by` names the new ident, which must have a directory,
   or is `null` where the decision was dropped with no successor. A retired ident's triggers are no longer read.
 
+## The self-assessment checklist (plan D19)
+
+Spec FR-021, FR-022, FR-024, FR-025. The GM, 2026-12-07: a self-assessment's checklist has the reviewer "actually considering each
+of the things and then checking them off, rather than just being told to consider each of the things". So `self-assessment.md`
+is the form the reviewer answers on, not its brief:
+
+```markdown
+# <IDENT>: self-assessment
+<!-- PROCESS: <IDENT> -->
+
+- [ ] <the item, a thing to judge>
+  evidence: <what its MET needs: a figure, a quote or a command's output>
+  origin: <the incident, measurement or coverage ledger item that taught it>
+
+## What is wrong that no item covers?
+```
+
+- Each item opens `- [ ] ` at the start of a line; its fields are indented lines under it, `<key>: <value>`, a value running on
+  over the indented lines after it (a fenced block of a command's output among them). A heading or an unindented line ends it.
+- `evidence:` is required: `check process-idents` refuses an item of an ident's `self-assessment.md` that states none.
+- `origin:` names what taught the item (FR-025). An item naming none is a PRUNING CANDIDATE, listed by `make self-assessment-check`
+  and never refused.
+- The open question, `## What is wrong that no item covers?`, is the checklist's LAST heading, after every item (FR-024):
+  `check process-idents` refuses a checklist without it, or with a heading or an item after it. It is no item - it takes no
+  verdict, evidence or origin - and each answer written under it is a proposed new item.
+
+A filled copy (a run's record, plan D20) keeps each item's lines and adds, AFTER them, the answer:
+
+| `verdict:` | then |
+|---|---|
+| `MET` | `evidence:` - the figure, quote or output itself |
+| `NOT MET` | `short:` - what falls short |
+| `N/A` | `why:` - why the item does not apply |
+| `NEEDS-MEASUREMENT` | nothing more: the measurement is owed (FR-026) |
+
+The form's `evidence:` line ABOVE the verdict is what a MET needs; only an `evidence:` after the verdict answers it, so an item left
+with the requirement alone is no MET.
+
+`make self-assessment-check FILE=<the filled copy>` (`l7r-gate check process-self-assessment`) checks a reply's completeness, never
+its judgment (FR-022): it fails an item with no verdict, with two, or with any word outside the four ("considered" is no verdict),
+a MET with no evidence after it, a NOT MET with no short and an N/A with no why; it passes a complete reply whatever its verdicts,
+NEEDS-MEASUREMENT included. The lines under the open question are not read.
+
 ## The checker and what is owed
 
 `l7r-gate check process-idents [ROOT]` runs in `make quick` and in the push's table. It refuses:

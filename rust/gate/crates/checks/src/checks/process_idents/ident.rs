@@ -111,6 +111,17 @@ fn files(name: &str, dir: &Path, problems: &mut Vec<String>) {
             Ok(_) => {}
         }
     }
+    // the self-assessment checklist's form (479 T08, plan D19): each item's evidence, the open question last
+    if let Ok(text) = std::fs::read_to_string(dir.join("self-assessment.md")) {
+        for (line, says) in crate::checks::process_self_assessment::form(&text) {
+            let at = if line == 0 {
+                String::new()
+            } else {
+                format!(":{line}")
+            };
+            problems.push(format!("{}self-assessment.md{at}: {says}", place(name)));
+        }
+    }
     let mut present: Vec<String> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()
