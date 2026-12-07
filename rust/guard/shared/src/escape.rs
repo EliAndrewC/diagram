@@ -1,4 +1,4 @@
-//! PROCESS: GUARD_ESCAPE_STATES_REASON
+//! PROCESS: `GUARD_ESCAPE_STATES_REASON`
 //!
 //! The escape rule (`scripts/hooks/lib/hm_escape.py`, features 169 and 170): a guard is escaped by its token used AS an escape - a
 //! trailing `# TOKEN: why`, a bare word, a `TOKEN="why"` prefix - never by a mention in a heredoc, a quoted string, a search

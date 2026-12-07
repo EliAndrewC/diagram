@@ -1,4 +1,4 @@
-//! PROCESS: AGENT_SHARED_PROMPT_IN_FILE, AGENT_WAVE_THROUGH_WORKFLOW
+//! PROCESS: `AGENT_SHARED_PROMPT_IN_FILE`, `AGENT_WAVE_THROUGH_WORKFLOW`
 //!
 //! `agent-prefix-hooks` (feature 383 amendment 6, FR-034; ported from the shell of the same name and `lib/hm_agent_prefix.py`, feature 449 T042): A LARGE
 //! BLOCK AN AGENT PROMPT REPEATS FROM AN EARLIER DISPATCH OF ITS TYPE IS REFUSED, WHEREVER IT SITS. Only a subagent's system prompt - its agent file - is

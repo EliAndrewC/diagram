@@ -1,4 +1,4 @@
-//! PROCESS: TARGET_TIME_RATCHETED
+//! PROCESS: `TARGET_TIME_RATCHETED`
 //!
 //! Runtime ratchets: a target that gets slower fails, instead of getting slower quietly (feature 171; feature 449 T75, from `ratchet.py`).
 //!

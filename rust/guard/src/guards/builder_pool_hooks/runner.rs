@@ -1,4 +1,4 @@
-//! PROCESS: LANE_STOPPED_BY_COMMAND
+//! PROCESS: `LANE_STOPPED_BY_COMMAND`
 //!
 //! THE LANE'S RUNNER IS STOPPED BY ITS OWN COMMAND (464 T89): at 01:27Z on 2026-11-30 the session ran `kill 1387051`, the lane's
 //! runner, and its `make land` gate ran on in the lane's tree, which the next runner reset under. A TERM to the runner now ends its

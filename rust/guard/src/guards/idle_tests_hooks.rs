@@ -1,4 +1,4 @@
-//! PROCESS: IDLE_SESSION_RUNS_TESTS
+//! PROCESS: `IDLE_SESSION_RUNS_TESTS`
 //!
 //! `idle-tests-hooks` (feature 136; ported from `scripts/hooks/idle-tests-hooks.sh`, feature 449 T014): AN IDLE SESSION RUNS THE
 //! EXPENSIVE TESTS IN THE BACKGROUND. A Stop arms a detached timer; a prompt disarms it, aborts a run in progress (D9) and says the

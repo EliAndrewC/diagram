@@ -1,4 +1,4 @@
-//! PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP
+//! PROCESS: `WAKEUP_ONLY_FOR_LIVE_LOOP`
 //!
 //! `wakeup-hooks` (feature 263; ported from the shell of the same name, feature 449 T038): A TIMED WAKEUP CANNOT OUTLIVE ITS PURPOSE (the GM,
 //! 2026-09-26: *"It needs to be literally impossible for them to do the wrong thing."*). A `ScheduleWakeup` outside a live `/loop` is refused; a turn
