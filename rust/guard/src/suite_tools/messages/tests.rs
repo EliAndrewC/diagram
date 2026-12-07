@@ -794,9 +794,10 @@ fn two_bundles_written_back_to_back_each_keep_their_own_units() {
             .stdout
             .split_whitespace()
             .find(|w| w.ends_with("/MANIFEST.md"))
-            .unwrap_or_else(|| panic!("no path named: {}", said.stdout))
+            .unwrap_or_default()
             .to_owned();
-        assert!(path.starts_with(&root), "{path}");
+        let out = &said.stdout;
+        assert!(path.starts_with(&root), "{out}");
         path
     };
     let (b1, b2) = (

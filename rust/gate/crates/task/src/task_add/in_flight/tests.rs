@@ -49,39 +49,14 @@ fn a_live_filing_s_text_is_set_aside_named_and_put_back() {
     )
     .unwrap();
     // a folded note (477 T26): out of the tree, named, and put back under its box, wherever the box now stands
-    let three = tree.join("specs/996-w");
+    let w = tree.join("specs/996-w");
     put(
         &tree,
         "specs/996-w/tasks.md",
         "- [ ] T03 three\n      research: rendering\n      folded in: a quote\n- [ ] T04 four\n",
     );
-    mark(
-        &tree,
-        &three,
-        "T03",
-        "      folded in: a quote\n",
-        "",
-        "T03",
-    )
-    .unwrap();
-    // a mark whose text is in no file, and one whose spec directory holds neither file: nothing set aside
-    mark(&tree, &one, "T09", "- [ ] T09 gone\n", "### T09 gone\n", "").unwrap();
-    mark(
-        &tree,
-        &tree.join("specs/997-z"),
-        "T07",
-        "- [ ] T07\n",
-        "### T07\n",
-        "",
-    )
-    .unwrap();
-    let marks = tree.join(".git").join(DIR);
-    std::fs::write(
-        marks.join("stale.json"),
-        r#"{"pid": 4000000000, "spec": "specs/999-x"}"#,
-    )
-    .unwrap();
-    std::fs::write(marks.join("unread.json"), "not json").unwrap();
+    mark(&tree, &w, "T03", "      folded in: a quote\n", "", "T03").unwrap();
+    let marks = strays(&tree, &one);
     let out = left_out(&tree).unwrap();
     let said = out.said();
     let named = said.contains("left out of the hand-in: 999-x T02's box in specs/999-x/tasks.md and its section in specs/999-x/plan.md");
@@ -141,4 +116,27 @@ fn outside_git_nothing_is_set_aside() {
     let dir = scratch("task-in-flight-no-git");
     let out = left_out(dir.path()).expect("no lock to wait for");
     assert_eq!(out.said(), "");
+}
+
+/// Beside the live marks: a mark whose text is in no file, one whose spec directory holds neither file (nothing set aside), a stale
+/// mark and an unreadable one. Answers the marks' directory.
+fn strays(tree: &Path, one: &Path) -> std::path::PathBuf {
+    mark(tree, one, "T09", "- [ ] T09 gone\n", "### T09 gone\n", "").unwrap();
+    mark(
+        tree,
+        &tree.join("specs/997-z"),
+        "T07",
+        "- [ ] T07\n",
+        "### T07\n",
+        "",
+    )
+    .unwrap();
+    let marks = tree.join(".git").join(DIR);
+    std::fs::write(
+        marks.join("stale.json"),
+        r#"{"pid": 4000000000, "spec": "specs/999-x"}"#,
+    )
+    .unwrap();
+    std::fs::write(marks.join("unread.json"), "not json").unwrap();
+    marks
 }

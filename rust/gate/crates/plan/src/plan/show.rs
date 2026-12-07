@@ -216,6 +216,16 @@ fn ids(words: &str) -> Vec<String> {
         .collect()
 }
 
+/// 477 T26: the findings `make task-add FOLD_INTO=` wrote under `task`'s box in `open` (its tasks.md), the task's work too.
+fn folded_notes(out: &mut String, open: &str, task: &str) {
+    for note in super::folded::notes(open, task) {
+        _ = writeln!(
+            out,
+            "{task}: folded in under its box, build it with the task: {note}"
+        );
+    }
+}
+
 /// The output for `words` (`<task[,task]>`, a bare number read as its id, a decision's id as itself) of the feature at `dir`.
 pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     let feature = dir.file_name().unwrap_or_default().to_string_lossy();
@@ -279,13 +289,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                 );
             }
         }
-        // 477 T26: the findings `make task-add FOLD_INTO=` wrote under its box, the task's work too
-        for note in super::folded::notes(&open, task) {
-            _ = writeln!(
-                out,
-                "{task}: folded in under its box, build it with the task: {note}"
-            );
-        }
+        folded_notes(&mut out, &open, task);
     }
     if cite {
         let mut missing: Vec<String> = Vec::new();

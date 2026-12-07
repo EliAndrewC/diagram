@@ -9,7 +9,7 @@
 //! a released pool tree's note committed and filed onto `staging` (464 T147).
 //!
 //! REFUSED, NOTHING WRITTEN, ONLY where T<n> is no open box of the feature (the task line), or where the words cannot be a note: a
-//! FOLD_INTO= that is no task id, or one given beside `SECTION=` or `RESEARCH=physical`, which a note has no place for.
+//! `FOLD_INTO`= that is no task id, or one given beside `SECTION=` or `RESEARCH=physical`, which a note has no place for.
 
 use std::fmt::Write as _;
 use std::path::Path;
