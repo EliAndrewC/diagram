@@ -20,11 +20,14 @@ finding and no verdict.
 
 ## Why
 
-gm-assistant's money skill has a "Pottery" question (`.claude/skills/money/questions.md` on gm-assistant `main`) and asks what a teapot
-cost at three grades, how many lidded pieces a potter threw in a day, and what a kiln district's wholesale price was against the shop
-price. The canon has nothing on pottery; the ledger's unskilled day is 12.5 sen and its skilled day 17-34 sen (the issue's "Canon beside
-it"). The record holds kiln works and the kiln villages (0192), Imado ware's late-Edo potter households (0138, 0171) and the day wages a
-price is to stand beside (0250, 0275), but no price for a teapot, no potter's daily output and no wholesale-to-retail ratio.
+The issue is one question from gm-assistant's money skill (its first answer in `.claude/skills/money/questions.md`, "Pottery", on
+gm-assistant `main`): what a teapot cost at three grades, how many lidded pieces a potter threw in a day, and what a kiln district's
+wholesale price was against the shop price. The canon has nothing on pottery; the ledger's unskilled day is 12.5 sen and its skilled day
+17-34 sen (the issue's "Canon beside it"). The record holds the climbing kiln and who worked it (0192: Seto ware named for Seto, medieval
+Tokoname's kiln sites numbering over a thousand, about fifty households making Imado ware at the end of the Edo period), the same Imado
+households (0138, beside Kyoto's kiln houses at Awataguchi; 0171, at Imado and Hashiba, roof tiles among their ware) and the day wages a
+price is to stand beside (0250, 0275); none of those pages gives a price for a pot, a potter's pieces a day or a wholesale-to-retail
+ratio.
 
 This feature records only the history. What a teapot costs in Rokugan stays with the money skill and the GM.
 
@@ -52,11 +55,12 @@ open, Japan first, then China:
    SILENT). A figure for a neighboring good (a rice bowl, other small ware), place or century is not an answer to the figure asked: that
    figure is SILENT, the nearest named, and a neighbor's figure never lifts a teapot's verdict.
 2. Each price stands beside the same place and period's day wage, as the issue asks (diagram 0250, 0275), and says where the wage comes
-   from; a wage of another place or decade is named as that.
+   from. EXCEPTION (this spec's, for `spec-fidelity` to rule on): where no wage of that place and period is found, the nearest wage stands
+   beside it, named as of another place or decade, and the missing wage is listed under what is still open.
 3. What the record already holds is named by file, not repeated. The search, `grep -lIiE
    'teapot|kyusu|急須|土瓶|dobin|yixing|宜興|紫砂|pottery|potter|陶器|焼物|瀬戸物|setomono|茶碗|rice bowl' research/questions/*.html`, run
-   2026-12-06, returns: 0192 (kiln works; Seto and Tokoname as kiln villages), 0138 and 0171 (Imado ware, about fifty producing households
-   at the end of the Edo period), 0183 (a pointer to 0192) - held; and 0047, 0058, 0196, 0237, 0333 (excavated pottery), 0280 (Yixing as
+   2026-12-06, returns: 0192 (the climbing kiln; Seto ware, Tokoname's kiln sites, Imado's fifty households), 0138 (Imado's households,
+   Kyoto's Awataguchi kiln houses), 0171 (Imado's households, tiles among their ware), 0183 (a pointer to 0192) - held; and 0047, 0058, 0196, 0237, 0333 (excavated pottery), 0280 (Yixing as
    the source of lime) and 0331 (a URL host named "teapot") - false hits. The wage questions 0250 and 0275 are read for the wages.
 4. Japan comes first, then China, as the issue orders.
 5. The canon beside it (none on pottery; the unskilled day 12.5 sen, the skilled day 17-34 sen) is quoted beside the history, never altered
@@ -85,8 +89,8 @@ The issue states none of these; each is this spec's choice, for `spec-fidelity` 
 - **FR-005**: A nearest figure is not an answer: each verdict is one of the four; a figure the record holds only a nearest for is SILENT, the
   nearest and the leads not tried named under "what is still open".
 - **FR-006**: Findings state the history as found. No fragment says what a teapot costs in Rokugan.
-- **FR-007**: Each price stands beside the same place and period's day wage where one is found, the wage's source said; two sources that
-  disagree are both given; a figure from one source only says so.
+- **FR-007**: Each price stands beside the same place and period's day wage, the wage's source said (where none is found, acceptance
+  scenario 2's exception); two sources that disagree are both given; a figure from one source only says so.
 
 ## Success Criteria
 
