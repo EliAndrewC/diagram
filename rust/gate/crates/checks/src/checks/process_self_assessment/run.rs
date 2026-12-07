@@ -22,6 +22,8 @@ use super::{read, reply, QUESTION};
 use crate::checks::process_coverage::ledger::ident_form;
 use crate::checks::process_idents::DIR;
 
+pub mod dispute;
+
 /// Which agent a bundle is for (FR-026).
 #[derive(Clone, Copy)]
 pub enum Role {
@@ -506,6 +508,10 @@ pub(super) fn close(root: &Path, ident: &str, date: Option<&str>) -> Result<Stri
         Some(_) => {}
     }
     unchanged_since_record(root, ident, &run)?;
+    // 479 T10: a close writes findings.jsonl whole, so once a dispute has begun on it its rounds would be lost
+    if dispute::begun(&run) {
+        return Err(format!("{}/findings.jsonl holds a dispute's rounds - its findings stand as closed; start another run to close again", run.rel));
+    }
     let author = complete(&run, "author.md")?;
     let assessor = complete(&run, "assessor.md")?;
     let back = returned(&run);

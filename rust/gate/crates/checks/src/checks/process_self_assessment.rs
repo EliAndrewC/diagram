@@ -230,6 +230,9 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     {
         return run::cli(args);
     }
+    if args.first().is_some_and(|a| a == "--dispute") {
+        return run::dispute::cli(args);
+    }
     let [file] = args else {
         return Outcome::usage(
             "usage: l7r-gate check process-self-assessment <a filled self-assessment.md>\n",

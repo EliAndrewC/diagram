@@ -23,6 +23,8 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+# the real `make arbiter-ask` and `make arbiter-ruled` a dispute's end-to-end test runs, the gate stood in for by the arbiter's own command line (479 T10)
+l7r_gate_arbiter = { path = "../arbiter" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_owed = { path = "../owed", features = ["testkit"] }

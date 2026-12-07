@@ -767,6 +767,7 @@ name = "l7r_gate_checks"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
+ "l7r_gate_arbiter",
  "l7r_gate_claims",
  "l7r_gate_core",
  "l7r_gate_downloads",

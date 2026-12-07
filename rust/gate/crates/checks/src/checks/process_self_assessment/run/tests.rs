@@ -720,3 +720,31 @@ fn a_record_the_bundle_cannot_commit_is_taken_back_and_refused() {
         ""
     );
 }
+
+/// 479 T10: once an answer to a finding is recorded, a second close would write the rounds away - it is refused.
+#[test]
+fn close_is_refused_once_a_dispute_has_begun() {
+    let root = assessed("psa-disputed");
+    put(
+        &root,
+        &format!("{RUN}/assessor.md"),
+        &filled(
+            "MET\n  evidence: 5 of 6, figures.md",
+            "NOT MET\n  short: 14 minutes, figures.md",
+            "",
+        ),
+    );
+    close(&root, "SOME_RULE", None).unwrap();
+    super::dispute::answer(
+        &root,
+        "SOME_RULE",
+        None,
+        "ten minutes",
+        "author",
+        "MET",
+        "9 minutes",
+    )
+    .unwrap();
+    let again = close(&root, "SOME_RULE", None).unwrap_err();
+    has(&again, "findings.jsonl holds a dispute's rounds");
+}

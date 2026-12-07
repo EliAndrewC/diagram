@@ -14,7 +14,7 @@
 FREE_TEXT = UNITS WITH KEYS KEY CLASS KIND SUBJECT REASON GROWTH_REASON SPREAD NOTE WHY WORDS TITLE MSG FINDING OLD NEW RESULT \
 	FIXED_BY OUTCOME SOUGHT SOURCE STATUS WRITE LINE Q Q_JA Q_ZH Q_KO QUESTION TERMS K MARK URL REVIEW APPROVED REREAD \
 	ARBITER_OK PREFLIGHT_OK REF_WHY SET_DOWN_OK HOLD_OK MISSING_OK COVER_OK NOT_OWED_OK PLAN_REVIEW_OK KEY_CAP_OK WRITE_CAP_OK \
-	CHECK_ORDER_OK URLS MATCH NONE SHARD EXTRA IMAGES DIRS LAND SUITES PERF_LATER_OK DEFER_FORM_OK QUICK_OK BY OVER NAME ALSO
+	CHECK_ORDER_OK URLS MATCH NONE SHARD EXTRA IMAGES DIRS LAND SUITES PERF_LATER_OK DEFER_FORM_OK QUICK_OK BY OVER NAME ALSO ITEM
 $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),$(eval override $(v) := $$(value $(v)))$(eval export $(v))))
 
 .PHONY: rust-changed lint-changed hooks-changed closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim speckit-todo audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-audit hooks-test guard-messages citations fragment-move \
@@ -1193,6 +1193,12 @@ self-assessment-bundle: ## [project] a self-assessment run's bundle for one agen
 self-assessment-close: ## [project] close a self-assessment run (479 T09, plan D20): author.md and assessor.md compared item by item, each verdict they differ on and each answer to the open question (a proposed item) a line of its findings.jsonl; refused while the assessor leaves an item NEEDS-MEASUREMENT, naming the measurer's next bundle   IDENT=<the ident> [DATE=<run>]
 	@test -n "$(IDENT)" || { echo "usage: make self-assessment-close IDENT=<the ident> [DATE=<run>]" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-self-assessment --close "$(IDENT)" "$$(git rev-parse --show-toplevel)" $(if $(DATE),--date "$(DATE)",)
+
+self-assessment-dispute: export SA_ITEM = $(ITEM)
+self-assessment-dispute: export SA_WHY = $(WHY)
+self-assessment-dispute: ## [project] an author-assessor dispute over a closed run's finding (479 T10, plan D21): with BY=author|assessor VERDICT= WHY= one side's answer, in turn (the author first each round), a line of findings.jsonl, both verdicts agreeing settling it; with no BY= where it stands, and past 2 rounds (a GUESS) still apart the round arbiter asked through make arbiter-ask with the item, both verdicts, each round and the run's figures - run again once ruled, its ruling recorded (continue the assessor's verdict stands, accept the author's) and the run going on from it   IDENT=<the ident> ITEM="<the item's words>" [DATE=<run>] [BY=author|assessor VERDICT="<verdict>" WHY="<what backs it>"]
+	@test -n "$(IDENT)" -a -n "$$SA_ITEM" || { echo 'usage: make self-assessment-dispute IDENT=<the ident> ITEM="<the item'"'"'s words>" [DATE=<run>] [BY=author|assessor VERDICT="<verdict>" WHY="<what backs it>"]' >&2; exit 2; }
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-self-assessment --dispute "$(IDENT)" "$$(git rev-parse --show-toplevel)" --item "$$SA_ITEM" $(if $(DATE),--date "$(DATE)",) $(if $(BY),--by "$(BY)" --verdict "$(VERDICT)" --why "$$SA_WHY",)
 
 record-owed: ## [project] every record check this delta owes (intro-check, record-format, source-reader, quote-check, source-applicability, translation-check, entry-drift), with the command that answers each   [Q=0412] [UNANSWERED=1] [BETWEEN="<a> <b>"]
 ##  Q=<NNNN>        only that question's units

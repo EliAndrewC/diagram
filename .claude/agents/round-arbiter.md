@@ -74,6 +74,11 @@ previously coming to me"*), so two more kinds of trigger reach you:
   stands as its verdict on the spec or plan as it reads now, as on a review's round (feature 409). A plan question whose subject
   names a task (`ask:451-T79-third-plan-round`, a round's `#T79`) is that task's: your accept records its section's blocks and its
   task verdict, and every other changed block stays owed its own review (feature 451 T92).
+- a SELF-ASSESSMENT DISPUTE (`ask:sa-<IDENT>-<date>-<n>`, from `make self-assessment-dispute`; feature 479 T10, FR-027): an
+  author and the `process-assessor` still apart on one checklist item past their round cap. Judge on the run's figures alone
+  (the evidence files: `figures.md`, the two copies, `findings.jsonl`'s rounds). `continue`: the assessor's verdict stands;
+  `accept`: the author's stands, the finding waived; `process-fault`: the item or its evidence requirement is at fault, no
+  verdict stands. Your ruling is recorded into the run's `findings.jsonl` and the run goes on from it.
 - a CALL-COUNT INCREASE (`ask:<NNN>-calls-<commit>`, from `make arbiter-ask` as the push's refusal names it; feature 427 T03):
   a feature's `-end` snapshot makes more Python calls than its `-start` - over 5% in a stage on a seed, or 2% in the total - or
   the pair could not be compared (taken on different interpreter or library versions, or a `-start` with no counts). The

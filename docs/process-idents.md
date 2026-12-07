@@ -219,6 +219,22 @@ written in order by different hands, and the assessor's bundle's record of `auth
    either copy fails `make self-assessment-check`, or the assessor leaves an item NEEDS-MEASUREMENT: those items
    go back to the measurer, whose next bundle (step 2) holds them alone, and the assessor rules again on the figures added.
 
+5. A DISPUTE (479 T10; spec FR-027, SC-020; plan D21): the author may answer a `differs` finding and the assessor rule again,
+   `make self-assessment-dispute IDENT= ITEM="<the item's words>" BY=author|assessor VERDICT= WHY=`, in turn - the author first,
+   then the assessor, one round - each a line `{"kind": "answer", "item", "by", "round", "verdict", "why"}` of `findings.jsonl`;
+   the two verdicts agreeing settles it. Past 2 rounds (`DISPUTE_CAP`, a GUESS) still apart, the same command with no `BY=` asks
+   the `round-arbiter` through `make arbiter-ask` (subject `sa-<IDENT>-<date>-<n>`, `n` the item's place among the differences),
+   the item, both verdicts and each round in the question and the run's `figures.md`, copies and `findings.jsonl` its evidence,
+   and records `{"kind": "asked", "item", "round", "trigger"}`; run again once the arbiter has ruled, it records `{"kind":
+   "ruled", "item", "trigger", "ruling", "stands", "why", "what"}` - `continue` the assessor's verdict stands, `accept` the
+   author's, `process-fault` none - and the item takes no answer after the ask. A close is refused once a dispute has begun (it
+   writes `findings.jsonl` whole).
+
+The agents (479 T10, plan D18): `process-measurer` (Sonnet at medium, a GUESS) is dispatched on the measurer's bundle and writes
+`figures.md`, each figure with its method, judging nothing; `process-assessor` (Opus at high, a GUESS) on the assessor's, writes
+`assessor.md` on those figures alone, never measuring, and rules a dispute's rounds. The audit entry is
+`dev/audits/process-self-assessment-agents.md`.
+
 The bundle and the close read the latest run, or `DATE=`; a bundle is written under `l7r-self-assessment/<IDENT>-<date>-<role>/`
 of the git common directory, or `OUT=`. Under the open question, each list item or paragraph is one answer; an answer reading
 `none` or `nothing` proposes no item.
