@@ -191,3 +191,64 @@ fn a_record_row_answered_only_at_develop_s_content_ends_the_batch_naming_no_hand
         .iter()
         .all(|x| x["event"] != "eject" && x[crate::wake::STOPPED] != true));
 }
+
+/// The record gate's row of `owed` unit(s), `m` of them answered only at `develop`'s content (`owed`'s `at_develop::said`).
+fn record_row(owed: usize, m: usize) -> String {
+    format!(
+        "  entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: {owed} unit(s) owed | {}: {STALE} ({m} unit(s)) - the answer stands for content this tree does not hold | (+7 more line(s)) | RECORD_CHECKS_OK=\"<why>\" every unit.\n",
+        l7r_gate_core::record::units::AT_DEVELOP
+    )
+}
+
+/// The owed line of a batch whose first pass refused on `rows`, the stale page in its batch's older words.
+fn owed_on(tag: &str, rows: &str) -> String {
+    let w = world(tag);
+    w.staged();
+    w.filing(STALE, "<ol><li>the batch's older words</li></ol>\n");
+    let text = format!(
+        "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n{rows}"
+    );
+    w.filing(PART, &text);
+    w.on_develop("T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let owed = w.owed();
+    assert_eq!(owed.len(), 1, "{owed:?}");
+    assert!(w
+        .lane()
+        .iter()
+        .all(|x| x["event"] != "eject" && x[crate::wake::STOPPED] != true));
+    owed[0].clone()
+}
+
+/// The tier review of lane-283 (477 T138; finding f359 on 51345e5a15): 3 units owed, 1 answered at `develop`'s content - the other 2
+/// are owed anywhere, so the batch ends with the session's stop, naming the one answered at develop beside the rest.
+#[test]
+fn a_record_row_owing_more_units_than_develop_answered_keeps_the_session_s_stop_naming_both() {
+    let owed = owed_on("lane-unowned-at-develop-part", &record_row(3, 1));
+    assert!(!owed.contains("nothing is the session's to do"), "{owed}");
+    assert!(owed.contains("make file-staged"), "{owed}");
+    assert!(
+        owed.contains(&format!(
+            "1 of the record gate's 3 owed unit(s) answered only at develop's content ({STALE}), the other 2 owed at any content"
+        )),
+        "{owed}"
+    );
+}
+
+/// The same finding's other case: every owed unit answered at `develop`'s content, but another refusal row stands beside it - the
+/// session's stop, naming the record units answered at develop.
+#[test]
+fn a_record_row_answered_at_develop_beside_another_row_keeps_the_session_s_stop() {
+    let rows = format!("{}{}", ROW.split_once('\n').unwrap().1, record_row(1, 1));
+    let owed = owed_on("lane-unowned-at-develop-beside", &rows);
+    assert!(!owed.contains("nothing is the session's to do"), "{owed}");
+    assert!(owed.contains("make file-staged"), "{owed}");
+    assert!(owed.contains(PART), "{owed}");
+    assert!(
+        owed.contains(&format!(
+            "1 of the record gate's 1 owed unit(s) answered only at develop's content ({STALE})"
+        )),
+        "{owed}"
+    );
+}

@@ -23,6 +23,9 @@
 //! `develop` beside `l7r_gate_core::record::units::AT_DEVELOP` (`owed`'s `record/owed/at_develop.rs`), so its row names files and the
 //! batch ends here; the `owed` line says the answer stands at develop's content and names no hand step - lane-280 (2026-12-07)
 //! stopped the runner on such a row at attempts 1-5, and the round arbiter's ruling `ask:lane-280-stale-originals` ended it by hand.
+//! Only where that row is the refusal's one row and every unit it owes is answered at develop (477 T138, the tier review of lane-283's
+//! finding f359): a unit unanswered anywhere, or another row, is still the session's, so the batch ends with the session's line,
+//! naming how many of the record gate's owed units develop answered beside the rest.
 //!
 //! STOPS AS BEFORE (the algorithmically easier route: what clears them is not known to move `develop`): a row naming no file (a
 //! lock, an owed round, a row its cut left pathless, as lane-63's), an `origin` batch, a bisection's prefix - the stop line naming
@@ -202,8 +205,10 @@ pub(super) fn read(
         return Ok(Attempt::Unowned(None));
     }
     // A RECORD CHECK ANSWERED ONLY AT DEVELOP'S CONTENT (477 T127, the module's doc): no run of this snapshot can pass, and develop's
-    // next snapshot carries what was answered - nothing for the session to fix or file
-    if whole.iter().any(|t| t.contains(AT_DEVELOP)) {
+    // next snapshot carries what was answered - nothing for the session to fix or file; only where it is the one row and every unit
+    // it owes is so (477 T138)
+    let elsewhere = at_develop(&whole);
+    if whole.len() == 1 && elsewhere.is_some_and(|(m, owed)| m == owed) {
         return Ok(Attempt::Unowned(Some(format!(
             "lane: batch {id} (develop's snapshot {}) ended - nothing landed, nothing ejected: make land's first pass refused at attempt {n} on record checks answered only at develop's content, not the snapshot's ({}) - the answer stands for content this batch does not carry, so no run of it can pass; its changes re-form on develop's next snapshot, which carries that content, and nothing is the session's to do (477 T127, as the round arbiter ruled ask:lane-280-stale-originals): {at}",
             short(&d),
@@ -221,11 +226,54 @@ pub(super) fn read(
     } else {
         format!(", or as the row says: `{}`", named.join("`, `"))
     };
+    let part = elsewhere.map_or(String::new(), |(m, owed)| {
+        let rest = owed.saturating_sub(m);
+        let other = if rest == 0 {
+            String::new()
+        } else {
+            format!(", the other {rest} owed at any content")
+        };
+        let mut there: Vec<String> = Vec::new();
+        for p in whole
+            .iter()
+            .filter(|t| t.contains(AT_DEVELOP))
+            .flat_map(|t| paths(tree, t))
+        {
+            if !there.contains(&p) {
+                there.push(p);
+            }
+        }
+        format!(" - {m} of the record gate's {owed} owed unit(s) answered only at develop's content ({}){other}", there.join(", "))
+    });
     Ok(Attempt::Unowned(Some(format!(
-        "lane: batch {id} (develop's snapshot {}) ended - nothing landed, nothing ejected: make land's first pass refused at attempt {n} on a row naming no change of the batch ({}) - {owners} - the session fixes it in its clone and files it (`make file-staged MSG=\"<subject>\"`){cmds}; the batch's changes re-form on develop's next snapshot: {at}",
+        "lane: batch {id} (develop's snapshot {}) ended - nothing landed, nothing ejected: make land's first pass refused at attempt {n} on a row naming no change of the batch ({}) - {owners}{part} - the session fixes it in its clone and files it (`make file-staged MSG=\"<subject>\"`){cmds}; the batch's changes re-form on develop's next snapshot: {at}",
         short(&d),
         rows.join("; ")
     ))))
+}
+
+/// The record gate's units in `rows` (477 T138): those answered only at `develop`'s content (`owed`'s `at_develop::said`, its
+/// `(<m> unit(s))`) and those owed (`record-owed`'s first line, `<n> unit(s) owed`, or its `<left> still unanswered`), summed over
+/// the rows naming [`AT_DEVELOP`]; none where no row does. A row whose count cannot be read owes `m + 1`, never read as all answered.
+fn at_develop(rows: &[&str]) -> Option<(usize, usize)> {
+    let count = |t: &str, end: &str| -> Option<usize> {
+        let before = &t[..t.find(end)?];
+        let digits = before.len() - before.trim_end_matches(|c: char| c.is_ascii_digit()).len();
+        before[before.len() - digits..].parse().ok()
+    };
+    let mut sum: Option<(usize, usize)> = None;
+    for t in rows.iter().filter(|t| t.contains(AT_DEVELOP)) {
+        let said = &t[t.find(AT_DEVELOP).unwrap_or_default()..];
+        let m = count(said, " unit(s))").unwrap_or_default();
+        let owed = t.find("record-owed: ").and_then(|i| {
+            let head = &t[i..];
+            let head = &head[..head.find(['|', '\n']).unwrap_or(head.len())];
+            count(head, " still unanswered").or_else(|| count(head, " unit(s) owed"))
+        });
+        let (sm, so) = sum.unwrap_or_default();
+        sum = Some((sm + m, so + owed.unwrap_or(m + 1)));
+    }
+    sum
 }
 
 /// The end of a batch the same files refused again (the module's doc): its `landed` line alone, nothing landed.
