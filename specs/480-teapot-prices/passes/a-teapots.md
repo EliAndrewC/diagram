@@ -1,8 +1,5 @@
 # 480 pass A: teapots, plain to fine (EliAndrewC/diagram#25)
 
-NOTE TO DISPATCHER: this pass's contract is read-only in every repository, so this report was NOT written to
-specs/480-teapot-prices/passes/a-teapots.md. Save this text there yourself.
-
 Wages used below:
 - "Mitsui day": Edo's day laborer in the Mitsui books, 0.88-0.91 monme in 1842 (0250, 0337), and 1.18 monme on
   average over 1860-67 (0250). At the record's 1842 rate of about 105 mon to the monme (0277), 1842's figure is
@@ -100,7 +97,7 @@ Both read by `pdftotext` on a direct download. The vol. 18 columns were checked 
     unit price '50', that is 0.5 monme, 251.5 monme in all." And: "Takashimaya bought nearly 3,500 kyusu of six
     kinds, at unit prices from 0.3 to 0.65 monme."
 - Vol. 18, 【史料12②】: the detail of an Edo tonya's settlement, from Mikiya Buhei to the maker Matsumoto
-  Matashiro and the shipper Takita Yataro, dated 3月16日. I found no year for it; the paper's neighbouring bills
+  Matashiro and the shipper Takita Yataro, dated 3月16日. I found no year for it; the paper's neighboring bills
   run 1855-1875. Verbatim lines:
   - 「一廿一匁六分　三合急須五拾四入五　八〇」
   - 「一拾弐匁九分六り三合急須五拾四入三　八〇」
@@ -160,7 +157,7 @@ Archive key rinseishi-booklet-9-kashimo; URL https://rinseishi.tokugawa.or.jp/pd
   That makes 0.094 tael.
 - Reading:
   - These are official assessed prices for Beijing, not shop prices.
-  - A 砂銚 is a clay pot for boiling water or tea, a neighbour of the dobin, not a Yixing teapot. At about 10 cash
+  - A 砂銚 is a clay pot for boiling water or tea, a neighbor of the dobin, not a Yixing teapot. At about 10 cash
     it was 0.14 of a laborer's day.
 
 ### C2. Yixing, about 1640: Zhou Gaoqi, 陽羨茗壺系 (EXTRACT ONLY)
@@ -207,7 +204,7 @@ https://zh.wikisource.org/wiki/%E9%99%B6%E5%BA%B5%E5%A4%A2%E6%86%B6/%E5%8D%B702 
 - **Edo town-shop prices, May 1842, for 1-sho dobin from named districts (J1):**
   - 152 mon (Seto), 116 (Soma) and 186 (Kyoto ware, the dearest listed).
   - About 1.2-2 Edo laborer-days by the Mitsui wage, or 0.4-0.6 of a tobi's 300 mon.
-  - Neighbours: a Seto tea bowl at 8 mon; a good Hizen chazuke bowl at 2.25 monme.
+  - Neighbors: a Seto tea bowl at 8 mon; a good Hizen chazuke bowl at 2.25 monme.
 - **A Tokoname kyusu at a village dealer near the kiln, Otsukawa, 1843 (J2):**
   - Sold for 26 mon, about 0.2-0.27 of a day; bought from the maker at 19.2 mon.
   - The dealer's price was 1.35 times his cost (35.4% markup), and the same held for sake bottles.
@@ -216,7 +213,7 @@ https://zh.wikisource.org/wiki/%E9%99%B6%E5%BA%B5%E5%A4%A2%E6%86%B6/%E5%8D%B702 
   - 0.08 monme for a plain 3-go pot, up to 0.65 for better fire-colored ones.
   - Roughly 0.07-0.55 of an Edo laborer's day of the 1860s.
   - No Edo retail price of the same years sits beside them.
-- **Small-ware neighbours, each beside its own wage:**
+- **Small-ware neighbors, each beside its own wage:**
   - Kashimo (Mino), 1768: tenmoku bowls at 5.6 mon against a 60 mon day (J4).
   - Beijing, 1736: a clay boiling pot at 0.013 tael and a fine tea bowl at 0.027, against a laborer's 0.094 (C1).
 - **Named-master Yixing, late Ming (C2, C3, from extracts):** 5-6 and 10-20 jin (taels, by my reading) apiece.
