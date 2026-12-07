@@ -598,3 +598,57 @@ fn an_item_with_no_ending_semicolon_is_read_to_its_end() {
     assert_eq!(at("= \"a;\" // ;\n 7"), 14);
     assert_eq!(at("= ( 1; 2"), 8);
 }
+
+/// 477 T126: a marker written mid-line, after a comment's sentence, is no citation (`cite.rs` counts one only opening its comment
+/// line); the refusal names its line and says to move it to a line of its own, in the comment's own form - a marker that would cite
+/// nothing even there (a placeholder) is not named.
+#[test]
+fn a_mid_line_marker_is_named_with_the_line_of_its_own_to_write() {
+    let root = repo("pi-midline");
+    put(
+        &root,
+        "rust/gate/crates/x/src/a.rs",
+        &format!(
+            "/// why half an hour.\n/// read 2026-12-07. {}\npub const FROZEN_S: f64 = 30.0 * 60.0;\n",
+            mark("", "GUESS").trim_start()
+        ),
+    );
+    refused(&root, "rust/gate/crates/x/src/a.rs:3: the setting FROZEN_S (30.0 * 60.0) cites no process decision - its PROCESS: on line 2 stands mid-line, and a marker counts only opening its comment line: move it to a line of its own, `/// PROCESS: GUESS`");
+    put(
+        &root,
+        "rust/gate/crates/x/src/a.rs",
+        &format!(
+            "pub const CAP: usize = 4; // four. {}\n",
+            mark("", "NONE").trim_start()
+        ),
+    );
+    refused(&root, "a.rs:1: the setting CAP (4) cites no process decision - its PROCESS: on line 1 stands mid-line, and a marker counts only opening its comment line: move it to a line of its own, `// PROCESS: NONE`");
+    put(
+        &root,
+        "rust/gate/crates/x/src/a.rs",
+        "pub const CAP: usize = 4;\n",
+    );
+    put(
+        &root,
+        "scripts/a.sh",
+        &format!(
+            "# slots. {}\nexport SLOTS=2\n",
+            mark("", "GUESS").trim_start()
+        ),
+    );
+    refused(&root, "scripts/a.sh:2: the setting SLOTS (2) cites no process decision - its PROCESS: on line 1 stands mid-line, and a marker counts only opening its comment line: move it to a line of its own, `# PROCESS: GUESS`");
+    put(
+        &root,
+        "scripts/a.sh",
+        &format!(
+            "# slots. {}\nexport SLOTS=2\n",
+            mark("", "<IDENT>").trim_start()
+        ),
+    );
+    let out = run(&root, &[]);
+    assert!(!out.stderr.contains("mid-line"), "{}", out.stderr);
+    refused(
+        &root,
+        "scripts/a.sh:2: the setting SLOTS (2) cites no process decision - write PROCESS: <IDENT>",
+    );
+}

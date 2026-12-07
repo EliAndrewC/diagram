@@ -82,6 +82,8 @@ pub(super) struct Setting {
     /// Its numeric literals' texts, in reading order.
     pub literals: Vec<String>,
     pub cited: bool,
+    /// Uncited, a marker standing mid-line in its comments: its line and the line of its own that would cite (477 T126).
+    pub stray: Option<(usize, String)>,
 }
 
 impl Setting {
@@ -96,6 +98,27 @@ type Key = (String, String, String);
 /// Whether `lines` hold a citation in the comment form of a file at `like`.
 fn cites(like: &str, lines: &[&str]) -> bool {
     !cite::of(like, &lines.join("\n")).is_empty()
+}
+
+/// The first marker among `lines` (each with its line's number) standing mid-line, after a comment's words, which `cite.rs` counts
+/// only opening its comment line (477 T126: three settings of `promotion.rs` wrote it so and were refused with no word why): its
+/// line and that marker on a line of its own in its comment's form, where it would cite there.
+fn stray(like: &str, lines: &[(usize, &str)]) -> Option<(usize, String)> {
+    lines.iter().find_map(|&(at, line)| {
+        let mark = line.find("PROCESS:")?;
+        let opener = if like.ends_with(".rs") {
+            let open = line[..mark].find("//")?;
+            let next = line[open + 2..]
+                .chars()
+                .next()
+                .filter(|c| *c == '/' || *c == '!');
+            format!("//{}", next.map(String::from).unwrap_or_default())
+        } else {
+            "#".to_owned()
+        };
+        let own = format!("{opener} {}", line[mark..].trim_end());
+        cites(like, &[&own]).then_some((at, own))
+    })
 }
 
 /// Whether the char at `at` continues an identifier or a number.
@@ -329,6 +352,10 @@ fn constants(
         let prefix = qual
             .rsplit_once('.')
             .map_or(String::new(), |(p, _)| format!("{p}."));
+        let span: Vec<(usize, &str)> = (top..last.min(lines.len()))
+            .map(|i| (i + 1, lines[i]))
+            .collect();
+        let cited = cites("x.rs", &span.iter().map(|s| s.1).collect::<Vec<_>>());
         out.push(Setting {
             file: path.to_owned(),
             line: first,
@@ -336,7 +363,8 @@ fn constants(
             kind: "rust",
             init,
             literals: found,
-            cited: cites("x.rs", &lines[top..last.min(lines.len())]),
+            cited,
+            stray: if cited { None } else { stray("x.rs", &span) },
         });
     }
 }
@@ -356,6 +384,12 @@ fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
             .map(|p| lines[p])
             .filter(|l| l.trim_start().starts_with('#'));
         let cited = cites("x.sh", &[above.unwrap_or_default(), line]);
+        let span: Vec<(usize, &str)> = above
+            .map(|a| (n, a))
+            .into_iter()
+            .chain([(n + 1, *line)])
+            .collect();
+        let marked = if cited { None } else { stray("x.sh", &span) };
         let mut found = Vec::new();
         if let Ok(Some(m)) = knob.captures(line) {
             found.push(("knob", m[1].to_owned(), m[2].to_owned()));
@@ -368,6 +402,7 @@ fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
                 if let Some(&at) = defaults.get(&(name.clone(), value.clone())) {
                     let had: &mut Setting = &mut out[at];
                     had.cited |= cited;
+                    had.stray = had.stray.take().or_else(|| marked.clone());
                     continue;
                 }
                 defaults.insert((name.clone(), value.clone()), out.len());
@@ -380,6 +415,7 @@ fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
                 init: value.clone(),
                 literals: vec![value],
                 cited,
+                stray: marked.clone(),
             });
         }
     }
@@ -520,8 +556,12 @@ pub(super) fn judge(root: &Path, found: &[Setting], problems: &mut Vec<String>) 
         .enumerate()
         .filter(|(n, s)| !s.cited && !ok.contains(n))
     {
+        let fix = s.stray.as_ref().map_or_else(
+            || format!("write {FORMS} in its doc comment or the comment beside it (docs/process-idents.md, plan D13)"),
+            |(at, own)| format!("its PROCESS: on line {at} stands mid-line, and a marker counts only opening its comment line: move it to a line of its own, `{own}`"),
+        );
         problems.push(format!(
-            "{}:{}: the setting {} ({}) cites no process decision - write {FORMS} in its doc comment or the comment beside it (docs/process-idents.md, plan D13)",
+            "{}:{}: the setting {} ({}) cites no process decision - {fix}",
             s.file, s.line, s.name, s.init
         ));
     }

@@ -269,7 +269,8 @@ fn lacks(p: &Pool, sha: &str, code: Vec<String>) -> Option<Vec<String>> {
 /// 2026-12-07): a file `staging` has grown since the commit - the append-only `research/source-attempts.jsonl` every `make
 /// check-bundle` writes - differs from the commit's snapshot forever, and refused every handout from ~17:05Z. So a path whose
 /// change from the commit's parent only ADDS lines, each of them a line of `staging`'s copy, is held; a removed or replaced line,
-/// a commit with no parent, or a path `staging` lacks still counts. PROCESS: GUESS - lines compared as a set, not in order.
+/// a commit with no parent, or a path `staging` lacks still counts.
+/// PROCESS: GUESS - lines compared as a set, not in order.
 fn holds_change(p: &Pool, sha: &str, path: &str) -> bool {
     let from = format!("{sha}^");
     let (diffed, change) = git(
