@@ -68,6 +68,7 @@ pub(in super::super) fn class(path: &str) -> &'static str {
         "record-log"
     } else if REGISTRY.contains(&path)
         || path.starts_with("docs/guards/")
+        || path.starts_with("rust/guard/guide/")
         || name == "CLAUDE.md"
         || path == "docs/process-decisions.md"
         || path.starts_with("dev/audits/")

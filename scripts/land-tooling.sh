@@ -40,7 +40,7 @@ trap lt_record EXIT
 # remove that hook that blocks you") failed the worktree's checks with its rows left behind.
 # GUARD_EDIT_OK: 468 T07 - AN IGNORE FILE IS TOOLING: it changes no tracked file, so it cannot break the engine or a gate; the cargo
 # cache's ignore line (2026-11-28) was refused as not tooling and waited for a normal push.
-tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.claude/workflows/*|CLAUDE.md|*/CLAUDE.md|Makefile|.claude/settings.json|docs/make-targets.html|dev/review-ledger.md|docs/guards/*|docs/research-doctrine.md|.gitignore|*/.gitignore) return 0 ;; *) return 1 ;; esac; }
+tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.claude/workflows/*|CLAUDE.md|*/CLAUDE.md|Makefile|.claude/settings.json|docs/make-targets.html|dev/review-ledger.md|docs/guards/*|rust/guard/guide/*|docs/research-doctrine.md|.gitignore|*/.gitignore) return 0 ;; *) return 1 ;; esac; }
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
 # THE PATHS ARE THE LAYOUT RESOLVER'S (feature 463 T071, plan D2 and step 4's unit S0; `l7r-gate layout <name>`, asked in the tree):
@@ -121,7 +121,7 @@ if grep -qx 'Makefile' <<< "$(printf '%s\n' "$@")"; then
   fi
 fi
 for f in "$@"; do
-  tooling "$f" || die "$f is not tooling (scripts/, tests/, .claude/agents/, .claude/skills/, .claude/workflows/, a CLAUDE.md, the Makefile, .claude/settings.json, docs/make-targets.html, docs/guards/*, docs/research-doctrine.md, a .gitignore) - it lands with its feature"
+  tooling "$f" || die "$f is not tooling (scripts/, tests/, .claude/agents/, .claude/skills/, .claude/workflows/, a CLAUDE.md, the Makefile, .claude/settings.json, docs/make-targets.html, docs/guards/*, rust/guard/guide/*, docs/research-doctrine.md, a .gitignore) - it lands with its feature"
 done
 [ "$SRC" != HEAD ] || git -C "$ROOT" diff --quiet HEAD -- "$@" || die "uncommitted changes in FILES - commit them first; only committed work lands"
 # GUARD_EDIT_OK: feature 385 T53 (the round arbiter's fix on hour:385-approach-checklist@19) - OWED LEDGER ROWS ARE REFUSED FIRST: the

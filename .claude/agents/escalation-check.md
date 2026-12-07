@@ -167,7 +167,7 @@ A promise nothing enforces is forgotten at the next compaction; a task filed for
 promise exactly ONE of four rulings:
 
 1. **ALREADY ENFORCED** - a guard, gate or command already holds the session to it. Name it: its file, and the rule in it. You
-   must FIND it (`docs/guards/CLAUDE.md`, `rust/guard/CLAUDE.md`'s guard list, `grep` under `rust/guard/src/guards/`, the Makefile):
+   must FIND it (`docs/guards/CLAUDE.md`, `rust/guard/guide/03-guards.md`'s guard list, `grep` under `rust/guard/src/guards/`, the Makefile):
    a guard you remember but did not open is not a ruling.
 2. **EXTEND** - a named guard already reads the moment the promise is about and would hold it with a small addition (a new
    pattern, one more case). Name the guard file and say the addition in one line.
