@@ -463,7 +463,7 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
     if args.len() != 1 || title.is_empty() {
         return reply(
             String::new(),
-            "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [REGRESSES=<commit or task>]\n"
+            "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [REGRESSES=<commit or task>] [FILES=\"<paths>\"]\n"
                 .to_owned(),
             2,
         );
@@ -558,6 +558,7 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
                 _ => said,
             };
             drop(tree);
+            let ended = fold::told(&root, &d, &filing.tid, title, env, ended);
             closed(&d, &filing.tid, paused(&root, &d, &filing.tid, ended))
         }
         Err((err, why)) => raised("task-add", String::new(), &err, &why),
@@ -837,6 +838,7 @@ fn file<'a>(
 }
 
 pub mod carried;
+mod fold;
 mod held;
 pub mod in_flight;
 mod quick;
