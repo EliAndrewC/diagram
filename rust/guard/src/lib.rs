@@ -9,7 +9,7 @@ pub use l7r_shared as shared;
 pub use l7r_shared::protocol;
 pub mod suite_tools;
 
-use protocol::{run, Event, Guard, Reply};
+use protocol::{run, Answer, Event, Guard, Reply};
 
 /// The guards, in their fixed order (plan D2): each moves here from its shell in its own task (T006-T049).
 #[must_use]
@@ -141,7 +141,14 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
         // the Stop's background idle check (451 T183): exit 2 wakes an idle session with the block on stderr, anything else is silent
         Some("--idle-check") => {
             let input = serde_json::from_str(stdin).unwrap_or_default();
-            guards::set_down_hooks::idle_check_with(&input, &guards::finished_run_hooks::idle_procs()).map_or_else(|| say(String::new(), 0), |t| say(t, 2))
+            // GUARD_EDIT_OK: 477 T129 - its block is kept in a suite's corpus under the guard it speaks for, as a hook's answer is
+            guards::set_down_hooks::idle_check_with(&input, &guards::finished_run_hooks::idle_procs()).map_or_else(
+                || say(String::new(), 0),
+                |t| {
+                    protocol::keep_said(guards::set_down_hooks::GUARD.name, "Stop", &Answer::Refuse(t.clone()));
+                    say(t, 2)
+                },
+            )
         }
         // the status probe (451 T193): each builder of an open task working or stalled, by the idle check's own reading
         Some("--builder-status") => {
@@ -250,7 +257,13 @@ mod tests {
         std::fs::write(lib.join("writer-alive.sh"), "exit 0\n").unwrap();
         crate::shared::env::set("L7R_GUARD_TREE", d.join("tree"));
         let idle = serde_json::json!({"transcript_path": d.join("tr.jsonl"), "background_tasks": [], "session_id": "tr"});
+        // its block is kept in a suite's corpus under set-down-hooks, as a hook's answer is (477 T129)
+        crate::shared::env::set("L7R_MESSAGE_CORPUS", d.join("m"));
         let said = cli(&args(&["--idle-check"]), &idle.to_string(), &g);
+        crate::shared::env::unset("L7R_MESSAGE_CORPUS");
+        let kept = std::fs::read_to_string(d.join("m/messages.jsonl")).unwrap_or_default();
+        let line = serde_json::json!({"guard": "set-down-hooks", "event": "Stop", "kind": "refuse", "text": said.stderr});
+        assert_eq!(kept, format!("{line}\n"));
         // the status probe reads the list that Stop kept (451 T193)
         let status = cli(
             &args(&["--builder-status", &d.join("tr.jsonl").to_string_lossy()]),

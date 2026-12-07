@@ -858,6 +858,10 @@ pub(crate) fn verdict(
     let unread = picked.as_ref().err().map_or_else(String::new, |e| {
         format!("the scheduling policy's pick could not be read: {e}; ")
     });
+    // GUARD_EDIT_OK: 477 T129 - message-check's 4 FAILs: each next named with its start command, a set-down alone where none can
+    // start; the pick's reason and the history tags left out, which change nothing the reader does
+    let num = number(feature);
+    let start = format!("make task-start F={num}");
     let next = match picked.ok().flatten() {
         Some(p) => {
             let of = if p.feature == feature {
@@ -866,26 +870,26 @@ pub(crate) fn verdict(
                 format!(" of {}", p.feature)
             };
             let short: String = p.title.chars().take(80).collect();
-            let tasks = p.tasks.join(",");
-            format!(
-                "{tasks} {short}{of} - the scheduling policy's pick, {}: make task-start F={} T={tasks}",
-                p.why, p.key
-            )
+            let (tasks, key) = (p.tasks.join(","), p.key);
+            Some(format!(
+                "{tasks} {short}{of}: make task-start F={key} T={tasks}"
+            ))
         }
         // the first task that can start (451 T102), a wait's read error counted as none, a parked stage's never (449 T244)
         None => free
             .iter()
             .filter(|(_, t)| crate::parked::held_task(root, &git_dir, t).is_none())
             .find(|(id, t)| !waits(root, feature, &boxes, (id, t), &mut lands).unwrap_or(false))
-            .map_or_else(
-                || "none can start yet: each waits on a day or a landing, 451 T102".to_owned(),
-                |(id, t)| format!("{id} {}", t.chars().take(80).collect::<String>()),
-            ),
+            .map(|(id, t)| format!("{id} {t:.80}: {start} T={id}")),
     };
+    let set_down = format!("make set-down F={num} WHY=\"<why it stops here>\"");
+    let ask = next.map_or_else(
+        || format!("{unread}none can start yet, each waiting on a day or a landing - set it down: {set_down}"),
+        |n| format!("start the next ({unread}{n}), or set it down: {set_down}"),
+    );
+    let n = boxes.len();
     Ok(Some(format!(
-        "BLOCKED: feature {feature} has {} open task(s) and nothing is running - start the next ({unread}{next}), or set it down: make set-down F={} WHY=\"<why it stops here>\" (feature 385 T70)",
-        boxes.len(),
-        number(feature)
+        "BLOCKED: feature {feature} has {n} open task(s) and nothing is running - {ask}"
     )))
 }
 

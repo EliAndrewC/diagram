@@ -176,7 +176,7 @@ fn a_task_a_ruling_holds_by_name_is_never_the_idle_check_s_next() {
     write("- [ ] T150 [perf] the first piece\n- [ ] T154 the fifth piece\n- [ ] T158 the last piece\n- [ ] T171 the ways-out count\n");
     let text = said(&c, &tr).unwrap();
     assert!(
-        text.contains("start the next (T171 the ways-out count)"),
+        text.contains("start the next (T171 the ways-out count: make task-start F=385 T=T171)"),
         "{text}"
     );
     assert!(text.contains("4 open task(s)"), "{text}");

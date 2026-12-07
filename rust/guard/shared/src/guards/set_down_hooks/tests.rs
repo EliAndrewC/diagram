@@ -98,7 +98,7 @@ fn an_open_task_with_nothing_running_is_refused_naming_the_next_step() {
     let (_dir, c, tr) = world("refuse", "no");
     let text = said(&c, &tr).unwrap();
     assert!(text.contains("feature 385-x has 2 open task(s)"));
-    assert!(text.contains("(T02 the next thing)"));
+    assert!(text.contains("(T02 the next thing: make task-start F=385 T=T02)"));
     assert!(text.contains("make set-down F=385 WHY="));
 }
 
@@ -476,7 +476,8 @@ fn the_stop_names_an_open_performance_task_before_any_other() {
     )
     .unwrap();
     let text = said(&c, &tr).unwrap();
-    assert!(text.contains("(T03 [perf] the faster gate - the scheduling policy's pick, class perf first, then feature 385 (share): make task-start F=385 T=T03)"), "{text}");
+    let named = text.contains("[perf] the faster gate: make task-start F=385 T=T03)");
+    assert!(named, "{text}");
     assert!(!text.contains("T02 the next thing"), "{text}");
     // PERF=1's checklist marks T02, the first in the list
     std::fs::write(
@@ -501,7 +502,8 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
     let git = common(&c);
     let text = said(&c, &tr).unwrap();
     assert!(text.contains("feature 385-x has 2 open task(s)"), "{text}");
-    assert!(text.contains("(T04 [perf] split the suite of 386-y - the scheduling policy's pick, class perf first, then feature 386 (share): make task-start F=386 T=T04)"), "{text}");
+    let named = text.contains("split the suite of 386-y: make task-start F=386 T=T04)");
+    assert!(named, "{text}");
     assert_eq!(
         next(&c, "385-x"),
         Some(open("386-y", "T04", "[perf] split the suite"))
@@ -531,7 +533,9 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
     )
     .unwrap();
     assert_eq!(next(&c, "385-x"), None);
-    assert!(said(&c, &tr).unwrap().contains("(T02 the next thing)"));
+    assert!(said(&c, &tr)
+        .unwrap()
+        .contains("the next thing: make task-start F=385 T=T02)"));
     // ...but the feature being started counts whatever was set down (its start resets it)
     assert_eq!(
         next(&c, "386-y"),
@@ -625,7 +629,8 @@ fn the_policy_pick_s_read_errors_are_errors_the_stop_says() {
     let ok = text.contains("start the next (the scheduling policy's pick could not be read: ");
     assert!(ok, "{text}");
     assert!(text.contains("plan.md: "), "{text}");
-    assert!(text.contains("; T02 [perf] x)"), "{text}");
+    let named = text.contains("; T02 [perf] x: make task-start F=385 T=T02)");
+    assert!(named, "{text}");
     std::fs::remove_file(c.join("specs/385-x/plan.md")).unwrap();
     std::fs::write(c.join("specs/385-x/tasks.md"), [0xff_u8]).unwrap();
     assert!(pick().is_err());
@@ -750,14 +755,15 @@ fn nothing_running_names_the_first_task_that_can_start() {
     )
     .unwrap();
     let text = said(&c, &tr).unwrap();
-    assert!(text.contains("start the next (T03 later)"), "{text}");
+    let named = text.contains("(T03 later: make task-start F=385 T=T03)");
+    assert!(named, "{text}");
     std::fs::write(
         c.join("specs/385-x/tasks.md"),
         "- [ ] T02 (waits: T03 lands) the third's follow-up\n- [ ] T03 (waits: T02 lands) the second's follow-up\n",
     )
     .unwrap();
     let text = said(&c, &tr).unwrap();
-    let none = text.contains("2 open task(s) and nothing is running - start the next (none can start yet: each waits on a day or a landing, 451 T102)");
+    let none = text.contains("2 open task(s) and nothing is running - none can start yet, each waiting on a day or a landing - set it down: make set-down F=385 WHY=");
     assert!(none, "{text}");
 }
 
@@ -777,7 +783,7 @@ fn a_parked_stage_s_task_is_never_the_next_and_only_those_left_name_the_ruling()
     )
     .unwrap();
     let text = said(&c, &tr).unwrap();
-    let ok1 = text.contains("start the next (T04 the port switch)");
+    let ok1 = text.contains("start the next (T04 the port switch: make task-start F=385 T=T04)");
     assert!(ok1, "{text}");
     std::fs::write(c.join("specs/385-x/tasks.md"), tasks("")).unwrap();
     let text = said(&c, &tr).unwrap();
@@ -881,14 +887,16 @@ fn a_task_an_open_gm_question_names_is_never_the_next() {
     };
     std::fs::write(c.join("specs/385-x/gm-review.jsonl"), queue("kept")).unwrap();
     let text = said(&c, &tr).unwrap();
-    let fifth = text.contains("start the next (T05 five)");
+    let fifth = text.contains("start the next (T05 five: make task-start F=385 T=T05)");
     assert!(fifth, "{text}");
     std::fs::write(c.join("specs/385-x/gm-review.jsonl"), queue("owed")).unwrap();
-    let still = said(&c, &tr).unwrap().contains("start the next (T05 five)");
+    let still = said(&c, &tr)
+        .unwrap()
+        .contains("(T05 five: make task-start F=385 T=T05)");
     assert!(still);
     std::fs::write(c.join("specs/385-x/gm-review.jsonl"), queue("answered")).unwrap();
     let text = said(&c, &tr).unwrap();
-    let fourth = text.contains("start the next (T04 on the GM's answer)");
+    let fourth = text.contains("(T04 on the GM's answer: make task-start F=385 T=T04)");
     assert!(fourth, "{text}");
 }
 
@@ -898,7 +906,7 @@ mod repeats;
 mod stalls;
 
 /// 461 T104 (US6, FR-011): the Stop's start-the-next asks the scheduling policy's one reader - a process bugfix (`[bugfix]`) is named
-/// first as performance work is, with the policy's why.
+/// first as performance work is, with its start command.
 #[test]
 fn the_stop_names_the_scheduling_policy_s_class_pick_a_bugfix_too() {
     let (_dir, c, tr) = world("sched-bugfix", "no");
@@ -908,7 +916,8 @@ fn the_stop_names_the_scheduling_policy_s_class_pick_a_bugfix_too() {
     )
     .unwrap();
     let text = said(&c, &tr).unwrap();
-    assert!(text.contains("start the next (T03 [bugfix] the wrong count - the scheduling policy's pick, class bugfix first"), "{text}");
+    let named = text.contains("start the next (T03 [bugfix] the wrong count: ");
+    assert!(named, "{text}");
     assert!(text.contains("make task-start F=385 T=T03)"), "{text}");
 }
 
