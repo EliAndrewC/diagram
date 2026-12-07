@@ -19,7 +19,9 @@
 //!   PUSHED AT ONCE, as gated. A prefix INSIDE A SPAN (between an ejected commit and its revert, on `staging` or the candidate) is
 //!   gated alone (`make done`) with that revert applied uncommitted, and never pushed; so is a prefix holding no change not yet
 //!   landed. The first red prefix's last commit is the failing change: ejected as above; a merge that took main is ONE `integrate`
-//!   entry `why` `main`; a commit the tier cannot eject (an earlier ejection, a revert) owes its line and ends the batch. A copy a
+//!   entry `why` `main`; a commit the tier cannot eject (an earlier ejection, a revert) owes its line and ends the batch. Where the
+//!   first change's prefix is red, `origin/main` is gated alone first (477 T30, [`base_red`]): red there, the red is the base's, one
+//!   `integrate` entry `why` `main` and nothing blamed. A copy a
 //!   hold-out picked onto the candidate is read as the change it was picked from (468 T170, `out::origin_of`).
 //! - A PUSH THAT FAILS TWICE is ONE `integrate` entry `why` `push` and the batch's end - with no `eject` line: under the staged setting
 //!   an `eject` line reads a change reverted, and nothing was.
@@ -566,6 +568,13 @@ pub(in crate::runner::run) fn bisect(
             &fixed,
         )
     })?;
+    // A RED THE BASE BRINGS (477 T30): the first change's prefix red, the base the search took for green is asked alone first
+    if found == 0 {
+        if let Some(end) = base_red(l, s, todo, r, runs, &fixed)? {
+            out.end = Some(end);
+            return Ok(out);
+        }
+    }
     let bad = &chain[found];
     if is_merge(s.tree, bad) {
         out.end = Some(main_red(l, s, todo, bad, r)?);
@@ -581,6 +590,41 @@ pub(in crate::runner::run) fn bisect(
     out.end = one.end;
     out.dropped = one.dropped;
     Ok(out)
+}
+
+/// A RED THE BASE BRINGS (477 T30): a bisection whose first change's prefix is red rests on its empty prefix, `origin/main`, being
+/// green, which no run showed. That base gated alone (`make done`, never pushed, the fix-up not riding it: it is the batch's), its
+/// `run` line `k` 0; red there, the red is the base's - ONE `integrate` entry `why` `main` keyed `main-<that tip>` (the red merge's
+/// form, so a later batch's is mooted as its duplicate and a green run holding the tip answers it) and the batch's end line saying
+/// so, nothing ejected or blamed; none where the base is green, and the first change is the red as before. WHY: lane-253
+/// (2026-12-07 00:05:26Z) ended on d543530b01, 477 T20, "which it cannot eject (... a flaky red?)", landing nothing in 24.4 minutes,
+/// while the red was 477 T22's (dd2ebaec16), on main by the direct route and in no change of the batch; an ejectable first change
+/// would have been reverted for it.
+fn base_red(
+    l: &Lane,
+    s: &Snap,
+    todo: &[&HandIn],
+    r: &Redden,
+    runs: &mut usize,
+    fixed: &[String],
+) -> Result<Option<String>, String> {
+    let main = git(s.tree, &["rev-parse", "origin/main"])
+        .1
+        .trim()
+        .to_owned();
+    // a bringing that does not end reads as no base red (none is expected: `main` is the tip `brought` checks out)
+    let green = brought(l, s.id, &main, None, runs)?
+        .map(|tree| gate(l, s.id, &tree, todo, &[], &main, (0, *runs), fixed))
+        .transpose()?;
+    if green != Some(false) {
+        return Ok(None);
+    }
+    let what = format!(
+        "red in {}, and origin/main {} alone is red in it: the red is the base's, no change of the batch blamed or ejected",
+        r.units.join(", "),
+        short(&main)
+    );
+    main_repair(l, s, todo, &main, r, &what).map(Some)
 }
 
 /// A prefix gated alone (`make done`), each span's revert applied uncommitted, nothing pushed: its `run` line, with its red units,
@@ -675,6 +719,24 @@ fn main_red(
     merge: &str,
     r: &Redden,
 ) -> Result<String, String> {
+    let what = format!(
+        "turns red at {}, the merge that took main, in {}",
+        short(merge),
+        r.units.join(", ")
+    );
+    main_repair(l, s, todo, merge, r, &what)
+}
+
+/// The ONE `integrate` entry `why` `main` keyed `main-<at>` - a red merge's ([`main_red`]) or a red base's ([`base_red`]) - its
+/// builder started at `lane-dispatch=runner`, and the batch's end line, `what` the red said after the snapshot.
+fn main_repair(
+    l: &Lane,
+    s: &Snap,
+    todo: &[&HandIn],
+    merge: &str,
+    r: &Redden,
+    what: &str,
+) -> Result<String, String> {
     let first = todo.first().map_or("", |h| h.feature.as_str());
     let entry = crate::repairs::Entry {
         feature: spec_of(s.tree, s.id, first)?,
@@ -690,10 +752,10 @@ fn main_red(
     let repair = crate::repairs::file(l.common, &now, &entry)?;
     // 468 T141: the same red as an earlier red merge's repair still open - this one mooted; the batch's end line owes nothing
     if let Some(first) = crate::moot::duplicate::same_red(l.common, &repair, &now)? {
-        return Ok(format!("lane: batch {} (develop's snapshot {}) turns red at {}, the merge that took main, in {} - the same red as open repair {first}: repair {repair} {}; the batch ends with what landed: {}", s.id, short(s.d), short(merge), r.units.join(", "), crate::moot::duplicate::SAID, r.attempt));
+        return Ok(format!("lane: batch {} (develop's snapshot {}) {what} - the same red as open repair {first}: repair {repair} {}; the batch ends with what landed: {}", s.id, short(s.d), crate::moot::duplicate::SAID, r.attempt));
     }
     let said = |how: &str| {
-        format!("lane: batch {} (develop's snapshot {}) turns red at {}, the merge that took main, in {} - filed as integrate repair {repair}{how}; the batch ends with what landed: {}", s.id, short(s.d), short(merge), r.units.join(", "), r.attempt)
+        format!("lane: batch {} (develop's snapshot {}) {what} - filed as integrate repair {repair}{how}; the batch ends with what landed: {}", s.id, short(s.d), r.attempt)
     };
     // at the session's dispatch the end line alone is its line, as before the knob
     if !l7r_shared::tiers::runner_dispatches(l.common) {

@@ -17,7 +17,8 @@
 //! `staging`, a merge that stops in conflict (its paths named), or past the tries. A conflict in a feature's `tasks.md` is no stop
 //! (468 T174: lane-172's r229 and lane-174's r231 were each kept for a hand carry on one): it is two sides adding, ticking or
 //! archiving task lines, merged as their union by the hand-in's own rules (`l7r_gate_land::land::tasks_union`) - only a tasks.md
-//! those rules leave to a hand (two edits of one box) stops, named with why. A decision: the easier route, no done line
+//! those rules leave to a hand (two edits of one box) stops, named with why. A carry onto `staging` that was TRIED and stopped is
+//! no hand step since 477 T29 ([`kept_or_filed`]): its delta filed as an integrate repair, `why` `ended`, for a builder. A decision: the easier route, no done line
 //! written - the commit reaches `staging` as `make file-staged`'s filings do, so no landing ticks the batch's tasks for it.
 //!
 //! EVERY BATCH'S END, NOT ONLY THE VERB'S (464 T175, [`at_end`]): lane-45's fix-up r84 (e0c5c5af22) arrived on its ref, the
@@ -215,12 +216,12 @@ fn carry(common: &Path, clone: &Path, fix: &Ended, id: &str, how: &str) -> Strin
             short(&fix.commit),
             short(&to)
         ),
-        Err(why) => keep(clone, fix, id, &why),
+        Err((why, tried)) => kept_or_filed(common, clone, fix, &fix.commit, id, &why, tried),
     }
 }
 
 /// The `delta` of the fix-up `fix` (its commit, or part of it) carried onto `staging` by [`put`] where it can be: the new tip, or why
-/// not - a run dropped it, or no `staging` setting.
+/// not and whether a carry was tried (false: a run dropped it, or no `staging` setting - nothing for a builder to carry onto).
 fn to_staging(
     common: &Path,
     clone: &Path,
@@ -229,22 +230,71 @@ fn to_staging(
     hunks: bool,
     id: &str,
     how: &str,
-) -> Result<String, String> {
+) -> Result<String, (String, bool)> {
     if fix.dropped {
-        return Err("a run of the batch dropped it".to_owned());
+        return Err(("a run of the batch dropped it".to_owned(), false));
     }
     if l7r_shared::tiers::hand_in_base(common) != Ok(Base::Staged) {
-        return Err("hand-in-base is not staged".to_owned());
+        return Err(("hand-in-base is not staged".to_owned(), false));
     }
-    put(clone, fix, delta, hunks, id, how, &|| ())
+    put(clone, fix, delta, hunks, id, how, &|| ()).map_err(|why| (why, true))
 }
+
+/// Where a stopped carry's delta is kept for its repair's handout to pick, the batch's id after it (477 T29): its own ref, beside
+/// [`KEPT`]'s whole commit, so a delta made in the object store alone ([`outside`]) is not pruned before its builder takes it.
+pub const CARRY: &str = "refs/l7r/fixup-carry/";
+
+/// The fix-up `fix` of batch `id` not carried for `why`: kept, and where a carry onto `staging` was `tried` and stopped (a conflict,
+/// a red compile, a lost swap, git's own failure), its `delta` FILED as one integrate repair, `why` `ended` (477 T29), kept at
+/// [`CARRY`] for the handout to pick onto `staging` with its conflict left for the builder - `make builder-next` offers it, held under
+/// `main` as a red merge's entry is. The words the `owed` line adds. WHY: lane-253's r298 (2026-12-07 00:05:26Z) was kept with "carry
+/// it onto staging by hand", a cherry-pick the coordinator's guard refuses, so it cost a `[blocking]` task and a builder (477 T28).
+/// A DECISION: filed, not started by the runner (the coordinator's brief said filing it as integrate repairs are filed is one
+/// shape): the queue offers it to the next free builder; an entry the filing cannot write keeps the hand words, with why.
+fn kept_or_filed(
+    common: &Path,
+    clone: &Path,
+    fix: &Ended,
+    delta: &str,
+    id: &str,
+    why: &str,
+    tried: bool,
+) -> String {
+    let kept = keep(clone, fix, id, why);
+    if !tried {
+        return kept;
+    }
+    let at = format!("{CARRY}{id}");
+    let _ = git(clone, &["update-ref", &at, delta]);
+    let entry = crate::repairs::Entry {
+        feature: String::new(),
+        tasks: Vec::new(),
+        kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+        ejected: vec![delta.to_owned()],
+        batch: format!("ended-{id}"),
+        why: l7r_shared::builder_queue::repairs::staged::WHY_ENDED.to_owned(),
+        units: vec![why.to_owned()],
+        attempt: at,
+    };
+    let now = l7r_gate_core::record::repo::utc_now();
+    let (head, _) = kept.split_once(HAND).unwrap_or((&kept, ""));
+    match crate::repairs::file(common, &now, &entry) {
+        Ok(r) => format!(
+            "{head} - filed as integrate repair {r} for a builder: make builder-next offers it"
+        ),
+        Err(e) => format!("{kept} (its repair could not be filed: {e})"),
+    }
+}
+
+/// The hand step a kept fix-up's words end with.
+const HAND: &str = " - carry it onto staging by hand, then make file-staged";
 
 /// The fix-up `fix` of batch `id` kept at [`KEPT`], not carried for `why`: the words the `owed` line adds.
 fn keep(clone: &Path, fix: &Ended, id: &str, why: &str) -> String {
     let kept = format!("{KEPT}{id}");
     let _ = git(clone, &["update-ref", &kept, &fix.commit]);
     format!(
-        "; its fix-up {} ({}) is kept at {kept}, not carried: {why} - carry it onto staging by hand, then make file-staged",
+        "; its fix-up {} ({}) is kept at {kept}, not carried: {why}{HAND}",
         fix.repair,
         short(&fix.commit)
     )
@@ -605,7 +655,7 @@ fn outside_carry(
                 short(&to)
             )
         }
-        Err(why) => keep(clone, fix, id, &why),
+        Err((why, tried)) => kept_or_filed(common, clone, fix, &delta, id, &why, tried),
     }
 }
 

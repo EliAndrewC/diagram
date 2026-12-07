@@ -422,6 +422,13 @@ fn staged_keep(r: &Repair) -> Option<Vec<String>> {
         _ if r.alone() || r.why == staged::WHY_DEVELOP || r.why == staged::WHY_SPENT => {
             Some(Vec::new())
         }
+        // 477 T29: an ended batch's stopped carry - the kept delta picked onto `staging`, its conflict kept for the builder
+        staged::WHY_ENDED => Some(vec![format!(
+            "{}{}:{}",
+            builder_tree::KEEP,
+            builder_tree::keep::PICK,
+            r.changes.join(",")
+        )]),
         _ => None,
     }
 }

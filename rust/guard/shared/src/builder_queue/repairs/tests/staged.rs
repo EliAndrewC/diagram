@@ -102,6 +102,43 @@ fn a_main_conflict_is_offered_until_staging_holds_that_tip_of_main() {
     assert!(open(&common).is_empty());
 }
 
+/// 477 T29: an ended batch's fix-up whose carry onto `staging` stopped (the lane's `end/carry.rs`) - filed with no `eject` line and
+/// no task, its delta the entry's `ejected` - is offered as a `why` `main` entry is, held under `main`, its change to pick, read
+/// from its kept ref with why the carry stopped; open until answered.
+#[test]
+fn an_ended_batch_s_stopped_carry_is_offered_until_answered() {
+    let (_dir, common, _base, main) = clone("ended");
+    let entry = format!(
+        r#"{{"utc": "2026-12-07T00:05:26Z", "repair": "r4", "feature": "", "tasks": [], "kind": "integrate", "ejected": ["{main}"], "batch": "ended-lane-9", "why": "ended", "units": ["its carry onto staging stops in conflict on rust/a.rs"], "attempt": "refs/l7r/fixup-carry/lane-9"}}"#
+    );
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!("{entry}\n"),
+    );
+    let all = open(&common);
+    assert_eq!(ids(&all), ["r4"]);
+    let r = &all[0];
+    assert_eq!(
+        (r.key.as_str(), r.tasks.clone(), r.changes.clone()),
+        ("main", vec!["r4".to_owned()], vec![main.clone()])
+    );
+    assert_eq!(
+        r.command(),
+        "make builder-brief T=r4 F=main KIND=fix REPAIR=r4"
+    );
+    assert_eq!(
+        r.read(),
+        format!("the ended batch's fix-up kept at refs/l7r/fixup-carry/lane-9 ({}): its carry onto staging stops in conflict on rust/a.rs", &main[..10])
+    );
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r4"]);
+    put(
+        &common.join("builder-pool.log"),
+        r#"{"utc": "2026-12-07T02:00:00Z", "event": "done", "detail": "main r4", "commit": "fff", "repair_of": "r4"}
+"#,
+    );
+    assert!(open(&common).is_empty());
+}
+
 /// A merge that took main found red by the correctness tier's bisection (the lane's `snapshot/red.rs`, `main_red`): already on
 /// `staging`, so it is open until answered, read from the gate's output.
 #[test]

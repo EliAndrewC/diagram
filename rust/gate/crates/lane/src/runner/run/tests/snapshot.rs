@@ -324,18 +324,26 @@ fn a_hold_on_the_first_change_ends_the_batch_with_one_owed_line_a_hold_rechecked
     assert_eq!(w.origin_holds("f/T01.txt"), "1 and 2");
 }
 
-/// A red on a lone change, placed on none: its bisection runs no prefix (the one change is the red), and the change is ejected by a
+/// A red on a lone change, placed on none: its bisection runs no prefix (the one change is the red) but the base alone, green (477 T30,
+/// `red::base_red`), and the change is ejected by a
 /// revert on the candidate and on `staging` - the batch ends, nothing landed, the runner going on (464 T02, in place of T01's stop).
 #[test]
 fn a_red_lone_change_is_ejected_with_no_prefix_run_and_the_batch_ends_nothing_landed() {
     let w = world("lane-snapshot-red");
+    // the gate (`make done`) green on the base, which a red of the first change asks alone (477 T30)
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    put(&w.clone, "Makefile", &format!("{makefile}done:\n\t@true\n"));
+    git(&w.clone, &["commit", "-qam", "the gate's stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
     w.staged();
     let one = w.on_develop("T01", "a.txt", "a\n");
     std::fs::write(w.common.join("red"), "").unwrap();
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     let runs = w.lane().iter().filter(|x| x["event"] == "run").count();
-    assert_eq!(runs, 1);
+    // its red run, then the base gated alone and green
+    assert_eq!(runs, 2);
     let landed = w
         .lane()
         .into_iter()

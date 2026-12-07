@@ -710,6 +710,7 @@ fn a_change_that_merges_main_only_beside_a_held_one_is_held_out_with_it_until_th
     assert!(repairs::read(&w.common).is_empty());
 }
 
+mod base;
 mod busy_gate;
 mod edges;
 mod ejected;

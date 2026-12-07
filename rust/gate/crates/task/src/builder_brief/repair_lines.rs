@@ -48,6 +48,15 @@ fn staged_line(r: &Repair) -> Option<String> {
             "staging's tip, which holds develop".to_owned(),
             "fix it on top, green; your hand-in is ONE commit there",
         ),
+        // 477 T29: an ended batch's fix-up whose carry onto `staging` stopped, picked onto it in the tree
+        staged::WHY_ENDED => (
+            "an ended batch's fix-up not carried",
+            format!(
+                "staging's tip, the fix-up {} applied uncommitted",
+                r.changes.first().map_or_else(String::new, |c| short(c))
+            ),
+            "resolve what stands unmerged, `git add` it, make it green; your hand-in is the carry",
+        ),
         _ => return None,
     };
     Some(format!(

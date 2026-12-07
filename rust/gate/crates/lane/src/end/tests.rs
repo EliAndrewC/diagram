@@ -446,6 +446,44 @@ fn a_fix_up_that_cannot_be_carried_is_kept_and_named() {
     }
 }
 
+/// 477 T29 (lane-253's r298, carried by hand by 477 T28): a carry onto `staging` that stops is FILED as an integrate repair, `why`
+/// `ended`, its delta kept at its own ref for the handout to pick - so `make builder-next` offers it and the `owed` line names it,
+/// never a hand carry; off `staged` (no `staging` to carry onto) nothing is filed.
+#[test]
+fn a_fix_up_whose_carry_stops_is_filed_for_a_builder() {
+    let (s, _, fix) = arrived("lane-end-fixup-filed", true, true);
+    s.end(Some("lane-13"), Some(REASON));
+    let repairs = crate::repairs::read(&s.common);
+    let e = repairs.last().unwrap();
+    assert_eq!(e["repair"], "r35");
+    assert_eq!(
+        (&e["kind"], &e["why"], &e["batch"]),
+        (
+            &json!("integrate"),
+            &json!("ended"),
+            &json!("ended-lane-13")
+        )
+    );
+    assert_eq!(
+        (&e["feature"], &e["tasks"], &e["ejected"]),
+        (&json!(""), &json!([]), &json!([fix]))
+    );
+    let carry = "refs/l7r/fixup-carry/lane-13";
+    assert_eq!(e["attempt"], carry);
+    assert_eq!(git(s.dir.path(), &["rev-parse", carry]), fix);
+    let unit = e["units"][0].as_str().unwrap_or_default();
+    assert!(unit.ends_with("stops in conflict on rust/fix.rs"), "{e}");
+    let words = s.lane().last().unwrap()["line"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(words.contains("filed as integrate repair r35"), "{words}");
+    assert!(!words.contains("by hand"), "{words}");
+    let (s, _, _) = arrived("lane-end-fixup-unfiled", false, false);
+    s.end(Some("lane-13"), Some(REASON));
+    assert_eq!(crate::repairs::read(&s.common).len(), 1);
+}
+
 /// 464 T69 (4): a fix-up a run of the batch dropped (its `fixed` line's code not 0) is kept, never carried, and named so.
 #[test]
 fn a_fix_up_a_run_dropped_is_kept_not_carried() {
