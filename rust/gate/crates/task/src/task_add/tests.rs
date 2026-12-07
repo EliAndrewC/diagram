@@ -147,7 +147,10 @@ fn the_box_and_the_section_go_at_the_end_with_no_anchor() {
         add_section("# plan", "T02", "### {T}\n\n\n"),
         "# plan\n\n### T02\n\n"
     );
-    assert_eq!(add_section("", "T02", "x"), "\n\nx\n\n");
+    assert_eq!(add_section("", "T02", "x"), "x\n\n");
+    // one blank line before it whatever the plan ends with (477 T39): the by-section merge's form
+    assert_eq!(add_section("a\n", "T02", "x"), "a\n\nx\n\n");
+    assert_eq!(add_section("a\n\n", "T02", "x"), "a\n\nx\n\n");
     assert!(!lacks_red_exit(TEMPLATE) && lacks_red_exit("no item six"));
 }
 
