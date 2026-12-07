@@ -88,9 +88,12 @@ pub(super) fn delta(root: &Path, cmd: &str, rev: &str) -> Result<BTreeSet<String
 /// since 477 T110). WHY: T110 gave each gate crate its own CLAUDE.md, so a row edit moved that crate's keys: `lane`'s tests, their
 /// green standing in 0.8 s, ran again in 60.0 s on one appended line; and 245 of the 264 commits that edited `rust/gate/CLAUDE.md`
 /// (2026-11-20 to T110) touched no other file of the gate crate (`dev/measurements/2026-12-07/477-t117-claude-md-keys/record.md`).
-/// No test of a crate reads its own CLAUDE.md: `checks`' tree-wide tests do, and declare `.`.
+/// No test of a crate reads its own CLAUDE.md: `checks`' tree-wide tests do, and declare `.`. The parts a CLAUDE.md is split into, a
+/// `.md` directly in a `guide/` directory, are its notes too (481 T21): 481 T04 moved rust/guard's file-table rows into
+/// `rust/guard/guide/NN-*.md`, and a row edit there moved rust/guard's keys again.
 pub(super) fn notes(path: &str) -> bool {
-    path == "CLAUDE.md" || path.ends_with("/CLAUDE.md")
+    let (dir, name) = path.rsplit_once('/').unwrap_or(("", path));
+    name == "CLAUDE.md" || (name.ends_with(".md") && (dir == "guide" || dir.ends_with("/guide")))
 }
 
 /// Do `files` hold one of the crate's own inputs (this module's head) for `cmd`: a lint's leave out the declared reads?

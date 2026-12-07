@@ -312,6 +312,31 @@ fn a_crate_s_claude_md_is_no_input_of_its_own_unless_compiled_in_or_declared_rea
     assert!(done.stdout.contains(": 2 of 2 crate(s)"), "{}", done.stdout);
 }
 
+#[test]
+fn a_crate_s_guide_parts_are_notes_as_its_claude_md_is() {
+    let (root, world) = based("guide");
+    let whole = world.map(|w| World { own: None, ..w });
+    assert_eq!(answer(&whole, "test", &[], false).code, 0);
+    // a row edit in a part its CLAUDE.md was split into (481 T04: `rust/guard/guide/NN-*.md`): its kept green stands (481 T21)
+    std::fs::create_dir_all(root.join("rust/a/guide")).unwrap();
+    std::fs::write(
+        root.join("rust/a/guide/01-crate.md"),
+        "| row |
+",
+    )
+    .unwrap();
+    let before = calls(&whole).len();
+    assert_eq!(answer(&whole, "test", &[], false).code, 0);
+    assert!(!asked(&whole, before), "{:?}", &calls(&whole)[before..]);
+    // and a `--own` run picks no crate for it
+    let world = whole.map(|w| World {
+        own: Some("base".to_owned()),
+        ..w
+    });
+    let done = answer(&world, "test", &[], false);
+    assert!(done.stdout.contains(": 0 of 2 crate(s)"), "{}", done.stdout);
+}
+
 /// Was crate `a`'s test build asked since `from` calls: did its kept key move?
 fn asked(world: &World, from: usize) -> bool {
     calls(world)[from..]
