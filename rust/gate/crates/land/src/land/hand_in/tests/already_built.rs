@@ -133,6 +133,14 @@ fn a_filing_alone_is_refused_with_the_route_for_it_named() {
     let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
     refused(&root, &tree, &said, "carries a change", (&was, &head));
     has(&said.stderr, "CANDIDATES as NOT filed");
+    // lane-253 f317: the discard guard refuses the route's checkout over the changed tasks.md without its escape
+    has(
+        &said.stderr,
+        &format!(
+            "`DISCARD_OK=\"a filing put back for the session\" git -C {} checkout -- specs/",
+            tree.display()
+        ),
+    );
     has(
         &said.stderr,
         &format!("git -C {} clean -fdq -- specs/", tree.display()),

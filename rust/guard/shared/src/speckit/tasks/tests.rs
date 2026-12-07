@@ -218,6 +218,13 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     assert_eq!(all_text_at(&root, "no-such-rev", "9"), "");
     assert_eq!(all_text_at(&root, "HEAD", "11"), "");
     assert_eq!(all_text_at(&root, "HEAD", "10"), "");
+    // 477 T22's reader of the archive alone at a rev (the queue's at `staged`): its parts in the index's order, then its tail;
+    // "" for a directory the rev lacks (477 T28: the parts' read was reached by no test)
+    assert_eq!(
+        done_text_at(&root, "HEAD", spec),
+        "- [x] T3 third\n- [x] T1 first\n- [x] T2 second\n- [x] T4 the tail\n"
+    );
+    assert_eq!(done_text_at(&root, "HEAD", "specs/11-none"), "");
     // 470 T97: the features read together answer as each read alone does, a second feature with parts of its own beside the first
     put(&root, "specs/12-more/tasks.md", "- [ ] T9 more\n");
     put(

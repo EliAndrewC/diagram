@@ -104,7 +104,7 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
         // built, listed its finding in its report's CANDIDATES for the session to file, the route named here
         let t = tree.display();
         let route = if filed {
-            format!(" - a filing alone is not handed in here: put it back (`git -C {t} checkout -- specs/ && git -C {t} clean -fdq -- specs/`), list the task in your report's CANDIDATES as NOT filed for the session to file, and run this again; work of your own,")
+            format!(" - a filing alone is not handed in here: put it back (`DISCARD_OK=\"a filing put back for the session\" git -C {t} checkout -- specs/ && git -C {t} clean -fdq -- specs/`, the escape the discard guard asks of a checkout over a changed file), list the task in your report's CANDIDATES as NOT filed for the session to file, and run this again; work of your own,")
         } else {
             String::new()
         };

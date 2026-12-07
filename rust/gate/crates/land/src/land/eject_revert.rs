@@ -144,11 +144,19 @@ fn back_to(tree: &Path, tip: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// The paths `sha` changes against its first parent.
+/// The paths `sha` changes against its first parent, a rename read as its two paths (`--no-renames`, as [`foreign`] reads the
+/// staged revert): with rename detection a renamed file's old path was missing here, so [`foreign`] named it against the failing
+/// change though the stacked revert of the renaming hand-in brought it (476 T14, repair r298).
 fn touched(tree: &Path, sha: &str) -> Result<Vec<String>, String> {
     Ok(lines(&must(
         tree,
-        &["diff", "--name-only", &format!("{sha}^1"), sha],
+        &[
+            "diff",
+            "--name-only",
+            "--no-renames",
+            &format!("{sha}^1"),
+            sha,
+        ],
     )?))
 }
 
@@ -265,7 +273,8 @@ fn stops(
 ///
 /// Each is named against the stacked revert that brings it and the stop it was stacked for (`taken`: each later hand-in reverted
 /// with it, and the stopping paths it touched) - 477 T20: lane-251's eject of 476 T56 worded T98's five files as ones "the revert of
-/// 2575b63175 would touch", T98's revert stacked for T56's stop. A path no stacked revert touches is named against the change.
+/// 2575b63175 would touch", T98's revert stacked for T56's stop. Every such path is some stacked revert's own: the change's revert alone stages only its
+/// own paths, and [`touched`] reads each stacked hand-in without renames as this diff does (476 T14).
 fn foreign(
     tree: &Path,
     tip: &str,
@@ -294,11 +303,7 @@ fn foreign(
                 ));
             }
         }
-        let whose = if whose.is_empty() {
-            format!("of {by}")
-        } else {
-            whose.join(" and the revert ")
-        };
+        let whose = whose.join(" and the revert ");
         out.push(format!("{p} (the revert {whose} would touch it, a file {by} never changed - an eject reverts only its change's own files)"));
     }
     Ok(out)
