@@ -50,3 +50,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T153 lane: lane-292's push-checks row named 454 T17's own files (rust/gate/crates/archive/src/client.rs:25 WHOLE, store.rs:19 POST_BUFFER, check-process-idents) yet the runner read the refusal as naming no change of the batch (/diagram/.git/l7r-lane/attempts/lane-292-1.log, runner/run/unowned.rs) - placed, T17 would have been ejected why refusal with no hand step; find why attribute did not place it (the sync-with-main wrapper, the row cut at its (+1 more line(s)))
       research: rendering
+- [ ] T155 builder-brief and builder-next call a make target a NEW mechanism (two builders, KIND=build-half) when it is already built and handed in but not yet on develop: T154 names make file-pages (477 T147, a7b49bd758) and T152 names make lane-eject (477 T146, 2dc7efc7d3), both on staging - say the task waits for that hand-in's promotion instead of sizing it as new
+      research: rendering
