@@ -284,6 +284,37 @@ fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
     );
 }
 
+/// 477 T152: a `make lane-eject` repair is filed under the ejected change's feature (454 T17's, lane-292), but its lane ask's ruling
+/// is recorded under the lane's feature, 477 (`checks::arbiter::asked_feature`) - read there, as the writer files it, never the
+/// change's file with no row line.
+#[test]
+fn a_lane_ask_s_ruling_is_read_in_the_lane_s_feature_not_the_change_s() {
+    let dir = TempDir::new("builder-queue-repairs-lane-ask");
+    let common = dir.join("diagram/.git");
+    registry(&common, &[]);
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        "{\"repair\": \"r9\", \"feature\": \"454-distance-and-traded-goods-prices\", \"tasks\": [\"T17\"], \"kind\": \"fix\", \"batch\": \"lane-292\", \"why\": \"arbiter\", \"units\": [\"eject 454 T17\"], \"attempt\": \"ask:lane-292-record-gate\"}\n",
+    );
+    put(
+        &common.join("l7r-lane/lane.jsonl"),
+        "{\"event\": \"eject\", \"of_batch\": \"lane-292\", \"change\": \"ccc\", \"repair\": \"r9\", \"why\": \"arbiter\"}\n",
+    );
+    let coord = coordinator(&common);
+    put(
+        &coord.join("specs/454-distance-and-traded-goods-prices/arbiter.jsonl"),
+        "{\"trigger\": \"ask:other\"}\n",
+    );
+    put(
+        &coord.join("specs/477-lane-builder-followups/arbiter.jsonl"),
+        "{\"trigger\": \"ask:x\"}\n{\"trigger\": \"ask:lane-292-record-gate\", \"ruling\": \"continue: eject 454 T17\"}\n",
+    );
+    assert_eq!(
+        open(&common)[0].ruling,
+        "specs/477-lane-builder-followups/arbiter.jsonl line 2"
+    );
+}
+
 #[test]
 fn in_flight_is_passed_over_and_an_integrate_entry_is_briefed_as_a_fix() {
     let (_dir, common) = world("offer");

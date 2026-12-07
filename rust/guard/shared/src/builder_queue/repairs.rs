@@ -375,24 +375,34 @@ fn done_of(l: &Value) -> Option<(&str, Vec<String>)> {
     Some((feature, tasks.split(',').map(str::to_owned).collect()))
 }
 
-/// An arbiter's repair's reading (461 T67): its ruling's row in the clone's `specs/<feature>/arbiter.jsonl` - the last row holding
+/// An arbiter's repair's reading (461 T67): its ruling's row in the clone's `specs/<feature>/arbiter.jsonl` (the ask's own feature's
+/// first, `checks::arbiter::asked_feature`, 477 T152) - the last row holding
 /// `trigger`, as `checks::arbiter::rulings_of` reads it, named by its line (the file alone where none holds it) - and the attempt
 /// files of the batch's `stop` line for that trigger (T18's `trip` writes them space-joined), set on `r`.
 fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
     // the coordinator's tree, where the ruling is recorded (463 T010): today's clone, in the new layout the registry's entry
     let clone = crate::layout::Layout::from_common(common).coordinator();
-    let file = format!("specs/{feature}/arbiter.jsonl");
-    let text = std::fs::read_to_string(clone.join(&file)).unwrap_or_default();
+    // 477 T152: the asked feature's file first, where the arbiter files the ruling (a lane ask's under 477), then the change's own
+    let asked = crate::checks::arbiter::asked_feature(&clone, &r.attempt);
+    let named = asked
+        .iter()
+        .filter_map(|d| d.file_name()?.to_str().map(str::to_owned));
+    let file = |f: &str| format!("specs/{f}/arbiter.jsonl");
     let trigger = Some(r.attempt.as_str());
-    let row = crate::checks::reply::py_lines(&text).iter().rposition(|l| {
-        serde_json::from_str::<Value>(l).is_ok_and(|v| {
-            v.get("trigger")
-                .map(crate::checks::arbiter::py_text)
-                .as_deref()
-                == trigger
-        })
-    });
-    r.ruling = row.map_or(file.clone(), |i| format!("{file} line {}", i + 1));
+    let row_in = |file: String| {
+        let text = std::fs::read_to_string(clone.join(&file)).unwrap_or_default();
+        let row = crate::checks::reply::py_lines(&text).iter().rposition(|l| {
+            serde_json::from_str::<Value>(l).is_ok_and(|v| {
+                v.get("trigger")
+                    .map(crate::checks::arbiter::py_text)
+                    .as_deref()
+                    == trigger
+            })
+        });
+        row.map(|i| format!("{file} line {}", i + 1))
+    };
+    let mut files = named.chain([feature.to_owned()]).map(|f| file(&f));
+    r.ruling = files.find_map(row_in).unwrap_or_else(|| file(feature));
     r.clone = clone.display().to_string();
     r.attempts = lane
         .iter()
@@ -805,187 +815,13 @@ pub(super) fn offer_in(held: &[Tree], read: &crate::lane_wake::Reading) -> Offer
     o
 }
 
-// GUARD_EDIT_OK: feature 468 T141 - a repair the lane's runner owns is passed over by the queue and the pool-idle guard
-/// Why [`offer`] passes over an entry the lane's runner owns ([`runner_owned`]).
-pub const RUNNER_OWNS: &str = "the lane's runner owns it (lane-dispatch=runner): its builder started or due, or its lint head start running - it wakes the session if that builder hands in nothing";
-
-/// THE REPAIRS THE LANE'S RUNNER OWNS under `common` (468 T141): at `lane-dispatch` `runner` (`tiers::runner_dispatches`), each
-/// entry whose LAST `owed` line naming it (`repair`) is moved - its builder started by the runner, or due at its gate's end (a
-/// deferred fix-up) - so a hand brief would start a second builder for it. A line naming it written unmoved after (the runner's wake:
-/// its builder ended with nothing handed in, or its brief refused) gives it back to the session. 468 T238 (f283) adds a third rule:
-/// a fix-up whose lint head start the runner is running, from its `fixup` line until a `linted` or `owed` line names it - while the lane's runner lives and until an UNBUILT `owed` line of its batch (468 T248, f285). WHY: on 2026-12-03 pool-idle offered
-/// the deferred fix-ups r187 and r188 while the runner was to brief them at their gate's end, and main r198 twice (15:57Z, 15:58Z);
-/// its tree held, a started builder was already passed over as in flight, but a deferred one holds no tree yet. None at the
-/// session's dispatch, read for nothing.
-#[must_use]
-pub fn runner_owned(common: &Path) -> Vec<String> {
-    runner_owned_why(common)
-        .into_iter()
-        .map(|(r, _)| r)
-        .collect()
-}
-
-// GUARD_EDIT_OK: feature 468 T153 - a taking of main's conflict the correctness tier's runner will start is passed over too
-/// Why [`offer`] passes over a taking of main's conflict the correctness tier's runner has not owed yet ([`runner_owned_why`]).
-pub const RUNNER_DUE: &str = "the correctness tier's runner owns it (lane-dispatch=runner): it starts its builder at its next step, where its taking of main meets this conflict again - it wakes the session if that builder hands in nothing";
-
-/// [`runner_owned`], each id with why ([`RUNNER_OWNS`], [`RUNNER_DUE`]). 468 T153 adds the second rule: a TAKING OF MAIN'S CONFLICT
-/// (a `take-main` line naming the entry with its `conflict`) that no `owed` line names yet, while the correctness tier's runner lives
-/// (its lock, `lane_wake::CHECK_LOCK`) - that runner owes and starts it at its next step (the lane's `snapshot.rs`, `conflict`), so
-/// the entry is its from the filing, not from its `owed` line. WHY: on 2026-12-04 r213 was filed 13:06:29Z by a taking outside that
-/// runner, whose next step owed and started it at 13:12:05Z; between them pool-idle named it READY, the session briefed it into b2
-/// and the runner's builder came to the same tree. Where that runner does not live no step comes: the entry is the session's.
-#[must_use]
-pub fn runner_owned_why(common: &Path) -> Vec<(String, &'static str)> {
-    runner_owned_read(&crate::lane_wake::Reading::new(common.to_path_buf()))
-}
-
-// GUARD_EDIT_OK: feature 470 T135 - the runner's repairs read over the offer's lane log
-// GUARD_EDIT_OK: feature 470 T143 - the lane's log parsed only where the runner dispatches, from the caller's one reading
-/// [`runner_owned_why`] over the caller's reading `read` (470 T143), its lane's log parsed only where the runner dispatches.
-fn runner_owned_read(read: &crate::lane_wake::Reading) -> Vec<(String, &'static str)> {
-    let common = read.common();
-    if !crate::tiers::runner_dispatches(common) {
-        return Vec::new();
-    }
-    runner_owned_in(common, read.lane())
-}
-
-// GUARD_EDIT_OK: feature 468 T248 (f285) - the UNBUILT `owed` line's `why`, read here and written by the lane's runner
-/// The `why` of the lane runner's `owed` line for a fix-up owed past its ceiling with no commit (the lane crate's
-/// `runner::run::fixup::stuck::UNBUILT`, which is this): it names the batch, never the repair, and gives the batch's head start back
-/// to the session ([`runner_owned_in`]).
-pub const FIXUP_UNBUILT: &str = "fixup-unbuilt";
-
-/// [`runner_owned_why`] over the lane's log `lane` as the caller parsed it (470 T135).
-fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'static str)> {
-    if !crate::tiers::runner_dispatches(common) {
-        return Vec::new();
-    }
-    let mut last: std::collections::BTreeMap<&str, bool> = std::collections::BTreeMap::new();
-    for l in lane.iter().filter(|l| l["event"] == "owed") {
-        if let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) {
-            last.insert(r, l[crate::lane_wake::agent::MOVED] == true);
-        }
-    }
-    let mut out: Vec<(String, &'static str)> = last
-        .iter()
-        .filter(|(_, moved)| **moved)
-        .map(|(r, _)| ((*r).to_owned(), RUNNER_OWNS))
-        .collect();
-    // GUARD_EDIT_OK: feature 468 T238 (f283) - a fix-up the runner is making its lint head start for is the runner's from its
-    // `fixup` line: no `owed` line names it until the head start ends (its `linted` line), and on 2026-12-05 pool-idle named r264
-    // the session's pick in between (fixup 23:48:34Z, briefed into b2 23:50:43Z, linted 23:56:30Z)
-    let linted: std::collections::BTreeSet<&str> = lane
-        .iter()
-        .filter(|l| l["event"] == linted::EVENT)
-        .filter_map(|l| l["repair"].as_str())
-        .collect();
-    // GUARD_EDIT_OK: feature 468 T248 (f285) - and only while the lane's runner lives and until an UNBUILT `owed` line of its batch:
-    // a runner dead or stopped (`NOW=1`) mid head start writes neither line naming the repair, and the UNBUILT line names none
-    let mut heads: Vec<(&str, &str)> = Vec::new();
-    for l in lane {
-        if l["event"] == "fixup" {
-            if let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) {
-                heads.push((l["batch"].as_str().unwrap_or_default(), r));
-            }
-        } else if l["event"] == "owed" && l["why"] == FIXUP_UNBUILT {
-            heads.retain(|(b, _)| l["batch"] != *b);
-        }
-    }
-    let mut lane_lives = None;
-    for (_, r) in heads {
-        if !last.contains_key(r)
-            && !linted.contains(r)
-            && !out.iter().any(|(o, _)| o == r)
-            && *lane_lives.get_or_insert_with(|| crate::lane_wake::runner_lives(common))
-        {
-            out.push((r.to_owned(), RUNNER_OWNS));
-        }
-    }
-    // the lock asked once, and only where a taking's conflict no owed line names is found
-    let mut lives = None;
-    for l in lane
-        .iter()
-        .filter(|l| l["event"] == "take-main" && l.get("conflict").is_some())
-    {
-        let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) else {
-            continue;
-        };
-        if last.contains_key(r) {
-            continue;
-        }
-        if *lives.get_or_insert_with(|| {
-            crate::lane_wake::lock_held(common, crate::lane_wake::CHECK_LOCK)
-        }) {
-            out.push((r.to_owned(), RUNNER_DUE));
-        }
-    }
-    out
-}
-
-// GUARD_EDIT_OK: feature 468 T219 - the lane's runners' own builders stand outside the builder count (the GM, 2026-12-05)
-/// THE TREES THE LANE'S RUNNERS' OWN BUILDERS HOLD under `common`, of `trees` (468 T219; the GM 2026-12-05: a runner-started fix-up
-/// or repair builder is outside the builder count, its start and non-compile work light, its compiles and tests rationed by the
-/// build slots and the memory line already): each held tree whose holder is an open repair [`runner_owned`] names - the lane's
-/// fix-up builders and the correctness tier's repair builders alike, both writing their `owed` line moved once started. The
-/// handout's count and cap, `make builder-next`'s "N of M in flight" and the pool-idle Stop's idle rule pass these over. A repair
-/// the runner gives back (its line written unmoved) is the session's again, and its tree counts as any. Matched by holder, never by
-/// the tree an `owed` line names: a moved line outlives its repair's hand-in, and the tree it names is handed out again.
-#[must_use]
-pub fn runner_held<'a>(common: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
-    runner_held_in(&crate::lane_wake::Reading::new(common.to_path_buf()), trees)
-}
-
-// GUARD_EDIT_OK: feature 470 T143 - the runners' trees counted over the Stop's one reading of the lane's and the pool's logs
-/// [`runner_held`] over the reading `read` of its git common directory: the pool-idle Stop's, which its full rule, its idle rule
-/// and its lane and hold rules share (470 T143: this parsed the lane's log twice and the pool's once a call, 654M of a
-/// 913M-instruction Stop on 2026-12-05). The runners' open repairs are kept in the reading, so the idle rule after the full rule
-/// asks the repairs and their git reads no second time.
-#[must_use]
-pub fn runner_held_in<'a>(read: &crate::lane_wake::Reading, trees: &'a [Tree]) -> Vec<&'a Tree> {
-    let theirs = read.runners(|| runners_open(read));
-    trees
-        .iter()
-        .filter(|t| {
-            !t.free()
-                && theirs
-                    .iter()
-                    .any(|r| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))
-        })
-        .collect()
-}
-
-/// The open repairs the lane's runners own ([`runner_owned`], [`open`]) over the reading `read`: none read where no runner owns one.
-fn runners_open(read: &crate::lane_wake::Reading) -> Vec<Repair> {
-    let runners: Vec<String> = runner_owned_read(read)
-        .into_iter()
-        .map(|(r, _)| r)
-        .collect();
-    if runners.is_empty() {
-        return Vec::new();
-    }
-    open_read(read)
-        .iter()
-        .filter(|r| runners.contains(&r.id))
-        .cloned()
-        .collect()
-}
-
-/// [`open`] over the reading `read`, built at its first ask and kept in it (470 T149): the runners' count ([`runners_open`]) and the
-/// ranking's offer ([`offer_in`]) each built them, the repairs read and their git reads twice a Stop. No entry reads no log.
-fn open_read(read: &crate::lane_wake::Reading) -> &[Repair] {
-    read.open_repairs(|| {
-        let common = read.common();
-        let entries = lines(&common.join(crate::lane_wake::DIR).join(FILE));
-        if entries.is_empty() {
-            return Vec::new();
-        }
-        let mut ticks = crate::speckit::tasks::TextsAt::new(common, "origin/main");
-        open_in(common, &mut ticks, entries, read.lane(), read.pool())
-    })
-}
-
+// GUARD_EDIT_OK: 477 T152 - the runner-owned section split out past the 1,000-line bar, its public names re-exported
+mod runner;
+use runner::{open_read, runner_owned_in};
+pub use runner::{
+    runner_held, runner_held_in, runner_owned, runner_owned_why, FIXUP_UNBUILT, RUNNER_DUE,
+    RUNNER_OWNS,
+};
 pub mod alone;
 pub mod folded;
 pub mod linted;
