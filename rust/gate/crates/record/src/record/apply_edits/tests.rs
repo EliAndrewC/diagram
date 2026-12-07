@@ -11,6 +11,7 @@ mod rare;
 mod rerun;
 mod rounds;
 mod settled;
+mod variants;
 
 const ONCE: &str = "<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>";
 

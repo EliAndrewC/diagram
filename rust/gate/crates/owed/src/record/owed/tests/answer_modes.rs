@@ -133,7 +133,8 @@ fn a_source_reader_answer_keeps_its_reply_and_files_what_is_outside_the_change()
     );
 }
 
-/// An answer with a bundle answers the units its manifest names, and a bundle that is not there answers none.
+/// An answer with a bundle answers the units its manifest names, given its directory or the manifest itself (477 T123: 0359's
+/// record-format and translation-check answers, given `.../MANIFEST.md`, matched nothing), and a bundle that is not there is refused.
 #[test]
 fn a_bundle_answers_the_units_its_manifest_names() {
     let root = record("owed-answers-bundle");
@@ -154,20 +155,39 @@ fn a_bundle_answers_the_units_its_manifest_names() {
     );
     assert!(qc.stdout.contains("quote-check:0094#k"));
     assert!(read_answer(&store(&root), "quote-check:0094#k").contains_key("qkeys") || qc.code == 0);
-    assert_eq!(
-        run(
-            &root,
-            &[
-                "--answer",
-                "quote-check",
-                "--result",
-                "V",
-                "--bundle",
-                "/nonexistent/b"
-            ]
-        )
-        .code,
-        3
+    let by_file = run(
+        &root,
+        &[
+            "--answer",
+            "record-format",
+            "--result",
+            "V",
+            "--bundle",
+            &bundle.join("MANIFEST.md").to_string_lossy(),
+        ],
+    );
+    assert!(
+        by_file.stdout.contains("record-format:0095"),
+        "{}",
+        by_file.stderr
+    );
+    let gone = run(
+        &root,
+        &[
+            "--answer",
+            "quote-check",
+            "--result",
+            "V",
+            "--bundle",
+            "/nonexistent/b",
+        ],
+    );
+    assert_eq!(gone.code, 2);
+    assert!(
+        gone.stderr
+            .contains("REFUSED - no bundle manifest at /nonexistent/b/MANIFEST.md"),
+        "{}",
+        gone.stderr
     );
 }
 

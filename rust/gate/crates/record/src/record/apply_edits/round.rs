@@ -32,10 +32,37 @@ struct Round {
     /// unit only wording moved (`mid` = after) from one a factual EDIT moved.
     factual: HashSet<usize>,
     mid: Option<BTreeMap<String, String>>,
+    /// Every EDIT it applies is a punctuation variant (477 T123): a quotation it moved moved by those marks alone, so a quote-check
+    /// unit answered before it settles too.
+    variants: bool,
+}
+
+/// A punctuation mark as its plain form: an ideographic or a small comma a comma, an ideographic or a halfwidth stop a stop, a
+/// full-width ASCII form its ASCII, the ideographic space a space.
+fn plain_mark(c: char) -> char {
+    match c {
+        '\u{3001}' | '\u{ff64}' | '\u{fe50}' | '\u{fe51}' => ',',
+        '\u{3002}' | '\u{ff61}' | '\u{fe52}' => '.',
+        '\u{3000}' => ' ',
+        '\u{ff01}'..='\u{ff5e}' => char::from_u32(u32::from(c) - 0xfee0).unwrap_or(c),
+        _ => c,
+    }
+}
+
+/// Whether `new` differs from `old` only in punctuation marks swapped for a variant of the same mark (、 for ，, 。 for ．): it moves
+/// no word a check reads, so it is no fact (477 T123: source-reader's three commas on 0359 re-owed four checks). A mark added, cut or
+/// turned into another mark (a comma into a stop) is no variant, and stays a fact.
+pub(super) fn punctuation_variant(old: &str, new: &str) -> bool {
+    old != new
+        && old.chars().count() == new.chars().count()
+        && old.chars().zip(new.chars()).all(|(a, b)| {
+            let m = plain_mark(a);
+            a == b || (m == plain_mark(b) && (m.is_ascii_punctuation() || m == ' '))
+        })
 }
 
 /// The numbers of `found`'s EDITs not held back that fix a fact by the reply's checks (451 T188): with no check named, every one, as
-/// an untold category is.
+/// an untold category is; a punctuation variant's never (477 T123).
 fn factual_blocks(checks: &[String], found: &[Block], skip: &HashSet<usize>) -> HashSet<usize> {
     found
         .iter()
@@ -47,6 +74,7 @@ fn factual_blocks(checks: &[String], found: &[Block], skip: &HashSet<usize>) -> 
             }
         })
         .filter(|e| !skip.contains(&e.n))
+        .filter(|e| checks.is_empty() || !punctuation_variant(&e.old, &e.new))
         .filter(|e| checks.is_empty() || checks.iter().any(|c| factual(c, &e.category)))
         .map(|e| e.n)
         .collect()
@@ -96,6 +124,8 @@ impl Round {
     ) -> Result<Self, String> {
         let checks = owed::reply_checks(report);
         let factual = factual_blocks(&checks, found, skip);
+        let variants = found.iter().any(|b| matches!(b, Block::Edit(e) if !skip.contains(&e.n)))
+            && found.iter().all(|b| matches!(b, Block::Edit(e) if skip.contains(&e.n) || punctuation_variant(&e.old, &e.new)));
         let wide = !checks.is_empty()
             && found.iter().any(
                 |b| matches!(b, Block::Edit(e) if !skip.contains(&e.n) && !factual.contains(&e.n)),
@@ -156,6 +186,7 @@ impl Round {
             wide,
             factual,
             mid: None,
+            variants,
         })
     }
 
@@ -182,7 +213,7 @@ impl Round {
             if fp2.is_empty() || fp2 == *fp {
                 continue;
             }
-            if key2 != *key {
+            if key2 != *key && !self.variants {
                 out.push(format!(
                     "  {slug}: still owed - its quotation or its claim changed"
                 ));
@@ -198,9 +229,11 @@ impl Round {
                 );
                 answers::write_answer(store, slug, &fp2, &result, was.get("pages"))?;
                 answers::keep_reading(store, slug, &key2, "qkeys")?;
-                out.push(format!(
-                    "  {slug}: settled - another check's fix, outside its quotation and its claim"
-                ));
+                out.push(if key2 == *key {
+                    format!("  {slug}: settled - another check's fix, outside its quotation and its claim")
+                } else {
+                    format!("  {slug}: settled - only punctuation marks swapped for their variants moved it (477 T123)")
+                });
             }
         }
         Ok(out)

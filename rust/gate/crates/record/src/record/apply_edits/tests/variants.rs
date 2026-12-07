@@ -1,0 +1,88 @@
+//! A round's EDIT that changes nothing but a punctuation mark for its own variant (an ideographic comma for a full-width one, a
+//! full-width stop for an ideographic one) settles every unit it alone moved that was answered at the words before it: it changes no
+//! word a check reads (477 T123: source-reader's three commas on 0359's oishi-1966-tenpo13-bukka-kakiage-2 re-owed four checks).
+
+use l7r_gate_core::record::testkit::{edit_everything, put, record};
+
+use super::{assemblable, edit, run};
+use crate::record::owed::{self, answers};
+
+const ORIGINALS: &str = "research/questions/0094-trade.originals.html";
+const COMMA: &str =
+    "<ol><li data-orig=\"o1\">\u{300c}\u{57a3}\u{6839}\u{3001}\u{306e}\u{5916}\u{300d}</li></ol>\n";
+
+/// A record whose note `t` quotes an original carrying an ideographic comma, every owed unit answered at its words now.
+fn answered_all(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
+    let root = record(tag);
+    edit_everything(&root);
+    assemblable(&root);
+    put(&root, ORIGINALS, COMMA);
+    let store = answers::store_in(&l7r_shared::env::Rooted::with(&*root, &[]));
+    for u in owed::units(&root, None, None, &owed::FAMILIES, "").unwrap() {
+        answers::write_answer(&store, &u.slug, &u.fingerprint, "0 findings", None).unwrap();
+    }
+    (root, store)
+}
+
+#[test]
+fn a_punctuation_variant_edit_settles_every_unit_it_alone_moved() {
+    let (root, store) = answered_all("apply-edits-variant");
+    let fixed = COMMA.replace('\u{3001}', "\u{ff0c}");
+    let said = run(
+        &root,
+        &format!(
+            "source-reader: 1 claim - 1 READ\n{}",
+            edit(ORIGINALS, COMMA.trim_end(), Some(fixed.trim_end()))
+        ),
+        &[],
+    );
+    assert_eq!(said.code, 0, "{}", said.stdout);
+    let owed_now: Vec<String> = owed::units(&root, None, None, &owed::FAMILIES, "")
+        .unwrap()
+        .into_iter()
+        .filter(|u| !answers::answered(&store, &u.slug, &u.fingerprint, ""))
+        .map(|u| u.slug)
+        .collect();
+    // the round's own unit, answered before, settles with its answer; nothing else is owed again (the old code re-owed quote-check
+    // and record-format here)
+    assert!(owed_now.is_empty(), "{owed_now:?} {}", said.stdout);
+}
+
+#[test]
+fn a_word_changed_beside_a_comma_is_still_a_fact() {
+    let (root, store) = answered_all("apply-edits-not-variant");
+    let fixed = COMMA
+        .replace('\u{3001}', "\u{ff0c}")
+        .replace('\u{5916}', "\u{5185}");
+    let said = run(
+        &root,
+        &format!(
+            "source-reader: 1 claim - 1 READ\n{}",
+            edit(ORIGINALS, COMMA.trim_end(), Some(fixed.trim_end()))
+        ),
+        &[],
+    );
+    assert_eq!(said.code, 0, "{}", said.stdout);
+    let qc = owed::units(&root, None, None, &owed::FAMILIES, "")
+        .unwrap()
+        .into_iter()
+        .find(|u| u.slug == "quote-check:0094#t")
+        .unwrap();
+    assert!(
+        !answers::answered(&store, &qc.slug, &qc.fingerprint, ""),
+        "{}",
+        said.stdout
+    );
+}
+
+#[test]
+fn a_variant_is_a_mark_for_its_own_mark() {
+    use super::super::round::punctuation_variant as variant;
+    assert!(variant("a\u{3001}b\u{3002}", "a\u{ff0c}b\u{ff0e}"));
+    assert!(variant("a\u{3000}b\u{ff1a}", "a b:"));
+    // a comma into a stop, a mark added, a full-width letter and nothing changed are no variants
+    assert!(!variant("a\u{3001}b", "a\u{3002}b"));
+    assert!(!variant("ab", "a\u{3001}b"));
+    assert!(!variant("\u{ff21}", "A"));
+    assert!(!variant("a,", "a,"));
+}

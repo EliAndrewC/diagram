@@ -778,6 +778,18 @@ pub struct Named<'a> {
     pub kind: &'a str,
 }
 
+/// The manifest a `BUNDLE=` names: the bundle's directory's `MANIFEST.md`, or that file named itself, as `make check-bundle`'s
+/// line `hand the agent <dir>/MANIFEST.md` prints it (477 T123: given so, the answer read no manifest and matched nothing).
+#[must_use]
+pub fn bundle_manifest(bundle: &str) -> std::path::PathBuf {
+    let given = Path::new(bundle);
+    if given.is_file() {
+        given.to_path_buf()
+    } else {
+        given.join("MANIFEST.md")
+    }
+}
+
 /// The bundle's answer, from its `MANIFEST.md`.
 fn answer_from_bundle(
     s: &Path,
@@ -785,8 +797,7 @@ fn answer_from_bundle(
     result: &str,
     bundle: &str,
 ) -> Result<Vec<String>, Fail> {
-    let manifest = Path::new(bundle).join("MANIFEST.md");
-    let text = read_universal(&manifest)?.unwrap_or_default();
+    let text = read_universal(&bundle_manifest(bundle))?.unwrap_or_default();
     let mut pages = Map::new();
     for c in PAGE_LINE.captures_iter(&text).map_while(Result::ok) {
         pages.insert(c[1].to_owned(), json!(c[2].to_owned()));

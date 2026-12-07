@@ -331,8 +331,10 @@ fn run_answer(root: &Rooted, parsed: &Parsed) -> Result<Reply, Fail> {
     let (notes, reason) = (parsed.text("--notes", ""), parsed.text("--reason", ""));
     let refusal = if bundle.is_empty() {
         bundle_less_refusal(check, notes, reason)
-    } else {
+    } else if bundle_manifest(bundle).is_file() {
         String::new()
+    } else {
+        format!("no bundle manifest at {} - BUNDLE= is the directory `make check-bundle` printed, or its MANIFEST.md (477 T123)", bundle_manifest(bundle).display())
     };
     if !refusal.is_empty() {
         return Ok(fail_line(
