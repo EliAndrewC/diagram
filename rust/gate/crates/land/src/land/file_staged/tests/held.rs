@@ -182,3 +182,127 @@ fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() 
     assert!(!said.stdout.contains("held back"), "{}", said.stdout);
     assert!(on_staging(&w, "specs/449-r/tasks.md"));
 }
+
+/// 477 T41, RED FIRST on staging's 12792fc41d: the clone's 626047a1d5 (479's amendment 1) was filed onto a tip a hand-in had moved
+/// while another directory was held back, so `staging` took 479's spec.md in a commit of its own, the clone's commit not its
+/// ancestor; the clone's next round on the same lines (606365254d) then stopped the following filing on that spec.md, staging's
+/// copy and the clone's each a change from their older common ancestor. The clone now stands at its own commit merged with the
+/// held filing, so what was filed is common ground and the next round files.
+#[test]
+fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_further() {
+    const SPEC: &str = "specs/479-p/spec.md";
+    let w = World::new("file-staged-held-again", STAGED);
+    put(&w.root, SPEC, FAITHFUL_SPEC);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "479: FAITHFUL"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    // 479's amendment 1, and a draft the review gate would refuse beside it
+    let amended =
+        format!("{FAITHFUL_SPEC}\n## Amendment 1\n\nEvery ident declares its enforcement.\n");
+    put(&w.root, SPEC, &amended);
+    put(&w.root, "specs/467-a/spec.md", DRAFT);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "479: amendment 1"]);
+    let own = w.rev("HEAD");
+    w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
+    let said = file(&w.root, "", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("specs/467-a"), "{}", said.stdout);
+    assert_eq!(
+        git(&w.root, &["show", &format!("{STAGING}:{SPEC}")]),
+        amended.trim()
+    );
+    assert!(!on_staging(&w, "specs/467-a/spec.md"));
+    // the clone keeps its drafts and its own commit, now beside staging's tip
+    assert!(w.root.join("specs/467-a/spec.md").is_file());
+    assert_eq!(
+        git(&w.root, &["merge-base", "--is-ancestor", &own, "HEAD"]),
+        ""
+    );
+    assert_eq!(
+        git(&w.root, &["merge-base", "--is-ancestor", STAGING, "HEAD"]),
+        ""
+    );
+    assert_eq!(
+        git(&w.root, &["status", "--porcelain", "--untracked-files=no"]),
+        ""
+    );
+    // the next round on the same lines files
+    let round = amended.replace(
+        "its enforcement.",
+        "its enforcement and, apart from it, its self-assessment.",
+    );
+    put(&w.root, SPEC, &round);
+    git(&w.root, &["commit", "-qam", "479: amendment 1, round 2"]);
+    let said = file(&w.root, "", &[], None);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert_eq!(
+        git(&w.root, &["show", &format!("{STAGING}:{SPEC}")]),
+        round.trim()
+    );
+    assert!(on_staging(&w, "rust/handed.rs"));
+    assert!(!on_staging(&w, "specs/467-a/spec.md"));
+    assert!(w.root.join("specs/467-a/spec.md").is_file());
+}
+
+/// 477 T41 beside another agent's draft (462 T626's filing aside): the clone moves to its own commit merged with the held filing,
+/// the draft untouched; where that checkout would overwrite the draft, the clone stays at its commit and the reply names the merge
+/// to move to once the draft is committed.
+#[test]
+fn a_filing_aside_that_holds_back_moves_the_clone_to_its_merge_or_names_it() {
+    let w = super::with_a_foreign_draft("file-staged-held-aside");
+    put(&w.root, "specs/467-a/spec.md", DRAFT);
+    git(&w.root, &["add", "specs/467-a/spec.md"]);
+    git(&w.root, &["commit", "-qm", "467: drafted"]);
+    w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    let said = file(&w.root, "451: T10 filed", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("the clone at its own commit merged with that tip"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(w.rev("HEAD^2"), w.rev(STAGING));
+    assert!(w.root.join("rust/handed.rs").exists());
+    assert!(!on_staging(&w, "specs/467-a/spec.md"));
+    super::the_draft_stands(&w);
+    // a hand-in changed the drafted file: the clone stays at its commit, the merge named
+    w.hand_in(&[(
+        super::SPEC_MD,
+        &format!("{FAITHFUL_SPEC}- as a hand-in left it\n"),
+    )]);
+    put(
+        &w.root,
+        TASKS_MD,
+        &with_task("T10").replace("T10 filed\n", "T10 filed\n- [ ] T11 filed\n"),
+    );
+    let said = file(&w.root, "451: T11 filed", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("the clone at its own commit, which keeps what was held"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s"]),
+        "451: T11 filed"
+    );
+    assert!(
+        !said.stdout.contains(", which refs/heads/staging holds"),
+        "{}",
+        said.stdout
+    );
+    // the commit named: the clone's own merged with staging's tip
+    let at = said
+        .stdout
+        .split("checkout --detach ")
+        .nth(1)
+        .and_then(|r| r.split_whitespace().next())
+        .unwrap_or_default();
+    assert_eq!(w.rev(&format!("{at}^2")), w.rev(STAGING), "{}", said.stdout);
+    assert_eq!(w.rev(&format!("{at}^1")), w.rev("HEAD"));
+    super::the_draft_stands(&w);
+}

@@ -581,7 +581,7 @@ pub struct Closed {
 /// with nothing for the session to decide, closed on `reason` at `now` - its batch ended, a done ref still standing at one of its
 /// handed-in commits (none standing: history, its carry spent them or a moot parked them), and EVERY such commit carried (a copy of
 /// its patch with its code standing on `origin/main` or `staging`, [`on_main`] - the evidence `make repair-moot` asks of any other
-/// kind). A commit no base carries may be lost work, so its entry is left to the session. One `for-each-ref` a call where no done
+/// kind - or the lane end's own carry of it, [`by_lane_end`], 477 T40). A commit no base carries may be lost work, so its entry is left to the session. One `for-each-ref` a call where no done
 /// ref or task branch stands, the case of nearly every poll.
 #[must_use]
 pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
@@ -606,7 +606,7 @@ pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
         };
         let Ok(carried) = commits
             .iter()
-            .map(|c| on_main(common, c))
+            .map(|c| on_main(common, c).or_else(|e| by_lane_end(common, c).ok_or(e)))
             .collect::<Result<Vec<_>, _>>()
         else {
             continue;
@@ -622,6 +622,22 @@ pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
         }
     }
     out
+}
+
+/// The lane's end's own carry of the fix-up `sha` (477 T40, lane-254's r299: carried onto staging as bdebc2702d, a delta under a
+/// subject of its own whose patch-id differed, then ejected there as r300's) - its copy on `staging`, else `origin/main`, read by the
+/// mark the carry wrote in its subject (`l7r_gate_task`'s `builder_done::carried`): the evidence, `by` `lane-end`. A copy reverted
+/// since is still its carry; the revert is the ejection's own repair.
+fn by_lane_end(dir: &Path, sha: &str) -> Option<Value> {
+    let one = [sha.to_owned()];
+    [(STAGING, ON_STAGING), (MAIN, ON_MAIN)]
+        .into_iter()
+        .find_map(|(rev, name)| {
+            let copy = l7r_gate_task::builder_done::carried::copies(dir, rev, &one)
+                .into_values()
+                .next()?;
+            Some(json!({"change": sha, "copy": copy, "on": name, "by": "lane-end"}))
+        })
 }
 
 /// `make repair-moot`: the entry `id` of the lane under `common` answered moot on `reason` at `now`, read from the repository

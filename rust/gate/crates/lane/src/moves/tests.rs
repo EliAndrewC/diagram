@@ -279,3 +279,61 @@ fn a_runner_agent_alive_long_after_its_batch_ended_is_reaped() {
     let reaped = made.iter().any(|l| l["move"] == "reap" && l["pid"] == pid);
     assert!(reaped, "{made:?}");
 }
+
+/// RED FIRST (477 T40, lane-254's r299): `make lane-end` carried the fix-up 00a315b30e onto staging as bdebc2702d - its delta on
+/// staging's tip, under the lane's own subject, so a patch-id of its own (other context) - and the correctness tier then ejected
+/// that copy (check-1522's revert, its own repair r300). No base held a copy by patch-id, so the runner left r299 to the session,
+/// and the hand-ins named it "none carries it". The lane's recorded carry is the evidence: closed, its done refs parked.
+#[test]
+fn an_ended_batch_s_fix_up_carried_by_the_lane_s_end_is_closed_though_its_copy_s_patch_differs() {
+    let w = world("move-moot-lane-end", false, true);
+    let root = w.root();
+    // staging stood at main and moved on (another hand-in rewrote a line of the fix-up's context)
+    git(
+        root,
+        &["checkout", "-q", "--detach", "refs/remotes/origin/main"],
+    );
+    commit(root, "rust/a.rs", "fn a() {\n    zero();\n    two();\n}\n");
+    let base = format!("--merge-base={}^", w.fix);
+    let merged = git(root, &["merge-tree", "--write-tree", &base, "HEAD", &w.fix]);
+    let subject = format!(
+        "lane-end: batch lane-78's fix-up r124 ({}) carried onto staging - c",
+        &w.fix[..10]
+    );
+    let tree = merged.lines().next().unwrap().to_owned();
+    let copy = git(root, &["commit-tree", &tree, "-p", "HEAD", "-m", &subject]);
+    git(root, &["checkout", "-q", "--detach", &copy]);
+    // the correctness tier ejected the copy (check-1522): reverted on staging, a repair of its own
+    git(root, &["revert", "--no-edit", &copy]);
+    git(root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let made = sweep(&w.common, NOW);
+    assert_eq!(made.len(), 1, "{made:?}");
+    assert!(mooted(&w.pool(), "r124").is_some_and(|why| why.contains("468 T77")));
+    assert_eq!(git(root, &["for-each-ref", "refs/l7r/done/"]), "");
+    let carried = &made[0]["carried"][0];
+    assert_eq!(carried["change"], w.fix.as_str());
+    assert_eq!(carried["copy"], copy.as_str());
+    assert_eq!(carried["on"], "staging");
+    assert_eq!(carried["by"], "lane-end");
+}
+
+/// A lane-end carry of ANOTHER commit is no carry of this one: left to the session.
+#[test]
+fn a_lane_end_carry_of_another_commit_carries_nothing_of_this_one() {
+    let w = world("move-moot-lane-end-other", false, true);
+    let root = w.root();
+    let subject = "lane-end: batch lane-78's fix-up r124 (0123456789) carried onto staging - c";
+    let copy = git(
+        root,
+        &[
+            "commit-tree",
+            "refs/remotes/origin/main^{tree}",
+            "-p",
+            "refs/remotes/origin/main",
+            "-m",
+            subject,
+        ],
+    );
+    git(root, &["update-ref", "refs/heads/staging", &copy]);
+    w.untouched();
+}

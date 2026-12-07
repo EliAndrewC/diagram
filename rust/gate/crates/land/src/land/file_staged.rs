@@ -23,7 +23,8 @@
 //!    - but a feature directory the landing's first pass would refuse on `staging` - a spec.md with no FAITHFUL, a directory with
 //!      no spec.md, a spec the Affects check names, a closing that owes what closing owes (477 T34: the push's `closing` row,
 //!      which lane-254 met first) - is HELD BACK (468 T13, [`held`]): `staging` takes a commit of its own with each such directory
-//!      as its tip had it, and the clone stays at its own commit, keeping the drafts, until what it owes is paid (the spec-cycle
+//!      as its tip had it, and the clone moves to its own commit merged with that new tip ([`held::kept`], 477 T41), keeping the
+//!      drafts, until what it owes is paid (the spec-cycle
 //!      records FAITHFUL, the closing's owes are met) and a later filing files them; the held-tree filing below ([`file_from`],
 //!      468 T10's door) holds the same back;
 //!    - and at `start-base` `develop`, a filing whose every path is spec-only is laid onto `develop` at once, `staging` taking that
@@ -77,7 +78,7 @@ impl Stop {
 }
 
 /// A filing that moved `staging` or found nothing new: its tip before and after, how it got there, and what it held back
-/// ([`held`], 468 T13) - where that is not empty `staging` took a commit of its own, the clone's HEAD left where it stood.
+/// ([`held`], 468 T13) - where that is not empty `staging` took a commit of its own, and the clone its own commit merged with it.
 struct Done {
     from: String,
     to: String,
@@ -85,6 +86,9 @@ struct Done {
     held: Vec<held::Held>,
     /// The fast track onto `develop` (468 T192, [`super::fast_track`]).
     track: super::fast_track::Track,
+    /// Where the clone moves: `to` where nothing was held, the clone's own commit merged with `to` where something was
+    /// ([`held::kept`], 477 T41), none where `staging` did not move.
+    clone_at: Option<String>,
 }
 
 impl Done {
@@ -297,22 +301,27 @@ fn filed_aside(
     let _ = git(tree, &["worktree", "remove", "--force", &place]);
     let done = done?;
     let mut note = None;
-    // a filing that held a directory back leaves the clone where it was: staging's tip lacks the held drafts
-    if let Some(to) = done
+    // where staging moved, the clone to its tip - or, where something was held, to its own commit merged with it (477 T41)
+    if let Some((to, held)) = done
         .as_ref()
         .ok()
-        .filter(|d| d.held.is_empty())
-        .map(|d| &d.to)
+        .and_then(|d| d.clone_at.as_ref().map(|at| (at, !d.held.is_empty())))
     {
         let (rc, out) = git(tree, &["checkout", "-q", "--detach", to])?;
         // the session's own edits of a file the tip changed too carried onto it where they lay (468 T139)
         if rc != 0 && !carried::carried(tree, head, to)? {
+            // where something was held, staging lacks the clone's commit, and the clone's place is its own merge
+            let (holds, then) = if held {
+                (String::new(), short(to))
+            } else {
+                (format!(", which {STAGING} holds"), STAGING.to_owned())
+            };
             note = Some(format!(
-                "file-staged: the clone left at its commit {}, which {STAGING} holds: its checkout of {} stops on another agent's uncommitted work ({}) - once that is committed: git -C {} checkout --detach {STAGING}\n",
+                "file-staged: the clone left at its commit {}{holds}: its checkout of {} stops on another agent's uncommitted work ({}) - once that is committed: git -C {} checkout --detach {then}\n",
                 short(head),
                 short(to),
                 lines(&out).join(" | "),
-                tree.display()
+                tree.display(),
             ));
         }
     }
@@ -351,8 +360,9 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
         }
         // what the landing's first pass would refuse once on `staging`, held back (468 T13)
         let held_back = held::held(tree, &tip, &to)?;
+        let merged = to;
         let to = if held_back.is_empty() {
-            to
+            merged.clone()
         } else {
             let subject = format!(
                 "file-staged: the clone's {} filed onto staging {}, {} feature director{} held back",
@@ -361,7 +371,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                 held_back.len(),
                 if held_back.len() == 1 { "y" } else { "ies" }
             );
-            if let Some(f) = held::without(tree, &tip, &to, &held_back, &subject)? {
+            if let Some(f) = held::without(tree, &tip, &merged, &held_back, &subject)? {
                 f
             } else {
                 must(tree, &["checkout", "-q", "--detach", head])?;
@@ -371,6 +381,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                     how: "nothing new: every change it holds is held back".to_owned(),
                     held: held_back,
                     track: super::fast_track::Track::Silent,
+                    clone_at: None,
                 }));
             }
         };
@@ -385,6 +396,12 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                     super::fast_track::Track::Moved { staging, .. } => staging.clone(),
                     _ => to,
                 };
+                // where something was held, the clone's own commit merged with the tip it filed (477 T41)
+                let clone_at = if held_back.is_empty() {
+                    to.clone()
+                } else {
+                    held::kept(tree, head, &merged, &to)?
+                };
                 let at = if held_back.is_empty() { &to } else { head };
                 must(tree, &["checkout", "-q", "--detach", at])?;
                 return Ok(Ok(Done {
@@ -393,6 +410,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                     how,
                     held: held_back,
                     track,
+                    clone_at: Some(clone_at),
                 }));
             }
             Swap::Lost(stands) => {
@@ -493,7 +511,17 @@ fn filing(
         ));
     }
     let (done, note) = if left.is_empty() {
-        (filed(tree, &head, between)?, None)
+        let done = filed(tree, &head, between)?;
+        // where something was held, the clone to its own commit merged with the tip (477 T41)
+        if let Some(at) = done
+            .as_ref()
+            .ok()
+            .filter(|d| !d.held.is_empty())
+            .and_then(|d| d.clone_at.as_ref())
+        {
+            must(tree, &["checkout", "-q", "--detach", at])?;
+        }
+        (done, None)
     } else {
         filed_aside(tree, &head, between)?
     };
@@ -506,7 +534,12 @@ fn filing(
                 short(&d.from),
                 short(&d.to),
                 d.how,
-                if !d.held.is_empty() { "the clone at its own commit, which keeps what was held" } else if note.is_some() { "the clone at its commit below it" } else { "the clone stands at it" },
+                match (d.held.is_empty(), note.is_some()) {
+                    (false, false) => "the clone at its own commit merged with that tip, which keeps what was held",
+                    (false, true) => "the clone at its own commit, which keeps what was held",
+                    (true, true) => "the clone at its commit below it",
+                    (true, false) => "the clone stands at it",
+                },
                 d.held_said(),
                 note.unwrap_or_default(),
                 d.track.said()

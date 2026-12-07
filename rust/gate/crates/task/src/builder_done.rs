@@ -821,6 +821,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env, msg: &str, guard: &str
 mod also;
 mod answered;
 mod build_on;
+pub mod carried;
 mod delta;
 mod found;
 mod listing;

@@ -328,9 +328,10 @@ fn put(
 ) -> Result<String, String> {
     let subject = git(clone, &["log", "-1", "--format=%s", &fix.commit]).1;
     let message = format!(
-        "lane-end: batch {id}'s fix-up {} ({}) carried onto staging - {}\n\nThe batch ended {how}; its fix-up's delta alone, against the batch as carried (464 T69).\n",
+        "lane-end: batch {id}'s fix-up {} {} - {}\n\nThe batch ended {how}; its fix-up's delta alone, against the batch as carried (464 T69).\n",
         fix.repair,
-        short(&fix.commit),
+        // 477 T40: the mark a hand-in's listing and the routine moot read the carry by
+        l7r_gate_task::builder_done::carried::mark(&fix.commit),
         subject.trim()
     );
     let base = format!("--merge-base={delta}^");

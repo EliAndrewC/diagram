@@ -20,6 +20,8 @@
 //!    `staged`) that `staging` lacks is still lost work. A fix-up whose batch the lane has ENDED ([`ended`], 468 T63) waits on no
 //!    batch: it is named with the `make repair-moot` that closes it (468 T62). WHY: at 468 T62's hand-in r124's 02c17b77dc
 //!    (`refs/l7r/done/463-T115`, `468-T55`) was listed as waiting on lane-78, which had ended superseded at 04:17Z 2026-12-02.
+//!    A fix-up the lane's end CARRIED, its copy a delta under a subject of its own, is held by that copy (`carried::copies`, 477
+//!    T40: r299's 00a315b30e, carried as bdebc2702d, was named "none carries it").
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -147,6 +149,15 @@ pub(super) fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> S
     let shas: Vec<String> = all.iter().map(|d| d.sha.clone()).collect();
     let mut held = held_by(clone, STAGING, &shas);
     held.extend(held_by(clone, "origin/main", &shas));
+    // 477 T40 (lane-254's r299): a fix-up the lane's end carried as a delta of its own, held by its copy's recorded carry
+    let rest: Vec<String> = shas
+        .iter()
+        .filter(|s| !held.contains(*s))
+        .cloned()
+        .collect();
+    for rev in [STAGING, "refs/remotes/origin/main"] {
+        held.extend(super::carried::copies(clone, rev, &rest).into_keys());
+    }
     // one line a ref (463 T152): a task branch stands for each of its tasks, `dones` giving one `Done` a task
     let mut off: Vec<&Done> = Vec::new();
     for d in all.iter().filter(|d| !held.contains(&d.sha)) {

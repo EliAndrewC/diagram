@@ -311,3 +311,83 @@ fn a_released_task_branch_at_a_take_main_merge_carries_no_change_of_its_own() {
         format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/heads/task/9001-T05 {} - NEVER REACHED STAGING (lost work): make carry COMMIT={lost} in a tree at staging, then make file-staged\n", &lost[..10])
     );
 }
+
+#[test]
+fn an_ended_batch_s_fix_up_the_lane_carried_onto_staging_is_held_by_its_carried_copy() {
+    // RED FIRST (477 T40, lane-254's r299): `make lane-end` carried 00a315b30e onto staging as bdebc2702d - its delta committed on
+    // staging's tip, under the lane's own subject and a new author time - yet 477 T39's hand-in named 00a315b30e "its batch lane-254
+    // has ended, so none carries it" and owed make repair-moot: the carried rule (author time and subject) never meets the copy
+    let (_dir, root, _e, tree) = held("done-fixup-carried", "T01");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    put(&tree, "scripts/d.py", "w = 1\n");
+    git(&tree, &["add", "-A"]);
+    git(
+        &tree,
+        &["commit", "-qm", "lane-254 fix-up r299: lint reds mended"],
+    );
+    let fix = git(&tree, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/l7r/done/9001-T05", &fix]);
+    let done = json!({"event": "done", "tree": tree, "detail": "9001 T05", "commit": fix, "repair_of": "r299"});
+    builder_tree::log_in(&common_of(&root), &done);
+    let lane = common_of(&root).join("l7r-lane");
+    std::fs::create_dir_all(&lane).unwrap();
+    let entry =
+        json!({"repair": "r299", "kind": "fixup", "batch": "lane-254", "tasks": ["9001:T05"]});
+    std::fs::write(lane.join("repairs.jsonl"), format!("{entry}\n")).unwrap();
+    let log = [
+        json!({"event": "batch", "batch": "lane-254", "changes": []}),
+        json!({"event": "fixup", "batch": "lane-254", "repair": "r299"}),
+        json!({"event": "stop", "batch": "lane-254"}),
+    ]
+    .map(|l| format!("{l}\n"))
+    .concat();
+    std::fs::write(lane.join("lane.jsonl"), &log).unwrap();
+    // staging moves on (another hand-in), then the lane's end carries the fix-up's delta onto its tip as `end::carry::put` does
+    commit(&root, "scripts/e.py", "v = 1\n");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let base = format!("--merge-base={fix}^");
+    let merged = git(
+        &root,
+        &[
+            "merge-tree",
+            "--write-tree",
+            &base,
+            "refs/heads/staging",
+            &fix,
+        ],
+    );
+    let subject = format!("lane-end: batch lane-254's fix-up r299 ({}) carried onto staging - lane-254 fix-up r299: lint reds mended", &fix[..10]);
+    let copy = git(
+        &root,
+        &[
+            "commit-tree",
+            merged.lines().next().unwrap(),
+            "-p",
+            "refs/heads/staging",
+            "-m",
+            &subject,
+        ],
+    );
+    git(&root, &["update-ref", "refs/heads/staging", &copy]);
+    assert_eq!(super::super::off_staging(&root), "");
+    // a carry of ANOTHER commit is no carry of this one: named as before
+    git(
+        &root,
+        &["update-ref", "refs/heads/staging", &format!("{copy}^")],
+    );
+    let other = subject.replace(&fix[..10], "0123456789");
+    let not_it = git(
+        &root,
+        &[
+            "commit-tree",
+            merged.lines().next().unwrap(),
+            "-p",
+            "refs/heads/staging",
+            "-m",
+            &other,
+        ],
+    );
+    git(&root, &["update-ref", "refs/heads/staging", &not_it]);
+    assert!(super::super::off_staging(&root)
+        .contains("its batch lane-254 has ended, so none carries it"));
+}
