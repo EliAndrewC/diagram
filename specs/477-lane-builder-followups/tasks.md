@@ -28,3 +28,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T143 make file-staged FILES=<paths> whose paths are already committed fails as 'git commit -q -m <MSG> failed: HEAD detached from <sha>' (Makefile:971), which hides that nothing was left to commit - say the paths are already committed and file the commit as plain make file-staged would
       research: rendering
+- [ ] T144 a page-session brief a builder hands in (454 T20's c8-check.md, f7e776d086) reaches staging but never the pages tree, which scripts/sync-with-main.sh sync-in takes from main alone - starting C8 took a hand sync and cherry-pick; let make page-session take a BRIEF= named on staging or develop into the pages tree itself
+      research: rendering
+- [ ] T145 scripts/sync-with-main.sh sync-in of the pages tree stopped on a specs/477-lane-builder-followups/plan.md conflict merge-archive left unresolved: main had archived T139's section (its plan-archive marker), the pages tree's staging side still held T139's open section beside T141's new one - merge-archive should take the marker over a section plan-done.md holds and keep the other side's new sections
+      research: rendering
