@@ -2,7 +2,7 @@
 
 ## The decision
 
-The number of builder trees the coordinating session keeps held is a set count, `L7R_BUILDERS` (3, a GUESS knob), up to which the pool-idle Stop fills the pool and past which it holds nothing.
+The number of builder trees the coordinating session keeps held is a set count, `L7R_BUILDERS` (4, an interim GUESS knob: its row under Its knobs; 3 before feature 461 raised it, `history.md`), up to which the pool-idle Stop fills the pool and past which it holds nothing.
 
 Label `CONVENTION`: the row quotes the GM on keeping tasks in flight, not on their number, which it labels a GUESS knob.
 
