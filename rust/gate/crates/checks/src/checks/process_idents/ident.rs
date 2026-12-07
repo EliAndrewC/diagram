@@ -91,6 +91,7 @@ pub(super) fn read(root: &Path, problems: &mut Vec<String>) -> BTreeMap<String, 
         .into_iter()
         .map(|(name, v, measurements)| {
             fields(&name, &v, &measurements, problems);
+            super::criteria::check(root, &name, &v, problems);
             let retired = retired(&name, &v, &known, problems);
             let triggers = v
                 .get("triggers")

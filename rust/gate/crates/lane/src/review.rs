@@ -47,6 +47,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+use l7r_gate_checks::checks::process_idents::criteria;
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::tier_review::{
     self, Change, Class, Earlier, State, FINDING, VERDICT,
@@ -93,6 +94,9 @@ pub struct Shown {
     /// Its review in an earlier batch (464 T50; set by [`write_bundle`] alone): its findings there answered, it is carried as one
     /// line naming that review; some open, it is shown whole with them listed.
     pub earlier: Option<Earlier>,
+    /// The process decisions its diff cites, its `PROCESS:` lines (479 T11; `checks`' `process_idents::criteria::cited`), read
+    /// from the whole diff before its cut.
+    pub cites: BTreeSet<String>,
 }
 
 /// The `Decisions:` list of a commit's `message` (the hand-in's form, `land`'s `hand_in::decisions`): its opening line and the
@@ -178,6 +182,7 @@ pub fn shown(common: &Path, tree: &Path, commits: &[String]) -> Result<Vec<Shown
             let h = hand_ins.iter().rev().find(|h| log::names(&full, &h.commit));
             let mut diff = git(tree, &["show", "--format=", "--first-parent", "-p", &full])
                 .unwrap_or_default();
+            let cites = criteria::cited(&diff);
             if diff.len() > DIFF_CAP {
                 let cut = (0..=DIFF_CAP)
                     .rev()
@@ -200,14 +205,15 @@ pub fn shown(common: &Path, tree: &Path, commits: &[String]) -> Result<Vec<Shown
                 repair_of: if h.is_none() { repair_of(&full) } else { None },
                 diff,
                 earlier: None,
+                cites,
             })
         })
         .collect()
 }
 
-/// The bundle's text (the module's doc).
+/// The bundle's text (the module's doc), `criteria` the process decisions' reviewer criteria its changes cite ([`criteria_text`]).
 #[must_use]
-pub fn text(batch: &str, shown: &[Shown]) -> String {
+pub fn text(batch: &str, shown: &[Shown], criteria: &str) -> String {
     let (carried, whole): (Vec<&Shown>, Vec<&Shown>) = shown.iter().partition(|s| is_carried(s));
     let mut out = format!("# The tier review of batch {batch}\n\n");
     let _ = writeln!(out, "MODE 4 (plan review), batched (feature 464 T06; FR-012 as amended 2026-11-28): no builder of these {} change(s) wrote a plan section; each commit's `Decisions:` list stands in its place. Judge each list and the code against the task line it names (read the task's line in its feature's tasks.md, and the spec it cites). Find what is WRONG - a defect, a decision the task line or the GM's words do not allow - never a difference of taste.\n", shown.len());
@@ -226,6 +232,7 @@ pub fn text(batch: &str, shown: &[Shown]) -> String {
         out,
         "`{VERDICT} CLEAR` (no finding line) or `{VERDICT} FINDINGS`.\n"
     );
+    out.push_str(criteria);
     for s in whole {
         section(&mut out, s);
     }
@@ -304,6 +311,46 @@ fn section(out: &mut String, s: &Shown) {
         None => out.push_str("(no Decisions: list in the message)\n\n"),
     }
     let _ = writeln!(out, "```diff\n{}\n```\n", s.diff.trim_end());
+}
+
+/// THE PROCESS DECISIONS' REVIEWER CRITERIA the changes `shown` cite (479 T11; spec FR-020, SC-013; plan D17): for each ident a
+/// change's diff cites whose `enforcement` names [`AGENT`] in a `reviewer` entry, its criteria from its own `criteria.md`, under a
+/// heading of their own - read at the last change citing it (`git show <commit>:<path>` in `tree`), so a change that writes or
+/// moves a criterion is judged by it as it stands there. Empty where no change cites such an ident. WHY in the bundle: the shared
+/// reviewer has one structural brief and is fed each decision's criteria with the change it judges (the GM's question of
+/// 2026-12-07 and the session's answer he approved, `specs/479-process-idents/spec.md` FR-020).
+#[must_use]
+pub fn criteria_text(tree: &Path, shown: &[&Shown]) -> String {
+    let mut by: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for s in shown {
+        for ident in &s.cites {
+            by.entry(ident).or_default().push(&s.change.commit);
+        }
+    }
+    let mut out = String::new();
+    for (ident, commits) in by {
+        let Some(at) = commits.last() else { continue };
+        let read = |path: &str| git(tree, &["show", &format!("{at}:{path}")]);
+        let fed = criteria::for_agent(&read, ident, AGENT);
+        if fed.is_empty() {
+            continue;
+        }
+        let named: Vec<&str> = commits.iter().map(|c| &c[..c.len().min(10)]).collect();
+        let _ = writeln!(
+            out,
+            "### {ident} (cited by {})\n\n{}",
+            named.join(", "),
+            // each criterion's own `##` heading set under its decision's
+            fed.iter()
+                .map(|c| format!("##{}", c.text))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+    }
+    if out.is_empty() {
+        return out;
+    }
+    format!("## The process decisions' reviewer criteria\n\nThe change(s) named under each decision below cite it (a `PROCESS:` line), and its `ident.json` names this review to apply the criteria that follow, kept in `dev/process/<IDENT>/criteria.md` (479 T11; FR-020). Judge each such change against each criterion of the decisions it cites: one it breaks is a finding, classified as any other.\n\n{out}")
 }
 
 /// The bundle's file for `batch` under `common`.
@@ -389,9 +436,11 @@ pub fn write_bundle(
         };
         s.earlier = tier_review::earlier_by(&log, batch, &same);
     }
+    let whole: Vec<&Shown> = shown.iter().filter(|s| !is_carried(s)).collect();
+    let criteria = criteria_text(tree, &whole);
     let file = bundle_path(common, batch);
     std::fs::create_dir_all(file.parent().unwrap_or(common))
-        .and_then(|()| std::fs::write(&file, text(batch, &shown)))
+        .and_then(|()| std::fs::write(&file, text(batch, &shown, &criteria)))
         .map_err(|e| format!("tier review: {}: {e}\n", file.display()))?;
     let listed = shown.iter().filter(|s| s.decisions.is_some()).count();
     let carried = shown.iter().filter(|s| is_carried(s)).count();
@@ -559,9 +608,11 @@ pub fn write_check(
     }
     let folds = tier_review::fold::handed(&log, batch);
     let mut shown_text = String::new();
-    for s in shown(common, tree, &[commit.to_owned()])? {
-        section(&mut shown_text, &s);
+    let fixup = shown(common, tree, &[commit.to_owned()])?;
+    for s in &fixup {
+        section(&mut shown_text, s);
     }
+    shown_text.push_str(&criteria_text(tree, &fixup.iter().collect::<Vec<_>>()));
     let file = check_path(common, batch);
     std::fs::create_dir_all(file.parent().unwrap_or(common))
         .and_then(|()| {

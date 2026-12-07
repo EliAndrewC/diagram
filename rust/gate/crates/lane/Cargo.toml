@@ -16,6 +16,8 @@ reads = ["Makefile", ".claude/agents/tier-cycle.md"]
 l7r_gate_core = { path = "../core" }
 # the correctness tier takes main into staging and moves develop through the land crate's own functions (461 T135)
 l7r_gate_land = { path = "../land" }
+# the process decisions' reviewer criteria a change cites, fed in the tier review's bundle (479 T11, plan D17)
+l7r_gate_checks = { path = "../checks" }
 # the tier review's findings log and its classes (464 T06)
 l7r_gate_reviews = { path = "../reviews" }
 # `unit_tests_only`: a `test` unit is folded into a `cover` re-check only where a green cover answers for it (465 T23)

@@ -22,6 +22,7 @@ use super::Outcome;
 
 mod checklist;
 mod cite;
+pub mod criteria;
 mod ident;
 mod owed;
 mod settings;
