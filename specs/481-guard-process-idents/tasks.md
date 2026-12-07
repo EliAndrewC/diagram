@@ -14,8 +14,6 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
 
 ## Tasks
 
-- [ ] T14 the idents of the guard table's part 08 (docs/guards/08-guard-table.md): each ident's directory written or extended, each row's guard citing it with PROCESS:, each row moved verbatim into its decision.md with a history.md entry, the part removed (spec FR-001 to FR-003, FR-005, SC-001, SC-002; plan D11 to D14, D16); its files include HELD guard sources
-      research: rendering
 - [ ] T15 the knob table's knobs moved into the idents of the decisions they serve - each row verbatim into decision.md, its value in ident.json, its constant citing the ident and its baseline row pruned - and the knob table's part removed (spec FR-011, FR-005; plan D16, D18); its files include HELD guard sources
       research: rendering
 - [ ] T16 the copy of the old root CLAUDE.md's guard table moved, each row to the history.md of the idents of the decision it covers and the rows covering none to the feature's archive file, and its parts removed (spec FR-010, FR-005; plan D11, D16, D19)
