@@ -34,14 +34,17 @@ hook must. Four ident directories exist under `dev/process/`.
 He approved the proposal as a whole: "yes please file that - I agree with your proposal for how it should work" (2026-12-07).
 Then he added (2026-12-07, `request.md`, "His addition"): "we should make sure we're not blowing through our token budget by
 reading and processing any especially large files over and over again, e.g. doing the guard work might require splitting up
-guards.md first- same with any other .md file we need to read a lot." This spec is that proposal's six items and his addition
-(FR-014, FR-015).
+guards.md first- same with any other .md file we need to read a lot." This spec is that proposal's six items and the part of his
+addition that the guard work reads (FR-014, FR-015); by the session's ruling of 2026-12-07, the other much-read large `.md` files
+of his last clause are 477 T102's (FR-015).
 
 ## Requirements
 
-Three voices are kept apart below: **the GM's words** (his question, his approval and his addition, verbatim, `request.md`);
-**the proposal** (the coordinating session's six items of 2026-12-07, which he approved as a whole); **the spec's** (a choice this
-spec makes where neither settles it, the simpler route, each marked so). Each requirement names the voice it rests on. Where an
+Four voices are kept apart below: **the GM's words** (his question, his approval and his addition, verbatim, `request.md`);
+**the proposal** (the coordinating session's six items of 2026-12-07, which he approved as a whole); **the session's rulings**
+(the coordinating session's three rulings of 2026-12-07 on what this spec's first draft left open - which large files this feature
+splits, when, and how a tool's fixed path follows a split; not his words and not the proposal's); **the spec's** (a choice this
+spec makes where none of them settles it, the simpler route, each marked so). Each requirement names the voice it rests on. Where an
 item below names 479's ident format - `PROCESS:`, `decision.md`, `history.md`, `ident.json`, `measurements.jsonl` - it means that
 format as it stands when 479 closes (FR-012), not as it stands today.
 
@@ -126,7 +129,9 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
 - **FR-012 Sequencing: built after 479 closes.** The proposal, item 6: "A feature of its own, built after 479 closes, so 479's
   checker and ident format are settled first." No part of this feature is built until feature 479 closes; this is recorded here
   as a dependency (the header's **Depends on**), not as a task. The spec's reading of "so 479's checker and ident format are
-  settled first", not the proposal's words: every ident this feature writes is checked by 479's checker as it then stands.
+  settled first", not the proposal's words: every ident this feature writes is checked by 479's checker as it then stands. The
+  session's ruling (2026-12-07): within this feature, FR-014's split of `docs/guards.md` comes first, and FR-015's splits, if
+  any, come after it; the splits of other much-read large `.md` files are 477 T102's (FR-015) and are not held for 479's close.
 
 ### Measurements
 
@@ -143,7 +148,8 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   again, e.g. doing the guard work might require splitting up guards.md first" ("spuitting" in the dictation, read as
   "splitting", as `request.md` records). His first clause reaches "any especially large files". The spec's reading, not his
   words: this requirement takes the file his example names - this feature's build does not read `docs/guards.md` whole over and
-  over - and FR-015 takes the other `.md` files his last clause names; a large file that is not a `.md` file is out of this
+  over - and FR-015 takes the other `.md` files this feature's build must read repeatedly; the other much-read large `.md`
+  files his last clause names are 477 T102's (the session's ruling, FR-015); a large file that is not a `.md` file is out of this
   feature (Out of scope), since both his examples are `.md` files. The route is his example: before any step of the build reads
   its rows - FR-004's count, FR-001's citations, FR-002's moves - `docs/guards.md` is split into files under `docs/guards/` with a
   `docs/guards/CLAUDE.md` index naming each file and what it holds, the shape his question named ("split up into many files
@@ -155,16 +161,27 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   stands, unchanged, in exactly one part, in its order - and the split's commit removes `docs/guards.md` (FR-005); no part is over
   20,000 bytes, a GUESS, a knob no claim states for a `.md` file, taken from the cap the research record holds a question's prose
   to (`docs/research-record-rules.md`, "A question has a size") and the size 477 T102 measures `.md` files from. How the file is
-  divided (by its sections, by the decision groups of FR-003, or another way) is the plan's.
+  divided (by its sections, by the decision groups of FR-003, or another way) is the plan's. The session's ruling (2026-12-07):
+  where a tool reads `docs/guards.md` at a fixed path, the split's own task moves that path to the split's parts or index, in
+  the same task.
 
-- **FR-015 Any other .md file read a lot is split the same way.** The GM's words, his addition (2026-12-07): "same with any other
-  .md file we need to read a lot." Any other `.md` file that is especially large and read a lot is split as FR-014 splits
-  `docs/guards.md`: into files under a directory with a `CLAUDE.md` index, every line kept in exactly one part, no part over
-  FR-014's 20,000 bytes, and its pointers and the path lists that name it following it as FR-008's do. This spec names no file;
-  which files qualify is measured, not guessed. The spec's choices, each a GUESS, a knob no claim states: "especially large" is
-  over FR-014's 20,000 bytes; "read a lot" is read whole at least ten times in the last 7 days of session and subagent
-  transcripts, the window 477 T102 measures; the measurement is taken and recorded with its date and method before any such file
-  is split. Unlike FR-014's split, these splits are the end state: the file does not go away into idents.
+- **FR-015 Another .md file the guard work reads repeatedly is split the same way; the rest are 477 T102's.** The GM's words,
+  his addition (2026-12-07): "doing the guard work might require splitting up guards.md first- same with any other .md file we
+  need to read a lot." The session's ruling (2026-12-07), not his words: this feature splits only what the guard work reads -
+  `docs/guards.md` (FR-014) and any other `.md` file this feature's build must read repeatedly - tying his last clause to his
+  "doing the guard work". Every other much-read large `.md` file is 477 T102's, which measures them; each one over T102's
+  threshold becomes its own split task outside this feature. This narrows his "any other .md file we need to read a lot" within
+  this feature; EXCEPTION, for `spec-fidelity` to rule on: his clause is carried for files outside the guard work by 477 T102,
+  not by this spec. So FR-015 does not reach `dev/review-ledger.md`, the constitution or a `specs/` file unless the build itself
+  must read it repeatedly (the session's ruling).
+  Which files qualify: the plan names the `.md` files the build's steps read whole; a file other than `docs/guards.md` that is
+  over FR-014's 20,000 bytes and that more than one step of the build reads whole is split (the spec's reading of "read
+  repeatedly", the simpler route; "more than one step" is a GUESS, a knob no claim states). This spec names no file; the plan may
+  find none. Each such file is split as FR-014 splits `docs/guards.md`: into files under a directory with a `CLAUDE.md` index,
+  every line kept in exactly one part, in its order, no part over FR-014's 20,000 bytes, and its pointers and the path lists that
+  name it following it as FR-008's do; it is split after FR-014's split (FR-012) and before the first step that reads it. The
+  session's ruling (2026-12-07): where a tool reads such a file at a fixed path, its split moves the tool's path in the same task.
+  The spec's choice: unlike FR-014's split, these splits are the end state - the file does not go away into idents.
 
 ## Out of scope
 
@@ -178,7 +195,10 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   (FR-003, FR-005). The split itself is in scope, as the working step of his addition that comes before the rest (FR-014); only
   its parts as the end state are out.
 - The spec's reading of his addition, not his words: splitting a large file that is not a `.md` file. His first clause says "any
-  especially large files"; both his examples are `.md` files, and FR-014 and FR-015 take those.
+  especially large files"; both his examples are `.md` files, and FR-014 and FR-015 take those the guard work reads.
+- The session's ruling (2026-12-07), not his words: splitting a much-read large `.md` file that this feature's build does not
+  read repeatedly. 477 T102 measures those, and each over its threshold becomes its own split task outside this feature, not held
+  for 479 (FR-012, FR-015).
 
 ## Success criteria
 
@@ -203,8 +223,9 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
 - **SC-009** (FR-014): the commit that splits `docs/guards.md` is this feature's first build commit and removes it; every line of
   it as that commit's parent held it stands, unchanged, in exactly one part under `docs/guards/`, in its order; no part is over
   20,000 bytes; `docs/guards/CLAUDE.md` names every part.
-- **SC-010** (FR-015): the measurement of FR-015 is recorded, dated and with its method, before any other `.md` file is split;
-  each file it finds over both of FR-015's thresholds is split as FR-014's is, and each split meets SC-009's line, size and index
-  checks.
+- **SC-010** (FR-015): the plan names the `.md` files the build's steps read whole, and which of them FR-015 splits (none is a
+  passing answer); each file it splits is split after SC-009's commit and before the first step that reads it, and meets
+  SC-009's line, order, size and index checks; a tool that read it at a fixed path reads it from its new place, changed in the
+  split's own task; no split of a file the build does not read repeatedly is a task of this feature.
 
 ## Review history
