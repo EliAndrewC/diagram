@@ -26,7 +26,7 @@
 //!      as its tip had it, and the clone moves to its own commit merged with that new tip ([`held::kept`], 477 T41), keeping the
 //!      drafts, until what it owes is paid (the spec-cycle
 //!      records FAITHFUL, the closing's owes are met) and a later filing files them; the held-tree filing below ([`file_from`],
-//!      468 T10's door) holds the same back;
+//!      468 T10's door) holds the same back and moves the clone the same way ([`beside`], 477 T44);
 //!    - and at `start-base` `develop`, a filing whose every path is spec-only is laid onto `develop` at once, `staging` taking that
 //!      commit by a merge ([`super::fast_track`], 468 T192), so its tasks are offered while `staging` stands ahead of `develop`;
 //! 4. a lost swap (a hand-in moved `staging` first) is done again on the tip that stands, at most [`take_main::TAKE_TRIES`] times;
@@ -300,32 +300,39 @@ fn filed_aside(
     let done = filed(&aside, head, between);
     let _ = git(tree, &["worktree", "remove", "--force", &place]);
     let done = done?;
-    let mut note = None;
     // where staging moved, the clone to its tip - or, where something was held, to its own commit merged with it (477 T41)
-    if let Some((to, held)) = done
+    let note = match done
         .as_ref()
         .ok()
         .and_then(|d| d.clone_at.as_ref().map(|at| (at, !d.held.is_empty())))
     {
-        let (rc, out) = git(tree, &["checkout", "-q", "--detach", to])?;
-        // the session's own edits of a file the tip changed too carried onto it where they lay (468 T139)
-        if rc != 0 && !carried::carried(tree, head, to)? {
-            // where something was held, staging lacks the clone's commit, and the clone's place is its own merge
-            let (holds, then) = if held {
-                (String::new(), short(to))
-            } else {
-                (format!(", which {STAGING} holds"), STAGING.to_owned())
-            };
-            note = Some(format!(
-                "file-staged: the clone left at its commit {}{holds}: its checkout of {} stops on another agent's uncommitted work ({}) - once that is committed: git -C {} checkout --detach {then}\n",
-                short(head),
-                short(to),
-                lines(&out).join(" | "),
-                tree.display(),
-            ));
-        }
-    }
+        Some((to, held)) => moved(tree, head, to, held)?,
+        None => None,
+    };
     Ok((done, note))
+}
+
+/// The clone at `tree` moved from `head` to `to` by a plain checkout, which carries its uncommitted work; the session's own edits of
+/// a file `to` changed too laid onto its text ([`carried`], 468 T139). Where they do not lay, the clone is left at `head` and the
+/// note returned names the checkout to run once that work is committed - `held` whether the filing held something back, so
+/// `staging` lacks `head` and the clone's place is `to`, its own merge (477 T41).
+fn moved(tree: &Path, head: &str, to: &str, held: bool) -> Result<Option<String>, String> {
+    let (rc, out) = git(tree, &["checkout", "-q", "--detach", to])?;
+    if rc == 0 || carried::carried(tree, head, to)? {
+        return Ok(None);
+    }
+    let (holds, then) = if held {
+        (String::new(), short(to))
+    } else {
+        (format!(", which {STAGING} holds"), STAGING.to_owned())
+    };
+    Ok(Some(format!(
+        "file-staged: the clone left at its commit {}{holds}: its checkout of {} stops on another agent's uncommitted work ({}) - once that is committed: git -C {} checkout --detach {then}\n",
+        short(head),
+        short(to),
+        lines(&out).join(" | "),
+        tree.display(),
+    )))
 }
 
 /// Step 3 and 4: `head` brought under `staging`, a lost swap done again on the tip that stands; `between` the test seam between
@@ -576,8 +583,10 @@ fn filing(
 /// into the clone as a commit `staging` lacks, and every `make builder-brief` then refused until `make file-staged` was run by hand
 /// (2026-11-30, three times). The handout refuses only for the clone's OWN commits (`builder_tree/settled.rs`); a clone ahead of
 /// `staging` by the sync's merges alone has its HEAD brought under `staging` here, by [`filed`] - the swap, a fast-forward or a merge
-/// by the taking of main's rules - in the held tree, never the clone's: the clone's uncommitted work and its HEAD are not touched (a
-/// filing in the clone checks out and, on a stop, resets). Refused (2), nothing done, off `staged`, in a tree not clean, with no
+/// by the taking of main's rules - in the held tree, never the clone's: the clone's HEAD is not touched (a filing in the clone checks
+/// out and, on a stop, resets) unless a directory was held back, when the clone, or the tree filing its own HEAD, is moved beside
+/// the new tip by a plain checkout, its uncommitted work carried ([`beside`], 477 T44). Refused (2), nothing done, off `staged`, in
+/// a tree not clean, with no
 /// `staging` or with `sha` naming no commit; a merge the rules cannot finish stops (1), `staging` unmoved, naming `make file-staged`.
 #[must_use]
 pub fn file_from(tree: &Path, sha: &str) -> Reply {
@@ -611,6 +620,7 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
     let Some(head) = branches::tip(tree, sha)? else {
         return Ok(refused(&format!("{sha} names no commit")));
     };
+    let before = must(tree, &["rev-parse", "HEAD"])?;
     if git(tree, &["merge-base", "--is-ancestor", &head, STAGING])?.0 == 0 {
         return Ok(said(
             format!(
@@ -622,20 +632,23 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
         ));
     }
     Ok(match filed(tree, &head, None)? {
-        Ok(d) => said(
-            format!(
-                "file-staged: the clone's {} (the sync's merges of origin/main, its own spec-cycle commits) filed onto {STAGING} from {}, {} -> {} ({}); the clone itself untouched\n{}{}",
-                short(&head),
-                tree.display(),
-                short(&d.from),
-                short(&d.to),
-                d.how,
-                d.held_said(),
-                d.track.said()
-            ),
-            String::new(),
-            0,
-        ),
+        Ok(d) => {
+            let (clone, note) = beside(tree, &common, &head, &before, &d)?;
+            said(
+                format!(
+                    "file-staged: the clone's {} (the sync's merges of origin/main, its own spec-cycle commits) filed onto {STAGING} from {}, {} -> {} ({}); {clone}\n{}{note}{}",
+                    short(&head),
+                    tree.display(),
+                    short(&d.from),
+                    short(&d.to),
+                    d.how,
+                    d.held_said(),
+                    d.track.said()
+                ),
+                String::new(),
+                0,
+            )
+        }
         Err(stop) => said(
             String::new(),
             format!(
@@ -644,6 +657,52 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
                 lines(&stop.said().join("\n")).join("; ")
             ),
             1,
+        ),
+    })
+}
+
+/// THE CLONE BESIDE A HELD FILING FROM A HELD TREE (477 T44): where [`file_from`]'s filing held a directory back, `staging` took a
+/// commit of its own and lacks `head`, so - as a filing in the clone moves it ([`held::kept`], 477 T41) - each tree standing at
+/// `head` moves to `head` merged with the new tip: the clone where its HEAD is still `head` and no operation stands unfinished in it
+/// (its uncommitted work carried, [`moved`]), and `tree` itself where `before`, its HEAD before the filing, was `head` (`make
+/// task-add`'s released pool tree filing its own commit, 464 T147; clean, as [`from`] asks). Before this the clone stayed at its own
+/// commit and a file filed beside the held directory, changed again by the clone, stopped its next `make file-staged`. What the
+/// reply says of the clone, and the note where its checkout stopped.
+fn beside(
+    tree: &Path,
+    common: &Path,
+    head: &str,
+    before: &str,
+    d: &Done,
+) -> Result<(String, String), String> {
+    let Some(to) = d.clone_at.as_ref().filter(|_| !d.held.is_empty()) else {
+        return Ok(("the clone itself untouched".to_owned(), String::new()));
+    };
+    let clone = l7r_shared::layout::Layout::from_common(common).coordinator();
+    let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    if before == head && real(tree) != real(&clone) {
+        must(tree, &["checkout", "-q", "--detach", to])?;
+    }
+    let at = git(&clone, &["rev-parse", "HEAD"])?.1;
+    if at.trim() != head || !refusals_sparing(&clone, &|_| true)?.is_empty() {
+        return Ok((
+            format!(
+                "the clone, not at {} with nothing unfinished, untouched (that commit merged with the tip, keeping what was held: {})",
+                short(head),
+                short(to)
+            ),
+            String::new(),
+        ));
+    }
+    Ok(match moved(&clone, head, to, true)? {
+        None => (
+            "the clone moved to its own commit merged with that tip, which keeps what was held"
+                .to_owned(),
+            String::new(),
+        ),
+        Some(note) => (
+            "the clone at its own commit, which keeps what was held".to_owned(),
+            note,
         ),
     })
 }

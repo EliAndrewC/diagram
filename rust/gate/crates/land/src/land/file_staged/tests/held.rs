@@ -150,7 +150,10 @@ fn a_filing_from_a_held_tree_holds_the_same_back() {
     assert!(on_staging(&w, "rust/handed.rs"));
     assert!(!on_staging(&w, "specs/467-a/spec.md"));
     assert_eq!(w.rev(&format!("{STAGING}^1")), handed);
-    assert_eq!(w.rev("HEAD"), head);
+    // the clone beside the held filing (477 T44), its drafts kept
+    assert_eq!(w.rev("HEAD^1"), head);
+    assert_eq!(w.rev("HEAD^2"), w.rev(STAGING));
+    assert!(w.root.join("specs/467-a/spec.md").is_file());
 }
 
 /// 477 T34, RED FIRST on lane-254's shape: 449's closing commit (its last box ticked, its report) was filed spec-only while it
@@ -305,4 +308,129 @@ fn a_filing_aside_that_holds_back_moves_the_clone_to_its_merge_or_names_it() {
     assert_eq!(w.rev(&format!("{at}^2")), w.rev(STAGING), "{}", said.stdout);
     assert_eq!(w.rev(&format!("{at}^1")), w.rev("HEAD"));
     super::the_draft_stands(&w);
+}
+
+/// 477 T44, RED FIRST: T41's shape filed from a held tree (`land --file-onto-staging`, a `develop` handout filing the clone's HEAD,
+/// 468 T10's door): the clone was left at its own commit, `staging` holding its amendment in a commit of its own, so the clone's
+/// next round on the same lines stopped the next filing. The clone now moves to its own commit merged with the held filing, its
+/// uncommitted edit carried, and the next round files.
+#[test]
+fn a_held_filing_from_a_held_tree_moves_the_clone_beside_staging_and_its_next_round_files() {
+    const SPEC: &str = "specs/479-p/spec.md";
+    let w = World::new("file-staged-held-from-again", STAGED);
+    put(&w.root, SPEC, FAITHFUL_SPEC);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "479: FAITHFUL"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    let amended =
+        format!("{FAITHFUL_SPEC}\n## Amendment 1\n\nEvery ident declares its enforcement.\n");
+    put(&w.root, SPEC, &amended);
+    put(&w.root, "specs/467-a/spec.md", DRAFT);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "479: amendment 1"]);
+    let own = w.rev("HEAD");
+    hand_in_at(&w.tool, &[("rust/handed.rs", "fn h() {}\n")]);
+    // the session's uncommitted filing in the clone
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    let said = file_from(&w.tool, &own);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("specs/467-a"), "{}", said.stdout);
+    assert!(
+        said.stdout.contains(
+            "the clone moved to its own commit merged with that tip, which keeps what was held"
+        ),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(
+        git(&w.root, &["show", &format!("{STAGING}:{SPEC}")]),
+        amended.trim()
+    );
+    assert!(!on_staging(&w, "specs/467-a/spec.md"));
+    // the clone beside staging's tip, its draft and its uncommitted edit kept; the held tree where it was
+    assert_eq!(w.rev("HEAD^1"), own);
+    assert_eq!(w.rev("HEAD^2"), w.rev(STAGING));
+    assert!(w.root.join("rust/handed.rs").is_file());
+    assert!(w.root.join("specs/467-a/spec.md").is_file());
+    assert!(std::fs::read_to_string(w.root.join(TASKS_MD))
+        .unwrap()
+        .contains("T10 filed"));
+    assert_eq!(git(&w.tool, &["rev-parse", "HEAD"]), own);
+    // the next round on the same lines files
+    let round = amended.replace(
+        "its enforcement.",
+        "its enforcement and, apart from it, its self-assessment.",
+    );
+    put(&w.root, SPEC, &round);
+    git(
+        &w.root,
+        &["commit", "-qm", "479: amendment 1, round 2", "--", SPEC],
+    );
+    let said = file(&w.root, "451: T10 filed", &[], None);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert_eq!(
+        git(&w.root, &["show", &format!("{STAGING}:{SPEC}")]),
+        round.trim()
+    );
+    assert!(git(&w.root, &["show", &format!("{STAGING}:{TASKS_MD}")]).contains("T10 filed"));
+    assert!(!on_staging(&w, "specs/467-a/spec.md"));
+}
+
+/// 477 T44 beside the clone's other states: another agent's draft the checkout would overwrite leaves the clone at its commit, the
+/// merge named; a released pool tree filing its own HEAD (`make task-add`'s, 464 T147) moves itself, the clone untouched.
+#[test]
+fn a_held_filing_from_a_held_tree_names_the_merge_or_moves_the_tree_that_filed_its_own_head() {
+    let w = super::with_a_foreign_draft("file-staged-held-from-aside");
+    put(&w.root, "specs/467-a/spec.md", DRAFT);
+    put(&w.root, "specs/451-x/request.md", "# Request\n");
+    git(
+        &w.root,
+        &["add", "specs/467-a/spec.md", "specs/451-x/request.md"],
+    );
+    git(&w.root, &["commit", "-qm", "467: drafted"]);
+    let own = w.rev("HEAD");
+    hand_in_at(
+        &w.tool,
+        &[(
+            super::SPEC_MD,
+            &format!("{FAITHFUL_SPEC}- as a hand-in left it\n"),
+        )],
+    );
+    let said = file_from(&w.tool, &own);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("the clone at its own commit, which keeps what was held"),
+        "{}",
+        said.stdout
+    );
+    let at = said
+        .stdout
+        .split("checkout --detach ")
+        .nth(1)
+        .and_then(|r| r.split_whitespace().next())
+        .unwrap_or_default();
+    assert_eq!(w.rev(&format!("{at}^1")), own, "{}", said.stdout);
+    assert_eq!(w.rev(&format!("{at}^2")), w.rev(STAGING));
+    assert_eq!(w.rev("HEAD"), own);
+    super::the_draft_stands(&w);
+    // a released pool tree's own commit, a held draft in it: the tree moves beside staging, the clone untouched
+    git(&w.tool, &["checkout", "-q", "--detach", STAGING]);
+    put(&w.tool, "specs/468-b/request.md", "# Request\n");
+    put(&w.tool, "rust/released.rs", "fn r() {}\n");
+    git(&w.tool, &["add", "-A"]);
+    git(
+        &w.tool,
+        &["commit", "-qm", "468: filed from a released tree"],
+    );
+    let mine = git(&w.tool, &["rev-parse", "HEAD"]);
+    let said = file_from(&w.tool, "HEAD");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("specs/468-b"), "{}", said.stdout);
+    assert!(said.stdout.contains("the clone, not at"), "{}", said.stdout);
+    assert!(on_staging(&w, "rust/released.rs"));
+    assert!(!on_staging(&w, "specs/468-b/request.md"));
+    assert_eq!(git(&w.tool, &["rev-parse", "HEAD^1"]), mine);
+    assert_eq!(git(&w.tool, &["rev-parse", "HEAD^2"]), w.rev(STAGING));
+    assert_eq!(w.rev("HEAD"), own);
 }

@@ -15,8 +15,9 @@
 //! Held is the whole directory: `staging` gets a commit of its own whose tree is what the filing would put there with each held
 //! directory as `staging`'s tip had it ([`without`]), its one parent that tip. The clone moves to its own commit merged with that
 //! new tip, the drafts in its tree ([`kept`], 477 T41: with the clone left at its own commit, a file filed beside a held directory
-//! and changed again by the clone conflicted at the next filing), and the next filing merges HEAD again: a directory whose
-//! spec-cycle has since recorded FAITHFUL goes through - the clone converging under `staging` then.
+//! and changed again by the clone conflicted at the next filing; a filing from a held tree moves it the same way, 477 T44), and
+//! the next filing merges HEAD again: a directory whose spec-cycle has since recorded FAITHFUL goes through - the clone converging
+//! under `staging` then.
 
 use std::collections::BTreeSet;
 use std::path::Path;
