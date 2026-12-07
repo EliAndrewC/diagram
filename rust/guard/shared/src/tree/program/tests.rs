@@ -12,11 +12,11 @@ const CHILD: &str = "L7R_PROGRAM_BUILDS_OF";
 /// Each program and the reader's patterns it builds, read as the event log reads it - every name, in the crate's directory, each an
 /// existing file: none for a program whose literals name no file or name one only assigned (its literals read by plain code), a `/`
 /// or a `join(` beside quotes that join no two literals among them; else only the patterns its uses reach - `open(`'s two, `Path(`'s
-/// two, a joined pair's (triple-quoted text read by shape's scan, which builds none, 451 T112); none for a program that defines a
-/// function, or names `def` in a string, its calls' literals bound by plain code (451 T110); a joined pair read whole builds the pair's
-/// pattern alone, and a literal of an argv list bound and run, or one a test reads, none (451 T118's scans are plain code).
+/// two (triple-quoted text read by shape's scan, which builds none, 451 T112); none for a joined path, its runs read by
+/// plain code (477 T60); none for a program that defines a function, or names `def` in a string, its calls' literals bound by plain
+/// code (451 T110); none for a joined path read whole, and a literal of an argv list bound and run, or one a test reads, none (451 T118's scans are plain code).
 const BUILDS: [(&str, usize); 15] = [
-    ("s = (root / 'src' / 'lib.rs').read_text()", 1),
+    ("s = (root / 'src' / 'lib.rs').read_text()", 0),
     ("old = ['Cargo.toml', '-x']\nsubprocess.run(old)", 0),
     ("if 'Cargo.toml' in s: pass", 0),
     ("print(1)", 0),
@@ -38,7 +38,7 @@ const BUILDS: [(&str, usize); 15] = [
     ),
     ("open('Cargo.toml', 'w').write(s)", 2),
     ("Path('Cargo.toml').write_text(s)", 2),
-    ("(Path('src') / 'lib.rs').write_text(s)", 1),
+    ("(Path('src') / 'lib.rs').write_text(s)", 0),
     ("s = \"\"\"x\"\"\"\nopen('Cargo.toml', 'w').write(s)", 2),
 ];
 
@@ -256,6 +256,53 @@ fn a_join_onto_a_temporary_directory_names_nothing_for_make_only() {
     }
 }
 
+/// 477 T60 (found by T58): a path built of three or more literals is named whole - each literal joined by `/` to the next, and each
+/// literal argument of a `join(` to the next, past an absolute or computed head - and an absolute part starts it again, as pathlib
+/// and `os.path.join` drop what stands before one; an absolute head lands where it names, whatever its root.
+#[test]
+fn a_path_of_three_or_more_literals_is_named_whole() {
+    let settings = |p: &str| p.ends_with("/.claude/settings.json");
+    let closed = |body: &str| all_program_names(body, Some("/x"), true, false, &settings);
+    for body in [
+        "(Path(x) / '/w' / '.claude' / 'settings.json').write_text(s)",
+        "open(os.path.join(x, '/w/.claude', 'settings.json'), 'w')",
+        "open(os.path.join(x, '/w', '.claude', 'settings.json'), 'w')",
+        "open(os.path.join(x, 'a', '/w', '.claude', 'settings.json'), 'w')",
+        "d = tempfile.mkdtemp()\n(Path(d) / '/w' / '.claude' / 'settings.json').write_text(s)",
+        "d = tempfile.mkdtemp()\nopen(os.path.join(d, '/w', '.claude', 'settings.json'), 'w')",
+    ] {
+        assert_eq!(closed(body), ["/w/.claude/settings.json"], "{body}");
+    }
+    let placed = |body: &str| all_program_names(body, Some("/w"), true, true, &rs);
+    assert_eq!(
+        placed("(Path('a') / 'b' / 'c.rs').write_text(s)"),
+        ["/w/a/b/c.rs"]
+    );
+    assert_eq!(
+        placed("open(os.path.join('a', 'b', 'c.rs'), 'w')"),
+        ["/w/a/b/c.rs"]
+    );
+    // an absolute part past the first: the path starts again there, wherever the first stands
+    assert_eq!(placed("(Path('a') / '/k' / 'c.rs').touch()"), ["/k/c.rs"]);
+    assert_eq!(placed("(Path(x) / '/k' / 'c.rs').touch()"), ["/k/c.rs"]);
+    assert_eq!(
+        placed("(Path(x) / 'a' / '/k' / 'c.rs').touch()"),
+        ["/k/c.rs"]
+    );
+    // a computed head still leaves a relative path unplaced, and a literal between two arguments that are not literals joins none
+    assert!(placed("open(os.path.join(x, 'a', 'c.rs'), 'w')").is_empty());
+    assert_eq!(
+        all_program_names(
+            "os.path.join('a', f('b'), 'c.rs')",
+            Some("/w"),
+            true,
+            false,
+            &rs
+        ),
+        ["/w/c.rs"]
+    );
+}
+
 /// Programs holding each shape the reader's patterns read, and their near misses, with Unicode whitespace where `\s` stands.
 const SHAPES: [&str; 10] = [
     "x.split('/'); '/'.join(p); a + '/' + b; p.join(\"read.sh\"); join('a'); join( 'a'\u{3000}, 'b'); 'a'/\"b\"; '' / 'b'; 'a' / ''; 'a b' / 'c'; join('a' 'b',",
@@ -275,11 +322,10 @@ const SHAPES: [&str; 10] = [
 #[test]
 fn each_gate_passes_wherever_its_pattern_matches() {
     use super::{
-        ARGV_BEFORE, JOINED, OPEN_AFTER, OPEN_BEFORE, PATH_AFTER, PATH_BEFORE, SPEC_BEFORE,
-        TAIL_BEFORE, VALUE_BEFORE,
+        ARGV_BEFORE, OPEN_AFTER, OPEN_BEFORE, PATH_AFTER, PATH_BEFORE, SPEC_BEFORE, TAIL_BEFORE,
+        VALUE_BEFORE,
     };
     let gated = [
-        (&JOINED, "join('a',"),
         (&OPEN_BEFORE, "open("),
         (&OPEN_AFTER, ")"),
         (&PATH_BEFORE, "Path("),
@@ -344,6 +390,46 @@ fn the_literals_are_what_the_literal_pattern_found() {
         ] {
             assert_eq!(read(&body), found(&body), "U+{:04X}", u32::from(c));
         }
+    }
+}
+
+/// The joined runs read every pair the pattern they replaced read (477 T60; that pattern, `JOINED`, built here): on each `SHAPES`
+/// program and each of its suffixes, each pair it matched is two literals next to each other in one run - and, the pattern's
+/// matches not overlapping, a run of three or more holds pairs it never read.
+#[test]
+fn the_runs_hold_every_pair_the_joined_pattern_read() {
+    let pattern = crate::regex::build(
+        r#"(?:\bjoin\(\s*(['"])([^'"\s\\]+)\1\s*,|(['"])([^'"\s\\]+)\3\s*\)?\s*/)\s*(['"])([^'"\s\\]+)\5"#,
+    )
+    .unwrap();
+    let mut pairs = 0;
+    for body in SHAPES
+        .iter()
+        .flat_map(|b| b.char_indices().map(|(i, _)| &b[i..]))
+    {
+        let runs = super::chains(body);
+        for c in pattern.captures_iter(body).map_while(Result::ok) {
+            let a = c.get(2).or_else(|| c.get(4)).map(|m| m.start());
+            let b = c.get(6).map(|m| m.start());
+            let held = runs.iter().any(|run| {
+                run.windows(2)
+                    .any(|w| Some(w[0].0) == a && Some(w[1].0) == b)
+            });
+            assert!(held, "{body:?}: {a:?} {b:?} in {runs:?}");
+            pairs += 1;
+        }
+    }
+    assert!(pairs > 0);
+    let runs = super::chains("Path(x) / '/w' / '.claude' / 'settings.json'");
+    assert_eq!(
+        runs.iter()
+            .map(|r| r.iter().map(|&(_, l)| l).collect::<Vec<_>>())
+            .collect::<Vec<_>>(),
+        [["/w", ".claude", "settings.json"]]
+    );
+    // no run where `join(` ends a longer name, or nothing closes it
+    for body in ["xjoin(d, 'a', 'b.rs')", "os.path.join(d, 'a', 'b.rs'"] {
+        assert!(super::chains(body).is_empty(), "{body}");
     }
 }
 

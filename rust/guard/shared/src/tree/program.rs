@@ -72,27 +72,67 @@ fn literals(body: &str) -> impl Iterator<Item = (usize, &str)> {
     })
 }
 
-/// Two literals joined into one path: `'a' / 'b'` past a closing `)` (`Path('a') / 'b'`), or `join('a', 'b'` (`os.path.join`) -
-/// a bare `'a', 'b'` is an argument list (`open(p, 'w')`), not a path.
-static JOINED: Lazy = Lazy::new(joined_could, || {
-    re(
-        r#"(?:\bjoin\(\s*(['"])([^'"\s\\]+)\1\s*,|(['"])([^'"\s\\]+)\3\s*\)?\s*/)\s*(['"])([^'"\s\\]+)\5"#,
-    )
-});
-
-/// Whether `JOINED` could match `text`: a `join(` whose first argument is a literal before a `,`, or a `/` with a literal ending
-/// before it (past a `)`) and one starting after it. A bare quote was not enough: `'/'.join(`, `split('/')` and a Rust `.join("x")`
-/// in a program's text passed on 83 of the corpus's 1,225 Python programs, the pattern matching 8 (measured 2026-11-21,
-/// `/tmp/t96/gates.py`, a Python `re` run over each whole command, an estimate).
-fn joined_could(text: &str) -> bool {
-    text.match_indices("join(").any(|(i, m)| {
-        let rest = text[i + m.len()..].trim_start();
-        literal_at(rest).is_some_and(|n| rest[n..].trim_start().starts_with(','))
-    }) || text.match_indices('/').any(|(i, _)| {
-        let back = text[..i].trim_end();
-        let back = back.strip_suffix(')').map_or(back, str::trim_end);
-        literal_ends(back) && literal_at(text[i + 1..].trim_start()).is_some()
-    })
+/// Each run of two or more literals joined into one path, in order, each literal's start and text: a literal joined to the next by
+/// `/` past a closing `)` (`Path('a') / 'b'`), or a literal argument of a `join(` (`os.path.join`) to the next argument when that is
+/// a literal too - a bare `'a', 'b'` is an argument list (`open(p, 'w')`), not a path. Read as plain code on the literals `literals`
+/// finds (477 T60, found by T58: the pattern `JOINED` it replaces matched pairs that did not overlap, so `Path(x) / '/w' / '.claude'
+/// / 'settings.json'` named `/w/.claude` and never its file, and its join form wanted a literal first argument, so `os.path.join(x,
+/// '/w', '.claude', 'settings.json')` named nothing; it was also the one pattern a joined pair built, 451 T96).
+fn chains(body: &str) -> Vec<Vec<(usize, &str)>> {
+    let lits: Vec<_> = literals(body).collect();
+    // linked[i]: the literal i is joined to the literal i + 1
+    let mut linked: Vec<bool> = lits
+        .windows(2)
+        .map(|w| {
+            let gap = body[w[0].0 + w[0].1.len() + 1..w[1].0 - 1].trim();
+            let slash = gap.strip_prefix(')').map_or(gap, str::trim_start) == "/";
+            // a `join(`'s first argument and its second, read on the text as the literals are
+            let first = body[..w[0].0 - 1]
+                .trim_end()
+                .strip_suffix("join(")
+                .is_some_and(|b| !b.ends_with(word));
+            slash || (first && gap == ",")
+        })
+        .collect();
+    // a later argument of a `join(` and the next, read on the program's mask (its brackets, past any first argument)
+    if body.contains("join(") {
+        let mask = parse::mask(body);
+        let index = |start: usize| lits.binary_search_by_key(&start, |&(s, _)| s).ok();
+        for (i, _) in mask.match_indices("join(") {
+            if mask[..i].ends_with(word) {
+                continue;
+            }
+            let Some(close) = closing(&mask, i + 4) else {
+                continue;
+            };
+            // each argument that is wholly a literal, as the index of that literal
+            let args: Vec<Option<usize>> = split(&mask, (i + 5, close), b",")
+                .into_iter()
+                .map(|arg| {
+                    let (s, e) = trimmed(&mask, arg);
+                    (literal_at(&body[s..e]) == Some(e - s))
+                        .then(|| index(s + 1))
+                        .flatten()
+                })
+                .collect();
+            for pair in args.windows(2) {
+                if let [Some(a), Some(b)] = *pair {
+                    if b == a + 1 {
+                        linked[a] = true;
+                    }
+                }
+            }
+        }
+    }
+    let mut out: Vec<Vec<(usize, &str)>> = Vec::new();
+    for (i, lit) in lits.iter().enumerate() {
+        match out.last_mut() {
+            Some(run) if i > 0 && linked[i - 1] => run.push(*lit),
+            _ => out.push(vec![*lit]),
+        }
+    }
+    out.retain(|run| run.len() > 1);
+    out
 }
 
 /// Whether `c` can be inside a literal: no quote, no whitespace, no backslash (`literals`' reading).
@@ -105,17 +145,6 @@ fn literal_at(s: &str) -> Option<usize> {
     let quote = s.chars().next().filter(|c| matches!(c, '\'' | '"'))?;
     let run = s[1..].find(|c: char| !in_literal(c)).unwrap_or(s.len() - 1);
     (run > 0 && s[1 + run..].starts_with(quote)).then_some(run + 2)
-}
-
-/// Whether `s` ends with a literal, read from its end as `literal_at` reads from its start.
-fn literal_ends(s: &str) -> bool {
-    let Some(quote) = s.chars().next_back().filter(|c| matches!(c, '\'' | '"')) else {
-        return false;
-    };
-    let inner = &s[..s.len() - 1];
-    inner
-        .rfind(|c: char| !in_literal(c))
-        .is_some_and(|open| open + 1 < inner.len() && inner[open..].starts_with(quote))
 }
 
 /// A literal resolved where the program runs.
@@ -359,29 +388,39 @@ fn each(
             return;
         }
     }
-    for c in JOINED.captures_iter(&body).map_while(Result::ok) {
-        let (a, b) = (
-            c.get(2).or_else(|| c.get(4)).map_or("", |m| m.as_str()),
-            c.get(6).map_or("", |m| m.as_str()),
-        );
-        let at = resolve(&format!("{a}/{b}"), base);
-        // the pair read whole through its join is a read (451 T118); written, it is named as before
-        let quoted = c.get(6).map_or((0, 0), |m| (m.start() - 1, m.end() + 1));
-        // a pair whose first literal is itself a tail on a computed base (`home / '.claude' / 'settings.json'`) lands under that
-        // base, not where the shell stands: under `placed` it is unplaced, as a single tail is (477 T51); asked last, so a program
-        // whose pairs name no wanted file, or only read, builds no `TAIL_BEFORE`; fail-closed it is read by its root's binding, and
-        // names nothing only on a temporary directory the program makes (`root`, 477 T55)
-        let first = c.get(2).or_else(|| c.get(4)).map_or(1, |m| m.start());
-        if path(a)
-            && path(b)
-            && !b.starts_with('/')
-            && wanted(&at)
-            && !(reads && chain_read(&body, &masked, quoted))
-            && !(placed && joined_on(&body, first - 1))
-            && !(!placed && scratch_rooted(&body, first - 1))
-            && !found(at)
-        {
-            return;
+    // each run of joined literals names the path of its first two, its first three and so on (477 T60), started again at an absolute
+    // part, which drops what stands before it in pathlib and `os.path.join` alike; an absolute part alone is a single literal's name
+    for run in chains(&body) {
+        let mut head = 0;
+        for k in 1..run.len() {
+            let (start, lit) = run[k];
+            if lit.starts_with('/') {
+                head = k;
+                continue;
+            }
+            let parts = &run[head..=k];
+            let at = resolve(
+                &parts.iter().map(|&(_, l)| l).collect::<Vec<_>>().join("/"),
+                base,
+            );
+            // the path read whole through its join is a read (451 T118); written, it is named as before
+            let quoted = (start - 1, start + lit.len() + 1);
+            // a path whose first literal is itself a tail on a computed base (`home / '.claude' / 'settings.json'`) lands under that
+            // base, not where the shell stands: under `placed` it is unplaced, as a single tail is (477 T51); asked last, so a
+            // program whose paths name no wanted file, or only read, builds no `TAIL_BEFORE`; fail-closed it is read by its root's
+            // binding, and names nothing only on a temporary directory the program makes (`root`, 477 T55); a path starting at an
+            // absolute literal lands where that names, whatever stands before it (477 T60)
+            let (first, head_lit) = run[head];
+            let rooted = !head_lit.starts_with('/');
+            if parts.iter().all(|&(_, l)| path(l))
+                && wanted(&at)
+                && !(reads && chain_read(&body, &masked, quoted))
+                && !(rooted && placed && joined_on(&body, first - 1))
+                && !(rooted && !placed && scratch_rooted(&body, first - 1))
+                && !found(at)
+            {
+                return;
+            }
         }
     }
     if !placed {
