@@ -304,3 +304,4 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
 ## Review history
 
 - 2026-12-07, round 1: CHANGES REQUIRED, 4 items (start is first build commit; FR-016 carries non-.md files; adopted registers follow pointers; FR-008 search command, classes), applied.
+- 2026-12-07, round 2: FAITHFUL.
