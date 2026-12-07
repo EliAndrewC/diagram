@@ -604,6 +604,18 @@ fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_rep
     let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-file");
     let why = super::file_task(dir.path(), "9999", "a title").unwrap_err();
     assert!(why.contains("task-add: "), "{why}");
+    // a reply naming its id is a filing, with the text it wrote (lane-283's r342: that arm reached by no test)
+    let said = l7r_gate_core::Reply {
+        stdout: "task-add: T7 filed in specs/464-x/tasks.md\n".to_owned(),
+        stderr: String::new(),
+        code: 0,
+    };
+    let wrote = vec![(
+        std::path::PathBuf::from("tasks.md"),
+        "- [ ] T7 x\n".to_owned(),
+    )];
+    let filed = super::filing_of(&said, wrote.clone()).unwrap();
+    assert_eq!((filed.id.as_str(), filed.wrote), ("T7", wrote));
 }
 
 /// 464 T93 (lane-28's review f49): the event log's mark of a review dispatch, read from the very prompts `review_dispatch` and

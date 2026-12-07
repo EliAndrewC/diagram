@@ -297,3 +297,27 @@ fn a_suite_run_keeps_each_message_for_its_budget_and_a_session_keeps_none() {
     assert_eq!(run(&mut bash("x"), &[g(&["PreToolUse"])]).code, 2);
     crate::env::unset("L7R_MESSAGE_CORPUS");
 }
+
+/// 477 T129: an answer said outside `run` (the Stop's idle check) is kept as a hook's where a suite names a corpus, and nowhere
+/// where none is named (lane-283's r342: `keep_said` reached by no test of this crate).
+#[test]
+fn an_answer_said_outside_run_is_kept_only_under_a_suite_s_corpus() {
+    let d = crate::tempdir::TempDir::new("protocol-said");
+    let said = Answer::Refuse("idle".to_owned());
+    super::keep_said("set-down-hooks", "Stop", &said);
+    assert!(!d.join("m").exists());
+    crate::env::set("L7R_MESSAGE_CORPUS", d.join("m").as_os_str());
+    super::keep_said("set-down-hooks", "Stop", &said);
+    crate::env::unset("L7R_MESSAGE_CORPUS");
+    let kept = std::fs::read_to_string(d.join("m/messages.jsonl")).unwrap();
+    let line: Value = serde_json::from_str(kept.trim_end()).unwrap();
+    assert_eq!(
+        (&line["guard"], &line["event"], &line["kind"], &line["text"]),
+        (
+            &json!("set-down-hooks"),
+            &json!("Stop"),
+            &json!("refuse"),
+            &json!("idle")
+        )
+    );
+}

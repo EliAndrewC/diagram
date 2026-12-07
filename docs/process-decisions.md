@@ -1646,7 +1646,8 @@ written, so that the idents written later can be checked against it. **Measured*
 its `count.jsonl` and `groups.tsv`, at base 0c3bc66dfb): the guard table's 85 rows and the knob table's 33 knobs, each read once
 and sorted by hand into the process decisions it enforces, come to 99 idents (91 from rows, 8 from knobs alone), 5 retired, 6
 exceptions. **Command**: no one command counts decisions; the rows and knobs by `grep -c` of the tables' lines less their headers,
-the idents by `cut -f6` of `groups.tsv` then `sort -u`, as `count.jsonl` records. **Weighed and not taken**: writing the idents
+the idents by `cut -f6 groups.tsv | tr ',' '\n' | grep -v -e '^-$' -e '^idents$' | sort -u | wc -l` (each
+cell's comma-separated list split into single idents first), as `count.jsonl` records. **Weighed and not taken**: writing the idents
 first and counting what was written (the count would then check nothing). **Falsifier**: 481's written idents differing from
 this count by more than the rows the parts re-sort, each difference unexplained in its part's tick note. This entry exists
 because the audit register refuses a saved measurement no entry names (451 T320); lane-281's fix-up wrote it.
