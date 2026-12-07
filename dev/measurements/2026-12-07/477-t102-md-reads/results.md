@@ -9,7 +9,11 @@ the guard work's own reads; this record measures every other file and files a sp
 Run from `/diagram/.worktrees/b2` at 2026-12-07 ~15:45Z (the window ends 15:00Z):
 
 - `python3 dev/measurements/2026-12-07/477-t102-md-reads/md_reads.py 2026-11-30T00:00:00Z 2026-12-07T15:00:00Z > md_reads.txt`
-  (78 s wall, peak RSS 100,628 KB, measured by `/usr/bin/time -v`)
+  (78 s wall, peak RSS 100,628 KB, measured by `/usr/bin/time -v`). 477 T113 replaced the script with
+  `make reads RANK=1 SINCE=2026-11-30T00:00:00Z UNTIL=2026-12-07T15:00:00Z` (`l7r-gate measure reads --rank`, `reads/rank.rs`) and
+  deleted it; that run, 2026-12-07 from `/diagram/.worktrees/b3`, streamed: 62 s wall, peak RSS 30,368 KB, the same 21,253
+  events over 2,418 files, 35.76M entry tokens (line-matched by `measure reads`' run rule, which counts a short line inside a
+  matched run; `docs/guards.md`, split by 481 T01 since, counted whole there)
 - `python3 dev/measurements/2026-12-07/477-t102-md-reads/gate_split.py 2026-11-30T00:00:00Z 2026-12-07T15:00:00Z > gate_split.txt`
   (streamed line by line, peak RSS about 26 MB). Its first version read each transcript whole and reached 6.8 GB; the kernel
   killed it at the containers' shared 10 GB cap (10:40 local), and its output was discarded.
