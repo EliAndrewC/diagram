@@ -28,9 +28,10 @@ without the root CLAUDE.md (`dev/audits/builder-agent.md`). What it needs of the
 - Indexes: a folder's own `CLAUDE.md` (`rust/guard/`, `l7r/diagram/`, `research/`) is attached when you read a file under it.
 
 THE STOP POINT (451 T237, `rust/guard/src/guards/context_cap_hooks/split.rs`): a builder whose brief holds a line opening
-`STOP POINT` is refused a `claims-triage` or `impl-drift` dispatch (an Agent call, or a Workflow naming either). The claims round
-(the claims-triage agent, make claims-bundle, impl-drift, make claims-checked) is the coordinating session's own dispatch, its
-prompt opening `Run the claims round for feature ...`; a DRIFTED fix: claim comes back to a small builder. WHY: on 2026-11-24/25
+`STOP POINT` is refused a `claims-triage` or `impl-drift` dispatch (an Agent call, or a Workflow naming either), and its
+context-cap handoff says it stops there. The claims round (the claims-triage agent, make claims-bundle, impl-drift, make
+claims-checked) is the coordinating session's own dispatch, its prompt opening `Run the claims round for feature ...`, never
+held; a DRIFTED fix: claim comes back to a small builder. WHY: on 2026-11-24/25
 six builders hit the 300k context cap, each handoff costing a fresh builder 10 to 20 minutes of re-reading; the claims round
 (agents, replies, re-bundles) is the part that ran them out. Past the cap a WRAP-UP BAND to 340k (451 T417) lets a builder run its
 stop point's own steps and write the handoff file its brief names by full path (451 T352), never new code.
@@ -59,9 +60,10 @@ kind that changes source stops at the FIRST TIER's checks.
   interim stop wakes the coordinating session for nothing. The harness moves a subagent's foreground call to the background at
   180 s whatever its timeout, so wait on it with `timeout 170 tail --pid=<pid> -f /dev/null`, repeated until it ends (its pid
   from `fuser <its output file>`). HELD BY A GUARD (468 T263, `builder_confine_hooks/background.rs`): a background `make
-  crate-checks`, `lint-fix`, `builder-checks` or `rust-test` is rewritten to the foreground at 600000 ms, because the harness kills
-  a headless run's background call at 10 minutes and the run is lost. A background run stands only for a closing run beside a plan
-  section, at review-tier `builder`.
+  crate-checks`, `lint-fix`, `builder-checks` or `rust-test` is rewritten to the foreground at 600000 ms at every review tier,
+  because the harness kills a headless run's background call at 10 minutes and the run is lost. A background run stands only for
+  the closing run (`closing-checks`, `static`, `hooks-test`) beside a plan section, at review-tier `builder`; past it a builder
+  has none, and `static_runs_hooks/order.rs`'s foreground refusal (451 T55) does not hold it.
 - A CHANGED GUARD'S MESSAGES ARE CHECKED IN THE FIRST TIER (470 T09): `make guard-messages SUITE=<guard>` runs that guard's suite
   into the tree's store and judges its wordings alone, with its list-growing worst cases. Red on a new or changed wording, `make
   guard-messages SUITE=<guard> BUNDLE=1` bundles it for one `message-check` dispatch, and `make guard-messages KEY= VERDICT= BY=`
@@ -77,23 +79,29 @@ kind that changes source stops at the FIRST TIER's checks.
   every later turn, were the session's largest share of tokens.
 - THE BUILDER HANDS IN ITSELF (461 T43): a `fix` or `closing-half` builder's last step, its checks clean (and at review-tier
   `builder` its plan review CLEAR), is `make builder-done T=<task(s)> F=<feature> MSG="<the commit's subject>" [GUARD="<guard-edit
-  reason>"]`; when a `build-half` or a `measurement` hands in is in its kind's file. It applies the tree onto the switch's
+  reason>"]`; when a `build-half` or a `measurement` hands in is in its kind's file, every other ask stands, and the landing
+  asks all three whatever the kind. It applies the tree onto the switch's
   `hand-in-base` (`staging`'s tip), asks the landing's first pass there, commits, keeps the commit on its task branch
   `task/<feature>-<tasks>` (463 T159), releases the tree and prints `handed in to the lane` and the next dispatch.
   - A conflict no rule resolves is left in the tree, its paths named: resolve them, `git add` those paths (the one hand `git add`
     in a pool tree) and run it again. A resume whose base moved meanwhile is applied again and names only what is new (461 T146).
   - A first-pass refusal: answer it in the tree (each prints its fixing command) and run it again. One that is the session's (an
     owed claims round, which a builder never dispatches): report it verbatim and stop, the tree held.
-  - A task that builds the round arbiter's tooling fix hands in with the `ARBITER_FIX=` its HAND IN line prints (461 T144).
+  - A task that builds the round arbiter's tooling fix hands in with `ARBITER_FIX="<trigger>" NOTE="<what was built>"
+    TEST=<its test>` on the same command, and the lane's landing settles it; never run `make arbiter-fix-done`, which wants a
+    commit a builder never makes (461 T144).
   - Past the context cap the band lets `make builder-done` through but no edit: a conflict there goes to the handoff.
   - After `handed in` it never lands or pushes and touches the tree no more; it reports the outcome, the task branch and the next
     dispatch. Never a hand `git commit` in a pool tree. WHY: when the session ran the hand-in, every conflict and refusal reached
     the coordinator, who re-read what the builder already knew (461 T08).
 - A TASK FOUND ALREADY BUILT (468 T104): before building, check `develop` and `staging` (`git -C <tree> log`) for a commit doing
   the task's work. Where one does, change NOTHING in the tree and end with `make builder-done T=<task> F=<feature>
-  ALREADY_BUILT="<commit, or where it is built>"` in place of `MSG=`; report `stopped before building: already built
-  (<evidence>)`. It refuses a tree carrying any change (hand that work in with `MSG=`), so a task found to file there is NOT
-  filed: list it in the report's CANDIDATES as NOT filed and name it in FOR THE SESSION, which files it (477 T20). WHY: on
+  ALREADY_BUILT="<commit, or where it is built>"` in place of `MSG=`: it withdraws the task onto `staging`, frees the tree and
+  prints one line; report `stopped before building: already built (<evidence>)`. The feature's last open box it ticks instead; a
+  lane repair (`T=r<n> F=main`) it answers as `make repair-moot` does (468 T143). It refuses a tree carrying any change (hand that
+  work in with `MSG=`) or a base off `staging` (it names the steps by hand). `make task-add` leaves the tree a change, so a task
+  found to file there is NOT filed: list it in the report's CANDIDATES as NOT filed and name it in FOR THE SESSION, which files
+  it (477 T20); a put-back `git checkout -- specs/` over the changed `tasks.md` carries `DISCARD_OK="<reason>"`. WHY: on
   2026-12-03 3 of the first 9 verification tasks ended "already built", each costing the session three commands.
 - A builder that ABSORBS a filed task T<n> (builds its work inside its own task): at review-tier `builder` it writes `Built here:
   T<n> - <what was built>` in its own plan section and leaves T<n>'s stub unfilled (451 T307); past it, it adds `ALSO=T<n>` to
