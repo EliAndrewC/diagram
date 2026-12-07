@@ -42,7 +42,7 @@ use crate::snapshot::direct;
 pub const OWED: &str = "other-route-tick";
 
 /// `staging`'s tip as `dir` reads it, under the staged setting alone: there `staging`'s ticks reach main with the snapshot (465 T18).
-fn staging_tip(l: &Lane, dir: &Path) -> Option<String> {
+pub(super) fn staging_tip(l: &Lane, dir: &Path) -> Option<String> {
     super::snapshot::staged(l.common)
         .then(|| branches::tip(dir, STAGING).ok().flatten())
         .flatten()
