@@ -36,3 +36,13 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T11 [bugfix] 481 T01 (21ef4242a4) moved docs/guards.md's text into docs/guards/NN-*.md unchanged, so its relative links now resolve from docs/guards/ and point nowhere (a link written for docs/ - e.g. ](process-decisions.md) or ](../rust/...) - is one level off); rewrite each relative link in docs/guards/*.md for its new directory, and make the split's own test fail on a link that resolves to no file, red-first
       research: rendering
+- [ ] T12 the idents of the guard table's part 06 (docs/guards/06-guard-table.md): each ident's directory written or extended, each row's guard citing it with PROCESS:, each row moved verbatim into its decision.md with a history.md entry, the part removed (spec FR-001 to FR-003, FR-005, SC-001, SC-002; plan D11 to D14, D16); its files include HELD guard sources
+      research: rendering
+- [ ] T13 the idents of the guard table's part 07 (docs/guards/07-guard-table.md): each ident's directory written or extended, each row's guard citing it with PROCESS:, each row moved verbatim into its decision.md with a history.md entry, the part removed (spec FR-001 to FR-003, FR-005, SC-001, SC-002; plan D11 to D14, D16); its files include HELD guard sources
+      research: rendering
+- [ ] T14 the idents of the guard table's part 08 (docs/guards/08-guard-table.md): each ident's directory written or extended, each row's guard citing it with PROCESS:, each row moved verbatim into its decision.md with a history.md entry, the part removed (spec FR-001 to FR-003, FR-005, SC-001, SC-002; plan D11 to D14, D16); its files include HELD guard sources
+      research: rendering
+- [ ] T15 the knob table's knobs moved into the idents of the decisions they serve - each row verbatim into decision.md, its value in ident.json, its constant citing the ident and its baseline row pruned - and the knob table's part removed (spec FR-011, FR-005; plan D16, D18); its files include HELD guard sources
+      research: rendering
+- [ ] T16 the copy of the old root CLAUDE.md's guard table moved, each row to the history.md of the idents its guards cite and the rest to the feature's archive file, and its parts removed (spec FR-010, FR-005; plan D16, D19)
+      research: rendering
