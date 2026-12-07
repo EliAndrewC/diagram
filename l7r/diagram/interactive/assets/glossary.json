@@ -782,7 +782,7 @@
   ]
  },
  "bu": {
-  "def": "A unit of land area the size of a tsubo, about 3.3 square meters; the cadastres give homestead lots in bu. Written after another unit, as in 57 tsubo 2 bu 5 rin, it means a tenth of that unit; in silver, a tenth of a monme, as in 4 monme 2 bu or 9 bu a mat. In money it is a gold coin, a quarter of a ryo, as in 11 ryo 2 bu.",
+  "def": "A unit of land area the size of a tsubo, about 3.3 square meters; the cadastres give homestead lots in bu. Written after another unit, as in 57 tsubo 2 bu 5 rin, it means a tenth of that unit; in silver, a tenth of a monme, as in 4 monme 2 bu or 9 bu a mat. In money it is a gold coin, a quarter of a ryo, as in 11 ryo 2 bu. In a rate it is a tenth (one bu, 10%), or in a commission a hundredth (1 bu, 1%), as each passage says.",
   "variants": [
    "bu"
   ]
@@ -1112,7 +1112,7 @@
   ]
  },
  "daikan": {
-  "def": "An intendant: the magistrate who administered a tract of the shogunate's own land from a local office.",
+  "def": "An intendant: the magistrate who administered a tract of the shogunate's own land from a local office. In Qing China an intendant (daotai) was the official over a circuit of several prefectures, such as the intendant at Shanghai.",
   "variants": [
    "daikan",
    "intendancy",
@@ -1386,7 +1386,7 @@
   ]
  },
  "fen": {
-  "def": "A Chinese land unit, a tenth of a mu: about 67 square meters.",
+  "def": "A Chinese land unit, a tenth of a mu: about 67 square meters. In silver the same word is a hundredth of a tael (3 qian 2 fen is 0.32 tael); in an interest rate, a tenth (1 fen, 10%).",
   "variants": [
    "fen"
   ],
@@ -2547,7 +2547,7 @@
   ]
  },
  "li": {
-  "def": "A Chinese mile, about 500 meters. The same word (里) also named a ward of 110 households in the Ming and Qing registers, headed by a li zhang. After fen, in a length or a price, li is another word (厘): a hundredth of a li of distance, or a thousandth of a tael of silver.",
+  "def": "A Chinese mile, about 500 meters. The same word (里) also named a ward of 110 households in the Ming and Qing registers, headed by a li zhang. After fen, in a length or a price, li is another word (厘): a hundredth of a li of distance, or a thousandth of a tael of silver; in an interest rate, a hundredth (5 li, 5%).",
   "variants": [
    "li"
   ],
@@ -3785,7 +3785,7 @@
   ]
  },
  "tan": {
-  "def": "A tenth of a cho, about 992 square meters: the strip a paddy was reckoned in. In a Chinese farm manual the same sound is another word, a manure pit dug in the ground.",
+  "def": "A tenth of a cho, about 992 square meters: the strip a paddy was reckoned in. In a Chinese farm manual the same sound is another word, a manure pit dug in the ground. Of cloth, a tan is a bolt.",
   "variants": [
    "tan",
    "tanbu",
@@ -5768,7 +5768,7 @@
   ]
  },
  "omote": {
-  "def": "The front, public part of a warrior's residence: the entrance, the halls and the rooms where the lord received and governed.",
+  "def": "The front, public part of a warrior's residence: the entrance, the halls and the rooms where the lord received and governed. On a coastal trading ship, the navigator, the officer next under the captain.",
   "variants": [
    "omote",
    "omote-muki"
@@ -8809,7 +8809,8 @@
   "def": "A dependent farming household of Edo Japan, named for the gate-hut on its master's plot where it lived; the huts inside a larger farm's enclosure held such households.",
   "variants": [
    "kadoya"
-  ]
+  ],
+  "cased": true
  },
  "kaisho": {
   "def": "A village's meeting hall; in the Kinki region, around Kyoto and Osaka, it often stood inside the precinct of the village's tutelary shrine.",
@@ -13053,7 +13054,8 @@
    "tsuchinoe-ne",
    "hinoe-inu",
    "guihai",
-   "wuchen"
+   "wuchen",
+   "yiyou"
   ]
  },
  "band": {
@@ -16585,7 +16587,7 @@
   ]
  },
  "shu": {
-  "def": "The smallest unit of the Edo gold coinage: 4 shu made 1 bu and 16 shu made 1 ryo.",
+  "def": "The smallest unit of the Edo gold coinage: 4 shu made 1 bu and 16 shu made 1 ryo. Written after bu in a rate, where bu is a tenth, it is a hundredth, as in one bu five shu (15%).",
   "variants": [
    "shu"
   ]
@@ -18674,7 +18676,8 @@
  "calico": {
   "def": "A cotton cloth that William Adams, writing in the Keicho years (1596-1615), found had no demand in Japan because the country had so much cotton of its own.",
   "variants": [
-   "calico"
+   "calico",
+   "calicoes"
   ]
  },
  "Kunlun": {
@@ -19081,7 +19084,8 @@
   "variants": [
    "Fujian",
    "Fu-kien",
-   "Fukien"
+   "Fukien",
+   "Fukienese"
   ]
  },
  "Zhejiang": {
@@ -20078,6 +20082,342 @@
   "def": "A kami, Hikawa Daimyōjin, whose shrines the record finds in the villages of Musashi province around Edo; in the gazetteer of 1823 the Hikawa shrine was one Nerima village's own shrine.",
   "variants": [
    "Hikawa"
+  ]
+ },
+ "kaizumi": {
+  "def": "The trade of an Edo-period ship whose owner bought the cargo at one port and sold it at another, rather than carrying other merchants' goods for a freight.",
+  "variants": [
+   "kaizumi"
+  ]
+ },
+ "homachi": {
+  "def": "On a Kitamaebune, the captain's right to load a tenth of the ship's cargo as his own goods.",
+  "variants": [
+   "homachi"
+  ]
+ },
+ "kiridashi": {
+  "def": "On an Edo-period trading ship, the part of the traded goods given to the crew on top of their wages.",
+  "variants": [
+   "kiridashi"
+  ]
+ },
+ "Kitamaebune": {
+  "def": "The Edo-period trading ships of the Japan Sea coast that sailed between Osaka and Ezo (Hokkaido), their owners buying and selling the cargoes themselves.",
+  "variants": [
+   "Kitamaebune",
+   "Kitamae ship",
+   "Kitamae ships"
+  ]
+ },
+ "Higaki ship": {
+  "def": "One of the Edo-period cargo ships (higaki kaisen) that sailed between Osaka and Edo.",
+  "variants": [
+   "Higaki ship",
+   "Higaki ships",
+   "higaki kaisen"
+  ]
+ },
+ "Taru ship": {
+  "def": "One of the Edo-period cargo ships (taru kaisen) that sailed between Osaka and Edo and carried sake to Edo.",
+  "variants": [
+   "Taru ship",
+   "Taru ships",
+   "taru kaisen",
+   "tarukaisen"
+  ]
+ },
+ "nagegin": {
+  "def": "Silver lent on a written bond to an overseas trading voyage of the early 1600s from Nagasaki or Hirado, repaid with interest set for the whole voyage when the ship came back; under many bonds the lender bore the risk of loss at sea.",
+  "variants": [
+   "nagegin"
+  ]
+ },
+ "burthen": {
+  "def": "A ship's carrying capacity. In Japan it was counted in koku of rice, so a ship of 330 koku burthen could carry 330 koku.",
+  "variants": [
+   "burthen"
+  ]
+ },
+ "Lu-erh-men": {
+  "def": "The harbor entrance at Taiwanfu on Taiwan, which Amoy's junks ran to on short voyages in the half of the year when they were not sailing north.",
+  "variants": [
+   "Lu-erh-men",
+   "Luermen"
+  ]
+ },
+ "Nada": {
+  "def": "The sake-brewing coast between Osaka and Kobe, where the Taru ships loaded sake for Edo.",
+  "variants": [
+   "Nada"
+  ]
+ },
+ "Guandong": {
+  "def": "\"East of the pass\": the lands northeast of the Shanhai Pass (later called Manchuria). Shanghai's sea junks sailed there and came back loaded with beans and bean cake. Not to be confused with Guangdong in the far south.",
+  "variants": [
+   "Guandong"
+  ]
+ },
+ "sapanwood": {
+  "def": "The heartwood of a small tree of Southeast Asia, shipped to China and Japan and used to make a red dye.",
+  "variants": [
+   "sapanwood",
+   "sapan wood",
+   "sappanwood",
+   "sapan-wood"
+  ]
+ },
+ "Zheng regime": {
+  "def": "The Zheng family's sea-trading state, based at Amoy and then on Taiwan, which ran its own overseas trading ships and held out against the Qing until 1683.",
+  "variants": [
+   "Zheng regime",
+   "Zheng"
+  ]
+ },
+ "four-handed net": {
+  "def": "A square lift net held open at its four corners by crossed poles; it is lowered into the water and raised with the fish above it.",
+  "variants": [
+   "four-handed net",
+   "four-handed nets",
+   "yotsude net",
+   "yotsude-net"
+  ]
+ },
+ "senshi": {
+  "def": "A cloth woven of selected thread, which the Mitsui house's Kyoto buying store bought from the Nishijin weavers and counted in bolts.",
+  "variants": [
+   "senshi",
+   "senshi cloth"
+  ]
+ },
+ "security merchant": {
+  "def": "A licensed merchant at a Qing port who stood surety for the traders and ships they dealt with and answered to the officials for their duties.",
+  "variants": [
+   "security merchant",
+   "security merchants"
+  ]
+ },
+ "exchange interest": {
+  "def": "Interest on money sent or advanced by bill of exchange (kawase). The Iwami ship's accounts subtract it from a voyage's gain together with sundry expenses, but they do not give its rate.",
+  "variants": [
+   "exchange interest"
+  ]
+ },
+ "kosen": {
+  "def": "The commission an Edo-period consignment wholesaler took for selling a shipper's goods, a fixed share of the selling price set by its guild.",
+  "variants": [
+   "kosen"
+  ]
+ },
+ "down-sake": {
+  "def": "Sake shipped \"down\" to Edo from the breweries of the Kyoto-Osaka region, such as Nada in Settsu province; its Edo wholesalers sold it on consignment for the brewers who shipped it.",
+  "variants": [
+   "down-sake"
+  ]
+ },
+ "Nanyang": {
+  "def": "The \"Southern Ocean\": the Chinese name for the seas and lands of Southeast Asia, where ocean junks from Fujian traded.",
+  "variants": [
+   "Nanyang"
+  ]
+ },
+ "bean cake": {
+  "def": "The pressed cake left after soybeans are crushed for oil, shipped by junk from the north as fertilizer and feed.",
+  "variants": [
+   "bean cake",
+   "beancake",
+   "bean cakes"
+  ]
+ },
+ "transport merchant": {
+  "def": "In the licensed salt trade of Ming and Qing China, a merchant who carried salt from the yards where it was made to the ports where it was sold.",
+  "variants": [
+   "transport merchant",
+   "transport merchants"
+  ]
+ },
+ "consignment wholesaler": {
+  "def": "In Edo-period Japan, a wholesaler who sold goods on a shipper's behalf for a commission (kosen), a fixed share of the selling price set by its guild, rather than buying them on its own account.",
+  "variants": [
+   "consignment wholesaler",
+   "consignment wholesalers"
+  ]
+ },
+ "hang merchant": {
+  "def": "In Qing China, a merchant licensed by the authorities to trade in a given line - in Fujian's sea trade, a wealthy shopkeeper selected for the license. The system grew out of the brokers' institution, and at Amoy brokerage was only a part of a hang merchant's business.",
+  "variants": [
+   "hang merchant",
+   "hang merchants"
+  ]
+ },
+ "monsoon": {
+  "def": "the seasonal wind of the China seas, blowing from the south and southwest in summer and from the north and northeast in winter, so a sailing junk could go north in one season and return only in the other",
+  "variants": [
+   "monsoon",
+   "monsoons"
+  ]
+ },
+ "Siam": {
+  "def": "the older name of Thailand, the kingdom on the mainland of Southeast Asia whose junks traded to China",
+  "variants": [
+   "Siam"
+  ]
+ },
+ "Batavia": {
+  "def": "the Dutch East India Company's port and capital on Java, today's Jakarta, the main Southeast Asian port for China's junk trade",
+  "variants": [
+   "Batavia"
+  ]
+ },
+ "clearance": {
+  "def": "a ship's leaving port, recorded when it paid the port's dues or levy on the way out; a count of clearances counts departures, not completed voyages",
+  "variants": [
+   "clearance",
+   "clearances",
+   "clearing",
+   "cleared"
+  ]
+ },
+ "China Merchants": {
+  "def": "The China Merchants' Steam Navigation Company, a Chinese steamship line that by 1902 carried the Jiangsu and Zhejiang tribute grain to Tianjin by sea.",
+  "variants": [
+   "China Merchants",
+   "China Merchants'"
+  ]
+ },
+ "sanbuxiang": {
+  "def": "A kind of seagoing Chinese ship. Some tens of them were hired beside a thousand sand junks to carry the tribute grain by sea in 1826.",
+  "variants": [
+   "sanbuxiang"
+  ]
+ },
+ "Min-Zhe": {
+  "def": "Fujian (Min) and Zhejiang (Zhe) provinces together, which were under one governor-general in the Qing.",
+  "variants": [
+   "Min-Zhe"
+  ]
+ },
+ "secondary river": {
+  "def": "In a historian's table of late-1600s Chinese freight costs, a smaller navigable river, as against a main river. Carriage on it cost a little more: about 0.8 grams of silver against 0.6 for 100 kg carried 100 km.",
+  "variants": [
+   "secondary river",
+   "secondary rivers"
+  ]
+ },
+ "Kii": {
+  "def": "an Edo-period province on the peninsula south of Osaka, whose Kumano coast lay on the sea route from Osaka to Edo",
+  "variants": [
+   "Kii",
+   "Kii province"
+  ]
+ },
+ "Totomi": {
+  "def": "an Edo-period province on the Pacific coast east of Ise, along the sea route from Osaka to Edo",
+  "variants": [
+   "Totomi",
+   "Totomi province"
+  ]
+ },
+ "Arita mandarins": {
+  "def": "mandarin oranges grown along the Arita River in Kii, shipped by sea to Edo",
+  "variants": [
+   "Arita mandarins",
+   "Arita mandarin"
+  ]
+ },
+ "tea-rice": {
+  "def": "Rice a ship paid out as small charges at the ports where it called on a voyage, counted among the voyage's costs.",
+  "variants": [
+   "tea-rice"
+  ]
+ },
+ "four-to bale": {
+  "def": "A straw bale holding four to of rice - 0.4 koku, about 60 kg - the to being a tenth of a koku; a horse carried two.",
+  "variants": [
+   "four-to bale",
+   "four-to bales"
+  ]
+ },
+ "happi": {
+  "def": "A short, straight-sleeved cotton jacket worn by workmen and festival crews, often dyed with a crest or a shop's name.",
+  "variants": [
+   "happi",
+   "happi coat",
+   "happi coats"
+  ]
+ },
+ "western route": {
+  "def": "The sea route from the Sea of Japan coast west round Shimonoseki and through the Inland Sea to Osaka, and on round the Kii and Izu peninsulas to Edo.",
+  "variants": [
+   "western route"
+  ]
+ },
+ "Ushu": {
+  "def": "Another name for Dewa province, on the Sea of Japan side of northern Honshu, whose port was Sakata.",
+  "variants": [
+   "Ushu"
+  ]
+ },
+ "drift record": {
+  "def": "A record of a junk driven by storm onto a foreign coast, taken down there from its crew, giving where it sailed from, where it was bound and the dates; Matsuura's voyage-day table is drawn from them.",
+  "variants": [
+   "drift record",
+   "drift records"
+  ]
+ },
+ "nautical mile": {
+  "def": "A sea measure of distance, 1.852 km; a speed of one knot is one nautical mile an hour, so 3.6 knots is about 6.7 km an hour.",
+  "variants": [
+   "nautical mile",
+   "nautical miles",
+   "knot",
+   "knots"
+  ]
+ },
+ "Nishikamiya": {
+  "def": "A merchant house through which the Mitsui house's Kyoto main store passed the commission on its Aoya cotton purchases until 1795, when the store began paying the commission directly to the Kadoya, its buying agent at Aoya.",
+  "variants": [
+   "Nishikamiya"
+  ]
+ },
+ "bezaisen": {
+  "def": "The ordinary wooden trading ship of Japan from the middle of the Edo period: a hull of great planks and beams with no bulkheads, driven by one great sail, usually with an auxiliary sail at the bow. The Higaki, Taru and Kitamaebune ships were all bezaisen, and its everyday name was the thousand-koku ship.",
+  "variants": [
+   "bezaisen",
+   "thousand-koku ship",
+   "thousand-koku ships"
+  ]
+ },
+ "bird-ship": {
+  "def": "A sea-going trading junk of China's southern coast - Zhejiang, Fujian and Guangdong - built for deep water among rocky islands, as the sand junk was built for the shallow, sandbanked north. Fujian's were reported in 1825 at 1,600 to 3,000 shi, twice the size of a sand junk.",
+  "variants": [
+   "bird-ship",
+   "bird-ships"
+  ]
+ },
+ "sea ban": {
+  "def": "The Qing court's ban on Chinese ships sailing to sea, lifted in 1684. Even after it was lifted, rules limited the size and crews of the ships allowed out: under 500 shi at first, and two-masted ships of at most 28 crew from 1703.",
+  "variants": [
+   "sea ban",
+   "maritime ban"
+  ]
+ },
+ "Kanpo": {
+  "def": "Two words. With a year, Kanpo is an era of Japan, 1741 to 1744. With a number, it is Japan's official gazette of the Meiji era and after, in which the government published laws, notices and reports from its consuls abroad; numbers of 1896 and 1897 printed the Amoy consul's reports on the junk trade.",
+  "variants": [
+   "Kanpo"
+  ]
+ },
+ "Ming-Zheng": {
+  "def": "The Zheng family's regime on Taiwan, which kept the fallen Ming dynasty's name against the Qing until 1683; ships sailed overseas under the names of its officials.",
+  "variants": [
+   "Ming-Zheng"
+  ]
+ },
+ "Matsumae": {
+  "def": "The domain at the southern tip of Ezo (Hokkaido), at the far northern end of the Sea of Japan shipping route.",
+  "variants": [
+   "Matsumae"
   ]
  }
 }

@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-07T10:00:25+00:00",
+ "final_url": "https://web.archive.org/web/20211124204550id_/http://jds.cssn.cn/xscg/xslw/201605/t20160506_5253061.shtml",
+ "first": "ec/ecf44222a6bf/20261207T100023Z",
+ "gm_copies": [],
+ "keys": [
+  "ni-2006-qi-yanhuai-haiyun"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "ec/ecf44222a6bf/20261207T100023Z",
+ "reason": "APIRequestContext.get: read ECONNRESET",
+ "revision": "",
+ "sha256": "a3997becc99817d720c0e092776c2dd297d4d6de788da8105a84e0ae26d93587",
+ "url": "http://jds.cssn.cn/xscg/xslw/201605/t20160506_5253061.shtml"
+}
