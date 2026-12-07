@@ -14,7 +14,3 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
 
 ## Tasks
 
-- [ ] T36 the tier review of batch lane-263: finding f341 (edge, on 8cc2eeee3b, 479 T14; carried, not fixed in place, 468 T165) - A seeded run is told apart only by its key in this clone's git common directory, which no commit carries. Once the seeded run is committed and reaches another clone (or the common directory is rebuilt), `run_of` and `close` there read it as an ordinary run. A `make self-assessment-close IDENT= DATE=<seeded run>` there would write `findings.jsonl` about the decision from a planted figure. Before its close, nothing in the repository marks that run as seeded. Fix: have the close (and the bundle) refuse a run whose date sorts before an existing run's and that has no `bundled.json` history from its own `self-assessment-start`, or record seeded run paths, without the item, in a committed file the assessor's bundle never copies.
-      research: rendering
-- [ ] T38 rust/gate/crates/measure/src/measure/events.rs module doc (line 2) still says the report reads every clone's event log; event_logs (events.rs:368-374) reads the one log in the root's git common directory since 476 T79 - correct the doc comment (found by 479 T34's reading of docs/measurement.md)
-      research: rendering
