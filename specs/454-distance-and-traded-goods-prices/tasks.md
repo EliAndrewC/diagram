@@ -43,6 +43,12 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: rendering
 - [ ] T14 the tier review of batch lane-285: finding f361 (edge, on b28b366fd1, 454 T11; carried, not fixed in place, 468 T165) - T11 asks that the Word .doc capture (cb/cb820aa46b30, 5294.doc) get its text.txt "so the next bundle carries it". The commit only teaches future captures to extract the text. Its Decisions push the recapture of that capture to a hand `make archive URL=https://www.yurihama.jp/uploaded/attachment/5294.doc KEY=yurihama-tanbaya-sengokubune` "after landing", and nothing tracks that step: it is not in 454's tasks.md, and T13 assumes an archived text.txt exists. Today /diagram/.specify/source-archive/cb/cb820aa46b30/20261207T100047Z/ holds only capture.json and served.doc. The recapture itself would work, because `manifest::archive_url` fetches again and writes a new timestamped capture and manifest row. Fix: record that recapture as a step 454 tracks (a task line, or S7's handoff item 1), to run once b28b366fd1 lands and before the next C6 bundle is built. T11 counts as done only when cb820aa46b30's newest capture holds text.txt.
       research: rendering
+- [ ] T15 research: make translation-owed Q=0358 leaves out a pair whose translation changed while its original stayed the same (liu-jin-shanghai-shachuan-2 #1, C7 round 4; feature 292 owes a check when either changes) - list it (454 found row 10)
+      research: rendering
+- [ ] T16 research: make check-bundle EXTRA= splits paths on spaces (Makefile's --extra $$EXTRA unquoted) so glossary files like '29470-Zheng regime.json' cannot be passed, and a failed build leaves a half-built bundle the next build refuses - quote it and clean up (454 found row 11)
+      research: rendering
+- [ ] T17 research: make archive URL= on the Ng 1980 thesis scan (bitstream 97162d98, a large PDF curl fetches) times out at 60 s and writes research/archive/9c/9ce466039896.json outcome unreachable with no bytes, yet the hook says a copy is archived and make record CHECK=1 passes - fetch large PDFs past the timeout, never report unreachable as archived, and archive that scan (454 T06 waits on it; found row 12)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=454) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
