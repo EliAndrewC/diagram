@@ -1,5 +1,5 @@
 {
-  "label": "CONVENTION",
+  "label": "RULED",
   "values": [],
   "triggers": [
     {
@@ -11,6 +11,10 @@
     {
       "kind": "tool",
       "what": "scripts/gates/review-gate.sh refuses at push time a Mode B map with no review"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/pair_hooks.rs cites it"
     }
   ],
   "self_assessment": {
