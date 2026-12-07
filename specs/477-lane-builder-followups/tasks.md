@@ -41,3 +41,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T85 [bugfix] a lane fix-up's hand-in (builder-done's push-checks) runs develop's tools build against the batch's tree, so a check develop has gained since the batch was cut reads data the batch lacks: lane-265's fix-up r324 mended its 3 reds (crate-checks green) yet was refused with check-measurement-doc 241 problems - develop carries T33's check and dev/measurement-ruled-out.jsonl, the batch (base 4a5363fdae) has T33 4b46564630 without the jsonl that T33's re-hand-in f4e4bb2a5f (r323) adds. A fix-up's checks must run with the batch's own tools (or only the delta's checks), red-first with a check added to develop after the batch's cut
       research: rendering
+- [ ] T86 [bugfix] guard_file_hooks.rs let a builder's first `sed -i` on the root Makefile through and refused a second of the same shape (477 T84's builder, report /diagram/.git/l7r-reports/477-T84.md): find which form slips past the Makefile's guard, red-first with the passing form
+      research: rendering
