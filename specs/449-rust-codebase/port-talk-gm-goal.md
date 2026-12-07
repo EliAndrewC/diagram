@@ -1221,3 +1221,11 @@ Checklists for self-assessment, and the reviewer working through one (the GM, 20
 <!-- SOURCE: GM NOTES -->
 > Okay. And then... I think that when it comes to the checklists in particular, then I don't want to bias us toward using checklists for enforcement. But I think I do have an intuition that checklists are... a good tool for self-assessment. Though I suppose I'm not completely certain that checklists are better than adversarial sub-agent reviews. Though I actually wonder, now that I'm saying that out loud, whether the adversarial sub-agent review should itself use a checklist, so that the checklist for self-assessment of a process decision has the sub-agent actually considering each of the things and then checking them off, rather than just being told to consider each of the things and then possibly not making a real determination on them, you know? What do you think about that? I would like to figure out how we are going to structure this before I have you move forward with actually doing it.
 <!-- END SOURCE -->
+
+Rubber stamping, over-harshness, and measuring apart from judging (the GM, 2026-12-07):
+
+<!-- SOURCE: GM NOTES -->
+> Rubber stamping is indeed a real concern, even with adversarial subagent reviews.  As is the opposite, i.e. adversarial subagents always saying that something falls short or is problematic, etc.  Which means we probably need an arbiter to resolve the back and forth, and we should be tuning the degree of "adversarialness" if you understand what I mean.
+>
+> But yeah, the checklists could require actual measurements rather than just asserting "yeah that's fine", etc.  And one way to avoid both extremes might be to have two DIFFERENT subagents: one which gathers the metrics and then a different one that makes the assessment. I think we do similar things in our research, don't we?
+<!-- END SOURCE -->
