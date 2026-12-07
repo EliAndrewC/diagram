@@ -31,7 +31,8 @@
 //! 3. `waiting` on an earlier entry of one of its tasks that is not yet built (a closing half behind its build half);
 //! 4. `in flight` - a pool tree is held for one of its tasks;
 //! 5. `waiting` on a task its `waits=` names that is neither ticked nor carried, or whose last done commit is not yet on origin/main
-//!    (named with it; 470 T19 - the carry onto `staging` is no landing), or on the GM (`waits=GM`, ended by editing the
+//!    (named with it; 470 T19 - the carry onto `staging` is no landing; at `start-base` `develop` a commit `develop` holds is met,
+//!    being in the tree a builder starts from, 477 T61), or on the GM (`waits=GM`, ended by editing the
 //!    word out - and only while an open GM question names it, 468 T90, [`gm`]), or on a lane batch not yet landed (`waits=lane:<batch|repair>`,
 //!    468 T94, [`lane`]: ended on its own when the batch, or the repair entry's batch, lands), or on the coordinating session (`waits=session`, 470 T72: a task the session runs itself - 463 T139's pause and
 //!    drain and T140's cutover, plan D7, every pool tree free - never READY to `make builder-next` whatever lands, listed by
@@ -380,8 +381,11 @@ pub struct Facts {
     /// Each open box of `tasks.md`: its id and the rest of its line.
     pub open: BTreeMap<String, String>,
     /// THE WAITED-ON TASKS HANDED IN, NOT LANDED (470 T19): each unticked task some entry's `waits=` names whose last done commit is
-    /// not on origin/main, with that commit - filled by [`board`] before the states ([`facts::unlanded`]).
+    /// not on origin/main (nor on `develop` at `start-base` `develop`, 477 T61), with that commit - filled by [`board`] before the states ([`facts::unlanded`]).
     pub unlanded: BTreeMap<String, String>,
+    /// A BUILDER'S TREE STARTS AT `develop`'s TIP (`start-base` `develop`, [`facts::develop_start`]; 477 T61): a waited-on hand-in
+    /// `develop` holds meets its wait, and an unmet one is named "not yet on develop or origin/main" - filled by [`board`].
+    pub develop: bool,
     /// THE WAITED-ON TASKS THE FEATURE LACKS (470 T37): each task some entry's `waits=` names with no box, open or ticked, in the
     /// feature's `tasks.md` or `tasks-done.md` - waited on, named so, never met: a bare `waits=` id is the line's own feature's.
     pub unboxed: BTreeSet<String>,
@@ -474,8 +478,9 @@ fn state(
             k = f.key
         ),
         Some(c) => format!(
-            "{t} (its done commit {} not yet on origin/main)",
-            c.get(..10).unwrap_or(c)
+            "{t} (its done commit {} not yet on {})",
+            c.get(..10).unwrap_or(c),
+            if f.develop { "develop or origin/main" } else { "origin/main" }
         ),
         None => t.clone(),
     }
@@ -693,7 +698,8 @@ pub fn board_in(
         .filter(|t| !facts.ticked.contains(*t))
         .cloned()
         .collect();
-    facts.unlanded = facts::unlanded(clone, reads, &facts.key, &waited);
+    facts.develop = facts::develop_start(clone);
+    facts.unlanded = facts::unlanded(clone, reads, &facts.key, &waited, facts.develop);
     facts.unboxed = waited
         .into_iter()
         .filter(|t| !facts.open.contains_key(t))

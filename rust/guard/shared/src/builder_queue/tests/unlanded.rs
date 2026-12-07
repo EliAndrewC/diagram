@@ -180,3 +180,68 @@ fn at_staged_a_wait_on_a_task_staging_archived_is_met_before_the_clone_catches_u
     assert!(first.contains("- [x] T12 landed"), "{first}");
     assert_eq!(reads.done(&spec), first);
 }
+
+/// 477 T61: a `waits=` on a task handed in is met once its done commit is in the tree a builder starts from - at `start-base`
+/// `develop`, `develop`'s tip (with origin/main merged into the tree's own base, so either holds it) - not only once it reaches
+/// origin/main. Found 2026-12-07 ~05:00Z: `make builder-next` held 479 T03 and T04 (waits=T02), "T02's done commit 84b1a1e7f6 not
+/// yet on origin/main", while `make builder-brief T=T03 F=479` handed out tree b3, which held 84b1a1e7f6 at develop's tip.
+#[test]
+fn at_start_base_develop_a_wait_on_a_task_develop_holds_is_met() {
+    let (_dir, clone) = world(
+        "on-develop",
+        "T3 fix files=a\nT8 fix files=c waits=T3\n",
+        POOL,
+    );
+    let common = clone.join(".git");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "base"]);
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(
+        &clone,
+        &["commit", "-q", "--allow-empty", "-m", "451 T3: the change"],
+    );
+    git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
+    let ran = crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&clone)
+            .args(["rev-parse", "HEAD"]),
+    )
+    .unwrap();
+    let change = String::from_utf8(ran.stdout).unwrap().trim().to_owned();
+    let done = format!(
+        "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"handed_in\":true}}\n"
+    );
+    put(&common.join(LOG), &done);
+    let trees = crate::builder_pool::read(&common);
+    let dir = clone.join("specs/451-x");
+    // start-base origin (the default): a tree starts at origin/main, which lacks it - waiting, as 470 T19 has it
+    let b = board(&clone, &common, &dir, &trees).unwrap();
+    let short = &change[..10];
+    let why = format!("T3 (its done commit {short} not yet on origin/main)");
+    assert_eq!(b.states[1], State::Waiting(why), "{:?}", b.states);
+    // start-base develop: develop's tip holds it - met
+    put(
+        &clone.join("dev/switches.json"),
+        "{\"start-base\": {\"state\": \"develop\"}}\n",
+    );
+    let b = board(&clone, &common, &dir, &trees).unwrap();
+    assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
+    assert!(b.facts.unlanded.is_empty(), "{:?}", b.facts.unlanded);
+    // on neither develop nor origin/main: waiting, naming both
+    git(
+        &clone,
+        &[
+            "update-ref",
+            "refs/heads/develop",
+            "refs/remotes/origin/main",
+        ],
+    );
+    let b = board(&clone, &common, &dir, &trees).unwrap();
+    let why = format!("T3 (its done commit {short} not yet on develop or origin/main)");
+    assert_eq!(b.states[1], State::Waiting(why), "{:?}", b.states);
+    // on origin/main alone (merged into the tree's own base): met
+    git(&clone, &["update-ref", "refs/remotes/origin/main", &change]);
+    let b = board(&clone, &common, &dir, &trees).unwrap();
+    assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
+}
