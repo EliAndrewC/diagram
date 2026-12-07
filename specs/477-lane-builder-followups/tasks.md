@@ -36,3 +36,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T64 [bugfix] make queue-add appends a second identical line for a task already queued: 479 T18 run twice (2026-12-07 ~05:35Z; the first printed a FLAG about KIND=fix, read as a refusal, though it had written the line) left 'T18 fix ... waits=T17' twice in specs/479-process-idents/queue.txt; refuse a T= whose open entry is already in the queue (naming its line), and make a FLAG say plainly the line was written
       research: rendering
+- [ ] T65 [bugfix] a builder's hand-in resume refuses a modify/delete conflict resolved by keeping the base's deletion: rust/gate/crates/land/src/land/carry.rs missing() reports the deleted file 'not held', and only a rule's '.resolved' line exempts it - met by 479 T18 (scratch 0bb1beb9ab, 2026-12-07), worked around by git update-ref -d and a fresh hand-in; count a deletion the resolution kept as resolved
+      research: rendering
