@@ -790,12 +790,12 @@ fn two_bundles_written_back_to_back_each_keep_their_own_units() {
         let one = c.join(only).display().to_string();
         let said = run(&["owed", &one, &rs, &root, tree, &format!("--only={only}")]);
         assert_eq!(said.code, 0, "{}", said.stderr);
-        let found = said
+        let path = said
             .stdout
             .split_whitespace()
-            .find(|w| w.ends_with("/MANIFEST.md"));
-        assert!(found.is_some(), "no path named: {}", said.stdout);
-        let path = found.unwrap_or_default().to_owned();
+            .find(|w| w.ends_with("/MANIFEST.md"))
+            .unwrap_or_else(|| panic!("no path named: {}", said.stdout))
+            .to_owned();
         assert!(path.starts_with(&root), "{path}");
         path
     };

@@ -715,6 +715,7 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
 #[test]
 fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder() {
     let (dir, clone) = world("shell-other");
+    let base = dir.path().canonicalize().unwrap();
     for f in [
         "Makefile",
         "CLAUDE.md",
