@@ -6,3 +6,5 @@
 - 0344: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'Congou|Bohea|raw silk|Wuyi|Ningbo|Takow|Songluo|sandalwood' l7r pool rust (no hit outside the glossary)
 - 0345: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'Congou|Bohea|raw silk|Wuyi|Ningbo|Takow|Songluo|sandalwood' l7r pool rust (no hit outside the glossary)
 - 0283: no code implements it - consumed by gm-assistant's money skill; this feature added only pointer sentences to its opening paragraph (to 0339, 0340, 0344, 0345), no finding changed; searched: grep -rnIi -E 'Congou|Bohea|Nada sake|Tosa charcoal' l7r pool rust (no hit outside the glossary)
+- 0352: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'kosen|口銭|wholesaler.{0,20}(commission|margin|markup)|brokerage|ton.?ya' l7r pool rust (no hit outside the glossary)
+- 0353: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'kitamaebune|kaizumi|homachi|kiridashi|nagegin|voyage.{0,20}(return|profit)' l7r pool rust (no hit outside the glossary)
