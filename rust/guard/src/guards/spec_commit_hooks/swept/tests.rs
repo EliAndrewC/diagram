@@ -4,7 +4,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{add_specs, held, refusal, repo_of, taken, Held};
+use super::{add_specs, held, located, refusal, repo_of, taken, Held};
 use crate::guards::spec_commit_hooks::{Commit, GUARD};
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
@@ -203,4 +203,51 @@ fn a_write_outside_any_repository_or_into_its_git_directory_records_nothing() {
         json!({"tool_name": "Read", "tool_input": {"file_path": format!("{at}/x")}, "agent_type": "spec-amend", "agent_id": "s1", "cwd": at}),
     );
     assert!(got.is_empty());
+}
+
+#[test]
+fn an_edit_thrown_away_uncommitted_spends_its_record_at_the_session_s_next_call() {
+    // 477 T38: a spec-cycle's tasks.md edit discarded by `git checkout`, then the session's own filing changes the same file
+    let r = repo("discard");
+    let at = r.as_str();
+    agent_edits("spec-cycle", "Edit", at, "specs/477-a/tasks.md");
+    let discard =
+        format!("DISCARD_OK=\"the cycle's draft\" git -C {at} checkout -- specs/477-a/tasks.md");
+    assert!(main_runs(&discard, at).is_empty());
+    git(at, &["checkout", "--", "specs/477-a/tasks.md"]);
+    // the filing's own call: the file matches HEAD here, so the record is spent before it writes
+    assert!(main_runs("make task-add F=477 TITLE=x", at).is_empty());
+    std::fs::write(Path::new(at).join("specs/477-a/tasks.md"), "filed\n").unwrap();
+    let got = main_runs(&format!("git -C {at} add specs/"), at);
+    assert!(got.is_empty(), "{got:?}");
+    // a record still standing is kept by the same reading, and a new file's record is spent once the file is gone
+    agent_edits("spec-amend", "Edit", at, "specs/479-b/spec.md");
+    agent_edits("spec-amend", "Write", at, "specs/479-b/new.md");
+    std::fs::remove_file(Path::new(at).join("specs/479-b/new.md")).unwrap();
+    assert!(main_runs("ls", at).is_empty());
+    let got = main_runs(&format!("git -C {at} add -A"), at);
+    let ok = refused(&got, "  specs/479-b/spec.md  (spec-amend");
+    assert!(ok, "{got:?}");
+    let all = std::fs::read_to_string(Path::new(at).join(".git/l7r-agent-edits.json")).unwrap();
+    let ok = !all.contains("new.md") && !all.contains("tasks.md");
+    assert!(ok, "{all}");
+}
+
+#[test]
+fn a_linked_tree_is_located_by_its_git_file_and_a_damaged_one_nowhere() {
+    let r = repo("linked");
+    let at = r.as_str();
+    let linked = format!("{at}-linked");
+    git(at, &["worktree", "add", "-q", "--detach", &linked]);
+    let (top, common) = located(&Path::new(&linked).join("specs")).unwrap();
+    assert_eq!(top, Path::new(&linked));
+    assert_eq!(common.canonicalize().unwrap(), Path::new(at).join(".git"));
+    // a git file naming no gitdir, and one whose gitdir holds no commondir (a submodule's), as git reads them
+    let odd = crate::shared::tempdir::TempDir::new("guard-swept-odd");
+    std::fs::write(odd.join(".git"), "nonsense\n").unwrap();
+    assert!(located(&odd).is_none());
+    std::fs::write(odd.join(".git"), "gitdir: modules/x\n").unwrap();
+    let (_, common) = located(&odd).unwrap();
+    assert!(common.ends_with("modules/x"), "{common:?}");
+    git(at, &["worktree", "remove", "--force", &linked]);
 }

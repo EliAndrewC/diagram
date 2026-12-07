@@ -7,7 +7,9 @@
 //! `tier-cycle` (its payload's `agent_type`), and each file its Bash command writes (`shared::tree::written`), is recorded at the
 //! call in `<git common dir>/l7r-agent-edits.json` - the file, the agent, its id, the time and the file's blob at `HEAD` then. The
 //! record holds while `HEAD` still has that blob (no commit has taken the file since: the agent's own commit spends it, as does any
-//! later commit of the file) and the file still differs from `HEAD`. Chosen over the coordinator transcript's open Agent calls: an
+//! later commit of the file) and the file still differs from `HEAD`: a record either fails is spent, dropped from the store at the
+//! guard's next call in its tree (477 T38: an edit thrown away uncommitted, its file matching `HEAD` again, held the session's own
+//! later change of the same file). Chosen over the coordinator transcript's open Agent calls: an
 //! agent dispatched in the background returns its launch at once, its end arrives as a later notification, and neither names the
 //! files it edits, which the refusal must.
 //!
@@ -123,6 +125,69 @@ fn edited(event: &Event, base: &str) -> Vec<PathBuf> {
         .filter(|p| !p.is_empty())
         .map(|p| realpath(&Path::new(base).join(p)))
         .collect()
+}
+
+/// The top of the work tree `base` lies in and its git common directory, read from the files alone (no git started): every call
+/// of the guard asks it, and git is started only where a record of this tree stands.
+fn located(base: &Path) -> Option<(PathBuf, PathBuf)> {
+    let mut at = realpath(base);
+    loop {
+        let dot = at.join(".git");
+        if dot.is_dir() {
+            return Some((at, dot));
+        }
+        if let Ok(text) = std::fs::read_to_string(&dot) {
+            let gitdir = at.join(text.trim().strip_prefix("gitdir:")?.trim());
+            let common = std::fs::read_to_string(gitdir.join("commondir"))
+                .map_or_else(|_| gitdir.clone(), |c| gitdir.join(c.trim()));
+            return Some((at, common));
+        }
+        at = at.parent()?.to_path_buf();
+    }
+}
+
+/// The blob of `rel`'s working file in `top`, "" where there is none.
+fn work_blob(top: &Path, rel: &str) -> String {
+    if !top.join(rel).is_file() {
+        return String::new();
+    }
+    let at = top.to_string_lossy();
+    ask(top, "git", &["-C", &at, "hash-object", "--", rel], "")
+        .out
+        .trim()
+        .to_owned()
+}
+
+/// 477 T38: every record of `top`'s files that is spent dropped from the store - `HEAD` no longer holds its blob (a commit took
+/// the file), or the working file matches `HEAD` (the edit thrown away uncommitted, or undone). Run at every call of the guard,
+/// so a discard is seen before the session's own next change of the same file makes it differ again.
+fn spend(top: &Path, common: &Path) {
+    let mut all = load(common);
+    let prefix = format!("{}/", top.to_string_lossy());
+    let spent: Vec<String> = all
+        .iter()
+        .filter_map(|(k, v)| {
+            let rel = k.strip_prefix(&prefix)?;
+            let head = head_blob(top, rel);
+            (head != field(v, "blob") || work_blob(top, rel) == head).then(|| k.clone())
+        })
+        .collect();
+    if spent.is_empty() {
+        return;
+    }
+    for k in spent {
+        all.remove(&k);
+    }
+    save(common, &all);
+}
+
+/// The records of the tree `base` lies in, spent where they are (see [`spend`]); no git started where none is stored.
+pub(crate) fn spend_at(base: &str) {
+    if let Some((top, common)) = located(Path::new(base)) {
+        if common.join(RECORD).is_file() {
+            spend(&top, &common);
+        }
+    }
 }
 
 /// A writer agent's call: each file it edits recorded with the agent and `HEAD`'s blob of it.
