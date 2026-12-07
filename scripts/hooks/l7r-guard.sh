@@ -170,6 +170,13 @@ detached_build() {
   secs=$(awk -v c="$secs" -v h="$hook" 'BEGIN { print (h + 0 > c + 0) ? h : c }')
   # every descriptor but its stdio and the lock closed: one inherited from the caller (a harness pipe, a test's lock) is not held to its end
   for f in /proc/$$/fd/*; do f=${f##*/}; case $f in 0|1|2|9|255) ;; *) eval "exec $f>&-" 2>/dev/null ;; esac; done
+  # WHERE ITS OUTPUT GOES, SAID IN build.log BY PATH (477 T82): in the correctness tier's tree alone (check-1591..1594, 10 kept logs,
+  # 477 T73) every line this build wrote to stderr was missing from build.log while its call's lines were there, and nothing said where
+  # they went. So its first line, written to the log by name, not through its stderr, names that stderr and whether it is build.log
+  # (`-ef`, the same file, no fork); a build whose output is lost is then read from the log the next red keeps. The link is read as
+  # /proc/$$, this shell's: readlink's own /proc/self/fd/2 would be the substitution's redirection, never the build's stderr
+  local to=build.log; [ /proc/self/fd/2 -ef "$LOG" ] || to="NOT build.log"
+  printf 'l7r-guard: the detached build (pid %s) began; its stderr is %s (%s)\n' "$$" "$(readlink "/proc/$$/fd/2" || echo unreadable)" "$to" >> "$LOG"
   touch "$started"
   # THE LINKER (T96): a hook runs from the session's directory, which may be outside this tree; the build runs from the tree's root,
   # where cargo finds `.cargo/config.toml` (rust-lld), and a toolchain that moved is a failed build that says the fix in the log

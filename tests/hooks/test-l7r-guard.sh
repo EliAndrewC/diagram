@@ -10,7 +10,16 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 pass=0; fail=0
 ok() { pass=$((pass+1)); }
-bad() { fail=$((fail+1)); printf 'FAIL: %s\n' "$1"; }
+bad() { fail=$((fail+1)); printf 'FAIL: %s\n' "$1"; show_log; }
+# A RED CHECK SHOWS THE BUILD LOG AS IT STOOD (477 T82): the 26 checks red in the correctness tier only (check-1591..1594, 477 T73)
+# each read build.log, which hookrun.sh's kept log did not hold - each case's target is removed by the next, and the run's by its
+# exit - so the cause could not be read. A failing check prints it under its FAIL line, once a content (26 reds of one log, one copy)
+shown=
+show_log() {
+  local f=${L7R_GUARD_TARGET:-}/build.log s; [ -n "${L7R_GUARD_TARGET:-}" ] && [ -f "$f" ] || return 0
+  s=$(cksum < "$f"); [ "$s" = "$shown" ] && return 0; shown=$s
+  printf '  build.log as it stood (%s):\n' "$f"; sed 's/^/  | /' "$f"
+}
 check() { if [ "$2" = "$3" ]; then ok; else bad "$1: wanted [$3], got [$2]"; fi; }
 
 W=$(mktemp -d); trap 'settle; rm -rf "$W"' EXIT
@@ -101,6 +110,20 @@ check "slow: ...with no second build" "$(calls)" 1
 grep -q "Finished late" "$W/target/build.log" && ok || bad "slow: the detached build's late output in build.log [$(cat "$W/target/build.log")]"
 grep -q "the build took [0-9.]* s, past the hook's 0.3 s limit; it finished detached (feature 451 T452)" "$W/target/build.log" && ok || bad "slow: the overrun recorded [$(cat "$W/target/build.log")]"
 sid=$(cat "$CALLS.sid" 2>/dev/null); [ -n "$sid" ] && [ "$sid" != "$(ps -o sid= -p $$ | tr -d ' ')" ] && ok || bad "slow: the build ran in a session of its own, not the hook's [$sid]"
+# 0a. WHERE THE DETACHED BUILD'S OUTPUT WENT (477 T82): its first line, written to build.log by path, names its stderr and whether
+# that is build.log - here it is
+grep -q "^l7r-guard: the detached build (pid [0-9]*) began; its stderr is $W/target/build.log (build.log)$" "$W/target/build.log" && ok \
+  || bad "detached: where its stderr goes said in build.log [$(cat "$W/target/build.log")]"
+# ...and a red check's output carries the build log as it stood, so the log hookrun.sh keeps of a red run holds it
+red=$(fail=0; shown=; bad "a probe" 2>&1)
+case "$red" in *"build.log as it stood ($W/target/build.log):"*"  | l7r-guard: the detached build (pid"*"  | Finished late"*) ok ;;
+  *) bad "red: a failing check shows build.log [$red]" ;; esac
+# ...and a detached build whose stderr is not build.log says so in build.log, naming where it goes; the build's own output is there
+mv "$W/target/build.log" "$W/target/build.log.0"
+L7R_GUARD_DETACHED=0.3 BUILD=broken VERSION=vx "$T/scripts/hooks/l7r-guard.sh" < /dev/null > /dev/null 2> "$W/elsewhere"
+grep -q "^l7r-guard: the detached build (pid [0-9]*) began; its stderr is $W/elsewhere (NOT build.log)$" "$W/target/build.log" && ok \
+  || bad "detached: a stderr elsewhere named in build.log [$(cat "$W/target/build.log" 2>&1)]"
+grep -q E0308 "$W/elsewhere" && ok || bad "detached: its build's output where its stderr goes [$(cat "$W/elsewhere")]"
 rm -rf "$W/target"; mkdir -p "$W/target"; : > "$CALLS"; echo "the running build's log" > "$W/target/build.log"
 # THE CALL'S OWN WORK UNDER ANOTHER'S LOCK - its notice and the real gate's guard-log entry - and no wait for the lock (hold_lock above)
 hold_lock "$W/target/guard.lock"
