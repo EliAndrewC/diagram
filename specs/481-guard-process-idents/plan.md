@@ -94,35 +94,7 @@ Measured in the coordinator tree on 2026-12-07 at cb4248fd16 unless a decision s
 
 <!-- plan-archive: T01 to T01 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-### T05 ("Writing a guard" and the guard table's preamble into a part of `rust/guard/CLAUDE.md`, `rust/guard/guide/04-writing-a-guard.md`, the preamble's lines 1-10 to the archive file: spec FR-009, FR-005, FR-010; plan D16, D17, D19)
-
-- **Approach**: two jobs, one commit. (1) Add `docs/guards/09-writing-a-guard.md` whole, and lines 12-17 and 21-38 of the parent (the guidance of `docs/guards/01-guard-table.md` before its table's header line), to a new part, `rust/guard/guide/04-writing-a-guard.md`, opened by a heading and a note as T04's parts are and named in the index's table of parts (D15, D17), verbatim but for relative links rewritten for `rust/guard/guide/` (D13), "Writing a guard" under its own `## ` heading; and lines 1-10 of the parent (the title, the split-out note, "Load this file when") to the archive file, `specs/481-guard-process-idents/archive/old-claude-md-guards.md`, which T05 writes first (D17, D19). (2) D16's check over part 09, then `git rm` of it and its line in `docs/guards/CLAUDE.md`; part 01 stays for T06. Nothing of 479's is needed (D10).
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the move | D16's `grep -Fxq` over every line of part 09 and of part 01's preamble lines 12-17 and 21-38, in `rust/guard/guide/04-writing-a-guard.md`, and of lines 1-10, in the archive file; none of lines 1-10 in `rust/guard/CLAUDE.md` or a part under `rust/guard/guide/`; `wc -c` of `rust/guard/guide/04-writing-a-guard.md` and of `rust/guard/CLAUDE.md` each at most 20,000; the new part named in `rust/guard/CLAUDE.md` (`grep -F`); `docs/guards/09-writing-a-guard.md` absent and not named in `docs/guards/CLAUDE.md` | no engine output changes | none | - |
-
-### T05 Approach (checklist part A)
-
-1. **The goal, in the world.** "Writing a guard" stands in a part of `rust/guard/CLAUDE.md`, `rust/guard/guide/04-writing-a-guard.md`, which the index (attached to every agent that reads a file under `rust/guard/`) names for writing or changing a guard, and its part under `docs/guards/` is gone.
-2. **The constraints.** FR-009 ("Writing a guard" to `rust/guard/CLAUDE.md`, into `rust/guard/guide/04-writing-a-guard.md`, a part the index names); FR-005 (its part removed once its lines stand there); FR-010 (the archive file the plan names, for the preamble's lines 1-10); SC-004; plan D16, D17 and D17's two EXCEPTIONS for the preamble, D19.
-3. **Where each comes from.** G: the proposal he approved, item 4, "'Writing a guard' to `rust/guard/CLAUDE.md`". O: the parts as T01 made them and T11 left them; the index and its parts as T04 left them (D15).
-4. **Do they describe the world here?** The parts are read at the task's base; `wc -c` of the new part and of the index after the move, not the plan's 10,100 bytes, is what is checked.
-5. **The order.** After T04 (D15) and T11 (D24), so its part's link targets are written for `docs/guards/`. Before T06, whose part's preamble it places, and T18. In any order with T02.
-6. **The exits.** Green: D16's check and `make quick` passing. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** D16's output and `wc -c` of `rust/guard/guide/04-writing-a-guard.md` and `rust/guard/CLAUDE.md` in the tick note.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: a move (FR-009).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no - nothing is adopted or declined on a measurement here.
-
+<!-- plan-archive: T05 to T05 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T06 (the idents of the guard table's part 01, `docs/guards/01-guard-table.md`: spec FR-001 to FR-003, FR-005, SC-001, SC-002, FR-012; plan D10 to D14, D16)
 
 - **Approach**: three jobs, one commit (D14). (1) The idents: for each ident `groups.tsv` names for the part's rows (`grep` of its lines for part 01), write its directory where `groups.tsv` names this task its writer, else add to it - `decision.md` (D13: the decision, then `## Its guards` with the rows), a dated `history.md` entry, `ident.json` (D13's fields); a row added since T02's base sorted as T02 would and added to `groups.tsv`, marked `late` (D14). (2) The citations: a `PROCESS:` line at the head of each row's citation file (D12), each HELD file through `make guard-edit` first; D12's exceptions, classes (a) and (b), cite nowhere, and a row `groups.tsv` marks `runner?` cites as its MODE 1 ruling says, the task not dispatched before that ruling stands (D12). (3) The move and removal: each row verbatim into its idents' `decision.md` (D13), D16's check over the part, then `git rm` of the part and its line in `docs/guards/CLAUDE.md`. The part's preamble lines, before its table's header, are found by D16's check where T05 put them: lines 12-17 and 21-38 in `rust/guard/guide/04-writing-a-guard.md`, lines 1-10 in the archive file (D17). 479's format and checker must stand in the tree (D10). A file over 20,000 bytes is read at the lines `grep -n` finds (D23).
