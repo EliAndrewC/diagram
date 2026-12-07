@@ -9,3 +9,5 @@
 - 0352: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'kosen|口銭|wholesaler.{0,20}(commission|margin|markup)|brokerage|ton.?ya' l7r pool rust (no hit outside the glossary)
 - 0353: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'kitamaebune|kaizumi|homachi|kiridashi|nagegin|voyage.{0,20}(return|profit)' l7r pool rust (no hit outside the glossary)
 - 0354: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'junk.{0,20}(voyage|profit|wreck|crew)|bottomry|nanyang|sand junk' l7r pool rust (no hit outside the glossary)
+- 0355: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'kaisen|kitamaebune|higaki|sea.?freight|freight|castle.?rice|kaimai|voyage.?days' l7r pool rust (no hit outside the glossary but the cart-yard modal, on land carriage)
+- 0356: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'shachuan|sand.?junk|coastal.?junk|junk.{0,20}(freight|charter)|freight' l7r pool rust (no hit outside the glossary but the cart-yard modal, on land carriage)
