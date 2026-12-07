@@ -28,51 +28,6 @@ fn none(_: &str) -> Option<String> {
 }
 
 #[test]
-fn a_reply_is_read_for_its_verdict() {
-    for (text, want) in [
-        ("plan-verdict: recorded PASS for x", "PASS"),
-        ("  VERDICT: needs-work\n", "NEEDS-WORK"),
-        ("The plan is CLEAR.", "CLEAR"),
-        ("impl-drift: 3 findings in all", "findings"),
-        ("nothing to act on here", "clean"),
-        ("COVERAGE 0; TRUTH 0", "clean"),
-        ("COVERAGE 0; TRUTH 2", "findings"),
-        ("units\nquote-check: x - READ 0 findings; ok", "clean"),
-        ("units\nquote-check: x - READ 2 findings; ok", "findings"),
-        ("the bundle was empty", "empty bundle"),
-        ("words", ""),
-    ] {
-        assert_eq!(verdict_of(text), want, "{text}");
-    }
-}
-
-/// 477 T93: a message-check reply's `VERDICT: FAIL` was read as the `FIDELITY: PASS` before it, and a reply judging several units
-/// took its first unit's line - six 2026-12-06 rows would have been written PASS where the agent failed the message.
-#[test]
-fn a_failing_verdict_line_is_read_over_any_pass_before_it() {
-    for (text, want) in [
-        (
-            "KEY k\nFIDELITY: PASS - ok\nBREVITY: FAIL - cut\nVERDICT: FAIL\nOVER-BUDGET: n/a",
-            "FAIL",
-        ),
-        (
-            "KEY a\nVERDICT: PASS\n\nKEY b\nVERDICT: FAIL\n\nKEY c\nVERDICT: PASS",
-            "FAIL",
-        ),
-        (
-            "KEY a\nVERDICT: PASS\n\nKEY b\nVERDICT: NEEDS-WORK\nVERDICT: FAIL",
-            "NEEDS-WORK",
-        ),
-        (
-            "KEY a\nFIDELITY: PASS\nVERDICT: PASS\nKEY b\nVERDICT: pass",
-            "PASS",
-        ),
-    ] {
-        assert_eq!(verdict_of(text), want, "{text}");
-    }
-}
-
-#[test]
 fn a_call_has_its_target_and_its_category() {
     assert_eq!(make_target("make -C x quick ALL=1"), "quick");
     assert_eq!(make_target("cat <<EOF\nmake done\nEOF"), "");
@@ -829,6 +784,7 @@ mod named;
 mod pool;
 mod renumbered;
 mod soft_cap;
+mod verdict;
 mod writes;
 
 /// Where a line is filed, nothing written, is where `append` writes it (451 T14's `filed_at`); a call that runs two targets names both.

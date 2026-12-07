@@ -117,6 +117,12 @@ pattern!(
     VERDICT_LINE,
     r"(?mi)^\s*VERDICT:\s*(pass|fail|needs-work|not-reviewable)\b"
 );
+// a message-check unit's own verdict (477 T98): a word after its 16-hex key (`128dbdc56a2276e4 FAIL`, `KEY 4b1b7f2cb23ee16e PASS.`)
+// or after a FIDELITY or BREVITY label (`- **BREVITY:** FAIL`, `FIDELITY PASS, BREVITY PASS`), never a word the reply only quotes
+pattern!(
+    UNIT_VERDICT,
+    r"(?:\b[0-9a-f]{16}\b`?|\b(?:FIDELITY|BREVITY))[*:\s]*(PASS|FAIL)\b"
+);
 pattern!(NUMBER, r"\b\d+\b");
 // a command's `T=`, quoted or not (`T="T05"`); a list's first only - `T="T1,T2"` read whole is T18's
 pattern!(TASK, r#"\bT=["']?(T\d+[a-z]?)\b"#);
@@ -163,11 +169,24 @@ pub fn verdict_of(text: &str) -> String {
     {
         return v;
     }
+    // 477 T98: with no failing `VERDICT:` line, any unit's FAIL reads FAIL, whatever line comes first (a lead's `FIDELITY: PASS` over
+    // 11 units' `BREVITY: FAIL`); units that all pass read PASS over a quoted `BLOCKED:` or the unit count in the first line
+    let units: Vec<String> = UNIT_VERDICT
+        .captures_iter(text)
+        .map_while(Result::ok)
+        .filter_map(|c| c.get(1).map(|m| m.as_str().to_owned()))
+        .collect();
+    if units.iter().any(|u| u == "FAIL") {
+        return "FAIL".to_owned();
+    }
     if let Ok(Some(c)) = RECORDED.captures(text) {
         return c
             .get(1)
             .or_else(|| c.get(2))
             .map_or(String::new(), |m| m.as_str().to_uppercase());
+    }
+    if !units.is_empty() {
+        return "PASS".to_owned();
     }
     let lead = head(text, 600);
     if let Some(v) = first_group(&VERDICT, lead) {
