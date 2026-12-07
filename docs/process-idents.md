@@ -322,6 +322,24 @@ The checklist rule (T07) keeps its lines, `"kind": "checklist"`, in the same fil
 
 `--seed` writes the list only where none exists.
 
+THE COUNT, D13'S AND THE READER'S (plan D13: "T06 records the count its reader finds beside this one, each difference named"):
+T06's task line names 634 settings, D13's four commands at d7ec4fd401; the baseline T06 seeded holds 569 settings rows: 544 Rust
+items, 7 knobs and 18 defaults, the last two the commands' own 2 + 5 and 18. The Rust items differ. Re-measured at 6a79e43743 on
+2026-12-07: D13's first command prints 610 lines, 542 of them a baseline row by file and name (6 names defined twice in one file
+counted twice on both sides; `Delta.LISTED` in `owed/src/record/delta.rs` the reader's name for the command's `LISTED`), and 68
+with none:
+
+- 57 constants whose digits stand only in strings, which the command counts because its initializer ends at the first `;`, one
+  inside a string (`SELFTEST` in `tree/src/stamp.rs`), or because its string stripping misreads a raw string (`r#"..."#`, the
+  `LazyLock<Regex>` patterns, the message constants);
+- 9 constants and statics inside a function's body (`STEP` in `agent_stall_hooks.rs`, `TAIL` in `stall_watchdog_hooks/pass.rs`,
+  the test counters `SEQ`, `NEXT`, `MADE`, `WRITES`, and `ZEROS`, `META`), which the reader does not enter (filed as 479 T22);
+- 1 in an in-file `#[cfg(test)]` module (`LAST_OF_1300` in `uncited/src/random.rs`) and 1 in a test fixture file
+  (`FILES` in `research/src/fixture.rs`), test code to the reader.
+
+And the reader holds 2 the command misses, `CODECS` (`research/src/verbatim/codecs.rs`) and `TABLES`
+(`guard/shared/src/html_text.rs`): each a `LazyLock::new(|| { ... })` whose first `;` comes before its digits.
+
 THE VALUE MATCH: an `ident.json` value whose `at` names a setting, `<file>:<NAME>` (an `impl`'s constant `<file>:<Type>.<NAME>`), is
 compared with that setting's literal, and a difference is refused. Where the initializer holds several literals, `at` names one as
 `<file>:<NAME>#<n>`, the n-th in reading order, 1 on, and an `at` without it is refused. An `at` that names no setting (a function,
