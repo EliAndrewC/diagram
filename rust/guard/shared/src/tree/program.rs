@@ -351,7 +351,7 @@ fn each(
             && !(placed && bound.iter().any(|(at, _)| *at == start))
             && wanted(&at)
             && !(placed && joined_on(&body, start - 1))
-            && !(!placed && scratch_rooted(&body, start - 1))
+            && (placed || !scratch_rooted(&body, start - 1))
             && !text(quoted)
             && !(reads && only_read(&body, lit, &masked))
             && !found(at)
@@ -378,7 +378,7 @@ fn each(
             && wanted(&at)
             && !(reads && chain_read(&body, &masked, quoted))
             && !(placed && joined_on(&body, first - 1))
-            && !(!placed && scratch_rooted(&body, first - 1))
+            && (placed || !scratch_rooted(&body, first - 1))
             && !found(at)
         {
             return;
