@@ -58,3 +58,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T112 trim or split by kind scripts/container/builder/common.md (19,510 bytes, under the 20,000-byte bar, but read by 877 builder transcripts 2026-11-30..12-07, 3.36M entry tokens, 128M carried token-calls - the second costliest .md after rust/gate/CLAUDE.md): each 1,000 bytes cut from what every builder reads saves about 219k entry tokens a week; candidates are passages one kind alone needs (the hand-in's conflict and resume detail, the ALREADY_BUILT route, the coverage-repair exception) moved to that kind's file - dev/measurements/2026-12-07/477-t102-md-reads/ (477 T102)
       research: rendering
+- [ ] T113 widen l7r-gate measure reads (rust/gate/crates/measure/src/measure/reads.rs) to every agent type, nested_memory attachments and a ranking over all .md files, replacing dev/measurements/2026-12-07/477-t102-md-reads/md_reads.py (477 T102's one-off script; 461 T211: a repeat analysis becomes a measure subcommand) - streamed per file, never whole transcripts in memory (T102's first script was OOM-killed at 6.8 GB)
+      research: rendering
