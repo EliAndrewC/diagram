@@ -1,0 +1,1 @@
+- 0359: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIi -E 'teapot|kyusu|dobin|yixing' l7r pool rust (2026-12-07: no match)
