@@ -379,6 +379,12 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
             .map_err(|e| format!("{p}: {e}"))
     };
     let mut log = open(run_log)?;
+    // THE QUEUE MARKED RUNNING (477 T154): held to its end, finished or raised, so a hand filing of the tree is refused meanwhile
+    let _held = l7r_gate_core::page_queue::hold(
+        Path::new(ctx.root.trim_end_matches('/')),
+        std::process::id(),
+        run_log,
+    )?;
     let own = run
         .environ
         .iter()
@@ -460,13 +466,19 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
 /// `filed rc=<code>` line before `ALL DONE`; a gate that cannot start is said too, and the queue ends either way. WHY: the pages tree
 /// had no road onto `staging` - `make file-staged` refused it as "a linked tree, not the clone" - so 454's 34 research commits sat in
 /// it alone until the coordinator carried them by hand (0f5299d561, 2026-12-07). The end, not a hand filing: no session runs in the
-/// tree then, and a filing moves its checkout.
+/// tree then, and a filing moves its checkout. Its call carries `L7R_PAGE_QUEUE_END`, the runner's pid, so the door lets the
+/// queue's own filing through the running mark it refuses a hand filing by (477 T154, `l7r_gate_core::page_queue`).
 fn filed(run: &Run, log: &mut File) -> Result<(), String> {
     let out = std::process::Command::new(&run.gate)
         .args(["land", "--file-pages"])
         .current_dir(&run.ctx.root)
         .env_clear()
         .envs(run.environ.iter().map(|(k, v)| (k, v)))
+        // the queue's own filing, let through its mark (477 T154)
+        .env(
+            l7r_gate_core::page_queue::END_VAR,
+            std::process::id().to_string(),
+        )
         .stdin(std::process::Stdio::null())
         .output();
     let line = match out {

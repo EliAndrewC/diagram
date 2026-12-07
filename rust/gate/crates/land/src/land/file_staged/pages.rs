@@ -17,10 +17,16 @@
 //! queue's end (run-2b44f498, 2026-12-07) stopped on its merge with `staging`, its words naming `make file-staged`, which refuses
 //! that tree, so the coordinator merged by hand and ran the gate's `land --file-pages` itself; a stop here now names `make
 //! file-pages`, and the two conflicts it stopped on have rules (`carry/crossed.rs`).
+//!
+//! NEVER UNDER A RUNNING QUEUE (477 T154): the runner marks its queue running in the tree's own git directory from its start to
+//! its end (`l7r_gate_core::page_queue`), and this door refuses while the mark names a live runner, nothing done - but for the
+//! queue's own filing at its end, which carries the runner's pid as `L7R_PAGE_QUEUE_END`. WHY: the runner kept no lock or pid, so a
+//! hand `make file-pages` under a running session could move its checkout.
 
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_gate_core::page_queue::{running, END_VAR};
 use l7r_gate_core::Reply;
 
 use super::super::branches::{self, short, STAGING};
@@ -38,8 +44,18 @@ pub(super) fn is_pages_tree(tree: &Path, common: &Path) -> Result<bool, String> 
 /// `l7r-gate land --file-pages`, from the pages tree: its HEAD filed onto `staging`, nothing committed, the tree synced to the tip.
 #[must_use]
 pub fn file_pages(tree: &Path) -> Reply {
-    let reply =
-        run(tree).unwrap_or_else(|why| said(String::new(), format!("file-staged: {why}\n"), 1));
+    file_pages_in(
+        tree,
+        Path::new("/proc"),
+        std::env::var(END_VAR).ok().as_deref(),
+    )
+}
+
+/// [`file_pages`] with the processes read from `proc` and the queue's own filing named by `end` (its runner's pid, [`END_VAR`]).
+#[must_use]
+pub fn file_pages_in(tree: &Path, proc: &Path, end: Option<&str>) -> Reply {
+    let reply = run(tree, proc, end)
+        .unwrap_or_else(|why| said(String::new(), format!("file-staged: {why}\n"), 1));
     // the filing's words name the tree they moved: here the pages tree, never the clone - but only where the tree IS the pages
     // tree: another tree's refusal names the clone as its own door, as `ground` words it (477 T92, lane-266's f347)
     if !common_dir(tree)
@@ -60,9 +76,16 @@ pub fn file_pages(tree: &Path) -> Reply {
     said(ours(reply.stdout), ours(reply.stderr), reply.code)
 }
 
-fn run(tree: &Path) -> Result<Reply, String> {
+fn run(tree: &Path, proc: &Path, end: Option<&str>) -> Result<Reply, String> {
     if let Some(why) = ground(tree, Door::Pages)? {
         return Ok(refused(&why));
+    }
+    // A RUNNING QUEUE'S TREE IS NEVER FILED BY HAND (477 T154): only the queue's own filing at its end, which names its pid
+    let top = must(tree, &["rev-parse", "--show-toplevel"])?;
+    if let Some(q) =
+        running(Path::new(&top), proc).filter(|q| end != Some(q.pid.to_string().as_str()))
+    {
+        return Ok(refused(&format!("the pages tree's page-session queue is running (pid {}, its run log {}) and a filing would move its checkout under it; its end files the tree itself - make file-pages once the queue has ended (ALL DONE in its run log)", q.pid, q.run_log)));
     }
     let left = lines(&git(tree, &["diff", "HEAD", "--no-renames", "--name-only"])?.1);
     let mut reply = filing(tree, &left, false, None)?;

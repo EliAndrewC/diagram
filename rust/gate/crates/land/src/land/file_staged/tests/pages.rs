@@ -8,10 +8,58 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::super::unfinished::tests::TASKS;
-use super::super::pages::{file_pages, synced};
+use super::super::pages::{file_pages, file_pages_in, synced};
 use super::{World, STAGED};
 
 const PAGE: &str = "research/questions/0001-x.html";
+
+/// 477 T154, RED FIRST: a hand filing of the pages tree under a running page-session queue is refused, nothing done - the runner's
+/// mark (`page-queue.running` in the tree's own git directory: its pid and run log) naming a live process whose argv holds that run
+/// log; here this test's own process, its binary standing for the log. Before it `make file-pages` filed the tree whatever ran
+/// there, and a filing moves its checkout under the running session.
+#[test]
+fn a_hand_filing_under_a_running_queue_is_refused() {
+    let w = World::new("file-pages-running", STAGED);
+    let pages = pages_tree(&w);
+    page_commit(&pages, "<p>one</p>\n");
+    let before = w.rev(STAGING);
+    let me = std::process::id();
+    let argv = std::fs::read("/proc/self/cmdline").unwrap();
+    let log = String::from_utf8_lossy(argv.split(|b| *b == 0).next().unwrap()).into_owned();
+    let mark = l7r_shared::layout::own_git_dir(&pages).join("page-queue.running");
+    std::fs::write(&mark, format!("{me} {log}\n")).unwrap();
+    let said = file_pages(&pages);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert_eq!(
+        said.stderr,
+        format!("file-staged: refused - nothing done: the pages tree's page-session queue is running (pid {me}, its run log {log}) and a filing would move its checkout under it; its end files the tree itself - make file-pages once the queue has ended (ALL DONE in its run log)\n")
+    );
+    assert_eq!(w.rev(STAGING), before);
+    // another queue's pid named is no pass; the queue's own filing at its end, its pid named, goes through
+    let proc = std::path::Path::new("/proc");
+    assert_eq!(file_pages_in(&pages, proc, Some("1")).code, 2);
+    let said = file_pages_in(&pages, proc, Some(&me.to_string()));
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_ne!(w.rev(STAGING), before);
+}
+
+/// 477 T154: a mark its runner left when it was killed outright - its run log in no live process's argv - holds nothing.
+#[test]
+fn a_mark_left_by_a_killed_runner_holds_nothing() {
+    let w = World::new("file-pages-stale", STAGED);
+    let pages = pages_tree(&w);
+    let made = page_commit(&pages, "<p>one</p>\n");
+    let mark = l7r_shared::layout::own_git_dir(&pages).join("page-queue.running");
+    let gone = pages.join(".git-no-such-run.log");
+    std::fs::write(
+        &mark,
+        format!("{} {}\n", std::process::id(), gone.display()),
+    )
+    .unwrap();
+    let said = file_pages(&pages);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(w.rev(STAGING), made);
+}
 
 /// The pages role's tree of the fixture's layout: `<main checkout>/.worktrees/pages`, a linked tree detached at `staging`.
 fn pages_tree(w: &World) -> PathBuf {

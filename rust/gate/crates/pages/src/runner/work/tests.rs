@@ -573,3 +573,64 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     assert!(unrun, "{text}");
     assert!(text.ends_with("\nALL DONE\n"), "{text}");
 }
+
+/// 477 T154, RED FIRST: the runner marks its queue running in its tree's own git directory (`page-queue.running`: its pid and run
+/// log) from its start to its end - a session sees the mark, and the gate's filing at the end sees it too, told by
+/// `L7R_PAGE_QUEUE_END` that the filing is the queue's own - and the mark is gone once the queue has ended, so `make file-pages`
+/// refuses a hand run under a running queue and lets one through after it. Before it the runner kept no lock or pid: a run log
+/// with `ALL DONE` last was the only sign a queue had ended.
+#[test]
+fn the_queue_is_marked_running_from_its_start_to_its_end() {
+    let w = world("work-running");
+    let mark = l7r_shared::layout::own_git_dir(Path::new(&w.root)).join("page-queue.running");
+    let seen = |what: &str| {
+        format!(
+            "cat \"{}\" >> \"$STUB/{what}\" 2>/dev/null || echo none >> \"$STUB/{what}\"\n",
+            mark.display()
+        )
+    };
+    executable(
+        &w.stub.join("bin/claude"),
+        &format!(
+            "#!/bin/sh\n{}echo '{{\"subtype\": \"success\"}}'\n",
+            seen("in-session")
+        ),
+    );
+    executable(
+        &w.stub.join("bin/l7r-gate"),
+        &format!(
+            "#!/bin/sh\n{}echo \"$L7R_PAGE_QUEUE_END\" > \"$STUB/end\"\n",
+            seen("at-end")
+        ),
+    );
+    let esc = escape_log::Env {
+        var: &unset_var,
+        cwd: PathBuf::from(&w.root),
+        command: String::new(),
+    };
+    let c = ctx(&w.root, &esc);
+    let b = format!("{}/c.md", w.root);
+    put(Path::new(&b), "<!-- page-load: kind=check -->");
+    let run = Run {
+        ctx: &c,
+        environ: environ(&w, &stub_path(&w)),
+        home: w.home.clone(),
+        proc: w.stub.join("proc"),
+        times: quick(),
+        gate: w.stub.join("bin/l7r-gate"),
+    };
+    let at = Path::new(&w.root)
+        .join("run.log")
+        .to_string_lossy()
+        .into_owned();
+    work(&run, queue_of(&c, std::slice::from_ref(&b)), &at).unwrap();
+    let held = format!("{} {at}\n", std::process::id());
+    let read = |n: &str| std::fs::read_to_string(w.stub.join(n)).unwrap();
+    assert_eq!(read("in-session"), held);
+    assert_eq!(read("at-end"), held);
+    assert_eq!(read("end"), format!("{}\n", std::process::id()));
+    assert!(!mark.exists());
+    // a queue that raises (a `then` step that cannot run) takes its mark down too
+    assert!(work(&run, vec![json!({"then": "/no/such/step"})], &at).is_err());
+    assert!(!mark.exists());
+}
