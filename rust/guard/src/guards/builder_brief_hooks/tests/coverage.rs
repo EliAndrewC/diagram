@@ -309,3 +309,34 @@ fn both_orders_of_ask_and_refusal_in_one_sentence() {
         assert_eq!(said(&block("fix", "", notes)), Said::Pass, "{notes}");
     }
 }
+
+/// 477 T131, RED FIRST (the tier review of lane-281, finding f356): T107 opened a later clause only at a comma, colon or spaced dash
+/// followed by a connective word, so an ask after a colon or a spaced dash alone, or after a bare `and`, passed - asks the guard
+/// refused before T94. A colon or spaced dash alone opens the clause now, and so does `and` where no told ask to a builder stands
+/// before it; a told ask in the later clause is still cut, and a bare comma still opens nothing.
+#[test]
+fn an_ask_after_a_colon_a_spaced_dash_or_and_is_refused() {
+    let m = marker("fix", 1, "T334", T271);
+    for note in [
+        "The gate refuses anything under 100%: prove 100% coverage.",
+        "The gate refuses anything under 100% - prove 100% coverage.",
+        "The gate refuses anything under 100% and the builder must prove 100% coverage.",
+    ] {
+        assert_eq!(
+            said(&block("fix", "", note)),
+            Said::CoverageAsk(m.clone(), note.to_owned()),
+            "{note}"
+        );
+    }
+    for notes in [
+        "The guard refuses one form: a note that asks the builder to run coverage.",
+        "The guard refuses one form - a note asking its builder to prove 100% coverage.",
+        "The guard refuses a gap and a note that asks the builder to run coverage.",
+        "The guard refuses a note that asks the builder to check and prove coverage.",
+        "The gate refuses a gap: no coverage run is owed here.",
+        "This guard refuses a note, one that asks the builder to prove 100% coverage.",
+        "The gate refuses 451:T334 - see its log.",
+    ] {
+        assert_eq!(said(&block("fix", "", notes)), Said::Pass, "{notes}");
+    }
+}

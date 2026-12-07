@@ -21,6 +21,9 @@
 //! 477 T107: a clause the sentence opens after its refusal (`, so`, `, then`, ` - then`, `: therefore` ...) is judged too, so
 //! "The batch gate refuses anything under 100%, so prove 100% coverage." is held as it was before T94 (a GUESS of the forms a
 //! later clause takes); an ask that is the refusal's own object ("refuses a note that asks ... coverage") still passes.
+//! 477 T131: a colon or a spaced dash alone opens that clause too, and so does a bare `and` where no told ask to a builder stands
+//! before it ("The gate refuses anything under 100%: prove 100% coverage."); a bare comma still opens none, and a told ask in the
+//! later clause ("refuses one form: a note that asks the builder to run coverage") is cut as in the refusal's own object.
 //!
 //! Not held: a batch gate's coverage repair - its block's `REPAIR` line names a coverage red, or its CHECKS line opens with
 //! `make crate-checks` (a fix-up's, which runs coverage). The escape: a notes line `COVERAGE_ASK_OK: <reason of two words or more>`
@@ -44,10 +47,16 @@ static TERM: LazyLock<Regex> = LazyLock::new(|| {
 /// A refusal named (477 T94): where a sentence turns to telling what the guard refuses.
 static REFUSAL: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\brefus\w*"));
 /// A new clause opened after a refusal named (477 T107): a comma, colon or spaced dash, then `so`, `then`, `therefore`, `hence` or
-/// `thus` (`and` before it allowed) - the GUESS of how a note goes on from a told refusal to an ask of its own.
+/// `thus` (`and` before it allowed); or (477 T131) a colon or a spaced dash alone, never a bare comma - the GUESS of how a note
+/// goes on from a told refusal to an ask of its own.
 static CLAUSE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?i)(?:,|:|[ \t]-)[ \t]*(?:and[ \t]+)?(?:so|then|therefore|hence|thus)\b")
+    re(
+        r"(?i)(?:,|:|[ \t]-)[ \t]*(?:and[ \t]+)?(?:so|then|therefore|hence|thus)\b|:(?:[ \t]|$)|[ \t]-[ \t]",
+    )
 });
+/// A bare `and` opening a new clause after a refusal named (477 T131), taken only where no told ask to a builder (`THIRD`) stands
+/// before it, so "refuses a note that asks the builder to check and prove coverage" stays one told ask (a GUESS).
+static AND: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)[ \t]and[ \t]"));
 /// A note's ask to a builder told in the third person ("a note ... that asks the builder to run coverage", 477 T94): a cut only in a
 /// sentence that also names a refusal (477 T97), so "The GM asks the builder to run coverage" is still an ask; and only where the
 /// ask is a relative clause telling of a note - `that`, `which` or `who` before `asks` or `asked`, or `asking` alone (477 T116) - so
@@ -111,15 +120,36 @@ fn split(text: &str) -> (Vec<&str>, Vec<&str>) {
 
 /// Does `sentence` ask for a coverage run? Where it names a refusal (`REFUSAL`), only its words before that or before a
 /// third-person ask to a builder (`THIRD`), whichever comes first, are read, and then the clause it opens after the refusal
-/// (`CLAUSE`, 477 T107), judged the same way; with no refusal named, all of it.
+/// (`CLAUSE`, 477 T107; or `AND`, 477 T131), judged the same way but cut at a told ask to a builder even with no refusal of its
+/// own; with no refusal named, all of it.
 fn asks(sentence: &str) -> bool {
-    let find = |re: &Regex, text: &str| re.find(text).ok().flatten().map(|m| (m.start(), m.end()));
+    reads(sentence, false)
+}
+
+fn find(re: &Regex, text: &str) -> Option<(usize, usize)> {
+    re.find(text).ok().flatten().map(|m| (m.start(), m.end()))
+}
+
+/// `asks` on `sentence`, `after` a refusal named in the sentence before it (477 T131).
+fn reads(sentence: &str, after: bool) -> bool {
+    let third = find(&THIRD, sentence).map(|(third, _)| third);
     let Some((refusal, told)) = find(&REFUSAL, sentence) else {
-        return judged(sentence);
+        let cut = third.filter(|_| after).unwrap_or(sentence.len());
+        return judged(&sentence[..cut]);
     };
-    let cut = find(&THIRD, sentence).map_or(refusal, |(third, _)| third.min(refusal));
-    judged(&sentence[..cut])
-        || find(&CLAUSE, &sentence[told..]).is_some_and(|(_, next)| asks(&sentence[told + next..]))
+    judged(&sentence[..third.map_or(refusal, |third| third.min(refusal))])
+        || opens(&sentence[told..]).is_some_and(|next| reads(&sentence[told + next..], true))
+}
+
+/// Where the clause after a refusal begins in `rest`: its first `CLAUSE`, or an earlier `AND` with no told ask before it.
+fn opens(rest: &str) -> Option<usize> {
+    let clause = find(&CLAUSE, rest);
+    let and = find(&AND, rest).filter(|&(start, _)| find(&THIRD, &rest[..start]).is_none());
+    [clause, and]
+        .into_iter()
+        .flatten()
+        .min()
+        .map(|(_, end)| end)
 }
 
 /// Does `words` name a coverage run with an ask and no negation?
