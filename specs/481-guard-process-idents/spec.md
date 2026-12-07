@@ -102,14 +102,16 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   of this feature goes to an archive file the plan names. This is the spec's reading of "(or an archive)", not his.
 
 - **FR-011 The knob table moves to the knobs' own idents.** The proposal, item 4: "the knob table to the knobs' own idents". Each
-  knob's value, its label and what the table says of it go into the ident of the decision the knob serves, in 479's format.
+  knob's value, its label and what the table says of it go into an ident in 479's format. The spec's reading of "the knobs' own
+  idents", not the proposal's words: a knob goes into the ident of the decision it serves, so a knob gets a new ident of its own
+  only where no ident of this feature covers its decision; the plan names which.
 
 ### Sequencing
 
 - **FR-012 Sequencing: built after 479 closes.** The proposal, item 6: "A feature of its own, built after 479 closes, so 479's
   checker and ident format are settled first." No part of this feature is built until feature 479 closes; this is recorded here
-  as a dependency (the header's **Depends on**), not as a task. Every ident this feature writes is checked by 479's checker as it
-  then stands.
+  as a dependency (the header's **Depends on**), not as a task. The spec's reading of "so 479's checker and ident format are
+  settled first", not the proposal's words: every ident this feature writes is checked by 479's checker as it then stands.
 
 ### Measurements
 
@@ -124,15 +126,16 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
 - The spec's, not the proposal's: changing what any guard does. A guard gains a citation and its documentation moves; its check
   and its escape are unchanged, and its message changes only where FR-008 repoints it.
 - The spec's, not the proposal's: writing a new guard, or retiring one.
-- The process reviewer's own work on its notes (479's out-of-scope list): sorting the reviewer notes into idents is not this
-  feature's, though an ident this feature writes may later cover a note.
-- Splitting `docs/guards.md` into many files under `docs/guards/`, the first shape his question asked about: the proposal he approved
-  replaces it with ident directories (FR-003, FR-005).
+- The spec's, not the proposal's: the process reviewer's own work on its notes (479's out-of-scope list); sorting the reviewer
+  notes into idents is not this feature's, though an ident this feature writes may later cover a note.
+- The spec's inference from the proposal, not its words: splitting `docs/guards.md` into many files under `docs/guards/`, the
+  first shape his question asked about, as the place its content ends up; the proposal he approved replaces it with ident
+  directories (FR-003, FR-005).
 
 ## Success criteria
 
 - **SC-001** (FR-001, FR-003): every guard of the table's rows cites at least one process ident in its source, and every ident it
-  cites exists under `dev/process/`; 479's checker passes over them.
+  cites exists under `dev/process/`; 479's checker passes over them (the spec's, from FR-012's reading).
 - **SC-002** (FR-002): for each of the table's rows, its rule, its ruling and its why can be found in the `decision.md` or
   `history.md` of an ident its guard cites; a row whose text is found nowhere fails.
 - **SC-003** (FR-004): the count of idents the table's rows come to is recorded, dated and with how it was counted, before the
@@ -145,6 +148,6 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
 - **SC-007** (FR-012): the first commit that builds any part of this feature comes after 479 closes.
 - **SC-008** (FR-013): at least one ident's `measurements.jsonl` holds a line taken from `make audit` or `make guard-log`, with its
   `date` and its `command`, showing the route works. One line, and not one for every ident, is the spec's choice (FR-013's
-  "can").
+  "can"); the number one is a GUESS, a knob no claim states.
 
 ## Review history
