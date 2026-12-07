@@ -541,8 +541,22 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
         owed_at(&m.join(".git"))["ask:lane-124-fixup"]["feature"],
         "474-docs"
     );
-    // 477 T36: and the lane's record where it has one - lane-254's ruling went into 479's file, the feature `make claim` had
-    // pointed the tree at; asked in the lane's tree, recorded in the coordinator's lane feature, never the active 474
+    // a subject naming a feature no directory holds is refused, as `ask:<NNN>-...` is
+    let r = run(
+        &coord,
+        &["ask", "lane-998-T01", "is this worth another attempt"],
+    );
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    assert!(r.stderr.contains("names feature 998"), "{}", r.stderr);
+}
+
+/// 477 T36: a lane batch's ask goes to the lane's record where the tree has one - lane-254's ruling went into 479's file, the
+/// feature `make claim` had pointed the tree at; asked in the lane's tree, recorded in the coordinator's lane feature, never the
+/// active 474.
+#[test]
+fn a_lane_batch_s_ask_is_ruled_in_the_lane_s_feature() {
+    let (_held, m, coord, check) = coordinator_and_check("t36-lane");
+    let w = json!({"ruling": "continue", "why": "w", "what": "file the repair"});
     let lane = format!("{}-lane", l7r_shared::checks::arbiter::LANE_FEATURE);
     for tree in [&coord, &check] {
         std::fs::create_dir_all(tree.join("specs").join(&lane)).unwrap();
@@ -574,13 +588,6 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
         l7r_shared::checks::arbiter::rulings_at(&check, &check.join("specs").join(&lane))
             .contains_key("ask:lane-254-closing")
     );
-    // a subject naming a feature no directory holds is refused, as `ask:<NNN>-...` is
-    let r = run(
-        &coord,
-        &["ask", "lane-998-T01", "is this worth another attempt"],
-    );
-    assert_eq!(r.code, 2, "{}", r.stderr);
-    assert!(r.stderr.contains("names feature 998"), "{}", r.stderr);
 }
 
 /// 468 T50, the round triggers (`round:<check>|q:<n>@3`): 474 T11's rulings went to 451's file. That is their home - a record

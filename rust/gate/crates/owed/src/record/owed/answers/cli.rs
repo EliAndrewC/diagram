@@ -128,10 +128,13 @@ fn keep_noted(root: &Rooted, rows: &[Value], home: Option<&Path>) -> Result<Opti
     if rows.is_empty() {
         return Ok(None);
     }
-    let dir = home.map(Path::to_path_buf).unwrap_or_else(|| {
-        checks::arbiter::feature_dir_in(root, "", root.reader())
-            .unwrap_or_else(|| root.join("specs/_unfiled"))
-    });
+    let dir = home.map_or_else(
+        || {
+            checks::arbiter::feature_dir_in(root, "", root.reader())
+                .unwrap_or_else(|| root.join("specs/_unfiled"))
+        },
+        Path::to_path_buf,
+    );
     let target = dir.join("noted.jsonl");
     let had = std::fs::read_to_string(&target).unwrap_or_default();
     let same = |a: &Value, b: &Value| {

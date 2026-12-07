@@ -82,7 +82,7 @@ pub(super) fn record_cmd(
         return Ok(2);
     }
     if home.is_none() && crate::record::owed::answers::keeps_notes(&reply) {
-        o.warn(&format!("claims-checked: refused - no feature named for the reply's listed notes: F= is empty and {} names none (a bundle made before 477 T43, or in a tree with no active feature); run it again with F=<the feature whose claims the round checks>; nothing recorded", bundle_dir.join("MANIFEST.md").display()));
+        o.warn(&format!("claims-checked: refused - no feature named for the reply's listed notes: F= is empty and {} names none (a bundle made with no F= - `make claims-bundle F=` names it - or before 477 T43); run it again with F=<the feature whose claims the round checks>; nothing recorded", bundle_dir.join("MANIFEST.md").display()));
         return Ok(2);
     }
     // a finding that says the pages are silent waits for the record's nearest pages (feature 451 T218)

@@ -217,6 +217,33 @@ fn words(text: &str) -> usize {
     l7r_shared::py_text::split(text).len()
 }
 
+/// The MANIFEST's line naming the feature whose claims the round checks, for `make claims-checked` to read (477 T43): F='s
+/// feature, else none - never the tree's active feature, which `make claim` may have moved to another feature than the round's (477
+/// T43, lane-256 f321: the claims carry no feature, so none is named and a reply listing notes is refused at the record); `Err`
+/// where F= names no feature.
+fn bundle_feature_line(root: &Path, named: &str) -> Result<Option<String>, ()> {
+    if named.is_empty() {
+        return Ok(None);
+    }
+    let d = crate::plan::resolve_feature(named, root).ok_or(())?;
+    Ok(Some(format!("{FEATURE_TAG}{} (named F=)\n", dir_name(&d))))
+}
+
+/// A bundle directory's name from what it bundles: lowercased, each run of other characters one `-`, its last 60 kept.
+fn bundle_slug(named: &str) -> String {
+    let slug = crate::record::units::re("[^a-z0-9]+")
+        .replace_all(&named.to_lowercase(), "-")
+        .trim_matches('-')
+        .to_owned();
+    slug.chars()
+        .rev()
+        .take(60)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect()
+}
+
 fn bundle_cmd(
     root: &Path,
     cur: &Cur,
@@ -229,18 +256,11 @@ fn bundle_cmd(
         .into_iter()
         .filter(|(_, why)| !TRIAGED.contains(&why.as_str()))
         .collect();
-    // the feature whose claims the round checks, kept in the MANIFEST for `make claims-checked` to read (477 T43)
     let named = p.text("--feature", "");
-    let feature_line = if named.is_empty() {
-        crate::plan::active_feature(root).map(|d| (d, "the active feature at bundling"))
-    } else {
-        let Some(d) = crate::plan::resolve_feature(named, root) else {
-            o.warn(&format!("claims-bundle: refused - F={named} names no feature (one directory specs/{named}-*); no bundle written"));
-            return Ok(2);
-        };
-        Some((d, "named F="))
-    }
-    .map(|(d, how)| format!("{FEATURE_TAG}{} ({how})\n", dir_name(&d)));
+    let Ok(feature_line) = bundle_feature_line(root, named) else {
+        o.warn(&format!("claims-bundle: refused - F={named} names no feature (one directory specs/{named}-*); no bundle written"));
+        return Ok(2);
+    };
     let (module, units) = (p.text("--module", ""), p.text("--units", ""));
     let keys: Vec<String> = if p.on("--owed") {
         let mut k: Vec<String> = due.keys().cloned().collect();
@@ -264,18 +284,7 @@ fn bundle_cmd(
     } else {
         keys.first().cloned().unwrap_or_else(|| "none".to_owned())
     };
-    let slug = crate::record::units::re("[^a-z0-9]+")
-        .replace_all(&named.to_lowercase(), "-")
-        .trim_matches('-')
-        .to_owned();
-    let slug: String = slug
-        .chars()
-        .rev()
-        .take(60)
-        .collect::<Vec<_>>()
-        .into_iter()
-        .rev()
-        .collect();
+    let slug = bundle_slug(&named);
     let out = if p.text("--out", "").is_empty() {
         // the bundles' root (`/tmp/l7r-check`; a test's own, never the real one - feature 449 T101)
         l7r_gate_core::record::bundle::default_root().join(format!("claims-{slug}"))

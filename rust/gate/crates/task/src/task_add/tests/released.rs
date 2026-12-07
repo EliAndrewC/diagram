@@ -430,6 +430,18 @@ fn a_note_folded_into_a_task_in_flight_is_marked_late_and_said() {
     crate::git(&root, &["branch", "-D", "task/9001-T03"]);
     let said = fold("a third");
     assert!(!said.stdout.contains("in flight"), "{}", said.stdout);
+    // a holding tree whose directory is gone (no canonical path) is still read as holding it, by its path as written
+    let gone = b1.with_file_name("b9");
+    registry(
+        &b1,
+        &[serde_json::json!({"tree": gone, "feature": "9001", "tasks": ["T03"], "since": "t"})],
+    );
+    let said = fold("a fourth");
+    assert!(
+        said.stdout.contains("T03 is in flight (b9 held T03)"),
+        "{}",
+        said.stdout
+    );
 }
 
 /// 477 T26: a folded note started in a held tree whose hand-in released the tree while its `make quick` ran is filed onto `staging`

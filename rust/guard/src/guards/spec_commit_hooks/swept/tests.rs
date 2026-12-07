@@ -258,3 +258,21 @@ fn a_linked_tree_is_located_by_its_git_file_and_a_damaged_one_nowhere() {
     assert!(common.ends_with("modules/x"), "{common:?}");
     git(at, &["worktree", "remove", "--force", &linked]);
 }
+
+#[test]
+fn spend_at_drops_a_spent_record_and_starts_no_git_where_none_is_stored() {
+    // outside any repository nothing is read (lane-256's cover run: no test reached `located`'s none here)
+    super::spend_at("/proc");
+    let r = repo("spend-at");
+    let at = r.as_str();
+    let store = Path::new(at).join(".git/l7r-agent-edits.json");
+    super::spend_at(at);
+    assert!(!store.exists());
+    let rec = json!({"agent": "spec-cycle", "blob": "not-head"});
+    let mut all = serde_json::Map::new();
+    all.insert(format!("{at}/specs/477-a/tasks.md"), rec);
+    std::fs::write(&store, Value::Object(all).to_string()).unwrap();
+    super::spend_at(&format!("{at}/specs"));
+    let left = std::fs::read_to_string(&store).unwrap();
+    assert_eq!(left, "{}", "{left}");
+}
