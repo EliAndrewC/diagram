@@ -29,8 +29,10 @@ pub(super) fn dispatch(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Opti
         Some("--merge-archive") if args.len() == 1 => pull_archive::cli(&root()),
         // the two branches made, and main taken into `staging` (461 T131)
         Some("--tiers-init") if args.len() == 1 => branches::init_cli(cwd),
-        // the coordinator's filing onto `staging` under the tiers (464 T61)
-        Some("--file-staged") if args.len() == 1 => file_staged::cli(&root()),
+        // the coordinator's filing onto `staging` under the tiers (464 T61), or the pages tree's at its queue's end (477 T88)
+        Some(verb @ ("--file-staged" | "--file-pages")) if args.len() == 1 => {
+            file_staged::cli(verb, &root())
+        }
         // the clone's sync merge filed onto `staging` from a handout's held tree (464 T130)
         Some("--file-onto-staging") if args.len() == 2 => file_staged::file_from(&root(), &args[1]),
         Some("--take-main") if args.len() == 1 => {

@@ -465,7 +465,10 @@ fn the_command_line_s_work_form() {
         .code,
         0
     );
-    assert_eq!(std::fs::read_to_string(&log).unwrap(), "ALL DONE\n");
+    assert_eq!(
+        std::fs::read_to_string(&log).unwrap(),
+        "filed rc=0\nALL DONE\n"
+    );
     assert_eq!(
         cli(
             &a(&["--work", &root, "me", "[]", "[]", "/no/such/run.log"]),

@@ -49,3 +49,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T89 rust/gate/crates/land/src/land.rs stands at 998 lines, 2 under the 1,000-line bar: 477 T88's --file-pages arm (+4) took it to 1,002 and was folded into the --file-staged arm instead; split land.rs's cli_held verb dispatch (the --unfinished ... --keep arms, lines ~818-900) into a directory-module before the next arm is added
       research: rendering
+- [ ] T90 hand-in verify (land/carry.rs missing, carry/apply.rs verified) reads a conflict resolved to the base's side whole as the change dropped: 477 T88's r325 hand-in, its land.rs dispatch moved by 477 T89 into land/verbs.rs, refused 'does not hold the applied commit's land.rs' until a comment edit made land.rs differ from the base; a resolution that moves the change to another file needs a road (a ruled path, or the resolver naming it)
+      research: rendering

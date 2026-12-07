@@ -85,7 +85,7 @@ fn off_staged_on_each_ground_nothing_is_done() {
     assert_eq!(said.code, 2, "{}", said.stderr);
     assert!(said.stderr.contains("hand-in-base is not staged, so a filing goes to main as before: scripts/sync-with-main.sh done"), "{}", said.stderr);
     // the command form reads MSG and FILES from the environment: the same refusal
-    assert_eq!(cli(&w.root).code, 2);
+    assert_eq!(cli("--file-staged", &w.root).code, 2);
     // a record that does not parse
     put(&w.root, "dev/switches.json", "not json");
     let said = file(&w.root, "file it", &[], None);
@@ -890,6 +890,7 @@ fn a_report_path_is_a_feature_s_report_or_under_its_report_directory() {
 mod coverage;
 mod develop;
 mod held;
+mod pages;
 
 /// 468 T117, RED FIRST: the headless tier-cycle's commits - its carried task lines and its ledger row, each committed alone on the
 /// clone's HEAD - are filed by `COMMITTED=1` with nothing committed: the session's own uncommitted tasks.md edit stays in the tree,

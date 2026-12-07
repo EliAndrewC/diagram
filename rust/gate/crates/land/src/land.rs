@@ -818,7 +818,8 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
 /// [`cli`], a hand landing placing and lifting the lane's hold through `hold` (461 T160, [`route`]'s doc): the binary's.
 #[must_use]
 pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
-    // a verb that is not a landing ([`verbs`], 477 T89): what stands unfinished, a carry, a hand-in, a merge driver, a filing, a base
+    // a verb that is not a landing ([`verbs`], 477 T89): what stands unfinished, a carry, a hand-in, a merge driver, a filing (the
+    // clone's, or the pages tree's at its queue's end, 477 T88), a base
     if let Some(reply) = verbs::dispatch(args, cwd, hold) {
         return reply;
     }

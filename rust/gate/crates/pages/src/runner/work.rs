@@ -30,6 +30,8 @@ pub struct Run<'a> {
     /// `/proc`, where a stalled session's processes are found.
     pub proc: PathBuf,
     pub times: Times,
+    /// The gate binary the queue's end files the tree with (`land --file-pages`, 477 T88): this binary, a stand-in in a test.
+    pub gate: PathBuf,
 }
 
 /// The session dispatching this queue into its own tree: `own` (the caller's `CLAUDE_CODE_SESSION_ID`) where it claims `root`, else the
@@ -449,7 +451,48 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
             }
         }
     }
+    filed(run, &mut log)?;
     say(&mut log, "ALL DONE")
+}
+
+/// THE QUEUE'S END FILES ITS TREE (477 T88): once its last session has ended, the gate's `land --file-pages` is run in the tree -
+/// its commits filed onto `staging`, the tree synced to `staging`'s tip for the next queue - and its words, both streams, said on one
+/// `filed rc=<code>` line before `ALL DONE`; a gate that cannot start is said too, and the queue ends either way. WHY: the pages tree
+/// had no road onto `staging` - `make file-staged` refused it as "a linked tree, not the clone" - so 454's 34 research commits sat in
+/// it alone until the coordinator carried them by hand (0f5299d561, 2026-12-07). The end, not a hand filing: no session runs in the
+/// tree then, and a filing moves its checkout.
+fn filed(run: &Run, log: &mut File) -> Result<(), String> {
+    let out = std::process::Command::new(&run.gate)
+        .args(["land", "--file-pages"])
+        .current_dir(&run.ctx.root)
+        .env_clear()
+        .envs(run.environ.iter().map(|(k, v)| (k, v)))
+        .stdin(std::process::Stdio::null())
+        .output();
+    let line = match out {
+        Ok(o) => {
+            let words = [o.stdout, o.stderr]
+                .iter()
+                .flat_map(|s| {
+                    String::from_utf8_lossy(s)
+                        .lines()
+                        .map(str::trim)
+                        .filter(|l| !l.is_empty())
+                        .map(str::to_owned)
+                        .collect::<Vec<_>>()
+                })
+                .collect::<Vec<_>>()
+                .join(" | ");
+            let rc = code_of(o.status);
+            if words.is_empty() {
+                format!("filed rc={rc}")
+            } else {
+                format!("filed rc={rc}: {words}")
+            }
+        }
+        Err(e) => format!("filed: not run - {}: {e}", run.gate.display()),
+    };
+    say(log, &line)
 }
 
 #[cfg(test)]

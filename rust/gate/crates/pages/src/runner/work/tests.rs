@@ -34,6 +34,10 @@ if [ -f "$STUB/continue" ]; then mv "$STUB/continue" "$L7R_CONTINUE"; fi
 echo '{"subtype": "success"}'
 "#;
 
+/// The gate's stand-in at the queue's end (477 T88): logs where it ran and its words, says one line.
+const GATE: &str =
+    "#!/bin/sh\necho \"$PWD $*\" >> \"$STUB/gate-calls\"\necho 'file-staged: stub filed'\n";
+
 struct World {
     _d: l7r_shared::tempdir::TempDir,
     root: String,
@@ -49,6 +53,7 @@ fn world(tag: &str) -> World {
     let common = Path::new(checkout(&root)).join(".git");
     let stub = std::fs::canonicalize(&*d).unwrap().join("stub");
     executable(&stub.join("bin/claude"), STUB);
+    executable(&stub.join("bin/l7r-gate"), GATE);
     let home = std::fs::canonicalize(&*d)
         .unwrap()
         .join("home")
@@ -155,6 +160,7 @@ fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
         home: w.home.clone(),
         proc: w.stub.join("proc"),
         times: quick(),
+        gate: w.stub.join("bin/l7r-gate"),
     };
     let log = w.common.join("page-sessions/run-x.log");
     work(&run, queue, &log.to_string_lossy()).unwrap();
@@ -162,7 +168,7 @@ fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
         log_of(&log),
         "started <0> w.md\nended <0> rc=0\ncontinued <0> -> <1>\nstarted <1> continue.md\n\
          failed <1> rc=1 - waiting 0 min (reset in 15), then resuming it (limit reached)\nended <1> rc=0\n\
-         planned 1 session(s) from plan.sh\nstarted <2> b.md\nended <2> rc=0\nSTOPPED /missing.md: no such brief\nALL DONE\n"
+         planned 1 session(s) from plan.sh\nstarted <2> b.md\nended <2> rc=0\nSTOPPED /missing.md: no such brief\nfiled rc=0: file-staged: stub filed\nALL DONE\n"
     );
     let calls = std::fs::read_to_string(w.stub.join("calls")).unwrap();
     let rows: Vec<Vec<&str>> = calls.lines().map(|l| l.split('|').collect()).collect();
@@ -241,12 +247,13 @@ fn a_stalled_session_is_resumed_to_its_cap_with_its_returned_reports() {
         home: w.home.clone(),
         proc: w.stub.join("proc"),
         times: quick(),
+        gate: w.stub.join("bin/l7r-gate"),
     };
     let log = Path::new(&w.root).join("run.log");
     work(&run, queue, &log.to_string_lossy()).unwrap();
     let text = log_of(&log);
     let lines: Vec<&str> = text.lines().collect();
-    assert_eq!(lines.len(), 12, "{text}");
+    assert_eq!(lines.len(), 13, "{text}");
     assert_eq!(lines[1], "stalled <0> - idle 0 min, resuming it (1 of 8)");
     assert_eq!(
         lines[9],
@@ -276,6 +283,7 @@ fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
         home: w.home.clone(),
         proc: w.stub.join("proc"),
         times: quick(),
+        gate: w.stub.join("bin/l7r-gate"),
     };
     let log = Path::new(&w.root).join("run.log");
     work(&run, queue, &log.to_string_lossy()).unwrap();
@@ -286,7 +294,7 @@ fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
         1
     );
     assert_eq!(text.matches(" - waiting 0 min ").count(), 44);
-    assert!(text.ends_with("ended <0> rc=0\nALL DONE\n"));
+    assert!(text.ends_with("ended <0> rc=0\nfiled rc=0: file-staged: stub filed\nALL DONE\n"));
 }
 
 /// 474 T03: a usage limit whose reset is days away (the weekly limit, observed 2026-11-24 00:12: "waiting 15 min (reset in 15)", 44
@@ -325,12 +333,13 @@ fn a_reset_past_the_bound_stops_the_queue_naming_it() {
         home: w.home.clone(),
         proc: w.stub.join("proc"),
         times: quick(),
+        gate: w.stub.join("bin/l7r-gate"),
     };
     let log = Path::new(&w.root).join("run.log");
     work(&run, queue, &log.to_string_lossy()).unwrap();
     let text = log_of(&log);
     let lines: Vec<&str> = text.lines().collect();
-    assert_eq!(lines.len(), 5, "{text}");
+    assert_eq!(lines.len(), 6, "{text}");
     assert_eq!(lines[0], "started <0> c.md");
     let (head, stop) = (
         format!("failed <0> rc=1 - the usage limit {reset}, about "),
@@ -342,7 +351,10 @@ fn a_reset_past_the_bound_stops_the_queue_naming_it() {
     assert_eq!(lines[2], "ended <0> rc=1");
     let stopped_ok = lines[3].starts_with(&stop);
     assert!(stopped_ok, "{text}");
-    assert_eq!(lines[4], "ALL DONE");
+    assert_eq!(
+        (lines[4], lines[5]),
+        ("filed rc=0: file-staged: stub filed", "ALL DONE")
+    );
     // one call: the session was not resumed, and the queue's next brief never started
     let calls = std::fs::read_to_string(w.stub.join("calls")).unwrap();
     assert_eq!(calls.lines().count(), 1);
@@ -366,6 +378,7 @@ fn a_raise_ends_the_queue_without_all_done() {
         home: w.home.clone(),
         proc: w.stub.join("proc"),
         times: quick(),
+        gate: w.stub.join("bin/l7r-gate"),
     };
     let run = run_with(&stub_path(&w));
     let log = root.join("run.log");
@@ -476,6 +489,7 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
         home: root.clone(),
         proc: PathBuf::from("/proc"),
         times: quick(),
+        gate: PathBuf::from("/bin/true"),
     };
     ledger_rows(
         &run,
@@ -498,4 +512,64 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
     let run = Run { ctx: &c, ..run };
     ledger_rows(&run, &json!({"sid": "s", "brief": "b.md"}));
     assert!(!Path::new(&bare).join("dev/review-ledger.md").exists());
+}
+
+/// 477 T88, RED FIRST: the queue's end files its tree onto `staging` - the gate's `land --file-pages` run in the tree once the last
+/// session has ended, before `ALL DONE`, its words on one line of the run log - so a queue's commits never sit in the pages tree
+/// alone (454's 34, carried by hand on 2026-12-07). A filing that fails, or a gate that cannot start, is said and the queue still
+/// ends.
+#[test]
+fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
+    let w = world("work-file-pages");
+    let esc = escape_log::Env {
+        var: &unset_var,
+        cwd: PathBuf::from(&w.root),
+        command: String::new(),
+    };
+    let c = ctx(&w.root, &esc);
+    let b = format!("{}/c.md", w.root);
+    put(Path::new(&b), "<!-- page-load: kind=check -->");
+    let run = Run {
+        ctx: &c,
+        environ: environ(&w, &stub_path(&w)),
+        home: w.home.clone(),
+        proc: w.stub.join("proc"),
+        times: quick(),
+        gate: w.stub.join("bin/l7r-gate"),
+    };
+    let log = Path::new(&w.root).join("run.log");
+    let at = log.to_string_lossy().into_owned();
+    work(&run, queue_of(&c, std::slice::from_ref(&b)), &at).unwrap();
+    let calls = std::fs::read_to_string(w.stub.join("gate-calls")).unwrap();
+    let here = std::fs::canonicalize(&w.root).unwrap();
+    assert_eq!(calls, format!("{} land --file-pages\n", here.display()));
+    assert!(
+        log_of(&log).ends_with("ended <0> rc=0\nfiled rc=0: file-staged: stub filed\nALL DONE\n")
+    );
+    // a refusal's words, both streams, on the one line
+    let refusing = w.stub.join("refusing");
+    executable(
+        &refusing,
+        "#!/bin/sh\necho 'file-staged: STOPPED - one'\necho 'file-staged: refused - two' >&2\nexit 2\n",
+    );
+    let run = Run {
+        gate: refusing,
+        ..run
+    };
+    std::fs::remove_file(&log).unwrap();
+    work(&run, Vec::new(), &at).unwrap();
+    assert_eq!(
+        std::fs::read_to_string(&log).unwrap(),
+        "filed rc=2: file-staged: STOPPED - one | file-staged: refused - two\nALL DONE\n"
+    );
+    let run = Run {
+        gate: PathBuf::from("/no/such/l7r-gate"),
+        ..run
+    };
+    std::fs::remove_file(&log).unwrap();
+    work(&run, Vec::new(), &at).unwrap();
+    let text = std::fs::read_to_string(&log).unwrap();
+    let unrun = text.starts_with("filed: not run - /no/such/l7r-gate: ");
+    assert!(unrun, "{text}");
+    assert!(text.ends_with("\nALL DONE\n"), "{text}");
 }
