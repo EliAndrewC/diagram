@@ -102,36 +102,7 @@ Measured in the coordinator tree on 2026-12-07 at cb4248fd16 unless a decision s
 <!-- plan-archive: T12 to T12 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T13 to T13 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T14 to T14 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-### T15 (the knob table's knobs into the idents of the decisions they serve: spec FR-011, FR-005, FR-012; plan D10, D16, D18)
-
-- **Approach**: three jobs, one commit. (1) Each knob row of `docs/guards/13-knob-table.md` verbatim into the `decision.md` of the ident `groups.tsv` names for it, under `## Its knobs`, with a `history.md` entry; each ident marked `new` written with D13's files. (2) Each knob with a constant: its `values` entry in `ident.json` with its `at` (D18); `PROCESS: <IDENT>` in the constant's doc comment, a HELD file through `make guard-edit` first; its baseline line dropped by `scripts/gates/l7r-gate.sh check process-idents --prune`. (3) The table's heading and the paragraph before it to the archive file (D18, D19); D16's check over part 13, then `git rm` of it and its line in the index. 479's format and checker must stand in the tree (D10).
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the knobs | `check process-idents` passing, its value match among it; `grep -n 'PROCESS:'` at each constant; no baseline line left for a cited constant; D16's check over part 13; the part absent | no engine output changes | none | - |
-
-### T15 Approach (checklist part A)
-
-1. **The goal, in the world.** Each tooling knob the table listed stands in the ident of the decision it serves, its value compared with its constant by 479's checker, and the knob table is gone.
-2. **The constraints.** FR-011 (the knobs to their idents, a new ident only where none covers the decision); FR-005; FR-012; SC-004; plan D10, D16, D18 and D18's EXCEPTION.
-3. **Where each comes from.** G: the proposal he approved, item 4, "the knob table to the knobs' own idents". O: T02's record; the knob table as T01 made it.
-4. **Do they describe the world here?** Each knob's value is read from its constant at the task's base, not from the row, before its `values` entry is written; a value that differs is recorded in the tick note.
-5. **The order.** After T14 (every row's idents written). Before T16 and T18.
-6. **The exits.** Green: `check process-idents`, D16's check and `make quick` passing. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** Every knob of part 13 stands in an ident, every constant cites it, and the part is gone; D16's output in the tick note.
-10. **Before moving a constant.** No constant's value moves; each gains a citation only, and its ident a `values` entry equal to it.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: a move (FR-011).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no - nothing is adopted or declined on a measurement here.
-
-<!-- plan-archive: T16 to T16 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T15 to T15 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T17 (the view of what is enforced, and FR-013's route: spec FR-006, FR-013, SC-005, SC-008, FR-012; plan D10, D20, D21)
 
 - **Approach**: three jobs, one commit. (1) `l7r-gate check process-idents --view` in `rust/gate/crates/checks/src/checks/process_idents/`, reading the citations with the checker's own reader and each `ident.json` on every run, and its test, SC-005's (D20). (2) `make guards` in the root `Makefile` (HELD: `make guard-edit FILE=Makefile` first), its `##` line saying what it prints. (3) FR-013's route as a paragraph of `docs/process-idents.md` (D21), and one `measurements.jsonl` line for an ident T06 wrote, from `make guard-log` for its guards, with its `date` and `command` (SC-008). 479's format and checker must stand in the tree (D10).

@@ -14,8 +14,6 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
 
 ## Tasks
 
-- [ ] T15 the knob table's knobs moved into the idents of the decisions they serve - each row verbatim into decision.md, its value in ident.json, its constant citing the ident and its baseline row pruned - and the knob table's part removed (spec FR-011, FR-005; plan D16, D18); its files include HELD guard sources
-      research: rendering
 - [ ] T17 the view of what is enforced, make guards, printed on demand from the PROCESS: citations and each ident.json, and FR-013's route from make guard-log to an ident's measurements.jsonl with its first line (spec FR-006, FR-013, SC-005, SC-008; plan D20, D21); its files include the root Makefile (HELD)
       research: rendering
 - [ ] T18 the close: docs/guards/CLAUDE.md made FR-007's index naming make guards and no part, the tools' path lists moved from the parts to the ident directories under dev/process/, and the closing checks (spec FR-005, FR-007, FR-008, SC-001, SC-002, SC-004, SC-006; plan D22)
