@@ -508,6 +508,13 @@ fn cli_into(
     env: Env,
     wrote: &mut Vec<(std::path::PathBuf, String)>,
 ) -> Reply {
+    // 477 T140: a title over lines (a carried finding's list) filed as one line, so its box stays whole
+    let joined = title.split_whitespace().collect::<Vec<_>>().join(" ");
+    let title = if title.contains('\n') {
+        joined.as_str()
+    } else {
+        title
+    };
     let (physical, performance, args, section, tagged) = flags(words, title);
     let title = tagged.as_str();
     if args.len() != 1 || title.is_empty() {

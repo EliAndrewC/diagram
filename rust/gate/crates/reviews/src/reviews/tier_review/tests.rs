@@ -812,3 +812,44 @@ fn freed(common: &std::path::Path, batch: &str) {
         .join(format!("{batch}.lock"));
     assert!(l7r_shared::tool::flock_within(&at, 10.0).unwrap().is_some());
 }
+
+/// 477 T140: lane-286's f363 ended `did not cite in:`, its four rows on the lines below, which the parse dropped.
+const LISTED: &str =
+    "FINDING bbb222 | edge | dependent: no | occurred: yes | Same gap, on two rows, in:\n\
+- 06:5 cited in `gated.rs`;\n  - 06:7 cited in `file_scale.rs`.\n\
+\n\
+Checked and in order: the reviewer's reasoning.\n\
+FINDING aaa | edge | dependent: no | occurred: no | one line\n\
+VERDICT: FINDINGS\n";
+
+#[test]
+fn a_findings_lines_below_it_are_its_text_to_the_next_blank_or_reply_line() {
+    let found = parse(LISTED, &three()).unwrap();
+    assert_eq!(
+        found[0].text,
+        "Same gap, on two rows, in:\n- 06:5 cited in `gated.rs`;\n- 06:7 cited in `file_scale.rs`."
+    );
+    assert_eq!(found[1].text, "one line");
+    let reply = format!(
+        "ANSWERED f1 | done\nOPEN f2 | stops: no | still wrong in:\n- a.rs\n{}STOPS: no\n",
+        LISTED
+            .replace("bbb222", "fff999")
+            .replace("occurred: no |", "occurred: no | stops: no |")
+            .replace("occurred: yes |", "occurred: yes | stops: no |")
+    );
+    let open = [
+        ("f1".to_owned(), Class::Edge),
+        ("f2".to_owned(), Class::Edge),
+    ];
+    let checked = check(
+        &reply.replace("FINDING aaa", "FINDING fff"),
+        &open,
+        "fff999",
+    )
+    .unwrap();
+    assert_eq!(
+        checked.carried,
+        [("f2".to_owned(), "still wrong in:\n- a.rs".to_owned())]
+    );
+    assert_eq!(checked.found[0].text, found[0].text);
+}

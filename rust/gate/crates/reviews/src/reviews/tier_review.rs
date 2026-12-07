@@ -236,8 +236,33 @@ fn yes_no(field: &str, name: &str) -> Result<bool, String> {
     }
 }
 
-/// The reply's findings and its verdict line (the module's doc), each finding's commit one of `changes` (a prefix of it). The
-/// reply's other lines are the reviewer's reasoning, kept in its file and not read.
+/// A reply's lines, each trimmed, a `FINDING` or `OPEN` line with the lines below it to the next blank line or line of the reply's
+/// form (`FINDING`, `OPEN`, `ANSWERED`, `VERDICT:`, `STOPS:`) as its own, joined by line breaks. WHY (477 T140): lane-286's f363
+/// ended `did not cite in:` with its four rows on the lines below, and the finding was stored and carried cut at the colon.
+fn entries(reply: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut open = false;
+    for line in reply.lines().map(str::trim) {
+        let form = [FINDING, OPEN, ANSWERED, VERDICT, STOPS]
+            .iter()
+            .any(|p| line.starts_with(p));
+        match out.last_mut() {
+            Some(last) if open && !form && !line.is_empty() => {
+                last.push('\n');
+                last.push_str(line);
+            }
+            _ => {
+                open = line.starts_with(FINDING) || line.starts_with(OPEN);
+                out.push(line.to_owned());
+            }
+        }
+    }
+    out
+}
+
+/// The reply's findings and its verdict line (the module's doc), each finding's commit one of `changes` (a prefix of it); a
+/// finding's text runs on over the lines below it ([`entries`]). The reply's other lines are the reviewer's reasoning, kept in its
+/// file and not read.
 ///
 /// # Errors
 ///
@@ -247,7 +272,8 @@ pub fn parse(reply: &str, changes: &[Change]) -> Result<Vec<Finding>, String> {
     let mut found = Vec::new();
     let mut wrong = Vec::new();
     let mut verdict = None;
-    for line in reply.lines().map(str::trim) {
+    for line in entries(reply) {
+        let line = line.as_str();
         if let Some(v) = line.strip_prefix(VERDICT) {
             verdict = Some(v.trim().to_owned());
             continue;
@@ -444,7 +470,8 @@ pub fn check(reply: &str, open: &[(String, Class)], commit: &str) -> Result<Chec
     let mut wrong = Vec::new();
     let mut verdict = None;
     let mut said_stops = None;
-    for line in reply.lines().map(str::trim) {
+    for line in entries(reply) {
+        let line = line.as_str();
         if let Some(v) = line.strip_prefix(VERDICT) {
             verdict = Some(v.trim().to_owned());
         } else if let Some(v) = line.strip_prefix(STOPS) {

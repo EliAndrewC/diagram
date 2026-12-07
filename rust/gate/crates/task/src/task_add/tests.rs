@@ -91,6 +91,16 @@ fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
     assert!(std::fs::read_to_string(d.join("plan.md"))
         .unwrap()
         .contains("### T09 mine\n\n6. **The exits.** Green: done.\n\n## T04"));
+    // 477 T140: a title over lines (a carried finding's list) is filed as one line, its box whole
+    let listed = cli(
+        &words(&["9001"]),
+        &root,
+        "rows in:\n- 06:5 a.rs;\n\n  - 06:7 b.rs.\n",
+    );
+    assert_eq!(listed.code, 0, "{}", listed.stderr);
+    assert!(std::fs::read_to_string(d.join("tasks.md"))
+        .unwrap()
+        .contains("- [ ] T10 rows in: - 06:5 a.rs; - 06:7 b.rs.\n      research: rendering\n"));
 }
 
 /// 474 T23: the id takes the feature's own width - the widest of its zero-padded ids, two digits where it has none - so a feature
