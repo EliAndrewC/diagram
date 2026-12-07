@@ -457,6 +457,13 @@ echo 0123abcd > "$TD/failed"
 check "develop's last build failed: main's copy answers" "$(L7R_TOOLS_DIR="$TD" hook ok j5 2>/dev/null)" "main PreToolUse|$IN"
 rm "$TD/failed"
 check "develop's next build passed: develop's guard again" "$(L7R_TOOLS_DIR="$TD" hook ok j6 2>/dev/null)" "develop PreToolUse|$IN"
+# ...ITS STDIN A SOCKET, AS THE HARNESS GIVES IT (477 T76): `$(< /dev/stdin)` opens /dev/stdin, which a socket refuses (ENXIO, "No
+# such device or address"), so from main's 396b745741 (2026-12-07 04:10Z) every hook handed develop's guard an empty input and it
+# passed - no guard ran, no check pass, event or check state was written (the spec-cycles' 5 spec-fidelity passes unlogged, so
+# `make ledger-owed` listed none). The input is read from fd 0 itself; perl's socketpair stands in for the harness's socket
+sockin() { perl -MSocket -e 'socketpair(my $p, my $c, AF_UNIX, SOCK_STREAM, PF_UNSPEC) or die "socketpair: $!"; my $pid = fork // die "fork: $!"; if (!$pid) { close $p; open(STDIN, "<&", $c) or die "dup: $!"; close $c; exec @ARGV or die "exec: $!" } close $c; local $/; my $in = <STDIN>; syswrite($p, $in) if length $in; shutdown($p, 1); waitpid($pid, 0); exit($? >> 8)' "$@"; }
+check "develop's guard, its stdin a socket: given the whole input" "$(printf '%s' "$IN" | L7R_TOOLS_DIR="$TD" L7R_GUARD_HOOK=1 BUILD=ok VERSION=j7 sockin "$T/scripts/hooks/l7r-guard.sh" PreToolUse 2>/dev/null)" "develop PreToolUse|$IN"
+check "develop's guard, its stdin a socket: nothing said on stderr" "$(printf '%s' "$IN" | L7R_TOOLS_DIR="$TD" L7R_GUARD_HOOK=1 BUILD=ok VERSION=j7 sockin "$T/scripts/hooks/l7r-guard.sh" PreToolUse 2>&1 >/dev/null)" ""
 mv "$TD/good" "$TD/none"; settle
 # 6g. THE STALENESS WALK IS ONE `find` (451 T439): the bash walk of rust/guard/** (449 paths, 8.8 ms a call in place, 2026-11-27) is
 # one `find -newer -print -quit` (4.1 ms less); a `find` on PATH that records each call and its exit stands in front of the real one.

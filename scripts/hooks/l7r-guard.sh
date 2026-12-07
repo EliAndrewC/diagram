@@ -53,13 +53,16 @@ if [ -n "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" 
   # docs/process-decisions.md "The hooks and guards run develop's copy, main's the fallback"): where develop's last tools build FAILED
   # (`failed`, stamped by tool-source.sh's refresh and cleared by its next good build), or develop's guard CRASHES - any exit but 0, a
   # pass, and 2, a block: a panic's 101, a signal's 128+n, an exec failure's 126 - the call falls through to this tree's (main's) own
-  # guard below, given the same input, and the crash goes to the guard log. So the input is read first (one fork, `$(< /dev/stdin)`)
-  # and develop's guard runs as a child, not by `exec`. NOT A FALLBACK: a develop guard that blocks wrongly with exit 2 (a block is
+  # guard below, given the same input, and the crash goes to the guard log. So the input is read first and develop's guard runs as a
+  # child, not by `exec`. READ FROM FD 0 BY `cat`, NEVER `$(< /dev/stdin)` (477 T76): the harness hands a hook its input on a socket,
+  # and opening /dev/stdin on a socket fails (ENXIO, "No such device or address"), so from main's 396b745741 (2026-12-07 04:10Z) to
+  # this fix every hook gave develop's guard an empty input and passed - no guard ran, and no check pass, event or check state was
+  # written. `cat` reads the descriptor it inherits, a pipe's or a socket's alike (one fork and exec, about a millisecond). NOT A FALLBACK: a develop guard that blocks wrongly with exit 2 (a block is
   # its answer), or one that hangs (the harness's timeout ends the hook, a non-blocking error). This wrapper is main's on purpose: a
   # develop copy of it with a syntax error would exit 2, bash's own code for one - a block on every call, the lockout itself.
   if [ ! -e "$tools/failed" ] && [ -r "$tools/on" ] && read -r on < "$tools/on" && [ -e "$on/.git" ] && [ -x "$tools/good/l7r-guard" ] \
     && read -r built < "$tools/good/clone" 2>/dev/null && [ "$built" = "$on" ]; then
-    INPUT=$(< /dev/stdin)
+    INPUT=$(cat)
     L7R_GUARD_TREE="$TREE" "$tools/good/l7r-guard" "$@" <<< "$INPUT"
     rc=$?
     case $rc in 0|2) exit "$rc" ;; esac
