@@ -339,3 +339,12 @@ fn the_claims_hints_warm_the_walk_s_patterns_alone_and_every_other_command_all_o
     let patterns: usize = super::warm_sets("report").iter().map(|s| s.len()).sum();
     assert_eq!(patterns, 51);
 }
+
+#[test]
+fn rust_items_reads_a_constant_and_an_impl_s_and_skips_a_mod_s() {
+    let items = super::rust_items(LIB);
+    let names: Vec<(&str, &str)> = items.iter().map(|i| (i.0.as_str(), i.1.as_str())).collect();
+    assert!(names.contains(&("GAP", "constant")), "{names:?}");
+    assert!(names.contains(&("Thing.m", "method")), "{names:?}");
+    assert!(!names.iter().any(|(n, _)| *n == "t"), "{names:?}");
+}

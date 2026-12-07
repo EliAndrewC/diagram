@@ -11,6 +11,8 @@ reads = ["."]
 
 [dependencies]
 fancy-regex = { workspace = true }
+# the Rust unit reader `check process-idents` reads the tooling crates' settings with (feature 479 T06, plan D14)
+l7r_gate_claims = { path = "../claims" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_downloads = { path = "../downloads" }
 l7r_gate_registry = { path = "../registry" }
@@ -21,7 +23,6 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_claims = { path = "../claims" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_owed = { path = "../owed", features = ["testkit"] }

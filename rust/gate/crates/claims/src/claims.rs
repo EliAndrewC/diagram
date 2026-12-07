@@ -43,6 +43,14 @@ mod triage;
 mod tunables;
 mod units;
 
+/// Each Rust item of `source` as the claims walk reads it - (qualname, kind, first line, last line, doc, item text), an `impl` block's
+/// items inside it, a `mod` block and a function's body not entered: the reader `check process-idents` asks of the tooling crates, which
+/// the walk itself prunes (feature 479 T06, plan D14).
+#[must_use]
+pub fn rust_items(source: &str) -> Vec<units::Item> {
+    units::items(source, 0, "", false)
+}
+
 /// Every path the claims tools read at a tree: the base read's (the engine, the procedures, the questions) and the records (the push
 /// gate's test holds each judged).
 #[must_use]

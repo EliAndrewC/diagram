@@ -1,0 +1,562 @@
+//! The settings rule (feature 479 T06; spec FR-012 (a) and (b), SC-005; plan D13, D14): a tooling setting added or changed says which
+//! process decision it follows, or that it is a guess, or that no decision lies behind it.
+//!
+//! WHAT A SETTING IS (D13): in `rust/gate/` and `rust/guard/`, outside test files, a `const` or `static` item whose initializer holds a
+//! numeric literal, whatever its type (`Duration::from_secs(160)`, an array, `256 * 1024`), read with the claims crate's Rust unit
+//! reader (D14), whose own walk prunes the tooling crates, so this module walks them itself; in the root `Makefile` a whole line `NAME =
+//! <number>`; under `scripts/` a whole line `NAME=<number>`; and in both a default `${NAME:-<number>}` or `${NAME-<number>}`, upper-case
+//! NAME, anywhere on its line, one setting per file, name and default however often its key is read.
+//!
+//! ITS MARKER: `PROCESS: <IDENT>`, `PROCESS: GUESS` or `PROCESS: NONE` (`cite.rs`'s reading). For a Rust item, in its doc comment, on its
+//! own lines, or in the comments and attributes directly above it; for a knob or a default, a `#` comment on its line or a comment line
+//! directly above, beside any one place its key is read.
+//!
+//! THE BASELINE (`dev/process-citation-baseline.jsonl`): every setting standing uncited when T06 landed, keyed by file, name and
+//! initializer (a Rust item's initializer with its comments dropped and its white space collapsed; a knob's value; a default's
+//! default), not by line. A listed one passes; one not listed is refused. It only shrinks: a line the merge base's copy lacks is
+//! refused, and a line whose setting now cites or is gone is refused until `--prune` drops it. A listed setting moved to another file
+//! with its name and initializer unchanged, or renamed in its file with its initializer unchanged, is carried by its old line, one for
+//! one. `--seed` writes the list only where there is none.
+//!
+//! THE VALUE MATCH: an `ident.json` value whose `at` names a setting (`<file>:<NAME>`, or `<file>:<NAME>#<n>` for the n-th numeric
+//! literal of several, 1 on, in reading order) is refused where that literal differs from its `value`, or where `at` gives no `#<n>`
+//! on an initializer of more than one literal. An `at` naming no setting
+//! that stands (a function, a JSON knob, a name no longer in its file) is not this rule's: the plan reads only one that names a setting.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+use std::path::Path;
+use std::sync::LazyLock;
+
+use fancy_regex::Regex;
+use serde_json::{json, Value};
+
+use super::{cite, DIR};
+use crate::checks::{git_text, git_z};
+
+/// The list of settings standing uncited when T06 landed (D13).
+pub const BASELINE: &str = super::checklist::BASELINE;
+/// The tooling crates whose `const` and `static` items are settings.
+const RUST: [&str; 2] = ["rust/gate", "rust/guard"];
+const MAKEFILE: &str = "Makefile";
+const SCRIPTS: &str = "scripts";
+const FORMS: &str = "PROCESS: <IDENT>, PROCESS: GUESS (no ident stands yet) or PROCESS: NONE (no process decision lies behind it)";
+
+fn build(pattern: &str) -> Regex {
+    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+}
+
+/// A test file, which holds no setting (D13's first command's filter).
+static TEST_FILE: LazyLock<Regex> = LazyLock::new(|| build(r"(^|/)tests(/|\.rs$)|_tests\.rs$"));
+/// A `const` or `static` item's name, past `mut`.
+static ITEM_NAME: LazyLock<Regex> =
+    LazyLock::new(|| build(r"\b(?:const|static)\s+(?:mut\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*:"));
+static MAKE_KNOB: LazyLock<Regex> = LazyLock::new(|| {
+    build(r"^([A-Z_][A-Z0-9_]*)[ \t]*[:?+]?=[ \t]*([0-9]+(?:\.[0-9]+)?)[ \t]*(?:#.*)?$")
+});
+static SCRIPT_KNOB: LazyLock<Regex> = LazyLock::new(|| {
+    build(
+        r"^[ \t]*(?:(?:export|readonly|local|declare)[ \t]+)?([A-Z_][A-Z0-9_]*)=([0-9]+(?:\.[0-9]+)?)[ \t]*(?:#.*)?$",
+    )
+});
+static DEFAULT: LazyLock<Regex> =
+    LazyLock::new(|| build(r"\$\{([A-Z_][A-Z0-9_]*):?-([0-9]+(?:\.[0-9]+)?)\}"));
+/// An `at`'s setting name: upper snake case, after an `impl` target's `Type.` where it has one.
+static AT_NAME: LazyLock<Regex> =
+    LazyLock::new(|| build(r"^(?:[A-Za-z_][A-Za-z0-9_]*\.)?[A-Z_][A-Z0-9_]*$"));
+
+/// One setting where it stands.
+#[derive(Debug)]
+pub(super) struct Setting {
+    pub file: String,
+    pub line: usize,
+    pub name: String,
+    /// `rust`, `knob` or `default`.
+    pub kind: &'static str,
+    /// Its initializer, value or default, as its baseline line keys it.
+    pub init: String,
+    /// Its numeric literals' texts, in reading order.
+    pub literals: Vec<String>,
+    pub cited: bool,
+}
+
+impl Setting {
+    fn key(&self) -> Key {
+        (self.file.clone(), self.name.clone(), self.init.clone())
+    }
+}
+
+/// (file, name, initializer).
+type Key = (String, String, String);
+
+/// Whether `lines` hold a citation in the comment form of a file at `like`.
+fn cites(like: &str, lines: &[&str]) -> bool {
+    !cite::of(like, &lines.join("\n")).is_empty()
+}
+
+/// Whether the char at `at` continues an identifier or a number.
+fn word(c: Option<&char>) -> bool {
+    c.is_some_and(|c| c.is_alphanumeric() || *c == '_')
+}
+
+/// Past a raw string literal (`r"..."`, `r#"..."#`, `br"..."`) opening at `at`, None where none opens there.
+fn raw_end(c: &[char], at: usize) -> Option<usize> {
+    if at > 0 && word(c.get(at - 1)) {
+        return None;
+    }
+    let mut k = at + usize::from(c.get(at) == Some(&'b'));
+    if c.get(k) != Some(&'r') {
+        return None;
+    }
+    k += 1;
+    let hashes = c[k..].iter().take_while(|&&h| h == '#').count();
+    k += hashes;
+    if c.get(k) != Some(&'"') {
+        return None;
+    }
+    let close: Vec<char> = std::iter::once('"')
+        .chain(std::iter::repeat_n('#', hashes))
+        .collect();
+    Some(
+        (k + 1..c.len())
+            .find(|&j| c[j..].starts_with(&close))
+            .map_or(c.len(), |j| j + close.len()),
+    )
+}
+
+/// A Rust initializer's text with its comments dropped and its white space collapsed, and its numeric literals in reading order: a
+/// digit inside a string, a character or a comment is none, nor a tuple field's index (`PAIR.0`).
+pub(super) fn literals(init: &str) -> (String, Vec<String>) {
+    let c: Vec<char> = init.chars().collect();
+    let (mut out, mut found, mut at) = (String::new(), Vec::new(), 0);
+    while at < c.len() {
+        let rest = &c[at..];
+        if rest.starts_with(&['/', '/']) {
+            at = (at..c.len()).find(|&k| c[k] == '\n').unwrap_or(c.len());
+            out.push(' ');
+        } else if rest.starts_with(&['/', '*']) {
+            at = (at + 2..c.len())
+                .find(|&k| c[k..].starts_with(&['*', '/']))
+                .map_or(c.len(), |k| k + 2);
+            out.push(' ');
+        } else if let Some(end) = raw_end(&c, at) {
+            out.extend(&c[at..end]);
+            at = end;
+        } else if c[at] == '"'
+            || (c[at] == '\'' && (c.get(at + 1) == Some(&'\\') || c.get(at + 2) == Some(&'\'')))
+        {
+            let quote = c[at];
+            let mut k = at + 1;
+            while k < c.len() && c[k] != quote {
+                k += if c[k] == '\\' { 2 } else { 1 };
+            }
+            let end = (k + 1).min(c.len());
+            out.extend(&c[at..end]);
+            at = end;
+        } else if c[at].is_ascii_digit()
+            && !word(at.checked_sub(1).and_then(|p| c.get(p)))
+            && !(at > 0 && c[at - 1] == '.' && c.get(at.wrapping_sub(2)) != Some(&'.'))
+        {
+            let start = at;
+            while at < c.len() {
+                let ch = c[at];
+                let exponent = (ch == '+' || ch == '-')
+                    && matches!(c[at - 1], 'e' | 'E')
+                    && !c[start..at].starts_with(&['0', 'x']);
+                if word(Some(&ch))
+                    || exponent
+                    || (ch == '.' && c.get(at + 1).is_some_and(char::is_ascii_digit))
+                {
+                    at += 1;
+                } else {
+                    break;
+                }
+            }
+            let text: String = c[start..at].iter().collect();
+            out.push_str(&text);
+            found.push(text);
+        } else {
+            out.push(c[at]);
+            at += 1;
+        }
+    }
+    (out.split_whitespace().collect::<Vec<_>>().join(" "), found)
+}
+
+/// A numeric literal's value: underscores and a type suffix dropped, a `0x`, `0o` or `0b` read in its radix.
+pub(super) fn number(text: &str) -> Option<f64> {
+    let t = text.replace('_', "");
+    for (prefix, radix) in [("0x", 16), ("0o", 8), ("0b", 2)] {
+        if let Some(digits) = t.strip_prefix(prefix) {
+            let digits = digits.split(['u', 'i']).next().unwrap_or_default();
+            // a radix literal is an integer, read whole as one
+            #[expect(
+                clippy::cast_precision_loss,
+                reason = "compared with an ident's value, a JSON number, itself an f64"
+            )]
+            return u128::from_str_radix(digits, radix).ok().map(|n| n as f64);
+        }
+    }
+    let suffixes = [
+        "usize", "isize", "u128", "i128", "u64", "i64", "u32", "i32", "u16", "i16", "u8", "i8",
+        "f64", "f32",
+    ];
+    let bare = suffixes
+        .iter()
+        .find_map(|s| t.strip_suffix(s))
+        .unwrap_or(&t);
+    bare.parse().ok()
+}
+
+/// The Rust settings of one source text at `path`.
+fn rust_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
+    let lines: Vec<&str> = text.lines().collect();
+    for (qual, kind, first, last, _doc, body) in l7r_gate_claims::claims::rust_items(text) {
+        if kind != "constant" {
+            continue;
+        }
+        let Some(name) = ITEM_NAME
+            .captures(&body)
+            .ok()
+            .flatten()
+            .map(|m| m[1].to_owned())
+        else {
+            continue;
+        };
+        let Some(eq) = body
+            .find(':')
+            .and_then(|colon| body[colon..].find('=').map(|e| colon + e))
+        else {
+            continue;
+        };
+        let init = body[eq + 1..].trim_end().trim_end_matches(';');
+        let (init, found) = literals(init);
+        if found.is_empty() {
+            continue;
+        }
+        // above: the item's doc, comments and attributes, a module's `//!` doc not among them
+        let mut top = first - 1;
+        while top > 0 {
+            let above = lines[top - 1].trim_start();
+            if (above.starts_with("//") && !above.starts_with("//!")) || above.starts_with("#[") {
+                top -= 1;
+            } else {
+                break;
+            }
+        }
+        let prefix = qual
+            .rsplit_once('.')
+            .map_or(String::new(), |(p, _)| format!("{p}."));
+        out.push(Setting {
+            file: path.to_owned(),
+            line: first,
+            name: format!("{prefix}{name}"),
+            kind: "rust",
+            init,
+            literals: found,
+            cited: cites("x.rs", &lines[top..last.min(lines.len())]),
+        });
+    }
+}
+
+/// The knobs and defaults of one Makefile or script at `path`, a default read at several places one setting.
+fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
+    let knob: &Regex = if path == MAKEFILE {
+        &MAKE_KNOB
+    } else {
+        &SCRIPT_KNOB
+    };
+    let lines: Vec<&str> = text.lines().collect();
+    let mut defaults: BTreeMap<(String, String), usize> = BTreeMap::new();
+    for (n, line) in lines.iter().enumerate() {
+        let above = n
+            .checked_sub(1)
+            .map(|p| lines[p])
+            .filter(|l| l.trim_start().starts_with('#'));
+        let cited = cites("x.sh", &[above.unwrap_or_default(), line]);
+        let mut found = Vec::new();
+        if let Ok(Some(m)) = knob.captures(line) {
+            found.push(("knob", m[1].to_owned(), m[2].to_owned()));
+        }
+        for m in DEFAULT.captures_iter(line).map_while(Result::ok) {
+            found.push(("default", m[1].to_owned(), m[2].to_owned()));
+        }
+        for (kind, name, value) in found {
+            if kind == "default" {
+                if let Some(&at) = defaults.get(&(name.clone(), value.clone())) {
+                    let had: &mut Setting = &mut out[at];
+                    had.cited |= cited;
+                    continue;
+                }
+                defaults.insert((name.clone(), value.clone()), out.len());
+            }
+            out.push(Setting {
+                file: path.to_owned(),
+                line: n + 1,
+                name,
+                kind,
+                init: value.clone(),
+                literals: vec![value],
+                cited,
+            });
+        }
+    }
+}
+
+/// Every setting at `root`, in file order: the tooling crates' Rust, the root Makefile and every file under `scripts/`, tracked or
+/// untracked and not ignored.
+pub(super) fn read(root: &Path) -> Vec<Setting> {
+    let mut args = vec![
+        "ls-files",
+        "-z",
+        "--cached",
+        "--others",
+        "--exclude-standard",
+        "--",
+    ];
+    args.extend(RUST);
+    args.extend([MAKEFILE, SCRIPTS]);
+    let mut paths = git_z(root, &args).unwrap_or_default();
+    paths.sort();
+    paths.dedup();
+    let mut out = Vec::new();
+    for path in paths {
+        let Ok(text) = std::fs::read_to_string(root.join(&path)) else {
+            continue;
+        };
+        if Path::new(&path).extension().is_some_and(|e| e == "rs") {
+            if !TEST_FILE.is_match(&path).unwrap_or(true) {
+                rust_settings(&path, &text, &mut out);
+            }
+        } else if path == MAKEFILE || path.starts_with("scripts/") {
+            shell_settings(&path, &text, &mut out);
+        }
+    }
+    out
+}
+
+/// Whether a baseline line is the checklist rule's (479 T07, `"kind": "checklist"`), which shares the file and is not this rule's.
+fn checklist(v: &Value) -> bool {
+    v["kind"] == "checklist"
+}
+
+/// A baseline's lines that parse: this rule's and the checklist rule's alike.
+fn lines(text: &str) -> Vec<Value> {
+    text.lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .collect()
+}
+
+fn key(v: &Value) -> Key {
+    let s = |k: &str| v[k].as_str().unwrap_or_default().to_owned();
+    (s("file"), s("name"), s("init"))
+}
+
+/// A baseline's settings lines' keys, the checklist rule's lines passed over.
+fn rows(text: &str) -> Vec<Key> {
+    lines(text)
+        .iter()
+        .filter(|v| !checklist(v))
+        .map(key)
+        .collect()
+}
+
+fn row(s: &Setting) -> String {
+    json!({"file": s.file, "name": s.name, "kind": s.kind, "init": s.init}).to_string() + "\n"
+}
+
+/// The merge base's baseline keys, where the base has the file; at a hand-in, the base it names (as `check gm-attributions` reads).
+fn base_keys(root: &Path) -> Option<BTreeSet<Key>> {
+    let base = l7r_gate_core::delta_base::named(root)
+        .unwrap_or_else(|| git_text(root, &["merge-base", "HEAD", "origin/main"]));
+    let spec = format!("{}:{BASELINE}", base.trim());
+    if base.trim().is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
+        return None;
+    }
+    Some(
+        rows(&git_text(root, &["show", &spec]))
+            .into_iter()
+            .collect(),
+    )
+}
+
+/// What the baseline carries: (each uncited setting's index it carries, each baseline line it uses). A line carries its own key, then
+/// one setting moved (same name and initializer) or renamed in its file (same file and initializer), one for one.
+fn carried(found: &[Setting], listed: &[Key]) -> (BTreeSet<usize>, BTreeSet<Key>) {
+    let keys: BTreeSet<Key> = found.iter().map(Setting::key).collect();
+    let mut used: BTreeSet<Key> = BTreeSet::new();
+    let mut ok = BTreeSet::new();
+    let listed_set: BTreeSet<&Key> = listed.iter().collect();
+    for (n, s) in found.iter().enumerate().filter(|(_, s)| !s.cited) {
+        if listed_set.contains(&s.key()) {
+            ok.insert(n);
+            used.insert(s.key());
+        }
+    }
+    let mut spare: Vec<&Key> = listed.iter().filter(|k| !keys.contains(*k)).collect();
+    let left: Vec<usize> = (0..found.len())
+        .filter(|n| !found[*n].cited && !ok.contains(n))
+        .collect();
+    for n in left {
+        let s = &found[n];
+        let pair = spare
+            .iter()
+            .position(|(file, name, init)| *init == s.init && (*file == s.file || *name == s.name));
+        if let Some(p) = pair {
+            used.insert(spare.remove(p).clone());
+            ok.insert(n);
+        }
+    }
+    (ok, used)
+}
+
+/// The settings rule's refusals over `found`, the baseline at `root` read.
+pub(super) fn judge(root: &Path, found: &[Setting], problems: &mut Vec<String>) {
+    let text = std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default();
+    let listed: Vec<Key> = rows(&text);
+    let (ok, used) = carried(found, &listed);
+    for (_, s) in found
+        .iter()
+        .enumerate()
+        .filter(|(n, s)| !s.cited && !ok.contains(n))
+    {
+        problems.push(format!(
+            "{}:{}: the setting {} ({}) cites no process decision - write {FORMS} in its doc comment or the comment beside it (docs/process-idents.md, plan D13)",
+            s.file, s.line, s.name, s.init
+        ));
+    }
+    let cited: BTreeSet<Key> = found.iter().filter(|s| s.cited).map(Setting::key).collect();
+    let mut said = BTreeSet::new();
+    for key in &listed {
+        if used.contains(key) || !said.insert(key) {
+            continue;
+        }
+        let why = if cited.contains(key) {
+            "which now cites"
+        } else {
+            "no longer found (changed or gone)"
+        };
+        problems.push(format!(
+            "{BASELINE} lists {} {} ({}), {why} - drop it: scripts/gates/l7r-gate.sh check process-idents --prune",
+            key.0, key.1, key.2
+        ));
+    }
+    if let Some(base) = base_keys(root) {
+        for key in listed
+            .iter()
+            .filter(|k| !base.contains(*k))
+            .collect::<BTreeSet<_>>()
+        {
+            problems.push(format!(
+                "{BASELINE} gained {} {} ({}), which the merge base's copy does not list - the baseline only shrinks: take the line out and give the setting {FORMS}",
+                key.0, key.1, key.2
+            ));
+        }
+    }
+}
+
+/// `--seed` (the list written only where there is none) or `--prune` (the lines no longer needed dropped, none added).
+pub(super) fn write(root: &Path, seed: bool) -> Result<String, String> {
+    let have = std::fs::read_to_string(root.join(BASELINE)).ok();
+    let found = read(root);
+    let text = match (seed, have) {
+        (true, Some(_)) => {
+            return Err(format!(
+                "{BASELINE} exists and only shrinks - --prune drops the lines no longer needed"
+            ))
+        }
+        (true, None) => found
+            .iter()
+            .filter(|s| !s.cited)
+            .map(row)
+            .collect::<String>(),
+        (false, None) => return Ok(format!("no {BASELINE} to prune")),
+        (false, Some(have)) => {
+            let (_, used) = carried(&found, &rows(&have));
+            // the checklist rule's lines kept as they stand: they are its to prune
+            lines(&have)
+                .into_iter()
+                .filter(|v| checklist(v) || used.contains(&key(v)))
+                .map(|v| v.to_string() + "\n")
+                .collect()
+        }
+    };
+    let lines = text.lines().count();
+    if let Some(dir) = root.join(BASELINE).parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    std::fs::write(root.join(BASELINE), text)
+        .map_err(|e| format!("cannot write {BASELINE}: {e}"))?;
+    Ok(format!("{BASELINE}: {lines} line(s)"))
+}
+
+/// Whether `file` is one whose settings this module reads.
+fn settings_file(file: &str) -> bool {
+    file == MAKEFILE
+        || file.starts_with("scripts/")
+        || (Path::new(file).extension().is_some_and(|e| e == "rs")
+            && RUST.iter().any(|r| file.starts_with(&format!("{r}/"))))
+}
+
+/// Each value of each ident whose `at` names a setting, checked against that setting's literal.
+pub(super) fn values(
+    root: &Path,
+    idents: &[&String],
+    found: &[Setting],
+    problems: &mut Vec<String>,
+) {
+    for name in idents {
+        let path = format!("{DIR}/{name}/ident.json");
+        // an ident.json that does not parse is the ident check's to refuse, and holds no value here
+        let v: Value =
+            serde_json::from_str(&std::fs::read_to_string(root.join(&path)).unwrap_or_default())
+                .unwrap_or_default();
+        for (n, value) in v["values"].as_array().into_iter().flatten().enumerate() {
+            let Some(at) = value["at"].as_str() else {
+                continue;
+            };
+            let Some((file, item)) = at.split_once(':') else {
+                continue;
+            };
+            let (item, nth) = item
+                .split_once('#')
+                .map_or((item, None), |(i, k)| (i, Some(k)));
+            if !settings_file(file) || !AT_NAME.is_match(item).unwrap_or(false) {
+                continue;
+            }
+            let place = format!("{path}: value {} (at {at})", n + 1);
+            let lits: Vec<&String> = found
+                .iter()
+                .filter(|s| s.file == file && s.name == item)
+                .flat_map(|s| &s.literals)
+                .collect();
+            let literal = match (lits.len(), nth) {
+                (0, _) => continue,
+                (1, None) => lits[0],
+                (k, None) => {
+                    problems.push(format!("{place}: {item}'s initializer holds {k} numeric literals - name the one as {file}:{item}#<n>, the n-th in reading order, 1 on"));
+                    continue;
+                }
+                (k, Some(nth)) => {
+                    if let Some(i) = nth.parse::<usize>().ok().filter(|i| (1..=k).contains(i)) {
+                        lits[i - 1]
+                    } else {
+                        problems.push(format!("{place}: #{nth} is not one of {item}'s {k} numeric literal(s) - #1 to #{k}"));
+                        continue;
+                    }
+                }
+            };
+            let want = value["value"]
+                .as_f64()
+                .or_else(|| value["value"].as_str().and_then(|s| s.trim().parse().ok()));
+            if want.is_none() || want != number(literal) {
+                let mut said = String::new();
+                let _ = write!(said, "{place}: the value {} differs from the literal {literal} in the code - make them agree: measure again and record it, or set the code to the value", value["value"]);
+                problems.push(said);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

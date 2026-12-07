@@ -113,11 +113,13 @@ fn a_baselined_checklist_passes_and_its_row_goes_once_it_is_tagged_or_gone() {
     let root = repo("pi-checklist-base");
     put(&root, "docs/old-checklist.md", "- [ ] a step\n");
     put(&root, "docs/gone-checklist.md", "- [ ] a step\n");
+    // a settings row (479 T06's), its knob standing: another kind's, passed over
+    put(&root, "Makefile", "OTHER_CHECKLIST = 3\n");
     put(
         &root,
         BASELINE,
         &format!(
-            "{}{}{{\"kind\": \"setting\", \"file\": \"docs/other-checklist.md\"}}\nnot json\n",
+            "{}{}{{\"kind\": \"knob\", \"file\": \"Makefile\", \"name\": \"OTHER_CHECKLIST\", \"init\": \"3\"}}\nnot json\n",
             row("docs/old-checklist.md"),
             row("docs/gone-checklist.md")
         ),
@@ -138,7 +140,7 @@ fn a_baselined_checklist_passes_and_its_row_goes_once_it_is_tagged_or_gone() {
     assert_eq!(out.code, 1, "{}", out.stdout);
     assert!(out.stderr.contains(&format!("{BASELINE} lists the checklist docs/old-checklist.md, which now carries its tag - take its line out")), "{}", out.stderr);
     assert!(out.stderr.contains(&format!("{BASELINE} lists the checklist docs/gone-checklist.md, which is no longer found - take its line out")), "{}", out.stderr);
-    assert!(!out.stderr.contains("other-checklist"), "{}", out.stderr);
+    assert!(!out.stderr.contains("OTHER_CHECKLIST"), "{}", out.stderr);
 }
 
 /// The baseline only shrinks: a row the merge base's copy lacks is refused; with no baseline at the base, the first one is free.

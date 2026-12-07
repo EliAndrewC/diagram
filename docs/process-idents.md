@@ -197,6 +197,40 @@ owed tick (`<feature> T<n> ticked (the lane, ...)`) is not counted: a GUESS that
 2026-12-01, read on 2026-12-07. The reader is `owed.rs` in `rust/gate/crates/checks/src/checks/process_idents/`, pinned by its test
 `landings_are_counted_from_main_s_tick_commits`.
 
+## Settings and their baseline (plan D13, feature 479 T06)
+
+A SETTING is a tooling knob whose value is a number: in `rust/gate/` and `rust/guard/`, outside test files, a `const` or `static`
+item whose initializer holds a numeric literal (`Duration::from_secs(160)`, an array and `256 * 1024` included; a digit in a
+string, a character or a comment is none), read by the claims crate's Rust item reader, which does not enter a function's body or
+a `mod` block; in the root `Makefile` a whole line `NAME = <number>`; under `scripts/` a whole line `NAME=<number>`; and in both a
+default `${NAME:-<number>}` or `${NAME-<number>}` with an upper-case NAME, one setting per file, name and default however often it
+is read. A number has at most one decimal part, so a version is none.
+
+A setting added or changed carries `PROCESS: <IDENT>`, `PROCESS: GUESS` or `PROCESS: NONE`: for a Rust item in its doc comment, on
+its own lines, or in the comments and attributes just above it (a module's `//!` doc does not count); for a knob or a default, a `#`
+comment on its line or a comment line just above, at any one place its key is read. One marker carries every setting on its line.
+
+THE BASELINE, `dev/process-citation-baseline.jsonl`: every setting that stood uncited when T06 landed, keyed by file, name and
+initializer (a Rust item's initializer with comments dropped and white space collapsed), not by line. A listed setting passes. The
+list only shrinks:
+
+- a line the merge base's copy lacks is refused;
+- a line whose setting now cites, or is gone or changed, is refused until `scripts/gates/l7r-gate.sh check process-idents --prune`
+  drops it;
+- a changed initializer is a new key, so the changed setting owes its marker;
+- a listed setting moved to another file (same name and initializer) or renamed in its file (same initializer) is carried by its
+  old line, one for one.
+
+The checklist rule (T07) keeps its lines, `"kind": "checklist"`, in the same file: the settings rule passes them over, and its
+`--prune` keeps them as they stand.
+
+`--seed` writes the list only where none exists.
+
+THE VALUE MATCH: an `ident.json` value whose `at` names a setting, `<file>:<NAME>` (an `impl`'s constant `<file>:<Type>.<NAME>`), is
+compared with that setting's literal, and a difference is refused. Where the initializer holds several literals, `at` names one as
+`<file>:<NAME>#<n>`, the n-th in reading order, 1 on, and an `at` without it is refused. An `at` that names no setting (a function,
+a JSON knob) is not compared.
+
 ## Where the idents come from
 
 `dev/process/` holds no ident directory until feature 479 T12 writes the three meta-idents. Test idents live in the checker's

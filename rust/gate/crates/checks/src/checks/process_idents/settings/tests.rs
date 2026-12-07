@@ -1,0 +1,425 @@
+//! The settings rule on scratch trees (479 T06's fixtures): each kind of setting uncited refused and cited passed, the baseline's
+//! carry, its shrinking and its two writes, and the value match. A citation is written through [`mark`], never as a literal.
+
+use std::path::Path;
+
+use super::super::{cli, DIR};
+use super::{literals, number, BASELINE};
+use crate::checks::tests::{based, commit, put, repo};
+use crate::checks::Outcome;
+
+/// A citation's words in a file's comment syntax (`//` or `#`).
+fn mark(marker: &str, words: &str) -> String {
+    format!("{marker} {}: {words}", "PROCESS")
+}
+
+fn run(root: &Path, args: &[&str]) -> Outcome {
+    let mut all: Vec<String> = args.iter().map(|s| (*s).to_owned()).collect();
+    all.push(root.display().to_string());
+    cli(&all)
+}
+
+fn passes(root: &Path) {
+    let out = run(root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+}
+
+fn refused(root: &Path, says: &str) {
+    let out = run(root, &[]);
+    assert_eq!(out.code, 1, "{}", out.stdout);
+    assert!(out.stderr.contains(says), "{}", out.stderr);
+}
+
+/// Each kind of setting, at `path` with `text`, refused uncited naming `name`, and passed with GUESS or NONE beside it.
+fn each_kind_refused_and_passed(path: &str, uncited: &str, cited: &str, name: &str) {
+    let root = repo("pi-set");
+    put(&root, path, uncited);
+    refused(&root, &format!("the setting {name} ("));
+    refused(&root, "cites no process decision - write PROCESS: <IDENT>");
+    put(&root, path, cited);
+    passes(&root);
+}
+
+#[test]
+fn a_new_uncited_setting_of_each_kind_is_refused_and_a_cited_one_passes() {
+    let rs = "rust/gate/crates/x/src/a.rs";
+    each_kind_refused_and_passed(
+        rs,
+        "pub const CAP: usize = 4;\n",
+        &format!("{}\npub const CAP: usize = 4;\n", mark("///", "GUESS")),
+        "CAP",
+    );
+    each_kind_refused_and_passed(
+        rs,
+        "const WAIT: Duration = Duration::from_secs(160);\n",
+        &format!(
+            "const WAIT: Duration = Duration::from_secs(160); {}\n",
+            mark("//", "NONE")
+        ),
+        "WAIT",
+    );
+    each_kind_refused_and_passed(
+        "Makefile",
+        "QUICK_BUDGET = 60\n",
+        &format!("QUICK_BUDGET = 60 {}\n", mark("#", "GUESS")),
+        "QUICK_BUDGET",
+    );
+    each_kind_refused_and_passed(
+        "scripts/a.sh",
+        "export SLOTS=2\n",
+        &format!("{}\nexport SLOTS=2\n", mark("#", "NONE")),
+        "SLOTS",
+    );
+    each_kind_refused_and_passed(
+        "scripts/b.sh",
+        "wait \"${VERIFY_WAIT_S:-5400}\" x\n",
+        &format!(
+            "wait \"${{VERIFY_WAIT_S:-5400}}\" x {}\n",
+            mark("#", "GUESS")
+        ),
+        "VERIFY_WAIT_S",
+    );
+}
+
+#[test]
+fn what_is_no_setting_is_not_read() {
+    let root = repo("pi-none");
+    put(
+        &root,
+        "rust/gate/a.rs",
+        "//! a module\nconst NAME: &str = \"v2\"; // 3 of them\nconst C: char = '7';\nconst R: &str = r#\"9\"#;\nconst M: u32 = u32::MAX;\nconst fn f() -> u32 { 3 }\nfn g() { const IN: u32 = 5; }\nlazy_static! {\n    static ref RE: u32 = 5;\n}\nextern \"C\" {\n    static ERRNO: i32;\n}\n#[cfg(test)]\nmod tests { const T: u32 = 6; }\n",
+    );
+    put(&root, "rust/gate/x/tests.rs", "const T: u32 = 6;\n");
+    put(&root, "rust/gate/x/tests/a.rs", "const T: u32 = 6;\n");
+    put(&root, "rust/gate/x/y_tests.rs", "const T: u32 = 6;\n");
+    put(&root, "rust/other/a.rs", "const T: u32 = 6;\n");
+    put(
+        &root,
+        "Makefile",
+        "VERSION = 1.87.0\nX := $(Y)\n\tRUN=1 make it\n",
+    );
+    put(
+        &root,
+        "scripts/a.sh",
+        "RUST_TOOLCHAIN=1.87.0\nx=${lower:-5}\nL7R_GATE_STALE_OK=1 make it\n",
+    );
+    put(&root, "scripts/b.bin", "\u{0}\u{ff}\u{fe}");
+    std::fs::write(root.join("scripts/c.bin"), [0xffu8, 0xfe, 0x00]).unwrap();
+    passes(&root);
+}
+
+#[test]
+fn a_marker_above_through_attributes_and_comments_cites_and_a_module_doc_does_not() {
+    let root = repo("pi-above");
+    put(
+        &root,
+        "rust/guard/a.rs",
+        &format!(
+            "{}\n// why\n#[allow(dead_code)]\nstatic mut HITS: u64 = 0;\nstruct S;\nimpl S {{\n    {}\n    const STEP: u32 = 2;\n}}\n",
+            mark("//", "GUESS"),
+            mark("///", "NONE")
+        ),
+    );
+    passes(&root);
+    put(
+        &root,
+        "rust/guard/b.rs",
+        &format!("{}\nconst FIRST: u32 = 1;\n", mark("//!", "GUESS")),
+    );
+    refused(&root, "rust/guard/b.rs:2: the setting FIRST (1)");
+    // a marker on a code line above is that line's, not the next's
+    put(
+        &root,
+        "scripts/c.sh",
+        &format!("A=1 {}\nB=2\n", mark("#", "GUESS")),
+    );
+    refused(&root, "scripts/c.sh:2: the setting B (2)");
+}
+
+#[test]
+fn a_default_read_at_several_places_is_one_setting_cited_at_any() {
+    let root = repo("pi-default");
+    put(
+        &root,
+        "scripts/a.sh",
+        &format!("a ${{SECS:-45}}\nb ${{SECS:-45}} {}\nc ${{SECS:-45}} ${{OTHER-3}} ${{THIRD:-1.5}} {}\n", mark("#", "GUESS"), mark("#", "NONE")),
+    );
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert!(
+        out.stdout.contains("3 setting(s) of which 3 cite"),
+        "{}",
+        out.stdout
+    );
+}
+
+#[test]
+fn the_baseline_carries_its_settings_and_only_shrinks() {
+    let root = repo("pi-base");
+    put(
+        &root,
+        "rust/gate/a.rs",
+        "const A: u32 = 4; // four\nconst B: [u8; 2] = [1, 2];\n",
+    );
+    put(&root, "Makefile", "K = 3\n");
+    put(
+        &root,
+        "scripts/a.sh",
+        &format!("C=7\nD=8 {}\n", mark("#", "GUESS")),
+    );
+    refused(&root, "the setting A (4)");
+    let seeded = run(&root, &["--seed"]);
+    let (got, err) = (seeded.stdout, seeded.stderr);
+    let want = format!("check-process-idents: {BASELINE}: 4 line(s)\n");
+    assert_eq!(got, want, "{err}");
+    let text = std::fs::read_to_string(root.join(BASELINE)).unwrap();
+    let a = r#"{"file":"rust/gate/a.rs","name":"A","kind":"rust","init":"4"}"#;
+    assert!(text.contains(a), "{text}");
+    assert!(text.contains(r#""init":"[1, 2]""#), "{text}");
+    passes(&root);
+    let again = run(&root, &["--seed"]);
+    assert!(
+        again.code == 1 && again.stderr.contains("exists and only shrinks"),
+        "{}",
+        again.stderr
+    );
+    commit(&root);
+    based(&root);
+    // a line added the merge base lacks
+    std::fs::write(
+        root.join(BASELINE),
+        text.clone()
+            + "{\"file\":\"Makefile\",\"name\":\"NEW\",\"kind\":\"knob\",\"init\":\"9\"}\n",
+    )
+    .unwrap();
+    put(&root, "Makefile", "K = 3\nNEW = 9\n");
+    refused(
+        &root,
+        &format!("{BASELINE} gained Makefile NEW (9), which the merge base's copy does not list"),
+    );
+    std::fs::write(root.join(BASELINE), &text).unwrap();
+    put(&root, "Makefile", "K = 3\n");
+    // a changed initializer owes its marker, and its old line is stale
+    put(
+        &root,
+        "rust/gate/a.rs",
+        "const A: u32 = 5;\nconst B: [u8; 2] = [1, 2];\n",
+    );
+    refused(&root, "the setting A (5)");
+    refused(
+        &root,
+        &format!(
+            "{BASELINE} lists rust/gate/a.rs A (4), no longer found (changed or gone) - drop it"
+        ),
+    );
+    // cited now: its line is owed its drop, and --prune drops it
+    put(
+        &root,
+        "rust/gate/a.rs",
+        &format!(
+            "const A: u32 = 5; {}\nconst B: [u8; 2] = [1, 2];\n",
+            mark("//", "GUESS")
+        ),
+    );
+    put(
+        &root,
+        "Makefile",
+        &format!("K = 3 {}\n", mark("#", "GUESS")),
+    );
+    refused(
+        &root,
+        &format!("{BASELINE} lists Makefile K (3), which now cites"),
+    );
+    let pruned = run(&root, &["--prune"]);
+    let (got, err) = (pruned.stdout, pruned.stderr);
+    let want = format!("check-process-idents: {BASELINE}: 2 line(s)\n");
+    assert_eq!(got, want, "{err}");
+    passes(&root);
+}
+
+#[test]
+fn a_listed_setting_moved_or_renamed_with_its_initializer_is_carried() {
+    let root = repo("pi-move");
+    put(
+        &root,
+        "rust/gate/a.rs",
+        "const A: u32 = 4;\nconst B: u32 = 6;\n",
+    );
+    assert_eq!(run(&root, &["--seed"]).code, 0);
+    commit(&root);
+    based(&root);
+    // A moved to another file, B renamed in its own
+    put(&root, "rust/gate/a.rs", "const RENAMED: u32 = 6;\n");
+    put(&root, "rust/gate/b.rs", "const A: u32 = 4;\n");
+    passes(&root);
+    let pruned = run(&root, &["--prune"]);
+    assert!(pruned.stdout.contains("2 line(s)"), "{}", pruned.stdout);
+    // neither name nor file the same: a new setting
+    put(&root, "rust/gate/b.rs", "const OTHER: u32 = 4;\n");
+    refused(&root, "the setting OTHER (4)");
+}
+
+#[test]
+fn the_checklist_rules_lines_are_passed_over_and_kept_by_a_prune() {
+    let root = repo("pi-checklist");
+    put(&root, "rust/gate/a.rs", "const A: u32 = 4;\n");
+    // an untagged checklist its row stands for (479 T07's rule)
+    put(&root, "docs/approach-checklist.md", "- [ ] a step\n");
+    assert_eq!(run(&root, &["--seed"]).code, 0);
+    let row = r#"{"file":"docs/approach-checklist.md","kind":"checklist"}"#;
+    let text = std::fs::read_to_string(root.join(BASELINE)).unwrap();
+    std::fs::write(root.join(BASELINE), format!("{row}\n{text}")).unwrap();
+    commit(&root);
+    based(&root);
+    // not read as a settings line found no longer, nor as one the base lacks
+    passes(&root);
+    put(
+        &root,
+        "rust/gate/a.rs",
+        &format!("const A: u32 = 4; {}\n", mark("//", "GUESS")),
+    );
+    let pruned = run(&root, &["--prune"]);
+    assert!(pruned.stdout.contains("1 line(s)"), "{}", pruned.stdout);
+    assert_eq!(
+        std::fs::read_to_string(root.join(BASELINE)).unwrap(),
+        format!("{row}\n")
+    );
+    passes(&root);
+}
+
+#[test]
+fn a_prune_with_no_baseline_writes_nothing() {
+    let root = repo("pi-noprune");
+    let out = run(&root, &["--prune"]);
+    assert_eq!(
+        out.stdout,
+        format!("check-process-idents: no {BASELINE} to prune\n")
+    );
+    assert!(!root.join(BASELINE).exists());
+    std::fs::create_dir_all(root.join(BASELINE)).unwrap();
+    let out = run(&root, &["--seed"]);
+    assert!(
+        out.code == 1 && out.stderr.contains("cannot write"),
+        "{}",
+        out.stderr
+    );
+}
+
+/// An ident whose values are `values` (a JSON list), its directory whole.
+fn valued(root: &Path, values: &str) {
+    put(
+        root,
+        &format!("{DIR}/SOME_RULE/decision.md"),
+        "# The decision\n",
+    );
+    put(root, &format!("{DIR}/SOME_RULE/history.md"), "- written\n");
+    put(
+        root,
+        &format!("{DIR}/SOME_RULE/ident.json"),
+        &format!(
+            r#"{{"label": "GUESS", "values": {values}, "triggers": [{{"kind": "event", "case": "x"}}], "enforcement": {{"none": "x"}}, "self_assessment": {{"none": "x"}}}}"#
+        ),
+    );
+}
+
+fn value(at: &str, v: &str) -> String {
+    format!(
+        r#"[{{"name": "n", "value": {v}, "date": "2026-12-07", "measurement": null, "at": "{at}"}}]"#
+    )
+}
+
+#[test]
+fn an_ident_value_is_matched_with_the_setting_it_names() {
+    let root = repo("pi-value");
+    let g = mark("//", "SOME_RULE");
+    put(
+        &root,
+        "rust/gate/a.rs",
+        &format!("const CAP: usize = 5; {g}\nconst SIZE: usize = 256 * 1024; {g}\nconst T: f64 = 1_000.5e0f64; {g}\nstruct S;\nimpl S {{ const X: u8 = 0x1f; {g} }}\n"),
+    );
+    put(
+        &root,
+        "Makefile",
+        &format!("BUILDERS = 5 {}\n", mark("#", "SOME_RULE")),
+    );
+    for (at, v) in [
+        ("rust/gate/a.rs:CAP", "5"),
+        ("rust/gate/a.rs:CAP#1", "\"5\""),
+        ("rust/gate/a.rs:SIZE#2", "1024"),
+        ("rust/gate/a.rs:T", "1000.5"),
+        ("rust/gate/a.rs:S.X", "31"),
+        ("Makefile:BUILDERS", "5"),
+        ("dev/switches.json:CAP", "9"),
+        ("rust/gate/a.rs:a_function", "9"),
+        ("no colon here", "9"),
+        ("rust/gate/a.rs:GONE", "1"),
+    ] {
+        valued(&root, &value(at, v));
+        passes(&root);
+    }
+    for (at, v, says) in [
+        (
+            "rust/gate/a.rs:CAP",
+            "4",
+            "value 1 (at rust/gate/a.rs:CAP): the value 4 differs from the literal 5 in the code",
+        ),
+        (
+            "rust/gate/a.rs:CAP",
+            "\"five\"",
+            "the value \"five\" differs from the literal 5",
+        ),
+        (
+            "rust/gate/a.rs:SIZE",
+            "262144",
+            "SIZE's initializer holds 2 numeric literals - name the one as rust/gate/a.rs:SIZE#<n>",
+        ),
+        (
+            "rust/gate/a.rs:SIZE#3",
+            "1",
+            "#3 is not one of SIZE's 2 numeric literal(s) - #1 to #2",
+        ),
+        ("rust/gate/a.rs:SIZE#x", "1", "#x is not one of SIZE's"),
+        (
+            "Makefile:BUILDERS",
+            "6",
+            "the value 6 differs from the literal 5",
+        ),
+    ] {
+        valued(&root, &value(at, v));
+        refused(&root, says);
+    }
+    // an ident.json that does not parse is the ident check's to refuse, and a value with no at is none of this check's
+    valued(
+        &root,
+        r#"[{"name": "n", "value": 1, "date": "d", "measurement": null, "at": 3}]"#,
+    );
+    passes(&root);
+    put(&root, &format!("{DIR}/SOME_RULE/ident.json"), "{");
+    refused(&root, "ident.json does not parse");
+}
+
+#[test]
+fn literals_are_read_outside_strings_chars_and_comments() {
+    let read = |s: &str| literals(s).1;
+    assert_eq!(read("256 * 1024"), ["256", "1024"]);
+    assert_eq!(read("Duration::from_secs(160)"), ["160"]);
+    assert_eq!(read("[0u8; 32]"), ["0u8", "32"]);
+    assert_eq!(read("PAIR.0 + X1"), Vec::<String>::new());
+    assert_eq!(read("0..5"), ["0", "5"]);
+    assert_eq!(read("r + r#x + 2"), ["2"]);
+    assert_eq!(read("1.5e-3 + 0x1e+2"), ["1.5e-3", "0x1e", "2"]);
+    assert_eq!(
+        read("\"a 1 \\\" 2\" /* 3 */ // 4\n 'x' '\\n' '5' br##\"6\"## r\"7\" &'static [u8] for8"),
+        Vec::<String>::new()
+    );
+    assert_eq!(read("\"open 1"), Vec::<String>::new());
+    assert_eq!(read("/* open 1"), Vec::<String>::new());
+    assert_eq!(read("r#\"open 1"), Vec::<String>::new());
+    assert_eq!(literals("a  /* x */\n  b // y\n").0, "a b");
+    assert_eq!(number("1_024usize"), Some(1024.0));
+    assert_eq!(number("0b101u8"), Some(5.0));
+    assert_eq!(number("0o17"), Some(15.0));
+    assert_eq!(number("2.5f32"), Some(2.5));
+    assert_eq!(number("0xzz"), None);
+    assert_eq!(number("1e"), None);
+}

@@ -1,4 +1,4 @@
-//! `l7r-gate check process-idents [--owed] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
+//! `l7r-gate check process-idents [--owed | --prune | --seed] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
 //! SC-012; plan D8 to D12, D16): the process decisions' idents, their directories and every citation of them.
 //!
 //! WHY: a process decision has a stable name, an ident, and a directory of predictable files under `dev/process/<IDENT>/`; code
@@ -10,7 +10,9 @@
 //! (`cite.rs`); each `COVERED` row's `by` idents of the coverage ledger; and what is owed (`owed.rs`): a `date` or `landings`
 //! trigger due and each citer of a retired ident, on every run, and with `--owed` (`make process-owed`) each `figure` trigger's
 //! make target run and read and each `event` trigger named, never due. What is owed is listed, never refused. In `make quick` and
-//! the push's table. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+//! the push's table. The settings rule (479 T06, plan D13): every tooling setting cites, or stands in the baseline, which `--prune`
+//! shrinks and `--seed` writes where none exists, and an ident's value matches the setting its `at` names (`settings.rs`). A run
+//! is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -22,6 +24,7 @@ mod checklist;
 mod cite;
 mod ident;
 mod owed;
+mod settings;
 
 pub use owed::landed;
 
@@ -128,6 +131,14 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
         }
     }
     ledger(root, &idents, &mut problems);
+    let found = settings::read(root);
+    settings::judge(root, &found, &mut problems);
+    settings::values(
+        root,
+        &idents.keys().collect::<Vec<_>>(),
+        &found,
+        &mut problems,
+    );
     let mut events = Vec::new();
     for (name, i) in &idents {
         if i.retired.is_none() {
@@ -148,11 +159,13 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
         .collect::<std::collections::BTreeSet<_>>()
         .len();
     let summary = format!(
-        "{} ident(s), {} citation(s) in {files} file(s); {} checklist(s), {} untagged in the baseline",
+        "{} ident(s), {} citation(s) in {files} file(s); {} checklist(s), {} untagged in the baseline; {} setting(s) of which {} cite",
         idents.len(),
         cited.iter().map(|c| c.names.len()).sum::<usize>(),
         checklists.found,
-        checklists.baselined
+        checklists.baselined,
+        found.len(),
+        found.iter().filter(|s| s.cited).count()
     );
     Verdict {
         problems,
@@ -177,12 +190,24 @@ fn run_target(root: &Path, target: &str) -> Option<String> {
 
 /// `check process-idents [--owed] [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
-    let owed_flag = args.first().is_some_and(|a| a == "--owed");
-    let rest = &args[usize::from(owed_flag)..];
+    let mode = args
+        .first()
+        .map(String::as_str)
+        .filter(|a| ["--owed", "--prune", "--seed"].contains(a));
+    let owed_flag = mode == Some("--owed");
+    let rest = &args[usize::from(mode.is_some())..];
     if rest.len() > 1 || rest.first().is_some_and(|a| a.starts_with("--")) {
-        return Outcome::usage("usage: l7r-gate check process-idents [--owed] [ROOT]\n");
+        return Outcome::usage(
+            "usage: l7r-gate check process-idents [--owed | --prune | --seed] [ROOT]\n",
+        );
     }
     let root = PathBuf::from(rest.first().map_or(".", String::as_str));
+    if let Some(m @ ("--prune" | "--seed")) = mode {
+        return match settings::write(&root, m == "--seed") {
+            Ok(said) => Outcome::out(format!("check-process-idents: {said}\n")),
+            Err(e) => Outcome::refuse(format!("check-process-idents: {e}\n")),
+        };
+    }
     let figure = |target: &str| run_target(&root, target);
     let verdict = judge(
         &root,
