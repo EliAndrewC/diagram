@@ -1,0 +1,206 @@
+//! The sweep over a real repository: a spec agent's recorded edit, the main session's broad add and commit (477 T33).
+
+use std::path::Path;
+
+use serde_json::{json, Value};
+
+use super::{add_specs, held, refusal, repo_of, taken, Held};
+use crate::guards::spec_commit_hooks::{Commit, GUARD};
+use crate::protocol::{Answer, Event};
+use crate::shared::session::Session;
+use crate::shared::tool::ask;
+
+fn git(dir: &str, args: &[&str]) {
+    let all: Vec<&str> = [
+        "-C",
+        dir,
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "-c",
+        "commit.gpgsign=false",
+    ]
+    .into_iter()
+    .chain(args.iter().copied())
+    .collect();
+    assert!(ask(Path::new("/"), "git", &all, "").ok(), "git {args:?}");
+}
+
+fn repo(tag: &str) -> crate::shared::tempdir::Held<String> {
+    crate::shared::log::quiet();
+    let d = crate::shared::tempdir::TempDir::new(&format!("guard-swept-{tag}"));
+    for dir in ["specs/477-a", "specs/479-b"] {
+        std::fs::create_dir_all(d.join(dir)).unwrap();
+    }
+    let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
+    for f in ["specs/477-a/tasks.md", "specs/479-b/spec.md"] {
+        std::fs::write(d.join(f), "base\n").unwrap();
+    }
+    git(&at, &["init", "-q", "-b", "main"]);
+    git(&at, &["add", "."]);
+    git(&at, &["commit", "-q", "-m", "one"]);
+    d.hold(at)
+}
+
+fn call(input: Value) -> Vec<Answer> {
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input,
+    };
+    (GUARD.decide)(&e, &Session::from_input(&e.input))
+}
+
+/// A spec agent's call of `tool` on `file` (its hook first), then the edit itself.
+fn agent_edits(agent: &str, tool: &str, at: &str, rel: &str) {
+    let file = format!("{at}/{rel}");
+    let ti = match tool {
+        "Bash" => json!({"command": format!("echo changed > {file}")}),
+        "NotebookEdit" => json!({"notebook_path": file}),
+        _ => json!({"file_path": file}),
+    };
+    let got = call(
+        json!({"tool_name": tool, "tool_input": ti, "cwd": at, "agent_type": agent, "agent_id": "s1"}),
+    );
+    assert!(got.is_empty(), "{got:?}");
+    std::fs::write(Path::new(at).join(rel), "changed\n").unwrap();
+}
+
+fn main_runs(cmd: &str, at: &str) -> Vec<Answer> {
+    call(json!({"tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": at}))
+}
+
+fn refused(got: &[Answer], words: &str) -> bool {
+    matches!(got, [Answer::Refuse(t)] if t.contains(words))
+}
+
+#[test]
+fn the_session_s_broad_add_is_refused_while_a_spec_cycle_s_edit_stands_uncommitted() {
+    let r = repo("add");
+    let at = r.as_str();
+    agent_edits("spec-amend", "Edit", at, "specs/479-b/spec.md");
+    std::fs::write(Path::new(at).join("specs/477-a/tasks.md"), "filed\n").unwrap();
+    // the incident of 2026-12-07: `git add specs/` from the coordinator's tree
+    let got = main_runs(&format!("cd {at} && git add specs/"), at);
+    let ok = refused(&got, "  specs/479-b/spec.md  (spec-amend, 0 min ago)");
+    assert!(ok, "{got:?}");
+    let ok = refused(&got, &format!("git -C {at} add -- specs/477-a/tasks.md"));
+    assert!(ok, "{got:?}");
+    let got = main_runs(&format!("git -C {at} commit -am '477 T32: filed'"), at);
+    assert!(refused(&got, "Commit your own paths only"), "{got:?}");
+    let ok = refused(&got, "commit -m '477 T32: filed' -- specs/477-a/tasks.md");
+    assert!(ok, "{got:?}");
+    // the path-only add, the escape and the agent's own add pass; a bare escape is refused
+    assert!(main_runs(&format!("git -C {at} add -- specs/477-a/tasks.md"), at).is_empty());
+    assert!(main_runs(&format!("SWEEP_OK=\"the GM asked\" git -C {at} add -A"), at).is_empty());
+    assert!(refused(
+        &main_runs(&format!("SWEEP_OK= git -C {at} add -A"), at),
+        "SWEEP_OK with no reason"
+    ));
+    let own = json!({"tool_name": "Bash", "tool_input": {"command": format!("git -C {at} add specs/")}, "cwd": at,
+        "agent_type": "spec-amend", "agent_id": "s1"});
+    assert!(call(own).is_empty());
+    // its own commit spends the record
+    git(
+        at,
+        &[
+            "commit",
+            "-q",
+            "-m",
+            "479: the amendment",
+            "--",
+            "specs/479-b/spec.md",
+        ],
+    );
+    assert!(main_runs(&format!("git -C {at} add specs/"), at).is_empty());
+}
+
+#[test]
+fn a_later_commit_of_the_file_by_anyone_spends_the_record_and_other_agents_record_nothing() {
+    let r = repo("spent");
+    let at = r.as_str();
+    agent_edits("tier-cycle", "Write", at, "specs/479-b/spec.md");
+    let got = main_runs(&format!("git -C {at} add ."), at);
+    let ok = refused(&got, "None of its files is yours: nothing to add.");
+    assert!(ok, "{got:?}");
+    git(&format!("{at}/specs"), &["commit", "-qam", "the session's"]);
+    std::fs::write(Path::new(at).join("specs/479-b/spec.md"), "again\n").unwrap();
+    assert!(main_runs(&format!("git -C {at} add ."), at).is_empty());
+    // a builder's or a general agent's edit is no spec agent's
+    agent_edits("builder", "Edit", at, "specs/477-a/tasks.md");
+    assert!(main_runs(&format!("git -C {at} add -A"), at).is_empty());
+}
+
+#[test]
+fn a_shell_write_and_a_notebook_edit_are_recorded_and_a_new_file_held_until_committed() {
+    let r = repo("shell");
+    let at = r.as_str();
+    agent_edits("spec-cycle", "Bash", at, "specs/479-b/new.md");
+    agent_edits("spec-cycle", "NotebookEdit", at, "specs/477-a/n.ipynb");
+    let got = main_runs(&format!("git -C {at} add -u && git -C {at} add specs"), at);
+    let ok = refused(&got, "  specs/479-b/new.md  (spec-cycle");
+    assert!(ok, "{got:?}");
+    let ok = refused(&got, "  specs/477-a/n.ipynb  (spec-cycle");
+    assert!(ok, "{got:?}");
+    // a plain add naming nothing, a commit with nothing staged and an add in no repository take nothing
+    assert!(main_runs(&format!("git -C {at} add && git -C {at} commit -m x"), at).is_empty());
+    assert!(main_runs("git -C /nonexistent-477-t33 add -A", at).is_empty());
+}
+
+#[test]
+fn the_parts_read_as_git_reads_them() {
+    let s = |a: &[&str]| add_specs(&a.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>());
+    assert_eq!(s(&["-A"]), [":/"]);
+    assert_eq!(s(&["--update"]), [":/"]);
+    assert_eq!(s(&["--all", "specs"]), ["specs"]);
+    assert_eq!(s(&["-v", "--", "-odd"]), ["-odd"]);
+    assert!(s(&["-v", "--chmod=+x"]).is_empty());
+    // a call outside any repository, or naming none, takes nothing
+    assert!(repo_of(Path::new("/")).is_none());
+    let nowhere = Commit {
+        repo: "/nonexistent-477-t33".to_owned(),
+        message: None,
+        args: vec!["-A".to_owned()],
+    };
+    assert!(taken(&nowhere).is_empty());
+    let r = repo("parts");
+    let at = Path::new(r.as_str());
+    let (top, common) = repo_of(&at.join("specs/new/deeper.md")).unwrap();
+    assert!(held(&top, &common, &["specs/477-a/tasks.md".to_owned()]).is_empty());
+    let one = [Held {
+        path: "a".to_owned(),
+        agent: "spec-amend".to_owned(),
+        minutes: 3,
+    }];
+    let text = refusal(
+        &Commit {
+            repo: String::new(),
+            message: None,
+            args: vec![],
+        },
+        at,
+        false,
+        &one,
+        &["b".to_owned()],
+    );
+    assert!(text.contains("commit -m '<subject>' -- b"), "{text}");
+}
+
+#[test]
+fn a_write_outside_any_repository_or_into_its_git_directory_records_nothing() {
+    let r = repo("outside");
+    let at = r.as_str();
+    agent_edits("spec-amend", "Write", at, ".git/x");
+    let out = crate::shared::tempdir::TempDir::new("guard-swept-norepo");
+    let got = call(
+        json!({"tool_name": "Edit", "tool_input": {"file_path": out.join("f").to_string_lossy()},
+        "agent_type": "spec-amend", "agent_id": "s1", "cwd": at}),
+    );
+    assert!(got.is_empty());
+    assert!(!Path::new(at).join(".git/l7r-agent-edits.json").exists());
+    // a read tool records nothing
+    let got = call(
+        json!({"tool_name": "Read", "tool_input": {"file_path": format!("{at}/x")}, "agent_type": "spec-amend", "agent_id": "s1", "cwd": at}),
+    );
+    assert!(got.is_empty());
+}

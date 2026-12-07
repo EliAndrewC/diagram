@@ -2,7 +2,9 @@
 # test-spec-commit-hooks.sh - prove spec-commit-hooks still bites (467 T32): a spec-amend or spec-cycle commit that would carry a
 # path outside its own feature's specs directory - another cycle's staged spec, a code file - is refused, naming the stray path and
 # the commit limited to its own paths and, for the ledger, `make ledger-owed COMMIT=` (467 T42); that limited commit, the main session, any other agent and the escape
-# with its reason pass. Red when the guard's refusal is removed: every expect_block then finds no decision.
+# with its reason pass. Red when the guard's refusal is removed: every expect_block then finds no decision. 477 T33: with a
+# spec-cycle's edit recorded and uncommitted, the main session's broad add or commit is refused naming the path-only add (red on
+# the old guard: 6 of 24 failed).
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"
 HOOK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/spec-commit-hooks.sh"
@@ -50,6 +52,29 @@ echo changed > "$C/rust/a.rs"; git -C "$C" add rust/a.rs
 expect_block 'a code file' spec-cycle "cd $C && git commit -m '467 T32: aligned'" 'rust/a.rs'
 seen_log=$(cat "$W"/log/* 2>/dev/null)
 seen seen_log -q '"outside-own-feature"' && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a refusal is not in the guard log"; }
+
+# --- 477 T33: a spec-cycle in flight in the coordinator's tree; the main session's broad add or commit takes none of its edits
+git -C "$C" reset -q --hard
+edit() {  # <agent> <file>: the agent's Edit call, its hook seen first, then the edit itself
+  jq -nc --arg a "$1" --arg f "$2" --arg d "$C" \
+    '{hook_event_name: "PreToolUse", tool_name: "Edit", cwd: $d, agent_type: $a, agent_id: "c1",
+      tool_input: {file_path: $f, old_string: "base", new_string: "changed"}}' | ( cd "$C" && "$HOOK" pretool >/dev/null 2>&1 )
+  echo changed > "$2"
+}
+edit spec-cycle "$C/specs/470-other/spec.md"
+echo changed > "$C/specs/467-guard-hook-correctness/spec.md"
+expect_block 'the broad add' '' "git -C $C add specs/" 'specs/470-other/spec.md'
+expect_block 'the path-only add named' '' "cd $C && git add specs/" "add -- specs/467-guard-hook-correctness/spec.md"
+expect_block 'the whole tree' '' "git -C $C add -A" 'specs/470-other/spec.md'
+expect_block 'a broad commit' '' "git -C $C commit -am '477 T32: filed'" 'specs/470-other/spec.md'
+expect_block 'the escape bare' '' "SWEEP_OK= git -C $C add specs/" 'SWEEP_OK'
+expect_allow 'the path-only add' '' "git -C $C add -- specs/467-guard-hook-correctness/spec.md"
+expect_allow 'the escape' '' "SWEEP_OK=\"the GM asked\" git -C $C add specs/"
+expect_allow 'the agent itself' spec-cycle "git -C $C add specs/470-other/spec.md"
+git -C "$C" -c user.name=t -c user.email=t@t commit -qm '470: the amendment' -- specs/470-other/spec.md
+expect_allow 'its own commit made' '' "git -C $C add specs/"
+seen_log=$(cat "$W"/log/* 2>/dev/null)
+seen seen_log -q '"another-agent-s-edit"' && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a sweep refusal is not in the guard log"; }
 
 echo "spec-commit-hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
