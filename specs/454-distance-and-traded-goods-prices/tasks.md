@@ -37,6 +37,8 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T06 The implementation check, the reply on #24 and the report (D6; FR-001, FR-003, FR-004, FR-008)
       research: rendering
       verify: `make impl-check F=454` reports nothing missing; the reply is on diagram#24
+- [ ] T07 [blocking] [bugfix] house-style red keeps lane-266 red (round arbiter ask:lane-479-T33): specs/454-distance-and-traded-goods-prices/briefs/c3-checks.md lines 5 and 7 write the British spelling the C3 brief reports (Ng 1980's quoted word); name it without writing it (line 5: Ng's British spelling restored; line 7: the British -re ending rewritten to -er in Ng 1980's quoted sentence)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=454) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
