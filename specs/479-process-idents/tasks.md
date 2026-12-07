@@ -48,3 +48,5 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T20 rust/gate/crates/reviews/src/reviews/coverage.rs lines 18-19 (479 T04, d9bfea2f89) still say dev/process/coverage-rulings.jsonl is no kept file of l7r_shared::coordinator and is filed with make file-staged FILES=; since 479 T18 (5fe69722fb) it is kept and its filing is spec-only - reword the header (found by 479 T18, 2026-12-07)
       research: rendering
+- [ ] T21 the tier review of batch lane-260: finding f331 (edge, on 10444ad9ec, 479 T03; carried, not fixed in place, 468 T165) - `process_coverage::judge` returns "nothing to check" whenever neither the notes nor the ledger exists, before the ratchet runs, even when the base ledger has rows; deleting both files therefore passes `make quick`, the push and `make file-staged`, against plan D6's "a row removed fails". Fix: return early only when `base` is also `None`; otherwise run `ratchet::judge` against no rows, so every base row is reported gone.
+      research: rendering
