@@ -62,3 +62,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T42 [bugfix] 477 T37's two open windows (its report /diagram/.git/l7r-reports/477-T37.md): a note folded under a task whose builder is working, filed after the lane's carry deleted that task's refs but before its landing's tick, is not marked late, so the tick still archives it unbuilt; and a late note the builder did see and build still gets its own box (should close as already built)
       research: rendering
+- [ ] T43 [bugfix] make claims-checked without F= still files its notes under the active feature (477 T36 added F= but left the default): the session must remember F= on every claims round - tooling, not remembering; have make claims-bundle record the feature it is for (F=, or the feature of the owed claims it bundles) in the bundle's MANIFEST and claims-checked read it from there, refusing only when neither names one
+      research: rendering
