@@ -782,7 +782,7 @@
   ]
  },
  "bu": {
-  "def": "A unit of land area the size of a tsubo, about 3.3 square meters; the cadastres give homestead lots in bu. Written after another unit, as in 57 tsubo 2 bu 5 rin, it means a tenth of that unit; in silver, a tenth of a monme, as in 4 monme 2 bu or 9 bu a mat. In money it is a gold coin, a quarter of a ryo, as in 11 ryo 2 bu.",
+  "def": "A unit of land area the size of a tsubo, about 3.3 square meters; the cadastres give homestead lots in bu. Written after another unit, as in 57 tsubo 2 bu 5 rin, it means a tenth of that unit; in silver, a tenth of a monme, as in 4 monme 2 bu or 9 bu a mat. In money it is a gold coin, a quarter of a ryo, as in 11 ryo 2 bu. In a rate it is a tenth (one bu, 10%), or in a commission a hundredth (1 bu, 1%), as each passage says.",
   "variants": [
    "bu"
   ]
@@ -1112,7 +1112,7 @@
   ]
  },
  "daikan": {
-  "def": "An intendant: the magistrate who administered a tract of the shogunate's own land from a local office.",
+  "def": "An intendant: the magistrate who administered a tract of the shogunate's own land from a local office. In Qing China an intendant (daotai) was the official over a circuit of several prefectures, such as the intendant at Shanghai.",
   "variants": [
    "daikan",
    "intendancy",
@@ -1386,7 +1386,7 @@
   ]
  },
  "fen": {
-  "def": "A Chinese land unit, a tenth of a mu: about 67 square meters.",
+  "def": "A Chinese land unit, a tenth of a mu: about 67 square meters. In silver the same word is a hundredth of a tael (3 qian 2 fen is 0.32 tael); in an interest rate, a tenth (1 fen, 10%).",
   "variants": [
    "fen"
   ],
@@ -2547,7 +2547,7 @@
   ]
  },
  "li": {
-  "def": "A Chinese mile, about 500 meters. The same word (里) also named a ward of 110 households in the Ming and Qing registers, headed by a li zhang. After fen, in a length or a price, li is another word (厘): a hundredth of a li of distance, or a thousandth of a tael of silver.",
+  "def": "A Chinese mile, about 500 meters. The same word (里) also named a ward of 110 households in the Ming and Qing registers, headed by a li zhang. After fen, in a length or a price, li is another word (厘): a hundredth of a li of distance, or a thousandth of a tael of silver; in an interest rate, a hundredth (5 li, 5%).",
   "variants": [
    "li"
   ],
@@ -3785,7 +3785,7 @@
   ]
  },
  "tan": {
-  "def": "A tenth of a cho, about 992 square meters: the strip a paddy was reckoned in. In a Chinese farm manual the same sound is another word, a manure pit dug in the ground.",
+  "def": "A tenth of a cho, about 992 square meters: the strip a paddy was reckoned in. In a Chinese farm manual the same sound is another word, a manure pit dug in the ground. Of cloth, a tan is a bolt.",
   "variants": [
    "tan",
    "tanbu",
@@ -20162,7 +20162,8 @@
   "variants": [
    "sapanwood",
    "sapan wood",
-   "sappanwood"
+   "sappanwood",
+   "sapan-wood"
   ]
  },
  "Zheng regime": {
@@ -20379,7 +20380,7 @@
   ]
  },
  "bezaisen": {
-  "def": "The ordinary wooden trading ship of Japan from the middle of the Edo period: a hull of great planks and beams with no bulkheads, driven by one great sail, usually with a small auxiliary sail at the bow. The Higaki, Taru and Kitamaebune ships were all bezaisen, and its everyday name was the thousand-koku ship.",
+  "def": "The ordinary wooden trading ship of Japan from the middle of the Edo period: a hull of great planks and beams with no bulkheads, driven by one great sail, usually with an auxiliary sail at the bow. The Higaki, Taru and Kitamaebune ships were all bezaisen, and its everyday name was the thousand-koku ship.",
   "variants": [
    "bezaisen",
    "thousand-koku ship",
@@ -20387,7 +20388,7 @@
   ]
  },
  "bird-ship": {
-  "def": "A sea-going trading junk of China's southern coast - Zhejiang, Fujian and Guangdong - built for deep water among rocky islands, as the flat-bottomed sand junk was built for the shallow, sandbanked north. Fujian's were reported in 1825 at 1,600 to 3,000 shi, twice the size of a sand junk.",
+  "def": "A sea-going trading junk of China's southern coast - Zhejiang, Fujian and Guangdong - built for deep water among rocky islands, as the sand junk was built for the shallow, sandbanked north. Fujian's were reported in 1825 at 1,600 to 3,000 shi, twice the size of a sand junk.",
   "variants": [
    "bird-ship",
    "bird-ships"
@@ -20407,7 +20408,7 @@
   ]
  },
  "Ming-Zheng": {
-  "def": "The Zheng family's regime on Taiwan and the Fujian coast, which held out for the fallen Ming dynasty against the Qing until it surrendered in 1683; its officers traded overseas, to Siam among other places.",
+  "def": "The Zheng family's regime on Taiwan, which kept the fallen Ming dynasty's name against the Qing until 1683; ships sailed overseas under the names of its officials.",
   "variants": [
    "Ming-Zheng"
   ]

@@ -4106,6 +4106,7 @@ sanuki plain	Sanuki
 sanyo-do	Sanyodo
 sanyodo	Sanyodo
 sapan wood	sapanwood
+sapan-wood	sapanwood
 sapanwood	sapanwood
 sapeck	sapeck
 sapecks	sapeck
