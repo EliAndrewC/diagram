@@ -340,9 +340,12 @@ isn't that bad for us as well? ... what about future sessions where we need to i
   targets count as measurement targets is the plan's, read mechanically from the Makefile (D29). Every measurement target known
   when the check is built is required by it, those whose recipe runs another gate subcommand than `measure` included: the
   shape's `review-cost`, `reviewer-calibration` and `agent-census`, and `review-census` and the others the plan's stated search
-  finds (D29), so the document dropping any of them fails the check, and its test covers that case. **Named exception, for
-  spec-fidelity to rule on:** a measurement target added later that matches none of the check's rules is caught by no check,
-  since what is a measurement target is a matter of meaning no rule can read whole; the document's known limits say so.
+  finds (D29), so the document dropping any of them fails the check, and its test covers that case. Every Makefile target the
+  check's rules do not place is recorded as ruled out, with its reason, in a list the check reads (D29); a target in neither set,
+  one added later among them, fails the check, with a message saying where to record it, so a target added later is judged
+  when it is added, not remembered. **Known limit** (spec-fidelity, round 2 of amendment 4): a target wrongly recorded as ruled
+  out is caught by no check, since whether it reports a figure is a judgment no check can make; the document's known limits
+  say so.
 
 - **FR-035 Pointers to it.** The GM: "these measurements are a core part of our process reviewer, so shouldn't the process
   reviewer need a high-level description of these metrics and how they are gathered and what we use them for". The shape:
@@ -491,8 +494,9 @@ self-assessment run's bundles and agents.
 - **SC-026** (FR-034): the drift check fails when the document lacks a measurement make target the Makefile has, or a module
   directly under `rust/gate/crates/measure/src/measure/`, and passes when it names them all; every measurement target the plan's
   stated search found at drafting (D29), `review-cost`, `reviewer-calibration`, `agent-census` and `review-census` among them,
-  is one the check requires; its test pins a missing target of each of the check's rules, a missing module, and a document
-  lacking `make review-census` failing; the document's known limits state FR-034's exception.
+  is one the check requires; every other Makefile target is in the check's ruled-out list with a reason; its test pins a
+  missing target of each of the check's rules, a missing module, a document lacking `make review-census`, and a new target
+  neither placed by the rules nor recorded as ruled out failing; the document's known limits state FR-034's known limit.
 
 - **SC-027** (FR-035): the root `CLAUDE.md` index and `docs/process-idents.md` name `docs/measurement.md`; a self-assessment
   run's measurer and assessor bundles carry its path, and the `process-measurer` and `process-assessor` agents' files name it.
@@ -512,3 +516,4 @@ self-assessment run's bundles and agents.
 - 2026-12-07, round 3: FAITHFUL.
 - 2026-12-07, round 1 (amendment 3, on 78a84b8636): FAITHFUL.
 - 2026-12-07, round 1 (amendment 4, on d0f9d01afa): CHANGES REQUIRED, 4 items (check requires every known target; stated search adds review-census; task appends ledger row; quote ONE canonical document), applied.
+- 2026-12-07, round 2 (amendment 4, on b94db3372c): CHANGES REQUIRED, 1 item (unplaced targets recorded ruled out), applied.
