@@ -633,6 +633,28 @@ fn unmet_waits(
     Some(format!("waits=lane:{id}: the lane's log names no such batch or repair (make lane lists them) - name a batch (lane-<n>) or a repair (r<n>) whose batch must land first"))
 }
 
+/// Why `make queue-add` refuses `entry` as a second line of one already open (477 T64): an entry of the same tasks and kind, neither
+/// landed nor built, named with its state and line. Another kind of the same task (a closing half after its build half) and a line
+/// after a built one (a task that needs another builder) are no duplicate. A queue that does not parse is read as no queue here.
+fn already_open(p: &Pool, dir: &Path, at: &str, entry: &queue::Entry) -> Option<String> {
+    let board = queue::board(&p.clone, &p.common, dir, &builder_pool::read(&p.common)).ok()?;
+    let mut want = entry.tasks.clone();
+    want.sort();
+    let (e, s) = board.entries.iter().zip(&board.states).find(|(e, s)| {
+        let mut tasks = e.tasks.clone();
+        tasks.sort();
+        tasks == want && e.kind == entry.kind && !matches!(s, State::Landed | State::Built(_))
+    })?;
+    Some(format!(
+        "{} {} is already queued, {}, at {at} line {}: {}; mend that line in queue.txt by hand, or add another once it is built",
+        entry.name(),
+        entry.kind,
+        word(s),
+        e.line,
+        e.text()
+    ))
+}
+
 /// `make queue-add`: one entry appended to the feature's queue.
 fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
@@ -692,6 +714,9 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     if let Some(why) = unmet_waits(p, &dir, &key, &at, &entry, &boxed) {
         return no(why);
     }
+    if let Some(why) = already_open(p, &dir, &at, &entry) {
+        return no(why);
+    }
     let path = dir.join(queue::FILE);
     let mut text = std::fs::read_to_string(&path).unwrap_or_else(|_| HEADER.to_owned());
     if !text.ends_with('\n') {
@@ -712,7 +737,11 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
             .find(|l| format!("{} ", l.trim_start()).starts_with(&named))
             .map(str::to_owned)
     };
-    let flag = flag(&entry, &key, &line_of, &known(p), "  ");
+    let mut flag = flag(&entry, &key, &line_of, &known(p), "  ");
+    // 477 T64: a FLAG was read as a refusal and the command run again, the line written twice - so say it is written first
+    if !flag.is_empty() {
+        flag.insert_str(0, &format!("  written - the FLAG below is a notice, not a refusal: mend line {} in queue.txt as it says, never by a second make queue-add\n", entry.line));
+    }
     match std::fs::write(&path, &text) {
         Ok(()) => reply(
             format!(

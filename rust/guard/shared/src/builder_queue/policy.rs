@@ -657,19 +657,25 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
                     .any(|t| t.feature == key && t.tasks.contains(id))
                 || g.uncarried.contains(&format!("{key}-{id}"));
             // GUARD_EDIT_OK: feature 470 T68 - an open task dropped here is said, with why
+            // GUARD_EDIT_OK: feature 477 T63 - a feature not put forward said by the one condition that holds it back
             let why = if quiet {
                 None
             } else if !(forward(&key) || classed(&format!("{key} {id}"))) {
-                Some("its feature is not put forward (not open and FAITHFUL, or set down), only its class work offered")
+                // a ready feature the walk did not put forward is one set down since its last start (`open_unqueued`'s other test)
+                let held = super::unqueued::held_back(&g.reads.spec(&dir, "spec.md"))
+                    .unwrap_or_else(|| "set down since its last start".to_owned());
+                Some(format!(
+                    "its feature is not put forward ({held}), only its class work offered"
+                ))
             } else if blocked(id, title) {
-                Some("a ruling, a parked stage or a wait holds it")
+                Some("a ruling, a parked stage or a wait holds it".to_owned())
             } else {
                 None
             };
-            if let Some(why) = why {
+            if let Some(why) = why.clone() {
                 passed.push(Passed {
                     name: format!("{key} {id}"),
-                    why: why.to_owned(),
+                    why,
                 });
             }
             if quiet || why.is_some() {

@@ -309,6 +309,32 @@ fn an_entry_is_appended_as_one_line_or_refused() {
         .starts_with("queue-add: specs/9001-x/queue.txt: "));
 }
 
+/// 477 T64: `make queue-add` refuses a second line of an entry already open in the queue (its tasks and kind, not landed or built),
+/// naming the line; another kind of the same task (a closing half after its build half) is still appended. WHY: 479 T18 run twice
+/// on 2026-12-07 left `T18 fix ... waits=T17` twice in its queue.txt.
+#[test]
+fn a_second_line_of_an_entry_already_open_is_refused_naming_its_line() {
+    let (_dir, root) = layout_world("queue-add-twice");
+    let at = root.join("specs/9001-x/queue.txt");
+    let first = ask("queue-add", &["T01", "9001", "fix"], &root);
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    let before = std::fs::read_to_string(&at).unwrap();
+    let again = ask(
+        "queue-add",
+        &["T01", "9001", "fix", "", "", "", "docs/g.md"],
+        &root,
+    );
+    assert_eq!(again.code, 2, "{}", again.stdout);
+    assert!(again.stderr.starts_with("queue-add: refused - T01 fix is already queued, READY, at specs/9001-x/queue.txt line 6: T01 fix crates=- files=-; mend that line in queue.txt by hand, or add another once it is built\n"), "{}", again.stderr);
+    assert_eq!(std::fs::read_to_string(&at).unwrap(), before);
+    // the same task's other kind is a line of its own, and its own second line is refused in turn, waiting as it is
+    let half = ask("queue-add", &["T01", "9001", "closing-half"], &root);
+    assert_eq!(half.code, 0, "{}", half.stderr);
+    let twice = ask("queue-add", &["T01", "9001", "closing-half"], &root);
+    assert_eq!(twice.code, 2);
+    assert!(twice.stderr.contains("T01 closing-half is already queued, waiting on T01's earlier entry, line 6, at specs/9001-x/queue.txt line 7: "), "{}", twice.stderr);
+}
+
 /// The started feature 9001 with an open `[perf]` task T06 on top of [`queued`]'s fixture.
 fn with_perf(tag: &str, queue: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, Env) {
     let (dir, root, e, _tree) = queued(tag);
@@ -590,19 +616,27 @@ fn a_fix_entry_whose_task_line_names_a_mechanism_is_flagged_with_the_build_half_
 #[test]
 fn queue_add_flags_a_fix_entry_whose_task_line_names_a_mechanism() {
     let (_dir, root) = mechanisms("queue-add-flag");
+    // 477 T64: T10's and T02's own lines retyped, so the fix lines added below are no second line of an open entry
+    put(
+        &root,
+        "specs/9001-x/queue.txt",
+        "T02 measurement measures=1 files=docs/e.md\nT10 build-half files=docs/c.md\nT11 measurement measures=1 files=-\nT02,T10 fix files=docs/f.md\nT12 fix files=docs/d.md\nT09 fix files=-\n",
+    );
     let said = ask(
         "queue-add",
         &["T10", "9001", "fix", "", "", "", "docs/g.md"],
         &root,
     );
     assert_eq!(said.code, 0);
-    let want = "queue-add: specs/9001-x/queue.txt line 7: T10 fix crates=- files=docs/g.md\n  FLAG: T10 is typed fix but names a new mechanism (\"a new guard\"), which KIND=fix refuses. Retype its line in queue.txt build-half and add a closing-half line after it, then\n    make builder-brief T=T10 F=9001 KIND=build-half ENTRY=3\n";
+    // 477 T64: the line written is said before the FLAG, so the FLAG is never read as a refusal and the command run again
+    let want = "queue-add: specs/9001-x/queue.txt line 7: T10 fix crates=- files=docs/g.md\n  written - the FLAG below is a notice, not a refusal: mend line 7 in queue.txt as it says, never by a second make queue-add\n  FLAG: T10 is typed fix but names a new mechanism (\"a new guard\"), which KIND=fix refuses. Retype its line in queue.txt build-half and add a closing-half line after it, then\n    make builder-brief T=T10 F=9001 KIND=build-half ENTRY=3\n";
     assert!(said.stdout.starts_with(want), "{}", said.stdout);
     let plain = ask(
         "queue-add",
         &["T02", "9001", "fix", "", "", "", "docs/h.md"],
         &root,
     );
+    assert_eq!(plain.code, 0, "{}", plain.stderr);
     assert!(!plain.stdout.contains("FLAG"), "{}", plain.stdout);
 }
 

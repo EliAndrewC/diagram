@@ -24,25 +24,44 @@ const NOT_OPEN: [&str; 5] = ["done", "superseded", "withdrawn", "deferred", "dra
 /// Is the spec text `spec` open and its last verdict FAITHFUL?
 #[must_use]
 pub fn ready(spec: &str) -> bool {
-    let status = spec
+    held_back(spec).is_none()
+}
+
+// GUARD_EDIT_OK: feature 477 T63 - the one condition that holds a feature back named, where one reason named three
+/// Why the spec text `spec` is not [`ready`], the one condition that holds (477 T63: `make builder-next` said "not open and FAITHFUL,
+/// or set down" for 479, whose verdict was FAITHFUL and whose Status opened Draft): its Status word, no Status line, or its last
+/// verdict; `None` where it is ready.
+#[must_use]
+pub fn held_back(spec: &str) -> Option<String> {
+    let Some(status) = spec
         .lines()
         .find_map(|l| l.trim().strip_prefix("**Status**:"))
-        .map(|s| s.trim().to_lowercase());
-    let Some(status) = status else {
-        return false;
+        .map(str::trim)
+    else {
+        return Some("its spec has no Status line".to_owned());
     };
-    if NOT_OPEN.iter().any(|w| status.starts_with(w)) {
-        return false;
+    let lower = status.to_lowercase();
+    if let Some(w) = NOT_OPEN.iter().find(|w| lower.starts_with(*w)) {
+        return Some(format!(
+            "its spec's Status is {}, not open",
+            status.get(..w.len()).unwrap_or(w)
+        ));
     }
     let history = spec
         .split_once("## Review history")
         .map_or("", |(_, rest)| rest);
     let history = history.split("\n## ").next().unwrap_or("");
-    history
+    match history
         .lines()
         .filter(|l| l.contains("FAITHFUL") || l.contains("CHANGES REQUIRED"))
         .next_back()
-        .is_some_and(|l| !l.contains("CHANGES REQUIRED"))
+    {
+        None => Some("its spec's Review history holds no verdict, so none FAITHFUL".to_owned()),
+        Some(l) if l.contains("CHANGES REQUIRED") => {
+            Some("its spec's last verdict is CHANGES REQUIRED, not FAITHFUL".to_owned())
+        }
+        Some(_) => None,
+    }
 }
 
 /// Does the feature directory `dir` hold a `queue.txt` of another form than the builders' (a page session's), which walks it out?

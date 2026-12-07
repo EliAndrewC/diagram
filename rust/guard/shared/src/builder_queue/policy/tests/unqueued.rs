@@ -144,13 +144,56 @@ fn an_open_task_the_walk_drops_is_said_with_why() {
         &clone.join("specs/9121-draft/queue.txt"),
         "T1 fix crates=- files=-\n",
     );
+    let changes = FAITHFUL.replace("round 2: FAITHFUL.", "round 2: CHANGES REQUIRED, 1 item.");
+    feature(&clone, "9122-changes", "Open", &changes);
+    feature(
+        &clone,
+        "9123-none",
+        "Open",
+        "## Review history\n\n- not yet reviewed\n",
+    );
+    feature(&clone, "9124-nostatus", "", FAITHFUL);
+    let spec = clone.join("specs/9124-nostatus/spec.md");
+    put(
+        &spec,
+        &std::fs::read_to_string(&spec)
+            .unwrap()
+            .replace("**Status**: ", ""),
+    );
+    for name in ["9122-changes", "9123-none", "9124-nostatus"] {
+        put(
+            &clone.join(format!("specs/{name}/queue.txt")),
+            "T1 fix crates=- files=-\n",
+        );
+    }
     let r = ranked(&clone, "");
     assert_eq!(of_key(&r, "9121"), ["9121 T2"]);
     let of = |n: &str| r.passed.iter().find(|p| p.name == n).map(|p| p.why.clone());
     assert_eq!(
         of("9121 T3").as_deref(),
-        Some("its feature is not put forward (not open and FAITHFUL, or set down), only its class work offered")
+        Some("its feature is not put forward (its spec's Status is Draft, not open), only its class work offered")
     );
+    // 477 T63: the one condition that holds is named - 479 T14 and T17 on 2026-12-07 read as FAITHFUL and queued, their Status Draft
+    for (name, what) in [
+        (
+            "9122-changes",
+            "its spec's last verdict is CHANGES REQUIRED, not FAITHFUL",
+        ),
+        (
+            "9123-none",
+            "its spec's Review history holds no verdict, so none FAITHFUL",
+        ),
+        ("9124-nostatus", "its spec has no Status line"),
+    ] {
+        let id = &name[..4];
+        assert_eq!(
+            of(&format!("{id} T3")).as_deref(),
+            Some(
+                format!("its feature is not put forward ({what}), only its class work offered")
+                    .as_str()
+            )
+        );
+    }
     assert!(of("9121 T2").is_none(), "{:?}", r.passed);
     let p = |n: &str, why: &str| Passed {
         name: n.to_owned(),
