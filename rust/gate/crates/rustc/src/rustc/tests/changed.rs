@@ -267,3 +267,54 @@ fn a_file_a_crate_compiles_in_is_its_own() {
     let picked = ": 1 of 2 crate(s) whose own files changed since its merge base - rust/a;";
     assert!(done.stdout.contains(picked), "{}", done.stdout);
 }
+
+#[test]
+fn a_crate_s_claude_md_is_no_input_of_its_own_unless_compiled_in_or_declared_read() {
+    let (root, world) = based("notes");
+    let whole = world.map(|w| World { own: None, ..w });
+    assert_eq!(answer(&whole, "test", &[], false).code, 0);
+    // a crate's notes on its code (477 T110: one CLAUDE.md per crate) move: its kept green stands (477 T117)
+    std::fs::write(root.join("rust/a/CLAUDE.md"), "# a\n").unwrap();
+    let before = calls(&whole).len();
+    assert_eq!(answer(&whole, "test", &[], false).code, 0);
+    assert!(!asked(&whole, before), "{:?}", &calls(&whole)[before..]);
+    // and a `--own` run picks no crate for them
+    let world = whole.map(|w| World {
+        own: Some("base".to_owned()),
+        ..w
+    });
+    let done = answer(&world, "test", &[], false);
+    assert!(done.stdout.contains(": 0 of 2 crate(s)"), "{}", done.stdout);
+    // compiled in, they are the crate's own again: picked, and its kept green moves
+    std::fs::write(
+        root.join("rust/a/src/lib.rs"),
+        "const N: &str = include_str!(\"../CLAUDE.md\");\n",
+    )
+    .unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "a compiles in its notes"]);
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    git(&root, &["branch", "-f", "base"]);
+    std::fs::write(root.join("rust/a/CLAUDE.md"), "# a moved\n").unwrap();
+    let before = calls(&world).len();
+    let done = answer(&world, "test", &[], false);
+    assert!(
+        done.stdout
+            .contains(": 1 of 2 crate(s) whose own files changed since its merge base - rust/a;"),
+        "{}",
+        done.stdout
+    );
+    assert!(asked(&world, before), "{:?}", &calls(&world)[before..]);
+    // under a declared read, they pick the crate that reads them
+    std::fs::create_dir_all(root.join("scripts/n")).unwrap();
+    std::fs::write(root.join("scripts/n/CLAUDE.md"), "# n\n").unwrap();
+    let done = answer(&world, "test", &[], false);
+    assert!(done.stdout.contains(": 2 of 2 crate(s)"), "{}", done.stdout);
+}
+
+/// Was crate `a`'s test build asked since `from` calls: did its kept key move?
+fn asked(world: &World, from: usize) -> bool {
+    calls(world)[from..]
+        .iter()
+        .any(|c| c.starts_with("test --no-run") && c.ends_with("/rust/a/Cargo.toml"))
+}

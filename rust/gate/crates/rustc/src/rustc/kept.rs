@@ -686,7 +686,7 @@ fn inputs<'a>(
     };
     ids.iter()
         .filter(|(path, _)| {
-            owner(path).is_some_and(|o| mine.contains(o))
+            (owner(path).is_some_and(|o| mine.contains(o)) && !super::changed::notes(path))
                 || WORKSPACE.contains(&path.as_str())
                 || (reads == Reads::Own && RUSTFMT.contains(&path.as_str()))
                 || (declared.iter().any(|d| under(path, d))

@@ -83,6 +83,16 @@ pub(super) fn delta(root: &Path, cmd: &str, rev: &str) -> Result<BTreeSet<String
     Ok(files)
 }
 
+/// Is `path` a directory's `CLAUDE.md`, a session's notes on the code beside it: never a crate's own input, so neither a kept key
+/// (`kept::inputs`) nor a `--own` pick reads it, but where it is compiled in or under a declared read (477 T117, as core's `runs_in`
+/// since 477 T110). WHY: T110 gave each gate crate its own CLAUDE.md, so a row edit moved that crate's keys: `lane`'s tests, their
+/// green standing in 0.8 s, ran again in 60.0 s on one appended line; and 245 of the 264 commits that edited `rust/gate/CLAUDE.md`
+/// (2026-11-20 to T110) touched no other file of the gate crate (`dev/measurements/2026-12-07/477-t117-claude-md-keys/record.md`).
+/// No test of a crate reads its own CLAUDE.md: `checks`' tree-wide tests do, and declare `.`.
+pub(super) fn notes(path: &str) -> bool {
+    path == "CLAUDE.md" || path.ends_with("/CLAUDE.md")
+}
+
 /// Do `files` hold one of the crate's own inputs (this module's head) for `cmd`: a lint's leave out the declared reads?
 pub(super) fn owns(
     kept: &Kept,
@@ -111,7 +121,7 @@ pub(super) fn owns(
         .flat_map(|(_, inc)| inc.iter().map(String::as_str))
         .collect();
     files.iter().any(|p| {
-        is_mine(p)
+        (is_mine(p) && !notes(p))
             || WORKSPACE.contains(&p.as_str())
             || compiled_in.contains(p.as_str())
             || (declared.iter().any(|d| under(p, d)) && !RECORDS.iter().any(|r| p.starts_with(r)))

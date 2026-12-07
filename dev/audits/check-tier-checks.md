@@ -61,3 +61,9 @@ where no crate changed, p90 23.8 s) - blocking minutes, since every promotion th
 8 reported reds, and each one's batch was mended by validation's lint fix-up anyway (7 batches), nothing ever acting on the
 report. Validation's landing gate still lints every batch and its fix-up mends it, so nothing is lost. What would reopen it: a
 consumer of an early lint report that saves validation's fix-up rounds, measured.
+
+**A CRATE'S OWN CLAUDE.md IS NO INPUT OF IT (2026-12-07, 477 T117):** since 477 T110 gave each gate crate its own CLAUDE.md, a row
+edit moved that crate's kept keys and `make rust-changed` picked it - `lane`'s tests ran again in 60.0 s (0.8 s standing) on one
+appended line, and 245 of the 264 commits that edited `rust/gate/CLAUDE.md` before the split touched no other file of the gate crate.
+No test reads a crate's own CLAUDE.md (`checks`' tree-wide ones declare `.`), so `rustc`'s `changed::notes` leaves it out of both
+but where compiled in or declared read (`dev/measurements/2026-12-07/477-t117-claude-md-keys/record.md`).
