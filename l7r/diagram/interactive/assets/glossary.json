@@ -16586,7 +16586,7 @@
   ]
  },
  "shu": {
-  "def": "The smallest unit of the Edo gold coinage: 4 shu made 1 bu and 16 shu made 1 ryo.",
+  "def": "The smallest unit of the Edo gold coinage: 4 shu made 1 bu and 16 shu made 1 ryo. Written after bu in a rate, where bu is a tenth, it is a hundredth, as in one bu five shu (15%).",
   "variants": [
    "shu"
   ]
@@ -20274,6 +20274,66 @@
    "clearances",
    "clearing",
    "cleared"
+  ]
+ },
+ "China Merchants": {
+  "def": "The China Merchants' Steam Navigation Company, a Chinese steamship line that by 1902 carried the Jiangsu and Zhejiang tribute grain to Tianjin by sea.",
+  "variants": [
+   "China Merchants",
+   "China Merchants'"
+  ]
+ },
+ "sanbuxiang": {
+  "def": "A kind of seagoing Chinese ship. Some tens of them were hired beside a thousand sand junks to carry the tribute grain by sea in 1826.",
+  "variants": [
+   "sanbuxiang"
+  ]
+ },
+ "Min-Zhe": {
+  "def": "Fujian (Min) and Zhejiang (Zhe) provinces together, which were under one governor-general in the Qing.",
+  "variants": [
+   "Min-Zhe"
+  ]
+ },
+ "secondary river": {
+  "def": "In a historian's table of late-1600s Chinese freight costs, a smaller navigable river, as against a main river. Carriage on it cost a little more: about 0.8 grams of silver against 0.6 for 100 kg carried 100 km.",
+  "variants": [
+   "secondary river",
+   "secondary rivers"
+  ]
+ },
+ "Kii": {
+  "def": "an Edo-period province on the peninsula south of Osaka, whose Kumano coast lay on the sea route from Osaka to Edo",
+  "variants": [
+   "Kii",
+   "Kii province"
+  ]
+ },
+ "Totomi": {
+  "def": "an Edo-period province on the Pacific coast east of Ise, along the sea route from Osaka to Edo",
+  "variants": [
+   "Totomi",
+   "Totomi province"
+  ]
+ },
+ "Arita mandarins": {
+  "def": "mandarin oranges grown along the Arita River in Kii, shipped by sea to Edo",
+  "variants": [
+   "Arita mandarins",
+   "Arita mandarin"
+  ]
+ },
+ "tea-rice": {
+  "def": "Rice a ship paid out as small charges at the ports where it called on a voyage, counted among the voyage's costs.",
+  "variants": [
+   "tea-rice"
+  ]
+ },
+ "four-to bale": {
+  "def": "A straw bale holding four to of rice - 0.4 koku, about 60 kg - the to being a tenth of a koku; a horse carried two.",
+  "variants": [
+   "four-to bale",
+   "four-to bales"
   ]
  }
 }
