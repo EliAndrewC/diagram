@@ -25,7 +25,9 @@ which FR-018 to FR-020 carry; and its section "Amendment 2: how a self-assessmen
 checklists, measurement and arbitration, verbatim, the session's answers to them (summarized), and his approval of both amendments,
 which FR-021 to FR-028 carry; and his next message there, on the seeded-flaw calibration test and starting the work, verbatim, with
 the session's record of it, which FR-029 and FR-016 carry; and its section "Amendment 3: build the seeded-flaw test now
-(2026-12-07)", his message on T14, verbatim, with the session's reading of it (summarized), which FR-029 and SC-022 now carry.
+(2026-12-07)", his message on T14, verbatim, with the session's reading of it (summarized), which FR-029 and SC-022 now carry;
+and its section "Amendment 4: one measurement document (2026-12-07)", his four messages on how the measurements are documented,
+verbatim, and the shape the session proposed between them (summarized), which he approved, which FR-030 to FR-038 carry.
 
 ## Why
 
@@ -291,6 +293,77 @@ reviewer's criterion.
   re-measure trigger (FR-011) is the first case that arises. The session's choice, not his: until that case, each meta-ident
   declares its enforcement and its self-assessment (FR-018, FR-019) as `none: <why>`, its why that it has no procedure yet.
 
+### The measurement document (amendment 4)
+
+Amendment 4 has two voices of its own: **his words**, four messages of 2026-12-07 (`request.md`, "Amendment 4"), the first
+three questions, which give the why below, the fourth his approval; and **the shape**, the session's proposal between them (one
+document, its nine sections, the reference table, the drift check, the pointers and the verification), approved by him as a whole:
+"sounds good, please do that". A requirement resting on the shape alone is marked so; its particulars are the plan's.
+
+The why, in his words: whether "our metric gathering conventions and implementations" are documented well enough that a Claude
+at his work, where "We don't use speckit", could build "the equivalent of a task time breakdown, but at the level of merge
+requests"; whether "we document not only our task time breakdown but our general sensibility as well", "like the difference
+between blocking and non-blocking time (since some things run in parallel)", and "also stuff like counting turns, counting
+tokens, counting tool call invocation counts as well as invocation time"; and, in his third message, "if it's scattered, then
+isn't that bad for us as well? ... what about future sessions where we need to interact with this?"
+
+- **FR-030 One measurement document.** The shape: ONE canonical document, `docs/measurement.md`, opening "Load this file when:
+  you measure something, read a measurement, or judge the process". It is where a session, the process reviewer's parts (FR-035)
+  and a reader from outside the project learn how the project measures, in one place, against his "if it's scattered". The root
+  `CLAUDE.md` index names it (FR-035).
+
+- **FR-031 What it holds.** The shape's nine sections, in its order: why we measure, in the GM's words; the units (an actor, a
+  turn, a tool call with its count and its duration, a make run and its timed phases, tokens fresh, cached, cache-written and
+  output); minutes versus blocking minutes, with the GM's ruling of `docs/process-decisions.md`, "What counts as blocking time",
+  quoted verbatim; categories; how the data is captured; the reports, one line each on the question each answers; what the
+  measurements are used for; known limits; porting to another workflow (FR-033). Between them they answer his questions above:
+  the task time breakdown, blocking against non-blocking time, turns, tokens, tool call counts and their duration, "how they are
+  gathered and what we use them for". Three of the shape's particulars do not match the tree, measured by the drafter on
+  2026-12-07 at c7c539c5b5, and the document follows the tree (the plan, D28): the GM's words on token cost are in
+  `dev/process/reviewer-notes.md`, his fifth message (2026-11-27), the shape's `specs/449-rust-codebase/port-talk-gm-goal.md`
+  being a pointer since T01; there is no make target `turn-time` (`grep -c '^turn-time:' Makefile` gives 0), only the gate's
+  subcommand `measure turn-time`; and no source of the GM's words "measure before concluding 'can't'" was found, so the document
+  quotes one only if its writer finds it, and otherwise states the rule in the project's words, attributing nothing to him.
+
+- **FR-032 Where to look for the reference implementations.** The GM: "I would also like the work Claude to be able to easily
+  know where to look to see our reference implementations of these concepts." The shape: a table in the document, one row a
+  concept, naming the module that implements it (its path) and the test that pins it.
+
+- **FR-033 Porting, in the same file.** The GM: "We don't use speckit at work, but we still want the equivalent of a task time
+  breakdown, but at the level of merge requests." The shape: a section of the same document saying what each concept becomes in
+  another workflow (a task a merge request, a landing a merge, a `Blocks:` clue a dependency between merge requests) and the
+  least capture to start with. It describes; it builds nothing outside this repository (Out of scope).
+
+- **FR-034 A drift check, as tooling.** The shape: every measurement make target and every module directly under
+  `rust/gate/crates/measure/src/measure/` is named in the document, enforced by a check with a test, "never by remembering". Which
+  targets count as measurement targets is the plan's, read mechanically from the Makefile (D29). **Named exception, for
+  spec-fidelity to rule on:** a measurement target whose recipe runs neither the gate's `measure` subcommand nor a script under
+  `scripts/measure/` (at c7c539c5b5, `review-cost`, `reviewer-calibration` and `agent-census`) is not found by the check; the
+  document names those three because the shape does, and a new target of that kind is caught by no check (the document's known
+  limits say so).
+
+- **FR-035 Pointers to it.** The GM: "these measurements are a core part of our process reviewer, so shouldn't the process
+  reviewer need a high-level description of these metrics and how they are gathered and what we use them for". The shape:
+  pointers from the root `CLAUDE.md` index, from `docs/process-idents.md`, and "from the process reviewer's bundle and criteria,
+  so the reviewer judges MEASURED values knowing how they were measured". The process reviewer itself is not built, and stays out
+  of scope (Out of scope); the session's reading is that what stands for it in this feature, where measured values are judged,
+  is a self-assessment run (FR-026): the measurer's and the assessor's bundles carry the document's path, and the
+  `process-measurer` and `process-assessor` agents' instructions name it as how a figure was measured. The reviewer, once built,
+  is held to the same by the ledger item of FR-036.
+
+- **FR-036 His third message is a ledger item.** His third message records a concern for the process reviewer, so by the
+  plan's rule for passages outside the notes (D2, with D25's row from amendment 2 the precedent) it is an item of the coverage
+  ledger (FR-001), entering `UNCOVERED` (FR-006). His first, second and fourth messages name no concern for the reviewer and are
+  no items.
+
+- **FR-037 Its author is not its reviewer.** The shape: "an independent check reads every factual claim against the code",
+  planned as a task with its own agent dispatch, a Sonnet reading, or an existing check type if one fits. Every factual claim of
+  the document (a path, a make target, a field, a default, a test name, a behavior) gets a verdict from a reader that did not write
+  it, recorded, and each claim found wrong is fixed in the document before that task is done. Which reader is the plan's (D31).
+
+- **FR-038 When these are built.** The order of FR-017 places phases 1 to 3; amendment 4's tasks belong to none of them, and
+  each waits only on what it reads (the plan's waits, D24), built as the pool frees under FR-016.
+
 ### Scheduling
 
 - **FR-016 Plan and tasks now; each task built as the builder pool frees.** The GM, 2026-12-07: "please proceed with your 'How
@@ -318,6 +391,11 @@ research record or its claims: the claims machinery's code is reused, its record
 Running the seeded-flaw calibration test on a schedule, or making use of what it records (FR-029): the GM, "even if we're not
 actively making use of it right away", read by the session as nothing having to run it on a schedule yet. Building and testing
 it is not out of scope (FR-029).
+Building any measurement in another repository, his work's included: FR-033's section describes the port, and he asked for the
+description ("point my work Claude at this repo"), not the port. Changing a measurement, a report or a definition to fit the
+measurement document: it describes the measurement as built (FR-031), and a defect found while checking it (FR-037) is filed as a
+task of its own. The process reviewer itself stays out of scope though FR-035 names it: its pointer goes, for now, into the
+self-assessment run's bundles and agents.
 
 ## Success criteria
 
@@ -397,6 +475,31 @@ it is not out of scope (FR-029).
   the assessor's verdict recorded as having found the flaw or not, and nothing the assessor is given says which item holds it;
   nothing to run it on a schedule is required of this feature (the session's reading, FR-029). Once the coverage ledger exists, it holds an item for the test, UNCOVERED or COVERED BY an ident,
   never absent.
+
+- **SC-023** (FR-030, FR-031): `docs/measurement.md` exists, its first line after the title the "Load this file when:" line of
+  FR-030, its nine sections in FR-031's order; the blocking-time section quotes the GM's ruling as `docs/process-decisions.md`
+  records it, word for word; no words are attributed to the GM that no file of the repository records as his.
+
+- **SC-024** (FR-032): the document's reference table has, for each concept of its units, blocking time, categories and capture
+  sections, a row naming a module path that exists and a test that exists in that module.
+
+- **SC-025** (FR-033): the porting section maps a task, a landing and a `Blocks:` clue to their merge-request counterparts and
+  names the least capture to start with; no file outside this repository is written.
+
+- **SC-026** (FR-034): the drift check fails when the document lacks a measurement make target the Makefile has, or a module
+  directly under `rust/gate/crates/measure/src/measure/`, and passes when it names them all; its test pins both failures; the
+  three targets of FR-034's exception are named in the document and in its known limits.
+
+- **SC-027** (FR-035): the root `CLAUDE.md` index and `docs/process-idents.md` name `docs/measurement.md`; a self-assessment
+  run's measurer and assessor bundles carry its path, and the `process-measurer` and `process-assessor` agents' files name it.
+
+- **SC-028** (FR-036): the coverage ledger holds one row for his third message of amendment 4, its source `request.md`, and the
+  completeness check passes with it.
+
+- **SC-029** (FR-037): a recorded verdict exists for every factual claim of the document, from a reader that is not its author;
+  every claim found wrong is fixed in the document, and checked again, before the verification task is ticked.
+
+- **SC-030** (FR-038): each amendment 4 task's queue line waits only on the tasks it reads, as the plan's waits name them.
 
 ## Review history
 

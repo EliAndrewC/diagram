@@ -2,9 +2,9 @@
 
 Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
 
-**Input**: `request.md` (the GM's words of 2026-12-06 and 2026-12-07, and amendments 1 to 3); `spec.md` (FAITHFUL, round 3); `plan.md`, whose decisions D1 to D27 and task sections these tasks build.
+**Input**: `request.md` (the GM's words of 2026-12-06 and 2026-12-07, and amendments 1 to 4); `spec.md` (FAITHFUL, round 3, and amendments since); `plan.md`, whose decisions D1 to D31 and task sections these tasks build.
 
-**The order** (spec FR-017, SC-010; plan D24): T01 moves the notes and T16 fixes the source-block guard, then phase 1 (T02 to T04), then phase 2 (T05 to T11, and T15), then phase 3 (T12), which waits on phase 2's checker (T05, T06) alone (SC-010), and the calibration ident (T13). Each task's queue line carries its `waits=` from plan D24. T14, the seeded-flaw calibration test, is built in this feature after T09 and T10 (FR-029, the GM's amendment 3) and run by hand, on no schedule (plan D25); its queue line is the session's to add.
+**The order** (spec FR-017, SC-010; plan D24): T01 moves the notes and T16 fixes the source-block guard, then phase 1 (T02 to T04), then phase 2 (T05 to T11, and T15), then phase 3 (T12), which waits on phase 2's checker (T05, T06) alone (SC-010), and the calibration ident (T13). Each task's queue line carries its `waits=` from plan D24. T14, the seeded-flaw calibration test, is built in this feature after T09 and T10 (FR-029, the GM's amendment 3) and run by hand, on no schedule (plan D25); its queue line is the session's to add. Amendment 4's tasks (spec FR-038, plan D28 to D31) belong to no phase: T32, the measurement document, waits on nothing; T33 on T32; T34 on T32 and T33; T35 on T32, T09 and T10; their queue lines are the session's to add.
 
 Every task is tooling, so every task is `research: rendering`. A task whose files include a HELD file (`rust/guard/src/**` and `rust/guard/shared/src/**` but their tests, `scripts/hooks/*.sh`, the root `Makefile`; `guard_file_hooks.rs`'s `named`) says so; its builder runs `make guard-edit FILE=<file> WHY="<reason>"` for each before the first edit. Every task writes prose or code: American spellings, hyphens only.
 
@@ -70,5 +70,7 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T33 l7r-gate check measurement-doc: every measurement make target (its recipe runs the gate's measure subcommand or a script under scripts/measure/) and every module directly under rust/gate/crates/measure/src/measure/ named in docs/measurement.md, a test pinning a missing target and a missing module - after T32 (plan D29)
       research: rendering
-- [ ] T34 pointers to docs/measurement.md: the root CLAUDE.md Key paths index, docs/process-idents.md (MEASURED and a self-assessment run), make self-assessment-bundle's measurer and assessor bundles carrying its path, and the process-measurer and process-assessor agents naming it as how a figure was measured - after T32, T09 and T10 (plan D30)
+- [ ] T34 the measurement document's facts checked by a reader that did not write it: a measure-reader (Sonnet) dispatch per section reads each factual claim of docs/measurement.md against the code, HOLDS, WRONG or CANNOT-TELL with file and line, recorded in dev/audits/measurement-doc.md; each WRONG fixed in the document and read again before the tick - after T32 and T33 (plan D31)
+      research: rendering
+- [ ] T35 pointers to docs/measurement.md: the root CLAUDE.md Key paths index, docs/process-idents.md (MEASURED and a self-assessment run), make self-assessment-bundle's measurer and assessor bundles carrying its path, and the process-measurer and process-assessor agents naming it as how a figure was measured - after T32, T09 and T10 (plan D30)
       research: rendering
