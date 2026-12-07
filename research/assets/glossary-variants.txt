@@ -1014,6 +1014,7 @@ double ninth	Double Ninth
 double-cropped	nimosaku
 double-layer eave	double-layer eave
 double-layer eaves	double-layer eave
+down-sake	down-sake
 doyo	doyo
 doyoboshi	nakaboshi
 dozo	kura
@@ -2626,6 +2627,7 @@ kori	kori
 koryo	cambered beam
 kosatsu	kosatsuba
 kosatsuba	kosatsuba
+kosen	kosen
 koshiate	koshiate-mori
 koshiate forest	koshiate-mori
 koshiate-mori	koshiate-mori
