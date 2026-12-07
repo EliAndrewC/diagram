@@ -25,6 +25,10 @@
       "kind": "check",
       "what": "rust/gate/crates/checks/src/checks/process_idents.rs (479 T05) - a refusing check of the process idents' directories and their citations (make quick, the push), with --owed listing what is owed a new measurement (make process-owed); each run recorded passed or refused"
     },
+    "check-measurement-doc": {
+      "kind": "check",
+      "what": "rust/gate/crates/checks/src/checks/measurement_doc.rs (479 T33) - a refusing check that docs/measurement.md names every measurement make target and module, and every other Makefile target is in dev/measurement-ruled-out.jsonl with its reason (make quick, the push); each run recorded passed or refused"
+    },
     "check-file-scale": {
       "kind": "check",
       "what": "rust/gate/crates/checks/src/checks/file_scale.rs - a refusing check; each run recorded passed or refused"

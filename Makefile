@@ -1461,6 +1461,7 @@ _quick:
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check gm-attributions .
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-coverage .
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents .
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check measurement-doc .
 	@printf '\n\033[1mquick: clean\033[0m - `make done` before pushing.\n'
 	@$(STATE) green-local quick
 

@@ -65,6 +65,8 @@ fn each_check_answers_by_name_and_its_run_is_recorded() {
     assert_eq!(cli(&owned(&["partial-citations", &tree]), &dir).code, 0);
     assert_eq!(cli(&owned(&["process-coverage", &tree]), &dir).code, 0);
     assert_eq!(cli(&owned(&["process-idents", &tree]), &dir).code, 0);
+    // an empty tree has no measurement document: nothing to check (check-1612)
+    assert_eq!(cli(&owned(&["measurement-doc", &tree]), &dir).code, 0);
     put(&dir, "reply.md", "- [x] An item.\n  evidence: e\n  origin: o\n  verdict: NEEDS-MEASUREMENT\n\n## What is wrong that no item covers?\n");
     assert_eq!(
         cli(
