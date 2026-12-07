@@ -16,6 +16,9 @@
 //! builder to`), so a note telling what this guard refuses passes while "prove 100% coverage: the gate refuses less" is held.
 //! 477 T97: the third-person form cuts only a sentence that names a refusal too; alone ("The GM asks the builder to run
 //! coverage") it is a genuine ask, judged whole.
+//! 477 T107: a clause the sentence opens after its refusal (`, so`, `, then`, ` - then`, `: therefore` ...) is judged too, so
+//! "The batch gate refuses anything under 100%, so prove 100% coverage." is held as it was before T94 (a GUESS of the forms a
+//! later clause takes); an ask that is the refusal's own object ("refuses a note that asks ... coverage") still passes.
 //!
 //! Not held: a batch gate's coverage repair - its block's `REPAIR` line names a coverage red, or its CHECKS line opens with
 //! `make crate-checks` (a fix-up's, which runs coverage). The escape: a notes line `COVERAGE_ASK_OK: <reason of two words or more>`
@@ -38,6 +41,11 @@ static TERM: LazyLock<Regex> = LazyLock::new(|| {
 });
 /// A refusal named (477 T94): where a sentence turns to telling what the guard refuses.
 static REFUSAL: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\brefus\w*"));
+/// A new clause opened after a refusal named (477 T107): a comma, colon or spaced dash, then `so`, `then`, `therefore`, `hence` or
+/// `thus` (`and` before it allowed) - the GUESS of how a note goes on from a told refusal to an ask of its own.
+static CLAUSE: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?i)(?:,|:|[ \t]-)[ \t]*(?:and[ \t]+)?(?:so|then|therefore|hence|thus)\b")
+});
 /// A note's ask to a builder told in the third person ("a note ... that asks the builder to run coverage", 477 T94): a cut only in a
 /// sentence that also names a refusal (477 T97), so "The GM asks the builder to run coverage" is still an ask.
 static THIRD: LazyLock<Regex> =
@@ -95,13 +103,21 @@ fn split(text: &str) -> (Vec<&str>, Vec<&str>) {
 }
 
 /// Does `sentence` ask for a coverage run? Where it names a refusal (`REFUSAL`), only its words before that or before a
-/// third-person ask to a builder (`THIRD`), whichever comes first, are read; with no refusal named, all of it.
+/// third-person ask to a builder (`THIRD`), whichever comes first, are read, and then the clause it opens after the refusal
+/// (`CLAUSE`, 477 T107), judged the same way; with no refusal named, all of it.
 fn asks(sentence: &str) -> bool {
-    let start = |re: &Regex| re.find(sentence).ok().flatten().map(|m| m.start());
-    let head = start(&REFUSAL).map_or(sentence, |refusal| {
-        &sentence[..start(&THIRD).map_or(refusal, |third| third.min(refusal))]
-    });
-    hit(&TERM, head) && (hit(&ASK, head) || hit(&OPENS, head)) && !hit(&NOT, head)
+    let find = |re: &Regex, text: &str| re.find(text).ok().flatten().map(|m| (m.start(), m.end()));
+    let Some((refusal, told)) = find(&REFUSAL, sentence) else {
+        return judged(sentence);
+    };
+    let cut = find(&THIRD, sentence).map_or(refusal, |(third, _)| third.min(refusal));
+    judged(&sentence[..cut])
+        || find(&CLAUSE, &sentence[told..]).is_some_and(|(_, next)| asks(&sentence[told + next..]))
+}
+
+/// Does `words` name a coverage run with an ask and no negation?
+fn judged(words: &str) -> bool {
+    hit(&TERM, words) && (hit(&ASK, words) || hit(&OPENS, words)) && !hit(&NOT, words)
 }
 
 /// The notes under `text`'s block judged for a coverage ask.

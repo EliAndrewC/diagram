@@ -244,3 +244,31 @@ fn a_third_person_ask_with_no_refusal_named_is_refused() {
         );
     }
 }
+
+/// 477 T107, RED FIRST: T94's cut read a sentence only up to its first refusal named, so an ask in a later clause of the same
+/// sentence passed ("The batch gate refuses anything under 100%, so prove 100% coverage." kept "The batch gate " alone) - a
+/// genuine ask the guard refused before T94. A clause opened after the refusal (`, so`, `, then`, `: therefore` ...) is judged
+/// too; the told refusals of T94 and T97 above, whose ask is the refusal's own object, still pass.
+#[test]
+fn an_ask_in_a_clause_after_a_refusal_named_is_refused() {
+    let m = marker("fix", 1, "T334", T271);
+    for note in [
+        "The batch gate refuses anything under 100%, so prove 100% coverage.",
+        "The landing refused the batch - then run `make crate-checks` on rust/guard.",
+        "The gate refuses a gap, and so the builder must reach 100% coverage.",
+        "The gate refused it, so run coverage again, then hand in once it refuses nothing.",
+    ] {
+        assert_eq!(
+            said(&block("fix", "", note)),
+            Said::CoverageAsk(m.clone(), note.to_owned()),
+            "{note}"
+        );
+    }
+    for notes in [
+        "The guard refuses a note that asks the builder to run coverage, so word the notes with care.",
+        "The gate refuses a gap, so no coverage run is owed here.",
+        "This guard refuses a note, one that asks the builder to prove 100% coverage.",
+    ] {
+        assert_eq!(said(&block("fix", "", notes)), Said::Pass, "{notes}");
+    }
+}
