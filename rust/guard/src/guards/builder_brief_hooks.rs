@@ -27,6 +27,9 @@
 //!   session told 468 T241's builder to "build on" 468 T240's commits, it moved b1's HEAD to 26b0d2c702, and its hand-in met T240's
 //!   changes as its own (3 files in conflict, resolved by hand). The hand-in carries `staging`'s tip forward itself, and a handout
 //!   applies the task's own done commits; the hand-in now also takes the delta from such a moved HEAD (`land`'s `since_base.rs`);
+//! - a note under the block - a line after its `REPORT to` line - that asks its builder for a coverage run (477 T71, `coverage.rs`;
+//!   every kind but a batch gate's coverage repair): the GM ruled on 2026-11-26 that a builder runs none, and on 2026-12-07 the
+//!   session asked it under four closing halves' blocks; `COVERAGE_ASK_OK: <reason>` on a notes line escapes, recorded;
 //! - a `KIND=measurement` brief with a line that orders a source edit. This one is NARROW (`EDITS`): a line opening `Job <n>`,
 //!   `Part <n>` or `Step <n>` that holds `fix`, `fixes`, `implement`, `patch`, `build it` or `red-first`. It does NOT catch an edit
 //!   ordered in a sentence with no such opening ("then fix what you find"), in a numbered list (`(2) ...`), or in other words
@@ -137,6 +140,10 @@ pub(crate) enum Said {
     Fresh(Marker),
     /// A marked builder dispatched as another type than the builder's own agent (470 T107): that type (empty for none).
     Type(Marker, String),
+    /// A note after the block's REPORT line that asks its builder for a coverage run (477 T71): the line.
+    CoverageAsk(Marker, String),
+    /// That note let through on a `COVERAGE_ASK_OK` line, with its reason.
+    CoverageOk(String),
 }
 
 /// Does `prompt` name `tree` - its path, ended there?
@@ -207,7 +214,8 @@ pub(crate) fn dispatched(input: &Value, pool: &[Tree]) -> Said {
     let kind = input
         .get("tool_input")
         .map_or("", |t| field(t, "subagent_type"));
-    if said != Said::Pass || kind == builder_brief::AGENT {
+    // an escaped coverage note is held to the type as a pass is
+    if !matches!(said, Said::Pass | Said::CoverageOk(_)) || kind == builder_brief::AGENT {
         return said;
     }
     let prompt = input.get("tool_input").map_or("", |t| field(t, "prompt"));
@@ -255,6 +263,11 @@ fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
     if let Some(line) = BUILD_ON.find(text).ok().flatten() {
         return Said::BuildOn(m, line.as_str().trim().chars().take(120).collect());
     }
+    match coverage::asked(text) {
+        coverage::Asked::No => {}
+        coverage::Asked::Escaped(why) => return Said::CoverageOk(why),
+        coverage::Asked::Line(line) => return Said::CoverageAsk(m, line),
+    }
     let edit = EDITS.find(text).ok().flatten();
     match edit {
         Some(line) if m.kind == "measurement" => {
@@ -288,7 +301,7 @@ fn made(task: &str, feature: &str, kind: &str) -> String {
 /// The refusal a verdict earns and the rule it is logged under; none for a pass or an escape.
 pub(crate) fn refusal(said: &Said) -> Option<(String, &'static str)> {
     Some(match said {
-        Said::Pass | Said::Escaped(_) => return None,
+        Said::Pass | Said::Escaped(_) | Said::CoverageOk(_) => return None,
         Said::NoReason => (
             format!("BLOCKED (builder-brief): {TOKEN} with no reason. Give one on its line: {TOKEN}: <why this dispatch needs no builder's block, two words or more>"),
             "BUILDER_BRIEF_OK-no-reason",
@@ -328,6 +341,10 @@ pub(crate) fn refusal(said: &Said) -> Option<(String, &'static str)> {
         Said::Type(m, kind) => (
             format!("BLOCKED (builder-brief): {} {}'s builder is sent {}, so it loads the root CLAUDE.md\n(only the `builder` agent omits it).\n\nSend the same prompt with subagent_type \"builder\" and no model.\n{OUT}", m.feature, m.task, if kind.is_empty() { "with no subagent_type".to_owned() } else { format!("as subagent_type \"{kind}\"") }),
             "not-builder-agent",
+        ),
+        Said::CoverageAsk(m, line) => (
+            format!("BLOCKED (builder-brief): a note under {} {}'s block asks its builder for a coverage run:\n  {line}\nA builder runs no coverage (the GM: \"Our goal is to maximize task throughput.\");\nthe landing tier measures it and its failures go to the batch's fix-up.\n\nDrop the line from the notes. Batch-gate coverage repair: {} REPAIR=<r<n>> (as make builder-next prints it).\nAsked all the same? A notes line: COVERAGE_ASK_OK: <reason, two words or more>", m.feature, m.task, made(&m.task, &m.feature, "fix")),
+            "coverage-ask",
         ),
     })
 }
@@ -371,6 +388,16 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             session,
         );
     }
+    if let Said::CoverageOk(why) = &said {
+        log::fire(
+            "builder-brief",
+            "escaped",
+            why,
+            "coverage-ask-ok",
+            &event.input,
+            session,
+        );
+    }
     let Some((text, rule)) = refusal(&said) else {
         return Vec::new();
     };
@@ -385,6 +412,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     );
     vec![Answer::Refuse(text)]
 }
+
+mod coverage;
 
 #[cfg(test)]
 mod tests;

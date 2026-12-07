@@ -58,6 +58,12 @@ expect_block '' "$M KIND=measurement JOBS=1 TREE=$T"$'\n'"Job 1, the measurement
 expect_block '' "$BRIEF"$'\n'"BUILDER_BRIEF_OK:" 'BUILDER_BRIEF_OK with no reason'
 # --- blocked (468 T242): a brief line that asks its builder to build on another task's commit, moving its tree's HEAD
 expect_block builder "$M KIND=fix JOBS=1 TREE=$T"$'\n'"T240 is handed in, not landed: build on their commits." 'make builder-done carries staging'"'"'s tip forward itself'
+# --- blocked (477 T71): a note under the block, after its REPORT line, that asks its builder for a coverage run
+COV="$M KIND=closing-half JOBS=1 TREE=$T"$'\n'"CHECKS, first tier only: coverage: the landing tier's (a batch gate's coverage repair: \`make crate-checks\`)."$'\n'"REPORT to x.md"
+expect_block builder "$COV"$'\n'"From your summary: prove 100% coverage of the new module." 'the landing tier measures it'
+expect_allow builder "$COV"
+expect_allow builder "$COV"$'\n'"The CHECKS line names \`make crate-checks\` for a coverage repair."
+expect_allow builder "$COV"$'\n'"Prove 100% coverage."$'\n'"COVERAGE_ASK_OK: the GM asked this run"
 # --- blocked (451 T353): a builder's brief written by hand - the block's STOP POINT line, no marker - into the coordinator's tree, or naming no tree
 expect_block '' "Fix 451 T240 in $K, the coordinator's tree."$'\n'"STOP POINT (fix): red-first, then the plan section." 'make builder-brief T=<task> F=<feature> KIND='
 expect_block general-purpose "Build 451 T237."$'\n'"  STOP POINT: stop at the plan review." 'a STOP POINT line and no BUILDER-BRIEF line'

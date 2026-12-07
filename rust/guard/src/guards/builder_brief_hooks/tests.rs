@@ -351,6 +351,7 @@ fn the_new_layout_s_pool_trees_are_read_and_held() {
 }
 
 mod agent;
+mod coverage;
 mod resume;
 
 /// RED FIRST (468 T242): on 2026-12-05 the session's brief told 468 T241's builder to build on 468 T240's commits, it moved its
