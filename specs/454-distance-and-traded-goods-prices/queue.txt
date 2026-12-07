@@ -4,3 +4,4 @@
 # rules: rust/guard/shared/src/builder_queue.rs.
 # <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
 T07 fix crates=- files=-
+T08 fix crates=- files=-
