@@ -31,7 +31,7 @@ const MODELS: [&str; 2] = ["opus", "sonnet"];
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
 /// agent, model, effort.
-const TIERS: [(&str, &str, &str); 33] = [
+const TIERS: [(&str, &str, &str); 34] = [
     ("record-format", "opus", "medium"), // Sonnet missed at medium (R5) and at high (R7); opus/medium hit everything
     ("source-reader", "opus", "high"),   // Sonnet tried and missed: research R5
     ("quote-check", "opus", "medium"),
@@ -65,6 +65,7 @@ const TIERS: [(&str, &str, &str); 33] = [
     ("spec-cycle", "opus", "medium"), // 464 T84: runs the amend-judge loop, judging nothing itself; no tier measured (a GUESS)
     ("tier-cycle", "opus", "medium"), // 464 T84: runs one tier review to its recorded reply, judging nothing itself (a GUESS)
     ("measure-reader", "sonnet", "medium"), // 470 T103: a read-only measurement - reads and counts (CLAUDE.md: sonnet to read or extract)
+    ("coverage-check", "opus", "high"), // 479 T04 (plan D7): judges whether a decision speaks to a note's words; no lower tier tried (a GUESS)
 ];
 
 /// The agents that run on the SESSION's model and effort, pinning neither: the one exception to "nothing is inherited", for an agent
