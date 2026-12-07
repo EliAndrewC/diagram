@@ -2,7 +2,9 @@
 
 **Load this file when:** a guard blocked or rewrote a command and its message did not settle the question, you are adding or
 changing a guard, or you are auditing what the guards cost (`make audit`). Read only the part you need: `grep -n` across
-`docs/guards/[0-9]*.md` for a guard's name or a row's opening words, then read that part.
+`docs/guards/[0-9]*.md` for a guard's name or a row's opening words, then read that part. Writing a guard, and the guidance the
+record gave before its guard table, is in [`rust/guard/guide/04-writing-a-guard.md`](../../rust/guard/guide/04-writing-a-guard.md)
+(481 T05).
 
 **What the parts are.** The file these parts were split from (the guards' record, at the split commit's parent) was 202,276
 bytes in 343 lines, too large to read whole. Feature 481 T01 (plan D1 to D3) divided it at each level-2 heading, then by whole
@@ -42,7 +44,6 @@ first cell of the part's first and last table row, enough to find each by `grep 
 | `06-guard-table.md` | the guard table, rows | 101-112 | 18,557 | THE LANDING REFUSES AT ONCE WHAT ITS CLAIMS WAIT CANNOT CURE | **the code's research claims are checked against the research, and stay checked** |
 | `07-guard-table.md` | the guard table, rows | 113-122 | 18,797 | **a plan's decisions are reviewed before its tasks are ticked** | **the archive is read before the web** |
 | `08-guard-table.md` | the guard table, its last rows | 123-131 | 4,468 | **A POINTER TO THE RESEARCH NAMES ITS FRAGMENT** | **IN A CONTAINER, A MISSING PROGRAM IS A REMINDER OF SUDO** |
-| `09-writing-a-guard.md` | `## Writing a guard` (prose, no table) | 132-215 | 7,899 | - | - |
 | `10-old-claude-md.md` | `## The guard table of the root CLAUDE.md, in full` and its header | 216-254 | 19,395 | `guard` (the header) | the deferral form |
 | `11-old-claude-md.md` | the old root guard table, rows | 255-269 | 16,429 | the context-cap guard | `cohort-gate.sh` (push, GATED route only) |
 | `12-old-claude-md.md` | the old root guard table's last rows, then `### What the root CLAUDE.md said of the guards, as of 2026-12-04` | 270-299 | 13,913 | `record_edit_hooks.rs` (T011, T86) | the gate |

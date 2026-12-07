@@ -23,6 +23,7 @@ work in; this index is attached with it. The lines and bytes are the rows' own i
 | [`guide/01-crate.md`](guide/01-crate.md) | the crate's surface (`src/lib.rs`: `guards()`, `cli`), the binary (`src/main.rs`), the suites' own tooling (`src/suite_tools/`) | 18, 141-147 (1,124) |
 | [`guide/02-shared.md`](guide/02-shared.md) | the `l7r_shared` crate (`shared/`): the hook protocol, the modules the guards and the gate share, `spelled`, `signal` | 19-63 (12,911) |
 | [`guide/03-guards.md`](guide/03-guards.md) | the guards (`src/guards.rs`, `src/guards/`), one module each in their fixed order | 64-140 (17,608) |
+| [`guide/04-writing-a-guard.md`](guide/04-writing-a-guard.md) | writing or changing a guard: its message, its test companion, its hook entry, how it reads a command, its escape ("Writing a guard", moved from `docs/guards/` by 481 T05) | none (prose, no rows) |
 
 A new row goes into its area's part, in its place among that area's rows. A part that would pass 20,000 bytes is divided
 again by whole lines (plan D1), and the new part is named here. A new area is a new part.

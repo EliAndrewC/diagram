@@ -1,3 +1,36 @@
+# `rust/guard/` - writing a guard
+
+These are "Writing a guard" and the guidance the guards' record gave before its guard table, moved out of `docs/guards/`
+(481 T05; spec FR-009, plan D17) into a part of `rust/guard/CLAUDE.md`, so that they are read by the agent that writes or changes
+a guard and not attached to every agent that reads a file under `rust/guard/`. The index, [`../CLAUDE.md`](../CLAUDE.md), is
+attached with this part. The lines are the record's own, but for their relative links, rewritten for this `guide/` folder.
+
+**Reading the rows in the develop branch layout** (feature 463, cut over 2026-12-02; [`worktrees.md`](../../../docs/worktrees.md)): a row
+written before it says "the clone" or "the session's clone" for the coordinating session's tree, now
+`/diagram/.worktrees/coordinator`, which the guards resolve from the pool's registry; "a clone's worktrees" for the trees under
+`/diagram/.worktrees/`; and "the mirror" or "main's tree" for `/diagram`, the one checkout, clean on `main`. A guard's message a
+row quotes is quoted as the guard prints it; its words are 463 step 11's. A row's dated record of what happened in a session
+clone is history.
+
+Every guard has a test companion that `make hooks-test` runs as a gate phase; a guard without one
+turns the gate red (constitution XVIII).
+
+**A guard's message is terse** (GM 2026-09-26, on a ~1,500-character block message: a line of measurements *"probably just
+burns tokens and then distracts from the information that we need to convey"*): what to do instead, and the one fact the
+session is missing. Measurements, dates and incident narratives go in the guard's header comment and this file. Trim a
+message whenever you touch its guard. Finding what misfires: `make audit` and `make guard-log GUARD=<name>` for
+firings; hook timeouts and crashes are not in the guard log, so `grep -rhoE` the transcripts under
+`~/.claude/projects/*/*.jsonl` (a Python read of the ~12 GB times out).
+
+**A hook entry's command is short too** (feature 451 T169, the GM 2026-11-23: *"could we accomplish the same thing with no loss
+of fidelity and fewer tokens?"*): the harness prints an entry's command with every block or notice it emits, and the old
+239-330 character commands were 1.66M characters of one session's transcript (6,665 stored occurrences, measured 2026-11-23). Each
+entry of `.claude/settings.json` is `"$CLAUDE_PROJECT_DIR"/scripts/hooks/l7r-hook <event>` (or `setup`), within 64 characters
+(a knob, GUESS) by `tests/hooks/test-l7r-guard.sh`; the mirror-or-tree choice, the timeouts' reason and the setup hook's why
+live in the launcher's header. A settings edit takes `make guard-edit FILE=.claude/settings.json WHY="<reason>"`, never an
+escape marker in a command every hook message repeats.
+
+
 ## Writing a guard
 
 **A PROGRAM IS READ BY ITS NAME, HOWEVER IT IS SPELLED, BY ONE READER, AND WHAT IT CANNOT READ IS A LIMIT ACCEPTED** (451 T295,
@@ -63,7 +96,7 @@ turns, which no rewrite of one command can do), and the destructive or decision-
 above.
 
 **An escape is an invocation too.** Every guard's BLOCKING decision is anchored through
-[`rust/guard/shared/src/escape.rs`](../../rust/guard/shared/src/escape.rs), and every token matched in a COMMAND goes through
+[`rust/guard/shared/src/escape.rs`](../shared/src/escape.rs), and every token matched in a COMMAND goes through
 `shared::escape::used` (`hm_escape.py escape <TOKEN>` until feature 449 T129), which blanks heredocs and quoted strings, drops search-command
 segments and drops `for VAR in` word lists. The census of which tokens those are is DERIVED
 (`tests/tooling/test_guard_firing_log.py`): it enumerates every `*_OK` in `scripts/` and the skill
