@@ -184,7 +184,8 @@ fn at_staged_a_wait_on_a_task_staging_archived_is_met_before_the_clone_catches_u
 /// 477 T61: a `waits=` on a task handed in is met once its done commit is in the tree a builder starts from - at `start-base`
 /// `develop`, `develop`'s tip (with origin/main merged into the tree's own base, so either holds it) - not only once it reaches
 /// origin/main. Found 2026-12-07 ~05:00Z: `make builder-next` held 479 T03 and T04 (waits=T02), "T02's done commit 84b1a1e7f6 not
-/// yet on origin/main", while `make builder-brief T=T03 F=479` handed out tree b3, which held 84b1a1e7f6 at develop's tip.
+/// yet on origin/main", while `make builder-brief T=T03 F=479` handed out tree b3, which held 84b1a1e7f6 - at `staging`'s tip,
+/// T03's line naming T02 (develop first held it at dcb720b4e5, 05:00:13Z): that case is [`a_wait_a_staging_start_holds_is_met`].
 #[test]
 fn at_start_base_develop_a_wait_on_a_task_develop_holds_is_met() {
     let (_dir, clone) = world(
@@ -244,4 +245,72 @@ fn at_start_base_develop_a_wait_on_a_task_develop_holds_is_met() {
     git(&clone, &["update-ref", "refs/remotes/origin/main", &change]);
     let b = board(&clone, &common, &dir, &trees).unwrap();
     assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
+}
+
+/// 477 T61's redo (lane-259 f329): at `start-base` `develop` an entry whose handout starts at `staging`'s tip (its line names the
+/// waited-on task, whose done commit `staging` holds and `develop` lacks: [`staging_start::staging_start`]) meets its wait on
+/// `staging`, the test `make builder-brief` applies; another entry waiting on the same commit, whose tree starts at `develop`, still
+/// waits (470 T19). The case found: 479 T03 ("after T02") handed out b3 at `staging`'s tip holding T02's 84b1a1e7f6, while
+/// `make builder-next` still held it.
+#[test]
+fn a_wait_a_staging_start_holds_is_met() {
+    let (_dir, clone) = world(
+        "on-staging",
+        "T3 fix files=a\nT8 fix files=c waits=T3\nT10 fix files=d waits=T3\n",
+        POOL,
+    );
+    let common = clone.join(".git");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "base"]);
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
+    let dir = clone.join("specs/451-x");
+    put(
+        &dir.join("tasks.md"),
+        "- [ ] T3 open\n- [ ] T8 after T3\n- [ ] T10 open\n",
+    );
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "451 T3: the change"]);
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let ran = crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&clone)
+            .args(["rev-parse", "HEAD"]),
+    )
+    .unwrap();
+    let change = String::from_utf8(ran.stdout).unwrap().trim().to_owned();
+    let done = format!(
+        "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"handed_in\":true}}\n"
+    );
+    put(&common.join(LOG), &done);
+    let trees = crate::builder_pool::read(&common);
+    let short = &change[..10];
+    // start-base origin: no staging start - both wait
+    let b = board(&clone, &common, &dir, &trees).unwrap();
+    assert!(b.facts.staged.is_empty(), "{:?}", b.facts.staged);
+    assert!(matches!(b.states[1], State::Waiting(_)), "{:?}", b.states);
+    // start-base develop: T8 starts at staging's tip, which holds it - met; T10 starts at develop - still waiting
+    put(
+        &clone.join("dev/switches.json"),
+        "{\"start-base\": {\"state\": \"develop\"}}\n",
+    );
+    let b = board(&clone, &common, &dir, &trees).unwrap();
+    assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
+    let why = format!("T3 (its done commit {short} not yet on develop or origin/main)");
+    assert_eq!(b.states[2], State::Waiting(why), "{:?}", b.states);
+    assert_eq!(
+        b.facts.staged,
+        [(2, ["T3".to_owned()].into())].into(),
+        "{:?}",
+        b.facts.staged
+    );
+    // staging no longer holds it: T8 waits too
+    git(
+        &clone,
+        &["update-ref", "refs/heads/staging", "refs/heads/develop"],
+    );
+    let b = board(&clone, &common, &dir, &trees).unwrap();
+    assert!(b.facts.staged.is_empty(), "{:?}", b.facts.staged);
+    assert!(matches!(b.states[1], State::Waiting(_)), "{:?}", b.states);
 }
