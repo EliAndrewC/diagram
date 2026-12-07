@@ -4,18 +4,21 @@
 
 **Created**: 2026-12-07
 
-**Status**: Draft - not to be built until feature 479 closes (FR-012)
+**Status**: Draft - may start once 479 has no work left that can go ahead without the GM, before 479 closes (FR-012)
 
 **Approved**: the GM, 2026-12-07, "yes please file that - I agree with your proposal for how it should work"
 
 **Affects**: tooling, review process
 
-**Depends on**: feature 479 (process idents), closed first - the proposal's item 6 (FR-012). The form of this line is the spec's;
-no other spec carries one to copy.
+**Depends on**: feature 479 (process idents) - this feature may start once 479 has no more work that can go ahead without the GM,
+without waiting for 479 to close, by his sequencing change (2026-12-07), which replaces the proposal's item 6 "built after 479
+closes" (FR-012); within this feature the split of `docs/guards.md` goes first (FR-014), and a step that writes or checks an ident
+needs 479's ident format and checker in the tree it is built in (FR-012). The form of this line is the spec's; no other spec
+carries one to copy.
 
 **Input**: `request.md` - the GM's question of 2026-12-07, verbatim; the coordinating session's proposal in answer, checked by
-`escalation-check` (its six numbered items and the measurements before them); his approval of it, verbatim; and his addition after
-approving, verbatim (dictated; `request.md` records "spuitting" read as "splitting").
+`escalation-check` (its six numbered items and the measurements before them); his approval of it, verbatim; his addition after
+approving, verbatim (dictated; `request.md` records "spuitting" read as "splitting"); and his sequencing change, verbatim.
 
 ## Why
 
@@ -36,17 +39,20 @@ Then he added (2026-12-07, `request.md`, "His addition"): "we should make sure w
 reading and processing any especially large files over and over again, e.g. doing the guard work might require splitting up
 guards.md first- same with any other .md file we need to read a lot." This spec is that proposal's six items and the part of his
 addition that the guard work reads (FR-014, FR-015); by the session's ruling of 2026-12-07, the other much-read large `.md` files
-of his last clause are 477 T102's (FR-015).
+of his last clause are 477 T102's (FR-015). Then he changed when it may start (2026-12-07, `request.md`, "His sequencing
+change"): "If you run out of work you can do on 479 without me today, you can start on 481 on your own without waiting for 479 to
+close" (FR-012).
 
 ## Requirements
 
-Four voices are kept apart below: **the GM's words** (his question, his approval and his addition, verbatim, `request.md`);
-**the proposal** (the coordinating session's six items of 2026-12-07, which he approved as a whole); **the session's rulings**
-(the coordinating session's three rulings of 2026-12-07 on what this spec's first draft left open - which large files this feature
-splits, when, and how a tool's fixed path follows a split; not his words and not the proposal's); **the spec's** (a choice this
-spec makes where none of them settles it, the simpler route, each marked so). Each requirement names the voice it rests on. Where an
-item below names 479's ident format - `PROCESS:`, `decision.md`, `history.md`, `ident.json`, `measurements.jsonl` - it means that
-format as it stands when 479 closes (FR-012), not as it stands today.
+Four voices are kept apart below: **the GM's words** (his question, his approval, his addition and his sequencing change,
+verbatim, `request.md`); **the proposal** (the coordinating session's six items of 2026-12-07, which he approved as a whole);
+**the session's rulings** (the coordinating session's rulings of 2026-12-07 on what this spec's first draft left open - which
+large files this feature splits, that the split of `docs/guards.md` goes first within it, how a tool's fixed path follows a split,
+and how his sequencing change is read; not his words and not the proposal's); **the spec's** (a choice this spec makes where none
+of them settles it, the simpler route, each marked so). Each requirement names the voice it rests on. Where an item below names
+479's ident format - `PROCESS:`, `decision.md`, `history.md`, `ident.json`, `measurements.jsonl` - it means that format as 479 has
+it in the tree the step is built in (FR-012), not as it stands today.
 
 ### The guards and their decisions
 
@@ -72,8 +78,9 @@ format as it stands when 479 closes (FR-012), not as it stands today.
   table's rows are sorted into the decisions they enforce and the count of idents recorded. The spec's reading of "first", not the
   proposal's words: the count is taken before any ident of this feature is written, and recorded with its date and how it was
   counted, as 479's format records a measurement. The rows are read for it from the parts of FR-014's split, which comes before
-  it; so the order is 479 closes, the split, the count, then the idents (the spec's ordering, from his "first" in FR-014). Where
-  the count is recorded is the plan's choice. This spec states no expected count.
+  it; so the order is the split, the count, then the idents (the spec's ordering, from his "first" in FR-014), the count and the
+  idents each needing 479's format in place (FR-012). Where the count is recorded is the plan's choice. This spec states no
+  expected count.
 
 ### docs/guards.md goes away
 
@@ -126,12 +133,22 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
 
 ### Sequencing
 
-- **FR-012 Sequencing: built after 479 closes.** The proposal, item 6: "A feature of its own, built after 479 closes, so 479's
-  checker and ident format are settled first." No part of this feature is built until feature 479 closes; this is recorded here
-  as a dependency (the header's **Depends on**), not as a task. The spec's reading of "so 479's checker and ident format are
-  settled first", not the proposal's words: every ident this feature writes is checked by 479's checker as it then stands. The
-  session's ruling (2026-12-07): within this feature, FR-014's split of `docs/guards.md` comes first, and FR-015's splits, if
-  any, come after it; the splits of other much-read large `.md` files are 477 T102's (FR-015) and are not held for 479's close.
+- **FR-012 Sequencing: may start once 479 has no work left that can go ahead without the GM.** The proposal, item 6: "A feature
+  of its own, built after 479 closes, so 479's checker and ident format are settled first." The GM's words, his sequencing change
+  (2026-12-07), which replace its "built after 479 closes": "If you run out of work you can do on 479 without me today, you can
+  start on 481 on your own without waiting for 479 to close". The session's ruling (2026-12-07), not his words: this feature may
+  start once 479 has no more work that can go ahead without the GM, without waiting for 479 to close; this is recorded here as a
+  dependency (the header's **Depends on**), not as a task. EXCEPTION, for `spec-fidelity` to rule on: his sentence says "today";
+  the session's ruling, which this spec follows, does not limit the start to 2026-12-07. The spec's reading of his "on your own":
+  the coordinating session judges when 479 has no such work left, without asking him.
+  What a step needs from 479, in place of 479's close - the spec's reading of "so 479's checker and ident format are settled
+  first", not the proposal's words: a step that writes or checks an ident (FR-001, FR-002, FR-003, FR-004's recorded count,
+  FR-006, FR-010, FR-011, FR-013) is built only when 479's ident format and its checker are in the tree it is built in; FR-014's
+  split, FR-009's move and FR-015's splits need nothing from 479. Every ident this feature writes is checked by 479's checker as
+  it stands when the ident is written; the spec's reading: where 479 changes its format after an ident of this feature is
+  written, that ident is brought to the format as it then stands by this feature's close (SC-001).
+  The session's ruling (2026-12-07): within this feature, FR-014's split of `docs/guards.md` comes first, and FR-015's splits, if
+  any, come after it; the splits of other much-read large `.md` files are 477 T102's (FR-015) and are not held for 479.
 
 ### Measurements
 
@@ -155,11 +172,10 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   `docs/guards/CLAUDE.md` index naming each file and what it holds, the shape his question named ("split up into many files
   within a docs/guards/ directory with a small docs/guards/CLAUDE.md serving as an index"); each later step reads, through the
   index, the parts it needs. Below, "a part" of the split is one of those files other than the index. The spec's readings, not
-  his words: "might require" is read as a requirement; and "first" orders the split ahead of
-  every other step of this feature's build, which itself comes after 479 closes (FR-012) - his addition does not name 479, so it
-  moves nothing ahead of 479's close. The spec's choices: the split moves text and drops none - every line of `docs/guards.md`
-  stands, unchanged, in exactly one part, in its order - and the split's commit removes `docs/guards.md` (FR-005); no part is over
-  20,000 bytes, a GUESS, a knob no claim states for a `.md` file, taken from the cap the research record holds a question's prose
+  his words: "might require" is read as a requirement; and "first" orders the split ahead of every other step of this feature's
+  build, which itself may start once 479 has no more work that can go ahead without the GM (FR-012); the split needs nothing
+  from 479. The spec's choices: the split moves text and drops none - every line of `docs/guards.md` stands, unchanged, in
+  exactly one part, in its order - and the split's commit removes `docs/guards.md` (FR-005); no part is over 20,000 bytes, a GUESS, a knob no claim states for a `.md` file, taken from the cap the research record holds a question's prose
   to (`docs/research-record-rules.md`, "A question has a size") and the size 477 T102 measures `.md` files from. How the file is
   divided (by its sections, by the decision groups of FR-003, or another way) is the plan's. The session's ruling (2026-12-07):
   where a tool reads `docs/guards.md` at a fixed path, the split's own task moves that path to the split's parts or index, in
@@ -216,7 +232,10 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   `PROCESS:` citation to a guard changes the next run's output with no other edit; the index file names the target.
 - **SC-006** (FR-008): no file of FR-008's kinds, and no tool's path list, names `docs/guards.md` or a part of its split, outside
   the dated records its EXCEPTION names.
-- **SC-007** (FR-012): the first commit that builds any part of this feature comes after 479 closes.
+- **SC-007** (FR-012): before the first commit that builds any part of this feature, the coordinating session records, dated, that
+  479 has no more work that can go ahead without the GM (where it records it is the plan's choice; the record is the spec's
+  choice, so the start can be checked); no commit of a step that writes or checks an ident comes before 479's ident format and
+  checker are in the tree it is built in.
 - **SC-008** (FR-013): at least one ident's `measurements.jsonl` holds a line taken from `make audit` or `make guard-log`, with its
   `date` and its `command`, showing the route works. One line, and not one for every ident, is the spec's choice (FR-013's
   "can"); the number one is a GUESS, a knob no claim states.
