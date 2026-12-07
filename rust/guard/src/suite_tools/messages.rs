@@ -22,11 +22,13 @@
 //!                                         characters a session under T177's break-even (451 T174)
 //! l7r-guard messages baseline <corpus dir> <record> <why>   the first record: every message rendered, BASELINE, unreviewed
 //! l7r-guard messages rehead <corpus dir> <record>           every stored head written again, its paths masked; no other column moves
+//! l7r-guard messages prune <corpus dir> <record> [--only=<guard>]   the recorded wordings no suite renders now dropped, of a guard
+//!                                         the store holds, once it owes nothing (477 T101; `check` names them)
 //! ```
 //!
 //! The corpus directory is the TREE's own store, never one the clone's worktrees share (451 T281): [`store`].
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -291,8 +293,76 @@ fn owes(key: &str, m: &Message, row: Option<&Row>) -> Option<String> {
     }
 }
 
-/// `check`: every message's verdict and budget.
-fn check(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>) -> Reply {
+/// The recorded keys no rendering produces now, of a guard in `guards` - the guards whose suites the store holds (477 T101). A guard
+/// the store lacks is unknown here, never stale: a tree's store holds only what its runs rendered (`make guard-messages SUITE=`, a
+/// changed suite's run), so a row of another guard may be live. WHY: workflow-hooks' three UNTYPED BASELINE rows outlived 451 T216's
+/// cut of their wording, and 477 T96's audit, reading the record, took their verdicts for live findings.
+fn stale<'a>(
+    found: &BTreeMap<String, Message>,
+    rows: &'a BTreeMap<String, Row>,
+    guards: &BTreeSet<String>,
+) -> Vec<(&'a String, &'a Row)> {
+    rows.iter()
+        .filter(|(k, r)| guards.contains(&r.guard) && !found.contains_key(*k))
+        .collect()
+}
+
+/// The check's lines naming the stale rows (the first few, the count all), or nothing.
+fn named(stale: &[(&String, &Row)]) -> String {
+    if stale.is_empty() {
+        return String::new();
+    }
+    let shown: Vec<String> = stale
+        .iter()
+        .take(5)
+        .map(|(k, r)| format!("  {k} {} {} {}: {}\n", r.verdict, r.guard, r.kind, r.head))
+        .collect();
+    let more = stale.len() - shown.len();
+    let more = if more > 0 {
+        format!("  and {more} more\n")
+    } else {
+        String::new()
+    };
+    format!(
+        "guard-messages: {} recorded wording(s) no suite renders now - old wordings, not live findings:\n{}{more}  drop them: make guard-messages SUITE=<guard> PRUNE=1\n",
+        stale.len(),
+        shown.join(""),
+    )
+}
+
+/// `prune`: the stale rows dropped (477 T101) - refused while a guard of the scope owes a review or a cut, since the owed bundle shows
+/// its reviewer the recorded wordings no suite renders (one may be the text it replaced) and a second review names a failed one.
+fn prune(
+    found: &BTreeMap<String, Message>,
+    mut rows: BTreeMap<String, Row>,
+    path: &Path,
+    guards: &BTreeSet<String>,
+) -> Reply {
+    if let Some((k, m)) = found
+        .iter()
+        .find(|(k, m)| guards.contains(&m.guard) && owes(k, m, rows.get(*k)).is_some())
+    {
+        return reply(String::new(), format!("guard-messages: {} owes a review or a cut ({k}), and its bundle shows the reviewer the old wordings - settle it first: make guard-messages SUITE={}\n", m.guard, m.guard), 1);
+    }
+    let gone: Vec<String> = stale(found, &rows, guards)
+        .into_iter()
+        .map(|(k, _)| k.clone())
+        .collect();
+    for k in &gone {
+        rows.remove(k);
+    }
+    written(
+        path,
+        &rows,
+        &format!(
+            "guard-messages: {} row(s) dropped, no suite rendering them\n",
+            gone.len()
+        ),
+    )
+}
+
+/// `check`: every message's verdict and budget, and the recorded wordings no suite renders named (`stale`, [`named`]'s lines).
+fn check(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>, stale: &str) -> Reply {
     if corpus.is_empty() {
         return reply(
             String::new(),
@@ -307,7 +377,7 @@ fn check(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>) -> Re
     if failed.is_empty() {
         return reply(
             format!(
-                "guard-messages: {} wordings, each reviewed or baselined and within its budget\n",
+                "guard-messages: {} wordings, each reviewed or baselined and within its budget\n{stale}",
                 corpus.len()
             ),
             String::new(),
@@ -317,7 +387,7 @@ fn check(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>) -> Re
     reply(
         String::new(),
         format!(
-            "{}guard-messages: {} of {} wordings owe a review or a cut (451 T170)\n",
+            "{}guard-messages: {} of {} wordings owe a review or a cut (451 T170)\n{stale}",
             failed.join("\n"),
             failed.len(),
             corpus.len()
@@ -427,7 +497,7 @@ pub fn cli(args: &[String]) -> Reply {
     let usage = || {
         reply(
             String::new(),
-            "usage: l7r-guard messages check|owed|verdict|baseline|rehead <corpus dir> <record> ... | store <dir> | gather <rendered dir> <tree store> <list>\n"
+            "usage: l7r-guard messages check|owed|verdict|baseline|rehead|prune <corpus dir> <record> ... | store <dir> | gather <rendered dir> <tree store> <list>\n"
                 .to_owned(),
             64,
         )
@@ -444,7 +514,7 @@ pub fn cli(args: &[String]) -> Reply {
     // 470 T09: `--only=<guard>` last, on check and owed - one suite's renderings judged alone (`make guard-messages SUITE=`), the
     // worst cases held beside them that guard's only, so another guard's unreviewed one is not the builder's who ran this suite
     let (a, only) = match a.split_last() {
-        Some((last, rest)) if matches!(a.first(), Some(&("check" | "owed"))) => last
+        Some((last, rest)) if matches!(a.first(), Some(&("check" | "owed" | "prune"))) => last
             .strip_prefix("--only=")
             .map_or((a.clone(), None), |g| (rest.to_vec(), Some(g))),
         _ => (a.clone(), None),
@@ -454,6 +524,12 @@ pub fn cli(args: &[String]) -> Reply {
     };
     let path = Path::new(path);
     let mut found = corpus(Path::new(dir));
+    // 477 T101: the guards whose suites the store holds (never a worst case's alone), one guard's under `--only`
+    let guards: BTreeSet<String> = found
+        .values()
+        .map(|m| m.guard.clone())
+        .filter(|g| only.is_none_or(|o| g == o))
+        .collect();
     found.extend(
         worst_cases(path)
             .into_iter()
@@ -471,7 +547,8 @@ pub fn cli(args: &[String]) -> Reply {
     }
     let mut rows = record(path);
     match (*verb, &a[3..]) {
-        ("check", []) => check(&found, &rows),
+        ("check", []) => check(&found, &rows, &named(&stale(&found, &rows, &guards))),
+        ("prune", []) => prune(&found, rows, path, &guards),
         ("owed", [bundle]) => owed(&found, &rows, Path::new(bundle)),
         ("owed", [bundles, tree]) => {
             let bundle = bundle_in(Path::new(bundles), tree, only);
