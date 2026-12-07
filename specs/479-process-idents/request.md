@@ -73,3 +73,9 @@ The GM (verbatim), approving amendments 1 and 2 as discussed:
 > Okay, yeah. Go ahead and let's incorporate what we've talked about into that feature now. Thank you.
 
 So: the checker requires both declarations of every decision (amendment 1), each may be `none: <why>`; the reviewer criteria live in the decision's own directory and reach the shared agents through their bundles; and a self-assessment is run as above - the checklist as answer form with required evidence, measurer and assessor as two agents, the round arbiter for disputes, reviewer calibration as one shared decision (seeded flaws may wait for the process reviewer's measurement of need).
+
+The GM (verbatim), on the seeded-flaw calibration test and starting the work:
+
+> Agreed - we should MENTION the seeded-flaw calibration test in some way that ensures it is captured and not forgotten, but we dont'need to IMPLEMENT it right away.  So yeah, please proceed with your "How I'd start" work.
+
+So the seeded-flaw test is captured as an open, deferred task of this feature (and an item of the coverage ledger once it exists), never dropped; and the session proceeds: the plan and tasks now, the coverage ledger built first, then the citation convention and checker, then the three meta-decisions, each built as the builder pool frees behind the open tooling bugs.
