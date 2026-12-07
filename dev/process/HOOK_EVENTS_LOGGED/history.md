@@ -13,3 +13,7 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 | guard | what it does | escape |
 |---|---|---|
 | the event-log guard (`rust/guard/shared/src/guards/event_log_hooks.rs`) | every hook event is a line of the feature's event log (`<git dir>/l7r-events/`); `make feature-report F=NNN` turns it into where the time and dispatches went (feature 375) | none - it never refuses |
+
+## 2026-12-07: the knob table's row(s) moved here (481 T15)
+
+Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob row `STALE_START_S` (line 18). Cited now by `rust/guard/shared/src/guards/event_log_hooks/filed.rs` `STALE_START_S`, in each knob constant's doc comment (`PROCESS:`). `values` entries added to `ident.json`: `STALE_START_S` 72 (at `rust/guard/shared/src/guards/event_log_hooks/filed.rs:STALE_START_S#1`). No knob's value moved.

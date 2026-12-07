@@ -13,3 +13,7 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 | guard | what it does | escape |
 |---|---|---|
 | `ledger_hooks.rs` | a commit staging the review ledger with a measured row short of its check, class or cost; every check's pass logged with its cost cells, the commit told which have no row, the push refusing until each has one (feature 371, `make ledger-owed`) | `LEDGER_LINT_OK`, `LEDGER_ROWS_OK` |
+
+## 2026-12-07: the knob table's row(s) moved here (481 T15)
+
+Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob row `CHUNK` (shared `checks/scan.rs`, line 20). Cited now by `rust/guard/shared/src/checks/scan.rs` `CHUNK`, in each knob constant's doc comment (`PROCESS:`). `values` entries added to `ident.json`: `CHUNK` 64 (at `rust/guard/shared/src/checks/scan.rs:CHUNK#1`). No knob's value moved.

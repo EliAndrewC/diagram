@@ -13,3 +13,7 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 | guard | what it does | escape |
 |---|---|---|
 | `builder_brief_hooks.rs` | a builder's dispatch (an ad-hoc agent whose prompt names a pool tree) without the `BUILDER-BRIEF` line `make builder-brief` prints, with a marker the pool does not bear out, or a measurement that orders a source edit | a prompt line `BUILDER_BRIEF_OK: <reason>` |
+
+## 2026-12-07: the knob table's row(s) moved here (481 T15)
+
+Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob row `MEASURES_MAX` (line 27). Cited now by `rust/guard/shared/src/builder_brief.rs` `MEASURES_MAX`, in each knob constant's doc comment (`PROCESS:`). `values` entries added to `ident.json`: `MEASURES_MAX` 6 (at `rust/guard/shared/src/builder_brief.rs:MEASURES_MAX`). No knob's value moved.
