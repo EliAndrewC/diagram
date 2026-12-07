@@ -333,11 +333,14 @@ fn spend_at_drops_a_spent_record_and_starts_no_git_where_none_is_stored() {
     assert!(!store.exists());
     let rec = json!({"agent": "spec-cycle", "blob": "not-head"});
     let mut all = serde_json::Map::new();
-    all.insert(format!("{at}/specs/477-a/tasks.md"), rec);
+    all.insert(format!("{at}/specs/477-a/tasks.md"), rec.clone());
+    // another tree's record in the same store: passed over, kept (lane-257's cover run: no test reached that `continue`)
+    all.insert("/elsewhere/specs/477-a/tasks.md".to_owned(), rec);
     std::fs::write(&store, Value::Object(all).to_string()).unwrap();
     super::spend_at(&format!("{at}/specs"));
-    let left = std::fs::read_to_string(&store).unwrap();
-    assert_eq!(left, "{}", "{left}");
+    let left: Value = serde_json::from_str(&std::fs::read_to_string(&store).unwrap()).unwrap();
+    let keys: Vec<&String> = left.as_object().unwrap().keys().collect();
+    assert_eq!(keys, ["/elsewhere/specs/477-a/tasks.md"]);
 }
 
 /// A spec agent's Bash call `id` on `rel`: its `PreToolUse`, the write itself where `writes`, then its end (`ev`, the payload's

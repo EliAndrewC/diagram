@@ -306,7 +306,7 @@ fn filed_aside(
         .ok()
         .and_then(|d| d.clone_at.as_ref().map(|at| (at, !d.held.is_empty())))
     {
-        Some((to, held)) => moved(tree, head, to, held)?,
+        Some((to, kept_back)) => moved(tree, head, to, kept_back)?,
         None => None,
     };
     Ok((done, note))
@@ -314,14 +314,14 @@ fn filed_aside(
 
 /// The clone at `tree` moved from `head` to `to` by a plain checkout, which carries its uncommitted work; the session's own edits of
 /// a file `to` changed too laid onto its text ([`carried`], 468 T139). Where they do not lay, the clone is left at `head` and the
-/// note returned names the checkout to run once that work is committed - `held` whether the filing held something back, so
+/// note returned names the checkout to run once that work is committed - `kept_back` whether the filing held something back, so
 /// `staging` lacks `head` and the clone's place is `to`, its own merge (477 T41).
-fn moved(tree: &Path, head: &str, to: &str, held: bool) -> Result<Option<String>, String> {
+fn moved(tree: &Path, head: &str, to: &str, kept_back: bool) -> Result<Option<String>, String> {
     let (rc, out) = git(tree, &["checkout", "-q", "--detach", to])?;
     if rc == 0 || carried::carried(tree, head, to)? {
         return Ok(None);
     }
-    let (holds, then) = if held {
+    let (holds, then) = if kept_back {
         (String::new(), short(to))
     } else {
         (format!(", which {STAGING} holds"), STAGING.to_owned())
@@ -680,7 +680,8 @@ fn beside(
         return Ok(("the clone itself untouched".to_owned(), String::new()));
     };
     let clone = l7r_shared::layout::Layout::from_common(common).coordinator();
-    let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    // a path that does not resolve is none, never the tree, which stands (the filing ran its git there)
+    let real = |p: &Path| std::fs::canonicalize(p).ok();
     if before == head && real(tree) != real(&clone) {
         must(tree, &["checkout", "-q", "--detach", to])?;
     }
