@@ -20,3 +20,5 @@ T12 build-half crates=- files=- waits=T05,T06
 T13 build-half crates=- files=- waits=T12,T09
 T17 fix crates=- files=-
 T18 fix crates=- files=- waits=T17 note=same kept-files list and guard message as T17
+T19 fix crates=- files=-
+T20 fix crates=- files=-
