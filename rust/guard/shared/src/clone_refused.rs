@@ -42,11 +42,26 @@ impl Refused {
     /// The wait, in one line, as the pool-idle Stop names it once.
     #[must_use]
     pub fn line(&self) -> String {
-        let said = self.said.trim();
-        let said = said.strip_prefix("builder-tree: ").unwrap_or(said);
         format!(
-            "pool-idle: a tree is free, but every handout is refused until staging or origin/main moves - builder-tree said: {said} - the Stop is not held meanwhile (477 T133)"
+            "pool-idle: a tree is free, but every handout is refused until staging or origin/main moves - builder-tree said: {} - the Stop is not held meanwhile (477 T133)",
+            self.bare()
         )
+    }
+
+    // GUARD_EDIT_OK: feature 477 T134 - adding an operation, the refusal as make builder-next and builder-done's next dispatch say it
+    /// The refusal as `make builder-next` and `make builder-done`'s next dispatch say it in place of a pick (477 T134).
+    #[must_use]
+    pub fn take(&self) -> String {
+        format!(
+            "make builder-tree refuses every take until staging or origin/main moves: {} (477 T133)",
+            self.bare()
+        )
+    }
+
+    /// What the take said, less its `builder-tree: ` lead.
+    fn bare(&self) -> &str {
+        let said = self.said.trim();
+        said.strip_prefix("builder-tree: ").unwrap_or(said)
     }
 }
 

@@ -87,6 +87,7 @@ fn line(before: &[String], pick: &str, stood: f64) -> String {
 /// T160, `builder_queue::idle_walk_in`): the first ranked pick the handout serves (`handout::refusal` - the memory line and the
 /// yield, the refused base at `develop`'s start), where it refuses every one the ranking's first. WHY: the offer named the
 /// ranking's first unasked, so where the handout refused it a lower pick it would serve was never offered.
+/// None while every take is refused for the clone's own commits (`handout::Refusal::Clone`, 477 T134): no take would serve it.
 pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
     move || {
         let in_flight = l7r_shared::builder_pool::read(common)
@@ -115,6 +116,10 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
         let walk = l7r_shared::builder_queue::idle_walk_in(&tree, builders, "", &read, |p| {
             handout::refusal_in(&pool, p, &mut owed)
         });
+        // 477 T134: no pick is offered while every take is refused for the clone's own commits
+        if matches!(walk.refused, Some(handout::Refusal::Clone(_))) {
+            return Vec::new();
+        }
         named(walk.verdict)
     }
 }

@@ -137,3 +137,55 @@ fn over_a_refused_base_the_pick_starting_at_stagings_tip_below_the_first_is_offe
     record(&common, d, m, "merge-main: stops in scripts/both.py\n").unwrap();
     assert_eq!(pick(&common)(), ["451 T4"]);
 }
+
+/// RED FIRST (477 T134): while `make builder-tree` stands refused for the clone's own commits (`l7r_shared::clone_refused`, 477
+/// T133) every take is refused until `staging` or `origin/main` moves, yet the offer named the ranking's first. It now offers
+/// nothing while the refusal stands, and the pick again once `staging` moves.
+#[test]
+fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() {
+    use l7r_gate_core::ci::fixtures::{git, put};
+    let t = TempDir::new("lane-wake-offer-clone");
+    let repo = t.path().join("repo");
+    std::fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init", "-q", "-b", "staging"]);
+    put(&repo, "specs/451-x/tasks.md", "- [ ] T3 open\n");
+    put(
+        &repo,
+        "specs/451-x/queue.txt",
+        "T3 fix crates=rust/guard files=-\n",
+    );
+    git(&repo, &["add", "-A"]);
+    git(
+        &repo,
+        &[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "tasks",
+        ],
+    );
+    let common = repo.join(".git");
+    std::fs::create_dir_all(t.path().join("repo-b1")).unwrap();
+    let free = Tree {
+        tree: t.path().join("repo-b1"),
+        feature: String::new(),
+        tasks: Vec::new(),
+        since: String::new(),
+    };
+    builder_pool::write(&common, &[free]).unwrap();
+    assert_eq!(pick(&common)(), ["451 T3"]);
+    l7r_shared::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
+    assert!(pick(&common)().is_empty());
+    // staging moved: the record holds nothing
+    put(
+        &common,
+        l7r_shared::clone_refused::STAGING,
+        "4444444444444444444444444444444444444444\n",
+    );
+    assert_eq!(pick(&common)(), ["451 T3"]);
+}

@@ -78,3 +78,49 @@ fn over_a_refused_base_builder_next_names_the_pick_starting_at_stagings_tip_belo
     );
     assert!(!said.contains("SCHED_OK"), "{said}");
 }
+
+/// RED FIRST (477 T134): while `make builder-tree` stands refused for the clone's own commits (`l7r_shared::clone_refused`, 477
+/// T133) every take is refused, a repair's too, until `staging` or `origin/main` moves; `make builder-next` and `make
+/// builder-done`'s next dispatch still named the ranking's first as the pick. They now name no pick and say the refusal and its
+/// route in its place; once `staging` moves the pick is named again.
+#[test]
+fn while_every_take_is_refused_for_the_clone_s_own_commits_no_pick_is_named() {
+    let (_dir, root) = layout_world("queue-clone-refused");
+    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 open\n");
+    put(
+        &root,
+        "specs/9001-x/queue.txt",
+        "T01 fix crates=rust/guard files=-\n",
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "tasks"]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD~1"]);
+    let common = common_of(&root);
+    l7r_shared::clone_refused::record(
+        &common,
+        "builder-tree: refused - file them: make file-staged MSG=\"<subject>\"\n",
+    )
+    .unwrap();
+    let said = ask("builder-next", &["9001"], &root).stdout;
+    assert!(!said.contains("make builder-brief"), "{said}");
+    assert!(
+        said.starts_with("builder-next: no pick - make builder-tree refuses every take until staging or origin/main moves: refused - file them: make file-staged MSG=\"<subject>\" (477 T133)\n"),
+        "{said}"
+    );
+    let p = crate::builder_tree::pool(&root).unwrap();
+    let next = crate::builder_queue::dispatch(&p, "9001");
+    assert!(!next.contains("make builder-brief"), "{next}");
+    assert!(
+        next.starts_with("no next dispatch: make builder-tree refuses every take until staging or origin/main moves: refused - file them: make file-staged MSG=\"<subject>\" (477 T133)\n"),
+        "{next}"
+    );
+    // filed: staging moved, the record holds nothing and the pick is named again
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let said = ask("builder-next", &["9001"], &root).stdout;
+    assert!(
+        said.contains(
+            "\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/guard\" ENTRY=1\n"
+        ),
+        "{said}"
+    );
+}

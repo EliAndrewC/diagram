@@ -162,6 +162,12 @@ fn the_decision_asks_the_memory_then_the_count_then_the_base() {
     record(&common, &"1".repeat(40), &"2".repeat(40), "stops in a.rs\n").unwrap();
     assert!(matches!(refusal(&pool, &plain), Some(Refusal::Base(_))));
     assert_eq!(refusal(&pool, &pick(&["T9"], true)), None);
+    // GUARD_EDIT_OK: feature 477 T134 - the take's standing refusal for the clone's own commits, asked first, a repair refused too
+    crate::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
+    let clone = refusal(&pool, &pick(&["T9"], true)).unwrap();
+    assert!(matches!(clone, Refusal::Clone(_)));
+    assert_eq!(clone.said(), "make builder-tree refuses every take until staging or origin/main moves: refused - file them (477 T133)");
+    assert!(matches!(refusal(&pool, &plain), Some(Refusal::Clone(_))));
 }
 
 // GUARD_EDIT_OK: feature 470 T164 - the walk's shared wording, SCHED_OK form, reading and cgroup: their own tests

@@ -13,7 +13,12 @@
 //!   repair's own.
 //! - THE BASE ([`refusal`], 470 T108): at `develop`'s start (no `staging_start` reason, the handout's own rule, 468 T49) a standing
 //!   refusal of `origin/main`'s merge onto `develop` refuses it; a lane repair starts at its ref, never there.
+//! - THE CLONE'S OWN COMMITS ([`refusal`], 477 T134): asked first, as the take asks it first - while `make builder-tree` stands
+//!   refused for commits the clone holds and its hand-in's base lacks (`crate::clone_refused`, 477 T133), every pick is refused, a
+//!   lane repair's too. WHY: 477 T133 taught the pool-idle Stop alone to read it, so `make builder-next` and the lane's offer, both
+//!   asking this decision, still named a pick no take would serve.
 // GUARD_EDIT_OK: feature 470 T157 - adding an operation, the handout's refusal decided once for make builder-tree and the pool-idle Stop
+// GUARD_EDIT_OK: feature 477 T134 - the take's standing refusal for the clone's own commits asked first of every pick
 
 use std::path::Path;
 
@@ -21,6 +26,7 @@ use crate::base_refused::{self, Refused};
 use crate::builder_pool::Tree;
 use crate::builder_queue::repairs::{self, Repair};
 use crate::builder_queue::staging_start::staging_start;
+use crate::clone_refused;
 use crate::memuse::{self, Use};
 
 /// A wide compile's measured peak, GiB (461 T249): the room an ordinary handout leaves under the line while a lane repair waits.
@@ -181,6 +187,9 @@ pub enum Refusal {
         owed: Vec<String>,
     },
     Base(Refused),
+    // GUARD_EDIT_OK: feature 477 T134 - adding an operation, the take's standing refusal for the clone's own commits
+    /// Every take refused for the clone's own commits (477 T134).
+    Clone(clone_refused::Refused),
 }
 
 impl Refusal {
@@ -204,6 +213,8 @@ impl Refusal {
                 memuse::gib(*line)
             ),
             Self::Base(r) => r.line(),
+            // GUARD_EDIT_OK: feature 477 T134 - adding an operation, the clone's refusal in the take's words
+            Self::Clone(r) => r.take(),
         }
     }
 
@@ -278,6 +289,10 @@ pub fn refusal(pool: &Pool, pick: &Pick) -> Option<Refusal> {
 /// [`refusal`], the repairs the lane owes read once into `owed` and kept there for the next pick asked of the same pool (470 T160:
 /// the pool-idle Stop asks each ranked pick in turn).
 pub fn refusal_in(pool: &Pool, pick: &Pick, owed: &mut Option<Vec<Repair>>) -> Option<Refusal> {
+    // GUARD_EDIT_OK: feature 477 T134 - adding an operation, the clone's standing refusal asked first, as the take asks it first
+    if let Some(r) = clone_refused::standing(pool.common) {
+        return Some(Refusal::Clone(r));
+    }
     let mut ask = || {
         owed.get_or_insert_with(|| self::owed(pool.common, pool.held))
             .clone()

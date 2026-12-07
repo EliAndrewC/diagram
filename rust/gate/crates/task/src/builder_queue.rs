@@ -217,6 +217,8 @@ struct Said {
     more: String,
     pick: Option<Pick>,
     rest: String,
+    /// 477 T134: every take refused for the clone's own commits (`l7r_shared::clone_refused`), said in place of any pick.
+    refused: Option<String>,
 }
 
 /// The work to hand out: its command, what it is (a queue entry by its line, the lane's repair said as a FRESH builder's, or an
@@ -360,10 +362,23 @@ fn walked<'a>(
 
 fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     let all: Vec<&policy::Ranked> = r.work.iter().collect();
-    let (rest, pick, passed) = walked(p, &all, builders)
-        .map_or((Vec::new(), None, Vec::new()), |s| {
-            (s.above, Some(s.pick), s.passed)
-        });
+    let walk = walked(p, &all, builders);
+    // 477 T134: while every take is refused for the clone's own commits no pick is named, the refusal and its route said instead
+    if let Some(queue::Served {
+        refused: Some(handout::Refusal::Clone(why)),
+        ..
+    }) = &walk
+    {
+        return Said {
+            more: String::new(),
+            pick: None,
+            rest: String::new(),
+            refused: Some(why.take()),
+        };
+    }
+    let (rest, pick, passed) = walk.map_or((Vec::new(), None, Vec::new()), |s| {
+        (s.above, Some(s.pick), s.passed)
+    });
     let mut more = String::new();
     if !rest.is_empty() {
         let _ = writeln!(more, "{pad}also ranked above every queue entry, no queue line naming them (dev/builder-policy.txt) - each briefed the same way, or quieted by its line where it waits (make queue-add F= T= KIND= WAITS=):");
@@ -441,7 +456,12 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     for o in &landing {
         let _ = writeln!(rest, "{pad}  {}: {}", o.name(), o.why());
     }
-    Said { more, pick, rest }
+    Said {
+        more,
+        pick,
+        rest,
+        refused: None,
+    }
 }
 
 /// THE NEXT DISPATCH, as `make builder-done` prints it after `  1. `: the scheduling policy's handout over EVERY queue, repair and
@@ -452,6 +472,9 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
     let key = feature_key(feature);
     let r = policy::ranked(&p.clone, &key);
     let s = said(p, &r, "     ", queue::builders(Some(&p.clone)));
+    if let Some(why) = s.refused {
+        return format!("no next dispatch: {why}\n");
+    }
     let mut out = String::new();
     // every line after the first under step 1's `  1. `, as `asides` pads its own
     let lead = |out: &str| -> &'static str {
@@ -804,15 +827,17 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
     let r = policy::ranked(&p.clone, &feature_key(feature));
     let s = said(&p, &r, "  ", builders);
     // the pick, then (an unlisted pick's) the other unlisted work ranked above every entry
-    let handout = s
-        .pick
-        .as_ref()
-        .map_or_else(String::new, |pick| pick.block(verb) + &s.more);
+    let handout = match (&s.refused, &s.pick) {
+        // 477 T134: no pick while every take is refused for the clone's own commits
+        (Some(why), _) => format!("{verb}: no pick - {why}\n"),
+        (None, pick) => pick
+            .as_ref()
+            .map_or_else(String::new, |pick| pick.block(verb) + &s.more),
+    };
+    let named = s.pick.is_some() || s.refused.is_some();
     let (all, passed) = match boards(&p, feature, &r) {
         Ok(all) => all,
-        Err(why) if s.pick.is_some() => {
-            return reply(handout + &s.rest, format!("{verb}: {why}\n"), 0)
-        }
+        Err(why) if named => return reply(handout + &s.rest, format!("{verb}: {why}\n"), 0),
         Err(why) => return refused(format!("{verb}: {why}\n")),
     };
     let known = known(&p);
@@ -822,7 +847,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
             out += &listing(b, at, &known, &ages(&p, at));
         }
         out += &handout;
-    } else if s.pick.is_some() {
+    } else if named {
         out += &handout;
     } else {
         // no pick: the ranking is empty, so no queue has a free READY entry (each one ranks) and no unlisted task stands (461 T178:
