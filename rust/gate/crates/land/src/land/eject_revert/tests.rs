@@ -676,3 +676,16 @@ mod carry_back;
 mod foreign;
 mod ledger_readers;
 mod task_branch;
+
+#[test]
+fn a_foreign_path_no_stacked_revert_touches_is_named_against_the_change() {
+    // 477 T20: a staged path neither the change nor any stacked revert changed is worded as the change's own revert's
+    let w = World::new("eject-foreign-own", &[("rust/c.rs", "fn c() {}\n")]);
+    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);
+    let tip = w.staging();
+    put(&w.tree, "docs/x.md", "x\n");
+    git(&w.tree, &["add", "docs/x.md"]);
+    let got = super::foreign(&w.tree, &tip, &c, &[]).unwrap();
+    let want = format!("docs/x.md (the revert of {} would touch it, a file {} never changed - an eject reverts only its change's own files)", &c[..10], &c[..10]);
+    assert_eq!(got, [want]);
+}
