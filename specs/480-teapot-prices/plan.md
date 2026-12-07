@@ -95,3 +95,7 @@ history. Anything for the GM goes through `escalation-check` first.
 
 **Decided by a measurement?** no
 
+
+## Review history
+
+- 2026-12-06, round 1: FAITHFUL.
