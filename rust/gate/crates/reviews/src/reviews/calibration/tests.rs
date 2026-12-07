@@ -16,11 +16,10 @@ fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
-/// A clone holding the three fixtures: spec-fidelity's capped rounds the arbiter ruled, quote-check's wording-only fix, and
-/// glyph-check's pass of 470 T5 that a later task line marks a regression.
-fn clone(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
-    let d = dir(name);
-    let ledger = [
+/// The fixture ledger's rows: spec-fidelity's two capped rounds and its pass, quote-check's four findings and glyph-check's three
+/// passes.
+fn ledger() -> String {
+    [
         row(
             "2026-12-01",
             "spec-fidelity",
@@ -102,7 +101,14 @@ fn clone(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
             "-",
         ),
     ]
-    .concat();
+    .concat()
+}
+
+/// A clone holding the three fixtures: spec-fidelity's capped rounds the arbiter ruled, quote-check's wording-only fix, and
+/// glyph-check's pass of 470 T5 that a later task line marks a regression.
+fn clone(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
+    let d = dir(name);
+    let ledger = ledger();
     // a repeat of one finding, as two trees' writers left it, is read once
     let repeat = row(
         "2026-12-01",

@@ -142,7 +142,7 @@ fn author_blobs(root: &Path, run: &Run) -> (String, Option<String>) {
 fn amended(ident: &str, run: &Run) -> String {
     format!(
         "{rel}/author.md changed since the assessor's bundle was written - the author's copy is judged as it stood then (spec SC-016), \
-         and this run cannot close: start another run, make self-assessment-start IDENT={ident} DATE=<another day>",
+         and this run cannot close: start another run, make self-assessment-start IDENT={ident} on a later day",
         rel = run.rel,
     )
 }
@@ -156,7 +156,7 @@ fn unchanged_since_record(root: &Path, ident: &str, run: &Run) -> Result<(), Str
     if !committed(root, &record) {
         return Err(format!(
             "{record} is not committed as the assessor's bundle committed it (spec SC-016): put it back, git checkout -- {record}, \
-             or start another run, make self-assessment-start IDENT={ident} DATE=<another day>"
+             or start another run, make self-assessment-start IDENT={ident} on a later day"
         ));
     }
     let writes = git(
@@ -176,7 +176,7 @@ fn unchanged_since_record(root: &Path, ident: &str, run: &Run) -> Result<(), Str
     let refuse = |when: String| {
         format!(
             "{author} or {record} changed in {when} (spec SC-016): the record no longer shows the assessor judged blind - \
-             start another run, make self-assessment-start IDENT={ident} DATE=<another day>",
+             start another run, make self-assessment-start IDENT={ident} on a later day",
         )
     };
     let same = git(
