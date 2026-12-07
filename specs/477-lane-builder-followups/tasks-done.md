@@ -189,3 +189,6 @@
 - [x] T67 the tier review of batch lane-260: finding f333 (edge, on 5aa89e962a, 477 T64 T63; carried, not fixed in place, 468 T165) - T64's `already_open` matches the exact task set, so `queue-add T10 fix` is appended while `T02,T10 fix` is open (the retyped `mechanisms` fixture keeps that line). T64's line asks to refuse "a T= whose open entry is already in the queue". Fix: refuse when the new entry's tasks overlap an open, not-built entry of the same kind, naming that line.
       research: rendering
       verify: DONE. landed: 477 T67: queue-add refuses an entry whose tasks overlap an open entry of its kind, naming that line - landed by the lane, batch lane-261
+- [x] T68 [bugfix] a check bundle's page images from two sources with the same file names overwrite each other (pdf-p2, pdf-p15, pdf-p16 in 454 C3's quote-check bundle, 2026-12-07; the session renamed them by source by hand) - name each bundled page image by its source key as well as its page
+      research: rendering
+      verify: DONE. landed in batch 477:T68+479:T08+479:T11: 477 T68: a check bundle's page images named by their source key, two of one name refused - landed by the lane, batch lane-261
