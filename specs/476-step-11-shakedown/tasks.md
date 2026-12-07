@@ -18,12 +18,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 **Shakedown run start (the measures' zero)**: 2026-12-06T16:17:52Z - the GM's go 463#1 (2026-12-06), started once 477 T02 and T05-T10 were on origin/main (lane-243 landed T08, T10); the measures are taken from this time (docs/process-decisions.md, "How a shakedown run is measured").
 
-- [ ] T14 step 11 unit R-H4 (twin of 463 step 2's H4), HELD files: rust/guard/src/guards/agent_model_hooks.rs, rust/guard/src/guards/archive_first_hooks.rs, rust/guard/src/guards/blocked_fetch_hooks.rs - their old-shape test cases removed, their test worlds built in the new shape
-      research: rendering
-- [ ] T15 step 11 unit R-H5 (twin of 463 step 2's H5), HELD files: rust/guard/src/guards/builder_brief_hooks.rs, rust/guard/src/guards/builder_stop_hooks.rs, rust/guard/src/guards/case_tables/repo_safety.rs, rust/guard/src/guards/repo_safety_hooks.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
-      research: rendering
-- [ ] T16 step 11 unit R-H6 (twin of 463 step 2's H6), HELD files: rust/guard/src/guards/check_bundle_hooks.rs, rust/guard/src/guards/context_cap_hooks.rs, rust/guard/src/guards/coordinator_hooks.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
-      research: rendering
 - [ ] T17 step 11 unit R-H7 (twin of 463 step 2's H7), HELD files: rust/guard/src/guards/engine_freeze_hooks.rs, rust/guard/src/guards/escalation_hooks.rs, rust/guard/src/guards/escalation_hooks/promise/defer.rs - their old-shape test cases removed, their test worlds built in the new shape
       research: rendering
 - [ ] T18 step 11 unit R-H8 (twin of 463 step 2's H8), HELD files: rust/guard/src/guards/finished_run_hooks.rs, rust/guard/src/guards/finished_run_hooks/runs.rs, rust/guard/src/guards/gate_write_hooks.rs - their old-shape test cases removed, their test worlds built in the new shape

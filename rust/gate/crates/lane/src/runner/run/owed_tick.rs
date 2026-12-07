@@ -122,13 +122,13 @@ pub(super) fn at_step(
             if said_before(&lane, &name, &o.commit, &w) {
                 continue;
             }
-            let line = format!(
+            let said = format!(
                 "lane: {name} is owed its tick ({why}), but the lane could not make it: {w} - tick it by `make tick F={} T={} NOTE=\"{note}\"`",
                 o.key, o.task
             );
             l.append(
                 "owed",
-                &json!({"why": OWED, "task": name, "commit": o.commit, "refusal": w, "line": line}),
+                &json!({"why": OWED, "task": name, "commit": o.commit, "refusal": w, "line": said}),
             )?;
         }
     }

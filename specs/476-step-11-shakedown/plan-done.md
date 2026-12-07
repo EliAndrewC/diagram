@@ -1019,3 +1019,25 @@ Notes (T01): This unit moves `/diagram/.clones/`'s `.sync.lock`, `.render-sync.l
 
 <!-- plan-archive: T57 to T57 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 <!-- plan-archive: T58 to T58 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-07 -->
+### T14 (step 11's unit R-H4, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H4).
+
+
+<!-- plan-archive: archived 2026-12-07 -->
+### T15 (step 11's unit R-H5, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H5).
+
+Notes (T01): A fourth file added by T01: `repo_safety_hooks.rs`, its message at line 161 naming CLAUDE.md "Session clones" - reword it to CLAUDE.md's "Worktrees" (463 T164's report), the wording only.
+
+
+<!-- plan-archive: archived 2026-12-07 -->
+### T16 (step 11's unit R-H6, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H6).
+
+Notes (T01): If this unit renames the `CLONE=` key `coordinator_hooks.rs` writes (its line 433), `.claude/agents/spec-cycle.md` changes to match (463 T171's report).
+
+

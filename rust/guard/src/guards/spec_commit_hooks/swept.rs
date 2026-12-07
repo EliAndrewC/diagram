@@ -21,7 +21,7 @@
 // GUARD_EDIT_OK: 477 T33 - adding an operation, the main session's broad add takes no spec agent's uncommitted edit
 
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Map, Value};
 
@@ -237,7 +237,8 @@ pub(crate) fn held(top: &Path, common: &Path, paths: &[String]) -> Vec<Held> {
             (head_blob(top, p) == field(v, "blob")).then(|| Held {
                 path: p.clone(),
                 agent: field(v, "agent").to_owned(),
-                minutes: ((t - v["t"].as_f64().unwrap_or(t)) / 60.0) as u64,
+                minutes: Duration::try_from_secs_f64(t - v["t"].as_f64().unwrap_or(t))
+                    .map_or(0, |d| d.as_secs() / 60),
             })
         })
         .collect()
