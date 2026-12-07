@@ -4,8 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Draft - may start today, 2026-12-07, once 479 has no work left that can go ahead without the GM, without waiting for
-479 to close (his words); not started that day, it waits for 479 to close (FR-012)
+**Status**: Draft - may start today, 2026-12-07, once 479 has no work left that can go ahead without the GM, without waiting for 479 to close (his words); not started that day, it waits for 479 to close (FR-012)
 
 **Approved**: the GM, 2026-12-07, "yes please file that - I agree with your proposal for how it should work"
 
@@ -142,12 +141,12 @@ The proposal, item 4: "Three parts are not decisions and go elsewhere".
   "today", once 479 has no more work that can go ahead without the GM, without waiting for 479 to close; this is recorded here as
   a dependency (the header's **Depends on**), not as a task. The spec's reading of his "on your own": the coordinating session
   judges when 479 has no such work left, without asking him. The session's ruling (2026-12-07), not his words: that condition
-  holds now - every 479 task is built and handed in, and what remains is landing. The session's ruling (2026-12-07), not his
+  holds on 2026-12-07 - every 479 task is built and handed in, and what remains is landing. The session's ruling (2026-12-07), not his
   words: if a later day comes and this feature has not started, it waits for 479 to close, as originally approved (the proposal's
   item 6). The spec's choice, the simpler route: this feature has "started" when its first build commit (SC-009's) is made.
   The session's reading (2026-12-07), not his words, a knob, the easier route: once started, this feature is not stopped by new
   479 work - he did not address it, and stopping a started feature mid-build would leave its tree half-done.
-  What a step needs from 479, in place of 479's close - the spec's reading of "so 479's checker and ident format are settled
+  What a step needs from 479 where this feature starts before 479 closes - the spec's reading of "so 479's checker and ident format are settled
   first", not the proposal's words: a step that writes or checks an ident (FR-001, FR-002, FR-003, FR-004's recorded count,
   FR-006, FR-010, FR-011, FR-013) is built only when 479's ident format and its checker are in the tree it is built in; FR-014's
   split, FR-009's move and FR-015's splits need nothing of 479's format or checker, though each waits, as the whole feature does,
