@@ -1,7 +1,8 @@
 //! The events a feature's report reads, as `feature_report.py` and `task_phases.py` read them (feature 449 T119, the measure chain under
-//! `ask:449-T83-scope`): every clone's event log for the feature and any transcript, deduplicated and in time order, through the guard's
-//! one event-log reader (`event_log_hooks::read`, the T89 precedent of reusing `at_rev`); and the Python's arithmetic and text the
-//! report's figures are printed in, so each table is the Python's byte for byte.
+//! `ask:449-T83-scope`): the feature's one event log in the root's git common directory, which every tree writes to (`event_logs`,
+//! since 476 T79), and any transcript, deduplicated and in time order, through the guard's one event-log reader
+//! (`event_log_hooks::read`, the T89 precedent of reusing `at_rev`); and the Python's arithmetic and text the report's figures are
+//! printed in, so each table is the Python's byte for byte.
 //!
 //! An event is the `dict` `json.loads` made; where the Python indexed one (`e["t"]`, `e["ev"]`) and raised on a missing key or a time
 //! `fromisoformat` refuses, the reading here returns the error at the same point, so the command fails where the Python failed.
