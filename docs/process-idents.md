@@ -283,9 +283,13 @@ figure against its line. It names each `event` trigger as never due. A figure ta
 matches, is listed as owed, to be read by hand.
 
 THE LANDINGS READER: the count is of the tasks in the tick commits on `origin/main`, whose subject `make land` writes as
-`<feature>: T.. T.. ticked (make land)`, each task of each feature counted once, by the commit's own day (`%cs`). The lane's
-owed tick (`<feature> T<n> ticked (the lane, ...)`) is not counted: a GUESS that it is rare, 2 of 35 tick subjects on main since
-2026-12-01, read on 2026-12-07. The reader is `owed.rs` in `rust/gate/crates/checks/src/checks/process_idents/`, pinned by its test
+`<feature>: T.. T.. ticked (make land)`, each task of each feature counted once, by the commit's own day (`%cs`). A tick
+by any other road is not counted: the lane's owed tick (`<feature> T<n> ticked (the lane, ...)`), the direct route's
+(`... ticked (the direct route ...)`) and a tick by hand (`T<n> ticked`, `ticked (done by ...)`, `ticked: built inside ...`). A
+GUESS that these are rare now: on `origin/main` at 03faa3c7a9, read 2026-12-07 by `git log origin/main --format='%cs %s'`, its
+`%cs` at or after the day, the subjects `ticked (make land)`, `ticked (the lane`, `ticked (the direct route` and the other
+`T<n> ticked` forms numbered 123, 4, 4 and 11 since 2026-12-04, but 165, 51, 28 and 43 since 2026-12-01. The
+reader is `owed.rs` in `rust/gate/crates/checks/src/checks/process_idents/`, pinned by its test
 `landings_are_counted_from_main_s_tick_commits`.
 
 ## Settings and their baseline (plan D13, feature 479 T06)

@@ -14,8 +14,6 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
 
 ## Tasks
 
-- [ ] T05 phase 2: the process-ident convention in docs/process-idents.md (ident format, citation per file kind, dev/process/<IDENT>/ files, labels, triggers, enforcement and self-assessment declarations), l7r-gate check process-idents over the directories and every PROCESS: citation, and make process-owed for due triggers and a retired ident's citers - after T03 (plan D8 to D12, D16)
-      research: rendering
 - [ ] T06 phase 2: a setting added or changed - a const or static in rust/gate or rust/guard whose initializer holds a numeric literal (Duration included), or a NAME = <number> knob or a ${NAME:-<number>} default in the Makefile or scripts - carries PROCESS: <IDENT>, GUESS or NONE, the 634 standing ones (609 Rust, 2 Makefile knobs, 5 script knobs, 18 defaults, plan D13's commands at d7ec4fd401) in dev/process-citation-baseline.jsonl which only shrinks, and an ident.json value checked against the setting it names - after T05 (plan D13, D14)
       research: rendering
 - [ ] T07 phase 2: the root CLAUDE.md rule that new tooling cites its process idents, a checklist carries the ident of the process it encapsulates and a new process reviewer note is written in dev/process/reviewer-notes.md alone (pointing at docs/process-idents.md), and check process-idents failing an untagged new checklist, the standing ones baselined - after T05 (plan D15)
