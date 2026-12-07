@@ -21,6 +21,7 @@
 //! run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -245,7 +246,7 @@ pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
         .flatten()
         .filter(|e| e.path().is_file())
         .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| n.ends_with(".rs"))
+        .filter(|n| Path::new(n).extension().is_some_and(|x| x == "rs"))
         .map(|n| format!("{MODULES}/{n}"))
         .collect();
     modules.sort();
@@ -291,13 +292,13 @@ pub(super) fn cli(args: &[String], named: &[Entry]) -> Outcome {
         return Outcome::out(format!("check-measurement-doc: clean - {}\n", v.summary));
     }
     let n = v.problems.len();
-    let mut said: String = v
-        .problems
-        .iter()
-        .map(|p| format!("check-measurement-doc: {p}\n"))
-        .collect();
-    said += &format!(
-        "check-measurement-doc: {n} problem{}; {}\n",
+    let mut said = String::new();
+    for p in &v.problems {
+        let _ = writeln!(said, "check-measurement-doc: {p}");
+    }
+    let _ = writeln!(
+        said,
+        "check-measurement-doc: {n} problem{}; {}",
         if n == 1 { "" } else { "s" },
         v.summary
     );

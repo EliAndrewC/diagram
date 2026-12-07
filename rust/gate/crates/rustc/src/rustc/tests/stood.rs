@@ -28,8 +28,8 @@ fn a_stand_names_when_its_green_was_kept_from_the_key_s_own_line() {
     let secs: u64 = secs.parse().unwrap();
     assert!((before..after).contains(&secs), "{line}");
     let again = answer(&world, "test", &[], false);
-    let (y, m, d, h, mi, s) = l7r_shared::log::civil(secs);
-    let stamp = format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z");
+    let (year, month, day, hour, min, sec) = l7r_shared::log::civil(secs);
+    let stamp = format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z");
     let want = format!(
         "rust-checks: test unchanged on rust/a - its last green result stands (kept {stamp}, "
     );
