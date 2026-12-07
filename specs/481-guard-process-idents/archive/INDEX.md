@@ -33,9 +33,13 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 | plan-done.md | `plan-done/004-T20-T20.md` | 2596 |
 | plan-done.md | `plan-done/005-T08-T08.md` | 3610 |
 | plan-done.md | `plan-done/006-T09-T09.md` | 3610 |
+| plan-done.md | `plan-done/007-T10-T10.md` | 3699 |
+| plan-done.md | `plan-done/008-T12-T12.md` | 3610 |
 | tasks-done.md | `tasks-done/001-T01-T19.md` | 7821 |
 | tasks-done.md | `tasks-done/002-T07-T07.md` | 835 |
 | tasks-done.md | `tasks-done/003-T06-T06.md` | 649 |
 | tasks-done.md | `tasks-done/004-T20-T20.md` | 1292 |
 | tasks-done.md | `tasks-done/005-T08-T08.md` | 1182 |
 | tasks-done.md | `tasks-done/006-T09-T09.md` | 1304 |
+| tasks-done.md | `tasks-done/007-T10-T10.md` | 1376 |
+| tasks-done.md | `tasks-done/008-T12-T12.md` | 1254 |

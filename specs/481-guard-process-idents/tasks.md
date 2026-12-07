@@ -14,11 +14,6 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
 
 ## Tasks
 
-- [ ] T10 the idents of the guard table's part 05 (docs/guards/05-guard-table.md): each ident's directory written or extended, each row's guard citing it with PROCESS:, each row moved verbatim into its decision.md with a history.md entry, the part removed (spec FR-001 to FR-003, FR-005, SC-001, SC-002; plan D11 to D14, D16); its files include HELD guard sources
-      research: rendering
-      folded in: row 05:14 goes into T06's WHO_MAY_WRITE_WHERE ident, cited in coordinator_hooks.rs (groups.tsv lists it)
-- [ ] T12 the idents of the guard table's part 06 (docs/guards/06-guard-table.md): each ident's directory written or extended, each row's guard citing it with PROCESS:, each row moved verbatim into its decision.md with a history.md entry, the part removed (spec FR-001 to FR-003, FR-005, SC-001, SC-002; plan D11 to D14, D16); its files include HELD guard sources
-      research: rendering
 - [ ] T13 the idents of the guard table's part 07 (docs/guards/07-guard-table.md): each ident's directory written or extended, each row's guard citing it with PROCESS:, each row moved verbatim into its decision.md with a history.md entry, the part removed (spec FR-001 to FR-003, FR-005, SC-001, SC-002; plan D11 to D14, D16); its files include HELD guard sources
       research: rendering
 - [ ] T14 the idents of the guard table's part 08 (docs/guards/08-guard-table.md): each ident's directory written or extended, each row's guard citing it with PROCESS:, each row moved verbatim into its decision.md with a history.md entry, the part removed (spec FR-001 to FR-003, FR-005, SC-001, SC-002; plan D11 to D14, D16); its files include HELD guard sources
