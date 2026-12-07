@@ -128,7 +128,7 @@ fn a_source_bundle_whole_for_a_question() {
     assert!(
         text.contains("## The claims to read")
             && text.contains("```diff\n--- at the last round\n+++ now\n")
-            && text.contains("- `images/r.md`")
+            && text.contains("- `images/key-b-r.md`")
     );
 }
 
@@ -308,15 +308,17 @@ fn the_borrowed_parts_and_their_failures() {
     std::fs::write(out.join("page.html"), [0xff]).unwrap();
     assert!(scoped_verbatim(&out, "").is_err());
     assert!(scoped_verbatim(&root.join("none"), "").is_err());
-    assert!(
-        images_section(&out, &[root.join("none").to_string_lossy().into_owned()])
-            .unwrap()
-            .is_empty()
-    );
+    assert!(images_section(
+        &out,
+        &[root.join("none").to_string_lossy().into_owned()],
+        None
+    )
+    .unwrap()
+    .is_empty());
     put(&root, "imgs/a.png", "a");
     let dir = root.join("imgs").to_string_lossy().into_owned();
     std::fs::write(out.join("images"), "a file in the way").unwrap();
-    assert!(images_section(&out, std::slice::from_ref(&dir)).is_err());
+    assert!(images_section(&out, std::slice::from_ref(&dir), None).is_err());
     assert_eq!(
         ledger_part("before\npointer | file | state\nrows"),
         "before"
@@ -426,4 +428,31 @@ fn a_bundle_with_no_out_directory_is_named_for_its_keys_or_questions() {
         "a backfill asked",
     ]));
     assert!(one.stdout.contains("intro-0095 "));
+}
+
+/// Two sources' page images of one file name (pdf-p2-02.png in 454 C3's quote-check bundle, 2026-12-07) are each named by their
+/// source key: `<key>=<file|dir>` names its key, a source bundle's own key names an entry without one, and two unkeyed images of one
+/// name are refused with the fix, never one copied over the other (477 T68).
+#[test]
+fn page_images_are_named_by_their_source() {
+    let root = scratch("bundle-keys-images-by-source");
+    let out = root.join("out");
+    put(&root, "liu/img/pdf-p2-02.png", "liu");
+    put(&root, "nish/img/pdf-p2-02.png", "nish");
+    put(&root, "nish/img/nish-p3.png", "three");
+    let liu = root.join("liu/img").to_string_lossy().into_owned();
+    let nish = root.join("nish/img").to_string_lossy().into_owned();
+    let both = [format!("liu-jin={liu}"), format!("nishikawa-1994={nish}")];
+    let text = images_section(&out, &both, None).unwrap();
+    assert!(text.contains("- `images/liu-jin-pdf-p2-02.png`\n"));
+    assert!(text.contains("- `images/nishikawa-1994-pdf-p2-02.png`\n"));
+    let read = |n: &str| std::fs::read_to_string(out.join("images").join(n)).unwrap();
+    assert_eq!(read("liu-jin-pdf-p2-02.png"), "liu");
+    assert_eq!(read("nishikawa-1994-pdf-p2-02.png"), "nish");
+    let own = images_section(&root.join("o2"), std::slice::from_ref(&nish), Some("nish")).unwrap();
+    assert!(own.contains("- `images/nish-p3.png`\n- `images/nish-pdf-p2-02.png`\n"));
+    let clash = images_section(&root.join("o3"), &[liu, nish], None).unwrap_err();
+    assert!(clash.contains("would both be images/pdf-p2-02.png"));
+    assert!(clash.contains("IMAGES=\"<key>=<file|dir> ...\""));
+    assert!(!root.join("o3/images").exists());
 }
