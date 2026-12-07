@@ -1,0 +1,473 @@
+//! The check on scratch trees (479 T03's fixtures): a small notes file and its ledger, each rule broken once, and the ratchet against
+//! a committed base.
+
+use std::path::Path;
+
+use super::{cli, judge, Tree, LEDGER, NOTES, RULINGS};
+use crate::checks::tests::{based, commit, put, repo};
+use crate::checks::Outcome;
+
+/// A title and header with no id, a section whose passage has the session's text before and after its block, and a blockless section.
+const NOTES_TEXT: &str = "# The notes\n\nHeader: what to load it for. Nothing here is decided.\n\n## His first message\n\nThe session's text before the block.\n\n<!-- item: RN-001 -->\n<!-- SOURCE: GM NOTES -->\n> First concern: builders wait on the gate.\n> Second concern: reviews repeat\n> themselves.\n<!-- END SOURCE -->\n\nThe session's note after it: measure the waits.\n\n### What the session found\n<!-- item: RN-002 -->\n\nA section with no block.\n";
+
+fn row(id: &str, rest: &str) -> String {
+    format!(
+        "{{\"id\": \"{id}\", \"source\": \"{NOTES}\", \"anchor\": \"a\", {rest}\"returns\": []}}\n"
+    )
+}
+
+fn ledger(rows: &[String]) -> String {
+    rows.concat()
+}
+
+/// The two notes rows and one kept elsewhere, all UNCOVERED.
+fn plain() -> Vec<String> {
+    vec![
+        row("RN-001", "\"status\": \"UNCOVERED\", "),
+        row("RN-002", "\"status\": \"UNCOVERED\", "),
+        "{\"id\": \"RN-003\", \"source\": \"docs/x.md\", \"anchor\": \"line 1\", \"status\": \"UNCOVERED\", \"returns\": []}\n".to_owned(),
+    ]
+}
+
+fn tree(tag: &str, notes: &str, rows: &[String]) -> l7r_shared::tempdir::TempDir {
+    let root = repo(tag);
+    put(&root, NOTES, notes);
+    put(&root, LEDGER, &ledger(rows));
+    put(&root, "docs/x.md", "the reviewer should judge x\n");
+    root
+}
+
+fn run(root: &Path) -> Outcome {
+    cli(&[root.display().to_string()])
+}
+
+fn refused(out: &Outcome, says: &str) {
+    assert_eq!(out.code, 1, "{}", out.stdout);
+    assert!(out.stderr.contains(says), "{}", out.stderr);
+}
+
+#[test]
+fn the_notes_and_their_ledger_pass_the_title_s_header_needing_no_id() {
+    let root = tree("pc-plain", NOTES_TEXT, &plain());
+    let out = run(&root);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert_eq!(out.stdout, "check-process-coverage: 3 items (2 in the notes, 1 kept elsewhere), 3 UNCOVERED, 0 COVERED, 0 DECLINED; 0 returns; 0 UNCOVERED split children\n");
+}
+
+#[test]
+fn a_block_with_no_id_is_refused_with_the_next_id() {
+    let notes = NOTES_TEXT.replace("<!-- item: RN-001 -->\n", "");
+    let out = run(&tree("pc-noid", &notes, &plain()[1..]));
+    refused(
+        &out,
+        &format!("{NOTES}:9: a GM block has no id line before it - write <!-- item: RN-004 -->"),
+    );
+}
+
+#[test]
+fn a_blockless_section_with_no_id_is_refused() {
+    let notes = NOTES_TEXT.replace("<!-- item: RN-002 -->\n", "");
+    let out = run(&tree(
+        "pc-nosec",
+        &notes,
+        &[plain()[0].clone(), plain()[2].clone()],
+    ));
+    refused(&out, "the section \"What the session found\" holds no GM block and has no id line after its heading");
+}
+
+#[test]
+fn an_open_block_and_a_stray_closing_are_refused() {
+    let notes = NOTES_TEXT.replace("<!-- END SOURCE -->\n", "");
+    let out = run(&tree("pc-open", &notes, &plain()));
+    refused(
+        &out,
+        &format!("{NOTES}:10: a GM block opened here is not closed"),
+    );
+    let stray = format!("{NOTES_TEXT}<!-- END SOURCE -->\n");
+    refused(
+        &run(&tree("pc-stray", &stray, &plain())),
+        "an END SOURCE line closes no GM block",
+    );
+    let twice = NOTES_TEXT.replace(
+        "<!-- END SOURCE -->\n",
+        "<!-- item: RN-009 -->\n<!-- SOURCE: GM NOTES -->\n> more\n<!-- END SOURCE -->\n",
+    );
+    refused(
+        &run(&tree("pc-twice", &twice, &plain())),
+        &format!("{NOTES}:10: a GM block opened here is not closed before the next opening"),
+    );
+}
+
+#[test]
+fn an_id_line_out_of_place_or_written_twice_is_refused() {
+    let moved = NOTES_TEXT.replace(
+        "\nA section with no block.",
+        "\n<!-- item: RN-003 -->\nA section with no block.",
+    );
+    refused(
+        &run(&tree("pc-stray-id", &moved, &plain())),
+        "the id line of RN-003 marks neither a GM block",
+    );
+    let twice = NOTES_TEXT.replace("<!-- item: RN-002 -->", "<!-- item: RN-001 -->");
+    refused(
+        &run(&tree("pc-dup-id", &twice, &plain())),
+        "RN-001 is written twice (first at line 9) - give this item a new id, RN-004",
+    );
+}
+
+#[test]
+fn a_missing_row_a_second_row_and_an_unwritten_notes_row_are_refused() {
+    let out = run(&tree("pc-norow", NOTES_TEXT, &plain()[1..]));
+    refused(&out, &format!("{NOTES}:9: RN-001 has no row in {LEDGER}"));
+    let mut rows = plain();
+    rows.push(row("RN-002", "\"status\": \"UNCOVERED\", "));
+    rows.push(row("RN-007", "\"status\": \"UNCOVERED\", "));
+    let out = run(&tree("pc-tworows", NOTES_TEXT, &rows));
+    refused(&out, "RN-002 has a second row (first at line 2)");
+    assert!(out
+        .stderr
+        .contains("RN-007 is a row of the notes whose id is written nowhere"));
+    let mut rows = plain();
+    rows[1] = rows[1].replace(NOTES, "docs/x.md");
+    refused(
+        &run(&tree("pc-elsewhere", NOTES_TEXT, &rows)),
+        "RN-002's row does not name",
+    );
+}
+
+#[test]
+fn a_row_that_is_no_object_or_has_no_id_of_the_series_is_refused() {
+    let mut rows = plain();
+    rows.push("not json\n".to_owned());
+    rows.push("\n".to_owned());
+    rows.push("{\"id\": \"X-1\"}\n".to_owned());
+    let out = run(&tree("pc-junk", NOTES_TEXT, &rows));
+    refused(&out, &format!("{LEDGER}:4: not one JSON object"));
+    assert!(out.stderr.contains(&format!(
+        "{LEDGER}:6: a row whose id (\"X-1\") is not of the series"
+    )));
+}
+
+#[test]
+fn a_bad_status_and_missing_fields_are_refused() {
+    let rows = vec![
+        row("RN-001", "\"status\": \"DONE\", "),
+        row("RN-002", "\"status\": \"COVERED\", "),
+        "{\"id\": \"RN-003\", \"source\": \"docs/gone.md\", \"status\": \"DECLINED\", \"returns\": [{\"date\": \"2026-12-06\"}]}\n".to_owned(),
+    ];
+    let out = run(&tree("pc-fields", NOTES_TEXT, &rows));
+    for says in [
+        "RN-001's status \"DONE\" is not UNCOVERED, COVERED or DECLINED",
+        "RN-002 is COVERED with no by",
+        "RN-002 is COVERED with no extent",
+        "RN-003 has no anchor",
+        "RN-003 is DECLINED with no reason",
+        "RN-003's return 1 has no date or no reason",
+        "RN-003's source docs/gone.md does not exist",
+    ] {
+        refused(&out, says);
+    }
+    let rows = vec![
+        row("RN-001", "\"status\": \"COVERED\", \"by\": [\"lower_case\", \"ONE\", \"BUILDER_4\", \"MEASURED_MAX_BUILDERS\"], \"extent\": \"fully\", "),
+        format!("{{\"id\": \"RN-002\", \"source\": \"{NOTES}\", \"anchor\": \"a\", \"status\": \"DECLINED\", \"reason\": \"not ours\", \"returns\": 3}}\n"),
+        plain()[2].clone(),
+    ];
+    let out = run(&tree("pc-idents", NOTES_TEXT, &rows));
+    refused(
+        &out,
+        "RN-001 is COVERED by \"lower_case\", not an ident's form",
+    );
+    assert!(
+        out.stderr.contains("by \"ONE\"")
+            && out.stderr.contains("by \"BUILDER_4\"")
+            && !out.stderr.contains("by \"MEASURED_MAX_BUILDERS\"")
+    );
+    assert!(out.stderr.contains("RN-002's returns is not a list"));
+}
+
+/// RN-001 split into RN-004 and RN-005, each quoting a concern of its passage; `parent` the passage's status and fields.
+fn split(parent: &str, four: &str, five: &str) -> Vec<String> {
+    vec![
+        row("RN-001", &format!("{parent}\"split_into\": [\"RN-004\", \"RN-005\"], ")),
+        plain()[1].clone(),
+        plain()[2].clone(),
+        format!("{{\"id\": \"RN-004\", \"source\": \"{NOTES}\", \"anchor\": \"First concern: builders wait on the gate.\", \"split_from\": \"RN-001\", {four}}}\n"),
+        format!("{{\"id\": \"RN-005\", \"source\": \"{NOTES}\", \"anchor\": \"Second concern: reviews repeat themselves.\", \"split_from\": \"RN-001\", {five}}}\n"),
+    ]
+}
+
+const COVERED: &str =
+    "\"status\": \"COVERED\", \"by\": [\"GATE_WAIT_BOUND\"], \"extent\": \"fully\", ";
+const UNC: &str = "\"status\": \"UNCOVERED\", \"returns\": []";
+const COV_CHILD: &str = "\"status\": \"COVERED\", \"by\": [\"GATE_WAIT_BOUND\"], \"extent\": \"fully\", \"returns\": []";
+const RULING: &str = "{\"id\": \"CR-001\", \"item\": \"RN-001\", \"idents\": [\"GATE_WAIT_BOUND\"], \"ruling\": \"PARTIAL\", \"why\": \"two concerns\", \"concerns\": [\"First concern: builders wait on the gate.\", \"Second concern: reviews repeat themselves.\"], \"date\": \"2026-12-06\", \"commit\": \"abc\"}\n";
+
+/// A committed base with `base` as its ledger, then `now` as the ledger on top.
+fn ratcheted(tag: &str, base: &[String], now: &[String], rulings: Option<&str>) -> Outcome {
+    let root = tree(tag, NOTES_TEXT, base);
+    commit(&root);
+    based(&root);
+    put(&root, LEDGER, &ledger(now));
+    if let Some(r) = rulings {
+        put(&root, RULINGS, r);
+    }
+    run(&root)
+}
+
+#[test]
+fn a_split_s_rows_name_each_other_and_quote_their_passage() {
+    let out = run(&tree("pc-split-one", NOTES_TEXT, &[row("RN-001", "\"status\": \"UNCOVERED\", \"split_into\": [\"RN-004\"], "), plain()[1].clone(), plain()[2].clone(), format!("{{\"id\": \"RN-004\", \"source\": \"{NOTES}\", \"anchor\": \"First concern: builders wait on the gate.\", \"split_from\": \"RN-001\", {UNC}}}\n")]));
+    refused(
+        &out,
+        "RN-001's split_into names 1 row(s) - a split names two children or more",
+    );
+    let mut rows = split("\"status\": \"UNCOVERED\", ", UNC, UNC);
+    rows[0] = rows[0].replace("\"RN-005\"]", "\"RN-005\", \"RN-006\", \"RN-002\"]");
+    rows[4] = rows[4]
+        .replace("themselves", "nothing")
+        .replace(NOTES, "docs/x.md");
+    rows.push(format!("{{\"id\": \"RN-007\", \"source\": \"{NOTES}\", \"anchor\": \"x\", \"split_from\": \"RN-009\", {UNC}}}\n"));
+    rows.push(format!("{{\"id\": \"RN-008\", \"source\": \"{NOTES}\", \"anchor\": \"x\", \"split_from\": \"RN-002\", {UNC}}}\n"));
+    let out = run(&tree("pc-split-bad", NOTES_TEXT, &rows));
+    for says in [
+        "RN-001's split_into names RN-006, which has no row",
+        "RN-001's split_into names RN-002, whose split_from does not name it back",
+        "RN-005's source is not its passage RN-001's",
+        "RN-005's anchor does not stand in the words of RN-001",
+        "RN-007's split_from names RN-009, which has no row",
+        "RN-008's split_from names RN-002, whose split_into does not list it",
+    ] {
+        refused(&out, says);
+    }
+}
+
+#[test]
+fn a_split_of_an_uncovered_passage_and_an_anchor_in_the_session_s_text_pass() {
+    let mut rows = split("\"status\": \"UNCOVERED\", ", COV_CHILD, UNC);
+    rows[4] = rows[4].replace(
+        "Second concern: reviews repeat themselves.",
+        "The session's note after it: measure the waits.",
+    );
+    let out = ratcheted("pc-split-unc", &plain(), &rows, None);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert!(out.stdout.contains("4 items (3 in the notes, 1 kept elsewhere), 3 UNCOVERED, 1 COVERED, 0 DECLINED; 0 returns; 1 UNCOVERED split children"));
+}
+
+/// A child split again quotes its passage's passage, and a row with no `returns` field reads as none.
+#[test]
+fn a_split_child_split_again_quotes_the_first_passage() {
+    let mut rows = split(
+        "\"status\": \"UNCOVERED\", ",
+        &format!("\"split_into\": [\"RN-006\", \"RN-007\"], {UNC}"),
+        UNC,
+    );
+    rows.push(format!("{{\"id\": \"RN-006\", \"source\": \"{NOTES}\", \"anchor\": \"builders wait\", \"split_from\": \"RN-004\", {UNC}}}\n"));
+    rows.push(format!("{{\"id\": \"RN-007\", \"source\": \"{NOTES}\", \"anchor\": \"on the gate.\", \"split_from\": \"RN-004\", \"status\": \"UNCOVERED\"}}\n"));
+    let out = run(&tree("pc-split-twice", NOTES_TEXT, &rows));
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    rows[6] = rows[6].replace("on the gate.", "off the gate.");
+    let out = run(&tree("pc-split-twice-bad", NOTES_TEXT, &rows));
+    refused(
+        &out,
+        "RN-007's anchor does not stand in the words of RN-004",
+    );
+}
+
+#[test]
+fn a_split_of_a_section_or_a_passage_kept_elsewhere_quotes_its_words() {
+    let mut rows = plain();
+    rows[1] = row(
+        "RN-002",
+        "\"status\": \"UNCOVERED\", \"split_into\": [\"RN-004\", \"RN-005\"], ",
+    );
+    rows[2] = rows[2].replace(
+        "\"status\"",
+        "\"split_into\": [\"RN-006\", \"RN-007\"], \"status\"",
+    );
+    for (id, from, src, anchor) in [
+        ("RN-004", "RN-002", NOTES, "What the session found"),
+        ("RN-005", "RN-002", NOTES, "A section with no block."),
+        ("RN-006", "RN-003", "docs/x.md", "the reviewer should"),
+        ("RN-007", "RN-003", "docs/x.md", "judge x"),
+    ] {
+        rows.push(format!("{{\"id\": \"{id}\", \"source\": \"{src}\", \"anchor\": \"{anchor}\", \"split_from\": \"{from}\", {UNC}}}\n"));
+    }
+    let out = run(&tree("pc-split-sec", NOTES_TEXT, &rows));
+    assert_eq!(out.code, 0, "{}", out.stderr);
+}
+
+#[test]
+fn a_covered_passage_split_into_an_uncovered_child_needs_its_ruling_or_a_return() {
+    let base = vec![
+        row("RN-001", COVERED),
+        plain()[1].clone(),
+        plain()[2].clone(),
+    ];
+    // no ruling and no return: refused
+    let out = ratcheted("pc-cov-bare", &base, &split(COVERED, COV_CHILD, UNC), None);
+    refused(&out, "RN-005 is an UNCOVERED split child of RN-001, which was COVERED at the base, with no reason on record");
+    // a ruling that holds: passes
+    let ruled = split(
+        &format!("{COVERED}\"split_ruling\": \"CR-001\", "),
+        COV_CHILD,
+        UNC,
+    );
+    let out = ratcheted("pc-cov-ruled", &base, &ruled, Some(RULING));
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    // no ruling but a return on the UNCOVERED child: passes
+    let returned = split(COVERED, COV_CHILD, "\"status\": \"UNCOVERED\", \"returns\": [{\"date\": \"2026-12-06\", \"reason\": \"half of it was never spoken to\"}]");
+    let out = ratcheted("pc-cov-return", &base, &returned, None);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert!(out
+        .stdout
+        .contains("; 1 returns; 1 UNCOVERED split children"));
+}
+
+#[test]
+fn a_split_ruling_that_is_no_partial_of_the_passage_or_lacks_a_child_s_anchor_is_refused() {
+    let base = vec![
+        row("RN-001", COVERED),
+        plain()[1].clone(),
+        plain()[2].clone(),
+    ];
+    let ruled = split(
+        &format!("{COVERED}\"split_ruling\": \"CR-001\", "),
+        COV_CHILD,
+        UNC,
+    );
+    for (tag, ruling, says) in [
+        (
+            "pc-r-none",
+            None,
+            "its split_ruling \"CR-001\" names no line of",
+        ),
+        (
+            "pc-r-item",
+            Some(RULING.replace("\"item\": \"RN-001\"", "\"item\": \"RN-002\"")),
+            "its split_ruling CR-001 is not a PARTIAL ruling of RN-001",
+        ),
+        (
+            "pc-r-kind",
+            Some(RULING.replace("PARTIAL", "MISSED")),
+            "its split_ruling CR-001 is not a PARTIAL ruling of RN-001",
+        ),
+        (
+            "pc-r-anchor",
+            Some(RULING.replace(
+                "\"Second concern: reviews repeat themselves.\"",
+                "\"something else\"",
+            )),
+            "its split_ruling CR-001 holds no concern quoting the anchor of RN-005",
+        ),
+        // T04's form: a PARTIAL of one concern carries `concerns` empty, which backs no split
+        (
+            "pc-r-one",
+            Some(RULING.replace(
+                "[\"First concern: builders wait on the gate.\", \"Second concern: reviews repeat themselves.\"]",
+                "[]",
+            )),
+            "its split_ruling CR-001 holds no concern quoting the anchor of RN-004, RN-005",
+        ),
+    ] {
+        let out = ratcheted(tag, &base, &ruled, ruling.as_deref());
+        refused(&out, says);
+        let named = out.stderr.contains("RN-005 is an UNCOVERED split child");
+        assert!(named, "{tag}");
+    }
+}
+
+#[test]
+fn an_item_losing_its_coverage_needs_a_recorded_return() {
+    let base = vec![
+        row("RN-001", COVERED),
+        row("RN-002", "\"status\": \"DECLINED\", \"reason\": \"r\", "),
+        plain()[2].clone(),
+    ];
+    let out = ratcheted("pc-ret-bare", &base, &plain(), None);
+    refused(
+        &out,
+        "RN-001 was COVERED at the base and is UNCOVERED with no new return",
+    );
+    assert!(out.stderr.contains("RN-002 was DECLINED at the base"));
+    let now = vec![
+        "{\"id\": \"RN-001\", \"source\": \"dev/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"UNCOVERED\", \"returns\": [{\"date\": \"2026-12-06\", \"reason\": \"its ident was retired\"}]}\n".to_owned(),
+        row("RN-002", "\"status\": \"COVERED\", \"by\": [\"GATE_WAIT_BOUND\"], \"extent\": \"partly\", "),
+        plain()[2].clone(),
+        "{\"id\": \"RN-004\", \"source\": \"docs/x.md\", \"anchor\": \"judge x\", \"status\": \"UNCOVERED\", \"returns\": []}\n".to_owned(),
+    ];
+    let out = ratcheted("pc-ret-ok", &base, &now, None);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert!(out.stdout.contains(
+        "4 items (2 in the notes, 2 kept elsewhere), 3 UNCOVERED, 1 COVERED, 0 DECLINED; 1 returns"
+    ));
+}
+
+#[test]
+fn a_removed_row_a_removed_return_and_a_new_row_not_uncovered_are_refused() {
+    let base = vec![
+        "{\"id\": \"RN-001\", \"source\": \"dev/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"UNCOVERED\", \"returns\": [{\"date\": \"2026-12-06\", \"reason\": \"r\"}]}\n".to_owned(),
+        plain()[1].clone(),
+        plain()[2].clone(),
+    ];
+    let now = vec![row("RN-001", "\"status\": \"UNCOVERED\", "), plain()[1].clone(), "{\"id\": \"RN-004\", \"source\": \"docs/x.md\", \"anchor\": \"x\", \"status\": \"DECLINED\", \"reason\": \"r\", \"returns\": []}\n".to_owned()];
+    let out = ratcheted("pc-removed", &base, &now, None);
+    refused(&out, "RN-003 was a row at the base and is gone");
+    assert!(out
+        .stderr
+        .contains("RN-001 had 1 returns at the base and has 0"));
+    assert!(out
+        .stderr
+        .contains("RN-004 is new since the base and DECLINED"));
+    assert!(out.stderr.contains("3 problem(s); 3 items"));
+}
+
+#[test]
+fn a_tree_with_neither_file_has_nothing_to_check_and_a_bad_argument_is_usage() {
+    let root = repo("pc-empty");
+    let out = run(&root);
+    assert_eq!(out.code, 0);
+    assert!(out.stdout.contains("nothing to check"));
+    assert_eq!(cli(&["--x".to_owned()]).code, 2);
+    assert_eq!(cli(&["a".to_owned(), "b".to_owned()]).code, 2);
+}
+
+/// What `make file-staged` hands in: a tree read through closures, and the base ledger as text.
+#[test]
+fn the_judgment_reads_any_tree_it_is_handed() {
+    let read = |p: &str| match p {
+        NOTES => Some(NOTES_TEXT.to_owned()),
+        LEDGER => Some(ledger(&plain()[..2])),
+        _ => None,
+    };
+    let exists = |p: &str| p == "docs/x.md";
+    let mut moved = plain();
+    moved[2] = moved[2].replace("docs/x.md", "docs/y.md");
+    let v = judge(
+        &Tree {
+            read: &|p: &str| (p == LEDGER).then(|| ledger(&moved)).or_else(|| read(p)),
+            exists: &exists,
+        },
+        None,
+    );
+    assert_eq!(v.problems.len(), 1, "{:?}", v.problems);
+    assert!(v.problems[0].contains("RN-003's source docs/y.md does not exist"));
+    let v = judge(
+        &Tree {
+            read: &read,
+            exists: &exists,
+        },
+        Some(&ledger(&plain())),
+    );
+    assert_eq!(v.problems.len(), 1);
+    assert!(v.problems[0].contains("RN-003 was a row at the base and is gone"));
+    assert!(v.summary.starts_with("2 items"));
+}
+
+/// The notes and ledger T02 wrote (84b1a1e7f6), as the tree holds them: every item UNCOVERED passes (SC-009).
+#[test]
+fn the_real_notes_and_ledger_pass() {
+    let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let out = cli(&[top.display().to_string()]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert!(out.stdout.contains(" UNCOVERED, "), "{}", out.stdout);
+}

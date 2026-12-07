@@ -66,13 +66,16 @@ enum Stop {
     Merge(Vec<String>),
     /// What the filing would put on `staging`: a task id on a second task line, each said ([`super::taken_ids`], 464 T131).
     Taken(Vec<String>),
+    /// The process reviewer notes or their ledger as the filing would put them on `staging`: each refusal of `check process-coverage`
+    /// (479 T03, [`coverage`]).
+    Coverage(Vec<String>),
 }
 
 impl Stop {
     /// What stops, each line: a file the merge cannot finish, or a task id on a second line.
     fn said(&self) -> &[String] {
         match self {
-            Self::Merge(v) | Self::Taken(v) => v,
+            Self::Merge(v) | Self::Taken(v) | Self::Coverage(v) => v,
         }
     }
 }
@@ -365,6 +368,12 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
             must(tree, &["checkout", "-q", "--detach", head])?;
             return Ok(Err(Stop::Taken(taken)));
         }
+        // the process reviewer notes or their ledger not whole, or coverage lost with no reason (479 T03): stopped before the swap
+        let coverage = coverage::refusals(tree, &tip, &to)?;
+        if !coverage.is_empty() {
+            must(tree, &["checkout", "-q", "--detach", head])?;
+            return Ok(Err(Stop::Coverage(coverage)));
+        }
         // what the landing's first pass would refuse once on `staging`, held back (468 T13)
         let held_back = held::held(tree, &tip, &to)?;
         let merged = to;
@@ -565,6 +574,18 @@ fn filing(
             ),
             1,
         )),
+        Err(Stop::Coverage(found)) => Ok(said(
+            String::new(),
+            format!(
+                "file-staged: STOPPED - {STAGING} unmoved, the clone back at its commit {}: the filing changes the process reviewer notes or their coverage ledger, and l7r-gate check process-coverage refuses what it would put on {STAGING} (479 T03):\n{}- fix each in the clone as its line says, then make file-staged MSG=\"<subject>\" again\n",
+                short(&head),
+                found.iter().fold(String::new(), |mut s, f| {
+                    let _ = writeln!(s, "  {f}");
+                    s
+                })
+            ),
+            1,
+        )),
         Err(Stop::Merge(stops)) => Ok(said(
             String::new(),
             format!(
@@ -738,6 +759,7 @@ fn chosen(tree: &Path, msg: &str, files: &[String], committed: &str) -> Reply {
 }
 
 mod carried;
+mod coverage;
 mod held;
 mod sections;
 

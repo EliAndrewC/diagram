@@ -9,6 +9,8 @@ publish = false
 fancy-regex = { workspace = true }
 # a hand-in pends the round arbiter's tooling fix through the arbiter's own `fix done ... LANDING=` path (461 T144)
 l7r_gate_arbiter = { path = "../arbiter" }
+# `make file-staged` asks the process reviewer notes' check of a filing of the notes or their ledger (479 T03)
+l7r_gate_checks = { path = "../checks" }
 # the backup push reads the push credential as sync-with-main does (`l7r-gate github-token`, 464 T136)
 l7r_gate_ci = { path = "../ci" }
 l7r_gate_claims = { path = "../claims" }
