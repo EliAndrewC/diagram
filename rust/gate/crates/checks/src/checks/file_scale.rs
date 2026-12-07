@@ -1,3 +1,5 @@
+//! PROCESS: FILE_LINE_CAP
+//!
 //! No source file past the ~1,000-line bar, and no directory past 5,000 files (constitution Principle X clause 13; feature 449 T065, from `check-file-scale.py`). A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::BTreeMap;

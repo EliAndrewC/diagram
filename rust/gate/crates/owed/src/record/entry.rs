@@ -1,3 +1,5 @@
+//! PROCESS: MODAL_ENTRY_DRIFT_CHECKED
+//!
 //! Which feature classes' modal prose may have gone stale (`scripts/record/entry_owed.py`, feature 234; ported by feature 449 T149 under
 //! `ask:449-phase4-slices` Q5, with the registry it reads): a class is named when a research question its `Entry:` names had its findings
 //! changed in this delta AND the class's own explanation prose did not.

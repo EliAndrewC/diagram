@@ -1,0 +1,8 @@
+{
+  "label": "RULED",
+  "values": [],
+  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
+  "enforcement": {"none": "retired: its guard was deleted with no successor (481 plan D12, class (a))"},
+  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"},
+  "retired": {"date": "2026-11-07", "replaced_by": null, "why": "perf_review.py and the Python engine it counted were deleted (feature 444 T39, ea5638968e); the hollow push call was removed by 449 T223 (0559cff934); the work budget, which no ident yet names, holds the Rust stages' counted work"}
+}

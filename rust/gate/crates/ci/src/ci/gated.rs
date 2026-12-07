@@ -1,3 +1,5 @@
+//! PROCESS: PAID_CI_RUN_CONDITIONS
+//!
 //! The route and a gated push's conditions (FR-001a; what `ci/decision.py` and `ci/dispatch.py` did with the remote off). Engine code in
 //! the delta is the GATED route, and it lands only on a green local `make done` of exactly the engine content the merge with main would
 //! land, in a complete feature; every condition is evaluated and printed even after one fails, so a session sees the whole picture in

@@ -1,3 +1,5 @@
+//! PROCESS: GUARD_CRATE_NOT_DEPENDED_ON
+//!
 //! No crate builds on the guard (feature 451 T66). T58 moved what the gate's crates, the Mode A engine, the browser and the embedder read
 //! of the guard into `l7r_shared` (`rust/guard/shared`), so a hook edit rebuilds the guard alone: 1 crate where it rebuilt 32 (measured
 //! 2026-11-21, T58's `measure.sh`). A crate that named `l7r_guard` again would put the 32 back and fail nothing else, so every `Cargo.toml`
