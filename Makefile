@@ -944,12 +944,6 @@ tier-findings:  ## [project] the tier review's findings a class at a time - find
 wait-reply:     ## [project] a dispatching agent's wait for its agent's reply in its own turn (468 T33): a nested Agent dispatch is always asynchronous, so the dispatcher (spec-cycle) runs this in the same turn - it waits up to 160 s a call for the agent's FINAL message in FORM (verdict: a VERDICT: line; spec-fidelity: a line opening FAITHFUL, CHANGES REQUIRED or NOT-REVIEWABLE; spec-amend: a COMMIT: or NOT SETTLED: line), an interim stop never counted, saves it whole to REPLY, exit 0; exit 3 while owed - run it again   FORM=verdict|spec-fidelity|spec-amend OUTPUT=<the launch's output_file> REPLY=<file>
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews wait-reply "$(FORM)" "$(OUTPUT)" "$(REPLY)"
 
-coverage-bundle: ## [project] the process reviewer's adversarial coverage check, its bundles (479 T04, plan D7): for each COVERED item of dev/process/coverage.jsonl (or those IDS names, each COVERED; a split passage judged through its children), its original words whole - a passage's block and the session's text kept with it - and every file of each ident directory its by names (dev/process/<IDENT>/, each once a bundle), 8 items a bundle under l7r-coverage/<stamp>/ of the git common directory, one coverage-check dispatch line a bundle, dispatched at once as a wave; informal, read by no gate; "0 COVERED items" while none is   [IDS="RN-001,RN-002"]
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews coverage-bundle $(if $(IDS),--ids "$(IDS)",)
-
-coverage-checked: ## [project] record a coverage-check reply (479 T04, plan D7): each ruling one line of dev/process/coverage-rulings.jsonl - id CR-<n> (one past the file's highest, never reused), item, idents, ruling, why, concerns, date, ledger_commit - against the bundle its BUNDLE line names; a reply missing an item or naming one not asked, a ruling outside CAPTURED, PARTIAL and MISSED, a PARTIAL saying neither SPLIT: DISTINCT nor SPLIT: ONE, or a concern not quoted from the item's words refused whole, nothing written   FILE=<the agent's reply, saved whole>
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews coverage-checked "$(FILE)"
-
 coverage-exempt: ## [tests] the engine files the Rust port replaces, exempt from the coverage floor (dev/coverage-exempt.json; feature 448, the GM 2026-11-02); PRUNE=1 drops the stale entries   [PRUNE=1]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" coverage-exempt list $(if $(PRUNE),--prune,)
 
