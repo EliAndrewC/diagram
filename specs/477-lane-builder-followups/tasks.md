@@ -60,3 +60,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T41 [bugfix] a feature directory file-staged holds back diverges staging from the clone, so the next filing conflicts on it: 479's unsettled amendment 1 (626047a1d5) was held back by file-staged (12792fc41d, '1 feature directory held back'), then its next round (606365254d) stopped the following file-staged on specs/479-process-idents/spec.md and the session merged by hand (2026-12-07); a held-back directory should stay the clone's alone and its later commits held back too, never merged against staging's older copy
       research: rendering
+- [ ] T42 [bugfix] 477 T37's two open windows (its report /diagram/.git/l7r-reports/477-T37.md): a note folded under a task whose builder is working, filed after the lane's carry deleted that task's refs but before its landing's tick, is not marked late, so the tick still archives it unbuilt; and a late note the builder did see and build still gets its own box (should close as already built)
+      research: rendering
