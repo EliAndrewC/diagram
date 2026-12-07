@@ -947,3 +947,34 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
 }
 
 mod gm_box;
+
+/// 477 T37, RED FIRST: a tick of a task with a note folded in late (its builder in flight) keeps that note open as a box of its own,
+/// never archived with the task unbuilt; a plain note is archived with it.
+#[test]
+fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
+    use l7r_gate_plan::plan::folded::{FOLDED, LATE};
+    let dir = repo("late");
+    let root = root_of(&dir);
+    let tasks = crate::tests::TASKS.replace(
+        "- [ ] T02 the second\n",
+        &format!("- [ ] T02 the second\n{FOLDED}a lint\n{FOLDED}a quote{LATE}b4 held T02]\n"),
+    );
+    put(&root, "specs/9001-x/tasks.md", &tasks);
+    let env = crate::tests::env_of(&[
+        ("PLAN_REVIEW_OK", REASON),
+        ("L7R_GATE_TREE", &root.to_string_lossy()),
+    ]);
+    let done = cli_with(&words(&["9001", "T02", "built"]), &root, &env);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert!(
+        done.stdout.contains("tick: kept open T02a"),
+        "{}",
+        done.stdout
+    );
+    let open = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let kept = open.contains("- [ ] T02a a quote (folded into T02 late, b4 held T02");
+    assert!(kept, "{open}");
+    let archived = std::fs::read_to_string(root.join("specs/9001-x/tasks-done.md")).unwrap();
+    let rode = archived.contains(&format!("{FOLDED}a lint\n")) && !archived.contains("a quote");
+    assert!(rode, "{archived}");
+}

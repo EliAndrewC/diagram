@@ -195,14 +195,14 @@ fn release(d: &Path, tid: &str) {
 
 /// What one filing puts into one file: `text` at byte `at` of the text it read.
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct Insert {
+pub(crate) struct Insert {
     at: usize,
     text: String,
 }
 
 impl Insert {
     /// `to` with the text put in.
-    fn applied(&self, to: &str) -> String {
+    pub(crate) fn applied(&self, to: &str) -> String {
         format!("{}{}{}", &to[..self.at], self.text, &to[self.at..])
     }
 
@@ -217,7 +217,7 @@ impl Insert {
     }
 }
 
-fn add_box(tasks: &str, tid: &str, title: &str, physical: bool) -> Insert {
+pub(crate) fn add_box(tasks: &str, tid: &str, title: &str, physical: bool) -> Insert {
     let research = if physical { "physical" } else { "rendering" };
     let boxed = format!(
         "- [ ] {tid} {title}\n      research: {research}\n{}",

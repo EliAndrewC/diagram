@@ -17,6 +17,7 @@
 //! (T119's rule that no command form vanishes unannounced). `--archive <feature>` moves the feature's ticked tasks to tasks-done.md, the
 //! tick's last step alone (feature 449 T142).
 
+mod late;
 pub mod refusal;
 pub mod text;
 
@@ -345,6 +346,8 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         Ok(t) => t,
         Err(why) => return raised("tick", out, &err, &why),
     };
+    // 477 T37: a note folded in while the task's builder was in flight kept open as a box of its own, never archived with it unbuilt
+    let (text, kept_open) = late::split(dir, &text, task);
     let (new, line) = match tick_text(dir, &text, task, note, boxes) {
         Ok(done) => done,
         Err(Refused::Value(why)) => {
@@ -397,6 +400,9 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         "ticked {shown}\n{remaining} task(s) still open in {}",
         rel.display()
     );
+    for said in &kept_open {
+        let _ = writeln!(out, "{said}");
+    }
     if let Some((_, said)) = &gm_said {
         let _ = writeln!(out, "{said}");
     }
