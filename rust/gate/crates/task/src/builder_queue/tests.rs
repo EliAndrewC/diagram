@@ -333,6 +333,17 @@ fn a_second_line_of_an_entry_already_open_is_refused_naming_its_line() {
     let twice = ask("queue-add", &["T01", "9001", "closing-half"], &root);
     assert_eq!(twice.code, 2);
     assert!(twice.stderr.contains("T01 closing-half is already queued, waiting on T01's earlier entry, line 6, at specs/9001-x/queue.txt line 7: "), "{}", twice.stderr);
+    // 477 T67: an entry whose tasks overlap an open one of its kind is refused too, a bundle over a single and a single under a bundle
+    let bundle = ask("queue-add", &["T01,T02", "9001", "fix"], &root);
+    assert_eq!(bundle.code, 2, "{}", bundle.stdout);
+    assert!(bundle.stderr.starts_with("queue-add: refused - T01,T02 fix overlaps T01 fix, already queued, READY, at specs/9001-x/queue.txt line 6: T01 fix crates=- files=-; mend that line in queue.txt by hand, or add another once it is built\n"), "{}", bundle.stderr);
+    let pair = ask("queue-add", &["T02,T03", "9001", "fix"], &root);
+    assert_eq!(pair.code, 0, "{}", pair.stderr);
+    let single = ask("queue-add", &["T03", "9001", "fix"], &root);
+    assert_eq!(single.code, 2, "{}", single.stdout);
+    assert!(single.stderr.starts_with("queue-add: refused - T03 fix overlaps T02,T03 fix, already queued, READY, at specs/9001-x/queue.txt line 8: T02,T03 fix crates=- files=-; "), "{}", single.stderr);
+    let after = std::fs::read_to_string(&at).unwrap();
+    assert_eq!(after.lines().count(), 8, "{after}");
 }
 
 /// The started feature 9001 with an open `[perf]` task T06 on top of [`queued`]'s fixture.
@@ -616,11 +627,11 @@ fn a_fix_entry_whose_task_line_names_a_mechanism_is_flagged_with_the_build_half_
 #[test]
 fn queue_add_flags_a_fix_entry_whose_task_line_names_a_mechanism() {
     let (_dir, root) = mechanisms("queue-add-flag");
-    // 477 T64: T10's and T02's own lines retyped, so the fix lines added below are no second line of an open entry
+    // 477 T64, T67: T10's, T02's and their bundle's lines retyped, so the fix lines added below overlap no open fix entry
     put(
         &root,
         "specs/9001-x/queue.txt",
-        "T02 measurement measures=1 files=docs/e.md\nT10 build-half files=docs/c.md\nT11 measurement measures=1 files=-\nT02,T10 fix files=docs/f.md\nT12 fix files=docs/d.md\nT09 fix files=-\n",
+        "T02 measurement measures=1 files=docs/e.md\nT10 build-half files=docs/c.md\nT11 measurement measures=1 files=-\nT02,T10 measurement measures=1 files=docs/f.md\nT12 fix files=docs/d.md\nT09 fix files=-\n",
     );
     let said = ask(
         "queue-add",

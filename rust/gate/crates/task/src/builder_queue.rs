@@ -633,22 +633,34 @@ fn unmet_waits(
     Some(format!("waits=lane:{id}: the lane's log names no such batch or repair (make lane lists them) - name a batch (lane-<n>) or a repair (r<n>) whose batch must land first"))
 }
 
-/// Why `make queue-add` refuses `entry` as a second line of one already open (477 T64): an entry of the same tasks and kind, neither
-/// landed nor built, named with its state and line. Another kind of the same task (a closing half after its build half) and a line
-/// after a built one (a task that needs another builder) are no duplicate. A queue that does not parse is read as no queue here.
+/// Why `make queue-add` refuses `entry` as a second line of one already open (477 T64, T67): an entry of the same kind whose tasks
+/// overlap the new one's - the same set, a bundle holding one of them or one task of a bundle - neither landed nor built, named with
+/// its state and line. Another kind of the same task (a closing half after its build half) and a line after a built one (a task that
+/// needs another builder) are no duplicate. A queue that does not parse is read as no queue here.
 fn already_open(p: &Pool, dir: &Path, at: &str, entry: &queue::Entry) -> Option<String> {
     let board = queue::board(&p.clone, &p.common, dir, &builder_pool::read(&p.common)).ok()?;
+    let (e, s) = board.entries.iter().zip(&board.states).find(|(e, s)| {
+        e.kind == entry.kind
+            && e.tasks.iter().any(|t| entry.tasks.contains(t))
+            && !matches!(s, State::Landed | State::Built(_))
+    })?;
     let mut want = entry.tasks.clone();
     want.sort();
-    let (e, s) = board.entries.iter().zip(&board.states).find(|(e, s)| {
-        let mut tasks = e.tasks.clone();
-        tasks.sort();
-        tasks == want && e.kind == entry.kind && !matches!(s, State::Landed | State::Built(_))
-    })?;
+    let mut tasks = e.tasks.clone();
+    tasks.sort();
+    let what = if tasks == want {
+        format!("{} {} is already queued", entry.name(), entry.kind)
+    } else {
+        format!(
+            "{} {} overlaps {} {}, already queued",
+            entry.name(),
+            entry.kind,
+            e.name(),
+            e.kind
+        )
+    };
     Some(format!(
-        "{} {} is already queued, {}, at {at} line {}: {}; mend that line in queue.txt by hand, or add another once it is built",
-        entry.name(),
-        entry.kind,
+        "{what}, {}, at {at} line {}: {}; mend that line in queue.txt by hand, or add another once it is built",
         word(s),
         e.line,
         e.text()
