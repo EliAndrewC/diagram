@@ -299,14 +299,19 @@ pub fn unheld(
         .iter()
         .map(|(id, age, why)| format!("{id} (filed {:.0} minutes ago; {why})", age / 60.0))
         .collect();
-    let line = format!(
+    let said_line = format!(
         "lane: {} repair(s) owed with no builder holding them past {:.0} minutes: {} - make builder-next names what can be handed out, make lane lists the lane's repairs (477 T104)",
         due.len(),
         bound / 60.0,
         named.join(", ")
     );
     let ids: Vec<&str> = due.iter().map(|(id, _, _)| *id).collect();
-    Some(json!({"why": UNHELD, "repairs": ids, "line": line}))
+    Some(json!({"why": UNHELD, "repairs": ids, "line": said_line}))
+}
+
+/// Whether the correctness tier's runner is alive under `common`: its lock held ([`Watch::tier_alive`]).
+pub fn tier_alive_of(common: &Path) -> impl Fn() -> bool + '_ {
+    move || l7r_shared::lane_wake::lock_held(common, l7r_shared::lane_wake::CHECK_LOCK)
 }
 
 /// The open repair entries under `common` no builder's tree holds and the lane's runner does not own (`repairs::offer` over the

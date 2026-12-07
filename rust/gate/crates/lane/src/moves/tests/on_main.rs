@@ -121,9 +121,9 @@ fn r329_s_change_standing_on_origin_main_is_closed_moot_by_the_runner() {
         .contains("r329 answered moot (1 on origin/main)"));
     assert_eq!(made[0], moved);
     assert!(open(&w.common).is_empty());
-    let lane = w.lane();
+    let before = w.lane();
     assert!(sweep(&w.common, NOW).is_empty());
-    assert_eq!(w.lane(), lane);
+    assert_eq!(w.lane(), before);
 }
 
 /// The same close is made before `make builder-next` reads the queue, from any tree of the clone; outside a repository, nothing.
