@@ -96,6 +96,7 @@ so two tasks noting different entries edit different lines; add an entry as its 
 |  | `conflict_marker_hooks` (T023) - no staging of an unresolved merge conflict; |
 |  | `spec_commit_hooks` (467 T32) - a `spec-amend` or `spec-cycle` commit carries only its own feature's `specs/` paths (the cycle's ledger rows by `make ledger-owed COMMIT=`, never by git, 467 T42), `SPEC_COMMIT_OK` escapes; `gate_write_hooks` (T024) - no write the gate would see while it runs; |
 |  | `spec_commit_hooks/swept.rs` (477 T33) - the main session's broad `git add` or commit refused where it takes a `spec-cycle`, `spec-amend` or `tier-cycle` edit still uncommitted (each such edit recorded in `<git common dir>/l7r-agent-edits.json` with `HEAD`'s blob, spent by any commit of the file or, 477 T38, once the file matches `HEAD` again, at the guard's next call - 477 T48: a write not yet landed, a Bash command's recorded before it runs, only past `GRACE`, ten minutes), naming the path-only add; `SWEEP_OK` escapes; |
+|  | `spec_commit_hooks/swept.rs` `settle` (477 T54) - a Bash record settled at its own call's `PostToolUse` or `PostToolUseFailure` (by `tool_use_id`): dropped if its file still matches `HEAD`, landed otherwise; `GRACE` the backstop for a call in the background alone; |
 |  | `feature_approval_hooks` (T025) - no new feature without the GM's quoted approval; |
 |  | `budget_change_hooks` (T026) - a work budget changes only with the GM's own words; |
 |  | `ledger_hooks` (T027) - no commit of a ledger row short of a cell; |

@@ -6,7 +6,8 @@
 # spec-cycle's edit recorded and uncommitted, the main session's broad add or commit is refused naming the path-only add (red on
 # the old guard: 6 of 24 failed). 477 T48: a spec agent's Bash command, recorded before it runs, is not spent by the session's calls
 # while it runs (red on the old guard: 1 of 28 failed). 477 T53: the refusal reworded - the add or commit that takes only the
-# agent's files says to drop it (red on the old wording: 4 of 32 failed).
+# agent's files says to drop it (red on the old wording: 4 of 32 failed). 477 T54: a Bash record settled at its own call's end, so a
+# command that left its file alone holds no later edit of the session's (red on the old guard: 1 of 34 failed).
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"
 HOOK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/spec-commit-hooks.sh"
@@ -93,6 +94,19 @@ run spec-cycle "sleep 5; echo amended > $C/specs/470-other/spec.md"
 expect_allow 'the session while the command runs' '' "ls"
 echo amended > "$C/specs/470-other/spec.md"
 expect_block 'the command'"'"'s write, landed' '' "git -C $C add -A" 'specs/470-other/spec.md'
+# 477 T54: a Bash record is settled as its own call ends - a command that left its file alone holds nothing, so the session's own
+# edit of the file after it is the session's
+git -C "$C" reset -q --hard
+bash_call() {  # <event> <command>: the spec-cycle's Bash call t54 at that event
+  jq -nc --arg e "$1" --arg c "$2" --arg d "$C" \
+    '{hook_event_name: $e, tool_name: "Bash", cwd: $d, agent_type: "spec-cycle", agent_id: "c1", tool_use_id: "t54",
+      tool_input: {command: $c}, tool_response: {}}' | ( cd "$C" && "$HOOK" "$1" >/dev/null 2>&1 )
+}
+bash_call PreToolUse "echo amended > $C/specs/467-guard-hook-correctness/spec.md"
+bash_call PostToolUse "echo amended > $C/specs/467-guard-hook-correctness/spec.md"
+echo filed > "$C/specs/467-guard-hook-correctness/spec.md"
+expect_allow 'the session after the command' '' "ls"
+expect_allow 'the session'"'"'s own edit, the command ended' '' "git -C $C add -A"
 seen_log=$(cat "$W"/log/* 2>/dev/null)
 seen seen_log -q '"another-agent-s-edit"' && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a sweep refusal is not in the guard log"; }
 
