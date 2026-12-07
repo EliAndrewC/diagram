@@ -1,4 +1,4 @@
-//! PROCESS: GUARD_CRATE_NOT_DEPENDED_ON
+//! PROCESS: `GUARD_CRATE_NOT_DEPENDED_ON`
 //!
 //! No crate builds on the guard (feature 451 T66). T58 moved what the gate's crates, the Mode A engine, the browser and the embedder read
 //! of the guard into `l7r_shared` (`rust/guard/shared`), so a hook edit rebuilds the guard alone: 1 crate where it rebuilt 32 (measured
