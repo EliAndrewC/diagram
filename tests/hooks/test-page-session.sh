@@ -173,6 +173,16 @@ ok "exit 0, the runner handed the named path" '[ "$RC" = 0 ] && runner_is "$P" p
 ok "the note says the copies differ" 'grep -F "page-session: NOTE - the pages tree'"'"'s $FB differs from $R/$FB, so its session reads $R/$FB as named" "$T/out" >/dev/null'
 ok "no commit added" '[ "$(g -C "$P" rev-list --count HEAD)" = 2 ]'
 
+echo "case 15: a brief filed on staging and edited there in a second commit - the adding commit taken, the named path read, with a note"
+setup; pages; role "$P"; filed staging "$FB"; echo "edited on staging" > "$R/$FB"; g -C "$R" commit -qam "the brief, edited"; g -C "$R" branch -f staging HEAD
+run "$R/$FB"
+ok "exit 0, the adding commit taken" '[ "$RC" = 0 ] && pages_log | grep -Fx "(cherry picked from commit $FILED)" >/dev/null'
+ok "the runner is handed the named path, not the stale pages copy" 'runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$R/$FB"'
+ok "the note says the copies differ" 'grep -F "page-session: NOTE - the pages tree'"'"'s $FB differs from $R/$FB, so its session reads $R/$FB as named" "$T/out" >/dev/null'
+run "$R/$FB"
+ok "a second start agrees with the first: the same path, the same note, nothing taken again" \
+   '[ "$RC" = 0 ] && runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$R/$FB" && grep -F "differs from $R/$FB" "$T/out" >/dev/null && [ "$(g -C "$P" rev-list --count HEAD)" = 2 ]'
+
 echo "case 13: a brief already in the pages tree - named unchanged, nothing taken"
 setup; pages; role "$P"; mkdir -p "$P/specs/999-x/briefs"; echo here > "$P/$FB"; g -C "$P" add -A; g -C "$P" commit -qm here; run "$P/$FB"
 ok "exit 0, the runner handed it, no commit added" \

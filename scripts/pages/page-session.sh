@@ -56,10 +56,7 @@ take_in() { # <file> -> the path the session reads, on stdout
     && [ "$(git -C "$d" rev-parse --path-format=absolute --git-common-dir)" = "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)" ] \
     && [ "$(cd "$top" && pwd -P)" != "$(cd "$ROOT" && pwd -P)" ] || { printf '%s\n' "$f"; return 0; }
   rel="$(git -C "$d" rev-parse --show-prefix)$(basename "$f")"
-  if [ -e "$ROOT/$rel" ]; then
-    cmp -s "$f" "$ROOT/$rel" && { printf '%s\n' "$ROOT/$rel"; return 0; }
-    echo "page-session: NOTE - the pages tree's $rel differs from $f, so its session reads $f as named" >&2; printf '%s\n' "$f"; return 0
-  fi
+  [ -e "$ROOT/$rel" ] && { differs "$f" "$rel"; return 0; }
   for ref in staging develop; do
     c=$(git -C "$ROOT" log -1 --diff-filter=A --format=%h "refs/heads/$ref" -- "$rel" 2>/dev/null) && [ -n "$c" ] && break
   done
@@ -70,7 +67,13 @@ take_in() { # <file> -> the path the session reads, on stdout
     git -C "$ROOT" cherry-pick --abort >&2 2>/dev/null
     echo "page-session: the pages tree $ROOT did not take $c (above), which adds $rel on $ref - the pick is undone; take it by hand there (git -C $ROOT cherry-pick -x $c, resolved), then run this again" >&2; return 2; }
   echo "page-session: took $c into the pages tree $ROOT - its brief $rel was on $ref, not there" >&2
-  printf '%s\n' "$ROOT/$rel"
+  differs "$f" "$rel"
+}
+# <file> <rel> -> the pages tree's copy where it matches the named file byte for byte, else the named path with a note (477 T150:
+# the pick takes the commit that ADDED the path, so a brief edited since on staging or develop left the session the stale copy)
+differs() {
+  cmp -s "$1" "$ROOT/$2" && { printf '%s\n' "$ROOT/$2"; return 0; }
+  echo "page-session: NOTE - the pages tree's $2 differs from $1, so its session reads $1 as named" >&2; printf '%s\n' "$1"
 }
 TAKEN=""
 for b in $BRIEFS; do
