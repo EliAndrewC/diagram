@@ -17,6 +17,7 @@ pub mod agent_sync;
 pub mod census;
 pub mod checkpoint;
 pub mod closing;
+pub mod coverage;
 pub mod glyph;
 pub mod gm_review;
 pub mod ledger;
@@ -57,9 +58,11 @@ pub fn cli(args: &[String]) -> Reply {
         Some("ledger-owed") => ledger_passes::cli(rest, &ledger_passes::Env::of_process()),
         Some("ledger-passes") => ledger_passes::passes_cli(rest, &ledger_passes::Env::of_process()),
         Some("wait-reply") => wait_reply::cli(rest),
+        Some("coverage-bundle") => coverage::bundle_cli(rest, &gate_tree()),
+        Some("coverage-checked") => coverage::checked_cli(rest, &gate_tree()),
         _ => reply(
             String::new(),
-            "usage: l7r-gate reviews owed|deferred|discharge|prereq|checkpoint|snapshot|census|agent-sync|ledger-lint|ledger-rows|review-cost|ledger-owed|ledger-passes|wait-reply ...\n".to_owned(),
+            "usage: l7r-gate reviews owed|deferred|discharge|prereq|checkpoint|snapshot|census|agent-sync|ledger-lint|ledger-rows|review-cost|ledger-owed|ledger-passes|wait-reply|coverage-bundle|coverage-checked ...\n".to_owned(),
             2,
         ),
     }
