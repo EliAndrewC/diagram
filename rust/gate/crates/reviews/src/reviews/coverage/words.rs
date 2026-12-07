@@ -128,7 +128,9 @@ pub(super) fn of_source(root: &Path, row: &Row) -> Words {
         return none(format!("{} cannot be read", row.source));
     };
     let lines: Vec<&str> = text.lines().collect();
-    let markdown = row.source.ends_with(".md");
+    let markdown = Path::new(&row.source)
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("md"));
     if let Some((n, _)) = row
         .anchor
         .strip_prefix("line ")
