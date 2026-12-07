@@ -374,6 +374,7 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
         perf: BTreeSet::new(),
         unlanded: BTreeMap::new(),
         develop: false,
+        staged: BTreeMap::new(),
         unboxed: BTreeSet::new(),
         gm_asked: BTreeMap::new(), // GUARD_EDIT_OK: feature 468 T90 - the board fills it
         lane: BTreeMap::new(),     // GUARD_EDIT_OK: feature 468 T94 - the board fills it
@@ -425,11 +426,45 @@ pub(super) fn unlanded(
 /// holds as well as one origin/main holds: the handout stands at `develop`'s tip with origin/main merged into the tree's own base,
 /// so either is in the tree a builder starts from - the test `make builder-brief`'s handout applies. WHY: on 2026-12-07 ~05:00Z
 /// `make builder-next` held 479 T03 and T04 (waits=T02) for T02's 84b1a1e7f6 not yet on origin/main, while `make builder-brief
-/// T=T03 F=479` handed out b3 at develop's tip, which held it - each link of a chained feature waited a lane landing (hours). A
-/// commit on `staging` alone is in no start tree (the correctness tier has not moved `develop` onto it): it still waits (470 T19).
+/// T=T03 F=479` handed out b3, which held it - each link of a chained feature waited a lane landing (hours). b3 stood at
+/// `staging`'s tip, not `develop`'s (develop first held 84b1a1e7f6 at dcb720b4e5, 05:00:13Z): T03's line names T02, whose done commit
+/// `staging` held and `develop` lacked, so its handout started there ([`super::staging_start::staging_start`]); such an entry's wait
+/// is met on `staging` too ([`staging_met`], lane-259 f329). Any other entry's commit on `staging` alone still waits (470 T19).
 /// A knob the record cannot give reads as `origin`, the stricter.
 pub(super) fn develop_start(clone: &Path) -> bool {
     crate::tiers::value(clone, crate::tiers::START_BASE).is_ok_and(|v| v == "develop")
+}
+
+/// THE WAITS A `staging` START MEETS (477 T61, lane-259 f329): at `start-base` `develop` (`develop`), each entry some of whose
+/// waited-on tasks' `unlanded` done commits `staging` holds, and whose handout starts at `staging`'s tip
+/// ([`super::staging_start::staging_start`] gives a reason), by its line, with those tasks: the tree it starts from holds them, the
+/// test `make builder-brief` applies. Every other entry's staging-only commit still waits (470 T19). One rev-list over `staging`
+/// where anything is unlanded, a `staging_start` only for an entry waiting on such a commit.
+pub(super) fn staging_met(
+    clone: &Path,
+    key: &str,
+    entries: &[super::Entry],
+    unlanded: &BTreeMap<String, String>,
+    develop: bool,
+) -> BTreeMap<usize, BTreeSet<String>> {
+    if !develop || unlanded.is_empty() {
+        return BTreeMap::new();
+    }
+    let asked: Vec<&str> = unlanded.values().map(String::as_str).collect();
+    let held = held_by(clone, &asked, STAGING);
+    entries
+        .iter()
+        .filter_map(|e| {
+            let met: BTreeSet<String> = e
+                .waits
+                .iter()
+                .filter(|t| unlanded.get(*t).is_some_and(|c| held.contains(c)))
+                .cloned()
+                .collect();
+            (!met.is_empty() && super::staging_start::staging_start(clone, key, &e.tasks).is_some())
+                .then_some((e.line, met))
+        })
+        .collect()
 }
 
 /// The tasks an added line of a commit's diff opens as a box (`+- [ ] T<n> ...`) that no removed line held: the boxes a change

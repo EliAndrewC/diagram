@@ -237,6 +237,29 @@ fn folded_notes(out: &mut String, open: &str, task: &str) {
     }
 }
 
+/// The section whose heading opens with `query` (`HEADING=`), added to `out` and its citations to `found`, or the line saying none.
+fn by_heading_section<'q>(
+    dir: &Path,
+    query: &'q str,
+    feature: &str,
+    out: &mut String,
+    printed: &mut Vec<String>,
+    found: &mut Vec<(&'q str, Vec<String>)>,
+) {
+    match heading(dir, query) {
+        Some((file, text)) => {
+            *out += &section(&format!("{query} ({file})"), &text, printed);
+            found.push((query, cited(&text, feature, &[])));
+        }
+        None => {
+            _ = writeln!(
+                out,
+                "{query}: no heading that opens so in plan.md or plan-done.md"
+            );
+        }
+    }
+}
+
 /// The output for `words` (`<task[,task]>`, a bare number read as its id, a decision's id as itself) of the feature at `dir`.
 pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     let feature = dir.file_name().unwrap_or_default().to_string_lossy();
@@ -253,18 +276,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     let open = std::fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
     let mut found: Vec<(&str, Vec<String>)> = Vec::new();
     if by_heading {
-        match heading(dir, query) {
-            Some((file, text)) => {
-                out += &section(&format!("{query} ({file})"), &text, &mut printed);
-                found.push((query, cited(&text, feature, &[])));
-            }
-            None => {
-                _ = writeln!(
-                    out,
-                    "{query}: no heading that opens so in plan.md or plan-done.md"
-                );
-            }
-        }
+        by_heading_section(dir, query, feature, &mut out, &mut printed, &mut found);
     }
     for task in &tasks {
         if is_decision(task) {

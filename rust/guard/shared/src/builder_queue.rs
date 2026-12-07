@@ -32,7 +32,8 @@
 //! 4. `in flight` - a pool tree is held for one of its tasks;
 //! 5. `waiting` on a task its `waits=` names that is neither ticked nor carried, or whose last done commit is not yet on origin/main
 //!    (named with it; 470 T19 - the carry onto `staging` is no landing; at `start-base` `develop` a commit `develop` holds is met,
-//!    being in the tree a builder starts from, 477 T61), or on the GM (`waits=GM`, ended by editing the
+//!    being in the tree a builder starts from, 477 T61, and one `staging` holds for an entry whose handout starts at `staging`'s tip,
+//!    [`staging_start`], lane-259 f329), or on the GM (`waits=GM`, ended by editing the
 //!    word out - and only while an open GM question names it, 468 T90, [`gm`]), or on a lane batch not yet landed (`waits=lane:<batch|repair>`,
 //!    468 T94, [`lane`]: ended on its own when the batch, or the repair entry's batch, lands), or on the coordinating session (`waits=session`, 470 T72: a task the session runs itself - 463 T139's pause and
 //!    drain and T140's cutover, plan D7, every pool tree free - never READY to `make builder-next` whatever lands, listed by
@@ -386,6 +387,11 @@ pub struct Facts {
     /// A BUILDER'S TREE STARTS AT `develop`'s TIP (`start-base` `develop`, [`facts::develop_start`]; 477 T61): a waited-on hand-in
     /// `develop` holds meets its wait, and an unmet one is named "not yet on develop or origin/main" - filled by [`board`].
     pub develop: bool,
+    /// THE WAITS MET ON `staging` (477 T61, lane-259 f329): by each entry's line, its waited-on tasks whose unlanded done commit `staging`
+    /// holds, where the entry's handout starts at `staging`'s tip ([`staging_start::staging_start`] gives a reason) - the tree it starts
+    /// from holds them, the test `make builder-brief` applies. Every other entry's staging-only commit still waits (470 T19). Filled
+    /// by [`board`] ([`facts::staging_met`]).
+    pub staged: BTreeMap<usize, BTreeSet<String>>,
     /// THE WAITED-ON TASKS THE FEATURE LACKS (470 T37): each task some entry's `waits=` names with no box, open or ticked, in the
     /// feature's `tasks.md` or `tasks-done.md` - waited on, named so, never met: a bare `waits=` id is the line's own feature's.
     pub unboxed: BTreeSet<String>,
@@ -466,7 +472,8 @@ fn state(
             && (done(t) == 0
                 || f.uncarried.contains(*t)
                 || f.ejected.contains_key(*t)
-                || f.unlanded.contains_key(*t)
+                || (f.unlanded.contains_key(*t)
+                    && !f.staged.get(&e.line).is_some_and(|s| s.contains(*t)))
                 || f.unboxed.contains(*t))
     };
     // handed in but not on origin/main (470 T19): named with its done commit
@@ -700,6 +707,7 @@ pub fn board_in(
         .collect();
     facts.develop = facts::develop_start(clone);
     facts.unlanded = facts::unlanded(clone, reads, &facts.key, &waited, facts.develop);
+    facts.staged = facts::staging_met(clone, &facts.key, &entries, &facts.unlanded, facts.develop);
     facts.unboxed = waited
         .into_iter()
         .filter(|t| !facts.open.contains_key(t))
