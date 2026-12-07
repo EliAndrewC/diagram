@@ -21,3 +21,11 @@ undone) overturned it, said only in the ruling's prose. No field of a ruling tel
 reviewer's capped rounds by ruling and never as overturns, prints the overturn under what the records cannot give, and reads too
 harsh from the wording-only fixes alone; `HARSH_OVERTURNED` (0.05, a GUESS) was removed with it. `measurements.jsonl` line 1 holds
 the corrected run (base `5dba8a8b5a`): 22 reviewers, none read as too harsh or too lenient, four under 20 runs.
+
+## 2026-12-07, 479 T29: the overturn read from the ruling's own field
+
+The round arbiter's ruling form gained `reviewer` (`upheld` or `overturned`), which `make arbiter-ruled` asks of every capped
+round's `accept` (a batch's value given to each trigger but an exception with its own), so an overturn is no longer said only in
+prose. The command now counts each reviewer's rulings that say `upheld` or `overturned`, prints `<overturned> of <both>` for it, and
+reads too harsh past `HARSH_OVERTURNED` (0.25 of those rulings, a GUESS) beside the wording-only line. Every accept recorded before
+it is counted silent - in no share - and their number printed under what the records cannot give; none was rewritten.

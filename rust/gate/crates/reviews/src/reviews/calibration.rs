@@ -4,13 +4,14 @@
 //!
 //! THE TWO MEASURES (the session's, FR-028), read for each reviewer - the `check` of the review ledger's measured table
 //! (`dev/review-ledger.md`, feature 294 on) and the reviewer a round arbiter's ruling names:
-//! - TOO HARSH: its findings often overturned by the round arbiter, or fixed with no visible change. The overturn CANNOT be read: a
-//!   capped round's `accept` (`specs/*/arbiter.jsonl`, `kind` `round`) closes the unit whether the reviewer's last round was clean,
-//!   its findings were applied or filed, or a standing finding was waived, and no field of a ruling says which - of 8 modal accepts
-//!   read in full on 2026-12-07, 7 upheld their reviewer (`calibration/upheld.jsonl` holds two) and one, garden-pond's modal-form,
-//!   undid an edit it had asked for, said only in the ruling's prose. So each reviewer's capped
-//!   rounds are counted by ruling (the reviewer the `unit`'s word before `|`, else the `trigger`'s after `round:`), never as
-//!   overturns, and the harsh reading rests on the wording-only fixes alone.
+//! - TOO HARSH: its findings often overturned by the round arbiter, or fixed with no visible change. A capped round's `accept`
+//!   (`specs/*/arbiter.jsonl`, `kind` `round`) closes the unit whether its reviewer was upheld (its last round clean, its findings
+//!   applied or filed) or a standing finding waived - of 8 modal accepts read in full on 2026-12-07, 7 upheld their reviewer
+//!   (`calibration/upheld.jsonl` holds two) and one, garden-pond's modal-form, undid an edit it had asked for, said only in its
+//!   prose - so since 479 T29 a round's accept names `reviewer` `upheld` or `overturned` (`make arbiter-ruled` refuses one without),
+//!   and the overturn share is read from that field alone over the rulings that carry it; an accept before it is counted silent,
+//!   never as either. Each reviewer's capped rounds are also counted by ruling (the reviewer the `unit`'s word before `|`, else the
+//!   `trigger`'s after `round:`).
 //! - TOO LENIENT: a high pass rate while problems surface later in what it passed - a task line's `[regresses: <ref>]` mark (471 T18,
 //!   `l7r_gate_core::regresses`) naming a change that a run it passed names.
 //!
@@ -50,6 +51,9 @@ use crate::Reply;
 /// The fewest runs a reviewer is read on; under it the reading is "too few runs".
 /// PROCESS: REVIEWER_CALIBRATION
 pub const MIN_RUNS: usize = 20;
+/// Too harsh above this share of the capped-round rulings that record it whose reviewer was `overturned` (479 T29).
+/// PROCESS: REVIEWER_CALIBRATION
+pub const HARSH_OVERTURNED: f64 = 0.25;
 /// Too harsh above this share of its findings fixed with no visible change.
 /// PROCESS: REVIEWER_CALIBRATION
 pub const HARSH_WORDING: f64 = 0.25;
@@ -84,6 +88,10 @@ pub struct Figures {
     pub accepts: usize,
     pub continues: usize,
     pub faults: usize,
+    /// Of its capped rounds' rulings, those whose `reviewer` field (479 T29) says `upheld` or `overturned`; an `accept` with neither
+    /// (every one before 479 T29) is counted in no overturn share.
+    pub upheld: usize,
+    pub overturned: usize,
     /// The marks of a change it passed, each `<feature> <id> (<the change>)`.
     pub regressions: Vec<String>,
 }
@@ -123,7 +131,11 @@ impl Figures {
             return Reading::TooFew;
         }
         let over = |s: Option<f64>, line: f64| s.is_some_and(|s| s > line);
-        let harsh = over(share(self.wording, self.findings), HARSH_WORDING);
+        let harsh = over(share(self.wording, self.findings), HARSH_WORDING)
+            || over(
+                share(self.overturned, self.upheld + self.overturned),
+                HARSH_OVERTURNED,
+            );
         let lenient = over(share(self.passes, self.runs), LENIENT_PASS)
             && self.regressions.len() >= LENIENT_REGRESSIONS;
         match (harsh, lenient) {
@@ -143,6 +155,8 @@ pub struct Calibration {
     pub marks: usize,
     /// The arbiter's `ask` rulings, not read.
     pub asks: usize,
+    /// The capped rounds' `accept` rulings whose `reviewer` says neither `upheld` nor `overturned` (before 479 T29).
+    pub silent: usize,
     pub untied: Vec<String>,
     pub unread: Vec<String>,
 }
@@ -233,6 +247,12 @@ fn arbiter(text: &str, c: &mut Calibration) {
                         Some("accept") => f.accepts += 1,
                         Some("continue") => f.continues += 1,
                         Some("process-fault") => f.faults += 1,
+                        _ => {}
+                    }
+                    match v["reviewer"].as_str() {
+                        Some("upheld") => f.upheld += 1,
+                        Some("overturned") => f.overturned += 1,
+                        _ if v["ruling"] == "accept" => c.silent += 1,
                         _ => {}
                     }
                 }
@@ -372,7 +392,7 @@ fn listed(out: &mut String, head: &str, lines: &[String]) {
 /// The table, the lines, and what the records cannot give.
 #[must_use]
 pub fn report(c: &Calibration) -> String {
-    let mut out = String::from("reviewer | runs | pass rate | findings | wording-only fixes | capped rounds: accept / continue / fault | regressions passed | reading\n");
+    let mut out = String::from("reviewer | runs | pass rate | findings | wording-only fixes | capped rounds: accept / continue / fault | overturned of those that say | regressions passed | reading\n");
     for (name, f) in ranked(c) {
         let rate = share(f.passes, f.runs).map_or_else(|| "-".to_owned(), |s| format!("{s:.3}"));
         let unsure = if f.wording_unsure > 0 {
@@ -382,7 +402,7 @@ pub fn report(c: &Calibration) -> String {
         };
         let _ = writeln!(
             out,
-            "{name} | {} | {rate} | {} | {}{unsure} | {}: {} / {} / {} | {} | {}",
+            "{name} | {} | {rate} | {} | {}{unsure} | {}: {} / {} / {} | {} of {} | {} | {}",
             f.runs,
             f.findings,
             f.wording,
@@ -390,21 +410,23 @@ pub fn report(c: &Calibration) -> String {
             f.accepts,
             f.continues,
             f.faults,
+            f.overturned,
+            f.upheld + f.overturned,
             f.regressions.len(),
             f.reading().words()
         );
     }
     let _ = write!(
         out,
-        "\nThe lines, each a GUESS (dev/process/REVIEWER_CALIBRATION): a reviewer read at {MIN_RUNS} runs or more; too harsh above {HARSH_WORDING} of its findings wording-only fixes; too lenient above a {LENIENT_PASS} pass rate with {LENIENT_REGRESSIONS} or more regressions passed.\n\n\
+        "\nThe lines, each a GUESS (dev/process/REVIEWER_CALIBRATION): a reviewer read at {MIN_RUNS} runs or more; too harsh above {HARSH_WORDING} of its findings wording-only fixes, or above {HARSH_OVERTURNED} of its capped-round rulings that say so overturning it; too lenient above a {LENIENT_PASS} pass rate with {LENIENT_REGRESSIONS} or more regressions passed.\n\n\
          What the records cannot give:\n\
-         - an arbiter overturn: a capped round's accept closes the unit whether the reviewer was upheld (its last round clean, its findings applied or filed) or a standing finding waived, and no field says which, so no ruling is counted as one\n\
+         - an arbiter overturn of {} capped-round accept(s) whose ruling's `reviewer` says neither upheld nor overturned (every ruling before 479 T29): counted in no overturn share\n\
          - the ledger's rows above its measured table (feature 294 on): no class a row, so not read\n\
          - {} arbiter ask ruling(s) not read: an ask names no reviewer in a field\n\
          - a wording-only fix's `cannot tell`: a paperwork finding whose acted-on reads `{EITHER} ...`, fixed or filed\n\
          - the seeded-flaw test's record (479 T14) is not read (plan D25)\n\n\
          Regression marks read: {}\n",
-        c.asks, c.marks
+        c.silent, c.asks, c.marks
     );
     let passed: Vec<String> = ranked(c)
         .into_iter()
@@ -431,12 +453,12 @@ pub fn figures(c: &Calibration) -> Value {
         .iter()
         .map(|(n, f)| {
             let v = json!({"runs": f.runs, "passes": f.passes, "pass_rate": share(f.passes, f.runs), "findings": f.findings,
-                "wording": f.wording, "wording_unsure": f.wording_unsure, "rounds": f.rounds, "accept": f.accepts, "continue": f.continues, "process_fault": f.faults, "overturned": null,
+                "wording": f.wording, "wording_unsure": f.wording_unsure, "rounds": f.rounds, "accept": f.accepts, "continue": f.continues, "process_fault": f.faults, "upheld": f.upheld, "overturned": f.overturned,
                 "regressions": f.regressions.len(), "reading": f.reading().words()});
             (n.clone(), v)
         })
         .collect();
-    json!({"reviewers": reviewers, "marks": c.marks, "asks": c.asks, "untied": c.untied.len(), "unread": c.unread.len()})
+    json!({"reviewers": reviewers, "marks": c.marks, "asks": c.asks, "silent_accepts": c.silent, "untied": c.untied.len(), "unread": c.unread.len()})
 }
 
 /// `l7r-gate reviews calibration [--root ROOT] [--json]`: the clone defaults to the gate's own tree.

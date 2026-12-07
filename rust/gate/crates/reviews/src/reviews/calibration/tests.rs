@@ -1,5 +1,5 @@
-//! The calibration's figures from fixture records: a capped round by its ruling (never as an overturn, which no ruling's field
-//! says), a wording-only fix and a regression mark each counted to their reviewer (479 T13's fixtures), a pass read from its rows' classes, what the records cannot say printed as such, and the
+//! The calibration's figures from fixture records: a capped round by its ruling, an overturn only where its ruling's `reviewer` says so
+//! (479 T29), a wording-only fix and a regression mark each counted to their reviewer (479 T13's fixtures), a pass read from its rows' classes, what the records cannot say printed as such, and the
 //! command line.
 
 use super::super::tests::{dir, put};
@@ -188,12 +188,76 @@ fn each_fixture_is_counted_to_its_reviewer() {
 
 /// Two real rulings (`specs/343-receiving-court-swept/arbiter.jsonl` lines 10 and 11, guest-quarters' capped rounds): each an
 /// `accept` that upheld its reviewer - modal-depiction's round 2 came back clean, modal-form's edits were applied and what it left
-/// was filed. Closing a unit is not overturning its reviewer, and no field of a ruling says which of its accepts did.
+/// was filed. Closing a unit is not overturning its reviewer, and these rulings, made before 479 T29, carry no `reviewer` field: each is
+/// counted silent, never as an overturn.
 const UPHELD: &str = include_str!("upheld.jsonl");
 
 #[test]
 fn an_accept_that_upheld_its_reviewer_is_not_an_overturn() {
-    let d = dir("calibration-upheld");
+    let d = ledger_of("calibration-upheld");
+    put(&d, "specs/343-x/arbiter.jsonl", UPHELD);
+    let c = read(&d).unwrap();
+    let v = figures(&c);
+    for check in ["modal-depiction", "modal-form"] {
+        let f = &c.by[check];
+        let got = (
+            check,
+            f.runs,
+            f.rounds,
+            f.reading(),
+            &v["reviewers"][check]["overturned"],
+        );
+        assert_eq!(got, (check, 20, 1, Reading::Within, &serde_json::json!(0)));
+    }
+    assert_eq!(v["silent_accepts"], 2);
+}
+
+/// Since 479 T29 a round's accept names whether it upheld its reviewer: the overturn share is read from that field alone, over the
+/// rulings that carry it, and past `HARSH_OVERTURNED` reads as too harsh.
+#[test]
+fn a_ruling_that_says_its_reviewer_was_overturned_is_counted() {
+    let d = ledger_of("calibration-overturned");
+    put(
+        &d,
+        "specs/480-x/arbiter.jsonl",
+        "{\"trigger\": \"round:modal-form|modal:sheet/pond@3\", \"kind\": \"round\", \"unit\": \"modal-form|modal:sheet/pond\", \"ruling\": \"accept\", \"reviewer\": \"overturned\"}\n\
+         {\"trigger\": \"round:modal-form|modal:sheet/well@3\", \"kind\": \"round\", \"unit\": \"modal-form|modal:sheet/well\", \"ruling\": \"accept\", \"reviewer\": \"upheld\"}\n\
+         {\"trigger\": \"round:modal-form|modal:sheet/gate@3\", \"kind\": \"round\", \"unit\": \"modal-form|modal:sheet/gate\", \"ruling\": \"accept\"}\n\
+         {\"trigger\": \"round:modal-depiction|modal:sheet/pond@3\", \"kind\": \"round\", \"unit\": \"modal-depiction|modal:sheet/pond\", \"ruling\": \"accept\", \"reviewer\": \"upheld\"}\n",
+    );
+    let c = read(&d).unwrap();
+    let form = &c.by["modal-form"];
+    assert_eq!(
+        (
+            form.rounds,
+            form.accepts,
+            form.upheld,
+            form.overturned,
+            c.silent
+        ),
+        (3, 3, 1, 1, 1)
+    );
+    assert_eq!(form.reading(), Reading::Harsh);
+    assert_eq!(c.by["modal-depiction"].reading(), Reading::Within);
+    let v = figures(&c);
+    assert_eq!(
+        (
+            &v["reviewers"]["modal-form"]["overturned"],
+            &v["reviewers"]["modal-form"]["upheld"]
+        ),
+        (&serde_json::json!(1), &serde_json::json!(1))
+    );
+    let out = report(&c);
+    let line = "\nmodal-form | 20 | 0.000 | 20 | 0 | 3: 3 / 0 / 0 | 1 of 2 | 0 | too harsh\n";
+    assert!(out.contains(line));
+    assert!(out.contains(
+        "- an arbiter overturn of 1 capped-round accept(s) whose ruling's `reviewer` says neither"
+    ));
+}
+
+/// A ledger of 20"reviewer | runs | pass rate | findings | wording-only fixes | capped rounds: accept / continue / fault | overturned of those that say | regressions passed | reading\n"each for modal-depiction and modal-form, every one a finding fixed.
+fn ledger_of(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
+    let d = dir(name);
     let ledger: String = ["modal-depiction", "modal-form"]
         .iter()
         .flat_map(|check| {
@@ -210,23 +274,7 @@ fn an_accept_that_upheld_its_reviewer_is_not_an_overturn() {
         })
         .collect();
     put(&d, "dev/review-ledger.md", &format!("{HEAD}{ledger}"));
-    put(&d, "specs/343-x/arbiter.jsonl", UPHELD);
-    let c = read(&d).unwrap();
-    let v = figures(&c);
-    for check in ["modal-depiction", "modal-form"] {
-        let f = &c.by[check];
-        let got = (
-            check,
-            f.runs,
-            f.rounds,
-            f.reading(),
-            &v["reviewers"][check]["overturned"],
-        );
-        assert_eq!(
-            got,
-            (check, 20, 1, Reading::Within, &serde_json::Value::Null)
-        );
-    }
+    d
 }
 
 #[test]
@@ -266,12 +314,15 @@ fn the_reading_follows_the_guessed_lines() {
 fn the_report_names_what_the_records_cannot_give() {
     let d = clone("calibration-report");
     let out = report(&read(&d).unwrap());
-    assert!(out.starts_with("reviewer | runs | pass rate | findings | wording-only fixes | capped rounds: accept / continue / fault | regressions passed | reading\n"));
-    assert!(out.contains("\nquote-check | 4 | 0.000 | 4 | 1 (+1 cannot tell) | 1: 1 / 0 / 0 | 0 | too few runs (under 20)\n"));
+    assert!(out.starts_with("reviewer | runs | pass rate | findings | wording-only fixes | capped rounds: accept / continue / fault | overturned of those that say | regressions passed | reading\n"));
+    assert!(out.contains("\nquote-check | 4 | 0.000 | 4 | 1 (+1 cannot tell) | 1: 1 / 0 / 0 | 0 of 0 | 0 | too few runs (under 20)\n"));
     assert!(out.contains(
-        "\nglyph-check | 3 | 1.000 | 0 | 0 | 0: 0 / 0 / 0 | 2 | too few runs (under 20)\n"
+        "\nglyph-check | 3 | 1.000 | 0 | 0 | 0: 0 / 0 / 0 | 0 of 0 | 2 | too few runs (under 20)\n"
     ));
     assert!(out.contains("1 arbiter ask ruling(s) not read"));
+    assert!(out.contains(
+        "- an arbiter overturn of 2 capped-round accept(s) whose ruling's `reviewer` says neither"
+    ));
     assert!(out.contains("- 471 T3 (471 T9)\n"));
     assert!(out.contains("- 471 T4\n"));
     assert!(out.contains("glyph-check: 471 T1 (470 T5); 471 T2 (3f2a9c1d4e)\n"));
@@ -293,9 +344,9 @@ fn a_reviewer_with_no_runs_and_no_marks() {
     );
     put(&d, "specs/not-a-dir", "");
     let out = report(&read(&d).unwrap());
-    assert!(
-        out.contains("\nsize-audit | 0 | - | 0 | 0 | 3: 0 / 1 / 1 | 0 | too few runs (under 20)\n")
-    );
+    assert!(out.contains(
+        "\nsize-audit | 0 | - | 0 | 0 | 3: 0 / 1 / 1 | 0 of 0 | 0 | too few runs (under 20)\n"
+    ));
     assert!(out.contains("Regression marks read: 0\n"));
     assert!(out.ends_with(": none\nMarks whose tag cannot be read: none\n"));
 }
@@ -337,10 +388,7 @@ fn the_command_line() {
     let v: serde_json::Value = serde_json::from_str(json.stdout.trim()).unwrap();
     assert_eq!(v["reviewers"]["spec-fidelity"]["accept"], 1);
     assert_eq!(v["reviewers"]["spec-fidelity"]["continue"], 1);
-    assert_eq!(
-        v["reviewers"]["spec-fidelity"]["overturned"],
-        serde_json::Value::Null
-    );
+    assert_eq!(v["reviewers"]["spec-fidelity"]["overturned"], 0);
     assert_eq!(v["reviewers"]["glyph-check"]["pass_rate"], 1.0);
     assert_eq!(v["reviewers"]["glyph-check"]["regressions"], 2);
     assert_eq!(

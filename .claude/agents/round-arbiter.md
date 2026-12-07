@@ -193,7 +193,14 @@ well - never invent a finding, and never name a fix under the bar in question 3,
 
 Reply with ONE JSON object and nothing after it:
 
-    {"ruling": "continue|accept|process-fault", "why": "<two or three sentences>", "what": "<what the next round looks at, or what is left>", "tooling_fix": "<one sentence, or omit>", "fix_minutes": <with a fix>}
+    {"ruling": "continue|accept|process-fault", "why": "<two or three sentences>", "what": "<what the next round looks at, or what is left>", "reviewer": "upheld|overturned (a round's accept)", "tooling_fix": "<one sentence, or omit>", "fix_minutes": <with a fix>}
+
+A ROUND'S `accept` NAMES ITS REVIEWER (479 T29): `"reviewer": "upheld"` where the reviewer's findings stand - its last round clean,
+its findings applied or filed - and `"overturned"` where your accept waives a finding it still holds or undoes an edit it asked for;
+the record refuses a round's accept without it, and in a batch the batch's value goes to every trigger but an exception that gives
+its own. An accept closes the unit either way, so without the field `make reviewer-calibration` cannot read how often a reviewer
+is overturned (spec 479 FR-028): of 8 modal accepts read on 2026-12-07, 7 upheld the reviewer and the one overturn was said only
+in prose.
 
 Then record it yourself, from the clone root the MANIFEST names: write the JSON to a file and run
 `make arbiter-ruled TRIGGER="<the trigger id>" FILE=<that file> AS=round-arbiter`. Only you pass `AS=round-arbiter`. A

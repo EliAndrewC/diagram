@@ -22,7 +22,7 @@ fn owed_at(common: &Path) -> Value {
 }
 
 fn accept() -> Value {
-    json!({"ruling": "accept", "why": "fine"})
+    json!({"ruling": "accept", "why": "fine", "reviewer": "upheld"})
 }
 
 #[test]

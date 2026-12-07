@@ -416,7 +416,7 @@ fn the_rulings_tools_are_asked_by_path() {
             "round:quote-check|q:0105@3": {"kind": "round", "unit": "quote-check|q:0105", "feature": "999-x", "t": 1},
         }),
     );
-    let accept = json!({"ruling": "accept", "why": "fine"});
+    let accept = json!({"ruling": "accept", "why": "fine", "reviewer": "upheld"});
     let row = record_ruling(
         &own(&root),
         "round:quote-check|q:0105@3",
@@ -450,7 +450,7 @@ fn the_rulings_tools_are_asked_by_path() {
     let row = record_ruling(
         &own(&root),
         "round:spec-fidelity|999-x#1@6",
-        &json!({"ruling": "accept", "why": "w", "for_gm": "is this right sir please"}),
+        &json!({"ruling": "accept", "why": "w", "reviewer": "upheld", "for_gm": "is this right sir please"}),
         "round-arbiter",
         Some("2026-01-01T00:00:00Z"),
         false,
@@ -594,7 +594,11 @@ fn a_plan_or_claims_ask_stands_as_that_reviews_verdict() {
         &failing,
         &json!({"ask:999-p": {"kind": "ask", "unit": "", "feature": "999-x", "t": 1, "review": "plan"}}),
     );
-    let rule = rule_file(&failing, "r.json", &json!({"ruling": "accept", "why": "w"}));
+    let rule = rule_file(
+        &failing,
+        "r.json",
+        &json!({"ruling": "accept", "why": "w", "reviewer": "upheld"}),
+    );
     let failed = run(
         &failing,
         &["ruled", "ask:999-p", &rule, "--as", "round-arbiter"],
@@ -615,7 +619,7 @@ fn a_failed_tool_leaves_the_ruling_half_recorded_and_refuses() {
         record_ruling(
             &own(&root),
             "round:c|q:0105@3",
-            &json!({"ruling": "accept", "why": "w"}),
+            &json!({"ruling": "accept", "why": "w", "reviewer": "upheld"}),
             "round-arbiter",
             None,
             false,
@@ -689,7 +693,7 @@ fn a_ruling_owed_nothing_and_its_rarer_shapes() {
     record_ruling(
         &own(&root),
         "round:modal-research|modal:sheet/bath@3",
-        &json!({"ruling": "accept", "why": "w"}),
+        &json!({"ruling": "accept", "why": "w", "reviewer": "upheld"}),
         "round-arbiter",
         None,
         false,
@@ -753,6 +757,7 @@ fn a_fix_that_cannot_be_settled_says_why() {
 mod home;
 mod landing;
 mod plan_accept;
+mod reviewer;
 mod unowed;
 mod verbs;
 

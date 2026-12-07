@@ -354,6 +354,19 @@ fn validate_ruling(
     Ok((fix, fix_on, measure))
 }
 
+/// Whether a ruling upheld its reviewer or overturned it (479 T29): owed of a round's `accept`, which closes the unit either way,
+/// so `make reviewer-calibration` can count FR-028's overturns; any other ruling may carry it.
+fn reviewer_of(trigger: &str, ruling: &Value) -> Result<Option<Value>, String> {
+    let said = py_str(ruling.get("reviewer"));
+    let owed = trigger.starts_with("round:") && text(ruling, "ruling") == "accept";
+    match said.trim() {
+        "upheld" | "overturned" => Ok(Some(json!(said.trim()))),
+        "" if !owed => Ok(None),
+        _ if owed => Err("a round's `accept` names its reviewer `upheld` or `overturned` in `reviewer` - an accept closes the unit either way, and `make reviewer-calibration` counts the overturns (479 T29)".to_owned()),
+        _ => Err("`reviewer` is `upheld` or `overturned`".to_owned()),
+    }
+}
+
 fn tuple(words: &[&str]) -> String {
     let items: Vec<String> = words.iter().map(|w| format!("'{w}'")).collect();
     format!("({})", items.join(", "))
@@ -498,9 +511,11 @@ fn ruling_at(
         .get(trigger)
         .cloned()
         .unwrap_or_else(|| json!({}));
+    let reviewer = reviewer_of(trigger, ruling).map_err(Stop::Refused)?;
     let mut row = build_row(
         root, &d, trigger, &trig, ruling, &fix, &fix_on, measure, &when,
     );
+    insert_opt(&mut row, "reviewer", reviewer);
     let for_gm = py_str(ruling.get("for_gm")).trim().to_owned();
     if !for_gm.is_empty() {
         row.insert("for_gm".to_owned(), json!(for_gm));
@@ -679,6 +694,7 @@ fn batch_at(
         {
             return Err(Stop::Refused(format!("{t}: a `process-fault` ruling names its fault as `tooling_fix` (the batch's, or its own)")));
         }
+        reviewer_of(t, one).map_err(|w| Stop::Refused(format!("{t}: {w}")))?;
     }
     let mut rows = Vec::new();
     for (t, one) in plan {

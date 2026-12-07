@@ -10,21 +10,22 @@ The two measures are the session's (FR-028), each read per reviewer by `make rev
 `calibration.rs`, whose module doc names each reader):
 
 - **Too harsh**: its findings often overturned by the round arbiter, or fixed with no visible change (a `paperwork` finding of
-  `dev/review-ledger.md` whose `acted on` says fixed). The overturn is not read: a capped round's `accept` in a feature's
-  `arbiter.jsonl` closes the unit whether the reviewer was upheld (its last round clean, its findings applied or filed) or a
-  standing finding was waived, and no field says which. Of 8 such accepts read in full on 2026-12-07, 7 upheld their reviewer;
-  the one overturn (garden-pond's modal-form, an applied edit undone) is said only in the ruling's prose. The command counts each
-  reviewer's capped rounds by ruling and reads too harsh from the wording-only fixes alone, until a ruling records the overturn.
+  `dev/review-ledger.md` whose `acted on` says fixed). A capped round's `accept` in a feature's `arbiter.jsonl` closes the
+  unit whether the reviewer was upheld (its last round clean, its findings applied or filed) or a standing finding was waived. Of
+  8 such accepts read in full on 2026-12-07, 7 upheld their reviewer; the one overturn (garden-pond's modal-form, an applied edit
+  undone) is said only in the ruling's prose. Since 479 T29 a round's accept names `reviewer`, `upheld` or `overturned`
+  (`make arbiter-ruled` refuses one without), and the command reads the overturn share from that field alone, over the rulings
+  that carry it; an accept before it is counted silent, never as either.
 - **Too lenient**: a high pass rate (its runs whose every row is class `nothing`) while problems surface later in what it passed
   (a task line's `[regresses: <ref>]` mark, 471 T18, naming a change one of its passing runs names).
 
 A measure the records cannot give is printed as such by the command, never guessed: the ledger's rows before feature 294, the
-arbiter's overturns, its `ask` rulings, a paperwork finding whose `acted on` reads `applied or filed as ...`, and a regression
+overturn of an accept recorded before 479 T29, the arbiter's `ask` rulings, a paperwork finding whose `acted on` reads `applied or filed as ...`, and a regression
 mark tied to no passing run.
 
 Every line the readings are taken against is a GUESS (FR-028), held in the code and in `ident.json`'s `values`, each with
 `measurement` null: a reviewer is read at 20 runs or more (`MIN_RUNS`); too harsh above 0.25 of its findings wording-only fixes
-(`HARSH_WORDING`); too lenient above a 0.9 pass rate (`LENIENT_PASS`) with 1 or more regressions passed (`LENIENT_REGRESSIONS`). Its label, `MEASURED`, is the basis of the readings
+(`HARSH_WORDING`) or above 0.25 of its capped-round rulings that say so overturning it (`HARSH_OVERTURNED`); too lenient above a 0.9 pass rate (`LENIENT_PASS`) with 1 or more regressions passed (`LENIENT_REGRESSIONS`). Its label, `MEASURED`, is the basis of the readings
 themselves: the figures behind them are `measurements.jsonl`'s, not guessed. The lines stay GUESSes until a measurement sets one.
 
 The seeded-flaw test (479 T14) does not feed this measurement (plan D25, amendment 3).
