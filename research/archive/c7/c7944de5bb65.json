@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-07T09:58:34+00:00",
+ "final_url": "https://web.archive.org/web/20250424125531id_/https://kansai-u.repo.nii.ac.jp/record/1633/files/KU-0400-19880331-02.pdf",
+ "first": "c7/c7944de5bb65/20261207T095827Z",
+ "gm_copies": [],
+ "keys": [
+  "matsuura-1988-ningbo-minchuan"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "c7/c7944de5bb65/20261207T095827Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "bdda1253d9f31e6d966207901a2d37b2b2652a99a53579ffd151dc3a92ae24b3",
+ "url": "https://kansai-u.repo.nii.ac.jp/record/1633/files/KU-0400-19880331-02.pdf"
+}
