@@ -204,7 +204,7 @@ pub fn court_box(p: &Program, c: Court) -> Bx {
 ///
 /// Research:
 ///     named court spine - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: forecourt, hearing court (oshirasu), garden and the ground between the courts stay open and named
-///     the granary's cart route - research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html: a compound that ships or receives bulk goods has a cart gate, a cart yard and a cart lane, rice bales coming and going by cart
+///     the granary's cart route - research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html, research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.html: a compound that ships or receives bulk goods has a cart gate, a cart yard and a cart lane, rice bales coming and going by cart (goods moved by hand cart, horse and ox cart, and in this setting wagons and carts use the roads between towns)
 ///     carts over the open grounds - GUESS: only the buildings and the roofed hearing court block a cart; every other named ground (forecourt, yard, garden) can be driven over
 pub fn open_ground(p: &Program, l: &Layout) -> Result<(), Error> {
     for court in [Court::Inner, Court::Outer] {

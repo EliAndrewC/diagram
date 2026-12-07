@@ -1,0 +1,11 @@
+# Implementation check - feature 449 (feature 378)
+
+Feature 449 (the Rust port) touched eight questions' findings pages with no claim citing them (478 T04, from the lane's
+closing refusal of lane-254). Five are cited by the claims of the code that decides them: 0082 (`rust/mode_a/src/compound/ground.rs`,
+`open_ground`'s "the granary's cart route"), 0101 (`docs/building-programs.md`, "inner-court postern"), 0118 (the same file,
+"residence size"), 0227 ("bell tower band inside a temple's measured towers") and 0229 ("the monk's seat in place of a village
+temple"). This file records the three no live code decides.
+
+- 0028: no code implements it - the farmstead's outbuildings and fixtures are decided only by the homesteads stage, parked under `rust/parked/src/homesteads/` (feature 444 amendment 11), which nothing compiles or claims (`rust/gate/crates/claims/src/claims/units.rs`, the walk skips `parked`); `rust/mode_a/src/census.rs` only counts the `farm_sheds` a map already holds; searched: `grep -rlE '0028-the-farmstead' rust/phases rust/mode_a docs` (none) and `grep -rniE 'farmstead|farm_shed|outbuilding' rust/phases/src rust/mode_a/src docs/buildings.md docs/building-programs.md` (counts, captions and the grove class only)
+- 0048: no code implements it - a farm's byre is decided only by the parked homesteads stage (`rust/parked/src/homesteads/layout.rs` and `lots.rs` cite 0048's pages, unclaimed while parked); the magistracy's stables rest on 0108, not 0048; searched: `grep -rlE '0048-draft-oxen' rust/phases rust/mode_a docs` (none) and `grep -rniE 'byre' rust/phases/src rust/mode_a/src docs/buildings.md docs/building-programs.md` (census counts and labels only)
+- 0217: no code implements it - no live stage or Mode A program draws a wayside shrine, a dosojin or a street jizo (the dosojin at a village's entrance is planned work, `docs/migration-plan.md`, feature 350); the one jizo drawn, at a burial ground's entrance, rests on 0235 (`docs/buildings.md`); searched: `grep -rliE 'dosojin|jizo|wayside|0217-wayside' rust/phases rust/mode_a docs` (`docs/buildings.md`'s 0235 claim and `docs/migration-plan.md` only) and `grep -rliE 'shrine|jizo|dosojin' rust/phases/src` (none)
