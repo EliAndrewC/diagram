@@ -757,10 +757,12 @@ fn names_fix(note: &str) -> bool {
 }
 
 /// The reply without its VERDICT lines that cannot be recorded as written, and those lines; the outside-the-change rows filed; what was said.
+/// Its listed notes are kept in `home`, the feature the round names (477 T36), else the active one.
 pub fn vet(
     reply: &str,
     units: &Map<String, Value>,
     root: &Path,
+    home: Option<&Path>,
     said: &mut String,
     warned: &mut String,
 ) -> Result<(String, Vec<String>), Fail> {
@@ -799,8 +801,14 @@ pub fn vet(
     // a listed note naming no file and block is the bundle's claims' (451 T229)
     let keys: Vec<&str> = units.keys().map(String::as_str).collect();
     said.push_str(
-        &crate::record::owed::answers::file_outside(root, "impl-drift", reply, &keys.join(", "))?
-            .said("claims-checked"),
+        &crate::record::owed::answers::file_outside_home(
+            &l7r_shared::env::Rooted::process(root),
+            "impl-drift",
+            reply,
+            &keys.join(", "),
+            home,
+        )?
+        .said("claims-checked"),
     );
     for b in &bad {
         let _ = writeln!(warned, "claims-checked: REFUSED line - {b}");

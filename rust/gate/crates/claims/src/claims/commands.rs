@@ -347,6 +347,15 @@ fn record_cmd(
     p: &Parsed,
     o: &mut Out,
 ) -> Result<i32, Fail> {
+    // the feature whose claims the round checks (477 T36): its notes kept there, never in whatever feature the tree points at
+    let named = p.text("--feature", "");
+    let home = (!named.is_empty())
+        .then(|| crate::plan::resolve_feature(named, root))
+        .flatten();
+    if !named.is_empty() && home.is_none() {
+        o.warn(&format!("claims-checked: refused - F={named} names no feature (one directory specs/{named}-*); nothing recorded"));
+        return Ok(2);
+    }
     let bundle_dir = PathBuf::from(p.text("--bundle", ""));
     let units = load_units(&bundle_dir.join("units.json"))?;
     let mut stems: Vec<String> = std::fs::read_dir(root.join(QUESTIONS))
@@ -386,7 +395,14 @@ fn record_cmd(
     for h in &held {
         let _ = writeln!(o.err, "claims-checked: {h}");
     }
-    let (reply, bad) = vet(&reply, &units, root, &mut o.out, &mut o.err)?;
+    let (reply, bad) = vet(
+        &reply,
+        &units,
+        root,
+        home.as_deref(),
+        &mut o.out,
+        &mut o.err,
+    )?;
     let blocks_file = bundle_dir.join("blocks.json");
     let blocks = if blocks_file.is_file() {
         Value::Object(load_map(&blocks_file)?)

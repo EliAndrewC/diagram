@@ -163,7 +163,11 @@ fn specs(cmd: &str) -> Option<(Vec<Spec>, &'static [&'static str])> {
             ],
             &[],
         ),
-        "record" | "triaged" => (vec![v("--bundle"), v("--reply")], &["--bundle", "--reply"]),
+        "record" => (
+            vec![v("--bundle"), v("--reply"), v("--feature")],
+            &["--bundle", "--reply"],
+        ),
+        "triaged" => (vec![v("--bundle"), v("--reply")], &["--bundle", "--reply"]),
         "triage" => (vec![v("--out")], &[]),
         "triage-replay" => (vec![v("--out")], &["--out"]),
         "report" => (vec![Spec::flag("--all")], &[]),

@@ -104,13 +104,16 @@ impl Outside {
 
 /// Keep each listed note in the feature's `noted.jsonl` (feature 451 T229), beside `found.jsonl` and never in it: a found row is open
 /// work, which T219 took away from these. A note already kept for the same check, unit and words is not written again - a reply is
-/// recorded again after a refused line or a hold. The file's path from the root, or none where nothing was listed.
-fn keep_noted(root: &Rooted, rows: &[Value]) -> Result<Option<String>, Fail> {
+/// recorded again after a refused line or a hold. Kept in `home` where the caller names the feature its notes are on (477 T36: a
+/// claims round's, `make claims-checked F=`), else the active feature. The file's path from the root, or none where nothing was listed.
+fn keep_noted(root: &Rooted, rows: &[Value], home: Option<&Path>) -> Result<Option<String>, Fail> {
     if rows.is_empty() {
         return Ok(None);
     }
-    let dir = checks::arbiter::feature_dir_in(root, "", root.reader())
-        .unwrap_or_else(|| root.join("specs/_unfiled"));
+    let dir = home.map(Path::to_path_buf).unwrap_or_else(|| {
+        checks::arbiter::feature_dir_in(root, "", root.reader())
+            .unwrap_or_else(|| root.join("specs/_unfiled"))
+    });
     let target = dir.join("noted.jsonl");
     let had = std::fs::read_to_string(&target).unwrap_or_default();
     let same = |a: &Value, b: &Value| {
@@ -148,7 +151,7 @@ fn keep_noted(root: &Rooted, rows: &[Value]) -> Result<Option<String>, Fail> {
 ///
 /// Where what it reads or writes fails: the error says which and why.
 pub fn keep_noted_rows(root: &Rooted, rows: &[Value]) -> Result<Option<String>, Fail> {
-    keep_noted(root, rows)
+    keep_noted(root, rows, None)
 }
 
 /// Append a reply's OUTSIDE THE CHANGE findings to the active feature's `found.jsonl` as open rows.
@@ -180,6 +183,21 @@ pub fn file_outside_with(
     check: &str,
     reply: &str,
     units: &str,
+) -> Result<Outside, Fail> {
+    file_outside_home(root, check, reply, units, None)
+}
+
+/// [`file_outside_with`], its listed notes kept in `home` where it names their feature (477 T36), else the active one's.
+///
+/// # Errors
+///
+/// Where what it reads, writes or runs fails: the error says which and why.
+pub fn file_outside_home(
+    root: &Rooted,
+    check: &str,
+    reply: &str,
+    units: &str,
+    home: Option<&Path>,
 ) -> Result<Outside, Fail> {
     let mut out = Outside::default();
     let mut body = String::new();
@@ -220,7 +238,7 @@ pub fn file_outside_with(
         body.push('\n');
         out.filed.push(row.as_object().cloned().unwrap_or_default());
     }
-    out.kept = keep_noted(root, &noted)?;
+    out.kept = keep_noted(root, &noted, home)?;
     if out.filed.is_empty() {
         return Ok(out);
     }

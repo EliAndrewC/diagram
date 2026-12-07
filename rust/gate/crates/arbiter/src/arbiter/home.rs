@@ -27,7 +27,7 @@ const PLAN_ROUND: &str = "round:spec-fidelity|plan:";
 const SPEC_ROUND: &str = "round:spec-fidelity|";
 const PLAN_FORM: &str = "a plan review's round is `round:spec-fidelity|plan:<NNN-slug>#<Tnn>@<n>` - the feature's directory name under specs/ (`449-rust-codebase`, never `specs/449-rust-codebase`) and one of its tasks, as the review-round guard's refusal names it whole";
 const SPEC_FORM: &str = "a spec review's round is `round:spec-fidelity|<NNN-slug>#<pass>@<n>` - the feature's directory name under specs/, as the review-round guard's refusal names it whole";
-const ASK_FORM: &str = "an ask about one feature opens with its number, `ask:<NNN>-<slug>` (`ask:449-T377-third-round`), or words then its number and a task (`ask:lane-463-T043`, `ask:spec-463-T028`, `ask:glyph-occasions-emit-449-T351`), or names none and is the active feature's";
+const ASK_FORM: &str = "an ask about one feature opens with its number, `ask:<NNN>-<slug>` (`ask:449-T377-third-round`), or words then its number and a task (`ask:lane-463-T043`, `ask:spec-463-T028`, `ask:glyph-occasions-emit-449-T351`); a lane batch's own (`ask:lane-254-closing`) is the lane's feature's, and one naming none the active feature's";
 
 fn is(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)

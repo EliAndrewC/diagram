@@ -531,7 +531,7 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
         assert!(!tree.join("specs/474-docs/arbiter.jsonl").exists());
     }
     assert!(!check.join("specs/463-layout/arbiter.jsonl").exists());
-    // a lane batch's own number is no feature: `lane-24-fixup` stays the active feature's, as before
+    // a lane batch's own number is no feature: `lane-24-fixup` is the active feature's where the tree has no lane feature
     let r = run(
         &coord,
         &["ask", "lane-124-fixup", "is the fix-up worth another round"],
@@ -540,6 +540,39 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
     assert_eq!(
         owed_at(&m.join(".git"))["ask:lane-124-fixup"]["feature"],
         "474-docs"
+    );
+    // 477 T36: and the lane's record where it has one - lane-254's ruling went into 479's file, the feature `make claim` had
+    // pointed the tree at; asked in the lane's tree, recorded in the coordinator's lane feature, never the active 474
+    let lane = format!("{}-lane", l7r_shared::checks::arbiter::LANE_FEATURE);
+    for tree in [&coord, &check] {
+        std::fs::create_dir_all(tree.join("specs").join(&lane)).unwrap();
+    }
+    let r = run(
+        &check,
+        &["ask", "lane-254-closing", "end the batch, nothing ejected"],
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(
+        owed_at(&m.join(".git"))["ask:lane-254-closing"]["feature"],
+        lane.as_str()
+    );
+    record_ruling(
+        &own(&check),
+        "ask:lane-254-closing",
+        &w,
+        "round-arbiter",
+        None,
+        false,
+    )
+    .unwrap();
+    assert!(
+        l7r_shared::checks::arbiter::rulings_of(&coord.join("specs").join(&lane))
+            .contains_key("ask:lane-254-closing")
+    );
+    assert!(!coord.join("specs/474-docs/arbiter.jsonl").exists());
+    assert!(
+        l7r_shared::checks::arbiter::rulings_at(&check, &check.join("specs").join(&lane))
+            .contains_key("ask:lane-254-closing")
     );
     // a subject naming a feature no directory holds is refused, as `ask:<NNN>-...` is
     let r = run(

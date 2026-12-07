@@ -39,6 +39,9 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_plan::plan::template::{PERFORMANCE, RED_EXIT, TEMPLATE};
+// the landing lane's feature, under which a `why` `main` repair's builder files what it finds (468 T153) - one constant with the
+// round arbiter's record of a lane batch's own ask (477 T36)
+use l7r_shared::checks::arbiter::LANE_FEATURE;
 use l7r_shared::escape::enough;
 use l7r_shared::layout::common_dir;
 use l7r_shared::log::Entry;
@@ -49,10 +52,6 @@ use serde_json::Value;
 use crate::tick::text::re;
 use crate::tick::{repo_root, spec_dir, Env};
 use crate::{raised, read_strict, reply, write_file, Reply};
-
-/// The landing lane's feature, under which a `why` `main` repair's builder files what it finds (468 T153): 477, 468's follow-ups,
-/// since 468 closed (477 T02, its FR-006).
-const LANE_FEATURE: &str = "477";
 
 const PHYSICAL: &str = "      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited\n";
 

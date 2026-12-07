@@ -8,7 +8,7 @@ use super::{
     aside, asked_feature, batch_triggers, blocking, blocking_for, cascade, cascade_state, closed,
     continues, epoch, epoch_iso, feature_dir, feature_dir_from, iso_seconds, lapsed, owed,
     pop_owed, py_text, refusal, reversal, round_no, rulings, spec_dirs, trip, trip_as, unit_of,
-    Who,
+    Who, LANE_FEATURE,
 };
 use crate::checks::testkit::clone_at;
 use crate::checks::{common_dir, OWED};
@@ -74,6 +74,27 @@ fn the_feature_is_read_in_its_order() {
         assert_eq!(got, want, "{subject}");
     }
     assert_eq!(asked_feature(&d, "ask:lane-24-414-fixup"), None);
+    // 477 T36: a lane batch's own ask (`ask:lane-254-closing`) is the lane's record, its feature's directory where the tree has
+    // one, never the active feature's (lane-254's ruling went into 479's file after `make claim` pointed the tree at 479)
+    std::fs::create_dir_all(d.join(format!("specs/{LANE_FEATURE}-lane"))).unwrap();
+    let lane = Some(d.join(format!("specs/{LANE_FEATURE}-lane")));
+    for subject in [
+        "ask:lane-254-closing",
+        "ask:lane-24-414-fixup",
+        "ask:lane-T301",
+    ] {
+        assert_eq!(asked_feature(&d, subject), lane, "{subject}");
+    }
+    assert_eq!(
+        asked_feature(&d, "ask:lane-414-T043"),
+        Some(d.join("specs/414-a"))
+    );
+    assert_eq!(asked_feature(&d, "ask:lanes-254"), None);
+    assert_eq!(
+        feature_dir_from(&d, "ask:lane-254-closing", "", "415-b"),
+        lane
+    );
+    std::fs::remove_dir_all(d.join(format!("specs/{LANE_FEATURE}-lane"))).unwrap();
     assert_eq!(
         feature_dir_from(&d, "ask:414-q", "", ""),
         Some(d.join("specs/414-a"))

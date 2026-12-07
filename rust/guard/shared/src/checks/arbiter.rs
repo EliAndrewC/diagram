@@ -94,6 +94,10 @@ pub fn spec_dirs(root: &Path, prefix: &str) -> Vec<PathBuf> {
     out
 }
 
+/// The landing lane's feature (468 T153; 477, 468's follow-ups, since 468 closed - 477 T02, its FR-006): a lane batch's own ask is
+/// recorded there, and `make task-add F=main` names it.
+pub const LANE_FEATURE: &str = "477";
+
 /// The number of the feature an ask's subject names ([`ASK_FEATURE`]'s forms), or None: the arbiter's filing and every reader of
 /// its rulings read it here, so they never disagree on a form (468 T50).
 #[must_use]
@@ -101,10 +105,20 @@ pub fn ask_number(trigger: &str) -> Option<String> {
     group(trigger, &ASK_FEATURE)
 }
 
-/// The feature an ask or a plan round names by its number, when exactly one directory has it (`hm_arbiter.asked_feature`).
+/// Whether `trigger` is a lane batch's own ask: `ask:lane-...` naming no feature by [`ask_number`]'s forms (`ask:lane-254-closing`,
+/// `ask:lane-T301`) - the lane's record's, its [`LANE_FEATURE`] (477 T36: lane-254's ruling went into 479's file, the feature
+/// `make claim` had pointed the tree at). The writer and every reader of its rulings ask it here.
+#[must_use]
+pub fn lane_ask(trigger: &str) -> bool {
+    trigger.starts_with("ask:lane-") && ask_number(trigger).is_none()
+}
+
+/// The feature an ask or a plan round names by its number, or the lane's for a lane batch's own ask ([`lane_ask`]), when exactly one
+/// directory has it (`hm_arbiter.asked_feature`).
 #[must_use]
 pub fn asked_feature(root: &Path, trigger: &str) -> Option<PathBuf> {
     let number = ask_number(trigger)
+        .or_else(|| lane_ask(trigger).then(|| LANE_FEATURE.to_owned()))
         .or_else(|| group(trigger, &PLAN_FEATURE))
         .or_else(|| group(trigger, &SPEC_ROUND))?;
     let dirs = spec_dirs(root, &format!("{number}-"));
