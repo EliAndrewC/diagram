@@ -6,8 +6,10 @@
 //! THE LANDINGS READER (D12: "counted from main's history by a reader T05's builder names and pins"): the landing's tick commits on
 //! `origin/main`, whose subject `land`'s `ticks.rs` writes as `<feature>: T.. T.. ticked (make land)` - the one record of main's
 //! landed tasks every landing writes, one commit a feature a landing. Each `(feature, task)` counts once; a tick by another road
-//! (the lane's owed tick, `<feature> T<n> ticked (the lane, ...)`) is not counted, a GUESS that it is rare (2 of 35 tick subjects
-//! on main since 2026-12-01, read 2026-12-07). Pinned by `landings_are_counted_from_main_s_tick_commits`.
+//! (the lane's owed tick, `<feature> T<n> ticked (the lane, ...)`, the direct route's, a tick by hand) is not counted, a GUESS
+//! that it is rare now (8 lane and direct-route ticks and 11 by hand against 123 by `make land` on main since 2026-12-04, read
+//! 2026-12-07; `docs/process-idents.md` gives the command and the wider window).
+//! Pinned by `landings_are_counted_from_main_s_tick_commits`.
 
 use std::collections::BTreeSet;
 use std::path::Path;

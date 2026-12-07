@@ -208,3 +208,34 @@ fn an_open_task_the_walk_drops_is_said_with_why() {
         "  1 passed over - a: 8 T1\n  10 passed over - b: 9 T1, 9 T2, 9 T3, 9 T4, 9 T5, 9 T6, 9 T7, 9 T8 and 2 more\n"
     );
 }
+
+/// 477 T63: a ready feature (open, FAITHFUL) the walk reached by its class work alone, not put forward, is one set down since its
+/// last start - `open_unqueued`'s other test - and its plain task is said so, no spec condition named.
+#[test]
+fn a_ready_feature_reached_by_its_class_alone_is_said_set_down() {
+    let (_dir, clone) = world("set-down-said", "");
+    feature(&clone, "9131-open", "Open", FAITHFUL);
+    let reads = super::super::super::Reads::of(&clone, &super::super::super::common_of(&clone));
+    let g = Ground {
+        clone: &clone,
+        held: &[],
+        uncarried: BTreeSet::new(),
+        repairs: Vec::new(),
+        unlisted: Vec::new(),
+        bugfixes: ["9131 T2".to_owned()].into(),
+        known: BTreeSet::new(),
+        on_main: BTreeSet::new(),
+        unqueued: BTreeSet::new(),
+        reads: &reads,
+    };
+    let (work, passed) = gather_passed(&Policy::default(), &g, &[]);
+    assert_eq!(work.iter().map(Work::name).collect::<Vec<_>>(), ["9131 T2"]);
+    let why = passed
+        .iter()
+        .find(|p| p.name == "9131 T3")
+        .map(|p| p.why.as_str());
+    assert_eq!(
+        why,
+        Some("its feature is not put forward (set down since its last start), only its class work offered")
+    );
+}
