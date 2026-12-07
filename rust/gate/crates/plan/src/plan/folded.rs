@@ -79,16 +79,73 @@ pub fn late<'a>(text: &'a str, task: &str) -> Vec<Late<'a>> {
     block(text, task)
         .into_iter()
         .filter_map(|(at, line)| {
-            let note = line.strip_prefix(FOLDED)?.trim_end().strip_suffix(']')?;
-            let cut = note.rfind(LATE)?;
+            let (finding, who) = marked_as(line.strip_prefix(FOLDED)?.trim_end())?;
             Some(Late {
                 at,
                 line,
-                finding: note[..cut].trim_end(),
-                who: &note[cut + LATE.len()..],
+                finding,
+                who,
             })
         })
         .collect()
+}
+
+/// A note's finding and its late mark's words, none where it carries no mark.
+fn marked_as(note: &str) -> Option<(&str, &str)> {
+    let note = note.strip_suffix(']')?;
+    let cut = note.rfind(LATE)?;
+    Some((note[..cut].trim_end(), &note[cut + LATE.len()..]))
+}
+
+/// The findings folded under open `task`'s box in `text`, in order, a late note's mark cut - what a note is known by, marked or
+/// not (477 T42: a hand-in's commit and a tick's text matched note by note).
+#[must_use]
+pub fn findings<'a>(text: &'a str, task: &str) -> Vec<&'a str> {
+    notes(text, task)
+        .into_iter()
+        .map(|n| marked_as(n).map_or(n, |(finding, _)| finding))
+        .collect()
+}
+
+/// `text` with each note under open `task`'s box that `with` rewrites - given its finding and its mark's words, none where plain -
+/// put as `with` gives it, its line's end kept.
+fn rewritten(
+    text: &str,
+    task: &str,
+    with: impl Fn(&str, Option<&str>) -> Option<String>,
+) -> String {
+    let mut out = text.to_owned();
+    for (at, line) in block(text, task).into_iter().rev() {
+        let Some(body) = line.strip_prefix(FOLDED) else {
+            continue;
+        };
+        let note = body.trim_end();
+        let (finding, who) = marked_as(note).map_or((note, None), |(f, w)| (f, Some(w)));
+        if let Some(new) = with(finding, who) {
+            let end = &body[note.len()..];
+            out.replace_range(at..at + line.len(), &format!("{FOLDED}{new}{end}"));
+        }
+    }
+    out
+}
+
+/// `text` with the late mark cut from each late note under open `task`'s box whose finding `held` names (477 T42): a builder whose
+/// own tree held the note had it in front of it in `make plan-section`, so its hand-in holds it built - the tick archives it with
+/// the task, as a plain note.
+#[must_use]
+pub fn unmarked(text: &str, task: &str, held: &[&str]) -> String {
+    rewritten(text, task, |finding, who| {
+        (who.is_some() && held.contains(&finding)).then(|| finding.to_owned())
+    })
+}
+
+/// `text` with each plain note under open `task`'s box whose finding `held` does not name marked late, `who` its mark's words (477
+/// T42): a note the task's hand-in's commit did not hold was filed after it, so its builder never saw it.
+#[must_use]
+pub fn marked(text: &str, task: &str, held: &[&str], who: &str) -> String {
+    rewritten(text, task, |finding, mark| {
+        (mark.is_none() && !held.contains(&finding)).then(|| format!("{finding}{LATE}{who}]"))
+    })
 }
 
 #[cfg(test)]

@@ -1,0 +1,59 @@
+//! A LATE NOTE THE BUILDER'S TREE HELD IS HANDED IN UNMARKED (477 T42; 477 T37's report, its first open window). `make task-add
+//! FOLD_INTO=T<n>` marks a note late where T<n> was in flight when it was filed (`l7r_gate_plan::plan::folded::LATE`), and the tick
+//! of T<n> keeps each late note open as a box of its own - right where the builder never saw it, wrong where its own tree held the
+//! note: `make plan-section` printed it beside the task's section, so the builder built it (a tree handed out after the note was
+//! filed, a later builder of the same task). So before the hand-in's first pass, each late note under a handed task whose finding
+//! the tree's own tasks.md held when its work was put aside (the scratch commit, step 3) loses its mark in the tree, and the commit
+//! hands it in a plain note, archived with its task at the tick. A note the tree did not hold keeps its mark.
+
+use std::fmt::Write as _;
+use std::path::PathBuf;
+
+use l7r_gate_plan::plan::folded;
+
+use super::{io, must, Hand};
+
+/// The marks cut, as the module's doc says, from the tasks.md of `hand`'s feature in its tree; what the hand-in says of it, one line a
+/// task whose notes lost their mark, "" where none did (no spec directory, no tasks.md, or none the scratch commit holds).
+pub(super) fn seen(hand: &Hand) -> Result<String, String> {
+    let Some((path, now, held)) = read(hand) else {
+        return Ok(String::new());
+    };
+    let mut text = now.clone();
+    let mut said = String::new();
+    for task in hand.f.tasks() {
+        let findings = folded::findings(&held, task);
+        let cut: Vec<&str> = folded::late(&text, task)
+            .into_iter()
+            .map(|l| l.finding)
+            .filter(|f| findings.contains(f))
+            .collect();
+        if !cut.is_empty() {
+            let _ = writeln!(
+                said,
+                "hand-in: {task}'s late note(s) this tree held handed in unmarked - its builder had them beside its section, so the tick archives them with {task} (477 T42): {}",
+                cut.join("; ")
+            );
+        }
+        text = folded::unmarked(&text, task, &findings);
+    }
+    if text != now {
+        io(std::fs::write(&path, text))?;
+    }
+    Ok(said)
+}
+
+/// The tasks.md of `hand`'s feature in its tree: its path, its text now and its text in the scratch commit; none where the tree
+/// holds no spec directory of the feature, or either text cannot be read.
+fn read(hand: &Hand) -> Option<(PathBuf, String, String)> {
+    let dir = l7r_gate_task::tick::spec_dir(&hand.tree, hand.f.feature())?;
+    let path = dir.join("tasks.md");
+    let name = super::super::name_of(&dir);
+    let now = std::fs::read_to_string(&path).ok()?;
+    let held = must(
+        &hand.tree,
+        &["show", &format!("{}:specs/{name}/tasks.md", hand.sha)],
+    )
+    .ok()?;
+    Some((path, now, held))
+}
