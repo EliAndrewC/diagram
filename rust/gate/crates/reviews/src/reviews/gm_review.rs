@@ -1,4 +1,4 @@
-//! PROCESS: GM_REVIEW_AFTER_LANDING
+//! PROCESS: `GM_REVIEW_AFTER_LANDING`
 //!
 //! `l7r-gate gm-review`: the GM's review after landing - `make gm-review`, `gm-question`, `gm-escalated`, `accept`, `gm-reviewed` and
 //! the push's `gm-questions` row (feature 375 FR-012, plan D12; ONE DOOR, feature 432), ported from `scripts/gm_review.py` by feature

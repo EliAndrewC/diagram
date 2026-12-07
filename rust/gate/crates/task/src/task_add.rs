@@ -500,6 +500,19 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
     cli_into(words, cwd, title, env, &mut Vec::new())
 }
 
+/// 477 T140: a title over lines (a carried finding's list) filed as one line, so its box stays whole; a one-line title as given.
+fn one_line(title: &str) -> std::borrow::Cow<'_, str> {
+    if title.contains('\n') {
+        title
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .into()
+    } else {
+        title.into()
+    }
+}
+
 /// [`cli_with`], each file a filing wrote and its text put into `wrote` ([`cli_wrote`]).
 fn cli_into(
     words: &[String],
@@ -508,14 +521,8 @@ fn cli_into(
     env: Env,
     wrote: &mut Vec<(std::path::PathBuf, String)>,
 ) -> Reply {
-    // 477 T140: a title over lines (a carried finding's list) filed as one line, so its box stays whole
-    let joined = title.split_whitespace().collect::<Vec<_>>().join(" ");
-    let title = if title.contains('\n') {
-        joined.as_str()
-    } else {
-        title
-    };
-    let (physical, performance, args, section, tagged) = flags(words, title);
+    let joined = one_line(title);
+    let (physical, performance, args, section, tagged) = flags(words, &joined);
     let title = tagged.as_str();
     if args.len() != 1 || title.is_empty() {
         return reply(

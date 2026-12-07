@@ -1,4 +1,4 @@
-//! PROCESS: ARCHIVE_READ_BEFORE_WEB
+//! PROCESS: `ARCHIVE_READ_BEFORE_WEB`
 //!
 //! `archive-first-hooks` (feature 376 FR-006; ported from the shell of the same name and `lib/hm_archive_first.py`, feature 449 T030): THE FIRST
 //! WEBFETCH OF A PAGE THE SOURCE ARCHIVE ALREADY HOLDS IS REFUSED WITH THE ARCHIVED TEXT'S PATH (the GM, 2026-10-10: "search our existing research

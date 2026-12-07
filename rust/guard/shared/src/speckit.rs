@@ -1,4 +1,4 @@
-//! PROCESS: LANDING_TAKES_FINISHED_WORK
+//! PROCESS: `LANDING_TAKES_FINISHED_WORK`
 //!
 //! A spec-kit feature's state, what it affects and what holds its landing (feature 330; ported from `scripts/speckit-todo.py` by
 //! feature 449 T118, the round arbiter's `ask:449-T83-scope`: "its Rust callers calling it in-process").
