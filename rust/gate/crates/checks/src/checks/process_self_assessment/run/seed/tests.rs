@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use super::super::{bundle, close as run_close, run_of, start, Role};
-use super::{cli, close, day_before, seed, LOG};
+use super::{cli, close, day_before, seed, LOG, MARKS};
 use crate::checks::process_idents::DIR;
 use crate::checks::tests::{commit, put, repo};
 
@@ -569,4 +569,32 @@ fn a_seed_whose_key_cannot_be_written_and_a_close_whose_record_cannot_be_written
         &close(&root, "SOME_RULE", &run, "2026-12-09").unwrap_err(),
         &format!("{LOG} cannot be written"),
     );
+}
+
+#[test]
+fn a_seeded_run_in_a_clone_without_its_key_is_still_seeded_and_its_close_writes_no_finding() {
+    // 479 T36 (f341): the run committed, then read where its key is not - another clone, or a rebuilt common directory
+    let root = measured("psa-seed-no-key");
+    // another seeded run listed already, its line left unended by a hand: kept whole
+    put(&root, MARKS, "0123456789012345678901234567890123456789");
+    assessed(
+        &root,
+        &root.join("out"),
+        "NOT MET\n  short: the longest wait, 14 minutes, passes ten",
+    );
+    commit(&root);
+    // the committed list names the run by its blob id alone: a search for its path or date finds nothing
+    let marks = std::fs::read_to_string(root.join(MARKS)).unwrap();
+    assert_eq!(marks.lines().count(), 2);
+    assert!(marks.lines().all(|l| l.len() == 40), "{marks}");
+    let named = marks.contains(SEEDED_DATE) || marks.contains("SOME_RULE");
+    assert!(!named, "{marks}");
+    std::fs::remove_dir_all(root.join(".git/l7r-seeds")).unwrap();
+    let why = run_close(&root, "SOME_RULE", Some(SEEDED_DATE)).unwrap_err();
+    has(&why, "is a seeded run");
+    has(&why, "close it in the clone that seeded it");
+    assert!(!root.join(SEEDED).join("findings.jsonl").exists());
+    assert!(log(&root).is_empty());
+    // a bare close or bundle still reads the latest run that is no seeded run
+    assert_eq!(run_of(&root, "SOME_RULE", None).unwrap().date, "2026-12-07");
 }

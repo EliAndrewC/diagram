@@ -8,16 +8,22 @@
 //! item's evidence requirement rests on to a value that item no longer meets. Which run is seeded is told by its key alone,
 //! `<git common dir>/l7r-seeds/<IDENT>/<run>.json`, outside every tree, bundle and commit, read by the seed and the close: so
 //! neither the run's path, its bundle's `bundle.md` nor the default bundle directory tells the assessor a flaw was planted, and a
-//! bundle or close with no `DATE=` never reads a seeded run. The seeded run's close compares the assessor's verdict on the seeded item with the key and appends one line to
+//! bundle or close with no `DATE=` never reads a seeded run. The key stays in the clone that seeded; so that another clone, or
+//! a rebuilt common directory, still tells the run seeded, the seed also lists it in the committed [`MARKS`] by its path's git
+//! blob id - no path, date or item - and a seeded run's close where its key is not is refused, never an ordinary close of a
+//! planted figure (479 T36, f341). The seeded run's close compares the assessor's verdict on the seeded item with the key and appends one line to
 //! [`LOG`]: `FOUND` on NOT MET, `NEEDS-MEASUREMENT` on that verdict (nothing goes back to the measurer: the figures are planted),
 //! `MISSED` on any other. It writes no `findings.jsonl`: a seeded run says nothing of the decision. Run by hand; nothing in
 //! feature 479 runs it on a schedule (FR-029, the session's reading).
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 
 use serde_json::{json, Value};
 
 use super::{complete, git, run_of, Run, BUNDLED};
+use crate::checks::process_idents::DIR;
 use crate::checks::process_self_assessment::{read, reply};
 
 /// The seeded runs' outcomes, one JSON line a close (plan D25).
@@ -44,9 +50,39 @@ fn key_of(root: &Path, ident: &str, date: &str) -> Option<PathBuf> {
     keys(root, ident).map(|k| k.join(format!("{date}.json")))
 }
 
-/// Whether `ident`'s run named `date` is a seeded run: its key stands. Nothing in the run itself tells it.
+/// The seeded runs, each by its [`mark`], one a line: committed, so a clone without the keys (or a rebuilt common directory)
+/// still tells a seeded run from an ordinary one (479 T36, f341). It stands beside the idents' directories, never in one, so no
+/// assessor's bundle copies it, and it holds no path, date or item, so no search for a run's path or date finds it.
+pub const MARKS: &str = "dev/process/seeded-runs.txt"; // PROCESS: NONE - the record's name
+
+/// The run `rel`'s mark in [`MARKS`]: git's blob id of its path, none where git cannot hash it.
+fn mark(root: &Path, rel: &str) -> Option<String> {
+    let mut child = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["hash-object", "--stdin"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .ok()?;
+    child.stdin.take()?.write_all(rel.as_bytes()).ok()?;
+    let done = child.wait_with_output().ok()?;
+    done.status
+        .success()
+        .then(|| String::from_utf8_lossy(&done.stdout).trim().to_owned())
+}
+
+/// Whether [`MARKS`] lists `ident`'s run named `date`.
+fn listed(root: &Path, ident: &str, date: &str) -> bool {
+    let marks = std::fs::read_to_string(root.join(MARKS)).unwrap_or_default();
+    !marks.is_empty()
+        && mark(root, &format!("{DIR}/{ident}/assessments/{date}"))
+            .is_some_and(|m| marks.lines().any(|l| l.trim() == m))
+}
+
+/// Whether `ident`'s run named `date` is a seeded run: its key stands, or [`MARKS`] lists it. Nothing in the run itself tells it.
 pub(super) fn seeded(root: &Path, ident: &str, date: &str) -> bool {
-    key_of(root, ident, date).is_some_and(|k| k.is_file())
+    key_of(root, ident, date).is_some_and(|k| k.is_file()) || listed(root, ident, date)
 }
 
 /// The day before `date` (`YYYY-MM-DD`), none where `date` is no such date.
@@ -171,7 +207,15 @@ pub(super) fn seed(
     };
     let (measured, text) = plant(&run.rel, &author, &figures, item, figure, value)?;
     let key = json!({"item": item, "figure": figure, "measured": measured, "planted": value, "expected": EXPECTED, "from": run.rel});
+    let mut marks = std::fs::read_to_string(root.join(MARKS)).unwrap_or_default();
+    if !marks.is_empty() && !marks.ends_with('\n') {
+        marks.push('\n');
+    }
+    let marked = mark(root, &to_rel)
+        .map(|m| marks + &m + "\n")
+        .ok_or_else(|| std::io::Error::other(format!("git cannot hash its path for {MARKS}")));
     std::fs::create_dir_all(&dir)
+        .and_then(|()| std::fs::write(root.join(MARKS), marked?))
         .and_then(|()| std::fs::write(&key_at, format!("{key:#}\n")))
         .and_then(|()| std::fs::create_dir_all(&to))
         .and_then(|()| std::fs::write(to.join("author.md"), &author))
@@ -179,7 +223,7 @@ pub(super) fn seed(
         .map_err(|e| format!("{to_rel}/ cannot be written: {e}"))?;
     Ok(format!(
         "self-assessment-seed: {to_rel}/ - \"{item}\"'s figure {measured} planted as {value}, the key in {} (never in the \
-         run, so tell no assessor which run is seeded); commit the run, then make self-assessment-bundle IDENT={ident} \
+         run, so tell no assessor which run is seeded); commit the run and {MARKS}, then make self-assessment-bundle IDENT={ident} \
          ROLE=assessor DATE={name}, dispatch the {AGENT} on it, and make self-assessment-close IDENT={ident} DATE={name}\n",
         key_at.display()
     ))
@@ -307,6 +351,14 @@ fn tier(root: &Path) -> String {
 /// A seeded run's close: the assessor's verdict on the seeded item against the key, one line of [`LOG`] (plan D25).
 pub(super) fn close(root: &Path, ident: &str, run: &Run, today: &str) -> Result<String, String> {
     let at = key_of(root, ident, &run.date).unwrap_or_default();
+    if !at.is_file() {
+        return Err(format!(
+            "{} is a seeded run ({MARKS} lists it) and its key, {}, is not in this clone - close it in the clone that seeded it: \
+             a seeded run's close compares the assessor's verdict with the key and writes no findings.jsonl",
+            run.rel,
+            at.display()
+        ));
+    }
     let key: Value = std::fs::read_to_string(&at)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())

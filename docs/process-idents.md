@@ -236,11 +236,13 @@ figure is measured and its known limits, by its path (479 T35, plan D30):
    requirement>" VALUE="<the planted value>"` copies the run's `author.md` and `figures.md` into a run of its own, named by a
    date as any run is (the first day before the copied run's that no run holds, which the seed prints), and there sets the
    item's `figure:` (and the same value in its entry's quoted output) to `VALUE`, chosen so the item no longer meets its
-   requirement. Which run is seeded is told only by its key, `<git common dir>/l7r-seeds/<IDENT>/<run>.json` (`item`, `figure`,
+   requirement. Which run is seeded is told by its key, `<git common dir>/l7r-seeds/<IDENT>/<run>.json` (`item`, `figure`,
    `measured`, `planted`, `expected` `NOT MET`, `from`), outside every tree, bundle and commit: nothing in the run, its path,
-   its bundle or the default bundle directory's name tells the assessor a flaw was planted, so tell it nothing either. It is
+   its bundle or the default bundle directory's name tells the assessor a flaw was planted, so tell it nothing either. The seed
+   also lists the run in `dev/process/seeded-runs.txt`, committed, by its path's git blob id alone (no path, date or item), so
+   another clone or a rebuilt common directory still tells it seeded and refuses its close there (479 T36). It is
    refused where the item's requirement names no such figure, the run has no `figures.md`, the item has no measured figure
-   there, the value is the measured one, or the run was seeded already. Commit the seeded run, then
+   there, the value is the measured one, or the run was seeded already. Commit the seeded run and that list, then
    `make self-assessment-bundle IDENT= ROLE=assessor DATE=<the seeded run>`: the assessor's bundle differs from the copied run's
    only in the planted figure and the run's date. Dispatch the `process-assessor` on it, then
    `make self-assessment-close IDENT= DATE=<the seeded run>`: a seeded run's close compares the assessor's verdict on the item with
