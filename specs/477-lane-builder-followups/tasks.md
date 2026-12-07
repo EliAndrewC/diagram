@@ -36,3 +36,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T90 hand-in verify (land/carry.rs missing, carry/apply.rs verified) reads a conflict resolved to the base's side whole as the change dropped: 477 T88's r325 hand-in, its land.rs dispatch moved by 477 T89 into land/verbs.rs, refused 'does not hold the applied commit's land.rs' until a comment edit made land.rs differ from the base; a resolution that moves the change to another file needs a road (a ruled path, or the resolver naming it)
       research: rendering
+- [ ] T91 make rust-test's 'test unchanged on <crate> - its last green result stands' names no time or run the green was kept by (rust/gate/crates/rustc/src/rustc.rs, kept.rs Verdict::keep): 477 T86's builder read a stand on its own builder-checks run 1 green (12:48:29-34Z, its test lines hidden by tail -8 under a file-scale red, the log then overwritten by run 2) as stale and filed T87, which found no stale key - say when the standing key was kept (e.g. the kept file's mtime) on the line
+      research: rendering

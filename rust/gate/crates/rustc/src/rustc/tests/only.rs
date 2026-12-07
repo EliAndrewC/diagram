@@ -216,3 +216,79 @@ fn a_filter_with_no_crate_is_refused_with_the_command_to_run() {
         .stderr
         .starts_with("usage:"));
 }
+
+/// A whole test run of `crates`: the binaries it ran, sorted, and its lines.
+fn whole(world: &Held<World>, crates: &[&str]) -> (Vec<String>, String) {
+    let asked: Vec<String> = crates.iter().map(|c| format!("rust/{c}")).collect();
+    let before = calls(world).len();
+    let done = answer(world, "test", &asked, false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    let mut ran: Vec<String> = calls(world).split_off(before);
+    ran.retain(|c| c.starts_with("exe ") && c.ends_with(" --report-time"));
+    ran.sort();
+    (ran, done.stdout)
+}
+
+/// An edit cargo builds: the crate's source and its test binaries both move (`tag` marks the build, `red` a failing library run).
+fn edit(root: &Path, world: &World, krate: &str, tag: &str, red: bool) {
+    std::fs::write(
+        root.join(format!("rust/{krate}/src/lib.rs")),
+        format!("//! x\npub fn f() -> &'static str {{ \"{tag}\" }}\n"),
+    )
+    .unwrap();
+    for t in ["lib", "it"] {
+        test_binary(&world.target.join(format!("{krate}-{t}")), tag);
+    }
+    if red {
+        crate::write_executable(
+            &world.target.join(format!("{krate}-lib")),
+            &format!("#!/bin/sh\n# {tag}\necho \"exe {krate}-lib $*\" >> \"$(dirname \"$0\")/calls\"\necho boom; exit 101\n"),
+        );
+    }
+}
+
+/// 477 T87, the run order of 477 T86's tree: a crate green and kept, its source edited, filtered runs (red, then green) and a whole
+/// run of it beside a second crate; then only the second crate edited and both run whole again. The edited crate runs whole, never
+/// standing on the green kept before its edit; it stands only after a whole green of its current code, its key unmoved since.
+#[test]
+fn an_edit_s_filtered_runs_leave_its_crate_owed_and_only_a_whole_green_of_it_stands() {
+    let (root, world) = built("t87-old");
+    let (ran, _) = whole(&world, &["a", "b"]);
+    assert_eq!(ran.len(), 4, "{ran:?}");
+    // the edit, and the filtered runs a builder iterates with: a red, then a green, neither kept
+    edit(&root, &world, "a", "t87-red", true);
+    let filtered = only(world, &["binds"]);
+    assert_ne!(
+        answer(&filtered, "test", &["rust/a".to_owned()], false).code,
+        0
+    );
+    edit(&root, &filtered, "a", "t87-new", false);
+    assert_eq!(
+        answer(&filtered, "test", &["rust/a".to_owned()], false).code,
+        0
+    );
+    // the whole run (`make builder-checks`, its first): the edited crate runs, its unedited neighbor stands
+    let world = only(filtered, &[]);
+    let (ran, said) = whole(&world, &["a", "b"]);
+    assert_eq!(
+        ran,
+        [
+            "exe a-it -Z unstable-options --report-time",
+            "exe a-lib -Z unstable-options --report-time"
+        ]
+    );
+    let stands = said.contains("test unchanged on rust/b") && !said.contains("unchanged on rust/a");
+    assert!(stands, "{said}");
+    // the second crate edited alone (477 T86's test split), the whole run again: now the first stands, on the green just kept
+    edit(&root, &world, "b", "t87-split", false);
+    let (ran, said) = whole(&world, &["a", "b"]);
+    assert_eq!(
+        ran,
+        [
+            "exe b-it -Z unstable-options --report-time",
+            "exe b-lib -Z unstable-options --report-time"
+        ]
+    );
+    let stands = said.contains("test unchanged on rust/a") && !said.contains("unchanged on rust/b");
+    assert!(stands, "{said}");
+}
