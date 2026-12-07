@@ -1,6 +1,9 @@
 //! A BUILDER READS ITS PLAN BY `make plan-section` (472 T23): its Read of a plan file, its Grep tool's content search of one, and a
 //! shell reader's (grep, rg, sed, awk, cat, head, tail) file operand naming one are refused, naming the `make plan-section` command
 //! for its own task. A plan file is `plan.md`, `plan-done.md` or a file under `archive/plan-done/` (451's split, 2026-11-28).
+//! 477 T139: a glob that may name one (`specs/481-x/*.md`), a recursive search of a feature's directory or of `specs/` (grep `-r`,
+//! rg, the Grep tool), and a heading grep any of whose alternatives opens elsewhere (`'^### D20\|D20\b.*:'`) read it too - 481
+//! T14's and T17's reads of 2026-12-07 passed so. A recursive search of the whole tree (`grep -rn x .`) stays unrefused.
 //!
 //! WHY: the brief says "plan-section only" and builders still read around it - on 2026-12-01 direct reads returned 337 KB of plan
 //! lines to 249 builders (Read 192,117, grep 77,463, sed 67,011; 463 T001 alone Read 463's plan.md twice at 35,513 bytes), where
@@ -33,15 +36,65 @@ use crate::shared::shape::shlex;
 use crate::shared::spelled::{command_at, name_of};
 use crate::shared::state::field;
 use crate::shared::tiers::review_tier_at;
-use crate::shared::tree::{commands, shown};
+use crate::shared::tree::{commands, glob_is, shown};
 
 /// The escape's token, in a Bash command or opening a line of the brief.
 pub(crate) const TOKEN: &str = "PLAN_READ_OK";
 
-/// Whether `path` names a plan file.
+/// Whether `path` names a plan file, or a glob its last part holds may name one (`specs/481-x/*.md`, 477 T139).
 pub(crate) fn is_plan(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
-    name == "plan.md" || name == "plan-done.md" || path.contains("archive/plan-done/")
+    glob_is(name, "plan.md") || glob_is(name, "plan-done.md") || path.contains("archive/plan-done/")
+}
+
+/// The plan file a recursive search of the directory `dir` reaches (477 T139): `<dir>/plan.md` for a feature's directory under
+/// `specs/`, `<dir>/*/plan.md` for `specs/` itself; None for any other, so a search of the whole tree (`grep -rn x .`) is no read.
+fn reached(dir: &str) -> Option<String> {
+    let dir = dir.trim_end_matches('/');
+    let parts: Vec<&str> = dir.split('/').collect();
+    let last = parts.last().copied().unwrap_or_default();
+    if last == "specs" {
+        Some(format!("{dir}/*/plan.md"))
+    } else if parts.len() > 1 && parts[parts.len() - 2] == "specs" && !last.contains('.') {
+        Some(format!("{dir}/plan.md"))
+    } else {
+        None
+    }
+}
+
+/// A regular expression's top-level alternatives: split at a `|` or `\|` outside a group or a bracket (477 T139).
+fn alternatives(pattern: &str) -> Vec<String> {
+    let (mut out, mut cur, mut depth) = (Vec::new(), String::new(), 0usize);
+    let mut chars = pattern.chars();
+    while let Some(c) = chars.next() {
+        let escaped = if c == '\\' { chars.next() } else { None };
+        match (c, escaped) {
+            ('\\', Some('|')) | ('|', _) if depth == 0 => {
+                out.push(std::mem::take(&mut cur));
+                continue;
+            }
+            ('\\', Some('(')) | ('(', _) => depth += 1,
+            ('\\', Some(')')) | (')', _) => depth = depth.saturating_sub(1),
+            ('[', _) => {
+                // a bracket's characters, a `]` first among them one of them
+                cur.push(c);
+                let mut first = true;
+                for b in chars.by_ref() {
+                    cur.push(b);
+                    if b == ']' && !first {
+                        break;
+                    }
+                    first = matches!(b, '^' | '!') && first;
+                }
+                continue;
+            }
+            _ => {}
+        }
+        cur.push(c);
+        cur.extend(escaped);
+    }
+    out.push(cur);
+    out
 }
 
 /// The plan files the call `tool` with `input` reads into a builder's context.
@@ -62,16 +115,22 @@ pub(crate) fn read(tool: &str, input: &Value) -> Vec<String> {
         "Grep" => {
             let path = field(input, "path");
             let glob = field(input, "glob");
-            let content = field(input, "output_mode") == "content";
-            [path, glob]
-                .into_iter()
-                .filter(|p| content && is_plan(p))
-                .map(str::to_owned)
-                .collect()
+            if field(input, "output_mode") != "content" {
+                return Vec::new();
+            }
+            // a search of a spec directory reaches its plan where the glob, if any, takes plan.md (477 T139)
+            let found = if is_plan(path) {
+                Some(path.to_owned())
+            } else if let Some(plan) = reached(path) {
+                (glob.is_empty() || is_plan(glob)).then_some(plan)
+            } else {
+                is_plan(glob).then(|| glob.to_owned())
+            };
+            found.into_iter().collect()
         }
         "Bash" => {
             let cmd = field(input, "command");
-            if !cmd.contains("plan") {
+            if !cmd.contains("plan") && !cmd.contains("specs") {
                 return Vec::new();
             }
             commands(cmd)
@@ -110,7 +169,12 @@ pub(crate) fn served(path: &str, home: &Path, feature: &str, tasks: &[&str]) -> 
         return false;
     };
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    if !format!("/{path}").contains(&format!("/specs/{name}/")) {
+    // a part `specs`, then one naming (or a glob matching, 477 T139) the feature's directory, then a file under it
+    let parts: Vec<&str> = path.split('/').collect();
+    let own = parts
+        .windows(3)
+        .any(|w| w[0] == "specs" && glob_is(w[1], &name));
+    if !own {
         return false;
     }
     let archive = std::fs::read_dir(dir.join("archive/plan-done"))
@@ -224,6 +288,8 @@ fn operands(words: &[String]) -> Vec<String> {
     // a grep's patterns, and whether it prints context lines under a match
     let mut patterns: Vec<&str> = Vec::new();
     let mut context = false;
+    // a recursive search, whose spec directory operand reaches its plan (477 T139): rg always, grep by `-r`, `-R` or the long form
+    let mut recursive = program == "rg";
     let mut pattern_given = given.contains(&"");
     let mut options_end = false;
     let mut skip = false;
@@ -256,6 +322,8 @@ fn operands(words: &[String]) -> Vec<String> {
                 .iter()
                 .any(|o| w.starts_with(o))
                 || (!w.starts_with("--") && w.contains(['A', 'B', 'C']));
+            recursive |= grep
+                && (w.ends_with("recursive") || (!w.starts_with("--") && w.contains(['r', 'R'])));
         } else if pattern_given {
             files.push(w.clone());
         } else {
@@ -263,11 +331,15 @@ fn operands(words: &[String]) -> Vec<String> {
             patterns.push(w);
         }
     }
-    // its headings alone: every pattern anchored at a heading's `#`, no line of context under one
-    if grep && !context && !patterns.is_empty() && patterns.iter().all(|p| p.starts_with("^#")) {
+    // its headings alone: every alternative of every pattern anchored at a heading's `#`, no line of context under one (477 T139)
+    let heading = |p: &&str| alternatives(p).iter().all(|a| a.starts_with("^#"));
+    if grep && !context && !patterns.is_empty() && patterns.iter().all(heading) {
         return Vec::new();
     }
     files
+        .into_iter()
+        .map(|f| recursive.then(|| reached(&f)).flatten().unwrap_or(f))
+        .collect()
 }
 
 #[cfg(test)]

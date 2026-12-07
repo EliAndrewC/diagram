@@ -262,6 +262,11 @@ fn a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section() {
     let grep = json!({"pattern": "T06", "path": plan, "output_mode": "content"});
     assert!(refusal(&w.ask("a1", "Grep", &grep, &w.tree)).is_some());
     assert!(refusal(&w.bash(&format!("sed -n 1,40p {}", plan.display()))).is_some());
+    // 477 T139: 481 T14's glob and a recursive search of the feature's directory reach its plan
+    let dir = w.tree.join("specs/470-x").display().to_string();
+    assert!(refusal(&w.bash(&format!("grep -rn T06 {dir}/*.md"))).is_some());
+    let search = json!({"pattern": "T06", "path": dir, "output_mode": "content"});
+    assert!(refusal(&w.ask("a1", "Grep", &search, &w.tree)).is_some());
     // a read of another file, a Grep for file names, and the main session pass
     let tasks = json!({"file_path": w.tree.join("specs/470-x/tasks.md")});
     assert!(w.ask("a1", "Read", &tasks, &w.tree).is_empty());

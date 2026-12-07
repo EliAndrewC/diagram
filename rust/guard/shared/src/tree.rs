@@ -30,6 +30,7 @@ pub mod written;
 
 pub use class::classify;
 use class::{class_under, TREE_DIRS};
+pub use marks::glob_is;
 pub use posix::normpath;
 use posix::{join, relpath};
 use python::{

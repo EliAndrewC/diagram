@@ -193,6 +193,11 @@ fn one(t: &Tok, c: char) -> bool {
     }
 }
 
+/// Whether `name` matches the glob `glob` as bash matches a file name (477 T139: the plan guard's globbed operands).
+pub fn glob_is(glob: &str, name: &str) -> bool {
+    matches(&tokens(glob), &name.chars().collect::<Vec<_>>())
+}
+
 /// Whether a name matches the glob: the last `*` taken back a character at a time, every other piece matching one character.
 fn matches(pattern: &[Tok], name: &[char]) -> bool {
     let (mut p, mut s, mut star) = (0, 0, None::<(usize, usize)>);
@@ -214,10 +219,11 @@ fn matches(pattern: &[Tok], name: &[char]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{globs, mark, matches, split_of, tokens, unmarked, Split, SPLITS};
+    use super::{glob_is, globs, mark, matches, split_of, tokens, unmarked, Split, SPLITS};
 
     #[test]
     fn a_glob_matches_as_bash_matches_it() {
+        assert!(glob_is("plan*.md", "plan-done.md") && !glob_is("*.rs", "plan.md"));
         let m = |g: &str, n: &str| matches(&tokens(g), &n.chars().collect::<Vec<_>>());
         for (g, n) in [
             ("0005*", "0005-x.html"),

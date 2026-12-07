@@ -43,7 +43,7 @@ fn the_grep_tool_reads_a_plan_file_only_for_its_content() {
     assert_eq!(read("Grep", &content), vec![p]);
     let glob =
         json!({"pattern": "T23", "path": "specs", "glob": "plan.md", "output_mode": "content"});
-    assert_eq!(read("Grep", &glob), vec!["plan.md"]);
+    assert_eq!(read("Grep", &glob), vec!["specs/*/plan.md"]);
     // the files that match, or their counts, carry no plan line
     assert!(read("Grep", &json!({"pattern": "T23", "path": p})).is_empty());
     assert!(read("Glob", &json!({"pattern": "**/plan.md"})).is_empty());
@@ -145,4 +145,87 @@ fn plan_section_serves_its_own_feature_s_plan_where_a_heading_opens_with_its_tas
     assert!(!served(own, home, "470", &["T07"]));
     assert!(!served("specs/451-x/plan.md", home, "470", &["T06"]));
     assert!(!served(own, home, "999", &["T06"]));
+}
+
+/// 477 T139: 481 T17's `grep -n "^### D20\|^- \*\*D20\|D20\b.*:" plan.md` passed as a headings-only grep, its pattern opening `^#`
+/// though a branch of its alternation matched any line; each top-level branch must open `^#`, a group's `|` inside one branch.
+#[test]
+fn a_heading_grep_s_every_alternative_must_open_at_a_heading() {
+    let p = "specs/481-x/plan.md";
+    for cmd in [
+        format!(r#"grep -n "^### D20\|^### D21\|^- \*\*D20\|D20\b.*:" {p} | head -5"#),
+        format!("grep -nE '^### T1 |T1 ' {p}"),
+        format!("grep -n -e '^## ' -e 'T1' {p}"),
+    ] {
+        assert_eq!(bash(&cmd), vec![p], "{cmd}");
+    }
+    for cmd in [
+        format!(r"grep -n '^### D20\|^### D21' {p}"),
+        format!("grep -nE '^### T(1|2) |^## Notes' {p}"),
+        format!(r"grep -n '^### T\(1\|2\) ' {p}"),
+        format!("grep -nE '^### T[|]' {p}"),
+    ] {
+        assert!(bash(&cmd).is_empty(), "{cmd}");
+    }
+}
+
+/// 477 T139: 481 T14's `grep -rn "..." specs/481-x/*.md` read plan.md's matching lines through a glob, and a recursive search of
+/// the feature's directory, or of `specs/`, reads them as well: each is a read of the plan file it reaches.
+#[test]
+fn a_glob_or_a_recursive_search_of_a_spec_directory_reads_its_plan() {
+    for (cmd, file) in [
+        (
+            r#"grep -rn "NOT enforced" specs/481-x/*.md | head"#,
+            "specs/481-x/*.md",
+        ),
+        ("cat specs/*/plan.md", "specs/*/plan.md"),
+        ("sed -n 1,9p specs/481-x/plan*", "specs/481-x/plan*"),
+        ("grep -rn x specs/481-x/", "specs/481-x/plan.md"),
+        ("grep -Rn x /c/specs/481-x", "/c/specs/481-x/plan.md"),
+        ("grep --recursive -n x specs", "specs/*/plan.md"),
+        ("rg -n x specs/481-x", "specs/481-x/plan.md"),
+    ] {
+        assert_eq!(bash(cmd), vec![file], "{cmd}");
+    }
+    for cmd in [
+        "grep -n x specs/481-x/*.rs",
+        "cat specs/481-x/t*.md",
+        // no recursion, a search of the whole tree, another directory, a list of files alone
+        "grep -n x specs/481-x",
+        "grep -rn x .",
+        "grep -rn x rust/guard specs/481-x/tasks.md",
+        "grep -rln x specs/",
+        "grep -rn x specs/481-x/archive",
+    ] {
+        assert!(bash(cmd).is_empty(), "{cmd}");
+    }
+}
+
+#[test]
+fn the_grep_tool_s_search_of_a_spec_directory_reads_its_plan() {
+    let grep = |path: &str, glob: &str| {
+        read(
+            "Grep",
+            &json!({"pattern": "x", "path": path, "glob": glob, "output_mode": "content"}),
+        )
+    };
+    assert_eq!(grep("specs/481-x", ""), vec!["specs/481-x/plan.md"]);
+    assert_eq!(grep("/c/specs/", "*.md"), vec!["/c/specs/*/plan.md"]);
+    assert_eq!(grep("specs", "plan.md"), vec!["specs/*/plan.md"]);
+    assert!(grep("specs/481-x", "*.rs").is_empty());
+    assert!(grep("rust", "").is_empty());
+}
+
+#[test]
+fn plan_section_serves_a_glob_that_reaches_its_own_feature_s_plan() {
+    let dir = TempDir::new("guard-plan-served-glob");
+    let home = dir.path();
+    let f = home.join("specs/470-x/plan.md");
+    std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+    std::fs::write(f, "### T06 (why)\n").unwrap();
+    for path in ["specs/*/plan.md", "specs/470-x/*.md", "specs/47?-*/plan*"] {
+        assert!(served(path, home, "470", &["T06"]), "{path}");
+    }
+    assert!(!served("specs/451-*/plan.md", home, "470", &["T06"]));
+    assert!(!served("specs/*", home, "470", &["T06"]));
 }
