@@ -357,3 +357,425 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-07 -->
+### T07 (the project-guidelines rule and checklists tagged with their ident: spec FR-013, SC-006; plan D15)
+
+- **Approach**: two jobs. (1) The root `CLAUDE.md`, "Core rules", a short rule pointing at `docs/process-idents.md`: new and changed tooling cites its process idents; a checklist carries `<!-- PROCESS: <IDENT> -->` for the process it encapsulates; work done by a checklist cites that ident and any others relevant; a new note for the process reviewer is written in `dev/process/reviewer-notes.md` alone, other files pointing at it (D5). (2) The checklist tag in `l7r-gate check process-idents`: a file named `*checklist*.md` under `docs/` or `.specify/`, or a `self-assessment.md`, with no `PROCESS:` tag fails; those standing untagged when this lands go into `dev/process-citation-baseline.jsonl` (D13's), which only shrinks.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the rule and the tag | fixtures: a new untagged checklist fails, a tagged one passes, a baselined one passes | no engine output changes | none | - |
+
+### T07 Approach (checklist part A)
+
+1. **The goal, in the world.** Every session reads the rule; a new checklist names the process it serves.
+2. **The constraints.** FR-013, SC-006; D15.
+3. **Where each comes from.** G: the GM 2026-12-06 ("one of the first things that we need to add to the project guidelines, maybe"; "the checklist has an ident, and the checklist also Uses that ident to refer to the documentation for the process").
+4. **Do they describe the world here?** The checklist files listed at the build (`git ls-files` of the patterns), each baselined.
+5. **The order.** After T05.
+6. **The exits.** Green: the checks crate's tests, `make quick` green, the CLAUDE.md quote checks green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The rule's line in `CLAUDE.md`; the count of baselined checklists.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: a new rule (FR-013).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-07 -->
+### T06 (every new or changed setting in tooling code cites an ident or says GUESS, behind a baseline that only shrinks: spec FR-012 (a) and (b), SC-005; plan D9, D13, D14)
+
+- **Approach**: three jobs. (1) The settings rule in `l7r-gate check process-idents` (T05's check), over D13's settings: in the tooling crates (`rust/gate/`, `rust/guard/`), a `const` or `static` item whose initializer holds a numeric literal, of any type, `Duration` included; in the root `Makefile` and any file under `scripts/`, a whole line `NAME = <number>` or `NAME=<number>`; and in the same files, a default `${NAME:-<number>}` or `${NAME-<number>}` with an upper-case NAME, anywhere on its line. One added or changed against the merge base carries `PROCESS: <IDENT>`, `PROCESS: GUESS` or `PROCESS: NONE` in its doc comment or the comment beside it, else fails naming the setting and the three forms; the Rust items read with the `claims` crate's Rust unit reader (D14), its tooling-crate pruning bypassed, the knobs and defaults by a line reader of D13's three patterns. (2) `dev/process-citation-baseline.jsonl`, every such setting standing when this lands (634 measured 2026-12-07 at d7ec4fd401 by D13's four commands: 609 Rust items, 2 Makefile knobs, 5 script knobs, 18 parameter-expansion defaults), keyed by file, name and initializer or default (D13), a baselined setting whose initializer changes owing its marker; the check fails a baseline that gains a line, and drops a line whose setting now cites or is gone (the `gm-attributions` pattern). (3) The value match: an `ident.json` value whose `at` names a setting (`<file>:<NAME>`, or `<file>:<NAME>#<n>` for the n-th of several literals, D13) fails where that literal differs from the recorded value, or where `at` gives no `#<n>` on an initializer of more than one.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the settings rule, the baseline, the match | fixtures: a new uncited numeric const fails, as do a new uncited `Duration` const (`Duration::from_secs(160)`), a new uncited Makefile knob, a new uncited script knob and a new uncited `${NAME:-<number>}` default in a script; each with `PROCESS: GUESS` or `NONE` passes; a const whose only digits sit in a string or a comment is no setting; a baselined one passes; a baseline line added fails; a value differing from its setting's literal fails, as does an `at` with no `#<n>` on `256 * 1024` | no engine output changes | none | - |
+
+### T06 Approach (checklist part A)
+
+1. **The goal, in the world.** No new tooling setting is chosen without saying which decision it follows, or that it is a guess, or that no decision lies behind it; existing code is held to it as it changes.
+2. **The constraints.** FR-012 (a), (b) and its named exception, SC-005; D13 (the plan's reading of NONE), D14.
+3. **Where each comes from.** G: the proposal ("the ratchet baseline for existing code"); the GM 2026-12-06 ("static checks of the code to make sure that things are doing that or that things are up to date"); O: 634 settings at d7ec4fd401, D13's count by its four commands.
+4. **Do they describe the world here?** The count re-measured at the build by D13's four commands, run as written, and by T06's own readers; the baseline's length matching the readers' count, each difference from the commands' count named in the landing's notes (D13: an in-file test module's consts).
+5. **The order.** After T05; before T12 (SC-010: phase 3 after phase 2's checker).
+6. **The exits.** Green: the checks crate's tests, `make quick` green with the baseline in place. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The baseline's line count, and a scratch change adding an uncited constant refused by `make quick`.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: a new check (FR-012).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: T07 to T07 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-07 -->
+### T23 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T23 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+<!-- plan-archive: archived 2026-12-07 -->
+### T22 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T22 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+<!-- plan-archive: T23 to T23 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-07 -->
+### T12 (the three meta-decisions as the first idents, each with no procedure yet: spec FR-014, FR-015, SC-007; plan D23)
+
+- **Approach**: one job. Three directories under `dev/process/`: `CONCERN_FITS_EXISTING_IDENT`, `CONCERN_NEEDS_OWN_IDENT`, `IDENT_SPLIT_WHEN_OVERGROWN`. Each `decision.md` states the decision (when a concern falls under an existing decision; when it needs its own; when a decision must be split) and that it has no procedure yet, quoting the GM's words of 2026-12-07; each `ident.json` label `UNMEASURED`, one `event` trigger ("the first case that arises"), `enforcement` and `self_assessment` each `{"none": "no procedure yet (FR-015)"}`; each `history.md` its first entry, the date it was made.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the three idents | `check process-idents` passes them; `make process-owed` lists their event triggers, none due | no engine output changes | none | - |
+
+### T12 Approach (checklist part A)
+
+1. **The goal, in the world.** The questions of when a concern fits a decision, needs its own, or splits one are recorded as decisions to come back to, before any case forces them.
+2. **The constraints.** FR-014, FR-015 (the session's choice of `none: <why>` for both declarations), SC-007; D23.
+3. **Where each comes from.** G: the GM 2026-12-07 ("deciding when something falls under an existing process decision, when it needs its own, and when an existing process decision must be split up"; "even if the answer for starters is that we just don't have a process for that yet").
+4. **Do they describe the world here?** n/a: no case has arisen.
+5. **The order.** After T05 and T06 (SC-010: phase 2's checker landed); before T13.
+6. **The exits.** Green: `l7r-gate check process-idents` and `make quick` green with the three directories. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make process-owed` names the three with their event triggers.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: new records (FR-014).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: archived 2026-12-07 -->
+### T27 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T27 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+<!-- plan-archive: archived 2026-12-07 -->
+### T25 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T25 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+<!-- plan-archive: archived 2026-12-07 -->
+### T28 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T28 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+<!-- plan-archive: archived 2026-12-07 -->
+### T26 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T26 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+<!-- plan-archive: T27 to T27 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T28 to T28 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-07 -->
+### T13 (reviewer calibration as one shared ident, and its measurement: spec FR-028, SC-021; plan D22)
+
+- **Approach**: three jobs. (1) `dev/process/REVIEWER_CALIBRATION/`: the decision (a reviewer's adversarialness is set by measurement, one ident for every reviewer), the two measures (too harsh: findings often overturned by the round arbiter or fixed with no visible change; too lenient: a high pass rate while problems surface later in what it passed), every threshold a GUESS, label `UNMEASURED`, a `landings` trigger (every 100 landed tasks, a GUESS), `enforcement` `{"none": "<why>"}` until a threshold is acted on, `self_assessment` naming a checklist and `self-assessment.md` with its first items, each with its origin. (2) `make reviewer-calibration`: per reviewer agent, from `dev/review-ledger.md` and the features' `arbiter.jsonl`, its findings overturned by the arbiter, its findings fixed with no visible change (by a reader the builder names and pins: the `task` crate's wording check judges a task's commits, not a finding's fix), its pass rate, and the later `[regresses: <ref>]` marks (471 T18) naming a change it passed; a measure the records cannot give printed as such, never guessed. (3) Its first run recorded in `measurements.jsonl`, the label moving to `MEASURED` where a figure stands.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the ident and its measurement | `check process-idents` passes the ident; fixtures: an overturned finding, a wording-only fix and a regression mark each counted to their reviewer | no engine output changes | none | - |
+
+### T13 Approach (checklist part A)
+
+1. **The goal, in the world.** Whether a reviewer is too harsh or too lenient is a figure, measured the same way for every reviewer.
+2. **The constraints.** FR-028 (one ident shared across reviewers; every threshold a GUESS until measured), SC-021; D22.
+3. **Where each comes from.** G: the GM 2026-12-07 ("we should be tuning the degree of 'adversarialness'"); the session's two measures he approved.
+4. **Do they describe the world here?** The ledgers' fields read at the build; what they cannot give is named in the measurement's output.
+5. **The order.** After T12 (the meta-idents are the first idents) and T09 (its checklist's run form).
+6. **The exits.** Green: the crate's tests, `make reviewer-calibration` on the tree, `check process-idents`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The first measurement's line in `measurements.jsonl`, with its command.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: a new ident and measurement (FR-028).
+
+**Found and left?** none
+
+**Performance work?** no - it measures a reviewer's calibration, not where time goes.
+
+**Decided by a measurement?** no - it records the first measurement; nothing is adopted or declined on it here.
+
+<!-- plan-archive: archived 2026-12-07 -->
+### T10 (the measurer and assessor agents, and the round arbiter for a dispute past its cap: spec FR-026, FR-027, SC-019, SC-020; plan D18, D21)
+
+- **Approach**: three jobs. (1) `.claude/agents/process-measurer.md`: runs each recorded command of its bundle and reports each figure with its method, read-only, judging nothing; tier Sonnet (a GUESS), pinned in `agent_models.rs`'s table. (2) `.claude/agents/process-assessor.md`: rules every item of the checklist on the figures alone (MET, NOT MET, N/A, NEEDS-MEASUREMENT, with its evidence, shortfall or why), never measuring, and answers the open question; tier Opus at high effort (a GUESS). (3) The dispute: the author's answer to a finding and the assessor's ruling again count rounds in `findings.jsonl`; past 2 rounds (a GUESS, D21) `make self-assessment-dispute IDENT= ITEM=` asks the existing `round-arbiter` through `make arbiter-ask` with the item, both verdicts and the figures, and records its ruling, the run going on from it.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the agents and the dispute | the agent files' checks; a fixture dispute at round 3 asks the arbiter and records a stand-in ruling | no engine output changes | none | - |
+
+### T10 Approach (checklist part A)
+
+1. **The goal, in the world.** A self-assessment is measured by one agent and judged by another, and a back-and-forth that does not settle is ruled.
+2. **The constraints.** FR-026, FR-027 (any round cap without a measurement is a GUESS), SC-019, SC-020; D18, D21.
+3. **Where each comes from.** G: the GM 2026-12-07 ("we probably need an arbiter to resolve the back and forth"; "two DIFFERENT subagents").
+4. **Do they describe the world here?** `round-arbiter`'s ask form read at the build (`make arbiter-ask`'s help).
+5. **The order.** After T09.
+6. **The exits.** Green: `make static`'s documents checks on the two agent files, the crate's tests. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The fixture dispute.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: new agents (FR-026).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: T11 to T11 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T12 to T12 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T13 to T13 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-07 -->
+### T31 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T31 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+<!-- plan-archive: archived 2026-12-07 -->
+### T14 (the seeded-flaw calibration test, built and run by hand: an assessment given a known seeded flaw, the assessor's verdict on it recorded as found or missed: spec FR-029, SC-022; plan D25)
+
+- **Approach**: three jobs. (1) `make self-assessment-seed IDENT= RUN=<date> ITEM= FIGURE= VALUE=`: copies a run made by T09's `make self-assessment-start`, its `author.md` and the measurer's `figures.md`, into a run directory of its own, `dev/process/<IDENT>/assessments/<date>/`, named by the first day before the copied run's that no run and no key holds, and there changes the named figure to the given value, the flaw: a figure the named item's evidence requirement rests on, set so the item no longer meets it; the key, `<git common dir>/l7r-seeds/<IDENT>/<run>.json` (the item, the figure, its measured and planted values, the verdict it should draw, NOT MET), written outside every tree; refused where the item names no such figure or the run has no `figures.md`. (2) T09's code on a seeded run: `make self-assessment-bundle ROLE=assessor` never holds the key, and its bundle differs from the copied run's only in the planted figure; `make self-assessment-close` compares the assessor's verdict on the seeded item with the key and appends one line to `dev/process/seeded-flaws.jsonl` (the run, the ident, the item, the assessor agent and its tier, the outcome `FOUND`, `MISSED` or `NEEDS-MEASUREMENT`, the date), writing no finding of the decision and sending nothing back to the measurer (D25). (3) The hand-run use written into `docs/process-idents.md`'s self-assessment part: how to seed a run and read `seeded-flaws.jsonl`, and that nothing in this feature runs it on a schedule (FR-029).
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the seeded run and its outcome | fixtures: a planted figure a stand-in assessor rules NOT MET recorded `FOUND`, one ruled MET recorded `MISSED`; the seeded run's assessor bundle holding no key and differing from the copied run's in the planted figure alone; the copied run's files unchanged | no engine output changes | none | - |
+
+### T14 Approach (checklist part A)
+
+1. **The goal, in the world.** Whether a reviewer finds a flaw known to be there can be tested, by hand, whenever it is wanted.
+2. **The constraints.** FR-029 (built and tested; nothing has to run it on a schedule), FR-023, FR-026, SC-022; D25.
+3. **Where each comes from.** G: the GM 2026-12-07 ~08:15Z ("T14 should be built now even if we're not actively making use of it right away"); the session's form of the test in amendment 2 (an assessment given a known seeded flaw now and then); the session's reading that nothing has to run it on a schedule yet.
+4. **Do they describe the world here?** T09's run directory and bundle code and T10's assessor agent read at the build; fixtures carry the test, since no ident has had a self-assessment run yet.
+5. **The order.** After T09 and T10 (`waits=T09,T10`, D24).
+6. **The exits.** Green: the crate's tests over the fixtures. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** A fixture seeded run from seed to close, its outcome line in `seeded-flaws.jsonl`.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: new tooling (FR-029).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no - it records whether a seeded flaw was found; nothing is adopted or declined on it here.
+
+<!-- plan-archive: archived 2026-12-07 -->
+### T15 (process claims through the claims machinery - owed, triaged and judged as research claims are, in their own index, report-only: spec FR-012, the GM 2026-12-07 "I do like your idea for reusing the existing machinery"; plan D14, the session's ruling of 2026-12-07)
+
+- **Approach**: three jobs. (1) A `PROCESS:` citation (D9) read as a process claim of its unit, with T06's reader, and fingerprinted on its unit's code and its ident's `decision.md` and `ident.json`, as a research claim is on its unit and its cited pages; rows in `dev/process/claims-index.json`, of the claims index's form, written by the same code; the claims verbs (`claims-owed`, `claims-triage`, `claims-triaged`, `claims-bundle`, `claims-checked`, `claims-report`) taking `KIND=process` to read and write that index alone, the research index untouched (spec, Out of scope). (2) The bundles: triage's carries the changed blocks of a cited `decision.md` with the claims citing it, for `claims-triage` as it stands; the judging bundle carries each owed unit's source, its process claims and each cited ident's `decision.md` and `ident.json` in place of question files. (3) `.claude/agents/process-drift.md`, of `impl-drift`'s shape: reads one bundle, rules each process claim `IN-STEP`, `DRIFTED` (with its fix and effect), `MISLABELED` or `CANNOT-TELL` (D14's reading of each), its tier pinned in `rust/gate/crates/checks/src/checks/documents/agent_models.rs`'s table (Opus at medium effort, `impl-drift`'s); its replies recorded by `make claims-checked KIND=process`, a verdict outside the four refused. A process claim owed or found refuses no landing: `make claims-report KIND=process` lists it (D14).
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the process index, the bundles, the agent | fixtures: a new `PROCESS:` citation owed; a changed `decision.md` owing its citers a triage, a TOUCHES owing a full check and the rest cleared; a judging bundle holding the ident's files and no question file; a `NEEDS-RESEARCH` reply refused; the research index unchanged by a process round | no engine output changes | none | - |
+
+### T15 Approach (checklist part A)
+
+1. **The goal, in the world.** When a decision's text changes, or code citing it changes, the citing code is checked against what the decision says, by the same machinery that checks the engine against its research.
+2. **The constraints.** FR-012 (the claims machinery reused for a process claim), FR-020 (a new agent only where the verdicts, reading or tools differ), the spec's Out of scope (the research record's claims untouched); D9, D14.
+3. **Where each comes from.** G: the GM 2026-12-07 ("I do like your idea for reusing the existing machinery"); the session's answer of 2026-12-06 he answered (the grammar, units, triage and `impl-drift` reused); the session's ruling of 2026-12-07 (D14: each part reused unless shown not to fit).
+4. **Do they describe the world here?** Read at the build: the claims crate's owed rule, its index's fields and the bundle writer (`rust/gate/crates/claims/src/claims/`), each part D14 names as reused located and pinned by a fixture; where a part does not take a second index as D14 assumes, the builder records what it found and the task goes to `make arbiter-ask` rather than to a guess.
+5. **The order.** After T06 (its reader finds the citations); independent of T07 to T13.
+6. **The exits.** Green: the claims and checks crates' tests over the fixtures above, `make static`'s documents checks on the agent file, and `make claims-owed KIND=process` on the tree listing the process claims standing there (few: T06's baseline cites nothing). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** A fixture round trip: a citation owed, its bundle, a stand-in `process-drift` reply, its row in the process index, and the research index's bytes unchanged.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: new tooling (FR-012).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: T16 to T16 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
