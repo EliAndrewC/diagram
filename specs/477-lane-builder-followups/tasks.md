@@ -44,3 +44,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T68 [bugfix] a check bundle's page images from two sources with the same file names overwrite each other (pdf-p2, pdf-p15, pdf-p16 in 454 C3's quote-check bundle, 2026-12-07; the session renamed them by source by hand) - name each bundled page image by its source key as well as its page
       research: rendering
+- [ ] T69 [bugfix] make apply-edits rewrites a source's British spelling inside a quotation: `centre` became `center` in Ng 1980's quoted sentence, 0354's notes (454 C3, 2026-12-07; restored by hand with Edit) - the house-style pass must stop at quoted source text, as house_style_hooks.rs does, in apply-edits' write path too
+      research: rendering
