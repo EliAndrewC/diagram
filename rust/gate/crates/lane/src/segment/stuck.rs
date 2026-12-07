@@ -124,6 +124,7 @@ impl<'a> Repairs<'a> {
         let cause = match self.why(repair)?.as_str() {
             "main" => "main merge red",
             w if w == crate::snapshot::DEVELOP_RED => "develop red",
+            w if w == l7r_shared::builder_queue::repairs::staged::WHY_HAND_INS => "hand-ins red",
             NO_REVERT => "revert failed",
             _ => return None,
         };

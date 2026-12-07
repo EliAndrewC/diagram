@@ -631,7 +631,15 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
     let dir = repo("lane-segment-stuck-cause");
     let root = dir.path();
     let owed = |extra: serde_json::Value| tier5("owed", &extra);
-    repairs(root, &[("r1", "main"), ("r2", "develop"), ("r3", "revert")]);
+    repairs(
+        root,
+        &[
+            ("r1", "main"),
+            ("r2", "develop"),
+            ("r3", "revert"),
+            ("r4", "hand-ins"),
+        ],
+    );
     // the merge that took main found red by the bisection: its integrate entry's `why` main
     lines(
         root,
@@ -641,6 +649,15 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
         ]),
     );
     assert!(segment(root).starts_with(&reads5("stuck - main merge red: r1 queued")));
+    // the hand-ins' red a red merge of main left behind (477 T79): its integrate entry's `why` hand-ins
+    lines(
+        root,
+        &red5(&[
+            tier5("attribute", &json!({})),
+            owed(json!({"why": "check-red", "repair": "r4"})),
+        ]),
+    );
+    assert!(segment(root).starts_with(&reads5("stuck - hand-ins red: r4 queued")));
     // develop red alone: its probe, its one repair's `why` develop (a line that owes nothing, the repair already open, the same)
     lines(
         root,

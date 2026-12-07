@@ -48,6 +48,12 @@ fn staged_line(r: &Repair) -> Option<String> {
             "staging's tip, which holds develop".to_owned(),
             "fix it on top, green; your hand-in is ONE commit there",
         ),
+        // 477 T79: the hand-ins' red a red merge of main left behind, mended on `staging`, which holds them
+        staged::WHY_HAND_INS => (
+            "the hand-ins' red behind a red merge of main",
+            "staging's tip, which holds the hand-ins".to_owned(),
+            "fix it on top, green; your hand-in is ONE commit there",
+        ),
         // 477 T29: an ended batch's fix-up whose carry onto `staging` stopped, picked onto it in the tree
         staged::WHY_ENDED => (
             "an ended batch's fix-up not carried",

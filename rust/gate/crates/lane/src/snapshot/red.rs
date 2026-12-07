@@ -33,7 +33,9 @@
 //! 3. THE EJECTION is `l7r_gate_land::land::eject_revert::eject` on `staging` in the tier's tree (a revert commit, the fix repair
 //!    filed before its `eject` line - a pin, `crate::tripwire`'s count by task, the `eject` line's `batch` the snapshot's id), and
 //!    ONE `owed` line an ejection. A merge that took main found red by the bisection is no change to eject: ONE `integrate` entry
-//!    `why` `main` (its `batch` `main-<the merge>`) and its owed line, `develop` left at the last green prefix. A red the bisection
+//!    `why` `main` (its `batch` `main-<the merge>`) and its owed line, `develop` left at the last green prefix; the snapshot's reds
+//!    that merge's prefix is not red in are the hand-ins', ONE repair of their own at `staging`'s tip, and a merge whose repair was
+//!    handed in is filed no more, its red the hand-ins' too (477 T79, `hand_ins.rs`). A red the bisection
 //!    lands on a change it cannot eject (an earlier ejected commit or a tier's revert) ejects nothing: its reds' own sources are named,
 //!    the round arbiter asked once, and no later snapshot whose chain holds that change is bisected again (468 T76, `stuck.rs`).
 //!    ONE REPAIR FOR PROMOTION'S EJECTIONS (468 T200, [`joinable`]): while a red ejection's repair is open, a later one - the same
@@ -464,8 +466,9 @@ fn bisect(
             bad = cure;
         }
     }
+    // 477 T79: main's own red filed as before, and the snapshot's reds its prefix lacks - the hand-ins' - their own repair
     if is_merge(snap.tree, bad) {
-        return main_red(t, snap, bad, &d).map(|()| false);
+        return hand_ins::merge_red(t, snap, lane, hand_ins, (bad, found + 1, &d)).map(|()| false);
     }
     if !ejectable(snap.tree, bad, lane) {
         return stuck::first(t, snap, hand_ins, bad, &d).map(|()| false);
@@ -893,6 +896,7 @@ fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> 
     ))
 }
 
+mod hand_ins;
 pub(crate) mod stuck;
 
 #[cfg(test)]

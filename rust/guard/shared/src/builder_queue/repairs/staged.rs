@@ -49,6 +49,13 @@ pub const WHY_SPENT: &str = "spent";
 /// entry is and handed out at `staging` with that delta picked onto it, its conflict kept for the builder; open until answered.
 /// WHY: lane-253's r298 was left to the session as a hand carry the coordinator may not make, costing a task and a builder (477 T28).
 pub const WHY_ENDED: &str = "ended";
+// GUARD_EDIT_OK: feature 477 T79 - a new operation, a red promotion snapshot's hand-ins' red offered as a repair
+/// The `why` of the correctness tier's repair of a red its bisection left behind a red merge of main (477 T79, the lane's
+/// `snapshot/red/hand_ins.rs`): the snapshot's red units the merge's own prefix is not red in - the hand-ins' - or the whole red
+/// where the merge's repair was already handed in; filed with no `eject` line and no task, held under `main` and handed out at
+/// `staging`'s tip as develop's own red is, open until answered. WHY: at check-1594 (2026-12-07) such a red was said "filed as" a
+/// repair handed in hours before, nothing open, and develop stood still with nothing naming the red.
+pub const WHY_HAND_INS: &str = "hand-ins";
 
 /// The branch a `with` entry's revert must be on before it is ready.
 const DEVELOP: &str = "refs/heads/develop";
@@ -183,11 +190,11 @@ pub(super) fn hold_open(known: &Ancestry, e: &Value, dones: &[&Value]) -> Option
 }
 
 // GUARD_EDIT_OK: feature 477 T29 - a new operation, the `ended` entry read by the `main` rule
-/// Whether `e` is a `why` `main` entry, or a `why` [`WHY_DEVELOP`] (468 T156), [`WHY_SPENT`] (468 T157) or [`WHY_ENDED`] (477
-/// T29) one, read by the same rule.
+/// Whether `e` is a `why` `main` entry, or a `why` [`WHY_DEVELOP`] (468 T156), [`WHY_SPENT`] (468 T157), [`WHY_ENDED`] (477
+/// T29) or [`WHY_HAND_INS`] (477 T79) one, read by the same rule.
 pub(super) fn is_main(e: &Value) -> bool {
     e["kind"] == super::INTEGRATE
-        && [MAIN_KEY, WHY_DEVELOP, WHY_SPENT, WHY_ENDED]
+        && [MAIN_KEY, WHY_DEVELOP, WHY_SPENT, WHY_ENDED, WHY_HAND_INS]
             .iter()
             .any(|w| e["why"] == *w)
 }

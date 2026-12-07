@@ -234,6 +234,38 @@ fn a_spent_fix_up_s_stopping_findings_are_held_under_main_until_answered() {
     assert!(open(&common).is_empty());
 }
 
+/// The hand-ins' red a red merge of main left behind (477 T79, the lane's `snapshot/red/hand_ins.rs`): no `eject` line, no task -
+/// held under `main` as a red merge's entry is, open until answered, read from the snapshot's output, its units the gate's.
+#[test]
+fn a_hand_ins_red_behind_a_red_merge_is_held_under_main_until_answered() {
+    let (_dir, common, _base, _main) = clone("hand-ins");
+    let entry = main_entry(
+        "r6",
+        "check-1594",
+        r#""rust/gate/crates/land test""#,
+        "/a/check-1594.log",
+    )
+    .replace(r#""why": "main""#, r#""why": "hand-ins""#);
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!("{entry}\n"),
+    );
+    let all = open(&common);
+    assert_eq!(ids(&all), ["r6"]);
+    assert_eq!(
+        (all[0].key.as_str(), all[0].why.as_str()),
+        ("main", "hand-ins")
+    );
+    assert_eq!(all[0].read(), "the gate's output /a/check-1594.log");
+    assert_eq!(all[0].crates(), ["rust/gate/crates/land"]);
+    put(
+        &common.join("builder-pool.log"),
+        r#"{"utc": "2026-12-07T11:00:00Z", "event": "done", "detail": "main r6", "commit": "fff", "repair_of": "r6"}
+"#,
+    );
+    assert!(open(&common).is_empty());
+}
+
 /// A revert that cannot be made (D21 step 5): its `eject` line opens it as any other; briefed as a fix, read from the revert's
 /// output with its stopping paths.
 #[test]

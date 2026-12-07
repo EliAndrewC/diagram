@@ -419,7 +419,11 @@ fn staged_keep(r: &Repair) -> Option<Vec<String>> {
         // a red alone batch's (465 T03): develop's own commits already on `staging`, the fix made on top - and develop's own red or a
         // spent fix-up's findings (468 T247: at develop's tip with main merged as its base, r266's handout was refused while main
         // would not merge onto develop, and develop could not move until r266 was fixed)
-        _ if r.alone() || r.why == staged::WHY_DEVELOP || r.why == staged::WHY_SPENT => {
+        // ... and the hand-ins' red behind a red merge of main (477 T79): the code it mends is on `staging` alone
+        _ if r.alone()
+            || [staged::WHY_DEVELOP, staged::WHY_SPENT, staged::WHY_HAND_INS]
+                .contains(&r.why.as_str()) =>
+        {
             Some(Vec::new())
         }
         // 477 T29: an ended batch's stopped carry - the kept delta picked onto `staging`, its conflict kept for the builder

@@ -160,7 +160,9 @@ impl Repair {
         // whose units are the gate's red units
         let red_main = (self.why == "main" && self.main.is_empty())
             || (self.alone() && self.why == "red")
-            || self.why == staged::WHY_DEVELOP;
+            || self.why == staged::WHY_DEVELOP
+            // GUARD_EDIT_OK: feature 477 T79 - the hand-ins' red behind a red merge, its units the gate's red units
+            || self.why == staged::WHY_HAND_INS;
         let units = if self.why == "arbiter" || (self.kind == INTEGRATE && !red_main) {
             &[][..]
         } else {
@@ -258,7 +260,10 @@ impl Repair {
         let log = match self.why.as_str() {
             "main" if self.main.is_empty() => return format!("the gate's output {}", self.attempt),
             // 468 T156: a red of develop's own, read from the snapshot's output as a red merge's is
-            staged::WHY_DEVELOP => return format!("the gate's output {}", self.attempt),
+            // 477 T79: the hand-ins' red behind a red merge of main, read from the snapshot's output too
+            staged::WHY_DEVELOP | staged::WHY_HAND_INS => {
+                return format!("the gate's output {}", self.attempt)
+            }
             // 468 T157: a spent fix-up's stopping findings, read from the findings log by their units
             staged::WHY_SPENT => {
                 return format!(
