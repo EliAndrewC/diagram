@@ -1175,9 +1175,6 @@ claims-backfill-sections: ## [project] re-key every procedure-section claim to i
 translation-owed: ## [project] the translated quotations new or changed since the merge base - each owes a translation-check   [Q=0412]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record translation-owed --root "$$(git rev-parse --show-toplevel)" $(if $(Q),--q "$$Q",)
 
-process-owed: ## [project] every process ident owed a new measurement - a date or landings trigger due, a figure trigger's make target run and its figure past its line - and each citer of a retired ident; event triggers named, never due (479 T05, docs/process-idents.md)
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --owed "$$(git rev-parse --show-toplevel)"
-
 record-owed: ## [project] every record check this delta owes (intro-check, record-format, source-reader, quote-check, source-applicability, translation-check, entry-drift), with the command that answers each   [Q=0412] [UNANSWERED=1] [BETWEEN="<a> <b>"]
 ##  Q=<NNNN>        only that question's units
 ##  UNANSWERED=1    only the units with no current answer record (what the push refuses)
@@ -1426,7 +1423,6 @@ _quick:
 	@if "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check needs partial-citations; then "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check partial-citations .; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check gm-attributions .
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-coverage .
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents .
 	@printf '\n\033[1mquick: clean\033[0m - `make done` before pushing.\n'
 	@$(STATE) green-local quick
 

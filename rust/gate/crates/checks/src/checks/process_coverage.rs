@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 
 use super::{git_text, Outcome};
 
-pub(super) mod ledger;
+mod ledger;
 mod notes;
 mod ratchet;
 

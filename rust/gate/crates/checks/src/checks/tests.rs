@@ -64,7 +64,6 @@ fn each_check_answers_by_name_and_its_run_is_recorded() {
     let tree = dir.display().to_string();
     assert_eq!(cli(&owned(&["partial-citations", &tree]), &dir).code, 0);
     assert_eq!(cli(&owned(&["process-coverage", &tree]), &dir).code, 0);
-    assert_eq!(cli(&owned(&["process-idents", &tree]), &dir).code, 0);
     assert_eq!(cli(&[], &dir).code, 2);
     assert_eq!(cli(&owned(&["needs", "duplicate-defs"]), &dir).code, 0);
     assert_eq!(cli(&owned(&["needs"]), &dir).code, 0);
