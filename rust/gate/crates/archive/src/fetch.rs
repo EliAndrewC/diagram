@@ -1,7 +1,7 @@
 //! One fetch of a URL (`archive.py`'s first part, feature 309; ported by feature 449 T146): the bytes from a plain request, and for a
 //! web page its render - the MHTML snapshot and the visible text - through the one browser crate (`rust/browser/`, `l7r-browser serve`,
-//! `ask:449-phase4-slices` Q4); a PDF's text from `pdftotext`, a text file's from itself. The browser sits behind [`Client`], the seam a
-//! test replaces (the Python's `get` and `render`).
+//! `ask:449-phase4-slices` Q4); a PDF's text from `pdftotext`, a Word `.doc`'s from `catdoc` (454 T11), a text file's from itself. The
+//! browser sits behind [`Client`], the seam a test replaces (the Python's `get` and `render`).
 
 use std::path::Path;
 use std::process::Command;
@@ -128,21 +128,34 @@ pub fn ext_of(content_type: &str, url: &str) -> String {
 /// A PDF's text, by `pdftotext` (poppler); empty where it has none or the tool fails.
 #[must_use]
 pub fn pdf_text(body: &[u8]) -> String {
+    tool_text(body, "pdf", "pdftotext", &["-layout"], &["-"])
+}
+
+/// A Word `.doc`'s text, by `catdoc` (454 T11: the Yurihama capture `cb820aa46b30` was kept with no `text.txt`, so no bundle carried
+/// its passages), as UTF-8 (`-d utf-8`) and unwrapped (`-w`: catdoc's 72-column wrap would cut a quoted passage); empty where the
+/// tool fails.
+#[must_use]
+pub fn doc_text(body: &[u8]) -> String {
+    tool_text(body, "doc", "catdoc", &["-d", "utf-8", "-w"], &[])
+}
+
+/// `body` written to a scratch `f.<ext>` and read by `tool` (`before`, the file, `after`): its output, or empty where it fails.
+fn tool_text(body: &[u8], ext: &str, tool: &str, before: &[&str], after: &[&str]) -> String {
     let dir = std::env::temp_dir().join(format!(
-        "l7r-archive-pdf-{}-{}",
+        "l7r-archive-{ext}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos())
     ));
-    let path = dir.join("f.pdf");
+    let path = dir.join(format!("f.{ext}"));
     let done = std::fs::create_dir_all(&dir)
         .and_then(|()| std::fs::write(&path, body))
         .and_then(|()| {
-            Command::new("pdftotext")
-                .arg("-layout")
+            Command::new(tool)
+                .args(before)
                 .arg(&path)
-                .arg("-")
+                .args(after)
                 .output()
         });
     let _ = std::fs::remove_dir_all(&dir);
@@ -229,7 +242,8 @@ pub fn snapshot_raw(url: &str) -> String {
     SNAPSHOT_TS.replace(url, "${1}${2}id_/").into_owned()
 }
 
-/// One URL's bytes, and for a web page its render; a PDF's text from the PDF, a text file's from itself. A URL on a blocked domain is
+/// One URL's bytes, and for a web page its render; a PDF's text from the PDF, a Word `.doc`'s (by its type, then its URL) from the
+/// document, a text file's from itself. A URL on a blocked domain is
 /// refused before any request (feature 312 FR-002).
 ///
 /// # Errors
@@ -248,6 +262,10 @@ pub fn fetch(client: &mut dyn Client, url: &str, record_dir: &Path) -> Result<Fe
         }
     } else if got.content_type.contains("pdf") || got.body.starts_with(b"%PDF-") {
         got.text = pdf_text(&got.body);
+    } else if got.content_type.contains("msword")
+        || suffix(&url_path(got.landed())).eq_ignore_ascii_case(".doc")
+    {
+        got.text = doc_text(&got.body);
     } else if got.content_type.starts_with("text/") {
         got.text = String::from_utf8_lossy(&got.body).into_owned();
     }

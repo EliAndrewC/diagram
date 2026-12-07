@@ -146,6 +146,8 @@ check_all() {
     # pdftotext (poppler): the source archive reads a PDF's text with it (the gate's `archive` crate, feature 449 T146); six tooling tests
     # failed on a fresh container without it (feature 328, 2026-10-07).
     _t "pdftotext (poppler, the source archive)" "command -v pdftotext"
+    # catdoc: the source archive reads a Word .doc's text with it (454 T11)
+    _t "catdoc (a .doc's text, the source archive)" "command -v catdoc"
     _t "DejaVu Serif italic face"                "[ -f $ITALIC_FONT ]"
     # the browser crate's Chromium (feature 449 T146), at the version scripts/container/chromium.pin names
     _t "headless Chromium (the browser crate)"   ". $REPO/scripts/container/chromium.pin && \"\${L7R_CHROMIUM_HOME:-\$HOME/.cache/l7r-chromium}/\$CHROMIUM_VERSION/chrome-headless-shell-linux64/chrome-headless-shell\" --version"
@@ -175,9 +177,10 @@ fi
 # Passwordless sudo is available in this container precisely so a session can install what it needs
 # without asking. Never work around a missing dependency - install it.
 echo "==> system packages (apt)"
-if ! command -v resvg >/dev/null 2>&1 || ! command -v pdftotext >/dev/null 2>&1 || [ ! -f "$ITALIC_FONT" ]; then
+if ! command -v resvg >/dev/null 2>&1 || ! command -v pdftotext >/dev/null 2>&1 \
+    || ! command -v catdoc >/dev/null 2>&1 || [ ! -f "$ITALIC_FONT" ]; then
     $SUDO apt-get update -qq
-    $SUDO apt-get install -y -qq resvg fonts-dejavu-core fonts-dejavu-extra poppler-utils jq
+    $SUDO apt-get install -y -qq resvg fonts-dejavu-core fonts-dejavu-extra poppler-utils catdoc jq
 else
     echo "    already present"
 fi

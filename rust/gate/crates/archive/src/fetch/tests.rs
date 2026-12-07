@@ -3,8 +3,8 @@
 use serde_json::json;
 
 use super::{
-    ext_of, failure, fetch, pdf_text, py_type, revision, served_text, snapshot_raw, suffix,
-    url_path, wayback, Fetched,
+    doc_text, ext_of, failure, fetch, pdf_text, py_type, revision, served_text, snapshot_raw,
+    suffix, url_path, wayback, Fetched,
 };
 use crate::testkit::{Fake, World, PDF};
 
@@ -41,6 +41,7 @@ fn the_extension_comes_from_the_type_then_the_url() {
 fn a_pdfs_text_and_a_pages_served_text() {
     assert_eq!(pdf_text(PDF), "Hello PDF\n\u{c}");
     assert_eq!(pdf_text(b"%PDF-1.4 not really"), "");
+    assert_eq!(doc_text(b"Hello DOC"), "Hello DOC");
     let page = b"<html><head><SCRIPT>var x = '<p>no</p>';</script><style>p{}</style></head><body><p>One &amp;   two</p>\n \n<NoScript>z</noscript><b>three</b>\t \n</body></html>";
     assert_eq!(served_text(page), "One & two\n three");
     assert_eq!(served_text(b"\xff<p>bad</p>"), "\u{fffd} bad");
@@ -123,6 +124,13 @@ fn a_fetch_renders_a_page_reads_a_pdf_and_a_text_and_refuses_a_blocked_url() {
     fake.serve("http://h/norender", 200, "text/html", b"<p>served only</p>");
     fake.serve("http://h/doc", 200, "application/octet-stream", PDF);
     fake.serve("http://h/typed.pdf", 200, "application/pdf", b"broken");
+    fake.serve("http://h/a", 200, "application/msword", b"Word text");
+    fake.serve(
+        "http://h/b.doc",
+        200,
+        "application/octet-stream",
+        b"by its name",
+    );
     fake.serve("http://h/t", 200, "text/plain", b"plain \xff");
     fake.serve("http://h/img", 200, "image/png", b"\x89PNG");
     fake.serve("http://h/gone", 404, "text/html", b"<p>gone</p>");
@@ -141,6 +149,14 @@ fn a_fetch_renders_a_page_reads_a_pdf_and_a_text_and_refuses_a_blocked_url() {
         "Hello PDF\n\u{c}"
     );
     assert_eq!(fetch(&mut fake, "http://h/typed.pdf", &r).unwrap().text, "");
+    assert_eq!(
+        fetch(&mut fake, "http://h/a", &r).unwrap().text,
+        "Word text"
+    );
+    assert_eq!(
+        fetch(&mut fake, "http://h/b.doc", &r).unwrap().text,
+        "by its name"
+    );
     assert_eq!(
         fetch(&mut fake, "http://h/t", &r).unwrap().text,
         "plain \u{fffd}"
