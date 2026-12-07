@@ -17,8 +17,6 @@ The question task is `research: physical` with its five boxes; the rest are `res
 - [ ] T02 The implementation check, the reply on #25 and the report (D2; FR-001, FR-003, FR-004)
       research: rendering
       verify: `make impl-check F=480` reports nothing missing; the reply is on diagram#25
-- [ ] T03 write the settle briefs s2-write.md and c2-check.md (+ c2-checks.md stub) for one page-session queue in /diagram/.worktrees/pages, in the shape of s1-write.md and c1-check.md: S2 settles C1's STILL OWED (briefs/c1-checks.md line 7: round 3 with the round arbiter first on round 2's own edits - record-format 0359, translation-check 0359 handa and oishi, source-reader 0359#oishi-1966-tenpo13-bukka-kakiage-2; oishi-2's translation 'the people's response' for 諸民 against the caste rule; 'fire-colored' (火色) undefined; the 0273/Takabe date question), C2 checks what S2 moved
-      research: rendering
 - [ ] T04 0359: gloss 'fire-colored' (火色, hiiro) inline in the Takashimaya, Mikiya and Hiroseya blocks - raised by record-format rounds 1 and 3, filed as a row by the round arbiter's batch ruling on q:0359 (2026-12-07)
       research: rendering
 - [ ] T05 0359: reconsider 'the people's response' for 諸民 in oishi-1966-tenpo13-bukka-kakiage-2 #5 (the house style keeps 'people' for samurai; 諸民 is the commoners at large) - a style point record-format passed on; translation-check found #5 faithful; filed as a row by the round arbiter's batch ruling on q:0359
