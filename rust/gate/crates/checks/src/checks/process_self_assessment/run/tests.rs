@@ -527,11 +527,23 @@ fn close_wants_the_record_committed_and_written_before_author_md_changed() {
         Some(&root.join("out-a")),
     )
     .unwrap();
-    has(&said, &format!("commit {RUN}/bundled.json"));
+    has(&said, &format!("{RUN}/bundled.json committed"));
     assessor_copy(&root);
+    put(
+        &root,
+        &format!("{RUN}/bundled.json"),
+        &format!(
+            "{}\n",
+            serde_json::json!({ "author_md": head_blob(&root), "by": "hand" })
+        ),
+    );
     let held = close(&root, "SOME_RULE", None).unwrap_err();
     has(&held, "bundled.json is not committed");
-    // the record rewritten to an amended author.md and both committed in one commit
+    has(&held, "git checkout --");
+    // a record written by hand, not by the bundle: rewritten to an amended author.md and both committed in one commit
+    let root = authored("psa-record-by-hand");
+    put(&root, &format!("{RUN}/figures.md"), "- 5 of 6\n");
+    assessor_copy(&root);
     amend_author(&root);
     let hashed = std::process::Command::new("git")
         .arg("-C")
@@ -618,4 +630,93 @@ fn close_wants_the_assessor_s_bundle_recorded() {
     let held = close(&root, "SOME_RULE", None).unwrap_err();
     has(&held, "no assessor's bundle is recorded");
     has(&held, "ROLE=assessor");
+}
+
+/// `git` in the fixture, its output.
+fn git_out(root: &Path, args: &[&str]) -> String {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(args)
+        .output()
+        .unwrap();
+    String::from_utf8(out.stdout).unwrap().trim().to_owned()
+}
+
+#[test]
+fn the_assessor_s_bundle_commits_its_record_alone_so_a_record_rewritten_before_any_commit_holds_the_close(
+) {
+    let root = authored("psa-record-committed");
+    put(&root, &format!("{RUN}/figures.md"), "- 5 of 6\n");
+    let record = format!("{RUN}/bundled.json");
+    bundle(
+        &root,
+        "SOME_RULE",
+        Role::Assessor,
+        None,
+        Some(&root.join("out-a")),
+    )
+    .unwrap();
+    assert_eq!(
+        git_out(&root, &["status", "--porcelain", "--", &record]),
+        ""
+    );
+    assert_eq!(
+        git_out(&root, &["show", "--format=", "--name-only", "HEAD"]),
+        record
+    );
+    // figures.md and the bundle stay the author's to commit
+    has(&git_out(&root, &["status", "--porcelain"]), "figures.md");
+    // the window 479 T27 left: author.md amended and committed, then the record rewritten to it
+    assessor_copy(&root);
+    amend_author(&root);
+    commit(&root);
+    put(
+        &root,
+        &record,
+        &format!("{}\n", serde_json::json!({ "author_md": head_blob(&root) })),
+    );
+    commit(&root);
+    let held = close(&root, "SOME_RULE", None).unwrap_err();
+    has(&held, "changed in a commit after the one that wrote");
+    assert!(!root.join(RUN).join("findings.jsonl").exists());
+}
+
+#[test]
+fn a_record_the_bundle_cannot_commit_is_taken_back_and_refused() {
+    let root = authored("psa-record-uncommittable");
+    put(&root, &format!("{RUN}/figures.md"), "- 5 of 6\n");
+    let lock = root.join(".git/index.lock");
+    std::fs::write(&lock, "").unwrap();
+    let refused = bundle(
+        &root,
+        "SOME_RULE",
+        Role::Assessor,
+        None,
+        Some(&root.join("out-a")),
+    )
+    .unwrap_err();
+    has(&refused, "bundled.json cannot be committed");
+    assert!(!root.join(RUN).join("bundled.json").exists());
+    std::fs::remove_file(&lock).unwrap();
+    bundle(
+        &root,
+        "SOME_RULE",
+        Role::Assessor,
+        None,
+        Some(&root.join("out-a")),
+    )
+    .unwrap();
+    assert_eq!(
+        git_out(
+            &root,
+            &[
+                "status",
+                "--porcelain",
+                "--",
+                &format!("{RUN}/bundled.json")
+            ]
+        ),
+        ""
+    );
 }

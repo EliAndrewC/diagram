@@ -196,7 +196,7 @@ written in order by different hands, and the assessor's bundle's record of `auth
 | `author.md` | the author, first, committed | the checklist filled: each item's verdict and what backs it |
 | `figures.md` | the measurer | each figure with its method - the command run and its output |
 | `assessor.md` | the assessor, blind to `author.md` | the checklist filled on `figures.md` alone |
-| `bundled.json` | `make self-assessment-bundle ROLE=assessor`, committed before the assessor is dispatched | `{"author_md": "<blob>"}`, `author.md`'s committed blob as the assessor's bundle was written |
+| `bundled.json` | `make self-assessment-bundle ROLE=assessor`, which commits it alone as it writes it | `{"author_md": "<blob>"}`, `author.md`'s committed blob as the assessor's bundle was written |
 | `findings.jsonl` | `make self-assessment-close` | each item the two verdicts differ on, `{"kind": "differs", "item", "author", "assessor"}` (a verdict `null` where a copy lacks the item), and each open-question answer, `{"kind": "proposed", "by", "item"}` |
 
 1. `make self-assessment-start IDENT=` makes today's run (refused where one stands) and copies `self-assessment.md` into
@@ -207,7 +207,8 @@ written in order by different hands, and the assessor's bundle's record of `auth
 3. `make self-assessment-bundle IDENT= ROLE=assessor` writes the assessor's: `checklist.md` (the blank checklist), `ident/` (each
    file of the ident's directory, `assessments/` left out) and `figures.md`. It is refused while `author.md` is not committed as
    it stands, fails `make self-assessment-check`, or no `figures.md` is written, and records `author.md`'s blob in
-   `bundled.json`, which is committed before the assessor is dispatched; a later assessor's bundle is refused where `author.md`
+   `bundled.json`, which it commits alone (a path-limited commit, 479 T28) before the assessor can be dispatched, so no amended
+   `author.md` can be committed before the record is; a later assessor's bundle is refused where `author.md`
    differs from it. The assessor writes `assessor.md`.
 4. `make self-assessment-close IDENT=` writes `findings.jsonl`, items matched by their words. It is refused while `author.md` is
    not committed, no `bundled.json` is written or it is not committed, `author.md` differs from the blob it records, or the

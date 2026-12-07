@@ -9,8 +9,9 @@
 //! and each answer to the open question, a proposed item), written by the close. What each hand may see is held here, not asked of
 //! it: the measurer's bundle holds the recorded commands and each item's evidence requirement, never a value or a verdict; the
 //! assessor's holds the checklist, the decision's directory but `assessments/`, and `figures.md`, never `author.md`, and is refused
-//! until `author.md` is committed and complete; it records `author.md`'s committed blob in `bundled.json`, and the close (and any
-//! later assessor's bundle) is refused where `author.md` no longer matches it, so an author cannot amend after seeing
+//! until `author.md` is committed and complete; it records `author.md`'s committed blob in `bundled.json`, committed alone as
+//! it is written (479 T28), and the close (and any later assessor's bundle) is refused where `author.md` no longer matches it, so
+//! an author cannot amend after seeing
 //! `assessor.md` (SC-016). The close is held while the assessor leaves an item NEEDS-MEASUREMENT, and the
 //! measurer's next bundle then holds those items alone.
 
@@ -148,11 +149,11 @@ fn amended(ident: &str, run: &Run) -> String {
 fn unchanged_since_record(root: &Path, ident: &str, run: &Run) -> Result<(), String> {
     let record = format!("{}/{BUNDLED}", run.rel);
     let author = format!("{}/author.md", run.rel);
-    let commit_it = format!(
-        "commit {record} as the assessor's bundle writes it, before the assessor is dispatched"
-    );
     if !committed(root, &record) {
-        return Err(format!("{record} is not committed - {commit_it}"));
+        return Err(format!(
+            "{record} is not committed as the assessor's bundle committed it (spec SC-016): put it back, git checkout -- {record}, \
+             or start another run, make self-assessment-start IDENT={ident} DATE=<another day>"
+        ));
     }
     let writes = git(
         root,
@@ -380,8 +381,37 @@ fn assessor(root: &Path, ident: &str, dir: &Path, run: &Run, out: &Path) -> Resu
             format!("{}\n", serde_json::json!({ "author_md": now })),
         )
         .map_err(|e| format!("{}/{BUNDLED} cannot be written: {e}", run.rel))?;
+        commit_record(root, ident, run)?;
     }
     Ok(())
+}
+
+/// `bundled.json` committed alone as it is written (479 T28): the record's commit comes before the assessor is dispatched, so
+/// no author can amend `author.md`, commit it and rewrite the record to match before the record's first commit - a history the
+/// close could not tell from an honest one. A record that cannot be committed is taken back, so the next bundle writes it again.
+fn commit_record(root: &Path, ident: &str, run: &Run) -> Result<(), String> {
+    let record = format!("{}/{BUNDLED}", run.rel);
+    let message = format!(
+        "self-assessment: {ident} run {}'s record of author.md, written with the assessor's bundle (spec SC-016)",
+        run.date
+    );
+    let done = git(root, &["add", "--", &record]).is_some()
+        && git(
+            root,
+            &["commit", "-q", "--only", "-m", &message, "--", &record],
+        )
+        .is_some();
+    if done {
+        return Ok(());
+    }
+    let _ = git(root, &["reset", "-q", "--", &record]);
+    let _ = std::fs::remove_file(run.dir.join(BUNDLED));
+    Err(format!(
+        "{record} cannot be committed - the record is committed as the assessor's bundle writes it (spec SC-016): clear what holds \
+         git's commit (git -C {} status), then make self-assessment-bundle IDENT={ident} ROLE=assessor DATE={}",
+        root.display(),
+        run.date
+    ))
 }
 
 /// `make self-assessment-bundle IDENT= ROLE=`: the role's bundle of the run of `date` (else the latest), in `out` or under the git
@@ -410,7 +440,7 @@ pub(super) fn bundle(
     }
     let first = match role {
         Role::Measurer => String::new(),
-        Role::Assessor => format!("commit {}/{BUNDLED}, then ", run.rel),
+        Role::Assessor => format!("{}/{BUNDLED} committed - ", run.rel),
     };
     Ok(format!(
         "self-assessment-bundle: the {}'s bundle of {}: {} - {first}dispatch the {} on it\n",
