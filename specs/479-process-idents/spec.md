@@ -36,11 +36,11 @@ The GM, 2026-12-07, on what is cited: "the thing being cited is not the specific
 decision even is" - not "`The max number of builders is 5.`" but "`Max builder count is set based on measured capacity and
 throughput.`", under an ident "like `MEASURED_MAX_BUILDERS`", which "is stable, and that ident can allow us to quickly look up where
 that lives", perhaps in "a specific directory that is named for that ident, whose files are themselves standard and have predictable
-file names". He added that "deciding when something falls under an existing process decision, when it needs its own, and when an
-existing process decision must be split up" is a requirement, "even if the answer for starters is that we just don't have a process
-for that yet".
+file names". In his next message, the same day, he added that "deciding when something falls under an existing process
+decision, when it needs its own, and when an existing process decision must be split up" is a requirement, "even if the answer for
+starters is that we just don't have a process for that yet".
 
-And the reason for the ledger, the same message: "having spent literal weeks of time capturing many dozens of messages with detailed
+And the reason for the ledger, in that next message: "having spent literal weeks of time capturing many dozens of messages with detailed
 findings ... there is some risk ... that much of it will simply be forgotten. And so I want some kind of rigorous procedure by which
 we are able to later audit this and make sure that that didn't happen". The session proposed three phases (`request.md`, "The
 session's proposal (2026-12-07)"); he approved: "Yes, that sounds good. Please file that feature now as per your proposal." This
@@ -106,9 +106,10 @@ words alone is the plan's to settle, the simpler route first.
   append-only history; its re-measure triggers; declined options with their numbers and what would reopen them. The file names are
   the plan's; the session's list is a starting point, not his.
 
-- **FR-010 Labels.** The proposal: "the labels". The session's set: MEASURED, RULED, CONVENTION, GUESS, UNMEASURED. The GM's own
-  word for the kind: "those implementations can even be flagged as being unverified by research or implemented based on research".
-  The final set is the plan's, starting from the session's.
+- **FR-010 Labels.** The proposal: "the labels". The session's set: MEASURED, RULED, CONVENTION, GUESS, UNMEASURED. The GM named
+  no labels for process decisions; describing the map code's existing convention, he said "those implementations can even be
+  flagged as being unverified by research or implemented based on research". The set is the session's alone, and the final set is
+  the plan's, starting from it.
 
 - **FR-011 Re-measure triggers.** The GM: a check of "whether or not something has gone an amount of time that needs it to be measured
   again ... in some cases it might be time, and in other cases it might be number of tasks landed or whatever". Each ident's record
@@ -148,8 +149,8 @@ words alone is the plan's to settle, the simpler route first.
 
 - **FR-016 Not worked until 477's tooling fixes and the lane drain.** The proposal: "Nothing of it is worked until 477's tooling
   fixes and the lane drain." Filing it is not working it (the GM: "file that feature now", and on the first step, "even if we are
-  not yet actually working the feature"). Until then this feature has a spec and no tasks; its plan and tasks come when it is taken
-  up.
+  not yet actually working the feature"). The session's reading, not the proposal's words: until then this feature has a
+  spec and no tasks, and its plan and tasks come when it is taken up.
 
 - **FR-017 Phase order.** The proposal numbers the phases 1, 2, 3, and the session takes them in that order; the order is the
   proposal's, not a ruling of his. The ledger (phase 1) is useful before any ident exists, since its items begin UNCOVERED (FR-006).
@@ -177,8 +178,8 @@ research record or its claims: the claims machinery's code is reused, its record
 - **SC-004** (FR-007, FR-008, FR-009, FR-010, FR-011): an ident's directory exists with its standard files; a citation of an ident
   with no directory, or with an unknown label, fails the checker; an ident whose trigger is due is listed as owed.
 
-- **SC-005** (FR-012): new or changed tooling code with an uncited setting outside the baseline fails the checker; the baseline
-  never grows.
+- **SC-005** (FR-012): in new or changed tooling code outside the baseline, a setting with a number, a ruling or a real
+  alternative behind it that neither cites an ident nor says GUESS fails the checker; the baseline never grows.
 
 - **SC-006** (FR-013): the project guidelines state the citation rule; a checklist carries the ident of the process it
   encapsulates.
