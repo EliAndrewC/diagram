@@ -186,3 +186,6 @@
 - [x] T65 [bugfix] a builder's hand-in resume refuses a modify/delete conflict resolved by keeping the base's deletion: rust/gate/crates/land/src/land/carry.rs missing() reports the deleted file 'not held', and only a rule's '.resolved' line exempts it - met by 479 T18 (scratch 0bb1beb9ab, 2026-12-07), worked around by git update-ref -d and a fresh hand-in; count a deletion the resolution kept as resolved
       research: rendering
       verify: DONE. landed in batch 479:T04+479:T18+479:T20+479:T19+477:T65: 477 T65: a hand-in resume holds a modify/delete conflict resolved as the base's deletion - landed by the lane, batch lane-261
+- [x] T67 the tier review of batch lane-260: finding f333 (edge, on 5aa89e962a, 477 T64 T63; carried, not fixed in place, 468 T165) - T64's `already_open` matches the exact task set, so `queue-add T10 fix` is appended while `T02,T10 fix` is open (the retyped `mechanisms` fixture keeps that line). T64's line asks to refuse "a T= whose open entry is already in the queue". Fix: refuse when the new entry's tasks overlap an open, not-built entry of the same kind, naming that line.
+      research: rendering
+      verify: DONE. landed: 477 T67: queue-add refuses an entry whose tasks overlap an open entry of its kind, naming that line - landed by the lane, batch lane-261
