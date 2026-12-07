@@ -47,7 +47,10 @@ expect_out() { case "$OUT" in *"$1"*) : ;; *) echo "FAIL  output lacks '$1': $OU
 template_build() { # $1 = dir; builds $1/{github.git,seed,main,main/.worktrees/c}
   local d=$1; rm -rf "$d"; mkdir -p "$d"
   git init -q --bare -b main "$d/github.git"
-  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x && echo base > f && echo '.worktrees/' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && cp -r "$HERE/../../scripts/." scripts/ && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
+  # THE CITATION BASELINE'S SCRIPTS ROWS GO WITH THE SCRIPTS (repair r315): the push's process-idents row (479 T05/T06) reads every setting in
+  # scripts/ against dev/process-citation-baseline.jsonl, and a world holding the scripts without it refused every push for 22 uncited
+  # settings (check-1591, 44 failures); its other rows name files this world lacks, which the check refuses as stale
+  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x dev && echo base > f && echo '.worktrees/' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && cp -r "$HERE/../../scripts/." scripts/ && { grep -E '"file": ?"scripts/' "$HERE/../../dev/process-citation-baseline.jsonl" > dev/process-citation-baseline.jsonl || true; } && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
   git clone -q "$d/github.git" "$d/main"
   git -C "$d/main" config receive.denyCurrentBranch updateInstead
   git -C "$d/main" worktree add -q --detach "$d/main/.worktrees/c" origin/main
@@ -558,9 +561,10 @@ echo "15. a clone with work in flight syncs in a move of the project to the root
 # GUARD_EDIT_OK: feature 329 - a NEW case. The old path is built by concatenation so the old-layout check (retired by feature 383; it read
 # this file) did not count it; the global git config is switched off so the case proves the SCRIPT passes
 # merge.directoryRenames, not the container's ~/.gitconfig.
+# the root's dev/ (the citation baseline's rows, template_build) is taken out first: the move's `git mv "$OLDP/dev" dev` would nest under it (repair r315)
 OLDP=".claude/skills/""diagram"
 D=$(topology mv)
-( cd "$D/seed" && mkdir -p "$OLDP/dev" "$OLDP/l7r" && printf 'a\nb\nc\n' > "$OLDP/dev/x.md" && echo 'X = 1' > "$OLDP/l7r/a.py" \
+( cd "$D/seed" && git rm -rq dev && mkdir -p "$OLDP/dev" "$OLDP/l7r" && printf 'a\nb\nc\n' > "$OLDP/dev/x.md" && echo 'X = 1' > "$OLDP/l7r/a.py" \
   && echo '.gencache/' >> .gitignore && git add -A && git commit -qm old-layout && git push -q "$D/github.git" HEAD:main )
 OUT=$(GIT_CONFIG_GLOBAL=/dev/null syncmain "$D" sync-in); check "the clone takes the old layout" 0 $?
 ( cd "$D/main/.worktrees/c" && printf 'a\nB\nc\n' > "$OLDP/dev/x.md" && echo new > "$OLDP/dev/new.md" && mkdir -p "$OLDP/.gencache" \
