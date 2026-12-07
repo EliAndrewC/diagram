@@ -20,7 +20,7 @@ const RULINGS_ALLOWED: [&str; 3] = ["CAPTURED", "PARTIAL", "MISSED"];
 #[derive(Debug, Default)]
 struct Ruling {
     item: String,
-    ruling: String,
+    verdict: String,
     why: Vec<String>,
     split: Option<String>,
     concerns: Vec<String>,
@@ -63,7 +63,7 @@ fn parse(reply: &str) -> Result<(String, Vec<Ruling>), String> {
                 };
                 in_why = key == "WHY";
                 match key {
-                    "RULING" => value.clone_into(&mut cur.ruling),
+                    "RULING" => value.clone_into(&mut cur.verdict),
                     "WHY" => cur.why.push(value.to_owned()),
                     "SPLIT" => cur.split = Some(value.to_owned()),
                     _ => cur.concerns.push(value.trim_matches('"').to_owned()),
@@ -85,10 +85,10 @@ fn parse(reply: &str) -> Result<(String, Vec<Ruling>), String> {
 /// What is wrong with one ruling against its item's words, or nothing.
 fn wrong(r: &Ruling, words: &str) -> Option<String> {
     let id = &r.item;
-    if !RULINGS_ALLOWED.contains(&r.ruling.as_str()) {
+    if !RULINGS_ALLOWED.contains(&r.verdict.as_str()) {
         return Some(format!(
             "{id}: `{}` is no ruling - CAPTURED, PARTIAL or MISSED",
-            r.ruling
+            r.verdict
         ));
     }
     if r.why.iter().all(|w| w.trim().is_empty()) {
@@ -96,11 +96,11 @@ fn wrong(r: &Ruling, words: &str) -> Option<String> {
             "{id}: no WHY - the ruling quotes the item's words and the decision's"
         ));
     }
-    if r.ruling != "PARTIAL" {
+    if r.verdict != "PARTIAL" {
         return (r.split.is_some() || !r.concerns.is_empty()).then(|| {
             format!(
                 "{id}: SPLIT and CONCERN belong to a PARTIAL alone, not to {}",
-                r.ruling
+                r.verdict
             )
         });
     }
@@ -150,7 +150,7 @@ pub(super) fn record(root: &Path, reply: &str, today: &str) -> Result<String, St
         match item(&r.item) {
             None => problems.push(format!("{} is not an item of {bundle}", r.item)),
             Some(_) if rulings[..n].iter().any(|e| e.item == r.item) => {
-                problems.push(format!("{} is ruled twice", r.item))
+                problems.push(format!("{} is ruled twice", r.item));
             }
             Some(i) => problems.extend(wrong(r, i["words"].as_str().unwrap_or_default())),
         }
@@ -178,7 +178,7 @@ pub(super) fn record(root: &Path, reply: &str, today: &str) -> Result<String, St
             "id": format!("CR-{:03}", first + n),
             "item": r.item,
             "idents": item(&r.item).map_or(Value::Null, |i| i["idents"].clone()),
-            "ruling": r.ruling,
+            "ruling": r.verdict,
             "why": r.why.join(" "),
             "concerns": concerns,
             "date": today,
@@ -194,7 +194,7 @@ pub(super) fn record(root: &Path, reply: &str, today: &str) -> Result<String, St
     };
     std::fs::write(&path, format!("{before}{sep}{lines}"))
         .map_err(|e| format!("{RULINGS} cannot be written: {e}"))?;
-    let count = |w: &str| rulings.iter().filter(|r| r.ruling == w).count();
+    let count = |w: &str| rulings.iter().filter(|r| r.verdict == w).count();
     let distinct = rulings
         .iter()
         .filter(|r| r.split.as_deref() == Some("DISTINCT"))

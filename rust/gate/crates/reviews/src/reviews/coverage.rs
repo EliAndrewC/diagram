@@ -66,6 +66,9 @@ fn text(v: &Value, key: &str) -> String {
 }
 
 /// The ledger's rows, or the first line that is no JSON object.
+///
+/// # Errors
+/// The first line of the ledger that is no JSON object, named by its number.
 pub fn rows(ledger: &str) -> Result<Vec<Row>, String> {
     let mut out = Vec::new();
     for (n, line) in ledger.lines().enumerate() {
@@ -101,6 +104,9 @@ pub fn rows(ledger: &str) -> Result<Vec<Row>, String> {
 }
 
 /// The rows to bundle: every `COVERED` row not counted by its children, or those `ids` names - each of which must be such a row.
+///
+/// # Errors
+/// An id that is no row of the ledger, a split row or a row not `COVERED`.
 pub fn chosen(rows: &[Row], ids: Option<&[String]>) -> Result<Vec<Row>, String> {
     let judged = |r: &Row| r.status == "COVERED" && !r.split;
     let Some(ids) = ids else {
@@ -130,6 +136,7 @@ pub fn chosen(rows: &[Row], ids: Option<&[String]>) -> Result<Vec<Row>, String> 
 }
 
 /// An item's words, by its kind (D3).
+#[must_use]
 pub fn words_of(root: &Path, notes: &str, row: &Row) -> Words {
     if row.child {
         return Words {
@@ -233,6 +240,9 @@ pub fn bundle_text(
 }
 
 /// The bundles' run: the files written under `out` and the dispatch lines, or why none.
+///
+/// # Errors
+/// The ledger unreadable or out of form, an id `chosen` refuses, or a bundle that cannot be written.
 pub fn bundle(
     root: &Path,
     ids: Option<&[String]>,

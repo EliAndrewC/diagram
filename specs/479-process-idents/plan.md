@@ -168,35 +168,7 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 <!-- plan-archive: T01 to T01 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 <!-- plan-archive: T03 to T03 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-### T04 (the adversarial coverage check, run as a wave: spec FR-005, SC-003; plan D3, D7)
-
-- **Approach**: three jobs. (1) The agent `.claude/agents/coverage-check.md`: reads one bundle, rules each item `CAPTURED`, `PARTIAL` or `MISSED` with its why, quoting the item's words and the decision's, a `PARTIAL` saying whether the passage holds distinct concerns, quoting each (the ground for a split, D3), or is one concern partly spoken to; its tier pinned in `rust/gate/crates/checks/src/checks/documents/agent_models.rs`'s table (Opus, high effort, a GUESS). (2) `make coverage-bundle [IDS=<ids>]`: for each `COVERED` item (or those named), its original words whole (D3's words of an item, a passage's block with the session's text after it, and before it for a section's first block) and every file of each ident directory it names, in bundles of 8 items (a GUESS), each with the dispatch line for a wave. (3) `make coverage-checked FILE=<reply>`: each ruling a line of `dev/process/coverage-rulings.jsonl` (its `id`, the next `CR-<n>` of the series, D7; item, idents, ruling, why, concerns, date, the ledger's commit), a reply missing an item, a ruling outside the three, or a `PARTIAL` saying neither refused. The bundle and record code in the `reviews` crate, beside the other review records.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the bundle and the record | fixtures: a ledger with two COVERED items and a stand-in ident directory bundles both, a passage's words holding the session's text after its block; recorded rulings take `CR-001` and `CR-002` in order; a reply with a fourth verdict, or a `PARTIAL` saying neither distinct concerns nor one, is refused | no engine output changes | none | - |
-
-### T04 Approach (checklist part A)
-
-1. **The goal, in the world.** Later, an agent reads each covered item's original words beside the decision that claims it and says whether it was spoken to, and the rulings are kept.
-2. **The constraints.** FR-005 (informal: run when asked, never a gate on a landing), SC-003; D7, and D3's split, whose ground a `PARTIAL` gives; FR-020's test for a new agent.
-3. **Where each comes from.** G: the GM 2026-12-07 ("some informal adversarial sub-agent review process that goes back later and then looks at the original process reviewer notes, and then for each annotation, checks"); the proposal ("rules CAPTURED, PARTIAL or MISSED, runnable as a wave").
-4. **Do they describe the world here?** No item is COVERED until the reviewer's own work: the real ledger bundles nothing, said so by the tool; the fixtures carry the test.
-5. **The order.** After T02 (it reads ids); independent of T03; not needed before phase 2 (SC-010 names phase 1's ledger and check only).
-6. **The exits.** Green: the reviews crate's tests, the agent file's checks (`make static`'s documents checks), and `make coverage-bundle` on the real ledger printing "0 COVERED items". Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** A fixture round trip: bundle, a stand-in reply, the record's lines.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect fix: a new check (FR-005).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T04 to T04 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T05 (the citation convention, the ident directory and the checker: spec FR-007 to FR-011, FR-012's existence checks, FR-018, FR-019, SC-004, SC-011, SC-012; plan D8 to D12, D16)
 
 - **Approach**: three jobs. (1) `docs/process-idents.md`, the convention whole: the ident format (D8), the citation in each kind of file (D9), the directory and its files (D10), the labels (D11), the triggers (D12), the two declarations (D16), retiring an ident (a changed rule is a new ident, the old one's `retired` naming it, FR-007). (2) `l7r-gate check process-idents` (`checks` crate): every `dev/process/<IDENT>/` has its required files and a well-formed `ident.json`; its name is of D8's form; its label one of D11's; its `enforcement` and `self_assessment` each present, each a list of the three kinds or `none` with a why (SC-011, SC-012); every `PROCESS:` citation under `rust/gate`, `rust/guard`, `scripts`, the Makefile, `.claude/agents` and `docs` names an ident with a directory, or `GUESS` or `NONE`; every ledger `COVERED BY` ident exists (T03's form check widened). In `make quick` and the push's table. (3) `make process-owed`: each ident whose `date` or `landings` trigger is due, each `figure` trigger's target run and read, each citer of a retired ident, listed as owed; `event` triggers listed, never due. Test idents live in fixtures only; `dev/process/` holds no ident directory until T12, and the checker reads as an ident only a directory of D8's form (the ledger's files sit at its top, D1).
@@ -525,90 +497,8 @@ Each decision the spec leaves to the plan, with its why. A number no measurement
 - 2026-12-07, round 4: FAITHFUL.
 
 <!-- plan-archive: T17 to T17 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-### T18 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T18 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
-### T19 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T19 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
-### T20 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T20 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
+<!-- plan-archive: T18 to T18 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T19 to T19 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
 ### T21 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.

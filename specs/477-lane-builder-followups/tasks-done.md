@@ -183,3 +183,6 @@
 - [x] T64 [bugfix] make queue-add appends a second identical line for a task already queued: 479 T18 run twice (2026-12-07 ~05:35Z; the first printed a FLAG about KIND=fix, read as a refusal, though it had written the line) left 'T18 fix ... waits=T17' twice in specs/479-process-idents/queue.txt; refuse a T= whose open entry is already in the queue (naming its line), and make a FLAG say plainly the line was written
       research: rendering
       verify: DONE. landed in batch 479:T17+479:T03+477:T64+477:T63: 477 T64, T63: queue-add refuses a second line of an open entry and says a flagged line is written; builder-next names the one condition that holds a feature back - landed by the lane, batch lane-260
+- [x] T65 [bugfix] a builder's hand-in resume refuses a modify/delete conflict resolved by keeping the base's deletion: rust/gate/crates/land/src/land/carry.rs missing() reports the deleted file 'not held', and only a rule's '.resolved' line exempts it - met by 479 T18 (scratch 0bb1beb9ab, 2026-12-07), worked around by git update-ref -d and a fresh hand-in; count a deletion the resolution kept as resolved
+      research: rendering
+      verify: DONE. landed in batch 479:T04+479:T18+479:T20+479:T19+477:T65: 477 T65: a hand-in resume holds a modify/delete conflict resolved as the base's deletion - landed by the lane, batch lane-261
