@@ -1,3 +1,5 @@
+//! PROCESS: HEADLESS_SESSION_RESUMED
+//!
 //! The watch beside each session (`page_session_runner.py`'s `StallWatch` and the transcript readings it rests on, ported by feature 449
 //! T137).
 //!

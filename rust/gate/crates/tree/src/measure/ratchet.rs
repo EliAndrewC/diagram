@@ -1,3 +1,5 @@
+//! PROCESS: TARGET_TIME_RATCHETED
+//!
 //! Runtime ratchets: a target that gets slower fails, instead of getting slower quietly (feature 171; feature 449 T75, from `ratchet.py`).
 //!
 //! WHY (GM 2026-08-30, on `make done`'s median going 35 s -> 148 s in three days): "I could have sworn that we had some code in place that

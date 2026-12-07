@@ -11,6 +11,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/src/guards/no_poll_hooks.rs adds a proof of life and a ceiling to a permitted wait"
+    },
+    {
+      "kind": "tool",
+      "what": "scripts/hooks/finished-run-hooks.sh cites it"
     }
   ],
   "self_assessment": {

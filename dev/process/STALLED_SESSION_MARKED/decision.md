@@ -1,0 +1,11 @@
+# STALLED_SESSION_MARKED: a stalled session is seen and marked from outside every session
+
+## The decision
+
+A detached watchdog outside every session marks a session silent an hour or more with unfinished work and not waiting on the GM: its tab retitled and the bell rung once a stall, and one nudge typed into its own empty input line. The GM chose the tab title and bell and the nudge in feature 295's clarification, which stands in `specs/295-hook-misfires-and-silent-stalls/spec.md`, a session's file and not a record of his words, so the label is `CONVENTION`.
+
+## Its guards
+
+| rule | mechanism |
+|---|---|
+| **A STALL IS SEEN FROM OUTSIDE EVERY SESSION** (feature 295 item 4, 2026-09-30: R12's headless check session sat two and a half hours with its re-checks returned, and an in-session `CronCreate` check dies with its session; the GM chose *"Tab title + bell"* and *"Nudge if prompt empty"*). A session silent an hour or more, not waiting on the GM (status `waiting`, or a pending `AskUserQuestion`), with unfinished work in its clone (uncommitted changes, a HEAD the mirror's `main` does not hold, or a live make), and not one of a live page-session queue's own sessions in a current usage-limit retry wait, is marked: its tab retitled `⚠ STALLED <idle> - <name>` and the bell rung once per stall; in its OWN pane, when the input line is empty, one nudge typed per stall. A session with no pane is marked on its host's tab (its dispatcher's, the tab that parked it, or an interactive session in the same clone) and never nudged; its log line carries the command that resumes it | [`rust/guard/src/guards/stall_watchdog_hooks.rs`](../../../rust/guard/src/guards/stall_watchdog_hooks.rs) `prompt` (UserPromptSubmit) starts ONE detached loop (`flock`) when none lives, a pass every 5 min; the decision is [`rust/guard/src/guards/stall_watchdog_hooks/pass.rs`](../../../rust/guard/src/guards/stall_watchdog_hooks/pass.rs); every action is a line in `~/.claude/stall-watchdog/log`; `STALL_DRYRUN=1 ... pass` judges without acting. `tests/hooks/test-stall-watchdog-hooks.sh` (28 cases: live stand-in sessions, a mirror and clones, a stand-in tmux; one fixture per branch, each rule shown red with it removed); `specs/295-hook-misfires-and-silent-stalls/` |

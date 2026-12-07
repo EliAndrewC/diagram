@@ -1,0 +1,7 @@
+{
+  "label": "RULED",
+  "values": [],
+  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
+  "enforcement": [{"kind": "tool", "what": "rust/guard/src/guards/agent_model_hooks.rs cites it"}],
+  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+}

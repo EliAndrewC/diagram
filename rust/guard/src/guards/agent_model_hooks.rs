@@ -1,3 +1,5 @@
+//! PROCESS: AGENT_MODEL_BY_WORK_KIND
+//!
 //! `agent-model-hooks` (feature 252; ported from the shell of the same name, feature 449 T041): AN AD-HOC AGENT DISPATCH STATES ITS MODEL, OR IS
 //! REFUSED. A dispatch of a type with no file under `.claude/agents/` and no `model` runs on the session's model; feature 251's census found 72 such
 //! runs, 62 of them on Fable. Which model fits is a decision only the caller can make, so this is a refusal and not a default (the GM, 2026-09-19:

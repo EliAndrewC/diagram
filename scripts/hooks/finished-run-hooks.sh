@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# PROCESS: FINISHED_RUN_REPORTED, WAIT_BOUNDED_BY_PRODUCER, LIVE_RUN_NOT_ABANDONED
 # finished-run-hooks.sh <check|seen|live|judge|stale> ... - the path `l7r-gate reviews prereq gate-state` asks (feature 449 T017 decision (b); GUARD_EDIT_OK: 449 T89 ported its caller, a comment only).
 #
 # The guard is Rust since T017: `rust/guard/src/guards/finished_run_hooks.rs`, run by `scripts/hooks/l7r-guard.sh`. This path answers

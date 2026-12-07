@@ -1,3 +1,5 @@
+//! PROCESS: HOOK_SUITES_RUN_BY_CHANGE
+//!
 //! `l7r-guard deps` (feature 449 T050, the port of `tests/hooks/hookdeps.py`, feature 172): what each guard suite depends on,
 //! derived transitively. The failure that matters is UNDER-running: a derivation that misses a dependency skips a suite a change has broken and reports green,
 //! while over-running is merely slow, so every doubtful edge here counts as a dependency.
