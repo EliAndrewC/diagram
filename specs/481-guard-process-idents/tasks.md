@@ -14,5 +14,5 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
 
 ## Tasks
 
-- [ ] T01 the split of docs/guards.md into parts of at most 20,000 bytes under docs/guards/ with a docs/guards/CLAUDE.md index, the file removed, its live pointers and the tools' path lists moved in the same commit - the feature's first build commit (spec FR-014, SC-009, FR-008; plan D1 to D9); HELD: rust/guard/src/guards/builder_confine_hooks/background.rs, rust/guard/shared/src/tree/program.rs
+- [ ] T01 the split of docs/guards.md into parts of at most 20,000 bytes under docs/guards/ with a docs/guards/CLAUDE.md index, the file removed, its live pointers and the tools' path lists moved in the same commit - the feature's first build commit (spec FR-014, SC-009, FR-008; plan D1 to D9); its files include rust/guard/src/guards/builder_confine_hooks/background.rs and rust/guard/shared/src/tree/program.rs (HELD)
       research: rendering
