@@ -148,3 +148,45 @@ fn a_closing_row_names_the_filing_not_a_change_of_the_batch_that_wrote_under_its
     );
     assert!(!owed[0].contains("461 T01: work"), "{owed:?}");
 }
+
+/// Lane-280's record gate (477 T127; `l7r-lane/attempts/lane-280-5.log`, 2026-12-07): a unit answered only at `develop`'s content -
+/// the 0359 originals page with the comma fix the batch's snapshot lacks - refused attempts 3-5, the runner stopping each time and the
+/// session asking the round arbiter (`ask:lane-280-stale-originals`: end it). The gate's listing now names the page beside the words
+/// `record-owed` writes for it, so the batch ends at once, saying the answer stands at develop's content and nothing is the session's.
+const STALE: &str = "research/questions/0359-x.originals.html";
+
+#[test]
+fn a_record_row_answered_only_at_develop_s_content_ends_the_batch_naming_no_hand_step() {
+    let w = world("lane-unowned-at-develop");
+    w.staged();
+    w.filing(STALE, "<ol><li>the batch's older words</li></ol>\n");
+    let row = format!(
+        "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 1 unit(s) owed | {}: {STALE} (1 unit(s)) - the answer stands for content this tree does not hold | (+7 more line(s)) | RECORD_CHECKS_OK=\"<why>\" every unit.\n",
+        l7r_gate_core::record::units::AT_DEVELOP
+    );
+    w.filing(PART, &row);
+    w.on_develop("T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let owed = w.owed();
+    assert_eq!(owed.len(), 1, "{owed:?}");
+    assert!(
+        owed[0].contains(" ended - nothing landed, nothing ejected"),
+        "{owed:?}"
+    );
+    assert!(
+        owed[0].contains(&format!(
+            "answered only at develop's content, not the snapshot's ({STALE})"
+        )),
+        "{owed:?}"
+    );
+    assert!(
+        owed[0].contains("nothing is the session's to do"),
+        "{owed:?}"
+    );
+    assert!(!owed[0].contains("make file-staged"), "{owed:?}");
+    assert!(w
+        .lane()
+        .iter()
+        .all(|x| x["event"] != "eject" && x[crate::wake::STOPPED] != true));
+}
