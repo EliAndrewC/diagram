@@ -56,6 +56,8 @@ struct Mark {
     tid: String,
     boxed: String,
     section: String,
+    /// The open task whose box a folded note goes under (477 T26), "" for a filing's own box.
+    under: String,
 }
 
 /// The mark's file for `d`'s filing `tid` in `tree`, none outside git.
@@ -71,6 +73,7 @@ pub(super) fn mark(
     tid: &str,
     boxed: &str,
     section: &str,
+    under: &str,
 ) -> Result<(), String> {
     let Some(path) = mark_path(tree, d, tid) else {
         return Ok(());
@@ -80,7 +83,7 @@ pub(super) fn mark(
         .unwrap_or(d)
         .to_string_lossy()
         .into_owned();
-    let body = json!({"pid": std::process::id(), "spec": spec, "tid": tid, "box": boxed, "section": section});
+    let body = json!({"pid": std::process::id(), "spec": spec, "tid": tid, "box": boxed, "section": section, "under": under});
     std::fs::create_dir_all(path.parent().unwrap_or(tree))
         .and_then(|()| std::fs::write(&path, body.to_string()))
         .map_err(|e| format!("{}: {e}", path.display()))
@@ -123,6 +126,7 @@ fn marks(tree: &Path) -> Vec<Mark> {
                     tid: text("tid"),
                     boxed: text("box"),
                     section: text("section"),
+                    under: text("under"),
                 }),
                 _ => {
                     let _ = std::fs::remove_file(&file);
@@ -149,10 +153,15 @@ fn take(path: &Path, text: &str) -> bool {
     std::fs::write(path, left).is_ok()
 }
 
-/// `text` put back into `path` where a filing puts it: before the match of `anchor`, else at the end.
-fn put(path: &Path, text: &str, anchor: &fancy_regex::Regex) {
+/// `text` put back into `path` where a filing puts it: under open `under`'s box for a folded note (477 T26), else before the match of
+/// `anchor`; at the end where neither is found.
+fn put(path: &Path, text: &str, anchor: &fancy_regex::Regex, under: &str) {
     let now = std::fs::read_to_string(path).unwrap_or_default();
-    let at = anchor.find(&now).ok().flatten().map(|m| m.start());
+    let at = if under.is_empty() {
+        anchor.find(&now).ok().flatten().map(|m| m.start())
+    } else {
+        l7r_gate_plan::plan::folded::at(&now, under)
+    };
     let back = match at {
         Some(at) => format!("{}{text}{}", &now[..at], &now[at..]),
         None if now.is_empty() || now.ends_with('\n') => format!("{now}{text}"),
@@ -210,8 +219,10 @@ impl LeftOut {
                 let m = &a.mark;
                 let name = Path::new(&m.spec).file_name().unwrap_or_default().to_string_lossy();
                 let mut what = Vec::new();
-                if a.boxed {
+                if a.boxed && m.under.is_empty() {
                     what.push(format!("box in {}/tasks.md", m.spec));
+                } else if a.boxed {
+                    what.push(format!("folded note in {}/tasks.md", m.spec));
                 }
                 if a.section {
                     what.push(format!("section in {}/plan.md", m.spec));
@@ -227,10 +238,15 @@ impl Drop for LeftOut {
         for a in &self.aside {
             let d = self.tree.join(&a.mark.spec);
             if a.boxed {
-                put(&d.join("tasks.md"), &a.mark.boxed, &super::GM_BOX);
+                put(
+                    &d.join("tasks.md"),
+                    &a.mark.boxed,
+                    &super::GM_BOX,
+                    &a.mark.under,
+                );
             }
             if a.section {
-                put(&d.join("plan.md"), &a.mark.section, &super::CLOSE);
+                put(&d.join("plan.md"), &a.mark.section, &super::CLOSE, "");
             }
             // the mark stays: its filing still runs, and its end removes it
         }

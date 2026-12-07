@@ -229,6 +229,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     };
     let mut printed: Vec<String> = Vec::new();
     let mut out = String::new();
+    let open = std::fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
     let mut found: Vec<(&str, Vec<String>)> = Vec::new();
     if by_heading {
         match heading(dir, query) {
@@ -277,6 +278,13 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                     "{task}: no section of its own in plan.md or plan-done.md"
                 );
             }
+        }
+        // 477 T26: the findings `make task-add FOLD_INTO=` wrote under its box, the task's work too
+        for note in super::folded::notes(&open, task) {
+            _ = writeln!(
+                out,
+                "{task}: folded in under its box, build it with the task: {note}"
+            );
         }
     }
     if cite {

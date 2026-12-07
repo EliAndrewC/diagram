@@ -36,17 +36,43 @@ fn a_live_filing_s_text_is_set_aside_named_and_put_back() {
         "T02",
         "- [ ] T02 new\n",
         "### T02 the section\n",
+        "",
     )
     .unwrap();
-    mark(&tree, &two, "T05", "- [ ] T05 x\n", "### T05 its section\n").unwrap();
+    mark(
+        &tree,
+        &two,
+        "T05",
+        "- [ ] T05 x\n",
+        "### T05 its section\n",
+        "",
+    )
+    .unwrap();
+    // a folded note (477 T26): out of the tree, named, and put back under its box, wherever the box now stands
+    let three = tree.join("specs/996-w");
+    put(
+        &tree,
+        "specs/996-w/tasks.md",
+        "- [ ] T03 three\n      research: rendering\n      folded in: a quote\n- [ ] T04 four\n",
+    );
+    mark(
+        &tree,
+        &three,
+        "T03",
+        "      folded in: a quote\n",
+        "",
+        "T03",
+    )
+    .unwrap();
     // a mark whose text is in no file, and one whose spec directory holds neither file: nothing set aside
-    mark(&tree, &one, "T09", "- [ ] T09 gone\n", "### T09 gone\n").unwrap();
+    mark(&tree, &one, "T09", "- [ ] T09 gone\n", "### T09 gone\n", "").unwrap();
     mark(
         &tree,
         &tree.join("specs/997-z"),
         "T07",
         "- [ ] T07\n",
         "### T07\n",
+        "",
     )
     .unwrap();
     let marks = tree.join(".git").join(DIR);
@@ -61,6 +87,17 @@ fn a_live_filing_s_text_is_set_aside_named_and_put_back() {
     let named = said.contains("left out of the hand-in: 999-x T02's box in specs/999-x/tasks.md and its section in specs/999-x/plan.md");
     assert!(named, "{said}");
     assert!(said.contains("998-y T05's box"), "{said}");
+    let note = said.contains("996-w T03's folded note in specs/996-w/tasks.md - ");
+    assert!(note, "{said}");
+    assert_eq!(
+        read(&tree, "specs/996-w/tasks.md"),
+        "- [ ] T03 three\n      research: rendering\n- [ ] T04 four\n"
+    );
+    put(
+        &tree,
+        "specs/996-w/tasks.md",
+        "- [ ] T01 new above\n- [ ] T03 three\n      research: rendering\n- [ ] T04 four\n",
+    );
     assert!(!said.contains("T09") && !said.contains("T07"), "{said}");
     assert_eq!(
         read(&tree, "specs/999-x/tasks.md"),
@@ -81,6 +118,7 @@ fn a_live_filing_s_text_is_set_aside_named_and_put_back() {
         read(&tree, "specs/998-y/plan.md"),
         "# Plan\n\n### T05 its section\n"
     );
+    assert_eq!(read(&tree, "specs/996-w/tasks.md"), "- [ ] T01 new above\n- [ ] T03 three\n      research: rendering\n      folded in: a quote\n- [ ] T04 four\n");
 }
 
 /// A lock that cannot be opened and a mark that cannot be written are errors naming their file.
@@ -93,7 +131,7 @@ fn an_unopenable_lock_and_an_unwritable_mark_are_errors() {
     let held = hold(&tree).expect_err("refused");
     assert!(held.contains(LOCK), "{held}");
     std::fs::write(tree.join(".git").join(DIR), "a file").unwrap();
-    let marked = mark(&tree, &tree.join("specs/999-x"), "T01", "b", "s").unwrap_err();
+    let marked = mark(&tree, &tree.join("specs/999-x"), "T01", "b", "s", "").unwrap_err();
     assert!(marked.contains(DIR), "{marked}");
 }
 

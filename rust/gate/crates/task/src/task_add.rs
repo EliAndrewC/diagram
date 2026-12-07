@@ -463,7 +463,7 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
     if args.len() != 1 || title.is_empty() {
         return reply(
             String::new(),
-            "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [REGRESSES=<commit or task>] [FILES=\"<paths>\"]\n"
+            "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [REGRESSES=<commit or task>] [FILES=\"<paths>\"] [FOLD_INTO=T<n>]\n"
                 .to_owned(),
             2,
         );
@@ -509,6 +509,10 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
             2,
         );
     }
+    let into = match fold::into::asked(env, &section, physical) {
+        Ok(into) => into,
+        Err(refused) => return refused,
+    };
     let quick_ok = match quick_reason(env) {
         Ok(quick_ok) => quick_ok,
         Err(refused) => return refused,
@@ -525,6 +529,12 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
         Ok(held) => held,
         Err(refused) => return refused,
     };
+    // 477 T26: the finding as a note under an open task's box, no box of its own
+    if let Some(into) = into {
+        let at = (root.as_path(), d.as_path(), args[0].as_str());
+        let quick = (lines.as_slice(), quick_ok.as_str());
+        return fold::into::file(at, &into, title, quick, released.as_ref(), env);
+    }
     match file(
         &root,
         &d,
@@ -538,31 +548,52 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
             let marked = Unmark(&filing);
             let said = checked(&root, &filing, &placed, &lines, (out, err), &quick_ok)
                 .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));
-            // the end under the tree's lock, after any hand-in that set this filing aside (468 T36): a tree held at the start that
-            // its hand-in released meanwhile files the kept box onto staging as a released tree's filing is (464 T147)
-            let tree = in_flight::hold(&root);
-            let late = released.is_none() && released::of(&root).is_some();
-            drop(marked);
-            let late = late.then(|| released::of(&root)).flatten();
-            let ended = match (&released, late) {
-                (Some(_), _) if said.code == 0 => released::file(&root, &d, &filing.tid, said, env),
-                (None, Some(r)) if said.code == 0 => match released::refusal(&r, &root, &args[0]) {
-                    Some(no) => {
-                        let mut said = said;
-                        let _ = write!(said.stderr, "task-add: {} is kept in {} uncommitted, but its hand-in released the tree while it ran: {}", filing.tid, root.display(), no.stderr);
-                        said.code = 1;
-                        said
-                    }
-                    None => released::file(&root, &d, &filing.tid, said, env),
-                },
-                _ => said,
-            };
-            drop(tree);
+            let at = (root.as_path(), d.as_path(), args[0].as_str());
+            let ended = ended(
+                at,
+                released.as_ref(),
+                &filing.tid,
+                || drop(marked),
+                said,
+                env,
+            );
             let ended = fold::told(&root, &d, &filing.tid, title, env, ended);
             closed(&d, &filing.tid, paused(&root, &d, &filing.tid, ended))
         }
         Err((err, why)) => raised("task-add", String::new(), &err, &why),
     }
+}
+
+/// A filing's end under the tree's lock, after any hand-in that set it aside (468 T36), its in-flight mark removed by `unmark`: a
+/// released tree's filing kept is committed and filed onto staging (464 T147), and so is one in a tree held at the start that its
+/// hand-in released meanwhile. `at` is the tree, the feature's directory and the feature as named; `what` names the filing.
+fn ended(
+    (root, d, feature): (&Path, &Path, &str),
+    released: Option<&released::Released>,
+    what: &str,
+    unmark: impl FnOnce(),
+    said: Reply,
+    env: Env,
+) -> Reply {
+    let tree = in_flight::hold(root);
+    let late = released.is_none() && released::of(root).is_some();
+    unmark();
+    let late = late.then(|| released::of(root)).flatten();
+    let ended = match (released, late) {
+        (Some(_), _) if said.code == 0 => released::file(root, d, what, said, env),
+        (None, Some(r)) if said.code == 0 => match released::refusal(&r, root, feature) {
+            Some(no) => {
+                let mut said = said;
+                let _ = write!(said.stderr, "task-add: {what} is kept in {} uncommitted, but its hand-in released the tree while it ran: {}", root.display(), no.stderr);
+                said.code = 1;
+                said
+            }
+            None => released::file(root, d, what, said, env),
+        },
+        _ => said,
+    };
+    drop(tree);
+    ended
 }
 
 /// A FILING INTO A CLOSED FEATURE (470 T153): a filing kept (`said` green) into a feature whose spec's `**Status**:` closes it
@@ -672,6 +703,7 @@ impl Filing<'_> {
             &self.tid,
             &core(&boxed.text),
             &core(&marked.text),
+            "",
         )?;
         write_file(&tasks_path, boxed.applied(&tasks).as_bytes())?;
         let plan_made = !plan_path.is_file();

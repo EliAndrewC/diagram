@@ -120,6 +120,30 @@ fn a_released_tree_s_filing_is_committed_and_filed_onto_staging() {
     );
 }
 
+/// 477 T26: a note folded from a released tree is committed and filed onto staging as a box is.
+#[test]
+fn a_released_tree_s_folded_note_is_committed_and_filed() {
+    let (dir, root) = pool("released-fold", &[], "staged", 0);
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "- [ ] T03 open\n- [ ] GM review (make gm-reviewed F=9001)\n",
+    );
+    let gate = dir.join("gate").to_string_lossy().into_owned();
+    let env = [("L7R_GATE_BIN", gate.as_str()), ("TASK_FOLD_INTO", "T03")];
+    let said = super::super::cli_with(&words(&["9001"]), &root, "a late find", &env_of(&env));
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(
+        head_subject(&root),
+        "9001 T03's folded note filed from the pool tree b1 after its hand-in (464 T147)"
+    );
+    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    assert!(
+        tasks.starts_with("- [ ] T03 open\n      folded in: a late find\n"),
+        "{tasks}"
+    );
+}
+
 #[test]
 fn a_filing_the_door_cannot_file_says_the_command_that_does() {
     let (dir, root) = pool("released-door-red", &[], "staged", 1);

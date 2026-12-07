@@ -11,6 +11,7 @@ mod bundle;
 mod defer;
 mod elsewhere;
 mod engine_edit;
+pub mod folded;
 mod history;
 mod inside;
 pub use inside::{box_suffix, built_inside, built_inside_box, Host};

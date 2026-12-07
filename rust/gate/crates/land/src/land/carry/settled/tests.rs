@@ -132,3 +132,24 @@ fn anything_the_tick_s_rule_does_not_decide_still_stops() {
     assert_eq!(tasks("- [ ] T a\n", "- [ ] T b\n", ""), changed);
     assert_eq!(tasks("- [ ]\n", "- [ ] \n", ""), changed);
 }
+
+/// 477 T26, RED FIRST: a finding `make task-add FOLD_INTO=` wrote under an open box is never dropped with that box: where the other
+/// side removed or ticked the box, the hunk stops naming the note, either side.
+#[test]
+fn a_note_folded_under_a_box_the_other_side_removed_or_ticked_stops() {
+    let folded = format!("{OPEN}      folded in: a quote drops its mark\n");
+    for (ours, theirs) in [
+        ("", folded.as_str()),
+        (folded.as_str(), ""),
+        (TICKED, folded.as_str()),
+        (folded.as_str(), TICKED),
+    ] {
+        let said = tasks(ours, OPEN, theirs).unwrap_err();
+        assert!(said.contains("folded in: a quote drops its mark"), "{said}");
+    }
+    // a fold over the side that kept the box: the fold
+    assert_eq!(
+        tasks(OPEN, OPEN, &folded),
+        Ok(format!("top\n{folded}end\n"))
+    );
+}

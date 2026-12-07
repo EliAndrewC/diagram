@@ -80,9 +80,31 @@ fn fate<'a>(base: &str, held: Option<&'a str>) -> Fate<'a> {
     }
 }
 
+/// A FOLDED FINDING IS NEVER DROPPED (477 T26): a note `make task-add FOLD_INTO=T<n>` wrote under an open box is work of its own, so
+/// an edit that added one, met by the other side's removal or tick of the box, stops naming it - the tick's rule would drop it whole,
+/// and a finding filed nowhere else would be lost.
+fn lost<'a>(base: &str, ours: Fate<'a>, theirs: Fate<'a>) -> Option<&'a str> {
+    use Fate::{Edited, Removed, Ticked};
+    let ((Edited(edit), Removed | Ticked(_)) | (Removed | Ticked(_), Edited(edit))) =
+        (ours, theirs)
+    else {
+        return None;
+    };
+    let folded = l7r_gate_plan::plan::folded::FOLDED;
+    edit.lines()
+        .find(|l| l.starts_with(folded) && !base.lines().any(|b| b == *l))
+}
+
 /// The base block `base` as the two sides' fates settle it, or why they do not.
 fn settle<'a>(base: &'a str, ours: Fate<'a>, theirs: Fate<'a>) -> Result<&'a str, String> {
     use Fate::{Edited, Kept, Removed, Ticked};
+    if let Some(note) = lost(base, ours, theirs) {
+        return Err(format!(
+            "a finding folded under the box (make task-add FOLD_INTO=, 477 T26) would be lost, the other side removed or ticked it - file it as a task of its own or under another open box, then keep the removal: {} / {}",
+            base.split_inclusive('\n').next().unwrap_or("").trim_end(),
+            note.trim()
+        ));
+    }
     Ok(match (ours, theirs) {
         (Kept, Kept) => base,
         (Removed, _) | (_, Removed) => "",

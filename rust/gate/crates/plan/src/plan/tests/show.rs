@@ -287,3 +287,20 @@ fn a_task_with_only_its_unfilled_stub_has_no_plan_section() {
     let out = run(&root, &["section", "451", "T12"]).stdout;
     assert!(out.starts_with("==> T12 (plan.md)\n### T12 ("), "{out}");
 }
+
+/// 477 T26: a task's findings `make task-add FOLD_INTO=` wrote under its open box are printed with its section, so its builder
+/// builds them; another task's are not.
+#[test]
+fn a_task_s_folded_findings_print_with_its_section() {
+    let root = repo();
+    let dir = feature_at(&root, Some(PLAN), None, "451-x");
+    let tasks = super::TASKS.replace(
+        "- [ ] T02 build it\n",
+        "- [ ] T02 build it\n      folded in: a quote drops its mark\n",
+    );
+    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    let out = run(&root, &["section", "451", "T02,T05"]).stdout;
+    let line = "T02: folded in under its box, build it with the task: a quote drops its mark\n";
+    assert!(out.contains(line), "{out}");
+    assert_eq!(out.matches("folded in under").count(), 1, "{out}");
+}

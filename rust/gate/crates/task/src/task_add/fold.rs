@@ -6,10 +6,8 @@
 //! there. A filing that names no open task's files is said as before.
 //!
 //! TOLD, NEVER REFUSED (the task line): when to require or default to folding is the process reviewer's question
-//! (`port-talk-gm-goal.md`, 2026-12-06), so the filing stands and the hint follows it. The way named is a withdrawal of the new box
-//! and a note on the open task's line by hand; a `FOLD_INTO=T<n>` that writes the note in place of the box is its own filing (the
-//! filing's lock, its in-flight mark, a released tree's commit onto `staging` and the carry's rules for a line under another box
-//! each owe it work), so the hint does not name it until it is built.
+//! (`port-talk-gm-goal.md`, 2026-12-06), so the filing stands and the hint follows it. The way named is `FOLD_INTO=T<n>` ([`into`],
+//! 477 T26: the finding as a note under the open task's box, no box of its own), this filing's box withdrawn by `make task-withdraw`.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -122,7 +120,7 @@ pub(super) fn told(
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
     for (id, how, at) in shared.iter().take(MOST) {
-        let _ = writeln!(said.stdout, "task-add: {tid} and open {id} ({how}) both name {at} - a small finding could ride on {id}'s line instead (477 T25; the GM 2026-12-06: fold small fixes sharing a crate or file group into one task, up to a brief's three jobs): make task-withdraw F={number} T={tid} WHY=\"folded into {id}\" and add it to {id}'s line as a note; told, not refused");
+        let _ = writeln!(said.stdout, "task-add: {tid} and open {id} ({how}) both name {at} - a small finding could ride on {id} instead (477 T25; the GM 2026-12-06: fold small fixes sharing a crate or file group into one task, up to a brief's three jobs): make task-withdraw F={number} T={tid} WHY=\"folded into {id}\", then make task-add F={number} TITLE=\"<the same title>\" FOLD_INTO={id} (a note under {id}'s box, 477 T26); told, not refused");
     }
     if shared.len() > MOST {
         let _ = writeln!(
@@ -133,6 +131,8 @@ pub(super) fn told(
     }
     said
 }
+
+pub(super) mod into;
 
 #[cfg(test)]
 mod tests;
