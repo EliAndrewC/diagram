@@ -3,7 +3,9 @@
 //!
 //! WHAT A SETTING IS (D13): in `rust/gate/` and `rust/guard/`, outside test files, a `const` or `static` item whose initializer holds a
 //! numeric literal, whatever its type (`Duration::from_secs(160)`, an array, `256 * 1024`), read with the claims crate's Rust unit
-//! reader (D14), whose own walk prunes the tooling crates, so this module walks them itself; in the root `Makefile` a whole line `NAME =
+//! reader (D14), whose own walk prunes the tooling crates, so this module walks them itself, and enters a function's body, which that
+//! reader does not, so a `const` or `static` inside one is a setting too, named after its functions (`run.STEP`; 479 T22, the
+//! session's ruling of 2026-12-07); in the root `Makefile` a whole line `NAME =
 //! <number>`; under `scripts/` a whole line `NAME=<number>`; and in both a default `${NAME:-<number>}` or `${NAME-<number>}`, upper-case
 //! NAME, anywhere on its line, one setting per file, name and default however often its key is read.
 //!
@@ -14,7 +16,8 @@
 //! THE BASELINE (`dev/process-citation-baseline.jsonl`): every setting standing uncited when T06 landed, keyed by file, name and
 //! initializer (a Rust item's initializer with its comments dropped and its white space collapsed; a knob's value; a default's
 //! default), not by line. A listed one passes; one not listed is refused. It only shrinks: a line the merge base's copy lacks is
-//! refused, and a line whose setting now cites or is gone is refused until `--prune` drops it. A listed setting moved to another file
+//! refused, but where its setting stood uncited in the base's own tree, file, name and initializer alike (the reader catching up,
+//! 479 T22), and a line whose setting now cites or is gone is refused until `--prune` drops it. A listed setting moved to another file
 //! with its name and initializer unchanged, or renamed in its file with its initializer unchanged, is carried by its old line, one for
 //! one. `--seed` writes the list only where there is none.
 //!
@@ -61,9 +64,10 @@ static SCRIPT_KNOB: LazyLock<Regex> = LazyLock::new(|| {
 });
 static DEFAULT: LazyLock<Regex> =
     LazyLock::new(|| build(r"\$\{([A-Z_][A-Z0-9_]*):?-([0-9]+(?:\.[0-9]+)?)\}"));
-/// An `at`'s setting name: upper snake case, after an `impl` target's `Type.` where it has one.
+/// An `at`'s setting name: upper snake case, after an `impl` target's `Type.` and the functions it stands in (`run.STEP`, 479 T22)
+/// where it has them.
 static AT_NAME: LazyLock<Regex> =
-    LazyLock::new(|| build(r"^(?:[A-Za-z_][A-Za-z0-9_]*\.)?[A-Z_][A-Z0-9_]*$"));
+    LazyLock::new(|| build(r"^(?:[A-Za-z_][A-Za-z0-9_]*\.)*[A-Z_][A-Z0-9_]*$"));
 
 /// One setting where it stands.
 #[derive(Debug)]
@@ -211,7 +215,31 @@ pub(super) fn number(text: &str) -> Option<f64> {
 /// The Rust settings of one source text at `path`.
 fn rust_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
     let lines: Vec<&str> = text.lines().collect();
+    constants(path, &lines, text, 0, "", out);
+}
+
+/// The settings among the items of `text`, which opens on line `base + 1` of the file, its items' names after `outer`: a function's
+/// body is entered and its items read as the file's, named after it (479 T22, the session's ruling of 2026-12-07 on D13: a const in
+/// a function body is a const), since `rust_items` enters none.
+fn constants(
+    path: &str,
+    lines: &[&str],
+    text: &str,
+    base: usize,
+    outer: &str,
+    out: &mut Vec<Setting>,
+) {
     for (qual, kind, first, last, _doc, body) in l7r_gate_claims::claims::rust_items(text) {
+        let (first, last, qual) = (first + base, last + base, format!("{outer}{qual}"));
+        if kind == "function" || kind == "method" {
+            // a body-less declaration (`fn decl();`) has none to enter
+            if let Some(open) = body.find('{') {
+                let inner = &body[open + 1..body.len() - 1];
+                let at = first - 1 + body[..open].matches('\n').count();
+                constants(path, lines, inner, at, &format!("{qual}."), out);
+            }
+            continue;
+        }
         if kind != "constant" {
             continue;
         }
@@ -324,15 +352,20 @@ pub(super) fn read(root: &Path) -> Vec<Setting> {
         let Ok(text) = std::fs::read_to_string(root.join(&path)) else {
             continue;
         };
-        if Path::new(&path).extension().is_some_and(|e| e == "rs") {
-            if !TEST_FILE.is_match(&path).unwrap_or(true) {
-                rust_settings(&path, &text, &mut out);
-            }
-        } else if path == MAKEFILE || path.starts_with("scripts/") {
-            shell_settings(&path, &text, &mut out);
-        }
+        of_file(&path, &text, &mut out);
     }
     out
+}
+
+/// The settings of one file's text at `path`, a test file's none.
+fn of_file(path: &str, text: &str, out: &mut Vec<Setting>) {
+    if Path::new(path).extension().is_some_and(|e| e == "rs") {
+        if !TEST_FILE.is_match(path).unwrap_or(true) {
+            rust_settings(path, text, out);
+        }
+    } else if path == MAKEFILE || path.starts_with("scripts/") {
+        shell_settings(path, text, out);
+    }
 }
 
 /// Whether a baseline line is the checklist rule's (479 T07, `"kind": "checklist"`), which shares the file and is not this rule's.
@@ -365,19 +398,32 @@ fn row(s: &Setting) -> String {
     json!({"file": s.file, "name": s.name, "kind": s.kind, "init": s.init}).to_string() + "\n"
 }
 
-/// The merge base's baseline keys, where the base has the file; at a hand-in, the base it names (as `check gm-attributions` reads).
-fn base_keys(root: &Path) -> Option<BTreeSet<Key>> {
+/// The merge base and its baseline keys, where the base has the file; at a hand-in, the base it names (as `check gm-attributions`
+/// reads).
+fn base_keys(root: &Path) -> Option<(String, BTreeSet<Key>)> {
     let base = l7r_gate_core::delta_base::named(root)
         .unwrap_or_else(|| git_text(root, &["merge-base", "HEAD", "origin/main"]));
-    let spec = format!("{}:{BASELINE}", base.trim());
-    if base.trim().is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
+    let base = base.trim().to_owned();
+    let spec = format!("{base}:{BASELINE}");
+    if base.is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
         return None;
     }
-    Some(
-        rows(&git_text(root, &["show", &spec]))
-            .into_iter()
-            .collect(),
-    )
+    let keys = rows(&git_text(root, &["show", &spec]))
+        .into_iter()
+        .collect();
+    Some((base, keys))
+}
+
+/// Whether `key`'s setting stood uncited in `base`'s own tree, file, name and initializer alike: a line for it the base's baseline
+/// lacks is this reader catching up (479 T22, a function body's settings read since), never a new setting excused.
+fn stood_at(root: &Path, base: &str, key: &Key) -> bool {
+    let spec = format!("{base}:{}", key.0);
+    if git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
+        return false;
+    }
+    let mut then = Vec::new();
+    of_file(&key.0, &git_text(root, &["show", &spec]), &mut then);
+    then.iter().any(|s| !s.cited && s.key() == *key)
 }
 
 /// What the baseline carries: (each uncited setting's index it carries, each baseline line it uses). A line carries its own key, then
@@ -441,10 +487,10 @@ pub(super) fn judge(root: &Path, found: &[Setting], problems: &mut Vec<String>) 
             key.0, key.1, key.2
         ));
     }
-    if let Some(base) = base_keys(root) {
+    if let Some((base, keys)) = base_keys(root) {
         for key in listed
             .iter()
-            .filter(|k| !base.contains(*k))
+            .filter(|k| !keys.contains(*k) && !stood_at(root, &base, k))
             .collect::<BTreeSet<_>>()
         {
             problems.push(format!(

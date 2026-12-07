@@ -16,6 +16,7 @@
 {"file":"rust/gate/crates/archive/src/manifest.rs","name":"CACHE_ANY_AGE_DAYS","kind":"rust","init":"365.0 * 100.0"}
 {"file":"rust/gate/crates/archive/src/manifest.rs","name":"LOCK_WAIT","kind":"rust","init":"600.0"}
 {"file":"rust/gate/crates/archive/src/ops.rs","name":"GITHUB_FILE_LIMIT","kind":"rust","init":"100 * 1024 * 1024"}
+{"file":"rust/gate/crates/archive/src/ops.rs","name":"decimal.ZEROS","kind":"rust","init":"&[ 0x30, 0x660, 0x6F0, 0x7C0, 0x966, 0x9E6, 0xA66, 0xAE6, 0xB66, 0xBE6, 0xC66, 0xCE6, 0xD66, 0xDE6, 0xE50, 0xED0, 0xF20, 0x1040, 0x1090, 0x17E0, 0x1810, 0x1946, 0x19D0, 0x1A80, 0x1A90, 0x1B50, 0x1BB0, 0x1C40, 0x1C50, 0xA620, 0xA8D0, 0xA900, 0xA9D0, 0xA9F0, 0xAA50, 0xABF0, 0xFF10, 0x104A0, 0x10D30, 0x10D40, 0x11066, 0x110F0, 0x11136, 0x111D0, 0x112F0, 0x11450, 0x114D0, 0x11650, 0x116C0, 0x116D0, 0x116DA, 0x11730, 0x118E0, 0x11950, 0x11BF0, 0x11C50, 0x11D50, 0x11DA0, 0x11F50, 0x16130, 0x16A60, 0x16AC0, 0x16B50, 0x16D70, 0x1CCF0, 0x1D7CE, 0x1D7D8, 0x1D7E2, 0x1D7EC, 0x1D7F6, 0x1E140, 0x1E2F0, 0x1E4F0, 0x1E5F1, 0x1E950, 0x1FBF0, ]"}
 {"file":"rust/gate/crates/bundle/src/record/bundle/check.rs","name":"NOTES_BUDGET","kind":"rust","init":"12_000"}
 {"file":"rust/gate/crates/bundle/src/record/bundle/depiction.rs","name":"CROP_TIMEOUT","kind":"rust","init":"Duration::from_secs(180)"}
 {"file":"rust/gate/crates/bundle/src/record/bundle/depiction.rs","name":"CROP_TIMEOUT","kind":"rust","init":"Duration::from_secs(30)"}
@@ -230,6 +231,7 @@
 {"file":"rust/gate/crates/plan/src/plan/history.rs","name":"COUNTS","kind":"rust","init":"const { std::cell::Cell::new((0, 0)) }"}
 {"file":"rust/gate/crates/plan/src/plan/history.rs","name":"GIT_DIRS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/gate/crates/plan/src/plan/history/index.rs","name":"TEXTS_CAP","kind":"rust","init":"4 << 20"}
+{"file":"rust/gate/crates/plan/src/plan/history/index.rs","name":"unique.NEXT","kind":"rust","init":"std::sync::atomic::AtomicU64::new(0)"}
 {"file":"rust/gate/crates/plan/src/plan/lint/task_line.rs","name":"MIN_WORDS","kind":"rust","init":"4"}
 {"file":"rust/gate/crates/plan/src/plan/lint/task_line.rs","name":"REACH","kind":"rust","init":"80"}
 {"file":"rust/gate/crates/plan/src/plan/record.rs","name":"RANGE_MAX","kind":"rust","init":"100"}
@@ -250,6 +252,7 @@
 {"file":"rust/gate/crates/research/src/record/archive.rs","name":"PENDING_DAYS","kind":"rust","init":"7"}
 {"file":"rust/gate/crates/research/src/record/fragments.rs","name":"SECTION_DIGITS","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/research/src/record/money.rs","name":"COINS","kind":"rust","init":"[(\"koku\", 1000), (\"bu\", 100), (\"zeni\", 10), (\"sen\", 1)]"}
+{"file":"rust/gate/crates/research/src/record/site/write.rs","name":"fresh_dir.MADE","kind":"rust","init":"std::sync::atomic::AtomicUsize::new(0)"}
 {"file":"rust/gate/crates/research/src/record/store.rs","name":"ENTRY_LEVEL","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/research/src/source_pages.rs","name":"LIMIT","kind":"rust","init":"30_000"}
 {"file":"rust/gate/crates/research/src/source_pages.rs","name":"HEAD","kind":"rust","init":"6_000"}
@@ -428,6 +431,7 @@
 {"file":"rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs","name":"WINDOW","kind":"rust","init":"4096"}
 {"file":"rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs","name":"STALE","kind":"rust","init":"1024 * 1024"}
 {"file":"rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs","name":"SWEEP_AGE","kind":"rust","init":"std::time::Duration::from_secs(3600)"}
+{"file":"rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs","name":"store.SEQ","kind":"rust","init":"AtomicU64::new(0)"}
 {"file":"rust/guard/shared/src/guards/feature_approval_hooks.rs","name":"FIRST","kind":"rust","init":"377"}
 {"file":"rust/guard/shared/src/guards/feature_approval_hooks.rs","name":"MIN_WORDS","kind":"rust","init":"3"}
 {"file":"rust/guard/shared/src/guards/set_down_hooks.rs","name":"HOPS","kind":"rust","init":"4"}
@@ -454,6 +458,7 @@
 {"file":"rust/guard/shared/src/listed.rs","name":"SHOWN","kind":"rust","init":"2"}
 {"file":"rust/guard/shared/src/log.rs","name":"STAND_IN","kind":"rust","init":"0x0010_FF00"}
 {"file":"rust/guard/shared/src/log.rs","name":"PLACE_TRIES","kind":"rust","init":"1000"}
+{"file":"rust/guard/shared/src/log.rs","name":"place.WRITES","kind":"rust","init":"std::sync::atomic::AtomicU64::new(0)"}
 {"file":"rust/guard/shared/src/memuse.rs","name":"REFUSE_FRAC","kind":"rust","init":"0.7"}
 {"file":"rust/guard/shared/src/memuse.rs","name":"FRESH_S","kind":"rust","init":"60"}
 {"file":"rust/guard/shared/src/memuse.rs","name":"TAIL","kind":"rust","init":"64 << 10"}
@@ -476,6 +481,7 @@
 {"file":"rust/guard/shared/src/speckit/archive.rs","name":"TRIGGER","kind":"rust","init":"1 << 20"}
 {"file":"rust/guard/shared/src/speckit/archive/report.rs","name":"INLINE","kind":"rust","init":"16_384"}
 {"file":"rust/guard/shared/src/tempdir.rs","name":"SWEEPS","kind":"rust","init":"AtomicUsize::new(0)"}
+{"file":"rust/guard/shared/src/tempdir.rs","name":"TempDir.new.SEQ","kind":"rust","init":"AtomicUsize::new(0)"}
 {"file":"rust/guard/shared/src/tempdir/signals.rs","name":"WRITE_END","kind":"rust","init":"AtomicI32::new(-1)"}
 {"file":"rust/guard/shared/src/tempdir/signals.rs","name":"SIGINT","kind":"rust","init":"2"}
 {"file":"rust/guard/shared/src/tempdir/signals.rs","name":"SIGTERM","kind":"rust","init":"15"}
@@ -494,6 +500,7 @@
 {"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"KEEP","kind":"rust","init":"30"}
 {"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"WAVE_N","kind":"rust","init":"3"}
 {"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"WAVE_S","kind":"rust","init":"10.0"}
+{"file":"rust/guard/src/guards/agent_stall_hooks.rs","name":"last_record.STEP","kind":"rust","init":"65_536"}
 {"file":"rust/guard/src/guards/blocked_fetch_hooks.rs","name":"SOUGHT_CHARS","kind":"rust","init":"300"}
 {"file":"rust/guard/src/guards/builder_confine_hooks/background.rs","name":"TIMEOUT_MS","kind":"rust","init":"600_000"}
 {"file":"rust/guard/src/guards/builder_stop_hooks.rs","name":"ASK_LIMIT","kind":"rust","init":"Duration::from_secs(40)"}
@@ -544,6 +551,7 @@
 {"file":"rust/guard/src/guards/spec_commit_hooks/swept.rs","name":"GRACE","kind":"rust","init":"Duration::from_secs(600)"}
 {"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"RETRY_SLACK","kind":"rust","init":"300.0"}
 {"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"LONG_RUN","kind":"rust","init":"1800.0"}
+{"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"asking_gm.TAIL","kind":"rust","init":"262_144"}
 {"file":"rust/guard/src/guards/static_runs_hooks.rs","name":"STATIC_RUNS_A_TASK","kind":"rust","init":"2"}
 {"file":"rust/guard/src/guards/wake_calls_hooks.rs","name":"BAR","kind":"rust","init":"4"}
 {"file":"rust/guard/src/suite_tools/messages.rs","name":"NOTICE_BUDGET","kind":"rust","init":"900"}

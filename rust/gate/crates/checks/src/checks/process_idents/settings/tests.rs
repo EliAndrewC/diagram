@@ -87,7 +87,7 @@ fn what_is_no_setting_is_not_read() {
     put(
         &root,
         "rust/gate/a.rs",
-        "//! a module\nconst NAME: &str = \"v2\"; // 3 of them\nconst C: char = '7';\nconst R: &str = r#\"9\"#;\nconst M: u32 = u32::MAX;\nconst fn f() -> u32 { 3 }\nfn g() { const IN: u32 = 5; }\nlazy_static! {\n    static ref RE: u32 = 5;\n}\nextern \"C\" {\n    static ERRNO: i32;\n}\n#[cfg(test)]\nmod tests { const T: u32 = 6; }\n",
+        "//! a module\nconst NAME: &str = \"v2\"; // 3 of them\nconst C: char = '7';\nconst R: &str = r#\"9\"#;\nconst M: u32 = u32::MAX;\nconst fn f() -> u32 { 3 }\nlazy_static! {\n    static ref RE: u32 = 5;\n}\nextern \"C\" {\n    static ERRNO: i32;\n}\n#[cfg(test)]\nmod tests { const T: u32 = 6; }\n",
     );
     put(&root, "rust/gate/x/tests.rs", "const T: u32 = 6;\n");
     put(&root, "rust/gate/x/tests/a.rs", "const T: u32 = 6;\n");
@@ -106,6 +106,65 @@ fn what_is_no_setting_is_not_read() {
     put(&root, "scripts/b.bin", "\u{0}\u{ff}\u{fe}");
     std::fs::write(root.join("scripts/c.bin"), [0xffu8, 0xfe, 0x00]).unwrap();
     passes(&root);
+}
+
+/// 479 T22 (the session's ruling of 2026-12-07, D13 read literally): a `const` or `static` inside a function body is a setting, named
+/// after the functions it stands in, at its own line, cited as a top-level item is, and its value matched through an `at` naming it.
+#[test]
+fn a_const_inside_a_function_body_is_a_setting() {
+    let root = repo("pi-infn");
+    let path = "rust/gate/a.rs";
+    put(
+        &root,
+        path,
+        "fn g() {\n    let x = 1;\n    const IN: u32 = 5;\n}\nstruct S;\nimpl S {\n    fn m(&self) {\n        if true {\n            static TAIL: usize = 64;\n        }\n        fn inner() { const DEEP: u8 = 2; }\n    }\n    fn decl();\n}\n",
+    );
+    refused(&root, "rust/gate/a.rs:3: the setting g.IN (5)");
+    refused(&root, "rust/gate/a.rs:9: the setting S.m.TAIL (64)");
+    refused(&root, "rust/gate/a.rs:11: the setting S.m.inner.DEEP (2)");
+    let g = mark("//", "SOME_RULE");
+    put(
+        &root,
+        path,
+        &format!(
+            "fn g() {{\n    {}\n    const IN: u32 = 5;\n    const TWO: u32 = 7; {g}\n}}\n",
+            mark("//", "GUESS")
+        ),
+    );
+    valued(&root, &value("rust/gate/a.rs:g.TWO", "7"));
+    passes(&root);
+    valued(&root, &value("rust/gate/a.rs:g.TWO", "8"));
+    refused(&root, "the value 8 differs from the literal 7");
+}
+
+/// 479 T22: a line the base's copy lacks for a setting that stood uncited, file, name and initializer alike, in the base's own tree is
+/// the reader catching up (T22's settings in function bodies, seeded with it), never a new setting excused; one new since is refused.
+#[test]
+fn a_gained_line_for_a_setting_standing_uncited_at_the_base_passes() {
+    let root = repo("pi-caught");
+    let path = "rust/gate/a.rs";
+    put(&root, path, "fn g() {\n    const IN: u32 = 5;\n}\n");
+    put(&root, BASELINE, "");
+    commit(&root);
+    based(&root);
+    let line = |name: &str, init: &str| {
+        format!(
+            "{{\"file\":\"{path}\",\"name\":\"{name}\",\"kind\":\"rust\",\"init\":\"{init}\"}}\n"
+        )
+    };
+    put(&root, BASELINE, &line("g.IN", "5"));
+    passes(&root);
+    // changed since the base, or new there: a gain the base does not excuse
+    put(&root, path, "fn g() {\n    const IN: u32 = 6;\n}\n");
+    put(&root, BASELINE, &line("g.IN", "6"));
+    refused(&root, &format!("{BASELINE} gained {path} g.IN (6)"));
+    put(&root, "rust/gate/b.rs", "const NEW: u32 = 1;\n");
+    put(
+        &root,
+        BASELINE,
+        "{\"file\":\"rust/gate/b.rs\",\"name\":\"NEW\",\"kind\":\"rust\",\"init\":\"1\"}\n",
+    );
+    refused(&root, &format!("{BASELINE} gained rust/gate/b.rs NEW (1)"));
 }
 
 #[test]
