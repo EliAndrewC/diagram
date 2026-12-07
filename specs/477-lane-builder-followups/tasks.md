@@ -44,3 +44,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T94 [bugfix] the builder-brief coverage-ask guard refused a coordinator note that named a check, not a coverage run: 'Its siblings, check-process-coverage and check-process-idents, say nothing to check there' (479 T33's re-brief, 2026-12-07) - the word coverage inside a check's name reads as an ask; match a coverage ask (run coverage, prove coverage, make coverage, cover-run) and not a hyphenated identifier, red-first with that note
       research: rendering
+- [ ] T97 [bugfix] 477 T94 (ba9d5c62cc) narrowed the coverage-ask guard so a note describing the guard passes, but a genuine ask written as a third-person report ('The GM asks the builder to run coverage') now passes too (T94's report, /diagram/.git/l7r-reports/477-T94.md): exempt only a note that describes refusals (the word refuses/refused), red-first with the third-person ask
+      research: rendering
