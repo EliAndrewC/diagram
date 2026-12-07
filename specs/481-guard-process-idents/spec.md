@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Draft - may start once 479 has no work left that can go ahead without the GM, before 479 closes (FR-012)
+**Status**: Draft - may start once 479 has no work left that can go ahead without the GM, without waiting for 479 to close (FR-012)
 
 **Approved**: the GM, 2026-12-07, "yes please file that - I agree with your proposal for how it should work"
 
@@ -52,7 +52,7 @@ large files this feature splits, that the split of `docs/guards.md` goes first w
 and how his sequencing change is read; not his words and not the proposal's); **the spec's** (a choice this spec makes where none
 of them settles it, the simpler route, each marked so). Each requirement names the voice it rests on. Where an item below names
 479's ident format - `PROCESS:`, `decision.md`, `history.md`, `ident.json`, `measurements.jsonl` - it means that format as 479 has
-it in the tree the step is built in (FR-012), not as it stands today.
+it in the tree the step is built in (FR-012).
 
 ### The guards and their decisions
 
