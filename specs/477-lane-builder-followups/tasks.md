@@ -64,3 +64,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T43 [bugfix] make claims-checked without F= still files its notes under the active feature (477 T36 added F= but left the default): the session must remember F= on every claims round - tooling, not remembering; have make claims-bundle record the feature it is for (F=, or the feature of the owed claims it bundles) in the bundle's MANIFEST and claims-checked read it from there, refusing only when neither names one
       research: rendering
+- [ ] T44 [bugfix] a held-back filing from a held tree (land --file-onto-staging, file_staged.rs's file_from) leaves the clone at its own commit, so a file it filed beside the held directory and the clone changes again still conflicts at the next make file-staged: 477 T41's merge commit (held::kept) is made for the clone's own filings only, file_from leaving the clone untouched
+      research: rendering

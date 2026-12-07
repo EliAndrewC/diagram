@@ -13,8 +13,9 @@
 //! whose spec is FAITHFUL is filed; the same in one whose spec owes its verdict is held with it, as the gate would refuse it.
 //!
 //! Held is the whole directory: `staging` gets a commit of its own whose tree is what the filing would put there with each held
-//! directory as `staging`'s tip had it ([`without`]), its one parent that tip. The clone's HEAD stays where it was, so its drafts
-//! are kept, and the next filing merges HEAD again: what was filed merges as the same change on both sides, and a directory whose
+//! directory as `staging`'s tip had it ([`without`]), its one parent that tip. The clone moves to its own commit merged with that
+//! new tip, the drafts in its tree ([`kept`], 477 T41: with the clone left at its own commit, a file filed beside a held directory
+//! and changed again by the clone conflicted at the next filing), and the next filing merges HEAD again: a directory whose
 //! spec-cycle has since recorded FAITHFUL goes through - the clone converging under `staging` then.
 
 use std::collections::BTreeSet;
@@ -176,6 +177,33 @@ pub(super) fn without(
         tree,
         &["commit-tree", &filtered, "-p", tip, "-m", &msg],
     )?))
+}
+
+/// Where the clone stands after a filing that held something back (477 T41): a commit of `merged`'s tree - what the filing would
+/// have put on `staging`, the held drafts with it - whose parents are the clone's `head` and `staging`'s new tip `filed`. So what
+/// the filing took is common ground for the next one: a file it filed and the clone changes again merges as the clone's change
+/// alone, where with `head` alone its common ancestor with `staging` was older than both copies and the two conflicted (staging's
+/// 12792fc41d, then 606365254d's filing stopped on 479's spec.md). The held directories read, against that tip, as the clone's
+/// change still, so the next filing judges them again.
+pub(super) fn kept(tree: &Path, head: &str, merged: &str, filed: &str) -> Result<String, String> {
+    let msg = format!(
+        "file-staged: the clone's {} beside staging {}, keeping what was held back (477 T41)",
+        super::short(head),
+        super::short(filed)
+    );
+    must(
+        tree,
+        &[
+            "commit-tree",
+            &format!("{merged}^{{tree}}"),
+            "-p",
+            head,
+            "-p",
+            filed,
+            "-m",
+            &msg,
+        ],
+    )
 }
 
 /// What a git call `args` gave, its stdout trimmed where it succeeded, else the failure: git that could not be started, or
