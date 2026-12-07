@@ -598,7 +598,7 @@ fn a_filing_from_a_held_tree_that_no_rule_finishes_stops_with_staging_unmoved() 
     assert_eq!(said.code, 1);
 }
 
-const SPEC_MD: &str = "specs/451-x/spec.md";
+pub(super) const SPEC_MD: &str = "specs/451-x/spec.md";
 const DRAFT: &str = "# a spec-amend's half-written draft\n";
 
 /// A clone whose `staging` and HEAD hold a feature's spec.md, which a dispatched agent has begun to rewrite in the clone.
@@ -891,6 +891,7 @@ mod coverage;
 mod develop;
 mod held;
 mod pages;
+mod verified;
 
 /// 468 T117, RED FIRST: the headless tier-cycle's commits - its carried task lines and its ledger row, each committed alone on the
 /// clone's HEAD - are filed by `COMMITTED=1` with nothing committed: the session's own uncommitted tasks.md edit stays in the tree,
