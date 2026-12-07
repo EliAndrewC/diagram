@@ -16,7 +16,7 @@ use crate::log::{self, HandIn};
 
 /// The age at which a hold is stale on these tests' clock (461 T152), which starts at 1000 s: a hold placed at the epoch is stale
 /// from the tenth sleep on (1050 s), and one placed in 2026 - ahead of the clock, so zero seconds old - never.
-const HOLD_S: f64 = 1050.0;
+pub(super) const HOLD_S: f64 = 1050.0;
 
 /// The most sleeps a wait of these tests may take on its fake clock (461 T108): 20 times the 50 of the longest wait here, and at
 /// 5 s a poll 83 minutes of the wait's own time, past the stall bound's 45.
@@ -26,7 +26,7 @@ const SLEEPS: usize = 1000;
 /// returns at once, so a wait whose line never comes - the code under it wrong, or the stub of a red-first run - spins with no end;
 /// one did for 25 minutes (2026-11-28T00:03Z, the T56 builder's stubbed `unserved`, ended by hand). No wall-clock timeout: it counts
 /// the wait's own polls, so the same run is red at the same sleep on any machine under any load.
-fn tick(n: usize) {
+pub(super) fn tick(n: usize) {
     assert!(n <= SLEEPS, "{n} sleeps and no line came");
 }
 
@@ -81,6 +81,7 @@ fn run_on(
         pool_idle: None,
         offer: None,
         drained: None,
+        promotion: None,
     };
     (wait(&w), sleeps.get())
 }
@@ -358,6 +359,7 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
         pool_idle: None,
         offer: None,
         drained: None,
+        promotion: None,
     };
     assert!(wait(&w).unwrap()[0].contains("batch 461-1 is open"));
     assert!((clock.get() - 60.0).abs() < 1e-9);
@@ -505,7 +507,7 @@ fn an_open_batch_or_a_make_lane_stop_over_the_hand_in_says_no_unserved_line() {
     assert!(unserved(&[start, batch], &[one]).is_empty());
 }
 
-fn git(repo: &Path, args: &[&str]) -> String {
+pub(super) fn git(repo: &Path, args: &[&str]) -> String {
     let out = l7r_gate_core::spawn::output(
         std::process::Command::new("git")
             .arg("-C")

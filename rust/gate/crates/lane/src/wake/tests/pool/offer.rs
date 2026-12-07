@@ -51,6 +51,7 @@ fn run(
             grace_s: GRACE_S,
         }),
         drained: None,
+        promotion: None,
     };
     (wait(&w).unwrap(), sleeps.get())
 }

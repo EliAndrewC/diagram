@@ -89,6 +89,7 @@ fn run(common: &Path, at_sleep: &dyn Fn(usize)) -> (Vec<String>, usize) {
             grace_s: GRACE_S,
         }),
         drained: Some(&idle),
+        promotion: None,
     };
     (wait(&w).unwrap(), sleeps.get())
 }

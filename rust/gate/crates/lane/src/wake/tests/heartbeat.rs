@@ -55,6 +55,7 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_wakes_the_wait_once_a_ceilin
         pool_idle: None,
         offer: None,
         drained: None,
+        promotion: None,
     };
     let first = wait(&w).unwrap();
     assert_eq!(first.len(), 1, "{first:?}");
@@ -139,6 +140,7 @@ fn a_dead_runner_s_line_comes_before_the_heartbeat() {
         pool_idle: None,
         offer: None,
         drained: None,
+        promotion: None,
     };
     let heartbeats = || {
         log::read(&common)
@@ -201,6 +203,7 @@ fn main_unmoved_past_the_ceiling_with_no_lane_work_says_nothing() {
         pool_idle: None,
         offer: None,
         drained: None,
+        promotion: None,
     };
     assert_eq!(wait(&w).unwrap(), vec!["another line".to_owned()]);
     assert_eq!(sleeps.get(), 1);

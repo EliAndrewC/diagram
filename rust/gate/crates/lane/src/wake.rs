@@ -49,6 +49,10 @@
 //! by main's tip and the ceiling's count - said once a ceiling, so an hourly wake while the stall lasts, never one a poll. The
 //! pool-idle Stop rule holds the session's Stop over the same stall where no wait runs.
 //!
+//! THE PROMOTION'S HEARTBEAT (477 T104, [`promotion`]): after the heartbeat, the same way, the correctness tier that has taken no
+//! snapshot for `LANE_TIER_FROZEN_S` while `staging` stands ahead of `develop` (once a ceiling), and an open repair no builder's
+//! tree holds filed `LANE_REPAIR_UNHELD_S` ago (once a repair) - the 2026-12-07 freeze after check-1636 and r329.
+//!
 //! WAKES THAT OWE NOTHING (468 T129; the GM 2026-12-03: "That is sooooooo much output and so many turns!" - five wakes in 14
 //! minutes after the morning report, each a landed batch or a fast-forward): an `owed` line written `info`
 //! (`l7r_shared::lane_wake::INFO` - a batch landed in the landed line's own form, main fast-forwarded by filings, develop's own
@@ -83,6 +87,7 @@ use crate::runner;
 pub mod drained;
 pub mod offer;
 mod pair;
+pub mod promotion;
 
 /// GUESS knob (`LANE_WAIT_POLL_S`): the wait's period. A line waits at most this long to wake the coordinator, against a gate of
 /// minutes; each tick probes the runner's lock and reads the log (461 T107, T120).
@@ -152,6 +157,8 @@ pub struct Wait<'a> {
     /// The `origin/main` tip the lane is idle over, none where it is not ([`drained::idle`], 468 T275); none where the clone has no
     /// pool.
     pub drained: Option<&'a dyn Fn() -> Option<String>>,
+    /// The correctness tier frozen and the repairs no builder holds (477 T104, [`promotion`]); none where the clone has no pool.
+    pub promotion: Option<promotion::Watch<'a>>,
 }
 
 /// The open batch a dead runner left, where the wait owes the coordinator that line (asked only once no runner holds the lock): the
@@ -610,6 +617,8 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
     let mut seen = offer::Seen::start(w.offer.as_ref());
     // 468 T275: the lane idle as the wait starts (the session has seen it)
     let drain = drained::Seen::start(w.drained);
+    // 477 T104: when the open repairs were last asked (never yet)
+    let mut asked = f64::MIN;
     loop {
         // appended-red wakes alone, the oldest younger than the window, are held for another to join them (468 T45); lines that
         // owe nothing wait past the mark for one that owes an action, summed up before it (468 T129, [`INFO`])
@@ -628,7 +637,9 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
             return Ok(lines);
         }
         // a batch awaiting its fix-up past its own bound: said once, the runner alive or ended (461 T120)
-        let all = lane_only(log::read(w.common));
+        // 477 T104: the log whole, the correctness tier's lines kept, for the tier's freeze
+        let full = log::read(w.common);
+        let all = lane_only(full.clone());
         // THE RUNNER STOPPED ON AN ERROR WHILE THIS WAIT RAN (464 T67): its own `owed` line may have been shown first at a prompt,
         // which moves the same mark, and its `stopped` field tells the death, so nothing else would come - lane-24's runner stopped
         // at 21:45Z on 2026-11-29 and the wait blocked on. Said as the wait's own line, never written: the log already holds the stop
@@ -713,6 +724,12 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
             if beat(w, &all)? {
                 continue;
             }
+            // 477 T104: the correctness tier frozen, else a repair no builder holds, past their own bounds
+            if let Some(p) = &w.promotion {
+                if promotion::step(w.common, p, &full, (w.now)(), &mut asked)? {
+                    continue;
+                }
+            }
         }
         (w.sleep)(w.poll_s);
     }
@@ -785,19 +802,31 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             runner::knob(env, heartbeat::KNOB, heartbeat::HEARTBEAT_S)?,
             runner::knob(env, "LANE_APPEND_SETTLE_S", SETTLE_S)?,
             runner::knob(env, "LANE_OFFER_GRACE_S", offer::GRACE_S)?,
+            runner::knob(env, promotion::FROZEN_KNOB, promotion::FROZEN_S)?,
+            runner::knob(env, promotion::UNHELD_KNOB, promotion::UNHELD_S)?,
         ))
     });
-    let (poll_s, grace_s, stall_s, fixup_stall_s, hold_s, heartbeat_s, settle_s, offer_grace_s) =
-        match knobs {
-            Ok(k) => k,
-            Err(stderr) => {
-                return Reply {
-                    stdout: String::new(),
-                    stderr,
-                    code: 2,
-                }
+    let (
+        poll_s,
+        grace_s,
+        stall_s,
+        fixup_stall_s,
+        hold_s,
+        heartbeat_s,
+        settle_s,
+        offer_grace_s,
+        frozen_s,
+        unheld_s,
+    ) = match knobs {
+        Ok(k) => k,
+        Err(stderr) => {
+            return Reply {
+                stdout: String::new(),
+                stderr,
+                code: 2,
             }
-        };
+        }
+    };
     let now = || {
         SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
@@ -813,6 +842,9 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let pick = offer::pick(common);
     // 468 T275: the lane drained
     let idle_lane = || drained::idle(common, &pick);
+    // 477 T104: the correctness tier's runner alive, and the repairs no builder holds
+    let tier_alive = || l7r_shared::lane_wake::lock_held(common, l7r_shared::lane_wake::CHECK_LOCK);
+    let unheld = promotion::unheld_of(common);
     let origin = l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(common));
     let w = Wait {
         common,
@@ -833,6 +865,12 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             grace_s: offer_grace_s,
         }),
         drained: Some(&idle_lane),
+        promotion: Some(promotion::Watch {
+            frozen_s,
+            unheld_s,
+            tier_alive: &tier_alive,
+            unheld: &unheld,
+        }),
     };
     // 468 T260: a killed wait's trial tree removed as this one starts, each removal said on stderr
     let mut stderr = String::new();

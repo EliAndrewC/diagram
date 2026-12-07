@@ -35,6 +35,7 @@ pub(super) fn run_live_at(
         pool_idle: None,
         offer: None,
         drained: None,
+        promotion: None,
     };
     wait(&w)
 }
