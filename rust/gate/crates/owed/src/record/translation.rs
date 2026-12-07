@@ -12,8 +12,10 @@ use super::args::{parse, Spec};
 use super::delta::Delta;
 use super::leaves::fragments_for;
 use super::repo::{read_universal, Fail};
-use super::units::{pairs_of, restored, NOTE, ORIG_STORED};
+use super::units::{digest, pairs_of, restored, stem_of, Record, NOTE, ORIG_STORED};
 use crate::Reply;
+
+mod answered;
 
 const RECORD: &str = "research";
 const GLOSS_KEY: &str = "a term's gloss";
@@ -31,6 +33,8 @@ const PARSER_SOURCES: [&str; 3] = [
 /// (notes file, key, language, translation, original).
 pub type Row = (String, String, String, String, String);
 type Where = (String, String, String, String);
+/// A notes file of the record: (its name, its text, its originals, its page).
+type File = (String, String, String, String);
 /// A (translation, original) pair and where it stands.
 type Pairs = ((String, String), Vec<Where>);
 /// A file of the record, read now or at a revision.
@@ -87,10 +91,7 @@ fn walk_notes(dir: &Path, rel: &str, out: &mut Vec<String>) {
 }
 
 /// Every file of the record's notes, with its originals and its page, at `rev` (None: the tree).
-fn record_files(
-    delta: &mut Delta,
-    rev: Option<&str>,
-) -> Result<Vec<(String, String, String, String)>, Fail> {
+fn record_files(delta: &mut Delta, rev: Option<&str>) -> Result<Vec<File>, Fail> {
     let root = delta.root().to_path_buf();
     let mut read: Box<Reader>;
     let names: Vec<String> = if let Some(rev) = rev {
@@ -193,9 +194,14 @@ fn record_pairs(
     cache: &mut Map<String, Value>,
 ) -> Result<Vec<Pairs>, Fail> {
     let files = record_files(delta, rev)?;
+    Ok(pairs_in(&files, parser, cache))
+}
+
+/// [`record_pairs`] over the files read: (notes file, its text, its originals, its page).
+fn pairs_in(files: &[File], parser: &str, cache: &mut Map<String, Value>) -> Vec<Pairs> {
     let (mut keys, mut missing, mut items) =
         (Vec::with_capacity(files.len()), HashSet::new(), Vec::new());
-    for (_, notes, originals, page) in &files {
+    for (_, notes, originals, page) in files {
         let key = parse_key(parser, notes, originals, page);
         if !cache.contains_key(&key) && missing.insert(key.clone()) {
             let table: HashMap<String, String> =
@@ -241,16 +247,47 @@ fn record_pairs(
             );
         }
     }
-    Ok(order
+    order
         .into_iter()
         .map(|k| {
             let v = out.remove(&k).unwrap_or_default();
             (k, v)
         })
-        .collect())
+        .collect()
 }
 
-/// (notes file, key, language, translation, original) for each pair now that the merge base does not hold.
+/// A pair's translation-check unit: (its question's stem, its slug), from its notes file and key (a gloss's unit is the file's `#gloss`).
+pub(crate) fn unit_of(file: &str, key: &str) -> Option<(String, String)> {
+    let page = file
+        .rsplit_once('/')
+        .map_or(file, |p| p.1)
+        .replace(".notes.html", ".html");
+    let (stem, _) = stem_of(&page)?;
+    let note = if key == GLOSS_KEY { "gloss" } else { key };
+    let slug = format!("translation-check:{stem}#{note}");
+    Some((stem, slug))
+}
+
+/// A translation-check unit's fingerprint: its note's words, and for the glosses the page's blocks beside them.
+pub(crate) fn fingerprint(now: &Record, stem: &str, key: &str) -> String {
+    let text = now
+        .notes
+        .get(stem)
+        .and_then(|n| n.get(key))
+        .map_or("", String::as_str);
+    if key == GLOSS_KEY {
+        let mut parts = vec![text];
+        if let Some(p) = now.pages.get(stem) {
+            parts.extend(p.blocks.iter().map(|b| b.words.as_str()));
+        }
+        digest(&parts)
+    } else {
+        digest(&[text])
+    }
+}
+
+/// (notes file, key, language, translation, original) for each pair now that the merge base does not hold, and each pair the base
+/// holds whose translation-check answered other words ([`answered::changed`], feature 454 T15).
 ///
 /// # Errors
 ///
@@ -278,7 +315,9 @@ pub fn owed_in(delta: &mut Delta) -> Result<Vec<Row>, Fail> {
             .map(|(k, _)| k)
             .collect()
     };
-    let now = record_pairs(delta, None, &parser, &mut cache)?;
+    let files = record_files(delta, None)?;
+    let now = pairs_in(&files, &parser, &mut cache);
+    let since = answered::changed(delta, &files, &now, &then, &parser, &mut cache)?;
     if cache.len() != size {
         save_cache(&path, &cache);
     }
@@ -286,6 +325,7 @@ pub fn owed_in(delta: &mut Delta) -> Result<Vec<Row>, Fail> {
         .into_iter()
         .filter(|(k, _)| !then.contains(k))
         .map(|((q, o), w)| (w[0].0.clone(), w[0].1.clone(), w[0].2.clone(), q, o))
+        .chain(since)
         .collect();
     rows.sort();
     Ok(rows)

@@ -49,6 +49,8 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: rendering
 - [ ] T17 research: make archive URL= on the Ng 1980 thesis scan (bitstream 97162d98, a large PDF curl fetches) times out at 60 s and writes research/archive/9c/9ce466039896.json outcome unreachable with no bytes, yet the hook says a copy is archived and make record CHECK=1 passes - fetch large PDFs past the timeout, never report unreachable as archived, and archive that scan (454 T06 waits on it; found row 12)
       research: rendering
+- [ ] T18 research: a translation-check gloss unit's fingerprint omits the glosses' own words - translation.rs fingerprint() reads the note keyed "a term's gloss", which no note has, plus the page's blocks, so a gloss changed in a notes file (page unchanged) keeps an answered fingerprint and record-owed owes no translation-check:<q>#gloss for it (rust/gate/crates/owed/src/record/translation.rs, found by 454 T15)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=454) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

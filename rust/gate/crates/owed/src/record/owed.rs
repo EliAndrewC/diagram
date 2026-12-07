@@ -184,34 +184,10 @@ fn is_write_up(name: &str) -> bool {
 fn translation_units(delta: &mut Delta, now: &Record) -> Result<Vec<Unit>, Fail> {
     let mut found: Keyed<Unit> = Keyed::default();
     for row in translation::owed_in(delta)? {
-        let file = row
-            .0
-            .rsplit_once('/')
-            .map_or(row.0.as_str(), |p| p.1)
-            .replace(".notes.html", ".html");
-        let Some((stem, _)) = stem_of(&file) else {
+        let Some((stem, slug)) = translation::unit_of(&row.0, &row.1) else {
             continue;
         };
-        let note = if row.1 == "a term's gloss" {
-            "gloss"
-        } else {
-            row.1.as_str()
-        };
-        let slug = format!("translation-check:{stem}#{note}");
-        let text = now
-            .notes
-            .get(&stem)
-            .and_then(|n| n.get(&row.1))
-            .map_or("", String::as_str);
-        let fp = if note == "gloss" {
-            let mut parts = vec![text];
-            if let Some(p) = now.pages.get(&stem) {
-                parts.extend(p.blocks.iter().map(|b| b.words.as_str()));
-            }
-            digest(&parts)
-        } else {
-            digest(&[text])
-        };
+        let fp = translation::fingerprint(now, &stem, &row.1);
         found.insert(
             slug.clone(),
             Unit {
