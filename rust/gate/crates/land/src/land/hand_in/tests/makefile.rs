@@ -30,8 +30,7 @@ fn a_hand_in_conflicting_in_the_makefile_prints_the_gate_script_s_own_form() {
         run(
             &args,
             &tree,
-            "9001 T01: the work",
-            "the reason",
+            ("9001 T01: the work", "the reason", ""),
             &CLONE,
             &super::clear,
         )
@@ -75,8 +74,7 @@ fn at_staged_the_script_form_is_the_clone_s_launcher_its_stale_tool_allowed() {
     let said = run(
         &args,
         &tree,
-        "9001 T01: the work",
-        "the reason",
+        ("9001 T01: the work", "the reason", ""),
         &Ok(Base::Staged),
         &super::clear,
     );

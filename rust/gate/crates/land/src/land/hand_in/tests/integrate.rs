@@ -94,7 +94,7 @@ fn hold(root: &Path, tree: &Path, feature: &str, task: &str, repair: &str) {
 /// The hand-in of `task` `feature` at `staged`, its message `msg`.
 fn said_as(tree: &Path, task: &str, feature: &str, msg: &str) -> Reply {
     let args = [task.to_owned(), feature.to_owned()];
-    run(&args, tree, msg, "", &Ok(Base::Staged), &clear)
+    run(&args, tree, (msg, "", ""), &Ok(Base::Staged), &clear)
 }
 
 /// [`said_as`] with a Decisions list, which the default review tier asks.

@@ -30,6 +30,7 @@ mod moved;
 mod page;
 mod phases;
 mod record;
+mod relocated;
 mod since_base;
 mod staged;
 mod stray;
@@ -95,7 +96,7 @@ const CLONE: Result<l7r_shared::builder_pool::Base, String> =
 fn handed(tree: &Path, knob: &str, first: FirstPass) -> Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
     let base = l7r_shared::builder_pool::hand_in_base(Some(knob));
-    run(&args, tree, "9001 T01: the work", "", &base, first)
+    run(&args, tree, ("9001 T01: the work", "", ""), &base, first)
 }
 
 /// Whether the clone holds `name`.
@@ -633,7 +634,7 @@ fn at_hand_in(tag: &str) -> (Fx, PathBuf) {
 /// `make builder-done T=T1 F=449` with the real first pass over the fixture's landing.
 fn handed_in(fx: &Fx, tree: &Path) -> Reply {
     let args = ["T1".to_owned(), "449".to_owned()];
-    run(&args, tree, "449 T1: the work", "", &CLONE, &|a| {
+    run(&args, tree, ("449 T1: the work", "", ""), &CLONE, &|a| {
         pass(&fx.land, a)
     })
 }
@@ -732,7 +733,13 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
     let asking = super::asking(None);
-    let said = run(&args, &tree, "9001 T01: the work", "", &CLONE, &asking);
+    let said = run(
+        &args,
+        &tree,
+        ("9001 T01: the work", "", ""),
+        &CLONE,
+        &asking,
+    );
     nothing_done(&root, &said, 2, "no single specs/9001* directory");
     // a pass that raises: its tasks.md unreadable as text
     let (fx, tree) = at_hand_in("hand-in-raise");
@@ -941,7 +948,7 @@ fn a_decisions_only_hand_in_is_refused_at_builder_and_accepted_at_develop_to_mai
     let listed = "449 T1: the work\n\nDecisions:\n- the knob's default: the GM's words\n";
     let hand = |fx: &Fx, tree: &Path, msg: &str| {
         let args = ["T1".to_owned(), "449".to_owned()];
-        run(&args, tree, msg, "", &CLONE, &|a| pass(&fx.land, a))
+        run(&args, tree, (msg, "", ""), &CLONE, &|a| pass(&fx.land, a))
     };
     let (fx, tree) = briefed_as("hand-in-tier-builder", "fix");
     let said = hand(&fx, &tree, listed);

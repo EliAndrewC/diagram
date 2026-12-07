@@ -35,6 +35,8 @@
 //!    what tells a file a rule resolved back to the base's own text from one missing (T05). The tree's HEAD is the base it stopped
 //!    on, and the stop is finished there. A scratch ref with no base file in this tree, or a tree no longer at that base, is
 //!    another tree's or a stale one, refused with its `git update-ref -d`, never resumed.
+//!    A file whose change its resolver MOVED into another (the base's side taken whole, the base having moved that code) is named
+//!    `MOVED="<file>=<to>"` on the resume and held as a ruled one (477 T90, `relocated.rs`).
 //!    THEN THE BASE IS READ AGAIN (461 T146; [`base_now`], step 2's own reading, so whatever the knob `hand-in-base` names): a resume that
 //!    ends verified on a base that is no longer the hand-in base - other work landed while the builder resolved - is not committed
 //!    there. The work as it stands resolved is committed as a NEW scratch commit on the old base (the first left unreferenced, as
@@ -115,9 +117,6 @@ pub(super) struct Asked<'a> {
     pub staged: bool,
 }
 
-/// Where the record a measurement hands in stands (`builder_brief.rs`'s measurement STOP POINT).
-const RECORDS: &str = "dev/measurements/";
-
 /// WHAT A BUILDER'S KIND OWES OF ITS PLAN SECTION AT HAND-IN (461 T44): a build half's section is its closing half's to write, so
 /// it hands in with the section's asks and the feature-close check put off, its closing half's to answer ([`Section::Closing`], 461
 /// T60); every other kind owes it, as a landing does. A MEASUREMENT OWES IT TOO (461 T75): it was put off here while the landing's
@@ -130,30 +129,6 @@ pub(super) fn section_of(kind: &str) -> Section {
     } else {
         Section::Owed
     }
-}
-
-/// A MEASUREMENT HANDS IN ITS RECORD (461 T44, a decision: the algorithmically easier ask, a file present, its content the
-/// reviewers'; since 461 T75 beside its plan section, no longer in its place): a measurement's hand-in whose work, staged against
-/// `base`, holds nothing under [`RECORDS`] is refused.
-fn record_refusal(asked: &Asked) -> Option<String> {
-    if asked.kind != "measurement" {
-        return None;
-    }
-    let staged = match must(
-        asked.tree,
-        &["diff", "--cached", "--name-only", asked.base, "--"],
-    ) {
-        Ok(staged) => staged,
-        Err(why) => {
-            return Some(format!(
-                "a measurement's record could not be looked for: {why}"
-            ))
-        }
-    };
-    if staged.lines().any(|p| p.starts_with(RECORDS)) {
-        return None;
-    }
-    Some(format!("a measurement hands in its record beside its plan section, and the work holds nothing under {RECORDS} - write the record (its commands, figures and units) at {RECORDS}<date>/<topic>/results.md in {}, then run make builder-done again", asked.tree.display()))
 }
 
 /// The first pass's seam (D3 step 4): each reason it refuses the applied tree, with its fixing command.
@@ -203,7 +178,14 @@ pub(super) fn cli_with(
         Ok(msg) => msg,
         Err(why) => return said(why, 2),
     };
-    run(args, cwd, &msg, &guard, &base(cwd), &asking(fix_of(var)))
+    let moved = var(relocated::VAR);
+    run(
+        args,
+        cwd,
+        (&msg, &guard, &moved),
+        &base(cwd),
+        &asking(fix_of(var)),
+    )
 }
 
 /// The first pass as the process asks it, the fix it was given kept beside it.
@@ -462,6 +444,8 @@ struct Hand<'a> {
     tries: usize,
     /// Whether the work standing applied is a carried commit's, its first pass already answered (D17 step 4).
     carried: bool,
+    /// `MOVED=`: each file whose change its resolver moved into another, as `<file>=<to>` (477 T90, `relocated.rs`).
+    moved: &'a str,
 }
 
 impl Hand<'_> {
@@ -507,8 +491,7 @@ impl Hand<'_> {
 pub(super) fn run(
     args: &[String],
     cwd: &Path,
-    msg: &str,
-    guard: &str,
+    (msg, guard, moved): (&str, &str, &str),
     base: &Result<Base, String>,
     first: FirstPass,
 ) -> Reply {
@@ -534,7 +517,7 @@ pub(super) fn run(
         // a staged setting's `why` `main` or `revert` repair: its own commit onto `staging`, its base the repair's (464 T03, `integrate.rs`)
         integrate::handed(&f)
     } else {
-        handed(&f, base, first)
+        handed(&f, base, first, moved)
     };
     let mut done = done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2));
     let told = aside.said();
@@ -634,7 +617,7 @@ pub(super) fn followed_base_of(
     }))
 }
 
-fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
+fn handed(f: &Found, base: Base, first: FirstPass, moved: &str) -> Result<Reply, String> {
     let began = SystemTime::now();
     let base = followed(f, base);
     let tree = f.tree().to_path_buf();
@@ -653,6 +636,7 @@ fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
         knob: base,
         tries: 0,
         carried: false,
+        moved,
     };
     if rc == 0 {
         stepped(f, "ready", began, 0);
@@ -770,6 +754,8 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
             Ok(paths) => kept.extend(paths),
         }
     }
+    // each file whose change its resolver moved into another and named (477 T90), held as a ruled one
+    kept.extend(relocated::named(&hand.tree, &hand.sha, hand.moved)?);
     let end = ended(verified(&hand.tree, &hand.sha, &kept)?, kept);
     Ok(Resumed::Ended(end))
 }
@@ -862,7 +848,7 @@ fn outcome(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply,
         Applied::NotVerified { fails, resolved } => {
             // kept for the resume as a verified apply's is (461 T39): its end is asked again with this list
             hand.ruled(&resolved)?;
-            Ok(settled(hand.f, began, said(format!("hand-in: NOT VERIFIED - nothing committed: the work is applied onto {tree}'s base {base} uncommitted, but:\n  {}\nmend it in the tree, then run it again: {again}\n", fails.join("\n  ")), 1)))
+            Ok(settled(hand.f, began, said(format!("hand-in: NOT VERIFIED - nothing committed: the work is applied onto {tree}'s base {base} uncommitted, but:\n  {}\nmend it in the tree, then run it again: {again}\n", relocated::told(&fails)), 1)))
         }
     }
 }
@@ -989,6 +975,9 @@ pub use fixup::lane_pass;
 mod integrate;
 mod late;
 mod page;
+mod record;
+use record::{record_refusal, RECORDS};
+mod relocated;
 mod review_again;
 mod since_base;
 mod spec_lint;

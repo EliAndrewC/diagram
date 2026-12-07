@@ -559,14 +559,14 @@ fn a_fix_up_whose_message_claims_a_task_closed_is_refused() {
         ("lane fix-up r1\n\nCloses: T7", "Closes T7"),
         ("lane fix-up r1: closes, T7", "closes T7"),
     ] {
-        let said = super::run(&args, &tree, msg, "", &at, &clear);
+        let said = super::run(&args, &tree, (msg, "", ""), &at, &clear);
         let why = format!("a fix-up ticks no task, and its message says `{claim}`");
         refused(&root, &tree, &base, &said, 2, &why);
         has(&said.stderr, "name it in the report's FOR THE SESSION");
     }
     // a word that only starts like it, or `closes` naming no task, is no claim
     let msg = "lane fix-up r1: the closest T36 case; closes the gap in T2x";
-    let said = super::run(&args, &tree, msg, "", &at, &clear);
+    let said = super::run(&args, &tree, (msg, "", ""), &at, &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
 }

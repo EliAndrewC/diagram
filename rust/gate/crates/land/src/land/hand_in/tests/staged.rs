@@ -44,7 +44,13 @@ pub(super) fn two(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 /// T02's hand-in at `staged`.
 pub(super) fn second(t02: &Path) -> Reply {
     let args = ["T02".to_owned(), "9001".to_owned()];
-    run(&args, t02, "9001 T02: b", "", &Ok(Base::Staged), &clear)
+    run(
+        &args,
+        t02,
+        ("9001 T02: b", "", ""),
+        &Ok(Base::Staged),
+        &clear,
+    )
 }
 
 fn tip(root: &Path) -> String {
@@ -252,7 +258,7 @@ fn a_build_half_that_completes_its_task_lands_on_staging_as_a_fix_does() {
     put(&t01, "rust/a.rs", "fn a() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
     let msg = "9001 T01: the work\n\nCompletes: T01";
-    let said = run(&args, &t01, msg, "", &Ok(Base::Staged), &clear);
+    let said = run(&args, &t01, (msg, "", ""), &Ok(Base::Staged), &clear);
     landed(&said);
     has(&said.stdout, ", refs/heads/staging moved to it\n");
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
@@ -317,7 +323,7 @@ fn at_staged_the_hand_in_asks_no_first_pass_and_at_clone_it_still_does() {
     let at = |fx: &super::Fx, tree: &Path, knob: Base| {
         let args = ["T1".to_owned(), "449".to_owned()];
         let msg = "449 T1: the work\n\nDecisions: none";
-        run(&args, tree, msg, "", &Ok(knob), &|a| {
+        run(&args, tree, (msg, "", ""), &Ok(knob), &|a| {
             super::pass(&fx.land, a)
         })
     };
@@ -360,7 +366,7 @@ fn at_staged_a_spec_lint_finding_in_the_work_refuses_the_hand_in_with_its_fix() 
     let at = |fx: &super::Fx, tree: &Path| {
         let args = ["T1".to_owned(), "449".to_owned()];
         let msg = "449 T1: the work\n\nDecisions: none";
-        run(&args, tree, msg, "", &Ok(Base::Staged), &|a| {
+        run(&args, tree, (msg, "", ""), &Ok(Base::Staged), &|a| {
             super::pass(&fx.land, a)
         })
     };
@@ -423,7 +429,7 @@ fn at_staged_a_mechanism_with_no_audit_entry_refuses_the_hand_in_with_its_fix() 
     let at = |fx: &super::Fx, tree: &Path| {
         let args = ["T1".to_owned(), "449".to_owned()];
         let msg = "449 T1: the work\n\nDecisions: none";
-        run(&args, tree, msg, "", &Ok(Base::Staged), &|a| {
+        run(&args, tree, (msg, "", ""), &Ok(Base::Staged), &|a| {
             super::pass(&fx.land, a)
         })
     };
@@ -538,7 +544,13 @@ fn a_tree_started_at_develop_hands_in_onto_staging_whatever_the_knob_says() {
     // the tree started at origin keeps the knob's base: origin/main after a fetch, which this clone has no remote to answer
     put(&t02, "rust/b.rs", "fn b() {}\n");
     let args = ["T02".to_owned(), "9001".to_owned()];
-    let said = run(&args, &t02, "9001 T02: b", "", &Ok(Base::Origin), &clear);
+    let said = run(
+        &args,
+        &t02,
+        ("9001 T02: b", "", ""),
+        &Ok(Base::Origin),
+        &clear,
+    );
     has(&said.stderr, "git fetch origin failed");
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
 }

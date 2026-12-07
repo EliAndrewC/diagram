@@ -26,7 +26,7 @@ fn handed_in_with(fx: &Fx, tree: &Path, test: &str) -> Reply {
         note: "the thing built".to_owned(),
         test: test.to_owned(),
     };
-    run(&args, tree, "449 T1: the work", "", &CLONE, &|a| {
+    run(&args, tree, ("449 T1: the work", "", ""), &CLONE, &|a| {
         pass_with(&fx.land, Some(&fix), a)
     })
 }
@@ -126,7 +126,7 @@ fn a_fix_kept_by_a_hand_in_that_never_ends_goes_with_its_tree_s_release() {
         note: "the thing built".to_owned(),
         test: FIX_TEST.to_owned(),
     };
-    let refused = run(&args, &tree, "449 T1: the work", "", &CLONE, &|a| {
+    let refused = run(&args, &tree, ("449 T1: the work", "", ""), &CLONE, &|a| {
         let mut reasons = pass_with(&fx.land, Some(&fix), a);
         reasons.push("another reason".to_owned());
         reasons

@@ -51,8 +51,7 @@ fn in_the_layout_at_staged_the_script_form_is_the_coordinator_s_launcher() {
     let said = run(
         &args,
         &tree,
-        "9001 T01: the work",
-        "the reason",
+        ("9001 T01: the work", "the reason", ""),
         &Ok(Base::Staged),
         &super::clear,
     );

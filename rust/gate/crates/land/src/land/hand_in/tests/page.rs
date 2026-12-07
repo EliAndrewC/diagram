@@ -38,8 +38,7 @@ fn a_hand_in_that_changes_the_makefile_commits_its_page_regenerated() {
     let said = run(
         &args,
         &tree,
-        "9001 T01: the work",
-        "the reason",
+        ("9001 T01: the work", "the reason", ""),
         &CLONE,
         &clear,
     );
