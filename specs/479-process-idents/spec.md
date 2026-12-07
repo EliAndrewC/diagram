@@ -73,11 +73,12 @@ words alone is the plan's to settle, the simpler route first.
 - **FR-004 The ratchet is on items, not on a bare count.** The proposal: "the UNCOVERED count a ratchet that only falls". The GM's
   notes keep arriving, and a new note's items begin UNCOVERED (FR-002), so a bare count that only falls would refuse every new
   note; neither he nor the proposal says how the two meet. The session's ruling (2026-12-07), not his: an item, once it has an id,
-  may move from UNCOVERED to COVERED or DECLINED, but never back to UNCOVERED without a recorded reason; the UNCOVERED count of the
-  items that existed at the last baseline only falls; a new note's items enter UNCOVERED and are added to the baseline as they are
-  given ids. So the count may rise only by new notes, never by an item losing its coverage. **Named exceptions, for spec-fidelity
-  to rule on:** the ratchet is read per item rather than as the proposal's bare count, and an item returns to UNCOVERED when a
-  reason is recorded. Where that reason is recorded is the plan's.
+  may move from UNCOVERED to COVERED or DECLINED, and its status may return to UNCOVERED only with a recorded reason; the check
+  counts such recorded returns separately; the UNCOVERED count of the baseline items never rises except by recorded returns, each
+  with its reason on record; a new note's items enter UNCOVERED and join the baseline as they are given ids. So the count may rise
+  only by new notes and by recorded returns, never by an item losing its coverage with no reason recorded. **Named exceptions, for
+  spec-fidelity to rule on:** the ratchet is read per item rather than as the proposal's bare count, and an item returns to
+  UNCOVERED when a reason is recorded. Where that reason is recorded is the plan's.
 
 - **FR-005 The adversarial coverage check.** The GM: "some informal adversarial sub-agent review process that goes back later and
   then looks at the original process reviewer notes, and then for each annotation, checks and sees whether or not it seems like we
@@ -184,8 +185,9 @@ research record or its claims: the claims machinery's code is reused, its record
 - **SC-001** (FR-001, FR-002, FR-003): every item of the process reviewer notes has an id and a status in the ledger; a note added
   without an id, or an item without a status, fails the completeness check.
 
-- **SC-002** (FR-004): a change that marks an item with an id back to UNCOVERED without a recorded reason fails the ratchet; a
-  change that raises the UNCOVERED count of the items at the last baseline fails it; a new note whose items enter UNCOVERED with
+- **SC-002** (FR-004): the baseline items' UNCOVERED count never rises except by recorded returns, each with its reason on record,
+  and the check reports those returns as a count of their own; a change that returns an item with an id to UNCOVERED with no
+  recorded reason, and so raises that count, fails the ratchet; a new note whose items enter UNCOVERED and join the baseline with
   their ids passes it.
 
 - **SC-003** (FR-005): the adversarial check, run as a wave over the COVERED items, records CAPTURED, PARTIAL or MISSED for each, and
