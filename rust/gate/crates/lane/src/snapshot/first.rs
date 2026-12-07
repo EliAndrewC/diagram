@@ -11,8 +11,11 @@
 //! hang; check-558 and check-559 bisected for about 3 hours through prefixes lacking it, main still from 21:42Z).
 //!
 //! Not taken first: a blocking hand-in at the tip (the whole snapshot is that prefix), one ejected, one inside a span (between an
-//! ejected commit and its revert, where `develop` may not stand: `red.rs`), and one whose prefix already ran red (so a red prefix is
-//! run once, its red read and ejected as any snapshot's, and the step goes on to the whole tip).
+//! ejected commit and its revert, where `develop` may not stand: `red.rs`), one whose prefix already ran red (so a red prefix is
+//! run once, its red read and ejected as any snapshot's, and the step goes on to the whole tip), and one whose prefix a wait holds
+//! (`waits.rs`: a dependent in it whose dependency's repair stands only after it). WHY the last (477 T103): the step cut that prefix
+//! to `develop` itself and ended, at every poll, so the whole tip - which holds the repair, and waits on nothing - never ran;
+//! 2026-12-07 from 13:51Z, 454 T07 (96687bc803) stood between 477 T92 (c42d877f95) and 479 T33's repair r327 (724468ebce).
 //!
 //! The prefix through it still carries the changes handed in before it: where one of those is red on its own, that prefix is red,
 //! its red placed or bisected as any snapshot's - each shorter prefix run with the fix applied uncommitted (468 T47, `red.rs` step
@@ -24,7 +27,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::{chain, direct, ran_red, red};
+use super::{chain, direct, ran_red, red, waits};
 use crate::log;
 
 /// The commit of the first blocking hand-in of `develop` `d`..`s` to take first (the module's doc), and its `<feature> <tasks>`.
@@ -36,7 +39,8 @@ pub(super) fn blocking(
     s: &str,
 ) -> Option<(String, String)> {
     let chain = chain(tree, d, s);
-    let hand_ins = log::hand_ins(&log::lines_of(&common.join(l7r_shared::builder_queue::LOG)));
+    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let hand_ins = log::hand_ins(&pool);
     let lane = log::read(common);
     let spans = red::spans(&chain, &lane);
     direct::blocking(tree, s, &chain, &hand_ins)
@@ -46,7 +50,8 @@ pub(super) fn blocking(
             let taken = at + 1 < chain.len()
                 && !l7r_shared::lane_log::ejected(&c, &lane)
                 && red::inside(&spans, at).is_empty()
-                && !ran_red(own, &c);
+                && !ran_red(own, &c)
+                && waits::first(tree, &c, &chain[..=at], &pool, &lane).is_none();
             taken.then_some((c, tasks))
         })
 }

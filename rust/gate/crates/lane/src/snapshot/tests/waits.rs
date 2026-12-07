@@ -392,3 +392,27 @@ fn a_dependency_with_no_revert_names_nothing_and_one_repair_of_two_is_named_once
         [(0, 1, "ddddddd".to_owned())]
     );
 }
+
+/// 477 T103: a blocking hand-in (468 T44) between a waiting dependent and its dependency's repair. The whole tip holds the repair,
+/// so nothing waits there, but the prefix through the blocking hand-in lacks it: the tier took that prefix first, its wait cut it to
+/// `develop` itself, and the step ended there at every poll - the whole tip never ran (2026-12-07 from 13:51Z: 477 T92, c42d877f95,
+/// built on 479 T33's ejected f4e4bb2a5f; 454 T07's blocking 96687bc803 before T33's repair r327, 724468ebce; no snapshot for an
+/// hour). A blocking hand-in whose prefix a wait holds is not taken first: the whole tip runs, the dependent with its repair.
+#[test]
+fn a_blocking_hand_in_between_a_waiting_dependent_and_its_repair_is_not_taken_first() {
+    let w = world("waits-blocking");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    assert!(!step_once(&w));
+    let snapshots = of(&w, "snapshot").len();
+    handed_in(&w, "T70", "- [ ] T70 [blocking] the lane is broken", "");
+    let r = hand(&w, "T58", &[("mod.txt", "m\n")], &[]);
+    assert!(step_once(&w), "the whole tip runs");
+    let snaps = of(&w, "snapshot");
+    assert_eq!(snaps.len(), snapshots + 1, "{snaps:?}");
+    assert!(snaps[snapshots]["first"].is_null(), "{snaps:?}");
+    assert_eq!(w.tip(DEVELOP), r);
+    assert_eq!(ejected(&w), [x], "the dependent {d} is never charged");
+    assert_eq!(of(&w, "waits").len(), 1);
+}

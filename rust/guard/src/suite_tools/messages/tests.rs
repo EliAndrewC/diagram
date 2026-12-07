@@ -826,3 +826,66 @@ fn two_bundles_written_back_to_back_each_keep_their_own_units() {
         under.stderr
     );
 }
+
+/// 477 T101: a recorded wording no suite renders now - workflow-hooks' three UNTYPED BASELINE rows from before 451 T216's cut, which
+/// 477 T96's audit read as live findings - is named by the check, of a guard the store holds (one it lacks is unknown here, never
+/// stale), and `prune` drops such rows once the guard owes nothing, so the record holds live wordings alone.
+#[test]
+fn a_recorded_wording_no_suite_renders_is_named_and_pruned_once_nothing_is_owed() {
+    let d = TempDir::new("messages-stale");
+    let (c, rec) = (d.join("c"), d.join("guard-messages.tsv"));
+    let (cs, rs) = (
+        c.to_string_lossy().into_owned(),
+        rec.to_string_lossy().into_owned(),
+    );
+    let said = |t: &str| ("g-hooks", "refuse", t.to_owned());
+    put(&c, "g.jsonl", &[said("the old wording"), said("kept")]);
+    put(
+        &c,
+        "h.jsonl",
+        &[("h-hooks", "notice", "h's wording".to_owned())],
+    );
+    assert_eq!(run(&["baseline", &cs, &rs, "before T170"]).code, 0);
+    std::fs::remove_file(c.join("h.jsonl")).unwrap();
+    put(&c, "g.jsonl", &[said("kept")]);
+    let named = run(&["check", &cs, &rs]);
+    let out = named.stdout;
+    assert_eq!(named.code, 0, "{}", named.stderr);
+    for want in [
+        "1 recorded wording(s) no suite renders now",
+        "g-hooks refuse",
+        "the old wording",
+        "make guard-messages SUITE=<guard> PRUNE=1",
+    ] {
+        assert!(out.contains(want), "{want}: {out}");
+    }
+    assert!(!out.contains("h's wording"), "{out}");
+    let one = run(&["check", &cs, &rs, "--only=g-hooks"]).stdout;
+    assert!(one.contains("1 recorded wording(s)"), "{one}");
+    // a guard owing a review keeps its old rows: the bundle shows its reviewer the text replaced
+    put(&c, "g.jsonl", &[said("kept, changed")]);
+    let held = run(&["prune", &cs, &rs, "--only=g-hooks"]);
+    let why = held.stderr;
+    assert!(held.code == 1 && why.contains("owes a review"), "{why}");
+    assert_eq!(record(&rec).len(), 3);
+    put(&c, "g.jsonl", &[said("kept")]);
+    let pruned = run(&["prune", &cs, &rs, "--only=g-hooks"]);
+    let (code, out) = (pruned.code, pruned.stdout);
+    assert!(code == 0 && out.contains("1 row(s) dropped"), "{out}");
+    let left = record(&rec);
+    assert_eq!(left.len(), 2);
+    assert!(left.values().all(|r| r.head != "the old wording"));
+    let clean = run(&["check", &cs, &rs]).stdout;
+    assert!(clean.ends_with("within its budget\n"), "{clean}");
+    let none = run(&["prune", &cs, &rs]).stdout;
+    assert!(none.contains("0 row(s) dropped"), "{none}");
+    // a long list names its first five and the count of the rest
+    let r = record(&rec).into_values().next().unwrap();
+    let keys: Vec<String> = (0..7).map(|i| format!("k{i}")).collect();
+    let many: Vec<(&String, &super::Row)> = keys.iter().map(|k| (k, &r)).collect();
+    let got = super::named(&many);
+    let shown = got.contains("  k4 ") && !got.contains("  k5 ");
+    let counted = got.starts_with("guard-messages: 7 recorded");
+    assert!(counted && shown, "{got}");
+    assert!(got.contains("  and 2 more\n"), "{got}");
+}
