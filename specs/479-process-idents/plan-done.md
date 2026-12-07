@@ -779,3 +779,68 @@
 **Decided by a measurement?** no
 
 <!-- plan-archive: T16 to T16 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-07 -->
+### T21 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T21 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+<!-- plan-archive: T22 to T22 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T25 to T25 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T26 to T26 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-07 -->
+### T09 (a self-assessment run's record and bundles: author first, measurer apart, assessor blind, disagreements as findings: spec FR-023, FR-024, FR-026, SC-016, SC-017, SC-019; plan D20)
+
+- **Approach**: three jobs. (1) The run's directory, `dev/process/<IDENT>/assessments/<YYYY-MM-DD>/` (`author.md`, `figures.md`, `assessor.md`, `findings.jsonl`), and `make self-assessment-start IDENT=`, which makes it and copies the checklist into `author.md` for the author to fill. (2) `make self-assessment-bundle IDENT= ROLE=measurer|assessor`: the measurer's bundle holds the ident's recorded measurement commands (`measurements.jsonl`) and each item's evidence requirement, never the current value or any verdict; the assessor's holds the checklist, the decision's directory but `assessments/`, and `figures.md`, never `author.md`, and is refused until `author.md` is committed and passes `make self-assessment-check`. (3) `make self-assessment-close IDENT=`: compares `author.md` and `assessor.md` item by item, each difference a `findings.jsonl` line, each open-question answer a proposed item line; refuses to close while an item stands NEEDS-MEASUREMENT, naming the measurer's next bundle. The code beside T08's tool.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the record and the bundles | fixtures: the assessor's bundle refused before `author.md` is committed and never holding its text; the measurer's holding no value; a differing item a finding; a NEEDS-MEASUREMENT holding the close | no engine output changes | none | - |
+
+### T09 Approach (checklist part A)
+
+1. **The goal, in the world.** The measuring and the judging are done by different hands, the judge never sees the author's answers, and where they differ it is written down.
+2. **The constraints.** FR-023, FR-024, FR-026, SC-016, SC-017, SC-019; D20.
+3. **Where each comes from.** G: the GM 2026-12-07 ("two DIFFERENT subagents: one which gathers the metrics and then a different one that makes the assessment"); the session's answers he approved (the author fills first, the reviewer re-judges blind).
+4. **Do they describe the world here?** Fixtures carry the test; no ident has a checklist yet.
+5. **The order.** After T08; before T10 and T13.
+6. **The exits.** Green: the crate's tests over the fixtures. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** A fixture run from start to close.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a defect fix: new tooling (FR-023, FR-026).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: T10 to T10 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T14 to T14 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T15 to T15 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
