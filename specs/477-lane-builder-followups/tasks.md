@@ -52,3 +52,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T109 [bugfix] pool-idle's Stop records a SCHED_OK and blocks anyway when its pick is a feature-less repair: guard-log 15:28-15:30Z (2026-12-07) shows escaped/SCHED_OK then blocked/tree-idle at the same second, three times, over ' r326 (repair r329)' (the pick's name opens with the empty feature's space), so no line clears the stop and the session loops; match the pick with its feature empty, red-first with this pick
       research: rendering
+- [ ] T113 widen l7r-gate measure reads (rust/gate/crates/measure/src/measure/reads.rs) to every agent type, nested_memory attachments and a ranking over all .md files, replacing dev/measurements/2026-12-07/477-t102-md-reads/md_reads.py (477 T102's one-off script; 461 T211: a repeat analysis becomes a measure subcommand) - streamed per file, never whole transcripts in memory (T102's first script was OOM-killed at 6.8 GB)
+      research: rendering
