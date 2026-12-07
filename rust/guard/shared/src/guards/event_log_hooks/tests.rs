@@ -46,6 +46,32 @@ fn a_reply_is_read_for_its_verdict() {
     }
 }
 
+/// 477 T93: a message-check reply's `VERDICT: FAIL` was read as the `FIDELITY: PASS` before it, and a reply judging several units
+/// took its first unit's line - six 2026-12-06 rows would have been written PASS where the agent failed the message.
+#[test]
+fn a_failing_verdict_line_is_read_over_any_pass_before_it() {
+    for (text, want) in [
+        (
+            "KEY k\nFIDELITY: PASS - ok\nBREVITY: FAIL - cut\nVERDICT: FAIL\nOVER-BUDGET: n/a",
+            "FAIL",
+        ),
+        (
+            "KEY a\nVERDICT: PASS\n\nKEY b\nVERDICT: FAIL\n\nKEY c\nVERDICT: PASS",
+            "FAIL",
+        ),
+        (
+            "KEY a\nVERDICT: PASS\n\nKEY b\nVERDICT: NEEDS-WORK\nVERDICT: FAIL",
+            "NEEDS-WORK",
+        ),
+        (
+            "KEY a\nFIDELITY: PASS\nVERDICT: PASS\nKEY b\nVERDICT: pass",
+            "PASS",
+        ),
+    ] {
+        assert_eq!(verdict_of(text), want, "{text}");
+    }
+}
+
 #[test]
 fn a_call_has_its_target_and_its_category() {
     assert_eq!(make_target("make -C x quick ALL=1"), "quick");

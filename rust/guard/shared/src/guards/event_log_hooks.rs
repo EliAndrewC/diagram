@@ -113,6 +113,10 @@ pattern!(
     RECORDED,
     r"(?mi)\brecorded (PASS|NEEDS-WORK|NOT-REVIEWABLE) for\b|^\s*VERDICT:\s*(pass|needs-work|not-reviewable)\b"
 );
+pattern!(
+    VERDICT_LINE,
+    r"(?mi)^\s*VERDICT:\s*(pass|fail|needs-work|not-reviewable)\b"
+);
 pattern!(NUMBER, r"\b\d+\b");
 // a command's `T=`, quoted or not (`T="T05"`); a list's first only - `T="T1,T2"` read whole is T18's
 pattern!(TASK, r#"\bT=["']?(T\d+[a-z]?)\b"#);
@@ -149,6 +153,16 @@ fn numbers(text: &str) -> Vec<String> {
 /// The verdict a returned agent's reply leads with, or `clean`/`findings` from its counts, or "" (`verdict_of`).
 #[must_use]
 pub fn verdict_of(text: &str) -> String {
+    // 477 T93: a reply's first failing `VERDICT:` line wins over every passing word before it (a message-check's `FIDELITY: PASS`
+    // over its `VERDICT: FAIL`, a several-unit reply's first unit over a later one's FAIL)
+    if let Some(v) = VERDICT_LINE
+        .captures_iter(text)
+        .map_while(Result::ok)
+        .filter_map(|c| c.get(1).map(|m| m.as_str().to_uppercase()))
+        .find(|v| v != "PASS")
+    {
+        return v;
+    }
     if let Ok(Some(c)) = RECORDED.captures(text) {
         return c
             .get(1)
