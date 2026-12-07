@@ -8,13 +8,21 @@
 //! box (withdrawn and refused where they newly fail, escape `QUICK_OK`), and its end through the filing's own ([`super::super::ended`]):
 //! a released pool tree's note committed and filed onto `staging` (464 T147).
 //!
+//! A TASK IN FLIGHT IS TOLD, NEVER REFUSED (477 T37): where another pool tree holds T<n>, or its hand-in waits on its landing
+//! ([`flying`]), the note carries the late mark (`folded::LATE`, naming who held it) and the filing says so - that builder read its
+//! plan section before the note was there, so its hand-in may miss it, and T<n>'s tick keeps the note open as a box of its own
+//! (`tick/late.rs`) rather than archive it unbuilt.
+//!
 //! REFUSED, NOTHING WRITTEN, ONLY where T<n> is no open box of the feature (the task line), or where the words cannot be a note: a
 //! FOLD_INTO= that is no task id, or one given beside `SECTION=` or `RESEARCH=physical`, which a note has no place for.
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_plan::plan::folded::{at, FOLDED};
+use l7r_gate_plan::plan::folded::{at, FOLDED, LATE};
+use l7r_shared::builder_pool;
+use l7r_shared::builder_queue::task_refs;
+use l7r_shared::layout::common_dir;
 use l7r_shared::py_text::strip;
 use l7r_shared::speckit::tasks::line_id;
 
@@ -137,6 +145,33 @@ impl Note<'_> {
     }
 }
 
+/// WHO HAS `into` IN FLIGHT (477 T37): a pool tree other than `root` that holds it, else a hand-in of it (its done ref or task
+/// branch) still waiting on its landing - the words a late note's mark carries; none where neither. Its builder took its tree, and read
+/// its plan section, before this note was there, so its hand-in may not hold it.
+fn flying(root: &Path, d: &Path, into: &str) -> Option<String> {
+    let name = d.file_name().unwrap_or_default().to_string_lossy();
+    let key = crate::builder_tree::feature_key(&name);
+    let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let here = canon(root);
+    let tasks = [into.to_owned()];
+    let held = common_dir(root).and_then(|common| {
+        builder_pool::read(&common).into_iter().find(|t| {
+            !t.free() && canon(&t.tree) != here && crate::builder_tree::holds(t, &tasks, &key)
+        })
+    });
+    if let Some(t) = held {
+        let tree = t.tree.file_name().unwrap_or_default().to_string_lossy();
+        return Some(format!("{tree} held {into}"));
+    }
+    let own = format!("{key}-{into}");
+    let handed = task_refs::read(root)
+        .ok()?
+        .into_iter()
+        .find(|r| r.name == own)?;
+    let short: String = handed.commit.chars().take(10).collect();
+    Some(format!("{into}'s hand-in {short} waited on its landing"))
+}
+
 /// The finding `title` folded under open `into`'s box of the feature at `d` (`at`: the tree, that directory and the feature as
 /// named), the filing lock held by the caller; `released` the tree's state at the start, as a filing's.
 pub(in crate::task_add) fn file(
@@ -148,11 +183,15 @@ pub(in crate::task_add) fn file(
     env: Env,
 ) -> Reply {
     let (root, d, _) = at;
+    let late = flying(root, d, into);
+    let mark = late
+        .as_ref()
+        .map_or(String::new(), |who| format!("{LATE}{who}]"));
     let note = Note {
         root,
         d,
         into,
-        line: format!("{FOLDED}{title}\n"),
+        line: format!("{FOLDED}{title}{mark}\n"),
     };
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let put = match note.put_in() {
@@ -161,10 +200,13 @@ pub(in crate::task_add) fn file(
         Err(why) => return raised("task-add", String::new(), "", &why),
     };
     let rel = d.strip_prefix(root).unwrap_or(d).join("tasks.md");
-    let out = format!(
+    let mut out = format!(
         "task-add: folded into {into} - a note under its box in {}, no box of its own (477 T26)\n",
         rel.display()
     );
+    if let Some(who) = &late {
+        let _ = writeln!(out, "task-add: {into} is in flight ({who}): its builder read its plan section before this note, so its hand-in may miss it - the note is marked late, and {into}'s tick keeps it open as a box of its own (477 T37); told, not refused");
+    }
     let said = note
         .checked(&put, lines, quick_ok, out)
         .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));

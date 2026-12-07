@@ -73,6 +73,13 @@ expect_allow 'the escape' '' "SWEEP_OK=\"the GM asked\" git -C $C add specs/"
 expect_allow 'the agent itself' spec-cycle "git -C $C add specs/470-other/spec.md"
 git -C "$C" -c user.name=t -c user.email=t@t commit -qm '470: the amendment' -- specs/470-other/spec.md
 expect_allow 'its own commit made' '' "git -C $C add specs/"
+# 477 T38: an edit thrown away uncommitted is spent at the session's next call, so the session's own later change of the file is free
+git -C "$C" -c user.name=t -c user.email=t@t commit -qm 'the session' -- specs/467-guard-hook-correctness/spec.md
+edit spec-cycle "$C/specs/467-guard-hook-correctness/spec.md"
+git -C "$C" checkout -q -- specs/467-guard-hook-correctness/spec.md
+expect_allow 'the filing call' '' "make task-add F=467 TITLE=x"
+echo filed > "$C/specs/467-guard-hook-correctness/spec.md"
+expect_allow 'the discarded edit' '' "git -C $C add specs/"
 seen_log=$(cat "$W"/log/* 2>/dev/null)
 seen seen_log -q '"another-agent-s-edit"' && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a sweep refusal is not in the guard log"; }
 

@@ -393,3 +393,41 @@ fn freed_while_quick_runs(root: &Path) {
         &format!("printf '%s' '{freed}' > '{}'\nexit 0\n", at.display()),
     );
 }
+
+/// 477 T37, RED FIRST: a note folded into a task another pool tree holds, or whose hand-in waits on its landing, is marked late and
+/// says so - told, not refused; the tick keeps such a note open as a box of its own.
+#[test]
+fn a_note_folded_into_a_task_in_flight_is_marked_late_and_said() {
+    let (_dir, b1) = pool("fold-in-flight", &["T03"], "staged", 0);
+    let root = coordinator(&b1);
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "- [ ] T03 open\n- [ ] GM review (make gm-reviewed F=9001)\n",
+    );
+    let fold = |title: &str| {
+        let env = [("TASK_FOLD_INTO", "T03")];
+        super::super::cli_with(&words(&["9001"]), &root, title, &env_of(&env))
+    };
+    let said = fold("a late find");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout.contains("T03 is in flight (b1 held T03)"),
+        "{}",
+        said.stdout
+    );
+    // the tree let go, its hand-in kept on its task branch: still in flight
+    registry(&b1, &[]);
+    let (code, _) = crate::git(&root, &["branch", "task/9001-T03"]);
+    assert_eq!(code, Some(0));
+    let said = fold("another");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("T03's hand-in "), "{}", said.stdout);
+    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let want = "- [ ] T03 open\n      folded in: a late find [late: b1 held T03]\n      folded in: another [late: T03's hand-in ";
+    assert!(tasks.starts_with(want), "{tasks}");
+    // its hand-in landed (the branch gone): a plain note
+    crate::git(&root, &["branch", "-D", "task/9001-T03"]);
+    let said = fold("a third");
+    assert!(!said.stdout.contains("in flight"), "{}", said.stdout);
+}

@@ -229,7 +229,7 @@ fn a_reply_s_lines_are_vetted_and_its_outside_rows_filed() {
     let units = json!({"a::b#c": {}}).as_object().unwrap().clone();
     let (mut said, mut warned) = (String::new(), String::new());
     let reply = "VERDICT a::b#c IN-STEP - fine\nVERDICT a::b#c IN-STEP - research/questions/0001-gap.html fine\n\n## OUTSIDE THE CHANGE\n- `x.py` | the block | a finding | effect: sheet - a wrong door\n- `y.py` | a block | a difference; effect: none\n";
-    let (kept, bad) = vet(reply, &units, &root, &mut said, &mut warned).unwrap();
+    let (kept, bad) = vet(reply, &units, &root, None, &mut said, &mut warned).unwrap();
     assert!(bad.is_empty() && kept.contains("OUTSIDE"));
     assert_eq!(
         said,
@@ -249,7 +249,7 @@ fn a_drifted_line_without_its_fix_is_refused_with_the_form() {
         .clone();
     let (mut said, mut warned) = (String::new(), String::new());
     let reply = "VERDICT a::b#c DRIFTED - ends 0.4 px short [§2]\nVERDICT a::d#e DRIFTED - ends 0.4 px short; fix: claim; effect: none [§2]\nVERDICT a::f#g DRIFTED - [outside the change] the wrong form drawn; fix: code; effect: a thatched roof drawn tiled [§1]\n";
-    let (kept, bad) = vet(reply, &units, &root, &mut said, &mut warned).unwrap();
+    let (kept, bad) = vet(reply, &units, &root, None, &mut said, &mut warned).unwrap();
     assert_eq!(bad.len(), 1, "{bad:?}");
     assert!(bad[0].starts_with("a DRIFTED note names no fix (`fix: claim` or `fix: code`"));
     assert!(bad[0].ends_with("VERDICT a::b#c DRIFTED - ends 0.4 px short [§2]"));
