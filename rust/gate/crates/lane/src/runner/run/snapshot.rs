@@ -207,7 +207,8 @@ fn last_hold(lane: &[Value]) -> Option<&Value> {
 
 /// THE QUIET RULE (the module's doc, (c)): the last batch a hold ended froze `d` and asked its row under [`HOLD_RECHECK_S`] ago; or
 /// `d` was found not to merge clean with `origin/main` as it stands (its `integrate` entry `main-<d>-<main>` filed, [`red::unmerged`]),
-/// which waits with no recheck until either tip moves (464 T11): the merge reads only the two tips, so a second asks nothing new (a
+/// which waits with no recheck until either tip moves (464 T11); or a red `origin/main` brought alone (477 T30, `red::base_red`) whose
+/// repair `main-<main>` is open, which waits until it is answered or main moves: the merge reads only the two tips, so a second asks nothing new (a
 /// hold's cut, whose prefix's merge 464 T29 rechecked here, is gone: 468 T176 holds a hold's changes out instead); or a red
 /// `staging`'s tip no longer has ended a batch frozen at `d` (465 T20, [`recheck::waits`]): `develop` moves on to the fix.
 fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
@@ -227,9 +228,14 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
             )
             .1;
             let key = red::unmerged_key(d, main.trim());
+            // 477 T30: a red the base brings (`red::base_red`) waits while its repair, keyed by main's tip, is open
+            let base = format!("main-{}", main.trim());
             repairs::read(l.common)
                 .iter()
                 .any(|e| e["batch"] == key.as_str())
+                || l7r_shared::builder_queue::repairs::open(l.common)
+                    .iter()
+                    .any(|r| r.batch == base)
         }
 }
 
