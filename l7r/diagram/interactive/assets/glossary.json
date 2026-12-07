@@ -20371,5 +20371,45 @@
    "knot",
    "knots"
   ]
+ },
+ "Nishikamiya": {
+  "def": "A merchant house through which the Mitsui house's Kyoto main store passed the commission on its Aoya cotton purchases until 1795, when the store began paying the commission directly to the Kadoya, its buying agent at Aoya.",
+  "variants": [
+   "Nishikamiya"
+  ]
+ },
+ "bezaisen": {
+  "def": "The ordinary wooden trading ship of Japan from the middle of the Edo period: a hull of great planks and beams with no bulkheads, driven by one great sail, usually with a small auxiliary sail at the bow. The Higaki, Taru and Kitamaebune ships were all bezaisen, and its everyday name was the thousand-koku ship.",
+  "variants": [
+   "bezaisen",
+   "thousand-koku ship",
+   "thousand-koku ships"
+  ]
+ },
+ "bird-ship": {
+  "def": "A sea-going trading junk of China's southern coast - Zhejiang, Fujian and Guangdong - built for deep water among rocky islands, as the flat-bottomed sand junk was built for the shallow, sandbanked north. Fujian's were reported in 1825 at 1,600 to 3,000 shi, twice the size of a sand junk.",
+  "variants": [
+   "bird-ship",
+   "bird-ships"
+  ]
+ },
+ "sea ban": {
+  "def": "The Qing court's ban on Chinese ships sailing to sea, lifted in 1684. Even after it was lifted, rules limited the size and crews of the ships allowed out: under 500 shi at first, and two-masted ships of at most 28 crew from 1703.",
+  "variants": [
+   "sea ban",
+   "maritime ban"
+  ]
+ },
+ "Kanpo": {
+  "def": "Japan's official gazette, in which the government published laws, notices and reports from its consuls abroad. A number of 1897 printed the Amoy consul's report on the junk trade of southern China.",
+  "variants": [
+   "Kanpo"
+  ]
+ },
+ "Ming-Zheng": {
+  "def": "The Zheng family's regime on Taiwan and the Fujian coast, which held out for the fallen Ming dynasty against the Qing until it surrendered in 1683; its officers traded overseas, to Siam among other places.",
+  "variants": [
+   "Ming-Zheng"
+  ]
  }
 }

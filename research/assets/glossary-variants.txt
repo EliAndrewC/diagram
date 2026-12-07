@@ -298,6 +298,7 @@ bettō	bettō
 bettō-ji	bettō
 betula	Betula
 betweenness centrality	betweenness centrality
+bezaisen	bezaisen
 biao	biao
 biao cloth	biao
 bidens	Bidens tripartita
@@ -312,6 +313,8 @@ binchotan	bincho
 bingchen	bingchen
 bingo	Bingo
 bingyin	bingyin
+bird-ship	bird-ship
+bird-ships	bird-ship
 bishamon	Bishamon
 bishamonten	Bishamon
 bitchu	Bitchu
@@ -2446,6 +2449,7 @@ kannon	Kannon
 kannon biraki	kannon-biraki
 kannon-biraki	kannon-biraki
 kannushi	kannushi
+kanpo	Kanpo
 kansai	Kansai
 kansei	Kansei
 kansei era	Kansei
@@ -2984,6 +2988,7 @@ mao	Mao commentary
 mao commentary	Mao commentary
 maoqu	maoqu
 marco polo	Marco Polo
+maritime ban	sea ban
 market god	ichigami
 market integration	market integration
 market settlement price	settlement price
@@ -3097,6 +3102,7 @@ ming dynasty	Ming dynasty
 ming taizu	Taizu
 ming-dynasty	Ming dynasty
 ming-qing	Qing dynasty
+ming-zheng	Ming-Zheng
 minglun hall	Minglun hall
 minglun halls	Minglun hall
 ministry for public works	Ministry of Works
@@ -3379,6 +3385,7 @@ niomon	Niomon
 nippo jisho	Nippo Jisho
 nipponica	Nipponica
 nishijin	Nishijin
+nishikamiya	Nishikamiya
 nishu-gin	nishu-gin
 nishugin	nishu-gin
 niter bed	nitre bed
@@ -4136,6 +4143,7 @@ scuttle	scuttle
 scuttles	scuttle
 se	se
 se-machi	se-machi
+sea ban	sea ban
 seam	seam
 seams	seam
 season word	season word
@@ -4889,6 +4897,8 @@ thinned out	thinning
 thinning	thinning
 thirty guardian deities	thirty guardian deities
 thousand character classic	Thousand Character Classic
+thousand-koku ship	bezaisen
+thousand-koku ships	bezaisen
 thousand-tooth thresher	senbakoki
 three arresting tools	three arresting tools
 three bays	bay
