@@ -211,6 +211,7 @@ fn a_join_onto_a_temporary_directory_names_nothing_for_make_only() {
         "with open(x) as f, TemporaryDirectory() as d: (Path(d) / 'a' / 'Makefile').write_text(s)",
         "d = tempfile.mkdtemp(); (pathlib.Path(d) / 'Makefile').write_text(s)",
         "d = tempfile.mkdtemp()\np = Path(d, str(1), '.claude') / 'settings.json'\np.write_text(s)",
+        "d = tempfile.mkdtemp()\nopen(os.path.join(d, 'a', 'Makefile'), 'w')",
     ] {
         assert_eq!(closed(body), Vec::<String>::new(), "{body}");
     }
@@ -235,6 +236,23 @@ fn a_join_onto_a_temporary_directory_names_nothing_for_make_only() {
         "d = tempfile.mkdtemp('x')\n(Path(d) / '.claude' / 'settings.json').write_text(s)",
     ] {
         assert_eq!(closed(body), ["/w/.claude/settings.json"], "{body}");
+    }
+    // an absolute part drops the root, in pathlib and `os.path.join` alike, so the write lands on the guard file itself (477 T58)
+    for body in [
+        "d = tempfile.mkdtemp()\n(Path(d) / '/w/.claude/settings.json').write_text(s)",
+        "d = tempfile.mkdtemp()\n(Path(d) / '/w/.claude' / 'settings.json').write_text(s)",
+        "d = tempfile.mkdtemp()\nPath(d, '/w/.claude/settings.json').write_text(s)",
+        "d = tempfile.mkdtemp()\nopen(os.path.join(d, '/w/.claude/settings.json'), 'w')",
+        "d = tempfile.mkdtemp()\nPath(d, '/w', 'Makefile').write_text(s)",
+        "d = tempfile.mkdtemp()\nopen(os.path.join(d, '/w', 'Makefile'), 'w')",
+    ] {
+        let (named, at) = (closed(body), body.contains("Makefile"));
+        let want = if at {
+            "/w/Makefile"
+        } else {
+            "/w/.claude/settings.json"
+        };
+        assert_eq!(named, [want], "{body}");
     }
 }
 

@@ -35,9 +35,14 @@ pub(super) fn scratch_rooted(body: &str, at: usize) -> bool {
 }
 
 /// The root a literal at `at` is joined onto: the operand before its `/`, walked back past literals; or the first argument of the
-/// call whose later argument it is.
+/// call whose later argument it is. None where an absolute literal is joined - this one, one walked past, or any later argument of
+/// the call: pathlib and `os.path.join` drop the root at an absolute part, so the write lands where that literal names (477 T58).
 fn operand(p: &Program, mut at: usize) -> Option<(usize, usize)> {
+    let absolute = |(s, e)| p.literal((s, e)).is_some_and(|l| l.starts_with('/'));
     loop {
+        if p.text[at + 1..].starts_with('/') {
+            return None;
+        }
         let before = p.mask[..at].trim_end();
         if let Some(rest) = before.strip_suffix('/') {
             let end = rest.trim_end().len();
@@ -50,9 +55,11 @@ fn operand(p: &Program, mut at: usize) -> Option<(usize, usize)> {
             let open = unclosed(&p.mask, before.len())?;
             let callee = p.text[..open].trim_end();
             let head = callee.rsplit(|c: char| !(word(c) || c == '.')).next()?;
-            let first = *split(&p.mask, (open + 1, closing(&p.mask, open)?), b",").first()?;
-            return matches!(head, "Path" | "pathlib.Path" | "os.path.join")
-                .then(|| trimmed(&p.mask, first));
+            let args = split(&p.mask, (open + 1, closing(&p.mask, open)?), b",");
+            let first = *args.first()?;
+            return (matches!(head, "Path" | "pathlib.Path" | "os.path.join")
+                && !args[1..].iter().any(|&arg| absolute(trimmed(&p.mask, arg))))
+            .then(|| trimmed(&p.mask, first));
         } else {
             return None;
         }
