@@ -97,3 +97,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T134 make builder-next and the lane's offer (rust/gate/crates/task/src/builder_queue.rs, rust/gate/crates/lane/src/wake/offer.rs) still name a pick while builder-tree refuses every take for the clone's own commits: 477 T133 recorded that refusal (l7r_shared::clone_refused, pool-clone-refused.json) and taught only the pool-idle Stop to read it; shared::handout::refusal_in, which both ask, does not
       research: rendering
+- [ ] T135 A develop-red lane repair that a later green snapshot answers has no close route: repair r335 (batch check-1670, checks research_pointers red on specs/477-lane-builder-followups/arbiter.jsonl:2's shortened 0359 path, fixed by 477 T126 69c02345a1) is green at tree tip efa8ec9c88 (rust/gate/crates/checks 364 passed, 0 failed), but make builder-done ALREADY_BUILT= and make repair-moot both refuse it ('it names no change to find on origin/main'); repair-moot wants a route for an integrate repair whose red is gone at staging's tip (e.g. the red step rerun green there as evidence)
+      research: rendering
