@@ -295,8 +295,9 @@ reviewer's criterion.
 
 ### The measurement document (amendment 4)
 
-Amendment 4 has two voices of its own: **his words**, four messages of 2026-12-07 (`request.md`, "Amendment 4"), the first
-three questions, which give the why below, the fourth his approval; and **the shape**, the session's proposal between them (one
+Amendment 4 has two voices of its own: **his words**, four messages of 2026-12-07 (`request.md`, "Amendment 4"): the first
+asks what is documented, the second names what is counted, the third says what he would like and why, which give the why below
+and FR-032 and FR-035, and the fourth is his approval; and **the shape**, the session's proposal between them (one
 document, its nine sections, the reference table, the drift check, the pointers and the verification), approved by him as a whole:
 "sounds good, please do that". A requirement resting on the shape alone is marked so; its particulars are the plan's.
 
