@@ -48,3 +48,5 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T17 the coordinator guard's kept-file wording names dev/process/coverage.jsonl: since 479 T02 the session may write it (rust/guard/shared/src/coordinator.rs kept), but coordinator_hooks.rs's header (line 34) and its refusal message (line 442, a guard message owing make guard-messages) and docs/guards.md's coordinator row still list the reviewer notes and the review ledger alone, so a refused session is not told the ledger is its to write (rust/guard/src/guards/coordinator_hooks.rs, HELD; docs/guards.md)
       research: rendering
+- [ ] T18 dev/process/coverage-rulings.jsonl (479 T04's record, written by make coverage-checked in the coordinator's tree) is not among the kept files in rust/guard/shared/src/coordinator.rs, so filing it is not spec-only (land/fast_track.rs spec_only) and make file-staged needs FILES=; add it to the coordinator's kept files beside coverage.jsonl and reviewer-notes.md (a guard change; its test is the_five_kept_files_and_nothing_beside_them) - found by 479 T04's build half, 2026-12-07
+      research: rendering
