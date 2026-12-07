@@ -13,3 +13,7 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 | guard | what it does | escape |
 |---|---|---|
 | `pool_idle_hooks.rs` | the coordinating session's `Stop` while a pool tree of its clone stands free, fewer than the builder count (`make builders-set`, `L7R_BUILDERS` over it, 461 T161) trees are held and the queue holds a READY entry overlapping no task in flight, or an open performance task of an active feature has no queue line (named FIRST with its `make queue-add` command; a line with `waits=` quiets it, 451 T313's round 3) | a line of the final message that starts `POOL_IDLE_OK: <reason>` |
+
+## 2026-12-07: the knob table's row(s) moved here (481 T15)
+
+Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob rows `BUILDERS`, `L7R_BUILDERS` (line 28) and `CAP`, `L7R_BUILDER_POOL` (line 29). Cited now by `rust/guard/shared/src/builder_queue.rs` `BUILDERS` and `rust/guard/shared/src/builder_pool.rs` `CAP`, in each knob constant's doc comment (`PROCESS:`). `values` entries added to `ident.json`: `BUILDERS` 4 (at `rust/guard/shared/src/builder_queue.rs:BUILDERS`), `CAP` 4 (at `rust/guard/shared/src/builder_pool.rs:CAP`). No knob's value moved.
