@@ -31,7 +31,7 @@
 //!
 //! - (d) `other` (461 T255; the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): an Edit,
 //!   Write or `NotebookEdit` of ANY file of the clone but the four the coordinator keeps - a feature's `tasks.md` and `request.md`,
-//!   the reviewer notes (`specs/449-rust-codebase/port-talk-gm-goal.md`) and `dev/review-ledger.md` - or its git directory is
+//!   the reviewer notes (`dev/process/reviewer-notes.md`, 479 T01) and `dev/review-ledger.md` - or its git directory is
 //!   refused, naming `make builder-brief` and the tasks that automate the session's hand fixes (that day it wrote
 //!   `dev/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 dev/audits
 //!   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the four). Since 461 T260 the shell's writes take the
@@ -439,7 +439,7 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
         }
         Rule::Other => format!(
             "BLOCKED: {rel} - the coordinating session writes only a feature's tasks.md and request.md, the reviewer notes \
-             (specs/449-rust-codebase/port-talk-gm-goal.md) and dev/review-ledger.md; a source, doc or dev/audits entry goes to \
+             (dev/process/reviewer-notes.md) and dev/review-ledger.md; a source, doc or dev/audits entry goes to \
              a builder.\n\
              Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> TITLE=\"<title>\")\n\
              {HAND_FIXES}\n\

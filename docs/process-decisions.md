@@ -1354,11 +1354,11 @@ The run's stop rule held 18 follow-ups. The GM, asked which to release: "yes ple
 
 ## Every launch puts what never changes first and what changes last, for the prompt cache (the GM, 2026-12-04)
 
-**DECIDED** (the GM, 2026-12-04, in conversation): "we need to make sure that everything is putting as much as it can into the system prompt, where 'as much as it can' means all of the content that doesn't change. Or if anything does change it goes at the very end." (his dictation lightly corrected.) The prompt cache matches an exact prefix, so per-launch content (a tree's path, git status, the date, a task id) placed early makes every later byte a cache write. It applies to every launch path: in-session subagents, the lane's headless `claude -p` agents, workflow agents and check waves. First case under measurement: headless agents start in their own trees, whose working directory and git status sit in the system prompt (scratchpad cache-headless-vs-subagent.md; 470 T103 filed). The process reviewer's measure and questions: specs/449-rust-codebase/port-talk-gm-goal.md, his fifty-second message. No measurement yet; reopens on none (it is a rule, its fixes are tasks).
+**DECIDED** (the GM, 2026-12-04, in conversation): "we need to make sure that everything is putting as much as it can into the system prompt, where 'as much as it can' means all of the content that doesn't change. Or if anything does change it goes at the very end." (his dictation lightly corrected.) The prompt cache matches an exact prefix, so per-launch content (a tree's path, git status, the date, a task id) placed early makes every later byte a cache write. It applies to every launch path: in-session subagents, the lane's headless `claude -p` agents, workflow agents and check waves. First case under measurement: headless agents start in their own trees, whose working directory and git status sit in the system prompt (scratchpad cache-headless-vs-subagent.md; 470 T103 filed). The process reviewer's measure and questions: dev/process/reviewer-notes.md, his fifty-second message. No measurement yet; reopens on none (it is a rule, its fixes are tasks).
 
 ## The 5-builder trial, judged on task throughput alone (the GM, 2026-12-04)
 
-**DECIDED** (the GM, 2026-12-04: "Yes please start the trial", with the worry that "we'll end up seeing a higher task completion throughput but going back down to 4 builders anyway because some other metric gets worse even if it's not the one we actually care about"). The count goes to 5 at 12:45Z (`make builders-set N=5`). It reopens the session's 4-builder entry above ("The builder cap stays at 4 ..."), whose 7.0 GiB peak bar was a guard metric, not the goal. **The deciding metric:** tasks reaching develop per hour, against the 32.6 h before 12:45Z at 4. **Guards with hard limits, not votes:** a memguard kill, or a sample past 9.3 GiB (the highest with no stall, 470 T40) - either drops the count to 4 and is reported; slot waits and step-downs are reported, not deciding. Window: a day of building, or 30 tasks handed in, whichever first. Reviewer note: specs/449-rust-codebase/port-talk-gm-goal.md, his fifty-third message.
+**DECIDED** (the GM, 2026-12-04: "Yes please start the trial", with the worry that "we'll end up seeing a higher task completion throughput but going back down to 4 builders anyway because some other metric gets worse even if it's not the one we actually care about"). The count goes to 5 at 12:45Z (`make builders-set N=5`). It reopens the session's 4-builder entry above ("The builder cap stays at 4 ..."), whose 7.0 GiB peak bar was a guard metric, not the goal. **The deciding metric:** tasks reaching develop per hour, against the 32.6 h before 12:45Z at 4. **Guards with hard limits, not votes:** a memguard kill, or a sample past 9.3 GiB (the highest with no stall, 470 T40) - either drops the count to 4 and is reported; slot waits and step-downs are reported, not deciding. Window: a day of building, or 30 tasks handed in, whichever first. Reviewer note: dev/process/reviewer-notes.md, his fifty-third message.
 
 ## The prompt cache, measured (2026-12-04, a reader agent; scratchpad cache-headless-vs-subagent.md)
 
@@ -1463,7 +1463,7 @@ one then?"). The session's account of the reasons for two - parallel repairs, ea
 two fixes, the second ejection found only after the first repair began - was weighed in his favor: none is unavoidable (one
 commit per task; a late ejection joins the running repair as validation's fix-up takes late units), and repairs are not on
 promotion's critical path. Built as 468 T200. Not measured: tokens and minutes per repair builder; the process reviewer's notes
-(`specs/449-rust-codebase/port-talk-gm-goal.md`) hold the exchange. What would reopen it: a measured cost of the combined repair
+(`dev/process/reviewer-notes.md`) hold the exchange. What would reopen it: a measured cost of the combined repair
 (re-ejections from coupled fixes, or a repair's context past its budget).
 
 ## The two stages are PROMOTION and VALIDATION; "land" stays generic (the GM, 2026-12-05)
@@ -1543,7 +1543,7 @@ while the host's io is high, or a step-down is measured lowering it (`dev/audits
 **DECIDED** (the GM, 2026-12-05, his fifty-fourth message: "is it that our 'fix in place' policy is too rigid ... we end up
 applying it to things like 'oh, this mostly works and we could just land this now, but let's go through a time-consuming new fix
 that could be a task'?", and his follow-up: "Your other ideas are all good though and I look forward to seeing them proposed";
-`specs/449-rust-codebase/port-talk-gm-goal.md`). A batch's own tier review finding of class `edge` (and `prose`, but for the guard
+`dev/process/reviewer-notes.md`). A batch's own tier review finding of class `edge` (and `prose`, but for the guard
 below, which holds it back) is carried when
 `make tier-review DO=record` records the reply: filed as a task tied to its commit under its change's feature (a trivial one -
 a prose title - folded into the next fix-up's list, 468 T152's rule), deferred to it, so it holds nothing and draws no fix-up.

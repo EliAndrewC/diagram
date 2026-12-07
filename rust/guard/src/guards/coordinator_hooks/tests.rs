@@ -149,7 +149,7 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
     for free in [
         "specs/461-lane/request.md",
         "specs/461-lane/tasks.md",
-        "specs/449-rust-codebase/port-talk-gm-goal.md",
+        "dev/process/reviewer-notes.md",
         "dev/review-ledger.md",
     ] {
         assert!(edit(&clone, free).is_empty(), "{free}");
@@ -179,11 +179,7 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
         "make task-add F=461 TITLE=\"a guard, rust/guard/src\""
     )
     .is_empty());
-    assert!(bash(
-        &clone,
-        "echo note >> specs/449-rust-codebase/port-talk-gm-goal.md"
-    )
-    .is_empty());
+    assert!(bash(&clone, "echo note >> dev/process/reviewer-notes.md").is_empty());
     assert!(bash(&clone, "sed -i 's/T1/T1 [perf]/' specs/461-lane/tasks.md").is_empty());
     assert!(bash(
         &clone,
@@ -756,7 +752,7 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
     // the four kept files, the git directory, scratch, a pool tree, a make target, a discard, the escape
     let tree = format!("echo x > {}/docs/x.md", pool_tree(&dir).display());
     for free in [
-        "printf x | tee -a specs/461-lane/request.md >> specs/449-rust-codebase/port-talk-gm-goal.md".to_owned(),
+        "printf x | tee -a specs/461-lane/request.md >> dev/process/reviewer-notes.md".to_owned(),
         "echo row >> dev/review-ledger.md".to_owned(),
         "sed -i 's/T1/T1 [perf]/' specs/461-lane/tasks.md".to_owned(),
         "scripts/sync-with-main.sh done > .git/sync-done.log 2>&1".to_owned(),

@@ -61,14 +61,14 @@ echo
 echo "4. NEVER REFUSED"
 check "Edit of request.md"               ok "$(edit_ev "$C/specs/461-lane/request.md")"
 check "Edit of tasks.md (a tag by hand)" ok "$(edit_ev "$C/specs/461-lane/tasks.md")"
-check "Edit of the reviewer notes"       ok "$(edit_ev "$C/specs/449-rust-codebase/port-talk-gm-goal.md")"
+check "Edit of the reviewer notes"       ok "$(edit_ev "$C/dev/process/reviewer-notes.md")"
 check "Edit of the review ledger"        ok "$(edit_ev "$C/dev/review-ledger.md")"
 check "Write in the clone's git dir"     ok "$(edit_ev "$C/.git/l7r-reports/461-T1.md" Write)"
 check "Write in scratch"                 ok "$(edit_ev "$W/scratch/rust/x.rs" Write)"
 check "Edit in a pool tree"              ok "$(edit_ev "$T/rust/guard/src/lib.rs")"
 check "a heredoc append to request.md"   ok "$(bash_ev $'cat >> specs/461-lane/request.md <<\'EOF\'\n## The GM\n> edit rust/x.rs and plan.md\nEOF')"
 check "a python edit of tasks.md"        ok "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/tasks.md\'\nopen(p,\'w\').write(\'y\')\nPY')"
-check "an append to the reviewer notes" ok "$(bash_ev 'echo note >> specs/449-rust-codebase/port-talk-gm-goal.md')"
+check "an append to the reviewer notes" ok "$(bash_ev 'echo note >> dev/process/reviewer-notes.md')"
 check "a git discard of a dev/ file"     ok "$(bash_ev 'git checkout -- dev/guard-messages.tsv')"
 check "make task-add"                    ok "$(bash_ev 'make task-add F=461 TITLE="a guard, rust/guard/src"')"
 check "make ledger-owed"                 ok "$(bash_ev 'make ledger-owed F=461')"
@@ -85,6 +85,7 @@ echo "4b. (d) ANY OTHER FILE OF THE CLONE, AND A SCRIPT OVER THE LOGS (461 T255)
 check "Write of a dev/audits entry"      blocked "$(edit_ev "$C/dev/audits/lane-end-carry-tries.md" Write)" 'make builder-brief T=<task> F=<feature> KIND=fix'
 check "Edit of plan-done.md"             blocked "$(edit_ev "$C/specs/461-lane/plan-done.md")" 'BLOCKED: specs/461-lane/plan-done.md - the coordinating session writes only'
 check "Edit of another port-talk note"   blocked "$(edit_ev "$C/specs/449-rust-codebase/port-talk-handoff.md")" 'a sync merge, a stale done ref.'
+check "Edit of the notes' old path (479)" blocked "$(edit_ev "$C/specs/449-rust-codebase/port-talk-gm-goal.md")" 'the reviewer notes (dev/process/reviewer-notes.md) and dev/review-ledger.md'
 check "a shell append to another note"   blocked "$(bash_ev 'echo note >> specs/449-rust-codebase/port-talk-handoff.md')" 'BLOCKED: specs/449-rust-codebase/port-talk-handoff.md - the coordinating session writes only'
 check "a heredoc into dev/audits (T260)" blocked "$(bash_ev $'cat > dev/audits/x.md <<\'EOF\'\n# x\nEOF')" 'before the command'
 check "a loop over the lane's attempts"  blocked "$(bash_ev 'git fetch -q; for f in .git/l7r-lane/attempts/*.log; do tail -1 $f; done')" 'KIND=measurement'

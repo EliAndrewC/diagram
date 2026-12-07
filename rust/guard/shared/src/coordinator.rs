@@ -1,9 +1,9 @@
 //! THE FILES THE COORDINATING SESSION KEEPS BY HAND, ONE LIST (461 T255; 462 T626): a feature's `tasks.md` and `request.md`, the
-//! reviewer notes (`specs/449-rust-codebase/port-talk-gm-goal.md`) and `dev/review-ledger.md`. The guard refuses the session's Edit
-//! of any other file of the clone (`coordinator_hooks.rs`, which adds the git directory), and `make file-staged` commits only these
-//! and the paths its FILES names (`l7r_gate_land`'s `file_staged.rs`): on 2026-12-01 its `git add -u` swept a dispatched
-//! spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6. In the guard's library because both read it and the
-//! guard reaches no gate crate.
+//! reviewer notes (`dev/process/reviewer-notes.md`, out of 449's directory since 479 T01) and `dev/review-ledger.md`. The guard
+//! refuses the session's Edit of any other file of the clone (`coordinator_hooks.rs`, which adds the git directory), and `make
+//! file-staged` commits only these and the paths its FILES names (`l7r_gate_land`'s `file_staged.rs`): on 2026-12-01 its `git
+//! add -u` swept a dispatched spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6. In the guard's library
+//! because both read it and the guard reaches no gate crate.
 // GUARD_EDIT_OK: feature 462 T626 - a new operation, the coordinator's kept files the guard and file-staged share
 
 /// Whether the clone's file, by its path's components from the clone's root, is one the coordinating session keeps.
@@ -12,7 +12,7 @@ pub fn kept(parts: &[&str]) -> bool {
     matches!(
         parts,
         ["specs", _, "tasks.md" | "request.md"]
-            | ["specs", "449-rust-codebase", "port-talk-gm-goal.md"]
+            | ["dev", "process", "reviewer-notes.md"]
             | ["dev", "review-ledger.md"]
     )
 }
@@ -32,7 +32,7 @@ mod tests {
         for rel in [
             "specs/462-x/tasks.md",
             "specs/346-y/request.md",
-            "specs/449-rust-codebase/port-talk-gm-goal.md",
+            "dev/process/reviewer-notes.md",
             "dev/review-ledger.md",
         ] {
             assert!(kept_path(rel), "{rel}");
@@ -42,11 +42,19 @@ mod tests {
             "specs/346-y/plan.md",
             "specs/462-x/contracts/tasks.md",
             "specs/450-x/port-talk-gm-goal.md",
+            "dev/process/other.md",
+            "dev/reviewer-notes.md",
             "tasks.md",
             "dev/audits/review-ledger.md",
             "rust/lib.rs",
         ] {
             assert!(!kept_path(rel), "{rel}");
         }
+        // the notes' old home (479 T01) holds a pointer now, no longer the session's to write
+        assert!(!super::kept(&[
+            "specs",
+            "449-rust-codebase",
+            "port-talk-gm-goal.md"
+        ]));
     }
 }
