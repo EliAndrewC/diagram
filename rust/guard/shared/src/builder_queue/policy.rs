@@ -59,6 +59,8 @@ use crate::builder_pool::Tree;
 
 // GUARD_EDIT_OK: feature 464 T37 - work whose hand-in is already on origin/main is passed over and named owed its tick
 pub mod on_main;
+// GUARD_EDIT_OK: feature 477 T27 - a hand-in message's Completes:/Leaves open: reading, which on_main and the lane share
+pub mod completes;
 // GUARD_EDIT_OK: feature 461 T220 - the benefit field performance work ranks by
 pub mod benefit;
 // GUARD_EDIT_OK: feature 461 T248 - a bugfix line read for a stopped lane, runner or landing

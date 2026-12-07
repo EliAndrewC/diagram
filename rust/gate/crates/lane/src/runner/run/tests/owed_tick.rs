@@ -177,3 +177,20 @@ fn an_owed_task_staging_already_ticks_is_left_to_the_snapshot() {
     assert!(owed_ticks(&w).is_empty(), "{:?}", owed_ticks(&w));
     assert!(super::landed::main_boxes(&w).contains("- [ ] T05 five"));
 }
+
+/// 477 T27: a measurement's hand-in main holds that leaves its task open (`Leaves open:`) and names a task built inside it on no
+/// `Completes:` line ticks neither, and says nothing owed: the step reads the one reading `make builder-next` reads
+/// (`l7r_shared::builder_queue::policy::completes`), which lists neither owed its tick.
+#[test]
+fn a_measurement_s_left_open_task_main_holds_is_not_ticked() {
+    let w = world("lane-owed-tick-left-open");
+    let message =
+        "461 T01: read\n\nLeaves open: T01 -> T03\nBuilt here: T02 - its trace\n\nDecisions: none";
+    let one = w.hand_in_saying("461", "T01", ("a.txt", "a\n"), message);
+    git(&w.clone, &["push", "-q", "origin", &format!("{one}:main")]);
+    assert_eq!(step(&lane_of(&w)), Ok(false));
+    let boxes = super::landed::main_boxes(&w);
+    assert!(boxes.contains("- [ ] T01 one"), "{boxes}");
+    assert!(boxes.contains("- [ ] T02 two"), "{boxes}");
+    assert!(owed_ticks(&w).is_empty(), "{:?}", owed_ticks(&w));
+}

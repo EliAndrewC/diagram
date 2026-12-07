@@ -12,8 +12,8 @@
 //!
 //! THE RULE, at each step after [`super::other_route::at_step`]: each owed task ([`on_main::At::Main`]) whose box `origin/main`
 //! holds open (a box main lacks waits, nothing said: the batch carrying it lands it, and the next step ticks it - never a tick on
-//! `develop`, whose carry under `staging` is what refused 476 T92's at check-1458), that its hand-in's message completes
-//! ([`direct::completed`], 461 T247), that `staging` does not already tick under the staged setting (465 T18: the snapshot carries
+//! `develop`, whose carry under `staging` is what refused 476 T92's at check-1458), that its hand-in's message completes (461
+//! T247 - the list's own reading since 477 T27, `policy::completes`, so no filter of its own here), that `staging` does not already tick under the staged setting (465 T18: the snapshot carries
 //! that tick), and that 461 T235's tick did not just ask (a step's hand-in main holds, by its own task: said there already). Each is
 //! ticked in the lane's tree at `origin/main` by the landing's tick, no gate, ONE commit a task pushed to main
 //! ([`direct::tick_held_by`], a lost race made again), its NOTE the reason `make builder-next` prints ([`on_main::Owed::why`]). A
@@ -71,7 +71,6 @@ fn due(
         .into_iter()
         .filter(|o| o.at == At::Main)
         .filter(|o| !asked.contains(&(o.commit.clone(), o.key.clone(), o.task.clone())))
-        .filter(|o| !direct::completed(dir, &hand_in(o)).tasks.is_empty())
         .filter(|o| {
             staging.is_none_or(|s| !tasks::archived(&tasks::all_text_at(dir, s, &o.key), &o.task))
         })

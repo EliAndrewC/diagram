@@ -38,23 +38,16 @@ fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
     assert!(said.contains("accounts for no task of T83"), "{said}");
 }
 
-/// 461 T247 on 22a0b96ac6's message: T202 on both lines, T198 left open - neither ticked; a fix's message ticks every task.
+/// The landing's `ticked` is the shared reading (477 T27; its cases in `l7r_shared`'s `policy/completes/tests.rs`).
 #[test]
-fn a_hand_in_ticks_what_its_message_completes_and_leaves_none_open() {
-    use super::ticked;
-    let both = tasks(&["T198", "T202"]);
-    let said = "461 T198,T202: no window\n\nCompletes: neither task's rerun; T202's r34 trace is done (T114 fixed it).\nLeaves open: T198 and T202's reruns - filed as 461 T242.\n\nDecisions:\n- one";
-    assert!(ticked(&both, said).is_empty());
+fn the_landing_ticks_by_the_shared_reading() {
+    let both = tasks(&["T92", "T148"]);
+    let said = "s\n\nCompletes: T92\nLeaves open: T148 -> T206";
     assert_eq!(
-        ticked(&both, "461 T198,T202: fixed\n\nDecisions: none"),
-        both
+        super::ticked(&both, said),
+        l7r_shared::builder_queue::policy::completes::ticked(&both, said)
     );
-    let one = "s\n\nCompletes: 461:T198\nLeaves open: T202 -> T242";
-    assert_eq!(
-        ticked(&tasks(&["461:T198", "T202"]), one),
-        tasks(&["461:T198"])
-    );
-    assert_eq!(ticked(&both, "s\n\nCompletes: T202"), tasks(&["T202"]));
+    assert_eq!(super::ticked(&both, said), tasks(&["T92"]));
 }
 
 /// The hand-in's own reading: the open tasks from the feature's tasks.md in its tree.

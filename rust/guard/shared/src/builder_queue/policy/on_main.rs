@@ -23,6 +23,12 @@
 //! 462 T582, T588, T604, T608, T611 first, all handed in. A task whose last hand-in is not on [`MAIN`] but on [`STAGING`] or
 //! [`DEVELOP`] (by ancestry, less the ejected, as for main) is passed over too and listed apart, owed its landing, not its tick
 //! ([`At`]). Each branch's walk is asked only of the hand-ins the branches before it lack, so a log all on main walks once.
+//!
+//! ONLY WHAT THAT HAND-IN COMPLETES (477 T27): a task whose last hand-in's message does not complete it - a measurement's task on a
+//! `Leaves open:` line, or on no `Completes:` line where the message has one ([`super::completes::ticked`], 461 T247) - is owed
+//! nothing and offered as before: no landing ticks it, and the lane's owed tick (477 T24) reads it by the same function, so
+//! `make builder-next` no longer names it owed its tick with a `make tick` line the lane never makes.
+// GUARD_EDIT_OK: feature 477 T27 - builder-next's owed reading narrowed by the hand-in message's Completes:/Leaves open: lines
 // GUARD_EDIT_OK: feature 464 T37 - a new operation: the ranking passes over work whose hand-in is on origin/main
 // GUARD_EDIT_OK: feature 464 T80 - fixing the policy offering tasks already handed in onto staging or develop
 // GUARD_EDIT_OK: feature 468 T121 - prose quoting "closes ..." no longer reads as a task built inside a hand-in
@@ -134,7 +140,8 @@ pub fn inside(key: &str, message: &str) -> Vec<(String, String, String)> {
 }
 
 /// THE RULE, pure: of `hand_ins` in the log's order, each task's last ([`inside`] reading `messages` by commit), owed where its box
-/// is among `open` (each key's open ids, in `tasks.md`'s order) and `at` places its commit ([`At`]) - in `open`'s order.
+/// is among `open` (each key's open ids, in `tasks.md`'s order), `at` places its commit ([`At`]) and its message completes it
+/// ([`super::completes::ticked`], 477 T27) - in `open`'s order.
 #[must_use]
 pub fn owed(
     hand_ins: &[HandIn],
@@ -164,7 +171,9 @@ pub fn owed(
             let Some((commit, inside)) = last.get(&(key.clone(), id.clone())) else {
                 continue;
             };
-            if let Some(at) = at.get(commit) {
+            let text = messages.get(commit).map_or("", String::as_str);
+            let completed = !super::completes::ticked(std::slice::from_ref(id), text).is_empty();
+            if let Some(at) = at.get(commit).filter(|_| completed) {
                 out.push(Owed {
                     key: key.clone(),
                     task: id.clone(),

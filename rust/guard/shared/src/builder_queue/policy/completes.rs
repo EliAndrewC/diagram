@@ -1,0 +1,49 @@
+//! WHAT A HAND-IN'S MESSAGE COMPLETES (461 T247, moved here by 477 T27): the one reading of a commit message's `Completes:` and
+//! `Leaves open:` lines (464 T69's account of a measurement), shared by every reader that asks which of a hand-in's tasks are done -
+//! the landing's tick and the lane's (`l7r_gate_land`'s `hand_in_completed`, re-exported from here) and `make builder-next`'s owed
+//! tick ([`super::on_main::owed`]). Why one: the lane's owed tick (477 T24) read these lines and builder-next's did not, so a task a
+//! measurement left open was listed owed its tick with a `make tick` line the lane rightly never made.
+// GUARD_EDIT_OK: feature 477 T27 - the Completes:/Leaves open: reading moved here so builder-next and the lane share it
+
+/// The line naming what a hand-in completes (`Completes: T92`).
+pub const COMPLETES: &str = "Completes:";
+/// The line naming what it leaves open, and the task its rest was filed as (`Leaves open: T148 -> T206`).
+pub const LEAVES: &str = "Leaves open:";
+
+/// The task ids (`T<n>`, a `<feature>:` prefix dropped) of `text`, in order.
+#[must_use]
+pub fn ids(text: &str) -> Vec<String> {
+    text.split(|c: char| !(c.is_ascii_alphanumeric() || c == ':'))
+        .map(|w| w.rsplit(':').next().unwrap_or(w))
+        .filter(|w| w.len() > 1 && w.starts_with('T') && w[1..].chars().all(|c| c.is_ascii_digit()))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Those of `tasks` (each `T<n>` or `<feature>:T<n>`) a hand-in whose commit says `message` completes, in order (461 T247): every
+/// one where the message has neither line (a fix's hand-in: the done line's tasks, as before); else each a `Completes:` line names
+/// and no `Leaves open:` line does - a task on both (part done, its rest filed) stays open. Why: a tick made from a done line alone
+/// (the lane's of a hand-in main reached by another route, 461 T235, and the direct route's, T233) ticked 461 T198 and T202 from
+/// 22a0b96ac6's done line (336b688000), a measurement that completed neither; a tick follows the `Completes:` line.
+#[must_use]
+pub fn ticked(tasks: &[String], message: &str) -> Vec<String> {
+    let (mut done, mut left, mut said) = (Vec::new(), Vec::new(), false);
+    for line in message.lines().map(str::trim) {
+        if let Some(rest) = line.strip_prefix(COMPLETES) {
+            done.extend(ids(rest));
+            said = true;
+        } else if let Some(rest) = line.strip_prefix(LEAVES) {
+            left.extend(ids(rest));
+            said = true;
+        }
+    }
+    let bare = |t: &String| t.rsplit(':').next().unwrap_or(t).to_owned();
+    tasks
+        .iter()
+        .filter(|t| !said || (done.contains(&bare(t)) && !left.contains(&bare(t))))
+        .cloned()
+        .collect()
+}
+
+#[cfg(test)]
+mod tests;

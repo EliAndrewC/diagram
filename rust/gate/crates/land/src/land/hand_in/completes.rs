@@ -13,43 +13,9 @@
 //! `Completes:` is the tier review's to judge (it reads the record), never this check's.
 
 use super::Asked;
-
-const COMPLETES: &str = "Completes:";
-const LEAVES: &str = "Leaves open:";
-
-/// The task ids (`T<n>`, a `<feature>:` prefix dropped) of `text`, in order.
-fn ids(text: &str) -> Vec<String> {
-    text.split(|c: char| !(c.is_ascii_alphanumeric() || c == ':'))
-        .map(|w| w.rsplit(':').next().unwrap_or(w))
-        .filter(|w| w.len() > 1 && w.starts_with('T') && w[1..].chars().all(|c| c.is_ascii_digit()))
-        .map(str::to_owned)
-        .collect()
-}
-
-/// Those of `tasks` (each `T<n>` or `<feature>:T<n>`) a hand-in whose commit says `message` completes, in order (461 T247): every
-/// one where the message has neither line (a fix's hand-in: the done line's tasks, as before); else each a `Completes:` line names
-/// and no `Leaves open:` line does - a task on both (part done, its rest filed) stays open. Why: a tick made from a done line alone
-/// (the lane's of a hand-in main reached by another route, 461 T235, and the direct route's, T233) ticked 461 T198 and T202 from
-/// 22a0b96ac6's done line (336b688000), a measurement that completed neither; a tick follows the `Completes:` line.
-#[must_use]
-pub fn ticked(tasks: &[String], message: &str) -> Vec<String> {
-    let (mut done, mut left, mut said) = (Vec::new(), Vec::new(), false);
-    for line in message.lines().map(str::trim) {
-        if let Some(rest) = line.strip_prefix(COMPLETES) {
-            done.extend(ids(rest));
-            said = true;
-        } else if let Some(rest) = line.strip_prefix(LEAVES) {
-            left.extend(ids(rest));
-            said = true;
-        }
-    }
-    let bare = |t: &String| t.rsplit(':').next().unwrap_or(t).to_owned();
-    tasks
-        .iter()
-        .filter(|t| !said || (done.contains(&bare(t)) && !left.contains(&bare(t))))
-        .cloned()
-        .collect()
-}
+// the one reading of the two lines (477 T27): `make builder-next`'s owed tick reads it too, so the two never disagree
+pub use l7r_shared::builder_queue::policy::completes::ticked;
+use l7r_shared::builder_queue::policy::completes::{ids, COMPLETES, LEAVES};
 
 /// Why a measurement's `message` does not account for each of `tasks`, `open` saying whether a task id is open in the feature's
 /// tasks.md; none where every task is accounted for, or for any other kind.

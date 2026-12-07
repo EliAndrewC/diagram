@@ -427,3 +427,43 @@ fn the_one_reader_reads_the_pool_s_log_itself_as_the_ranking_does() {
     );
     assert_eq!(named, ["462 T594"]);
 }
+
+/// 477 T27: a measurement's hand-in on main completes only what its `Completes:` line names and no `Leaves open:` line does (461
+/// T247) - the reading the lane's owed tick takes (477 T24), so `make builder-next` names no left-open task owed its tick, where it
+/// named both and printed a `make tick` the lane rightly never made. A task built inside it is read the same way; a fix's message
+/// (neither line) completes every task.
+#[test]
+fn a_measurement_s_left_open_task_on_main_is_not_owed_its_tick() {
+    use super::super::on_main::{owed, At};
+    use crate::lane_log::HandIn;
+    let h = |tasks: &[&str], commit: &str| HandIn {
+        feature: "461".into(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        commit: commit.into(),
+        at: String::new(),
+        repair_of: None,
+        build_half: false,
+    };
+    let hand_ins = [h(&["T92", "T148"], "m1"), h(&["T30"], "f1")];
+    let ids = |t: &[&str]| t.iter().map(|t| (*t).to_owned()).collect::<Vec<_>>();
+    let open: BTreeMap<String, Vec<String>> = [(
+        "461".to_owned(),
+        ids(&["T92", "T148", "T150", "T30", "T31"]),
+    )]
+    .into();
+    let messages: BTreeMap<String, String> = [
+        (
+            "m1".to_owned(),
+            "461 T92,T148: read\n\nCompletes: T92\nLeaves open: T148 (ARISEN) -> T206\nBuilt here: T150\n".to_owned(),
+        ),
+        ("f1".to_owned(), "461 T30: fixed\n\nBuilt here: T31\n".to_owned()),
+    ]
+    .into();
+    let at: BTreeMap<String, At> =
+        [("m1".to_owned(), At::Main), ("f1".to_owned(), At::Main)].into();
+    let named: Vec<String> = owed(&hand_ins, &open, &messages, &at)
+        .iter()
+        .map(|o| format!("{} {}", o.task, o.commit))
+        .collect();
+    assert_eq!(named, ["T92 m1", "T30 f1", "T31 f1"]);
+}
