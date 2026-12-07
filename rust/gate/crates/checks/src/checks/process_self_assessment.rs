@@ -15,6 +15,8 @@
 
 use super::Outcome;
 
+pub mod run;
+
 pub(super) const USAGE_LOG_TOOL: &str = "check-process-self-assessment";
 /// The open question every checklist ends in (FR-024): a heading of its own, after every item.
 pub const QUESTION: &str = "What is wrong that no item covers?";
@@ -222,6 +224,12 @@ pub fn reply(text: &str) -> Reply {
 
 /// `check process-self-assessment <file>`.
 pub(super) fn cli(args: &[String]) -> Outcome {
+    if args
+        .first()
+        .is_some_and(|a| ["--start", "--bundle", "--close"].contains(&a.as_str()))
+    {
+        return run::cli(args);
+    }
     let [file] = args else {
         return Outcome::usage(
             "usage: l7r-gate check process-self-assessment <a filled self-assessment.md>\n",
