@@ -11,6 +11,10 @@
     {
       "kind": "tool",
       "what": "scripts/sync-with-main.sh refuses at push time a landing holding the active open task"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/speckit.rs cites it"
     }
   ],
   "self_assessment": {

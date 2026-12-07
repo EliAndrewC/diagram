@@ -1,3 +1,5 @@
+//! PROCESS: STALE_TERMS_SEARCHED
+//!
 //! After a value changed in a feature directory, where does the OLD value still stand? (feature 253; feature 449 T79, from `stale_terms.py`.)
 //!
 //! Later `spec-fidelity` rounds were about 61% of what spec review cost, and in features 251 and 252 most of what they found was text the session had left stale.

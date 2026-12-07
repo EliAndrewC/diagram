@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PROCESS: LANDING_TAKES_FINISHED_WORK, UNLANDED_WORK_BACKED_UP
+# PROCESS: LANDING_TAKES_FINISHED_WORK, UNLANDED_WORK_BACKED_UP, SYNC_IN_LOCK_BOUNDED
 # sync-with-main.sh - keep a session clone and main in sync: pull main's tip into the clone
 # (sync-in), push the clone's committed work back (push), and refresh main's diagram renders
 # (render-sync). Encodes the stop-work procedure from CLAUDE.md as a script. (Renamed from its original name,

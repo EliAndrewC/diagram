@@ -1,3 +1,5 @@
+//! PROCESS: FEATURE_CLOSES_WITH_REPORT
+//!
 //! No route closes a feature without its report and its carried measurements (feature 375, FR-009, FR-014; plan D13), ported from
 //! `scripts/gates/close_check.py` by feature 449 T127 (phase 3 by FR-001, filed by T91's plan review).
 //!

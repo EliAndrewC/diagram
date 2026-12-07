@@ -1,3 +1,5 @@
+//! PROCESS: LANDING_ONLY_IN_LANE
+//!
 //! THE ONE ROUTE TO LAND (feature 461 T29, plan D11 phase 4; FR-001, FR-003): `make land` runs only in the landing lane's tree - the
 //! tree the pool's registry holds under the reserved holder `lane` (`builder_pool::LANE`, 461 T13), matched by its canonical path - so
 //! no gate runs in the coordinator's clone (FR-001, by where gates run: plan D10) and every landing is the lane's (FR-003). Anywhere

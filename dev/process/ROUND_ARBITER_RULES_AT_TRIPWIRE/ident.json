@@ -1,7 +1,27 @@
 {
   "label": "CONVENTION",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/src/guards/pair_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/pair_hooks.rs cites it"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land/src/land/cheap.rs cites it"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/record/src/record/apply_edits.rs cites it"
+    }
+  ],
+  "self_assessment": {
+    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
+  }
 }

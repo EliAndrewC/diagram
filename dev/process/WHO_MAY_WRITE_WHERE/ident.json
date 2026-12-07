@@ -15,6 +15,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/src/guards/builder_pool_hooks.rs refuses a builder tree made, moved or removed outside the pool's commands"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/coordinator_hooks.rs cites it"
     }
   ],
   "self_assessment": {

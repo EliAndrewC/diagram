@@ -1,3 +1,5 @@
+//! PROCESS: GATE_PREFLIGHT_FIRST
+//!
 //! The gate's first phase and its tree check (feature 375, FR-004, plan D14; feature 449 T071, from `preflight.py`, `ask:449-T071-scope`).
 //!
 //! Measured from 372's wave 106 (2026-10-10): its gate went red about six times, every cause one a cheap check finds - a file edited mid-gate,
