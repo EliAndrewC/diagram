@@ -287,6 +287,23 @@ compared with that setting's literal, and a difference is refused. Where the ini
 `<file>:<NAME>#<n>`, the n-th in reading order, 1 on, and an `at` without it is refused. An `at` that names no setting (a function,
 a JSON knob) is not compared.
 
+## Process claims: is the citing code still what the decision says? (plan D14, feature 479 T15)
+
+A citation is also a PROCESS CLAIM of the unit it sits in - a Rust item (with the comments above it), a Markdown section, or a
+script's run of non-blank lines - and runs through the research claims' machinery with `KIND=process`. A claim is owed a check
+when it is new, when its unit's text moved, or when its ident's `ident.json` or `decision.md` moved since its last verdict:
+
+- `make claims-owed KIND=process` lists what is owed and why. Where only a `decision.md`'s blocks changed, the claims citing it
+  owe a TRIAGE first: `make claims-triage KIND=process` writes one bundle of the changed blocks for the `claims-triage` agent, and
+  `make claims-triaged KIND=process BUNDLE= REPLY=` sends the claims it names to a full check and clears the rest.
+- `make claims-bundle KIND=process OWED=1` (or `UNITS="<key>,<key>"`) writes the bundle the `process-drift` agent judges: each
+  unit's source and claims, and each cited ident's `decision.md` and `ident.json`. `make claims-checked KIND=process BUNDLE=
+  REPLY=` records its verdicts - `IN-STEP`, `DRIFTED` (with its fix and effect), `MISLABELED` or `CANNOT-TELL`; a
+  `NEEDS-RESEARCH` or `UNCLAIMED` line is refused.
+- The rows live in `dev/process/claims-index.json`, the decision blocks they were judged at in `dev/process/claims-blocks.json`;
+  the research index is never touched. Findings are report-only: `make claims-report KIND=process` lists them and what is owed,
+  and no landing waits on them.
+
 ## Where the idents come from
 
 `dev/process/` holds no ident directory until feature 479 T12 writes the three meta-idents. Test idents live in the checker's

@@ -16,12 +16,14 @@ covers: .claude/agents/modal-research.md
 covers: .claude/agents/modal-triage.md
 covers: .claude/agents/claims-triage.md
 covers: .claude/agents/impl-drift.md
+covers: .claude/agents/process-drift.md
 covers: standing orders of .claude/agents/modal-depiction.md: the bundle's MANIFEST read once with its inlined files and glyph.png; the earlier rounds read first; three verdicts on every dispatch (COVERAGE, TRUTH, LINKS); a counts line, then three sections; an EDIT block a rewording finding, an absence quoted verbatim; an unanswerable ask filed in the fixed row form
 covers: standing orders of .claude/agents/modal-form.md: the bundle's MANIFEST read once with the guidelines; the earlier rounds read first; every form rule judged (M1-M13 and M16-M20, or P1-P4 and P8); each barred phrase and the word count of the prepass ruled; each labeled drawing item ruled; an EDIT block a FIX
 covers: standing orders of .claude/agents/modal-research.md: the bundle's MANIFEST read once; record/ grepped, never read whole; the earlier rounds read first; three verdicts (ACCURACY, REFERENCES, GAPS); every About statement and guess checked against its entry; each ranked GAPS candidate grepped; an EDIT block or EDIT: none a finding
 covers: standing orders of .claude/agents/modal-triage.md: the bundle alone read; rules (A)-(D) applied a pop-up and a page at a time, naming any it is unsure of; a reply of TOUCHES lines or NONE only, recorded by make modal-triaged
 covers: standing orders of .claude/agents/claims-triage.md: the bundle alone read; each claim weighed against every changed, new or removed block or code hunk, naming any it is unsure of; a reply of TOUCHES lines or NONE only, recorded by make claims-triaged
 covers: standing orders of .claude/agents/impl-drift.md: the claims bundle and each cited question file read once; one VERDICT line for every claim key; each DRIFTED names fix: claim or fix: code and an effect; each filed departure re-judged in three steps; the UNCLAIMED decisions listed a unit; reads batched in one message; recorded by make claims-checked
+covers: standing orders of .claude/agents/process-drift.md: the process claims bundle and each cited ident's decision.md and ident.json read once; one VERDICT line for every claim key, IN-STEP, DRIFTED, MISLABELED or CANNOT-TELL; each DRIFTED names fix: claim or fix: code and its effect; recorded by make claims-checked KIND=process (479 T15, impl-drift's shape)
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. The claims switch is at `report` (feature 445): a finding is listed, not refused. The triage agents came of the cost of sending every claim on (feature 430 T06, D6; TRIAGE_SKIP_MAX).

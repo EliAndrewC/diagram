@@ -32,6 +32,7 @@ mod labels;
 mod landing;
 mod pager;
 mod ports;
+pub mod process;
 mod reads;
 mod reply;
 mod report;
@@ -157,8 +158,9 @@ fn usage(what: &str, why: &str) -> Reply {
 fn specs(cmd: &str) -> Option<(Vec<Spec>, &'static [&'static str])> {
     let v = Spec::value;
     Some(match cmd {
-        "owed" | "triage-owed" | "backfill" | "backfill-sections" | "rekey" | "refingerprint"
-        | "gate" | "known" => (Vec::new(), &[]),
+        "owed" => (vec![v("--kind")], &[]),
+        "triage-owed" | "backfill" | "backfill-sections" | "rekey" | "refingerprint" | "gate"
+        | "known" => (Vec::new(), &[]),
         "bundle" => (
             vec![
                 Spec::flag("--owed"),
@@ -169,17 +171,21 @@ fn specs(cmd: &str) -> Option<(Vec<Spec>, &'static [&'static str])> {
                 v("--with"),
                 v("--pages"),
                 v("--feature"),
+                v("--kind"),
             ],
             &[],
         ),
         "record" => (
-            vec![v("--bundle"), v("--reply"), v("--feature")],
+            vec![v("--bundle"), v("--reply"), v("--feature"), v("--kind")],
             &["--bundle", "--reply"],
         ),
-        "triaged" => (vec![v("--bundle"), v("--reply")], &["--bundle", "--reply"]),
-        "triage" => (vec![v("--out")], &[]),
+        "triaged" => (
+            vec![v("--bundle"), v("--reply"), v("--kind")],
+            &["--bundle", "--reply"],
+        ),
+        "triage" => (vec![v("--out"), v("--kind")], &[]),
         "triage-replay" => (vec![v("--out")], &["--out"]),
-        "report" => (vec![Spec::flag("--all")], &[]),
+        "report" => (vec![Spec::flag("--all"), v("--kind")], &[]),
         "carry" => (
             vec![v("--feature"), v("--task"), v("--keys"), v("--ruling")],
             &["--feature"],
@@ -324,9 +330,20 @@ pub fn cli(args: &[String]) -> Reply {
             ),
         );
     }
+    // `--kind process`: the process claims, through the same verbs (feature 479 T15, plan D14)
+    let kind = match process::asked(&parsed) {
+        Ok(kind) => kind,
+        Err(why) => return usage(&format!("l7r-gate claims {cmd}"), &why),
+    };
     let root = toplevel(&root);
     let mut out = commands::Out::default();
-    let ran = |out: &mut commands::Out| commands::run(cmd, &parsed, &root, out);
+    let ran = |out: &mut commands::Out| {
+        if kind {
+            process::run(cmd, &parsed, &root, out)
+        } else {
+            commands::run(cmd, &parsed, &root, out)
+        }
+    };
     let ran = match base {
         Some(base) => l7r_gate_core::delta_base::with(&base, || ran(&mut out)),
         None => ran(&mut out),

@@ -1,0 +1,443 @@
+//! The process claims end to end on a scratch repository (feature 479 T15): each verb through `l7r-gate claims ... --kind process`,
+//! the plan's fixtures - a new citation owed; a changed `decision.md` owing its citers a triage, a TOUCHES owing a full check and the
+//! rest cleared; a judging bundle holding the ident's files and no question file; a `NEEDS-RESEARCH` reply refused; the research index
+//! unchanged by a process round.
+
+use std::path::Path;
+
+use crate::claims::tests::{claims, fixture_with};
+use crate::record::testkit::put;
+
+/// The marker, written in two parts so this file holds no citation of its own.
+const P: &str = concat!("PROC", "ESS:");
+const RESEARCH_INDEX: &str = "{\"x\": {\"verdict\": \"IN-STEP\"}}\n";
+const DECISION: &str = "# Slow rule\n\nBuilders wait four minutes.\n\nThe wait is measured.\n";
+
+fn rule_rs() -> String {
+    format!("//! The rule.\n\n/// The wait.\n// {P} SLOW_RULE\npub const WAIT: u32 = 4;\n\n// {P} SLOW_RULE\npub fn waits() -> u32 {{\n    WAIT\n}}\n\npub fn other() {{}}\n")
+}
+
+/// `part` in `text`, the text shown where it is not.
+fn has(text: &str, part: &str) {
+    assert!(text.contains(part), "{part}: {text}");
+}
+
+fn world(tag: &str) -> l7r_shared::tempdir::TempDir {
+    fixture_with(tag, &|root: &Path| {
+        put(root, "rust/gate/src/rule.rs", &rule_rs());
+        put(root, "dev/process/SLOW_RULE/decision.md", DECISION);
+        put(
+            root,
+            "dev/process/SLOW_RULE/ident.json",
+            "{\"label\": \"MEASURED\"}\n",
+        );
+        put(root, "dev/claims-index.json", RESEARCH_INDEX);
+    })
+}
+
+fn run(root: &Path, args: &[&str]) -> (i32, String) {
+    let mut all = args.to_vec();
+    all.extend(["--kind", "process"]);
+    let got = claims(root, &all);
+    (got.code, format!("{}{}", got.stdout, got.stderr))
+}
+
+const WAIT: &str = "rust/gate/src/rule.rs::WAIT#SLOW_RULE";
+const WAITS: &str = "rust/gate/src/rule.rs::waits#SLOW_RULE";
+
+/// Every owed claim judged through a bundle and `reply`: (code, said).
+fn judge(root: &Path, reply: &str) -> (i32, String) {
+    let out = root.join("b-judge");
+    let (code, said) = run(root, &["bundle", "--owed", "--out", &out.to_string_lossy()]);
+    assert_eq!(code, 0, "{said}");
+    put(root, "reply.txt", reply);
+    run(
+        root,
+        &[
+            "record",
+            "--bundle",
+            &out.to_string_lossy(),
+            "--reply",
+            &root.join("reply.txt").to_string_lossy(),
+        ],
+    )
+}
+
+fn in_step(root: &Path) {
+    let (code, said) = judge(root, &format!("VERDICT {WAIT} IN-STEP - four minutes, as decided\nVERDICT {WAITS} IN-STEP - reads it\n"));
+    assert_eq!(code, 0, "{said}");
+}
+
+#[test]
+fn a_new_citation_is_owed_and_a_round_trip_records_it_beside_the_research_index() {
+    let root = world("process-round");
+    let (code, said) = run(&root, &["owed"]);
+    assert_eq!(code, 0);
+    assert!(said.contains(&format!("new              {WAIT}")), "{said}");
+    assert!(said.contains("2 claim(s) owe process-drift"), "{said}");
+    let out = root.join("b1");
+    let (code, said) = run(
+        &root,
+        &["bundle", "--owed", "--out", &out.to_string_lossy()],
+    );
+    assert_eq!(code, 0, "{said}");
+    let manifest = std::fs::read_to_string(out.join("MANIFEST.md")).unwrap();
+    has(&manifest, "pub const WAIT: u32 = 4;");
+    has(&manifest, "SLOW_RULE (idents/SLOW_RULE/)");
+    assert_eq!(
+        std::fs::read_to_string(out.join("idents/SLOW_RULE/decision.md")).unwrap(),
+        DECISION
+    );
+    assert!(out.join("idents/SLOW_RULE/ident.json").is_file());
+    assert!(!out.join("questions").exists());
+    put(&root, "reply.txt", &format!("VERDICT {WAIT} IN-STEP - four minutes\nVERDICT {WAITS} DRIFTED - waits forever; fix: code, effect: none\n"));
+    let (code, said) = run(
+        &root,
+        &[
+            "record",
+            "--bundle",
+            &out.to_string_lossy(),
+            "--reply",
+            &root.join("reply.txt").to_string_lossy(),
+        ],
+    );
+    assert_eq!(code, 0, "{said}");
+    let index: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join(super::INDEX)).unwrap()).unwrap();
+    assert_eq!(index[WAIT]["verdict"], "IN-STEP");
+    assert_eq!(index[WAITS]["verdict"], "DRIFTED");
+    assert_eq!(
+        std::fs::read_to_string(root.join("dev/claims-index.json")).unwrap(),
+        RESEARCH_INDEX
+    );
+    assert!(std::fs::read_to_string(root.join(super::BLOCKS))
+        .unwrap()
+        .contains("Builders wait four minutes."));
+    assert!(run(&root, &["owed"]).1.contains("no process claim is owed"));
+    let (code, said) = run(&root, &["report"]);
+    assert_eq!(code, 0);
+    has(&said, "DRIFTED 1, IN-STEP 1");
+    has(&said, &format!("DRIFTED {WAITS} - waits forever"));
+}
+
+#[test]
+fn a_changed_decision_owes_a_triage_whose_touches_owe_a_full_check_and_the_rest_are_cleared() {
+    let root = world("process-triage");
+    in_step(&root);
+    put(
+        &root,
+        "dev/process/SLOW_RULE/decision.md",
+        "# Slow rule\n\nBuilders wait five minutes.\n\nThe wait is measured.\n",
+    );
+    let said = run(&root, &["owed"]).1;
+    has(&said, &format!("triage           {WAIT}"));
+    has(&said, "2 claim(s) owe only a TRIAGE");
+    let (code, said) = run(
+        &root,
+        &[
+            "bundle",
+            "--owed",
+            "--out",
+            &root.join("b0").to_string_lossy(),
+        ],
+    );
+    assert_eq!(code, 0);
+    assert!(said.contains("no process claim to bundle"), "{said}");
+    let out = root.join("t1");
+    let (code, said) = run(&root, &["triage", "--out", &out.to_string_lossy()]);
+    assert_eq!(code, 0, "{said}");
+    let manifest = std::fs::read_to_string(out.join("MANIFEST.md")).unwrap();
+    let removed = manifest
+        .find("### Removed blocks\n\n- Builders wait four minutes.")
+        .unwrap_or_default();
+    let added = manifest
+        .find("### New or changed blocks\n\n- Builders wait five minutes.")
+        .unwrap_or_default();
+    assert!(removed > 0 && added > removed, "{manifest}");
+    assert!(!manifest.contains("- The wait is measured."), "{manifest}");
+    has(&manifest, &format!("KEY `{WAIT}`"));
+    has(
+        &manifest,
+        "last verdict: IN-STEP - four minutes, as decided",
+    );
+    let reply = root.join("tr.txt");
+    put(&root, "tr.txt", "- TOUCHES nothing\n");
+    let (code, said) = run(
+        &root,
+        &[
+            "triaged",
+            "--bundle",
+            &out.to_string_lossy(),
+            "--reply",
+            &reply.to_string_lossy(),
+        ],
+    );
+    assert_eq!(code, 1);
+    assert!(said.contains("refused, nothing recorded"), "{said}");
+    put(
+        &root,
+        "tr.txt",
+        &format!("TOUCHES {WAIT} - the wait's minutes\n"),
+    );
+    let (code, said) = run(
+        &root,
+        &[
+            "triaged",
+            "--bundle",
+            &out.to_string_lossy(),
+            "--reply",
+            &reply.to_string_lossy(),
+        ],
+    );
+    assert_eq!(code, 0, "{said}");
+    assert!(said.contains("1 named, 1 cleared"), "{said}");
+    let said = run(&root, &["owed"]).1;
+    has(&said, &format!("triage touched   {WAIT}"));
+    assert!(!said.contains(WAITS), "{said}");
+    assert!(run(&root, &["triage"])
+        .1
+        .contains("no process claim is owed a triage"));
+    assert_eq!(
+        std::fs::read_to_string(root.join("dev/claims-index.json")).unwrap(),
+        RESEARCH_INDEX
+    );
+}
+
+#[test]
+fn a_reply_outside_the_four_verdicts_is_refused_line_by_line() {
+    let root = world("process-refused");
+    let (code, said) = judge(
+        &root,
+        &format!("VERDICT {WAIT} NEEDS-RESEARCH - no page\nVERDICT {WAITS} DRIFTED - wrong\nVERDICT nowhere::x#A IN-STEP - fine\nVERDICT {WAITS} SO-SO - hm\nUNCLAIMED rust/gate/src/rule.rs::other - a wait\n"),
+    );
+    assert_eq!(code, 1);
+    for why in [
+        "NEEDS-RESEARCH is no process verdict",
+        "a DRIFTED note names no fix",
+        "not a claim of this bundle",
+        "no verdict it can read",
+        "UNCLAIMED is no process verdict",
+    ] {
+        assert!(said.contains(why), "{why}: {said}");
+    }
+    has(&said, &format!("no verdict for {WAIT} - still owed"));
+    assert!(run(&root, &["owed"])
+        .1
+        .contains(&format!("new              {WAIT}")));
+    put(&root, "empty.txt", "");
+    let (code, said) = run(
+        &root,
+        &[
+            "record",
+            "--bundle",
+            &root.join("b-judge").to_string_lossy(),
+            "--reply",
+            &root.join("empty.txt").to_string_lossy(),
+        ],
+    );
+    assert_eq!(code, 1);
+    assert!(said.contains("refused - no reply text"), "{said}");
+    let (code, _) = run(
+        &root,
+        &[
+            "triaged",
+            "--bundle",
+            &root.join("b-judge").to_string_lossy(),
+            "--reply",
+            &root.join("empty.txt").to_string_lossy(),
+        ],
+    );
+    assert_eq!(code, 1);
+}
+
+#[test]
+fn code_an_ident_json_or_an_unkept_block_moved_owes_a_full_check() {
+    let root = world("process-full");
+    in_step(&root);
+    put(
+        &root,
+        "rust/gate/src/rule.rs",
+        &rule_rs().replace("u32 = 4", "u32 = 5"),
+    );
+    put(
+        &root,
+        "dev/process/SLOW_RULE/ident.json",
+        "{\"label\": \"GUESS\"}\n",
+    );
+    let said = run(&root, &["owed"]).1;
+    has(&said, &format!("code changed     {WAIT}"));
+    has(&said, &format!("decision changed {WAITS}"));
+    put(
+        &root,
+        "dev/process/SLOW_RULE/ident.json",
+        "{\"label\": \"MEASURED\"}\n",
+    );
+    put(&root, super::BLOCKS, "{}\n");
+    put(&root, "dev/process/SLOW_RULE/decision.md", "# Slow rule\n");
+    assert!(run(&root, &["owed"])
+        .1
+        .contains(&format!("decision changed {WAITS}")));
+    let (code, said) = run(
+        &root,
+        &["bundle", "--units", &format!("{WAITS}, nowhere#X")],
+    );
+    assert_eq!(code, 1);
+    has(&said, "no such process claim(s): nowhere#X");
+    let (code, said) = run(&root, &["bundle", "--units", WAITS]);
+    assert_eq!(code, 0, "{said}");
+    let said = run(&root, &["report"]).1;
+    assert!(said.contains("owed (2):"), "{said}");
+}
+
+#[test]
+fn each_kind_of_file_cites_from_its_own_unit() {
+    let root = world("process-units");
+    let md = format!("# Doc\n\nAbove.\n\n## Waits\n\n<!-- {P} SLOW_RULE, GUESS -->\nWait.\n\n### Deeper\n\nStill waits.\n\n## Next\n\nOther.\n");
+    let sh = format!("#!/bin/sh\n\n# {P} NONE\nN=3\necho $N\n\necho done\n");
+    let rs = format!(
+        "//! {P} GUESS\n\n// {P} NONE\n// {P} NONE\npub fn f() {{}}\n\n// {P}\npub fn g() {{}}\n"
+    );
+    let md_head = format!("<!-- {P} NONE -->\n# Top\n");
+    let claims = |path: &str, text: &str| super::found::of_file(&root, path, text);
+    let doc = claims("docs/w.md", &md);
+    assert_eq!(doc[0].key, "docs/w.md::Waits#SLOW_RULE+GUESS");
+    assert!(doc[0].text.contains("Still waits.") && !doc[0].text.contains("Other."));
+    assert_eq!(doc[0].idents().count(), 1);
+    assert_eq!(doc[0].pages.len(), 1);
+    let script = claims("scripts/w.sh", &sh);
+    assert_eq!(
+        (
+            script[0].unit.as_str(),
+            script[0].first,
+            script[0].text.as_str()
+        ),
+        ("N=3", 3, &*format!("# {P} NONE\nN=3\necho $N"))
+    );
+    let rust = claims("rust/gate/src/w.rs", &rs);
+    let keys: Vec<&str> = rust.iter().map(|c| c.key.as_str()).collect();
+    assert_eq!(
+        keys,
+        [
+            "rust/gate/src/w.rs::(file)#GUESS",
+            "rust/gate/src/w.rs::f#NONE",
+            "rust/gate/src/w.rs::f#NONE@2"
+        ]
+    );
+    assert_eq!(claims("docs/top.md", &md_head)[0].unit, "(file)");
+    let lone = format!("# {P} NONE\n");
+    assert_eq!(
+        claims("scripts/lone.sh", &lone)[0].unit,
+        &*format!("# {P} NONE")
+    );
+    assert!(super::found::of_file(&root, "x.json", "").is_empty());
+}
+
+#[test]
+fn a_claim_citing_two_decisions_is_triaged_under_the_one_that_moved_alone() {
+    let root = world("process-two");
+    put(
+        &root,
+        "dev/process/FAST_RULE/decision.md",
+        "# Fast rule\n\nReaders go at once.\n",
+    );
+    put(&root, "dev/process/FAST_RULE/ident.json", "{}\n");
+    put(
+        &root,
+        "scripts/two.sh",
+        &format!("# {P} SLOW_RULE, FAST_RULE\nN=2\n"),
+    );
+    let two = "scripts/two.sh::N=2#SLOW_RULE+FAST_RULE";
+    let (code, said) = judge(&root, &format!("VERDICT {WAIT} IN-STEP - four\nVERDICT {WAITS} IN-STEP - reads it\nVERDICT {two} IN-STEP - both\n"));
+    assert_eq!(code, 0, "{said}");
+    put(
+        &root,
+        "dev/process/SLOW_RULE/decision.md",
+        "# Slow rule\n\nBuilders wait five minutes.\n\nThe wait is measured.\n",
+    );
+    has(&run(&root, &["owed"]).1, &format!("triage           {two}"));
+    let out = root.join("t2");
+    let (code, said) = run(&root, &["triage", "--out", &out.to_string_lossy()]);
+    assert_eq!(code, 0, "{said}");
+    let manifest = std::fs::read_to_string(out.join("MANIFEST.md")).unwrap();
+    has(&manifest, &format!("KEY `{two}`"));
+    has(&manifest, "## SLOW_RULE");
+    assert!(!manifest.contains("## FAST_RULE"), "{manifest}");
+}
+
+#[test]
+fn a_method_cites_from_itself_not_its_impl_and_a_placeholder_cites_nothing() {
+    let root = world("process-impl");
+    let rs = format!("pub struct S;\n\nimpl S {{\n    // {P} NONE\n    pub fn h() {{}}\n\n    pub fn k() {{}}\n}}\n");
+    let got = super::found::of_file(&root, "rust/gate/src/s.rs", &rs);
+    assert!(!got[0].text.contains("impl S"), "{}", got[0].text);
+    assert!(got[0].text.contains("pub fn h()") && !got[0].text.contains("pub fn k()"));
+    assert!(super::cite::of("docs/p.md", &format!("<!-- {P} <IDENT> -->\n")).is_empty());
+    let read = super::cite::read(&root);
+    assert_eq!(
+        read.iter().map(|c| c.path.as_str()).collect::<Vec<_>>(),
+        ["rust/gate/src/rule.rs", "rust/gate/src/rule.rs"]
+    );
+}
+
+#[test]
+fn a_judging_bundle_names_a_guess_beside_an_ident() {
+    let root = world("process-guess");
+    put(
+        &root,
+        "scripts/g.sh",
+        &format!("# {P} SLOW_RULE, GUESS\nN=2\n"),
+    );
+    let out = root.join("g2");
+    let (code, said) = run(
+        &root,
+        &[
+            "bundle",
+            "--units",
+            "scripts/g.sh::N=2#SLOW_RULE+GUESS",
+            "--out",
+            &out.to_string_lossy(),
+        ],
+    );
+    assert_eq!(code, 0, "{said}");
+    has(
+        &std::fs::read_to_string(out.join("MANIFEST.md")).unwrap(),
+        "cites SLOW_RULE (idents/SLOW_RULE/), GUESS;",
+    );
+}
+
+#[test]
+fn another_kind_is_refused() {
+    let root = world("process-kind");
+    let got = claims(&root, &["report", "--kind", "pages"]);
+    assert_eq!(got.code, 2);
+    assert!(
+        got.stderr.contains("invalid choice: 'pages'"),
+        "{}",
+        got.stderr
+    );
+    assert!(claims(&root, &["report", "--kind", "research"])
+        .stdout
+        .contains("claim"));
+}
+
+#[test]
+fn a_bundle_says_where_a_cited_ident_has_no_files_and_a_fresh_report_judges_none() {
+    let root = world("process-ghost");
+    put(&root, "scripts/ghost.sh", &format!("# {P} GHOST\nN=2\n"));
+    let said = run(&root, &["report"]).1;
+    has(
+        &said,
+        "3 process claim(s) in dev/process/claims-index.json; none judged",
+    );
+    has(&said, "owed (3):");
+    let out = root.join("g1");
+    let key = "scripts/ghost.sh::N=2#GHOST";
+    let (code, said) = run(
+        &root,
+        &["bundle", "--units", key, "--out", &out.to_string_lossy()],
+    );
+    assert_eq!(code, 0, "{said}");
+    let manifest = std::fs::read_to_string(out.join("MANIFEST.md")).unwrap();
+    has(&manifest, "No `decision.md` stands for GHOST.");
+    has(&manifest, "No `ident.json` stands for GHOST.");
+}
