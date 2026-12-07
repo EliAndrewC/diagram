@@ -193,6 +193,51 @@ fn a_pair_joined_onto_a_computed_root_is_unplaced() {
     );
 }
 
+/// 477 T55 (the tier review of lane-257, f327 on T51): make-only (fail-closed) reads a pair, or a tail, joined onto a root by that
+/// root's binding - a temporary directory the program makes (`tempfile.mkdtemp()`, `gettempdir()`, `with TemporaryDirectory() as d`,
+/// through `Path(..)` and names bound once) is scratch, and names nothing; the home (`Path.home()`), a parameter, a root computed
+/// from the repository, a name bound twice or shadowed by a parameter, and a temporary directory made in a `dir=` of its own are
+/// counted by name, as before.
+#[test]
+fn a_join_onto_a_temporary_directory_names_nothing_for_make_only() {
+    let settings = |p: &str| p.ends_with("/.claude/settings.json") || p.ends_with("/Makefile");
+    let closed = |body: &str| all_program_names(body, Some("/w"), true, false, &settings);
+    for body in [
+        "import tempfile\nd = tempfile.mkdtemp()\n(Path(d) / '.claude' / 'settings.json').write_text(s)",
+        "with tempfile.TemporaryDirectory(prefix='t-') as d:\n    p = Path(d) / '.claude' / 'settings.json'\n    p.write_text(s)",
+        "t = Path(tempfile.gettempdir())\nr = t\np = r / '.claude' / 'settings.json'\np.write_text(s)",
+        "from tempfile import mkdtemp\np = Path(mkdtemp()) / '.claude' / 'settings.json'\np.write_text(s)",
+        "d = tempfile.mkdtemp()\np = Path(d, '.claude') / 'settings.json'\np.write_text(s)",
+        "with open(x) as f, TemporaryDirectory() as d: (Path(d) / 'a' / 'Makefile').write_text(s)",
+        "d = tempfile.mkdtemp(); (pathlib.Path(d) / 'Makefile').write_text(s)",
+        "d = tempfile.mkdtemp()\np = Path(d, str(1), '.claude') / 'settings.json'\np.write_text(s)",
+    ] {
+        assert_eq!(closed(body), Vec::<String>::new(), "{body}");
+    }
+    for body in [
+        "home = Path.home()\np = home / '.claude' / 'settings.json'\np.write_text(s)",
+        "def install(home):\n    (home / '.claude' / 'settings.json').write_text(s)",
+        "ROOT = Path(__file__).resolve().parents[2]\n(ROOT / '.claude' / 'settings.json').write_text(s)",
+        "d = tempfile.mkdtemp()\nd = os.getcwd()\n(Path(d) / '.claude' / 'settings.json').write_text(s)",
+        "d = tempfile.mkdtemp()\ndef f(d):\n    (Path(d) / '.claude' / 'settings.json').write_text(s)",
+        "d = tempfile.mkdtemp(dir='.')\n(Path(d) / '.claude' / 'settings.json').write_text(s)",
+        "with tempfile.TemporaryFile() as d: (Path(d) / '.claude' / 'settings.json').write_text(s)",
+        "for d in [tempfile.mkdtemp()]: (Path(d) / '.claude' / 'settings.json').write_text(s)",
+        "d = tempfile.mkdtemp()\n(Path(d).parent / '.claude' / 'settings.json').write_text(s)",
+        "d = tempfile.mkdtemp()\n(Path(d)/x/ '.claude' / 'settings.json').write_text(s)",
+        "d = tempfile.mkdtemp()\n(Path(*d) / '.claude' / 'settings.json').write_text(s)",
+        "x = f(tempfile.mkdtemp(), '.claude') / 'settings.json'\nx.write_text(s)",
+        "a = tempfile.mkdtemp()\nb = a\nc = b\ne = c\n(Path(e) / '.claude' / 'settings.json').write_text(s)",
+        "d = tempfile.mkdtemp()\nopen(os.path.join('.claude', 'settings.json'), 'w')",
+        "d = tempfile.mkdtemp()\nx = [d, '.claude' / 'settings.json']",
+        "d = tempfile.mkdtemp()\nx = {} / '.claude' / 'settings.json'",
+        "d = tempfile.mkdtemp()\nx = d) / '.claude' / 'settings.json'",
+        "d = tempfile.mkdtemp('x')\n(Path(d) / '.claude' / 'settings.json').write_text(s)",
+    ] {
+        assert_eq!(closed(body), ["/w/.claude/settings.json"], "{body}");
+    }
+}
+
 /// Programs holding each shape the reader's patterns read, and their near misses, with Unicode whitespace where `\s` stands.
 const SHAPES: [&str; 10] = [
     "x.split('/'); '/'.join(p); a + '/' + b; p.join(\"read.sh\"); join('a'); join( 'a'\u{3000}, 'b'); 'a'/\"b\"; '' / 'b'; 'a' / ''; 'a b' / 'c'; join('a' 'b',",

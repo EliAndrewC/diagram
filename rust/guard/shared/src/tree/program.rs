@@ -38,9 +38,11 @@ use crate::regex::Lazy;
 use crate::shape::triple_quoted_spans;
 
 mod parse;
+mod root;
 mod uses;
 
 use parse::{closing, name, split, top_level, trimmed, word, Program};
+use root::scratch_rooted;
 use uses::{chain_read, only_read, tested};
 
 fn re(pattern: &str) -> Regex {
@@ -349,6 +351,7 @@ fn each(
             && !(placed && bound.iter().any(|(at, _)| *at == start))
             && wanted(&at)
             && !(placed && joined_on(&body, start - 1))
+            && !(!placed && scratch_rooted(&body, start - 1))
             && !text(quoted)
             && !(reads && only_read(&body, lit, &masked))
             && !found(at)
@@ -366,7 +369,8 @@ fn each(
         let quoted = c.get(6).map_or((0, 0), |m| (m.start() - 1, m.end() + 1));
         // a pair whose first literal is itself a tail on a computed base (`home / '.claude' / 'settings.json'`) lands under that
         // base, not where the shell stands: under `placed` it is unplaced, as a single tail is (477 T51); asked last, so a program
-        // whose pairs name no wanted file, or only read, builds no `TAIL_BEFORE`
+        // whose pairs name no wanted file, or only read, builds no `TAIL_BEFORE`; fail-closed it is read by its root's binding, and
+        // names nothing only on a temporary directory the program makes (`root`, 477 T55)
         let first = c.get(2).or_else(|| c.get(4)).map_or(1, |m| m.start());
         if path(a)
             && path(b)
@@ -374,6 +378,7 @@ fn each(
             && wanted(&at)
             && !(reads && chain_read(&body, &masked, quoted))
             && !(placed && joined_on(&body, first - 1))
+            && !(!placed && scratch_rooted(&body, first - 1))
             && !found(at)
         {
             return;

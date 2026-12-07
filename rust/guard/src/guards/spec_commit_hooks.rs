@@ -27,7 +27,8 @@ use crate::shared::tool::ask_git_private;
 /// The guard.
 pub const GUARD: Guard = Guard {
     name: "spec-commit-hooks",
-    events: &["PreToolUse"],
+    // 477 T54: a Bash call's end settles the records it made (`swept::settle`)
+    events: &["PreToolUse", "PostToolUse", "PostToolUseFailure"],
     matcher: "Bash|Edit|Write|NotebookEdit",
     decide,
 };
@@ -318,6 +319,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             },
             str::to_owned,
         );
+    if event.name != "PreToolUse" {
+        swept::settle(event, &base);
+        return Vec::new();
+    }
     // 477 T33: a writer agent's edit recorded, the main session's broad add or commit judged against the records; 477 T38: the
     // records spent first, a discarded edit's among them
     swept::spend_at(&base);

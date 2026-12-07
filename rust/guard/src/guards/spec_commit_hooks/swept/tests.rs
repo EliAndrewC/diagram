@@ -269,16 +269,29 @@ fn a_record_whose_write_has_not_landed_outlives_the_session_s_calls_until_its_gr
     let at = r.as_str();
     let file = format!("{at}/specs/479-b/spec.md");
     let ti = json!({"command": format!("sleep 5; echo changed > {file}")});
-    let got = call(
-        json!({"tool_name": "Bash", "tool_input": ti, "cwd": at, "agent_type": "spec-cycle", "agent_id": "s1"}),
-    );
+    let pre = json!({"tool_name": "Bash", "tool_input": ti, "cwd": at, "agent_type": "spec-cycle", "agent_id": "s1",
+        "tool_use_id": "tu1"});
+    let got = call(pre.clone());
     assert!(got.is_empty(), "{got:?}");
     assert!(main_runs("ls", at).is_empty());
     std::fs::write(&file, "changed\n").unwrap();
     let got = main_runs(&format!("git -C {at} add -A"), at);
     let ok = refused(&got, "  specs/479-b/spec.md  (spec-cycle");
     assert!(ok, "{got:?}");
-    // once seen landed, a discard spends it at the next call as before (477 T38)
+    // 477 T54: another call's end and one naming no call settle nothing; its own end lands it, and a second end finds it landed
+    let store = Path::new(at).join(".git/l7r-agent-edits.json");
+    for id in ["other", "", "tu1", "tu1"] {
+        let mut end = pre.clone();
+        end["tool_use_id"] = json!(id);
+        let e = Event {
+            name: "PostToolUse".to_owned(),
+            input: end,
+        };
+        assert!((GUARD.decide)(&e, &Session::from_input(&e.input)).is_empty());
+        let text = std::fs::read_to_string(&store).unwrap();
+        assert_eq!(text.contains("\"landed\":true"), id == "tu1", "{text}");
+    }
+    // once landed, a discard spends it at the next call as before (477 T38)
     git(at, &["checkout", "--", "specs/479-b/spec.md"]);
     assert!(main_runs("ls", at).is_empty());
     std::fs::write(&file, "the session's\n").unwrap();
@@ -325,4 +338,98 @@ fn spend_at_drops_a_spent_record_and_starts_no_git_where_none_is_stored() {
     super::spend_at(&format!("{at}/specs"));
     let left = std::fs::read_to_string(&store).unwrap();
     assert_eq!(left, "{}", "{left}");
+}
+
+/// A spec agent's Bash call `id` on `rel`: its `PreToolUse`, the write itself where `writes`, then its end (`ev`, the payload's
+/// `tool_response` given).
+fn agent_bash(at: &str, rel: &str, id: &str, writes: bool, ev: &str, response: Value) {
+    let file = format!("{at}/{rel}");
+    let input = json!({"tool_name": "Bash", "tool_input": {"command": format!("echo changed > {file}")}, "cwd": at,
+        "agent_type": "spec-cycle", "agent_id": "s1", "tool_use_id": id});
+    assert!(call(input.clone()).is_empty());
+    if writes {
+        std::fs::write(&file, "changed\n").unwrap();
+    }
+    let mut end = input;
+    end["tool_response"] = response;
+    let e = Event {
+        name: ev.to_owned(),
+        input: end,
+    };
+    assert!((GUARD.decide)(&e, &Session::from_input(&e.input)).is_empty());
+}
+
+#[test]
+fn a_bash_record_is_settled_when_its_own_call_ends() {
+    // 477 T54: the command names a path it never writes; it ends, and the session's own edit of the file is then its own
+    let r = repo("settle");
+    let at = r.as_str();
+    agent_bash(
+        at,
+        "specs/479-b/spec.md",
+        "tu1",
+        false,
+        "PostToolUse",
+        json!({}),
+    );
+    std::fs::write(Path::new(at).join("specs/479-b/spec.md"), "the session's\n").unwrap();
+    assert!(main_runs("ls", at).is_empty());
+    let got = main_runs(&format!("git -C {at} add -A"), at);
+    assert!(got.is_empty(), "{got:?}");
+    git(at, &["checkout", "--", "specs/479-b/spec.md"]);
+    // a command that writes, failing or not, lands as it ends: held, and a discard spends it at the next call (477 T38)
+    agent_bash(
+        at,
+        "specs/479-b/spec.md",
+        "tu2",
+        true,
+        "PostToolUseFailure",
+        json!({}),
+    );
+    let got = main_runs(&format!("git -C {at} add -A"), at);
+    let ok = refused(&got, "  specs/479-b/spec.md  (spec-cycle");
+    assert!(ok, "{got:?}");
+    git(at, &["checkout", "--", "specs/479-b/spec.md"]);
+    assert!(main_runs("ls", at).is_empty());
+    std::fs::write(Path::new(at).join("specs/479-b/spec.md"), "the session's\n").unwrap();
+    assert!(main_runs(&format!("git -C {at} add -A"), at).is_empty());
+    git(at, &["reset", "-q", "--hard"]);
+    // a call moved to the background ends later, unseen: its record waits out GRACE, held against the session's edit meanwhile
+    agent_bash(
+        at,
+        "specs/477-a/tasks.md",
+        "tu3",
+        false,
+        "PostToolUse",
+        json!({"backgroundTaskId": "b1"}),
+    );
+    std::fs::write(
+        Path::new(at).join("specs/477-a/tasks.md"),
+        "the session's\n",
+    )
+    .unwrap();
+    let got = main_runs(&format!("git -C {at} add -A"), at);
+    let ok = refused(&got, "  specs/477-a/tasks.md  (spec-cycle");
+    assert!(ok, "{got:?}");
+    // an end that names a file no record holds, or one outside any repository, another agent's end and an Edit's settle nothing
+    let store = Path::new(at).join(".git/l7r-agent-edits.json");
+    let before = std::fs::read_to_string(&store).unwrap();
+    let cmds = [
+        format!("echo x > {at}/specs/477-a/other.md"),
+        "echo x > /nonexistent-477-t54/f".to_owned(),
+    ];
+    for (agent, tool, cmd) in [
+        ("spec-cycle", "Bash", &cmds[0]),
+        ("spec-cycle", "Bash", &cmds[1]),
+        ("builder", "Bash", &cmds[0]),
+        ("spec-cycle", "Edit", &cmds[0]),
+    ] {
+        let e = Event {
+            name: "PostToolUse".to_owned(),
+            input: json!({"tool_name": tool, "tool_input": {"command": cmd}, "cwd": at, "agent_type": agent,
+                "agent_id": "s1", "tool_use_id": "tu3"}),
+        };
+        assert!((GUARD.decide)(&e, &Session::from_input(&e.input)).is_empty());
+    }
+    assert_eq!(std::fs::read_to_string(&store).unwrap(), before);
 }

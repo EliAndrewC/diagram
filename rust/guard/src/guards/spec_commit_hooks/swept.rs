@@ -161,16 +161,19 @@ fn work_blob(top: &Path, rel: &str) -> String {
 /// 477 T48: how long a record whose write has not landed (its file still matching `HEAD`) outlives the calls of the guard that
 /// would spend it. A spec agent's Bash command is recorded before it runs, so every guard call while it ran found the file
 /// matching `HEAD` and spent the fresh record (the 477 T38 rule), and the write then landed unrecorded, for the session's broad
-/// add to take (477 T33's failure). UNRESEARCHED knob: ten minutes, the longest timeout a foreground Bash call takes (600000 ms);
-/// a call the harness moves to the background may run past it, and a write that never lands (a path `tree::written` names that
-/// the command did not write) is held this long at most.
+/// add to take (477 T33's failure). 477 T54: since the call's own end settles its record ([`settle`]), this is the backstop alone,
+/// for a call whose end is never seen (run in, or moved to, the background: its one `PostToolUse` comes at the launch or the
+/// move). UNRESEARCHED knob: ten minutes, the longest timeout a foreground Bash call takes (600000 ms); a background call may run
+/// past it.
 pub(crate) const GRACE: Duration = Duration::from_secs(600);
 
 /// 477 T38: every record of `top`'s files that is spent dropped from the store - `HEAD` no longer holds its blob (a commit took
 /// the file), or the working file matches `HEAD` (the edit thrown away uncommitted, or undone). Run at every call of the guard,
-/// so a discard is seen before the session's own next change of the same file makes it differ again. 477 T48: a record whose
-/// write has not yet been seen landed (`landed` false: a Bash command's, its file matching `HEAD` when recorded) is not spent by a match
-/// inside its [`GRACE`]; the first call that finds its file differing marks it landed, and the T38 rule holds from then.
+/// so a discard is seen before the session's own next change of the same file makes it differ again. 477 T48, T54: a record
+/// whose call has not been seen to end (`landed` false: a Bash command's, its file matching `HEAD` when recorded) is left as it
+/// is inside its [`GRACE`] - its own call's end settles it ([`settle`]); past it, a match spends it and a difference lands it.
+/// (477 T54: until then the first call finding its file differing marked it landed, so the session's own edit of a file the
+/// command never wrote was held as the agent's until a commit took it.)
 fn spend(top: &Path, common: &Path) {
     let mut all = load(common);
     let prefix = format!("{}/", top.to_string_lossy());
@@ -187,7 +190,7 @@ fn spend(top: &Path, common: &Path) {
         let young = t - v["t"].as_f64().unwrap_or(0.0) < GRACE.as_secs_f64();
         if head != field(v, "blob") || (matches && !(waiting && young)) {
             spent.push(k.clone());
-        } else if waiting && !matches {
+        } else if waiting && !young && !matches {
             landed.push(k.clone());
         }
     }
@@ -237,8 +240,50 @@ pub(crate) fn record(event: &Event, base: &str) {
         let landed = event.tool() != "Bash" || work_blob(&top, &rel) != blob;
         all.insert(
             file.to_string_lossy().into_owned(),
-            json!({"agent": agent, "id": id, "t": t, "blob": blob, "landed": landed}),
+            json!({"agent": agent, "id": id, "call": field(&event.input, "tool_use_id"), "t": t, "blob": blob, "landed": landed}),
         );
+        save(&common, &all);
+    }
+}
+
+/// 477 T54: a writer agent's Bash call ended (its `PostToolUse` or `PostToolUseFailure`): each record that call made and still
+/// waiting is settled by its own end - dropped where its file still matches `HEAD` (the command did not write it), landed
+/// otherwise. A call run in or moved to the background (`backgroundTaskId` in its response) has not ended: its records wait out
+/// [`GRACE`]. Chosen over the agent's next call: parallel calls of one agent fire their pre-hooks together (477 T48).
+pub(crate) fn settle(event: &Event, base: &str) {
+    let call = field(&event.input, "tool_use_id");
+    let moved = event
+        .input
+        .pointer("/tool_response/backgroundTaskId")
+        .is_some_and(|b| !b.is_null() && b != "");
+    if event.tool() != "Bash"
+        || !WRITERS.contains(&field(&event.input, "agent_type"))
+        || call.is_empty()
+        || moved
+    {
+        return;
+    }
+    for file in edited(event, base) {
+        let Some((top, common)) = repo_of(&file) else {
+            continue;
+        };
+        let key = file.to_string_lossy().into_owned();
+        let mut all = load(&common);
+        let Some(v) = all.get(&key) else {
+            continue;
+        };
+        if field(v, "call") != call || v["landed"].as_bool().unwrap_or(true) {
+            continue;
+        }
+        let rel = file
+            .strip_prefix(&top)
+            .map(|r| r.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        if work_blob(&top, &rel) == head_blob(&top, &rel) {
+            all.remove(&key);
+        } else {
+            all[&key]["landed"] = Value::Bool(true);
+        }
         save(&common, &all);
     }
 }
