@@ -1,7 +1,7 @@
 {
- "captured": "2026-12-07T21:54:36+00:00",
- "final_url": "",
- "first": "",
+ "captured": "2026-12-07T22:33:00+00:00",
+ "final_url": "https://openresearch-repository.anu.edu.au/server/api/core/bitstreams/97162d98-84e8-43bd-acf2-e9adbb6797dd/content",
+ "first": "9c/9ce466039896/20261207T222454Z",
  "gm_copies": [],
  "keys": [
   "ng-1980-amoy-network"
@@ -9,10 +9,10 @@
  "notes": [
   "0354-what-did-a-chinese-junk-voyage-return-to-its-owner-and-crew.notes.html"
  ],
- "outcome": "unreachable",
- "path": "",
- "reason": "APIRequestContext.get: Timeout 60000ms exceeded.",
+ "outcome": "archived",
+ "path": "9c/9ce466039896/20261207T223157Z",
+ "reason": "",
  "revision": "",
- "sha256": "",
+ "sha256": "3c35f4b6be8e02cf4b1a3a02dc7113787f59f65d1c9dd8461772e898d701bbbb",
  "url": "https://openresearch-repository.anu.edu.au/server/api/core/bitstreams/97162d98-84e8-43bd-acf2-e9adbb6797dd/content"
 }

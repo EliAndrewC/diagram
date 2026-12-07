@@ -887,6 +887,7 @@ fn a_report_path_is_a_feature_s_report_or_under_its_report_directory() {
     }
 }
 
+mod committed;
 mod coverage;
 mod develop;
 mod held;

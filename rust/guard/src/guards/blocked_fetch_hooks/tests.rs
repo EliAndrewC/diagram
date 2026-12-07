@@ -196,7 +196,11 @@ fn an_archived_page_is_pointed_at_the_archive() {
     let uid = sha256::hex(b"https://held.org/p&x");
     let dir = Path::new(&at).join("research/archive").join(&uid[..2]);
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(format!("{}.json", &uid[..12])), "{}").unwrap();
+    std::fs::write(
+        dir.join(format!("{}.json", &uid[..12])),
+        r#"{"path": "ab/x/20261001T000000Z"}"#,
+    )
+    .unwrap();
     assert!(
         matches!(&web(&d, "https://held.org/p&amp;x", &at)[..], [Answer::Notice(t)] if t.contains("make archive-find URL='https://held.org/p&amp;x'"))
     );
@@ -323,7 +327,11 @@ fn a_url_tried_before_and_archived_says_its_attempts_then_the_archive() {
     let uid = sha256::hex(b"https://held.org/q");
     let dir = Path::new(&at).join("research/archive").join(&uid[..2]);
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(format!("{}.json", &uid[..12])), "{}").unwrap();
+    std::fs::write(
+        dir.join(format!("{}.json", &uid[..12])),
+        r#"{"path": "ab/x/20261001T000000Z"}"#,
+    )
+    .unwrap();
     let got = web(&d, "https://held.org/q", &at);
     let said = matches!(&got[..], [Answer::Notice(t)] if t.starts_with("attempts: https://held.org/q - 1 earlier attempt(s) (date Q question: outcome - what was sought):")
         && t.contains("\narchive: a copy of https://held.org/q is archived"));
@@ -371,4 +379,29 @@ fn in_the_old_shape_a_clone_under_the_clones_directory_is_the_tree() {
         Some(d.join("m/.clones/c"))
     );
     assert_eq!(clone_of(&at("m"), &d), None);
+}
+
+#[test]
+fn a_row_that_holds_no_copy_is_not_called_archived() {
+    // 454 T17: the Ng 1980 scan's row said `unreachable` with no path, and the notice still said a copy was archived
+    let (d, at) = world("arch-none", "");
+    let row = |url: &str, body: &str| {
+        let uid = sha256::hex(url.as_bytes());
+        let dir = Path::new(&at).join("research/archive").join(&uid[..2]);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join(format!("{}.json", &uid[..12])), body).unwrap();
+    };
+    row(
+        "https://held.org/none",
+        r#"{"outcome": "unreachable", "path": "", "gm_copies": []}"#,
+    );
+    row(
+        "https://held.org/gm",
+        r#"{"outcome": "archived-gm-copy", "path": "", "gm_copies": ["gm/x.pdf"]}"#,
+    );
+    row("https://held.org/junk", "not json");
+    assert!(web(&d, "https://held.org/none", &at).is_empty());
+    assert!(!archived(Path::new(&at), "https://held.org/none"));
+    assert!(archived(Path::new(&at), "https://held.org/gm"));
+    assert!(!archived(Path::new(&at), "https://held.org/junk"));
 }

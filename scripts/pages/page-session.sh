@@ -42,6 +42,42 @@ command -v claude >/dev/null || { echo "page-session: no claude on PATH" >&2; ex
 EXTRA=(); [ -n "$MODEL" ] && EXTRA+=(--model "$MODEL")
 [ -n "$EFFORT" ] && EXTRA+=(--effort "$EFFORT")
 if [ -n "$AGENTS" ]; then [ -f "$AGENTS" ] || { echo "page-session: no agents file at $AGENTS" >&2; exit 2; }; EXTRA+=(--agents "$(cat "$AGENTS")"); fi
+# A BRIEF FILED ON STAGING OR DEVELOP IS TAKEN INTO THE PAGES TREE (477 T144): the pages tree syncs from main alone, so a brief a
+# builder hands in (454 T20's c8-check.md, f7e776d086) reached staging but never it, and C8 started only after a hand sync-in and
+# `git cherry-pick -x` there. A brief (or `then:` step) named in another tree of this repository at a path the pages tree lacks is
+# taken in here: the newest commit adding that path on staging, else develop, cherry-picked with -x (its other files, a checks stub,
+# come with it), and the session reads the pages tree's copy, as it does wherever that copy matches the named one (else the named path,
+# with a note). The pick is refused on uncommitted work there (a session may be running)
+# and undone on a conflict, both exit 2 before any session. A path on neither branch is passed on as named, with a note.
+take_in() { # <file> -> the path the session reads, on stdout
+  local f=$1 d top rel ref c=""
+  d=$(dirname "$f")
+  top=$(git -C "$d" rev-parse --show-toplevel 2>/dev/null) \
+    && [ "$(git -C "$d" rev-parse --path-format=absolute --git-common-dir)" = "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)" ] \
+    && [ "$(cd "$top" && pwd -P)" != "$(cd "$ROOT" && pwd -P)" ] || { printf '%s\n' "$f"; return 0; }
+  rel="$(git -C "$d" rev-parse --show-prefix)$(basename "$f")"
+  if [ -e "$ROOT/$rel" ]; then
+    cmp -s "$f" "$ROOT/$rel" && { printf '%s\n' "$ROOT/$rel"; return 0; }
+    echo "page-session: NOTE - the pages tree's $rel differs from $f, so its session reads $f as named" >&2; printf '%s\n' "$f"; return 0
+  fi
+  for ref in staging develop; do
+    c=$(git -C "$ROOT" log -1 --diff-filter=A --format=%h "refs/heads/$ref" -- "$rel" 2>/dev/null) && [ -n "$c" ] && break
+  done
+  [ -n "$c" ] || { echo "page-session: NOTE - $rel is not in the pages tree $ROOT nor added on staging or develop, so its session reads $f" >&2; printf '%s\n' "$f"; return 0; }
+  [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ] \
+    || { echo "page-session: the pages tree $ROOT holds uncommitted changes, so $c (which adds $rel on $ref) was not taken in - a page session may be running there; let it end or commit that work, then run this again" >&2; return 2; }
+  git -C "$ROOT" cherry-pick -x "$c" >&2 || {
+    git -C "$ROOT" cherry-pick --abort >&2 2>/dev/null
+    echo "page-session: the pages tree $ROOT did not take $c (above), which adds $rel on $ref - the pick is undone; take it by hand there (git -C $ROOT cherry-pick -x $c, resolved), then run this again" >&2; return 2; }
+  echo "page-session: took $c into the pages tree $ROOT - its brief $rel was on $ref, not there" >&2
+  printf '%s\n' "$ROOT/$rel"
+}
+TAKEN=""
+for b in $BRIEFS; do
+  f=${b#then:}; case $f in resume:*) f=${f#resume:*:};; esac
+  t=$(take_in "$f") || exit 2; TAKEN="$TAKEN${TAKEN:+ }${b%"$f"}$t"
+done
+BRIEFS=$TAKEN
 MANGLED=$(printf '%s' "$ROOT" | sed 's#[/.]#-#g')
 # shellcheck disable=SC2086 # BRIEFS is a space-separated list on purpose
 exec "$GATE" page-session "$ROOT" "$NAME" "$HOME/.claude/projects/$MANGLED" "${EXTRA[@]}" -- $BRIEFS

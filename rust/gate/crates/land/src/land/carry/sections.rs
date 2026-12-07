@@ -244,7 +244,7 @@ fn replaced_twice(base: &[Section], ours: &[Section], theirs: &[Section]) -> Opt
 }
 
 /// The plan of the three sides merged by section, or why it is left to a hand.
-pub(super) fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
+pub(in crate::land) fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
     let side = |text: &str, whose: &str| {
         split(text).map_err(|head| format!("{whose} holds the heading {} twice", named(&head)))
     };

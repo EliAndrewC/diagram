@@ -56,6 +56,7 @@ fn ask<'a>(url: &'a str, headers: &'a [(String, String)]) -> Ask<'a> {
         url,
         headers,
         timeout: Duration::from_secs(10),
+        whole: Duration::from_secs(30),
         max_redirects: 10,
         user_agent: "UA/1",
         program: "curl",
@@ -143,7 +144,7 @@ fn a_request_follows_redirects_and_carries_the_contexts_cookies_both_ways() {
 #[test]
 fn a_failure_reads_as_node_wrote_it() {
     let u = parse("http://h.invalid/x").unwrap();
-    let t = Duration::from_secs(60);
+    let t = (Duration::from_secs(60), Duration::from_secs(600));
     let nxdomain = |_: &str, _: u16| {
         Err("failed to lookup address information: Name or service not known".to_owned())
     };
@@ -176,6 +177,12 @@ fn a_failure_reads_as_node_wrote_it() {
     assert_eq!(
         why(Some(28), "", &u, t, &found),
         "Timeout 60000ms exceeded."
+    );
+    // the whole request's cap, by curl's words for it (454 T17)
+    let capped = "curl: (28) Operation timed out after 600001 milliseconds with 9 bytes received";
+    assert_eq!(
+        why(Some(28), capped, &u, t, &found),
+        "Timeout 600000ms exceeded."
     );
     assert_eq!(
         why(Some(47), "", &u, t, &found),
@@ -219,5 +226,72 @@ fn a_jar_line_and_back() {
     assert_eq!(
         identity(&back[1]),
         ("h.test".to_owned(), "/p".to_owned(), "s".to_owned())
+    );
+}
+
+/// A server answering one request with `body`, a byte every `gap` after a `pause` (454 T17: a large PDF arrives steadily for minutes); its
+/// port.
+fn trickle(body: &'static [u8], pause: Duration, gap: Duration) -> u16 {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        let Some(Ok(mut s)) = listener.incoming().next() else {
+            return;
+        };
+        let mut r = BufReader::new(s.try_clone().unwrap());
+        let mut h = String::new();
+        while r.read_line(&mut h).is_ok_and(|n| n > 0) && h != "\r\n" {
+            h.clear();
+        }
+        let _ = write!(
+            s,
+            "HTTP/1.1 200 OK\r\nContent-Type: application/pdf\r\nContent-Length: {}\r\n\r\n",
+            body.len()
+        );
+        let _ = s.flush();
+        std::thread::sleep(pause);
+        for b in body {
+            std::thread::sleep(gap);
+            let _ = s.write_all(&[*b]);
+            let _ = s.flush();
+        }
+    });
+    port
+}
+
+#[test]
+fn a_body_still_arriving_at_the_timeout_is_fetched_whole_and_a_stalled_one_is_not() {
+    let dir = TempDir::new("browser-get-trickle");
+    let fake = fake_chrome(dir.path());
+    let options = Options {
+        width: 1,
+        height: 1,
+        user_agent: None,
+        ignore_https_errors: false,
+    };
+    let mut b = Browser::open(&var_for(&fake), options).unwrap();
+    let out = dir.path().join("body");
+    let mut steady = ask("", &[]);
+    steady.timeout = Duration::from_secs(1);
+    // ten bytes over 2.5 s: past the one-second timeout, never a second without one
+    let url = format!(
+        "http://127.0.0.1:{}/scan.pdf",
+        trickle(b"%PDF-1.4 x", Duration::ZERO, Duration::from_millis(250))
+    );
+    steady.url = &url;
+    let got = get(&mut b, &steady, &out).unwrap();
+    assert_eq!(
+        (got.status, std::fs::read(&out).unwrap()),
+        (200, b"%PDF-1.4 x".to_vec())
+    );
+    // headers, then nothing for four seconds: the timeout still ends it
+    let stalled = format!(
+        "http://127.0.0.1:{}/scan.pdf",
+        trickle(b"x", Duration::from_secs(4), Duration::ZERO)
+    );
+    steady.url = &stalled;
+    assert_eq!(
+        get(&mut b, &steady, &out).unwrap_err(),
+        "APIRequestContext.get: Timeout 1000ms exceeded."
     );
 }

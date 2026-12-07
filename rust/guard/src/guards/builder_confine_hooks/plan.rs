@@ -3,7 +3,8 @@
 //! for its own task. A plan file is `plan.md`, `plan-done.md` or a file under `archive/plan-done/` (451's split, 2026-11-28).
 //! 477 T139: a glob that may name one (`specs/481-x/*.md`), a recursive search of a feature's directory or of `specs/` (grep `-r`,
 //! rg, the Grep tool), and a heading grep any of whose alternatives opens elsewhere (`'^### D20\|D20\b.*:'`) read it too - 481
-//! T14's and T17's reads of 2026-12-07 passed so. A recursive search of the whole tree (`grep -rn x .`) stays unrefused.
+//! T14's and T17's reads of 2026-12-07 passed so. A recursive search of a feature's `archive` or `archive/plan-done` reads its
+//! archived plans (477 T141), a Grep tool search there under any glob not ruling out `.md` (`013-*`, 477 T142). A recursive search of the whole tree (`grep -rn x .`) stays unrefused.
 //!
 //! WHY: the brief says "plan-section only" and builders still read around it - on 2026-12-01 direct reads returned 337 KB of plan
 //! lines to 249 builders (Read 192,117, grep 77,463, sed 67,011; 463 T001 alone Read 463's plan.md twice at 35,513 bytes), where
@@ -48,12 +49,23 @@ pub(crate) fn is_plan(path: &str) -> bool {
 }
 
 /// The plan file a recursive search of the directory `dir` reaches (477 T139): `<dir>/plan.md` for a feature's directory under
-/// `specs/`, `<dir>/*/plan.md` for `specs/` itself; None for any other, so a search of the whole tree (`grep -rn x .`) is no read.
+/// `specs/`, `<dir>/*/plan.md` for `specs/` itself, and `<feature>/archive/plan-done/*` for a feature's `archive` or its
+/// `archive/plan-done` (477 T141); None for any other, so a search of the whole tree (`grep -rn x .`) is no read.
 fn reached(dir: &str) -> Option<String> {
     let dir = dir.trim_end_matches('/');
     let parts: Vec<&str> = dir.split('/').collect();
     let last = parts.last().copied().unwrap_or_default();
-    if last == "specs" {
+    // `names` the last parts, a feature's directory before them and `specs` before that
+    let under = |names: &[&str]| {
+        parts.len() > names.len() + 1
+            && parts[parts.len() - names.len() - 2] == "specs"
+            && parts[parts.len() - names.len()..] == *names
+    };
+    if under(&["archive"]) {
+        Some(format!("{dir}/plan-done/*"))
+    } else if under(&["archive", "plan-done"]) {
+        Some(format!("{dir}/*"))
+    } else if last == "specs" {
         Some(format!("{dir}/*/plan.md"))
     } else if parts.len() > 1 && parts[parts.len() - 2] == "specs" && !last.contains('.') {
         Some(format!("{dir}/plan.md"))
@@ -97,6 +109,32 @@ fn alternatives(pattern: &str) -> Vec<String> {
     out
 }
 
+/// Whether the file-name glob `glob` (ripgrep's: a `{a,b}` set, a leading `!` excluding) may take a name ending `.md`, an
+/// archived plan's (477 T142): any glob naming one archived file (`013-*`, `*T17*`) does, `*.rs` does not. Ruled from the
+/// literal tail after its last wildcard, so `*.m?` counts: a doubt is a read.
+fn takes_md(glob: &str) -> bool {
+    if let Some(rest) = glob.strip_prefix('!') {
+        // excluded: every `.md` only by `*` and a tail of `.md` (`!*.md`, `!*md`)
+        return !rest
+            .strip_prefix('*')
+            .is_some_and(|t| !t.contains(['*', '?', '[', '{']) && ".md".ends_with(t));
+    }
+    if let Some((pre, set)) = glob.split_once('{') {
+        if let Some((set, post)) = set.split_once('}') {
+            return set
+                .split(',')
+                .any(|alt| takes_md(&format!("{pre}{alt}{post}")));
+        }
+    }
+    match glob.rfind(['*', '?', ']']) {
+        None => glob.ends_with(".md"),
+        Some(i) => {
+            let tail = &glob[i + 1..];
+            tail.ends_with(".md") || ".md".ends_with(tail)
+        }
+    }
+}
+
 /// The plan files the call `tool` with `input` reads into a builder's context.
 pub(crate) fn read(tool: &str, input: &Value) -> Vec<String> {
     match tool {
@@ -122,7 +160,14 @@ pub(crate) fn read(tool: &str, input: &Value) -> Vec<String> {
             let found = if is_plan(path) {
                 Some(path.to_owned())
             } else if let Some(plan) = reached(path) {
-                (glob.is_empty() || is_plan(glob)).then_some(plan)
+                // over the archive, a glob that does not rule out `.md` (477 T141, T142)
+                let last = glob.rsplit('/').next().unwrap_or(glob);
+                let taken = if plan.ends_with("/*") {
+                    takes_md(last)
+                } else {
+                    is_plan(glob)
+                };
+                (glob.is_empty() || taken).then_some(plan)
             } else {
                 is_plan(glob).then(|| glob.to_owned())
             };

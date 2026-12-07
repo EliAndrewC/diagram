@@ -161,14 +161,25 @@ fn clone_of(cwd: &str, here: &Path) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-/// Whether the source archive holds a row for the URL, by the archive's own id (`shared::cited_url`, feature 449 T144: this restatement
-/// had dropped `hm_fetch.archived`'s unescaping).
+/// Whether the source archive holds a COPY of the URL: its row, by the archive's own id (`shared::cited_url`, feature 449 T144: this
+/// restatement had dropped `hm_fetch.archived`'s unescaping), names a capture's path or a GM's copy. A row alone is no copy (454 T17:
+/// the Ng 1980 scan's row said `unreachable` with no path, and this notice called it archived).
 fn archived(root: &Path, url: &str) -> bool {
     let uid = url_id(url);
-    root.join("research/archive")
-        .join(&uid[..2])
-        .join(format!("{uid}.json"))
-        .is_file()
+    let row: Value = std::fs::read_to_string(
+        root.join("research/archive")
+            .join(&uid[..2])
+            .join(format!("{uid}.json")),
+    )
+    .ok()
+    .and_then(|t| serde_json::from_str(&t).ok())
+    .unwrap_or_default();
+    let held = |k: &str| match row.get(k) {
+        Some(Value::String(s)) => !s.is_empty(),
+        Some(Value::Array(a)) => !a.is_empty(),
+        _ => false,
+    };
+    held("path") || held("gm_copies")
 }
 
 /// Each URL's earlier attempts, the attempts written: `shared::attempts::seen` in process (feature 449 T145, where it ran `attempts.py` by

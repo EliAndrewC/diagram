@@ -78,6 +78,58 @@ fn a_pair_the_base_holds_is_owed_no_more() {
     assert_eq!(owed(&root).unwrap().len(), rows.len());
 }
 
+/// A translation changed after its check answered it is owed though the merge base already holds the change (feature 454 T15: the
+/// Liu #1 pair's "by rough reckoning" landed on main between translation-check rounds 4 and 5, so `make translation-owed Q=0358` left it
+/// out). Only the changed pair of the note is owed, and once its new wording is answered it is owed no more.
+#[test]
+fn a_pair_changed_since_its_answer_is_owed_though_the_base_holds_it() {
+    use crate::record::owed::answers::{store, write_answer};
+    use crate::record::owed::units;
+    use l7r_gate_core::build::with;
+    let root = record("translation-answered");
+    translated(&root);
+    // a notes file no question's: its pair owes no unit, so no answer is asked of it
+    put(&root, "research/questions/zz.notes.html", "<li data-note=\"x\">\u{300c}a\u{300d} (translated; original: \u{300c}\u{4e00}\u{300d})</li>\n");
+    let fp = |root: &std::path::Path, slug: &str| {
+        units(root, None, None, &["translation"], "")
+            .unwrap()
+            .into_iter()
+            .find(|u| u.slug == slug)
+            .map(|u| u.fingerprint)
+    };
+    let (t, m) = ("translation-check:0094#t", "translation-check:0094#m");
+    let read = fp(&root, t).unwrap();
+    commit(&root, "the pairs");
+    let s = store(&root);
+    // the build an answer names is the gate's, not the record's (0018's answer named a commit without its note): it is not read
+    let gate = format!("{{\"commit\": \"{}\", \"dirty\": {{}}}}", "1".repeat(40));
+    with(Some(&gate), false, || {
+        write_answer(&s, t, &read, "1 pair: 1 FAITHFUL", None)
+    })
+    .unwrap();
+    // words no commit holds were answered (uncommitted, then changed): nothing more than the base is owed; the gloss is never answered
+    write_answer(&s, m, "0000000000000000", "1 pair: 1 FAITHFUL", None).unwrap();
+    let notes = "research/questions/0094-trade.notes.html";
+    let fixed = TRANSLATED
+        .replace("the hedges", "the hedge rows")
+        .replace("a run", "one run")
+        .replace("\"tree\"", "\"timber\"");
+    put(&root, notes, &fixed);
+    let landed = commit(&root, "translations fixed after their check")
+        .trim()
+        .to_owned();
+    git(&root, &["update-ref", "refs/remotes/origin/main", &landed]);
+    let rows = owed(&root).unwrap();
+    assert_eq!(rows.len(), 1, "{rows:?}");
+    assert_eq!(
+        (rows[0].1.as_str(), rows[0].3.as_str()),
+        ("t", "the hedge rows")
+    );
+    let now = fp(&root, t).expect("the changed note owes its translation-check");
+    write_answer(&s, t, &now, "1 pair: 1 FAITHFUL", None).unwrap();
+    assert!(owed(&root).unwrap().is_empty());
+}
+
 /// A pair whose note names no language (`(translated; original: ...)`, the record's usual form) is headed by the language its original's
 /// script shows, never an empty `()` (feature 449 T345, found by translation-check 2026-11-22).
 #[test]

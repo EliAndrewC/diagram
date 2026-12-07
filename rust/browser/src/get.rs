@@ -31,7 +31,11 @@ pub struct Got {
 pub struct Ask<'a> {
     pub url: &'a str,
     pub headers: &'a [(String, String)],
+    /// The longest wait for a connection or for the next byte: a stalled server fails here.
     pub timeout: Duration,
+    /// The whole request's cap, however steadily its body still arrives (454 T17: a 175 MB thesis scan took 291 s at a steady rate, and a
+    /// total cap of `timeout` cut it off at 60 s).
+    pub whole: Duration,
     pub max_redirects: u32,
     pub user_agent: &'a str,
     /// The client run (`curl`; a test names one that is not there).
@@ -115,7 +119,7 @@ fn why(
     code: Option<i32>,
     stderr: &str,
     parsed: &url::Url,
-    timeout: Duration,
+    (timeout, whole): (Duration, Duration),
     resolve: &Resolve,
 ) -> String {
     let port = parsed
@@ -134,6 +138,10 @@ fn why(
         Some(7) => {
             let ip = resolve(&parsed.host, port).unwrap_or_else(|_| parsed.host.clone());
             format!("connect ECONNREFUSED {ip}:{port}")
+        }
+        // curl's words tell the whole request's cap ("Operation timed out after") from a stall or a connection never made
+        Some(28) if stderr.contains("Operation timed out") => {
+            format!("Timeout {}ms exceeded.", whole.max(timeout).as_millis())
         }
         Some(28) => format!("Timeout {}ms exceeded.", timeout.as_millis()),
         Some(47) => "Max redirect count exceeded".to_owned(),
@@ -175,8 +183,13 @@ pub fn get(browser: &mut Browser, ask: &Ask<'_>, out: &Path) -> Result<Got, Stri
     ])
     .arg("--max-redirs")
     .arg(ask.max_redirects.to_string())
-    .arg("--max-time")
+    .arg("--connect-timeout")
     .arg(format!("{}", ask.timeout.as_secs_f64()))
+    // under a byte a second for the timeout's whole seconds (curl counts them whole) is a stall
+    .args(["--speed-limit", "1", "--speed-time"])
+    .arg(ask.timeout.as_secs().max(1).to_string())
+    .arg("--max-time")
+    .arg(format!("{}", ask.whole.max(ask.timeout).as_secs_f64()))
     .arg("-A")
     .arg(ask.user_agent)
     .args(["-H", "Accept-Encoding: gzip,deflate,br"]);
@@ -223,7 +236,7 @@ pub fn get(browser: &mut Browser, ask: &Ask<'_>, out: &Path) -> Result<Got, Stri
             done.status.code(),
             &stderr,
             &parsed,
-            ask.timeout,
+            (ask.timeout, ask.whole),
             &system_resolve,
         )));
     }

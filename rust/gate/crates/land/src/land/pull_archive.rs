@@ -14,8 +14,45 @@ use l7r_gate_core::Reply;
 
 use super::unfinished::{git, lines};
 
-/// The stopped merge in `root` finished: each archive path resolved, with its rule, and the merge committed - or why not (no merge
-/// stopped, a path no rule here resolves, a side's index not JSON), the archive paths it could resolve left staged.
+/// The rule a feature's plan.md is resolved by, as the report names it.
+const SECTIONS: &str = "by section: the carry's rule, the incoming side's archive markers kept";
+
+/// What a section rule's stop adds: which side its words name, the rule written for the carry.
+const SIDES: &str = "; there the clone is the side merged in, the builder HEAD";
+
+/// A feature's `plan.md` (`specs/<feature>/plan.md`) of the stopped merge in `root` merged by the carry's section rule
+/// (`carry/sections.rs`), written and staged: none for any other path or a side without the file, the rule's stop where it stops.
+///
+/// WHY (477 T145): on 2026-12-07 the pages tree's sync-in (its 8eaf4441ba merging main's c54c4fc6a8) stopped on 477's plan.md - main
+/// had archived T139 (its marker where the section stood) and dropped T140's stub, the pages side kept both open and filed T141 after
+/// them - and the session merged it by hand (e7efe9c132). The section rule drops a section one side removed and the other left
+/// alone, keeps each side's new sections and the archiving side's markers, so it settles that case as the hand did.
+fn by_section(root: &Path, path: &str) -> Result<Option<Result<(), String>>, String> {
+    if !super::carry::spec_file(path, "plan.md") {
+        return Ok(None);
+    }
+    let mut sides = Vec::new();
+    for stage in 1..=3 {
+        let (rc, text) = git(root, &["show", &format!(":{stage}:{path}")])?;
+        if rc != 0 {
+            return Ok(None);
+        }
+        sides.push(text);
+    }
+    // the incoming side (stage 3, main in every merge of main) stands as the rule's clone, whose markers a landing writes
+    match super::carry::sections::merged(&sides[0], &sides[2], &sides[1]) {
+        Ok(text) => {
+            std::fs::write(root.join(path), text).map_err(super::io)?;
+            git(root, &["add", "--", path])?;
+            Ok(Some(Ok(())))
+        }
+        Err(why) => Ok(Some(Err(why))),
+    }
+}
+
+/// The stopped merge in `root` finished: each archive path resolved, with its rule, each feature's plan.md by section ([`by_section`]),
+/// and the merge committed - or why not (no merge stopped, a path no rule here resolves, a side's index not JSON), the paths it could
+/// resolve left staged.
 ///
 /// # Errors
 /// The reasons above, one line.
@@ -24,13 +61,19 @@ pub fn finish(root: &Path) -> Result<Vec<String>, String> {
     if unmerged.is_empty() {
         return Err("no unmerged path - no merge stopped here".to_owned());
     }
-    let done = l7r_shared::speckit::archive::merge::resolve(root, &unmerged)?;
-    let rest: Vec<&String> = unmerged
-        .iter()
-        .filter(|p| !done.iter().any(|(d, _)| d == *p))
-        .collect();
+    let mut done = l7r_shared::speckit::archive::merge::resolve(root, &unmerged)?;
+    let mut rest: Vec<String> = Vec::new();
+    for p in &unmerged {
+        if done.iter().any(|(d, _)| d == p) {
+            continue;
+        }
+        match by_section(root, p)? {
+            Some(Ok(())) => done.push((p.clone(), SECTIONS.to_owned())),
+            Some(Err(why)) => rest.push(format!("{p} ({why}{SIDES})")),
+            None => rest.push(p.clone()),
+        }
+    }
     if !rest.is_empty() {
-        let rest: Vec<&str> = rest.iter().map(|p| p.as_str()).collect();
         return Err(format!(
             "left to the merge's own resolution: {}",
             rest.join(", ")
