@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-07
 
-**Status**: Draft - filed, not worked: no phase is worked until 477's tooling fixes and the lane drain (FR-016)
+**Status**: Draft - taken up: the GM, 2026-12-07, "please proceed with your 'How I'd start' work"; the plan and tasks are written
+now, and each task is built as the builder pool frees (FR-016)
 
 **Approved**: the GM, 2026-12-07, "Yes, that sounds good. Please file that feature now as per your proposal."
 
@@ -22,7 +23,8 @@ and the session's three-phase proposal, which he approved; and its section "Amen
 (2026-12-07)", the GM's two messages on checklists and reviewer briefs, verbatim, and the session's answers to them (summarized),
 which FR-018 to FR-020 carry; and its section "Amendment 2: how a self-assessment is run (2026-12-07)", his two messages on
 checklists, measurement and arbitration, verbatim, the session's answers to them (summarized), and his approval of both amendments,
-which FR-021 to FR-028 carry.
+which FR-021 to FR-028 carry; and his next message there, on the seeded-flaw calibration test and starting the work, verbatim, with
+the session's record of it, which FR-029 and FR-016 carry.
 
 ## Why
 
@@ -263,7 +265,15 @@ reviewer's criterion.
   and the round arbiter's rulings - too harsh when its findings are often overturned or fixed with no visible change; too lenient
   when its pass rate is high while problems surface later in what it passed. Calibration is itself one process decision, one ident
   shared across reviewers, not one per decision; the two measures are the session's, and every threshold on them is a GUESS until
-  measured. When that ident is created is the plan's. Seeded flaws are deferred (Out of scope).
+  measured. When that ident is created is the plan's. The seeded-flaw test is deferred, and kept open (FR-029).
+
+- **FR-029 The seeded-flaw calibration test is kept open, not built.** The GM, 2026-12-07: "we should MENTION the seeded-flaw
+  calibration test in some way that ensures it is captured and not forgotten, but we dont'need to IMPLEMENT it right away." The
+  test is the session's answer to amendment 2: an assessment given a known seeded flaw now and then, the cleanest test of a
+  reviewer's calibration (FR-028). The form is the session's, not his (`request.md`, its record of his message): "an open, deferred
+  task of this feature (and an item of the coverage ledger once it exists), never dropped". So `tasks.md` carries it as an open,
+  deferred task, and once the coverage ledger (FR-001) exists the test is an item of it, UNCOVERED until an ident covers it.
+  Building the test is out of scope (Out of scope); keeping it open is this requirement.
 
 ### Phase 3: the meta-decisions as the first idents
 
@@ -280,10 +290,15 @@ reviewer's criterion.
 
 ### Scheduling
 
-- **FR-016 Not worked until 477's tooling fixes and the lane drain.** The proposal: "Nothing of it is worked until 477's tooling
-  fixes and the lane drain." Filing it is not working it (the GM: "file that feature now", and on the first step, "even if we are
-  not yet actually working the feature"). The session's reading, not the proposal's words: until then this feature has a
-  spec and no tasks, and its plan and tasks come when it is taken up.
+- **FR-016 Plan and tasks now; each task built as the builder pool frees.** The GM, 2026-12-07: "please proceed with your 'How
+  I'd start' work". So the feature is taken up: its `plan.md` and `tasks.md` are written now, in the phase order of FR-017. This
+  replaces the proposal's "Nothing of it is worked until 477's tooling fixes and the lane drain", for the plan and tasks and for
+  building alike. When its tasks are built rests on the session's record of his message, not his words (`request.md`, its last
+  paragraph): "each built as the builder pool frees behind the open tooling bugs". The session's ruling on this spec (2026-12-07) is
+  that this record gives the build condition in full. So each task of this feature is built as the pool frees, by the scheduling
+  policy's pick (`dev/builder-policy.txt`, 461 FR-011), behind the open tooling bugs, which that policy ranks above it as class
+  `bugfix` work. No task waits for the lane to drain: the proposal's lane-drain condition no longer holds. The scheduling policy is
+  the session's naming, not his.
 
 - **FR-017 Phase order.** The proposal numbers the phases 1, 2, 3, and the session takes them in that order; the order is the
   proposal's, not a ruling of his. The ledger (phase 1) is useful before any ident exists, since its items begin UNCOVERED (FR-006).
@@ -297,9 +312,8 @@ same feature or not." So whether they join this feature or another is his to dis
 The process reviewer itself. Taking `docs/process-decisions.md`'s sections or the audit register as the first inventory of idents
 (the session's suggestion, 2026-12-07): part of the reviewer's own work above, beyond the three meta-idents. Any change to the
 research record or its claims: the claims machinery's code is reused, its records untouched.
-Seeded flaws, deferred: the session's answer to amendment 2 named, as the cleanest test of a reviewer's calibration (FR-028), an
-assessment given a known seeded flaw now and then; its record of what he approved says "seeded flaws may wait for the process
-reviewer's measurement of need", so this feature neither seeds flaws nor requires calibration to use them.
+Building the seeded-flaw calibration test (FR-029): the GM, "we dont'need to IMPLEMENT it right away". This feature neither seeds
+flaws nor requires calibration to use them; keeping the test recorded and open is not out of scope (FR-029).
 
 ## Success criteria
 
@@ -326,7 +340,9 @@ reviewer's measurement of need", so this feature neither seeds flaws nor require
 - **SC-007** (FR-014, FR-015): three meta-idents exist, each recorded as having no procedure yet, its trigger the first case, and
   each passes the checker's FR-018 and FR-019 checks.
 
-- **SC-008** (FR-016): no task of this feature lands before 477's tooling fixes have landed and the lane has drained.
+- **SC-008** (FR-016): `plan.md` and `tasks.md` exist for this feature before any of its tasks is built; each of its tasks is
+  dispatched to a builder as the scheduling policy's pick, after the open `bugfix`-class work that policy ranks above it, and no task
+  waits for the lane to drain.
 
 - **SC-009** (FR-006): phase 1 lands with its completeness check and its ratchet passing while items stand UNCOVERED; neither
   check fails because an item with an id is UNCOVERED, so a later round of the audit changes statuses, not the checks.
@@ -373,6 +389,10 @@ reviewer's measurement of need", so this feature neither seeds flaws nor require
   reviewer's overturned or no-change findings and its pass rate against problems found later in what it passed, from the review
   ledger and the round arbiter's rulings.
 
+- **SC-022** (FR-029): `tasks.md` holds a task for the seeded-flaw calibration test, open and marked deferred, until it is built;
+  once the coverage ledger exists, it holds an item for the test, UNCOVERED or COVERED BY an ident, never absent.
+
 ## Review history
 
 - 2026-12-06, round 1: FAITHFUL.
+- 2026-12-07, round 2: CHANGES REQUIRED, 2 items (status and FR-016 cite proceed; seeded-flaw test kept open task), applied.
