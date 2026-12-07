@@ -66,3 +66,9 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T31 rust/gate/crates/checks/src/checks/process_idents/settings.rs:181 (to_semicolon's fall-through c.len(), an initializer with no ending semicolon at depth 0) is reached by no test - make crate-checks CRATE=rust/gate/crates/checks red on that one line since 479 T25 (a85577a322); found by 479 T10's closing half
       research: rendering
+- [ ] T32 docs/measurement.md, the one measurement document (amendment 4; the shape the GM approved 2026-12-07, 'sounds good, please do that'): its Load this file when line, nine sections (why we measure, the units, minutes versus blocking minutes with the GM's ruling verbatim, categories, how the data is captured, the reports one line each, what they are used for, known limits, porting to merge requests) and the reference-implementation table (concept, module path, the test that pins it) (plan D28)
+      research: rendering
+- [ ] T33 l7r-gate check measurement-doc: every measurement make target (its recipe runs the gate's measure subcommand or a script under scripts/measure/) and every module directly under rust/gate/crates/measure/src/measure/ named in docs/measurement.md, a test pinning a missing target and a missing module - after T32 (plan D29)
+      research: rendering
+- [ ] T34 pointers to docs/measurement.md: the root CLAUDE.md Key paths index, docs/process-idents.md (MEASURED and a self-assessment run), make self-assessment-bundle's measurer and assessor bundles carrying its path, and the process-measurer and process-assessor agents naming it as how a figure was measured - after T32, T09 and T10 (plan D30)
+      research: rendering
