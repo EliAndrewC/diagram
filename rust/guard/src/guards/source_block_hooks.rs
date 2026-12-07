@@ -44,7 +44,7 @@ fn find(re: &Regex, disk: &str, from: usize) -> Option<(usize, usize)> {
 /// The file's SOURCE blocks, in order. A block is an opening to its next closing; an opening met by another opening before
 /// any closing (left open, 479 T16, plan D27) is its opening line and the run of quoted (`>`) lines after it, blank lines
 /// between them included - read to the next closing, it took in the session's own text and the next block. An opening with
-/// no closing after it is no block, as before.
+/// no closing and no opening after it is read the same way (479 T19): as no block, the GM's words in it could be edited.
 pub(crate) fn blocks(disk: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut at = 0;
@@ -59,7 +59,10 @@ pub(crate) fn blocks(disk: &str) -> Vec<&str> {
                 out.push(&disk[start..c]);
                 at = c;
             }
-            _ => break,
+            _ => {
+                out.push(&disk[start..quoted(disk, start)]);
+                break;
+            }
         }
     }
     out

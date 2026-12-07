@@ -113,6 +113,10 @@ fn an_unclosed_block_is_its_opening_and_its_quoted_lines() {
     assert!(report(&path, "", &dropped)
         .unwrap()
         .contains("change or drop 1 SOURCE block(s)"));
+    // 479 T19: the file's last opening with no closing after it, its quoted words held, the text after them not
+    let trailing = file("trailing", &format!("ours\n{OPEN}\n{FIRST}\n\n{OURS}\n"));
+    assert!(report(&trailing, "carry on", "").is_some());
+    assert_eq!(report(&trailing, OURS, ""), None);
 }
 
 #[test]
@@ -136,5 +140,8 @@ fn the_blocks_read() {
         super::blocks(&format!("{OPEN}\n{OPEN}\nlast <!-- END SOURCE -->"))[0],
         OPEN
     );
-    assert!(super::blocks(&format!("ours\n{OPEN}\n> never closed\n")).is_empty());
+    assert_eq!(
+        super::blocks(&format!("ours\n{OPEN}\n> never closed\n")),
+        [format!("{OPEN}\n> never closed")]
+    );
 }
