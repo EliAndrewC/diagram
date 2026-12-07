@@ -96,7 +96,7 @@ pub(super) fn merge_red(
         .map(|i| &snap.chain[*i])
         .map(|c| match hand_in(hand_ins, c) {
             Some(h) => format!("{} {} ({})", h.feature, h.tasks.join(" "), short(c)),
-            None => short(c).to_owned(),
+            None => short(c).clone(),
         })
         .collect();
     let head = format!(

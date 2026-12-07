@@ -654,7 +654,7 @@ fn batch(
         );
         parts.extend(aside.iter().map(|a| format!("- {a}")));
     }
-    parts.push("\n## Reply\n\nONE JSON object: the batch's ruling, and an exception for each unit you rule differently:\n\n    {\"ruling\": \"continue|accept|process-fault\", \"why\": \"...\", \"what\": \"...\", \"tooling_fix\": \"<or omit>\",\n     \"triggers\": [<every trigger above>], \"exceptions\": {\"<trigger>\": {\"ruling\": \"...\", \"why\": \"...\", \"what\": \"...\"}}}\n\nRecord it with `make arbiter-ruled BATCH=1 FILE=<that file> AS=round-arbiter`: each trigger is recorded under the batch's ruling or its exception, so each unit's hold, closure and GM-review row work as they do alone.\n".to_owned());
+    parts.push("\n## Reply\n\nONE JSON object: the batch's ruling, and an exception for each unit you rule differently:\n\n    {\"ruling\": \"continue|accept|process-fault\", \"why\": \"...\", \"what\": \"...\", \"reviewer\": \"upheld|overturned (a round's accept)\", \"tooling_fix\": \"<or omit>\",\n     \"triggers\": [<every trigger above>], \"exceptions\": {\"<trigger>\": {\"ruling\": \"...\", \"why\": \"...\", \"what\": \"...\", \"reviewer\": \"upheld|overturned (a round's accept)\"}}}\n\nRecord it with `make arbiter-ruled BATCH=1 FILE=<that file> AS=round-arbiter`: each trigger is recorded under the batch's ruling or its exception, so each unit's hold, closure and GM-review row work as they do alone.\n".to_owned());
     let manifest = out.join("MANIFEST.md");
     write(&manifest, &(parts.join("\n") + "\n"))?;
     Ok(manifest)
