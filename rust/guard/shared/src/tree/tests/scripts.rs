@@ -223,3 +223,43 @@ fn a_script_installed_in_the_homes_claude_hooks_is_not_read() {
         assert_eq!(walk(&cmd), vec![Some(edit.to_owned())], "{cmd}");
     }
 }
+
+/// 477 T52 (T46's widening): an installed script run with a subcommand documented as writing the settings (`issue_watch.py
+/// install` registers its hooks in `~/.claude/settings.json`) is read as before, so its write stays a write; its read and post
+/// subcommands are run, not read.
+#[test]
+fn an_installed_script_run_with_a_writing_subcommand_is_read() {
+    let d = crate::tempdir::TempDir::new("guard-tree-t52");
+    let home = d.display().to_string();
+    std::fs::create_dir_all(d.join(".claude/hooks")).unwrap();
+    let edit = "open('a.py', 'w').write('x')";
+    std::fs::write(d.join(".claude/hooks/tool.py"), edit).unwrap();
+    let walk = |cmd: &str| -> Vec<Option<String>> {
+        walk_scripts(cmd, Some("/w"), "", &home)
+            .targets
+            .into_iter()
+            .filter(|t| t.how == "shell" && t.program.is_some())
+            .map(|t| t.program.map(|b| b.trim_end().to_owned()))
+            .collect()
+    };
+    for cmd in [
+        "python3 ~/.claude/hooks/tool.py install".to_owned(),
+        "python3 ~/.claude/hooks/tool.py 'install' --check".to_owned(),
+        format!("python3 -u {home}/.claude/hooks/tool.py install"),
+        format!("cd {home}/.claude/hooks && python3 tool.py uninstall"),
+    ] {
+        assert_eq!(walk(&cmd), vec![Some(edit.to_owned())], "{cmd}");
+    }
+    for sub in [
+        "show x#1",
+        "post x#1 < reply.md",
+        "start x#1",
+        "inbox",
+        "status",
+        "--help",
+        "",
+    ] {
+        let cmd = format!("python3 ~/.claude/hooks/tool.py {sub}");
+        assert_eq!(walk(&cmd), Vec::<Option<String>>::new(), "{cmd}");
+    }
+}

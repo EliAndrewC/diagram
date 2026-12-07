@@ -278,6 +278,17 @@ fn installed(path: &str, home: &str) -> bool {
             .is_some_and(|rest| rest.starts_with("/.claude/hooks/") && !rest.contains("/../"))
 }
 
+/// The subcommands an installed tool documents as writing `~/.claude/settings.json` (477 T52): `issue_watch.py install` registers its
+/// hooks there, its `--check` included, as the word alone cannot tell; `uninstall`, the same tools' undoing of it.
+const SETTINGS_WRITERS: [&str; 2] = ["install", "uninstall"];
+
+/// Whether a script's arguments name, as their first word past its options, a subcommand of `SETTINGS_WRITERS`.
+fn writes_settings(args: &[&str]) -> bool {
+    args.iter()
+        .find(|a| !a.starts_with('-'))
+        .is_some_and(|a| SETTINGS_WRITERS.contains(&a.trim_matches(['\'', '"'])))
+}
+
 /// A regular file's text at the call, of at most `SCRIPT_BYTES`; None where it is absent, no regular file, larger or unreadable.
 fn file_text(path: &str) -> Option<String> {
     std::fs::metadata(path)
@@ -401,8 +412,9 @@ pub(super) fn script_program(
         return (Stdin::Program(*q, body.clone()), Some(at));
     }
     // 477 T46: a script at rest in the home's `.claude/hooks/` is the GM's own installed tool (`issue_watch.py`), run, not read -
-    // its text names what each of its subcommands may write (`install` into `~/.claude/settings.json`), a run of another none
-    if installed(&path, home) {
+    // its text names what each of its subcommands may write (`install` into `~/.claude/settings.json`), a run of another none;
+    // 477 T52: a run of a subcommand that writes the settings is read as any script is
+    if installed(&path, home) && !writes_settings(&toks[at + 1..]) {
         return (Stdin::None, Some(at));
     }
     let stdin = file_text(&path).map_or(Stdin::None, |text| Stdin::Program('\'', text));
