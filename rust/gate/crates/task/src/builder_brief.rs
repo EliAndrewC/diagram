@@ -779,6 +779,10 @@ pub(crate) fn hinted(
     sizing_ok: &str,
     sweep: bool,
 ) -> Reply {
+    let args = match by_repair::filled(args, cwd) {
+        Ok(filled) => filled,
+        Err(why) => return refused(why),
+    };
     let arg = |i: usize| args.get(i).map_or("", |s| s.trim());
     let bundle = builder_tree::task_list(arg(0));
     let joined = bundle.join(",");
@@ -812,7 +816,7 @@ pub(crate) fn hinted(
     let a = if key == MAIN_KEY && a.repair.is_empty() {
         let id = a.task.strip_prefix('r').unwrap_or_default();
         if id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()) {
-            return refused("builder-brief: refused - F=main holds a lane repair with no feature of its own: T is its entry's id, T=r<n> F=main KIND=fix REPAIR=r<n> as make builder-next prints it\n".to_owned());
+            return refused("builder-brief: refused - F=main holds a lane repair with no feature of its own: T is its entry's id, REPAIR=r<n> alone as make builder-next prints it (or T=r<n> F=main KIND=fix REPAIR=r<n>)\n".to_owned());
         }
         Ask {
             repair: a.task,
@@ -985,6 +989,7 @@ pub(crate) fn hinted(
 }
 
 mod arbiter;
+mod by_repair;
 mod repair_lines;
 #[cfg(test)]
 mod tests;

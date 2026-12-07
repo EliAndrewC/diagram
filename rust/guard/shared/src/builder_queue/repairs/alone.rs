@@ -12,7 +12,7 @@
 //! was formed over - a later batch that landed it (a hand-in's, which reviews and gates the whole span) leaves nothing to repair.
 //!
 //! ITS HOLDER, a DECISION of 465 T03 (the record silent): as a `why` `main` entry's - its id its task, `staged::MAIN_KEY` its
-//! feature (`make builder-brief T=r<n> F=main KIND=fix REPAIR=r<n>`): the commits are no task's, the entry's own `feature` is only
+//! feature (`make builder-brief REPAIR=r<n>`, 477 T108): the commits are no task's, the entry's own `feature` is only
 //! where the gate was filed (the first integrate repair's, else the review's home), and the `main` holder is the one that already
 //! briefs with no task line, stands its tree at `staging`'s tip and hands in ONE ordinary commit there (the land crate's
 //! `hand_in/integrate.rs`), which the correctness tier carries onto develop - the move the held tip waits for.

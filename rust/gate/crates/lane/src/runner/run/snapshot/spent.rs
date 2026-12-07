@@ -12,7 +12,7 @@
 //!    below is told to take it first ([`filed`]'s unit naming the kept commit), so the carry has its builder too.
 //! 3. THE FINDINGS ARE FILED AS ONE REPAIR: ONE `integrate` entry, `why` [`WHY`] (the queue's `staged::WHY_SPENT`), no `eject` line
 //!    and no task, its units the findings (`review <id> <class>`), its attempt the findings log - held under `main` and briefed as
-//!    a fix as a red merge's entry is (`make builder-brief T=r<n> F=main KIND=fix REPAIR=r<n>`), its one commit handed in on
+//!    a fix as a red merge's entry is (`make builder-brief REPAIR=r<n>`, 477 T108), its one commit handed in on
 //!    `staging`, which the correctness tier carries onto `develop`. At `lane-dispatch=runner` its builder is started headless
 //!    through the tier's `dispatch::builder::tier::owe`, as `red.rs`'s red merge starts its own (468 T144), each finding's text on
 //!    its `Mend:` line; else its `owed` line is the session's. A DECISION (the easier route): ONE repair for the batch's stopping

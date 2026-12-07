@@ -546,6 +546,8 @@ fn a_rest_line_carries_its_change_through_make() {
 }
 
 mod alone;
+// 477 T108, T109: a feature-less repair held under main and briefed by REPAIR= alone
+mod featureless;
 // GUARD_EDIT_OK: feature 468 T163 - a repair held, set aside or waiting on a tooling fix, its own module (the file-scale bar)
 mod held;
 mod runner;
@@ -672,10 +674,7 @@ fn a_taskless_repair_is_held_under_main_with_its_id_its_task() {
         ("main", vec!["r7".to_owned()])
     );
     assert_eq!(r.changes, ["fff"]);
-    assert_eq!(
-        r.command(),
-        "make builder-brief T=r7 F=main KIND=fix REPAIR=r7"
-    );
+    assert_eq!(r.command(), "make builder-brief REPAIR=r7");
     assert_eq!(r.name(), "main r7 (repair r7)");
     let done = r#"{"utc": "2026-12-02T04:00:00Z", "event": "done", "detail": "main r7", "commit": "ggg", "repair_of": "r7", "base": "staged"}"#;
     put(

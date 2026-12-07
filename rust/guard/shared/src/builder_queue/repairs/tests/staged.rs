@@ -69,10 +69,7 @@ fn a_main_conflict_is_offered_until_staging_holds_that_tip_of_main() {
         ("main", vec!["r1".to_owned()])
     );
     assert_eq!(r.main, main);
-    assert_eq!(
-        r.command(),
-        "make builder-brief T=r1 F=main KIND=fix REPAIR=r1"
-    );
+    assert_eq!(r.command(), "make builder-brief REPAIR=r1");
     assert_eq!(
         r.read(),
         format!("the merge {attempt}; in conflict: rust/lib.rs (a line that is not prose)")
@@ -122,10 +119,7 @@ fn an_ended_batch_s_stopped_carry_is_offered_until_answered() {
         (r.key.as_str(), r.tasks.clone(), r.changes.clone()),
         ("main", vec!["r4".to_owned()], vec![main.clone()])
     );
-    assert_eq!(
-        r.command(),
-        "make builder-brief T=r4 F=main KIND=fix REPAIR=r4"
-    );
+    assert_eq!(r.command(), "make builder-brief REPAIR=r4");
     assert_eq!(
         r.read(),
         format!("the ended batch's fix-up kept at refs/l7r/fixup-carry/lane-9 ({}): its carry onto staging stops in conflict on rust/a.rs", &main[..10])

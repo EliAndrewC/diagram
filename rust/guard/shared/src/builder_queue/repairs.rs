@@ -315,7 +315,8 @@ impl Repair {
             && alone::WHYS.contains(&self.why.as_str())
     }
 
-    /// The command that briefs its fresh builder.
+    /// The command that briefs its fresh builder: one held under `main` (no feature of its own) by `REPAIR=` alone, its task,
+    /// feature and kind read from the entry (477 T108, the round arbiter's ruling ask:r329-unbriefable).
     #[must_use]
     pub fn command(&self) -> String {
         let crates = self.crates();
@@ -324,6 +325,9 @@ impl Repair {
         } else {
             format!(" CRATE=\"{}\"", crates.join(" "))
         };
+        if self.key == staged::MAIN_KEY {
+            return format!("make builder-brief{named} REPAIR={}", self.id);
+        }
         format!(
             "make builder-brief T={} F={} KIND={}{named} REPAIR={}",
             self.tasks.join(","),
@@ -709,7 +713,8 @@ fn open_in(
         // 468 T54 (r121, 2026-12-02): a TASKLESS entry - its change a session's hand carry, no done line naming it, the entry naming
         // no task - is held as a `why` `main` entry is (`staged.rs`), its id its task and `main` its feature: its command printed
         // `T= F=`, which cannot run, so every handout passed it on SCHED_OK
-        let (key, tasks) = if tasks.is_empty() && key.is_empty() {
+        // 477 T108, T109 (r329): ...and any with no feature, its tasks a `main` repair's hand-in's - `F=` empty, no brief took it
+        let (key, tasks) = if key.is_empty() {
             (staged::MAIN_KEY.to_owned(), vec![id.to_owned()])
         } else {
             (key, tasks)

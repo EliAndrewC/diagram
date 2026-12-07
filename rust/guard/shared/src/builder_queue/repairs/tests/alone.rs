@@ -83,7 +83,7 @@ fn a_red_alone_batch_s_repair_is_offered_until_answered_or_main_holds_its_snapsh
     );
     assert_eq!(
         r.command(),
-        "make builder-brief T=r5 F=main KIND=fix CRATE=\"rust/gate/crates/lane\" REPAIR=r5"
+        "make builder-brief CRATE=\"rust/gate/crates/lane\" REPAIR=r5"
     );
     assert_eq!(r.read(), "the gate's output /a/lane-48-1.log");
     // its tree held: in flight

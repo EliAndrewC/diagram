@@ -154,7 +154,7 @@ fn f_main_without_repair_is_briefed_for_the_entry_its_task_names() {
         "{}",
         stray.stderr
     );
-    assert!(stray.stderr.contains("builder-brief: refused - F=main holds a lane repair with no feature of its own: T is its entry's id, T=r<n> F=main KIND=fix REPAIR=r<n> as make builder-next prints it"), "{}", stray.stderr);
+    assert!(stray.stderr.contains("builder-brief: refused - F=main holds a lane repair with no feature of its own: T is its entry's id, REPAIR=r<n> alone as make builder-next prints it (or T=r<n> F=main KIND=fix REPAIR=r<n>)"), "{}", stray.stderr);
     assert!(pool_of(&root).is_empty());
     let r = run(&words(&["r152", "main", "fix"]), &root, &e, "");
     assert_eq!(r.code, 0, "{}", r.stderr);

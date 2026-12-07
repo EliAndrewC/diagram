@@ -612,6 +612,8 @@ mod arbiter;
 mod crate_checks;
 mod departs;
 mod develop;
+// 477 T108: a lane repair briefed by REPAIR= alone
+mod featureless;
 mod owed;
 mod repairs;
 mod runner;
