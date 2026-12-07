@@ -90,3 +90,39 @@ The GM (verbatim), 2026-12-07 ~08:15Z, on T14, the seeded-flaw calibration test 
 <!-- END SOURCE -->
 
 The session's reading (summarized): T14 is no longer deferred; it is built and tested in this feature, after T09's assessment records and T10's measurer and assessor agents, and nothing has to run it on a schedule yet. The coverage ledger's item for the test is left as it stands; covering it is the work.
+
+## Amendment 4: one measurement document (2026-12-07)
+
+The GM (verbatim), 2026-12-07, four messages. Four dictation errors are fixed in the quoted text below, nothing else changed: "equivaltnof" to "equivalent of" (message 1), "foroutside" to "for outside", "ofour" to "of our" and "descriptionof these metricsand" to "description of these metrics and" (message 3).
+
+His first message, ~09:30Z:
+
+<!-- SOURCE: GM NOTES -->
+> How well-documented are our metric gathering conventions and implementations? I'd like to point my work Claude at this repo and tell it to implement the same kind of metrics tracking time and tokens for things. We don't use speckit at work, but we still want the equivalent of a task time breakdown, but at the level of merge requests. If I simply point my work Claude at this repo, will it struggle to understand what I'm talking about? Like do we document not only our task time breakdown but our general sensibility as well? For things like the difference between blocking and non-blocking time (since some things run in parallel), etc?
+<!-- END SOURCE -->
+
+His second message:
+
+<!-- SOURCE: GM NOTES -->
+> also stuff like counting turns, counting tokens, counting tool call invocation counts as well as invocation time, etc.
+<!-- END SOURCE -->
+
+The session then offered a portable primer. His third message, in answer:
+
+<!-- SOURCE: GM NOTES -->
+> Yes please, but let's first discuss what that might look like. Though I would also like the work Claude to be able to easily know where to look to see our reference implementations of these concepts. Also: if it's scattered, then isn't that bad for us as well? I mean, this isn't only useful as a primer for outside Claude agents - what about future sessions where we need to interact with this? For that matter: these measurements are a core part of our process reviewer, so shouldn't the process reviewer need a high-level description of these metrics and how they are gathered and what we use them for, etc?
+<!-- END SOURCE -->
+
+The shape the session proposed in answer (the session's words, summarized; not his):
+
+- ONE canonical document, `docs/measurement.md`, opening "Load this file when: you measure something, read a measurement, or judge the process". Its sections: (1) why we measure, in the GM's words: token cost as important as throughput (`specs/449-rust-codebase/port-talk-gm-goal.md`); "it doesn't have to be 100% exact"; measure before concluding "can't"; (2) the units: an actor (main session, builder, review agent, Bash run, page session), a turn, a tool call (its count and its duration), a make run and its timed phases, tokens (fresh, cached, cache-written, output); (3) minutes versus blocking minutes (`docs/process-decisions.md`, "What counts as blocking time", the GM's ruling verbatim): the two definitions rejected and why, the `Blocks:` clues and their defaults, waiting on the GM left out of the denominator, landing time on its own side; (4) categories: a turn by the tool it ends in, a run by its make target and phases; (5) how the data is captured: the hook event log and what each line holds, Phase lines written by make recipes, transcripts (tokens, message ids), git; (6) the reports, one line each on the question each answers: task-time, task-progress, measure-compare, where-time, feature-report, turn-time, tool-yield, review-cost, review-yield, agent-census, reviewer-calibration, and any other measurement target the Makefile has; (7) what we use them for: process idents' MEASURED values and falsifiers, a performance task's BENEFIT, the builder count; (8) known limits: which defaults are GUESSES, and what is not yet told apart; (9) porting to another workflow, in the same file: a task becomes a merge request, a landing a merge, a `Blocks:` clue a dependency between merge requests; the minimal capture to start with.
+- A reference-implementation table: concept, module path, the test that pins it.
+- A drift check: every measurement make target and every `rust/gate/crates/measure/src/measure/` module named in the document, enforced as tooling with a test, never by remembering.
+- Pointers to the document from the root `CLAUDE.md` index, from `docs/process-idents.md`, and from the process reviewer's bundle and criteria, so the reviewer judges MEASURED values knowing how they were measured.
+- Verification: the document's author is not its reviewer; an independent check reads every factual claim against the code, planned as a task with its own agent dispatch, a Sonnet reading, or an existing check type if one fits.
+
+His fourth message, approving that shape:
+
+<!-- SOURCE: GM NOTES -->
+> sounds good, please do that
+<!-- END SOURCE -->
