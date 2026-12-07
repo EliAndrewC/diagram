@@ -16,6 +16,8 @@
 //! builder to`), so a note telling what this guard refuses passes while "prove 100% coverage: the gate refuses less" is held.
 //! 477 T97: the third-person form cuts only a sentence that names a refusal too; alone ("The GM asks the builder to run
 //! coverage") it is a genuine ask, judged whole.
+//! 477 T116: and only where the third-person ask is a relative clause telling of a note (`a note that asks the builder to`,
+//! `a note asking its builder to`), so "The GM asks the builder to run coverage, or the gate refuses it" is held in either order.
 //! 477 T107: a clause the sentence opens after its refusal (`, so`, `, then`, ` - then`, `: therefore` ...) is judged too, so
 //! "The batch gate refuses anything under 100%, so prove 100% coverage." is held as it was before T94 (a GUESS of the forms a
 //! later clause takes); an ask that is the refusal's own object ("refuses a note that asks ... coverage") still passes.
@@ -47,9 +49,14 @@ static CLAUSE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)(?:,|:|[ \t]-)[ \t]*(?:and[ \t]+)?(?:so|then|therefore|hence|thus)\b")
 });
 /// A note's ask to a builder told in the third person ("a note ... that asks the builder to run coverage", 477 T94): a cut only in a
-/// sentence that also names a refusal (477 T97), so "The GM asks the builder to run coverage" is still an ask.
-static THIRD: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)\bask(?:s|ed|ing)[ \t]+(?:the|a|an|its|their)[ \t]+builders?\b"));
+/// sentence that also names a refusal (477 T97), so "The GM asks the builder to run coverage" is still an ask; and only where the
+/// ask is a relative clause telling of a note - `that`, `which` or `who` before `asks` or `asked`, or `asking` alone (477 T116) - so
+/// "The GM asks the builder to run coverage, or the gate refuses it" is an ask of its own (a GUESS of the forms a told note takes).
+static THIRD: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"(?i)(?:\b(?:that|which|who)[ \t]+ask(?:s|ed)|\basking)[ \t]+(?:the|a|an|its|their)[ \t]+builders?\b",
+    )
+});
 /// An ask's verb.
 static ASK: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)\b(?:run|rerun|prove|show|reach|confirm|verify|measure|ensure|check|keep)\b")

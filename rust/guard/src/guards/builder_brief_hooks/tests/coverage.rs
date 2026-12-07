@@ -272,3 +272,40 @@ fn an_ask_in_a_clause_after_a_refusal_named_is_refused() {
         assert_eq!(said(&block("fix", "", notes)), Said::Pass, "{notes}");
     }
 }
+
+/// 477 T116, RED FIRST: T97 kept T94's third-person cut wherever a refusal is named, so a third-person ask told as the sentence's
+/// own (`The GM asks the builder to run coverage, or the gate refuses it`) was cut at its ask and passed. The cut now stands only
+/// where the ask is a relative clause telling of a note (`a note that asks the builder to`, `a note asking its builder to`). Both
+/// orders of ask and refusal in one sentence are pinned here, held and passing, beside T94's, T97's and T107's cases above.
+#[test]
+fn both_orders_of_ask_and_refusal_in_one_sentence() {
+    let m = marker("fix", 1, "T334", T271);
+    for note in [
+        // the ask first, a refusal after it
+        "The GM asks the builder to run coverage, or the gate refuses it.",
+        "The GM asks the builder to run coverage or the gate refuses it.",
+        "The coordinator asked its builder to prove 100% coverage, since the batch gate refuses gaps.",
+        "Prove 100% coverage: the batch gate refuses anything under it.",
+        // the refusal first, an ask after it
+        "The batch gate refuses anything under 100%, so prove 100% coverage.",
+        "The gate refuses a gap, so the GM asks the builder to run coverage.",
+        "The gate refused it, so the GM asks the builder to run coverage, or it refuses again.",
+    ] {
+        assert_eq!(
+            said(&block("fix", "", note)),
+            Said::CoverageAsk(m.clone(), note.to_owned()),
+            "{note}"
+        );
+    }
+    for notes in [
+        // a told ask first, its refusal after it
+        "A note that asks its builder to prove 100% coverage was refused at 09:12.",
+        "A note asking the builder to run coverage was refused.",
+        "The note which asked the builder to run coverage is what this guard refuses.",
+        // the refusal first, its told ask after it
+        "The guard refuses a note that asks the builder to run coverage.",
+        "This guard refuses a note, one that asks the builder to prove 100% coverage.",
+    ] {
+        assert_eq!(said(&block("fix", "", notes)), Said::Pass, "{notes}");
+    }
+}
