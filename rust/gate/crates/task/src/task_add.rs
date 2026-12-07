@@ -280,6 +280,32 @@ pub fn cli(words: &[String], cwd: &Path, title: &str) -> Reply {
     cli_with(words, cwd, title, &process_env)
 }
 
+/// [`cli`], and the text a filing it KEPT wrote: each file and the exact text put into it (its box, its section), none where it kept
+/// nothing - what a caller committing only its own lines takes out of the file to find them (477 T132: the tier review's carry).
+#[must_use]
+pub fn cli_wrote(
+    words: &[String],
+    cwd: &Path,
+    title: &str,
+) -> (Reply, Vec<(std::path::PathBuf, String)>) {
+    cli_wrote_with(words, cwd, title, &process_env)
+}
+
+/// [`cli_wrote`] with the environment's variables read through `env`.
+pub(crate) fn cli_wrote_with(
+    words: &[String],
+    cwd: &Path,
+    title: &str,
+    env: Env,
+) -> (Reply, Vec<(std::path::PathBuf, String)>) {
+    let mut wrote = Vec::new();
+    let said = cli_into(words, cwd, title, env, &mut wrote);
+    if said.code != 0 {
+        wrote.clear();
+    }
+    (said, wrote)
+}
+
 /// The process's environment, as the production entry reads it.
 fn process_env(k: &str) -> Option<String> {
     std::env::var(k).ok()
@@ -471,6 +497,17 @@ fn tree_of(root: &Path, feature: &str, title: &str) -> Result<Option<released::R
 
 /// [`cli`] with the environment's variables read through `env` (a closure in the tests).
 pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
+    cli_into(words, cwd, title, env, &mut Vec::new())
+}
+
+/// [`cli_with`], each file a filing wrote and its text put into `wrote` ([`cli_wrote`]).
+fn cli_into(
+    words: &[String],
+    cwd: &Path,
+    title: &str,
+    env: Env,
+    wrote: &mut Vec<(std::path::PathBuf, String)>,
+) -> Reply {
     let (physical, performance, args, section, tagged) = flags(words, title);
     let title = tagged.as_str();
     if args.len() != 1 || title.is_empty() {
@@ -558,6 +595,8 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
         performance,
     ) {
         Ok((out, err, filing, placed)) => {
+            wrote.push((d.join("tasks.md"), placed.tasks.text.clone()));
+            wrote.push((d.join("plan.md"), placed.plan.text.clone()));
             let marked = Unmark(&filing);
             let said = checked(&root, &filing, &placed, &lines, (out, err), &quick_ok)
                 .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));

@@ -68,7 +68,7 @@ impl World {
             if t.contains("refused") {
                 Err("task-add: refused".to_owned())
             } else {
-                Ok("T9".to_owned())
+                Ok(crate::review::Filed::bare("T9"))
             }
         };
         let p = self.root().join(name);

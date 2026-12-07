@@ -59,6 +59,8 @@ use crate::log;
 use crate::runner::run::snapshot::{review, REVIEW_ONLY};
 
 pub(crate) use carry::record;
+#[cfg(test)]
+pub(crate) use carry::Filed;
 use carry::{file_task, fixed};
 #[cfg(test)]
 use carry::{filed_id, home};

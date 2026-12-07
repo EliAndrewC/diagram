@@ -41,7 +41,7 @@ fn a_carried_edge_finding_joins_no_fix_up_though_the_runner_polls_while_it_is_fi
     let polled = std::cell::RefCell::new(None);
     let file = |_: &std::path::Path, _: &str, _: &str| {
         *polled.borrow_mut() = Some(step(&l));
-        Ok("T9".to_owned())
+        Ok(crate::review::Filed::bare("T9"))
     };
     let (said, code) = crate::review::record(
         &w.common,
@@ -146,7 +146,7 @@ fn a_record_killed_between_its_carried_finding_and_its_filing_leaves_the_finding
         ),
     )
     .unwrap();
-    let file = |_: &std::path::Path, _: &str, _: &str| -> Result<String, String> {
+    let file = |_: &std::path::Path, _: &str, _: &str| -> Result<crate::review::Filed, String> {
         panic!("killed between the finding and its filing")
     };
     let killed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

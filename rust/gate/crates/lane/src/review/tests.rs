@@ -456,7 +456,7 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
         if t.contains("refused") {
             Err("task-add: refused".to_owned())
         } else {
-            Ok("T9".to_owned())
+            Ok(crate::review::Filed::bare("T9"))
         }
     };
     let check = reply(
@@ -534,7 +534,7 @@ fn a_fix_up_s_own_finding_on_a_468_and_470_batch_is_filed_into_477() {
     let asked = RefCell::new(Vec::new());
     let file = |_: &Path, f: &str, _: &str| {
         asked.borrow_mut().push(f.to_owned());
-        Ok("T9".to_owned())
+        Ok(crate::review::Filed::bare("T9"))
     };
     let check = common.join("c1");
     let text = "ANSWERED f1 | a\nANSWERED f2 | b\n\
@@ -572,7 +572,7 @@ fn a_red_fix_up_checks_carried_finding_is_filed_beside_the_one_that_stops() {
     let asked = RefCell::new(Vec::new());
     let file = |_: &Path, f: &str, t: &str| {
         asked.borrow_mut().push((f.to_owned(), t.to_owned()));
-        Ok("T9".to_owned())
+        Ok(crate::review::Filed::bare("T9"))
     };
     let (said, code) = super::fixed((common, common), "u", "b1", "fff999", &check, &file).unwrap();
     assert_eq!(code, 1, "{said}");
@@ -657,7 +657,7 @@ fn a_fix_up_check_leaving_open_a_finding_that_stops_nothing_is_green_and_files_i
     let asked = RefCell::new(Vec::new());
     let file = |_: &Path, f: &str, t: &str| {
         asked.borrow_mut().push((f.to_owned(), t.to_owned()));
-        Ok("T240".to_owned())
+        Ok(crate::review::Filed::bare("T240"))
     };
     let check = common.join("c1");
     std::fs::write(
@@ -697,7 +697,7 @@ fn an_open_finding_of_no_change_s_commit_is_filed_under_the_home_feature() {
     let asked = RefCell::new(Vec::new());
     let file = |_: &Path, f: &str, _: &str| {
         asked.borrow_mut().push(f.to_owned());
-        Ok("T240".to_owned())
+        Ok(crate::review::Filed::bare("T240"))
     };
     let check = common.join("c1");
     std::fs::write(
@@ -822,7 +822,7 @@ fn a_finding_the_fix_up_deferred_to_a_filed_task_stays_answered_when_the_fix_up_
     let review = "FINDING 93b9c6eb54 | prose | dependent: no | occurred: no | docs/guards.md still says hourly\n\
                   FINDING 93b9c6eb54 | scope | dependent: no | occurred: yes | no after figure\nVERDICT: FINDINGS\n";
     tier_review::record(common, "t", "lane-125", &changes, review).unwrap();
-    let file = |_: &Path, _: &str, _: &str| Ok("T116".to_owned());
+    let file = |_: &Path, _: &str, _: &str| Ok(crate::review::Filed::bare("T116"));
     let check = common.join("c1");
     let reply = "ANSWERED f1 | the row restated\nOPEN f2 | stops: no | the after figure needs T106 live\nVERDICT: FINDINGS\nSTOPS: no\n";
     std::fs::write(&check, reply).unwrap();
@@ -865,7 +865,7 @@ fn a_deferral_the_log_cannot_take_is_said() {
     let file = |_: &Path, _: &str, _: &str| {
         std::fs::remove_file(&log).unwrap();
         std::fs::create_dir(&log).unwrap();
-        Ok("T9".to_owned())
+        Ok(crate::review::Filed::bare("T9"))
     };
     let check = common.join("c1");
     std::fs::write(
@@ -900,7 +900,7 @@ fn a_fix_up_check_s_trivial_findings_are_folded_into_the_next_fix_up_and_a_real_
     let asked = RefCell::new(Vec::new());
     let file = |_: &Path, f: &str, t: &str| {
         asked.borrow_mut().push((f.to_owned(), t.to_owned()));
-        Ok("T200".to_owned())
+        Ok(crate::review::Filed::bare("T200"))
     };
     let check = common.join("c1");
     std::fs::write(

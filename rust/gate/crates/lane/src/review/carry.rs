@@ -11,14 +11,22 @@ use l7r_gate_reviews::reviews::tier_review::{self, Change, Class};
 use super::{commits, follow_ups, own, shown, HOME};
 
 /// A carried finding filed as a task (464 T64): the tree it is filed in, `feature` and the task's `title`; the id it was filed
-/// under, or why not.
-pub(crate) type FileTask<'a> = &'a dyn Fn(&Path, &str, &str) -> Result<String, String>;
+/// under and the text it wrote ([`Filed`]), or why not.
+pub(crate) type FileTask<'a> = &'a dyn Fn(&Path, &str, &str) -> Result<Filed, String>;
+
+/// A filing's id and each file it wrote with the exact text it put there, which [`own`] commits alone (477 T132).
+#[derive(Debug)]
+pub(crate) struct Filed {
+    pub(crate) id: String,
+    pub(crate) wrote: Vec<(std::path::PathBuf, String)>,
+}
 
 /// `make task-add F=<feature> TITLE=<title>`'s own code run in `tree` (the session's clone, where `make tier-review` runs): the id
-/// its reply names, or the reply's words where it filed nothing.
-pub(super) fn file_task(tree: &Path, feature: &str, title: &str) -> Result<String, String> {
-    let said = l7r_gate_task::task_add::cli(&[feature.to_owned()], tree, title);
+/// its reply names and the text it wrote, or the reply's words where it filed nothing.
+pub(super) fn file_task(tree: &Path, feature: &str, title: &str) -> Result<Filed, String> {
+    let (said, wrote) = l7r_gate_task::task_add::cli_wrote(&[feature.to_owned()], tree, title);
     filed_id(&said.stdout)
+        .map(|id| Filed { id, wrote })
         .ok_or_else(|| format!("{}{}", said.stdout, said.stderr).trim().to_owned())
 }
 
@@ -171,7 +179,7 @@ fn file_each(
     message: &dyn Fn(&str) -> String,
 ) -> (String, i32) {
     let mut code = 0;
-    let mut before = own::Before::default();
+    let mut wrote = own::Wrote::default();
     let mut filed = Vec::new();
     for item in items {
         let (task, red) = file_one(
@@ -179,7 +187,7 @@ fn file_each(
             batch,
             item,
             (tree, file),
-            &mut before,
+            &mut wrote,
             &mut said,
         );
         code |= red;
@@ -190,7 +198,7 @@ fn file_each(
     }
     // what the carry wrote committed alone on the tree's HEAD (468 T117), which the tier-cycle's make file-staged COMMITTED=1 files
     let message = message(&filed.join(", "));
-    match own::commit(tree, &before, &message) {
+    match own::commit(tree, &wrote, &message) {
         Ok(Some(sha)) => {
             let _ = writeln!(said, "  committed alone on the tree's HEAD as {sha}: make file-staged COMMITTED=1 files it onto staging");
         }
@@ -204,7 +212,7 @@ fn file_each(
 }
 
 /// One carried finding of `batch` (an item of [`file_each`]): named where a task line already carries it, folded where trivial, else
-/// filed - `before` taking its feature's files first - and deferred. The task filed, if any, and 1 where any step failed. Its own
+/// filed - the text it wrote kept in `wrote` - and deferred. The task filed, if any, and 1 where any step failed. Its own
 /// function, the arms before the filing: a filing that never returns (a record killed mid-carry, 468 T182's unwinding test) leaves
 /// those arms' counts whole under coverage, which counts no unwinding (repair r239: in the loop, that test read the named arm 0).
 fn file_one(
@@ -212,7 +220,7 @@ fn file_one(
     batch: &str,
     (id, feature, title): (String, String, String),
     (tree, file): (&Path, FileTask),
-    before: &mut own::Before,
+    wrote: &mut own::Wrote,
     said: &mut String,
 ) -> (Option<String>, i32) {
     // a finding already carried as a task (468 T117: lane-125's f180, T114 beside repair r178's T116) is named, not filed again
@@ -234,8 +242,13 @@ fn file_one(
         return (None, 1);
     }
     let feature = follow_ups::filed_into(&feature).to_owned(); // 477 T02: 468's and 470's findings filed into 477
-    before.take(tree, &feature);
-    match file(tree, &feature, &title) {
+    match file(tree, &feature, &title).map(|f| {
+        // 477 T132: the filing's own text alone is committed, never another writer's edit made meanwhile
+        for (path, text) in f.wrote {
+            wrote.add(tree, &path, text);
+        }
+        f.id
+    }) {
         Ok(task) => {
             let _ = writeln!(said, "  carried: {id} filed as {feature} {task}");
             let task = format!("{feature} {task}");
@@ -356,4 +369,15 @@ pub(crate) fn record(
         said,
         &message,
     ))
+}
+
+#[cfg(test)]
+impl Filed {
+    /// A filing of `id` that names no text it wrote: a stand-in filer's, whose commit is no test's concern.
+    pub(crate) fn bare(id: &str) -> Self {
+        Self {
+            id: id.to_owned(),
+            wrote: Vec::new(),
+        }
+    }
 }
