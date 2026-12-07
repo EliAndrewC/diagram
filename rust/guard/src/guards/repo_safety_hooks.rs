@@ -1,4 +1,4 @@
-//! PROCESS: HISTORY_NEVER_REWRITTEN, HOST_REPO_NO_GIT_WRITES
+//! PROCESS: `HISTORY_NEVER_REWRITTEN`, `HOST_REPO_NO_GIT_WRITES`
 //! `repo-safety-hooks` (ported from the shell of the same name, feature 449 T034): THE GIT OPERATIONS THIS PROJECT SAYS MUST NEVER HAPPEN. A force
 //! push, which loses somebody else's work; a history rewrite (the GM 2026-08-25, constitution VI), which throws a paid verification away; a git write
 //! against `/host-l7r-repo`, the GM's own repository (file edits there are deliberately not blocked). The first two have no escape: "never" stops

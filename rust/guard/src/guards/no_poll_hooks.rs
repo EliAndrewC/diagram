@@ -1,4 +1,4 @@
-//! PROCESS: NO_POLLING, WAIT_BOUNDED_BY_PRODUCER
+//! PROCESS: `NO_POLLING`, `WAIT_BOUNDED_BY_PRODUCER`
 //! `no-poll-hooks` (features 165, 212, 227, 295; ported from `scripts/hooks/no-poll-hooks.sh`, feature 449 T009): A WAIT THE
 //! HARNESS CAN TRACK IS NOT POLLED. A loop that sleeps is refused, but the one permitted wait - watching a file - is backgrounded,
 //! given a proof of life and a 90-minute ceiling; a disguised `sleep` is refused; a process pattern that matches its own command is

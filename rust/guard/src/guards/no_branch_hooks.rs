@@ -1,4 +1,4 @@
-//! PROCESS: NO_LOCAL_BRANCHES
+//! PROCESS: `NO_LOCAL_BRANCHES`
 //! `no-branch-hooks` (ported from the shell of the same name, feature 449 T021): THIS PROJECT DOES NOT USE FEATURE BRANCHES, spec-kit
 //! work included (GM 2026-07-27). Isolation already comes from the session's own tree, so a branch is a second axis that buys nothing, and
 //! it broke the stop-work push for a whole session. This is the backstop for a branch made by hand; `NO_BRANCH_OK` with a reason is the
