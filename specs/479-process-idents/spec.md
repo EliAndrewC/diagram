@@ -24,7 +24,8 @@ and the session's three-phase proposal, which he approved; and its section "Amen
 which FR-018 to FR-020 carry; and its section "Amendment 2: how a self-assessment is run (2026-12-07)", his two messages on
 checklists, measurement and arbitration, verbatim, the session's answers to them (summarized), and his approval of both amendments,
 which FR-021 to FR-028 carry; and his next message there, on the seeded-flaw calibration test and starting the work, verbatim, with
-the session's record of it, which FR-029 and FR-016 carry.
+the session's record of it, which FR-029 and FR-016 carry; and its section "Amendment 3: build the seeded-flaw test now
+(2026-12-07)", his message on T14, verbatim, with the session's reading of it (summarized), which FR-029 and SC-022 now carry.
 
 ## Why
 
@@ -265,15 +266,17 @@ reviewer's criterion.
   and the round arbiter's rulings - too harsh when its findings are often overturned or fixed with no visible change; too lenient
   when its pass rate is high while problems surface later in what it passed. Calibration is itself one process decision, one ident
   shared across reviewers, not one per decision; the two measures are the session's, and every threshold on them is a GUESS until
-  measured. When that ident is created is the plan's. The seeded-flaw test is deferred, and kept open (FR-029).
+  measured. When that ident is created is the plan's. The seeded-flaw test is FR-029's.
 
-- **FR-029 The seeded-flaw calibration test is kept open, not built.** The GM, 2026-12-07: "we should MENTION the seeded-flaw
-  calibration test in some way that ensures it is captured and not forgotten, but we dont'need to IMPLEMENT it right away." The
-  test is the session's answer to amendment 2: an assessment given a known seeded flaw now and then, the cleanest test of a
-  reviewer's calibration (FR-028). The form is the session's, not his (`request.md`, its record of his message): "an open, deferred
-  task of this feature (and an item of the coverage ledger once it exists), never dropped". So `tasks.md` carries it as an open,
-  deferred task, and once the coverage ledger (FR-001) exists the test is an item of it, UNCOVERED until an ident covers it.
-  Building the test is out of scope (Out of scope); keeping it open is this requirement.
+- **FR-029 The seeded-flaw calibration test is built in this feature.** The GM, 2026-12-07 ~08:15Z (amendment 3): "T14 should
+  be built now even if we're not actively making use of it right away". This replaces his earlier word of 2026-12-07 (amendment
+  2), "we should MENTION the seeded-flaw calibration test in some way that ensures it is captured and not forgotten, but we
+  dont'need to IMPLEMENT it right away", under which the test was kept as an open, deferred task. The test is the session's answer
+  to amendment 2: an assessment given a known seeded flaw now and then, the cleanest test of a reviewer's calibration (FR-028).
+  It is built on the self-assessment run (FR-023) and its measurer and assessor (FR-026): an assessment can be given a
+  flaw known to be there, the assessor never told which, and whether its verdict found the flaw is recorded. What "not actively
+  making use of it right away" asks is the session's reading, not his words: the test is built and tested, and nothing has to
+  run it on a schedule yet. The test's item in the coverage ledger (FR-001) stays, UNCOVERED until an ident covers it.
 
 ### Phase 3: the meta-decisions as the first idents
 
@@ -312,8 +315,9 @@ same feature or not." So whether they join this feature or another is his to dis
 The process reviewer itself. Taking `docs/process-decisions.md`'s sections or the audit register as the first inventory of idents
 (the session's suggestion, 2026-12-07): part of the reviewer's own work above, beyond the three meta-idents. Any change to the
 research record or its claims: the claims machinery's code is reused, its records untouched.
-Building the seeded-flaw calibration test (FR-029): the GM, "we dont'need to IMPLEMENT it right away". This feature neither seeds
-flaws nor requires calibration to use them; keeping the test recorded and open is not out of scope (FR-029).
+Running the seeded-flaw calibration test on a schedule, or making use of what it records (FR-029): the GM, "even if we're not
+actively making use of it right away", read by the session as nothing having to run it on a schedule yet. Building and testing
+it is not out of scope (FR-029).
 
 ## Success criteria
 
@@ -389,8 +393,10 @@ flaws nor requires calibration to use them; keeping the test recorded and open i
   reviewer's overturned or no-change findings and its pass rate against problems found later in what it passed, from the review
   ledger and the round arbiter's rulings.
 
-- **SC-022** (FR-029): `tasks.md` holds a task for the seeded-flaw calibration test, open and marked deferred, until it is built;
-  once the coverage ledger exists, it holds an item for the test, UNCOVERED or COVERED BY an ident, never absent.
+- **SC-022** (FR-029): the seeded-flaw calibration test is built and its tests pass: an assessment given a known seeded flaw has
+  the assessor's verdict recorded as having found the flaw or not, and nothing the assessor is given says which item holds it;
+  no schedule or trigger runs it. Once the coverage ledger exists, it holds an item for the test, UNCOVERED or COVERED BY an ident,
+  never absent.
 
 ## Review history
 

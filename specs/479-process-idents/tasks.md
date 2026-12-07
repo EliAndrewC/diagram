@@ -2,9 +2,9 @@
 
 Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
 
-**Input**: `request.md` (the GM's words of 2026-12-06 and 2026-12-07, and amendments 1 and 2); `spec.md` (FAITHFUL, round 3); `plan.md`, whose decisions D1 to D27 and task sections these tasks build.
+**Input**: `request.md` (the GM's words of 2026-12-06 and 2026-12-07, and amendments 1 to 3); `spec.md` (FAITHFUL, round 3); `plan.md`, whose decisions D1 to D27 and task sections these tasks build.
 
-**The order** (spec FR-017, SC-010; plan D24): T01 moves the notes and T16 fixes the source-block guard, then phase 1 (T02 to T04), then phase 2 (T05 to T11, and T15), then phase 3 (T12), which waits on phase 2's checker (T05, T06) alone (SC-010), and the calibration ident (T13). Each task's queue line carries its `waits=` from plan D24. T14 is DEFERRED (FR-029): open, never queued, not built in this feature; its hold from the pool (`make pool-hold`, plan D25) is the session's, owed.
+**The order** (spec FR-017, SC-010; plan D24): T01 moves the notes and T16 fixes the source-block guard, then phase 1 (T02 to T04), then phase 2 (T05 to T11, and T15), then phase 3 (T12), which waits on phase 2's checker (T05, T06) alone (SC-010), and the calibration ident (T13). Each task's queue line carries its `waits=` from plan D24. T14, the seeded-flaw calibration test, is built in this feature after T09 and T10 (FR-029, the GM's amendment 3) and run by hand, on no schedule (plan D25); its queue line is the session's to add.
 
 Every task is tooling, so every task is `research: rendering`. A task whose files include a HELD file (`rust/guard/src/**` and `rust/guard/shared/src/**` but their tests, `scripts/hooks/*.sh`, the root `Makefile`; `guard_file_hooks.rs`'s `named`) says so; its builder runs `make guard-edit FILE=<file> WHY="<reason>"` for each before the first edit. Every task writes prose or code: American spellings, hyphens only.
 
@@ -34,7 +34,7 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T13 dev/process/REVIEWER_CALIBRATION, one ident for every reviewer (too harsh: overturned or wording-only fixes; too lenient: high pass rate with later regression marks), make reviewer-calibration measuring it from the review ledger, the arbiter's rulings and [regresses:] marks, its first measurement recorded - after T12 and T09 (plan D22)
       research: rendering
-- [ ] T14 DEFERRED, not to be built in this feature: the seeded-flaw calibration test (an assessment given a known seeded flaw now and then, to test a reviewer's calibration) - kept open so it is not forgotten, the GM 2026-12-07; never queued, to be held with make pool-hold, its ledger item filed by T02 (FR-029, plan D25)
+- [ ] T14 the seeded-flaw calibration test (an assessment given a known seeded flaw, to test a reviewer's calibration), built now and run by hand, on no schedule, the GM 2026-12-07 - make self-assessment-seed planting one figure in a seeded copy of a run with its key in seed.json, the assessor's bundle never holding the key, and make self-assessment-close recording the assessor's verdict on the item as FOUND, MISSED or NEEDS-MEASUREMENT in dev/process/seeded-flaws.jsonl - after T09 and T10 (FR-029, plan D25)
       research: rendering
 - [ ] T15 phase 2: process claims through the claims machinery - a PROCESS: citation owed a check when its unit or its ident's decision.md or ident.json moves, its own index dev/process/claims-index.json, claims-triage reused on a changed decision.md, a process-drift agent of impl-drift's shape judging each owed claim, findings report-only - after T06 (plan D14)
       research: rendering
