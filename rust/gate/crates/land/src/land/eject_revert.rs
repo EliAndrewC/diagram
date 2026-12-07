@@ -273,8 +273,8 @@ fn stops(
 ///
 /// Each is named against the stacked revert that brings it and the stop it was stacked for (`taken`: each later hand-in reverted
 /// with it, and the stopping paths it touched) - 477 T20: lane-251's eject of 476 T56 worded T98's five files as ones "the revert of
-/// 2575b63175 would touch", T98's revert stacked for T56's stop. Every such path is some stacked revert's own: the change's revert alone stages only its
-/// own paths, and [`touched`] reads each stacked hand-in without renames as this diff does (476 T14).
+/// 2575b63175 would touch", T98's revert stacked for T56's stop. [`touched`] reads each stacked hand-in without renames as this
+/// diff does (476 T14); a path no stacked revert touches is worded against the change's own revert.
 fn foreign(
     tree: &Path,
     tip: &str,
@@ -303,7 +303,12 @@ fn foreign(
                 ));
             }
         }
-        let whose = whose.join(" and the revert ");
+        // a path no stacked revert touches is named against the change's own revert (477 T20)
+        let whose = if whose.is_empty() {
+            format!("of {by}")
+        } else {
+            whose.join(" and the revert ")
+        };
         out.push(format!("{p} (the revert {whose} would touch it, a file {by} never changed - an eject reverts only its change's own files)"));
     }
     Ok(out)

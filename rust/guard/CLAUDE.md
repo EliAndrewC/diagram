@@ -95,6 +95,7 @@ so two tasks noting different entries edit different lines; add an entry as its 
 |  | `builder_pool_hooks` (451 T285) - no worktree made by hand under `/diagram/.worktrees/` (or the parked session clone's directory, while it stands: 463 T013), no pool tree or its build cache removed by hand (`shared::builder_pool`, the pool's registry, which the gate's `builder-tree` writes); |
 |  | `conflict_marker_hooks` (T023) - no staging of an unresolved merge conflict; |
 |  | `spec_commit_hooks` (467 T32) - a `spec-amend` or `spec-cycle` commit carries only its own feature's `specs/` paths (the cycle's ledger rows by `make ledger-owed COMMIT=`, never by git, 467 T42), `SPEC_COMMIT_OK` escapes; `gate_write_hooks` (T024) - no write the gate would see while it runs; |
+|  | `spec_commit_hooks/swept.rs` (477 T33) - the main session's broad `git add` or commit refused where it takes a `spec-cycle`, `spec-amend` or `tier-cycle` edit still uncommitted (each such edit recorded in `<git common dir>/l7r-agent-edits.json` with `HEAD`'s blob, spent by any commit of the file), naming the path-only add; `SWEEP_OK` escapes; |
 |  | `feature_approval_hooks` (T025) - no new feature without the GM's quoted approval; |
 |  | `budget_change_hooks` (T026) - a work budget changes only with the GM's own words; |
 |  | `ledger_hooks` (T027) - no commit of a ledger row short of a cell; |

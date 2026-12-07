@@ -65,9 +65,12 @@ fn a_refused_filing_or_one_naming_no_path_is_said_as_before_and_a_long_list_is_c
     let dir = crate::tests::repo("task-add-fold-told");
     let root = crate::tests::root_of(&dir);
     let d = root.join("specs/9001-x");
-    let boxes: String = (1..=7)
-        .map(|n| format!("- [ ] T0{n} edits scripts/gates/a.sh\n"))
-        .collect();
+    let boxes: String = (1..=7).fold(String::new(), |mut s, n| {
+        s.push_str("- [ ] T0");
+        s.push_str(&n.to_string());
+        s.push_str(" edits scripts/gates/a.sh\n");
+        s
+    });
     put(&root, "specs/9001-x/tasks.md", &boxes);
     let said = |code| crate::reply("filed\n".to_owned(), String::new(), code);
     let told = |title: &str, code| super::told(&root, &d, "T07", title, &env_of(&[]), said(code));

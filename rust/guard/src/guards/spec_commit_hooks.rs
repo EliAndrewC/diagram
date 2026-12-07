@@ -9,7 +9,8 @@
 //! commit of it takes the other's uncommitted rows too, so `spec-cycle`'s rows are committed by `make ledger-owed ... COMMIT=`, its
 //! own rows alone, which the refusal names. A path outside is refused, naming the commit limited to the agent's own paths (git leaves
 //! the rest staged, so the other cycle's commit still carries them) and the command that unstages a path staged by mistake. Every
-//! other session's and agent's commit passes, as does `SPEC_COMMIT_OK="<reason>"` in the command (recorded).
+//! other session's and agent's commit passes, as does `SPEC_COMMIT_OK="<reason>"` in the command (recorded). The other side, the
+//! main session's broad `git add` or commit taking an agent's uncommitted edit, is `swept.rs` (477 T33).
 // GUARD_EDIT_OK: 467 T32 - adding a guard, the spec agents' own-paths commit
 
 use std::path::Path;
@@ -27,7 +28,7 @@ use crate::shared::tool::ask_git_private;
 pub const GUARD: Guard = Guard {
     name: "spec-commit-hooks",
     events: &["PreToolUse"],
-    matcher: "Bash",
+    matcher: "Bash|Edit|Write|NotebookEdit",
     decide,
 };
 
@@ -51,6 +52,11 @@ fn joined(base: &str, tail: &str) -> String {
 
 /// Every `git commit` the command runs, each with the directory it runs in (a `cd` and `-C` followed). Heredoc bodies are payload.
 pub(crate) fn commits(cmd: &str, base: &str) -> Vec<Commit> {
+    calls(cmd, base, "commit")
+}
+
+/// Every `git <wanted>` the command runs, as [`commits`] reads a commit (477 T33: `swept` reads `git add` the same way).
+pub(crate) fn calls(cmd: &str, base: &str, wanted: &str) -> Vec<Commit> {
     let mut here = base.to_owned();
     let mut out = Vec::new();
     let body = strip_heredocs(cmd);
@@ -80,7 +86,7 @@ pub(crate) fn commits(cmd: &str, base: &str) -> Vec<Commit> {
         let Some((sub, tail)) = rest.split_first() else {
             continue;
         };
-        if sub != "commit" {
+        if sub != wanted {
             continue;
         }
         out.push(Commit {
@@ -312,6 +318,12 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             },
             str::to_owned,
         );
+    // 477 T33: a writer agent's edit recorded, the main session's broad add or commit judged against the records
+    swept::record(event, &base);
+    let swept = swept::judge(event, session, &base);
+    if !swept.is_empty() {
+        return swept;
+    }
     judge(event, session, &base)
 }
 
@@ -437,5 +449,6 @@ fn quoted(s: &str) -> String {
     format!("'{}'", s.replace('\'', r"'\''"))
 }
 
+pub(crate) mod swept;
 #[cfg(test)]
 mod tests;

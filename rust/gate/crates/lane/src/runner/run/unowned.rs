@@ -11,6 +11,11 @@
 //! however the session fixes it. Ending the batch voids its tier review and its fix-up's wait (the fix-up's commit is carried at
 //! the end, `fixup::ended`); the next snapshot is reviewed afresh - the cost of a fix that is a filing's, not the batch's.
 //!
+//! A CLOSING THE PUSH REFUSES (477 T35): the push's `closing` row names a feature by its directory's name alone, so the files it
+//! names are each such feature's `specs/<feature>/`, its owner the filing that last wrote it - a closing that reached `develop`
+//! owing what closing owes (lane-254, 2026-12-07: 449's 5ddc212fa2, the runner stopped twice) ends the batch so, and its owes paid
+//! on `develop` move the snapshot the changes re-form on. An arbiter's open fix, the one reason naming no feature, still stops.
+//!
 //! STOPS AS BEFORE (the algorithmically easier route: what clears them is not known to move `develop`): a row naming no file (a
 //! lock, an owed round, a row its cut left pathless, as lane-63's), an `origin` batch, a bisection's prefix - the stop line naming
 //! whatever files the rows do name.
@@ -25,12 +30,28 @@ use crate::{attribute, log};
 /// The lane log's event of such a refusal.
 pub const EVENT: &str = "unowned";
 
-/// The paths `text` names (ANSI taken out; a leading `/` and a `:<line>` cut): each a file of `tree`, or under `specs/<feature>/`.
+/// The push's `closing` row's refusal (`cohort/src/push.rs`'s `CHECKS`, the `closing` row): its reasons name each feature by its
+/// directory's name alone (`449-rust-codebase owes its implementation check ...`, `reviews::closing`'s reasons), never a path.
+const CLOSING: &str = "a feature this push closes owes what closing owes";
+
+/// The paths `text` names (ANSI taken out; a leading `/` and a `:<line>` cut): each a file of `tree`, or under `specs/<feature>/`;
+/// and, in the push's closing row ([`CLOSING`]), each feature its reasons name, as `specs/<feature>/` (477 T35: lane-254's row named
+/// 449's closing, a filing on `develop`, by `449-rust-codebase` alone, so it named no file and the runner stopped).
 pub(super) fn paths(tree: &Path, text: &str) -> Vec<String> {
     let text = attribute::plain(text);
     let mut out: Vec<String> = Vec::new();
     let split = |c: char| c.is_whitespace() || "|()[],;`'\"".contains(c);
+    let closing = text.contains(CLOSING);
     for word in text.split(split) {
+        let feature = word.split('/').next().unwrap_or_default();
+        let named = closing
+            && feature.starts_with(|c: char| c.is_ascii_digit())
+            && tree.join("specs").join(feature).is_dir();
+        let dir = format!("specs/{feature}/");
+        if named && !out.contains(&dir) {
+            out.push(dir);
+            continue;
+        }
         let p = word.trim_start_matches('/');
         let p = p
             .split(':')
