@@ -213,7 +213,9 @@ pub(super) fn seed(
     }
     let marked = mark(root, &to_rel)
         .map(|m| marks + &m + "\n")
-        .ok_or_else(|| std::io::Error::other(format!("git cannot hash its path for {MARKS}")));
+        .ok_or(std::io::Error::other(format!(
+            "git cannot hash its path for {MARKS}"
+        )));
     std::fs::create_dir_all(&dir)
         .and_then(|()| std::fs::write(root.join(MARKS), marked?))
         .and_then(|()| std::fs::write(&key_at, format!("{key:#}\n")))

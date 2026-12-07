@@ -394,39 +394,9 @@ fn rec(kind: &str, ts: &str, id: &str, content: &Value) -> String {
     json!({"type": kind, "timestamp": ts, "message": {"id": id, "content": content}}).to_string()
 }
 
-/// A projects directory of four transcripts in the window (a session, a reviewing subagent, a builder subagent, a headless
-/// builder), one after it and one of another project; and a root holding the files they read.
-fn rank_fixture(tag: &str) -> (l7r_shared::tempdir::TempDir, l7r_shared::tempdir::TempDir) {
-    let root = crate::checks::scratch(&format!("{tag}-root"));
-    std::fs::create_dir_all(root.join("docs")).unwrap();
-    std::fs::create_dir_all(root.join("specs/1-x")).unwrap();
-    std::fs::write(
-        root.join("docs/big.md"),
-        format!("{BIG}\nThe second line of the big file, long too.\n"),
-    )
-    .unwrap();
-    std::fs::write(root.join("specs/1-x/plan.md"), "### T1\n").unwrap();
-    let projects = crate::checks::scratch(&format!("{tag}-projects"));
-    let sub = projects.join("-diagram-x/sess/subagents");
-    std::fs::create_dir_all(&sub).unwrap();
-    std::fs::create_dir_all(projects.join("-other")).unwrap();
-    let (day, before) = ("2026-12-01T10:00:00Z", "2026-11-30T23:00:00Z");
-    let session = [
-        rec("user", before, "", &json!("hello")),
-        rec("assistant", before, "m0", &json!([use_("o", "Read", &json!({"file_path": "/diagram/docs/big.md"}))])),
-        rec("user", before, "", &json!([result("o", &json!("early"))])),
-        rec("assistant", day, "m1", &json!([use_("a", "Read", &json!({"file_path": "/diagram/.worktrees/b1/docs/big.md"}))])),
-        rec("user", day, "", &json!([result("a", &json!("x".repeat(100)))])),
-        json!({"type": "attachment", "timestamp": day, "attachment": {"type": "nested_memory", "path": "/diagram/rust/CLAUDE.md",
-            "content": {"path": "/diagram/rust/CLAUDE.md", "content": "y".repeat(40)}}})
-        .to_string(),
-        rec("assistant", day, "m2", &json!([{"type": "text", "text": "a"}])),
-        rec("assistant", day, "m2", &json!([{"type": "text", "text": "b"}])),
-        rec("assistant", day, "m3", &json!([{"type": "text", "text": "c"}])),
-        "not json".to_owned(),
-    ];
-    std::fs::write(projects.join("-diagram-x/sess.jsonl"), session.join("\n")).unwrap();
-    let review = [
+/// The reviewing subagent's transcript: a cat of two files, a plan-section, an `ls` and a Grep, each answered.
+fn review_transcript(day: &str) -> [String; 4] {
+    [
         rec("user", day, "", &json!("review this")),
         rec(
             "assistant",
@@ -460,14 +430,12 @@ fn rank_fixture(tag: &str) -> (l7r_shared::tempdir::TempDir, l7r_shared::tempdir
             "n2",
             &json!([{"type": "text", "text": "done"}]),
         ),
-    ];
-    std::fs::write(sub.join("agent-a.jsonl"), review.join("\n")).unwrap();
-    std::fs::write(
-        sub.join("agent-a.meta.json"),
-        r#"{"agentType":"spec-fidelity"}"#,
-    )
-    .unwrap();
-    let builder = [
+    ]
+}
+
+/// The builder subagent's transcript: its brief and a Read of the plan.
+fn builder_transcript(day: &str) -> [String; 4] {
+    [
         rec("user", day, "", &json!("BUILDER-BRIEF 477 T1 KIND=fix")),
         rec(
             "assistant",
@@ -491,7 +459,49 @@ fn rank_fixture(tag: &str) -> (l7r_shared::tempdir::TempDir, l7r_shared::tempdir
             "q2",
             &json!([{"type": "text", "text": "done"}]),
         ),
+    ]
+}
+
+/// A projects directory of four transcripts in the window (a session, a reviewing subagent, a builder subagent, a headless
+/// builder), one after it and one of another project; and a root holding the files they read.
+fn rank_fixture(tag: &str) -> (l7r_shared::tempdir::TempDir, l7r_shared::tempdir::TempDir) {
+    let root = crate::checks::scratch(&format!("{tag}-root"));
+    std::fs::create_dir_all(root.join("docs")).unwrap();
+    std::fs::create_dir_all(root.join("specs/1-x")).unwrap();
+    std::fs::write(
+        root.join("docs/big.md"),
+        format!("{BIG}\nThe second line of the big file, long too.\n"),
+    )
+    .unwrap();
+    std::fs::write(root.join("specs/1-x/plan.md"), "### T1\n").unwrap();
+    let projects = crate::checks::scratch(&format!("{tag}-projects"));
+    let sub = projects.join("-diagram-x/sess/subagents");
+    std::fs::create_dir_all(&sub).unwrap();
+    std::fs::create_dir_all(projects.join("-other")).unwrap();
+    let (day, before) = ("2026-12-01T10:00:00Z", "2026-11-30T23:00:00Z");
+    let session = [
+        rec("user", before, "", &json!("hello")),
+        rec("assistant", before, "m0", &json!([use_("o", "Read", &json!({"file_path": "/diagram/docs/big.md"}))])),
+        rec("user", before, "", &json!([result("o", &json!("early"))])),
+        rec("assistant", day, "m1", &json!([use_("a", "Read", &json!({"file_path": "/diagram/.worktrees/b1/docs/big.md"}))])),
+        rec("user", day, "", &json!([result("a", &json!("x".repeat(100)))])),
+        json!({"type": "attachment", "timestamp": day, "attachment": {"type": "nested_memory", "path": "/diagram/rust/CLAUDE.md",
+            "content": {"path": "/diagram/rust/CLAUDE.md", "content": "y".repeat(40)}}})
+        .to_string(),
+        rec("assistant", day, "m2", &json!([{"type": "text", "text": "a"}])),
+        rec("assistant", day, "m2", &json!([{"type": "text", "text": "b"}])),
+        rec("assistant", day, "m3", &json!([{"type": "text", "text": "c"}])),
+        "not json".to_owned(),
     ];
+    std::fs::write(projects.join("-diagram-x/sess.jsonl"), session.join("\n")).unwrap();
+    let review = review_transcript(day);
+    std::fs::write(sub.join("agent-a.jsonl"), review.join("\n")).unwrap();
+    std::fs::write(
+        sub.join("agent-a.meta.json"),
+        r#"{"agentType":"spec-fidelity"}"#,
+    )
+    .unwrap();
+    let builder = builder_transcript(day);
     std::fs::write(sub.join("agent-b.jsonl"), builder.join("\n")).unwrap();
     std::fs::write(
         sub.join("agent-b.meta.json"),
@@ -541,7 +551,7 @@ fn rank_fixture(tag: &str) -> (l7r_shared::tempdir::TempDir, l7r_shared::tempdir
 #[test]
 fn the_rank_counts_every_agent_type_and_attachment_over_every_md_file() {
     let (root, projects) = rank_fixture("reads-rank");
-    let words = |extra: &[&str]| -> Vec<String> {
+    let words = || -> Vec<String> {
         let mut v: Vec<String> = [
             "--rank",
             "--since",
@@ -560,10 +570,9 @@ fn the_rank_counts_every_agent_type_and_attachment_over_every_md_file() {
             "--projects".to_owned(),
             projects.display().to_string(),
         ]);
-        v.extend(extra.iter().map(|s| (*s).to_owned()));
         v
     };
-    let r = cli(&words(&[]), Path::new("/nowhere"));
+    let r = cli(&words(), Path::new("/nowhere"));
     assert_eq!(r.code, 0, "{}", r.stderr);
     let out = &r.stdout;
     // big.md: the session's Read (100 bytes, 2 later calls), the review's cat (BIG's line and its newline of the 2 files named,
@@ -595,4 +604,38 @@ fn the_rank_counts_every_agent_type_and_attachment_over_every_md_file() {
     let four = out.contains("4 transcripts with records in the window");
     assert!(four, "{out}");
     assert_eq!(cli(&["--rank".to_owned()], Path::new("/nowhere")).code, 2);
+}
+
+/// A record with no timestamp is read, and one of a type the rank does not count (`system`) passes by; a `head` of a file known
+/// counts its `==> <file> <==` header line among its line-matched bytes.
+#[test]
+fn the_rank_reads_an_untimed_record_and_counts_a_head_header() {
+    let root = crate::checks::scratch("reads-rank-head-root");
+    std::fs::create_dir_all(root.join("docs")).unwrap();
+    std::fs::write(root.join("docs/small.md"), format!("{BIG}\n")).unwrap();
+    let day = "2026-12-01T10:00:00Z";
+    let text = format!("==> docs/small.md <==\n{BIG}");
+    let lines = [
+        json!({"type": "system", "message": {"content": "no timestamp"}}).to_string(),
+        rec(
+            "assistant",
+            day,
+            "m1",
+            &json!([use_("h", "Bash", &json!({"command": "head docs/small.md"}))]),
+        ),
+        rec("user", day, "", &json!([result("h", &json!(text))])),
+    ];
+    let path = root.join("t.jsonl");
+    std::fs::write(&path, lines.join("\n")).unwrap();
+    let w = rank::Window {
+        since: "2026-12-01T00:00:00Z".to_owned(),
+        until: "2026-12-02T00:00:00Z".to_owned(),
+    };
+    let mut tally = rank::Tally::default();
+    rank::scan(&path, &w, &mut rank::Lines::new(&root), &mut tally);
+    let f = &tally.files["docs/small.md"];
+    assert_eq!(
+        (tally.scanned, f.reads, f.entry, f.whole),
+        (1, 1, text.len(), text.len())
+    );
 }

@@ -10,7 +10,10 @@ use serde_json::{json, Value};
 
 use super::super::tests::{git, tick, HOLD_S};
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
-use super::{ahead, frozen, unheld, unheld_of, Change, Watch, FROZEN, FROZEN_S, UNHELD, UNHELD_S};
+use super::{
+    ahead, frozen, tier_alive_of, unheld, unheld_of, Change, Watch, FROZEN, FROZEN_S, UNHELD,
+    UNHELD_S,
+};
 use crate::log;
 use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
 
@@ -168,7 +171,6 @@ fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
         );
     };
     let alive = || false;
-    let tier_alive = || true;
     let asks = Cell::new(0);
     let open = || {
         asks.set(asks.get() + 1);
@@ -196,7 +198,7 @@ fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
         promotion: Some(Watch {
             frozen_s: FROZEN_S,
             unheld_s: UNHELD_S,
-            tier_alive: &tier_alive,
+            tier_alive: &alive,
             unheld: &open,
         }),
     };
@@ -308,6 +310,8 @@ fn the_readers_on_a_bare_clone_find_nothing() {
     let common = t.path().join(".git");
     assert!(ahead(&common).is_none());
     assert!(unheld_of(&common)().is_empty());
+    // no correctness tier's runner holds its lock
+    assert!(!tier_alive_of(&common)());
     // a feature-less integrate entry, ejected (r329's shape): offered or passed over, held by no tree
     let dir = common.join(log::DIR);
     std::fs::create_dir_all(&dir).unwrap();
@@ -320,6 +324,13 @@ fn the_readers_on_a_bare_clone_find_nothing() {
         "eject",
         &json!({"batch": "lane-1", "change": sha, "repair": "r9", "why": "conflict"}),
     );
+    // a builder's tree held for another task, passed over by the held trees' filter, and a free one
+    let pool = json!({"trees": [{"tree": "/x/b1", "feature": "477", "tasks": ["T1"], "since": ""}, {"tree": "/x/b2", "feature": "", "tasks": [], "since": ""}]});
+    std::fs::write(
+        common.join(l7r_shared::builder_pool::FILE),
+        pool.to_string(),
+    )
+    .unwrap();
     let found = unheld_of(&common)();
     let ids: Vec<&str> = found.iter().map(|(r, _)| r.as_str()).collect();
     assert_eq!(ids, ["r9"], "{found:?}");

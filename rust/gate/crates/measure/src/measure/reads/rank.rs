@@ -92,7 +92,13 @@ pub fn targets(tool: &str, input: &Value) -> Vec<String> {
     let get = |k: &str| input.get(k).and_then(Value::as_str).unwrap_or_default();
     let hit = |r: &Regex, s: &str| r.is_match(s).unwrap_or(false);
     match tool {
-        "Read" if get("file_path").ends_with(".md") => vec![norm(get("file_path"))],
+        "Read"
+            if Path::new(get("file_path"))
+                .extension()
+                .is_some_and(|e| e == "md") =>
+        {
+            vec![norm(get("file_path"))]
+        }
         "Grep" => md_paths(&format!("{} {}", get("path"), get("glob"))),
         "Bash" if hit(&PLANSEC, get("command")) => vec![PLAN_SECTION.to_owned()],
         "Bash" if hit(&READERS, get("command")) => {
@@ -339,12 +345,17 @@ pub fn scan(path: &Path, w: &Window, lines: &mut Lines, tally: &mut Tally) {
     }
     tally.scanned += 1;
     let who = kind_of(path, first.as_deref().unwrap_or_default());
+    add(tally, &who, events, calls.len());
+}
+
+/// A transcript's `events` added to `tally` under its agent type `who`, `calls` its model calls in all.
+fn add(tally: &mut Tally, who: &str, events: Vec<Event>, calls: usize) {
     let mut seen: HashSet<String> = HashSet::new();
     for e in events {
-        let later = calls.len() - e.at;
+        let later = calls - e.at;
         for Share(fp, entry, whole) in e.shares {
             tally.events += 1;
-            let k = tally.kinds.entry(who.clone()).or_default();
+            let k = tally.kinds.entry(who.to_owned()).or_default();
             (k.0, k.1) = (k.0 + 1, k.1 + entry);
             let f = tally.files.entry(fp.clone()).or_default();
             f.reads += 1;
@@ -353,7 +364,7 @@ pub fn scan(path: &Path, w: &Window, lines: &mut Lines, tally: &mut Tally) {
             f.carried += entry * later;
             f.max = f.max.max(entry);
             f.transcripts += usize::from(seen.insert(fp));
-            let k = f.kinds.entry(who.clone()).or_default();
+            let k = f.kinds.entry(who.to_owned()).or_default();
             (k.0, k.1) = (k.0 + 1, k.1 + entry);
             *f.tools.entry(e.tool.clone()).or_default() += 1;
             let d = f.days.entry(e.day.clone()).or_default();

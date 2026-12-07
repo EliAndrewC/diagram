@@ -1,6 +1,8 @@
 //! 451 T147's pin: a landing of T1 with T2's open plan review owed refuses nothing for T2, writes T1's own row, and still refuses a
 //! ticked task's, a block review's and any other pass.
 
+use std::fmt::Write as _;
+
 use serde_json::json;
 
 use super::super::super::tests::put;
@@ -398,7 +400,7 @@ fn a_page_session_brief_named_by_its_step_is_left_to_the_task_naming_its_session
     for (sid, name, body) in briefs {
         put(&env.cwd, &format!("specs/449-x/briefs/{name}"), body);
         let brief = env.cwd.join("specs/449-x/briefs").join(name);
-        text += &format!("{sid} {}\n", brief.display());
+        let _ = writeln!(text, "{sid} {}", brief.display());
     }
     std::fs::write(&index, text).unwrap();
     let got = cli(

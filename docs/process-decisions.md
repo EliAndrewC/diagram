@@ -1638,3 +1638,15 @@ revert on develop, as 464 T62 accepted.
 develop guard's wrong block locks sessions out (the case above that the fallback does not catch), or if the guard log's
 `develop-crashed` entries show main's guard answering for long stretches. In that last case main's older guards would be doing
 the work, and the last good develop build may be the better fallback for a failed build.
+
+## The guard table's process idents counted before any is written (481 T02, spec FR-004 and SC-003, plan D10 and D11, 2026-12-07)
+
+**DECIDED** by 481's spec and plan, not here: the count is the measurement SC-003 asks to stand before any of 481's idents is
+written, so that the idents written later can be checked against it. **Measured** (`dev/measurements/2026-12-07/481-t02-count/`,
+its `count.jsonl` and `groups.tsv`, at base 0c3bc66dfb): the guard table's 85 rows and the knob table's 33 knobs, each read once
+and sorted by hand into the process decisions it enforces, come to 99 idents (91 from rows, 8 from knobs alone), 5 retired, 6
+exceptions. **Command**: no one command counts decisions; the rows and knobs by `grep -c` of the tables' lines less their headers,
+the idents by `cut -f6` of `groups.tsv` then `sort -u`, as `count.jsonl` records. **Weighed and not taken**: writing the idents
+first and counting what was written (the count would then check nothing). **Falsifier**: 481's written idents differing from
+this count by more than the rows the parts re-sort, each difference unexplained in its part's tick note. This entry exists
+because the audit register refuses a saved measurement no entry names (451 T320); lane-281's fix-up wrote it.

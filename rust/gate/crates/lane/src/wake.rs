@@ -654,21 +654,19 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
         }
         if let Some((b, waited, repair)) = awaiting(&all, (w.now)(), w.fixup_stall_s) {
             let said = awaiting_line(w.common, &b, waited, &repair);
-            let fields = json!({"batch": b.id, "why": STALLED, "line": said});
-            let now = l7r_gate_core::record::repo::utc_now();
-            log::append(w.common, &now, "owed", &fields)?;
+            owe(
+                w.common,
+                &json!({"batch": b.id, "why": STALLED, "line": said}),
+            )?;
             continue;
         }
         let stranded = if alive {
             // a live runner's batch silent past the bound: said at once, no grace - the bound is the grace (461 T107)
             if let Some((b, quiet)) = stalled(&all, (w.now)(), w.stall_s) {
                 let said = stalled_line(w.common, &b, quiet);
-                let fields = json!({"batch": b.id, "why": STALLED, "line": said});
-                log::append(
+                owe(
                     w.common,
-                    &l7r_gate_core::record::repo::utc_now(),
-                    "owed",
-                    &fields,
+                    &json!({"batch": b.id, "why": STALLED, "line": said}),
                 )?;
                 continue;
             }
@@ -682,12 +680,9 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
                 let lane = lane_only(log::read(w.common));
                 let waiting = w.waiting.map_or_else(Vec::new, |asked| asked());
                 if let Some(line) = held_stale(&lane, &h, (w.now)(), w.hold_s, &waiting) {
-                    let fields = json!({"why": HOLD, "held_since": h.utc, "line": line});
-                    log::append(
+                    owe(
                         w.common,
-                        &l7r_gate_core::record::repo::utc_now(),
-                        "owed",
-                        &fields,
+                        &json!({"why": HOLD, "held_since": h.utc, "line": line}),
                     )?;
                     continue;
                 }
@@ -707,12 +702,7 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
             if (w.now)() - first >= w.grace_s {
                 fields["why"] = json!(DEAD);
                 fields["line"] = json!(line);
-                log::append(
-                    w.common,
-                    &l7r_gate_core::record::repo::utc_now(),
-                    "owed",
-                    &fields,
-                )?;
+                owe(w.common, &fields)?;
                 continue;
             }
         } else {
@@ -733,6 +723,16 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
         }
         (w.sleep)(w.poll_s);
     }
+}
+
+/// One `owed` line of `fields` appended to the lane's log at this moment.
+fn owe(common: &Path, fields: &serde_json::Value) -> Result<(), String> {
+    log::append(
+        common,
+        &l7r_gate_core::record::repo::utc_now(),
+        "owed",
+        fields,
+    )
 }
 
 /// The heartbeat's `owed` line written where one is owed ([`wait`]'s step, 464 T160): whether it was.
@@ -843,7 +843,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     // 468 T275: the lane drained
     let idle_lane = || drained::idle(common, &pick);
     // 477 T104: the correctness tier's runner alive, and the repairs no builder holds
-    let tier_alive = || l7r_shared::lane_wake::lock_held(common, l7r_shared::lane_wake::CHECK_LOCK);
+    let tier_alive = promotion::tier_alive_of(common);
     let unheld = promotion::unheld_of(common);
     let origin = l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(common));
     let w = Wait {
@@ -877,7 +877,12 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     for l in pair::sweep(common) {
         let _ = writeln!(stderr, "{l}");
     }
-    match wait(&w) {
+    replied(stderr, wait(&w))
+}
+
+/// [`wait_cli`]'s reply: the wait's lines printed after `stderr`'s sweep lines, exit 0; its error, exit 1.
+fn replied(stderr: String, got: Result<Vec<String>, String>) -> Reply {
+    match got {
         Ok(lines) => {
             let mut stdout = String::new();
             for l in lines {

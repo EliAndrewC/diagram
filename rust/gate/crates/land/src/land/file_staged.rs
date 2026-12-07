@@ -335,8 +335,8 @@ fn filed_aside(
 /// What [`under`]'s note says, which the filing's reply reads to name where the clone stands.
 const UNDER: &str = "moved under the filing";
 
-/// HELD COMMITS NEVER CHECKED OUT OVER (477 T105): where the tree's HEAD no longer stands at `from`, the commit the filing left it at
-/// - another writer committed there while the filing ran - the note that it is left there, else none. WHY: on 2026-12-07 at
+/// HELD COMMITS NEVER CHECKED OUT OVER (477 T105): where the tree's HEAD no longer stands at `from`, the commit the filing left it at,
+/// because another writer committed there while the filing ran, the note that it is left there, else none. WHY: on 2026-12-07 at
 /// 09:52:02 the spec-cycle committed 481's FR-014 (2e9101c03d) on the clone's 9f4534b8a5 while a filing run aside of its draft read
 /// that HEAD, and at 09:52:23 the filing's checkout of its own commit moved the clone off 2e9101c03d; the agent made it again.
 fn under(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
@@ -386,29 +386,36 @@ fn moved(tree: &Path, head: &str, to: &str, kept_back: bool) -> Result<Option<St
     )))
 }
 
+/// `head` brought onto `tip`: itself where `tip` is its ancestor (a fast-forward), else their merge, and how; where the merge
+/// stops, its files, the tree put back at `head`.
+fn brought(tree: &Path, head: &str, tip: &str) -> Result<Result<(String, String), Stop>, String> {
+    if git(tree, &["merge-base", "--is-ancestor", tip, head])?.0 == 0 {
+        return Ok(Ok((head.to_owned(), "a fast-forward".to_owned())));
+    }
+    let subject = format!(
+        "file-staged: the clone's {} filed onto staging {}",
+        short(head),
+        short(tip)
+    );
+    match take_main::merge_as(tree, head, tip, &subject, THE_CLONE_S)? {
+        Ok((to, kept)) if kept.is_empty() => Ok(Ok((to, "merged".to_owned()))),
+        Ok((to, kept)) => Ok(Ok((to, format!("merged, resolved: {}", kept.join(", "))))),
+        Err(stops) => {
+            onto(tree, tip, head)?;
+            Ok(Err(Stop::Merge(stops)))
+        }
+    }
+}
+
 /// Step 3 and 4: `head` brought under `staging`, a lost swap done again on the tip that stands; `between` the test seam between
 /// the commit and the swap. The tip `staging` now holds and how it got there, or the files that stop.
 fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, String> {
     let mut tip = branches::tip(tree, STAGING)?.unwrap_or_default();
     let first = tip.clone();
     for _ in 0..=TAKE_TRIES {
-        let ahead = git(tree, &["merge-base", "--is-ancestor", &tip, head])?.0 == 0;
-        let (to, how) = if ahead {
-            (head.to_owned(), "a fast-forward".to_owned())
-        } else {
-            let subject = format!(
-                "file-staged: the clone's {} filed onto staging {}",
-                short(head),
-                short(&tip)
-            );
-            match take_main::merge_as(tree, head, &tip, &subject, THE_CLONE_S)? {
-                Ok((to, kept)) if kept.is_empty() => (to, "merged".to_owned()),
-                Ok((to, kept)) => (to, format!("merged, resolved: {}", kept.join(", "))),
-                Err(stops) => {
-                    onto(tree, &tip, head)?;
-                    return Ok(Err(Stop::Merge(stops)));
-                }
-            }
+        let (to, how) = match brought(tree, head, &tip)? {
+            Ok(it) => it,
+            Err(stop) => return Ok(Err(stop)),
         };
         // a task id on a second task line, which the filing would put on `staging` (464 T131): stopped before the swap
         let taken = super::taken_ids::introduced(tree, &tip, &to)?;
