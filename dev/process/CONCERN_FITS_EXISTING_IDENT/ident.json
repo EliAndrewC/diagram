@@ -1,0 +1,7 @@
+{
+  "label": "UNMEASURED",
+  "values": [],
+  "triggers": [{"kind": "event", "case": "the first case that arises: a concern whose fit under an existing ident is in question"}],
+  "enforcement": {"none": "no procedure yet (FR-015)"},
+  "self_assessment": {"none": "no procedure yet (FR-015)"}
+}
