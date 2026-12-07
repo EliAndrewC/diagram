@@ -50,3 +50,5 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T18 the close: docs/guards/CLAUDE.md made FR-007's index naming make guards and no part, the tools' path lists moved from the parts to the ident directories under dev/process/, and the closing checks (spec FR-005, FR-007, FR-008, SC-001, SC-002, SC-004, SC-006; plan D22)
       research: rendering
+- [ ] T19 the retired Python function cap's leftover: rust/gate/crates/tree/src/checks.rs line 19 maps paths to the check "function-cap" (scripts/gates/check-function-cap.py, deleted in ad8097a50b, 449 T78), which no file under the roots runs (grep -rln at 0c3bc66dfb, 481 T02); remove the arm with the row's retirement (guard part 06 row 8, T12)
+      research: rendering
