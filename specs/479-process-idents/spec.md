@@ -395,7 +395,7 @@ it is not out of scope (FR-029).
 
 - **SC-022** (FR-029): the seeded-flaw calibration test is built and its tests pass: an assessment given a known seeded flaw has
   the assessor's verdict recorded as having found the flaw or not, and nothing the assessor is given says which item holds it;
-  no schedule or trigger runs it. Once the coverage ledger exists, it holds an item for the test, UNCOVERED or COVERED BY an ident,
+  nothing to run it on a schedule is required of this feature (the session's reading, FR-029). Once the coverage ledger exists, it holds an item for the test, UNCOVERED or COVERED BY an ident,
   never absent.
 
 ## Review history
