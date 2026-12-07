@@ -17,6 +17,7 @@ mod partial_citations;
 mod pipe_race;
 pub mod process_coverage;
 pub mod process_idents;
+pub mod process_self_assessment;
 mod question_size;
 mod research_pointers;
 mod run_plausible;
@@ -117,6 +118,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("gm-attributions") => (gm_attributions::USAGE_LOG_TOOL, gm_attributions::cli(rest)),
         Some("process-coverage") => (process_coverage::USAGE_LOG_TOOL, process_coverage::cli(rest)),
         Some("process-idents") => (process_idents::USAGE_LOG_TOOL, process_idents::cli(rest)),
+        Some("process-self-assessment") => (process_self_assessment::USAGE_LOG_TOOL, process_self_assessment::cli(rest)),
         // the registry's half of feature 234, ported with it by feature 449 T149 (`ask:449-T065-scope` placed it in phase 4)
         Some("entry-headings") => {
             let (said, recorded) = l7r_gate_registry::headings::cli(rest, root);
@@ -130,7 +132,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             let code = needs(rest.first().map_or("", String::as_str), root);
             return crate::Reply { stdout: String::new(), stderr: String::new(), code };
         }
-        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | rust-tooling | guard-deps | audit-register | research-pointers | house-style-delta | gm-attributions | process-coverage | process-idents | pipe-race [args]\n".to_owned(), code: 2 },
+        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | rust-tooling | guard-deps | audit-register | research-pointers | house-style-delta | gm-attributions | process-coverage | process-idents | process-self-assessment | pipe-race [args]\n".to_owned(), code: 2 },
     };
     crate::stamp::record_for(
         root,
