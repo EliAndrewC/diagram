@@ -37,10 +37,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 - [ ] T06 The implementation check, the reply on #24 and the report (D6; FR-001, FR-003, FR-004, FR-008)
       research: rendering
       verify: `make impl-check F=454` reports nothing missing; the reply is on diagram#24
-- [ ] T08 write the settle briefs s6-write.md and c6-check.md (+ c6-checks.md stub) for one page-session queue in /diagram/.worktrees/pages, in the shape of s5-write.md and c5-check.md: S6 settles C5's STILL OWED (briefs/c5-checks.md lines 7 and 10: the page-image readings for 0352, 0353, 0355, 0356, 0357 and the Crawfurd entry) and owed #185 (0354 fn-1, fn-3, fn-13 quote-check PARTIAL; 0353's Table 7-2 cited only in a comment); C6 checks what S6 moved; then T06 (implementation-check.md, make impl-check F=454) is the coordinator's
-      research: rendering
-- [ ] T09 make quick red on staging 0c3bc66dfb: house style finds a British spelling of center at specs/454-distance-and-traded-goods-prices/briefs/handoff.md:193 (62f15ef188, not on origin/main); spell it the American way or quote it (found by 481 T02)
-      research: rendering
 - [ ] GM review (make gm-reviewed F=454) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
