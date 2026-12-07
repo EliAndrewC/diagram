@@ -10,7 +10,7 @@
 //! dispatch, or a call outside the coordinator's tree, so the 107 dispatches of that week that wrote nothing are untouched.
 //!
 //! Passed: a defined agent (`<tree>/.claude/agents/<type>.md`: `spec-amend` writes a spec there by design), a briefed builder (its
-//! marker; `builder_confine_hooks` holds it to its own tree), the four kept files and the git directory (a report, a handoff), scratch
+//! marker; `builder_confine_hooks` holds it to its own tree), the kept files and the git directory (a report, a handoff), scratch
 //! and a pool tree's files, and a subagent whose brief cannot be read (a guard that cannot see does not guess, as the context cap).
 //! The escapes: the dispatch's own `BUILDER_BRIEF_OK: <reason>` line (the one `builder_brief_hooks` takes - an ad-hoc agent sent to
 //! edit the coordinator's tree states why it is no builder at its dispatch), or the clone's live `COORDINATOR_EDIT_OK` permit.

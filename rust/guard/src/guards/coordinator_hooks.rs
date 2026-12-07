@@ -30,11 +30,12 @@
 //! count of 2026-11-30, so none is read until one does), a formatter (`cargo fmt`), a script run by name, a path only a variable or a computed Python expression names.
 //!
 //! - (d) `other` (461 T255; the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): an Edit,
-//!   Write or `NotebookEdit` of ANY file of the clone but the four the coordinator keeps - a feature's `tasks.md` and `request.md`,
-//!   the reviewer notes (`dev/process/reviewer-notes.md`, 479 T01) and `dev/review-ledger.md` - or its git directory is
-//!   refused, naming `make builder-brief` and the tasks that automate the session's hand fixes (that day it wrote
+//!   Write or `NotebookEdit` of ANY file of the clone but those the coordinator keeps (`l7r_shared::coordinator`) - a
+//!   feature's `tasks.md` and `request.md`, the reviewer notes (`dev/process/reviewer-notes.md`, 479 T01), their coverage ledger
+//!   (`dev/process/coverage.jsonl`, 479 T02) and `dev/review-ledger.md` - or its git directory is refused,
+//!   naming `make builder-brief` and the tasks that automate the session's hand fixes (that day it wrote
 //!   `dev/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 dev/audits
-//!   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the four). Since 461 T260 the shell's writes take the
+//!   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the kept files). Since 461 T260 the shell's writes take the
 //!   same list (a heredoc or redirect into `dev/audits/`, `docs/` or the Makefile passed where the Edit tool was refused), but a
 //!   git DISCARD of such a file - the committed text put back - passes (`held_shell`);
 //! - (e) `logs` (`logs.rs`): a Bash script over `.git/l7r-events`, `.git/builder-pool.log` or `.git/l7r-lane` longer than a
@@ -46,7 +47,7 @@
 //! - (g) `scratch` (`scratch.rs`, 470 T102): the main session's Read of a file under a Claude scratchpad, re-attached whole after
 //!   every compaction, naming its `cat` or `sed -n` through Bash; `SCRATCH_READ_OK="<reason>" true` opens a permit for the Read tool.
 //!
-//! Scratch (but for (g)'s Read), a pool tree's files and the four kept files match no rule.
+//! Scratch (but for (g)'s Read), a pool tree's files and the kept files match no rule.
 //!
 //! THE ESCAPES, each a reason of two words or more, each recorded as `coordinator` in the guard log (`make audit`):
 //! `COORDINATOR_EDIT_OK="<reason>"` for (a), (b), (d) and (e) - in the Bash command that writes, or, for the Edit and Write tools (which
@@ -89,7 +90,7 @@ const HAND_FIXES: &str =
 pub(crate) enum Rule {
     Spec,
     Code,
-    /// (d) 461 T255: any other file of the clone an Edit or Write names - the coordinator keeps four (`kept`).
+    /// (d) 461 T255: any other file of the clone an Edit or Write names - but those the coordinator keeps (`kept`).
     Other,
 }
 
@@ -121,8 +122,8 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
 }
 
 /// Whether the clone's file `parts` is one the coordinator keeps by hand (461 T255): a feature's `tasks.md` and `request.md`, the
-/// reviewer notes, the review ledger (the one list, `l7r_shared::coordinator`, which `make file-staged` commits alone, 462 T626) -
-/// and its git directory, the records and reports its make targets write.
+/// reviewer notes, their coverage ledger, the review ledger (the one list, `l7r_shared::coordinator`, which `make file-staged`
+/// commits alone, 462 T626) - and its git directory, the records and reports its make targets write.
 // GUARD_EDIT_OK: feature 462 T626 - the kept list moved to the shared library, unchanged, so file-staged reads the same four files
 fn kept(parts: &[&str]) -> bool {
     matches!(parts, [".git", ..]) || crate::shared::coordinator::kept(parts)
@@ -439,8 +440,8 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
         }
         Rule::Other => format!(
             "BLOCKED: {rel} - the coordinating session writes only a feature's tasks.md and request.md, the reviewer notes \
-             (dev/process/reviewer-notes.md) and dev/review-ledger.md; a source, doc or dev/audits entry goes to \
-             a builder.\n\
+             (dev/process/reviewer-notes.md), their coverage ledger (dev/process/coverage.jsonl) and dev/review-ledger.md; a \
+             source, doc or dev/audits entry goes to a builder.\n\
              Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> TITLE=\"<title>\")\n\
              {HAND_FIXES}\n\
              {escape}\n"

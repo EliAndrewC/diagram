@@ -444,7 +444,7 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
         &base.join("free.patch"),
         "--- a/dev/guard-messages.tsv\n+++ b/dev/guard-messages.tsv\n",
     );
-    // 461 T260: a patch of a file outside the four kept is a write of it, as an edit is
+    // 461 T260: a patch of a file outside the kept files is a write of it, as an edit is
     assert!(refused(
         &bash(
             &clone,
@@ -580,10 +580,10 @@ fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
 }
 
 /// 461 T255 (the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): the main session's Edit
-/// or Write of any file of its clone but the four it keeps is a builder's - the day's dev/audits entry written by hand among them -
+/// or Write of any file of its clone but those it keeps is a builder's - the day's dev/audits entry written by hand among them -
 /// and the refusal names the brief, and the tasks that automate the session's hand fixes of tooling gaps.
 #[test]
-fn an_edit_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder() {
+fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     let (_dir, clone) = world("other");
     let audit =
         json!({"file_path": clone.join("dev/audits/lane-end-carry-tries.md"), "content": "x"});
@@ -592,6 +592,8 @@ fn an_edit_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder() {
         &got,
         "BLOCKED: dev/audits/lane-end-carry-tries.md - the coordinating session writes only"
     ));
+    // 479 T17: the coverage ledger, the session's since 479 T02, is named among the kept files a refused session may write
+    assert!(refused(&got, "dev/process/coverage.jsonl"));
     assert!(refused(
         &got,
         "make builder-brief T=<task> F=<feature> KIND=fix"
@@ -706,7 +708,7 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
 }
 
 /// 461 T260: the main session's SHELL writes take T255's list as its Edit and Write calls do - a heredoc, redirect, `sed -i`, copy,
-/// program or git write of any file of the clone but the four it keeps - its git directory, scratch and a pool tree still free,
+/// program or git write of any file of the clone but those it keeps - its git directory, scratch and a pool tree still free,
 /// and a git DISCARD (the committed text put back) of such a file free: it writes nothing the session wrote.
 #[test]
 fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder() {
@@ -749,7 +751,7 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
         let words = format!("BLOCKED: {rel} - ");
         assert!(refused(&bash(&clone, cmd), &words), "{cmd}");
     }
-    // the four kept files, the git directory, scratch, a pool tree, a make target, a discard, the escape
+    // the kept files, the git directory, scratch, a pool tree, a make target, a discard, the escape
     let tree = format!("echo x > {}/docs/x.md", pool_tree(&dir).display());
     for free in [
         "printf x | tee -a specs/461-lane/request.md >> dev/process/reviewer-notes.md".to_owned(),
