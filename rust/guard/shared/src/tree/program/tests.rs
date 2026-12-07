@@ -163,10 +163,10 @@ fn placed_takes_a_literal_that_is_a_path_where_the_shell_stands() {
         &rs
     )
     .is_empty());
-    // a joined pair whose second part is absolute is no path under the first
+    // a joined pair whose second part is absolute is no path under the first: it lands where it names (477 T62)
     assert_eq!(
         all_program_names("(Path('a') / '/b.rs').touch()", Some("/w"), true, true, &rs),
-        Vec::<String>::new()
+        ["/b.rs"]
     );
 }
 
@@ -301,6 +301,33 @@ fn a_path_of_three_or_more_literals_is_named_whole() {
         ),
         ["/w/c.rs"]
     );
+}
+
+/// 477 T62 (filed by T60): a single absolute literal joined onto a base by `/`, or as a later argument of `Path(` or `join(`, lands
+/// where it names, as pathlib and `os.path.join` drop what stands before it - `placed` names it whatever the base; after `+` (a
+/// string's concatenation, `R + '/x.html'`) it is still a tail on a base it cannot see, and a relative tail still names nothing.
+#[test]
+fn an_absolute_literal_joined_onto_a_base_lands_where_it_names() {
+    let placed = |body: &str| all_program_names(body, Some("/w"), true, true, &rs);
+    for (body, want) in [
+        ("(Path('a') / '/b.rs').touch()", "/b.rs"),
+        (
+            "(Path(x) / '/w/Makefile.rs').write_text(s)",
+            "/w/Makefile.rs",
+        ),
+        ("p = d /\n  '/k/c.rs'\nopen(p, 'w')", "/k/c.rs"),
+        ("open(os.path.join(x, '/k/c.rs'), 'w')", "/k/c.rs"),
+        ("Path(x, '/k/c.rs').touch()", "/k/c.rs"),
+    ] {
+        assert_eq!(placed(body), [want], "{body}");
+    }
+    for body in [
+        "open(R + '/k/c.rs', 'w')",
+        "(Path(x) / 'c.rs').touch()",
+        "open(os.path.join(x, 'c.rs'), 'w')",
+    ] {
+        assert!(placed(body).is_empty(), "{body}");
+    }
 }
 
 /// Programs holding each shape the reader's patterns read, and their near misses, with Unicode whitespace where `\s` stands.

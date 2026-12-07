@@ -248,6 +248,25 @@ fn joined_on(body: &str, at: usize) -> bool {
     TAIL_BEFORE.is_match(&body[from..at])
 }
 
+/// Whether the literal `lit` at `at` is absolute and joined as a path's part - after `/`, or a later argument of `Path(` or `join(`
+/// (past a `,`, its call's parenthesis open on the same line): pathlib and `os.path.join` drop what stands before an absolute part,
+/// so it lands where it names whatever its base (477 T62). After `+`, a string's concatenation, it stays `joined_on`'s tail.
+fn absolute_part(body: &str, at: usize, lit: &str) -> bool {
+    if !lit.starts_with('/') {
+        return false;
+    }
+    let t = body[..at].trim_end();
+    if t.ends_with('/') {
+        return true;
+    }
+    let line = t.rsplit('\n').next().unwrap_or(t);
+    t.ends_with(',')
+        && line
+            .rfind('(')
+            .filter(|&i| !line[i..].contains(')'))
+            .is_some_and(|i| line[..i].ends_with("Path") || line[..i].ends_with("join"))
+}
+
 // Each `..._BEFORE` pattern ends at `$` past `\s*`, Unicode's `White_Space` as `str::trim_end` drops it, and each `..._AFTER` starts at
 // `^`: so each gate reads the end, or the start, of the window it is asked of (451 T96).
 static OPEN_BEFORE: Lazy = Lazy::new(|t| t.trim_end().ends_with("open("), || re(r"\bopen\(\s*$"));
@@ -335,7 +354,7 @@ fn tail_could(text: &str) -> bool {
 /// single literal, then every joined pair, then every literal a function of the program's own writes onto a root (`bound`) - until
 /// `found` answers false. `wanted` is asked before a literal's uses are read, so a caller's cheap test spares the scan. `placed`
 /// (gate-write's and the event log's) takes only a literal that is a path where the shell stands: `shaped`, and not `joined_on` a base
-/// the program computes - a reader failing open on a path it cannot resolve, where make-only, fail-closed, counts any literal naming a
+/// the program computes unless it is an `absolute_part` of the path, which lands where it names (477 T62) - a reader failing open on a path it cannot resolve, where make-only, fail-closed, counts any literal naming a
 /// guard file - and names a literal `bound` places only where it places it, not where the shell stands too, those placements first:
 /// a root's own literal (`R = Path('l7r')`) is a directory beside a computed write, which a caller may take, and named first it hid
 /// the file the write reaches (467 T29: window#170's `put('x/a.py')` refused as a write of `l7r`, not `l7r/x/a.py`).
@@ -379,7 +398,7 @@ fn each(
         if path(lit)
             && !(placed && bound.iter().any(|(at, _)| *at == start))
             && wanted(&at)
-            && !(placed && joined_on(&body, start - 1))
+            && !(placed && !absolute_part(&body, start - 1, lit) && joined_on(&body, start - 1))
             && !(!placed && scratch_rooted(&body, start - 1))
             && !text(quoted)
             && !(reads && only_read(&body, lit, &masked))
