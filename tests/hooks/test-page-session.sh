@@ -47,7 +47,7 @@ EOS
   chmod +x "$N/scripts/gates/l7r-gate.sh"
   echo keep > "$N/sub/f"; echo .worktrees/ > "$N/.gitignore"
   g -C "$N" add -A && g -C "$N" commit -qm base
-  g -C "$N" worktree add -q --detach "$R"
+  g -C "$N" worktree add -q --detach "$R"; g -C "$N" config user.name Test; g -C "$N" config user.email test@example.invalid
   B="$T/brief-write.md"; echo "a brief" > "$B"; B2="$T/brief-check.md"; echo "another" > "$B2"
 }
 role() { printf '%s\n' "$1" > "$T/role"; echo "${2:-0}" > "$T/role.rc"; }
@@ -114,6 +114,69 @@ ok "exit 0" '[ "$RC" = 0 ]'
 ok "the runner is handed --agents and the file's JSON" \
    'runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" --agents "{\"judge\":{}}" -- "$B"'
 ok "no claude was run" '[ ! -e "$T/forbidden" ]'
+
+# A BRIEF FILED ON STAGING OR DEVELOP (477 T144): $1 is the branch the coordinator's commit of a brief (and its checks stub beside it)
+# is put on, $2 the brief's path under the tree; the coordinator's tree goes back to main's base after, as a tree that never took it
+filed() {
+  mkdir -p "$R/$(dirname "$2")"; echo "the brief" > "$R/$2"; echo "the checks stub" > "$R/$(dirname "$2")/checks.md"
+  g -C "$R" add -A && g -C "$R" commit -qm "the brief, filed"; FILED=$(g -C "$R" rev-parse HEAD)
+  g -C "$R" branch -f "$1" HEAD
+}
+FB=specs/999-x/briefs/c8.md
+pages_log() { g -C "$P" log -1 --format=%B; }
+
+echo "case 8: a brief filed on staging, named in the coordinator's tree, absent from the pages tree - taken in by cherry-pick -x"
+setup; pages; role "$P"; filed staging "$FB"; run "$R/$FB"
+ok "exit 0" '[ "$RC" = 0 ]'
+ok "the pages tree took the filing commit, its origin recorded" \
+   'pages_log | grep -Fx "(cherry picked from commit $FILED)" >/dev/null && [ "$(cat "$P/$FB")" = "the brief" ]'
+ok "the commit's other files came with it" '[ "$(cat "$P/specs/999-x/briefs/checks.md")" = "the checks stub" ]'
+ok "it says what it took and from where" \
+   'grep -F "page-session: took $(g -C "$R" rev-parse --short "$FILED") into the pages tree $P - its brief $FB was on staging, not there" "$T/out" >/dev/null'
+ok "the runner is handed the pages tree's copy" 'runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$P/$FB"'
+ok "the pages tree is clean" '[ -z "$(g -C "$P" status --porcelain)" ]'
+run "$R/$FB"
+ok "a second start takes nothing again" \
+   '[ "$RC" = 0 ] && [ "$(g -C "$P" rev-list --count HEAD)" = 2 ] && runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$P/$FB"'
+
+echo "case 9: a brief on develop alone, as a then: step beside a plain brief - taken in, the prefix kept"
+setup; pages; role "$P"; filed develop specs/999-x/briefs/queue.sh; chmod +x "$R/specs/999-x/briefs/queue.sh"; run "$B then:$R/specs/999-x/briefs/queue.sh"
+ok "exit 0, the step's file in the pages tree" '[ "$RC" = 0 ] && [ -f "$P/specs/999-x/briefs/queue.sh" ]'
+ok "the runner is handed the plain brief unchanged and the step in the pages tree" \
+   'runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$B" "then:$P/specs/999-x/briefs/queue.sh"'
+
+echo "case 10: a brief in the coordinator's tree on neither branch - named unchanged, with a note"
+setup; pages; role "$P"; mkdir -p "$R/specs/999-x/briefs"; echo draft > "$R/$FB"; run "$R/$FB"
+ok "exit 0, the runner handed the named path" '[ "$RC" = 0 ] && runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$R/$FB"'
+ok "the note says the pages tree lacks it" \
+   'grep -F "page-session: NOTE - $FB is not in the pages tree $P nor added on staging or develop" "$T/out" >/dev/null'
+ok "the pages tree took no commit" '[ "$(g -C "$P" rev-list --count HEAD)" = 1 ]'
+
+echo "case 11: the filing commit conflicts in the pages tree - refused, exit 2, the pick undone, no session"
+setup; pages; role "$P"; echo "pages' own" > "$P/sub/f"; g -C "$P" commit -qam "pages' own"
+echo "coordinator's" > "$R/sub/f"; filed staging "$FB"; run "$R/$FB"
+ok "exit 2" '[ "$RC" = 2 ]'
+ok "it names the commit and the hand steps" \
+   'grep -F "page-session: the pages tree $P did not take $(g -C "$R" rev-parse --short "$FILED") (above), which adds $FB on staging" "$T/out" >/dev/null'
+ok "the pick is undone and the tree clean" \
+   '[ -z "$(g -C "$P" status --porcelain)" ] && ! g -C "$P" rev-parse -q --verify CHERRY_PICK_HEAD >/dev/null && [ ! -e "$P/$FB" ]'
+ok "the runner was not called" '[ ! -e "$T/runner" ]'
+
+echo "case 12: the pages tree holds uncommitted work - refused, exit 2, nothing taken, no session"
+setup; pages; role "$P"; filed staging "$FB"; echo "mid-session" > "$P/sub/f"; run "$R/$FB"
+ok "exit 2, named" '[ "$RC" = 2 ] && grep -F "page-session: the pages tree $P holds uncommitted changes" "$T/out" >/dev/null'
+ok "nothing taken, the work kept" '[ ! -e "$P/$FB" ] && [ "$(cat "$P/sub/f")" = "mid-session" ] && [ ! -e "$T/runner" ]'
+
+echo "case 14: a brief named in the coordinator's tree whose pages copy differs - named unchanged, with a note, nothing taken"
+setup; pages; role "$P"; filed staging "$FB"; g -C "$P" cherry-pick "$FILED" >/dev/null; echo "edited since" > "$R/$FB"; run "$R/$FB"
+ok "exit 0, the runner handed the named path" '[ "$RC" = 0 ] && runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$R/$FB"'
+ok "the note says the copies differ" 'grep -F "page-session: NOTE - the pages tree'"'"'s $FB differs from $R/$FB, so its session reads $R/$FB as named" "$T/out" >/dev/null'
+ok "no commit added" '[ "$(g -C "$P" rev-list --count HEAD)" = 2 ]'
+
+echo "case 13: a brief already in the pages tree - named unchanged, nothing taken"
+setup; pages; role "$P"; mkdir -p "$P/specs/999-x/briefs"; echo here > "$P/$FB"; g -C "$P" add -A; g -C "$P" commit -qm here; run "$P/$FB"
+ok "exit 0, the runner handed it, no commit added" \
+   '[ "$RC" = 0 ] && runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$P/$FB" && [ "$(g -C "$P" rev-list --count HEAD)" = 2 ]'
 
 echo
 echo "$PASS passed, $FAIL failed"
