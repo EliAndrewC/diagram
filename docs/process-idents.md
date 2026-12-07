@@ -265,10 +265,11 @@ its own lines, or in the comments and attributes just above it (a module's `//!`
 comment on its line or a comment line just above, at any one place its key is read. One marker carries every setting on its line.
 
 THE BASELINE, `dev/process-citation-baseline.jsonl`: every setting that stood uncited when T06 landed, keyed by file, name and
-initializer (a Rust item's initializer with comments dropped and white space collapsed), not by line. A listed setting passes. The
-list only shrinks:
+initializer (a Rust item's whole initializer, read from its `=` to the item's ending `;` outside any bracket, with comments dropped
+and white space collapsed; 479 T25), not by line. A listed setting passes. The list only shrinks:
 
-- a line the merge base's copy lacks is refused;
+- a line the merge base's copy lacks is refused, but where its setting stood uncited in the base's own tree, file, name and initializer
+  alike, as read now: the reader catching up (479 T22, a function body's settings; T25, a whole initializer);
 - a line whose setting now cites, or is gone or changed, is refused until `scripts/gates/l7r-gate.sh check process-idents --prune`
   drops it;
 - a changed initializer is a new key, so the changed setting owes its marker;

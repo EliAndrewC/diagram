@@ -457,6 +457,113 @@ fn an_ident_value_is_matched_with_the_setting_it_names() {
     refused(&root, "ident.json does not parse");
 }
 
+/// 479 T25 (tier finding f334): an initializer is read to its item's ending `;` at depth 0, not to its first closing brace, so a
+/// change past that brace leaves the baseline and owes its marker, and the value match counts every literal.
+#[test]
+fn an_initializer_is_keyed_whole_to_its_ending_semicolon() {
+    let root = repo("pi-whole");
+    let g = mark("//", "GUESS");
+    put(
+        &root,
+        "rust/gate/a.rs",
+        "const KEPT: usize = if cfg!(test) { 8 } else { 20_000 };\nconst PAIR: (&str, u32) = (\"a;}\", { 7 });\nconst LIST: [u32; 2] = [\n    1, // ;}\n    { 2 },\n];\nconst AFTER: u32 = 3;\n",
+    );
+    put(
+        &root,
+        "rust/gate/b.rs",
+        &format!("const LATE: u32 = if cfg!(test) {{\n    1\n}} else {{\n    2 {g}\n}};\nconst TWO: usize = if cfg!(test) {{ 8 }} else {{ 20_000 }}; {g}\n"),
+    );
+    assert_eq!(run(&root, &["--seed"]).code, 0);
+    let text = std::fs::read_to_string(root.join(BASELINE)).unwrap();
+    for init in [
+        r#""name":"KEPT","kind":"rust","init":"if cfg!(test) { 8 } else { 20_000 }""#,
+        r#""name":"PAIR","kind":"rust","init":"(\"a;}\", { 7 })""#,
+        r#""name":"LIST","kind":"rust","init":"[ 1, { 2 }, ]""#,
+        r#""name":"AFTER","kind":"rust","init":"3""#,
+    ] {
+        assert!(text.contains(init), "{init} not in {text}");
+    }
+    assert!(!text.contains("LATE"), "{text}");
+    passes(&root);
+    valued(&root, &value("rust/gate/b.rs:TWO#2", "20000"));
+    passes(&root);
+    valued(&root, &value("rust/gate/b.rs:TWO", "20000"));
+    refused(&root, "TWO's initializer holds 2 numeric literals");
+    valued(&root, &value("rust/gate/b.rs:TWO#2", "20000"));
+    commit(&root);
+    based(&root);
+    put(
+        &root,
+        "rust/gate/a.rs",
+        "const KEPT: usize = if cfg!(test) { 8 } else { 30_000 };\nconst PAIR: (&str, u32) = (\"a;}\", { 7 });\nconst LIST: [u32; 2] = [\n    1, // ;}\n    { 2 },\n];\nconst AFTER: u32 = 3;\n",
+    );
+    refused(
+        &root,
+        "the setting KEPT (if cfg!(test) { 8 } else { 30_000 }) cites no process decision",
+    );
+}
+
+/// 479 T25: a base line keyed again because the key is read differently now is no gained line (T22's `stood_at`: the base's own
+/// source reads as that new key); a line whose setting changed too is still gained.
+#[test]
+fn a_base_line_keyed_again_by_the_reader_is_not_gained() {
+    let root = repo("pi-rekey");
+    let kept = "const KEPT: usize = if cfg!(test) { 8 } else { 20_000 };\n";
+    put(&root, "rust/gate/a.rs", kept);
+    put(&root, "Makefile", "K = 3\n");
+    let line = |name: &str, kind: &str, init: &str, file: &str| {
+        format!(
+            "{{\"file\":\"{file}\",\"name\":\"{name}\",\"kind\":\"{kind}\",\"init\":\"{init}\"}}\n"
+        )
+    };
+    // the base as the reader before T25 keyed it
+    let old = line("KEPT", "rust", "if cfg!(test) { 8 }", "rust/gate/a.rs")
+        + &line("K", "knob", "3", "Makefile");
+    put(&root, BASELINE, &old);
+    commit(&root);
+    based(&root);
+    refused(
+        &root,
+        "lists rust/gate/a.rs KEPT (if cfg!(test) { 8 }), no longer found",
+    );
+    let whole = line(
+        "KEPT",
+        "rust",
+        "if cfg!(test) { 8 } else { 20_000 }",
+        "rust/gate/a.rs",
+    );
+    put(
+        &root,
+        BASELINE,
+        &(whole.clone() + &line("K", "knob", "3", "Makefile")),
+    );
+    passes(&root);
+    // the setting changed as well: its new line is gained
+    put(&root, "rust/gate/a.rs", &kept.replace("20_000", "30_000"));
+    put(
+        &root,
+        BASELINE,
+        &(line(
+            "KEPT",
+            "rust",
+            "if cfg!(test) { 8 } else { 30_000 }",
+            "rust/gate/a.rs",
+        ) + &line("K", "knob", "3", "Makefile")),
+    );
+    refused(
+        &root,
+        "gained rust/gate/a.rs KEPT (if cfg!(test) { 8 } else { 30_000 })",
+    );
+    put(&root, "rust/gate/a.rs", kept);
+    put(&root, "Makefile", "K = 4\n");
+    put(
+        &root,
+        BASELINE,
+        &(whole + &line("K", "knob", "4", "Makefile")),
+    );
+    refused(&root, "gained Makefile K (4)");
+}
+
 #[test]
 fn literals_are_read_outside_strings_chars_and_comments() {
     let read = |s: &str| literals(s).1;

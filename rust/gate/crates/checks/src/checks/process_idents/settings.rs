@@ -14,8 +14,8 @@
 //! directly above, beside any one place its key is read.
 //!
 //! THE BASELINE (`dev/process-citation-baseline.jsonl`): every setting standing uncited when T06 landed, keyed by file, name and
-//! initializer (a Rust item's initializer with its comments dropped and its white space collapsed; a knob's value; a default's
-//! default), not by line. A listed one passes; one not listed is refused. It only shrinks: a line the merge base's copy lacks is
+//! initializer (a Rust item's whole initializer, from its `=` to the item's ending `;` at depth 0, with its comments dropped and its
+//! white space collapsed, 479 T25; a knob's value; a default's default), not by line. A listed one passes; one not listed is refused. It only shrinks: a line the merge base's copy lacks is
 //! refused, but where its setting stood uncited in the base's own tree, file, name and initializer alike (the reader catching up,
 //! 479 T22), and a line whose setting now cites or is gone is refused until `--prune` drops it. A listed setting moved to another file
 //! with its name and initializer unchanged, or renamed in its file with its initializer unchanged, is carried by its old line, one for
@@ -128,34 +128,71 @@ fn raw_end(c: &[char], at: usize) -> Option<usize> {
     )
 }
 
+/// Past the comment, string or character literal opening at `at`, and whether it is a comment; None where none opens there (a
+/// lifetime's `'` opens none).
+fn opaque(c: &[char], at: usize) -> Option<(usize, bool)> {
+    let rest = &c[at..];
+    if rest.starts_with(&['/', '/']) {
+        return Some((
+            (at..c.len()).find(|&k| c[k] == '\n').unwrap_or(c.len()),
+            true,
+        ));
+    }
+    if rest.starts_with(&['/', '*']) {
+        let end = (at + 2..c.len())
+            .find(|&k| c[k..].starts_with(&['*', '/']))
+            .map_or(c.len(), |k| k + 2);
+        return Some((end, true));
+    }
+    if let Some(end) = raw_end(c, at) {
+        return Some((end, false));
+    }
+    if c[at] == '"'
+        || (c[at] == '\'' && (c.get(at + 1) == Some(&'\\') || c.get(at + 2) == Some(&'\'')))
+    {
+        let quote = c[at];
+        let mut k = at + 1;
+        while k < c.len() && c[k] != quote {
+            k += if c[k] == '\\' { 2 } else { 1 };
+        }
+        return Some(((k + 1).min(c.len()), false));
+    }
+    None
+}
+
+/// The chars of an item's text from just past its `=` up to its ending `;` at depth 0 of `()`, `[]` and `{}`, comments, strings and
+/// characters skipped (479 T25: the claims reader's item ends at its first closing brace, so `if cfg!(test) { 8 } else { 20_000 }`
+/// was keyed as `if cfg!(test) { 8 }` and a change to `20_000` stayed baselined).
+fn to_semicolon(c: &[char]) -> usize {
+    let (mut at, mut depth) = (0, 0i64);
+    while at < c.len() {
+        if let Some((end, _)) = opaque(c, at) {
+            at = end;
+            continue;
+        }
+        match c[at] {
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => depth -= 1,
+            ';' if depth == 0 => return at,
+            _ => {}
+        }
+        at += 1;
+    }
+    c.len()
+}
+
 /// A Rust initializer's text with its comments dropped and its white space collapsed, and its numeric literals in reading order: a
 /// digit inside a string, a character or a comment is none, nor a tuple field's index (`PAIR.0`).
 pub(super) fn literals(init: &str) -> (String, Vec<String>) {
     let c: Vec<char> = init.chars().collect();
     let (mut out, mut found, mut at) = (String::new(), Vec::new(), 0);
     while at < c.len() {
-        let rest = &c[at..];
-        if rest.starts_with(&['/', '/']) {
-            at = (at..c.len()).find(|&k| c[k] == '\n').unwrap_or(c.len());
-            out.push(' ');
-        } else if rest.starts_with(&['/', '*']) {
-            at = (at + 2..c.len())
-                .find(|&k| c[k..].starts_with(&['*', '/']))
-                .map_or(c.len(), |k| k + 2);
-            out.push(' ');
-        } else if let Some(end) = raw_end(&c, at) {
-            out.extend(&c[at..end]);
-            at = end;
-        } else if c[at] == '"'
-            || (c[at] == '\'' && (c.get(at + 1) == Some(&'\\') || c.get(at + 2) == Some(&'\'')))
-        {
-            let quote = c[at];
-            let mut k = at + 1;
-            while k < c.len() && c[k] != quote {
-                k += if c[k] == '\\' { 2 } else { 1 };
+        if let Some((end, comment)) = opaque(&c, at) {
+            if comment {
+                out.push(' ');
+            } else {
+                out.extend(&c[at..end]);
             }
-            let end = (k + 1).min(c.len());
-            out.extend(&c[at..end]);
             at = end;
         } else if c[at].is_ascii_digit()
             && !word(at.checked_sub(1).and_then(|p| c.get(p)))
@@ -229,8 +266,12 @@ fn constants(
     outer: &str,
     out: &mut Vec<Setting>,
 ) {
-    for (qual, kind, first, last, _doc, body) in l7r_gate_claims::claims::rust_items(text) {
-        let (first, last, qual) = (first + base, last + base, format!("{outer}{qual}"));
+    // each line's first byte in `text`, so an item is read from the text itself, past where the claims reader's item ends
+    let starts: Vec<usize> = std::iter::once(0)
+        .chain(text.match_indices('\n').map(|(i, _)| i + 1))
+        .collect();
+    for (qual, kind, here, last, _doc, body) in l7r_gate_claims::claims::rust_items(text) {
+        let (first, last, qual) = (here + base, last + base, format!("{outer}{qual}"));
         if kind == "function" || kind == "method" {
             // a body-less declaration (`fn decl();`) has none to enter
             if let Some(open) = body.find('{') {
@@ -243,22 +284,35 @@ fn constants(
         if kind != "constant" {
             continue;
         }
-        let Some(name) = ITEM_NAME
+        // the name and its `:` from the claims reader's text, never searched further: an item with no `=` (an `extern` block's
+        // static) or a `static ref` must not reach a later item's initializer
+        let Some((name, colon)) = ITEM_NAME
             .captures(&body)
             .ok()
             .flatten()
-            .map(|m| m[1].to_owned())
+            .map(|m| (m[1].to_owned(), m.get(0).map_or(0, |g| g.end())))
         else {
             continue;
         };
-        let Some(eq) = body
-            .find(':')
-            .and_then(|colon| body[colon..].find('=').map(|e| colon + e))
-        else {
+        // the initializer read on to the item's ending `;` at depth 0 (479 T25: the claims reader's item ends at its first closing
+        // brace, so `if cfg!(test) { 8 } else { 20_000 }` was keyed as `if cfg!(test) { 8 }` and a change to 20_000 stayed
+        // baselined); an item can open mid-line (`impl S { const X: u8 = 1; }`), its text's first line found in its line
+        let line = text[starts[here - 1]..]
+            .split('\n')
+            .next()
+            .unwrap_or_default();
+        let head = body.split('\n').next().unwrap_or_default();
+        let rest: Vec<char> = text
+            [starts[here - 1] + line.find(head).unwrap_or_default() + colon..]
+            .chars()
+            .collect();
+        let item: String = rest[..to_semicolon(&rest)].iter().collect();
+        let Some(eq) = item.find('=') else {
             continue;
         };
-        let init = body[eq + 1..].trim_end().trim_end_matches(';');
-        let (init, found) = literals(init);
+        let last =
+            last.max(first + body[..colon].matches('\n').count() + item.matches('\n').count());
+        let (init, found) = literals(&item[eq + 1..]);
         if found.is_empty() {
             continue;
         }

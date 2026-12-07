@@ -45,7 +45,7 @@
 {"file":"rust/gate/crates/cohort/src/push.rs","name":"OWN_LINE","kind":"rust","init":"240"}
 {"file":"rust/gate/crates/cohort/src/push.rs","name":"OWN_FIRST","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/core/src/logs.rs","name":"SERIAL","kind":"rust","init":"AtomicU64::new(0)"}
-{"file":"rust/gate/crates/core/src/record/units.rs","name":"KEPT","kind":"rust","init":"if cfg!(test) { 8 }"}
+{"file":"rust/gate/crates/core/src/record/units.rs","name":"KEPT","kind":"rust","init":"if cfg!(test) { 8 } else { 20_000 }"}
 {"file":"rust/gate/crates/diffrun/src/run.rs","name":"SECOND","kind":"rust","init":"Duration::from_secs(1)"}
 {"file":"rust/gate/crates/diffrun/src/run.rs","name":"SECOND","kind":"rust","init":"Duration::from_millis(50)"}
 {"file":"rust/gate/crates/land/src/land.rs","name":"CLAIMS_WAIT_S","kind":"rust","init":"1200.0"}
@@ -248,7 +248,7 @@
 {"file":"rust/gate/crates/research/src/pages.rs","name":"PART","kind":"rust","init":"20_000"}
 {"file":"rust/gate/crates/research/src/pages.rs","name":"BOT_CHECK_MAX","kind":"rust","init":"4_000"}
 {"file":"rust/gate/crates/research/src/prepass.rs","name":"RARE_IN_AT_MOST","kind":"rust","init":"2"}
-{"file":"rust/gate/crates/research/src/pyre.rs","name":"FOLD","kind":"rust","init":"LazyLock::new(|| { let hex = |h: &str| u32::from_str_radix(h, 16).ok().and_then(char::from_u32); FOLDS .lines() .filter(|l| !l.starts_with('#')) .filter_map(|l| { let (from, to) = l.split_once('\\t')?; Some((hex(from)?, to.split(' ').filter_map(hex).collect())) }) .collect() }"}
+{"file":"rust/gate/crates/research/src/pyre.rs","name":"FOLD","kind":"rust","init":"LazyLock::new(|| { let hex = |h: &str| u32::from_str_radix(h, 16).ok().and_then(char::from_u32); FOLDS .lines() .filter(|l| !l.starts_with('#')) .filter_map(|l| { let (from, to) = l.split_once('\\t')?; Some((hex(from)?, to.split(' ').filter_map(hex).collect())) }) .collect() })"}
 {"file":"rust/gate/crates/research/src/record/archive.rs","name":"PENDING_DAYS","kind":"rust","init":"7"}
 {"file":"rust/gate/crates/research/src/record/fragments.rs","name":"SECTION_DIGITS","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/research/src/record/money.rs","name":"COINS","kind":"rust","init":"[(\"koku\", 1000), (\"bu\", 100), (\"zeni\", 10), (\"sen\", 1)]"}
@@ -258,7 +258,7 @@
 {"file":"rust/gate/crates/research/src/source_pages.rs","name":"HEAD","kind":"rust","init":"6_000"}
 {"file":"rust/gate/crates/research/src/source_pages.rs","name":"WINDOW","kind":"rust","init":"1_500"}
 {"file":"rust/gate/crates/research/src/style.rs","name":"MAX_WORDS","kind":"rust","init":"150"}
-{"file":"rust/gate/crates/research/src/verbatim/codecs.rs","name":"CODECS","kind":"rust","init":"LazyLock::new(|| { let mut tables: HashMap<&str, Table> = HashMap::new(); let mut aliases = HashMap::new(); for line in TABLES.lines().filter(|l| !l.starts_with('#')) { let cells: Vec<&str> = line.split('\\t').collect(); if cells[0] == \"alias\" { aliases.insert(cells[1], cells[2]); continue; } let table = tables.entry(cells[0]).or_default(); let first = hex(cells[2]).unwrap_or(0); if cells[1] == \"p\" { let (cp, n) = (hex(cells[3]).unwrap_or(0), hex(cells[4]).unwrap_or(0)); table.pointers.push((first, cp, n)); continue; } let points: Vec<Option<char>> = cells[3] .split(' ') .map(|c| hex(c).and_then(char::from_u32)) .collect(); let first = u8::try_from(first).unwrap_or(0); if cells[1] == \"-\" { for (i, c) in points.iter().enumerate() { if let (Some(c), Ok(i)) = (c, u8::try_from(i)) { table.single.insert(first + i, *c); } } } else { let prefix: Vec<u8> = (0..cells[1].len() / 2) .filter_map(|i| u8::from_str_radix(&cells[1][2 * i..2 * i + 2], 16).ok()) .collect(); table.rows.insert(prefix, (first, points)); } } Codecs { tables, aliases } }"}
+{"file":"rust/gate/crates/research/src/verbatim/codecs.rs","name":"CODECS","kind":"rust","init":"LazyLock::new(|| { let mut tables: HashMap<&str, Table> = HashMap::new(); let mut aliases = HashMap::new(); for line in TABLES.lines().filter(|l| !l.starts_with('#')) { let cells: Vec<&str> = line.split('\\t').collect(); if cells[0] == \"alias\" { aliases.insert(cells[1], cells[2]); continue; } let table = tables.entry(cells[0]).or_default(); let first = hex(cells[2]).unwrap_or(0); if cells[1] == \"p\" { let (cp, n) = (hex(cells[3]).unwrap_or(0), hex(cells[4]).unwrap_or(0)); table.pointers.push((first, cp, n)); continue; } let points: Vec<Option<char>> = cells[3] .split(' ') .map(|c| hex(c).and_then(char::from_u32)) .collect(); let first = u8::try_from(first).unwrap_or(0); if cells[1] == \"-\" { for (i, c) in points.iter().enumerate() { if let (Some(c), Ok(i)) = (c, u8::try_from(i)) { table.single.insert(first + i, *c); } } } else { let prefix: Vec<u8> = (0..cells[1].len() / 2) .filter_map(|i| u8::from_str_radix(&cells[1][2 * i..2 * i + 2], 16).ok()) .collect(); table.rows.insert(prefix, (first, points)); } } Codecs { tables, aliases } })"}
 {"file":"rust/gate/crates/research/src/verbatim/fetch.rs","name":"TIMEOUT","kind":"rust","init":"20"}
 {"file":"rust/gate/crates/research/src/verbatim/judge.rs","name":"NEAR","kind":"rust","init":"0.85"}
 {"file":"rust/gate/crates/reviews/src/reviews/checkpoint.rs","name":"IDLE_S","kind":"rust","init":"20.0 * 60.0"}
@@ -445,7 +445,7 @@
 {"file":"rust/guard/shared/src/guards/set_down_hooks/stalls.rs","name":"LAST","kind":"rust","init":"160"}
 {"file":"rust/guard/shared/src/handout.rs","name":"COMPILE_GIB","kind":"rust","init":"2.54"}
 {"file":"rust/guard/shared/src/handover.rs","name":"FRESH_MARGIN","kind":"rust","init":"20_000"}
-{"file":"rust/guard/shared/src/html_text.rs","name":"TABLES","kind":"rust","init":"LazyLock::new(|| { let mut t = Tables { named: HashMap::new(), replaced: HashMap::new(), invalid: HashSet::new(), }; for row in HTML5.lines() { let mut cells = row.splitn(3, '\\t'); let (kind, key, value) = ( cells.next().unwrap_or(\"\"), cells.next().unwrap_or(\"\"), cells.next().unwrap_or(\"\"), ); let number = u32::from_str_radix(key, 16).unwrap_or(0); match kind { \"E\" => { t.named.insert(key, hex_text(value)); } \"C\" => { t.replaced.insert(number, hex_text(value)); } _ => { t.invalid.insert(number); } } } t }"}
+{"file":"rust/guard/shared/src/html_text.rs","name":"TABLES","kind":"rust","init":"LazyLock::new(|| { let mut t = Tables { named: HashMap::new(), replaced: HashMap::new(), invalid: HashSet::new(), }; for row in HTML5.lines() { let mut cells = row.splitn(3, '\\t'); let (kind, key, value) = ( cells.next().unwrap_or(\"\"), cells.next().unwrap_or(\"\"), cells.next().unwrap_or(\"\"), ); let number = u32::from_str_radix(key, 16).unwrap_or(0); match kind { \"E\" => { t.named.insert(key, hex_text(value)); } \"C\" => { t.replaced.insert(number, hex_text(value)); } _ => { t.invalid.insert(number); } } } t })"}
 {"file":"rust/guard/shared/src/iso.rs","name":"MICROS","kind":"rust","init":"1_000_000"}
 {"file":"rust/guard/shared/src/lane_hold.rs","name":"STALE_S","kind":"rust","init":"30.0 * 60.0"}
 {"file":"rust/guard/shared/src/lane_log.rs","name":"PART_BYTES","kind":"rust","init":"128 * 1024"}
