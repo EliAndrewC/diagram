@@ -443,6 +443,9 @@ struct Hand<'a> {
     files: PathBuf,
     key: String,
     sha: String,
+    /// The first scratch commit: the tree as its builder held it, before any base was laid under it - the tasks.md `late::seen`
+    /// reads (477 T49: a resume whose base moved, or a lost swap's carry, commits the work again on a base the builder never saw).
+    held: String,
     base: String,
     /// The knob's value this hand-in runs under.
     knob: Base,
@@ -636,6 +639,7 @@ fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
         files,
         key,
         sha: standing.trim().to_owned(),
+        held: String::new(),
         base: String::new(),
         knob: base,
         tries: 0,
@@ -691,6 +695,9 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
         return Ok(said(format!("hand-in: git commit failed in {} - nothing committed, nothing left staged, the tree still held:\n{}\n", hand.tree.display(), out.trim()), 1));
     }
     hand.sha = must(&hand.tree, &["rev-parse", "HEAD"])?;
+    if hand.held.is_empty() {
+        hand.held.clone_from(&hand.sha);
+    }
     f.part("scratch", scratch);
     // a step that fails past the scratch commit undoes it: left on HEAD with no ref, the next run found nothing to commit (a
     // reference-transaction hook vetoing the ref, probed 2026-11-27 on git 2.53.0)
@@ -716,6 +723,7 @@ fn placed(hand: &Hand) -> Result<Applied, String> {
         let name = format!("{REFS}{}-{task}", hand.f.feature());
         must(&hand.tree, &["update-ref", &name, &hand.sha])?;
     }
+    io(std::fs::write(hand.file("held"), &hand.held))?;
     io(std::fs::write(hand.file("base"), &hand.base))?;
     must(&hand.tree, &["checkout", "-q", "--detach", &hand.base])?;
     hand.f.part("detach", began);
@@ -735,6 +743,11 @@ enum Resumed {
 /// rules, the work's end asked again.
 fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
     let base = std::fs::read_to_string(hand.file("base")).unwrap_or_default();
+    // a stop left before 477 T49 kept no held file: its scratch commit is the first one
+    let held = std::fs::read_to_string(hand.file("held")).ok();
+    hand.held = held
+        .filter(|h| !h.is_empty())
+        .unwrap_or_else(|| hand.sha.clone());
     let head = must(&hand.tree, &["rev-parse", "HEAD"])?;
     if base.is_empty() || head != base {
         return Ok(Resumed::Refused(said(format!("hand-in: refused - nothing done: {scratch} stands (a hand-in's scratch commit, {}), but this tree did not leave it or is no longer on its base - its work is kept there: take what you need of it (`git show {scratch}`), then `git update-ref -d {scratch}` and run this again\n", Hand::short(&hand.sha)), 2)));

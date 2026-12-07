@@ -22,7 +22,7 @@ use super::{done, handed, holds, landed, nothing_done, pool, DONE, SCRATCH};
 const STAGING: &str = "refs/heads/staging";
 
 /// [`pool`]'s world with a second tree held by 9001 T02 and `staging` made at the clone's HEAD, as `make tiers-init` makes it.
-fn two(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
+pub(super) fn two(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
     let (dir, root, t01) = pool(tag);
     let t02 = dir.join("t02");
     git(
@@ -42,7 +42,7 @@ fn two(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 }
 
 /// T02's hand-in at `staged`.
-fn second(t02: &Path) -> Reply {
+pub(super) fn second(t02: &Path) -> Reply {
     let args = ["T02".to_owned(), "9001".to_owned()];
     run(&args, t02, "9001 T02: b", "", &Ok(Base::Staged), &clear)
 }
@@ -61,10 +61,10 @@ fn events(root: &Path, event: &str) -> Vec<Value> {
 }
 
 /// The seam between a commit and its swap set to `seam` for the test's thread, cleared at the end.
-struct Seam;
+pub(super) struct Seam;
 
 impl Seam {
-    fn set(seam: impl Fn() + 'static) -> Self {
+    pub(super) fn set(seam: impl Fn() + 'static) -> Self {
         BETWEEN.with(|b| *b.borrow_mut() = Some(Box::new(seam)));
         Self
     }
