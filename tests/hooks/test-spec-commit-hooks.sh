@@ -4,7 +4,8 @@
 # the commit limited to its own paths and, for the ledger, `make ledger-owed COMMIT=` (467 T42); that limited commit, the main session, any other agent and the escape
 # with its reason pass. Red when the guard's refusal is removed: every expect_block then finds no decision. 477 T33: with a
 # spec-cycle's edit recorded and uncommitted, the main session's broad add or commit is refused naming the path-only add (red on
-# the old guard: 6 of 24 failed).
+# the old guard: 6 of 24 failed). 477 T48: a spec agent's Bash command, recorded before it runs, is not spent by the session's calls
+# while it runs (red on the old guard: 1 of 28 failed).
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"
 HOOK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/spec-commit-hooks.sh"
@@ -80,6 +81,12 @@ git -C "$C" checkout -q -- specs/467-guard-hook-correctness/spec.md
 expect_allow 'the filing call' '' "make task-add F=467 TITLE=x"
 echo filed > "$C/specs/467-guard-hook-correctness/spec.md"
 expect_allow 'the discarded edit' '' "git -C $C add specs/"
+# 477 T48: a spec agent's Bash command is recorded before it runs; the session's call while it runs spends nothing (the
+# session's own filing beside it, uncommitted)
+run spec-cycle "sleep 5; echo amended > $C/specs/470-other/spec.md"
+expect_allow 'the session while the command runs' '' "ls"
+echo amended > "$C/specs/470-other/spec.md"
+expect_block 'the command'"'"'s write, landed' '' "git -C $C add -A" 'specs/470-other/spec.md'
 seen_log=$(cat "$W"/log/* 2>/dev/null)
 seen seen_log -q '"another-agent-s-edit"' && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a sweep refusal is not in the guard log"; }
 

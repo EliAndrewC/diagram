@@ -258,3 +258,50 @@ fn a_linked_tree_is_located_by_its_git_file_and_a_damaged_one_nowhere() {
     assert!(common.ends_with("modules/x"), "{common:?}");
     git(at, &["worktree", "remove", "--force", &linked]);
 }
+
+#[test]
+fn a_record_whose_write_has_not_landed_outlives_the_session_s_calls_until_its_grace_ends() {
+    // 477 T48: a spec agent's Bash command recorded before it runs; the main session's calls while it runs spend nothing
+    let r = repo("pending");
+    let at = r.as_str();
+    let file = format!("{at}/specs/479-b/spec.md");
+    let ti = json!({"command": format!("sleep 5; echo changed > {file}")});
+    let got = call(
+        json!({"tool_name": "Bash", "tool_input": ti, "cwd": at, "agent_type": "spec-cycle", "agent_id": "s1"}),
+    );
+    assert!(got.is_empty(), "{got:?}");
+    assert!(main_runs("ls", at).is_empty());
+    std::fs::write(&file, "changed\n").unwrap();
+    let got = main_runs(&format!("git -C {at} add -A"), at);
+    let ok = refused(&got, "  specs/479-b/spec.md  (spec-cycle");
+    assert!(ok, "{got:?}");
+    // once seen landed, a discard spends it at the next call as before (477 T38)
+    git(at, &["checkout", "--", "specs/479-b/spec.md"]);
+    assert!(main_runs("ls", at).is_empty());
+    std::fs::write(&file, "the session's\n").unwrap();
+    assert!(main_runs(&format!("git -C {at} add -A"), at).is_empty());
+}
+
+#[test]
+fn a_record_whose_write_never_lands_is_spent_once_its_grace_is_past() {
+    // 477 T48: a path the command was read to write but did not, its file matching HEAD all along
+    let r = repo("grace");
+    let at = r.as_str();
+    let file = format!("{at}/specs/477-a/tasks.md");
+    let ti = json!({"command": format!("echo changed > {file}")});
+    let got = call(
+        json!({"tool_name": "Bash", "tool_input": ti, "cwd": at, "agent_type": "spec-cycle", "agent_id": "s1"}),
+    );
+    assert!(got.is_empty(), "{got:?}");
+    let store = Path::new(at).join(".git/l7r-agent-edits.json");
+    assert!(main_runs("ls", at).is_empty());
+    let text = std::fs::read_to_string(&store).unwrap();
+    assert!(text.contains("tasks.md"), "{text}");
+    let mut all: Value = serde_json::from_str(&text).unwrap();
+    let t = all[&file]["t"].as_f64().unwrap() - super::GRACE.as_secs_f64() - 1.0;
+    all[&file]["t"] = json!(t);
+    std::fs::write(&store, all.to_string()).unwrap();
+    assert!(main_runs("ls", at).is_empty());
+    let text = std::fs::read_to_string(&store).unwrap();
+    assert!(!text.contains("tasks.md"), "{text}");
+}

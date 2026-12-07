@@ -158,25 +158,47 @@ fn work_blob(top: &Path, rel: &str) -> String {
         .to_owned()
 }
 
+/// 477 T48: how long a record whose write has not landed (its file still matching `HEAD`) outlives the calls of the guard that
+/// would spend it. A spec agent's Bash command is recorded before it runs, so every guard call while it ran found the file
+/// matching `HEAD` and spent the fresh record (the 477 T38 rule), and the write then landed unrecorded, for the session's broad
+/// add to take (477 T33's failure). UNRESEARCHED knob: ten minutes, the longest timeout a foreground Bash call takes (600000 ms);
+/// a call the harness moves to the background may run past it, and a write that never lands (a path `tree::written` names that
+/// the command did not write) is held this long at most.
+pub(crate) const GRACE: Duration = Duration::from_secs(600);
+
 /// 477 T38: every record of `top`'s files that is spent dropped from the store - `HEAD` no longer holds its blob (a commit took
 /// the file), or the working file matches `HEAD` (the edit thrown away uncommitted, or undone). Run at every call of the guard,
-/// so a discard is seen before the session's own next change of the same file makes it differ again.
+/// so a discard is seen before the session's own next change of the same file makes it differ again. 477 T48: a record whose
+/// write has not yet been seen landed (`landed` false: a Bash command's, its file matching `HEAD` when recorded) is not spent by a match
+/// inside its [`GRACE`]; the first call that finds its file differing marks it landed, and the T38 rule holds from then.
 fn spend(top: &Path, common: &Path) {
     let mut all = load(common);
     let prefix = format!("{}/", top.to_string_lossy());
-    let spent: Vec<String> = all
-        .iter()
-        .filter_map(|(k, v)| {
-            let rel = k.strip_prefix(&prefix)?;
-            let head = head_blob(top, rel);
-            (head != field(v, "blob") || work_blob(top, rel) == head).then(|| k.clone())
-        })
-        .collect();
-    if spent.is_empty() {
+    let t = now();
+    let mut spent = Vec::new();
+    let mut landed = Vec::new();
+    for (k, v) in &all {
+        let Some(rel) = k.strip_prefix(&prefix) else {
+            continue;
+        };
+        let head = head_blob(top, rel);
+        let matches = work_blob(top, rel) == head;
+        let waiting = !v["landed"].as_bool().unwrap_or(true);
+        let young = t - v["t"].as_f64().unwrap_or(0.0) < GRACE.as_secs_f64();
+        if head != field(v, "blob") || (matches && !(waiting && young)) {
+            spent.push(k.clone());
+        } else if waiting && !matches {
+            landed.push(k.clone());
+        }
+    }
+    if spent.is_empty() && landed.is_empty() {
         return;
     }
     for k in spent {
         all.remove(&k);
+    }
+    for k in landed {
+        all[&k]["landed"] = Value::Bool(true);
     }
     save(common, &all);
 }
@@ -210,9 +232,12 @@ pub(crate) fn record(event: &Event, base: &str) {
             continue;
         }
         let mut all = load(&common);
+        let blob = head_blob(&top, &rel);
+        // an Edit, Write or NotebookEdit lands as its call ends; only a Bash command's write, read from it, waits on the command
+        let landed = event.tool() != "Bash" || work_blob(&top, &rel) != blob;
         all.insert(
             file.to_string_lossy().into_owned(),
-            json!({"agent": agent, "id": id, "t": t, "blob": head_blob(&top, &rel)}),
+            json!({"agent": agent, "id": id, "t": t, "blob": blob, "landed": landed}),
         );
         save(&common, &all);
     }
