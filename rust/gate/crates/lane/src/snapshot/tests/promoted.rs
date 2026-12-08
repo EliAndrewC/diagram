@@ -173,6 +173,57 @@ fn a_refused_tick_is_owed_to_the_session_and_the_rest_still_tick() {
     assert!(!said.contains(&a[..10]), "{said}");
 }
 
+/// 477 T208, RED FIRST (lane-331's tier review, f399): a refused tick's owed line carries the refusal's reason lines - the `tick:
+/// refused` head, the open fix's trigger and cause, each fix's line - where before it kept the last line alone (check-1916 named 484
+/// T34's refusal as just "overhaul: make arbiter-fix-declined ID=...", no trigger, no cause, read as advice to decline).
+#[test]
+fn a_refused_tick_s_owed_line_carries_the_refusal_s_reason_lines() {
+    let (w, _origin) = world("promoted-refusal-lines");
+    let side = w.root.with_file_name("hand");
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
+    );
+    std::fs::create_dir_all(side.join("specs/77-x")).unwrap();
+    let open = serde_json::json!({"trigger": "ask:lane-99-end", "fix": "open", "tooling_fix": "mend the counting"});
+    std::fs::write(side.join("specs/77-x/arbiter.jsonl"), format!("{open}\n")).unwrap();
+    handed_in(&w, "T02", "- [ ] T02 the fix\n- [ ] T08 nobody's yet", "");
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let l = &of(&w, promoted::EVENT)[0];
+    let why = l["tick_why"][0].as_str().unwrap();
+    assert!(why.starts_with("77 T02: tick: refused - "), "{why}");
+    assert!(
+        why.contains("ask:lane-99-end") && why.contains("arbiter-fix-declined"),
+        "{why}"
+    );
+    assert!(!why.contains('\n'), "{why}");
+    let said = owed(&w)[0]["line"].as_str().unwrap().to_owned();
+    assert!(
+        said.contains("tick: refused - ") && said.contains("ask:lane-99-end"),
+        "{said}"
+    );
+}
+
+/// 477 T208: the refusal read from either output, stderr first; an output with no `tick: refused` head keeps its last line, and an
+/// empty one says the tick failed.
+#[test]
+fn a_refusal_is_read_from_its_head_to_its_end() {
+    let said = direct::refusal_of(
+        "",
+        "noise\ntick: refused - the fix is open:\n  ask:x: cause\n\n  overhaul: decline\n",
+    );
+    assert_eq!(
+        said,
+        "tick: refused - the fix is open: | ask:x: cause | overhaul: decline"
+    );
+    assert_eq!(
+        direct::refusal_of("tick: refused - out\n", "warn\n"),
+        "tick: refused - out"
+    );
+    assert_eq!(direct::refusal_of("first\nlast \n", "\n"), "last");
+    assert_eq!(direct::refusal_of("", ""), "the tick failed");
+}
+
 /// A blocking hand-in the direct route put on main is ticked there by the route (461 T233), never again on `develop`: `develop` stays
 /// at the move and no promotion line is written.
 #[test]
