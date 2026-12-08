@@ -51,30 +51,4 @@ Each decision the spec leaves to the plan, with its why. Where the simpler route
 
 <!-- plan-archive: T01 to T01 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 <!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-### T03 (spec US1, FR-001 to FR-005, SC-001 to SC-003, SC-005, SC-006's pilot runs: the pilot ident restyled)
-
-- **Approach**: D7, in its order, in `docs/process/COORDINATOR_ONLY_ORCHESTRATES/` and `specs/483-process-ident-format/pilot.md`; `docs/gm-rulings.md` only for a quote held by neither it nor a request.md. `make process-cite IDENT=COORDINATOR_ONLY_ORCHESTRATES` edits `rust/guard/src/guards/coordinator_hooks.rs`, HELD: `make guard-edit FILE=rust/guard/src/guards/coordinator_hooks.rs WHY="483 T03: the pilot's citation carries its summary"` first. No other ident's directory changes (FR-001).
-
-### T03 Approach (checklist part A)
-
-1. **The goal, in the world.** The GM opens the pilot's directory and finds the proposed layout filled in, beside a note of what moved where.
-2. **The constraints.** US1 scenarios 1-4; FR-001 to FR-005; SC-001 to SC-003, SC-005; D5's risk; D7.
-3. **Where each comes from.** G: request.md, "The direction he gave", "The overnight pilot" and the talk-through's answers A, C and D; O: the pilot's decision.md at this task's base, and the search of US1 scenario 4.
-4. **Do they describe the world here?** The search run at this task's base, its hits counted in the note.
-5. **The order.** After T01 and T02, so it lands passing both.
-6. **The exits.** Green: the item 9 measurements. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none
-8. **The budget.** One landing.
-9. **Done, measured.** `make done` green with the pilot new; `git diff --stat` touching no other ident's directory; history.md's earlier lines unchanged (`git diff` shows only an appended entry); CLAUDE.md's size by `wc -c`; each pointer of SC-002 opened; the target run a second time changing nothing; `make claims-owed KIND=process`, `make claims-triage KIND=process` and `make claims-bundle KIND=process` run, the bundles holding the pilot's CLAUDE.md and why.md.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** nothing: a restyle, not a defect.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-<!-- plan-archive: T04 to T04 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-
+<!-- plan-archive: T03 to T03 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
