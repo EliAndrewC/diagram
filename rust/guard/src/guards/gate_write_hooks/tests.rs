@@ -164,7 +164,7 @@ fn a_running_gate_refuses_a_change_it_would_see() {
     ));
     assert!(w.bash("make land T=T1 NOTE=tick").is_empty());
     assert!(w.bash("tail -3 log").is_empty() && w.bash("make append LINE=x").is_empty());
-    // 461 T191 (measured 2026-11-29, `--would-write` exit 1): research/to-download.md, dev/work-budget-changes.jsonl and, on its
+    // 461 T191 (measured 2026-11-29, `--would-write` exit 1): research/to-download.md, docs/records/work-budget-changes.jsonl and, on its
     // flag alone, specs/<f>/report.md - a plain feature-report, and a WRITE= left empty, only read
     for (cmd, target) in [
         ("make download-add FILE=d.md", "download-add"),

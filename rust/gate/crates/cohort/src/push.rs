@@ -36,7 +36,7 @@ pub fn judges(gate: &str) -> Option<(&'static [&'static str], &'static str)> {
                 "dev/claims-deferred.json",
                 "dev/claims-pages.json",
                 // a procedure section's kept words, which the triage reads (451 T215)
-                "dev/claims-section-words.jsonl",
+                "docs/records/claims-section-words.jsonl",
                 // the port map a slice's cut declares, which carries its claims to the Rust (feature 449 T166)
                 "dev/claims-ports.json",
                 "specs/",
@@ -218,7 +218,7 @@ const CHECKS: [Row; 29] = [
     Row("file-scale selftest", Tool::Gate, &["check", "file-scale", "--selftest"], "check-file-scale selftest failed - the guard itself is broken; fix rust/gate/crates/checks/src/checks/ before pushing", true, ""),
     Row("file-scale", Tool::Gate, &["check", "file-scale", "{root}"], "a Rust file is past the ~1,000-line bar (above) - constitution Principle X clause 13, gated since feature 173", false, ""),
     Row("make-docs", Tool::InProcess(crate::make_docs::check), &["make-docs", "{root}", "--check"], "docs/make-targets.html is stale against the Makefile (above) - run `make docs` and commit the page; feature 385 FR-017", false, "docs/make-targets.html"),
-    Row("ledger-owed", Tool::Gate, &["reviews", "ledger-owed", "--ledger", "{root}/dev/review-ledger.md", "--refuse"], "a check's pass has no row in dev/review-ledger.md (above) - write each from its reply: make ledger-owed WRITE=\"<where you recorded what you did>\" (or add the row printed, its ?s filled); features 371, 385 FR-019", false, ""),
+    Row("ledger-owed", Tool::Gate, &["reviews", "ledger-owed", "--ledger", "{root}/docs/records/review-ledger.md", "--refuse"], "a check's pass has no row in docs/records/review-ledger.md (above) - write each from its reply: make ledger-owed WRITE=\"<where you recorded what you did>\" (or add the row printed, its ?s filled); features 371, 385 FR-019", false, ""),
     Row("entry-headings selftest", Tool::Gate, &["check", "entry-headings", "--selftest"], "check-entry-headings selftest failed - the guard itself is broken; fix rust/gate/crates/registry/src/headings.rs before pushing", true, "delta:entry-headings"),
     Row("entry-headings", Tool::Gate, &["check", "entry-headings", "{root}"], "a class entry names a research heading that no longer resolves (above) - a rename owes its inbound links, feature 234", false, "delta:entry-headings"),
     Row("research-pointers selftest", Tool::Gate, &["check", "research-pointers", "--selftest"], "check-research-pointers selftest failed - the guard itself is broken; fix rust/gate/crates/checks/src/checks/ before pushing", true, ""),
@@ -227,7 +227,7 @@ const CHECKS: [Row; 29] = [
     Row("gm-attributions", Tool::Gate, &["check", "gm-attributions", "{root}"], "a research page's comment or a CANON claim names a ruling of the GM's with no pointer to his recorded words, or the baseline grew or lists a fixed one (above) - feature 451 T233; each line above says the fix", false, ""),
     Row("process-coverage", Tool::Gate, &["check", "process-coverage", "{root}"], "the process reviewer notes or their coverage ledger are not whole, or an item lost its coverage with no reason on record (above) - feature 479 T03; each line above says the fix", false, ""),
     Row("process-idents", Tool::Gate, &["check", "process-idents", "{root}"], "a process ident's directory is incomplete or its ident.json malformed, or a PROCESS: citation or a COVERED row names no ident (above) - feature 479 T05, docs/process/process-idents.md; each line above says the fix", false, ""),
-    Row("measurement-doc", Tool::Gate, &["check", "measurement-doc", "{root}"], "a measurement make target or module is not named in docs/measurement.md, a rule 2 entry is stale, or a Makefile target is neither placed nor in dev/measurement-ruled-out.jsonl with its reason (above) - feature 479 T33; each line above says the fix", false, ""),
+    Row("measurement-doc", Tool::Gate, &["check", "measurement-doc", "{root}"], "a measurement make target or module is not named in docs/measurement.md, a rule 2 entry is stale, or a Makefile target is neither placed nor in docs/records/measurement-ruled-out.jsonl with its reason (above) - feature 479 T33; each line above says the fix", false, ""),
     Row("downloads selftest", Tool::Gate, &["record", "downloads", "selftest"], "the download-list check's selftest failed - the guard itself is broken; fix rust/gate/crates/downloads/src/record/downloads/check.rs before pushing", true, ""),
     Row("downloads", Tool::Gate, &["record", "downloads", "check"], "the canonical download list is not append-only against main (above) - feature 313; `make download-add FILE=<draft.md>` appends an entry", false, ""),
     Row("spec-lint selftest", Tool::Gate, &["check", "spec-lint", "--selftest"], "spec-lint selftest failed - the guard itself is broken; fix rust/gate/crates/checks/src/checks/spec_lint.rs before pushing", true, ""),

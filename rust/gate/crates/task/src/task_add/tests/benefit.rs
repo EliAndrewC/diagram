@@ -69,12 +69,12 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
     let r = add(
         &["9001"],
         "[perf] a faster loop",
-        &[("TASK_BENEFIT", "30 min/day, dev/measurements/x.md")],
+        &[("TASK_BENEFIT", "30 min/day, docs/records/measurements/x.md")],
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(
         title_of(&root, "T02"),
-        "[perf] [benefit: 30 min/day, dev/measurements/x.md] a faster loop"
+        "[perf] [benefit: 30 min/day, docs/records/measurements/x.md] a faster loop"
     );
     let r = add(
         &["9001", "--performance"],

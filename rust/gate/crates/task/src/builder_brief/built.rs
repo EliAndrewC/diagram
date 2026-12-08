@@ -2,7 +2,7 @@
 //! and T07a 19 s apart, and each builder withdrew its task as already built (657b3cf132, c3d7624a5d), a handout spent on each:
 //!
 //! - T22 asked a review of guard message key ff8983905809d86d, which lane-283's fix-up r342 (beed8e9b3e) had recorded PASS in
-//!   `dev/guard-messages.tsv` 25 minutes after T06's builder filed T22 onto `staging` - a filing the fix-up's tree, the batch as
+//!   `docs/records/guard-messages.tsv` 25 minutes after T06's builder filed T22 onto `staging` - a filing the fix-up's tree, the batch as
 //!   carried, never held;
 //! - T07a, the late note T07's tick kept open as a box of its own (477 T37), named the repair meant to build it - "T07's rebuild
 //!   (repair r341)" - whose hand-in 4ef51085d7 had built it an hour before that tick made the box.
@@ -20,7 +20,7 @@ use std::path::Path;
 use crate::git;
 
 /// The guard messages' record, relative to the clone's top (`make guard-messages`).
-const MESSAGES: &str = "dev/guard-messages.tsv";
+const MESSAGES: &str = "docs/records/guard-messages.tsv";
 /// The branches a repair's done commit is looked for on, in order, as the ranking places a hand-in (`policy::on_main`).
 const BRANCHES: [(&str, &str); 3] = [
     ("refs/heads/staging", "staging"),

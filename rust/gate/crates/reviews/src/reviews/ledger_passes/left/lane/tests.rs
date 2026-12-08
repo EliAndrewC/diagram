@@ -9,7 +9,7 @@ use super::super::super::cli;
 use super::super::super::tests::{args, pass, world};
 use super::{note, Lane};
 
-const L: [&str; 2] = ["--ledger", "dev/review-ledger.md"];
+const L: [&str; 2] = ["--ledger", "docs/records/review-ledger.md"];
 const OWN: &str = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T1 (a decision";
 const SESSION: &str =
     "Judge this draft item for the GM (KEEP / CUT / MERGE). Context: the GM asked why";

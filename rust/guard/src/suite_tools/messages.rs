@@ -3,7 +3,7 @@
 //! where each hook must contain a comment explaining how many words it uses and mentioning the subagent check that reviewed it").
 //! A comment beside a message drifts from the text it describes, so the text itself is read: each refusal, block and notice a guard
 //! suite renders (`protocol::keep`, under `tests/hooks/hookrun.sh`) is held to its kind's budget, and its wording - the text with its
-//! paths, ids and numbers masked, keyed by the SHA-256 of guard, kind and that text - must have a verdict in `dev/guard-messages.tsv`:
+//! paths, ids and numbers masked, keyed by the SHA-256 of guard, kind and that text - must have a verdict in `docs/records/guard-messages.tsv`:
 //! `PASS` from the `message-check` agent (`.claude/agents/message-check.md`), or `BASELINE`, a message that stood before T170 and is
 //! unreviewed. A new or changed wording is owed that review; past its budget it passes only where the review rules every word needed.
 //! A message that grows with a list is held at its worst case too, many items, rendered by [`worst`] beside the suites' renderings.

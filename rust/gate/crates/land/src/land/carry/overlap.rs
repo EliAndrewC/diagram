@@ -7,7 +7,7 @@
 //! writes one line, `step` [`HELD`], its `held` files each with the task and the time of the edit that holds it
 //! ([`super::super::Land::not_ready`]).
 //!
-//! WHY: 451 T300's measurement (`dev/measurements/2026-11-26/file-overlap/m15-results.md`) read the overlap of side-by-side tasks
+//! WHY: 451 T300's measurement (`docs/records/measurements/2026-11-26/file-overlap/m15-results.md`) read the overlap of side-by-side tasks
 //! by hand from git history - which carry-overs conflicted, in what files, was never written down, so nothing said whether the one
 //! entry a line of the registries (T03) cut it. A clean carry-over writes its line too: the share that conflicted needs them all.
 //!
@@ -45,7 +45,7 @@ const GENERATED: [&str; 3] = [
 /// The ident directories under `docs/process/`, where the guards' record went (481 T06 to T18), are read by their folder in [`class`].
 const REGISTRY: [&str; 8] = [
     "Makefile",
-    "dev/guard-messages.tsv",
+    "docs/records/guard-messages.tsv",
     "rust/gate/src/lib.rs",
     "rust/gate/src/main.rs",
     "rust/guard/src/lib.rs",
@@ -64,7 +64,7 @@ pub(in super::super) fn class(path: &str) -> &'static str {
         "spec"
     } else if GENERATED.contains(&path) {
         "generated"
-    } else if ext == "jsonl" || path == "dev/review-ledger.md" {
+    } else if ext == "jsonl" || path == "docs/records/review-ledger.md" {
         "record-log"
     } else if REGISTRY.contains(&path)
         || path

@@ -600,13 +600,13 @@ OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: 
 case_25() {  # 8 s measured 2026-10-11
 echo "17. a check's pass with no row in the review ledger is refused at the push, with the row to add (feature 371)"
 D=$(topology lo)
-( cd "$D/main/.worktrees/c" && mkdir -p dev && printf '# ledger\n\n## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n' > dev/review-ledger.md \
+( cd "$D/main/.worktrees/c" && mkdir -p dev docs/records && printf '# ledger\n\n## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n' > docs/records/review-ledger.md \
   && echo docs > note.md && git add -A && git commit -qm "a ledger" )
 printf '%s\n' '{"date": "2026-10-10", "check": "glyph-check", "subject": "copse", "agent": "a1", "wall": "80 s", "tokens": "244k in (199k cached) / 7.8k out"}' > "$(common "$D/main/.worktrees/c")/check-passes.jsonl"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a logged pass with no row -> refused" 1 $?
 expect_out "| 2026-10-10 | glyph-check | copse | ? |"
 OUT=$(LEDGER_ROWS_OK="a fixture's escape with its reason" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the escape with a reason lands" 0 $?
-( cd "$D/main/.worktrees/c" && printf '| 2026-10-10 | glyph-check | copse | PASS | caught nothing | nothing | - | nothing | 80 s | 244k in (199k cached) / 7.8k out |\n' >> dev/review-ledger.md && echo more > note.md && git add -A && git commit -qm "the row" )
+( cd "$D/main/.worktrees/c" && printf '| 2026-10-10 | glyph-check | copse | PASS | caught nothing | nothing | - | nothing | 80 s | 244k in (199k cached) / 7.8k out |\n' >> docs/records/review-ledger.md && echo more > note.md && git add -A && git commit -qm "the row" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: the pass with its row lands" 0 $?
 }
 
@@ -834,29 +834,29 @@ echo "34. both pulls of main merge the review ledger by row: a row both sides ap
 # red first (2026-11-29): git's union of the same three files wrote the shared row twice, on both pulls (65ebf1d46b's shape)
 D=$(topology ledger)
 c="$D/main/.worktrees/c"
-( cd "$D/seed" && mkdir -p dev && printf '# ledger\n\n| date | check |\n|---|---|\n| r0 | base |\n' > dev/review-ledger.md \
-  && echo 'dev/review-ledger.md merge=union' > .gitattributes && git add -A && git commit -qm ledger && git push -q "$D/github.git" HEAD:main )
+( cd "$D/seed" && mkdir -p dev docs/records && printf '# ledger\n\n| date | check |\n|---|---|\n| r0 | base |\n' > docs/records/review-ledger.md \
+  && echo 'docs/records/review-ledger.md merge=union' > .gitattributes && git add -A && git commit -qm ledger && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in takes the ledger" 0 $?
 # sync-in's pull: the clone and main each append the same pass beside a row of their own
-printf '| a | clone |\n| s | both |\n' >> "$c/dev/review-ledger.md" && git -C "$c" commit -qam "clone rows"
-( cd "$D/seed" && printf '| s | both |\n| b | main |\n' >> dev/review-ledger.md && git commit -qam "main rows" && git push -q "$D/github.git" HEAD:main )
+printf '| a | clone |\n| s | both |\n' >> "$c/docs/records/review-ledger.md" && git -C "$c" commit -qam "clone rows"
+( cd "$D/seed" && printf '| s | both |\n| b | main |\n' >> docs/records/review-ledger.md && git commit -qam "main rows" && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in over both sides' rows" 0 $?
-[ "$(grep -c '^| s | both |$' "$c/dev/review-ledger.md")" = 1 ] && yes_ || no_ "sync-in's pull wrote the shared row twice: $(cat "$c/dev/review-ledger.md")"
-grep -q '^| a | clone |$' "$c/dev/review-ledger.md" && grep -q '^| b | main |$' "$c/dev/review-ledger.md" && yes_ || no_ "sync-in's pull lost a side's row"
+[ "$(grep -c '^| s | both |$' "$c/docs/records/review-ledger.md")" = 1 ] && yes_ || no_ "sync-in's pull wrote the shared row twice: $(cat "$c/docs/records/review-ledger.md")"
+grep -q '^| a | clone |$' "$c/docs/records/review-ledger.md" && grep -q '^| b | main |$' "$c/docs/records/review-ledger.md" && yes_ || no_ "sync-in's pull lost a side's row"
 # the push's locked pull: the same again, main moved between the clone's last sync and its push
-( cd "$D/seed" && git pull -q "$D/github.git" main && printf '| t | both |\n| d | main |\n' >> dev/review-ledger.md && git commit -qam "main rows 2" && git push -q "$D/github.git" HEAD:main )
-printf '| e | clone |\n| t | both |\n' >> "$c/dev/review-ledger.md" && git -C "$c" commit -qam "clone rows 2"
+( cd "$D/seed" && git pull -q "$D/github.git" main && printf '| t | both |\n| d | main |\n' >> docs/records/review-ledger.md && git commit -qam "main rows 2" && git push -q "$D/github.git" HEAD:main )
+printf '| e | clone |\n| t | both |\n' >> "$c/docs/records/review-ledger.md" && git -C "$c" commit -qam "clone rows 2"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the push over both sides' rows (3: it merged into a file it touched)" 3 $?
-[ "$(grep -c '^| t | both |$' "$c/dev/review-ledger.md")" = 1 ] && yes_ || no_ "the push's pull wrote the shared row twice: $(cat "$c/dev/review-ledger.md")"
-[ "$(git -C "$D/github.git" show main:dev/review-ledger.md | grep -c '^| t | both |$')" = 1 ] && yes_ || no_ "GitHub main holds the shared row twice"
+[ "$(grep -c '^| t | both |$' "$c/docs/records/review-ledger.md")" = 1 ] && yes_ || no_ "the push's pull wrote the shared row twice: $(cat "$c/docs/records/review-ledger.md")"
+[ "$(git -C "$D/github.git" show main:docs/records/review-ledger.md | grep -c '^| t | both |$')" = 1 ] && yes_ || no_ "GitHub main holds the shared row twice"
 # take-tip's merge in sync-in's pull's place (461 T30): the clone's committed rows and an uncommitted one, main's beside them
-( cd "$D/seed" && git pull -q "$D/github.git" main && printf '| u | both |\n| g | main |\n' >> dev/review-ledger.md && git commit -qam "main rows 3" && git push -q "$D/github.git" HEAD:main )
-printf '| h | clone |\n| u | both |\n' >> "$c/dev/review-ledger.md" && git -C "$c" commit -qam "clone rows 3"
-printf '| i | uncommitted |\n' >> "$c/dev/review-ledger.md"
+( cd "$D/seed" && git pull -q "$D/github.git" main && printf '| u | both |\n| g | main |\n' >> docs/records/review-ledger.md && git commit -qam "main rows 3" && git push -q "$D/github.git" HEAD:main )
+printf '| h | clone |\n| u | both |\n' >> "$c/docs/records/review-ledger.md" && git -C "$c" commit -qam "clone rows 3"
+printf '| i | uncommitted |\n' >> "$c/docs/records/review-ledger.md"
 OUT=$(syncmain "$D" sync-in); check "sync-in over the dirty ledger" 0 $?
-expect_out "a pull would stop on the clone's uncommitted dev/review-ledger.md"
-[ "$(git -C "$c" show HEAD:dev/review-ledger.md | grep -c '^| u | both |$')" = 1 ] && yes_ || no_ "take-tip's merge wrote the shared row twice: $(git -C "$c" show HEAD:dev/review-ledger.md)"
-grep -q '^| i | uncommitted |$' "$c/dev/review-ledger.md" && yes_ || no_ "take-tip lost the uncommitted row"
+expect_out "a pull would stop on the clone's uncommitted docs/records/review-ledger.md"
+[ "$(git -C "$c" show HEAD:docs/records/review-ledger.md | grep -c '^| u | both |$')" = 1 ] && yes_ || no_ "take-tip's merge wrote the shared row twice: $(git -C "$c" show HEAD:docs/records/review-ledger.md)"
+grep -q '^| i | uncommitted |$' "$c/docs/records/review-ledger.md" && yes_ || no_ "take-tip lost the uncommitted row"
 }
 
 case_36() {  # 464 T135: not yet measured (about 3 s alone)

@@ -14,7 +14,7 @@ fn the_readers_take_what_the_python_took() {
     put(&r, "a.jsonl", "{\"a\": 1}\n[2]\nnope\n");
     assert_eq!(jsonl(&r.join("a.jsonl")).len(), 1);
     assert!(ledger_rows(&r).unwrap().is_empty());
-    put(&r, "dev/review-ledger.md", "no table\n");
+    put(&r, "docs/records/review-ledger.md", "no table\n");
     assert!(ledger_rows(&r).unwrap().is_empty());
     assert!(guard_rows(&r.join("nowhere")).is_empty());
     std::fs::create_dir_all(r.join("logs/d.json")).unwrap();

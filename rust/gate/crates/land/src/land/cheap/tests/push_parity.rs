@@ -30,7 +30,7 @@ fn a_tree_whose_history_shares_no_commit_with_main_s_is_refused_before_anything_
     // parent, the coordinator's tree its registry names; the whole refusal pinned, its words the shell's (476 T98)
     let (main, root) = (fx.root.canonicalize().unwrap(), fx.root.display());
     let main = main.display();
-    let words = format!("this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, dev/history-rewrite-301.md). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/worktrees.md):
+    let words = format!("this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301.md). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/worktrees.md):
   git -C {main} worktree add --detach {root}.new origin/main  # BUILDER_TREE_OK: unrelated history remade
 then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD --not --remotes) and retire {root} - a pool tree by make builder-tree-drop TREE={root} REASON=\"unrelated history\", then make builder-tree-adopt TREE={root}.new");
     assert_eq!(stops[0], words);
@@ -173,9 +173,16 @@ fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
     let start = "{\"feature\": \"449-x\", \"task\": \"T1\", \"utc\": \"2026-11-27T01:00:00Z\"}\n";
     put(&root, ".git/task-starts.jsonl", start);
     let heading = l7r_shared::ledger::MEASURED_HEADING;
-    put(&root, "dev/review-ledger.md", &format!("{heading}\n\n"));
+    put(
+        &root,
+        "docs/records/review-ledger.md",
+        &format!("{heading}\n\n"),
+    );
     put(&root, "passes.jsonl", &[own, other].concat());
-    let (log, ledger) = (root.join("passes.jsonl"), root.join("dev/review-ledger.md"));
+    let (log, ledger) = (
+        root.join("passes.jsonl"),
+        root.join("docs/records/review-ledger.md"),
+    );
     let (log, ledger) = (log.to_string_lossy(), ledger.to_string_lossy());
     let none = root.join("no-transcripts");
     let none = none.to_string_lossy();
@@ -201,7 +208,7 @@ fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
         &wrote.stdout,
         "ledger-owed: 1 row(s) written for feature 449",
     );
-    let rows = std::fs::read_to_string(root.join("dev/review-ledger.md")).unwrap();
+    let rows = std::fs::read_to_string(root.join("docs/records/review-ledger.md")).unwrap();
     has(&rows, "| quote-check |");
     has(&rows, "see reply");
     let left = ask(&["--refuse"]);

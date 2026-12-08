@@ -13,6 +13,6 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `trace` (what a suite read), |
 |  | `bench` (the frozen window replayed through a guard), |
 |  | `pylex` (what a Python file imports and quotes, in `shared/src/suite_tools/`, 451 T58), |
-|  | `messages` (`suite_tools/messages.rs`, 451 T170: every message a suite renders through `protocol::keep` held to its kind's budget and to a verdict in `dev/guard-messages.tsv`, `make guard-messages`); |
+|  | `messages` (`suite_tools/messages.rs`, 451 T170: every message a suite renders through `protocol::keep` held to its kind's budget and to a verdict in `docs/records/guard-messages.tsv`, `make guard-messages`); |
 |  | `src/guards/case_tables.rs` the four guards' shared case tables, run by `tests/hooks/guard-cases.sh` |
 | `src/main.rs` | the binary: prints `cli`'s reply and exits with its code |

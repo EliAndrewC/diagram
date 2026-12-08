@@ -799,7 +799,7 @@ fn a_small_triage_goes_straight_to_impl_drift_and_a_bare_one_to_its_full_check()
         "claims-triage: a claims triage of 1 claim(s), at most 3, goes straight to impl-drift"
     ),);
     assert!(
-        std::fs::read_to_string(root.join("dev/claims-triage-skips.jsonl"))
+        std::fs::read_to_string(root.join("docs/records/claims-triage-skips.jsonl"))
             .unwrap()
             .contains("\"claims\": 1")
     );

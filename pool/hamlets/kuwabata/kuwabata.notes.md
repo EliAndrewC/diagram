@@ -169,7 +169,7 @@ other values were scratch runs, not kept.
   was wrong in that one field; recorded here rather than rewritten, since the history is the record.
 - 2026-08-28 settlement-review DELTA of T50-T53: needs-work -> fixed (the NW ring corner's 1 ft
   seam - toes now overshoot 3 ft into their trunk; lane 9's hook - the final junction pass ends a
-  lane where it first meets the way). See dev/review-ledger.md.
+  lane where it first meets the way). See docs/records/review-ledger.md.
 - 2026-08-28 the GM's review of the map (T50-T53): two farmhouses and a garden in the reed
   fringe -> the fringe is hard ground (`wet_polys`) AND the cluster seat scores wet ground, so the
   cluster stands east of the reeds instead of losing two houses to far seats; the inlet stub reaches
@@ -291,7 +291,7 @@ strings, since the ink did not move) and returned **needs-work**, catching two d
 not see: the perimeter dike's willow and mulberry still flattening to gold when lit (36,843 px), and the
 pond sluice's widened hit box winning only 42.4% of its own area because 49 of the 52 sluices are drawn
 on a field ditch whose group came later. Both fixed and re-measured (sluice 88.6%, worst 75.8%); the
-full row, including what was recorded rather than fixed, is in `dev/review-ledger.md`.
+full row, including what was recorded rather than fixed, is in `docs/records/review-ledger.md`.
 
 **Round 2 of that review** verified both fixes on its own measurements and caught the sluice fix
 breaking the rule it was allowed under: the lifted box took 88.4% of a pig sty's own footprint and

@@ -2,7 +2,7 @@
 //! the lane appends each later red to the one repair entry in place (468 T20, the lane's `repairs::amend`) - so the red crates named
 //! after `--cover` at the handout are that first red alone. r274 named rust/gate/crates/lane while rust/guard and rust/guard/shared
 //! went red within a minute, r277 lane while rust/gate/crates/measure and rust/guard did
-//! (`dev/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). With `--repair <id>` the pre-warm reads that entry again
+//! (`docs/records/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). With `--repair <id>` the pre-warm reads that entry again
 //! before each build where its file changed, and a crate red since has its coverage build asked next, after the reds still queued:
 //! moved to the front where it waits, added where it was never asked (a crate that did not move), never asked twice.
 

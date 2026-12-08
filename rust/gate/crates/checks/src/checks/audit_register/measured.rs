@@ -1,7 +1,7 @@
 //! A measurement must not sit without its decision (451 T320; the GM 2026-11-26: "the stuff that we have decided not to do ... is
 //! getting captured somewhere that we are able to look it up later, right? ... I want to make sure it's actually happening" - that day
 //! three declined options had a saved measurement and no entry until he asked). A MEASUREMENT is what a delta adds under
-//! `dev/measurements/<date>/`: a directory there (`<date>/<name>/`, every file in it one measurement) or a loose file (`<date>/<file>`).
+//! `docs/records/measurements/<date>/`: a directory there (`<date>/<name>/`, every file in it one measurement) or a loose file (`<date>/<file>`).
 //! It is NAMED where `docs/process/process-decisions.md` or a file of `docs/process/audits/` holds its path - the directory, a file in it, or the loose
 //! file - followed by no further path character, so `levers` is not named by `levers-two`. Only what the delta adds is judged: the
 //! measurements saved before this check (counted by `--list`'s backfill line) are not refused at a push that adds no file to them.
@@ -14,7 +14,7 @@ use super::detect::Head;
 use super::git;
 
 /// Where measurements are saved.
-pub(super) const DIR: &str = "dev/measurements";
+pub(super) const DIR: &str = "docs/records/measurements";
 /// The decisions record; the register's directory is the other place an entry goes.
 pub(super) const DECISIONS: &str = "docs/process/process-decisions.md";
 
@@ -136,31 +136,34 @@ mod tests {
     #[test]
     fn a_measurement_is_its_dated_directory_or_a_loose_file_and_is_named_by_its_whole_path() {
         assert_eq!(
-            unit("dev/measurements/2026-12-01/levers/a/b.txt").as_deref(),
-            Some("dev/measurements/2026-12-01/levers/")
+            unit("docs/records/measurements/2026-12-01/levers/a/b.txt").as_deref(),
+            Some("docs/records/measurements/2026-12-01/levers/")
         );
         assert_eq!(
-            unit("dev/measurements/2026-12-01/run.md").as_deref(),
-            Some("dev/measurements/2026-12-01/run.md")
+            unit("docs/records/measurements/2026-12-01/run.md").as_deref(),
+            Some("docs/records/measurements/2026-12-01/run.md")
         );
-        assert_eq!(unit("dev/measurements/top.md"), None);
-        assert_eq!(unit("dev/measurements/2026-12-01/"), None);
-        assert_eq!(unit("dev/measurementsx/2026-12-01/a.md"), None);
+        assert_eq!(unit("docs/records/measurements/top.md"), None);
+        assert_eq!(unit("docs/records/measurements/2026-12-01/"), None);
+        assert_eq!(unit("docs/records/measurementsx/2026-12-01/a.md"), None);
         assert_eq!(unit("docs/x.md"), None);
-        let dir = "dev/measurements/d/levers/";
-        assert!(names("see dev/measurements/d/levers", dir));
-        assert!(names("see dev/measurements/d/levers/results.md", dir));
-        assert!(names("(dev/measurements/d/levers).", dir));
-        assert!(!names("dev/measurements/d/levers-two/", dir));
-        assert!(!names("dev/measurements/d/levers_b", dir));
-        assert!(!names("dev/measurements/d/levers.md", dir));
+        let dir = "docs/records/measurements/d/levers/";
+        assert!(names("see docs/records/measurements/d/levers", dir));
         assert!(names(
-            "dev/measurements/d/run.md. Then",
-            "dev/measurements/d/run.md"
+            "see docs/records/measurements/d/levers/results.md",
+            dir
+        ));
+        assert!(names("(docs/records/measurements/d/levers).", dir));
+        assert!(!names("docs/records/measurements/d/levers-two/", dir));
+        assert!(!names("docs/records/measurements/d/levers_b", dir));
+        assert!(!names("docs/records/measurements/d/levers.md", dir));
+        assert!(names(
+            "docs/records/measurements/d/run.md. Then",
+            "docs/records/measurements/d/run.md"
         ));
         assert!(!names(
-            "dev/measurements/d/run.md2",
-            "dev/measurements/d/run.md"
+            "docs/records/measurements/d/run.md2",
+            "docs/records/measurements/d/run.md"
         ));
     }
 }

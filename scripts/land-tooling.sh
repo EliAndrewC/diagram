@@ -40,7 +40,7 @@ trap lt_record EXIT
 # remove that hook that blocks you") failed the worktree's checks with its rows left behind.
 # GUARD_EDIT_OK: 468 T07 - AN IGNORE FILE IS TOOLING: it changes no tracked file, so it cannot break the engine or a gate; the cargo
 # cache's ignore line (2026-11-28) was refused as not tooling and waited for a normal push.
-tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.claude/workflows/*|CLAUDE.md|*/CLAUDE.md|Makefile|.claude/settings.json|docs/make-targets.html|dev/review-ledger.md|docs/process/[[:upper:]]*/*|rust/guard/guide/*|docs/research-doctrine.md|.gitignore|*/.gitignore) return 0 ;; *) return 1 ;; esac; }
+tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.claude/workflows/*|CLAUDE.md|*/CLAUDE.md|Makefile|.claude/settings.json|docs/make-targets.html|docs/records/review-ledger.md|docs/process/[[:upper:]]*/*|rust/guard/guide/*|docs/research-doctrine.md|.gitignore|*/.gitignore) return 0 ;; *) return 1 ;; esac; }
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
 # THE PATHS ARE THE LAYOUT RESOLVER'S (feature 463 T071, plan D2 and step 4's unit S0; `l7r-gate layout <name>`, asked in the tree):
@@ -97,16 +97,16 @@ fi
 # GUARD_EDIT_OK: feature 385 T72 (plan D92) - A PLAN REVIEW'S ROW IS WRITTEN HERE: its agent recorded the verdict with `make
 # plan-verdict`, so where it was recorded is known; 81 such rows were written by hand on 2026-10-18 and two landings refused for one.
 # Any other owed pass still refuses below, as before.
-[ "$SRC" != HEAD ] || ( cd "$ROOT" && eval "${LAND_TOOLING_PLAN_ROWS:-scripts/gates/l7r-gate.sh reviews ledger-owed --write-plan-reviews --ledger dev/review-ledger.md}" ) >&2 || :
-if [ "$SRC" = HEAD ] && git -C "$ROOT" rev-parse -q --verify HEAD >/dev/null && [ -n "$(git -C "$ROOT" status --porcelain -- dev/review-ledger.md 2>/dev/null)" ]; then  # T72: a fresh repo has no HEAD to diff
-  git -C "$ROOT" commit -q -m "the plan reviews' ledger rows, written at landing (feature 385 T72)" -- dev/review-ledger.md || die "the plan reviews' ledger rows could not be committed"
+[ "$SRC" != HEAD ] || ( cd "$ROOT" && eval "${LAND_TOOLING_PLAN_ROWS:-scripts/gates/l7r-gate.sh reviews ledger-owed --write-plan-reviews --ledger docs/records/review-ledger.md}" ) >&2 || :
+if [ "$SRC" = HEAD ] && git -C "$ROOT" rev-parse -q --verify HEAD >/dev/null && [ -n "$(git -C "$ROOT" status --porcelain -- docs/records/review-ledger.md 2>/dev/null)" ]; then  # T72: a fresh repo has no HEAD to diff
+  git -C "$ROOT" commit -q -m "the plan reviews' ledger rows, written at landing (feature 385 T72)" -- docs/records/review-ledger.md || die "the plan reviews' ledger rows could not be committed"
 fi
 # GUARD_EDIT_OK: feature 383, the GM 2026-10-13 ("those are on disk, so it definitely can see them, right?") - THE LEDGER COMES
 # WITH ITS PASSES, unasked: a session that named only its scripts had the push refuse its own review passes against main's
 # ledger, and then escaped it with LEDGER_ROWS_OK. When the clone's commits change the ledger, it lands beside FILES.
-if ! grep -qx 'dev/review-ledger.md' <<< "$(printf '%s\n' "$@")" && ! git -C "$ROOT" diff --quiet "$base" "$SRC" -- dev/review-ledger.md 2>/dev/null; then
-  set -- "$@" dev/review-ledger.md
-  printf 'land-tooling: dev/review-ledger.md lands too - the push answers this clone'"'"'s check passes from it\n' >&2
+if ! grep -qx 'docs/records/review-ledger.md' <<< "$(printf '%s\n' "$@")" && ! git -C "$ROOT" diff --quiet "$base" "$SRC" -- docs/records/review-ledger.md 2>/dev/null; then
+  set -- "$@" docs/records/review-ledger.md
+  printf 'land-tooling: docs/records/review-ledger.md lands too - the push answers this clone'"'"'s check passes from it\n' >&2
 fi
 # GUARD_EDIT_OK: feature 385 T46 (the round arbiter's fix on hour:385-approach-checklist@17) - A LANDED MAKEFILE BRINGS ITS PAGE: the
 # worktree regenerates main's make-targets page, but the clone's own copy stayed stale, and the clone's next push refused it. So a
@@ -129,7 +129,7 @@ done
 # waived by LEDGER_ROWS_OK, as the push's own check is
 if [ -z "${LEDGER_ROWS_OK:-}" ]; then
   committed=$(mktemp)
-  git -C "$ROOT" show "$SRC":dev/review-ledger.md > "$committed" 2>/dev/null || :
+  git -C "$ROOT" show "$SRC":docs/records/review-ledger.md > "$committed" 2>/dev/null || :
   if ! ( cd "$ROOT" && eval "${LAND_TOOLING_LEDGER:-scripts/gates/l7r-gate.sh reviews ledger-owed --refuse --ledger}" "$committed" ) >&2; then
     rm -f "$committed"
     die "check passes owe ledger rows (above) - write them (make ledger-owed WRITE=\"<where you recorded what you did>\"), commit, and land again"

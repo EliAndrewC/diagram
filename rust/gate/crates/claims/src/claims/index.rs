@@ -278,9 +278,22 @@ pub fn load_map(path: &Path) -> Result<Map<String, Value>, Fail> {
     }
 }
 
-fn write(path: &Path, text: &str) -> Result<(), Fail> {
+/// Writes `text` to `path`, its directory made first: the records under `docs/records/` (feature 484 T11) are read where git keeps no
+/// empty directory, so a fresh tree or fixture has none until a record is written.
+pub(crate) fn write(path: &Path, text: &str) -> Result<(), Fail> {
     std::fs::create_dir_all(path.parent().unwrap_or(Path::new("."))).map_err(fail)?;
     std::fs::write(path, text).map_err(fail)
+}
+
+/// Appends `line` to `path`, its directory made first, as [`write`] does.
+pub(crate) fn append(path: &Path, line: &str) -> Result<(), Fail> {
+    std::fs::create_dir_all(path.parent().unwrap_or(Path::new("."))).map_err(fail)?;
+    let mut f = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .map_err(fail)?;
+    std::io::Write::write_all(&mut f, line.as_bytes()).map_err(fail)
 }
 
 /// The index, sorted, as `json.dumps(indent=1, sort_keys=True, ensure_ascii=False)` writes it.

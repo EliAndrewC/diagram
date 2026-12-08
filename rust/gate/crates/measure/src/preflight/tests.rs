@@ -504,7 +504,7 @@ fn the_phase_runs_its_steps_and_ends_clean() {
 fn the_clone_s_writes_never_void_the_lane_tree_s_gate() {
     const PLAN: &str = "specs/461-x/plan.md";
     const FETCHED: &str = "research/source-attempts.jsonl";
-    const RECORD: &str = "dev/measurements/2026-11-27/x/results.md";
+    const RECORD: &str = "docs/records/measurements/2026-11-27/x/results.md";
     let clone = repo("pf-lane-clone");
     for (path, text) in [(PLAN, "# plan\n"), (FETCHED, "{\"a\": 1}\n")] {
         std::fs::create_dir_all(clone.join(path).parent().unwrap()).unwrap();

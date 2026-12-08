@@ -32,7 +32,7 @@ pub fn raised(printed: String, cmd: &str, why: &str) -> Reply {
 pub fn lint_cli(args: &[String], tree: &Path) -> Reply {
     let ledger = args
         .first()
-        .map_or_else(|| tree.join("dev/review-ledger.md"), PathBuf::from);
+        .map_or_else(|| tree.join("docs/records/review-ledger.md"), PathBuf::from);
     match std::fs::read_to_string(&ledger) {
         Ok(text) => {
             let found = problems(&text);

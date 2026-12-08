@@ -4,14 +4,14 @@
 //! .llvm.<n>`, referenced from `<crate>-<hash>.<unit>.rcgu.o` - until the crate's incremental directories are removed: a builder
 //! met it as a test build red twice on code that was right, and found a directory by hand (2026-11-26). Measured the same day in
 //! a pool tree on `rust/guard`: 29 of 54 tries with a build cut failed so (by SIGTERM, SIGINT and SIGKILL), 0 of 20 left to finish,
-//! and each of the 29 built once the crate's incremental directories were gone (`dev/measurements/2026-11-26/prewarm-link/`). Shown:
+//! and each of the 29 built once the crate's incremental directories were gone (`docs/records/measurements/2026-11-26/prewarm-link/`). Shown:
 //! a cut build changes files of the finished session in place (same inode). INFERRED, not read in rustc: that the working
 //! session's files are hard links of the finished one's, written in place under the dev profile's `opt-level = 2`.
 //!
 //! So the test build that fails this way (`built`, asked by `stepped`) drops EVERY incremental directory of each crate the linker
 //! names (`<profile>/incremental/<crate>-*`: what healed 29 of 29, and once live on 2026-12-01, the real `make rust-test
 //! CRATE=rust/guard` on a cache broken by cut builds - 7 directories dropped, `link-heal` 73 s at load about 35, 798 tests green,
-//! 472 T02, `dev/measurements/2026-12-01/t02-link-heal/`; the one directory holding the named unit healed once on 2026-11-26 and
+//! 472 T02, `docs/records/measurements/2026-12-01/t02-link-heal/`; the one directory holding the named unit healed once on 2026-11-26 and
 //! once in that run, 1 of 7 dropped, 58.5 s at load about 30 - two tries against thirty, so the narrower drop is not taken) and
 //! each named build's fingerprint (so an rlib built from the mix
 //! is rebuilt too, as the launcher's retry does), under cargo's own lock of the build directory, and asks the build ONCE more,

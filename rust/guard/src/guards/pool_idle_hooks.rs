@@ -2,7 +2,7 @@
 //!
 //! `pool-idle-hooks` (feature 451 T313; the GM, 2026-11-26: "what you are doing sounds like something that we want our tooling to
 //! actually enforce. Because otherwise you just have to remember to keep our tasks in flight"): THE COORDINATING SESSION DOES NOT END
-//! A TURN OVER A FREE POOL TREE AND A READY TASK. WHY: measured 2026-11-27 (`dev/measurements/2026-11-27/tree-idle/results.md`), the
+//! A TURN OVER A FREE POOL TREE AND A READY TASK. WHY: measured 2026-11-27 (`docs/records/measurements/2026-11-27/tree-idle/results.md`), the
 //! three warm pool trees stood idle 336 of 1,440 tree-minutes (23%) of an eight-hour window with the queue never short - 46 of them
 //! with the session stopped, its turn ended.
 //!

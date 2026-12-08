@@ -20,7 +20,7 @@
 //!
 //! OFF BY DEFAULT (468 T256): `WIDTH` is 0, so `--wide` keeps the small lane unless `L7R_LINT_WIDE` asks for a width.
 //!
-//! MEASURED (468 T231, 2026-12-06, `dev/measurements/2026-12-06/468-t231-lint-width/results.md`): interleaved in a pool tree, 4
+//! MEASURED (468 T231, 2026-12-06, `docs/records/measurements/2026-12-06/468-t231-lint-width/results.md`): interleaved in a pool tree, 4
 //! runs a side, `rust lint --own origin/main --wide` with every pass re-checking: wide (3) 154.1 s mean lint wall, 169.0 CPU-s, 84
 //! units compiled, the wide slot's wait 0-109 s; the lane 119.3 s, 60.0 CPU-s, 33 units. Wide at matched load was no faster: each
 //! place re-checks a changed dependency, and the passes run side by side each run longer than alone. In the lane's 15 validations

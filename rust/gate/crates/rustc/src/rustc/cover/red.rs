@@ -1,6 +1,6 @@
 //! A RED COVERAGE RUN SAYS WHICH STEP FAILED (feature 462 T584). One line stood for every failure - "the coverage run failed on
 //! <crate> - fix what it names (a failing test)" - and on 2026-11-28 a landing's gate went red on it with every test green: `cargo
-//! llvm-cov report` had failed on profiles cut short (462 T575's case, `dev/measurements/2026-11-28/t575-load-flakes/t572-red-run.txt`:
+//! llvm-cov report` had failed on profiles cut short (462 T575's case, `docs/records/measurements/2026-11-28/t575-load-flakes/t572-red-run.txt`:
 //! 32 passed, then `no profile can be merged`), no test was named because none had failed, and a builder took half an hour to find
 //! the step. A run's failures are told apart where they happen ([`Step`]) and each says its own fix; the red run's whole output is
 //! kept in a file its line names ([`keep`]), since four thousand characters of a report's failure were its warnings alone.

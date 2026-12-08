@@ -90,8 +90,8 @@ pub(super) fn tree(root: &Path) {
         ("rust/target/debug/gen.rs", "fn stage_target() {}\nfn fill_out() {}\n"),
         ("docs/work-budget-rubric.md", "# rubric\r\nS1-S11\n"),
         ("dev/work-budget.json", "{\"program\": {}, \"stages\": {\"hem\": {\"status\": \"budgeted\", \"per_thing\": 1.5, \"note\": \"caf\u{e9}\"}, \"grid\": {}}}"),
-        ("dev/work-budget/20261101T000000Z-a.json", "{}"),
-        ("dev/work-budget/20261102T000000Z-b.json", RUN),
+        ("docs/records/work-budget/20261101T000000Z-a.json", "{}"),
+        ("docs/records/work-budget/20261102T000000Z-b.json", RUN),
         ("pool/hamlets/one/one.json", "{\"manifest_key\": {\"nested_key\": [{\"listed_key\": 1}]}}"),
         ("pool/hamlets/one/bad.json", "{"),
         ("pool/hamlets/stray.json", "{\"stray_key\": 1}"),
@@ -140,7 +140,7 @@ pub(super) fn rekey(root: &Path) {
     let key = crate::measure::work_budget::code_key(root).unwrap();
     put(
         root,
-        "dev/work-budget/20261102T000000Z-b.json",
+        "docs/records/work-budget/20261102T000000Z-b.json",
         RUN.replace(
             "\"meta\": {}",
             &format!("\"meta\": {{\"code\": \"{key}\"}}"),
@@ -620,7 +620,7 @@ fn an_audit_reads_only_a_run_of_the_code_the_tree_holds() {
     // a newer run of other code is passed over, as one from another clone's code
     put(
         &d,
-        "dev/work-budget/20261105T000000Z-rust-c.json",
+        "docs/records/work-budget/20261105T000000Z-rust-c.json",
         RUN.replace("\"meta\": {}", "\"meta\": {\"code\": \"other\"}")
             .as_bytes(),
     );
@@ -650,7 +650,7 @@ fn an_audit_reads_only_a_run_of_the_code_the_tree_holds() {
     let key = crate::measure::work_budget::code_key(&d).unwrap();
     put(
         &d,
-        "dev/work-budget/20261105T000000Z-rust-c.json",
+        "docs/records/work-budget/20261105T000000Z-rust-c.json",
         RUN.replace(
             "\"meta\": {}",
             &format!("\"meta\": {{\"code\": \"other\", \"note\": \"{key}\"}}"),
@@ -661,14 +661,14 @@ fn an_audit_reads_only_a_run_of_the_code_the_tree_holds() {
     // a run with no key - every run written before T259 - is no run of this code
     put(
         &d,
-        "dev/work-budget/20261102T000000Z-b.json",
+        "docs/records/work-budget/20261102T000000Z-b.json",
         RUN.as_bytes(),
     );
     assert_eq!(run(&d, &["audit", "hem"]).code, 2);
     // a run holding the key that does not read fails, as the newest did before
     put(
         &d,
-        "dev/work-budget/20261106T000000Z-rust-d.json",
+        "docs/records/work-budget/20261106T000000Z-rust-d.json",
         format!("{{ {key}").as_bytes(),
     );
     assert_eq!(run(&d, &["audit", "hem"]).code, 1);
@@ -696,7 +696,7 @@ fn an_audit_reads_an_old_report_as_history_and_refuses_a_missing_run() {
         std::fs::read_to_string(d.join("out/chains.txt")).unwrap(),
         "no call-chain report is kept for hem, and nothing writes one now (the Python engine's perf-fanout left with it): the counts by function in this bundle are the evidence\n"
     );
-    std::fs::remove_dir_all(d.join("dev/work-budget")).unwrap();
+    std::fs::remove_dir_all(d.join("docs/records/work-budget")).unwrap();
     assert_eq!(
         run(&d, &["audit", "hem"]).stderr,
         "work-budget-bundle: no `make work-budget` run is recorded - run it first\n"
@@ -722,7 +722,7 @@ fn an_audit_fails_where_the_python_raised() {
 }
 
 /// The newest work-budget record, each malformed one of the tables below written there.
-const RECORD: &str = "dev/work-budget/20261109T000000Z-z.json";
+const RECORD: &str = "docs/records/work-budget/20261109T000000Z-z.json";
 
 /// Each (file, text, the audit's exit) on a fresh tree: split in three from one test, the table in two and what follows its own
 /// (feature 449 T167, FR-008's tenth of a second: its 23 audits together took about 90 ms, near the bar).
@@ -804,19 +804,19 @@ fn the_old_code_is_the_python_the_stage_reads() {
     assert_eq!(run(&d, &["--sources", "water"]).stdout, "[\"l7r/diagram/hamletgen/water/__init__.py\", \"l7r/diagram/hamletgen/water/other.py\", \"l7r/diagram/hamletgen/water/plan.py\"]\n");
     put(
         &d,
-        "dev/work-budget/20261109T000000Z-z.json",
+        "docs/records/work-budget/20261109T000000Z-z.json",
         b"{\"rows\": [{\"x\": 1}]}",
     );
     assert_eq!(run(&d, &["--sources", "hem"]).code, 1);
     put(
         &d,
-        "dev/work-budget/20261109T000000Z-z.json",
+        "docs/records/work-budget/20261109T000000Z-z.json",
         b"{\"rows\": 5}",
     );
     assert_eq!(run(&d, &["--sources", "hem"]).code, 1);
-    put(&d, "dev/work-budget/20261109T000000Z-z.json", b"{");
+    put(&d, "docs/records/work-budget/20261109T000000Z-z.json", b"{");
     assert_eq!(run(&d, &["--sources", "hem"]).code, 1);
-    std::fs::remove_dir_all(d.join("dev/work-budget")).unwrap();
+    std::fs::remove_dir_all(d.join("docs/records/work-budget")).unwrap();
     assert_eq!(
         run(&d, &["--sources", "top"]).stdout,
         "[\"l7r/diagram/hamletgen/top.py\"]\n"

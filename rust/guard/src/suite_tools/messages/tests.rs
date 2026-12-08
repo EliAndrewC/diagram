@@ -582,8 +582,8 @@ fn the_worst_cases_are_checked_in_the_tree_holding_the_record() {
     std::fs::write(d.join("rust/x/Cargo.toml"), "[package]\nname = \"x\"\n").unwrap();
     std::fs::write(d.join("rust/x/src/lib.rs"), "").unwrap();
     git(&["add", "."]);
-    std::fs::create_dir_all(d.join("dev")).unwrap();
-    let (c, r) = (d.join("c"), d.join("dev/guard-messages.tsv"));
+    std::fs::create_dir_all(d.join("docs/records")).unwrap();
+    let (c, r) = (d.join("c"), d.join("docs/records/guard-messages.tsv"));
     std::fs::create_dir_all(&c).unwrap();
     let (c, r) = (
         c.to_string_lossy().into_owned(),
@@ -680,8 +680,8 @@ fn a_check_of_one_guard_holds_that_guard_s_worst_cases_alone() {
         .status()
         .unwrap()
         .success());
-    std::fs::create_dir_all(d.join("dev")).unwrap();
-    let (c, r) = (d.join("c"), d.join("dev/guard-messages.tsv"));
+    std::fs::create_dir_all(d.join("docs/records")).unwrap();
+    let (c, r) = (d.join("c"), d.join("docs/records/guard-messages.tsv"));
     put(
         &c,
         "fx-hooks.sh.jsonl",

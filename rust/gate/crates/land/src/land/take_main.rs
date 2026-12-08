@@ -11,7 +11,7 @@
 //! - [`carry::resolve_all`] resolves from the index's three stages, which a merge has as a pick does; the sha it is given is the
 //!   merged commit, `origin/main`'s tip. Every rule but the review record's carries over unchanged.
 //! - the union files: the merge runs with git's `union` driver failing (`carry::ledger::NO_UNION`), as a pick does, so
-//!   `dev/review-ledger.md` is merged by its rows - a deliberate deviation from D18's "the ledgers git's union", written before
+//!   `docs/records/review-ledger.md` is merged by its rows - a deliberate deviation from D18's "the ledgers git's union", written before
 //!   461 T149 measured union writing a row both sides hold twice; main's landing and a hand-in's tree write the same rows.
 //! - the review record (`specs/*/plan-review.json`) has ITS OWN FORM here ([`records`]): the registered driver runs where the
 //!   clone's config defines it (D18), and a record still unmerged is merged in process by the record's plain three-way merge

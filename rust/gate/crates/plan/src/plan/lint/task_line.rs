@@ -5,7 +5,7 @@
 //! task whose words were relayed onto its line of `tasks.md` and nowhere else comes back NOT-REVIEWABLE. Of feature 451's 56 later
 //! plan review rounds from 2026-11-24 to 26, 8 were owed for a NOT-REVIEWABLE return, 6 of them for his words missing from
 //! `request.md`, a median 4.7 minutes a round after the 2 to 4 the unreviewable round itself took (observed 2026-11-26, method:
-//! `dev/measurements/2026-11-26/plan-review-rounds/t308-class.py` over the reviews' transcripts). Three of the six (T243, T245, T285)
+//! `docs/records/measurements/2026-11-26/plan-review-rounds/t308-class.py` over the reviews' transcripts). Three of the six (T243, T245, T285)
 //! quoted him on the task line, the form this rule reads; the other three cited him by reference, which no script can follow.
 
 use std::path::Path;

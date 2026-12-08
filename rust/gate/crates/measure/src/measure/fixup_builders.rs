@@ -1,7 +1,7 @@
 //! A LANE FIX-UP BUILDER'S MINUTES, BY MAKE TARGET (468 T264): `l7r-gate measure fixup-builders --common <git common dir>
 //! [--projects <dir>] [--since ISO] [--until ISO]`, behind `make fixup-builders`.
 //!
-//! WHY: 468 T252 (`dev/measurements/2026-12-06/468-t252-partial-rerun/builder-split.txt`) read r273's 81.6 minutes and r270's 18.0
+//! WHY: 468 T252 (`docs/records/measurements/2026-12-06/468-t252-partial-rerun/builder-split.txt`) read r273's 81.6 minutes and r270's 18.0
 //! by hand from each builder's transcript and `Phase` lines to find that the fix-up builder, not the partial re-run, bounds a batch
 //! with a fix-up. One command reads every fix-up builder of a window by the same method:
 //!

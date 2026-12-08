@@ -96,7 +96,7 @@ pub(in crate::runner::run) const KEEPS: [(&str, &[&str], bool); 4] = [
 /// the rest stand, and the next landing's gate runs every crate over the fixed code (the backstop of the GM's 2026-12-05 ruling,
 /// `docs/process/process-decisions.md`, "Validation re-runs only what the fix-up touched"). Before it a review red was of no class, so a
 /// fix-up answering one kept nothing (lane-218 to lane-221: cover re-ran over 5, 34, 34 and 34 crates,
-/// `dev/measurements/2026-12-06/468-t223-partial-rerun/results.md`). Not here, so keeping nothing: an `interface` finding - a crate
+/// `docs/records/measurements/2026-12-06/468-t223-partial-rerun/results.md`). Not here, so keeping nothing: an `interface` finding - a crate
 /// built on the one changed is untouched by the commit, yet reads the new interface - and a class no word of these.
 const REVIEW: (&str, &[&str], bool) = ("review", CRATE_CHECKS, true);
 /// The review classes [`REVIEW`] answers (`tier_review::Class::word`).

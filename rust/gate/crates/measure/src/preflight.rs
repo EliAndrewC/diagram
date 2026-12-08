@@ -31,8 +31,8 @@ const RECORDS: [&str; 4] = [
     "dev/claims-index.json",
     "dev/claims-pages.json",
     // a procedure section's kept words, beside its snapshot (451 T215)
-    "dev/claims-section-words.jsonl",
-    "dev/review-ledger.md",
+    "docs/records/claims-section-words.jsonl",
+    "docs/records/review-ledger.md",
 ];
 const FEATURE_RECORDS: [&str; 5] = [
     "found.jsonl",

@@ -2,7 +2,7 @@
 //! agent transcripts' assistant records folded by message id and input + cache creation + cache read + output summed - 484 spec US1
 //! scenario 4's count, which a budgeted pass checks against its token budget.
 //!
-//! WHY. 484 T01 read it by `dev/measurements/2026-12-08/484-t01-inventory/spent.sh`, a jq one-liner, 6 times (1,525,629 tokens over 21
+//! WHY. 484 T01 read it by `docs/records/measurements/2026-12-08/484-t01-inventory/spent.sh`, a jq one-liner, 6 times (1,525,629 tokens over 21
 //! calls); every budgeted pass needs it, so it is a command (the GM's rule: everything runs through `make`).
 //!
 //! THE FOLD is `model_trial::fold_usage`, the one fold (`ask:449-T77-replays`): a message streamed as several records counts once,

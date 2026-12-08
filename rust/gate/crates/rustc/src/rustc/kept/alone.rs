@@ -1,5 +1,5 @@
 //! IS THIS TEST BUILD ONE CRATE ALONE (feature 451 T347)? Told before the build starts, so that it takes the small lane and never
-//! one of the wide build slots (`slot.rs`). Measured 2026-11-26 (`dev/measurements/2026-11-26/small-build-memory/results.md`): a
+//! one of the wide build slots (`slot.rs`). Measured 2026-11-26 (`docs/records/measurements/2026-11-26/small-build-memory/results.md`): a
 //! test build whose dependencies are all fresh compiles the crate's library and its tests and nothing else - two rustc at once,
 //! 0.19-0.64 GiB anonymous after a body edit, 1.42 GiB at the most - where the builds the slot is for run a dozen.
 //!
@@ -190,7 +190,7 @@ impl Told {
 
     /// `cargo_with` for a lint pass (461 T258): the small lane told alone or not, its key kept as a wide build keeps it where it was
     /// told wide. A lint pass is serial whatever it compiles - 1.2 threads mean, 3 at most, 0.30 GiB anonymous for a pass told wide
-    /// after a `core` edit (461 T249, `dev/measurements/2026-11-30/build-slots/runs.txt`) - so a wide slot held for it idled 21 of
+    /// after a `core` edit (461 T249, `docs/records/measurements/2026-11-30/build-slots/runs.txt`) - so a wide slot held for it idled 21 of
     /// its 22 cores: 125.7 of 789.0 wide-held minutes in 7 h (461 T259, 979c462f30).
     pub(in crate::rustc) fn lane_with(
         &self,

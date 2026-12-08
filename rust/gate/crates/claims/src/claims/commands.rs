@@ -36,7 +36,7 @@ use crate::record::repo::{fail, Fail};
 /// A triage bundle of this many claims or fewer goes straight to impl-drift (feature 430 T06, D6).
 const TRIAGE_SKIP_MAX: usize = 3;
 /// Where each skipped triage is recorded (feature 430 D6).
-const SKIPS: &str = "dev/claims-triage-skips.jsonl";
+const SKIPS: &str = "docs/records/claims-triage-skips.jsonl";
 
 /// What a command printed: its stdout and its stderr, in order.
 #[derive(Default)]
@@ -398,13 +398,10 @@ fn small_triage(root: &Path, keys: &[String], out: &str, o: &mut Out) -> Result<
     o.err.push_str(&done.stderr);
     if done.code == 0 {
         let row = json!({"date": crate::record::bundle::today(), "claims": keys.len(), "keys": keys, "why": why});
-        let mut fh = std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(root.join(SKIPS))
-            .map_err(fail)?;
-        fh.write_all((crate::logs::one_line_utf8(&row) + "\n").as_bytes())
-            .map_err(fail)?;
+        super::index::append(
+            &root.join(SKIPS),
+            &(crate::logs::one_line_utf8(&row) + "\n"),
+        )?;
         o.say(&format!("claims-triage: {why} - dispatch `impl-drift` on the MANIFEST above, then `make claims-checked BUNDLE=<dir> REPLY=<file>`; the skip is in {SKIPS}"));
     }
     Ok(done.code)

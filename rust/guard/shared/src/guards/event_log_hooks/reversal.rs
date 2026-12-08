@@ -3,7 +3,7 @@
 //!
 //! WHY A SCREEN BEFORE THE PARSE: the read parsed every line of the log as JSON to keep the few that are earlier Edits of this path -
 //! 333 ms of every Edit's hook on 2026-11-26, the log 41.0 MB and 156,753 lines, growing 8.1 ms for each MB
-//! (`dev/measurements/2026-11-26/edit-hook/t373-results.md`). Each line is now tested as text first ([`candidate`]) and only a
+//! (`docs/records/measurements/2026-11-26/edit-hook/t373-results.md`). Each line is now tested as text first ([`candidate`]) and only a
 //! line that could be such an Edit is parsed; what a parsed line must say is unchanged, so the screen can only cost a line by
 //! dropping it, never add one.
 //!
@@ -16,7 +16,7 @@
 //!
 //! WHY THE LOG IS STREAMED AS BYTES (451 T392): after the screen, the read of the whole log into one string was most of what was
 //! left - 78 to 81 ms of an Edit's hook, growing with the log. Priced 2026-11-27 on a copy of the 44.4 MB 451 log
-//! (`dev/measurements/2026-11-27/edit-hook/t392-results.md`): the whole-file read alone took about 33 ms and its UTF-8 check only
+//! (`docs/records/measurements/2026-11-27/edit-hook/t392-results.md`): the whole-file read alone took about 33 ms and its UTF-8 check only
 //! a few more, while the same bytes read [`CHUNK`] at a time took about 12 ms - the cost is the one large buffer, not the decode. So
 //! the log is read a chunk at a time, only its whole lines searched (a line is never cut by a chunk's edge), the rarer of the two
 //! texts found by `memchr`'s `memmem` over the bytes, and only a line holding it decoded, screened and parsed as before. T392 declined

@@ -50,7 +50,7 @@
 //! NEVER A BARE COUNT (the GM, 2026-11-28: "number of code changes is the wrong metric unless we are classifying those code
 //! changes"): a finding is refused unless its reply line names its class and both yes/no answers, and [`counts`] gives the process
 //! reviewer's figures a class at a time, each with its dependent and occurred counts. The classes are the session's rubric of
-//! 2026-11-28 (`dev/measurements/2026-11-28/review-blocks-classified/results.md`: edge, interface, internal redo, scope only, prose
+//! 2026-11-28 (`docs/records/measurements/2026-11-28/review-blocks-classified/results.md`: edge, interface, internal redo, scope only, prose
 //! only).
 
 use std::collections::BTreeMap;

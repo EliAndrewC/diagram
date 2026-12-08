@@ -5,7 +5,7 @@ Load this file when: you are a builder at your stop point, about to write your r
 Adopted 2026-11-26 on the GM's pre-approval (a fixed short report format, adopted if shorter with nothing lost;
 `docs/process/process-decisions.md`, "The builders' report has a fixed format"). Measured on 38 builder reports of 2026-11-25/26: fourteen
 re-expressed in it came out at 55% to 98% of their length with no item the coordinating session went on to use lost
-(`dev/measurements/2026-11-26/report-format/m14r-results.md`). It lives in its own file, read once at the stop point: pasted
+(`docs/records/measurements/2026-11-26/report-format/m14r-results.md`). It lives in its own file, read once at the stop point: pasted
 into every brief it would cost about half of what it saves.
 
 THE REPORT IS A FILE, THE FINAL MESSAGE ITS HEADLINE (464 T104; the GM 2026-11-30: "I still see a ton of chatter in this main

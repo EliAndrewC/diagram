@@ -51,7 +51,7 @@
 //!    and committing nothing - the next run resumes at step 5. The tree's builder's kind, from its brief's line of the pool's log
 //!    (`Found::kind`, 461 T44), says what the plan section owes: a build half's asks of it are put off ([`section_of`]), its
 //!    feature-close check with them (461 T60); a measurement owes its section as a fix does, and its record under
-//!    `dev/measurements/` beside it (461 T75). A hand-in given `ARBITER_FIX=` (with `NOTE=` and `TEST=`) first keeps that
+//!    `docs/records/measurements/` beside it (461 T75). A hand-in given `ARBITER_FIX=` (with `NOTE=` and `TEST=`) first keeps that
 //!    round-arbiter tooling fix pending on its task ([`pass_with`], 461 T144), so the pass does not hold on it. AT `staged` NO
 //!    FIRST PASS IS ASKED (462 T592, the GM 2026-11-29): only the Decisions list, a measurement's record, the spec files' lint and
 //!    the audit register's delta check (474 T40, `audit_register.rs`) ([`pass`]); its

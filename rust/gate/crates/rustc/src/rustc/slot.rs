@@ -1,7 +1,7 @@
 //! THE BUILD SLOT (feature 451 T284; the GM 2026-11-26: "wouldn't it be better to address that with some synchronization rather than
 //! pre-emptively limiting builders just in case?"): nothing kept two trees' compiles apart, so the number of builders at once was capped
 //! by the chance that their compiles coincide. Measured 2026-11-26 over the three-builder run's samples and the checks' `Phase` lines
-//! (`dev/measurements/2026-11-26/builder-count/slot-coincide.py`): every one of the twelve highest memory samples (5.9-6.4 GiB
+//! (`docs/records/measurements/2026-11-26/builder-count/slot-coincide.py`): every one of the twelve highest memory samples (5.9-6.4 GiB
 //! anonymous of the container's 10) and seven of the eight highest counts of rustc (39-46) fell where all three trees were in a
 //! coverage build at once, 1,396 of the window's 2,602 s; one tree's own checks never ran two compiling cargo calls at once.
 //!
@@ -22,14 +22,14 @@
 //! slot` ahead of the compile it precedes, and says so on stderr each minute it lasts. A wait on a SCRATCH directory - `L7R_BUILD_SLOT_DIR`
 //! set away from `~/.cache/l7r-build-slots`, as a measurement script sets it to hold slots on purpose - is marked `"scratch": true`, on
 //! its `slot-small` line too, and booked to no category (feature 451 T426: 221.9 of 283.5 s booked as waiting from 2026-11-27 00:20Z
-//! to 03:30Z were T355's scripted holds, `dev/measurements/2026-11-27/slot-waits/results.md`).
+//! to 03:30Z were T355's scripted holds, `docs/records/measurements/2026-11-27/slot-waits/results.md`).
 //!
 //! THE SMALL LANE (feature 451 T347). A builder's test build of one crate after a body edit waited its turn behind coverage builds:
 //! four runs of `rust/gate/crates/reviews` waited 57.3, 18.2, 2.5 and 34.9 s for a slot for compiles of 2.3 to 4.0 s. Measured
-//! 2026-11-26 (`dev/measurements/2026-11-26/small-build-memory/results.md`): a test build that compiles ONE crate alone, its
+//! 2026-11-26 (`docs/records/measurements/2026-11-26/small-build-memory/results.md`): a test build that compiles ONE crate alone, its
 //! dependencies fresh, is 0.19-0.64 GiB anonymous after a body edit and 1.42 GiB at the most (every source of the largest crate),
 //! two rustc at once, where a slot's own kind of build is 2.0 GiB a tree and 12 rustc. The budget - restated on 470 T45's measured
-//! base (2026-12-01..02, `dev/measurements/2026-12-02/470-t45-holder-peaks/results.md`): 4.5 GiB under the bursts, not the 1.4 GiB
+//! base (2026-12-01..02, `docs/records/measurements/2026-12-02/470-t45-holder-peaks/results.md`): 4.5 GiB under the bursts, not the 1.4 GiB
 //! of sessions first assumed, against memguard's kill at about 9.3 GiB, so 4.8 GiB of room; two wide builds at their measured
 //! p90s (1.18-1.90 GiB) leave about 1.0 - room for one such build after a body edit (0.64), not two, and at every holder's ceiling
 //! (2.0 + 2.0 + 1.42 = 5.4) the room is passed by 0.6, which T45 measured and left (the slot count stays). So a build
@@ -43,17 +43,17 @@
 //!
 //! THE LINT IN THE LANE (feature 451 T355, `lint.rs`). A clippy pass that compiles one crate alone is under that class - 0.08-0.37
 //! GiB anonymous after a body edit, 0.66 GiB at the most, one to three `clippy-driver` at once, no link, measured 2026-11-27
-//! (`dev/measurements/2026-11-27/lint-memory/results.md`) - so each pass told so by its own key takes the same lane, in a test
+//! (`docs/records/measurements/2026-11-27/lint-memory/results.md`) - so each pass told so by its own key takes the same lane, in a test
 //! build's place and never beside one: the lane's width and budget are as they were. Since 461 T258 every pass takes it, told
 //! alone or not: a pass told wide ran 1.2 threads mean (3 at most, 0.30 GiB) and lint held 125.7 of 789.0 wide-held minutes in 7 h
-//! (461 T249, corrected by 461 T259, 979c462f30; `dev/measurements/2026-11-30/build-slots/`). No other slot taker measured there runs under 2 threads mean (a test
+//! (461 T249, corrected by 461 T259, 979c462f30; `docs/records/measurements/2026-11-30/build-slots/`). No other slot taker measured there runs under 2 threads mean (a test
 //! build 7.4, a coverage build 7.3, a test run 4.1; a coverage run, 2.8, takes no slot, 461 T259; the tool build unmeasured), so the lint alone moved.
 //! VALIDATION'S LINT (468 T225, `lint/wide.rs`): `make static`'s `rust lint --wide` takes ONE wide slot for every owed crate's passes, run
 //! side by side, each in a target directory of its own, once `L7R_LINT_WIDE` asks a width (none by default since 468 T256, so the
 //! lane); the lane stays the builders'.
 //!
 //! THE LANE'S OVERFLOW (feature 451 T425). Of the 13 real lane waits from 2026-11-27 00:20Z to 03:56Z, 87.4 s, a wide slot stood
-//! free for 85.7 s (`dev/measurements/2026-11-27/slot-waits/results.md`). A build of the lane's class (1.42 GiB at the most) fits a
+//! free for 85.7 s (`docs/records/measurements/2026-11-27/slot-waits/results.md`). A build of the lane's class (1.42 GiB at the most) fits a
 //! wide slot's 2.0 GiB of the budget above, so a build or lint pass told alone that finds the lane held takes a wide slot FREE at
 //! that instant, and never a place in the wide queue: with the lane and every wide slot held it waits on both at once - one loop,
 //! the lane first and then the wide slots at each look (`take_or`), the lane's ceiling, notice and poll, no thread and no blocking

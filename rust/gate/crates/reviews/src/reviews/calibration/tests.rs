@@ -120,7 +120,7 @@ fn clone(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
     );
     put(
         &d,
-        "dev/review-ledger.md",
+        "docs/records/review-ledger.md",
         &format!("# ledger\n\n{HEAD}{ledger}{repeat}\n## after\n"),
     );
     put(
@@ -279,7 +279,11 @@ fn ledger_of(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
             })
         })
         .collect();
-    put(&d, "dev/review-ledger.md", &format!("{HEAD}{ledger}"));
+    put(
+        &d,
+        "docs/records/review-ledger.md",
+        &format!("{HEAD}{ledger}"),
+    );
     d
 }
 
@@ -338,7 +342,7 @@ fn the_report_names_what_the_records_cannot_give() {
 #[test]
 fn a_reviewer_with_no_runs_and_no_marks() {
     let d = dir("calibration-empty");
-    put(&d, "dev/review-ledger.md", "# ledger\n");
+    put(&d, "docs/records/review-ledger.md", "# ledger\n");
     put(
         &d,
         "specs/470-x/arbiter.jsonl",

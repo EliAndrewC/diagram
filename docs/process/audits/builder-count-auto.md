@@ -60,7 +60,7 @@ in `make sampler-report`'s slot-wait column - stepping nothing down and holding 
 next sample past the step gap; memory, the process slots, the host's io and a busy container still step the count down. Its
 falsifier is the trial's own: tasks reaching develop an hour at 5 no better than the 32.6 h before at 4.
 The tiers' knob `host-io-report-only` (470 T119; `off` the rule above, `on` set from 470 T118's measurement,
-`dev/measurements/2026-12-04/470-t118-host-io-line/`) makes the host's io full avg300 report only - still on each row and in the
+`docs/records/measurements/2026-12-04/470-t118-host-io-line/`) makes the host's io full avg300 report only - still on each row and in the
 step-up's words - stepping nothing down and holding no up, so an owed host step is given back at the next sample past the step
 gap; memory, the process slots and a busy container still step the count down. Why: over 43.5 h the host's avg300 was this
 container's own io (0.93 of it where over 5%), over 5% 4.0% of the time, mostly under the lane's gate and the tier; builder check
@@ -96,7 +96,7 @@ cache as pressure) - is past `l7r_shared::memuse::REFUSE_FRAC`, 0.6 of its cap (
 and the 0.5 GiB margin still land under the 9.3 GB of the kill, a GUESS; this container's anon read 2 to 4 GB with the gate quiet
 and peaked at 6.95 GB with four to five builders compiling, so a handout waits out a compile peak and goes ahead between them).
 470 T69 moved it to 0.7 (5.19 GiB with both runners idle): after 470 T48 no sample passed 7.82 GiB, and from every reading up to
-7.0 GiB the next 15 minutes' peak plus one tree stayed at or under 8.61 (`dev/measurements/2026-12-02/470-t69-refuse-frac/`).
+7.0 GiB the next 15 minutes' peak plus one tree stayed at or under 8.61 (`docs/records/measurements/2026-12-02/470-t69-refuse-frac/`).
 The reading is the containers' shared slice where the sampler's newest row holds `shared` and the samples file was written within
 `FRESH_S` (60 s, a GUESS: six samples), else this container's own cgroup (a floor: the other containers left out). Each sample
 records the same reading as `mem_use` (`used`, `max`, `from` shared or own, `line`); `grep -o '"mem_use":{[^}]*}' the samples
@@ -121,7 +121,7 @@ at two for good).
 
 **The memory line's reserve and its step down (470 T38, T41).** The handout's memory line reserves `RESERVE_BYTES` (0.97e9, 0.90 GiB,
 `rust/guard/shared/src/memuse.rs`) for each of the lane's gate and the correctness tier's runner - MEASURED by 470 T40
-(`dev/measurements/2026-12-02/470-t40-mem-peaks/results.md`; `docs/process/process-decisions.md`, "The memory line reserves less than the
+(`docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md`; `docs/process/process-decisions.md`, "The memory line reserves less than the
 runners' whole peaks; the count is not the peak's lever": the sampler's trailing 180 s read past the line on 0.9% / 2.1% of
 2026-12-01..02's samples at 2 / 3 trees, against 25.6% / 30.6% at 470 T38's first 1.6e9). The count steps down once the reading has
 stayed past that line for `MEM_LINE_DOWN_S` (180 s, `rust/gate/crates/measure/src/measure/sampler/adjust.rs`, a GUESS: eighteen

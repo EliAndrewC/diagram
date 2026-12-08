@@ -13,7 +13,7 @@ W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 W=$(cd "$W" && pwd -P)
 export GUARD_LOG_DIR="$W/log" L7R_PERMIT_NOW=1000
 C="$W/c"; T="$W/c-t1"
-mkdir -p "$C/.git" "$C/specs/461-lane" "$C/specs/449-rust-codebase" "$C/rust/guard/src" "$C/scripts" "$C/dev" "$T/rust/guard/src" "$W/scratch"
+mkdir -p "$C/.git" "$C/specs/461-lane" "$C/specs/449-rust-codebase" "$C/rust/guard/src" "$C/scripts" "$C/dev" "$C/docs/records" "$T/rust/guard/src" "$W/scratch"
 export COORDINATOR_ROOT="$C"
 for f in specs/461-lane/spec.md specs/461-lane/plan.md specs/461-lane/request.md specs/461-lane/tasks.md rust/guard/src/lib.rs scripts/x.sh; do echo x > "$C/$f"; done
 pool() { printf '{"trees": [{"tree": "%s", "feature": "461", "tasks": ["T1"], "since": ""}]}\n' "$T" > "$C/.git/builder-pool.json"; }
@@ -62,14 +62,14 @@ echo "4. NEVER REFUSED"
 check "Edit of request.md"               ok "$(edit_ev "$C/specs/461-lane/request.md")"
 check "Edit of tasks.md (a tag by hand)" ok "$(edit_ev "$C/specs/461-lane/tasks.md")"
 check "Edit of the reviewer notes"       ok "$(edit_ev "$C/docs/process/reviewer-notes.md")"
-check "Edit of the review ledger"        ok "$(edit_ev "$C/dev/review-ledger.md")"
+check "Edit of the review ledger"        ok "$(edit_ev "$C/docs/records/review-ledger.md")"
 check "Write in the clone's git dir"     ok "$(edit_ev "$C/.git/l7r-reports/461-T1.md" Write)"
 check "Write in scratch"                 ok "$(edit_ev "$W/scratch/rust/x.rs" Write)"
 check "Edit in a pool tree"              ok "$(edit_ev "$T/rust/guard/src/lib.rs")"
 check "a heredoc append to request.md"   ok "$(bash_ev $'cat >> specs/461-lane/request.md <<\'EOF\'\n## The GM\n> edit rust/x.rs and plan.md\nEOF')"
 check "a python edit of tasks.md"        ok "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/tasks.md\'\nopen(p,\'w\').write(\'y\')\nPY')"
 check "an append to the reviewer notes" ok "$(bash_ev 'echo note >> docs/process/reviewer-notes.md')"
-check "a git discard of a dev/ file"     ok "$(bash_ev 'git checkout -- dev/guard-messages.tsv')"
+check "a git discard of a dev/ file"     ok "$(bash_ev 'git checkout -- docs/records/guard-messages.tsv')"
 check "make task-add"                    ok "$(bash_ev 'make task-add F=461 TITLE="a guard, rust/guard/src"')"
 check "make ledger-owed"                 ok "$(bash_ev 'make ledger-owed F=461')"
 check "a build under rust/"              ok "$(bash_ev 'cd rust && cargo build 2> /tmp/t129-build.log')"

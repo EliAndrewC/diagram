@@ -32,7 +32,7 @@ interpreter (`rust/guard/src/guards/make_only_hooks.rs` refuses one).
 | Build or check the record's site from its per-entry fragments | `make record` (`l7r-gate record site`, Rust since feature 449 T148) |
 | The source vocabulary derived into the `source-applicability` contract | `make source-tags-contract` (feature 305; `l7r-gate record source-tags-contract`, Rust since feature 449 T148) |
 | How much work does each stage do, against its budget? | `make work-budget` (a hamlet stage, the Rust driver's counters), `make budget-sheets` (a Mode A stage); the Python snapshot, bands, profile and review records (`make perf`, `perf-report`, `perf-profile`, `perf-review` and the rest) went with the Python engine, their names with feature 449 T223 |
-| How long does this loop take, and where does the time go? | `make audit`, `l7r-gate measure gatecost <target>` (`scripts/gates/l7r-gate.sh measure gatecost`); the frozen ledger is `dev/timings.md` |
+| How long does this loop take, and where does the time go? | `make audit`, `l7r-gate measure gatecost <target>` (`scripts/gates/l7r-gate.sh measure gatecost`); the frozen ledger is `docs/records/timings.md` |
 
 Each module's own docstring carries the WHY it exists, usually with the incident that produced it. Read that before
 extending one. The operational guidance for `why_placed` and `open_seat` is [`dev/diagnostics.md`](../../../dev/diagnostics.md).

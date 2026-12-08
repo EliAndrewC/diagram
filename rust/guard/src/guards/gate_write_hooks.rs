@@ -143,7 +143,7 @@ fn masked(body: &[u8]) -> Vec<u8> {
 /// 461 T80: the other targets that write a tracked spec file the gate sees (measured 2026-11-29, `--would-write` exit 1):
 /// `task-withdraw` (its stub out of `plan.md`), `queue-add` (`queue.txt`), `gm-reviewed` and `gm-escalated` (`gm-review.jsonl`).
 /// `make append` stays unseen on purpose (405 T41). 461 T191 (the same measurement): `download-add` (`research/to-download.md`)
-/// and `budget-change` (`dev/work-budget-changes.jsonl`), records outside `specs/`. 461 T236: `task-tag` writes the feature's
+/// and `budget-change` (`docs/records/work-budget-changes.jsonl`), records outside `specs/`. 461 T236: `task-tag` writes the feature's
 /// `tasks.md` as `task-add` does.
 // GUARD_EDIT_OK: 461 T236 - make task-tag held as task-add is
 const MAKE_WRITE: [&str; 11] = [

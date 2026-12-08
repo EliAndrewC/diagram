@@ -1,6 +1,6 @@
 //! 477 T159, red first: on 2026-12-08 at 00:57Z the session briefed 481 T22 and T07a 19 s apart, and each builder withdrew its task
 //! as already built (657b3cf132, c3d7624a5d). T22's line asked a review of guard message key ff8983905809d86d, which lane-283's
-//! fix-up r342 (beed8e9b3e) had recorded PASS in dev/guard-messages.tsv; T07a's line named the repair that built it, T07's rebuild
+//! fix-up r342 (beed8e9b3e) had recorded PASS in docs/records/guard-messages.tsv; T07a's line named the repair that built it, T07's rebuild
 //! under r341 (4ef51085d7). A brief whose task's own line names such evidence, standing, is refused before a tree is taken, the
 //! withdrawal named; `BUILT_OK` briefs it anyway.
 
@@ -20,7 +20,7 @@ fn filed(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf, String
     );
     put(
         &root,
-        "dev/guard-messages.tsv",
+        "docs/records/guard-messages.tsv",
         &format!("key\tverdict\tchars\tguard\tkind\tby\tover\thead\n{KEY}\tPASS\t387\tno-branch-hooks\trefuse\tad2f28\t\tBLOCKED\n0123456789abcdef\tBASELINE\t40\tx\tnotice\tunreviewed\t\tx\n"),
     );
     git(&root, &["add", "-A"]);
@@ -42,7 +42,7 @@ fn the_2026_12_08_case_a_task_whose_line_names_its_standing_evidence_is_refused_
     let e = env(&dir);
     let short = &built[..10];
     for (task, said) in [
-        ("T22", format!("builder-brief: refused - 9001 T22: its line names guard message key {KEY}, which dev/guard-messages.tsv records PASS")),
+        ("T22", format!("builder-brief: refused - 9001 T22: its line names guard message key {KEY}, which docs/records/guard-messages.tsv records PASS")),
         ("T07a", format!("builder-brief: refused - 9001 T07a: its line names repair r341, whose done commit {short} (9001 T07) is on staging")),
     ] {
         let r = run(&words(&[task, "9001", "fix"]), &root, &e, "");
@@ -117,7 +117,7 @@ fn a_repair_s_own_task_and_a_line_with_no_commit_are_no_evidence_and_staged_read
         refusal(&root, &common, "9001", &key_only(), true, ""),
         Some(Err(_))
     ));
-    git(&root, &["rm", "-q", "dev/guard-messages.tsv"]);
+    git(&root, &["rm", "-q", "docs/records/guard-messages.tsv"]);
     git(&root, &["commit", "-qm", "no record"]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     assert_eq!(refusal(&root, &common, "9001", &key_only(), true, ""), None);

@@ -140,7 +140,11 @@ pub fn append(path: &Path, line: &str) -> Result<(), String> {
 /// table's heading, as `ledger_lint.problems` judged it in memory and the Python's scratch file did since feature 449 T83.
 #[must_use]
 pub fn ledger_row_problems(path: &Path, line: &str) -> Vec<String> {
-    if py_name(path) != "review-ledger.md" || py_name(&py_parent(path)) != "dev" {
+    let records = py_parent(path);
+    if py_name(path) != "review-ledger.md"
+        || py_name(&records) != "records"
+        || py_name(&py_parent(&records)) != "docs"
+    {
         return Vec::new();
     }
     l7r_shared::ledger::problems(&format!("{MEASURED_HEADING}\n{line}\n"))

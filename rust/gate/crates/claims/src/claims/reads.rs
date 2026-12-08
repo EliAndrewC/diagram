@@ -78,7 +78,7 @@ pub fn stamp(row: &mut serde_json::Map<String, serde_json::Value>, reads: Option
 }
 
 /// Where `claims refingerprint` records each migration it makes, one row a run (feature 449 T166).
-pub const MIGRATIONS: &str = "dev/claims-refingerprint.jsonl";
+pub const MIGRATIONS: &str = "docs/records/claims-refingerprint.jsonl";
 
 /// A row of [`MIGRATIONS`]: when, how many and which rows were carried to the current fingerprint. A carried row's code was the old
 /// scheme's fingerprint of the code as it stands, so its check stands: the migration re-checks nothing and owes nothing.
@@ -93,13 +93,10 @@ pub fn record_migration(root: &Path, keys: &[String]) -> Result<(), crate::recor
         "why": "each row's recorded code was its unit's fingerprint under the scheme before (no star re-exports, 417 T54; no Rust constant reads, 449 T166) of the code as it stands: carried to the current scheme, none re-checked, none owed",
         "keys": keys,
     });
-    let mut f = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(root.join(MIGRATIONS))
-        .map_err(crate::record::repo::fail)?;
-    std::io::Write::write_all(&mut f, (crate::logs::one_line_utf8(&row) + "\n").as_bytes())
-        .map_err(crate::record::repo::fail)
+    super::index::append(
+        &root.join(MIGRATIONS),
+        &(crate::logs::one_line_utf8(&row) + "\n"),
+    )
 }
 
 #[cfg(test)]

@@ -8,7 +8,7 @@
 //!
 //! WHY: the brief says "plan-section only" and builders still read around it - on 2026-12-01 direct reads returned 337 KB of plan
 //! lines to 249 builders (Read 192,117, grep 77,463, sed 67,011; 463 T001 alone Read 463's plan.md twice at 35,513 bytes), where
-//! `make plan-section` prints a task's sections alone (472 T05, `dev/measurements/2026-12-01/472-t05-plan-reads/results.md`).
+//! `make plan-section` prints a task's sections alone (472 T05, `docs/records/measurements/2026-12-01/472-t05-plan-reads/results.md`).
 //!
 //! ONLY WHERE `make plan-section` SERVES: the file is the builder's own feature's and one of its tasks has a heading there (`served`).
 //! WHY (the replay of 2026-12-01's 249 builders before it landed): of the 88 calls the first cut refused, 63 were 463's builders,

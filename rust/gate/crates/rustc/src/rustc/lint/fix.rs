@@ -12,14 +12,14 @@
 //! error, and cargo's fix backs out a file whose fixed build still errs - so their exit 0 says nothing of what clippy left, and the
 //! strict lint after the format is what does: a call's exit 0 says its crates now lint clean and are formatted, which the lane's
 //! head start reads to take its commit as the batch's fix-up with no builder (the lane crate's `fixup/head.rs`). Every call takes
-//! the small lane, as a lint pass does (461 T258; one crate alone measured 0.08-0.66 GiB, `dev/measurements/2026-11-27/lint-memory/`).
+//! the small lane, as a lint pass does (461 T258; one crate alone measured 0.08-0.66 GiB, `docs/records/measurements/2026-11-27/lint-memory/`).
 //!
 //! EACH CRATE'S VERDICT ON A PHASE LINE (468 T269): once a crate's verdict is known the call writes one `Phase` line, step
 //! [`STEP`], its span the crate's whole turn, its code the crate's and its `verdict` `clean`, `red` or `kept` (468 T262's skip of a
 //! crate whose strict lint stands green, [`verdict`]). `measure fixup-builders` reads it to tell a crate clean inside a red lint-only
 //! run, and to see a skipped crate at all. WHY: until then it saw only the run's own ending or a `lints clean` line the builder happened
 //! to show - r273's land at its run 2 (1.7 min) read `first` where 468 T252 read it clean from the log the builder later removed
-//! (`dev/measurements/2026-12-06/468-t266-fixup-lint-unchanged/results.md`). The readers book the step to no category: its seconds
+//! (`docs/records/measurements/2026-12-06/468-t266-fixup-lint-unchanged/results.md`). The readers book the step to no category: its seconds
 //! are its `lint` and `format` lines' already.
 //!
 //! A CRATE WHOSE LINT STANDS GREEN IS NOT FIXED AGAIN (468 T262): its plain lint's kept key (`kept.rs`, `Verdict`) - the key
@@ -28,7 +28,7 @@
 //! ([`standing`], 468 T274), `clean` where it passes and `red` where not. A crate the call leaves clean keeps its key, read after its fixes and format,
 //! so the next call and the next plain lint stand on it. WHY: lane-224's fix-up r273 (2026-12-06, 81.6 min) spent 14.4 min of its
 //! 5 `make lint-fix` runs and its crate-checks' lint re-linting crates unchanged since their last clean lint
-//! (`dev/measurements/2026-12-06/468-t252-partial-rerun/results.md`). A fresh run (`FRESH=1`) stands on nothing, as the lint's.
+//! (`docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md`). A fresh run (`FRESH=1`) stands on nothing, as the lint's.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
