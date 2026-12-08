@@ -7,7 +7,11 @@ use std::process::Command;
 use super::check::{check, failing, problems, selftest, selftest_failures};
 use super::ingest::{inbox_matches, ingest, merge, report, sync, IngestResult};
 use super::parse::{by_id, entries, parse, render, strip, words, Block, Entry, Marks};
+use super::parts;
 use super::{add, cli_at, option, options, sorted, today, Ctx, CANON, STATE};
+
+/// The list's first part, where a test lays its list.
+const PART: &str = "research/to-download/part-001.md";
 use crate::checks::scratch;
 
 const BLANK: &str = "- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found\n- [ ] Found elsewhere (only with downloaded or partial) - where:\n- Saved as (optional, the file's name):";
@@ -288,7 +292,7 @@ fn a_copy_entry_the_base_lacks_is_a_pending_text_edit() {
 fn synced(tag: &str, canon: &str) -> (l7r_shared::tempdir::TempDir, l7r_shared::tempdir::TempDir) {
     let root = repo(tag);
     let inbox = scratch(&format!("{tag}-inbox"));
-    put(&root, CANON, canon);
+    put(&root, PART, canon);
     access(&root);
     commit(&root);
     (root, inbox)
@@ -329,7 +333,7 @@ fn sync_writes_the_copy_then_refuses_changes_not_ingested() {
     );
     // uncommitted changes to the list refuse
     std::fs::remove_file(&c.copy).unwrap();
-    put(&root, CANON, &format!("{canon}x"));
+    put(&root, PART, &format!("{canon}x"));
     assert!(sync(&c, "d").unwrap_err().contains("uncommitted changes"));
 }
 
@@ -349,7 +353,7 @@ fn ingest_records_marks_and_the_state_only_when_clean() {
     assert!(std::fs::read_to_string(root.join(STATE))
         .unwrap()
         .contains("\"ingested\""));
-    assert!(std::fs::read_to_string(root.join(CANON))
+    assert!(parts::read(&root)
         .unwrap()
         .contains("- Marks recorded 2026-03-06"));
     // a pending text edit leaves the state unwritten
@@ -373,10 +377,14 @@ fn a_sync_recorded_before_the_329_move_is_read_at_the_old_path() {
     let root = repo("pre329");
     let inbox = scratch("pre329-inbox");
     let old = format!("# T\n\n{}", entry_text("1", "A", "- body"));
-    put(&root, &format!(".claude/skills/diagram/{CANON}"), &old);
+    put(
+        &root,
+        &format!(".claude/skills/diagram/{}", parts::LEGACY),
+        &old,
+    );
     commit(&root);
     let past = head(&root);
-    put(&root, CANON, &old);
+    put(&root, PART, &old);
     access(&root);
     commit(&root);
     let c = ctx(&root, &inbox);
@@ -412,7 +420,7 @@ fn the_report_names_what_happened() {
         "research/sources/010-works-cited/0010-key-one.html",
         "<h3 id=\"key-one\">x</h3>\n",
     );
-    put(&root, CANON, &entry_text("1", "`key-one`", "- body"));
+    put(&root, PART, &entry_text("1", "`key-one`", "- body"));
     let (text, code) = report(&out, &root).unwrap();
     assert_eq!(code, 1);
     assert!(text.contains("downloads: ingest - marks recorded on 2 entries (1, 2)"));
@@ -480,11 +488,11 @@ fn the_push_check_holds_the_list_append_only() {
     assert!(problems(Some(&one), &low)[0].contains("entry 0 is not appended"));
     let root = repo("check");
     assert!(check(&root, "origin/main").is_empty());
-    put(&root, CANON, &one);
+    put(&root, PART, &one);
     commit(&root);
     assert!(check(&root, "HEAD").is_empty());
     assert!(check(&root, "no-such-ref").is_empty());
-    put(&root, CANON, "# T\n");
+    put(&root, PART, "# T\n");
     assert!(check(&root, "HEAD")[0].contains("gone"));
 }
 
@@ -509,7 +517,7 @@ fn add_takes_the_next_number_across_the_trees_and_the_ledger() {
     let mirror = repo("addm");
     put(
         &mirror,
-        CANON,
+        PART,
         &format!("# T\n\n{}", entry_text("3", "A", "- a")),
     );
     let trees = mirror.join(l7r_shared::layout::WORKTREES);
@@ -518,10 +526,10 @@ fn add_takes_the_next_number_across_the_trees_and_the_ledger() {
     std::fs::create_dir_all(&root).unwrap();
     put(
         &root,
-        CANON,
+        PART,
         &format!("# T\n\n{}", entry_text("3", "A", "- a")),
     );
-    put(&other, CANON, &entry_text("7", "O", "- o"));
+    put(&other, PART, &entry_text("7", "O", "- o"));
     put(
         &root,
         "research/questions/0001-q.html",
@@ -537,7 +545,7 @@ fn add_takes_the_next_number_across_the_trees_and_the_ledger() {
         + &draft("Plain", "research/questions/0002-r.html");
     let ids = add::add(&c, &text).unwrap();
     assert_eq!(ids, ["8", "9"]);
-    let list = std::fs::read_to_string(root.join(CANON)).unwrap();
+    let list = parts::read(&root).unwrap();
     assert!(list.contains("### 8. [money] Moneyed") && list.contains("### 9. [diagram] Plain"));
     let ledger = std::fs::read_to_string(mirror.join(".specify/download-ids.jsonl")).unwrap();
     assert!(ledger.starts_with("{\"n\": 8, \"clone\": ") && ledger.contains("+00:00"));
@@ -566,12 +574,12 @@ fn add_takes_the_next_number_across_the_develop_branch_layout_s_trees() {
     assert!(root.join(".git").is_file());
     put(
         &mirror.join(".worktrees/other"),
-        CANON,
+        parts::LEGACY,
         &entry_text("7", "O", "- o"),
     );
     put(
         &root,
-        CANON,
+        PART,
         &format!("# T\n\n{}", entry_text("3", "A", "- a")),
     );
     let c = ctx(&root, &scratch("addw-inbox"));
@@ -585,7 +593,7 @@ fn add_takes_the_next_number_across_the_develop_branch_layout_s_trees() {
 #[test]
 fn a_held_lock_is_a_refusal_naming_the_file() {
     let root = repo("addlock");
-    put(&root, CANON, "# T\n");
+    put(&root, PART, "# T\n");
     let mut c = ctx(&root, &scratch("addlock-inbox"));
     c.timeout = 0.05;
     let path = root.join(".specify/download-ids.lock");
@@ -608,7 +616,7 @@ fn a_held_lock_is_a_refusal_naming_the_file() {
 #[test]
 fn a_draft_is_checked_for_its_parts() {
     let root = repo("drafts");
-    put(&root, CANON, "# T\n");
+    put(&root, PART, "# T\n");
     let c = ctx(&root, &scratch("drafts-inbox"));
     assert_eq!(
         add::add(&c, "  \n").unwrap_err(),
@@ -726,14 +734,14 @@ fn every_verb_answers_through_the_command_line() {
     assert_eq!(run(&["add", &abs], &c).code, 0);
     git(&root, &["checkout", "-q", CANON]);
     assert_eq!(run(&["check", "--base", "HEAD"], &c).code, 0);
-    put(&root, CANON, "# T\n");
+    put(&root, PART, "# T\n");
     let refused = run(&["check", "--base", "HEAD"], &c);
     assert!(refused.code == 1 && refused.stderr.starts_with("downloads: entries 1 are gone"));
     git(&root, &["checkout", "-q", CANON]);
     let synced_out = run(&["sync"], &c);
     assert!(synced_out
         .stdout
-        .starts_with("downloads: the GM's copy replaced from research/to-download.md at "));
+        .starts_with("downloads: the GM's copy replaced from research/to-download at "));
     // ingest: the marks recorded, a saved file passed to the archive step, its exit joined to the report's
     std::fs::write(
         &c.copy,
@@ -813,7 +821,7 @@ fn import_runs_once_through_the_command_line() {
     );
     let other = inbox.join("named.md");
     std::fs::write(&other, "# Title\n").unwrap();
-    std::fs::remove_file(root.join(CANON)).unwrap();
+    std::fs::remove_dir_all(root.join(CANON)).unwrap();
     assert_eq!(
         run(
             &[
@@ -847,7 +855,7 @@ fn a_named_mark_that_is_not_a_state_refuses_before_anything_is_written() {
     let (keep, drop, _) = no_sets();
     let err = ingest(&c, &keep, &drop, &resolve, "d").unwrap_err();
     assert!(err.starts_with("MARK= takes one of"));
-    assert_eq!(std::fs::read_to_string(root.join(CANON)).unwrap(), canon);
+    assert_eq!(parts::read(&root).unwrap(), canon);
 }
 
 #[test]
@@ -858,7 +866,7 @@ fn a_line_that_is_no_heading_is_left_as_it_stands() {
 #[test]
 fn a_bad_state_file_refuses() {
     let root = repo("badstate");
-    put(&root, CANON, "# T\n");
+    put(&root, PART, "# T\n");
     put(&root, STATE, "not json");
     let c = ctx(&root, &scratch("badstate-inbox"));
     assert!(sync(&c, "d").is_err());

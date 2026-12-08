@@ -110,7 +110,7 @@ about half of what the record had attributed to them, and the rest is labeled GU
 **A source the GM is to fetch by hand goes on the download list, in the GM's format, appended at the END** (feature 242,
 GM 2026-09-14). Whenever a session has a source, page or document for the GM to look at or download - a `source-reader`
 that could not fetch a page a person can open, a `quote-check` NOT-READABLE, a dead link with a likely copy elsewhere, a
-paper only a library holds - it is saved in MARKDOWN in the canonical list `research/to-download.md` with `make
+paper only a library holds - it is saved in MARKDOWN in the canonical list `research/to-download/` with `make
 download-add FILE=<draft>` (feature 313; the GM's `academic-sources/TO-DOWNLOAD.md` is their marked copy, written only by
 `make downloads-sync`), one entry per work, appended at the end and never inserted into the middle, so the GM can work down the list and know that everything above where they stopped is done.
 Each entry carries: a heading naming the work (author or publisher, title, and what it is about where the title does not

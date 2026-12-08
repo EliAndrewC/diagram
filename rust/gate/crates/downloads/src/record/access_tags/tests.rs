@@ -346,7 +346,7 @@ fn the_report_counts_and_prints_each_form() {
     assert_eq!(super::entry_keys_of("5", &root), Ok(Vec::new()));
     assert_eq!(
         super::entry_keys_of("99", &root),
-        Err("archive: no download-list entry 99 in research/to-download.md".to_owned())
+        Err("archive: no download-list entry 99 in research/to-download".to_owned())
     );
     assert_eq!(run(&["entry-keys", "5"]).code, 2);
     let empty = scratch("report-empty");

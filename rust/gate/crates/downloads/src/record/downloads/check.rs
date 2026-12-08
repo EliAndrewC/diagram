@@ -5,9 +5,7 @@ use std::path::Path;
 
 use super::ingest::universal;
 use super::parse::{entries, parse, render, Entry, Marks};
-use super::read;
-use super::CANON;
-use crate::cohort::git;
+use super::parts;
 use crate::Reply;
 
 fn number(id: &str) -> u64 {
@@ -76,13 +74,11 @@ pub(super) fn problems(old_text: Option<&str>, new_text: &str) -> Vec<String> {
 }
 
 pub(super) fn check(root: &Path, base: &str) -> Vec<String> {
-    let path = root.join(CANON);
-    if !path.is_file() {
+    if !parts::exists(root) {
         return Vec::new();
     }
-    let done = git(root, &["show", &format!("{base}:{CANON}")]);
-    let old = done.0.then(|| universal(&done.1));
-    problems(old.as_deref(), &read(&path).unwrap_or_default())
+    let old = parts::at(root, base).map(|t| universal(&t));
+    problems(old.as_deref(), &parts::read(root).unwrap_or_default())
 }
 
 /// Each named self-test that failed; empty when all pass.

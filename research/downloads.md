@@ -13,7 +13,7 @@ The GM, 2026-10-02: *"first check to see if we already have something, rather th
 the internet"*. A research pass starts with `make archive-inbox`: the GM's downloads in
 `/host-l7r-repo/academic-sources/` are archived, the push confirmed, and the files removed, so whatever is still there is
 unprocessed. A NEW download is listed WAITING until the session reads its first page, finds the source it copies
-(`research/to-download.md` names what each download was asked for) and gives its keys, `make archive-inbox
+(`research/to-download/` names what each download was asked for) and gives its keys, `make archive-inbox
 MATCH='<file>=<key>'`, or the list entry it answers, `MATCH='<file>=#<id>'` (`NONE='<file>'` for one that copies no
 cited source). Then `make archive-find URL=<u> | KEY=<k> | TERMS="a|b"` is asked of every source before searching or
 fetching; it names the local copy to read (exit 1: nothing held, go to the web).
@@ -37,7 +37,7 @@ A page the container cannot fetch is not thereby unreadable - if the GM can open
 and the quote-check runs against the copy; a paywalled text with a public abstract is cited for the abstract's words only;
 what a read copy does NOT say is written down where the claim stands, and the rest labeled GUESS.
 
-**Asking for one** (feature 313): append it to the canonical download list `research/to-download.md` with `make
+**Asking for one** (feature 313): append it to the canonical download list `research/to-download/` with `make
 download-add FILE=<draft.md>`, one entry per work headed `### NEW. <the work>`: a link to where the session believes it
 lives (`- **[...](https://...)**`), `- Fallback:` with a Google-search link that uniquely finds it, `- **Rests on it:**`
 naming the `research/questions/` files, and `- Blocked by:` - BOTH links, always. The command numbers it under a

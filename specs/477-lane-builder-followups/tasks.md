@@ -38,3 +38,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T202 roll-over (484 spec US4 scenario 3, filed by 484 T04): research/to-download.md, the downloads tool's canonical list (rust/gate/crates/downloads/src/record/downloads.rs CANON, written by downloads add, ingest and sync), 400,672 bytes on 2026-12-08, kept within the 20,000-byte bar - a folder of parts its readers join, as docs/records/review-ledger/ is read; docs/settings/md-rolling.jsonl names this task on its row (rolls false) until it lands
       research: rendering
+- [ ] T205 docs/process/DOWNLOAD_COPY_MARKED_BY_GM/decision.md lines 5 and 11 still name research/to-download.md, now the folder research/to-download/ (477 T202); left by T202 because the decision is PROCESS-cited by download_copy_hooks.rs, so its edit owes a process claims round
+      research: rendering
