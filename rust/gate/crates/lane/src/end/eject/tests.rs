@@ -13,14 +13,21 @@ use crate::log;
 
 const REASON: &str = "the round arbiter ruled ask:lane-292-record-gate: eject 454 T17";
 
+/// The round arbiter's real ruling on lane-292 (`specs/477-lane-builder-followups/arbiter.jsonl`, 2026-12-07T22:50:39Z), whole: its
+/// `asked` names all three changes (477 T141, 454 T15, 454 T17) and its `what` says to eject 454 T17 alone, "Do not eject T15" and
+/// re-run "with 477 T141 and 454 T15 only" (477 T156).
+const RULED: &str = r#"{"trigger": "ask:lane-292-record-gate", "kind": "ask", "unit": "", "asked": "Batch lane-292 (477 T141 d8ac70084e, 454 T15 7dbec48831, 454 T17 d52ccaa535) was refused at attempt 1 and the runner stopped, the batch open, nothing ejected (/diagram/.git/l7r-lane/attempts/lane-292-1.log). (1) RECORD GATE: record-owed owes 4 translation-check units (0018#wuhurec-wanchun-5 and others). They are older debt that 454 T15's fix to translation-owed now surfaces: pairs whose note changed after their check answered. None is a page this batch edits, so the runner reads the row as naming no change of the batch. (2) make quick's check-process-idents: 454 T17 added two settings with no PROCESS: tag, rust/gate/crates/archive/src/client.rs:25 WHOLE and store.rs:19 POST_BUFFER. My decision: eject 454 T17 to a fix-up repair to tag the two settings. For (1), run the 4 owed translation-checks through a page session, which answers them at develop's content, then let the batch re-run, so T15 is not ejected for surfacing real debt. The alternative is to end the batch (lane-end) and re-batch after the answers land. Which route does the process take, and should the lane runner itself handle a T15-style refusal?", "ruling": "continue", "why": "Both refusals are real and cheap to settle, and neither is a loop: 454 T17's two untagged settings are its own defect, and the 4 translation-check units are true debt (notes changed after their checks answered) that 454 T15's fixed check now sees, which is the fix working, not a regression of T15. Waiving them with RECORD_CHECKS_OK would discard real debt, and ending the batch to re-batch costs a full cycle for the same answers. The runner stopping open on a refusal naming no change of the batch happened once at an unmeasured cost, so no tooling fix clears the bar; if it recurs, time it and ask again.", "what": "Take the proposed route. (1) Eject 454 T17 to a fix-up repair that tags rust/gate/crates/archive/src/client.rs:25 WHOLE and store.rs:19 POST_BUFFER with a PROCESS: line (an ident if one stands, else PROCESS: GUESS or PROCESS: NONE), then re-hand it in. (2) Run the 4 owed translation-check units (0018#wuhurec-wanchun-5 and the other three) through a page session, which answers them at develop's content, and land those answers. (3) Re-run batch lane-292 with 477 T141 and 454 T15 only. Do not eject T15, and do not use RECORD_CHECKS_OK. The REVIEWER_CALIBRATION owed line is a separate notice and does not hold this batch.", "utc": "2026-12-07T22:50:39Z"}"#;
+
 struct Shape {
     dir: TempDir,
     common: std::path::PathBuf,
     a: String,
     b: String,
+    c: String,
 }
 
-/// lane-292's shape: 454 T15 (`a`) and 454 T17 (`b`) in snapshot batch lane-292, stopped open; `mode` its batch line's mode.
+/// lane-292's shape: 454 T15 (`a`), 454 T17 (`b`) and 477 T141 (`c`) in snapshot batch lane-292, stopped open, the real ruling
+/// recorded; `mode` its batch line's mode.
 fn lane292(tag: &str, mode: &str) -> Shape {
     let dir = repo(tag);
     let common = dir.path().join(".git");
@@ -28,15 +35,22 @@ fn lane292(tag: &str, mode: &str) -> Shape {
     let a = git(dir.path(), &["rev-parse", "HEAD"]);
     commit(dir.path(), "rust/b.rs", "b\n");
     let b = git(dir.path(), &["rev-parse", "HEAD"]);
+    commit(dir.path(), "rust/c.rs", "c\n");
+    let c = git(dir.path(), &["rev-parse", "HEAD"]);
     let coordinator = crate::layout_world::coordinator_tree(dir.path());
-    let done = |sha: &str, task: &str| json!({"event": "done", "handed_in": true, "detail": format!("454 {task}"), "commit": sha, "base": "staged", "utc": "2026-12-07T22:00:00Z"});
+    let done = |sha: &str, task: &str| json!({"event": "done", "handed_in": true, "detail": task, "commit": sha, "base": "staged", "utc": "2026-12-07T22:00:00Z"});
     std::fs::write(
         common.join(l7r_shared::builder_queue::LOG),
-        format!("{}\n{}\n", done(&a, "T15"), done(&b, "T17")),
+        format!(
+            "{}\n{}\n{}\n",
+            done(&a, "454 T15"),
+            done(&b, "454 T17"),
+            done(&c, "477 T141")
+        ),
     )
     .unwrap();
     let lines = [
-        json!({"utc": "2026-12-07T22:46:02Z", "event": "batch", "batch": "lane-292", "mode": mode, "snapshot": b, "changes": [a, b]}),
+        json!({"utc": "2026-12-07T22:46:02Z", "event": "batch", "batch": "lane-292", "mode": mode, "snapshot": c, "changes": [a, b, c]}),
         json!({"utc": "2026-12-07T22:49:27Z", "event": "run", "batch": "lane-292", "n": 1, "code": 2, "minutes": 1.1}),
         json!({"utc": "2026-12-07T22:49:27Z", "event": "owed", "batch": "lane-292", "stopped": true, "line": "lane: batch lane-292: make land's first pass refused at attempt 1, a row naming no change of the batch"}),
     ];
@@ -44,14 +58,20 @@ fn lane292(tag: &str, mode: &str) -> Shape {
         .iter()
         .fold(String::new(), |t, l| t + &l.to_string() + "\n");
     put(dir.path(), ".git/l7r-lane/lane.jsonl", &text);
-    let ruled = json!({"trigger": "ask:lane-292-record-gate", "kind": "ask", "asked": "Batch lane-292 was refused at attempt 1, before lane-293 formed", "ruling": "continue", "what": "Eject 454 T17 to a fix-up repair that tags the two settings."});
+    let ruled: Value = serde_json::from_str(RULED).unwrap();
     let other = json!({"trigger": "ask:lane-13-t25", "kind": "ask", "asked": "Batch lane-13 stopped", "ruling": "continue", "what": "End it and eject nothing."});
     put(
         &coordinator,
         "specs/477-x/arbiter.jsonl",
         &format!("{other}\n{ruled}\n"),
     );
-    Shape { dir, common, a, b }
+    Shape {
+        dir,
+        common,
+        a,
+        b,
+        c,
+    }
 }
 
 impl Shape {
@@ -100,7 +120,12 @@ fn a_change_of_an_open_snapshot_batch_is_asked_ejected_on_the_ruling_naming_the_
     assert_eq!(asked["reason"], REASON);
     assert_eq!(
         asked["units"],
-        json!(["continue: Eject 454 T17 to a fix-up repair that tags the two settings."])
+        json!([format!(
+            "continue: {}",
+            serde_json::from_str::<Value>(RULED).unwrap()["what"]
+                .as_str()
+                .unwrap()
+        )])
     );
     // asked once: a second ask of the same change is refused
     s.refused(("lane-292", &s.b, REASON), 1, "already asked");
@@ -124,14 +149,29 @@ fn a_ruling_unrecorded_or_naming_another_batch_or_not_the_change_s_task_is_refus
         1,
         "does not name",
     );
-    // the ruling names 454 T17, never T15
-    s.refused(("lane-292", &s.a, REASON), 1, "T15");
+    // the real row names all three in `asked` and 454 T15 and 477 T141 in `what`, but asks 454 T17 alone ejected (477 T156)
+    s.refused(("lane-292", &s.a, REASON), 1, "(454 T15)");
+    s.refused(("lane-292", &s.c, REASON), 1, "(477 T141)");
+}
+
+#[test]
+fn a_ruling_ejecting_the_task_of_another_feature_is_refused() {
+    // 477 T156: the ruling ejects 454 T17, not 999 T17, though its bare task id matches
+    let s = lane292("lane-eject-feature", "snapshot");
+    let pool = s.common.join(l7r_shared::builder_queue::LOG);
+    let text = std::fs::read_to_string(&pool).unwrap();
+    std::fs::write(&pool, text.replace("454 T17", "999 T17")).unwrap();
+    s.refused(("lane-292", &s.b, REASON), 1, "(999 T17)");
 }
 
 #[test]
 fn a_batch_unknown_not_open_or_not_a_snapshot_s_and_a_change_outside_it_are_refused() {
     let s = lane292("lane-eject-batch", "snapshot");
-    s.refused(("lane-293", &s.b, REASON), 1, "no batch lane-293");
+    s.refused(
+        ("lane-13", &s.b, "ruled ask:lane-13-t25"),
+        1,
+        "no batch lane-13",
+    );
     s.refused(
         ("lane-292", "0123456789", REASON),
         1,
@@ -172,4 +212,25 @@ fn a_live_runner_refuses_the_ask() {
         .unwrap();
     s.refused(("lane-292", &s.b, REASON), 1, "make lane-stop NOW=1");
     let _ = l7r_shared::tool::flock(&lock, "-u");
+}
+
+#[test]
+fn a_task_is_ejected_only_by_an_eject_word_before_its_feature_and_task_in_one_clause() {
+    let what = serde_json::from_str::<Value>(RULED).unwrap()["what"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(super::ejects(&what, "454", "T17"));
+    assert!(!super::ejects(&what, "454", "T15"));
+    assert!(!super::ejects(&what, "477", "T141"));
+    assert!(!super::ejects(&what, "999", "T17"));
+    assert!(super::ejects("EJECT 454 T17; keep the rest", "454", "t17"));
+    assert!(!super::ejects("454 T17 is to be ejected", "454", "T17"));
+    assert!(!super::ejects("Never eject 454 T17", "454", "T17"));
+    assert!(!super::ejects(
+        "Eject 454 T17 and keep 454 T15",
+        "454",
+        "T15"
+    ));
+    assert!(!super::ejects("Eject 454 T170", "454", "T17"));
 }

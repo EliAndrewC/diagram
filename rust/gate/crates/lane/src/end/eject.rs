@@ -11,9 +11,9 @@
 //!
 //! REFUSED, nothing written, as `make lane-end` refuses (`super`'s doc): no batch, change or reason of two words (exit 2), a reason
 //! naming no `ask:<trigger>` (exit 2), a trigger no ruling holds or one whose row does not name the batch (exit 1), a live runner
-//! (exit 1; its lock taken until the line is written); and (exit 1) a ruling whose row names none of the change's tasks - the guard
-//! against ejecting the wrong change - a batch the log has none of, one not open or not a snapshot's, a change it does not hold, one
-//! already ejected, or one already asked.
+//! (exit 1; its lock taken until the line is written); and (exit 1) a ruling whose `what` asks none of the change's `<feature> <task>`
+//! ejected ([`ejects`], 477 T156) - the guard against ejecting the wrong change - a batch the log has none of, one not open or not
+//! a snapshot's, a change it does not hold, one already ejected, or one already asked.
 
 use std::path::Path;
 
@@ -78,7 +78,7 @@ pub fn eject(
 }
 
 /// The ask written, the runner's lock held by the caller: the batch found open and a snapshot's, the change one of its own, not
-/// ejected or asked, and its task named by the ruling's row.
+/// ejected or asked, and one of its tasks one the ruling's `what` ejects ([`ejects`]).
 fn asked(
     common: &Path,
     (id, change): (&str, &str),
@@ -135,10 +135,10 @@ fn asked(
         .into_iter()
         .find(|h| h.commit == sha)
         .map_or((String::new(), Vec::new()), |h| (h.feature, h.tasks));
-    let text = row.to_string();
-    if !tasks.iter().any(|t| names_batch(&text, t)) {
+    let what = row["what"].as_str().unwrap_or_default();
+    if !tasks.iter().any(|t| ejects(what, &feature, t)) {
         return refuse(
-            format!("lane: the ruling {trigger} names none of {short}'s tasks ({feature} {}) - name the ruling that ejects this change\n", tasks.join(" ")),
+            format!("lane: the ruling {trigger} asks none of {short}'s tasks ({feature} {}) ejected in its what (an eject word before the feature and task, one clause) - name the ruling that asks it ejected\n", tasks.join(" ")),
             1,
         );
     }
@@ -156,6 +156,38 @@ fn asked(
         code: 0,
     })
     .unwrap_or_else(|refused| refused)
+}
+
+/// Whether the ruling's `what` asks task `task` of feature `feature` ejected (477 T156): some clause of it (split at `.`, `,`, `;` or
+/// `:` before a space, and at `and`, `but` or `then`) names `<feature> <task>` whole, after an eject word (`eject`, `ejects`, ...) not
+/// negated (`not`, `never`, `no`, `don't`), case aside. WHY: lane-292's real ruling names all three of its changes in `asked` and
+/// says "Re-run batch lane-292 with 477 T141 and 454 T15 only" and "Do not eject T15" in `what`, so a bare task id matched anywhere
+/// in the row let every change of the batch through, and a T17 of any feature with them.
+fn ejects(what: &str, feature: &str, task: &str) -> bool {
+    let id = format!("{feature} {task}").to_lowercase();
+    let what = what.to_lowercase();
+    let mut clause = Vec::new();
+    let mut clauses = Vec::new();
+    for word in what.split_whitespace() {
+        if matches!(word, "and" | "but" | "then") {
+            clauses.push(std::mem::take(&mut clause));
+            continue;
+        }
+        clause.push(word);
+        if word.ends_with(['.', ',', ';', ':']) {
+            clauses.push(std::mem::take(&mut clause));
+        }
+    }
+    clauses.push(clause);
+    clauses.iter().any(|words| {
+        words.iter().enumerate().any(|(i, w)| {
+            let negated = i > 0 && matches!(words[i - 1], "not" | "never" | "no" | "don't");
+            w.trim_start_matches(|c: char| !c.is_alphanumeric())
+                .starts_with("eject")
+                && !negated
+                && names_batch(&words[i + 1..].join(" "), &id)
+        })
+    })
 }
 
 #[cfg(test)]
