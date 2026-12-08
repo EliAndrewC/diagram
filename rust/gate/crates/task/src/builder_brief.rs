@@ -907,9 +907,7 @@ pub(crate) fn hinted(
     if reuse == Reuse::Warm {
         let _ = writeln!(notes, "builder-brief: builder-reuse is warm (make tiers): this block may go whole by SendMessage to a builder that has reported and holds no tree, its cached context kept; a fresh dispatch where none has");
     }
-    let handoff = common
-        .join("l7r-handoffs")
-        .join(format!("{}-build.md", bundle.join("-")));
+    let handoff = handoff_of(&common, &key, &bundle);
     if a.kind == "closing-half" && !handoff.is_file() {
         let _ = writeln!(notes, "builder-brief: NOTE - the build half's handoff {} is not written yet; the closing half reads it first", handoff.display());
     }
@@ -933,6 +931,25 @@ pub(crate) fn hinted(
         format!("{}{notes}", took.stderr),
         0,
     )
+}
+
+/// The build half's handoff for feature `key`'s `bundle`: `<key>-<tasks>-build.md` (477 T171: keyed by task alone, 483 T02's
+/// build half wrote over another feature's `T02-build.md`). A handoff written under the old name, `<tasks>-build.md`, is still
+/// read where the new one is not written and it names this feature's task (`483 T02`), so a build half briefed before the change
+/// reaches its closing half and another feature's same-numbered handoff never does.
+fn handoff_of(common: &Path, key: &str, bundle: &[String]) -> PathBuf {
+    let dir = common.join("l7r-handoffs");
+    let tasks = bundle.join("-");
+    let keyed = dir.join(format!("{key}-{tasks}-build.md"));
+    let legacy = dir.join(format!("{tasks}-build.md"));
+    let ours = bundle.first().is_some_and(|t| {
+        std::fs::read_to_string(&legacy).is_ok_and(|text| text.contains(&format!("{key} {t}")))
+    });
+    if !keyed.is_file() && ours {
+        legacy
+    } else {
+        keyed
+    }
 }
 
 mod arbiter;

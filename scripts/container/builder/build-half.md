@@ -7,8 +7,9 @@ first (`KIND=build-half`, you) measures, builds and tests and writes a handoff; 
 section, takes the review and reports. Three of three such tasks under two tiers reached the cap before closing (T285, T298, T316,
 2026-11-26).
 
-`build-half` - builds and tests a new mechanism and ends at a handoff file (`<git common dir>/l7r-handoffs/<task>-build.md`, the
-directory `scripts/gates/l7r-gate.sh layout common` prints, 463 T069) by about 200k. It stops at the FIRST TIER's checks
+`build-half` - builds and tests a new mechanism and ends at a handoff file
+(`<git common dir>/l7r-handoffs/<feature>-<task>-build.md`, the directory `scripts/gates/l7r-gate.sh layout common` prints, 463
+T069; keyed by feature since 477 T171) by about 200k. It stops at the FIRST TIER's checks
 (`common.md`).
 
 A `build-half` builder hands in once its handoff is written (461 T44): it writes no plan section, so its hand-in puts off the two

@@ -216,7 +216,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     let (dir, root) = world("brief-block");
     let e = env(&dir);
     let tree = root.with_file_name("b1");
-    let handoff = common_of(&root).join("l7r-handoffs/T01-build.md");
+    let handoff = common_of(&root).join("l7r-handoffs/9001-T01-build.md");
     let ask = |a: &[&str]| checked(&dir, &root, &e, a);
     // the hand-in line (461 T43, US2: "A refusal a builder can answer is answered by the builder that has the context")
     let hand_in = "HAND IN last, review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.\n";
@@ -282,7 +282,35 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         "NOTE - the build half's handoff {} is not written yet",
         handoff.display()
     )),);
-    put(&common_of(&root), "l7r-handoffs/T01-build.md", "built\n");
+    // 477 T171: a handoff keyed by task alone (483 T02's build half found another feature's T02-build.md standing) is read only
+    // where it names this feature's task, so a build half briefed before the feature key still reaches its closing half
+    let legacy = common_of(&root).join("l7r-handoffs/T01-build.md");
+    put(
+        &common_of(&root),
+        "l7r-handoffs/T01-build.md",
+        "# 9002 T01 - build half\n",
+    );
+    let other = ask(&["T01", "9001", "closing-half", "", "", "rust/guard"]);
+    assert!(other.stderr.contains(&format!(
+        "NOTE - the build half's handoff {} is not written yet",
+        handoff.display()
+    )));
+    put(
+        &common_of(&root),
+        "l7r-handoffs/T01-build.md",
+        "# 9001 T01 - build half\n",
+    );
+    let old = ask(&["T01", "9001", "closing-half", "", "", "rust/guard"]);
+    assert!(!old.stderr.contains("NOTE"), "{}", old.stderr);
+    assert!(old.stdout.contains(&format!(
+        "STOP POINT (closing half): read {} first.",
+        legacy.display()
+    )));
+    put(
+        &common_of(&root),
+        "l7r-handoffs/9001-T01-build.md",
+        "built\n",
+    );
     let closing = ask(&["T01", "9001", "closing-half", "", "", "rust/guard"]);
     assert!(!closing.stderr.contains("NOTE"), "{}", closing.stderr);
     assert!(closing.stdout.contains(&format!("STOP POINT (closing half): read {} first. Then the tests it lists as owed, the plan section,", handoff.display())), "{}", closing.stdout);
@@ -364,7 +392,7 @@ fn a_bundle_is_briefed_as_one_builder_on_the_tree_held_for_it() {
     let marker = parse(&both.stdout).unwrap();
     assert_eq!((marker.task.as_str(), &marker.tree), ("T01,T03", &tree));
     assert_eq!(pool_of(&root)[0].tasks, ["T01", "T03"]);
-    let handoff = common_of(&root).join("l7r-handoffs/T01-T03-build.md");
+    let handoff = common_of(&root).join("l7r-handoffs/9001-T01-T03-build.md");
     for words in [
         "Tree (held for T01,T03): ".to_owned(),
         // 473 T05, 470 T24: the feature too, so 471 T01's and 473 T01's builders never share a file
