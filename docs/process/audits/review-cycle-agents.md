@@ -12,7 +12,6 @@ last-audited: 2026-11-29
 cadence-days: 14
 covers: .claude/agents/spec-cycle.md
 covers: .claude/agents/tier-cycle.md
-covers: rust/gate/crates/lane/src/review/reply.rs
 covers: WAIT
 covers: standing orders of .claude/agents/spec-cycle.md: each nested reply waited on in its own turn by make wait-reply (160 s a call); spec-amend then spec-fidelity, a fresh dispatch each round, at most five rounds; the ledger rows written by make ledger-owed; the task line aligned to the amendment; a one-line return
 covers: standing orders of .claude/agents/tier-cycle.md: the reviewer waited on in its own turn by make tier-review DO=reply (160 s a call); exactly one spec-fidelity MODE 4, its reply saved whole; recorded by make tier-review DO=record or DO=fixed; a refused record one fresh dispatch, at most two; the ledger row written; a one-line return
