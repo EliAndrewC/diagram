@@ -284,14 +284,14 @@ pub(super) fn judge(
         }
     }
     let written: BTreeSet<&str> = notes.ids.iter().map(|(i, _)| i.as_str()).collect();
-    for (id, line) in &notes.ids {
+    for (id, at) in &notes.ids {
         if index
             .get(id.as_str())
             .is_some_and(|r| r.text("source") != NOTES)
         {
-            out.push(format!("{NOTES}:{line}: {id}'s row does not name {NOTES} as its source - an id written in the notes is a row of the notes; give the other item a new id"));
+            out.push(format!("{at}: {id}'s row does not name {NOTES} as its source - an id written in the notes is a row of the notes; give the other item a new id"));
         } else if !index.contains_key(id.as_str()) {
-            out.push(format!("{NOTES}:{line}: {id} has no row in {LEDGER} - append {{\"id\": \"{id}\", \"source\": \"{NOTES}\", \"anchor\": \"<its heading or first words quoted>\", \"status\": \"UNCOVERED\", \"returns\": []}}"));
+            out.push(format!("{at}: {id} has no row in {LEDGER} - append {{\"id\": \"{id}\", \"source\": \"{NOTES}\", \"anchor\": \"<its heading or first words quoted>\", \"status\": \"UNCOVERED\", \"returns\": []}}"));
         }
     }
     for row in rows {

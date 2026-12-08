@@ -42,6 +42,8 @@ pub const BUNDLE_ITEMS: usize = 8;
 pub const LEDGER: &str = "docs/process/coverage.jsonl";
 /// The notes, whose items carry written id lines (D3).
 pub const NOTES: &str = "docs/process/reviewer-notes.md";
+/// The notes' parts (484 T34): `<PARTS>/part-1.md`, `part-2.md` and on, read after the head to the first number absent.
+pub const PARTS: &str = "docs/process/reviewer-notes";
 /// The rulings' record (D7).
 pub const RULINGS: &str = "docs/process/coverage-rulings.jsonl";
 /// Where each ident's directory stands (D10): `docs/process/<IDENT>/`.
@@ -134,6 +136,18 @@ pub fn chosen(rows: &[Row], ids: Option<&[String]>) -> Result<Vec<Row>, String> 
         }
     }
     Ok(out)
+}
+
+/// The notes' text in `root`: the head, then each of its [`PARTS`] in order, as one text - an item's words end at the next id line
+/// or heading, and each part opens with its title, so no item runs from one file into the next.
+fn notes_text(root: &Path) -> String {
+    let read = |p: String| std::fs::read_to_string(root.join(p)).ok();
+    let parts = (1..).map_while(|n| read(format!("{PARTS}/part-{n}.md")));
+    read(NOTES.to_owned())
+        .into_iter()
+        .chain(parts)
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// An item's words, by its kind (D3).
@@ -302,7 +316,7 @@ pub fn bundle(
             "coverage-bundle: 0 COVERED items in {LEDGER} - nothing to bundle\n"
         ));
     }
-    let notes = std::fs::read_to_string(root.join(NOTES)).unwrap_or_default();
+    let notes = notes_text(root);
     std::fs::create_dir_all(out).map_err(|e| format!("{} cannot be made: {e}", out.display()))?;
     let groups: Vec<&[Row]> = picked.chunks(BUNDLE_ITEMS).collect();
     let mut said = format!(

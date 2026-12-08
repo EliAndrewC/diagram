@@ -111,7 +111,48 @@ fn an_id_line_out_of_place_or_written_twice_is_refused() {
     let twice = NOTES_TEXT.replace("<!-- item: RN-002 -->", "<!-- item: RN-001 -->");
     refused(
         &run(&tree("pc-dup-id", &twice, &plain())),
-        "RN-001 is written twice (first at line 9) - give this item a new id, RN-004",
+        "RN-001 is written twice (first at docs/process/reviewer-notes.md:9) - give this item a new id, RN-004",
+    );
+}
+
+/// 484 T34: the notes split into a head and `reviewer-notes/part-<n>.md`: an item in a part is read there and named by its part's
+/// line, and an id written in two parts is refused.
+#[test]
+fn an_item_in_a_part_of_the_notes_is_read_there() {
+    let part = |n: u32| format!("docs/process/reviewer-notes/part-{n}.md");
+    let (head, rest) = NOTES_TEXT.split_once("## His first message").unwrap();
+    let root = tree("pc-parts", head, &plain());
+    put(
+        &root,
+        &part(1),
+        &format!("# The notes - part 1 of 2\n\n## His first message{rest}"),
+    );
+    let out = run(&root);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert!(out.stdout.contains("2 in the notes"), "{}", out.stdout);
+    put(
+        &root,
+        &part(2),
+        "# The notes - part 2 of 2\n\n## Again\n<!-- item: RN-002 -->\n\nA second time.\n",
+    );
+    refused(
+        &run(&root),
+        &format!(
+            "{}:4: RN-002 is written twice (first at {}:17)",
+            part(2),
+            part(1)
+        ),
+    );
+    std::fs::remove_file(root.join(part(2))).unwrap();
+    let rows = &plain()[1..];
+    refused(
+        &run(&tree("pc-parts-norow", head, rows)),
+        "RN-002 is a row of the notes whose id is written nowhere",
+    );
+    put(&root, LEDGER, &ledger(rows));
+    refused(
+        &run(&root),
+        &format!("{}:7: RN-001 has no row in {LEDGER}", part(1)),
     );
 }
 

@@ -245,6 +245,24 @@ fn two_covered_items_and_a_stand_in_ident_bundle_together() {
         .ends_with("Session text after the first block."));
 }
 
+/// 484 T34: the notes split into a head and `reviewer-notes/part-<n>.md`: an item's words are read from the part that holds it.
+#[test]
+fn an_item_in_a_part_of_the_notes_is_bundled_with_its_words() {
+    let d = world("cov-parts");
+    let (head, rest) = NOTES_TEXT.split_once("### Third message").unwrap();
+    put(&d, NOTES, head);
+    put(
+        &d,
+        "docs/process/reviewer-notes/part-1.md",
+        &format!("# Notes - part 1 of 1\n\n### Third message{rest}"),
+    );
+    let out = d.join("out");
+    bundle(&d, None, &out, "c").unwrap();
+    let md = std::fs::read_to_string(out.join("bundle-01.md")).unwrap();
+    assert!(md.contains("> Fourth words.\n>\n> Fifth words."), "{md}");
+    assert!(md.contains("UNDER: ### Third message"), "{md}");
+}
+
 #[test]
 fn items_past_a_bundles_size_go_to_the_next_bundle() {
     let d = world("cov-many");

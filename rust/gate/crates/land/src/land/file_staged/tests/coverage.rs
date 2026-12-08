@@ -100,3 +100,33 @@ fn a_filing_of_the_notes_or_the_ledger_is_checked_and_a_refusal_stops_it() {
         git(&w.root, &["rev-parse", "HEAD"])
     );
 }
+
+/// 484 T34: the notes split into a head and `reviewer-notes/part-<n>.md`: a filing that changes a part alone is the session's own
+/// file and is checked - a note appended there with no id stops it.
+#[test]
+fn a_filing_of_a_part_of_the_notes_is_checked() {
+    let w = World::new("file-staged-coverage-part", STAGED);
+    let part = "docs/process/reviewer-notes/part-1.md";
+    put(&w.root, NOTES, "# Notes\n");
+    put(&w.root, part, WHOLE);
+    let covered = "\"status\": \"COVERED\", \"by\": [\"GATE_WAIT_BOUND\"], \"extent\": \"fully\"";
+    put(&w.root, LEDGER, &row("RN-001", NOTES, covered));
+    let said = file(
+        &w.root,
+        "484: the notes in parts",
+        &[NOTES.to_owned(), part.to_owned(), LEDGER.to_owned()],
+        None,
+    );
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let tip = git(&w.root, &["rev-parse", STAGING]);
+    put(&w.root, part, &format!("{WHOLE}\n## His second message\n\n<!-- SOURCE: GM NOTES -->\n> more\n<!-- END SOURCE -->\n"));
+    let said = file(&w.root, "484: a note in a part", &[], None);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(
+        said.stderr
+            .contains(&format!("  {part}:12: a GM block has no id line before it")),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(git(&w.root, &["rev-parse", STAGING]), tip);
+}

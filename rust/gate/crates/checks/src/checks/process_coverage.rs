@@ -22,12 +22,25 @@ mod notes;
 mod ratchet;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-process-coverage";
-/// The notes, the one place a new note for the process reviewer is written (plan D5).
+/// The notes, the one place a new note for the process reviewer is written (plan D5): this head and its [`PARTS`] (484 T34).
 pub const NOTES: &str = "docs/process/reviewer-notes.md";
+/// The notes' parts (484 T34): `<PARTS>/part-1.md`, `part-2.md` and on, read after the head to the first number absent - the
+/// head keeps the notes' path, so a row's `source` names it whichever part holds its id.
+pub const PARTS: &str = "docs/process/reviewer-notes";
 /// The ledger, one JSON line an item (plan D4).
 pub const LEDGER: &str = "docs/process/coverage.jsonl";
 /// The coverage check's rulings (plan D7), which a split's `split_ruling` names.
 pub const RULINGS: &str = "docs/process/coverage-rulings.jsonl";
+
+/// The notes as read in `tree`: the head, where it exists, then each part in order, each `(path, text)`.
+pub fn notes_files(read: &dyn Fn(&str) -> Option<String>) -> Vec<(String, String)> {
+    let head = read(NOTES).map(|t| (NOTES.to_owned(), t));
+    let parts = (1..).map_while(|n| {
+        let path = format!("{PARTS}/part-{n}.md");
+        read(&path).map(|t| (path, t))
+    });
+    head.into_iter().chain(parts).collect()
+}
 
 /// A tree as the check reads it: a file's text, and whether a path exists.
 pub struct Tree<'a> {
@@ -83,9 +96,9 @@ fn summary(rows: &[ledger::Row]) -> String {
 /// gone (479 T21, plan D6's "a row removed fails").
 #[must_use]
 pub fn judge(tree: &Tree<'_>, base: Option<&str>) -> Verdict {
-    let notes_text = (tree.read)(NOTES);
+    let notes_files = notes_files(tree.read);
     let ledger_text = (tree.read)(LEDGER);
-    if notes_text.is_none() && ledger_text.is_none() && base.is_none() {
+    if notes_files.is_empty() && ledger_text.is_none() && base.is_none() {
         return Verdict {
             problems: Vec::new(),
             summary: format!("no {NOTES} and no {LEDGER}: nothing to check"),
@@ -93,7 +106,7 @@ pub fn judge(tree: &Tree<'_>, base: Option<&str>) -> Verdict {
     }
     let mut problems = Vec::new();
     let rows = ledger::rows(ledger_text.as_deref().unwrap_or_default(), &mut problems);
-    let notes_pre = notes::read(notes_text.as_deref().unwrap_or_default(), NOTES, "");
+    let notes_pre = notes::read_all(&notes_files, "");
     let top = rows
         .iter()
         .map(|r| number(&r.id))
@@ -101,7 +114,7 @@ pub fn judge(tree: &Tree<'_>, base: Option<&str>) -> Verdict {
         .max()
         .unwrap_or(0);
     let next = format!("RN-{:03}", top + 1);
-    let notes = notes::read(notes_text.as_deref().unwrap_or_default(), NOTES, &next);
+    let notes = notes::read_all(&notes_files, &next);
     problems.extend(notes.problems.iter().cloned());
     let rulings = ledger::rulings((tree.read)(RULINGS).as_deref());
     ledger::judge(&rows, &notes, tree, &rulings, &mut problems);

@@ -1,5 +1,6 @@
 //! THE FILES THE COORDINATING SESSION KEEPS BY HAND, ONE LIST (461 T255; 462 T626): a feature's `tasks.md` and `request.md`, the
-//! reviewer notes (`docs/process/reviewer-notes.md`, out of 449's directory since 479 T01), their coverage ledger
+//! reviewer notes (`docs/process/reviewer-notes.md` and its parts `docs/process/reviewer-notes/part-<n>.md`, 484 T34; out of 449's
+//! directory since 479 T01), their coverage ledger
 //! (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
 //! the review ledger's month files (`docs/records/review-ledger/<YYYY-MM>[-N].md`, 484 T04). The guard refuses the session's Edit of any other file of
 //! the clone (`coordinator_hooks.rs`, which adds the git directory), and `make file-staged` commits only these and the paths its
@@ -13,6 +14,8 @@ pub fn kept(parts: &[&str]) -> bool {
     match parts {
         // the review ledger's month files (484 T04, `ledger::folder`)
         ["docs", "records", "review-ledger", name] => crate::ledger::folder::part(name).is_some(),
+        // the reviewer notes' parts (484 T34)
+        ["docs", "process", "reviewer-notes", name] => notes_part(name),
         _ => matches!(
             parts,
             ["specs", _, "tasks.md" | "request.md"]
@@ -23,6 +26,14 @@ pub fn kept(parts: &[&str]) -> bool {
                 ]
         ),
     }
+}
+
+/// Whether a file name is one of the reviewer notes' parts, `part-<n>.md` (484 T34: the notes split within the 20,000-byte bar, a
+/// new note written at the end of the last part).
+fn notes_part(name: &str) -> bool {
+    name.strip_prefix("part-")
+        .and_then(|r| r.strip_suffix(".md"))
+        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
 /// [`kept`] for a path as git names it, relative to the clone's root with `/` between its components.
@@ -45,6 +56,8 @@ mod tests {
             "docs/records/review-ledger/2026-12-2.md",
             "docs/process/coverage.jsonl",
             "docs/process/coverage-rulings.jsonl",
+            "docs/process/reviewer-notes/part-1.md",
+            "docs/process/reviewer-notes/part-12.md",
         ] {
             assert!(kept_path(rel), "{rel}");
         }
@@ -55,6 +68,11 @@ mod tests {
             "specs/450-x/port-talk-gm-goal.md",
             "docs/process/other.md",
             "docs/process/coverage-sources.md",
+            "docs/process/coverage-sources/part-1.md",
+            "docs/process/reviewer-notes/part-1.txt",
+            "docs/process/reviewer-notes/part-x.md",
+            "docs/process/reviewer-notes/old/part-1.md",
+            "docs/process/reviewer-notes/notes.md",
             "dev/coverage.jsonl",
             "dev/coverage-rulings.jsonl",
             "dev/reviewer-notes.md",

@@ -7,10 +7,11 @@
 
 use std::collections::BTreeMap;
 
-/// What the notes hold: their problems (each a line, its fix), each id with the line it is written on, and each id's words.
+/// What the notes hold: their problems (each a line, its fix), each id with the place it is written (`<file>:<line>`), and each id's
+/// words.
 pub(super) struct Notes {
     pub(super) problems: Vec<String>,
-    pub(super) ids: Vec<(String, usize)>,
+    pub(super) ids: Vec<(String, String)>,
     pub(super) words: BTreeMap<String, String>,
 }
 
@@ -107,7 +108,7 @@ pub(super) fn read(text: &str, file: &str, next: &str) -> Notes {
             }
         }
     }
-    let mut ids: Vec<(String, usize)> = Vec::new();
+    let mut ids: Vec<(String, String)> = Vec::new();
     let mut words = BTreeMap::new();
     let mut section_start = 0;
     let mut first_in_section = true;
@@ -127,7 +128,7 @@ pub(super) fn read(text: &str, file: &str, next: &str) -> Notes {
                     problems.push(format!("{file}:{}: the id line of {id} marks neither a GM block (on the line after it) nor a section holding none (its heading on the line before it) - move it to the line before its block's opening", at + 1));
                 }
                 if let Some((_, first)) = ids.iter().find(|(i, _)| *i == id) {
-                    problems.push(format!("{file}:{}: {id} is written twice (first at line {first}) - give this item a new id, {next}, and its own row", at + 1));
+                    problems.push(format!("{file}:{}: {id} is written twice (first at {first}) - give this item a new id, {next}, and its own row", at + 1));
                 } else {
                     let start = if first_in_section { section_start } else { at };
                     let end = (at + 1..lines.len())
@@ -136,7 +137,7 @@ pub(super) fn read(text: &str, file: &str, next: &str) -> Notes {
                     words.insert(id.clone(), flat(&lines[start..end].join("\n")));
                 }
                 first_in_section = false;
-                ids.push((id, at + 1));
+                ids.push((id, format!("{file}:{}", at + 1)));
             }
             _ => {}
         }
@@ -146,4 +147,29 @@ pub(super) fn read(text: &str, file: &str, next: &str) -> Notes {
         ids,
         words,
     }
+}
+
+/// The notes in `files` (a head and its parts, 484 T34), each `(path, text)` read as [`read`] reads one, in order: an id written in
+/// an earlier file and again in a later one is refused at the later, and its words are the first file's.
+pub(super) fn read_all(files: &[(String, String)], next: &str) -> Notes {
+    let mut all = Notes {
+        problems: Vec::new(),
+        ids: Vec::new(),
+        words: BTreeMap::new(),
+    };
+    for (file, text) in files {
+        let one = read(text, file, next);
+        all.problems.extend(one.problems);
+        let earlier = all.ids.len();
+        for (id, at) in one.ids {
+            if let Some((_, first)) = all.ids[..earlier].iter().find(|(i, _)| *i == id) {
+                all.problems.push(format!("{at}: {id} is written twice (first at {first}) - give this item a new id, {next}, and its own row"));
+            }
+            all.ids.push((id, at));
+        }
+        for (id, w) in one.words {
+            all.words.entry(id).or_insert(w);
+        }
+    }
+    all
 }
