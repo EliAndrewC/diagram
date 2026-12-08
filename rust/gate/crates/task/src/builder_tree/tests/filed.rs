@@ -396,6 +396,49 @@ fn at_staged_a_commit_to_a_file_staging_moved_refuses_no_handout() {
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
+/// RED FIRST (ask:handouts-blocked-moved-ledger, extended): staging moved P to Q, a clone commit added a row to Q, then staging put
+/// the file back at P (the eject revert 71f5bbbad5 and the restore of dev/review-ledger.md). Staging holds the row in P; the check
+/// follows a rename back to the name staging holds when the forward name is gone.
+#[test]
+fn at_staged_a_commit_to_a_moved_name_staging_moved_back_refuses_no_handout() {
+    let (dir, root) = layout_world("pool-held-moved-back");
+    let mut e = crate::builder_tree::Env {
+        origin: true,
+        staged: true,
+        ..at_develop(&dir, 0)
+    };
+    let holding = dir.join("land-doors-holding");
+    l7r_gate_core::write_executable(
+        &holding,
+        &format!(
+            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            e.land[0]
+        ),
+    );
+    e.land[0] = holding.to_string_lossy().into_owned();
+    commit(&root, "dev/ledger.md", "row 1\n");
+    // staging: the file moved to docs/, dropped there, then put back at dev/ holding the clone's row beside another
+    git(&root, &["mv", "dev/ledger.md", "docs/ledger.md"]);
+    git(&root, &["commit", "-q", "-m", "move the ledger"]);
+    let moved = git(&root, &["rev-parse", "HEAD"]);
+    for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
+        git(&root, &["update-ref", r, &moved]);
+    }
+    git(&root, &["rm", "-q", "docs/ledger.md"]);
+    git(
+        &root,
+        &["commit", "-q", "-m", "the eject drops the moved ledger"],
+    );
+    commit(&root, "dev/ledger.md", "row 1\nrow 2\nrow 0\n");
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    // the clone: at the move, the held draft, then its own commit adding `row 2` under the moved name
+    git(&root, &["reset", "-q", "--hard", &moved]);
+    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(&root, "docs/ledger.md", "row 1\nrow 2\n");
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+}
+
 /// 468 T43, RED FIRST: at `hand-in-base` `staged` with `start-base` `origin` - reachable: `make tiers` refuses only `develop` with
 /// `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make tiers-origin` passes through it - every commit
 /// `staging..HEAD` counted, so a spec draft 468 T13 holds back (which `make file-staged` cannot file) refused every handout until

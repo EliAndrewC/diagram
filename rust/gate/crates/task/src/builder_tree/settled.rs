@@ -367,14 +367,36 @@ fn staged_name(p: &Pool, path: &str) -> String {
             "refs/heads/staging",
         ],
     );
-    let mut name = path.to_owned();
-    for line in String::from_utf8_lossy(&raw).lines() {
-        let mut cells = line.split('\t');
-        if let (Some(_), Some(from), Some(to)) = (cells.next(), cells.next(), cells.next()) {
-            if from == name {
-                to.clone_into(&mut name);
+    let renames: Vec<(String, String)> = String::from_utf8_lossy(&raw)
+        .lines()
+        .filter_map(|line| {
+            let mut cells = line.split('\t');
+            match (cells.next(), cells.next(), cells.next()) {
+                (Some(_), Some(from), Some(to)) => Some((from.to_owned(), to.to_owned())),
+                _ => None,
             }
+        })
+        .collect();
+    let mut name = path.to_owned();
+    for (from, to) in &renames {
+        if *from == name {
+            to.clone_into(&mut name);
         }
     }
-    name
+    let staged = |n: &str| {
+        git(
+            &p.clone,
+            &["cat-file", "-e", &format!("refs/heads/staging:{n}")],
+        )
+        .0 == Some(0)
+    };
+    if staged(&name) {
+        return name;
+    }
+    // the forward name is gone too: a move staging undid (an eject's revert, then the old name put back) - the name it came from
+    renames
+        .iter()
+        .rev()
+        .find(|(from, to)| *to == path && staged(from))
+        .map_or(name, |(from, _)| from.clone())
 }
