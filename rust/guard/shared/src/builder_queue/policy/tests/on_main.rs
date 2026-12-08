@@ -178,14 +178,11 @@ fn an_ejected_hand_in_reverted_onto_origin_main_is_not_owed_its_tick() {
     assert!(offered.contains(&"462 T570".to_owned()), "{offered:?}");
 }
 
-/// 464 T80, the 2026-11-30 ~00:50Z case: under the staged tiers 461 T207 and 462 T582 (done refs carried, their hand-ins on staging
-/// and develop) ranked first in `make builder-next`. A task whose last hand-in is on `staging` or `develop` but not origin/main is
-/// passed over. 477 T203 (TASK_TICK_BRANCH, 477 T198: a box ticks when its work reaches develop): one on `develop`, its box open, is
-/// owed its TICK - its promotion's tick was refused - whether or not `staging` (which holds `develop`) holds it too; one on `staging`
-/// alone is listed apart, owed its promotion.
+/// 464 T80, the 2026-11-30 ~00:50Z case: under the staged tiers a box stays open on develop until its batch reaches main, so 461
+/// T207 and 462 T582 (done refs carried, their hand-ins on staging and develop) ranked first in `make builder-next`. A task whose
+/// last hand-in is on `staging` or `develop` but not origin/main is passed over and listed apart, owed its landing, not its tick.
 #[test]
-fn the_2026_11_30_case_a_hand_in_on_develop_is_owed_its_tick_and_one_on_staging_alone_its_promotion(
-) {
+fn the_2026_11_30_case_a_hand_in_on_staging_or_develop_is_passed_over_and_owed_its_landing() {
     let (_dir, clone) = world("staged", &format!("461 all{WORDS}\n462 all{WORDS}\n"));
     put(
         &clone.join("specs/462-efficiency-backlog/tasks.md"),
@@ -232,26 +229,26 @@ fn the_2026_11_30_case_a_hand_in_on_develop_is_owed_its_tick_and_one_on_staging_
     let said: Vec<String> = r
         .owed
         .iter()
-        .map(|o| format!("{} {}: {}", o.promotion(), o.name(), o.why()))
+        .map(|o| format!("{} {}: {}", o.landing(), o.name(), o.why()))
         .collect();
     let short = |s: &str| s[..10].to_owned();
     assert_eq!(
         said,
         [
             format!(
-                "false 461 T207: its done line's {} is on develop",
+                "true 461 T207: its done line's {} is on staging, not yet on origin/main",
                 short(&develop)
             ),
             format!(
-                "false 461 T210: built inside 461 T207's hand-in {} (Built here: T210), on develop",
+                "true 461 T210: built inside 461 T207's hand-in {} (Built here: T210), on staging, not yet on origin/main",
                 short(&develop)
             ),
             format!(
-                "false 462 T582: its done line's {} is on develop",
+                "true 462 T582: its done line's {} is on staging, not yet on origin/main",
                 short(&second)
             ),
             format!(
-                "true 462 T604: its done line's {} is on staging, not yet on develop",
+                "true 462 T604: its done line's {} is on staging, not yet on origin/main",
                 short(&staging)
             ),
             format!(
@@ -260,7 +257,7 @@ fn the_2026_11_30_case_a_hand_in_on_develop_is_owed_its_tick_and_one_on_staging_
             ),
         ]
     );
-    // develop ahead of a staging that lacks it (staging reset): the hand-in is on develop all the same
+    // develop ahead of a staging that lacks it (staging reset): the hand-in is still handed in, named on develop
     git(&clone, &["update-ref", "refs/heads/staging", &main]);
     let r = ranked(&clone, "");
     let on: Vec<String> = r
@@ -270,7 +267,7 @@ fn the_2026_11_30_case_a_hand_in_on_develop_is_owed_its_tick_and_one_on_staging_
         .collect();
     assert!(
         on.contains(&format!(
-            "462 T582: its done line's {} is on develop",
+            "462 T582: its done line's {} is on develop, not yet on origin/main",
             short(&second)
         )),
         "{on:?}"
@@ -333,7 +330,7 @@ fn a_spanning_repair_on_main_owes_the_other_feature_s_task_its_tick() {
 /// whose revert could not be made (integrate repair r142), and `make repair-moot R=r142` answered the repair moot - the change
 /// stands. The eject line still read it as ejected, so `make builder-next` re-picked the built task. A moot answers its eject.
 #[test]
-fn the_2026_12_02_case_a_hand_in_whose_eject_was_answered_moot_is_owed_its_promotion() {
+fn the_2026_12_02_case_a_hand_in_whose_eject_was_answered_moot_is_owed_its_landing() {
     let (_dir, clone) = world("mooted", &format!("462 all{WORDS}\n"));
     put(
         &clone.join("specs/462-efficiency-backlog/tasks.md"),

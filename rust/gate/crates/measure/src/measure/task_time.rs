@@ -774,11 +774,10 @@ pub fn figures(
     let g = gather(root, (since, until, back_h), projects)?;
     let b = booked(&g)?;
     let cross = waited_in(&g, g.window);
-    // a task ticked on main by another route is landed too (461 T245), and on develop at its tick (477 T203)
+    // a task ticked on main by another route is landed too (461 T245)
     let landed = ticked::with(
         landed(&g.got.aside, g.window, only)?,
-        &ticked::ticks(root, (g.window.0 - back_h * 3600.0, g.window.1), only)?,
-        g.window.0,
+        ticked::on_main(root, g.window, only)?,
     )
     .len();
     let all = total(&sums(&b.l, &|_| true).0);
@@ -818,8 +817,7 @@ pub fn run(
     let waited = waited_in(&g, window);
     let landed = ticked::with(
         landed(&got.aside, window, only)?,
-        &ticked::ticks(root, (window.0 - back_h * 3600.0, window.1), only)?,
-        window.0,
+        ticked::on_main(root, window, only)?,
     );
     let mut x = extra(
         root,

@@ -793,14 +793,13 @@ fn a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick() {
         );
     std::fs::write(&log, lines).unwrap();
     let said = ask("builder-next", &["9001"], &root).stdout;
-    let want = format!("  owed its tick, passed over - its hand-in already on develop or origin/main, its box open:\n    make tick F=9001 T=T05 NOTE=\"<what was verified>\"   (9001 T05: its done line's {} is on origin/main)\n", &sha[..10]);
+    let want = format!("  owed its tick, passed over - its hand-in already on origin/main, its box open:\n    make tick F=9001 T=T05 NOTE=\"<what was verified>\"   (9001 T05: its done line's {} is on origin/main)\n", &sha[..10]);
     assert!(said.contains(&want), "{said}");
 }
 
-/// 464 T80: a task whose hand-in is on staging, not origin/main, its box open, is passed over and listed apart - owed its promotion
-/// since 477 T198 ticks a box when its work reaches develop (477 T203); once develop holds it, its box still open, it is owed its tick.
+/// 464 T80: a task whose hand-in is on staging, not origin/main, its box open, is passed over and listed apart, owed its landing.
 #[test]
-fn a_task_whose_hand_in_is_on_staging_is_owed_its_promotion_and_on_develop_its_tick() {
+fn a_task_whose_hand_in_is_on_staging_is_listed_as_owed_its_landing() {
     let (_dir, root, _e, _tree) = queued("queue-landing");
     let git = |args: &[&str]| {
         let o = l7r_gate_core::spawn::output(
@@ -834,15 +833,9 @@ fn a_task_whose_hand_in_is_on_staging_is_owed_its_promotion_and_on_develop_its_t
         );
     std::fs::write(&log, lines).unwrap();
     let said = ask("builder-next", &["9001"], &root).stdout;
-    let want = format!("  handed in, owed its promotion, passed over - its hand-in on staging alone, its box ticked when it reaches develop:\n    9001 T05: its done line's {} is on staging, not yet on develop\n", &sha[..10]);
+    let want = format!("  handed in, owed its landing, passed over - its hand-in on staging or develop, its box open until its batch reaches main:\n    9001 T05: its done line's {} is on staging, not yet on origin/main\n", &sha[..10]);
     assert!(said.contains(&want), "{said}");
     assert!(!said.contains("make tick F=9001 T=T05"), "{said}");
-    // develop takes it, its box still open: the promotion's tick was refused, so it is owed its tick
-    git(&["update-ref", "refs/heads/develop", "HEAD"]);
-    let said = ask("builder-next", &["9001"], &root).stdout;
-    let want = format!("    make tick F=9001 T=T05 NOTE=\"<what was verified>\"   (9001 T05: its done line's {} is on develop)\n", &sha[..10]);
-    assert!(said.contains(&want), "{said}");
-    assert!(!said.contains("owed its promotion"), "{said}");
 }
 
 /// 461 T200: an entry whose own brief the sizing refuses (a measurement past `MEASURES_MAX`) is never named the next dispatch -
