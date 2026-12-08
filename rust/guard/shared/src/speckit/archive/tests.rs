@@ -110,7 +110,8 @@ fn a_split_moves_every_task_whole_and_a_reader_of_one_task_opens_only_its_part()
         .starts_with("Load this file when:"));
     assert!(
         note.contains("make plan-section F=999 T=T<n>")
-            && note.contains("| plan-done.md | `plan-done/001-T10-T10.md` |")
+            && note.contains("`plan-done/001-T10-T10.md` |")
+            && note.contains("| plan-done.md | ")
             && note.contains("Read the feature's plan-review.json whole, or its parts here")
             && note.contains("WHY: these records grew to megabytes")
     );
@@ -271,7 +272,10 @@ fn a_review_part_is_read_for_its_task_beside_the_live_record() {
     assert!(review(&read, "T9")["tasks"].get("T2").is_none());
     assert!(paths(&read).contains(&"archive/plan-review/001-T2-T3.json".to_owned()));
     let note = std::fs::read_to_string(d.join(NOTE)).unwrap();
-    assert!(note.contains("| plan-review.json | `plan-review/001-T2-T3.json` |"));
+    assert!(
+        note.contains("| plan-review.json | 1 | ")
+            && note.contains("`plan-review/001-T2-T3.json` | `plan-review/001-T2-T3.json` |")
+    );
     std::fs::write(d.join(DIR).join("plan-review/001-T2-T3.json"), "not json").unwrap();
     std::fs::write(d.join(REVIEW), "[]").unwrap();
     assert_eq!(
@@ -402,4 +406,32 @@ fn every_part_a_fold_writes_is_within_the_md_size_bar() {
         assert_eq!(holders, ["T2"], "{part}");
     }
     assert!(plan_done_is(&d, &before));
+}
+
+#[test]
+fn the_note_stays_within_the_bar_however_many_parts_a_feature_has() {
+    // 477 T214: a row a part ran past the md-size bar as 477 T201's 20,000-byte parts tripled a feature's count (461's note 12,714
+    // bytes on 2026-12-08); a row a record holds it whatever the count, index.json listing every part
+    let (_t, d) = scratch("note-cap");
+    let names = |record: &str| -> Vec<String> {
+        (1..=2_000)
+            .map(|n| {
+                format!(
+                    "{}/{n:03}-T{n}-T{}.md",
+                    record.trim_end_matches(".md"),
+                    n + 1
+                )
+            })
+            .collect()
+    };
+    let index = json!({"parts": {PLAN_DONE: names(PLAN_DONE), TASKS_DONE: names(TASKS_DONE), REVIEW: ["plan-review/001-T2-T3.json"]}});
+    let note = note_text(&d, "999-scratch", &index);
+    assert!(note.len() < MD_BOUND, "{}", note.len());
+    assert!(note.contains(
+        "| plan-done.md | 2000 | 0 | `plan-done/001-T1-T2.md` | `plan-done/2000-T2000-T2001.md` |"
+    ));
+    assert!(note.contains("| plan-review.json | 1 | 0 | `plan-review/001-T2-T3.json` | `plan-review/001-T2-T3.json` |"));
+    // a record with no parts has no row
+    let bare = note_text(&d, "999-scratch", &json!({"parts": {}}));
+    assert!(!bare.contains("| tasks-done.md |"));
 }

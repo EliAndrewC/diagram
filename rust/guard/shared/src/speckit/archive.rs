@@ -504,13 +504,26 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 - Read every part, `cat archive/*`, or Read a part when one task's section is all you need (`make plan-section`).\n\
 - Grep this directory or the feature directory broadly: a common word matches thousands of lines. Grep with `-l` or `-c` first,\n  then read the one part it names.\n\
 - Read the feature's plan-review.json whole, or its parts here: `make archive-split` keeps its live entries flat (451's stood at\n  5.0 MB) and moves a closed task's verdicts and rounds to `plan-review/` parts, `index.json` naming each task's (462 T545).\n  `make plan-section` and `make plan-delta` read it for you.\n\n\
-## The parts\n\n| record | part | bytes |\n|---|---|---|\n"
+## The parts\n\n\
+One row a record, not a part: `index.json` lists every part (477 T214).\n\n\
+| record | parts | bytes | first | last |\n|---|---|---|---|---|\n"
     );
+    // GUARD_EDIT_OK: 477 T214 a row a record, not a part - a row a part ran the note past the md-size bar as 477 T201's 20,000-byte
+    // parts tripled a feature's count (461's note 12,714 bytes on 2026-12-08; 2,000 parts a record 219,451 bytes)
     for record in RECORDS.into_iter().chain([REVIEW]) {
-        for part in strings(&index["parts"][record]) {
-            let bytes = std::fs::metadata(d.join(DIR).join(&part)).map_or(0, |m| m.len());
-            _ = writeln!(out, "| {record} | `{part}` | {bytes} |");
-        }
+        let parts = strings(&index["parts"][record]);
+        let (Some(first), Some(last)) = (parts.first(), parts.last()) else {
+            continue;
+        };
+        let bytes: u64 = parts
+            .iter()
+            .map(|p| std::fs::metadata(d.join(DIR).join(p)).map_or(0, |m| m.len()))
+            .sum();
+        _ = writeln!(
+            out,
+            "| {record} | {} | {bytes} | `{first}` | `{last}` |",
+            parts.len()
+        );
     }
     out
 }
