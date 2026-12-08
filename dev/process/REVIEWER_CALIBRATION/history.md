@@ -29,3 +29,11 @@ round's `accept` (a batch's value given to each trigger but an exception with it
 prose. The command now counts each reviewer's rulings that say `upheld` or `overturned`, prints `<overturned> of <both>` for it, and
 reads too harsh past `HARSH_OVERTURNED` (0.25 of those rulings, a GUESS) beside the wording-only line. Every accept recorded before
 it is counted silent - in no share - and their number printed under what the records cannot give; none was rewritten.
+
+## 2026-12-07, 479 T39: measured again on its landings trigger
+
+159 tasks had landed on origin/main since 2026-12-07 against the trigger's 100, so the command ran again (`measurements.jsonl` line
+2, base `99c23064bb`; record `dev/measurements/2026-12-07/479-t39-reviewer-calibration/record.md`). No reading moved: 22 reviewers,
+none too harsh or too lenient, four under 20 runs. The first overturn shares read 0 of 18 accepts that say. message-check's pass
+rate fell from 0.840 to 0.388, from 477 T96's correction of 89 misread ledger rows. The trigger's `since` moved to 2026-12-08: it
+counts each landing commit's day, so a `since` of the day measured would leave that day's landings owed.
