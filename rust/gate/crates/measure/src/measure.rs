@@ -31,6 +31,7 @@ pub mod review_yield;
 pub mod runstats;
 pub mod sampler;
 pub mod spec;
+pub mod spent;
 pub mod stepback_bundle;
 pub mod task_phases;
 pub mod task_time;
@@ -102,6 +103,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("fix-yield") => fix_yield::cli(rest, &home()),
         Some("tool-yield") => tool_yield::cli(rest, root, &home()),
         Some("turn-time") => turn_time::cli(rest),
+        // a pass's spent tokens, its transcripts folded by message id (484 T09, 484 T01's spent.sh)
+        Some("spent") => spent::cli(rest),
         // the bytes builders' tool calls return from named files (472 T24, the third copy of a scratch analysis)
         Some("reads") => reads::cli(rest, &home()),
         // the trees held against the builder count, replayed from the pool's log (470 T67, 470 T66's replay)
@@ -131,7 +134,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | reads | pool-count | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | reads | pool-count | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -205,5 +208,15 @@ mod tests {
         assert_eq!(ask(&["fixup-reruns", "--lane", &there]), 0);
         assert_eq!(ask(&["fixup-builders", "--common", &there]), 2);
         assert_eq!(ask(&["fixup-prewarm", "--common", &there]), 2);
+    }
+
+    #[test]
+    fn spent_is_a_door_of_its_own() {
+        let dir = crate::checks::scratch("measure-spent-door");
+        let path = dir.join("agent.jsonl");
+        std::fs::write(&path, "{\"type\":\"assistant\",\"message\":{\"id\":\"m\",\"usage\":{\"input_tokens\":2,\"output_tokens\":3}}}\n").unwrap();
+        let got = cli(&["spent".to_owned(), path.display().to_string()], &dir);
+        let (code, total) = (got.code, got.stdout.contains("\"total\":5"));
+        assert_eq!((code, total), (0, true), "{got:?}");
     }
 }
