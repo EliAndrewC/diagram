@@ -40,12 +40,20 @@ pub struct Lacked {
 }
 
 /// How many of the commits `staging..head` lists change something `staging` lacks by content (the module's rule).
+///
+/// # Errors
+///
+/// Where a `git` call fails: its own words.
 pub fn lacked(tree: &Path, head: &str) -> Result<usize, String> {
     lacking(tree, STAGING, head).map(|l| l.len())
 }
 
 /// The commits of `tip..head` whose change `tip` lacks by content (the module's rule, `tip` standing for `staging`), in
 /// `git rev-list`'s order.
+///
+/// # Errors
+///
+/// Where a `git` call fails: its own words.
 pub fn lacking(tree: &Path, tip: &str, head: &str) -> Result<Vec<Lacked>, String> {
     let tip = must(tree, &["rev-parse", tip])?;
     let listed: Vec<Listed> = must(tree, &["rev-list", "--parents", &format!("{tip}..{head}")])?
@@ -143,28 +151,31 @@ fn diffs(tree: &Path, asked: &[(String, Option<String>)]) -> Result<Vec<Vec<Stri
                 .map_or_else(|| format!("{c}\n"), |p| format!("{c} {p}\n"))
         })
         .collect();
-    std::fs::write(&input, lines).map_err(|e| format!("{}: {e}", input.display()))?;
-    let stdin = File::open(&input).map_err(|e| format!("{}: {e}", input.display()))?;
-    let out = l7r_shared::spawn::spawn(
-        crate::git_command()
-            .arg("-C")
-            .arg(tree)
-            .args([
-                "diff-tree",
-                "--stdin",
-                "--root",
-                "-r",
-                "-z",
-                "--name-only",
-                "--always",
-                "--no-renames",
-            ])
-            .stdin(Stdio::from(stdin))
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped()),
-    )
-    .and_then(std::process::Child::wait_with_output)
-    .map_err(|e| format!("git diff-tree --stdin: {e}"))?;
+    // its input written and opened, git started and waited on: one error path, naming the input file
+    let out = std::fs::write(&input, lines)
+        .and_then(|()| File::open(&input))
+        .and_then(|stdin| {
+            l7r_shared::spawn::spawn(
+                crate::git_command()
+                    .arg("-C")
+                    .arg(tree)
+                    .args([
+                        "diff-tree",
+                        "--stdin",
+                        "--root",
+                        "-r",
+                        "-z",
+                        "--name-only",
+                        "--always",
+                        "--no-renames",
+                    ])
+                    .stdin(Stdio::from(stdin))
+                    .stdout(Stdio::piped())
+                    .stderr(Stdio::piped()),
+            )
+        })
+        .and_then(std::process::Child::wait_with_output)
+        .map_err(|e| format!("git diff-tree --stdin (its input {}): {e}", input.display()))?;
     if !out.status.success() {
         return Err(format!(
             "git diff-tree --stdin failed: {}",

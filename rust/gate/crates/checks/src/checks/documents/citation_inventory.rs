@@ -187,9 +187,11 @@ fn a_split_inventorys_parts_are_read_in_number_order_to_the_first_absent() {
         &format!("{PARTS}/part-1.md"),
         &format!("# x - part 1\n\n{HEADING}\n\n{header}| 1 | a | b | `held.sh` | yes |\n"),
     );
-    let more: String = (3..=11)
-        .map(|n| format!("| {n} | a | b | `held.sh` | yes |\n"))
-        .collect();
+    let more = (3..=11).fold(String::new(), |mut s, n| {
+        use std::fmt::Write as _;
+        _ = writeln!(s, "| {n} | a | b | `held.sh` | yes |");
+        s
+    });
     crate::checks::tests::put(
         &dir,
         &format!("{PARTS}/part-2.md"),

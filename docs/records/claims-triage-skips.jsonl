@@ -108,3 +108,4 @@
 {"date": "2026-12-02", "claims": 1, "keys": ["docs/guidance/maps/building-programs.md::Country shrine (a village district's shrine)#grove and burial side knob"], "why": "a claims triage of 1 claim(s), at most 3, goes straight to impl-drift (feature 430 D6)"}
 {"date": "2026-12-02", "claims": 1, "keys": ["docs/guidance/maps/building-programs.md::Country shrine (a village district's shrine)#grove and burial side knob"], "why": "a claims triage of 1 claim(s), at most 3, goes straight to impl-drift (feature 430 D6)"}
 {"date": "2026-12-08", "claims": 1, "keys": ["docs/guidance/maps/buildings.md::Outer court (administrative / public)#barracks"], "why": "a claims triage of 1 claim(s), at most 3, goes straight to impl-drift (feature 430 D6)"}
+{"date": "2026-12-08", "claims": 1, "keys": ["rust/mode_a/src/programs.rs::run#the programs page's tables"], "why": "a claims triage of 1 claim(s), at most 3, goes straight to impl-drift (feature 430 D6)"}

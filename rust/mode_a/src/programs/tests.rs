@@ -314,4 +314,41 @@ fn a_split_page_is_rendered_and_checked_whole() {
         (0, format!("building-programs: wrote {shown}\n"))
     );
     assert!(part.exists());
+    laid_unread_and_unmade(tree, &page, &parts, &whole, &shown);
+}
+
+/// The split page of [`a_split_page_is_rendered_and_checked_whole`] laid as the split lays it, then a part it cannot read and a
+/// part's folder it cannot make.
+fn laid_unread_and_unmade(tree: &Path, page: &Path, parts: &Path, whole: &str, shown: &str) {
+    // laid as the split lays it: a write finds it current and writes nothing
+    let r = main(&args(&[]), tree);
+    assert_eq!(
+        (r.code, r.stdout),
+        (0, format!("building-programs: {shown} is current\n"))
+    );
+    // a part that cannot be read is an error, not the page's end
+    let unread = parts.join("part-3.md");
+    std::fs::create_dir(&unread).unwrap();
+    let r = main(&args(&["--check"]), tree);
+    assert_eq!(r.code, 1);
+    assert!(r.stderr.contains("irectory"), "{}", r.stderr);
+    std::fs::remove_dir(&unread).unwrap();
+    // a part's folder that cannot be made is an error too
+    std::fs::remove_dir_all(parts).unwrap();
+    std::fs::write(
+        page,
+        whole.replacen(
+            "<!-- types.json:manor -->\n",
+            "<!-- types.json:manor -->\nstale\n",
+            1,
+        ),
+    )
+    .unwrap();
+    let maps = tree.join("docs/guidance/maps");
+    let mode = |m| std::fs::set_permissions(&maps, std::fs::Permissions::from_mode(m)).unwrap();
+    mode(0o555);
+    let r = main(&args(&[]), tree);
+    mode(0o755);
+    assert_eq!(r.code, 1);
+    assert!(r.stderr.contains("part-1.md"), "{}", r.stderr);
 }

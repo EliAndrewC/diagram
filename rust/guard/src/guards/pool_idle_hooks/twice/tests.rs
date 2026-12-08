@@ -138,10 +138,10 @@ fn a_session_tier_cycle_over_the_runner_s_running_or_recorded_one_is_refused() {
         &[
             batch,
             owed(REVIEW, Some(65213), None),
-            owed(FIXUP, Some(4095389), Some("cbadd88f4e13a7907ef6")),
+            owed(FIXUP, Some(4_095_389), Some("cbadd88f4e13a7907ef6")),
         ],
     );
-    process(&proc, 4095389, "lane-9");
+    process(&proc, 4_095_389, "lane-9");
     let checking = dispatch("tier-cycle", &check);
     assert!(
         checking.code == 2

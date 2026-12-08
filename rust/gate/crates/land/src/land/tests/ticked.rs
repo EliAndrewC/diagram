@@ -109,7 +109,7 @@ fn a_lane_batch_whose_every_task_was_ticked_at_its_promotion_lands_tickless() {
 }
 
 /// 477 T229 (ask:lane-ejects-develop-ticks): a lane batch whose boxes stand ticked only in an archive part
-/// (`archive/tasks-done/<n>.md`, no root tasks-done.md) - the tick's reader sees them, so before the fix drop_ticked, reading the
+/// (`archive/tasks-done/<n>.md`, no root tasks-done.md) - the tick's reader sees them, so before the fix `drop_ticked`, reading the
 /// root files alone, kept them and the first pass refused `T3 is already ticked`; now dropped, the batch lands tickless.
 #[test]
 fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
