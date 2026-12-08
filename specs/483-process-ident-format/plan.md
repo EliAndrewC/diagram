@@ -77,3 +77,4 @@ Each decision the spec leaves to the plan, with its why. Where the simpler route
 **Decided by a measurement?** no
 
 <!-- plan-archive: T04 to T04 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
+

@@ -18,3 +18,6 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 
 - [ ] T03 (fix) the pilot: COORDINATOR_ONLY_ORCHESTRATES restyled to the new layout, its summary written and its citation rewritten, pilot.md listing where each block and outside item went (plan D7)
       research: rendering
+      folded in: rust/guard/src/guards/coordinator_hooks/logs.rs's header calls the log-script rule (d) while coordinator_hooks.rs and the pilot's CLAUDE.md and why.md name it (e) ((d) is every other file): renumber logs.rs's header to (e) (found by 483 T03)
+- [x] T05 rust/guard/src/guards/coordinator_hooks/logs.rs's header calls the log-script rule (d) while coordinator_hooks.rs and the pilot's CLAUDE.md and why.md name it (e) ((d) is every other file): renumber logs.rs's header to (e) (found by 483 T03) Withdrawn 2026-12-08: folded into T03
+      research: rendering

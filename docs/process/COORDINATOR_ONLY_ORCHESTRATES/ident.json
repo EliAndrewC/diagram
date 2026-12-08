@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "summary": "The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "values": [],
   "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
   "enforcement": [{"kind": "tool", "what": "rust/guard/src/guards/coordinator_hooks.rs cites it"}],
