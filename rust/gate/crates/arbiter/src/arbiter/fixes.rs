@@ -279,11 +279,15 @@ fn pend_fix(
     });
     // TIED TO THE HAND-IN THAT ASKED IT (461 T151): its tree, until the hand-in ends in a commit (`landing::kept`) - so a landing
     // of the task that does not carry this builder's work never settles the fix with this note (`landing`'s module doc)
-    // `LANDING=`'s is tied the same way, to the commit its files stand committed in - the clone's HEAD, asked above
+    // `LANDING=`'s is tied the same way, to the commit its files stand committed in - the fix's OWN commit, the newest at HEAD that
+    // touched its files or test, never HEAD itself (477 T172): the coordinator's HEAD is a file-staged commit made beside staging,
+    // which no tier holds, so the lane's first pass never carried it (ask:t11-held-by-open-fix)
     if l.hand_in {
         entry["tree"] = json!(root.to_string_lossy());
     } else {
-        entry["commit"] = json!(git_output(root, &["rev-parse", "HEAD"]).unwrap_or_default());
+        let mut ask = vec!["log", "-1", "--format=%H", "HEAD", "--"];
+        ask.extend(l.files.iter().map(String::as_str).chain([test]));
+        entry["commit"] = json!(git_output(root, &ask).unwrap_or_default());
     }
     landing::add(root, entry.clone()).map_err(Stop::Refused)?;
     Ok(entry)

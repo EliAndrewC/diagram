@@ -125,7 +125,7 @@ fn a_fix_committed_with_its_task_waits_for_that_landing() {
     assert_eq!(entry["test"], TEST);
     assert_eq!(entry["files"], json!([FIX]));
     assert_eq!(entry["note"], "the fix built here");
-    // 461 T151: tied to the commit its files stand in, the clone's HEAD - the landing that holds that commit settles it
+    // 461 T151: tied to the commit its files stand in (here HEAD, the test's own commit; 477 T172) - the landing that holds it settles it
     let head = l7r_gate_core::ci::fixtures::git(&root, &["rev-parse", "HEAD"]);
     assert_eq!(entry["commit"], head.trim());
     assert!(entry.get("tree").is_none());
@@ -178,4 +178,24 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
     assert_eq!(read, (&json!("ask:e1"), &json!("999-x"), &json!("T01")));
     assert_eq!(entry["files"], json!([FIX, TEST]));
     assert_eq!(entry["test"], TEST);
+}
+
+/// RED FIRST (477 T172): `LANDING=` run in the coordinator's tree, whose HEAD is a file-staged commit made beside staging, recorded that
+/// HEAD (c8f87f3c15), which no tier holds - so the lane's first pass never carried the entry and refused 484 T11's tick
+/// (`ask:t11-held-by-open-fix`, lane-313 and lane-314 landed nothing). The entry names the fix's own commit - the newest one at HEAD
+/// that touched its files or test - which the tiers carry by author time and subject.
+#[test]
+fn landing_names_the_fixs_own_commit_not_a_later_head() {
+    let root = fixture("landing-own-commit");
+    committed(&root, FIX);
+    committed(&root, TEST);
+    let fix = l7r_gate_core::ci::fixtures::git(&root, &["rev-parse", "HEAD"]);
+    // a later commit beside the fix (the coordinator's file-staged commit), touching none of its files
+    std::fs::write(root.join("specs/999-x/notes.md"), "filed\n").unwrap();
+    committed(&root, "specs/999-x/notes.md");
+    let head = l7r_gate_core::ci::fixtures::git(&root, &["rev-parse", "HEAD"]);
+    assert_ne!(head, fix);
+    let r = done(&root, &["--landing", "T01", "--files", FIX]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(pending(&root)[0]["commit"], fix.trim());
 }
