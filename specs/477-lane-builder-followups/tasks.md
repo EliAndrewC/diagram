@@ -26,3 +26,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T164 make queue-add (and make queue F=) refuses a feature whose specs/<feature>-* directory is on staging but not yet in the coordinator's tree: builder_queue.rs's dirs and add read feature_dir over the clone's specs/ alone (builder_brief.rs feature_dir), so a new feature filed onto staging cannot be queued until main holds it - T163 read the boxes from staging but left the directory lookup
       research: rendering
+- [ ] T165 make spent (l7r-gate measure spent, rust/gate/crates/measure/): a pass's spent tokens from its agent transcript, one JSON line - built for 484 as T09 (c9cec661a6, repaired 633f54c48c with its docs/measurement.md row) and ejected by lane-309 (revert 4b24ff4f08) as outside 484's scope; re-apply 633f54c48c and land it here (round arbiter, ask:lane-484-T09)
+      research: rendering
