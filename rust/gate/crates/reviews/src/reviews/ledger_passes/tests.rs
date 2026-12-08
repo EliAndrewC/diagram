@@ -8,6 +8,8 @@ use serde_json::json;
 use super::super::tests::{dir, put, sh};
 use super::{cli, passes_cli, resolve, Env};
 
+mod recipe;
+
 pub(super) const HEAD: &str = "## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n";
 
 pub(super) fn args(words: &[&str]) -> Vec<String> {
