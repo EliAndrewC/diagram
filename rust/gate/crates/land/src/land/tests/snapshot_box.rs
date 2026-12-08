@@ -94,3 +94,21 @@ fn the_refusal_stands_where_the_snapshot_holds_no_open_box() {
         true,
     );
 }
+
+/// RED FIRST (477 T192, the tier review's f393 on lane-328): a task let through on the snapshot's box still answers the first pass's
+/// checks, read against the snapshot's tasks.md - here 451 T294's, for a file its snapshot line names that the candidate lacks. The
+/// old `continue` skipped them all, and T7 landed without the file.
+#[test]
+fn a_snapshot_task_naming_a_file_the_candidate_lacks_is_refused() {
+    let mut fx = fx("land-snapshot-box-named");
+    let snap = snapshot(
+        &fx,
+        "- [ ] T7 seven\n\n## Occasions\n\n- none: T7 - `rust/gate/seven.rs`\n",
+    );
+    under_batch(&mut fx, Some(&snap));
+    let rc = fx
+        .land
+        .land(&fx.root.join("specs/449-x"), &tasks(&["T1", "T7"]), NOTE);
+    assert_eq!(rc, Ok(2), "{:?}", fx.said());
+    has(&fx.said().1, "T7: its Occasions line or plan section names `rust/gate/seven.rs` that the landing tree's HEAD does not hold");
+}

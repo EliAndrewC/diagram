@@ -455,24 +455,29 @@ impl Land {
                     .push(super::box_key(d, &checked.task));
             }
             let task = checked.task.as_str();
-            // 477 T187: no box here, but open in the lane batch's snapshot - filed after main - lands unticked
-            if let Some(snap) = self.snapshot_box(d, task, &checked.tick) {
-                self.say(&format!("land: {}'s box is open in lane batch {}'s snapshot {}, not in this tree's {}/tasks.md (filed after main) - landed unticked: tick it once main holds the box (477 T187)", g.token(task), self.root.var("L7R_LANE_BATCH"), super::head(&snap, 10), super::rel_of(&self.root, d)));
-                self.off_tree.borrow_mut().push(super::box_key(d, task));
-                continue;
-            }
-            if !checked.tick.is_empty() {
-                add(checked.tick, task);
-                continue;
-            }
+            // 477 T187: no box here, but open in the lane batch's snapshot - filed after main - lands unticked; its line is the
+            // snapshot's alone, so the checks below read the snapshot's tasks.md (477 T192: a `continue` here skipped them all)
+            let snapped = self.snapshot_box(d, task, &checked.tick);
+            let read = match &snapped {
+                Some((snap, text)) => {
+                    self.say(&format!("land: {}'s box is open in lane batch {}'s snapshot {}, not in this tree's {}/tasks.md (filed after main) - landed unticked: tick it once main holds the box (477 T187)", g.token(task), self.root.var("L7R_LANE_BATCH"), super::head(snap, 10), super::rel_of(&self.root, d)));
+                    self.off_tree.borrow_mut().push(super::box_key(d, task));
+                    text
+                }
+                None if !checked.tick.is_empty() => {
+                    add(checked.tick, task);
+                    continue;
+                }
+                None => &text,
+            };
             if !checked.refusal.is_empty() {
                 add(checked.refusal, task);
             }
             // each said, as T20 D2 has it - and a file its own words name that HEAD lacks, its code not carried (451 T294)
             for why in [
-                self.phase_refusal(d, &text, task)?,
-                self.open_claims_refusal(d, &text, task)?,
-                super::named::refused(d, &text, task, held),
+                self.phase_refusal(d, read, task)?,
+                self.open_claims_refusal(d, read, task)?,
+                super::named::refused(d, read, task, held),
             ] {
                 if !why.is_empty() {
                     add(why, task);

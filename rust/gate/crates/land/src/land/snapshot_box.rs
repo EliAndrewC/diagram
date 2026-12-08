@@ -15,8 +15,9 @@ use super::carry_done::batch_line;
 use super::unfinished::git;
 
 /// The snapshot of lane batch `batch` (its open `batch` line's `snapshot`, [`batch_line`]'s terms), where it holds `task`'s box open
-/// in `rel` (`specs/<feature>/tasks.md`): its sha; none where any of those fails.
-pub(super) fn open_in(root: &Path, batch: &str, rel: &str, task: &str) -> Option<String> {
+/// in `rel` (`specs/<feature>/tasks.md`): its sha and that tasks.md's text (477 T192: the first pass's checks read the task's line there);
+/// none where any of those fails.
+pub(super) fn open_in(root: &Path, batch: &str, rel: &str, task: &str) -> Option<(String, String)> {
     let line = batch_line(root, batch)?;
     let snap = line["snapshot"].as_str().filter(|s| !s.is_empty())?;
     let (rc, text) = git(root, &["show", &format!("{snap}:{rel}")]).ok()?;
@@ -25,13 +26,13 @@ pub(super) fn open_in(root: &Path, batch: &str, rel: &str, task: &str) -> Option
         l.strip_prefix(&open)
             .is_some_and(|rest| !rest.starts_with(|c: char| c.is_alphanumeric() || c == '_'))
     });
-    (rc == 0 && boxed).then(|| snap.to_owned())
+    (rc == 0 && boxed).then(|| (snap.to_owned(), text))
 }
 
 impl super::Land {
     /// The snapshot that lets task `task` of `d` through (the module's doc): its tick check said `why`, "no open task", and the lane
-    /// batch's snapshot holds its box open; none otherwise.
-    pub(super) fn snapshot_box(&self, d: &Path, task: &str, why: &str) -> Option<String> {
+    /// batch's snapshot holds its box open, with that snapshot's tasks.md text ([`open_in`]); none otherwise.
+    pub(super) fn snapshot_box(&self, d: &Path, task: &str, why: &str) -> Option<(String, String)> {
         if !why.starts_with("no open task") {
             return None;
         }
