@@ -1,4 +1,4 @@
-//! PROCESS: GATE_PREFLIGHT_FIRST
+//! PROCESS: `GATE_PREFLIGHT_FIRST`
 //!
 //! The gate's first phase and its tree check (feature 375, FR-004, plan D14; feature 449 T071, from `preflight.py`, `ask:449-T071-scope`).
 //!
