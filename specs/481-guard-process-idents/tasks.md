@@ -22,5 +22,3 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
       research: rendering
 - [ ] T07a T07's rebuild (repair r341) extends T06's dev/process/REVIEW_OWED_ON_OCCASION (5ab596eac1), never creates it: add row 02-3, T07's history entry, pair_hooks.rs in its enforcement list, and the RULED label on specs/294-settlement-review-rethink/request.md as T07 found (folded into T07 late, b1 held T07: kept open at its tick, 477 T37)
       research: rendering
-- [ ] T27 scripts/gates/l7r-gate.sh check process-idents --prune re-serializes the baseline's 4 checklist lines compactly ({"kind":"checklist",...} for {"kind": "checklist", ...}) though docs/process-idents.md ('Settings and their baseline') says its --prune keeps them as they stand (seen on 481 T15's prune, dev/process-citation-baseline.jsonl; the check stays green): keep their text, or say the rewrite in the doc
-      research: rendering
