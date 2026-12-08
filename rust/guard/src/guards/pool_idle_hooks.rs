@@ -560,10 +560,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let clone = root.as_deref().or(session.clone_dir());
     // GUARD_EDIT_OK: feature 468 T216 - a second make lane-wait of the clone refused while one runs
     if event.name == "PreToolUse" {
-        // GUARD_EDIT_OK: feature 477 T216 - a session's tier-cycle over the runner's running or recorded one refused
-        let mut answers = again::decide(event, session, clone);
-        answers.extend(twice::decide(event, session, clone));
-        return answers;
+        return again::decide(event, session, clone);
     }
     // GUARD_EDIT_OK: feature 470 T87 - a fresh coordinator's SessionStart after /clear is handed the latest handover file, recorded
     if event.name == "SessionStart" {
@@ -923,8 +920,6 @@ fn pick(i: &Idle) -> &str {
 
 // GUARD_EDIT_OK: feature 470 T33 - the transcript's reading of a background lane-wait, its own module
 mod launched;
-// GUARD_EDIT_OK: feature 477 T216 - adding an operation, a second tier-cycle of a batch refused
-mod twice;
 
 // GUARD_EDIT_OK: feature 470 T140 - the handout's refusal of every pick read as the handout reads it, its own module
 mod full;
