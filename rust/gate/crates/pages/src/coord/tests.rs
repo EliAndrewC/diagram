@@ -119,20 +119,7 @@ fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
     std::fs::write(cwd.join("c.md"), "a\nb\n").unwrap();
     std::fs::create_dir_all(cwd.join("docs/records")).unwrap();
     let home = cwd.to_string_lossy().into_owned();
-    let run = |a: &[&str], vars: &[(&str, &str)]| {
-        let map: HashMap<String, String> = vars
-            .iter()
-            .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
-            .collect();
-        let var = |k: &str| map.get(k).cloned();
-        cli(
-            &args(a),
-            &Env {
-                cwd: cwd.clone(),
-                var: &var,
-            },
-        )
-    };
+    let run = |a: &[&str], vars: &[(&str, &str)]| run_at(&cwd, a, vars);
     assert_eq!(run(&["lines"], &[]).code, 2);
     let got = run(&["lines", "c.md", "b"], &[]);
     assert_eq!(
@@ -197,6 +184,32 @@ fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
             l7r_shared::ledger::folder::head("2026-10", 1)
         )
     );
+}
+
+/// `make append` run in `cwd` with `vars` as its environment.
+fn run_at(cwd: &Path, a: &[&str], vars: &[(&str, &str)]) -> l7r_gate_core::Reply {
+    let map: HashMap<String, String> = vars
+        .iter()
+        .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+        .collect();
+    let var = |k: &str| map.get(k).cloned();
+    cli(
+        &args(a),
+        &Env {
+            cwd: cwd.to_path_buf(),
+            var: &var,
+        },
+    )
+}
+
+/// 484 T04: the ledger's folder takes a row (its month's file), a row out of form is refused, and a folder that cannot be written
+/// (here a file stands at its path) is raised naming it.
+#[test]
+fn the_ledger_row_goes_to_its_folder_and_a_folder_that_cannot_be_written_is_raised() {
+    let d = l7r_gate_core::ci::fixtures::scratch("coord-cli-folder");
+    let cwd = std::fs::canonicalize(&*d).unwrap();
+    std::fs::create_dir_all(cwd.join("docs/records")).unwrap();
+    let run = |a: &[&str], vars: &[(&str, &str)]| run_at(&cwd, a, vars);
     // 484 T04: the folder named is the ledger too; its row is linted and goes to its month's file
     let to_folder = run(
         &["append", "docs/records/review-ledger"],
@@ -220,4 +233,18 @@ fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
         .starts_with("make append: the ledger row was NOT appended - 1 cells"));
     std::fs::write(cwd.join("file"), "").unwrap();
     assert_eq!(run(&["append", "file/x.md"], &[("LINE", "x")]).code, 1);
+    // a file standing where the folder goes: the folder's write is raised, its path named
+    let walled = cwd.join("walled/docs/records");
+    std::fs::create_dir_all(&walled).unwrap();
+    std::fs::write(walled.join("review-ledger"), "").unwrap();
+    let raised = run(
+        &["append", "walled/docs/records/review-ledger.md"],
+        &[("LINE", "| 2026-11-02 | glyph-check | p | PASS | r | nothing | - | verified | 9 s | 1k in (0k cached) / 0.1k out |")],
+    );
+    assert_eq!(raised.code, 1, "{raised:?}");
+    assert!(
+        raised.stderr.contains("walled/docs/records/review-ledger"),
+        "{}",
+        raised.stderr
+    );
 }

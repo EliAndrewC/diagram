@@ -224,6 +224,28 @@ fn a_change_whose_tick_waits_on_a_fix_pending_on_a_task_outside_the_batch_is_hel
     assert!(!on_main(&w, "f/T01.txt"));
 }
 
+/// A hold whose attempt file cannot be written (here a file stands where the attempts' folder goes) stops the step, naming the file.
+#[test]
+fn a_pending_hold_whose_attempt_cannot_be_written_stops_the_step_naming_it() {
+    let w = world("lane-snapshot-held-pending-unwritable");
+    pending_fix(
+        &w,
+        "462-y",
+        "T01",
+        "0123456789abcdef0123456789abcdef01234567",
+    );
+    w.staged();
+    w.on_develop("T01", "f/T01.txt", "1\n");
+    let attempts = w.common.join(log::DIR).join(super::super::super::ATTEMPTS);
+    let _ = std::fs::remove_dir_all(&attempts);
+    std::fs::create_dir_all(attempts.parent().unwrap()).unwrap();
+    std::fs::write(&attempts, "").unwrap();
+    let l = lane_of(&w);
+    let got = step(&l);
+    let said = got.clone().err().unwrap_or_default();
+    assert!(said.contains(".pending-1.log"), "{got:?}");
+}
+
 /// The batch that carries the task the fix is pending on holds nothing back: the fix lands with it (451 T182).
 #[test]
 fn a_fix_pending_on_a_task_of_the_batch_holds_nothing_before_the_gate() {
@@ -235,7 +257,7 @@ fn a_fix_pending_on_a_task_of_the_batch_holds_nothing_before_the_gate() {
     // the ruling reached develop after the hand-ins
     let main = git(&w.clone, &["rev-parse", "origin/main"]);
     let tip = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
-    let tree = w.dir.path().join("merge-ruling");
+    let merging = w.dir.path().join("merge-ruling");
     git(
         &w.clone,
         &[
@@ -243,12 +265,12 @@ fn a_fix_pending_on_a_task_of_the_batch_holds_nothing_before_the_gate() {
             "add",
             "-q",
             "--detach",
-            &tree.to_string_lossy(),
+            &merging.to_string_lossy(),
             &tip,
         ],
     );
-    git(&tree, &["merge", "-q", "--no-edit", &main]);
-    let merged = git(&tree, &["rev-parse", "HEAD"]);
+    git(&merging, &["merge", "-q", "--no-edit", &main]);
+    let merged = git(&merging, &["rev-parse", "HEAD"]);
     for b in ["refs/heads/staging", "refs/heads/develop"] {
         git(&w.clone, &["update-ref", b, &merged]);
     }

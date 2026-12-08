@@ -89,7 +89,8 @@ pub(super) fn ticks(
         return Ok(());
     }
     // develop where it stands now: the direct route may have carried a tick of its own there (468 T278)
-    let tip = branches::tip(tree, DEVELOP)?.unwrap_or_else(|| to.to_owned());
+    let tip = branches::tip(tree, DEVELOP)?;
+    let tip = tip.as_deref().unwrap_or(to).to_owned();
     let note = format!(
         "reached develop {} by the correctness tier's promotion ({id}), its checks green - ticked there (477 T198, the GM 2026-12-08)",
         short(to)

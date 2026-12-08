@@ -156,7 +156,7 @@ pub fn target(dir: &Path, month: &str, add: usize) -> PathBuf {
         .filter_map(|p| Some((part(&p.file_name()?.to_string_lossy())?, p)))
         .filter(|((m, _), _)| m == month)
         .map(|((_, n), p)| (n, p))
-        .last();
+        .next_back();
     match last {
         Some((n, p)) => {
             let size =

@@ -636,11 +636,12 @@ fn held_out(
 fn pending_hold(l: &Lane, id: &str, waits: &[(usize, String)]) -> Result<Held, String> {
     let rows: Vec<String> = waits.iter().map(|(_, r)| r.clone()).collect();
     let dir = l.common.join(log::DIR).join(super::ATTEMPTS);
-    let k = (1..)
+    let k = (1..=usize::MAX)
         .find(|k| !dir.join(format!("{id}.pending-{k}.log")).exists())
         .unwrap_or(1);
-    let (attempt, _, _) = super::attempt::attempt_named(l, &format!("{id}.pending-{k}.log"))?;
-    std::fs::write(&attempt, rows.join("\n") + "\n")
+    let attempt = dir.join(format!("{id}.pending-{k}.log"));
+    std::fs::create_dir_all(&dir)
+        .and_then(|()| std::fs::write(&attempt, rows.join("\n") + "\n"))
         .map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
     Ok(Held {
         rows,

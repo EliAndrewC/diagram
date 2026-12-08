@@ -126,6 +126,25 @@ fn a_task_built_inside_a_promoted_hand_in_ticks_with_it() {
     assert_eq!(l["ticked"], serde_json::json!(["77 T02", "77 T03"]));
 }
 
+/// A task of ANOTHER feature built inside a promoted hand-in (`Built here: 78:T05`) is asked under its own feature, its token
+/// `78:T05`: here 78 has no spec directory, so its tick is said as not made, naming 78, while the hand-in's own ticks.
+#[test]
+fn a_task_of_another_feature_built_inside_a_promoted_hand_in_is_asked_under_its_feature() {
+    let (w, _origin) = world("promoted-inside-other");
+    handed_in_saying(
+        &w,
+        "T02",
+        "- [ ] T02 the fix\n- [ ] T04 left alone",
+        "77 T02: the fix\n\nCompletes: T02\nBuilt here: 78:T05",
+    );
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    assert!(ticked_at(&w, &w.tip(DEVELOP), "T02"));
+    let line = &of(&w, promoted::EVENT)[0];
+    assert_eq!(line["ticked"], serde_json::json!(["77 T02"]));
+    let why = line["tick_why"].to_string();
+    assert!(why.contains("no single specs/78"), "{line}");
+}
+
 /// A tick the promotion cannot make (here, no box for the task) is said on the line and owed ONCE to the session, naming `make
 /// tick`; `develop` stays at the move, the other hand-in's tick made.
 #[test]
@@ -139,13 +158,13 @@ fn a_refused_tick_is_owed_to_the_session_and_the_rest_still_tick() {
     );
     let b = handed_in_saying(&w, "T09", "", "77 T09: no box filed");
     assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
-    let d = w.tip(DEVELOP);
-    assert_eq!(git(&w.root, &["rev-parse", &format!("{d}^")]), b);
-    assert!(ticked_at(&w, &d, "T02"));
-    let l = &of(&w, promoted::EVENT)[0];
-    assert_eq!(l["ticked"], serde_json::json!(["77 T02"]));
-    let why = l["tick_why"].to_string();
-    assert!(why.contains("77 T09"), "{l}");
+    let tip = w.tip(DEVELOP);
+    assert_eq!(git(&w.root, &["rev-parse", &format!("{tip}^")]), b);
+    assert!(ticked_at(&w, &tip, "T02"));
+    let line = &of(&w, promoted::EVENT)[0];
+    assert_eq!(line["ticked"], serde_json::json!(["77 T02"]));
+    let why = line["tick_why"].to_string();
+    assert!(why.contains("77 T09"), "{line}");
     let owed = owed(&w);
     assert_eq!(owed.len(), 1, "{owed:?}");
     let said = owed[0]["line"].as_str().unwrap();
