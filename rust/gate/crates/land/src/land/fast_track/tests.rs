@@ -234,7 +234,7 @@ fn a_git_call_that_fails_is_said_and_a_commit_staging_holds_is_taken_as_it_stand
     let said = failed.starts_with("git rev-parse --verify no-such failed: ");
     assert!(said, "{failed}");
     let tip = git(&root, &["rev-parse", STAGING]);
-    assert_eq!(under_staging(&root, &tip).unwrap(), Ok(tip.clone()));
+    assert_eq!(under_staging(&root, &tip, None).unwrap(), Ok(tip.clone()));
     assert_eq!(git(&root, &["rev-parse", STAGING]), tip);
 }
 
@@ -336,4 +336,48 @@ fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() 
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), tick);
     let staging = git(&root, &["rev-parse", STAGING]);
     assert!(holds(&root, &tick, &staging) && holds(&root, &s, &staging));
+}
+
+/// 477 T221: a filing laid onto a `develop` whose tasks.md differs from `staging`'s at the block before it (a hand-in on `staging`
+/// replaced develop's last task) went back into `staging` twice: the merge under `staging` read develop's tip as its base, so
+/// `staging`'s append (before the shared closing line) and the laid commit's (after it) were both kept - 477 T220 at 1cce64d821.
+#[test]
+fn a_filing_laid_onto_develop_goes_back_into_staging_once() {
+    let (_d, root) = tiers("fast-track-once");
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let block = |id: &str| format!("- [ ] {id} filed\n      research: rendering\n");
+    let head = "# Tasks\n\n## Dependencies\n\n";
+    let d = on(
+        &root,
+        &start,
+        &[(TASKS_MD, &format!("{head}{}{}", block("T7"), block("T8")))],
+    );
+    git(&root, &["update-ref", DEVELOP, &d]);
+    // a hand-in on staging: code, and T8's line gone with T9 filed in its place
+    let tip = on(
+        &root,
+        &d,
+        &[
+            ("rust/x.rs", "fn x() {}\n"),
+            (TASKS_MD, &format!("{head}{}{}", block("T7"), block("T9"))),
+        ],
+    );
+    let to = on(
+        &root,
+        &tip,
+        &[(
+            TASKS_MD,
+            &format!("{head}{}{}{}", block("T7"), block("T9"), block("T10")),
+        )],
+    );
+    git(&root, &["update-ref", STAGING, &to]);
+    assert!(matches!(
+        filed(&root, &tip, &to).unwrap(),
+        Track::Moved { .. }
+    ));
+    let develop = git(&root, &["show", &format!("{DEVELOP}:{TASKS_MD}")]);
+    assert_eq!(develop.matches("T10 filed").count(), 1, "{develop}");
+    let staging = git(&root, &["show", &format!("{STAGING}:{TASKS_MD}")]);
+    assert_eq!(staging.matches("T10 filed").count(), 1, "{staging}");
+    assert!(holds(&root, DEVELOP, STAGING), "staging holds develop");
 }

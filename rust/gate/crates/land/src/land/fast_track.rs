@@ -78,13 +78,27 @@ fn commit(tree: &Path, of: &str, parents: &[&str], msg: &str) -> Result<String, 
 
 /// `c` put under `staging`: `staging`'s tip merged with it and the swap made, a lost swap done again on the tip that stands; the tip
 /// `staging` then holds, or why not (a conflict, or the swap lost past [`TAKE_TRIES`]).
-fn under_staging(tree: &Path, c: &str) -> Result<Result<String, String>, String> {
+///
+/// `made_of`, where given, is the `staging` commit `c`'s change was taken from (a filing's `to`): while the tip holds it, `staging`
+/// already holds all `c` brings, so the merge keeps the tip's own tree (477 T221: a text merge on develop's tip as base laid the
+/// filing's block a second time beside `staging`'s own, 477 T220 twice at 1cce64d821).
+fn under_staging(
+    tree: &Path,
+    c: &str,
+    made_of: Option<&str>,
+) -> Result<Result<String, String>, String> {
     for _ in 0..=TAKE_TRIES {
         let tip = branches::tip(tree, STAGING)?.unwrap_or_default();
         if holds(tree, c, &tip)? {
             return Ok(Ok(tip));
         }
-        let Some(of) = merged(tree, None, &tip, c)? else {
+        let kept = match made_of {
+            Some(m) if holds(tree, m, &tip)? => {
+                Some(must(tree, &["rev-parse", &format!("{tip}^{{tree}}")])?)
+            }
+            _ => merged(tree, None, &tip, c)?,
+        };
+        let Some(of) = kept else {
             return Ok(Err(format!(
                 "{STAGING} {} does not merge with {} cleanly",
                 short(&tip),
@@ -181,7 +195,7 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
             taken.join("; ")
         )));
     }
-    let staging = match under_staging(tree, &f)? {
+    let staging = match under_staging(tree, &f, Some(to))? {
         Ok(s) => s,
         Err(why) => return Ok(Track::Waits(why)),
     };
@@ -208,7 +222,7 @@ pub fn carried(tree: &Path, d: &str, c: &str) -> Result<(), String> {
     if let Some(p) = not_spec(tree, d, c)? {
         return Err(format!("{} carries {p}, not spec-only", short(c)));
     }
-    under_staging(tree, c)??;
+    under_staging(tree, c, None)??;
     match branches::advance(tree, DEVELOP, c, d)? {
         Swap::Moved => Ok(()),
         Swap::Lost(stands) => Err(format!(
@@ -250,7 +264,7 @@ pub fn promote(
             }
             let msg = format!("develop: {} taken with the spec-only filings {} put onto develop beside it (468 T192)", short(green), short(&now));
             let m = commit(tree, &of, &[green, &now], &msg)?;
-            if under_staging(tree, &m)?.is_err() {
+            if under_staging(tree, &m, None)?.is_err() {
                 return Ok(Err(now));
             }
             m
