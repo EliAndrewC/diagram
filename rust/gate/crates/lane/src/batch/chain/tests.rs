@@ -1,0 +1,123 @@
+//! A hand-in carried with the changes it is built on (477 T175): the real case of 484 T13 (b39f875c33 ejected by lane-321, its
+//! repair r369's 91b6941ba5 built on it and batched alone as lane-323), a dependency ejected and unanswered, one landed, one off the
+//! lane and one already in the batch.
+
+use std::collections::BTreeSet;
+
+use serde_json::{json, Value};
+
+use super::chained;
+use crate::batch::{form, LANE_MAX};
+use crate::log::{self, HandInState, World};
+
+const B39: &str = "b39f875c3344a4e6cafff838e12de6705f30667a";
+const R369: &str = "91b6941ba53184733781c575024aa9db417a75e0";
+const FC8: &str = "fc8f56713b0392394442ad7d70081fa67e33f774";
+const OTHER: &str = "dddddddddd4444444444444444444444444444444";
+const LATER: &str = "eeeeeeeeee5555555555555555555555555555555";
+
+fn done(detail: &str, commit: &str, built_on: &[&str]) -> Value {
+    json!({"utc": "u", "event": "done", "tree": "/b", "detail": detail, "commit": commit, "handed_in": true, "base": "staged", "built_on": built_on})
+}
+
+/// The lane's log of lane-321: `change` ejected as `repair`.
+fn ejected(change: &str, repair: &str) -> Vec<Value> {
+    vec![
+        json!({"event": "batch", "batch": "lane-321", "changes": [change]}),
+        json!({"event": "eject", "batch": "lane-321", "change": change, "repair": repair, "why": "refusal"}),
+        json!({"event": "landed", "batch": "lane-321", "landed": [], "ejected": [change]}),
+    ]
+}
+
+/// The batch `chained` makes of `pool`'s hand-ins over the lane's log `lane`, `on_main` read landed: its commits, and the wait's
+/// change, dependency and state.
+fn run(
+    pool: &[Value],
+    lane: &[Value],
+    on_main: &[&str],
+) -> (Vec<String>, Option<(String, String, HandInState)>) {
+    let all = log::hand_ins(pool);
+    let on_main: BTreeSet<String> = on_main.iter().map(|s| (*s).to_owned()).collect();
+    let batches = log::batches(lane);
+    let w = World {
+        hand_ins: &all,
+        all: &all,
+        on_main: &on_main,
+        log: lane,
+        batches: &batches,
+    };
+    let built_on = |c: &str| -> Vec<String> {
+        crate::snapshot::waits::built_on(pool, c)
+            .into_iter()
+            .map(str::to_owned)
+            .collect()
+    };
+    let c = chained(&w, form(&w, LANE_MAX), built_on);
+    (
+        c.batch.iter().map(|h| h.commit.clone()).collect(),
+        c.wait
+            .map(|x| (x.change.commit.clone(), x.on.commit.clone(), x.state)),
+    )
+}
+
+/// THE REAL CASE (lane-323, 2026-12-08 11:30Z): 484 T13's b39f875c33, ejected by lane-321 as r369, is superseded by r369's
+/// 91b6941ba5, which is built on it (its `done` line's `built_on`) - batched alone, its carry stopped in conflict (r371). The batch
+/// carries the two in order.
+#[test]
+fn a_repair_built_on_its_ejected_change_is_batched_with_it_in_order() {
+    let pool = [
+        done("484 T13", B39, &[]),
+        done("484 T13", R369, &[B39, FC8]),
+    ];
+    let (batch, wait) = run(&pool, &ejected(B39, "r369"), &[]);
+    assert_eq!(batch, [B39, R369]);
+    assert!(wait.is_none());
+}
+
+/// A DEPENDENCY EJECTED AND UNANSWERED: a hand-in of another task built on b39f875c33 while r369 is still open cannot be carried
+/// without it, nor with it (its red stands): the batch is cut short of it, the hand-ins before it batched, and the wait names both.
+#[test]
+fn a_hand_in_built_on_an_ejected_change_its_repair_not_in_waits_and_cuts_the_batch() {
+    let pool = [
+        done("484 T13", B39, &[]),
+        done("470 T9", OTHER, &[]),
+        done("484 T23", R369, &[B39]),
+        done("462 T1", LATER, &[]),
+    ];
+    let (batch, wait) = run(&pool, &ejected(B39, "r369"), &[]);
+    assert_eq!(batch, [OTHER]);
+    assert_eq!(
+        wait,
+        Some((
+            R369.to_owned(),
+            B39.to_owned(),
+            HandInState::Ejected("r369".to_owned())
+        ))
+    );
+}
+
+/// Nothing is added for a dependency already landed, one off the lane (no hand-in names it) or one the batch already carries ahead.
+#[test]
+fn a_landed_an_unknown_or_an_already_batched_dependency_adds_nothing() {
+    let pool = [
+        done("470 T9", OTHER, &[]),
+        done("462 T1", FC8, &[]),
+        done("484 T23", R369, &[FC8, OTHER, LATER]),
+    ];
+    let (batch, wait) = run(&pool, &[], &[FC8]);
+    assert_eq!(batch, [OTHER, R369]);
+    assert!(wait.is_none());
+}
+
+/// A resume keeps the change a later one of the batch is built on, and that one alone.
+#[test]
+fn carried_ahead_names_the_changes_a_later_one_is_built_on() {
+    let pool = [
+        done("484 T13", B39, &[]),
+        done("470 T9", OTHER, &[]),
+        done("484 T13", R369, &[B39, FC8]),
+    ];
+    let all = log::hand_ins(&pool);
+    let kept = super::carried_ahead(&all, |c| crate::snapshot::waits::built_on(&pool, c));
+    assert_eq!(kept, [B39]);
+}

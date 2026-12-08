@@ -89,7 +89,7 @@ pub(super) fn ticked(tree: &Path, set: &[&HandIn]) -> (Vec<String>, bool, Vec<St
     let named: Vec<&HandIn> = narrowed.iter().collect();
     let features = landing(&named);
     let mixed = features.len() > 1;
-    let tasks = named.iter().flat_map(|h| tokens(h, mixed)).collect();
+    let tasks = once(named.iter().flat_map(|h| tokens(h, mixed)));
     (features, mixed, tasks)
 }
 
@@ -114,4 +114,23 @@ pub(super) fn change_of(tree: &Path, h: &HandIn, mixed: bool) -> crate::attribut
         files,
         tasks: tokens(h, mixed),
     }
+}
+
+/// Each of `tasks` once, in their order: a change carried ahead of its successor (477 T175, `batch::chained`) shares the successor's
+/// tasks, which the landing's `T=` names once.
+fn once(tasks: impl Iterator<Item = String>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for t in tasks {
+        if !out.contains(&t) {
+            out.push(t);
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+#[test]
+fn a_task_two_changes_of_the_set_share_is_named_once() {
+    let tasks = ["T13", "T13", "T03", "T14", "T03"].map(str::to_owned);
+    assert_eq!(once(tasks.into_iter()), ["T13", "T03", "T14"]);
 }

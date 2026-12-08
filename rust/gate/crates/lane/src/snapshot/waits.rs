@@ -136,7 +136,7 @@ pub(super) fn repaired(
 }
 
 /// The commits the `done` line of the hand-in `change` names its base held (`built_on`).
-fn built_on<'a>(pool: &'a [Value], change: &str) -> Vec<&'a str> {
+pub(crate) fn built_on<'a>(pool: &'a [Value], change: &str) -> Vec<&'a str> {
     pool.iter()
         .find(|l| {
             l["event"] == "done"

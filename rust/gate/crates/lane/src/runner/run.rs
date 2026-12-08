@@ -244,10 +244,18 @@ pub fn step(l: &Lane) -> Result<bool, String> {
         log: &lane,
         batches: &batches,
     };
-    let picked: Vec<HandIn> = batch::form(&w, batch::LANE_MAX)
-        .into_iter()
-        .cloned()
-        .collect();
+    // 477 T175: each hand-in carried with the lane's changes it is built on, or the batch cut short of it ([`batch::chained`])
+    let pool = log::lines_of(&l.common.join(l7r_shared::builder_queue::LOG));
+    let chain = batch::chained(&w, batch::form(&w, batch::LANE_MAX), |c| {
+        crate::snapshot::waits::built_on(&pool, c)
+            .into_iter()
+            .map(str::to_owned)
+            .collect()
+    });
+    if let Some(wait) = &chain.wait {
+        chain_waits(l, &lane, wait)?;
+    }
+    let picked: Vec<HandIn> = chain.batch.into_iter().cloned().collect();
     if picked.is_empty() {
         if staged {
             held.name(&format!(
@@ -266,6 +274,27 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     held.name(&format!("the lane's batch {id} (runner pid {pid})"));
     run_batch(l, &id, &picked)?;
     Ok(true)
+}
+
+/// A HAND-IN CUT SHORT OF THE BATCH FOR A CHANGE IT IS BUILT ON (477 T175, [`batch::chained`]): one `waits` line (no `tier`: the
+/// lane's own, beside the correctness tier's) naming it, the change, that change's state and its repair - once a pair, where the
+/// log's last `waits` line of the lane's already names the same.
+fn chain_waits(l: &Lane, lane: &[serde_json::Value], w: &batch::Wait) -> Result<(), String> {
+    let last = lane
+        .iter()
+        .rev()
+        .find(|x| x["event"] == "waits" && x["tier"].is_null());
+    if last
+        .is_some_and(|x| x["change"] == w.change.commit.as_str() && x["on"] == w.on.commit.as_str())
+    {
+        return Ok(());
+    }
+    let repair = match &w.state {
+        log::HandInState::Ejected(r) => r.as_str(),
+        _ => "",
+    };
+    let fields = json!({"change": w.change.commit, "on": w.on.commit, "state": w.state.to_string(), "repair": repair});
+    l.append("waits", &fields)
 }
 
 /// THE STEP PUT OFF BY ANOTHER HOLDER OF THE TREE (461 T116): a `tree-held` line naming it, once a holding - none where the log's last
@@ -343,9 +372,12 @@ fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
                 })
         })
         .collect::<Result<Vec<_>, _>>()?;
+    // ... but one a later change of the batch is built on stays (477 T175: it was carried ahead of that change, [`batch::chained`])
+    let pool = log::lines_of(&l.common.join(l7r_shared::builder_queue::LOG));
+    let kept = batch::carried_ahead(&changes, |c| crate::snapshot::waits::built_on(&pool, c));
     let changes: Vec<HandIn> = changes
         .into_iter()
-        .filter(|h| !log::superseded(h, &all))
+        .filter(|h| !log::superseded(h, &all) || kept.contains(&h.commit))
         .collect();
     run_batch(l, &b.id, &changes)
 }

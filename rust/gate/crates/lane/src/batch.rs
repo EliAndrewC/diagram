@@ -28,6 +28,9 @@
 
 use crate::log::{self, HandIn, HandInState, World};
 
+mod chain;
+pub use chain::{carried_ahead, chained, Chained, Wait};
+
 /// GUESS knob (`LANE_MAX`, plan D5): the most changes a batch holds. NO LIMIT by default - `usize::MAX`, which no queue reaches, so
 /// [`form`]'s `take` cuts nothing and a number set here cuts as before (the GM 2026-11-28: "I'm not sure why we wouldn't just do
 /// everything all at once"; "I don't know why we're not batching more, because that was originally the whole point of the two
