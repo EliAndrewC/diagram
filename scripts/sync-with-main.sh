@@ -253,7 +253,7 @@ It belongs to whoever made it - do NOT reset it unless it is yours, because the 
 refuse_unrelated_history() {
   git rev-parse -q --verify HEAD >/dev/null && git rev-parse -q --verify origin/main >/dev/null || return 0
   git merge-base HEAD origin/main >/dev/null 2>&1 && return 0
-  die "this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301.md). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
+  die "this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301/). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
   git -C $MAIN worktree add --detach $ROOT.new origin/main  # BUILDER_TREE_OK: unrelated history remade
 then cherry-pick into it any unpushed commits (git -C $ROOT log --oneline HEAD --not --remotes) and retire $ROOT - a pool tree by make builder-tree-drop TREE=$ROOT REASON=\"unrelated history\", then make builder-tree-adopt TREE=$ROOT.new"
 }
