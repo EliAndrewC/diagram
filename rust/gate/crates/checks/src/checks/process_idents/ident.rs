@@ -38,6 +38,8 @@ pub(super) struct Retired {
 pub(super) struct Ident {
     pub triggers: Vec<Value>,
     pub retired: Option<Retired>,
+    /// Its summary, where its `ident.json` holds a well-formed one (483 plan D5).
+    pub summary: Option<String>,
 }
 
 pub(super) fn date_form(text: &str) -> bool {
@@ -96,12 +98,23 @@ pub(super) fn read(root: &Path, problems: &mut Vec<String>) -> BTreeMap<String, 
             checklist_file(&name, &v, &dir, problems);
             super::criteria::check(root, &name, &v, problems);
             let retired = retired(&name, &v, &known, problems);
+            let summary = super::summary::field(&name, &v, problems);
+            if let Some(s) = &summary {
+                super::summary::card(&name, &dir, s, problems);
+            }
             let triggers = v
                 .get("triggers")
                 .and_then(Value::as_array)
                 .cloned()
                 .unwrap_or_default();
-            (name, Ident { triggers, retired })
+            (
+                name,
+                Ident {
+                    triggers,
+                    retired,
+                    summary,
+                },
+            )
         })
         .collect()
 }

@@ -1203,6 +1203,10 @@ guards: ## [project] what is enforced, printed now and written nowhere: each fil
 process-owed: ## [project] every process ident owed a new measurement - a date or landings trigger due, a figure trigger's make target run and its figure past its line - and each citer of a retired ident; event triggers named, never due (479 T05, docs/process/process-idents.md)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --owed "$$(git rev-parse --show-toplevel)"
 
+process-cite: ## [project] every PROCESS: citation of one ident rewritten to carry its ident.json summary - a one-ident line's words replaced by the ident and its summary, a several-ident line split, the ident and its summary on a new line above and the rest left; a second run changes nothing; an ident with no summary exits 2 (483 T02, plan D6, docs/process/process-idents.md)   IDENT=<the ident>
+	@test -n "$(IDENT)" || { echo "usage: make process-cite IDENT=<the ident>" >&2; exit 2; }
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --cite "$(IDENT)" "$$(git rev-parse --show-toplevel)"
+
 self-assessment-check: ## [project] a filled self-assessment checklist checked for completeness, never judgment - an item with no verdict or a word outside MET, NOT MET, N/A, NEEDS-MEASUREMENT ("considered" among them), a MET with no evidence after its verdict, a NOT MET with no short or an N/A with no why fails it; an item naming no origin listed as a pruning candidate (479 T08, docs/process/process-idents.md)   FILE=<the filled self-assessment.md>
 	@test -n "$(FILE)" || { echo "usage: make self-assessment-check FILE=<the filled self-assessment.md>" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-self-assessment "$(FILE)"

@@ -9,7 +9,7 @@ use super::{ident, refused, run, GOOD};
 use crate::checks::tests::{put, repo};
 
 /// A new-layout ident: CLAUDE.md, ident.json, why.md and history.md.
-fn new_ident(root: &Path, name: &str) {
+pub(super) fn new_ident(root: &Path, name: &str) {
     put(
         root,
         &format!("{DIR}/{name}/CLAUDE.md"),

@@ -26,7 +26,9 @@ mod cite;
 pub mod criteria;
 mod ident;
 mod owed;
+mod rewrite;
 mod settings;
+mod summary;
 mod view;
 
 pub use owed::landed;
@@ -133,6 +135,7 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
             ));
         }
     }
+    summary::citations(&cited, &idents, &mut problems);
     ledger(root, &idents, &mut problems);
     let found = settings::read(root);
     settings::judge(root, &found, &mut problems);
@@ -196,15 +199,26 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     let mode = args
         .first()
         .map(String::as_str)
-        .filter(|a| ["--owed", "--prune", "--seed", "--view"].contains(a));
+        .filter(|a| ["--owed", "--prune", "--seed", "--view", "--cite"].contains(a));
     let owed_flag = mode == Some("--owed");
-    let rest = &args[usize::from(mode.is_some())..];
-    if rest.len() > 1 || rest.first().is_some_and(|a| a.starts_with("--")) {
+    let mut rest = &args[usize::from(mode.is_some())..];
+    let mut cited = None;
+    if mode == Some("--cite") {
+        cited = rest.first().filter(|a| !a.starts_with("--"));
+        rest = rest.get(1..).unwrap_or_default();
+    }
+    if rest.len() > 1
+        || rest.first().is_some_and(|a| a.starts_with("--"))
+        || (mode == Some("--cite") && cited.is_none())
+    {
         return Outcome::usage(
-            "usage: l7r-gate check process-idents [--owed | --prune | --seed | --view] [ROOT]\n",
+            "usage: l7r-gate check process-idents [--owed | --prune | --seed | --view | --cite IDENT] [ROOT]\n",
         );
     }
     let root = PathBuf::from(rest.first().map_or(".", String::as_str));
+    if let Some(name) = cited {
+        return rewrite::run(&root, name);
+    }
     if let Some(m @ ("--prune" | "--seed")) = mode {
         return match settings::write(&root, m == "--seed") {
             Ok(said) => Outcome::out(format!("check-process-idents: {said}\n")),
