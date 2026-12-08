@@ -167,25 +167,38 @@ pub fn inside(key: &str, message: &str) -> Vec<(String, String, String)> {
         .collect()
 }
 
-/// The feature a bare id `task` of `h`'s `Built here:` lines is read under: the hand-in's own, but in a FIX-UP whose `done` line
-/// spans features (`spans`, its features by commit: lane-283's r342 named 477's tasks and 481:T05) the one of them whose open
-/// box (`open`) has that id, none where two or none do. WHY (review f373 of lane-300): read under the leading feature alone, a
-/// fix-up's bare `T05` built for 481 left 481's box unread and made 477's T05, unbuilt, owed a tick the lane makes with no gate.
+/// The features of a FIX-UP's `done` line where it spans more than one (`spans`, its features by commit: lane-283's r342 named
+/// 477's tasks and 481:T05); none for any other line.
+fn spanned<'a>(
+    h: &HandIn,
+    spans: &'a BTreeMap<String, BTreeSet<String>>,
+) -> Option<&'a BTreeSet<String>> {
+    spans
+        .get(&h.commit)
+        .filter(|s| h.repair_of.is_some() && h.tasks.is_empty() && s.len() > 1)
+}
+
+// GUARD_EDIT_OK: feature 477 T162 (review f374 of lane-300) - a spanning fix-up's bare id ambiguous where two features have it at all
+/// The feature a bare id `task` of `h`'s `Built here:` lines is read under: the hand-in's own, but in a fix-up spanning features
+/// ([`spanned`]) the one of them that has that id at all - an open box (`open`) or any box, ticked too (`known`) - none where two or
+/// none do. WHY (review f373 of lane-300): read under the leading feature alone, a fix-up's bare `T05` built for 481 left 481's box
+/// unread and made 477's T05, unbuilt, owed a tick the lane makes with no gate. AT ALL, NOT OPEN (477 T162, review f374): read by open
+/// boxes alone, the answer moved as boxes were ticked - a bare `T40` built for 481, ambiguous while both T40s were open, became 477's
+/// once 481's was ticked by hand, and 477's unbuilt T40 was owed its tick.
 fn bare_key(
     h: &HandIn,
     task: &str,
     spans: &BTreeMap<String, BTreeSet<String>>,
     open: &BTreeMap<String, Vec<String>>,
+    known: &BTreeMap<String, BTreeSet<String>>,
 ) -> Option<String> {
-    let span = spans
-        .get(&h.commit)
-        .filter(|s| h.repair_of.is_some() && h.tasks.is_empty() && s.len() > 1);
-    let Some(span) = span else {
+    let Some(span) = spanned(h, spans) else {
         return Some(h.feature.clone());
     };
     let mut has = span.iter().filter(|k| {
         open.get(*k)
             .is_some_and(|ids| ids.iter().any(|i| i == task))
+            || known.get(*k).is_some_and(|ids| ids.contains(task))
     });
     match (has.next(), has.next()) {
         (Some(k), None) => Some(k.clone()),
@@ -196,7 +209,7 @@ fn bare_key(
 /// THE RULE, pure: of `hand_ins` in the log's order, each task's last ([`inside`] reading `messages` by commit), owed where its box
 /// is among `open` (each key's open ids, in `tasks.md`'s order), `at` places its commit ([`At`]) and its message completes it
 /// ([`super::completes::ticked`], 477 T27) - in `open`'s order. A bare id of a fix-up spanning features (`spans`) is read by
-/// [`bare_key`].
+/// [`bare_key`], over `known`, each feature's every id, open or ticked.
 #[must_use]
 pub fn owed(
     hand_ins: &[HandIn],
@@ -204,6 +217,7 @@ pub fn owed(
     messages: &BTreeMap<String, String>,
     at: &BTreeMap<String, At>,
     spans: &BTreeMap<String, BTreeSet<String>>,
+    known: &BTreeMap<String, BTreeSet<String>>,
 ) -> Vec<Owed> {
     // each (key, task)'s last hand-in: its commit, and where another built it (`Owed::inside`)
     let mut last: BTreeMap<(String, String), (String, Inside)> = BTreeMap::new();
@@ -221,7 +235,7 @@ pub fn owed(
         };
         for (f, t) in built_here(text) {
             let form = format!("Built here: {}", written(f.as_deref(), &t));
-            let Some(k) = f.or_else(|| bare_key(h, &t, spans, open)) else {
+            let Some(k) = f.or_else(|| bare_key(h, &t, spans, open, known)) else {
                 continue;
             };
             if !owned.contains(&(k.clone(), t.clone())) {
@@ -332,13 +346,64 @@ pub(super) fn read_from(
     // an EJECTED hand-in is on no branch (review f25 of lane-21): an eject by revert leaves the commit in the ancestry, reverted
     // GUARD_EDIT_OK: feature 470 T56 - a moot answers its repair's eject: the mooted hand-in on staging is owed its landing
     let lane = unmooted(lane, pool);
+    // GUARD_EDIT_OK: feature 477 T162 (review f374 of lane-300) - every id of a spanning fix-up's features, open or ticked
+    let known = known(clone, &ours, &messages, &spans, &open);
     owed(
         &ours,
         &open,
         &messages,
         &placed(clone, &messages, &lane),
         &spans,
+        &known,
     )
+}
+
+/// EVERY ID, OPEN OR TICKED, of the features a spanning fix-up's bare `Built here:` id is read among ([`bare_key`], 477 T162): each
+/// task line's id in their tasks.md and tasks-done.md as [`MAIN`] and [`STAGING`] hold them (`crate::speckit::tasks::TextsAt`, both
+/// read: an id on either makes the reading safer, never riskier - ambiguous owes nothing). Read only for a fix-up whose bare id
+/// some one of its features has OPEN, the one case it can make a task owed: r229's 5405ca032a (bare `T115`, ticked in all its
+/// three features) asks nothing, so a ranking pays no git call for it.
+fn known(
+    clone: &Path,
+    ours: &[HandIn],
+    messages: &BTreeMap<String, String>,
+    spans: &BTreeMap<String, BTreeSet<String>>,
+    open: &BTreeMap<String, Vec<String>>,
+) -> BTreeMap<String, BTreeSet<String>> {
+    let is_open = |k: &str, t: &str| open.get(k).is_some_and(|ids| ids.iter().any(|i| i == t));
+    let mut asked: BTreeSet<&str> = BTreeSet::new();
+    for h in ours {
+        let Some(span) = spanned(h, spans) else {
+            continue;
+        };
+        let text = messages.get(&h.commit).map_or("", String::as_str);
+        let bare = built_here(text).into_iter().filter(|(f, _)| f.is_none());
+        if bare
+            .into_iter()
+            .any(|(_, t)| span.iter().any(|k| is_open(k, &t)))
+        {
+            asked.extend(span.iter().map(String::as_str));
+        }
+    }
+    let mut out: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    if asked.is_empty() {
+        return out;
+    }
+    let keys: Vec<&str> = asked.into_iter().collect();
+    for rev in [MAIN, STAGING] {
+        let mut texts = crate::speckit::tasks::TextsAt::new(clone, rev);
+        texts.prefetch(&keys);
+        for k in &keys {
+            let ids = texts
+                .get(k)
+                .lines()
+                .filter_map(crate::speckit::tasks::line_id);
+            out.entry((*k).to_owned())
+                .or_default()
+                .extend(ids.map(str::to_owned));
+        }
+    }
+    out
 }
 
 /// EACH `done` LINE'S FEATURES by its commit (review f373 of lane-300): its own and each of its tasks' and its `also` list's
