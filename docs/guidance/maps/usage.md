@@ -85,7 +85,7 @@ Three further labeling rules (GM, 2026-07):
 
 ## Rendering
 
-The renderer is **resvg** (its setup and why there is no fallback: [`docs/guidance/process/container.md`](../process/container.md)).
+The renderer is **resvg** (its setup and why there is no fallback: [`docs/process/container.md`](../../process/container.md)).
 
 - **Mode B** renders itself: `s.finish()` writes the SVG, the PNG at 2600 px and `<map>.html` - the interactive page (feature 134), where hovering a feature lights every feature of its kind and clicking it opens what it is, why it stands there and its sources ([`l7r/diagram/interactive/`](../../../l7r/diagram/interactive/CLAUDE.md)). Regenerate a map with `make map MAP=pool/<tier>/<map>`; never call `resvg` by hand for one.
 - **Mode A**: each sheet's gen renders its picture and page with the captions placed by the one placer; `make sheet-render SHEET=<svg> OUT=<png>` renders one to look at. 2400 px wide or more keeps the smallest labels (latrines, well annotations) legible.

@@ -65,3 +65,14 @@ outside the history files was changed in the same commit (relative links recompu
 
 `docs/migration-plan.md` (DOUBTFUL in the table, 484 T14) was decided by its evidence: its status table brought up to date from the
 Rust driver and the file moved with the drawing guidance (the table's row says why).
+
+T28 (the GM, 2026-12-08: "I don't like having a docs/process folder and then a docs/guidance/process folder as separate things")
+folded the process guidance into the one process folder, flat beside `process-decisions.md` and `process-idents.md`; no name
+collided with an ident folder or a file already there (`check process-idents` reads only directories of an ident's form, so
+`guards/` beside `audits/` is skipped as before). Every reference outside the history files was changed in the same commit
+(relative links recomputed from each file's new place).
+
+| was | is now |
+|---|---|
+| `docs/guidance/process/` approach-checklist, container, diff-run, efficiency-tooling, iteration-loop, measurement, performance-checklist, reviews, spec-kit-and-reviews, switches, work-budget-rubric, worktrees (`.md`) | `docs/process/` |
+| `docs/guidance/process/guards/` | `docs/process/guards/` |

@@ -152,7 +152,7 @@ pub fn render_inline(found: &[Found], count: bool) -> String {
             None => per.push((f.clone(), 1)),
         }
     }
-    let mut lines = vec![format!("tunables --inline: {} number(s) in {} file(s) no claim states - ours by default, a knob (docs/guidance/process/approach-checklist.md A3)", found.len(), per.len())];
+    let mut lines = vec![format!("tunables --inline: {} number(s) in {} file(s) no claim states - ours by default, a knob (docs/process/approach-checklist.md A3)", found.len(), per.len())];
     if count {
         per.sort_by(|a, b| b.1.cmp(&a.1));
         lines.extend(per.iter().map(|(f, n)| format!("  {n:>5}  {f}")));
@@ -179,7 +179,7 @@ pub fn render(found: &[(String, String, String)], count: bool) -> String {
             .collect();
         format!("tunables: {}", parts.join(", "))
     };
-    let mut lines = vec![format!("{head} - values no source states: a goal and a knob, never a target to defend (docs/guidance/process/approach-checklist.md A3)")];
+    let mut lines = vec![format!("{head} - values no source states: a goal and a knob, never a target to defend (docs/process/approach-checklist.md A3)")];
     if !count {
         lines.extend(
             found

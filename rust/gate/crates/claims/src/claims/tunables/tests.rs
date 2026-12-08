@@ -53,7 +53,7 @@ fn the_list_and_the_inline_audit() {
     );
     assert_eq!(tunables(&cur, "", false).len(), 4);
     assert!(tunables(&cur, "nothing/", true).is_empty());
-    assert_eq!(render(&[], false), "tunables: none - values no source states: a goal and a knob, never a target to defend (docs/guidance/process/approach-checklist.md A3)");
+    assert_eq!(render(&[], false), "tunables: none - values no source states: a goal and a knob, never a target to defend (docs/process/approach-checklist.md A3)");
     let text = render(&found, false);
     assert!(text.starts_with("tunables: GUESS 1, CONVENTION 1 - ") && text.contains("\n  GUESS        rust/phases/src/lib.rs::Thing.m#method guess - wider than the page, 40 ft"), "{text}");
     assert_eq!(render(&found, true).lines().count(), 1);

@@ -12,7 +12,7 @@
 
 **Input**: `request.md` (the GM's words, verbatim).
 
-<!-- THE TRIAL FORM (feature 438; docs/guidance/process/spec-kit-and-reviews.md, "The trial form"). A question a measurement answers, asked
+<!-- THE TRIAL FORM (feature 438; docs/process/spec-kit-and-reviews.md, "The trial form"). A question a measurement answers, asked
 before any decision to build. Measure first; this brief is reviewed ONCE, by spec-fidelity, when the evidence below is fixed
 and the status turns Done - pushes before that go through without a verdict. While it runs it lands no engine code: a spike is
 committed, measured and reverted, so its pushes change no engine code on net; a push that does change l7r/ owes the verdict. A

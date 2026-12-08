@@ -2,7 +2,7 @@
 //!
 //! `l7r-gate trial-start <slug>` - `make trial SLUG=<slug>` (feature 438): a feature number claimed (in process, [`crate::claim`], the
 //! same lock and numbering as `make claim`, where the Python ran `claim-feature.py`) and its trial brief written. A trial is a question a
-//! measurement answers, asked before any decision to build (docs/guidance/process/spec-kit-and-reviews.md, "The trial form"): its `spec.md` is the brief
+//! measurement answers, asked before any decision to build (docs/process/spec-kit-and-reviews.md, "The trial form"): its `spec.md` is the brief
 //! `.specify/templates/trial-template.md` gives (`**Form**: trial`), measured first, reviewed once when the evidence is fixed and the
 //! status turns Done. WHY (feature 437): the array geometry trial's spec took three review rounds and a round-arbiter ruling - about 12
 //! minutes of reviewer time - because it was reviewed while its evidence changed beside it.

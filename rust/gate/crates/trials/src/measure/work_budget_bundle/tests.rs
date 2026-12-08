@@ -88,7 +88,7 @@ pub(super) fn tree(root: &Path) {
         ("rust/phases/src/sink/brook.rs", "fn brook() {}\n"),
         ("rust/phases/src/field/mod.rs", "    fn stage_field() {}\n"),
         ("rust/target/debug/gen.rs", "fn stage_target() {}\nfn fill_out() {}\n"),
-        ("docs/guidance/process/work-budget-rubric.md", "# rubric\r\nS1-S11\n"),
+        ("docs/process/work-budget-rubric.md", "# rubric\r\nS1-S11\n"),
         ("docs/settings/work-budget.json", "{\"program\": {}, \"stages\": {\"hem\": {\"status\": \"budgeted\", \"per_thing\": 1.5, \"note\": \"caf\u{e9}\"}, \"grid\": {}}}"),
         ("docs/records/work-budget/20261101T000000Z-a.json", "{}"),
         ("docs/records/work-budget/20261102T000000Z-b.json", RUN),
@@ -471,7 +471,7 @@ fn a_derivation_short_of_its_form_is_refused() {
         .code,
         1
     );
-    std::fs::remove_file(d.join("docs/guidance/process/work-budget-rubric.md")).unwrap();
+    std::fs::remove_file(d.join("docs/process/work-budget-rubric.md")).unwrap();
     // no rubric to copy is Python's FileNotFoundError
     assert_eq!(budget(&d, BASE).code, 1,);
 }
@@ -790,11 +790,11 @@ fn an_audit_fails_on_a_source_that_is_no_utf8_or_a_budget_or_rubric_it_cannot_re
     assert_eq!(run(&d, &["audit", "top"]).code, 1,);
     std::fs::remove_file(d.join("l7r/diagram/hamletgen/z.py")).unwrap();
     assert_eq!(run(&d, &["audit", "hem", "--budget", "nope.json"]).code, 1);
-    std::fs::remove_file(d.join("docs/guidance/process/work-budget-rubric.md")).unwrap();
+    std::fs::remove_file(d.join("docs/process/work-budget-rubric.md")).unwrap();
     assert_eq!(run(&d, &["audit", "hem"]).code, 1);
     std::fs::remove_dir_all(d.join("rust")).unwrap();
     std::fs::remove_dir_all(d.join("l7r/diagram/settlement")).unwrap();
-    put(&d, "docs/guidance/process/work-budget-rubric.md", b"r");
+    put(&d, "docs/process/work-budget-rubric.md", b"r");
     rekey(&d);
     assert_eq!(run(&d, &["audit", "top"]).code, 0);
 }

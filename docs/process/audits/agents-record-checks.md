@@ -32,6 +32,6 @@ covers: standing orders of .claude/agents/source-applicability.md: the bundle re
 covers: standing orders of .claude/agents/source-filter.md: every file the MANIFEST names read whole, in order; four threshold tests a page; verdicts.jsonl written with a line for every id; a one-line reply; no web fetch
 ---
 
-474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Their occasions are docs/guidance/process/reviews.md's and make record-owed's; each reads a bundle (check-bundle guard). Their standing orders are their files' own. While the research switch is deferred, few run.
+474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Their occasions are docs/process/reviews.md's and make record-owed's; each reads a bundle (check-bundle guard). Their standing orders are their files' own. While the research switch is deferred, few run.
 
 474 T24 read each file above whole on 2026-12-02 (T04 had written this entry from the descriptions and the ledger's rows): the `standing orders` covers lines are each file's steps that cost a dispatch time or tokens, condensed; the orders several agents share are audited together in `agent-standing-orders.md`.

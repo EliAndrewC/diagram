@@ -237,7 +237,7 @@ a fraction of a second against effectively forever.
 
 The GM: "timings are not a gate, but improving timings is the goal of any performance improvement ticket". Feature 417's speed lane cut a 40-household roll's calls 38-44% and its time 0-6% (an alternating best-of-3
 A/B, measured 2026-10-27): much of it inlined helpers and wrote builtins out, which lowers the count and not the time. Plan
-every speed change with `docs/guidance/process/performance-checklist.md`; read `make perf-ab` as evidence.
+every speed change with `docs/process/performance-checklist.md`; read `make perf-ab` as evidence.
 
 ## The call counts are watched; the timing bands are information only (feature 427 T03, 2026-10-26)
 

@@ -20,7 +20,7 @@ const OPERATIVE: [&str; 9] = [
     "CLAUDE.md",
     ".specify/memory/constitution.md",
     ".specify/templates/plan-template.md",
-    "docs/guidance/process/efficiency-tooling.md",
+    "docs/process/efficiency-tooling.md",
     "l7r/diagram/CLAUDE.md",
     "docs/guidance/maps/usage.md",
     "tests/CLAUDE.md",

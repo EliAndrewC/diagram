@@ -50,7 +50,7 @@ fn each_class_is_named() {
         ("docs/process/reviewer-notes.md", "other"),
         ("docs/process/coverage.jsonl", "record-log"),
         ("docs/process/X/log.jsonl", "record-log"),
-        ("docs/guidance/process/guards/CLAUDE.md", "registry"),
+        ("docs/process/guards/CLAUDE.md", "registry"),
         ("rust/guard/guide/03-guards.md", "registry"),
         ("rust/gate/CLAUDE.md", "registry"),
         ("rust/gate/crates/land/Cargo.toml", "registry"),
