@@ -29,8 +29,10 @@
 //!
 //! STOPS AS BEFORE (the algorithmically easier route: what clears them is not known to move `develop`): a row naming no file (a
 //! lock, an owed round, a row its cut left pathless, as lane-63's), an `origin` batch, a bisection's prefix - the stop line naming
-//! whatever files the rows do name.
+//! whatever files the rows do name, and each other row of the refusal that names a change of the batch, with that change ([`beside`],
+//! 477 T153: lane-292's stop line named its record row alone, and the push-checks row placed on 454 T17 was read as placed nowhere).
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::record::units::AT_DEVELOP;
@@ -132,6 +134,69 @@ fn of_batch(lines: &[Value], id: &str) -> Vec<String> {
         .collect()
 }
 
+/// Batch `id`'s changes alone (its `batch` line's `changes`, no review-only commit): what a row beside the stop may name (477 T153).
+fn of_batch_changes(lines: &[Value], id: &str) -> Vec<String> {
+    lines
+        .iter()
+        .find(|x| x["event"] == "batch" && x["batch"] == id)
+        .and_then(|first| first["changes"].as_array())
+        .into_iter()
+        .flatten()
+        .filter_map(|s| s.as_str().map(str::to_owned))
+        .collect()
+}
+
+/// THE ROWS BESIDE A STOP (477 T153): each first-pass row of `reds` not among the stopping `rows` that names a file of a change of
+/// `changes` (`attribute::Red::row_naming`, read by the change's files alone), as ` - beside it, <row> names the batch's <sha>
+/// (<its subject's head>), routed to it once the row(s) naming no change clear`; empty where none does. WHY: lane-292 (2026-12-07)
+/// stopped on the record gate's pathless row while its push-checks row named 454 T17's `client.rs:25` and was placed on it, yet the
+/// stop line named the stopping row alone, and the session read T17's row as placed nowhere (the round arbiter's
+/// `ask:lane-292-record-gate`, the batch ended by hand).
+fn beside(tree: &Path, reds: &[attribute::Red], rows: &[String], changes: &[String]) -> String {
+    let each: Vec<(String, attribute::Change)> = changes
+        .iter()
+        .map(|sha| {
+            let args = [
+                "diff-tree",
+                "--no-commit-id",
+                "--name-only",
+                "-r",
+                sha.as_str(),
+            ];
+            let files = git(tree, &args).1.lines().map(str::to_owned).collect();
+            let change = attribute::Change {
+                files,
+                tasks: Vec::new(),
+            };
+            (sha.clone(), change)
+        })
+        .collect();
+    let mut said = String::new();
+    for r in reds
+        .iter()
+        .filter(|r| r.is_row() && !rows.contains(&r.unit))
+    {
+        let named: Vec<String> = each
+            .iter()
+            .filter(|(_, c)| r.row_naming(c))
+            .map(|(sha, _)| {
+                let subject = git(tree, &["log", "-1", "--format=%s", sha.as_str()]).1;
+                let head = subject.split_once(':').map_or(subject.as_str(), |(h, _)| h);
+                format!("{} ({})", short(sha), head.trim())
+            })
+            .collect();
+        if !named.is_empty() {
+            let _ = write!(
+                said,
+                " - beside it, {} names the batch's {}, routed to it once the row(s) naming no change clear",
+                r.unit,
+                named.join(", ")
+            );
+        }
+    }
+    said
+}
+
 /// The snapshot batch `id` froze (its `batch` line's), where it is a snapshot batch.
 fn frozen(lines: &[Value], id: &str) -> Option<String> {
     let first = lines
@@ -182,10 +247,11 @@ pub(super) fn read(
         } else {
             format!(" - {owners}")
         };
+        let beside = beside(tree, &reds, rows, &of_batch_changes(&lines, id));
         return stopped(
             l,
             id,
-            format!("lane: batch {id}: make land's first pass refused at attempt {n}, a row naming no change of the batch ({}){named} - the runner stopped, the batch open, nothing ejected: {at}", rows.join("; ")),
+            format!("lane: batch {id}: make land's first pass refused at attempt {n}, a row naming no change of the batch ({}){named}{beside} - the runner stopped, the batch open, nothing ejected: {at}", rows.join("; ")),
         );
     };
     // the batch before it ended on the same files: said already

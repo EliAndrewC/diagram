@@ -252,3 +252,36 @@ fn a_record_row_answered_at_develop_beside_another_row_keeps_the_session_s_stop(
         "{owed}"
     );
 }
+
+/// Lane-292's refusal (477 T153; `l7r-lane/attempts/lane-292-1.log`, 2026-12-07): the record gate's row, naming no change and no
+/// file, stops the runner; the push's process-idents row beside it names a file of a change (454 T17's `client.rs:25`), which
+/// attribution places - the stop line names that change, which the session read as placed nowhere.
+#[test]
+fn a_stop_on_a_pathless_row_names_the_change_a_row_beside_it_names() {
+    let w = world("lane-unowned-beside");
+    w.staged();
+    let text = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
+  entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 4 unit(s) owed | translation-check:0018#wuhurec-wanchun-5  - a translated quotation is new or changed | (+13 more line(s)) | RECORD_CHECKS_OK=\"<why>\" every unit.
+  push-checks: sync-with-main: a process ident's directory is incomplete (above) - it said: check-process-idents: a.txt:25: the setting WHOLE cites no process decision | (+1 more line(s)) | check-process-idents: 2 problem(s)
+";
+    w.filing(PART, text);
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    let stop = step(&l).unwrap_err();
+    assert!(
+        stop.contains("a row naming no change of the batch (first-pass entry-gate.sh"),
+        "{stop}"
+    );
+    assert!(
+        stop.contains(" - beside it, first-pass push-checks: sync-with-main: a process ident's"),
+        "{stop}"
+    );
+    assert!(
+        stop.contains(&format!(
+            " names the batch's {} (461 T01), routed to it once the row(s) naming no change clear - the runner stopped",
+            &one[..10]
+        )),
+        "{stop}"
+    );
+    assert!(w.lane().iter().all(|x| x["event"] != "eject"));
+}
