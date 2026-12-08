@@ -70,3 +70,40 @@ fn at_staged_a_box_staging_holds_and_the_clone_lacks_is_queued() {
         before
     );
 }
+
+/// RED FIRST (477 T164): T163 read the boxes from `staging` but found the feature's directory in the clone's `specs/` alone, so a
+/// feature filed onto `staging` whose `specs/<feature>-*` the coordinator's tree (synced from main) lacked was refused "no
+/// specs/<key>-* directory" by `make queue-add` and `make queue F=`. At `staged` the directory `staging` holds is the queue's.
+#[test]
+fn at_staged_a_feature_directory_staging_alone_holds_is_queued_and_listed() {
+    let (_dir, root) = layout_world("queue-add-staged-dir");
+    put(
+        &root,
+        "specs/9002-y/tasks.md",
+        "# Tasks\n\n- [ ] T01 the first\n",
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "9002 filed onto staging"]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
+    assert!(!root.join("specs/9002-y").exists());
+    // not staged: the clone's specs/ alone, as before
+    let said = ask("queue-add", &["T01", "9002", "fix"], &root);
+    assert!(said.stderr.contains("no specs/9002-* directory in "));
+    put(
+        &root,
+        "dev/switches.json",
+        r#"{"hand-in-base": {"state": "staged", "why": "a test"}}"#,
+    );
+    let said = ask("queue-add", &["T01", "9002", "fix"], &root);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said
+        .stdout
+        .starts_with("queue-add: specs/9002-y/queue.txt line "));
+    let listed = ask("queue", &["9002"], &root);
+    assert!(listed.stdout.contains("specs/9002-y/queue.txt"));
+    assert!(!listed.stderr.contains("directory"), "{}", listed.stderr);
+    // a key neither holds is refused still
+    let said = ask("queue-add", &["T01", "9003", "fix"], &root);
+    assert!(said.stderr.contains("no specs/9003-* directory in "));
+}

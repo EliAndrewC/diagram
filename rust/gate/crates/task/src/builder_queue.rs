@@ -67,9 +67,39 @@ fn dirs(p: &Pool, feature: &str) -> Result<Vec<PathBuf>, String> {
         }
         return Ok(all);
     }
-    let dir = feature_dir(&p.clone, &key);
+    let dir = dir_of(p, &key);
     dir.map(|d| vec![d])
         .ok_or_else(|| format!("no specs/{key}-* directory in {}", p.clone.display()))
+}
+
+/// Feature `key`'s directory as the queue's commands find it: the clone's `specs/<key>-*`, else, at `hand-in-base` `staged`, the
+/// one `staging` holds, named under the clone though the clone lacks it (`make queue-add` makes it, its `queue.txt` the clone's).
+/// WHY (477 T164): T163 read the boxes from `staging` but the directory from the clone alone, so a feature filed onto `staging`
+/// was refused "no specs/<key>-* directory" by `make queue-add` and `make queue F=` until main held it.
+fn dir_of(p: &Pool, key: &str) -> Option<PathBuf> {
+    feature_dir(&p.clone, key).or_else(|| {
+        if l7r_shared::tiers::hand_in_base(&p.common) != Ok(builder_pool::Base::Staged) {
+            return None;
+        }
+        let listed = crate::git_out(
+            &p.clone,
+            &[
+                "ls-tree",
+                "-d",
+                "--name-only",
+                crate::builder_brief::STAGING,
+                "specs/",
+            ],
+        )
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+        .unwrap_or_default();
+        let prefix = format!("specs/{key}-");
+        // ls-tree lists in name order, as feature_dir's sorted read picks the first
+        let found = listed
+            .lines()
+            .find(|l| *l == format!("specs/{key}") || l.starts_with(&prefix));
+        found.map(|d| p.clone.join(d))
+    })
 }
 
 /// The boards of the queues `feature` names, each with its file's path under the clone, and a line for each file passed over. A
@@ -304,7 +334,7 @@ fn entry_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, line: usize, pa
 /// An unlisted task's pick (461 T178): offered by its `make builder-brief` as an entry is, with where its box stands and what its
 /// feature's queue passed over; no line names its files, so its overlap is unchecked.
 fn unlisted_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, pad: &str) -> Pick {
-    let at = feature_dir(&p.clone, &w.work.key).map_or_else(String::new, |d| {
+    let at = dir_of(p, &w.work.key).map_or_else(String::new, |d| {
         let tasks = d.join("tasks.md");
         let under = tasks
             .strip_prefix(&p.clone)
@@ -488,8 +518,7 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
     let own = r.boards.iter().find(|b| b.key == key);
     // 470 T17: a feature with no queue.txt is no error - the policy ranks its open work unlisted (470 T16), so step 1 is the
     // ranking's pick as make builder-next names it, and with none a plain line; never the missing file's OS error
-    let unqueued =
-        own.is_none() && feature_dir(&p.clone, &key).is_some_and(|d| !d.join("queue.txt").exists());
+    let unqueued = own.is_none() && dir_of(p, &key).is_some_and(|d| !d.join("queue.txt").exists());
     if unqueued && s.pick.is_none() {
         let _ = writeln!(
             out,
@@ -733,7 +762,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
             "F=<feature> (or SPECIFY_FEATURE) names the feature whose queue it is".to_owned(),
         );
     }
-    let Some(dir) = feature_dir(&p.clone, &key) else {
+    let Some(dir) = dir_of(p, &key) else {
         return no(format!(
             "no specs/{key}-* directory in {}",
             p.clone.display()
@@ -808,7 +837,8 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     if !flag.is_empty() {
         flag.insert_str(0, &format!("  written - the FLAG below is a notice, not a refusal: mend line {} in queue.txt as it says, never by a second make queue-add\n", entry.line));
     }
-    match std::fs::write(&path, &text) {
+    // a directory staging alone holds is made in the clone for its queue (477 T164); an existing one is left as it is
+    match std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(&path, &text)) {
         Ok(()) => reply(
             format!(
                 "queue-add: {at} line {}: {}\n{flag}",
