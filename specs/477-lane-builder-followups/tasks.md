@@ -24,7 +24,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T151 lane: T146's other half, left on the round arbiter's ruling ask:lane-292-record-gate (no tooling fix for one occurrence) - a first-pass row naming no change and no file (lane-292's record gate, runner/run/unowned.rs's stop) leaves the batch open and every later hand-in restarts the runner into the same refusal (lane-292 attempts 1-3, 22:49-23:02, /diagram/.git/l7r-lane/attempts/lane-292-{1,2,3}.log; then 13 min of lane-hold, lane-end, lane-release); keep such a batch waiting until record-owed answers the units its row named - ask the arbiter again with this measured cost first
       research: rendering
-- [ ] T163 make queue-add refuses a task whose box is on develop but not yet in the coordinator's tree (the tree syncs from main alone): 484 T10-T13, filed by 484 T01's hand-in and offered by builder-next from develop, could not be queued in series, so the coordinator held T11-T13 by make pool-hold instead - let queue-add read the box from develop as builder-next does
-      research: rendering
 - [ ] T164 make queue-add (and make queue F=) refuses a feature whose specs/<feature>-* directory is on staging but not yet in the coordinator's tree: builder_queue.rs's dirs and add read feature_dir over the clone's specs/ alone (builder_brief.rs feature_dir), so a new feature filed onto staging cannot be queued until main holds it - T163 read the boxes from staging but left the directory lookup
       research: rendering
