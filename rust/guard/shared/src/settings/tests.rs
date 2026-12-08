@@ -17,7 +17,7 @@ fn a_record_missing_from_a_tree_of_this_project_is_said_with_its_path_and_the_bu
         missing(root, rel).unwrap(),
         format!(
             "{} is missing, though every tree of this project tracks it: the tree's layout moved it past this build's ({}), or \
-             it was deleted (git -C {} checkout HEAD -- {rel}) - 477 T174",
+             it was deleted (git -C {} checkout HEAD -- {rel})",
             root.join(rel).display(),
             build.display(),
             root.display()

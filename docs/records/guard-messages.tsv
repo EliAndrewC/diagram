@@ -288,8 +288,8 @@ key	verdict	chars	guard	kind	by	over	head
 9c311cb22d92082c	BASELINE	1209	guard-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: <path> is a GUARD, not ordinary source. The guards are what
 9c6a42d4b1fe8377	BASELINE	260	make-only-hooks	notice	unreviewed - stood before 451 T170		`pythonN -m lNr.diagram.switches` was rewritten to `make switches`, the target that wraps
 9c78a84cd7f285cd	BASELINE	326	gate-hooks	notice	unreviewed - stood before 451 T170		`make quick` was dropped from this command and `make done` runs alone:
+9cb7882c87260b02	PASS	631	research-switch-hooks	refuse	aa34e3a9bf5da9b14		BLOCKED: a research-pass dispatch - the research switch's record is MISSING, so
 9d61332005309f35	PASS	899	agent-model-hooks	refuse	ac1df8d661090ad85		BLOCKED: this `general-purpose` agent names `fable`, which would not follow the session's
-9d8cb00f8319f881	PASS	642	research-switch-hooks	refuse	a4f92e5ef3943e730		BLOCKED: a research-pass dispatch - the research switch's record is MISSING, so
 9e21b927328774fa	PASS	514	pool-idle-hooks	block	a6a47367a408211d6		pool-idle: <path> is free. N TN has no queue line and is
 9e2e372849b9273e	PASS	629	context-cap-hooks	refuse	message-check aa08dbd20e04e5641		BLOCKED: this builder's context is N tokens, past the cap of N.
 9f75bd8c83aa6891	BASELINE	567	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): the process pattern [r]esvg --width matches this command's own text
@@ -381,6 +381,7 @@ c824f1ebecda3a4d	PASS	192	escalation-hooks	refuse	message-check a86aec18df8c571c
 c88131f36c3d5677	BASELINE	775	repo-safety-hooks	refuse	unreviewed - repo-safety's history-rewrite refusal: 0 shown a session - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		BLOCKED: a history rewrite (rebase, pull --rebase, merge --squash, or commit --amend).
 c916d77692a2f8db	BASELINE	1246	main-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: your shell is standing in <path>, inside <path> - the MIRROR
 c91b3477e0191643	BASELINE	276	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this make call sets Q twice, and make silently keeps only
+c91d8aba35f2a5b3	PASS	625	research-switch-hooks	refuse	aa34e3a9bf5da9b14		BLOCKED: make page-session - the research switch's record is MISSING, so whether
 ca123d50b02a6335	PASS	786	coordinator-hooks	refuse	ae6bfefc38dbad05c		BLOCKED: <path> - the coordinating session writes only a feature's tasks.md and
 cb89d15665249389	PASS	388	pool-idle-hooks	block	message-check ae2df0072802c83d4		pool-idle: batch N-N is open on the lane, and no make lane-wait
 cbfeaa3ae6de4122	PASS	882	context-cap-hooks	refuse	ab7bffa0599f317c4		BLOCKED: this builder's context is N tokens, past the cap of N:
@@ -468,7 +469,6 @@ f4c2a3758dadc27a	BASELINE	195	house-style-hooks	notice	unreviewed - house-style'
 f59bf215705c7eac	PASS	144	research-switch-hooks	refuse	a7d96724557e39ebb		BLOCKED: RESEARCH_OK with no reason given. Put one, two words or more,
 f602762c26146fe8	PASS	410	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): a KIND=measurement brief orders a source edit:
 f6d9c81916c57b42	BASELINE	319	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
-f6fe97144814d84a	PASS	636	research-switch-hooks	refuse	a4f92e5ef3943e730		BLOCKED: make page-session - the research switch's record is MISSING, so whether
 f740752ecdb4e423	PASS	180	pool-idle-hooks	notice	afdfca1453990fb1c (its BREVITY fix applied verbatim to 61efb6b862833f6e)		pool-idle: the coordinator handed over before this <path> Read <path> whole and
 f7dd68f8d293ee02	PASS	476	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an agent() call with no agentType is not measured to run
 f83b4e1d0043a89d	PASS	312	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): make record-checked (it writes a tracked record) while this tree's

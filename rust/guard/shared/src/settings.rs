@@ -29,7 +29,7 @@ pub fn missing(root: &Path, rel: &str) -> Option<String> {
     let build = std::env::current_exe().unwrap_or_default();
     Some(format!(
         "{} is missing, though every tree of this project tracks it: the tree's layout moved it past this build's ({}), or it was \
-         deleted (git -C {} checkout HEAD -- {rel}) - 477 T174",
+         deleted (git -C {} checkout HEAD -- {rel})",
         root.join(rel).display(),
         build.display(),
         root.display()
