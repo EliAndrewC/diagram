@@ -49,56 +49,8 @@ Each decision the spec leaves to the plan, with its why. Where the simpler route
 
 ## Task sections
 
-### T01 (spec US3, FR-009, SC-006: the tooling reads both layouts)
-
-- **Approach**: D2 in `rust/gate/crates/checks/src/checks/process_idents/ident.rs`; D3 in `rust/gate/crates/claims/src/claims/process/found.rs` and `bundles.rs`; D4 in the two agent contracts. Tests first, in new files: an old directory read as today, a new one read as new, a mix and a directory of neither refused naming both layouts; a new-layout fixture's fingerprint taken on its CLAUDE.md and why.md blocks in that order; both bundles copying them.
-
-### T01 Approach (checklist part A)
-
-1. **The goal, in the world.** The tree passes with any ident in either layout, so the pilot can land while 103 stay old.
-2. **The constraints.** US3 scenarios 1-4 and its named exception; FR-009; SC-006; D2-D4.
-3. **Where each comes from.** G: request.md, "The overnight plan, as the session answered the GM's request"; O: the spec's US3 search (`git grep -n 'decision\.md'`, 315d1803df).
-4. **Do they describe the world here?** The search rerun at this task's base; a new reader by name of decision.md is taken in too.
-5. **The order.** First; before T02 and T03.
-6. **The exits.** Green: the tests pass and, with every ident old, `make claims-owed KIND=process` and `check process-idents .` answer as the baseline did. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none
-8. **The budget.** One landing.
-9. **Done, measured.** `make done` green; the baseline's two outputs, before and after, the same.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** nothing: new behavior, not a defect.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-### T02 (spec US2, FR-006 to FR-008, SC-004: the summary on every citation)
-
-- **Approach**: D5 in `rust/gate/crates/claims/src/claims/process/cite.rs` and a new `process_idents/summary.rs`; D6's `--cite` mode and `make process-cite IDENT=<IDENT>`. The root `Makefile` is HELD: `make guard-edit FILE=Makefile WHY="483 T02: make process-cite"` first. Tests first, in new files, over a test summary: each SC-004 refusal and pass; the rewrite of a one-ident line, a several-ident line (two lines, the first with the summary) and an HTML and a `#` citation; a second run changing nothing.
-
-### T02 Approach (checklist part A)
-
-1. **The goal, in the world.** A builder reading a citation sees the rule's line beside it, and the check keeps that line true to ident.json.
-2. **The constraints.** US2 scenarios 1-5 and its named exception; FR-006 to FR-008; SC-004; D5, D6.
-3. **Where each comes from.** G: request.md, "483#0 / 483#2, answered" and "The citation summary"; O: the spec's count of several-ident citations (US2 scenario 4).
-4. **Do they describe the world here?** No ident has a summary at this task's base, so the tree passes unchanged (US2 scenario 2).
-5. **The order.** After T01; before T03.
-6. **The exits.** Green: the tests pass and `check process-idents .` passes the tree as the baseline did. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none
-8. **The budget.** One landing.
-9. **Done, measured.** `make done` green; `make process-cite IDENT=<an ident with no summary>` exits 2 naming the field.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** nothing: new behavior, not a defect.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T01 to T01 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
+<!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 ### T03 (spec US1, FR-001 to FR-005, SC-001 to SC-003, SC-005, SC-006's pilot runs: the pilot ident restyled)
 
 - **Approach**: D7, in its order, in `docs/process/COORDINATOR_ONLY_ORCHESTRATES/` and `specs/483-process-ident-format/pilot.md`; `docs/gm-rulings.md` only for a quote held by neither it nor a request.md. `make process-cite IDENT=COORDINATOR_ONLY_ORCHESTRATES` edits `rust/guard/src/guards/coordinator_hooks.rs`, HELD: `make guard-edit FILE=rust/guard/src/guards/coordinator_hooks.rs WHY="483 T03: the pilot's citation carries its summary"` first. No other ident's directory changes (FR-001).
@@ -124,27 +76,4 @@ Each decision the spec leaves to the plan, with its why. Where the simpler route
 
 **Decided by a measurement?** no
 
-### T04 (spec US4, FR-010, SC-007: 482's proposal, written not built)
-
-- **Approach**: D8: `specs/483-process-ident-format/coverage-sources-proposal.md`, its three headings US4 scenario 1's three questions, each answered with the evidence it rests on (the file's sections and the code that writes or reads each, by `git grep`, dated). No file outside 483's folder changes.
-
-### T04 Approach (checklist part A)
-
-1. **The goal, in the world.** The GM reads, beside the pilot, a short answer to 482's three questions and decides.
-2. **The constraints.** US4 scenarios 1-2; FR-010; SC-007; D8.
-3. **Where each comes from.** G: `specs/482-coverage-sources-format/request.md`, "His concerns (2026-12-07)", and 483's "482 folded in"; O: the file and its readers at this task's base.
-4. **Do they describe the world here?** The file's size and sections measured at this task's base (`wc -c`, `grep -n '^#'`), set beside US4's figures of 0a223fff90.
-5. **The order.** Any time; handed over with T03.
-6. **The exits.** Green: item 9. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none
-8. **The budget.** One landing.
-9. **Done, measured.** Each of the three questions answered by name under its heading; `git diff --stat` naming only 483's folder; `make done` green.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** nothing: a proposal, not a defect.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
+<!-- plan-archive: T04 to T04 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
