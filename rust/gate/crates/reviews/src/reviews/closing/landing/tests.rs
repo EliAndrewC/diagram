@@ -9,7 +9,7 @@ use super::super::super::tests::{dir, put};
 use super::super::open_fixes;
 use super::{
     add, built_on, fix_hold_landing, forget, kept, of, pending, refiled, released, settle_landing,
-    waiting, Ticked, PENDING,
+    settle_ticked, waiting, Ticked, PENDING,
 };
 
 /// `t` of 200-a, as a landing of it ticks them.
@@ -363,4 +363,65 @@ fn a_fix_pending_on_a_task_the_landing_lacks_is_named_with_that_task_and_nothing
     let held = |_: &Path, c: &str| c == "f90e39e56b0123";
     assert_eq!(fix_hold_landing(&a, &root, &with, &held), "");
     assert!(waiting(&a, &root, &with, &held).is_empty());
+}
+
+/// RED FIRST (477 T204; ask:ticks-blocked-pending-fix): after 477 T198 no lane landing ticks, and 477 T187 was ticked by hand -
+/// its box [x] in this tree's tasks-done.md alone, its commit held by no tier this tree asks. A fix pending on a task ticked HERE is
+/// carried by any landing (no hold, its row in the landing's tick commit, as the promotion's tick writes it) and settled by a hand
+/// tick's [`settle_ticked`]; one pending on a task still open (477 T175) holds until that box ticks, then settles the same way; an
+/// entry whose fix its home already settled is forgotten with no row.
+#[test]
+fn a_fix_pending_on_a_task_ticked_here_is_carried_and_settled_where_its_tick_is_recorded() {
+    let root = clone("landing-ticked");
+    let a = root.join("specs/200-a");
+    let on = |trigger: &str, task: &str| {
+        let mut e = entry(trigger, task, "200-a");
+        e["feature"] = json!("477-z");
+        e["commit"] = json!("f90e39e56b0123");
+        e
+    };
+    add(&root, on("t1", "T187")).unwrap();
+    add(&root, on("t2", "T175")).unwrap();
+    add(&root, on("t0", "T57")).unwrap();
+    put(&root, "specs/477-z/tasks.md", "- [ ] T175 the chain\n");
+    put(
+        &root,
+        "specs/477-z/tasks-done.md",
+        "- [x] T57 old\n- [x] T187 the box\n",
+    );
+    let hold = fix_hold_landing(&a, &root, &mine(&["T33"]), &none);
+    let t2_alone = !hold.contains("t1:") && hold.contains("    t2: two\n");
+    assert!(t2_alone, "{hold}");
+    let s = settle_landing(&root, &a, &mine(&["T33"]), "now", &none).unwrap();
+    assert_eq!(s.triggers, ["t1", "t0"]);
+    assert_eq!(s.rows, [("t1".to_owned(), "T187".to_owned())]);
+    s.undo().unwrap();
+    // a hand tick settles t1 and forgets the stale t0 with no row; t2 stays pending on its open box
+    let said = settle_ticked(&root, "now").unwrap();
+    assert_eq!(said, "arbiter-fix: t1 settled - 477-z T187 is ticked here (its done row written to specs/200-a/arbiter.jsonl)\narbiter-fix: t0 settled - 477-z T57 is ticked here (its home already held it settled)\n");
+    let last: Value = serde_json::from_str(log(&root).lines().last().unwrap()).unwrap();
+    assert_eq!(last["note"], json!("t1 built (ticked with 477-z T187)"));
+    let left: Vec<Value> = pending(&root);
+    assert_eq!(left.len(), 1);
+    assert_eq!(left[0]["trigger"], json!("t2"));
+    assert_eq!(settle_ticked(&root, "now").unwrap(), "");
+    // T175 ticks: settled the same way, and nothing is left pending
+    put(&root, "specs/477-z/tasks.md", "- [x] T175 the chain\n");
+    assert!(settle_ticked(&root, "now")
+        .unwrap()
+        .starts_with("arbiter-fix: t2 settled"));
+    assert!(pending(&root).is_empty() && open_fixes(&a).is_empty());
+    // a log that cannot be written leaves the entry pending
+    add(&root, on("t3", "T175")).unwrap();
+    put(
+        &root,
+        "specs/200-a/arbiter.jsonl",
+        &json!({"trigger": "t3", "fix": "open", "tooling_fix": "three"}).to_string(),
+    );
+    let log_path = root.join("specs/200-a/arbiter.jsonl");
+    let mut perms = std::fs::metadata(&log_path).unwrap().permissions();
+    perms.set_readonly(true);
+    std::fs::set_permissions(&log_path, perms).unwrap();
+    assert!(settle_ticked(&root, "now").is_err());
+    assert_eq!(pending(&root).len(), 1);
 }

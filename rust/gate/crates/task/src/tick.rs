@@ -332,6 +332,8 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     if let Some(why) = (!landing).then(|| refusal::on_main(root)).flatten() {
         return reply(out, format!("{why}\n"), 2);
     }
+    // 477 T204: a fix pending on a task ticked in this tree settled before the refusals ask the open fixes
+    settled_here(root, landing, &mut out, &mut err);
     let (why, message) = match refusal::refusal(ask, !landing, boxes) {
         Ok(found) => found,
         Err(why) => return raised("tick", out, &err, &why),
@@ -404,6 +406,8 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     for said in &kept_open {
         let _ = writeln!(out, "{said}");
     }
+    // ...and the fix pending on this task, now ticked, settled by its own tick (477 T204)
+    settled_here(root, landing, &mut out, &mut err);
     if let Some((_, said)) = &gm_said {
         let _ = writeln!(out, "{said}");
     }
@@ -478,6 +482,25 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     };
     l7r_shared::usage::record(root, USAGE_LOG_TOOL, "step", outcome);
     reply(out, err, 0)
+}
+
+/// A HAND TICK SETTLES THE FIXES PENDING ON TASKS TICKED IN ITS TREE (477 T204, `landing::settle_ticked`): after 477 T198 no lane
+/// landing ticks, so a fix pending on a task ticked by hand (477 T187's `ask:r376-t24-unrevertable`) was settled by nothing and held
+/// every tick of its home. A landing's tick (`landing`) leaves it to its own tick commit (`landing::settle_landing`). What it settled
+/// goes to `out`; a pending file or log it cannot write to `err`, the tick going on.
+fn settled_here(root: &Path, landing: bool, out: &mut String, err: &mut String) {
+    if landing {
+        return;
+    }
+    match landing::settle_ticked(root, &l7r_gate_core::record::repo::utc_now()) {
+        Ok(said) => out.push_str(&said),
+        Err(why) => {
+            let _ = writeln!(
+                err,
+                "tick: a fix pending on a ticked task stays pending - {why}"
+            );
+        }
+    }
 }
 
 /// THE GM'S BOX TICKED WITH THE LAST TASK (477 T08): where the tick leaves the GM-review box the one open box, no row of

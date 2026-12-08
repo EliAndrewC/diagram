@@ -119,6 +119,9 @@ pub fn of(d: &Path, tasks: &[String]) -> Vec<Ticked> {
 /// home is (468 T167). WHY THE HOME: a fix made in one feature's task for another feature's ruling (464 T156 for 463's) is open in
 /// its home's log, so the home's hold refused every tick of the home - in the very batch that carried the fix, which then could not
 /// land (ask:468-tick-guard-deadlock: lane-170 and lane-171 landed nothing, 63.2 min, four ejection repairs).
+///
+/// AN ENTRY WHOSE TASK IS TICKED IN `root` IS CARRIED BY ANY LANDING THERE (477 T204, [`ticked_here`]): the box is the record that
+/// its work landed, whatever commit the entry names.
 fn landing<'a>(
     all: &'a [Value],
     feature: &str,
@@ -126,12 +129,24 @@ fn landing<'a>(
     (root, held): (&Path, Held),
 ) -> Vec<&'a Value> {
     all.iter()
+        .filter(|e| feature == text(e, "feature") || feature == text(e, "home"))
         .filter(|e| {
             let on = (text(e, "feature"), text(e, "task"));
-            (on.0 == feature || text(e, "home") == feature) && tasks.contains(&on)
+            (tasks.contains(&on) && carries(e, root, held)) || ticked_here(e, root)
         })
-        .filter(|e| carries(e, root, held))
         .collect()
+}
+
+/// Is the task `e` is pending on ticked in `root`'s own tree - its feature's tasks.md and archive as they stand (477 T204)? WHY:
+/// after 477 T198 a lane landing ticks nothing, and the promotion onto develop ticks only the hand-ins it moves; 477 T187 was ticked
+/// by hand (its box [x] in the clone's tasks-done.md alone, develop and staging still open), so its fix `ask:r376-t24-unrevertable`
+/// stayed pending and refused every tick of 484 (T33, 2026-12-08). The tick is recorded here, so here is where it is read.
+fn ticked_here(e: &Value, root: &Path) -> bool {
+    use l7r_shared::speckit::tasks::{all_text, archived};
+    let (feature, task) = (text(e, "feature"), text(e, "task"));
+    !feature.is_empty()
+        && !task.is_empty()
+        && all_text(&root.join("specs").join(feature)).is_ok_and(|t| archived(&t, &task))
 }
 
 /// The entries `gone` names, taken out of the file; those taken.
@@ -357,34 +372,90 @@ pub fn settle_landing(
         homes: Vec::new(),
     };
     for e in landing(&all, &feature, tasks, (root, held)) {
-        let (trigger, task, of) = (text(e, "trigger"), text(e, "task"), text(e, "feature"));
-        out.triggers.push(trigger.clone());
-        let home = root.join("specs").join(text(e, "home"));
-        if !open_fixes(&home).iter().any(|(t, _)| *t == trigger) {
-            continue;
-        }
-        let log = home.join("arbiter.jsonl");
-        let before = std::fs::read(&log).map_err(io)?;
-        if !out.homes.iter().any(|(p, _)| *p == log) {
-            out.homes.push((log.clone(), before.clone()));
-        }
-        let mut row = Map::new();
-        row.insert("fix_of".to_owned(), Value::from(trigger.as_str()));
-        row.insert("status".to_owned(), Value::from("done"));
-        let note = format!("{} (landed with {of} {task})", text(e, "note"));
-        row.insert("note".to_owned(), Value::from(note));
-        row.insert("test".to_owned(), Value::from(text(e, "test")));
-        row.insert("utc".to_owned(), Value::from(when));
-        let mut bytes = before;
-        if bytes.last().is_some_and(|b| *b != b'\n') {
-            bytes.push(b'\n');
-        }
-        bytes.extend(Value::Object(row).to_string().into_bytes());
-        bytes.push(b'\n');
-        std::fs::write(&log, bytes).map_err(io)?;
-        out.rows.push((trigger, task));
+        row_of(root, e, (when, "landed"), &mut out)?;
     }
     Ok(out)
+}
+
+/// `e`'s trigger added to `out`, and its done row - its note ending `(<how> with <feature> <task>)` - appended to its home's
+/// `arbiter.jsonl` where the fix is still open there, the log's content before kept once.
+fn row_of(
+    root: &Path,
+    e: &Value,
+    (when, how): (&str, &str),
+    out: &mut Settled,
+) -> Result<(), String> {
+    let (trigger, task, of) = (text(e, "trigger"), text(e, "task"), text(e, "feature"));
+    out.triggers.push(trigger.clone());
+    let home = root.join("specs").join(text(e, "home"));
+    if !open_fixes(&home).iter().any(|(t, _)| *t == trigger) {
+        return Ok(());
+    }
+    let log = home.join("arbiter.jsonl");
+    let before = std::fs::read(&log).map_err(io)?;
+    if !out.homes.iter().any(|(p, _)| *p == log) {
+        out.homes.push((log.clone(), before.clone()));
+    }
+    let mut row = Map::new();
+    row.insert("fix_of".to_owned(), Value::from(trigger.as_str()));
+    row.insert("status".to_owned(), Value::from("done"));
+    let note = format!("{} ({how} with {of} {task})", text(e, "note"));
+    row.insert("note".to_owned(), Value::from(note));
+    row.insert("test".to_owned(), Value::from(text(e, "test")));
+    row.insert("utc".to_owned(), Value::from(when));
+    let mut bytes = before;
+    if bytes.last().is_some_and(|b| *b != b'\n') {
+        bytes.push(b'\n');
+    }
+    bytes.extend(Value::Object(row).to_string().into_bytes());
+    bytes.push(b'\n');
+    std::fs::write(&log, bytes).map_err(io)?;
+    out.rows.push((trigger, task));
+    Ok(())
+}
+
+/// A HAND TICK SETTLES EVERY FIX PENDING ON A TASK TICKED IN ITS TREE (477 T204; the round arbiter's ruling on
+/// ask:ticks-blocked-pending-fix, 2026-12-08): each pending entry whose task is ticked in `root` ([`ticked_here`]), of any feature,
+/// gets its done row in its home's log where the fix is still open there, and is forgotten; a line each returned. `make tick` asks it
+/// before its refusals, so a fix whose task was ticked by hand holds no later tick, and after its own write, so the task's own tick
+/// settles the fix pending on it. Rows and ticks both stand in the tree for its filing, as the tick's box does; a landing's tick
+/// commit settles its own through [`settle_landing`] instead. An entry whose fix its home already holds settled - a stale one - is
+/// forgotten with no row.
+///
+/// # Errors
+/// A log or the pending file cannot be written; rows written before it stand, and their entries stay pending, each written once.
+pub fn settle_ticked(root: &Path, when: &str) -> Result<String, String> {
+    let mut out = Settled {
+        triggers: Vec::new(),
+        rows: Vec::new(),
+        homes: Vec::new(),
+    };
+    let all = pending(root);
+    let ticked: Vec<&Value> = all.iter().filter(|e| ticked_here(e, root)).collect();
+    for e in &ticked {
+        row_of(root, e, (when, "ticked"), &mut out)?;
+    }
+    if ticked.is_empty() {
+        return Ok(String::new());
+    }
+    forget(root, &out.triggers)?;
+    Ok(ticked.iter().fold(String::new(), |mut said, e| {
+        let (t, of, task) = (text(e, "trigger"), text(e, "feature"), text(e, "task"));
+        let row = out.rows.iter().any(|(r, _)| *r == t);
+        let what = if row {
+            format!(
+                "its done row written to specs/{}/arbiter.jsonl",
+                text(e, "home")
+            )
+        } else {
+            "its home already held it settled".to_owned()
+        };
+        let _ = writeln!(
+            said,
+            "arbiter-fix: {t} settled - {of} {task} is ticked here ({what})"
+        );
+        said
+    }))
 }
 
 /// `triggers` no longer pending: their landing pushed.
