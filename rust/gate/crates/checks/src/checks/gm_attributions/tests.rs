@@ -69,26 +69,6 @@ fn a_pointer_that_resolves_backs_it_and_one_that_does_not_is_named() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
-/// 484 T39: `docs/gm-rulings.md` is split into a head and `docs/gm-rulings/part-N.md`; a part that exists backs it, one that does
-/// not is named.
-#[test]
-fn a_part_of_the_split_rulings_file_backs_it() {
-    let root = tree("gma-part");
-    put(
-        &root,
-        PAGE,
-        "<!-- the GM's ruling (docs/gm-rulings/part-2.md) -->\n",
-    );
-    put(&root, RUST, "");
-    let out = run(&root, &[]);
-    assert_eq!(out.code, 1);
-    assert!(out
-        .stderr
-        .contains("(docs/gm-rulings/part-2.md does not exist)"));
-    put(&root, "docs/gm-rulings/part-2.md", "his words");
-    assert_eq!(run(&root, &[]).code, 0);
-}
-
 /// 451 T265: his verbatim words also stand in a feature's dated rulings file; a file that quotes him second-hand backs nothing.
 #[test]
 fn a_dated_rulings_file_backs_it_and_a_second_hand_file_does_not() {

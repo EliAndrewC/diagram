@@ -11,8 +11,8 @@
 //! the Rust under `rust/` the claims walk reads, `rust/parked` included), and every line of the two procedure docs (474 T08: their
 //! prose carried 22 attributions with no pointer while only their CANON lines were read), that names a ruling of the GM's
 //! ([`NAMES`]) must name, in the same comment or line, a record that holds his words and exists: `specs/<NNN-slug>/request.md`
-//! (or the `gm-request.md` gm-assistant opens for him), `docs/gm-rulings.md` or one of its parts (`docs/gm-rulings/part-<n>.md`,
-//! 484 T39), `specs/<NNN-slug>/gm-review.jsonl` (a `make gm-reviewed` row, which carries `gm_words`), or a feature's dated rulings file, `specs/<NNN-slug>/rulings-YYYY-MM-DD.md`
+//! (or the `gm-request.md` gm-assistant opens for him), `docs/gm-rulings.md`, `specs/<NNN-slug>/gm-review.jsonl` (a
+//! `make gm-reviewed` row, which carries `gm_words`), or a feature's dated rulings file, `specs/<NNN-slug>/rulings-YYYY-MM-DD.md`
 //! (451 T265: the two there are, 269's and 280's, are headed "verbatim" and hold his rulings as block quotations, the form of a
 //! `request.md`). NOT a record: a `tasks.md`, an `audit.md` or a commit message that quotes him. Each is a session's file that
 //! quotes a sentence of his second-hand, beside the session's own sentences and for the session's purpose, and since the words are
@@ -68,7 +68,7 @@ pub(super) static NAMES: LazyLock<Regex> = LazyLock::new(|| {
 });
 static POINTER: LazyLock<Regex> = LazyLock::new(|| {
     compiled(
-        r"specs/[A-Za-z0-9._-]+/(?:gm-)?request\.md|docs/gm-rulings(?:/part-\d+)?\.md|specs/[A-Za-z0-9._-]+/gm-review\.jsonl|specs/[A-Za-z0-9._-]+/rulings-\d{4}-\d{2}-\d{2}\.md",
+        r"specs/[A-Za-z0-9._-]+/(?:gm-)?request\.md|docs/gm-rulings\.md|specs/[A-Za-z0-9._-]+/gm-review\.jsonl|specs/[A-Za-z0-9._-]+/rulings-\d{4}-\d{2}-\d{2}\.md",
     )
 });
 /// The relabel's own words: a text saying no record of the GM's words backs it.
