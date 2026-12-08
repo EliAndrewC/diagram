@@ -36,3 +36,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T171 a build half's handoff file is keyed by task id alone, /diagram/.git/l7r-handoffs/T<n>-build.md, so two features' same-numbered tasks overwrite each other's handoff (483 T02's build half found the file already standing); key it by feature as well
       research: rendering
+- [ ] T172 make arbiter-fix-done LANDING= run in the coordinator's tree records the coordinator's own commit (c8f87f3c15, made beside staging), which no tier holds, so the lane's first pass (landing::carries via builder_done::holds) never counts it and refuses the task's tick: 484 T11 and T12 were held out of lane-313 and lane-314, the batches then compiled 483 T02 without T11 and landed nothing - record a commit develop holds (the fix's own) or read the entry by its files; the hand route (a tree detached at develop, ask:t11-held-by-open-fix) worked
+      research: rendering
