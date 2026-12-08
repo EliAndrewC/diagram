@@ -505,3 +505,78 @@ fn a_spec_file_conflict_no_rule_settles_is_said_with_its_path() {
         .unwrap_err();
     assert!(why.starts_with("git read-tree "), "{why}");
 }
+
+/// Two-line task blocks under a fixed head, the closing line after them: the shape of 477 T220's tasks.md.
+fn blocks(ids: &[&str]) -> String {
+    let each: String = ids
+        .iter()
+        .map(|id| format!("- [ ] {id} filed\n      research: rendering\n"))
+        .collect();
+    format!("# Tasks\n\n## Dependencies\n\n{each}")
+}
+
+/// 477 T226: the correctness tier's merge of a snapshot with a filing laid onto develop goes under `staging` once - `staging` holds
+/// both the snapshot and develop's tip, so git's merge base for it is their own merge, the merge's tree, and the tip's tree stands,
+/// a later hand-in's replacement of a block beside the filing's kept.
+#[test]
+fn the_tier_s_merge_with_a_filing_goes_under_staging_without_laying_its_block_twice() {
+    let (_d, root) = tiers("fast-track-promote-once");
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let d = on(&root, &start, &[(TASKS_MD, &blocks(&["T7", "T8"]))]);
+    git(&root, &["update-ref", DEVELOP, &d]);
+    // the snapshot frozen at a hand-in that replaced T8 by T9, then T10 filed on staging and laid onto develop
+    let g = on(
+        &root,
+        &d,
+        &[
+            ("rust/x.rs", "fn x() {}\n"),
+            (TASKS_MD, &blocks(&["T7", "T9"])),
+        ],
+    );
+    let to = on(&root, &g, &[(TASKS_MD, &blocks(&["T7", "T9", "T10"]))]);
+    git(&root, &["update-ref", STAGING, &to]);
+    let Track::Moved { to: f, .. } = filed(&root, &g, &to).unwrap() else {
+        panic!("the filing waits")
+    };
+    // a later hand-in on staging replaced T9 by T11 beside the filed block
+    let s = git(&root, &["rev-parse", STAGING]);
+    let later = blocks(&["T7", "T11", "T10"]);
+    let s2 = on(
+        &root,
+        &s,
+        &[("rust/y.rs", "fn y() {}\n"), (TASKS_MD, &later)],
+    );
+    git(&root, &["update-ref", STAGING, &s2]);
+    let m = promote(&root, &g, &d, &f).unwrap().unwrap();
+    let develop = git(&root, &["show", &format!("{m}:{TASKS_MD}")]);
+    assert_eq!(develop, blocks(&["T7", "T9", "T10"]).trim_end());
+    let staging = git(&root, &["show", &format!("{STAGING}:{TASKS_MD}")]);
+    assert_eq!(staging, later.trim_end());
+    assert!(holds(&root, &m, STAGING), "staging holds develop");
+}
+
+/// 477 T226: a filing that takes a duplicate task block out of `staging` (477 T220 twice there, once on develop) waits: laid onto
+/// develop on the filing's own base, git read its removal as of develop's one copy and took T220 from both (f0410bcaf7).
+#[test]
+fn a_filing_that_would_take_a_task_line_staging_still_holds_off_develop_waits() {
+    let (_d, root) = tiers("fast-track-lost");
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let d = on(&root, &start, &[(TASKS_MD, &blocks(&["T7", "T8", "T10"]))]);
+    git(&root, &["update-ref", DEVELOP, &d]);
+    // staging: a hand-in replaced T8 by T9, and T10's block stands twice
+    let twice = blocks(&["T7", "T9", "T10", "T10"]);
+    let tip = on(
+        &root,
+        &d,
+        &[("rust/x.rs", "fn x() {}\n"), (TASKS_MD, &twice)],
+    );
+    let to = on(&root, &tip, &[(TASKS_MD, &blocks(&["T7", "T9", "T10"]))]);
+    git(&root, &["update-ref", STAGING, &to]);
+    let said = filed(&root, &tip, &to).unwrap().said();
+    let lost =
+        "it would take off develop the task line of specs/451-x T10, which staging still holds";
+    assert!(said.contains(lost), "{said}");
+    assert_eq!(git(&root, &["rev-parse", DEVELOP]), d);
+    let develop = git(&root, &["show", &format!("{DEVELOP}:{TASKS_MD}")]);
+    assert_eq!(develop.matches("T10 filed").count(), 1, "{develop}");
+}

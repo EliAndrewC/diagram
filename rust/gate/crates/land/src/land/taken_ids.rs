@@ -14,7 +14,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_shared::speckit::tasks::{all_text_at, id_key, taken};
+use l7r_shared::speckit::tasks::{all_text_at, id_key, line_id, taken};
 
 use super::branches::short;
 use super::unfinished::git;
@@ -64,6 +64,32 @@ pub fn introduced(tree: &Path, from: &str, to: &str) -> Result<Vec<String>, Stri
                     short(to),
                     short(from)
                 ));
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// The ids on a task line of `text`, keyed by [`id_key`].
+fn ids(text: &str) -> BTreeSet<String> {
+    text.lines().filter_map(line_id).map(id_key).collect()
+}
+
+/// Each task id `develop` (at `from`) and `held` both hold on a task line that `to`, a commit laid on `from`, holds on none (477 T226):
+/// a filing that took a duplicate block out of `staging` was laid onto `develop` as the removal of its one copy, 477 T220 gone from
+/// both at f0410bcaf7. Asked of the features `from`..`to` changes; none where it takes no such line.
+///
+/// # Errors
+///
+/// A diff git cannot make (a commit missing).
+pub fn lost(tree: &Path, from: &str, held: &str, to: &str) -> Result<Vec<String>, String> {
+    let mut out = Vec::new();
+    for dir in features(tree, from, to)? {
+        let kept = ids(&all_text_at(tree, held, &dir));
+        let after = ids(&all_text_at(tree, to, &dir));
+        for id in ids(&all_text_at(tree, from, &dir)) {
+            if kept.contains(&id) && !after.contains(&id) {
+                out.push(format!("specs/{dir} {id}"));
             }
         }
     }

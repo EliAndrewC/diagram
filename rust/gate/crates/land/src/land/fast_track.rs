@@ -199,6 +199,14 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
             taken.join("; ")
         )));
     }
+    // 477 T226: a removal git reads as of develop's one copy of a line `staging` still holds (a duplicate taken out of `staging`)
+    let lost = super::taken_ids::lost(tree, &d, to, &f)?;
+    if !lost.is_empty() {
+        return Ok(Track::Waits(format!(
+            "it would take off develop the task line of {}, which staging still holds",
+            lost.join(", ")
+        )));
+    }
     let staging = match under_staging(tree, &f, Some(to))? {
         Ok(s) => s,
         Err(why) => return Ok(Track::Waits(why)),
