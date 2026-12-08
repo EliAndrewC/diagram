@@ -108,6 +108,51 @@ fn a_lane_batch_whose_every_task_was_ticked_at_its_promotion_lands_tickless() {
     assert!(!fx.subjects().contains("ticked (make land)"));
 }
 
+/// 477 T229 (ask:lane-ejects-develop-ticks): a lane batch whose boxes stand ticked only in an archive part
+/// (`archive/tasks-done/<n>.md`, no root tasks-done.md) - the tick's reader sees them, so before the fix drop_ticked, reading the
+/// root files alone, kept them and the first pass refused `T3 is already ticked`; now dropped, the batch lands tickless.
+#[test]
+fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
+    let mut fx = fx("ticked-archive-part");
+    put(&fx.root, "specs/450-y/plan.md", PLAN);
+    let review =
+        format!("{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n");
+    put(&fx.root, "specs/450-y/plan-review.json", &review);
+    put(
+        &fx.root,
+        "specs/450-y/tasks.md",
+        "# Tasks\n\n- [ ] T1 one\n      verify: \n",
+    );
+    put(
+        &fx.root,
+        "specs/450-y/archive/index.json",
+        "{\"parts\": {\"tasks-done.md\": [\"tasks-done/001-T3-T4.md\"]}}\n",
+    );
+    put(
+        &fx.root,
+        "specs/450-y/archive/tasks-done/001-T3-T4.md",
+        "- [x] T3 three\n      verify: DONE. at its promotion\n- [x] T4 four\n      verify: DONE. at its promotion\n",
+    );
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "450 archived"]);
+    git(&fx.root, &["push", "-q", "origin", "main"]);
+    git(&fx.root, &["fetch", "-q", "origin"]);
+    assert!(!fx.root.join("specs/450-y/tasks-done.md").exists());
+    fx.land.root = l7r_shared::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "450-1")]);
+    let one = of(&fx, &[("450", &["T3", "T4"])]);
+    let (kept, notes) = drop_ticked(&one, true);
+    assert!(kept[0].tasks.is_empty(), "{kept:?}");
+    assert_eq!(notes.len(), 2, "{notes:?}");
+    assert_eq!(fx.land.land_groups(&one, NOTE), Ok(0), "{:?}", fx.said());
+    let (out, err) = fx.said();
+    assert!(!err.contains("already ticked"), "{err}");
+    has(
+        &out,
+        "T3 is already ticked - dropped from this landing's tick",
+    );
+    assert!(!fx.subjects().contains("ticked (make land)"));
+}
+
 /// 468 T148: a landing of the feature's last open boxes with no report.md writes the report and commits it on its own before the first
 /// pass, so its closing check does not refuse the batch for it (lane-155 cut at 471 T26 on 2026-12-04 for that alone).
 #[test]

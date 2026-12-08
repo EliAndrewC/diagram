@@ -32,6 +32,7 @@ pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
 /// `scripts/take-tip.sh`) into a part over it - the series' last part, or one the other side already rolled past - and the next
 /// append rolls over. Each side's copy within the bar, their merge holds at most both: twice the bar. A part already over the bar
 /// at the base is grown no more, so a tool that stopped rolling is still refused on its second change.
+/// PROCESS: GUESS
 const MERGED: usize = 2 * CAP;
 const USAGE: &str = "usage: l7r-gate check md-size [--report] [--base <rev>]\n";
 

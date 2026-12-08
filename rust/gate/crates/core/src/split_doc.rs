@@ -14,8 +14,10 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 /// The bar a `.md` file is held within (484 plan D5).
+/// PROCESS: GUESS
 pub const BAR: usize = 20_000;
 /// What a part is packed to, under the bar with room for its header (484 T05's splitter).
+/// PROCESS: GUESS
 const BUDGET: usize = 18_500;
 /// The heading the head lists its parts under; the whole document is the head's text before it.
 const PARTS: &str = "## Parts\n";

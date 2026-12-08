@@ -9,7 +9,10 @@
 //! T262's empty `T=` does (477 f398): since 477 T198 its boxes are ticked on `develop` at their promotion and the candidate carries
 //! those tick commits, which `lane::log::landed_on` (reading `origin/main`'s) never sees, so a batch whose every task was promoted is
 //! the normal case - refused, it would eject good work to repairs as lane-42/43 did. Read after the done commits are carried (`carry_done` reads the dropped task's done ref too), before the
-//! first pass; a task is ticked as the lane reads one (`l7r_shared::speckit::tasks::archived`), in tasks.md or tasks-done.md.
+//! first pass; a task is ticked as the lane reads one (`l7r_shared::speckit::tasks::archived`), in the text the tick
+//! reads (`l7r_shared::speckit::tasks::all_text`: tasks.md, tasks-done.md and its archive parts). WHY (477 T229,
+//! ask:lane-ejects-develop-ticks): reading the root tasks.md and tasks-done.md alone missed boxes archived into
+//! `archive/tasks-done/` parts, so a lane batch whose boxes stood ticked there was refused `<T> is already ticked` and ejected.
 
 use super::Group;
 
@@ -20,9 +23,8 @@ pub(super) fn drop_ticked(groups: &[Group], lane: bool) -> (Vec<Group>, Vec<Stri
     let mut kept = Vec::new();
     let mut notes = Vec::new();
     for g in groups {
-        let text = ["tasks.md", "tasks-done.md"]
-            .map(|f| std::fs::read_to_string(g.d.join(f)).unwrap_or_default())
-            .join("\n");
+        // the reader the tick uses: the open and archived text, archive parts included (477 T229)
+        let text = l7r_shared::speckit::tasks::all_text(&g.d).unwrap_or_default();
         let (ticked, open): (Vec<String>, Vec<String>) = g
             .tasks
             .iter()
