@@ -13,6 +13,7 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 ## Occasions
 
 - none: tooling and documentation only - no map feature, sheet, glyph, placement rule or research page changes.
+- none: T13 - path text inside comments and an about string only (pool/country-shrines/hoshigaoka-shrine/*.svg, pool/magistracies/{hayakawa,ochiba}-magistracy/*.svg, county-magistracy-example.compound.json); no drawing or placement moved, so no glyph, building or settlement review is owed
 
 ## Tasks
 
