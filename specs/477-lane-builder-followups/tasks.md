@@ -50,3 +50,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T218 follow-up to 477 T210: a change spanning two features is still held out when its task in the feature waiting on an arbiter fix is ticked and its task in the other is open, though the landing first pass would not refuse it (seen by 477 T209)
       research: rendering
+- [ ] T220 the correctness tier's promotion ticks (477 T198) fail as a whole when staging does not merge cleanly with the tick commit: check-1933 promoted 7 hand-ins (477 T208, T210, T212, T214, T218, 484 T45, T47) and ticked none ('refs/heads/staging a644898cec does not merge with fed83baaca cleanly'), leaving 7 hand ticks to the session; the tick should be made on staging's tip or retried after the conflict
+      research: rendering
