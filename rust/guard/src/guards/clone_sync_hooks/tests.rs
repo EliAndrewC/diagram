@@ -556,7 +556,7 @@ fn a_clean_tree_on_main_is_claimed_and_one_behind_a_stray_is_refused() {
         &got,
         "is carrying a commit GitHub main does not have"
     ));
-    let section = "(docs/process/worktrees.md, 'Name the tree in the command')";
+    let section = "(docs/guidance/process/worktrees.md, 'Name the tree in the command')";
     assert!(refused(&got, section), "{got:?}");
 }
 
@@ -769,7 +769,7 @@ fn a_mid_task_prompt_refreshes_only_the_mirror() {
     let said = w.prompt("s", "");
     let midtask = "has uncommitted work (mid-task) - clone merge skipped; mirror refreshed";
     let tracked = said.contains("feature.json is TRACKED again")
-        && said.contains("(docs/process/worktrees.md 'Concurrent sessions')");
+        && said.contains("(docs/guidance/process/worktrees.md 'Concurrent sessions')");
     let ok = tracked && said.contains(midtask) && said.ends_with("sync-with-main: NOTE kept");
     assert!(ok, "{said}");
     assert!(!w.prompt("s", "").contains("TRACKED"));

@@ -9,7 +9,7 @@
 //! ran on to its end (r273's 15.9 and 14.1 min runs; `docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md`). common.md's
 //! FOREGROUND rule (464 T68) said so in words alone.
 //!
-//! WHY A REWRITE, NOT A REFUSAL (`docs/process/guards/CLAUDE.md`, "a guard that can produce the compliant command should produce it"): the compliant
+//! WHY A REWRITE, NOT A REFUSAL (`docs/guidance/process/guards/CLAUDE.md`, "a guard that can produce the compliant command should produce it"): the compliant
 //! call is this one with two fields changed, rebuilt exactly, so a refusal would cost the builder a turn for nothing. Every builder
 //! is held, at every review tier: a moved foreground call gives the builder its turn back at 180 s, so a plan section can still be
 //! written beside it, and a headless builder's background run dies at 10 minutes at any tier. A call the confinement refuses is

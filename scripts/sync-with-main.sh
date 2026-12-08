@@ -11,7 +11,7 @@
 # hand-typing the procedure: a push raced another session because the flock was skipped; a render
 # rsync ran from the wrong cwd and copied nothing; a cp with 2>/dev/null swallowed its own failure
 # and the GM saw stale maps; a Mode A generator run from the skill dir wrote its cwd-relative
-# outputs to the wrong path, which then got committed. The DOCTRINE lives in docs/process/worktrees.md ("The
+# outputs to the wrong path, which then got committed. The DOCTRINE lives in docs/guidance/process/worktrees.md ("The
 # stop-work procedure and render-sync") - this script is that doctrine made mechanical; if the two ever
 # disagree, the doc wins and this script has a bug.
 #
@@ -90,7 +90,7 @@ POOL=pool
 LEGACY_POOL=legacy-hand-authored-pool
 
 case "$ROOT" in
-  "$MAIN") die "this is MAIN, not a tree - the procedure runs from a tree under $MAIN/.worktrees/ (docs/process/worktrees.md)" ;;
+  "$MAIN") die "this is MAIN, not a tree - the procedure runs from a tree under $MAIN/.worktrees/ (docs/guidance/process/worktrees.md)" ;;
   "$MAIN"/.worktrees/*) ;;   # a tree of the develop branch layout (463 T071)
   *) die "$ROOT is not a tree under $MAIN/.worktrees/ - run the procedure from one (476 T56: the old shape's session clones under $MAIN/.clones/ are gone)" ;;
 esac
@@ -229,7 +229,7 @@ mirror_refresh() { # [wait-seconds]: with one, returns 75 when the lock stays bu
   if git -C "$MAIN" rev-parse --verify -q origin/main >/dev/null 2>&1 \
      && ! git -C "$MAIN" merge-base --is-ancestor HEAD origin/main 2>/dev/null; then
     die "mirror $MAIN is AHEAD of GitHub main - it carries $(git -C "$MAIN" log -1 --format='%h %s') which GitHub does not have, so nothing was merged into this clone.
-Main is a MIRROR and nobody's workspace: this is a commit made in main's tree, almost always a bare 'cd $MAIN' that leaked into the next command (docs/process/worktrees.md, 'Name the tree in the command'; GUARD_EDIT_OK: message pointer retargeted 2026-09-15, no rule changed). It blocks EVERY clean clone, not just this one.
+Main is a MIRROR and nobody's workspace: this is a commit made in main's tree, almost always a bare 'cd $MAIN' that leaked into the next command (docs/guidance/process/worktrees.md, 'Name the tree in the command'; GUARD_EDIT_OK: message pointer retargeted 2026-09-15, no rule changed). It blocks EVERY clean clone, not just this one.
 It belongs to whoever made it - do NOT reset it unless it is yours, because the mirror's working tree may be the only copy. Recovery: format-patch or copy the content into THAT session's clone and commit it there, check 'git -C $MAIN status --porcelain' for untracked files a reset would destroy, then 'git -C $MAIN reset --hard origin/main'."
   fi
 }
@@ -251,7 +251,7 @@ It belongs to whoever made it - do NOT reset it unless it is yours, because the 
 refuse_unrelated_history() {
   git rev-parse -q --verify HEAD >/dev/null && git rev-parse -q --verify origin/main >/dev/null || return 0
   git merge-base HEAD origin/main >/dev/null 2>&1 && return 0
-  die "this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301.md). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
+  die "this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301.md). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/guidance/process/worktrees.md):
   git -C $MAIN worktree add --detach $ROOT.new origin/main  # BUILDER_TREE_OK: unrelated history remade
 then cherry-pick into it any unpushed commits (git -C $ROOT log --oneline HEAD --not --remotes) and retire $ROOT - a pool tree by make builder-tree-drop TREE=$ROOT REASON=\"unrelated history\", then make builder-tree-adopt TREE=$ROOT.new"
 }

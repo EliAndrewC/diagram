@@ -7,7 +7,7 @@
 # under `hand-in-base` `staged` the tools every session and runner USE - the guard a hook runs, the gate (`l7r-gate`, `l7r-rust`) a
 # clone's own make runs, the lane's and the correctness tier's runners - are one build of develop's tip, shared by the account; a
 # tooling bug that passes the self-check and the correctness tier reaches every session in minutes, mended by a revert on develop in
-# minutes (docs/process/worktrees.md, "The three branches and the switch").
+# minutes (docs/guidance/process/worktrees.md, "The three branches and the switch").
 #
 # WHAT IS NOT REDIRECTED: a tree's own TESTS of its tools - `L7R_*_PRINT_FRESH` (but the runners' query, `L7R_GATE_TOOLS=1`),
 # `L7R_*_FRESH`, the target and cargo seams - and a builder's, check or lane tree's own make where its tool sources differ from

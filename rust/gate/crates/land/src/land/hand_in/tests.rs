@@ -768,7 +768,7 @@ fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
     put(&tree, "specs/449-x/plan.md", &format!("# Plan\n\n{stub}"));
     put(
         &tree,
-        "docs/process/approach-checklist.md",
+        "docs/guidance/process/approach-checklist.md",
         "## A. the approach\n\n1. one\n13. one the stub leaves unanswered\n",
     );
     if !kind.is_empty() {

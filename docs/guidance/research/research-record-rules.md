@@ -22,7 +22,7 @@ Two things this does NOT cover, so that nobody reads it as covering them: the li
 cannot see a multi-word term, and it does not raise a word the record uses often. And the rule for a
 TIER downgrade - whether a check may run on a cheaper model - is a different decision, and its bar is
 not this one: the new tier is re-run on known findings, **three runs a leg** (root `CLAUDE.md`,
-`docs/process/spec-kit-and-reviews.md`; GM 2026-09-21). That rule fixes its target in advance the way this one
+`docs/guidance/process/spec-kit-and-reviews.md`; GM 2026-09-21). That rule fixes its target in advance the way this one
 does, so it was never broken the way "the same findings" was; what it was missing was the count, since
 one run of a judging agent is not a stable oracle (feature 256).
 

@@ -325,12 +325,12 @@ fn the_checklist_rules_lines_are_passed_over_and_kept_by_a_prune() {
     // an untagged checklist its row stands for (479 T07's rule)
     put(
         &root,
-        "docs/process/approach-checklist.md",
+        "docs/guidance/process/approach-checklist.md",
         "- [ ] a step\n",
     );
     assert_eq!(run(&root, &["--seed"]).code, 0);
     // spaced as the doc writes it and 479 T07 seeded it: a prune keeps its text (481 T27)
-    let row = r#"{"kind": "checklist", "file": "docs/process/approach-checklist.md"}"#;
+    let row = r#"{"kind": "checklist", "file": "docs/guidance/process/approach-checklist.md"}"#;
     let text = std::fs::read_to_string(root.join(BASELINE)).unwrap();
     std::fs::write(root.join(BASELINE), format!("{row}\n{text}")).unwrap();
     commit(&root);

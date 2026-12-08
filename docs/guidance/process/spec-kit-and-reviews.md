@@ -1,6 +1,6 @@
 # Spec-kit hooks and the subagent-check TDD procedure
 
-*Project reference, split out of [`../CLAUDE.md`](../../CLAUDE.md) so it is loaded on demand rather than in every session's context. CLAUDE.md keeps the short always-on version of these rules and points here for the full spec.*
+*Project reference, split out of [`../CLAUDE.md`](../../../CLAUDE.md) so it is loaded on demand rather than in every session's context. CLAUDE.md keeps the short always-on version of these rules and points here for the full spec.*
 
 **Load this file when:** the GM asks for a new rule that a REVIEW SUBAGENT should enforce (settlement-review, building-review), or you need the spec-kit auto-commit hook details.
 
@@ -107,7 +107,7 @@ that task until `make land` of it writes its done row into its own tick commit, 
 
 ## Review subagents
 
-**Review checks run on their OCCASION, in the background, never per task (GM 2026-08-26; feature 294, GM 2026-10-01)** - the GM looking at the map is the faster reviewer of a change that moves things under rules already judged; a check runs when what it judges is new or changed (an element new to a map, a glyph redrawn or re-placed, a map new to the pool, a declared occasion). Doctrine and the ledger in [`docs/process/reviews.md`](reviews.md). Every pass is a row in [`review-ledger.md`](../records/review-ledger.md) - verdict, what it caught that the author missed, and what it missed that the GM then saw - so "is it pulling its weight" is a total, not an impression.
+**Review checks run on their OCCASION, in the background, never per task (GM 2026-08-26; feature 294, GM 2026-10-01)** - the GM looking at the map is the faster reviewer of a change that moves things under rules already judged; a check runs when what it judges is new or changed (an element new to a map, a glyph redrawn or re-placed, a map new to the pool, a declared occasion). Doctrine and the ledger in [`docs/guidance/process/reviews.md`](reviews.md). Every pass is a row in [`review-ledger.md`](../../records/review-ledger.md) - verdict, what it caught that the author missed, and what it missed that the GM then saw - so "is it pulling its weight" is a total, not an impression.
 
 **Every subagent check runs on the TIER its file pins - a model and an effort - whatever the session runs on** (GM 2026-09-07: *"our subagent checks should all specifically use the Opus model, regardless of what the main claude code session uses"*; GM 2026-09-19, feature 251: tiered by model and effort, judgment on Opus, the mechanical parts moved into scripts). `rust/gate/crates/checks/src/checks/documents/agent_models.rs` holds the table and fails the gate on a file that omits either key, inherits, or disagrees with it. A downgrade stands only after SEEDED-FAULT runs - the new tier re-run on recorded checks with known findings (`scripts/gates/l7r-gate.sh measure model-trial`), **three runs a leg** (GM 2026-09-21). The count is the correction feature 260 left behind rather than made: 260 replaced the bar for whether a check may READ LESS, because "it reports the same findings" asks two open-ended reports to agree and no pair of runs ever does. The seeded-fault rule is not broken that way - its target is fixed in advance, which is the same structural fix - but it was written "a run", singular, while feature 256 measured that ONE run of a judging agent is not a stable oracle (both legs of most pairs caught what the other missed, and `spec-fidelity` was left unsettled pending *"a three-samples-a-leg run"*). A single run invites a downgrade on variance, in either direction, and nothing catches a review agent that has quietly started under-calling. Three is 256's own number, inherited rather than measured; measuring where the verdicts stop moving would mean re-running 251's cases three a leg across several agents, and is a feature rather than this line. On 2026-09-19, before the count was written down, Sonnet for `record-format` and `source-reader` and medium effort for later `spec-fidelity` rounds each missed a recorded finding and went back up, while `quote-check`, `entry-drift` and `escalation-check` held at medium; the follow-up runs then put `record-format` on Opus at medium (every finding hit at about two thirds of the cost) and confirmed the rest (`research.md` R7). Later `spec-fidelity` rounds are routed by `review_round_hooks.rs` to `spec-fidelity-verify`, the same review on a shorter contract, and are refused first when the feature directory still carries the old value of something the change replaced (`make stale-terms F=<n>`, feature 253 - a cheap net with a narrow, measured reach: it sees a value left behind, not a sentence made false). An ad-hoc agent is dispatched with an explicit `model` - `sonnet` to read, fetch, translate or extract, `opus` for anything that judges, `haiku` only for a plain description of a page (it misread a table's columns where sonnet did not) - and never with none: the census (`make agent-census`) found 72 ad-hoc runs with no model, 62 of them on Fable.
 
@@ -125,7 +125,7 @@ bundles of a check shared under 2,000 characters; the test that held them to it,
 unit tests, feature 449 T78); a prompt repeats nothing of another of its type, wherever it would sit - only the agent file is reused across launches, text placed first in a prompt is not (383 research R16, a proxy capture) - and a wave of 4 or more of one type goes through the `check-wave` workflow, which wakes the session once (383 amendment 7; `agent_prefix_hooks.rs` refuses a 4th hand launch within ten seconds, `workflow_hooks.rs` holds each unit to the Agent guards). A defined agent's file is read when a
 session starts: a change to one reaches a session's dispatches after it restarts.
 
-**Review subagents are pre-authorized (GM 2026-07-27).** Claude Code's default system prompt tells a session not to call the Agent tool unless the user asked - a sensible default that nonetheless sits ABOVE CLAUDE.md in the instruction hierarchy, so it silently outranked the mandate to run `settlement-review` before shipping a Mode B map, and maps went out unreviewed with nothing warning. The fix is [`scripts/container/append-system-prompt.md`](../../scripts/container/append-system-prompt.md), loaded via `--append-system-prompt` by the `claude()` wrapper that `setup-dev-env.sh` installs into `~/.bashrc`: it lands AFTER that line with the same authority and grants standing authorization for the review agents only. **If a review agent ever gets skipped again, check `type claude` first** - the wrapper is per-container and dies with a rebuild. Since 383 amendment 7 it also authorizes `Workflow` for a wave of 4 or more of the named check jobs, through `check-wave`; broad fan-out, any other `Workflow`, and deep research still need an explicit request.
+**Review subagents are pre-authorized (GM 2026-07-27).** Claude Code's default system prompt tells a session not to call the Agent tool unless the user asked - a sensible default that nonetheless sits ABOVE CLAUDE.md in the instruction hierarchy, so it silently outranked the mandate to run `settlement-review` before shipping a Mode B map, and maps went out unreviewed with nothing warning. The fix is [`scripts/container/append-system-prompt.md`](../../../scripts/container/append-system-prompt.md), loaded via `--append-system-prompt` by the `claude()` wrapper that `setup-dev-env.sh` installs into `~/.bashrc`: it lands AFTER that line with the same authority and grants standing authorization for the review agents only. **If a review agent ever gets skipped again, check `type claude` first** - the wrapper is per-container and dies with a rebuild. Since 383 amendment 7 it also authorizes `Workflow` for a wave of 4 or more of the named check jobs, through `check-wave`; broad fan-out, any other `Workflow`, and deep research still need an explicit request.
 
 ## Models tried
 
@@ -151,7 +151,7 @@ finding and raises no false alarm. The tier each check runs on is `rust/gate/cra
 (moved VERBATIM from the root CLAUDE.md on 2026-10-17, feature 383 amendment 6, plan D44: the root keeps one line per rule and an index)
 
 Spec-driven development under `.specify/memory/constitution.md`; this file operationalizes it. The
-full doctrine with the GM's rulings and the incidents behind them: `docs/process/spec-kit-and-reviews.md`.
+full doctrine with the GM's rulings and the incidents behind them: `docs/guidance/process/spec-kit-and-reviews.md`.
 
 - Feature work (a new generator, tier, tool or guard) is a spec-kit feature: `/speckit-specify` ->
   plan -> tasks -> implement. A tweak (a wording fix, one bug, one regenerated map) is done directly.
@@ -160,7 +160,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   without claiming). It prints the `SPECIFY_FEATURE` and `SPECIFY_FEATURE_DIRECTORY` exports; export
   BOTH. Commit the spec directory and land it (`make file-staged` under the staged tiers) as soon as
   `spec.md` exists. No feature branches: commit in your own tree (`/diagram/.worktrees/coordinator`);
-  `staging`, `develop` and the task branches are the tools' (`docs/process/worktrees.md`).
+  `staging`, `develop` and the task branches are the tools' (`docs/guidance/process/worktrees.md`).
 - Open work lives in `specs/` only (feature 330: the old backlog directory became features). **A feature is filed only
   with the GM's approval** (feature 377, GM 2026-10-10: *"spec kit features should not be filed without my explicit
   approval"*): propose it in the turn's FINAL message, never only mid-stream, and prefer extending and reopening the
@@ -268,13 +268,13 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
 - Review checks (`glyph-check`, `settlement-review`, `fix-check`, `building-review`, `size-audit`) run ON
   THEIR OCCASION (feature 294): an element new to a map, a glyph redrawn or re-placed, a map or sheet new to the
   pool, or an occasion the feature declares in its `tasks.md` `## Occasions` - never because a manifest moved
-  (`l7r-gate reviews owed`; `docs/process/reviews.md` has the table). One unit per agent, on a green gate,
+  (`l7r-gate reviews owed`; `docs/guidance/process/reviews.md` has the table). One unit per agent, on a green gate,
   two rounds at most; every pass is a row of the ledger's measured table with its cost (`make review-cost`). To improve one, add
   the general rule, prove it fires on the unfixed artifact, then fix the artifact. Findings for the
   GM go through `escalation-check` first. Every check runs on the TIER its file pins - a model and an
   effort, never inherited (`rust/gate/crates/checks/src/checks/documents/agent_models.rs` holds the table; judgment is on Opus, and a
   downgrade stands only after seeded-fault runs on known findings - THREE a leg, because one run of a
-  judging agent is not a stable oracle; which checks were tried on which model, and how they did: `docs/process/spec-kit-and-reviews.md`
+  judging agent is not a stable oracle; which checks were tried on which model, and how they did: `docs/guidance/process/spec-kit-and-reviews.md`
   "Models tried"). An ad-hoc agent is dispatched with
   its model DECIDED: `model: sonnet` to read, fetch, translate or extract (`haiku` only for a plain description of a page -
   it misread a table's columns where sonnet did not); for anything that judges or builds, no `model` and a line of the
@@ -307,7 +307,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   (`rust/gate/crates/checks/src/checks/audit_register/measured.rs`, escape `AUDIT_ENTRY_OK="<reason>"`, recorded). A decision
   made in conversation with no measurement is written the same way in the turn it is made - no check reads that one. Every plan
   section asks it (`**Decided by a measurement?**`), and a `[perf]` task's checklist as its question 7
-  (`docs/process/performance-checklist.md`).
+  (`docs/guidance/process/performance-checklist.md`).
 
 ### Added since 2026-10-17
 

@@ -13,20 +13,20 @@ last-audited: never
 cadence-days: 30
 covers: rule: run the research search pass before asking the GM or writing guess; a new rendering decision may be drawn UNRESEARCHED onto the backlog instead (CLAUDE.md, docs/guidance/research/research-doctrine.md, docs/guidance/research/research-record-rules.md)
 covers: rule: ask first whether our own docs already answer it; no rung skipped before the GM (docs/guidance/research/research-doctrine.md)
-covers: rule: the archive before the web - make archive-inbox, then make archive-find (CLAUDE.md, rust/guard/CLAUDE.md, docs/process/guards/CLAUDE.md, docs/guidance/research/research-doctrine.md)
+covers: rule: the archive before the web - make archive-inbox, then make archive-find (CLAUDE.md, rust/guard/CLAUDE.md, docs/guidance/process/guards/CLAUDE.md, docs/guidance/research/research-doctrine.md)
 covers: rule: fetch and read a source's page before citing it, each page logged with its QUESTION and SOUGHT (docs/guidance/research/research-doctrine.md)
 covers: rule: each quote verified verbatim, then quote-check, before an entry lands (docs/guidance/research/research-doctrine.md, docs/guidance/research/research-record-rules.md)
 covers: rule: a source is judged by source-applicability when its write-up lands and before its numbers reach a map or rule (research/CLAUDE.md, docs/guidance/research/research-doctrine.md, docs/guidance/research/research-record-rules.md)
-covers: rule: checks run only where words changed, on a bundle, the mechanical prepass first, each return recorded by make record-checked (CLAUDE.md, docs/guidance/research/research-doctrine.md, docs/process/guards/CLAUDE.md)
+covers: rule: checks run only where words changed, on a bundle, the mechanical prepass first, each return recorded by make record-checked (CLAUDE.md, docs/guidance/research/research-doctrine.md, docs/guidance/process/guards/CLAUDE.md)
 covers: rule: a physical research task ticks its five boxes before the task ticks (CLAUDE.md, docs/guidance/research/research-doctrine.md)
 covers: rule: an absence note is settled only after two passes on different dates (docs/guidance/research/research-doctrine.md, docs/guidance/research/research-record-rules.md)
 covers: rule: a source only the GM can fetch goes on the download list by make download-add (CLAUDE.md, docs/guidance/research/research-doctrine.md, docs/guidance/research/research-record-rules.md)
-covers: rule: search the registry by URL before coining a new source key; a new glossary or registry key takes a reserved prefix first (docs/guidance/research/research-record-rules.md, docs/guidance/research/research-doctrine.md, docs/process/guards/CLAUDE.md)
+covers: rule: search the registry by URL before coining a new source key; a new glossary or registry key takes a reserved prefix first (docs/guidance/research/research-record-rules.md, docs/guidance/research/research-doctrine.md, docs/guidance/process/guards/CLAUDE.md)
 covers: rule: a write session holds at most four questions and ten new keys, the eleventh sent to a continuation brief (CLAUDE.md, docs/guidance/research/research-record-rules.md)
 covers: rule: a research page a task waits on is run at once, otherwise beside other work (docs/guidance/research/research-record-rules.md)
 covers: rule: a research record feature closes only after make impl-check (CLAUDE.md, research/CLAUDE.md, docs/guidance/research/research-doctrine.md)
-covers: rule: a modal whose research section moved is checked before it lands (docs/process/guards/CLAUDE.md)
-covers: rule: engine code's research claims owed an impl-drift check are listed at the push while the claims switch is at report (CLAUDE.md, docs/process/guards/CLAUDE.md)
+covers: rule: a modal whose research section moved is checked before it lands (docs/guidance/process/guards/CLAUDE.md)
+covers: rule: engine code's research claims owed an impl-drift check are listed at the push while the claims switch is at report (CLAUDE.md, docs/guidance/process/guards/CLAUDE.md)
 ---
 
 474 T24, written 2026-12-02; the reading's method is `doc-rules-waits.md`'s.

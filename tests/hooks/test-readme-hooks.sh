@@ -58,7 +58,7 @@ check "reading one"                ok "$(bash_ev 'cat README.md')"
 check "grepping one"               ok "$(bash_ev 'grep -n rule dev/perf-log/README.md')"
 check "git log on one"             ok "$(bash_ev 'git log --oneline README.md')"
 check "writing a CLAUDE.md"        ok "$(tool_ev Write /repo/dev/CLAUDE.md)"
-check "writing a normal doc"       ok "$(bash_ev 'cat > docs/process/worktrees.md')"
+check "writing a normal doc"       ok "$(bash_ev 'cat > docs/guidance/process/worktrees.md')"
 check "a filename merely starting readme-ish" ok "$(tool_ev Write /repo/readme-hooks-notes.md)"
 
 echo

@@ -76,7 +76,7 @@ pub(crate) fn repo(tag: &str) -> TempDir {
     );
     put(
         &root,
-        "docs/process/approach-checklist.md",
+        "docs/guidance/process/approach-checklist.md",
         "## A. the approach\n\n1. one\n",
     );
     // the builder's review tier, the process these tests were written for (461 T173): `at_tier` moves it

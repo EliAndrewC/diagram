@@ -109,7 +109,7 @@ for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); d
   # under this check anyway, so the exemption opens nothing the check held.)
   # GUARD_EDIT_OK: the GM 2026-10-10 withdrew filed feature 345 and this check refused the status edit. A spec WITHDRAWN
   # or SUPERSEDED with no tasks.md was never implemented, so it owes no verdict either; one that was planned keeps owing it.
-  # A TRIAL RUNNING (feature 438; docs/process/spec-kit-and-reviews.md, "The trial form"): a brief with `**Form**: trial` is measured first and
+  # A TRIAL RUNNING (feature 438; docs/guidance/process/spec-kit-and-reviews.md, "The trial form"): a brief with `**Form**: trial` is measured first and
   # reviewed ONCE, when its evidence is fixed - feature 437's spec took three rounds because it was reviewed while its evidence changed
   # beside it. So a trial not yet Done pushes its evidence with no verdict, while the push changes no engine code on net (a spike is
   # committed, measured and reverted); Done, or a push that changes l7r/, owes the verdict as any spec does.

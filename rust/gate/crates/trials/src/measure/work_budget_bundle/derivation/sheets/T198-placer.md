@@ -1,6 +1,6 @@
 # Derivation - the Mode A caption placer (feature 449 T198)
 
-Written 2026-11-19 in the form of `.specify/templates/derivation.md`, to be judged against `docs/process/work-budget-rubric.md`. The
+Written 2026-11-19 in the form of `.specify/templates/derivation.md`, to be judged against `docs/guidance/process/work-budget-rubric.md`. The
 work is counted per caption placed. Mode A has no households, so the sizes are the six pool sheets, one Totals line each.
 
 **Provenance (blind to the code).** Read: the template, the rubric, the `work-budget` agent's contract, two finished feature-444

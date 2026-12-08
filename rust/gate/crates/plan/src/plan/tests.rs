@@ -372,9 +372,9 @@ fn decide_refuses_on_the_lint_and_on_the_checklist_before_any_review() {
     assert!(linted.stderr.contains("decide: refused - 1 finding - "));
     assert!(linted.stderr.contains("(1) the section quotes the GM"));
     feature_at(&root, Some(PLAN_TASKS), None, "376-y");
-    std::fs::create_dir_all(root.join("docs/process")).unwrap();
+    std::fs::create_dir_all(root.join("docs/guidance/process")).unwrap();
     std::fs::write(
-        root.join("docs/process/approach-checklist.md"),
+        root.join("docs/guidance/process/approach-checklist.md"),
         "## A. x\n\n1. one\n",
     )
     .unwrap();
@@ -743,9 +743,9 @@ fn the_door_keeps_only_the_push_s_bypass_record_and_the_tick_s_asks_are_public()
 fn the_approach_verbs_record_their_run() {
     let root = repo();
     let dir = feature_at(&root, Some("## T05 x\n"), None, "375-x");
-    std::fs::create_dir_all(root.join("docs/process")).unwrap();
+    std::fs::create_dir_all(root.join("docs/guidance/process")).unwrap();
     std::fs::write(
-        root.join("docs/process/approach-checklist.md"),
+        root.join("docs/guidance/process/approach-checklist.md"),
         "## A. x\n\n1. one\n",
     )
     .unwrap();
@@ -805,9 +805,9 @@ fn the_verbs_report_what_is_owed_after_and_read_the_active_feature() {
         None,
         "375-x",
     );
-    std::fs::create_dir_all(root.join("docs/process")).unwrap();
+    std::fs::create_dir_all(root.join("docs/guidance/process")).unwrap();
     std::fs::write(
-        root.join("docs/process/approach-checklist.md"),
+        root.join("docs/guidance/process/approach-checklist.md"),
         "## A. x\n\n1. one\n\n## B. y\n\n1. two\n",
     )
     .unwrap();

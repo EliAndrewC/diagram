@@ -34,7 +34,7 @@ what the Rust driver writes, never the deleted Python engine's `.png`, `.html` o
 ## Main's renders: `make render-sync` (feature 449 T222)
 
 `scripts/sync-with-main.sh render-sync` (and its background runner after every landing, logging to `/diagram/.worktrees/.render-sync.log` and
-`.render-sync.status` beside it: [`docs/process/worktrees.md`](../../process/worktrees.md),
+`.render-sync.status` beside it: [`docs/guidance/process/worktrees.md`](../process/worktrees.md),
 "The layout") runs `make render-sync` in `/diagram`, the checkout on `main`, under the sync lock with `DIAGRAM_ALLOW_MAIN=1`, the one
 sanctioned run in the checkout (the Makefile's `guard` refuses it there otherwise). It does the three things the Python render cache
 did, its log's three lines, with no Python: every live map through the driver (`pool map --all`), the pool index (`pool index`), and the record's site

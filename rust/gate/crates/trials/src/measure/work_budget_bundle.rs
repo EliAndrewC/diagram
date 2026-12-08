@@ -39,7 +39,7 @@ pub use derivation::{pool_sheets, sheet_budget, sizes, SheetBudget};
 
 pub(crate) type R<T> = Result<T, String>;
 
-const RUBRIC: &str = "docs/process/work-budget-rubric.md";
+const RUBRIC: &str = "docs/guidance/process/work-budget-rubric.md";
 const TABLE: &str = "docs/settings/work-budget.json";
 pub(crate) const RUNS: &str = "docs/records/work-budget";
 
