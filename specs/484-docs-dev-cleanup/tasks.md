@@ -36,3 +36,5 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T23 docs/guidance/maps/usage.md lines 42 and 125 (and migration-plan.md sections 1, 8) still name the deleted Python hamletgen/ as the hamlet generator; the generator is rust/phases/ since 444 (2026-11-07) - found by 484 T13, whose migration-plan update was its status table alone
       research: rendering
+- [ ] T27 claims: two stable decisions in docs/guidance/maps/buildings.md's Outer court section carry no claim - the stable's door at an end into the passage (a gable-entered stable) and no wall between the grooms' room and the passage, drawn as a dashed open edge (a GUESS, 449 T388); write a claim for each and check it (impl-drift UNCLAIMED on 484 T13's claims, outside the change)
+      research: rendering
