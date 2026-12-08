@@ -741,6 +741,7 @@ mod prewarm_idle;
 mod repair;
 mod role;
 mod staging_start;
+mod turn;
 mod unstarted;
 
 /// 461 T155: a batch's fix-up is handed out AT the batch's ref (`take ... at=<ref>`) - a cold tree and a warm one alike - and
