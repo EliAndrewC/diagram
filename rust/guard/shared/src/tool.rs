@@ -141,7 +141,7 @@ pub fn ask_gate(dir: &Path, script: &Path, args: &[&str], stdin: &str) -> Said {
 /// [`ask_gate`] for a hook's state query (`own-make`, `lock held`), which runs the binary there is, stale or not, and never builds
 /// one (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): with none it answers 1 at once. WHY (477 T180): the prompt's `lock held` query of the
 /// coordinator's launcher, its `l7r-gate` stale after develop moved, rebuilt it in the foreground behind a build slot every builder
-/// held, and the UserPromptSubmit hook ran past its 60 s timeout (2026-12-08 12:43:58Z and 12:44:58Z, each killed at 60.0 s, the
+/// held, and the `UserPromptSubmit` hook ran past its 60 s timeout (2026-12-08 12:43:58Z and 12:44:58Z, each killed at 60.0 s, the
 /// coordinator's gate rebuilt only at 12:47:09Z). A stale binary answers these queries as well as a fresh one. Its call proves no
 /// freshness (`GATE_FRESH`): the binary it ran may be stale.
 // GUARD_EDIT_OK: 477 T180 - adding an operation: a hook's gate query that never builds, nothing loosened

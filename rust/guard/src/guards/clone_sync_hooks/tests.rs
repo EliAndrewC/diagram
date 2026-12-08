@@ -907,7 +907,7 @@ fn own_make_is_asked_by_bash_and_once_a_prompt() {
 
 /// 477 T180: the prompt's two gate queries - `own-make` of the hook's tree's launcher, `lock held` of the clone's - run the binary
 /// there is and build none (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): a stale coordinator gate rebuilt behind a held build slot ran
-/// the UserPromptSubmit hook past its 60 s timeout on 2026-12-08.
+/// the `UserPromptSubmit` hook past its 60 s timeout on 2026-12-08.
 #[test]
 fn the_prompts_gate_queries_build_no_gate() {
     let w = World::new("gate-no-build");

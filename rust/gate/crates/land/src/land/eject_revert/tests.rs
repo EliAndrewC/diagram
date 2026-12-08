@@ -758,3 +758,15 @@ fn a_revert_that_stops_on_many_paths_names_the_first_and_where_the_rest_are() {
     assert!(why.contains(&file));
     assert_eq!(w.repairs().len(), 1);
 }
+
+/// A revert that cannot be made whose entry cannot be filed (the repairs' file a directory) says so and writes no eject line.
+#[test]
+fn a_revert_whose_entry_cannot_be_filed_is_refused_naming_the_repairs_file() {
+    let w = World::new("eject-unfiled", &[]);
+    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    std::fs::create_dir_all(write::repairs_path(&w.common())).unwrap();
+    let one = vec!["a (why)".to_owned()];
+    let why = super::cannot(&w.common(), NOW, &w.ejection(&c), (Vec::new(), one)).unwrap_err();
+    assert!(why.contains(write::REPAIRS), "{why}");
+    assert!(w.log().is_empty());
+}

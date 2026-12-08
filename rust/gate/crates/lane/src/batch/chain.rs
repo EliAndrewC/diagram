@@ -65,7 +65,7 @@ pub fn chained<'a>(
                 HandInState::Landed => {}
                 HandInState::Ejected(r) if moots.contains(r.as_str()) => {}
                 HandInState::Superseded
-                    if answered(w, on, whole.iter().chain(&batch).chain(&ahead)) =>
+                    if answered(w, on, &whole.iter().chain(&batch).chain(&ahead)) =>
                 {
                     carried.push((batch.len(), on));
                     ahead.push(on);
@@ -94,7 +94,7 @@ pub fn chained<'a>(
 fn answered<'b>(
     w: &World<'_>,
     on: &HandIn,
-    among: impl Iterator<Item = &'b &'b HandIn> + Clone,
+    among: &(impl Iterator<Item = &'b &'b HandIn> + Clone),
 ) -> bool {
     w.all
         .iter()
@@ -111,7 +111,7 @@ fn answered<'b>(
 fn cut_unanswered<'a>(w: &World<'a>, batch: &mut Vec<&'a HandIn>, carried: &[(usize, &'a HandIn)]) {
     while let Some(&(start, _)) = carried
         .iter()
-        .find(|(start, on)| *start < batch.len() && !answered(w, on, batch.iter()))
+        .find(|(start, on)| *start < batch.len() && !answered(w, on, &batch.iter()))
     {
         batch.truncate(start);
     }
