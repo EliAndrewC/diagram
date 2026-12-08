@@ -154,6 +154,70 @@ fn each_file_of_a_rolling_series_is_held_within_the_bar() {
     );
 }
 
+/// 484 T40: two sides each appending within the bar to one ledger part merge by row into a part over it - the last part, or one
+/// the other side already rolled past - which is let through once, up to what two sides within the bar can merge to.
+#[test]
+fn a_rolling_part_a_merge_took_past_the_bar_is_let_through_once() {
+    let rows =
+        "{\"file\":\"docs/records/review-ledger/*.md\",\"rolls\":true,\"task\":\"484 T04\"}\n";
+    let dir = at_base(
+        "merged",
+        &[
+            ("docs/records/review-ledger/2026-12.md", &bytes(CAP - 300)),
+            ("docs/records/review-ledger/2026-12-2.md", "the next part"),
+            (ROLLING, rows),
+        ],
+    );
+    // the merged part 1, past the bar though part 2 stands, and part 2 likewise: each crossed it in this change
+    put(
+        &dir,
+        "docs/records/review-ledger/2026-12.md",
+        &bytes(CAP + 400),
+    );
+    put(
+        &dir,
+        "docs/records/review-ledger/2026-12-2.md",
+        &bytes(2 * CAP),
+    );
+    assert_eq!(run(&dir).code, 0, "{}", run(&dir).stderr);
+    // past what two sides within the bar merge to
+    put(
+        &dir,
+        "docs/records/review-ledger/2026-12-2.md",
+        &bytes(2 * CAP + 1),
+    );
+    let refused = run(&dir);
+    assert!(
+        refused.code == 1
+            && refused.stderr.contains("2026-12-2.md is 40,001 bytes")
+            && !refused.stderr.contains("2026-12.md is"),
+        "{}",
+        refused.stderr
+    );
+    // a part already past the bar at the base grows no more
+    commit(&dir);
+    based(&dir);
+    put(
+        &dir,
+        "docs/records/review-ledger/2026-12-2.md",
+        "the next part",
+    );
+    put(
+        &dir,
+        "docs/records/review-ledger/2026-12.md",
+        &bytes(CAP + 401),
+    );
+    let refused = run(&dir);
+    assert!(
+        refused.code == 1
+            && refused
+                .stderr
+                .contains("2026-12.md is 20,401 bytes, over the 20,000-byte bar"),
+        "{}",
+        refused.stderr
+    );
+}
+
 #[test]
 fn a_moved_baseline_file_keeps_its_row_once_the_row_names_its_new_path() {
     let row = format!("{{\"file\":\"dev/big.md\",\"bytes\":{}}}\n", CAP + 100);
