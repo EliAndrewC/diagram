@@ -46,6 +46,7 @@ fn env(dir: &Path) -> Env {
         knobs: String::new(),
         sched: String::new(),
         built: String::new(),
+        waits: String::new(),
         repair_hand: String::new(),
         lane_agent: false,
         tools: dir.join("tools"),

@@ -3,9 +3,9 @@
 //! whose tasks landed, named and left held at a handout ([`landed_held`], 468 T172).
 //!
 //! AT `staging`'S TIP (468 T49, 470 T34): at start-base `develop`, a `[blocking]` task, or one whose line names a commit or a task's
-//! done commit `staging` holds and `develop` lacks, starts at `staging`'s tip ([`staging_start`]), main taken in first as at
-//! `develop` (`base.rs`). The rule is the shared crate's (`l7r_shared::builder_queue::staging_start`, moved there by 468 T186), so
-//! the ranking passes over a task whose line `develop` lacks only where its tree would start at `develop`.
+//! done commit `staging` holds and `develop` lacks, starts at `staging`'s tip ([`staging_start_waiting`]), main taken in first
+//! as at `develop` (`base.rs`). The rule is the shared crate's (`l7r_shared::builder_queue::staging_start`, moved there by 468
+//! T186), so the ranking passes over a task whose line `develop` lacks only where its tree would start at `develop`.
 
 use std::fmt::Write as _;
 use std::path::PathBuf;
@@ -26,8 +26,8 @@ pub(super) struct Start {
     pub builds: bool,
     /// At `develop`'s tip, main taken into `staging` and the tree's own base made there once held (`base.rs`).
     pub develop: bool,
-    /// At `staging`'s tip in its place, and why ([`staging_start`], 468 T49): main taken in first, the tree brought to the tip
-    /// that then stands (`base.rs`).
+    /// At `staging`'s tip in its place, and why ([`staging_start_waiting`], 468 T49): main taken in first, the tree brought to
+    /// the tip that then stands (`base.rs`).
     pub staging: Option<String>,
 }
 
@@ -37,12 +37,13 @@ pub(super) const BATCH: &str = "refs/l7r/batch/";
 /// `staging`'s branch.
 pub(super) const STAGING: &str = "refs/heads/staging";
 
-/// Why a handout of `tasks` starts at `staging`'s tip (the module's doc): the shared rule the ranking asks too (468 T186).
-pub(crate) use l7r_shared::builder_queue::staging_start::staging_start;
+/// Why a handout of `tasks` starts at `staging`'s tip (the module's doc): the shared rule the ranking asks too (468 T186), with
+/// a brief's `WAITS=` beside a queue entry's `waits=` (477 T169).
+pub(crate) use l7r_shared::builder_queue::staging_start::staging_start_waiting;
 
 /// The start `at` asks for `tasks` of `feature`: for none, `develop`'s tip where the knob says so - `staging`'s where
-/// [`staging_start`] gives a reason - else the clone's HEAD; else the commit that ref names (a fix-up's batch, whatever the knob
-/// says), or the refusal where it names none.
+/// [`staging_start_waiting`] gives a reason (the brief's `WAITS=` read too) - else the clone's HEAD; else the commit that ref names
+/// (a fix-up's batch, whatever the knob says), or the refusal where it names none.
 pub(super) fn start_of(
     p: &Pool,
     at: Option<&str>,
@@ -53,7 +54,7 @@ pub(super) fn start_of(
     let Some(name) = at else {
         if env.develop {
             let sha = super::base::develop_tip(p).map_err(refused)?;
-            let Some(why) = staging_start(&p.clone, feature, tasks) else {
+            let Some(why) = staging_start_waiting(&p.clone, feature, tasks, &env.waits) else {
                 return Ok(Start {
                     sha,
                     name: "develop's tip".to_owned(),

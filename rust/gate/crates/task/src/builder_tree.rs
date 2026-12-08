@@ -961,7 +961,7 @@ pub mod task_branch;
 
 pub(crate) use base::record_crates;
 use standing::{adopt, drop_tree, lane_start, list};
-pub(crate) use start::staging_start;
+pub(crate) use start::staging_start_waiting;
 use start::{cold_at, landed_held, start_of};
 
 pub(crate) use env::Env;

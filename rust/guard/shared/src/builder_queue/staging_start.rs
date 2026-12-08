@@ -15,7 +15,8 @@
 //! handed out at develop and its builder brought T27 in by hand. A dependency the line does not name is not seen, but for:
 //!
 //! A WAITED-ON TASK (477 T167): a task whose queue entry's `waits=` names a task whose done commit is so held starts there too
-//! ([`waited`]) - 484 T11's line said only "after (a)" of T10, handed in onto staging alone. And:
+//! ([`waited`]) - 484 T11's line said only "after (a)" of T10, handed in onto staging alone - and so does one a brief says waits
+//! on such a task (`make builder-brief WAITS=`, [`staging_start_waiting`], 477 T169), for a task with no queue entry. And:
 //!
 //! A SAME-CRATE SIBLING (477 T17): a task whose queue entry names a crate that another task of its feature's hand-in on
 //! `develop..staging` changed starts there too ([`sibling`]) - a step's units in one crate build on each other's test helpers.
@@ -57,6 +58,21 @@ fn holds(clone: &Path, a: &str, b: &str) -> bool {
 /// `staging` does not exist or nothing says so.
 #[must_use]
 pub fn staging_start(clone: &Path, key: &str, tasks: &[String]) -> Option<String> {
+    staging_start_waiting(clone, key, tasks, "")
+}
+
+// GUARD_EDIT_OK: feature 477 T169 - a new operation: a brief's WAITS= read beside the queue entry's waits=
+/// [`staging_start`] with `waits`, the tasks a brief says its tasks wait on (`make builder-brief WAITS=`, 477 T169) as
+/// written, read after the queue entry's `waits=` as it is ([`staging_task`]). WHY: 484 T11 had no queue entry - the session's
+/// `make queue-add ... WAITS=T10` failed, its refusal unread - and was briefed unlisted on `SCHED_OK`, its line saying only
+/// "after (a)": with nowhere a tool reads to name T10, its tree started at `develop`.
+#[must_use]
+pub fn staging_start_waiting(
+    clone: &Path,
+    key: &str,
+    tasks: &[String],
+    waits: &str,
+) -> Option<String> {
     let tip = format!("{STAGING}^{{commit}}");
     git_ok(clone, &["rev-parse", "-q", "--verify", &tip])?;
     tasks.iter().find_map(|t| {
@@ -76,6 +92,11 @@ pub fn staging_start(clone: &Path, key: &str, tasks: &[String]) -> Option<String
             .or_else(|| {
                 waited(clone, f, id).map(|(named, sha)| {
                     format!("{t}'s queue entry waits on {named}, whose done commit {sha} staging holds and develop lacks")
+                })
+            })
+            .or_else(|| {
+                staging_task(clone, f, id, waits).map(|(named, sha)| {
+                    format!("{t}'s brief waits on {named} (WAITS=), whose done commit {sha} staging holds and develop lacks")
                 })
             })
             .or_else(|| {

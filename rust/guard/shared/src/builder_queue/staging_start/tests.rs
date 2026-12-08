@@ -311,3 +311,34 @@ fn a_task_its_queue_entry_waits_on_whose_hand_in_only_staging_holds_starts_at_st
     .unwrap();
     assert_eq!(at(), None);
 }
+
+#[test]
+fn an_unlisted_task_briefed_with_waits_on_a_task_only_staging_holds_starts_at_staging_s_tip() {
+    // 477 T169: 484 T11 had no queue entry (its queue-add WAITS=T10 failed, unread) and was briefed unlisted on SCHED_OK, its
+    // line saying only "after (a)": nothing a tool reads named T10, so its tree started at develop
+    let (_dir, root) = world("staging-start-brief-waits");
+    let (develop, _) = three(
+        &root,
+        "- [ ] T10 split (a)\n- [ ] T11 split (b), after (a)\n",
+    );
+    let done = on_staging(&root, "9001 T10: split (a)");
+    let tasks = ["T11".to_owned()];
+    // no queue entry and no WAITS=: none, as before
+    assert_eq!(staging_start(&root, "9001", &tasks), None);
+    // written as a brief takes it, more than one task and a word not a task
+    let at = || staging_start_waiting(&root, "9001", &tasks, "GM, T10");
+    assert_eq!(
+        at(),
+        Some(format!(
+            "T11's brief waits on 9001 T10 (WAITS=), whose done commit {} staging holds and develop lacks",
+            &done[..10]
+        ))
+    );
+    // develop holding it: none
+    git(&root, &["update-ref", DEVELOP, &done]);
+    assert_eq!(at(), None);
+    git(&root, &["update-ref", DEVELOP, &develop]);
+    // a wait on no task, or on itself: none
+    assert_eq!(staging_start_waiting(&root, "9001", &tasks, "GM"), None);
+    assert_eq!(staging_start_waiting(&root, "9001", &tasks, "T11"), None);
+}

@@ -66,6 +66,10 @@ pub(crate) struct Env {
     /// `BUILT_OK`: the ground on which `make builder-brief` briefs a task whose own line names evidence, standing, that it is already
     /// built (477 T159, `builder_brief/built.rs`).
     pub built: String,
+    /// `WAITS`: the tasks `make builder-brief` says its tasks wait on (477 T169), read beside a queue entry's `waits=` where the
+    /// tree starts ([`l7r_shared::builder_queue::staging_start::staging_start_waiting`]): a task with no queue entry has no other
+    /// place to name its wait. Taken as written: the rule reads each task id in it (`T<n>`, `<feature> T<n>`).
+    pub waits: String,
     /// `REPAIR_HAND_OK`: the ground on which `make builder-brief` briefs by hand a repair the lane's runner owns (468 T153).
     pub repair_hand: String,
     /// The brief runs under the lane's runner (its marker `L7R_LANE_AGENT` set, 468 T153): the runner's own dispatch.
@@ -129,6 +133,7 @@ impl Env {
             knobs,
             sched: var("SCHED_OK"),
             built: var("BUILT_OK"),
+            waits: var("WAITS"),
             repair_hand: var("REPAIR_HAND_OK"),
             lane_agent: l7r_shared::lane_wake::agent::started_by(Some(&var(
                 l7r_shared::lane_wake::agent::ENV,
