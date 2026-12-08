@@ -137,3 +137,25 @@ fn each_month_files_rows_are_committed_and_a_new_one_opens_with_its_head() {
     );
     assert!(commit_each(&[(d.join("../nowhere/x.md"), "r".to_owned())], "m").is_err());
 }
+
+/// 477 T211, RED FIRST: ledger-owed committed 27c441fab1 on the merge a `make file-staged` had made in the clone itself, and the
+/// next filing left it on no ref. The commit waits on the tree's commit lock a filing holds.
+#[test]
+fn a_commit_waits_on_the_tree_s_commit_lock() {
+    let d = dir("own-commit-locked");
+    sh(
+        &d,
+        "git init -q && git config user.name t && git config user.email t@t && printf 'h\\n' > ledger.md && git add . && git commit -qm one",
+    );
+    let filing = crate::reviews::clone_lock::held(&d, "make file-staged", 0.0).unwrap();
+    let start = std::time::Instant::now();
+    let held = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(400));
+        drop(filing);
+    });
+    let made = commit(&d.join("ledger.md"), &rows(&["r"]), "m");
+    assert!(made.is_ok(), "{made:?}");
+    let waited = start.elapsed();
+    assert!(waited.as_millis() >= 400, "{waited:?}");
+    held.join().unwrap();
+}

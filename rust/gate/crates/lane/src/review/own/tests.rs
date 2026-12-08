@@ -304,3 +304,32 @@ fn another_writer_s_edits_made_while_the_carry_files_stay_out_of_its_commit() {
     let ours = left.contains("+- [ ] T09") || left.contains("+## T09");
     assert!(ok && left.contains("+- a history line") && !ours, "{left}");
 }
+
+/// 477 T211, RED FIRST: the tier review's carry committed 033bea7298 on the clone's HEAD while a `make file-staged` ran there, and the
+/// next filing left it on no ref. The carry's commit waits on the tree's commit lock a filing holds.
+#[test]
+fn the_carry_s_commit_waits_on_the_tree_s_commit_lock() {
+    let common = scratch("carry-own-locked-common");
+    let check = checked(&common);
+    let dir = tree("carry-own-locked");
+    let filing =
+        l7r_gate_reviews::reviews::clone_lock::held(&dir, "make file-staged", 0.0).unwrap();
+    let start = std::time::Instant::now();
+    let held = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(400));
+        drop(filing);
+    });
+    let (said, code) = super::super::fixed(
+        (&common, &dir),
+        "u",
+        "lane-125",
+        "fff999",
+        &check,
+        &file_box,
+    )
+    .unwrap();
+    assert_eq!(code, 0, "{said}");
+    let waited = start.elapsed();
+    assert!(waited.as_millis() >= 400, "{waited:?}");
+    held.join().unwrap();
+}

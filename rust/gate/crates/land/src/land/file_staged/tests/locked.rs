@@ -1,0 +1,72 @@
+//! 477 T211, RED FIRST on 2026-12-08's overlap (the coordinator's reflog, 13:18:36-13:19:41): the session's `make file-staged`
+//! merged the clone's 7a62e91696 in the clone itself (b5f41a34cd) while the tier-cycle's ledger-owed committed 27c441fab1 on that
+//! merge, and the tier-cycle's `make file-staged COMMITTED=1` that followed checked out `staging`'s 3891dc7f55 for its merge, stopped,
+//! and could not go back: 482's held drafts, left on disk untracked by the stopped merge, were in the way of the checkout of its own
+//! commit, so the clone stood at `staging`'s tip - 033bea7298 and 27c441fab1 on no ref, 482's directory dropped from HEAD. A filing
+//! holds the clone's commit lock while it runs, and goes back to its own commit over untracked copies of that commit's own files.
+
+use std::cell::Cell;
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::ci::fixtures::{git, put};
+
+use super::super::super::branches::STAGING;
+use super::super::{file, file_committed, onto};
+use super::{World, STAGED, TASKS_MD};
+
+/// The lock the tier-cycle's commits in the tree wait on, in the tree's own git directory.
+fn lock_of(tree: &Path) -> PathBuf {
+    PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"])).join("l7r-clone-commit.lock")
+}
+
+/// Whether another writer could take the tree's commit lock now.
+fn free(tree: &Path) -> bool {
+    l7r_shared::tool::flock_within(&lock_of(tree), 0.0)
+        .unwrap()
+        .is_some()
+}
+
+#[test]
+fn a_filing_holds_the_clone_s_commit_lock_while_it_runs() {
+    let w = World::new("file-staged-locked", STAGED);
+    w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
+    put(&w.root, TASKS_MD, &super::with_task("T10"));
+    let (root, seen) = (w.root.clone(), Cell::new(None));
+    let writer = || seen.set(Some(free(&root)));
+    let said = file(&w.root, "451: T10 filed", &[], Some(&writer));
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(seen.get(), Some(false), "the lock was free mid-filing");
+    assert!(free(&w.root), "the lock outlived the filing");
+    // COMMITTED=1, the tier-cycle's own filing, holds it too
+    w.hand_in(&[("rust/second.rs", "fn s() {}\n")]);
+    put(&w.root, TASKS_MD, &super::with_task("T11"));
+    git(&w.root, &["commit", "-qam", "451: T11 filed"]);
+    let said = file_committed(&w.root, Some(&writer));
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(seen.get(), Some(false), "the lock was free mid-filing");
+}
+
+#[test]
+fn the_clone_goes_back_to_its_commit_over_untracked_copies_of_its_own_files() {
+    let w = World::new("file-staged-back", STAGED);
+    let tip = w.rev(STAGING);
+    put(&w.root, "specs/482-new/request.md", "# Request\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "482: request.md"]);
+    let head = w.rev("HEAD");
+    // the stopped merge's leftovers: the clone at staging's tip, the held draft on disk, untracked
+    git(&w.root, &["checkout", "-q", "--detach", &tip]);
+    put(&w.root, "specs/482-new/request.md", "# Request\n");
+    let note = onto(&w.root, &tip, &head);
+    assert_eq!(note, Ok(None));
+    assert_eq!(w.rev("HEAD"), head);
+    assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
+    // a file in the way that is not the commit's own text is another writer's: kept, the checkout's refusal said
+    git(&w.root, &["checkout", "-q", "--detach", &tip]);
+    put(&w.root, "specs/482-new/request.md", "# Another writer's\n");
+    let why = onto(&w.root, &tip, &head).unwrap_err();
+    assert!(why.contains("would be overwritten"), "{why}");
+    assert_eq!(w.rev("HEAD"), tip);
+    let kept = std::fs::read_to_string(w.root.join("specs/482-new/request.md")).unwrap();
+    assert_eq!(kept, "# Another writer's\n");
+}

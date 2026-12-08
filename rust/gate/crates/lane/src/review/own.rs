@@ -105,6 +105,12 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
     }
     let top = top(tree).ok_or_else(|| format!("{} is in no repository", tree.display()))?;
     let gitdir = PathBuf::from(git(&top, &["rev-parse", "--absolute-git-dir"], "", None)?.trim());
+    // never on a commit a filing has HEAD at mid-run (477 T211): the tree's commit lock, held to the index's follow below
+    let lock = l7r_gate_reviews::reviews::clone_lock::held(
+        &top,
+        "make tier-review's carry",
+        l7r_gate_reviews::reviews::clone_lock::WAIT,
+    )?;
     let head = git(&top, &["rev-parse", "--verify", "HEAD"], "", None)?
         .trim()
         .to_owned();
@@ -144,6 +150,7 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
             .then(|| git(&top, &follow, "", None))
             .transpose()?;
     }
+    drop(lock);
     git(&top, &["rev-parse", "--short", made], "", None).map(|s| Some(s.trim().to_owned()))
 }
 

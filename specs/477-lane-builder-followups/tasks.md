@@ -48,3 +48,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T214 archive/INDEX.md outgrows the md-size bar: l7r_shared::speckit::archive::note_text lists every part a row (about 60-80 bytes), and with 477 T201's 20,000-byte parts a feature's part count rises about 3x (461's INDEX.md 12,714 bytes on 2026-12-08), yet specs/*/archive/INDEX.md has no docs/settings/md-rolling.jsonl row - cap the table (the index.json holds it) or declare and roll the note
       research: rendering
+- [ ] T215 a held-back filing keeps the clone's commits out of staging's ancestry: 3891dc7f55's filing said '432 commit(s) of the clone filed' (rev-list staging..HEAD), since held::without gives staging a one-parent commit and held::kept leaves the clone's own commits beside it; staging..HEAD, which builder_tree/settled.rs reads as unfiled, grows with every held filing until the held directory files (rust/gate/crates/land/src/land/file_staged/held.rs) - measure whether settled.rs or the count misleads, and say only the clone's commits staging lacks by content
+      research: rendering

@@ -391,12 +391,38 @@ fn under(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
 }
 
 /// The tree moved from `from` to `to` where [`under`] finds its HEAD still at `from`; else left, the note said.
-fn onto(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
+pub(super) fn onto(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
     let note = under(tree, from, to)?;
     if note.is_none() {
-        must(tree, &["checkout", "-q", "--detach", to])?;
+        over_its_own(tree, to)?;
     }
     Ok(note)
+}
+
+/// THE WAY BACK OVER THE COMMIT'S OWN FILES (477 T211): `tree` checked out at `to`, where the checkout stops only on untracked files
+/// that hold `to`'s own text byte for byte, those removed first and the checkout run again. WHY: on 2026-12-08 at 13:19:41 a
+/// filing's merge stopped and left 482's held drafts on disk untracked, and its checkout of the clone's own commit 27c441fab1 refused
+/// on them, so the clone stood at `staging`'s tip with its commits on no ref. A file in the way that differs is another writer's:
+/// kept, and the checkout's refusal returned as before.
+fn over_its_own(tree: &Path, to: &str) -> Result<(), String> {
+    let args = ["checkout", "-q", "--detach", to];
+    let (rc, out) = git(tree, &args)?;
+    if rc == 0 {
+        return Ok(());
+    }
+    let others = must_raw(tree, &["ls-files", "--others", "-z"])?;
+    let mut cleared = false;
+    for p in others.split('\0').filter(|p| !p.is_empty()) {
+        let (rc, theirs) = git(tree, &["rev-parse", "-q", "--verify", &format!("{to}:{p}")])?;
+        if rc == 0 && must(tree, &["hash-object", "--", p])? == theirs.trim() {
+            std::fs::remove_file(tree.join(p)).map_err(|e| format!("{p}: {e}"))?;
+            cleared = true;
+        }
+    }
+    if cleared && git(tree, &args)?.0 == 0 {
+        return Ok(());
+    }
+    Err(format!("git {} failed: {}", args.join(" "), out.trim()))
 }
 
 /// The clone at `tree` moved from `head` to `to` by a plain checkout, which carries its uncommitted work; the session's own edits of
@@ -589,6 +615,12 @@ fn run(
     if let Some(why) = ground(tree, Door::Clone)? {
         return Ok(refused(&why));
     }
+    // no tier-cycle commit lands in the clone while the filing runs (477 T211): the tree's commit lock, held to the reply
+    let _lock = l7r_gate_reviews::reviews::clone_lock::held(
+        tree,
+        "make file-staged",
+        l7r_gate_reviews::reviews::clone_lock::WAIT,
+    )?;
     let (made, left, done) = match committed(tree, msg, files)? {
         Ok(done) => done,
         Err(why) => return Ok(refused(&why)),
@@ -631,6 +663,11 @@ fn committed_only(tree: &Path, between: Option<&dyn Fn()>) -> Result<Reply, Stri
     if let Some(why) = ground(tree, Door::Clone)? {
         return Ok(refused(&why));
     }
+    let _lock = l7r_gate_reviews::reviews::clone_lock::held(
+        tree,
+        "make file-staged COMMITTED=1",
+        l7r_gate_reviews::reviews::clone_lock::WAIT,
+    )?;
     let left = lines(&git(tree, &["diff", "HEAD", "--no-renames", "--name-only"])?.1);
     let mut reply = filing(tree, &left, false, between)?;
     if !left.is_empty() {

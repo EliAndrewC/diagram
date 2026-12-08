@@ -17,6 +17,7 @@ pub mod agent_sync;
 pub mod calibration;
 pub mod census;
 pub mod checkpoint;
+pub mod clone_lock;
 pub mod closing;
 pub mod coverage;
 pub mod glyph;

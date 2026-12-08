@@ -215,10 +215,18 @@ pub(super) fn commit(ledger: &Path, rows: &[String], message: &str) -> Result<St
         top,
         index,
     };
-    tries(|| {
+    // never on a commit a filing has HEAD at mid-run (477 T211): the tree's commit lock, held until the rows are committed
+    let lock = crate::reviews::clone_lock::held(
+        &at.top,
+        "make ledger-owed COMMIT=",
+        crate::reviews::clone_lock::WAIT,
+    )?;
+    let made = tries(|| {
         let head = git(&at.top, &["rev-parse", "--verify", "HEAD"], "", &[])?;
         attempt(&at, head.trim(), rows, message)
-    })
+    });
+    drop(lock);
+    made
 }
 
 /// Each file's rows of `written` (the file a row went to, and the row; 484 T04: the folder's month files) committed by [`commit`], in

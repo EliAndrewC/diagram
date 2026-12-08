@@ -891,6 +891,7 @@ mod committed;
 mod coverage;
 mod develop;
 mod held;
+mod locked;
 mod pages;
 mod verified;
 
