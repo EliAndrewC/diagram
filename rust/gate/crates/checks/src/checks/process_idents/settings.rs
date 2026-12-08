@@ -616,11 +616,14 @@ pub(super) fn write(root: &Path, seed: bool) -> Result<String, String> {
         (false, None) => return Ok(format!("no {BASELINE} to prune")),
         (false, Some(have)) => {
             let (_, used) = carried(&found, &rows(&have));
-            // the checklist rule's lines kept as they stand: they are its to prune
-            lines(&have)
-                .into_iter()
-                .filter(|v| checklist(v) || used.contains(&key(v)))
-                .map(|v| v.to_string() + "\n")
+            // every kept line's text as it stands, never re-serialized (481 T27); the checklist rule's lines kept whole: they are
+            // its to prune
+            have.lines()
+                .filter(|l| {
+                    serde_json::from_str::<Value>(l)
+                        .is_ok_and(|v| checklist(&v) || used.contains(&key(&v)))
+                })
+                .map(|l| l.to_owned() + "\n")
                 .collect()
         }
     };
