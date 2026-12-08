@@ -76,3 +76,9 @@ the research record's existing page bar. Measured that day: docs/ has 15 of 27 .
 ## No gate on moves and deletes (2026-12-08)
 
 > To be clear, because we are using version control, it's not really that big of a deal if we delete things and then push those deletes, because the things are recoverable if we decide to undelete them later. So you don't need to worry about nothing moving or getting deleted until I've said yes. And in fact, I think that you should proceed with making the moves and deletes, and then I can review more easily how it looks when you're done, which is easier than reviewing the table. So please make that change to the plan.
+
+## One process folder, and a per-file audit (2026-12-08)
+
+> I don't like having a docs/process folder and then a docs/guidance/process folder as separate things.
+>
+> And in general have we audited each file and directory to see whether it still needs to exist?
