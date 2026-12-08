@@ -25,3 +25,11 @@ The GM, 2026-12-06 14:51 UTC (verbatim, the coordinating session's transcript), 
 The session answered that none had a row waiting and that such a feature would close itself (T04); he did not object.
 
 This feature was asked for by the GM, so it is approved by the asking (the GM 2026-10-18: *"you should treat features that I have asked to be filed as automatic approval, and therefore you should not ask in the future"*).
+
+## 2026-12-08 - a task's box ticks when it reaches develop
+
+<!-- SOURCE: GM NOTES -->
+> Should it be the case that a task's box is ticked only when it lands on main? That doesn't seem like it should be the case, because if we're branching off of develop, then shouldn't it tick when it reaches develop? I don't know whether this corresponds to an existing process decision with its own ident, but if it does, then we should consider whether that decision needs to be reversed. And if there is not an existing decision for this particular issue, then we should make one, and then decide, and then do something.
+
+> Well, I have to go to work, so I think we should lock in a decision for now, which will eventually be subject to a more rigorous process review, as will all of our process decisions that are each represented by an ident. And I think the decision should probably be that we do indeed tick off tasks as they reach develop, rather than when they reach main. And that way, you can continue on in that way while I go to work.
+<!-- END SOURCE -->
