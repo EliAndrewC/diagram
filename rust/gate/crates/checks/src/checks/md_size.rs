@@ -1,0 +1,277 @@
+//! The size bar on every tracked .md (feature 484 T02; spec FR-009, US4 scenarios 1, 3 and 4; plan D5): no .md a change touches
+//! grows past what a session or the GM can read. Run by hand alone until 484 T08 records the baseline and arms it in `make quick`
+//! and `make static`. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+//!
+//! THE FOUR RULES, on each .md the change adds or edits (a removed one is not judged): a file on neither list may not cross the bar;
+//! a file in [`BASELINE`] may not grow past its row's bytes and may shrink and regrow to them; a file [`ROLLING`] declares whose
+//! tool does not roll over yet (`rolls` false) follows those two, its message naming its roll-over `task`; each file of a series
+//! whose tool rolls over (`rolls` true) is held within the bar. A file moved by `git mv` keeps its row, the row's path changed in
+//! the same change. The baseline only shrinks against the change's base, as `dev/process-citation-baseline.jsonl` does.
+//! `--report` lists every tracked .md over the bar, judging nothing.
+
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+use std::path::Path;
+
+use serde_json::Value;
+
+use super::rust_tooling::fnmatches;
+use super::{git_text, git_z, Outcome};
+
+pub(super) const USAGE_LOG_TOOL: &str = "check-md-size";
+/// PROCESS: GUESS
+/// The GM's bar (484 request.md, "The size bar": "Something like 20 KB?"), read as 20,000 bytes as the research record's page bar is.
+const CAP: usize = 20_000;
+/// One row `{"file","bytes"}` per .md over the bar when the check arms (484 T08 records it); 484 T04 moves both files where T03
+/// puts `dev/`'s process files.
+pub(super) const BASELINE: &str = "dev/md-size-baseline.jsonl";
+/// One row `{"file","rolls","task"}` per file or series a tool appends to, `file` a path or a glob (`*` crosses `/`).
+pub(super) const ROLLING: &str = "dev/md-rolling.jsonl";
+const USAGE: &str = "usage: l7r-gate check md-size [--report] [--base <rev>]\n";
+
+fn with_commas(n: usize) -> String {
+    let digits = n.to_string();
+    let mut out = String::new();
+    for (at, c) in digits.chars().enumerate() {
+        if at > 0 && (digits.len() - at) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    out
+}
+
+struct Rolling {
+    file: String,
+    rolls: bool,
+    task: String,
+}
+
+/// A list file's rows, each line parsed by `row`; a line that is not a row is named in `bad`.
+fn rows<T>(text: &str, list: &str, bad: &mut String, row: impl Fn(&Value) -> Option<T>) -> Vec<T> {
+    let mut out = Vec::new();
+    for (at, line) in text
+        .lines()
+        .enumerate()
+        .filter(|(_, l)| !l.trim().is_empty())
+    {
+        match serde_json::from_str::<Value>(line)
+            .ok()
+            .as_ref()
+            .and_then(&row)
+        {
+            Some(r) => out.push(r),
+            None => {
+                let _ = writeln!(
+                    bad,
+                    "md-size: {list} line {} is not a row of its form - mend or remove it",
+                    at + 1
+                );
+            }
+        }
+    }
+    out
+}
+
+fn baseline_row(v: &Value) -> Option<(String, usize)> {
+    Some((
+        v["file"].as_str()?.to_owned(),
+        usize::try_from(v["bytes"].as_u64()?).ok()?,
+    ))
+}
+
+fn rolling_row(v: &Value) -> Option<Rolling> {
+    Some(Rolling {
+        file: v["file"].as_str()?.to_owned(),
+        rolls: v["rolls"].as_bool()?,
+        task: v["task"].as_str()?.to_owned(),
+    })
+}
+
+fn baseline(text: &str, bad: &mut String) -> BTreeMap<String, usize> {
+    rows(text, BASELINE, bad, baseline_row)
+        .into_iter()
+        .collect()
+}
+
+/// Each .md the change adds or edits since `base`, with the path a rename moved it from.
+fn touched(root: &Path, base: &str) -> Vec<(String, Option<String>)> {
+    let diffed = git_z(
+        root,
+        &["diff", "--name-status", "-M", "-z", base, "--", "*.md"],
+    )
+    .unwrap_or_default();
+    let mut out = Vec::new();
+    let mut fields = diffed.into_iter();
+    while let Some(status) = fields.next() {
+        let first = fields.next().unwrap_or_default();
+        if status.starts_with('R') || status.starts_with('C') {
+            let to = fields.next().unwrap_or_default();
+            out.push((to, status.starts_with('R').then_some(first)));
+        } else {
+            out.push((first, None));
+        }
+    }
+    let new = git_z(
+        root,
+        &[
+            "ls-files",
+            "--others",
+            "--exclude-standard",
+            "-z",
+            "--",
+            "*.md",
+        ],
+    )
+    .unwrap_or_default();
+    out.extend(new.into_iter().map(|n| (n, None)));
+    out.retain(|(n, _)| root.join(n).is_file());
+    out
+}
+
+fn size(root: &Path, rel: &str) -> usize {
+    std::fs::metadata(root.join(rel)).map_or(0, |m| usize::try_from(m.len()).unwrap_or(usize::MAX))
+}
+
+/// The refusal for one touched file, if any.
+fn judge(
+    file: &str,
+    n: usize,
+    listed: &BTreeMap<String, usize>,
+    rolling: &[Rolling],
+    from: Option<&str>,
+) -> Option<String> {
+    let bytes = with_commas(n);
+    let row = listed.get(file).copied();
+    if let Some(r) = rolling
+        .iter()
+        .find(|r| r.file == file || fnmatches(file, &r.file))
+    {
+        if r.rolls {
+            return (n > CAP).then(|| format!("md-size: {file} is {bytes} bytes, over the {}-byte bar, a file of the rolling series {} whose tool rolls over - start its next file at the bar, as its tool does, and write the rest there.\n", with_commas(CAP), r.file));
+        }
+        let limit = row.unwrap_or(CAP);
+        return (n > limit).then(|| {
+            let past = row.map_or_else(|| format!("past the {}-byte bar", with_commas(CAP)), |b| format!("past its recorded {}", with_commas(b)));
+            format!("md-size: {file} is {bytes} bytes, {past}: its tool does not roll over yet ({ROLLING}) - append no more here until the roll-over task {} makes it roll over, or build that roll-over now.\n", r.task)
+        });
+    }
+    if let Some(b) = row {
+        return (n > b).then(|| format!("md-size: {file} is {bytes} bytes, past the {} bytes {BASELINE} records for it - it may shrink but never grow past that: split it by topic or date, or put what you add in a file of its own.\n", with_commas(b)));
+    }
+    if n <= CAP {
+        return None;
+    }
+    if let Some(old) = from.filter(|o| listed.contains_key(*o)) {
+        return Some(format!("md-size: {file} was moved from {old}, whose {BASELINE} row still names {old} - change the row's path to {file} in this change.\n"));
+    }
+    Some(format!("md-size: {file} is {bytes} bytes, over the {}-byte bar - split it into files each within the bar, by topic or by date; a file a tool appends to rolls over instead: declare it in {ROLLING} with its roll-over task.\n", with_commas(CAP)))
+}
+
+/// The baseline's rows the base's copy lacks or holds lower, a moved file's row matched to its old path's.
+fn raised(
+    root: &Path,
+    base: &str,
+    listed: &BTreeMap<String, usize>,
+    moved: &BTreeMap<&str, &str>,
+) -> String {
+    let spec = format!("{base}:{BASELINE}");
+    if base.is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
+        return String::new();
+    }
+    let was = baseline(&git_text(root, &["show", &spec]), &mut String::new());
+    let mut out = String::new();
+    for (file, n) in listed {
+        let then = was
+            .get(file)
+            .or_else(|| moved.get(file.as_str()).and_then(|old| was.get(*old)));
+        if then.is_none_or(|t| n > t) {
+            let _ = writeln!(out, "md-size: {BASELINE} raises or adds {file} ({} bytes) against the base - the baseline only shrinks: put the row back and split the file instead.", with_commas(*n));
+        }
+    }
+    out
+}
+
+fn report(root: &Path) -> Outcome {
+    let tracked = git_z(root, &["ls-files", "-z", "--", "*.md"]).unwrap_or_default();
+    let mut over: Vec<(usize, &String)> = tracked
+        .iter()
+        .map(|f| (size(root, f), f))
+        .filter(|(n, _)| *n > CAP)
+        .collect();
+    over.sort_by(|a, b| b.cmp(a));
+    let mut out = String::new();
+    for (n, f) in &over {
+        let _ = writeln!(out, "{:>11}  {f}", with_commas(*n));
+    }
+    let _ = writeln!(
+        out,
+        "{} of {} tracked .md file(s) over the {}-byte bar",
+        over.len(),
+        tracked.len(),
+        with_commas(CAP)
+    );
+    Outcome::out(out)
+}
+
+/// `l7r-gate check md-size [--report] [--base <rev>]`: the .md a change touched since `--base` (the hand-in's base where one is
+/// named, else the merge base with `origin/main`), each held to its rule.
+pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
+    let mut base = None;
+    let mut at = 0;
+    while let Some(a) = args.get(at) {
+        match a.as_str() {
+            "--report" => return report(root),
+            "--base" => match args.get(at + 1) {
+                Some(b) => base = Some(git_text(root, &["rev-parse", b]).trim().to_owned()),
+                None => return Outcome::usage(USAGE),
+            },
+            _ => return Outcome::usage(USAGE),
+        }
+        at += 2;
+    }
+    let base = base.unwrap_or_else(|| {
+        l7r_gate_core::delta_base::named(root).unwrap_or_else(|| {
+            git_text(root, &["merge-base", "HEAD", "origin/main"])
+                .trim()
+                .to_owned()
+        })
+    });
+    let mut err = String::new();
+    let listed = baseline(
+        &std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default(),
+        &mut err,
+    );
+    let rolling = rows(
+        &std::fs::read_to_string(root.join(ROLLING)).unwrap_or_default(),
+        ROLLING,
+        &mut err,
+        rolling_row,
+    );
+    for file in listed.keys().filter(|f| !root.join(f).is_file()) {
+        let _ = writeln!(err, "md-size: {BASELINE} names {file}, no file - a moved file's row takes its new path, a removed file's row goes.");
+    }
+    let changed = touched(root, if base.is_empty() { "HEAD" } else { &base });
+    for (file, from) in &changed {
+        err.extend(judge(
+            file,
+            size(root, file),
+            &listed,
+            &rolling,
+            from.as_deref(),
+        ));
+    }
+    let moved: BTreeMap<&str, &str> = changed
+        .iter()
+        .filter_map(|(f, o)| Some((f.as_str(), o.as_deref()?)))
+        .collect();
+    err += &raised(root, &base, &listed, &moved);
+    if err.is_empty() {
+        Outcome::out(String::new())
+    } else {
+        Outcome::refuse(err)
+    }
+}
+
+#[cfg(test)]
+mod tests;
