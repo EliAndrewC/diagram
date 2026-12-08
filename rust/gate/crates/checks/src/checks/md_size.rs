@@ -5,7 +5,7 @@
 //! THE FOUR RULES, on each .md the change adds or edits (a removed one is not judged): a file on neither list may not cross the bar;
 //! a file in [`BASELINE`] may not grow past its row's bytes and may shrink and regrow to them; a file [`ROLLING`] declares whose
 //! tool does not roll over yet (`rolls` false) follows those two, its message naming its roll-over `task`; each file of a series
-//! whose tool rolls over (`rolls` true) is held within the bar, but for a merge's overflow ([`MERGED`], 484 T40). A file moved by `git mv` keeps its row, the row's path changed in
+//! whose tool rolls over (`rolls` true) is held within the bar. A file moved by `git mv` keeps its row, the row's path changed in
 //! the same change. The baseline only shrinks against the change's base, as `docs/settings/process-citation-baseline.jsonl` does.
 //! `--report` lists every tracked .md over the bar, judging nothing.
 
@@ -27,12 +27,6 @@ const CAP: usize = 20_000;
 pub(super) const BASELINE: &str = "docs/settings/md-size-baseline.jsonl";
 /// One row `{"file","rolls","task"}` per file or series a tool appends to, `file` a path or a glob (`*` crosses `/`).
 pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
-/// What a file of a rolling series whose tool rolls over may reach once, where its base copy was within the bar (484 T40): two
-/// sides each appending within the bar to one part merge by row (the carry's `ledger::merged`, the pulls' `--merge-union` driver,
-/// `scripts/take-tip.sh`) into a part over it - the series' last part, or one the other side already rolled past - and the next
-/// append rolls over. Each side's copy within the bar, their merge holds at most both: twice the bar. A part already over the bar
-/// at the base is grown no more, so a tool that stopped rolling is still refused on its second change.
-const MERGED: usize = 2 * CAP;
 const USAGE: &str = "usage: l7r-gate check md-size [--report] [--base <rev>]\n";
 
 fn with_commas(n: usize) -> String {
@@ -135,14 +129,6 @@ fn touched(root: &Path, base: &str) -> Vec<(String, Option<String>)> {
     out
 }
 
-/// `rel`'s size at `base`, none where the base holds no such file.
-fn base_size(root: &Path, base: &str, rel: &str) -> Option<usize> {
-    git_text(root, &["cat-file", "-s", &format!("{base}:{rel}")])
-        .trim()
-        .parse()
-        .ok()
-}
-
 fn size(root: &Path, rel: &str) -> usize {
     std::fs::metadata(root.join(rel)).map_or(0, |m| usize::try_from(m.len()).unwrap_or(usize::MAX))
 }
@@ -154,7 +140,6 @@ fn judge(
     listed: &BTreeMap<String, usize>,
     rolling: &[Rolling],
     from: Option<&str>,
-    was: Option<usize>,
 ) -> Option<String> {
     let bytes = with_commas(n);
     let row = listed.get(file).copied();
@@ -163,9 +148,7 @@ fn judge(
         .find(|r| r.file == file || fnmatches(file, &r.file))
     {
         if r.rolls {
-            // a merge's overflow, let through once ([`MERGED`], 484 T40)
-            let merged = was.is_some_and(|w| w <= CAP) && n <= MERGED;
-            return (n > CAP && !merged).then(|| format!("md-size: {file} is {bytes} bytes, over the {}-byte bar, a file of the rolling series {} whose tool rolls over - start its next file at the bar, as its tool does, and write the rest there.\n", with_commas(CAP), r.file));
+            return (n > CAP).then(|| format!("md-size: {file} is {bytes} bytes, over the {}-byte bar, a file of the rolling series {} whose tool rolls over - start its next file at the bar, as its tool does, and write the rest there.\n", with_commas(CAP), r.file));
         }
         let limit = row.unwrap_or(CAP);
         return (n > limit).then(|| {
@@ -287,7 +270,6 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
             &listed,
             &rolling,
             from.as_deref(),
-            base_size(root, if base.is_empty() { "HEAD" } else { &base }, file),
         ));
     }
     let moved: BTreeMap<&str, &str> = changed
