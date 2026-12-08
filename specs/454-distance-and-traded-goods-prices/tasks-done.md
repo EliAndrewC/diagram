@@ -16,6 +16,30 @@
       - [x] quote-check confirmed
       - [x] source-applicability confirmed
       verify: DONE. landed: S2+C2: both ends' prices in China written and checked as 0344 (tea and raw silk) and 0345 (sugar, and spices, incense woods and medicinal roots), a pointer in 0283; record-owed clean; quote-check, source-reader, source-applicability, translation-check, record-format and intro-check recorded
+- [x] T03 S3+C3: what a trader kept (D3; FR-001, FR-002, FR-005, FR-006, FR-007)
+      research: physical
+      - [x] research pass
+      - [x] source-reader confirmed
+      - [x] recorded and cited
+      - [x] quote-check confirmed
+      - [x] source-applicability confirmed
+      verify: DONE. sessions S3-S7 and C3-C8 ran the research pass, source-reader, quote-check and source-applicability per their briefs (ledger rows); make record-owed names no unit and make record CHECK=1 builds cleanly (4470 pages), 2026-12-08
+- [x] T04 S4+C4: sea freight (D4; FR-001, FR-002, FR-005, FR-006, FR-007)
+      research: physical
+      - [x] research pass
+      - [x] source-reader confirmed
+      - [x] recorded and cited
+      - [x] quote-check confirmed
+      - [x] source-applicability confirmed
+      verify: DONE. sessions S3-S7 and C3-C8 ran the research pass, source-reader, quote-check and source-applicability per their briefs (ledger rows); make record-owed names no unit and make record CHECK=1 builds cleanly (4470 pages), 2026-12-08
+- [x] T05 S5+C5: coastal ships (D5; FR-001, FR-002, FR-005, FR-006, FR-007)
+      research: physical
+      - [x] research pass
+      - [x] source-reader confirmed
+      - [x] recorded and cited
+      - [x] quote-check confirmed
+      - [x] source-applicability confirmed
+      verify: DONE. sessions S3-S7 and C3-C8 ran the research pass, source-reader, quote-check and source-applicability per their briefs (ledger rows); make record-owed names no unit and make record CHECK=1 builds cleanly (4470 pages), 2026-12-08
 - [x] T07 [bugfix] house-style red keeps lane-266 red (round arbiter ask:lane-479-T33): specs/454-distance-and-traded-goods-prices/briefs/c3-checks.md lines 5 and 7 write the British spelling the C3 brief reports (Ng 1980's quoted word); name it without writing it (line 5: Ng's British spelling restored; line 7: the British -re ending rewritten to -er in Ng 1980's quoted sentence)
       research: rendering
       verify: DONE. landed in batch 477:T85+477:T84+477:T86+477:T89+477:T88+477:T83+477:T90+477:T87+477:T92+477:T94+477:T93+454:T07+479:T33:  - landed by the lane, batch lane-279
