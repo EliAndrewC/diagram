@@ -144,10 +144,9 @@ fn asked(
     }
     let units = crate::tripwire::units(row);
     let utc = l7r_gate_core::record::repo::utc_now();
-    let line =
+    let entry =
         json!({"batch": id, "change": sha, "reason": reason, "ruling": trigger, "units": units});
-    let wrote = log::append(common, &utc, EVENT, &line).map_err(|e| refuse(format!("{e}\n"), 1));
-    wrote.map(|()| Reply {
+    log::append(common, &utc, EVENT, &entry).map_or_else(|e| refuse(format!("{e}\n"), 1), |()| Reply {
         stdout: format!(
             "lane: {short} ({feature} {}) of batch {id} asked ejected on the round arbiter's ruling {trigger} - make lane-start runs the batch (a hand-in starts it too), which reverts it on staging and the candidate before its next run, files it as the ruling's repair (why arbiter), and runs the rest\n",
             tasks.join(" ")
@@ -155,7 +154,6 @@ fn asked(
         stderr: String::new(),
         code: 0,
     })
-    .unwrap_or_else(|refused| refused)
 }
 
 /// Whether the ruling's `what` asks task `task` of feature `feature` ejected (477 T156): some clause of it (split at `.`, `,`, `;` or

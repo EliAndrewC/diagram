@@ -81,7 +81,7 @@ pub(super) fn by_real_bases(
     root: &Path,
     path: &str,
     sides: &[String],
-    rule: impl Fn(Vec<String>) -> Result<(String, &'static str), String>,
+    rule: &dyn Fn(Vec<String>) -> Result<(String, &'static str), String>,
 ) -> Result<Bases, String> {
     if git(root, &["rev-parse", "-q", "--verify", "MERGE_HEAD"])?.0 != 0 {
         return Ok(Bases::One);

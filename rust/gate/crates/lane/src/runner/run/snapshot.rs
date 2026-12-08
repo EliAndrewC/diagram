@@ -358,6 +358,16 @@ struct Held {
     attempt: String,
 }
 
+/// A fix-up the rebuilt candidate could not take again (`dropped`): dropped on the log and its review voided (lane-127's review
+/// f187, as a cut's), whether a red or an asked ejection (477 T146) rebuilt it.
+fn drop_fixup(l: &Lane, id: &str, fix: &mut fixup::Fix, dropped: bool) -> Result<(), String> {
+    if dropped {
+        review::dropped(l, id, fix.commit.as_deref())?;
+        fix.drop_off(l, id)?;
+    }
+    Ok(())
+}
+
 /// Steps 1 to 3 over the snapshot `d` of batch `id`'s `changes`, each attempt on the candidate as its ref stands (formed at `d` where
 /// it has none); a hold holds its changes out (b) or ends it (c); a red is read by [`red`] (464 T02).
 #[expect(
@@ -417,10 +427,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
         };
         // A CHANGE ASKED EJECTED BY HAND (477 T146, [`asked`]): ejected before the gate, the candidate formed again without it
         if let Some(out) = asked::eject(l, &s, &set)? {
-            if out.dropped {
-                review::dropped(l, id, fix.commit.as_deref())?;
-                fix.drop_off(l, id)?;
-            }
+            drop_fixup(l, id, &mut fix, out.dropped)?;
             moved.extend(out.carried.iter().cloned());
             todo.retain(|h| {
                 !out.gone.contains(&h.commit) && !out.gone.contains(&now_of(&moved, &h.commit))
@@ -544,11 +551,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 }
             }
         };
-        // a fix-up the rebuilt candidate could not take again: dropped on the log and its review voided (lane-127's review f187, as a cut's)
-        if out.dropped {
-            review::dropped(l, id, fix.commit.as_deref())?;
-            fix.drop_off(l, id)?;
-        }
+        drop_fixup(l, id, &mut fix, out.dropped)?;
         landed.extend(out.landed.iter().cloned());
         moved.extend(out.carried.iter().cloned());
         // a change carried back by an earlier ejection is named by a later one at its new commit

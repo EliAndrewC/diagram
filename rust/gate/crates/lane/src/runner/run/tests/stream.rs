@@ -382,10 +382,10 @@ fn a_red_written_as_the_gate_ends_is_appended_by_the_reading_at_its_end_once() {
 /// ONE WAKE FOR REDS THAT COME TOGETHER (468 T37): put in before [`STREAM`]'s red `exit 1`, once the fix-up is owed - each line of
 /// the common directory's `stream-more` (a Phase line) written to the event log 0.3 s after the one before, then the gate goes on
 /// until the lane's log holds an `appended` wake (`seen2` early or late).
-const MORE: &str = "if [ -f \"$$c/stream-more\" ]; then while IFS= read -r x; do sleep 0.3; now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; echo \"$$x\" | sed \"s|@TREE@|$$(pwd)|; s|@T@|$$now|g\" >> \"$$c/l7r-events/$$SPECIFY_FEATURE.jsonl\"; done < \"$$c/stream-more\"; i=0; while [ $$i -lt 100 ] && ! grep -q '\"appended\"' \"$$c/l7r-lane/lane.jsonl\"; do sleep 0.1; i=$$((i+1)); done; if grep -q '\"appended\"' \"$$c/l7r-lane/lane.jsonl\"; then echo early > \"$$c/seen2\"; else echo late > \"$$c/seen2\"; fi; fi;";
+const MORE: &str = "if [ -f \"$$c/stream-more\" ]; then n=0; while IFS= read -r x; do sleep 0.3; if [ -f \"$$c/stream-apart\" ]; then i=0; while [ $$i -lt 100 ] && [ $$(grep -c '\"appended\"' \"$$c/l7r-lane/lane.jsonl\") -lt $$n ]; do sleep 0.1; i=$$((i+1)); done; fi; n=$$((n+1)); now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; echo \"$$x\" | sed \"s|@TREE@|$$(pwd)|; s|@T@|$$now|g\" >> \"$$c/l7r-events/$$SPECIFY_FEATURE.jsonl\"; done < \"$$c/stream-more\"; i=0; while [ $$i -lt 100 ] && ! grep -q '\"appended\"' \"$$c/l7r-lane/lane.jsonl\"; do sleep 0.1; i=$$((i+1)); done; if grep -q '\"appended\"' \"$$c/l7r-lane/lane.jsonl\"; then echo early > \"$$c/seen2\"; else echo late > \"$$c/seen2\"; fi; fi;";
 
 /// A world of four crates - `a` building on `lib`, `b` on `a`, `z` on none - whose landing streams `lib`'s lint red first and then
-/// `more`, one Phase line each 0.3 s.
+/// `more`, one Phase line each 0.3 s (with `stream-apart` in the common directory, each once the lines before it have each woken).
 fn streaming_more(tag: &str, more: &[String]) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
@@ -472,6 +472,8 @@ fn reds_farther_apart_than_the_hold_wake_once_each_and_a_red_crate_on_no_shared_
         "lane-stream-apart",
         &[phase_of("a", "lint"), phase_of("z", "lint")],
     );
+    // each red written once the one before it woke, so a loaded machine's slow poll never reads the two together
+    std::fs::write(w.common.join("stream-apart"), "").unwrap();
     w.hand_in("461", "T01", "lib/a.txt", "a\n");
     let l = Lane {
         env: &fast,
