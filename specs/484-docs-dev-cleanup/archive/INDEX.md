@@ -25,12 +25,9 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 
 ## The parts
 
-| record | part | bytes |
-|---|---|---|
-| plan-done.md | `plan-done/001-T01-T18.md` | 18966 |
-| plan-done.md | `plan-done/002-T04-T33.md` | 19378 |
-| plan-done.md | `plan-done/003-T26-T32.md` | 17709 |
-| plan-done.md | `plan-done/004-T24-T43.md` | 18377 |
-| plan-done.md | `plan-done/005-T05-T44.md` | 9483 |
-| tasks-done.md | `tasks-done/001-T01-T38.md` | 19528 |
-| tasks-done.md | `tasks-done/002-T39-T44.md` | 2562 |
+One row a record, not a part: `index.json` lists every part (477 T214).
+
+| record | parts | bytes | first | last |
+|---|---|---|---|---|
+| plan-done.md | 7 | 89165 | `plan-done/001-T01-T18.md` | `plan-done/007-T47-T47.md` |
+| tasks-done.md | 4 | 25496 | `tasks-done/001-T01-T38.md` | `tasks-done/004-T47-T47.md` |
