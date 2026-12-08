@@ -248,10 +248,14 @@ fn two_ticks_numbering_their_archive_parts_alike_merge_with_the_later_sides_part
         serde_json::json!(["tasks-done/003-T240-T240.md"])
     );
     let note = std::fs::read_to_string(tree.join(FEATURE).join("archive/INDEX.md")).unwrap();
-    assert!(
-        note.contains("| tasks-done.md | `tasks-done/005-T92-T92.md` |")
-            && !note.contains("003-T92")
-    );
+    // the note's row a record (477 T214): its part count, bytes, first and last part - the renumbered part its last
+    let row = note
+        .lines()
+        .find(|l| l.starts_with("| tasks-done.md | 5 | "))
+        .unwrap();
+    let ends = "| `tasks-done/001-T1-T1.md` | `tasks-done/005-T92-T92.md` |";
+    assert!(row.ends_with(ends), "{row}");
+    assert!(!note.contains("003-T92"));
     assert!(
         said.stderr
             .contains("archive/index.json (the archive's merge"),
