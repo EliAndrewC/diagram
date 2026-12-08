@@ -52,3 +52,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T211 two make file-staged runs in the coordinator clone overlapping a tier-cycle's commits: the session's file-staged (3891dc7f55, 18:2x) moved HEAD onto its filing while tier-cycle committed 033bea7298 (477 T210) and 27c441fab1 (ledger row) on the old HEAD - both left on no ref - and the filing's HEAD dropped the held-back specs/482-coverage-sources-format (left untracked on disk); restored by hand (CARRY_HERE_OK, df4f117660). file-staged should hold a lock against commits to the clone and keep held directories at the HEAD it leaves
       research: rendering
+- [ ] T212 make ledger-owed still lists lane-331's tier-review pass (spec-fidelity MODE 4, 993 s) after tier-cycle wrote its row (docs/records/review-ledger/2026-12-17.md: subject 'MODE 4, batched: read /diagram/.git/l7r-lane/reviews/lane-331.md and reply as it', cut at 80 chars) - the owed matcher and the row tier-cycle writes disagree on the subject's cut, so the push will refuse for a written row
+      research: rendering
