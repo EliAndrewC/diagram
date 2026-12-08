@@ -40,5 +40,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T181 the shared missing-record sentence (l7r_shared::settings::missing, rust/guard/shared/src/settings.rs) ends '- 477 T174', a task tag its reader cannot act on (message-check BREVITY on 477 T179's two research-switch refusals, about 12 characters): cut it across every user at once - the step-back checkpoint, tiers::record, switches::research, ci switches, cohort::port_mode - and re-review the re-keyed wordings
       research: rendering
-- [ ] T182 make hooks-test SUITE=<name> is silently ignored and runs nothing (484 T28's builder found it, running HOOKS_ALL=1 instead) - the coordinator's briefs tonight told builders to run SUITE=<name>, so those 'suites run' were not; make SUITE= run that one suite, or refuse it naming the variable that does
+- [ ] T182 [bugfix] make hooks-test SUITE=<name> is silently ignored and runs nothing (484 T28's builder found it, running HOOKS_ALL=1 instead) - the coordinator's briefs tonight told builders to run SUITE=<name>, so those 'suites run' were not; make SUITE= run that one suite, or refuse it naming the variable that does
+      research: rendering
+- [ ] T183 a lane batch's carry stands a filed task's box twice: lane-324's tree held 484 T27's box at tasks.md:38 and :44 (develop once), spec-lint refused attempt 3 ('task id T27 is taken'), and the batch was ended by hand (ask:lane-324-dup-box) - the carry should keep a box both sides added once (lay.rs's fresh), and the first pass should name the carry, not a feature, as the duplicate's source
       research: rendering
