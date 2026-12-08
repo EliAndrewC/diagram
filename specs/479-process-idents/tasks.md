@@ -14,3 +14,5 @@ Every task is tooling, so every task is `research: rendering`. A task whose file
 
 ## Tasks
 
+- [ ] T39 REVIEWER_CALIBRATION's landings trigger is owed (make process-owed: 159 tasks landed on origin/main since 2026-12-07 against its trigger of 100): run make reviewer-calibration again and add its line to dev/process/REVIEWER_CALIBRATION/measurements.jsonl, as decision.md's 'Its trigger' says
+      research: rendering
