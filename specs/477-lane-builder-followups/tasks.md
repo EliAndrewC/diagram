@@ -40,3 +40,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T219 builder_tree/settled.rs's drafts (the start-base origin count, dormant since 2026-11-29T08:46Z) counts every merge in staging..HEAD, so each held filing's own held::kept merge refuses every handout there: the clone today, staging..HEAD 14 = 7 kept merges + 7 spec-only commits, would refuse with 7 where by content 1 commit (df4f117660, 482's held drafts) is lacked - count by content as file_staged/lacked.rs does (477 T215)
       research: rendering
+- [ ] T221 a filing reached staging twice: 477 T220's task line and plan section stood twice at 1cce64d821 (tasks.md lines 43 and 45, plan.md 438-465 and 466-493), so check-1935's spec-lint refused 'task id T220 is taken' and develop stayed at c1f8eeffd7; the session removed the copy by hand - file-staged's content merge laid the same new block twice
+      research: rendering
