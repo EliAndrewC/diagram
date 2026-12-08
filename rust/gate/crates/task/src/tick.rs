@@ -464,7 +464,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     }
     // ...AND FOLDED INTO PARTS (451 T537, the GM 2026-11-27 on sessions "blowing through their own context windows"): where the
     // feature's records are split (`make archive-split`), what this tick archived joins the parts; a flat record past
-    // `archive::TRIGGER` (1 MiB) is split here unasked (473 T01)
+    // `archive::TRIGGER` (the md-size bar, 20,000 bytes since 477 T201) is split here unasked (473 T01)
     match l7r_shared::speckit::archive::fold(dir, false) {
         Ok(parts) if !parts.is_empty() => {
             let _ = writeln!(

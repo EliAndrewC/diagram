@@ -1,5 +1,5 @@
 //! A feature's finished records cut into parts (451 T537): `plan-done.md` and `tasks-done.md` moved, whole task by whole task, into
-//! parts of at most [`BOUND`] bytes under `archive/`, with a machine index (`archive/index.json`: each part, and each task's parts) and a
+//! parts of at most [`MD_BOUND`] bytes under `archive/`, with a machine index (`archive/index.json`: each part, and each task's parts) and a
 //! note for a reader (`archive/INDEX.md`, "Load this file when:").
 //!
 //! WHY (the GM 2026-11-27, 462's request.md: future sessions "naively just opening these very large files and then blowing through
@@ -45,16 +45,28 @@ pub const RECORDS: [&str; 2] = [PLAN_DONE, TASKS_DONE];
 /// The plan review record: its closed tasks' entries cut into JSON parts under `archive/plan-review/` by the plan crate's split (462
 /// T545), its live entries left flat in the file's own format, so its writers, its merge driver and the gate read it as before.
 pub const REVIEW: &str = "plan-review.json";
-/// A part's most bytes, but a single task larger than it, which stands in a part alone. 64 KiB (a GUESS knob, 451 T537): about 16,000
-/// tokens at 4 bytes a token, under the Read tool's cap for one call, and about 390 lines of 451's plan-done.md, under its 2,000-line
-/// default.
+/// A plan review JSON part's most bytes ([`REVIEW`], the plan crate's split), but a single group larger than it, which stands in a
+/// part alone. 64 KiB (a GUESS knob, 451 T537): about 16,000 tokens at 4 bytes a token, under the Read tool's cap for one call. The
+/// Markdown parts were cut to it too until 477 T201 held them to [`MD_BOUND`].
 /// PROCESS: `PLAN_READ_BY_SECTION`
 pub const BOUND: usize = 65_536;
 
-/// A flat record's most bytes before a tick folds it unasked (473 T01, 462 T546): 1 MiB (a GUESS knob), about sixteen parts of
-/// [`BOUND`]. Above every flat record but the two the GM named too large (449's plan-done.md 1.9 MB, 451's 3.6 MB on 2026-11-27; every
-/// other feature's under 340 KB), so no record is split by size that a reader of it got through whole.
-pub const TRIGGER: usize = 1 << 20;
+/// A Markdown part's most bytes, its header line counted (477 T201; 484 spec US4 scenario 3): the md-size bar (`l7r-gate check
+/// md-size`'s `CAP`, the GM's "Something like 20 KB?" read as 20,000 bytes), which `docs/settings/md-rolling.jsonl` holds every
+/// part and flat record to (`rolls` true). WHY: at 64 KiB a part, and 1 MiB a flat record before [`TRIGGER`] folded it, a record
+/// stood far past the bar (468's tasks-done.md 606,422 bytes, its plan-done.md 668,458, 2026-12-08).
+/// PROCESS: GUESS
+pub const MD_BOUND: usize = 20_000;
+
+/// The bytes a Markdown part keeps for its header line (a GUESS knob, 477 T201): the line is about 120 bytes and the feature's
+/// name, so its body is packed under [`MD_BOUND`] less this.
+/// PROCESS: GUESS
+const HEAD_ROOM: usize = 512;
+
+/// A flat record's most bytes before a tick folds it unasked (473 T01, 462 T546): the md-size bar, [`MD_BOUND`] (477 T201; 1 MiB
+/// before it, which left 36 flat records past the bar on 2026-12-08, 468's tasks-done.md at 606,422 bytes). A tick appends, then
+/// folds, so a flat record stands within the bar after every tick.
+pub const TRIGGER: usize = MD_BOUND;
 
 /// A heading a plan part may be cut at: a task's section opens at a level-2 or level-3 heading.
 static CUT: LazyLock<Regex> = LazyLock::new(|| build(r"^#{2,3} (.*)"));
@@ -256,8 +268,8 @@ pub type Part = (String, String, Vec<String>, String);
 
 /// The parts `record`'s flat `text` is cut into, in the record's own order: its pieces taken in RUNS - a piece whose task the run
 /// before it owns (a bundle's member's part B after the bundle, a task's Approach after its section) joins that run - and whole runs
-/// packed under [`BOUND`], a run larger than it alone in its part. What stood before the first piece opens the first part, before any
-/// heading, so it joins no task's section. WHY the record's order and not the ids': a task's section is its headings joined in the
+/// packed under [`MD_BOUND`] (less [`HEAD_ROOM`]), a run larger than it cut at line breaks into parts of its own ([`lines_within`]),
+/// each named for every task of the run. What stood before the first piece opens the first part, before any heading, so it joins no task's section. WHY the record's order and not the ids': a task's section is its headings joined in the
 /// order they stand (`plan_text::task_sections`), and a bundle's member's headings stand in its bundle's run and in its own, so a
 /// sort by id moved 451 T352's bundle heading after its part B headings and `make plan-section T=T352` printed them in another order
 /// (measured on a copy of 451's records, 2026-11-27). Each part is named for the lowest and the highest id it holds.
@@ -273,15 +285,32 @@ fn cut(record: &str, text: &str) -> Vec<Part> {
             _ => runs.push((ids, body)),
         }
     }
+    // what stood before the first piece opens the first run, so it counts against the first part's bound
+    if let Some(first) = runs.first_mut() {
+        first.1.insert_str(0, &head);
+    }
+    let budget = MD_BOUND - HEAD_ROOM;
     let mut parts: Vec<Part> = Vec::new();
+    // whether the last part takes another run: not one holding a run cut at line breaks (477 T201), so a part of a task larger than
+    // the bound holds that task's text alone, and the merge driver's cut of a twice-ticked task's pieces (465 T05) never meets a
+    // continuation with no heading beside another task's
+    let mut open = false;
     for (ids, body) in runs {
+        if body.len() > budget {
+            for chunk in lines_within(&body, budget) {
+                parts.push((String::new(), String::new(), ids.clone(), chunk));
+            }
+            open = false;
+            continue;
+        }
         match parts.last_mut() {
-            Some(p) if p.3.len() + body.len() <= BOUND => {
+            Some(p) if open && p.3.len() + body.len() <= budget => {
                 p.2.extend(ids);
                 p.3 += &body;
             }
             _ => parts.push((String::new(), String::new(), ids, body)),
         }
+        open = true;
     }
     for p in &mut parts {
         let mut sorted: Vec<&String> = p.2.iter().collect();
@@ -289,10 +318,21 @@ fn cut(record: &str, text: &str) -> Vec<Part> {
         p.0.clone_from(sorted[0]);
         p.1.clone_from(sorted[sorted.len() - 1]);
     }
-    if let Some(first) = parts.first_mut() {
-        first.3.insert_str(0, &head);
-    }
     parts
+}
+
+/// `body` cut at line breaks into pieces of at most `budget` bytes, in order; a single line longer than it stands alone (the record's
+/// longest line, 11,222 bytes on 2026-12-08, is within [`MD_BOUND`]). Each piece ends at a line break where `body` does, so the
+/// readers' join reproduces it.
+fn lines_within(body: &str, budget: usize) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for line in body.split_inclusive('\n') {
+        match out.last_mut() {
+            Some(last) if last.len() + line.len() <= budget => last.push_str(line),
+            _ => out.push(line.to_owned()),
+        }
+    }
+    out
 }
 
 /// Fold feature directory `d`'s flat records into new parts where `force` or where `archive/` stands; the parts written, feature-relative. The parts, the index and the note are written before the flat file is removed:
@@ -365,7 +405,7 @@ fn place(
         written.push(format!("{DIR}/{name}"));
     }
     index["parts"][record] = json!(parts);
-    index["bound"] = json!(BOUND);
+    index["bound"] = json!(MD_BOUND);
     let at = d.join(INDEX);
     let pretty = serde_json::to_string_pretty(&index).unwrap_or_default() + "\n";
     io(&at, std::fs::write(&at, pretty))?;
@@ -455,7 +495,7 @@ Load this file when: you need a finished (ticked) task of feature {number} - its
 note - or you are about to open, read or grep this feature's plan-done.md or tasks-done.md, which stand here in parts.\n\n\
 WHY: these records grew to megabytes (451's plan-done.md 3.6 MB, its tasks-done.md 0.6 MB); a session that read or grepped one whole\n\
 spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split` cut them, in their own order, into parts of about\n\
-{BOUND} bytes (a task larger than that alone in its part); a part's name is its sequence and its lowest and highest id, and the ranges overlap, so find a task by index.json.\n\n\
+{MD_BOUND} bytes at most (a task larger than that cut into parts of its own, each named for it); a part's name is its sequence and its lowest and highest id, and the ranges overlap, so find a task by index.json.\n\n\
 ## How to find one task\n\n\
 - Its plan section: `make plan-section F={number} T=T<n>` - it opens only the part that holds the task.\n\
 - Its part by hand: `index.json` here maps each task to its part(s) (`tasks` -> the record -> `T<n>`); read that part alone.\n\

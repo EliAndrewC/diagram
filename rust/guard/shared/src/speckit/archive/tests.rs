@@ -7,9 +7,11 @@ use super::*;
 use crate::plan_text::task_sections;
 use crate::tempdir::TempDir;
 
-/// A plan section of about `bytes` bytes under `heading`.
+/// A plan section of about `bytes` bytes under `heading`, in lines of 100 bytes as a record's prose stands (its longest line 11,222
+/// bytes on 2026-12-08, 477 T201).
 fn section(heading: &str, bytes: usize) -> String {
-    format!("{heading}\n\n{}\n\n", "word ".repeat(bytes / 5))
+    let line = "word ".repeat(19) + "word\n";
+    format!("{heading}\n\n{}\n", line.repeat(bytes / 100))
 }
 
 /// A flat plan-done.md: its title, an archive marker, tasks out of id order (a part's name its lowest and highest id), a bundle heading, an Approach heading apart from its
@@ -62,9 +64,9 @@ fn a_split_moves_every_task_whole_and_a_reader_of_one_task_opens_only_its_part()
     let before = own(&flat_plan());
     let written = fold(&d, true).unwrap();
     assert!(!d.join(PLAN_DONE).exists() && !d.join(TASKS_DONE).exists());
-    // T2 and T7 (40 KB each) cannot share a part under the 64 KiB bound: two plan parts, one tasks part
-    assert_eq!(written.len(), 3, "{written:?}");
-    assert!(written[0].starts_with("archive/plan-done/001-T2-"));
+    // T2 and T7 (40 KB each) larger than the 20,000-byte bound: three parts each of their own, four of the rest, one tasks part
+    assert_eq!(written.len(), 10, "{written:?}");
+    assert_eq!(written[0], "archive/plan-done/001-T10-T10.md");
     let read = files(&d);
     for (task, text) in &before {
         let opened = task_text(&read, PLAN_DONE, task);
@@ -74,7 +76,7 @@ fn a_split_moves_every_task_whole_and_a_reader_of_one_task_opens_only_its_part()
             .as_array()
             .unwrap()
             .len();
-        assert!(opened.len() <= parts * (BOUND + 200), "{task}");
+        assert!(opened.len() <= parts * MD_BOUND, "{task}");
     }
     // the heading with no id stays with the piece before it, the first marker with the first piece
     assert!(task_text(&read, PLAN_DONE, "T3").contains("### Notes kept with T3's bundle"));
@@ -99,7 +101,7 @@ fn a_split_moves_every_task_whole_and_a_reader_of_one_task_opens_only_its_part()
     assert_eq!(ids(&read, TASKS_DONE), ["T2", "T3", "T7", "T10"]);
     assert!(ids(&read, PLAN_DONE).contains(&"T4".to_owned()));
     let paths = paths(&read);
-    assert_eq!(paths.len(), 5);
+    assert_eq!(paths.len(), 12);
     let note = std::fs::read_to_string(d.join(NOTE)).unwrap();
     assert!(note
         .lines()
@@ -108,7 +110,7 @@ fn a_split_moves_every_task_whole_and_a_reader_of_one_task_opens_only_its_part()
         .starts_with("Load this file when:"));
     assert!(
         note.contains("make plan-section F=999 T=T<n>")
-            && note.contains("| plan-done.md | `plan-done/001-T2-")
+            && note.contains("| plan-done.md | `plan-done/001-T10-T10.md` |")
             && note.contains("Read the feature's plan-review.json whole, or its parts here")
             && note.contains("WHY: these records grew to megabytes")
     );
@@ -117,10 +119,11 @@ fn a_split_moves_every_task_whole_and_a_reader_of_one_task_opens_only_its_part()
 
 #[test]
 fn a_piece_whose_lead_continues_the_run_before_it_joins_that_run() {
-    // a bundle heading followed by its member's part B (as 451 T352's were): one run, so one part though together over the bound
-    let mut t = section("### T3, T4 (bundle)", 40_000);
-    t += &section("### T4 Approach (checklist part B)", 40_000);
-    t += &section("### T5 (the fifth)", 100);
+    // a bundle heading followed by its member's part B (as 451 T352's were): one run, so one part, and the next task, which would fit
+    // beside the member's part B alone, in a part of its own
+    let mut t = section("### T3, T4 (bundle)", 9_000);
+    t += &section("### T4 Approach (checklist part B)", 9_000);
+    t += &section("### T5 (the fifth)", 5_000);
     let parts = cut(PLAN_DONE, &t);
     assert_eq!(parts.len(), 2);
     assert_eq!(parts[0].2, ["T3", "T4", "T4"]);
@@ -148,7 +151,7 @@ fn a_tail_written_after_the_split_is_folded_into_new_parts_and_read_with_them() 
     assert!(task_text(&read, PLAN_DONE, "T11").contains("### T11 (late)"));
     // a tick's fold: archive/ stands, so no force is needed
     let written = fold(&d, false).unwrap();
-    assert_eq!(written, ["archive/plan-done/003-T11-T11.md"]);
+    assert_eq!(written, ["archive/plan-done/010-T11-T11.md"]);
     assert!(!d.join(PLAN_DONE).exists());
     assert_eq!(
         task_text(&read, PLAN_DONE, "T11")
@@ -161,19 +164,27 @@ fn a_tail_written_after_the_split_is_folded_into_new_parts_and_read_with_them() 
 #[test]
 fn a_flat_feature_is_left_flat_unasked_and_a_task_over_the_bound_stands_alone() {
     let (_t, d) = scratch("small");
+    // a flat record within the trigger waits for `make archive-split`
+    let small = section("### T1 (small)", 2_000) + &section("### T2 (small)", 2_000);
+    std::fs::write(d.join(PLAN_DONE), &small).unwrap();
     assert!(fold(&d, false).unwrap().is_empty());
     assert!(d.join(PLAN_DONE).is_file() && !d.join(DIR).exists());
     // the flat layout reads as before: no index, the file whole
     let read = files(&d);
-    assert_eq!(text(&read, PLAN_DONE), flat_plan());
-    assert_eq!(task_text(&read, PLAN_DONE, "T2"), flat_plan());
+    assert_eq!(text(&read, PLAN_DONE), small);
+    assert_eq!(task_text(&read, PLAN_DONE, "T2"), small);
     assert!(ids(&read, PLAN_DONE).is_empty() && paths(&read).is_empty());
-    // a flat record under the trigger waits for `make archive-split`
-    std::fs::write(d.join(PLAN_DONE), section("### T1 (big)", 2 * BOUND)).unwrap();
-    assert!(fold(&d, false).unwrap().is_empty());
+    // one task larger than the bound stands in parts of its own, named for it alone
+    std::fs::write(d.join(PLAN_DONE), section("### T1 (big)", 2 * MD_BOUND)).unwrap();
     let written = fold(&d, true).unwrap();
-    // one task larger than the bound stands in a part alone
-    assert_eq!(written[0], "archive/plan-done/001-T1-T1.md");
+    assert_eq!(
+        written[..3],
+        [
+            "archive/plan-done/001-T1-T1.md",
+            "archive/plan-done/002-T1-T1.md",
+            "archive/plan-done/003-T1-T1.md"
+        ]
+    );
 }
 
 /// 473 T01 (462 T546): a flat record past [`TRIGGER`] folds at a tick unasked, where none stands yet - 449's plan-done.md stood at
@@ -355,4 +366,40 @@ fn an_io_error_names_its_path() {
     assert_eq!(io(Path::new("a"), read).err(), Some("a: gone".to_owned()));
     let ran: std::io::Result<std::process::Output> = Err(std::io::Error::other("no git"));
     assert_eq!(io(Path::new("b"), ran).err(), Some("b: no git".to_owned()));
+}
+
+/// 477 T201 (484 spec US4 scenario 3): a feature's records are held within the md-size bar (`l7r-gate check md-size`, 20,000
+/// bytes) - a flat record past it folds at a tick unasked, and every part a fold writes is within it, its header line counted: a
+/// task larger than the bar is cut at line breaks into parts of its own, each named for it, so its reader still opens it whole.
+#[test]
+fn every_part_a_fold_writes_is_within_the_md_size_bar() {
+    let (_t, d) = scratch("bar");
+    let before = own(&flat_plan());
+    // the scratch plan-done.md (about 81 KB) is past the bar: a tick's fold, unforced, folds it
+    let written = fold(&d, false).unwrap();
+    assert!(!written.is_empty() && !d.join(PLAN_DONE).exists());
+    for w in &written {
+        let n = std::fs::metadata(d.join(w)).unwrap().len();
+        assert!(n <= 20_000, "{w} is {n} bytes");
+    }
+    let read = files(&d);
+    for (task, text) in &before {
+        let opened = task_text(&read, PLAN_DONE, task);
+        assert_eq!(task_sections(&opened).get(task), Some(text), "{task}");
+    }
+    // T2's 40 KB section stands in parts of its own, each named for T2 alone
+    let index = index(&read);
+    let t2 = strings(&index["tasks"][PLAN_DONE]["T2"]);
+    assert!(t2.len() >= 3, "{t2:?}");
+    for part in &t2 {
+        let holders: Vec<&String> = index["tasks"][PLAN_DONE]
+            .as_object()
+            .unwrap()
+            .iter()
+            .filter(|(_, named)| strings(named).contains(part))
+            .map(|(t, _)| t)
+            .collect();
+        assert_eq!(holders, ["T2"], "{part}");
+    }
+    assert!(plan_done_is(&d, &before));
 }

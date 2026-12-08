@@ -452,7 +452,6 @@
 {"file":"rust/guard/shared/src/spawn.rs","name":"SPAWN_TRIES","kind":"rust","init":"3"}
 {"file":"rust/guard/shared/src/spawn.rs","name":"SPAWN_PAUSE_MS","kind":"rust","init":"50"}
 {"file":"rust/guard/shared/src/spawn.rs","name":"PASSING","kind":"rust","init":"[4, 11, 12, 14]"}
-{"file":"rust/guard/shared/src/speckit/archive.rs","name":"TRIGGER","kind":"rust","init":"1 << 20"}
 {"file":"rust/guard/shared/src/tempdir.rs","name":"SWEEPS","kind":"rust","init":"AtomicUsize::new(0)"}
 {"file":"rust/guard/shared/src/tempdir.rs","name":"TempDir.new.SEQ","kind":"rust","init":"AtomicUsize::new(0)"}
 {"file":"rust/guard/shared/src/tempdir/signals.rs","name":"WRITE_END","kind":"rust","init":"AtomicI32::new(-1)"}
