@@ -4,16 +4,19 @@
 //! re-handed as a repair (r79) for nothing a builder could fix. A ticked box needs no tick: the landing drops it, says so on its
 //! output (the lane's attempt log), and lands the rest.
 //!
-//! A decision: where EVERY task of the landing is ticked nothing is dropped and the first pass refuses as before - a landing that
-//! ticks nothing is a landing run again by mistake, and the lane never sends one (`lane::log::landed_on`, 461 T79, reads such a
-//! hand-in as landed). Read after the done commits are carried (`carry_done` reads the dropped task's done ref too), before the
+//! A decision: where EVERY task of a HAND landing is ticked nothing is dropped and the first pass refuses as before - a landing
+//! that ticks nothing is a landing run again by mistake. A LANE BATCH (`L7R_LANE_BATCH`) drops them all and lands tickless, as 461
+//! T262's empty `T=` does (477 f398): since 477 T198 its boxes are ticked on `develop` at their promotion and the candidate carries
+//! those tick commits, which `lane::log::landed_on` (reading `origin/main`'s) never sees, so a batch whose every task was promoted is
+//! the normal case - refused, it would eject good work to repairs as lane-42/43 did. Read after the done commits are carried (`carry_done` reads the dropped task's done ref too), before the
 //! first pass; a task is ticked as the lane reads one (`l7r_shared::speckit::tasks::archived`), in tasks.md or tasks-done.md.
 
 use super::Group;
 
 /// `groups` less each task whose box is already ticked (a group left with none dropped whole), and one note a task dropped, naming
-/// it as the landing's lines do; `groups` unchanged and no note where that would leave nothing to land.
-pub(super) fn drop_ticked(groups: &[Group]) -> (Vec<Group>, Vec<String>) {
+/// it as the landing's lines do. Where that would leave nothing to land: a hand landing's `groups` unchanged and no note; a lane
+/// batch's (`lane`) every group kept with no task to tick, each note said - the tickless landing.
+pub(super) fn drop_ticked(groups: &[Group], lane: bool) -> (Vec<Group>, Vec<String>) {
     let mut kept = Vec::new();
     let mut notes = Vec::new();
     for g in groups {
@@ -37,6 +40,16 @@ pub(super) fn drop_ticked(groups: &[Group]) -> (Vec<Group>, Vec<String>) {
                 ..g.clone()
             });
         }
+    }
+    if kept.is_empty() && lane {
+        let none = groups
+            .iter()
+            .map(|g| Group {
+                tasks: Vec::new(),
+                ..g.clone()
+            })
+            .collect();
+        return (none, notes);
     }
     if kept.is_empty() {
         return (groups.to_vec(), Vec::new());

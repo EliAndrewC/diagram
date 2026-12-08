@@ -233,13 +233,14 @@ mod tests {
         std::fs::create_dir_all(dir.join("docs")).unwrap();
         std::fs::write(dir.join("docs/a.md"), "x\n").unwrap();
         git(&["add", "-A"]);
-        let got = cli(&["docs-audit".to_owned()], &dir);
+        let reply = cli(&["docs-audit".to_owned()], &dir);
         let (code, row) = (
-            got.code,
-            got.stdout
+            reply.code,
+            reply
+                .stdout
                 .contains("docs/a.md\t1\tdelete\tnamed by no live file\n"),
         );
-        assert_eq!((code, row), (0, true), "{got:?}");
+        assert_eq!((code, row), (0, true), "{reply:?}");
     }
 
     #[test]

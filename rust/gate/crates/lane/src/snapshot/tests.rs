@@ -262,6 +262,9 @@ fn a_green_snapshot_moves_develop_and_owes_no_line() {
     assert!(!one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert!(m.calls.borrow().is_empty());
     assert!(lines(&w.common).is_empty());
+    // no promotion has ticked anything: `develop` and `staging` stand at their own tips
+    assert_eq!(develop_at(&w), w.tip(DEVELOP));
+    assert_eq!(staging_at(&w), w.tip(STAGING));
     let check_tree = w.check_tree();
     assert!(check_tree.is_dir());
     let before = w.tip(DEVELOP);

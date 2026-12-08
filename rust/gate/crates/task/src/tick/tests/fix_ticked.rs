@@ -80,3 +80,44 @@ fn a_fix_pending_on_a_task_ticked_here_is_settled_by_the_hand_tick() {
     let t02 = tick(&ask(&root, &d, "T02", "n"), false, false);
     assert_eq!(t02.code, 0, "{}", t02.stderr);
 }
+
+/// A fix pending on a task ticked here whose home's log cannot be written (here read-only) stays pending, said on stderr, and the
+/// hand tick goes on (477 T204's `settled_here`).
+#[test]
+fn a_fix_whose_home_cannot_be_written_stays_pending_and_the_tick_goes_on() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let dir = repo("fix-ticked-unwritable");
+    let root = root_of(&dir);
+    let home = root.join("specs/9003-z");
+    put(
+        &home,
+        "arbiter.jsonl",
+        &format!(
+            "{}\n",
+            serde_json::json!({"trigger": "ask:r376", "fix": "open", "tooling_fix": "build it"})
+        ),
+    );
+    std::fs::set_permissions(
+        home.join("arbiter.jsonl"),
+        std::fs::Permissions::from_mode(0o444),
+    )
+    .unwrap();
+    let y = root.join("specs/9002-y");
+    put(&y, "tasks-done.md", "- [x] T187 the snapshot box\n");
+    put(
+        &root,
+        ".git/arbiter-fix-landing.json",
+        &serde_json::json!([{"trigger": "ask:r376", "feature": "9002-y", "task": "T187", "home": "9003-z", "note": "built", "test": "tests/t.rs", "commit": "0123456789012345678901234567890123456789"}]).to_string(),
+    );
+    let d = root.join("specs/9001-x");
+    let got = tick(&ask(&root, &d, "T02", "n"), false, false);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    assert!(
+        got.stderr
+            .contains("tick: a fix pending on a ticked task stays pending - "),
+        "{}",
+        got.stderr
+    );
+    let pending = std::fs::read_to_string(root.join(".git/arbiter-fix-landing.json")).unwrap();
+    assert!(pending.contains("ask:r376"), "{pending}");
+}

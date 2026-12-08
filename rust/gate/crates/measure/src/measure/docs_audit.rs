@@ -331,7 +331,11 @@ fn audit(root: &Path, tracked: &[String]) -> String {
     // 2. docs/generated, each file kept.
     for f in under("docs/generated/") {
         let frozen = f.strip_prefix("docs/generated/placement-stages-frozen/");
-        if frozen.is_some_and(|n| n.ends_with(".png")) {
+        if frozen.is_some_and(|n| {
+            Path::new(n)
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("png"))
+        }) {
             row(&mut out, f, 1, "keep", "loaded by hamlet-placement.html");
             continue;
         }
@@ -386,10 +390,20 @@ fn audit(root: &Path, tracked: &[String]) -> String {
         "keep",
         "read by rust/gate/crates/cohort/src/speckit_todo/work_budget_view.rs",
     );
+    idents_and_rest(root, &docs, &cite, &mut out);
+    out
+}
+
+/// The audit's sections 6 (the process idents' folders) and 7 (the rest), written to `out`.
+fn idents_and_rest(root: &Path, docs: &[&String], cite: &Citations, out: &mut String) {
+    let row = |out: &mut String, path: &str, n: usize, verdict: &str, evidence: &str| {
+        let _ = writeln!(out, "{path}\t{n}\t{verdict}\t{evidence}");
+    };
     // 6. the process idents' folders (a retired ident keeps its record).
     let idents: BTreeSet<&str> = docs.iter().filter_map(|p| ident(p)).collect();
     for d in idents {
-        let n = under(&format!("docs/process/{d}/")).len();
+        let dir = format!("docs/process/{d}/");
+        let n = docs.iter().filter(|p| p.starts_with(&dir)).count();
         let json = std::fs::read_to_string(root.join(format!("docs/process/{d}/ident.json")))
             .unwrap_or_default();
         let retired = serde_json::from_str::<serde_json::Value>(&json).is_ok_and(|v| {
@@ -400,8 +414,8 @@ fn audit(root: &Path, tracked: &[String]) -> String {
         });
         let kind = if retired { "retired ident" } else { "ident" };
         row(
-            &mut out,
-            &format!("docs/process/{d}/"),
+            out,
+            &dir,
             n,
             "keep",
             &format!("{kind}, read by l7r-gate check process-idents"),
@@ -410,20 +424,21 @@ fn audit(root: &Path, tracked: &[String]) -> String {
     // 7. the rest. 449's FR-010 asks each phase's close recorded (by folder, not by name), and 449's GM review is still open; a
     // sibling page's relative link is a live citation (the md-links test refuses it dangling).
     for f in docs.iter().copied().filter(|p| rest(p)) {
-        let mut named = cite.live(name(f), f);
-        if f == "docs/records/phase-1-close.md" || f == "docs/records/phase-2-close.md" {
-            named = "specs/449-rust-codebase/spec.md FR-010 (449 GM review open)".to_owned();
-        }
+        let mut named =
+            if f == "docs/records/phase-1-close.md" || f == "docs/records/phase-2-close.md" {
+                "specs/449-rust-codebase/spec.md FR-010 (449 GM review open)".to_owned()
+            } else {
+                cite.live(name(f), f)
+            };
         if named.is_empty() {
             named = cite.linked(f);
         }
         if named.is_empty() {
-            row(&mut out, f, 1, "delete", "named by no live file");
+            row(out, f, 1, "delete", "named by no live file");
         } else {
-            row(&mut out, f, 1, "keep", &format!("named by {named}"));
+            row(out, f, 1, "keep", &format!("named by {named}"));
         }
     }
-    out
 }
 
 #[cfg(test)]

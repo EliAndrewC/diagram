@@ -93,3 +93,16 @@ fn said(e: &Value) -> String {
         s("task")
     )
 }
+
+#[cfg(test)]
+mod tests {
+    /// A pending entry with no commit is said with none: no empty `()` after its task.
+    #[test]
+    fn an_entry_with_no_commit_is_said_without_one() {
+        let e = serde_json::json!({"trigger": "ask:r1", "feature": "477-x", "task": "T9"});
+        assert_eq!(
+            super::said(&e),
+            "ask:r1 is made and pending on 477-x T9, which this batch does not tick"
+        );
+    }
+}

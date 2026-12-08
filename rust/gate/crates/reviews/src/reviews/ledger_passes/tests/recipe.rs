@@ -48,10 +48,7 @@ fn make_ledger_owed_hands_the_gate_the_ledger_folder_and_write_as_separate_words
         ),
     );
     let top = git(root, &["rev-parse", "--show-toplevel"]);
-    let ledger = format!(
-        "[reviews][ledger-owed][--ledger][{}/docs/records/review-ledger]",
-        top
-    );
+    let ledger = format!("[reviews][ledger-owed][--ledger][{top}/docs/records/review-ledger]");
     // no WRITE=: the listing alone
     assert_eq!(ledger_owed(root, &[]), (Some(0), vec![ledger.clone()]));
     // WRITE=: the folder and --write two words, the note whole

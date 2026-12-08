@@ -65,7 +65,7 @@ fn an_already_ticked_task_is_dropped_from_the_tick_with_a_note_and_the_change_la
 fn a_feature_whose_every_task_is_ticked_leaves_the_landing_and_the_rest_lands() {
     let fx = lane_43("ticked-group");
     let both = of(&fx, &[("449", &["T1"]), ("450", &["T3"])]);
-    let (kept, notes) = drop_ticked(&both);
+    let (kept, notes) = drop_ticked(&both, false);
     assert_eq!(kept.len(), 1);
     assert_eq!(kept[0].tasks, tasks(&["T1"]));
     assert_eq!(notes.len(), 1, "{notes:?}");
@@ -76,13 +76,36 @@ fn a_feature_whose_every_task_is_ticked_leaves_the_landing_and_the_rest_lands() 
 fn a_landing_whose_every_task_is_ticked_is_refused_as_before() {
     let fx = lane_43("ticked-all");
     let one = of(&fx, &[("450", &["T3", "T4"])]);
-    let (kept, notes) = drop_ticked(&one);
+    let (kept, notes) = drop_ticked(&one, false);
     assert_eq!(kept, one);
     assert!(notes.is_empty());
     assert_eq!(fx.land.land_groups(&one, NOTE), Ok(2));
     let err = fx.said().1;
     has(&err, "T3: T3 is already ticked");
     has(&err, "T4: T4 is already ticked");
+}
+
+/// 477 f398: a lane batch whose every task its promotion onto `develop` ticked (477 T198) - the normal case since, the candidate
+/// carrying those tick commits - drops them all and lands tickless (461 T262), never refused `already ticked` (lane-42/43's ejection).
+#[test]
+fn a_lane_batch_whose_every_task_was_ticked_at_its_promotion_lands_tickless() {
+    let mut fx = lane_43("ticked-all-lane");
+    fx.land.root = l7r_shared::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "450-1")]);
+    let one = of(&fx, &[("450", &["T3", "T4"])]);
+    let (kept, notes) = drop_ticked(&one, true);
+    assert_eq!(kept.len(), 1);
+    assert!(kept[0].tasks.is_empty(), "{kept:?}");
+    assert_eq!(notes.len(), 2, "{notes:?}");
+    assert_eq!(fx.land.land_groups(&one, NOTE), Ok(0), "{:?}", fx.said());
+    let (out, err) = fx.said();
+    assert!(!err.contains("already ticked"), "{err}");
+    has(
+        &out,
+        "T3 is already ticked - dropped from this landing's tick",
+    );
+    has(&out, "T4 is already ticked - dropped");
+    assert!(fx.land.landing_tasks.borrow().is_empty());
+    assert!(!fx.subjects().contains("ticked (make land)"));
 }
 
 /// 468 T148: a landing of the feature's last open boxes with no report.md writes the report and commits it on its own before the first
