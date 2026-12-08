@@ -13,7 +13,15 @@
 //! pairing within a commit found 42 of the 82 of 461 T245's window, pairing across it 78 (2026-11-30, over develop's first parent).
 //! A withdrawal (`Withdrawn`) is no landing, and an archive move (a done line moved, no open box left) is no tick. Its time is the
 //! commit's committer time where the open box left: when a fast-forward brought it to main is in no record git keeps, a labeled
-//! deviation. A task `make land` landed in the window keeps that landing's time.
+//! deviation.
+//!
+//! A TICK ON DEVELOP IS THE LANDING (477 T203; TASK_TICK_BRANCH, 477 T198): a box ticks when its work reaches `develop`, and the lane
+//! batch that later lands it on main ticks nothing, though its `make land` end line still names it. So `develop`'s first parent is
+//! read beside HEAD's (the root's checkout, on main), each task at its EARLIEST tick of either, from the read-back's start, so a task
+//! ticked before the window is known as such. A task is landed at its earliest tick where one was read - inside the window, never at
+//! a later `make land` end line, and not landed in the window where that tick came before it; a task `make land` landed in the window
+//! with no tick read keeps that landing's time. Before 477 T198 a landing's tick commit and its end line were one step apart, so the
+//! tick's time moves an older landing by the gate's push alone.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -71,13 +79,36 @@ fn boxes_of(lines: &[&str]) -> (Vec<Key>, BTreeSet<Key>) {
     (left, ticked)
 }
 
-/// (when, key) of each task ticked on `root`'s HEAD inside the window (the module's doc), each once, oldest first, `only` holding
-/// to a feature as [`super::landed`] does.
+/// The branches whose first parent is read for ticks: `develop`, where a box ticks since 477 T198, and the root's HEAD (main).
+const REVS: [&str; 2] = ["develop", "HEAD"];
+
+/// (when, key) of each task ticked on `develop` or `root`'s HEAD inside `window` (the module's doc), each once at its earliest tick
+/// of either, oldest first, `only` holding to a feature as [`super::landed`] does. A missing `develop` reads none.
 ///
 /// # Errors
 ///
 /// git's output that is not UTF-8.
-pub fn on_main(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<(f64, Key)>, Raised> {
+pub fn ticks(root: &Path, window: (f64, f64), only: &str) -> Result<Vec<(f64, Key)>, Raised> {
+    let mut out: Vec<(f64, Key)> = Vec::new();
+    for rev in REVS {
+        for (t, k) in on_rev(root, rev, window, only)? {
+            match out.iter_mut().find(|(_, x)| *x == k) {
+                Some(seen) => seen.0 = seen.0.min(t),
+                None => out.push((t, k)),
+            }
+        }
+    }
+    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    Ok(out)
+}
+
+/// [`ticks`] on the one branch `rev`.
+fn on_rev(
+    root: &Path,
+    rev: &str,
+    (lo, hi): (f64, f64),
+    only: &str,
+) -> Result<Vec<(f64, Key)>, Raised> {
     let (since, until) = (
         format!("--since={}", iso_of(lo)),
         format!("--until={}", iso_of(hi)),
@@ -87,7 +118,7 @@ pub fn on_main(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<(f64
         root,
         &[
             "log",
-            "HEAD",
+            rev,
             "--first-parent",
             "--diff-merges=first-parent",
             "-p",
@@ -137,13 +168,23 @@ pub fn on_main(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<(f64
     Ok(out)
 }
 
-/// `landed` (`make land`'s) with each task of `ticked` it does not hold, after it.
+/// The tasks landed in the window from `lo` (the module's doc): each of `landed` (`make land`'s) at its earliest tick of `ticked`
+/// ([`ticks`], read from before `lo`) where one was read - left out where that tick came before `lo` - else at its own time; then
+/// each task of `ticked` from `lo` on that `landed` does not hold.
 #[must_use]
-pub fn with(mut landed: Vec<(f64, Key)>, ticked: Vec<(f64, Key)>) -> Vec<(f64, Key)> {
-    for (t, k) in ticked {
-        if !landed.iter().any(|(_, x)| *x == k) {
-            landed.push((t, k));
+pub fn with(landed: Vec<(f64, Key)>, ticked: &[(f64, Key)], lo: f64) -> Vec<(f64, Key)> {
+    let tick = |k: &Key| ticked.iter().find(|(_, x)| x == k).map(|(t, _)| *t);
+    let mut out: Vec<(f64, Key)> = landed
+        .into_iter()
+        .filter_map(|(t, k)| match tick(&k) {
+            Some(at) => (at >= lo).then_some((at, k)),
+            None => Some((t, k)),
+        })
+        .collect();
+    for (t, k) in ticked.iter().filter(|(t, _)| *t >= lo) {
+        if !out.iter().any(|(_, x)| x == k) {
+            out.push((*t, k.clone()));
         }
     }
-    landed
+    out
 }

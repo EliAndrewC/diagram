@@ -781,6 +781,7 @@ pub fn gather_passed(p: &Policy, g: &Ground, boards: &[Board]) -> (Vec<Work>, Ve
     // GUARD_EDIT_OK: feature 464 T37 - an entry or unlisted task whose every task is on origin/main is owed its tick, not a builder;
     // a repair stays: the lane's own entry, answered by its own hand-in
     // GUARD_EDIT_OK: feature 464 T80 - and one whose every task is handed in onto staging or develop is owed its landing
+    // GUARD_EDIT_OK: feature 477 T203 - since 477 T198 one on develop is owed its tick, one on staging alone its promotion
     let done = |w: &Work| {
         w.tasks
             .iter()
@@ -808,8 +809,8 @@ pub struct Ranking {
     pub boards: Vec<Board>,
     /// The trees held when it was read.
     pub held: Vec<Tree>,
-    /// The tasks passed over as owed their tick, their hand-in already on origin/main (464 T37), or owed their landing, on staging
-    /// or develop only (464 T80, [`on_main::Owed::landing`]), in each feature's `tasks.md` order.
+    /// The tasks passed over as owed their tick, their hand-in already on origin/main (464 T37) or develop (477 T203), or owed their
+    /// promotion, on staging only (464 T80, [`on_main::Owed::promotion`]), in each feature's `tasks.md` order.
     pub owed: Vec<on_main::Owed>,
     /// The READY entries set aside, their own brief refused by the sizing rule (461 T200, [`set_aside`]).
     pub oversized: Vec<Unsized>,
