@@ -14,3 +14,4 @@ T08 fix crates=rust/gate/crates/checks files=- waits=T02,T04,T07
 T12 fix crates=- files=- waits=T11
 T13 fix crates=- files=- waits=T12
 T21 fix crates=- files=- waits=T19
+T24 fix crates=- files=- waits=T13
