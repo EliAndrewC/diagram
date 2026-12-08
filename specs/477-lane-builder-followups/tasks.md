@@ -42,3 +42,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T220 the correctness tier's promotion ticks (477 T198) fail as a whole when staging does not merge cleanly with the tick commit: check-1933 promoted 7 hand-ins (477 T208, T210, T212, T214, T218, 484 T45, T47) and ticked none ('refs/heads/staging a644898cec does not merge with fed83baaca cleanly'), leaving 7 hand ticks to the session; the tick should be made on staging's tip or retried after the conflict
       research: rendering
+- [ ] T220 the correctness tier's promotion ticks (477 T198) fail as a whole when staging does not merge cleanly with the tick commit: check-1933 promoted 7 hand-ins (477 T208, T210, T212, T214, T218, 484 T45, T47) and ticked none ('refs/heads/staging a644898cec does not merge with fed83baaca cleanly'), leaving 7 hand ticks to the session; the tick should be made on staging's tip or retried after the conflict
+      research: rendering
