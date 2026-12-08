@@ -3,6 +3,12 @@
 **Load this file when:** you are adding a rule about how a settlement is built, deciding where that
 rule belongs, or wondering why a rule you expected to catch something did not.
 
+**Written for the Python engine, deleted on 2026-11-07 (feature 444):** the test trees this page names (`tests/gate/`,
+`tests/hamletgen/`, `tests/waterfields/`, `tests/full/`, `tests/tooling/test_incremental_gate.py`) and the packages
+(`hamletgen/`, `waterfields/`, `overlap/`, `l7r/diagram/ci/`) are in git history. The rules stand for the Rust stages in
+[`rust/phases/`](../../../rust/phases/): a placer's unit test sits beside its stage (`src/<stage>/tests.rs`), and the
+finished map's checks are `src/driver/check.rs`, which `make cohort` runs on every seed it rolls.
+
 Nothing audits a finished map any more: the post-placement check battery (`check_village`, `gate(M)`,
 `pool/regressions/`) retired with feature 166. The GM's reasoning:
 
@@ -25,8 +31,8 @@ Four destinations, and the choice is usually obvious once the question is asked 
 
 | the rule is about | it belongs in | example |
 |---|---|---|
-| a clearance, spacing or seat a placer decides | a UNIT TEST of that placer, on plain inputs | `tests/hamletgen/test_unreached_houses.py` |
-| a property of a FINISHED map that no single placement owns | a SEED test in `tests/gate/`, on a cached roll | `tests/gate/test_scatter_frame.py` (feature 287 moved the rest into their placers - the overlap matrix into the registry of what stands, M8) |
+| a clearance, spacing or seat a placer decides | a UNIT TEST of that placer, on plain inputs | `rust/phases/src/seat/tests.rs` (the Python `tests/hamletgen/test_unreached_houses.py` before it) |
+| a property of a FINISHED map that no single placement owns | a CHECK in `rust/phases/src/driver/check.rs`, which `make cohort` runs on every seed it rolls (the Python seed tests of `tests/gate/`, on a cached roll, before it) | the dry plots off the paddy and the water (`check.rs`; the Python `tests/gate/test_scatter_frame.py` before it, and feature 287 moved the rest into their placers - the overlap matrix into the registry of what stands, M8) |
 | a fact about the CODE rather than about a map | a static test | the operations registry; `all_ink_is_ruled_on` |
 | a feature no scripted generator produces | a RECORDED DROP, with its grounding kept | `pond_fed_from_edge`, and the urban vocabulary |
 
@@ -49,7 +55,8 @@ needed afterwards retired. What changed in what the gate tests:
   with its writer: the settle's last resort drops only ordinary lanes and refuses by name (`ways/last_resort.py:WebRefused`)
   a web only the tree could mend or one that leaves a farmhouse or the reserved field unreached (research R9, R12).
 - **One predicate per rule, in the engine.** A rule's test body was lifted into an engine predicate that its placer
-  calls and its test calls: every lane rule in `hamletgen/ways/law.py` (`LAW`, by name), every paddy-ring rule in
+  calls and its test calls (in the Python engine, its modules in git history since 2026-11-07, feature 444): every lane
+  rule in `hamletgen/ways/law.py` (`LAW`, by name), every paddy-ring rule in
   `waterfields/ring_rules.py` (`ring_violations`), the overlap matrix in `overlap/registry.py` (`element_extents` +
   `pair_forbidden`, which `matrix_violations` also reads). The placer and its test cannot drift because they are one
   function.
@@ -101,8 +108,8 @@ declared none; the legacy `meta(downhill)` gated the flow rule and only 2 of 17 
 
 It survives the migration intact, in two new forms:
 
-- **A seed test whose subject list is empty passes.** So every test in `tests/gate/` asserts what it
-  FOUND before it asserts the found thing is well formed - the fan exists, the flooded plots matched
+- **A seed test whose subject list is empty passes.** So every test in the Python `tests/gate/` (deleted 2026-11-07,
+  feature 444) asserted what it FOUND before it asserted the found thing is well formed - the fan exists, the flooded plots matched
   a ring, some vertex fell along a supply stroke's span. Feature 166 hit this twice while writing the
   replacements: `field_ditches_reach_source_and_sink` asserted against Inashiro would have passed on
   an empty list for ever, because only Kuwabata lays laterals.
@@ -201,16 +208,23 @@ unaffected by any of this.
 ## What `make done` means now
 
 The same thing it always meant to a session - the merge gate - with a different interior. It runs
-lint, the type check, the unit tree, the `tests/gate/` tree (real rolls of representative specs,
-served from the roll cache while nothing they execute has changed) and the coverage floors. What it
-no longer does is put every map through a validator, and the pool sweep in `tests/full/` no longer
-gates the manifests it produces: it proves every shipped generator RUNS, inside its time budget, and
-emits a manifest - which was always the half the battery did not cover. Since feature 287 the `tests/gate/` tree
-holds only the finished-map tests no placer unit test can replace (each named with its reason in
-`specs/287-placer-guarantees/research.md` R8's "Kept" table); every other rule about a map is proved by its placer's
-unit test on constructed input, and no roll re-rolls.
+lint, the static checks, the reference map, every test and the 100% floors (the Makefile's `done` line). What it
+no longer does is put every map through a validator: the finished map's checks are `rust/phases/src/driver/check.rs`'s,
+which `make cohort` runs on every seed it rolls, and every other rule about a map is proved by its stage's unit test on
+constructed input.
 
-**And since feature 207 (GM 2026-09-07) it is INCREMENTAL by default.** A run that does happen re-runs
+Until 2026-11-07 (feature 444, which deleted the Python engine and these trees) it ran the type check, the `tests/gate/`
+tree (real rolls of representative specs, served from the roll cache while nothing they executed had changed) and the
+pool sweep in `tests/full/`, which no longer gated the manifests it produced: it proved every shipped generator RAN,
+inside its time budget, and emitted a manifest - which was always the half the battery did not cover. Since feature 287
+the `tests/gate/` tree held only the finished-map tests no placer unit test could replace (each named with its reason in
+`specs/287-placer-guarantees/research.md` R8's "Kept" table), and no roll re-rolls.
+
+**The Rust checks reuse a crate's last green result by default** (feature 449 T93): a crate's tests run again only when
+its sources, the crates it builds from, or what its tests declare they read moved (`rust/gate/crates/rustc/src/rustc.rs`),
+and `make done FULL=1` runs every crate fresh. The Python gate's form of it, below, is history.
+
+**From feature 207 (GM 2026-09-07) the Python gate was INCREMENTAL by default.** A run that does happen re-runs
 only the tests the change can reach - selected from the last full green run's per-test and per-fixture
 coverage contexts - and judges the 100% floor and the hamlet floor over that run's coverage merged over
 the kept coverage. The argument for why that is exact, every fallback to a full run, and the coverage-core

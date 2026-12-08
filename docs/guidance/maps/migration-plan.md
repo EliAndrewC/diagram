@@ -79,14 +79,17 @@ paying. Record the decision in the map's `.notes.md` so nobody re-discovers it a
 
 **Extended to a full FREEZE** (GM, 2026-08-16): the hand-authored pool is no longer regenerated OR
 re-gated at all. The legacy Mode B maps keep their .json/.svg/.png as permanent
-exhibits (still in `pool/index.html`), the `tests/test_villages.py` sweep covers scripted maps only, and
+exhibits (still in `pool/index.html`), the scripted maps alone are rolled (the Python `tests/test_villages.py` sweep
+until 444 deleted it on 2026-11-07, `make cohort` and `make hamlet` since), and
 `make map` answers `FROZEN` for a legacy exhibit and never draws it (its Rust driver, feature 449 T221; the Python `regen.py` and
 its `--frozen-ok` are gone). The one pool walk (`rust/gate/crates/pool`) is the classification every tool shares. What this buys: iteration on placement rules and checks costs
 nothing on maps whose authoring process is deprecated, and - the bigger half - **engine changes no
 longer need to hold the legacy pool byte-identical**, so new rules ship un-flagged and the
 byte-identity criterion below is retired. The known cost, accepted out loud: the above-hamlet wings
-of the `settlement/` package (towns, cities, the capital) are exercised by no live map until their tiers convert,
-so they are covered by tests instead: the gate holds ONE floor, 100% over the whole tree (feature 174) - but the engine code the Rust port replaces, `docs/settings/coverage-exempt.json` (feature 448, the GM 2026-11-02: "We can relax that for the engine code at this pooint since that's going away, so long as we maintain it for our other Python code not currently slated to be removed (tools, automated checks for hand-drawn maps, etc).").
+of the `settlement/` package (towns, cities, the capital) were exercised by no live map until their tiers converted,
+so they were covered by tests instead - until 2026-11-07, when feature 444 deleted the package with the rest of the
+Python engine; the Rust stages in `rust/phases/` draw the hamlet tier alone, and the tiers above have no engine until
+they are ported. The Python gate held ONE floor, 100% over the whole tree (feature 174) - but the engine code the Rust port replaces, `docs/settings/coverage-exempt.json` (feature 448, the GM 2026-11-02: "We can relax that for the engine code at this pooint since that's going away, so long as we maintain it for our other Python code not currently slated to be removed (tools, automated checks for hand-drawn maps, etc).").
 A frozen map's defects against post-freeze rules are expected, not bugs; the fix is conversion.
 The frozen maps' renders (svg + png) are **write-once exhibits** (GM 2026-08-16), because nothing
 can faithfully re-derive them once the engine drifts. Since feature 178 no render is tracked, so the
