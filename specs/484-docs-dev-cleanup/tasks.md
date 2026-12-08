@@ -44,3 +44,5 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T17 question-size's --base falls back silently as md-size's did before 484 T15: rust/gate/crates/checks/src/checks/question_size.rs:190-197 resolves the rev with git rev-parse, an unresolvable one yields an empty string, so the check quietly runs on the touched files - refuse it with exit 2 naming the rev
       research: rendering
+- [ ] T18 coverage-check bundles take an ident's measurements/ units whole now that 484 T10 moved them into ident folders: reviews/src/reviews/coverage.rs files() walks the ident directory recursively, so a COVERED row naming BUILDER_CONTEXT_CAP bundles its two units, 274,776 bytes - skip measurements/ in that walk or cap it
+      research: rendering
