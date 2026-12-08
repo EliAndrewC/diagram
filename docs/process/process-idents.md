@@ -109,7 +109,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
 
 - `label`, one of the five (plan D11). It is the basis of the current outcome, so it may change while the ident stays.
   - `MEASURED`: a measurement in `measurements.jsonl` backs the current value. The checker requires that file, each line with its
-    `date` and `command`. How a figure is measured, and its known limits: `docs/guidance/process/measurement.md`.
+    `date` and `command`. How a figure is measured, and its known limits: `docs/process/measurement.md`.
   - `RULED`: the GM's ruling, the record of his words named as `check gm-attributions` requires.
   - `CONVENTION`: a choice made for consistency, with no figure behind it.
   - `GUESS`: a value stands with no measurement behind it.
@@ -198,7 +198,7 @@ when a criterion first names it.
 
 Spec FR-023, FR-024, FR-026, SC-016, SC-017, SC-019. The GM, 2026-12-07: "two DIFFERENT subagents: one which gathers the metrics
 and then a different one that makes the assessment". A run is `docs/process/<IDENT>/assessments/<YYYY-MM-DD>/`, its four files
-written in order by different hands, and the assessor's bundle's record of `author.md`. Both bundles name `docs/guidance/process/measurement.md`, how each
+written in order by different hands, and the assessor's bundle's record of `author.md`. Both bundles name `docs/process/measurement.md`, how each
 figure is measured and its known limits, by its path (479 T35, plan D30):
 
 | file | written by | holds |

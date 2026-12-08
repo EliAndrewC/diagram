@@ -21,7 +21,7 @@ something that map depends on actually changed - its spec, a file its engine rea
 and prints `CACHED`, `REGENERATED` with why, or (a frozen legacy map) `FROZEN`; `MAP=--all` does every live map in one run, the
 read table held once for all of them. A run holds the cache's lock, so two in one tree wait their turn. A whole-pool regen is an ITERATION convenience, never a pre-gate step: the gate
 verifies the pool itself and render-sync regenerates the checkout's (`/diagram`'s) renders from main's own tip
-([`docs/guidance/process/iteration-loop.md`](../process/iteration-loop.md) has the evidence).
+([`docs/process/iteration-loop.md`](../../process/iteration-loop.md) has the evidence).
 
 **Score a perf change by A/B-ing the ONE map against HEAD**, never on the gate's total, which is a BUDGET that grows
 with every rule for reasons unrelated to generator speed. Anti-pattern on record: using the full suite as the FIRST
@@ -39,7 +39,7 @@ check of an engine change - a failure that would have surfaced in ~6 s on one ma
 ## NEVER poll a backgrounded command
 
 A backgrounded Bash command NOTIFIES you when it exits: background the gate, spend the turn on the docs or the
-commit message, and act on the notification. the no-poll guard (`rust/guard/src/guards/no_poll_hooks.rs`) enforces it (`docs/guidance/process/guards/CLAUDE.md` has the rule and the
+commit message, and act on the notification. the no-poll guard (`rust/guard/src/guards/no_poll_hooks.rs`) enforces it (`docs/process/guards/CLAUDE.md` has the rule and the
 self-matching `pgrep` story). Keep the backgrounded command simple enough that its EXIT CODE is real -
 `make done > <log> 2>&1` and nothing more: a wrapper ending in `; echo EXIT=$?` exits 0 whatever make did, and once
 reported a red gate green. The log's tail is the authority; the notification is a summary of the wrapper.
@@ -87,7 +87,7 @@ implementation: a VERTEX-only test misses what passes BETWEEN the vertices (a st
 ## The paired gate
 
 `make verify T=<task(s)>` starts the gate and the settlement-review together, both in the review tree at a commit of the bundle's own
-files (feature 451 T164, `docs/guidance/process/reviews.md`), and `pair-hooks.sh` refuses either alone
+files (feature 451 T164, `docs/process/reviews.md`), and `pair-hooks.sh` refuses either alone
 (`PAIR_OK="<reason>"` takes a one-sided case and logs it) - the review dispatched from memory, LAST, once cost a
 17-minute wait at the end of a fix (feature 151).
 
@@ -95,7 +95,7 @@ files (feature 451 T164, `docs/guidance/process/reviews.md`), and `pair-hooks.sh
 
 Under the staged tiers (`make tiers` shows `hand-in-base` `staged`) a delta is filed onto `staging` (`make file-staged`, or a
 builder's `make builder-done`), the correctness tier's checks move it to `develop` and the lane's full gate lands `develop` on `main`
-([`docs/guidance/process/worktrees.md`](../process/worktrees.md), "The three branches and the switch"). At `hand-in-base` `origin`, engine code in the
+([`docs/process/worktrees.md`](../../process/worktrees.md), "The three branches and the switch"). At `hand-in-base` `origin`, engine code in the
 delta is the GATED route: `sync-with-main.sh done` runs `make gated-check`, and it lands only with a complete
 feature and a green local `make done` of exactly the engine content the merge lands. `make ci-status` prints the route and each
 condition. Everything runs on this machine; the remote test path was deleted (feature 449 FR-001a, the GM 2026-11-09).

@@ -303,7 +303,7 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
-    std::fs::remove_file(root.join("docs/guidance/process/approach-checklist.md")).unwrap();
+    std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     // a task left open, so no tick here closes the feature
     let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
     std::fs::write(
@@ -356,7 +356,7 @@ fn a_feature_with_no_plan_ticks_with_no_archive() {
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
-    std::fs::remove_file(root.join("docs/guidance/process/approach-checklist.md")).unwrap();
+    std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     let said = tick(&ask(&root, &d, "T02", "n"), false, false);
     assert_eq!(said.code, 0, "{}", said.stderr);
     // ...but the ticked tasks move, and the step is recorded where no plan.md stands too (feature 449 T142)
@@ -706,7 +706,7 @@ fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
     );
     put(
         &root,
-        "docs/guidance/process/approach-checklist.md",
+        "docs/process/approach-checklist.md",
         "## A. the approach\n\n1. one\n13. one the stub leaves unanswered\n",
     );
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);

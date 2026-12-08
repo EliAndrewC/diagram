@@ -18,7 +18,7 @@ use l7r_shared::layout;
 
 /// Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
 pub(super) const USAGE_LOG_TOOL: &str = "approach_gate";
-const DEFAULT: &str = "docs/guidance/process/approach-checklist.md";
+const DEFAULT: &str = "docs/process/approach-checklist.md";
 const OWED: &str = "approach-owed.json";
 const RULED_PREFIXES: [&str; 2] = ["hour:", "red-gate@"];
 /// Why an owed block goes beside its task's other sections (451 T419): on 2026-11-27 three part B sections appended at the plan's

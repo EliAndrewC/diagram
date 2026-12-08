@@ -1,4 +1,5 @@
 # The approach checklist - v1 (draft, 2026-10-17)
+<!-- PROCESS: TASK_APPROACH_ANSWERED -->
 
 Load this file when: starting a task of feature 385 (its plan section's **Approach** block answers part A), or when the work
 resists (part B); part C holds the execution habits. v1 is drafted from the project's doctrine and the GM's request; the audit (`audit.md`) and each task's retro

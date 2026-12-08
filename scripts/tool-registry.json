@@ -31,7 +31,7 @@
     },
     "check-measurement-doc": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/measurement_doc.rs (479 T33) - a refusing check that docs/guidance/process/measurement.md names every measurement make target and module, and every other Makefile target is in docs/records/measurement-ruled-out.jsonl with its reason (make quick, the push); each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/measurement_doc.rs (479 T33) - a refusing check that docs/process/measurement.md names every measurement make target and module, and every other Makefile target is in docs/records/measurement-ruled-out.jsonl with its reason (make quick, the push); each run recorded passed or refused"
     },
     "check-file-scale": {
       "kind": "check",

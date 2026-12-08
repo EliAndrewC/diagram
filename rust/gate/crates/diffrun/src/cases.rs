@@ -1,7 +1,7 @@
 //! The cases file (feature 449 T161): the two sides, the world, the normalizations and the cases, read from JSON and checked whole before
 //! anything runs - a refusal names the field, so a harness is fixed before an hour of running, not after.
 //!
-//! The format is `docs/guidance/process/diff-run.md`'s; every path is read relative to `root` (the cases file's directory unless given) after `{NAME}`
+//! The format is `docs/process/diff-run.md`'s; every path is read relative to `root` (the cases file's directory unless given) after `{NAME}`
 //! templates are filled from `vars`.
 
 use std::collections::BTreeMap;

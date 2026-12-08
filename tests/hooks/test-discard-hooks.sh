@@ -82,7 +82,7 @@ expect_allow 'git checkout -b feature-x'
 expect_allow 'git restore --staged dirty.py'
 expect_allow 'git status --short'
 expect_allow 'git diff -- dirty.py'
-expect_allow 'grep -n "git checkout -- ways.py" docs/guidance/process/iteration-loop.md'
+expect_allow 'grep -n "git checkout -- ways.py" docs/process/iteration-loop.md'
 expect_allow 'git checkout -- dirty.py   # DISCARD_OK reverting the experiment on purpose'
 
 # --- 467 T05: a worktree removal deletes the tree's modified AND untracked files (found 2026-11-21: a forced removal of

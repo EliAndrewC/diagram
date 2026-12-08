@@ -93,7 +93,7 @@ GL=$(mktemp -d); export GUARD_LOG_DIR="$GL"
 run "$(bash_ev 'make quick && make done')"
 grep -lq '"event": "rewrote"' "$GL"/*.json 2>/dev/null && { echo "  ok    a rewrote entry was written"; PASS=$((PASS+1)); } || { echo "  FAIL  the rewrite was not recorded"; FAIL=$((FAIL+1)); }
 rm -rf "$GL"; export GUARD_LOG_DIR="$GUARD_LOG_ROOT"   # GUARD_EDIT_OK: feature 162 - restore the FILE-level isolation, never unset it
-untouched 'grep -n "make quick.*make done" docs/guidance/process/iteration-loop.md'
+untouched 'grep -n "make quick.*make done" docs/process/iteration-loop.md'
 untouched 'git commit -m "make quick while iterating, make done once at the end"'
 untouched 'echo "make quick; make done" > /tmp/notes.txt'
 teardown
@@ -105,7 +105,7 @@ setup
 run "$(bash_ev 'python3 - <<PY
 print("counting the make quick and make done runs in the transcript")
 PY')"; check "a heredoc that talks about both targets" ok $?
-run "$(bash_ev 'grep -n "make quick.*make done" docs/guidance/process/iteration-loop.md')"; check "a quoted grep for both" ok $?
+run "$(bash_ev 'grep -n "make quick.*make done" docs/process/iteration-loop.md')"; check "a quoted grep for both" ok $?
 run "$(bash_ev 'git commit -m "make quick while iterating, make done once at the end"')"; check "a commit message quoting both" ok $?
 run "$(bash_ev 'echo "make quick; make done" > /tmp/notes.txt')"; check "writing them into a file as text" ok $?
 teardown

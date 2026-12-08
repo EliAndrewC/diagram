@@ -4,11 +4,11 @@ Append-only: one dated entry a change.
 
 ## 2026-12-07
 
-Made by feature 481 T15 (spec FR-011, FR-005; plan D16, D18), label `MEASURED`. Moved verbatim from `docs/guidance/process/guards/13-knob-table.md` at 5657917e50, under `## Its knobs`: the knob row(s) "`CONTEXT_CAP_TOKENS` (guard `guards/context_cap_hooks.rs`, shared `context.rs` `CAP_TOKENS`)" (line 12), "`WRAP_UP_CEILING_TOKENS` (guard `guards/context_cap_hooks/band.rs` `CEILING_TOKENS`)" (line 13). Cited by `rust/guard/shared/src/context.rs`, `rust/guard/src/guards/context_cap_hooks.rs`, `rust/guard/src/guards/context_cap_hooks/band.rs`, in each knob constant's doc comment, each constant's value a `values` entry.
+Made by feature 481 T15 (spec FR-011, FR-005; plan D16, D18), label `MEASURED`. Moved verbatim from `docs/process/guards/13-knob-table.md` at 5657917e50, under `## Its knobs`: the knob row(s) "`CONTEXT_CAP_TOKENS` (guard `guards/context_cap_hooks.rs`, shared `context.rs` `CAP_TOKENS`)" (line 12), "`WRAP_UP_CEILING_TOKENS` (guard `guards/context_cap_hooks/band.rs` `CEILING_TOKENS`)" (line 13). Cited by `rust/guard/shared/src/context.rs`, `rust/guard/src/guards/context_cap_hooks.rs`, `rust/guard/src/guards/context_cap_hooks/band.rs`, in each knob constant's doc comment, each constant's value a `values` entry.
 
 ## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16, copied on by 481 T25)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50, and copied on here by 481 T25 once 481 T15 wrote this ident: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 1 of `docs/guidance/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-1: sorted by T16 to the archive (`specs/481-guard-process-idents/archive/old-claude-md-guards.md`), T15's knob ident not yet written; moved on from there by T25: context_cap_hooks.rs cites this ident.
+Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50, and copied on here by 481 T25 once 481 T15 wrote this ident: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 1 of `docs/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-1: sorted by T16 to the archive (`specs/481-guard-process-idents/archive/old-claude-md-guards.md`), T15's knob ident not yet written; moved on from there by T25: context_cap_hooks.rs cites this ident.
 
 | guard | what it does | escape |
 |---|---|---|

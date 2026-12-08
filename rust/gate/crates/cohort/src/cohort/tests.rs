@@ -607,7 +607,7 @@ fn a_cohort_with_a_newly_failing_seed_owes_part_b_and_a_fit_failure_the_room_tab
     let root = bare("approach");
     put(
         &root,
-        "docs/guidance/process/approach-checklist.md",
+        "docs/process/approach-checklist.md",
         "## A. x\n\n1. a\n\n## B. y\n\n1. b\n",
     );
     put(&root, "specs/999-x/plan.md", "## T01 x\n");
