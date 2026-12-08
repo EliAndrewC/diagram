@@ -40,3 +40,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T181 the shared missing-record sentence (l7r_shared::settings::missing, rust/guard/shared/src/settings.rs) ends '- 477 T174', a task tag its reader cannot act on (message-check BREVITY on 477 T179's two research-switch refusals, about 12 characters): cut it across every user at once - the step-back checkpoint, tiers::record, switches::research, ci switches, cohort::port_mode - and re-review the re-keyed wordings
       research: rendering
+- [ ] T182 make hooks-test SUITE=<name> is silently ignored and runs nothing (484 T28's builder found it, running HOOKS_ALL=1 instead) - the coordinator's briefs tonight told builders to run SUITE=<name>, so those 'suites run' were not; make SUITE= run that one suite, or refuse it naming the variable that does
+      research: rendering
