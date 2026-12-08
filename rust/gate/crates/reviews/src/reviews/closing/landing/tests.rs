@@ -9,7 +9,7 @@ use super::super::super::tests::{dir, put};
 use super::super::open_fixes;
 use super::{
     add, built_on, fix_hold_landing, forget, kept, of, pending, refiled, released, settle_landing,
-    Ticked, PENDING,
+    waiting, Ticked, PENDING,
 };
 
 /// `t` of 200-a, as a landing of it ticks them.
@@ -329,4 +329,38 @@ fn a_held_filing_re_points_only_the_entries_naming_its_unfiled_work() {
     assert_eq!(said, "arbiter-fix: t1, pending on 200-a T01 (LANDING=), now names copy, the commit staging holds its fix in, in place of the clone's own own0123456, which no tier holds\n");
     // nothing unfiled: nothing changed, nothing said
     assert_eq!(refiled(&root, &|_| false, "copy").unwrap(), "");
+}
+
+/// 477 T196 (lane-327, 2026-12-08: 484 T25-T27 and T29 refused for `ask:r376-t24-unrevertable`, made and pending on 477 T187 at
+/// f90e39e56b, a commit the batch's snapshot lacked): a fix open in this feature and pending on a task this landing does not tick
+/// is named with that task and its commit, and [`waiting`] returns its entry; where every fix the hold names is so, the hold tells
+/// no one to make it. One pending on a task the landing ticks is carried and named by neither.
+#[test]
+fn a_fix_pending_on_a_task_the_landing_lacks_is_named_with_that_task_and_nothing_is_asked_made() {
+    let root = clone("landing-waiting");
+    let a = root.join("specs/200-a");
+    let mut e = entry("t1", "T187", "200-a");
+    e["feature"] = json!("477-z");
+    e["commit"] = json!("f90e39e56b0123");
+    add(&root, e.clone()).unwrap();
+    // t2 open and not made: the hold asks it made, and names t1's entry beside it
+    let hold = fix_hold_landing(&a, &root, &mine(&["T25"]), &none);
+    assert!(hold.contains("    t1: one\n      made, pending on 477-z T187 (f90e39e56b): settled by the landing that ticks that task - this tick waits for the batch that carries it\n"), "{hold}");
+    assert!(hold.contains("    t2: two\n  made:"), "{hold}");
+    assert_eq!(waiting(&a, &root, &mine(&["T25"]), &none), vec![e.clone()]);
+    // t2 made and pending on a task of this landing: carried; t1 alone is held, and nothing is asked made
+    add(&root, entry("t2", "T25", "200-a")).unwrap();
+    let hold = fix_hold_landing(&a, &root, &mine(&["T25"]), &none);
+    assert!(hold.starts_with("the round arbiter's tooling fix is open - made, and pending on a task this landing does not tick"), "{hold}");
+    let neither = !hold.contains("t2:") && !hold.contains("make arbiter-fix-done");
+    assert!(neither, "{hold}");
+    // the landing that ticks 477-z T187 carries it: no hold, nothing waiting
+    let with = [
+        mine(&["T25"]),
+        vec![("477-z".to_owned(), "T187".to_owned())],
+    ]
+    .concat();
+    let held = |_: &Path, c: &str| c == "f90e39e56b0123";
+    assert_eq!(fix_hold_landing(&a, &root, &with, &held), "");
+    assert!(waiting(&a, &root, &with, &held).is_empty());
 }

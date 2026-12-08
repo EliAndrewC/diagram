@@ -72,6 +72,7 @@ mod alone;
 mod asked;
 mod filings;
 mod out;
+mod pending;
 mod recheck;
 pub(crate) mod red;
 pub(crate) mod review;
@@ -435,6 +436,21 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             });
             continue;
         }
+        // A TICK A FIX PENDING ELSEWHERE HOLDS (477 T196, [`pending`]): held out before the gate, as the first pass's ordering wait
+        let waits = pending::held(&tree, &set);
+        if !waits.is_empty() {
+            let new = pending_hold(l, id, &waits)?;
+            let waiting: Vec<usize> = waits.iter().map(|(i, _)| *i).collect();
+            held_out(
+                l,
+                id,
+                &tree,
+                (&mut todo, &mut fix, &mut hold),
+                &waiting,
+                new,
+            )?;
+            continue;
+        }
         // THE TIER REVIEW (464 T09, [`review`]): owed holds the batch open before its gate; red is a red of the gate's kind
         let attempt = match review::ask(l, &s, &set, &fix, runs + 1)? {
             review::Ask::Owed => return Ok(()),
@@ -477,29 +493,20 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 commands,
                 attempt,
             } => {
-                let stopped: Vec<String> =
-                    waiting.iter().map(|&i| todo[i].commit.clone()).collect();
-                let made = out::hold_out(l, id, &tree, &stopped, fix.commit.as_deref())?;
-                // a fix-up the candidate formed again could not take even hunk by hunk: dropped and its review voided (464 T21, T28)
-                if made.dropped {
-                    review::dropped(l, id, fix.commit.as_deref())?;
-                    fix.drop_off(l, id)?;
-                }
-                // the held changes first, then those built on them: a hold that ends the batch names its first held change
-                let (waits, rest): (Vec<HandIn>, Vec<HandIn>) =
-                    todo.drain(..).partition(|h| stopped.contains(&h.commit));
-                let (built_on, kept): (Vec<HandIn>, Vec<HandIn>) = rest
-                    .into_iter()
-                    .partition(|h| made.built_on.contains(&h.commit));
-                todo = kept;
-                let mut changes = hold.take().map_or(Vec::new(), |h| h.changes);
-                changes.extend(waits.into_iter().chain(built_on));
-                hold = Some(Held {
+                let new = Held {
                     rows,
                     commands,
-                    changes,
+                    changes: Vec::new(),
                     attempt,
-                });
+                };
+                held_out(
+                    l,
+                    id,
+                    &tree,
+                    (&mut todo, &mut fix, &mut hold),
+                    &waiting,
+                    new,
+                )?;
                 continue;
             }
             Attempt::Refused(r, named) => red::placed(l, &s, &set, &r, &named, super::REFUSAL)?,
@@ -592,6 +599,55 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             })
         }
     }
+}
+
+/// The changes of `todo` at `waiting` held out of batch `id`'s candidate in `tree` with those built on them (468 T164, T176,
+/// [`out`]), `new` the hold's rows, commands and attempt, folded into `hold`: the held changes first, then those built on them, so a
+/// hold that ends the batch names its first held change.
+fn held_out(
+    l: &Lane,
+    id: &str,
+    tree: &Path,
+    (todo, fix, hold): (&mut Vec<HandIn>, &mut fixup::Fix, &mut Option<Held>),
+    waiting: &[usize],
+    new: Held,
+) -> Result<(), String> {
+    let stopped: Vec<String> = waiting.iter().map(|&i| todo[i].commit.clone()).collect();
+    let made = out::hold_out(l, id, tree, &stopped, fix.commit.as_deref())?;
+    // a fix-up the candidate formed again could not take even hunk by hunk: dropped and its review voided (464 T21, T28)
+    if made.dropped {
+        review::dropped(l, id, fix.commit.as_deref())?;
+        fix.drop_off(l, id)?;
+    }
+    let (waits, rest): (Vec<HandIn>, Vec<HandIn>) =
+        todo.drain(..).partition(|h| stopped.contains(&h.commit));
+    let (built_on, kept): (Vec<HandIn>, Vec<HandIn>) = rest
+        .into_iter()
+        .partition(|h| made.built_on.contains(&h.commit));
+    *todo = kept;
+    let mut changes = hold.take().map_or(Vec::new(), |h| h.changes);
+    changes.extend(waits.into_iter().chain(built_on));
+    *hold = Some(Held { changes, ..new });
+    Ok(())
+}
+
+/// The hold [`pending::held`]'s `waits` make before batch `id`'s gate: their rows, no command (the fix lands with its task's batch),
+/// and an attempt file of its own holding the rows, `<id>.pending-<k>.log`, the k-th such of the batch.
+fn pending_hold(l: &Lane, id: &str, waits: &[(usize, String)]) -> Result<Held, String> {
+    let rows: Vec<String> = waits.iter().map(|(_, r)| r.clone()).collect();
+    let dir = l.common.join(log::DIR).join(super::ATTEMPTS);
+    let k = (1..)
+        .find(|k| !dir.join(format!("{id}.pending-{k}.log")).exists())
+        .unwrap_or(1);
+    let (attempt, _, _) = super::attempt::attempt_named(l, &format!("{id}.pending-{k}.log"))?;
+    std::fs::write(&attempt, rows.join("\n") + "\n")
+        .map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
+    Ok(Held {
+        rows,
+        commands: Vec::new(),
+        changes: Vec::new(),
+        attempt: attempt.to_string_lossy().into_owned(),
+    })
 }
 
 /// A hold's commands as an owed line carries them: ` (<each>; ...)`, nothing where it has none.

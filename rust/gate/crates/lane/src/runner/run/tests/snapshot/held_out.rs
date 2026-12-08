@@ -172,3 +172,89 @@ fn a_red_after_a_hold_out_is_bisected_over_the_picked_commits_and_ejects_its_cha
         .iter()
         .any(|p| p[0] == json!(four)));
 }
+
+/// 461's round-arbiter fix `ask:x` open on main, made and pending (`arbiter-fix-landing.json`) on `task` of `feature` at `commit`.
+fn pending_fix(w: &World, feature: &str, task: &str, commit: &str) {
+    put(
+        &w.clone,
+        "specs/461-x/arbiter.jsonl",
+        &format!(
+            "{}\n",
+            json!({"trigger": "ask:x", "fix": "open", "tooling_fix": "the fix"})
+        ),
+    );
+    git(&w.clone, &["add", "-A"]);
+    git(&w.clone, &["commit", "-qm", "461's ruling"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    let entry = json!([{"trigger": "ask:x", "feature": feature, "task": task, "home": "461-x", "note": "n", "test": "t", "commit": commit}]);
+    std::fs::write(w.common.join("arbiter-fix-landing.json"), entry.to_string()).unwrap();
+}
+
+/// A TICK A FIX PENDING ELSEWHERE HOLDS IS HELD BEFORE THE GATE (477 T196; lane-327 at 14:30Z on 2026-12-08 ran 3.5 minutes to have
+/// 484 T25-T27 and T29 refused for `ask:r376-t24-unrevertable`, made and pending on 477 T187, which its snapshot lacked): 461's
+/// changes are held out with no first pass asked, the hold naming the task the fix is pending on, and stay on `staging`.
+#[test]
+fn a_change_whose_tick_waits_on_a_fix_pending_on_a_task_outside_the_batch_is_held_before_the_gate()
+{
+    let w = world("lane-snapshot-held-pending");
+    pending_fix(
+        &w,
+        "462-y",
+        "T01",
+        "0123456789abcdef0123456789abcdef01234567",
+    );
+    w.staged();
+    let one = w.on_develop("T01", "f/T01.txt", "1\n");
+    let two = w.on_develop("T02", "f/T02.txt", "2\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert!(!w.common.join("first-passes").exists(), "{:?}", w.lane());
+    assert!(lines_of(&w, "run").is_empty(), "{:?}", w.lane());
+    assert!(lines_of(&w, "eject").is_empty(), "{:?}", w.lane());
+    let landed = lines_of(&w, "landed");
+    assert_eq!(landed.len(), 1, "{:?}", w.lane());
+    assert_eq!(landed[0]["landed"], json!([]));
+    assert_eq!(landed[0]["hold"]["held"], json!([one, two]));
+    let rows = landed[0]["hold"]["rows"].to_string();
+    assert!(
+        rows.contains("ask:x") && rows.contains("462-y T01 (0123456789)"),
+        "{rows}"
+    );
+    assert!(!on_main(&w, "f/T01.txt"));
+}
+
+/// The batch that carries the task the fix is pending on holds nothing back: the fix lands with it (451 T182).
+#[test]
+fn a_fix_pending_on_a_task_of_the_batch_holds_nothing_before_the_gate() {
+    let w = world("lane-snapshot-held-pending-carried");
+    w.staged();
+    let one = w.on_develop("T01", "f/T01.txt", "1\n");
+    let three = w.on_develop("T03", "f/T03.txt", "3\n");
+    pending_fix(&w, "461-x", "T03", &three);
+    // the ruling reached develop after the hand-ins
+    let main = git(&w.clone, &["rev-parse", "origin/main"]);
+    let tip = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
+    let tree = w.dir.path().join("merge-ruling");
+    git(
+        &w.clone,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &tree.to_string_lossy(),
+            &tip,
+        ],
+    );
+    git(&tree, &["merge", "-q", "--no-edit", &main]);
+    let merged = git(&tree, &["rev-parse", "HEAD"]);
+    for b in ["refs/heads/staging", "refs/heads/develop"] {
+        git(&w.clone, &["update-ref", b, &merged]);
+    }
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert!(lines_of(&w, "held-out").is_empty(), "{:?}", w.lane());
+    let landed = lines_of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([one, three]), "{:?}", w.lane());
+}

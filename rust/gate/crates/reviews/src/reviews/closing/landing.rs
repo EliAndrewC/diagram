@@ -36,7 +36,7 @@ use l7r_shared::speckit::marks::same_tree;
 use serde_json::{Map, Value};
 
 use super::super::gm_review::name;
-use super::{hold_of, open_fixes};
+use super::{hold_made, open_fixes};
 
 /// The pending entries' file, under the clone's git directory.
 pub const PENDING: &str = "arbiter-fix-landing.json";
@@ -260,16 +260,49 @@ pub fn refiled(root: &Path, unfiled: &dyn Fn(&str) -> bool, copy: &str) -> Resul
 /// landing, rooted at `root`, carries them ([`carries`], `held` its HEAD's answer).
 #[must_use]
 pub fn fix_hold_landing(d: &Path, root: &Path, tasks: &[Ticked], held: Held) -> String {
+    let (fixes, all) = uncarried(d, root, tasks, held);
+    // A FIX MADE AND PENDING ON A TASK THIS LANDING DOES NOT TICK (477 T196) is named with that task and its commit, and asked made
+    // by no one: lane-327 refused 484's ticks with "make it" for a fix 477 T187 had made, pending on f90e39e56b
+    let made = |t: &str| {
+        all.iter().find(|e| text(e, "trigger") == t).map(|e| {
+            let commit: String = text(e, "commit").chars().take(10).collect();
+            let at = if commit.is_empty() { String::new() } else { format!(" ({commit})") };
+            format!("made, pending on {} {}{at}: settled by the landing that ticks that task - this tick waits for the batch that carries it", text(e, "feature"), text(e, "task"))
+        })
+    };
+    hold_made(&fixes, &made)
+}
+
+/// The open fixes of `d` a landing rooted at `root` ticking `tasks` does not carry, and every pending entry.
+fn uncarried(
+    d: &Path,
+    root: &Path,
+    tasks: &[Ticked],
+    held: Held,
+) -> (Vec<(String, String)>, Vec<Value>) {
     let all = pending(root);
     let carried: Vec<String> = landing(&all, &name(d), tasks, (root, held))
         .iter()
         .map(|e| text(e, "trigger"))
         .collect();
-    let fixes: Vec<(String, String)> = open_fixes(d)
+    let fixes = open_fixes(d)
         .into_iter()
         .filter(|(t, _)| !carried.contains(t))
         .collect();
-    hold_of(&fixes)
+    (fixes, all)
+}
+
+/// THE PENDING ENTRIES A LANDING WAITS ON (477 T196): each fix open in `d` that a landing rooted at `root` ticking `tasks` does not
+/// carry, made and pending on another task - so `d`'s ticks would be refused ([`fix_hold_landing`]) until a landing carrying that task
+/// settles it. The lane's snapshot batch holds such a feature's changes out before its gate, for the batch that carries the fix
+/// (lane-327, 2026-12-08: 3.5 minutes run to refuse 484 T25-T27 and T29). A fix open and not yet made is none of these.
+#[must_use]
+pub fn waiting(d: &Path, root: &Path, tasks: &[Ticked], held: Held) -> Vec<Value> {
+    let (fixes, all) = uncarried(d, root, tasks, held);
+    fixes
+        .iter()
+        .filter_map(|(t, _)| all.iter().find(|e| text(e, "trigger") == *t).cloned())
+        .collect()
 }
 
 /// What [`settle_landing`] wrote: every trigger the landing carries (`triggers`, forgotten once it pushes), the (trigger, task) of each
