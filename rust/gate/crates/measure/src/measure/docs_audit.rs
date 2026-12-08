@@ -11,7 +11,8 @@
 //! THE SECTIONS, in the script's order: 1. each session record, by its basename (the open tasks cite some by it alone); 2. each
 //! `docs/generated` file, always kept; 3. each audit-register entry, by its `kind:`; 4. each measurement unit (a `<date>/<name>/`
 //! directory or a loose file), by its path under `docs/records/`; 5. `docs/records/work-budget/` as one unit; 6. each process
-//! ident's folder, by its `ident.json`; 7. every other `docs/` file, by its basename, or a sibling page's relative link to it.
+//! ident's folder, by its `ident.json`; 7. every other `docs/` file, by its basename (an audit entry's part, which the register
+//! never reads, by its `<stem>/part-N.md` as its head links it, 484 T47), or a sibling page's relative link to it.
 //!
 //! WHY ONE PASS. The script ran `git grep -F` once a key, about 1,900 of them: 4 min 17 s at 2026-12-08's tree (observed, `time bash
 //! t29-audit.sh`). Here every tracked file is read once and every key found by one Aho-Corasick automaton, overlapping, as each
@@ -45,14 +46,28 @@ const HISTORY: [&str; 11] = [
     "docs/generated/make-targets.html",
 ];
 
-/// Section 7's folders, each audited by a section of its own.
-const OWN_SECTION: [&str; 5] = [
+/// Section 7's folders, each audited by a section of its own; [`AUDITS`]' top level is section 3's too.
+const OWN_SECTION: [&str; 4] = [
     "docs/records/session-records/",
     "docs/records/measurements/",
     "docs/records/work-budget/",
     "docs/generated/",
-    "docs/process/audits/",
 ];
+
+/// The audit register's folder: section 3 takes the files directly in it, the register's entries (`l7r-gate check audit-register`
+/// reads its top level alone, 484 T47); a file in a subfolder - an entry's `<stem>/part-N.md` - is section 7's.
+const AUDITS: &str = "docs/process/audits/";
+
+/// A register entry: a file directly under [`AUDITS`].
+fn entry(path: &str) -> bool {
+    path.strip_prefix(AUDITS).is_some_and(|r| !r.contains('/'))
+}
+
+/// The key section 7 names a file by: its basename, or for an entry's part its path under [`AUDITS`] (`<stem>/part-N.md`), as its
+/// head links it - a bare `part-N.md` is any entry's part.
+fn name(path: &str) -> &str {
+    path.strip_prefix(AUDITS).unwrap_or_else(|| base(path))
+}
 
 /// `l7r-gate measure docs-audit`: the audit of the tree at `root`.
 #[must_use]
@@ -267,6 +282,7 @@ fn ident(path: &str) -> Option<&str> {
 fn rest(path: &str) -> bool {
     path.starts_with("docs/")
         && !OWN_SECTION.iter().any(|d| path.starts_with(d))
+        && !entry(path)
         && ident(path).is_none()
 }
 
@@ -285,7 +301,7 @@ fn audit(root: &Path, tracked: &[String]) -> String {
     }
     let mut keys: BTreeSet<String> = docs
         .iter()
-        .flat_map(|p| [base(p).to_owned(), link(p)])
+        .flat_map(|p| [name(p).to_owned(), base(p).to_owned(), link(p)])
         .collect();
     keys.insert("placement-stages-frozen".to_owned());
     keys.extend(
@@ -333,7 +349,7 @@ fn audit(root: &Path, tracked: &[String]) -> String {
         );
     }
     // 3. the audit register's entries.
-    for f in under("docs/process/audits/") {
+    for f in docs.iter().copied().filter(|p| entry(p)) {
         let text = std::fs::read_to_string(root.join(f)).unwrap_or_default();
         let kind = text
             .lines()
@@ -394,7 +410,7 @@ fn audit(root: &Path, tracked: &[String]) -> String {
     // 7. the rest. 449's FR-010 asks each phase's close recorded (by folder, not by name), and 449's GM review is still open; a
     // sibling page's relative link is a live citation (the md-links test refuses it dangling).
     for f in docs.iter().copied().filter(|p| rest(p)) {
-        let mut named = cite.live(base(f), f);
+        let mut named = cite.live(name(f), f);
         if f == "docs/records/phase-1-close.md" || f == "docs/records/phase-2-close.md" {
             named = "specs/449-rust-codebase/spec.md FR-010 (449 GM review open)".to_owned();
         }

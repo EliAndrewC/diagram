@@ -44,6 +44,12 @@ fn every_section_reads_its_paths_by_their_live_citations() {
             "title\nkind: tool\nkind: other\n",
         ),
         ("docs/process/audits/f.md", "no kind\n"),
+        (
+            "docs/process/audits/g.md",
+            "kind: head\n- [part-1.md](g/part-1.md)\n",
+        ),
+        ("docs/process/audits/g/part-1.md", "x"),
+        ("docs/process/audits/g/part-2.md", "x"),
         ("docs/records/measurements/2026-01-01/run/r.md", "x"),
         ("docs/records/measurements/2026-01-01/run/deep/r2.md", "x"),
         ("docs/records/measurements/2026-01-01/loose.md", "x"),
@@ -61,7 +67,7 @@ fn every_section_reads_its_paths_by_their_live_citations() {
         ("docs/gone.md", "x"),
         (
             "src/code.rs",
-            "// a.md and docs/process/audits/e.md\nlet m = \"measurements/2026-01-01/run/\";\n",
+            "// a.md and docs/process/audits/e.md, part-2.md\nlet m = \"measurements/2026-01-01/run/\";\n",
         ),
         ("specs/001-x/tasks.md", TASKS),
         ("specs/001-x/plan-done.md", "linked.md old.md\n"),
@@ -84,6 +90,7 @@ docs/generated/placement-stages-frozen/p.png\t1\tkeep\tloaded by hamlet-placemen
 docs/generated/placement-stages-frozen/stage.json\t1\tkeep\tnamed by\x20
 docs/process/audits/e.md\t1\tkeep\ttool entry, read by l7r-gate check audit-register and make audits
 docs/process/audits/f.md\t1\tkeep\t entry, read by l7r-gate check audit-register and make audits
+docs/process/audits/g.md\t1\tkeep\thead entry, read by l7r-gate check audit-register and make audits
 docs/records/measurements/2026-01-01/loose.md\t1\tdelete\tnamed by no live file
 docs/records/measurements/2026-01-01/run/\t2\tkeep\tnamed by src/code.rs
 docs/records/measurements/top.md/\t1\tdelete\tnamed by no live file
@@ -95,6 +102,8 @@ docs/guide.md\t1\tkeep\tnamed by specs/001-x/tasks.md(open)
 docs/linked.md\t1\tkeep\tnamed by cite-link
 docs/old.md\t1\tdelete\tnamed by no live file
 docs/process/Low/page.md\t1\tdelete\tnamed by no live file
+docs/process/audits/g/part-1.md\t1\tkeep\tnamed by docs/process/audits/g.md
+docs/process/audits/g/part-2.md\t1\tdelete\tnamed by no live file
 docs/records/bypass-log.md\t1\tdelete\tnamed by no live file
 docs/records/m.pkl\t1\tdelete\tnamed by no live file
 docs/records/phase-1-close.md\t1\tkeep\tnamed by specs/449-rust-codebase/spec.md FR-010 (449 GM review open)
