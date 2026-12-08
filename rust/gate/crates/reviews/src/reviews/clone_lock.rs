@@ -4,7 +4,9 @@
 //! 13:18:36-13:19:41) the session's filing merged in the clone itself while ledger-owed committed 27c441fab1 on that merge, and the
 //! tier-cycle's filing that followed stopped at `staging`'s tip and could not go back: 033bea7298 and 27c441fab1 were left on no ref.
 //! The lock is the tree's own (its git directory, so one worktree's filing never waits on another's commit), an `flock` that ends
-//! with the process holding it; the holder's line is written into it, so a writer that waits past [`WAIT`] names who holds it.
+//! with the process holding it; the holder's line is written into it, so a writer that waits past [`WAIT`] names who holds it. It is
+//! let go by `flock -u` when its [`Held`] is dropped, not by the close alone (477 T228): a child another thread forked before its exec
+//! holds a copy of the descriptor a moment, and the lock stayed held through it (f79d35b7cd's "held past 0 s", passing on rerun).
 
 use std::fs::File;
 use std::io::Write as _;
@@ -35,13 +37,26 @@ pub fn path(tree: &Path) -> Result<PathBuf, String> {
     Ok(PathBuf::from(String::from_utf8_lossy(&out.stdout).trim()).join(NAME))
 }
 
-/// The tree's commit lock taken for `who` (the holder's line written into it), waiting `wait` seconds at most: the open file, which
-/// holds it until it is dropped.
+/// The tree's commit lock, held until dropped: the open lock file, let go by `flock -u` (477 T228), as the registry's turn is (`task`'s
+/// `builder_tree/turn.rs`, 477 T199).
+#[must_use = "the lock is let go when this is dropped"]
+#[derive(Debug)]
+pub struct Held(File);
+
+impl Drop for Held {
+    fn drop(&mut self) {
+        // let go by `flock -u`, not by the close alone: a child another thread forked before its exec holds a copy a moment
+        let _ = l7r_shared::tool::flock(&self.0, "-u");
+    }
+}
+
+/// The tree's commit lock taken for `who` (the holder's line written into it), waiting `wait` seconds at most: [`Held`], which holds
+/// it until it is dropped.
 ///
 /// # Errors
 ///
 /// `tree` is in no repository, the lock file cannot be opened, or `wait` passed with another writer holding it - that writer named.
-pub fn held(tree: &Path, who: &str, wait: f64) -> Result<File, String> {
+pub fn held(tree: &Path, who: &str, wait: f64) -> Result<Held, String> {
     let lock = path(tree)?;
     let taken = l7r_shared::tool::flock_within(&lock, wait)
         .map_err(|e| format!("{}: {e}", lock.display()))?;
@@ -57,7 +72,7 @@ pub fn held(tree: &Path, who: &str, wait: f64) -> Result<File, String> {
     let _ = file
         .set_len(0)
         .and_then(|()| writeln!(file, "{who} (pid {})", std::process::id()));
-    Ok(file)
+    Ok(Held(file))
 }
 
 #[cfg(test)]

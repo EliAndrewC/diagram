@@ -28,3 +28,24 @@ fn a_tree_in_no_repository_or_an_unopenable_lock_is_refused() {
     let why = held(&d, "x", 0.0).unwrap_err();
     assert!(why.contains(NAME), "{why}");
 }
+
+/// 477 T228, RED FIRST: a child another thread forked before its exec holds a copy of the lock's descriptor a moment, and a lock let
+/// go by the close alone stayed held through it (f79d35b7cd's "lock held past 0 s", passing on rerun). Dropped, the lock is free
+/// whoever still holds a copy: the child here holds one for its whole life.
+#[test]
+fn a_dropped_lock_is_free_while_a_child_still_holds_a_copy_of_its_descriptor() {
+    let d = dir("clone-lock-copy");
+    sh(&d, "git init -q .");
+    let first = held(&d, "make file-staged", 0.0).unwrap();
+    let mut child = std::process::Command::new("sleep")
+        .arg("30")
+        .stdin(first.0.try_clone().unwrap())
+        .spawn()
+        .unwrap();
+    drop(first);
+    let again = held(&d, "ledger-owed", 0.0);
+    let _ = child.kill();
+    let _ = child.wait();
+    let said = format!("{again:?}");
+    assert!(said.starts_with("Ok(Held("), "{said}");
+}
