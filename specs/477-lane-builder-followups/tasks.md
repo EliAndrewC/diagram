@@ -32,8 +32,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T206 make builder-next and builder-brief for repair r385 (477 T202, ejected from check-1924) printed CRATE="docs/generated/make-targets.html named by rust/gate/crates/checks docs/guidance/research/... specs/477-lane-builder-followups/tasks.md" - the repair's crate list is cut from the red's text, so file paths and words reach make builder-checks CRATE=; derive it from the crates holding the failing files
       research: rendering
-- [ ] T216 a batch's tier review dispatched twice: lane-331's runner tier-cycle (lane.jsonl 17:56:14Z, spec-fidelity 870 s) and the session's own tier-cycle (993 s, 6.95M tokens in) both reviewed and recorded it (findings.jsonl 18:11:01Z f398-f403 and 18:18:15Z f404; the second overwrote lane-331.reply.md) - the Agent-dispatch hook should refuse a session tier-cycle for a batch whose runner tier-cycle is running or recorded
-      research: rendering
 - [ ] T221 a filing reached staging twice: 477 T220's task line and plan section stood twice at 1cce64d821 (tasks.md lines 43 and 45, plan.md 438-465 and 466-493), so check-1935's spec-lint refused 'task id T220 is taken' and develop stayed at c1f8eeffd7; the session removed the copy by hand - file-staged's content merge laid the same new block twice
       research: rendering
 - [ ] T222 land crate's take_main/base/tests.rs two_ticks_numbering_their_archive_parts_alike_merge_with_the_later_sides_part_renumbered fails at line 251 on staging's a644898cec itself (3 of 3 runs, found by 477 T219): archive/INDEX.md lacks the row for tasks-done/005-T92-T92.md or still names 003-T92 after the archive merge renumbers the part; the index.json asserts above it pass
