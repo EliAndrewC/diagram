@@ -254,6 +254,43 @@ fn a_promoted_and_ticked_change_lands_past_a_fix_pending_on_a_task_outside_the_b
     assert!(on_main(&w, "f/T01.txt") && !on_main(&w, "f/T02.txt"));
 }
 
+/// A CHANGE TICKED ONLY IN AN ARCHIVE PART IS NOT HELD EITHER (477 T227, the tier review of lane-332's f405): a tick folds the ticked
+/// task into `archive/tasks-done/*.md` wherever `archive/` stands, the feature then holding no flat tasks-done.md - the box is read
+/// there as the first pass reads it, so the promoted change lands past the fix and the change still to tick stays held.
+#[test]
+fn a_change_ticked_only_in_an_archive_part_lands_past_a_fix_pending_on_a_task_outside_the_batch() {
+    let w = world("lane-snapshot-held-pending-archived");
+    pending_fix(
+        &w,
+        "462-y",
+        "T01",
+        "0123456789abcdef0123456789abcdef01234567",
+    );
+    w.staged();
+    let open = "- [ ] T02 two\n- [ ] T03 three\n- [ ] T04 four\n- [ ] T05 five\n- [ ] T06 six\n- [ ] T07 seven\n";
+    let index = "{\"parts\": {\"tasks-done.md\": [\"tasks-done/001-T01-T01.md\"]}}\n";
+    let part = "# 461-x tasks-done.md, part 1\n\n- [x] T01 one\n";
+    let one = w.on_develop_all(
+        "T01",
+        &[
+            ("f/T01.txt", "1\n"),
+            ("specs/461-x/tasks.md", open),
+            ("specs/461-x/archive/index.json", index),
+            ("specs/461-x/archive/tasks-done/001-T01-T01.md", part),
+        ],
+    );
+    let two = w.on_develop("T02", "f/T02.txt", "2\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let landed = lines_of(&w, "landed");
+    assert_eq!(landed.len(), 1, "{:?}", w.lane());
+    assert_eq!(landed[0]["landed"], json!([one]), "{:?}", w.lane());
+    let out = lines_of(&w, "held-out");
+    assert_eq!(out.len(), 1, "{:?}", w.lane());
+    assert_eq!(out[0]["held"], json!([two]));
+    assert!(on_main(&w, "f/T01.txt") && !on_main(&w, "f/T02.txt"));
+}
+
 /// A CHANGE OF TWO FEATURES IS HELD ONLY BY THE FEATURES IT STILL TICKS (477 T218, seen by 477 T209): its task in 461, where a fix
 /// is pending on a task outside the batch, ticked on develop and its task in 462 open - the first pass drops the ticked 461 task
 /// (461 T254) and ticks only 462's, which no fix holds, so it lands; a 461 change still to tick stays held.

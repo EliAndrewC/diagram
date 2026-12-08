@@ -178,3 +178,27 @@ fn a_landing_of_the_last_boxes_writes_and_commits_the_feature_report_first() {
         .contains("449-x: its feature report, so T1 T2' tick can close the feature"));
     assert!(git(&fx.root, &["ls-files", "specs/449-x/report.md"]).contains("report.md"));
 }
+
+/// 477 T227 (the tier review of lane-332's f405): a task ticked and folded into an archive part (`archive/tasks-done/*.md`, the
+/// feature with no flat tasks-done.md) is ticked as the lane's hold reads it, so it is dropped from the tick as a flat one is.
+#[test]
+fn a_task_ticked_only_in_an_archive_part_is_dropped_from_the_tick() {
+    let fx = lane_43("ticked-archived");
+    std::fs::remove_file(fx.root.join("specs/450-y/tasks-done.md")).unwrap();
+    put(
+        &fx.root,
+        "specs/450-y/archive/index.json",
+        "{\"parts\": {\"tasks-done.md\": [\"tasks-done/001-T4-T4.md\"]}}\n",
+    );
+    put(
+        &fx.root,
+        "specs/450-y/archive/tasks-done/001-T4-T4.md",
+        "# 450-y tasks-done.md, part 1\n\n- [x] T4 four\n      verify: DONE. the auto-tick\n",
+    );
+    let both = of(&fx, &[("449", &["T1"]), ("450", &["T1", "T4"])]);
+    let (kept, notes) = drop_ticked(&both, false);
+    assert_eq!(kept.len(), 2, "{kept:?}");
+    assert_eq!(kept[1].tasks, tasks(&["T1"]));
+    assert_eq!(notes.len(), 1, "{notes:?}");
+    has(&notes[0], "450:T4 is already ticked - dropped");
+}

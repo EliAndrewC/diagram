@@ -66,14 +66,15 @@ pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
     out
 }
 
-/// Whether the task `(f, t)` is ticked in the candidate, as `land`'s `ticked::drop_ticked` reads a box (tasks.md or tasks-done.md,
-/// `l7r_shared::speckit::tasks::archived`): the first pass drops it from the landing's tick, so its feature is asked nothing.
+/// Whether the task `(f, t)` is ticked in the candidate, as `land`'s `ticked::drop_ticked` reads a box (tasks.md and the archived
+/// tasks, flat or folded into `archive/` parts - `l7r_shared::speckit::tasks::all_text`, 477 T227): the first pass drops it from the
+/// landing's tick, so its feature is asked nothing.
 fn ticked((f, t): &(String, String), dir: &dyn Fn(&str) -> Option<std::path::PathBuf>) -> bool {
     dir(f).is_some_and(|d| {
-        let text = ["tasks.md", "tasks-done.md"]
-            .map(|n| std::fs::read_to_string(d.join(n)).unwrap_or_default())
-            .join("\n");
-        l7r_shared::speckit::tasks::archived(&text, t)
+        l7r_shared::speckit::tasks::archived(
+            &l7r_shared::speckit::tasks::all_text(&d).unwrap_or_default(),
+            t,
+        )
     })
 }
 

@@ -13,6 +13,8 @@
 //! reads (`l7r_shared::speckit::tasks::all_text`: tasks.md, tasks-done.md and its archive parts). WHY (477 T229,
 //! ask:lane-ejects-develop-ticks): reading the root tasks.md and tasks-done.md alone missed boxes archived into
 //! `archive/tasks-done/` parts, so a lane batch whose boxes stood ticked there was refused `<T> is already ticked` and ejected.
+//! The lane's fix hold (`lane`'s `runner/run/snapshot/pending.rs`, `ticked`) reads a box by the same text, so the hold and this
+//! pass agree on what is ticked (477 T227, f405).
 
 use super::Group;
 
