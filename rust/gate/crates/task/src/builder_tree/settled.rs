@@ -272,7 +272,23 @@ fn lacks(p: &Pool, sha: &str, code: Vec<String>) -> Option<Vec<String>> {
 /// 2026-12-07): a commit filed by content, one of its added lines rewritten by a later `staging` commit - 477 T126 split a doc
 /// line of the coordinator's df0547b4c4 - lacked an added line for good, and refused every handout from ~17:36Z.
 fn holds_change(p: &Pool, sha: &str, path: &str) -> bool {
-    held_blob(p, sha, path) || holds_lines(p, sha, path)
+    held_blob(p, sha, path) || holds_lines(p, sha, path) || same_at_tips(p, path)
+}
+
+/// Whether the clone's tip and `staging`'s tip hold `path` as the same blob, or neither holds it (the round arbiter,
+/// ask:handouts-blocked-stray-test-commits: three clone commits edited t.md in turn and staging took the tip's copy by content,
+/// so each commit's own replaced lines stood nowhere on staging and every handout was refused). The trees are compared, not the
+/// diffs replayed: whatever a commit did to `path`, the clone leaves nothing there staging lacks.
+/// PROCESS: GUESS - the tip of the clone's HEAD, not of the commit's own line.
+fn same_at_tips(p: &Pool, path: &str) -> bool {
+    let blob = |rev: &str| {
+        let (code, out) = git(
+            &p.clone,
+            &["rev-parse", "-q", "--verify", &format!("{rev}:{path}")],
+        );
+        (code == Some(0)).then(|| String::from_utf8_lossy(&out).trim().to_owned())
+    };
+    blob("HEAD") == blob("refs/heads/staging")
 }
 
 /// Whether `refs/heads/staging`'s history of `path` ever held the blob commit `sha` has there.

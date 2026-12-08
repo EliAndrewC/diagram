@@ -503,6 +503,73 @@ fn at_staged_a_split_file_missing_an_added_line_still_refuses() {
     assert_ne!(said.code, 0, "{}", said.stdout);
 }
 
+/// The world of a superseded edit (ask:handouts-blocked-stray-test-commits): the clone commits `x.md` three times - lines added,
+/// then replaced, then cut - and staging took the clone's last copy by content, so no commit's own added lines are a whole set
+/// of staging's. `staged` is what staging holds at `x.md` (None: no file there).
+fn superseded_world(
+    name: &str,
+    staged: Option<&str>,
+) -> (
+    l7r_shared::tempdir::TempDir,
+    crate::builder_tree::Env,
+    std::path::PathBuf,
+) {
+    let (dir, root) = layout_world(name);
+    let mut e = crate::builder_tree::Env {
+        origin: true,
+        staged: true,
+        ..at_develop(&dir, 0)
+    };
+    let holding = dir.join("land-doors-holding");
+    l7r_gate_core::write_executable(
+        &holding,
+        &format!(
+            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            e.land[0]
+        ),
+    );
+    e.land[0] = holding.to_string_lossy().into_owned();
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
+        git(&root, &["update-ref", r, &base]);
+    }
+    if let Some(text) = staged {
+        commit(&root, "x.md", text);
+    }
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    git(&root, &["reset", "-q", "--hard", &base]);
+    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(&root, "x.md", "# Tasks\n- [ ] T7 filed\n- [ ] T9 filed\n");
+    commit(
+        &root,
+        "x.md",
+        "# Tasks\n- [ ] T7 filed\n- [ ] T10 filed\nend\n",
+    );
+    commit(&root, "x.md", "# Tasks\n- [ ] T7 filed\n");
+    (dir, e, root)
+}
+
+/// RED FIRST (the round arbiter, ask:handouts-blocked-stray-test-commits): three clone commits edited one file in turn and
+/// staging holds the clone tip's very copy (5245d9d2a7, f6ccbda447, d06ff81ba4 and t.md, 2026-12-08), yet each commit's own
+/// added lines were judged and the replaced ones are nowhere on staging, so every handout was refused. A path whose clone tip
+/// and staging tip are the same blob is held.
+#[test]
+fn at_staged_superseded_edits_of_a_file_staging_holds_as_the_tip_refuse_no_handout() {
+    let (_dir, e, root) =
+        superseded_world("pool-held-superseded", Some("# Tasks\n- [ ] T7 filed\n"));
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+}
+
+/// ask:handouts-blocked-stray-test-commits, the other side: staging's copy differs from the clone tip's - the edits are not filed,
+/// and the handout is still refused.
+#[test]
+fn at_staged_superseded_edits_staging_lacks_still_refuse() {
+    let (_dir, e, root) = superseded_world("pool-held-superseded-differs", Some("# Tasks\n"));
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_ne!(said.code, 0, "{}", said.stdout);
+}
+
 /// 468 T43, RED FIRST: at `hand-in-base` `staged` with `start-base` `origin` - reachable: `make tiers` refuses only `develop` with
 /// `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make tiers-origin` passes through it - every commit
 /// `staging..HEAD` counted, so a spec draft 468 T13 holds back (which `make file-staged` cannot file) refused every handout until
