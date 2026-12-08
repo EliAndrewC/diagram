@@ -80,6 +80,7 @@ pub(super) mod apply;
 mod boxes;
 mod crossed;
 pub(super) mod ledger;
+mod once;
 pub(super) mod overlap;
 pub(super) mod pull_stubs;
 pub(super) mod pull_tasks;
@@ -162,9 +163,10 @@ pub fn tasks_md(path: &str) -> bool {
 
 /// A feature's tasks.md whose `base`, `ours` and `theirs` conflict, merged by the carry's own rules - their UNION (468 T174): every
 /// list line either side added kept by block, a task's block one side removed or ticked winning over the other's edit of its open
-/// box ([`settled`]), a bare box given back its lines ([`boxes`]) - or why it is left to a hand: two edits of one box, a line that is
-/// no list line. `root` is the repository git's `merge-file` runs in. The lane's carry of an ended batch's fix-up onto `staging`
-/// takes it from here, so its tasks.md conflicts settle as a hand-in's do.
+/// box ([`settled`]), a bare box given back its lines ([`boxes`]), a block both sides hold and git laid twice laid once ([`once`],
+/// 477 T231) - or why it is left to a hand: two edits of one box, a line that is no list line, two different copies of one block.
+/// `root` is the repository git's `merge-file` runs in. The lane's carry of an ended batch's fix-up onto `staging` takes it from
+/// here, so its tasks.md conflicts settle as a hand-in's do.
 ///
 /// # Errors
 ///
@@ -178,7 +180,8 @@ pub fn tasks_union(root: &Path, base: &str, ours: &str, theirs: &str) -> Result<
         files.push(file.to_string_lossy().into_owned());
     }
     let kept = keep_both(&merge_file(root, &files)?, Kind::Tasks)?;
-    Ok(boxes::restored(&kept, [ours, theirs]))
+    // a block both sides hold that git laid twice, laid once (477 T231)
+    once::laid(&boxes::restored(&kept, [ours, theirs]), [ours, theirs])
 }
 
 /// A line both sides may add at one place of a tasks.md and keep: a list line (an Occasions line, a task's line), its continuation,
