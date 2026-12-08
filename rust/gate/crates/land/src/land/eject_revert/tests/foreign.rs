@@ -51,10 +51,7 @@ fn a_stacked_revert_s_files_are_named_against_it_and_the_entry_holds_only_what_t
     );
     let l = w.on_staging(
         "451 T3: l",
-        &[
-            ("tests/t.sh", "t 2\n"),
-            ("docs/guards.md", "g\n"),
-        ],
+        &[("tests/t.sh", "t 2\n"), ("docs/guards.md", "g\n")],
     );
     let tip = w.staging();
     let got = eject(&w.tree, NOW, &w.ejection(&c));
