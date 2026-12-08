@@ -287,6 +287,8 @@ fn returned(run: &Run) -> Vec<String> {
 
 /// How each measurement is taken and its known limits, named in both bundles by its path, not its text (479 T35, plan D30).
 const MEASUREMENT_DOC: &str = "docs/process/measurement.md";
+/// Its parts, split by its headings within the 20,000-byte bar (484 T33): the head lists them, and both bundles name them beside it.
+const MEASUREMENT_PARTS: &str = "docs/process/measurement/part-N.md";
 
 /// The measurer's bundle: the recorded commands and each item's evidence requirement - no value, no verdict (SC-019).
 fn measurer(ident: &str, dir: &Path, run: &Run) -> String {
@@ -330,7 +332,7 @@ fn measurer(ident: &str, dir: &Path, run: &Run) -> String {
          You are the measurer (spec FR-026). Run each recorded command below, and what else each item's evidence names, \
          read-only. Write each figure with its method - the command run and its output - to {rel}/figures.md, adding to it \
          and keeping the figures already there. Rule on nothing: what a figure means is the assessor's. How each measurement is \
-         taken, and its known limits: {MEASUREMENT_DOC}.\n\n\
+         taken, and its known limits: {MEASUREMENT_DOC} and its parts, {MEASUREMENT_PARTS}.\n\n\
          ## The recorded measurement commands\n\n{commands}\n\n{which}\n\n{}\n",
         items.join("\n"),
         date = run.date,
@@ -377,7 +379,7 @@ fn assessor(root: &Path, ident: &str, dir: &Path, run: &Run, out: &Path) -> Resu
          MET with its evidence, NOT MET with its short, N/A with its why, or NEEDS-MEASUREMENT - ruled on figures.md alone. \
          Never measure again: where the figures do not settle an item, its verdict is NEEDS-MEASUREMENT and it goes back to the \
          measurer. Answer the open question, `{QUESTION}`, under its heading; each answer is a proposed item. ident/ holds the \
-         decision's directory. Judge a MEASURED value or a figure knowing how {MEASUREMENT_DOC} says it was measured, its \
+         decision's directory. Judge a MEASURED value or a figure knowing how {MEASUREMENT_DOC} (and its parts, {MEASUREMENT_PARTS}) says it was measured, its \
          known limits included. Then make self-assessment-check FILE={rel}/assessor.md and make self-assessment-close IDENT={ident} \
          DATE={date}.\n",
         date = run.date,

@@ -132,6 +132,8 @@ fn the_measurer_s_bundle_holds_the_commands_and_each_requirement_never_a_value_o
     has(&text, "No builder waited on a tree past ten minutes.");
     has(&text, &format!("{RUN}/figures.md"));
     has(&text, "docs/process/measurement.md");
+    // 484 T33: the document is a head and its parts, both named.
+    has(&text, "docs/process/measurement/part-N.md");
     for never in [
         "4242",
         "RESULT-SIXTY",
@@ -199,6 +201,7 @@ fn the_assessor_s_bundle_holds_the_checklist_the_directory_and_the_figures_never
     let text = std::fs::read_to_string(out.join("bundle.md")).unwrap();
     has(&text, &format!("{RUN}/assessor.md"));
     has(&text, "docs/process/measurement.md");
+    has(&text, "docs/process/measurement/part-N.md");
 }
 
 #[test]

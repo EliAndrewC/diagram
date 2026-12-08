@@ -76,28 +76,59 @@ fn naming_every_target_and_module_passes() {
 fn a_rule_one_target_missing_from_the_document_fails() {
     let dir = fixture("rule1");
     doc_without(&dir, "`make measure-a`");
-    assert_eq!(problems(&dir, &SIX), ["`make measure-a` (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/) is not named in docs/process/measurement.md - add its line to section 6"]);
+    assert_eq!(problems(&dir, &SIX), ["`make measure-a` (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/) is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - add its line to section 6"]);
 }
 
 #[test]
 fn make_review_census_missing_from_the_document_fails() {
     let dir = fixture("census");
     doc_without(&dir, "`make review-census`");
-    assert_eq!(problems(&dir, &SIX), ["`make review-census` (rule 2: its recipe runs the gate subcommand `reviews census`) is not named in docs/process/measurement.md - add its line to section 6"]);
+    assert_eq!(problems(&dir, &SIX), ["`make review-census` (rule 2: its recipe runs the gate subcommand `reviews census`) is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - add its line to section 6"]);
 }
 
 #[test]
 fn a_module_missing_from_the_document_fails_and_a_submodule_is_not_asked() {
     let dir = fixture("module");
     doc_without(&dir, "rust/gate/crates/measure/src/measure/two.rs");
-    assert_eq!(problems(&dir, &SIX), ["rust/gate/crates/measure/src/measure/two.rs is not named in docs/process/measurement.md - name it by that path in the reference table, or in its report's line"]);
+    assert_eq!(problems(&dir, &SIX), ["rust/gate/crates/measure/src/measure/two.rs is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - name it by that path in the reference table, or in its report's line"]);
+}
+
+/// 484 T33: the document is split into a head and its parts (`docs/process/measurement/part-N.md`), so a target or a module named
+/// in a part alone is named, as one in the head is; a file there that is not `.md` names nothing.
+#[test]
+fn a_target_or_module_named_in_a_part_of_the_document_is_named() {
+    let dir = fixture("parts");
+    put(
+        &dir,
+        "docs/process/measurement.md",
+        &DOC.replace("`make measure-a`", "x")
+            .replace("rust/gate/crates/measure/src/measure/two.rs", "x"),
+    );
+    put(
+        &dir,
+        "docs/process/measurement/part-2.md",
+        "## 6. The reports\n\n- `make measure-a`: a figure\n",
+    );
+    put(
+        &dir,
+        "docs/process/measurement/part-3.md",
+        "| two | `rust/gate/crates/measure/src/measure/two.rs` |\n",
+    );
+    assert_eq!(problems(&dir, &SIX), Vec::<String>::new());
+    put(&dir, "docs/process/measurement/part-3.md", "");
+    put(
+        &dir,
+        "docs/process/measurement/notes.txt",
+        "rust/gate/crates/measure/src/measure/two.rs\n",
+    );
+    assert_eq!(problems(&dir, &SIX), ["rust/gate/crates/measure/src/measure/two.rs is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - name it by that path in the reference table, or in its report's line"]);
 }
 
 #[test]
 fn naming_only_a_longer_target_does_not_name_the_shorter() {
     let dir = fixture("longer");
     doc_without(&dir, "`make map`");
-    assert_eq!(problems(&dir, &SIX), ["`make map` (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/) is not named in docs/process/measurement.md - add its line to section 6"]);
+    assert_eq!(problems(&dir, &SIX), ["`make map` (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/) is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - add its line to section 6"]);
     put(
         &dir,
         "docs/process/measurement.md",
@@ -157,7 +188,7 @@ fn a_target_entered_by_name_passes_named_and_fails_dropped() {
         v.summary
     );
     put(&dir, "docs/process/measurement.md", DOC);
-    assert_eq!(problems(&dir, &named), ["`make hand-count` (rule 2: a target entered by its name) is not named in docs/process/measurement.md - add its line to section 6"]);
+    assert_eq!(problems(&dir, &named), ["`make hand-count` (rule 2: a target entered by its name) is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - add its line to section 6"]);
 }
 
 #[test]
@@ -172,7 +203,7 @@ fn a_script_entry_finds_the_targets_running_it() {
         Entry::Subcommand("reviews census"),
         Entry::Script("scripts/gates/review-cost.sh"),
     ];
-    assert_eq!(problems(&dir, &named), ["`make cost` (rule 2: its recipe runs the script `scripts/gates/review-cost.sh`) is not named in docs/process/measurement.md - add its line to section 6"]);
+    assert_eq!(problems(&dir, &named), ["`make cost` (rule 2: its recipe runs the script `scripts/gates/review-cost.sh`) is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - add its line to section 6"]);
 }
 
 #[test]
@@ -183,7 +214,7 @@ fn a_new_target_neither_placed_nor_ruled_out_fails_named_or_not() {
         "Makefile",
         &format!("{MAKEFILE}fresh: ## [project] new\n\t@echo new\n"),
     );
-    let said = ["Makefile target `fresh` is neither a measurement target nor ruled out - if its help line says it reports a figure of the project's or the engine's work, enter it in NAMED (rust/gate/crates/checks/src/checks/measurement_doc.rs, by the gate subcommand or script its recipe runs, else by its name) and give it a line in docs/process/measurement.md section 6; else add {\"target\": \"fresh\", \"reason\": \"<why it reports no figure>\"} to docs/records/measurement-ruled-out.jsonl"];
+    let said = ["Makefile target `fresh` is neither a measurement target nor ruled out - if its help line says it reports a figure of the project's or the engine's work, enter it in NAMED (rust/gate/crates/checks/src/checks/measurement_doc.rs, by the gate subcommand or script its recipe runs, else by its name) and give it a line in docs/process/measurement.md's section 6 (its part is listed there); else add {\"target\": \"fresh\", \"reason\": \"<why it reports no figure>\"} to docs/records/measurement-ruled-out.jsonl"];
     assert_eq!(problems(&dir, &SIX), said);
     put(
         &dir,

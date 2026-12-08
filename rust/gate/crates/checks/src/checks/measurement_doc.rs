@@ -10,7 +10,8 @@
 //! [`NAMED`]'s entries find - a gate subcommand or a script (every target with a recipe line running it) or a target's name - each entry
 //! stale, and refused, where it finds none. Every other target is on the ruled-out list, whose entries are refused with an empty reason,
 //! naming a measurement target or naming no target. The modules are the `.rs` files directly under [`MODULES`], their submodules not
-//! asked. "Named" is the document's text holding `make <target>`, or the module's repository path, as a whole word.
+//! asked. "Named" is the document's text - its head and each `.md` part under `docs/process/measurement/` (484 T33) - holding
+//! `make <target>`, or the module's repository path, as a whole word.
 //!
 //! A tree with no measure crate ([`CRATE`]) is not this project's measured tree and the whole check stands down there, nothing to
 //! check: the push runs in the hook suites' fixture repositories (`tests/hooks/test-sync-with-main.sh`), which hold no crate, no
@@ -31,6 +32,11 @@ use super::Outcome;
 pub(super) const USAGE_LOG_TOOL: &str = "check-measurement-doc";
 const MAKEFILE: &str = "Makefile";
 const DOC: &str = "docs/process/measurement.md";
+/// The document's parts: split by its level-2 headings within the 20,000-byte bar (484 T33), the head lists them and a target or
+/// module is named in any of them.
+const PARTS: &str = "docs/process/measurement";
+/// Where a name is looked for, as the problems say it.
+const NAMED_IN: &str = "docs/process/measurement.md or its parts under docs/process/measurement/";
 const RULED_OUT: &str = "docs/records/measurement-ruled-out.jsonl";
 /// The measure crate: a tree without it is not the measured tree, and the check stands down.
 const CRATE: &str = "rust/gate/crates/measure";
@@ -194,6 +200,23 @@ fn ruled_out(
     listed
 }
 
+/// The head's text and, after it, each `.md` part under [`PARTS`] in name order, a newline between so no word joins across a file.
+fn with_parts(root: &Path, mut doc: String) -> String {
+    let mut parts: Vec<PathBuf> = std::fs::read_dir(root.join(PARTS))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "md"))
+        .collect();
+    parts.sort();
+    for part in parts {
+        doc.push('\n');
+        doc.push_str(&std::fs::read_to_string(part).unwrap_or_default());
+    }
+    doc
+}
+
 /// The check over the tree at `root`, rule 2 by `named`.
 pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
     let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
@@ -217,6 +240,7 @@ pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
         problems.push(format!("{DOC} cannot be read - the measurement document the check holds the targets and modules to"));
         String::new()
     });
+    let doc = with_parts(root, doc);
     let mut required: BTreeMap<String, String> = make
         .running(|line| RULE_ONE.iter().any(|p| line.contains(p)))
         .into_iter()
@@ -236,7 +260,7 @@ pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
     for (t, why) in &required {
         if !whole(&doc, &format!("make {t}")) {
             problems.push(format!(
-                "`make {t}` ({why}) is not named in {DOC} - add its line to section 6"
+                "`make {t}` ({why}) is not named in {NAMED_IN} - add its line to section 6"
             ));
         }
     }
@@ -256,7 +280,7 @@ pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
         ));
     }
     for m in modules.iter().filter(|m| !whole(&doc, m)) {
-        problems.push(format!("{m} is not named in {DOC} - name it by that path in the reference table, or in its report's line"));
+        problems.push(format!("{m} is not named in {NAMED_IN} - name it by that path in the reference table, or in its report's line"));
     }
     let listed = ruled_out(
         &read(RULED_OUT).unwrap_or_default(),
@@ -269,7 +293,7 @@ pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
         .iter()
         .filter(|t| !required.contains_key(*t) && !listed.contains(*t))
     {
-        problems.push(format!("Makefile target `{t}` is neither a measurement target nor ruled out - if its help line says it reports a figure of the project's or the engine's work, enter it in NAMED ({HERE}, by the gate subcommand or script its recipe runs, else by its name) and give it a line in {DOC} section 6; else add {{\"target\": \"{t}\", \"reason\": \"<why it reports no figure>\"}} to {RULED_OUT}"));
+        problems.push(format!("Makefile target `{t}` is neither a measurement target nor ruled out - if its help line says it reports a figure of the project's or the engine's work, enter it in NAMED ({HERE}, by the gate subcommand or script its recipe runs, else by its name) and give it a line in {DOC}'s section 6 (its part is listed there); else add {{\"target\": \"{t}\", \"reason\": \"<why it reports no figure>\"}} to {RULED_OUT}"));
     }
     let summary = format!(
         "{} measurement targets named ({by_one} by rule 1, {} by rule 2), {} modules named, {} targets ruled out",
