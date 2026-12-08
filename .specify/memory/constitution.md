@@ -502,7 +502,7 @@ Templates requiring review/update:
                               fix-what-you-find rule.
   ✅ CLAUDE.md - the always-on list gains it, since
                               /diagram is where it bites hardest.
-  ✅ docs/guidance/process/reviews.md - states that a review finding
+  ✅ docs/process/reviews.md - states that a review finding
                               outside the delta is still yours to fix.
 
 PRIOR (1.7.0 → 1.8.0):
@@ -1025,7 +1025,7 @@ artifacts. Specifically:
   timing is not, finds where work multiplies and is never itself the goal - a
   change that only moves work (a helper inlined, functions merged, a builtin
   written out) lowers the count, not the time. Each performance task answers
-  `docs/guidance/process/performance-checklist.md` (prompts, never a gate); time is read as
+  `docs/process/performance-checklist.md` (prompts, never a gate); time is read as
   evidence (alternated, best of N, the spread shown - what `make perf-ab` did for the Python engine, gone with it,
   feature 444 T39), and no
   timing gates anything.
@@ -2352,7 +2352,7 @@ features numbered 195. The lock and the ledger are host state under
 container needs nothing regenerated. `PEEK=1` looks without claiming. The
 old "renumber the unpushed spec on collision" rule survives only for a spec
 pushed to GitHub from outside the container between the last `sync-in` and
-the claim. Protocol: `docs/guidance/process/worktrees.md` "Concurrent sessions".
+the claim. Protocol: `docs/process/worktrees.md` "Concurrent sessions".
 
 **Map review workflow (mandatory before a map ships)**
 The verification described in Principle VI: each review check its
@@ -2407,7 +2407,7 @@ time). Whenever a review runs it runs in the background after the map is
 handed back - or beside a LONG gate, never `make quick` - is never waited on,
 and lands its findings as follow-ups. Every pass is a row in
 `docs/records/review-ledger.md`, and a miss becomes a rule in the agent, proven to
-fire on the unfixed artifact. Doctrine: `docs/guidance/process/reviews.md`.
+fire on the unfixed artifact. Doctrine: `docs/process/reviews.md`.
 
 **Quick runs the unit form; the gate runs the integration form (GM 2026-08-26,
 feature 133 T22).** The GM, on the audit: *"if you look at what we are testing

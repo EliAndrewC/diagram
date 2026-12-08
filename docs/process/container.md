@@ -1,6 +1,6 @@
 # Container: launching, fresh-container init, dependencies
 
-*Project reference, split out of [`../CLAUDE.md`](../../../CLAUDE.md) so it is loaded on demand rather than in every session's context. CLAUDE.md keeps the short always-on version of these rules and points here for the full spec.*
+*Project reference, split out of [`../CLAUDE.md`](../../CLAUDE.md) so it is loaded on demand rather than in every session's context. CLAUDE.md keeps the short always-on version of these rules and points here for the full spec.*
 
 **Load this file when:** launching or rebuilding the dev container, or something that used to work now fails with "command not found" / "No module named" / "resvg not found", or you are adding a permanent dependency or bumping the Python version.
 
@@ -35,7 +35,7 @@ After that, from your worktree's root (`/diagram/.worktrees/coordinator`, or the
 
 No Python package is installed: the last Python went with feature 449 T158, and with it ruff, `pyproject.toml` and the two pip lockfiles (`requirements.txt`, `requirements-dev.txt`, readable in git history). The tools are Rust, built by cargo from `rust/Cargo.lock`.
 
-**What is deliberately NOT here** (feature 131): the webapp, its Playwright screenshot suite, its Fly deployment and its port/server-binding rules all stayed in gm-assistant with the webapp - see that repository's `docs/guidance/process/container.md`. The one cross-repo fact that still matters here is the `l7r` namespace: `l7r/` is a PEP 420 namespace portion that shares its parent with the webapp's `l7r.app` when both are on one `sys.path`, which is why it must never gain an `__init__.py` (`tests/test_namespace_portion.py` guards it).
+**What is deliberately NOT here** (feature 131): the webapp, its Playwright screenshot suite, its Fly deployment and its port/server-binding rules all stayed in gm-assistant with the webapp - see that repository's `docs/process/container.md`. The one cross-repo fact that still matters here is the `l7r` namespace: `l7r/` is a PEP 420 namespace portion that shares its parent with the webapp's `l7r.app` when both are on one `sys.path`, which is why it must never gain an `__init__.py` (`tests/test_namespace_portion.py` guards it).
 
 **Effort and headless sessions** (feature 293, `specs/293-effort-level-experiment/report.md`; the GM kept `medium` as the default).
 Precedence: `CLAUDE_CODE_EFFORT_LEVEL` > `--effort` > settings, and the environment variable also overrides an agent

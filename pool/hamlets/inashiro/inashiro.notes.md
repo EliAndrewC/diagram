@@ -1226,7 +1226,7 @@ fan's foot; the collector's 20-degree drawn grade is legibility, not height. `to
 its inner edge across the slope (`pad` above the local crop bottom, smoothed) - on this map the
 reeds begin 57-89 px above the drain on every station, i.e. at the fan's foot, tucked under the crop
 by the paddy skip. Labels: the marsh-follows-the-toe rule ACCURATE; the drain's drawn grade a
-recorded MAP DRAWING CONVENTION (feature 183's word). No per-task review (docs/guidance/process/reviews.md); the GM looks at the map.
+recorded MAP DRAWING CONVENTION (feature 183's word). No per-task review (docs/process/reviews.md); the GM looks at the map.
 
 
 ## 2026-08-27 - the lanes form one network (feature 133 T31)
@@ -1248,7 +1248,7 @@ tripped the driver's re-roll and shipped attempt 4 with the connector reversed -
 the point of change). Labels: interconnected web ACCURATE; lane along a fence ACCURATE; the margins
 DRAWING conventions. Pre-fix manifest frozen as
 `pool/regressions/lanes_form_one_network_fires_on_the_pre_fix_inashiro.json`. No per-task review
-(scope locked; docs/guidance/process/reviews.md); the GM looks at the map.
+(scope locked; docs/process/reviews.md); the GM looks at the map.
 
 
 ## 2026-08-27 - the lanes bend like paths (feature 133 T32)

@@ -22,6 +22,6 @@ covers: standing orders of .claude/agents/fix-check.md: the paired gate green fi
 covers: standing orders of .claude/agents/size-audit.md: the paired gate green first and re-run; an independent historical anchor researched on the web for each instance, quoted; the size table and the program docs read for the audited kind; the drawn-to-real ratio and a band to record; the verdict recorded by make review-verdict
 ---
 
-474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Run only on their occasions (docs/guidance/process/reviews.md).
+474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Run only on their occasions (docs/process/reviews.md).
 
 474 T24 read each file above whole on 2026-12-02 (T04 had written this entry from the descriptions and the ledger's rows): the `standing orders` covers lines are each file's steps that cost a dispatch time or tokens, condensed; the orders several agents share are audited together in `agent-standing-orders.md`.

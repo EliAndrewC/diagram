@@ -1,5 +1,5 @@
 //! THE RUST ENGINES' PLACEMENT CODE (feature 449 T238): a change to it owes no review the change itself shows - an engine change that
-//! moves things under rules already judged owes nothing (`docs/guidance/process/reviews.md`) - but whether it re-places an element by substantially
+//! moves things under rules already judged owes nothing (`docs/process/reviews.md`) - but whether it re-places an element by substantially
 //! different rules is the feature's to DECLARE (`placement-changed:`, or `none: <why>`), and the push is refused until it does, as a
 //! change to the deleted Python's placement code (`l7r/**/*.py`, `CODE`) was. Before this, a Rust stage's change owed nothing and refused
 //! nothing (T237's plan, measured 2026-11-20: `CODE` names no `rust/` path, and `redrawn` reads only the drawing code). The code:

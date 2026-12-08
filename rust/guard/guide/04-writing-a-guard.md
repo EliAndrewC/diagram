@@ -1,11 +1,11 @@
 # `rust/guard/` - writing a guard
 
-These are "Writing a guard" and the guidance the guards' record gave before its guard table, moved out of `docs/guidance/process/guards/`
+These are "Writing a guard" and the guidance the guards' record gave before its guard table, moved out of `docs/process/guards/`
 (481 T05; spec FR-009, plan D17) into a part of `rust/guard/CLAUDE.md`, so that they are read by the agent that writes or changes
 a guard and not attached to every agent that reads a file under `rust/guard/`. The index, [`../CLAUDE.md`](../CLAUDE.md), is
 attached with this part. The lines are the record's own, but for their relative links, rewritten for this `guide/` folder.
 
-**Reading the rows in the develop branch layout** (feature 463, cut over 2026-12-02; [`worktrees.md`](../../../docs/guidance/process/worktrees.md)): a row
+**Reading the rows in the develop branch layout** (feature 463, cut over 2026-12-02; [`worktrees.md`](../../../docs/process/worktrees.md)): a row
 written before it says "the clone" or "the session's clone" for the coordinating session's tree, now
 `/diagram/.worktrees/coordinator`, which the guards resolve from the pool's registry; "a clone's worktrees" for the trees under
 `/diagram/.worktrees/`; and "the mirror" or "main's tree" for `/diagram`, the one checkout, clean on `main`. A guard's message a

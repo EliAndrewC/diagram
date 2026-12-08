@@ -4,11 +4,11 @@ Append-only: one dated entry a change.
 
 ## 2026-12-07
 
-Made by feature 481 T07 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/guidance/process/guards/02-guard-table.md` at a0ef067578, its relative links rewritten for this directory: the row opening "the gate and the independent settlement-review run TOGETHER,". Cited by `rust/guard/src/guards/pair_hooks.rs`.
+Made by feature 481 T07 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/02-guard-table.md` at a0ef067578, its relative links rewritten for this directory: the row opening "the gate and the independent settlement-review run TOGETHER,". Cited by `rust/guard/src/guards/pair_hooks.rs`.
 
 ## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 8 of `docs/guidance/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-8: sorted: pair_hooks.rs cites six; the row covers five of them, not PORT_DEFERRED_REVIEWS_RECORDED, and its decide-first rule is CHECKS_DECIDE_THEN_FREEZE, cited by pair_hooks/review.rs.
+Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 8 of `docs/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-8: sorted: pair_hooks.rs cites six; the row covers five of them, not PORT_DEFERRED_REVIEWS_RECORDED, and its decide-first rule is CHECKS_DECIDE_THEN_FREEZE, cited by pair_hooks/review.rs.
 
 | guard | what it does | escape |
 |---|---|---|

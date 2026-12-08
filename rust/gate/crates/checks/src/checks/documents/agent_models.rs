@@ -15,7 +15,7 @@
 //! GM asked for this to be enforced by a test (2026-09-20). An exception is a measured case the GM approved, never a session's own call.
 //!
 //! TO CHANGE A TIER: change the row here and the frontmatter together, and record why - for a downgrade, the seeded-fault runs that
-//! justify it, THREE A LEG (GM 2026-09-21; the doctrine is in `docs/guidance/process/spec-kit-and-reviews.md`).
+//! justify it, THREE A LEG (GM 2026-09-21; the doctrine is in `docs/process/spec-kit-and-reviews.md`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;

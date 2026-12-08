@@ -5,7 +5,7 @@
 //!
 //! WHY: the differential is the part of a port task's time a script can cut - T145's agent waited on its harness 53.8 min in the background
 //! and 10.1 min in the foreground of a 232 min run, every case rerun after each fix by drivers that kept no record of what a case had
-//! already shown (the plan's `### T161 (`). The cases file is `docs/guidance/process/diff-run.md`'s; the keys are [`keys`]'; the state directory and the
+//! already shown (the plan's `### T161 (`). The cases file is `docs/process/diff-run.md`'s; the keys are [`keys`]'; the state directory and the
 //! report are [`runner`]'s.
 
 pub mod cases;

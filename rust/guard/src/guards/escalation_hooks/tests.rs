@@ -317,7 +317,7 @@ fn asking_the_gm_to_finish_his_cut_off_message_is_no_ask() {
 /// ask beside each still fires.
 #[test]
 fn a_report_of_an_ask_a_check_s_question_or_a_figure_is_no_ask() {
-    const CHECKLIST: &str = "`docs/guidance/process/performance-checklist.md`, from late October. It has six questions that a performance change answers in its plan:\n1. Where does the time go?\n2. Does the change remove work, or only move it?\n3. What do you expect to save?\n4. How does the work grow?\n\nEvery task marked as performance work gets those questions.";
+    const CHECKLIST: &str = "`docs/process/performance-checklist.md`, from late October. It has six questions that a performance change answers in its plan:\n1. Where does the time go?\n2. Does the change remove work, or only move it?\n3. What do you expect to save?\n4. How does the work grow?\n\nEvery task marked as performance work gets those questions.";
     let statements = [
         "- **The other case was not a false positive.** `for you to confirm` does ask you for a confirmation, so the hook was right to stop me this morning.",
         "- **The other case was not a false positive.** \"For you to confirm\" does ask you for a confirmation, so the hook was right.",

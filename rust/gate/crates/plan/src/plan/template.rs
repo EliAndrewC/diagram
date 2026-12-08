@@ -34,7 +34,7 @@ pub const TEMPLATE: &str = concat!(r#"### {T} (<why: the finding or measurement 
 
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/guidance/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 "#);
@@ -55,7 +55,7 @@ const FASTER: &str = "the builders' loop faster, or measures where time goes: a 
 /// What `make task-add ... PERF=1` appends to a performance task's section (feature 435, D2; the GM 2026-10-27: the checklist helps "us
 /// not forget steps as we work towards our goal, rather than the checklist items being taken as if they are themselves the goal").
 pub const PERFORMANCE: &str = r"
-### {T} Performance checklist (docs/guidance/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+### {T} Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
 
 1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
 2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
@@ -69,7 +69,7 @@ pub const PERFORMANCE: &str = r"
    or docs/process/audits/<slug>.md, naming each results file under docs/records/measurements/ - the push refuses one no entry names (451 T320)>
 ";
 
-/// Question 7 of [`PERFORMANCE`], added by 451 T320 (docs/guidance/process/performance-checklist.md's question 7, written 2026-11-26); a stub written
+/// Question 7 of [`PERFORMANCE`], added by 451 T320 (docs/process/performance-checklist.md's question 7, written 2026-11-26); a stub written
 /// before it is the checklist without it.
 const QUESTION_7: &str = "7. **What was decided, and where is it recorded?** <adopted, declined, or left for more data: its entry in docs/process/process-decisions.md
    or docs/process/audits/<slug>.md, naming each results file under docs/records/measurements/ - the push refuses one no entry names (451 T320)>

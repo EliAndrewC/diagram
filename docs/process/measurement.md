@@ -61,9 +61,9 @@ On why no single figure rules (the same notes, `docs/process/reviewer-notes.md`,
 <!-- END SOURCE -->
 
 And the project's own rule, from the root `CLAUDE.md`: "when stuck, the next step is a measurement" (and
-`docs/guidance/process/spec-kit-and-reviews.md`: "when stuck, the next step is a MEASUREMENT, not another speculative edit").
+`docs/process/spec-kit-and-reviews.md`: "when stuck, the next step is a MEASUREMENT, not another speculative edit").
 
-The wider goal these serve is in `docs/guidance/process/efficiency-tooling.md`: iterations are expensive in wall-clock time, and a transcript profile
+The wider goal these serve is in `docs/process/efficiency-tooling.md`: iterations are expensive in wall-clock time, and a transcript profile
 once put 78% of wall time in model turn latency, so the number of sequential turns is often the cost, not the speed of any one
 command.
 
@@ -379,11 +379,11 @@ tool calls from its subagents', for `make feature-report` and `make where-time`)
 - **A performance task's BENEFIT.** A performance task is filed with its expected benefit, `make task-add BENEFIT="<n> min/day|turns/day,
   <source>"` (or `BENEFIT_OK=` for an unknown, written `[benefit: unknown, GUESS]`), its rank within its class (`make task-add`'s help
   line, 461 T220), the source being where the figure came from, for example one of these reports. A task's plan section states
-  whether it was decided by a measurement (`docs/guidance/process/performance-checklist.md`, question 7).
+  whether it was decided by a measurement (`docs/process/performance-checklist.md`, question 7).
 - **The builder count.** How many builders run at once is set from these measurements (`docs/process/audits/builder-count.md`): the sampler's
   memory by trees held, hand-ins per clock hour, the lane's queue wait and `make task-time`'s tokens per landed task by model.
 - **Whether a tool earns its place.** `make tool-yield`, `make fix-yield`, `make review-census` and `make review-yield` say whether a
-  guard, a check or a review catches enough to be worth its cost (`docs/guidance/process/efficiency-tooling.md`, section 8: does it cost less than
+  guard, a check or a review catches enough to be worth its cost (`docs/process/efficiency-tooling.md`, section 8: does it cost less than
   what it saves).
 - **Decisions on the record.** A measurement behind a decision is kept under `docs/records/measurements/<date>/` and the decision in
   `docs/process/process-decisions.md` with its falsifier; `make figures` re-runs the recorded ones.

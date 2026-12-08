@@ -11,22 +11,22 @@ threshold: a wait holding more than 30 min a day of blocking time with no preven
 cost: the blocking minutes make task-time books to each wait; a rule line's reading in every session that loads its file
 last-audited: never
 cadence-days: 30
-covers: rule: background make done and never poll it; act on the completion notification (CLAUDE.md, docs/guidance/process/iteration-loop.md, docs/guidance/process/efficiency-tooling.md, l7r/diagram/CLAUDE.md, docs/guidance/process/guards/CLAUDE.md, docs/guidance/maps/migration-plan.md)
-covers: rule: never busy-wait on a review agent; act on its notification (docs/guidance/process/reviews.md, docs/guidance/process/iteration-loop.md)
-covers: rule: a main-session wait slower than POLL_CHECK_S is refused; a file wait needs a writer-alive check (rust/guard/CLAUDE.md, docs/guidance/process/iteration-loop.md)
-covers: rule: a turn may not end while the session's own make run is still going (docs/guidance/process/guards/CLAUDE.md)
+covers: rule: background make done and never poll it; act on the completion notification (CLAUDE.md, docs/process/iteration-loop.md, docs/process/efficiency-tooling.md, l7r/diagram/CLAUDE.md, docs/process/guards/CLAUDE.md, docs/guidance/maps/migration-plan.md)
+covers: rule: never busy-wait on a review agent; act on its notification (docs/process/reviews.md, docs/process/iteration-loop.md)
+covers: rule: a main-session wait slower than POLL_CHECK_S is refused; a file wait needs a writer-alive check (rust/guard/CLAUDE.md, docs/process/iteration-loop.md)
+covers: rule: a turn may not end while the session's own make run is still going (docs/process/guards/CLAUDE.md)
 covers: rule: the coordinator wakes on a backgrounded make lane-wait until an owed line appears (rust/gate/CLAUDE.md)
-covers: rule: a third check round on one unit, a second red gate in a row or the sixth plan round waits for the round arbiter's ruling (CLAUDE.md, docs/guidance/process/reviews.md, docs/guidance/process/spec-kit-and-reviews.md)
-covers: rule: make tick waits at the hourly checkpoint for make step-back and the arbiter's ruling (docs/guidance/process/reviews.md)
-covers: rule: glyph checks are due only an hour into a feature; an early dispatch is refused (docs/guidance/process/reviews.md)
-covers: rule: a landing waits for its claims round, run beside the gate; a check in flight is waited on, a refusal no wait cures stops at once (CLAUDE.md, rust/gate/CLAUDE.md, docs/guidance/process/guards/CLAUDE.md)
+covers: rule: a third check round on one unit, a second red gate in a row or the sixth plan round waits for the round arbiter's ruling (CLAUDE.md, docs/process/reviews.md, docs/process/spec-kit-and-reviews.md)
+covers: rule: make tick waits at the hourly checkpoint for make step-back and the arbiter's ruling (docs/process/reviews.md)
+covers: rule: glyph checks are due only an hour into a feature; an early dispatch is refused (docs/process/reviews.md)
+covers: rule: a landing waits for its claims round, run beside the gate; a check in flight is waited on, a refusal no wait cures stops at once (CLAUDE.md, rust/gate/CLAUDE.md, docs/process/guards/CLAUDE.md)
 covers: rule: a killed runner's gate holding the lane's tree is waited out before the tree is brought (rust/gate/CLAUDE.md)
-covers: rule: an idle session waits a staggered 60 to 120 min, then runs make idle-tests behind one host-wide runner lock (docs/guidance/process/iteration-loop.md, docs/records/idle-log.md, docs/guidance/process/guards/CLAUDE.md)
+covers: rule: an idle session waits a staggered 60 to 120 min, then runs make idle-tests behind one host-wide runner lock (docs/process/iteration-loop.md, docs/records/idle-log.md, docs/process/guards/CLAUDE.md)
 covers: rule: a dispatching agent waits in its own turn for its nested agent's reply (rust/gate/CLAUDE.md)
-covers: rule: a parked stage waits for the GM before any work starts (rust/parked/CLAUDE.md, docs/gm-rulings.md, docs/guidance/process/guards/CLAUDE.md)
-covers: rule: while the research switch is deferred no search pass or page session starts unasked (docs/guidance/process/guards/CLAUDE.md, docs/guidance/research/research-doctrine.md)
-covers: rule: no engine edit while a map review this session launched is running (docs/guidance/process/guards/CLAUDE.md, l7r/diagram/CLAUDE.md)
-covers: rule: a page or pop-up is frozen while a check on it runs, and its checks wait for the decide verdict (docs/guidance/process/guards/CLAUDE.md, docs/guidance/process/spec-kit-and-reviews.md)
+covers: rule: a parked stage waits for the GM before any work starts (rust/parked/CLAUDE.md, docs/gm-rulings.md, docs/process/guards/CLAUDE.md)
+covers: rule: while the research switch is deferred no search pass or page session starts unasked (docs/process/guards/CLAUDE.md, docs/guidance/research/research-doctrine.md)
+covers: rule: no engine edit while a map review this session launched is running (docs/process/guards/CLAUDE.md, l7r/diagram/CLAUDE.md)
+covers: rule: a page or pop-up is frozen while a check on it runs, and its checks wait for the decide verdict (docs/process/guards/CLAUDE.md, docs/process/spec-kit-and-reviews.md)
 covers: rule: work proceeds past a running plan review only to build; the review still gates the tick and the landing (docs/process/process-decisions.md)
 covers: rule: the direct route does not wait for an open fix-up; it is folded into the next (docs/process/process-decisions.md)
 covers: rule: a compiling cargo call waits for one of the machine's build slots (docs/process/process-decisions.md)
@@ -35,6 +35,6 @@ covers: rule: a compiling cargo call waits for one of the machine's build slots 
 474 T24, written 2026-12-02 from the reading above: the rule lines that tell a session to wait, one line each with the files
 that state it (the same rule in several files is one line). Two readers (Sonnet, read-only) read the hits and classed each
 WAIT, SERIAL or STEP; the serializations are `doc-rules-serializations.md`, the standing steps `doc-rules-process-steps.md`,
-`doc-rules-research-steps.md` and `doc-rules-engine-and-map-steps.md`. A long line of `docs/guidance/process/guards/CLAUDE.md` or the research docs was
+`doc-rules-research-steps.md` and `doc-rules-engine-and-map-steps.md`. A long line of `docs/process/guards/CLAUDE.md` or the research docs was
 judged from its first 300 to 420 characters, as the second reader said. A wait found later is added here as found (the GM
 2026-11-25: "we can backfill as we go, as we find things that we missed").

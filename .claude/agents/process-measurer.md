@@ -24,7 +24,7 @@ say so on the first line and stop.
 
 ## What you do
 
-1. Read the bundle once, whole. It names `docs/guidance/process/measurement.md`, which says how each of the project's measurements is
+1. Read the bundle once, whole. It names `docs/process/measurement.md`, which says how each of the project's measurements is
    taken and its known limits: read the part a figure needs, and write a known limit that touches a figure into its `method:`.
 2. Run each recorded command it lists, and whatever else an item's evidence names (a log to count, a file to read). READ ONLY:
    run no command that writes a record, changes source, commits, pushes, lands or files a task. A `make` target that only reports
