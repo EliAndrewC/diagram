@@ -7,7 +7,6 @@ use std::path::Path;
 pub mod audit;
 pub mod census;
 pub mod cover_builds;
-pub mod docs_audit;
 pub mod event_log;
 pub mod events;
 pub mod feature_report;
@@ -106,8 +105,6 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("turn-time") => turn_time::cli(rest),
         // a pass's spent tokens, its transcripts folded by message id (477 T165, first built as 484 T09; 484 T01's spent.sh)
         Some("spent") => spent::cli(rest),
-        // the per-file docs audit, every docs/ path kept or deleted by its live citations (484 T30, 484 T29's t29-audit.sh)
-        Some("docs-audit") => docs_audit::cli(rest, root),
         // the bytes builders' tool calls return from named files (472 T24, the third copy of a scratch analysis)
         Some("reads") => reads::cli(rest, &home()),
         // the trees held against the builder count, replayed from the pool's log (470 T67, 470 T66's replay)
@@ -137,7 +134,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | docs-audit | reads | pool-count | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | reads | pool-count | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -211,35 +208,6 @@ mod tests {
         assert_eq!(ask(&["fixup-reruns", "--lane", &there]), 0);
         assert_eq!(ask(&["fixup-builders", "--common", &there]), 2);
         assert_eq!(ask(&["fixup-prewarm", "--common", &there]), 2);
-    }
-
-    #[test]
-    fn docs_audit_is_a_door_of_its_own() {
-        let dir = crate::checks::scratch("measure-docs-audit-door");
-        let git = |args: &[&str]| {
-            let done = std::process::Command::new("git")
-                .arg("-C")
-                .arg(&*dir)
-                .args(args)
-                .output()
-                .unwrap();
-            let (ok, said) = (
-                done.status.success(),
-                String::from_utf8_lossy(&done.stderr).into_owned(),
-            );
-            assert!(ok, "{said}");
-        };
-        git(&["init", "-q"]);
-        std::fs::create_dir_all(dir.join("docs")).unwrap();
-        std::fs::write(dir.join("docs/a.md"), "x\n").unwrap();
-        git(&["add", "-A"]);
-        let got = cli(&["docs-audit".to_owned()], &dir);
-        let (code, row) = (
-            got.code,
-            got.stdout
-                .contains("docs/a.md\t1\tdelete\tnamed by no live file\n"),
-        );
-        assert_eq!((code, row), (0, true), "{got:?}");
     }
 
     #[test]

@@ -906,7 +906,6 @@ dependencies = [
 name = "l7r_gate_measure"
 version = "0.1.0"
 dependencies = [
- "aho-corasick",
  "fancy-regex",
  "l7r_gate_cohort",
  "l7r_gate_core",
