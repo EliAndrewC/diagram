@@ -94,16 +94,20 @@ fn under_staging(
         }
         let kept = match made_of {
             Some(m) if holds(tree, m, &tip)? => {
-                Some(must(tree, &["rev-parse", &format!("{tip}^{{tree}}")])?)
+                Ok(must(tree, &["rev-parse", &format!("{tip}^{{tree}}")])?)
             }
-            _ => merged(tree, None, &tip, c)?,
+            // a tasks.md or plan.md both changed merged by the carry's rules (477 T224, `spec_files.rs`)
+            _ => spec_files::merged(tree, &tip, c)?,
         };
-        let Some(of) = kept else {
-            return Ok(Err(format!(
-                "{STAGING} {} does not merge with {} cleanly",
-                short(&tip),
-                short(c)
-            )));
+        let of = match kept {
+            Ok(of) => of,
+            Err(why) => {
+                return Ok(Err(format!(
+                    "{STAGING} {} does not merge with {} cleanly: {why}",
+                    short(&tip),
+                    short(c)
+                )))
+            }
         };
         let msg = format!(
             "file-staged: develop's {} taken into staging {} (468 T192)",
@@ -276,6 +280,8 @@ pub fn promote(
     }
     Ok(Err(now))
 }
+
+mod spec_files;
 
 #[cfg(test)]
 mod tests;

@@ -1,0 +1,131 @@
+//! A COMMIT PUT UNDER `staging` MERGED BY THE SPEC FILES' OWN RULES (477 T224; check-1933 promoted 7 hand-ins and ticked none:
+//! `refs/heads/staging a644898cec does not merge with fed83baaca cleanly`). A tick made on `develop`'s tip archives its tasks' boxes
+//! and plan sections, and a task `staging` filed after the last of them meanwhile is a text conflict in that feature's tasks.md
+//! and plan.md - every one of the 4 conflicted paths of check-1933's merge. git's merge stops there; the carry's rules do not:
+//!
+//! - a `specs/*/tasks.md`: their UNION (`carry`'s `tasks_union`, 468 T174), `staging` first - the box one side archived gone, the
+//!   other's new box kept;
+//! - a `specs/*/plan.md`: by SECTION (`carry/sections.rs`), the commit taken in standing as the rule's clone, whose archive markers
+//!   a tick writes, as `pull_archive.rs`'s `by_section` stands main (477 T145) - a section it archived dropped, `staging`'s new
+//!   ones kept. Measured on check-1933's two commits, 2026-12-08: all 4 paths merged, the 7 tasks' boxes and sections gone,
+//!   477 T219's box and section kept, each archive marker the tick wrote kept.
+//!
+//! Any other conflicted path, a side missing, or a rule's stop leaves the merge undone, said with the path and why. A DECISION: the
+//! merge's rules, not the task line's other roads - a tick made again on `staging`'s tip runs every check of the tick twice, on
+//! a tip whose own state can refuse it, and a retry meets the same conflict.
+
+use std::path::Path;
+use std::process::Command;
+
+use super::super::carry::{sections, spec_file, tasks_union};
+use super::super::unfinished::git;
+
+/// `git -C tree args` against the scratch index `index`: its stdout, or why not.
+fn indexed(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
+    let out = l7r_shared::spawn::output(
+        Command::new("git")
+            .arg("-C")
+            .arg(tree)
+            .env("GIT_INDEX_FILE", index)
+            .args(args),
+    )
+    .map_err(super::super::io)?;
+    let said = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+    out.status.success().then_some(said).ok_or_else(|| {
+        format!(
+            "git {} failed: {}",
+            args.join(" "),
+            String::from_utf8_lossy(&out.stderr).trim()
+        )
+    })
+}
+
+/// One conflicted path's text merged by its file's rule from its three stages' blobs (`1` the base, `2` ours - `staging` - and `3`
+/// the commit taken in), or why it is left.
+fn ruled(tree: &Path, path: &str, blobs: [Option<&str>; 3]) -> Result<String, String> {
+    let tasks = spec_file(path, "tasks.md");
+    if !tasks && !spec_file(path, "plan.md") {
+        return Err("no rule merges it".to_owned());
+    }
+    let mut sides = Vec::new();
+    for blob in blobs {
+        let blob = blob.ok_or("a side lacks it")?;
+        sides.push(git(tree, &["cat-file", "blob", blob])?.1);
+    }
+    if tasks {
+        tasks_union(tree, &sides[0], &sides[1], &sides[2])
+    } else {
+        sections::merged(&sides[0], &sides[2], &sides[1])
+    }
+}
+
+/// The tree of `ours` (`staging`'s tip) and `theirs` merged, a conflicted tasks.md or plan.md merged by its rule (the module's doc):
+/// `Ok(Err)` naming the path left and why, or what failed.
+///
+/// # Errors
+/// A git call that cannot be started.
+pub(super) fn merged(
+    tree: &Path,
+    ours: &str,
+    theirs: &str,
+) -> Result<Result<String, String>, String> {
+    let (rc, out) = git(tree, &["merge-tree", "--write-tree", ours, theirs])?;
+    let mut lines = out.lines();
+    let written = lines.next().unwrap_or_default().trim().to_owned();
+    if rc == 0 {
+        return Ok(Ok(written));
+    }
+    // the conflicted file info, up to the blank line before the messages: `<mode> <blob> <stage>\t<path>`, a path's stages together
+    let mut paths: Vec<Conflicted> = Vec::new();
+    for (info, path) in lines.map_while(|l| l.split_once('\t')) {
+        let f: Vec<&str> = info.splitn(3, ' ').collect();
+        if paths.last().is_none_or(|p| p.path != path) {
+            let blobs = [None, None, None];
+            paths.push(Conflicted {
+                path: path.to_owned(),
+                mode: f[0].to_owned(),
+                blobs,
+            });
+        }
+        let stage = f
+            .get(2)
+            .and_then(|s| s.parse::<usize>().ok())
+            .unwrap_or(1)
+            .clamp(1, 3);
+        let at = paths.len() - 1;
+        paths[at].blobs[stage - 1] = f.get(1).map(|b| (*b).to_owned());
+    }
+    Ok(settled(tree, &written, &paths))
+}
+
+/// One conflicted path of a merge-tree: its mode and its stages' blobs.
+struct Conflicted {
+    path: String,
+    mode: String,
+    blobs: [Option<String>; 3],
+}
+
+/// The merge-tree's `written` tree with each of `paths` merged by its rule, written by a scratch index - or the path left and why.
+fn settled(tree: &Path, written: &str, paths: &[Conflicted]) -> Result<String, String> {
+    let dir = l7r_shared::tempdir::TempDir::new("l7r-land-under-staging");
+    let index = dir.path().join("index");
+    indexed(tree, &index, &["read-tree", written])?;
+    for Conflicted { path, mode, blobs } in paths {
+        let text = ruled(tree, path, [0, 1, 2].map(|i| blobs[i].as_deref()))
+            .map_err(|why| format!("{path} ({why})"))?;
+        let file = dir.path().join("blob");
+        std::fs::write(&file, text).map_err(super::super::io)?;
+        let blob = indexed(
+            tree,
+            &index,
+            &["hash-object", "-w", &file.to_string_lossy()],
+        )?;
+        let info = format!("{mode},{blob},{path}");
+        indexed(
+            tree,
+            &index,
+            &["update-index", "--add", "--cacheinfo", &info],
+        )?;
+    }
+    indexed(tree, &index, &["write-tree"])
+}

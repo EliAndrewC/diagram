@@ -314,11 +314,13 @@ fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() 
     let code_said = said.ends_with(" carries rust/t.rs, not spec-only");
     assert!(code_said, "{said}");
     let tick = on(&root, &d, &[(TASKS_MD, &line("T10"))]);
-    // staging wrote the same line otherwise: no merge, develop unmoved
-    let x = on(&root, &s, &[(TASKS_MD, &line("T11"))]);
+    // staging wrote the same line of a file no rule merges otherwise: no merge, develop unmoved
+    let clash = on(&root, &d, &[("specs/451-x/a.md", "ticked\n")]);
+    let x = on(&root, &s, &[("specs/451-x/a.md", "handed in\n")]);
     git(&root, &["update-ref", STAGING, &x]);
-    let said = carried(&root, &d, &tick).unwrap_err();
-    assert!(said.contains(" does not merge with "), "{said}");
+    let said = carried(&root, &d, &clash).unwrap_err();
+    let named = said.ends_with(" cleanly: specs/451-x/a.md (no rule merges it)");
+    assert!(named && said.contains(" does not merge with "), "{said}");
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), d);
     // develop moved by another writer as its swap is made
     git(&root, &["update-ref", STAGING, &s]);
@@ -380,4 +382,126 @@ fn a_filing_laid_onto_develop_goes_back_into_staging_once() {
     let staging = git(&root, &["show", &format!("{STAGING}:{TASKS_MD}")]);
     assert_eq!(staging.matches("T10 filed").count(), 1, "{staging}");
     assert!(holds(&root, DEVELOP, STAGING), "staging holds develop");
+}
+
+/// 477 T224, RED FIRST: check-1933's promotion ticks went to no box ('refs/heads/staging a644898cec does not merge with fed83baaca
+/// cleanly'): the tick made on `develop`'s tip archived its tasks' boxes and plan sections, while `staging` had filed a task after
+/// the last of them - a text conflict in tasks.md and plan.md each. Those two files are merged under `staging` by the carry's own
+/// rules (tasks.md as their union, plan.md by section, the tick standing as the clone whose archive markers it writes).
+#[test]
+fn a_tick_staging_filed_beside_goes_under_staging_by_the_spec_files_rules() {
+    let (_d, root) = tiers("fast-track-tick-beside");
+    let plan_md = "specs/451-x/plan.md";
+    let box_of = |id: &str| format!("- [ ] {id} filed\n      research: rendering\n");
+    let section = |id: &str| format!("### {id} (why)\n\n- **Approach**: {id}'s words.\n\n");
+    let marker =
+        "<!-- plan-archive: T8 to T8 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->\n";
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let d = on(
+        &root,
+        &start,
+        &[
+            (
+                TASKS_MD,
+                &format!("# Tasks\n\n{}{}", box_of("T7"), box_of("T8")),
+            ),
+            (
+                plan_md,
+                &format!("# Plan\n\n{}{}", section("T7"), section("T8")),
+            ),
+        ],
+    );
+    git(&root, &["update-ref", DEVELOP, &d]);
+    // staging: T9 filed after T8, its box and its stub
+    let s = on(
+        &root,
+        &d,
+        &[
+            (
+                TASKS_MD,
+                &format!(
+                    "# Tasks\n\n{}{}{}",
+                    box_of("T7"),
+                    box_of("T8"),
+                    box_of("T9")
+                ),
+            ),
+            (
+                plan_md,
+                &format!(
+                    "# Plan\n\n{}{}{}",
+                    section("T7"),
+                    section("T8"),
+                    section("T9")
+                ),
+            ),
+        ],
+    );
+    git(&root, &["update-ref", STAGING, &s]);
+    // the tick on develop's tip: T8's box and section archived
+    let tick = on(
+        &root,
+        &d,
+        &[
+            (TASKS_MD, &format!("# Tasks\n\n{}", box_of("T7"))),
+            (plan_md, &format!("# Plan\n\n{}{marker}", section("T7"))),
+        ],
+    );
+    carried(&root, &d, &tick).unwrap();
+    assert_eq!(git(&root, &["rev-parse", DEVELOP]), tick);
+    let staging = git(&root, &["rev-parse", STAGING]);
+    assert!(holds(&root, &tick, &staging) && holds(&root, &s, &staging));
+    let tasks = git(&root, &["show", &format!("{STAGING}:{TASKS_MD}")]);
+    assert_eq!(
+        tasks,
+        format!("# Tasks\n\n{}{}", box_of("T7"), box_of("T9")).trim_end()
+    );
+    let plan = git(&root, &["show", &format!("{STAGING}:{plan_md}")]);
+    let archived = !plan.contains("### T8") && plan.contains(marker.trim_end());
+    let kept = plan.contains("### T9 (why)") && plan.contains("### T7 (why)");
+    assert!(archived && kept, "{plan}");
+}
+
+/// 477 T224: what the spec files' rules leave is said with its path - a tasks.md one side deleted, two edits of one box (the union's
+/// own stop) - and a merge git cannot run names the git call that failed.
+#[test]
+fn a_spec_file_conflict_no_rule_settles_is_said_with_its_path() {
+    let (_d, root) = tiers("fast-track-spec-files");
+    let d = git(&root, &["rev-parse", DEVELOP]);
+    let base = on(&root, &d, &[(TASKS_MD, &line("T10"))]);
+    // two edits of T10's box
+    let ours = on(
+        &root,
+        &base,
+        &[(
+            TASKS_MD,
+            &line("T10").replace("T10 filed", "T10 filed, mine"),
+        )],
+    );
+    let theirs = on(
+        &root,
+        &base,
+        &[(
+            TASKS_MD,
+            &line("T10").replace("T10 filed", "T10 filed, theirs"),
+        )],
+    );
+    let why = super::spec_files::merged(&root, &ours, &theirs)
+        .unwrap()
+        .unwrap_err();
+    assert!(why.starts_with("specs/451-x/tasks.md ("), "{why}");
+    // the tasks.md deleted on one side
+    git(&root, &["checkout", "-q", "--detach", &base]);
+    git(&root, &["rm", "-q", TASKS_MD]);
+    git(&root, &["commit", "-qm", "gone"]);
+    let gone = git(&root, &["rev-parse", "HEAD"]);
+    let why = super::spec_files::merged(&root, &gone, &theirs)
+        .unwrap()
+        .unwrap_err();
+    assert_eq!(why, "specs/451-x/tasks.md (a side lacks it)");
+    // no such commit: the scratch index cannot read what git wrote
+    let why = super::spec_files::merged(&root, "no-such", &theirs)
+        .unwrap()
+        .unwrap_err();
+    assert!(why.starts_with("git read-tree "), "{why}");
 }
