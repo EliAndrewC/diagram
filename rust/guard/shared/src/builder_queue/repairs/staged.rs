@@ -396,10 +396,10 @@ pub fn asks_no_process(units: &[String]) -> bool {
     !units.is_empty() && units.iter().all(|u| unit_answered_by_its_change(u))
 }
 
-/// Whether `path` is of the record: under `specs/`, or the review ledger (the land crate's `eject_revert::of_record`: a copy, since
+/// Whether `path` is of the record: under `specs/`, or a review ledger month file (the land crate's `eject_revert::of_record`: a copy, since
 /// this crate cannot build on the land's).
 fn of_record(path: &str) -> bool {
-    path.starts_with("specs/") || path == "docs/records/review-ledger.md"
+    path.starts_with("specs/") || crate::ledger::folder::is_ledger(path)
 }
 
 /// Whether the change `sha` changes a file outside the record yet adds no line there that is not blank - deletions only, which

@@ -13,6 +13,7 @@
 //! `l7r-gate reviews ledger-lint`, `review-cost` and `ledger-owed` build on it, as T89 reused the guard's `at_rev`.
 
 pub mod cost;
+pub mod folder;
 
 use std::sync::LazyLock;
 
@@ -126,7 +127,8 @@ pub fn measured_rows(text: &str) -> Vec<(usize, Vec<String>)> {
     };
     let mut out = Vec::new();
     for (i, line) in lines.iter().enumerate().skip(start + 1) {
-        if line.starts_with("## ") {
+        // a later month file of the folder (`folder`, 484 T04) opens with its own copy of the heading: the table runs on
+        if line.starts_with("## ") && strip(line) != MEASURED_HEADING {
             break;
         }
         if !line.starts_with("| ")

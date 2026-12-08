@@ -3,7 +3,7 @@
 //! ([`branches::advance`]); no branch is rewritten.
 //!
 //! - `git revert --no-commit` of the failing commit in a clean tool-owned tree detached at the tip; then THE RECORD - everything
-//!   under `specs/` and `docs/records/review-ledger.md` - put back as the tip has it ([`kept`]), so the revert covers the code and not the
+//!   under `specs/` and the review ledger's month files (`docs/records/review-ledger/`) - put back as the tip has it ([`kept`]), so the revert covers the code and not the
 //!   record (the round arbiter's ruling of 2026-11-28, D21 step 3's measured ground). A file of the record a first-pass red was
 //!   placed on ([`Ejection::record_red`]) is not put back: git's revert reverts it too. A record file the revert would move is the
 //!   record at both its paths, and a revert leaving it at neither is refused (477 T168, [`kept`]).
@@ -49,13 +49,13 @@ use super::carry::ledger::NO_UNION;
 use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines, refusals};
 
-/// The review ledger, the record's one file outside `specs/`.
-pub const LEDGER: &str = "docs/records/review-ledger.md";
+/// The review ledger, the record's one folder outside `specs/`: its month files (484 T04, `l7r_shared::ledger::folder`).
+pub const LEDGER: &str = l7r_shared::ledger::folder::DIR;
 
 /// Whether `path` is of the record (D21 step 3): under `specs/`, or the review ledger.
 #[must_use]
 pub fn of_record(path: &str) -> bool {
-    path.starts_with("specs/") || path == LEDGER
+    path.starts_with("specs/") || l7r_shared::ledger::folder::is_ledger(path)
 }
 
 /// Whose a hand-in of the chain is: its feature (the spec directory's name) and tasks, for a `with` entry.

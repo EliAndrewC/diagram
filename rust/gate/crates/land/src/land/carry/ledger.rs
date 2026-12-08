@@ -1,6 +1,6 @@
 //! The review ledger, and every other file `.gitattributes` gives git's `union` merge, carried (461 T149).
 //!
-//! WHY: `docs/records/review-ledger.md merge=union` never conflicts, so no rule of the carry ever saw it - and union, where both sides changed
+//! WHY: `docs/records/review-ledger/*.md merge=union` (the one file `docs/records/review-ledger.md` before 484 T04) never conflicts, so no rule of the carry ever saw it - and union, where both sides changed
 //! one place, writes ours' lines and then theirs', a line both hold among them twice. Measured 2026-11-28 on the real pair: 461
 //! T101's done commit 8ebe07a70c (five rows added to its parent 3a02076f82's ledger - its own two plan review rows, and three its
 //! tree's push had written that main's landing wrote too) onto 2388e7c4ba: `git merge-file --union` of the three files gives 10,720
@@ -34,8 +34,6 @@ use l7r_gate_core::Reply;
 
 use super::super::unfinished::git;
 
-/// The review ledger.
-pub(super) const LEDGER: &str = "docs/records/review-ledger.md";
 /// The pick's union driver, failing: a `merge=union` file both sides changed stops unmerged and is merged in process.
 pub(in crate::land) const NO_UNION: &str = "merge.union.driver=false";
 /// The rule's names, as the carry's last line gives them.
@@ -175,7 +173,10 @@ pub(in crate::land) fn driver(args: &[String]) -> Reply {
     };
     let read = |p: &str| std::fs::read_to_string(p).ok();
     let by_row = || merged(&read(base)?, &read(ours)?, &read(theirs)?).ok();
-    if let Some(text) = (path == LEDGER).then(by_row).flatten() {
+    if let Some(text) = l7r_shared::ledger::folder::is_ledger(path)
+        .then(by_row)
+        .flatten()
+    {
         return match std::fs::write(ours, text) {
             Ok(()) => reply(String::new(), 0),
             Err(e) => reply(format!("land --merge-union: cannot write {ours}: {e}\n"), 1),

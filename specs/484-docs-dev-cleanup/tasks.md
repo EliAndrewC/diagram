@@ -67,3 +67,7 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T39 T05 split (h): the two left files holding SOURCE: GM NOTES blocks, docs/gm-rulings.md (21,119 bytes, 4 markers; parked.rs names its section) and docs/records/session-records/c6fd72d1/gm-attributions-audit.md (109,904, 1), split within the bar with every SOURCE block moved whole - source_block_hooks refuses a write that drops one, so the split goes by its escape or a mv the guard allows, not around it
       research: rendering
+- [ ] T40 the review ledger's union merges can leave a month part past 20,000 bytes: two sides appending to the same last part of docs/records/review-ledger/ (484 T04) each within the bar merge by row (land carry/ledger.rs merged, the --merge-union driver of scripts/sync-with-main.sh, scripts/take-tip.sh) into one part over it; the next append rolls over, but check md-size (rolling true) refuses the merged part once 484 T08 arms it - move a merge's overflow rows to the next part, or let the series' last part through
+      research: rendering
+- [ ] T41 docs/guidance/maps/buildings.md line 406 (step 5, the exemplar) still names `review-ledger.md`; repoint to docs/records/review-ledger/ (left by T04: the block is claims-cited, docs/records/claims-section-words.jsonl block ce0d5ffc2669de49, so its edit owes a claims round)
+      research: rendering

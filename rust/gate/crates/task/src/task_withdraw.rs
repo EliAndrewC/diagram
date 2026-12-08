@@ -69,13 +69,13 @@ fn names(subject: &str, number: &str, task: &str) -> bool {
 }
 
 /// The subjects of the commits that carry code, from `git log --format=%x01%s --name-only`: a commit whose every changed path is under
-/// `specs/` or `docs/process/audits/`, or is `docs/records/review-ledger.md`, is a filing, a move or a record, never a task's code (464 T156: on
+/// `specs/` or `docs/process/audits/`, or is a review ledger month file (`docs/records/review-ledger/`, 484 T04), is a filing, a move or a record, never a task's code (464 T156: on
 /// 2026-11-30 the commit "461 T251 moved to 462 T625; ..." changed only tasks.md and request.md and held T251's withdrawal).
 fn code_subjects(log: &str) -> String {
     let record = |p: &str| {
         p.starts_with("specs/")
             || p.starts_with("docs/process/audits/")
-            || p == "docs/records/review-ledger.md"
+            || l7r_shared::ledger::folder::is_ledger(p)
     };
     log.split('\u{1}')
         .filter_map(|commit| {

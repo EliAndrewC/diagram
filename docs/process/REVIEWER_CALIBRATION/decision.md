@@ -10,7 +10,7 @@ The two measures are the session's (FR-028), each read per reviewer by `make rev
 `calibration.rs`, whose module doc names each reader):
 
 - **Too harsh**: its findings often overturned by the round arbiter, or fixed with no visible change (a `paperwork` finding of
-  `docs/records/review-ledger.md` whose `acted on` says fixed). A capped round's `accept` in a feature's `arbiter.jsonl` closes the
+  `docs/records/review-ledger/` whose `acted on` says fixed). A capped round's `accept` in a feature's `arbiter.jsonl` closes the
   unit whether the reviewer was upheld (its last round clean, its findings applied or filed) or a standing finding was waived. Of
   8 such accepts read in full on 2026-12-07, 7 upheld their reviewer; the one overturn (garden-pond's modal-form, an applied edit
   undone) is said only in the ruling's prose. Since 479 T29 a round's accept names `reviewer`, `upheld` or `overturned`

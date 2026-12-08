@@ -149,7 +149,8 @@ fn the_lane_s_checks_are_quiet_at_hand_in() {
 #[test]
 fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     let fx = fx("hand-in-records");
-    *fx.answers.ledger_writes.borrow_mut() = Some(fx.root.join("docs/records/review-ledger.md"));
+    *fx.answers.ledger_writes.borrow_mut() =
+        Some(fx.root.join("docs/records/review-ledger/2026-11.md"));
     put(&fx.root, "Makefile", "a:   ## [tests] a target\n\techo a\n");
     put(&fx.root, "docs/generated/make-targets.html", "stale\n");
     git(
@@ -173,7 +174,7 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), before);
     let status = fx.land.dirty(&[]).unwrap();
     for path in [
-        "docs/records/review-ledger.md",
+        "docs/records/review-ledger/",
         "docs/generated/make-targets.html",
         "docs/generated/claims-index.json",
         "specs/449-x/claims-carried.jsonl",

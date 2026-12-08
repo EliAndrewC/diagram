@@ -191,9 +191,26 @@ fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
     );
     assert_eq!(closed.code, 0, "{}", closed.stderr);
     assert_eq!(
-        std::fs::read_to_string(cwd.join("docs/records/review-ledger.md")).unwrap(),
-        format!("{row} 9 s | 0k in (0k cached) / 0.1k out |\n")
+        std::fs::read_to_string(cwd.join("docs/records/review-ledger/2026-10.md")).unwrap(),
+        format!(
+            "{}{row} 9 s | 0k in (0k cached) / 0.1k out |\n",
+            l7r_shared::ledger::folder::head("2026-10", 1)
+        )
     );
+    // 484 T04: the folder named is the ledger too; its row is linted and goes to its month's file
+    let to_folder = run(
+        &["append", "docs/records/review-ledger"],
+        &[("LINE", "| 2026-11-02 | glyph-check | p | PASS | r | nothing | - | verified | 9 s | 1k in (0k cached) / 0.1k out |")],
+    );
+    assert_eq!(to_folder.code, 0, "{}", to_folder.stderr);
+    assert!(
+        to_folder
+            .stdout
+            .ends_with("docs/records/review-ledger/2026-11.md\n"),
+        "{}",
+        to_folder.stdout
+    );
+    assert!(ledger_row_problems(Path::new("/r/docs/records/review-ledger"), "| x |").len() == 1);
     let lint = run(
         &["append", "docs/records/review-ledger.md"],
         &[("LINE", "| short |")],

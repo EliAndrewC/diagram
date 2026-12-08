@@ -80,7 +80,7 @@ fn a_file_is_held_by_whole_components_of_its_path_in_the_clone() {
         "specs/461-lane/contracts/plan.md",
         "specs/449-rust-codebase/port-talk-handoff.md",
         "specs/spec.md",
-        "docs/records/review-ledger.md",
+        "docs/records/review-ledger/2026-12.md",
         "docs/rust/x.md",
         "rust",
         "Makefile",
@@ -150,7 +150,7 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
         "specs/461-lane/request.md",
         "specs/461-lane/tasks.md",
         "docs/process/reviewer-notes.md",
-        "docs/records/review-ledger.md",
+        "docs/records/review-ledger/2026-12.md",
     ] {
         assert!(edit(&clone, free).is_empty(), "{free}");
     }
@@ -756,7 +756,7 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
     let tree = format!("echo x > {}/docs/x.md", pool_tree(&dir).display());
     for free in [
         "printf x | tee -a specs/461-lane/request.md >> docs/process/reviewer-notes.md".to_owned(),
-        "echo row >> docs/records/review-ledger.md".to_owned(),
+        "echo row >> docs/records/review-ledger/2026-12-2.md".to_owned(),
         "sed -i 's/T1/T1 [perf]/' specs/461-lane/tasks.md".to_owned(),
         "scripts/sync-with-main.sh done > .git/sync-done.log 2>&1".to_owned(),
         "echo x > /tmp/claude-1000/scratchpad/docs/process/audits/x.md".to_owned(),

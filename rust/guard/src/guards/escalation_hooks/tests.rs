@@ -29,9 +29,9 @@ fn review_row(acted: &str) -> String {
 /// The clone's ledger: seven rows, then `more`.
 fn ledger(d: &Path, more: &str) {
     let rows: String = (0..7).map(|_| review_row("held for the GM")).collect();
-    std::fs::create_dir_all(d.join("docs/records")).unwrap();
+    std::fs::create_dir_all(d.join("docs/records/review-ledger")).unwrap();
     std::fs::write(
-        d.join("docs/records/review-ledger.md"),
+        d.join("docs/records/review-ledger/2026-10.md"),
         format!("{HEAD}{rows}{more}"),
     )
     .unwrap();
@@ -184,7 +184,7 @@ fn a_disposed_review_owes_nothing_and_a_failed_count_is_zero() {
     ledger(&d, &review_row("fixed"));
     assert!(stop(&d).is_empty());
     assert_eq!(armed(&d), "");
-    std::fs::write(d.join("docs/records/review-ledger.md"), [0xff_u8]).unwrap();
+    std::fs::write(d.join("docs/records/review-ledger/2026-10.md"), [0xff_u8]).unwrap();
     agent("settlement-review", "go", &d);
     assert_eq!(
         read_state(&d).get("ledger_rows").and_then(Value::as_str),

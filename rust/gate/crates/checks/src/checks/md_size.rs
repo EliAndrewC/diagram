@@ -22,11 +22,11 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-md-size";
 /// PROCESS: GUESS
 /// The GM's bar (484 request.md, "The size bar": "Something like 20 KB?"), read as 20,000 bytes as the research record's page bar is.
 const CAP: usize = 20_000;
-/// One row `{"file","bytes"}` per .md over the bar when the check arms (484 T08 records it); 484 T04 moves both files where T03
-/// puts `dev/`'s process files.
+/// One row `{"file","bytes"}` per .md over the bar when the check arms (484 T08 records it); beside its twin [`ROLLING`] in
+/// `docs/settings/`, where 484 T03 put `dev/`'s settings (484 T04).
 pub(super) const BASELINE: &str = "docs/settings/md-size-baseline.jsonl";
 /// One row `{"file","rolls","task"}` per file or series a tool appends to, `file` a path or a glob (`*` crosses `/`).
-pub(super) const ROLLING: &str = "dev/md-rolling.jsonl";
+pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
 const USAGE: &str = "usage: l7r-gate check md-size [--report] [--base <rev>]\n";
 
 fn with_commas(n: usize) -> String {

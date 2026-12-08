@@ -591,11 +591,14 @@ fn the_records_a_clear_first_pass_writes_are_committed_with_the_work() {
     let (_dir, root, tree) = pool("hand-in-records");
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let records = |at: &Asked| {
-        put(at.tree, "docs/records/review-ledger.md", "a row\n");
+        put(at.tree, "docs/records/review-ledger/2026-11.md", "a row\n");
         Vec::new()
     };
     landed(&handed(&tree, "clone", &records));
-    assert_eq!(done(&root).1, "docs/records/review-ledger.md\nrust/held.rs");
+    assert_eq!(
+        done(&root).1,
+        "docs/records/review-ledger/2026-11.md\nrust/held.rs"
+    );
     assert_eq!(git(&tree, &["status", "--porcelain"]), "");
 }
 

@@ -3,7 +3,7 @@
 # of the retired `land-alone.sh` (451 T88, its step 7) the coordinator's tree still needs, because it takes main after every lane push
 # while its plan.md, tasks.md, plan-review.json and review ledger hold uncommitted text - where `git pull` stops ("Your local changes
 # would be overwritten"). `scripts/sync-with-main.sh sync-in` runs it in place of the pull where `--owed` names a file: a sectioned
-# file (`specs/<feature>/plan.md`, `tasks.md`, `plan-review.json`, `docs/records/review-ledger.md`) the tree holds edited that the tip changed.
+# file (`specs/<feature>/plan.md`, `tasks.md`, `plan-review.json`, a month file of `docs/records/review-ledger/`) the tree holds edited that the tip changed.
 #
 # The take: HEAD moved to the tip (or, the tree holding commits the tip lacks, to a merge of the two built without touching its files);
 # each changed file the tree holds no work in written from the tip; each one it does merged three ways with its uncommitted edit kept
@@ -29,8 +29,8 @@ read -r -d '' PYLIB <<'PY'
 import json, os, re, shutil, subprocess, sys, tempfile
 # a feature's sectioned files, under specs/<feature>/: merged piece by piece where the line merge conflicts
 SECTIONED = re.compile(r'specs/[^/]+/(plan\.md|tasks\.md|plan-review\.json)$')
-# the review ledger, merged at the take by line (451 T105): the tree's `make ledger-owed` rows and the tip's beside them
-LEDGER = ('docs/records/review-ledger.md', 'review-ledger.md')
+# the review ledger's month files (484 T04), merged at the take by line (451 T105): the tree's `make ledger-owed` rows and the tip's beside them
+LEDGER = (re.compile(r'docs/records/review-ledger/[0-9]{4}-[0-9]{2}(-[0-9]+)?\.md$'), 'review-ledger.md')
 # a feature's archive - its index, its note (464 T133) and a part (465 T06) - and its flat done files (465 T13): a merge of commits
 # conflicting only here is finished by the archive's rule and the done files' beside it
 ARCHIVE = re.compile(r'(specs/[^/]+)/(archive/.+|tasks-done\.md|plan-done\.md)$')
@@ -320,7 +320,7 @@ def take(root, tip):
     def sectioned(p):
         # the name `units` cuts a sectioned file by, or None
         m = SECTIONED.match(p)
-        return m.group(1) if m else LEDGER[1] if p == LEDGER[0] else None
+        return m.group(1) if m else LEDGER[1] if LEDGER[0].match(p) else None
     def merged(p, ours):
         # (the merged bytes, None), or (None, what conflicts): git's line merge; a sectioned file whose line merge conflicts merged
         # piece by piece, its conflict named by the piece (a JSON or ledger hunk is never taken whole); any other, its pure-addition
@@ -379,7 +379,7 @@ def owed(root, tip):
         return
     incoming = [p for p in git(root, 'diff', '--no-renames', '--name-only', '-z', base, tip).stdout.decode().split('\0') if p]
     for p in incoming:
-        if p in dirty and (SECTIONED.match(p) or p == LEDGER[0]):
+        if p in dirty and (SECTIONED.match(p) or LEDGER[0].match(p)):
             print(p)
 
 mode, args = sys.argv[1], sys.argv[2:]

@@ -123,7 +123,7 @@ const BOTH: [&str; 3] = [
 #[test]
 fn the_pulls_driver_keeps_a_row_both_sides_appended_once() {
     let (_dir, files) = sides("t187-row", BOTH);
-    let got = drive(&files, super::LEDGER);
+    let got = drive(&files, "docs/records/review-ledger/2026-11.md");
     assert_eq!((got.code, got.stderr.as_str()), (0, ""));
     assert_eq!(
         std::fs::read_to_string(&files[1]).unwrap(),
@@ -150,7 +150,7 @@ fn the_pulls_driver_falls_back_to_union_where_the_rule_does_not_apply() {
         "t187-prose",
         ["# h\n| r0 |\n", "# h\n| r0 |\n| a |\n", "# H\n| r0 |\n"],
     );
-    let got = drive(&files, super::LEDGER);
+    let got = drive(&files, "docs/records/review-ledger/2026-11.md");
     assert_eq!(got.code, 0);
     let text = std::fs::read_to_string(&files[1]).unwrap();
     assert!(text.contains("| a |") && text.contains("# H"), "{text}");
@@ -185,7 +185,7 @@ fn the_pulls_driver_reports_a_ledger_it_cannot_write() {
     use std::os::unix::fs::PermissionsExt as _;
     let (_dir, files) = sides("t187-ro", BOTH);
     std::fs::set_permissions(&files[1], std::fs::Permissions::from_mode(0o444)).unwrap();
-    let got = drive(&files, super::LEDGER);
+    let got = drive(&files, "docs/records/review-ledger/2026-11.md");
     assert_eq!(got.code, 1);
     assert!(
         got.stderr

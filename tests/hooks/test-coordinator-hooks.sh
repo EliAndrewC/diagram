@@ -13,7 +13,7 @@ W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 W=$(cd "$W" && pwd -P)
 export GUARD_LOG_DIR="$W/log" L7R_PERMIT_NOW=1000
 C="$W/c"; T="$W/c-t1"
-mkdir -p "$C/.git" "$C/specs/461-lane" "$C/specs/449-rust-codebase" "$C/rust/guard/src" "$C/scripts" "$C/docs/settings" "$C/docs/records" "$T/rust/guard/src" "$W/scratch"
+mkdir -p "$C/.git" "$C/specs/461-lane" "$C/specs/449-rust-codebase" "$C/rust/guard/src" "$C/scripts" "$C/docs/settings" "$C/docs/records/review-ledger" "$T/rust/guard/src" "$W/scratch"
 export COORDINATOR_ROOT="$C"
 for f in specs/461-lane/spec.md specs/461-lane/plan.md specs/461-lane/request.md specs/461-lane/tasks.md rust/guard/src/lib.rs scripts/x.sh; do echo x > "$C/$f"; done
 pool() { printf '{"trees": [{"tree": "%s", "feature": "461", "tasks": ["T1"], "since": ""}]}\n' "$T" > "$C/.git/builder-pool.json"; }
@@ -62,7 +62,7 @@ echo "4. NEVER REFUSED"
 check "Edit of request.md"               ok "$(edit_ev "$C/specs/461-lane/request.md")"
 check "Edit of tasks.md (a tag by hand)" ok "$(edit_ev "$C/specs/461-lane/tasks.md")"
 check "Edit of the reviewer notes"       ok "$(edit_ev "$C/docs/process/reviewer-notes.md")"
-check "Edit of the review ledger"        ok "$(edit_ev "$C/docs/records/review-ledger.md")"
+check "Edit of the review ledger"        ok "$(edit_ev "$C/docs/records/review-ledger/2026-10.md")"
 check "Write in the clone's git dir"     ok "$(edit_ev "$C/.git/l7r-reports/461-T1.md" Write)"
 check "Write in scratch"                 ok "$(edit_ev "$W/scratch/rust/x.rs" Write)"
 check "Edit in a pool tree"              ok "$(edit_ev "$T/rust/guard/src/lib.rs")"

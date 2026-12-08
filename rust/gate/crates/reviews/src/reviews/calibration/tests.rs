@@ -120,7 +120,7 @@ fn clone(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
     );
     put(
         &d,
-        "docs/records/review-ledger.md",
+        "docs/records/review-ledger/2026-11.md",
         &format!("# ledger\n\n{HEAD}{ledger}{repeat}\n## after\n"),
     );
     put(
@@ -281,7 +281,7 @@ fn ledger_of(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
         .collect();
     put(
         &d,
-        "docs/records/review-ledger.md",
+        "docs/records/review-ledger/2026-11.md",
         &format!("{HEAD}{ledger}"),
     );
     d
@@ -342,7 +342,7 @@ fn the_report_names_what_the_records_cannot_give() {
 #[test]
 fn a_reviewer_with_no_runs_and_no_marks() {
     let d = dir("calibration-empty");
-    put(&d, "docs/records/review-ledger.md", "# ledger\n");
+    put(&d, "docs/records/review-ledger/2026-11.md", "# ledger\n");
     put(
         &d,
         "specs/470-x/arbiter.jsonl",
@@ -420,5 +420,5 @@ fn the_command_line() {
         .starts_with("usage: l7r-gate reviews calibration [--root ROOT] [--json]\n"));
     let gone = cli(&args(&["--root", &d.join("none").to_string_lossy()]), &d);
     assert_eq!(gone.code, 1);
-    assert!(gone.stderr.contains("review-ledger.md"));
+    assert!(gone.stderr.contains("review-ledger"));
 }

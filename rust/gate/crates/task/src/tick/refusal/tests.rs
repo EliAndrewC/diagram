@@ -192,7 +192,7 @@ fn a_failed_tooling_run_s_files_off_main_refuse_and_a_later_run_lands_them() {
         &[row(
             "T01",
             "landed",
-            json!(["scripts/a.py", "docs/records/review-ledger.md"]),
+            json!(["scripts/a.py", "docs/records/review-ledger/2026-11.md"]),
         )],
     );
     assert!(landed("landed").contains("scripts/a.py differs from origin/main"));

@@ -26,16 +26,23 @@ pub fn raised(printed: String, cmd: &str, why: &str) -> Reply {
     )
 }
 
+/// Each short row of `ledger`: a file's by line; the folder's (484 T04) by month file and line, as the ledger guard names them.
+fn lint(ledger: &Path) -> std::io::Result<Vec<String>> {
+    if !ledger.is_dir() {
+        return std::fs::read_to_string(ledger).map(|t| problems(&t));
+    }
+    l7r_shared::ledger::folder::problems(ledger)
+}
+
 /// `ledger_lint.py [LEDGER]`: each measured row short of a cell, exit 1 when one is. The default ledger is the tree's own (`tree`, the
 /// directory the Python's `__file__` stood in).
 #[must_use]
 pub fn lint_cli(args: &[String], tree: &Path) -> Reply {
     let ledger = args
         .first()
-        .map_or_else(|| tree.join("docs/records/review-ledger.md"), PathBuf::from);
-    match std::fs::read_to_string(&ledger) {
-        Ok(text) => {
-            let found = problems(&text);
+        .map_or_else(|| tree.join(l7r_shared::ledger::folder::DIR), PathBuf::from);
+    match lint(&ledger) {
+        Ok(found) => {
             let out: String = found.iter().flat_map(|p| [p.as_str(), "\n"]).collect();
             reply(out, String::new(), i32::from(!found.is_empty()))
         }

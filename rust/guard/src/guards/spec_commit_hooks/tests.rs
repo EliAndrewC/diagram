@@ -35,7 +35,7 @@ fn repo(tag: &str) -> crate::shared::tempdir::Held<String> {
         "specs/467-guard-hook-correctness",
         "specs/470-other",
         "rust",
-        "docs/records",
+        "docs/records/review-ledger",
     ] {
         std::fs::create_dir_all(d.join(dir)).unwrap();
     }
@@ -44,7 +44,7 @@ fn repo(tag: &str) -> crate::shared::tempdir::Held<String> {
         "specs/467-guard-hook-correctness/spec.md",
         "specs/470-other/spec.md",
         "rust/a.rs",
-        "docs/records/review-ledger.md",
+        "docs/records/review-ledger/2026-12.md",
     ] {
         std::fs::write(d.join(f), "base\n").unwrap();
     }
@@ -108,18 +108,19 @@ fn a_staged_code_file_is_refused_and_the_cycle_s_ledger_goes_by_its_tool() {
     let r = repo("code");
     let at = r.as_str();
     touch(at, "specs/467-guard-hook-correctness/tasks.md");
-    touch(at, "docs/records/review-ledger.md");
+    touch(at, "docs/records/review-ledger/2026-12.md");
     touch(at, "rust/a.rs");
     git(at, &["add", "."]);
     let cmd = format!("cd {at} && git commit -m \"467 T32: the task line aligned\"");
     let got = run_as("spec-cycle", &cmd, at);
     assert!(refused(&got, "  rust/a.rs"), "{got:?}");
     // 467 T42: a git commit of the ledger takes another cycle's uncommitted rows too, so the cycle's rows go by ledger-owed's COMMIT=
-    assert!(refused(&got, "  docs/records/review-ledger.md"), "{got:?}");
+    let month = refused(&got, "  docs/records/review-ledger/2026-12.md");
+    assert!(month, "{got:?}");
     let by_tool = refused(&got, "COMMIT=\"467 <task>: its ledger rows\"");
     assert!(by_tool, "the refusal names the rows' own commit: {got:?}");
     let ledger_alone =
-        format!("git -C {at} commit -m '467 T32: rows' -- docs/records/review-ledger.md");
+        format!("git -C {at} commit -m '467 T32: rows' -- docs/records/review-ledger/2026-12.md");
     assert!(refused(
         &run_as("spec-cycle", &ledger_alone, at),
         "make ledger-owed"
@@ -131,7 +132,8 @@ fn a_staged_code_file_is_refused_and_the_cycle_s_ledger_goes_by_its_tool() {
     // spec-amend has no ledger of its own, and is not told of the cycle's tool
     let amend = run_as("spec-amend", &cmd, at);
     assert!(
-        refused(&amend, "  docs/records/review-ledger.md") && !refused(&amend, "make ledger-owed")
+        refused(&amend, "  docs/records/review-ledger/2026-12.md")
+            && !refused(&amend, "make ledger-owed")
     );
     // a pathspec outside the feature is refused even with nothing else staged
     let outside = format!("git -C {at} commit -m '467: x' -- rust/a.rs");
@@ -254,12 +256,16 @@ fn the_parts_read_as_git_spells_them() {
         "specs/467-a/spec.md",
         "specs/4670-b/x",
         "specs/467",
-        "docs/records/review-ledger.md",
+        "docs/records/review-ledger/2026-12.md",
     ]
     .map(str::to_owned)
     .to_vec();
     assert_eq!(
-        strays(&paths, Some("467"), &["docs/records/review-ledger.md"]),
+        strays(
+            &paths,
+            Some("467"),
+            &["docs/records/review-ledger/2026-12.md"]
+        ),
         vec!["specs/4670-b/x", "specs/467"]
     );
     assert_eq!(GUARD.name, "spec-commit-hooks");

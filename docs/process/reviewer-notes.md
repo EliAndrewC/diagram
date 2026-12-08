@@ -113,7 +113,7 @@ that assessment must weigh, with a breakdown by task, and the tooling it needs b
 <!-- END SOURCE -->
 
 What the session knows today of where token cost is and is not recorded (2026-11-27; a starting point for the feature, not a
-design): `make review-cost` and `docs/records/review-ledger.md` record each review pass's tokens in and out (cached and not); a builder's
+design): `make review-cost` and `docs/records/review-ledger/` record each review pass's tokens in and out (cached and not); a builder's
 own report carries `subagent_tokens` at its end, but nothing books it to a task; 451's request (item 4) notes an agent's token cost
 is "Not logged today"; `make task-time` books minutes by category, never tokens. 451 T499 (in flight) measures one slice: how
 many bytes of the plan builders read into context.
@@ -187,7 +187,7 @@ tooling fix, read the other way: a metric that does not move is evidence about t
 <!-- END SOURCE -->
 
 What the session knows today that bears on it (2026-11-27; a starting point, not a design): the review agents' own yield is
-partly measured - `make review-cost` and `docs/records/review-ledger.md` give each pass's cost, `make tool-yield` how often a check changed
+partly measured - `make review-cost` and `docs/records/review-ledger/` give each pass's cost, `make tool-yield` how often a check changed
 something - but nothing tunes a check's frequency from its yield, and nothing counts how many process changes a window made or
 reversed. The reversal tripwire (a block an earlier version had and a later dropped coming back, root CLAUDE.md) is the nearest
 thing to "changes it then has to back out", per plan section, not across the process. The case that prompted the message: the

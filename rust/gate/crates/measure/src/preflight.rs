@@ -27,12 +27,11 @@ const DERIVED: [&str; 3] = ["docs", "building-programs", "glossary"];
 /// Tracked files the gate itself writes, measured on a gate run (feature 375 T23): the known-failing seeds `make seeds` rewrites at rust-only.
 const GATE_WRITES: [&str; 1] = ["docs/settings/known-seeds.txt"];
 /// The records the claims round writes, which no phase of the gate reads (405 T41, D15), beside the active feature's own.
-const RECORDS: [&str; 4] = [
+const RECORDS: [&str; 3] = [
     "docs/generated/claims-index.json",
     "docs/generated/claims-pages.json",
     // a procedure section's kept words, beside its snapshot (451 T215)
     "docs/records/claims-section-words.jsonl",
-    "docs/records/review-ledger.md",
 ];
 const FEATURE_RECORDS: [&str; 5] = [
     "found.jsonl",
@@ -158,7 +157,11 @@ type Change = (String, Option<Vec<u8>>, Option<Vec<u8>>);
 /// statement lines were unchanged was one too, asked of `codeid.py`, until feature 449 T247 deleted it with the last `.py` file.)
 fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
     let (path, old, new) = change;
-    old == new || RECORDS.contains(&path.as_str()) || active.contains(path)
+    old == new
+        || RECORDS.contains(&path.as_str())
+        // the review ledger's month files (484 T04)
+        || l7r_shared::ledger::folder::is_ledger(path)
+        || active.contains(path)
 }
 
 /// The paths of `changes` the gate does not see (405 T41, D15): the same bytes; one of the claims round's records.

@@ -393,11 +393,10 @@ fn what_the_python_raised_fails_the_run() {
         "[1]\n",
     );
     assert!(cli(&args(&L), &env).stderr.contains("no object"));
-    let mut full = std::fs::File::options()
-        .append(true)
-        .open("/dev/full")
-        .unwrap();
-    assert!(super::write_row(&mut full, "x").is_err());
+    let full = env.cwd.join("full.md");
+    std::os::unix::fs::symlink("/dev/full", &full).unwrap();
+    assert!(super::write_row(&full, "x").is_err());
+    assert!(super::write_row(&env.cwd.join("full.md/x"), "x").is_err());
     assert!(super::cache_off(Some("1")) && !super::cache_off(Some("0")) && !super::cache_off(None));
 }
 
@@ -667,4 +666,27 @@ fn a_commit_carries_only_its_own_rows() {
         "{}",
         alone.stderr
     );
+}
+
+/// 484 T04: the default ledger is the folder of month files - a row written goes to its own month's file, opened with the table's
+/// head, and the folder is read back whole, so the pass is owed no more.
+#[test]
+fn the_default_ledger_is_the_folder_of_month_files() {
+    let log = [pass(
+        "quote-check",
+        "a1",
+        "Check /tmp/l7r-check/q1/ please",
+        &json!({}),
+    )];
+    let (_d, env) = world("folder", &log);
+    std::fs::remove_file(env.cwd.join("docs/records/review-ledger.md")).unwrap();
+    let got = cli(&args(&["--write", "the folder"]), &env);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    let month = env.cwd.join("docs/records/review-ledger/2026-11.md");
+    let text = std::fs::read_to_string(&month).unwrap();
+    let opened = text.starts_with(&l7r_shared::ledger::folder::head("2026-11", 1));
+    assert!(opened, "{text}");
+    assert!(text.contains("| applied or filed as the folder"), "{text}");
+    let again = cli(&args(&["--refuse"]), &env);
+    assert_eq!(again.code, 0, "{}{}", again.stdout, again.stderr);
 }

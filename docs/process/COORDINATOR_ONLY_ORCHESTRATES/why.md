@@ -44,7 +44,7 @@ Two days later the GM still saw the session's diffs scroll by (his words, above)
 - **(d) Every other file.** An Edit, Write or NotebookEdit of any file of its clone is refused, but for the files the
   coordinator keeps: a feature's `tasks.md` and `request.md`, the reviewer notes (`docs/process/reviewer-notes.md`),
   their coverage ledger (`docs/process/coverage.jsonl`, added by 479 T02), its coverage-check rulings
-  (`docs/process/coverage-rulings.jsonl`, added by 479 T18) and `docs/records/review-ledger.md`, and its git directory, where
+  (`docs/process/coverage-rulings.jsonl`, added by 479 T18) and `docs/records/review-ledger/`, and its git directory, where
   its make targets write records and reports. The refusal names `make builder-brief` and the tasks that automate the session's
   hand fixes (464 T118/T133, T130 and 461 T254). Since 461 T260 the shell's writes are held too: a heredoc or redirect into
   `docs/process/audits/` had passed where the Edit tool was refused. A git DISCARD of such a file, the committed text put back

@@ -29,7 +29,7 @@ fn the_lint_names_each_short_row_and_reads_the_trees_ledger_by_default() {
     let d = dir("ledger-lint");
     put(
         &d,
-        "docs/records/review-ledger.md",
+        "docs/records/review-ledger/2026-10.md",
         &format!("{HEAD}{GOOD}"),
     );
     put(
@@ -137,4 +137,21 @@ fn a_reviews_cost_is_its_transcripts_one_line_a_return() {
 fn the_ledger_commands_are_dispatched() {
     assert_eq!(cli(&args(&["ledger-owed", "--bogus"])).code, 2);
     assert_eq!(cli(&args(&["ledger-passes", "extra"])).code, 2);
+}
+
+/// 484 T04: the tree's ledger is the folder; its short rows are named by month file and line.
+#[test]
+fn the_lint_reads_the_folder_by_month_file() {
+    let d = dir("ledger-lint-folder");
+    let folder = d.join(l7r_shared::ledger::folder::DIR);
+    l7r_shared::ledger::folder::append(
+        &folder,
+        "| 2026-12-08 | glyph-check | short |",
+        "2026-12-08",
+    )
+    .unwrap();
+    let short = lint_cli(&[], &d);
+    assert_eq!(short.code, 1);
+    let named = short.stdout.starts_with("2026-12.md line 9: 3 cells");
+    assert!(named, "{}", short.stdout);
 }

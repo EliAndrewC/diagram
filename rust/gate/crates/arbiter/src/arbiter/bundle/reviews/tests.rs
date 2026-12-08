@@ -183,7 +183,7 @@ fn a_review_units_verdict_record() {
     );
     put(
         &root,
-        "docs/records/review-ledger.md",
+        "docs/records/review-ledger/2026-10.md",
         "| x | building-review | inashiro |\n| y | other | inashiro |\n",
     );
     put(&root, "specs/500-f/measurements.json", &json!({"m": {"subject": "building-review--inashiro", "verifies": ["F1"], "method": "probe"}, "n": 1}).to_string());

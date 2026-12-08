@@ -124,6 +124,7 @@ impl Inproc for Fake {
             .push(format!("ledger {}", args.join(" ")));
         if args[0].starts_with("--write") {
             if let Some(p) = self.0.ledger_writes.borrow().as_ref() {
+                std::fs::create_dir_all(p.parent().unwrap()).unwrap();
                 std::fs::write(p, "| a | b |\n").unwrap();
             }
             return reply(0, "");
@@ -293,7 +294,7 @@ fn template() -> &'static Path {
                 "{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n"
             ),
         );
-        put(&root, "docs/records/review-ledger.md", "| ledger |\n");
+        put(&root, "docs/records/review-ledger/2026-11.md", "| ledger |\n");
         // the builder's review tier, the process these tests were written for (461 T173); `hand_in::tests::decisions` moves it
         put(&root, "docs/settings/switches.json", "{\"review-tier\": {\"state\": \"builder\"}}\n");
         // a Makefile and its make-targets page current, so a landing's first pass does not try to regenerate and commit it each time: a
@@ -499,19 +500,19 @@ fn every_cheap_refusal_is_said_together_and_nothing_runs_long() {
     let row = "\n  held by T9 nine  <- the active task\n      its second line - and T1 cannot land";
     assert!(err.contains(row));
     let asked = fx.answers.asked.borrow().join("\n");
-    assert!(asked.contains("/docs/records/review-ledger.md --refuse --landing 449-x --tasks T1"));
+    assert!(asked.contains("/docs/records/review-ledger --refuse --landing 449-x --tasks T1"));
     // the landing's own write takes its own tasks' plan reviews, an open task's being left to that task's landing (451 T231)
     let write = asked
         .lines()
         .find(|l| l.starts_with("ledger --write-plan-reviews --ledger "));
     assert!(write
-        .is_some_and(|l| l.ends_with("/docs/records/review-ledger.md --landing 449-x --tasks T1")));
+        .is_some_and(|l| l.ends_with("/docs/records/review-ledger --landing 449-x --tasks T1")));
     // ...and of the passes traced to its feature, its own tasks' and no other open task's (451 T305)
     let traced = asked
         .lines()
         .find(|l| l.starts_with("ledger --write specs/449-x/ "));
     assert!(traced
-        .is_some_and(|l| l.ends_with("/docs/records/review-ledger.md --landing 449-x --tasks T1")));
+        .is_some_and(|l| l.ends_with("/docs/records/review-ledger --landing 449-x --tasks T1")));
     assert!(err.contains("review-gate.sh: a review is owed"));
     assert!(!fx.log().contains("stamp --check"));
 }

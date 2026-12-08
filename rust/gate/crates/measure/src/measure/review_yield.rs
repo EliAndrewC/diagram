@@ -217,10 +217,14 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     };
     let since = flag("--since").unwrap_or("2026-09-26");
     let ledger = flag("--ledger").map_or_else(
-        || root.join("docs/records/review-ledger.md"),
+        || root.join(l7r_shared::ledger::folder::DIR),
         std::path::PathBuf::from,
     );
-    let rs = rows(&std::fs::read_to_string(ledger).unwrap_or_default(), since);
+    // a file as it is, the folder's month files joined (484 T04)
+    let rs = rows(
+        &l7r_shared::ledger::folder::read(&ledger).unwrap_or_default(),
+        since,
+    );
     let t = table(&rs);
     let stdout = render(&t, since, rs.len());
     let Some(record) = flag("--record") else {

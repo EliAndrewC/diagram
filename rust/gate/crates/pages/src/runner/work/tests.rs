@@ -495,9 +495,7 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
         &run,
         &json!({"sid": "s", "brief": format!("{root}/specs/1-x/b.md")}),
     );
-    assert!(!Path::new(&root)
-        .join("docs/records/review-ledger.md")
-        .exists());
+    assert!(!Path::new(&root).join("docs/records/review-ledger").exists());
     put(&Path::new(&root).join("scripts/gates/l7r-gate.sh"), "");
     for brief in [
         format!("{root}/specs/1-x/b.md"),
@@ -513,9 +511,7 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
     let c = ctx(&bare, &esc);
     let run = Run { ctx: &c, ..run };
     ledger_rows(&run, &json!({"sid": "s", "brief": "b.md"}));
-    assert!(!Path::new(&bare)
-        .join("docs/records/review-ledger.md")
-        .exists());
+    assert!(!Path::new(&bare).join("docs/records/review-ledger").exists());
 }
 
 /// 477 T88, RED FIRST: the queue's end files its tree onto `staging` - the gate's `land --file-pages` run in the tree once the last

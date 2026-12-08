@@ -13,9 +13,11 @@ use serde_json::Value;
 
 use super::super::branches::STAGING;
 use super::super::unfinished::tests::repo;
-use super::{eject, of_record, Back, Ejected, Ejection, Owner, BETWEEN, LEDGER};
+use super::{eject, of_record, Back, Ejected, Ejection, Owner, BETWEEN};
 
 const NOW: &str = "2026-11-28T22:00:00Z";
+/// A month file of the review ledger (484 T04: the ledger is the folder `super::LEDGER` names).
+pub(super) const MONTH: &str = "docs/records/review-ledger/2026-11.md";
 const PLAN: &str = "specs/451-x/plan.md";
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 
@@ -149,21 +151,21 @@ fn events(w: &World) -> Vec<String> {
 #[test]
 fn the_record_is_specs_and_the_ledger() {
     assert!(of_record(PLAN));
-    assert!(of_record(LEDGER));
+    assert!(of_record(MONTH));
     assert!(!of_record("dev/other.md"));
     assert!(!of_record("rust/specs/x.rs"));
 }
 
 #[test]
 fn one_change_among_several_is_reverted_its_record_kept() {
-    let w = World::new("eject-one", &[(LEDGER, "| row |\n")]);
+    let w = World::new("eject-one", &[(MONTH, "| row |\n")]);
     w.on_staging("451 T1: a", &[("rust/a.rs", "fn a() {}\n")]);
     let c = w.on_staging(
         "451 T2: c",
         &[
             ("rust/c.rs", "fn c() {}\n"),
             (PLAN, "### T2\n\nthe plan\n"),
-            (LEDGER, "| row |\n| T2's row |\n"),
+            (MONTH, "| row |\n| T2's row |\n"),
         ],
     );
     w.on_staging("451 T3: b", &[("rust/b.rs", "fn b() {}\n")]);
@@ -175,7 +177,7 @@ fn one_change_among_several_is_reverted_its_record_kept() {
     assert_eq!(w.at(&revert, "rust/c.rs"), None, "the code reverted");
     assert!(w.at(&revert, "rust/a.rs").is_some() && w.at(&revert, "rust/b.rs").is_some());
     assert_eq!(w.at(&revert, PLAN), w.at(&tip, PLAN), "the plan kept");
-    assert_eq!(w.at(&revert, LEDGER), w.at(&tip, LEDGER), "the ledger kept");
+    assert_eq!(w.at(&revert, MONTH), w.at(&tip, MONTH), "the ledger kept");
     let subject = git(&w.root, &["log", "-1", "--format=%B", &revert]);
     assert!(subject.contains("eject: revert 451-x T2") && subject.contains("of snapshot"));
     let r = &w.repairs()[0];

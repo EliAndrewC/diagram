@@ -1,5 +1,5 @@
 //! `ledger-owed --write ... --commit "<message>"` (467 T42): A WRITE COMMITS ITS OWN ROWS ALONE. Two `spec-cycle`s side by side in one
-//! clone each append rows to the one working-tree ledger, so a cycle's `git commit -- docs/records/review-ledger.md` carried the other's
+//! clone each append rows to the one working-tree ledger, so a cycle's `git commit -- <the ledger>` carried the other's
 //! uncommitted rows too: a pathspec commit takes the path's whole working-tree text, and a staged hunk is not what it commits. So the
 //! write commits HEAD's ledger with only the rows it wrote appended, built in a private index (the shared one, and every other path,
 //! untouched) and moved onto HEAD only where HEAD has not moved since it was read (`update-ref`'s old value; a moved HEAD is read again).
@@ -126,6 +126,8 @@ fn written(path: &Path, text: &str) -> Result<(), String> {
 /// The ledger's place: its repository's top, its path there, and the private index the commit builds in.
 struct At<'a> {
     ledger: &'a Path,
+    /// The text a month file HEAD lacks opens with ([`l7r_shared::ledger::folder::head`], 484 T04): its part of the commit.
+    opening: String,
     top: std::path::PathBuf,
     rel: String,
     index: std::path::PathBuf,
@@ -139,7 +141,8 @@ fn attempt(
     message: &str,
 ) -> Result<Option<String>, String> {
     let (top, rel) = (&at.top, at.rel.as_str());
-    let at_head = git(top, &["show", &format!("{head}:{rel}")], "", &[]).unwrap_or_default();
+    let at_head = git(top, &["show", &format!("{head}:{rel}")], "", &[])
+        .unwrap_or_else(|_| at.opening.clone());
     let committed = with_rows(&at_head, rows);
     let blob = git(top, &["hash-object", "-w", "--stdin"], &committed, &[])?
         .trim()
@@ -196,8 +199,18 @@ pub(super) fn commit(ledger: &Path, rows: &[String], message: &str) -> Result<St
     let gitdir = git(&top, &["rev-parse", "--absolute-git-dir"], "", &[])?;
     let index =
         Path::new(gitdir.trim()).join(format!("l7r-ledger-commit-{}.index", std::process::id()));
+    let opening = l7r_shared::ledger::folder::part(&name)
+        .filter(|_| {
+            ledger
+                .parent()
+                .and_then(Path::file_name)
+                .is_some_and(|d| d == "review-ledger")
+        })
+        .map(|(month, n)| l7r_shared::ledger::folder::head(&month, n))
+        .unwrap_or_default();
     let at = At {
         ledger,
+        opening,
         rel: format!("{}{name}", prefix.trim()),
         top,
         index,
@@ -206,6 +219,34 @@ pub(super) fn commit(ledger: &Path, rows: &[String], message: &str) -> Result<St
         let head = git(&at.top, &["rev-parse", "--verify", "HEAD"], "", &[])?;
         attempt(&at, head.trim(), rows, message)
     })
+}
+
+/// Each file's rows of `written` (the file a row went to, and the row; 484 T04: the folder's month files) committed by [`commit`], in
+/// the order first written: the commits' short ids.
+///
+/// # Errors
+///
+/// [`commit`]'s, at the first file it refuses.
+pub(super) fn commit_each(
+    written: &[(std::path::PathBuf, String)],
+    message: &str,
+) -> Result<String, String> {
+    let mut files: Vec<&std::path::PathBuf> = Vec::new();
+    for (f, _) in written {
+        if !files.contains(&f) {
+            files.push(f);
+        }
+    }
+    let mut made = Vec::new();
+    for f in files {
+        let rows: Vec<String> = written
+            .iter()
+            .filter(|(g, _)| g == f)
+            .map(|(_, r)| r.clone())
+            .collect();
+        made.push(commit(f, &rows, message)?);
+    }
+    Ok(made.join(", "))
 }
 
 #[cfg(test)]

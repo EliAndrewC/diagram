@@ -165,10 +165,7 @@ pub fn ledger_rows(run: &Run, item: &Value) {
     };
     let args = [
         "--ledger".to_owned(),
-        py_join(
-            &py_join(&py_join(root, "docs"), "records"),
-            "review-ledger.md",
-        ),
+        py_join(&py_join(&py_join(root, "docs"), "records"), "review-ledger"),
         "--log".to_owned(),
         log,
         "--write".to_owned(),

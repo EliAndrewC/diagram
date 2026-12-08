@@ -5,7 +5,7 @@
 //! of git: the staged paths (and the tracked changes under `-a`), or, given a pathspec, the changed paths it names (and the staged
 //! ones too under `-i`). Each must lie under `specs/<feature>-*/`, the feature the commit's message opens with (`<feature>:` or
 //! `<feature> <task>:`, the two agents' subjects), or, where no message is given, the one feature the carried paths name. Neither
-//! commits `docs/records/review-ledger.md` by git (467 T42): two cycles side by side append rows to the one working-tree ledger, and a pathspec
+//! commits the review ledger (`docs/records/review-ledger/`, 484 T04) by git (467 T42): two cycles side by side append rows to the one working-tree ledger, and a pathspec
 //! commit of it takes the other's uncommitted rows too, so `spec-cycle`'s rows are committed by `make ledger-owed ... COMMIT=`, its
 //! own rows alone, which the refusal names. A path outside is refused, naming the commit limited to the agent's own paths (git leaves
 //! the rest staged, so the other cycle's commit still carries them) and the command that unstages a path staged by mistake. Every
@@ -37,8 +37,8 @@ const TOKEN: &str = "SPEC_COMMIT_OK";
 /// The agents held, and the paths outside their feature's directory each may commit: none (`.claude/agents/spec-cycle.md` step 5: the
 /// task line in `tasks.md` is the feature's own; the review ledger's rows go by `make ledger-owed ... COMMIT=`, 467 T42).
 const HELD: [(&str, &[&str]); 2] = [("spec-amend", &[]), ("spec-cycle", &[])];
-/// The review ledger, whose rows a `spec-cycle` commits by `make ledger-owed`, never by git (467 T42).
-const LEDGER: &str = "docs/records/review-ledger.md";
+/// The review ledger's folder (484 T04), whose rows a `spec-cycle` commits by `make ledger-owed`, never by git (467 T42).
+const LEDGER: &str = crate::shared::ledger::folder::DIR;
 /// One `git commit` of the command: the directory git runs in, its message (if given inline) and its arguments after `commit`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Commit {
@@ -426,12 +426,16 @@ git -C {} commit -m {} -- {}\n",
 git -C <clone> commit -m \"<feature>: ...\" -- specs/<feature dir>/\n"
             .to_owned(),
     };
-    let ledger = if agent == "spec-cycle" && bad.iter().any(|p| p == LEDGER) {
+    let ledger = if agent == "spec-cycle"
+        && bad
+            .iter()
+            .any(|p| crate::shared::ledger::folder::is_ledger(p))
+    {
         format!(
             "Your ledger rows alone (another cycle's rows in the tree stay its own):\n  \
 make ledger-owed WRITE=\"<...>\" AGENT=\"<ids>\" COMMIT=\"{f} <task>: its ledger rows\"\n\
-Rows already written without COMMIT=: if `git -C {repo} diff HEAD -- {LEDGER}` shows only yours, commit it whole:\n  \
-{TOKEN}=\"<reason>\" git -C {repo} commit -m '{f} <task>: its ledger rows' -- {LEDGER}\n",
+Rows already written without COMMIT=: if `git -C {repo} status --short -- {LEDGER}` shows only yours (a new month file among them), add and commit it whole:\n  \
+git -C {repo} add -- {LEDGER} && {TOKEN}=\"<reason>\" git -C {repo} commit -m '{f} <task>: its ledger rows' -- {LEDGER}\n",
             repo = c.repo,
             f = feature.unwrap_or("<feature>"),
         )

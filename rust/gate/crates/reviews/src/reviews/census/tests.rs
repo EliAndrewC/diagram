@@ -29,7 +29,7 @@ fn the_table_is_the_pythons_for_the_same_files() {
     );
     put(
         &d,
-        "docs/records/review-ledger.md",
+        "docs/records/review-ledger/2026-11.md",
         &format!(
             "{HEAD}| 2026-10-02 | glyph-check | privy | not-reviewable | reads | nothing | yes | - | 90 s | 3100k in (2900k cached) / 4.2k out |\n\
              | 2026-10-02 | glyph-check | privy | not-reviewable | second | judgment | no | - | 90 s | 3100k in (2900k cached) / 4.2k out |\r\n\
@@ -65,12 +65,12 @@ fn each_raise_of_the_python_is_exit_one_and_nothing_printed() {
     let d = dir("census-raise");
     let raises = |r0: Option<&str>, ledger: Option<&str>| {
         let _ = std::fs::remove_file(d.join("docs/records/review-ledger-r0.json"));
-        let _ = std::fs::remove_file(d.join("docs/records/review-ledger.md"));
+        let _ = std::fs::remove_dir_all(d.join("docs/records/review-ledger"));
         if let Some(r0) = r0 {
             put(&d, "docs/records/review-ledger-r0.json", r0);
         }
         if let Some(l) = ledger {
-            put(&d, "docs/records/review-ledger.md", l);
+            put(&d, "docs/records/review-ledger/2026-11.md", l);
         }
         let got = cli(&args(&["--root", &d.to_string_lossy()]), &d);
         (
@@ -96,10 +96,10 @@ fn each_raise_of_the_python_is_exit_one_and_nothing_printed() {
     }
     assert_eq!(raises(None, None), (1, true, true));
     std::fs::write(d.join("docs/records/review-ledger-r0.json"), [0xff_u8]).unwrap();
-    put(&d, "docs/records/review-ledger.md", &good);
+    put(&d, "docs/records/review-ledger/2026-11.md", &good);
     assert!(census(&d).is_err());
     std::fs::remove_file(d.join("docs/records/review-ledger-r0.json")).unwrap();
-    std::fs::write(d.join("docs/records/review-ledger.md"), [0xff_u8]).unwrap();
+    std::fs::write(d.join("docs/records/review-ledger/2026-11.md"), [0xff_u8]).unwrap();
     assert!(census(&d).is_err());
     // an empty wall cell: `"".split()[0]`
     let empty_wall = format!(
@@ -133,7 +133,7 @@ fn any_scripts_decimal_digits_are_read_as_python_reads_them() {
             "| 2026-10-02 | glyph-check | {s} | PASS | f | nothing | - | - | {w} | {k} |"
         );
     }
-    put(&d, "docs/records/review-ledger.md", &ledger);
+    put(&d, "docs/records/review-ledger/2026-11.md", &ledger);
     assert_eq!(
         census(&d).unwrap(),
         "check | runs | not-reviewable | geometric | judgment | paperwork | nothing | author missed | wall (min) | tokens (M)\n\

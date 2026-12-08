@@ -1,0 +1,6 @@
+{"file": "docs/records/review-ledger/*.md", "rolls": true, "task": "484 T04"}
+{"file": "specs/*/tasks-done.md", "rolls": false, "task": "477 T201"}
+{"file": "specs/*/plan-done.md", "rolls": false, "task": "477 T201"}
+{"file": "specs/*/archive/tasks-done/*.md", "rolls": false, "task": "477 T201"}
+{"file": "specs/*/archive/plan-done/*.md", "rolls": false, "task": "477 T201"}
+{"file": "research/to-download.md", "rolls": false, "task": "477 T202"}

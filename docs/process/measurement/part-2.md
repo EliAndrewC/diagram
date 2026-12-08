@@ -56,7 +56,7 @@ needed (`task_time/turns.rs`, `where_time/columns/spent.rs`).
 
 **The records and git.** The gate's run log (`<git common dir>/l7r-records/run-log/`: every gate run with its elapsed seconds, scope,
 result and commit) and bypass log; the guard log (`~/.claude/guard-log/`, every block, rewrite, reminder and escape of every guard);
-the review ledger (`docs/records/review-ledger.md`, each review's cost cells); the lane's log (`<git common dir>/l7r-lane/`); the pool's log
+the review ledger (`docs/records/review-ledger/`, each review's cost cells); the lane's log (`<git common dir>/l7r-lane/`); the pool's log
 (`<git common dir>/builder-pool.log`); the memory and load sampler's samples (`<git common dir>/l7r-events/samples/`); and git
 itself, for when a task's box was ticked and what a landing carried.
 

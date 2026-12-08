@@ -268,9 +268,10 @@ pub fn census(root: &Path) -> Result<String, String> {
     } else {
         Value::Array(Vec::new())
     };
-    let ledger = root.join("docs/records/review-ledger.md");
-    let text =
-        std::fs::read_to_string(&ledger).map_err(|e| format!("{}: {e}", ledger.display()))?;
+    // the month files joined (484 T04)
+    let ledger = root.join(l7r_shared::ledger::folder::DIR);
+    let text = l7r_shared::ledger::folder::read(&ledger)
+        .map_err(|e| format!("{}: {e}", ledger.display()))?;
     Ok(report(&tally(&r0, &universal(&text))?))
 }
 

@@ -3,7 +3,8 @@
 //! so staging held no review ledger (11,584 lines) at either path (ask:ledger-lost-on-eject). An eject that would still leave a
 //! moved record file at neither path is refused.
 
-use super::super::{eject, LEDGER};
+use super::super::eject;
+use super::MONTH as LEDGER;
 use super::{reverted, World, NOW, PLAN};
 
 /// A path outside the record the ledger is moved to or from.

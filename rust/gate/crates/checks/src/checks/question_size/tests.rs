@@ -241,7 +241,7 @@ fn a_page_limit_needs_its_verdict_and_raises_the_cap_for_that_page_alone() {
     let all = ["--all".to_owned()];
     assert!(cli(&all, &dir).stderr.contains("over the 20,000 cap"));
     let entry = |limit: usize, verdict: &str| {
-        format!("{{\"pages\": {{\"{Q}\": {{\"limit\": {limit}, \"date\": \"2026-11-23\", \"verdict\": \"{verdict}\", \"ledger\": \"docs/records/review-ledger.md row\"}}}}}}")
+        format!("{{\"pages\": {{\"{Q}\": {{\"limit\": {limit}, \"date\": \"2026-11-23\", \"verdict\": \"{verdict}\", \"ledger\": \"docs/records/review-ledger/2026-11.md row\"}}}}}}")
     };
     put(
         &dir,

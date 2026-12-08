@@ -64,7 +64,7 @@ pub(in super::super) fn class(path: &str) -> &'static str {
         "spec"
     } else if GENERATED.contains(&path) {
         "generated"
-    } else if ext == "jsonl" || path == "docs/records/review-ledger.md" {
+    } else if ext == "jsonl" || l7r_shared::ledger::folder::is_ledger(path) {
         "record-log"
     } else if REGISTRY.contains(&path)
         || path

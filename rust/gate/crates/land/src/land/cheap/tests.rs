@@ -194,7 +194,8 @@ fn a_red_gate_tripwire_holds_an_engine_landing_unless_escaped() {
 fn the_first_pass_commits_its_own_records() {
     let fx = fx("cheap-records");
     let d = fx.root.join("specs/449-x");
-    *fx.answers.ledger_writes.borrow_mut() = Some(fx.root.join("docs/records/review-ledger.md"));
+    *fx.answers.ledger_writes.borrow_mut() =
+        Some(fx.root.join("docs/records/review-ledger/2026-11.md"));
     // a real Makefile and a stale page: the check asked in process finds it stale and the page is written (feature 449 T135)
     put(&fx.root, "Makefile", "a:   ## [tests] a target\n\techo a\n");
     put(&fx.root, "docs/generated/make-targets.html", "stale\n");

@@ -1,0 +1,16 @@
+# The review ledger - is each review subagent pulling its weight?
+
+One row per FINDING of a review pass (and "caught nothing" as its own row), with what the session did about it. The SESSION
+writes it, never the reviewer (the GM, 2026-08-26), and it records what went to the GM that should not have (2026-09-12): the
+whole intro, with both quotes, is the one file's opening at commit 62e0a9b7d8 (`git show 62e0a9b7d8:docs/records/review-ledger.md`).
+
+THE FILES (484 T04, plan D7): one a month, `<YYYY-MM>.md`, then `<YYYY-MM>-2.md` and on where the next row would cross 20,000
+bytes. A row goes to the last file of its own date's month: `make append FILE=docs/records/review-ledger LINE="<row>"` and `make
+ledger-owed WRITE=` put it there; every reader reads the month files joined in order (`l7r_shared::ledger::folder`).
+
+THE TWO TABLES: the rows of 2026-08-26 to 2026-10-01 are the table before feature 294 (found / author had missed? / acted on),
+classified once, as data, in `docs/records/review-ledger-r0.json`. From feature 294 on, a pass is a row of the MEASURED table
+(`## Review checks, measured (feature 294 on)`, repeated in each month file), totaled by `make review-census`: the CHECK, one row
+per finding with its CLASS (`geometric`, `judgment`, `paperwork`, `nothing`), author missed? (`yes`, `no`, `-`), and WALL and
+TOKENS from `make review-cost AGENT=<id>`, never typed. A commit staging a month file is refused while a row is short of a cell
+(`l7r-gate reviews ledger-lint`, the ledger guard).

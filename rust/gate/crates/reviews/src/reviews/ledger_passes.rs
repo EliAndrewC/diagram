@@ -2,7 +2,7 @@
 //! `scripts/reviews/ledger_owed.py` by feature 449 T83, `ask:449-T83-scope`).
 //!
 //! WHY (the GM, 2026-10-10: *"a log of when our subagent checks find something that needs to be changed and when they don't, so that we
-//! can see how often they are paying off"*). The log is `docs/records/review-ledger.md`'s measured table, and nothing made its rows get written:
+//! can see how often they are paying off"*). The log is review ledger's measured table (`docs/records/review-ledger/`, its month files since 484 T04), and nothing made its rows get written:
 //! feature 328 ran 26 glyph checks and wrote none of their rows, rebuilt by hand at a batch's close. So every check's pass is logged when
 //! the agent returns (the guards' `checks::passes`, into `<git common dir>/check-passes.jsonl`, with its cost cells computed as `make
 //! review-cost` computes them), and a pass is ANSWERED by a measured row carrying its check and those same cells - the table copies its
@@ -210,11 +210,18 @@ fn open_append(ledger: &Path) -> Result<std::fs::File, String> {
         .map_err(|e| format!("{}: {e}", ledger.display()))
 }
 
-/// One row appended.
-fn write_row(f: &mut std::fs::File, row: &str) -> Result<(), String> {
+/// One row appended: to the last file of its month where the ledger is the folder (484 T04, `l7r_shared::ledger::folder`), else to
+/// the file named (a `.md`, as tests and a copy give it). Returns the file written.
+fn write_row(ledger: &Path, row: &str) -> Result<PathBuf, String> {
     use std::io::Write as _;
-    f.write_all(format!("{row}\n").as_bytes())
-        .map_err(|e| e.to_string())
+    if ledger.extension().is_some_and(|e| e == "md") {
+        open_append(ledger)?
+            .write_all(format!("{row}\n").as_bytes())
+            .map_err(|e| e.to_string())?;
+        return Ok(ledger.to_path_buf());
+    }
+    l7r_shared::ledger::folder::append(ledger, row, &l7r_shared::attempts::today())
+        .map_err(|e| format!("{}: {e}", ledger.display()))
 }
 
 /// `ledger_owed.py`'s command line.
@@ -243,7 +250,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     let default_root = env.default_root();
     let opts = Opts {
         log: p.text("--log", ""),
-        ledger: p.text("--ledger", "docs/records/review-ledger.md"),
+        ledger: p.text("--ledger", l7r_shared::ledger::folder::DIR),
         refuse: p.on("--refuse"),
         transcripts: p.text("--transcripts", &default_root),
         write: p.text("--write", ""),
@@ -344,13 +351,15 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         &transcripts,
         env.kept_file().as_deref(),
     )?);
-    let text = if ledger.is_file() {
-        std::fs::read_to_string(&ledger).map_err(|e| format!("{}: {e}", ledger.display()))?
+    let text = if ledger.exists() {
+        l7r_shared::ledger::folder::read(&ledger)
+            .map_err(|e| format!("{}: {e}", ledger.display()))?
     } else {
         String::new()
     };
     let owed = settle::unanswered(&passes, &text)?;
-    // the ledger is `docs/records/review-ledger.md` (484 T11; `dev/review-ledger.md` before), so the repository is three up
+    // the ledger is `docs/records/review-ledger/` (484 T04; the one file `docs/records/review-ledger.md` from 484 T11,
+    // `dev/review-ledger.md` before), so the repository is three up either way
     let repo = resolve(&ledger)
         .parent()
         .and_then(Path::parent)
@@ -370,9 +379,8 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         let (kept, whose) = left::split(&reviews, &repo, &transcripts, &landing);
         let made = rows::plan_review_rows(&kept, &transcripts, &repo)?;
         if !made.is_empty() {
-            let mut f = open_append(&ledger)?;
             for row in &made {
-                write_row(&mut f, row)?;
+                write_row(&ledger, row)?;
             }
         }
         record_usage(env, outcome(made.is_empty()));
@@ -573,22 +581,20 @@ fn write_owed(
     if o.by_hand {
         (mine, refused, left_to, left_passes) = by_hand(&mine, repo, transcripts)?;
     }
-    // the ledger is opened first and each row written as it is made, so a row that raises leaves the ones before it, as the
-    // Python's `writelines` over a generator did
-    let mut f = open_append(ledger)?;
+    // each row written as it is made, so a row that raises leaves the ones before it, as the Python's `writelines` over a generator
+    // did; each kept with the month file it went to (484 T04), which the commit takes
     let mut written = Vec::new();
     for p in &mine {
         let row = rows::filled_row(p, o.write, transcripts)?;
-        write_row(&mut f, &row)?;
-        written.push(row);
+        let file = write_row(ledger, &row)?;
+        written.push((file, row));
     }
-    drop(f);
     let committed = if o.commit.is_empty() || written.is_empty() {
         String::new()
     } else {
         format!(
             "; committed as {}, those rows alone",
-            own_commit::commit(ledger, &written, o.commit)?
+            own_commit::commit_each(&written, o.commit)?
         )
     };
     let left = owed.len() - outside - mine.len() - refused - left_passes;

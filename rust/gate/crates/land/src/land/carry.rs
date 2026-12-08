@@ -42,7 +42,7 @@
 //! - a `.jsonl`, by record ([`records`], 451 T399): each side's appended records kept, what either pruned dropped.
 //!
 //! - a file `.gitattributes` gives git's `union` merge ([`ledger`], 461 T149): the pick runs with that driver failing too, so the
-//!   file stops where both sides changed it - `docs/records/review-ledger.md` merged by its rows, a row the clone gained since the base
+//!   file stops where both sides changed it - a review ledger month file (`docs/records/review-ledger/`) merged by its rows, a row the clone gained since the base
 //!   never added again; any other, and the ledger where that rule does not apply, git's own union of its three stages.
 //! - a page session's `specs/*/briefs/*-checks.md` both sides added, one side's text opening with the other's whole: the longer, the
 //!   stub its session appended to; and a merge of two merge bases, its file asked of each real base, not git's virtual one
@@ -468,7 +468,7 @@ fn ruled(
     }
     if union {
         let by_row = Some(path)
-            .filter(|p| *p == ledger::LEDGER)
+            .filter(|p| l7r_shared::ledger::folder::is_ledger(p))
             .and_then(|_| ledger::merged(&sides[0], &sides[1], &sides[2]).ok());
         return Ok(match by_row {
             Some(text) => (text, ledger::BY_ROW),

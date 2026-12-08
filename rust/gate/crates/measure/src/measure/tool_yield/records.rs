@@ -102,12 +102,12 @@ fn own_git_dir(dir: &Path) -> Option<PathBuf> {
 ///
 /// The ledger is not UTF-8 or cannot be read.
 pub fn ledger_rows(root: &Path) -> Result<Vec<[String; 5]>, Raised> {
-    let path = root.join("docs/records/review-ledger.md");
-    let text = if path.is_file() {
-        read_text(&path)?
-    } else {
-        String::new()
-    };
+    // the folder's month files joined, each read as the one file was (484 T04)
+    let mut text = String::new();
+    for f in l7r_shared::ledger::folder::files(&root.join(l7r_shared::ledger::folder::DIR)) {
+        text.push_str(&read_text(&f)?);
+        text.push('\n');
+    }
     let Some(start) = text.find("| date | check | subject | verdict |") else {
         return Ok(Vec::new());
     };

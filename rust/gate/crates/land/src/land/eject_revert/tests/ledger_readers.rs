@@ -5,10 +5,19 @@ use std::path::Path;
 
 /// 461 T136, plan D21 step 3's rule (v): A LEDGER ROW IS THE HISTORY OF A PASS THAT RAN, read by no check as a task's state - so the
 /// kept rows of an ejected change stay that history and nothing more. Pinned over the ledger's readers: every non-test source under
-/// `rust/` naming `review-ledger` (the file's own name, how each reader finds it; read 2026-11-28), each with what it reads the rows
+/// `rust/` naming `review-ledger` (the file's own name, how each reader finds it; read 2026-11-28) or, since 484 T04, the folder's
+/// accessors `ledger::folder`, each with what it reads the rows
 /// for, none of them a task's state (ticked, landed, carried, on `develop`). A new reader fails this test until its reading is
 /// written here - and a reader that would take a row as a task's state is the rule broken, not a line to add.
 const LEDGER_READERS: &[(&str, &str)] = &[
+    (
+        "rust/guard/shared/src/ledger/folder.rs",
+        "the folder itself (484 T04): a row appended to its month's file, the month files joined and linted as rows - passes, not tasks",
+    ),
+    (
+        "rust/gate/crates/land/src/land/file_staged.rs",
+        "no row read: a month file a write started filed with the coordinator's own files (484 T04)",
+    ),
     (
         "rust/guard/shared/src/builder_queue/repairs/staged.rs",
         "a change's paths of the record left out of its deletions-only test, no row read (lane-85's tier review, f135)",
@@ -151,7 +160,8 @@ fn no_reader_of_the_review_ledger_takes_a_row_as_a_task_s_state() {
                 continue;
             }
             let text = std::fs::read_to_string(&path).unwrap_or_default();
-            if text.contains("review-ledger") {
+            // 484 T04: the ledger is a folder, which a reader finds through `l7r_shared::ledger::folder`
+            if text.contains("review-ledger") || text.contains("ledger::folder") {
                 let rel = path
                     .strip_prefix(&root)
                     .unwrap()
@@ -167,5 +177,5 @@ fn no_reader_of_the_review_ledger_takes_a_row_as_a_task_s_state() {
         .map(|(f, _)| (*f).to_owned())
         .collect();
     pinned.sort();
-    assert_eq!(found, pinned, "a reader of docs/records/review-ledger.md was added or removed: write what it reads the rows for in LEDGER_READERS - never a task's state (D21 step 3's rule (v))");
+    assert_eq!(found, pinned, "a reader of the review ledger (docs/records/review-ledger/) was added or removed: write what it reads the rows for in LEDGER_READERS - never a task's state (D21 step 3's rule (v))");
 }

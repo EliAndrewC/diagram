@@ -1,6 +1,6 @@
 //! The working tree's ledger after a commit of one cycle's rows, and the commit's refusals.
 
-use super::{attempt, commit, io, tree_after, tries, with_rows, written, At};
+use super::{attempt, commit, commit_each, io, tree_after, tries, with_rows, written, At};
 use crate::reviews::tests::{dir, sh};
 
 fn rows(rs: &[&str]) -> Vec<String> {
@@ -85,10 +85,55 @@ fn a_try_at_a_head_that_moved_commits_nothing() {
     let old = std::fs::read_to_string(d.join("old")).unwrap();
     let at = At {
         ledger: &d.join("ledger.md"),
+        opening: String::new(),
         top: d.to_path_buf(),
         rel: "ledger.md".to_owned(),
         index: d.join(".git/l7r-test.index"),
     };
     let tried = attempt(&at, old.trim(), &rows(&["r"]), "m");
     assert_eq!(tried, Ok(None));
+}
+
+/// 484 T04: each month file's rows committed alone, a month file HEAD lacks committed with its opening, and the tree's other rows
+/// left after it.
+#[test]
+fn each_month_files_rows_are_committed_and_a_new_one_opens_with_its_head() {
+    let d = dir("own-commit-folder");
+    let folder = d.join("docs/records/review-ledger");
+    std::fs::create_dir_all(&folder).unwrap();
+    let (old, new) = (folder.join("2026-11.md"), folder.join("2026-12-2.md"));
+    std::fs::write(&old, "h\n").unwrap();
+    sh(
+        &d,
+        "git init -q && git config user.name t && git config user.email t@t && git add . && git commit -q -m one",
+    );
+    let opening = l7r_shared::ledger::folder::head("2026-12", 2);
+    std::fs::write(&old, "h\nother\nmine\n").unwrap();
+    std::fs::write(&new, format!("{opening}late\n")).unwrap();
+    let written = vec![
+        (old.clone(), "mine".to_owned()),
+        (new.clone(), "late".to_owned()),
+    ];
+    let made = commit_each(&written, "rows").unwrap();
+    assert_eq!(made.split(", ").count(), 2, "{made}");
+    let shown = |rel: &str| {
+        let out = std::process::Command::new("git")
+            .arg("-C")
+            .arg(&d)
+            .args(["show", &format!("HEAD:{rel}")])
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    };
+    assert_eq!(shown("docs/records/review-ledger/2026-11.md"), "h\nmine\n");
+    assert_eq!(
+        shown("docs/records/review-ledger/2026-12-2.md"),
+        format!("{opening}late\n")
+    );
+    assert_eq!(std::fs::read_to_string(&old).unwrap(), "h\nmine\nother\n");
+    assert_eq!(
+        std::fs::read_to_string(&new).unwrap(),
+        format!("{opening}late\n")
+    );
+    assert!(commit_each(&[(d.join("../nowhere/x.md"), "r".to_owned())], "m").is_err());
 }

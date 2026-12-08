@@ -12,7 +12,7 @@ use super::super::super::branches::STAGING;
 use super::super::file_committed;
 use super::{World, STAGED};
 
-const LEDGER: &str = "docs/records/review-ledger.md";
+const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
 
 /// The merge made again as one that lost the clone's side, `staging`'s tree under both parents (as `-s ours` makes it).
 const LOST: &str =

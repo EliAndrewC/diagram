@@ -134,17 +134,23 @@ pub fn append(path: &Path, line: &str) -> Result<(), String> {
         .map_err(fail)
 }
 
+/// Whether `path` names the review ledger: its folder `docs/records/review-ledger` (484 T04), or the one file's old name, which an
+/// append routes into the folder.
+#[must_use]
+pub fn is_ledger(path: &Path) -> bool {
+    let records = py_parent(path);
+    matches!(py_name(path).as_str(), "review-ledger" | "review-ledger.md")
+        && py_name(&records) == "records"
+        && py_name(&py_parent(&records)) == "docs"
+}
+
 /// A review-ledger row judged by the ledger's own lint BEFORE it is appended (feature 383 amendment 2, a defect found on the way: `make
 /// append ... && git commit` in one command had the commit's ledger hook judge the ledger before the row existed, so a row with a wrong
 /// class word was committed and only a tooling test caught it). Any other file: nothing to judge. The row is judged under the measured
 /// table's heading, as `ledger_lint.problems` judged it in memory and the Python's scratch file did since feature 449 T83.
 #[must_use]
 pub fn ledger_row_problems(path: &Path, line: &str) -> Vec<String> {
-    let records = py_parent(path);
-    if py_name(path) != "review-ledger.md"
-        || py_name(&records) != "records"
-        || py_name(&py_parent(&records)) != "docs"
-    {
+    if !is_ledger(path) {
         return Vec::new();
     }
     l7r_shared::ledger::problems(&format!("{MEASURED_HEADING}\n{line}\n"))
@@ -255,12 +261,16 @@ fn append_cli(file: &str, env: &Env) -> Reply {
             2,
         );
     }
-    match append(&path, &line) {
-        Ok(()) => reply(
-            format!("appended to {}\n", path.display()),
-            String::new(),
-            0,
-        ),
+    // the review ledger's row goes to the last file of its month (484 T04, `l7r_shared::ledger::folder`)
+    let written = if is_ledger(&path) {
+        let dir = py_parent(&path).join("review-ledger");
+        l7r_shared::ledger::folder::append(&dir, &line, &l7r_shared::attempts::today())
+            .map_err(|e| format!("{}: {e}", dir.display()))
+    } else {
+        append(&path, &line).map(|()| path.clone())
+    };
+    match written {
+        Ok(to) => reply(format!("appended to {}\n", to.display()), String::new(), 0),
         Err(why) => raised("coord", String::new(), &why),
     }
 }

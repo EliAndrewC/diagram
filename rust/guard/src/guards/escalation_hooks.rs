@@ -514,9 +514,9 @@ fn now_stamp() -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
-/// The clone's review ledger, read as `open(path).read()` reads it; none where it is missing or not UTF-8 (the Python's raise).
+/// The clone's review ledger, its month files joined (484 T04); none where it is missing or not UTF-8 (the Python's raise).
 fn ledger_text(clone: &Path) -> Option<String> {
-    std::fs::read_to_string(clone.join("docs/records/review-ledger.md")).ok()
+    crate::shared::ledger::folder::read(&clone.join(crate::shared::ledger::folder::DIR)).ok()
 }
 
 /// How many measured rows the ledger holds when a review is dispatched; "0" where it cannot be read. The lint is `shared::ledger`, in

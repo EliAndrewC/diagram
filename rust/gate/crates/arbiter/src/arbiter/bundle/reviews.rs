@@ -263,12 +263,14 @@ fn spec_rounds_in(base: &Path, out: &Path, subject: &str) -> Result<Vec<String>,
 
 /// The review ledger's rows of `check` that name `name`.
 fn ledger_rows(root: &Path, check: &str, name: &str) -> Result<Vec<String>, Fail> {
-    let ledger = root.join("docs/records/review-ledger.md");
-    if !ledger.is_file() {
-        return Ok(Vec::new());
-    }
     let mark = format!("| {check} |");
-    Ok(py_lines(&read_text(&ledger)?)
+    // the folder's month files (484 T04), each read as the one file was
+    let mut text = String::new();
+    for f in l7r_shared::ledger::folder::files(&root.join(l7r_shared::ledger::folder::DIR)) {
+        text.push_str(&read_text(&f)?);
+        text.push('\n');
+    }
+    Ok(py_lines(&text)
         .into_iter()
         .filter(|ln| ln.starts_with("| ") && ln.contains(&mark) && ln.contains(name))
         .map(str::to_owned)

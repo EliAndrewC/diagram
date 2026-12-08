@@ -20,8 +20,11 @@ use crate::{git, read_strict, wording};
 static WAITS: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Waits on\*\*:\s*(\d+)"));
 static LANDED: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\blanded\b"));
 
-/// What lands beside every run and moves on its own (append-only rows), so it is never compared with main.
-const RIDERS: [&str; 1] = ["docs/records/review-ledger.md"];
+/// What lands beside every run and moves on its own (append-only rows), so it is never compared with main: the review ledger's
+/// month files (484 T04, `l7r_shared::ledger::folder`).
+fn rider(f: &str) -> bool {
+    l7r_shared::ledger::folder::is_ledger(f)
+}
 
 /// One tick asked about: the repository, the feature's directory, the task and its note; and what the process hands it, read once
 /// where the command starts so the tests hand their own: `PLAN_REVIEW_OK`, and the tree whose tools the closing check runs (the
@@ -374,7 +377,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
     let files = files_of(last)?;
     let off: Vec<&String> = files
         .iter()
-        .filter(|f| !RIDERS.contains(&f.as_str()) && off_main(root, f))
+        .filter(|f| !rider(f) && off_main(root, f))
         .collect();
     let outcome = field(last, "outcome")?;
     if outcome != Some(&Value::from("landed"))

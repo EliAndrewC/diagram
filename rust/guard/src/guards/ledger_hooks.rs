@@ -29,7 +29,10 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-const LEDGER: &str = "docs/records/review-ledger.md";
+/// The review ledger's folder of month files (484 T04, `shared::ledger::folder`); a staged path under it is one of them.
+const LEDGER: &str = crate::shared::ledger::folder::DIR;
+/// A path under the folder, so `docs/records/review-ledger-r0.json` beside it is no match.
+const UNDER: &str = "docs/records/review-ledger/";
 
 /// What one decision reads.
 pub(crate) struct Ctx {
@@ -105,7 +108,11 @@ fn appended(cmd: &str, c: &Ctx) -> Option<String> {
         .collect();
     let value = |k: &str| args.iter().find(|(n, _)| *n == k).map_or("", |(_, v)| *v);
     let line = value("LINE");
-    if line.is_empty() || !value("FILE").trim_end_matches('/').ends_with(LEDGER) {
+    let file = value("FILE").trim_end_matches('/');
+    // the folder, or the one file's old name, which `make append` routes into it (484 T04)
+    if line.is_empty()
+        || !(file.ends_with(LEDGER) || file.ends_with("docs/records/review-ledger.md"))
+    {
         return None;
     }
     let mut row = line.to_owned();
@@ -119,6 +126,26 @@ fn appended(cmd: &str, c: &Ctx) -> Option<String> {
         }
     }
     Some(row)
+}
+
+/// Each measured row short of a cell, named by its month file and line, then the row this command appends (484 T04: a line number of
+/// the joined folder would point at no file). A file that cannot be read is an error, naming no row.
+fn short_rows(folder: &Path, row: Option<&str>) -> std::io::Result<Vec<String>> {
+    // each named by its path from the clone's root, so its reader opens the row without searching
+    let mut out: Vec<String> = crate::shared::ledger::folder::problems(folder)?
+        .into_iter()
+        .map(|p| format!("{LEDGER}/{p}"))
+        .collect();
+    if let Some(r) = row {
+        let text = format!("{}\n{r}\n", crate::shared::ledger::MEASURED_HEADING);
+        out.extend(problems(&text).into_iter().map(|p| {
+            format!(
+                "the row appended: {}",
+                p.split_once(": ").map_or(p.as_str(), |(_, w)| w)
+            )
+        }));
+    }
+    Ok(out)
 }
 
 /// Whether this commit stages the ledger: what is staged, what `-a` takes, what the command's own `git add` names.
@@ -147,10 +174,10 @@ fn stages_ledger(cmd: &str, root: &str, row: bool, c: &Ctx) -> bool {
         staged += &c.git_private(root, &["diff", "--name-only"]);
         if row {
             staged.push(' ');
-            staged += LEDGER;
+            staged += UNDER;
         }
     }
-    staged.contains(LEDGER)
+    staged.contains(UNDER)
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
@@ -219,16 +246,17 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
         place
     };
     let root = c.git(&place, &["rev-parse", "--show-toplevel"]);
-    if root.is_empty() || !Path::new(&root).join(LEDGER).is_file() {
+    if root.is_empty() || !Path::new(&root).join(LEDGER).is_dir() {
         return Vec::new();
     }
     let row = appended(cmd, c);
     let judged = Path::new(&root).join(LEDGER);
-    // the ledger as it will read, judged from a copy removed when this returns (feature 449 T101)
+    // the ledger as it will read, the month files joined with the row after them, judged from a copy removed when this returns
+    // (feature 449 T101)
     let dir = crate::shared::tempdir::TempDir::new("ledger");
     let scratch = dir.join("review-ledger.md");
     let ledger = row.as_ref().map_or(judged.clone(), |r| {
-        let body = std::fs::read_to_string(&judged).unwrap_or_default();
+        let body = crate::shared::ledger::folder::read(&judged).unwrap_or_default();
         let _ = std::fs::write(&scratch, format!("{body}{r}\n"));
         scratch.clone()
     });
@@ -247,7 +275,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     }
     if stages_ledger(cmd, &root, row.is_some(), c) {
         // an unreadable ledger refuses naming no row, as the Python lint's traceback did
-        let found = std::fs::read_to_string(&ledger).map(|t| problems(&t));
+        let found = short_rows(&judged, row.as_deref());
         if !found.as_ref().is_ok_and(Vec::is_empty) {
             log::fire(
                 "ledger",
@@ -265,9 +293,8 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
                 .join("\n");
             out = vec![Answer::Refuse(format!(
                 "\n\u{1b}[1mBLOCKED: the review ledger's measured table has a row short of a cell.\u{1b}[0m\n{bad}\n\n\
-Each row names its CHECK, its finding's CLASS (geometric | judgment | paperwork | nothing), whether the author had\n\
-missed it, and the run's WALL and TOKENS copied from:\n\n    make review-cost AGENT=<the agent id>\n\n\
-(feature 294: the ledger measures every check by itself, so \"is it pulling its weight\" is a total, not an impression.)\n\
+Each row needs CHECK, CLASS (geometric | judgment | paperwork | nothing), whether the author missed it, and WALL\n\
+and TOKENS from:\n\n    make review-cost AGENT=<the agent id>\n\n\
 A row that genuinely cannot carry a cell: LEDGER_LINT_OK=\"<reason>\" in the command.\n"
             ))];
         }

@@ -10,10 +10,10 @@ use super::super::super::unfinished::tests::repo;
 use super::super::ledger::tests::{BASE, OURS, RESOLVED, THEIRS};
 use super::{carried, cli, commit, git};
 
-const LEDGER: &str = "docs/records/review-ledger.md";
+const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
 const WORDS: &str = "docs/records/claims-section-words.jsonl";
 const ATTRIBUTES: &str =
-    "docs/records/review-ledger.md merge=union\ndocs/records/claims-section-words.jsonl merge=union\n";
+    "docs/records/review-ledger/*.md merge=union\ndocs/records/claims-section-words.jsonl merge=union\n";
 
 /// A clone holding `path` as `base` under the union driver, a builder's commit of it as `theirs` with a source file, then the
 /// clone's own commit of it as `ours`.
@@ -50,7 +50,7 @@ fn the_real_pairs_carry_keeps_each_row_main_held_once() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
-        "; resolved docs/records/review-ledger.md (each row kept once)",
+        "; resolved docs/records/review-ledger/2026-11.md (each row kept once)",
     );
     let got = text(&root, LEDGER);
     assert_eq!(got.lines().count(), 37);
@@ -70,12 +70,12 @@ fn a_hand_ins_apply_keeps_each_row_once_too() {
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(
         &said.stdout,
-        "; resolved docs/records/review-ledger.md (each row kept once)",
+        "; resolved docs/records/review-ledger/2026-11.md (each row kept once)",
     );
     assert_eq!(text(&root, LEDGER), RESOLVED);
     assert_eq!(
         git(&root, &["status", "--porcelain"]),
-        "M  docs/records/review-ledger.md\nA  rust/held.rs"
+        "M  docs/records/review-ledger/2026-11.md\nA  rust/held.rs"
     );
 }
 
@@ -92,7 +92,7 @@ fn a_ledger_the_rule_does_not_fit_is_gits_union_as_before() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
-        "; resolved docs/records/review-ledger.md (git's union)",
+        "; resolved docs/records/review-ledger/2026-11.md (git's union)",
     );
     assert_eq!(text(&root, LEDGER), "its words\n| a |\n| w |\n| z |\n");
 }

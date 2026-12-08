@@ -249,7 +249,7 @@ fn a_row_naming_no_file_or_not_parsing_is_refused() {
     assert!(
         refused
             .stderr
-            .contains("dev/md-rolling.jsonl line 1 is not a row"),
+            .contains("docs/settings/md-rolling.jsonl line 1 is not a row"),
         "{}",
         refused.stderr
     );

@@ -307,12 +307,14 @@ fn committed(
             "-z",
             "--",
             "specs",
+            l7r_shared::ledger::folder::DIR,
         ],
     )?
     .1;
+    // and a review ledger month file a write started (484 T04)
     mine.extend(
         new.split('\0')
-            .filter(|p| report_path(p))
+            .filter(|p| report_path(p) || l7r_shared::ledger::folder::is_ledger(p))
             .map(str::to_owned),
     );
     mine.sort();
