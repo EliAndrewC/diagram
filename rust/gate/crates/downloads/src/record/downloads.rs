@@ -4,7 +4,7 @@
 //! GM's working file *"should be an actual copy and not the canonical source"*. Per entry, *"a space that is already set aside, where I can either check a box
 //! (i.e. turning `[ ]` into `[x]`)"*; the GM marks the copy, says "ingest", and the marks are recorded here; the GM says "sync", and the copy is replaced from here.
 //!
-//! The canonical list is `research/to-download.md`; what was last imported, synced and ingested is `research/to-download.state.json`; the GM's copy is
+//! The canonical list is the folder `research/to-download/` (`parts.rs`); what was last imported, synced and ingested is `research/to-download.state.json`; the GM's copy is
 //! `/host-l7r-repo/academic-sources/TO-DOWNLOAD.md`, written by `sync` alone (`download-copy-hooks` refuses a session's own write to it). Ingest ends by running the
 //! archive's inbox, in process since feature 449 T147 (where it ran `archive_ops.py inbox` by path); nothing here runs Python.
 
