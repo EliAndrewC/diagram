@@ -182,14 +182,15 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
 
 /// RED FIRST (477 T172): `LANDING=` run in the coordinator's tree, whose HEAD is a file-staged commit made beside staging, recorded that
 /// HEAD (c8f87f3c15), which no tier holds - so the lane's first pass never carried the entry and refused 484 T11's tick
-/// (`ask:t11-held-by-open-fix`, lane-313 and lane-314 landed nothing). The entry names the fix's own commit - the newest one at HEAD
-/// that touched its files or test - which the tiers carry by author time and subject.
+/// (`ask:t11-held-by-open-fix`, lane-313 and lane-314 landed nothing). Where staging holds the fix's own commit (the newest one at
+/// HEAD that touched its files or test) the entry names it.
 #[test]
 fn landing_names_the_fixs_own_commit_not_a_later_head() {
     let root = fixture("landing-own-commit");
     committed(&root, FIX);
     committed(&root, TEST);
     let fix = l7r_gate_core::ci::fixtures::git(&root, &["rev-parse", "HEAD"]);
+    l7r_gate_core::ci::fixtures::git(&root, &["branch", "staging", &fix]);
     // a later commit beside the fix (the coordinator's file-staged commit), touching none of its files
     std::fs::write(root.join("specs/999-x/notes.md"), "filed\n").unwrap();
     committed(&root, "specs/999-x/notes.md");
@@ -198,4 +199,85 @@ fn landing_names_the_fixs_own_commit_not_a_later_head() {
     let r = done(&root, &["--landing", "T01", "--files", FIX]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(pending(&root)[0]["commit"], fix.trim());
+}
+
+/// REVIEW f381 (477 T172): in the coordinator's shape the fix's own commit is the clone's, which `make file-staged` copies onto
+/// staging under a new subject and author time, so no tier holds it by `builder_done::holds` (d3b7946635, filed as f84f1fc690). The
+/// entry names the filed copy, and a staging tree carries it.
+#[test]
+fn landing_in_the_coordinators_tree_names_the_copy_staging_holds() {
+    let root = fixture("landing-filed");
+    let git = |args: &[&str]| l7r_gate_core::ci::fixtures::git(&root, args);
+    let commit = |args: &[&str]| {
+        let mut all = vec!["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q"];
+        all.extend_from_slice(args);
+        git(&all);
+    };
+    git(&["add", "specs/999-x/spec.md"]);
+    commit(&["-m", "base"]);
+    let base = git(&["rev-parse", "HEAD"]);
+    git(&["branch", "staging"]);
+    // the coordinator commits the fix in the clone
+    git(&["add", FIX, TEST]);
+    commit(&["--date=2026-01-01T00:00:00Z", "-m", "the fix"]);
+    let own = git(&["rev-parse", "HEAD"]);
+    // make file-staged: an earlier filing (of the base) and the fix's, each a new commit on staging, then the clone's merge beside it
+    let file = |x: &str, tree: &str| {
+        let on = git(&["rev-parse", "refs/heads/staging"]);
+        let subject = format!(
+            "file-staged: the clone's {} filed onto staging {}, 1 feature directory held back",
+            &x[..10],
+            &on[..10]
+        );
+        let tree = format!("{tree}^{{tree}}");
+        let copy = git(&[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit-tree",
+            &tree,
+            "-p",
+            &on,
+            "-m",
+            &subject,
+        ]);
+        git(&["update-ref", "refs/heads/staging", &copy]);
+        copy
+    };
+    file(&base, &base);
+    let filed = file(&own, &own);
+    let beside = format!(
+        "file-staged: the clone's {} beside staging {}",
+        &own[..10],
+        &filed[..10]
+    );
+    git(&[
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "merge",
+        "-q",
+        "--no-edit",
+        "-m",
+        &beside,
+        "staging",
+    ]);
+    let r = done(&root, &["--landing", "T01", "--files", FIX]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(pending(&root)[0]["commit"], filed);
+    // a staging tree carries the entry by the landing's one rule; the clone's own commit it never held
+    let d = l7r_shared::tempdir::TempDir::new("gate-arbiter-staging-tree");
+    let tree = std::fs::canonicalize(&d).unwrap().join("t");
+    git(&[
+        "worktree",
+        "add",
+        "-q",
+        "--detach",
+        &tree.to_string_lossy(),
+        "staging",
+    ]);
+    assert!(l7r_gate_task::builder_done::holds(&tree, &filed));
+    assert!(!l7r_gate_task::builder_done::holds(&tree, &own));
 }

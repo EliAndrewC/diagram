@@ -16,11 +16,5 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 
 ## Tasks
 
-- [ ] T01 (fix) both layouts: check-process-idents, the process-claims fingerprint, the triage and judging bundles and the process-drift and claims-triage contracts read the old and the new ident layout and refuse a mix (plan D2-D4)
-      research: rendering
-- [ ] T02 (fix) the summary: ident.json's optional summary, check-process-idents holding every citation and a new-layout card to it, and make process-cite IDENT= rewriting an ident's citations (plan D5, D6)
-      research: rendering
 - [ ] T03 (fix) the pilot: COORDINATOR_ONLY_ORCHESTRATES restyled to the new layout, its summary written and its citation rewritten, pilot.md listing where each block and outside item went (plan D7)
-      research: rendering
-- [ ] T04 (fix) 482's proposal for docs/process/coverage-sources.md's format written in 483's folder, not built (plan D8)
       research: rendering
