@@ -28,3 +28,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T166 the lane files a repair for a round-arbiter ruling whose route the coordinator already carried out: ask:lane-484-T09's continue was filed as repair r359 (484 T09) after 477 T165 (1d5aef458b) had re-applied 633f54c48c under 477 as ruled, and make repair-moot refuses to close it (a ruling asking work of the change) - let repair-moot close a ruling's repair whose route a named hand-in carried out, or have the lane look for that hand-in before filing
       research: rendering
+- [ ] T167 a builder handed out at develop for a task that waits on another task's hand-in still only on staging starts without it: 484 T11 (after T10, 6b5c607486 on staging alone) was handed out at develop, and its builder laid staging into the tree by hand, resolving 36 hand-in conflicts - start such a handout at staging, or refuse it until the predecessor is promoted, naming BLOCKS=
+      research: rendering
