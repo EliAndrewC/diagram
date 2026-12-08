@@ -1,6 +1,7 @@
 //! THE ADVERSARIAL COVERAGE CHECK (479 T04; spec FR-005, SC-003; plan D3, D7): an agent, `coverage-check`, reads each `COVERED`
 //! item of the process reviewer's ledger (`docs/process/coverage.jsonl`) - the item's ORIGINAL WORDS (D3: a passage's block and the
-//! session's text with it, not the block alone) beside every file of each ident directory its `by` names (`docs/process/<IDENT>/`) -
+//! session's text with it, not the block alone) beside every file of each ident directory its `by` names (`docs/process/<IDENT>/`, its `measurements/` units named, not
+//! bundled: [`MEASUREMENTS`], 484 T18) -
 //! and rules it `CAPTURED`, `PARTIAL` or `MISSED`; a `PARTIAL` says whether the passage holds DISTINCT concerns, quoting each (the
 //! ground D3's split records), or is ONE concern partly spoken to.
 //!
@@ -150,8 +151,13 @@ pub fn words_of(root: &Path, notes: &str, row: &Row) -> Words {
     words::of_source(root, row)
 }
 
-/// Every file under `dir`, sorted, as `(path from the root, text)`.
-fn files(root: &Path, dir: &Path, out: &mut Vec<(String, String)>) {
+/// An ident directory's measurement units (484 T10 moved them in): `<ident>/measurements/<date>/<unit>/`, named in a bundle but
+/// not bundled whole (484 T18: BUILDER_CONTEXT_CAP's two units were 274,776 bytes of one bundle). WHY: the decision and its
+/// `measurements.jsonl` already say what each unit shows, which is what an item is ruled against.
+pub const MEASUREMENTS: &str = "measurements";
+
+/// Every file under `dir`, sorted; none where it cannot be read.
+fn paths(dir: &Path, out: &mut Vec<PathBuf>) {
     let mut entries: Vec<PathBuf> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()
@@ -161,15 +167,53 @@ fn files(root: &Path, dir: &Path, out: &mut Vec<(String, String)>) {
     entries.sort();
     for p in entries {
         if p.is_dir() {
-            files(root, &p, out);
+            paths(&p, out);
         } else {
-            let rel = p.strip_prefix(root).unwrap_or(&p).display().to_string();
-            out.push((
-                rel,
-                String::from_utf8_lossy(&std::fs::read(&p).unwrap_or_default()).into_owned(),
-            ));
+            out.push(p);
         }
     }
+}
+
+/// An ident directory's files, sorted, as `(path from the root, text)`, but those of its `measurements/` units, and the line
+/// naming those units when it holds any.
+fn ident_files(root: &Path, dir: &Path) -> (Vec<(String, String)>, Option<String>) {
+    let mut all = Vec::new();
+    paths(dir, &mut all);
+    let measured = dir.join(MEASUREMENTS);
+    let (held, kept): (Vec<PathBuf>, Vec<PathBuf>) =
+        all.into_iter().partition(|p| p.starts_with(&measured));
+    let found = kept
+        .into_iter()
+        .map(|p| {
+            let text = String::from_utf8_lossy(&std::fs::read(&p).unwrap_or_default()).into_owned();
+            (
+                p.strip_prefix(root).unwrap_or(&p).display().to_string(),
+                text,
+            )
+        })
+        .collect();
+    let units: BTreeSet<String> = held
+        .iter()
+        .filter_map(|p| p.strip_prefix(&measured).ok())
+        .map(|rest| {
+            let parts: Vec<String> = rest
+                .components()
+                .take(2)
+                .map(|c| c.as_os_str().to_string_lossy().into_owned())
+                .collect();
+            parts.join("/")
+        })
+        .collect();
+    let rel = measured.strip_prefix(root).unwrap_or(&measured).display();
+    let line = (!held.is_empty()).then(|| {
+        format!(
+            "MEASUREMENTS NOT BUNDLED: {rel}/ holds {} file(s) in {} unit(s) ({}); the decision and its measurements.jsonl say what they show - read a unit only if an item turns on its raw figures.\n",
+            held.len(),
+            units.len(),
+            units.into_iter().collect::<Vec<_>>().join(", ")
+        )
+    });
+    (found, line)
 }
 
 /// A fence longer than any run of backticks in `text`, so the text is shown whole.
@@ -224,9 +268,10 @@ pub fn bundle_text(
     for ident in idents {
         let dir = root.join(IDENTS).join(ident);
         let _ = write!(md, "\n## {ident} ({IDENTS}/{ident}/)\n\n");
-        let mut found = Vec::new();
-        files(root, &dir, &mut found);
-        if found.is_empty() {
+        let (found, measured) = ident_files(root, &dir);
+        if let Some(line) = measured {
+            md.push_str(&line);
+        } else if found.is_empty() {
             let _ = writeln!(
                 md,
                 "NO FILES: {IDENTS}/{ident}/ holds nothing - no decision of it to read."

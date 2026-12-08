@@ -32,6 +32,16 @@ fn world(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
         "docs/process/MEASURED_MAX_BUILDERS/data/run.json",
         "{\"n\": 4}\n",
     );
+    put(
+        &d,
+        "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-25/unit/results.md",
+        "A measured unit's long figures.\n",
+    );
+    put(
+        &d,
+        "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-01/other/run.log",
+        "Another unit.\n",
+    );
     d
 }
 
@@ -218,6 +228,10 @@ fn two_covered_items_and_a_stand_in_ident_bundle_together() {
     // each ident's files once, a missing directory said
     assert_eq!(md.matches("The builder count is measured.").count(), 1);
     assert!(md.contains("### docs/process/MEASURED_MAX_BUILDERS/data/run.json"));
+    // the ident's measurement units (484 T10) are named, not bundled whole (484 T18)
+    assert!(!md.contains("A measured unit's long figures."));
+    assert!(!md.contains("### docs/process/MEASURED_MAX_BUILDERS/measurements/"));
+    assert!(md.contains("MEASUREMENTS NOT BUNDLED: docs/process/MEASURED_MAX_BUILDERS/measurements/ holds 2 file(s) in 2 unit(s) (2026-11-25/unit, 2026-12-01/other); the decision and its measurements.jsonl say what they show - read a unit only if an item turns on its raw figures.\n"));
     assert!(md.contains("NO FILES: docs/process/TOKEN_COST_FIRST/ holds nothing"));
     let data: Value =
         serde_json::from_str(&std::fs::read_to_string(out.join("bundle-01.json")).unwrap())
