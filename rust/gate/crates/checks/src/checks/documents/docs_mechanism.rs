@@ -8,12 +8,12 @@
 //! deliberate ordering - the floor runs LAST, so a run's own failures are reported before the coverage table - would be destroyed. Twelve
 //! rounds of prose review did not end the class; the check does, because it asks the CONFIG rather than the prose.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_shared::py_text::strip;
 use l7r_shared::speckit::splitlines;
 
-use super::{files_under, re, read, rel, root};
+use super::{files_in, files_under, re, read, rel, root};
 
 /// The files a session reads before it acts. A doc not listed here is free to be a historical record; these are the ones that instruct.
 const OPERATIVE: [&str; 9] = [
@@ -36,6 +36,23 @@ fn missing(root: &Path) -> Vec<String> {
         .filter(|p| !root.join(p).is_file())
         .map(|p| format!("OPERATIVE names {p}, which does not exist - re-point the list in rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs"))
         .collect()
+}
+
+/// Each OPERATIVE document that exists, followed by the `.md` parts a split left beside it under `<stem>/` (484 T35: a document over
+/// the 20,000-byte bar keeps its path as a head naming its parts, so its text is read there, and a check reading the head alone would
+/// pass a sentence moved into a part unseen).
+fn operative(root: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    for p in OPERATIVE
+        .iter()
+        .map(|p| root.join(p))
+        .filter(|p| p.is_file())
+    {
+        let parts = files_in(&p.with_extension(""), ".md");
+        out.push(p);
+        out.extend(parts);
+    }
+    out
 }
 
 /// Whether `pyproject.toml` sets `fail_under` in `tool.coverage.report`, by its table header and dotted keys, or an inline table. A
@@ -93,11 +110,7 @@ fn prescribed(root: &Path) -> Vec<String> {
     );
     let excused = re(r"\bnot\b|never|omits|deliberately|used to|no longer|would break|forbid");
     let mut bad = Vec::new();
-    for p in OPERATIVE
-        .iter()
-        .map(|p| root.join(p))
-        .filter(|p| p.is_file())
-    {
+    for p in operative(root) {
         let text = read(&p);
         let lines = splitlines(&text);
         for (at, line) in lines.iter().enumerate() {
@@ -143,11 +156,7 @@ fn deferred(root: &Path) -> Vec<String> {
     let record =
         re(r"(?i)retired|had been|used to|was DEFERRED|is what that feature closed|printed");
     let mut bad = Vec::new();
-    for p in OPERATIVE
-        .iter()
-        .map(|p| root.join(p))
-        .filter(|p| p.is_file())
-    {
+    for p in operative(root) {
         let text = read(&p);
         for (at, line) in splitlines(&text).iter().enumerate() {
             if says.is_match(line).unwrap_or(false) && !record.is_match(line).unwrap_or(false) {
@@ -194,6 +203,29 @@ fn the_config_scan_reads_each_form_of_the_key() {
     assert!(!sets_fail_under(
         "[tool.coverage]\nreport = { show_missing = true }\n"
     ));
+}
+
+#[test]
+fn a_split_operative_documents_parts_are_read_and_a_non_md_file_beside_them_is_not() {
+    let dir = crate::checks::scratch("docs-mechanism-parts");
+    crate::checks::tests::put(&dir, "docs/process/efficiency-tooling.md", "# Head\n");
+    crate::checks::tests::put(
+        &dir,
+        "docs/process/efficiency-tooling/part-1.md",
+        "Put `fail_under = 100` in the config.\n",
+    );
+    crate::checks::tests::put(
+        &dir,
+        "docs/process/efficiency-tooling/part-2.md",
+        "The floors are deferred to the full run.\n",
+    );
+    crate::checks::tests::put(
+        &dir,
+        "docs/process/efficiency-tooling/notes.txt",
+        "The floors are deferred to the full run.\n",
+    );
+    assert_eq!(prescribed(&dir), ["docs/process/efficiency-tooling/part-1.md:1: Put `fail_under = 100` in the config. - this PRESCRIBES a coverage config key that is not set; the floor is `coverage report --fail-under=100` in the Makefile: describe that"]);
+    assert_eq!(deferred(&dir), ["docs/process/efficiency-tooling/part-2.md:1: The floors are deferred to the full run. - this describes the retired deferral as current; a plain `make done` enforces the floors"]);
 }
 
 #[test]
