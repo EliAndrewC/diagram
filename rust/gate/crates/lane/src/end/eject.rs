@@ -156,11 +156,15 @@ fn asked(
     })
 }
 
-/// Whether the ruling's `what` asks task `task` of feature `feature` ejected (477 T156): some clause of it (split at `.`, `,`, `;` or
-/// `:` before a space, and at `and`, `but` or `then`) names `<feature> <task>` whole, after an eject word (`eject`, `ejects`, ...) not
-/// negated (`not`, `never`, `no`, `don't`), case aside. WHY: lane-292's real ruling names all three of its changes in `asked` and
-/// says "Re-run batch lane-292 with 477 T141 and 454 T15 only" and "Do not eject T15" in `what`, so a bare task id matched anywhere
-/// in the row let every change of the batch through, and a T17 of any feature with them.
+/// Whether the ruling's `what` asks task `task` of feature `feature` ejected (477 T156, T158): some clause of it (split at `.`, `,`,
+/// `;` or `:` before a space, and at `and`, `but` or `then`) names `<feature> <task>` whole, after an eject word (`eject`, `ejects`,
+/// ...), with no negating word ([`NEGATING`]) anywhere in the clause before the task but the eject word itself, case aside. WHY:
+/// lane-292's real ruling names all three of its changes in `asked` and says "Re-run batch lane-292 with 477 T141 and 454 T15 only"
+/// and "Do not eject T15" in `what`, so a bare task id matched anywhere in the row let every change of the batch through, and a T17
+/// of any feature with them; and a negation read only from the word just before the eject word let "Re-run without ejecting 454
+/// T15", "Rather than ejecting 454 T15", "no need to eject 454 T15" and "Eject neither 454 T15 nor 477 T141" eject what they keep
+/// (477 T158). A command - the eject word opening its clause, after an item marker like "(1)" or nothing - has no word before it to
+/// negate, so it ejects unless a negating word stands between it and the task ("Eject neither 454 T15 nor ...").
 fn ejects(what: &str, feature: &str, task: &str) -> bool {
     let id = format!("{feature} {task}").to_lowercase();
     let what = what.to_lowercase();
@@ -179,13 +183,31 @@ fn ejects(what: &str, feature: &str, task: &str) -> bool {
     clauses.push(clause);
     clauses.iter().any(|words| {
         words.iter().enumerate().any(|(i, w)| {
-            let negated = i > 0 && matches!(words[i - 1], "not" | "never" | "no" | "don't");
-            w.trim_start_matches(|c: char| !c.is_alphanumeric())
-                .starts_with("eject")
-                && !negated
-                && names_batch(&words[i + 1..].join(" "), &id)
+            if !bare(w).starts_with("eject") {
+                return false;
+            }
+            let Some(k) =
+                (i + 1..words.len()).find(|&k| names_batch(&words[i + 1..=k].join(" "), &id))
+            else {
+                return false;
+            };
+            !words[..k]
+                .iter()
+                .enumerate()
+                .any(|(j, x)| j != i && NEGATING.contains(&bare(x)))
         })
     })
+}
+
+/// The words that negate an eject word anywhere before its task in one clause (477 T158).
+const NEGATING: [&str; 11] = [
+    "not", "never", "no", "don't", "without", "rather", "instead", "neither", "nor", "need",
+    "nothing",
+];
+
+/// `word` without the punctuation around it, its apostrophe kept.
+fn bare(word: &str) -> &str {
+    word.trim_matches(|c: char| !c.is_alphanumeric() && c != '\'')
 }
 
 #[cfg(test)]
