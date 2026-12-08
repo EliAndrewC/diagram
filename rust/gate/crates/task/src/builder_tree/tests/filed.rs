@@ -439,6 +439,70 @@ fn at_staged_a_commit_to_a_moved_name_staging_moved_back_refuses_no_handout() {
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
+/// The world of a split (ask:handouts-blocked-split-ledger): staging took the clone's `row 2` by content, moved `dev/ledger.md` to
+/// `docs/ledger.md`, then deleted it and split its lines into a folder of month files (484 T04, 5d9037d897). The clone holds the
+/// held draft and its own commit adding `added` under the old name.
+fn split_world(
+    name: &str,
+    added: &str,
+) -> (
+    l7r_shared::tempdir::TempDir,
+    crate::builder_tree::Env,
+    std::path::PathBuf,
+) {
+    let (dir, root) = layout_world(name);
+    let mut e = crate::builder_tree::Env {
+        origin: true,
+        staged: true,
+        ..at_develop(&dir, 0)
+    };
+    let holding = dir.join("land-doors-holding");
+    l7r_gate_core::write_executable(
+        &holding,
+        &format!(
+            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            e.land[0]
+        ),
+    );
+    e.land[0] = holding.to_string_lossy().into_owned();
+    commit(&root, "dev/ledger.md", "row 1\n");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
+        git(&root, &["update-ref", r, &base]);
+    }
+    commit(&root, "dev/ledger.md", "row 1\nrow 2\nrow 0\n");
+    git(&root, &["mv", "dev/ledger.md", "docs/ledger.md"]);
+    git(&root, &["commit", "-q", "-m", "move the ledger"]);
+    git(&root, &["rm", "-q", "docs/ledger.md"]);
+    commit(&root, "docs/ledger/2026-11.md", "row 1\n");
+    commit(&root, "docs/ledger/2026-12.md", "row 2\nrow 0\n");
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    git(&root, &["reset", "-q", "--hard", &base]);
+    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(&root, "dev/ledger.md", &format!("row 1\n{added}"));
+    (dir, e, root)
+}
+
+/// RED FIRST (the round arbiter, ask:handouts-blocked-split-ledger): every handout was refused for 5 clone commits each adding a row
+/// to dev/review-ledger.md, every row a whole line of staging's tip, after 484 T04 deleted docs/records/review-ledger.md and split
+/// it into month files - no rename record names where the rows went. Where the rename chain ends at a path staging does not hold,
+/// the change is held when every non-blank line it adds is a whole line of some file of staging's tip.
+#[test]
+fn at_staged_a_commit_to_a_file_staging_split_refuses_no_handout() {
+    let (_dir, e, root) = split_world("pool-held-split", "row 2\n");
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+}
+
+/// ask:handouts-blocked-split-ledger, the other side: one added line staging's tip holds nowhere - the commit is not filed, and the
+/// handout is still refused.
+#[test]
+fn at_staged_a_split_file_missing_an_added_line_still_refuses() {
+    let (_dir, e, root) = split_world("pool-held-split-missing", "row 2\nrow 9\n");
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_ne!(said.code, 0, "{}", said.stdout);
+}
+
 /// 468 T43, RED FIRST: at `hand-in-base` `staged` with `start-base` `origin` - reachable: `make tiers` refuses only `develop` with
 /// `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make tiers-origin` passes through it - every commit
 /// `staging..HEAD` counted, so a spec draft 468 T13 holds back (which `make file-staged` cannot file) refused every handout until

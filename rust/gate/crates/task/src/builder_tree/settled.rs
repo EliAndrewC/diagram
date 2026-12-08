@@ -337,11 +337,30 @@ fn holds_lines(p: &Pool, sha: &str, path: &str) -> bool {
     let (shown, copy) = git(&p.clone, &["show", &format!("refs/heads/staging:{now}")]);
     let copy = String::from_utf8_lossy(&copy).into_owned();
     let on_staging: std::collections::HashSet<&str> = copy.lines().collect();
-    diffed == Some(0)
-        && shown == Some(0)
-        && removed.is_empty()
-        && !added.is_empty()
-        && added.iter().all(|l| on_staging.contains(l))
+    let held = |l: &&str| {
+        if shown == Some(0) {
+            on_staging.contains(*l)
+        } else {
+            l.trim().is_empty() || anywhere(p, l)
+        }
+    };
+    diffed == Some(0) && removed.is_empty() && !added.is_empty() && added.iter().all(held)
+}
+
+/// Whether `line` is a whole line of some file of `refs/heads/staging`'s tip (the round arbiter, ask:handouts-blocked-split-ledger:
+/// 484 T04 deleted docs/records/review-ledger.md and split its rows into month files, so a path whose rename chain ends where
+/// staging holds nothing is asked whether its lines reached staging at all, not where they sit). `git grep` has no `-x`: its
+/// `-F` hits, printed bare by `-h`, are compared whole.
+/// PROCESS: GUESS - any file of the tip counts, not only the path's successors.
+fn anywhere(p: &Pool, line: &str) -> bool {
+    let (found, hits) = git(
+        &p.clone,
+        &["grep", "-h", "-F", "-e", line, "refs/heads/staging"],
+    );
+    found == Some(0)
+        && String::from_utf8_lossy(&hits)
+            .lines()
+            .any(|hit| hit == line)
 }
 
 /// The name `path` has on `refs/heads/staging` now: itself where staging holds it, else the newest name staging's rename records
