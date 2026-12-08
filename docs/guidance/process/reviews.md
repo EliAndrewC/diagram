@@ -2,7 +2,7 @@
 
 **Load this file when:** You are about to launch a review check - `glyph-check`, `settlement-review`, `fix-check`, `building-review`, `size-audit` - or a feature asks which one is owed.
 
-The repository's review process; the short always-on version is in the root [`CLAUDE.md`](../../CLAUDE.md).
+The repository's review process; the short always-on version is in the root [`CLAUDE.md`](../../../CLAUDE.md).
 
 ## WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)
 
@@ -18,7 +18,7 @@ category of thing"*. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/revi
 | `fix-check` | a feature closing a defect the GM reported by eye (declared: `gm-fix: <map> - <the complaint>`) | the GM's complaint, at fit zoom first |
 | `building-review` | a sheet new to the pool (detected); a layout revised or a new program (declared: `layout-revised:`, `new-program:`) | the sheet's layout, program and coherence |
 | `message-check` | a guard message whose wording is new or changed - a refusal, block or notice a guard suite renders whose content key `docs/records/guard-messages.tsv` holds no verdict for, which `make hooks-test` fails on (`make guard-messages` names them) - feature 451 T170; Sonnet, one dispatch over the bundle's every unit | the message as rendered, its length against its kind's budget and the recorded wordings it may have replaced (`make guard-messages BUNDLE=1`): FIDELITY (the fix command and escape in full, a list's count, first row and the command for the rest) and BREVITY; the verdict recorded by key (`make guard-messages KEY= VERDICT= BY=`) |
-| `work-budget` | MODE BUDGET at a stage's first budget (`make budget-set` refuses without its SOUND); MODE AUDIT at a feature-444 phase's landing (its checklist's box 7) - feature 443 | the derivation, blind to today's code and counts; then the landed code against its counters (`make work-budget-bundle`, `docs/process/work-budget-rubric.md`) |
+| `work-budget` | MODE BUDGET at a stage's first budget (`make budget-set` refuses without its SOUND); MODE AUDIT at a feature-444 phase's landing (its checklist's box 7) - feature 443 | the derivation, blind to today's code and counts; then the landed code against its counters (`make work-budget-bundle`, `docs/guidance/process/work-budget-rubric.md`) |
 | `size-audit` | a sized kind new to a sheet (detected); a new program (declared) | that kind's real size, then a band the registry holds |
 
 **A hand-drawn map awaiting conversion owes nothing.** The GM, 2026-10-01: *"All hand-drawn maps should be excempted from
@@ -119,7 +119,7 @@ be more productive than having a built in independent reviewer, which runs multi
   `Workflow({name: "check-wave", args: {agentType: "quote-check", units: [{label: "0105", prompt: "Read <bundle>/MANIFEST.md
   ..."}, ...]}})` - each unit comes back as `{label, verdict, text}`; record it from `text` as from a hand launch's reply.
   Two or three stay plain Agent calls in one message.
-- **Every FINDING is a row in [`docs/records/review-ledger.md`](../records/review-ledger.md), written by the SESSION, never by the reviewer**
+- **Every FINDING is a row in [`docs/records/review-ledger.md`](../../records/review-ledger.md), written by the SESSION, never by the reviewer**
   (the GM: you may disagree with the reviewer, and the log must say both what was found and whether it was acted on - fixed /
   recorded-only / declined with why / MISSED-BY-REVIEWER), in the same commit that acts on the review.
 

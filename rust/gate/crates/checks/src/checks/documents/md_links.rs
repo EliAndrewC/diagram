@@ -1,7 +1,7 @@
 //! Each relative link of a `.md` file under `docs/` or `pool/` resolves from the file's own directory (feature 484 T24, widening 481
-//! T11's check of `docs/process/guards/`, plan D24, to every guidance page and pool note).
+//! T11's check of `docs/guidance/process/guards/`, plan D24, to every guidance page and pool note).
 //!
-//! 481 T01 split `docs/guards.md` into `docs/process/guards/NN-*.md` with its lines unchanged, so each of its 89 relative links,
+//! 481 T01 split `docs/guards.md` into `docs/guidance/process/guards/NN-*.md` with its lines unchanged, so each of its 89 relative links,
 //! written for `docs/`, resolved one level off; 481 T11 checked that directory alone. 484 T13's move of the guidance pages into
 //! `docs/guidance/` then found six more dead links outside it (2026-12-08, this check's first run: two in `docs/guidance/maps/buildings.md`
 //! to the deleted Python `compound_kinds/`, two `history.md` links one `../` short, two pool notes to the deleted `pack_audit/`). A
@@ -52,14 +52,14 @@ fn every_relative_md_link_under_docs_and_pool_resolves() {
 #[test]
 fn a_link_one_level_off_or_to_a_deleted_file_is_caught() {
     let dir = crate::checks::scratch("md-links");
-    crate::checks::tests::put(&dir, "docs/process/worktrees.md", "");
+    crate::checks::tests::put(&dir, "docs/guidance/process/worktrees.md", "");
     crate::checks::tests::put(&dir, "tests/hooks/test-x.sh", "");
     std::fs::create_dir_all(dir.join("rust/guard")).unwrap();
     crate::checks::tests::put(
         &dir,
-        "docs/process/guards/01-guard-table.md",
+        "docs/guidance/process/guards/01-guard-table.md",
         "| a | [w](worktrees.md#top) [r](../rust/guard/) [u](https://x.org/) [h](#here) [abs](/etc) []() |\n\
-         | b | [w](../worktrees.md) [r](../../../rust/guard/) [f](../worktrees.md#top) |\n",
+         | b | [w](../worktrees.md) [r](../../../../rust/guard/) [f](../worktrees.md#top) |\n",
     );
     crate::checks::tests::put(
         &dir,
@@ -76,9 +76,9 @@ fn a_link_one_level_off_or_to_a_deleted_file_is_caught() {
     assert_eq!(
         dead(&dir),
         [
+            format!("docs/guidance/process/guards/01-guard-table.md:1: worktrees.md#top {fix}"),
+            format!("docs/guidance/process/guards/01-guard-table.md:1: ../rust/guard/ {fix}"),
             format!("docs/process/X/history.md:1: ../../tests/hooks/test-x.sh {fix}"),
-            format!("docs/process/guards/01-guard-table.md:1: worktrees.md#top {fix}"),
-            format!("docs/process/guards/01-guard-table.md:1: ../rust/guard/ {fix}"),
             format!("pool/m/m.notes.md:1: ../../l7r/diagram/tools/pack_audit/CLAUDE.md {fix}"),
         ]
     );

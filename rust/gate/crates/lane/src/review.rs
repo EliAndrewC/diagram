@@ -39,7 +39,7 @@
 //!   0 only on green - what the batch asks before it moves `main` ("`main` moves only on a green batch, the review included").
 //!
 //! WHY a bundle and a recorded reply, not an agent the binary runs: the gate starts no agent (a review is the session's dispatch,
-//! `docs/process/reviews.md`), and a recorded, parsed reply is what keeps every finding classified ("never a bare count").
+//! `docs/guidance/process/reviews.md`), and a recorded, parsed reply is what keeps every finding classified ("never a bare count").
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;

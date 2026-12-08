@@ -4,11 +4,11 @@ Append-only: one dated entry a change.
 
 ## 2026-12-07
 
-Made by feature 481 T14 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/process/guards/08-guard-table.md` at adfdd4f185, its relative links rewritten for this directory: the row opening "**A CLONE ON A REWRITTEN HISTORY IS REFUSED, NEVER MERGED** " (line 2). Cited by `scripts/sync-with-main.sh`.
+Made by feature 481 T14 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/guidance/process/guards/08-guard-table.md` at adfdd4f185, its relative links rewritten for this directory: the row opening "**A CLONE ON A REWRITTEN HISTORY IS REFUSED, NEVER MERGED** " (line 2). Cited by `scripts/sync-with-main.sh`.
 
 ## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 18 of `docs/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 12-18: sorted: sync-with-main.sh cites four; the row covers its open-task refusal and its unrelated-history refusal, not UNLANDED_WORK_BACKED_UP or SYNC_IN_LOCK_BOUNDED; each other check it lists is its own script's and cited there.
+Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 18 of `docs/guidance/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 12-18: sorted: sync-with-main.sh cites four; the row covers its open-task refusal and its unrelated-history refusal, not UNLANDED_WORK_BACKED_UP or SYNC_IN_LOCK_BOUNDED; each other check it lists is its own script's and cited there.
 
 | guard | what it does | escape |
 |---|---|---|

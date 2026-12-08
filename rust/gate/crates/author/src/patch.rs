@@ -2,7 +2,7 @@
 //! `scripts/patch.py` by feature 449 T135 (`ask:449-phase3-remainder`). On stdin, a JSON list of `[anchor, replacement]` pairs or of
 //! `{"anchor": ..., "replacement": ...}` objects; `--selftest` runs its own cases.
 //!
-//! WHY THIS EXISTS. `Edit` is still the default and this does not replace it (docs/process/efficiency-tooling.md). This is for the sweep that
+//! WHY THIS EXISTS. `Edit` is still the default and this does not replace it (docs/guidance/process/efficiency-tooling.md). This is for the sweep that
 //! genuinely must be scripted - the same mechanical change over many files - and it exists because the ad-hoc form of that script cost
 //! a whole session's worth of rework three times in one day: a patch script held every edit in memory and wrote the file at the end, so
 //! ONE anchor that no longer matched (usually a sentence somebody had already reflowed) discarded the substantive edits beside it, and

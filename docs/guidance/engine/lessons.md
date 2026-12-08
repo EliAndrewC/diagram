@@ -234,7 +234,7 @@ capped at 10 minutes whatever `timeout` is passed - the command is killed and it
 so nothing is stamped. (2) A background Bash task running `make done` was killed by the harness
 within seconds, twice (status "killed", no output) - do not rely on a background `make done` surviving.
 (3) What works: launch the gate fully detached (`setsid --fork`; plain `setsid` does not fork outside a
-process-group leader - `docs/process/efficiency-tooling.md`) and watch its log for the verdict lines. The run-log/verification stamp is written by make
+process-group leader - `docs/guidance/process/efficiency-tooling.md`) and watch its log for the verdict lines. The run-log/verification stamp is written by make
 at the end, so a killed wrapper leaves NO record: an empty record after a "run" means the run
 never finished, not that it was green.
 

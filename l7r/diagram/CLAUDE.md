@@ -49,7 +49,7 @@ last efficient stage parked in `rust/parked/`), and the stage-by-stage reference
 | [`docs/guidance/engine/pool.md`](../../docs/guidance/engine/pool.md) | you are about to touch a pool map or convert one to scripted generation |
 | [`docs/guidance/engine/lessons.md`](../../docs/guidance/engine/lessons.md) | a fix is not working and you are about to try another - the dead ends already walked |
 | [`docs/guidance/engine/decisions.md`](../../docs/guidance/engine/decisions.md) | you are about to build on a property of the engine nobody decided, or leave a decision open |
-| [`docs/process/reviews.md`](../../docs/process/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
+| [`docs/guidance/process/reviews.md`](../../docs/guidance/process/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
 | [`docs/guidance/maps/package-boundary.md`](../../docs/guidance/maps/package-boundary.md) | you wonder whether Mode A and Mode B should be separate packages, or a Mode A `.gen.py` is about to appear |
 | [`docs/guidance/maps/migration-plan.md`](../../docs/guidance/maps/migration-plan.md) | you draw or script a settlement map (read it first; update its status table when a conversion lands) |
 | [`docs/records/timings.md`](../../docs/records/timings.md) | you want a measured timing (never write fresh timings into prose; `make audit` and `l7r-gate measure gatecost` give the live ones) |
@@ -111,7 +111,7 @@ diagnosed and the tooling improved.
 - **A CPU-time bound in a test** inflates 2-4x under load on this hybrid CPU: scale it by a calibration loop (as
   `tests/test_open_questions.py` does), never a hard-coded figure.
 - **Time is the goal of performance work, calls the measure** (feature 435, the GM 2026-10-27: "timings are not a gate, but improving timings is the goal of any performance improvement ticket"): plan a speed change
-  with `docs/process/performance-checklist.md` (`make task-add ... PERF=1`) - where the time goes, whether it removes work or only
+  with `docs/guidance/process/performance-checklist.md` (`make task-add ... PERF=1`) - where the time goes, whether it removes work or only
   moves it (inlining, merging, writing a builtin out lowers the count, not the time), its growth with size - and read
   a before-and-after timing as evidence, never as a gate.
 - **Counted work is the measure, timings only recorded** (feature 427 T03, the GM 2026-10-26: "keep recording the timings, but

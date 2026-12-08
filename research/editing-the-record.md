@@ -26,7 +26,7 @@ is hand-edited.
 name; `KEY=<k>` for a registry entry; `KIND=<class>` for `entry-drift`; `NOTES=<key,key>` to re-check only those)
 copies what ONE check reads out of the repository into one `MANIFEST.md`; dispatch the check naming that MANIFEST and
 nothing under `/diagram`; four or more of one check go as one `check-wave` workflow, a unit per MANIFEST
-([`docs/process/reviews.md`](../docs/process/reviews.md)). `make notes Q= KEYS=` prints a few notes and the paragraphs carrying them; `IN=<section or
+([`docs/guidance/process/reviews.md`](../docs/guidance/process/reviews.md)). `make notes Q= KEYS=` prints a few notes and the paragraphs carrying them; `IN=<section or
 tag>` runs a prepass over a whole section. A report's findings are applied in ONE turn - every turn re-reads the whole
 context. Which checks a change owes: [`record-checks.md`](record-checks.md).
 

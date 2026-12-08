@@ -3,7 +3,7 @@
 Copy to `specs/444-work-budget-program/phases/<stage>.derivation.md` and fill it from the stage's contract alone, before today's
 code or counts are read (the phase checklist's box 2). `make work-budget-bundle MODE=budget` refuses a derivation missing any
 section or field below, naming it (feature 443 T13, the GM 2026-10-28); the `work-budget` agent then judges the arithmetic against
-`docs/process/work-budget-rubric.md`. No code, no path under `l7r/`, no figure of today's counts.
+`docs/guidance/process/work-budget-rubric.md`. No code, no path under `l7r/`, no figure of today's counts.
 
 **A Mode A stage** (feature 449 T201) has no households: it is sized by the pool sheets, and its derivation lives with its feature
 (T198's `specs/449-rust-codebase/derivations/T198-placer.md` is the worked one). It opens its Contract with a line

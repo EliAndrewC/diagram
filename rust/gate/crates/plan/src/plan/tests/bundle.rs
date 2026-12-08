@@ -162,9 +162,9 @@ fn a_bundle_s_one_verdict_is_each_task_s() {
 #[test]
 fn a_bundle_s_approach_block_answers_for_each_task() {
     let (root, dir) = bundle_feature(BUNDLE);
-    std::fs::create_dir_all(root.join("docs/process")).unwrap();
+    std::fs::create_dir_all(root.join("docs/guidance/process")).unwrap();
     std::fs::write(
-        root.join("docs/process/approach-checklist.md"),
+        root.join("docs/guidance/process/approach-checklist.md"),
         "# Checklist\n\n## A. At task start\n\n1. **The goal.** x\n",
     )
     .unwrap();

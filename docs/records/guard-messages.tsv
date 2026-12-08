@@ -140,6 +140,7 @@ key	verdict	chars	guard	kind	by	over	head
 4d1dd81c0516c57c	PASS	786	coordinator-hooks	refuse	ae6bfefc38dbad05c		BLOCKED: <path> - the coordinating session writes only a feature's tasks.md and
 4de363438cf11795	PASS	400	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): the marker's tree <path> is not held by N TN
 4df05db7fccf3b6f	PASS	365	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an agent() call with no agentType: agent('summarize the file', {label: 'a',
+4f3dcf48530fd53a	PASS	960	clone-sync-hooks	refuse	af7bb30dc15851966		BLOCKED: the mirror <path> is carrying a commit GitHub main does not
 4f46a3515be3f7b7	PASS	315	clone-sync-hooks	notice	af7bb30dc15851966		clone-sync: <path> has uncommitted work (mid-task) - clone merge skipped; mirror refresh
 4f92fb478504cae2	BASELINE	331	guard-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this edit adds a GUARD_EDIT_OK comment to the root Makefile, which
 51d381c38dbde546	BASELINE	388	budget-change-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a work budget changes only with the GM's own words (feature
@@ -157,7 +158,6 @@ key	verdict	chars	guard	kind	by	over	head
 5587ab46ad72f5fa	PASS	205	workflow-hooks	refuse	message-check acc689af76ea64109		BLOCKED: check-wave unit N / source-reader - a guard of its type
 55f423367cec8138	BASELINE	905	source-block-hooks	refuse	unreviewed - source-block's Write refusal: 0 shown a session - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		BLOCKED: a Write that would change or drop N SOURCE block(s) in
 565f3f4c3b47539d	BASELINE	480	guard-file-hooks	notice	unreviewed - stood before 451 T170		This is the ROSTER OF ROLLED HAMLETS, and it is a GUARD
-56b83e387c7aacd3	PASS	968	clone-sync-hooks	refuse	a8aaf8dd775383c99		BLOCKED: the mirror <path> is carrying a commit GitHub main does not
 585e3f4f6d3761a6	PASS	644	coordinator-hooks	refuse	ac613938fd1a2cc2d		BLOCKED: <path> - a spec or plan is drafted by an agent,
 58788f1c009dc664	PASS	1628	check-bundle-hooks	refuse	message-check a83c6cc7fb5c17b95		BLOCKED: N pop-ups owe modal-depiction together - send ONE agent on them
 593c109ea9d37431	BASELINE	479	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a glyph-check with no green gate for this content. A review
@@ -319,7 +319,6 @@ aa3386be61fd00db	BASELINE	309	make-only-hooks	refuse	unreviewed - stood before 4
 aa351e44197ce05e	BASELINE	370	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: glyph-check--kiln--glyphmap is owed but not yet due - due at N:N
 aac02b07c0b22175	PASS	651	finished-run-hooks	refuse	message-check a6ff2fc0f7f9545cd		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 ab6158ccff04f17f	BASELINE	616	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a periodic report kept as a backgrounded watcher loses its
-ab9d6b142b4753bb	PASS	833	clone-sync-hooks	notice	a8aaf8dd775383c99		clone-sync: <path> is TRACKED again in <path> - it must stay gitignored.
 abe19e7484342f12	PASS	196	house-style-hooks	notice	ad-hoc sonnet message-check a6b3eebea2a8587d9 (round 3), 2026-11-23		House style was applied to this command for you (`centre` -> `center`).
 abf6fe50d6b293b1	PASS	468	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git -C <path> update-ref --stdin` writes `staging`. staging and develop
 ac22a7a46ec69b9e	BASELINE	1331	feature-approval-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would add a feature with open work the GM has
@@ -364,6 +363,7 @@ bf998fd21dbce8b1	BASELINE	593	pair-hooks	refuse	unreviewed - stood before 451 T1
 c051e9f64c065097	PASS	533	coordinator-hooks	refuse	message-check a8ae789dc03ba1876		BLOCKED: a script over the lane's logs (<path>, <path>, <path>) - a
 c1069378a4b1ce24	PASS	389	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git branch -D staging` writes `staging`. staging and develop are
 c11aee93b82d05bd	BASELINE	697	feature-approval-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would add a feature with open work the GM has
+c16803dd8466cf14	PASS	825	clone-sync-hooks	notice	af7bb30dc15851966		clone-sync: <path> is TRACKED again in <path> - it must stay gitignored.
 c17d18157e842ed9	BASELINE	414	record-edit-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: <path> is ASSEMBLED from <path> and is never written by hand
 c241986214d34bda	BASELINE	281	record-edit-hooks	notice	unreviewed - stood before 451 T170		<path> is assembled from <path> and is never hand-edited, so this edit
 c24e66fb2464681c	BASELINE	780	agent-prefix-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a Nth `quote-check` launch within seconds - a wave goes through
@@ -411,6 +411,7 @@ d2f2ac540bd79524	PASS	665	claims-file-hooks	refuse	message-check a430dd1274c665e
 d3fe49eefe1d84a7	PASS	477	house-style-hooks	refuse	a51c66292386230a1		BLOCKED: house style (`colour` [the GM own words - not corrected, only
 d443d96453b97c94	PASS	872	context-cap-hooks	refuse	ab7bffa0599f317c4		BLOCKED: this builder's context is N tokens, past the cap of N:
 d4af7f06c01abd82	BASELINE	1038	feature-approval-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would add a feature with open work the GM has
+d4edb8e76bfe77b7	PASS	842	clone-sync-hooks	notice	a37bbdc070f11215b		clone-sync: <path> is TRACKED again in <path> - it must stay gitignored.
 d5a7ebac6e5b532c	PASS	445	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: mine.txt A
 d5d9b693f45debfc	PASS	254	clone-sync-hooks	notice	afdc1b9ba921db8dd		clone-sync: auto sync-in FAILED in <path> - resolve before modifying the repo:
 d61822fd6dbc6825	BASELINE	673	clone-sync-hooks	notice	unreviewed - stood before 451 T170		BEHIND MAIN (notice, not a block): main has N commit(s) this clone
@@ -462,6 +463,7 @@ f22d676a05efeec8	PASS	159	context-cap-hooks	refuse	message-check aa930347e449c8b
 f23270b86a91468b	BASELINE	1002	main-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: your shell is standing in <path>, inside <path> - the MIRROR
 f2ff6a3968ea27c2	PASS	527	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git push origin HEAD:<path>` pushes `staging`. staging and develop are
 f31c4d0a9708ea05	BASELINE	1330	readme-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: writing a README (<path>). A README is not loaded into a
+f3711fa8df836b87	PASS	977	clone-sync-hooks	refuse	a37bbdc070f11215b		BLOCKED: the mirror <path> is carrying a commit GitHub main does not
 f3aa842b8d4a7315	PASS	194	set-down-hooks	refuse	message-check a4812b3d0863881b3		BLOCKED: feature N-x has N open task(s) and nothing is running -
 f423645fe5a68c8f	PASS	545	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): the guard cannot read a repository at <path>$CLONE, so cannot
 f4a4ac3da3e2be10	BASELINE	381	workflow-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: `escalation-check` is not an authorized wave job (source-applicability, quote-check, settlement-review, entry-drift,

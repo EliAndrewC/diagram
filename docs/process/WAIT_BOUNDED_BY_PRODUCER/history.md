@@ -4,13 +4,13 @@ Append-only: one dated entry a change.
 
 ## 2026-12-07
 
-Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "no polling. no-poll refuses a busy-wait and" (line 57) moved verbatim from `docs/process/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `RULED`; cited by `rust/guard/src/guards/no_poll_hooks.rs`.
+Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "no polling. no-poll refuses a busy-wait and" (line 57) moved verbatim from `docs/guidance/process/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `RULED`; cited by `rust/guard/src/guards/no_poll_hooks.rs`.
 
-Extended by feature 481 T08 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept (the new row's own words have no record found). Moved verbatim from `docs/process/guards/03-guard-table.md` at cb60627bad, its relative links rewritten for this directory: the row opening "**...AND A WAITER SPINNING ON A DEAD PRODUCER IS REPORTED** " (line 7), and a paragraph of its decision. Cited by `scripts/hooks/finished-run-hooks.sh` beside `rust/guard/src/guards/no_poll_hooks.rs`.
+Extended by feature 481 T08 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept (the new row's own words have no record found). Moved verbatim from `docs/guidance/process/guards/03-guard-table.md` at cb60627bad, its relative links rewritten for this directory: the row opening "**...AND A WAITER SPINNING ON A DEAD PRODUCER IS REPORTED** " (line 7), and a paragraph of its decision. Cited by `scripts/hooks/finished-run-hooks.sh` beside `rust/guard/src/guards/no_poll_hooks.rs`.
 
 ## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 4 of `docs/process/guards/11-old-claude-md.md`; line 3 of `docs/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 11-4: cited, both: the row states both; 12-3: cited by finished-run-hooks.sh, all three: the row states all three.
+Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 4 of `docs/guidance/process/guards/11-old-claude-md.md`; line 3 of `docs/guidance/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 11-4: cited, both: the row states both; 12-3: cited by finished-run-hooks.sh, all three: the row states all three.
 
 | guard | what it does | escape |
 |---|---|---|

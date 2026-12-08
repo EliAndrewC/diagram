@@ -1,7 +1,7 @@
 {"kind":"checklist","file":".specify/templates/checklist-template.md"}
 {"kind":"checklist","file":".specify/templates/phase-checklist.md"}
-{"kind":"checklist","file":"docs/process/approach-checklist.md"}
-{"kind":"checklist","file":"docs/process/performance-checklist.md"}
+{"kind":"checklist","file":"docs/guidance/process/approach-checklist.md"}
+{"kind":"checklist","file":"docs/guidance/process/performance-checklist.md"}
 {"file":"Makefile","name":"COHORT_FRESH","kind":"knob","init":"4"}
 {"file":"Makefile","name":"L7R_GUARD_COLD_SECS","kind":"default","init":"600"}
 {"file":"Makefile","name":"QUICK_BUDGET","kind":"knob","init":"60"}

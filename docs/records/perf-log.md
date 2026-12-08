@@ -41,7 +41,7 @@ without opening anything: a run of slow snapshots all from one clone is a featur
 while a step across every clone at once is the machine or a dependency. That rule is history: every
 snapshot kept was written before 463's cutover (2026-12-02), each naming the session clone that ran it, and nothing writes a
 snapshot now (the Python engine's `make perf` went with it, 444 T39), so a name for a worktree in its place is unwritten
-([`docs/process/worktrees.md`](../process/worktrees.md), "History: the session clone").
+([`docs/guidance/process/worktrees.md`](../guidance/process/worktrees.md), "History: the session clone").
 
 ## What a snapshot measured
 

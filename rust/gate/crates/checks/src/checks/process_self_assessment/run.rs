@@ -286,7 +286,7 @@ fn returned(run: &Run) -> Vec<String> {
 }
 
 /// How each measurement is taken and its known limits, named in both bundles by its path, not its text (479 T35, plan D30).
-const MEASUREMENT_DOC: &str = "docs/process/measurement.md";
+const MEASUREMENT_DOC: &str = "docs/guidance/process/measurement.md";
 
 /// The measurer's bundle: the recorded commands and each item's evidence requirement - no value, no verdict (SC-019).
 fn measurer(ident: &str, dir: &Path, run: &Run) -> String {

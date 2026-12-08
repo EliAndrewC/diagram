@@ -6,7 +6,7 @@
 Everything this repository does, at the tool level, to stop a session paying five minutes for an
 answer worth four seconds. Written 2026-08-30 at the GM's request, because the machinery was spread
 across `CLAUDE.md`'s guard table, [`iteration-loop.md`](iteration-loop.md) and
-[`docs/guidance/engine/loop.md`](../guidance/engine/loop.md) and had never been laid out as one thing.
+[`docs/guidance/engine/loop.md`](../engine/loop.md) and had never been laid out as one thing.
 
 **The project goal it serves** (GM 2026-08-25, constitution v2.3.0): *"iterations are expensive in
 terms of wall clock time. And if me asking for a simple change results in half an hour of work being
@@ -130,7 +130,7 @@ claim, fixed in feature 165.
   the run stays a child of the tool call and dies with it).
 - **`make verify`** names the review checks the delta owes (feature 294: their OCCASIONS, never a moved
   manifest), writes one prompt per owed unit with its snapshot, and starts the gate in the background; the
-  units are dispatched once it is green (`docs/process/reviews.md`).
+  units are dispatched once it is green (`docs/guidance/process/reviews.md`).
 - **Idle tests**: after 60-120 minutes of idle time (staggered per session, restarted on a laptop
   resume), the session's tree runs the whole gate detached and the verdict opens the next prompt. Once per
   idle, never on unchanged content, aborted the moment a prompt arrives.
@@ -274,7 +274,7 @@ definition.
 
 (moved VERBATIM from the root CLAUDE.md on 2026-10-17, feature 383 amendment 6, plan D44: the root keeps one line per rule and an index)
 
-The machinery in one picture, with the GM's rulings and the measurements: `docs/process/efficiency-tooling.md`.
+The machinery in one picture, with the GM's rulings and the measurements: `docs/guidance/process/efficiency-tooling.md`.
 
 - Everything runs through `make`; the hooks refuse or rewrite anything else. The ladder in the skill:
   `make quick` while iterating (testmon selects by change; `ALL=1` runs every quick test), `make done`
@@ -298,7 +298,7 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
   research claims hold. Two things are owed, neither an exactness standard: a drawn output must pass its checks and hold its
   research claims (nothing about its bytes, pixels or positions must match), and a ported check must still do its job - its red
   fixtures still fail and the sheets it passed still pass; a check fixed on purpose (Principle XIV) changes as fixed. A
-  differential (`make diff-run`, `docs/process/diff-run.md`) shows what moved, a signal to read, never a bar; a lockstep test may show
+  differential (`make diff-run`, `docs/guidance/process/diff-run.md`) shows what moved, a signal to read, never a bar; a lockstep test may show
   two copies agree, but their agreement in bytes is not what is required. Not this standard, and kept: reproducibility (the
   same code and seed give the same map - the generators' determinism, the cache audit, `make counters-inert`), integrity (a
   hash naming a file's content), and the research rules (a quotation verbatim from its source).
@@ -331,7 +331,7 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
   plan section and `make decide` written while it runs; `make quick` again if the section moved after it started.
   `make decide` is told this order and a foreground closing check refused (`static_runs_hooks/order.rs`, `FOREGROUND_OK=`).
 - **Work budgets** (feature 443): each stage's counted operations (`make work-budget`, the record `docs/generated/work-budget.md`) against a
-  budget derived on paper (`.specify/templates/derivation.md`, judged by the `work-budget` agent; `docs/process/work-budget-rubric.md`); a
+  budget derived on paper (`.specify/templates/derivation.md`, judged by the `work-budget` agent; `docs/guidance/process/work-budget-rubric.md`); a
   first budget needs its SOUND, a change the GM's words (`make budget-change`) - but a budget is an estimate (444 FR-022, the GM
   2026-11-03: "even twice as high"): a stage lands at up to 2x it on the audit's LEEWAY, work the derivation missed raises it on a
   SOUND re-derivation (`RAISE=1`; past 2x its first, two independent SOUNDs; past 10x, his words), and growth gets no leeway; an accepted stage is held at the push.
