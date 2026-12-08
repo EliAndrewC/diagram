@@ -6,6 +6,9 @@
 - [x] T02 (fix) the size check built, not armed: l7r-gate check md-size in the checks crate - the 20,000-byte bar, the baseline ratchet, the roll-over list - run by hand and in its tests (plan D5)
       research: rendering
       verify: DONE. landed in batch T02+T01: 484 T02: l7r-gate check md-size, the 20,000-byte bar on the .md a change touches, built and run by hand, not armed; its check-md-size row in scripts/tool-registry.json (repair r354); 484 T01: the docs/ and dev/ inventory - 2,141 paths under 29 rows, the table for T03 - landed by the lane, batch lane-307
+- [x] T03 (fix) the table's moves, merges and deletes, no GM yes waited for: one docs/ tree nested by kind, every reference changed in the same change, each tool run on the new layout, moved.md for 483 (plan D3, D6)
+      research: rendering
+      verify: DONE. owed its tick: built inside 484 T13's hand-in ac4e4b9106 (Built here: T03), on origin/main - ticked by the lane (the step), no gate
 - [x] T04 (fix) roll-over: dev/review-ledger.md split by month within the bar, every appended .md in docs/ and dev/ rolling over, roll-over tasks filed for the rest (plan D5, D7)
       research: rendering
       verify: DONE. hand-in 5d9037d897 promoted onto develop; ticked at develop under the GM's 2026-12-08 ruling (TASK_TICK_BRANCH), owe #215

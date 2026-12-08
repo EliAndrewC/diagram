@@ -784,3 +784,30 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+<!-- plan-archive: archived 2026-12-08 -->
+### T03 (spec US2, FR-005, FR-006, FR-008, SC-002, SC-005, SC-007: the table's moves, merges and deletes)
+
+- **Approach**: each move, merge and delete by its row, no GM yes waited for (FR-001); a delete only where its row names its evidence (US2 scenario 4), a doubtful row left in place (Edge Cases): one docs/ tree nested by kind (guidance, records tools append to, generated artifacts); a cited record under docs/'s records, an uncited log to the tooling-state repository (docs/worktrees.md; the spec's Assumptions exception where it cannot take files), a process decision's measurements into its ident folder. Each move's references, found by D3's search, changed in the same change, `.gitignore` and D5's baseline and rolling files among them; each tool reading or writing a moved path run against the new layout. dev/process/'s new place and the measurements moved into ident folders written to `specs/484-docs-dev-cleanup/moved.md` for 483's pilot. HELD files where a reference sits in one (`rust/guard/shared/src/coordinator.rs`, the Makefile): `make guard-edit` first.
+
+### T03 Approach (checklist part A)
+
+1. **The goal, in the world.** One documentation home whose folder names say what each holds.
+2. **The constraints.** US2 scenarios 1-4, FR-006, FR-008, SC-002, SC-005; the table's rows; D3, D5.
+3. **Where each comes from.** G: request.md, "His filing" and "No gate on moves and deletes"; O: T01's table.
+4. **Do they describe the world here?** D3's search rerun at this task's base, set beside T01's.
+5. **The order.** After T01, whose commit adds the table (SC-007); before T04 and T05.
+6. **The exits.** Green: D3's search finds no live reference to an old path; each tool run reads or writes the new place. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none
+8. **The budget.** One landing per folder group the table names.
+9. **Done, measured.** `make done` green before the first move and after; the search's count of live old-path references, 0; each delete's row names its evidence.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** nothing: the table's rows, not a defect.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: T04 to T04 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
