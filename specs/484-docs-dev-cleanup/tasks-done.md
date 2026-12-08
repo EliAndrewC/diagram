@@ -77,6 +77,9 @@
 - [x] T34 T05 split (c): docs/process/reviewer-notes.md (241,339 bytes, 94 SOURCE markers) and docs/process/coverage-sources.md (35,155, 2) split within the bar, the readers of reviewer-notes' anchors (checks/process_coverage.rs NOTES, reviews/coverage.rs NOTES) and rust/guard/shared/src/coordinator.rs's list of both carried to the parts (a HELD file: make guard-edit); SOURCE blocks moved whole
       research: rendering
       verify: DONE. T05 split (c) handed in 24270adcd9, promoted onto develop by check-1916; ticked at develop (TASK_TICK_BRANCH)
+- [x] T35 T05 split (d): the operative docs docs/process/efficiency-tooling.md (50,423 bytes), docs/guidance/maps/usage.md (25,673) and docs/guidance/maps/migration-plan.md (27,123) split within the bar, rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs's OPERATIVE list reading each head's parts so the check still sees their text
+      research: rendering
+      verify: DONE. reached develop 5963351c4e by the correctness tier's promotion (check-1920), its checks green - ticked there (477 T198, the GM 2026-12-08)
 - [x] T43 Makefile ledger-owed recipe: 484 T04 left no space between --ledger "<root>/docs/records/review-ledger" and $(if $(WRITE),--write ...), so every make ledger-owed WRITE= fails 'unrecognized arguments' (the folder path and --write glued); add the space and a hooks or make-target test that runs ledger-owed WRITE= once
       research: rendering
       verify: DONE. reached develop 913670c1a9 by the correctness tier's promotion (check-1919), its checks green - ticked there (477 T198, the GM 2026-12-08)
