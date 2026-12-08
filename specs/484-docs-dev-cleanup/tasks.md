@@ -42,3 +42,5 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T26 research: 0116's drawing page and buildings.md disagree on Ochiba's east column - questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html §119 puts the guard building (cell and barracks) below the granary, while docs/guidance/maps/buildings.md's Outer court prose and its 'granary below a barracks' claim put the barracks at the head; read pool/magistracies/ochiba's sheet and correct whichever misdescribes it (impl-drift on 484 T13's claims, noted)
       research: rendering
+- [ ] T27 claims: two stable decisions in docs/guidance/maps/buildings.md's Outer court section carry no claim - the stable's door at an end into the passage (a gable-entered stable) and no wall between the grooms' room and the passage, drawn as a dashed open edge (a GUESS, 449 T388); write a claim for each and check it (impl-drift UNCLAIMED on 484 T13's claims, outside the change)
+      research: rendering
