@@ -8,7 +8,8 @@
 //!   entry with its state computed: landed, built, in flight, waiting on what, READY. A malformed line is an error naming the
 //!   line, and nothing is listed.
 //! - `make queue-add T= KIND= [JOBS= MEASURES= LOAD=1 CRATE= FILES= WAITS= NOTE=]` appends one entry, read back through the one
-//!   parser before it is written, refused for a task with no box in the feature's `tasks.md` and outside the clone (the queue
+//!   parser before it is written, refused for a task with no box in the feature's `tasks.md` (the clone's, or at `staged`
+//!   `staging`'s as the ranking reads it, 477 T163) and outside the clone (the queue
 //!   every command reads is the clone's file, whatever tree asks). A plain edit of the file does as well.
 //! - `make builder-next [F=<feature>]` prints THE SCHEDULING POLICY'S PICK (461 T82, FR-011: `l7r_shared::builder_queue::policy`'s
 //!   `ranked` over every queue, lane repair and unlisted task of the clone, `F=` its preferred feature, split by `policy::handout`
@@ -624,14 +625,13 @@ pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str, staged: boo
 /// lane wait the lane's log names no batch for.
 fn unmet_waits(
     p: &Pool,
-    dir: &Path,
+    done: &str,
     key: &str,
     at: &str,
     entry: &queue::Entry,
     boxed: &dyn Fn(&String) -> bool,
 ) -> Option<String> {
     // a waited-on task is the line's own feature's (470 T37): 472 T23's `waits=T27` named a T27 472 never filed, read as 470's
-    let done = l7r_shared::speckit::tasks::done_text(dir).unwrap_or_default();
     let archived = |t: &String| {
         done.lines()
             .any(|l| format!("{} ", l.trim_start()).starts_with(&format!("- [x] {t} ")))
@@ -690,6 +690,37 @@ fn already_open(p: &Pool, dir: &Path, at: &str, entry: &queue::Entry) -> Option<
     ))
 }
 
+/// The boxes `make queue-add` reads for feature directory `dir`: its open tasks' text and its archived tasks', each the clone's own
+/// and, at `hand-in-base` `staged`, `staging`'s after it - where the ranking reads them (464 T154) and the coordinator files.
+/// WHY (477 T163): the clone's files alone were read, so 484 T10-T13, filed by 484 T01's hand-in and offered by `make builder-next`,
+/// could not be queued from the coordinator's tree, which syncs from main alone, until the batch reached main.
+fn boxes(p: &Pool, dir: &Path) -> (String, String) {
+    let mut open = std::fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
+    let mut done = l7r_shared::speckit::tasks::done_text(dir).unwrap_or_default();
+    if l7r_shared::tiers::hand_in_base(&p.common) == Ok(builder_pool::Base::Staged) {
+        let name = dir.file_name().unwrap_or_default().to_string_lossy();
+        let spec = format!("specs/{name}");
+        let shown = crate::git_out(
+            &p.clone,
+            &[
+                "show",
+                &format!("{}:{spec}/tasks.md", crate::builder_brief::STAGING),
+            ],
+        );
+        let staged = shown.map(|o| o.stdout).unwrap_or_default();
+        open = l7r_shared::speckit::tasks::joined(&open, &String::from_utf8_lossy(&staged));
+        done = l7r_shared::speckit::tasks::joined(
+            &done,
+            &l7r_shared::speckit::tasks::done_text_at(
+                &p.clone,
+                crate::builder_brief::STAGING,
+                &spec,
+            ),
+        );
+    }
+    (open, done)
+}
+
 /// `make queue-add`: one entry appended to the feature's queue.
 fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
@@ -733,7 +764,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
         Ok(Some(e)) => e,
     };
     let at = under(p, &dir);
-    let tasks = std::fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
+    let (tasks, done) = boxes(p, &dir);
     let boxed = |t: &String| {
         let named = format!("] {t} ");
         tasks
@@ -746,7 +777,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
             at.replace(queue::FILE, "tasks.md")
         ));
     }
-    if let Some(why) = unmet_waits(p, &dir, &key, &at, &entry, &boxed) {
+    if let Some(why) = unmet_waits(p, &done, &key, &at, &entry, &boxed) {
         return no(why);
     }
     if let Some(why) = already_open(p, &dir, &at, &entry) {

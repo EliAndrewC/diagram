@@ -989,4 +989,5 @@ fn the_lane_s_runners_builders_are_said_outside_the_count() {
     assert!(said.contains("builder-next: 1 of 1 builders in flight (L7R_BUILDERS) (+1 the lane's runners started, outside the count), 0 pool tree(s) free\nbuilder-next: at the count - 1 builders' tree(s) held, the count 1"), "{said}");
 }
 
+mod staged_box;
 mod walk;

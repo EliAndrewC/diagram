@@ -26,3 +26,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T163 make queue-add refuses a task whose box is on develop but not yet in the coordinator's tree (the tree syncs from main alone): 484 T10-T13, filed by 484 T01's hand-in and offered by builder-next from develop, could not be queued in series, so the coordinator held T11-T13 by make pool-hold instead - let queue-add read the box from develop as builder-next does
       research: rendering
+- [ ] T164 make queue-add (and make queue F=) refuses a feature whose specs/<feature>-* directory is on staging but not yet in the coordinator's tree: builder_queue.rs's dirs and add read feature_dir over the clone's specs/ alone (builder_brief.rs feature_dir), so a new feature filed onto staging cannot be queued until main holds it - T163 read the boxes from staging but left the directory lookup
+      research: rendering
