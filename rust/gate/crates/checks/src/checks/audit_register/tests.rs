@@ -910,3 +910,29 @@ fn an_entry_in_a_part_of_the_decisions_record_names_its_measurement() {
     );
     assert_eq!(replay.code, 0, "{replay:?}");
 }
+
+/// 484 T45 (lane-331's tier review f401): a register entry split into parts (`docs/process/audits/<stem>/part-N.md`, 484 T05)
+/// names its measurement in the tree as it does at a rev - the tree read the register's directory flat and missed the parts.
+#[test]
+fn an_entry_in_a_part_of_a_register_entry_names_its_measurement() {
+    let dir = base("measured-audit-part");
+    let root = dir.display().to_string();
+    put(
+        &dir,
+        "docs/records/measurements/2026-12-08/slot/results.md",
+        "r\n",
+    );
+    put(
+        &dir,
+        "docs/process/audits/x/part-1.md",
+        "## x\n\nmeasured: docs/records/measurements/2026-12-08/slot/\n",
+    );
+    let said = judged(&dir);
+    assert_eq!(said.code, 0, "{said:?}");
+    commit(&dir);
+    let replay = cli(
+        &owned(&["--range", "HEAD~1", "HEAD", "--root", &root]),
+        Path::new("/"),
+    );
+    assert_eq!(replay.code, 0, "{replay:?}");
+}

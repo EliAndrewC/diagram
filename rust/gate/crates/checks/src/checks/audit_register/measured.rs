@@ -2,8 +2,8 @@
 //! getting captured somewhere that we are able to look it up later, right? ... I want to make sure it's actually happening" - that day
 //! three declined options had a saved measurement and no entry until he asked). A MEASUREMENT is what a delta adds under
 //! `docs/records/measurements/<date>/`: a directory there (`<date>/<name>/`, every file in it one measurement) or a loose file (`<date>/<file>`).
-//! It is NAMED where `docs/process/process-decisions.md`, one of its parts (`process-decisions/part-N.md`, 484 T32) or a file of
-//! `docs/process/audits/` holds its path - the directory, a file in it, or the loose
+//! It is NAMED where `docs/process/process-decisions.md`, one of its parts (`process-decisions/part-N.md`, 484 T32) or a file under
+//! `docs/process/audits/` at any depth (an entry's parts, 484 T45) holds its path - the directory, a file in it, or the loose
 //! file - followed by no further path character, so `levers` is not named by `levers-two`. Only what the delta adds is judged: the
 //! measurements saved before this check (counted by `--list`'s backfill line) are not refused at a push that adds no file to them.
 
@@ -72,17 +72,29 @@ fn added(root: &Path, base: &str, head: &Head<'_>) -> BTreeSet<String> {
     paths.iter().filter_map(|p| unit(p)).collect()
 }
 
+/// Every file under `dir`, at any depth, appended to `text` - as `ls-tree -r` reads a rev, so an entry split into parts
+/// (`docs/process/audits/<stem>/part-N.md`, 484 T05) is read in the tree too (484 T45).
+fn push_files(text: &mut String, dir: &Path) {
+    let Ok(files) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for file in files.map_while(Result::ok) {
+        let path = file.path();
+        if path.is_dir() {
+            push_files(text, &path);
+        } else {
+            text.push_str(&std::fs::read_to_string(&path).unwrap_or_default());
+        }
+    }
+}
+
 /// The texts an entry may stand in: the decisions record, its parts and every file of the register, at `head`.
 fn entries_text(root: &Path, head: &Head<'_>) -> String {
     match head {
         Head::Tree => {
             let mut text = std::fs::read_to_string(root.join(DECISIONS)).unwrap_or_default();
             for dir in [PARTS, super::DIR] {
-                if let Ok(files) = std::fs::read_dir(root.join(dir)) {
-                    for file in files.map_while(Result::ok) {
-                        text.push_str(&std::fs::read_to_string(file.path()).unwrap_or_default());
-                    }
-                }
+                push_files(&mut text, &root.join(dir));
             }
             text
         }
