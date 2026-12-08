@@ -722,16 +722,17 @@ fn bare_corners(
     bare
 }
 
-/// The generator's counted work on each pool sheet within twice its budget (`dev/work-budget.json`'s `compound` stage, the derivation's
+/// The generator's counted work on each pool sheet within twice its budget (`docs/settings/work-budget.json`'s `compound` stage, the derivation's
 /// Totals line on each sheet; 444 FR-022's leeway): the counting build alone. `L7R_COMPOUND_COUNTS_OUT=<file>` writes each sheet's counts
 /// there, the figures `make budget-sheets PHASE=compound COUNTS=...` reads.
 #[cfg(feature = "counters")]
 #[test]
 fn the_pool_sheets_count_within_twice_their_budget() {
     let tree = tree();
-    let budget: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(tree.join("dev/work-budget.json")).unwrap())
-            .unwrap();
+    let budget: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(tree.join("docs/settings/work-budget.json")).unwrap(),
+    )
+    .unwrap();
     let mut out = serde_json::Map::new();
     for name in ["ochiba-roundtrip-test", "county-magistracy-example"] {
         let spec = tree.join(format!("pool/magistracies/{name}/{name}.compound.json"));
@@ -764,7 +765,7 @@ fn the_spines_grounds_never_overlap() {
 }
 
 /// The county example without the ground it names `outer court` - the open ground between the office hall's hearing court and the practice
-/// ground, walled by buildings and named grounds, touching no wall - is refused: an UNNAMED central void (docs/buildings.md, Composition).
+/// ground, walled by buildings and named grounds, touching no wall - is refused: an UNNAMED central void (docs/guidance/maps/buildings.md, Composition).
 #[test]
 fn an_unnamed_central_void_is_refused() {
     let tree = tree();

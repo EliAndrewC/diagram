@@ -101,10 +101,10 @@ fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
     );
     // f138: a possessive and a line number are no part of a path
     assert_eq!(
-        named("- [ ] T4 docs/container.md's rule, `dev/performance.md`'s table, tests/gate/test_map_vocabulary.py:44 and scripts/gates/codeid.py\u{2019}s"),
+        named("- [ ] T4 docs/guidance/process/container.md's rule, `docs/guidance/engine/performance.md`'s table, tests/gate/test_map_vocabulary.py:44 and scripts/gates/codeid.py\u{2019}s"),
         [
-            "docs/container.md",
-            "dev/performance.md",
+            "docs/guidance/process/container.md",
+            "docs/guidance/engine/performance.md",
             "tests/gate/test_map_vocabulary.py",
             "scripts/gates/codeid.py"
         ]

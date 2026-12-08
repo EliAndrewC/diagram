@@ -6,7 +6,7 @@ One binary, `l7r-gate`, called from the Makefile through `scripts/gates/l7r-gate
 
 **The checks reuse a crate's last green result** (T93, the GM 2026-11-11). `make rust-test`, `make static` and `make counters-inert` run a crate's test, cover, lint or dead again only when its key moves: its sources, the crates it builds from by path, the workspace's manifests, and what its tests read of the tree at run time, which its `Cargo.toml` declares (`[package.metadata.l7r] reads = ["scripts/", ...]`, `"."` the whole tree). A test run whose key moved builds the test binary first and runs nothing when that binary already passed (`test` and `test-counters` share it); the owed crates' binaries then run directly, several crates at once (`rustc/side.rs`, T160). A crate whose sources name the tree (`CARGO_MANIFEST_DIR`, `top()`, `toplevel()`) with nothing declared is refused: declare what its tests read. Every crate fresh is `FRESH=1 REASON="<two words or more>"`, recorded, or `make done FULL=1`. The kept results live in the git directory every tree shares, `/diagram/.git/rust-checks/`.
 
-**Reading the crates' rows in the develop branch layout** (feature 463, cut over 2026-12-02; `docs/worktrees.md`): a row written before
+**Reading the crates' rows in the develop branch layout** (feature 463, cut over 2026-12-02; `docs/guidance/process/worktrees.md`): a row written before
 it says "the clone" for the coordinating session's tree, now `/diagram/.worktrees/coordinator`; "the clone's `.git`" or "its git
 directory" for `/diagram/.git`, the common directory every tree under `/diagram/.worktrees/` shares; and "the mirror" for
 `/diagram`, the one checkout, clean on `main`. A hand-in's commit is kept on its task branch (the `task` crate's `builder_done.rs`); a done

@@ -49,7 +49,12 @@ fn busy(n: usize) -> String {
             t.push_str(&row("PostToolUse", "Edit", &p, &format!("post{i}")));
             t.push('\n');
         }
-        t.push_str(&row("PreToolUse", "Bash", &json!("/c/docs/usage.md"), "b"));
+        t.push_str(&row(
+            "PreToolUse",
+            "Bash",
+            &json!("/c/docs/guidance/maps/usage.md"),
+            "b",
+        ));
         t.push('\n');
     }
     t
@@ -70,7 +75,10 @@ fn the_index_answers_as_the_full_parse_cold_and_warm_for_every_path() {
 
 #[test]
 fn a_log_cut_at_every_byte_and_grown_again_answers_as_the_full_parse() {
-    for p in [json!("/c/docs/usage.md"), json!("/c/a \"quoted\" name.md")] {
+    for p in [
+        json!("/c/docs/guidance/maps/usage.md"),
+        json!("/c/a \"quoted\" name.md"),
+    ] {
         let text = edged(&p);
         for cut in 0..=text.len() {
             let (_d, log) = world("cut", &text[..cut]);
@@ -87,7 +95,7 @@ fn a_log_cut_at_every_byte_and_grown_again_answers_as_the_full_parse() {
 
 #[test]
 fn a_partial_last_line_is_answered_and_kept_only_once_its_newline_comes() {
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let first = format!("{}\n", row("PreToolUse", "Edit", &p, "A"));
     let half = row("PreToolUse", "Edit", &p, "B");
     let (_d, log) = world("partial", &format!("{first}{half}"));
@@ -99,7 +107,7 @@ fn a_partial_last_line_is_answered_and_kept_only_once_its_newline_comes() {
 
 #[test]
 fn a_log_grown_past_stale_rewrites_the_index_and_one_grown_less_only_reads_it() {
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let text = format!("{}\n", row("PreToolUse", "Edit", &p, "A"));
     let (_d, log) = world("stale", &text);
     ask(&log, &p);
@@ -117,7 +125,7 @@ fn a_log_grown_past_stale_rewrites_the_index_and_one_grown_less_only_reads_it() 
 
 #[test]
 fn a_rotated_log_is_not_read_through_the_old_index() {
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let a = format!("{}\n", row("PreToolUse", "Edit", &p, "A"));
     let (d, log) = world("rotated", &a);
     assert_eq!(ask(&log, &p), [json!("A")]);
@@ -133,7 +141,7 @@ fn a_rotated_log_is_not_read_through_the_old_index() {
 
 #[test]
 fn a_truncated_log_is_rebuilt() {
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let text = busy(5);
     let (_d, log) = world("truncated", &text);
     ask(&log, &p);
@@ -163,7 +171,7 @@ fn a_truncated_log_is_rebuilt() {
 
 #[test]
 fn a_log_rewritten_in_place_at_the_same_length_is_rebuilt() {
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let text = busy(40);
     assert!(text.len() as u64 > 2 * WINDOW);
     // the whole log rewritten, and one byte changed in either window
@@ -191,7 +199,7 @@ fn a_log_rewritten_in_place_at_the_same_length_is_rebuilt() {
 #[test]
 fn a_change_in_place_between_the_windows_at_the_same_length_is_the_one_it_cannot_see() {
     // the module's stated limit, pinned so a change to it is seen: no writer of the log does this (they append or rename)
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let text = busy(40);
     let (_d, log) = world("between", &text);
     ask(&log, &p);
@@ -209,7 +217,7 @@ fn a_change_in_place_between_the_windows_at_the_same_length_is_the_one_it_cannot
 
 #[test]
 fn two_hooks_racing_to_write_the_index_lose_at_most_one_rebuild() {
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let text = busy(20);
     let (d, log) = world("race", &text);
     // hook A read no index and scanned the first half; hook B wrote the whole log's index; A's older index lands over it
@@ -244,7 +252,7 @@ fn two_hooks_racing_to_write_the_index_lose_at_most_one_rebuild() {
 
 #[test]
 fn an_index_unreadable_torn_or_of_another_form_is_rebuilt() {
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let text = busy(10);
     let want = parse_all(&text, &p);
     for i in 0..10 {
@@ -339,8 +347,8 @@ fn the_rows_round_trip_and_a_row_with_no_tab_is_passed_over() {
     }
     let mut out = Vec::new();
     matching(
-        b"no tab here\n\"/c/docs/usage.md\"\t\"A\"\n",
-        &json!("/c/docs/usage.md"),
+        b"no tab here\n\"/c/docs/guidance/maps/usage.md\"\t\"A\"\n",
+        &json!("/c/docs/guidance/maps/usage.md"),
         &mut out,
     );
     assert_eq!(out, [json!("A")]);
@@ -368,7 +376,7 @@ fn the_rows_round_trip_and_a_row_with_no_tab_is_passed_over() {
 #[test]
 fn an_unreadable_index_file_is_answered_by_the_full_scan() {
     use std::os::unix::fs::PermissionsExt as _;
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let text = busy(4);
     let (_d, log) = world("perm", &text);
     ask(&log, &p);
@@ -383,7 +391,7 @@ fn an_unreadable_index_file_is_answered_by_the_full_scan() {
 fn the_build_parses_only_a_line_holding_both_the_tool_and_the_event_as_text() {
     // 451 T458: a PostToolUse Edit line and another tool's line holding "Edit" are dropped as text; a PreToolUse Edit line is kept
     // whatever the writer puts round the colon, as the full parse keeps it
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let mut text = String::new();
     for i in 0..5 {
         text.push_str(&row("PreToolUse", "Edit", &p, &format!("o{i}")));
@@ -394,7 +402,7 @@ fn the_build_parses_only_a_line_holding_both_the_tool_and_the_event_as_text() {
         text.push('\n');
     }
     text.push_str(
-        r#"{"ev" : "PreToolUse", "tool" : "Edit", "path" : "/c/docs/usage.md", "old" : "spaced"}"#,
+        r#"{"ev" : "PreToolUse", "tool" : "Edit", "path" : "/c/docs/guidance/maps/usage.md", "old" : "spaced"}"#,
     );
     text.push('\n');
     let mut rows = Vec::new();
@@ -424,7 +432,7 @@ fn a_parsed_line_that_is_no_pre_tool_use_edit_makes_no_row() {
 /// any file of another form, and nothing is swept by a hook that only reads.
 #[test]
 fn a_killed_hook_s_temporary_file_is_swept_at_the_next_write_once_it_is_old() {
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let text = busy(3);
     let (d, log) = world("sweep", &text);
     ask(&log, &p);

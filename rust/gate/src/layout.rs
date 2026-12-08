@@ -7,7 +7,7 @@
 //! it prints one path and a newline, exit 0:
 //!
 //! - `common` - the git common directory; `main-checkout` - the mirror (`/diagram`); `coordinator` - the coordinator's tree;
-//!   `switch-home` - where `dev/switches.json` lives; `carry-tree` - the tree a carry runs in;
+//!   `switch-home` - where `docs/settings/switches.json` lives; `carry-tree` - the tree a carry runs in;
 //! - `role-tree <role>` - where the tree of a role is made (`land`, `check`, `b<N>`, `pages`), whether or not it exists;
 //! - `shape` - the word `clone` or `layout` in place of a path.
 //!

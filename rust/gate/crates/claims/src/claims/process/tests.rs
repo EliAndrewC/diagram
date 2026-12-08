@@ -31,7 +31,7 @@ fn world(tag: &str) -> l7r_shared::tempdir::TempDir {
             "docs/process/SLOW_RULE/ident.json",
             "{\"label\": \"MEASURED\"}\n",
         );
-        put(root, "dev/claims-index.json", RESEARCH_INDEX);
+        put(root, "docs/generated/claims-index.json", RESEARCH_INDEX);
     })
 }
 
@@ -107,7 +107,7 @@ fn a_new_citation_is_owed_and_a_round_trip_records_it_beside_the_research_index(
     assert_eq!(index[WAIT]["verdict"], "IN-STEP");
     assert_eq!(index[WAITS]["verdict"], "DRIFTED");
     assert_eq!(
-        std::fs::read_to_string(root.join("dev/claims-index.json")).unwrap(),
+        std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap(),
         RESEARCH_INDEX
     );
     assert!(std::fs::read_to_string(root.join(super::BLOCKS))
@@ -198,7 +198,7 @@ fn a_changed_decision_owes_a_triage_whose_touches_owe_a_full_check_and_the_rest_
         .1
         .contains("no process claim is owed a triage"));
     assert_eq!(
-        std::fs::read_to_string(root.join("dev/claims-index.json")).unwrap(),
+        std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap(),
         RESEARCH_INDEX
     );
 }

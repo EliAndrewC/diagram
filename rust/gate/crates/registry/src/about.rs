@@ -69,7 +69,7 @@ static TAG_LINE: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 
-/// THE OLDER MAPS ARE NEVER MENTIONED (the GM, 2026-10-04, `dev/modals.md` M21): older, earlier, legacy, frozen or hand-drawn MAPS, and
+/// THE OLDER MAPS ARE NEVER MENTIONED (the GM, 2026-10-04, `docs/guidance/maps/modals.md` M21): older, earlier, legacy, frozen or hand-drawn MAPS, and
 /// the frozen or legacy POOL; a sheet's "hand-drawn plans" are building plans, which stay.
 static OLDER_MAPS: LazyLock<Regex> = LazyLock::new(|| {
     py(
@@ -301,7 +301,7 @@ pub fn about_feature(name: &str, key: &str, parts: &[(String, String)]) -> Resul
         }
     }
     if has(parts, "Label") {
-        return Err(value_error(format!("{name}: the About form takes no Label: - a guess is a bullet under Guesses: (dev/modals.md M11)")));
+        return Err(value_error(format!("{name}: the About form takes no Label: - a guess is a bullet under Guesses: (docs/guidance/maps/modals.md M11)")));
     }
     let old: Vec<String> = RETIRED
         .iter()
@@ -327,12 +327,12 @@ pub fn about_feature(name: &str, key: &str, parts: &[(String, String)]) -> Resul
     }
     let entry = get(parts, "Entry");
     if entry.contains(".drawing.html") {
-        return Err(value_error(format!("{name}: a 'how our maps draw it' page belongs under Drawing:, not Entry: (the Depiction tab - dev/modals.md D-rules)")));
+        return Err(value_error(format!("{name}: a 'how our maps draw it' page belongs under Drawing:, not Entry: (the Depiction tab - docs/guidance/maps/modals.md D-rules)")));
     }
     for tag in ["About", "Guesses", "Depiction"] {
         if let Ok(Some(hit)) = OLDER_MAPS.find(get(parts, tag)) {
             return Err(value_error(format!(
-                "{name}: {tag}: names the older maps ({}) - they will all be scripted before anyone else reads this; say what the scripted maps do and drop the exception (dev/modals.md M21)",
+                "{name}: {tag}: names the older maps ({}) - they will all be scripted before anyone else reads this; say what the scripted maps do and drop the exception (docs/guidance/maps/modals.md M21)",
                 repr(hit.as_str())
             )));
         }

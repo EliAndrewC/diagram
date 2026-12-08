@@ -1,7 +1,7 @@
 //! The page's embedded data: one entry per present class and the glossary its words use (`page.explanations`, `rendered_text`,
 //! `glossary_for`, features 134, 156, 180, 224, 319; ported by feature 449 T150).
 //!
-//! NO LABEL, NO LEAD, NO CAVEAT (feature 319): the classification is per statement in the modal's own text (`dev/modals.md` M11-M13) -
+//! NO LABEL, NO LEAD, NO CAVEAT (feature 319): the classification is per statement in the modal's own text (`docs/guidance/maps/modals.md` M11-M13) -
 //! don't re-add a lead sentence, because a "This is a guess" opening on a modal that is mostly record read as the whole modal being a guess
 //! (the GM, 2026-10-03: *"extremely misleading"*).
 //!

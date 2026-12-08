@@ -61,6 +61,7 @@ key	verdict	chars	guard	kind	by	over	head
 206e498e80da0ba9	PASS	643	coordinator-hooks	refuse	ac613938fd1a2cc2d		BLOCKED: <path> - a spec or plan is drafted by an agent,
 20b8790b521b178b	BASELINE	1777	measure-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: that is the second EXPENSIVE measurement in a row with no
 216b351a82af90c6	PASS	1199	pair-hooks	refuse	ae5329252c169f895		BLOCKED: this glyph-check would spend its round on work that has not
+2181a1d8e5435265	PASS	560	make-only-hooks	refuse	aa84b985fb8707332		BLOCKED: a GUARD FILE written from a shell command. Layer N only
 21bfd051af88e144	BASELINE	911	main-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this command names a path inside the mirror and writes to
 21ccee81a12b09cc	BASELINE	642	feature-approval-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would add a feature with open work the GM has
 226dbffffa5e7243	PASS	322	builder-pool-hooks	refuse	message-check aa930347e449c8b72		BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill
@@ -408,6 +409,7 @@ d2f2ac540bd79524	PASS	665	claims-file-hooks	refuse	message-check a430dd1274c665e
 d3fe49eefe1d84a7	PASS	477	house-style-hooks	refuse	a51c66292386230a1		BLOCKED: house style (`colour` [the GM own words - not corrected, only
 d443d96453b97c94	PASS	872	context-cap-hooks	refuse	ab7bffa0599f317c4		BLOCKED: this builder's context is N tokens, past the cap of N:
 d4af7f06c01abd82	BASELINE	1038	feature-approval-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would add a feature with open work the GM has
+d4edb8e76bfe77b7	PASS	842	clone-sync-hooks	notice	a37bbdc070f11215b		clone-sync: <path> is TRACKED again in <path> - it must stay gitignored.
 d5a7ebac6e5b532c	PASS	445	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: mine.txt A
 d5d9b693f45debfc	PASS	254	clone-sync-hooks	notice	afdc1b9ba921db8dd		clone-sync: auto sync-in FAILED in <path> - resolve before modifying the repo:
 d61822fd6dbc6825	BASELINE	673	clone-sync-hooks	notice	unreviewed - stood before 451 T170		BEHIND MAIN (notice, not a block): main has N commit(s) this clone
@@ -459,6 +461,7 @@ f22d676a05efeec8	PASS	159	context-cap-hooks	refuse	message-check aa930347e449c8b
 f23270b86a91468b	BASELINE	1002	main-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: your shell is standing in <path>, inside <path> - the MIRROR
 f2ff6a3968ea27c2	PASS	527	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git push origin HEAD:<path>` pushes `staging`. staging and develop are
 f31c4d0a9708ea05	BASELINE	1330	readme-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: writing a README (<path>). A README is not loaded into a
+f3711fa8df836b87	PASS	977	clone-sync-hooks	refuse	a37bbdc070f11215b		BLOCKED: the mirror <path> is carrying a commit GitHub main does not
 f3aa842b8d4a7315	PASS	194	set-down-hooks	refuse	message-check a4812b3d0863881b3		BLOCKED: feature N-x has N open task(s) and nothing is running -
 f423645fe5a68c8f	PASS	545	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): the guard cannot read a repository at <path>$CLONE, so cannot
 f4a4ac3da3e2be10	BASELINE	381	workflow-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: `escalation-check` is not an authorized wave job (source-applicability, quote-check, settlement-review, entry-drift,
@@ -480,7 +483,6 @@ fd479bd9fc0acc2f	PASS	169	builder-pool-hooks	refuse	message-check aa930347e449c8
 fd6f4400a52f2c2a	PASS	602	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: <path> <path>
 fd8d98c5e44bcebd	PASS	265	workflow-hooks	refuse	aa46845e7e1fd58bd		BLOCKED: an agent() call of type `builder` names the model `opus`: agent('BUILDER-BRIEF
 fdb2be9a077be910	PASS	331	builder-brief-hooks	refuse	a3900cbb5068a6ab1		BLOCKED (builder-brief): N TN's builder is sent as subagent_type "general-purpose", so it
-fdee832cb5ab9ead	PASS	550	make-only-hooks	refuse	message-check a92df90484ef842d4		BLOCKED: a GUARD FILE written from a shell command. Layer N only
 fe0abdf9f077b3c8	PASS	736	context-cap-hooks	refuse	a92ea34b3fbbcb36f		BLOCKED: this builder's context is N tokens, past the cap of N.
 fe30d702c11d5eaa	BASELINE	125	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: REVIEW_PREREQ_OK needs a REASON (two words, eight characters, in quotes) -
 fe3a85b33e41bbb1	PASS	333	no-branch-hooks	refuse	message-check a0383327bffb935f4		BLOCKED (no-branch): `git switch develop` checks out `develop`. staging and develop are

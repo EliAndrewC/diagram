@@ -4,11 +4,11 @@ Append-only: one dated entry a change.
 
 ## 2026-12-07
 
-Made by feature 481 T15 (spec FR-011, FR-005; plan D16, D18), label `GUESS`. Moved verbatim from `docs/guards/13-knob-table.md` at 5657917e50, under `## Its knobs`: the knob row(s) "`STATIC_RUNS_A_TASK` (guard `guards/static_runs_hooks.rs`)" (line 14). Cited by `rust/guard/src/guards/static_runs_hooks.rs`, in each knob constant's doc comment, each constant's value a `values` entry.
+Made by feature 481 T15 (spec FR-011, FR-005; plan D16, D18), label `GUESS`. Moved verbatim from `docs/guidance/process/guards/13-knob-table.md` at 5657917e50, under `## Its knobs`: the knob row(s) "`STATIC_RUNS_A_TASK` (guard `guards/static_runs_hooks.rs`)" (line 14). Cited by `rust/guard/src/guards/static_runs_hooks.rs`, in each knob constant's doc comment, each constant's value a `values` entry.
 
 ## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16, copied on by 481 T25)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50, and copied on here by 481 T25 once 481 T15 wrote this ident: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 3 of `docs/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-3: sorted by T16 to EXPENSIVE_RUN_NOT_REPEATED alone, T15's knob ident not yet written; copied on by T25, the row standing in both: static_runs_hooks.rs cites this ident.
+Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50, and copied on here by 481 T25 once 481 T15 wrote this ident: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 3 of `docs/guidance/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-3: sorted by T16 to EXPENSIVE_RUN_NOT_REPEATED alone, T15's knob ident not yet written; copied on by T25, the row standing in both: static_runs_hooks.rs cites this ident.
 
 | guard | what it does | escape |
 |---|---|---|

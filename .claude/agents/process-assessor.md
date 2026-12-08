@@ -31,7 +31,7 @@ If your dispatch names neither, say so on the first line and stop.
 ## Judge on the figures alone
 
 Read the bundle once, whole: `bundle.md`, `checklist.md`, `figures.md`, and `ident/` for what the decision is. Read nothing else
-of the repository but `docs/measurement.md`, which the bundle names: judge a MEASURED value or a figure knowing how that document
+of the repository but `docs/guidance/process/measurement.md`, which the bundle names: judge a MEASURED value or a figure knowing how that document
 says it was measured, its known limits included - a figure a known limit undoes settles nothing. NEVER MEASURE: run no command
 that measures, counts or reads a log, and do not reason a figure out from the decision's files. Where `figures.md` does not
 settle an item - no figure for it, a figure `NOT MEASURED`, a figure of the wrong thing - the verdict is NEEDS-MEASUREMENT, and that item goes back to the measurer; the run does not close while one stands.

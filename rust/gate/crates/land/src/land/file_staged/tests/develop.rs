@@ -95,7 +95,7 @@ fn a_filing_carrying_code_waits_for_the_promotion_and_off_start_base_develop_not
     let (w, d) = ahead("file-staged-develop-origin");
     put(
         &w.root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     );
     git(&w.root, &["commit", "-qam", "start-base origin"]);

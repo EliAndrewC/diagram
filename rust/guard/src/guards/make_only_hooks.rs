@@ -35,7 +35,7 @@ pub const GUARD: Guard = Guard {
 /// The guard files by name, for the patterns over a command's text; T229 added the guards' own sources (every file there but a test file),
 /// 451 T169 the hook entries' launcher `l7r-hook`. The dispatcher and the launcher are whole names: a word or a dash before
 /// `l7r-guard.sh` made the dispatcher's suite `tests/hooks/test-l7r-guard.sh` a guard file (observed 2026-11-23, T169's own suite edit).
-const GUARD_FILE: &str = r"[\w./-]*(?:Makefile|[\w-]*-hooks\.sh|settings\.json|tests/rolls\.py|dev/(?:switches|work-budget)\.json|rust/guard/(?:shared/)?src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:shared/)?Cargo\.toml|(?<![\w-])l7r-guard\.sh|(?<![\w-])l7r-hook(?![\w.-]))";
+const GUARD_FILE: &str = r"[\w./-]*(?:Makefile|[\w-]*-hooks\.sh|settings\.json|tests/rolls\.py|docs/settings/(?:switches|work-budget)\.json|rust/guard/(?:shared/)?src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:shared/)?Cargo\.toml|(?<![\w-])l7r-guard\.sh|(?<![\w-])l7r-hook(?![\w.-]))";
 /// The names a command must hold before its writes are resolved: each guard file's last part, so a `cd` into its directory still
 /// names it (T227: `cd dev && cat > switches.json` held none of the old list, which had `tests/rolls.py` and no `dev/` file).
 const GUARD_NAMES: [&str; 6] = [
@@ -242,7 +242,7 @@ fn without_stored_text(cmd: &str) -> String {
 }
 
 /// The verdict of a command whose working directory is not known: its relative paths are read from `/`, so a path's own parts
-/// (`dev/switches.json`, `cd dev && ... switches.json`) still name the file. The tests' and the refusal corpus's entry; a live call
+/// (`docs/settings/switches.json`, `cd dev && ... switches.json`) still name the file. The tests' and the refusal corpus's entry; a live call
 /// knows its directory and goes through `classify_at`.
 #[cfg(test)]
 pub(crate) fn classify(cmd: &str) -> String {
@@ -912,7 +912,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         // holds old ones (the round arbiter's fix on hour:383@4).
         "guard-write" => {
             fire("blocked", &verdict);
-            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command. Layer 3 only sees the Edit and Write tools, so this route slips past it.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason>\", then the Edit tool; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason>  - a marker INSIDE the text written does not count. dev/work-budget.json takes neither: `make guard-edit` refuses it, and it is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`)"))]
+            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command. Layer 3 only sees the Edit and Write tools, so this route slips past it.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason>\", then the Edit tool; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason>  - a marker INSIDE the text written does not count. docs/settings/work-budget.json takes neither: `make guard-edit` refuses it, and it is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`)"))]
         }
         _ => Vec::new(),
     }

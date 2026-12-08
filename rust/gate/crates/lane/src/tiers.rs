@@ -1,5 +1,5 @@
 //! `l7r-gate lane tiers` (`make tiers`; feature 461 T130, plan D19): the knobs of the three branches shown, and one SET - the one
-//! place a knob changes. The record and its reader are `l7r_shared::tiers` (the clone's `dev/switches.json`, read by every tree,
+//! place a knob changes. The record and its reader are `l7r_shared::tiers` (the clone's `docs/settings/switches.json`, read by every tree,
 //! the guard's Stop rule too); this is the command over it, in the lane's crate because a set also writes a `knob` line on the
 //! lane's log (data-model.md's row: `knob`, `from`, `to`, `why`, `who`), so every count can be cut at the change (plan D23).
 //!
@@ -78,13 +78,13 @@ pub(crate) fn in_clone(common: &Path, cwd: &Path) -> Result<std::path::PathBuf, 
     // a git that failed is said as that, never as a tree named "" (463 T96)
     let Some(top) = git(cwd, &["rev-parse", "--show-toplevel"]) else {
         return Err(format!(
-            "a knob is set in the coordinator's tree, whose dev/switches.json every tree reads and where make tiers commits it, and git could not name the tree {} is in (git rev-parse --show-toplevel failed) - run it in {}",
+            "a knob is set in the coordinator's tree, whose docs/settings/switches.json every tree reads and where make tiers commits it, and git could not name the tree {} is in (git rev-parse --show-toplevel failed) - run it in {}",
             cwd.display(),
             clone.display()
         ));
     };
     if Path::new(top.trim()) != clone {
-        return Err(format!("a knob is set in the coordinator's tree, whose dev/switches.json every tree reads and where make tiers commits it, and this tree is {} - run it in {}", top.trim(), clone.display()));
+        return Err(format!("a knob is set in the coordinator's tree, whose docs/settings/switches.json every tree reads and where make tiers commits it, and this tree is {} - run it in {}", top.trim(), clone.display()));
     }
     Ok(clone)
 }

@@ -32,7 +32,7 @@
 //!
 //! And outside a feature's spec files (451 T300, part 2 - the four carries of 2026-11-26 that still stopped after the rules above):
 //!
-//! - `docs/make-targets.html`, GENERATED from the Makefile: never merged - once every other conflict is resolved it is
+//! - `docs/generated/make-targets.html`, GENERATED from the Makefile: never merged - once every other conflict is resolved it is
 //!   regenerated (`make docs`' own code, `l7r_gate_cohort::make_docs::write`) and staged. Where that fails the carry stops with
 //!   the other files resolved and staged and says what to run.
 //! - a hunk of PROSE with base lines - a `.md` line, a Makefile comment or ` ## ` help line, a `.rs` comment line - merged by
@@ -328,7 +328,7 @@ fn merge_file(root: &Path, files: &[String]) -> Result<String, String> {
 }
 
 /// The page `make docs` generates from the Makefile: regenerated after a conflict, never merged.
-const PAGE: &str = "docs/make-targets.html";
+const PAGE: &str = "docs/generated/make-targets.html";
 /// A feature's plan review record, merged beside its plan (451 T495).
 pub(super) const RECORD: &str = "plan-review.json";
 /// The pick's record driver, failing: a record both sides changed stops unmerged and is merged in process, beside the merged plan.md

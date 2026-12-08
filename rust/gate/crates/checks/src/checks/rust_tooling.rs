@@ -1,4 +1,4 @@
-//! Every check that reads Python's syntax, `.py` or `.rs` files, or runs a Python-only tool, has its row in `dev/rust-tooling.md` (feature 444 FR-011; feature 449 T065, from `check-rust-tooling.py`), so that no such check goes
+//! Every check that reads Python's syntax, `.py` or `.rs` files, or runs a Python-only tool, has its row in `docs/guidance/engine/rust-tooling.md` (feature 444 FR-011; feature 449 T065, from `check-rust-tooling.py`), so that no such check goes
 //! unlisted the silent way. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -10,7 +10,7 @@ use fancy_regex::Regex;
 use super::{git_text, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-rust-tooling";
-const INVENTORY: &str = "dev/rust-tooling.md";
+const INVENTORY: &str = "docs/guidance/engine/rust-tooling.md";
 /// What holds records and texts, no tool: `docs/` beside `dev/`, whose records 484 T10 on moves there.
 const SKIP: [&str; 6] = [
     "specs/",

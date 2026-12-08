@@ -14,7 +14,7 @@ fn bundle_feature(plan: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathB
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "375-x");
     std::fs::write(dir.join("tasks.md"), BOXES).unwrap();
-    std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     (root, dir)
 }
 
@@ -162,9 +162,9 @@ fn a_bundle_s_one_verdict_is_each_task_s() {
 #[test]
 fn a_bundle_s_approach_block_answers_for_each_task() {
     let (root, dir) = bundle_feature(BUNDLE);
-    std::fs::create_dir_all(root.join("docs")).unwrap();
+    std::fs::create_dir_all(root.join("docs/guidance/process")).unwrap();
     std::fs::write(
-        root.join("docs/approach-checklist.md"),
+        root.join("docs/guidance/process/approach-checklist.md"),
         "# Checklist\n\n## A. At task start\n\n1. **The goal.** x\n",
     )
     .unwrap();

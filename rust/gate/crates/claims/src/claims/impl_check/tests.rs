@@ -75,15 +75,15 @@ fn an_index_row_with_no_verdict_or_of_the_wrong_kind_and_a_broken_index() {
     let d = feature(&root, "500", "Feature 500: the gap");
     let r = root.to_string_lossy().into_owned();
     // an index row with no verdict is shown as none
-    put(&root, "dev/claims-index.json", "{\"x\": {}}\n");
+    put(&root, "docs/generated/claims-index.json", "{\"x\": {}}\n");
     assert_eq!(ask(&root, &["500"]).code, 1);
     // an index row that is no object raises, as `v.get` did
-    put(&root, "dev/claims-index.json", "{\"a\": 3}\n");
+    put(&root, "docs/generated/claims-index.json", "{\"a\": 3}\n");
     let bad = ask(&root, &["500"]);
     assert_eq!((bad.code, bad.stdout.as_str()), (1, ""));
     assert!(bad.stderr.contains("AttributeError: 'int' object"));
     // a broken index raises too, and so does the closing check's question
-    put(&root, "dev/claims-index.json", "{");
+    put(&root, "docs/generated/claims-index.json", "{");
     assert!(ask(&root, &["500"]).stderr.contains("JSONDecodeError"));
     assert!(missing_each(&[&d]).is_err());
     let raised = ask(&root, &["--missing-json", &d.to_string_lossy()]);
@@ -97,7 +97,7 @@ fn a_question_no_code_decides_is_closed_by_its_searched_line() {
     let root = fixture("impl-check-none");
     // a subject in the `NNN:` form with leading zeros, the claims citing 0001 moved to another page so none cites it
     let d = feature(&root, "501", "0501: the gap");
-    for rel in ["rust/phases/src/lib.rs", "docs/buildings.md"] {
+    for rel in ["rust/phases/src/lib.rs", "docs/guidance/maps/buildings.md"] {
         let text = std::fs::read_to_string(root.join(rel)).unwrap();
         put(&root, rel, &text.replace("0001-gap", "0002-other"));
     }

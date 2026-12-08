@@ -14,7 +14,7 @@ feature 449 T152), its research claims with it.
 
 The generator's parts draw the bath, the three wells, the latrines and the fire-water tubs
 (`parts` in the spec); garden pavilions are not drawn. The formal entrance is the roji form's bare
-door, no genkan porch (docs/building-programs.md allows the one genkan on the office hall or none):
+door, no genkan porch (docs/guidance/maps/building-programs.md allows the one genkan on the office hall or none):
 a door at the office hall's front band's east end, where the hand sheet's genkan stands, facing
 open ground inside the main gate (449 T335; a DEVIATION from the hand sheet, which draws the genkan
 porch there).
@@ -60,7 +60,7 @@ boundary, so half of it lies inside - every rank-1 building here had been standi
 inside the masonry, with its own outline swallowed by the wall stroke. The placer now leaves
 the ink plus a foot and a half clear of its face (3 ft off a compound wall's centerline, 2.5 ft off the divider's; feature 374 wave 134, research 0092's "a foot or two"), and the inner-court
 garden zone moved 36 -> 38 ft so the shifted N-wall row still clears it. Checked by
-`tools/pack_audit.py` `structures_on_walls`; see docs/buildings.md "Walls and gates".
+`tools/pack_audit.py` `structures_on_walls`; see docs/guidance/maps/buildings.md "Walls and gates".
 
 2026-11-18 (feature 449 T182): the program's residence is Ochiba's as her sheet draws it - one 90 x 50 ft block of rooms (it was
 two room-less bars, 90 and 93 x 25 ft), the rear strip behind it and the kitchen as its ell - so the placer seats the house's two
@@ -91,7 +91,7 @@ the barracks' and the granary flows below it (with the granary seated first, pus
 rooms, between the house and the divider west of the karo's house, named `inner court` (about 64 x 24 ft that the void rule of
 0116's drawing page refuses unnamed), and the ground north of the garden between the kitchen and the shrine column named `service
 yard` (106 x 48 ft, as Ochiba's own sheet names the kitchen's work ground), the central open ground the old sheet left unnamed. The hearing court's floor is white gravel, the floor knob's first form (0099's drawing page: white gravel or river cobbles, each plan taking one), as Ochiba's own sheet captions it. The gatehouse stands in the south-west corner, as before: the program's forecourt holds the ground
-beside the gate (docs/buildings.md puts a gatehouse beside the gate - the forecourt zone, measured off Ochiba's sheet, is the program's).
+beside the gate (docs/guidance/maps/buildings.md puts a gatehouse beside the gate - the forecourt zone, measured off Ochiba's sheet, is the program's).
 The shrine's tree stands in the ground held past the shrine's south end as the shrine is seated, the cinnabar workshop below it. The
 water depth, each well's gear and roof rolled by the docs' formula (`random.Random(zlib.crc32(b"<sheet>:<knob>"))`), the wells numbered
 kitchen, garden, stables: water depth deep; well gear 1 pulley frame, well roof 1 roof; well gear 2 sweep, well roof 2 roof; well gear 3
@@ -118,7 +118,7 @@ drawn as a 6 ft one-bay gate inside the side gate's 5-8 ft band, not a wicket, 4
 or both (Pingyao and Wuyang west, Jiexiu east after 1677, both end bays in 1591) and nothing that set the side, so the end is a GUESS,
 and from the west door the arms reach this sheet's east-side garrison along the hall's front or round the forecourt.
 2026-11-22 (feature 449 T312 bundle; this order superseded by the T392 entry below): the back row's order (impl-drift 2026-11-22 on the writing and binding rooms' claim, DRIFTED): west to east the armory, the writing room, the binding room, the clerks' room and the day office, so the clerks' room adjoins the day office as research/questions/0113-the-office-hall-and-its-clerks-goyakusho.drawing.html places it at Takayama; where the two new rooms stand is a GUESS (Takayama attests them, not their place).
-2026-11-23 (feature 449 T367; impl-drift 2026-11-22 on docs/building-programs.md, OUTSIDE THE CHANGE; its back row's order and the study's seat superseded by the T392 entry below): the armory's end bay is a
+2026-11-23 (feature 449 T367; impl-drift 2026-11-22 on docs/guidance/maps/building-programs.md, OUTSIDE THE CHANGE; its back row's order and the study's seat superseded by the T392 entry below): the armory's end bay is a
 second roll of knob 4, since the armory's side varied across county offices (0123) and the end the Q1 line above kept was a GUESS -
 exactly `random.Random(zlib.crc32(b"ochiba-roundtrip-test:armory end bay")).choice(["west", "east"])` = east, recorded in the spec's
 knobs and held by the generator (the hand sheet's own roll gives west). The back row is drawn mirrored from the armory's end: east to

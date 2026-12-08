@@ -27,7 +27,7 @@ use crate::snapshot::{self as check, Seen, Tier};
 /// The world of the new shape, at the staged setting: the launcher committed to main; the coordinator's tree registered
 /// ([`super::world`]); the lane's tree at `.worktrees/land`, where the world made it (476 T35); `staging` and `develop` made by
 /// `make tiers-init`'s own function; the correctness tier's tree made by the pool; `review-tier` `builder` (no tier review asked) and
-/// the switch to `staged` run from the coordinator's tree, whose `dev/switches.json` is the record. The coordinator's tree.
+/// the switch to `staged` run from the coordinator's tree, whose `docs/settings/switches.json` is the record. The coordinator's tree.
 fn new_shape(w: &World) -> PathBuf {
     put(&w.clone, "scripts/gates/l7r-gate.sh", "");
     git(&w.clone, &["add", "-A"]);
@@ -143,7 +143,7 @@ fn the_new_shape_hands_out_hands_in_checks_and_lands_with_the_checkout_left_clea
     assert_eq!(layout.shape(), Shape::Layout);
     assert_eq!(layout.main_checkout(), w.checkout);
     assert_eq!(layout.switch_home(), coordinator);
-    assert!(coordinator.join("dev/switches.json").is_file());
+    assert!(coordinator.join("docs/settings/switches.json").is_file());
     let checkout_at = git(&w.checkout, &["rev-parse", "HEAD"]);
     // a handout of b1 at develop and its hand-in onto staging, the tree released; then a second, red, from the same tree
     let b1 = handed_out(&w, "T01", "T01.txt");

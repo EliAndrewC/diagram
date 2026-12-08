@@ -59,7 +59,7 @@ pub fn percent(part: usize, whole: usize) -> f64 {
 }
 
 /// The iteration switches' file, whose `port` entry is the port switch (feature 444 FR-023).
-pub const SWITCHES: &str = "dev/switches.json";
+pub const SWITCHES: &str = "docs/settings/switches.json";
 const PORT_STATES: [&str; 2] = ["rust-only", "integrated"];
 
 fn port_state(text: &str) -> Option<String> {

@@ -4,11 +4,11 @@ Append-only: one dated entry a change.
 
 ## 2026-12-07
 
-Made by feature 481 T13 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/guards/07-guard-table.md` at 9446630e5e, its relative links rewritten for this directory: the row opening "**a plan's decisions are reviewed before its tasks are ticke" (line 1). Cited by `rust/gate/crates/plan/src/plan.rs`.
+Made by feature 481 T13 (spec FR-001 to FR-003; plan D13, D14), label `CONVENTION`. Moved verbatim from `docs/guidance/process/guards/07-guard-table.md` at 9446630e5e, its relative links rewritten for this directory: the row opening "**a plan's decisions are reviewed before its tasks are ticke" (line 1). Cited by `rust/gate/crates/plan/src/plan.rs`.
 
 ## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 39 of `docs/guards/10-old-claude-md.md`; line 2 of `docs/guards/11-old-claude-md.md`. How each came here (part-line: why): 10-39: sorted: deferral.rs cites no ident; its crate's plan.rs cites PLAN_REVIEWED_BEFORE_TICK, the make decide step it runs in; 11-2: sorted: builder_stop_hooks.rs cites no ident; its CLEAR-verdict hold and its background-shell hold.
+Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 39 of `docs/guidance/process/guards/10-old-claude-md.md`; line 2 of `docs/guidance/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 10-39: sorted: deferral.rs cites no ident; its crate's plan.rs cites PLAN_REVIEWED_BEFORE_TICK, the make decide step it runs in; 11-2: sorted: builder_stop_hooks.rs cites no ident; its CLEAR-verdict hold and its background-shell hold.
 
 | guard | what it does | escape |
 |---|---|---|
@@ -17,4 +17,4 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 
 ## 2026-12-07: the knob table's row(s) moved here (481 T15)
 
-Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob row `TEXTS_CAP` (line 38). Cited now by `rust/gate/crates/plan/src/plan/history/index.rs` `TEXTS_CAP`, in each knob constant's doc comment (`PROCESS:`). `values` entries added to `ident.json`: `TEXTS_CAP` 4 (at `rust/gate/crates/plan/src/plan/history/index.rs:TEXTS_CAP#1`). No knob's value moved.
+Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/guidance/process/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob row `TEXTS_CAP` (line 38). Cited now by `rust/gate/crates/plan/src/plan/history/index.rs` `TEXTS_CAP`, in each knob constant's doc comment (`PROCESS:`). `values` entries added to `ident.json`: `TEXTS_CAP` 4 (at `rust/gate/crates/plan/src/plan/history/index.rs:TEXTS_CAP#1`). No knob's value moved.

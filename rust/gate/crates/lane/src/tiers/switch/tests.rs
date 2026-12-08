@@ -85,8 +85,8 @@ fn every_ground_that_does_not_stand_is_named_at_once_and_nothing_is_written() {
     assert!(e.contains("  - a hold stands on the lane ("), "{e}");
     let held = "by S: by hand), so its runner cannot start - make lane-release";
     assert!(e.contains(held), "{e}");
-    assert!(!dir.path().join("dev/switches.json").exists());
-    assert!(!coordinator.join("dev/switches.json").exists());
+    assert!(!dir.path().join("docs/settings/switches.json").exists());
+    assert!(!coordinator.join("docs/settings/switches.json").exists());
     assert!(knobs(&common).is_empty());
     // no reason, and a tree that is not the coordinator's: refused before the grounds are read
     let none = super::staged(&common, &coordinator, " ", NOW);
@@ -260,8 +260,8 @@ fn from_the_defaults_both_are_set_through_the_command_line_and_a_log_that_cannot
 fn a_record_that_does_not_read_and_a_set_that_fails_are_said() {
     let (dir, coordinator) = ready("switch-malformed");
     let common = dir.path().join(".git");
-    let ro = coordinator.join("dev/switches.json");
-    std::fs::create_dir_all(coordinator.join("dev")).unwrap();
+    let ro = coordinator.join("docs/settings/switches.json");
+    std::fs::create_dir_all(coordinator.join("docs/settings")).unwrap();
     std::fs::write(&ro, r#"{"start-base": {"state": "nowhere"}}"#).unwrap();
     let said = super::staged(&common, &coordinator, "go", NOW);
     assert_eq!(said.code, 2);
@@ -351,8 +351,8 @@ fn the_switch_runs_in_the_coordinator_s_tree_and_writes_its_record_there() {
     let said = super::staged(&common, &coordinator, "go", NOW);
     let got = (said.code, said.stderr.as_str());
     assert_eq!(got, (0, ""), "{}", said.stdout);
-    assert!(coordinator.join("dev/switches.json").is_file());
-    assert!(!dir.path().join("dev/switches.json").exists());
+    assert!(coordinator.join("docs/settings/switches.json").is_file());
+    assert!(!dir.path().join("docs/settings/switches.json").exists());
     assert_eq!(tiers::start_base(&common), Ok(tiers::Start::Develop));
     assert_eq!(
         knobs(&common),

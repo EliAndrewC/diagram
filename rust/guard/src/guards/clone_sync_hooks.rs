@@ -576,7 +576,7 @@ fn behind(cx: &Ctx, clone: &Path, registry: bool) -> Vec<Answer> {
         return vec![Answer::Refuse(format!(
             "BLOCKED: the mirror {m} is carrying a commit GitHub main does not have ({last}), so this clone cannot be judged against it - and \
 `sync-in` will NOT fix it: it reports success.\n\
-That is a STRAY COMMIT in main's tree, almost always a bare `cd /diagram` that leaked into the next command (docs/worktrees.md, \
+That is a STRAY COMMIT in main's tree, almost always a bare `cd /diagram` that leaked into the next command (docs/guidance/process/worktrees.md, \
 'Name the tree in the command').\n\
 It belongs to whoever made it. Do NOT reset it unless it is yours. Find that session \
 (ListAgents / SendMessage); the recovery that loses nothing is: format-patch or copy the content into THAT session's clone and commit it \
@@ -706,7 +706,7 @@ fn prompt(cx: &Ctx) -> Vec<String> {
         lines.push(format!(
             "clone-sync: .specify/feature.json is TRACKED again in {c} - it must stay gitignored. It OUTRANKS SPECIFY_FEATURE when spec-kit \
 resolves FEATURE_DIR, so a peer session's copy silently redirects your spec-kit writes into THEIR specs/NNN-*/. Fix: cd {c} && git rm \
---cached .specify/feature.json && git commit -m 'chore: untrack spec-kit active-feature pointer'   (docs/worktrees.md 'Concurrent \
+--cached .specify/feature.json && git commit -m 'chore: untrack spec-kit active-feature pointer'   (docs/guidance/process/worktrees.md 'Concurrent \
 sessions')",
             c = clone.display()
         ));

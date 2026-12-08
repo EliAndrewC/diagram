@@ -195,7 +195,7 @@ fn new_box(text: &str, done: &str, keys: &[String], ruling: &str) -> (String, St
 
 /// The claims switch: `report` (absent, or no `claims` entry) or `clean`; a malformed file or entry closes to `clean`.
 pub fn claims_mode(root: &Path) -> String {
-    let path = root.join("dev").join("switches.json");
+    let path = root.join("docs/settings/switches.json");
     if !path.is_file() {
         return "report".to_owned();
     }

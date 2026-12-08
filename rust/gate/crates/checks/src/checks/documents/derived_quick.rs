@@ -1,6 +1,6 @@
 //! The derived files are checked by `make quick` (feature 451 T198; the GM 2026-11-23, "check whether there are any other gaps like
 //! this"; the gap audit's item 10). `make done`'s preflight (`measure/src/preflight.rs`, `DERIVED`) regenerates each derived file and
-//! names it to commit, but `make quick` and the closing checks did not look at two of them, so a stale `docs/building-programs.md` or
+//! names it to commit, but `make quick` and the closing checks did not look at two of them, so a stale `docs/guidance/maps/building-programs.md` or
 //! glossary passed every check a builder runs and cost a red `make done`, about an hour each time (372's wave 106 met
 //! `building-programs.md` stale twice). So each derived target preflight regenerates has its `--check` line in `make quick`'s recipe,
 //! which the closing checks run, and a new derived file added to preflight is red here until quick checks it.

@@ -178,7 +178,7 @@ is "tools_cargo: the passwd home's cargo, else PATH's" "$want" "$got"
 T12="$TMP/tools12"; rm -rf "$T12"
 L7R_TOOLS_DIR="$T12" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" check "$R"
 is "check, off the staged tiers: no tools turned on" "no" "$([ -e "$T12/on" ] && echo yes || echo no)"
-mkdir -p "$R/dev"; printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$R/dev/switches.json"
+mkdir -p "$R/docs/settings"; printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$R/docs/settings/switches.json"
 git -C "$R" update-ref refs/heads/develop HEAD
 fresh
 t0=$SECONDS

@@ -38,7 +38,7 @@ fn at_staged_a_box_staging_holds_and_the_clone_lacks_is_queued() {
     // staged: staging's box is the queue's, its waits' too
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         r#"{"hand-in-base": {"state": "staged", "why": "a test"}}"#,
     );
     let said = ask(
@@ -92,7 +92,7 @@ fn at_staged_a_feature_directory_staging_alone_holds_is_queued_and_listed() {
     assert!(said.stderr.contains("no specs/9002-* directory in "));
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         r#"{"hand-in-base": {"state": "staged", "why": "a test"}}"#,
     );
     let said = ask("queue-add", &["T01", "9002", "fix"], &root);

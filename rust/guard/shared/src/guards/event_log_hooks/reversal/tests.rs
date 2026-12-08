@@ -27,7 +27,7 @@ pub(super) fn parse_all(text: &str, path: &Value) -> Vec<Value> {
 /// The paths a screen could get wrong: plain, a quote, a backslash, non-ASCII, a control character, DEL, empty, and no string at all.
 pub(super) fn odd_paths() -> Vec<Value> {
     vec![
-        json!("/c/docs/usage.md"),
+        json!("/c/docs/guidance/maps/usage.md"),
         json!("/c/a \"quoted\" name.md"),
         json!("C:\\clone\\a.md"),
         json!("/c/caf\u{e9}/\u{5c71}.md"),
@@ -41,7 +41,7 @@ pub(super) fn odd_paths() -> Vec<Value> {
 
 #[test]
 fn only_the_lines_that_could_be_an_edit_of_the_path_are_parsed() {
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let other = json!("/c/docs/other.md");
     let mut text = String::new();
     for i in 0..40 {
@@ -53,7 +53,7 @@ fn only_the_lines_that_could_be_an_edit_of_the_path_are_parsed() {
     text.push_str(&row("PreToolUse", "Edit", &p, "A"));
     text.push('\n');
     text.push_str(&row("PostToolUse", "Edit", &p, "post"));
-    text.push_str("\nnot json \"Edit\" \"/c/docs/usage.md\"\n");
+    text.push_str("\nnot json \"Edit\" \"/c/docs/guidance/maps/usage.md\"\n");
     text.push_str(&row("PreToolUse", "Write", &p, "w"));
     text.push_str("\n  ");
     text.push_str(&row("PreToolUse", "Edit", &p, "B"));
@@ -81,7 +81,7 @@ fn a_path_json_spells_several_ways_is_screened_by_the_tool_alone_and_misses_no_l
     // lines another writer could have written: every non-ASCII and the quote as \u escapes, and spaces at the colons
     text.push_str("{\"ev\": \"PreToolUse\", \"tool\": \"Edit\", \"path\": \"/c/caf\\u00e9/\\u5c71.md\", \"old\": \"py\"}\n");
     text.push_str("{\"ev\":\"PreToolUse\",\"tool\":\"Edit\",\"path\":\"/c/a \\u0022quoted\\u0022 name.md\",\"old\":\"u22\"}\n");
-    text.push_str("{\"ev\": \"PreToolUse\", \"tool\": \"Edit\", \"path\": \"/c/docs/usage.md\", \"old\": \"spaced\"}\n");
+    text.push_str("{\"ev\": \"PreToolUse\", \"tool\": \"Edit\", \"path\": \"/c/docs/guidance/maps/usage.md\", \"old\": \"spaced\"}\n");
     for p in odd_paths() {
         let (olds, parsed) = replaced(text.as_bytes(), &p, CHUNK);
         assert_eq!(olds, parse_all(&text, &p), "{p}");
@@ -92,7 +92,7 @@ fn a_path_json_spells_several_ways_is_screened_by_the_tool_alone_and_misses_no_l
     assert!(
         twice("/c/caf\u{e9}/\u{5c71}.md")
             && twice("/c/a \"quoted\" name.md")
-            && twice("/c/docs/usage.md")
+            && twice("/c/docs/guidance/maps/usage.md")
     );
 }
 
@@ -103,7 +103,7 @@ fn the_needle_is_the_path_only_where_it_has_one_spelling() {
     assert_eq!(
         needles,
         [
-            plain("/c/docs/usage.md"),
+            plain("/c/docs/guidance/maps/usage.md"),
             None,
             None,
             None,
@@ -114,8 +114,13 @@ fn the_needle_is_the_path_only_where_it_has_one_spelling() {
             None
         ]
     );
-    let line = row("PreToolUse", "Edit", &json!("/c/docs/usage.md"), "A");
-    assert!(candidate(&line, Some("\"/c/docs/usage.md\"")));
+    let line = row(
+        "PreToolUse",
+        "Edit",
+        &json!("/c/docs/guidance/maps/usage.md"),
+        "A",
+    );
+    assert!(candidate(&line, Some("\"/c/docs/guidance/maps/usage.md\"")));
     assert!(candidate(&line, None));
     assert!(!candidate(&line, Some("\"/c/docs/other.md\"")));
     assert!(!candidate(&line.replace("Edit", "Write"), None));
@@ -199,7 +204,7 @@ fn the_chunked_read_keeps_the_full_parses_lines_at_every_chunk_size() {
 
 #[test]
 fn an_interrupted_read_is_retried_and_a_failed_one_keeps_the_whole_lines_before_it() {
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let text = edged(&p);
     let read = |fail_at| {
         let log = Halting {
@@ -218,11 +223,11 @@ fn an_interrupted_read_is_retried_and_a_failed_one_keeps_the_whole_lines_before_
 
 #[test]
 fn a_line_that_is_not_utf8_costs_only_itself() {
-    let p = json!("/c/docs/usage.md");
+    let p = json!("/c/docs/guidance/maps/usage.md");
     let d = crate::tempdir::TempDir::new("guard-events-not-utf8");
     let log = d.join("log.jsonl");
     let mut bytes = row("PreToolUse", "Edit", &p, "A").into_bytes();
-    bytes.extend_from_slice(b"\n{\"ev\":\"PreToolUse\",\"tool\":\"Edit\",\"path\":\"/c/docs/usage.md\",\"old\":\"\xff\"}\n");
+    bytes.extend_from_slice(b"\n{\"ev\":\"PreToolUse\",\"tool\":\"Edit\",\"path\":\"/c/docs/guidance/maps/usage.md\",\"old\":\"\xff\"}\n");
     std::fs::write(&log, bytes).unwrap();
     // the earlier Edit's put-back is caught; the whole-string read found nothing in a log holding one bad byte
     assert!(reversal(&log, &p, &json!("B"), &json!("A")));

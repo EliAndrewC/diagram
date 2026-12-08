@@ -53,7 +53,7 @@ pub fn split(item: &str) -> Result<(Option<Cond>, String)> {
         return Err(Error::new(
             "ValueError",
             format!(
-                "a modal condition is written [knob=value] or [knob=value|value], lower case: {} (dev/modals.md M22)",
+                "a modal condition is written [knob=value] or [knob=value|value], lower case: {} (docs/guidance/maps/modals.md M22)",
                 repr(&head)
             ),
         ));
@@ -204,7 +204,7 @@ pub fn check(tree: &Path, name: &str, conds: &[Option<Cond>]) -> Result<()> {
             return Err(Error::new(
                 "ValueError",
                 format!(
-                    "{name}: [{knob}=...] names no registered knob - one of {} (dev/modals.md M22)",
+                    "{name}: [{knob}=...] names no registered knob - one of {} (docs/guidance/maps/modals.md M22)",
                     str_list(&names)
                 ),
             ));
@@ -218,7 +218,7 @@ pub fn check(tree: &Path, name: &str, conds: &[Option<Cond>]) -> Result<()> {
             return Err(Error::new(
                 "ValueError",
                 format!(
-                    "{name}: [{knob}={}]: {} not among {knob}'s forms {} (dev/modals.md M22)",
+                    "{name}: [{knob}={}]: {} not among {knob}'s forms {} (docs/guidance/maps/modals.md M22)",
                     values.join("|"),
                     str_list(&bad),
                     value_repr(&Value::Array(forms.clone()))

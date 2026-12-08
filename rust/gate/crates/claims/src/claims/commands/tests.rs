@@ -10,8 +10,10 @@ use crate::claims::tests::{claims, commit_as_origin, fixture, fixture_with, reco
 use crate::record::testkit::put;
 
 fn index(root: &Path) -> Value {
-    serde_json::from_str(&std::fs::read_to_string(root.join("dev/claims-index.json")).unwrap())
-        .unwrap()
+    serde_json::from_str(
+        &std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap(),
+    )
+    .unwrap()
 }
 
 fn reply(root: &Path, text: &str) -> String {
@@ -37,7 +39,7 @@ fn what_is_owed_then_bundled_then_recorded() {
     let got = claims(&root, &["owed"]);
     assert_eq!(got.code, 0);
     for want in [
-        "claims-form: docs/buildings.md:14 Deep: no claim - add a `<!-- Research: <label> - <backing> -->` comment - the gate's test_claims_coverage fails on it",
+        "claims-form: docs/guidance/maps/buildings.md:14 Deep: no claim - add a `<!-- Research: <label> - <backing> -->` comment - the gate's test_claims_coverage fails on it",
         "claims-label: rust/phases/src/owed.rs::assist#help - its account says the code departs",
         "new              rust/phases/src/owed.rs::TABLE#table",
         "claims-owed: rust/phases/src/owed.rs::plumb is new and carries only its module's NONE",
@@ -258,8 +260,9 @@ fn record_and_report(root: &Path, out: &Path) {
         "{}",
         got.stdout
     );
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     std::fs::write(
-        root.join("dev/claims-deferred.json"),
+        root.join("docs/settings/claims-deferred.json"),
         "{\"units\": [\"rust/phases/src/owed.rs::TABLE\"]}",
     )
     .unwrap();
@@ -358,14 +361,14 @@ fn a_re_check_is_refused_on_a_page_or_a_context_it_cannot_name() {
         &[
             "bundle",
             "--units",
-            "docs/buildings.md::Walls#walls",
+            "docs/guidance/maps/buildings.md::Walls#walls",
             "--reason",
             "a re check",
         ],
     );
     assert_eq!(got.code, 0);
     let manifest = l7r_gate_core::record::bundle::default_root()
-        .join("claims-docs-buildings-md-walls-walls/MANIFEST.md");
+        .join("claims-docs-guidance-maps-buildings-md-walls-walls/MANIFEST.md");
     assert!(got.stdout.starts_with(&manifest.display().to_string()));
     assert!(got
         .stdout
@@ -386,9 +389,13 @@ fn the_backfills_rekey_and_refingerprint() {
     let mut ix = index(&root);
     let key = "rust/phases/src/lib.rs::GAP#gap";
     ix[key].as_object_mut().unwrap().remove("pages");
-    let walls = "docs/buildings.md::Walls#walls";
+    let walls = "docs/guidance/maps/buildings.md::Walls#walls";
     ix[walls].as_object_mut().unwrap().remove("section");
-    std::fs::write(root.join("dev/claims-index.json"), ix.to_string()).unwrap();
+    std::fs::write(
+        root.join("docs/generated/claims-index.json"),
+        ix.to_string(),
+    )
+    .unwrap();
     let got = claims(&root, &["backfill"]);
     assert_eq!(
         got.stdout,
@@ -424,7 +431,11 @@ fn a_moved_unit_is_rekeyed_and_a_star_change_refingerprinted() {
     let before = super::codes(&crate::claims::scope::all_units(&root, false).unwrap());
     let mut ix = index(&root);
     ix[reach]["code"] = json!(before[reach].0);
-    std::fs::write(root.join("dev/claims-index.json"), ix.to_string()).unwrap();
+    std::fs::write(
+        root.join("docs/generated/claims-index.json"),
+        ix.to_string(),
+    )
+    .unwrap();
     let got = claims(&root, &["refingerprint"]);
     assert_eq!(got.stdout, "claims-refingerprint: 1 claim row(s) carried to the current fingerprint (a `.py` unit's star re-exports, 417 T54; a Rust unit's constant reads, 449 T166), their code otherwise unchanged\n");
     // the migration is recorded, one row a run that carries any (feature 449 T166)
@@ -441,8 +452,12 @@ fn a_section_claim_s_old_code_is_backfilled_to_its_own_line() {
     let mut idx = serde_json::Map::new();
     assert_eq!(backfill_sections(&cur, &mut idx, &mut store), 0);
     let unit = std::rc::Rc::new(
-        crate::claims::units::doc_units(crate::claims::tests::BUILDINGS, "docs/buildings.md", None)
-            .remove(0),
+        crate::claims::units::doc_units(
+            crate::claims::tests::BUILDINGS,
+            "docs/guidance/maps/buildings.md",
+            None,
+        )
+        .remove(0),
     );
     let claim = unit.claims[0].clone();
     let old = crate::claims::units::sha(&format!("{}\x1f{}", unit.core, claim.normalized()));
@@ -492,9 +507,9 @@ fn changed(tag: &str) -> l7r_shared::tempdir::TempDir {
             .replace("GAP: f64 = 12.0", "GAP: f64 = 12.5"),
     )
     .unwrap();
-    let buildings = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let buildings = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         buildings
             .replace("Walls stand.", "Walls stand tall.")
             .replace("  continued\n", "  continued to wall height 12 ft\n"),
@@ -515,7 +530,7 @@ fn triaged(root: &Path) -> String {
         .stdout
         .contains("claims-triage: 1 claim(s) cleared by the tool"));
     assert_eq!(
-        index(root)["docs/buildings.md::Walls#walls"]["cleared"],
+        index(root)["docs/guidance/maps/buildings.md::Walls#walls"]["cleared"],
         crate::claims::triage::TOOL_CLEARED
     );
     let manifest = std::fs::read_to_string(t.join("MANIFEST.md")).unwrap_or_default();
@@ -540,12 +555,12 @@ fn the_triage_s_reply_sends_on_what_it_names_and_refuses_the_rest() {
     let to = triaged(&root);
     let r = reply(
         &root,
-        "TOUCHES `docs/buildings.md::Walls#wall height` - it bears\n",
+        "TOUCHES `docs/guidance/maps/buildings.md::Walls#wall height` - it bears\n",
     );
     let got = claims(&root, &["triaged", "--bundle", &to, "--reply", &r]);
-    assert!(got
-        .stdout
-        .contains("claims-triaged: touched: docs/buildings.md::Walls#wall height - it bears"));
+    assert!(got.stdout.contains(
+        "claims-triaged: touched: docs/guidance/maps/buildings.md::Walls#wall height - it bears"
+    ));
     assert!(got
         .stdout
         .contains("sent on to impl-drift (1 named by the reply"),);
@@ -555,7 +570,7 @@ fn the_triage_s_reply_sends_on_what_it_names_and_refuses_the_rest() {
         2
     );
     assert_eq!(
-        index(&root)["docs/buildings.md::Walls#wall height"]["triage"],
+        index(&root)["docs/guidance/maps/buildings.md::Walls#wall height"]["triage"],
         "touched"
     );
 }
@@ -567,7 +582,7 @@ fn a_triage_reply_the_parser_cannot_read_is_refused_and_clears_nothing() {
     let root = changed("claims-cmd-triaged-closed");
     let to = triaged(&root);
     let before = std::fs::read_to_string(root.join(crate::claims::index::INDEX)).unwrap();
-    let key = "docs/buildings.md::Walls#wall height";
+    let key = "docs/guidance/maps/buildings.md::Walls#wall height";
     for (text, says) in [
         (
             format!("- TOUCHES `{key}` - it bears\n"),
@@ -624,7 +639,7 @@ fn a_triage_clear_by_a_mixed_build_is_owed_again_in_a_landing_alone() {
     use l7r_gate_core::build::with;
     let root = changed("claims-cmd-triaged-build");
     let to = triaged(&root);
-    let key = "docs/buildings.md::Walls#wall height";
+    let key = "docs/guidance/maps/buildings.md::Walls#wall height";
     let r = reply(&root, "NONE\n");
     let out = std::process::Command::new("git")
         .arg("-C")
@@ -672,7 +687,7 @@ fn a_triage_clear_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
     use l7r_gate_core::build::with;
     let root = changed("claims-cmd-triaged-own");
     let to = triaged(&root);
-    let key = "docs/buildings.md::Walls#wall height";
+    let key = "docs/guidance/maps/buildings.md::Walls#wall height";
     let r = reply(&root, "NONE\n");
     let file = "rust/gate/src/lib.rs";
     let run = |args: &[&str]| {
@@ -711,36 +726,36 @@ fn a_triage_clear_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
 #[test]
 fn the_triage_replay_names_each_claim_s_fate_and_writes_nothing() {
     let root = changed("claims-cmd-replay");
-    let before = std::fs::read_to_string(root.join("dev/claims-index.json")).unwrap();
+    let before = std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap();
     let to = root.join("r").to_string_lossy().into_owned();
     let got = claims(&root, &["triage-replay", "--out", &to]);
     for want in [
-        "docs/buildings.md::Walls#walls\tsection triage\tcleared by the tool\n",
-        "docs/buildings.md::Walls#wall height\tsection triage\tsent\n",
+        "docs/guidance/maps/buildings.md::Walls#walls\tsection triage\tcleared by the tool\n",
+        "docs/guidance/maps/buildings.md::Walls#wall height\tsection triage\tsent\n",
         "claims-triage-replay: 5 claim(s) owed a triage: 1 cleared by the tool, 4 sent\n",
     ] {
         assert!(got.stdout.contains(want), "{want}\n----\n{}", got.stdout);
     }
     assert_eq!(
-        std::fs::read_to_string(root.join("dev/claims-index.json")).unwrap(),
+        std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap(),
         before
     );
     // a page move alone (feature 432) and a section whose removed block the history no longer shows (forced)
     let root = recorded("claims-cmd-replay-forced");
     let page = root.join("research/questions/0001-gap.html");
     std::fs::write(&page, "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>\n<p>The gap is 12 ft.</p>\n<p>A second block.</p>\n<p>A third, new.</p>\n").unwrap();
-    let b = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let b = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         b.replace("Walls stand.\n", ""),
     )
     .unwrap();
     let ix = index(&root);
-    let section = ix["docs/buildings.md::Walls#walls"]["section"]
+    let section = ix["docs/guidance/maps/buildings.md::Walls#walls"]["section"]
         .as_str()
         .unwrap()
         .to_owned();
-    let store_path = root.join("dev/claims-pages.json");
+    let store_path = root.join("docs/generated/claims-pages.json");
     let mut store: Value =
         serde_json::from_str(&std::fs::read_to_string(&store_path).unwrap()).unwrap();
     store[&section].as_array_mut().unwrap().push(json!("lost"));
@@ -759,9 +774,9 @@ fn the_triage_replay_names_each_claim_s_fate_and_writes_nothing() {
 #[test]
 fn a_triage_the_tool_clears_whole_dispatches_nothing() {
     let root = recorded("claims-cmd-tool-clears");
-    let b = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let b = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         b.replace("Walls stand.\n", "**Walls** `stand`.\n"),
     )
     .unwrap();

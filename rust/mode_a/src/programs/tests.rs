@@ -151,7 +151,7 @@ fn the_command_writes_checks_and_refuses_as_the_python_did() {
     let dir = kinds_tree("mode-a-main");
     let tree = dir.path();
     std::fs::create_dir_all(tree.join("l7r/diagram/buildings")).unwrap();
-    std::fs::create_dir_all(tree.join("docs")).unwrap();
+    std::fs::create_dir_all(tree.join("docs/guidance/maps")).unwrap();
     std::fs::write(tree.join(DECLARATION), declaration().to_string()).unwrap();
     let page = tree.join(PROGRAMS);
     let shown = super::relpath(&page.to_string_lossy(), "");

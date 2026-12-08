@@ -1,18 +1,18 @@
 ---
 kind: adopted
 title: the measurement document's facts read against the code by a reader that did not write them
-for: every fact docs/measurement.md states is true of the code, so a session, the process reviewer or an outside reader acting on it looks in the right place and reads a figure right (479 T34; spec FR-037, SC-024, SC-029; plan D31)
+for: every fact docs/guidance/process/measurement.md states is true of the code, so a session, the process reviewer or an outside reader acting on it looks in the right place and reads a figure right (479 T34; spec FR-037, SC-024, SC-029; plan D31)
 measured: 2026-12-07
 measurement: read 2026-12-07 by 479 T34 at base be24675412 - ten measure-reader (Sonnet) dispatches, one a part of the document (the opening and section 1; sections 2, 3, 4 and 5; section 6 in two halves; sections 7 and 8; section 9; the reference tables), 426 claims judged on the first reading: 402 HOLDS, 13 WRONG, 11 CANNOT-TELL; every WRONG fixed in the text and every CANNOT-TELL checked or reworded, then two fresh dispatches read the changed passages and the reference tests (110 claims: 100 HOLDS, 3 WRONG, 7 CANNOT-TELL), those fixed too; a third fresh dispatch read them again (34 rows: 27 HOLDS, 5 WRONG, 2 CANNOT-TELL, recounted from its reply's table, whose own tally said 25 HOLDS; one HOLDS row, its #25, is the reader's own date check, not a claim of the document), those fixed too; a fourth read those fixes (19 claims: 14 HOLDS, 2 WRONG, 3 CANNOT-TELL outside its passages, the CANNOT-TELLs read whole by the fifth), the two fixed, and a fifth read the last passages (20 claims: 20 HOLDS); every claim now HOLDS; the rows below
-command: one measure-reader dispatch a part of docs/measurement.md, told to list every factual claim and return HOLDS, WRONG or CANNOT-TELL with the file and line read, each list checked item by item against the code's own
-falsifier: a fact of docs/measurement.md a later reading finds wrong at the commit it was read at, or a session misled by one
+command: one measure-reader dispatch a part of docs/guidance/process/measurement.md, told to list every factual claim and return HOLDS, WRONG or CANNOT-TELL with the file and line read, each list checked item by item against the code's own
+falsifier: a fact of docs/guidance/process/measurement.md a later reading finds wrong at the commit it was read at, or a session misled by one
 threshold: one WRONG found by a later reading of a passage this one judged HOLDS (GUESS)
 cost: 15 measure-reader dispatches, about 790k subagent tokens and 35 minutes of agent time (2026-12-07)
 last-audited: 2026-12-07
 cadence-days: 30
 ---
 
-479 T34 (the GM 2026-12-07: "the document's author is not its reviewer"). docs/measurement.md was written by 479 T32; its author
+479 T34 (the GM 2026-12-07: "the document's author is not its reviewer"). docs/guidance/process/measurement.md was written by 479 T32; its author
 flagged two lists as only spot-checked, the review kinds and the program classes: the program classes were WRONG (two of ten
 missing), the review kinds HOLD. Each row is one claim: the part, the document's line at the first reading (base be24675412),
 the claim, the first verdict, the evidence, and where it was not HOLDS, the fix and the verdict on the fresh re-read. Bare module
@@ -32,7 +32,7 @@ audit entry takes that name.
 |---|---|---|---|---|---|
 | A1 | 8-9 | process-idents.md holds the self-assessment runs | HOLDS | docs/process/process-idents.md:79-81 | |
 | A2 | 10-12 | facts read from the code as built, 479 T32, 2026-12-07 | CANNOT-TELL | git log: be24675412, 2026-12-07 | re-read HOLDS (git log of the file); the sentence now also names this audit |
-| A3 | 11-12 | the reference table names a module and a test per concept | HOLDS | docs/measurement.md:444-470 | |
+| A3 | 11-12 | the reference table names a module and a test per concept | HOLDS | docs/guidance/process/measurement.md:444-470 | |
 | A4 | 17-18 | spec-kit tasks live in specs/<NNN-slug>/tasks.md | HOLDS | specs/479-process-idents/tasks.md | |
 | A5 | 22-23 | a builder works in a pool tree | HOLDS | Makefile:878 | |
 | A6 | 23 | a builder ends by handing in one commit, make builder-done | HOLDS | Makefile:878 | |
@@ -50,9 +50,9 @@ audit entry takes that name.
 | A18 | 50-54 | the blocking ruling's quotation, in "What counts as blocking time" | HOLDS | docs/process/process-decisions.md:268,302-303 | |
 | A19 | 56-59 | the "supremacy" quotation at reviewer-notes.md line 268 | HOLDS | docs/process/reviewer-notes.md:268 | |
 | A20 | 62-63 | root CLAUDE.md: when stuck, the next step is a measurement | HOLDS | CLAUDE.md:71 | |
-| A21 | 63-64 | CLAUDE.md: a claim something cannot be done is settled by measuring first | CANNOT-TELL | CLAUDE.md:71 holds only the first sentence | sentence removed; now quotes CLAUDE.md:71 and docs/spec-kit-and-reviews.md:37, re-read HOLDS (verbatim); the parenthetical "the project's words, no words of the GM's" was CANNOT-TELL on the third reading (spec-kit-and-reviews.md:37 sits under a GM-dated heading) and is removed |
-| A22 | 66-68 | efficiency-tooling.md: a profile put 78% of wall time in model turn latency | HOLDS | docs/efficiency-tooling.md:14-15 | |
-| A23 | 66-68 | iterations are expensive in wall-clock time | HOLDS | docs/efficiency-tooling.md:10-14 | |
+| A21 | 63-64 | CLAUDE.md: a claim something cannot be done is settled by measuring first | CANNOT-TELL | CLAUDE.md:71 holds only the first sentence | sentence removed; now quotes CLAUDE.md:71 and docs/guidance/process/spec-kit-and-reviews.md:37, re-read HOLDS (verbatim); the parenthetical "the project's words, no words of the GM's" was CANNOT-TELL on the third reading (spec-kit-and-reviews.md:37 sits under a GM-dated heading) and is removed |
+| A22 | 66-68 | efficiency-tooling.md: a profile put 78% of wall time in model turn latency | HOLDS | docs/guidance/process/efficiency-tooling.md:14-15 | |
+| A23 | 66-68 | iterations are expensive in wall-clock time | HOLDS | docs/guidance/process/efficiency-tooling.md:10-14 | |
 
 ## Section 2, the units (lines 71-103)
 
@@ -269,7 +269,7 @@ audit entry takes that name.
 | E59 | 248 | the lane's log | HOLDS | rust/guard/shared/src/lane_wake.rs:25 | |
 | E60 | 249 | the pool's log | HOLDS | rust/guard/shared/src/builder_queue.rs:94-95 | |
 | E61 | 249 | the sampler's samples | HOLDS | sampler.rs:12 | |
-| E62 | 197 | four sources | HOLDS | docs/measurement.md:199-246 | |
+| E62 | 197 | four sources | HOLDS | docs/guidance/process/measurement.md:199-246 | |
 
 ## Section 6, the reports, first half (lines 253-299)
 
@@ -362,7 +362,7 @@ audit entry takes that name.
 | G45 | 341 | one Phase line a suite | HOLDS | Makefile:428-434 | |
 | G46 | 342-343 | events-refile re-files pre-451-T26 lines | HOLDS | Makefile:650-651 | |
 | G47 | 342-343 | it prints its counts | HOLDS | Makefile:650 | |
-| G48 | 344 | coordinator-handover in the first table | HOLDS | docs/measurement.md:274 | |
+| G48 | 344 | coordinator-handover in the first table | HOLDS | docs/guidance/process/measurement.md:274 | |
 | G49 | 346 | step-back writes the arbiter's bundle | HOLDS | stepback_bundle.rs:1-2 | |
 | G50 | 346-347 | time, dispatches, refusals, fix yields | HOLDS | stepback_bundle.rs:11-13 | |
 | G51 | 349-350 | events.rs: every clone's log, deduplicated, in order | HOLDS | events.rs:1-5 | third reading WRONG: `event_logs` (events.rs:368-374) reads the one log in the common directory since 476 T79; the module doc's "every clone's" is stale (filed: T38); fourth reading WRONG on "one for every tree" (events.rs:374-381 returns one path); now "the one log in the git common directory that every tree writes to, and any transcript"; fifth reading HOLDS (events.rs:370-391,538-564) |
@@ -385,14 +385,14 @@ audit entry takes that name.
 | H6 | 364-365 | task-add BENEFIT= | HOLDS | Makefile:695 | |
 | H7 | 365 | BENEFIT_OK=, [benefit: unknown, GUESS] | HOLDS | Makefile:695 | |
 | H8 | 365 | its rank within the class | HOLDS | Makefile:695 | |
-| H9 | 365-366 | the source is a figure from these reports (performance-checklist.md) | CANNOT-TELL | docs/performance-checklist.md has no BENEFIT rule | now cites `make task-add`'s help line, 461 T220, and the checklist only for question 7; re-read HOLDS (Makefile:695; performance-checklist.md:52,59-60) |
-| H10 | 366 | a plan section states whether a measurement decided it | HOLDS | docs/performance-checklist.md:59 | |
+| H9 | 365-366 | the source is a figure from these reports (performance-checklist.md) | CANNOT-TELL | docs/guidance/process/performance-checklist.md has no BENEFIT rule | now cites `make task-add`'s help line, 461 T220, and the checklist only for question 7; re-read HOLDS (Makefile:695; performance-checklist.md:52,59-60) |
+| H10 | 366 | a plan section states whether a measurement decided it | HOLDS | docs/guidance/process/performance-checklist.md:59 | |
 | H11 | 367-368 | the builder count is set from these measurements | HOLDS | docs/process/audits/builder-count.md:6,8 | |
 | H12 | 368 | its four inputs | HOLDS | docs/process/audits/builder-count.md:6 | |
 | H13 | 369 | tool-yield, fix-yield, review-census, review-yield exist | HOLDS | Makefile:611,615,1408,1529 | |
-| H14 | 369-371 | efficiency-tooling.md section 8 | HOLDS | docs/efficiency-tooling.md:193,196 | |
+| H14 | 369-371 | efficiency-tooling.md section 8 | HOLDS | docs/guidance/process/efficiency-tooling.md:193,196 | |
 | H15 | 372 | measurements under docs/records/measurements/<date>/ | HOLDS | docs/records/measurements/ | |
-| H16 | 372-373 | decisions in process-decisions.md with falsifier | HOLDS | docs/performance-checklist.md:55-58 | |
+| H16 | 372-373 | decisions in process-decisions.md with falsifier | HOLDS | docs/guidance/process/performance-checklist.md:55-58 | |
 | H17 | 373 | figures re-runs the recorded ones | HOLDS | Makefile:1036 | |
 | H18 | 378 | the defaults are GUESSES | HOLDS | docs/process/process-decisions.md:302 | |
 | H19 | 379-380 | a clue overrides only where given | HOLDS | task_time/book/tier.rs:22-23 | |
@@ -411,7 +411,7 @@ audit entry takes that name.
 | H32 | 388-389 | `MAX_S`, 4 hours | HOLDS | census.rs:25-27 | |
 | H33 | 389 | `SECTION_LINES`, `GM_MESSAGES` | HOLDS | handover.rs:43-47 | |
 | H34 | 381-382 | each knob in its module doc or comment | HOLDS | as H21-H33 | |
-| H35 | 391-392 | "turn" means three things | HOLDS | docs/measurement.md:82-89 | |
+| H35 | 391-392 | "turn" means three things | HOLDS | docs/guidance/process/measurement.md:82-89 | |
 | H36 | 392 | turn-time's turn; the turns table's model calls | HOLDS | task_time/turns.rs:5-18 | |
 | H37 | 393-394 | `tok` short on 16 of 17 stops, 2026-11-21 | HOLDS | where_time/columns/spent.rs:19-22 | |
 | H38 | 394-395 | the stop's sum only a fallback | HOLDS | spent.rs:19-20 | |

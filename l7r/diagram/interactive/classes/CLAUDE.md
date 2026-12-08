@@ -27,9 +27,9 @@ families below keep the Python module names the registry still uses (`Family::mo
 
 ## Writing an entry
 
-**What a modal SAYS is governed by `dev/modals.md`** (feature 319): the reader, the tabs (About / Guesses / Depiction /
+**What a modal SAYS is governed by `docs/guidance/maps/modals.md`** (feature 319): the reader, the tabs (About / Guesses / Depiction /
 References), the questions each kind's About answers, where a guess, a deviation and a convention go, and which questions the
-References tab lists. A kind particular to one sheet or to the setting follows `dev/modals-particular.md`. The checks that hold
+References tab lists. A kind particular to one sheet or to the setting follows `docs/guidance/maps/modals-particular.md`. The checks that hold
 them are `modal-form` and `modal-research`, owed by a modal whose prose or `Entry:` changed.
 
 ```text
@@ -57,7 +57,7 @@ Drawing: research/questions/0045-chickens-and-chicken-coops.drawing.html
   `not recorded`), `Entry:` (the research questions the text was written FROM, in the form `sources.py` parses - the
   References tab), and an optional `Form: particular`.
 - **No class-level label** (feature 319): the classification is per statement - a guess is a Guesses bullet, a deviation is
-  said in About where it applies, a convention on the Depiction tab (`dev/modals.md` M11-M13). `What:`, `Why:`, `Note:`,
+  said in About where it applies, a convention on the Depiction tab (`docs/guidance/maps/modals.md` M11-M13). `What:`, `Why:`, `Note:`,
   `Caveat:` and `Label:` are refused by name: don't let the parser forget them, because an unrecognized `Why:` line would
   silently join the About paragraph above it.
 - ONE class attribute stays: `key` - the tag the engine writes on the ink and the CSS token. It is code:
@@ -71,4 +71,4 @@ The 51 entries were converted by script from the old `_DEFS` tuple (feature 189)
 holds the old fields, and `test_classes_docstrings.py` still proves `name`, `covers` and the sibling texts equal it.
 
 **When a research page a modal was written from changes**, the modal owes the modal checks and the push refuses until
-they are answered: [`dev/modals.md`](../../../../dev/modals.md), the last section.
+they are answered: [`docs/guidance/maps/modals.md`](../../../../docs/guidance/maps/modals.md), the last section.

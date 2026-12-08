@@ -396,9 +396,9 @@ fn a_changed_decisions_block_owes_the_approach_answered_again() {
     );
     let root = dir.parent().unwrap().parent().unwrap().to_owned();
     git(&root, &["init", "-q", "-b", "main"]);
-    std::fs::create_dir_all(root.join("docs")).unwrap();
+    std::fs::create_dir_all(root.join("docs/guidance/process")).unwrap();
     std::fs::write(
-        root.join("docs/approach-checklist.md"),
+        root.join("docs/guidance/process/approach-checklist.md"),
         "## A. x\n\n1. one\n",
     )
     .unwrap();

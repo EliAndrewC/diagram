@@ -1,5 +1,5 @@
 //! `l7r-gate make-docs [root] [--write|--check]` - the make-target reference generated from the Makefile itself, so it cannot go stale:
-//! `make docs` writes `docs/make-targets.html`, and `make static`, the push's `make-docs` row and the land's first pass check it (the
+//! `make docs` writes `docs/generated/make-targets.html`, and `make static`, the push's `make-docs` row and the land's first pass check it (the
 //! last two in process, [`check`] and [`write`]). Ported whole from `scripts/make-docs.py` by feature 449 T135
 //! (`ask:449-phase3-remainder`); it lives in `cohort` because the push and the land, which build on it, ask it in process.
 //!
@@ -34,7 +34,7 @@ use l7r_shared::speckit::{py_path, splitlines};
 
 use crate::Reply;
 
-const OUT: &str = "docs/make-targets.html";
+const OUT: &str = "docs/generated/make-targets.html";
 
 fn re(pattern: &str) -> Regex {
     l7r_shared::regex::build(&pattern.replace(r"\s", &format!("[{SPACE_CLASS}]")))
@@ -366,8 +366,8 @@ pub fn write(root: &Path) -> Reply {
         Err(stop) => return stop,
     };
     let out = root.join(OUT);
-    let written =
-        std::fs::create_dir_all(root.join("docs")).and_then(|()| std::fs::write(&out, body));
+    let written = std::fs::create_dir_all(root.join("docs/generated"))
+        .and_then(|()| std::fs::write(&out, body));
     match written {
         Ok(()) => reply(
             format!("make-docs: wrote {OUT} - {rows} targets, {undocumented} undocumented\n"),

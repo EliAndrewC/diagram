@@ -105,7 +105,7 @@ fn done_uses_the_median_until_its_baseline_reaches_thirty_five() {
 #[test]
 fn every_pinned_baseline_carries_its_own_written_reason_and_the_aws_row_is_off() {
     let data: Value = serde_json::from_str(
-        &std::fs::read_to_string(repository().join("dev/ratchets.json")).unwrap(),
+        &std::fs::read_to_string(repository().join("docs/settings/ratchets.json")).unwrap(),
     )
     .unwrap();
     for name in data.as_object().unwrap().keys() {
@@ -193,8 +193,8 @@ fn warm_and_cold_are_separate_populations() {
 
 fn tree(table: &Value) -> l7r_shared::tempdir::TempDir {
     let root = crate::checks::scratch("ratchet-cli");
-    std::fs::create_dir_all(root.join("dev")).unwrap();
-    std::fs::write(root.join("dev/ratchets.json"), table.to_string()).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::write(root.join("docs/settings/ratchets.json"), table.to_string()).unwrap();
     root
 }
 

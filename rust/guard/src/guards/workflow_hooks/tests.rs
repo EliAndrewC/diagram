@@ -504,9 +504,10 @@ fn a_builder_s_agent_call_is_held_to_the_builder_brief() {
         main.join(".clones").display()
     ))
     .is_empty());
-    assert!(
-        run("agent('Summarize docs/usage.md', {agentType: 'Plan', model: 'haiku'})").is_empty()
-    );
+    assert!(run(
+        "agent('Summarize docs/guidance/maps/usage.md', {agentType: 'Plan', model: 'haiku'})"
+    )
+    .is_empty());
     assert!(refused(
         &run(&format!(
             "agent('Work in {t}.', {{agentType: 'quote-check'}})"

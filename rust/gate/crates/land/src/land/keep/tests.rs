@@ -298,7 +298,7 @@ fn a_page_and_a_record_are_set_aside_with_the_makefile_and_plan_they_read() {
     let files = |v: &str| {
         [
             ("Makefile", format!("X = {v}\n")),
-            ("docs/make-targets.html", format!("<p>{v}</p>\n")),
+            ("docs/generated/make-targets.html", format!("<p>{v}</p>\n")),
             ("specs/451-x/plan.md", format!("# Plan\n\n### T1\n\n{v}\n")),
             (
                 "specs/451-x/plan-review.json",
@@ -320,7 +320,7 @@ fn a_page_and_a_record_are_set_aside_with_the_makefile_and_plan_they_read() {
         .output()
         .unwrap();
     assert!(!stopped.status.success());
-    let all = "Makefile\ndocs/make-targets.html\nspecs/451-x/plan-review.json\nspecs/451-x/plan.md";
+    let all = "Makefile\ndocs/generated/make-targets.html\nspecs/451-x/plan-review.json\nspecs/451-x/plan.md";
     assert_eq!(unmerged(&root), all);
     let r = cli(&root, "resolve", &change);
     assert_eq!(r.code, 3, "{}", r.stderr);

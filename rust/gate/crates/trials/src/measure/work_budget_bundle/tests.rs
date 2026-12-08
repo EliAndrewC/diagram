@@ -88,8 +88,8 @@ pub(super) fn tree(root: &Path) {
         ("rust/phases/src/sink/brook.rs", "fn brook() {}\n"),
         ("rust/phases/src/field/mod.rs", "    fn stage_field() {}\n"),
         ("rust/target/debug/gen.rs", "fn stage_target() {}\nfn fill_out() {}\n"),
-        ("docs/work-budget-rubric.md", "# rubric\r\nS1-S11\n"),
-        ("dev/work-budget.json", "{\"program\": {}, \"stages\": {\"hem\": {\"status\": \"budgeted\", \"per_thing\": 1.5, \"note\": \"caf\u{e9}\"}, \"grid\": {}}}"),
+        ("docs/guidance/process/work-budget-rubric.md", "# rubric\r\nS1-S11\n"),
+        ("docs/settings/work-budget.json", "{\"program\": {}, \"stages\": {\"hem\": {\"status\": \"budgeted\", \"per_thing\": 1.5, \"note\": \"caf\u{e9}\"}, \"grid\": {}}}"),
         ("docs/records/work-budget/20261101T000000Z-a.json", "{}"),
         ("docs/records/work-budget/20261102T000000Z-b.json", RUN),
         ("pool/hamlets/one/one.json", "{\"manifest_key\": {\"nested_key\": [{\"listed_key\": 1}]}}"),
@@ -315,9 +315,17 @@ fn a_derivation_holding_todays_code_is_refused() {
                 .contains("mixin_method, other_mixin ... - write"),
     );
     assert_eq!(refused("the `grid_size` knob, big_one, manifest_key, nested_key, listed_key, hem, stray_key, `placer.py.txt`\n").code, 0);
-    put(&d, "dev/work-budget.json", b"{\"stages\": [\"fill_out\"]}");
+    put(
+        &d,
+        "docs/settings/work-budget.json",
+        b"{\"stages\": [\"fill_out\"]}",
+    );
     assert_eq!(refused("fill_out\n").code, 0);
-    put(&d, "dev/work-budget.json", b"{\"stages\": \"fill_out\"}");
+    put(
+        &d,
+        "docs/settings/work-budget.json",
+        b"{\"stages\": \"fill_out\"}",
+    );
     assert_eq!(refused("fill_out\n").code, 1);
     for (table, code) in [
         ("{\"stages\": 5}", 1),
@@ -325,10 +333,10 @@ fn a_derivation_holding_todays_code_is_refused() {
         ("{", 1),
         ("{\"program\": {}}", 0),
     ] {
-        put(&d, "dev/work-budget.json", table.as_bytes());
+        put(&d, "docs/settings/work-budget.json", table.as_bytes());
         assert_eq!(refused("").code, code, "{table}");
     }
-    std::fs::remove_file(d.join("dev/work-budget.json")).unwrap();
+    std::fs::remove_file(d.join("docs/settings/work-budget.json")).unwrap();
     assert_eq!(refused("fill_out\n").code, 1);
     put(&d, "pool/hamlets/one/dir.json/x", b"1");
     // a directory named .json is Python's IsADirectoryError
@@ -399,7 +407,7 @@ fn a_mode_a_derivation_bundles_and_a_hamlet_stage_cannot_take_its_form() {
         .unwrap()
         .contains("- Sizes: pool sheets: county-magistracy-example"));
     let hamlet = budget(&d, t198);
-    assert_eq!(hamlet.stderr, "work-budget-bundle: REFUSED - the derivation is short of the template's fields (.specify/templates/derivation.md):\n  `Sizes:` pool sheets - `grid` is a hamlet stage of dev/work-budget.json, sized by households\n");
+    assert_eq!(hamlet.stderr, "work-budget-bundle: REFUSED - the derivation is short of the template's fields (.specify/templates/derivation.md):\n  `Sizes:` pool sheets - `grid` is a hamlet stage of docs/settings/work-budget.json, sized by households\n");
     // a form of a roll's stage is the roll's
     put(
         &d,
@@ -417,7 +425,7 @@ fn a_mode_a_derivation_bundles_and_a_hamlet_stage_cannot_take_its_form() {
     );
     assert!(form.stderr.contains("`grid.wide` is a hamlet stage"));
     // no table: no stage is the roll's
-    std::fs::remove_file(d.join("dev/work-budget.json")).unwrap();
+    std::fs::remove_file(d.join("docs/settings/work-budget.json")).unwrap();
     assert_eq!(budget(&d, t198).code, 0);
 }
 
@@ -463,7 +471,7 @@ fn a_derivation_short_of_its_form_is_refused() {
         .code,
         1
     );
-    std::fs::remove_file(d.join("docs/work-budget-rubric.md")).unwrap();
+    std::fs::remove_file(d.join("docs/guidance/process/work-budget-rubric.md")).unwrap();
     // no rubric to copy is Python's FileNotFoundError
     assert_eq!(budget(&d, BASE).code, 1,);
 }
@@ -757,8 +765,8 @@ fn an_audit_fails_where_the_record_or_a_source_cannot_be_read() {
             (RECORD, "{\"rows\": [{\"seed\": 1, \"households\": 2, \"stages\": {\"hem\": {\"ops\": 0}}}], \"summary\": {\"stages\": {}}}", 0),
             (RECORD, "{\"rows\": [{\"seed\": 1, \"households\": 2, \"stages\": {\"hem\": {\"ops\": \"\"}}}], \"summary\": {\"stages\": {}}}", 0),
             (RECORD, "{\"rows\": []}", 1),
-            ("dev/work-budget.json", "{}", 1),
-            ("dev/work-budget.json", "{", 1),
+            ("docs/settings/work-budget.json", "{}", 1),
+            ("docs/settings/work-budget.json", "{", 1),
             ("rust/phases/src/z.rs", "\u{ff}", 0),
             ("l7r/diagram/labels/bad.py", "COUNTER = \"write@field_ink\"\ndef (:\n", 1),
             ("l7r/diagram/settlement/bad.py", "def (:\n", 1),
@@ -782,11 +790,11 @@ fn an_audit_fails_on_a_source_that_is_no_utf8_or_a_budget_or_rubric_it_cannot_re
     assert_eq!(run(&d, &["audit", "top"]).code, 1,);
     std::fs::remove_file(d.join("l7r/diagram/hamletgen/z.py")).unwrap();
     assert_eq!(run(&d, &["audit", "hem", "--budget", "nope.json"]).code, 1);
-    std::fs::remove_file(d.join("docs/work-budget-rubric.md")).unwrap();
+    std::fs::remove_file(d.join("docs/guidance/process/work-budget-rubric.md")).unwrap();
     assert_eq!(run(&d, &["audit", "hem"]).code, 1);
     std::fs::remove_dir_all(d.join("rust")).unwrap();
     std::fs::remove_dir_all(d.join("l7r/diagram/settlement")).unwrap();
-    put(&d, "docs/work-budget-rubric.md", b"r");
+    put(&d, "docs/guidance/process/work-budget-rubric.md", b"r");
     rekey(&d);
     assert_eq!(run(&d, &["audit", "top"]).code, 0);
 }

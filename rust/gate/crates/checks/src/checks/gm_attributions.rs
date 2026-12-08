@@ -26,11 +26,11 @@
 //! record passes, and is the reviewers' to catch (an accepted limitation, the builder's choice under the record's "where the record
 //! is silent, take the algorithmically easier route", 451 T233's plan section).
 //!
-//! THE BASELINE (`dev/gm-attribution-baseline.jsonl`): every attribution with no pointer when the check landed, keyed by its file
+//! THE BASELINE (`docs/settings/gm-attribution-baseline.jsonl`): every attribution with no pointer when the check landed, keyed by its file
 //! and its whitespace-normalized text (not its line, so an edit elsewhere on the page keeps it listed). A listed one is not refused;
 //! one not listed is. The baseline only shrinks: an entry the merge base's copy lacks is refused, `--prune` drops the entries no
 //! longer found and adds none, and `--seed` writes the list only where there is none. Fixing a listed comment is page work, which
-//! waits for the research switch (`dev/switches.json`); editing one changes its text, so the edited comment owes its pointer.
+//! waits for the research switch (`docs/settings/switches.json`); editing one changes its text, so the edited comment owes its pointer.
 //! A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::BTreeSet;
@@ -44,9 +44,12 @@ use serde_json::{json, Value};
 use super::{git_text, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-gm-attributions";
-const BASELINE: &str = "dev/gm-attribution-baseline.jsonl";
+const BASELINE: &str = "docs/settings/gm-attribution-baseline.jsonl";
 const PAGES: &str = "research/questions";
-const PROCEDURES: [&str; 2] = ["docs/buildings.md", "docs/building-programs.md"];
+const PROCEDURES: [&str; 2] = [
+    "docs/guidance/maps/buildings.md",
+    "docs/guidance/maps/building-programs.md",
+];
 /// The trees under `rust/` that hold no research claim: the tooling, whose tests write attributions as fixtures.
 const NOT_CLAIMS: [&str; 5] = ["gate", "guard", "browser", "embed", "target"];
 const FIX: &str = "name the record that holds his words - specs/<NNN-slug>/request.md, docs/gm-rulings.md, specs/<NNN-slug>/gm-review.jsonl (a make gm-reviewed row) or a dated specs/<NNN-slug>/rulings-YYYY-MM-DD.md; with none, it is not his ruling: say whose it is (docs/gm-rulings.md, 'NOT a ruling', the GM 2026-11-24)";
@@ -57,7 +60,7 @@ fn compiled(pattern: &str) -> Regex {
 
 /// The words that name a ruling of the GM's: the four of the task ("the GM's ruling|catch|word|decision", singular or plural), "the
 /// GM ruled", "GM <date>" (with or without a comma), the audit's near-twins ("the GM's rule|doctrine|correction"), and the same
-/// nouns after "a GM" (451 T265: "a GM ruling of 2026-09-20" stood unread on `docs/building-programs.md`'s dedication knob).
+/// nouns after "a GM" (451 T265: "a GM ruling of 2026-09-20" stood unread on `docs/guidance/maps/building-programs.md`'s dedication knob).
 pub(super) static NAMES: LazyLock<Regex> = LazyLock::new(|| {
     compiled(
         r"(?i)\b(?:the GM's|a GM) (?:ruling|catch|word|decision|rule|doctrine|correction)s?\b|\bthe GM ruled\b|\bGM,? \d{4}-\d{2}",

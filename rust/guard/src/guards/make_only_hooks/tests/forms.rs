@@ -9,8 +9,16 @@ const HELD: [(&str, &str, &str); 11] = [
     ("scripts/hooks/a-hooks.sh", "scripts/hooks", "a-hooks.sh"),
     (".claude/settings.json", ".claude", "settings.json"),
     ("tests/rolls.py", "tests", "rolls.py"),
-    ("dev/switches.json", "dev", "switches.json"),
-    ("dev/work-budget.json", "dev", "work-budget.json"),
+    (
+        "docs/settings/switches.json",
+        "docs/settings",
+        "switches.json",
+    ),
+    (
+        "docs/settings/work-budget.json",
+        "docs/settings",
+        "work-budget.json",
+    ),
     // T229: the guards' own sources
     (
         "rust/guard/src/guards/make_only_hooks.rs",

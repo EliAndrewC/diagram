@@ -1,6 +1,6 @@
 //! A procedure section's known departure, owed again when the code that draws it moves (feature 451 T220).
 //!
-//! A claim of `docs/buildings.md` or `docs/building-programs.md` is fingerprinted by its section's text and its pages, never by the
+//! A claim of `docs/guidance/maps/buildings.md` or `docs/guidance/maps/building-programs.md` is fingerprinted by its section's text and its pages, never by the
 //! Rust that draws the section. So a claim judged DRIFTED with `fix: code` - "known (417 T33): the porch is drawn 8 by 6 ft" - stood
 //! in `make claims-report` after `layout.rs` drew the porch at the page's size: nothing the index reads had moved, and the claim was
 //! never judged again. Such a finding's row keeps a digest of the Mode A engine's sources (`drawn`), and is owed again when it

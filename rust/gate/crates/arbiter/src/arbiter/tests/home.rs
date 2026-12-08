@@ -281,8 +281,12 @@ fn the_named_feature_reads_each_form() {
 #[test]
 fn a_red_gate_ruling_is_filed_under_the_landing_that_tripped_it() {
     let root = clone_at("home-red-gate");
-    std::fs::create_dir_all(root.join("docs")).unwrap();
-    std::fs::write(root.join("docs/approach-checklist.md"), "1. one\n").unwrap();
+    std::fs::create_dir_all(root.join("docs/guidance/process")).unwrap();
+    std::fs::write(
+        root.join("docs/guidance/process/approach-checklist.md"),
+        "1. one\n",
+    )
+    .unwrap();
     let active = root.join("specs/999-x");
     tasks(&active, "- [ ] T22 waiting\n");
     std::fs::write(active.join("plan.md"), "# p\n\n### T22 w\n").unwrap();

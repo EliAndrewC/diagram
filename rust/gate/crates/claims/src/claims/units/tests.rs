@@ -14,7 +14,7 @@ use crate::record::testkit::put;
 
 #[test]
 fn a_procedure_document_is_read_by_its_headings() {
-    let units = doc_units(BUILDINGS, "docs/buildings.md", None);
+    let units = doc_units(BUILDINGS, "docs/guidance/maps/buildings.md", None);
     let got: Vec<(&str, usize, usize, usize, &str)> = units
         .iter()
         .map(|u| {
@@ -38,7 +38,7 @@ fn a_procedure_document_is_read_by_its_headings() {
         units[0].blocks,
         vec!["Walls stand.", "- a list item continued", "| a | table |"]
     );
-    assert!(units[0].line_keyed() && units[0].uid() == "docs/buildings.md::Walls");
+    assert!(units[0].line_keyed() && units[0].uid() == "docs/guidance/maps/buildings.md::Walls");
     let tops: &[&str] = &["Deep"];
     let only = doc_units(
         "## A\n\n### Deep\n<!-- Research: bad -->\n#### Under\n\n## B\n",

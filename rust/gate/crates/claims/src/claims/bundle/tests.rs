@@ -22,11 +22,11 @@ fn the_lines_a_delta_changed_are_marked() {
     .unwrap();
     put(&root, "rust/phases/src/new.rs", "pub fn n() {}\n");
     commit(&root, "changed");
-    std::fs::remove_file(root.join("docs/buildings.md")).unwrap();
+    std::fs::remove_file(root.join("docs/guidance/maps/buildings.md")).unwrap();
     let got = changed_lines(&root, "origin/main");
     assert_eq!(got["rust/phases/src/lib.rs"], HashSet::from([15, 16, 17]));
     assert_eq!(got["rust/phases/src/new.rs"], HashSet::from([1]));
-    assert!(!got.contains_key("docs/buildings.md"));
+    assert!(!got.contains_key("docs/guidance/maps/buildings.md"));
     assert!(changed_lines(&root, "no-such-base").is_empty());
     assert_eq!(
         mark_changed("a\nb", 10, Some(&HashSet::from([11]))),
@@ -171,7 +171,7 @@ fn every_page_a_claim_cites_is_in_its_bundle_or_the_bundle_refuses_naming_it() {
 #[test]
 fn a_cannot_tell_verdict_s_backticked_names_are_chased() {
     let root = fixture("claims-bundle-asked");
-    put(&root, "dev/claims-index.json", "{\"rust/phases/src/lib.rs::reach#reach\": {\"verdict\": \"CANNOT-TELL\", \"note\": \"needs `GAP`\"}}\n");
+    put(&root, "docs/generated/claims-index.json", "{\"rust/phases/src/lib.rs::reach#reach\": {\"verdict\": \"CANNOT-TELL\", \"note\": \"needs `GAP`\"}}\n");
     let o = root.join("b").to_string_lossy().into_owned();
     let got = claims(
         &root,

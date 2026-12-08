@@ -165,7 +165,7 @@ fn row(code: Value, pages: &str, rests: &str, verdict: Value) -> Value {
 fn the_triage_route_is_replayed_over_the_window() {
     let root = crate::checks::scratch("spec-triage");
     git_at(&root, "2026-10-01T00:00:00", &["init", "-q"]);
-    let index = |v: &Value| put(&root, "dev/claims-index.json", &v.to_string());
+    let index = |v: &Value| put(&root, "docs/generated/claims-index.json", &v.to_string());
     let mut out = String::new();
     assert_eq!(triage_price(&root, &mut out), Ok(0));
     assert_eq!(out, "{}\n");
@@ -177,7 +177,7 @@ fn the_triage_route_is_replayed_over_the_window() {
     commit(&root, "2026-10-05T00:00:00");
     index(&after);
     let finding_at = commit(&root, "2026-10-06T00:00:00");
-    put(&root, "dev/claims-index.json", "not json");
+    put(&root, "docs/generated/claims-index.json", "not json");
     commit(&root, "2026-10-07T00:00:00");
     index(&before);
     commit(&root, "2026-10-08T00:00:00");

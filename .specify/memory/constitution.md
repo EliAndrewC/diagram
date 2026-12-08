@@ -8,13 +8,13 @@ a new rendering decision may be drawn as a best guess labeled UNRESEARCHED (not 
 the research a backlog (`make research-backlog`) worked at each port stage's end; a search still runs first where the decision is
 foundational or a guess likely visibly wrong. A GUESS still means searched and silent. The GM's words, 2026-11-25
 (`specs/451-time-retro-and-efficiency/request.md`, "a research backlog"): "yes please". Dependent: the root `CLAUDE.md`,
-`research/CLAUDE.md` ("Five labels", the GROUNDS rule), `docs/research-doctrine.md`, `scripts/container/page-session-rules.md`,
+`research/CLAUDE.md` ("Five labels", the GROUNDS rule), `docs/guidance/research/research-doctrine.md`, `scripts/container/page-session-rules.md`,
 `.specify/templates/plan-template.md`'s XII entry, the check agents (`quote-check`, `record-format`, `impl-drift`) (✅ updated). MINOR (a principle's requirement narrowed; precedent
 2.37.0).
 
 Version 2.38.0 (amended 2026-11-22, feature 449 T251): THE PYTHON-ERA PASSAGES T228 LEFT, restated to today's checks or RETIRED in
 place, every GM quotation kept. Versioned - enforcement mechanisms changed in VI, X and the Development Workflow, each replacement on
-record in `dev/rust-tooling.md`'s port table (feature 443 FR-011), the design the GM approved 2026-10-28, "Thank you. I approve the
+record in `docs/guidance/engine/rust-tooling.md`'s port table (feature 443 FR-011), the design the GM approved 2026-10-28, "Thank you. I approve the
 design. Please proceed." (`specs/443-work-budget-tooling/request.md`):
 - Principle X keeps its subject (measured 2026-11-22: clauses 1, 2 and 12 bind the Rust since 2.37.0, clause 13's check reads `.rs`
   and cites it, clause 5's floor is `rust cover`): its heading is "Code Discipline (NON-NEGOTIABLE)", its scope the Rust crates and the
@@ -87,7 +87,7 @@ standards and stay. Dependent templates: plan-template.md's performance bookends
 note, phase-checklist.md's rebuild step. MINOR (a principle's scope widens).
 
 Version 2.34.0 (amended 2026-11-02, feature 448): Principle X clause 5's floor EXEMPTS the engine code the Rust port replaces -
-the GM: "We can relax that for the engine code at this pooint since that's going away, so long as we maintain it for our other Python code not currently slated to be removed (tools, automated checks for hand-drawn maps, etc)." The exempt files are one record, `dev/coverage-exempt.json` (each stage's own files until its Rust lands, and
+the GM: "We can relax that for the engine code at this pooint since that's going away, so long as we maintain it for our other Python code not currently slated to be removed (tools, automated checks for hand-drawn maps, etc)." The exempt files are one record, `docs/settings/coverage-exempt.json` (each stage's own files until its Rust lands, and
 the modules the port leaves unreached), read by every floor through `l7r/diagram/ci/coverage_exempt.py`; their unrun lines are
 reported as information; everything else, a new module included, owes 100% as before. MINOR (a principle's requirement changes).
 
@@ -239,7 +239,7 @@ drops is the mandatory explanation for an increase smaller than the machine's ow
 and the increase is still printed. The number is the GM's, supported by measurement and
 carrying a labeled guess: the noise was measured on the 36-vCPU box that this same feature
 retires, and the 8-vCPU box's noise is unmeasured. Dependent artifacts updated: this
-repository's CLAUDE.md, the skill's CLAUDE.md, `dev/performance.md`,
+repository's CLAUDE.md, the skill's CLAUDE.md, `docs/guidance/engine/performance.md`,
 `.claude/agents/perf-audit.md` (the agent that ADJUDICATES band 1) and
 `l7r/diagram/tools/perf_bands.py`. An existing principle materially expanded: MINOR.
 
@@ -502,7 +502,7 @@ Templates requiring review/update:
                               fix-what-you-find rule.
   ✅ CLAUDE.md - the always-on list gains it, since
                               /diagram is where it bites hardest.
-  ✅ docs/reviews.md - states that a review finding
+  ✅ docs/guidance/process/reviews.md - states that a review finding
                               outside the delta is still yours to fix.
 
 PRIOR (1.7.0 → 1.8.0):
@@ -1011,7 +1011,7 @@ artifacts. Specifically:
       make budget-sheets PHASE= COUNTS=   # a Mode A stage, per pool sheet
 
   Each stage's counted operations are held against a budget derived on paper
-  (feature 443, `dev/work-budget.json`): a first budget needs the `work-budget`
+  (feature 443, `docs/settings/work-budget.json`): a first budget needs the `work-budget`
   agent's SOUND, a raise a SOUND re-derivation naming the work its first missed,
   a change the GM's words (`make budget-change`; feature 444 FR-022). On a push
   carrying engine code, `make work-budget-review` holds every accepted stage to
@@ -1025,7 +1025,7 @@ artifacts. Specifically:
   timing is not, finds where work multiplies and is never itself the goal - a
   change that only moves work (a helper inlined, functions merged, a builtin
   written out) lowers the count, not the time. Each performance task answers
-  `docs/performance-checklist.md` (prompts, never a gate); time is read as
+  `docs/guidance/process/performance-checklist.md` (prompts, never a gate); time is read as
   evidence (alternated, best of N, the spread shown - what `make perf-ab` did for the Python engine, gone with it,
   feature 444 T39), and no
   timing gates anything.
@@ -1196,7 +1196,7 @@ any single rule is reason enough to refuse "done" status.
 3. **Type checking is strict**: strict static typing on production modules - it MUST pass on production
    modules. Public functions and methods carry full type annotations. On the Rust it is the compiler,
    which type-checks every crate `make static` builds and types every signature by the language
-   (v2.38.0, feature 449 T251; `dev/rust-tooling.md`'s types row: "dropped, replaced by the compiler").
+   (v2.38.0, feature 449 T251; `docs/guidance/engine/rust-tooling.md`'s types row: "dropped, replaced by the compiler").
    The Python's was pyrefly with the mypy-strict rule set (feature 142; `mypy --strict` before it, GM
    2026-08-28).
    The per-module ratchet that once relaxed the legacy engine modules is
@@ -1223,7 +1223,7 @@ any single rule is reason enough to refuse "done" status.
    diagrams, for everything."* The enforcement gate is
    `make static`'s `rust cover` (`cargo llvm-cov --fail-under-lines 100`,
    each crate's lines by its own tests), over every crate (v2.38.0,
-   feature 449 T251; `dev/rust-tooling.md`'s coverage row, "one for one").
+   feature 449 T251; `docs/guidance/engine/rust-tooling.md`'s coverage row, "one for one").
    It is enforced **in the standard manner** - a floor on the gate, the
    measured surface DERIVED (every package `l7r-gate rust` finds under
    `rust/`), no per-module ratchet and no hand-maintained roster of what
@@ -1241,7 +1241,7 @@ any single rule is reason enough to refuse "done" status.
 
    **The engine code the Rust port replaces is EXEMPT** (amended 2026-11-02,
    feature 448): "We can relax that for the engine code at this pooint since that's going away, so long as we maintain it for our other Python code not currently slated to be removed (tools, automated checks for hand-drawn maps, etc)." The exempt files are
-   listed once, in `dev/coverage-exempt.json`, each with its reason, and
+   listed once, in `docs/settings/coverage-exempt.json`, each with its reason, and
    every floor reads that record (`l7r-gate coverage-exempt`,
    `rust/gate/crates/tree/src/exempt.rs`; it holds no entry since the
    Python engine went, measured 2026-11-22):
@@ -1308,7 +1308,7 @@ any single rule is reason enough to refuse "done" status.
     single edit crosses the line, so the line must be checked rather
     than felt. HELD SINCE v2.29.0 (feature 370, the GM 2026-10-10: *"Please
     go with 100"*): the cap is 100 a function. On the Rust code (v2.37.0,
-    feature 449 T228; feature 444 T17 set it, `dev/rust-tooling.md`'s
+    feature 449 T228; feature 444 T17 set it, `docs/guidance/engine/rust-tooling.md`'s
     function-cap rows) it is clippy's `too_many_lines` at 100 in the root
     `clippy.toml`, denied in every crate, so `make static`'s `rust lint`
     refuses a longer function. It counts LINES, not logic units: a call
@@ -1727,7 +1727,7 @@ until v2.17.0, when the GM split the second into two - see below):
 
 Where it lives: the finding and its classification in the skill's `research/`
 file for that feature family (the interactive map will read from there); the
-operative rule in the `settlements/` or `docs/buildings.md` doc; the pointer at the
+operative rule in the `settlements/` or `docs/guidance/maps/buildings.md` doc; the pointer at the
 point of change in the code. A feature's `spec.md` lists, in its "Decisions
 Recorded" section, every rendering decision it made and where each landed -
 the spec review (Principle XVI) checks that section against the diff. This
@@ -2352,7 +2352,7 @@ features numbered 195. The lock and the ledger are host state under
 container needs nothing regenerated. `PEEK=1` looks without claiming. The
 old "renumber the unpushed spec on collision" rule survives only for a spec
 pushed to GitHub from outside the container between the last `sync-in` and
-the claim. Protocol: `docs/worktrees.md` "Concurrent sessions".
+the claim. Protocol: `docs/guidance/process/worktrees.md` "Concurrent sessions".
 
 **Map review workflow (mandatory before a map ships)**
 The verification described in Principle VI: each review check its
@@ -2407,7 +2407,7 @@ time). Whenever a review runs it runs in the background after the map is
 handed back - or beside a LONG gate, never `make quick` - is never waited on,
 and lands its findings as follow-ups. Every pass is a row in
 `docs/records/review-ledger.md`, and a miss becomes a rule in the agent, proven to
-fire on the unfixed artifact. Doctrine: `docs/reviews.md`.
+fire on the unfixed artifact. Doctrine: `docs/guidance/process/reviews.md`.
 
 **Quick runs the unit form; the gate runs the integration form (GM 2026-08-26,
 feature 133 T22).** The GM, on the audit: *"if you look at what we are testing
@@ -2435,7 +2435,7 @@ same test may belong to both in two forms:
    the invocation guard and the suite's conftest). Today (v2.38.0, feature
    449 T251): `make static` reuses each crate's kept green result while its
    inputs stand and re-tests a crate whose inputs moved (449 T93;
-   `dev/rust-tooling.md`'s change-selected-tests row); the marker and its
+   `docs/guidance/engine/rust-tooling.md`'s change-selected-tests row); the marker and its
    hash went with pytest. Real tooling tests, not
    mocks: *"paying the price of that type of test in order to ensure
    correctness is probably worthwhile, but only if we're running it in

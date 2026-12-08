@@ -34,7 +34,7 @@ fn tiers(clone: &Path, start: &str, filings: &[(&str, &str)]) {
     }
     git(clone, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(
-        &clone.join("dev/switches.json"),
+        &clone.join("docs/settings/switches.json"),
         &format!("{{\"hand-in-base\": {{\"state\": \"staged\"}}, \"start-base\": {{\"state\": \"{start}\"}}}}\n"),
     );
 }
@@ -111,7 +111,7 @@ fn at_start_base_origin_or_with_no_develop_nothing_is_passed_over_for_its_line()
     assert!(names(&ranked(&clone, "").work).contains(&"461 T90".to_owned()));
     // start-base develop with no develop branch: the handout refuses on its own, the ranking holds nothing back for it
     put(
-        &clone.join("dev/switches.json"),
+        &clone.join("docs/settings/switches.json"),
         "{\"hand-in-base\": {\"state\": \"staged\"}, \"start-base\": {\"state\": \"develop\"}}\n",
     );
     git(&clone, &["update-ref", "-d", "refs/heads/develop"]);

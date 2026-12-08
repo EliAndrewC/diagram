@@ -22,7 +22,7 @@ static TICKED: LazyLock<Regex> = LazyLock::new(|| re(r"^\+- \[[xX]\] (T\d+[a-z]?
 static DONE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[[xX]\]"));
 static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[[ xX]\]"));
 /// What a session does not write by hand, and the specs' own bookkeeping, are not "the feature's own diff" (FR-009's cascade ratio):
-/// measured on 372's waves 106-111, 4,252 lines of `dev/claims-index.json` and 5,057 of a regenerated `ranking.md` would have made 96
+/// measured on 372's waves 106-111, 4,252 lines of `docs/generated/claims-index.json` and 5,057 of a regenerated `ranking.md` would have made 96
 /// dispatches look like 0.02 a line (`GENERATED`).
 static GENERATED: LazyLock<Regex> = LazyLock::new(|| {
     re(

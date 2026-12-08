@@ -167,7 +167,7 @@ and not forgotten"; T14, deferred.
 | `docs/records/measurements/2026-11-28/long-task-minutes/reviews.json:1` | (e) a measurement's data: agents' transcripts copying records kept elsewhere |
 | `docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md:27` | RN-108 |
 | `docs/gm-rulings.md:176` | RN-109 |
-| `docs/make-targets.html:307` | (d) tier-findings' help text: the reviewer's figures |
+| `docs/generated/make-targets.html:307` | (d) tier-findings' help text: the reviewer's figures |
 | `docs/process/process-decisions.md:1357` | RN-111 |
 | `docs/process/process-decisions.md:1370` | RN-112 |
 | `docs/process/process-decisions.md:1406` | RN-113 |

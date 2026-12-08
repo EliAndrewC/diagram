@@ -60,7 +60,7 @@ Reading note (the session's, not his): in the second paragraph "because it was g
 
 It is still in the code, switched off: the HOURLY STEP-BACK of feature 383 (`specs/383-tooling-caches-and-hourly-step-back/`),
 suspended by his words of 2026-10-21 - "let's suspend but not remove the hourly step-back arbitur for now" (405 amendment 4,
-T43). `dev/step-back.json` holds `"state": "off"`; `make step-back`, `make step-back-on` and `make step-back-off` are in the
+T43). `docs/settings/step-back.json` holds `"state": "off"`; `make step-back`, `make step-back-on` and `make step-back-off` are in the
 Makefile; the code is `rust/gate/crates/measure/src/measure/stepback_bundle.rs` (660 lines, builds the hour's bundle for the
 round arbiter) and `rust/gate/crates/reviews/src/reviews/checkpoint.rs` (554 lines, the hour coming due and the switch).
 Whether any of it is kept or removed is his to decide; nothing was changed.
@@ -1289,7 +1289,7 @@ For the process reviewer, 2026-12-07 - the first step: tooling decisions cited b
 > I do like your idea for reusing the existing machinery. [...] the thing being cited is not the specific result of the decision, but rather what the decision even is. [...] it would not be good for us to have a process item like `The max number of builders is 5.` Because that is a specific outcome. Which will likely change over time based on measurements, and thus would not be stably citable. However, what is certainly stably citable is something like `Max builder count is set based on measured capacity and throughput.` [...] we would probably create some kind of ident for this process decision, like `MEASURED_MAX_BUILDERS` [...] even when the actual outcome of that decision changes, like if the numbers change or the ways that we measure it change or whatever, then that ident is stable [...] we may even have a specific directory that is named for that ident, whose files are themselves standard and have predictable file names based on the kinds of things that always exist for a process decision, which includes things like measurements and history and motivation and so on and so forth.
 <!-- END SOURCE -->
 
-The session's proposal beside it (2026-12-07): reuse the research-claims machinery (grammar, units, triage, impl-drift) for process claims; labels MEASURED / RULED / CONVENTION / GUESS / UNMEASURED; each ident carries its re-measure trigger (a date, landings, a figure crossing a line); new code cites, old code sits in a shrinking baseline (dev/gm-attribution-baseline.jsonl's pattern); only choices with a number, a ruling or a real alternative behind them cite. Precedents already in the code: 163 distinct `ask:` ruling ids cited in rust/, `GUARD_EDIT_OK: feature N TN` comments, `GUESS knob` labels, docs/process/process-decisions.md's 34 sections.
+The session's proposal beside it (2026-12-07): reuse the research-claims machinery (grammar, units, triage, impl-drift) for process claims; labels MEASURED / RULED / CONVENTION / GUESS / UNMEASURED; each ident carries its re-measure trigger (a date, landings, a figure crossing a line); new code cites, old code sits in a shrinking baseline (docs/settings/gm-attribution-baseline.jsonl's pattern); only choices with a number, a ruling or a real alternative behind them cite. Precedents already in the code: 163 distinct `ask:` ruling ids cited in rust/, `GUARD_EDIT_OK: feature N TN` comments, `GUESS knob` labels, docs/process/process-decisions.md's 34 sections.
 
 Follow-ups, the same night (the GM), two requirements for the process-ident work:
 

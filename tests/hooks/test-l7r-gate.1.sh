@@ -281,7 +281,7 @@ unset STALE_CALLS
 # `make building-programs CHECK=1`'s form of it finds the real page current ------------------------------------------------------------
 OUT=$("$STAMP" mode-a --version); check "mode-a: the launcher runs l7r-mode-a" 0 $?
 OUT=$(cd "$HERE/../.." && "$STAMP" mode-a building-programs --check); check "mode-a building-programs --check: the real page" 0 $?
-case $OUT in "building-programs: docs/building-programs.md is current") : ;; *) echo "FAIL  the check's line: $OUT"; FAILED=1 ;; esac
+case $OUT in "building-programs: docs/guidance/maps/building-programs.md is current") : ;; *) echo "FAIL  the check's line: $OUT"; FAILED=1 ;; esac
 
 # ---- the hamlet driver through the launcher (feature 449 T221): `l7r-gate.sh hamlet` is the tool build of `rust/phases`' `hamlet`, the
 # binary the generation cache identifies the hamlets' engine by; `rust hamlet ...` (the counting runs) stays `l7r-rust`'s ------------------

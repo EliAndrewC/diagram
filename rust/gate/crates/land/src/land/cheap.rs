@@ -252,7 +252,7 @@ impl Land {
         }
         let noun = if stale.len() == 1 { "y" } else { "ies" };
         Ok(format!(
-            "dev/coverage-exempt.json names {} stale entr{noun} ({}) - make coverage-exempt PRUNE=1",
+            "docs/settings/coverage-exempt.json names {} stale entr{noun} ({}) - make coverage-exempt PRUNE=1",
             stale.len(),
             stale.join(", ")
         ))
@@ -577,9 +577,9 @@ impl Land {
                 "commit",
                 "-q",
                 "-m",
-                "docs/make-targets.html regenerated at landing (make land, 405 T46)",
+                "docs/generated/make-targets.html regenerated at landing (make land, 405 T46)",
                 "--",
-                "docs/make-targets.html",
+                "docs/generated/make-targets.html",
             ])?;
         }
         // A MOVED UNIT KEEPS ITS CLAIMS' ROWS (405 T58): a file split into a package at the 1,000-line bar re-keys them, owing nothing;
@@ -587,7 +587,10 @@ impl Land {
         self.claims(&["rekey"]);
         // both files asked of one `git status`, each moved where a line names it, as its own status would have listed it (feature 449
         // T167: a git process fewer a landing)
-        let paths = ["dev/claims-index.json", "dev/claims-deferred.json"];
+        let paths = [
+            "docs/generated/claims-index.json",
+            "docs/settings/claims-deferred.json",
+        ];
         // unstripped, so each line keeps its two status columns
         let status = self
             .run(

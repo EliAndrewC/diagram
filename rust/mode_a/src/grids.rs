@@ -6,7 +6,7 @@
 //! ([`crate::py::floordiv`]), a share is the Python's int-by-int division, and an area its `round()`, half to even.
 //!
 //! THE PYTHON IS DELETED: `grids.py` went with the Python audit, its lockstep retired with it (feature 449 T212; `specs/449-rust-codebase/engine-plan.md`: lockstep tests retire with their Python): this module's own tests pin its behavior, and the pool sweep (`crate::pool_sweep`) puts every pool sheet and red fixture through it. Its claims were carried here by
-//! `dev/claims-ports.json` (`ask:449-phase4-slices` Q10).
+//! `docs/settings/claims-ports.json` (`ask:449-phase4-slices` Q10).
 //!
 //! Research:
 //!     the grid measures - NONE: a sheet's rects counted on a grid of cells, deciding nothing about a building

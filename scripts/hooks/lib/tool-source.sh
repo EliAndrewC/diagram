@@ -7,7 +7,7 @@
 # under `hand-in-base` `staged` the tools every session and runner USE - the guard a hook runs, the gate (`l7r-gate`, `l7r-rust`) a
 # clone's own make runs, the lane's and the correctness tier's runners - are one build of develop's tip, shared by the account; a
 # tooling bug that passes the self-check and the correctness tier reaches every session in minutes, mended by a revert on develop in
-# minutes (docs/worktrees.md, "The three branches and the switch").
+# minutes (docs/guidance/process/worktrees.md, "The three branches and the switch").
 #
 # WHAT IS NOT REDIRECTED: a tree's own TESTS of its tools - `L7R_*_PRINT_FRESH` (but the runners' query, `L7R_GATE_TOOLS=1`),
 # `L7R_*_FRESH`, the target and cargo seams - and a builder's, check or lane tree's own make where its tool sources differ from
@@ -38,7 +38,7 @@ tools_at() { TOOLS=${L7R_TOOLS_DIR:-$1/.cache/l7r-tools}; }
 # run the launcher again, here again, without end, and would add a process to every gate call, which reads this with none started.
 # So it reads the same files `l7r_shared::layout` reads, the same way, and `tests/hooks/test-l7r-gate.4.sh` pins its answers to
 # `l7r-gate layout` in both shapes: the git COMMON directory (a `.git` directory, or a worktree's `.git` file naming
-# `<common>/worktrees/<name>`), and the SWITCH HOME - the tree the tools are kept for, whose `dev/switches.json` and own gate calls
+# `<common>/worktrees/<name>`), and the SWITCH HOME - the tree the tools are kept for, whose `docs/settings/switches.json` and own gate calls
 # they follow: the registry's coordinator entry (`<common>/builder-pool.json`, a tree held by `coordinator` alone), else the common
 # directory's parent, today's clone.
 
@@ -87,19 +87,19 @@ tools_clone_of() {
   TOOLS_CLONE=${TOOLS_COORD:-${TOOLS_COMMON%/.git}}
 }
 
-# tools_develop <clone>: TOOLS_WANT, develop's tip where the clone's record (`dev/switches.json`, as the tiers' reader reads it) holds
+# tools_develop <clone>: TOOLS_WANT, develop's tip where the clone's record (`docs/settings/switches.json`, as the tiers' reader reads it) holds
 # `hand-in-base` `staged` and `refs/heads/develop` exists (loose, else packed); empty otherwise. Read with no process started: the
 # gate's every call in the clone asks it.
 tools_develop() {
   local c=$1 line in= state= s r g
   TOOLS_WANT=
-  [ -r "$c/dev/switches.json" ] || return 0
+  [ -r "$c/docs/settings/switches.json" ] || return 0
   # develop's ref is the common directory's (463 T071): in the new layout the coordinator's `.git` is a worktree's file
   tools_common_of "$c"; g=${TOOLS_COMMON:-$c/.git}
   while IFS= read -r line; do
     case $line in *'"hand-in-base": {'*) in=1 ;; esac
     if [ -n "$in" ]; then case $line in *'"state": "'*) state=${line#*\"state\": \"}; state=${state%%\"*}; break ;; esac; fi
-  done < "$c/dev/switches.json"
+  done < "$c/docs/settings/switches.json"
   [ "$state" = staged ] || return 0
   if [ -r "$g/refs/heads/develop" ]; then read -r TOOLS_WANT < "$g/refs/heads/develop"
   elif [ -r "$g/packed-refs" ]; then

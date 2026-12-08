@@ -17,7 +17,7 @@ use super::spec::{Building, Bx, Court, Face, Program, Room};
 
 /// The sheet's margin left of the compound and above it (px): the scale bar and the title stand above it.
 ///
-/// Research: sheet margins - CONVENTION: the compound drawn 21 px in from the sheet's left edge and 45 px down, the title and the scale bar in the band above, the board and its margin below (docs/buildings.md, Framing: crop tight to content)
+/// Research: sheet margins - CONVENTION: the compound drawn 21 px in from the sheet's left edge and 45 px down, the title and the scale bar in the band above, the board and its margin below (docs/guidance/maps/buildings.md, Framing: crop tight to content)
 pub const ORIGIN: (f64, f64) = (21.0, 45.0);
 /// The margin below the compound (px), holding the board outside the main gate.
 ///
@@ -30,7 +30,7 @@ pub const FOOT_PX: f64 = 46.0;
 ///     the plan scale - research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html: 3 px = 1 ft, set so drawn compounds fall between Joge and Takayama
 pub const PX: f64 = 3.0;
 
-/// The patterns every sheet's grounds are filled with (docs/buildings.md, Pattern library).
+/// The patterns every sheet's grounds are filled with (docs/guidance/maps/buildings.md, Pattern library).
 ///
 /// Research: pattern library - CONVENTION: court earth, sand, river cobbles, garden stipple, vegetable rows, granary slats, practice earth and the colonnade hatch of an open-sided shed (449 T359, ochiba-magistracy.svg's), the hand sheets' patterns and the cobbled court's
 pub const DEFS: &str = r##"<defs><pattern id="court-earth" patternUnits="userSpaceOnUse" width="16" height="16"><rect width="16" height="16" fill="#D9C28E"/><circle cx="4" cy="6" r="0.6" fill="#A88E58"/><circle cx="12" cy="2" r="0.6" fill="#A88E58"/></pattern><pattern id="oshirasu-sand" patternUnits="userSpaceOnUse" width="12" height="12"><rect width="12" height="12" fill="#F2EAD0"/><circle cx="3" cy="4" r="0.5" fill="#C9B884"/><circle cx="8" cy="2" r="0.5" fill="#C9B884"/></pattern><pattern id="vegetable-rows" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="#CDBF95"/><rect y="2.5" width="8" height="3" fill="#8FA36A"/></pattern><pattern id="garden-stipple" patternUnits="userSpaceOnUse" width="14" height="14"><rect width="14" height="14" fill="#BFCFA0"/><circle cx="3" cy="3" r="0.8" fill="#7A8C5C"/><circle cx="10" cy="9" r="0.8" fill="#7A8C5C"/></pattern><pattern id="granary-slats" patternUnits="userSpaceOnUse" width="14" height="6"><rect width="14" height="6" fill="#D9B47A"/><line x1="0" y1="0" x2="14" y2="0" stroke="#7A5430" stroke-width="0.8"/><line x1="0" y1="3" x2="14" y2="3" stroke="#A88454" stroke-width="0.5"/></pattern><pattern id="court-cobbles" patternUnits="userSpaceOnUse" width="12" height="12"><rect width="12" height="12" fill="#D8D2C2"/><ellipse cx="3" cy="3" rx="2.2" ry="1.6" fill="#B8B0A0" stroke="#8A8274" stroke-width="0.4"/><ellipse cx="9" cy="8.5" rx="2" ry="1.5" fill="#B8B0A0" stroke="#8A8274" stroke-width="0.4"/></pattern><pattern id="keiko-earth" patternUnits="userSpaceOnUse" width="16" height="16"><rect width="16" height="16" fill="#E2CE9E"/><line x1="0" y1="5" x2="16" y2="5" stroke="#C2A46C" stroke-width="0.5"/><line x1="0" y1="13" x2="16" y2="13" stroke="#C2A46C" stroke-width="0.5"/></pattern><pattern id="colonnade-hatch" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)"><rect width="10" height="10" fill="#C97A5C"/><line x1="0" y1="0" x2="0" y2="10" stroke="#8C4A30" stroke-width="1.2"/></pattern></defs>"##;
@@ -178,26 +178,26 @@ pub fn esc(s: &str) -> String {
 
 /// A building's name's face: bold 10 px, 8 px on a small building.
 ///
-/// Research: label sizes - CONVENTION: building names bold ~10-13 px, a small building's 8 px; sub-labels italic; tiny labels 7-8 px (docs/buildings.md, Label sizes)
+/// Research: label sizes - CONVENTION: building names bold ~10-13 px, a small building's 8 px; sub-labels italic; tiny labels 7-8 px (docs/guidance/maps/buildings.md, Label sizes)
 pub const NAME: &str = r##"font-size="10" font-weight="bold" fill="#3A2E1C""##;
 /// A small building's or a room's name.
 ///
 /// Research:
-///     label sizes - CONVENTION: a small building's or a room's name bold 8 px (docs/buildings.md, Label sizes)
+///     label sizes - CONVENTION: a small building's or a room's name bold 8 px (docs/guidance/maps/buildings.md, Label sizes)
 pub const SMALL: &str = r##"font-size="8" font-weight="bold" fill="#3A2E1C""##;
 /// A ground's name.
 ///
 /// Research:
-///     label sizes - CONVENTION: a ground's name italic 11 px (docs/buildings.md, Label sizes)
+///     label sizes - CONVENTION: a ground's name italic 11 px (docs/guidance/maps/buildings.md, Label sizes)
 pub const GROUND: &str = r##"font-size="11" font-style="italic" fill="#5C4318""##;
 /// A point's name.
 ///
 /// Research:
-///     label sizes - CONVENTION: tiny labels italic 7 px (docs/buildings.md, Label sizes)
+///     label sizes - CONVENTION: tiny labels italic 7 px (docs/guidance/maps/buildings.md, Label sizes)
 pub const POINT: &str = r##"font-size="7" font-style="italic" fill="#3A2E1C""##;
 
 /// Research:
-///     zone fills - CONVENTION: each ground's pattern and edge (docs/buildings.md, Palette and Pattern library)
+///     zone fills - CONVENTION: each ground's pattern and edge (docs/guidance/maps/buildings.md, Palette and Pattern library)
 ///     sand hearing court - research/questions/0099-the-hearing-court-shirasu.drawing.html: the roofed court's floor a knob, white gravel or cobbles from the local riverbed, each plan taking one
 fn zone_paint(kind: &str, floor: Option<&str>) -> &'static str {
     match kind {
@@ -715,7 +715,7 @@ pub fn buildings(s: &mut Svg, p: &Program, l: &Layout) {
 ///     compound wall stroke - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: 3 ft heavy stroke, each side its own line
 ///     scale bar - CONVENTION: 90 px bar labeled 30 ft in a top corner of the sheet, where every sheet draws it
 ///     divider wall - research/questions/0092-compound-walls-neribei-and-tsuijibei.drawing.html: ~2 ft true-thickness wall with its own gate, drawn 6 px
-///     gate posts - CONVENTION: a gate's posts drawn 2 ft along the wall, each post's inner face on the passage, keeping 0092's drawing page's 2 ft along the wall but lengthened across it to stand 2/3 ft past the 3 ft wall's ink on each face, since a 2 ft square post would vanish inside that ink (docs/buildings.md, Main gate)
+///     gate posts - CONVENTION: a gate's posts drawn 2 ft along the wall, each post's inner face on the passage, keeping 0092's drawing page's 2 ft along the wall but lengthened across it to stand 2/3 ft past the 3 ft wall's ink on each face, since a 2 ft square post would vanish inside that ink (docs/guidance/maps/buildings.md, Main gate)
 ///     the middle gate's posts - CONVENTION: the divider gate's posts drawn 2 ft wide, standing about 2/3 ft past the divider's ink on each face so they read as posts
 pub fn frame(s: &mut Svg, p: &Program, l: &Layout) {
     let mid = ORIGIN.0 + PX * p.w / 2.0;

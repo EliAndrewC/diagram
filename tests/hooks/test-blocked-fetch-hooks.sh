@@ -45,7 +45,7 @@ call Bash '{"command":"make source-pages OUT=/tmp/x URL=https://grokipedia.com/p
 [ "$(lines)" -eq 0 ] && ok "...and nothing blocked was recorded" || no "a blocked fetch was recorded"
 
 echo "2. what is not a fetch of a blocked domain passes"
-call Bash '{"command":"grep -rn grokipedia.com docs/research-doctrine.md"}'
+call Bash '{"command":"grep -rn grokipedia.com docs/guidance/research/research-doctrine.md"}'
 [ "$(rc)" -eq 0 ] && ok "a grep for the domain (a mention)" || no "a mention was refused"
 call Bash '{"command":"curl -sL https://notgrokipedia.com/x"}'
 [ "$(rc)" -eq 0 ] && ok "a domain that merely ends with the same letters" || no "refused" "(rc=$(rc))"

@@ -270,7 +270,7 @@
     <rect x="360" y="478" width="330" height="84" fill="none" stroke="#5A3F1E" stroke-width="2.5"/>
     <rect x="360" y="538" width="4" height="14" fill="#4A3318" data-kind="door"/><!-- feature 372 wave 106: its door, so its fire-water tub stands at its entrance (0100) -->
     <!-- the hall's back door across the alley from the household door (449 T339): the way between residence and office runs
-         through the office (0104; docs/building-programs.md), so the household door in the divider meets a door of the hall.
+         through the office (0104; docs/guidance/maps/building-programs.md), so the household door in the divider meets a door of the hall.
          Since feature 449 T392 and T375 both stand on the official study's back wall (they opened into the clerks' room, the
          household walking through a working room; building-review Q1): research/questions/0113-the-office-hall-and-its-clerks-goyakusho.drawing.html,
          pass t381-study-seat (the Edo North and South Town Magistracies' plans of 1841 and 1842: the yobeya at the join of office
@@ -574,7 +574,7 @@
   </g>
 
   <!-- the shrine's way: from the open ground east of the reception, along the garden's north edge, drawn before the shrine so its caption paints over it, then north under the arch
-       to the hall's south door (the arch is the one built thing a way runs under, docs/buildings.md; feature 335's glyph
+       to the hall's south door (the arch is the one built thing a way runs under, docs/guidance/maps/buildings.md; feature 335's glyph
        check of the torii). Its line is a GUESS. -->
   <path d="M 855 256 H 1023 V 214" fill="none" stroke="#C8B080" stroke-width="7" stroke-linejoin="round" data-kind="inner court"/>
   <!-- THE SHRINE IN ITS CORNER, BESIDE ITS TREE (feature 374 wave 130): the inner court's north-east corner, as a household
@@ -619,7 +619,7 @@
 
   <!-- Approach torii (a single arch: a compound shrine is not a seven-arch avenue), 8 ft before the hall's south door on
        its axis (research/questions/0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing.html: a compound
-       shrine's arch stands 5-12 ft before its hall). Drawn IN PLAN (docs/buildings.md "Arch (torii) and approach",
+       shrine's arch stands 5-12 ft before its hall). Drawn IN PLAN (docs/guidance/maps/buildings.md "Arch (torii) and approach",
        feature 268): the 15 x 1.5 ft vermilion top beam across the approach, and its two 1.2 ft posts marked darker under
        its ends, 10.3 ft clear between them. -->
   <g data-kind="torii" data-part-of="compound shrine">
@@ -743,7 +743,7 @@
   </g>
   <!-- the kitchen yard: the ground between the west wall, the kitchen, its bath and the karo's house, where the kitchen
        postern opens and the kitchen door gives (0107's drawing page: the door opens onto the way to the kitchen's yard;
-       building-review 2026-10-10 E3 - it stood bare once the old kitchen left it). That a samurai house kept a kitchen yard, and its extent here, are a GUESS: no source names a kitchen yard or the side of the lot it took (docs/building-programs.md) -->
+       building-review 2026-10-10 E3 - it stood bare once the old kitchen left it). That a samurai house kept a kitchen yard, and its extent here, are a GUESS: no source names a kitchen yard or the side of the lot it took (docs/guidance/maps/building-programs.md) -->
   <g data-kind="inner court">
     <polygon points="205,274 334,274 334,445 205,445" fill="none"/>
     <text font-size="9" font-style="italic" fill="#7A6A4A">kitchen yard</text>

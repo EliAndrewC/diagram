@@ -16,7 +16,7 @@ is() { # label wanted got
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 unset L7R_GATE_FRESH L7R_GATE_PRINT_FRESH L7R_GATE_TOOLS L7R_GATE_STALE_OK L7R_GATE_NO_BUILD
 
-M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/gate/crates/checks" "$M/rust/gate/crates/lane" "$M/rust/gate/crates/rustc" "$M/rust/guard" "$M/dev" "$M/docs"
+M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/gate/crates/checks" "$M/rust/gate/crates/lane" "$M/rust/gate/crates/rustc" "$M/rust/guard" "$M/docs/settings" "$M/docs"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"
 cp "$ROOT/scripts/hooks/lib/tool-source.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$M/scripts/hooks/lib/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; echo v1 > "$M/VERSION"; echo a > "$M/rust/gate/lib.rs"; echo a > "$M/rust/guard/lib.rs"
@@ -28,7 +28,7 @@ mkdir -p "$M/rust/guard/shared"; echo a > "$M/rust/guard/shared/lib.rs"; : > "$M
 printf '[package]\nname = "c"\n\n[dependencies]\nl7r_gate_core = { path = "../core" }\n\n[dev-dependencies]\nl7r_gate_lane = { path = "../lane" }\n' \
   > "$M/rust/gate/crates/checks/Cargo.toml"
 printf '[package]\nname = "k"\n\n[dependencies.l7r_shared]\npath = "../../../guard/shared"\n' > "$M/rust/gate/crates/core/Cargo.toml"
-printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$M/dev/switches.json"
+printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$M/docs/settings/switches.json"
 git init -q -b main "$M" && git -C "$M" add -A && git -C "$M" commit -qm base && git -C "$M" branch develop
 echo .worktrees/ >> "$M/.git/info/exclude"
 C="$M/.worktrees/coordinator"; L="$M/.worktrees/b1"
@@ -164,7 +164,7 @@ is "a call handed a binary under no kept build: walks, and builds its own" "own 
 tree; echo b > "$L/rust/gate/lib.rs"
 is "print-fresh in a tree that edited a tool source: its own binary" "$TMP/b1-target/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 lgate)"
 tree
-printf '{\n  "hand-in-base": {\n    "state": "origin",\n    "why": "t"\n  }\n}\n' > "$C/dev/switches.json"
+printf '{\n  "hand-in-base": {\n    "state": "origin",\n    "why": "t"\n  }\n}\n' > "$C/docs/settings/switches.json"
 is "origin: its own" "own x" "$(lgate x)"
 
 # 5. THE LAYOUT COMMAND RUNS THROUGH THIS WRAPPER (463 T070): `layout <name>` reaches the binary as any subcommand does, and a `layout`
@@ -189,7 +189,7 @@ is "a stale marker: answered" "own layout shape" "$(L7R_GATE_IN_LAYOUT=999999999
 # but where its checkout's crate of the command differs from that build's commit, the tree's own build runs it - on 2026-12-07 a
 # `check process-idents` there at staging printed 8 false problems, develop's reader judging staging's re-keyed baseline (479 T30).
 # A command whose crate matches, and a runner's call (L7R_GATE_TOOLS), still run the tools.
-printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$C/dev/switches.json"
+printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$C/docs/settings/switches.json"
 develop v10; refresh
 git -C "$C" checkout -q --detach develop
 cgate() { L7R_GATE_TARGET="$TMP/c-target" "$C/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }

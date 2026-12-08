@@ -439,7 +439,7 @@ fn the_builder_count_is_a_knob() {
 fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environment_is_over_it() {
     let t = TempDir::new("queue-builders-recorded");
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
-    std::fs::create_dir_all(t.path().join("dev")).unwrap();
+    std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
     std::fs::write(
         t.path().join(crate::switches::FILE),
         r#"{"builders": {"state": "6"}}"#,

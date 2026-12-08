@@ -123,7 +123,7 @@ fn a_red_suite_and_the_first_pass_s_rows_are_read_from_the_output() {
     let output = "\n\u{1b}[1mHOOK TESTS FAILED: agent-model-hooks.sh.3 (whole log kept: /g/x)\u{1b}[0m\n  a line of its log\n\
         HOOK TESTS FAILED: test-sync-with-main.sh\n\
         HOOK TESTS FAILED: review-gate.sh.x\n\
-        land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T13: the plan review is owed\n  push-checks: docs/make-targets.html is stale\n\n  after a blank, no row\n";
+        land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T13: the plan review is owed\n  push-checks: docs/generated/make-targets.html is stale\n\n  after a blank, no row\n";
     assert_eq!(
         units(&[], output),
         [
@@ -131,7 +131,7 @@ fn a_red_suite_and_the_first_pass_s_rows_are_read_from_the_output() {
             "hooks sync-with-main.sh",
             "hooks review-gate.sh.x",
             "first-pass T13: the plan review is owed",
-            "first-pass push-checks: docs/make-targets.html is stale"
+            "first-pass push-checks: docs/generated/make-targets.html is stale"
         ]
     );
     // a long row's unit is cut, its whole text still matched

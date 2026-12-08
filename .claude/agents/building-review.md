@@ -45,7 +45,7 @@ it owes no "since superseded" pointer (449 T380 reported Hayakawa's entries T276
 west end, which T367's own entry mirrored afterwards). What you hold to the drawing is the notes' present-tense text - the
 choices, the program, a Result or summary paragraph that states the sheet as it is (the round-trip test's "Coverage 36%,
 perimeter-hugging 61%" where the audit reads 33% and 66% is a finding). A paragraph that states the sheet as it is stays
-held to the drawing even under a dated heading: the date excuses an entry that says what was done, not one that says what is. `docs/building-programs.md` (the type named by the notes' `**Program type**` line) and `docs/buildings.md`.
+held to the drawing even under a dated heading: the date excuses an entry that says what was done, not one that says what is. `docs/guidance/maps/building-programs.md` (the type named by the notes' `**Program type**` line) and `docs/guidance/maps/buildings.md`.
 `make pack-audit ARGS=<svg>` reports coverage, the largest vacant rectangles and the aligned gaps - numbers for you to judge.
 
 ## What you judge

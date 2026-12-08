@@ -295,7 +295,7 @@ fn template() -> &'static Path {
         );
         put(&root, "docs/records/review-ledger.md", "| ledger |\n");
         // the builder's review tier, the process these tests were written for (461 T173); `hand_in::tests::decisions` moves it
-        put(&root, "dev/switches.json", "{\"review-tier\": {\"state\": \"builder\"}}\n");
+        put(&root, "docs/settings/switches.json", "{\"review-tier\": {\"state\": \"builder\"}}\n");
         // a Makefile and its make-targets page current, so a landing's first pass does not try to regenerate and commit it each time: a
         // git process fewer a landing (feature 449 T167); `the_first_pass_commits_its_own_records` makes it stale
         put(&root, "Makefile", "x:   ## [tests] the fixture's target\n\techo x\n");
@@ -720,7 +720,7 @@ pub(super) fn fx_engine_with_budget(tag: &str, run: &str) -> Fx {
     fx.in_delta("l7r/diagram/a.py", "x = 1\n");
     put(
         &fx.root,
-        "dev/work-budget.md",
+        "docs/generated/work-budget.md",
         "| stage | status |\n|---|---|\n",
     );
     put(&fx.root, "docs/records/work-budget/1.json", run);

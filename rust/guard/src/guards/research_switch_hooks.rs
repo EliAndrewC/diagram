@@ -1,7 +1,7 @@
 //! PROCESS: `RESEARCH_WAITS_ON_SWITCH`
 //! `research-switch-hooks` (feature 451 T244, the GM 2026-11-25: "I would like to essentially defer all of it until at least tomorrow
 //! ... will our current procedures end up inadvertently kicking off a bunch of research tasks"): WHILE THE RESEARCH SWITCH IS `deferred`
-//! (`dev/switches.json`, read by `shared::switches`), NO SEARCH PASS AND NO PAGE SESSION STARTS UNASKED. A `research-pass` dispatch (a
+//! (`docs/settings/switches.json`, read by `shared::switches`), NO SEARCH PASS AND NO PAGE SESSION STARTS UNASKED. A `research-pass` dispatch (a
 //! `check-wave` unit too, which `workflow_hooks` puts through the Agent hooks) and a `make page-session` invocation are refused, naming
 //! the switch; `RESEARCH_OK="<reason>"` in the prompt or the command lets one through, recorded. While `open` the guard is silent.
 // GUARD_EDIT_OK: feature 463 T022 - the switch record's tree, where the session names no clone, taken from the layout resolver
@@ -29,7 +29,7 @@ const TOKEN: &str = "RESEARCH_OK";
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // the session's clone, else the main checkout - in the develop branch layout the switch record's home the resolver names, the
-    // coordinator's tree (463 T022, D2), never the main checkout's own `dev/switches.json`; today's shape reads the mirror's as before
+    // coordinator's tree (463 T022, D2), never the main checkout's own `docs/settings/switches.json`; today's shape reads the mirror's as before
     let root = session.clone_dir().map_or_else(
         || {
             let main = session.main();

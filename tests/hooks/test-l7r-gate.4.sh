@@ -19,18 +19,18 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 # coordinator and a builder's <dir>/.worktrees/b1, the registry as the pool writes it (serde_json, pretty) naming both
 checkout() {
   local m=$1
-  mkdir -p "$m/scripts/gates" "$m/scripts/hooks/lib" "$m/rust/gate" "$m/dev"
+  mkdir -p "$m/scripts/gates" "$m/scripts/hooks/lib" "$m/rust/gate" "$m/docs/settings"
   cp "$ROOT/scripts/gates/l7r-gate.sh" "$m/scripts/gates/"
   cp "$ROOT/scripts/hooks/lib/tool-source.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$m/scripts/hooks/lib/"
   : > "$m/rust/Cargo.toml"; : > "$m/rust/Cargo.lock"; echo v1 > "$m/VERSION"; : > "$m/rust/gate/lib.rs"
-  printf '{\n  "hand-in-base": {\n    "state": "origin",\n    "why": "t"\n  }\n}\n' > "$m/dev/switches.json"
+  printf '{\n  "hand-in-base": {\n    "state": "origin",\n    "why": "t"\n  }\n}\n' > "$m/docs/settings/switches.json"
   git init -q -b main "$m" && git -C "$m" add -A && git -C "$m" commit -qm base && git -C "$m" branch develop
   echo .worktrees/ >> "$m/.git/info/exclude"
   git -C "$m" worktree add -q --detach "$m/.worktrees/coordinator" && git -C "$m" worktree add -q --detach "$m/.worktrees/b1" develop
   printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "476",\n      "tasks": [\n        "T69"\n      ],\n      "since": "t"\n    },\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$m/.worktrees/b1" "$m/.worktrees/coordinator" > "$m/.git/builder-pool.json"
 }
 M="$TMP/main"; checkout "$M"; C="$M/.worktrees/coordinator"
-record() { printf '{\n  "hand-in-base": {\n    "state": "%s",\n    "why": "t"\n  }\n}\n' "$1" > "$C/dev/switches.json"; }
+record() { printf '{\n  "hand-in-base": {\n    "state": "%s",\n    "why": "t"\n  }\n}\n' "$1" > "$C/docs/settings/switches.json"; }
 # develop <version> [file]: develop moved one commit, its VERSION <version>, with [file] (BREAK: does not compile; BADCHECK: fails the
 # guard's self-check) and without the others
 develop() {
@@ -96,7 +96,7 @@ is "a builder's tree that edits a tool source: its own build" "own x" "$(L7R_GAT
 is "fresh-binary call naming this tree's build (hooks-test): its own" "own x" "$(L7R_GATE_FRESH="$TMP/own-target/tool/l7r-gate" gate x)"
 is "fresh-binary call naming the tools' build (a gate process's later call): develop's" "develop v1 l7r-gate x" "$(L7R_GATE_FRESH="$TOOLS/good/l7r-gate" gate x)"
 # a second staged checkout's coordinator does not take the tools while the first's stands
-M2="$TMP/main2"; checkout "$M2"; C2="$M2/.worktrees/coordinator"; cp "$C/dev/switches.json" "$C2/dev/"
+M2="$TMP/main2"; checkout "$M2"; C2="$M2/.worktrees/coordinator"; cp "$C/docs/settings/switches.json" "$C2/dev/"
 L7R_GATE_TARGET="$TMP/c2-target" "$C2/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1; settle
 is "a second checkout: the tools stay the first's coordinator's" "$C" "$(cat "$TOOLS/on")"
 # 4. the runners' query and run (L7R_GATE_TOOLS=1) are the tools', from any tree of the checkout
@@ -157,7 +157,7 @@ is "...that switch home is the coordinator's tree" "$CO $NR/.git" "$(ts "$B1")"
 sed -i 's/"coordinator"/"coordinator",\n        "T9"/' "$NR/.git/builder-pool.json"
 is "a tree held by coordinator and a task is not the coordinator's, as the resolver says" "$(want "$B1")" "$(ts "$B1")"
 # develop's tip is read from the common directory: the coordinator's `.git` is a worktree's file
-mkdir -p "$CO/dev"; printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$CO/dev/switches.json"
+mkdir -p "$CO/docs/settings"; printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$CO/docs/settings/switches.json"
 is "develop's tip read through the coordinator's tree, from the common directory" "$(git -C "$N" rev-parse develop)" \
   "$(. "$C/scripts/hooks/lib/tool-source.sh"; tools_develop "$CO"; printf %s "$TOOLS_WANT")"
 git -C "$N" pack-refs --all

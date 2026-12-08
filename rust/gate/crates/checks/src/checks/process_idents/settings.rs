@@ -13,7 +13,7 @@
 //! own lines, or in the comments and attributes directly above it; for a knob or a default, a `#` comment on its line or a comment line
 //! directly above, beside any one place its key is read.
 //!
-//! THE BASELINE (`dev/process-citation-baseline.jsonl`): every setting standing uncited when T06 landed, keyed by file, name and
+//! THE BASELINE (`docs/settings/process-citation-baseline.jsonl`): every setting standing uncited when T06 landed, keyed by file, name and
 //! initializer (a Rust item's whole initializer, from its `=` to the item's ending `;` at depth 0, with its comments dropped and its
 //! white space collapsed, 479 T25; a knob's value; a default's default), not by line. A listed one passes; one not listed is refused. It only shrinks: a line the merge base's copy lacks is
 //! refused, but where its setting stood uncited in the base's own tree, file, name and initializer alike (the reader catching up,

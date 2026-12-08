@@ -74,7 +74,7 @@ fn a_refused_tick_staging_already_ticks_is_not_said() {
     let w = world("lane-other-route-staging");
     put(
         &w.clone,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         r#"{"hand-in-base": {"state": "staged"}, "review-tier": {"state": "builder"}}"#,
     );
     let base = git(&w.clone, &["rev-parse", "origin/main"]);

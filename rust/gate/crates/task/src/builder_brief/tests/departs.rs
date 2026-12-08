@@ -22,14 +22,14 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     );
     put(
         &root,
-        "dev/builder-policy.txt",
+        "docs/settings/builder-policy.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
     let mut e = env(&dir);
     let brief = |e: &Env, t: &str, f: &str| run(&words(&[t, f, "fix"]), &root, e, "");
     let no = brief(&e, "T01", "9001");
     assert_eq!(no.code, 2);
-    let said = "builder-brief: refused - 9001 T01 departs from the scheduling policy (dev/builder-policy.txt, FR-011): its pick is 9002 T05 (feature 9002 (all: every builder it can use)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T05 F=9002 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"; where it waits on a task or on the GM, quiet it for every later brief instead:\n  make queue-add T=T05 F=9002 KIND=fix WAITS=\"<T<n> GM alone>\"\n";
+    let said = "builder-brief: refused - 9001 T01 departs from the scheduling policy (docs/settings/builder-policy.txt, FR-011): its pick is 9002 T05 (feature 9002 (all: every builder it can use)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T05 F=9002 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"; where it waits on a task or on the GM, quiet it for every later brief instead:\n  make queue-add T=T05 F=9002 KIND=fix WAITS=\"<T<n> GM alone>\"\n";
     assert_eq!(no.stderr, said);
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
     // a ground of one word is none
@@ -77,13 +77,17 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     let instead = "ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T05 F=9002 KIND=fix ENTRY=1\n";
     assert!(listed.contains(instead), "{listed}");
     // a malformed record ranks as the default and every reader says each bad line
-    put(&root, "dev/builder-policy.txt", "9002 bogus note=a test\n");
+    put(
+        &root,
+        "docs/settings/builder-policy.txt",
+        "9002 bogus note=a test\n",
+    );
     let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
-    let bad = "  dev/builder-policy.txt line 1: `bogus` is no form";
+    let bad = "  docs/settings/builder-policy.txt line 1: `bogus` is no form";
     assert!(next.contains(bad), "{next}");
     put(
         &root,
-        "dev/builder-policy.txt",
+        "docs/settings/builder-policy.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
     let taken = run(
@@ -109,7 +113,7 @@ fn a_departure_names_the_queue_line_that_quiets_a_pick_that_waits() {
     );
     put(
         &root,
-        "dev/builder-policy.txt",
+        "docs/settings/builder-policy.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
     let e = env(&dir);
@@ -168,7 +172,7 @@ fn a_bundle_s_brief_is_asked_member_by_member() {
     let brief = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
     let no = brief("T01,T03");
     assert_eq!(no.code, 2, "{}", no.stderr);
-    let said = "builder-brief: refused - 9001 T01,T03 departs from the scheduling policy (dev/builder-policy.txt, FR-011): its pick is 9001 T02 (class bugfix first, then feature 9001 (share)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T02 F=9001 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"; where it waits on a task or on the GM, quiet it for every later brief instead:\n  make queue-add T=T02 F=9001 KIND=fix WAITS=\"<T<n> GM alone>\"\n";
+    let said = "builder-brief: refused - 9001 T01,T03 departs from the scheduling policy (docs/settings/builder-policy.txt, FR-011): its pick is 9001 T02 (class bugfix first, then feature 9001 (share)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T02 F=9001 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"; where it waits on a task or on the GM, quiet it for every later brief instead:\n  make queue-add T=T02 F=9001 KIND=fix WAITS=\"<T<n> GM alone>\"\n";
     assert_eq!(no.stderr, said);
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
     let one = brief("T03");

@@ -3,7 +3,7 @@
 //! Runtime ratchets: a target that gets slower fails, instead of getting slower quietly (feature 171; feature 449 T75, from `ratchet.py`).
 //!
 //! WHY (GM 2026-08-30, on `make done`'s median going 35 s -> 148 s in three days): "I could have sworn that we had some code in place that
-//! detected when we had our unit tests start to take longer." The table is `dev/ratchets.json`, one row per target, each pinned baseline with
+//! detected when we had our unit tests start to take longer." The table is `docs/settings/ratchets.json`, one row per target, each pinned baseline with
 //! its written reason. Four properties are load-bearing: the GM's numbers are hard ceilings the mechanism sits under; the baseline is pinned,
 //! not rolling; what is compared differs by target and regime; a new target is a row, not a mechanism.
 
@@ -15,7 +15,7 @@ use serde_json::Value;
 use super::reply;
 
 const USAGE_LOG_TOOL: &str = "ratchet"; // the `usage_log` name
-const TABLE: &str = "dev/ratchets.json";
+const TABLE: &str = "docs/settings/ratchets.json";
 #[cfg(not(test))]
 const CALIBRATION_N: u64 = 300_000_000;
 #[cfg(test)]
@@ -175,7 +175,7 @@ fn over(
         _ => r.baseline,
     };
     format!(
-        "\n\x1b[1m{target} is at {measured}s{net}, at or over its {ceiling}s ceiling{klass}.\x1b[0m\nMeasured on {what}, against a pinned baseline of {base}s.\nSTOP and find out what got slower - that is the point of this failing rather than you\nnoticing in three days' time. `make audit` shows the history; `make test-times CRATE=<dir>`\ntimes a crate's tests one by one.\nIf the new time is legitimate and permanent, move the pinned baseline in dev/ratchets.json\nWITH a written reason - that is the only way it ever moves (feature 171, FR-003/FR-010).\n"
+        "\n\x1b[1m{target} is at {measured}s{net}, at or over its {ceiling}s ceiling{klass}.\x1b[0m\nMeasured on {what}, against a pinned baseline of {base}s.\nSTOP and find out what got slower - that is the point of this failing rather than you\nnoticing in three days' time. `make audit` shows the history; `make test-times CRATE=<dir>`\ntimes a crate's tests one by one.\nIf the new time is legitimate and permanent, move the pinned baseline in docs/settings/ratchets.json\nWITH a written reason - that is the only way it ever moves (feature 171, FR-003/FR-010).\n"
     )
 }
 

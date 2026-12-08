@@ -146,7 +146,7 @@ fn an_owed_task_staging_already_ticks_is_left_to_the_snapshot() {
     let w = world("lane-owed-tick-staging");
     put(
         &w.clone,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         r#"{"hand-in-base": {"state": "staged"}, "review-tier": {"state": "builder"}}"#,
     );
     let base = git(&w.clone, &["rev-parse", "origin/main"]);

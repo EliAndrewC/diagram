@@ -96,7 +96,7 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
     );
     assert_eq!(spec_texts(&dirs, "spec.md"), each());
     put(
-        &clone.join("dev/switches.json"),
+        &clone.join("docs/settings/switches.json"),
         "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     );
     assert_eq!(spec_texts(&dirs, "spec.md"), vec!["", "one\n", ""]);
@@ -126,7 +126,7 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
     assert_eq!(reads.spec(&a, "tasks.md"), spec_text(&a, "tasks.md"));
     assert_eq!(reads.spec(&a, "tasks.md"), "- [ ] T1 one, in the clone\n");
     put(
-        &clone.join("dev/switches.json"),
+        &clone.join("docs/settings/switches.json"),
         "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     );
     let reads = super::Reads::of(&clone, &clone.join(".git"));

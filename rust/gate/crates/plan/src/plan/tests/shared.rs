@@ -12,7 +12,7 @@ use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
 #[test]
 fn a_landing_judges_its_plan_once_and_tells_each_task_what_it_was_told_alone() {
     let root = repo();
-    std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     let boxes = "# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 the wells\n";
     std::fs::write(dir.join("tasks.md"), boxes).unwrap();

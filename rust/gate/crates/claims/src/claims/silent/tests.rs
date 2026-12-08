@@ -45,7 +45,7 @@ fn bundle(root: &Path, pages: &[&str]) -> std::path::PathBuf {
 
 fn units() -> Map<String, Value> {
     json!({
-        "docs/buildings.md::Graves#the marker's size": {"claim": "the grave marker's size - GUESS: about 2 by 1 ft"},
+        "docs/guidance/maps/buildings.md::Graves#the marker's size": {"claim": "the grave marker's size - GUESS: about 2 by 1 ft"},
         "a::b#c": {},
     })
     .as_object()
@@ -55,7 +55,7 @@ fn units() -> Map<String, Value> {
 
 /// Feature 449's found row 210 (452 T22), as the check writes it under the effect form: the cited pages do not say the kitchen
 /// door is often at the rear, and 0107, which the section did not cite, says it.
-const ROW_210: &str = "- docs/building-programs.md | required-items table, `kitchen` row | the row says the kitchen door \"is recorded, often at the rear of the house\", but none of the pages this section cites says so: 0104 gives only that the katteguchi leads from outside into the kitchen | effect: map - the kitchen pop-up states as recorded a frequency these pages do not attest";
+const ROW_210: &str = "- docs/guidance/maps/building-programs.md | required-items table, `kitchen` row | the row says the kitchen door \"is recorded, often at the rear of the house\", but none of the pages this section cites says so: 0104 gives only that the katteguchi leads from outside into the kitchen | effect: map - the kitchen pop-up states as recorded a frequency these pages do not attest";
 
 #[test]
 fn a_silent_finding_waits_for_the_record_s_nearest_pages() {
@@ -68,18 +68,18 @@ fn a_silent_finding_waits_for_the_record_s_nearest_pages() {
     assert!(!kept.contains("kitchen") && kept.contains("VERDICT a::b#c IN-STEP"));
     assert_eq!(held.len(), 2, "{held:?}");
     assert!(
-        held[0].starts_with(&format!("HELD line - it says the pages are silent, and the record's nearest pages for its words are not in the bundle ({KITCHENS}): - docs/building-programs.md | required-items table")),
+        held[0].starts_with(&format!("HELD line - it says the pages are silent, and the record's nearest pages for its words are not in the bundle ({KITCHENS}): - docs/guidance/maps/building-programs.md | required-items table")),
     );
     assert_eq!(
         held[1],
-        format!("a held line is neither recorded nor filed (451 T218): judge the bundle again with those pages in it - make claims-bundle UNITS=\"docs/buildings.md::Graves#the marker's size,a::b#c\" PAGES=\"{HOUSES},{GENKAN},{KITCHENS}\" REASON=\"the record searched before a silent finding is filed\" - where a page says it, the finding is a citation fix or nothing; where none does, the line is recorded as written")
+        format!("a held line is neither recorded nor filed (451 T218): judge the bundle again with those pages in it - make claims-bundle UNITS=\"docs/guidance/maps/buildings.md::Graves#the marker's size,a::b#c\" PAGES=\"{HOUSES},{GENKAN},{KITCHENS}\" REASON=\"the record searched before a silent finding is filed\" - where a page says it, the finding is a citation fix or nothing; where none does, the line is recorded as written")
     );
     let was = std::fs::read_to_string(&store).unwrap();
-    assert!(was.contains("docs/building-programs.md") && was.contains(KITCHENS));
+    assert!(was.contains("docs/guidance/maps/building-programs.md") && was.contains(KITCHENS));
     // judged again with the pages in the bundle, a line on that file is recorded as written whatever its words now are (one
     // hold a search: a reworded reply's own nearest page, the graves', is not asked for), and the search is forgotten
     let b = bundle(&root, &[KITCHENS]);
-    let again = "## OUTSIDE THE CHANGE\n- `docs/building-programs.md` | the kitchen row | no page gives the grave markers their rows | effect: page - its reader is told a frequency no page gives\n";
+    let again = "## OUTSIDE THE CHANGE\n- `docs/guidance/maps/building-programs.md` | the kitchen row | no page gives the grave markers their rows | effect: page - its reader is told a frequency no page gives\n";
     let (kept, held) = hold(again, &units(), &q, &b, &store).unwrap();
     assert!(held.is_empty() && kept == again);
     assert_eq!(std::fs::read_to_string(&store).unwrap().trim(), "{}");
@@ -113,7 +113,7 @@ fn a_truly_silent_finding_is_recorded_once_the_nearest_pages_were_read() {
     let root = record("claims-silent-true");
     let (q, store) = (root.join("research/questions"), kept_at(&root));
     // 449 T411 (452 T011): no page gives the grave marker's 2 by 1 ft
-    let reply = "VERDICT docs/buildings.md::Graves#the marker's size NEEDS-RESEARCH - 0235's drawing page calls the rows of markers a convention and gives no size [§]\n";
+    let reply = "VERDICT docs/guidance/maps/buildings.md::Graves#the marker's size NEEDS-RESEARCH - 0235's drawing page calls the rows of markers a convention and gives no size [§]\n";
     let bare = bundle(&root, &[]);
     let (kept, held) = hold(reply, &units(), &q, &bare, &store).unwrap();
     assert!(kept.is_empty() && held[0].contains(GRAVES), "{held:?}");

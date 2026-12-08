@@ -50,7 +50,7 @@ mkrepo() {
   # GUARD_EDIT_OK: feature 449 T220 - the spec makes the folder a hamlet to the one pool walk; a manifest alone is no map in the live pool
   [ "${2:-}" = withmap ] && { echo '{}' > "$POOL/m.spec.json"; echo '{"v":1,"ink_classes":{"farmhouse":1}}' > "$POOL/m.json"; echo "notes" > "$POOL/m.notes.md"; }
   # GUARD_EDIT_OK: feature 444 FR-023 - the cases below are the integrated port's; case_4 throws the switch to rust-only
-  mkdir -p dev docs/records; echo '{"port": {"state": "integrated"}}' > dev/switches.json
+  mkdir -p docs/settings docs/records; echo '{"port": {"state": "integrated"}}' > docs/settings/switches.json
   treed "$1"; mkdir -p "$POOL" specs/900-x  # (git carries no empty directory into the tree)
   # GUARD_EDIT_OK: feature 449 T230 - the map drawn as the base holds it, so a case that owes nothing reads a current drawing
   [ "${2:-}" = withmap ] && drawn '{"v":1,"ink_classes":{"farmhouse":1}}'
@@ -464,11 +464,11 @@ V=review-verdicts/glyph-check--well--m.json
 mkrepo r4 withmap; echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; git add -A; git commit -qm reroll; mkdir -p "$G/review-verdicts"
 echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"PASS","findings":[]}' > "$G/$V"
 check "a stale record on a hamlet's map, the switch at integrated: refused" r4 blocked
-( cd "$(tree r4)" && echo '{"port": {"state": "rust-only"}}' > dev/switches.json && git add -A && git commit -qm rust-only )
+( cd "$(tree r4)" && echo '{"port": {"state": "rust-only"}}' > docs/settings/switches.json && git add -A && git commit -qm rust-only )
 check "...at rust-only it waits for the throw back and ships, no map redrawn" r4 ok
 # GUARD_EDIT_OK: feature 449 T232 - at rust-only a hamlet IS redrawn for the gate (T231 had it not: then an edited hamlet owed no unit
 # to set aside, and nothing was kept for the throw back); a redraw that leaves it not current refuses nothing, and is recorded
-b1 r5 'touch ../../.git/redrawn'; echo '{"port": {"state": "rust-only"}}' > dev/switches.json; git add -A; git commit -qm rust-only
+b1 r5 'touch ../../.git/redrawn'; echo '{"port": {"state": "rust-only"}}' > docs/settings/switches.json; git add -A; git commit -qm rust-only
 check "a hamlet edited and not redrawn, at rust-only: ships" r5 ok
 has "...redrawn, and recorded as not known" r5 '[ -f "$G/redrawn" ] && grep -q "\"hamlet\":\"pool/hamlets/m\"" docs/records/deferred-reviews.jsonl'
 }
@@ -479,11 +479,11 @@ has "...redrawn, and recorded as not known" r5 '[ -f "$G/redrawn" ] && grep -q "
 # pushed at rust-only, the mirror's render-sync, the switch thrown - "review-gate: clean"). `landed` puts the work on main as the
 # push does and moves origin/main to it; `thrown` throws the switch to integrated in a new commit.
 landed() { git checkout -q main && git merge -q --ff-only "$1" && git update-ref refs/remotes/origin/main main && git checkout -q "$1"; }
-thrown() { echo '{"port": {"state": "integrated"}}' > dev/switches.json; git add -A; git commit -qm thrown; }
+thrown() { echo '{"port": {"state": "integrated"}}' > docs/settings/switches.json; git add -A; git commit -qm thrown; }
 case_5() {
 echo "5. A HAMLET REVIEW SET ASIDE AT RUST-ONLY IS OWED AT THE THROW BACK (449 T232)"
 V=review-verdicts/glyph-check--well--m.json
-mkrepo d1 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > dev/switches.json; git add -A; git commit -qm rust-only
+mkrepo d1 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > docs/settings/switches.json; git add -A; git commit -qm rust-only
 git update-ref refs/remotes/origin/main main; git checkout -q -B work main
 echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; git add -A; git commit -qm "the hamlet gains a well"
 check "a hamlet's new element at rust-only: set aside, ships" d1 ok
@@ -505,13 +505,13 @@ has "...its review recorded" d1 'grep -q "\"reviewed\":\"glyph-check--well--m\""
 rm -f "$T/d1/.git/$V" "$T/d1/.git/$SR"; ( cd "$(tree d1)" && landed work )
 check "...its review recorded on main: another checkout with no verdict file owes it no more" d1 ok
 # the gate redraws a hamlet at rust-only too: a hamlet edited and not redrawn owed nothing it could set aside, so nothing was kept
-b1 d2 "$REDRAW"; printf '%s' "$NEW" > "$G/next-census"; echo '{"port": {"state": "rust-only"}}' > dev/switches.json; git add -A; git commit -qm rust-only
+b1 d2 "$REDRAW"; printf '%s' "$NEW" > "$G/next-census"; echo '{"port": {"state": "rust-only"}}' > docs/settings/switches.json; git add -A; git commit -qm rust-only
 check "a hamlet edited and not redrawn, at rust-only: ships" d2 ok
 has "...redrawn, its new element's unit recorded" d2 '[ -f "$G/redrawn" ] && grep -q "glyph-check--well--m" docs/records/deferred-reviews.jsonl'
 ( cd "$(tree d2)" && landed stale && thrown )
 check "...landed, then thrown back: owed" d2 blocked
 # the escape skips the refusal, never the record: an escaped push at rust-only still records what it sets aside
-mkrepo d4 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > dev/switches.json; git add -A; git commit -qm rust-only
+mkrepo d4 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > docs/settings/switches.json; git add -A; git commit -qm rust-only
 git update-ref refs/remotes/origin/main main; git checkout -q -B work main
 echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; echo "# spec" > specs/900-x/spec.md; git add -A; git commit -qm "a well, and a spec with no verdict"
 if ( cd "$(tree d4)" && REVIEW_GATE_OK="superseded before implementation" "$GATE" main..HEAD >/dev/null 2>&1 ); then
@@ -522,7 +522,7 @@ has "...and still records the unit it set aside, committed" d4 'grep -q "glyph-c
 check "...landed, then thrown back: owed" d4 blocked
 # a redraw that fails at rust-only refuses nothing (444 FR-023), and the hamlet is recorded with its elements before, so the
 # throw back owes what it draws new since
-b1 d3 'echo "the hamlet engine panicked" >&2; exit 1'; echo '{"port": {"state": "rust-only"}}' > dev/switches.json; git add -A; git commit -qm rust-only
+b1 d3 'echo "the hamlet engine panicked" >&2; exit 1'; echo '{"port": {"state": "rust-only"}}' > docs/settings/switches.json; git add -A; git commit -qm rust-only
 check "a hamlet whose redraw fails at rust-only: ships" d3 ok
 has "...recorded with its elements before" d3 'grep -q "\"hamlet\":\"pool/hamlets/m\"" docs/records/deferred-reviews.jsonl && grep -q "farmhouse" docs/records/deferred-reviews.jsonl'
 ( cd "$(tree d3)" && landed stale && printf '%s' "$NEW" > pool/hamlets/m/m.json && printf '%s' "$NEW" > pool/hamlets/m/m.driver.json \
@@ -537,7 +537,7 @@ has "...the element new since the set-aside" d3 'grep -q "glyph-check--well--m i
 # the old gate shipped this case's thrown push.
 case_6() {
 echo "6. A POOL HAMLET THE PORT MOVED OWES ITS SETTLEMENT-REVIEW AT THE THROW BACK (444 FR-019, 449 T233)"
-mkrepo s1 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > dev/switches.json; git add -A; git commit -qm rust-only
+mkrepo s1 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > docs/settings/switches.json; git add -A; git commit -qm rust-only
 git update-ref refs/remotes/origin/main main; git checkout -q -B work main
 mkdir -p rust/phases/src; echo '// the port moves the hamlet' > rust/phases/src/stage.rs
 drawn '{"v":2,"ink_classes":{"farmhouse":3}}'; echo '{"v":2,"ink_classes":{"farmhouse":3}}' > "$POOL/m.json"
@@ -553,7 +553,7 @@ check "...and ships once its settlement-review returned PASS" s1 ok
 has "...its review recorded" s1 'grep -q "\"reviewed\":\"settlement-review--m\"" docs/records/deferred-reviews.jsonl'
 # a row is keyed by its hamlet's name: renamed at rust-only (its spec moved with its folder, git's rename detection), the row is
 # carried to the new name by the gate, so the throw back owes it there (before T233 the rename dropped it)
-mkrepo s2 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > dev/switches.json
+mkrepo s2 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > docs/settings/switches.json
 echo '{"unit":"settlement-review--m","check":"settlement-review","subject":"m","on":"m","occasion":"o","utc":"2026-11-19T00:00:00Z","commit":"x"}' > docs/records/deferred-reviews.jsonl
 git add -A; git commit -qm "rust-only, a row open"; git update-ref refs/remotes/origin/main main; git checkout -q -B work main
 git mv pool/hamlets/m pool/hamlets/m2; for f in spec.json json notes.md; do git mv "pool/hamlets/m2/m.$f" "pool/hamlets/m2/m2.$f"; done

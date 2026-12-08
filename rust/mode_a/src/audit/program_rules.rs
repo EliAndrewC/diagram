@@ -22,7 +22,7 @@ use crate::parse::{is_structure, ParsedPlan, KURA_FILLS};
 use crate::py::{fixed, half_sum, min};
 use crate::tagged::{gap, Mark};
 
-/// The kinds someone sleeps in (docs/building-programs.md, the residence and lodging rows): a composition rule from the
+/// The kinds someone sleeps in (docs/guidance/maps/building-programs.md, the residence and lodging rows): a composition rule from the
 /// building-review sweep, no number in it. A room of the residence reaches the ground by the block's door.
 pub const LODGING: [&str; 10] = [
     "residence",
@@ -293,7 +293,7 @@ pub const PRIVY_FILL: &str = "#7E726A";
 pub const COURT_KINDS: [&str; 2] = ["inner court", "outer court"];
 /// A privy within this of a residence block is attached to the house (0.5 ft: flush, with integer-emit rounding).
 pub const ATTACHED_PX: f64 = 0.5 * FTPX;
-/// At least this many privies on a county manor: the low end of docs/building-programs.md's "one per functional zone, about three or
+/// At least this many privies on a county manor: the low end of docs/guidance/maps/building-programs.md's "one per functional zone, about three or
 /// four" (research 0101), which the record calls the project's guess.
 ///
 /// Research:
@@ -372,7 +372,7 @@ pub fn privies_by_zone(svg: &Sheet, minimum: usize) -> Result<Vec<String>, Error
 }
 
 /// The fire-prone wooden buildings a tub must stand by - DECIDED AND RECORDED in `program_rules.py` (feature 294, the scout's note on
-/// B18): the buildings docs/building-programs.md names for the tubs and the generator seats one at; guest quarters, the karo's house and
+/// B18): the buildings docs/guidance/maps/building-programs.md names for the tubs and the generator seats one at; guest quarters, the karo's house and
 /// the retainers' quarters are NOT on it, the record naming them nowhere for a tub (GUESS).
 ///
 /// Research:
@@ -399,7 +399,7 @@ fn mark_ft_box(m: &Mark) -> FtBox {
 }
 
 /// A tub by the eaves of every listed wooden building the sheet draws (the engine's [`tub_by_its_eaves`]), two at the kitchen, and no
-/// tub served by a plaster kura alone (docs/building-programs.md: "none at the plaster kura").
+/// tub served by a plaster kura alone (docs/guidance/maps/building-programs.md: "none at the plaster kura").
 ///
 /// Research:
 ///     a tub at each wooden building - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: one fire-water tub at each major wooden building, two at the kitchen, and none at an earth-walled storehouse (dozo), built not to burn, so a tub served by a plaster kura alone is refused.
@@ -465,9 +465,9 @@ pub fn fire_water_distribution(svg: &Sheet, plan: &ParsedPlan) -> Result<Vec<Str
 }
 
 /// (smaller, larger): the compound's size HIERARCHY, the building-review checklist's pairs - the house out-measures its kitchen, its
-/// document storehouse and storehouse, and its shrine (docs/building-programs.md's own reading; the tax archive pair READ from 0116, the
+/// document storehouse and storehouse, and its shrine (docs/guidance/maps/building-programs.md's own reading; the tax archive pair READ from 0116, the
 /// rest GUESS); the barracks and the retainers' quarters, the staff's rowhouses, under the residence (0116, 449 T309); the document storehouse and storehouse under the barracks too (0116's order below the staff rowhouse, held on a hand sheet since impl-drift
-/// 2026-11-22 found only the generator holding it); the stables and the cell under the barracks (GUESS); the sanctuary under the hall (docs/building-programs.md).
+/// 2026-11-22 found only the generator holding it); the stables and the cell under the barracks (GUESS); the sanctuary under the hall (docs/guidance/maps/building-programs.md).
 ///
 /// Research:
 ///     the storehouses under the residence - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: the tax archive and the other small storehouses stand below the staff rowhouse, which stands below the residence, the order of the one office measured, at Takayama; the staff's rowhouses - the barracks and the retainers' quarters - under the residence too, held since feature 449 T309. The pairs hold the order only, as the page now says: Takayama's small fraction is a province's staff rowhouse, and our maps hold the order but not the fraction, a DEVIATION the page records (449 T321).

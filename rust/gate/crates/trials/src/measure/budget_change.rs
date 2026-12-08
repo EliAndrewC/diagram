@@ -1,7 +1,7 @@
-//! `make budget-set`, `budget-change`, `budget-accept`, `budget-program` - the one writer of `dev/work-budget.json`, the hamlet
+//! `make budget-set`, `budget-change`, `budget-accept`, `budget-program` - the one writer of `docs/settings/work-budget.json`, the hamlet
 //! roll's work budgets (feature 443 T03, plan D6), and of its log `docs/records/work-budget-changes.jsonl`; ported whole from
 //! `scripts/budget_change.py` by feature 449 T134 (the round arbiter's `ask:449-phase3-remainder`), its refusals, its words and its
-//! files unchanged. `measure work-budget --write` writes `dev/work-budget.md` and the run files, none of these.
+//! files unchanged. `measure work-budget --write` writes `docs/generated/work-budget.md` and the run files, none of these.
 //!
 //! THE TABLE: `{"program": {"ops_at_40": <ops>|null, "exponent": <e>|null}, "stages": {"<stage>": {...}}}`, one stage per stage of the
 //! roll (named as `make work-budget` names them). A stage is `unbudgeted`; `budgeted`, with `per_thing` (basic operations per thing
@@ -35,7 +35,7 @@ use super::work_budget_bundle::{
 mod rules;
 mod sheets;
 
-const TABLE: &str = "dev/work-budget.json";
+const TABLE: &str = "docs/settings/work-budget.json";
 const LOG: &str = "docs/records/work-budget-changes.jsonl";
 const SOUND: &str = "SOUND";
 /// Feature 444 D2: a budget is per thing x the derivation's own items at each size.

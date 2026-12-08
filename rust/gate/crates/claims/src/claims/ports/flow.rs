@@ -24,8 +24,10 @@ const NEW_SPAN: &str = "rust/mode_a/src/lib.rs::SPAN#span";
 const NEW_HELPER: &str = "rust/mode_a/src/lib.rs::helper#helper";
 
 fn index(root: &std::path::Path) -> Value {
-    serde_json::from_str(&std::fs::read_to_string(root.join("dev/claims-index.json")).unwrap())
-        .unwrap()
+    serde_json::from_str(
+        &std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap(),
+    )
+    .unwrap()
 }
 
 /// Every claim of the tree recorded IN-STEP as a check records it, written in process (no command): the Rust and the procedures read
@@ -71,12 +73,12 @@ fn cut(
         at_base(root, &mut rows);
         put(
             root,
-            "dev/claims-index.json",
+            "docs/generated/claims-index.json",
             &Value::Object(rows).to_string(),
         );
         put(
             root,
-            "dev/claims-deferred.json",
+            "docs/settings/claims-deferred.json",
             "{\"why\": \"w\", \"units\": [\"l7r/diagram/m.py::helper\"]}\n",
         );
     });
@@ -109,7 +111,7 @@ fn carried(root: &std::path::Path) {
     }
     put(
         root,
-        "dev/claims-index.json",
+        "docs/generated/claims-index.json",
         &Value::Object(rows).to_string(),
     );
 }
@@ -145,7 +147,7 @@ fn the_map_carries_each_row_onto_its_port() {
     assert_eq!(ix[NEW_SPAN]["ported"], SPAN);
     assert!(ix.get(SPAN).is_none());
     assert_eq!(
-        std::fs::read_to_string(root.join("dev/claims-deferred.json")).unwrap(),
+        std::fs::read_to_string(root.join("docs/settings/claims-deferred.json")).unwrap(),
         "{\n \"why\": \"w\",\n \"units\": [\n  \"rust/mode_a/src/lib.rs::helper\"\n ]\n}\n"
     );
 }
@@ -180,7 +182,7 @@ fn a_row_without_its_text_is_left_with_its_fix() {
     });
     map(&root);
     // and a tree with no deferred list carries none
-    std::fs::remove_file(root.join("dev/claims-deferred.json")).unwrap();
+    std::fs::remove_file(root.join("docs/settings/claims-deferred.json")).unwrap();
     let got = claims(&root, &["rekey"]);
     assert_eq!(got.code, 1);
     assert!(got.stdout.contains("unported: l7r/diagram/m.py::SPAN#span - its claim's text is in neither its index row nor the merge base"));
@@ -210,7 +212,7 @@ fn a_port_checked_by_its_round_lands() {
     rows[NEW_SPAN]["ported"] = json!(SPAN);
     put(
         &root,
-        "dev/claims-index.json",
+        "docs/generated/claims-index.json",
         &Value::Object(rows).to_string(),
     );
     assert_eq!(push(&root), (Vec::new(), Vec::new(), Vec::new()));
@@ -224,7 +226,7 @@ fn a_second_rekey_finds_nothing_left_to_carry() {
     // the deferred list as it was left
     put(
         &root,
-        "dev/claims-deferred.json",
+        "docs/settings/claims-deferred.json",
         "{\"why\": \"w\", \"units\": [\"rust/mode_a/src/lib.rs::helper\"]}\n",
     );
     let again = claims(&root, &["rekey"]);
@@ -257,11 +259,11 @@ fn a_retired_claim_found_drifted_is_dropped_by_rekey_and_lands() {
     retire(&root);
     let got = claims(&root, &["rekey"]);
     assert_eq!(got.code, 0, "{}", got.stdout);
-    assert!(got.stdout.contains("claims-rekey: 2 claim row(s) of a retired unit dropped (dev/claims-ports.json's `retired`), its rule overruled by research/questions/0001-gap.html"), "{}", got.stdout);
+    assert!(got.stdout.contains("claims-rekey: 2 claim row(s) of a retired unit dropped (docs/settings/claims-ports.json's `retired`), its rule overruled by research/questions/0001-gap.html"), "{}", got.stdout);
     let ix = index(&root);
     assert!(ix.get(SPAN).is_none() && ix.get("l7r/diagram/m.py::helper#helper").is_none());
     assert_eq!(
-        std::fs::read_to_string(root.join("dev/claims-deferred.json")).unwrap(),
+        std::fs::read_to_string(root.join("docs/settings/claims-deferred.json")).unwrap(),
         "{\n \"why\": \"w\",\n \"units\": []\n}\n"
     );
     assert!(!push(&root).0.iter().any(|l| l.starts_with("unported")));
@@ -299,17 +301,17 @@ fn a_rebuilt_files_claims_go_once_its_module_is_checked_and_rekey_drops_them() {
     rows.extend(recorded(&root, false));
     put(
         &root,
-        "dev/claims-index.json",
+        "docs/generated/claims-index.json",
         &Value::Object(rows).to_string(),
     );
     // its refusal of the rows not yet dropped read the merge base's `.py` units, read no more (feature 449 T158)
     assert!(push(&root).0.is_empty());
     let got = claims(&root, &["rekey"]);
     assert_eq!(got.code, 0, "{}", got.stdout);
-    assert!(got.stdout.contains("claims-rekey: 2 claim row(s) of a rebuilt file dropped (dev/claims-ports.json's `rebuilt`), its job rebuilt from specs/449-x/derivations/T999-m.md"), "{}", got.stdout);
+    assert!(got.stdout.contains("claims-rekey: 2 claim row(s) of a rebuilt file dropped (docs/settings/claims-ports.json's `rebuilt`), its job rebuilt from specs/449-x/derivations/T999-m.md"), "{}", got.stdout);
     assert!(index(&root).get(SPAN).is_none());
     assert_eq!(
-        std::fs::read_to_string(root.join("dev/claims-deferred.json")).unwrap(),
+        std::fs::read_to_string(root.join("docs/settings/claims-deferred.json")).unwrap(),
         "{\n \"why\": \"w\",\n \"units\": []\n}\n"
     );
     assert_eq!(push(&root), (Vec::new(), Vec::new(), Vec::new()));

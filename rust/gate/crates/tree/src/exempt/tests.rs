@@ -6,13 +6,13 @@ use super::{cli, load, split};
 
 fn scratch(tag: &str) -> l7r_shared::tempdir::TempDir {
     let dir = l7r_shared::tempdir::TempDir::new(&format!("gate-exempt-{tag}"));
-    std::fs::create_dir_all(dir.join("dev")).unwrap();
+    std::fs::create_dir_all(dir.join("docs/settings")).unwrap();
     dir
 }
 
 fn record(dir: &Path, entries: &str) {
     std::fs::write(
-        dir.join("dev/coverage-exempt.json"),
+        dir.join("docs/settings/coverage-exempt.json"),
         format!("{{\"ruling\": \"r\", \"entries\": [{entries}]}}"),
     )
     .unwrap();
@@ -24,7 +24,7 @@ fn file(dir: &Path, rel: &str) {
 
 fn accepted(dir: &Path, names: &str) {
     std::fs::write(
-        dir.join("dev/work-budget.json"),
+        dir.join("docs/settings/work-budget.json"),
         format!("{{\"stages\": {{{names}}}}}"),
     )
     .unwrap();
@@ -56,7 +56,7 @@ fn three(tag: &str) -> l7r_shared::tempdir::TempDir {
 #[test]
 fn no_record_exempts_nothing() {
     let dir = scratch("none");
-    std::fs::remove_dir(dir.join("dev")).unwrap();
+    std::fs::remove_dir(dir.join("docs/settings")).unwrap();
     assert_eq!(ask(&dir, &["omit"]).stdout, "\n");
     assert_eq!(ask(&dir, &["exempt"]).stdout, "");
     assert_eq!(load(&dir).unwrap()["entries"], serde_json::json!([]));
@@ -72,10 +72,10 @@ fn an_entry_naming_no_stages_refuses_rather_than_reading_as_accepted() {
         assert_eq!(refused.code, 1);
         assert!(refused.stderr.contains("a.py names no stages"));
     }
-    std::fs::write(dir.join("dev/coverage-exempt.json"), "not json").unwrap();
+    std::fs::write(dir.join("docs/settings/coverage-exempt.json"), "not json").unwrap();
     assert!(load(&dir).is_err());
     record(&dir, LIVE);
-    std::fs::write(dir.join("dev/work-budget.json"), "not json").unwrap();
+    std::fs::write(dir.join("docs/settings/work-budget.json"), "not json").unwrap();
     assert_eq!(ask(&dir, &["exempt"]).code, 1);
 }
 
@@ -117,7 +117,7 @@ fn the_list_names_each_and_a_prune_drops_the_stale_ones_and_keeps_the_rest() {
         pruned.contains("coverage-exempt: dropped gone.py - the file is gone\n")
             && pruned.ends_with("coverage-exempt: 1 exempt, 0 stale\n")
     );
-    let text = std::fs::read_to_string(dir.join("dev/coverage-exempt.json")).unwrap();
+    let text = std::fs::read_to_string(dir.join("docs/settings/coverage-exempt.json")).unwrap();
     assert!(
         text.starts_with("{\n \"ruling\": \"r\",\n \"entries\": [\n  {") && text.ends_with("}\n")
     );

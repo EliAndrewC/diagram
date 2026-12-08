@@ -415,7 +415,7 @@ fn knob(v: &Value) -> Result<Knob, Error> {
 ///
 /// Research:
 ///     the program read - NONE: the spec's values handed on as the program states them
-///     divider gate width - GUESS: searched, the record silent (feature 417 T36 pass P4, 2026-10-25); the middle gate's passage 6 ft where the program names none, as docs/building-programs.md draws a household door
+///     divider gate width - GUESS: searched, the record silent (feature 417 T36 pass P4, 2026-10-25); the middle gate's passage 6 ft where the program names none, as docs/guidance/maps/building-programs.md draws a household door
 pub fn read(src: &str) -> Result<Program, Error> {
     let v: Value = serde_json::from_str(src)
         .map_err(|e| Error::new("json.decoder.JSONDecodeError", e.to_string()))?;

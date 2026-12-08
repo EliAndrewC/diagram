@@ -89,7 +89,7 @@ previously coming to me"*), so two more kinds of trigger reach you:
   increase too large for what it buys - a stage's calls doubled, or a total up by a quarter, is the scale that asks. Your accept is
   bound to that `-end` commit: a new `-end` needs a new ruling.
 - a BAND-3 PERFORMANCE INCREASE (`ask:perf-band3-<environment>-<binding>`, from the Python engine's `perf-arbiter`, which left with it: no such ask arrives now, and this entry is kept for an old one), asked only in an
-  investigation since feature 375 amendment 5 made the bands a flag, and feature 427 their timings information only. Its evidence once was `perf-report.txt` beside the MANIFEST and a band-2 audit in `<git common dir>/l7r-records/perf-log/`, which nothing writes since feature 444 T39 (`docs/records/perf-log.md`); judge one from the Rust stages' counted work instead: `make work-budget-review` (every accepted stage against its accepted figure and twice its budget) and `make work-budget` (each stage's counts against its budget, `dev/work-budget.md`).
+  investigation since feature 375 amendment 5 made the bands a flag, and feature 427 their timings information only. Its evidence once was `perf-report.txt` beside the MANIFEST and a band-2 audit in `<git common dir>/l7r-records/perf-log/`, which nothing writes since feature 444 T39 (`docs/records/perf-log.md`); judge one from the Rust stages' counted work instead: `make work-budget-review` (every accepted stage against its accepted figure and twice its budget) and `make work-budget` (each stage's counts against its budget, `docs/generated/work-budget.md`).
   `accept` lets the increase land - only when it is NECESSARY, COMMENSURATE with what it buys, and has NO GOOD WAY AROUND IT
   (the band-2 standard, held to its strictest); `continue` means keep optimizing; `process-fault` means the measurement or the
   process is wrong, its `tooling_fix` named. Your accept is bound to these exact numbers: new numbers need a new ruling.
@@ -100,7 +100,7 @@ The GM, 2026-10-12: *"you spend many hours tweaking algorithms to try to cram as
 possible when the far easier thing is to make the homesteads slightly bigger. Things were pretty spread out in premodern
 times!"* and *"some integer number getting set in our code without any particular research, just to be able to implement
 against something ... and then all of our efforts get channeled into maintaining that number even though it is not grounded
-in research"*. Those 2026-10-12 words stand only here and in `docs/research-doctrine.md`, no request.md holds them; his
+in research"*. Those 2026-10-12 words stand only here and in `docs/guidance/research/research-doctrine.md`, no request.md holds them; his
 recorded words for the rule are 2026-10-21's, in `specs/405-engine-findings-from-385/request.md`, Amendment 8: *"adding more
 space between farms is fine as long as it's in line with our research"*. Besides looping and oscillation, look in every bundle for PACKING: rounds, routes or a question spent fitting
 features into ground a number fixes - a homestead's size, a spacing, a reach, a band, a margin - where that number is

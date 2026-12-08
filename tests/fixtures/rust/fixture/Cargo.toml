@@ -1,5 +1,5 @@
 # THE RUST TOOLING FIXTURE (feature 444 T17, FR-011): a stand-in for the rebuilt phases' crate, against which every Rust row of
-# `dev/rust-tooling.md` is shown to fire. Pure Rust since the PyO3 doors went with the Python engine (T39).
+# `docs/guidance/engine/rust-tooling.md` is shown to fire. Pure Rust since the PyO3 doors went with the Python engine (T39).
 [package]
 name = "l7r_fixture"
 version = "0.1.0"

@@ -16,9 +16,9 @@ g() { git -C "$FIX/repo" -c user.name=t -c user.email=t@example.com "$@"; }
 run() { ( cd "$FIX/repo" && env -u PLAN_REVIEW_OK "$@" "$GATE" "$BASE..HEAD" >/dev/null 2>&1 ); echo $?; }
 run_with() { ( cd "$FIX/repo" && PLAN_REVIEW_OK="$1" "$GATE" "$BASE..HEAD" >/dev/null 2>&1 ); echo $?; }
 
-mkdir -p "$FIX/repo/dev" && g init -q
+mkdir -p "$FIX/repo/docs/settings" && g init -q
 # the builder's review tier, the process these cases were written for (461 T173): past it the plan gate owes nothing of a tick
-printf '{"review-tier": {"state": "builder"}}\n' > "$FIX/repo/dev/switches.json"
+printf '{"review-tier": {"state": "builder"}}\n' > "$FIX/repo/docs/settings/switches.json"
 echo base > "$FIX/repo/README"; g add -A; g commit -q -m base; BASE=$(g rev-parse HEAD)
 D="$FIX/repo/specs/243-x"; mkdir -p "$D"
 commit() { g add -A; g commit -q -m "$1"; }

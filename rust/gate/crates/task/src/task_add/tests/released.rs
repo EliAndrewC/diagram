@@ -24,12 +24,16 @@ fn pool(
         "- [x] T01 done\n- [ ] GM review (make gm-reviewed F=9001)\n",
     );
     put(&coordinator, "specs/9001-x/plan.md", "## T04 - the close\n");
-    put(&coordinator, ".gitignore", "dev/switches.json\ngate.log\n");
+    put(
+        &coordinator,
+        ".gitignore",
+        "docs/settings/switches.json\ngate.log\n",
+    );
     landed(&coordinator);
     if !base.is_empty() {
         put(
             &coordinator,
-            "dev/switches.json",
+            "docs/settings/switches.json",
             &format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}"),
         );
     }

@@ -25,9 +25,9 @@ fn changed_everything() -> (
     write_recorded(&root, "{}", "{}");
     commit_as_origin(&root, "recorded");
     put(&root, "research/questions/0001-gap.html", "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>\n<p>The gap is 12 ft.</p>\n<p>A new block.</p>\n");
-    let buildings = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let buildings = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         buildings
             .replace("Walls stand.\n", "Walls stand, rebuilt.\n")
             .replace("- a list item\n  continued\n", ""),
@@ -44,16 +44,16 @@ fn changed_everything() -> (
         .replace("    1\n}", "    2\n}"),
     )
     .unwrap();
-    let mut ix = load_map(&root.join("dev/claims-index.json")).unwrap();
+    let mut ix = load_map(&root.join("docs/generated/claims-index.json")).unwrap();
     for (k, v) in &mut ix {
         if k.starts_with("rust/phases/src/lib.rs::GAP")
-            || k.starts_with("docs/buildings.md::Walls#wall height")
+            || k.starts_with("docs/guidance/maps/buildings.md::Walls#wall height")
         {
             v.as_object_mut().unwrap().remove("rests");
         }
     }
     ix.shift_remove("rust/phases/src/lib.rs::helper#plumbing");
-    let mut store = load_map(&root.join("dev/claims-pages.json")).unwrap();
+    let mut store = load_map(&root.join("docs/generated/claims-pages.json")).unwrap();
     let gap_fp = ix["rust/phases/src/lib.rs::GAP#gap"]["pages"]["0001-gap.html"]
         .as_str()
         .unwrap()
@@ -74,7 +74,7 @@ fn each_kind_of_change_is_shown_and_its_reply_recorded() {
         "rust/phases/src/lib.rs::reach#reach",
         "rust/phases/src/lib.rs::Thing.m#method guess",
         "rust/phases/src/lib.rs::helper#plumbing",
-        "docs/buildings.md::Walls#walls",
+        "docs/guidance/maps/buildings.md::Walls#walls",
     ]
     .map(str::to_owned)
     .to_vec();
@@ -91,7 +91,8 @@ fn each_kind_of_change_is_shown_and_its_reply_recorded() {
     .unwrap();
     let text = std::fs::read_to_string(manifest).unwrap();
     // the section's edit is cleared by the tool: no claim in it repeats a word it changed (feature 451 T191)
-    assert!(!text.contains("## docs/buildings.md::Walls"), "{text}");
+    let walls = text.contains("## docs/guidance/maps/buildings.md::Walls");
+    assert!(!walls, "{text}");
     for want in [
         "## rust/phases/src/lib.rs::Thing.m (a unit of code; its diff against origin/main)\n\n```diff\n@@",
         "## research/questions/0001-gap.html\n\n(against the version these claims were last checked at,",
@@ -133,9 +134,9 @@ fn each_kind_of_change_is_shown_and_its_reply_recorded() {
     assert!(data["cleared"]
         .as_object()
         .unwrap()
-        .contains_key("docs/buildings.md::Walls#walls"));
+        .contains_key("docs/guidance/maps/buildings.md::Walls#walls"));
     assert_ne!(
-        new["docs/buildings.md::Walls#walls"].get("triaged"),
+        new["docs/guidance/maps/buildings.md::Walls#walls"].get("triaged"),
         Some(&json!("d"))
     );
     assert_eq!(new["rust/phases/src/lib.rs::GAP#gap"]["triage"], "touched");
@@ -214,9 +215,13 @@ fn a_page_s_snapshot_is_kept_and_its_removed_words_found() {
         checked_at(&root, "k", "c", &mut seen, &mut log),
         "origin/main"
     );
-    put(&root, "dev/claims-index.json", "{\"k\": {\"code\": \"c\"}}");
+    put(
+        &root,
+        "docs/generated/claims-index.json",
+        "{\"k\": {\"code\": \"c\"}}",
+    );
     commit(&root, "index");
-    put(&root, "dev/claims-index.json", "{");
+    put(&root, "docs/generated/claims-index.json", "{");
     commit(&root, "broken index");
     let (mut seen, mut log) = (HashMap::new(), None);
     let at = checked_at(&root, "k", "c", &mut seen, &mut log);
@@ -269,12 +274,12 @@ fn recorded() -> (
     let root = fixture("claims-triage-only");
     record_all(&root);
     commit_as_origin(&root, "recorded");
-    let mut ix = load_map(&root.join("dev/claims-index.json")).unwrap();
+    let mut ix = load_map(&root.join("docs/generated/claims-index.json")).unwrap();
     ix["rust/phases/src/lib.rs::GAP#gap"]
         .as_object_mut()
         .unwrap()
         .remove("rests");
-    let store = load_map(&root.join("dev/claims-pages.json")).unwrap();
+    let store = load_map(&root.join("docs/generated/claims-pages.json")).unwrap();
     (root, ix, store)
 }
 
@@ -305,15 +310,15 @@ fn manifest_of(
 fn a_change_that_only_adds_is_cleared_by_the_tool() {
     let (root, ix, store) = recorded();
     put(&root, "research/questions/0001-gap.html", "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>\n<p>The gap is 12 ft.</p>\n<p>A second block.</p>\n<p>Added.</p>\n");
-    let b = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let b = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         b.replace("Walls stand.\n", "Walls stand.\n\nAdded too.\n"),
     )
     .unwrap();
     let keys = [
         "rust/phases/src/lib.rs::GAP#gap",
-        "docs/buildings.md::Walls#walls",
+        "docs/guidance/maps/buildings.md::Walls#walls",
     ];
     let text = manifest_of(&root, &ix, &store, &keys);
     assert!(!text.contains("Added"), "{text}");
@@ -344,9 +349,9 @@ fn a_change_that_only_removes_shows_none_new_and_a_lost_block_owes_in_full() {
         "research/questions/0001-gap.html",
         "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>\n<p>The gap is 12 ft.</p>\n",
     );
-    let b = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let b = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         b.replace("Walls stand.\n", ""),
     )
     .unwrap();
@@ -356,7 +361,7 @@ fn a_change_that_only_removes_shows_none_new_and_a_lost_block_owes_in_full() {
         lib.replace("x + GAP + y", "x + GAP + y + 1.0"),
     )
     .unwrap();
-    let section = ix["docs/buildings.md::Walls#walls"]["section"]
+    let section = ix["docs/guidance/maps/buildings.md::Walls#walls"]["section"]
         .as_str()
         .unwrap()
         .to_owned();
@@ -369,7 +374,7 @@ fn a_change_that_only_removes_shows_none_new_and_a_lost_block_owes_in_full() {
         &store,
         &[
             "rust/phases/src/lib.rs::GAP#gap",
-            "docs/buildings.md::Walls#walls",
+            "docs/guidance/maps/buildings.md::Walls#walls",
             "rust/phases/src/lib.rs::reach#reach",
         ],
     );
@@ -384,7 +389,7 @@ fn a_change_that_only_removes_shows_none_new_and_a_lost_block_owes_in_full() {
     assert!(data["forced"]
         .as_array()
         .unwrap()
-        .contains(&json!("docs/buildings.md::Walls#walls")));
+        .contains(&json!("docs/guidance/maps/buildings.md::Walls#walls")));
     // forced, a block of its page the history no longer shows: the page's removal shown to the agent with it
     let fp = ix["rust/phases/src/lib.rs::GAP#gap"]["pages"]["0001-gap.html"]
         .as_str()
@@ -413,17 +418,17 @@ fn with_no_kept_text_an_added_block_counts_as_a_finding() {
 fn a_markup_link_tick_or_marker_edit_is_cleared_by_the_tool() {
     let (root, ix, store) = recorded();
     put(&root, "research/questions/0001-gap.html", "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>\n<p>The gap is <a href=\"x.html\">12 ft</a>.<sup class=\"fn\" data-note=\"k\"></sup></p>\n<p>A <em>second</em> block.</p>\n");
-    let b = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let b = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         b.replace("Walls stand.\n", "**Walls** [stand](x.md)`.`\n")
             .replace("- a list item\n", "- a _list_ item\n"),
     )
     .unwrap();
     let keys = [
         "rust/phases/src/lib.rs::GAP#gap",
-        "docs/buildings.md::Walls#walls",
-        "docs/buildings.md::Walls#wall height",
+        "docs/guidance/maps/buildings.md::Walls#walls",
+        "docs/guidance/maps/buildings.md::Walls#wall height",
     ];
     let text = manifest_of(&root, &ix, &store, &keys);
     assert!(!text.contains("## "), "{text}");
@@ -437,9 +442,9 @@ fn a_markup_link_tick_or_marker_edit_is_cleared_by_the_tool() {
 fn a_rewrite_goes_to_the_agent_only_for_the_claim_repeating_its_changed_words() {
     let (root, ix, store) = recorded();
     put(&root, "research/questions/0001-gap.html", "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>\n<p>The gap is kept 12 ft wide.</p>\n<p>A second block.</p>\n");
-    let b = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let b = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         b.replace("  continued\n", "  continued to wall height 12 ft\n"),
     )
     .unwrap();
@@ -450,15 +455,15 @@ fn a_rewrite_goes_to_the_agent_only_for_the_claim_repeating_its_changed_words() 
         &[
             "rust/phases/src/lib.rs::GAP#gap",
             "rust/phases/src/lib.rs::reach#reach",
-            "docs/buildings.md::Walls#walls",
-            "docs/buildings.md::Walls#wall height",
+            "docs/guidance/maps/buildings.md::Walls#walls",
+            "docs/guidance/maps/buildings.md::Walls#wall height",
         ],
     );
     for want in [
         "New or changed blocks:\n\n> The gap is kept 12 ft wide.\n\nRemoved blocks (no longer on the page):\n\n> The gap is 12 ft.\n",
         "New or changed blocks:\n\n> - a list item continued to wall height 12 ft\n\nRemoved blocks (no longer in the section):\n\n> - a list item continued\n",
         "- KEY `rust/phases/src/lib.rs::GAP#gap`",
-        "- KEY `docs/buildings.md::Walls#wall height`",
+        "- KEY `docs/guidance/maps/buildings.md::Walls#wall height`",
     ] {
         assert!(text.contains(want), "{want}\n----\n{text}");
     }
@@ -466,7 +471,7 @@ fn a_rewrite_goes_to_the_agent_only_for_the_claim_repeating_its_changed_words() 
         cleared_of(&root),
         [
             "rust/phases/src/lib.rs::reach#reach",
-            "docs/buildings.md::Walls#walls"
+            "docs/guidance/maps/buildings.md::Walls#walls"
         ]
     );
 }
@@ -501,8 +506,8 @@ fn split(root: &std::path::Path, moved: &str) {
 fn owed_now(root: &std::path::Path) -> Vec<(String, String)> {
     let q = root.join("research/questions");
     let cur = current(root, &q).unwrap();
-    let ix = load_map(&root.join("dev/claims-index.json")).unwrap();
-    let store = load_map(&root.join("dev/claims-pages.json")).unwrap();
+    let ix = load_map(&root.join("docs/generated/claims-index.json")).unwrap();
+    let store = load_map(&root.join("docs/generated/claims-pages.json")).unwrap();
     crate::claims::index::owed(&cur, &ix, Some(&q), Some(&store)).unwrap()
 }
 
@@ -560,8 +565,8 @@ fn a_block_moved_with_an_edit_is_shown_moved_with_its_diff() {
         put(r, "research/questions/0001-gap.html", "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>\n<p>The gap is kept 12 ft.</p>\n<p>A second block.</p>\n");
     });
     record_all(&root);
-    let ix = load_map(&root.join("dev/claims-index.json")).unwrap();
-    let store = load_map(&root.join("dev/claims-pages.json")).unwrap();
+    let ix = load_map(&root.join("docs/generated/claims-index.json")).unwrap();
+    let store = load_map(&root.join("docs/generated/claims-pages.json")).unwrap();
     split(&root, "The gap is kept 14 ft.");
     let text = manifest_of(&root, &ix, &store, &["rust/phases/src/lib.rs::GAP#gap"]);
     let moved = text.contains("Moved with edits (to a page its pointers reach):\n  OLD: The gap is kept 12 ft.\n  NEW: The gap is kept 14 ft.\n  WORD DIFF: ");
@@ -582,7 +587,7 @@ fn a_pure_split_is_cleared_without_a_dispatch() {
     let dispatched = out.join("MANIFEST.md").exists();
     assert!(cleared && !dispatched, "{said}");
     assert!(owed_now(&root).is_empty());
-    let ix = load_map(&root.join("dev/claims-index.json")).unwrap();
+    let ix = load_map(&root.join("docs/generated/claims-index.json")).unwrap();
     assert!(ix["rust/phases/src/lib.rs::GAP#gap"]["pages"]
         .get("0003-moved.html")
         .is_some());
@@ -602,22 +607,22 @@ fn a_claim_that_only_named_its_item_is_no_code_change_at_the_triage() {
                 "<!-- Research: walls - CONVENTION -->\n<!-- Research: {CLAIM}: drawn 40 ft -->\n"
             ),
         );
-        put(r, "docs/buildings.md", &b);
+        put(r, "docs/guidance/maps/buildings.md", &b);
     });
     record_all(&root);
     commit_as_origin(&root, "recorded");
     let (ix, store) = (
-        load_map(&root.join("dev/claims-index.json")).unwrap(),
-        load_map(&root.join("dev/claims-pages.json")).unwrap(),
+        load_map(&root.join("docs/generated/claims-index.json")).unwrap(),
+        load_map(&root.join("docs/generated/claims-pages.json")).unwrap(),
     );
-    let b = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let b = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         b.replace(&format!("{CLAIM}:"), &format!("{CLAIM}#other:"))
             .replace("Walls stand.\n", "Walls stand, rebuilt.\n"),
     )
     .unwrap();
-    let key = "docs/buildings.md::Walls#other size";
+    let key = "docs/guidance/maps/buildings.md::Walls#other size";
     let owed: Vec<(String, String)> = owed_now(&root);
     let why = crate::claims::index::SECTION_TRIAGE.to_owned();
     assert!(owed.contains(&(key.to_owned(), why)), "{owed:?}");
@@ -637,15 +642,15 @@ fn a_claim_that_only_named_its_item_is_no_code_change_at_the_triage() {
 #[test]
 fn a_section_snapshot_s_uncommitted_words_are_kept_so_putting_them_back_forces_nothing() {
     let (root, _, _) = recorded();
-    let committed = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let committed = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         committed.replace("Walls stand.\n", "Walls stand, as a hand edit had it.\n"),
     )
     .unwrap();
     let keys = [
-        "docs/buildings.md::Walls#walls",
-        "docs/buildings.md::Walls#wall height",
+        "docs/guidance/maps/buildings.md::Walls#walls",
+        "docs/guidance/maps/buildings.md::Walls#wall height",
     ];
     let o = root.join("b-hand");
     let o = o.to_string_lossy();
@@ -680,7 +685,7 @@ fn a_section_snapshot_s_uncommitted_words_are_kept_so_putting_them_back_forces_n
         ],
     );
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
-    std::fs::write(root.join("docs/buildings.md"), &committed).unwrap();
+    std::fs::write(root.join("docs/guidance/maps/buildings.md"), &committed).unwrap();
     let owed = owed_now(&root);
     let why = crate::claims::index::SECTION_TRIAGE;
     for k in keys {
@@ -688,8 +693,8 @@ fn a_section_snapshot_s_uncommitted_words_are_kept_so_putting_them_back_forces_n
         assert!(owed.contains(&pair), "{owed:?}");
     }
     let (ix, store) = (
-        load_map(&root.join("dev/claims-index.json")).unwrap(),
-        load_map(&root.join("dev/claims-pages.json")).unwrap(),
+        load_map(&root.join("docs/generated/claims-index.json")).unwrap(),
+        load_map(&root.join("docs/generated/claims-pages.json")).unwrap(),
     );
     manifest_of(&root, &ix, &store, &keys);
     let data: Value =
@@ -705,13 +710,18 @@ fn a_section_snapshot_s_uncommitted_words_are_kept_so_putting_them_back_forces_n
 fn with_no_kept_words_a_section_s_removed_block_is_found_in_its_history() {
     let (root, ix, store) = recorded();
     std::fs::remove_file(root.join(super::kept::SECTION_WORDS)).unwrap();
-    let b = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let b = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         b.replace("Walls stand.\n", "Walls stand, rebuilt.\n"),
     )
     .unwrap();
-    let text = manifest_of(&root, &ix, &store, &["docs/buildings.md::Walls#walls"]);
+    let text = manifest_of(
+        &root,
+        &ix,
+        &store,
+        &["docs/guidance/maps/buildings.md::Walls#walls"],
+    );
     let data: Value =
         serde_json::from_str(&std::fs::read_to_string(root.join("t/triage.json")).unwrap())
             .unwrap();
@@ -724,15 +734,15 @@ fn with_no_kept_words_a_section_s_removed_block_is_found_in_its_history() {
 #[test]
 fn a_section_snapshot_s_words_live_in_the_repository_so_another_clone_forces_nothing() {
     let (root, _, _) = recorded();
-    let committed = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let committed = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         committed.replace("Walls stand.\n", "Walls stand, as a hand edit had it.\n"),
     )
     .unwrap();
     let keys = [
-        "docs/buildings.md::Walls#walls",
-        "docs/buildings.md::Walls#wall height",
+        "docs/guidance/maps/buildings.md::Walls#walls",
+        "docs/guidance/maps/buildings.md::Walls#wall height",
     ];
     let o = root.join("b-hand");
     let o = o.to_string_lossy();
@@ -761,12 +771,12 @@ fn a_section_snapshot_s_words_live_in_the_repository_so_another_clone_forces_not
     ];
     let got = crate::claims::tests::claims(&root, &args);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
-    std::fs::write(root.join("docs/buildings.md"), &committed).unwrap();
+    std::fs::write(root.join("docs/guidance/maps/buildings.md"), &committed).unwrap();
     // another clone: no blob map of its own
     let _ = std::fs::remove_file(root.join(".git").join(super::BLOBS));
     let (ix, store) = (
-        load_map(&root.join("dev/claims-index.json")).unwrap(),
-        load_map(&root.join("dev/claims-pages.json")).unwrap(),
+        load_map(&root.join("docs/generated/claims-index.json")).unwrap(),
+        load_map(&root.join("docs/generated/claims-pages.json")).unwrap(),
     );
     manifest_of(&root, &ix, &store, &keys);
     let data: Value =
@@ -784,7 +794,7 @@ fn the_section_words_are_pruned_to_the_named_snapshots_one_line_a_block() {
     use crate::record::units::digest;
     let dir = l7r_shared::tempdir::TempDir::new("claims-section-words");
     let root = dir.path();
-    std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     let (a, b, c) = ("A row.", "B row.", "B row, regenerated.");
     let (da, db, dc) = (digest(&[a]), digest(&[b]), digest(&[c]));
     let ix = |core: &str| {
@@ -848,12 +858,13 @@ fn a_pruned_block_s_words_are_found_in_the_kept_words_history() {
     put(&root, super::kept::SECTION_WORDS, "");
     commit(&root, "pruned");
     let want: HashSet<String> = [digest(&[a]), digest(&[b]), digest(&["never kept"])].into();
-    let got = super::section_words(&root, "docs/buildings.md", "Walls", &want);
+    let got = super::section_words(&root, "docs/guidance/maps/buildings.md", "Walls", &want);
     assert_eq!(got.values().collect::<Vec<_>>().len(), 2);
     assert_eq!(got[&digest(&[a])], a);
     let one: HashSet<String> = [digest(&[b])].into();
     assert_eq!(
-        super::section_words(&root, "docs/buildings.md", "Walls", &one)[&digest(&[b])],
+        super::section_words(&root, "docs/guidance/maps/buildings.md", "Walls", &one)
+            [&digest(&[b])],
         b
     );
 }

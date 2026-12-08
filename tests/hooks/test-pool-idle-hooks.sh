@@ -169,14 +169,14 @@ POOL_IDLE_PROC="$W/proc-empty" expect_block 'the lower pick briefed past it' 'SC
 rm "$CM/l7r-events/samples/mem-samples.jsonl"
 # --- 477 T19: the lane's runner owes repair r266 of 451 T9, holding no tree: the held Stop offers the SCHED_OK line naming its id,
 # and a SCHED_OK citing a repair with no id is held, the line said again with the id
-mkdir -p "$CM/l7r-lane" "$C/dev"
-printf '{"lane-dispatch": {"state": "runner", "why": "477 T19 suite", "who": "t", "utc": "2026-12-06T01:20:00Z"}}\n' > "$C/dev/switches.json"
+mkdir -p "$CM/l7r-lane" "$C/docs/settings"
+printf '{"lane-dispatch": {"state": "runner", "why": "477 T19 suite", "who": "t", "utc": "2026-12-06T01:20:00Z"}}\n' > "$C/docs/settings/switches.json"
 printf '{"utc": "2026-12-06T01:20:00Z", "repair": "r266", "feature": "451-x", "tasks": ["T9"], "kind": "fix", "ejected": ["0123456789abcdef0123456789abcdef01234566"], "batch": "lane-1", "why": "red", "units": ["rust/gate lint"], "attempt": "/c/a.log"}\n' > "$CM/l7r-lane/repairs.jsonl"
 printf '{"utc": "2026-12-06T01:20:00Z", "event": "eject", "batch": "lane-1", "change": "0123456789abcdef0123456789abcdef01234566", "repair": "r266", "why": "red"}\n{"utc": "2026-12-06T01:20:01Z", "event": "owed", "batch": "lane-1", "repair": "r266", "line": "lane: ...", "moved": true}\n' > "$CM/l7r-lane/lane.jsonl"
 queue 'T3 fix files=docs/a.md\n'
 expect_block 'the SCHED_OK line naming the owed repair offered' "SCHED_OK: 451 T3 yields to the lane's owed repair 451 T9 (repair r266), which holds no tree yet"
 expect_block 'a SCHED_OK citing a repair with no id held' "SCHED_OK: 451 T3 waits on the lane's owed repair (repair r266)" "SCHED_OK: 451 T3 waits on the lane's owed repair"
-rm "$CM/l7r-lane/repairs.jsonl" "$CM/l7r-lane/lane.jsonl" "$C/dev/switches.json"
+rm "$CM/l7r-lane/repairs.jsonl" "$CM/l7r-lane/lane.jsonl" "$C/docs/settings/switches.json"
 rm "$C/specs/451-x/queue.txt"
 expect_allow 'no queue'
 # --- 461 T21 (D9): the lane holds an open batch and no make lane-wait of this clone runs: blocked with the command; the wait's

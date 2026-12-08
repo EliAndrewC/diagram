@@ -241,7 +241,7 @@ fn is_a(path: &str, ext: &str) -> bool {
 ///
 /// SINCE THE BUILD (the same task, its own decision): the stamp names the commit its binary was built at, and a file committed
 /// unchanged after the build is a commit of `<that commit>..HEAD` wherever the landing's base stands. Without it the rule held
-/// for one landing only: measured 2026-11-24, 189 rows of `dev/claims-index.json` carry a stamp of 1b064aa0de with seven dirty
+/// for one landing only: measured 2026-11-24, 189 rows of `docs/generated/claims-index.json` carry a stamp of 1b064aa0de with seven dirty
 /// files, five of which T225's own commit edits - once that landing is pushed its commits are behind the next landing's base,
 /// and all 189 read mixed again at the next landing of any clone. A stamp whose commit git does not know adds nothing.
 ///

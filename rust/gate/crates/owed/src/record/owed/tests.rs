@@ -202,7 +202,7 @@ fn the_store_keeps_every_answer_and_settles() {
 fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets() {
     let root = crate::checks::scratch("owed-outside-effect");
     let own = l7r_shared::env::Rooted::with(&root, &[]);
-    let row_178 = "- docs/building-programs.md | types.json:magistracies row `armory`, why column | \"14 by 16.7 to 14 by 20 ft in a hall\" names only the drawn back-row size, while the band's default form runs to 18 by 41 ft; effect: none on the map, but the table's why does not cover the band it sits beside";
+    let row_178 = "- docs/guidance/maps/building-programs.md | types.json:magistracies row `armory`, why column | \"14 by 16.7 to 14 by 20 ft in a hall\" names only the drawn back-row size, while the band's default form runs to 18 by 41 ft; effect: none on the map, but the table's why does not cover the band it sits beside";
     let row_170 = "- rust/mode_a/src/place.rs | windbreak_default, the \"declared\" arm | A record with a declared wind from NW prints \"a local wind from the northwest that departs from the region's northwesterly winter wind\" | effect: map - the place card a reader sees contradicts itself";
     let silent = "- research/questions/0019-x.drawing.html | the fringe | the page is silent on the fringe's width";
     let reply = format!("impl-drift: 1\n\n## OUTSIDE THE CHANGE\n{row_178}\n{row_170}\n{silent}\n");
@@ -219,7 +219,7 @@ fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets
     let said = got.said("claims-checked");
     assert!(
         said.starts_with("claims-checked: filed, not fixed - rust/mode_a/src/place.rs | windbreak_default")
-            && said.contains("claims-checked: listed, not filed - docs/building-programs.md | types.json:magistracies row `armory`, why column |")
+            && said.contains("claims-checked: listed, not filed - docs/guidance/maps/building-programs.md | types.json:magistracies row `armory`, why column |")
             && said.contains("claims-checked: listed, not filed - research/questions/0019-x.drawing.html | the fringe | the page is silent")
             && said.ends_with("claims-checked: a note outside the change is filed only where it ends `| effect: <map|sheet|page|tool> - <the wrong outcome its reader or user meets>` (451 T219); the rest are listed, not filed, and kept in specs/_unfiled/noted.jsonl (451 T229)\n"),
     );

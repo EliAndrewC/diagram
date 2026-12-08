@@ -9,7 +9,7 @@ asks why we work the way we do, or reopens one of these questions.
 session clone as the place work is carried into and landed from - its builders' trees, `make carry` into it, its backup
 branch, a gate repaired in it - that is history: since 463's cutover (2026-12-02, T140) every tree is a worktree of the
 checkout `/diagram` at `/diagram/.worktrees/<role>`, and work reaches main through `staging`, `develop` and `main` by name
-([`worktrees.md`](../worktrees.md), "The layout" and "The three branches and the switch").
+([`worktrees.md`](../guidance/process/worktrees.md), "The layout" and "The three branches and the switch").
 
 The GM, 2026-11-25: *"we also want to make sure that these decisions are stored somewhere that the next time we talk about
 them, then it will be obvious to that new other session where it is that they can go in order to [look] up this reasoning
@@ -188,7 +188,7 @@ brought each finished commit into the session clone, and `scripts/sync-with-main
 gate failure is repaired by whoever is cheapest (the tooling for format, the session or a small fresh agent for a lint finding
 or an uncovered line, a fresh builder briefed from the plan section, the commit and the failure for anything larger). The plan
 review stays where it is. *Since 463's cutover (2026-12-02) the staging is the branch `staging`: a hand-in goes onto it, the
-correctness tier promotes it to `develop` and the lane lands `develop` on `main` ([`worktrees.md`](../worktrees.md), "The three
+correctness tier promotes it to `develop` and the lane lands `develop` on `main` ([`worktrees.md`](../guidance/process/worktrees.md), "The three
 branches and the switch").*
 
 **The second tier's threshold** (the GM: *"your suggestion for the threshold seems sensible for now"*): the gate runs when the
@@ -244,7 +244,7 @@ they replaced, or a defect reaching main that a builder's closing checks would h
 
 **Superseded.** The GM's variant (b) of 2026-11-28 (feature 463: *"we are simply just going to be working out of our main
 checkout, and ... all of the work trees are created off of that"*), cut over 2026-12-02 (463 T140): the session and its builders
-all work in worktrees of `/diagram`, at `/diagram/.worktrees/<role>` ([`worktrees.md`](../worktrees.md), "The layout"); the session
+all work in worktrees of `/diagram`, at `/diagram/.worktrees/<role>` ([`worktrees.md`](../guidance/process/worktrees.md), "The layout"); the session
 clone is parked (463 step 12). The record below is kept as it was decided, history.
 
 **Question.** Worktrees against clones as the working copies (the talk's item 8).
@@ -331,7 +331,7 @@ and T197, each of low or medium confidence) reversed built work; 18 more could n
 The scripts and the table are `docs/records/measurements/2026-11-25/reversals/` (`summary.txt` the counts, `table.tsv` each blocked task's class). Its limit: these are task-level plan reviews, where the code already preceded the review; a
 feature's first plan review is taken to behave alike, and the falsifier is what tests that.
 
-**What followed.** The root `CLAUDE.md`'s "Development workflow" line and its full text in `docs/spec-kit-and-reviews.md` now say
+**What followed.** The root `CLAUDE.md`'s "Development workflow" line and its full text in `docs/guidance/process/spec-kit-and-reviews.md` now say
 a spec is reviewed before implementation, the plan review gates ticks and landings, and that once the spec is FAITHFUL a feature's first task may be BUILT while its plan review runs, the
 builder adjusting to the verdict. No guard refused building before the review, so none changed: `scripts/gates/review-gate.sh`
 refuses the PUSH, `make tick` and `scripts/gates/plan-gate.sh` the TICK, decide-first (`rust/guard/src/guards/pair_hooks/review.rs`)
@@ -537,7 +537,7 @@ four days earlier (451 T183)?
 2026-11-26: *"what you are doing sounds like something that we want our tooling to actually enforce. Because otherwise you
 just have to remember to keep our tasks in flight"*. The queue is `specs/<feature>/queue.txt`, one dispatch a line, each
 state computed and never typed (`rust/guard/shared/src/builder_queue.rs`); `make queue` lists it, `make builder-next` and
-`make builder-done`'s first step name the next READY entry (the scheduling policy's pick, `dev/builder-policy.txt`, 461 T82, FR-011: a `SCHED_OK: <the pick's name> <ground>` line passes it over, and `make builder-brief` refuses a departure from it) whose crates and files overlap no task holding a tree, with its
+`make builder-done`'s first step name the next READY entry (the scheduling policy's pick, `docs/settings/builder-policy.txt`, 461 T82, FR-011: a `SCHED_OK: <the pick's name> <ground>` line passes it over, and `make builder-brief` refuses a departure from it) whose crates and files overlap no task holding a tree, with its
 `make builder-brief` command; and the coordinating session's Stop is refused while a pool tree stands free, fewer than
 `L7R_BUILDERS` trees are held and such an entry exists (`rust/guard/src/guards/pool_idle_hooks.rs`), its escape a line of the
 final message that starts `POOL_IDLE_OK: <reason>`.
@@ -1515,7 +1515,7 @@ perform in order to promote something." So, the terms:
 - The status segment's words since 470 T155 (the GM, 2026-12-05): "build slots" in place of "builder slots" ("1 build slot"),
   and "queued" in place of "waiting" for both stages ("1 promoting since 7:48 (checking), 1 queued", "validation: 3 queued").
 - No rename of any command, knob or code name. The docs' definitions say promotion and validation where they describe the
-  moves (CLAUDE.md's three branches, `docs/worktrees.md`'s "The three branches and the switch"), filed as a task. What would
+  moves (CLAUDE.md's three branches, `docs/guidance/process/worktrees.md`'s "The three branches and the switch"), filed as a task. What would
   reopen this: the GM.
 
 ## The tooling run before the process reviewer and the Rust port, under stop rules (the GM, 2026-12-04, 470#0)
@@ -1550,7 +1550,7 @@ over 5%; the other containers' avg60 max 3.4%), driven by the lane's gate and th
 avg10 mean; 1.71 to 1.75 with 1 to 3 trees at work). It was over 5% in 4.0% of samples, and over it builder check spans ran 0.98
 of their group's median against 1.00 under; task minutes have Spearman 0.02 with it over 170 tasks (median 9.4 min over 5%
 against 9.3 under 1%). The three step-downs sampled left as many trees at work or more, and the io at 9.7-13.8% with none at work.
-So the tiers' knob `host-io-report-only` (as 470 T106's `slot-wait-report-only`) is set **on** in `dev/switches.json`: the
+So the tiers' knob `host-io-report-only` (as 470 T106's `slot-wait-report-only`) is set **on** in `docs/settings/switches.json`: the
 host's io still lands on each sample's row and in the step-up's words, but steps nothing down and holds no up, and an owed host
 step is given back at the next sample past the step gap (`rust/gate/crates/measure/src/measure/sampler/adjust.rs`, `Deciding`).
 Memory (the shared cap and the handout's line) and the process slots stay hard step-down reasons, and a busy other container

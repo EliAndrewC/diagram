@@ -140,7 +140,7 @@ fn a_finding_s_row_keeps_the_claim_as_said_and_its_unit_s_labels() {
 /// does not.
 #[test]
 fn a_section_s_code_fix_drift_keeps_the_engine_it_was_judged_against() {
-    let unit = json!({"code": "c", "core": "k", "research": "", "uid": "docs/buildings.md::Porch", "section": "k", "drawn": "e1"});
+    let unit = json!({"code": "c", "core": "k", "research": "", "uid": "docs/guidance/maps/buildings.md::Porch", "section": "k", "drawn": "e1"});
     let units = obj(&json!({"p#size": unit.clone(), "p#place": unit}));
     let (out, _) = record(
         &Map::new(),

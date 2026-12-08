@@ -53,7 +53,7 @@ fn a_depiction_bundle_with_its_crop() {
         "rust/phases/src/a.rs",
         "let k = \"winter_crop\";\n// \"winter_crop\" - a comment\n",
     );
-    put(&root, "dev/claims-index.json", &json!({"l7r/diagram/x.py::A#a": {"verdict": "DRIFTED", "pages": ["research/questions/0094-trade.drawing.html"], "note": "n"}, "l7r/diagram/y.py::B#b": {"pages": "0098-more.drawing.html"}, "z::C#c": {"pages": ["0001-unrelated.html"]}}).to_string());
+    put(&root, "docs/generated/claims-index.json", &json!({"l7r/diagram/x.py::A#a": {"verdict": "DRIFTED", "pages": ["research/questions/0094-trade.drawing.html"], "note": "n"}, "l7r/diagram/y.py::B#b": {"pages": "0098-more.drawing.html"}, "z::C#c": {"pages": ["0001-unrelated.html"]}}).to_string());
     put(&root, "pool/hamlets/h1/h1.html", POOL_PAGE);
     put(&root, "pool/hamlets/h1-test/h1.html", POOL_PAGE);
     put(&root, "pool/sheets/s1/s1.html", "<g>none</g>");
@@ -146,7 +146,7 @@ fn a_crop_that_outlasts_its_timeout_fails_the_bundle() {
 fn a_file_the_bundle_cannot_read_fails_it() {
     let root = scratch("modal-depiction-fails");
     let o = root.join("out").to_string_lossy().into_owned();
-    put(&root, "dev/claims-index.json", "not json");
+    put(&root, "docs/generated/claims-index.json", "not json");
     assert_eq!(depiction(&root, &format!("{o}2")).0, -1);
 }
 

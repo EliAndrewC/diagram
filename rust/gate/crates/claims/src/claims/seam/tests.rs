@@ -4,8 +4,8 @@ use super::split;
 
 #[test]
 fn a_landing_answers_for_its_own_findings() {
-    let report = "claims: 3 in scope\n  DRIFTED        rust/phases/src/lib.rs::GAP#g - rust\n  MISLABELED     docs/buildings.md::Walls#w - doc\n  DRIFTED        docs/x.md::y#z - not changed\nUNRESEARCHED claims\n";
-    let changed: Vec<String> = ["rust/phases/src/lib.rs", "docs/buildings.md"]
+    let report = "claims: 3 in scope\n  DRIFTED        rust/phases/src/lib.rs::GAP#g - rust\n  MISLABELED     docs/guidance/maps/buildings.md::Walls#w - doc\n  DRIFTED        docs/x.md::y#z - not changed\nUNRESEARCHED claims\n";
+    let changed: Vec<String> = ["rust/phases/src/lib.rs", "docs/guidance/maps/buildings.md"]
         .map(str::to_owned)
         .to_vec();
     let (own, left) = split(report, &changed);
@@ -15,6 +15,6 @@ fn a_landing_answers_for_its_own_findings() {
     );
     assert_eq!(
         left,
-        vec!["MISLABELED     docs/buildings.md::Walls#w - doc"]
+        vec!["MISLABELED     docs/guidance/maps/buildings.md::Walls#w - doc"]
     );
 }

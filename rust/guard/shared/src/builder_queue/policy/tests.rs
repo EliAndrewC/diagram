@@ -53,7 +53,7 @@ fn the_record_is_read_line_by_line_and_each_malformed_line_is_named() {
     let why = parse(&bad).unwrap_err();
     let lines: Vec<&str> = why.lines().collect();
     assert_eq!(lines.len(), 8, "{why}");
-    assert!(lines[0].starts_with("dev/builder-policy.txt line 1: it carries no note="));
+    assert!(lines[0].starts_with("docs/settings/builder-policy.txt line 1: it carries no note="));
     assert!(lines[1].contains("line 2: `speed` is no class"));
     assert!(lines[2].contains("line 4: class perf is given twice"));
     assert!(lines[3].contains("line 5: `floor 0`: a floor is a count"));
@@ -87,8 +87,11 @@ fn an_absent_record_is_the_default_and_a_malformed_one_reads_as_it_and_says_why(
 /// The repository's own record parses.
 #[test]
 fn the_repository_s_record_parses() {
-    // parses, whatever lines the GM's words add (the crate's `reads` names `dev/builder-policy.txt`, so an edit re-runs this)
-    assert!(parse(include_str!("../../../../../../dev/builder-policy.txt")).is_ok());
+    // parses, whatever lines the GM's words add (the crate's `reads` names `docs/settings/builder-policy.txt`, so an edit re-runs this)
+    assert!(parse(include_str!(
+        "../../../../../../docs/settings/builder-policy.txt"
+    ))
+    .is_ok());
 }
 
 #[test]

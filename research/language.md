@@ -12,7 +12,7 @@ measurement is not run (FR-017). What follows from the decision:
 - Every phase from `field` on is rebuilt in Rust, in the shape of FR-010 - one extension module (PyO3, built by maturin), each stage
   a thin Python function calling into it; the driver, `STAGES`, the manifest, rendering, the pool's scripts, the tools and the
   tests stay Python.
-- Before the first Rust phase lands, the tooling rows of `dev/rust-tooling.md` are built and proven on a Rust fixture (FR-011),
+- Before the first Rust phase lands, the tooling rows of `docs/guidance/engine/rust-tooling.md` are built and proven on a Rust fixture (FR-011),
   and the counters stay behind the Cargo feature `counters` (FR-012).
 - `water_frame`, accepted in Python (T15) with only its counting changed, stands; its port to Rust is a later phase's, held to the
   same budget.

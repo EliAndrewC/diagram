@@ -323,10 +323,14 @@ fn the_checklist_rules_lines_are_passed_over_and_kept_by_a_prune() {
     let root = repo("pi-checklist");
     put(&root, "rust/gate/a.rs", "const A: u32 = 4;\n");
     // an untagged checklist its row stands for (479 T07's rule)
-    put(&root, "docs/approach-checklist.md", "- [ ] a step\n");
+    put(
+        &root,
+        "docs/guidance/process/approach-checklist.md",
+        "- [ ] a step\n",
+    );
     assert_eq!(run(&root, &["--seed"]).code, 0);
     // spaced as the doc writes it and 479 T07 seeded it: a prune keeps its text (481 T27)
-    let row = r#"{"kind": "checklist", "file": "docs/approach-checklist.md"}"#;
+    let row = r#"{"kind": "checklist", "file": "docs/guidance/process/approach-checklist.md"}"#;
     let text = std::fs::read_to_string(root.join(BASELINE)).unwrap();
     std::fs::write(root.join(BASELINE), format!("{row}\n{text}")).unwrap();
     commit(&root);
@@ -409,7 +413,7 @@ fn an_ident_value_is_matched_with_the_setting_it_names() {
         ("rust/gate/a.rs:T", "1000.5"),
         ("rust/gate/a.rs:S.X", "31"),
         ("Makefile:BUILDERS", "5"),
-        ("dev/switches.json:CAP", "9"),
+        ("docs/settings/switches.json:CAP", "9"),
         ("rust/gate/a.rs:a_function", "9"),
         ("no colon here", "9"),
         ("rust/gate/a.rs:GONE", "1"),

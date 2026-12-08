@@ -49,7 +49,7 @@ fn fixture(tag: &str) -> l7r_shared::tempdir::TempDir {
     let dir = crate::checks::scratch(&format!("measurement-doc-{tag}"));
     put(&dir, "Makefile", MAKEFILE);
     put(&dir, "docs/records/measurement-ruled-out.jsonl", LIST);
-    put(&dir, "docs/measurement.md", DOC);
+    put(&dir, "docs/guidance/process/measurement.md", DOC);
     for m in ["one.rs", "two.rs", "one/sub.rs", "notes.txt"] {
         put(&dir, &format!("{MOD}/{m}"), "");
     }
@@ -61,7 +61,11 @@ fn problems(dir: &Path, named: &[Entry]) -> Vec<String> {
 }
 
 fn doc_without(dir: &Path, gone: &str) {
-    put(dir, "docs/measurement.md", &DOC.replace(gone, "x"));
+    put(
+        dir,
+        "docs/guidance/process/measurement.md",
+        &DOC.replace(gone, "x"),
+    );
 }
 
 #[test]
@@ -76,33 +80,37 @@ fn naming_every_target_and_module_passes() {
 fn a_rule_one_target_missing_from_the_document_fails() {
     let dir = fixture("rule1");
     doc_without(&dir, "`make measure-a`");
-    assert_eq!(problems(&dir, &SIX), ["`make measure-a` (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/) is not named in docs/measurement.md - add its line to section 6"]);
+    assert_eq!(problems(&dir, &SIX), ["`make measure-a` (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/) is not named in docs/guidance/process/measurement.md - add its line to section 6"]);
 }
 
 #[test]
 fn make_review_census_missing_from_the_document_fails() {
     let dir = fixture("census");
     doc_without(&dir, "`make review-census`");
-    assert_eq!(problems(&dir, &SIX), ["`make review-census` (rule 2: its recipe runs the gate subcommand `reviews census`) is not named in docs/measurement.md - add its line to section 6"]);
+    assert_eq!(problems(&dir, &SIX), ["`make review-census` (rule 2: its recipe runs the gate subcommand `reviews census`) is not named in docs/guidance/process/measurement.md - add its line to section 6"]);
 }
 
 #[test]
 fn a_module_missing_from_the_document_fails_and_a_submodule_is_not_asked() {
     let dir = fixture("module");
     doc_without(&dir, "rust/gate/crates/measure/src/measure/two.rs");
-    assert_eq!(problems(&dir, &SIX), ["rust/gate/crates/measure/src/measure/two.rs is not named in docs/measurement.md - name it by that path in the reference table, or in its report's line"]);
+    assert_eq!(problems(&dir, &SIX), ["rust/gate/crates/measure/src/measure/two.rs is not named in docs/guidance/process/measurement.md - name it by that path in the reference table, or in its report's line"]);
 }
 
 #[test]
 fn naming_only_a_longer_target_does_not_name_the_shorter() {
     let dir = fixture("longer");
     doc_without(&dir, "`make map`");
-    assert_eq!(problems(&dir, &SIX), ["`make map` (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/) is not named in docs/measurement.md - add its line to section 6"]);
-    put(&dir, "docs/measurement.md", &format!("{DOC}\nremake map\n"));
+    assert_eq!(problems(&dir, &SIX), ["`make map` (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/) is not named in docs/guidance/process/measurement.md - add its line to section 6"]);
+    put(
+        &dir,
+        "docs/guidance/process/measurement.md",
+        &format!("{DOC}\nremake map\n"),
+    );
     assert_eq!(problems(&dir, &SIX).len(), 0);
     put(
         &dir,
-        "docs/measurement.md",
+        "docs/guidance/process/measurement.md",
         &DOC.replace("`make map`", "`make map_x`"),
     );
     assert_eq!(problems(&dir, &SIX).len(), 1);
@@ -137,7 +145,7 @@ fn a_target_entered_by_name_passes_named_and_fails_dropped() {
     );
     put(
         &dir,
-        "docs/measurement.md",
+        "docs/guidance/process/measurement.md",
         &format!("{DOC}Section 6: `make hand-count`.\n"),
     );
     let named = [
@@ -152,8 +160,8 @@ fn a_target_entered_by_name_passes_named_and_fails_dropped() {
         "{}",
         v.summary
     );
-    put(&dir, "docs/measurement.md", DOC);
-    assert_eq!(problems(&dir, &named), ["`make hand-count` (rule 2: a target entered by its name) is not named in docs/measurement.md - add its line to section 6"]);
+    put(&dir, "docs/guidance/process/measurement.md", DOC);
+    assert_eq!(problems(&dir, &named), ["`make hand-count` (rule 2: a target entered by its name) is not named in docs/guidance/process/measurement.md - add its line to section 6"]);
 }
 
 #[test]
@@ -168,7 +176,7 @@ fn a_script_entry_finds_the_targets_running_it() {
         Entry::Subcommand("reviews census"),
         Entry::Script("scripts/gates/review-cost.sh"),
     ];
-    assert_eq!(problems(&dir, &named), ["`make cost` (rule 2: its recipe runs the script `scripts/gates/review-cost.sh`) is not named in docs/measurement.md - add its line to section 6"]);
+    assert_eq!(problems(&dir, &named), ["`make cost` (rule 2: its recipe runs the script `scripts/gates/review-cost.sh`) is not named in docs/guidance/process/measurement.md - add its line to section 6"]);
 }
 
 #[test]
@@ -179,9 +187,13 @@ fn a_new_target_neither_placed_nor_ruled_out_fails_named_or_not() {
         "Makefile",
         &format!("{MAKEFILE}fresh: ## [project] new\n\t@echo new\n"),
     );
-    let said = ["Makefile target `fresh` is neither a measurement target nor ruled out - if its help line says it reports a figure of the project's or the engine's work, enter it in NAMED (rust/gate/crates/checks/src/checks/measurement_doc.rs, by the gate subcommand or script its recipe runs, else by its name) and give it a line in docs/measurement.md section 6; else add {\"target\": \"fresh\", \"reason\": \"<why it reports no figure>\"} to docs/records/measurement-ruled-out.jsonl"];
+    let said = ["Makefile target `fresh` is neither a measurement target nor ruled out - if its help line says it reports a figure of the project's or the engine's work, enter it in NAMED (rust/gate/crates/checks/src/checks/measurement_doc.rs, by the gate subcommand or script its recipe runs, else by its name) and give it a line in docs/guidance/process/measurement.md section 6; else add {\"target\": \"fresh\", \"reason\": \"<why it reports no figure>\"} to docs/records/measurement-ruled-out.jsonl"];
     assert_eq!(problems(&dir, &SIX), said);
-    put(&dir, "docs/measurement.md", &format!("{DOC}`make fresh`\n"));
+    put(
+        &dir,
+        "docs/guidance/process/measurement.md",
+        &format!("{DOC}`make fresh`\n"),
+    );
     assert_eq!(problems(&dir, &SIX), said);
 }
 
@@ -213,7 +225,7 @@ fn a_missing_file_or_directory_is_named() {
     put(&dir, "rust/gate/crates/measure/Cargo.toml", "");
     assert_eq!(problems(&dir, &[]), [
         "Makefile cannot be read - the check reads its targets there",
-        "docs/measurement.md cannot be read - the measurement document the check holds the targets and modules to",
+        "docs/guidance/process/measurement.md cannot be read - the measurement document the check holds the targets and modules to",
         "rust/gate/crates/measure/src/measure holds no module - re-point MODULES in rust/gate/crates/checks/src/checks/measurement_doc.rs",
     ]);
 }
@@ -222,10 +234,10 @@ fn a_missing_file_or_directory_is_named() {
 #[test]
 fn the_measured_tree_without_its_document_fails() {
     let dir = fixture("no-doc");
-    std::fs::remove_file(dir.join("docs/measurement.md")).unwrap();
+    std::fs::remove_file(dir.join("docs/guidance/process/measurement.md")).unwrap();
     let p = problems(&dir, &SIX);
     assert_eq!(p.len(), 7, "{p:?}");
-    assert_eq!(p[0], "docs/measurement.md cannot be read - the measurement document the check holds the targets and modules to");
+    assert_eq!(p[0], "docs/guidance/process/measurement.md cannot be read - the measurement document the check holds the targets and modules to");
     let out = cli(&[dir.display().to_string()], &SIX);
     assert_eq!(out.code, 1);
 }
@@ -257,7 +269,11 @@ fn a_tree_without_the_measure_crate_is_nothing_to_check() {
         "ci-status:\n\t@echo GATED-LOCAL\nwork-budget-review:\n\t@true\n",
     );
     quiet(&dir);
-    put(&dir, "docs/measurement.md", "nothing named\n");
+    put(
+        &dir,
+        "docs/guidance/process/measurement.md",
+        "nothing named\n",
+    );
     quiet(&dir);
 }
 
@@ -282,14 +298,14 @@ fn the_command_line_says_clean_or_each_problem() {
     assert!(bad.stderr.ends_with("check-measurement-doc: 1 problem; 4 measurement targets named (3 by rule 1, 1 by rule 2), 2 modules named, 5 targets ruled out\n"), "{}", bad.stderr);
     put(
         &dir,
-        "docs/measurement.md",
+        "docs/guidance/process/measurement.md",
         &DOC.replace("`make map`", "x")
             .replace("`make measure-a`", "x"),
     );
     assert!(cli(&args(&[&root]), &SIX).stderr.contains("2 problems; "));
 }
 
-/// The real tree: every target of both rules and every module named in `docs/measurement.md`, every other target ruled out - judged,
+/// The real tree: every target of both rules and every module named in `docs/guidance/process/measurement.md`, every other target ruled out - judged,
 /// never stood down (the summary is the counted one).
 #[test]
 fn the_real_tree_names_every_measurement_target_and_module() {

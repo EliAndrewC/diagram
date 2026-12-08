@@ -151,10 +151,13 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     let fx = fx("hand-in-records");
     *fx.answers.ledger_writes.borrow_mut() = Some(fx.root.join("docs/records/review-ledger.md"));
     put(&fx.root, "Makefile", "a:   ## [tests] a target\n\techo a\n");
-    put(&fx.root, "docs/make-targets.html", "stale\n");
-    git(&fx.root, &["add", "Makefile", "docs/make-targets.html"]);
-    put(&fx.root, "dev/claims-index.json", "{}\n");
-    git(&fx.root, &["add", "dev/claims-index.json"]);
+    put(&fx.root, "docs/generated/make-targets.html", "stale\n");
+    git(
+        &fx.root,
+        &["add", "Makefile", "docs/generated/make-targets.html"],
+    );
+    put(&fx.root, "docs/generated/claims-index.json", "{}\n");
+    git(&fx.root, &["add", "docs/generated/claims-index.json"]);
     fx.answers.claims.borrow_mut().insert(
         "carry".to_owned(),
         (0, "claims-carry: 1 filed into 449-x T7\n".to_owned()),
@@ -171,8 +174,8 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     let status = fx.land.dirty(&[]).unwrap();
     for path in [
         "docs/records/review-ledger.md",
-        "docs/make-targets.html",
-        "dev/claims-index.json",
+        "docs/generated/make-targets.html",
+        "docs/generated/claims-index.json",
         "specs/449-x/claims-carried.jsonl",
         "scripts/work.sh",
     ] {

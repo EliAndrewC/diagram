@@ -353,7 +353,7 @@ fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_o
     assert!(facts(&clone, &common, &dir, &[]).ticked.contains("T1"));
     // staged: staging's, as the brief reads it
     put(
-        &clone.join("dev/switches.json"),
+        &clone.join("docs/settings/switches.json"),
         "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     );
     assert_eq!(

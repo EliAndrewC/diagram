@@ -71,11 +71,11 @@ setup  # section 2 counts the tree's commits from a fresh setup
 
 echo "1b. a Makefile lands only with the tree's make-targets page current, and the page lands beside it (385 T46)"
 setup
-mkdir -p "$C/docs"; printf 'all:\n' > "$C/Makefile"; printf 'page v1\n' > "$C/docs/make-targets.html"; git -C "$C" add -A; git -C "$C" commit -qm "a target"
+mkdir -p "$C/docs/generated"; printf 'all:\n' > "$C/Makefile"; printf 'page v1\n' > "$C/docs/generated/make-targets.html"; git -C "$C" add -A; git -C "$C" commit -qm "a target"
 LAND_TOOLING_DOCS_CHECK=false land Makefile; rc=$?
 ok "a stale page refuses the landing, naming make docs" '[ "$rc" -ne 0 ] && grep "make docs" "$T/out" >/dev/null && [ -z "$(on_main Makefile)" ]'
 LAND_TOOLING_DOCS_CHECK=true land Makefile; rc=$?
-ok "a current page lands beside the Makefile" '[ "$rc" -eq 0 ] && grep "docs/make-targets.html lands too" "$T/out" >/dev/null && [ "$(on_main docs/make-targets.html)" = "page v1" ]'
+ok "a current page lands beside the Makefile" '[ "$rc" -eq 0 ] && grep "docs/generated/make-targets.html lands too" "$T/out" >/dev/null && [ "$(on_main docs/generated/make-targets.html)" = "page v1" ]'
 setup
 
 echo "1c. the lint step (the LAND_TOOLING_LINT seam since 449 T247 deleted its ruff) stops a failed landing first (385 T52)"

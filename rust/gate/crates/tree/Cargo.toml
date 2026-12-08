@@ -8,7 +8,7 @@ publish = false
 # What the tests read of the tree at run time (feature 449 T93): the ratchet tests read the ratchets of the real tree, and `top()` is the repository (traced 2026-11-11 by the hook suites' read shim over a full test run, feature 449 T100; `.git` is git's own lookup, not the tree). A change there runs them again. `scripts/` dropped by feature 449 T247: the stamp and delta tests read the real `codeid.py`, deleted.
 [package.metadata.l7r]
 # state::tests reads migration.md's step-9 line for each tree record (feature 463 T91)
-reads = ["dev/ratchets.json", "specs/463-develop-branch-layout/migration.md"]
+reads = ["docs/settings/ratchets.json", "specs/463-develop-branch-layout/migration.md"]
 
 [dependencies]
 fancy-regex = { workspace = true }

@@ -131,7 +131,7 @@ fn the_measurer_s_bundle_holds_the_commands_and_each_requirement_never_a_value_o
     has(&text, "make pool-waits' longest wait");
     has(&text, "No builder waited on a tree past ten minutes.");
     has(&text, &format!("{RUN}/figures.md"));
-    has(&text, "docs/measurement.md");
+    has(&text, "docs/guidance/process/measurement.md");
     for never in [
         "4242",
         "RESULT-SIXTY",
@@ -198,7 +198,7 @@ fn the_assessor_s_bundle_holds_the_checklist_the_directory_and_the_figures_never
     assert!(!holds(&out, "The pool's log is not read"));
     let text = std::fs::read_to_string(out.join("bundle.md")).unwrap();
     has(&text, &format!("{RUN}/assessor.md"));
-    has(&text, "docs/measurement.md");
+    has(&text, "docs/guidance/process/measurement.md");
 }
 
 #[test]

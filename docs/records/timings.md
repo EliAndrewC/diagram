@@ -415,7 +415,7 @@ Not a `timings.py` block: these are the three tiers the GM named, measured befor
 The hamlet-path coverage floor is unchanged at **99.78%** - the same 36 lines in the same 8 modules
 that main already carried.
 
-Two levers measured and REJECTED, recorded in `dev/lessons.md` so they are not re-tried: shrinking a
+Two levers measured and REJECTED, recorded in `docs/guidance/engine/lessons.md` so they are not re-tried: shrinking a
 test's `plan.envelope` (the fan is 1,985 plots at every size from 600 px down to 150) and
 `COVERAGE_CORE=sysmon` (slower here than the C tracer, on byte-identical coverage tables).
 

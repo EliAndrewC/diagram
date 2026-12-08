@@ -45,7 +45,11 @@ fn err(root: &Path, a: &[&str]) -> String {
 fn edit(root: &Path, f: impl FnOnce(&mut serde_json::Value)) {
     let mut t = table(root);
     f(&mut t);
-    put(root, "dev/work-budget.json", t.to_string().as_bytes());
+    put(
+        root,
+        "docs/settings/work-budget.json",
+        t.to_string().as_bytes(),
+    );
 }
 
 #[test]
@@ -120,7 +124,7 @@ fn a_first_budget_is_set_only_from_a_sound_verdict() {
     let d = scratch("bc-first");
     tree(&d);
     assert_eq!(err(&d, &args(&SEAT, &[])), "budget-set: no items at 20, 40, 80 households - a budget is per thing x the derivation's own items at each size: ITEMS_AT_20= ITEMS_AT_40= ITEMS_AT_80= (feature 444 D2)\n");
-    assert_eq!(err(&d, &args(&["set", "nosuch", "1", "1", "d", "v"], &[])), "budget-set: no stage `nosuch` in dev/work-budget.json - the stages are: web, seat, field, field.polder\n");
+    assert_eq!(err(&d, &args(&["set", "nosuch", "1", "1", "d", "v"], &[])), "budget-set: no stage `nosuch` in docs/settings/work-budget.json - the stages are: web, seat, field, field.polder\n");
     assert_eq!(
         err(
             &d,
@@ -778,33 +782,33 @@ fn the_program_and_a_broken_table() {
             &["set", "web", "1", "1", "d", "v"],
         ),
     ] {
-        put(&d, "dev/work-budget.json", text.as_bytes());
+        put(&d, "docs/settings/work-budget.json", text.as_bytes());
         assert_eq!(run(&d, args).code, 1, "{text} {args:?}");
     }
     put(
         &d,
-        "dev/work-budget.json",
+        "docs/settings/work-budget.json",
         b"{\"stages\": {\"web\": null, \"seat\": {\"status\": \"unbudgeted\"}}}",
     );
     assert!(run(&d, &["change", "web", "1", "--words", "w"])
         .stderr
         .starts_with("budget-change: no stage `web`"));
     // the program's sum reads every stage; one with no figure is Python's raise after the pin
-    put(&d, "dev/work-budget.json", b"{\"stages\": {\"seat\": {\"status\": \"unbudgeted\"}, \"web\": {\"status\": \"budgeted\", \"items_at_40\": 1}}}");
+    put(&d, "docs/settings/work-budget.json", b"{\"stages\": {\"seat\": {\"status\": \"unbudgeted\"}, \"web\": {\"status\": \"budgeted\", \"items_at_40\": 1}}}");
     assert_eq!(run(&d, &args(&SEAT, &ITEMS)).code, 1);
     put(
         &d,
-        "dev/work-budget.json",
+        "docs/settings/work-budget.json",
         b"{\"stages\": {\"seat\": {\"status\": \"unbudgeted\"}, \"zzz\": null}}",
     );
     assert_eq!(run(&d, &args(&SEAT, &ITEMS)).code, 1);
-    put(&d, "dev/work-budget.json", b"{\"stages\": {\"seat\": {\"status\": \"unbudgeted\"}, \"other\": {\"status\": \"unbudgeted\"}}}");
+    put(&d, "docs/settings/work-budget.json", b"{\"stages\": {\"seat\": {\"status\": \"unbudgeted\"}, \"other\": {\"status\": \"unbudgeted\"}}}");
     assert!(run(&d, &args(&SEAT, &ITEMS))
         .stdout
         .ends_with("; 1 stage(s) not yet budgeted\n"));
     put(
         &d,
-        "dev/work-budget.json",
+        "docs/settings/work-budget.json",
         b"{\"stages\": {\"seat\": {\"status\": \"unbudgeted\"}}, \"program\": {}}",
     );
     std::fs::remove_file(d.join("docs/records/work-budget-changes.jsonl")).unwrap();

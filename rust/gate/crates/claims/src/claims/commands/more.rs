@@ -12,8 +12,10 @@ use crate::claims::tests::{claims, commit_as_origin, fixture, record_all, write_
 use crate::record::testkit::{git, put};
 
 fn index(root: &Path) -> Value {
-    serde_json::from_str(&std::fs::read_to_string(root.join("dev/claims-index.json")).unwrap())
-        .unwrap()
+    serde_json::from_str(
+        &std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap(),
+    )
+    .unwrap()
 }
 
 fn reply(root: &Path, text: &str) -> String {
@@ -26,9 +28,9 @@ fn reply(root: &Path, text: &str) -> String {
 /// one test of both, over FR-008's tenth of a second, into three on a tree each; none reads what another wrote).
 fn covered(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = fixture(tag);
-    let buildings = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let buildings = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         buildings.replace("No claim here.", "<!-- Research: deep - NONE -->"),
     )
     .unwrap();
@@ -41,7 +43,11 @@ fn accepting(tag: &str) -> l7r_shared::tempdir::TempDir {
     record_all(&root);
     let mut ix = index(&root);
     ix["rust/phases/src/lib.rs::GAP#gap"]["verdict"] = json!("DRIFTED");
-    std::fs::write(root.join("dev/claims-index.json"), ix.to_string()).unwrap();
+    std::fs::write(
+        root.join("docs/generated/claims-index.json"),
+        ix.to_string(),
+    )
+    .unwrap();
     root
 }
 
@@ -118,7 +124,7 @@ fn an_accept_records_in_step_or_keeps_a_known_drift_and_refuses_what_it_cannot_n
         &[
             "accept",
             "--keys",
-            "rust/phases/src/lib.rs::GAP#gap;docs/buildings.md::Walls#walls",
+            "rust/phases/src/lib.rs::GAP#gap;docs/guidance/maps/buildings.md::Walls#walls",
             "--trigger",
             "ask:t",
         ],
@@ -130,7 +136,7 @@ fn an_accept_records_in_step_or_keeps_a_known_drift_and_refuses_what_it_cannot_n
         .unwrap()
         .ends_with("a known drift accepted by the round arbiter (ask:t) to land as filed"));
     assert_eq!(
-        ix["docs/buildings.md::Walls#walls"]["note"],
+        ix["docs/guidance/maps/buildings.md::Walls#walls"]["note"],
         "accepted by the round arbiter (ask:t), binding"
     );
     let got = claims(&root, &["accept", "--keys", "nope#x", "--trigger", "t"]);
@@ -159,9 +165,9 @@ fn a_recorded_tree_owes_nothing_and_an_unparsable_claim_is_no_unit() {
     assert!(claims(&root, &["refingerprint"])
         .stdout
         .starts_with("claims-refingerprint: 0 claim row(s)"));
-    let b = std::fs::read_to_string(root.join("docs/buildings.md")).unwrap();
+    let b = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
-        root.join("docs/buildings.md"),
+        root.join("docs/guidance/maps/buildings.md"),
         b + "\n## Tick\n<!-- Research: tick` - NONE -->\n",
     )
     .unwrap();
@@ -170,13 +176,13 @@ fn a_recorded_tree_owes_nothing_and_an_unparsable_claim_is_no_unit() {
         &[
             "accept",
             "--keys",
-            "docs/buildings.md::Tick#tick`",
+            "docs/guidance/maps/buildings.md::Tick#tick`",
             "--trigger",
             "t",
         ],
     );
     assert!(got.stdout.starts_with(
-        "claims-accept: refused: `docs/buildings.md::Tick#tick` is not a unit of this bundle\n"
+        "claims-accept: refused: `docs/guidance/maps/buildings.md::Tick#tick` is not a unit of this bundle\n"
     ));
 }
 

@@ -251,9 +251,9 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     // at hand-in-base staged the tag is filed onto staging; a tasks.md that cannot be written is refused, nothing recorded
     let more = format!("{now}- [ ] T94 at staged\n- [ ] T95 unwritable\n");
     std::fs::write(dir.join("tasks.md"), &more).unwrap();
-    std::fs::create_dir_all(d.join("dev")).unwrap();
+    std::fs::create_dir_all(d.join("docs/settings")).unwrap();
     std::fs::write(
-        d.join("dev/switches.json"),
+        d.join("docs/settings/switches.json"),
         "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     )
     .unwrap();

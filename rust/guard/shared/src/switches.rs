@@ -1,5 +1,5 @@
 //! The research switch's one reader (feature 451 T244, the GM 2026-11-25: "I would like to essentially defer all of it until at least
-//! tomorrow"): `dev/switches.json`'s `research` entry, `open` (the shipped rules: research runs when a decision needs it) or `deferred`
+//! tomorrow"): `docs/settings/switches.json`'s `research` entry, `open` (the shipped rules: research runs when a decision needs it) or `deferred`
 //! (no search pass and no page session starts unasked; a physical task's boxes may be answered `deferred: UNRESEARCHED`). The guard, the
 //! tick and the switches tool (`l7r-gate switches`) all read it here, since the guard builds on no gate crate.
 //!
@@ -11,7 +11,7 @@ use std::path::Path;
 use serde_json::Value;
 
 /// The file, relative to the repository's top.
-pub const FILE: &str = "dev/switches.json";
+pub const FILE: &str = "docs/settings/switches.json";
 /// The research axis' states, the default first.
 pub const RESEARCH_STATES: [&str; 2] = ["open", "deferred"];
 /// The answer a deferred research box carries on its own line (T244).

@@ -1,4 +1,4 @@
-//! The citation-rule inventory in `docs/research-doctrine.md` names tools that exist (feature 312, FR-005, SC-003) - the port of
+//! The citation-rule inventory in `docs/guidance/research/research-doctrine.md` names tools that exist (feature 312, FR-005, SC-003) - the port of
 //! `tests/test_citation_rule_inventory.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
 //!
 //! The GM, 2026-10-02: *"we should definitely make sure that our citation rules are enforced by tooling and not just remembering to do
@@ -12,7 +12,7 @@ use l7r_shared::py_text::strip;
 
 use super::{dirs_under, re, read, root};
 
-const DOC: &str = "docs/research-doctrine.md";
+const DOC: &str = "docs/guidance/research/research-doctrine.md";
 const HEADING: &str = "## What enforces each citation rule (feature 312, FR-005)";
 const PATH: &str = r"`([A-Za-z0-9_./-]+\.(?:py|sh|md|json|jsonl|rs))(?:::[A-Za-z0-9_]+)?`";
 

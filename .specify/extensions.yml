@@ -13,7 +13,7 @@ hooks:
     condition: null
   before_specify:
   # DISABLED (GM 2026-07-27). This project does not use feature branches, spec-kit work included -
-  # every session already works in its own worktree under /diagram/.worktrees/ (docs/worktrees.md,
+  # every session already works in its own worktree under /diagram/.worktrees/ (docs/guidance/process/worktrees.md,
   # "The layout"), so a feature branch adds a second axis of isolation that buys nothing and, in
   # 2026-07, broke things (history: the HEAD:main note in sync-with-main.sh). The branches a
   # worktree carries are the tools' own - `coordinator`, `staging`, `develop`, `main` and a

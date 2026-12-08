@@ -346,7 +346,7 @@ fn evidence_pool_and_claims() {
     put(&root, "rust/phases/src/lib.rs", "impl Mod {\n    /// Research: cap - research/questions/0094-trade.html: ROUND_CAP is 12 ft\n    pub const ROUND_CAP: u32 = 12;\n}\n\n/// Research: o - GUESS: about 3 households\npub fn other() {}\n\n/// Research: t - CONVENTION: nothing named\npub struct Third;\n");
     put(
         &root,
-        "dev/claims-index.json",
+        "docs/generated/claims-index.json",
         "{\"rust/phases/src/lib.rs::Mod.ROUND_CAP#cap\": {\"verdict\": \"IN-STEP\"}}\n",
     );
     assert!(claims_section(&root, &["nothing named here".to_owned()])

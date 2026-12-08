@@ -91,8 +91,8 @@ expect_allow spec-fidelity "Review the plan delta; the builder's tree is $T."
 expect_allow impl-drift "$BRIEF"
 expect_allow Explore "$BRIEF"
 expect_allow '' "Run the claims round for feature 451 T334; the builder's tree is $T."
-expect_allow '' "Read $K/docs/usage.md and $T-land/x and report."
-expect_allow '' "Summarize docs/usage.md"
+expect_allow '' "Read $K/docs/guidance/maps/usage.md and $T-land/x and report."
+expect_allow '' "Summarize docs/guidance/maps/usage.md"
 expect_allow '' "Read $K and report: a builder's STOP POINT is its plan review."
 expect_allow impl-drift "Fix it in $K."$'\n'"STOP POINT (fix): red-first."
 expect_allow '' "Fix it in $K."$'\n'"STOP POINT (fix): red-first."$'\n'"BUILDER_BRIEF_OK: a repair staged in the coordinator's tree"
@@ -113,11 +113,11 @@ expect_send 2 "$SENT" "builder-reuse is"$'\n'"fresh (make tiers)"
 expect_send 2 "$SENT" 'make builder-brief T=T334 F=451 KIND=fix printed it'
 expect_send 0 "What did the gate print?"
 expect_send 0 "$SENT"$'\n'"BUILDER_BRIEF_OK: the brief quoted back"
-mkdir -p "$K/dev"
-printf '{"builder-reuse": {"state": "warm", "why": "a suite case", "who": "t", "utc": ""}}\n' > "$K/dev/switches.json"
+mkdir -p "$K/docs/settings"
+printf '{"builder-reuse": {"state": "warm", "why": "a suite case", "who": "t", "utc": ""}}\n' > "$K/docs/settings/switches.json"
 expect_send 0 "$SENT"
 expect_send 2 "$M KIND=fix JOBS=1 TREE=/elsewhere/tree" 'not a pool tree'
-rm -f "$K/dev/switches.json"
+rm -f "$K/docs/settings/switches.json"
 
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }

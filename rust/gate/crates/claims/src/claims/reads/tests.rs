@@ -139,10 +139,10 @@ const READER: &str = "rust/phases/src/lib.rs::reach#reach";
 fn the_migration_carries_an_unchanged_reader_owing_nothing() {
     use crate::claims::tests::claims;
     let root = no_python("claims-reads-migrate");
-    let path = root.join("dev/claims-index.json");
+    let path = root.join("docs/generated/claims-index.json");
     put(
         &root,
-        "dev/claims-index.json",
+        "docs/generated/claims-index.json",
         &recorded(&root, false).to_string(),
     );
     let got = claims(&root, &["refingerprint"]);
@@ -166,7 +166,7 @@ fn a_changed_constant_owes_each_reader() {
     let root = no_python("claims-reads-owed");
     put(
         &root,
-        "dev/claims-index.json",
+        "docs/generated/claims-index.json",
         &recorded(&root, true).to_string(),
     );
     let lib = std::fs::read_to_string(root.join("rust/phases/src/lib.rs")).unwrap();

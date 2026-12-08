@@ -24,7 +24,7 @@ fn tree(tag: &str) -> l7r_shared::tempdir::TempDir {
         "rust/gate/src/t.rs",
         "\"x - CANON: the GM's ruling\"\n",
     );
-    put(&root, "dev/x", "");
+    put(&root, "docs/settings/x", "");
     put(
         &root,
         "research/questions/notes.md",
@@ -108,7 +108,7 @@ fn a_dated_rulings_file_backs_it_and_a_second_hand_file_does_not() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
-/// 451 T265: the wording that slipped past the pattern, on a claim line as `docs/building-programs.md` carried it.
+/// 451 T265: the wording that slipped past the pattern, on a claim line as `docs/guidance/maps/building-programs.md` carried it.
 #[test]
 fn a_gm_ruling_is_read_as_the_gms_ruling_is() {
     let root = tree("gma-a");
@@ -256,14 +256,14 @@ fn a_bad_command_line_and_an_unwritable_baseline_are_told() {
     assert_eq!(run(&root, &["--prune"]).code, 0);
 }
 
-/// 474 T08: a procedure doc's prose line is read, not only its CANON claim lines (`docs/buildings.md` and
-/// `docs/building-programs.md` carried 22 such lines no check read); a line that says no record of his words backs it is not his.
+/// 474 T08: a procedure doc's prose line is read, not only its CANON claim lines (`docs/guidance/maps/buildings.md` and
+/// `docs/guidance/maps/building-programs.md` carried 22 such lines no check read); a line that says no record of his words backs it is not his.
 #[test]
 fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() {
     let root = tree("gma-prose");
     put(&root, PAGE, "");
     put(&root, RUST, "");
-    let doc = "docs/buildings.md";
+    let doc = "docs/guidance/maps/buildings.md";
     put(
         &root,
         doc,
@@ -277,7 +277,7 @@ fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() 
     // a CANON line of a procedure doc is read as the claim it is
     assert!(out.stderr.contains(&format!("{doc}:4: a claim")));
     assert_eq!(out.stderr.lines().count(), 2);
-    let programs = "docs/building-programs.md";
+    let programs = "docs/guidance/maps/building-programs.md";
     put(&root, programs, "    tub - CANON: GM 2026-07\n");
     let out = run(&root, &[]);
     assert!(out.stderr.contains(&format!(
@@ -290,7 +290,7 @@ fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() 
     );
     put(
         &root,
-        "docs/building-programs.md",
+        "docs/guidance/maps/building-programs.md",
         "a tub (the GM's words, specs/003-c/request.md)\n",
     );
     put(&root, "specs/003-c/request.md", "his words");

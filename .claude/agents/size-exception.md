@@ -10,7 +10,7 @@ tools: Read, Grep
 ## When to dispatch this agent
 
 A question over the cap is split along its topics, never cut (the GM 2026-11-23: *"no edit to maintain entry size should
-ever be substantive"*; docs/research-record-rules.md, "A question has a size"). The one exception is a page that is a
+ever be substantive"*; docs/guidance/research/research-record-rules.md, "A question has a size"). The one exception is a page that is a
 single argument, where every split strands a finding from what it needs: the GM allowed *"an audit-based process that
 permits us to go past the size limit when an adversarial subagent check confirms that there don't seem to be a lot of
 good ways to do edits that would allow us to maintain the current amount of useful information ... so that we record a

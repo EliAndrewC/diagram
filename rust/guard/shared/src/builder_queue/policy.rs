@@ -82,7 +82,7 @@ pub use ranked::{ranked, ranked_in};
 pub mod unpromoted; // GUARD_EDIT_OK: feature 468 T186 - work whose line develop lacks, passed over at start-base develop
 
 /// The record, relative to the clone's top.
-pub const FILE: &str = "dev/builder-policy.txt";
+pub const FILE: &str = "docs/settings/builder-policy.txt";
 /// The bugfix class's tag on a task's box, among the bracketed tags after its id (FR-011).
 pub const BUGFIX_TAG: &str = "[bugfix]";
 // GUARD_EDIT_OK: feature 461 T228 - the blocking class, ranked above every class the record names
@@ -201,7 +201,7 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
 /// The record's text as a policy.
 ///
 /// # Errors
-/// Every malformed line, one each: `dev/builder-policy.txt line <n>: <why>: <the line>`.
+/// Every malformed line, one each: `docs/settings/builder-policy.txt line <n>: <why>: <the line>`.
 pub fn parse(text: &str) -> Result<Policy, String> {
     let mut p = Policy {
         classes: Vec::new(),

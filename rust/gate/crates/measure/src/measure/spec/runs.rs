@@ -265,10 +265,10 @@ fn batch_check(root: &Path, input: &str) -> std::io::Result<String> {
     Ok(String::from_utf8_lossy(&done.stdout).into_owned())
 }
 
-/// Each `<rev>:dev/claims-index.json`'s blob name, "" where the revision holds no such file.
+/// Each `<rev>:docs/generated/claims-index.json`'s blob name, "" where the revision holds no such file.
 fn blobs(root: &Path, revs: &[String]) -> Vec<String> {
     let input = revs.iter().fold(String::new(), |mut acc, r| {
-        let _ = writeln!(acc, "{r}:dev/claims-index.json");
+        let _ = writeln!(acc, "{r}:docs/generated/claims-index.json");
         acc
     });
     let text = batch_check(root, &input).unwrap_or_default();
@@ -285,7 +285,7 @@ fn blobs(root: &Path, revs: &[String]) -> Vec<String> {
 }
 
 /// `l7r-gate measure spec 432 triage-price` (`m:triage-price`, feature 432 T05, D7): what clearing a page-edit's triage-owed claims
-/// mechanically would have let through, replayed over every commit that changed `dev/claims-index.json` from 2026-10-04 to 2026-10-26
+/// mechanically would have let through, replayed over every commit that changed `docs/generated/claims-index.json` from 2026-10-04 to 2026-10-26
 /// against its first parent.
 pub(super) fn triage_price(root: &Path, out: &mut String) -> Ran {
     let log = git_out(
@@ -296,7 +296,7 @@ pub(super) fn triage_price(root: &Path, out: &mut String) -> Ran {
             "--until=2026-10-26T23:59:59",
             "--format=%h %p",
             "--",
-            "dev/claims-index.json",
+            "docs/generated/claims-index.json",
         ],
     );
     // `git log --format=%h %p` prints no empty line, so the Python's unpacking never raised; a root commit has no parent and is skipped

@@ -56,7 +56,7 @@ pub(super) fn claims_cure(out: &str, in_flight: &[String]) -> String {
         .collect();
     if !unported.is_empty() {
         return format!(
-            "{} - {}. Each line names its fix: map the unit in dev/claims-ports.json, or carry its `Research:` line onto its port, then `make claims-rekey` (ask:449-phase4-slices Q10) - then run make land again",
+            "{} - {}. Each line names its fix: map the unit in docs/settings/claims-ports.json, or carry its `Research:` line onto its port, then `make claims-rekey` (ask:449-phase4-slices Q10) - then run make land again",
             CURE_OPENINGS[2],
             head(&unported.join(" | "), 600)
         );

@@ -2,9 +2,9 @@
 
 This file auto-loads into every session that reads a research file, on every turn, so it carries the RULES and an
 index. Why each is the rule - the GM's words, the incidents, the measurements - is in
-[`docs/research-record-rules.md`](../docs/research-record-rules.md), under the same headings; read it before arguing with
+[`docs/guidance/research/research-record-rules.md`](../docs/guidance/research/research-record-rules.md), under the same headings; read it before arguing with
 a rule. The root `CLAUDE.md` "Research" section (archive first, bundles, the write cap, `make lines`/`append`, the
-download list) applies here and is not repeated; its full text is `docs/research-doctrine.md`.
+download list) applies here and is not repeated; its full text is `docs/guidance/research/research-doctrine.md`.
 
 | when you | load |
 |---|---|
@@ -75,7 +75,7 @@ wages were like."*
 - **How it is marked**: the source carries the kind `comparative` (`research/source-tags.json`); a question citing it is
   tagged `subject=comparative,money` and lives in the "Comparative money" section. `make record` refuses a comparative
   source cited by any other question; `source-applicability` judges it on its own society's terms.
-- Why, in the GM's words: [`docs/research-record-rules.md`](../docs/research-record-rules.md), under the same heading.
+- Why, in the GM's words: [`docs/guidance/research/research-record-rules.md`](../docs/guidance/research/research-record-rules.md), under the same heading.
 
 ## A question has a size (feature 250 D14, GM 2026-09-26)
 
@@ -109,7 +109,7 @@ references" (the QUESTIONS we asked) -> the answer on the research page -> the s
   (`l7r-gate check entry-headings`, `rust/gate/crates/registry/src/headings.rs`, fails the gate on one that resolves to nothing). A section deliberately not
   written is `research/contents.json#<section> (no dedicated entry - recorded as silent)`.
 - A class's explanation names the entries it was written from; that pointer is all that puts a question on a
-  modal. The pointer is exactly the questions the modal's statements rest on (`dev/modals.md` M14), and
+  modal. The pointer is exactly the questions the modal's statements rest on (`docs/guidance/maps/modals.md` M14), and
   `modal-research` checks it both ways and searches the record for a question that answers what the modal leaves open.
 
 ## Five labels (GM 2026-09-05, feature 183; the fifth GM 2026-11-25, feature 451 T236)

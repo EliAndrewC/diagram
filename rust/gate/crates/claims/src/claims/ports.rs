@@ -4,7 +4,7 @@
 //! moved with its code intact by an equal code fingerprint ([`super::index::moved`]), which a deleted `.py` unit and its Rust port never
 //! share: before T166 a slice that ported and deleted Python stranded its 367 claims' rows, and the next record dropped them.
 //!
-//! THE PORT MAP, `dev/claims-ports.json` (one shared file beside the index, the deferred list and the page snapshots it re-keys): a slice
+//! THE PORT MAP, `docs/settings/claims-ports.json` (one shared file beside the index, the deferred list and the page snapshots it re-keys): a slice
 //! declares under `ports` which `.py` unit (`path::qualname`) became which unit (`to`, a Rust item's `path::qualname`) and in which task
 //! (`by`). One file and not one a slice under `specs/449-rust-codebase/`: the claims tools read a fixed path at every tree (the merge
 //! base's too) and the push's claims gate judges it, as they do the index; a port of another feature uses the same map; and `by` names
@@ -63,7 +63,7 @@ use super::units::walked;
 use crate::record::repo::{fail, read_text, Fail};
 
 /// The port map's path.
-pub const PORTS: &str = "dev/claims-ports.json";
+pub const PORTS: &str = "docs/settings/claims-ports.json";
 /// Why a carried row is owed: its code changed language, so its check is a full one (Q10: "That cut's landing runs the claims check").
 pub const PORTED: &str = "ported";
 
@@ -482,7 +482,7 @@ fn file_part(key: &str) -> &str {
     key.split_once("::").map_or(key, |p| p.0)
 }
 
-/// The deferred list (`dev/claims-deferred.json`'s `units` and `keys`) re-keyed with its units' ports: a unit to its port, a key to its
+/// The deferred list (`docs/settings/claims-deferred.json`'s `units` and `keys`) re-keyed with its units' ports: a unit to its port, a key to its
 /// port's same label, one ported into a tooling crate, retired or of a rebuilt file dropped; whether it changed.
 pub fn carry_deferred(deferred: &mut Value, map: &Map, cur: &Cur) -> bool {
     let uids = cur.uids();
