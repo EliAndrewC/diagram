@@ -24,6 +24,7 @@ mod python;
 mod quoted;
 mod redirect;
 mod split;
+mod unsure;
 mod verdict;
 // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the event log's write reader shared with it
 pub mod written;
@@ -626,6 +627,8 @@ pub struct Target {
     /// Where the shell stood as the segment ran, if known (461 T203: a redirected `git diff`'s paths are its own directory's); a
     /// `cd`'s own redirects carry none.
     pub at: Option<String>,
+    /// Where else the write lands, had a `cd` before it failed and the shell stood elsewhere (477 T232, `unsure`).
+    pub elsewhere: Vec<String>,
 }
 
 /// The walk's answer (`walk`).
@@ -815,18 +818,19 @@ fn walk_text(
     let (mut stack, mut targets, mut cd_into_main) = (Vec::new(), Vec::new(), false);
     let (mut prev, mut unread) = (None::<String>, false);
     let mut written: Vec<(String, Program)> = Vec::new(); // the scripts the command's own heredocs write (467 T02)
+    let mut unsure = unsure::Unsure::default(); // where else the shell may stand, a `cd` failed (477 T232)
     for piece in pieces {
         let (seg, piped) = match piece {
             // a substitution's segments are no upstream of its word's command: the segment before it is (451 T79)
             Piece::Push | Piece::SubPush => {
                 let feeds = matches!(piece, Piece::SubPush).then(|| prev.clone());
                 let dirs = (env.get("PWD").cloned(), env.get("OLDPWD").cloned());
-                stack.push((eff.clone(), hint, feeds, dirs));
+                stack.push((eff.clone(), hint, feeds, dirs, unsure.clone()));
                 continue;
             }
             Piece::Pop | Piece::SubPop => {
-                if let Some((e, h, feeds, (pwd, oldpwd))) = stack.pop() {
-                    (eff, hint) = (e, h);
+                if let Some((e, h, feeds, (pwd, oldpwd), u)) = stack.pop() {
+                    (eff, hint, unsure) = (e, h, u);
                     moved(&mut env, pwd, oldpwd);
                     if let Some(p) = feeds {
                         prev = p;
@@ -834,11 +838,20 @@ fn walk_text(
                 }
                 continue;
             }
+            Piece::Sep(sep) => {
+                unsure.sep(sep);
+                continue;
+            }
             Piece::Seg(s, piped) => (s, piped),
         };
         let upstream = prev.replace(seg.clone()).filter(|_| piped);
         let showing = shown.next().unwrap_or(&seg).clone();
         let toks = words(&seg);
+        let elsewhere = unsure.places(eff.as_deref());
+        unsure.ran(toks.first().copied());
+        if matches!(toks.first(), Some(&"cd" | &"pushd" | &"popd")) {
+            unsure.cd(eff.clone());
+        }
         bind::read_where_it_stands(&seg, &mut env, home);
         if matches!(toks.first(), Some(&"cd" | &"pushd" | &"popd")) {
             // 451 T436: bash opens a `cd`'s redirects before it moves, where the shell stood and with its `$PWD` (measured
@@ -863,6 +876,7 @@ fn walk_text(
             continue;
         }
         let mut writes = writes_in(&seg, &programs, &env, home, eff.as_deref());
+        let own = writes.len();
         // the `-c` program's write is the segment's first, as `writes_in` finds it (451 T33)
         let mut program = c_program(&toks, &programs);
         // 451 T42: a Python program run from stdin is judged by T31's reader as a `-c` program is - a writer is a write where
@@ -900,6 +914,10 @@ fn walk_text(
         let program = program.map(|b| with_argv(&b, &toks, &env, home, eff.as_deref())); // a root from argv (467 T06)
         let placing = (first_redirect, program, eff.as_deref());
         place(&mut targets, writes, placing, &showing, hint, main);
+        unsure::mark(&mut targets, own, &elsewhere, |at| {
+            let found = writes_in(&seg, &programs, &env, home, Some(at));
+            found.into_iter().map(|(p, _, _)| p).collect()
+        });
     }
     for t in targets.iter_mut().filter(|t| unread && t.how == "read") {
         t.how = "shell";
@@ -946,6 +964,7 @@ fn place(
             head: command_head(&shown),
             redirect: k >= first_redirect,
             at: at.map(str::to_owned),
+            elsewhere: Vec::new(),
         });
     }
 }

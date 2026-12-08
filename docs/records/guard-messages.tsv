@@ -395,6 +395,7 @@ c916d77692a2f8db	BASELINE	1246	main-tree-hooks	refuse	unreviewed - stood before 
 c91b3477e0191643	BASELINE	276	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this make call sets Q twice, and make silently keeps only
 c91d8aba35f2a5b3	PASS	625	research-switch-hooks	refuse	aa34e3a9bf5da9b14		BLOCKED: make page-session - the research switch's record is MISSING, so whether
 ca123d50b02a6335	PASS	786	coordinator-hooks	refuse	ae6bfefc38dbad05c		BLOCKED: <path> - the coordinating session writes only a feature's tasks.md and
+ca87142ec61921e2	PASS	1031	builder-confine-hooks	refuse	aaaf69b7422a1d70b		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, the
 cb89d15665249389	PASS	388	pool-idle-hooks	block	message-check ae2df0072802c83d4		pool-idle: batch N-N is open on the lane, and no make lane-wait
 cbfeaa3ae6de4122	PASS	882	context-cap-hooks	refuse	ab7bffa0599f317c4		BLOCKED: this builder's context is N tokens, past the cap of N:
 cc4482b1603455fc	BASELINE	599	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this `source-reader` dispatch points the agent at files IN the repository.
@@ -459,6 +460,7 @@ e6dd99b13dc7ec31	BASELINE	524	check-bundle-hooks	refuse	unreviewed - stood befor
 e77d44e0d21b8458	PASS	244	check-bundle-hooks	refuse	message-check a2a03b47944cb58bb		BLOCKED: `quote-check` is already in q:N's round and that round has a
 e8344ec7dfd385ef	PASS	374	builder-pool-hooks	refuse	message-check a03efa643feb992b5		BLOCKED (builder-pool): don't make a worktree under the clones directory by hand.
 e8de0c1ac6270bcf	BASELINE	991	shell-check-hooks	refuse	unreviewed - shell-check's backtick refusal, a family of 2 keys: 7 shown a session, 6,944 characters, under 2 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		BLOCKED: a backtick span that bash will EXECUTE: `make done`. Inside double
+e9455c9a1cdc94e1	PASS	861	builder-confine-hooks	refuse	aaaf69b7422a1d70b		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, the
 e9e146ee00fcd54b	PASS	817	coordinator-hooks	refuse	af0ab861b579fe641		BLOCKED: <path> - the coordinating session writes only a feature's tasks.md and
 ea1dad7c47624b11	PASS	406	context-cap-hooks	refuse	a92ea34b3fbbcb36f		BLOCKED: a code builder does not dispatch impl-drift; the claims round is
 eb5c55f3156a1044	BASELINE	877	shell-check-hooks	refuse	unreviewed - shell-check's parse refusal, a family of 4 keys: 5 shown a session, 5,650 characters, under 4 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		BLOCKED: the command does not parse: bash: -c: line N: syntax error

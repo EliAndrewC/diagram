@@ -14,6 +14,17 @@ pub(super) enum Piece {
     /// A `$(...)` inside a word, walked before its word's command as a subshell, its segments feeding no pipe outside it (451 T79).
     SubPush,
     SubPop,
+    /// A list's separator after a segment (477 T232): `&&`, `||`, or one ending an and-or list (`;`, a lone `&`, a line's end),
+    /// whereby the walk tells a line run after a `cd` that may have failed.
+    Sep(Sep),
+}
+
+/// The separators [`Piece::Sep`] tells apart.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Sep {
+    And,
+    Or,
+    List,
 }
 
 /// Whether a substitution's text is `pwd`: where the shell stands (451 T79).
@@ -167,6 +178,7 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
             i = open + 2;
         } else if (ch == '&' && next == Some('&')) || (ch == '|' && next == Some('|')) {
             flush(&mut buf, &mut out, &mut pending, piped);
+            out.push(Piece::Sep(if ch == '&' { Sep::And } else { Sep::Or }));
             piped = false;
             i += 2;
         } else if ch == '$' && next == Some('(') {
@@ -189,6 +201,9 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
             // a pipe at a line's end still feeds the next line's segment
             if !(ch == '\n' && buf.trim().is_empty()) {
                 flush(&mut buf, &mut out, &mut pending, piped);
+                if ch != '|' {
+                    out.push(Piece::Sep(Sep::List));
+                }
                 piped = ch == '|';
             }
             i += 1;

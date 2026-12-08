@@ -40,6 +40,12 @@ expect_block a1 Write "$(w "$C/rust/x.rs")" "write $T/rust/x.rs"
 expect_block a1 Bash "$(b 'echo x > notes.txt')" "cd $T && <command>"
 expect_block a1 Write "$(w "$C/.git/builder-pool.json")" 'builder-confine'
 expect_block a1 Bash "$(b 'echo x > notes.txt  # BUILDER_CONFINE_OK')" 'with no reason'
+# 477 T232: a git write standing in the clone, and one on a line after a cd that may fail (477 T226's builder, 2026-12-08)
+expect_block a1 Bash "$(b 'git add -A && git commit -qm c')" 'git -C <dir>'
+expect_block a1 Bash "$(b "cd $W/none && git init -q r && cd r
+git add -A")" 'cd <dir> || exit 1'
+expect_allow a1 Bash "$(b "cd $T || exit 1
+git add -A && git -C $T commit -qm c")"
 # --- allowed: its tree, /dev/null, its handoff and report, the escape, the main session, an agent with no marker
 expect_allow a1 Write "$(w "$T/rust/x.rs")"
 expect_allow a1 Bash "$(b "cd $T && echo x > notes.txt 2>/dev/null")"

@@ -461,3 +461,43 @@ fn a_write_outside_its_tree_is_refused_before_the_background_rule() {
     let said = background(&w, "a1", "make crate-checks CRATE=rust/guard > notes.txt");
     assert!(refusal(&said).is_some(), "{said:?}");
 }
+
+/// 477 T232 (477 T226's builder, 2026-12-08 20:58:52Z): its `cd <scratch>/477-t226-exp && ... git init r && cd r` failed (no such
+/// directory), so the next lines' `> t.md`, `git add -A` and `git commit` ran in its reset shell, the session's clone, and made three
+/// commits there. A git write is judged where it runs, and a line after a `cd` that may fail where the shell stood before it too.
+#[test]
+fn a_git_write_after_a_cd_that_may_fail_is_judged_in_the_clone_too() {
+    let w = world("cd-fails", &["T06"], "");
+    let exp = w.base.join("scratch/477-t226-exp");
+    let cmd = format!(
+        "cd {} && rm -rf r && git init -q r && cd r\nmk(){{ printf x > t.md; git add -A; git commit -qm c; }}\nd=$(mk)",
+        exp.display()
+    );
+    let text = refusal(&w.bash(&cmd)).map(str::to_owned).expect("refused");
+    let stray = w.clone.join("t.md").display().to_string();
+    assert!(text.contains(&stray), "{text}");
+    assert!(text.contains("|| exit 1"), "{text}");
+    // a git write standing in the clone, no cd at all
+    assert!(refusal(&w.bash("git add -A && git commit -qm c")).is_some());
+    assert!(refusal(&w.bash(&format!("git -C {} reset --hard", w.clone.display()))).is_some());
+}
+
+#[test]
+fn a_git_write_in_its_tree_or_scratch_and_a_cd_that_cannot_go_on_failed_pass() {
+    let w = world("cd-sure", &["T06"], "");
+    let (tree, exp) = (w.tree.display(), w.base.join("scratch/exp"));
+    let exp = exp.display();
+    for cmd in [
+        format!("cd {tree} && git add -A && git commit -qm c"),
+        format!("git -C {tree} add -A"),
+        format!("mkdir -p {exp} && cd {exp} || exit 1\ngit init -q r && cd r\nprintf x > t.md; git add -A"),
+        format!("cd {tree} || exit 1\ngit add -A"),
+        format!("(cd {exp} && git init -q r)\ngit -C {tree} status"),
+    ] {
+        assert!(w.bash(&cmd).is_empty(), "{cmd}");
+    }
+    // a cd that may fail with a write after it in the same and-list only: the list stops with it
+    assert!(w
+        .bash(&format!("cd {exp} && git init -q r && cd r && git add -A"))
+        .is_empty());
+}

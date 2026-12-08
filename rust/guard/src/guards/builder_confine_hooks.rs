@@ -21,6 +21,10 @@
 //! a make recipe makes and no word of the command names, so they pass unseen. The refusal names the tree and, where the file lies in
 //! another tree (the session's clone, another pool tree), the same path in the builder's own.
 //!
+//! A GIT WRITE WHERE GIT RUNS, AND A LINE AFTER A `cd` THAT MAY FAIL (477 T232, `stray.rs`): a git write (`add`, `commit`, `reset`,
+//! `init` and the rest the walk reads) is judged at the place it changes, and every write after a `cd` whose failure the command
+//! does not stop (`|| exit 1`) also where the shell stood before it - its reset place, the session's clone.
+//!
 //! The escapes, each recorded (`make guard-log GUARD=builder-confine`): `BUILDER_CONFINE_OK="<reason>"` in a Bash command; and for
 //! the Edit and Write tools, which carry no command, a line of the BRIEF opening `BUILDER_CONFINE_OK: <reason>` - the dispatching
 //! session's grant, since only it can say a builder's job lies outside its tree.
@@ -56,6 +60,7 @@ pub const GUARD: Guard = Guard {
 
 mod background;
 mod plan;
+mod stray;
 
 /// The escape's token, in a Bash command or opening a line of the brief.
 pub(crate) const TOKEN: &str = "BUILDER_CONFINE_OK";
@@ -162,8 +167,9 @@ impl Builder {
         )
     }
 
-    /// The refusal of the writes `outside`.
-    fn refusal(&self, outside: &[String], shell: bool) -> String {
+    /// The refusal of the writes `outside`, `shell` whether a Bash command made them and `strayed` whether a git write's place or a
+    /// line after a `cd` that may fail is among them (477 T232).
+    fn refusal(&self, outside: &[String], (shell, strayed): (bool, bool)) -> String {
         let who = format!("{} {}", self.feature, self.task);
         let mut text = match &self.tree {
             Some(t) => format!(
@@ -188,6 +194,9 @@ impl Builder {
                 "A builder's shell is reset to the session's clone each call: run `cd {} && <command>` in the same command.",
                 t.display()
             );
+        }
+        if shell && strayed {
+            text.push_str("A git write lands where git runs, and a line after a `cd` that may fail runs where the shell stood: give git `git -C <dir>`, and make a `cd` sure as `mkdir -p <dir> && cd <dir> || exit 1`.\n");
         }
         let _ = write!(
             text,
@@ -274,11 +283,19 @@ fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec
             session,
         );
     };
-    let paths: Vec<String> = if shell {
-        written(cmd, field(&event.input, "cwd"), home)
+    let (mut paths, strays) = if shell {
+        let cwd = field(&event.input, "cwd");
+        (written(cmd, cwd, home), stray::stray(cmd, cwd, home))
     } else {
-        vec![file.to_owned()]
+        (vec![file.to_owned()], Vec::new())
     };
+    // 477 T232: a git write's place, and where a write lands had a `cd` before it failed
+    let strayed = strays.iter().any(|p| !b.may(p, open));
+    for p in strays {
+        if !paths.contains(&p) {
+            paths.push(p);
+        }
+    }
     let outside: Vec<String> = paths.into_iter().filter(|p| !b.may(p, open)).collect();
     if outside.is_empty() {
         return Vec::new();
@@ -305,7 +322,7 @@ fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec
         return Vec::new();
     }
     record("blocked", &outside.join(" "), "outside-tree");
-    vec![Answer::Refuse(b.refusal(&outside, shell))]
+    vec![Answer::Refuse(b.refusal(&outside, (shell, strayed)))]
 }
 
 /// The refusal of a builder's call that reads the plan files `read` (472 T23); None sends it on to the write check, so a read
