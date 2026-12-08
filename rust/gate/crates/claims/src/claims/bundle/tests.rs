@@ -187,3 +187,50 @@ fn a_cannot_tell_verdict_s_backticked_names_are_chased() {
     );
     assert_eq!(got.code, 0, "{}", got.stderr);
 }
+
+/// A split procedure document's changed lines are the whole document's, the one file its units show (484 T44): a part's line moved
+/// past the head's opening and the parts before it, the head's parts list and a part's header dropped.
+#[test]
+fn a_split_document_s_changed_lines_are_marked_in_the_whole() {
+    const DOC: &str = "docs/guidance/maps/buildings.md";
+    let header = |n: usize| {
+        format!("# Buildings - part {n} of 2\n\nPart {n} of [buildings.md](../buildings.md), which lists every part.\n\n")
+    };
+    let root = crate::claims::tests::fixture_with("claims-bundle-split", &|r| {
+        put(r, DOC, "# Buildings\n\nOpening.\n\n## Parts\n\nSplit.\n\n- [part-1.md](buildings/part-1.md): Scale\n- [part-2.md](buildings/part-2.md): Vocabulary\n");
+        put(
+            r,
+            "docs/guidance/maps/buildings/part-1.md",
+            &format!("{}## Scale\n\nSmall.\n", header(1)),
+        );
+        put(
+            r,
+            "docs/guidance/maps/buildings/part-2.md",
+            &format!("{}## Vocabulary\n\nWalls.\n", header(2)),
+        );
+    });
+    let edit = |p: &str, from: &str, to: &str| {
+        let t = std::fs::read_to_string(root.join(p)).unwrap();
+        std::fs::write(root.join(p), t.replacen(from, to, 1)).unwrap();
+    };
+    edit(DOC, "Opening.", "Opened.");
+    edit(DOC, "): Scale", "): Scale, renamed");
+    edit(
+        "docs/guidance/maps/buildings/part-1.md",
+        "part 1 of 2",
+        "part one of 2",
+    );
+    edit(
+        "docs/guidance/maps/buildings/part-2.md",
+        "Walls.",
+        "Walls, higher.",
+    );
+    let got = changed_lines(&root, "origin/main");
+    // the whole: the opening's 4 lines, then part 1's 3 (5-7), then part 2's (8-10)
+    let whole = crate::claims::units::procedure_text(&root, DOC)
+        .unwrap()
+        .unwrap();
+    assert_eq!(whole.split('\n').nth(9), Some("Walls, higher."));
+    assert_eq!(got[DOC], HashSet::from([3, 10]));
+    assert_eq!(got.len(), 1, "{got:?}");
+}

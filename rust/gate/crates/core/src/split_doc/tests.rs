@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use super::{head_of, part_path, split, stitch, whole, BAR};
+use super::{head_of, line_spans, part_path, split, stitch, whole, BAR};
 
 /// A document over the bar: an opening, a small section, a section over the budget with level-3 headings, one of them cut at its blank
 /// lines (one blank inside a fence, one inside a comment, neither cut), links of every kind.
@@ -112,4 +112,28 @@ fn a_part_path_and_its_head() {
     ] {
         assert_eq!(head_of(p), None, "{p}");
     }
+}
+
+/// Each file's kept lines are the whole's lines its spans name, its others (the parts list, a part's header) none of them (484 T44).
+#[test]
+fn each_file_s_lines_fall_where_the_whole_holds_them() {
+    let text = document();
+    let files = split(&text, "docs/m/buildings.md", "484 T36");
+    let parts: Vec<String> = files[1..].iter().map(|p| p.1.clone()).collect();
+    let whole: Vec<&str> = text.split_inclusive('\n').collect();
+    let spans = line_spans(&files[0].1, &parts);
+    assert_eq!(spans.len(), files.len());
+    assert_eq!(spans[1].0, 5);
+    let mut next = 1;
+    for ((_, t), &(first, count, at)) in files.iter().zip(&spans) {
+        assert_eq!(at, next);
+        next += count;
+        let own: Vec<&str> = t.split_inclusive('\n').collect();
+        for k in 0..count {
+            assert_eq!(own[first - 1 + k].replace("](../", "]("), whole[at - 1 + k]);
+        }
+    }
+    assert_eq!(next - 1, whole.len());
+    // an unsplit document's lines are all its own
+    assert_eq!(line_spans("a\nb\n", &[]), vec![(1, 2, 1)]);
 }

@@ -72,7 +72,37 @@ pub fn changed_lines(root: &Path, base: &str) -> HashMap<String, HashSet<usize>>
                 .extend(start..start + n);
         }
     }
+    whole_lines(root, &mut out);
     out
+}
+
+/// `out`'s lines of a split procedure document's head and parts as the whole document's, the one file its units show (484 T44): a
+/// part's line moved past the head's opening and the parts before it, a line the whole leaves out (the head's parts list, a part's
+/// header) dropped. An unsplit document's lines stand.
+fn whole_lines(root: &Path, out: &mut HashMap<String, HashSet<usize>>) {
+    use l7r_gate_core::split_doc::{line_spans, part_path};
+    let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
+    for (doc, _) in super::units::PROCEDURES {
+        let parts: Vec<String> = (1..).map_while(|n| read(&part_path(doc, n))).collect();
+        if parts.is_empty() {
+            continue;
+        }
+        let head = read(doc).unwrap_or_default();
+        let files =
+            std::iter::once(doc.to_owned()).chain((1..=parts.len()).map(|n| part_path(doc, n)));
+        let mut whole = HashSet::new();
+        for (file, (first, count, at)) in files.zip(line_spans(&head, &parts)) {
+            let own = out.remove(&file).unwrap_or_default();
+            whole.extend(
+                own.into_iter()
+                    .filter(|k| (first..first + count).contains(k))
+                    .map(|k| k - first + at),
+            );
+        }
+        if !whole.is_empty() {
+            out.insert(doc.to_owned(), whole);
+        }
+    }
 }
 
 /// `src` (starting at line `first`) with each line the delta changed marked `+ `, the rest indented to match - or as it is when none is.

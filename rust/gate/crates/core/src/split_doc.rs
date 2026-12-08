@@ -67,18 +67,47 @@ pub fn stitch(head: String, parts: &[String]) -> String {
     if parts.is_empty() {
         return head;
     }
-    let at = if head.starts_with(PARTS) {
+    let mut out = head[..opening(&head)].to_owned();
+    for p in parts {
+        out.push_str(&UP.replace_all(body(p), "]($1)"));
+    }
+    out
+}
+
+/// Where each file's lines fall in the whole [`stitch`] gives, the head's first, then each part's: `(first, count, at)`, its lines
+/// `first..first + count` (1-based) the whole's lines `at..at + count`. Its other lines (the head's `## Parts` list, a part's
+/// four-line header) the whole leaves out (484 T44: a diff's lines found in the whole the claims tools show).
+#[must_use]
+pub fn line_spans(head: &str, parts: &[String]) -> Vec<(usize, usize, usize)> {
+    let count = |t: &str| t.split_inclusive('\n').count();
+    let kept = if parts.is_empty() {
+        head
+    } else {
+        &head[..opening(head)]
+    };
+    let mut out = vec![(1, count(kept), 1)];
+    let mut at = 1 + count(kept);
+    for p in parts {
+        let n = count(body(p));
+        out.push((5, n, at));
+        at += n;
+    }
+    out
+}
+
+/// The length of a split head's opening, the text before its `## Parts`.
+fn opening(head: &str) -> usize {
+    if head.starts_with(PARTS) {
         0
     } else {
         head.find(&format!("\n{PARTS}"))
             .map_or(head.len(), |i| i + 1)
-    };
-    let mut out = head[..at].to_owned();
-    for p in parts {
-        let body = p.splitn(5, '\n').nth(4).unwrap_or_default();
-        out.push_str(&UP.replace_all(body, "]($1)"));
     }
-    out
+}
+
+/// A part's text past its four-line header.
+fn body(part: &str) -> &str {
+    part.splitn(5, '\n').nth(4).unwrap_or_default()
 }
 
 fn relative(target: &str) -> bool {
