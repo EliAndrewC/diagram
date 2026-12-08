@@ -217,15 +217,39 @@ fn kinds(pool: &[Value]) -> Vec<Option<String>> {
 /// Every hand-in of the pool's log, in its order, one a commit (the first line of a commit kept).
 #[must_use]
 pub fn hand_ins(pool: &[Value]) -> Vec<HandIn> {
+    done_lines(pool, false)
+}
+
+// GUARD_EDIT_OK: feature 477 T161 - a fix-up's done line read for its message's Built here: lines
+/// [`hand_ins`] and, in the log's order among them, each REPAIR'S `done` line that is no hand-in (477 T161): a batch's fix-up or
+/// an integrate repair (`repair_of` named, no `handed_in`, the task crate's `builder_done/answered.rs`), as a hand-in owning no
+/// task (`tasks` empty) - its done line's tasks are the batch's, handed in already. The owed tick reads it for its message's
+/// `Built here:` lines alone (`builder_queue::policy::on_main`). WHY: lane-283's fix-up r342 (beed8e9b3e) was no hand-in to
+/// [`hand_ins`], so a task built inside a fix-up was never read built.
+#[must_use]
+pub fn hand_ins_and_fix_ups(pool: &[Value]) -> Vec<HandIn> {
+    done_lines(pool, true)
+}
+
+/// The `done` lines with a commit, one a commit: each hand-in's, and where `fix_ups` each repair's that is none, owning no task.
+fn done_lines(pool: &[Value], fix_ups: bool) -> Vec<HandIn> {
     let mut seen = BTreeSet::new();
     pool.iter()
         .zip(kinds(pool))
-        .filter(|(l, _)| l["event"] == "done" && l["handed_in"] == true)
+        .filter(|(l, _)| l["event"] == "done")
         .filter_map(|(l, kind)| {
+            let handed_in = l["handed_in"] == true;
+            if !handed_in && !(fix_ups && l["repair_of"].is_string()) {
+                return None;
+            }
             let (feature, tasks) = l["detail"].as_str()?.split_once(' ')?;
             Some(HandIn {
                 feature: feature.to_owned(),
-                tasks: tasks.split(',').map(str::to_owned).collect(),
+                tasks: if handed_in {
+                    tasks.split(',').map(str::to_owned).collect()
+                } else {
+                    Vec::new()
+                },
                 commit: l["commit"].as_str()?.to_owned(),
                 at: l["utc"].as_str().unwrap_or_default().to_owned(),
                 repair_of: l["repair_of"].as_str().map(str::to_owned),

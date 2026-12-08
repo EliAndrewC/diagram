@@ -21,6 +21,8 @@
 use std::path::Path;
 
 use super::facts::git_ok;
+// GUARD_EDIT_OK: feature 477 T161 - the one task-id reading, shared with the queue's
+use super::is_task;
 
 /// `staging`'s branch.
 pub const STAGING: &str = "refs/heads/staging";
@@ -141,16 +143,6 @@ fn named_tasks(key: &str, own: &str, line: &str) -> Vec<(String, String)> {
         }
     }
     named
-}
-
-/// `T<n>`, a letter after it allowed (`T12a`).
-fn is_task(w: &str) -> bool {
-    w.strip_prefix('T').is_some_and(|n| {
-        let digits = n.trim_end_matches(|c: char| c.is_ascii_lowercase());
-        !digits.is_empty()
-            && n.len() - digits.len() <= 1
-            && digits.bytes().all(|b| b.is_ascii_digit())
-    })
 }
 
 /// The tasks a done commit's subject is for, by the hand-in's form `<feature> T<n>[, T<m>, <feature> T<k>]: <what>`; none where

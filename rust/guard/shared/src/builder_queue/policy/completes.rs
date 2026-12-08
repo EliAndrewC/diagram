@@ -10,12 +10,14 @@ pub const COMPLETES: &str = "Completes:";
 /// The line naming what it leaves open, and the task its rest was filed as (`Leaves open: T148 -> T206`).
 pub const LEAVES: &str = "Leaves open:";
 
-/// The task ids (`T<n>`, a `<feature>:` prefix dropped) of `text`, in order.
+// GUARD_EDIT_OK: feature 477 T161 - a late note's lettered box (T07a) is read as a task here too
+/// The task ids (`T<n>` or a late note's `T<n><letter>`, [`crate::builder_queue::is_task`]; a `<feature>:` prefix dropped) of
+/// `text`, in order.
 #[must_use]
 pub fn ids(text: &str) -> Vec<String> {
     text.split(|c: char| !(c.is_ascii_alphanumeric() || c == ':'))
         .map(|w| w.rsplit(':').next().unwrap_or(w))
-        .filter(|w| w.len() > 1 && w.starts_with('T') && w[1..].chars().all(|c| c.is_ascii_digit()))
+        .filter(|w| crate::builder_queue::is_task(w))
         .map(str::to_owned)
         .collect()
 }

@@ -148,9 +148,19 @@ pub struct Entry {
     pub ordinal: usize,
 }
 
-fn is_task(word: &str) -> bool {
-    word.strip_prefix('T')
-        .is_some_and(|d| !d.is_empty() && d.chars().all(|c| c.is_ascii_digit()))
+// GUARD_EDIT_OK: feature 477 T161 - a late note's lettered box is a task id to every reader
+/// A TASK ID: `T` and digits, one lowercase letter after them allowed - a late note's own box (`T07a`, the task crate's
+/// `tick/late.rs`). The one reading of an id: the queue's entries and boxes, `Built here:` and `Completes:` lines, and `ALSO=`. WHY
+/// (477 T161): each read `T` and digits alone, so 481 T07a was never ranked, `ALSO=T07a` was refused and a `Built here: T07a` line
+/// named nothing.
+#[must_use]
+pub fn is_task(word: &str) -> bool {
+    word.strip_prefix('T').is_some_and(|n| {
+        let digits = n
+            .strip_suffix(|c: char| c.is_ascii_lowercase())
+            .unwrap_or(n);
+        !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
+    })
 }
 
 /// A field's comma-separated list, `-` and nothing both none, a path's trailing slash dropped.

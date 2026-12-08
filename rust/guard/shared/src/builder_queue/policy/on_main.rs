@@ -9,6 +9,7 @@
 //!    `Built here: T23` (451 T307's form, the one the tools define and the tick reads; 464 T24's commit). Only that form: prose
 //!    names nothing built - neither a mention (`T39/T40 placed after T38`) nor a `closes 464 T38` or `(and T32's fix)` (468 T121:
 //!    468 T112's hand-in c8542339d0 quoted "the fix-up's 'closes 472 T36's warning'" and the queue listed 472 T36 built inside it).
+//!    A batch fix-up's `done` line, no hand-in, is read for these lines alone (477 T161, [`crate::lane_log::hand_ins_and_fix_ups`]).
 //!
 //! It is OWED ITS TICK where that commit is an ancestor of [`MAIN`], the lane's log has not ejected it
 //! ([`crate::lane_log::ejected`]: an eject by revert leaves it in main's ancestry, reverted - 462 T570, review f25 of lane-21), and
@@ -112,14 +113,14 @@ impl Owed {
     }
 }
 
-/// A task id at the head of `word` (`T32's`, `T38)`, `T23,`): `T` and digits, then the word's end or a mark that is no letter or digit.
+// GUARD_EDIT_OK: feature 477 T161 - a late note's lettered box (T07a) named on a Built here: line is read
+/// A task id at the head of `word` (`T32's`, `T38)`, `T23,`, a late note's `T07a`): its alphanumeric head a task id
+/// ([`crate::builder_queue::is_task`]), then the word's end or a mark that is no letter or digit.
 fn task_at(word: &str) -> Option<String> {
-    let digits = word.strip_prefix('T')?;
-    let n = digits
-        .find(|c: char| !c.is_ascii_digit())
-        .unwrap_or(digits.len());
-    let after = digits[n..].chars().next();
-    (n > 0 && !after.is_some_and(char::is_alphanumeric)).then(|| format!("T{}", &digits[..n]))
+    let head = word
+        .find(|c: char| !c.is_alphanumeric())
+        .map_or(word, |n| &word[..n]);
+    crate::builder_queue::is_task(head).then(|| head.to_owned())
 }
 
 /// THE TASKS A HAND-IN'S MESSAGE NAMES AS BUILT INSIDE IT (the module's form 2), as `(key, task, form)`, `key` the hand-in's own
@@ -158,7 +159,11 @@ pub fn owed(
             last.insert(p.clone(), (h.commit.clone(), None));
         }
         let text = messages.get(&h.commit).map_or("", String::as_str);
-        let by = format!("{} {}", h.feature, h.tasks.join(","));
+        // GUARD_EDIT_OK: feature 477 T161 - a fix-up owns no task (`lane_log::hand_ins_and_fix_ups`): named by its repair
+        let by = match &h.repair_of {
+            Some(r) if h.tasks.is_empty() => format!("{} fix-up {r}", h.feature),
+            _ => format!("{} {}", h.feature, h.tasks.join(",")),
+        };
         for (k, t, form) in inside(&h.feature, text) {
             if !owned.contains(&(k.clone(), t.clone())) {
                 last.insert((k, t), (h.commit.clone(), Some((by.clone(), form))));
@@ -224,7 +229,8 @@ pub(super) fn read_from(
     lane: &[serde_json::Value],
     open_of: &dyn Fn(&str) -> Vec<String>,
 ) -> Vec<Owed> {
-    let all = crate::lane_log::hand_ins(pool);
+    // GUARD_EDIT_OK: feature 477 T161 - a fix-up's message read for its Built here: lines
+    let all = crate::lane_log::hand_ins_and_fix_ups(pool);
     let keys: BTreeSet<&str> = all.iter().map(|h| h.feature.as_str()).collect();
     let open: BTreeMap<String, Vec<String>> = keys
         .into_iter()

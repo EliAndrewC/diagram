@@ -21,7 +21,7 @@ pub const BUILT: &str = "built in full by this hand-in (make builder-done ALSO=)
 /// not already name so, put after the subject and before the body (the Decisions list stays the body's own).
 ///
 /// # Errors
-/// A word of `also` that is no task id (`T` and digits).
+/// A word of `also` that is no task id (`T` and digits, a late note's one lowercase letter after them allowed).
 pub fn into_msg(msg: &str, also: &str) -> Result<String, String> {
     let named: Vec<String> = on_main::inside("", msg)
         .into_iter()
@@ -29,8 +29,8 @@ pub fn into_msg(msg: &str, also: &str) -> Result<String, String> {
         .collect();
     let mut lines = Vec::new();
     for word in crate::builder_tree::task_list(also) {
-        let digits = word.strip_prefix('T').unwrap_or_default();
-        if digits.is_empty() || !digits.chars().all(|c| c.is_ascii_digit()) {
+        // 477 T161: a late note's lettered box (`T07a`) is a task id too, read by the queue's one reading
+        if !l7r_shared::builder_queue::is_task(&word) {
             return Err(format!("builder-done: refused - ALSO names {word:?}, no task id: ALSO=\"T<n> [T<n> ...]\", each a task this hand-in built in full\n"));
         }
         let line = format!("Built here: {word} - {BUILT}");

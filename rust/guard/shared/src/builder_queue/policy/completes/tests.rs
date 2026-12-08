@@ -24,11 +24,13 @@ fn a_hand_in_ticks_what_its_message_completes_and_leaves_none_open() {
     assert_eq!(ticked(&both, "s\n\nCompletes: T202"), tasks(&["T202"]));
 }
 
-/// The ids of a line: `T` and digits, a feature's prefix dropped; `To`, `T2a` and a bare `T` are no id.
+// GUARD_EDIT_OK: feature 477 T161 - a late note's lettered box (T2a) is an id now
+/// The ids of a line: `T` and digits, a late note's one letter after them allowed (477 T161), a feature's prefix dropped; `To`,
+/// `T2ab` and a bare `T` are no id.
 #[test]
 fn the_ids_of_a_line_are_its_task_words() {
     assert_eq!(
-        ids(" T148 (ARISEN) -> 461:T206, To T2a T"),
-        tasks(&["T148", "T206"])
+        ids(" T148 (ARISEN) -> 461:T206, To T2a T2ab T"),
+        tasks(&["T148", "T206", "T2a"])
     );
 }

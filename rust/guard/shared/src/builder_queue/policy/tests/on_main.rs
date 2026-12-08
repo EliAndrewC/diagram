@@ -467,3 +467,71 @@ fn a_measurement_s_left_open_task_on_main_is_not_owed_its_tick() {
         .collect();
     assert_eq!(named, ["T92 m1", "T30 f1", "T31 f1"]);
 }
+
+/// 477 T161: a late note's box `T<n><letter>` (`tick/late.rs`, 481 T07a) is a task to each reader of an id - the queue's (its open
+/// boxes, so `make builder-next` ranks it), a `Built here:` line's and a `Completes:` line's. Two letters, or a capital, are none.
+#[test]
+fn a_late_note_s_lettered_box_is_a_task_to_the_queue_built_here_and_completes() {
+    use crate::builder_queue::is_task;
+    assert!(is_task("T07a") && is_task("T7"));
+    assert!(!is_task("T07ab") && !is_task("T07A") && !is_task("Ta") && !is_task("T"));
+    let t = |m: &str| -> Vec<String> {
+        super::super::on_main::inside("481", m)
+            .into_iter()
+            .map(|(k, t, f)| format!("{k} {t} [{f}]"))
+            .collect()
+    };
+    assert_eq!(
+        t("Built here: T07a - the late note's box\n"),
+        ["481 T07a [Built here: T07a]"]
+    );
+    assert_eq!(
+        t("Built here: T07a's and T8, - two\n"),
+        ["481 T07a [Built here: T07a]", "481 T8 [Built here: T8]"]
+    );
+    assert!(t("Built here: T07ab - none\n").is_empty());
+    assert_eq!(
+        super::super::completes::ids("Completes: T07a, 481:T07b, T07ab"),
+        ["T07a", "T07b"]
+    );
+}
+
+/// 477 T161: a batch fix-up's `done` line (`repair_of`, no `handed_in`: lane-283's r342, beed8e9b3e) is no hand-in, but its
+/// message's `Built here:` lines are read as any hand-in's - the task it built is owed its tick on main, named by its repair. The
+/// fix-up's own tasks stay their own hand-ins'.
+#[test]
+fn a_fix_up_s_built_here_line_is_read_though_its_done_line_is_no_hand_in() {
+    let (_dir, clone) = world("fix-up-built", &format!("477 all{WORDS}\n"));
+    let own = commit(&clone, "477 T121: the task\n");
+    let fix = commit(
+        &clone,
+        "fix-up of lane-283\n\nBuilt here: T22 - the wording\n",
+    );
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let fix_up = format!("{{\"utc\": \"u2\", \"event\": \"done\", \"tree\": \"/t\", \"detail\": \"477 477:T121\", \"commit\": \"{fix}\", \"repair_of\": \"r342\"}}\n");
+    put(
+        &clone.join(".git/builder-pool.log"),
+        &format!("{}{fix_up}", done("477 T121", &own)),
+    );
+    let open_of = |k: &str| -> Vec<String> {
+        if k == "477" {
+            vec!["T121".to_owned(), "T22".to_owned()]
+        } else {
+            Vec::new()
+        }
+    };
+    let owed = crate::builder_queue::policy::on_main::read(&clone, &clone.join(".git"), &open_of);
+    let got: Vec<(String, String)> = owed.iter().map(|o| (o.name(), o.commit.clone())).collect();
+    assert_eq!(
+        got,
+        [
+            ("477 T121".to_owned(), own),
+            ("477 T22".to_owned(), fix.clone())
+        ]
+    );
+    let short = &fix[..10];
+    assert_eq!(
+        owed[1].why(),
+        format!("built inside 477 fix-up r342's hand-in {short} (Built here: T22), on origin/main")
+    );
+}
