@@ -509,3 +509,9 @@
       verify: DONE. snapshot-box open-task check and capped revert stop list (f90e39e56b + repair r380 4fcbdf5c22 citing STOPS_NAMED); promoted onto develop - ticked at develop under the GM's 2026-12-08 ruling (TASK_TICK_BRANCH)
 - [x] T191 rust/gate/crates/land/src/land/eject_revert.rs:622: 477 T187's setting STOPS_NAMED (2) cites no process decision - check-process-idents fails make quick on develop 162c79920a; tag it PROCESS: <IDENT> (the ident behind the repair entry's stop list, ask:r376-t24-unrevertable) or GUESS Withdrawn 2026-12-08: duplicate of repair r380: the lane ejected T187 for the same uncited STOPS_NAMED
       research: rendering
+- [x] T194 lane-328 ejected 484 T28 (ea8e6bfc28, repair r381) beside 477 T187 (r380) for one red - check-process-idents at rust/gate/crates/land/src/land/eject_revert.rs:622, a line only T187 wrote; T28 only moved docs/process/process-idents.md, which the check's message names - the eject's attribution should follow the failing line's file, not the paths a message cites
+      research: rendering
+      verify: DONE. reached develop 3a958f41e9 by the correctness tier's promotion (check-1916), its checks green - ticked there (477 T198, the GM 2026-12-08)
+- [x] T204 after 477 T198 no tick settles a pending arbiter fix: reviews/closing/landing.rs settles a 'made, pending on <task>' fix only in the lane landing's tick commit, which T198 stopped; 477 T187 was hand-ticked at develop (c29fe..., the GM's 2026-12-08 ruling) but ask:r376-t24-unrevertable stays pending, so every 484 tick (T33 now) is refused - settle a pending fix where its task's box is ticked (promotion's tick and make tick), with a test
+      research: rendering
+      verify: DONE. reached develop 3a958f41e9 by the correctness tier's promotion (check-1916), its checks green - ticked there (477 T198, the GM 2026-12-08)
