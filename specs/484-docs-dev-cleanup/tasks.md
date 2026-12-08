@@ -27,5 +27,3 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T41 docs/guidance/maps/buildings.md line 406 (step 5, the exemplar) still names `review-ledger.md`; repoint to docs/records/review-ledger/ (left by T04: the block is claims-cited, docs/records/claims-section-words.jsonl block ce0d5ffc2669de49, so its edit owes a claims round)
       research: rendering
-- [ ] T42 since 484 T32's split of docs/process/process-decisions.md, coverage rows RN-110 to RN-116 (docs/process/coverage.jsonl) still name docs/process/process-decisions.md while their text sits in its parts - the reviews and checks readers cannot find it; repoint each row at the part holding its text (seen by 484 T34)
-      research: rendering
