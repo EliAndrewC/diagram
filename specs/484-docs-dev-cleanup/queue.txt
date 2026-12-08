@@ -15,3 +15,4 @@ T12 fix crates=- files=- waits=T11
 T13 fix crates=- files=- waits=T12
 T21 fix crates=- files=- waits=T19
 T24 fix crates=- files=- waits=T13
+T25 fix crates=- files=- waits=T13,T23
