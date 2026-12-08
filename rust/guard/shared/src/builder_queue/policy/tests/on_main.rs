@@ -180,7 +180,7 @@ fn an_ejected_hand_in_reverted_onto_origin_main_is_not_owed_its_tick() {
 
 /// 464 T80, the 2026-11-30 ~00:50Z case: under the staged tiers 461 T207 and 462 T582 (done refs carried, their hand-ins on staging
 /// and develop) ranked first in `make builder-next`. A task whose last hand-in is on `staging` or `develop` but not origin/main is
-/// passed over. 477 T203 (TASK_TICK_BRANCH, 477 T198: a box ticks when its work reaches develop): one on `develop`, its box open, is
+/// passed over. 477 T203 (`TASK_TICK_BRANCH`, 477 T198: a box ticks when its work reaches develop): one on `develop`, its box open, is
 /// owed its TICK - its promotion's tick was refused - whether or not `staging` (which holds `develop`) holds it too; one on `staging`
 /// alone is listed apart, owed its promotion.
 #[test]

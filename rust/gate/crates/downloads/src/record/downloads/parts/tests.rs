@@ -88,6 +88,8 @@ fn add_appends_to_the_last_part_and_starts_the_next_past_its_fill() {
     let one = format!("# T\n\n{}", entry("1", 15_000));
     put(&root, &format!("{DIR}/part-001.md"), &one);
     let c = ctx(&root, &scratch("parts-add-inbox"));
+    // the stand-in inbox answers every call with nothing done
+    assert_eq!((c.inbox)(&root, &[]).code, 0);
     assert_eq!(add::add(&c, &draft("Small")).unwrap(), ["2"]);
     assert!(got(&root, &format!("{DIR}/part-001.md")).contains("### 2. [diagram] Small"));
     // part 1 past its fill: the next entry opens part 2, and part 1 keeps its entries (the append ends its last with a blank line)
@@ -117,8 +119,7 @@ fn a_legacy_file_is_read_and_its_first_write_rolls_it_into_parts() {
     let names: Vec<String> = (1..=3).map(|n| format!("{DIR}/part-{n:03}.md")).collect();
     let joined: String = names.iter().map(|n| got(&root, n)).collect();
     assert!(
-        joined.starts_with(&text.trim_end_matches('\n'))
-            && joined.contains("### 41. [diagram] New")
+        joined.starts_with(text.trim_end_matches('\n')) && joined.contains("### 41. [diagram] New")
     );
     let sizes: Vec<usize> = names.iter().map(|n| got(&root, n).len()).collect();
     assert!(sizes.iter().all(|s| (1..=20_000).contains(s)));

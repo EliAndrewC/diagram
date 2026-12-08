@@ -118,7 +118,12 @@ fn a_closed_feature_s_split_moves_its_sections_and_cuts_its_review_and_report() 
     assert_eq!(whole["blocks"].as_object().unwrap().len() + 1, 4);
     assert_eq!(whole["tasks"].as_object().unwrap().len(), 3);
     assert_eq!(whole["block_reviews"].as_array().unwrap().len() + 1, 4);
-    assert!(read(&dir, "archive/INDEX.md").contains("| plan-review.json | `plan-review/001-"));
+    // the note's row a record (477 T214): its part count and bytes, then its first part
+    let note = read(&dir, "archive/INDEX.md");
+    let row = note
+        .lines()
+        .find(|l| l.starts_with("| plan-review.json | "));
+    assert!(row.is_some_and(|r| r.contains(" | `plan-review/001-")));
     // the report: an index naming its parts
     let index_md = read(&dir, "report.md");
     assert!(index_md.contains(archive::report::MARK) && index_md.contains("`report/02-rows-1.md`"));

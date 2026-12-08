@@ -230,3 +230,13 @@ fn only_a_line_that_can_open_an_item_is_asked_the_item_pattern() {
     // `pub fn a`, `const B`, `fnord();` (opens with `fn`), `impl A` and `fn m`: five, of twelve lines
     assert_eq!(super::ITEM_ASKED.with(std::cell::Cell::get), 5);
 }
+
+/// 484 T36: a document no procedure names is read as it stands, its parts never joined to it.
+#[test]
+fn a_document_no_procedure_names_is_read_as_it_stands() {
+    let root = l7r_shared::tempdir::TempDir::new("claims-units-plain-doc");
+    put(root.path(), "docs/other.md", "# Other\n\n## Parts\n");
+    put(root.path(), "docs/other/part-1.md", "a part\n");
+    let got = super::procedure_text(root.path(), "docs/other.md").unwrap();
+    assert_eq!(got.as_deref(), Some("# Other\n\n## Parts\n"));
+}

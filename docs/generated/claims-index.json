@@ -30314,6 +30314,18 @@
   "rests": [],
   "verdict": "IN-STEP"
  },
+ "rust/mode_a/src/programs.rs::TAG#the programs page's tables": {
+  "body": "3dd9049866f6332d",
+  "claim": "the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/guidance/maps/building-programs.md`",
+  "code": "dc7ae506bedc2b82",
+  "core": "dbca8fa60af0f177",
+  "date": "2026-12-08",
+  "note": "a task-tag string; it decides nothing physical and nothing about how anything is shown",
+  "pages": {},
+  "research": "",
+  "rests": [],
+  "verdict": "IN-STEP"
+ },
  "rust/mode_a/src/programs.rs::USAGE#the programs page's tables": {
   "body": "49bb95c2653e7a93",
   "claim": "the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/guidance/maps/building-programs.md`",
@@ -30436,13 +30448,14 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/programs.rs::run#the programs page's tables": {
-  "body": "d469d4446539e0ba",
+  "body": "f8d97b499da72769",
   "claim": "the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/guidance/maps/building-programs.md`",
-  "code": "ad58ad2273756ac6",
-  "core": "404db1a832baf187",
-  "date": "2026-11-17",
-  "note": "read, check, write I/O",
+  "code": "011ea12a63286d23",
+  "core": "e3bc05b18ae091b1",
+  "date": "2026-12-08",
+  "note": "plumbing only: it reads the page and its split parts, renders the tables, writes the page split at the size limit and removes parts it no longer needs; it makes no physical or drawing decision",
   "pages": {},
+  "reads": "97c1362ad245be57",
   "research": "",
   "rests": [],
   "verdict": "IN-STEP"
@@ -30466,6 +30479,18 @@
   "core": "f373829364222ad4",
   "date": "2026-11-17",
   "note": "formatting assertions on fixture numbers",
+  "pages": {},
+  "research": "",
+  "rests": [],
+  "verdict": "IN-STEP"
+ },
+ "rust/mode_a/src/programs/tests.rs::a_split_page_is_rendered_and_checked_whole#the programs tool's tests": {
+  "body": "78e6d83810f6e3ab",
+  "claim": "the programs tool's tests - NONE: fixtures and assertions, deciding nothing about a building",
+  "code": "ccde564c73cf5c67",
+  "core": "7df8fa6f0ab765db",
+  "date": "2026-12-08",
+  "note": "test setup and assertions on splitting the page into parts and checking it; the filler and part numbers are plumbing",
   "pages": {},
   "research": "",
   "rests": [],
@@ -30502,6 +30527,18 @@
   "core": "d0db11afe49e6f7b",
   "date": "2026-11-17",
   "note": "fixture bands are test data, not map figures",
+  "pages": {},
+  "research": "",
+  "rests": [],
+  "verdict": "IN-STEP"
+ },
+ "rust/mode_a/src/programs/tests.rs::laid_unread_and_unmade#the programs tool's tests": {
+  "body": "a956eb30fd88820a",
+  "claim": "the programs tool's tests - NONE: fixtures and assertions, deciding nothing about a building",
+  "code": "8304fd14f9016954",
+  "core": "7a7c5f6d88a48313",
+  "date": "2026-12-08",
+  "note": "test setup and assertions on error paths and file permissions; nothing physical",
   "pages": {},
   "research": "",
   "rests": [],

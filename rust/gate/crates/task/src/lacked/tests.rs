@@ -47,6 +47,10 @@ fn a_git_call_that_fails_is_said() {
     let err = diffs(&dir, &asked).unwrap_err();
     assert!(err.starts_with("git diff-tree --stdin failed: "), "{err}");
     assert!(lacked(&dir, "HEAD").unwrap_err().contains("rev-parse"));
+    // a git that cannot start: the failure said with the input file it was to read
+    let err = crate::with_git("/nowhere/git", || diffs(&dir, &asked)).unwrap_err();
+    let want = "git diff-tree --stdin (its input ";
+    assert!(err.starts_with(want), "{err}");
 }
 
 #[test]

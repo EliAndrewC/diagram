@@ -25,7 +25,7 @@
 //! [`DEVELOP`] (by ancestry, less the ejected, as for main) is passed over too ([`At`]). Each branch's walk is asked only of the
 //! hand-ins the branches before it lack, so a log all on main walks once.
 //!
-//! ON DEVELOP, OWED ITS TICK (477 T203; TASK_TICK_BRANCH, 477 T198): a box ticks when its work reaches `develop` - the correctness
+//! ON DEVELOP, OWED ITS TICK (477 T203; `TASK_TICK_BRANCH`, 477 T198): a box ticks when its work reaches `develop` - the correctness
 //! tier's promotion ticks it there, and a lane batch's landing on main ticks nothing. So a hand-in [`DEVELOP`] holds, its box open,
 //! is owed its TICK (the promotion's tick was refused, said by the lane's `promotion-tick` owed line), as one on [`MAIN`] is; only
 //! one on [`STAGING`] alone is owed its PROMOTION ([`Owed::promotion`]). `develop` is asked before `staging`, which holds it: asked
