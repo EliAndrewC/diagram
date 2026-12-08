@@ -10,9 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T06 The implementation check, the reply on #24 and the report (D6; FR-001, FR-003, FR-004, FR-008)
-      research: rendering
-      verify: `make impl-check F=454` reports nothing missing; the reply is on diagram#24
 - [ ] T12 the tier review of batch lane-284: finding f360 (edge, on 1db6bc82fd, 454 T10; carried, not fixed in place, 468 T165) - Item 2 of s7-write.md lists only the nine glossary files that C6's STILL OWED line and arbiter line 27 name. The task line asks S7 to settle "the new glossary wordings ... read by no check", and that set is bigger. `29900-bottomry.json` was written in a26a292928, the same C6 commit as Koxinga and the Cheng variants that item 2 does list. It makes an unchecked factual claim ("the money advanced to junk traders at Canton about 1850"). `29820-Ming-Zheng.json` was reworded by C5's hand fix af9aa22c05 and has not been read since, because record-format cannot open a term file. Fix: add both files to item 2's list, so they go to the handoff and to C7's record-format `EXTRA=`. Also have S7 build the list from `git log` of `l7r/diagram/interactive/assets/glossary/` over the 454 C5/C6 commits, not from the arbiter's examples alone.
       research: rendering
 - [ ] T13 research verbatim: quote-verbatim's live fetch (rust/gate/crates/research/src/verbatim/fetch.rs:542) still marks a Word .doc NOT-CHECKED 'the page would not decode in any charset tried' - decode it with catdoc as the archive now does (454 T11, b28b366fd1) or read the archived text.txt; and strip Word EQ field codes (furigana, e.g. EQ \o\ad(\s\up 7(ふたなり),二形)) from the extracted text to their base characters, so a quote spanning one matches verbatim (Yurihama 5294.doc, 0357 fn-3)
