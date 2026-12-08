@@ -44,3 +44,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T222 land crate's take_main/base/tests.rs two_ticks_numbering_their_archive_parts_alike_merge_with_the_later_sides_part_renumbered fails at line 251 on staging's a644898cec itself (3 of 3 runs, found by 477 T219): archive/INDEX.md lacks the row for tasks-done/005-T92-T92.md or still names 003-T92 after the archive merge renumbers the part; the index.json asserts above it pass
       research: rendering
+- [ ] T224 refiled (477 T220 was filed twice by a double merge, and both copies were then removed): the correctness tier's promotion ticks (477 T198) fail as a whole when staging does not merge cleanly with the tick commit - check-1933 promoted 7 hand-ins (477 T208, T210, T212, T214, T218, 484 T45, T47) and ticked none ('refs/heads/staging a644898cec does not merge with fed83baaca cleanly'), leaving 7 hand ticks to the session; make the tick on staging's tip or retry after the conflict
+      research: rendering
