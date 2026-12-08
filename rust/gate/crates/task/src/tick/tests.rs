@@ -5,7 +5,9 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::{checks, cli, cli_with, repo_root, spec_dir, tick, Checked, Section};
+use super::{
+    checks, cli, cli_with, pass_ask, refusal, repo_root, spec_dir, tick, Checked, Section,
+};
 use crate::tests::{ask, env_of, repo, root_of, REASON};
 
 fn words(a: &[&str]) -> Vec<String> {
@@ -949,3 +951,28 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
 mod fix_ticked;
 mod gm_box;
 mod late;
+
+/// The tick refusal of a task whose line another tasks.md holds (the tier review's f395 on lane-330, 477 T200): the land's snapshot
+/// box asks it of [`pass_ask`] with `tasks_text` set, the feature's own tasks.md lacking the task; a refusal that raises fails it.
+#[test]
+fn a_task_s_refusal_is_asked_of_the_text_given() {
+    let dir = repo("refusal-in-text");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    let env = env_of(&[
+        ("PLAN_REVIEW_OK", REASON),
+        ("L7R_GATE_TREE", &root.to_string_lossy()),
+    ]);
+    let text = std::fs::read_to_string(d.join("tasks.md")).unwrap();
+    put(&d, "tasks.md", "- [ ] T01 a\n");
+    let ask = |task| {
+        let landing = words(&[task]);
+        let mut a = pass_ask((&root, &d, task, "n"), &env, (&landing, &[]), Section::Owed);
+        a.tasks_text = Some(text.clone());
+        refusal::refusal(&a, false, false).map(|(why, _)| why)
+    };
+    assert!(ask("T03").unwrap().contains("research box unticked"));
+    assert_eq!(ask("T01").unwrap(), "");
+    std::fs::write(d.join("plan.md"), [0xff]).unwrap();
+    assert!(ask("T03").is_err());
+}

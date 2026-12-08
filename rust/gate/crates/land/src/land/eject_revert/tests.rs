@@ -772,3 +772,20 @@ fn a_revert_whose_entry_cannot_be_filed_is_refused_naming_the_repairs_file() {
     assert!(why.contains(write::REPAIRS), "{why}");
     assert!(w.log().is_empty());
 }
+
+/// A revert that cannot be made, its stop list written but its repairs' file unwritable: the entry's error is given back and no
+/// `eject` line is logged.
+#[test]
+fn a_revert_that_cannot_be_made_with_its_repairs_file_unwritable_gives_the_error_back() {
+    let w = World::new("eject-cannot-unfiled", &[]);
+    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    put(
+        &w.root,
+        ".git/l7r-lane/repairs.jsonl/x",
+        "a directory in the file's place\n",
+    );
+    let one = vec!["a (why)".to_owned()];
+    let why = super::cannot(&w.common(), NOW, &w.ejection(&c), (Vec::new(), one)).unwrap_err();
+    assert!(why.contains("repairs.jsonl"), "{why}");
+    assert!(!write::path(&w.common()).exists());
+}

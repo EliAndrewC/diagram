@@ -138,3 +138,24 @@ fn a_snapshot_task_with_a_research_box_unticked_is_refused() {
         "T7: tick: refused - T7 is a `research: physical` task with a research box unticked",
     );
 }
+
+/// RED FIRST (the tier review's f395 on lane-330): a task let through on the snapshot's box still answers its tick refusal, read
+/// against the snapshot's line - here an unticked research box under a `research: physical` line. Its tick here failed "no open
+/// task", so `tick::checks_of` left its refusal empty, and T7 landed past the box.
+#[test]
+fn a_snapshot_task_with_its_research_box_unticked_is_refused() {
+    let mut fx = fx("land-snapshot-box-boxes");
+    let snap = snapshot(
+        &fx,
+        "- [ ] T7 seven\n  research: physical\n  - [ ] the drawn width checked\n",
+    );
+    under_batch(&mut fx, Some(&snap));
+    let rc = fx
+        .land
+        .land(&fx.root.join("specs/449-x"), &tasks(&["T1", "T7"]), NOTE);
+    assert_eq!(rc, Ok(2), "{:?}", fx.said());
+    has(
+        &fx.said().1,
+        "T7: tick: refused - T7 is a `research: physical` task with a research box unticked",
+    );
+}
