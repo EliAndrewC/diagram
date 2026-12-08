@@ -45,3 +45,19 @@ fn a_late_note_s_lettered_box_is_a_task_also_names() {
     );
     assert_eq!(of(&got, &[]), ["T07a"]);
 }
+
+/// Review f373 of lane-300: another feature's task, `481:T22` - a fix-up's `done` line spans features (lane-283's r342 named
+/// `481:T05` beside 477's) - is a task ALSO may name, written and read back so; a bare feature or a word after the id is none.
+#[test]
+fn another_feature_s_task_is_one_also_names_written_with_its_feature() {
+    let got = into_msg("fix-up of lane-283", "481:T22 T7").unwrap();
+    assert_eq!(
+        got,
+        format!("fix-up of lane-283\n\nBuilt here: 481:T22 - {BUILT}\nBuilt here: T7 - {BUILT}")
+    );
+    assert_eq!(of(&got, &["T7".to_owned()]), ["481:T22"]);
+    assert_eq!(into_msg(&got, "481:T22").unwrap(), got);
+    for word in ["481:", "x:T22", "481:T22ab", "481:T22's"] {
+        assert!(into_msg("s", word).is_err(), "{word}");
+    }
+}

@@ -299,7 +299,8 @@ fn a_spanning_repair_on_main_owes_the_other_feature_s_task_its_tick() {
     .into();
     let at: BTreeMap<String, super::super::on_main::At> =
         [("b2".to_owned(), super::super::on_main::At::Main)].into();
-    let owed = super::super::on_main::owed(&hand_ins, &open, &BTreeMap::new(), &at);
+    let owed =
+        super::super::on_main::owed(&hand_ins, &open, &BTreeMap::new(), &at, &BTreeMap::new());
     let named: Vec<String> = owed
         .iter()
         .map(|o| format!("{} {} {}", o.key, o.task, o.commit))
@@ -308,7 +309,7 @@ fn a_spanning_repair_on_main_owes_the_other_feature_s_task_its_tick() {
     // a message's `Built here:` names no task the hand-in hands in itself, by its own feature
     let messages: BTreeMap<String, String> =
         [("b2".to_owned(), "462 T621\n\nBuilt here: T621\n".to_owned())].into();
-    let owed = super::super::on_main::owed(&hand_ins, &open, &messages, &at);
+    let owed = super::super::on_main::owed(&hand_ins, &open, &messages, &at, &BTreeMap::new());
     assert!(owed.iter().all(|o| o.inside.is_none()), "{owed:?}");
 }
 
@@ -461,7 +462,7 @@ fn a_measurement_s_left_open_task_on_main_is_not_owed_its_tick() {
     .into();
     let at: BTreeMap<String, At> =
         [("m1".to_owned(), At::Main), ("f1".to_owned(), At::Main)].into();
-    let named: Vec<String> = owed(&hand_ins, &open, &messages, &at)
+    let named: Vec<String> = owed(&hand_ins, &open, &messages, &at, &BTreeMap::new())
         .iter()
         .map(|o| format!("{} {}", o.task, o.commit))
         .collect();
@@ -534,4 +535,71 @@ fn a_fix_up_s_built_here_line_is_read_though_its_done_line_is_no_hand_in() {
         owed[1].why(),
         format!("built inside 477 fix-up r342's hand-in {short} (Built here: T22), on origin/main")
     );
+}
+
+/// Review f373 of lane-300: a fix-up's `done` line spans features - lane-283's r342 (beed8e9b3e) named 477's tasks and `481:T05` -
+/// so its `Built here:` ids are read under their own feature: `481:T22` is 481's T22 (not 477's, whose T22 is open and unbuilt),
+/// and a bare id is read under the one feature of the line whose open box has it - none where two do.
+#[test]
+fn a_fix_up_spanning_features_reads_481_t22_under_481_and_a_bare_id_only_where_one_feature_has_it()
+{
+    use super::super::on_main::{inside, task_at};
+    let (_dir, clone) = world("fix-up-spans", &format!("477 all{WORDS}\n"));
+    let fix = commit(
+        &clone,
+        "fix-up of lane-283\n\nBuilt here: 481:T22 - the wording\nBuilt here: T09 - 481's alone\nBuilt here: T30 - both open\nBuilt here: T40 - 477's alone\n",
+    );
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let r342 = "477 477:T121,477:T106,477:T128,477:T126,477:T127,477:T131,477:T129,477:T133,477:T132,477:T134,477:T130,481:T05,477:T135";
+    let line = format!("{{\"utc\": \"2026-12-07T19:36:53Z\", \"event\": \"done\", \"tree\": \"/t\", \"detail\": \"{r342}\", \"commit\": \"{fix}\", \"repair_of\": \"r342\"}}\n");
+    put(&clone.join(".git/builder-pool.log"), &line);
+    let open_of = |k: &str| -> Vec<String> {
+        let ids: &[&str] = match k {
+            "477" => &["T22", "T30", "T40"],
+            "481" => &["T09", "T22", "T30"],
+            _ => &[],
+        };
+        ids.iter().map(|t| (*t).to_owned()).collect()
+    };
+    let owed = crate::builder_queue::policy::on_main::read(&clone, &clone.join(".git"), &open_of);
+    let got: Vec<String> = owed.iter().map(super::super::on_main::Owed::name).collect();
+    assert_eq!(got, ["477 T40", "481 T09", "481 T22"]);
+    let short = &fix[..10];
+    assert_eq!(
+        owed[2].why(),
+        format!(
+            "built inside 477 fix-up r342's hand-in {short} (Built here: 481:T22), on origin/main"
+        )
+    );
+    // the reading of one word: another feature's id, its marks after it; a feature that is no digits names none
+    assert_eq!(
+        task_at("481:T22's"),
+        Some((Some("481".to_owned()), "T22".to_owned()))
+    );
+    assert_eq!(task_at("T23:"), Some((None, "T23".to_owned())));
+    assert_eq!(task_at("x1:T5"), None);
+    assert_eq!(
+        inside("477", "Built here: 481:T22 and T7\n"),
+        [
+            (
+                "481".to_owned(),
+                "T22".to_owned(),
+                "Built here: 481:T22".to_owned()
+            ),
+            (
+                "477".to_owned(),
+                "T7".to_owned(),
+                "Built here: T7".to_owned()
+            )
+        ]
+    );
+    // the leading feature with no open box: the fix-up is read for 481's; a done line with no commit names no feature
+    put(
+        &clone.join(".git/builder-pool.log"),
+        &format!("{{\"event\": \"done\", \"detail\": \"477 T1\"}}\n{line}"),
+    );
+    let only_481 = |k: &str| if k == "481" { open_of(k) } else { Vec::new() };
+    let owed = crate::builder_queue::policy::on_main::read(&clone, &clone.join(".git"), &only_481);
+    let got: Vec<String> = owed.iter().map(super::super::on_main::Owed::name).collect();
+    assert_eq!(got, ["481 T09", "481 T22", "481 T30"]);
 }

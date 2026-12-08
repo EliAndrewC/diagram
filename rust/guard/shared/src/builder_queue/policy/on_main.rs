@@ -114,19 +114,33 @@ impl Owed {
 }
 
 // GUARD_EDIT_OK: feature 477 T161 - a late note's lettered box (T07a) named on a Built here: line is read
-/// A task id at the head of `word` (`T32's`, `T38)`, `T23,`, a late note's `T07a`): its alphanumeric head a task id
-/// ([`crate::builder_queue::is_task`]), then the word's end or a mark that is no letter or digit.
-fn task_at(word: &str) -> Option<String> {
-    let head = word
+// GUARD_EDIT_OK: feature 477 T161 fix-up r353 (review f373) - another feature's task, `481:T22`, read under its own feature
+/// A task id at the head of `word` (`T32's`, `T38)`, `T23,`, a late note's `T07a`), and another feature's (`481:T22`, the form
+/// [`crate::lane_log::own`] reads off a done line spanning features): its feature where it names one (digits, then a colon), and
+/// its alphanumeric head a task id ([`crate::builder_queue::is_task`]), then the word's end or a mark that is no letter or digit.
+#[must_use]
+pub fn task_at(word: &str) -> Option<(Option<String>, String)> {
+    let (feature, rest) = match word.split_once(':') {
+        Some((f, rest)) if !f.is_empty() && f.bytes().all(|b| b.is_ascii_digit()) => {
+            (Some(f), rest)
+        }
+        _ => (None, word),
+    };
+    let head = rest
         .find(|c: char| !c.is_alphanumeric())
-        .map_or(word, |n| &word[..n]);
-    crate::builder_queue::is_task(head).then(|| head.to_owned())
+        .map_or(rest, |n| &rest[..n]);
+    crate::builder_queue::is_task(head).then(|| (feature.map(str::to_owned), head.to_owned()))
 }
 
-/// THE TASKS A HAND-IN'S MESSAGE NAMES AS BUILT INSIDE IT (the module's form 2), as `(key, task, form)`, `key` the hand-in's own
-/// feature's: each task a line opening `Built here:` names.
+/// A task as a `Built here:` line or `ALSO=` writes it: `T22`, or `481:T22` where it names its feature.
 #[must_use]
-pub fn inside(key: &str, message: &str) -> Vec<(String, String, String)> {
+pub fn written(feature: Option<&str>, task: &str) -> String {
+    feature.map_or_else(|| task.to_owned(), |f| format!("{f}:{task}"))
+}
+
+/// Each task a line opening `Built here:` names, in the message's order, with its feature where it names one ([`task_at`]).
+#[must_use]
+pub fn built_here(message: &str) -> Vec<(Option<String>, String)> {
     let mut out = Vec::new();
     for line in message.lines() {
         if let Some(rest) = line.trim().strip_prefix("Built here:") {
@@ -134,21 +148,62 @@ pub fn inside(key: &str, message: &str) -> Vec<(String, String, String)> {
                 .split_whitespace()
                 .take_while(|w| *w == "and" || task_at(w).is_some())
                 .filter_map(task_at);
-            out.extend(named.map(|t| (key.to_owned(), t.clone(), format!("Built here: {t}"))));
+            out.extend(named);
         }
     }
     out
 }
 
+/// THE TASKS A HAND-IN'S MESSAGE NAMES AS BUILT INSIDE IT (the module's form 2), as `(key, task, form)`: each task a line opening
+/// `Built here:` names ([`built_here`]), `key` the feature it names (`481:T22`) or else the hand-in's own, `key`.
+#[must_use]
+pub fn inside(key: &str, message: &str) -> Vec<(String, String, String)> {
+    built_here(message)
+        .into_iter()
+        .map(|(f, t)| {
+            let form = format!("Built here: {}", written(f.as_deref(), &t));
+            (f.unwrap_or_else(|| key.to_owned()), t, form)
+        })
+        .collect()
+}
+
+/// The feature a bare id `task` of `h`'s `Built here:` lines is read under: the hand-in's own, but in a FIX-UP whose `done` line
+/// spans features (`spans`, its features by commit: lane-283's r342 named 477's tasks and 481:T05) the one of them whose open
+/// box (`open`) has that id, none where two or none do. WHY (review f373 of lane-300): read under the leading feature alone, a
+/// fix-up's bare `T05` built for 481 left 481's box unread and made 477's T05, unbuilt, owed a tick the lane makes with no gate.
+fn bare_key(
+    h: &HandIn,
+    task: &str,
+    spans: &BTreeMap<String, BTreeSet<String>>,
+    open: &BTreeMap<String, Vec<String>>,
+) -> Option<String> {
+    let span = spans
+        .get(&h.commit)
+        .filter(|s| h.repair_of.is_some() && h.tasks.is_empty() && s.len() > 1);
+    let Some(span) = span else {
+        return Some(h.feature.clone());
+    };
+    let mut has = span.iter().filter(|k| {
+        open.get(*k)
+            .is_some_and(|ids| ids.iter().any(|i| i == task))
+    });
+    match (has.next(), has.next()) {
+        (Some(k), None) => Some(k.clone()),
+        _ => None,
+    }
+}
+
 /// THE RULE, pure: of `hand_ins` in the log's order, each task's last ([`inside`] reading `messages` by commit), owed where its box
 /// is among `open` (each key's open ids, in `tasks.md`'s order), `at` places its commit ([`At`]) and its message completes it
-/// ([`super::completes::ticked`], 477 T27) - in `open`'s order.
+/// ([`super::completes::ticked`], 477 T27) - in `open`'s order. A bare id of a fix-up spanning features (`spans`) is read by
+/// [`bare_key`].
 #[must_use]
 pub fn owed(
     hand_ins: &[HandIn],
     open: &BTreeMap<String, Vec<String>>,
     messages: &BTreeMap<String, String>,
     at: &BTreeMap<String, At>,
+    spans: &BTreeMap<String, BTreeSet<String>>,
 ) -> Vec<Owed> {
     // each (key, task)'s last hand-in: its commit, and where another built it (`Owed::inside`)
     let mut last: BTreeMap<(String, String), (String, Inside)> = BTreeMap::new();
@@ -164,7 +219,11 @@ pub fn owed(
             Some(r) if h.tasks.is_empty() => format!("{} fix-up {r}", h.feature),
             _ => format!("{} {}", h.feature, h.tasks.join(",")),
         };
-        for (k, t, form) in inside(&h.feature, text) {
+        for (f, t) in built_here(text) {
+            let form = format!("Built here: {}", written(f.as_deref(), &t));
+            let Some(k) = f.or_else(|| bare_key(h, &t, spans, open)) else {
+                continue;
+            };
             if !owned.contains(&(k.clone(), t.clone())) {
                 last.insert((k, t), (h.commit.clone(), Some((by.clone(), form))));
             }
@@ -231,16 +290,27 @@ pub(super) fn read_from(
 ) -> Vec<Owed> {
     // GUARD_EDIT_OK: feature 477 T161 - a fix-up's message read for its Built here: lines
     let all = crate::lane_log::hand_ins_and_fix_ups(pool);
-    let keys: BTreeSet<&str> = all.iter().map(|h| h.feature.as_str()).collect();
+    // GUARD_EDIT_OK: feature 477 T161 fix-up r353 (review f373) - each done line's features, its tasks' and ALSO='s
+    let spans = spans(pool);
+    let keys: BTreeSet<&str> = all
+        .iter()
+        .map(|h| h.feature.as_str())
+        .chain(spans.values().flatten().map(String::as_str))
+        .collect();
     let open: BTreeMap<String, Vec<String>> = keys
         .into_iter()
         .map(|k| (k.to_owned(), open_of(k)))
         .filter(|(_, ids)| !ids.is_empty())
         .collect();
-    // only a feature with an open box can owe a tick, so only its hand-ins are read
+    // only a feature with an open box can owe a tick, so only the hand-ins naming one are read
     let ours: Vec<HandIn> = all
         .into_iter()
-        .filter(|h| open.contains_key(&h.feature))
+        .filter(|h| {
+            open.contains_key(&h.feature)
+                || spans
+                    .get(&h.commit)
+                    .is_some_and(|s| s.iter().any(|k| open.contains_key(k)))
+        })
         .collect();
     let commits: Vec<&String> = ours.iter().map(|h| &h.commit).collect();
     let log = git(
@@ -262,7 +332,39 @@ pub(super) fn read_from(
     // an EJECTED hand-in is on no branch (review f25 of lane-21): an eject by revert leaves the commit in the ancestry, reverted
     // GUARD_EDIT_OK: feature 470 T56 - a moot answers its repair's eject: the mooted hand-in on staging is owed its landing
     let lane = unmooted(lane, pool);
-    owed(&ours, &open, &messages, &placed(clone, &messages, &lane))
+    owed(
+        &ours,
+        &open,
+        &messages,
+        &placed(clone, &messages, &lane),
+        &spans,
+    )
+}
+
+/// EACH `done` LINE'S FEATURES by its commit (review f373 of lane-300): its own and each of its tasks' and its `also` list's
+/// ([`crate::lane_log::own`]: `477 477:T121,481:T05` is 477 and 481) - which a fix-up's bare `Built here:` id is read among
+/// ([`bare_key`]), and the features whose open boxes a `481:T22` it names may be.
+fn spans(pool: &[serde_json::Value]) -> BTreeMap<String, BTreeSet<String>> {
+    let mut out: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for l in pool.iter().filter(|l| l["event"] == "done") {
+        let (Some(commit), Some((feature, tasks))) = (
+            l["commit"].as_str(),
+            l["detail"].as_str().and_then(|d| d.split_once(' ')),
+        ) else {
+            continue;
+        };
+        let also = l["also"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(serde_json::Value::as_str);
+        let named = tasks.split(',').chain(also);
+        let features = named.map(|t| crate::lane_log::own(feature, t).0.to_owned());
+        out.entry(commit.to_owned())
+            .or_default()
+            .extend(std::iter::once(feature.to_owned()).chain(features));
+    }
+    out
 }
 
 /// THE LANE'S LOG LESS EACH `eject` LINE WHOSE REPAIR THE POOL'S LOG `pool` ANSWERS MOOT (470 T56, the 2026-12-02 case): 475 T02's
