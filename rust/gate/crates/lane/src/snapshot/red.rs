@@ -173,7 +173,7 @@ fn hand_in<'a>(hand_ins: &'a [log::HandIn], sha: &str) -> Option<&'a log::HandIn
 /// of them: the reds are those of the run's span and tree. Read a line at a time, each other line dropped as it is read (470 T43:
 /// every line of the logs, 246 MB on 2026-12-02, parsed and held at once took the tier's runner from 37 MB to 1.3-1.7 GiB resident
 /// after each red snapshot's `attribute`, and the allocator kept it until the runner's next exec; 3,516 samples 2026-12-01..02,
-/// `dev/measurements/2026-12-02/470-t40-mem-peaks/results.md`).
+/// `docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md`).
 fn events(common: &Path, span: (&str, &str)) -> Vec<Value> {
     let Ok(dir) = std::fs::read_dir(common.join(EVENTS_DIR)) else {
         return Vec::new();

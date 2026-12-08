@@ -33,7 +33,7 @@ use serde_json::Value;
 
 /// The share of the cap past which a new tree is not handed out. GUESS, recalibrated on samples (470 T69): 0.7 - at the 10 GiB
 /// cap 7.0 GiB less [`reserve`]'s, 5.19 GiB with both runners idle. On the 3,544 samples after 470 T48 held the workspace coverage
-/// build to the wide slots (2026-12-02 10:45-21:14Z; `dev/measurements/2026-12-02/470-t69-refuse-frac/`), no reading passed 7.82 GiB
+/// build to the wide slots (2026-12-02 10:45-21:14Z; `docs/records/measurements/2026-12-02/470-t69-refuse-frac/`), no reading passed 7.82 GiB
 /// at any count of trees held (1 to 6), and from every reading band up to 7.0 GiB the next 15 minutes' peak plus one more tree's
 /// 0.30 GiB stayed at or under 8.61, under memguard's 9.3; at 0.75 the line would reach bands of 7 samples or fewer. Was 0.6
 /// (470 T25, set on samples that held T48's bursts), which refused a third builder at 4.76 GiB.
@@ -48,7 +48,7 @@ const TAIL: u64 = 64 << 10;
 /// Bytes in a GiB.
 pub const GIB: f64 = 1_073_741_824.0;
 /// The peak, bytes, reserved for each of the lane's gate and the correctness tier's runner. MEASURED (470 T40, set by 470 T41;
-/// `dev/measurements/2026-12-02/470-t40-mem-peaks/results.md`, `docs/process/process-decisions.md` "The memory line reserves less than
+/// `docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md`, `docs/process/process-decisions.md` "The memory line reserves less than
 /// the runners' whole peaks; the count is not the peak's lever"): 0.97e9 (0.90 GiB) each put the line at 4.19 GiB with both
 /// runners idle at 470 T41's 0.6 (5.19 at 470 T69's 0.7), where the sampler's trailing 180 s read past it on 0.9% / 2.1% of 2026-12-01..02's samples at 2 / 3 trees held -
 /// against 25.6% / 30.6% at 470 T38's 1.6e9 (line 3.02), which stepped the count toward 1. The runners' compile peaks share the

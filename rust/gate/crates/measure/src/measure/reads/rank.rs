@@ -6,7 +6,7 @@
 //! line, each record parsed and dropped; what a transcript keeps is a pending call's file names and its events' byte counts, never a
 //! result's text, and what the run keeps is counts by file, plus each line-matched file's lines as 64-bit hashes.
 //!
-//! THE METHOD is T102's (`dev/measurements/2026-12-07/477-t102-md-reads/results.md`): every `*.jsonl` transcript under a `-diagram*`
+//! THE METHOD is T102's (`docs/records/measurements/2026-12-07/477-t102-md-reads/results.md`): every `*.jsonl` transcript under a `-diagram*`
 //! project of `--projects`, a session or a subagent, with a record timestamped in [`--since`, `--until`) (a file last written
 //! before `--since` is not opened); a record timestamped outside it is skipped, one with no timestamp read. A READ OF A `.md` FILE
 //! is a Read whose `file_path` ends `.md`; a Grep whose path or glob names one; a Bash naming one and running cat, head, tail, sed,

@@ -399,7 +399,7 @@ pub fn asks_no_process(units: &[String]) -> bool {
 /// Whether `path` is of the record: under `specs/`, or the review ledger (the land crate's `eject_revert::of_record`: a copy, since
 /// this crate cannot build on the land's).
 fn of_record(path: &str) -> bool {
-    path.starts_with("specs/") || path == "dev/review-ledger.md"
+    path.starts_with("specs/") || path == "docs/records/review-ledger.md"
 }
 
 /// Whether the change `sha` changes a file outside the record yet adds no line there that is not blank - deletions only, which

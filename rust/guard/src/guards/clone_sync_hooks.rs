@@ -166,7 +166,7 @@ thread_local! {
 ///
 /// WHY (451 T386): `pid_of` listed and parsed the directory on each call, and a clean clone's edit called it for the dispatcher's
 /// fork, `parked_by` listed it again, and `pid_of` again for each claim of the clone - 131 claims, 9,546 opens, 147 ms a clean
-/// edit, measured 2026-11-26 (`dev/measurements/2026-11-26/edit-hook/t373-results.md`, lever D). One listing a decision, every
+/// edit, measured 2026-11-26 (`docs/records/measurements/2026-11-26/edit-hook/t373-results.md`, lever D). One listing a decision, every
 /// verdict as before: the first record naming a session still gives its pid. Do not list the directory per claim again.
 struct Sessions(Vec<(String, Value)>);
 

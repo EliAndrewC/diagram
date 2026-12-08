@@ -166,7 +166,7 @@ fn correct_plain(text: &str) -> (String, Vec<String>) {
         if found(pattern, &text) {
             text = sub_all(pattern, &text, &|m| cased(m, amer));
             // each word in a code span, which names it: a notice quoting `colour` bare carried a British word into every record
-            // that keeps the notice (451 T170: `dev/guard-messages.tsv`, which the push's delta check reads)
+            // that keeps the notice (451 T170: `docs/records/guard-messages.tsv`, which the push's delta check reads)
             notes.push(format!("`{brit}` -> `{amer}`"));
         }
     }

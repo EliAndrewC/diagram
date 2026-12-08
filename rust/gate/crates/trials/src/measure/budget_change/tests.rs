@@ -33,7 +33,11 @@ pub(super) fn put(root: &Path, rel: &str, data: &[u8]) {
 /// A table, a log, two derivations and their verdicts, a run.
 pub(super) fn tree(root: &Path) {
     put(root, "dev/work-budget.json", TABLE.as_bytes());
-    put(root, "dev/work-budget-changes.jsonl", b"{\"old\": 1}\n");
+    put(
+        root,
+        "docs/records/work-budget-changes.jsonl",
+        b"{\"old\": 1}\n",
+    );
     put(
         root,
         "specs/x/phases/web.derivation.md",
@@ -54,7 +58,7 @@ pub(super) fn tree(root: &Path) {
     put(root, "specs/x/phases/loose.txt", b"LOOSE\n");
     put(
         root,
-        "dev/work-budget/20261101T000000Z-a.json",
+        "docs/records/work-budget/20261101T000000Z-a.json",
         br#"{"summary": {"stages": {"seat": {"per": {"40": {"ops": 50}}}}}}"#,
     );
 }
@@ -214,7 +218,7 @@ fn the_command_line_is_argparses() {
         ],
         Path::new("."),
     );
-    assert_eq!(prefixed.stdout, "budget-program: the program's budget set to 5 operations at 40 households, exponent 0.5, logged in dev/work-budget-changes.jsonl\n");
+    assert_eq!(prefixed.stdout, "budget-program: the program's budget set to 5 operations at 40 households, exponent 0.5, logged in docs/records/work-budget-changes.jsonl\n");
     // a figure Python's float() refuses after argparse took it is its ValueError, the exit 1 of a traceback
     for pt in ["", "abc", "1e", "infx"] {
         let got = run(
@@ -305,7 +309,7 @@ fn each_verb_reports_as_the_python_did() {
     );
     assert_eq!(refused.stderr, "budget-set: specs/x/phases/seat.derivation.md names no work its first derivation missed - a raise without the GM's words counts each item under `## Work the first derivation missed` (feature 444 FR-022); a figure that is only an estimate off is the leeway's, at acceptance\n");
     let changed = run(&d, &["change", "web", "12", "--words", "the GM's words"]);
-    assert_eq!(changed.stdout, "budget-change: `web` changed to 12.0 per thing, logged in dev/work-budget-changes.jsonl with the GM's words\n");
+    assert_eq!(changed.stdout, "budget-change: `web` changed to 12.0 per thing, logged in docs/records/work-budget-changes.jsonl with the GM's words\n");
     let no_words = run(&d, &["change", "web", "12", "--words", "  "]);
     assert_eq!(
         (no_words.code, no_words.stderr.as_str()),
@@ -317,16 +321,16 @@ fn each_verb_reports_as_the_python_did() {
     put(&d, "audit.txt", b"WITHIN\n");
     let accepted = run(&d, &["accept", "seat", "audit.txt"]);
     assert_eq!(accepted.stderr, "budget-accept: `seat`: 50 counted operations at 40 households, 25.00 times its budget 2, past the leeway's 2 times - rebuild it again, raise the budget on a SOUND re-derivation naming the work it missed (`make budget-set RAISE=1`, FR-022), or with the GM's words (`make budget-change`, FR-006)\n");
-    put(&d, "dev/work-budget/20261102T000000Z-b.json", br#"{"summary": {"stages": {"seat": {"per": {"20": {"ops": 1}, "40": {"ops": 2}, "80": {"ops": 3}}}}}}"#);
+    put(&d, "docs/records/work-budget/20261102T000000Z-b.json", br#"{"summary": {"stages": {"seat": {"per": {"20": {"ops": 1}, "40": {"ops": 2}, "80": {"ops": 3}}}}}}"#);
     let accepted = run(&d, &["accept", "seat", "audit.txt"]);
-    assert_eq!(accepted.stdout, "budget-accept: `seat` accepted at its counted operations at 40 and 80 households, logged in dev/work-budget-changes.jsonl\n");
+    assert_eq!(accepted.stdout, "budget-accept: `seat` accepted at its counted operations at 40 and 80 households, logged in docs/records/work-budget-changes.jsonl\n");
     assert_eq!(
         table(&d)["stages"]["seat"]["accepted"],
         json!({"40": 2.0, "80": 3.0})
     );
     let program = run(&d, &["program", " 1_000 ", " 2 ", "--words", "w w w"]);
-    assert_eq!(program.stdout, "budget-program: the program's budget set to 1000 operations at 40 households, exponent 2.0, logged in dev/work-budget-changes.jsonl\n");
-    let log = std::fs::read_to_string(d.join("dev/work-budget-changes.jsonl")).unwrap();
+    assert_eq!(program.stdout, "budget-program: the program's budget set to 1000 operations at 40 households, exponent 2.0, logged in docs/records/work-budget-changes.jsonl\n");
+    let log = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
     assert_eq!(log.lines().count(), 5, "{log}");
     assert!(log.lines().last().unwrap().contains("\"what\": \"program\", \"from\": {\"ops_at_40\": 100, \"exponent\": 0.5}, \"to\": {\"ops_at_40\": 1000, \"exponent\": 2.0}, \"words\": \"w w w\"}"));
     // the table as the Python writes it: one-space indent, ASCII escapes, a trailing newline
@@ -383,10 +387,10 @@ fn a_non_finite_figure_is_taken_and_written_as_python_wrote_it() {
             "the GM's words",
         ],
     );
-    assert_eq!(changed.stdout, "budget-change: `web` changed to inf per thing, logged in dev/work-budget-changes.jsonl with the GM's words\n");
+    assert_eq!(changed.stdout, "budget-change: `web` changed to inf per thing, logged in docs/records/work-budget-changes.jsonl with the GM's words\n");
     let text = std::fs::read_to_string(d.join("dev/work-budget.json")).unwrap();
     assert!(text.contains("\"per_thing\": Infinity,\n   \"exponent\": NaN,"),);
-    let log = std::fs::read_to_string(d.join("dev/work-budget-changes.jsonl")).unwrap();
+    let log = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
     assert!(log.trim_end().ends_with(
         "\"to\": {\"per_thing\": Infinity, \"exponent\": NaN}, \"words\": \"the GM's words\"}"
     ),);
@@ -394,7 +398,7 @@ fn a_non_finite_figure_is_taken_and_written_as_python_wrote_it() {
     let program = run(&d, &["program", "1", "-0.5e999", "--words", "w w w"]);
     assert_eq!(program.code, 2,);
     let program = run(&d, &["program", "1", "1e999", "--words", "w w w"]);
-    assert_eq!(program.stdout, "budget-program: the program's budget set to 1 operations at 40 households, exponent inf, logged in dev/work-budget-changes.jsonl\n");
+    assert_eq!(program.stdout, "budget-program: the program's budget set to 1 operations at 40 households, exponent inf, logged in docs/records/work-budget-changes.jsonl\n");
     let set = run(
         &d,
         &[

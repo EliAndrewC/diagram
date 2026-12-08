@@ -41,7 +41,7 @@ pub(crate) type R<T> = Result<T, String>;
 
 const RUBRIC: &str = "docs/work-budget-rubric.md";
 const TABLE: &str = "dev/work-budget.json";
-pub(crate) const RUNS: &str = "dev/work-budget";
+pub(crate) const RUNS: &str = "docs/records/work-budget";
 
 /// A pattern written for Python's `re`, compiled so it matches as there: `\s` is Python's whitespace (`str.isspace`, the
 /// separators `\x1c`-`\x1f` among them, which the regex crate's `\s` leaves out), and `\Z` the end of the text.

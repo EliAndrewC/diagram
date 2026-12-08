@@ -1,6 +1,6 @@
 //! `l7r-gate measure tree-idle` - each builder tree's busy and idle minutes over a window, the idle classed by what the coordinating
-//! session was doing, and the HELD pass (472 T16, promoting `dev/measurements/2026-11-27/tree-idle/tree-idle.py` as 472 T04 changed
-//! it in a scratch copy; the method: `dev/measurements/2026-11-27/tree-idle/results-2026-12-01.md`): `make tree-idle`.
+//! session was doing, and the HELD pass (472 T16, promoting `docs/records/measurements/2026-11-27/tree-idle/tree-idle.py` as 472 T04 changed
+//! it in a scratch copy; the method: `docs/records/measurements/2026-11-27/tree-idle/results-2026-12-01.md`): `make tree-idle`.
 //!
 //! WHY: 472 T04 ran the script twice as a changed scratch copy; a repeat analysis is a `measure` subcommand, never another copy.
 //!

@@ -2,7 +2,7 @@
 //! memory after, the review record parsed once; outside it every read goes to disk, as before. WHY: `make plan-delta` read 451's
 //! plan-done.md eleven times a call (40,017,934 bytes of a 3,637,994-byte file) and plan-review.json twice (10,052,046 bytes), its
 //! helpers each reading the records afresh - the earlier-text check of every changed block read all of plan-done.md (observed
-//! 2026-11-27, an `LD_PRELOAD` read counter on a copy, `dev/measurements/2026-11-27/t536-record-readers/results.md`).
+//! 2026-11-27, an `LD_PRELOAD` read counter on a copy, `docs/records/measurements/2026-11-27/t536-record-readers/results.md`).
 //!
 //! Only `plan delta` and `decide` (462 T547) hold their reads: they write none of the files they read (the bundle goes under the
 //! bundles root, an escape to the guard log), so nothing served is stale. A caller that writes a record between its reads (tick,

@@ -1,6 +1,6 @@
 //! `l7r-gate measure census` (`make census SECONDS=`; 461 T210, the GM 2026-11-29: "measurement / review tasks should default to
 //! producing reusable metrics-gathering scripts, even if those scripts are rarely used"): A LIVE CENSUS OF EVERY COMPILER PROCESS,
-//! 461 T162's `t162-census.py` (`dev/measurements/2026-11-29/461-t162-builds/`) made a tool, its report `t162-census-report.py` with it.
+//! 461 T162's `t162-census.py` (`docs/records/measurements/2026-11-29/461-t162-builds/`) made a tool, its report `t162-census-report.py` with it.
 //!
 //! Each LOOK (every `--every` seconds, 2 by default) is one JSON line: the cgroup's anonymous memory, and for each `rustc` or
 //! `clippy-driver` process its tree and profile (read from its `--out-dir` under `l7r-cargo-target/`), its crate, whether it runs under

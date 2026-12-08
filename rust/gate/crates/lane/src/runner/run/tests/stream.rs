@@ -859,7 +859,7 @@ fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_star
 /// 468 T228 (468 T100's restart retired): reds appended to the repair while the runner's builder is at work RIDE its line - no
 /// builder stopped, none started, no session woken - and its hand-in names them (the land crate's `hand_in/fixup/later.rs` refuses
 /// a hand-in that leaves them), so the one fix-up still mends them; on 2026-12-05 the restart threw away 10.5 builder minutes in 6
-/// stops (`dev/measurements/2026-12-05/468-t220-fixup-time/results.md`).
+/// stops (`docs/records/measurements/2026-12-05/468-t220-fixup-time/results.md`).
 #[test]
 fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_hand_in_to_name() {
     let w = world("lane-stream-runner-restart");

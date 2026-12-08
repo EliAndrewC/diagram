@@ -18,3 +18,22 @@ at `docs/process/`. Every reference outside the history files (specs/, `dev/revi
 
 An ident's directory may now hold `measurements/<YYYY-MM-DD>/<unit>/`, the units its decision cites (`check process-idents`,
 `docs/process/process-idents.md`'s file table). `dev/process-citation-baseline.jsonl` stays in `dev/` (a setting; T13 moves it).
+
+Written by 484 T11 (T03's second split): the records something reviewed cites, or a tool appends to, moved to `docs/records/`.
+Every reference outside the history files (specs/, `docs/records/review-ledger.md`, `docs/records/measurements/`,
+`docs/records/session-records/`, and the measurement units T10 moved under `docs/process/<IDENT>/measurements/`) was changed in the
+same commit.
+
+| was | is now |
+|---|---|
+| `dev/measurements/` (the other 146 units, `484-t01-inventory` among them) | `docs/records/measurements/` |
+| `dev/session-records/` | `docs/records/session-records/` |
+| `dev/work-budget/` (the run JSON) | `docs/records/work-budget/` |
+| `dev/review-ledger.md`, `dev/review-ledger-r0.json` | `docs/records/` |
+| `dev/` `deferred-reviews`, `measurement-ruled-out`, `claims-section-words`, `claims-triage-skips`, `claims-refingerprint`, `work-budget-changes` (`.jsonl`) | `docs/records/` |
+| `dev/guard-messages.tsv` | `docs/records/guard-messages.tsv` |
+| `dev/phase-1-close.md`, `dev/phase-2-close.md`, `dev/timings.md` | `docs/records/` |
+| `dev/history-rewrite-301.md` | `docs/records/history-rewrite-301.md` |
+
+The tick's landed-note refusal exempts `docs/records/` as it exempts `dev/` and `docs/process/`; `check rust-tooling` skips all of
+`docs/` since T10.

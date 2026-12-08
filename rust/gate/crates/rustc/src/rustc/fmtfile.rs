@@ -239,7 +239,7 @@ fn head_text(root: &Path, named: &str) -> String {
 
 /// `l7r-gate rust format --changed --crate DIR...` (feature 462 T586, the GM 2026-11-28: "twenty minutes as the floor of a tiny change
 /// is unacceptable"): THE BUILDER'S TIER FORMATS BEFORE IT CHECKS. `make builder-checks` ran `format --check`, and 3 of the six
-/// smallest tasks of 2026-11-28 paid a format-only red and the re-run it forced (`dev/measurements/2026-11-28/small-task-floor/
+/// smallest tasks of 2026-11-28 paid a format-only red and the re-run it forced (`docs/records/measurements/2026-11-28/small-task-floor/
 /// results.md`, cut 5). So its first step is this: each Rust file the tree changed under the crates named (against HEAD, the
 /// untracked too) through the one-file format above - never the crate whole, so another's file keeps its bytes and an unchanged
 /// file's kept results stand - and ONE line naming what it rewrote. What stays red is what a format cannot mend: a file rustfmt

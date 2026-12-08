@@ -330,7 +330,7 @@ fn decide(
 /// `status::tests::a_task_verdict_survives_a_typo_committed_or_not`; before it, only once git held it), which no builder was
 /// told - of feature 451's 56 later plan review rounds from 2026-11-24 to 26, 16 were owed for a section edited after its CLEAR and 2
 /// for one edited while its review ran, and 8 of the 135 rounds had their record refused for that (observed 2026-11-26, method:
-/// `dev/measurements/2026-11-26/plan-review-rounds/t308-class.py` over the reviews' transcripts).
+/// `docs/records/measurements/2026-11-26/plan-review-rounds/t308-class.py` over the reviews' transcripts).
 const KEPT: &str = "decide: the verdict will stand for THIS text of the section. It is kept across whitespace, re-wrapping, case, punctuation and up to 3 words respelled, none holding a digit; any other edit of the section VOIDS it and owes another round. An edit while the review runs gets its record refused. So write it all first - each figure and its label, item 9's result, each `Filed as T<n>` - dispatch once, and leave the section alone.\n";
 
 /// The tasks `T=` names, split at commas and spaces, each once (451 T141; `make land`'s form, 451 T18).

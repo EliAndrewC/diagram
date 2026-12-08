@@ -1,5 +1,5 @@
 //! `l7r-gate measure hook-output` - a session transcript's hook-output firings and bytes per window: the `l7r-hook` notes a
-//! `UserPromptSubmit` added and the holds a `Stop` raised (468 T133, promoting `dev/measurements/2026-12-03/468-t116-owed-after/replay.py`;
+//! `UserPromptSubmit` added and the holds a `Stop` raised (468 T133, promoting `docs/records/measurements/2026-12-03/468-t116-owed-after/replay.py`;
 //! the method: that directory's `results.md`): `make hook-output`.
 //!
 //! WHY: 461 T211's hand-in flag named the script the same shape as `2026-11-26/builder-brief-replay/t334-replay.py`; a repeat analysis

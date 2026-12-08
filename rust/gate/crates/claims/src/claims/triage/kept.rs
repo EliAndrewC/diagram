@@ -100,7 +100,7 @@ pub fn section_texts(cur: &Cur, keys: &[String]) -> Map<String, Value> {
 /// `.git` (T210 kept them there): they can be the only copy of what was judged - a snapshot of words that never reached a commit - so
 /// another clone, or a fresh one, found none and forced the section's claims. One line a block: a regenerated row adds its new block's
 /// line and drops its old one, and two clones' lines never conflict (`merge=union` in `.gitattributes`; a line is its block's alone).
-pub const SECTION_WORDS: &str = "dev/claims-section-words.jsonl";
+pub const SECTION_WORDS: &str = "docs/records/claims-section-words.jsonl";
 
 /// The kept words of each block [`SECTION_WORDS`] holds, by digest; a line that does not parse, or whose words do not hash to its
 /// digest (a hand edit), is not read, so its words are sought in the history.

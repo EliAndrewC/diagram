@@ -36,7 +36,7 @@
 //!   `Part <n>` or `Step <n>` that holds `fix`, `fixes`, `implement`, `patch`, `build it` or `red-first`. It does NOT catch an edit
 //!   ordered in a sentence with no such opening ("then fix what you find"), in a numbered list (`(2) ...`), or in other words
 //!   ("change", "add a test"); it would wrongly catch a measurement job whose line uses one of those words of the thing measured.
-//!   Don't add the numbered form (470 T10, a week of 906 briefs from the command, `dev/measurements/2026-12-01/470-t10-brief-
+//!   Don't add the numbered form (470 T10, a week of 906 briefs from the command, `docs/records/measurements/2026-12-01/470-t10-brief-
 //!   sizing-week/`): over the 31 measurement briefs it would have refused 4, none of which ordered an edit ("the build it waited
 //!   for", "the fix-up builder"), and caught nothing.
 // GUARD_EDIT_OK: feature 470 T10 - comments only, the week's measured decision to keep the EDITS rule and its gap recorded

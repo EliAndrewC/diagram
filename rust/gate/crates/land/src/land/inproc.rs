@@ -82,9 +82,9 @@ mod tests {
                 .code,
             2
         );
-        put(&dir, "dev/review-ledger.md", "| a |\n");
+        put(&dir, "docs/records/review-ledger.md", "| a |\n");
         let ledger = dir
-            .join("dev/review-ledger.md")
+            .join("docs/records/review-ledger.md")
             .to_string_lossy()
             .into_owned();
         assert_eq!(Real.ledger(&args(&["--ledger", &ledger]), &dir).code, 0);
@@ -141,7 +141,7 @@ mod tests {
     fn the_first_pass_leaves_another_started_task_s_record_pass_and_refuses_its_own() {
         let dir = repo("inproc-t157");
         let root = dir.to_path_buf();
-        put(&dir, "dev/review-ledger.md", "| a |\n");
+        put(&dir, "docs/records/review-ledger.md", "| a |\n");
         put(&dir, "specs/449-x/tasks.md", "- [ ] T1 one\n- [ ] T2 two\n");
         let starts = ["T1", "T2"].map(|t| format!("{{\"feature\": \"449-x\", \"task\": \"{t}\", \"utc\": \"2026-11-22T16:16:21Z\"}}\n"));
         put(&dir, ".git/task-starts.jsonl", &starts.concat());
@@ -153,7 +153,10 @@ mod tests {
             "Run quote-check on the bundle /tmp/l7r-check/q-0229-quote-check-t2/MANIFEST.md",
         );
         put(&dir, "passes.jsonl", &other);
-        let (log, ledger) = (root.join("passes.jsonl"), root.join("dev/review-ledger.md"));
+        let (log, ledger) = (
+            root.join("passes.jsonl"),
+            root.join("docs/records/review-ledger.md"),
+        );
         let (log, ledger, none) = (
             log.to_string_lossy(),
             ledger.to_string_lossy(),

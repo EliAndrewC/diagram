@@ -719,7 +719,7 @@ fn with_no_kept_words_a_section_s_removed_block_is_found_in_its_history() {
 }
 
 /// Feature 451 T215: the T210 case triaged in another clone - the snapshot's words recorded, then the clone's own `.git` blob map gone
-/// (a fresh clone holds none). The words live in the repository beside the index (`dev/claims-section-words.jsonl`), so putting the
+/// (a fresh clone holds none). The words live in the repository beside the index (`docs/records/claims-section-words.jsonl`), so putting the
 /// hand edit back still forces nothing; with them kept only in the clone, both claims were forced.
 #[test]
 fn a_section_snapshot_s_words_live_in_the_repository_so_another_clone_forces_nothing() {
@@ -785,6 +785,7 @@ fn the_section_words_are_pruned_to_the_named_snapshots_one_line_a_block() {
     let dir = l7r_shared::tempdir::TempDir::new("claims-section-words");
     let root = dir.path();
     std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join("docs/records")).unwrap();
     let (a, b, c) = ("A row.", "B row.", "B row, regenerated.");
     let (da, db, dc) = (digest(&[a]), digest(&[b]), digest(&[c]));
     let ix = |core: &str| {

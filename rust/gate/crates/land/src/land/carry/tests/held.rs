@@ -12,7 +12,7 @@ use super::super::apply::{apply, verified, Applied};
 use super::super::{change_held, holds_change, missing, Form};
 use super::{carried, commit, git};
 
-const LEDGER: &str = "dev/review-ledger.md";
+const LEDGER: &str = "docs/records/review-ledger.md";
 
 /// A clone whose ledger holds rows a and b under the union driver; a builder's commit adding x and y and `rust/held.rs`; then the
 /// clone given x and y with w after them, as the lane's base held 462 T549's rows: the clone, the builder and the builder's sha.
@@ -22,7 +22,10 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, String) {
         &root,
         "the ledger",
         &[
-            (".gitattributes", "dev/review-ledger.md merge=union\n"),
+            (
+                ".gitattributes",
+                "docs/records/review-ledger.md merge=union\n",
+            ),
             (LEDGER, "| a |\n| b |\n"),
         ],
     );
@@ -69,7 +72,10 @@ fn a_file_whose_change_head_holds_is_held_and_one_head_lacks_still_is_not() {
     // HEAD's rows taken out again: the ledger no longer held
     commit(&root, "rows gone", &[(LEDGER, "| a |\n| b |\n| w |\n")]);
     let head = git(&root, &["rev-parse", "HEAD"]);
-    let both = vec!["dev/review-ledger.md".to_owned(), "rust/held.rs".to_owned()];
+    let both = vec![
+        "docs/records/review-ledger.md".to_owned(),
+        "rust/held.rs".to_owned(),
+    ];
     assert_eq!(
         missing(&root, &sha, &head, &[], Form::Commit),
         Ok((2, both))

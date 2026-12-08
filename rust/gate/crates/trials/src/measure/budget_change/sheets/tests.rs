@@ -186,7 +186,7 @@ fn a_pool_sheet_stage_is_raised_on_a_sound_re_derivation() {
     assert_eq!(st["first"]["beta-sheet"], 480.0);
     assert_eq!(st["first"]["all sheets"], 720.0);
     assert_eq!(st["derivation"], D2);
-    let log = std::fs::read_to_string(d.join("dev/work-budget-changes.jsonl")).unwrap();
+    let log = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
     let last = log.lines().last().unwrap();
     let has = last.contains("\"what\": \"raised\"")
         && last.contains("\"missed\": [\"the leader's second bend\"]");
@@ -280,9 +280,9 @@ fn a_pool_sheet_stage_changes_with_the_gms_words() {
     };
     assert!(change("beta-sheet=900", &[]).stderr.contains("no WORDS"));
     let got = change("beta-sheet=900", &["--words", "make it nine hundred"]);
-    let want = "budget-change: `placer` changed per sheet: alpha-sheet 240; beta-sheet 900; all sheets 1,140, logged in dev/work-budget-changes.jsonl with the GM's words\n";
+    let want = "budget-change: `placer` changed per sheet: alpha-sheet 240; beta-sheet 900; all sheets 1,140, logged in docs/records/work-budget-changes.jsonl with the GM's words\n";
     assert_eq!((got.code, got.stdout.as_str()), (0, want), "{got:?}");
-    let log = std::fs::read_to_string(d.join("dev/work-budget-changes.jsonl")).unwrap();
+    let log = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
     let last = log.lines().last().unwrap();
     let has = last.contains("\"what\": \"sheets\"")
         && last.contains("\"words\": \"make it nine hundred\"");
@@ -346,7 +346,7 @@ fn a_pool_sheet_stage_is_accepted_on_its_audit_and_its_counts() {
     let has = past.stderr.contains("past the leeway's 2 times");
     assert!(has, "{past:?}");
     let got = accept(a2, "alpha-sheet=200 beta-sheet=500");
-    let want = "budget-accept: `placer` accepted at its counted operations on alpha-sheet and beta-sheet, logged in dev/work-budget-changes.jsonl\n";
+    let want = "budget-accept: `placer` accepted at its counted operations on alpha-sheet and beta-sheet, logged in docs/records/work-budget-changes.jsonl\n";
     assert_eq!((got.code, got.stdout.as_str()), (0, want), "{got:?}");
     let t = table(&d);
     assert_eq!(t["sheet_stages"]["placer"]["status"], "accepted");

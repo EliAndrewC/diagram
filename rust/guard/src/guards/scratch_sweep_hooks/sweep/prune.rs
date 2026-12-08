@@ -17,7 +17,7 @@
 //! read (451 T285 keeps a pool tree's whole profiles out of the budget, "the variants rule inside a live build directory ... unchanged
 //! and takes no profile").
 //!
-//! HOW "NOT READ" IS TOLD, measured on the real cache 2026-11-27 by stat alone (`dev/measurements/2026-11-27/t515-prune/results.md`):
+//! HOW "NOT READ" IS TOLD, measured on the real cache 2026-11-27 by stat alone (`docs/records/measurements/2026-11-27/t515-prune/results.md`):
 //! a file's mtime says when it was built, never when a no-op build used it, while cargo reads a unit's fingerprint (`lib-<crate>`,
 //! `dep-lib-<crate>`) at every build whose graph holds it, fresh or not, and rustc reads a dependency's `rlib`/`rmeta` - so the last
 //! use is the newest mtime of anything in the entry and the newest atime of any file in it but a `.json` (cargo reads a fingerprint's

@@ -28,7 +28,7 @@ run() {  # run <dir> <json payload>: the hook's exit code, from that directory
 }
 EDIT=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/a.txt","old_string":"a","new_string":"b"}}' "$R")
 COMMIT='{"tool_name":"Bash","tool_input":{"command":"git -C . commit -qm x"}}'
-APPEND='{"tool_name":"Bash","tool_input":{"command":"make append FILE=dev/review-ledger.md LINE=x"}}'
+APPEND='{"tool_name":"Bash","tool_input":{"command":"make append FILE=docs/records/review-ledger.md LINE=x"}}'
 ADD='{"tool_name":"Bash","tool_input":{"command":"git -C . add -A"}}'
 RECORD='{"tool_name":"Bash","tool_input":{"command":"make record-checked CHECK=quote-check BUNDLE=/tmp/b RESULT=ok"}}'
 READ='{"tool_name":"Bash","tool_input":{"command":"tail -3 .git/verify-gate.log"}}'
@@ -78,7 +78,7 @@ echo "--- 3. a change the gate does not see (feature 405 T41, D15) ---"
 # a tree with the gate's own tools: a claims-round record passes; code does not, nor a `.rs` comment (never unseen), nor a `.py`
 # docstring since feature 449 T247 deleted `codeid.py`, which this section copied in (a `.py` file's id is its blob id now)
 S=$(mktemp -d); git -C "$S" init -q
-mkdir -p "$S/scripts/gates" "$S/l7r/diagram" "$S/rust/x" "$S/dev"
+mkdir -p "$S/scripts/gates" "$S/l7r/diagram" "$S/rust/x" "$S/dev" "$S/docs/records"
 # (`preflight.py` and `usage_log.py` were copied here too, and are gone: the preflight is the gate's since 449 T071, the usage log's
 # writer since 449 T129; the gate's wrapper below answers for both)
 printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > "$S/scripts/gates/l7r-gate.sh"; chmod +x "$S/scripts/gates/l7r-gate.sh"

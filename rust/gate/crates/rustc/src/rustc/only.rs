@@ -1,4 +1,4 @@
-//! A BUILDER'S FILTERED TEST RUN (feature 451 T435, measured by T342: `dev/measurements/2026-11-27/test-selection/results.md`).
+//! A BUILDER'S FILTERED TEST RUN (feature 451 T435, measured by T342: `docs/records/measurements/2026-11-27/test-selection/results.md`).
 //! `make rust-test CRATE=<dir> ONLY="<filter> ..."` is `l7r-gate rust test --crate <dir> --only "<filter> ..."`: the words go to
 //! every test binary of the crate (and its doctest pass), after cargo's `--`, as libtest's name filters - `land::carry` runs the
 //! tests whose path holds it. While a builder iterates it runs the tests its change reaches: the land crate's `land::carry` is 39 of

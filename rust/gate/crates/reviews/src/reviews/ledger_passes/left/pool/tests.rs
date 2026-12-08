@@ -8,7 +8,7 @@ use super::super::super::super::tests::put;
 use super::super::super::cli;
 use super::super::super::tests::{args, pass, transcript, world};
 
-const L: [&str; 2] = ["--ledger", "dev/review-ledger.md"];
+const L: [&str; 2] = ["--ledger", "docs/records/review-ledger.md"];
 /// The subject every message-check pass of the day was logged under (cut at 100 characters), which names no task and no tree.
 const JUDGE: &str =
     "Judge the guard message unit(s) in the bundle: read /tmp/l7r-check/guard-messages/MANIFEST.md and th";

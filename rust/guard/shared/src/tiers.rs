@@ -175,7 +175,7 @@ pub const KNOBS: [Knob; 14] = [
         sets: "whether the sampler's build-slot wait reading steps the builder count (off), or is only reported - on each sample's row and in make sampler-report - stepping nothing down and holding nothing up, while memory, the process slots, the host's io and a busy container still step it (on)",
     },
     // 470 T119: 470 T118 measured that the host's io line predicts no slower builder and that a step-down does not lower it - the
-    // io is this container's own lane gate and tier (dev/measurements/2026-12-04/470-t118-host-io-line/); the default the rule before
+    // io is this container's own lane gate and tier (docs/records/measurements/2026-12-04/470-t118-host-io-line/); the default the rule before
     Knob {
         name: HOST_IO_REPORT_ONLY,
         takes: Takes::Words(&["off", "on"]),

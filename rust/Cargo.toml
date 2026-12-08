@@ -16,7 +16,7 @@ resolver = "2"
 # ONE FEATURE SET FOR EVERY WORKSPACE CRATE TOO, IN A TEST BUILD (feature 451 T325): this table never covered a path crate's own
 # features, and `testkit` - on where a dev-dependency named it, off elsewhere - had a library compiled again for each combination
 # (after a touch of `core`, 75 rustc runs for the 58 targets of the 28 gate manifests' test builds, measured 2026-11-26,
-# `dev/measurements/2026-11-26/feature-unify/`). Each crate's `[dev-dependencies]` now names that feature on every crate of its
+# `docs/records/measurements/2026-11-26/feature-unify/`). Each crate's `[dev-dependencies]` now names that feature on every crate of its
 # build that has one, itself included; `checks`' test `guard_deps/feature_sets.rs` fails, with the line to add, on a crate that does not.
 [workspace.dependencies]
 fancy-regex = "0.14"

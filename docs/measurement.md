@@ -255,7 +255,7 @@ needed (`task_time/turns.rs`, `where_time/columns/spent.rs`).
 
 **The records and git.** The gate's run log (`<git common dir>/l7r-records/run-log/`: every gate run with its elapsed seconds, scope,
 result and commit) and bypass log; the guard log (`~/.claude/guard-log/`, every block, rewrite, reminder and escape of every guard);
-the review ledger (`dev/review-ledger.md`, each review's cost cells); the lane's log (`<git common dir>/l7r-lane/`); the pool's log
+the review ledger (`docs/records/review-ledger.md`, each review's cost cells); the lane's log (`<git common dir>/l7r-lane/`); the pool's log
 (`<git common dir>/builder-pool.log`); the memory and load sampler's samples (`<git common dir>/l7r-events/samples/`); and git
 itself, for when a task's box was ticked and what a landing carried.
 
@@ -385,7 +385,7 @@ tool calls from its subagents', for `make feature-report` and `make where-time`)
 - **Whether a tool earns its place.** `make tool-yield`, `make fix-yield`, `make review-census` and `make review-yield` say whether a
   guard, a check or a review catches enough to be worth its cost (`docs/efficiency-tooling.md`, section 8: does it cost less than
   what it saves).
-- **Decisions on the record.** A measurement behind a decision is kept under `dev/measurements/<date>/` and the decision in
+- **Decisions on the record.** A measurement behind a decision is kept under `docs/records/measurements/<date>/` and the decision in
   `docs/process/process-decisions.md` with its falsifier; `make figures` re-runs the recorded ones.
 
 
@@ -415,7 +415,7 @@ tool calls from its subagents', for `make feature-report` and `make where-time`)
   subagent's time window (`task_phases.rs`), and for `names` to the transcript's own tool call (`task_time/turns.rs`).
 - **The drift check's known limit** (spec FR-034): 479 T33 builds the check that every measurement make target is named here
   (`l7r-gate check measurement-doc`), which places each target by two rules or by a ruled-out list with a reason each,
-  `dev/measurement-ruled-out.jsonl`. A target wrongly recorded as ruled out is caught by no check, since whether a target reports a
+  `docs/records/measurement-ruled-out.jsonl`. A target wrongly recorded as ruled out is caught by no check, since whether a target reports a
   figure is a judgment no check can make.
 
 

@@ -591,11 +591,11 @@ fn the_records_a_clear_first_pass_writes_are_committed_with_the_work() {
     let (_dir, root, tree) = pool("hand-in-records");
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let records = |at: &Asked| {
-        put(at.tree, "dev/review-ledger.md", "a row\n");
+        put(at.tree, "docs/records/review-ledger.md", "a row\n");
         Vec::new()
     };
     landed(&handed(&tree, "clone", &records));
-    assert_eq!(done(&root).1, "dev/review-ledger.md\nrust/held.rs");
+    assert_eq!(done(&root).1, "docs/records/review-ledger.md\nrust/held.rs");
     assert_eq!(git(&tree, &["status", "--porcelain"]), "");
 }
 
@@ -869,11 +869,11 @@ fn a_build_half_s_tree_still_owes_its_section_at_the_landing() {
 fn a_measurement_hands_in_its_record_beside_its_section() {
     let (fx, tree) = briefed_as("hand-in-measurement", "measurement");
     let said = handed_in(&fx, &tree);
-    let none = "a measurement hands in its record beside its plan section, and the work holds nothing under dev/measurements/";
+    let none = "a measurement hands in its record beside its plan section, and the work holds nothing under docs/records/measurements/";
     refused_by_the_first_pass(&fx, &said, none);
     put(
         &tree,
-        "dev/measurements/2026-11-27/x/results.md",
+        "docs/records/measurements/2026-11-27/x/results.md",
         "| a | 1 s |\n",
     );
     // the record written, the stub section is still refused

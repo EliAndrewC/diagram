@@ -3,7 +3,7 @@
 //! by class, author-missed, and for the measured rows wall time and tokens (feature 294, FR-013 and US7; the GM 2026-10-01: *"I want to
 //! take a hard look at what it is doing, what it is buying us"*).
 //!
-//! The rows before feature 294 carry no class, so they are classified once, as data (`dev/review-ledger-r0.json`); the measured table's
+//! The rows before feature 294 carry no class, so they are classified once, as data (`docs/records/review-ledger-r0.json`); the measured table's
 //! rows carry their class and cost in the row. The Python read the measured rows by running `reviews ledger-rows`; here they are the
 //! guard's `shared::ledger::measured_rows`, asked in process (one implementation, FR-003).
 //!
@@ -260,7 +260,7 @@ pub fn report(totals: &Tally) -> String {
 ///
 /// What the Python raised: an unreadable or undecodable file, r0 that is not JSON, and what `tally` raises.
 pub fn census(root: &Path) -> Result<String, String> {
-    let r0_path = root.join("dev/review-ledger-r0.json");
+    let r0_path = root.join("docs/records/review-ledger-r0.json");
     let r0 = if r0_path.is_file() {
         let text =
             std::fs::read_to_string(&r0_path).map_err(|e| format!("{}: {e}", r0_path.display()))?;
@@ -268,7 +268,7 @@ pub fn census(root: &Path) -> Result<String, String> {
     } else {
         Value::Array(Vec::new())
     };
-    let ledger = root.join("dev/review-ledger.md");
+    let ledger = root.join("docs/records/review-ledger.md");
     let text =
         std::fs::read_to_string(&ledger).map_err(|e| format!("{}: {e}", ledger.display()))?;
     Ok(report(&tally(&r0, &universal(&text))?))

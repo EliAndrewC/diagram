@@ -13,7 +13,7 @@
 //! - `--delta ROOT` (`make static` and the push): every entry well formed, and each guard module, numeric threshold, gate-chain make
 //!   target, landing step (a script newly called from a landing recipe among them, 451 T269) and agent file the delta adds
 //!   (`detect.rs`) named by an entry's `covers:` line; else refused with the entry to write.
-//!   and each measurement it saves under `dev/measurements/` named by an entry of `docs/process/process-decisions.md` or `docs/process/audits/`
+//!   and each measurement it saves under `docs/records/measurements/` named by an entry of `docs/process/process-decisions.md` or `docs/process/audits/`
 //!   (`measured.rs`, 451 T320); `AUDIT_ENTRY_OK="<reason>"` passes it, recorded in the guard log;
 //! - `--range BASE HEAD [--root R] [--empty-register]`: the same over a past delta, the register read from HEAD (or none) - the replay
 //!   that measures whether it fires on correct work;

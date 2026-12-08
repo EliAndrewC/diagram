@@ -2,7 +2,7 @@
 //! builder?"): `l7r-gate rust prewarm --since <commit>`, started detached by `make builder-tree` when it hands a pool tree out
 //! (`task/src/builder_tree.rs`). A pool tree's build cache is warm for what the tree last built; the commits others landed since are
 //! compiled by the builder's first test run, and a builder reads for a median 4.6 to 5.7 minutes before its first source edit
-//! (`dev/measurements/2026-11-26/split-reproduction`). So the test builds of the crates whose build moved are asked while it reads.
+//! (`docs/records/measurements/2026-11-26/split-reproduction`). So the test builds of the crates whose build moved are asked while it reads.
 //!
 //! - WHAT IS BUILT: each crate whose build reads a file the commits `<since>..HEAD` changed - its own sources, a crate's it builds
 //!   from, the workspace's manifests (`Kept::reads_any` over the lint key's inputs, `Reads::Source`) - fewest dependencies first. The
@@ -31,7 +31,7 @@
 //!   or not. WHY: 468 T229's pre-warm warmed 0 coverage builds in 2 of 2 fix-ups - each builder's first `rust-test` or `lint-fix`,
 //!   2 to 3 min after its handout, ended it with its coverage builds queued behind 34-35 test builds - while the handout-to-first-
 //!   coverage-build lead is a median 7.8 min (1.3-41.9, 32 fix-ups) and every cold first coverage run (23 of 29 on 2026-12-05,
-//!   3,206 s) was shorter than its own (`dev/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md`).
+//!   3,206 s) was shorter than its own (`docs/records/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md`).
 //!   The handout names the repair entry too (`--repair <id>`, 468 T276): its gate goes on finding reds after the handout and the
 //!   lane appends them to that entry, so the pre-warm reads it again before each build and asks a crate red since next (`late.rs`).
 //! - IT YIELDS TO A BUILDER THAT ARRIVES (468 T240). A pool tree's release starts a pre-warm too, while the tree is idle
@@ -46,7 +46,7 @@
 //!   fails (`rust-lld: error: undefined hidden symbol ... .llvm.<n>`) until the crate's incremental directories are removed.
 //!   Measured 2026-11-26 on `rust/guard`: of 54 tries with a build cut, 29 then failed to link (SIGTERM 16 of 31, SIGKILL 7 of 10,
 //!   SIGINT 6 of 13) - each of them a cut that had changed files of the finished session in place, none a cut in the build's
-//!   first 3 s - and none of 20 tries left to finish did (`dev/measurements/2026-11-26/prewarm-link/`). (Inferred, not read in
+//!   first 3 s - and none of 20 tries left to finish did (`docs/records/measurements/2026-11-26/prewarm-link/`). (Inferred, not read in
 //!   rustc: the working session's files are hard links of the finished one's, written in place under the dev profile's
 //!   `opt-level = 2`.) No moment safe to kill at is visible from outside, so the crate in flight is always finished, its slot held
 //!   until then: a real run's call waits on cargo's own lock of the build directory for the rest of that one crate, holding no build
@@ -64,7 +64,7 @@
 //!   event log: 117 pre-warm builds of 30 s or more, 123.3 minutes, most of them `rust/guard/shared` at 90 to 150 s a handout,
 //!   with lines such as "116.2 s, 115.6 s of it finishing after a run started ... its build slot given back" - the largest
 //!   compile the slots did not bound, while the two memguard kills of 2026-12-02 came at 4 cargo and 20 to 22 rustc against 2 wide
-//!   slots and 1 small (470 T40, `dev/measurements/2026-12-02/470-t40-mem-peaks/results.md`). The hung bound is what ends a build
+//!   slots and 1 small (470 T40, `docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md`). The hung bound is what ends a build
 //!   that holds its slot too long, and a real run in its own tree loses nothing to the kept slot: it waits on cargo's lock of the
 //!   build directory, holding no slot, until this build ends (461 T253). A build still running at `L7R_PREWARM_HUNG` (fifteen minutes,
 //!   eleven times the longest crate measured) is taken for hung: its process group is killed, its line says so (code 137), and
@@ -122,7 +122,7 @@ const OFF: &str = "L7R_PREWARM";
 const CEILING: &str = "L7R_PREWARM_CEILING";
 /// `0` warms the test builds alone (feature 451 T411; GUESS, a knob, on: the passes added 17.3 s to a real handout's pre-warm of
 /// three crates, after 3.0 s of test builds, measured 2026-11-27 on `diagram-backlog-t271` - seconds nobody waits on, in a slot
-/// taken only while another is spare; `dev/measurements/2026-11-27/prewarm-keys/`).
+/// taken only while another is spare; `docs/records/measurements/2026-11-27/prewarm-keys/`).
 const LINT: &str = "L7R_PREWARM_LINT";
 /// THE CEILING (GUESS, a knob: `L7R_PREWARM_CEILING` seconds): fifteen minutes, the build slot's own ceiling - past the 4.6 to 5.7
 /// minutes a builder reads before its first edit, so a pre-warm nobody cut short is never left running under a tree for long.

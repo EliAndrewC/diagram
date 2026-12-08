@@ -79,7 +79,7 @@ checklist is now tagged or gone is refused until taken out, and so is a row the 
 | `self-assessment.md` | the self-assessment checklist (plan D19) | where a checklist is declared |
 | `criteria.md` | the adversarial reviewer criteria (plan D17) | where a reviewer criterion is declared |
 | `assessments/<YYYY-MM-DD>/` | each self-assessment run's record (plan D20) | where one has run |
-| `measurements/<YYYY-MM-DD>/<unit>/` | a measurement unit the decision cites, moved from `dev/measurements/` (484 T10) | where one is cited |
+| `measurements/<YYYY-MM-DD>/<unit>/` | a measurement unit the decision cites, moved from `docs/records/measurements/` (484 T10) | where one is cited |
 
 The checker refuses a missing or empty required file and a file of any other name: the names are predictable so that a reader and
 a tool find them, and a misspelled `measurement.jsonl` would hide a record. The coverage ledger's files (`reviewer-notes.md`,

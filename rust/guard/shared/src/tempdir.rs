@@ -28,7 +28,7 @@ pub(crate) static SWEEPS: AtomicUsize = AtomicUsize::new(0);
 
 /// The one subdirectory of the temp directory every `TempDir` is made in and the sweep lists (feature 462 T371, lever B of 451 T365), so
 /// no sweep reads the rest of `/tmp`: a listing of a `/tmp` of 5,443 entries in a 21.9 MB directory file was 14 to 16 ms, of a
-/// directory that never grew 0.06 ms + 0.41 ms each 1,000 entries (2026-11-26, `dev/measurements/2026-11-26/tmp-clutter/`). Never
+/// directory that never grew 0.06 ms + 0.41 ms each 1,000 entries (2026-11-26, `docs/records/measurements/2026-11-26/tmp-clutter/`). Never
 /// removed by this module, even empty: another thread's `create_dir_all` beneath it would fail unseen. A runner's leak check passes
 /// over it while it is empty and names what is inside it otherwise (`rustc.rs`'s `leak_checked`, `tests/hooks/hookrun.sh`).
 pub const SUBDIR: &str = "l7r-tmp";
@@ -46,7 +46,7 @@ impl TempDir {
     ///
     /// ONCE A PROCESS, EVERY TAG (feature 451 T370): the sweep lists the whole temp directory, and ran at every call - 14 to 16 ms a
     /// listing of a `/tmp` of 5,443 entries (161 ms each with 22 test threads at once), 509 of them in one run of the guard crate's
-    /// tests, 5.3 s by hand against 2.1 s under an empty `TMPDIR` (2026-11-26, `dev/measurements/2026-11-26/tmp-clutter/`). One
+    /// tests, 5.3 s by hand against 2.1 s under an empty `TMPDIR` (2026-11-26, `docs/records/measurements/2026-11-26/tmp-clutter/`). One
     /// listing takes every tag's leftovers, so a tag this process never makes is not left waiting for a process that does.
     pub fn new(tag: &str) -> Self {
         static SEQ: AtomicUsize = AtomicUsize::new(0);

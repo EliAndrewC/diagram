@@ -142,7 +142,7 @@ fn a_pass_written_twice_under_another_acted_on_cell_is_counted_once() {
         "applied or filed as the plan-verdict record records",
     ) + &row(
         "a gap",
-        "applied or filed as dev/guard-messages.tsv records",
+        "applied or filed as docs/records/guard-messages.tsv records",
     ) + &row(
         "a second gap",
         "applied or filed as the plan-verdict record records",

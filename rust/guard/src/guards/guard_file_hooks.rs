@@ -379,7 +379,7 @@ Change a budgeted stage's figure with the GM's own words:
     make budget-change PHASE=<stage> TO=<ops per thing> WORDS=\"<the GM's words>\"
 
 (a stage's FIRST budget is `make budget-set`, the whole roll's `make budget-program`, a rebuilt stage's acceptance `make budget-accept`;
-`make help` lists their arguments). The words are checked against the session and logged in dev/work-budget-changes.jsonl.
+`make help` lists their arguments). The words are checked against the session and logged in docs/records/work-budget-changes.jsonl.
 
 (rust/guard/src/guards/guard_file_hooks.rs; feature 443, 449 T225)"
     )

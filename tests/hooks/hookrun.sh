@@ -343,7 +343,7 @@ export USAGE_CAP_DIR="$WORK/$ID.usage-cap"
 # itself (grep over tests/hooks, 2026-11-28: test-sync-with-main.sh's GIT_CONFIG_GLOBAL=/dev/null alone, which these entries pass over).
 # MEASURED 2026-11-28, four git-heavy suites run alone, three alternating rounds, load 16-40: 309.3 s summed with git's default, 305.6 s
 # with this, one suite's runs in one arm spreading wider than the arms' gap - no gain this sample can show, and none in the journal's
-# commits (930 against 956); kept because it removes work and costs nothing (dev/measurements/2026-11-28/t568-hooks-fsync/results.md).
+# commits (930 against 956); kept because it removes work and costs nothing (docs/records/measurements/2026-11-28/t568-hooks-fsync/results.md).
 GN=${GIT_CONFIG_COUNT:-0}; case $GN in '' | *[!0-9]*) GN=0 ;; esac
 UNSYNCED_GIT=("GIT_CONFIG_COUNT=$((GN + 1))" "GIT_CONFIG_KEY_$GN=core.fsync" "GIT_CONFIG_VALUE_$GN=none")
 # NO SUITE'S GIT RUNS AN SSH (feature 469 T10, T12): test-sync-with-main.sh's `git fetch -q origin` against a fixture's ssh remote hung
@@ -369,7 +369,7 @@ UNSYNCED_GIT+=('GIT_SSH_COMMAND=hookrun_no_ssh() { echo "hookrun: a suite ran ss
 # user namespaces off, no unshare) the log says why and the suite runs on the disk, as before; L7R_TESTS_TMPFS=0 (the Rust runners'
 # knob) keeps the disk. The tmpfs's cap (2g, as the Rust runners', a GUESS: pages cost memory only as written, against the
 # containers' shared cap) - a full run's peak 193 MB, once entry-gate's and sync-with-main's fixtures stopped copying git objects
-# (858 MB before): dev/measurements/2026-12-01/473-t08-hooks-tmpfs/results.md.
+# (858 MB before): docs/records/measurements/2026-12-01/473-t08-hooks-tmpfs/results.md.
 WRAP=()
 rm -f "$WORK/$ID.left"; : > "$WORK/$ID.log"
 if [ "${L7R_TESTS_TMPFS:-1}" != 0 ]; then

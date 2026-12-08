@@ -34,7 +34,7 @@ The write refusals name the repair of a carry's conflict as the escape's case (1
 
 **The spec agents' own-paths commit (467 T32, `rust/guard/src/guards/spec_commit_hooks.rs`).** A `git commit` by `spec-amend` or
 `spec-cycle` is refused where it would carry a path outside its own feature's `specs/<feature>-*/` (and, for `spec-cycle`,
-`dev/review-ledger.md`), naming the commit limited to its own paths; `SPEC_COMMIT_OK` the escape, recorded. Why: several cycles
+`docs/records/review-ledger.md`), naming the commit limited to its own paths; `SPEC_COMMIT_OK` the escape, recorded. Why: several cycles
 commit in the one coordinating clone side by side (346, 358, 463, 467-474 on 2026-12-01), and a plain `git commit` sweeps in what
 another cycle staged (0 of 85 spec-agent commits had yet, 470 T04's count: a guard against a race not yet seen). Falsifier: a
 refusal of a commit that carried only its own feature's files (a false fire), or a spec-agent commit found carrying another

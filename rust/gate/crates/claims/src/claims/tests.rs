@@ -62,6 +62,8 @@ pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_shared::tempdir::Tem
     for dir in ["objects", "refs/heads", "refs/tags"] {
         std::fs::create_dir_all(root.join(".git").join(dir)).unwrap();
     }
+    // the records the claims tools append to, which the repository keeps in docs/records/ (484 T11)
+    std::fs::create_dir_all(root.join("docs/records")).unwrap();
     put(&root, "rust/phases/src/lib.rs", LIB);
     put(
         &root,
@@ -264,7 +266,7 @@ pub const RECORDED_PAGES: &str = r#"{"5a446aed967da80f": ["7d5a07ee41496c5d", "2
 pub const RECORDED_BLOBS: &str =
     r#"{"d8de3199da52b188": "3b949ddad95e20557cee0f406ee7ff635fd4b75d"}"#;
 
-/// The Walls section's words as [`record_all`] keeps them in the repository (feature 451 T210, T215: `dev/claims-section-words.jsonl`),
+/// The Walls section's words as [`record_all`] keeps them in the repository (feature 451 T210, T215: `docs/records/claims-section-words.jsonl`),
 /// one line a block, sorted by digest.
 pub const RECORDED_SECTION: &str = concat!(
     "{\"block\": \"25080c5fca325e96\", \"words\": \"- a list item continued\"}\n",
@@ -298,7 +300,11 @@ pub fn write_recorded(root: &Path, units: &str, pages: &str) {
         &serde_json::Value::Object(store).to_string(),
     );
     put(root, ".git/claims-page-blobs.json", RECORDED_BLOBS);
-    put(root, "dev/claims-section-words.jsonl", RECORDED_SECTION);
+    put(
+        root,
+        "docs/records/claims-section-words.jsonl",
+        RECORDED_SECTION,
+    );
 }
 
 /// The four files [`write_recorded`] writes: three as parsed values, the section words as written.
@@ -311,7 +317,8 @@ fn recorded_files(root: &Path) -> Vec<serde_json::Value> {
     .iter()
     .map(|f| serde_json::from_str(&std::fs::read_to_string(root.join(f)).unwrap()).unwrap())
     .collect();
-    let words = std::fs::read_to_string(root.join("dev/claims-section-words.jsonl")).unwrap();
+    let words =
+        std::fs::read_to_string(root.join("docs/records/claims-section-words.jsonl")).unwrap();
     files.push(serde_json::json!(words));
     files
 }

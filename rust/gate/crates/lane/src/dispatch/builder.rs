@@ -18,7 +18,7 @@
 //! reaching it as AFTER THE START says; the gate's end makes no second head start for it ([`started`]). WHY: over the 27 runner
 //! fix-ups of 2026-12-05 the wait from the `fixup` line to the builder's launch held 66.1 of 426.6 minutes (median 1.7; the lint
 //! and coverage batches' median 3.8, 40.3 minutes), while the builder's own median was 11.0 (468 T220,
-//! `dev/measurements/2026-12-05/468-t220-fixup-time/results.md`). Until T227 only a gate beside the owed review (468 T206) started
+//! `docs/records/measurements/2026-12-05/468-t220-fixup-time/results.md`). Until T227 only a gate beside the owed review (468 T206) started
 //! it there and every other gate held it for its end, one brief with every red: that cost is the restart's now. ONE LINE IS STILL
 //! HELD: a head start the side tree would take whole (468 T93, T207) starts no builder, and its line and each wake for reds
 //! appended before a start ([`deferred`]) are written moved with [`DEFERRED`] and no process - the gate's end (an attempt's, in the
@@ -346,7 +346,7 @@ pub enum Appended {
 /// commit, and the hand-in's refusal tells it (the land crate's `hand_in/fixup/later.rs`, 468 T28); 468 T100 told it by stopping
 /// it and starting another (a `claude -p` takes no second prompt), which on 2026-12-05 stopped 6 builders (r236, r241, r255,
 /// r256 twice, r258), 10.5 builder minutes thrown away and each successor reading its brief again (468 T220,
-/// `dev/measurements/2026-12-05/468-t220-fixup-time/results.md`). A hand-in under way (a `builder-done` under it) or in reads
+/// `docs/records/measurements/2026-12-05/468-t220-fixup-time/results.md`). A hand-in under way (a `builder-done` under it) or in reads
 /// [`Appended::Rides`]: the refusal may come too late, so the next attempt reads its reds by ONE FIX-UP A BATCH's rules.
 #[must_use]
 pub fn appended(common: &Path, proc: &Path, (batch, repair): (&str, &str)) -> Appended {

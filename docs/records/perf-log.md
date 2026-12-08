@@ -17,7 +17,7 @@ kept is `20261031T173305Z-444-start-diagram-backlog.json`. What replaced them me
 constitution VI as restated by v2.37.0):
 
     make work-budget                    # each hamlet stage's counted operations at 10/20/40/80 households against its budget
-    make work-budget WRITE=1            # the same, replacing the standing record dev/work-budget.md (runs under dev/work-budget/)
+    make work-budget WRITE=1            # the same, replacing the standing record dev/work-budget.md (runs under docs/records/work-budget/)
     make budget-sheets PHASE= COUNTS=   # a Mode A stage's counted operations against its per-sheet budget
     make work-budget-review ROUTE=      # the push's ratchet: every accepted stage held to its accepted figure and twice its budget
 

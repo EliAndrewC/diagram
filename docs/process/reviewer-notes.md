@@ -68,7 +68,7 @@ Whether any of it is kept or removed is his to decide; nothing was changed.
 ## His third message (2026-11-27, about 02:00 UTC), after the tree-idle measurement
 
 The session had answered his alarm at the second tier's 123 blocking minutes with a measurement (the pool trees idle 23% of
-the window, `dev/measurements/2026-11-27/tree-idle/results.md`), a fix (451 T394) and a re-measurement target of "under 10%
+the window, `docs/records/measurements/2026-11-27/tree-idle/results.md`), a fix (451 T394) and a re-measurement target of "under 10%
 idle, a guess".
 
 <!-- item: RN-004 -->
@@ -113,7 +113,7 @@ that assessment must weigh, with a breakdown by task, and the tooling it needs b
 <!-- END SOURCE -->
 
 What the session knows today of where token cost is and is not recorded (2026-11-27; a starting point for the feature, not a
-design): `make review-cost` and `dev/review-ledger.md` record each review pass's tokens in and out (cached and not); a builder's
+design): `make review-cost` and `docs/records/review-ledger.md` record each review pass's tokens in and out (cached and not); a builder's
 own report carries `subagent_tokens` at its end, but nothing books it to a task; 451's request (item 4) notes an agent's token cost
 is "Not logged today"; `make task-time` books minutes by category, never tokens. 451 T499 (in flight) measures one slice: how
 many bytes of the plan builders read into context.
@@ -187,7 +187,7 @@ tooling fix, read the other way: a metric that does not move is evidence about t
 <!-- END SOURCE -->
 
 What the session knows today that bears on it (2026-11-27; a starting point, not a design): the review agents' own yield is
-partly measured - `make review-cost` and `dev/review-ledger.md` give each pass's cost, `make tool-yield` how often a check changed
+partly measured - `make review-cost` and `docs/records/review-ledger.md` give each pass's cost, `make tool-yield` how often a check changed
 something - but nothing tunes a check's frequency from its yield, and nothing counts how many process changes a window made or
 reversed. The reversal tripwire (a block an earlier version had and a later dropped coming back, root CLAUDE.md) is the nearest
 thing to "changes it then has to back out", per plan section, not across the process. The case that prompted the message: the
@@ -578,7 +578,7 @@ smaller total is no verdict (his fourth message: no single metric is the target)
 His earlier messages of the exchange are verbatim in `specs/462-efficiency-backlog/request.md` (three sections: "lint and the
 test build - one compile, or lint at a later stage (T579)"; "blocking minutes against non-blocking minutes"; "a lint error does
 not cost a full landing - lint runs first") and his thirty-first message above. The trial's own record is
-`dev/measurements/2026-11-28/t579-lint-placement/results.md`, its task 462 T579, its plan section and both plan reviews in
+`docs/records/measurements/2026-11-28/t579-lint-placement/results.md`, its task 462 T579, its plan section and both plan reviews in
 `specs/462-efficiency-backlog/` (plan.md, plan-review.json); the task that replaced its verdict is 462 T583.
 
 1. **The proposal.** The GM asked why lint and the test build do not share a compile, then proposed the better change himself:
@@ -689,14 +689,14 @@ hand-ins restarted the lane under the hand landing (461 T152's defect). The sess
 conditions, and that it would not build one without his word, since it removes a check on `main`.
 He then approved the escape ("Yes, go ahead and add the true bypass as you suggest.", `docs/gm-rulings.md`).
 
-The step timeline of the six smallest tasks, what each fixed step bought and the ranked cuts: `dev/measurements/2026-11-28/small-task-floor/results.md`
+The step timeline of the six smallest tasks, what each fixed step bought and the ranked cuts: `docs/records/measurements/2026-11-28/small-task-floor/results.md`
 (measured 2026-11-28 from the builders' transcripts and `make task-time SINCE=6h`; its scripts beside it).
 
 ### CORRECTION to the thirty-fourth entry (2026-11-28, ~22:00Z): the session's claims in that exchange, against the measurement
 <!-- item: RN-046 -->
 
 The session agreed with him BEFORE the measurement came back, and four of its statements did not survive it
-(`dev/measurements/2026-11-28/small-task-floor/results.md`; the shares below computed 2026-11-28 from `make task-time SINCE=6h`'s
+(`docs/records/measurements/2026-11-28/small-task-floor/results.md`; the shares below computed 2026-11-28 from `make task-time SINCE=6h`'s
 per-task table, 30 tasks of more than five working minutes):
 
 - "the fixed cost per task, not the code, sets the time" - the fixed steps (plan section, decide and plan review, claims triage,
@@ -747,7 +747,7 @@ staging-to-develop or develop-to-main) is one of its settings to move and measur
 
 The blocked plan reviews of 461 and 462 over 2026-11-27 and 28, classified from the reviewer's text and the code each forced (26 task
 episodes: 12 edge, 3 interface, 2 internal redo, 5 scope only, 4 prose only; a dependent would have changed in 3, a few lines each;
-of the 17 that changed code the wrong case occurred in 3, was plausible in 8, dormant in 6): `dev/measurements/2026-11-28/review-blocks-classified/results.md`
+of the 17 that changed code the wrong case occurred in 3, was plausible in 8, dormant in 6): `docs/records/measurements/2026-11-28/review-blocks-classified/results.md`
 (classified 2026-11-28 by an agent reading the diffs; the small-route trial's timestamps beside it).
 
 ## His thirty-seventh message (2026-11-29): THE RECORDS' HOME - the committed run logs and the clone's local state, settled by the reviewer's first work
@@ -880,7 +880,7 @@ A second case, the same morning (the session's reading): lane-42's stop printed 
 > Okay, these are good example figures and tweaks to pass along to the process reviewer notes, since these are highly relevant numbers and design questions for it to consider.
 <!-- END SOURCE -->
 
-The figures (each from 461 T249's measurement, report `.git/l7r-reports/461-T249.md` and its files under dev/measurements/2026-11-30/, unless named otherwise):
+The figures (each from 461 T249's measurement, report `.git/l7r-reports/461-T249.md` and its files under docs/records/measurements/2026-11-30/, unless named otherwise):
 
 - The limit is machine-wide, not per builder: `L7R_BUILD_SLOTS` = 2 wide compiling cargo calls at `-j 22`, plus `L7R_BUILD_SLOTS_SMALL` = 1 (rust/gate/crates/rustc/src/rustc/slot.rs, set 2026-11-26 from a three-builder run: 6.4 GiB peak, load 42 on 22 cores). That run predates the three tiers; since 464 the correctness tier's and the lane's checks take the same slots as the builders.
 - What the slot costs now: `make task-time` 04:43Z-12:00Z booked 289.4 min waiting on a build slot against 284.4 min compiling - the slot's own falsifier (docs/process/audits/build-slot.md: waiting past the compile it saves) fires.

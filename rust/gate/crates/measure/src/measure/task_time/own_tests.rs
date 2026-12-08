@@ -1,7 +1,7 @@
 //! A task of ANOTHER feature landed in a develop-to-main batch (461 T196): the landing's line lists it `<f>:T<n>` under the tier's own
 //! feature (`464-develop-to-main-tier`), and the report's row reads its own feature from that, so its size, turns and tokens and its
 //! minutes are found under the key every other line of it is booked to. Over 2026-11-29T08:46Z-16:46Z 13 of the T512 table's 41 rows
-//! read +0 -0 and 0.0k though their commits stand on main (`dev/measurements/2026-11-29/461-t31-after/task-time-0846-1646.txt`).
+//! read +0 -0 and 0.0k though their commits stand on main (`docs/records/measurements/2026-11-29/461-t31-after/task-time-0846-1646.txt`).
 
 use std::collections::HashMap;
 

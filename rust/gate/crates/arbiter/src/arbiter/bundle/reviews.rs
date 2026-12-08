@@ -263,7 +263,7 @@ fn spec_rounds_in(base: &Path, out: &Path, subject: &str) -> Result<Vec<String>,
 
 /// The review ledger's rows of `check` that name `name`.
 fn ledger_rows(root: &Path, check: &str, name: &str) -> Result<Vec<String>, Fail> {
-    let ledger = root.join("dev").join("review-ledger.md");
+    let ledger = root.join("docs/records/review-ledger.md");
     if !ledger.is_file() {
         return Ok(Vec::new());
     }

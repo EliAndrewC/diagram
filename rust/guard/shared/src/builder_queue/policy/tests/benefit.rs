@@ -11,7 +11,7 @@ fn performance_work_ranks_by_its_benefit_and_an_unestimated_task_after_every_est
     let (_dir, clone) = world("benefit", "");
     put(
         &clone.join("specs/462-efficiency-backlog/tasks.md"),
-        "- [ ] T533 disk\n- [ ] T550 [perf] faster, no estimate\n- [ ] T551 [perf] [benefit: 0.5 min/day, GUESS] a claims-walk pass\n- [ ] T552 [perf] [benefit: 30 turns/day, dev/measurements/x.md] the session's turns\n- [ ] T553 [perf] [benefit: 45 min/day, dev/measurements/y.md] a lane stall\n- [ ] T554 [perf] [benefit: <n> min/day, <source>] a title that only quotes the form\n",
+        "- [ ] T533 disk\n- [ ] T550 [perf] faster, no estimate\n- [ ] T551 [perf] [benefit: 0.5 min/day, GUESS] a claims-walk pass\n- [ ] T552 [perf] [benefit: 30 turns/day, docs/records/measurements/x.md] the session's turns\n- [ ] T553 [perf] [benefit: 45 min/day, docs/records/measurements/y.md] a lane stall\n- [ ] T554 [perf] [benefit: <n> min/day, <source>] a title that only quotes the form\n",
     );
     let r = ranked(&clone, "");
     let perf: Vec<String> = r
@@ -32,13 +32,13 @@ fn performance_work_ranks_by_its_benefit_and_an_unestimated_task_after_every_est
 #[test]
 fn the_field_is_read_in_both_units_and_anything_else_is_unestimated() {
     use super::super::benefit::{of, tagged, value, MINUTES_PER_TURN, UNKNOWN};
-    let b = of("[perf] [benefit: 45 min/day, dev/measurements/y.md] a stall").unwrap();
+    let b = of("[perf] [benefit: 45 min/day, docs/records/measurements/y.md] a stall").unwrap();
     assert_eq!(
         (b.n, b.turns, b.source.as_str(), b.said()),
         (
             45.0,
             false,
-            "dev/measurements/y.md",
+            "docs/records/measurements/y.md",
             "45 min/day".to_owned()
         )
     );

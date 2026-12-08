@@ -5,7 +5,7 @@
 //! throw back the review it owed was owed by nothing (measured 2026-11-19 in a scratch mirror: an edited hamlet pushed at rust-only,
 //! the mirror's render-sync, the switch thrown - `review-gate: clean`). So the gate records each unit it sets aside, and each hamlet
 //! whose units it could not know (its redraw failed, which refuses nothing at rust-only) with its elements at the base, in the tracked
-//! `dev/deferred-reviews.jsonl`, one row each, its time and commit, committed with the push; at integrated every unit the record holds
+//! `docs/records/deferred-reviews.jsonl`, one row each, its time and commit, committed with the push; at integrated every unit the record holds
 //! open, that still stands, is owed (`all_owed`) until the gate finds its review and records it reviewed - on main, so a review one
 //! clone recorded clears it for every clone, where the verdict files are each clone's own.
 //!
@@ -30,7 +30,7 @@ use crate::Reply;
 use l7r_gate_pool::Kind;
 
 /// The record: append-only, merged by union (`.gitattributes`), so two clones' rows both stand.
-pub const RECORD: &str = "dev/deferred-reviews.jsonl";
+pub const RECORD: &str = "docs/records/deferred-reviews.jsonl";
 
 /// Why a moved hamlet's settlement-review is owed (444 FR-019, 449 T233).
 pub const MOVED: &str = "a pool hamlet the port moved (444 FR-019): drawn by the Rust stages alone since the Python hamlet engine was deleted (444 FR-024), its settlement-review owed at the throw back";
@@ -206,7 +206,7 @@ fn append(root: &Path, lines: &[Value]) -> Result<(), String> {
     }
     let path = root.join(RECORD);
     let write = || -> std::io::Result<()> {
-        std::fs::create_dir_all(root.join("dev"))?;
+        std::fs::create_dir_all(root.join("docs/records"))?;
         let mut f = std::fs::OpenOptions::new()
             .create(true)
             .append(true)

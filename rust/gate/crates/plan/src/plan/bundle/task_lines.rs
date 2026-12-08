@@ -4,7 +4,7 @@
 //! `docs/gm-rulings.md`, to "the pre-filter request", to an approval under another heading - names a record the bundle never held.
 //! Of the 6 plan review rounds of 2026-11-24 to 26 owed for his words missing from `request.md`, 3 (T233, T235, T254) cited him so,
 //! which 451 T308's task-line rule (`lint/task_line.rs`) cannot see: it reads quotes, and a reference quotes nothing
-//! (`dev/measurements/2026-11-26/plan-review-rounds/t308-results.md`). The task's line is where the session wrote what it was asked,
+//! (`docs/records/measurements/2026-11-26/plan-review-rounds/t308-results.md`). The task's line is where the session wrote what it was asked,
 //! so the bundle carries it - marked as the session's build of the GM's words, never his words verbatim, which stay `request.md`'s.
 
 use std::path::Path;

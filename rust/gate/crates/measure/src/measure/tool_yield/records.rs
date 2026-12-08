@@ -102,7 +102,7 @@ fn own_git_dir(dir: &Path) -> Option<PathBuf> {
 ///
 /// The ledger is not UTF-8 or cannot be read.
 pub fn ledger_rows(root: &Path) -> Result<Vec<[String; 5]>, Raised> {
-    let path = root.join("dev/review-ledger.md");
+    let path = root.join("docs/records/review-ledger.md");
     let text = if path.is_file() {
         read_text(&path)?
     } else {

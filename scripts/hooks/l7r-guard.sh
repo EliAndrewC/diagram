@@ -77,7 +77,7 @@ fi
 # newer <stamp>: true when a source is newer than <stamp>, or <stamp> is missing; a directory counts, so a file added or removed is a
 # change too. ONE `find -newer -print -quit` (451 T439): bash's `-nt` over a globstar walk was chosen to save find's fork when the walk
 # was small, but at 449 paths it cost 8.8 ms a call in place and find 4.7 (20 and 40 runs, load 23, 2026-11-27,
-# dev/measurements/2026-11-27/hook-floor/results.md) - every hook call pays it. Only the sources that exist are named (`.cargo/config.toml`
+# docs/records/measurements/2026-11-27/hook-floor/results.md) - every hook call pays it. Only the sources that exist are named (`.cargo/config.toml`
 # may be absent, and find fails on a missing start path). A find that fails falls back to the walk, never to "fresh". No kept stamp
 # replaces the walk: an edit moves only its file's time, so any stamp must still look at every file - or trust a signal that an edit
 # made through Bash, a git fast-forward or another session never gives.
@@ -106,7 +106,7 @@ stale() { newer "$GOOD" && ! failed_since; }
 # finds another building does not wait for the lock either (waiting is the same silent kill): it runs what is there.
 #
 # PAST THE LIMIT THE BUILD IS LEFT TO FINISH, NOT CUT (feature 451 T452): until T452 the limit was `timeout`'s SIGTERM to cargo, and a
-# build cut mid-write broke the next link 16 of 31 times on rust/guard (T336, dev/measurements/2026-11-26/prewarm-link/) - the likely
+# build cut mid-write broke the next link 16 of 31 times on rust/guard (T336, docs/records/measurements/2026-11-26/prewarm-link/) - the likely
 # writer of 2026-11-27's bad libl7r_guard rlib, 49 minutes of every hook on an old binary (T449). Now the build runs in a session of its
 # own (`setsid`: a hook's process group killed, or the session ending, leaves it running), its stdin /dev/null and its output in
 # build.log, holding guard.lock - taken by the call and handed down, so no second call starts another - and the call stops WAITING at
@@ -128,7 +128,7 @@ stale() { newer "$GOOD" && ! failed_since; }
 # the last good binary, as it could have at once. The wait buys one thing, the new guards on THIS call instead of the next, and every
 # other call made while a build runs already goes without it (the lock is never waited on). So a call that `scripts/hooks/l7r-hook`
 # marks (L7R_GUARD_HOOK=1), with a good binary to run, waits L7R_GUARD_STALE_SECS: 0, a GUESS knob. Its measurement
-# (dev/measurements/2026-11-28/t573-guard-wait/results.md): a warm build after ONE comment line took 0.9 to 17.3 s, median 7.0 (12 runs,
+# (docs/records/measurements/2026-11-28/t573-guard-wait/results.md): a warm build after ONE comment line took 0.9 to 17.3 s, median 7.0 (12 runs,
 # load 28-37), four restored files 24.6 s; a hook's build is the mirror's after a fast-forward, a landing's files, and the one on record
 # took 67.7 s (five other trees' last builds 17.5 to 49.7 s) - no wait of a few seconds covers these. Raise it only where most of a hook's
 # builds would end inside it.

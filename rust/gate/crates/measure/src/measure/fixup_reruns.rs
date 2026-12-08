@@ -1,7 +1,7 @@
 //! THE PARTIAL RE-RUN'S TABLE, ONE BATCH AT A TIME (468 T251): `l7r-gate measure fixup-reruns --lane <l7r-lane dir> [--repo <dir>]
 //! [--since ISO] [--until ISO]`, behind `make fixup-reruns`.
 //!
-//! WHY: 468 T223 (`dev/measurements/2026-12-06/468-t223-partial-rerun/results.md`) hand-read four fix-up batches (lane-218 to
+//! WHY: 468 T223 (`docs/records/measurements/2026-12-06/468-t223-partial-rerun/results.md`) hand-read four fix-up batches (lane-218 to
 //! lane-221) with one-off readers to price 468 T203's partial re-run (`land-tier-checks fixup-partial`), and T252 owes the same
 //! reading of the batches after them. One command reads them, by T223's method:
 //!

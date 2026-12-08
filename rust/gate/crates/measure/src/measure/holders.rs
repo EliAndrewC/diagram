@@ -1,5 +1,5 @@
 //! EACH BUILD-SLOT HOLDER KIND'S MEMORY, FROM THE EVENT LOGS AND THE SAMPLER (470 T50, promoting 470 T45's
-//! `dev/measurements/2026-12-02/470-t45-holder-peaks/holders.py`, which 470 T48's check reruns): `make holder-peaks`.
+//! `docs/records/measurements/2026-12-02/470-t45-holder-peaks/holders.py`, which 470 T48's check reruns): `make holder-peaks`.
 //!
 //! It reads every `Phase` line of the event logs (`l7r-events/*.jsonl`) whose step compiles or runs tests - `build`,
 //! `cover-build`, `tool-build`, `guard-cases`, `prewarm`, `lint`, `test`, `cover-run`, `suite` - and the sampler's rows (one every 10 s; their

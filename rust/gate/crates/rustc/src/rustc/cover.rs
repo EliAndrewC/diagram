@@ -129,7 +129,7 @@ pub(super) fn warm_env(world: &World, manifest: &Path) -> BTreeMap<String, Strin
 }
 
 /// THE JOINED FAMILIES (TRIAL, a knob: `L7R_COVER_JOINED`, family names apart by spaces; feature 472 T37, measured by 472 T25,
-/// `dev/measurements/2026-12-03/472-t25-cover-family-builds/results.md`): the five families were five cover directories and five
+/// `docs/records/measurements/2026-12-03/472-t25-cover-family-builds/results.md`): the five families were five cover directories and five
 /// cargo calls, 286.7 s of compile a five-family step at the median since 470 T76 against 31.5 s of slot wait, `l7r_shared` compiled
 /// instrumented in each of the five and four gate crates in both gate's and `mode_a`'s. The families named here share ONE cover
 /// directory (`cover-joined`), so `covered_each` groups their owed crates into one cargo call, one slot take; T25's guess is about
@@ -158,7 +158,7 @@ pub(super) fn cover_dir(world: &World, manifest: &Path) -> PathBuf {
         .unwrap_or_else(|| world.target.join(format!("cover-{dir}")))
 }
 
-/// THE WORKSPACE COVERAGE BUILD'S WEIGHT (feature 470 T48; measured by 470 T45, 2026-12-01..02, `dev/measurements/2026-12-02/
+/// THE WORKSPACE COVERAGE BUILD'S WEIGHT (feature 470 T48; measured by 470 T45, 2026-12-01..02, `docs/records/measurements/2026-12-02/
 /// 470-t45-holder-peaks/results.md`): a group of ten or more crates - the lane gate's 29-30, a coverage-repair builder's - is the one
 /// slot holder past a wide slot's 2.0 GiB, adding 3.3-4.7 GiB at the median and 4.85-5.23 at its peak at cargo's default -j 22
 /// (18-20 rustc, 0.24-0.29 GiB each), live in 7 of the 8 samples at or past memguard's 9.3 GiB; every other wide kind's p90 is
@@ -172,7 +172,7 @@ pub(super) fn cover_dir(world: &World, manifest: &Path) -> PathBuf {
 pub(super) const WIDE_CRATES: &str = "L7R_COVER_WIDE_CRATES";
 const WIDE_CRATES_DEFAULT: usize = 10;
 /// THE JOBS (GUESS, a knob: `L7R_COVER_JOBS`): ten rustc at once, 2.9 GiB at the measured 0.29 a rustc. Its wall time was
-/// measured by 470 T51 (2026-12-02, `dev/measurements/2026-12-02/470-t51-cover-jobs/results.md`) from the l7r-events
+/// measured by 470 T51 (2026-12-02, `docs/records/measurements/2026-12-02/470-t51-cover-jobs/results.md`) from the l7r-events
 /// `cover-build` Phase lines of 10+ crates compiling 20+. The lane gate's 9 builds at -j 10 had a median of 80.3 s. At -j 22 the
 /// lane's 62 had a median of 92.2 s, and every tree's 89 a median of 78.2 s. So -j 10 costs no wall time the logs can see. Its
 /// memory, with no other wide holder beside it, was at most 1.95 GiB (T45: 4.85-5.23 at -j 22), and no sample reached 8 GiB.
@@ -181,7 +181,7 @@ const WIDE_CRATES_DEFAULT: usize = 10;
 pub(super) const JOBS: &str = "L7R_COVER_JOBS";
 const JOBS_DEFAULT: usize = 10;
 /// EVERY WIDE SLOT OR ONE (MEASURED, a knob: `L7R_COVER_EVERY_SLOT`; feature 470 T76, 2026-12-03,
-/// `dev/measurements/2026-12-03/470-t76-one-wide-slot/results.md`): `0`, the default, a workspace build takes ONE wide slot as any
+/// `docs/records/measurements/2026-12-03/470-t76-one-wide-slot/results.md`): `0`, the default, a workspace build takes ONE wide slot as any
 /// build does; `1` gives back T48's hold of every one. At -j 10 it is a wide build like the others - after T48 it added 1.63 GiB
 /// at the median over its base with no other wide holder beside it (3.29 at most, 11 builds) - and a cold build of all 29 gate
 /// crates in one slot beside a `l7r-gate` tool build peaked at 7.70 GiB of the shared 9.3 (67 samples with both live). The second

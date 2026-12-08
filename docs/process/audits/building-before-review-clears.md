@@ -3,8 +3,8 @@ kind: adopted
 title: building before the plan review clears
 for: a new feature's first task is built, once its spec is FAITHFUL, while its plan review runs, so the session does not sit through the review's minutes before any code exists; the spec review still comes before implementation and the plan review still gates every tick and landing
 measured: 2026-11-25
-measurement: of 301 tasks with a task-level plan review (MODE 4 spec-fidelity rows of dev/review-ledger.md since 2026-11-19, features 449 and 451), 224 (74%) CLEAR on the first round; of the 69 blocked tasks whose first BLOCKED round could be read, 6 asked for a measurement, 13 for wording or form, 45 for code that built on what was there and 5 (about 7%: 451 T79, T186, T46, T102, T197) reversed built work; 18 more unreadable, their verdict files overwritten
-command: none yet - a read-only pass over the ledger, the verdict files and the plan.md diffs; its scripts and table are dev/measurements/2026-11-25/reversals/ (summary.txt the counts, table.tsv each blocked task's class)
+measurement: of 301 tasks with a task-level plan review (MODE 4 spec-fidelity rows of docs/records/review-ledger.md since 2026-11-19, features 449 and 451), 224 (74%) CLEAR on the first round; of the 69 blocked tasks whose first BLOCKED round could be read, 6 asked for a measurement, 13 for wording or form, 45 for code that built on what was there and 5 (about 7%: 451 T79, T186, T46, T102, T197) reversed built work; 18 more unreadable, their verdict files overwritten
+command: none yet - a read-only pass over the ledger, the verdict files and the plan.md diffs; its scripts and table are docs/records/measurements/2026-11-25/reversals/ (summary.txt the counts, table.tsv each blocked task's class)
 falsifier: on a later sample, BLOCKED rounds reverse built work often enough that the rework costs more than the wait the rule saves
 threshold: the share of BLOCKED rounds that reverse built work passing about one in five (today 5 of 69, about 7%)
 cost: make task-time's builder rows for a feature's first task - the minutes rebuilt after a BLOCKED spec or plan round; the rule itself runs nothing

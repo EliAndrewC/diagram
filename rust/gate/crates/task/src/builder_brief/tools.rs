@@ -1,7 +1,7 @@
 //! A MEASUREMENT BRIEF'S TOOLS LINE (461 T210; the GM 2026-11-29: "measurement / review tasks should default to producing reusable
 //! metrics-gathering scripts, even if those scripts are rarely used"): the measure subcommands a measurement starts from, and the
 //! earlier records' scripts whose names share a word with the task's line, so a repeat analysis is run or promoted, not rewritten.
-//! WHY: 249 scripts were saved under `dev/measurements/` that month and none was reused as a tool; 461 T31's builder made 78 calls,
+//! WHY: 249 scripts were saved under `docs/records/measurements/` that month and none was reused as a tool; 461 T31's builder made 78 calls,
 //! 37 reads and 28 inline snippets, re-deriving what `make task-time` computes.
 
 use std::collections::BTreeSet;
@@ -12,7 +12,7 @@ pub const TOOLS: &str = "`make task-time`, `make measure-compare A= B=`, `make c
 
 /// The most earlier scripts the line names. GUESS, a knob: two keeps the block under its 2,000-character cap on a real tree's path.
 /// Three until 474 T31 folded the decision entry's place into the STOP POINT (+78 characters): the block then ran past 2,000 with
-/// three of the test's 80-character paths (real ones: median 55, longest 75 of 283 under dev/measurements/, counted 2026-12-02).
+/// three of the test's 80-character paths (real ones: median 55, longest 75 of 283 under docs/records/measurements/, counted 2026-12-02).
 pub const MOST: usize = 2;
 
 /// Words too common in task lines and record names to tie a script to a question.
@@ -44,12 +44,12 @@ fn words(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-/// The scripts of `dev/measurements/<date>/<record>/` under `clone` (`.py`, `.sh`) whose record or file name shares a word with
+/// The scripts of `docs/records/measurements/<date>/<record>/` under `clone` (`.py`, `.sh`) whose record or file name shares a word with
 /// `lines`, the most shared first, then the newest record, at most [`MOST`].
 #[must_use]
 pub fn earlier(clone: &Path, lines: &[String]) -> Vec<String> {
     let asked = words(&lines.join(" "));
-    let base = clone.join("dev/measurements");
+    let base = clone.join("docs/records/measurements");
     let list = |p: &Path| -> Vec<std::path::PathBuf> {
         let mut v: Vec<_> = std::fs::read_dir(p)
             .into_iter()
@@ -116,26 +116,26 @@ mod tests {
             std::fs::create_dir_all(p.parent().unwrap()).unwrap();
             std::fs::write(p, "").unwrap();
         };
-        put("dev/measurements/2026-11-28/451-t9-quoted/t9-reader.py");
-        put("dev/measurements/2026-11-29/462-t3-quoted/count.sh");
-        put("dev/measurements/2026-11-27/462-t4-quoted/count.sh");
-        put("dev/measurements/2026-11-26/462-t5-quoted/old.py");
-        put("dev/measurements/2026-11-29/462-t3-quoted/quoted.txt");
-        put("dev/measurements/2026-11-29/other/unrelated.py");
-        put("dev/measurements/2026-11-29/loose-quoted.py");
+        put("docs/records/measurements/2026-11-28/451-t9-quoted/t9-reader.py");
+        put("docs/records/measurements/2026-11-29/462-t3-quoted/count.sh");
+        put("docs/records/measurements/2026-11-27/462-t4-quoted/count.sh");
+        put("docs/records/measurements/2026-11-26/462-t5-quoted/old.py");
+        put("docs/records/measurements/2026-11-29/462-t3-quoted/quoted.txt");
+        put("docs/records/measurements/2026-11-29/other/unrelated.py");
+        put("docs/records/measurements/2026-11-29/loose-quoted.py");
         let lines = ["the reader misreads a quoted path, measured".to_owned()];
         let got = earlier(&root, &lines);
         assert_eq!(
             got,
             [
-                "dev/measurements/2026-11-28/451-t9-quoted/t9-reader.py",
-                "dev/measurements/2026-11-29/462-t3-quoted/count.sh",
+                "docs/records/measurements/2026-11-28/451-t9-quoted/t9-reader.py",
+                "docs/records/measurements/2026-11-29/462-t3-quoted/count.sh",
             ]
         );
         let said = line(&root, &lines);
         let opens = said.starts_with("TOOLS first: `make task-time`, `make measure-compare A= B=`");
         assert!(opens, "{said}");
-        assert!(said.contains("earlier scripts for its question: dev/measurements/2026-11-28/451-t9-quoted/t9-reader.py, "), "{said}");
+        assert!(said.contains("earlier scripts for its question: docs/records/measurements/2026-11-28/451-t9-quoted/t9-reader.py, "), "{said}");
         let none = line(&root, &["a new question".to_owned()]);
         let unmatched =
             none.contains("earlier scripts for its question: none matched its line. A repeat");

@@ -2,7 +2,7 @@
 //! `tests/test_task_research_boxes.py` by feature 449 T131. Moved here from the `task` crate by 477 T121: its one test over the live
 //! tree reads every `specs/*/tasks.md`, and in `task` it made that crate declare `specs/`, so every tick or `make task-add` anywhere
 //! ran all of `task`'s tests again (773 compiled-nothing reruns, 8,414 s, 2026-11-27 to 2026-12-07,
-//! `dev/measurements/2026-12-07/477-t120-binary-key/record.md`). This crate declares the whole tree already (`reads = ["."]`), so the
+//! `docs/records/measurements/2026-12-07/477-t120-binary-key/record.md`). This crate declares the whole tree already (`reads = ["."]`), so the
 //! test costs its own run here and nothing more; the rule has no other reader, the tick's box rule being `task`'s `tick/text.rs`.
 //!
 //! THE REQUIREMENT IS A SHAPE, NOT A MEMORY. *"anytime we have a documented requirement that requires that we remember to do something,

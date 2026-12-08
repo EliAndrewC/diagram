@@ -341,7 +341,7 @@ exec 8>&-
 check "print-fresh: a lock held past the limit said" "$err" "another call's build held the lock past the 0.3 s limit; run again"
 
 # 6g. A BUILD PAST THE LIMIT IS NOT CUT (451 T452): the wrapper's `timeout` cut its own build at the limit, and T336 measured a cut build
-# breaking the next link 16 of 31 times (dev/measurements/2026-11-26/prewarm-link/). A call whose build outlasts its limit runs the last
+# breaking the next link 16 of 31 times (docs/records/measurements/2026-11-26/prewarm-link/). A call whose build outlasts its limit runs the last
 # good binary at the limit, as before; the build finishes detached under guard.lock, and the next call runs what it built
 touch_sources; check "past the limit: a good binary first" "$(run ok v19)" "v19 PreToolUse"
 # (the build held to an event, HOLD=$H, and each call's return read from the lock it still holds - no clock, 474 T49)

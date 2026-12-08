@@ -381,7 +381,7 @@ impl Run {
 pub const SLOT_WAIT: &str = "waiting on a build slot";
 
 /// THE UNMARKED SCRATCH HOLDS the record names (feature 451 T426): before the writer marked a wait on a scratch slot directory, its
-/// lines read like a real one. 451 T420's record (`dev/measurements/2026-11-27/slot-waits/results.md`) names the one known run - T355's
+/// lines read like a real one. 451 T420's record (`docs/records/measurements/2026-11-27/slot-waits/results.md`) names the one known run - T355's
 /// `lint-wait.sh`, in the pool tree `diagram-backlog-t270`, 01:48:50 to 02:01:30Z on 2026-11-27 - whose four waits (221.9 s) are the
 /// only `slot-wait` lines of that tree and span. (the tree's name, the first and last start, UTC)
 const KNOWN_SCRATCH: [(&str, &str, &str); 1] = [(

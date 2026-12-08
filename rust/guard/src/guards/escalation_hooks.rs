@@ -516,7 +516,7 @@ fn now_stamp() -> String {
 
 /// The clone's review ledger, read as `open(path).read()` reads it; none where it is missing or not UTF-8 (the Python's raise).
 fn ledger_text(clone: &Path) -> Option<String> {
-    std::fs::read_to_string(clone.join("dev/review-ledger.md")).ok()
+    std::fs::read_to_string(clone.join("docs/records/review-ledger.md")).ok()
 }
 
 /// How many measured rows the ledger holds when a review is dispatched; "0" where it cannot be read. The lint is `shared::ledger`, in

@@ -17,7 +17,7 @@
 //! A merge or cherry-pick names no file here: the coordinator reads it as a carry ([`git_args`]). NOT READ (461 T203, measured
 //! 2026-11-30 over the main session's 506 Bash calls since T148 landed: none wrote a held file - 4 `pull`s, all already up to
 //! date, a `reset --keep` of 1 free file, a `git show | git apply` of a free file): `pull`, `reset`, `revert`, `clean`, a
-//! whole-tree `checkout` and a patch on stdin; built when one does (the replay: `dev/measurements/2026-11-30/461-t203/`).
+//! whole-tree `checkout` and a patch on stdin; built when one does (the replay: `docs/records/measurements/2026-11-30/461-t203/`).
 // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the event log's write reader shared with it
 // GUARD_EDIT_OK: feature 461 T148 - the coordinator guard sees a git write of a held file
 // GUARD_EDIT_OK: feature 461 T203 - fixing a guard that fires on correct work: a free file's diff-then-apply

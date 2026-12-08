@@ -29,7 +29,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-const LEDGER: &str = "dev/review-ledger.md";
+const LEDGER: &str = "docs/records/review-ledger.md";
 
 /// What one decision reads.
 pub(crate) struct Ctx {
@@ -131,7 +131,17 @@ fn stages_ledger(cmd: &str, root: &str, row: bool, c: &Ctx) -> bool {
         staged += &c.git_private(root, &["diff", "--name-only"]);
     }
     if spaced.contains(" add ")
-        && (spaced.contains(LEDGER) || has(&[" -A ", " --all ", " -u ", " . ", " dev ", " dev/ "]))
+        && (spaced.contains(LEDGER)
+            || has(&[
+                " -A ",
+                " --all ",
+                " -u ",
+                " . ",
+                " docs ",
+                " docs/ ",
+                " docs/records ",
+                " docs/records/ ",
+            ]))
     {
         staged.push(' ');
         staged += &c.git_private(root, &["diff", "--name-only"]);
