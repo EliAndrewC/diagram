@@ -229,6 +229,39 @@ fn a_hold_out_takes_the_batch_s_own_revert_again_and_says_what_it_cannot() {
     assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
 }
 
+/// A HOLD-OUT LAYS NO BOX MAIN HOLDS AGAIN (477 T183; lane-324, 2026-12-08): `origin/main` holds a change's box where its landing
+/// put it, and the chain's filing and that change re-picked onto it append the box at the file's end - git's clean text merge laid
+/// 484 T27 twice and spec-lint refused the batch. The change's copy is still made (its subject kept, read as its change), the box
+/// once.
+#[test]
+fn a_hold_out_lays_no_box_main_already_holds_again() {
+    let w = world("lane-red-hold-out-box");
+    let l = lane(&w);
+    let rel = "specs/461-x/tasks.md";
+    git(&w.root, &["checkout", "-q", "--detach", &w.base]);
+    let b0 = at(&w.root, rel, "- [ ] T01 one\n- [ ] T02 two\n");
+    let boxed = "- [ ] T27 three\n      research: rendering\n";
+    let main = at(
+        &w.root,
+        rel,
+        &format!("- [ ] T01 one\n{boxed}- [ ] T02 two\n"),
+    );
+    git(&w.root, &["checkout", "-q", "--detach", &b0]);
+    let filed = "- [ ] T01 one\n- [ ] T02 two\n- [ ] T26 four\n";
+    at(&w.root, rel, filed);
+    let change = at(&w.root, rel, &format!("{filed}{boxed}"));
+    git(&w.root, &["update-ref", "refs/remotes/origin/main", &main]);
+    git(&w.common, &["update-ref", &ref_of("lane-5"), &change]);
+    let made = super::super::out::hold_out(&l, "lane-5", &w.root, &[w.y.clone()], None).unwrap();
+    assert!(made.built_on.is_empty(), "{made:?}");
+    let tip = git(&w.root, &["rev-parse", &ref_of("lane-5")]);
+    let text = git(&w.root, &["show", &format!("{tip}:{rel}")]);
+    assert_eq!(text.matches("T27").count(), 1, "{text}");
+    assert!(text.ends_with("- [ ] T26 four"), "{text}");
+    let subject = |c: &str| git(&w.root, &["log", "-1", "--format=%s%x00%at", c]);
+    assert_eq!(subject(&tip), subject(&change));
+}
+
 #[test]
 fn a_span_s_revert_at_a_prefix_s_gate_falls_back_to_the_change_s_and_else_reads_red() {
     let w = world("lane-red-gate");

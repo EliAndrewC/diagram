@@ -343,6 +343,34 @@ pub(super) fn picked(root: &Path, sha: &str) -> Result<Option<Vec<String>>, Stri
     Ok(Some(kept))
 }
 
+/// A LANE'S PICK OF ITS CHAIN ONTO MAIN FILES NO BOX AGAIN (477 T183): `sha` picked onto `root`'s HEAD uncommitted, the boxes it
+/// laid again dropped ([`again`]), then committed as `git cherry-pick --allow-empty --keep-redundant-commits` would - its message and
+/// authorship kept (`commit -C`, which the lane's reading of a copy as its change asks), a copy made whatever is left. False where the
+/// pick did not apply, its stop left for the caller to abort; the boxes dropped. WHY: lane-324's hold-out picked r369's c980dd224c
+/// onto an `origin/main` that held its 484 T27 box after T23, and git's clean merge appended it again after T26 - spec-lint refused
+/// the batch three times ("task id T27 is taken") and it was ended by hand (`ask:lane-324-dup-box`).
+///
+/// # Errors
+///
+/// git that cannot be run, a file that cannot be written, or the copy's commit refused.
+pub fn pick_copy(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> {
+    if git(root, &["cherry-pick", "-n", sha])?.0 != 0 {
+        return Ok(None);
+    }
+    let kept = again(root, sha)?;
+    let (rc, out) = git(
+        root,
+        &["commit", "-q", "--no-verify", "--allow-empty", "-C", sha],
+    )?;
+    if rc != 0 {
+        return Err(format!(
+            "the copy of {sha}'s pick failed: {}",
+            lines(&out).join(" | ")
+        ));
+    }
+    Ok(Some(kept))
+}
+
 #[cfg(test)]
 thread_local! {
     /// Set by a test: [`picked`] answers None at once, as a `-n` pick that did not apply.

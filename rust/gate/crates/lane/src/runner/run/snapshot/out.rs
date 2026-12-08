@@ -4,7 +4,7 @@
 //! changes and those built on them, and the rest run in the same batch.
 //!
 //! The candidate is made again on `origin/main`: each first-parent commit of the batch's ref past main picked onto it in chain order
-//! (`git cherry-pick`, which keeps the author's time and subject the carried rule reads, so `builder_done::held_by` reads each
+//! (`land`'s `pick_copy`, which keeps the author's time and subject the carried rule reads, so `builder_done::held_by` reads each
 //! landed change as main holding it, and the landing's own carry finds it held), but the held changes. A change whose pick stops
 //! without them is BUILT ON THEM: its pick aborted, it is held out with them - the algorithmically easier reading of "built on" (a
 //! later change resting on a held one's lines), measured by git rather than guessed. The batch's own commits are never built on
@@ -88,16 +88,8 @@ pub(in crate::runner::run) fn hold_out(
         if merge || held.contains(&from) {
             continue;
         }
-        let pick = git(
-            tree,
-            &[
-                "cherry-pick",
-                "--allow-empty",
-                "--keep-redundant-commits",
-                c,
-            ],
-        );
-        let stopped = pick.0 != Some(0);
+        // a box main already holds is not laid again where git's merge would append it (477 T183, `land`'s `pick_copy`)
+        let stopped = !matches!(l7r_gate_land::land::pick_copy(tree, c), Ok(Some(_)));
         if stopped {
             let _ = git(tree, &["cherry-pick", "--abort"]);
             let _ = git(tree, &["reset", "-q", "--hard"]);

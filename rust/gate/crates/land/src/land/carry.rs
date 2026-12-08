@@ -88,6 +88,7 @@ mod resolve;
 pub(super) mod sections;
 mod settled;
 mod taken;
+pub use taken::pick_copy;
 mod words;
 
 use resolve::resolve_parts;

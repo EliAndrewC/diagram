@@ -370,11 +370,17 @@ fn check_stale_tasks(
     bad
 }
 
+/// Check 7's fix for a second task under a taken id.
+const FILE_ANOTHER: &str =
+    "-file a task with `make task-add F=<n> TITLE=...`, which takes the next free id";
+/// Check 7's fix for one box laid twice, its words the same (477 T183): the source is a carry, which a new task would not mend.
+const CARRIED: &str = "- the same box twice: a carry (a pick or merge) laid it again, not a second filing - remove the later copy with the lines under it, and mend the carry that laid it";
+
 /// Check 7: a task id on two task lines of one feature's tasks - its `tasks.md` and the ticked tasks archived in `tasks-done.md` (feature
 /// 449 T142), read as one list: an id archived and filed again is taken as surely as one filed twice. Ids of two widths are one id
 /// (474 T23: 463 held both `T076` and `T76`), the first line's id named where it is written otherwise. Each file comes with its text.
 fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
-    let mut seen: BTreeMap<String, (String, String)> = BTreeMap::new();
+    let mut seen: BTreeMap<String, (String, String, String)> = BTreeMap::new();
     let mut bad = Vec::new();
     for (tasks, text) in files {
         for (n, line) in py_lines(text).enumerate() {
@@ -392,15 +398,26 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
                 format!("line {}", n + 1)
             };
             let key = l7r_shared::speckit::tasks::id_key(id);
-            if let Some((first, was)) = seen.get(&key) {
+            let words = line.split_once(id).map_or("", |(_, w)| w.trim());
+            if let Some((first, was, said)) = seen.get(&key) {
                 let first = if was == id {
                     first.clone()
                 } else {
                     format!("{first}, as {was}")
                 };
-                bad.push(format!("{}:{}: task id {id} is taken ({first}) -file a task with `make task-add F=<n> TITLE=...`, which takes the next free id", tasks.display(), n + 1));
+                // the same box twice is no second filing: a carry laid it again (477 T183, lane-324's 484 T27)
+                let fix = if !words.is_empty() && said == words {
+                    CARRIED
+                } else {
+                    FILE_ANOTHER
+                };
+                bad.push(format!(
+                    "{}:{}: task id {id} is taken ({first}) {fix}",
+                    tasks.display(),
+                    n + 1
+                ));
             } else {
-                seen.insert(key, (here, id.to_owned()));
+                seen.insert(key, (here, id.to_owned(), words.to_owned()));
             }
         }
     }

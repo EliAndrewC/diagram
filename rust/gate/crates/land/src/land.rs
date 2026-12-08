@@ -67,7 +67,7 @@ pub mod unfinished;
 mod verbs;
 mod writers;
 
-pub use carry::{tasks_md, tasks_union};
+pub use carry::{pick_copy, tasks_md, tasks_union};
 pub use cheap::Pass;
 use groups::Group;
 pub use route::{HandHold, NoHold, HAND_HOLD};

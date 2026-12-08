@@ -309,6 +309,16 @@ fn check_7_a_task_id_taken_twice() {
     let widths = check_duplicate_tasks(&texts(&[dir.join("tasks.md")]));
     assert_eq!(widths.len(), 1);
     assert!(widths[0].contains(":2: task id T76 is taken (line 1, as T076)"));
+    // 477 T183 (lane-324): the same box twice is a carry's copy, not a second filing - named so, no task-add sent
+    let boxed = "- [ ] T27 claims: two decisions\n      research: rendering\n";
+    std::fs::write(
+        dir.join("tasks.md"),
+        format!("{boxed}- [ ] T25 a page\n{boxed}"),
+    )
+    .unwrap();
+    let laid = check_duplicate_tasks(&texts(&[dir.join("tasks.md")]));
+    assert!(laid[0].contains(":4: task id T27 is taken (line 1) - the same box twice: a carry (a pick or merge) laid it again"), "{laid:?}");
+    assert!(!laid[0].contains("task-add"), "{laid:?}");
 }
 
 #[test]

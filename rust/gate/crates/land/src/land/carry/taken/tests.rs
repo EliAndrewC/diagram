@@ -1,6 +1,8 @@
 //! The boxes a re-applied change filed again, dropped (464 T134): by id and words, the lines under each with it.
 
-use super::{added, dropped, task, unstubbed, withdrawn};
+use l7r_gate_core::ci::fixtures::{commit, git, repo};
+
+use super::{added, dropped, pick_copy, task, unstubbed, withdrawn};
 
 #[test]
 fn a_box_s_id_and_words_are_read_and_anything_else_is_no_box() {
@@ -89,4 +91,45 @@ fn an_open_box_s_stub_and_a_closed_box_with_no_stub_leave_the_plan_as_it_is() {
         std::fs::read_to_string(dir.path().join("plan.md")).unwrap(),
         plan
     );
+}
+
+/// A LANE'S PICK OF ITS CHAIN FILES NO BOX AGAIN (477 T183, lane-324's 484 T27): main holds the box mid-file, the pick's clean merge
+/// would append it after the filing - dropped, the copy still made with its change's subject; a pick that stops is None, a copy git
+/// refuses to commit an error.
+#[test]
+fn a_pick_copy_lays_no_box_head_holds_and_still_makes_its_copy() {
+    let dir = repo("land-pick-copy");
+    let rel = "specs/484-x/tasks.md";
+    commit(&dir, rel, "- [ ] T01 one\n- [ ] T02 two\n");
+    let b0 = git(&dir, &["rev-parse", "HEAD"]);
+    let boxed = "- [ ] T27 three\n      research: rendering\n";
+    commit(&dir, rel, &format!("- [ ] T01 one\n{boxed}- [ ] T02 two\n"));
+    let main = git(&dir, &["rev-parse", "HEAD"]);
+    git(&dir, &["checkout", "-q", "--detach", &b0]);
+    let filed = "- [ ] T01 one\n- [ ] T02 two\n- [ ] T26 four\n";
+    commit(&dir, rel, filed);
+    let f = git(&dir, &["rev-parse", "HEAD"]);
+    commit(&dir, rel, &format!("{filed}{boxed}"));
+    let change = git(&dir, &["rev-parse", "HEAD"]);
+    git(&dir, &["checkout", "-q", "--detach", &main]);
+    assert_eq!(pick_copy(&dir, &f), Ok(Some(Vec::new())));
+    let said = pick_copy(&dir, &change).unwrap().unwrap();
+    assert!(said[0].contains("dropped: T27"), "{said:?}");
+    let text = git(&dir, &["show", &format!("HEAD:{rel}")]);
+    assert_eq!(text.matches("T27").count(), 1, "{text}");
+    let of = |c: &str| git(&dir, &["log", "-1", "--format=%s%x00%at", c]);
+    assert_eq!(of("HEAD"), of(&change));
+    // a pick that stops: None, its stop the caller's
+    git(&dir, &["reset", "-q", "--hard"]);
+    git(&dir, &["checkout", "-q", "--detach", &b0]);
+    commit(&dir, rel, "- [ ] T01 other\n- [ ] T02 two\n");
+    let clash = git(&dir, &["rev-parse", "HEAD"]);
+    git(&dir, &["checkout", "-q", "--detach", &main]);
+    assert_eq!(pick_copy(&dir, &clash), Ok(None));
+    git(&dir, &["reset", "-q", "--hard"]);
+    // a copy git refuses to commit (a signing that fails): said
+    git(&dir, &["config", "commit.gpgSign", "true"]);
+    git(&dir, &["config", "gpg.program", "false"]);
+    let e = pick_copy(&dir, &f).unwrap_err();
+    assert!(e.contains("the copy of"), "{e}");
 }
