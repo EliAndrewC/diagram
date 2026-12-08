@@ -32,3 +32,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T231 check whether 477 T224's tasks_union in under_staging can lay a block twice when a conflicted tasks.md holds it on both sides (the double-filing shape of T220/T221; seen by 477 T226)
       research: rendering
+- [ ] T232 a builder's shell commits into the coordinator clone when a cd fails: 477 T226's builder (b1) ran a repro at 20:58:52Z whose first line 'cd <scratchpad>/477-t226-exp && ... git init r && cd r' failed (no such directory), so its next lines - git add -A; git commit -qm c, three times - ran in the Bash tool's reset cwd /diagram/.worktrees/coordinator and made 5245d9d2a7, f6ccbda447, d06ff81ba4 (t.md), which reached staging and develop by filing and blocked every handout (ask:handouts-blocked-stray-test-commits). The builder's PreToolUse guard should refuse a git write (add, commit, init, reset) whose effective repository is the coordinator clone or another tree than the builder's own, with the compliant form (git -C <path>, mkdir -p X && cd X || exit 1) in its message
+      research: rendering
