@@ -2,6 +2,7 @@
 //! it in process: both sides' boxes kept, a removal over an edit of the open box, two edits of one box left to a hand.
 
 use super::super::{tasks_md, tasks_union};
+use std::fmt::Write as _;
 
 const BASE: &str = "- [ ] T1 one\n- [ ] T2 two\n";
 
@@ -21,12 +22,20 @@ fn a_tasks_md_is_merged_as_its_sides_union() {
     assert!(!why.is_empty());
 }
 
+/// One merge's task ids: the base's, ours, theirs and the ids the merge must hold.
+type Shape = (
+    [&'static str; 3],
+    [&'static str; 5],
+    [&'static str; 3],
+    [&'static str; 5],
+);
+
 /// Two-line task blocks under a head, a section after them.
 fn blocks(ids: &[&str]) -> String {
-    let each: String = ids
-        .iter()
-        .map(|id| format!("- [ ] {id} filed\n      research: rendering\n"))
-        .collect();
+    let each = ids.iter().fold(String::new(), |mut out, id| {
+        let _ = write!(out, "- [ ] {id} filed\n      research: rendering\n");
+        out
+    });
     format!("# Tasks\n\n{each}\n## After\n")
 }
 
@@ -38,7 +47,7 @@ fn blocks(ids: &[&str]) -> String {
 fn a_block_both_sides_hold_is_laid_once() {
     let dir = l7r_shared::tempdir::TempDir::new("l7r-land-union-once");
     let root = dir.path();
-    let shapes: [([&str; 3], [&str; 5], [&str; 3], [&str; 5]); 10] = [
+    let shapes: [Shape; 10] = [
         (
             ["T7", "T8", ""],
             ["T7", "T8", "T10", "", ""],

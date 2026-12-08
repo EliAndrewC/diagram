@@ -24,6 +24,7 @@ mod python;
 mod quoted;
 mod redirect;
 mod split;
+mod step;
 mod unsure;
 mod verdict;
 // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the event log's write reader shared with it
@@ -35,12 +36,13 @@ pub use marks::glob_is;
 pub use posix::normpath;
 use posix::{join, relpath};
 use python::{
-    carry_heredocs, heredoc_written, program_of, program_reads, python_c, script_program,
-    stdin_dash, stdin_program, with_argv, Judge, Program, Stdin, HEREDOC_WORD, PYTHON,
+    carry_heredocs, program_of, program_reads, python_c, stdin_dash, with_argv, Judge, Program,
+    Stdin, HEREDOC_WORD, PYTHON,
 };
 use quoted::{assigned_word, blanked, quotes_to_paths, strip_quote_chars, unheld};
 use redirect::{no_file_out, redirects};
 use split::{segments, Piece};
+use step::{cd_step, run_program};
 pub use verdict::{context_line, explain, judge, Verdict};
 #[cfg(test)]
 use {
@@ -853,26 +855,15 @@ fn walk_text(
             unsure.cd(eff.clone());
         }
         bind::read_where_it_stands(&seg, &mut env, home);
-        if matches!(toks.first(), Some(&"cd" | &"pushd" | &"popd")) {
-            // 451 T436: bash opens a `cd`'s redirects before it moves, where the shell stood and with its `$PWD` (measured
-            // 2026-11-27 under bash 5.3: `cd b > out1` and `cd b > $PWD/out2` standing in `a` each made `a/...`, nothing in `b`)
-            let opened = redirects(&seg)
-                .into_iter()
-                .map(|t| path_write(t, &env, home, eff.as_deref()))
-                .collect();
-            place(&mut targets, opened, (0, None, None), &showing, hint, main);
-        }
-        if matches!(toks.first(), Some(&"cd" | &"pushd")) {
-            let class;
-            (eff, class) = cd_to(&toks, &mut env, home, eff.take(), main);
-            if let Some(class) = class {
-                hint = class;
-                cd_into_main |= hint == "main";
-            }
-            continue;
-        }
-        if toks.first() == Some(&"popd") {
-            moved(&mut env, None, eff.take());
+        let at = (&mut eff, &mut hint, &mut cd_into_main);
+        if cd_step(
+            (&seg, &toks),
+            &mut env,
+            (home, main),
+            at,
+            &mut targets,
+            &showing,
+        ) {
             continue;
         }
         let mut writes = writes_in(&seg, &programs, &env, home, eff.as_deref());
@@ -884,16 +875,8 @@ fn walk_text(
         // read of the command D5's write (T31's stdin rule, now for that case alone), since that write was what refused
         // parse#72's and window#61's heredoc writers before their bodies were judged
         let at = eff.as_deref();
-        let stdin = stdin_program(&toks, upstream.as_deref(), &programs, &env, home, at);
-        // 467 T02: and, for make-only and gate-write, one run from a script file the same way, an unread script failing open
-        let (stdin, script) = match stdin {
-            Stdin::None if judge == Judge::Scripts => {
-                let new = heredoc_written(&seg, &toks, &programs, &written, &env, (home, at));
-                written.extend(new);
-                script_program(&toks, &written, &env, home, at)
-            }
-            s => (s, None),
-        };
+        let run = (seg.as_str(), &toks[..], upstream.as_deref());
+        let (stdin, script) = run_program(run, &programs, &mut written, &env, (home, at), judge);
         match stdin {
             Stdin::Unread => unread = true,
             Stdin::Program(q, body) if judge != Judge::Plain && !py_c::reads(&body, q, at) => {

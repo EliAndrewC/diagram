@@ -284,8 +284,8 @@ fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec
         );
     };
     let (mut paths, strays) = if shell {
-        let cwd = field(&event.input, "cwd");
-        (written(cmd, cwd, home), stray::stray(cmd, cwd, home))
+        let dir = field(&event.input, "cwd");
+        (written(cmd, dir, home), stray::stray(cmd, dir, home))
     } else {
         (vec![file.to_owned()], Vec::new())
     };
