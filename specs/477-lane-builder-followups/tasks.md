@@ -42,3 +42,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T221 a filing reached staging twice: 477 T220's task line and plan section stood twice at 1cce64d821 (tasks.md lines 43 and 45, plan.md 438-465 and 466-493), so check-1935's spec-lint refused 'task id T220 is taken' and develop stayed at c1f8eeffd7; the session removed the copy by hand - file-staged's content merge laid the same new block twice
       research: rendering
+- [ ] T222 land crate's take_main/base/tests.rs two_ticks_numbering_their_archive_parts_alike_merge_with_the_later_sides_part_renumbered fails at line 251 on staging's a644898cec itself (3 of 3 runs, found by 477 T219): archive/INDEX.md lacks the row for tasks-done/005-T92-T92.md or still names 003-T92 after the archive merge renumbers the part; the index.json asserts above it pass
+      research: rendering

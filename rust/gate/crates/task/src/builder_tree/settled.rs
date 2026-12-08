@@ -136,40 +136,22 @@ fn unfiled(p: &Pool, env: &Env) -> Option<String> {
 /// non-merge commit whose every path lies in a spec directory (`specs/<feature>/...`) is left out: no build reads it, the brief reads
 /// the task's line from `staging`, and the builder's hand-in carries its own delta, never the draft. A merge (the sync's of main)
 /// and any other commit still count, as before. None where the commits cannot be read: every commit counts.
+///
+/// BY CONTENT, NOT `staging..HEAD` (477 T219): a held filing gives `staging` a copy of the filing and moves the clone to its own
+/// commit merged with that copy (the land crate's `held::kept`, 477 T41), so every filing while a draft is held added its commit
+/// and its merge to `staging..HEAD` though `staging` held both changes - the clone on 2026-12-08 listed 14, 7 kept merges and 7
+/// spec-only commits, and would have refused with 7 where by content one commit, 482's held drafts, was lacked. So the commits
+/// counted are those whose change `staging` lacks by content ([`crate::lacked::lacking`], as `make file-staged` counts), the spec
+/// drafts among them still left out by their lacked paths: a merge whatever it lacks, any other commit lacking a path outside a
+/// spec directory.
 fn drafts(p: &Pool) -> Option<usize> {
-    let (rc, out) = git(
-        &p.clone,
-        &["rev-list", "--parents", "refs/heads/staging..HEAD"],
-    );
-    (rc == Some(0)).then_some(())?;
-    text(&out)
-        .lines()
-        .filter(|l| !l.is_empty())
-        .map(|line| {
-            let mut words = line.split(' ');
-            let sha = words.next().unwrap_or_default();
-            if words.count() != 1 {
-                return Some(true);
-            }
-            let (rc, paths) = git(
-                &p.clone,
-                &[
-                    "diff-tree",
-                    "--no-commit-id",
-                    "--no-renames",
-                    "--name-only",
-                    "-r",
-                    "-z",
-                    sha,
-                ],
-            );
-            (rc == Some(0)).then(|| {
-                let paths = String::from_utf8_lossy(&paths);
-                let mut paths = paths.split('\0').filter(|f| !f.is_empty()).peekable();
-                paths.peek().is_none() || !paths.all(spec_dir)
-            })
-        })
-        .try_fold(0, |n, counts| counts.map(|c| n + usize::from(c)))
+    let lacked = crate::lacked::lacking(&p.clone, "refs/heads/staging", "HEAD").ok()?;
+    Some(
+        lacked
+            .iter()
+            .filter(|c| c.merge || !c.paths.iter().all(|f| spec_dir(f)))
+            .count(),
+    )
 }
 
 /// Whether `rel` lies in a spec directory: `specs/<feature>/...`.

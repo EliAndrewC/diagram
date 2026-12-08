@@ -4,8 +4,7 @@
 use l7r_gate_core::ci::fixtures::{commit, git, repo, scratch};
 use l7r_shared::tempdir::TempDir;
 
-use super::super::super::branches::STAGING;
-use super::{diffs, lacked, split};
+use super::{diffs, lacked, lacking, must, split, STAGING};
 
 /// A repository at `tag` with one commit, `staging` at it.
 fn based(tag: &str) -> TempDir {
@@ -67,4 +66,40 @@ fn the_output_is_cut_at_each_asked_commit_one_asked_twice_included() {
             vec!["z.md".to_owned()]
         ]
     );
+}
+
+/// 477 T219: the commits themselves, each with whether it is a merge and the paths of its change lacked - a merge of a side line
+/// bringing a file staging lacks is lacked as a merge, for that path alone.
+#[test]
+fn the_lacked_commits_are_named_with_their_paths_and_merges() {
+    let root = based("lacked-named");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    commit(&root, "a.md", "a\n");
+    let side = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["checkout", "-q", "--detach", base.trim()]);
+    commit(&root, "b.md", "b\n");
+    git(&root, &["merge", "-q", "--no-edit", side.trim()]);
+    let named = lacking(&root, STAGING, "HEAD").unwrap();
+    let mut merges: Vec<(bool, Vec<String>)> =
+        named.into_iter().map(|c| (c.merge, c.paths)).collect();
+    merges.sort();
+    assert_eq!(
+        merges,
+        vec![
+            (false, vec!["a.md".to_owned()]),
+            (false, vec!["b.md".to_owned()]),
+            (true, vec!["a.md".to_owned()]),
+        ]
+    );
+}
+
+/// A git that cannot start is said as such.
+#[test]
+fn a_git_that_cannot_start_is_said() {
+    let dir = scratch("lacked-no-git");
+    let err = crate::with_git("/nonexistent/l7r-no-git", || {
+        must(&dir, &["rev-parse", "HEAD"])
+    })
+    .unwrap_err();
+    assert!(err.starts_with("git: "), "{err}");
 }
