@@ -31,7 +31,8 @@ The bundle gives, for each item: `SOURCE` (where its words are kept), `UNDER` (t
 `BY` (the idents of the decision ledgered as covering it) and **the item's words** - for a passage of the notes, the GM's quoted
 block AND the session's text kept with it (before the block where it is its section's first, and after it to the next item), all of
 it the item. A split child's words are the one concern an earlier ruling quoted. Then, once each, every ident's directory
-(`docs/process/<IDENT>/`), each file whole; `NO FILES` where the directory holds nothing.
+(`docs/process/<IDENT>/`), each file whole but those of its `measurements/` units, which a `MEASUREMENTS NOT BUNDLED` line names
+and does not give; `NO FILES` where the directory holds nothing.
 
 ## What you judge
 
