@@ -596,11 +596,13 @@ waits until it ends. Write nothing to the tree meanwhile."
     let sync = clone.join("scripts/sync-with-main.sh");
     // GUARD_EDIT_OK: feature 468 T245 - adding an operation: a merge the fast-forward's sync-in left unfinished is aborted
     let merging = mid_merge(clone);
+    // GUARD_EDIT_OK: 477 T189 - a hook's run is marked as one (`--hook`: logged `hook`, its gate queries build nothing), nothing
+    // refused is loosened
     if sync.is_file()
         && within(
             clone,
             "scripts/sync-with-main.sh",
-            &["sync-in"],
+            &["sync-in", "--hook"],
             Duration::from_secs(25),
         )
         && holds(&tip)

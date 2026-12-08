@@ -42,13 +42,15 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git check
 # gone, and with it the grandparent this once answered). One gate call on every prompt: about 20-50 ms (2026-12-01).
 SYNC_GATE="$(dirname "${BASH_SOURCE[0]}")/gates/l7r-gate.sh"
 # THE PROMPT HOOK'S RUN BUILDS NO GATE (477 T184; GUARD_EDIT_OK: the hook's path builds nothing it waits on, nothing refused is
-# loosened): `--background-render` is the hook's flag (clone_sync_hooks.rs `sync_script`), and its run asks every gate query of the
-# binary there is, stale or not, building none (L7R_GATE_STALE_OK, L7R_GATE_NO_BUILD; with no binary the query fails at once) - as the
-# hook's own queries do (477 T180, `ask_gate_built`). WHY: take_develop's `layout coordinator`, the pool index's fallback and
+# loosened): a hook's run is told by its flag - the prompt hook's `--background-render` (clone_sync_hooks.rs `sync_script`), and the
+# edit-time stale-base sync-in's `--hook` (its `within` call, bounded to 25 s; 477 T189: it passed none, so its runs were logged as
+# `hand` and asked the gate in the build-capable form), which marks the run as a hook's and changes nothing about rendering. A
+# hook's run is logged `hook` and asks every gate query of the binary there is, stale or not, building none (L7R_GATE_STALE_OK,
+# L7R_GATE_NO_BUILD; with no binary the query fails at once) - as the hook's own queries do (477 T180, `ask_gate_built`). WHY: take_develop's `layout coordinator`, the pool index's fallback and
 # state-sync's layout queries rebuilt a stale gate behind a build slot every builder held, past the hook's 60 s timeout (2026-12-08
 # 12:43:58Z and 12:44:58Z). Set per command, never exported into the script: the detached render runner builds as before. A run by
-# hand (no flag) asks as before, a stale gate rebuilt where it is asked.
-HOOK_RUN=""; RUN_BY=hand; for a in "$@"; do [ "$a" != --background-render ] || { HOOK_RUN=1; RUN_BY=""; }; done
+# hand (neither flag) is logged `hand` and asks as before, a stale gate rebuilt where it is asked.
+HOOK_RUN=""; RUN_BY=hand; for a in "$@"; do case "$a" in --background-render|--hook) HOOK_RUN=1; RUN_BY="" ;; esac; done
 built_only() { if [ -n "$HOOK_RUN" ]; then L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$@"; else "$@"; fi; }
 built_only_env() { [ -z "$HOOK_RUN" ] || export L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1; }   # the same, in a subshell's environment
 # EACH STEP'S SECONDS ARE WRITTEN AS IT RUNS (477 T184): the hook's timed-out prompts of 2026-12-08 left no record of which step held
@@ -271,12 +273,12 @@ take_develop() {
   echo "sync-with-main: the coordinator's tree took develop's tip $(git rev-parse --short "$dev")"
 }
 
-sync_in() { # [--mirror-only] [--background-render]
+sync_in() { # [--mirror-only] [--background-render] [--hook]
   # BOUNDED AND BACKGROUND, AND NO LOCK AT ALL WHEN THE MIRROR IS AT THE TIP (feature 442): a sync-in run by hand took the mirror
   # lock unbounded and rendered in the foreground, and after a landing it waited ~3 min behind that landing's own render-sync
   # (trial 441) - though the push had already brought the mirror to GitHub's tip. A foreground render by hand is `render-sync`.
   local mirror_only="" a skipped=""
-  for a in "$@"; do case "$a" in --mirror-only) mirror_only=1 ;; --background-render) : ;; esac; done
+  for a in "$@"; do case "$a" in --mirror-only) mirror_only=1 ;; --background-render|--hook) : ;; esac; done
   STEPS_LOG=$MAIN/.worktrees/.sync-in.steps.log
   [ "$(stat -c %s "$STEPS_LOG" 2>/dev/null || echo 0)" -le 4194304 ] || mv -f "$STEPS_LOG" "$STEPS_LOG.1" 2>/dev/null || :
   trap 'steps_end $?' EXIT
@@ -749,5 +751,5 @@ case "${1:-}" in
   # GUARD_EDIT_OK: feature 405 T35 (D7) - the landing returns once its work is on main; main's renders refresh behind it
   # (render_sync_background: the prompt hook's lock and log). A hand `render-sync` stays in the foreground.
   done)        trap 'backup_on_exit $?' EXIT; push_cmd; render_sync_background ;;
-  *)           die "usage: sync-with-main.sh sync-in [--mirror-only] [--background-render] | push | backup | mirror | render-sync | done" ;;
+  *)           die "usage: sync-with-main.sh sync-in [--mirror-only] [--background-render] [--hook] | push | backup | mirror | render-sync | done" ;;
 esac

@@ -59,9 +59,9 @@ fn copy(from: &Path, to: &Path) {
     assert!(done.unwrap().success());
 }
 
-/// The clone's sync: its output, its exit from `sync-rc` in the tree's own git directory, a fast-forward to `origin/main` when
-/// `sync-ff` is there.
-const SYNC: &str = "G=$(git rev-parse --git-dir); echo 'sync-with-main: NOTE kept'; echo said >&2\n\
+/// The clone's sync: its arguments to `sync-args` and its exit from `sync-rc` in the tree's own git directory, its output, a
+/// fast-forward to `origin/main` when `sync-ff` is there.
+const SYNC: &str = "G=$(git rev-parse --git-dir); echo \"$*\" > \"$G/sync-args\"; echo 'sync-with-main: NOTE kept'; echo said >&2\n\
 [ -f \"$G/sync-ff\" ] && git merge -q --ff-only refs/remotes/origin/main\nexit $(cat \"$G/sync-rc\" 2>/dev/null || echo 0)";
 
 /// The template, made once: the checkout `diagram` (one commit, `origin/main` at it), its coordinator worktree, the old shape's clone
@@ -601,6 +601,9 @@ fn a_tree_behind_is_fast_forwarded() {
         &w.edit("s", "", &w.clone.join("a.txt")),
         "so main was merged in"
     ));
+    // a hook's run, so its steps are logged as the hook's and its gate queries build nothing (477 T189)
+    let args = std::fs::read_to_string(w.gitdir.join("sync-args")).unwrap();
+    assert_eq!(args, "sync-in --hook\n");
 }
 
 #[test]

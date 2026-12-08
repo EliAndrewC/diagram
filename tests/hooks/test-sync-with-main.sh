@@ -1072,6 +1072,15 @@ grep -Eq ' hook end exit=0 [0-9]+\.[0-9]{3}s$' "$steps" && yes_ || no_ "no end l
 OUT=$(cd "$c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in 2>&1)
 check "a sync-in by hand" 0 $?
 grep -q '^- - layout coordinator$' "$glog" && yes_ || no_ "a hand sync-in asked its layout query under the hook's no-build: $(cat "$glog")"
+grep -Eq ' hand end exit=0 [0-9]+\.[0-9]{3}s$' "$steps" && yes_ || no_ "the hand run's end is not labeled hand: $(cat "$steps" 2>/dev/null)"
+# the edit-time stale-base sync-in (clone_sync_hooks.rs, `--hook`, 477 T189): a hook's run too, logged as one and building nothing;
+# red before T189, when that call passed no flag and its run was logged as `hand` with every query in the build-capable form
+: > "$glog"; : > "$steps"
+OUT=$(cd "$c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in --hook 2>&1)
+check "the edit hook's sync-in" 0 $?
+grep -Eq ' hook end exit=0 [0-9]+\.[0-9]{3}s$' "$steps" && yes_ || no_ "the edit hook's run is not labeled hook: $(cat "$steps" 2>/dev/null)"
+grep -q '^1 1 layout coordinator$' "$glog" && ! grep -v '^1 1 ' "$glog" >/dev/null && yes_ \
+  || no_ "a gate query on the edit hook's path could build: $(cat "$glog")"
 }
 
 case_44() {  # 477 T188: not yet measured
