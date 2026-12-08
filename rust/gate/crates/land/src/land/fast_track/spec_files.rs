@@ -15,6 +15,12 @@
 //!   there the union never ran (measured 2026-12-08: of 6 of 477 T231's shapes as commits, 4 merged cleanly and 3 of them held
 //!   T10 twice).
 //!
+//! THE FAST TRACK'S OWN MERGES TOO (477 T235): a filing's lay onto `develop` (`tip` given as the base: `develop`'s side is then
+//! the hand-ins' change taken back, so a rule lays the filing's lines alone - a hand-in's line before the filing's, its archived box
+//! and its plan section all stay off `develop`) and `promote`'s merge of a snapshot with `develop`'s tip, which waited or returned
+//! the caller's error on any conflict (477 T234's test: 2 of 477 T231's 6 shapes conflict in git, both forms). Measured
+//! 2026-12-08: 3 of 4 hand-in shapes and both of 477 T231's laid right where the old merge waited or erred.
+//!
 //! Any other conflicted path, a side missing, or a rule's stop leaves the merge undone, said with the path and why. A DECISION: the
 //! merge's rules, not the task line's other roads - a tick made again on `staging`'s tip runs every check of the tick twice, on
 //! a tip whose own state can refuse it, and a retry meets the same conflict.
@@ -64,17 +70,22 @@ fn ruled(tree: &Path, path: &str, blobs: [Option<&str>; 3]) -> Result<String, St
     }
 }
 
-/// The tree of `ours` (`staging`'s tip) and `theirs` merged, a conflicted tasks.md or plan.md merged by its rule (the module's doc):
-/// `Ok(Err)` naming the path left and why, or what failed.
+/// The tree of `ours` (`staging`'s tip) and `theirs` merged (`base` their merge base where given), a conflicted tasks.md or plan.md
+/// merged by its rule (the module's doc): `Ok(Err)` naming the path left and why, or what failed.
 ///
 /// # Errors
 /// A git call that cannot be started.
 pub(super) fn merged(
     tree: &Path,
+    base: Option<&str>,
     ours: &str,
     theirs: &str,
 ) -> Result<Result<String, String>, String> {
-    let (rc, out) = git(tree, &["merge-tree", "--write-tree", ours, theirs])?;
+    let based = base.map(|b| format!("--merge-base={b}"));
+    let mut args = vec!["merge-tree", "--write-tree"];
+    args.extend(based.as_deref());
+    args.extend([ours, theirs]);
+    let (rc, out) = git(tree, &args)?;
     let mut lines = out.lines();
     let written = lines.next().unwrap_or_default().trim().to_owned();
     if rc == 0 {
@@ -130,7 +141,7 @@ fn file(tree: &Path, at: &str, path: &str) -> Result<(String, String), String> {
 
 /// The tree `of` with each `specs/*/tasks.md` git merged from both of `sides` holding a task block twice that neither side does,
 /// laid once (477 T233, the module's doc) - or the path and why its two copies were left.
-pub(super) fn laid_once(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> {
+fn laid_once(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> {
     let mut fixed = Vec::new();
     for path in both_changed(tree, sides, of)? {
         let (mode, merged) = file(tree, of, &path)?;

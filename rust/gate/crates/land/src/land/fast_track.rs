@@ -6,15 +6,16 @@
 //!
 //! [`filed`]: once `make file-staged` moved `staging` from `tip` to `to`, and every path that move changed is spec-only ([`spec_only`]:
 //! the record of the work, no engine code and no Rust), the move's change is laid onto `develop`'s tip as a commit of its own (a
-//! three-way merge with `tip` as base, so a line a hand-in wrote on `staging` stays off `develop`), `staging` takes that commit by a
-//! merge first - so `staging` always holds `develop` - and `develop` is moved onto it by the swap. A filing carrying anything else,
-//! a change that does not lay onto `develop`, a second task line it would put there, or a swap lost to another writer leaves
-//! `develop` as it stood: the filing waits for the promotion, said in one line. A line written by a hand-in comes with code and
-//! still waits (468 T186).
+//! three-way merge with `tip` as base, so a line a hand-in wrote on `staging` stays off `develop`; a conflicted `specs/*/tasks.md`
+//! or `plan.md` settled by `spec_files.rs`'s rules on that base, 477 T235, which lay the filing's lines alone beside a hand-in's
+//! change to the file), `staging` takes that commit by a merge first - so `staging` always holds `develop` - and `develop` is moved
+//! onto it by the swap. A filing carrying anything else, a change that does not lay onto `develop`, a second task line it would put
+//! there, or a swap lost to another writer leaves `develop` as it stood: the filing waits for the promotion, said in one line. A
+//! line written by a hand-in comes with code and still waits (468 T186).
 //!
 //! [`promote`]: the correctness tier, `develop`'s other writer, moves `develop` to a snapshot it ran green; where a filing moved
-//! `develop` meanwhile by spec-only commits, the snapshot and `develop`'s tip are merged, `staging` takes the merge, and `develop`
-//! moves onto it - in place of the error a lost swap was (`develop was moved by another writer`). A move by anything else is still
+//! `develop` meanwhile by spec-only commits, the snapshot and `develop`'s tip are merged (a conflicted tasks.md or plan.md by
+//! `spec_files.rs`'s rules, 477 T235), `staging` takes the merge, and `develop` moves onto it - in place of the error a lost swap was (`develop was moved by another writer`). A move by anything else is still
 //! that error, the caller's to say. The merge is taken wherever the green commit lacks `develop`'s tip (468 T195), not only where
 //! `develop` moved during the run: a filing taken before the snapshot leaves a bisection's first prefix without it, and its
 //! spec-only test reads what the merge adds to the green commit.
@@ -52,27 +53,6 @@ fn not_spec(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String>
     Ok(lines(&names).into_iter().find(|p| !spec_only(p)))
 }
 
-/// The tree of `ours` and `theirs` merged (`base` their merge base where given), each `specs/*/tasks.md` block git laid twice laid
-/// once (477 T234: `spec_files.rs`'s `laid_once`, as 477 T233 did for `under_staging`; 3 of 477 T231's 6 shapes merged cleanly with
-/// the block doubled, in both a filing's lay and the tier's merge) - or why not: a path conflicts, or a block's two copies differ.
-fn merged(
-    tree: &Path,
-    base: Option<&str>,
-    ours: &str,
-    theirs: &str,
-) -> Result<Result<String, String>, String> {
-    let based = base.map(|b| format!("--merge-base={b}"));
-    let mut args = vec!["merge-tree", "--write-tree"];
-    args.extend(based.as_deref());
-    args.extend([ours, theirs]);
-    let (rc, out) = git(tree, &args)?;
-    if rc != 0 {
-        return Ok(Err("a path conflicts".to_owned()));
-    }
-    let written = out.lines().next().unwrap_or_default().trim().to_owned();
-    Ok(spec_files::laid_once(tree, [ours, theirs], &written))
-}
-
 fn commit(tree: &Path, of: &str, parents: &[&str], msg: &str) -> Result<String, String> {
     let mut args = vec!["commit-tree", of];
     for p in parents {
@@ -103,7 +83,7 @@ fn under_staging(
                 Ok(must(tree, &["rev-parse", &format!("{tip}^{{tree}}")])?)
             }
             // a tasks.md or plan.md both changed merged by the carry's rules (477 T224, `spec_files.rs`)
-            _ => spec_files::merged(tree, &tip, c)?,
+            _ => spec_files::merged(tree, None, &tip, c)?,
         };
         let of = match kept {
             Ok(of) => of,
@@ -183,7 +163,7 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     if let Some(p) = not_spec(tree, tip, to)? {
         return Ok(Track::Waits(format!("it carries {p}, not spec-only")));
     }
-    let of = match merged(tree, Some(tip), &d, to)? {
+    let of = match spec_files::merged(tree, Some(tip), &d, to)? {
         Ok(of) => of,
         Err(why) => {
             return Ok(Track::Waits(format!(
@@ -275,7 +255,7 @@ pub fn promote(
             if !holds(tree, base, &now)? || not_spec(tree, base, &now)?.is_some() {
                 return Ok(Err(now));
             }
-            let Ok(of) = merged(tree, None, green, &now)? else {
+            let Ok(of) = spec_files::merged(tree, None, green, &now)? else {
                 return Ok(Err(now));
             };
             // what the merge adds to `green`, read from the trees: a criss-cross (a prefix and develop's earlier merge of the one

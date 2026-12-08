@@ -96,26 +96,27 @@ fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
     let said = filed(&root, &tip, &to).unwrap().said();
     assert!(said.contains("does not hold develop"), "{said}");
     git(&root, &["update-ref", DEVELOP, &tip]);
-    // a change that does not lay onto develop: a hand-in on staging edited the line the filing writes beside
-    let d = on(&root, &tip, &[(TASKS_MD, &line("T11"))]);
+    // a change that does not lay onto develop: a hand-in on staging edited the line the filing writes beside, in a spec file no
+    // rule merges (a tasks.md there is the union's since 477 T235)
+    let note = "specs/451-x/note.md";
+    let d = on(&root, &tip, &[(TASKS_MD, &line("T11")), (note, "a\n")]);
     git(&root, &["update-ref", DEVELOP, &d]);
     let edited = line("T11").replace("T9 nine", "T9 nine, edited");
     let s = on(
         &root,
         &d,
-        &[("rust/x.rs", "fn x() {}\n"), (TASKS_MD, &edited)],
+        &[
+            ("rust/x.rs", "fn x() {}\n"),
+            (TASKS_MD, &edited),
+            (note, "a, edited\n"),
+        ],
     );
-    let to = on(
-        &root,
-        &s,
-        &[(
-            TASKS_MD,
-            &edited.replace("edited\n", "edited\n- [ ] T12 filed\n"),
-        )],
-    );
+    let to = on(&root, &s, &[(note, "a, edited\nfiled\n")]);
     let said = filed(&root, &s, &to).unwrap().said();
-    let laid = said.contains("its change does not lay onto develop");
-    assert!(laid, "{said}");
+    let laid = "its change does not lay onto develop";
+    assert!(said.contains(laid), "{said}");
+    let stop = "specs/451-x/note.md (no rule merges it)";
+    assert!(said.contains(stop), "{said}");
     // a second task line develop would take
     git(&root, &["update-ref", DEVELOP, &s]);
     let twice = edited.replace("edited\n", "edited\n- [ ] T9 again\n");
@@ -486,7 +487,7 @@ fn a_spec_file_conflict_no_rule_settles_is_said_with_its_path() {
             &line("T10").replace("T10 filed", "T10 filed, theirs"),
         )],
     );
-    let why = super::spec_files::merged(&root, &ours, &theirs)
+    let why = super::spec_files::merged(&root, None, &ours, &theirs)
         .unwrap()
         .unwrap_err();
     assert!(why.starts_with("specs/451-x/tasks.md ("), "{why}");
@@ -495,12 +496,12 @@ fn a_spec_file_conflict_no_rule_settles_is_said_with_its_path() {
     git(&root, &["rm", "-q", TASKS_MD]);
     git(&root, &["commit", "-qm", "gone"]);
     let gone = git(&root, &["rev-parse", "HEAD"]);
-    let why = super::spec_files::merged(&root, &gone, &theirs)
+    let why = super::spec_files::merged(&root, None, &gone, &theirs)
         .unwrap()
         .unwrap_err();
     assert_eq!(why, "specs/451-x/tasks.md (a side lacks it)");
     // no such commit: the scratch index cannot read what git wrote
-    let why = super::spec_files::merged(&root, "no-such", &theirs)
+    let why = super::spec_files::merged(&root, None, "no-such", &theirs)
         .unwrap()
         .unwrap_err();
     assert!(why.starts_with("git read-tree "), "{why}");
@@ -633,7 +634,9 @@ fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() 
         let t = on(&root, &b, &[(TASKS_MD, &blocks(theirs))]);
         let rc = super::super::unfinished::git(&root, &["merge-tree", "--write-tree", &o, &t]);
         clean += usize::from(rc.unwrap().0 == 0);
-        let of = super::spec_files::merged(&root, &o, &t).unwrap().unwrap();
+        let of = super::spec_files::merged(&root, None, &o, &t)
+            .unwrap()
+            .unwrap();
         let got = git(&root, &["show", &format!("{of}:{TASKS_MD}")]);
         if got != blocks(want).trim_end() {
             wrong.push(format!("{ours:?} with {theirs:?}: {got}"));
@@ -647,7 +650,7 @@ fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() 
     let o = on(&root, &b, &[(TASKS_MD, &blocks(&["T7", "T8", "T10"]))]);
     let restated = blocks(&["T7", "T10"]).replace("T10 filed", "T10 filed, restated");
     let t = on(&root, &b, &[(TASKS_MD, &restated)]);
-    let why = super::spec_files::merged(&root, &o, &t)
+    let why = super::spec_files::merged(&root, None, &o, &t)
         .unwrap()
         .unwrap_err();
     let stop = "specs/451-x/tasks.md (the merge laid task";
@@ -655,7 +658,8 @@ fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() 
 }
 
 /// 477 T234, RED FIRST: 477 T231's shapes through fast_track's own merge - a filing's lay onto develop (its base given) and the
-/// tier's merge of a snapshot with develop's tip (git's base) - each laid the block both sides hold once.
+/// tier's merge of a snapshot with develop's tip (git's base) - each laid the block both sides hold once, the two shapes git
+/// conflicts on settled by the union since 477 T235 (they waited, or were the caller's error).
 #[test]
 fn a_block_both_sides_hold_is_laid_once_by_the_filing_s_and_the_tier_s_merge() {
     let (_d, root) = tiers("fast-track-merged-once");
@@ -698,20 +702,15 @@ fn a_block_both_sides_hold_is_laid_once_by_the_filing_s_and_the_tier_s_merge() {
             &["T8", "T10"],
         ),
     ];
-    let (mut wrong, mut conflicts) = (Vec::new(), 0);
+    let mut wrong = Vec::new();
     for (base, ours, theirs, want) in shapes {
         let b = on(&root, &start, &[(TASKS_MD, &blocks(base))]);
         let o = on(&root, &b, &[(TASKS_MD, &blocks(ours))]);
         let t = on(&root, &b, &[(TASKS_MD, &blocks(theirs))]);
         for (form, given) in [("filed", Some(b.as_str())), ("promote", None)] {
-            let of = match super::merged(&root, given, &o, &t).unwrap() {
-                Ok(of) => of,
-                Err(why) => {
-                    assert_eq!(why, "a path conflicts");
-                    conflicts += 1;
-                    continue;
-                }
-            };
+            let of = super::spec_files::merged(&root, given, &o, &t)
+                .unwrap()
+                .unwrap();
             let got = git(&root, &["show", &format!("{of}:{TASKS_MD}")]);
             if got != blocks(want).trim_end() {
                 wrong.push(format!("{form} {ours:?} with {theirs:?}: {got}"));
@@ -720,6 +719,138 @@ fn a_block_both_sides_hold_is_laid_once_by_the_filing_s_and_the_tier_s_merge() {
     }
     let said = wrong.join("\n");
     assert!(wrong.is_empty(), "{} of 12 wrong:\n{said}", wrong.len());
-    // shapes 4 and 5 conflict in git, both forms: a wait (the filing) or the caller's error (the tier), never a lay
-    assert_eq!(conflicts, 4);
+}
+
+/// `ids`' plan sections, one a task.
+fn sections(ids: &[&str]) -> String {
+    ids.iter()
+        .map(|i| format!("### {i} section\n\ntext of {i}\n\n"))
+        .collect()
+}
+
+/// 477 T235, RED FIRST: a filing whose lay onto develop conflicts in git beside a hand-in's change to the same spec file (the
+/// hand-in's line before the filing's, its edit of the line beside it, its archived box, its plan section before the filing's):
+/// the spec files' rules, `tip` as the base, lay the filing's change alone, where the old merge waited for the promotion on any
+/// conflict.
+#[test]
+fn a_filing_whose_lay_conflicts_beside_a_hand_in_is_laid_by_the_spec_files_rules() {
+    let (_d, root) = tiers("fast-track-filed-ruled");
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let plan_md = "specs/451-x/plan.md";
+    let edited = |ids: &[&str]| blocks(ids).replace("T8 filed", "T8 filed, edited");
+    // (path, develop's text, the hand-in's on staging, the filing's)
+    let cases = [
+        (
+            TASKS_MD,
+            blocks(&["T7", "T8"]),
+            blocks(&["T7", "T8", "T9"]),
+            blocks(&["T7", "T8", "T9", "T10"]),
+        ),
+        (
+            TASKS_MD,
+            blocks(&["T7", "T8"]),
+            edited(&["T7", "T8"]),
+            edited(&["T7", "T8", "T10"]),
+        ),
+        (
+            TASKS_MD,
+            blocks(&["T7", "T8"]),
+            blocks(&["T7"]),
+            blocks(&["T7", "T10"]),
+        ),
+        (
+            plan_md,
+            sections(&["T7"]),
+            sections(&["T7", "T9"]),
+            sections(&["T7", "T9", "T10"]),
+        ),
+    ];
+    let wants = [
+        blocks(&["T7", "T8", "T10"]),
+        blocks(&["T7", "T8", "T10"]),
+        blocks(&["T7", "T8", "T10"]),
+        sections(&["T7", "T10"]),
+    ];
+    let (mut wrong, mut conflicts) = (Vec::new(), Vec::new());
+    for ((path, develop, handed, filing), want) in cases.iter().zip(wants) {
+        let d = on(&root, &start, &[(path, develop)]);
+        git(&root, &["update-ref", DEVELOP, &d]);
+        let tip = on(
+            &root,
+            &d,
+            &[("rust/x.rs", "fn x() { 1 }\n"), (path, handed)],
+        );
+        let to = on(&root, &tip, &[(path, filing)]);
+        git(&root, &["update-ref", STAGING, &to]);
+        let base = format!("--merge-base={tip}");
+        let laid = ["merge-tree", "--write-tree", &base, &d, &to];
+        if super::super::unfinished::git(&root, &laid).unwrap().0 == 1 {
+            conflicts.push(*path);
+        }
+        let track = filed(&root, &tip, &to).unwrap();
+        let got = git(&root, &["show", &format!("{DEVELOP}:{path}")]);
+        if !matches!(track, Track::Moved { .. }) || got != want.trim_end() {
+            wrong.push(format!("{path}: {}{got}", track.said()));
+        }
+        assert_eq!(
+            git(&root, &["show", &format!("{STAGING}:{path}")]),
+            filing.trim_end()
+        );
+    }
+    let (n, said) = (wrong.len(), wrong.join("\n"));
+    assert!(wrong.is_empty(), "{n} of 4 wrong:\n{said}");
+    // all but the edited line conflict in git: the old merge waited on those 3
+    assert_eq!(conflicts, [TASKS_MD, TASKS_MD, plan_md]);
+}
+
+/// 477 T235, RED FIRST: 477 T231's two shapes git conflicts on, through the correctness tier's move of `develop` over a filing it
+/// took meanwhile: merged by `tasks_union`, where the old merge returned the caller's error (develop moved by another writer).
+#[test]
+fn the_tier_s_move_over_a_filing_that_conflicts_in_a_tasks_md_merges_it_by_the_union() {
+    let (_d, root) = tiers("fast-track-promote-ruled");
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let shapes: [(&[&str], &[&str], &[&str], &[&str]); 2] = [
+        (
+            &["T7", "T8"],
+            &["T7", "T8", "T10"],
+            &["T10", "T7"],
+            &["T10", "T7"],
+        ),
+        (
+            &["T6", "T7", "T8"],
+            &["T6", "T7", "T8", "T9", "T10"],
+            &["T6", "T8", "T10"],
+            &["T6", "T8", "T9", "T10"],
+        ),
+    ];
+    let mut wrong = Vec::new();
+    for (base, ours, theirs, want) in shapes {
+        let b = on(&root, &start, &[(TASKS_MD, &blocks(base))]);
+        let green = on(
+            &root,
+            &b,
+            &[("rust/g.rs", "fn g() {}\n"), (TASKS_MD, &blocks(ours))],
+        );
+        let now = on(&root, &b, &[(TASKS_MD, &blocks(theirs))]);
+        git(&root, &["update-ref", DEVELOP, &now]);
+        git(&root, &["update-ref", STAGING, &green]);
+        let merge = ["merge-tree", "--write-tree", &green, &now];
+        let rc = super::super::unfinished::git(&root, &merge).unwrap().0;
+        assert_eq!(rc, 1, "git conflicts");
+        match promote(&root, &green, &b, &now).unwrap() {
+            Ok(to) => {
+                assert_eq!(git(&root, &["rev-parse", DEVELOP]), to);
+                assert!(holds(&root, &to, STAGING));
+                let got = git(&root, &["show", &format!("{to}:{TASKS_MD}")]);
+                if got != blocks(want).trim_end() {
+                    wrong.push(format!("{ours:?} with {theirs:?}: {got}"));
+                }
+            }
+            Err(stands) => wrong.push(format!(
+                "{ours:?} with {theirs:?}: the caller's error at {stands}"
+            )),
+        }
+    }
+    let (n, said) = (wrong.len(), wrong.join("\n"));
+    assert!(wrong.is_empty(), "{n} of 2 wrong:\n{said}");
 }
