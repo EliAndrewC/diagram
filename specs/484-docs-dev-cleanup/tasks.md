@@ -47,5 +47,3 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T42 since 484 T32's split of docs/process/process-decisions.md, coverage rows RN-110 to RN-116 (docs/process/coverage.jsonl) still name docs/process/process-decisions.md while their text sits in its parts - the reviews and checks readers cannot find it; repoint each row at the part holding its text (seen by 484 T34)
       research: rendering
-- [ ] T43 Makefile ledger-owed recipe: 484 T04 left no space between --ledger "<root>/docs/records/review-ledger" and $(if $(WRITE),--write ...), so every make ledger-owed WRITE= fails 'unrecognized arguments' (the folder path and --write glued); add the space and a hooks or make-target test that runs ledger-owed WRITE= once
-      research: rendering
