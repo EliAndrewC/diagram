@@ -97,7 +97,6 @@ pool/*/*/.*.render-cache
 legacy-hand-authored-pool/*/*/*.svg
 legacy-hand-authored-pool/*/*/*.png
 legacy-hand-authored-pool/*/*/*.html
-dev/placement-stages/
 pool/index.html
 
 # THE RESEARCH RECORD'S BUILT PAGES (feature 301, GM 2026-10-01: "we should definitely stop checking the assembled
@@ -138,8 +137,6 @@ top_up-improvement.md
 
 # feature 130: the GitHub credential a push reads (see development-secrets.ini.example)
 development-secrets.ini
-# feature 129: raw cProfile output stays out of this repository (FR-011a); the derived table is committed
-dev/perf-raw/
 # the prefix reservation ledger (feature 265 FR-010): host state shared by every clone, never committed
 .specify/prefixes.jsonl
 # feature 288: the sources-consulted ledger and the page cache keyed by URL - host state under the MIRROR's .specify/,

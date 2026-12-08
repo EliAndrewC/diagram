@@ -166,13 +166,13 @@ fn the_rust_stage_gate_holds_every_engine_landing_and_the_port_switch_reads_it_a
     assert!(rust_refusal(&r)
         .unwrap()
         .starts_with("no Rust stage gate record"));
-    put(&root, "dev/rust-gate/failing.json", "[]\n");
+    put(&root, ".git/l7r-records/rust-gate/failing.json", "[]\n");
     put(
         &root,
-        "dev/rust-gate/1.json",
+        ".git/l7r-records/rust-gate/1.json",
         &json!({"engine": "K0", "failing": 0}).to_string(),
     );
-    put(&root, "dev/rust-gate/2.json", "not json");
+    put(&root, ".git/l7r-records/rust-gate/2.json", "not json");
     assert!(rust_refusal(&r)
         .unwrap()
         .starts_with("no Rust stage gate record"));
@@ -186,16 +186,16 @@ fn a_failing_rust_stage_record_refuses_the_landing_and_is_read_as_a_rate() {
     let r = Repo::new(&root);
     commit(&root, "rust/phases/src/w.rs", "fn f() {}\n");
     let key = r.engine_key(None);
-    put(&root, "dev/rust-gate/failing.json", "[]\n");
+    put(&root, ".git/l7r-records/rust-gate/failing.json", "[]\n");
     put(
         &root,
-        "dev/rust-gate/1.json",
+        ".git/l7r-records/rust-gate/1.json",
         &json!({"engine": "K0", "failing": 0}).to_string(),
     );
-    put(&root, "dev/rust-gate/2.json", "not json");
+    put(&root, ".git/l7r-records/rust-gate/2.json", "not json");
     put(
         &root,
-        "dev/rust-gate/3.json",
+        ".git/l7r-records/rust-gate/3.json",
         &json!({"engine": r.engine_key(None), "failing": 2}).to_string(),
     );
     let key_now = r.engine_key(None);
@@ -219,16 +219,16 @@ fn at_rust_only_a_failing_rust_stage_record_is_a_rate_and_a_passing_one_ends_the
     let r = Repo::new(&root);
     commit(&root, "rust/phases/src/w.rs", "fn f() {}\n");
     let key = r.engine_key(None);
-    put(&root, "dev/rust-gate/failing.json", "[]\n");
+    put(&root, ".git/l7r-records/rust-gate/failing.json", "[]\n");
     put(
         &root,
-        "dev/rust-gate/1.json",
+        ".git/l7r-records/rust-gate/1.json",
         &json!({"engine": "K0", "failing": 0}).to_string(),
     );
-    put(&root, "dev/rust-gate/2.json", "not json");
+    put(&root, ".git/l7r-records/rust-gate/2.json", "not json");
     put(
         &root,
-        "dev/rust-gate/3.json",
+        ".git/l7r-records/rust-gate/3.json",
         &json!({"engine": key, "failing": 2}).to_string(),
     );
     assert!(rust_refusal(&r).unwrap().contains("2 failing seed(s)"));
@@ -242,7 +242,7 @@ fn at_rust_only_a_failing_rust_stage_record_is_a_rate_and_a_passing_one_ends_the
     assert_eq!(cli(&["rust-owed".to_owned()], &root).code, 1);
     put(
         &root,
-        "dev/rust-gate/4.json",
+        ".git/l7r-records/rust-gate/4.json",
         &json!({"engine": key, "failing": 0}).to_string(),
     );
     assert_eq!(rust_refusal(&r), None);

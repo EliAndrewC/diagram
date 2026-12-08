@@ -5,7 +5,8 @@
 //! GM's ruling of 2026-08-24 keeps them. The common directory is the clone's for a pool worktree too, so every tree of a clone and
 //! the lane's tree write ONE store and nothing is merged at a landing; `scripts/state-sync.sh` carries it to the private
 //! tooling-state repository beside `l7r-events` and `record-checks`. Every reader and writer of the four logs asks this module for
-//! the path - never `dev/<log>` - and nothing commits a record any more. The store's documentation is `docs/records/`.
+//! the path - never `dev/<log>` - and nothing commits a record any more. The store's documentation is `docs/records/`. Feature 484
+//! T12 moved two more logs in the same way: the Rust stage gate's records and the idle runs' verdicts.
 
 use std::path::{Path, PathBuf};
 
@@ -20,9 +21,14 @@ pub const RUN: &str = "run-log";
 pub const PERF: &str = "perf-log";
 /// The cohort records `l7r-gate cohort check` reads.
 pub const COHORT: &str = "cohort-log";
+/// The Rust stage gate's records (2026-10-31 to 11-06; nothing writes one since 444 T39), read by the cohort's `rust_refusal`; moved
+/// out of the tree's `dev/` by 484 T12.
+pub const RUST_GATE: &str = "rust-gate";
+/// The idle runs' verdicts (`idle_tests_hooks.rs`), moved out of the tree's `dev/` by 484 T12.
+pub const IDLE: &str = "idle-log";
 
-/// The four logs the store holds, in the order the move and the documentation name them.
-pub const LOGS: [&str; 4] = [BYPASS, RUN, PERF, COHORT];
+/// The logs the store holds, in the order the move and the documentation name them.
+pub const LOGS: [&str; 6] = [BYPASS, RUN, PERF, COHORT, RUST_GATE, IDLE];
 
 /// The store of the tree at `root`: `<its git common dir>/l7r-records` (a pool worktree's common dir is its clone's today, the main
 /// checkout's in the develop branch layout). A `.git` file is read by the layout resolver ([`common_dir`](crate::layout::common_dir),
@@ -47,7 +53,7 @@ pub fn log_dir(root: &Path, log: &str) -> PathBuf {
 
 #[cfg(test)]
 mod tests {
-    use super::{log_dir, store, BYPASS, COHORT, LOGS, PERF, RUN, STORE};
+    use super::{log_dir, store, BYPASS, COHORT, IDLE, LOGS, PERF, RUN, RUST_GATE, STORE};
 
     // GUARD_EDIT_OK: feature 476 T08 - step 11 unit R-G6: the beside-the-clone worktree case removed, the checkout's case named so
     /// The checkout, its `.git` a directory, keeps the store there (the develop branch layout's `/diagram`).
@@ -60,7 +66,7 @@ mod tests {
             log_dir(d.path(), RUN),
             d.path().join(".git/l7r-records/run-log")
         );
-        assert_eq!(LOGS, [BYPASS, RUN, PERF, COHORT]);
+        assert_eq!(LOGS, [BYPASS, RUN, PERF, COHORT, RUST_GATE, IDLE]);
     }
 
     /// 463 T008: in the develop branch layout every tree - the coordinator's, the lane's, a builder's, each

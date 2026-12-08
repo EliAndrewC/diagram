@@ -23,10 +23,6 @@ pub(super) use alone::Told;
 use stood::{keep_line, kept_lines, line_of, now, time_of};
 pub(super) use test_files::test_only;
 
-/// The append-only records every run writes in the tree: no test reads them, and keying on them would re-run every crate's tests after
-/// every run. The run, bypass and perf records are written to the run records' store outside the tree since 462 T595, so only the idle
-/// log is left here.
-pub(super) const RECORDS: [&str; 1] = ["dev/idle-log/"];
 /// What every crate's build reads beside its own sources: `.cargo/config.toml` its flags (rust-lld, feature 449 T96), so a change to it
 /// runs every check again.
 pub(super) const WORKSPACE: [&str; 7] = [
@@ -689,8 +685,7 @@ fn inputs<'a>(
             (owner(path).is_some_and(|o| mine.contains(o)) && !super::changed::notes(path))
                 || WORKSPACE.contains(&path.as_str())
                 || (reads == Reads::Own && RUSTFMT.contains(&path.as_str()))
-                || (declared.iter().any(|d| under(path, d))
-                    && !RECORDS.iter().any(|r| path.starts_with(r)))
+                || declared.iter().any(|d| under(path, d))
         })
         .map(|(p, i)| (p.as_str(), i.as_str()))
         .collect()

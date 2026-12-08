@@ -319,7 +319,7 @@ expensive in terms of me having to wait for it time becomes very cheap because i
 to run unattended."* So a session that finishes a turn and hears nothing for its staggered wait
 (60-120 min of awake time, restarted on a laptop resume, one runner at a time across sessions) runs
 `make idle-tests` - the whole `done` gate, never the AWS-reserved FULL sweep (the GM's ruling) - in
-its tree, and the next prompt opens with the verdict (`dev/idle-log/`). What it never does: run in
+its tree, and the next prompt opens with the verdict (the run records store's `idle-log/`, `docs/records/idle-log.md`). What it never does: run in
 `/diagram`, run twice per idle, run again on a tree unchanged since its last green idle run, or make the
 GM wait - a prompt aborts a run in progress. The scope lock is relaxed for that run and only for
 it: `switches.read` unlocks the scope solely for a process that descends from the idle timer, which

@@ -3,6 +3,7 @@
 # 2026-11-29: "changing the paths in the code without symlinks is probably actually best ... we can use the existing diagram tooling
 # state repo"). The bypass, run, perf and cohort records were tracked under dev/<log>/ until T595 removed those directories from the
 # tree (git history keeps them); every reader and writer now uses <git common dir>/l7r-records/<log>/ (rust/guard/shared/src/records.rs).
+# Feature 484 T12 added the Rust stage gate's records (rust-gate) and the idle runs' verdicts (idle-log) the same way.
 #
 # WHAT. For each log, every record git holds at the last commit that still tracked the directory (HEAD, or the parent of the commit
 # that removed it), and any record left in the working tree beside it (written by an older binary, never committed), is copied into
@@ -18,7 +19,7 @@ C=$(cd "$ROOT" && "$ROOT/scripts/gates/l7r-gate.sh" layout common) && [ -n "$C" 
 STORE="$C/l7r-records"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 bad=0
-for log in bypass-log run-log perf-log cohort-log; do
+for log in bypass-log run-log perf-log cohort-log rust-gate idle-log; do
   rev=HEAD
   if ! git -C "$ROOT" cat-file -e "HEAD:dev/$log" 2>/dev/null; then
     gone=$(git -C "$ROOT" rev-list -1 HEAD -- "dev/$log")

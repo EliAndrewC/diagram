@@ -25,7 +25,6 @@ pub mod seeds;
 
 /// The name its runs are recorded under in the `usage_log`.
 pub const USAGE_LOG_TOOL: &str = "cohort_gate";
-const RUST_LOG: &str = "dev/rust-gate";
 /// What stands where the Rust stage gate's record was rolled: its writer, `make rust-gate`, left with the Python driver (feature 444 T39),
 /// so a message names what judges a Rust stage now (feature 449 T225).
 const RUST_NOW: &str = "nothing writes a Rust stage gate record now; a Rust stage is held to its work budget (`make work-budget`) and to `make done`";
@@ -457,16 +456,20 @@ fn rust_refusal(repo: &Repo<'_>) -> Option<String> {
         return None;
     }
     let key = repo.engine_key(None);
-    let mut names: Vec<_> = std::fs::read_dir(repo.root.join(RUST_LOG))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| {
-            p.extension().is_some_and(|x| x == "json")
-                && p.file_name().is_some_and(|n| n != "failing.json")
-        })
-        .collect();
+    // the records live in the run records' store since 484 T12, never the tree
+    let mut names: Vec<_> = std::fs::read_dir(l7r_shared::records::log_dir(
+        repo.root,
+        l7r_shared::records::RUST_GATE,
+    ))
+    .into_iter()
+    .flatten()
+    .flatten()
+    .map(|e| e.path())
+    .filter(|p| {
+        p.extension().is_some_and(|x| x == "json")
+            && p.file_name().is_some_and(|n| n != "failing.json")
+    })
+    .collect();
     names.sort();
     let recs: Vec<Value> = names
         .iter()

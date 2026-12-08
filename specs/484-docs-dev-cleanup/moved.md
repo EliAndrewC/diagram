@@ -37,3 +37,14 @@ same commit.
 
 The tick's landed-note refusal exempts `docs/records/` as it exempts `dev/` and `docs/process/`; `check rust-tooling` skips all of
 `docs/` since T10.
+
+T12 (T03's third split) moved two logs out of the repository into the run records' store, as 462 T595 moved the bypass, run, perf
+and cohort logs (`make records-move` copied every record; git history keeps the files), and deleted three things nothing used:
+
+| was | is now |
+|---|---|
+| `dev/rust-gate/` (95 records) | `<git common dir>/l7r-records/rust-gate/` (`l7r_shared::records::RUST_GATE`); its note `docs/records/rust-gate.md` |
+| `dev/idle-log/` (17 records) | `<git common dir>/l7r-records/idle-log/` (`l7r_shared::records::IDLE`) |
+| `dev/idle-log/CLAUDE.md` | `docs/records/idle-log.md` |
+| `docs/session-clones.md` (the pointer to `docs/worktrees.md`) | deleted |
+| `.gitignore`'s `dev/placement-stages/` and `dev/perf-raw/` | deleted (the tracked copy is `dev/placement-stages-frozen/`) |

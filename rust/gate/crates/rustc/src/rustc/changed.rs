@@ -35,7 +35,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use super::kept::{declared_reads, git_z, rel_dir, under, Kept, RECORDS, WORKSPACE};
+use super::kept::{declared_reads, git_z, rel_dir, under, Kept, WORKSPACE};
 use super::World;
 
 /// The command-line flag; its value is the revision whose merge base with HEAD the delta is taken from.
@@ -130,7 +130,7 @@ pub(super) fn owns(
         (is_mine(p) && !notes(p))
             || WORKSPACE.contains(&p.as_str())
             || compiled_in.contains(p.as_str())
-            || (declared.iter().any(|d| under(p, d)) && !RECORDS.iter().any(|r| p.starts_with(r)))
+            || declared.iter().any(|d| under(p, d))
     })
 }
 

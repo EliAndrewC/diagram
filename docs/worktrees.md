@@ -2,7 +2,7 @@
 
 *Project reference, split out of [`../CLAUDE.md`](../CLAUDE.md) so it is loaded on demand rather than in every session's context. CLAUDE.md keeps the short always-on version of these rules and points here for the full spec.*
 
-**Load this file when:** starting or resuming work in a tree, hitting a clone-sync, main-tree or builder-pool hook block, resolving a push conflict, or anything about render-sync, `staging`, `develop`, task branches, or the tiers switch (`make tiers-staged`, `make tiers-origin`). CLAUDE.md carries the short version that covers the normal path. Renamed from `docs/session-clones.md` by 463 T164; a pointer stands at the old name while the guards' messages still name it (463 step 11 rewords them).
+**Load this file when:** starting or resuming work in a tree, hitting a clone-sync, main-tree or builder-pool hook block, resolving a push conflict, or anything about render-sync, `staging`, `develop`, task branches, or the tiers switch (`make tiers-staged`, `make tiers-origin`). CLAUDE.md carries the short version that covers the normal path. Renamed from `docs/session-clones.md` by 463 T164; the pointer at the old name was deleted by 484 T12 once no guard's message named it.
 
 ---
 

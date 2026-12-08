@@ -133,15 +133,6 @@ fn a_crate_s_key_moves_with_its_own_inputs_and_not_the_other_crates() {
             "cargo 1"
         )
     );
-    assert_eq!(
-        tree,
-        key(
-            "cover",
-            Reads::Tests,
-            &[("dev/idle-log/2026-11/r.json", "9")],
-            "cargo 1"
-        )
-    );
 }
 
 #[test]

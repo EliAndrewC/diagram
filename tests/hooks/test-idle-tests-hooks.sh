@@ -36,6 +36,8 @@ for w in a b c; do mkdir -p "$TMP/w$w" && layout_world "$TMP/w$w" >/dev/null 2>&
 CA="$TMP/wa/diagram/.worktrees/coordinator"; CB="$TMP/wb/diagram/.worktrees/coordinator"; CC="$TMP/wc/diagram/.worktrees/coordinator"
 MAIN="$TMP/wa/diagram"; B1A="$TMP/wa/diagram/.worktrees/b1"
 GA=$(gd "$CA")
+# THE IDLE RUNS' RECORDS are each world's run records store, never its tree (484 T12)
+LA="$GA/l7r-records/idle-log"; LB="$(gd "$CB")/l7r-records/idle-log"; LC="$(gd "$CC")/l7r-records/idle-log"
 HOMEDIR="$TMP/home"; SESS="$TMP/sessions"; mkdir -p "$HOMEDIR" "$SESS"
 # a live "session": the sessions json is named by a live pid (this shell's)
 printf '{"sessionId":"sid-a"}' > "$SESS/$$.json"
@@ -117,7 +119,7 @@ export IDLE_WAIT_S=0.3; : > "$RUNLOG"; touch "$TMP/ticking"; ticker & TK=$!
 hook stop "$CA"
 # an upper bound a green run never pays: at 8 s it was red in 6 of 8 copies of the suite in one loaded minute (451 T104, 2026-11-26,
 # a load of 272), the shape cases 7 and 9 had; 90 s as theirs
-check "record written after the wait" 'wait_for "$CA/dev/idle-log/*-coordinator.json" 90' || timer_state "$CA"
+check "record written after the wait" 'wait_for "$LA/*-coordinator.json" 90' || timer_state "$CA"
 # the timer removes the arming file after its record, its last step
 for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && break; sleep 0.1; done
 check "arming consumed" '[ ! -f "$GA/idle-tests.json" ]'
@@ -130,8 +132,8 @@ hook stop "$CA"
 # (case 4b's one red, 3 of 34 on 2026-11-21, was never reproduced in the suite: 0 of T99's 472 copies. Its shape - no record ever, the
 # next Stop arming afresh - is a timer that read its state file while the arming rewrote it, a guard defect fixed by 451 T104 in
 # `write_json`; the bound stays, and a red here now prints the timer's state.)
-check "second record (the skip)" 'wait_count "$CA/dev/idle-log/*-coordinator.json" 2 30' || timer_state "$CA"
-check "no second run on unchanged content" '[ "$(grep -c "^start" "$RUNLOG")" = 1 ] && grep -q "skipped" "$(ls -t "$CA"/dev/idle-log/*-coordinator.json | head -1)"'
+check "second record (the skip)" 'wait_count "$LA/*-coordinator.json" 2 30' || timer_state "$CA"
+check "no second run on unchanged content" '[ "$(grep -c "^start" "$RUNLOG")" = 1 ] && grep -q "skipped" "$(ls -t "$LA"/*-coordinator.json | head -1)"'
 hook prompt "$CA"; check "the skip surfaces" 'seen OUT -q "skipped - unchanged"'
 # a change to the clone makes the next arming roll again
 git -C "$CA" -c user.email=t@t -c user.name=t commit -q --allow-empty -m change
@@ -165,7 +167,7 @@ rm -f "$TMP/ticking"; wait $TK 2>/dev/null
 # once its ticks ran slower than real time. A shell that stalls long enough for
 # the wait to end between two jumps is no failure: the jumps after it were never seen, and the bound is on the last one that was.
 # Case 4 waits under the ticker, so a clock that moves while the timer waits is still proved not to be a suspend.
-export IDLE_WAIT_S=0.6; : > "$RUNLOG"; rm -f "$CA"/dev/idle-log/*.json
+export IDLE_WAIT_S=0.6; : > "$RUNLOG"; rm -f "$LA"/*.json
 B=300  # every jump past IDLE_SUSPEND_S (100), the eight together (B * 255 = 76,500) inside IDLE_GIVE_UP_S (100,000) of armed_at
 READS="$TMP/clock.reads"; GATE="$TMP/clock.gate"; CLOCK5="$TMP/clock5.sh"; : > "$READS"; touch "$GATE"; c0=$(cat "$CLOCKF")
 # the timer's reads logged as `t <value> <time>`: two a tick (`alive` and `now`), so they count its awake time in its own units
@@ -190,8 +192,8 @@ for k in 1 2 3 4 5 6 7 8; do
   t_before[k]=${EPOCHREALTIME/,/.}; tick_clock $(( B << (k - 1) )); rm -f "$GATE"
   [ $k -lt 8 ] && { paced $(( $(grep -c "^t " "$READS") + 4 )) || break; }
 done
-check "record after the restart" 'wait_for "$CA/dev/idle-log/*-coordinator.json" 10'
-rec=$(ls "$CA"/dev/idle-log/*-coordinator.json | head -1)
+check "record after the restart" 'wait_for "$LA/*-coordinator.json" 10'
+rec=$(ls "$LA"/*-coordinator.json | head -1)
 sus=$(jq -r .suspends "$rec")
 t_start=$(grep "^start" "$RUNLOG" | head -1 | awk '{print $2}')
 # each restart line's span as the jumps it covers, lowest bit to highest: a span off the B grid, or a gap inside one or between
@@ -226,7 +228,7 @@ export IDLE_CLOCK="$CLOCK"; wait_consumed "$CA"
 # the old check asked 1 of a race), and a guard that takes no lock leaves the wait unmet and the three runs overlapping. The
 # waits are upper bounds only a red run pays (90 s, a GUESS, the bound cases 4b and 7 hold for a loaded host).
 export IDLE_WAIT_S=0.2 IDLE_DEFER_S=0.2; : > "$RUNLOG"
-for c in "$CA" "$CB" "$CC"; do rm -f "$c"/dev/idle-log/*.json; done
+for c in "$CA" "$CB" "$CC"; do rm -f "$(gd "$c")"/l7r-records/idle-log/*.json; done
 GATE6="$TMP/run.gate"; RUN6="$TMP/run6.sh"; touch "$GATE6"
 printf '#!/bin/sh\necho "start $(date +%%s.%%N) $PWD" >> %s; while [ -f %s ]; do sleep 0.02; done; sleep 0.3; echo "end $(date +%%s.%%N) $PWD" >> %s; echo FAKE-OK\n' "$RUNLOG" "$GATE6" "$RUNLOG" > "$RUN6"; chmod +x "$RUN6"
 export IDLE_RUN="$RUN6"
@@ -238,28 +240,28 @@ met_lock() { local c n=0; for c in "$CA" "$CB" "$CC"; do grep -q "holds the lock
 for _ in $(seq 900); do met_lock && grep -q "^start" "$RUNLOG" && break; sleep 0.1; done
 check "both losers met the lock the winner's run holds" 'met_lock && [ "$(grep -c "^start" "$RUNLOG")" = 1 ] && ! grep -q "^end" "$RUNLOG"' || timer_state "$CA" "$CB" "$CC"
 rm -f "$GATE6"
-check "three records" 'wait_for "$CA/dev/idle-log/*.json" 90 && wait_for "$CB/dev/idle-log/*.json" 90 && wait_for "$CC/dev/idle-log/*.json" 90' || timer_state "$CA" "$CB" "$CC"
+check "three records" 'wait_for "$LA/*.json" 90 && wait_for "$LB/*.json" 90 && wait_for "$LC/*.json" 90' || timer_state "$CA" "$CB" "$CC"
 # a record is written after its run's end line, so the three records are the three runs whole: no sleep to let a line land
 check "three runs, no two overlapped" '[ "$(grep -c "^start" "$RUNLOG")" = 3 ] && [ "$(grep -c "^end" "$RUNLOG")" = 3 ] && sort -k2,2n -k1,1 "$RUNLOG" | awk "\$1 == \"start\" { d++ } \$1 != \"start\" { d-- } d > 1 { exit 1 }"'
-defs=$(cat "$CA"/dev/idle-log/*.json "$CB"/dev/idle-log/*.json "$CC"/dev/idle-log/*.json | jq -s 'map(.deferrals // 0) | add // 0')
+defs=$(cat "$LA"/*.json "$LB"/*.json "$LC"/*.json | jq -s 'map(.deferrals // 0) | add // 0')
 check "both losers deferred ($defs)" '[ "$defs" -ge 2 ]'
 wait_consumed "$CA" "$CB" "$CC"
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null; export IDLE_RUN="$RUNNER"
 
 # --- 7. a make running in the clone defers the run (FR-006b b)
 export IDLE_WAIT_S=0.2 IDLE_DEFER_S=0.2 IDLE_BUSY_CMD="$TMP/busy.sh"; printf '#!/bin/sh\n[ -f %s/busyflag ]\n' "$TMP" > "$TMP/busy.sh"; chmod +x "$TMP/busy.sh"
-: > "$RUNLOG"; rm -f "$CA"/dev/idle-log/*.json; touch "$TMP/busyflag"; touch "$TMP/ticking"; ticker & TK=$!
+: > "$RUNLOG"; rm -f "$LA"/*.json; touch "$TMP/busyflag"; touch "$TMP/ticking"; ticker & TK=$!
 hook stop "$CA"; sleep 0.8
 check "no run while a make runs" '[ ! -s "$RUNLOG" ]'
 rm -f "$TMP/busyflag"
 # an upper bound, so a green run pays nothing for it: 8 s was red in 3 of 64 copies run at once beside 22 CPU burners (a load of
 # 79.7, feature 451 T99, 2026-11-21), and 4b's background roll already owns 90 s for the same load
-check "runs once the make is gone" 'wait_for "$CA/dev/idle-log/*.json" 90' || timer_state "$CA"
+check "runs once the make is gone" 'wait_for "$LA/*.json" 90' || timer_state "$CA"
 wait_consumed "$CA"
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null; export IDLE_BUSY_CMD="false"
 
 # --- 8. the session is gone: the timer exits without running
-export IDLE_WAIT_S=0.3; : > "$RUNLOG"; rm -f "$CA"/dev/idle-log/*.json
+export IDLE_WAIT_S=0.3; : > "$RUNLOG"; rm -f "$LA"/*.json
 touch "$TMP/ticking"; ticker & TK=$!
 hook stop "$CA" sid-gone; pid8=$(jq -r .timer_pid "$GA/idle-tests.json")
 # the timer's exit waited for, then no run asked: once it has exited none can come. The check read its pid as `\"$CA/...\"`,
@@ -271,7 +273,7 @@ rm -f "$TMP/ticking"; wait $TK 2>/dev/null; rm -f "$GA/idle-tests.json"
 
 # --- 9. a prompt during a run aborts it (D9): a slow runner, a prompt mid-run, an aborted record, no end line
 SLOW="$TMP/slow.sh"; printf '#!/bin/sh\necho "start $(date +%%s.%%N) $PWD" >> %s; sleep 3; echo "end $(date +%%s.%%N) $PWD" >> %s\n' "$RUNLOG" "$RUNLOG" > "$SLOW"; chmod +x "$SLOW"
-export IDLE_WAIT_S=0.2 IDLE_RUN="$SLOW"; : > "$RUNLOG"; rm -f "$CA"/dev/idle-log/*.json
+export IDLE_WAIT_S=0.2 IDLE_RUN="$SLOW"; : > "$RUNLOG"; rm -f "$LA"/*.json
 touch "$TMP/ticking"; ticker & TK=$!
 # THE RUN'S START IS WAITED FOR AND CHECKED (451 T104): the wait was 8 s and unchecked, so a run that had not started by then - a
 # timer slower than that, or one gone at its arming; the log could not say which - met the prompt with nothing to abort: "the run
@@ -283,9 +285,9 @@ sleep 0.3
 hook prompt "$CA"; sleep 0.5
 # the aborted record is written as the run dies: waited for, not slept on (a landing's parallel suites made 0.5 s too short,
 # 2026-11-11, the land-tooling worktree's run of this suite)
-wait_for "$CA/dev/idle-log/*.json" 8
+wait_for "$LA/*.json" 8
 check "the run was aborted on the prompt" '! grep -q "^end" "$RUNLOG" && [ ! -f "$GA/idle-tests.running" ]'
-check "an aborted record exists and surfaces" 'grep -q "aborted" "$CA"/dev/idle-log/*.json && seen OUT -q "aborted on your prompt"' || { timer_state "$CA"; echo "  the prompt said: $OUT"; echo "  the records: $(ls "$CA/dev/idle-log" 2>/dev/null | tr '\n' ' ')"; }
+check "an aborted record exists and surfaces" 'grep -q "aborted" "$LA"/*.json && seen OUT -q "aborted on your prompt"' || { timer_state "$CA"; echo "  the prompt said: $OUT"; echo "  the records: $(ls "$LA" 2>/dev/null | tr '\n' ' ')"; }
 sleep 3; check "no end line ever" '! grep -q "^end" "$RUNLOG"'
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null; export IDLE_RUN="$RUNNER"
 

@@ -288,7 +288,7 @@ the report prints which stage grew and by how much, and that answers most band-1
 questions. When it cannot say WHICH FUNCTION, `make perf-profile SEED=n STAGE=s` runs cProfile on
 that one stage of that one seed - measured at +225% on the real generation workload (27.4 s -> 89.0 s
 on seed 4), which is why it is triggered, never always-on. The derived top-25 table (kilobytes) is
-committed; the raw `.prof` stays in the gitignored `dev/perf-raw/` and goes to the profile-archive
+committed; the raw `.prof` stayed out of the repository (its gitignored directory dropped by 484 T12) and went to the profile-archive
 repository `EliAndrewC/mapgen-perflogs` (the default; `PERF_ARCHIVE=` empty disables it), pushed with the
 CodeBuild PAT through `scripts/git-askpass-token.sh`; a failed push degrades to a message.
 

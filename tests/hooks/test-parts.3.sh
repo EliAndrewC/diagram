@@ -54,7 +54,9 @@ mkdir -p "$A/.git/hooks-test" && printf '%s' "$uk" > "$A/.git/hooks-test/missing
 # nor the lane's attempt (470 T117): a fix-up's `make land` that keeps hooks exports L7R_LANE_ATTEMPT and L7R_KEPT_ACROSS to every
 # suite, the fixture's first runs marked its suites green at that attempt and its later runs held them there unrun, so the changed
 # wordings were never rendered (lane-168's fix-up r218, 2026-12-05 02:16Z: 10 failed, green alone). This suite runs under both (above).
-mk() { ( cd "$1" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u HOOKS_ALL -u HOOKS_OWN -u L7R_LANE_ATTEMPT -u L7R_KEPT_ACROSS make --no-print-directory -f "$ROOT/Makefile" "${@:2}" 2>&1 ); }
+# Nor the outer run's SUITE (484 T12): a `make hooks-test SUITE=<name>` leaves `SUITE=parts.3` in this shard's environment, and the
+# fixture's `make guard-messages` then asked for that suite in a tree that has none (2 of 49 failed, green run alone).
+mk() { ( cd "$1" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SUITE -u HOOKS_ALL -u HOOKS_OWN -u L7R_LANE_ATTEMPT -u L7R_KEPT_ACROSS make --no-print-directory -f "$ROOT/Makefile" "${@:2}" 2>&1 ); }
 runs() { if [ -f "$1/runs-$2" ]; then wc -l < "$1/runs-$2"; else echo 0; fi; }
 owed() { printf '%s\n' "$1" | grep -c "NOT REVIEWED: $2 "; }
 

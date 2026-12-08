@@ -4,7 +4,7 @@
 //! EXPENSIVE TESTS IN THE BACKGROUND. A Stop arms a detached timer; a prompt disarms it, aborts a run in progress (D9) and says the
 //! last verdict once. The timer waits 60 to 120 minutes of AWAKE time, staggered by the session's name so a laptop's resume does not
 //! start every session at once (the GM, 2026-08-27), a wall-clock jump restarting the wait; then the host-wide lock, never while a
-//! make runs in the clone, then `make idle-tests`, its verdict in `dev/idle-log/`. Only a Stop arms, so one idle is at most one run,
+//! make runs in the clone, then `make idle-tests`, its verdict in the store's `idle-log/`. Only a Stop arms, so one idle is at most one run,
 //! and a clone unchanged since its last green run is recorded as skipped (D10).
 //!
 //! Plan T014's decisions: (a) every mode ported, the timer the binary's `--idle-tests timer`; (b) git, `setsid`, `nohup`, `kill`,
@@ -335,10 +335,16 @@ fn arm(c: &Config, clone: &Path, session: &str, sid: &str) {
     write_json(&sf, &state);
 }
 
+/// The idle runs' records: the run records' store under the clone's git common directory (moved out of the tree by 484 T12), so a
+/// record is never a change in a tree.
+fn log_dir(clone: &Path) -> PathBuf {
+    crate::shared::records::log_dir(clone, crate::shared::records::IDLE)
+}
+
 /// The newest record of this session, as `ls -t ... | head -1` names it.
 fn latest_record(clone: &Path, session: &str) -> Option<PathBuf> {
     let suffix = format!("-{session}.json");
-    std::fs::read_dir(clone.join("dev/idle-log"))
+    std::fs::read_dir(log_dir(clone))
         .ok()?
         .filter_map(Result::ok)
         .map(|e| e.path())
@@ -386,7 +392,7 @@ fn abort(c: &Config, clone: &Path, session: &str, pid: &str, running: &Path) {
     send(group, SIGKILL);
     let _ = std::fs::remove_file(running);
     let at = utc();
-    let dir = clone.join("dev/idle-log");
+    let dir = log_dir(clone);
     let _ = std::fs::create_dir_all(&dir);
     write_json(
         &dir.join(format!("{at}-{session}.json")),
@@ -604,7 +610,7 @@ impl Timer<'_> {
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let dir = self.clone.join("dev/idle-log");
+        let dir = log_dir(self.clone);
         let _ = std::fs::create_dir_all(&dir);
         write_json(
             &dir.join(format!("{at}-{}.json", self.session)),
@@ -626,7 +632,7 @@ impl Timer<'_> {
         let rc = launch(target, self.clone, &log);
         let wall = self.c.now() - t0;
         let _ = std::fs::remove_file(&running);
-        let dir = self.clone.join("dev/idle-log");
+        let dir = log_dir(self.clone);
         let _ = std::fs::create_dir_all(&dir);
         let rec = dir.join(format!("{at}-{}.json", self.session));
         write_json(

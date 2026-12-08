@@ -25,11 +25,11 @@ it, but stops an urban building only when its CENTER lands inside - so a wide bu
 its roof over blocked ground. If a feature must keep whole footprints out, `placed`/`grove_rects`
 (distance-based) is the registry that does it; `block_polys` alone is not enough.
 
-**SEE IT BEFORE YOU READ IT.** `dev/placement-stages/hamlet-placement.html` is Inashiro rolled one
+**SEE IT BEFORE YOU READ IT.** `dev/placement-stages-frozen/hamlet-placement.html` is Inashiro rolled one
 stage at a time, with a plate of the map after each of its stages (eighteen at feature 176) and a note on why that
-stage sits where it does. Regenerate it with `make placement-stages` whenever
-`STAGES` changes - it is generated, never hand-edited, and its per-stage prose is keyed by function
-name so a renamed or new stage shows up as missing rather than silently inheriting its neighbor's.
+stage sits where it does. It is FROZEN (feature 444 amendment 11): generated on 2026-10-31 from the Python engine, since
+deleted, and kept as the Rust port's reference, so `make placement-stages` now only says so; its per-stage prose was keyed by
+function name, never hand-edited.
 The page is the picture; this document is the rulebook.
 
 **THE ORDER IS `STAGES` IN `hamletgen/driver.py`, and it is the authority.** If you move a stage, move its row here

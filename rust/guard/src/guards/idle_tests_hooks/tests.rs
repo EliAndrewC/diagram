@@ -59,9 +59,14 @@ fn armed(clone: &Path) {
     std::fs::write(clone.join(".git/idle-tests.json"), state.to_string()).unwrap();
 }
 
+/// The idle runs' records: the run records' store under the clone's git common directory (484 T12), never the tree.
+fn log(clone: &Path) -> PathBuf {
+    clone.join(".git/l7r-records/idle-log")
+}
+
 fn record(clone: &Path, name: &str, v: &serde_json::Value) -> PathBuf {
-    std::fs::create_dir_all(clone.join("dev/idle-log")).unwrap();
-    let p = clone.join("dev/idle-log").join(name);
+    std::fs::create_dir_all(log(clone)).unwrap();
+    let p = log(clone).join(name);
     std::fs::write(&p, v.to_string()).unwrap();
     p
 }
@@ -74,7 +79,7 @@ fn event(name: &str, cwd: &Path) -> Event {
 }
 
 fn records(clone: &Path) -> Vec<PathBuf> {
-    std::fs::read_dir(clone.join("dev/idle-log")).map_or_else(
+    std::fs::read_dir(log(clone)).map_or_else(
         |_| Vec::new(),
         |d| d.filter_map(Result::ok).map(|e| e.path()).collect(),
     )
@@ -569,14 +574,15 @@ fn in_the_develop_branch_layout_a_session_is_located_at_the_coordinator_s_tree()
     assert!(common.join("idle-tests.log").is_file());
     assert!(judge(&event("UserPromptSubmit", &coordinator), &c, "/").is_empty());
     assert!(!sf.exists());
-    // the timer, handed the coordinator's tree, reads the arming there and records the run in the tree
+    // the timer, handed the coordinator's tree, reads the arming there and records the run in the common directory's store
     std::fs::write(
         &sf,
         json!({"session": "coordinator", "armed_at": 1000, "timer_pid": null}).to_string(),
     )
     .unwrap();
     timer(&c, &coordinator, "coordinator", "");
-    assert_eq!(records(&coordinator).len(), 1);
+    assert_eq!(records(&main).len(), 1);
+    assert!(!coordinator.join("dev").exists());
     assert!(!sf.exists() && common.join("idle-tests.run.log").is_file());
 }
 
