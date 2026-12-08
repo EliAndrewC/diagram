@@ -1,4 +1,4 @@
-//! PROCESS: RESEARCH_CLAIMS_CHECKED
+//! PROCESS: `RESEARCH_CLAIMS_CHECKED`
 //!
 //! The research claims' tools (feature 316; `scripts/record/claims.py` and its satellites, `tunables.py`, `pager.py` and
 //! `l7r/diagram/tools/claims_rust.py`, with the grammar, the section reader and `doc_units` of `l7r/diagram/tools/claims.py`, ported by

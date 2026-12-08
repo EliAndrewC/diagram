@@ -152,7 +152,7 @@ pub fn words_of(root: &Path, notes: &str, row: &Row) -> Words {
 }
 
 /// An ident directory's measurement units (484 T10 moved them in): `<ident>/measurements/<date>/<unit>/`, named in a bundle but
-/// not bundled whole (484 T18: BUILDER_CONTEXT_CAP's two units were 274,776 bytes of one bundle). WHY: the decision and its
+/// not bundled whole (484 T18: `BUILDER_CONTEXT_CAP`'s two units were 274,776 bytes of one bundle). WHY: the decision and its
 /// `measurements.jsonl` already say what each unit shows, which is what an item is ruled against.
 pub const MEASUREMENTS: &str = "measurements";
 
@@ -207,7 +207,7 @@ fn ident_files(root: &Path, dir: &Path) -> (Vec<(String, String)>, Option<String
     let rel = measured.strip_prefix(root).unwrap_or(&measured).display();
     let line = (!held.is_empty()).then(|| {
         format!(
-            "MEASUREMENTS NOT BUNDLED: {rel}/ holds {} file(s) in {} unit(s) ({}); the decision and its measurements.jsonl say what they show - read a unit only if an item turns on its raw figures.\n",
+            "MEASUREMENTS NOT BUNDLED: {rel}/ holds {} file(s) in {} unit(s) ({}); named, not given: the decision and its measurements.jsonl stand for them.\n",
             held.len(),
             units.len(),
             units.into_iter().collect::<Vec<_>>().join(", ")

@@ -19,6 +19,7 @@ use super::reply;
 use crate::Reply;
 
 /// `l7r-gate measure spent <transcript.jsonl> ...`.
+#[must_use]
 pub fn cli(args: &[String]) -> Reply {
     if args.is_empty() || args.iter().any(|a| a.starts_with('-')) {
         return reply(
