@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use super::parse::{
     by_id, entries, entry_at, entry_ref, parse, render, Block, Marks, RESOLVE_STATES,
 };
-use super::{load_state, parts, read, save_state, sha, Ctx, CANON, STATE};
+use super::{load_state, read, save_state, sha, Ctx, CANON, STATE};
 use crate::cohort::git;
 use crate::difflib::unified_diff;
 use crate::measure::text_err;
@@ -38,11 +38,16 @@ impl IngestResult {
 const PRE_329: &str = ".claude/skills/diagram/";
 
 fn at_commit(root: &Path, commit: &str) -> Result<String, String> {
-    let found = parts::at(root, commit).or_else(|| parts::at_prefixed(root, commit, PRE_329));
-    let Some(text) = found else {
+    let mut named = format!("{commit}:{CANON}");
+    let mut done = git(root, &["show", &named]);
+    if !done.0 {
+        named = format!("{commit}:{PRE_329}{CANON}");
+        done = git(root, &["show", &named]);
+    }
+    if !done.0 {
         return Err(format!("the canonical list at {commit} cannot be read (git show failed) - is the clone synced in? scripts/sync-with-main.sh sync-in"));
-    };
-    Ok(universal(&text))
+    }
+    Ok(universal(&done.1))
 }
 
 /// Text mode's newlines, as `subprocess.run(text=True)` reads a program's output.
@@ -148,9 +153,10 @@ pub(super) fn ingest(
         return Err("the GM's copy has never been synced, so it holds no mark lines to read - run `make downloads-sync` first (on the GM's word)".to_owned());
     };
     let copy_text = read(&ctx.copy)?;
+    let canon_path = ctx.root.join(CANON);
     let (text, out) = merge(
         (
-            &parts::read(&ctx.root)?,
+            &read(&canon_path)?,
             &copy_text,
             &at_commit(&ctx.root, &commit)?,
         ),
@@ -159,7 +165,7 @@ pub(super) fn ingest(
         drop,
         resolve,
     )?;
-    parts::write(&ctx.root, &text)?;
+    std::fs::write(&canon_path, text).map_err(text_err)?;
     if out.clean() {
         state["ingested"] = json!({"sha256": sha(&copy_text), "date": date});
         save_state(&ctx.root, &state)?;
@@ -171,7 +177,7 @@ pub(super) fn ingest(
 pub(super) fn sync(ctx: &Ctx, date: &str) -> Result<String, String> {
     let root = &ctx.root;
     let mut state = load_state(root)?;
-    let canon_text = parts::read(root)?;
+    let canon_text = read(&root.join(CANON))?;
     if ctx.copy.exists() {
         let text = read(&ctx.copy)?;
         let have = sha(&text);
@@ -182,24 +188,8 @@ pub(super) fn sync(ctx: &Ctx, date: &str) -> Result<String, String> {
             return Err(changed_message(&text, &canon_text, &state));
         }
     }
-    // a part added, changed or removed since HEAD, untracked ones too; or no part tracked at all
-    let status = git(
-        root,
-        &[
-            "status",
-            "--porcelain",
-            "--untracked-files=all",
-            "--",
-            CANON,
-            parts::LEGACY,
-        ],
-    );
-    let uncommitted = !status.0
-        || !status.1.trim().is_empty()
-        || git(root, &["ls-files", "--", CANON, parts::LEGACY])
-            .1
-            .trim()
-            .is_empty();
+    let uncommitted = !git(root, &["diff", "--quiet", "HEAD", "--", CANON]).0
+        || !git(root, &["ls-files", "--error-unmatch", CANON]).0;
     if uncommitted {
         return Err(format!("{CANON} has uncommitted changes - commit it first, so the base the next ingest compares against is a commit"));
     }

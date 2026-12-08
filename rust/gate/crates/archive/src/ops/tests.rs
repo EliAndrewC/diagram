@@ -178,7 +178,7 @@ fn download_list(w: &World) {
         "source-access.json",
         r#"{"states": [{"id": "open"}], "recorded": {}}"#,
     );
-    put(w, "to-download/part-001.md", "# T\n\n### 3. A book\n\n- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found\n");
+    put(w, "to-download.md", "# T\n\n### 3. A book\n\n- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found\n");
 }
 
 #[test]
@@ -217,7 +217,7 @@ fn matches_resolve_keys_and_download_list_entries() {
     );
     assert_eq!(
         resolve_matches(&w.root, &s(&["f=#9"])).unwrap_err(),
-        "archive: no download-list entry 9 in research/to-download"
+        "archive: no download-list entry 9 in research/to-download.md"
     );
     let mut t = Map::new();
     t.insert("n".into(), json!("not a mapping"));

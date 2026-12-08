@@ -26,7 +26,6 @@ fn reads(check: &str, path: &str) -> bool {
                 "research/sources/010-works-cited/",
                 "research/archive/",
                 "rust/gate/crates/downloads/src/record/downloads",
-                "research/to-download/",
             ]) || (path.starts_with("research/questions/") && path.ends_with(".notes.html"))
                 || [
                     "research/partial-confirmations.jsonl",

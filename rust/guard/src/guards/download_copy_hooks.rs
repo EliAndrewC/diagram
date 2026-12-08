@@ -1,7 +1,7 @@
 //! PROCESS: `DOWNLOAD_COPY_MARKED_BY_GM`
 //! `download-copy-hooks` (feature 313; ported from the shell of the same name, feature 449 T033): A SESSION DOES NOT WRITE THE GM'S COPY OF THE
 //! DOWNLOAD LIST. `/host-l7r-repo/academic-sources/TO-DOWNLOAD.md` is his working copy, whose boxes he ticks; the canonical list is
-//! `research/to-download/`, a folder of parts (477 T202). `DOWNLOAD_COPY_OK` with a reason that quotes the GM is the escape.
+//! `research/to-download.md`. `DOWNLOAD_COPY_OK` with a reason that quotes the GM is the escape.
 
 use std::sync::LazyLock;
 
@@ -115,11 +115,12 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     vec![Answer::Refuse(
         "BLOCKED: writing the GM's copy of the download list.\n\n\
 /host-l7r-repo/academic-sources/TO-DOWNLOAD.md is the GM's working copy: they tick its boxes as they work. The\n\
-canonical list is research/to-download/.\n\n  \
+canonical list is research/to-download.md (feature 313).\n\n  \
 - a source only the GM can fetch:   make download-add FILE=<draft.md>   (entries headed \"### NEW. <the work>\",\n                                       appended at the end)\n  \
 - the GM said \"ingest\":             make downloads-ingest\n  \
 - the GM said \"sync\":               make downloads-sync   (refused while the copy holds marks not ingested)\n\n\
-The one escape is a repair the GM asks for in their own words: DOWNLOAD_COPY_OK with a reason that quotes it."
+The one escape is a repair the GM asks for in their own words: DOWNLOAD_COPY_OK with a reason that quotes it.\n\
+(rust/guard/src/guards/download_copy_hooks.rs; feature 313)"
             .to_owned(),
     )]
 }

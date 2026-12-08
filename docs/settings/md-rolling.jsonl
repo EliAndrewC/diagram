@@ -3,4 +3,4 @@
 {"file": "specs/*/plan-done.md", "rolls": false, "task": "477 T201"}
 {"file": "specs/*/archive/tasks-done/*.md", "rolls": false, "task": "477 T201"}
 {"file": "specs/*/archive/plan-done/*.md", "rolls": false, "task": "477 T201"}
-{"file": "research/to-download/*.md", "rolls": true, "task": "477 T202"}
+{"file": "research/to-download.md", "rolls": false, "task": "477 T202"}

@@ -101,10 +101,6 @@ fn a_rust_only_change_starts_none_of_the_python_checks() {
     );
     alone("research/archive/a/b.json", [false, false, true, false]);
     alone("research/source-access.json", [false, false, true, false]);
-    alone(
-        "research/to-download/part-003.md",
-        [false, false, true, false],
-    );
     alone("scripts/record/access_tags.py", [false, true, false, false]);
     alone(
         "rust/gate/crates/downloads/src/record/access_tags.rs",

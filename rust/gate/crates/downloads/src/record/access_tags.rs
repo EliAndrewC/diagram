@@ -24,7 +24,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use super::downloads::parse::{entries, parse, strip, words, Entry, Marks, RECORDED};
-use super::downloads::{parts, CANON};
+use super::downloads::CANON;
 use super::{read_text, reply};
 use crate::checks::py_repr;
 use crate::logs::{one_line_utf8, py_dumps};
@@ -270,8 +270,9 @@ pub fn load(root: &Path) -> Result<World, String> {
     let mut marks: HashMap<String, Vec<(String, Entry)>> = HashMap::new();
     let mut keyless = Vec::new();
     let mut entry_keys: HashMap<String, BTreeSet<String>> = HashMap::new();
-    let text = if parts::exists(root) {
-        parts::read(root)?
+    let canon = root.join(CANON);
+    let text = if canon.is_file() {
+        read_text(&canon).map_err(text_err)?
     } else {
         String::new()
     };

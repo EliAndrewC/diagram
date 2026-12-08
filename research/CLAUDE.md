@@ -27,7 +27,7 @@ download list) applies here and is not repeated; its full text is `docs/guidance
 | the page a reader opens | `research/site/q/<heading id>.html` (a question), `findings/<section>.html` and `drawing/<section>.html` (a section in each half), `tags/<facet>-<tag>.html`, `all.html` (the whole record) - BUILT by `make record`, never committed, never hand-edited |
 | a pointer to a question | `research/questions/NNNN-<heading id>[.drawing].html` - the FILE, never a built page; a whole section is `research/contents.json#<section id>` (`l7r-gate check research-pointers`) |
 | a glossary term | `l7r/diagram/interactive/assets/glossary/NNNN-<term>.json`, one file per term (feature 259) |
-| the download list | `research/to-download/` (canonical: its `part-NNN.md` files read in order are the one list, 477 T202; [`downloads.md`](downloads.md)) |
+| the download list | `research/to-download.md` (canonical; [`downloads.md`](downloads.md)) |
 
 `NNNN` is the question's identity across the record, never its order: the order is the table of contents' (its section,
 then its level, then its number). Find a question with a glob on its heading id (`ls research/questions/*-<anchor>*`) or
