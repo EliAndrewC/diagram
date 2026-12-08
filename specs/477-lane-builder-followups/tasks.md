@@ -48,3 +48,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T217 make builder-done accepts a fix hand-in whose message says the rest of its work was filed as other tasks ('filed as T32-T39', 484 T05 d85b193ce5) but has no Leaves open: line, as completing its task - rust/gate/crates/land/src/land/hand_in/completes.rs should refuse or warn on 'filed as T<n>' with no Leaves open: (seen by 484 T46)
       research: rendering
+- [ ] T218 follow-up to 477 T210: a change spanning two features is still held out when its task in the feature waiting on an arbiter fix is ticked and its task in the other is open, though the landing first pass would not refuse it (seen by 477 T209)
+      research: rendering
