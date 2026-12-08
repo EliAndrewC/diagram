@@ -1,0 +1,296 @@
+//! The size bar on the .md a change touches (484 T02; spec SC-004's cases, each one test).
+
+use std::process::Command;
+
+use super::super::tests::{based, commit, put, repo};
+use super::{cli, BASELINE, CAP, ROLLING};
+
+fn run(dir: &std::path::Path) -> super::Outcome {
+    cli(&[], dir)
+}
+
+fn git(dir: &std::path::Path, args: &[&str]) {
+    assert!(Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args(args)
+        .output()
+        .unwrap()
+        .status
+        .success());
+}
+
+fn bytes(n: usize) -> String {
+    "x".repeat(n)
+}
+
+/// A tree committed and taken as the base: `files` at the base, `origin/main` at HEAD.
+fn at_base(tag: &str, files: &[(&str, &str)]) -> l7r_shared::tempdir::TempDir {
+    let dir = repo(tag);
+    put(&dir, "README.md", "a");
+    for (rel, text) in files {
+        put(&dir, rel, text);
+    }
+    commit(&dir);
+    based(&dir);
+    dir
+}
+
+#[test]
+fn an_under_bar_md_grown_past_the_bar_is_refused_naming_a_split_or_a_roll_over() {
+    let dir = at_base("under", &[("docs/a.md", "short")]);
+    put(&dir, "docs/a.md", &bytes(CAP));
+    assert_eq!(run(&dir).code, 0, "at the bar is within it");
+    put(&dir, "docs/a.md", &bytes(CAP + 1));
+    let refused = run(&dir);
+    assert_eq!(refused.code, 1);
+    assert!(
+        refused
+            .stderr
+            .contains("md-size: docs/a.md is 20,001 bytes, over the 20,000-byte bar"),
+        "{}",
+        refused.stderr
+    );
+    assert!(
+        refused.stderr.contains("split it") && refused.stderr.contains(ROLLING),
+        "{}",
+        refused.stderr
+    );
+}
+
+#[test]
+fn a_new_md_over_the_bar_is_refused_committed_or_not_and_an_untouched_one_is_not_judged() {
+    let dir = at_base("new", &[("old.md", &bytes(CAP + 5))]);
+    // an untouched file over the bar is no change's
+    assert_eq!(run(&dir).code, 0);
+    put(&dir, "specs/9/new.md", &bytes(CAP + 1));
+    assert!(run(&dir).stderr.contains("specs/9/new.md is 20,001 bytes"));
+    commit(&dir);
+    assert!(run(&dir).stderr.contains("specs/9/new.md is 20,001 bytes"));
+    put(&dir, "notes.txt", &bytes(CAP + 1));
+    std::fs::remove_file(dir.join("specs/9/new.md")).unwrap();
+    // a removed .md and a file not .md are not judged
+    assert_eq!(run(&dir).code, 0);
+}
+
+#[test]
+fn a_baseline_file_may_not_grow_past_its_row_and_may_shrink_and_regrow_to_it() {
+    let row = format!("{{\"file\":\"dev/big.md\",\"bytes\":{}}}\n", CAP + 100);
+    let dir = at_base(
+        "baseline",
+        &[("dev/big.md", &bytes(CAP + 100)), (BASELINE, &row)],
+    );
+    put(&dir, "dev/big.md", &bytes(CAP + 101));
+    let refused = run(&dir);
+    assert_eq!(refused.code, 1);
+    assert!(refused.stderr.contains("dev/big.md is 20,101 bytes, past the 20,100 bytes dev/md-size-baseline.jsonl records for it"), "{}", refused.stderr);
+    put(&dir, "dev/big.md", &bytes(CAP + 10));
+    assert_eq!(run(&dir).code, 0, "shrinking");
+    commit(&dir);
+    based(&dir);
+    put(&dir, "dev/big.md", &bytes(CAP + 100));
+    assert_eq!(run(&dir).code, 0, "regrowing to its row");
+}
+
+#[test]
+fn a_declared_file_whose_tool_does_not_roll_yet_is_held_to_its_row_or_the_bar_naming_its_task() {
+    let rows = "{\"file\":\"dev/ledger.md\",\"rolls\":false,\"task\":\"485 T07\"}\n{\"file\":\"research/to-download.md\",\"rolls\":false,\"task\":\"486 T01\"}\n";
+    let base_row = format!("{{\"file\":\"dev/ledger.md\",\"bytes\":{}}}\n", CAP + 50);
+    let dir = at_base(
+        "declared",
+        &[
+            ("dev/ledger.md", &bytes(CAP + 50)),
+            ("research/to-download.md", "x"),
+            (ROLLING, rows),
+            (BASELINE, &base_row),
+        ],
+    );
+    put(&dir, "dev/ledger.md", &bytes(CAP + 51));
+    put(&dir, "research/to-download.md", &bytes(CAP + 1));
+    let refused = run(&dir);
+    assert_eq!(refused.code, 1);
+    assert!(
+        refused
+            .stderr
+            .contains("dev/ledger.md is 20,051 bytes, past its recorded 20,050")
+            && refused.stderr.contains("485 T07"),
+        "{}",
+        refused.stderr
+    );
+    assert!(
+        refused
+            .stderr
+            .contains("research/to-download.md is 20,001 bytes, past the 20,000-byte bar")
+            && refused.stderr.contains("486 T01"),
+        "{}",
+        refused.stderr
+    );
+    put(&dir, "dev/ledger.md", &bytes(CAP + 50));
+    put(&dir, "research/to-download.md", &bytes(CAP));
+    assert_eq!(run(&dir).code, 0);
+}
+
+#[test]
+fn each_file_of_a_rolling_series_is_held_within_the_bar() {
+    let rows = "{\"file\":\"specs/*/tasks-done*.md\",\"rolls\":true,\"task\":\"484 T04\"}\n";
+    let dir = at_base(
+        "rolling",
+        &[("specs/1/tasks-done.md", "x"), (ROLLING, rows)],
+    );
+    put(&dir, "specs/1/tasks-done.md", &bytes(CAP));
+    put(&dir, "specs/1/tasks-done-2.md", "the next file");
+    // an append the tool rolled over lands in a file within the bar
+    assert_eq!(run(&dir).code, 0);
+    put(&dir, "specs/1/tasks-done-2.md", &bytes(CAP + 1));
+    let refused = run(&dir);
+    assert!(
+        refused.code == 1
+            && refused
+                .stderr
+                .contains("of the rolling series specs/*/tasks-done*.md")
+            && refused.stderr.contains("start its next file"),
+        "{}",
+        refused.stderr
+    );
+}
+
+#[test]
+fn a_moved_baseline_file_keeps_its_row_once_the_row_names_its_new_path() {
+    let row = format!("{{\"file\":\"dev/big.md\",\"bytes\":{}}}\n", CAP + 100);
+    let dir = at_base(
+        "moved",
+        &[
+            ("dev/big.md", &bytes(CAP + 100)),
+            ("docs/keep.md", "k"),
+            (BASELINE, &row),
+        ],
+    );
+    git(&dir, &["mv", "dev/big.md", "docs/big.md"]);
+    let refused = run(&dir);
+    assert_eq!(refused.code, 1);
+    assert!(
+        refused
+            .stderr
+            .contains("docs/big.md was moved from dev/big.md")
+            && refused
+                .stderr
+                .contains("change the row's path to docs/big.md"),
+        "{}",
+        refused.stderr
+    );
+    put(&dir, BASELINE, &row.replace("dev/big.md", "docs/big.md"));
+    assert_eq!(run(&dir).code, 0, "{}", run(&dir).stderr);
+    put(&dir, "docs/big.md", &bytes(CAP + 101));
+    assert!(run(&dir)
+        .stderr
+        .contains("docs/big.md is 20,101 bytes, past the 20,100"));
+}
+
+#[test]
+fn the_baseline_only_shrinks_against_the_base() {
+    let row = |f: &str, n: usize| format!("{{\"file\":\"{f}\",\"bytes\":{n}}}\n");
+    let dir = at_base(
+        "ratchet",
+        &[
+            ("dev/big.md", &bytes(CAP + 100)),
+            (BASELINE, &row("dev/big.md", CAP + 100)),
+        ],
+    );
+    put(&dir, BASELINE, &row("dev/big.md", CAP + 200));
+    put(&dir, "dev/big.md", &bytes(CAP + 200));
+    let raised = run(&dir);
+    assert!(
+        raised.code == 1
+            && raised
+                .stderr
+                .contains("dev/md-size-baseline.jsonl raises or adds dev/big.md"),
+        "{}",
+        raised.stderr
+    );
+    put(&dir, "dev/big.md", &bytes(CAP + 100));
+    put(&dir, "dev/new.md", &bytes(CAP + 1));
+    put(
+        &dir,
+        BASELINE,
+        &(row("dev/big.md", CAP + 100) + &row("dev/new.md", CAP + 1)),
+    );
+    assert!(run(&dir).stderr.contains("raises or adds dev/new.md"));
+    put(&dir, BASELINE, &row("dev/big.md", CAP + 90));
+    std::fs::remove_file(dir.join("dev/new.md")).unwrap();
+    put(&dir, "dev/big.md", &bytes(CAP + 90));
+    assert_eq!(run(&dir).code, 0, "a row lowered");
+}
+
+#[test]
+fn a_row_naming_no_file_or_not_parsing_is_refused() {
+    let dir = at_base("rows", &[]);
+    put(
+        &dir,
+        BASELINE,
+        "{\"file\":\"gone.md\",\"bytes\":30000}\nnot json\n",
+    );
+    put(&dir, ROLLING, "{\"file\":\"a.md\"}\n");
+    let refused = run(&dir);
+    assert_eq!(refused.code, 1);
+    assert!(
+        refused
+            .stderr
+            .contains("dev/md-size-baseline.jsonl names gone.md, no file"),
+        "{}",
+        refused.stderr
+    );
+    assert!(
+        refused
+            .stderr
+            .contains("dev/md-size-baseline.jsonl line 2 is not a row"),
+        "{}",
+        refused.stderr
+    );
+    assert!(
+        refused
+            .stderr
+            .contains("dev/md-rolling.jsonl line 1 is not a row"),
+        "{}",
+        refused.stderr
+    );
+}
+
+#[test]
+fn the_report_lists_every_tracked_md_over_the_bar_largest_first() {
+    let dir = at_base(
+        "report",
+        &[
+            ("a.md", &bytes(CAP + 1)),
+            ("b/c.md", &bytes(CAP + 9)),
+            ("d.md", "x"),
+        ],
+    );
+    let said = cli(&["--report".to_owned()], &dir);
+    assert_eq!(said.code, 0);
+    assert_eq!(said.stdout, "     20,009  b/c.md\n     20,001  a.md\n2 of 4 tracked .md file(s) over the 20,000-byte bar\n");
+}
+
+#[test]
+fn a_named_base_is_diffed_from_and_a_bad_argument_is_a_usage() {
+    let dir = at_base("base", &[("a.md", "x")]);
+    put(&dir, "a.md", &bytes(CAP + 1));
+    commit(&dir);
+    based(&dir);
+    assert_eq!(run(&dir).code, 0, "the base holds the grown file");
+    assert_eq!(
+        cli(&["--base".to_owned(), "HEAD~1".to_owned()], &dir).code,
+        1
+    );
+    assert_eq!(cli(&["--bogus".to_owned()], &dir).code, 2);
+    assert_eq!(cli(&["--base".to_owned()], &dir).code, 2);
+}
+
+#[test]
+fn the_check_answers_by_name() {
+    let dir = at_base("by-name", &[]);
+    let said = super::super::cli(&["md-size".to_owned()], &dir);
+    assert_eq!(said.code, 0);
+    assert!(std::fs::read_to_string(dir.join(".git/tool-usage.jsonl"))
+        .unwrap()
+        .contains("\"tool\": \"check-md-size\""));
+}
