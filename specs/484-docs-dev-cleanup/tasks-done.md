@@ -98,3 +98,6 @@
 - [x] T43 Makefile ledger-owed recipe: 484 T04 left no space between --ledger "<root>/docs/records/review-ledger" and $(if $(WRITE),--write ...), so every make ledger-owed WRITE= fails 'unrecognized arguments' (the folder path and --write glued); add the space and a hooks or make-target test that runs ledger-owed WRITE= once
       research: rendering
       verify: DONE. reached develop 913670c1a9 by the correctness tier's promotion (check-1919), its checks green - ticked there (477 T198, the GM 2026-12-08)
+- [x] T44 since 484 T36 the claims bundle reads a split procedure document whole (docs/guidance/maps/buildings.md, building-programs.md and their <stem>/part-N.md), but rust/gate/crates/claims/src/claims/bundle.rs's changed_lines keys the diff by file, so a line changed in a part is not marked in its section as shown (marked.get(&unit.path) finds the head's lines alone); map a part's hunks onto the whole document's lines
+      research: rendering
+      verify: DONE. reached develop e971e2f86b by the correctness tier's promotion (check-1927), its checks green - ticked there (477 T198, the GM 2026-12-08)
