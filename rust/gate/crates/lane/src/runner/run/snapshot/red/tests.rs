@@ -262,6 +262,64 @@ fn a_hold_out_lays_no_box_main_already_holds_again() {
     assert_eq!(subject(&tip), subject(&change));
 }
 
+/// The tasks.md of T183's hold-out case: `[b0, main, filing, change]` - `main` holds T27 mid-file, and `filing` (T26 appended at
+/// `b0`) then `change` (T27 appended after it), picked onto `main`, are git's clean merge laying T27 at the end again.
+fn boxed_twice(w: &World) -> [String; 4] {
+    let rel = "specs/461-x/tasks.md";
+    git(&w.root, &["checkout", "-q", "--detach", &w.base]);
+    let b0 = at(&w.root, rel, "- [ ] T01 one\n- [ ] T02 two\n");
+    let boxed = "- [ ] T27 three\n      research: rendering\n";
+    let main = at(
+        &w.root,
+        rel,
+        &format!("- [ ] T01 one\n{boxed}- [ ] T02 two\n"),
+    );
+    git(&w.root, &["checkout", "-q", "--detach", &b0]);
+    let filed = "- [ ] T01 one\n- [ ] T02 two\n- [ ] T26 four\n";
+    let filing = at(&w.root, rel, filed);
+    let change = at(&w.root, rel, &format!("{filed}{boxed}"));
+    [b0, main, filing, change]
+}
+
+/// T27's count in `rel` at batch `id`'s candidate ref.
+fn t27_at(w: &World, id: &str) -> usize {
+    let tip = git(&w.root, &["rev-parse", &ref_of(id)]);
+    let text = git(&w.root, &["show", &format!("{tip}:specs/461-x/tasks.md")]);
+    text.matches("T27").count()
+}
+
+/// AN EJECTION TAKEN OUT OF THE CANDIDATE LAYS NO BOX THE CANDIDATE HOLDS AGAIN (477 T186): `take_out`'s pick of the commits the
+/// ejection made, onto a candidate holding T27 mid-file, goes through `land`'s `pick_copy` as the hold-out's does (477 T183).
+#[test]
+fn an_ejection_s_pick_onto_the_candidate_lays_no_box_it_holds_again() {
+    let w = world("lane-red-onto-box");
+    let l = lane(&w);
+    let [_, main, filing, change] = boxed_twice(&w);
+    git(&w.root, &["update-ref", &ref_of("lane-6"), &main]);
+    let s = Snap {
+        id: "lane-6",
+        d: &main,
+        tree: &w.root,
+    };
+    let made = [filing, change.clone()];
+    let (_, gained, _) = onto_candidate(&l, &s, &hand_in(&change), &made, &change, false).unwrap();
+    assert_eq!(gained.len(), 2, "{gained:?}");
+    assert_eq!(t27_at(&w, "lane-6"), 1);
+}
+
+/// A CUT'S CANDIDATE TAKES AN EJECTION AGAIN LAYING NO BOX THE CUT HOLDS (477 T186): `retake`'s pick of a revert line's `commits`
+/// at a cut holding T27 mid-file goes through `land`'s `pick_copy`.
+#[test]
+fn an_ejection_taken_again_at_the_cut_lays_no_box_it_holds_again() {
+    let w = world("lane-red-reform-box");
+    let l = lane(&w);
+    let [b0, main, filing, change] = boxed_twice(&w);
+    let v = json!({"batch": "lane-7", "branch": ref_of("lane-7"), "reverted": b0, "commits": [filing, change]});
+    crate::log::append(&w.common, "2026-12-08T00:00:00Z", "revert", &v).unwrap();
+    assert_eq!(reform(&l, "lane-7", &w.root, &main), Ok(()));
+    assert_eq!(t27_at(&w, "lane-7"), 1);
+}
+
 #[test]
 fn a_span_s_revert_at_a_prefix_s_gate_falls_back_to_the_change_s_and_else_reads_red() {
     let w = world("lane-red-gate");

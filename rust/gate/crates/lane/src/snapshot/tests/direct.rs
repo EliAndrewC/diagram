@@ -484,3 +484,37 @@ mod carried;
 
 /// The ticks' round-arbiter fixes pending on a hand-in (464 T161, 468 T167, 468 T171) and their undo (465 T01).
 mod fixes;
+
+/// THE BLOCKING CHANGES' PICK ONTO MAIN LAYS NO BOX MAIN HOLDS AGAIN (477 T186): main holds T27 mid-file, and a filing (T26 appended)
+/// then the change (T27 appended after it) picked onto it are git's clean merge laying T27 at the end again - `pick` goes through
+/// `land`'s `pick_copy` as the hold-out's does (477 T183), the change's subject kept.
+#[test]
+fn the_blocking_pick_lays_no_box_main_already_holds_again() {
+    let dir = l7r_gate_core::ci::fixtures::repo("direct-pick-box");
+    let rel = "specs/484-x/tasks.md";
+    let at = |text: &str| {
+        commit(&dir, rel, text);
+        git(&dir, &["rev-parse", "HEAD"])
+    };
+    let b0 = at("- [ ] T01 one\n- [ ] T02 two\n");
+    let boxed = "- [ ] T27 three\n      research: rendering\n";
+    let main = at(&format!("- [ ] T01 one\n{boxed}- [ ] T02 two\n"));
+    git(&dir, &["checkout", "-q", "--detach", &b0]);
+    let filed = "- [ ] T01 one\n- [ ] T02 two\n- [ ] T26 four\n";
+    let filing = at(filed);
+    let change = at(&format!("{filed}{boxed}"));
+    let of = |sha: &str| crate::log::HandIn {
+        feature: "484".to_owned(),
+        tasks: vec!["T27".to_owned()],
+        commit: sha.to_owned(),
+        at: String::new(),
+        repair_of: None,
+        build_half: false,
+    };
+    let (f, c) = (of(&filing), of(&change));
+    let tip = direct::pick(&dir, &main, &[&f, &c]).unwrap();
+    let text = git(&dir, &["show", &format!("{tip}:{rel}")]);
+    assert_eq!(text.matches("T27").count(), 1, "{text}");
+    let subject = |s: &str| git(&dir, &["log", "-1", "--format=%s%x00%at", s]);
+    assert_eq!(subject(&tip), subject(&change));
+}

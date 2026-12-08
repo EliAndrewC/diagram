@@ -69,6 +69,7 @@ use std::process::Command;
 
 use l7r_gate_land::land::branches::{self, short, MAIN};
 use l7r_gate_land::land::closing_report;
+use l7r_gate_land::land::pick_copy;
 use l7r_gate_reviews::reviews::closing::landing;
 use serde_json::{json, Value};
 
@@ -766,19 +767,14 @@ fn named(hs: &[&log::HandIn]) -> Vec<String> {
         .collect()
 }
 
-/// THE BLOCKING CHANGES ALONE (WHAT MAIN TAKES): `tree` detached at `main` and each of `picks` cherry-picked onto it in turn - its
-/// new HEAD, or why a pick stopped (aborted, the tree reset).
-fn pick(tree: &Path, main: &str, picks: &[&log::HandIn]) -> Result<String, String> {
+/// THE BLOCKING CHANGES ALONE (WHAT MAIN TAKES): `tree` detached at `main` and each of `picks` picked onto it in turn by `land`'s
+/// `pick_copy`, no box main holds laid again (477 T186) - its new HEAD, or why a pick stopped (aborted, the tree reset).
+pub(super) fn pick(tree: &Path, main: &str, picks: &[&log::HandIn]) -> Result<String, String> {
     let _ = git(tree, &["reset", "-q", "--hard"]);
     let _ = git(tree, &["checkout", "-q", "--detach", main]);
     for h in picks {
-        let args = [
-            "cherry-pick",
-            "--allow-empty",
-            "--keep-redundant-commits",
-            &h.commit,
-        ];
-        if !git(tree, &args).0 {
+        // a box main already holds is not laid again where git's merge would append it (477 T186, `land`'s `pick_copy`)
+        if !matches!(pick_copy(tree, &h.commit), Ok(Some(_))) {
             let _ = git(tree, &["cherry-pick", "--abort"]);
             let _ = git(tree, &["reset", "-q", "--hard"]);
             return Err(format!(

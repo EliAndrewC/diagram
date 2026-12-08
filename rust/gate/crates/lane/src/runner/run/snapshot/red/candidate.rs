@@ -7,6 +7,7 @@ use std::path::Path;
 
 use l7r_gate_land::land::branches::short;
 use l7r_gate_land::land::eject_revert::of_record;
+use l7r_gate_land::land::pick_copy;
 use serde_json::Value;
 
 use super::super::super::{git, HandIn, Lane};
@@ -100,15 +101,18 @@ pub(super) fn onto_candidate(
     Ok((first, gained, dropped))
 }
 
+/// `c` picked onto `tree`'s HEAD by `land`'s `pick_copy` (477 T186): a box HEAD already holds is not laid again where git's merge
+/// would append it, as a hold-out's pick (477 T183). False where it stops, its stop left for the caller's `clean`.
+fn copied(tree: &Path, c: &str) -> bool {
+    matches!(pick_copy(tree, c), Ok(Some(_)))
+}
+
 /// `h` taken out of `s.tree`'s HEAD: the commits `made` picked, else `h` reverted alone with its record put back and committed. False,
 /// the tree back at HEAD, where neither applies.
 fn take_out(s: &Snap, h: &HandIn, made: &[String], revert: &str) -> Result<bool, String> {
     let tree = s.tree;
     let at = head(tree);
-    if made
-        .iter()
-        .all(|c| git(tree, &["cherry-pick", "--allow-empty", c]).0 == Some(0))
-    {
+    if made.iter().all(|c| copied(tree, c)) {
         return Ok(true);
     }
     clean(tree);
@@ -155,10 +159,7 @@ fn retake(tree: &Path, id: &str, d: &str, lines: &[Value]) -> Result<Vec<String>
             || x["to"].as_str().into_iter().collect(),
             |a| a.iter().filter_map(Value::as_str).collect(),
         );
-        let picked = !commits.is_empty()
-            && commits
-                .iter()
-                .all(|c| git(tree, &["cherry-pick", "--allow-empty", c]).0 == Some(0));
+        let picked = !commits.is_empty() && commits.iter().all(|c| copied(tree, c));
         if !picked {
             clean(tree);
             let _ = git(tree, &["checkout", "-q", "--detach", &at]);
