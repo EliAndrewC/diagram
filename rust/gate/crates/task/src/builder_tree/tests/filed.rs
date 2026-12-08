@@ -358,6 +358,44 @@ fn at_staged_a_commit_whose_blob_staging_held_and_moved_past_refuses_no_handout(
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
+/// RED FIRST (the round arbiter, ask:handouts-blocked-moved-ledger): a clone commit whose added lines staging holds, but under the
+/// name staging later moved the file to (484 T11 moved dev/review-ledger.md to docs/records/), refused every handout - the check
+/// read `staging:<old path>`, which no longer exists. It follows staging's rename records to the newest name.
+#[test]
+fn at_staged_a_commit_to_a_file_staging_moved_refuses_no_handout() {
+    let (dir, root) = layout_world("pool-held-renamed");
+    let mut e = crate::builder_tree::Env {
+        origin: true,
+        staged: true,
+        ..at_develop(&dir, 0)
+    };
+    let holding = dir.join("land-doors-holding");
+    l7r_gate_core::write_executable(
+        &holding,
+        &format!(
+            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            e.land[0]
+        ),
+    );
+    e.land[0] = holding.to_string_lossy().into_owned();
+    commit(&root, "dev/ledger.md", "row 1\n");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
+        git(&root, &["update-ref", r, &base]);
+    }
+    // staging: the clone's row filed by content, another row beside it, then the file moved
+    commit(&root, "dev/ledger.md", "row 1\nrow 2\nrow 0\n");
+    git(&root, &["mv", "dev/ledger.md", "docs/ledger.md"]);
+    git(&root, &["commit", "-q", "-m", "move the ledger"]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    // the clone: the held draft, then its own commit adding `row 2` under the old name
+    git(&root, &["reset", "-q", "--hard", &base]);
+    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(&root, "dev/ledger.md", "row 1\nrow 2\n");
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+}
+
 /// 468 T43, RED FIRST: at `hand-in-base` `staged` with `start-base` `origin` - reachable: `make tiers` refuses only `develop` with
 /// `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make tiers-origin` passes through it - every commit
 /// `staging..HEAD` counted, so a spec draft 468 T13 holds back (which `make file-staged` cannot file) refused every handout until

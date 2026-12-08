@@ -333,7 +333,8 @@ fn holds_lines(p: &Pool, sha: &str, path: &str) -> bool {
             .collect()
     };
     let (added, removed) = (marked('+', "+++"), marked('-', "---"));
-    let (shown, copy) = git(&p.clone, &["show", &format!("refs/heads/staging:{path}")]);
+    let now = staged_name(p, path);
+    let (shown, copy) = git(&p.clone, &["show", &format!("refs/heads/staging:{now}")]);
     let copy = String::from_utf8_lossy(&copy).into_owned();
     let on_staging: std::collections::HashSet<&str> = copy.lines().collect();
     diffed == Some(0)
@@ -341,4 +342,39 @@ fn holds_lines(p: &Pool, sha: &str, path: &str) -> bool {
         && removed.is_empty()
         && !added.is_empty()
         && added.iter().all(|l| on_staging.contains(l))
+}
+
+/// The name `path` has on `refs/heads/staging` now: itself where staging holds it, else the newest name staging's rename records
+/// give it, followed forward from the oldest (the round arbiter, ask:handouts-blocked-moved-ledger: 484 T11 moved
+/// dev/review-ledger.md to docs/records/ and every handout was refused for rows staging held under the new name).
+fn staged_name(p: &Pool, path: &str) -> String {
+    let (held, _) = git(
+        &p.clone,
+        &["cat-file", "-e", &format!("refs/heads/staging:{path}")],
+    );
+    if held == Some(0) {
+        return path.to_owned();
+    }
+    let (_, raw) = git(
+        &p.clone,
+        &[
+            "log",
+            "-M",
+            "--diff-filter=R",
+            "--name-status",
+            "--reverse",
+            "--format=",
+            "refs/heads/staging",
+        ],
+    );
+    let mut name = path.to_owned();
+    for line in String::from_utf8_lossy(&raw).lines() {
+        let mut cells = line.split('\t');
+        if let (Some(_), Some(from), Some(to)) = (cells.next(), cells.next(), cells.next()) {
+            if from == name {
+                to.clone_into(&mut name);
+            }
+        }
+    }
+    name
 }
