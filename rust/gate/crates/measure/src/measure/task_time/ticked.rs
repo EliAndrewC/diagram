@@ -15,7 +15,7 @@
 //! commit's committer time where the open box left: when a fast-forward brought it to main is in no record git keeps, a labeled
 //! deviation.
 //!
-//! A TICK ON DEVELOP IS THE LANDING (477 T203; TASK_TICK_BRANCH, 477 T198): a box ticks when its work reaches `develop`, and the lane
+//! A TICK ON DEVELOP IS THE LANDING (477 T203; `TASK_TICK_BRANCH`, 477 T198): a box ticks when its work reaches `develop`, and the lane
 //! batch that later lands it on main ticks nothing, though its `make land` end line still names it. So `develop`'s first parent is
 //! read beside HEAD's (the root's checkout, on main), each task at its EARLIEST tick of either, from the read-back's start, so a task
 //! ticked before the window is known as such. A task is landed at its earliest tick where one was read - inside the window, never at

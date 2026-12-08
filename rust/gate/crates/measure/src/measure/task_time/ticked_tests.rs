@@ -85,7 +85,7 @@ fn a_task_ticked_on_main_by_another_route_is_landed() {
     }
 }
 
-/// 477 T203 (TASK_TICK_BRANCH, 477 T198): a box ticks when its work reaches develop, and the lane batch that later lands it on main
+/// 477 T203 (`TASK_TICK_BRANCH`, 477 T198): a box ticks when its work reaches develop, and the lane batch that later lands it on main
 /// ticks nothing, though its `make land` end line still names it. The fixture: on develop, 451 T1 ticked at 09:50 (before the
 /// window), T9 at 10:01 and T8 at 10:02; on main (HEAD), T9 ticked again at 10:05; T1's lane batch ends on main at 10:06:45.
 fn ticked_on_develop(root: &Path) {

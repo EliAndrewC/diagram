@@ -53,8 +53,11 @@ fn held(
     batch: &str,
     bundle: Option<&str>,
 ) -> Option<(Held, &'static str)> {
-    let lane = lines_of(&dir(common).join(FILE));
-    let b = batches(&lane).into_iter().rev().find(|b| b.id == batch)?;
+    let lane_lines = lines_of(&dir(common).join(FILE));
+    let b = batches(&lane_lines)
+        .into_iter()
+        .rev()
+        .find(|b| b.id == batch)?;
     let line: &Value = b.lines.iter().rev().find(|x| {
         x["event"] == "owed"
             && x[REVIEW_FIELD]
@@ -88,11 +91,11 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
     let Some(batch) = named(&BATCH, prompt) else {
         return Vec::new();
     };
-    let proc = crate::shared::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
+    let proc = crate::shared::env::opt("POOL_IDLE_PROC");
     let bundle = named(&BUNDLE, prompt);
     let Some((hold, work)) = held(
         &common_of(clone),
-        Path::new(&proc),
+        Path::new(proc.as_deref().unwrap_or("/proc")),
         &batch,
         bundle.as_deref(),
     ) else {
