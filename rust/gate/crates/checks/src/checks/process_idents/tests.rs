@@ -491,6 +491,72 @@ fn landings_are_counted_from_main_s_tick_commits() {
     assert_eq!(after.owed, vec!["SOME_RULE: 3 task(s) landed on origin/main since 2000-01-01, its trigger 3 - measure it again".to_owned()]);
 }
 
+/// `root`'s HEAD, abbreviated as a measurements.jsonl line's `base` is.
+fn head(root: &Path) -> String {
+    let out = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["rev-parse", "--short=10", "HEAD"])
+        .output()
+        .unwrap();
+    String::from_utf8(out.stdout).unwrap().trim().to_owned()
+}
+
+/// 479 T40: a landings trigger counts from its ident's last measurement's base commit, so a re-measure clears it whatever the
+/// day; with no base this clone holds, it counts from its `since` day.
+#[test]
+fn a_landings_trigger_counts_from_its_last_measurement_s_base() {
+    let root = repo("pi-landed-base");
+    let trigger = "[{\"kind\": \"landings\", \"count\": 2, \"since\": \"2000-01-01\"}]";
+    for name in ["SOME_RULE", "UNKNOWN_BASE", "NO_BASE", "ODD_BASE"] {
+        ident(&root, name, &with("triggers", trigger));
+    }
+    commit(&root);
+    tick(&root, "479-x: T01 T02 ticked (make land)");
+    let base = head(&root);
+    let line = |b: &str| format!("{{\"date\": \"2026-12-07\", \"command\": \"make x\"{b}}}\n");
+    put(
+        &root,
+        &format!("{DIR}/SOME_RULE/measurements.jsonl"),
+        &format!(
+            "{}{}",
+            line(",\"base\": \"0000000000\""),
+            line(&format!(",\"base\": \"{base}\""))
+        ),
+    );
+    put(
+        &root,
+        &format!("{DIR}/UNKNOWN_BASE/measurements.jsonl"),
+        &line(",\"base\": \"0000000000\""),
+    );
+    put(
+        &root,
+        &format!("{DIR}/NO_BASE/measurements.jsonl"),
+        &format!("{}\n", line("")),
+    );
+    put(
+        &root,
+        &format!("{DIR}/ODD_BASE/measurements.jsonl"),
+        &line(",\"base\": \"--all\""),
+    );
+    commit(&root);
+    tick(&root, "480-x: T01 ticked (make land)");
+    based(&root);
+    let since = |name: &str| {
+        format!("{name}: 3 task(s) landed on origin/main since 2000-01-01, its trigger 2 - measure it again")
+    };
+    let one = judge(&root, "2026-12-07", None);
+    // SOME_RULE measured after the first tick: 1 landed since its base, under its 2
+    assert_eq!(
+        one.owed,
+        vec![since("NO_BASE"), since("ODD_BASE"), since("UNKNOWN_BASE")]
+    );
+    tick(&root, "480-x: T02 ticked (make land)");
+    based(&root);
+    let two = judge(&root, "2026-12-07", None);
+    assert!(two.owed.contains(&format!("SOME_RULE: 2 task(s) landed on origin/main since {base}, its last measurement's base, its trigger 2 - measure it again")), "{:?}", two.owed);
+}
+
 #[test]
 fn the_owed_listing_runs_figure_targets_and_names_events() {
     let root = repo("pi-figure");

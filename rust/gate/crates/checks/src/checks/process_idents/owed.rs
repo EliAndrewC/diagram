@@ -9,7 +9,10 @@
 //! (the lane's owed tick, `<feature> T<n> ticked (the lane, ...)`, the direct route's, a tick by hand) is not counted, a GUESS
 //! that it is rare now (8 lane and direct-route ticks and 11 by hand against 123 by `make land` on main since 2026-12-04, read
 //! 2026-12-07; `docs/process-idents.md` gives the command and the wider window).
-//! Pinned by `landings_are_counted_from_main_s_tick_commits`.
+//! Pinned by `landings_are_counted_from_main_s_tick_commits`. Once measured, a landings trigger counts the ticks in
+//! `<base>..origin/main`, `base` its ident's last `measurements.jsonl` line's, exact to the landing (479 T40: counted by day, a
+//! re-measure on its `since` day left that day's earlier landings owed); its `since` day only before the first measurement, or
+//! where that base is not in the clone. Pinned by `a_landings_trigger_counts_from_its_last_measurement_s_base`.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -40,6 +43,33 @@ pub fn landed(subjects: &str) -> usize {
         }
     }
     tasks.len()
+}
+
+/// The base commit of `name`'s last `measurements.jsonl` line, where it names one in hex that this clone holds.
+fn last_base(root: &Path, name: &str) -> Option<String> {
+    let path = root.join(super::DIR).join(name).join("measurements.jsonl");
+    let text = std::fs::read_to_string(path).ok()?;
+    let line = text.lines().rev().find(|l| !l.trim().is_empty())?;
+    let row = serde_json::from_str::<Value>(line).ok()?;
+    let base = row.get("base").and_then(Value::as_str)?;
+    // in hex alone, so it is never read as an option of git's
+    let hex = !base.is_empty() && base.chars().all(|c| c.is_ascii_hexdigit());
+    let held = hex
+        && !git_text(
+            root,
+            &["rev-parse", "--verify", "-q", &format!("{base}^{{commit}}")],
+        )
+        .trim()
+        .is_empty();
+    held.then(|| base.to_owned())
+}
+
+/// The tasks landed on `origin/main` since `base`: in its range, exact to the landing whatever the day.
+fn landed_after(root: &Path, base: &str) -> usize {
+    landed(&git_text(
+        root,
+        &["log", &format!("{base}..origin/main"), "--format=%s"],
+    ))
 }
 
 /// The tasks landed on `origin/main` since the start of `since` (none where there is no `origin/main`).
@@ -114,14 +144,22 @@ pub(super) fn due(
                 else {
                     continue;
                 };
-                let n = landed_since(root, since);
+                // 479 T40: counted from the last measurement's base where there is one, so a re-measure clears the trigger on
+                // any day; by day from `since` only before the first measurement, or where its base is not in this clone
+                let (n, from) = match last_base(root, name) {
+                    Some(base) => (
+                        landed_after(root, &base),
+                        format!("{base}, its last measurement's base"),
+                    ),
+                    None => (landed_since(root, since), since.to_owned()),
+                };
                 #[allow(
                     clippy::cast_precision_loss,
                     reason = "a count of tasks, far below 2^52"
                 )]
                 if n as f64 >= count {
                     owed.push(format!(
-                        "{name}: {n} task(s) landed on origin/main since {since}, its trigger {} - measure it again",
+                        "{name}: {n} task(s) landed on origin/main since {from}, its trigger {} - measure it again",
                         t.get("count").map_or(String::new(), Value::to_string)
                     ));
                 }

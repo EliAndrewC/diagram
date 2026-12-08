@@ -37,3 +37,9 @@ it is counted silent - in no share - and their number printed under what the rec
 none too harsh or too lenient, four under 20 runs. The first overturn shares read 0 of 18 accepts that say. message-check's pass
 rate fell from 0.840 to 0.388, from 477 T96's correction of 89 misread ledger rows. The trigger's `since` moved to 2026-12-08: it
 counts each landing commit's day, so a `since` of the day measured would leave that day's landings owed.
+
+## 2026-12-07, 479 T40: its landings counted from the last measurement's base
+
+The landings trigger now counts the tasks landed on origin/main after its last `measurements.jsonl` line's base (`99c23064bb`),
+not by day from its `since`, so the trigger's `since` is back to 2026-12-07, the day measured: the landings later on 2026-12-07,
+which the move to 2026-12-08 left in neither period, now count toward the next measurement.

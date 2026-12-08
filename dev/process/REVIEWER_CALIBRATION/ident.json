@@ -7,7 +7,7 @@
     {"name": "LENIENT_PASS", "value": 0.9, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/reviews/src/reviews/calibration.rs:LENIENT_PASS"},
     {"name": "LENIENT_REGRESSIONS", "value": 1, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/reviews/src/reviews/calibration.rs:LENIENT_REGRESSIONS"}
   ],
-  "triggers": [{"kind": "landings", "count": 100, "since": "2026-12-08"}],
+  "triggers": [{"kind": "landings", "count": 100, "since": "2026-12-07"}],
   "enforcement": {"none": "no threshold is acted on yet: make reviewer-calibration reports each reviewer's reading, and nothing tunes a reviewer on it while every line is a GUESS (FR-028)"},
   "self_assessment": [{"kind": "checklist", "what": "self-assessment.md"}]
 }
