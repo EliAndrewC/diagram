@@ -582,7 +582,14 @@ fn take(
     // and the containers' memory past its line (470 T25), an ordinary handout yielding to a lane repair owed (470 T28), each
     // refusal on the pool's log (470 T32)
     // a measurement's warm handout takes its small share past it, unwarmed (470 T47)
-    let share = match memuse::refusal(env, &p.common, &trees, tasks, feature, how.measurement) {
+    let share = match memuse::refusal(
+        env,
+        (&p.common, &p.clone),
+        &trees,
+        tasks,
+        feature,
+        how.measurement,
+    ) {
         Ok(share) => share,
         Err(refusal) => return refusal,
     };

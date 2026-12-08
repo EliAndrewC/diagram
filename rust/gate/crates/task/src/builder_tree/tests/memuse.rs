@@ -166,6 +166,37 @@ fn a_lane_repair_owed_gets_the_next_tree_and_an_ordinary_handout_yields_to_it() 
     assert_eq!(whys, ["9001 T03 yield", "9001 T04 line"]);
 }
 
+#[test]
+fn an_arbiter_tooling_fix_s_handout_yields_to_no_owed_repair() {
+    // RED FIRST (477 T230; 477 T229, 2026-12-08): the fix of ask:lane-ejects-develop-ticks was refused for "the lane's owed repair
+    // 484 T37 (r394); 477 T199 (r399); 477 T211 (r401) holds no tree yet" - the repairs that fix answers
+    let (dir, root) = layout_world("pool-memuse-arbiter");
+    let mut e = env(&dir);
+    at_peak(&e.proc, &root);
+    e.cap = 4;
+    put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
+    put(
+        &e.cgroup.join("memory.stat"),
+        &format!("anon {}\nkernel 0\n", 5 * GIB),
+    );
+    owe(&root, "r1", "T02");
+    let tasks = root.join("specs/9001-x/tasks.md");
+    let was = std::fs::read_to_string(&tasks).unwrap_or_default();
+    put(
+        &tasks,
+        &format!("{was}\n- [ ] T05 [ask:lane-z-stuck] the fix the ruling asks\n"),
+    );
+    put(
+        &root.join("specs/477-lane/arbiter.jsonl"),
+        "{\"trigger\": \"ask:lane-z-stuck\", \"fix\": \"open\", \"tooling_fix\": \"a.rs\"}\n",
+    );
+    let fix = run(&words(&["take", "T05", "9001-x"]), &root, &e);
+    assert_eq!(fix.code, 0, "{}", fix.stderr);
+    // an ordinary handout still yields
+    let ordinary = run(&words(&["take", "T03", "9001-x"]), &root, &e);
+    assert_eq!(ordinary.code, 2, "{}", ordinary.stderr);
+}
+
 /// A memory refusal on the pool's log with its reading (470 T32): r129's two refusals at 6.33 and 6.05 GiB (2026-12-02 about 05:35Z)
 /// left no line there nor in `l7r-events`, so no tool could count the handouts held; a handout the reading lets through writes none.
 #[test]

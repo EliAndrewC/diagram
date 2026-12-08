@@ -25,7 +25,8 @@ use std::path::Path;
 use crate::base_refused::{self, Refused};
 use crate::builder_pool::Tree;
 use crate::builder_queue::repairs::{self, Repair};
-use crate::builder_queue::staging_start::staging_start;
+use crate::builder_queue::staging_start::{staging_start, task_line};
+use crate::checks::arbiter;
 use crate::clone_refused;
 use crate::memuse::{self, Use};
 
@@ -97,6 +98,40 @@ pub fn names_id(line: &str) -> bool {
 pub fn own<'a>(owed: &'a [Repair], feature: &str, tasks: &[String]) -> Option<&'a Repair> {
     owed.iter()
         .find(|r| r.key == feature && tasks.iter().any(|t| r.tasks.contains(t)))
+}
+
+// GUARD_EDIT_OK: feature 477 T230 - adding an operation, whether a pick builds a round-arbiter tooling fix still open
+/// THE ARBITER TOOLING FIX'S HANDOUT YIELDS TO NO OWED REPAIR (477 T230): the trigger of `tasks` of feature `key` whose line in the
+/// coordinator's tree `clone` names a round-arbiter trigger (a word `ask:<trigger>`) with its tooling fix open in that ask's
+/// feature's `arbiter.jsonl` there (`checks::arbiter::open_fixes_in`); none otherwise. Such a handout yields to no repair the lane
+/// owes, as a repair's own does not ([`own`]), and keeps the line. WHY: at 2026-12-08 ~20:45Z 477 T229's brief, the fix
+/// `ask:lane-ejects-develop-ticks` ruled, was refused "the lane's owed repair 484 T37 (r394); 477 T199 (r399); 477 T211 (r401)
+/// holds no tree yet" - the very repairs that fix answers, closed only once it stands; the session mooted all twelve to break the
+/// deadlock. A line naming a trigger whose fix is settled or never asked passes nothing.
+#[must_use]
+pub fn arbiter_fix(clone: &Path, key: &str, tasks: &[String]) -> Option<String> {
+    let dir = crate::speckit::feature_dirs(&clone.join("specs"))
+        .into_iter()
+        .find(|d| {
+            d.file_name()
+                .is_some_and(|n| n.to_string_lossy().split('-').next() == Some(key))
+        })?;
+    let all = crate::speckit::tasks::all_text(&dir).ok()?;
+    tasks.iter().find_map(|t| {
+        let line = task_line(&all, t)?;
+        line.match_indices("ask:").find_map(|(at, _)| {
+            let word: String = line[at..]
+                .chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, ':' | '-' | '_'))
+                .collect();
+            let feature = arbiter::asked_feature(clone, &word)?;
+            let rows = std::fs::read_to_string(feature.join("arbiter.jsonl")).ok()?;
+            arbiter::open_fixes_in(&rows)
+                .iter()
+                .any(|(trigger, _)| *trigger == word)
+                .then_some(word)
+        })
+    })
 }
 
 /// Why the memory refuses a handout: past the line, or yielding to a repair the lane owes.
@@ -301,7 +336,10 @@ pub fn refusal_in(pool: &Pool, pick: &Pick, owed: &mut Option<Vec<Repair>>) -> O
         let mut others = Vec::new();
         let said = memory(at.used, line, pick.measurement, || {
             let all = ask();
-            if own(&all, &pick.key, &pick.tasks).is_some() {
+            // GUARD_EDIT_OK: feature 477 T230 - an arbiter tooling fix's pick yields to no owed repair, as a repair's own
+            if own(&all, &pick.key, &pick.tasks).is_some()
+                || arbiter_fix(pool.clone, &pick.key, &pick.tasks).is_some()
+            {
                 return false;
             }
             others = all.iter().map(Repair::name).collect();

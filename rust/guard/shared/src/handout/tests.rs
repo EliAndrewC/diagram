@@ -170,6 +170,53 @@ fn the_decision_asks_the_memory_then_the_count_then_the_base() {
     assert!(matches!(refusal(&pool, &plain), Some(Refusal::Clone(_))));
 }
 
+// GUARD_EDIT_OK: feature 477 T230 - an arbiter tooling fix's handout yields to no owed repair, its own test
+/// RED FIRST (477 T230; 477 T229 on 2026-12-08): the brief of a task whose line names a round-arbiter trigger with its tooling fix
+/// open was refused "the lane's owed repair 484 T37 (r394); 477 T199 (r399); 477 T211 (r401) holds no tree yet", the very repairs
+/// that fix answers - the session mooted all twelve to break the deadlock. It yields to none; a line naming a trigger whose fix is
+/// settled, or none, still yields; the line itself still refuses it.
+#[test]
+fn an_arbiter_tooling_fix_s_handout_yields_to_no_owed_repair() {
+    let dir = TempDir::new("handout-arbiter-fix");
+    let clone = dir.join("c");
+    let common = clone.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    owe(&common);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "# Tasks\n\n- [ ] T5 [ask:lane-x-stuck] read the archive parts too\n- [ ] T6 the ruling on ask:lane-y-done, settled\n- [ ] T7 an ordinary task\n",
+    );
+    put(
+        &clone.join("specs/477-lane/arbiter.jsonl"),
+        "{\"trigger\": \"ask:lane-x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"a.rs: read all\"}\n{\"trigger\": \"ask:lane-y-done\", \"fix\": \"open\", \"tooling_fix\": \"b.rs\"}\n{\"status\": \"done\", \"fix_of\": \"ask:lane-y-done\"}\n",
+    );
+    let mut pool = Pool {
+        common: &common,
+        clone: &clone,
+        held: &[],
+        counted: 0,
+        builders: 2,
+        memory: Some((at(5 * G), 7 * G)),
+    };
+    assert_eq!(refusal(&pool, &pick(&["T5"], false)), None);
+    assert_eq!(
+        arbiter_fix(&clone, "451", &["T5".to_owned()]).as_deref(),
+        Some("ask:lane-x-stuck")
+    );
+    for plain in ["T6", "T7", "T8"] {
+        assert!(matches!(
+            refusal(&pool, &pick(&[plain], false)),
+            Some(Refusal::Yield { .. })
+        ));
+    }
+    pool.memory = Some((at(8 * G), 7 * G));
+    assert!(matches!(
+        refusal(&pool, &pick(&["T5"], false)),
+        Some(Refusal::Line { .. })
+    ));
+    assert_eq!(arbiter_fix(&clone, "999", &["T5".to_owned()]), None);
+}
+
 // GUARD_EDIT_OK: feature 470 T164 - the walk's shared wording, SCHED_OK form, reading and cgroup: their own tests
 /// 470 T164: a refusal said beside the lower pick named in its place - the base as that pick's start at `develop`, the rest in the
 /// handout's words less their task reference - and the pick's brief carrying the `SCHED_OK` its departure test asks.

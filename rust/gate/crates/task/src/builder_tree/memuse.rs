@@ -75,7 +75,7 @@ impl Share {
 /// `Ok(None)` otherwise. `trees` is the pool.
 pub(super) fn refusal(
     env: &Env,
-    common: &Path,
+    (common, clone): (&Path, &Path),
     trees: &[Tree],
     tasks: &[String],
     feature: &str,
@@ -94,6 +94,8 @@ pub(super) fn refusal(
     let held: Vec<Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
     let owed = super::count::owed(common, &held);
     let mine = handout::own(&owed, feature, tasks);
+    // 477 T230: an arbiter tooling fix's handout yields to no owed repair - the repairs it answers close only once it stands
+    let fix = handout::arbiter_fix(clone, feature, tasks);
     // 468 T219: the runner's own brief yields to no repair; an ordinary one still yields to a fix-up the runner defers (468 T155)
     let owed: &[Repair] = if env.lane_agent { &[] } else { &owed };
     let line_log = |why: &str| {
@@ -102,7 +104,7 @@ pub(super) fn refusal(
     };
     // the handout's one decision, the pool-idle Stop's too (470 T157)
     match handout::memory(at.used, line, measurement, || {
-        mine.is_none() && !owed.is_empty()
+        mine.is_none() && fix.is_none() && !owed.is_empty()
     }) {
         Memory::Clear => Ok(None),
         Memory::Share(cold) => {
