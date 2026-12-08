@@ -50,3 +50,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T218 follow-up to 477 T210: a change spanning two features is still held out when its task in the feature waiting on an arbiter fix is ticked and its task in the other is open, though the landing first pass would not refuse it (seen by 477 T209)
       research: rendering
+- [ ] T219 builder_tree/settled.rs's drafts (the start-base origin count, dormant since 2026-11-29T08:46Z) counts every merge in staging..HEAD, so each held filing's own held::kept merge refuses every handout there: the clone today, staging..HEAD 14 = 7 kept merges + 7 spec-only commits, would refuse with 7 where by content 1 commit (df4f117660, 482's held drafts) is lacked - count by content as file_staged/lacked.rs does (477 T215)
+      research: rendering

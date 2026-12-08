@@ -480,3 +480,37 @@ fn a_held_filing_re_points_a_pending_landing_fix_to_the_copy_staging_holds() {
     assert!(l7r_gate_task::builder_done::holds(&w.tool, &copy));
     assert!(!l7r_gate_task::builder_done::holds(&w.tool, &own));
 }
+
+/// 477 T215, RED FIRST on 3891dc7f55's filing ("432 commit(s) of the clone filed", 2026-12-08): while a directory is held, every
+/// filing leaves the clone's own commits beside `staging`'s copy of them, so `staging..HEAD` grew by two a filing (the commit and
+/// its [`super::super::held::kept`] merge). The count is of the commits whose change `staging` lacks by content: the draft's, held
+/// still, and the one just committed - the same two at every filing while the hold lasts.
+#[test]
+fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
+    let w = drafted("file-staged-held-count");
+    let said = file(&w.root, "file it", &[], None);
+    assert!(
+        said.stdout
+            .contains("2 commit(s) of the clone, one just committed, filed onto"),
+        "{}",
+        said.stdout
+    );
+    for id in ["T11", "T12", "T13"] {
+        let text = git(&w.root, &["show", &format!("HEAD:{TASKS_MD}")]);
+        put(&w.root, TASKS_MD, &format!("{text}\n- [ ] {id} filed\n"));
+        let said = file(&w.root, &format!("file {id}"), &[], None);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        assert!(
+            said.stdout
+                .contains("2 commit(s) of the clone, one just committed, filed onto"),
+            "{id}: {}",
+            said.stdout
+        );
+    }
+    // by reachability the clone's HEAD stands ahead of staging by every commit since the hold, each filing's merge among them
+    let ahead = git(
+        &w.root,
+        &["rev-list", "--count", &format!("{STAGING}..HEAD")],
+    );
+    assert_eq!(ahead.trim(), "9");
+}

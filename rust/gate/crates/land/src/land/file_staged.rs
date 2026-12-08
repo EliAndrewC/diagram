@@ -26,7 +26,9 @@
 //!      as its tip had it, and the clone moves to its own commit merged with that new tip ([`held::kept`], 477 T41), keeping the
 //!      drafts, until what it owes is paid (the spec-cycle
 //!      records FAITHFUL, the closing's owes are met) and a later filing files them; the held-tree filing below ([`file_from`],
-//!      468 T10's door) holds the same back and moves the clone the same way ([`beside`], 477 T44);
+//!      468 T10's door) holds the same back and moves the clone the same way ([`beside`], 477 T44); so while a directory is held,
+//!      `staging..HEAD` keeps every commit since the hold, and the reply's count is of the commits whose change `staging` lacks by
+//!      content ([`lacked`], 477 T215);
 //!    - and at `start-base` `develop`, a filing whose every path is spec-only is laid onto `develop` at once, `staging` taking that
 //!      commit by a merge ([`super::fast_track`], 468 T192), so its tasks are offered while `staging` stands ahead of `develop`;
 //! 4. a lost swap (a hand-in moved `staging` first) is done again on the tip that stands, at most [`take_main::TAKE_TRIES`] times;
@@ -699,6 +701,8 @@ fn filing(
             0,
         ));
     }
+    // said by content, not ancestry: a held filing leaves the clone's own commits beside staging's copy of them (477 T215)
+    let unfiled = lacked::lacked(tree, &head)?;
     let (done, note) = if left.is_empty() {
         let done = filed(tree, &head, between)?;
         // where something was held, the clone to its own commit merged with the tip (477 T41); a commit made in it under the
@@ -940,6 +944,7 @@ fn chosen(tree: &Path, msg: &str, files: &[String], committed: &str) -> Reply {
 mod carried;
 mod coverage;
 mod held;
+mod lacked;
 mod pages;
 mod sections;
 
