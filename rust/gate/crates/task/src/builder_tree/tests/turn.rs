@@ -9,6 +9,7 @@ use std::time::Duration;
 use l7r_shared::builder_pool::{self, Tree};
 
 use super::{common_of, coordinator_entry, env, layout_world, words};
+use crate::builder_tree::turn::lock_by;
 use crate::builder_tree::{lock, run};
 
 /// A held entry for `tree`, by 9001's `task`, its directory gone (a release then reads no tree, parks nothing).
@@ -89,4 +90,28 @@ fn a_turn_asked_inside_one_is_the_outer_s_and_an_unopened_file_holds_none() {
     let file = dir.join("not-a-dir");
     std::fs::write(&file, "").unwrap();
     assert!(lock(&file, 1).0.is_none());
+}
+
+#[test]
+fn a_first_wait_with_no_flock_started_waits_on_for_a_turn_still_held() {
+    let (_dir, root) = layout_world("pool-turn-unstarted");
+    let common = common_of(&root);
+    let turn = lock(&common, 1);
+    // the first wait ends with the file open but no `flock` child started by its deadline (464 T26, a load spike), the next asks
+    let asked = common.clone();
+    let waiting = std::thread::spawn(move || {
+        let first = std::cell::Cell::new(true);
+        let got = lock_by(&asked, 1, |path, timeout| {
+            if first.replace(false) {
+                return Err(std::io::Error::other("no flock child started"));
+            }
+            l7r_shared::tool::flock_within(path, timeout)
+        });
+        got.0.is_some()
+    });
+    std::thread::sleep(Duration::from_millis(300));
+    // still waiting while the turn is held: no unguarded write
+    assert!(!waiting.is_finished());
+    drop(turn);
+    assert!(waiting.join().unwrap());
 }

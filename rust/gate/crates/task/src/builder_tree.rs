@@ -88,9 +88,6 @@ const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [confli
 const RESERVED: &str = "builder-tree: refused - `lane`, `check` and `coordinator` are the landing lane's, the correctness tier's and the coordinator's reserved holders (feature 461 D1, D20; 463 D3): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_shared::builder_queue::LOG;
-/// The registry's turn (477 T195): a new name, so a gate built before it, which deletes `builder-pool.lock` at its turn's end, never
-/// deletes the file a newer one holds; a `.lock` still, which the cutover's inventory leaves with the clone by form.
-const LOCK: &str = "builder-pool-turn.lock";
 /// The lane's tree's role, the resolver's word for it (`l7r_shared::layout::Layout::role_tree`).
 pub(crate) const LAND: &str = "land";
 /// `take`'s last word for an integrate repair's handout (461 T95): an apply of its last change that stops in conflict is left in the
@@ -171,50 +168,6 @@ pub(crate) fn pool(cwd: &Path) -> Result<Pool, NoPool> {
         head,
         top,
     })
-}
-
-/// The registry's turn, given back when dropped: the open lock file `flock(1)` took, none where this thread already held the turn
-/// (a turn asked inside another is the outer one's) or the file could not be opened (then the registry cannot be written either).
-pub(crate) struct Lock(Option<(PathBuf, std::fs::File)>);
-
-impl Drop for Lock {
-    fn drop(&mut self) {
-        if let Some((path, file)) = self.0.take() {
-            HELD.with(|h| h.borrow_mut().remove(&path));
-            // let go by `flock -u`, not by the close alone: a child another thread forked before its exec holds a copy a moment
-            let _ = l7r_shared::tool::flock(&file, "-u");
-        }
-    }
-}
-
-std::thread_local! {
-    /// The lock files this thread holds the turn on, so a turn asked inside one is never a wait on itself.
-    static HELD: std::cell::RefCell<std::collections::HashSet<PathBuf>> = std::cell::RefCell::default();
-}
-
-/// This command's turn on the registry, waited for while its holder lives (477 T195): `flock` on the lock file, which the kernel
-/// gives back when its holder ends, so no turn is ever taken from a live one. After `tries` tenths of a second the wait is said on
-/// stderr and goes on. WHY: the turn was a file made with `create_new` and, after 10 s, taken whatever held it; on 2026-12-08 a
-/// take whose turn outlasted that (git calls on each free tree) wrote its earlier read over four releases made meanwhile, and the
-/// registry kept their trees held for 1-2.7 hours.
-pub(crate) fn lock(common: &Path, tries: u32) -> Lock {
-    let path = common.join(LOCK);
-    if HELD.with(|h| h.borrow().contains(&path)) {
-        return Lock(None);
-    }
-    let mut got = l7r_shared::tool::flock_within(&path, f64::from(tries) / 10.0);
-    if matches!(got, Ok(None)) {
-        eprintln!(
-            "builder-tree: waiting for the registry's turn ({}): another pool command holds it",
-            path.display()
-        );
-        got = l7r_shared::tool::flock_within(&path, f64::INFINITY);
-    }
-    let Ok(Some(file)) = got else {
-        return Lock(None);
-    };
-    HELD.with(|h| h.borrow_mut().insert(path.clone()));
-    Lock(Some((path, file)))
 }
 
 /// A line of the pool's log, with the builder count the pool runs at (461 T189: `make task-time`'s cross-blocking row read the knob
@@ -979,11 +932,13 @@ mod settled;
 mod standing;
 mod start;
 pub mod task_branch;
+mod turn;
 
 pub(crate) use base::record_crates;
 use standing::{adopt, drop_tree, lane_start, list};
 pub(crate) use start::staging_start_waiting;
 use start::{cold_at, landed_held, start_of};
+pub(crate) use turn::{lock, Lock};
 
 pub(crate) use env::Env;
 #[cfg(test)]
