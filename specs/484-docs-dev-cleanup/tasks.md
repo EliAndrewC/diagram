@@ -51,3 +51,19 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T31 docs/records/run-log.md (kept by r377: bypass-log.md links it) names the deleted Python writer scripts/_runstats.py, tests/tooling/test_runstats.py and scripts/check-file-scale.py - repoint at the Rust writer (core/src/logs.rs) and the file-scale check, or say they are gone
       research: rendering
+- [ ] T32 T05 split (a): docs/process/process-decisions.md (160,571 bytes) split by its headings within the bar as T05 split the others (a head file naming docs/process/process-decisions/part-N.md), with its reader rust/gate/crates/checks/src/checks/audit_register/measured.rs (DECISIONS, read whole and by git show at a rev) reading the head and its parts; land/carry/overlap.rs's registry path widened to the parts
+      research: rendering
+- [ ] T33 T05 split (b): docs/process/measurement.md (51,923 bytes, 4 SOURCE markers) split within the bar, its readers rust/gate/crates/checks/src/checks/measurement_doc.rs (DOC, section 6) and process_self_assessment/run.rs (MEASUREMENT_DOC) reading the head and its parts; the SOURCE blocks moved whole (source_block_hooks refuses a write that drops one)
+      research: rendering
+- [ ] T34 T05 split (c): docs/process/reviewer-notes.md (241,339 bytes, 94 SOURCE markers) and docs/process/coverage-sources.md (35,155, 2) split within the bar, the readers of reviewer-notes' anchors (checks/process_coverage.rs NOTES, reviews/coverage.rs NOTES) and rust/guard/shared/src/coordinator.rs's list of both carried to the parts (a HELD file: make guard-edit); SOURCE blocks moved whole
+      research: rendering
+- [ ] T35 T05 split (d): the operative docs docs/process/efficiency-tooling.md (50,423 bytes), docs/guidance/maps/usage.md (25,673) and docs/guidance/maps/migration-plan.md (27,123) split within the bar, rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs's OPERATIVE list reading each head's parts so the check still sees their text
+      research: rendering
+- [ ] T36 T05 split (e): docs/guidance/maps/buildings.md (132,281 bytes) and building-programs.md (115,126, written by make building-programs) split within the bar - the research claims keyed docs/guidance/maps/buildings.md::<section> (claims crate: units.rs, report.rs, commands), gm_attributions.rs's page list, cohort/push.rs and the l7r-mode-a writer carried to the parts; 2 anchor links into building-programs.md repointed
+      research: rendering
+- [ ] T37 T05 split (f): docs/guidance/research/research-doctrine.md (73,723 bytes) split within the bar, its reader rust/gate/crates/checks/src/checks/documents/citation_inventory.rs (DOC) reading the head and its parts
+      research: rendering
+- [ ] T38 T05 split (g): docs/records/history-rewrite-301.md (600,782 bytes, no headings) split by commit-id prefix as table.md row 28 says, its readers (rust/gate/crates/land/src/land/parity.rs message, scripts/sync-with-main.sh:256) naming the folder; and docs/records/timings.md (31,687) split by its headings unless T04 rolls it
+      research: rendering
+- [ ] T39 T05 split (h): the two left files holding SOURCE: GM NOTES blocks, docs/gm-rulings.md (21,119 bytes, 4 markers; parked.rs names its section) and docs/records/session-records/c6fd72d1/gm-attributions-audit.md (109,904, 1), split within the bar with every SOURCE block moved whole - source_block_hooks refuses a write that drops one, so the split goes by its escape or a mv the guard allows, not around it
+      research: rendering
