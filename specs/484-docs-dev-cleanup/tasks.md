@@ -16,10 +16,6 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 
 ## Tasks
 
-- [ ] T01 (measurement) the inventory: metadata for every docs/ and dev/ path, capped peeks, the one-page table for the GM, under the 2,500,000-token budget and the 25% soft cap (plan D1-D3)
-      research: rendering
-- [ ] T02 (fix) the size check built, not armed: l7r-gate check md-size in the checks crate - the 20,000-byte bar, the baseline ratchet, the roll-over list - run by hand and in its tests (plan D5)
-      research: rendering
 - [ ] T03 (fix) the table's moves, merges and deletes, no GM yes waited for: one docs/ tree nested by kind, every reference changed in the same change, each tool run on the new layout, moved.md for 483 (plan D3, D6)
       research: rendering
 - [ ] T04 (fix) roll-over: dev/review-ledger.md split by month within the bar, every appended .md in docs/ and dev/ rolling over, roll-over tasks filed for the rest (plan D5, D7)
@@ -31,8 +27,6 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 - [ ] T07 (fix) the indexes: the root CLAUDE.md's folder list, a CLAUDE.md in docs/ and each kind folder, each within 2,000 bytes (spec US3)
       research: rendering
 - [ ] T08 (fix) the size bar armed: the baseline recorded, check md-size in make quick and make static (plan D5)
-      research: rendering
-- [ ] T09 a measure subcommand for a pass's spent tokens: fold an agent transcript by message id (input + cache creation + cache read + output), as dev/measurements/2026-12-08/484-t01-inventory/spent.sh does in jq; 484 T01 read it 6 times, 1,525,629 tokens over 21 calls, and every budgeted pass needs it (rust/gate/crates/measure/)
       research: rendering
 - [ ] T10 T03 split (a), first: dev/process, dev/audits, docs/process-decisions.md and docs/process-idents.md to docs/process/, and the 5 measurement units an ident folder cites into it (dev/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv; FR-008, 483 starts here)
       research: rendering
