@@ -104,7 +104,7 @@ pub(super) fn repo() -> l7r_shared::tempdir::TempDir {
 pub(super) fn repo_at(tier: &str) -> l7r_shared::tempdir::TempDir {
     let root = scratch("plan-repo");
     git(&root, &["init", "-q", "-b", "main"]);
-    std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     let record = serde_json::json!({"review-tier": {"state": tier}});
     std::fs::write(root.join(l7r_shared::switches::FILE), record.to_string()).unwrap();
     root
@@ -372,9 +372,9 @@ fn decide_refuses_on_the_lint_and_on_the_checklist_before_any_review() {
     assert!(linted.stderr.contains("decide: refused - 1 finding - "));
     assert!(linted.stderr.contains("(1) the section quotes the GM"));
     feature_at(&root, Some(PLAN_TASKS), None, "376-y");
-    std::fs::create_dir_all(root.join("docs")).unwrap();
+    std::fs::create_dir_all(root.join("docs/guidance/process")).unwrap();
     std::fs::write(
-        root.join("docs/approach-checklist.md"),
+        root.join("docs/guidance/process/approach-checklist.md"),
         "## A. x\n\n1. one\n",
     )
     .unwrap();
@@ -631,7 +631,7 @@ fn an_escape_is_dropped_where_the_gate_owes_nothing_and_its_record_carries_what_
     // feature 451 T262: 155 of 160 escape records of 2026-11-25/26 named a cause the gate never had (a standing reason carried on
     // pushes where it owed nothing in 7 of 12 replays), so a clean gate honors no escape and an honored one records what was held
     let root = repo();
-    std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     std::fs::write(root.join("README"), "x").unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
@@ -719,7 +719,7 @@ fn the_door_keeps_only_the_push_s_bypass_record_and_the_tick_s_asks_are_public()
     let root = repo();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     let top = root.display().to_string();
-    std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     assert_eq!(
         run(
             &root,
@@ -743,9 +743,9 @@ fn the_door_keeps_only_the_push_s_bypass_record_and_the_tick_s_asks_are_public()
 fn the_approach_verbs_record_their_run() {
     let root = repo();
     let dir = feature_at(&root, Some("## T05 x\n"), None, "375-x");
-    std::fs::create_dir_all(root.join("docs")).unwrap();
+    std::fs::create_dir_all(root.join("docs/guidance/process")).unwrap();
     std::fs::write(
-        root.join("docs/approach-checklist.md"),
+        root.join("docs/guidance/process/approach-checklist.md"),
         "## A. x\n\n1. one\n",
     )
     .unwrap();
@@ -805,9 +805,9 @@ fn the_verbs_report_what_is_owed_after_and_read_the_active_feature() {
         None,
         "375-x",
     );
-    std::fs::create_dir_all(root.join("docs")).unwrap();
+    std::fs::create_dir_all(root.join("docs/guidance/process")).unwrap();
     std::fs::write(
-        root.join("docs/approach-checklist.md"),
+        root.join("docs/guidance/process/approach-checklist.md"),
         "## A. x\n\n1. one\n\n## B. y\n\n1. two\n",
     )
     .unwrap();
@@ -893,7 +893,7 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
         "## T05 (<why: the finding>)",
     );
     let dir = feature_at(&root, Some(&template), None, "375-x");
-    std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     let boxes = "# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 the wells\n";
     std::fs::write(dir.join("tasks.md"), boxes).unwrap();
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", &template));

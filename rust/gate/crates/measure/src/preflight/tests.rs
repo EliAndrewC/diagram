@@ -163,11 +163,11 @@ fn a_head_that_cannot_be_read_stays_and_the_map_arithmetic_holds() {
 #[test]
 fn the_tree_records_what_differs_and_not_what_the_gate_writes() {
     let root = repo("pf-tree");
-    std::fs::create_dir(root.join("dev")).unwrap();
-    std::fs::write(root.join("dev/known-seeds.txt"), "1\n").unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::write(root.join("docs/settings/known-seeds.txt"), "1\n").unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "seeds"]);
-    std::fs::write(root.join("dev/known-seeds.txt"), "2\n").unwrap();
+    std::fs::write(root.join("docs/settings/known-seeds.txt"), "2\n").unwrap();
     assert_eq!(tree(&root).len(), 1);
     std::fs::write(root.join("notes.md"), "z\n").unwrap();
     let got = tree(&root);
@@ -216,7 +216,7 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
     let is = |c: super::Change| unseen(&root, std::slice::from_ref(&c)).contains(&c.0);
     assert!(is(change("notes.md", Some(b"a"), Some(b"a"))));
     assert!(is(change(
-        "dev/claims-index.json",
+        "docs/generated/claims-index.json",
         Some(b"{}"),
         Some(b"{1}")
     )));
@@ -265,7 +265,7 @@ fn the_guards_question_about_a_write_is_answered() {
         go(
             &Asked {
                 content: String::new(),
-                ..ask("dev/claims-index.json", &content)
+                ..ask("docs/generated/claims-index.json", &content)
             },
             &t
         )

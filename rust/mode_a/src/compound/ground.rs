@@ -21,12 +21,12 @@ pub const VOID_SQFT: f64 = 1600.0;
 /// The least depth of open ground that counts toward a void (feet): a narrower band is an alley or the clear ground along a wall, the
 /// perimeter's slack, never the central void.
 ///
-/// Research: no unnamed void - GUESS research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: 20 ft, twice the 6-10 ft service alley the rear strip may narrow to (docs/buildings.md); a knob
+/// Research: no unnamed void - GUESS research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: 20 ft, twice the 6-10 ft service alley the rear strip may narrow to (docs/guidance/maps/buildings.md); a knob
 pub const LARGE_FT: f64 = 20.0;
 /// The band along each wall and the divider whose open ground is the perimeter, not the center (feet): the audit's own band for a
 /// building ringing the courts (`perimeter_hugging`, within 25 ft of a wall or the divider).
 ///
-/// Research: perimeter gap against the central void - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: central open ground is a named court; a gap against a wall, between edge buildings, is the perimeter's slack to tighten (docs/buildings.md, Composition) - the band 25 ft, the audit's perimeter (a GUESS there)
+/// Research: perimeter gap against the central void - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: central open ground is a named court; a gap against a wall, between edge buildings, is the perimeter's slack to tighten (docs/guidance/maps/buildings.md, Composition) - the band 25 ft, the audit's perimeter (a GUESS there)
 pub const PERIMETER_FT: f64 = 25.0;
 /// The width a cart passes (feet).
 ///
@@ -204,7 +204,7 @@ pub fn court_box(p: &Program, c: Court) -> Bx {
 ///
 /// Research:
 ///     named court spine - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: forecourt, hearing court (oshirasu), garden and the ground between the courts stay open and named
-///     the granary's cart route - research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html, research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.html: a compound that ships or receives bulk goods keeps a cart lane, rice bales coming and going by cart (goods moved by hand cart, horse and ox cart, and in this setting wagons and carts use the roads between towns), so a way at least a cart wide runs from any gate of the granary's court to the granary's door; the cart gate itself is another claim's (docs/building-programs.md, the granary's cart gate)
+///     the granary's cart route - research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html, research/questions/0082-moving-goods-carts-packhorses-and-river-landings-kashi.html: a compound that ships or receives bulk goods keeps a cart lane, rice bales coming and going by cart (goods moved by hand cart, horse and ox cart, and in this setting wagons and carts use the roads between towns), so a way at least a cart wide runs from any gate of the granary's court to the granary's door; the cart gate itself is another claim's (docs/guidance/maps/building-programs.md, the granary's cart gate)
 ///     carts over the open grounds - GUESS: only the buildings and the roofed hearing court block a cart; every other named ground (forecourt, yard, garden) can be driven over
 pub fn open_ground(p: &Program, l: &Layout) -> Result<(), Error> {
     for court in [Court::Inner, Court::Outer] {

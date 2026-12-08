@@ -130,7 +130,7 @@ fn report(root: &Path) -> Outcome {
     Outcome::out(out)
 }
 
-const SPLIT: &str = "HTML comments count: a check's bundle copies the page whole, so its agent reads them; split it along its topics (a finding stays with its decision; each part its own question and heading; the joins point, they do not restate). Why and how: docs/research-record-rules.md, 'A question has a size'";
+const SPLIT: &str = "HTML comments count: a check's bundle copies the page whole, so its agent reads them; split it along its topics (a finding stays with its decision; each part its own question and heading; the joins point, they do not restate). Why and how: docs/guidance/research/research-record-rules.md, 'A question has a size'";
 
 /// 451 T184: a size edit of `q` (the page over its limit at `base`, or the words it removed putting it back over) that
 /// drops a claim-bearing token the page and the pages its split pointers (`<a class="moved">`) name no longer hold.

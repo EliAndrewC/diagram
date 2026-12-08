@@ -1,13 +1,13 @@
 # Derivation - the Mode A caption placer (feature 449 T198)
 
-Written 2026-11-19 in the form of `.specify/templates/derivation.md`, to be judged against `docs/work-budget-rubric.md`. The
+Written 2026-11-19 in the form of `.specify/templates/derivation.md`, to be judged against `docs/guidance/process/work-budget-rubric.md`. The
 work is counted per caption placed. Mode A has no households, so the sizes are the six pool sheets, one Totals line each.
 
 **Provenance (blind to the code).** Read: the template, the rubric, the `work-budget` agent's contract, two finished feature-444
 derivations (`labels_greenfield`, `notice_greenfield`), the two research pages that state the problem
 (`research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html`,
 `research/questions/0330-how-a-leader-line-ties-a-caption-to-its-feature.drawing.html`), the caption-declaration paragraph of
-`docs/buildings.md`, and the six sheets' SVG. Not read: the placer's source in either language, its tests, any log or count of its
+`docs/guidance/maps/buildings.md`, and the six sheets' SVG. Not read: the placer's source in either language, its tests, any log or count of its
 work or timings, and the plan's sections that describe it. Every figure below comes from the rules or from my own small script
 over the SVG, which implements the pseudocode below on each sheet's input. The script is not the project's placer and never ran it.
 For the two sheets whose SVG already holds seated captions (`county-magistracy-example`, `ochiba-roundtrip-test`), the script reads

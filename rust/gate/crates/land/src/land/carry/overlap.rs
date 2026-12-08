@@ -36,9 +36,9 @@ const HELD: &str = "held";
 
 /// The files generated from others, never merged by hand: m15's `GEN`.
 const GENERATED: [&str; 3] = [
-    "docs/make-targets.html",
-    "dev/claims-index.json",
-    "dev/claims-pages.json",
+    "docs/generated/make-targets.html",
+    "docs/generated/claims-index.json",
+    "docs/generated/claims-pages.json",
 ];
 
 /// The registries every task adds an entry to, outside `CLAUDE.md` files and `docs/process/audits/`: m15's `REG`, its generated files apart.

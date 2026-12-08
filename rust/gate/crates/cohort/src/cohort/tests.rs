@@ -22,7 +22,10 @@ fn bare(tag: &str) -> TempDir {
 fn work(tag: &str, port: Option<&str>) -> (TempDir, String, String) {
     let switches = port.map(|p| json!({"port": {"state": p}}).to_string());
     let mut commits: Vec<&[(&str, &str)]> = vec![&[("l7r/diagram/m.py", "x = 1\n")]];
-    let with_port = [("dev/switches.json", switches.as_deref().unwrap_or_default())];
+    let with_port = [(
+        "docs/settings/switches.json",
+        switches.as_deref().unwrap_or_default(),
+    )];
     if switches.is_some() {
         commits.push(&with_port);
     }
@@ -234,7 +237,7 @@ fn at_rust_only_a_failing_rust_stage_record_is_a_rate_and_a_passing_one_ends_the
     assert!(rust_refusal(&r).unwrap().contains("2 failing seed(s)"));
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         &json!({"port": {"state": "rust-only"}}).to_string(),
     );
     let (refusals, notes) = check(&r);
@@ -252,21 +255,21 @@ fn at_rust_only_a_failing_rust_stage_record_is_a_rate_and_a_passing_one_ends_the
 fn a_malformed_port_entry_closes_to_the_committed_state() {
     let (root, ..) = work("port", Some("integrated"));
     assert_eq!(port_mode(&root), "integrated");
-    put(&root, "dev/switches.json", "not json");
+    put(&root, "docs/settings/switches.json", "not json");
     assert_eq!(port_mode(&root), "integrated");
-    put(&root, "dev/switches.json", "[]");
+    put(&root, "docs/settings/switches.json", "[]");
     assert_eq!(port_mode(&root), "integrated");
-    put(&root, "dev/switches.json", "{\"claims\": {}}");
+    put(&root, "docs/settings/switches.json", "{\"claims\": {}}");
     assert_eq!(port_mode(&root), "rust-only");
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"port\": {\"state\": \"maybe\"}}",
     );
     assert_eq!(port_mode(&root), "integrated");
     let bare = bare("portbare");
     assert_eq!(port_mode(&bare), "rust-only");
-    put(&bare, "dev/switches.json", "not json");
+    put(&bare, "docs/settings/switches.json", "not json");
     assert_eq!(port_mode(&bare), "rust-only");
 }
 
@@ -604,7 +607,7 @@ fn a_cohort_with_a_newly_failing_seed_owes_part_b_and_a_fit_failure_the_room_tab
     let root = bare("approach");
     put(
         &root,
-        "docs/approach-checklist.md",
+        "docs/guidance/process/approach-checklist.md",
         "## A. x\n\n1. a\n\n## B. y\n\n1. b\n",
     );
     put(&root, "specs/999-x/plan.md", "## T01 x\n");

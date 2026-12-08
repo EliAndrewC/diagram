@@ -191,7 +191,7 @@ fn a_record_no_feature_names_is_refused() {
         0
     );
     let r = reply(&root, "VERDICT rust/phases/src/owed.rs::TABLE#table IN-STEP - fine [§1]\n\nNOTED, NOT FILED\n- rust/phases/src/owed.rs | TABLE | a note\n");
-    let before = std::fs::read_to_string(root.join("dev/claims-index.json")).ok();
+    let before = std::fs::read_to_string(root.join("docs/generated/claims-index.json")).ok();
     let got = claims(&root, &["record", "--bundle", &o, "--reply", &r]);
     assert_eq!(got.code, 2, "{}", got.stdout);
     assert!(got.stderr.contains("no feature named"), "{}", got.stderr);
@@ -203,7 +203,7 @@ fn a_record_no_feature_names_is_refused() {
     );
     assert!(!root.join("specs/479-idents/noted.jsonl").exists());
     assert_eq!(
-        std::fs::read_to_string(root.join("dev/claims-index.json")).ok(),
+        std::fs::read_to_string(root.join("docs/generated/claims-index.json")).ok(),
         before
     );
     // a reply keeping no note needs no feature: recorded as before

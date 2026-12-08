@@ -197,18 +197,25 @@ fn the_first_pass_commits_its_own_records() {
     *fx.answers.ledger_writes.borrow_mut() = Some(fx.root.join("docs/records/review-ledger.md"));
     // a real Makefile and a stale page: the check asked in process finds it stale and the page is written (feature 449 T135)
     put(&fx.root, "Makefile", "a:   ## [tests] a target\n\techo a\n");
-    put(&fx.root, "docs/make-targets.html", "stale\n");
-    git(&fx.root, &["add", "Makefile", "docs/make-targets.html"]);
+    put(&fx.root, "docs/generated/make-targets.html", "stale\n");
+    git(
+        &fx.root,
+        &["add", "Makefile", "docs/generated/make-targets.html"],
+    );
     fx.answers
         .claims
         .borrow_mut()
         .insert("rekey".to_owned(), (0, String::new()));
-    put(&fx.root, "dev/claims-index.json", "{}\n");
+    put(&fx.root, "docs/generated/claims-index.json", "{}\n");
     // the deferred list a port's rekey re-keyed is committed with the rows (feature 449 T166)
-    put(&fx.root, "dev/claims-deferred.json", "{}\n");
+    put(&fx.root, "docs/settings/claims-deferred.json", "{}\n");
     git(
         &fx.root,
-        &["add", "dev/claims-index.json", "dev/claims-deferred.json"],
+        &[
+            "add",
+            "docs/generated/claims-index.json",
+            "docs/settings/claims-deferred.json",
+        ],
     );
     fx.answers.claims.borrow_mut().insert(
         "carry".to_owned(),
@@ -228,13 +235,13 @@ fn the_first_pass_commits_its_own_records() {
     assert!(stops.is_empty());
     assert!(fx
         .land
-        .dirty(&["dev/claims-deferred.json"])
+        .dirty(&["docs/settings/claims-deferred.json"])
         .unwrap()
         .is_empty());
     let subjects = fx.subjects();
     for s in [
         "the review passes' ledger rows",
-        "docs/make-targets.html regenerated",
+        "docs/generated/make-targets.html regenerated",
         "claim rows carried",
         "claims findings outside the change filed as a task",
         "known drifts recorded",
@@ -281,15 +288,18 @@ fn a_second_pass_regenerates_and_commits_no_current_page() {
     let fx = fx("cheap-second-pass");
     let d = fx.root.join("specs/449-x");
     put(&fx.root, "Makefile", "a:   ## [tests] a target\n\techo a\n");
-    put(&fx.root, "docs/make-targets.html", "stale\n");
-    git(&fx.root, &["add", "Makefile", "docs/make-targets.html"]);
+    put(&fx.root, "docs/generated/make-targets.html", "stale\n");
+    git(
+        &fx.root,
+        &["add", "Makefile", "docs/generated/make-targets.html"],
+    );
     fx.land
         .records_on_the_way(&[Group::one(&d, &tasks(&["T1"]))])
         .unwrap();
     // the page current now: a second pass regenerates and commits nothing
     let before = fx
         .subjects()
-        .matches("docs/make-targets.html regenerated")
+        .matches("docs/generated/make-targets.html regenerated")
         .count();
     assert_eq!(before, 1, "the first pass regenerated the stale page");
     fx.land
@@ -297,7 +307,7 @@ fn a_second_pass_regenerates_and_commits_no_current_page() {
         .unwrap();
     assert_eq!(
         fx.subjects()
-            .matches("docs/make-targets.html regenerated")
+            .matches("docs/generated/make-targets.html regenerated")
             .count(),
         before
     );

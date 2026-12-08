@@ -98,14 +98,14 @@ fn the_about_form_takes_what_it_takes() {
     );
     for (text, want) in [
         ("About: a\nName: N\n".to_owned(), "ValueError: K: the docstring has no Covers: section"),
-        (format!("About: a\nLabel: GUESS\n{DATA}"), "ValueError: K: the About form takes no Label: - a guess is a bullet under Guesses: (dev/modals.md M11)"),
+        (format!("About: a\nLabel: GUESS\n{DATA}"), "ValueError: K: the About form takes no Label: - a guess is a bullet under Guesses: (docs/guidance/maps/modals.md M11)"),
         (format!("About: a\nWhy: w\nNote: n\n{DATA}"), "ValueError: K: the About form replaces What/Why/Note/Caveat - remove Why:, Note:"),
         (format!("About: a\nForm: odd\n{DATA}"), "ValueError: K: Form: 'odd' is not one of ['particular', 'standard']"),
         (format!("About: a\nForm:\n{DATA}"), "ValueError: K: Form: '' is not one of ['particular', 'standard']"),
-        (format!("About: a\n{DATA}").replace("x.html", "x.drawing.html"), "ValueError: K: a 'how our maps draw it' page belongs under Drawing:, not Entry: (the Depiction tab - dev/modals.md D-rules)"),
-        (format!("About: a\nGuesses:\n- on the older hand-drawn maps it was\n{DATA}"), "ValueError: K: Guesses: names the older maps ('older hand-drawn maps') - they will all be scripted before anyone else reads this; say what the scripted maps do and drop the exception (dev/modals.md M21)"),
+        (format!("About: a\n{DATA}").replace("x.html", "x.drawing.html"), "ValueError: K: a 'how our maps draw it' page belongs under Drawing:, not Entry: (the Depiction tab - docs/guidance/maps/modals.md D-rules)"),
+        (format!("About: a\nGuesses:\n- on the older hand-drawn maps it was\n{DATA}"), "ValueError: K: Guesses: names the older maps ('older hand-drawn maps') - they will all be scripted before anyone else reads this; say what the scripted maps do and drop the exception (docs/guidance/maps/modals.md M21)"),
         (format!("About: a\nGuesses: g\n{DATA}"), "ValueError: K: each guess is a bullet - start every line under Guesses: with '- '"),
-        (format!("About: [Bad=x] a\n{DATA}"), "ValueError: K: a modal condition is written [knob=value] or [knob=value|value], lower case: '[Bad=x] a' (dev/modals.md M22)"),
+        (format!("About: [Bad=x] a\n{DATA}"), "ValueError: K: a modal condition is written [knob=value] or [knob=value|value], lower case: '[Bad=x] a' (docs/guidance/maps/modals.md M22)"),
     ] {
         assert_eq!(refused(&text), want);
     }

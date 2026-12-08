@@ -626,7 +626,7 @@ fn a_stored_head_masks_a_relative_path_and_its_key_does_not_move() {
             (
                 "g-hooks",
                 "notice",
-                "docs/usage.md is assembled from `research/questions/`, never hand-edited"
+                "docs/guidance/maps/usage.md is assembled from `research/questions/`, never hand-edited"
                     .to_owned(),
             ),
             (

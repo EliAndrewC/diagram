@@ -676,8 +676,8 @@ fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
     let (dir, root) = layout_world("pool-knobs");
     let common = common_of(&root).to_string_lossy().into_owned();
     let record = |body: &str| {
-        std::fs::create_dir_all(root.join("dev")).unwrap();
-        std::fs::write(root.join("dev/switches.json"), body).unwrap();
+        std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+        std::fs::write(root.join("docs/settings/switches.json"), body).unwrap();
     };
     // no record, and outside a repository: today's - D13 on, a tree handed out
     assert_eq!(super::knobs(&common, ""), (true, false, String::new()));

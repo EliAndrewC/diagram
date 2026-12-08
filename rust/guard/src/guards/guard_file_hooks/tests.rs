@@ -61,9 +61,12 @@ fn a_guard_is_refused_with_no_marker_and_passes_with_a_reason() {
         "make guard-edit FILE="
     ));
     assert!(refused(&edit(&p(&d, "tests/rolls.py"), "x"), "GUARD"));
-    assert!(refused(&edit(&p(&d, "dev/switches.json"), "x"), "GUARD"));
+    assert!(refused(
+        &edit(&p(&d, "docs/settings/switches.json"), "x"),
+        "GUARD"
+    ));
     // the work budgets take no permit (`make guard-edit` refuses the file): the refusal names their writer (feature 449 T225)
-    let budget = edit(&p(&d, "dev/work-budget.json"), "x");
+    let budget = edit(&p(&d, "docs/settings/work-budget.json"), "x");
     assert!(refused(&budget, "make budget-change PHASE="));
     assert!(!matches!(&budget[..], [Answer::Refuse(t)] if t.contains("make guard-edit FILE=")));
     assert!(edit(&hook, "GUARD_EDIT_OK: it fired on correct work").is_empty());
@@ -315,9 +318,9 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
     std::os::unix::fs::symlink(&*d, s.join("link")).unwrap();
     let freed = [
         p(&s, "Makefile"),
-        p(&s, "dev/work-budget.json"),
+        p(&s, "docs/settings/work-budget.json"),
         p(&s, "rust/guard/src/guards/a.rs"),
-        "/tmp/tmp.XXXXXXXXXX/dev/work-budget.json".to_owned(),
+        "/tmp/tmp.XXXXXXXXXX/docs/settings/work-budget.json".to_owned(),
     ];
     let got: Vec<bool> = freed.iter().map(|f| super::held(f)).collect();
     assert_eq!(got, [false; 4], "{freed:?}");
@@ -326,7 +329,7 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
         p(&d, "Makefile"),
         p(&s, "link/Makefile"),
         "/Makefile".to_owned(),
-        "/dev/work-budget.json".to_owned(),
+        "/docs/settings/work-budget.json".to_owned(),
         format!("{home}/.claude/settings.json"),
         "/r/scripts/hooks/a-hooks.sh".to_owned(),
     ];

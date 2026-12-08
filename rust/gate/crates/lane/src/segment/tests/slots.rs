@@ -51,8 +51,8 @@ fn the_line_opens_with_the_recorded_slots_lowered_to_the_living_sampler_s_step_n
     // the recorded count (make builders-set N=3), in the clone and in the coordinator's tree the registry below names
     let record = |n: &str| {
         let text = json!({"builders": {"state": n}}).to_string();
-        put(root, "dev/switches.json", &text);
-        put(root, "coordinator/dev/switches.json", &text);
+        put(root, "docs/settings/switches.json", &text);
+        put(root, "coordinator/docs/settings/switches.json", &text);
     };
     record("3");
     assert_eq!(whole(root), format!("{}{rest}", head(3)));

@@ -16,9 +16,9 @@ use crate::shared::tempdir::Held;
 fn coordinator(tag: &str, base: &str) -> (Held<PathBuf>, String) {
     let checkout = crate::shared::checks::testkit::new_layout(tag, true);
     let root = checkout.join(".worktrees/coordinator");
-    std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     std::fs::write(
-        root.join("dev/switches.json"),
+        root.join("docs/settings/switches.json"),
         format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}"),
     )
     .unwrap();

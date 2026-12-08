@@ -11,7 +11,7 @@
 //! time a kind item asks - the Python imported the registry lazily there, and a broken modal file failed only a run that reached one.
 //!
 //! Research:
-//!     the building types' reader - NONE: the declaration read and validated; what each type requires is `types.json`'s, and its research is claimed in `docs/building-programs.md`
+//!     the building types' reader - NONE: the declaration read and validated; what each type requires is `types.json`'s, and its research is claimed in `docs/guidance/maps/building-programs.md`
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;

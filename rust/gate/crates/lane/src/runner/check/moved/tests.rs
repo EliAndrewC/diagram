@@ -253,9 +253,9 @@ fn a_tree_at_an_open_batch_s_carry_is_not_asked_until_origin_main_holds_its_head
 fn under_the_staged_tiers_the_ask_follows_develop_not_the_lane_tree() {
     let w = world("check-outrun-develop");
     let clone = w.common.parent().unwrap();
-    std::fs::create_dir_all(clone.join("dev")).unwrap();
+    std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
     std::fs::write(
-        clone.join("dev/switches.json"),
+        clone.join("docs/settings/switches.json"),
         r#"{"hand-in-base": {"state": "staged", "why": "t", "who": "t", "utc": "t"}}"#,
     )
     .unwrap();

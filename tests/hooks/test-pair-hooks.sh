@@ -144,7 +144,7 @@ case_02() {  # 3 s measured alone 2026-10-12
 # whole command string fires on a script that merely TALKS about the target - an analysis heredoc, a
 # grep over the docs, this very test file. A guard nobody can work beside gets worked around.
 MENTION=$(stdin_for Bash '{"command":"python3 - <<PY\nprint(\"count the make done runs in the log\")\nPY"}')
-QUOTED=$(stdin_for Bash '{"command":"grep -n \"make done\" docs/iteration-loop.md"}')
+QUOTED=$(stdin_for Bash '{"command":"grep -n \"make done\" docs/guidance/process/iteration-loop.md"}')
 OTHER=$(stdin_for Bash '{"command":"make quick"}')
 check "a heredoc that TALKS about the gate passes" '[ "$(rc_pretool "$MENTION")" -eq 0 ]'
 check "a quoted mention passes" '[ "$(rc_pretool "$QUOTED")" -eq 0 ]'

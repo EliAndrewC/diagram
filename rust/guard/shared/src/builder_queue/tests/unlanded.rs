@@ -159,7 +159,7 @@ fn at_staged_a_wait_on_a_task_staging_archived_is_met_before_the_clone_catches_u
     // the clone's tree lags staging
     git(&clone, &["checkout", "-q", "HEAD~1", "--", "specs"]);
     put(
-        &clone.join("dev/switches.json"),
+        &clone.join("docs/settings/switches.json"),
         "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     );
     let trees = crate::builder_pool::read(&common);
@@ -223,7 +223,7 @@ fn at_start_base_develop_a_wait_on_a_task_develop_holds_is_met() {
     assert_eq!(b.states[1], State::Waiting(why), "{:?}", b.states);
     // start-base develop: develop's tip holds it - met
     put(
-        &clone.join("dev/switches.json"),
+        &clone.join("docs/settings/switches.json"),
         "{\"start-base\": {\"state\": \"develop\"}}\n",
     );
     let b = board(&clone, &common, &dir, &trees).unwrap();
@@ -293,7 +293,7 @@ fn a_wait_a_staging_start_holds_is_met() {
     // start-base develop: T8 starts at staging's tip, which holds it, its line naming T3 - met; T10's line names none, but its
     // entry waits on T3, so it starts there too (477 T167: 484 T11, "after (a)", started at develop without T10) - met
     put(
-        &clone.join("dev/switches.json"),
+        &clone.join("docs/settings/switches.json"),
         "{\"start-base\": {\"state\": \"develop\"}}\n",
     );
     let b = board(&clone, &common, &dir, &trees).unwrap();

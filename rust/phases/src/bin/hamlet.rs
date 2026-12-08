@@ -54,10 +54,10 @@ fn cohort(first: i64, count: i64, archetype: Option<&str>) {
 
 /// `hamlet --budget`: the reference hamlet (the deleted `work_budget.py`'s Inashiro) rolled on its seeds at each size, each stage's
 /// counted operations printed one `seed size stage ops` line a roll and stage, then its counters one `... key n` line each, for `make work-budget` to set against
-/// `dev/work-budget.json` (feature 443; the GM 2026-11-07: "focus entirely on our Rust code"). Built with the counters on.
+/// `docs/settings/work-budget.json` (feature 443; the GM 2026-11-07: "focus entirely on our Rust code"). Built with the counters on.
 ///
 /// `hamlet --budget polder`: the same seeds as a grid polder (`field_archetype` `polder_grid`, the spec the polder's audits rolled,
-/// feature 444 T29) at 10 and 20 households, the sizes its forms are budgeted at (`dev/work-budget.json`'s `sizes`), each stage named
+/// feature 444 T29) at 10 and 20 households, the sizes its forms are budgeted at (`docs/settings/work-budget.json`'s `sizes`), each stage named
 /// `<stage>.polder` so its counts never join the comb's: the push's review holds `waterward.polder` by them (feature 449 T224).
 fn budget(form: Option<&str>) {
     let (sizes, archetype, suffix): (&[u32], &str, &str) = match form {
@@ -187,7 +187,8 @@ fn main() {
     }
     if args.get(1).map(String::as_str) == Some("--seeds") {
         seeds(
-            args.get(2).map_or("dev/known-seeds.txt", String::as_str),
+            args.get(2)
+                .map_or("docs/settings/known-seeds.txt", String::as_str),
             args.get(3).and_then(|v| v.parse().ok()).unwrap_or(200),
         );
         return;

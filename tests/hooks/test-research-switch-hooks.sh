@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for research-switch-hooks (feature 451 T244): while dev/switches.json's research axis is `deferred`, a research-pass dispatch
+# Tests for research-switch-hooks (feature 451 T244): while docs/settings/switches.json's research axis is `deferred`, a research-pass dispatch
 # and a `make page-session` are refused naming the switch; RESEARCH_OK with a reason lets one through, recorded; open is silent.
 # Run: tests/hooks/test-research-switch-hooks.sh   (exit 0 = all green)
 #
@@ -7,14 +7,14 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
-FIX=$(mktemp -d); mkdir -p "$FIX/.git" "$FIX/dev"
+FIX=$(mktemp -d); mkdir -p "$FIX/.git" "$FIX/docs/settings"
 SESS=$(mktemp -d); export CLONE_SESSIONS_DIR="$SESS" CLONE_MAIN="$FIX"
 HOOK_ERR=$(mktemp)
 trap 'rm -rf "$GUARD_LOG_ROOT" "$FIX" "$SESS" "$HOOK_ERR"' EXIT
 HOOK="$HERE/research-switch-hooks.sh"
 PASS=0; FAIL=0
 
-switch() { printf '{"research": {"state": "%s", "why": "the GM: defer all of it", "who": "E", "utc": "2026-11-25T00:00:00Z"}}\n' "$1" > "$FIX/dev/switches.json"; }
+switch() { printf '{"research": {"state": "%s", "why": "the GM: defer all of it", "who": "E", "utc": "2026-11-25T00:00:00Z"}}\n' "$1" > "$FIX/docs/settings/switches.json"; }
 agent_ev() { jq -nc --arg t "$1" --arg p "$2" --arg c "$FIX" '{"tool_name":"Agent","cwd":$c,"tool_input":{"subagent_type":$t,"prompt":$p}}'; }
 bash_ev() { jq -nc --arg x "$1" --arg c "$FIX" '{"tool_name":"Bash","cwd":$c,"tool_input":{"command":$x}}'; }
 
@@ -60,9 +60,9 @@ echo "5. OPEN, MISSING OR MALFORMED: silent"
 switch open
 check "open: research-pass"             ok "$(agent_ev research-pass q)"
 check "open: page-session"              ok "$(bash_ev 'make page-session BRIEF=b')"
-rm -f "$FIX/dev/switches.json"
+rm -f "$FIX/docs/settings/switches.json"
 check "missing: research-pass"          ok "$(agent_ev research-pass q)"
-echo 'not json' > "$FIX/dev/switches.json"
+echo 'not json' > "$FIX/docs/settings/switches.json"
 check "malformed: page-session"         ok "$(bash_ev 'make page-session BRIEF=b')"
 
 echo

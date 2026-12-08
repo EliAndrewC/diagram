@@ -11,7 +11,7 @@
 //! MODE AUDIT judges the landed code against its counters: the stage's modules (the file defining `stage_<name>`, and the files under
 //! the stage's own package), the newest `make work-budget WRITE=1` run of the code the tree holds (its `meta.code`, refused where none is: feature 449 T259) - its counts for the stage at each size by kind and by function, its
 //! call chains (the stage's section of the newest kept call-chain report, the run records' `perf-log/*-fanout-*.txt`; nothing writes one now) and its budget
-//! (`dev/work-budget.json`, or `BUDGET=<file>` - the funnel fixture's, FR-009).
+//! (`docs/settings/work-budget.json`, or `BUDGET=<file>` - the funnel fixture's, FR-009).
 //!
 //! Written to `/tmp/l7r-check/work-budget-<mode>-<stage>/`, a `MANIFEST.md` naming each file. The agent's first line is its verdict;
 //! save it as `verdict.txt` beside the derivation, and write its ledger row (`make ledger-owed`).
@@ -39,8 +39,8 @@ pub use derivation::{pool_sheets, sheet_budget, sizes, SheetBudget};
 
 pub(crate) type R<T> = Result<T, String>;
 
-const RUBRIC: &str = "docs/work-budget-rubric.md";
-const TABLE: &str = "dev/work-budget.json";
+const RUBRIC: &str = "docs/guidance/process/work-budget-rubric.md";
+const TABLE: &str = "docs/settings/work-budget.json";
 pub(crate) const RUNS: &str = "docs/records/work-budget";
 
 /// A pattern written for Python's `re`, compiled so it matches as there: `\s` is Python's whitespace (`str.isspace`, the

@@ -9,4 +9,4 @@ so two tasks noting different entries edit different lines; add an entry as its 
 
 | crate | look here when | builds on |
 |---|---|---|
-| `tree` | `stamp` (the green-gate stamps, T063), `delta` (the delta, `is_engine`, the engine key), `state` (`.git/verification-state.json`, T72; its tooling hash and `hashing`'s `config-hash`, the pytest phase's keys, left with pytest, T213), `exempt` (`dev/coverage-exempt.json`), `lock` (`lock`, `own-make`, T067), `measure::ratchet` (`dev/ratchets.json`), `checks::needs` (which retained check a change starts), `top()` | core |
+| `tree` | `stamp` (the green-gate stamps, T063), `delta` (the delta, `is_engine`, the engine key), `state` (`.git/verification-state.json`, T72; its tooling hash and `hashing`'s `config-hash`, the pytest phase's keys, left with pytest, T213), `exempt` (`docs/settings/coverage-exempt.json`), `lock` (`lock`, `own-make`, T067), `measure::ratchet` (`docs/settings/ratchets.json`), `checks::needs` (which retained check a change starts), `top()` | core |

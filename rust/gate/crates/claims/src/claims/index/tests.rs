@@ -446,7 +446,13 @@ fn naming_the_item_of_a_classed_claim_owes_nothing() {
         owed(&cur, &obj(&json!({key: was.clone()})), Some(&q), None).unwrap()
     };
     // a doc section's claim (10 of the 12) stores no body and no claim: its code is the claim alone
-    let section = unit("docs/buildings.md", "Wells", "section", (1, 1), &[]);
+    let section = unit(
+        "docs/guidance/maps/buildings.md",
+        "Wells",
+        "section",
+        (1, 1),
+        &[],
+    );
     let section_was =
         |line: &str| json!({"code": section.code(&parse_claim(line).unwrap()), "research": ""});
     for (label, class, page, id) in SAMPLE {

@@ -412,7 +412,7 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     });
     let mut more = String::new();
     if !rest.is_empty() {
-        let _ = writeln!(more, "{pad}also ranked above every queue entry, no queue line naming them (dev/builder-policy.txt) - each briefed the same way, or quieted by its line where it waits (make queue-add F= T= KIND= WAITS=):");
+        let _ = writeln!(more, "{pad}also ranked above every queue entry, no queue line naming them (docs/settings/builder-policy.txt) - each briefed the same way, or quieted by its line where it waits (make queue-add F= T= KIND= WAITS=):");
     }
     for u in &rest {
         let _ = writeln!(

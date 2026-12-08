@@ -1,4 +1,4 @@
-//! 474 T39: a hand-in whose delta changes the Makefile commits `docs/make-targets.html` regenerated beside it, so no landing carries
+//! 474 T39: a hand-in whose delta changes the Makefile commits `docs/generated/make-targets.html` regenerated beside it, so no landing carries
 //! a Makefile without its reference page (2026-12-02, twice main's `make quick` red until a session ran `make docs`); a delta that
 //! leaves the Makefile alone leaves the page alone, a stale one included.
 
@@ -8,7 +8,7 @@ use l7r_gate_cohort::make_docs;
 use l7r_gate_core::ci::fixtures::put;
 
 const BASE: &str = "all: ## [tests] the base\n\t@echo base\n";
-const PAGE: &str = "docs/make-targets.html";
+const PAGE: &str = "docs/generated/make-targets.html";
 
 /// A pool whose clone holds a Makefile and its page as `make docs` writes them.
 fn with_page(
@@ -52,7 +52,7 @@ fn a_hand_in_that_changes_the_makefile_commits_its_page_regenerated() {
     );
     super::has(
         &said.stdout,
-        "docs/make-targets.html regenerated: the Makefile changed (474 T39)",
+        "docs/generated/make-targets.html regenerated: the Makefile changed (474 T39)",
     );
 }
 

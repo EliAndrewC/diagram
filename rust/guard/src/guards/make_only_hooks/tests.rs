@@ -275,7 +275,10 @@ fn each_refusal_names_what_to_run() {
         ("python3 -m l7r.diagram.none", "no make target wraps"),
         ("REF_OK=1 make x", "answer the prompt"),
         ("sed -i s/a/b/ Makefile", "a marker INSIDE the text written"),
-        ("cd dev && cp /tmp/x switches.json", "make guard-edit FILE="),
+        (
+            "cd docs/settings && cp /tmp/x switches.json",
+            "make guard-edit FILE=",
+        ),
     ] {
         assert!(refused(&run(cmd, &d), words), "{cmd}");
     }
@@ -500,11 +503,11 @@ fn a_guard_file_read_or_mentioned_and_a_non_guard_written_are_left_alone() {
         "grep -n x Makefile > /tmp/out",
         "sed -n 1,5p Makefile",
         "cat .claude/settings.json | head",
-        "diff dev/switches.json /tmp/x > /tmp/d",
-        "cat > /tmp/notes <<'EOF'\nMakefile dev/switches.json\nEOF",
+        "diff docs/settings/switches.json /tmp/x > /tmp/d",
+        "cat > /tmp/notes <<'EOF'\nMakefile docs/settings/switches.json\nEOF",
         "sed -i s/a/b/ tests/hooks/test-a-hooks.sh",
         "python3 - <<'EOF'\nprint(open('Makefile').read())\nEOF",
-        "cd dev && cat switches.json > /tmp/x",
+        "cd docs/settings && cat switches.json > /tmp/x",
         "chmod +x scripts/hooks/a-hooks.sh",
         "echo 'sed -i s/a/b/ Makefile'",
         "make guard-edit FILE=Makefile WHY=\"a reason here\"",
@@ -605,7 +608,7 @@ fn reads_and_writes_elsewhere_through_an_interpreter_are_left_alone() {
         "bash -c 'grep -n x Makefile'",
         "bash <<'EOF'\ncat Makefile > /tmp/x\nEOF",
         "for f in a b; do echo $f > /tmp/$f; done",
-        "for f in Makefile dev/switches.json; do wc -l $f; done",
+        "for f in Makefile docs/settings/switches.json; do wc -l $f; done",
         "perl -ne 'print' Makefile",
         "sh -c 'echo hi'",
         // the replay's corrections: a hook RUN by subprocess (window#56, #299, #312), a hook payload's file (window#267)
@@ -700,7 +703,7 @@ fn the_mask_finds_the_quoted_strings_the_pattern_found() {
 }
 
 /// 451 T87 (found by T79): a guard file's name written in scratch is no guard write - a literal `/tmp` place, a `$(mktemp -d)` one
-/// (tx#953, ux#2204's shape), a copy of `dev/work-budget.json` into a `$(mktemp -d ...)` preview (ux#1106's), a scratch copy of a guard
+/// (tx#953, ux#2204's shape), a copy of `docs/settings/work-budget.json` into a `$(mktemp -d ...)` preview (ux#1106's), a scratch copy of a guard
 /// source, quoted or not, and a Python program's write standing in scratch (the guard log's 2026-11-20 t232 row); the same write in a
 /// project tree, one whose prefix nothing places (`$CLAUDE_PROJECT_DIR`, read as unassigned), and a scratch write beside a write the
 /// walk cannot place or cannot see (an `xargs`'s) keep HEAD's reading.
@@ -709,7 +712,7 @@ fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
     for cmd in [
         "printf x > /tmp/q/Makefile",
         "T=$(mktemp -d); git init -q $T; printf 'all:\\n' > $T/Makefile",
-        "S=$(mktemp -d /tmp/t226/preview.XXXX); mkdir -p $S/dev; cp dev/work-budget.json $S/dev/work-budget.json",
+        "S=$(mktemp -d /tmp/t226/preview.XXXX); mkdir -p $S/dev; cp docs/settings/work-budget.json $S/docs/settings/work-budget.json",
         "cd /tmp/q && sed -i s/a/b/ Makefile",
         "cp /tmp/x /tmp/t42/src/rust/guard/src/guards/a.rs",
         "printf 'all:\\n' > /tmp/q/Makefile",
@@ -718,7 +721,7 @@ fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
         "if true; then printf 'x' > /tmp/q/Makefile 2>/dev/null; fi",
         "echo x &>/tmp/q/Makefile",
         "cd /tmp/q && sed -i '491s|a = 0;|b|' rust/guard/src/guards/a_hooks.rs && sed -n 489,493p rust/guard/src/guards/a_hooks.rs",
-        "cd /tmp/q && python3 -c \"import json;d=json.load(open('dev/switches.json'));json.dump(d,open('dev/switches.json','w'))\"",
+        "cd /tmp/q && python3 -c \"import json;d=json.load(open('docs/settings/switches.json'));json.dump(d,open('docs/settings/switches.json','w'))\"",
     ] {
         let got = v(cmd);
         assert_eq!(got, "ok", "{cmd}");
@@ -862,7 +865,7 @@ fn a_python_write_quoted_in_a_programs_string_is_no_guard_write() {
         "s=s.replace('x', \"Path('Makefile').write_text('y') as text\")",
         "s=s.replace('x', \"m = 'Makefile'; open(m, 'w')\")",
         "s=s.replace('x', '''a probe, open(\"Makefile\",\"w\")''')",
-        "s=s.replace('x', \"\"\"\nm = 'dev/switches.json'\nm.write_text('y')\n\"\"\")",
+        "s=s.replace('x', \"\"\"\nm = 'docs/settings/switches.json'\nm.write_text('y')\n\"\"\")",
         "s=s.replace('x', \"a \\\" open('Makefile','w')\")",
         "s=s.replace('x', 'y')  # not open('Makefile','w')",
     ] {
@@ -874,7 +877,7 @@ fn a_python_write_quoted_in_a_programs_string_is_no_guard_write() {
         "open( \"Makefile\" , mode='w')",
         "from pathlib import Path\nPath('Makefile').write_text('x')",
         "m = 'Makefile'\nopen(m, 'w')",
-        "m = 'dev/switches.json'\nm.write_text('y')",
+        "m = 'docs/settings/switches.json'\nm.write_text('y')",
         "s=s.replace('x', \"open('Makefile','w')\")\nopen('Makefile','w').write(s)",
         // a string the line ends before it closes is read to the line's end, as Python reads it, and one the program never closes to its end
         "s='unclosed\nopen('Makefile','w')",

@@ -28,7 +28,7 @@ impl World {
     }
 
     fn switches(&self, record: &str) {
-        put(&self.clone, "dev/switches.json", record);
+        put(&self.clone, "docs/settings/switches.json", record);
         let main = git(&self.clone, &["rev-parse", "origin/main"]);
         git(&self.clone, &["update-ref", "refs/heads/staging", &main]);
         git(&self.clone, &["update-ref", "refs/heads/develop", &main]);

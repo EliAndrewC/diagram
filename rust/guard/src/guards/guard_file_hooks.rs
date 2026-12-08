@@ -369,7 +369,7 @@ fn hazard_text(file: &str, found: &[String]) -> String {
     )
 }
 
-/// `dev/work-budget.json` takes no permit: `make guard-edit` refuses it, and its writers are the budget targets (feature 449 T225).
+/// `docs/settings/work-budget.json` takes no permit: `make guard-edit` refuses it, and its writers are the budget targets (feature 449 T225).
 fn budget_text(file: &str) -> String {
     format!(
         "BLOCKED: {file} is the work budgets, written only by the budget targets - not by an edit, and `make guard-edit` refuses it.
@@ -386,7 +386,7 @@ Change a budgeted stage's figure with the GM's own words:
 }
 
 fn no_marker_text(file: &str) -> String {
-    if file.ends_with("/dev/work-budget.json") {
+    if file.ends_with("/docs/settings/work-budget.json") {
         return budget_text(file);
     }
     format!(

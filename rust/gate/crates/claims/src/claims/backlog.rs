@@ -19,7 +19,7 @@ use crate::record::args::{parse, Spec};
 use crate::Reply;
 
 /// The work budget, whose stages a `STAGE=` names.
-const BUDGET: &str = "dev/work-budget.json";
+const BUDGET: &str = "docs/settings/work-budget.json";
 /// The label the backlog lists.
 const LABEL: &str = "UNRESEARCHED";
 /// A stage's function, which marks the crate holding the stages.
@@ -156,7 +156,7 @@ fn render(root: &Path, cur: &index::Cur, scope: &Scope) -> String {
     lines.join("\n") + "\n"
 }
 
-/// The work budget's stages, read from `dev/work-budget.json`; none where it does not read.
+/// The work budget's stages, read from `docs/settings/work-budget.json`; none where it does not read.
 fn stages(root: &Path) -> Vec<String> {
     std::fs::read_to_string(root.join(BUDGET))
         .ok()
@@ -250,7 +250,7 @@ pub fn backlog_cli(args: &[String]) -> Reply {
             } else if s.contains(['/', '*', '?']) {
                 Scope::Glob(s.to_owned())
             } else {
-                return reply(String::new(), format!("research-backlog: STAGE={s} names no stage of dev/work-budget.json's and is no path glob: give a stage (`STAGE=seat`) or a path glob (`STAGE='rust/phases/src/seat*'`)\n"), 2);
+                return reply(String::new(), format!("research-backlog: STAGE={s} names no stage of docs/settings/work-budget.json's and is no path glob: give a stage (`STAGE=seat`) or a path glob (`STAGE='rust/phases/src/seat*'`)\n"), 2);
             }
         }
     };

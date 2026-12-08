@@ -23,8 +23,8 @@ publish = false
 # because its data files are read from several modules and an over-wide key costs only a rerun, where a narrow one would keep a stale green.
 [package.metadata.l7r]
 # (T150) The page writer's held cases and the end-to-end test's pages (`src/page/held.rs`) read the question fragments its modals link (`research/questions/`) and the legacy pool's manifests and
-# notes of every tier the place card describes. (T152) The compound generator's counting test reads each pool sheet's budget (`dev/work-budget.json`).
-reads = ["l7r/diagram/", "pool/", "docs/building-programs.md", "dev/work-budget.json", "tests/fixtures/", "legacy-hand-authored-pool/", "research/questions/"]
+# notes of every tier the place card describes. (T152) The compound generator's counting test reads each pool sheet's budget (`docs/settings/work-budget.json`).
+reads = ["l7r/diagram/", "pool/", "docs/guidance/maps/building-programs.md", "docs/settings/work-budget.json", "tests/fixtures/", "legacy-hand-authored-pool/", "research/questions/"]
 
 [lib]
 name = "l7r_mode_a"

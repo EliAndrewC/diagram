@@ -19,7 +19,7 @@ use crate::record::py_lines;
 use crate::record::repo::{fail, read_text, tree_of, Fail};
 use l7r_gate_registry::conditions::{knob_table, knobs};
 
-const CLAIMS_INDEX: &str = "dev/claims-index.json";
+const CLAIMS_INDEX: &str = "docs/generated/claims-index.json";
 /// Where the pool pages a glyph is cropped from live; the hamlets are searched first.
 const POOL: &str = l7r_gate_pool::LIVE;
 const HAMLETS: &str = "hamlets";

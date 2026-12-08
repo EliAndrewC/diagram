@@ -173,7 +173,7 @@ fn crate_names(at: &str, toml: &Path) -> Vec<String> {
     out
 }
 
-/// A word with its edge punctuation, a possessive `'s` and a `:<line>` suffix taken off (f138: `docs/container.md's` and
+/// A word with its edge punctuation, a possessive `'s` and a `:<line>` suffix taken off (f138: `docs/guidance/process/container.md's` and
 /// `tests/gate/test_map_vocabulary.py:44` name their files).
 fn bare(word: &str) -> &str {
     let edge = |c: char| {

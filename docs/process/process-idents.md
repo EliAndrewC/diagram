@@ -62,7 +62,7 @@ by a checklist cites that ident and any others relevant (the GM 2026-12-06: "the
 Uses that ident to refer to the documentation for the process which that checklist encapsulates"). A checklist, for the check: a
 file named `*checklist*.md` under `docs/` or `.specify/`, or a `self-assessment.md` anywhere. One with no tag is refused; its tag
 is judged as any citation is, under `.specify/` and `docs/process/` too. The checklists standing untagged when 479 T07 landed are
-rows of `dev/process-citation-baseline.jsonl`, `{"kind": "checklist", "file": "<path>"}`, which only shrinks: a row whose
+rows of `docs/settings/process-citation-baseline.jsonl`, `{"kind": "checklist", "file": "<path>"}`, which only shrinks: a row whose
 checklist is now tagged or gone is refused until taken out, and so is a row the merge base's copy lacks.
 
 ## The directory and its files (plan D10)
@@ -109,7 +109,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
 
 - `label`, one of the five (plan D11). It is the basis of the current outcome, so it may change while the ident stays.
   - `MEASURED`: a measurement in `measurements.jsonl` backs the current value. The checker requires that file, each line with its
-    `date` and `command`. How a figure is measured, and its known limits: `docs/measurement.md`.
+    `date` and `command`. How a figure is measured, and its known limits: `docs/guidance/process/measurement.md`.
   - `RULED`: the GM's ruling, the record of his words named as `check gm-attributions` requires.
   - `CONVENTION`: a choice made for consistency, with no figure behind it.
   - `GUESS`: a value stands with no measurement behind it.
@@ -198,7 +198,7 @@ when a criterion first names it.
 
 Spec FR-023, FR-024, FR-026, SC-016, SC-017, SC-019. The GM, 2026-12-07: "two DIFFERENT subagents: one which gathers the metrics
 and then a different one that makes the assessment". A run is `docs/process/<IDENT>/assessments/<YYYY-MM-DD>/`, its four files
-written in order by different hands, and the assessor's bundle's record of `author.md`. Both bundles name `docs/measurement.md`, how each
+written in order by different hands, and the assessor's bundle's record of `author.md`. Both bundles name `docs/guidance/process/measurement.md`, how each
 figure is measured and its known limits, by its path (479 T35, plan D30):
 
 | file | written by | holds |
@@ -326,7 +326,7 @@ A setting added or changed carries `PROCESS: <IDENT>`, `PROCESS: GUESS` or `PROC
 its own lines, or in the comments and attributes just above it (a module's `//!` doc does not count); for a knob or a default, a `#`
 comment on its line or a comment line just above, at any one place its key is read. One marker carries every setting on its line.
 
-THE BASELINE, `dev/process-citation-baseline.jsonl`: every setting that stood uncited when T06 landed, keyed by file, name and
+THE BASELINE, `docs/settings/process-citation-baseline.jsonl`: every setting that stood uncited when T06 landed, keyed by file, name and
 initializer (a Rust item's whole initializer, read from its `=` to the item's ending `;` outside any bracket, with comments dropped
 and white space collapsed; 479 T25), not by line. A listed setting passes. The list only shrinks:
 

@@ -5,8 +5,8 @@ use crate::checks::scratch;
 
 fn root() -> l7r_shared::tempdir::TempDir {
     let dir = scratch("plausible");
-    std::fs::create_dir_all(dir.join("dev")).unwrap();
-    std::fs::write(dir.join("dev/ratchets.json"), "{\"quick\": {\"baseline\": 11}, \"done\": {\"baseline\": 400}, \"zero\": {\"baseline\": 0}}").unwrap();
+    std::fs::create_dir_all(dir.join("docs/settings")).unwrap();
+    std::fs::write(dir.join("docs/settings/ratchets.json"), "{\"quick\": {\"baseline\": 11}, \"done\": {\"baseline\": 400}, \"zero\": {\"baseline\": 0}}").unwrap();
     dir
 }
 

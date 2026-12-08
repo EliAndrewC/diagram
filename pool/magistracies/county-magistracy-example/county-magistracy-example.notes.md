@@ -48,7 +48,7 @@ knobs re-rolled from the seed by the generator and held to the forms recorded he
   come to 1,784 sq ft, ~50 tsubo; how much of a main house was kitchen is not given, so the kitchen's share is a GUESS.
   (Pass 5 wrote "~2,400 sq ft" for a house of 1,980 + 480 + 120 = 2,580 sq ft, ~72 tsubo; pass 4 drew ~4,700.) The
   residence kind entry's "about 180 to 200 ft" was corrected at its source (`interactive/compound_kinds/household.py`)
-  and docs/buildings.md's scale doctrine no longer calls those wings validated. The mass the house gave up went to the
+  and docs/guidance/maps/buildings.md's scale doctrine no longer calls those wings validated. The mass the house gave up went to the
   lodgings, stores and office (as drawn since feature 374 wave 128: the office hall 113 x 38 (127 x 38 since feature 449 T265's armory bay, 118.5 x 38 since T336 stacked the writing and binding rooms in one 20 ft bay), the tax archive 18 x 24 (its size research 0100's records-store ceiling since feature 372 wave 105, its proportions a GUESS), the granary 50 x 26 (the registry's band, inside 0098's drawing page's 43-50 by 25-36 ft; 27 deep until feature 449 T309, 36 until T364), the barracks
   22 x 60 (five dwellings of 12 ft since feature 449 T309; 23 x 70 before), the staff long-house 22 x 60 (the karo's bay of 24 ft and two dwellings of 18 ft since feature 449 T329; 24 x 50 with three dwellings of 12 ft from T309; 24 x 82 before), the servants' row 48 x 19 (60 x 15 until feature 449 T336, 60 x 19 until T351), the stables 18 x 24, two storehouses 16 x 19 and
   12 x 18 (unequal, as the Yokota pair), the gatehouse 37.5 x 12 (40 x 12 until feature 449 T388) and the guest house 40 x 42 (42 since wave 134, every building a foot or two clear of the wall's face)), which holds coverage in the jin'ya band without shrinking the envelope; each of those
@@ -82,9 +82,9 @@ knobs re-rolled from the seed by the generator and held to the forms recorded he
   since the armory's side varied across county offices (0123) - exactly `random.Random(zlib.crc32(b"county-magistracy-example:armory
   end bay")).choice(["west", "east"])` = west, recorded in the spec's knobs and held by the generator, so the back row stays drawn from
   the hall's west end.
-- **Staff housing**: option (a) of docs/building-programs.md knob 5 - everyone lives inside the walls, the platoon in the
+- **Staff housing**: option (a) of docs/guidance/maps/building-programs.md knob 5 - everyone lives inside the walls, the platoon in the
   barracks - WITH A DEVIATION from its letter ("everyone in the barracks and residence wing"): the senior retainers
-  keep a long-house of their own in the outer court, because docs/buildings.md ("Only the lord's household lives here")
+  keep a long-house of their own in the outer court, because docs/guidance/maps/buildings.md ("Only the lord's household lives here")
   gives senior retainers separate structures, never bays of the lord's wing. The KARO lodges in a bay of that staff
   long-house, its north 24 ft (4 ken, since 449 T329) with a door of its own - R11's attested form (captioned `karo's quarters` - a bay, not a house; its kind stays `karo's house`, the registry's) (research 0106: at an intendancy
   the staff lived inside the compound in small houses or long-houses; a chief retainer's house inside the lord's own
@@ -133,16 +133,16 @@ knobs re-rolled from the seed by the generator and held to the forms recorded he
   left ~62 x 66 ft of bare inner court east of it. Its size is a GUESS. The band of inner court north of
   it, east of the house to the shrine's tree (the alley's east end), was open ground until feature 449 T265 seated the granary in it (170 to 220 by 3 to 30 ft), and since T274 moved it to the office court it is the REAR GROUND (T300; 449 T314).
 - **Compound shrine**: a modest shrine, 18 x 14 ft (a GUESS in the 40-1,150 sq ft band) - the hall-shrine ceiling of
-  ~30 ft is Ochiba's particular, not the generic post's (docs/building-programs.md: "The shrine is universal
+  ~30 ft is Ochiba's particular, not the generic post's (docs/guidance/maps/building-programs.md: "The shrine is universal
   equipment ... Scale and dedication are the per-manor particular"). It stands in the inner court's north-east corner
   beside its tree, as 0218's drawing page draws every compound's shrine (feature 374 wave 130): the placer holds 17 ft
   past its south end for the tree (`tree_ft`), the guest house flowing below, and the tree's 20 ft crown (a GUESS: no
   source sizes a household god's tree) stands 2 ft clear of both, its trunk 12 ft off the hall (`shrine_tree` in
-  pack_audit). Its arch: NONE - a compound shrine may have none (docs/buildings.md, Sacred features; research 0220
+  pack_audit). Its arch: NONE - a compound shrine may have none (docs/guidance/maps/buildings.md, Sacred features; research 0220
   drawing); one shrine, so the shared-or-own knob does not arise.
-- **Hearing court floor**: `white gravel`, the floor knob's first form (river cobbles the other; docs/building-programs.md,
+- **Hearing court floor**: `white gravel`, the floor knob's first form (river cobbles the other; docs/guidance/maps/building-programs.md,
   research 0099 drawing) - the roofed court keeps its white-gravel fill.
-- **Middle gate**: beside the office hall's east end, not behind it (docs/building-programs.md puts it customarily on the
+- **Middle gate**: beside the office hall's east end, not behind it (docs/guidance/maps/building-programs.md puts it customarily on the
   main axis behind the hall, the hall as the privacy baffle). Here the hall backs the divider at 1.5 ft with no alley
   behind it, and its center stands off the main axis (the hall spans 79-197.5 ft of the 270 ft compound, the tax archive and then the staff long-house west of it since feature 449 T274, the hall 12 ft east since T280, 8.5 ft shorter at its west end since T336), so the placer opens the gate at
   the first stretch of divider no building backs (`compound_parts._middle_gate`); the hall still screens the house
@@ -178,7 +178,7 @@ not support (research 0104).
 
 Purpose: demonstrate that the toolchain can get the COMPOSITION right - buildings ring the
 walls (72% perimeter-hugging, pack_audit 2026-09-27, pass 6), the garden -> oshirasu -> forecourt court-spine is held open
-in the center (plus the practice ground beside the barracks, per the docs/buildings.md program
+in the center (plus the practice ground beside the barracks, per the docs/guidance/maps/buildings.md program
 item: a keiko-earth zone the placer reserves like any spine court, emitted with its weapon
 rack and two tategi striking-post markers; the hand-refined map moves the rack flush to the
 adjacent lodging's wall), coverage lands in the jin'ya band (33%, pack_audit 2026-09-27, pass 6), and nothing overflows. It is a
@@ -194,7 +194,7 @@ boundary, so half of it lies inside - every rank-1 building here had been standi
 inside the masonry, with its own outline swallowed by the wall stroke. The placer now leaves
 the ink plus a foot and a half clear of its face (3 ft off a compound wall's centerline, 2.5 ft off the divider's; feature 374 wave 134, research 0092's "a foot or two"), and the inner-court
 garden zone moved 36 -> 38 ft so the shifted N-wall row still clears it. Checked by
-`tools/pack_audit.py` `structures_on_walls`; see docs/buildings.md "Walls and gates".
+`tools/pack_audit.py` `structures_on_walls`; see docs/guidance/maps/buildings.md "Walls and gates".
 
 2026-09-27 the example brought into line with feature 267's research (`compound.py`; each number carries its
 reason and research section at the point of change):
@@ -234,7 +234,7 @@ Coverage 37% after the change (pack_audit), perimeter-hugging 76%; nothing overf
 - The hearing court is 80 x 36 ft, centered on the office hall and shorter than it (it was 132 x 39, 34 ft off the
   hall's center); the senior retainers' quarters shortened 60 -> 50 ft to keep a run before their door; the forecourt
   (55 x 31) and the practice ground (45 x 42, still in the 1,200-2,000 sqft band) took the ground the court gave up.
-- The gate: the R19/R26 pair above, with the posts drawn as a `main gate` group; docs/buildings.md's main-gate and
+- The gate: the R19/R26 pair above, with the posts drawn as a `main gate` group; docs/guidance/maps/buildings.md's main-gate and
   gatehouse bullets rewritten to the two forms.
 - Doors on every lodging block (and the kitchen and gatehouse), the approach form (R07), a 6 ft middle gate in the
   divider and a kitchen postern in the west wall; `two_court_zoning` now requires a gate in the divider.
@@ -295,7 +295,7 @@ Coverage 33%, perimeter-hugging 75%, nothing overflows; every registered check p
   stables' dropped - the grooms' row's, flush to the west wall with a hatch, serves both (the stables' hatch had opened
   12 ft from the gatehouse). Five in all: family, guests, servants, grooms, garrison.
 - **The stables' well** stands beside the stable door, not before it: a well tries the fracs off a face's middle first.
-- **The house at 49 tsubo** (Knob settings), the notes' arithmetic corrected, and docs/buildings.md's scale doctrine
+- **The house at 49 tsubo** (Knob settings), the notes' arithmetic corrected, and docs/guidance/maps/buildings.md's scale doctrine
   corrected to research 380.
 - **The karo in a bay of the staff long-house** in the outer court (Knob settings).
 - **The garden sized to the house**, the vegetable garden west of it, the east ground named `inner court`.
@@ -362,7 +362,7 @@ Coverage 32%, perimeter-hugging 71%, nothing overflows; every registered check p
 
 Coverage 32%, perimeter-hugging 71%, nothing overflows; every registered check passes (pack_audit).
 
-2026-11-19 (feature 449 T152): the program rebuilt as data, `county-magistracy-example.compound.json`, from docs/building-programs.md's
+2026-11-19 (feature 449 T152): the program rebuilt as data, `county-magistracy-example.compound.json`, from docs/guidance/maps/building-programs.md's
 county magistrate's manor program, these notes' knobs and particulars and the sizes the sheet drew (the old builder's program is old
 code, unread), and drawn by the compound generator rebuilt in Rust from its derivation
 (`specs/449-rust-codebase/derivations/T208-compound.md`). The four rolled knobs above are re-rolled by the docs' formula on every draw
@@ -379,11 +379,11 @@ trunk 13.5 ft off (12); the cell stands just WEST of the service gate (east); th
 forecourt is 54 x 31 ft east of the main gate, the practice ground 33 x 39 ft below the hall's band, the cart yard 24 x 22 ft before the
 service gate, and the main gate's passage stands at 140 ft (135). The open ground of the outer court's center is named `outer
 court` on both sides of the hearing court - east of it to the practice ground (43 x 35 ft, the ground the old sheet named so) and west
-of it before the senior retainers' long-house (54.5 x 39 ft): the generator refuses an unnamed central void (docs/buildings.md,
+of it before the senior retainers' long-house (54.5 x 39 ft): the generator refuses an unnamed central void (docs/guidance/maps/buildings.md,
 Composition; 0116's drawing page), counting the free ground past a 25 ft perimeter band once every building and named ground is taken
 out. The storehouses are 19 x 16 and 18 x 12 ft (they were 16 x 19 and 12 x 18), each wide enough to hold its two-line name
 (`storehouse` / `(W)`, `(E)`) on itself, and the rear yard 30 x 22 ft between them and the kitchen (it was 37 x 22, from 38 ft). The guest house takes no
-fire-water tub (its door faces the garden, which keeps its ground; docs/building-programs.md names no tub for a guest house). The
+fire-water tub (its door faces the garden, which keeps its ground; docs/guidance/maps/building-programs.md names no tub for a guest house). The
 water depth, each well's gear and roof rolled by the docs' formula, the wells numbered kitchen, garden, stables: water depth shallow;
 well gear 1 sweep, well roof 1 roof; well gear 2 pulley frame, well roof 2 open; well gear 3 sweep, well roof 3 open.
 
@@ -424,7 +424,7 @@ emphasis: a quiet county, a token watch - the barracks moved 33 ft north on the 
   buildings; four caption seats seat_label reads differently. All applied or recorded in pass 5 above.
 - **2026-09-27 building-review round 5** (needs-work): 7 errors (no tubs at the kitchen and bath; the servants cut off
   from the kitchen; no guests' privy; no hatch on the family privy; the stables' privy by the gate and apart from the
-  grooms'; the stables' well before its door; the notes' arithmetic and docs/buildings.md's validated-wings line), 3
+  grooms'; the stables' well before its door; the notes' arithmetic and docs/guidance/maps/buildings.md's validated-wings line), 3
   questionable items (the 49- or 67-tsubo house, the karo in the inner court, the long garden) and 2 nitpicks. All
   applied or recorded in pass 6 above; the earthen entry is left, with its reason.
 - **2026-09-27 building-review round 6** (needs-work): the family privy apart from the house; the kitchen door into a
@@ -444,7 +444,7 @@ and the cart yard. That seat is a GUESS, recorded on 0123's drawing page (the pl
 the divider with the granary behind it was measured first (room first): the envelope 227 ft deep, coverage fell to 27-29%, and at the 30%
 floor each foot of depth owes 81 sq ft of building - about 1,050 to 1,450 sq ft no program building pays; the clerks' rowhouse that would
 (0097: a jin'ya's clerks lived in rowhouses inside it) is ruled out by the commuting clerks CANON, and a jogged divider or a new office kind
-were priced and left (docs/building-programs.md records the acceptance). **E2**: the east column flows down from the granary, so the
+were priced and left (docs/guidance/maps/building-programs.md records the acceptance). **E2**: the east column flows down from the granary, so the
 barracks fills the south-east corner again (125.5 to 195.5 ft), its privy at its north end; a generator test now holds every court corner
 touched by a building or a named ground. The office hall stands centered in its free ground (58.5 to 185.5 ft), the tax archive west of it
 (34.5 to 52.5 ft), and the hearing court with the outer court's two grounds beside it re-cut 14 ft west (88.5 to 168.5 ft) to stay under the
@@ -517,7 +517,7 @@ Supersedes the entry above's hall at 58.5 to 185.5 ft, archive at 34.5 to 52.5 f
   GUESS. The GENKAN ROOM's size is restated against 0104: its 12 x 38 ft, about 25 mats, is a GUESS - 0104 gives no genkan room's
   size at an office (Sayama's council hall's genkan of 8, shikidai of 6 and next room of 8 mats is a list from a domain's hall, not a
   plan), and the earlier '26 mats, a GUESS from Sayama's three' is withdrawn. The GARRISON PRIVY 0.5 ft off the granary's south face
-  (T331) is labeled, not moved: the T331 pass found no rule keeping a privy off a store's wall (docs/buildings.md, privies beside
+  (T331) is labeled, not moved: the T331 pass found no rule keeping a privy off a store's wall (docs/guidance/maps/buildings.md, privies beside
   stores).
 - **2026-11-23 (feature 449 T351 bundle: T353, T356, T364, T352)**: the building-review of 2026-11-22 after T329's gate move.
   The GATEHOUSE seated flush west of the main gate's west post again, 146 to 186 ft (T353, E1: it stood 40 ft west of the
@@ -579,7 +579,7 @@ Supersedes the entry above's hall at 58.5 to 185.5 ft, archive at 34.5 to 52.5 f
   both privies' leaders run clear: the servants' privy's down the lane 8 px off the servants' row, 18 off the stables and 9 off the tub, the
   stables' privy's midway between the stables and the rowhouse, 8 px off each (superseding the two filed leaders of the T351 entry). `make pack-audit`:
   every check OK, coverage 31%; it lists the lane among the aligned gaps (9.3 ft, LOOSE against the 8 ft wooden fire gap),
-  a listing, not a check. The shared gatehouse pop-up and docs/building-programs.md still say about 40 ft, which 37.5 is. Figures
+  a listing, not a check. The shared gatehouse pop-up and docs/guidance/maps/building-programs.md still say about 40 ft, which 37.5 is. Figures
   above this entry that it supersedes: the stables at 57 to 75 ft, the rowhouse at 81 to 129, the cell at 129 to 139 and the
   gatehouse 40 ft long at 146 to 186 (the T351 entry), and the 59 ft of wall beside the rowhouse.
   The building-review of 2026-11-23 found the GROOMS' ROOM then sealed (E1): with the door at the gable, its edge to the

@@ -140,12 +140,12 @@ fn an_index_that_is_no_table_or_no_json_raises() {
         cur: Cur::default(),
         index: Map::new(),
     };
-    put(&root, "dev/claims-index.json", "[1]");
+    put(&root, "docs/generated/claims-index.json", "[1]");
     commit(&root, "a list for an index");
     assert!(classified(&root, &at)
         .unwrap_err()
         .starts_with("AttributeError"));
-    put(&root, "dev/claims-index.json", "{");
+    put(&root, "docs/generated/claims-index.json", "{");
     commit(&root, "a broken index");
     assert!(classified(&root, &at)
         .unwrap_err()
@@ -192,11 +192,12 @@ fn introduced(tag: &str) -> (l7r_shared::tempdir::TempDir, Cur) {
     );
     let cur = crate::claims::index::current(&root, &root.join("research/questions")).unwrap();
     let reach = cur.get("rust/phases/src/lib.rs::reach#reach").unwrap();
-    let mut ix = crate::claims::index::load_map(&root.join("dev/claims-index.json")).unwrap();
+    let mut ix =
+        crate::claims::index::load_map(&root.join("docs/generated/claims-index.json")).unwrap();
     ix.insert("gone.rs::x#y".to_owned(), json!({"verdict": "UNCLAIMED"}));
     ix["rust/phases/src/lib.rs::reach#reach"] = json!({"verdict": "MISLABELED", "code": "old", "body": body_of(&root, &reach.unit).unwrap(), "claim": "reach - CONVENTION: within GAP, relabeled", "research": reach.research});
     std::fs::write(
-        root.join("dev/claims-index.json"),
+        root.join("docs/generated/claims-index.json"),
         Value::Object(ix).to_string(),
     )
     .unwrap();
@@ -229,7 +230,7 @@ fn at_clean_an_introduced_finding_is_refused() {
     let (root, _) = introduced("claims-carry-intro-clean");
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     let got = claims(&root, &["gate"]);
@@ -243,7 +244,7 @@ fn the_known_drifts_are_recorded_from_the_index_as_it_stands() {
     let (root, cur) = introduced("claims-carry-intro-known");
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     let at = Reading {
@@ -252,7 +253,7 @@ fn the_known_drifts_are_recorded_from_the_index_as_it_stands() {
     };
     put(
         &root,
-        "dev/claims-index.json",
+        "docs/generated/claims-index.json",
         "{\"rust/phases/src/lib.rs::reach#reach\": {\"verdict\": \"DRIFTED\", \"code\": \"x\"}}",
     );
     let _ = record_known(&root, &at).unwrap();

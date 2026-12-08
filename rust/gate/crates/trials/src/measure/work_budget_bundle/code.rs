@@ -36,7 +36,7 @@ fn in_build_tree(p: &Path) -> bool {
 }
 
 /// The file defining `stage_<phase>` under the hamlet package, and, when that file is in a subpackage, its siblings; and a
-/// Rust phase's source beside it (feature 444 T17, `dev/rust-tooling.md` "the work-budget audit bundle"): the `.rs` file under
+/// Rust phase's source beside it (feature 444 T17, `docs/guidance/engine/rust-tooling.md` "the work-budget audit bundle"): the `.rs` file under
 /// `rust/` defining `fn stage_<phase>`, with its siblings when it sits in a module directory of its own. A form's stage,
 /// `<stage>.<form>` (`waterward.polder`, budgeted at its own sizes), is the stage's code: `stage_<stage>` (feature 449 T226).
 ///
@@ -565,7 +565,7 @@ impl<'a> Code<'a> {
             );
         }
         // the budget units' names, the stages, stay a derivation's to use
-        let budgets = self.root.join("dev").join("work-budget.json");
+        let budgets = self.root.join("docs/settings/work-budget.json");
         if budgets.is_file() {
             let table: Value = super::loads(&read(&budgets)?)
                 .map_err(|e| format!("{}: {e}", budgets.display()))?;

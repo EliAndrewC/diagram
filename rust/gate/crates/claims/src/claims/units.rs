@@ -134,9 +134,9 @@ pub fn from_json(v: &Value) -> Pair {
 
 /// The Mode A procedure documents (spec FR-003, plan D9): None takes every section; a list takes those top sections and every heading under them.
 pub const PROCEDURES: [(&str, Option<&[&str]>); 2] = [
-    ("docs/buildings.md", None),
+    ("docs/guidance/maps/buildings.md", None),
     (
-        "docs/building-programs.md",
+        "docs/guidance/maps/building-programs.md",
         Some(&[
             "Magistrate's manor (county magistracy)",
             "Country shrine (a village district's shrine)",

@@ -155,7 +155,7 @@ impl Layout {
         self.coordinator.clone().unwrap_or_else(|| self.owner())
     }
 
-    /// Where the switch record (`dev/switches.json`) lives: the coordinator's tree (D2) - today's clone, the same answer
+    /// Where the switch record (`docs/settings/switches.json`) lives: the coordinator's tree (D2) - today's clone, the same answer
     /// `tiers::clone_of` gives today.
     #[must_use]
     pub fn switch_home(&self) -> PathBuf {

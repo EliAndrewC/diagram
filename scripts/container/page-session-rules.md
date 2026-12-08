@@ -18,12 +18,12 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
 - Never invent setting details that contradict the GM's notes. The setting canon is searched with
   `make canon TERMS="a|b|c"` (every term in one call).
 
-## Research (constitution XII; the full rules are the research record's CLAUDE.md and `docs/research-doctrine.md`)
+## Research (constitution XII; the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)
 
 - Search before writing "guess"; a record that is silent after a search gets an absence note saying what was searched
   and when. A new rendering decision may instead be labeled UNRESEARCHED (not yet searched) with no search and no note,
   onto `make research-backlog`, unless other code builds on it or a guess is likely visibly wrong (feature 451 T236).
-- Geography resolves China first, Japan as tiebreaker, and the GM's canon overrides both (`docs/research-doctrine.md`).
+- Geography resolves China first, Japan as tiebreaker, and the GM's canon overrides both (`docs/guidance/research/research-doctrine.md`).
 - Two or more attested forms are a KNOB rolled per settlement from the seed, never a choice. A degree along a
   continuum is calibrated liberty.
 - Every rendering decision is one of five classes: historically accurate, deliberate deviation, map drawing

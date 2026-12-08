@@ -83,7 +83,7 @@ fn a_baseline_file_may_not_grow_past_its_row_and_may_shrink_and_regrow_to_it() {
     put(&dir, "dev/big.md", &bytes(CAP + 101));
     let refused = run(&dir);
     assert_eq!(refused.code, 1);
-    assert!(refused.stderr.contains("dev/big.md is 20,101 bytes, past the 20,100 bytes dev/md-size-baseline.jsonl records for it"), "{}", refused.stderr);
+    assert!(refused.stderr.contains("dev/big.md is 20,101 bytes, past the 20,100 bytes docs/settings/md-size-baseline.jsonl records for it"), "{}", refused.stderr);
     put(&dir, "dev/big.md", &bytes(CAP + 10));
     assert_eq!(run(&dir).code, 0, "shrinking");
     commit(&dir);
@@ -203,7 +203,7 @@ fn the_baseline_only_shrinks_against_the_base() {
         raised.code == 1
             && raised
                 .stderr
-                .contains("dev/md-size-baseline.jsonl raises or adds dev/big.md"),
+                .contains("docs/settings/md-size-baseline.jsonl raises or adds dev/big.md"),
         "{}",
         raised.stderr
     );
@@ -235,14 +235,14 @@ fn a_row_naming_no_file_or_not_parsing_is_refused() {
     assert!(
         refused
             .stderr
-            .contains("dev/md-size-baseline.jsonl names gone.md, no file"),
+            .contains("docs/settings/md-size-baseline.jsonl names gone.md, no file"),
         "{}",
         refused.stderr
     );
     assert!(
         refused
             .stderr
-            .contains("dev/md-size-baseline.jsonl line 2 is not a row"),
+            .contains("docs/settings/md-size-baseline.jsonl line 2 is not a row"),
         "{}",
         refused.stderr
     );

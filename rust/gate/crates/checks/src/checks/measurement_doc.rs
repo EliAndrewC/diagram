@@ -1,4 +1,4 @@
-//! `l7r-gate check measurement-doc [ROOT]` (feature 479 T33; spec FR-034, SC-026; plan D29): `docs/measurement.md` names every
+//! `l7r-gate check measurement-doc [ROOT]` (feature 479 T33; spec FR-034, SC-026; plan D29): `docs/guidance/process/measurement.md` names every
 //! measurement make target and every measurement module, and every other Makefile target is recorded as ruled out with its reason.
 //!
 //! WHY: the GM approved the measurement document's shape on 2026-12-07 with its drift "enforced as tooling with a test, never by
@@ -15,7 +15,7 @@
 //! A tree with no measure crate ([`CRATE`]) is not this project's measured tree and the whole check stands down there, nothing to
 //! check: the push runs in the hook suites' fixture repositories (`tests/hooks/test-sync-with-main.sh`), which hold no crate, no
 //! document and sometimes a Makefile of two targets (check-1612; the round arbiter's ruling ask:lane-479-T33). It keys on the crate,
-//! never the document: where the crate stands, a missing `docs/measurement.md` fails (SC-023, SC-026).
+//! never the document: where the crate stands, a missing `docs/guidance/process/measurement.md` fails (SC-023, SC-026).
 //!
 //! Known limit (FR-034, the document's section 8): a target wrongly ruled out is caught by no check. In `make quick` and the push; a
 //! run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
@@ -30,7 +30,7 @@ use super::Outcome;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-measurement-doc";
 const MAKEFILE: &str = "Makefile";
-const DOC: &str = "docs/measurement.md";
+const DOC: &str = "docs/guidance/process/measurement.md";
 const RULED_OUT: &str = "docs/records/measurement-ruled-out.jsonl";
 /// The measure crate: a tree without it is not the measured tree, and the check stands down.
 const CRATE: &str = "rust/gate/crates/measure";

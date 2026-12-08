@@ -137,7 +137,7 @@ fn at_staged_the_tag_is_filed_onto_staging() {
     let root = root_of(&dir);
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         r#"{"hand-in-base": {"state": "staged", "why": "a test"}}"#,
     );
     let said = crate::cli("task-tag", &words(&["9001", "T02", "bugfix"]), &root);

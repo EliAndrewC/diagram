@@ -103,7 +103,7 @@ echo "7. the seams refuse outside a fixture"
 ( cd "$FIX" && "$HOOK" disarm /diagram >/dev/null 2>&1 ) && no "disarm took the mirror" || ok "disarm refuses the mirror"
 
 echo "7b. feature 375 FR-007: owed only for findings left open (GUARD_EDIT_OK: new cases for the disposal rule)"
-mkdir -p "$FIX/dev" "$FIX/docs/records"
+mkdir -p "$FIX/docs/settings" "$FIX/docs/records"
 LEDGER_HEAD='## Review checks, measured (feature 294 on)
 
 | date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |

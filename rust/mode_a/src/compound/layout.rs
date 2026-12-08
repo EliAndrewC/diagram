@@ -46,7 +46,7 @@ pub const CART_LANE: f64 =
     super::ground::CART_FT + super::parts::TUB_OFF + 2.0 * super::parts::TUB_R;
 /// A gate's held approach, inside the wall (feet).
 ///
-/// Research: a gate's held approach - GUESS: 12 ft, about the passage's own scale (the derivation's assumption 6); nothing stands in a gateway (docs/buildings.md checklist, itself a GUESS of the project)
+/// Research: a gate's held approach - GUESS: 12 ft, about the passage's own scale (the derivation's assumption 6); nothing stands in a gateway (docs/guidance/maps/buildings.md checklist, itself a GUESS of the project)
 pub const APPROACH: f64 = 12.0;
 /// A gate post's side (feet), drawn outside the passage.
 ///
@@ -200,7 +200,7 @@ fn row_key(b: &Building) -> (u8, u8) {
 
 /// The tier a building is seated in: 0 the north and south rows, 1 the east and west columns, 2 the divider.
 ///
-/// Research: perimeter-first tiers - GUESS: the north and south rows first (they own the corners), then the east and west columns flowing below them, then the divider hall; within a tier the highest order, then the largest, first; a rank-2 store after its wall's row (docs/buildings.md, Composition, a value of the project's: no source could speak to it)
+/// Research: perimeter-first tiers - GUESS: the north and south rows first (they own the corners), then the east and west columns flowing below them, then the divider hall; within a tier the highest order, then the largest, first; a rank-2 store after its wall's row (docs/guidance/maps/buildings.md, Composition, a value of the project's: no source could speak to it)
 #[must_use]
 pub fn tier(b: &Building) -> (u8, u8) {
     let t = match b.wall {
@@ -214,7 +214,7 @@ pub fn tier(b: &Building) -> (u8, u8) {
 /// The buildings' seat order: by tier and rank, then highest order, then largest; an ell after its host, not in a tier.
 ///
 /// Research:
-///     perimeter-first tiers - GUESS: the seating order - the tier, then the highest order, then the largest, each ell straight after its host (docs/buildings.md, Composition, a value of the project's: no source could speak to it)
+///     perimeter-first tiers - GUESS: the seating order - the tier, then the highest order, then the largest, each ell straight after its host (docs/guidance/maps/buildings.md, Composition, a value of the project's: no source could speak to it)
 #[must_use]
 pub fn seat_order(p: &Program) -> Vec<usize> {
     let mut idx: Vec<usize> = (0..p.buildings.len())
@@ -274,7 +274,7 @@ impl Layout {
         for g in &p.gates {
             grid.file(gate_approach(p, g.wall, g.at, g.width), What::Gate);
         }
-        // the walls' ink, which no part stands on (docs/buildings.md: structures abut a wall, they never stand in it)
+        // the walls' ink, which no part stands on (docs/guidance/maps/buildings.md: structures abut a wall, they never stand in it)
         let (w, h) = (WALL_HALF, DIVIDER_HALF);
         for ink in [
             (-w, -w, p.w + w, w),
@@ -301,7 +301,7 @@ impl Layout {
     /// A building with no room on its wall, outside its size band, or an ell with no free end: the program is refused, nothing squeezed.
     ///
     /// Research:
-    ///     the divider's first building centered - GUESS: only the divider's first building takes the centered seat, the later ones the free span nearest the middle (docs/buildings.md: the divider hall flows centered between the columns, a value of the project's); the rest orchestration
+    ///     the divider's first building centered - GUESS: only the divider's first building takes the centered seat, the later ones the free span nearest the middle (docs/guidance/maps/buildings.md: the divider hall flows centered between the columns, a value of the project's); the rest orchestration
     pub fn seat_all(&mut self, p: &Program, bands: &[(String, Band)]) -> Result<(), Error> {
         self.spine_apart(p)?;
         let mut divider_first = true;
@@ -345,8 +345,8 @@ impl Layout {
     }
 
     /// Research:
-    ///     packed from the wall's low end - GUESS: a row or column seats each building at the first free span from its wall's low end, so the north and south rows own the corners (docs/buildings.md, Composition, a value of the project's)
-    ///     the divider's first building centered - GUESS: centered in the free ground holding the wall's middle (docs/buildings.md: the divider hall flows centered between the columns)
+    ///     packed from the wall's low end - GUESS: a row or column seats each building at the first free span from its wall's low end, so the north and south rows own the corners (docs/guidance/maps/buildings.md, Composition, a value of the project's)
+    ///     the divider's first building centered - GUESS: centered in the free ground holding the wall's middle (docs/guidance/maps/buildings.md: the divider hall flows centered between the columns)
     ///     gatehouse beside the gate - research/questions/0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html: the gatekeepers in a gatehouse of their own beside a one-bay gate, seated nearest the main gate, against its wall beside the gate or inside behind it as the sheet's `gatehouse site` knob rolls ([`GATEHOUSE_SITES`])
     ///     the program's start - GUESS: a building the program starts at a point along its wall takes the free span nearest it, the derivation's start-end knob
     ///     second rank - research/questions/0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.drawing.html, research/questions/0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html: the rear rank holds stores, set behind its wall's rank-1 row by a fire gap; servants lodge on the street edge, never in a rear rank

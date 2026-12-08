@@ -32,7 +32,7 @@ pub(super) fn put(root: &Path, rel: &str, data: &[u8]) {
 
 /// A table, a log, two derivations and their verdicts, a run.
 pub(super) fn tree(root: &Path) {
-    put(root, "dev/work-budget.json", TABLE.as_bytes());
+    put(root, "docs/settings/work-budget.json", TABLE.as_bytes());
     put(
         root,
         "docs/records/work-budget-changes.jsonl",
@@ -70,8 +70,10 @@ pub(super) fn run(root: &Path, args: &[&str]) -> crate::Reply {
 }
 
 pub(super) fn table(root: &Path) -> serde_json::Value {
-    serde_json::from_str(&std::fs::read_to_string(root.join("dev/work-budget.json")).unwrap())
-        .unwrap()
+    serde_json::from_str(
+        &std::fs::read_to_string(root.join("docs/settings/work-budget.json")).unwrap(),
+    )
+    .unwrap()
 }
 
 #[test]
@@ -334,7 +336,7 @@ fn each_verb_reports_as_the_python_did() {
     assert_eq!(log.lines().count(), 5, "{log}");
     assert!(log.lines().last().unwrap().contains("\"what\": \"program\", \"from\": {\"ops_at_40\": 100, \"exponent\": 0.5}, \"to\": {\"ops_at_40\": 1000, \"exponent\": 2.0}, \"words\": \"w w w\"}"));
     // the table as the Python writes it: one-space indent, ASCII escapes, a trailing newline
-    let text = std::fs::read_to_string(d.join("dev/work-budget.json")).unwrap();
+    let text = std::fs::read_to_string(d.join("docs/settings/work-budget.json")).unwrap();
     assert!(
         text.starts_with("{\n \"program\": {\n  \"ops_at_40\": 1000,\n  \"exponent\": 2.0\n },\n")
             && text.ends_with("}\n"),
@@ -342,7 +344,7 @@ fn each_verb_reports_as_the_python_did() {
     {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(
-            d.join("dev/work-budget.json"),
+            d.join("docs/settings/work-budget.json"),
             std::fs::Permissions::from_mode(0o444),
         )
         .unwrap();
@@ -354,7 +356,7 @@ fn each_verb_reports_as_the_python_did() {
                     .contains("work-budget.json: Permission denied"),
         );
     }
-    std::fs::remove_file(d.join("dev/work-budget.json")).unwrap();
+    std::fs::remove_file(d.join("docs/settings/work-budget.json")).unwrap();
     assert_eq!(run(&d, &["program", "1", "1", "--words", "w"]).code, 1);
 }
 
@@ -388,7 +390,7 @@ fn a_non_finite_figure_is_taken_and_written_as_python_wrote_it() {
         ],
     );
     assert_eq!(changed.stdout, "budget-change: `web` changed to inf per thing, logged in docs/records/work-budget-changes.jsonl with the GM's words\n");
-    let text = std::fs::read_to_string(d.join("dev/work-budget.json")).unwrap();
+    let text = std::fs::read_to_string(d.join("docs/settings/work-budget.json")).unwrap();
     assert!(text.contains("\"per_thing\": Infinity,\n   \"exponent\": NaN,"),);
     let log = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
     assert!(log.trim_end().ends_with(
@@ -419,7 +421,7 @@ fn a_non_finite_figure_is_taken_and_written_as_python_wrote_it() {
         ],
     );
     assert_eq!(set.stdout, "budget-set: `seat` budgeted at inf per thing, exponent 0.1\nbudget-set: the program at 40 households: inf operations, inf a household against the design's few thousand (4,000 at most, request.md)\n");
-    let text = std::fs::read_to_string(d.join("dev/work-budget.json")).unwrap();
+    let text = std::fs::read_to_string(d.join("docs/settings/work-budget.json")).unwrap();
     assert!(text.contains("\"program\": {\n  \"ops_at_40\": 1,\n  \"exponent\": Infinity\n }"),);
     let lowered = run(
         &d,

@@ -70,7 +70,7 @@ const ROLE_NAMES: [(&str, &[&str]); 25] = [
     ("tax archive", &["kura"]),
     // GUESS: a sealed kura, as the tax archive
     ("storehouse", &["kura"]),
-    // the granary has TWO attested forms (docs/building-programs.md; Ochiba notes R18): the raised slatted granary, and the earthen
+    // the granary has TWO attested forms (docs/guidance/maps/building-programs.md; Ochiba notes R18): the raised slatted granary, and the earthen
     // kura - a knob, so both fills are its role
     ("granary", &[GRANARY_SLATS, "kura"]),
     ("cell", &["cell"]),

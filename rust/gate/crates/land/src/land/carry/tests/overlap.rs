@@ -34,8 +34,8 @@ fn each_class_is_named() {
     for (path, want) in [
         ("specs/468-x/tasks.md", "spec"),
         ("specs/468-x/noted.jsonl", "spec"),
-        ("docs/make-targets.html", "generated"),
-        ("dev/claims-index.json", "generated"),
+        ("docs/generated/make-targets.html", "generated"),
+        ("docs/generated/claims-index.json", "generated"),
         ("docs/records/review-ledger.md", "record-log"),
         ("research/not-kept.jsonl", "record-log"),
         ("Makefile", "registry"),
@@ -50,7 +50,7 @@ fn each_class_is_named() {
         ("docs/process/reviewer-notes.md", "other"),
         ("docs/process/coverage.jsonl", "record-log"),
         ("docs/process/X/log.jsonl", "record-log"),
-        ("docs/guards/CLAUDE.md", "registry"),
+        ("docs/guidance/process/guards/CLAUDE.md", "registry"),
         ("rust/guard/guide/03-guards.md", "registry"),
         ("rust/gate/CLAUDE.md", "registry"),
         ("rust/gate/crates/land/Cargo.toml", "registry"),
@@ -58,7 +58,7 @@ fn each_class_is_named() {
         ("rust/gate/crates/land/src/land.rs", "code"),
         ("scripts/sync-with-main.sh", "code"),
         ("tests/hooks/x.txt", "code"),
-        ("docs/usage.md", "other"),
+        ("docs/guidance/maps/usage.md", "other"),
         ("pool/hamlet/notes.md", "other"),
     ] {
         assert_eq!(class(path), want, "{path}");

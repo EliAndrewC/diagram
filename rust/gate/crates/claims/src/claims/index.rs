@@ -1,6 +1,6 @@
 //! The claims INDEX and what a tree owes it (`scripts/record/claims.py`'s rows and fingerprints and `claims_owed.py`, ported by feature
-//! 449 T82): each claim of each unit in scope, its code and research fingerprints, the committed index (`dev/claims-index.json`), the page
-//! snapshots (`dev/claims-pages.json`), and which claims a change owes a check, and why.
+//! 449 T82): each claim of each unit in scope, its code and research fingerprints, the committed index (`docs/generated/claims-index.json`), the page
+//! snapshots (`docs/generated/claims-pages.json`), and which claims a change owes a check, and why.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
@@ -20,9 +20,9 @@ use super::units::{lstripped, Unit};
 use crate::record::repo::{fail, Fail};
 use crate::record::units::{digest, re};
 
-pub const INDEX: &str = "dev/claims-index.json";
-pub const DEFERRED: &str = "dev/claims-deferred.json";
-pub const STORE: &str = "dev/claims-pages.json";
+pub const INDEX: &str = "docs/generated/claims-index.json";
+pub const DEFERRED: &str = "docs/settings/claims-deferred.json";
+pub const STORE: &str = "docs/generated/claims-pages.json";
 pub const QUESTIONS: &str = "research/questions";
 pub const SECTION_TRIAGE: &str = "section triage";
 pub const CODE_TRIAGE: &str = "code triage";

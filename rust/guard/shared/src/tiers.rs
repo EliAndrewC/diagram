@@ -1,5 +1,5 @@
 //! THE KNOBS OF THE THREE BRANCHES, ONE RECORD READ IN ONE PLACE (feature 461 T130, plan D19; FR-012, US7: "each of the knobs is
-//! one recorded setting with its reason, changed in one place"). Each knob is an axis of `dev/switches.json` - `{"state", "why",
+//! one recorded setting with its reason, changed in one place"). Each knob is an axis of `docs/settings/switches.json` - `{"state", "why",
 //! "who", "utc"}`, as the research switch's is - set by `make tiers SET=<knob>=<value> REASON="<why>"` and read HERE, from the
 //! CLONE'S file: the main worktree's, the parent of the git common directory every tree of the clone shares. Never a tree's own
 //! checkout (a builder's tree stands at an older commit than the coordinator's) and never the environment (a variable on one
@@ -267,7 +267,7 @@ pub fn knob(name: &str) -> Result<&'static Knob, String> {
     }
 }
 
-/// The tree whose `dev/switches.json` is the record every tree of the repository whose git common directory is `common` reads: the
+/// The tree whose `docs/settings/switches.json` is the record every tree of the repository whose git common directory is `common` reads: the
 /// layout resolver's switch home (463 T003, D2) - the common directory's parent today (the clone), the coordinator's tree once the
 /// registry names it, never the main checkout `/diagram` (FR-006).
 #[must_use]
@@ -577,7 +577,9 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
     );
     let path = clone.join(FILE);
     let body = format!("{:#}\n", Value::Object(all));
-    match std::fs::create_dir_all(clone.join("dev")).and_then(|()| std::fs::write(&path, body)) {
+    match std::fs::create_dir_all(clone.join("docs/settings"))
+        .and_then(|()| std::fs::write(&path, body))
+    {
         Ok(()) => Ok(Change {
             knob: knob.name,
             from,
@@ -616,7 +618,7 @@ fn described(clone: &Path, all: &Map<String, Value>, k: &Knob) -> String {
 pub fn describe(clone: &Path) -> String {
     let all = record(clone).unwrap_or_default();
     let mut out = vec![
-        "tiers (the coordinator's tree's dev/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
+        "tiers (the coordinator's tree's docs/settings/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
             .to_owned(),
     ];
     out.extend(KNOBS.iter().map(|k| described(clone, &all, k)));

@@ -1,5 +1,5 @@
 //! The sheet's rolls (feature 449 T152): each attested choice a knob rolled from the map's seed, never chosen - the docs' own formula,
-//! `random.Random(zlib.crc32(b"<map>:<knob>"))` (docs/buildings.md, the residence veranda and the second kami; the county example's
+//! `random.Random(zlib.crc32(b"<map>:<knob>"))` (docs/guidance/maps/buildings.md, the residence veranda and the second kami; the county example's
 //! notes record four knobs rolled so). Python's generator reproduced: zlib's CRC-32 and MT19937 seeded by `init_by_array` from the
 //! integer's one 32-bit word, `choice` by `_randbelow_with_getrandbits` and `random()` by two draws - the same public algorithms
 //! `rust/phases/src/pyrand.rs` reproduces for the hamlet knobs, written again here because that module is private to its crate and its

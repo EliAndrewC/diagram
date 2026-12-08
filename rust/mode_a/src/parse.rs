@@ -7,7 +7,7 @@
 //! exception the Python raised, in the order it raised them (FR-002 binds a check's verdict exactly, `engine-plan.md`).
 //!
 //! THE PYTHON IS DELETED: `parse.py` went with the Python audit, its lockstep retired with it (feature 449 T212; `specs/449-rust-codebase/engine-plan.md`: lockstep tests retire with their Python): this module's own tests pin its behavior, and the pool sweep (`crate::pool_sweep`) puts every pool sheet and red fixture through it. Its claims were carried here by
-//! `dev/claims-ports.json` (`ask:449-phase4-slices` Q10).
+//! `docs/settings/claims-ports.json` (`ask:449-phase4-slices` Q10).
 //!
 //! Research:
 //!     the sheet's parse - NONE: a sheet's drawing read into rects and labels by its palette, deciding nothing about a building

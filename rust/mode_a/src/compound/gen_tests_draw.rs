@@ -116,7 +116,7 @@ fn a_stables_grooms_room_opens_onto_its_passage() {
 }
 
 /// An open-sided workshop is drawn as the hand sheet draws it: a hatched roof over open sides on six posts, with no door and not the
-/// shrine's solid mark (449 T359: the round trip's cinnabar workshop was the shrine's exact fill with a door, where its legend, docs/buildings.md's
+/// shrine's solid mark (449 T359: the round trip's cinnabar workshop was the shrine's exact fill with a door, where its legend, docs/guidance/maps/buildings.md's
 /// colonnade-hatch and ochiba-magistracy.svg draw an open shed on six posts).
 #[test]
 fn an_open_shed_is_a_hatched_roof_on_six_posts_with_no_door() {

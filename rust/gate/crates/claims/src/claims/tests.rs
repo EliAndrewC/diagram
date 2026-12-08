@@ -70,7 +70,7 @@ pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_shared::tempdir::Tem
     );
     put(&root, "rust/gate/src/lib.rs", "pub fn g() {}\n");
     put(&root, "rust/phases/target/x.rs", "pub fn t() {}\n");
-    put(&root, "docs/buildings.md", BUILDINGS);
+    put(&root, "docs/guidance/maps/buildings.md", BUILDINGS);
     put(&root, "research/questions/0001-gap.html", PAGE);
     put(
         &root,
@@ -160,11 +160,11 @@ fn the_command_line_is_read_as_argparse_reads_it() {
 #[test]
 fn a_failure_is_the_traceback_with_its_exit() {
     let root = fixture("claims-fail");
-    put(&root, "dev/claims-index.json", "[not json");
+    put(&root, "docs/generated/claims-index.json", "[not json");
     let got = claims(&root, &["owed"]);
     assert_eq!(got.code, 1);
     assert!(got.stderr.starts_with("Traceback (most recent call last):"),);
-    put(&root, "dev/claims-index.json", "[1]");
+    put(&root, "docs/generated/claims-index.json", "[1]");
     assert!(claims(&root, &["owed"]).stderr.contains("not an object"));
     let got = super::tunables_cli(&["--root".to_owned(), root.to_string_lossy().into_owned()]);
     assert_eq!(got.code, 0);
@@ -180,7 +180,7 @@ fn the_arbiter_reads_the_rows_and_the_index() {
     let root = fixture("claims-rows");
     put(
         &root,
-        "dev/claims-index.json",
+        "docs/generated/claims-index.json",
         "{\"rust/phases/src/lib.rs::Thing.m#method guess\": {\"verdict\": \"IN-STEP\"}}\n",
     );
     let (rows, index) = super::rows_and_index(&root).unwrap();
@@ -196,7 +196,7 @@ fn the_arbiter_reads_the_rows_and_the_index() {
         .as_str()
         .unwrap()
         .starts_with("gap - "));
-    put(&root, "dev/claims-index.json", "{");
+    put(&root, "docs/generated/claims-index.json", "{");
     assert!(super::rows_and_index(&root).is_err());
     assert_eq!(
         super::stdin_git(&root, &["hash-object", "--stdin"], "x\n").map(|s| s.len()),
@@ -249,15 +249,15 @@ fn the_land_asks_in_process() {
 /// subject comes after the recording starts no bundle, no record and no Python for it - those two commands were most of two tests'
 /// time against FR-008's tenth of a second (feature 449 T167). [`the_recorded_state_is_what_record_all_writes`] holds them to a run.
 pub const RECORDED: &str = r#"{
-"docs/buildings.md::Walls#wall height": {"body": "ba7196821a227394", "claim": "wall height - gap: 12 ft", "code": "0fe5636fcc226192", "core": "5a446aed967da80f", "note": "fine", "pages": {"0001-gap.html": "d8de3199da52b188"}, "research": "b5b0435f6efbae7e", "rests": ["0001-gap.html:920c9aa4904322d0"], "section": "5a446aed967da80f", "verdict": "IN-STEP"},
-"docs/buildings.md::Walls#walls": {"body": "ba7196821a227394", "claim": "walls - CONVENTION", "code": "2e2e47bc6b29892d", "core": "5a446aed967da80f", "note": "fine", "pages": {}, "research": "", "section": "5a446aed967da80f", "verdict": "IN-STEP"},
+"docs/guidance/maps/buildings.md::Walls#wall height": {"body": "ba7196821a227394", "claim": "wall height - gap: 12 ft", "code": "0fe5636fcc226192", "core": "5a446aed967da80f", "note": "fine", "pages": {"0001-gap.html": "d8de3199da52b188"}, "research": "b5b0435f6efbae7e", "rests": ["0001-gap.html:920c9aa4904322d0"], "section": "5a446aed967da80f", "verdict": "IN-STEP"},
+"docs/guidance/maps/buildings.md::Walls#walls": {"body": "ba7196821a227394", "claim": "walls - CONVENTION", "code": "2e2e47bc6b29892d", "core": "5a446aed967da80f", "note": "fine", "pages": {}, "research": "", "section": "5a446aed967da80f", "verdict": "IN-STEP"},
 "rust/phases/src/lib.rs::GAP#gap": {"body": "2441d6182c5ac3fb", "claim": "gap - gap: kept 12 ft", "code": "c012c9b9e4cb01c3", "core": "2397112476f581b8", "note": "fine", "pages": {"0001-gap.html": "d8de3199da52b188"}, "research": "b5b0435f6efbae7e", "rests": ["0001-gap.html:920c9aa4904322d0"], "verdict": "IN-STEP"},
 "rust/phases/src/lib.rs::Thing.m#method guess": {"body": "349fea7f929680fe", "claim": "method guess - GUESS: wider than the page, 40 ft", "code": "4b53c14ed8720f5e", "core": "08b04300c56f01ee", "note": "fine", "pages": {}, "research": "", "verdict": "IN-STEP"},
 "rust/phases/src/lib.rs::helper#plumbing": {"body": "c652902763db3643", "claim": "plumbing - NONE", "code": "0e22ead8f7212067", "core": "88d9634f1ba5eae9", "note": "fine", "pages": {}, "research": "", "verdict": "IN-STEP"},
 "rust/phases/src/lib.rs::reach#reach": {"body": "d55170eb8b81e067", "claim": "reach - gap: within GAP", "code": "0b7dd99fe7ba3f86", "core": "6a39a13cbbb5eb5a", "note": "fine", "pages": {"0001-gap.html": "d8de3199da52b188"}, "reads": "cda22d6495590d0e", "research": "b5b0435f6efbae7e", "rests": ["0001-gap.html:920c9aa4904322d0"], "verdict": "IN-STEP"}
 }"#;
 
-/// The page and section snapshots [`record_all`] keeps for [`RECORDED`] (`dev/claims-pages.json`).
+/// The page and section snapshots [`record_all`] keeps for [`RECORDED`] (`docs/generated/claims-pages.json`).
 pub const RECORDED_PAGES: &str = r#"{"5a446aed967da80f": ["7d5a07ee41496c5d", "25080c5fca325e96", "9769715ae09a3066"], "d8de3199da52b188": ["920c9aa4904322d0", "3c34bf75e966571a"]}"#;
 
 /// The kept blob [`record_all`] writes into the common git directory: the fixture's question page, committed with it.
@@ -289,12 +289,12 @@ pub fn write_recorded(root: &Path, units: &str, pages: &str) {
         .extend(serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(pages).unwrap());
     put(
         root,
-        "dev/claims-index.json",
+        "docs/generated/claims-index.json",
         &serde_json::Value::Object(index).to_string(),
     );
     put(
         root,
-        "dev/claims-pages.json",
+        "docs/generated/claims-pages.json",
         &serde_json::Value::Object(store).to_string(),
     );
     put(root, ".git/claims-page-blobs.json", RECORDED_BLOBS);
@@ -308,8 +308,8 @@ pub fn write_recorded(root: &Path, units: &str, pages: &str) {
 /// The four files [`write_recorded`] writes: three as parsed values, the section words as written.
 fn recorded_files(root: &Path) -> Vec<serde_json::Value> {
     let mut files: Vec<serde_json::Value> = [
-        "dev/claims-index.json",
-        "dev/claims-pages.json",
+        "docs/generated/claims-index.json",
+        "docs/generated/claims-pages.json",
         ".git/claims-page-blobs.json",
     ]
     .iter()

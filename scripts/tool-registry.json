@@ -27,11 +27,11 @@
     },
     "check-md-size": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/md_size.rs (484 T02) - a refusing check of the 20,000-byte bar on each .md a change touches, against dev/md-size-baseline.jsonl, with --report listing every tracked .md over the bar; run by hand until 484 T08 arms it; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/md_size.rs (484 T02) - a refusing check of the 20,000-byte bar on each .md a change touches, against docs/settings/md-size-baseline.jsonl, with --report listing every tracked .md over the bar; run by hand until 484 T08 arms it; each run recorded passed or refused"
     },
     "check-measurement-doc": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/measurement_doc.rs (479 T33) - a refusing check that docs/measurement.md names every measurement make target and module, and every other Makefile target is in docs/records/measurement-ruled-out.jsonl with its reason (make quick, the push); each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/measurement_doc.rs (479 T33) - a refusing check that docs/guidance/process/measurement.md names every measurement make target and module, and every other Makefile target is in docs/records/measurement-ruled-out.jsonl with its reason (make quick, the push); each run recorded passed or refused"
     },
     "check-file-scale": {
       "kind": "check",
@@ -91,7 +91,7 @@
     },
     "land-tooling-docs": {
       "kind": "step",
-      "what": "make land-tooling - docs/make-targets.html landed beside a changed Makefile"
+      "what": "make land-tooling - docs/generated/make-targets.html landed beside a changed Makefile"
     },
     "land-tooling-merge": {
       "kind": "step",

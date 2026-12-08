@@ -37,7 +37,7 @@ fn missing_and_malformed_read_open() {
 fn read_from_a_tree() {
     let dir = crate::tempdir::TempDir::new("switches");
     assert_eq!(research(dir.path()).state, "open");
-    std::fs::create_dir_all(dir.path().join("dev")).unwrap();
+    std::fs::create_dir_all(dir.path().join("docs/settings")).unwrap();
     std::fs::write(dir.path().join(FILE), "not json").unwrap();
     assert!(research(dir.path()).why.contains("MALFORMED"));
     std::fs::write(

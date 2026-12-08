@@ -12,7 +12,7 @@ const NOW: &str = "2026-11-28T20:00:00Z";
 
 /// Neither the coordinator's tree nor the main checkout holds a record, and the lane's log has no line.
 fn unwritten(checkout: &std::path::Path, coordinator: &std::path::Path) -> bool {
-    let record = "dev/switches.json";
+    let record = "docs/settings/switches.json";
     let none = !coordinator.join(record).exists() && !checkout.join(record).exists();
     none && log::read(&checkout.join(".git")).is_empty()
 }
@@ -37,7 +37,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     );
     assert_eq!((set.code, set.stderr.as_str()), (0, ""));
     assert!(set.stdout.starts_with(
-        "tiers: hand-in-base origin -> clone\ntiers (the coordinator's tree's dev/switches.json;"
+        "tiers: hand-in-base origin -> clone\ntiers (the coordinator's tree's docs/settings/switches.json;"
     ));
     assert!(set.stdout.contains("  hand-in-base       clone                  since 2026-11-28T20:00:00Z by Tester: phase 1 again\n"), "{}", set.stdout);
     assert_eq!(
@@ -80,8 +80,8 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     // a knob line is no batch's and no hand-in's: the lane reads as it did
     assert!(log::batches(&log::read(&common)).is_empty());
     // the record is the coordinator's tree's, never the main checkout's
-    assert!(coordinator.join("dev/switches.json").is_file());
-    assert!(!dir.path().join("dev/switches.json").exists());
+    assert!(coordinator.join("docs/settings/switches.json").is_file());
+    assert!(!dir.path().join("docs/settings/switches.json").exists());
     let shown = super::show(&common).stdout;
     assert!(shown.contains("  hand-in-base       staged "), "{shown}");
 }
@@ -183,7 +183,7 @@ fn the_lane_s_command_line_as_the_make_recipe_runs_it() {
 
 /// `make builders-set N= REASON=` end to end in a scratch repository (461 T161): the Makefile's own recipe, run in the coordinator's
 /// tree, the gate binary stood in for by this test binary ([`the_lane_s_command_line_as_the_make_recipe_runs_it`]), sets the knob
-/// `builders`, commits that tree's `dev/switches.json` and writes the lane's `knob` line; every tree of the repository reads the
+/// `builders`, commits that tree's `docs/settings/switches.json` and writes the lane's `knob` line; every tree of the repository reads the
 /// count; N missing is refused naming the command, nothing written.
 #[test]
 fn make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line() {
@@ -243,10 +243,10 @@ fn make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_
     assert!(said.contains(want), "{said}");
     assert_eq!(
         git(&coordinator, &["log", "-1", "--format=%s", "--name-only"]),
-        "chore: tiers builders=5 - five at once\n\ndev/switches.json"
+        "chore: tiers builders=5 - five at once\n\ndocs/settings/switches.json"
     );
     assert_eq!(git(&coordinator, &["status", "--porcelain"]), "");
-    assert!(!root.join("dev/switches.json").exists());
+    assert!(!root.join("docs/settings/switches.json").exists());
     let line = log::read(&common).pop().unwrap();
     assert_eq!(
         (

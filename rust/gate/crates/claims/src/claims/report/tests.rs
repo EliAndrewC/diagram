@@ -300,7 +300,7 @@ fn each_way_a_finding_is_read_against_the_base() {
 fn a_finding_on_unchanged_rust_code_is_pre_existing() {
     let root = fixture("claims-report-rust-base");
     // no `.py` file, so no runner starts (FR-008's tenth of a second)
-    put(&root, "dev/claims-index.json", "{}");
+    put(&root, "docs/generated/claims-index.json", "{}");
     commit(&root, "no rows");
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let cur = crate::claims::index::current(&root, &root.join("research/questions")).unwrap();

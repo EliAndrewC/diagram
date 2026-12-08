@@ -4,13 +4,13 @@ Append-only: one dated entry a change.
 
 ## 2026-12-07
 
-Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "a feature in progress lands only its" (line 51) moved verbatim from `docs/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `CONVENTION`; cited by `scripts/sync-with-main.sh`.
+Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "a feature in progress lands only its" (line 51) moved verbatim from `docs/guidance/process/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `CONVENTION`; cited by `scripts/sync-with-main.sh`.
 
-Extended by feature 481 T10 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept. Moved verbatim from `docs/guards/05-guard-table.md` at cdf0f71b88, its relative links rewritten for this directory: the row opening "the box that lands open RETIRED (feature 405 T32, D4; the " (line 9), and a paragraph of its decision. Cited by `rust/guard/shared/src/speckit.rs`, added to its enforcement list.
+Extended by feature 481 T10 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept. Moved verbatim from `docs/guidance/process/guards/05-guard-table.md` at cdf0f71b88, its relative links rewritten for this directory: the row opening "the box that lands open RETIRED (feature 405 T32, D4; the " (line 9), and a paragraph of its decision. Cited by `rust/guard/shared/src/speckit.rs`, added to its enforcement list.
 
 ## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 18 of `docs/guards/12-old-claude-md.md`. How each came here (part-line: why): 12-18: sorted: sync-with-main.sh cites four; the row covers its open-task refusal and its unrelated-history refusal, not UNLANDED_WORK_BACKED_UP or SYNC_IN_LOCK_BOUNDED; each other check it lists is its own script's and cited there.
+Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 18 of `docs/guidance/process/guards/12-old-claude-md.md`. How each came here (part-line: why): 12-18: sorted: sync-with-main.sh cites four; the row covers its open-task refusal and its unrelated-history refusal, not UNLANDED_WORK_BACKED_UP or SYNC_IN_LOCK_BOUNDED; each other check it lists is its own script's and cited there.
 
 | guard | what it does | escape |
 |---|---|---|

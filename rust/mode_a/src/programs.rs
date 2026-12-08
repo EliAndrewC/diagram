@@ -1,5 +1,5 @@
 //! `make building-programs` (feature 449 T168; `l7r/diagram/tools/building_programs.py` ported and deleted): the required-items table
-//! of every declared Mode A type, rendered into `docs/building-programs.md` between markers (feature 254, plan D11).
+//! of every declared Mode A type, rendered into `docs/guidance/maps/building-programs.md` between markers (feature 254, plan D11).
 //!
 //! WHY. The GM's rule for the second type was that a type is declared ONCE and the docs render from it. The checks read
 //! `buildings/types.json`; the reviewers read the programs page. Written separately the two drift - the tub check's fill list and its
@@ -11,7 +11,7 @@
 //! byte (FR-002: a docs generator's output is bound exactly).
 //!
 //! Research:
-//!     the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/building-programs.md`
+//!     the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/guidance/maps/building-programs.md`
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -28,7 +28,7 @@ use crate::py::{os_error, uncaught};
 use crate::types::{classification, load_types, Band, BuildingType, Kinds};
 
 /// The programs page, from the tree's root (the Python's `PROGRAMS`).
-pub const PROGRAMS: &str = "docs/building-programs.md";
+pub const PROGRAMS: &str = "docs/guidance/maps/building-programs.md";
 
 /// One band as the table writes it: `presence`, or its w-by-h and its area, `:g` each.
 #[must_use]

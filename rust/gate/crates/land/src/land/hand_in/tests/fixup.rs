@@ -309,7 +309,7 @@ fn a_fix_up_s_first_pass_says_each_delta_wide_refusal_and_a_pass_that_cannot_be_
     fx.answer(&push, "err", "file-scale: a file past the bar\n");
     let said = pass(&fx.land, &asked);
     let both = [
-        "dev/coverage-exempt.json names 1 stale entry (a.py) - make coverage-exempt PRUNE=1"
+        "docs/settings/coverage-exempt.json names 1 stale entry (a.py) - make coverage-exempt PRUNE=1"
             .to_owned(),
         "push-checks: file-scale: a file past the bar".to_owned(),
     ];

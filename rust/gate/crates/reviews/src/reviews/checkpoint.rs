@@ -1,7 +1,7 @@
 //! The feature's hourly checkpoint: the step-back and every owed review, together (feature 383, plan D10-D13; ported from
 //! `scripts/reviews/checkpoint.py`, feature 449 T89). An hour of the feature's time after its start or its last checkpoint, a
 //! step-back review of the hour (the round arbiter on an `hour:<feature>@<n>` trigger) and every review unit then owed come due at
-//! once, and `make tick` is held until they are answered; `dev/step-back.json` set `off` suspends it (feature 405 T43). The clock is
+//! once, and `make tick` is held until they are answered; `docs/settings/step-back.json` set `off` suspends it (feature 405 T43). The clock is
 //! the glyph clock's file, under the feature: `checkpoint_at`, `checkpoints`, `checkpoint_open_at`, `checkpoint_trigger`,
 //! `checkpoint_units`, `units_since`.
 //!
@@ -24,7 +24,7 @@ use crate::record::bundle::py_repr;
 use crate::Reply;
 
 /// The switch: absent, or any state but "off", means the step-back runs.
-const SWITCH: &str = "dev/step-back.json";
+const SWITCH: &str = "docs/settings/step-back.json";
 /// A gap in the feature's own event log longer than this, with no Stop before it, is time the feature was not worked.
 const IDLE_S: f64 = 20.0 * 60.0;
 /// Dispatches this close after an admitted one are the same assistant message.
@@ -83,7 +83,7 @@ fn throw(root: &Path, state: &str, why: &str, at: f64) -> Result<Map<String, Val
         "utc".to_owned(),
         json!(format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")),
     );
-    let _ = std::fs::create_dir_all(root.join("dev"));
+    let _ = std::fs::create_dir_all(root.join("docs/settings"));
     let _ = write_json(&root.join(SWITCH), &Value::Object(sw.clone()));
     Ok(sw)
 }

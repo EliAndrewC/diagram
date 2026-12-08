@@ -63,7 +63,7 @@ impl World {
         );
         // review-tier `builder`, where a section and its review are owed (464 T117: past it a builder owes neither)
         put(
-            &tree.join("dev/switches.json"),
+            &tree.join("docs/settings/switches.json"),
             "{\"review-tier\": {\"state\": \"builder\"}}\n",
         );
         let session = dir.path().join("p/sess.jsonl");
@@ -152,17 +152,17 @@ fn past_the_builder_review_tier_no_section_is_owed() {
         "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
         "{\"review-tier\": {\"state\": \"staged-to-develop\"}}\n",
     ] {
-        put(&w.tree.join("dev/switches.json"), record);
+        put(&w.tree.join("docs/settings/switches.json"), record);
         assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
     }
-    std::fs::remove_file(w.tree.join("dev/switches.json")).unwrap();
+    std::fs::remove_file(w.tree.join("docs/settings/switches.json")).unwrap();
     assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
     // the one ask is this line's own: no case above asked the gate
     assert_eq!(
         (never(Path::new("/"), &[]), asks.get()),
         ((0, String::new()), 1)
     );
-    put(&w.tree.join("dev/switches.json"), "not json\n");
+    put(&w.tree.join("docs/settings/switches.json"), "not json\n");
     assert!(matches!(
         w.judged(&w.input("done"), 1, NOT_DECIDED),
         Said::Held(..)

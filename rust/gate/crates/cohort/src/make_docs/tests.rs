@@ -125,7 +125,7 @@ fn what_stops_the_page_before_it_is_made() {
     std::fs::write(root.join("docs"), "a file\n").unwrap();
     assert!(write(&root).stderr.contains("Traceback"));
     std::fs::remove_file(root.join("docs")).unwrap();
-    std::fs::create_dir(root.join("docs")).unwrap();
+    std::fs::create_dir_all(root.join("docs/generated")).unwrap();
     std::fs::write(root.join(OUT), [0xff]).unwrap();
     assert!(check(&root).stderr.contains("Traceback"));
     // a Makefile that cannot be read

@@ -1,0 +1,548 @@
+{"kind":"checklist","file":".specify/templates/checklist-template.md"}
+{"kind":"checklist","file":".specify/templates/phase-checklist.md"}
+{"kind":"checklist","file":"docs/guidance/process/approach-checklist.md"}
+{"kind":"checklist","file":"docs/guidance/process/performance-checklist.md"}
+{"file":"Makefile","name":"COHORT_FRESH","kind":"knob","init":"4"}
+{"file":"Makefile","name":"L7R_GUARD_COLD_SECS","kind":"default","init":"600"}
+{"file":"Makefile","name":"QUICK_BUDGET","kind":"knob","init":"60"}
+{"file":"rust/gate/crates/arbiter/src/arbiter/bundle/sections.rs","name":"BETWEEN_DIFF_LINES","kind":"rust","init":"1500"}
+{"file":"rust/gate/crates/archive/src/backfill.rs","name":"PUSH_EVERY","kind":"rust","init":"200 * (1 << 20)"}
+{"file":"rust/gate/crates/archive/src/backfill.rs","name":"RECYCLE_EVERY","kind":"rust","init":"25"}
+{"file":"rust/gate/crates/archive/src/backfill.rs","name":"RECYCLE_EVERY","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/archive/src/capture.rs","name":"PART","kind":"rust","init":"95 * (1 << 20)"}
+{"file":"rust/gate/crates/archive/src/client.rs","name":"HOST_GAP","kind":"rust","init":"Duration::from_secs(1)"}
+{"file":"rust/gate/crates/archive/src/client.rs","name":"RETRY_WAIT","kind":"rust","init":"Duration::from_secs(30)"}
+{"file":"rust/gate/crates/archive/src/fetch.rs","name":"REFUSING","kind":"rust","init":"[401, 403, 406, 429, 451]"}
+{"file":"rust/gate/crates/archive/src/manifest.rs","name":"CACHE_ANY_AGE_DAYS","kind":"rust","init":"365.0 * 100.0"}
+{"file":"rust/gate/crates/archive/src/manifest.rs","name":"LOCK_WAIT","kind":"rust","init":"600.0"}
+{"file":"rust/gate/crates/archive/src/ops.rs","name":"GITHUB_FILE_LIMIT","kind":"rust","init":"100 * 1024 * 1024"}
+{"file":"rust/gate/crates/archive/src/ops.rs","name":"decimal.ZEROS","kind":"rust","init":"&[ 0x30, 0x660, 0x6F0, 0x7C0, 0x966, 0x9E6, 0xA66, 0xAE6, 0xB66, 0xBE6, 0xC66, 0xCE6, 0xD66, 0xDE6, 0xE50, 0xED0, 0xF20, 0x1040, 0x1090, 0x17E0, 0x1810, 0x1946, 0x19D0, 0x1A80, 0x1A90, 0x1B50, 0x1BB0, 0x1C40, 0x1C50, 0xA620, 0xA8D0, 0xA900, 0xA9D0, 0xA9F0, 0xAA50, 0xABF0, 0xFF10, 0x104A0, 0x10D30, 0x10D40, 0x11066, 0x110F0, 0x11136, 0x111D0, 0x112F0, 0x11450, 0x114D0, 0x11650, 0x116C0, 0x116D0, 0x116DA, 0x11730, 0x118E0, 0x11950, 0x11BF0, 0x11C50, 0x11D50, 0x11DA0, 0x11F50, 0x16130, 0x16A60, 0x16AC0, 0x16B50, 0x16D70, 0x1CCF0, 0x1D7CE, 0x1D7D8, 0x1D7E2, 0x1D7EC, 0x1D7F6, 0x1E140, 0x1E2F0, 0x1E4F0, 0x1E5F1, 0x1E950, 0x1FBF0, ]"}
+{"file":"rust/gate/crates/bundle/src/record/bundle/check.rs","name":"NOTES_BUDGET","kind":"rust","init":"12_000"}
+{"file":"rust/gate/crates/bundle/src/record/bundle/depiction.rs","name":"CROP_TIMEOUT","kind":"rust","init":"Duration::from_secs(180)"}
+{"file":"rust/gate/crates/bundle/src/record/bundle/depiction.rs","name":"CROP_TIMEOUT","kind":"rust","init":"Duration::from_secs(30)"}
+{"file":"rust/gate/crates/bundle/src/record/bundle/depiction.rs","name":"CROP_POLL","kind":"rust","init":"Duration::from_millis(50)"}
+{"file":"rust/gate/crates/bundle/src/record/bundle/depiction.rs","name":"CROP_POLL","kind":"rust","init":"Duration::from_millis(1)"}
+{"file":"rust/gate/crates/bundle/src/record/bundle/modal.rs","name":"TOP","kind":"rust","init":"10"}
+{"file":"rust/gate/crates/checks/src/checks/file_scale.rs","name":"MAX_LINES","kind":"rust","init":"1000"}
+{"file":"rust/gate/crates/checks/src/checks/file_scale.rs","name":"MIN_REASON","kind":"rust","init":"40"}
+{"file":"rust/gate/crates/checks/src/checks/file_scale.rs","name":"HEADER_LINES","kind":"rust","init":"40"}
+{"file":"rust/gate/crates/checks/src/checks/file_scale.rs","name":"MAX_DIR_FILES","kind":"rust","init":"5000"}
+{"file":"rust/gate/crates/checks/src/checks/question_size.rs","name":"CAP","kind":"rust","init":"20_000"}
+{"file":"rust/gate/crates/checks/src/checks/run_plausible.rs","name":"ABSOLUTE_MIN","kind":"rust","init":"5"}
+{"file":"rust/gate/crates/claims/src/claims/commands.rs","name":"TRIAGE_SKIP_MAX","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/claims/src/claims/context.rs","name":"CALLEES_MAX","kind":"rust","init":"6"}
+{"file":"rust/gate/crates/claims/src/claims/context.rs","name":"CHASE_CHARS","kind":"rust","init":"30_000"}
+{"file":"rust/gate/crates/claims/src/claims/context.rs","name":"DEPTH","kind":"rust","init":"2"}
+{"file":"rust/gate/crates/claims/src/claims/flight.rs","name":"MAX_AGE_S","kind":"rust","init":"1200.0"}
+{"file":"rust/gate/crates/claims/src/claims/silent.rs","name":"NEAREST","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/claims/src/claims/tunables.rs","name":"TRIVIAL","kind":"rust","init":"[ 0.0, 1.0, 2.0, 3.0, 4.0, 10.0, 100.0, 90.0, 180.0, 360.0, 255.0, 0.5, ]"}
+{"file":"rust/gate/crates/claims/src/claims/units.rs","name":"TOKENIZED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
+{"file":"rust/gate/crates/claims/src/claims/units.rs","name":"SOURCE_READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
+{"file":"rust/gate/crates/claims/src/claims/units.rs","name":"ITEM_ASKED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
+{"file":"rust/gate/crates/cohort/src/cohort.rs","name":"SEEDS","kind":"rust","init":"48"}
+{"file":"rust/gate/crates/cohort/src/cohort/seeds.rs","name":"PINNED","kind":"rust","init":"901..907"}
+{"file":"rust/gate/crates/cohort/src/cohort/seeds.rs","name":"FRESH_BASE","kind":"rust","init":"10_000"}
+{"file":"rust/gate/crates/cohort/src/push.rs","name":"OWN_LINE","kind":"rust","init":"240"}
+{"file":"rust/gate/crates/cohort/src/push.rs","name":"OWN_FIRST","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/core/src/logs.rs","name":"SERIAL","kind":"rust","init":"AtomicU64::new(0)"}
+{"file":"rust/gate/crates/core/src/record/units.rs","name":"KEPT","kind":"rust","init":"if cfg!(test) { 8 } else { 20_000 }"}
+{"file":"rust/gate/crates/diffrun/src/run.rs","name":"SECOND","kind":"rust","init":"Duration::from_secs(1)"}
+{"file":"rust/gate/crates/diffrun/src/run.rs","name":"SECOND","kind":"rust","init":"Duration::from_millis(50)"}
+{"file":"rust/gate/crates/land/src/land.rs","name":"CLAIMS_WAIT_S","kind":"rust","init":"1200.0"}
+{"file":"rust/gate/crates/land/src/land.rs","name":"CLAIMS_POLL_S","kind":"rust","init":"15.0"}
+{"file":"rust/gate/crates/land/src/land.rs","name":"MERGED","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/land/src/land/backup.rs","name":"STAGE_BACKUP_S","kind":"rust","init":"3600"}
+{"file":"rust/gate/crates/land/src/land/backup.rs","name":"STAGE_BACKUP_COMMITS","kind":"rust","init":"20"}
+{"file":"rust/gate/crates/land/src/land/backup.rs","name":"LOCK_WAIT_S","kind":"rust","init":"1.0"}
+{"file":"rust/gate/crates/land/src/land/hand_in/staged.rs","name":"HAND_IN_TRIES","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/land/src/land/memory.rs","name":"GATE_RESERVE_MB","kind":"rust","init":"3500"}
+{"file":"rust/gate/crates/land/src/land/memory.rs","name":"ROLL_MB","kind":"rust","init":"500"}
+{"file":"rust/gate/crates/land/src/land/memory.rs","name":"GATE_WORKERS","kind":"rust","init":"6"}
+{"file":"rust/gate/crates/land/src/land/memory.rs","name":"MEMWATCH_FRESH_S","kind":"rust","init":"900.0"}
+{"file":"rust/gate/crates/land/src/land/stop.rs","name":"IGNORE","kind":"rust","init":"1"}
+{"file":"rust/gate/crates/land/src/land/stop.rs","name":"STOP_WAIT","kind":"rust","init":"std::time::Duration::from_secs(10)"}
+{"file":"rust/gate/crates/land/src/land/take_main.rs","name":"TAKE_TRIES","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/land/src/land/unfinished.rs","name":"SHOWN","kind":"rust","init":"6"}
+{"file":"rust/gate/crates/land/src/land/writers.rs","name":"SHOWN","kind":"rust","init":"6"}
+{"file":"rust/gate/crates/land/src/land/writers.rs","name":"COMMIT_TRIES","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/land/src/land/writers.rs","name":"COMMIT_POLL_MS","kind":"rust","init":"500"}
+{"file":"rust/gate/crates/land/src/land/writers.rs","name":"HANDOFF_FRESH_S","kind":"rust","init":"24 * 3600"}
+{"file":"rust/gate/crates/lane/src/attribute.rs","name":"ROW_CUT","kind":"rust","init":"120"}
+{"file":"rust/gate/crates/lane/src/attribute.rs","name":"NAMED","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/lane/src/dispatch.rs","name":"SETTLE","kind":"rust","init":"std::time::Duration::from_secs(2)"}
+{"file":"rust/gate/crates/lane/src/dispatch/builder/tier.rs","name":"ENDED_MS","kind":"rust","init":"10_000"}
+{"file":"rust/gate/crates/lane/src/dispatch/reap.rs","name":"REAP_S","kind":"rust","init":"15.0 * 60.0"}
+{"file":"rust/gate/crates/lane/src/dispatch/reap.rs","name":"KILL_S","kind":"rust","init":"60.0"}
+{"file":"rust/gate/crates/lane/src/end/carry.rs","name":"TRIES","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/lane/src/end/carry/stands.rs","name":"NEAR","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/lane/src/halve.rs","name":"LANE_RETRY","kind":"rust","init":"0"}
+{"file":"rust/gate/crates/lane/src/lane/stop.rs","name":"WHY_CHARS","kind":"rust","init":"80"}
+{"file":"rust/gate/crates/lane/src/moot.rs","name":"SURVIVES","kind":"rust","init":"0.75"}
+{"file":"rust/gate/crates/lane/src/moot.rs","name":"NAMED","kind":"rust","init":"5"}
+{"file":"rust/gate/crates/lane/src/review.rs","name":"DIFF_CAP","kind":"rust","init":"40_000"}
+{"file":"rust/gate/crates/lane/src/runner.rs","name":"LANE_IDLE_S","kind":"rust","init":"3600.0"}
+{"file":"rust/gate/crates/lane/src/runner.rs","name":"POLL_S","kind":"rust","init":"5.0"}
+{"file":"rust/gate/crates/lane/src/runner.rs","name":"START_WAIT_S","kind":"rust","init":"5.0"}
+{"file":"rust/gate/crates/lane/src/runner.rs","name":"TAKE_S","kind":"rust","init":"1.0"}
+{"file":"rust/gate/crates/lane/src/runner.rs","name":"STOP_WAIT_S","kind":"rust","init":"10.0"}
+{"file":"rust/gate/crates/lane/src/runner.rs","name":"KILL_WAIT_S","kind":"rust","init":"10.0"}
+{"file":"rust/gate/crates/lane/src/runner/check/revive.rs","name":"GRACE_S","kind":"rust","init":"30.0"}
+{"file":"rust/gate/crates/lane/src/runner/clone_of.rs","name":"WAIT_S","kind":"rust","init":"30.0"}
+{"file":"rust/gate/crates/lane/src/runner/run/bring.rs","name":"GATE_POLL_S","kind":"rust","init":"1"}
+{"file":"rust/gate/crates/lane/src/runner/run/fixup.rs","name":"NAMED","kind":"rust","init":"5"}
+{"file":"rust/gate/crates/lane/src/runner/run/fixup/head.rs","name":"CAP","kind":"rust","init":"8"}
+{"file":"rust/gate/crates/lane/src/runner/run/fixup/stuck.rs","name":"FIXUP_UNBUILT_S","kind":"rust","init":"45.0 * 60.0"}
+{"file":"rust/gate/crates/lane/src/runner/run/gate_lock.rs","name":"GATE_LOCK_POLL_S","kind":"rust","init":"1"}
+{"file":"rust/gate/crates/lane/src/runner/run/gate_lock.rs","name":"GIT_DIR_WAIT_S","kind":"rust","init":"30.0"}
+{"file":"rust/gate/crates/lane/src/runner/run/snapshot.rs","name":"HOLD_WAIT_S","kind":"rust","init":"3600.0"}
+{"file":"rust/gate/crates/lane/src/runner/run/snapshot.rs","name":"HOLD_RECHECK_S","kind":"rust","init":"300.0"}
+{"file":"rust/gate/crates/lane/src/runner/run/stream.rs","name":"EVERY_S","kind":"rust","init":"5.0"}
+{"file":"rust/gate/crates/lane/src/runner/run/stream.rs","name":"WAKE_S","kind":"rust","init":"90.0"}
+{"file":"rust/gate/crates/lane/src/runner/run/stream.rs","name":"MAIN_S","kind":"rust","init":"30.0"}
+{"file":"rust/gate/crates/lane/src/runner/run/stream.rs","name":"TICK","kind":"rust","init":"Duration::from_millis(100)"}
+{"file":"rust/gate/crates/lane/src/runner/settle.rs","name":"SETTLE_S","kind":"rust","init":"2.0"}
+{"file":"rust/gate/crates/lane/src/runner/term.rs","name":"SIGTERM","kind":"rust","init":"15"}
+{"file":"rust/gate/crates/lane/src/runner/term.rs","name":"IGNORE","kind":"rust","init":"1"}
+{"file":"rust/gate/crates/lane/src/segment/kept.rs","name":"FRESH","kind":"rust","init":"Duration::from_secs(10)"}
+{"file":"rust/gate/crates/lane/src/segment/kept.rs","name":"STALE","kind":"rust","init":"Duration::from_secs(120)"}
+{"file":"rust/gate/crates/lane/src/segment/kept.rs","name":"WAIT","kind":"rust","init":"Duration::from_millis(200)"}
+{"file":"rust/gate/crates/lane/src/segment/kept.rs","name":"BLANK_LOG_BOUND","kind":"rust","init":"64 * 1024"}
+{"file":"rust/gate/crates/lane/src/segment/kept.rs","name":"LOCKED","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/lane/src/segment/kept.rs","name":"UNWRITTEN","kind":"rust","init":"4"}
+{"file":"rust/gate/crates/lane/src/segment/tree_hold.rs","name":"ORDINARY_HOLD","kind":"rust","init":"Duration::from_secs(5)"}
+{"file":"rust/gate/crates/lane/src/snapshot/direct.rs","name":"RACE_TRIES","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/lane/src/snapshot/red/stuck.rs","name":"MOST","kind":"rust","init":"8"}
+{"file":"rust/gate/crates/lane/src/wake.rs","name":"WAIT_POLL_S","kind":"rust","init":"5.0"}
+{"file":"rust/gate/crates/lane/src/wake.rs","name":"DEAD_GRACE_S","kind":"rust","init":"30.0"}
+{"file":"rust/gate/crates/lane/src/wake.rs","name":"STALL_S","kind":"rust","init":"45.0 * 60.0"}
+{"file":"rust/gate/crates/lane/src/wake.rs","name":"FIXUP_STALL_S","kind":"rust","init":"3.0 * 60.0 * 60.0"}
+{"file":"rust/gate/crates/lane/src/wake.rs","name":"SETTLE_S","kind":"rust","init":"30.0"}
+{"file":"rust/gate/crates/lane/src/wake/offer.rs","name":"GRACE_S","kind":"rust","init":"10.0 * 60.0"}
+{"file":"rust/gate/crates/measure/src/measure/census.rs","name":"MAX_S","kind":"rust","init":"4.0 * 3600.0"}
+{"file":"rust/gate/crates/measure/src/measure/census.rs","name":"EVERY_S","kind":"rust","init":"2.0"}
+{"file":"rust/gate/crates/measure/src/measure/census.rs","name":"BIG_KB","kind":"rust","init":"200_000"}
+{"file":"rust/gate/crates/measure/src/measure/census/report.rs","name":"BRIDGE","kind":"rust","init":"3.0"}
+{"file":"rust/gate/crates/measure/src/measure/census/report.rs","name":"LISTED_KB","kind":"rust","init":"600_000"}
+{"file":"rust/gate/crates/measure/src/measure/cover_builds.rs","name":"MIN_CRATES","kind":"rust","init":"10"}
+{"file":"rust/gate/crates/measure/src/measure/cover_builds.rs","name":"MIN_COMPILED","kind":"rust","init":"20"}
+{"file":"rust/gate/crates/measure/src/measure/cover_builds.rs","name":"GIB","kind":"rust","init":"1_073_741_824.0"}
+{"file":"rust/gate/crates/measure/src/measure/event_log/refile.rs","name":"START_SLACK","kind":"rust","init":"60.0"}
+{"file":"rust/gate/crates/measure/src/measure/event_log/refile.rs","name":"LEFT_NAMED","kind":"rust","init":"8"}
+{"file":"rust/gate/crates/measure/src/measure/event_log/refile/by_tools.rs","name":"BESIDE_S","kind":"rust","init":"1.0"}
+{"file":"rust/gate/crates/measure/src/measure/events.rs","name":"IDLE_CAP_S","kind":"rust","init":"3600.0"}
+{"file":"rust/gate/crates/measure/src/measure/figures.rs","name":"DEFAULT_BAND","kind":"rust","init":"0.10"}
+{"file":"rust/gate/crates/measure/src/measure/fix_yield.rs","name":"DAY","kind":"rust","init":"86_400.0"}
+{"file":"rust/gate/crates/measure/src/measure/fixup_builders.rs","name":"DAY_S","kind":"rust","init":"86_400.0"}
+{"file":"rust/gate/crates/measure/src/measure/fixup_builders/transcript.rs","name":"LAUNCH_S","kind":"rust","init":"300.0"}
+{"file":"rust/gate/crates/measure/src/measure/fixup_prewarm.rs","name":"DAY_S","kind":"rust","init":"86_400.0"}
+{"file":"rust/gate/crates/measure/src/measure/fixup_prewarm.rs","name":"PREWARM_LINE_S","kind":"rust","init":"60.0"}
+{"file":"rust/gate/crates/measure/src/measure/fixup_prewarm.rs","name":"ONE_RUN_S","kind":"rust","init":"2.0"}
+{"file":"rust/gate/crates/measure/src/measure/fresh_tally.rs","name":"FRESH_BASE","kind":"rust","init":"10_000"}
+{"file":"rust/gate/crates/measure/src/measure/gatecost.rs","name":"RECENT","kind":"rust","init":"25"}
+{"file":"rust/gate/crates/measure/src/measure/handover.rs","name":"SECTION_LINES","kind":"rust","init":"150"}
+{"file":"rust/gate/crates/measure/src/measure/handover.rs","name":"GM_MESSAGES","kind":"rust","init":"30"}
+{"file":"rust/gate/crates/measure/src/measure/handover.rs","name":"MESSAGE_CHARS","kind":"rust","init":"2000"}
+{"file":"rust/gate/crates/measure/src/measure/holders.rs","name":"GIB","kind":"rust","init":"1_073_741_824.0"}
+{"file":"rust/gate/crates/measure/src/measure/holders.rs","name":"DEFAULT_SECS","kind":"rust","init":"2.0 * 86_400.0"}
+{"file":"rust/gate/crates/measure/src/measure/holders.rs","name":"SLACK","kind":"rust","init":"0.05"}
+{"file":"rust/gate/crates/measure/src/measure/holders/marks.rs","name":"KILL_GIB","kind":"rust","init":"9.3"}
+{"file":"rust/gate/crates/measure/src/measure/holders/report.rs","name":"SHORTEST_S","kind":"rust","init":"20.0"}
+{"file":"rust/gate/crates/measure/src/measure/holders/report.rs","name":"BASE_S","kind":"rust","init":"30.0"}
+{"file":"rust/gate/crates/measure/src/measure/holders/report.rs","name":"EDGES","kind":"rust","init":"[8.0, 8.6, 9.0, 9.3]"}
+{"file":"rust/gate/crates/measure/src/measure/holders/report.rs","name":"HIGHEST","kind":"rust","init":"8"}
+{"file":"rust/gate/crates/measure/src/measure/pool_count.rs","name":"DEFAULT_SECS","kind":"rust","init":"2.0 * 86_400.0"}
+{"file":"rust/gate/crates/measure/src/measure/pool_count.rs","name":"LEAD_SECS","kind":"rust","init":"86_400.0"}
+{"file":"rust/gate/crates/measure/src/measure/pool_count.rs","name":"NO_COUNT","kind":"rust","init":"99"}
+{"file":"rust/gate/crates/measure/src/measure/reads.rs","name":"LONE","kind":"rust","init":"20"}
+{"file":"rust/gate/crates/measure/src/measure/runstats.rs","name":"FAILED_NAMES_KEPT","kind":"rust","init":"20"}
+{"file":"rust/gate/crates/measure/src/measure/sampler.rs","name":"EVERY_S","kind":"rust","init":"10"}
+{"file":"rust/gate/crates/measure/src/measure/sampler.rs","name":"MAX_H","kind":"rust","init":"12"}
+{"file":"rust/gate/crates/measure/src/measure/sampler.rs","name":"MAX_BYTES","kind":"rust","init":"16 << 20"}
+{"file":"rust/gate/crates/measure/src/measure/sampler.rs","name":"MARGIN_GIB","kind":"rust","init":"7.0"}
+{"file":"rust/gate/crates/measure/src/measure/sampler.rs","name":"ARGS_CAP","kind":"rust","init":"240"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"OTHER_CPU_CORES","kind":"rust","init":"2.0"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"HOST_DOWN_PCT","kind":"rust","init":"5.0"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"HOST_DOWN_S","kind":"rust","init":"600"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"HOST_UP_PCT","kind":"rust","init":"3.0"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"HOST_UP_S","kind":"rust","init":"1200"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"QUIET_S","kind":"rust","init":"600"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"STEP_GAP_S","kind":"rust","init":"600"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_LINE","kind":"rust","init":"6.0"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_RATE_S","kind":"rust","init":"600"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_DOWN_S","kind":"rust","init":"600"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_UP_S","kind":"rust","init":"600"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"COMPILE_PEAK_GIB","kind":"rust","init":"2.54"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"MEM_MARGIN_GIB","kind":"rust","init":"0.5"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"MEM_UP_S","kind":"rust","init":"600"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"MEM_LINE_DOWN_S","kind":"rust","init":"180"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"PIDS_UP_S","kind":"rust","init":"600"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SEED_BYTES","kind":"rust","init":"1 << 20"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"GIB","kind":"rust","init":"1_073_741_824.0"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/others.rs","name":"TIMEOUT_MS","kind":"rust","init":"5000"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/others.rs","name":"OWN_WITHIN","kind":"rust","init":"0.02"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/report.rs","name":"GAP_S","kind":"rust","init":"120.0"}
+{"file":"rust/gate/crates/measure/src/measure/sampler/report.rs","name":"GIB","kind":"rust","init":"1_073_741_824.0"}
+{"file":"rust/gate/crates/measure/src/measure/spec/inventory.rs","name":"STATED_ITEMS","kind":"rust","init":"[ (\"religion-vegetation-and-urban-features.md\", 171), (\"the-city-pages.md\", 203), (\"water-fields-and-the-river-cities.md\", 153), (\"homesteads-buildings-and-the-hamlet-pages.md\", 168), ]"}
+{"file":"rust/gate/crates/measure/src/measure/spec/inventory.rs","name":"STATED_MARKED","kind":"rust","init":"34 + 59 + 51 + 67"}
+{"file":"rust/gate/crates/measure/src/measure/spec/inventory.rs","name":"CLOSED_BARE","kind":"rust","init":"[ (\"roster-hidden on urban-features\", 9), (\"roster-hidden on buildings\", 5), (\"sections disclosing with no footnote at all\", 6), (\"settlements.html, restating footnoted canon\", 1), (\"the caravan inn (one bare item, homesteads report 148)\", 1), ]"}
+{"file":"rust/gate/crates/measure/src/measure/spec/inventory.rs","name":"URBAN","kind":"rust","init":"103"}
+{"file":"rust/gate/crates/measure/src/measure/stepback_bundle/words.rs","name":"WORDS_CAP","kind":"rust","init":"40_000"}
+{"file":"rust/gate/crates/measure/src/measure/task_time/book/lane.rs","name":"SLACK","kind":"rust","init":"6.0"}
+{"file":"rust/gate/crates/measure/src/measure/task_time/lints.rs","name":"CAP_S","kind":"rust","init":"3600.0"}
+{"file":"rust/gate/crates/measure/src/measure/task_time/progress.rs","name":"BACK_H","kind":"rust","init":"2.0"}
+{"file":"rust/gate/crates/measure/src/measure/tool_yield.rs","name":"TOO_NEW_DAYS","kind":"rust","init":"7.0"}
+{"file":"rust/gate/crates/measure/src/measure/tool_yield.rs","name":"DAY","kind":"rust","init":"86_400.0"}
+{"file":"rust/gate/crates/measure/src/measure/tree_idle.rs","name":"STEP","kind":"rust","init":"10.0"}
+{"file":"rust/gate/crates/measure/src/measure/tree_idle.rs","name":"JOIN","kind":"rust","init":"90.0"}
+{"file":"rust/gate/crates/measure/src/measure/turn_time.rs","name":"CEILING","kind":"rust","init":"1200.0"}
+{"file":"rust/gate/crates/measure/src/measure/wave_report.rs","name":"WAVE_N","kind":"rust","init":"4"}
+{"file":"rust/gate/crates/measure/src/measure/where_time/columns.rs","name":"SLACK_S","kind":"rust","init":"3600.0"}
+{"file":"rust/gate/crates/measure/src/measure/where_time/columns/flight.rs","name":"OTHER","kind":"rust","init":"AGENT + 1"}
+{"file":"rust/gate/crates/measure/src/measure/where_time/columns/flight.rs","name":"MONITOR","kind":"rust","init":"AGENT + 2"}
+{"file":"rust/gate/crates/measure/src/measure/where_time/columns/marked.rs","name":"USAGE","kind":"rust","init":"1"}
+{"file":"rust/gate/crates/measure/src/measure/where_time/columns/marked.rs","name":"ENQUEUE","kind":"rust","init":"2"}
+{"file":"rust/gate/crates/measure/src/measure/where_time/columns/marked.rs","name":"TOOL","kind":"rust","init":"4"}
+{"file":"rust/gate/crates/measure/src/measure/work_budget_review.rs","name":"HELD","kind":"rust","init":"[40, 80]"}
+{"file":"rust/gate/crates/measure/src/measure/work_budget_review.rs","name":"LEEWAY","kind":"rust","init":"2.0"}
+{"file":"rust/gate/crates/measure/src/measure/work_budget_review.rs","name":"SEEDS","kind":"rust","init":"4"}
+{"file":"rust/gate/crates/owed/src/record/delta.rs","name":"Delta.LISTED","kind":"rust","init":"[QUESTIONS, SOURCE_DIRS[0], SOURCE_DIRS[1], MODALS]"}
+{"file":"rust/gate/crates/owed/src/record/modals/split_links.rs","name":"LINK_WORDS","kind":"rust","init":"2"}
+{"file":"rust/gate/crates/owed/src/record/modals/split_links.rs","name":"LINK_PHRASES","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/owed/src/record/triage/change.rs","name":"POINTER_WORDS","kind":"rust","init":"25"}
+{"file":"rust/gate/crates/owed/src/record/triage/change.rs","name":"PAIR_RATIO","kind":"rust","init":"0.6"}
+{"file":"rust/gate/crates/owed/src/record/triage/change.rs","name":"SUBJECT_WORDS","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/pages/src/brief_load.rs","name":"CAP","kind":"rust","init":"4"}
+{"file":"rust/gate/crates/pages/src/coord.rs","name":"MAX","kind":"rust","init":"80"}
+{"file":"rust/gate/crates/pages/src/research_claims/moving.rs","name":"HOLD_WAIT_S","kind":"rust","init":"2.0"}
+{"file":"rust/gate/crates/pages/src/runner.rs","name":"KEY_CAP","kind":"rust","init":"10"}
+{"file":"rust/gate/crates/pages/src/runner/retry.rs","name":"RETRIES","kind":"rust","init":"44"}
+{"file":"rust/gate/crates/pages/src/runner/retry.rs","name":"RETRY_EVERY","kind":"rust","init":"15.0 * 60.0"}
+{"file":"rust/gate/crates/pages/src/runner/retry.rs","name":"BACKOFF","kind":"rust","init":"[15 * 60, 30 * 60, 60 * 60]"}
+{"file":"rust/gate/crates/pages/src/runner/retry.rs","name":"RESET_BOUND","kind":"rust","init":"6.0 * 3600.0"}
+{"file":"rust/gate/crates/pages/src/runner/watch.rs","name":"STALL_AFTER","kind":"rust","init":"15.0 * 60.0"}
+{"file":"rust/gate/crates/pages/src/runner/watch.rs","name":"STALL_CHECK","kind":"rust","init":"60.0"}
+{"file":"rust/gate/crates/pages/src/runner/watch.rs","name":"STALL_RESUMES","kind":"rust","init":"8"}
+{"file":"rust/gate/crates/pages/src/runner/watch.rs","name":"RETURNED_AFTER","kind":"rust","init":"5.0 * 60.0"}
+{"file":"rust/gate/crates/plan/src/plan/bundle.rs","name":"TOO_LONG","kind":"rust","init":"40"}
+{"file":"rust/gate/crates/plan/src/plan/bundle.rs","name":"INDEX_CAP","kind":"rust","init":"420"}
+{"file":"rust/gate/crates/plan/src/plan/history.rs","name":"CHUNK","kind":"rust","init":"25"}
+{"file":"rust/gate/crates/plan/src/plan/history.rs","name":"COUNTS","kind":"rust","init":"const { std::cell::Cell::new((0, 0)) }"}
+{"file":"rust/gate/crates/plan/src/plan/history.rs","name":"GIT_DIRS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
+{"file":"rust/gate/crates/plan/src/plan/history/index.rs","name":"unique.NEXT","kind":"rust","init":"std::sync::atomic::AtomicU64::new(0)"}
+{"file":"rust/gate/crates/plan/src/plan/lint/task_line.rs","name":"MIN_WORDS","kind":"rust","init":"4"}
+{"file":"rust/gate/crates/plan/src/plan/lint/task_line.rs","name":"REACH","kind":"rust","init":"80"}
+{"file":"rust/gate/crates/plan/src/plan/record.rs","name":"RANGE_MAX","kind":"rust","init":"100"}
+{"file":"rust/gate/crates/plan/src/plan/sections.rs","name":"PARSES","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
+{"file":"rust/gate/crates/plan/src/plan/sections.rs","name":"TYPO_WORDS","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/plan/src/plan/status.rs","name":"JUDGED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
+{"file":"rust/gate/crates/pool/src/cache/engine.rs","name":"BLOCK","kind":"rust","init":"64"}
+{"file":"rust/gate/crates/pool/src/walk.rs","name":"BLOCK","kind":"rust","init":"64"}
+{"file":"rust/gate/crates/record/src/record.rs","name":"CANON_CAP","kind":"rust","init":"15"}
+{"file":"rust/gate/crates/record/src/record.rs","name":"CANON_WIDTH","kind":"rust","init":"400"}
+{"file":"rust/gate/crates/research/src/glossary/source.rs","name":"GAP","kind":"rust","init":"10"}
+{"file":"rust/gate/crates/research/src/glossary/source.rs","name":"DIGITS","kind":"rust","init":"4"}
+{"file":"rust/gate/crates/research/src/pages.rs","name":"MAX_AGE_DAYS","kind":"rust","init":"7.0"}
+{"file":"rust/gate/crates/research/src/pages.rs","name":"PART","kind":"rust","init":"20_000"}
+{"file":"rust/gate/crates/research/src/pages.rs","name":"BOT_CHECK_MAX","kind":"rust","init":"4_000"}
+{"file":"rust/gate/crates/research/src/prepass.rs","name":"RARE_IN_AT_MOST","kind":"rust","init":"2"}
+{"file":"rust/gate/crates/research/src/pyre.rs","name":"FOLD","kind":"rust","init":"LazyLock::new(|| { let hex = |h: &str| u32::from_str_radix(h, 16).ok().and_then(char::from_u32); FOLDS .lines() .filter(|l| !l.starts_with('#')) .filter_map(|l| { let (from, to) = l.split_once('\\t')?; Some((hex(from)?, to.split(' ').filter_map(hex).collect())) }) .collect() })"}
+{"file":"rust/gate/crates/research/src/record/archive.rs","name":"PENDING_DAYS","kind":"rust","init":"7"}
+{"file":"rust/gate/crates/research/src/record/fragments.rs","name":"SECTION_DIGITS","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/research/src/record/money.rs","name":"COINS","kind":"rust","init":"[(\"koku\", 1000), (\"bu\", 100), (\"zeni\", 10), (\"sen\", 1)]"}
+{"file":"rust/gate/crates/research/src/record/site/write.rs","name":"fresh_dir.MADE","kind":"rust","init":"std::sync::atomic::AtomicUsize::new(0)"}
+{"file":"rust/gate/crates/research/src/record/store.rs","name":"ENTRY_LEVEL","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/research/src/source_pages.rs","name":"LIMIT","kind":"rust","init":"30_000"}
+{"file":"rust/gate/crates/research/src/source_pages.rs","name":"HEAD","kind":"rust","init":"6_000"}
+{"file":"rust/gate/crates/research/src/source_pages.rs","name":"WINDOW","kind":"rust","init":"1_500"}
+{"file":"rust/gate/crates/research/src/style.rs","name":"MAX_WORDS","kind":"rust","init":"150"}
+{"file":"rust/gate/crates/research/src/verbatim/codecs.rs","name":"CODECS","kind":"rust","init":"LazyLock::new(|| { let mut tables: HashMap<&str, Table> = HashMap::new(); let mut aliases = HashMap::new(); for line in TABLES.lines().filter(|l| !l.starts_with('#')) { let cells: Vec<&str> = line.split('\\t').collect(); if cells[0] == \"alias\" { aliases.insert(cells[1], cells[2]); continue; } let table = tables.entry(cells[0]).or_default(); let first = hex(cells[2]).unwrap_or(0); if cells[1] == \"p\" { let (cp, n) = (hex(cells[3]).unwrap_or(0), hex(cells[4]).unwrap_or(0)); table.pointers.push((first, cp, n)); continue; } let points: Vec<Option<char>> = cells[3] .split(' ') .map(|c| hex(c).and_then(char::from_u32)) .collect(); let first = u8::try_from(first).unwrap_or(0); if cells[1] == \"-\" { for (i, c) in points.iter().enumerate() { if let (Some(c), Ok(i)) = (c, u8::try_from(i)) { table.single.insert(first + i, *c); } } } else { let prefix: Vec<u8> = (0..cells[1].len() / 2) .filter_map(|i| u8::from_str_radix(&cells[1][2 * i..2 * i + 2], 16).ok()) .collect(); table.rows.insert(prefix, (first, points)); } } Codecs { tables, aliases } })"}
+{"file":"rust/gate/crates/research/src/verbatim/fetch.rs","name":"TIMEOUT","kind":"rust","init":"20"}
+{"file":"rust/gate/crates/research/src/verbatim/judge.rs","name":"NEAR","kind":"rust","init":"0.85"}
+{"file":"rust/gate/crates/reviews/src/reviews/checkpoint.rs","name":"IDLE_S","kind":"rust","init":"20.0 * 60.0"}
+{"file":"rust/gate/crates/reviews/src/reviews/checkpoint.rs","name":"SAME_MESSAGE_S","kind":"rust","init":"5.0"}
+{"file":"rust/gate/crates/reviews/src/reviews/checkpoint.rs","name":"READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
+{"file":"rust/gate/crates/reviews/src/reviews/coverage.rs","name":"BUNDLE_ITEMS","kind":"rust","init":"8"}
+{"file":"rust/gate/crates/reviews/src/reviews/glyph.rs","name":"GLYPH_HOUR_S","kind":"rust","init":"3600.0"}
+{"file":"rust/gate/crates/reviews/src/reviews/glyph.rs","name":"REOPEN_WALK","kind":"rust","init":"200"}
+{"file":"rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs","name":"TRIES","kind":"rust","init":"5"}
+{"file":"rust/gate/crates/reviews/src/reviews/ledger_passes/pick.rs","name":"LOGGED","kind":"rust","init":"100"}
+{"file":"rust/gate/crates/reviews/src/reviews/tier_review/carrying.rs","name":"WAIT","kind":"rust","init":"30.0"}
+{"file":"rust/gate/crates/reviews/src/reviews/tier_review/carrying.rs","name":"LIVE","kind":"rust","init":"0.2"}
+{"file":"rust/gate/crates/reviews/src/reviews/wait_reply.rs","name":"WAIT","kind":"rust","init":"Duration::from_secs(160)"}
+{"file":"rust/gate/crates/reviews/src/reviews/wait_reply.rs","name":"STEP","kind":"rust","init":"Duration::from_secs(2)"}
+{"file":"rust/gate/crates/rustc/src/rustc/across.rs","name":"KEEP","kind":"rust","init":"8"}
+{"file":"rust/gate/crates/rustc/src/rustc/alive.rs","name":"AFTER","kind":"rust","init":"Duration::from_secs(30)"}
+{"file":"rust/gate/crates/rustc/src/rustc/alive.rs","name":"CEILING","kind":"rust","init":"Duration::from_secs(15 * 60)"}
+{"file":"rust/gate/crates/rustc/src/rustc/alive.rs","name":"SIGKILL","kind":"rust","init":"9"}
+{"file":"rust/gate/crates/rustc/src/rustc/alive.rs","name":"CAP","kind":"rust","init":"64 * 1024"}
+{"file":"rust/gate/crates/rustc/src/rustc/alive.rs","name":"ARGS","kind":"rust","init":"300"}
+{"file":"rust/gate/crates/rustc/src/rustc/alive.rs","name":"TICKS","kind":"rust","init":"100.0"}
+{"file":"rust/gate/crates/rustc/src/rustc/assertline.rs","name":"MACROS","kind":"rust","init":"[(\"assert_eq!(\", 2), (\"assert_ne!(\", 2), (\"assert!(\", 1)]"}
+{"file":"rust/gate/crates/rustc/src/rustc/cover.rs","name":"WIDE_CRATES_DEFAULT","kind":"rust","init":"10"}
+{"file":"rust/gate/crates/rustc/src/rustc/cover.rs","name":"JOBS_DEFAULT","kind":"rust","init":"10"}
+{"file":"rust/gate/crates/rustc/src/rustc/cover.rs","name":"EVERY_SLOT_DEFAULT","kind":"rust","init":"0"}
+{"file":"rust/gate/crates/rustc/src/rustc/cover/red.rs","name":"NAMED","kind":"rust","init":"5"}
+{"file":"rust/gate/crates/rustc/src/rustc/failed.rs","name":"KEEP","kind":"rust","init":"50"}
+{"file":"rust/gate/crates/rustc/src/rustc/failed.rs","name":"CAP","kind":"rust","init":"256 * 1024"}
+{"file":"rust/gate/crates/rustc/src/rustc/failed.rs","name":"PANIC_LINES","kind":"rust","init":"8"}
+{"file":"rust/gate/crates/rustc/src/rustc/left.rs","name":"SIGKILL","kind":"rust","init":"9"}
+{"file":"rust/gate/crates/rustc/src/rustc/lint/wide.rs","name":"WIDTH","kind":"rust","init":"0"}
+{"file":"rust/gate/crates/rustc/src/rustc/prewarm.rs","name":"CEILING_S","kind":"rust","init":"900"}
+{"file":"rust/gate/crates/rustc/src/rustc/prewarm.rs","name":"HUNG_S","kind":"rust","init":"900"}
+{"file":"rust/gate/crates/rustc/src/rustc/prewarm.rs","name":"POLL","kind":"rust","init":"Duration::from_millis(500)"}
+{"file":"rust/gate/crates/rustc/src/rustc/prewarm.rs","name":"KILLED","kind":"rust","init":"137"}
+{"file":"rust/gate/crates/rustc/src/rustc/prewarm/hung.rs","name":"ARGS","kind":"rust","init":"80"}
+{"file":"rust/gate/crates/rustc/src/rustc/prewarm/stranded.rs","name":"TICKS","kind":"rust","init":"100.0"}
+{"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"CEILING_S","kind":"rust","init":"1800"}
+{"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"SAY_EVERY","kind":"rust","init":"Duration::from_secs(30)"}
+{"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"POLL","kind":"rust","init":"Duration::from_millis(500)"}
+{"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"MUTEX_S","kind":"rust","init":"10.0"}
+{"file":"rust/gate/crates/rustc/src/rustc/runlock.rs","name":"SERIAL","kind":"rust","init":"std::sync::atomic::AtomicU64::new(0)"}
+{"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"DEFAULT","kind":"rust","init":"2"}
+{"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"SMALL_DEFAULT","kind":"rust","init":"1"}
+{"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"CEILING_S","kind":"rust","init":"900"}
+{"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"NOTICE","kind":"rust","init":"Duration::from_secs(60)"}
+{"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"POLL","kind":"rust","init":"Duration::from_millis(500)"}
+{"file":"rust/gate/crates/rustc/src/rustc/slot.rs","name":"OVERFLOW","kind":"rust","init":"2"}
+{"file":"rust/gate/crates/rustc/src/rustc/slot/mark.rs","name":"ROTATE_BYTES","kind":"rust","init":"4 << 20"}
+{"file":"rust/gate/crates/rustc/src/rustc/slot/room.rs","name":"EXTRA_DEFAULT","kind":"rust","init":"1"}
+{"file":"rust/gate/crates/rustc/src/rustc/slot/room.rs","name":"NEED_GIB","kind":"rust","init":"2.54 + 0.5"}
+{"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"BAR","kind":"rust","init":"0.1"}
+{"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"RUNS","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/rustc/src/rustc/times.rs","name":"CALIBRATE","kind":"rust","init":"15"}
+{"file":"rust/gate/crates/rustc/src/rustc/under_load.rs","name":"PER_CORE","kind":"rust","init":"3"}
+{"file":"rust/gate/crates/rustc/src/rustc/under_load.rs","name":"GRACE_S","kind":"rust","init":"10.0"}
+{"file":"rust/gate/crates/rustc/src/rustc/under_load/warden.rs","name":"NAMED","kind":"rust","init":"10"}
+{"file":"rust/gate/crates/semantic/src/lib.rs","name":"DIM","kind":"rust","init":"1024"}
+{"file":"rust/gate/crates/semantic/src/lib.rs","name":"PASSAGE_CHARS","kind":"rust","init":"900"}
+{"file":"rust/gate/crates/semantic/src/lib.rs","name":"RECORD_SHARD","kind":"rust","init":"100"}
+{"file":"rust/gate/crates/semantic/src/rank.rs","name":"HALF","kind":"rust","init":"LazyLock::new(|| (0..=u16::MAX).map(half_to_f32).collect())"}
+{"file":"rust/gate/crates/semantic/src/search.rs","name":"LIMIT","kind":"rust","init":"15"}
+{"file":"rust/gate/crates/semantic/src/search.rs","name":"RECORD_LIMIT","kind":"rust","init":"5"}
+{"file":"rust/gate/crates/semantic/src/search.rs","name":"PER_QUESTION","kind":"rust","init":"30"}
+{"file":"rust/gate/crates/semantic/src/search.rs","name":"FUSE","kind":"rust","init":"60.0"}
+{"file":"rust/gate/crates/semantic/src/search.rs","name":"SEEN_DAYS","kind":"rust","init":"1"}
+{"file":"rust/gate/crates/semantic/src/search.rs","name":"SNIPPET","kind":"rust","init":"240"}
+{"file":"rust/gate/crates/semantic/src/search.rs","name":"PASSAGES","kind":"rust","init":"2"}
+{"file":"rust/gate/crates/semantic/src/search/measure.rs","name":"CLOSE","kind":"rust","init":"60"}
+{"file":"rust/gate/crates/semantic/src/search/measure.rs","name":"NEAR","kind":"rust","init":"300"}
+{"file":"rust/gate/crates/task/src/builder_brief/repair_lines.rs","name":"REDS","kind":"rust","init":"4"}
+{"file":"rust/gate/crates/task/src/builder_brief/tools.rs","name":"MOST","kind":"rust","init":"2"}
+{"file":"rust/gate/crates/task/src/builder_done/carried.rs","name":"SHORT","kind":"rust","init":"10"}
+{"file":"rust/gate/crates/task/src/builder_done/trailer.rs","name":"TAIL","kind":"rust","init":"4 << 20"}
+{"file":"rust/gate/crates/task/src/builder_tree/layout/cutover/unclassed.rs","name":"INVENTORY","kind":"rust","init":"1_796_137_800"}
+{"file":"rust/gate/crates/task/src/closing_split.rs","name":"WINDOW","kind":"rust","init":"7.0 * 86_400.0"}
+{"file":"rust/gate/crates/task/src/phase_sources.rs","name":"ALLOW_MINUTES","kind":"rust","init":"10"}
+{"file":"rust/gate/crates/task/src/research_boxes.rs","name":"QUOTE_BOX_FROM","kind":"rust","init":"194"}
+{"file":"rust/gate/crates/task/src/research_boxes.rs","name":"APPLICABILITY_BOX_FROM","kind":"rust","init":"211"}
+{"file":"rust/gate/crates/task/src/task_add.rs","name":"LOCK_WAIT_S","kind":"rust","init":"120.0"}
+{"file":"rust/gate/crates/task/src/task_add/fold.rs","name":"MOST","kind":"rust","init":"5"}
+{"file":"rust/gate/crates/task/src/task_add/in_flight.rs","name":"WAIT_S","kind":"rust","init":"900.0"}
+{"file":"rust/gate/crates/task/src/task_add/trivial.rs","name":"HEAD","kind":"rust","init":"140"}
+{"file":"rust/gate/crates/tree/src/measure/ratchet.rs","name":"CALIBRATION_N","kind":"rust","init":"300_000_000"}
+{"file":"rust/gate/crates/tree/src/measure/ratchet.rs","name":"CALIBRATION_N","kind":"rust","init":"1000"}
+{"file":"rust/gate/crates/trials/src/measure/budget_change.rs","name":"ITEM_SIZES","kind":"rust","init":"[20, 40, 80]"}
+{"file":"rust/gate/crates/trials/src/measure/budget_change.rs","name":"LEEWAY","kind":"rust","init":"2.0"}
+{"file":"rust/gate/crates/trials/src/measure/budget_change.rs","name":"RAISE_CAP","kind":"rust","init":"10.0"}
+{"file":"rust/gate/crates/trials/src/measure/budget_change.rs","name":"GROWTH_CAP","kind":"rust","init":"1.15"}
+{"file":"rust/gate/crates/trials/src/measure/budget_change.rs","name":"GROWTH_SLACK","kind":"rust","init":"0.05"}
+{"file":"rust/gate/crates/trials/src/measure/budget_change.rs","name":"HELD","kind":"rust","init":"[40, 80]"}
+{"file":"rust/gate/crates/trials/src/measure/budget_change/rules.rs","name":"REFERENCE_PER_HOUSE","kind":"rust","init":"4000.0"}
+{"file":"rust/gate/crates/trials/src/measure/model_trial/runs.rs","name":"POLL","kind":"rust","init":"std::time::Duration::from_secs(5)"}
+{"file":"rust/gate/crates/trials/src/measure/model_trial/runs.rs","name":"POLL","kind":"rust","init":"std::time::Duration::from_millis(5)"}
+{"file":"rust/gate/crates/trials/src/measure/subagent_cache.rs","name":"RATE_WRITE","kind":"rust","init":"1.25"}
+{"file":"rust/gate/crates/trials/src/measure/subagent_cache.rs","name":"RATE_READ","kind":"rust","init":"0.1"}
+{"file":"rust/gate/crates/trials/src/measure/subagent_cache.rs","name":"RATE_INPUT","kind":"rust","init":"1.0"}
+{"file":"rust/gate/crates/trials/src/measure/subagent_cache.rs","name":"RATE_OUTPUT","kind":"rust","init":"5.0"}
+{"file":"rust/gate/crates/trials/src/measure/subagent_cache.rs","name":"WINDOW_S","kind":"rust","init":"300.0"}
+{"file":"rust/gate/crates/trials/src/measure/subagent_cache.rs","name":"LINE_MIN","kind":"rust","init":"40"}
+{"file":"rust/gate/crates/trials/src/measure/work_budget.rs","name":"SIZES","kind":"rust","init":"[10, 20, 40, 80]"}
+{"file":"rust/gate/crates/trials/src/measure/work_budget.rs","name":"FORM_SIZES","kind":"rust","init":"[10, 20]"}
+{"file":"rust/gate/crates/trials/src/measure/work_budget_bundle/derivation.rs","name":"TOTAL_SIZES","kind":"rust","init":"[20, 40, 80]"}
+{"file":"rust/gate/crates/trials/src/measure/work_budget_bundle/derivation.rs","name":"ANY_SIZES","kind":"rust","init":"[10, 20, 40, 80]"}
+{"file":"rust/gate/crates/trials/src/measure/work_budget_bundle/derivation.rs","name":"REFERENCE_PER_THING","kind":"rust","init":"4000.0"}
+{"file":"rust/gate/crates/uncited/src/bundles.rs","name":"BUNDLE_CHARS","kind":"rust","init":"150_000"}
+{"file":"rust/gate/crates/uncited/src/bundles.rs","name":"BUNDLE_TOKENS","kind":"rust","init":"60_000"}
+{"file":"rust/gate/crates/uncited/src/bundles.rs","name":"PART_TOKENS","kind":"rust","init":"20_000"}
+{"file":"rust/gate/crates/uncited/src/bundles.rs","name":"PART_CHARS","kind":"rust","init":"50_000"}
+{"file":"rust/gate/crates/uncited/src/bundles.rs","name":"DRAFT_PAGES","kind":"rust","init":"15"}
+{"file":"rust/gate/crates/uncited/src/dupes.rs","name":"SIMILAR_SURE","kind":"rust","init":"0.95"}
+{"file":"rust/gate/crates/uncited/src/dupes.rs","name":"SIMILAR","kind":"rust","init":"0.65"}
+{"file":"rust/gate/crates/uncited/src/dupes.rs","name":"BOILERPLATE_DOCS","kind":"rust","init":"4"}
+{"file":"rust/gate/crates/uncited/src/lib.rs","name":"SHELL_CHARS","kind":"rust","init":"600"}
+{"file":"rust/gate/crates/uncited/src/lib.rs","name":"EMPTY","kind":"rust","init":"100"}
+{"file":"rust/gate/crates/uncited/src/random.rs","name":"N","kind":"rust","init":"624"}
+{"file":"rust/gate/crates/uncited/src/random.rs","name":"M","kind":"rust","init":"397"}
+{"file":"rust/guard/shared/src/builder_auto.rs","name":"FLOOR","kind":"rust","init":"2"}
+{"file":"rust/guard/shared/src/builder_brief.rs","name":"JOBS_MAX","kind":"rust","init":"3"}
+{"file":"rust/guard/shared/src/builder_queue/memo.rs","name":"DEPTH","kind":"rust","init":"const { Cell::new(0) }"}
+{"file":"rust/guard/shared/src/builder_queue/policy/benefit.rs","name":"MINUTES_PER_TURN","kind":"rust","init":"1.0"}
+{"file":"rust/guard/shared/src/builder_queue/policy/benefit.rs","name":"PERF_OVER_BUGFIX_MIN","kind":"rust","init":"5.0"}
+{"file":"rust/guard/shared/src/builder_queue/policy/bundle.rs","name":"ASK_MIN","kind":"rust","init":"40"}
+{"file":"rust/guard/shared/src/builder_queue/policy/bundle.rs","name":"ASK_KEY","kind":"rust","init":"60"}
+{"file":"rust/guard/shared/src/builder_queue/policy/held.rs","name":"MOST","kind":"rust","init":"3"}
+{"file":"rust/guard/shared/src/builder_queue/policy/passed.rs","name":"NAMED","kind":"rust","init":"8"}
+{"file":"rust/guard/shared/src/builder_queue/policy/stopped.rs","name":"NEAR_WORDS","kind":"rust","init":"3"}
+{"file":"rust/guard/shared/src/builder_queue/repairs.rs","name":"NAMED","kind":"rust","init":"5"}
+{"file":"rust/guard/shared/src/checks.rs","name":"SERIAL","kind":"rust","init":"AtomicU64::new(0)"}
+{"file":"rust/guard/shared/src/checks.rs","name":"PARSES","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
+{"file":"rust/guard/shared/src/checks/arbiter.rs","name":"CASCADE_RATIO","kind":"rust","init":"1"}
+{"file":"rust/guard/shared/src/checks/arbiter.rs","name":"CASCADE_MIN","kind":"rust","init":"10"}
+{"file":"rust/guard/shared/src/checks/arbiter.rs","name":"SECONDS_A_DAY","kind":"rust","init":"86_400"}
+{"file":"rust/guard/shared/src/checks/budget.rs","name":"ROUND_CAP","kind":"rust","init":"2"}
+{"file":"rust/guard/shared/src/checks/fixloop.rs","name":"HOLD_AT","kind":"rust","init":"2"}
+{"file":"rust/guard/shared/src/checks/handle.rs","name":"BATCHES_FRESH_S","kind":"rust","init":"7200.0"}
+{"file":"rust/guard/shared/src/checks/planhold.rs","name":"HOLD_MAX_S","kind":"rust","init":"1800.0"}
+{"file":"rust/guard/shared/src/checks/planhold.rs","name":"PENDING_S","kind":"rust","init":"60.0"}
+{"file":"rust/guard/shared/src/checks/rounds.rs","name":"ROUND_CAP","kind":"rust","init":"2"}
+{"file":"rust/guard/shared/src/checks/rounds.rs","name":"STALE_S","kind":"rust","init":"90.0 * 60.0"}
+{"file":"rust/guard/shared/src/checks/rounds.rs","name":"PENDING_S","kind":"rust","init":"120.0"}
+{"file":"rust/guard/shared/src/checks/rounds.rs","name":"WAVE_PENDING_S","kind":"rust","init":"30.0 * 60.0"}
+{"file":"rust/guard/shared/src/checks/rounds.rs","name":"SIMILAR","kind":"rust","init":"0.6"}
+{"file":"rust/guard/shared/src/checks/rounds/freeze.rs","name":"COUNTED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
+{"file":"rust/guard/shared/src/context.rs","name":"TAIL_BYTES","kind":"rust","init":"16 << 20"}
+{"file":"rust/guard/shared/src/context.rs","name":"CHUNK","kind":"rust","init":"64 << 10"}
+{"file":"rust/guard/shared/src/context.rs","name":"PREAMBLE_ROWS","kind":"rust","init":"16"}
+{"file":"rust/guard/shared/src/escape.rs","name":"REASON_WORDS","kind":"rust","init":"2"}
+{"file":"rust/guard/shared/src/escape.rs","name":"REASON_CHARS","kind":"rust","init":"8"}
+{"file":"rust/guard/shared/src/guards/conflict_marker_hooks.rs","name":"HEAD_LINES","kind":"rust","init":"40"}
+{"file":"rust/guard/shared/src/guards/event_log_hooks/dispatches.rs","name":"WINDOW_S","kind":"rust","init":"300.0"}
+{"file":"rust/guard/shared/src/guards/event_log_hooks/dispatches.rs","name":"TAIL","kind":"rust","init":"64 * 1024"}
+{"file":"rust/guard/shared/src/guards/event_log_hooks/fields.rs","name":"REPLY_WAIT","kind":"rust","init":"Duration::from_millis(1000)"}
+{"file":"rust/guard/shared/src/guards/event_log_hooks/fields.rs","name":"REPLY_POLL","kind":"rust","init":"Duration::from_millis(5)"}
+{"file":"rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs","name":"store.SEQ","kind":"rust","init":"AtomicU64::new(0)"}
+{"file":"rust/guard/shared/src/guards/feature_approval_hooks.rs","name":"FIRST","kind":"rust","init":"377"}
+{"file":"rust/guard/shared/src/guards/feature_approval_hooks.rs","name":"MIN_WORDS","kind":"rust","init":"3"}
+{"file":"rust/guard/shared/src/guards/set_down_hooks.rs","name":"HOPS","kind":"rust","init":"4"}
+{"file":"rust/guard/shared/src/guards/set_down_hooks.rs","name":"DAY_MICROS","kind":"rust","init":"86_400 * 1_000_000"}
+{"file":"rust/guard/shared/src/guards/set_down_hooks/builders.rs","name":"SPAN","kind":"rust","init":"200"}
+{"file":"rust/guard/shared/src/guards/set_down_hooks/idle.rs","name":"MONITOR_SECS","kind":"rust","init":"1_800"}
+{"file":"rust/guard/shared/src/guards/set_down_hooks/idle.rs","name":"RECHECK_SECS","kind":"rust","init":"60"}
+{"file":"rust/guard/shared/src/guards/set_down_hooks/idle.rs","name":"FRAGMENT","kind":"rust","init":"12"}
+{"file":"rust/guard/shared/src/guards/set_down_hooks/stalls.rs","name":"STALL_SECS","kind":"rust","init":"600"}
+{"file":"rust/guard/shared/src/guards/set_down_hooks/stalls.rs","name":"LAST","kind":"rust","init":"160"}
+{"file":"rust/guard/shared/src/handout.rs","name":"COMPILE_GIB","kind":"rust","init":"2.54"}
+{"file":"rust/guard/shared/src/handover.rs","name":"FRESH_MARGIN","kind":"rust","init":"20_000"}
+{"file":"rust/guard/shared/src/html_text.rs","name":"TABLES","kind":"rust","init":"LazyLock::new(|| { let mut t = Tables { named: HashMap::new(), replaced: HashMap::new(), invalid: HashSet::new(), }; for row in HTML5.lines() { let mut cells = row.splitn(3, '\\t'); let (kind, key, value) = ( cells.next().unwrap_or(\"\"), cells.next().unwrap_or(\"\"), cells.next().unwrap_or(\"\"), ); let number = u32::from_str_radix(key, 16).unwrap_or(0); match kind { \"E\" => { t.named.insert(key, hex_text(value)); } \"C\" => { t.replaced.insert(number, hex_text(value)); } _ => { t.invalid.insert(number); } } } t })"}
+{"file":"rust/guard/shared/src/iso.rs","name":"MICROS","kind":"rust","init":"1_000_000"}
+{"file":"rust/guard/shared/src/lane_hold.rs","name":"STALE_S","kind":"rust","init":"30.0 * 60.0"}
+{"file":"rust/guard/shared/src/lane_log.rs","name":"PART_BYTES","kind":"rust","init":"128 * 1024"}
+{"file":"rust/guard/shared/src/lane_log.rs","name":"MOST_PARTS","kind":"rust","init":"8"}
+{"file":"rust/guard/shared/src/lane_log.rs","name":"READ","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
+{"file":"rust/guard/shared/src/lane_log/write.rs","name":"REPAIRS_LOCK_S","kind":"rust","init":"30.0"}
+{"file":"rust/guard/shared/src/lane_wake.rs","name":"LOCK_S","kind":"rust","init":"5.0"}
+{"file":"rust/guard/shared/src/lane_wake/heartbeat.rs","name":"HEARTBEAT_S","kind":"rust","init":"60.0 * 60.0"}
+{"file":"rust/guard/shared/src/lane_wake/owed.rs","name":"CHUNK","kind":"rust","init":"256 * 1024"}
+{"file":"rust/guard/shared/src/log.rs","name":"STAND_IN","kind":"rust","init":"0x0010_FF00"}
+{"file":"rust/guard/shared/src/log.rs","name":"PLACE_TRIES","kind":"rust","init":"1000"}
+{"file":"rust/guard/shared/src/log.rs","name":"place.WRITES","kind":"rust","init":"std::sync::atomic::AtomicU64::new(0)"}
+{"file":"rust/guard/shared/src/memuse.rs","name":"REFUSE_FRAC","kind":"rust","init":"0.7"}
+{"file":"rust/guard/shared/src/memuse.rs","name":"FRESH_S","kind":"rust","init":"60"}
+{"file":"rust/guard/shared/src/memuse.rs","name":"TAIL","kind":"rust","init":"64 << 10"}
+{"file":"rust/guard/shared/src/memuse.rs","name":"GIB","kind":"rust","init":"1_073_741_824.0"}
+{"file":"rust/guard/shared/src/memuse.rs","name":"RESERVE_BYTES","kind":"rust","init":"970_000_000"}
+{"file":"rust/guard/shared/src/memuse.rs","name":"MEASURE_SHARE_GIB","kind":"rust","init":"1.0"}
+{"file":"rust/guard/shared/src/once.rs","name":"WORDS","kind":"rust","init":"8"}
+{"file":"rust/guard/shared/src/owed_due.rs","name":"UTC_OFFSET_HOURS","kind":"rust","init":"-5"}
+{"file":"rust/guard/shared/src/pids.rs","name":"DOWN_FRAC","kind":"rust","init":"0.5"}
+{"file":"rust/guard/shared/src/pids.rs","name":"REFUSE_FRAC","kind":"rust","init":"0.75"}
+{"file":"rust/guard/shared/src/pids.rs","name":"TOP","kind":"rust","init":"5"}
+{"file":"rust/guard/shared/src/session.rs","name":"BLOCK","kind":"rust","init":"64 * 1024"}
+{"file":"rust/guard/shared/src/sha256.rs","name":"K","kind":"rust","init":"[ 0x428a_2f98, 0x7137_4491, 0xb5c0_fbcf, 0xe9b5_dba5, 0x3956_c25b, 0x59f1_11f1, 0x923f_82a4, 0xab1c_5ed5, 0xd807_aa98, 0x1283_5b01, 0x2431_85be, 0x550c_7dc3, 0x72be_5d74, 0x80de_b1fe, 0x9bdc_06a7, 0xc19b_f174, 0xe49b_69c1, 0xefbe_4786, 0x0fc1_9dc6, 0x240c_a1cc, 0x2de9_2c6f, 0x4a74_84aa, 0x5cb0_a9dc, 0x76f9_88da, 0x983e_5152, 0xa831_c66d, 0xb003_27c8, 0xbf59_7fc7, 0xc6e0_0bf3, 0xd5a7_9147, 0x06ca_6351, 0x1429_2967, 0x27b7_0a85, 0x2e1b_2138, 0x4d2c_6dfc, 0x5338_0d13, 0x650a_7354, 0x766a_0abb, 0x81c2_c92e, 0x9272_2c85, 0xa2bf_e8a1, 0xa81a_664b, 0xc24b_8b70, 0xc76c_51a3, 0xd192_e819, 0xd699_0624, 0xf40e_3585, 0x106a_a070, 0x19a4_c116, 0x1e37_6c08, 0x2748_774c, 0x34b0_bcb5, 0x391c_0cb3, 0x4ed8_aa4a, 0x5b9c_ca4f, 0x682e_6ff3, 0x748f_82ee, 0x78a5_636f, 0x84c8_7814, 0x8cc7_0208, 0x90be_fffa, 0xa450_6ceb, 0xbef9_a3f7, 0xc671_78f2, ]"}
+{"file":"rust/guard/shared/src/signal.rs","name":"SIGTERM","kind":"rust","init":"15"}
+{"file":"rust/guard/shared/src/signal.rs","name":"SIGKILL","kind":"rust","init":"9"}
+{"file":"rust/guard/shared/src/spawn.rs","name":"SPAWN_TRIES","kind":"rust","init":"3"}
+{"file":"rust/guard/shared/src/spawn.rs","name":"SPAWN_PAUSE_MS","kind":"rust","init":"50"}
+{"file":"rust/guard/shared/src/spawn.rs","name":"PASSING","kind":"rust","init":"[4, 11, 12, 14]"}
+{"file":"rust/guard/shared/src/speckit/archive.rs","name":"TRIGGER","kind":"rust","init":"1 << 20"}
+{"file":"rust/guard/shared/src/tempdir.rs","name":"SWEEPS","kind":"rust","init":"AtomicUsize::new(0)"}
+{"file":"rust/guard/shared/src/tempdir.rs","name":"TempDir.new.SEQ","kind":"rust","init":"AtomicUsize::new(0)"}
+{"file":"rust/guard/shared/src/tempdir/signals.rs","name":"WRITE_END","kind":"rust","init":"AtomicI32::new(-1)"}
+{"file":"rust/guard/shared/src/tempdir/signals.rs","name":"SIGINT","kind":"rust","init":"2"}
+{"file":"rust/guard/shared/src/tempdir/signals.rs","name":"SIGTERM","kind":"rust","init":"15"}
+{"file":"rust/guard/shared/src/tempdir/signals.rs","name":"IGNORED","kind":"rust","init":"1"}
+{"file":"rust/guard/shared/src/tiers.rs","name":"DEFAULT_HANDOVER_AT","kind":"rust","init":"200_000"}
+{"file":"rust/guard/shared/src/tree/bind.rs","name":"MAX_BINDINGS","kind":"rust","init":"64"}
+{"file":"rust/guard/shared/src/tree/bind.rs","name":"MAX_VALUES","kind":"rust","init":"128"}
+{"file":"rust/guard/shared/src/tree/marks.rs","name":"GLOB_BASE","kind":"rust","init":"0x10_0000"}
+{"file":"rust/guard/shared/src/tree/marks.rs","name":"GLOB_LIMIT","kind":"rust","init":"0xFFF0"}
+{"file":"rust/guard/shared/src/tree/program/root.rs","name":"DEPTH","kind":"rust","init":"4"}
+{"file":"rust/guard/shared/src/tree/python.rs","name":"SCRIPT_BYTES","kind":"rust","init":"1 << 20"}
+{"file":"rust/guard/shared/src/tree/quoted.rs","name":"HELD","kind":"rust","init":"0xF_0000"}
+{"file":"rust/guard/shared/src/wait.rs","name":"WAIT_CEILING_S","kind":"rust","init":"90 * 60"}
+{"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"SHARED","kind":"rust","init":"2000"}
+{"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"CAP","kind":"rust","init":"65536"}
+{"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"KEEP","kind":"rust","init":"30"}
+{"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"WAVE_N","kind":"rust","init":"3"}
+{"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"WAVE_S","kind":"rust","init":"10.0"}
+{"file":"rust/guard/src/guards/agent_stall_hooks.rs","name":"last_record.STEP","kind":"rust","init":"65_536"}
+{"file":"rust/guard/src/guards/blocked_fetch_hooks.rs","name":"SOUGHT_CHARS","kind":"rust","init":"300"}
+{"file":"rust/guard/src/guards/builder_confine_hooks/background.rs","name":"TIMEOUT_MS","kind":"rust","init":"600_000"}
+{"file":"rust/guard/src/guards/builder_stop_hooks.rs","name":"ASK_LIMIT","kind":"rust","init":"Duration::from_secs(40)"}
+{"file":"rust/guard/src/guards/builder_stop_hooks/background.rs","name":"WAIT_S","kind":"rust","init":"170"}
+{"file":"rust/guard/src/guards/clone_sync_hooks.rs","name":"LISTINGS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
+{"file":"rust/guard/src/guards/clone_sync_hooks/solo.rs","name":"CACHE_S","kind":"rust","init":"300.0"}
+{"file":"rust/guard/src/guards/coordinator_hooks.rs","name":"PERMIT_SECONDS","kind":"rust","init":"600.0"}
+{"file":"rust/guard/src/guards/coordinator_hooks/logs.rs","name":"ONE_LINE_COMMANDS","kind":"rust","init":"2"}
+{"file":"rust/guard/src/guards/escalation_hooks.rs","name":"CHUNK","kind":"rust","init":"1 << 20"}
+{"file":"rust/guard/src/guards/escalation_hooks/owed.rs","name":"HOLD_MINUTES","kind":"rust","init":"60"}
+{"file":"rust/guard/src/guards/escalation_hooks/owed.rs","name":"WAIT_MINUTES","kind":"rust","init":"10"}
+{"file":"rust/guard/src/guards/escalation_hooks/owed.rs","name":"NOTED","kind":"rust","init":"3"}
+{"file":"rust/guard/src/guards/escalation_hooks/owed.rs","name":"SHARED","kind":"rust","init":"3"}
+{"file":"rust/guard/src/guards/finished_run_hooks/runs.rs","name":"SCRIPT_BYTES","kind":"rust","init":"256 * 1024"}
+{"file":"rust/guard/src/guards/gate_write_hooks.rs","name":"STRING","kind":"rust","init":"1"}
+{"file":"rust/guard/src/guards/guard_file_hooks.rs","name":"PERMIT_SECONDS","kind":"rust","init":"3600.0"}
+{"file":"rust/guard/src/guards/make_only_hooks/interp.rs","name":"DEPTH","kind":"rust","init":"3"}
+{"file":"rust/guard/src/guards/pair_hooks/state.rs","name":"PARALLEL_SPAN_S","kind":"rust","init":"60"}
+{"file":"rust/guard/src/guards/pool_idle_hooks/full.rs","name":"TAIL","kind":"rust","init":"16 << 10"}
+{"file":"rust/guard/src/guards/pool_idle_hooks/launched.rs","name":"NEWEST","kind":"rust","init":"3"}
+{"file":"rust/guard/src/guards/readme_hooks.rs","name":"SEGMENT_KEPT","kind":"rust","init":"120"}
+{"file":"rust/guard/src/guards/review_round_hooks.rs","name":"SPEC_ROUND_CAP","kind":"rust","init":"5"}
+{"file":"rust/guard/src/guards/review_round_hooks.rs","name":"PLAN_ROUND_CAP","kind":"rust","init":"2"}
+{"file":"rust/guard/src/guards/review_round_hooks.rs","name":"SNAP_MAX_BYTES","kind":"rust","init":"2_000_000"}
+{"file":"rust/guard/src/guards/review_round_hooks/count.rs","name":"READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks.rs","name":"DAY","kind":"rust","init":"86_400.0"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks/disk.rs","name":"FLOOR_GB","kind":"rust","init":"15.0"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks/disk.rs","name":"BUDGET_GB","kind":"rust","init":"100.0"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks/disk.rs","name":"TMP_HOURS","kind":"rust","init":"24.0"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks/disk.rs","name":"NAMED","kind":"rust","init":"6"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks/disk/audit.rs","name":"GB","kind":"rust","init":"1_000_000_000"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks/disk/audit.rs","name":"LARGEST","kind":"rust","init":"4"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks/disk/low.rs","name":"EVERY","kind":"rust","init":"Duration::from_secs(3600)"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/cargo.rs","name":"KEPT","kind":"rust","init":"16"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/cargo.rs","name":"KEPT_COVER","kind":"rust","init":"4"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/cargo.rs","name":"DEPTH","kind":"rust","init":"5"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/prune.rs","name":"FLOOR","kind":"rust","init":"Duration::from_secs(25 * 3600)"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/prune.rs","name":"DEPTH","kind":"rust","init":"4"}
+{"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/tmp.rs","name":"SAME_NUMBER","kind":"rust","init":"Duration::from_secs(86_400)"}
+{"file":"rust/guard/src/guards/shell_check_hooks.rs","name":"PARSE_LIMIT","kind":"rust","init":"Duration::from_secs(10)"}
+{"file":"rust/guard/src/guards/shell_check_hooks.rs","name":"MESSAGE_FILE_BYTES","kind":"rust","init":"200_000"}
+{"file":"rust/guard/src/guards/spec_commit_hooks/swept.rs","name":"GRACE","kind":"rust","init":"Duration::from_secs(600)"}
+{"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"RETRY_SLACK","kind":"rust","init":"300.0"}
+{"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"LONG_RUN","kind":"rust","init":"1800.0"}
+{"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"asking_gm.TAIL","kind":"rust","init":"262_144"}
+{"file":"rust/guard/src/guards/wake_calls_hooks.rs","name":"BAR","kind":"rust","init":"4"}
+{"file":"rust/guard/src/suite_tools/messages.rs","name":"REFUSE_BUDGET","kind":"rust","init":"1_800"}
+{"file":"rust/guard/src/suite_tools/messages/worst.rs","name":"MANY","kind":"rust","init":"40"}
+{"file":"scripts/container/setup-dev-env.sh","name":"CHECK_ONLY","kind":"knob","init":"0"}
+{"file":"scripts/container/setup-dev-env.sh","name":"ENSURE","kind":"knob","init":"0"}
+{"file":"scripts/gates/closing-checks.sh","name":"CLOSING_CHECKS_KEEP_MIN","kind":"default","init":"360"}
+{"file":"scripts/gates/static-run.sh","name":"STATIC_FAILED_KEEP","kind":"default","init":"50"}
+{"file":"scripts/gates/static-run.sh","name":"STATIC_FINDINGS","kind":"default","init":"3"}
+{"file":"scripts/gates/verify_wait.sh","name":"VERIFY_WAIT_S","kind":"default","init":"5400"}
+{"file":"scripts/gates/verify_wait.sh","name":"VERIFY_WAIT_STEP_S","kind":"default","init":"15"}
+{"file":"scripts/hooks/l7r-guard.sh","name":"L7R_GUARD_BUILD_SECS","kind":"default","init":"45"}
+{"file":"scripts/hooks/l7r-guard.sh","name":"L7R_GUARD_STALE_SECS","kind":"default","init":"0"}
+{"file":"scripts/hooks/l7r-guard.sh","name":"L7R_GUARD_DETACHED_SECS","kind":"default","init":"600"}
+{"file":"scripts/hooks/l7r-hook","name":"L7R_GUARD_HOOK","kind":"knob","init":"1"}
+{"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOT_CEILING","kind":"default","init":"900"}
+{"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOTS","kind":"default","init":"2"}
+{"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOTS_SMALL","kind":"default","init":"1"}
+{"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOT_HELD","kind":"knob","init":"1"}
+{"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOT_POLL","kind":"default","init":"0.5"}
+{"file":"scripts/hooks/lib/tool-source.sh","name":"L7R_TOOLS_WAIT_SECS","kind":"default","init":"1800"}
+{"file":"scripts/hooks/lib/tool-source.sh","name":"L7R_TOOLS_KEEP","kind":"default","init":"8"}
+{"file":"scripts/measure/callgrind.sh","name":"TOP","kind":"default","init":"40"}
+{"file":"scripts/state-sync.sh","name":"GIT_TERMINAL_PROMPT","kind":"knob","init":"0"}
+{"file":"scripts/sync-with-main.sh","name":"SYNC_LOCK_WAIT","kind":"default","init":"30"}
+{"file":"scripts/sync-with-main.sh","name":"SYNC_BACKUP_SECS","kind":"default","init":"120"}

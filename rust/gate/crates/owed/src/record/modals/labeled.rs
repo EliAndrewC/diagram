@@ -1,6 +1,6 @@
 //! A drawing page's NEW labeled item owes the pop-ups that read the page a look at their Guesses tab (feature 451 T226). A pop-up's
 //! `Drawing:` page moving owes it `modal-depiction` alone (`owed_row`), whose contract is the Depiction tab; the figure the map draws as a
-//! guess is a Guesses bullet (dev/modals.md M8, M11), which `modal-form` judges. So page session P7's two new GUESS items on 0097's
+//! guess is a Guesses bullet (docs/guidance/maps/modals.md M8, M11), which `modal-form` judges. So page session P7's two new GUESS items on 0097's
 //! drawing page (`barracks-length-ceiling`, `row-of-48-ft`) and P15's new UNRESEARCHED `toe-shoulder-past-corner` on 0057's reached no
 //! check of `sheet/barracks`' or `hamlet/marsh`'s Guesses tab. An item whose tag is new on the page, or whose label changed, to one of
 //! [`LABELS`], in a block whose words did not stand on the page before (a tag added to standing words is T192's tagging, which owes

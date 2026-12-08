@@ -78,13 +78,13 @@ echo "--- 3. a change the gate does not see (feature 405 T41, D15) ---"
 # a tree with the gate's own tools: a claims-round record passes; code does not, nor a `.rs` comment (never unseen), nor a `.py`
 # docstring since feature 449 T247 deleted `codeid.py`, which this section copied in (a `.py` file's id is its blob id now)
 S=$(mktemp -d); git -C "$S" init -q
-mkdir -p "$S/scripts/gates" "$S/l7r/diagram" "$S/rust/x" "$S/dev" "$S/docs/records"
+mkdir -p "$S/scripts/gates" "$S/l7r/diagram" "$S/rust/x" "$S/docs/settings" "$S/docs/records"
 # (`preflight.py` and `usage_log.py` were copied here too, and are gone: the preflight is the gate's since 449 T071, the usage log's
 # writer since 449 T129; the gate's wrapper below answers for both)
 printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > "$S/scripts/gates/l7r-gate.sh"; chmod +x "$S/scripts/gates/l7r-gate.sh"
 printf 'def f(x):\n    """Research: a claim - NONE"""\n    return x\n' > "$S/l7r/diagram/m.py"
 printf '// Research: a claim - NONE\nfn f(x: i32) -> i32 {\n    x + 1\n}\n' > "$S/rust/x/m.rs"
-printf '{}\n' > "$S/dev/claims-index.json"
+printf '{}\n' > "$S/docs/generated/claims-index.json"
 printf 'done:\n\t@sleep %s\n' "$NAP" > "$S/Makefile"
 git -C "$S" add -A; git -C "$S" -c user.email=t@t -c user.name=t commit -qm base
 "$S/scripts/gates/l7r-gate.sh" preflight --root "$S" --tree-snap "$S/.git/gate-tree.json"
@@ -96,8 +96,8 @@ CODE=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/rust/x/m.rs","o
 check "an Edit of a claim comment in a .rs file: refused" 2 "$(run "$S" "$DOC")"
 check "an Edit of a .py docstring: refused, its id its bytes since 449 T247" 2 "$(run "$S" "$PYDOC")"
 check "an Edit of a code token: refused" 2 "$(run "$S" "$CODE")"
-check "a Write of a claims-round record: let through" 0 "$(run "$S" "$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/dev/claims-index.json","content":"{\\"k\\": 1}\\n"}}' "$S")")"
-printf '{"k": 1}\n' > "$S/dev/claims-index.json"
+check "a Write of a claims-round record: let through" 0 "$(run "$S" "$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/docs/generated/claims-index.json","content":"{\\"k\\": 1}\\n"}}' "$S")")"
+printf '{"k": 1}\n' > "$S/docs/generated/claims-index.json"
 check "a commit of only those: let through" 0 "$(run "$S" "$COMMIT")"
 # 451 T530: an append by heredoc, then on its next line a commit of it - the tree unmoved at the hook, so the real tree check called
 # the commit unseen and the guard returned there (2026-11-27 about 17:40Z, a commit reached the clone while its gate ran)

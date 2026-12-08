@@ -303,14 +303,14 @@ fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
     );
     put(
         &root,
-        "dev/builder-policy.txt",
+        "docs/settings/builder-policy.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
     let r = brief();
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(!r.stderr.contains("departs"), "{}", r.stderr);
     std::fs::remove_dir_all(root.join("specs/9002-y")).unwrap();
-    std::fs::remove_file(root.join("dev/builder-policy.txt")).unwrap();
+    std::fs::remove_file(root.join("docs/settings/builder-policy.txt")).unwrap();
     let said = format!("REPAIR r1 (batch 9001-1, integrate: carry in conflict): the lane ejected {}, applied in your tree uncommitted - resolve what stands unmerged, `git add` it, make it green. Read first: {read}\n", &sha[..10]);
     assert!(r.stdout.contains(&said), "{}", r.stdout);
     // 462 T589: a fix's block names no consult and no coverage-as-you-go line

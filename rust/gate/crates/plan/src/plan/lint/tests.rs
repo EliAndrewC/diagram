@@ -151,7 +151,7 @@ fn each_open_task_owes_an_approach_block_once_the_plan_holds_one() {
     assert_eq!(
         tasks_without_approach(
             &dir,
-            "# Plan\n\n**Approach checklist**: docs/approach-checklist.md\n"
+            "# Plan\n\n**Approach checklist**: docs/guidance/process/approach-checklist.md\n"
         ),
         ["T01", "T02"]
     );
@@ -333,7 +333,7 @@ fn an_approach_block_past_a_megabyte_of_plan_done_is_found() {
     )
     .unwrap();
     let plan = format!(
-        "# Plan\n\n**Approach checklist**: docs/approach-checklist.md\n\n{}",
+        "# Plan\n\n**Approach checklist**: docs/guidance/process/approach-checklist.md\n\n{}",
         approach("T01", RED)
     );
     let at = dir.path().to_path_buf();

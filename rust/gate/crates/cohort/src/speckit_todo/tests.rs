@@ -350,11 +350,15 @@ fn feature_444s_row_carries_the_work_budgets_view() {
     assert!(r.stdout.contains(
         "    444-hamlet  hamlet  0/1  (no spec.md)\n      work budget: no standing record yet"
     ));
-    put(&dir, "dev/work-budget.md", "| stage |\n| a | b | c |\r\n");
+    put(
+        &dir,
+        "docs/generated/work-budget.md",
+        "| stage |\n| a | b | c |\r\n",
+    );
     assert!(run(&dir, &["--root", &root])
         .stdout
         .contains("0/1  (no spec.md)\n        c (1): a (b)\n        moved since"));
-    put(&dir, "dev/work-budget.md", "| x |\n");
+    put(&dir, "docs/generated/work-budget.md", "| x |\n");
     assert_eq!(run(&dir, &["--root", &root]).code, 1);
 }
 
@@ -364,13 +368,13 @@ fn the_view_summarizes_the_record_and_what_moved() {
     assert_eq!(lines(&dir).unwrap().len(), 1);
     put(
         &dir,
-        "dev/work-budget.md",
+        "docs/generated/work-budget.md",
         "# Work budget\n\n| stage | ops @40 | exponent | budget @40 | ops @40 | status |\n|---|---|---|---|---|---|\n| **the whole roll** | 1 | 1.1 | 9 | 2,000 | WITHIN |\n| streets | - | - | - | 5 | WITHIN |\n| walls | - | - | - | - | OVER |\n| wells | 1 | 1 | 1 | 3 | WITHIN |\n",
     );
     assert_eq!(
         lines(&dir).unwrap(),
         [
-            "work budget (dev/work-budget.md): the whole roll 2,000 counted operations @40, exponent 1.1, budget 9, WITHIN",
+            "work budget (docs/generated/work-budget.md): the whole roll 2,000 counted operations @40, exponent 1.1, budget 9, WITHIN",
             "  WITHIN (2): streets (5), wells (3)",
             "  OVER (1): walls",
             "  moved since the previous run (@40): none",
@@ -399,10 +403,10 @@ fn the_view_summarizes_the_record_and_what_moved() {
     );
     put(
         &dir,
-        "dev/work-budget.md",
+        "docs/generated/work-budget.md",
         "| stage | x |\n| **the whole roll** | 1 |\n",
     );
-    assert_eq!(lines(&dir).unwrap()[0], "work budget (dev/work-budget.md): the whole roll - counted operations @40, exponent -, budget -, -");
+    assert_eq!(lines(&dir).unwrap()[0], "work budget (docs/generated/work-budget.md): the whole roll - counted operations @40, exponent -, budget -, -");
     for bad in [
         json!([]).to_string(),
         json!({"summary": [1]}).to_string(),
@@ -431,7 +435,7 @@ fn the_view_summarizes_the_record_and_what_moved() {
     std::fs::remove_file(dir.join("docs/records/work-budget/3.json")).unwrap();
     std::fs::create_dir_all(dir.join("docs/records/work-budget/3.json")).unwrap();
     assert!(lines(&dir).is_err());
-    std::fs::write(dir.join("dev/work-budget.md"), b"\xff").unwrap();
+    std::fs::write(dir.join("docs/generated/work-budget.md"), b"\xff").unwrap();
     assert!(lines(&dir).is_err());
 }
 

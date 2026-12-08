@@ -6,7 +6,7 @@
 //! ident, `GUESS` or `NONE`. A checklist outside `CITED` (one under `.specify/`, an ident's `self-assessment.md`) has its citations
 //! handed back to be judged as every other citation is, so its tag cannot dangle where the walk does not reach.
 //!
-//! THE BASELINE (`dev/process-citation-baseline.jsonl`, D13's, shared with the settings' rows of T06): a checklist's row is
+//! THE BASELINE (`docs/settings/process-citation-baseline.jsonl`, D13's, shared with the settings' rows of T06): a checklist's row is
 //! `{"kind": "checklist", "file": <path>}`; a row of any other kind is not this module's. It only shrinks: a row whose checklist is
 //! now tagged or gone is refused (take the line out), and so is a row the merge base's copy lacks (at a hand-in, the base it names,
 //! `l7r_gate_core::delta_base`, as `gm_attributions` reads it); a baseline the base has none of is the first one, free.
@@ -18,7 +18,7 @@ use super::cite::{self, Citation, CITED};
 use crate::checks::{git_text, git_z};
 
 /// The baseline of what stood uncited when its rule landed (plan D13), its checklist rows T07's.
-pub(super) const BASELINE: &str = "dev/process-citation-baseline.jsonl";
+pub(super) const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
 /// A checklist row's `kind`.
 const KIND: &str = "checklist";
 /// The fix an untagged checklist is told.

@@ -4,13 +4,13 @@ Append-only: one dated entry a change.
 
 ## 2026-12-07
 
-Made by feature 481 T07 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/guards/02-guard-table.md` at a0ef067578, its relative links rewritten for this directory: the row opening "**FINDINGS DO NOT REACH THE GM UNFILTERED** (GM 2026-09-12)."; the row opening "**A QUESTION TO THE GM IS FILTERED, REVIEW OR NO REVIEW** (f". Cited by `rust/guard/src/guards/escalation_hooks.rs`.
+Made by feature 481 T07 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/guidance/process/guards/02-guard-table.md` at a0ef067578, its relative links rewritten for this directory: the row opening "**FINDINGS DO NOT REACH THE GM UNFILTERED** (GM 2026-09-12)."; the row opening "**A QUESTION TO THE GM IS FILTERED, REVIEW OR NO REVIEW** (f". Cited by `rust/guard/src/guards/escalation_hooks.rs`.
 
-Extended by feature 481 T10 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept. Moved verbatim from `docs/guards/05-guard-table.md` at cdf0f71b88, its relative links rewritten for this directory: the row opening "THE ESCALATION FILTER IS OWED ONLY FOR OPEN FINDINGS (feat" (line 4), and a paragraph of its decision. Its guard already cites it.
+Extended by feature 481 T10 (spec FR-001 to FR-003; plan D13, D14) beside the entry above, its label kept. Moved verbatim from `docs/guidance/process/guards/05-guard-table.md` at cdf0f71b88, its relative links rewritten for this directory: the row opening "THE ESCALATION FILTER IS OWED ONLY FOR OPEN FINDINGS (feat" (line 4), and a paragraph of its decision. Its guard already cites it.
 
 ## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 10 of `docs/guards/11-old-claude-md.md`; line 11 of `docs/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-10: cited; 11-11: sorted: escalation_hooks/promise.rs and owed.rs cite no ident; escalation_hooks.rs cites GM_ESCALATIONS_FILTERED and the promise goes through escalation-check.
+Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 10 of `docs/guidance/process/guards/11-old-claude-md.md`; line 11 of `docs/guidance/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-10: cited; 11-11: sorted: escalation_hooks/promise.rs and owed.rs cite no ident; escalation_hooks.rs cites GM_ESCALATIONS_FILTERED and the promise goes through escalation-check.
 
 | guard | what it does | escape |
 |---|---|---|

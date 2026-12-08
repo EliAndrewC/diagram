@@ -20,12 +20,12 @@ const OPERATIVE: [&str; 9] = [
     "CLAUDE.md",
     ".specify/memory/constitution.md",
     ".specify/templates/plan-template.md",
-    "docs/efficiency-tooling.md",
+    "docs/guidance/process/efficiency-tooling.md",
     "l7r/diagram/CLAUDE.md",
-    "docs/usage.md",
+    "docs/guidance/maps/usage.md",
     "tests/CLAUDE.md",
-    "dev/gate.md",
-    "docs/migration-plan.md",
+    "docs/guidance/engine/gate.md",
+    "docs/guidance/maps/migration-plan.md",
 ];
 
 /// A moved or renamed document must be re-pointed here, not silently skipped (feature 329: the usage document moved and the list went

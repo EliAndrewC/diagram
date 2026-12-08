@@ -42,10 +42,10 @@ check blocked "$ROOT/scripts/hooks/make-only-hooks.sh"
 check blocked "$ROOT/scripts/hooks/guard-file-hooks.sh"
 check blocked "$ROOT/.claude/settings.json"
 check blocked "$ROOT/.claude/settings.json" "x" "Write"
-check blocked "$ROOT/dev/switches.json"
-check blocked "$ROOT/dev/switches.json" "x" "Write"
-check blocked "$ROOT/dev/work-budget.json"  # feature 443 T03: the work budgets, written by make budget-set / budget-change
-check blocked "$ROOT/dev/work-budget.json" "x" "Write"
+check blocked "$ROOT/docs/settings/switches.json"
+check blocked "$ROOT/docs/settings/switches.json" "x" "Write"
+check blocked "$ROOT/docs/settings/work-budget.json"  # feature 443 T03: the work budgets, written by make budget-set / budget-change
+check blocked "$ROOT/docs/settings/work-budget.json" "x" "Write"
 # feature 449 T229 - the guards' own sources (the port moved what a guard refuses into rust/guard/src/ and the dispatcher script)
 check blocked "$ROOT/rust/guard/src/guards/make_only_hooks.rs"
 check blocked "$ROOT/rust/guard/src/guards/make_only_hooks.rs" "x" "Write"
@@ -185,9 +185,9 @@ seen ctx -q "make guard-edit FILE=Makefile" && { echo "  ok      the root Makefi
 
 echo
 echo "9. A GUARD FILE'S NAME IN SCRATCH IS NO GUARD FILE (451 T87): under /tmp or \$TMPDIR, outside every project tree"
-SCR=$(mktemp -d); mkdir -p "$SCR/dev" "$SCR/rust/guard/src/guards"; ln -s "$FIX" "$SCR/link"
+SCR=$(mktemp -d); mkdir -p "$SCR/docs/settings" "$SCR/rust/guard/src/guards"; ln -s "$FIX" "$SCR/link"
 check ok "$SCR/Makefile"
-check ok "$SCR/dev/work-budget.json" "x" "Write"
+check ok "$SCR/docs/settings/work-budget.json" "x" "Write"
 check ok "$SCR/rust/guard/src/guards/a_hooks.rs"
 check blocked "$SCR/link/Makefile"
 check blocked "/Makefile"

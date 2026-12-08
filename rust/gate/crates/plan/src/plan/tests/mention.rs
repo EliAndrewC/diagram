@@ -9,7 +9,7 @@ use super::{current, feature_at, repo, run, write_json, PLAN_TASKS};
 #[test]
 fn a_ticked_task_named_in_an_open_task_s_heading_owns_none_of_its_section() {
     let root = repo();
-    std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     // reviewed whole with T06's template heading; T04 ticked and its section archived
     let template = PLAN_TASKS.replace("## T06 the wells", "## T06 (<why: the finding>)");
     let dir = feature_at(&root, Some(&template), None, "375-x");

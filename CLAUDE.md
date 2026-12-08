@@ -3,16 +3,16 @@
 <!-- container-mounts: ..:/host-l7r-repo .cargo-cache:/home/agent/.cache/l7r-cargo-target -->
 
 This repository is the diagram project of the GM's L5R worldbuilding: building plans (Mode A) and settlement maps
-(Mode B), deliberately one package (`docs/package-boundary.md`). This file holds what every session needs every time
+(Mode B), deliberately one package (`docs/guidance/maps/package-boundary.md`). This file holds what every session needs every time
 and an index; the detail is in the `docs/` topic files it names, each opening with "Load this file when:".
 
 | you are | read |
 |---|---|
-| drawing a map or a building plan | `docs/usage.md` (Mode A detail: `docs/buildings.md`; before scripting a settlement map, `docs/migration-plan.md`) |
+| drawing a map or a building plan | `docs/guidance/maps/usage.md` (Mode A detail: `docs/guidance/maps/buildings.md`; before scripting a settlement map, `docs/guidance/maps/migration-plan.md`) |
 | changing the engine, a pool generator or a test | `l7r/diagram/CLAUDE.md` - the dev loop; it auto-loads under `l7r/diagram/`, `pool/` and `tests/` |
 | writing or checking the research record | `research/CLAUDE.md` - it auto-loads under `research/` |
 
-`docs/` is the repository's process; `dev/` is engine development and the append-only run records.
+`docs/` holds the documentation by kind: `guidance/` (process, engine, maps, research), `process/`, `records/`, `settings/` (tools' inputs), `generated/`.
 
 The GM's setting notes the research cites live in gm-assistant, mounted at `/host-l7r-repo/gm-assistant` (`setting/`,
 `cosmology/`, `campaigns/`), and in `/host-l7r-repo/setting/` (`make canon` searches both); the canonical campaign notes are
@@ -38,11 +38,11 @@ skills and Obsidian Portal are gm-assistant's.
 
 ### Research
 
-Constitution XII; every rule in full, with the GM's words: `docs/research-doctrine.md`.
+Constitution XII; every rule in full, with the GM's words: `docs/guidance/research/research-doctrine.md`.
 
 - A question about how a place was built, farmed, planted or lived in is a RESEARCH question: search (the `research-pass`
   agent) before asking the GM or writing "guess", or draw a new rendering decision as `UNRESEARCHED` onto
-  `make research-backlog`. The research and claims switches (`make switches`, `docs/switches.md`) change what binds.
+  `make research-backlog`. The research and claims switches (`make switches`, `docs/guidance/process/switches.md`) change what binds.
 - Whether a finding APPLIES is the record's and the reviewers' to rule, never the GM's; where the record is silent, take a
   knob or the easier route and say which. A number no research states is a knob, never a target (`make tunables`).
 - Every rendering decision is labeled - historically accurate, deliberate deviation, map drawing convention, guess,
@@ -57,7 +57,7 @@ reviewer note goes in `docs/process/reviewer-notes.md` alone - in full: `docs/pr
 
 ## Development workflow
 
-Constitution `.specify/memory/constitution.md`; the full text with the GM's rulings: `docs/spec-kit-and-reviews.md`; how
+Constitution `.specify/memory/constitution.md`; the full text with the GM's rulings: `docs/guidance/process/spec-kit-and-reviews.md`; how
 we work and why, each decision with its numbers: `docs/process/process-decisions.md`.
 
 - Feature work is a spec-kit feature (`/speckit-specify` -> plan -> tasks -> implement); a tweak is done directly. A number
@@ -74,11 +74,11 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 - A decision is recorded where it is made: `docs/process/process-decisions.md` or `docs/process/audits/`, in the same turn or landing.
 - An ad-hoc agent states its model: `model: sonnet` to read, fetch, translate or extract; no `model` and a prompt line
   `SESSION_MODEL: <what it judges or builds>` for anything that judges or builds. Review checks run on their occasion
-  (`docs/reviews.md`); a wave of 4 or more of one type is ONE `check-wave` Workflow call.
+  (`docs/guidance/process/reviews.md`); a wave of 4 or more of one type is ONE `check-wave` Workflow call.
 
 ## Verification and iteration
 
-Full text: `docs/efficiency-tooling.md` ("Verification and iteration, from the root CLAUDE.md, in full").
+Full text: `docs/guidance/process/efficiency-tooling.md` ("Verification and iteration, from the root CLAUDE.md, in full").
 
 - Everything runs through `make`: `make quick` while iterating, `make done` once at the end, backgrounded, never polled;
   `make done` reports every failure together - fix them all, re-run once.
@@ -88,7 +88,7 @@ Full text: `docs/efficiency-tooling.md` ("Verification and iteration, from the r
 
 ## Worktrees
 
-The full spec and every failure mode: `docs/worktrees.md`. A guard's message that still says "Session clones" means this
+The full spec and every failure mode: `docs/guidance/process/worktrees.md`. A guard's message that still says "Session clones" means this
 section (463 step 11 rewords them).
 
 - `/diagram` is the one checkout, clean on `main`: landed state and the rendered maps, never a workspace (render-sync is the
@@ -110,7 +110,7 @@ section (463 step 11 rewords them).
 Every guard has a test companion (`make hooks-test`), a message naming the compliant command, and an escape stating a
 reason of two words or more; every firing is recorded (`make audit`, `make guard-log GUARD=<name>`). What is enforced:
 `make guards`; each guard's rule and ruling: the `decision.md` of the idents it cites, `docs/process/<IDENT>/` (index:
-`docs/guards/CLAUDE.md`).
+`docs/guidance/process/guards/CLAUDE.md`).
 
 ## Key paths
 

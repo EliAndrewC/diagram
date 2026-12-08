@@ -19,7 +19,7 @@ printf 'agent\n' > "$C/.claude/agents/spec-fidelity.md"
 printf -- '- [ ] T84 the stop\n' > "$C/specs/451-x/tasks.md"
 printf '{"feature": "451-x", "task": "T84"}\n' > "$C/.git/task-starts.jsonl"
 # review-tier `builder`, where the section is owed (464 T117: past it nothing is)
-mkdir -p "$C/dev" && printf '{"review-tier": {"state": "builder"}}\n' > "$C/dev/switches.json"
+mkdir -p "$C/docs/settings" && printf '{"review-tier": {"state": "builder"}}\n' > "$C/docs/settings/switches.json"
 : > "$S"; : > "$OWN"
 printf '{"agentType":"general-purpose","description":"451 T84: the stop","spawnDepth":1}\n' > "${OWN%.jsonl}.meta.json"
 gate() {  # gate <exit> <text>: the stand-in gate's answer, its text kept in a file so its backticks are never run
@@ -54,7 +54,7 @@ stop general-purpose "done"
 [ -z "$OUT" ] && [ "$RC" = 0 ] && ok "a decided section" || no "a decided section" "rc=$RC $OUT"
 # 464 T117: at review-tier develop-to-main a builder owes no section, so an undecided one holds nothing
 gate 1 '451-x T84: its plan section carries no current CLEAR verdict - run `make decide F=451 T=T84` and dispatch the MODE 4 review it prints yourself, then fix what it finds'
-printf '{"review-tier": {"state": "develop-to-main"}}\n' > "$C/dev/switches.json"
+printf '{"review-tier": {"state": "develop-to-main"}}\n' > "$C/docs/settings/switches.json"
 stop general-purpose "done"
 [ -z "$OUT" ] && [ "$RC" = 0 ] && ok "past review-tier builder, no section owed" || no "past review-tier builder" "rc=$RC $OUT"
 

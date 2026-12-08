@@ -25,7 +25,7 @@ Independent review of a measured PERFORMANCE INCREASE in the diagram generator (
 A SECOND OCCASION (feature 435, the GM 2026-10-27: time is the goal of performance work, calls the measure): a PERFORMANCE
 TASK's diff, read hunk by hunk for whether it REMOVES work (fewer candidates, a screen, a kept result, an index, an early stop, a
 better algorithm, a loop moved into C) or only MOVES it (a helper inlined, functions merged, a builtin written out), beside its
-`make perf-ab` evidence (each arm's best and spread) and `docs/performance-checklist.md`'s answers in its plan. Your finding
+`make perf-ab` evidence (each arm's best and spread) and `docs/guidance/process/performance-checklist.md`'s answers in its plan. Your finding
 informs the task's report; it gates nothing, and you write no review record for this occasion.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
@@ -108,7 +108,7 @@ three criteria, citing before/after numbers:
   map now does; a 20% rise for a cosmetic change is not commensurate.)
 - **no good way around it** - was a cheaper implementation considered, and is there one? (Look at
   the hot function in the profile: a per-candidate scan of geometry that does not change during
-  the scan is the shape every slow generator here has had - `dev/performance.md`.)
+  the scan is the shape every slow generator here has had - `docs/guidance/engine/performance.md`.)
 
     make perf-audit VERDICT=justified NECESSARY="..." COMMENSURATE="..." NO_WAY_AROUND="..." AS=perf-audit ENV=<env>
     make perf-audit VERDICT=not-justified ...        (a cheaper way exists, or the cost is out of proportion)

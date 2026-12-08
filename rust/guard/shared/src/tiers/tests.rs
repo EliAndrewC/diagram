@@ -21,7 +21,7 @@ use crate::tempdir::{Held, TempDir};
 
 /// A repository of the develop branch layout (463 D2; 476 T03, step 11's unit R-G1): the checkout holding the git common directory,
 /// its trees under `.worktrees/`, the registry naming the coordinator's tree (`checks::testkit::new_layout`) - whose
-/// `dev/switches.json` is the record every reader reads (FR-006).
+/// `docs/settings/switches.json` is the record every reader reads (FR-006).
 struct Repo {
     checkout: Held<PathBuf>,
     common: PathBuf,
@@ -56,7 +56,7 @@ fn recorded(name: &str, record: &Value) -> (Repo, PathBuf) {
 }
 
 fn write(clone: &Path, body: &str) {
-    std::fs::create_dir_all(clone.join("dev")).unwrap();
+    std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
     std::fs::write(clone.join(FILE), body).unwrap();
 }
 
@@ -254,7 +254,7 @@ fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
     assert_eq!(seconds(&fresh.common, LAND_TIER_WAIT_S), Ok(60));
     std::fs::write(fresh.path().join("file"), "").unwrap();
     let err = set(&fresh.path().join("file"), LAND_TIER_WAIT_S, "60", BY).unwrap_err();
-    assert!(err.contains("dev/switches.json: "), "{err}");
+    assert!(err.contains("docs/settings/switches.json: "), "{err}");
 }
 
 #[test]
@@ -277,7 +277,7 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     assert_eq!(
         lines[0],
-        "tiers (the coordinator's tree's dev/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
+        "tiers (the coordinator's tree's docs/settings/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
     );
     assert_eq!(
         lines[1],
@@ -401,7 +401,7 @@ fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
     assert_eq!(k.takes("5"), Ok(()));
     let (t, _common) = recorded("tiers-builders", &json!({"builders": {"state": "5"}}));
     assert_eq!(builders_at(t.path()), Some(5));
-    assert_eq!(builders_at(&t.path().join("dev")), Some(5));
+    assert_eq!(builders_at(&t.path().join("docs/settings")), Some(5));
     assert_eq!(builders_at(&t.checkout.join(".worktrees/b1")), Some(5));
     write(
         t.path(),

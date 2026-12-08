@@ -36,11 +36,11 @@ trap lt_record EXIT
 # against the LEDGER it lands, and the pass log is the clone's, so a session that had run checks could never land tooling
 # without its rows (368, 2026-10-11: 168 passes owed against main's ledger). The ledger is append-only and merges by union.
 # GUARD_EDIT_OK: feature 444 amendment 11 - THE GUARD INVENTORIES LAND WITH THEIR GUARDS: `rust/gate/crates/checks/src/checks/documents/citation_inventory.rs` reads
-# docs/research-doctrine.md's rule table and each guard's rule stands in the decision.md of its ident under docs/process/ (481 T18; docs/guards/CLAUDE.md is their index), so a guard retired alone (the GM 2026-11-07: "you can
+# docs/guidance/research/research-doctrine.md's rule table and each guard's rule stands in the decision.md of its ident under docs/process/ (481 T18; docs/guidance/process/guards/CLAUDE.md is their index), so a guard retired alone (the GM 2026-11-07: "you can
 # remove that hook that blocks you") failed the worktree's checks with its rows left behind.
 # GUARD_EDIT_OK: 468 T07 - AN IGNORE FILE IS TOOLING: it changes no tracked file, so it cannot break the engine or a gate; the cargo
 # cache's ignore line (2026-11-28) was refused as not tooling and waited for a normal push.
-tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.claude/workflows/*|CLAUDE.md|*/CLAUDE.md|Makefile|.claude/settings.json|docs/make-targets.html|docs/records/review-ledger.md|docs/process/[[:upper:]]*/*|rust/guard/guide/*|docs/research-doctrine.md|.gitignore|*/.gitignore) return 0 ;; *) return 1 ;; esac; }
+tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.claude/workflows/*|CLAUDE.md|*/CLAUDE.md|Makefile|.claude/settings.json|docs/generated/make-targets.html|docs/records/review-ledger.md|docs/process/[[:upper:]]*/*|rust/guard/guide/*|docs/guidance/research/research-doctrine.md|.gitignore|*/.gitignore) return 0 ;; *) return 1 ;; esac; }
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
 # THE PATHS ARE THE LAYOUT RESOLVER'S (feature 463 T071, plan D2 and step 4's unit S0; `l7r-gate layout <name>`, asked in the tree):
@@ -113,15 +113,15 @@ fi
 # Makefile in FILES lands only with the clone's page current, and that page lands beside it.
 if grep -qx 'Makefile' <<< "$(printf '%s\n' "$@")"; then
   ( cd "$ROOT" && eval "${LAND_TOOLING_DOCS_CHECK:-scripts/gates/l7r-gate.sh make-docs . --check}" ) >/dev/null 2>&1 \
-    || die "docs/make-targets.html is stale against the clone's Makefile - run \`make docs\`, commit the page, and land again"
-  if ! grep -qx 'docs/make-targets.html' <<< "$(printf '%s\n' "$@")" && ! git -C "$ROOT" diff --quiet "$base" "$SRC" -- docs/make-targets.html 2>/dev/null; then
-    set -- "$@" docs/make-targets.html
-    printf 'land-tooling: docs/make-targets.html lands too - the page generated from the Makefile\n' >&2
+    || die "docs/generated/make-targets.html is stale against the clone's Makefile - run \`make docs\`, commit the page, and land again"
+  if ! grep -qx 'docs/generated/make-targets.html' <<< "$(printf '%s\n' "$@")" && ! git -C "$ROOT" diff --quiet "$base" "$SRC" -- docs/generated/make-targets.html 2>/dev/null; then
+    set -- "$@" docs/generated/make-targets.html
+    printf 'land-tooling: docs/generated/make-targets.html lands too - the page generated from the Makefile\n' >&2
   "$(dirname "${BASH_SOURCE[0]}")/gates/l7r-gate.sh" log usage --tool land-tooling-docs --kind step --outcome changed 2>/dev/null || true  # feature 406 T03 (D162); 449 T129
   fi
 fi
 for f in "$@"; do
-  tooling "$f" || die "$f is not tooling (scripts/, tests/, .claude/agents/, .claude/skills/, .claude/workflows/, a CLAUDE.md, the Makefile, .claude/settings.json, docs/make-targets.html, an ident directory's file (docs/process/<IDENT>/*), rust/guard/guide/*, docs/research-doctrine.md, a .gitignore) - it lands with its feature"
+  tooling "$f" || die "$f is not tooling (scripts/, tests/, .claude/agents/, .claude/skills/, .claude/workflows/, a CLAUDE.md, the Makefile, .claude/settings.json, docs/generated/make-targets.html, an ident directory's file (docs/process/<IDENT>/*), rust/guard/guide/*, docs/guidance/research/research-doctrine.md, a .gitignore) - it lands with its feature"
 done
 [ "$SRC" != HEAD ] || git -C "$ROOT" diff --quiet HEAD -- "$@" || die "uncommitted changes in FILES - commit them first; only committed work lands"
 # GUARD_EDIT_OK: feature 385 T53 (the round arbiter's fix on hour:385-approach-checklist@19) - OWED LEDGER ROWS ARE REFUSED FIRST: the
@@ -193,7 +193,7 @@ if ! git -C "$WT" apply --index "$patch" 2>/dev/null; then
   git -C "$WT" apply --index "$patch" 2>&1 | sed 's/^/  /' >&2
   [ "${PIPESTATUS[0]}" -eq 0 ] || die "FILES do not apply cleanly onto the latest main even after merging it - run scripts/sync-with-main.sh sync-in, then run this again"
 fi
-case " $* " in *" Makefile "*) ( cd "$WT" && make -s docs >/dev/null 2>&1 ) && git -C "$WT" add docs/make-targets.html 2>/dev/null ;; esac
+case " $* " in *" Makefile "*) ( cd "$WT" && make -s docs >/dev/null 2>&1 ) && git -C "$WT" add docs/generated/make-targets.html 2>/dev/null ;; esac
 subjects=$(git -C "$ROOT" log --format='- %s' "$base".."$SRC" -- "$@" | head -20)
 msg=$(printf 'Tooling from %s, landed alone mid-feature (make land-tooling, feature 379)\n\n%s\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n' "$(basename "$ROOT")" "$subjects")
 [ "$SRC" = HEAD ] || msg=$(printf 'Tooling from a [blocking] hand-in, landed at once by land-tooling'"'"'s route (make builder-done, feature 468 T46)\n\n%s\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n' "$subjects")

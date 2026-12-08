@@ -42,7 +42,7 @@ fn an_axis_is_thrown_alone_the_others_kept_and_a_release_returns_the_default() {
     );
     sets(&dir, "claims", "report");
     assert_eq!(read(&dir).port.state, "integrated");
-    let text = std::fs::read_to_string(dir.join("dev/switches.json")).unwrap();
+    let text = std::fs::read_to_string(dir.join("docs/settings/switches.json")).unwrap();
     assert!(text.starts_with("{\n  \"claims\": {\n    \"state\": \"report\""));
 }
 
@@ -62,7 +62,7 @@ fn an_empty_reason_and_an_unknown_state_or_axis_are_refused() {
 fn a_malformed_file_closes_and_a_throw_repairs_it() {
     let dir = repo("bad");
     for body in ["not json", "[]"] {
-        put(&dir, "dev/switches.json", body);
+        put(&dir, "docs/settings/switches.json", body);
         let sw = read(&dir);
         assert!(!sw.error.is_empty() && sw.claims.state == "clean" && sw.port.state == "rust-only",);
         assert!(describe(&sw).contains("MALFORMED"));
@@ -77,21 +77,21 @@ fn an_unknown_key_is_ignored_and_a_bad_claims_or_port_entry_closes_alone() {
     let dir = repo("unknown");
     put(
         &dir,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"scope\": {\"state\": \"locked\"}}",
     );
     assert!(read(&dir).error.is_empty());
-    put(&dir, "dev/switches.json", "{\"claims\": 3}");
+    put(&dir, "docs/settings/switches.json", "{\"claims\": 3}");
     let sw = read(&dir);
     assert!(sw.claims.state == "clean" && sw.claims.why.contains("the claims entry is MALFORMED"));
     commit(
         &dir,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"port\": {\"state\": \"integrated\"}}",
     );
     put(
         &dir,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"port\": {\"state\": \"nonsense\"}}",
     );
     let closed = read(&dir);
@@ -157,7 +157,7 @@ fn the_command_line_answers_bare_for_the_makefile_and_refuses() {
     assert_eq!(ask(&dir, &["idle"]).stdout, "0\n");
     assert!(ask(&dir, &["show"])
         .stdout
-        .starts_with("switches (dev/switches.json):"));
+        .starts_with("switches (docs/settings/switches.json):"));
     assert!(ask(&dir, &["set", "claims", "clean", "--why", "w"])
         .stdout
         .contains("clean"));
@@ -216,7 +216,7 @@ fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
     assert!(write(&dir, "research", "later", "w", "u").is_err());
     put(
         &dir,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"research\": {\"state\": \"later\"}}",
     );
     let bad = read(&dir);
@@ -231,11 +231,11 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     let knob = "{\"state\":\"clone\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}";
     put(
         &dir,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         &format!("{{\"hand-in-base\": {knob}, \"scope\": {{\"state\": \"locked\"}}}}"),
     );
     sets(&dir, "research", "deferred");
-    let text = std::fs::read_to_string(dir.join("dev/switches.json")).unwrap();
+    let text = std::fs::read_to_string(dir.join("docs/settings/switches.json")).unwrap();
     let now: serde_json::Value = serde_json::from_str(&text).unwrap();
     assert_eq!(
         now["hand-in-base"],
@@ -245,18 +245,20 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     // a key no reader names is still dropped (feature 185)
     assert!(now.get("scope").is_none());
     let shown = ask(&dir, &["show"]).stdout;
-    assert!(shown.contains("\ntiers (the coordinator's tree's dev/switches.json;"));
+    assert!(shown.contains("\ntiers (the coordinator's tree's docs/settings/switches.json;"));
     assert!(shown.contains("  hand-in-base       clone                  since t by E: w\n"));
     // outside a repository the directory's own file is read; a malformed file is replaced whole, as before
     let bare = scratch("tiers-kept-bare");
     assert!(ask(&bare, &["show"])
         .stdout
         .contains("  hand-in-base       origin                 (default)\n"));
-    put(&dir, "dev/switches.json", "{");
+    put(&dir, "docs/settings/switches.json", "{");
     sets(&dir, "claims", "report");
-    assert!(std::fs::read_to_string(dir.join("dev/switches.json"))
-        .unwrap()
-        .starts_with("{\n  \"claims\""));
+    assert!(
+        std::fs::read_to_string(dir.join("docs/settings/switches.json"))
+            .unwrap()
+            .starts_with("{\n  \"claims\"")
+    );
 }
 
 /// A worktree at `tree` of the repository whose common directory is `common`, from the files alone, as git writes it.
@@ -313,7 +315,7 @@ fn the_show_reads_the_tiers_from_the_resolver_s_switch_home() {
     let (_checkout, coordinator, b1) = develop_layout(&dir);
     let knob =
         "{\"hand-in-base\": {\"state\":\"staged\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}}";
-    put(&coordinator, "dev/switches.json", knob);
+    put(&coordinator, "docs/settings/switches.json", knob);
     for tree in [&coordinator, &b1] {
         let shown = ask(tree, &["show"]).stdout;
         assert!(shown.contains("  hand-in-base       staged "), "{tree:?}");

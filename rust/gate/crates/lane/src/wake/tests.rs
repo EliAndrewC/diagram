@@ -540,7 +540,7 @@ fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
     let env = |k: &str| (k != "HAND_IN_BASE").then(|| "0".to_owned());
     let knob = |base: &str| {
         let record = json!({"hand-in-base": {"state": base}}).to_string();
-        l7r_gate_core::ci::fixtures::put(t.path(), "dev/switches.json", &record);
+        l7r_gate_core::ci::fixtures::put(t.path(), "docs/settings/switches.json", &record);
     };
     // the variable that was the knob, given: refused, naming the command that sets it
     let given = wait_cli(&common, &|_| Some("clone".to_owned()));

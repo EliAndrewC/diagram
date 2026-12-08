@@ -430,7 +430,7 @@ fn performance_work_is_its_tag_after_the_id_or_the_checklist_perf_1_writes() {
     assert!(!performance("T05", "(451 T509) x [perf]", ""));
     assert!(!performance("T05", "(451 T509)[perf] x", ""));
     // `make task-add ... PERF=1`'s mark: the section's checklist heading, its own id's alone
-    let plan = "### T07 (why)\n\n### T07 Performance checklist (docs/performance-checklist.md - prompts)\n";
+    let plan = "### T07 (why)\n\n### T07 Performance checklist (docs/guidance/process/performance-checklist.md - prompts)\n";
     assert!(performance("T07", "the title", plan));
     assert!(!performance("T70", "the title", plan));
     assert!(!performance("T0", "the title", plan));

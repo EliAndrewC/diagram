@@ -1,4 +1,4 @@
-//! The Rust crates' checks (feature 444 T17, FR-011; feature 449 T067, from `rust_checks.py`; `dev/rust-tooling.md` "lint", "format",
+//! The Rust crates' checks (feature 444 T17, FR-011; feature 449 T067, from `rust_checks.py`; `docs/guidance/engine/rust-tooling.md` "lint", "format",
 //! "function cap"). Lint is clippy with `-D warnings` over each crate alone (`--no-deps`, 468 T109), the crates' `[lints.clippy]`
 //! denying `all` and `pedantic`; format is rustfmt; test is `cargo test`;
 //! cover is 100% of a crate's lines by its own tests, `cargo llvm-cov`. No crate is no work.

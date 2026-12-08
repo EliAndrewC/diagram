@@ -6,7 +6,7 @@
 //! a file in [`BASELINE`] may not grow past its row's bytes and may shrink and regrow to them; a file [`ROLLING`] declares whose
 //! tool does not roll over yet (`rolls` false) follows those two, its message naming its roll-over `task`; each file of a series
 //! whose tool rolls over (`rolls` true) is held within the bar. A file moved by `git mv` keeps its row, the row's path changed in
-//! the same change. The baseline only shrinks against the change's base, as `dev/process-citation-baseline.jsonl` does.
+//! the same change. The baseline only shrinks against the change's base, as `docs/settings/process-citation-baseline.jsonl` does.
 //! `--report` lists every tracked .md over the bar, judging nothing.
 
 use std::collections::BTreeMap;
@@ -24,7 +24,7 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-md-size";
 const CAP: usize = 20_000;
 /// One row `{"file","bytes"}` per .md over the bar when the check arms (484 T08 records it); 484 T04 moves both files where T03
 /// puts `dev/`'s process files.
-pub(super) const BASELINE: &str = "dev/md-size-baseline.jsonl";
+pub(super) const BASELINE: &str = "docs/settings/md-size-baseline.jsonl";
 /// One row `{"file","rolls","task"}` per file or series a tool appends to, `file` a path or a glob (`*` crosses `/`).
 pub(super) const ROLLING: &str = "dev/md-rolling.jsonl";
 const USAGE: &str = "usage: l7r-gate check md-size [--report] [--base <rev>]\n";

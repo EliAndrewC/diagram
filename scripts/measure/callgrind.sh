@@ -43,10 +43,10 @@ cargo=$real/.cargo/bin/cargo; [ -x "$cargo" ] || cargo=cargo
 stage=$(mktemp -d "${TMPDIR:-/tmp}/l7r-callgrind-stage.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 # ONLY WHAT THE BUILD READS: the Rust tree, cargo's config and the three files outside rust/ an include_str! names
-# (dev/builder-policy.txt, scripts/container/*.pin; found 2026-12-01 by resolving every include path). The whole tree
+# (docs/settings/builder-policy.txt, scripts/container/*.pin; found 2026-12-01 by resolving every include path). The whole tree
 # (246 MB) also failed: the sandbox refuses tar's chmod of tests/hooks/*-hooks.sh, so the extraction exited 2.
-git -C "$root" archive "$sha" rust .cargo dev/builder-policy.txt scripts/container | tar -x -C "$stage" \
-  || die "git archive $short of rust/, .cargo/, dev/builder-policy.txt and scripts/container/ failed - a path above names what broke"
+git -C "$root" archive "$sha" rust .cargo docs/settings/builder-policy.txt scripts/container | tar -x -C "$stage" \
+  || die "git archive $short of rust/, .cargo/, docs/settings/builder-policy.txt and scripts/container/ failed - a path above names what broke"
 mkdir -p "$src" "$out" || die "cannot make $src or $out"
 rsync -rl --checksum --delete "$stage"/ "$src"/ || die "syncing $short into $src failed"
 rm -rf "$stage"

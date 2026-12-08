@@ -28,7 +28,7 @@ fn world(tag: &str) -> l7r_shared::tempdir::TempDir {
             "docs/process/NEW_RULE/ident.json",
             "{\"label\": \"MEASURED\"}\n",
         );
-        put(root, "dev/claims-index.json", RESEARCH_INDEX);
+        put(root, "docs/generated/claims-index.json", RESEARCH_INDEX);
     })
 }
 

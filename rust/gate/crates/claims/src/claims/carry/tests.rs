@@ -27,7 +27,7 @@ fn feature(root: &Path) {
 }
 
 fn index_set(root: &Path, key: &str, row: Value) {
-    let p = root.join("dev/claims-index.json");
+    let p = root.join("docs/generated/claims-index.json");
     let mut ix: Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
     ix[key] = row;
     std::fs::write(p, ix.to_string()).unwrap();
@@ -47,7 +47,7 @@ fn the_switch_and_the_record() {
         ("{\"claims\": {\"state\": \"odd\"}}", "clean"),
         ("{\"claims\": {\"state\": \"report\"}}", "report"),
     ] {
-        put(&root, "dev/switches.json", text);
+        put(&root, "docs/settings/switches.json", text);
         assert_eq!(claims_mode(&root), mode, "{text}");
     }
     feature(&root);
@@ -107,7 +107,7 @@ fn filing_clean(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = filing(tag);
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     root
@@ -121,7 +121,7 @@ fn a_carry_is_filed_only_where_the_switch_and_the_delta_allow() {
         .contains("the claims switch is at report"));
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     assert!(!touches_engine(&root));
@@ -191,7 +191,7 @@ fn a_python_change_is_engine_code_as_any_engine_path_s_is() {
     commit_as_origin(&root, "features");
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     assert!(!touches_engine(&root));
@@ -250,9 +250,10 @@ fn drifted(tag: &str) -> l7r_shared::tempdir::TempDir {
         &root,
         &["record", "--bundle", &o, "--reply", &r.to_string_lossy()],
     );
-    let ix: Value =
-        serde_json::from_str(&std::fs::read_to_string(root.join("dev/claims-index.json")).unwrap())
-            .unwrap();
+    let ix: Value = serde_json::from_str(
+        &std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap(),
+    )
+    .unwrap();
     let mut row = ix[GAP].clone();
     row["verdict"] = json!("DRIFTED");
     row["outside"] = json!(true);
@@ -266,7 +267,7 @@ fn at_clean(tag: &str) -> l7r_shared::tempdir::TempDir {
     let root = drifted(tag);
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     root

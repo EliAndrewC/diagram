@@ -8,7 +8,7 @@ pub mod lock;
 pub mod stamp;
 pub mod state;
 
-/// The time ratchets (`l7r-gate measure ratchet`, `dev/ratchets.json`), beside the cost tools' shared helpers.
+/// The time ratchets (`l7r-gate measure ratchet`, `docs/settings/ratchets.json`), beside the cost tools' shared helpers.
 pub mod measure {
     pub use l7r_gate_core::measure::*;
     pub mod ratchet;

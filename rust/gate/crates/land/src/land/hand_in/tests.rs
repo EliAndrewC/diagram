@@ -768,7 +768,7 @@ fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
     put(&tree, "specs/449-x/plan.md", &format!("# Plan\n\n{stub}"));
     put(
         &tree,
-        "docs/approach-checklist.md",
+        "docs/guidance/process/approach-checklist.md",
         "## A. the approach\n\n1. one\n13. one the stub leaves unanswered\n",
     );
     if !kind.is_empty() {
@@ -909,7 +909,7 @@ fn the_base_is_read_from_the_clone_s_record_by_every_tree_and_never_from_the_env
     let (dir, root, tree) = pool("hand-in-knob");
     let record = |at: &Path, base: &str| {
         let entry = format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}");
-        put(at, "dev/switches.json", &entry);
+        put(at, "docs/settings/switches.json", &entry);
     };
     // no record: today's base, from the clone and from its tree
     assert_eq!(base_of(&root, None), Ok(Base::Origin));
@@ -956,7 +956,7 @@ fn a_decisions_only_hand_in_is_refused_at_builder_and_accepted_at_develop_to_mai
     let (fx, tree) = briefed_as("hand-in-tier-main", "fix");
     put(
         &fx.root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
     );
     let said = hand(&fx, &tree, "449 T1: the work");

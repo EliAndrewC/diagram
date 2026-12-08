@@ -3,7 +3,7 @@
 //! drawn, and the frame its feature sets - the feature's box in that frame and the angle the caption takes. Read once a sheet, from the
 //! shapes the sheet reader gives ([`crate::labels::hand_sheet::read_sheet`]).
 //!
-//! Research: the declared captions - NONE: the sheet's declarations read as the sheet states them (docs/buildings.md, feature 340), deciding nothing about where a caption stands
+//! Research: the declared captions - NONE: the sheet's declarations read as the sheet states them (docs/guidance/maps/buildings.md, feature 340), deciding nothing about where a caption stands
 
 use std::collections::{BTreeMap, BTreeSet};
 

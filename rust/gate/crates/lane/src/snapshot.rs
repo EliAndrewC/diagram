@@ -397,7 +397,7 @@ pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
 /// script missing or failing is no stop - the next gate call starts the refresh, as before.
 ///
 /// "The clone" is the layout resolver's switch home (463 T068): today's clone, the coordinator's tree in the develop branch layout,
-/// the tree whose `dev/switches.json` `tools_check` reads (463 T071's `tools_clone_of`), never the main checkout.
+/// the tree whose `docs/settings/switches.json` `tools_check` reads (463 T071's `tools_clone_of`), never the main checkout.
 pub fn tools(common: &Path) {
     let clone = &l7r_shared::layout::Layout::from_common(common).switch_home();
     let null = std::process::Stdio::null;

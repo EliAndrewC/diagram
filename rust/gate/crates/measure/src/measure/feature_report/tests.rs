@@ -82,7 +82,7 @@ pub fn tree(tag: &str) -> TempDir {
         "{\"verdict\": \"BLOCKED\"}",
     );
     put(&d, "l7r/x.py", "a\n");
-    put(&d, "dev/claims-index.json", "{}\n");
+    put(&d, "docs/generated/claims-index.json", "{}\n");
     let s1 = commit(&d, "Feature 901: the spec", "2026-11-01T08:05:00+00:00");
     put(
         &d,

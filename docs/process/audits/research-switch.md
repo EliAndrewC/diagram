@@ -14,7 +14,7 @@ cadence-days: 7
 covers: rust/guard/src/guards/research_switch_hooks.rs
 ---
 
-451 T244: a `research` state in `dev/switches.json` beside claims and port (`open` or `deferred`), thrown with the GM's words by
+451 T244: a `research` state in `docs/settings/switches.json` beside claims and port (`open` or `deferred`), thrown with the GM's words by
 `make research-deferred` / `make research-open`. While deferred: a physical task's research boxes take `deferred: UNRESEARCHED`; a
 port stage's end lists its backlog (`make research-backlog STAGE=`) instead of searching it; a `research-pass` dispatch and a
 `make page-session` start are refused naming the switch (`RESEARCH_OK="<reason>"` escapes, recorded). A malformed or missing entry

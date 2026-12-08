@@ -71,13 +71,13 @@ fn in_the_layout_the_base_is_the_coordinator_s_record_and_no_repository_is_refus
     // the common directory's parent - the main checkout in the new layout - says nothing; the coordinator's record is the knob
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"hand-in-base\": {\"state\": \"clone\"}}",
     );
     assert_eq!(base_of(&tree, None), Ok(Base::Origin));
     put(
         &coordinator,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"hand-in-base\": {\"state\": \"staged\"}}",
     );
     for cwd in [&tree, &root, &tree.join("rust")] {

@@ -41,8 +41,8 @@ pub fn named(file: &str) -> bool {
         || hit(&HOOK_SCRIPT, file)
         || file.ends_with("/.claude/settings.json")
         || file.ends_with("/tests/rolls.py")
-        || file.ends_with("/dev/switches.json")
-        || file.ends_with("/dev/work-budget.json");
+        || file.ends_with("/docs/settings/switches.json")
+        || file.ends_with("/docs/settings/work-budget.json");
     (guarded && !hit(&HELD_SUITE, file)) || source(file)
 }
 

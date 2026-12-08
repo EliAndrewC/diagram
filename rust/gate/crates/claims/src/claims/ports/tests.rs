@@ -242,7 +242,7 @@ fn what_rekey_says_and_its_exit() {
         ..Rekeyed::default()
     };
     assert_eq!(say(&done, &mut o), 1);
-    assert_eq!(o.out, "claims-rekey: 1 claim row(s) carried to their port (dev/claims-ports.json), each owed a full check of its new code (ported); 0 dropped, a claim of NONE research ported into a tooling crate (ask:449-T148-claims)\nclaims-rekey: unported: b - why\n");
+    assert_eq!(o.out, "claims-rekey: 1 claim row(s) carried to their port (docs/settings/claims-ports.json), each owed a full check of its new code (ported); 0 dropped, a claim of NONE research ported into a tooling crate (ask:449-T148-claims)\nclaims-rekey: unported: b - why\n");
 }
 
 #[test]
@@ -262,11 +262,11 @@ fn the_deferred_list_follows_its_units() {
         &PortMap::from(ports()),
         &cur()
     ));
-    std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     save_deferred(&root, &d).unwrap();
     // written as the list is kept: `json.dumps(indent=1)`, its keys in their order
     assert_eq!(
-        std::fs::read_to_string(root.join("dev/claims-deferred.json")).unwrap(),
+        std::fs::read_to_string(root.join("docs/settings/claims-deferred.json")).unwrap(),
         "{\n \"why\": \"w\",\n \"units\": [\n  \"rust/mode_a/src/lib.rs::SPAN\",\n  \"l7r/diagram/x.py::f\"\n ],\n \"keys\": [\n  \"rust/mode_a/src/lib.rs::helper#helper\"\n ]\n}\n"
     );
     assert!(save_deferred(&root.join("no/such"), &d).is_err());
@@ -292,7 +292,7 @@ fn the_push_refuses_a_claim_on_a_deleted_unit_no_port_carried() {
     let got = unported(&cur, &base, &before, &unmapped, &mut all_gone);
     // every claimed row of a deleted `.py` unit, its UNCLAIMED row and the Rust row aside
     assert_eq!(got.len(), 5, "{got:?}");
-    assert!(got[0].starts_with("unported: l7r/diagram/m.py::SPAN#span - its unit l7r/diagram/m.py::SPAN is deleted, and dev/claims-ports.json maps it to no unit: if it was ported, add `\"l7r/diagram/m.py::SPAN\": {\"to\": \"rust/<crate>/src/<file>.rs::<item>\", \"by\": \"<feature> <task>\"}` under its `ports`"), "{}", got[0]);
+    assert!(got[0].starts_with("unported: l7r/diagram/m.py::SPAN#span - its unit l7r/diagram/m.py::SPAN is deleted, and docs/settings/claims-ports.json maps it to no unit: if it was ported, add `\"l7r/diagram/m.py::SPAN\": {\"to\": \"rust/<crate>/src/<file>.rs::<item>\", \"by\": \"<feature> <task>\"}` under its `ports`"), "{}", got[0]);
     // a unit still in another scope is not deleted
     assert!(unported(&cur, &base, &before, &unmapped, &mut |_: &str| false).is_empty());
     // mapped, not yet carried: rekey; carried or dropped: nothing; stuck: its fix; unmapped: the map's
@@ -479,7 +479,7 @@ fn a_retired_unit_still_in_the_tree_is_refused() {
         asked.push(u.to_owned());
         u != OLD
     };
-    let still = "unported: l7r/diagram/m.py::OLD - retired but still present: dev/claims-ports.json's `retired` names a unit deleted because the research overruled its rule; delete the unit, or take it out of `retired`";
+    let still = "unported: l7r/diagram/m.py::OLD - retired but still present: docs/settings/claims-ports.json's `retired` names a unit deleted because the research overruled its rule; delete the unit, or take it out of `retired`";
     let got = unported(&cur, &base, &before, &retired_map(), &mut gone);
     assert_eq!(got, [still]);
     let empty = Index::new();
@@ -513,7 +513,7 @@ fn retired_push(base: &Index, map: &PortMap) -> Vec<String> {
 }
 
 fn new_ask(finding: &str, why: &str) -> Vec<String> {
-    vec![format!("unported: {OLD_KEY} - dev/claims-ports.json retires its unit (449 T999, {}), but its `finding` {finding} {why}: retire only a claim whose claims round found the research against it: name that finding's key under `finding`; else a new ask (`make arbiter-ask`) (ask:449-T184-elongated-retired-2)", page())]
+    vec![format!("unported: {OLD_KEY} - docs/settings/claims-ports.json retires its unit (449 T999, {}), but its `finding` {finding} {why}: retire only a claim whose claims round found the research against it: name that finding's key under `finding`; else a new ask (`make arbiter-ask`) (ask:449-T184-elongated-retired-2)", page())]
 }
 
 #[test]
@@ -589,7 +589,7 @@ fn a_retired_claim_in_step_whose_finding_is_mislabeled_passes_and_its_row_drops(
     // what rekey says of it
     let mut o = Out::default();
     assert_eq!(say(&done, &mut o), 0);
-    assert_eq!(o.out, format!("claims-rekey: 1 claim row(s) carried to their port (dev/claims-ports.json), each owed a full check of its new code (ported); 0 dropped, a claim of NONE research ported into a tooling crate (ask:449-T148-claims)\nclaims-rekey: 1 claim row(s) of a retired unit dropped (dev/claims-ports.json's `retired`), its rule overruled by {} (ask:449-T184-elongated-retired)\n", page()));
+    assert_eq!(o.out, format!("claims-rekey: 1 claim row(s) carried to their port (docs/settings/claims-ports.json), each owed a full check of its new code (ported); 0 dropped, a claim of NONE research ported into a tooling crate (ask:449-T148-claims)\nclaims-rekey: 1 claim row(s) of a retired unit dropped (docs/settings/claims-ports.json's `retired`), its rule overruled by {} (ask:449-T184-elongated-retired)\n", page()));
     // the deferred list drops its unit and its keys, and a unit still claimed keeps them
     let mut d = json!({"why": "w", "units": [OLD, "l7r/diagram/x.py::f"], "keys": [OLD_KEY]});
     assert!(carry_deferred(&mut d, &retired_map(), &cur));

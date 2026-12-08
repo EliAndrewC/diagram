@@ -14,7 +14,7 @@ use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
 #[test]
 fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     let root = repo();
-    std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     // reviewed whole, T06's unfilled stub among its blocks
     let [_, stub, ..] = stubs("T06");
     let template = PLAN_TASKS.replace("## T06 the wells\n\n- a well by the kitchen\n", &stub);
@@ -78,7 +78,7 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
 #[test]
 fn a_withdrawn_form_box_whose_filled_block_was_removed_is_still_answered_for() {
     let root = repo();
-    std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     let line = "- [x] T06 the wells Withdrawn 2026-11-26: a duplicate of T05";
     let boxes = format!("# Tasks\n\n- [ ] T05 the bath\n{line}\n");

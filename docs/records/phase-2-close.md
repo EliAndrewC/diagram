@@ -21,4 +21,4 @@ The Rust edit's 22.0 s: recorded phases 16 s (preflight 5, the kept pytest 4, st
 - Phase 4: `uncovered-in-diff.py`, `uncovered_marks.py`, `tooling_reuse_time.py`, `collect_cost.py`, `collect_probe.py`, `dead_closure.py`, `check-entry-headings.py`, `_invocation.py`, the `make audit` recipe that reads `CLASSES`, and the gate recipe's pytest line.
 - Kept tests, ported with what they test: the ten named in T78's plan.
 
-**Not done, carried to the phases that own it.** The docs that still describe the incremental gate (`docs/efficiency-tooling.md`, `dev/gate.md`, `dev/rust-tooling.md`) are stale in those passages; `dev/coverage-exempt.json`, `l7r-gate coverage-exempt`, `delta cov-scope` and `check stale-dirs` no longer have a caller.
+**Not done, carried to the phases that own it.** The docs that still describe the incremental gate (`docs/guidance/process/efficiency-tooling.md`, `docs/guidance/engine/gate.md`, `docs/guidance/engine/rust-tooling.md`) are stale in those passages; `docs/settings/coverage-exempt.json`, `l7r-gate coverage-exempt`, `delta cov-scope` and `check stale-dirs` no longer have a caller.

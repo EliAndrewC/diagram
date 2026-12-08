@@ -1,4 +1,4 @@
-//! The engine code the Rust port replaces, exempt from the coverage floor (feature 449 T72, from `l7r/diagram/ci/coverage_exempt.py`; feature 448, the GM 2026-11-02). The record is `dev/coverage-exempt.json`; a file not
+//! The engine code the Rust port replaces, exempt from the coverage floor (feature 449 T72, from `l7r/diagram/ci/coverage_exempt.py`; feature 448, the GM 2026-11-02). The record is `docs/settings/coverage-exempt.json`; a file not
 //! in it owes 100%. An entry names the stages whose old code it is, and is stale once its file is gone or every one of those stages is accepted in Rust. An entry naming no stages is refused: the round arbiter's
 //! `ask:449-T72-coverage-exempt` dropped the import-graph check that alone gave one a meaning, the engine it served being deleted.
 
@@ -10,8 +10,8 @@ use serde_json::{json, Value};
 
 use crate::codeid::{parsed, stated};
 
-const RECORD: &str = "dev/coverage-exempt.json";
-const BUDGETS: &str = "dev/work-budget.json";
+const RECORD: &str = "docs/settings/coverage-exempt.json";
+const BUDGETS: &str = "docs/settings/work-budget.json";
 const RULING: &str = "the GM, 2026-11-02: \"We can relax that for the engine code at this pooint since that's going away, so long as we maintain it for our other Python code not currently slated to be removed (tools, automated checks for hand-drawn maps, etc).\"";
 
 fn stages_of(entry: &Value) -> Vec<&str> {

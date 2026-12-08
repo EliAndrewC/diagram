@@ -4,11 +4,11 @@
 //! the rest is the drafting engine, the plan's step 3.
 //!
 //! THE PYTHON IS DELETED: `compound_model.py` and `compound_parts.py` went with T152's rebuild, and the audit's copy of what is here
-//! (`pack_audit/engine.py`) with the Python audit, its lockstep retired with it (feature 449 T212; `specs/449-rust-codebase/engine-plan.md`: lockstep tests retire with their Python): this module's own tests pin its behavior, and the pool sweep (`crate::pool_sweep`) puts every pool sheet and red fixture through it. Its claims were carried here by `dev/claims-ports.json`.
+//! (`pack_audit/engine.py`) with the Python audit, its lockstep retired with it (feature 449 T212; `specs/449-rust-codebase/engine-plan.md`: lockstep tests retire with their Python): this module's own tests pin its behavior, and the pool sweep (`crate::pool_sweep`) puts every pool sheet and red fixture through it. Its claims were carried here by `docs/settings/claims-ports.json`.
 //!
 //! THE GENERATOR (feature 449 T152): the Mode A compound generator rebuilt in Rust from its derivation
 //! (`specs/449-rust-codebase/derivations/T208-compound.md`, judged SOUND and budgeted per pool sheet), never ported - its submodules below,
-//! written from the derivation, docs/buildings.md, docs/building-programs.md and the pages they cite: the program read from its spec file
+//! written from the derivation, docs/guidance/maps/buildings.md, docs/guidance/maps/building-programs.md and the pages they cite: the program read from its spec file
 //! ([`spec`]), the grid ([`grid`]) and the span search ([`span`]), the buildings and doors seated ([`layout`]), the open ground's sweep
 //! ([`ground`]), the parts ([`parts`], [`fixtures`]), the sheet written with its captions declared ([`emit`], [`emit_parts`]) and the command
 //! ([`cli`]). The distances and predicates above them are the audit's, and the generator seats by the same ones.

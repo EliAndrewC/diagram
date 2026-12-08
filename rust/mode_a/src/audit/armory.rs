@@ -1,4 +1,4 @@
-//! The armory's SITE (feature 449 T303; docs/building-programs.md knob 4): one choice rolled from the map's seed among the sites a sheet
+//! The armory's SITE (feature 449 T303; docs/guidance/maps/building-programs.md knob 4): one choice rolled from the map's seed among the sites a sheet
 //! offers - the gate range where the main gate is drawn as one, an end bay of the office hall, or a store of its own - and the sheet
 //! drawing its armory where the roll says, its `**Form**:` line naming the form. Where a store of its own stands is the sheet's: no
 //! source places one, and a seat rule would forbid what the round arbiter's ruling allows (spec-fidelity MODE 4, 2026-11-22). Where the

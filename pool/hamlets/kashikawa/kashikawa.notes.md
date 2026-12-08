@@ -556,7 +556,7 @@ All three corrections matter, because they are what a future session would act o
   bed 0 stands west of the line and **threshing yard 1** - house 1's yard - stands east of it. The
   first entry missed the yard entirely.
 - **The distances were measured on the axis-aligned `x/y/w/h` rects, not the DRAWN polygons.** Read
-  the way `dev/placement.md` requires, garden bed 0 is **3.40 ft** off the line (not 2.81) and
+  the way `docs/guidance/engine/placement.md` requires, garden bed 0 is **3.40 ft** off the line (not 2.81) and
   threshing yard 1 is **3.64 ft**. This is the same error these notes record fixing in feature 121 -
   *"the bundle placer used to clear an axis-aligned rect for a house the map draws raked"*.
 - **Overlap is NOT what refuses the bridge.** The narrowest free corridor across the gap is

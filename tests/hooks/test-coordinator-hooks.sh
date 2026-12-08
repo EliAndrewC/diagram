@@ -13,7 +13,7 @@ W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 W=$(cd "$W" && pwd -P)
 export GUARD_LOG_DIR="$W/log" L7R_PERMIT_NOW=1000
 C="$W/c"; T="$W/c-t1"
-mkdir -p "$C/.git" "$C/specs/461-lane" "$C/specs/449-rust-codebase" "$C/rust/guard/src" "$C/scripts" "$C/dev" "$C/docs/records" "$T/rust/guard/src" "$W/scratch"
+mkdir -p "$C/.git" "$C/specs/461-lane" "$C/specs/449-rust-codebase" "$C/rust/guard/src" "$C/scripts" "$C/docs/settings" "$C/docs/records" "$T/rust/guard/src" "$W/scratch"
 export COORDINATOR_ROOT="$C"
 for f in specs/461-lane/spec.md specs/461-lane/plan.md specs/461-lane/request.md specs/461-lane/tasks.md rust/guard/src/lib.rs scripts/x.sh; do echo x > "$C/$f"; done
 pool() { printf '{"trees": [{"tree": "%s", "feature": "461", "tasks": ["T1"], "since": ""}]}\n' "$T" > "$C/.git/builder-pool.json"; }

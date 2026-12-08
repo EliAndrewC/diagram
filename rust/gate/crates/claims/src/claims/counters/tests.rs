@@ -120,8 +120,10 @@ fn anything_else_is_code() {
 }
 
 fn index(root: &std::path::Path) -> Value {
-    serde_json::from_str(&std::fs::read_to_string(root.join("dev/claims-index.json")).unwrap())
-        .unwrap()
+    serde_json::from_str(
+        &std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap(),
+    )
+    .unwrap()
 }
 
 /// A Rust claim cleared (the `.py` unit's arm left with the engine's Python, feature 449 T158). The rows are written as a check records them (their code the base's), so no bundle round is run.
@@ -146,7 +148,7 @@ fn the_clear_records_a_rust_claim() {
     }
     put(
         &root,
-        "dev/claims-index.json",
+        "docs/generated/claims-index.json",
         &Value::Object(idx).to_string(),
     );
     let gained = counted.replace(
@@ -188,7 +190,7 @@ fn a_counter_beside_a_changed_constant_is_not_cleared() {
     }
     put(
         &root,
-        "dev/claims-index.json",
+        "docs/generated/claims-index.json",
         &Value::Object(idx).to_string(),
     );
     let counted = lib.replace(
@@ -223,7 +225,7 @@ fn at_a_hand_in_the_clear_reads_the_base_s_version() {
     }
     put(
         &root,
-        "dev/claims-index.json",
+        "docs/generated/claims-index.json",
         &Value::Object(idx).to_string(),
     );
     let base = commit(&root, "another task's staged batch");

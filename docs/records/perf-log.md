@@ -17,7 +17,7 @@ kept is `20261031T173305Z-444-start-diagram-backlog.json`. What replaced them me
 constitution VI as restated by v2.37.0):
 
     make work-budget                    # each hamlet stage's counted operations at 10/20/40/80 households against its budget
-    make work-budget WRITE=1            # the same, replacing the standing record dev/work-budget.md (runs under docs/records/work-budget/)
+    make work-budget WRITE=1            # the same, replacing the standing record docs/generated/work-budget.md (runs under docs/records/work-budget/)
     make budget-sheets PHASE= COUNTS=   # a Mode A stage's counted operations against its per-sheet budget
     make work-budget-review ROUTE=      # the push's ratchet: every accepted stage held to its accepted figure and twice its budget
 
@@ -41,7 +41,7 @@ without opening anything: a run of slow snapshots all from one clone is a featur
 while a step across every clone at once is the machine or a dependency. That rule is history: every
 snapshot kept was written before 463's cutover (2026-12-02), each naming the session clone that ran it, and nothing writes a
 snapshot now (the Python engine's `make perf` went with it, 444 T39), so a name for a worktree in its place is unwritten
-([`docs/worktrees.md`](../worktrees.md), "History: the session clone").
+([`docs/guidance/process/worktrees.md`](../guidance/process/worktrees.md), "History: the session clone").
 
 ## What a snapshot measured
 
@@ -49,7 +49,7 @@ The REFERENCE HAMLET - Inashiro's spec, held fixed - rolled across a fixed set o
 stage. Seeds rather than maps, because one map proves nothing about performance: a seed can be
 pathologically good as easily as bad. The seed set deliberately included the slowest seeds known
 when it was chosen, so a comfortable average could not hide a stalled outlier. The work budget keeps
-the rule: `make work-budget` counts the same reference spec over seeds 4, 25, 39 and 47 (`dev/work-budget.md`'s header).
+the rule: `make work-budget` counts the same reference spec over seeds 4, 25, 39 and 47 (`docs/generated/work-budget.md`'s header).
 
 It did NOT replace `GEN_TIME_BUDGETS` in `tests/test_villages.py`, the Python sweep's per-gen CEILING
 that fired when one pool map went pathological (gone with the Python engine too). A snapshot was a

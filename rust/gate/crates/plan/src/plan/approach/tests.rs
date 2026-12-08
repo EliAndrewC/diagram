@@ -30,8 +30,12 @@ fn feature() -> (l7r_shared::tempdir::TempDir, PathBuf) {
     l7r_shared::builder_pool::write(&root.join(".git"), &[coordinator]).unwrap();
     let dir = root.join("specs/999-x");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::create_dir_all(root.join("docs")).unwrap();
-    std::fs::write(root.join("docs/approach-checklist.md"), CHECKLIST).unwrap();
+    std::fs::create_dir_all(root.join("docs/guidance/process")).unwrap();
+    std::fs::write(
+        root.join("docs/guidance/process/approach-checklist.md"),
+        CHECKLIST,
+    )
+    .unwrap();
     std::fs::write(dir.join("plan.md"), PLAN).unwrap();
     std::fs::write(dir.join("tasks.md"), TASKS).unwrap();
     std::fs::create_dir_all(root.join(".specify")).unwrap();
@@ -73,7 +77,7 @@ fn a_task_is_ticked_only_with_every_part_a_item_answered() {
     )
     .unwrap();
     assert!(why(&dir, &root, "T03").contains("no `### T03 Approach` block"));
-    std::fs::remove_file(root.join("docs/approach-checklist.md")).unwrap();
+    std::fs::remove_file(root.join("docs/guidance/process/approach-checklist.md")).unwrap();
     assert_eq!(refusal(&dir, &root, "T03"), None);
 }
 
@@ -151,7 +155,7 @@ fn an_hour_or_red_gate_ruling_owes_the_active_task_part_b() {
     assert_eq!(tasks, ["T01", "T01"]);
     std::fs::write(dir.join("plan.md"), PLAN.replace("T01", "T09")).unwrap();
     assert!(ruled(&root, "hour:999-x@4", None).is_some());
-    std::fs::remove_file(root.join("docs/approach-checklist.md")).unwrap();
+    std::fs::remove_file(root.join("docs/guidance/process/approach-checklist.md")).unwrap();
     assert_eq!(ruled(&root, "hour:999-x@5", None), None);
 }
 
@@ -208,7 +212,8 @@ fn a_part_b_stamped_after_the_clock_is_refused() {
 #[test]
 fn part_a_holds_the_constant_the_arithmetic_and_the_before_any_fix_items() {
     let text = std::fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../docs/approach-checklist.md"),
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../../docs/guidance/process/approach-checklist.md"),
     )
     .unwrap();
     let items = part_items(&text, "A");
@@ -230,10 +235,15 @@ fn part_a_holds_the_constant_the_arithmetic_and_the_before_any_fix_items() {
 fn item_12_is_owed_only_by_a_section_that_writes_it() {
     let (root, dir) = feature();
     let real = std::fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../docs/approach-checklist.md"),
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../../docs/guidance/process/approach-checklist.md"),
     )
     .unwrap();
-    std::fs::write(root.join("docs/approach-checklist.md"), &real).unwrap();
+    std::fs::write(
+        root.join("docs/guidance/process/approach-checklist.md"),
+        &real,
+    )
+    .unwrap();
     let eleven: String = (1..12).map(|n| format!("{n}. **x.** answered\n")).collect();
     let section = |t: &str, twelve: &str| {
         format!("### {t} Approach (checklist part A)\n\n{eleven}{twelve}\n")
@@ -551,7 +561,7 @@ fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
         .contains("T01 owes"));
     assert!(dir.join("tasks.md").is_file());
     // no checklist: nothing owed
-    std::fs::remove_file(root.join("docs/approach-checklist.md")).unwrap();
+    std::fs::remove_file(root.join("docs/guidance/process/approach-checklist.md")).unwrap();
     assert_eq!(ruled_for(&root, "red-gate@4", &landing, &named, None), None);
     // the crate's door for the arbiter (`plan::approach_ruled_for`) asks the same
     assert_eq!(

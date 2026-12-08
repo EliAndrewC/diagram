@@ -1,4 +1,4 @@
-//! A split is a move for a pop-up's `Drawing:` line (451 T234, `dev/modals.md` D5): where a split's `<a class="moved">` pointer on a
+//! A split is a move for a pop-up's `Drawing:` line (451 T234, `docs/guidance/maps/modals.md` D5): where a split's `<a class="moved">` pointer on a
 //! drawing page a pop-up's `Drawing:` names leads to a drawing page it does not name, and its Depiction states what that page holds,
 //! the page is added to the line, mechanically, and owes nothing - the pop-up's `modal-depiction` answer is carried to the new line
 //! (`answers::settle`), as a LINKS fix "states no fact, so it settles once applied" (451 T188). M14 leaves the `Entry:` line alone

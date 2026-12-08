@@ -11,8 +11,8 @@ use crate::shared::tempdir::TempDir;
 fn tree(body: Option<&str>) -> TempDir {
     let dir = TempDir::new("research-switch");
     if let Some(body) = body {
-        std::fs::create_dir_all(dir.path().join("dev")).unwrap();
-        std::fs::write(dir.path().join("dev/switches.json"), body).unwrap();
+        std::fs::create_dir_all(dir.path().join("docs/settings")).unwrap();
+        std::fs::write(dir.path().join("docs/settings/switches.json"), body).unwrap();
     }
     dir
 }
@@ -130,7 +130,7 @@ fn the_hook_reads_the_switch_of_the_tree_it_runs_in() {
 
 /// 463 T022, RED FIRST (FR-008): in the develop branch layout the switch record is the coordinator's tree's (D2), never the main
 /// checkout's. A hook with no session id falls back from the session's clone to the main checkout; the old fallback read the main
-/// checkout's `dev/switches.json`, so a switch deferred in the coordinator's tree read open. Today's shape is unchanged: the mirror's
+/// checkout's `docs/settings/switches.json`, so a switch deferred in the coordinator's tree read open. Today's shape is unchanged: the mirror's
 /// own record (the test above).
 #[test]
 fn in_the_develop_branch_layout_the_switch_is_the_coordinators_tree() {
@@ -143,11 +143,11 @@ fn in_the_develop_branch_layout_the_switch_is_the_coordinators_tree() {
         .join("coordinator");
     let gd = common.join("worktrees/coordinator");
     std::fs::create_dir_all(&gd).unwrap();
-    std::fs::create_dir_all(coord.join("dev")).unwrap();
+    std::fs::create_dir_all(coord.join("docs/settings")).unwrap();
     std::fs::write(gd.join("commondir"), "../..\n").unwrap();
     // a worktree's `.git` is a FILE naming its git directory
     std::fs::write(coord.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-    std::fs::write(coord.join("dev/switches.json"), DEFERRED).unwrap();
+    std::fs::write(coord.join("docs/settings/switches.json"), DEFERRED).unwrap();
     let entry = crate::shared::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
@@ -172,9 +172,9 @@ fn in_the_develop_branch_layout_the_switch_is_the_coordinators_tree() {
         assert!(refused(&got, "research is DEFERRED"), "{shown}");
     }
     // the main checkout's own record is not read: open there changes nothing
-    std::fs::create_dir_all(main.join("dev")).unwrap();
+    std::fs::create_dir_all(main.join("docs/settings")).unwrap();
     std::fs::write(
-        main.join("dev/switches.json"),
+        main.join("docs/settings/switches.json"),
         r#"{"research": {"state": "open"}}"#,
     )
     .unwrap();

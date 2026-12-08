@@ -9,7 +9,7 @@
 //! THE PYTHON IS DELETED (feature 449 T212): the package went once nothing imported it, and its lockstep with it (`specs/449-rust-codebase/
 //! engine-plan.md`: lockstep tests retire with their Python); each module's own tests pin its behavior, and the pool sweep
 //! (`crate::pool_sweep`) holds every pool sheet to its tier's checks and every check to firing on its red fixtures. Its claims were
-//! carried onto these modules by `dev/claims-ports.json` (`ask:449-phase4-slices` Q10). Where to look: a check is a function of
+//! carried onto these modules by `docs/settings/claims-ports.json` (`ask:449-phase4-slices` Q10). Where to look: a check is a function of
 //! [`checks`] (the wall's, [`checks::walls`]), [`shared`], [`program_rules`], [`roads`], [`palette`], [`marks_drawn`], [`sun`] or
 //! [`mapmatch`]; a new check is registered, with its red fixture under `tests/fixtures/` and the fix its failure names, in [`registry`];
 //! the printed report and `make pack-audit` are [`report`].

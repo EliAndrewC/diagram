@@ -188,7 +188,7 @@
     <!-- West (broken by the kitchen postern at y=296.5..317.5, 7 ft, and the
          stable-yard service gate at y=665..689, 8 ft - feature 374 wave 124 moved it 28 px north, so the servants' street
          range below it leaves the carts a clear way in; 449 T341 narrowed both into the side gate's 5-8 ft band
-         (docs/buildings.md, Side gate: no page gives a cart gate's width, and 0082's 6 ft cart lane passes an 8 ft gate),
+         (docs/guidance/maps/buildings.md, Side gate: no page gives a cart gate's width, and 0082's 6 ft cart lane passes an 8 ft gate),
          the postern a foot under the service gate to keep their order) -->
     <line x1="140" y1="240" x2="140" y2="292"/>
     <line x1="140" y1="322" x2="140" y2="660.5"/>
@@ -210,7 +210,7 @@
     <line x1="880" y1="531.5" x2="880" y2="750"/>
     <!-- South: the wall is BROKEN along the gate range (x 334..574), whose south face stands on the wall line and is
          the wall there - a nagaya-mon, "a long building with the gate through its middle" (feature 267 pass 2,
-         research buildings 420; docs/buildings.md: a structure that is part of the wall has the wall broken around it).
+         research buildings 420; docs/guidance/maps/buildings.md: a structure that is part of the wall has the wall broken around it).
          The 12 ft passage (x 490..526, the nagaya-mon's two-ken opening, R26, 0093) runs through the range
          toward its east end, the gatekeepers' lodging and the guardroom west of it, the store east (pass 3). -->
     <!-- and along the servants' range west of it (x 172..334, feature 374 wave 124: 0115's drawing page - the street-facing
@@ -326,7 +326,7 @@
     <line x1="369" y1="262" x2="369" y2="328" stroke="#6B4F2A" stroke-width="0.8" stroke-dasharray="4 3"/>
     <!-- the family block's inner entrance (uchigenkan) on its WEST face, onto the ground the postern opens into (feature
          433 D2: the kitchen ell takes its south face): the household's own way in, apart from the guests' roji
-         (docs/building-programs.md: no sealed boxes). Feature 267 pass 3: it was called the katteguchi here, wrongly - the
+         (docs/guidance/maps/building-programs.md: no sealed boxes). Feature 267 pass 3: it was called the katteguchi here, wrongly - the
          katteguchi is the KITCHEN's door (research buildings 370), drawn on the kitchen's west face. -->
     <rect x="325" y="298" width="6" height="24" fill="#B89868" stroke="#6B4F2A" stroke-width="0.8" data-kind="door"/>
     <text font-size="9.5" fill="#3A2E1C" data-kind="inner rooms" data-names="inner-rooms-1"><tspan>inner</tspan><tspan>rooms</tspan></text>
@@ -402,7 +402,7 @@
        postern arrives between the karo's house and the vegetable garden (0107's drawing page: the kitchen door opens onto
        the way to the kitchen's yard; feature 374 wave 113, building-review round 1 E1; feature 433 D2: its seat moved with
        the house). That a samurai house kept a kitchen yard, and its extent here, are a GUESS: no source names a kitchen
-       yard (0118; docs/building-programs.md) -->
+       yard (0118; docs/guidance/maps/building-programs.md) -->
   <g data-kind="inner court">
     <polygon points="270,332 316,332 316,378 270,378" fill="none"/>
     <text font-size="9" font-style="italic" fill="#7A6A4A">kitchen yard</text>
@@ -584,7 +584,7 @@
 
   <!-- The shrine's torii, about 8 ft before its south door on the door's axis (research/questions/0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing.html:
        a compound shrine's arch stands 5-12 ft before its hall; feature 374 wave 130: the shrine moved to the inner court's
-       north-east corner, its door to the south face). Drawn IN PLAN (docs/buildings.md, feature 268): the 15 x 1.5 ft top
+       north-east corner, its door to the south face). Drawn IN PLAN (docs/guidance/maps/buildings.md, feature 268): the 15 x 1.5 ft top
        beam across the approach, running east-west because the approach runs north, and its two 1.2 ft posts marked darker,
        10.3 ft clear between them. -->
   <g data-kind="torii" data-part-of="compound shrine">
@@ -802,7 +802,7 @@
 
   <!-- Practice ground (postern yard): the duty watch's daily keiko happens on
        swept multi-use ground, not in a dedicated building - a dojo is a city
-       institution (docs/buildings.md grounding, 2026-07-24). This yard is also the
+       institution (docs/guidance/maps/buildings.md grounding, 2026-07-24). This yard is also the
        bale staging ground on tax days - time-shared, the period-honest
        arrangement, and part of this county's river-logistics story (hence the
        instance note). The rack and striking posts are the durable equipment

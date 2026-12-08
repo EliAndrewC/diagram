@@ -1,12 +1,12 @@
 # The diagram engine - dev loop
 
 Working on the engine (the `l7r/diagram/` packages and the pool generators), as opposed to drawing a map with it (that
-is [`docs/usage.md`](../../docs/usage.md)). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md` and
+is [`docs/guidance/maps/usage.md`](../../docs/guidance/maps/usage.md)). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md` and
 `tests/CLAUDE.md` import it. The project-wide doctrine - iterate once and gate once, the regression baseline in a
 detached worktree, fix what you find (XIV), build what was asked (XVI), reviews on their occasion, the research ladder
 and knobs, the `Research:` claims gate - is the root [`CLAUDE.md`](../../CLAUDE.md); this file holds only what is
 specific to the engine. Every command is a `make` target at the repository root, described in
-[`docs/make-targets.html`](../../docs/make-targets.html) (generated from the Makefile's `##` lines).
+[`docs/generated/make-targets.html`](../../docs/generated/make-targets.html) (generated from the Makefile's `##` lines).
 
 ## Where things live
 
@@ -21,11 +21,11 @@ that computes the root from its own location counts its depth - a wrong depth is
 
 **The hamlet engine is Rust** (feature 444 amendment 11): the Python hamlet engine - `hamletgen/`, `settlement/`, `waterfields/`,
 `sitegen/`, `overlap/` - was deleted on 2026-11-07 and lives in git history; the stages are `rust/phases/` (the ones after the
-last efficient stage parked in `rust/parked/`), and the stage-by-stage reference is `dev/placement-stages-frozen/`.
+last efficient stage parked in `rust/parked/`), and the stage-by-stage reference is `docs/generated/placement-stages-frozen/`.
 
 | path | what is in it | load its index when |
 |---|---|---|
-| `rust/gate/crates/pool/` ([`dev/cache.md`](../../dev/cache.md)) | how a map is regenerated, cached, rendered and indexed: the pool walk, the generation cache, `make map`'s one driver, the pool index and main's `make render-sync` (feature 449 T220-T222; the Python `pipeline/` package deleted by T222) | the cache behaves oddly, or you change how generation is DRIVEN |
+| `rust/gate/crates/pool/` ([`docs/guidance/engine/cache.md`](../../docs/guidance/engine/cache.md)) | how a map is regenerated, cached, rendered and indexed: the pool walk, the generation cache, `make map`'s one driver, the pool index and main's `make render-sync` (feature 449 T220-T222; the Python `pipeline/` package deleted by T222) | the cache behaves oddly, or you change how generation is DRIVEN |
 | [`interactive/`](interactive/CLAUDE.md) | the interactive HTML page: the feature-class vocabulary, the modals, the page writer, the record's build | you add a KIND of feature, change what a modal says, or the map-vocabulary gate test fired |
 | `rust/mode_a/src/caption_place.rs`, `rust/mode_a/src/labels/` | THE ONE CAPTION PLACER (feature 266) and the hand sheet's reader, in Rust (rebuilt from its derivation by feature 449 T202; the Python `labels/` package deleted by T152) | you add a captioned feature (name its SUBJECT and declare its caption; never pick a seat), or a caption sits wrong |
 | [`buildings/types.json`](buildings/types.json) | the Mode A building TYPES, declared once (feature 254; read by `rust/mode_a` and the pool walk, no Python left beside it since 449 T222) | you add or change a building type or its program |
@@ -40,21 +40,21 @@ last efficient stage parked in `rust/parked/`), and the stage-by-stage reference
 
 | doc | load it when |
 |---|---|
-| [`dev/loop.md`](../../dev/loop.md) | you are about to run the gate or a pool sweep, or deciding how much to re-run after a change |
-| [`dev/placement.md`](../../dev/placement.md) | you add a map feature or change where anything is placed or drawn: the DRAW ORDER map (with the scripted `STAGES` table), CENTER vs FOOTPRINT, the KEEP-CLEAR CONTRACT |
-| [`dev/gate.md`](../../dev/gate.md) | you add or change a check, write a check test, or waive a rule for one map |
-| [`dev/diagnostics.md`](../../dev/diagnostics.md) | a map came out wrong and you need to know WHY, and how a probe lies to you (its `open_seat` and `why_placed` went with the Python engine, feature 444 T39) |
-| [`dev/performance.md`](../../dev/performance.md) | a gen or a check got slow (or "hangs"), or you are about to undo a time-for-memory trade |
-| [`dev/cache.md`](../../dev/cache.md) | the cache behaves oddly, you changed how generation is DRIVEN, or a coverage floor breached for no reason you can see |
-| [`dev/pool.md`](../../dev/pool.md) | you are about to touch a pool map or convert one to scripted generation |
-| [`dev/lessons.md`](../../dev/lessons.md) | a fix is not working and you are about to try another - the dead ends already walked |
-| [`dev/decisions.md`](../../dev/decisions.md) | you are about to build on a property of the engine nobody decided, or leave a decision open |
-| [`docs/reviews.md`](../../docs/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
-| [`docs/package-boundary.md`](../../docs/package-boundary.md) | you wonder whether Mode A and Mode B should be separate packages, or a Mode A `.gen.py` is about to appear |
-| [`docs/migration-plan.md`](../../docs/migration-plan.md) | you draw or script a settlement map (read it first; update its status table when a conversion lands) |
+| [`docs/guidance/engine/loop.md`](../../docs/guidance/engine/loop.md) | you are about to run the gate or a pool sweep, or deciding how much to re-run after a change |
+| [`docs/guidance/engine/placement.md`](../../docs/guidance/engine/placement.md) | you add a map feature or change where anything is placed or drawn: the DRAW ORDER map (with the scripted `STAGES` table), CENTER vs FOOTPRINT, the KEEP-CLEAR CONTRACT |
+| [`docs/guidance/engine/gate.md`](../../docs/guidance/engine/gate.md) | you add or change a check, write a check test, or waive a rule for one map |
+| [`docs/guidance/engine/diagnostics.md`](../../docs/guidance/engine/diagnostics.md) | a map came out wrong and you need to know WHY, and how a probe lies to you (its `open_seat` and `why_placed` went with the Python engine, feature 444 T39) |
+| [`docs/guidance/engine/performance.md`](../../docs/guidance/engine/performance.md) | a gen or a check got slow (or "hangs"), or you are about to undo a time-for-memory trade |
+| [`docs/guidance/engine/cache.md`](../../docs/guidance/engine/cache.md) | the cache behaves oddly, you changed how generation is DRIVEN, or a coverage floor breached for no reason you can see |
+| [`docs/guidance/engine/pool.md`](../../docs/guidance/engine/pool.md) | you are about to touch a pool map or convert one to scripted generation |
+| [`docs/guidance/engine/lessons.md`](../../docs/guidance/engine/lessons.md) | a fix is not working and you are about to try another - the dead ends already walked |
+| [`docs/guidance/engine/decisions.md`](../../docs/guidance/engine/decisions.md) | you are about to build on a property of the engine nobody decided, or leave a decision open |
+| [`docs/guidance/process/reviews.md`](../../docs/guidance/process/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
+| [`docs/guidance/maps/package-boundary.md`](../../docs/guidance/maps/package-boundary.md) | you wonder whether Mode A and Mode B should be separate packages, or a Mode A `.gen.py` is about to appear |
+| [`docs/guidance/maps/migration-plan.md`](../../docs/guidance/maps/migration-plan.md) | you draw or script a settlement map (read it first; update its status table when a conversion lands) |
 | [`docs/records/timings.md`](../../docs/records/timings.md) | you want a measured timing (never write fresh timings into prose; `make audit` and `l7r-gate measure gatecost` give the live ones) |
-| [`dev/test-cost.md`](../../dev/test-cost.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
-| [`dev/interactive-page.md`](../../dev/interactive-page.md) | page or raster performance, or the wet-paddy modal's two tint rules |
+| [`docs/guidance/engine/test-cost.md`](../../docs/guidance/engine/test-cost.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
+| [`docs/guidance/engine/interactive-page.md`](../../docs/guidance/engine/interactive-page.md) | page or raster performance, or the wet-paddy modal's two tint rules |
 
 Deferred engineering is filed as spec-kit features; `make speckit-todo` lists the open ones. The append-only run
 records (run, perf, bypass and cohort logs) are the repository's store, `<git common dir>/l7r-records/`
@@ -67,7 +67,7 @@ hour of work being done when it should have only taken five minutes, then that l
 make in a single day."* The cheaper command that answers the question wins, and a simple task that ran long is
 diagnosed and the tooling improved.
 
-**The loop** ([`dev/loop.md`](../../dev/loop.md))
+**The loop** ([`docs/guidance/engine/loop.md`](../../docs/guidance/engine/loop.md))
 
 - **Nothing runs outside make**: an engine entry point, a bare cargo or a foreign makefile is refused
   (`rust/guard/src/guards/make_only_hooks.rs`; the gate's own binaries refuse a run outside make too, `rust/gate/crates/ci/src/ci/via_make.rs`;
@@ -75,7 +75,7 @@ diagnosed and the tooling improved.
   work is a BUG in the guard to fix (it was always a MENTION mistaken for an INVOCATION).
 - `make map MAP=pool/<tier>/<map>` draws one map - a hamlet, a generated compound or a hand sheet - through the generation cache
   (one Rust driver, `rust/gate/crates/pool/src/cache.rs`, feature 449 T221) and prints `CACHED` / `REGENERATED` (with why) / `FROZEN`
-  ([`dev/cache.md`](../../dev/cache.md)). Iterate on that ONE map, `make quick` while iterating, `make rust-test CRATE=<dir>`
+  ([`docs/guidance/engine/cache.md`](../../docs/guidance/engine/cache.md)). Iterate on that ONE map, `make quick` while iterating, `make rust-test CRATE=<dir>`
   for one crate's tests. The Python tests, their planner and the coverage floor over Python were deleted (feature 449 FR-001b, the GM 2026-11-10), and pytest with them (T213); `make done` runs once, backgrounded, never polled.
 - **The cohort, by stage** (feature 386, the GM 2026-10-17): `make cohort` (the Rust driver, N seeds from SEED, each refusal or
   broken rule named) after each fix. The LANDING cohort (`make cohort-landing`, seeds 1-48 and the pinned rows, its record read by
@@ -111,7 +111,7 @@ diagnosed and the tooling improved.
 - **A CPU-time bound in a test** inflates 2-4x under load on this hybrid CPU: scale it by a calibration loop (as
   `tests/test_open_questions.py` does), never a hard-coded figure.
 - **Time is the goal of performance work, calls the measure** (feature 435, the GM 2026-10-27: "timings are not a gate, but improving timings is the goal of any performance improvement ticket"): plan a speed change
-  with `docs/performance-checklist.md` (`make task-add ... PERF=1`) - where the time goes, whether it removes work or only
+  with `docs/guidance/process/performance-checklist.md` (`make task-add ... PERF=1`) - where the time goes, whether it removes work or only
   moves it (inlining, merging, writing a builtin out lowers the count, not the time), its growth with size - and read
   a before-and-after timing as evidence, never as a gate.
 - **Counted work is the measure, timings only recorded** (feature 427 T03, the GM 2026-10-26: "keep recording the timings, but
@@ -121,7 +121,7 @@ diagnosed and the tooling improved.
   perf-explain family) counted the Python engine and went with it (feature 444 T39); their names left the Makefile with
   feature 449 T223.
 
-**Placement** ([`dev/placement.md`](../../dev/placement.md))
+**Placement** ([`docs/guidance/engine/placement.md`](../../docs/guidance/engine/placement.md))
 
 - **Read the DRAW ORDER map before moving anything.** A drawing method sees only what is in `self.M` when it runs; a
   placer avoids only what is in the registries when it runs. Most "wrong geometry" is wrong ORDER.
@@ -135,15 +135,15 @@ diagnosed and the tooling improved.
   (practice, not a gate-held rule - GM 2026-09-08: *"I am actually okay with an upstream change in the number of random
   draws moving a map"*).
 
-**The gate** ([`dev/gate.md`](../../dev/gate.md)) - **a rule about a map is a test of the placer that makes it**
+**The gate** ([`docs/guidance/engine/gate.md`](../../docs/guidance/engine/gate.md)) - **a rule about a map is a test of the placer that makes it**
 (feature 166): a seat a placer decides is its unit test; a property of a FINISHED map is a seed test in `tests/gate/` on
 a cached roll, which states what it FOUND before it judges it; placement and its test import the same predicate.
 
-**Diagnostics** ([`dev/diagnostics.md`](../../dev/diagnostics.md)) - ask the ENGINE where a feature fits
+**Diagnostics** ([`docs/guidance/engine/diagnostics.md`](../../docs/guidance/engine/diagnostics.md)) - ask the ENGINE where a feature fits
 (the Python engine's `s.open_seat(...)`) and the GEN who placed it (its `why_placed`, deleted with it); read derived geometry from the MANIFEST, not by
 re-running a generator; a diagnostic that restates what it observes will lie to you.
 
-**Performance** ([`dev/performance.md`](../../dev/performance.md))
+**Performance** ([`docs/guidance/engine/performance.md`](../../docs/guidance/engine/performance.md))
 
 - Every slow gen profiled here was *a per-candidate scan of geometry that does not change during the scan*: build the
   blocked ground ONCE (`PointGrid` / `RingIndex` / `KeepoutGrid`) and ask it per candidate (constitution X clause 15).
@@ -154,13 +154,13 @@ re-running a generator; a diagnostic that restates what it observes will lie to 
   identical or anything like that as an exactness standard"*): an output may differ so long as everything works - tests pass,
   callers get their job done, research claims hold - a drawn output must pass its checks, a ported check must still do its job (red fixtures fail, good sheets pass). The same code and
   seed still give the same map (reproducibility is not this standard).
-- **Some slowness is bought memory** (GM 2026-10-05): read `dev/performance.md` "Time traded for memory" before
+- **Some slowness is bought memory** (GM 2026-10-05): read `docs/guidance/engine/performance.md` "Time traded for memory" before
   undoing one; the RAM each undo costs goes to the GM.
 
-**The pool** ([`dev/pool.md`](../../dev/pool.md)) - **the legacy pool is FROZEN**: its 19 hand-authored maps are
+**The pool** ([`docs/guidance/engine/pool.md`](../../docs/guidance/engine/pool.md)) - **the legacy pool is FROZEN**: its 19 hand-authored maps are
 exhibits, never regenerated or re-gated; the fix for one is CONVERSION, not retrofit. A cohort of seeds is a stronger
 test bed than one map, and a seed that passed before your change and fails after it is a REGRESSION.
 
 **A fix that FAILED is recorded at the point of change** (as the hamlet generator's modules record their dead ends), so
 a later session does not re-try it. **Before you build on a property of the engine, check whether anyone DECIDED it**
-([`dev/decisions.md`](../../dev/decisions.md)); an open decision carries its 2-3 line implementation sketch.
+([`docs/guidance/engine/decisions.md`](../../docs/guidance/engine/decisions.md)); an open decision carries its 2-3 line implementation sketch.

@@ -49,7 +49,7 @@ edit "$C/pool/hamlets/sawada/sawada.spec.json"; check "a pool map's spec is engi
 edit "$C/pool/magistracies/ubame/ubame.svg";  check "a hand sheet is engine: refused" 2 "$RC"
 edit "$C/pool/hamlets/sawada/sawada.json";    check "a pool manifest is engine: refused" 2 "$RC"
 mkdir -p "$C/rust/phases/src"; edit "$C/rust/phases/src/field.rs"; check "a Rust phase is engine: refused (444 T17)" 2 "$RC"  # GUARD_EDIT_OK: feature 444 T17 - the .rs engine case
-edit "$C/docs/usage.md";                      check "a doc edit passes" 0 "$RC"
+edit "$C/docs/guidance/maps/usage.md";                      check "a doc edit passes" 0 "$RC"
 edit "$C/tests/test_lanes.py";                check "a test edit passes" 0 "$RC"
 edit "$C/l7r/diagram/ci/state.py";            check "ci/ is not engine: passes" 0 "$RC"
 edit "/tmp/scratch/lanes.py";                 check "a draft outside any tree passes" 0 "$RC"

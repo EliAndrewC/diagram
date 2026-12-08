@@ -24,7 +24,7 @@ g() { git -c user.name=t -c user.email=t@example.invalid -c init.defaultBranch=m
 
 M="$T/diagram" C="$T/diagram/.worktrees/coordinator"
 g init -q "$M"
-mkdir -p "$M/scripts/gates" "$M/dev" "$M/.clones/.tools"
+mkdir -p "$M/scripts/gates" "$M/docs/settings" "$M/.clones/.tools"
 cp "$SRC/Makefile" "$M/"
 cat > "$M/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
@@ -39,11 +39,11 @@ EOF
 chmod +x "$M/scripts/gates/l7r-gate.sh"
 printf '.worktrees/\n.clones/\n' > "$M/.git/info/exclude"
 g -C "$M" add -A && g -C "$M" commit -qm base
-g -C "$M" worktree add -q --detach "$C" && mkdir -p "$C/dev"
+g -C "$M" worktree add -q --detach "$C" && mkdir -p "$C/docs/settings"
 
 run() { local d=$1; shift; OUT=$(cd "$d" && make --no-print-directory "$@" 2>&1); RC=$?; }
 answer() { echo "$1" > "$T/rc"; rm -f "$T/calls"; }
-staged() { printf '{"hand-in-base": {"state": "%s"}}\n' "$1" > "$C/dev/switches.json"; }
+staged() { printf '{"hand-in-base": {"state": "%s"}}\n' "$1" > "$C/docs/settings/switches.json"; }
 
 echo "case 1: make guard in the main checkout - refused, sent to CLAUDE.md's 'Worktrees'"
 answer 0; run "$M" guard
@@ -71,7 +71,7 @@ answer 0; staged origin; run "$C" builder-done T=T9 F=999 MSG=subject
 ok "at origin, the tree's own launcher" '[ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh STALE_OK= land --hand-in T9 999" ]'
 
 echo "case 5: make builder-done with no resolver answer - refused naming the fix, nothing handed in"
-answer 1; staged staged; printf '{"hand-in-base": {"state": "origin"}}\n' > "$M/dev/switches.json"
+answer 1; staged staged; printf '{"hand-in-base": {"state": "origin"}}\n' > "$M/docs/settings/switches.json"
 run "$C" builder-done T=T9 F=999 MSG=subject
 ok "exit nonzero" '[ "$RC" != 0 ]'
 ok "no hand-in call (the old fallback read the main checkout's switches and handed in)" '[ ! -e "$T/calls" ]'

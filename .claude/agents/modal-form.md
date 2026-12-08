@@ -24,7 +24,7 @@ medium effort (it judges).
 
 Your dispatch names a bundle's `MANIFEST.md`, outside the repository. It holds every copy INLINE: `modal.md` (the modal as its
 reader meets it - the About tab's paragraphs, the Guesses tab's bullets, the References tab's questions), the guidelines at the end of this file (the
-rules - YOUR CONTRACT: `dev/modals.md` for a standardized modal, `dev/modals-particular.md` for a particular one) and
+rules - YOUR CONTRACT: `docs/guidance/maps/modals.md` for a standardized modal, `docs/guidance/maps/modals-particular.md` for a particular one) and
 `prepass.txt` (the mechanical findings). Read the MANIFEST once. Do not open a file under `/diagram`: reading one attaches about
 28,000 tokens of instructions meant for the main session (feature 250). If your dispatch names no bundle, say so on the first
 line and stop.
@@ -80,7 +80,7 @@ of something that is not one - say so as `RULE M<n> - <why>`: the session change
 
 ## The guidelines (generated - `make agent-sync` writes them from their sources; edit the source, not this copy)
 
-<!-- generated: dev/modals.md -->
+<!-- generated: docs/guidance/maps/modals.md -->
 # How a map modal reads - the guidelines for a standardized modal (feature 319)
 
 **Load this file when:** you are writing or rewriting what a hamlet map's modal says about a kind of feature (a modal
@@ -302,9 +302,9 @@ either says nothing about any modal.
 `Entry:` resolves to no question (`make fragment-move` renames one with every pointer to it). A question deliberately not
 written is named in the declared form `research/contents.json#<section> (no dedicated entry - recorded as silent)`, which `make audit`
 enumerates.
-<!-- /generated: dev/modals.md -->
+<!-- /generated: docs/guidance/maps/modals.md -->
 
-<!-- generated: dev/modals-particular.md -->
+<!-- generated: docs/guidance/maps/modals-particular.md -->
 # How a particular modal reads - the guidelines for what is one place's own (feature 319)
 
 **Load this file when:** you are writing or checking a modal for something particular to one magistracy, shrine or estate
@@ -348,4 +348,4 @@ same level of rigor"*)
 
 **P8. Voice.** `modals.md` M16-M19 hold, except that the setting's own names, ranks and rites are used freely - they are what
 the reader came for. (inferred)
-<!-- /generated: dev/modals-particular.md -->
+<!-- /generated: docs/guidance/maps/modals-particular.md -->

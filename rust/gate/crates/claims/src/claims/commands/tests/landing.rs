@@ -9,8 +9,8 @@ use crate::claims::tests::{claims, commit_as_origin};
 use crate::claims::triage::TOOL_CLEARED;
 
 const MIXED: &str = "{\"commit\": \"c1\", \"dirty\": {\"rust/gate/x.rs\": \"b7\"}}";
-const WALLS: &str = "docs/buildings.md::Walls#walls";
-const HEIGHT: &str = "docs/buildings.md::Walls#wall height";
+const WALLS: &str = "docs/guidance/maps/buildings.md::Walls#walls";
+const HEIGHT: &str = "docs/guidance/maps/buildings.md::Walls#wall height";
 
 /// [`changed`] with every claim its change owes cleared by a build holding another builder's file: the tool's clear of the walls'
 /// claim and a `NONE` reply for the four sent on.
@@ -30,7 +30,7 @@ fn mixed_clears(tag: &str) -> l7r_shared::tempdir::TempDir {
 }
 
 fn text(root: &std::path::Path) -> String {
-    std::fs::read_to_string(root.join("dev/claims-index.json")).unwrap()
+    std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap()
 }
 
 /// The landing's build triages a mixed build's clears again from the answer before them: listed as owed a triage with the build's
@@ -105,7 +105,7 @@ fn a_mixed_clear_of_a_change_since_put_back_owes_nothing() {
             "-q",
             "HEAD",
             "--",
-            "docs/buildings.md",
+            "docs/guidance/maps/buildings.md",
             "rust/phases/src/lib.rs",
         ],
     );
@@ -137,12 +137,16 @@ fn a_mixed_clear_with_no_answer_before_it_owes_impl_drift() {
     let full = text(&root);
     let mut rows: Value = serde_json::from_str(&full).unwrap();
     rows.as_object_mut().unwrap().shift_remove(HEIGHT);
-    std::fs::write(root.join("dev/claims-index.json"), rows.to_string()).unwrap();
+    std::fs::write(
+        root.join("docs/generated/claims-index.json"),
+        rows.to_string(),
+    )
+    .unwrap();
     commit_as_origin(&root, "no row of the wall height");
-    std::fs::write(root.join("dev/claims-index.json"), &full).unwrap();
+    std::fs::write(root.join("docs/generated/claims-index.json"), &full).unwrap();
     let got = with(None, true, || claims(&root, &["owed"])).stdout;
     assert!(
-        got.contains("the index's history holds no earlier answer of it by a clean build to triage again from: re-judge it here (451 T197, T223) docs/buildings.md::Walls#wall height\n"),
+        got.contains("the index's history holds no earlier answer of it by a clean build to triage again from: re-judge it here (451 T197, T223) docs/guidance/maps/buildings.md::Walls#wall height\n"),
         "{got}"
     );
     assert!(

@@ -4,9 +4,9 @@ Things you RUN when a map comes out wrong or a number needs measuring, and the b
 record call. **Nothing in this directory is imported by a generator or by the engine** - that is the membership rule
 for the folder, and it is what makes these modules safe to change without thinking about map output. (No engine is
 Python any more: the Rust generation cache keys a map on its engine's binary and the files it reports reading,
-[`dev/cache.md`](../../../dev/cache.md).)
+[`docs/guidance/engine/cache.md`](../../../docs/guidance/engine/cache.md).)
 
-Run them through their `make` targets at the repository root (named in the table; `docs/make-targets.html` lists each
+Run them through their `make` targets at the repository root (named in the table; `docs/generated/make-targets.html` lists each
 target's arguments). A tool with no target of its own is run by a test or by another target, never by a bare
 interpreter (`rust/guard/src/guards/make_only_hooks.rs` refuses one).
 
@@ -15,7 +15,7 @@ interpreter (`rust/guard/src/guards/make_only_hooks.rs` refuses one).
 | You are asking | Reach for |
 |---|---|
 | Is there too much empty space in this Mode A compound? Does its SVG break a geometric rule? | `make pack-audit` - Rust since feature 449 T175, `rust/mode_a/src/audit/` (its index is `audit.rs`'s module doc: which module holds which check, and where a new one is registered); the Python package deleted by T212 |
-| What does each declared Mode A type require, as a table? | `make building-programs` (writes `docs/building-programs.md` between markers) - Rust since feature 449 T168, `rust/mode_a/src/programs.rs` |
+| What does each declared Mode A type require, as a table? | `make building-programs` (writes `docs/guidance/maps/building-programs.md` between markers) - Rust since feature 449 T168, `rust/mode_a/src/programs.rs` |
 | I fixed one hamlet - does the fix generalize across a cohort, and what exactly collides? | `cohort_audit` - `make cohort N=... [SEED=...]` |
 | Will the gated push take this engine - 48 seeds on it, none regressed, and the fresh block's rate? | owed only at the port switch's `integrated` (feature 444 FR-023): `make cohort-landing` refuses while nothing writes its record (feature 449 T223); the gate is `l7r-gate cohort check`, `scripts/gates/cohort-gate.sh`, the trend `make cohort-seeds` |
 | Check every pool sheet against its tier's checks | the pool sweep, `make rust-test CRATE=rust/mode_a` (`rust/mode_a/src/pool_sweep.rs`; `make maps` and `mapcheck` went with the Python engine) |
@@ -35,7 +35,7 @@ interpreter (`rust/guard/src/guards/make_only_hooks.rs` refuses one).
 | How long does this loop take, and where does the time go? | `make audit`, `l7r-gate measure gatecost <target>` (`scripts/gates/l7r-gate.sh measure gatecost`); the frozen ledger is `docs/records/timings.md` |
 
 Each module's own docstring carries the WHY it exists, usually with the incident that produced it. Read that before
-extending one. The operational guidance for `why_placed` and `open_seat` is [`dev/diagnostics.md`](../../../dev/diagnostics.md).
+extending one. The operational guidance for `why_placed` and `open_seat` is [`docs/guidance/engine/diagnostics.md`](../../../docs/guidance/engine/diagnostics.md).
 
 ## The rule these share: a diagnostic OBSERVES, it never restates
 

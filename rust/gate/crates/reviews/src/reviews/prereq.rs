@@ -554,7 +554,7 @@ fn recorded(clone: &Path, names: &[String], key: &str) -> bool {
 /// sheet's spec edit moved it and re-owed every other sheet's review on a drawing that had not changed (449 T351's bundle: the county's
 /// edit re-owed the four PASS sheets); the push's review gate already carried such a verdict (`review-gate.sh`, feature 374 batch 4),
 /// and the checkpoint, `recorded`, `answered` and the review tree's busy check read it as the push does. What it does not see: a
-/// building-review also reads `docs/building-programs.md` and `docs/buildings.md`, so a change to those alone carries the verdict, as
+/// building-review also reads `docs/guidance/maps/building-programs.md` and `docs/guidance/maps/buildings.md`, so a change to those alone carries the verdict, as
 /// the push's gate has since 374. `now` is asked only of a record that carries a key to compare.
 ///
 /// A clean change-scoped round (`make review-fixed`, 451 T199) carries it too: the sheet moved only by an edit that round judged.

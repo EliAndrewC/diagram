@@ -341,10 +341,10 @@ fn the_new_layout_s_pool_trees_are_read_and_held() {
         matches!(&run(&stray.line())[..], [Answer::Refuse(t)] if t.contains("not a pool tree"))
     );
     // a dispatch naming neither is answered before any registry is read
-    assert!(run("Summarize docs/usage.md").is_empty() && run("").is_empty());
+    assert!(run("Summarize docs/guidance/maps/usage.md").is_empty() && run("").is_empty());
     // the coordinator's own tree is no builder's: a dispatch naming it is no pool tree's
     assert!(run(&format!(
-        "Read {}/docs/usage.md and report.",
+        "Read {}/docs/guidance/maps/usage.md and report.",
         coordinator.display()
     ))
     .is_empty());

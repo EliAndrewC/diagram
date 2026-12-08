@@ -11,7 +11,7 @@ use super::super::words::Prose;
 use super::super::{added, records, words};
 use super::{carried, commit, git, trees};
 
-const PAGE: &str = "docs/make-targets.html";
+const PAGE: &str = "docs/generated/make-targets.html";
 const ALPHA: &str = "alpha:  ## [project] does alpha\n\t@true\n\n";
 
 fn read(root: &Path, rel: &str) -> String {
@@ -43,7 +43,7 @@ fn target(name: &str) -> String {
 
 #[test]
 fn the_generated_page_is_regenerated_from_the_merged_makefile_never_merged() {
-    // RED FIRST (451 T300, 2026-11-26): before the page's rule this carry exits 2 on `Makefile` and `docs/make-targets.html` -
+    // RED FIRST (451 T300, 2026-11-26): before the page's rule this carry exits 2 on `Makefile` and `docs/generated/make-targets.html` -
     // the stop of T274, T285, T334 and T336's carries. The shape of 022170716b against b1d4a453fe's parent: each tree added a
     // target's block at one place of the Makefile and regenerated the page from its own
     let (ours, theirs) = (target("sampler"), target("builder-brief"));
@@ -72,7 +72,7 @@ fn the_generated_page_is_regenerated_from_the_merged_makefile_never_merged() {
     assert_eq!(out.lines().count(), 1);
     has(
         &out,
-        "; resolved Makefile (both sides' added blocks), docs/make-targets.html (regenerated)\n",
+        "; resolved Makefile (both sides' added blocks), docs/generated/make-targets.html (regenerated)\n",
     );
     assert_eq!(read(&root, "Makefile"), format!("{ALPHA}{ours}{theirs}"));
     assert_eq!(l7r_gate_cohort::make_docs::check(&root).code, 0);
@@ -104,7 +104,7 @@ fn a_page_regenerated_to_the_clones_own_text_is_still_verified() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
-        "its 1 non-spec file(s) in HEAD; resolved docs/make-targets.html (regenerated)\n",
+        "its 1 non-spec file(s) in HEAD; resolved docs/generated/make-targets.html (regenerated)\n",
     );
     assert_eq!(read(&root, PAGE), current);
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
@@ -230,7 +230,7 @@ fn words_both_sides_changed_stop_and_nothing_is_resolved() {
 #[test]
 fn a_line_per_record_file_keeps_both_sides_appended_records_and_drops_what_either_pruned() {
     // RED FIRST: this carry exits 2 on both files. `docs/records/claims-triage-skips.jsonl` (a480ff8848 against 240c7d89f9's parent: each
-    // tree appended records, one of the clone's the very line the builder appended) and `dev/gm-attribution-baseline.jsonl`
+    // tree appended records, one of the clone's the very line the builder appended) and `docs/settings/gm-attribution-baseline.jsonl`
     // (1bd5b1721d against e3922827ac's parent: each tree pruned its own records of one stretch)
     let line = |n: u32| format!("{{\"n\": {n}}}\n");
     let of = |ns: &[u32]| ns.iter().map(|n| line(*n)).collect::<String>();
@@ -273,7 +273,7 @@ fn a_page_that_cannot_be_regenerated_and_a_file_with_no_rule_stop_with_the_pick_
         )],
     );
     assert_eq!((code, out.as_str()), (2, ""), "{err}");
-    has(&err, "carry: docs/make-targets.html was not regenerated, the pick's other conflicts resolved and staged - make-docs: no Makefile at ");
+    has(&err, "carry: docs/generated/make-targets.html was not regenerated, the pick's other conflicts resolved and staged - make-docs: no Makefile at ");
     has(&err, " - regenerate it (`make docs`), `git add` it and `git -c core.editor=true cherry-pick --continue`\n");
     assert!(root.join(".git/CHERRY_PICK_HEAD").exists());
     let (_dir, root, (code, _, err)) =

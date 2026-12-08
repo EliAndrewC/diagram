@@ -9,7 +9,7 @@
 //! prompt"*.
 //!
 //! A section is the source's text between `<!-- generated: <source> -->` and `<!-- /generated: <source> -->`; everything else in the
-//! agent file is the agent's own and is left as it is. Edit the source (`dev/modals.md`), never the copy. Files are read as Python's
+//! agent file is the agent's own and is left as it is. Edit the source (`docs/guidance/maps/modals.md`), never the copy. Files are read as Python's
 //! text mode read them (`\r\n` and `\r` as `\n`); an unreadable, missing or undecodable file, or an unwritable agent file, is the
 //! Python's raise: exit 1, a `Traceback` line, and the agent files written before it left written.
 
@@ -26,7 +26,10 @@ use crate::record::bundle::rstrip;
 use crate::record::repo::universal;
 use crate::Reply;
 
-const MODALS: &[&str] = &["dev/modals.md", "dev/modals-particular.md"];
+const MODALS: &[&str] = &[
+    "docs/guidance/maps/modals.md",
+    "docs/guidance/maps/modals-particular.md",
+];
 /// Each agent file and the sources it carries, in order.
 pub type SyncTable<'a> = &'a [(&'a str, &'a [&'a str])];
 /// The agent files this tool writes.

@@ -816,9 +816,9 @@ fn make_lane_s_line_names_the_running_runner_s_build_beside_origin_main_s_where_
     // the tools from develop (464 T62): the ref they follow is develop's under the staged tiers, origin/main's otherwise
     assert_eq!(super::tools_ref(&common), ("origin/main", "origin/main"));
     let clone = common.parent().unwrap();
-    std::fs::create_dir_all(clone.join("dev")).unwrap();
+    std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
     std::fs::write(
-        clone.join("dev/switches.json"),
+        clone.join("docs/settings/switches.json"),
         r#"{"hand-in-base": {"state": "staged", "why": "t", "who": "t", "utc": "t"}}"#,
     )
     .unwrap();

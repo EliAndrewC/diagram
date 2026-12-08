@@ -30,7 +30,7 @@ const TREE: &str = r#"<h2 id="tree">The tree</h2>
 fn tree(root: &Path) {
     put(
         root,
-        "dev/work-budget.json",
+        "docs/settings/work-budget.json",
         r#"{"stages": {"seat": {}, "field.polder": {}, "labels": {}}}"#,
     );
     // a stage's name is matched only in the stages' crate: Mode A's `labels/` is no stage's
@@ -132,10 +132,10 @@ fn a_stage_or_a_path_glob_narrows_it_and_anything_else_is_refused() {
     );
     let none = run(&root, &["--stage", "nowhere"]);
     assert_eq!(none.code, 2);
-    assert!(none.stderr.contains("STAGE=nowhere names no stage of dev/work-budget.json's and is no path glob: give a stage (`STAGE=seat`) or a path glob (`STAGE='rust/phases/src/seat*'`)"), "{}", none.stderr);
+    assert!(none.stderr.contains("STAGE=nowhere names no stage of docs/settings/work-budget.json's and is no path glob: give a stage (`STAGE=seat`) or a path glob (`STAGE='rust/phases/src/seat*'`)"), "{}", none.stderr);
     assert_eq!(run(&root, &["--bogus"]).code, 2);
     // with no work budget, no name is a stage
-    std::fs::remove_file(root.join("dev/work-budget.json")).unwrap();
+    std::fs::remove_file(root.join("docs/settings/work-budget.json")).unwrap();
     assert_eq!(run(&root, &["--stage", "seat"]).code, 2);
     assert!(Scope::Glob("rust/*/src/seat.rs".to_owned()).holds("rust/phases/src/seat.rs"));
     assert!(!Scope::Glob("rust/*.rs".to_owned()).holds("rust/phases/src/seat.rs"));

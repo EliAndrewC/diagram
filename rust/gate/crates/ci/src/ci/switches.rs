@@ -1,4 +1,4 @@
-//! The iteration switches (feature 132, from `l7r/diagram/switches.py`): `dev/switches.json` holds `claims`, `port` and `research` (451 T244, its one reader `l7r_shared::switches`, a missing or malformed entry reading `open`). Absent is the defaults; malformed closes: remote off, claims `clean`, the port at the last
+//! The iteration switches (feature 132, from `l7r/diagram/switches.py`): `docs/settings/switches.json` holds `claims`, `port` and `research` (451 T244, its one reader `l7r_shared::switches`, a missing or malformed entry reading `open`). Absent is the defaults; malformed closes: remote off, claims `clean`, the port at the last
 //! committed state. Unknown keys are ignored, on purpose (feature 185): only the named axes are read, so a leftover block from before a lock was retired is simply not looked at.
 
 use std::fmt::Write as _;
@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 
 use crate::codeid::stated;
 
-const FILE: &str = "dev/switches.json";
+const FILE: &str = "docs/settings/switches.json";
 const CLAIMS_STATES: [&str; 2] = ["report", "clean"];
 const DEFAULT_CLAIMS: &str = "report";
 const PORT_STATES: [&str; 2] = ["rust-only", "integrated"];
@@ -229,7 +229,7 @@ pub fn write(
         _ => out.research = new,
     }
     let path = root.join(FILE);
-    stated(std::fs::create_dir_all(root.join("dev")), FILE)?;
+    stated(std::fs::create_dir_all(root.join("docs/settings")), FILE)?;
     // the tiers' knobs (461 T130, `l7r_shared::tiers`) are axes of this file with a reader and a setter of their own: a throw
     // here keeps each as it stands - before T130 it wrote the three axes alone, and would have reset every knob to its default
     let mut all = knobs(&path);
@@ -275,7 +275,7 @@ fn described(name: &str, a: &Axis, default: &str) -> String {
 
 #[must_use]
 pub fn describe(sw: &Switches) -> String {
-    let mut head = "switches (dev/switches.json):".to_owned();
+    let mut head = "switches (docs/settings/switches.json):".to_owned();
     if !sw.error.is_empty() {
         let _ = write!(
             head,

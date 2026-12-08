@@ -18,7 +18,7 @@ fn tiers(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let (dir, root) = repo(tag);
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"hand-in-base\": {\"state\": \"staged\"}, \"start-base\": {\"state\": \"develop\"}}\n",
     );
     git(&root, &["add", "-A"]);
@@ -76,7 +76,7 @@ fn spec_only_is_the_record_of_the_work_and_nothing_beside_it() {
         "scripts/x.sh",
         "Makefile",
         "l7r/diagram/x.py",
-        "dev/switches.json",
+        "docs/settings/switches.json",
     ] {
         assert!(!spec_only(p), "{p}");
     }
@@ -128,7 +128,7 @@ fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
     git(&root, &["update-ref", DEVELOP, &d]);
     put(
         &root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     );
     assert_eq!(filed(&root, &s, &to).unwrap(), Track::Silent);

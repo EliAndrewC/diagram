@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: the seconds the correctness tier waits before its snapshot
-for: once staging has moved, the correctness tier waits the knob check-tier-wait-s's seconds before it takes its snapshot of staging, so hand-ins arriving close together are checked in one run - the default 0, a snapshot at once - read from the clone's dev/switches.json by l7r_shared::tiers::seconds before each step of the tier's runner (rust/gate/crates/lane/src/runner/check.rs, knobs); set by make tiers SET=check-tier-wait-s=<seconds> REASON=
+for: once staging has moved, the correctness tier waits the knob check-tier-wait-s's seconds before it takes its snapshot of staging, so hand-ins arriving close together are checked in one run - the default 0, a snapshot at once - read from the clone's docs/settings/switches.json by l7r_shared::tiers::seconds before each step of the tier's runner (rust/gate/crates/lane/src/runner/check.rs, knobs); set by make tiers SET=check-tier-wait-s=<seconds> REASON=
 measured: unmeasured
 first-audit: over the first fifty correctness-tier runs under the staged setting, the hand-ins each snapshot held, and how many runs began while another hand-in reached staging within the run's own length (each a run a wait of that length would have folded into the next)
 measurement: none yet - a GUESS set at 0 by 461 T130 (plan D19's table), so nothing waits until a measurement says a wait pays

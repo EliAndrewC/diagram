@@ -18,7 +18,7 @@ git -C "$FIX" config user.email t@t >/dev/null 2>&1
 git -C "$FIX" config user.name t >/dev/null 2>&1
 # the lint and the cost run inside the guard and the owed report is the tree's `l7r-gate reviews ledger-owed` (feature 449 T83), so the
 # fixture carries no tool of its own
-mkdir -p "$FIX/dev" "$FIX/docs/records"
+mkdir -p "$FIX/docs/settings" "$FIX/docs/records"
 HEAD_TXT='# Ledger
 
 ## Review checks, measured (feature 294 on)

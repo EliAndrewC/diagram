@@ -4,7 +4,7 @@
 record a check's answer, or why the push refused it (`entry-gate.sh`, `claims-gate.sh`, `l7r-gate record entry-owed`).
 
 How a check is dispatched (on a bundle, `make check-bundle`) is in [`CLAUDE.md`](CLAUDE.md), "Checking"; why each rule
-holds is in [`../docs/research-record-rules.md`](../docs/research-record-rules.md).
+holds is in [`../docs/guidance/research/research-record-rules.md`](../docs/guidance/research/research-record-rules.md).
 
 ## Owed by the words that changed (GM 2026-10-02, feature 311)
 
@@ -44,5 +44,5 @@ research on the code's side.
 ## When a section a modal was written FROM moves (GM 2026-09-12, feature 234)
 
 The operative rule - what the push owes and how each pair is answered - is
-[`dev/modals.md`](../dev/modals.md), "When a research page a modal was written FROM changes". `record-format` and
+[`docs/guidance/maps/modals.md`](../docs/guidance/maps/modals.md), "When a research page a modal was written FROM changes". `record-format` and
 `quote-check` are NOT that check: neither opens a modal.

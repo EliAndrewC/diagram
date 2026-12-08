@@ -29,7 +29,7 @@ struct World {
 impl World {
     fn new(tag: &str, knob: &str) -> Self {
         let (dir, root) = repo(tag);
-        put(&root, "dev/switches.json", knob);
+        put(&root, "docs/settings/switches.json", knob);
         // the fixture's feature reviewed, so a filing of its tasks.md is held back by nothing (468 T13)
         put(&root, "specs/451-x/spec.md", FAITHFUL_SPEC);
         git(&root, &["add", "-A"]);
@@ -87,7 +87,7 @@ fn off_staged_on_each_ground_nothing_is_done() {
     // the command form reads MSG and FILES from the environment: the same refusal
     assert_eq!(cli("--file-staged", &w.root).code, 2);
     // a record that does not parse
-    put(&w.root, "dev/switches.json", "not json");
+    put(&w.root, "docs/settings/switches.json", "not json");
     let said = file(&w.root, "file it", &[], None);
     assert!(
         said.stderr.contains("the knob hand-in-base cannot be read"),
@@ -521,7 +521,7 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
     // off staged
     put(
         &w.root,
-        "dev/switches.json",
+        "docs/settings/switches.json",
         "{\"hand-in-base\": {\"state\": \"origin\"}}\n",
     );
     let said = file_from(&w.tool, &synced);

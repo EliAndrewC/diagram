@@ -126,7 +126,7 @@ approval before /speckit-tasks may run.
   X clause 5 as the GM globalized it on 2026-09-02: a new module owes 100%
   the day it lands, and the measured surface is derived rather than
   rostered) - but for the engine code the Rust port replaces, the files
-  `dev/coverage-exempt.json` names, whose unrun lines are reported and not
+  `docs/settings/coverage-exempt.json` names, whose unrun lines are reported and not
   held (feature 448, the GM 2026-11-02: "We can relax that for the engine code at this pooint since that's going away, so long as we maintain it for our other Python code not currently slated to be removed (tools, automated checks for hand-drawn maps, etc)."), external boundaries
   tested via saved fixtures (not transport-layer mocks), pinned
   dependencies (`rust/Cargo.toml`'s workspace, `rust/Cargo.lock` tracked),

@@ -49,9 +49,9 @@ template_build() { # $1 = dir; builds $1/{github.git,seed,main,main/.worktrees/c
   local d=$1; rm -rf "$d"; mkdir -p "$d"
   git init -q --bare -b main "$d/github.git"
   # THE CITATION BASELINE'S SCRIPTS ROWS GO WITH THE SCRIPTS (repair r315): the push's process-idents row (479 T05/T06) reads every setting in
-  # scripts/ against dev/process-citation-baseline.jsonl, and a world holding the scripts without it refused every push for 22 uncited
+  # scripts/ against docs/settings/process-citation-baseline.jsonl, and a world holding the scripts without it refused every push for 22 uncited
   # settings (check-1591, 44 failures); its other rows name files this world lacks, which the check refuses as stale
-  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x dev && echo base > f && echo '.worktrees/' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && cp -r "$HERE/../../scripts/." scripts/ && { grep -E '"file": ?"scripts/' "$HERE/../../dev/process-citation-baseline.jsonl" > dev/process-citation-baseline.jsonl || true; } && cited_idents . && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
+  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x docs/settings && echo base > f && echo '.worktrees/' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && cp -r "$HERE/../../scripts/." scripts/ && { grep -E '"file": ?"scripts/' "$HERE/../../docs/settings/process-citation-baseline.jsonl" > docs/settings/process-citation-baseline.jsonl || true; } && cited_idents . && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
   git clone -q "$d/github.git" "$d/main"
   git -C "$d/main" config receive.denyCurrentBranch updateInstead
   git -C "$d/main" worktree add -q --detach "$d/main/.worktrees/c" origin/main
@@ -245,7 +245,7 @@ OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the
 # the builder's review tier, the process this case was written for (461 T173; pinned as 462 T595 pinned test-plan-gate.sh):
 # past it the plan gate owes nothing of a tick
 ( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md \
-  && mkdir -p dev && printf '{"review-tier": {"state": "builder"}}\n' > dev/switches.json && git add -A && git commit -qm done )
+  && mkdir -p docs/settings && printf '{"review-tier": {"state": "builder"}}\n' > docs/settings/switches.json && git add -A && git commit -qm done )
 # GUARD_EDIT_OK: feature 243 - a ticked feature now also owes its plan review at the push, so this finished
 # feature proves the plan gate is WIRED into the push (refused without the record) before it lands with one.
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: ticked tasks with no plan review -> refused (feature 243)" 1 $?
@@ -394,7 +394,7 @@ expect_out "this tree's history shares no commit with main's"
 # THE REMEDY IS A FRESH WORKTREE FROM origin/main, NEVER A CLONE (476 T98: the old shape's 'git clone $MAIN $ROOT.new' named a
 # re-clone the develop branch layout has no place for); its commands pinned, the tree's path git's own answer
 C=$(git -C "$D/main/.worktrees/c" rev-parse --show-toplevel)
-expect_out "Remake it as a fresh worktree from origin/main, never a clone (docs/worktrees.md):
+expect_out "Remake it as a fresh worktree from origin/main, never a clone (docs/guidance/process/worktrees.md):
   git -C $D/main worktree add --detach $C.new origin/main  # BUILDER_TREE_OK: unrelated history remade
 then cherry-pick into it any unpushed commits (git -C $C log --oneline HEAD --not --remotes) and retire $C - a pool tree by make builder-tree-drop TREE=$C REASON=\"unrelated history\", then make builder-tree-adopt TREE=$C.new"
 case "$OUT" in *"git clone"*) echo "FAIL  the refusal still names a clone: $OUT"; FAIL=$((FAIL+1)) ;; *) PASS=$((PASS+1)) ;; esac
@@ -562,10 +562,10 @@ echo "15. a clone with work in flight syncs in a move of the project to the root
 # GUARD_EDIT_OK: feature 329 - a NEW case. The old path is built by concatenation so the old-layout check (retired by feature 383; it read
 # this file) did not count it; the global git config is switched off so the case proves the SCRIPT passes
 # merge.directoryRenames, not the container's ~/.gitconfig.
-# the root's dev/ (the citation baseline's rows, template_build) is taken out first: the move's `git mv "$OLDP/dev" dev` would nest under it (repair r315)
+# the root has no dev/ since 484 T13 (the citation baseline is docs/settings/), so the move's `git mv "$OLDP/dev" dev` makes it afresh (repair r315 took it out first)
 OLDP=".claude/skills/""diagram"
 D=$(topology mv)
-( cd "$D/seed" && git rm -rq dev && mkdir -p "$OLDP/dev" "$OLDP/l7r" && printf 'a\nb\nc\n' > "$OLDP/dev/x.md" && echo 'X = 1' > "$OLDP/l7r/a.py" \
+( cd "$D/seed" && mkdir -p "$OLDP/dev" "$OLDP/l7r" && printf 'a\nb\nc\n' > "$OLDP/dev/x.md" && echo 'X = 1' > "$OLDP/l7r/a.py" \
   && echo '.gencache/' >> .gitignore && git add -A && git commit -qm old-layout && git push -q "$D/github.git" HEAD:main )
 OUT=$(GIT_CONFIG_GLOBAL=/dev/null syncmain "$D" sync-in); check "the clone takes the old layout" 0 $?
 ( cd "$D/main/.worktrees/c" && printf 'a\nB\nc\n' > "$OLDP/dev/x.md" && echo new > "$OLDP/dev/new.md" && mkdir -p "$OLDP/.gencache" \
@@ -600,7 +600,7 @@ OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: 
 case_25() {  # 8 s measured 2026-10-11
 echo "17. a check's pass with no row in the review ledger is refused at the push, with the row to add (feature 371)"
 D=$(topology lo)
-( cd "$D/main/.worktrees/c" && mkdir -p dev docs/records && printf '# ledger\n\n## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n' > docs/records/review-ledger.md \
+( cd "$D/main/.worktrees/c" && mkdir -p docs/settings docs/records && printf '# ledger\n\n## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n' > docs/records/review-ledger.md \
   && echo docs > note.md && git add -A && git commit -qm "a ledger" )
 printf '%s\n' '{"date": "2026-10-10", "check": "glyph-check", "subject": "copse", "agent": "a1", "wall": "80 s", "tokens": "244k in (199k cached) / 7.8k out"}' > "$(common "$D/main/.worktrees/c")/check-passes.jsonl"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a logged pass with no row -> refused" 1 $?
@@ -624,7 +624,7 @@ echo "W2. THE LANDING COHORT (feature 386): an engine tree with no cohort record
 D=$(topology lc)
 # a real-shaped tree (a Makefile: the seams are off), whose route is GATED and whose gated-check would pass
 ( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED\nwork-budget-review:\n\t@true\ngated-check:\n\t@true\ncohort-landing:\n\t@true\n' > Makefile \
-  && echo 'def a(): return 7' > pool/x/a.py && mkdir -p dev && printf '{"port": {"state": "integrated"}}\n' > dev/switches.json \
+  && echo 'def a(): return 7' > pool/x/a.py && mkdir -p docs/settings && printf '{"port": {"state": "integrated"}}\n' > docs/settings/switches.json \
   && git add -A && git commit -qm engine ); stamp_hooks "$D"
 # (the port switch at integrated: feature 444 FR-023's rust-only, the shipped state while any stage is Python, lands an engine
 # delta on the Rust stage gate alone - its case is W3 below)
@@ -638,7 +638,7 @@ case_27b() {  # 6 s
 echo "W3. THE PORT SWITCH (feature 444 FR-023): at rust-only an engine tree with no landing cohort lands on the Rust stage gate alone"
 D=$(topology lr)
 ( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED\nwork-budget-review:\n\t@true\ngated-check:\n\t@true\ncohort-landing:\n\t@true\n' > Makefile \
-  && echo 'def a(): return 7' > pool/x/a.py && mkdir -p dev && printf '{"port": {"state": "rust-only"}}\n' > dev/switches.json \
+  && echo 'def a(): return 7' > pool/x/a.py && mkdir -p docs/settings && printf '{"port": {"state": "rust-only"}}\n' > docs/settings/switches.json \
   && git add -A && git commit -qm engine ); stamp_hooks "$D"
 OUT=$(syncmain "$D" push); check "STAYS QUIET: rust-only, no landing cohort -> the gated push lands" 0 $?
 }
@@ -677,7 +677,7 @@ echo "Y. render-sync runs the Rust only: every map, then the pool index and the 
 # the REAL Makefile's render-sync, in a throwaway repository whose gate is a stub: it writes each command it was handed, one a line,
 # and fails `pool map --all` when MAP_FAILS is set (as the driver does when one map's engine refuses it, having drawn the others).
 # Red on the recipe before T222: render-maps (since removed) was a prerequisite, so a failed map stopped make before the record site was looked at.
-local R=$T/render-sync; mkdir -p "$R/scripts/gates" "$R/dev"; cp "$HERE/../../Makefile" "$R/Makefile"; echo '{}' > "$R/dev/switches.json"
+local R=$T/render-sync; mkdir -p "$R/scripts/gates" "$R/docs/settings"; cp "$HERE/../../Makefile" "$R/Makefile"; echo '{}' > "$R/docs/settings/switches.json"
 cat > "$R/scripts/gates/l7r-gate.sh" <<'STUB'
 #!/usr/bin/env bash
 case "${1:-} ${2:-}" in "log "*|"switches "*) exit 0 ;; esac
@@ -732,7 +732,7 @@ OUT=$(cd "$R" && LAYOUT_MAIN=/elsewhere make --no-print-directory render-sync 2>
 OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); check "no main-checkout answer (no binary): render-sync runs" 0 $?
 # builder-done reads the switch record from the resolver's switch-home and, staged, runs the coordinator's gate: here the coordinator
 # is not the common directory's parent (the layout's /diagram/.worktrees/coordinator); red before T069, which read dirname(common)
-local X=$T/coordinator; mkdir -p "$X/scripts/gates" "$X/dev"; echo '{"hand-in-base":{"state":"staged"}}' > "$X/dev/switches.json"
+local X=$T/coordinator; mkdir -p "$X/scripts/gates" "$X/docs/settings"; echo '{"hand-in-base":{"state":"staged"}}' > "$X/docs/settings/switches.json"
 printf '#!/usr/bin/env bash\necho "coordinator $*" >> "%s/.calls"\n' "$R" > "$X/scripts/gates/l7r-gate.sh"; chmod +x "$X/scripts/gates/l7r-gate.sh"
 rm -f "$R/.calls"
 OUT=$(cd "$R" && LAYOUT_HOME="$X" LAYOUT_COORD="$X" MSG=m make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, the coordinator elsewhere: exits 0" 0 $?
@@ -834,7 +834,7 @@ echo "34. both pulls of main merge the review ledger by row: a row both sides ap
 # red first (2026-11-29): git's union of the same three files wrote the shared row twice, on both pulls (65ebf1d46b's shape)
 D=$(topology ledger)
 c="$D/main/.worktrees/c"
-( cd "$D/seed" && mkdir -p dev docs/records && printf '# ledger\n\n| date | check |\n|---|---|\n| r0 | base |\n' > docs/records/review-ledger.md \
+( cd "$D/seed" && mkdir -p docs/settings docs/records && printf '# ledger\n\n| date | check |\n|---|---|\n| r0 | base |\n' > docs/records/review-ledger.md \
   && echo 'docs/records/review-ledger.md merge=union' > .gitattributes && git add -A && git commit -qm ledger && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in takes the ledger" 0 $?
 # sync-in's pull: the clone and main each append the same pass beside a row of their own

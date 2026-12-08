@@ -18,10 +18,10 @@ fn lane(common: &Path, lines: &[serde_json::Value]) {
     std::fs::write(dir(common).join(FILE), text).unwrap();
 }
 
-/// The record at `tree` says the hand-in base (461 T130: the knob is the coordinator's tree's `dev/switches.json`, never the
+/// The record at `tree` says the hand-in base (461 T130: the knob is the coordinator's tree's `docs/settings/switches.json`, never the
 /// environment).
 fn knob(tree: &Path, base: &str) {
-    std::fs::create_dir_all(tree.join("dev")).unwrap();
+    std::fs::create_dir_all(tree.join("docs/settings")).unwrap();
     let record = json!({"hand-in-base": {"state": base}});
     std::fs::write(tree.join(crate::switches::FILE), record.to_string()).unwrap();
 }

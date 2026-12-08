@@ -2,7 +2,7 @@
 //! fire-water tubs, the notice board, the shrine's tree, the practice ground's gear and the roji - each with its kind, each declaring its
 //! caption.
 //!
-//! Research: the parts written - NONE: each part drawn as docs/buildings.md's vocabulary draws it, its claims where its seat is decided
+//! Research: the parts written - NONE: each part drawn as docs/guidance/maps/buildings.md's vocabulary draws it, its claims where its seat is decided
 
 use super::emit::{n, px, Svg, POINT, SMALL};
 use super::parts::Seated;
@@ -69,7 +69,7 @@ fn well(s: &mut Svg, b: Bx, gear: &str, roof: bool) -> String {
 /// Every part, in the order the parts were seated.
 ///
 /// Research:
-///     each part drawn - CONVENTION: each part drawn as docs/buildings.md's vocabulary draws it - fills, strokes, a tub r 3.8 px, a roji stone an ellipse of radii 3 and 2 px (6 x 4 px), their captions' faces
+///     each part drawn - CONVENTION: each part drawn as docs/guidance/maps/buildings.md's vocabulary draws it - fills, strokes, a tub r 3.8 px, a roji stone an ellipse of radii 3 and 2 px (6 x 4 px), their captions' faces
 ///     the plan scale - research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html: 3 px = 1 ft, set so drawn compounds fall between Joge and Takayama - the shrine tree's crown drawn at its seated radius in feet times 3 px
 pub fn parts(s: &mut Svg, seated: &Seated) {
     if let Some(b) = seated.bath {

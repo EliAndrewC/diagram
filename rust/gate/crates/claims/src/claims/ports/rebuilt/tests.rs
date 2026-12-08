@@ -289,7 +289,7 @@ fn a_file_not_listed_is_refused_naming_rebuilt() {
     // RED: no entry for the file
     let got = push(&PortMap::default(), &[], &Index::new());
     assert_eq!(got.len(), 2);
-    assert!(got[0].starts_with(&format!("unported: {OLD_A} - its unit l7r/diagram/m.py::A is deleted, and dev/claims-ports.json maps it to no unit")));
+    assert!(got[0].starts_with(&format!("unported: {OLD_A} - its unit l7r/diagram/m.py::A is deleted, and docs/settings/claims-ports.json maps it to no unit")));
     assert!(got[0].contains("name the file under `rebuilt` (`\"<path>.py\": {\"by\": \"<feature> <task>\", \"as\": \"<the Rust module doing its job now>\", \"derivation\": \"<the task's derivation>\"}`, the file on that task's `old-code:` line, ask:449-T152-rebuilt-claims)"), "{}", got[0]);
 }
 
@@ -314,7 +314,7 @@ fn a_listed_file_still_present_is_refused() {
     let owed = ["rust/mode_a/src/m.rs::f#c rule".to_owned()];
     assert_eq!(
         push(&map(true), &owed, &Index::new()),
-        ["unported: l7r/diagram/m.py - rebuilt (9001 T01) but still present: dev/claims-ports.json's `rebuilt` names a file deleted once 9001 T01 rebuilt its job as rust/mode_a/src/m.rs, rust/mode_a/src/m/; delete the file, or take it out of `rebuilt`"]
+        ["unported: l7r/diagram/m.py - rebuilt (9001 T01) but still present: docs/settings/claims-ports.json's `rebuilt` names a file deleted once 9001 T01 rebuilt its job as rust/mode_a/src/m.rs, rust/mode_a/src/m/; delete the file, or take it out of `rebuilt`"]
     );
     // and a present file whose claims the push does not reach (none stranded) is refused alone
     assert_eq!(
@@ -344,7 +344,7 @@ fn a_listed_file_whose_rebuilt_module_is_all_checked_passes_once_its_rows_drop()
     // what rekey says of it: the count and the derivation
     let mut o = Out::default();
     assert_eq!(say(&done, &mut o), 0);
-    assert_eq!(o.out, format!("claims-rekey: 2 claim row(s) of a rebuilt file dropped (dev/claims-ports.json's `rebuilt`), its job rebuilt from {DERIVATION}, the rebuilt code's own claims each checked fresh (ask:449-T152-rebuilt-claims)\n"));
+    assert_eq!(o.out, format!("claims-rekey: 2 claim row(s) of a rebuilt file dropped (docs/settings/claims-ports.json's `rebuilt`), its job rebuilt from {DERIVATION}, the rebuilt code's own claims each checked fresh (ask:449-T152-rebuilt-claims)\n"));
     // the deferred list drops its units and keys; a present file's are kept
     let mut d = json!({"why": "w", "units": ["l7r/diagram/m.py::A", "l7r/diagram/x.py::f"], "keys": [OLD_B]});
     assert!(!carry_deferred(&mut d.clone(), &map(true), &cur()));

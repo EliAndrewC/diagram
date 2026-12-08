@@ -28,7 +28,7 @@ fn world(name: &str, knob: Option<&str>) -> (l7r_shared::tempdir::TempDir, std::
     std::fs::create_dir_all(&common).unwrap();
     if let Some(state) = knob {
         let home = l7r_shared::tiers::clone_of(&common);
-        std::fs::create_dir_all(home.join("dev")).unwrap();
+        std::fs::create_dir_all(home.join("docs/settings")).unwrap();
         std::fs::write(
             home.join(l7r_shared::switches::FILE),
             json!({"slot-wait-report-only": {"state": state, "why": "the trial", "who": "E", "utc": "2026-12-04T13:00:00Z"}}).to_string(),

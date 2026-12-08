@@ -79,7 +79,7 @@ fn a_make_recipe_running_a_python_or_rust_tool_needs_its_row() {
     let dir = repo("make");
     put(&dir, "Makefile", "lint:\n\truff check\n");
     commit(&dir);
-    assert_eq!(say(&dir), ["make lint: its recipe runs a Python-only or Rust tool, and no row of dev/rust-tooling.md names it"]);
+    assert_eq!(say(&dir), ["make lint: its recipe runs a Python-only or Rust tool, and no row of docs/guidance/engine/rust-tooling.md names it"]);
     put(
         &dir,
         INVENTORY,
@@ -111,7 +111,8 @@ fn a_rust_phase_cannot_land_while_a_row_is_unproven() {
     assert_eq!(say(&dir), Vec::<String>::new());
     put(&dir, "rust/a.rs", "fn f() {}\n");
     commit(&dir);
-    assert!(say(&dir)[0].contains("the row `one` of dev/rust-tooling.md is not proven"));
+    assert!(say(&dir)[0]
+        .contains("the row `one` of docs/guidance/engine/rust-tooling.md is not proven"));
 }
 
 #[test]
@@ -129,7 +130,9 @@ fn no_inventory_names_nothing_and_the_command_line_says_how_to_add_a_row() {
     assert_eq!(refused.code, 1);
     assert!(
         refused.stderr.contains("scripts/x.py: reads")
-            && refused.stderr.contains("add a row to dev/rust-tooling.md")
+            && refused
+                .stderr
+                .contains("add a row to docs/guidance/engine/rust-tooling.md")
     );
 }
 
