@@ -24,5 +24,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T151 lane: T146's other half, left on the round arbiter's ruling ask:lane-292-record-gate (no tooling fix for one occurrence) - a first-pass row naming no change and no file (lane-292's record gate, runner/run/unowned.rs's stop) leaves the batch open and every later hand-in restarts the runner into the same refusal (lane-292 attempts 1-3, 22:49-23:02, /diagram/.git/l7r-lane/attempts/lane-292-{1,2,3}.log; then 13 min of lane-hold, lane-end, lane-release); keep such a batch waiting until record-owed answers the units its row named - ask the arbiter again with this measured cost first
       research: rendering
-- [ ] T170 check process-idents refuses the tree: rust/gate/crates/lane/src/moot/carried.rs:31's setting PREFIX (7), added by 477 T166 (b90155fb62), cites no process decision and stands in no row of the citation baseline - tag it PROCESS: GUESS or NONE
-      research: rendering
