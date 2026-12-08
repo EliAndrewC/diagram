@@ -8,8 +8,8 @@ use serde_json::{json, Value};
 use super::super::super::tests::{dir, put};
 use super::super::open_fixes;
 use super::{
-    add, built_on, fix_hold_landing, forget, kept, of, pending, released, settle_landing, Ticked,
-    PENDING,
+    add, built_on, fix_hold_landing, forget, kept, of, pending, refiled, released, settle_landing,
+    Ticked, PENDING,
 };
 
 /// `t` of 200-a, as a landing of it ticks them.
@@ -304,4 +304,29 @@ fn a_fix_made_in_another_feature_s_task_is_carried_for_its_home_by_the_landing_t
     let by_a = settle_landing(&root, &a, &both, "now", &held).unwrap();
     assert_eq!(by_b.rows.len() + by_a.rows.len(), 1);
     assert_eq!(by_b.homes[0].0, a.join("arbiter.jsonl"));
+}
+
+/// 477 T173: a filing that held a directory back re-points each entry naming a commit of the clone's work it says is unfiled to the
+/// copy `staging` took, a line each; an entry naming another commit, or none, or the copy itself, is left.
+#[test]
+fn a_held_filing_re_points_only_the_entries_naming_its_unfiled_work() {
+    let root = clone("landing-refiled");
+    let with = |trigger: &str, commit: &str| {
+        let mut e = entry(trigger, "T01", "");
+        e["commit"] = json!(commit);
+        e
+    };
+    add(&root, with("t1", "own0123456789")).unwrap();
+    add(&root, with("t2", "filed")).unwrap();
+    add(&root, with("t3", "copy")).unwrap();
+    add(&root, entry("t4", "T01", "")).unwrap();
+    let said = refiled(&root, &|c| c.starts_with("own") || c == "copy", "copy").unwrap();
+    let commits: Vec<String> = pending(&root)
+        .iter()
+        .map(|e| e["commit"].as_str().unwrap_or("").to_owned())
+        .collect();
+    assert_eq!(commits, ["copy", "filed", "copy", ""]);
+    assert_eq!(said, "arbiter-fix: t1, pending on 200-a T01 (LANDING=), now names copy, the commit staging holds its fix in, in place of the clone's own own0123456, which no tier holds\n");
+    // nothing unfiled: nothing changed, nothing said
+    assert_eq!(refiled(&root, &|_| false, "copy").unwrap(), "");
 }

@@ -22,7 +22,7 @@
 //! |---|---|---|---|
 //! | neither | one written before 461 T151 (none stood when it landed) | always, as before | its landing's push |
 //! | `tree` | a hand-in not yet ended | only one rooted at that tree: the hand-in's own first pass, and its rerun | [`kept`] (to `commit`), or [`released`], which DROPS it |
-//! | `commit` | a hand-in ended in that commit, or `make arbiter-fix-done LANDING=`'s (451 T182), naming the commit a tier holds the fix in - its own, the newest at HEAD that touched its files or test, or where staging holds that only as `make file-staged`'s copy, the copy (477 T172) | where the landing's HEAD holds the commit (the callers' [`Held`]) | its landing's push |
+//! | `commit` | a hand-in ended in that commit, or `make arbiter-fix-done LANDING=`'s (451 T182), naming the commit a tier holds the fix in - its own, the newest at HEAD that touched its files or test, or where staging holds that only as `make file-staged`'s copy, the copy (477 T172) - or re-pointed to that copy by the filing that makes it, where `LANDING=` ran first ([`refiled`], 477 T173) | where the landing's HEAD holds the commit (the callers' [`Held`]) | its landing's push |
 //! | both | that commit's work applied in a tree handed out to build on it ([`built_on`]) | at that tree, or where the commit is held | [`kept`] (to the new commit), or [`released`] (the `tree` alone goes) |
 
 #[cfg(test)]
@@ -230,6 +230,30 @@ pub fn released(root: &Path, tree: &Path) -> Result<String, String> {
         tree.display()
     );
     Ok(dropped(&out, &why))
+}
+
+/// A FIX FILED AS A COPY (477 T173, finding f382): `make file-staged` held a directory back, so `staging` took `copy`, a commit of
+/// its own, in place of the clone's work - each entry whose `commit` `unfiled` says is that work (the clone's HEAD or under it, and
+/// not on `staging`) names `copy` from now, a line each returned. WHY: `make arbiter-fix-done LANDING=` run before the filing (one
+/// stopped, or a fix committed by hand) names the clone's own commit, which no tier holds by the landing's one rule ([`Held`]), and
+/// the tick it pends on was refused again (ask:t11-held-by-open-fix).
+///
+/// # Errors
+/// The file cannot be written.
+pub fn refiled(root: &Path, unfiled: &dyn Fn(&str) -> bool, copy: &str) -> Result<String, String> {
+    let moved: Vec<Value> = pending(root)
+        .into_iter()
+        .filter(|e| !text(e, "commit").is_empty() && text(e, "commit") != copy)
+        .filter(|e| unfiled(&text(e, "commit")))
+        .collect();
+    change(root, &|e| moved.contains(e), &|o| {
+        o.insert("commit".to_owned(), Value::from(copy));
+    })?;
+    Ok(moved.iter().fold(String::new(), |mut said, e| {
+        let short = |s: &str| s.chars().take(10).collect::<String>();
+        let _ = writeln!(said, "arbiter-fix: {}, pending on {} {} (LANDING=), now names {}, the commit staging holds its fix in, in place of the clone's own {}, which no tier holds", text(e, "trigger"), text(e, "feature"), text(e, "task"), short(copy), short(&text(e, "commit")));
+        said
+    }))
 }
 
 /// [`super::fix_hold`] of `d`, the fixes pending on one of `tasks` (the landing's, of every feature: [`landing`]) left out: the

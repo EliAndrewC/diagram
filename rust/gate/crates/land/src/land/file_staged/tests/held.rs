@@ -438,3 +438,45 @@ fn a_held_filing_from_a_held_tree_names_the_merge_or_moves_the_tree_that_filed_i
     assert_eq!(git(&w.tool, &["rev-parse", "HEAD^2"]), w.rev(STAGING));
     assert_eq!(w.rev("HEAD"), own);
 }
+
+/// 477 T173, RED FIRST (the fix-up 86b9e163de's finding f382): `make arbiter-fix-done LANDING=` run before the fix is filed - a
+/// filing stopped, or a fix committed by hand - records the clone's own commit; a filing that holds a directory back then puts the
+/// fix on `staging` only in a commit of its own, which `builder_done::holds` finds and the clone's commit it never does, so no
+/// tier carried the entry and the tick was refused again (ask:t11-held-by-open-fix). The filing re-points such an entry to that
+/// copy and says so; an entry whose commit `staging` already holds is left.
+#[test]
+fn a_held_filing_re_points_a_pending_landing_fix_to_the_copy_staging_holds() {
+    use l7r_gate_reviews::reviews::closing::landing;
+    let w = drafted("file-staged-held-landing");
+    git(&w.root, &["checkout", "-q", "--", TASKS_MD]);
+    let filed_before = w.rev(STAGING);
+    put(&w.root, "rust/fix.rs", "fn fixed() {}\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the arbiter's fix"]);
+    let own = w.rev("HEAD");
+    let entry = |trigger: &str, commit: &str| serde_json::json!({"trigger": trigger, "feature": "477-x", "task": "T01", "commit": commit});
+    landing::add(&w.root, entry("ask:unfiled", &own)).unwrap();
+    landing::add(&w.root, entry("ask:filed", &filed_before)).unwrap();
+    let said = file(&w.root, "", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("held back"), "{}", said.stdout);
+    assert!(on_staging(&w, "rust/fix.rs"));
+    let copy = w.rev(STAGING);
+    let commits: Vec<String> = landing::pending(&w.root)
+        .iter()
+        .map(|e| e["commit"].as_str().unwrap_or("").to_owned())
+        .collect();
+    assert_eq!(commits, [copy.clone(), filed_before]);
+    assert!(
+        said.stdout.contains(&format!(
+            "arbiter-fix: ask:unfiled, pending on 477-x T01 (LANDING=), now names {}",
+            &copy[..10]
+        )),
+        "{}",
+        said.stdout
+    );
+    // a staging tree carries the entry by the landing's one rule, as it never carried the clone's own commit
+    git(&w.tool, &["checkout", "-q", "--detach", STAGING]);
+    assert!(l7r_gate_task::builder_done::holds(&w.tool, &copy));
+    assert!(!l7r_gate_task::builder_done::holds(&w.tool, &own));
+}
