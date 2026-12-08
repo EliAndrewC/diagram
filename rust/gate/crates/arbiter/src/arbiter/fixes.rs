@@ -83,6 +83,42 @@ fn git_output(root: &Path, args: &[&str]) -> Option<String> {
         .then(|| String::from_utf8_lossy(&done.stdout).trim().to_owned())
 }
 
+/// The commit a tier holds the fix's own commit `own` in (477 T172, review f381): `own` where `staging` holds it by ancestry, else the
+/// oldest `file-staged: the clone's <X> filed onto staging` commit of `staging` whose X is `own` or a clone commit after it - the copy
+/// `make file-staged` made of the clone's work, which `builder_done::holds` finds by its author's time and subject on staging, develop
+/// and main, as it never finds `own` (a new subject and author time); `own` where no filing holds it yet. WHY: the fix-commit
+/// `git log -1 HEAD -- <files> <test>` reads in the coordinator's tree is its own commit (d3b7946635 in the incident), filed onto
+/// staging as f84f1fc690, and the entry naming d3b7946635 was carried by no tier.
+fn held_copy(root: &Path, own: &str) -> String {
+    const STAGING: &str = "refs/heads/staging";
+    const FILED: &str = "file-staged: the clone's ";
+    if own.is_empty() || git_output(root, &["merge-base", "--is-ancestor", own, STAGING]).is_some()
+    {
+        return own.to_owned();
+    }
+    let after = git_output(
+        root,
+        &["rev-list", "--ancestry-path", &format!("{own}..HEAD")],
+    )
+    .unwrap_or_default();
+    let clone: Vec<&str> = after.lines().chain([own]).collect();
+    let grep = format!("--grep=^{FILED}");
+    let filed = git_output(
+        root,
+        &["log", "--reverse", "--format=%H %s", &grep, STAGING],
+    )
+    .unwrap_or_default();
+    filed
+        .lines()
+        .find_map(|l| {
+            let (sha, subject) = l.split_once(' ')?;
+            let (x, rest) = subject.strip_prefix(FILED)?.split_once(' ')?;
+            (rest.starts_with("filed onto staging") && clone.iter().any(|c| c.starts_with(x)))
+                .then(|| sha.to_owned())
+        })
+        .unwrap_or_else(|| own.to_owned())
+}
+
 /// `hm_arbiter.committed_here`: committed at HEAD exactly as it stands in the tree.
 fn committed_here(root: &Path, path: &str) -> bool {
     git_output(
@@ -279,15 +315,16 @@ fn pend_fix(
     });
     // TIED TO THE HAND-IN THAT ASKED IT (461 T151): its tree, until the hand-in ends in a commit (`landing::kept`) - so a landing
     // of the task that does not carry this builder's work never settles the fix with this note (`landing`'s module doc)
-    // `LANDING=`'s is tied the same way, to the commit its files stand committed in - the fix's OWN commit, the newest at HEAD that
-    // touched its files or test, never HEAD itself (477 T172): the coordinator's HEAD is a file-staged commit made beside staging,
-    // which no tier holds, so the lane's first pass never carried it (ask:t11-held-by-open-fix)
+    // `LANDING=`'s is tied the same way, to the commit a tier holds its files in ([`held_copy`], 477 T172) - never the coordinator's
+    // HEAD, a file-staged commit made beside staging, which no tier holds, so the lane's first pass never carried it
+    // (ask:t11-held-by-open-fix)
     if l.hand_in {
         entry["tree"] = json!(root.to_string_lossy());
     } else {
         let mut ask = vec!["log", "-1", "--format=%H", "HEAD", "--"];
         ask.extend(l.files.iter().map(String::as_str).chain([test]));
-        entry["commit"] = json!(git_output(root, &ask).unwrap_or_default());
+        let own = git_output(root, &ask).unwrap_or_default();
+        entry["commit"] = json!(held_copy(root, &own));
     }
     landing::add(root, entry.clone()).map_err(Stop::Refused)?;
     Ok(entry)

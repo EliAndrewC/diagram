@@ -22,7 +22,7 @@
 //! |---|---|---|---|
 //! | neither | one written before 461 T151 (none stood when it landed) | always, as before | its landing's push |
 //! | `tree` | a hand-in not yet ended | only one rooted at that tree: the hand-in's own first pass, and its rerun | [`kept`] (to `commit`), or [`released`], which DROPS it |
-//! | `commit` | a hand-in ended in that commit, or `make arbiter-fix-done LANDING=`'s (451 T182), naming the fix's own commit, the newest at HEAD that touched its files or test (477 T172) | where the landing's HEAD holds the commit (the callers' [`Held`]) | its landing's push |
+//! | `commit` | a hand-in ended in that commit, or `make arbiter-fix-done LANDING=`'s (451 T182), naming the commit a tier holds the fix in - its own, the newest at HEAD that touched its files or test, or where staging holds that only as `make file-staged`'s copy, the copy (477 T172) | where the landing's HEAD holds the commit (the callers' [`Held`]) | its landing's push |
 //! | both | that commit's work applied in a tree handed out to build on it ([`built_on`]) | at that tree, or where the commit is held | [`kept`] (to the new commit), or [`released`] (the `tree` alone goes) |
 
 #[cfg(test)]
