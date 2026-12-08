@@ -1,0 +1,260 @@
+{
+ "feature": "484-docs-dev-cleanup",
+ "blocks": {
+  "preamble": {
+   "sha256": "01df08668393020ffe710b0222c10a7158a5887a77f12569b445278c581b76dc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "a8589cdebf5789dd35523da8897ca9058fca45c905c6dfcca186b687e105c7f5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "c64d8e51858d04dca8ce9d07e0115db39f01691d07cee17f7ece4cfca0968a4f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "dc0345957dbf6c1ad56380323f2e52256bbb41d61c20c18c67378611bbc8c71a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "46041cf754c97e465448521e706da65797f932a56f9e344b2d8c530bb6bbce4a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "## Review history": {
+   "sha256": "43ba35ecc4a0b1f10ded70cc6236060a5b9b482afce8272e1a70df76cf0a6e39",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T01 (spec US1, FR-002 to FR-005: one page, the record handed to the GM with the result)": {
+   "sha256": "89d11fadd78233a36613f4958bff2d710201aad06006eb8119dfa7bd908d7a9c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "2cc69033fe481f181ce7384f647bce68f5309602c62f2c6bc3959bac12bac8ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T02 (spec FR-009, US4 scenarios 1, 3 and 4; SC-004: built before the table, not armed)": {
+   "sha256": "b0bb8ab651ad7827583a215c52f874a4b39d92b807d050985861db8c9d5deb99",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "486ba10ab4d3fb2b7a1be82eec7c8ae028d681b71c1c602daee379f5a7c72863",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T03 (spec US2, FR-005, FR-006, FR-008, SC-002, SC-005, SC-007: the table's moves, merges and deletes)": {
+   "sha256": "4ae77e65e76319b23ae3e58602822aacffa44d56ef9ca4c7b98189f441549d4a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "100db18a2cf21110b825b3d2239ec308bc00ce8805eb21e4ec8cf19e70d652c4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T04 (spec US4 scenarios 2-3, FR-009, SC-004: the review ledger and every appended .md in docs/ and dev/ roll over)": {
+   "sha256": "e27ef8eb2a06367196dadaa9dc60a8740f0727be410fc6400a95da2a343f5cd7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "5ab5d3820562af88a5b263ab9c06db6904f4065adb16d0294d3bdbb38eaddc2f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T05 (spec US4 scenario 4, FR-009: the oversized .md in the docs/ tree 484 leaves are split)": {
+   "sha256": "42629cf2afa3c73298649f1a3a7accab797aca356bfe61b2faa8fff01dc01f4e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "9085da4ae448f14f860de03c11acec76650ecce997a687ab42499e5050b92927",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T06 (spec FR-010, SC-006: the GM's words live in request.md and docs/gm-rulings.md, a pointer elsewhere)": {
+   "sha256": "19e444a089f6a3527d534785071d539a9b87051a519e34987152d7c0c71382fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "07ad1e48b0e0ca1aea1963158029d970b7540c78d1eed437feb4dc3b4a7ba0d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T07 (spec US3, FR-007, SC-003: an index that says when to look)": {
+   "sha256": "3d919b47bff5b146daf4689133a5c76c97a937928a6fba062ac43e4dc2c5e613",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "7f5d2b742a7f132738b768a284eefcbe9d590a0dd572a774d86aec383727d38c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T08 (spec FR-009, US4 scenarios 1, 4 and 5, SC-004: the bar armed)": {
+   "sha256": "0522f7ec9ac9a3f6d651d983ae5ee573f26f9decffd1ddf1e494eb570bbb2aed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "e6f38aad107d2541fcf62b24b9a297dff3d00bb221d1efa0f0a248687328b51f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-08",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-08",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Review history",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "### T01 (spec US1, FR-002 to FR-005: one page, the record handed to the GM with the result)",
+    "### T01 Approach (checklist part A)",
+    "### T02 (spec FR-009, US4 scenarios 1, 3 and 4; SC-004: built before the table, not armed)",
+    "### T02 Approach (checklist part A)",
+    "### T03 (spec US2, FR-005, FR-006, FR-008, SC-002, SC-005, SC-007: the table's moves, merges and deletes)",
+    "### T03 Approach (checklist part A)",
+    "### T04 (spec US4 scenarios 2-3, FR-009, SC-004: the review ledger and every appended .md in docs/ and dev/ roll over)",
+    "### T04 Approach (checklist part A)",
+    "### T05 (spec US4 scenario 4, FR-009: the oversized .md in the docs/ tree 484 leaves are split)",
+    "### T05 Approach (checklist part A)",
+    "### T06 (spec FR-010, SC-006: the GM's words live in request.md and docs/gm-rulings.md, a pointer elsewhere)",
+    "### T06 Approach (checklist part A)",
+    "### T07 (spec US3, FR-007, SC-003: an index that says when to look)",
+    "### T07 Approach (checklist part A)",
+    "### T08 (spec FR-009, US4 scenarios 1, 4 and 5, SC-004: the bar armed)",
+    "### T08 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The inventory runs as a measurement in a builder pool tree; tracked metadata at the handout commit, untracked/ignored read-only in /diagram; results kept under dev/measurements/<date>/484-t01-inventory/ and placed by T03 like any other folder.",
+     "class": "within",
+     "why": "Where and how the inventory runs is left to the plan by the spec; it serves the GM's token worry (request, 'one of the things that makes me scared') and narrows nothing."
+    },
+    {
+     "id": "D2",
+     "summary": "Budget read mid-pass by folding the pass's own transcript; the meter read between batches of 12 peeks; a batch starts only if spent + last batch cost stays under 2,500,000 and the meter under 25%; at a stop the table covers what was done and lists the rest.",
+     "class": "within",
+     "why": "Implements FR-004 and the GM's 25% soft cap; stopping one batch early is stricter on the GM's own token concern, not a narrowing of the work, and what is not covered is listed (FR-004)."
+    },
+    {
+     "id": "D3",
+     "summary": "Reference search by one git grep -F over every tracked file plus quoted-component matching for built paths, held to known answers; 'a tool writes it' by a write/append heuristic (GUESS), disagreement with the peek marks a row doubtful.",
+     "class": "within",
+     "why": "Method the spec leaves to the plan; serves the session answer point 6 (metadata, references, whether a tool writes it) the GM accepted."
+    },
+    {
+     "id": "D4",
+     "summary": "No GM gate: the table is a record handed with the result, no pool hold, no GM question, no waits=GM; SC-007's order read from git log over 484 task commits.",
+     "class": "within",
+     "why": "Is exactly the 2026-12-08 'No gate on moves and deletes' amendment: proceed with moves and deletes, GM reviews the result. No remnant of the old yes-before-delete gate remains in any block."
+    },
+    {
+     "id": "D5",
+     "summary": "check md-size: 20,000-byte bar on every .md a change touches; baseline ratchet for over-bar files (may shrink, never grow past recorded size); md-rolling.jsonl declaring appended files with rolls/task; refusals name the split or roll-over; path constants moved by T04 to T03's place; built by T02, armed by T08.",
+     "class": "within",
+     "why": "Implements FR-009 and the GM's 20 KB bar ('The size bar'); the baseline ratchet for existing over-bar files is in the accepted spec and the session answer the GM approved; the check only enforces what he asked."
+    },
+    {
+     "id": "D6",
+     "summary": "Order: T01; T03 (possibly split per folder group, splits inherit waits); T04 and T05 after T03; T06 after T05; T07 after T06; T08 last; T02 any time before T08 since building moves no file.",
+     "class": "within",
+     "why": "Follows FR-001 as amended (inventory, then moves with no yes waited for, then indexes and the bar, then GM review). Building T02 early arms nothing, so SC-007's ordering is kept."
+    },
+    {
+     "id": "D7",
+     "summary": "Roll-over: an appending tool writes <stem>/<YYYY-MM>.md, continuing to <YYYY-MM>-2.md past the bar; review-ledger split so by T04 with its readers on the folder.",
+     "class": "within",
+     "why": "The GM approved review-ledger split by month and every .md under the bar; the -2 continuation keeps a month inside the bar, serving the bar rather than narrowing it."
+    },
+    {
+     "id": "T03-doubtful",
+     "summary": "T03 leaves a doubtful row's path in place; deletes only where the row names its evidence; uncited logs to tooling-state except where the spec's Assumptions say it cannot take files.",
+     "class": "within",
+     "why": "Carried by the accepted (post-amendment) spec's Edge Cases, US2 scenario 4 and Assumptions; 'doubtful' is D3's narrow disagreement case, recorded in the table the GM reviews, so it does not gate or gut the moves and deletes he told the session to make."
+    },
+    {
+     "id": "T04-outside",
+     "summary": "Appended .md outside docs/ and dev/ get a filed roll-over task and a rolls=false row held by the baseline ratchet, not rolled over in 484.",
+     "class": "within",
+     "why": "FR-009 and Scope in the accepted spec; the request is a docs/ and dev/ cleanup, and the bar still holds those files (no growth past recorded size)."
+    },
+    {
+     "id": "T05",
+     "summary": "The 45 over-bar .md that stay in the docs/ tree and do not roll over are split by their headings within the bar, references to anchors changed, SOURCE text untouched.",
+     "class": "within",
+     "why": "FR-009 '484 splits the oversized files in the docs/ tree it leaves'; 45 matches the session's 15 + 30 measured in 'The size bar'."
+    },
+    {
+     "id": "T06",
+     "summary": "Quotes of the GM in the docs/ tree outside ident folders and gm-rulings.md replaced by pointers, a short rule-phrase kept, an unrecorded ruling moved into gm-rulings.md first.",
+     "class": "within",
+     "why": "FR-010 and the GM's 'On the inventory, and on his words in the docs'; ident folders are 483's per the accepted Scope."
+    },
+    {
+     "id": "T07",
+     "summary": "Root CLAUDE.md lists every top-level folder with 'look here when'; CLAUDE.md in docs/ and each kind folder, at most 2,000 bytes (GUESS); deeper indexes only where the table names them.",
+     "class": "within",
+     "why": "FR-007 and the GM's 'brief, but contain just enough information to know when to look'; not every subdirectory, as he asked."
+    },
+    {
+     "id": "T08",
+     "summary": "Baseline recorded once (the 618 outside docs/ and dev/, recounted), check wired into make quick and static-run.sh, after every move.",
+     "class": "within",
+     "why": "FR-009 and SC-007; arming after the last move is the amended FR-001 order."
+    },
+    {
+     "id": "Summary-plan-over-bar",
+     "summary": "plan.md itself is over the bar; its task sections leave for plan-done.md as tasks tick and it sits on the baseline if still over at T08.",
+     "class": "within",
+     "why": "FR-009's baseline rule for a .md already over the bar, applied to the plan; no exception to the bar."
+    }
+   ]
+  }
+ ]
+}
