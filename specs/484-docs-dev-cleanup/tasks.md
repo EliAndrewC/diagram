@@ -32,3 +32,13 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T08 (fix) the size bar armed: the baseline recorded, check md-size in make quick and make static (plan D5)
       research: rendering
+- [ ] T09 a measure subcommand for a pass's spent tokens: fold an agent transcript by message id (input + cache creation + cache read + output), as dev/measurements/2026-12-08/484-t01-inventory/spent.sh does in jq; 484 T01 read it 6 times, 1,525,629 tokens over 21 calls, and every budgeted pass needs it (rust/gate/crates/measure/)
+      research: rendering
+- [ ] T10 T03 split (a), first: dev/process, dev/audits, docs/process-decisions.md and docs/process-idents.md to docs/process/, and the 5 measurement units an ident folder cites into it (dev/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv; FR-008, 483 starts here)
+      research: rendering
+- [ ] T11 T03 split (b), after (a): dev/measurements' other 144 units, session-records, work-budget/, review-ledger.md, the .jsonl logs, guard-messages.tsv, phase-*-close.md, timings.md, history-rewrite-301.md to docs/records/ (table.md rows)
+      research: rendering
+- [ ] T12 T03 split (c), after (b): dev/rust-gate (cohort.rs RUST_LOG) and dev/idle-log (idle_tests_hooks.rs, rustc/kept.rs) to the l7r-records store as 462 T595 did; dev/placement-stages and the .gitignore lines 100 and 142 deleted; docs/session-clones.md deleted after its 3 code references repoint (table.md)
+      research: rendering
+- [ ] T13 T03 split (d), after (c): the guidance .md of docs/ and dev/ to docs/guidance/{process,engine,maps,research}/, docs/guards/ with them, tool inputs to docs/settings/, rebuilt artifacts to docs/generated/; dev/ left empty (table.md rows)
+      research: rendering

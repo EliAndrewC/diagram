@@ -1,0 +1,48 @@
+CLAUDE.md	45	(45 files)	Makefile
+INDEX.md	6	(6 files)	Makefile
+SKILL.md	14	(14 files)	scripts/container/setup-dev-env.sh
+T219-pipeline.md	1	specs/449-rust-codebase/derivations/T219-pipeline.md	Makefile
+append-system-prompt.md	1	scripts/container/append-system-prompt.md	scripts/container/setup-dev-env.sh
+backfill.md	2	(2 files)	Makefile
+builder-brief.md	1	scripts/container/builder-brief.md	Makefile
+builder-count-auto.md	1	dev/audits/builder-count-auto.md	Makefile
+builder-report-format.md	2	(2 files)	rust/gate/crates/task/src/builder_brief.rs
+building-programs.md	1	docs/building-programs.md	Makefile
+check-tier-checks.md	1	dev/audits/check-tier-checks.md	rust/gate/crates/task/src/builder_brief.rs
+common.md	1	scripts/container/builder/common.md	rust/gate/crates/task/src/builder_brief.rs
+constitution.md	1	.specify/memory/constitution.md	rust/guard/src/guards/case_tables/house_style_cases.rs
+data-model.md	45	(45 files)	rust/guard/shared/src/lane_log/write.rs
+decision.md	104	(104 files)	scripts/land-tooling.sh
+diff-run.md	1	docs/diff-run.md	Makefile
+gm-request.md	28	(28 files)	rust/guard/src/guards/case_tables/house_style_cases.rs
+gm-rulings.md	1	docs/gm-rulings.md	rust/gate/crates/task/src/set_down.rs
+guard-protocol.md	1	specs/449-rust-codebase/contracts/guard-protocol.md	rust/guard/shared/src/protocol.rs
+high-risk-sources.md	1	specs/312-uncited-source-catalog/high-risk-sources.md	rust/gate/crates/downloads/src/record/downloads/add.rs
+history-rewrite-301.md	1	dev/history-rewrite-301.md	scripts/sync-with-main.sh
+homesteads.md	3	(3 files)	Makefile
+landing-analysis.md	1	specs/405-engine-findings-from-385/landing-analysis.md	rust/gate/crates/land/src/land.rs
+memory-sampler.md	1	dev/audits/memory-sampler.md	Makefile
+migration.md	2	(2 files)	rust/gate/crates/pages/src/research_claims/moving.rs
+performance-checklist.md	1	docs/performance-checklist.md	Makefile
+plan-done.md	64	(64 files)	Makefile
+plan.md	308	(308 files)	Makefile
+process-decisions.md	1	docs/process-decisions.md	rust/gate/crates/measure/src/measure/sampler.rs
+process-idents.md	2	(2 files)	Makefile
+report.md	130	(130 files)	Makefile
+request.md	296	(296 files)	Makefile
+research-doctrine.md	1	docs/research-doctrine.md	scripts/land-tooling.sh
+research.md	205	(205 files)	Makefile
+results-2026-12-01.md	1	dev/measurements/2026-11-27/tree-idle/results-2026-12-01.md	Makefile
+results.md	96	(96 files)	Makefile
+review-ledger.md	1	dev/review-ledger.md	Makefile
+rust-tooling.md	1	dev/rust-tooling.md	Makefile
+self-assessment.md	1	dev/process/REVIEWER_CALIBRATION/self-assessment.md	Makefile
+spec-cycle.md	1	.claude/agents/spec-cycle.md	rust/gate/crates/task/src/builder_tree/layout/cutover.rs
+spec-kit-and-reviews.md	1	docs/spec-kit-and-reviews.md	Makefile
+spec.md	399	(399 files)	rust/gate/crates/arbiter/src/arbiter.rs
+tasks-done.md	21	(21 files)	Makefile
+tasks.md	345	(345 files)	Makefile
+to-download.md	1	research/to-download.md	Makefile
+tooling-state.md	1	dev/audits/tooling-state.md	scripts/state-sync.sh
+work-budget.md	2	(2 files)	Makefile
+worktrees.md	1	docs/worktrees.md	scripts/hooks/lib/tool-source.sh
