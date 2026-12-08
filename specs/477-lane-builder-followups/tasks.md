@@ -26,3 +26,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T174 the Agent-dispatch hook's step-back check runs the mirror's build (checkpoint.rs SWITCH = dev/step-back.json) against the coordinator's tree, which holds staging's move of the switch to docs/settings/step-back.json, so it finds no suspension and refuses every builder dispatch with 'the feature's hour is up' while make step-back (the tree's own build) says the step-back is suspended since 2026-10-21 - read the switch at both paths during a move, or run the hook's build from the tree it judges
       research: rendering
+- [ ] T175 the lane batches a repair's hand-in without the ejected commit it builds on: 484 T13's repair r369 handed in 91b6941ba5 on top of the ejected b39f875c33, lane-323 carried 91b6941ba5 alone and conflicted (r371), and r371's hand-in cannot carry both because staging already holds them - when a hand-in builds on an ejected commit, carry the ejected commit with it, in order, or refuse the batch naming it
+      research: rendering
