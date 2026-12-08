@@ -202,6 +202,8 @@ pub fn step(l: &Lane) -> Result<bool, String> {
         tree_held(l)?;
         return Ok(false);
     };
+    // the switch record first (477 T176): one that cannot be read ends the step before any batch or tick is written
+    let staged = snapshot::staged(l.common)?;
     let filed = file_ruled(l)?;
     let lane = log::read(l.common);
     let batches = log::batches(&lane);
@@ -225,7 +227,6 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     }
     // UNDER THE STAGED SETTING (464 T01, [`snapshot`]): the hand-ins made at `origin` still waiting are landed first as `origin`
     // batches; once none is, the batch is `develop`'s snapshot
-    let staged = snapshot::staged(l.common);
     let at_origin = if staged {
         snapshot::at_origin(l.common, &hand_ins)
     } else {

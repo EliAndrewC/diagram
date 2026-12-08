@@ -476,9 +476,13 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64) -> String {
     if tool == "Agent" && (0.0..=SAME_MESSAGE_S).contains(&(at - last)) {
         return String::new();
     }
-    "the feature's hour is up and its step-back is not open: run `make step-back` and dispatch `round-arbiter` on the bundle it builds, \
-     then carry on (feature 383; the round arbiter's tooling fix on hour:374@2)"
-        .to_owned()
+    let up = "the feature's hour is up and its step-back is not open: run `make step-back` and dispatch `round-arbiter` on the bundle it \
+              builds, then carry on (feature 383; the round arbiter's tooling fix on hour:374@2)";
+    // A SWITCH MISSING FROM A TREE OF THIS PROJECT (477 T174): read as on, the hour's refusal alone hid that the layout had moved it
+    match l7r_shared::settings::missing(root, SWITCH) {
+        Some(why) => format!("{why}; so the step-back reads on, and {up}"),
+        None => up.to_owned(),
+    }
 }
 
 fn usage(why: &str) -> Reply {

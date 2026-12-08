@@ -96,9 +96,10 @@ pub const ALONE: &str = "alone";
 pub const WHY_HOLD: &str = "hold";
 
 /// Whether the switch record, read in the coordinator's tree (`Layout::switch_home`), sets the staged hand-in base: the lane is then
-/// the develop-to-main tier.
-pub(super) fn staged(common: &Path) -> bool {
-    matches!(l7r_shared::tiers::hand_in_base(common), Ok(Base::Staged))
+/// the develop-to-main tier. A record that cannot be read is the step's refusal, never `origin` (477 T176: one the layout moved
+/// past the runner's build batched staged hand-ins one at a time as `origin` ones).
+pub(super) fn staged(common: &Path) -> Result<bool, String> {
+    l7r_shared::tiers::hand_in_base(common).map(|b| b == Base::Staged)
 }
 
 /// Each hand-in's base, by commit, as its `done` line names it (461 T133's `base`; none on a line from before it).

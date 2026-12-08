@@ -43,7 +43,8 @@ pub const OWED: &str = "other-route-tick";
 
 /// `staging`'s tip as `dir` reads it, under the staged setting alone: there `staging`'s ticks reach main with the snapshot (465 T18).
 pub(super) fn staging_tip(l: &Lane, dir: &Path) -> Option<String> {
-    super::snapshot::staged(l.common)
+    // a record that cannot be read has already ended the step (`run::step`); here it reads as not staged
+    (super::snapshot::staged(l.common) == Ok(true))
         .then(|| branches::tip(dir, STAGING).ok().flatten())
         .flatten()
 }

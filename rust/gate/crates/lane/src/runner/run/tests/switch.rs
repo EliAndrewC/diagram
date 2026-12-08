@@ -271,3 +271,18 @@ fn staged_to_origin_with_two_trees_in_flight_and_a_batch_open_lands_every_hand_i
     assert!(holds_main(&w, "refs/heads/develop"));
     assert_eq!(step(&l), Ok(false));
 }
+
+/// A SWITCH RECORD MISSING FROM THE COORDINATOR'S TREE STOPS THE STEP (477 T176): read as the default, it batched staged hand-ins
+/// one commit at a time as `origin` hand-ins (lane-321 onward, 2026-12-08), the record moved by 484 T13 out of the build's reach.
+#[test]
+fn a_switch_record_missing_from_the_coordinators_tree_stops_the_step() {
+    let w = world("switch-missing");
+    w.hand_in("461", "T01", "a.txt", "a\n");
+    put(&w.clone, "rust/Cargo.toml", "");
+    let err = step(&lane_of(&w)).unwrap_err();
+    assert!(
+        err.contains("docs/settings/switches.json is missing"),
+        "{err}"
+    );
+    assert!(w.events().is_empty(), "{:?}", w.events());
+}

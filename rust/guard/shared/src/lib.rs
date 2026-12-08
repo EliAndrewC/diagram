@@ -64,6 +64,8 @@ pub mod regex;
 // GUARD_EDIT_OK: feature 470 T158 - adding an operation, a SCHED_OK's pass kept until its pick changes, outside pool-hold.json
 pub mod sched_pass;
 pub mod session;
+// GUARD_EDIT_OK: feature 477 T174 - adding an operation, a settings record missing from a tree of this project said, not read as unset
+pub mod settings;
 pub mod sha1;
 pub mod sha256;
 pub mod shape;

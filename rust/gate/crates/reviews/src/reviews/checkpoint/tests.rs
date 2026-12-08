@@ -465,3 +465,17 @@ fn a_linked_worktree_reads_the_clones_checkpoint_state() {
     assert_eq!(clock(&wt).1["900-x"]["checkpoint_at"], json!(5));
     assert!(answered(&wt, "settlement-review--m", "m", "K"));
 }
+
+/// A SWITCH MISSING FROM A TREE OF THIS PROJECT IS SAID, NOT READ AS ON IN SILENCE (477 T174): the hook's build read the switch at
+/// a path the coordinator's tree had moved it from, and refused every dispatch with "the feature's hour is up" alone.
+#[test]
+fn a_switch_missing_from_a_tree_of_this_project_leads_the_refusal() {
+    let r = repo("due-moved");
+    feature(&r, "900-x", "- [ ] T1\n");
+    worked(&r, 7200);
+    put(&r, "rust/Cargo.toml", "");
+    let got = due(&r, "Bash", "", now());
+    let head = format!("{} is missing", r.join(SWITCH).display());
+    assert!(got.starts_with(&head), "{got}");
+    assert!(got.contains("the feature's hour is up"), "{got}");
+}

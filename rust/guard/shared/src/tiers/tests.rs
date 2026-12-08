@@ -570,3 +570,17 @@ fn hand_in_ref_reads_branch_and_anything_else_is_the_done_refs() {
         Err("hand-in-ref takes done-ref, branch, not \"tag\"".to_owned())
     );
 }
+
+/// A RECORD MISSING FROM A TREE OF THIS PROJECT IS REFUSED, NOT READ AS THE DEFAULT (477 T176): the mirror's build read a
+/// coordinator's tree that 484 T13 had moved the record out of, and the lane ran `origin` batches under the staged setting.
+#[test]
+fn a_record_missing_from_a_tree_of_this_project_is_refused_not_read_as_its_default() {
+    let r = repo("tiers-missing");
+    // a fixture's world, no workspace manifest: the default, as before
+    assert_eq!(value(r.path(), HAND_IN_BASE), Ok("origin".to_owned()));
+    std::fs::create_dir_all(r.path().join("rust")).unwrap();
+    std::fs::write(r.path().join("rust/Cargo.toml"), "").unwrap();
+    let err = hand_in_base(&r.common).unwrap_err();
+    let head = format!("{} is missing", r.path().join(FILE).display());
+    assert!(err.starts_with(&head), "{err}");
+}

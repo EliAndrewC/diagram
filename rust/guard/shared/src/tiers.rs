@@ -8,7 +8,9 @@
 //! reaches no gate crate; it spawns no git, the Stop hook paying for it every turn.
 //!
 //! A MISSING FILE OR ENTRY READS THE KNOB'S DEFAULT - today's behavior, so nothing moves for a running session until a knob is
-//! set. A file or an entry that does not parse, and a value the knob does not take, are REFUSED with the knob's values: each
+//! set. A file missing from a tree of this project is no unset record (477 T176: a layout moved it past the build reading it,
+//! `crate::settings`), and is refused. A file or an entry that does not parse,
+// GUARD_EDIT_OK: feature 477 T176 - the header's account of a missing file brought in line with the fix and a value the knob does not take, are REFUSED with the knob's values: each
 //! caller says what it does with a refusal (the hand-in stops; the handout and the Stop rule keep their stricter reading).
 //!
 //! Every value is built and no reader refuses one by name: `staged` (461 T131 to T141, the develop-to-main tier's part feature
@@ -275,8 +277,13 @@ pub fn clone_of(common: &Path) -> PathBuf {
     crate::layout::Layout::from_common(common).switch_home()
 }
 
-/// The record's file parsed: an empty object where there is none.
+/// The record's file parsed: an empty object where there is none - but refused where `clone` is a tree of this project, which
+/// tracks the record (477 T176, [`crate::settings::missing`]).
 fn record(clone: &Path) -> Result<Map<String, Value>, String> {
+    // GUARD_EDIT_OK: feature 477 T176 - fixing a reading that took a moved record for an unset one
+    if let Some(why) = crate::settings::missing(clone, FILE) {
+        return Err(why);
+    }
     let path = clone.join(FILE);
     let Ok(body) = std::fs::read_to_string(&path) else {
         return Ok(Map::new());
