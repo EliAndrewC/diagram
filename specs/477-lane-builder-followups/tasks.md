@@ -66,3 +66,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T194 lane-328 ejected 484 T28 (ea8e6bfc28, repair r381) beside 477 T187 (r380) for one red - check-process-idents at rust/gate/crates/land/src/land/eject_revert.rs:622, a line only T187 wrote; T28 only moved docs/process/process-idents.md, which the check's message names - the eject's attribution should follow the failing line's file, not the paths a message cites
       research: rendering
+- [ ] T195 builder pool registry lost four releases: /diagram/.git/builder-pool.json kept b1 (484 T23), b3 (484 T26), b4 (477 T183), b5 (477 T184) held for 1-2.7 hours though builder-pool.log has each one's done+release line (12:14-13:47Z); the stale entries lack start/base, so a writer rewrote the registry from an old read - the handout cap then refused new trees (4 phantom of 5) all afternoon; released by hand 14:49Z. Lock the registry's read-modify-write and add a test of two concurrent releases
+      research: rendering
