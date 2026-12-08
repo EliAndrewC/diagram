@@ -82,28 +82,7 @@ quotations beside the history. Anything for the GM goes through `escalation-chec
 <!-- plan-archive: T03 to T03 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 <!-- plan-archive: T04 to T04 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 <!-- plan-archive: T05 to T05 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-### T06 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D6; FR-001, FR-003, FR-004, FR-008.
-3. **Where each comes from.** The FRs above, from `request.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** n/a
-6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** SC-001, SC-002.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-
-<!-- plan-archive: T01 to T01 moved to plan-done.md, 2026-11-24 (feature 375 FR-044) -->
-
-<!-- plan-archive: T07 to T07 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-<!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-<!-- plan-archive: T09 to T09 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-
-<!-- plan-archive: T10 to T10 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
-<!-- plan-archive: T11 to T11 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->
+<!-- plan-archive: T06 to T06 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 ### T12 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
