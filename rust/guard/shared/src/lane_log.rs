@@ -239,7 +239,7 @@ fn done_lines(pool: &[Value], fix_ups: bool) -> Vec<HandIn> {
         .filter(|(l, _)| l["event"] == "done")
         .filter_map(|(l, kind)| {
             let handed_in = l["handed_in"] == true;
-            if !handed_in && !(fix_ups && l["repair_of"].is_string()) {
+            if !(handed_in || fix_ups && l["repair_of"].is_string()) {
                 return None;
             }
             let (feature, tasks) = l["detail"].as_str()?.split_once(' ')?;
