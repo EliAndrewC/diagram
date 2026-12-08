@@ -103,7 +103,8 @@ pub fn own<'a>(owed: &'a [Repair], feature: &str, tasks: &[String]) -> Option<&'
 // GUARD_EDIT_OK: feature 477 T230 - adding an operation, whether a pick builds a round-arbiter tooling fix still open
 /// THE ARBITER TOOLING FIX'S HANDOUT YIELDS TO NO OWED REPAIR (477 T230): the trigger of `tasks` of feature `key` whose line in the
 /// coordinator's tree `clone` names a round-arbiter trigger (a word `ask:<trigger>`) with its tooling fix open in that ask's
-/// feature's `arbiter.jsonl` there (`checks::arbiter::open_fixes_in`); none otherwise. Such a handout yields to no repair the lane
+/// feature's `arbiter.jsonl` there (`checks::arbiter::open_fixes_in`), or in any feature's file for an ask naming no feature
+/// ([`fix_open`], 477 T236); none otherwise. Such a handout yields to no repair the lane
 /// owes, as a repair's own does not ([`own`]), and keeps the line. WHY: at 2026-12-08 ~20:45Z 477 T229's brief, the fix
 /// `ask:lane-ejects-develop-ticks` ruled, was refused "the lane's owed repair 484 T37 (r394); 477 T199 (r399); 477 T211 (r401)
 /// holds no tree yet" - the very repairs that fix answers, closed only once it stands; the session mooted all twelve to break the
@@ -124,13 +125,26 @@ pub fn arbiter_fix(clone: &Path, key: &str, tasks: &[String]) -> Option<String> 
                 .chars()
                 .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, ':' | '-' | '_'))
                 .collect();
-            let feature = arbiter::asked_feature(clone, &word)?;
-            let rows = std::fs::read_to_string(feature.join("arbiter.jsonl")).ok()?;
-            arbiter::open_fixes_in(&rows)
+            let filed = arbiter::asked_feature(clone, &word).map_or_else(
+                || crate::speckit::feature_dirs(&clone.join("specs")),
+                |feature| vec![feature],
+            );
+            filed
                 .iter()
-                .any(|(trigger, _)| *trigger == word)
+                .any(|feature| fix_open(feature, &word))
                 .then_some(word)
         })
+    })
+}
+
+/// Whether `feature`'s `arbiter.jsonl` holds `trigger`'s tooling fix open. An ask naming no feature number and not `ask:lane-`
+/// (`ask:handouts-blocked-stray-test-commits`, filed in 484) is read in every feature's file: `arbiter::asked_feature` has no
+/// directory for it (477 T236, the tier review of lane-334's f407).
+fn fix_open(feature: &Path, trigger: &str) -> bool {
+    std::fs::read_to_string(feature.join("arbiter.jsonl")).is_ok_and(|rows| {
+        arbiter::open_fixes_in(&rows)
+            .iter()
+            .any(|(t, _)| t == trigger)
     })
 }
 

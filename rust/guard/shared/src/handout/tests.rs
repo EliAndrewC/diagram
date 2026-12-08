@@ -217,6 +217,36 @@ fn an_arbiter_tooling_fix_s_handout_yields_to_no_owed_repair() {
     assert_eq!(arbiter_fix(&clone, "999", &["T5".to_owned()]), None);
 }
 
+// GUARD_EDIT_OK: feature 477 T236 - an ask naming no feature is found in whichever feature's file filed it, its own test
+/// RED FIRST (477 T236, the tier review of lane-334's f407): an ask naming no feature number that is not `ask:lane-`
+/// (`ask:handouts-blocked-stray-test-commits`, filed in 484's `arbiter.jsonl`) was found by `arbiter::asked_feature` alone, which
+/// has no directory for it, so its fix's brief still yielded to the repairs it answers. It is read in every feature's file; one
+/// settled there, or filed nowhere, still passes nothing.
+#[test]
+fn an_arbiter_tooling_fix_naming_no_feature_is_found_in_the_file_that_filed_it() {
+    let dir = TempDir::new("handout-arbiter-fix-unnumbered");
+    let clone = dir.join("c");
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "# Tasks\n\n- [ ] T5 [ask:handouts-blocked-stray] drop the stray commits\n- [ ] T6 the ruling on ask:handouts-blocked-done\n- [ ] T7 the ruling on ask:handouts-filed-nowhere\n",
+    );
+    put(
+        &clone.join("specs/484-docs/arbiter.jsonl"),
+        "{\"trigger\": \"ask:handouts-blocked-stray\", \"fix\": \"open\", \"tooling_fix\": \"settled.rs\"}\n",
+    );
+    put(
+        &clone.join("specs/482-cov/arbiter.jsonl"),
+        "{\"trigger\": \"ask:handouts-blocked-done\", \"fix\": \"open\", \"tooling_fix\": \"b.rs\"}\n{\"status\": \"done\", \"fix_of\": \"ask:handouts-blocked-done\"}\n",
+    );
+    assert_eq!(
+        arbiter_fix(&clone, "451", &["T5".to_owned()]).as_deref(),
+        Some("ask:handouts-blocked-stray")
+    );
+    for plain in ["T6", "T7"] {
+        assert_eq!(arbiter_fix(&clone, "451", &[plain.to_owned()]), None);
+    }
+}
+
 // GUARD_EDIT_OK: feature 470 T164 - the walk's shared wording, SCHED_OK form, reading and cgroup: their own tests
 /// 470 T164: a refusal said beside the lower pick named in its place - the base as that pick's start at `develop`, the rest in the
 /// handout's words less their task reference - and the pick's brief carrying the `SCHED_OK` its departure test asks.
