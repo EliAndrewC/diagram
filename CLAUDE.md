@@ -108,8 +108,9 @@ section (463 step 11 rewords them).
 ## What is enforced
 
 Every guard has a test companion (`make hooks-test`), a message naming the compliant command, and an escape stating a
-reason of two words or more; every firing is recorded (`make audit`, `make guard-log GUARD=<name>`). The table, with each
-guard's rule and ruling: `docs/guards/CLAUDE.md`.
+reason of two words or more; every firing is recorded (`make audit`, `make guard-log GUARD=<name>`). What is enforced:
+`make guards`; each guard's rule and ruling: the `decision.md` of the idents it cites, `dev/process/<IDENT>/` (index:
+`docs/guards/CLAUDE.md`).
 
 ## Key paths
 

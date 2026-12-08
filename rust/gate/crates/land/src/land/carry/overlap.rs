@@ -42,7 +42,7 @@ const GENERATED: [&str; 3] = [
 ];
 
 /// The registries every task adds an entry to, outside `CLAUDE.md` files and `dev/audits/`: m15's `REG`, its generated files apart.
-/// The guards' record, split into `docs/guards/` (481 T01), is read as one by its folder in [`class`].
+/// The ident directories under `dev/process/`, where the guards' record went (481 T06 to T18), are read by their folder in [`class`].
 const REGISTRY: [&str; 8] = [
     "Makefile",
     "dev/guard-messages.tsv",
@@ -67,7 +67,9 @@ pub(in super::super) fn class(path: &str) -> &'static str {
     } else if ext == "jsonl" || path == "dev/review-ledger.md" {
         "record-log"
     } else if REGISTRY.contains(&path)
-        || path.starts_with("docs/guards/")
+        || path
+            .strip_prefix("dev/process/")
+            .is_some_and(|rest| rest.contains('/'))
         || path.starts_with("rust/guard/guide/")
         || name == "CLAUDE.md"
         || path == "docs/process-decisions.md"
