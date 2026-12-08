@@ -40,3 +40,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T205 docs/process/DOWNLOAD_COPY_MARKED_BY_GM/decision.md lines 5 and 11 still name research/to-download.md, now the folder research/to-download/ (477 T202); left by T202 because the decision is PROCESS-cited by download_copy_hooks.rs, so its edit owes a process claims round
       research: rendering
+- [ ] T206 make builder-next and builder-brief for repair r385 (477 T202, ejected from check-1924) printed CRATE="docs/generated/make-targets.html named by rust/gate/crates/checks docs/guidance/research/... specs/477-lane-builder-followups/tasks.md" - the repair's crate list is cut from the red's text, so file paths and words reach make builder-checks CRATE=; derive it from the crates holding the failing files
+      research: rendering
