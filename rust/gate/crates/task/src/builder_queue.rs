@@ -458,13 +458,13 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     for u in &r.oversized {
         let _ = writeln!(rest, "{pad}  {}   ({}: {})", u.command, u.name, u.why);
     }
-    // 464 T37: the work passed over because its hand-in is already on origin/main - its tick owed, never a builder (464 T80: a hand-in
-    // only on staging or develop is listed apart below)
-    let (landing, tick): (Vec<_>, Vec<_>) = r.owed.iter().partition(|o| o.landing());
+    // 464 T37: the work passed over because its hand-in is already on origin/main - its tick owed, never a builder; on develop too
+    // since a box ticks there (477 T198, T203: the promotion's tick refused). A hand-in on staging alone is listed apart below
+    let (promotion, tick): (Vec<_>, Vec<_>) = r.owed.iter().partition(|o| o.promotion());
     if !tick.is_empty() {
         let _ = writeln!(
             rest,
-            "{pad}owed its tick, passed over - its hand-in already on origin/main, its box open:"
+            "{pad}owed its tick, passed over - its hand-in already on develop or origin/main, its box open:"
         );
     }
     for o in &tick {
@@ -477,14 +477,14 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
             o.why()
         );
     }
-    // 464 T80: and the work handed in onto staging or develop, its box open there until its batch reaches main - owed its landing
-    if !landing.is_empty() {
+    // 464 T80: and the work handed in onto staging alone, its box ticked when the correctness tier promotes it to develop (477 T203)
+    if !promotion.is_empty() {
         let _ = writeln!(
             rest,
-            "{pad}handed in, owed its landing, passed over - its hand-in on staging or develop, its box open until its batch reaches main:"
+            "{pad}handed in, owed its promotion, passed over - its hand-in on staging alone, its box ticked when it reaches develop:"
         );
     }
-    for o in &landing {
+    for o in &promotion {
         let _ = writeln!(rest, "{pad}  {}: {}", o.name(), o.why());
     }
     Said {

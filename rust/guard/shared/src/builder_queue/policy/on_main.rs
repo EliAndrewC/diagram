@@ -22,8 +22,14 @@
 //! HANDED IN, OWED ITS LANDING (464 T80): under the staged tiers a box stays open on `develop` until its batch reaches main, and
 //! the carry deletes its done ref when `staging` takes it, so on 2026-11-30 ~00:50Z `make builder-next` ranked 461 T207, T210 and
 //! 462 T582, T588, T604, T608, T611 first, all handed in. A task whose last hand-in is not on [`MAIN`] but on [`STAGING`] or
-//! [`DEVELOP`] (by ancestry, less the ejected, as for main) is passed over too and listed apart, owed its landing, not its tick
-//! ([`At`]). Each branch's walk is asked only of the hand-ins the branches before it lack, so a log all on main walks once.
+//! [`DEVELOP`] (by ancestry, less the ejected, as for main) is passed over too ([`At`]). Each branch's walk is asked only of the
+//! hand-ins the branches before it lack, so a log all on main walks once.
+//!
+//! ON DEVELOP, OWED ITS TICK (477 T203; TASK_TICK_BRANCH, 477 T198): a box ticks when its work reaches `develop` - the correctness
+//! tier's promotion ticks it there, and a lane batch's landing on main ticks nothing. So a hand-in [`DEVELOP`] holds, its box open,
+//! is owed its TICK (the promotion's tick was refused, said by the lane's `promotion-tick` owed line), as one on [`MAIN`] is; only
+//! one on [`STAGING`] alone is owed its PROMOTION ([`Owed::promotion`]). `develop` is asked before `staging`, which holds it: asked
+//! after, every hand-in on `develop` read as on `staging`, and `make builder-next` said a refused tick's task waited on its landing.
 //!
 //! ONLY WHAT THAT HAND-IN COMPLETES (477 T27): a task whose last hand-in's message does not complete it - a measurement's task on a
 //! `Leaves open:` line, or on no `Completes:` line where the message has one ([`super::completes::ticked`], 461 T247) - is owed
@@ -33,6 +39,7 @@
 // GUARD_EDIT_OK: feature 464 T37 - a new operation: the ranking passes over work whose hand-in is on origin/main
 // GUARD_EDIT_OK: feature 464 T80 - fixing the policy offering tasks already handed in onto staging or develop
 // GUARD_EDIT_OK: feature 468 T121 - prose quoting "closes ..." no longer reads as a task built inside a hand-in
+// GUARD_EDIT_OK: feature 477 T203 - a hand-in on develop is owed its tick (477 T198 ticks there), one on staging alone its promotion
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -41,12 +48,14 @@ use crate::lane_log::HandIn;
 
 /// The ref a hand-in is read against: the clone's origin/main as last fetched.
 pub const MAIN: &str = "refs/remotes/origin/main";
-/// The tools' branch a hand-in lands on at `hand-in-base` `staged` (461 plan D17).
+/// The tools' branch a hand-in lands on at `hand-in-base` `staged` (461 plan D17), promoted to [`DEVELOP`] by the correctness tier.
 pub const STAGING: &str = "refs/heads/staging";
-/// The branch the correctness tier moves to `staging`'s snapshot, whose batch the lane lands on main.
+/// The branch the correctness tier moves to `staging`'s snapshot, ticking each promoted hand-in's box (477 T198); the lane lands its
+/// batch on main.
 pub const DEVELOP: &str = "refs/heads/develop";
 
-/// Where a task's last hand-in stands (464 T80): on [`MAIN`], owed its tick; or on [`STAGING`] or [`DEVELOP`] only, owed its landing.
+/// Where a task's last hand-in stands (464 T80): on [`MAIN`] or [`DEVELOP`], owed its tick; or on [`STAGING`] only, owed its
+/// promotion (477 T203).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum At {
     Main,
@@ -69,7 +78,7 @@ impl At {
 /// Where another hand-in built a task: that hand-in's name and the form read ([`Owed::inside`]).
 type Inside = Option<(String, String)>;
 
-/// A task passed over, its box open: owed its tick (its hand-in on [`MAIN`]) or its landing (on [`STAGING`] or [`DEVELOP`] only).
+/// A task passed over, its box open: owed its tick (its hand-in on [`MAIN`] or [`DEVELOP`]) or its promotion (on [`STAGING`] only).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Owed {
     pub key: String,
@@ -83,10 +92,10 @@ pub struct Owed {
 }
 
 impl Owed {
-    /// Handed in and owed its landing (not yet on [`MAIN`]), not its tick.
+    /// Handed in and owed its promotion to [`DEVELOP`], where its box ticks (on [`STAGING`] alone), not its tick (477 T203).
     #[must_use]
-    pub fn landing(&self) -> bool {
-        self.at != At::Main
+    pub fn promotion(&self) -> bool {
+        self.at == At::Staging
     }
 
     /// As a reader names it: `462 T594`.
@@ -96,13 +105,13 @@ impl Owed {
     }
 
     /// The form read, for a list: `its done line's c6f5301017 is on origin/main`, or `built inside 464 T24's hand-in 0e16c8857e
-    /// (Built here: T23), on origin/main`; a hand-in owed its landing ends `on staging, not yet on origin/main`.
+    /// (Built here: T23), on origin/main`, or `... is on develop`; a hand-in owed its promotion ends `on staging, not yet on develop`.
     #[must_use]
     pub fn why(&self) -> String {
         let short = self.commit.get(..10).unwrap_or(&self.commit);
         let on = match self.at {
-            At::Main => At::Main.word().to_owned(),
-            at => format!("{}, not yet on {}", at.word(), At::Main.word()),
+            At::Staging => format!("{}, not yet on {}", At::Staging.word(), At::Develop.word()),
+            at => at.word().to_owned(),
         };
         match &self.inside {
             None => format!("its done line's {short} is on {on}"),
@@ -344,7 +353,7 @@ pub(super) fn read_from(
         .map(|(h, b)| (h.to_owned(), b.to_owned()))
         .collect();
     // an EJECTED hand-in is on no branch (review f25 of lane-21): an eject by revert leaves the commit in the ancestry, reverted
-    // GUARD_EDIT_OK: feature 470 T56 - a moot answers its repair's eject: the mooted hand-in on staging is owed its landing
+    // GUARD_EDIT_OK: feature 470 T56 - a moot answers its repair's eject: the mooted hand-in on staging is owed its promotion
     let lane = unmooted(lane, pool);
     // GUARD_EDIT_OK: feature 477 T162 (review f374 of lane-300) - every id of a spanning fix-up's features, open or ticked
     let known = known(clone, &ours, &messages, &spans, &open);
@@ -490,8 +499,8 @@ fn unmooted(lane: &[serde_json::Value], pool: &[serde_json::Value]) -> Vec<serde
         .collect()
 }
 
-/// WHERE EACH HAND-IN STANDS (464 T80): the commits of `messages` (those the clone holds) on [`MAIN`], else [`STAGING`], else
-/// [`DEVELOP`], by ancestry, less those the lane's log `lane` ejected. Each branch is asked only of the commits the branches before
+/// WHERE EACH HAND-IN STANDS (464 T80): the commits of `messages` (those the clone holds) on [`MAIN`], else [`DEVELOP`], else
+/// [`STAGING`] (`develop` first since 477 T203: `staging` holds it, and a hand-in there is owed its tick), by ancestry, less those the lane's log `lane` ejected. Each branch is asked only of the commits the branches before
 /// it lack. Where [`MAIN`] cannot be read nothing is placed (the safe side: the task is offered, as before); a missing `staging` or
 /// `develop` places nothing on it.
 fn placed(
@@ -505,8 +514,8 @@ fn placed(
     let index = crate::lane_log::Mentions::new(lane);
     for (place, rev) in [
         (At::Main, MAIN),
-        (At::Staging, STAGING),
         (At::Develop, DEVELOP),
+        (At::Staging, STAGING),
     ] {
         if left.is_empty() {
             break;
