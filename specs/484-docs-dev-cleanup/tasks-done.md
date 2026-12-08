@@ -80,6 +80,21 @@
 - [x] T35 T05 split (d): the operative docs docs/process/efficiency-tooling.md (50,423 bytes), docs/guidance/maps/usage.md (25,673) and docs/guidance/maps/migration-plan.md (27,123) split within the bar, rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs's OPERATIVE list reading each head's parts so the check still sees their text
       research: rendering
       verify: DONE. reached develop 5963351c4e by the correctness tier's promotion (check-1920), its checks green - ticked there (477 T198, the GM 2026-12-08)
+- [x] T36 T05 split (e): docs/guidance/maps/buildings.md (132,281 bytes) and building-programs.md (115,126, written by make building-programs) split within the bar - the research claims keyed docs/guidance/maps/buildings.md::<section> (claims crate: units.rs, report.rs, commands), gm_attributions.rs's page list, cohort/push.rs and the l7r-mode-a writer carried to the parts; 2 anchor links into building-programs.md repointed
+      research: rendering
+      verify: DONE. reached develop 15ab4f369f by the correctness tier's promotion (check-1926), its checks green - ticked there (477 T198, the GM 2026-12-08)
+- [x] T37 T05 split (f): docs/guidance/research/research-doctrine.md (73,723 bytes) split within the bar, its reader rust/gate/crates/checks/src/checks/documents/citation_inventory.rs (DOC) reading the head and its parts
+      research: rendering
+      verify: DONE. reached develop 15ab4f369f by the correctness tier's promotion (check-1926), its checks green - ticked there (477 T198, the GM 2026-12-08)
+- [x] T38 T05 split (g): docs/records/history-rewrite-301.md (600,782 bytes, no headings) split by commit-id prefix as table.md row 28 says, its readers (rust/gate/crates/land/src/land/parity.rs message, scripts/sync-with-main.sh:256) naming the folder; and docs/records/timings.md (31,687) split by its headings unless T04 rolls it
+      research: rendering
+      verify: DONE. reached develop 15ab4f369f by the correctness tier's promotion (check-1926), its checks green - ticked there (477 T198, the GM 2026-12-08)
+- [x] T39 T05 split (h): the two left files holding SOURCE: GM NOTES blocks, docs/gm-rulings.md (21,119 bytes, 4 markers; parked.rs names its section) and docs/records/session-records/c6fd72d1/gm-attributions-audit.md (109,904, 1), split within the bar with every SOURCE block moved whole - source_block_hooks refuses a write that drops one, so the split goes by its escape or a mv the guard allows, not around it
+      research: rendering
+      verify: DONE. reached develop 15ab4f369f by the correctness tier's promotion (check-1926), its checks green - ticked there (477 T198, the GM 2026-12-08)
+- [x] T40 the review ledger's union merges can leave a month part past 20,000 bytes: two sides appending to the same last part of docs/records/review-ledger/ (484 T04) each within the bar merge by row (land carry/ledger.rs merged, the --merge-union driver of scripts/sync-with-main.sh, scripts/take-tip.sh) into one part over it; the next append rolls over, but check md-size (rolling true) refuses the merged part once 484 T08 arms it - move a merge's overflow rows to the next part, or let the series' last part through
+      research: rendering
+      verify: DONE. reached develop 15ab4f369f by the correctness tier's promotion (check-1926), its checks green - ticked there (477 T198, the GM 2026-12-08)
 - [x] T43 Makefile ledger-owed recipe: 484 T04 left no space between --ledger "<root>/docs/records/review-ledger" and $(if $(WRITE),--write ...), so every make ledger-owed WRITE= fails 'unrecognized arguments' (the folder path and --write glued); add the space and a hooks or make-target test that runs ledger-owed WRITE= once
       research: rendering
       verify: DONE. reached develop 913670c1a9 by the correctness tier's promotion (check-1919), its checks green - ticked there (477 T198, the GM 2026-12-08)
