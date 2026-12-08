@@ -174,3 +174,24 @@ fn a_hand_in_built_on_a_superseded_change_its_superseder_put_off_waits() {
         Some((LATER.to_owned(), B39.to_owned(), HandInState::Superseded))
     );
 }
+
+/// A dependency waiting ahead of its successor in hand-in order is batched once, where it stands: the successor adds nothing.
+#[test]
+fn a_dependency_waiting_ahead_in_the_batch_is_carried_once() {
+    let pool = [done("484 T13", B39, &[]), done("484 T23", R369, &[B39])];
+    let (batch, wait) = run(&pool, &[], &[]);
+    assert_eq!(batch, [B39, R369]);
+    assert!(wait.is_none());
+}
+
+/// A dependency handed in after its successor, still waiting, cuts the batch at the successor: the wait names its state.
+#[test]
+fn a_dependency_handed_in_later_cuts_the_batch_waiting() {
+    let pool = [done("484 T23", R369, &[B39]), done("484 T13", B39, &[])];
+    let (batch, wait) = run(&pool, &[], &[]);
+    assert!(batch.is_empty());
+    assert_eq!(
+        wait,
+        Some((R369.to_owned(), B39.to_owned(), HandInState::Waiting))
+    );
+}

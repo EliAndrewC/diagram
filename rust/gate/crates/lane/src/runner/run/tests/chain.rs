@@ -124,3 +124,47 @@ fn a_hand_in_built_on_an_unanswered_ejection_waits_said_once() {
     assert!(waits[0]["state"].as_str().unwrap().contains("ejected"));
     assert!(!w.events().iter().skip(3).any(|e| e == "batch"));
 }
+
+/// A wait on a change no repair answers (it waits, not ejected) is written with an empty `repair`, its state as the log reads it.
+#[test]
+fn a_wait_on_a_change_not_ejected_names_no_repair() {
+    let w = world("lane-chain-waiting");
+    let l = lane_of(&w);
+    let hand_in = |c: &str| log::HandIn {
+        feature: "461".to_owned(),
+        tasks: vec!["T02".to_owned()],
+        commit: c.repeat(40),
+        at: "u".to_owned(),
+        repair_of: None,
+        build_half: false,
+    };
+    let (change, on) = (hand_in("a"), hand_in("b"));
+    let wait = crate::batch::Wait {
+        change: &change,
+        on: &on,
+        state: log::HandInState::Waiting,
+    };
+    super::super::chain_waits(&l, &[], &wait).unwrap();
+    let waits: Vec<Value> = w
+        .lane()
+        .into_iter()
+        .filter(|e| e["event"] == "waits")
+        .collect();
+    assert_eq!(waits.len(), 1, "{waits:?}");
+    assert_eq!(waits[0]["repair"], "");
+    assert_eq!(waits[0]["state"], log::HandInState::Waiting.to_string());
+}
+
+/// A hand-in built on a change still waiting ahead of it in the lane is batched after it, that change carried once.
+#[test]
+fn a_hand_in_built_on_a_waiting_change_is_batched_after_it_once() {
+    let w = world("lane-chain-waiting-ahead");
+    let x = w.hand_in("461", "T01", "a.txt", "a\n");
+    let h = built_on(&w, &x, ("461", "T02"), ("b.txt", "b\n"));
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let lane = w.lane();
+    let batch = lane.iter().rev().find(|e| e["event"] == "batch").unwrap();
+    assert_eq!(batch["changes"], json!([x, h]));
+    assert_eq!(w.origin_holds("b.txt"), "b");
+}
