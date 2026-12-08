@@ -56,3 +56,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T189 the tier review of batch lane-326: finding f391 (edge, on 926083465d, 477 T184; carried, not fixed in place, 468 T165) - The step log's `hook`/`hand` label is set only by `--background-render`, and the new comment says a run with no flag is a run "by hand". But clone_sync_hooks.rs:603, the edit-time stale-base sync-in (a hook, bounded to 25 s), runs `sync-in` with no flag. Its runs are logged as `hand` and still ask the gate in the build-capable form, so the log meant to show where a hook's time goes mislabels them. Fix: give that call a flag that marks it as a hook run (one that changes nothing about rendering), and correct the comment.
       research: rendering
+- [ ] T190 lane-327 (3.5 min, 0 landed) refused 484 T25-T27,T29's ticks for the open arbiter fix ask:r376-t24-unrevertable though its fix (477 T187, f90e39e56b) was in the same batch - nothing prompted make arbiter-fix-done at T187's hand-in; builder-done (or the brief) for a task whose line names an arbiter trigger should name or run it
+      research: rendering
+- [ ] T191 rust/gate/crates/land/src/land/eject_revert.rs:622: 477 T187's setting STOPS_NAMED (2) cites no process decision - check-process-idents fails make quick on develop 162c79920a; tag it PROCESS: <IDENT> (the ident behind the repair entry's stop list, ask:r376-t24-unrevertable) or GUESS
+      research: rendering
