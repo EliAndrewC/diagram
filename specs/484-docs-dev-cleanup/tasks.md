@@ -49,3 +49,5 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T30 promote docs/records/measurements/2026-12-08/484-t01-inventory/t29-audit.sh (484 T29's per-file live-citation audit: every docs/ path judged by code, Makefile, open-task and reviewed-doc citations) to an l7r-gate measure subcommand with a make target, so the next docs audit runs it, not a copy (the hand-in's 461 T211 notice)
       research: rendering
+- [ ] T31 docs/records/run-log.md (kept by r377: bypass-log.md links it) names the deleted Python writer scripts/_runstats.py, tests/tooling/test_runstats.py and scripts/check-file-scale.py - repoint at the Rust writer (core/src/logs.rs) and the file-scale check, or say they are gone
+      research: rendering

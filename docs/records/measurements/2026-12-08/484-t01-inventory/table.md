@@ -47,3 +47,22 @@ tooling-state repository, as 462 T595 moved bypass-log, perf-log and run-log. No
 Appended .md repository-wide (US1 scenario 1, D3's writer test on append markers, metadata only): 48 basenames in `appended-md.tsv`,
 a GUESS listing - review-ledger.md and docs/process-decisions.md sure; tasks-done.md, plan-done.md, request.md and the like are the
 roll-over tasks' list for T04.
+
+## The per-file audit (484 T29, 2026-12-08)
+
+The GM, 2026-12-08: "have we audited each file and directory to see whether it still needs to exist?" T01 judged the folders as
+groups; T29 gave every docs/ path, or every unit of a folder of many similar files, its own row in `per-file.tsv` (617 rows over
+all 2,002 tracked docs/ paths at d040d8064b; the command is `t29-audit.sh`, metadata and `git grep` only). The test: a path stays
+where code, the Makefile, an agent or a reviewed doc names it, an OPEN task's line cites it, or a tool reads or writes it; a
+citation from a closed task, the review ledger, another measurement or 484's own moved.md is history and keeps nothing. Git
+history keeps every deleted file.
+
+| group (rows) | kept | deleted | why |
+|---|---|---|---|
+| docs/records/session-records/c6fd72d1 (108 files) | 9 | 99 | the 2026-11-25 hand-over records: 5 cited by open 452 tasks (T18-T20, T22, T26-T28; their stale `dev/` paths repointed), 4 named as a rule's source by code or an agent (needed.md, reclassify.md, impl-5.txt, modal-research-reply-1.txt); the rest, cargo-tree-owed-bundle.txt among them, cited only by closed tasks and old measurements |
+| docs/generated (48 files) | 48 | 0 | each named by the Makefile, code or a guidance doc; the 43 PNGs loaded by hamlet-placement.html |
+| docs/process/audits (141 entries) | 141 | 0 | read by `l7r-gate check audit-register` and `make audits` (133 adopted, 8 declined); review-cycle-agents.md's `covers:` line for the deleted `review/reply.rs` (468 T35) dropped |
+| docs/records/measurements (146 units, 1,149 files) | 146 | 0 | each named by a live file, most by a decision in process-decisions.md, the others by an audit entry, code or an open task |
+| docs/records/work-budget (127 runs, one row) | 127 | 0 | read by the cohort's work-budget view |
+| docs/process/<IDENT> (104 folders, one row each) | 104 | 0 | read by `l7r-gate check process-idents`; a retired ident keeps its record |
+| the rest (69 files) | 68 | 1 | rust-gate.md (nothing writes its store since 444 T39) named by nothing live; run-log.md kept, linked by bypass-log.md (its month-folder reason and the GM's words are there); phase-1-close.md and phase-2-close.md kept as 449 FR-010's records |
