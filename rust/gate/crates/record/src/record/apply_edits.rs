@@ -1,4 +1,4 @@
-//! PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE, QUOTE_CHECK_SETTLED_BY_OTHER_FIX
+//! PROCESS: `ROUND_ARBITER_RULES_AT_TRIPWIRE`, `QUOTE_CHECK_SETTLED_BY_OTHER_FIX`
 //!
 //! Apply the ready-made edits a check agent's report ends its findings with (`scripts/record/apply_edits.py`, feature 250 D15; ported by
 //! feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): `l7r-gate record apply-edits` (`make apply-edits`). An EDIT block is

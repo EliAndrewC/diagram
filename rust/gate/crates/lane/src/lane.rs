@@ -100,34 +100,7 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             )
         }),
         // 464 T97: a repair whose change is already on origin/main answered moot, `make repair-moot R= REASON=` exporting both
-        ["moot"] => in_clone(&|c| {
-            let (id, reason) = (env("R"), env("REASON"));
-            // 470 T64: `C=<change>` with no `R=`, the correctness tier's wait on an ejected change answered by the change itself
-            if let Some(change) = env("C").filter(|_| id.as_deref().is_none_or(str::is_empty)) {
-                return crate::moot::moot_change(
-                    c,
-                    Some(&change),
-                    reason.as_deref(),
-                    &l7r_gate_core::record::repo::utc_now(),
-                );
-            }
-            // 477 T166: `BY=<a hand-in's commit>`, the round arbiter's repair whose route that hand-in carried out
-            if let Some(by) = env("BY").filter(|b| !b.trim().is_empty()) {
-                return crate::moot::carried::moot_by(
-                    c,
-                    id.as_deref(),
-                    reason.as_deref(),
-                    &by,
-                    &l7r_gate_core::record::repo::utc_now(),
-                );
-            }
-            crate::moot::moot(
-                c,
-                id.as_deref(),
-                reason.as_deref(),
-                &l7r_gate_core::record::repo::utc_now(),
-            )
-        }),
+        ["moot"] => in_clone(&|c| moot(c, env)),
         ["tiers"] => in_clone(&crate::tiers::show),
         // 464 T05 (461 plan D24): the switch, both bases at once - `make tiers-staged`, `make tiers-origin`
         ["tiers", "staged", "--why", why] => in_clone(&|c| {
@@ -147,6 +120,21 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         ["--work", "--tier", "check", common] => runner::check::work_cli(Path::new(common), env),
         _ => reply(String::new(), USAGE.to_owned(), 2),
     }
+}
+
+/// `lane moot` in the clone's common directory `c` (464 T97), its `R=`, `REASON=`, `C=` and `BY=` read from `env`.
+fn moot(c: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
+    let (id, reason) = (env("R"), env("REASON"));
+    let now = l7r_gate_core::record::repo::utc_now();
+    // 470 T64: `C=<change>` with no `R=`, the correctness tier's wait on an ejected change answered by the change itself
+    if let Some(change) = env("C").filter(|_| id.as_deref().is_none_or(str::is_empty)) {
+        return crate::moot::moot_change(c, Some(&change), reason.as_deref(), &now);
+    }
+    // 477 T166: `BY=<a hand-in's commit>`, the round arbiter's repair whose route that hand-in carried out
+    if let Some(by) = env("BY").filter(|b| !b.trim().is_empty()) {
+        return crate::moot::carried::moot_by(c, id.as_deref(), reason.as_deref(), &by, &now);
+    }
+    crate::moot::moot(c, id.as_deref(), reason.as_deref(), &now)
 }
 
 /// `l7r-gate land ...` under a hand landing's own hold (461 T160, `hold.rs`'s `Hand`): `l7r_gate_land::land::cli_held` from `cwd`,

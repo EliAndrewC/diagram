@@ -211,6 +211,9 @@ fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply
     r
 }
 
+// the hand-in line (461 T43, US2: "A refusal a builder can answer is answered by the builder that has the context")
+const HAND_IN: &str = "HAND IN last, review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.\n";
+
 #[test]
 fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     let (dir, root) = world("brief-block");
@@ -218,8 +221,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     let tree = root.with_file_name("b1");
     let handoff = common_of(&root).join("l7r-handoffs/9001-T01-build.md");
     let ask = |a: &[&str]| checked(&dir, &root, &e, a);
-    // the hand-in line (461 T43, US2: "A refusal a builder can answer is answered by the builder that has the context")
-    let hand_in = "HAND IN last, review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.\n";
+    let hand_in = HAND_IN;
     let marker = |kind: &str, jobs: usize| Marker {
         feature: "9001".to_owned(),
         task: "T01".to_owned(),
@@ -276,6 +278,15 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     ] {
         assert!(build.stdout.contains(&words), "{words}\n{}", build.stdout);
     }
+}
+
+#[test]
+fn the_closing_half_s_block_reads_its_handoff_first() {
+    let (dir, root) = world("brief-closing");
+    let e = env(&dir);
+    let handoff = common_of(&root).join("l7r-handoffs/9001-T01-build.md");
+    let ask = |a: &[&str]| checked(&dir, &root, &e, a);
+    let hand_in = HAND_IN;
     // the closing half reads the handoff first, and is told when none is written yet
     let early = ask(&["T01", "9001", "closing-half", "", "", "rust/guard"]);
     assert!(early.stderr.contains(&format!(
@@ -320,9 +331,28 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's. Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n"), "{}", closing.stdout);
     let was = ["real coverage", "(tests, lint, format, coverage)"];
     assert!(!was.iter().any(|w| closing.stdout.contains(w)));
+    // no kind but a measurement is told of the earlier scripts for its question (461 T210)
+    assert!(
+        !closing.stdout.contains("TOOLS first"),
+        "{}",
+        closing.stdout
+    );
+}
+
+#[test]
+fn a_measurement_s_block_changes_no_source_and_names_earlier_scripts() {
+    let (dir, root) = world("brief-measured");
+    let e = env(&dir);
+    let marker = Marker {
+        feature: "9001".to_owned(),
+        task: "T01".to_owned(),
+        kind: "measurement".to_owned(),
+        jobs: 2,
+        tree: root.with_file_name("b1"),
+    };
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks (461 T75)
-    let measured = ask(&["T01", "9001", "measurement", "2", "6"]);
-    assert_eq!(parse(&measured.stdout), Some(marker("measurement", 2)));
+    let measured = checked(&dir, &root, &e, &["T01", "9001", "measurement", "2", "6"]);
+    assert_eq!(parse(&measured.stdout), Some(marker));
     assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source. Write the record (commands, figures, units) in docs/records/measurements/, its path named in docs/process/process-decisions.md or docs/process/audits/ (the push checks), and file each priced lever; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F=9001`).\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
     assert!(measured.stdout.contains("earlier scripts for its question: none matched its line. A repeat analysis becomes a `measure` subcommand (rust/gate/crates/measure/), never a copied script.\nMake no advisor (consult) call.\nHAND IN last, the record written and review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
     // 461 T210: the earlier records' scripts for its question, named by the words they share with its line, the block under its cap
@@ -336,12 +366,6 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     let named = checked(&dir, &root, &e, &["T01", "9001", "measurement", "", "6"]);
     let scripts = "earlier scripts for its question: docs/records/measurements/2026-11-28/451-t9999-quoted-path-reader/t9999-misreads-census.py, docs/records/measurements/2026-11-29/462-t9998-quoted-path-reader/t9998-reader-history.py. A repeat";
     assert!(named.stdout.contains(scripts), "{}", named.stdout);
-    // no other kind is told of them
-    assert!(
-        !closing.stdout.contains("TOOLS first"),
-        "{}",
-        closing.stdout
-    );
     let gone = ["no plan section", "claims-triage", "as if coverage ran"];
     assert!(!gone.iter().any(|w| measured.stdout.contains(w)));
 }

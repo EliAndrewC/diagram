@@ -1,4 +1,4 @@
-//! PROCESS: STALE_TERMS_SEARCHED
+//! PROCESS: `STALE_TERMS_SEARCHED`
 //!
 //! After a value changed in a feature directory, where does the OLD value still stand? (feature 253; feature 449 T79, from `stale_terms.py`.)
 //!

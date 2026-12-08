@@ -370,11 +370,9 @@ fn staged_name(p: &Pool, path: &str) -> String {
     let renames: Vec<(String, String)> = String::from_utf8_lossy(&raw)
         .lines()
         .filter_map(|line| {
-            let mut cells = line.split('\t');
-            match (cells.next(), cells.next(), cells.next()) {
-                (Some(_), Some(from), Some(to)) => Some((from.to_owned(), to.to_owned())),
-                _ => None,
-            }
+            // `R<score>\t<from>\t<to>`; any other line (none with `--diff-filter=R`) skipped
+            let mut cells = line.split('\t').skip(1);
+            Some((cells.next()?.to_owned(), cells.next()?.to_owned()))
         })
         .collect();
     let mut name = path.to_owned();
