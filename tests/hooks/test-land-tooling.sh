@@ -243,6 +243,12 @@ land scripts/a.sh; rc=$?
 ok "the ledger lands unnamed when the tree changed it" '[ "$rc" -eq 0 ] && [ "$(on_main docs/records/review-ledger/2026-10.md)" = "| row 2 |" ]'
 ok "...and says so" 'grep -q "docs/records/review-ledger lands too" "$T/out"'
 
+echo "5. the citation-rule inventory's parts land with the tooling (484 T37: the doctrine's rule table sits in research-doctrine/part-<n>.md)"
+setup
+mkdir -p "$C/docs/guidance/research/research-doctrine"; printf '| 1 | row |\n' > "$C/docs/guidance/research/research-doctrine/part-2.md"; git -C "$C" add docs; git -C "$C" commit -qm "the inventory's row"
+land scripts/a.sh docs/guidance/research/research-doctrine/part-2.md; rc=$?
+ok "a part of the doctrine lands beside the guard fix" '[ "$rc" -eq 0 ] && [ "$(on_main docs/guidance/research/research-doctrine/part-2.md)" = "| 1 | row |" ]'
+
 echo "6. the push runs with the backup off: the tooling worktree is no session's tree (a stale backup/<clone>-tooling, 2026-10-11)"
 setup
 LAND_TOOLING_PUSH='echo "backup=${SYNC_BACKUP:-on}" >&2; exit 1' land scripts/a.sh; rc=$?

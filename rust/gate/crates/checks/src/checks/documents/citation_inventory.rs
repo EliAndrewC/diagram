@@ -1,4 +1,4 @@
-//! The citation-rule inventory in `docs/guidance/research/research-doctrine.md` names tools that exist (feature 312, FR-005, SC-003) - the port of
+//! The citation-rule inventory in `docs/guidance/research/research-doctrine.md` (its parts since 484 T37) names tools that exist (feature 312, FR-005, SC-003) - the port of
 //! `tests/test_citation_rule_inventory.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
 //!
 //! The GM, 2026-10-02: *"we should definitely make sure that our citation rules are enforced by tooling and not just remembering to do
@@ -13,6 +13,8 @@ use l7r_shared::py_text::strip;
 use super::{dirs_under, re, read, root};
 
 const DOC: &str = "docs/guidance/research/research-doctrine.md";
+/// Where a split left the doctrine's parts (484 T37): `part-1.md`, `part-2.md` and on, read after the head to the first number absent.
+const PARTS: &str = "docs/guidance/research/research-doctrine";
 const HEADING: &str = "## What enforces each citation rule (feature 312, FR-005)";
 const PATH: &str = r"`([A-Za-z0-9_./-]+\.(?:py|sh|md|json|jsonl|rs))(?:::[A-Za-z0-9_]+)?`";
 
@@ -113,8 +115,22 @@ fn bare(rows: &[Vec<String>]) -> Vec<String> {
     out
 }
 
+/// The doctrine's text: its head, then each part in number order to the first absent (484 T37: the file over the 20,000-byte bar
+/// keeps its path as a head naming its parts, and the inventory's heading and rows sit in them).
+fn doctrine(repo: &Path) -> String {
+    let mut text = read(&repo.join(DOC));
+    for n in 1.. {
+        let part = repo.join(format!("{PARTS}/part-{n}.md"));
+        if !part.is_file() {
+            break;
+        }
+        text.push_str(&read(&part));
+    }
+    text
+}
+
 fn problems(repo: &Path) -> (Vec<String>, Vec<String>) {
-    rows(&read(&repo.join(DOC))).map_or_else(
+    rows(&doctrine(repo)).map_or_else(
         || {
             let gone = vec![format!("{DOC} has no '{HEADING}' heading - restore it")];
             (gone.clone(), gone)
@@ -158,4 +174,46 @@ fn a_seeded_inventory_is_caught() {
     assert!(gone[0].contains("heading - restore it"));
     assert_eq!(gone, no_tool);
     assert_eq!(tool_cell(&["1".to_owned()]), "");
+}
+
+#[test]
+fn a_split_inventorys_parts_are_read_in_number_order_to_the_first_absent() {
+    let dir = crate::checks::scratch("citation-inventory-parts");
+    crate::checks::tests::put(&dir, "scripts/gates/held.sh", "");
+    crate::checks::tests::put(&dir, DOC, "# x\n\n## Parts\n");
+    let header = "| # | rule | in | by | m |\n|---|---|---|---|---|\n";
+    crate::checks::tests::put(
+        &dir,
+        &format!("{PARTS}/part-1.md"),
+        &format!("# x - part 1\n\n{HEADING}\n\n{header}| 1 | a | b | `held.sh` | yes |\n"),
+    );
+    let more: String = (3..=11)
+        .map(|n| format!("| {n} | a | b | `held.sh` | yes |\n"))
+        .collect();
+    crate::checks::tests::put(
+        &dir,
+        &format!("{PARTS}/part-2.md"),
+        &format!(
+            "# x - part 2\n\n{HEADING} (continued)\n\n{header}| 2 | a | b | `gone.sh` | yes |\n"
+        ),
+    );
+    crate::checks::tests::put(
+        &dir,
+        &format!("{PARTS}/part-10.md"),
+        &format!("# x - part 10\n\n{header}{more}| 12 | a | b | nothing | no |\n"),
+    );
+    crate::checks::tests::put(
+        &dir,
+        &format!("{PARTS}/part-3.md"),
+        "# x - part 3\n\n| 13 | a | b | nothing | no |\n",
+    );
+    let (gone, no_tool) = problems(&dir);
+    assert_eq!(
+        gone,
+        [format!(
+            "rule 2: `gone.sh` does not exist - name the tool that holds the rule now in {DOC}"
+        )]
+    );
+    assert!(no_tool[0].contains("has 3 numbered rows, fewer than 60"));
+    assert_eq!(no_tool[1..], ["rule 13 names no tool - name the file that enforces it, or say it is out of FR-005's scope"]);
 }
