@@ -550,6 +550,29 @@ fn counted(
     Some(refusal)
 }
 
+/// A new tree's room, or the refusal that holds it back: the cutover's pause and a full process table (`held_back`), then the
+/// containers' memory past its line (470 T25), an ordinary handout yielding to a lane repair owed (470 T28), each refusal on the
+/// pool's log (470 T32); a measurement's warm handout takes its small share past it, unwarmed (470 T47).
+fn room(
+    p: &Pool,
+    env: &Env,
+    trees: &[Tree],
+    (tasks, feature): (&[String], &str),
+    measurement: bool,
+) -> Result<Option<memuse::Share>, Reply> {
+    if let Some(refusal) = held_back(p, env) {
+        return Err(refusal);
+    }
+    memuse::refusal(
+        env,
+        (&p.common, &p.clone),
+        trees,
+        tasks,
+        feature,
+        measurement,
+    )
+}
+
 fn take(
     p: &Pool,
     tasks: &[String],
@@ -575,21 +598,8 @@ fn take(
     if let Some(answer) = settled::settled(p, &trees, tasks, feature, env) {
         return answer;
     }
-    // a tree the tasks already hold is handed back above; a new one waits out the cutover's pause and a full process table
-    if let Some(refusal) = held_back(p, env) {
-        return refusal;
-    }
-    // and the containers' memory past its line (470 T25), an ordinary handout yielding to a lane repair owed (470 T28), each
-    // refusal on the pool's log (470 T32)
-    // a measurement's warm handout takes its small share past it, unwarmed (470 T47)
-    let share = match memuse::refusal(
-        env,
-        (&p.common, &p.clone),
-        &trees,
-        tasks,
-        feature,
-        how.measurement,
-    ) {
+    // a tree the tasks already hold is handed back above; a new one waits as `room` says
+    let share = match room(p, env, &trees, (tasks, feature), how.measurement) {
         Ok(share) => share,
         Err(refusal) => return refusal,
     };

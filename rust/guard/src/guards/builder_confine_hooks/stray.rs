@@ -11,10 +11,10 @@ use std::path::Path;
 use crate::shared::tree::walk_judged;
 use crate::shared::tree::written::git_args;
 
-/// The places `cmd`, run where `cwd` stands, writes beyond the files `written` names: each git write's place where git runs, and
+/// The places `cmd`, run where `dir` stands, writes beyond the files `written` names: each git write's place where git runs, and
 /// every write's place had a `cd` before it failed (a directory there a git write's alone), each absolute and once.
-pub(super) fn stray(cmd: &str, cwd: &str, home: &str) -> Vec<String> {
-    let walk = walk_judged(cmd, Some(cwd).filter(|c| !c.is_empty()), "", home);
+pub(super) fn stray(cmd: &str, dir: &str, home: &str) -> Vec<String> {
+    let walk = walk_judged(cmd, Some(dir).filter(|c| !c.is_empty()), "", home);
     let mut out: Vec<String> = Vec::new();
     for t in walk.targets.into_iter().filter(|t| t.how != "read") {
         let git = !t.redirect && git_args(&t.head).is_some();

@@ -2,6 +2,7 @@
 //! tier's move of `develop` over a filing put there while it ran: merged and held by `staging`, a move by code still the caller's
 //! error.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -12,6 +13,14 @@ use super::super::unfinished::tests::{repo, TASKS};
 use super::{carried, filed, must, promote, spec_only, under_staging, Track};
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
+
+/// One merge's task ids: the base's, ours, theirs and the ids the merge must hold.
+type Shape = (
+    &'static [&'static str],
+    &'static [&'static str],
+    &'static [&'static str],
+    &'static [&'static str],
+);
 
 /// A repository at `start-base` `develop`, `staging` and `develop` at its HEAD, the tree detached.
 fn tiers(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
@@ -509,10 +518,10 @@ fn a_spec_file_conflict_no_rule_settles_is_said_with_its_path() {
 
 /// Two-line task blocks under a fixed head, the closing line after them: the shape of 477 T220's tasks.md.
 fn blocks(ids: &[&str]) -> String {
-    let each: String = ids
-        .iter()
-        .map(|id| format!("- [ ] {id} filed\n      research: rendering\n"))
-        .collect();
+    let each = ids.iter().fold(String::new(), |mut out, id| {
+        let _ = write!(out, "- [ ] {id} filed\n      research: rendering\n");
+        out
+    });
     format!("# Tasks\n\n## Dependencies\n\n{each}")
 }
 
@@ -523,37 +532,38 @@ fn blocks(ids: &[&str]) -> String {
 fn the_tier_s_merge_with_a_filing_goes_under_staging_without_laying_its_block_twice() {
     let (_d, root) = tiers("fast-track-promote-once");
     let start = git(&root, &["rev-parse", DEVELOP]);
-    let d = on(&root, &start, &[(TASKS_MD, &blocks(&["T7", "T8"]))]);
-    git(&root, &["update-ref", DEVELOP, &d]);
+    let dev = on(&root, &start, &[(TASKS_MD, &blocks(&["T7", "T8"]))]);
+    git(&root, &["update-ref", DEVELOP, &dev]);
     // the snapshot frozen at a hand-in that replaced T8 by T9, then T10 filed on staging and laid onto develop
-    let g = on(
+    let snap = on(
         &root,
-        &d,
+        &dev,
         &[
             ("rust/x.rs", "fn x() {}\n"),
             (TASKS_MD, &blocks(&["T7", "T9"])),
         ],
     );
-    let to = on(&root, &g, &[(TASKS_MD, &blocks(&["T7", "T9", "T10"]))]);
+    let to = on(&root, &snap, &[(TASKS_MD, &blocks(&["T7", "T9", "T10"]))]);
     git(&root, &["update-ref", STAGING, &to]);
-    let Track::Moved { to: f, .. } = filed(&root, &g, &to).unwrap() else {
-        panic!("the filing waits")
-    };
+    // the filing moved develop, not waited
+    let track = filed(&root, &snap, &to).unwrap();
+    assert!(matches!(track, Track::Moved { .. }), "{track:?}");
+    let f = git(&root, &["rev-parse", DEVELOP]);
     // a later hand-in on staging replaced T9 by T11 beside the filed block
-    let s = git(&root, &["rev-parse", STAGING]);
+    let tip = git(&root, &["rev-parse", STAGING]);
     let later = blocks(&["T7", "T11", "T10"]);
     let s2 = on(
         &root,
-        &s,
+        &tip,
         &[("rust/y.rs", "fn y() {}\n"), (TASKS_MD, &later)],
     );
     git(&root, &["update-ref", STAGING, &s2]);
-    let m = promote(&root, &g, &d, &f).unwrap().unwrap();
-    let develop = git(&root, &["show", &format!("{m}:{TASKS_MD}")]);
+    let moved = promote(&root, &snap, &dev, &f).unwrap().unwrap();
+    let develop = git(&root, &["show", &format!("{moved}:{TASKS_MD}")]);
     assert_eq!(develop, blocks(&["T7", "T9", "T10"]).trim_end());
     let staging = git(&root, &["show", &format!("{STAGING}:{TASKS_MD}")]);
     assert_eq!(staging, later.trim_end());
-    assert!(holds(&root, &m, STAGING), "staging holds develop");
+    assert!(holds(&root, &moved, STAGING), "staging holds develop");
 }
 
 /// 477 T226: a filing that takes a duplicate task block out of `staging` (477 T220 twice there, once on develop) waits: laid onto
@@ -582,14 +592,14 @@ fn a_filing_that_would_take_a_task_line_staging_still_holds_off_develop_waits() 
     assert_eq!(develop.matches("T10 filed").count(), 1, "{develop}");
 }
 
-/// 477 T233, RED FIRST: 477 T231's shapes - a block both sides hold and the base lacks, one side having archived the box before it
-/// - put under `staging` as commits. git's merge-tree lays the block twice as git's merge-file does, and with no conflict in the
+/// 477 T233, RED FIRST: 477 T231's shapes - a block both sides hold and the base lacks, one side having archived the box before it,
+/// put under `staging` as commits. git's merge-tree lays the block twice as git's merge-file does, and with no conflict in the
 /// tasks.md (rc 0) the merge never reached `tasks_union`, so the doubled block went under `staging` as it stood.
 #[test]
 fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() {
     let (_d, root) = tiers("fast-track-clean-once");
     let start = git(&root, &["rev-parse", DEVELOP]);
-    let shapes: [(&[&str], &[&str], &[&str], &[&str]); 6] = [
+    let shapes: [Shape; 6] = [
         (
             &["T7", "T8"],
             &["T7", "T8", "T10"],
@@ -627,7 +637,7 @@ fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() 
             &["T8", "T10"],
         ),
     ];
-    let (mut clean, mut wrong) = (0, Vec::new());
+    let (mut clean, mut got_all, mut want_all) = (0, Vec::new(), Vec::new());
     for (base, ours, theirs, want) in shapes {
         let b = on(&root, &start, &[(TASKS_MD, &blocks(base))]);
         let o = on(&root, &b, &[(TASKS_MD, &blocks(ours))]);
@@ -638,13 +648,12 @@ fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() 
             .unwrap()
             .unwrap();
         let got = git(&root, &["show", &format!("{of}:{TASKS_MD}")]);
-        if got != blocks(want).trim_end() {
-            wrong.push(format!("{ours:?} with {theirs:?}: {got}"));
-        }
+        got_all.push(format!("{ours:?} with {theirs:?}: {got}"));
+        let want = blocks(want);
+        want_all.push(format!("{ours:?} with {theirs:?}: {}", want.trim_end()));
     }
     assert!(clean > 0, "no shape merged cleanly");
-    let said = wrong.join("\n");
-    assert!(wrong.is_empty(), "{said}");
+    assert_eq!(got_all, want_all);
     // the two copies different (one side restated its copy): a choice between the sides, said with the path
     let b = on(&root, &start, &[(TASKS_MD, &blocks(&["T7", "T8"]))]);
     let o = on(&root, &b, &[(TASKS_MD, &blocks(&["T7", "T8", "T10"]))]);
@@ -657,14 +666,14 @@ fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() 
     assert!(why.starts_with(stop), "{why}");
 }
 
-/// 477 T234, RED FIRST: 477 T231's shapes through fast_track's own merge - a filing's lay onto develop (its base given) and the
+/// 477 T234, RED FIRST: 477 T231's shapes through `fast_track`'s own merge - a filing's lay onto develop (its base given) and the
 /// tier's merge of a snapshot with develop's tip (git's base) - each laid the block both sides hold once, the two shapes git
 /// conflicts on settled by the union since 477 T235 (they waited, or were the caller's error).
 #[test]
 fn a_block_both_sides_hold_is_laid_once_by_the_filing_s_and_the_tier_s_merge() {
     let (_d, root) = tiers("fast-track-merged-once");
     let start = git(&root, &["rev-parse", DEVELOP]);
-    let shapes: [(&[&str], &[&str], &[&str], &[&str]); 6] = [
+    let shapes: [Shape; 6] = [
         (
             &["T7", "T8"],
             &["T7", "T8", "T10"],
@@ -702,7 +711,7 @@ fn a_block_both_sides_hold_is_laid_once_by_the_filing_s_and_the_tier_s_merge() {
             &["T8", "T10"],
         ),
     ];
-    let mut wrong = Vec::new();
+    let (mut got_all, mut want_all) = (Vec::new(), Vec::new());
     for (base, ours, theirs, want) in shapes {
         let b = on(&root, &start, &[(TASKS_MD, &blocks(base))]);
         let o = on(&root, &b, &[(TASKS_MD, &blocks(ours))]);
@@ -712,20 +721,23 @@ fn a_block_both_sides_hold_is_laid_once_by_the_filing_s_and_the_tier_s_merge() {
                 .unwrap()
                 .unwrap();
             let got = git(&root, &["show", &format!("{of}:{TASKS_MD}")]);
-            if got != blocks(want).trim_end() {
-                wrong.push(format!("{form} {ours:?} with {theirs:?}: {got}"));
-            }
+            got_all.push(format!("{form} {ours:?} with {theirs:?}: {got}"));
+            let want = blocks(want);
+            want_all.push(format!(
+                "{form} {ours:?} with {theirs:?}: {}",
+                want.trim_end()
+            ));
         }
     }
-    let said = wrong.join("\n");
-    assert!(wrong.is_empty(), "{} of 12 wrong:\n{said}", wrong.len());
+    assert_eq!(got_all, want_all);
 }
 
 /// `ids`' plan sections, one a task.
 fn sections(ids: &[&str]) -> String {
-    ids.iter()
-        .map(|i| format!("### {i} section\n\ntext of {i}\n\n"))
-        .collect()
+    ids.iter().fold(String::new(), |mut out, i| {
+        let _ = write!(out, "### {i} section\n\ntext of {i}\n\n");
+        out
+    })
 }
 
 /// 477 T235, RED FIRST: a filing whose lay onto develop conflicts in git beside a hand-in's change to the same spec file (the
@@ -771,7 +783,7 @@ fn a_filing_whose_lay_conflicts_beside_a_hand_in_is_laid_by_the_spec_files_rules
         blocks(&["T7", "T8", "T10"]),
         sections(&["T7", "T10"]),
     ];
-    let (mut wrong, mut conflicts) = (Vec::new(), Vec::new());
+    let (mut got_all, mut want_all, mut conflicts) = (Vec::new(), Vec::new(), Vec::new());
     for ((path, develop, handed, filing), want) in cases.iter().zip(wants) {
         let d = on(&root, &start, &[(path, develop)]);
         git(&root, &["update-ref", DEVELOP, &d]);
@@ -789,16 +801,17 @@ fn a_filing_whose_lay_conflicts_beside_a_hand_in_is_laid_by_the_spec_files_rules
         }
         let track = filed(&root, &tip, &to).unwrap();
         let got = git(&root, &["show", &format!("{DEVELOP}:{path}")]);
-        if !matches!(track, Track::Moved { .. }) || got != want.trim_end() {
-            wrong.push(format!("{path}: {}{got}", track.said()));
-        }
+        // the track said beside what develop got, where it did not move
+        let moved = matches!(track, Track::Moved { .. });
+        let said = if moved { String::new() } else { track.said() };
+        got_all.push((*path, said, got));
+        want_all.push((*path, String::new(), want.trim_end().to_owned()));
         assert_eq!(
             git(&root, &["show", &format!("{STAGING}:{path}")]),
             filing.trim_end()
         );
     }
-    let (n, said) = (wrong.len(), wrong.join("\n"));
-    assert!(wrong.is_empty(), "{n} of 4 wrong:\n{said}");
+    assert_eq!(got_all, want_all);
     // all but the edited line conflict in git: the old merge waited on those 3
     assert_eq!(conflicts, [TASKS_MD, TASKS_MD, plan_md]);
 }
@@ -809,7 +822,7 @@ fn a_filing_whose_lay_conflicts_beside_a_hand_in_is_laid_by_the_spec_files_rules
 fn the_tier_s_move_over_a_filing_that_conflicts_in_a_tasks_md_merges_it_by_the_union() {
     let (_d, root) = tiers("fast-track-promote-ruled");
     let start = git(&root, &["rev-parse", DEVELOP]);
-    let shapes: [(&[&str], &[&str], &[&str], &[&str]); 2] = [
+    let shapes: [Shape; 2] = [
         (
             &["T7", "T8"],
             &["T7", "T8", "T10"],
@@ -823,7 +836,7 @@ fn the_tier_s_move_over_a_filing_that_conflicts_in_a_tasks_md_merges_it_by_the_u
             &["T6", "T8", "T9", "T10"],
         ),
     ];
-    let mut wrong = Vec::new();
+    let (mut got_all, mut want_all) = (Vec::new(), Vec::new());
     for (base, ours, theirs, want) in shapes {
         let b = on(&root, &start, &[(TASKS_MD, &blocks(base))]);
         let green = on(
@@ -837,20 +850,16 @@ fn the_tier_s_move_over_a_filing_that_conflicts_in_a_tasks_md_merges_it_by_the_u
         let merge = ["merge-tree", "--write-tree", &green, &now];
         let rc = super::super::unfinished::git(&root, &merge).unwrap().0;
         assert_eq!(rc, 1, "git conflicts");
-        match promote(&root, &green, &b, &now).unwrap() {
-            Ok(to) => {
-                assert_eq!(git(&root, &["rev-parse", DEVELOP]), to);
-                assert!(holds(&root, &to, STAGING));
-                let got = git(&root, &["show", &format!("{to}:{TASKS_MD}")]);
-                if got != blocks(want).trim_end() {
-                    wrong.push(format!("{ours:?} with {theirs:?}: {got}"));
-                }
-            }
-            Err(stands) => wrong.push(format!(
-                "{ours:?} with {theirs:?}: the caller's error at {stands}"
-            )),
-        }
+        // not the caller's error (develop moved by another writer), the old merge's answer
+        let promoted = promote(&root, &green, &b, &now).unwrap();
+        assert!(promoted.is_ok(), "{promoted:?}");
+        let to = promoted.unwrap_or_default();
+        assert_eq!(git(&root, &["rev-parse", DEVELOP]), to);
+        assert!(holds(&root, &to, STAGING));
+        let got = git(&root, &["show", &format!("{to}:{TASKS_MD}")]);
+        got_all.push(format!("{ours:?} with {theirs:?}: {got}"));
+        let want = blocks(want);
+        want_all.push(format!("{ours:?} with {theirs:?}: {}", want.trim_end()));
     }
-    let (n, said) = (wrong.len(), wrong.join("\n"));
-    assert!(wrong.is_empty(), "{n} of 2 wrong:\n{said}");
+    assert_eq!(got_all, want_all);
 }
