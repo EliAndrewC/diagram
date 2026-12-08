@@ -42,3 +42,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T206 make builder-next and builder-brief for repair r385 (477 T202, ejected from check-1924) printed CRATE="docs/generated/make-targets.html named by rust/gate/crates/checks docs/guidance/research/... specs/477-lane-builder-followups/tasks.md" - the repair's crate list is cut from the red's text, so file paths and words reach make builder-checks CRATE=; derive it from the crates holding the failing files
       research: rendering
+- [ ] T207 a hand make builder-brief REPAIR= started a second builder for a repair the lane's runner had just briefed: r385 (477 T202) - pool log brief runner:true on b5 at 17:40:47Z, then the hand brief on the same tree at 17:41:19Z, passed (no 'the lane runner owns it' refusal, r213's guard); the hand builder found the runner's edits landing under it and stopped. Refuse a hand brief while the repair's tree holds a runner brief
+      research: rendering
