@@ -130,7 +130,7 @@ fn file(tree: &Path, at: &str, path: &str) -> Result<(String, String), String> {
 
 /// The tree `of` with each `specs/*/tasks.md` git merged from both of `sides` holding a task block twice that neither side does,
 /// laid once (477 T233, the module's doc) - or the path and why its two copies were left.
-fn laid_once(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> {
+pub(super) fn laid_once(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> {
     let mut fixed = Vec::new();
     for path in both_changed(tree, sides, of)? {
         let (mode, merged) = file(tree, of, &path)?;

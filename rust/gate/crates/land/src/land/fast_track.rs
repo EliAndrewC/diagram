@@ -52,19 +52,25 @@ fn not_spec(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String>
     Ok(lines(&names).into_iter().find(|p| !spec_only(p)))
 }
 
-/// The tree of `ours` and `theirs` merged (`base` their merge base where given), none where a path conflicts.
+/// The tree of `ours` and `theirs` merged (`base` their merge base where given), each `specs/*/tasks.md` block git laid twice laid
+/// once (477 T234: `spec_files.rs`'s `laid_once`, as 477 T233 did for `under_staging`; 3 of 477 T231's 6 shapes merged cleanly with
+/// the block doubled, in both a filing's lay and the tier's merge) - or why not: a path conflicts, or a block's two copies differ.
 fn merged(
     tree: &Path,
     base: Option<&str>,
     ours: &str,
     theirs: &str,
-) -> Result<Option<String>, String> {
+) -> Result<Result<String, String>, String> {
     let based = base.map(|b| format!("--merge-base={b}"));
     let mut args = vec!["merge-tree", "--write-tree"];
     args.extend(based.as_deref());
     args.extend([ours, theirs]);
     let (rc, out) = git(tree, &args)?;
-    Ok((rc == 0).then(|| out.lines().next().unwrap_or_default().trim().to_owned()))
+    if rc != 0 {
+        return Ok(Err("a path conflicts".to_owned()));
+    }
+    let written = out.lines().next().unwrap_or_default().trim().to_owned();
+    Ok(spec_files::laid_once(tree, [ours, theirs], &written))
 }
 
 fn commit(tree: &Path, of: &str, parents: &[&str], msg: &str) -> Result<String, String> {
@@ -177,11 +183,14 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     if let Some(p) = not_spec(tree, tip, to)? {
         return Ok(Track::Waits(format!("it carries {p}, not spec-only")));
     }
-    let Some(of) = merged(tree, Some(tip), &d, to)? else {
-        return Ok(Track::Waits(format!(
-            "its change does not lay onto develop {} cleanly",
-            short(&d)
-        )));
+    let of = match merged(tree, Some(tip), &d, to)? {
+        Ok(of) => of,
+        Err(why) => {
+            return Ok(Track::Waits(format!(
+                "its change does not lay onto develop {} cleanly: {why}",
+                short(&d)
+            )))
+        }
     };
     if of == must(tree, &["rev-parse", &format!("{d}^{{tree}}")])? {
         return Ok(Track::Silent);
@@ -266,7 +275,7 @@ pub fn promote(
             if !holds(tree, base, &now)? || not_spec(tree, base, &now)?.is_some() {
                 return Ok(Err(now));
             }
-            let Some(of) = merged(tree, None, green, &now)? else {
+            let Ok(of) = merged(tree, None, green, &now)? else {
                 return Ok(Err(now));
             };
             // what the merge adds to `green`, read from the trees: a criss-cross (a prefix and develop's earlier merge of the one

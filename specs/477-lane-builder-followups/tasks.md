@@ -34,3 +34,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T234 check whether fast_track.rs's own merged (merge-tree --write-tree, rc 0 taken as it stands; behind filed's lay onto develop and promote's merge) lays a specs/*/tasks.md block twice in 477 T231's shapes, as under_staging's spec_files::merged did before 477 T233 (4 of 6 shapes clean, 3 doubled) - if so, route it through spec_files' laid_once
       research: rendering
+- [ ] T235 fast_track.rs's merged (filed, promote) settles no conflicted specs/*/tasks.md or plan.md by spec_files' rules as under_staging does: 2 of 477 T231's 6 shapes conflict in git in both forms (477 T234's test), so a filing waits for the promotion and promote returns Err(now), read by its caller as develop moved by another writer - check whether routing a conflict through spec_files::settled (a base given for filed) is right
+      research: rendering

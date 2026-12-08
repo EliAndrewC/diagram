@@ -653,3 +653,73 @@ fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() 
     let stop = "specs/451-x/tasks.md (the merge laid task";
     assert!(why.starts_with(stop), "{why}");
 }
+
+/// 477 T234, RED FIRST: 477 T231's shapes through fast_track's own merge - a filing's lay onto develop (its base given) and the
+/// tier's merge of a snapshot with develop's tip (git's base) - each laid the block both sides hold once.
+#[test]
+fn a_block_both_sides_hold_is_laid_once_by_the_filing_s_and_the_tier_s_merge() {
+    let (_d, root) = tiers("fast-track-merged-once");
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let shapes: [(&[&str], &[&str], &[&str], &[&str]); 6] = [
+        (
+            &["T7", "T8"],
+            &["T7", "T8", "T10"],
+            &["T7", "T10"],
+            &["T7", "T10"],
+        ),
+        (
+            &["T7", "T8"],
+            &["T7", "T10"],
+            &["T7", "T8", "T10"],
+            &["T7", "T10"],
+        ),
+        (
+            &["T7", "T8"],
+            &["T7", "T8", "T10", "T11"],
+            &["T7", "T10"],
+            &["T7", "T10", "T11"],
+        ),
+        (
+            &["T7", "T8"],
+            &["T7", "T8", "T10"],
+            &["T10", "T7"],
+            &["T10", "T7"],
+        ),
+        (
+            &["T6", "T7", "T8"],
+            &["T6", "T7", "T8", "T9", "T10"],
+            &["T6", "T8", "T10"],
+            &["T6", "T8", "T9", "T10"],
+        ),
+        (
+            &["T6", "T7", "T8"],
+            &["T6", "T7", "T8", "T10"],
+            &["T8", "T10"],
+            &["T8", "T10"],
+        ),
+    ];
+    let (mut wrong, mut conflicts) = (Vec::new(), 0);
+    for (base, ours, theirs, want) in shapes {
+        let b = on(&root, &start, &[(TASKS_MD, &blocks(base))]);
+        let o = on(&root, &b, &[(TASKS_MD, &blocks(ours))]);
+        let t = on(&root, &b, &[(TASKS_MD, &blocks(theirs))]);
+        for (form, given) in [("filed", Some(b.as_str())), ("promote", None)] {
+            let of = match super::merged(&root, given, &o, &t).unwrap() {
+                Ok(of) => of,
+                Err(why) => {
+                    assert_eq!(why, "a path conflicts");
+                    conflicts += 1;
+                    continue;
+                }
+            };
+            let got = git(&root, &["show", &format!("{of}:{TASKS_MD}")]);
+            if got != blocks(want).trim_end() {
+                wrong.push(format!("{form} {ours:?} with {theirs:?}: {got}"));
+            }
+        }
+    }
+    let said = wrong.join("\n");
+    assert!(wrong.is_empty(), "{} of 12 wrong:\n{said}", wrong.len());
+    // shapes 4 and 5 conflict in git, both forms: a wait (the filing) or the caller's error (the tier), never a lay
+    assert_eq!(conflicts, 4);
+}
