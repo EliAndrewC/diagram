@@ -224,6 +224,36 @@ fn a_change_whose_tick_waits_on_a_fix_pending_on_a_task_outside_the_batch_is_hel
     assert!(!on_main(&w, "f/T01.txt"));
 }
 
+/// A CHANGE ALREADY TICKED IS NOT HELD FOR A FIX PENDING ELSEWHERE (477 T210, the tier review of lane-331's f404): a change promoted
+/// and ticked on develop (477 T198) ticks nothing at its landing - the first pass drops its ticked tasks (461 T254) - so a fix
+/// pending on a task outside the batch holds back only the change still to tick, and the ticked one lands past it.
+#[test]
+fn a_promoted_and_ticked_change_lands_past_a_fix_pending_on_a_task_outside_the_batch() {
+    let w = world("lane-snapshot-held-pending-ticked");
+    pending_fix(
+        &w,
+        "462-y",
+        "T01",
+        "0123456789abcdef0123456789abcdef01234567",
+    );
+    w.staged();
+    let ticked = "- [x] T01 one\n- [ ] T02 two\n- [ ] T03 three\n- [ ] T04 four\n- [ ] T05 five\n- [ ] T06 six\n- [ ] T07 seven\n";
+    let one = w.on_develop_all(
+        "T01",
+        &[("f/T01.txt", "1\n"), ("specs/461-x/tasks.md", ticked)],
+    );
+    let two = w.on_develop("T02", "f/T02.txt", "2\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let landed = lines_of(&w, "landed");
+    assert_eq!(landed.len(), 1, "{:?}", w.lane());
+    assert_eq!(landed[0]["landed"], json!([one]), "{:?}", w.lane());
+    let out = lines_of(&w, "held-out");
+    assert_eq!(out.len(), 1, "{:?}", w.lane());
+    assert_eq!(out[0]["held"], json!([two]));
+    assert!(on_main(&w, "f/T01.txt") && !on_main(&w, "f/T02.txt"));
+}
+
 /// The batch that carries the task the fix is pending on holds nothing back: the fix lands with it (451 T182).
 #[test]
 fn a_fix_pending_on_a_task_of_the_batch_holds_nothing_before_the_gate() {

@@ -7,6 +7,10 @@
 //! f90e39e56b, which develop's snapshot f712f523da lacked (the ruling reached develop by a spec-only lay).
 //!
 //! A fix open and not yet made is left to the first pass: no batch is known to carry it.
+//!
+//! A CHANGE WHOSE TASKS ARE ALL TICKED IN THE CANDIDATE IS NOT HELD (477 T210, the tier review of lane-331's f404): promoted and
+//! ticked on develop (477 T198), it ticks nothing at its landing - `land`'s `ticked::drop_ticked` drops its tasks before the first
+//! pass (461 T254) - so the first pass would land it, and the hold, which must agree with that pass, lets it through too.
 
 use std::path::Path;
 
@@ -30,6 +34,9 @@ pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
         .collect();
     let mut out = Vec::new();
     for (i, h) in todo.iter().enumerate() {
+        if ticked(&h.owned(), &dir) {
+            continue;
+        }
         let mut dirs: Vec<std::path::PathBuf> =
             h.owned().iter().filter_map(|(f, _)| dir(f)).collect();
         dirs.dedup();
@@ -52,6 +59,19 @@ pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
         ));
     }
     out
+}
+
+/// Whether every task of `owned` is ticked in the candidate, as `land`'s `ticked::drop_ticked` reads a box (tasks.md or
+/// tasks-done.md, `l7r_shared::speckit::tasks::archived`): such a change ticks nothing at its landing, so nothing pending holds it.
+fn ticked(owned: &[(String, String)], dir: &dyn Fn(&str) -> Option<std::path::PathBuf>) -> bool {
+    owned.iter().all(|(f, t)| {
+        dir(f).is_some_and(|d| {
+            let text = ["tasks.md", "tasks-done.md"]
+                .map(|n| std::fs::read_to_string(d.join(n)).unwrap_or_default())
+                .join("\n");
+            l7r_shared::speckit::tasks::archived(&text, t)
+        })
+    })
 }
 
 /// A pending entry as a row says it: its trigger, the task it is pending on and its commit.
