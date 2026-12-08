@@ -334,6 +334,12 @@ are given whole; the reference table gives their tests.
 | `make fresh-tally` | seeds nobody has used: the failed share, by settlement form and by cause | `rust/gate/crates/measure/src/measure/fresh_tally.rs` |
 | `make maps-moved` | which live maps' drawings moved against HEAD's, else NOT COMPARED with why | `rust/gate/crates/measure/src/measure/maps_moved.rs` |
 
+**The docs tree**
+
+| report | the question it answers | code |
+|---|---|---|
+| `make docs-audit` | is each `docs/` path still live: one keep or delete verdict a path (a measurement unit or process ident folder as one), with its evidence - code, the Makefile, an agent, a reviewed doc or an open task's line naming it; a closed task's files and `docs/records/` are history | `rust/gate/crates/measure/src/measure/docs_audit.rs` |
+
 **Re-running recorded measurements**
 
 | report | the question it answers | code |

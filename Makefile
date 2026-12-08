@@ -646,6 +646,10 @@ hook-output:    ## [project] a session transcript's hook-output firings and byte
 cover-builds:   ## [project] the workspace coverage builds of a window (470 T51's definition: a cover-build Phase line, 10 or more crates and 20 or more compiled, counted once across the event logs), each with its wall time, peak memory and tree, then the window's peak memory (the samples' shared.used, memguard's reading), its OOM kills (the samples' oom_kill rises) and memguard's kills (memwatch's notices) - the count 470 T48's owed step of the builders from 4 to 5 waits on (470 T73)   [SINCE=<ISO UTC>, default 2026-12-02T11:00:52Z, T48 on the lane] [UNTIL=<ISO UTC>, default now]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure cover-builds --events "$$(git rev-parse --path-format=absolute --git-common-dir)/l7r-events" $(if $(SINCE),--since "$(SINCE)",) $(if $(UNTIL),--until "$(UNTIL)",)
 
+.PHONY: docs-audit
+docs-audit:     ## [project] the per-file docs audit: one keep / delete verdict for every docs/ path, or each measurement unit and process ident folder, a TSV to stdout (path, files, verdict, evidence) - live where code, the Makefile, an agent, a reviewed doc or an open task's line names it; a closed task's files and docs/records/ are history (484 T30, 484 T29's t29-audit.sh promoted)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure docs-audit
+
 .PHONY: spent
 spent:          ## [project] a pass's spent tokens: its transcripts' assistant records folded by message id, input + cache creation + cache read + output summed, one JSON line to stdout (calls, fresh, cache_read, output, total) - the figure a budgeted pass checks against its budget (477 T165, first built as 484 T09; 484 T01's spent.sh)   TRANSCRIPT="<transcript.jsonl> ..."
 	@if [ -z "$(TRANSCRIPT)" ]; then printf 'make spent: TRANSCRIPT="<transcript.jsonl> ..." is required\n' >&2; exit 2; fi

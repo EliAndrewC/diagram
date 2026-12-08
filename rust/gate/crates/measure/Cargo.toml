@@ -6,6 +6,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
+aho-corasick = { workspace = true }
 fancy-regex = { workspace = true }
 l7r_gate_cohort = { path = "../cohort" }
 l7r_gate_core = { path = "../core" }
