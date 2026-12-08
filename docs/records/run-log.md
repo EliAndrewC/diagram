@@ -22,15 +22,18 @@ from a slowdown):
   stall totals); `cpu_temp_c` as `[start, end]`; `throttle_ms` - thermal-throttle time over the run (`core`
   summed over CPUs, `package`). A figure the host does not expose is left out.
 
-Written by `scripts/_runstats.py` (what each figure reads and why only one read each), pinned by
-`tests/tooling/test_runstats.py`.
+The record is written by `rust/gate/crates/core/src/logs.rs`, these figures by the gate's `measure runstats`
+(`rust/gate/crates/measure/src/measure/runstats.rs`: what each figure reads and why only one read each), pinned by
+`runstats/tests.rs` beside it. The Python `scripts/_runstats.py` and `tests/tooling/test_runstats.py` they replaced (feature
+449 T76) are gone.
 
 ## Why a folder per month
 
 Each entry goes in `<YYYY-MM>/`, named from its own UTC stamp (2026-10-02). Both logs gain an entry per gate run
 or escape, about a thousand files a week between them, with no end; no tracked directory may pass 5,000 files
-(`scripts/check-file-scale.py`), and a shell glob over one flat folder would reach the argument limit within a
-year. Every reader searches recursively, so an entry a clone wrote flat before syncing past the move still counts.
+(the file-scale check, `rust/gate/crates/checks/src/checks/file_scale.rs`, which held the log while it was tracked under
+`dev/run-log/`; the Python `scripts/check-file-scale.py` before it is gone), and a shell glob over one flat folder would
+reach the argument limit within a year. Every reader searches recursively, so an entry a clone wrote flat before syncing past the move still counts.
 
 ## Why a directory and not one log file
 
