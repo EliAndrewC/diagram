@@ -30,3 +30,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T167 a builder handed out at develop for a task that waits on another task's hand-in still only on staging starts without it: 484 T11 (after T10, 6b5c607486 on staging alone) was handed out at develop, and its builder laid staging into the tree by hand, resolving 36 hand-in conflicts - start such a handout at staging, or refuse it until the predecessor is promoted, naming BLOCKS=
       research: rendering
+- [ ] T168 eject_revert leaves a moved record file at neither path: the correctness tier's revert 71f5bbbad5 of 484 T11 (which moved dev/review-ledger.md to docs/records/review-ledger.md) reverted the add and kept the record unreverted at its old path, so staging held no review ledger (11,584 lines) until the coordinator restored dev/review-ledger.md from c91e6500e9 (ask:ledger-lost-on-eject) - treat a record file a change moved as the record at both paths, and refuse an eject that would leave a record file at neither
+      research: rendering
