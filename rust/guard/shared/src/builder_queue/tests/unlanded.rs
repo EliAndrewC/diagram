@@ -290,22 +290,22 @@ fn a_wait_a_staging_start_holds_is_met() {
     let b = board(&clone, &common, &dir, &trees).unwrap();
     assert!(b.facts.staged.is_empty(), "{:?}", b.facts.staged);
     assert!(matches!(b.states[1], State::Waiting(_)), "{:?}", b.states);
-    // start-base develop: T8 starts at staging's tip, which holds it - met; T10 starts at develop - still waiting
+    // start-base develop: T8 starts at staging's tip, which holds it, its line naming T3 - met; T10's line names none, but its
+    // entry waits on T3, so it starts there too (477 T167: 484 T11, "after (a)", started at develop without T10) - met
     put(
         &clone.join("dev/switches.json"),
         "{\"start-base\": {\"state\": \"develop\"}}\n",
     );
     let b = board(&clone, &common, &dir, &trees).unwrap();
     assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
-    let why = format!("T3 (its done commit {short} not yet on develop or origin/main)");
-    assert_eq!(b.states[2], State::Waiting(why), "{:?}", b.states);
+    assert_eq!(b.states[2], State::Ready, "{:?}", b.states);
     assert_eq!(
         b.facts.staged,
-        [(2, ["T3".to_owned()].into())].into(),
+        [(2, ["T3".to_owned()].into()), (3, ["T3".to_owned()].into())].into(),
         "{:?}",
         b.facts.staged
     );
-    // staging no longer holds it: T8 waits too
+    // staging no longer holds it: both wait
     git(
         &clone,
         &["update-ref", "refs/heads/staging", "refs/heads/develop"],
@@ -313,4 +313,6 @@ fn a_wait_a_staging_start_holds_is_met() {
     let b = board(&clone, &common, &dir, &trees).unwrap();
     assert!(b.facts.staged.is_empty(), "{:?}", b.facts.staged);
     assert!(matches!(b.states[1], State::Waiting(_)), "{:?}", b.states);
+    let why = format!("T3 (its done commit {short} not yet on develop or origin/main)");
+    assert_eq!(b.states[2], State::Waiting(why), "{:?}", b.states);
 }

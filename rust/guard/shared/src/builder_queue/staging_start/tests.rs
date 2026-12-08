@@ -272,3 +272,42 @@ fn a_same_crate_sibling_s_staging_only_hand_in_starts_at_staging_s_tip() {
     .unwrap();
     assert_eq!(at(), None);
 }
+
+#[test]
+fn a_task_its_queue_entry_waits_on_whose_hand_in_only_staging_holds_starts_at_staging_s_tip() {
+    // 477 T167: 484 T11's line said only "after (a)", its wait on T10 (6b5c607486, on staging alone) declared nowhere a line is
+    // read; its tree started at develop and its builder laid staging in by hand, resolving 36 hand-in conflicts
+    let (_dir, root) = world("staging-start-waits");
+    let (develop, _) = three(
+        &root,
+        "- [ ] T10 split (a)\n- [ ] T11 split (b), after (a)\n",
+    );
+    std::fs::create_dir_all(root.join("specs/9001-x")).unwrap();
+    std::fs::write(
+        root.join("specs/9001-x/queue.txt"),
+        "T10 fix crates=- files=-\nT11 fix crates=- files=- waits=T10\n",
+    )
+    .unwrap();
+    let at = || staging_start(&root, "9001", &["T11".to_owned()]);
+    // nothing handed in yet: none
+    assert_eq!(at(), None);
+    let done = on_staging(&root, "9001 T10: split (a)");
+    assert_eq!(
+        at(),
+        Some(format!(
+            "T11's queue entry waits on 9001 T10, whose done commit {} staging holds and develop lacks",
+            &done[..10]
+        ))
+    );
+    // develop holding it: none
+    git(&root, &["update-ref", DEVELOP, &done]);
+    assert_eq!(at(), None);
+    git(&root, &["update-ref", DEVELOP, &develop]);
+    // an entry waiting on no task: none
+    std::fs::write(
+        root.join("specs/9001-x/queue.txt"),
+        "T11 fix crates=- files=- waits=GM\n",
+    )
+    .unwrap();
+    assert_eq!(at(), None);
+}

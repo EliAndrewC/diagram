@@ -14,6 +14,9 @@
 //! (`<feature> T<n>[, T<m>]: ...`). WHY: 470 T30's line named T27, whose done commit 0f4218b702 sat on staging alone; its tree was
 //! handed out at develop and its builder brought T27 in by hand. A dependency the line does not name is not seen, but for:
 //!
+//! A WAITED-ON TASK (477 T167): a task whose queue entry's `waits=` names a task whose done commit is so held starts there too
+//! ([`waited`]) - 484 T11's line said only "after (a)" of T10, handed in onto staging alone. And:
+//!
 //! A SAME-CRATE SIBLING (477 T17): a task whose queue entry names a crate that another task of its feature's hand-in on
 //! `develop..staging` changed starts there too ([`sibling`]) - a step's units in one crate build on each other's test helpers.
 // GUARD_EDIT_OK: feature 468 T186 - 468 T49's staging start moved here unchanged, so the ranking and the handout share it
@@ -49,7 +52,8 @@ fn holds(clone: &Path, a: &str, b: &str) -> bool {
 
 /// Why a handout of `tasks` (feature `key`; another feature's task as `<feature>:<task>`) starts at `staging`'s tip (the module's
 /// doc), as its line reads on `staging`: `[blocking]`, naming a commit `staging` holds and `develop` lacks, or naming a task whose
-/// done commit is so held - or its queue entry naming a crate a sibling's staging-only hand-in changed ([`sibling`]); none where
+/// done commit is so held - or its queue entry waiting on such a task ([`waited`]), or naming a crate a sibling's staging-only
+/// hand-in changed ([`sibling`]); none where
 /// `staging` does not exist or nothing says so.
 #[must_use]
 pub fn staging_start(clone: &Path, key: &str, tasks: &[String]) -> Option<String> {
@@ -70,6 +74,11 @@ pub fn staging_start(clone: &Path, key: &str, tasks: &[String]) -> Option<String
                 })
             })
             .or_else(|| {
+                waited(clone, f, id).map(|(named, sha)| {
+                    format!("{t}'s queue entry waits on {named}, whose done commit {sha} staging holds and develop lacks")
+                })
+            })
+            .or_else(|| {
                 sibling(clone, f, id).map(|(krate, named, sha)| {
                     format!("{t}'s queue entry names crate {krate}, which {named}'s hand-in {sha} changed - staging holds it and develop lacks it")
                 })
@@ -77,12 +86,10 @@ pub fn staging_start(clone: &Path, key: &str, tasks: &[String]) -> Option<String
     })
 }
 
-/// The crates the queue entry of task `id` names (`specs/<feature keyed key>/queue.txt` in the clone, as the ranking reads it);
-/// none where no entry names it or the file cannot be read or parsed.
-fn entry_crates(clone: &Path, key: &str, id: &str) -> Vec<String> {
-    let Ok(dirs) = std::fs::read_dir(clone.join("specs")) else {
-        return Vec::new();
-    };
+/// The queue entry of task `id` (`specs/<feature keyed key>/queue.txt` in the clone, as the ranking reads it); none where no entry
+/// names it or the file cannot be read or parsed.
+fn entry_of(clone: &Path, key: &str, id: &str) -> Option<super::Entry> {
+    let dirs = std::fs::read_dir(clone.join("specs")).ok()?;
     let mut dirs: Vec<std::path::PathBuf> = dirs
         .filter_map(Result::ok)
         .map(|e| e.path())
@@ -97,8 +104,17 @@ fn entry_crates(clone: &Path, key: &str, id: &str) -> Vec<String> {
         .unwrap_or_default()
         .into_iter()
         .find(|e| e.tasks.iter().any(|t| t == id))
-        .map(|e| e.crates)
-        .unwrap_or_default()
+}
+
+// GUARD_EDIT_OK: feature 477 T167 - a new operation: a queue entry's waits= task handed in onto staging alone starts the tree there
+/// A WAITED-ON TASK (477 T167): the first task the queue entry of task `id` (feature `key`) names in its `waits=` whose done commit
+/// `staging` holds and `develop` lacks, found as a task its line names is ([`staging_task`]): `(<feature> <task>, its short sha)`.
+/// WHY: 484 T11's line said only "after (a)", its wait on T10 (6b5c607486, on `staging` alone) written nowhere a tool reads; its
+/// tree was handed out at `develop` and its builder laid `staging` in by hand, resolving 36 hand-in conflicts. As for a sibling
+/// (477 T17), starting at `staging`'s tip costs no wait, where holding the task until the correctness tier promotes would.
+fn waited(clone: &Path, key: &str, id: &str) -> Option<(String, String)> {
+    let waits = entry_of(clone, key, id)?.waits;
+    staging_task(clone, key, id, &waits.join(" "))
 }
 
 // GUARD_EDIT_OK: feature 477 T17 - a new operation: a same-crate sibling's staging-only hand-in starts the tree at staging's tip
@@ -110,7 +126,10 @@ fn entry_crates(clone: &Path, key: &str, id: &str) -> Vec<String> {
 /// tier promotes staging would hold every same-crate unit of a step behind each promotion.
 fn sibling(clone: &Path, key: &str, id: &str) -> Option<(String, String, String)> {
     let range = format!("{DEVELOP}..{STAGING}");
-    entry_crates(clone, key, id).into_iter().find_map(|krate| {
+    let crates = entry_of(clone, key, id)
+        .map(|e| e.crates)
+        .unwrap_or_default();
+    crates.into_iter().find_map(|krate| {
         let log = git_ok(clone, &["log", "--format=%H%x09%s", &range, "--", &krate])?;
         let found = log.lines().find_map(|l| {
             let (sha, subject) = l.split_once('\t')?;
