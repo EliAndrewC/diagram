@@ -580,3 +580,76 @@ fn a_filing_that_would_take_a_task_line_staging_still_holds_off_develop_waits() 
     let develop = git(&root, &["show", &format!("{DEVELOP}:{TASKS_MD}")]);
     assert_eq!(develop.matches("T10 filed").count(), 1, "{develop}");
 }
+
+/// 477 T233, RED FIRST: 477 T231's shapes - a block both sides hold and the base lacks, one side having archived the box before it
+/// - put under `staging` as commits. git's merge-tree lays the block twice as git's merge-file does, and with no conflict in the
+/// tasks.md (rc 0) the merge never reached `tasks_union`, so the doubled block went under `staging` as it stood.
+#[test]
+fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() {
+    let (_d, root) = tiers("fast-track-clean-once");
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let shapes: [(&[&str], &[&str], &[&str], &[&str]); 6] = [
+        (
+            &["T7", "T8"],
+            &["T7", "T8", "T10"],
+            &["T7", "T10"],
+            &["T7", "T10"],
+        ),
+        (
+            &["T7", "T8"],
+            &["T7", "T10"],
+            &["T7", "T8", "T10"],
+            &["T7", "T10"],
+        ),
+        (
+            &["T7", "T8"],
+            &["T7", "T8", "T10", "T11"],
+            &["T7", "T10"],
+            &["T7", "T10", "T11"],
+        ),
+        (
+            &["T7", "T8"],
+            &["T7", "T8", "T10"],
+            &["T10", "T7"],
+            &["T10", "T7"],
+        ),
+        (
+            &["T6", "T7", "T8"],
+            &["T6", "T7", "T8", "T9", "T10"],
+            &["T6", "T8", "T10"],
+            &["T6", "T8", "T9", "T10"],
+        ),
+        (
+            &["T6", "T7", "T8"],
+            &["T6", "T7", "T8", "T10"],
+            &["T8", "T10"],
+            &["T8", "T10"],
+        ),
+    ];
+    let (mut clean, mut wrong) = (0, Vec::new());
+    for (base, ours, theirs, want) in shapes {
+        let b = on(&root, &start, &[(TASKS_MD, &blocks(base))]);
+        let o = on(&root, &b, &[(TASKS_MD, &blocks(ours))]);
+        let t = on(&root, &b, &[(TASKS_MD, &blocks(theirs))]);
+        let rc = super::super::unfinished::git(&root, &["merge-tree", "--write-tree", &o, &t]);
+        clean += usize::from(rc.unwrap().0 == 0);
+        let of = super::spec_files::merged(&root, &o, &t).unwrap().unwrap();
+        let got = git(&root, &["show", &format!("{of}:{TASKS_MD}")]);
+        if got != blocks(want).trim_end() {
+            wrong.push(format!("{ours:?} with {theirs:?}: {got}"));
+        }
+    }
+    assert!(clean > 0, "no shape merged cleanly");
+    let said = wrong.join("\n");
+    assert!(wrong.is_empty(), "{said}");
+    // the two copies different (one side restated its copy): a choice between the sides, said with the path
+    let b = on(&root, &start, &[(TASKS_MD, &blocks(&["T7", "T8"]))]);
+    let o = on(&root, &b, &[(TASKS_MD, &blocks(&["T7", "T8", "T10"]))]);
+    let restated = blocks(&["T7", "T10"]).replace("T10 filed", "T10 filed, restated");
+    let t = on(&root, &b, &[(TASKS_MD, &restated)]);
+    let why = super::spec_files::merged(&root, &o, &t)
+        .unwrap()
+        .unwrap_err();
+    let stop = "specs/451-x/tasks.md (the merge laid task";
+    assert!(why.starts_with(stop), "{why}");
+}

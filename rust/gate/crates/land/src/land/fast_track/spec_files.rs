@@ -10,6 +10,11 @@
 //!   ones kept. Measured on check-1933's two commits, 2026-12-08: all 4 paths merged, the 7 tasks' boxes and sections gone,
 //!   477 T219's box and section kept, each archive marker the tick wrote kept.
 //!
+//! - a `specs/*/tasks.md` git merged WITHOUT a conflict, its text neither side's (477 T233): a task block both sides hold that git
+//!   laid twice laid once (`carry/once.rs`) - git's merge-tree lays it twice as `merge-file` does (477 T231), and with no conflict
+//!   there the union never ran (measured 2026-12-08: of 6 of 477 T231's shapes as commits, 4 merged cleanly and 3 of them held
+//!   T10 twice).
+//!
 //! Any other conflicted path, a side missing, or a rule's stop leaves the merge undone, said with the path and why. A DECISION: the
 //! merge's rules, not the task line's other roads - a tick made again on `staging`'s tip runs every check of the tick twice, on
 //! a tip whose own state can refuse it, and a retry meets the same conflict.
@@ -17,8 +22,8 @@
 use std::path::Path;
 use std::process::Command;
 
-use super::super::carry::{sections, spec_file, tasks_union};
-use super::super::unfinished::git;
+use super::super::carry::{once, sections, spec_file, tasks_union};
+use super::super::unfinished::{git, lines};
 
 /// `git -C tree args` against the scratch index `index`: its stdout, or why not.
 fn indexed(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
@@ -73,7 +78,7 @@ pub(super) fn merged(
     let mut lines = out.lines();
     let written = lines.next().unwrap_or_default().trim().to_owned();
     if rc == 0 {
-        return Ok(Ok(written));
+        return Ok(laid_once(tree, [ours, theirs], &written));
     }
     // the conflicted file info, up to the blank line before the messages: `<mode> <blob> <stage>\t<path>`, a path's stages together
     let mut paths: Vec<Conflicted> = Vec::new();
@@ -95,24 +100,58 @@ pub(super) fn merged(
         let at = paths.len() - 1;
         paths[at].blobs[stage - 1] = f.get(1).map(|b| (*b).to_owned());
     }
-    Ok(settled(tree, &written, &paths))
+    Ok(settled(tree, &written, &paths).and_then(|of| laid_once(tree, [ours, theirs], &of)))
 }
 
-/// One conflicted path of a merge-tree: its mode and its stages' blobs.
-struct Conflicted {
-    path: String,
-    mode: String,
-    blobs: [Option<String>; 3],
+/// The `specs/*/tasks.md` paths whose text in the tree `of` is neither of `sides`' - the ones git merged.
+fn both_changed(tree: &Path, sides: [&str; 2], of: &str) -> Result<Vec<String>, String> {
+    let mut each = Vec::new();
+    for side in sides {
+        let (_, out) = git(tree, &["diff", "--no-renames", "--name-only", side, of])?;
+        each.push(lines(&out));
+    }
+    let [a, b] = [&each[0], &each[1]];
+    Ok(a.iter()
+        .filter(|p| spec_file(p, "tasks.md") && b.contains(p))
+        .cloned()
+        .collect())
 }
 
-/// The merge-tree's `written` tree with each of `paths` merged by its rule, written by a scratch index - or the path left and why.
-fn settled(tree: &Path, written: &str, paths: &[Conflicted]) -> Result<String, String> {
+/// `path`'s mode and text in `at`, or why not (a side lacking a path git merged is a modify/delete conflict, met before this).
+fn file(tree: &Path, at: &str, path: &str) -> Result<(String, String), String> {
+    let (_, entry) = git(tree, &["ls-tree", at, "--", path])?;
+    let (info, _) = entry
+        .split_once('\t')
+        .ok_or(format!("{path} (a side lacks it)"))?;
+    let f: Vec<&str> = info.split(' ').collect();
+    let text = git(tree, &["cat-file", "blob", f[2]])?.1;
+    Ok((f[0].to_owned(), text))
+}
+
+/// The tree `of` with each `specs/*/tasks.md` git merged from both of `sides` holding a task block twice that neither side does,
+/// laid once (477 T233, the module's doc) - or the path and why its two copies were left.
+fn laid_once(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> {
+    let mut fixed = Vec::new();
+    for path in both_changed(tree, sides, of)? {
+        let (mode, merged) = file(tree, of, &path)?;
+        let [(_, a), (_, b)] = [file(tree, sides[0], &path)?, file(tree, sides[1], &path)?];
+        let text = once::laid(&merged, [&a, &b]).map_err(|why| format!("{path} ({why})"))?;
+        if text != merged {
+            fixed.push((mode, path, text));
+        }
+    }
+    if fixed.is_empty() {
+        return Ok(of.to_owned());
+    }
+    written(tree, of, &fixed)
+}
+
+/// The tree `of` with each `(mode, path, text)` of `files` put in, written by a scratch index.
+fn written(tree: &Path, of: &str, files: &[(String, String, String)]) -> Result<String, String> {
     let dir = l7r_shared::tempdir::TempDir::new("l7r-land-under-staging");
     let index = dir.path().join("index");
-    indexed(tree, &index, &["read-tree", written])?;
-    for Conflicted { path, mode, blobs } in paths {
-        let text = ruled(tree, path, [0, 1, 2].map(|i| blobs[i].as_deref()))
-            .map_err(|why| format!("{path} ({why})"))?;
+    indexed(tree, &index, &["read-tree", of])?;
+    for (mode, path, text) in files {
         let file = dir.path().join("blob");
         std::fs::write(&file, text).map_err(super::super::io)?;
         let blob = indexed(
@@ -128,4 +167,22 @@ fn settled(tree: &Path, written: &str, paths: &[Conflicted]) -> Result<String, S
         )?;
     }
     indexed(tree, &index, &["write-tree"])
+}
+
+/// One conflicted path of a merge-tree: its mode and its stages' blobs.
+struct Conflicted {
+    path: String,
+    mode: String,
+    blobs: [Option<String>; 3],
+}
+
+/// The merge-tree's `written` tree with each of `paths` merged by its rule, written by a scratch index - or the path left and why.
+fn settled(tree: &Path, of: &str, paths: &[Conflicted]) -> Result<String, String> {
+    let mut files = Vec::new();
+    for Conflicted { path, mode, blobs } in paths {
+        let text = ruled(tree, path, [0, 1, 2].map(|i| blobs[i].as_deref()))
+            .map_err(|why| format!("{path} ({why})"))?;
+        files.push((mode.clone(), path.clone(), text));
+    }
+    written(tree, of, &files)
 }

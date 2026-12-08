@@ -34,3 +34,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T233 check whether under_staging's CLEAN merge-tree (fast_track/spec_files.rs merged, rc 0) lays a specs/*/tasks.md block twice as 477 T231 found git merge-file does inside tasks_union (a side that archived the box before a block both sides hold reads as replacing that box's line; 8 of 10 shapes) - tasks_union now lays it once (carry/once.rs), but a merge with no conflict in tasks.md never reaches it
       research: rendering
+- [ ] T234 check whether fast_track.rs's own merged (merge-tree --write-tree, rc 0 taken as it stands; behind filed's lay onto develop and promote's merge) lays a specs/*/tasks.md block twice in 477 T231's shapes, as under_staging's spec_files::merged did before 477 T233 (4 of 6 shapes clean, 3 doubled) - if so, route it through spec_files' laid_once
+      research: rendering

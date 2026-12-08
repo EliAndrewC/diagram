@@ -80,7 +80,7 @@ pub(super) mod apply;
 mod boxes;
 mod crossed;
 pub(super) mod ledger;
-mod once;
+pub(in crate::land) mod once;
 pub(super) mod overlap;
 pub(super) mod pull_stubs;
 pub(super) mod pull_tasks;

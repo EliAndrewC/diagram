@@ -41,7 +41,7 @@ fn units(merged: &str) -> Vec<String> {
 }
 
 /// `merged` with each task block it holds twice, and neither of `sides` does, laid once - or why not (the module's doc).
-pub(super) fn laid(merged: &str, sides: [&str; 2]) -> Result<String, String> {
+pub(in crate::land) fn laid(merged: &str, sides: [&str; 2]) -> Result<String, String> {
     let held = sides.map(counts);
     let mut first: BTreeMap<String, String> = BTreeMap::new();
     let mut out = String::new();
@@ -53,10 +53,12 @@ pub(super) fn laid(merged: &str, sides: [&str; 2]) -> Result<String, String> {
         let a_side_s_own = held.iter().any(|h| h.get(&id).copied().unwrap_or(0) > 1);
         match first.get(&id) {
             Some(kept) if !a_side_s_own && *kept == unit => {}
-            Some(_) if !a_side_s_own => return Err(format!(
+            Some(_) if !a_side_s_own => {
+                return Err(format!(
                 "the merge laid task {id}'s block twice, its two copies different - keep one: {}",
                 unit.lines().next().unwrap_or_default()
-            )),
+            ))
+            }
             _ => {
                 first.entry(id).or_insert_with(|| unit.clone());
                 out += &unit;
