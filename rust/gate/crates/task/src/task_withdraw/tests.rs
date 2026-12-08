@@ -342,5 +342,7 @@ fn the_last_open_boxes_are_told_from_the_rest() {
     );
     assert!(!super::last_boxes(&root, "9001", &words(&["T01"])));
     assert!(super::last_boxes(&root, "9001", &words(&["T01", "T03"])));
+    // 477 T187: a task with no open box here (its box in a lane batch's snapshot alone) closes nothing, though the count matches
+    assert!(!super::last_boxes(&root, "9001", &words(&["T01", "T09"])));
     assert!(!super::last_boxes(&root, "9002", &words(&["T01", "T03"])));
 }

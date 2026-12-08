@@ -300,7 +300,16 @@ fn open_boxes(text: &str) -> usize {
 pub fn last_boxes(cwd: &Path, feature: &str, tasks: &[String]) -> bool {
     spec_dir(&repo_root(cwd), feature)
         .and_then(|d| std::fs::read_to_string(d.join("tasks.md")).ok())
-        .is_some_and(|text| open_boxes(&text) <= tasks.len())
+        .is_some_and(|text| every_open_named(&text, tasks))
+}
+
+/// Whether every open box of `text` is one of `tasks` (477 T187): a count compared with `tasks.len()` read a landing of T1 and a task with
+/// no box here (its box in a lane batch's snapshot alone) as closing a feature that still held T2 open.
+fn every_open_named(text: &str, tasks: &[String]) -> bool {
+    let named: Vec<String> = tasks.iter().map(|t| archive::id_key(t)).collect();
+    text.lines()
+        .filter(|l| l.starts_with("- [ ] "))
+        .all(|l| archive::line_id(l).is_some_and(|id| named.contains(&archive::id_key(id))))
 }
 
 /// `l7r-gate task-withdraw <feature> <task(s)>` from `cwd`, `why` what `TASK_WHY` says.
