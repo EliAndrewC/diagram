@@ -30,5 +30,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T206 make builder-next and builder-brief for repair r385 (477 T202, ejected from check-1924) printed CRATE="docs/generated/make-targets.html named by rust/gate/crates/checks docs/guidance/research/... specs/477-lane-builder-followups/tasks.md" - the repair's crate list is cut from the red's text, so file paths and words reach make builder-checks CRATE=; derive it from the crates holding the failing files
       research: rendering
-- [ ] T235 fast_track.rs's merged (filed, promote) settles no conflicted specs/*/tasks.md or plan.md by spec_files' rules as under_staging does: 2 of 477 T231's 6 shapes conflict in git in both forms (477 T234's test), so a filing waits for the promotion and promote returns Err(now), read by its caller as develop moved by another writer - check whether routing a conflict through spec_files::settled (a base given for filed) is right
-      research: rendering
