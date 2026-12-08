@@ -44,3 +44,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T183 a lane batch's carry stands a filed task's box twice: lane-324's tree held 484 T27's box at tasks.md:38 and :44 (develop once), spec-lint refused attempt 3 ('task id T27 is taken'), and the batch was ended by hand (ask:lane-324-dup-box) - the carry should keep a box both sides added once (lay.rs's fresh), and the first pass should name the carry, not a feature, as the duplicate's source
       research: rendering
+- [ ] T184 the prompt hook's sync script can still build a gate in the foreground: scripts/sync-with-main.sh sync-in, run unbounded by clone_sync_hooks.rs sync_script, reaches take_develop's 'l7r-gate.sh layout coordinator' and the Makefile pool-index-if-stale fallback ('|| l7r-gate.sh pool index' without L7R_GATE_STALE_OK), each rebuilding a stale gate behind a build slot past the 60 s UserPromptSubmit timeout; and the hook records no per-step timings, so 477 T180 measured from other logs - run those queries with ask_gate_built and record each step's seconds
+      research: rendering
