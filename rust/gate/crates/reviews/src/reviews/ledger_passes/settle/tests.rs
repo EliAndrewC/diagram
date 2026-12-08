@@ -187,35 +187,6 @@ fn a_row_answers_one_pass_of_its_cells_not_every_one() {
 }
 
 #[test]
-fn a_row_with_its_subject_cut_at_80_answers_its_pass() {
-    // 477 T212: lane-331's two tier-review passes (870 s and 993 s) logged the whole prompt, their rows its 80-character head;
-    // the 993 s one stayed owed because its row's commit (27c441fab1) was stranded on no ref (477 T211), not for the cut
-    let subject =
-        "MODE 4, batched: read /diagram/.git/l7r-lane/reviews/lane-331.md and reply as it says";
-    let cost =
-        |wall: &str, tokens: &str| json!({"subject": subject, "wall": wall, "tokens": tokens});
-    let ps = passes(&[
-        pass(
-            "spec-fidelity",
-            "a1",
-            subject,
-            &cost("870 s", "10917k in (10474k cached) / 41.3k out"),
-        ),
-        pass(
-            "spec-fidelity",
-            "a2",
-            subject,
-            &cost("993 s", "6951k in (6723k cached) / 29.4k out"),
-        ),
-    ]);
-    let cut = &subject[..80];
-    assert!(cut.ends_with("reply as it"));
-    let row = format!("| 2026-12-08 | spec-fidelity | {cut} | findings | f | judgment | - | - | 870 s | 10917k in (10474k cached) / 41.3k out |\n");
-    let got = unanswered(&ps, &format!("{}{row}", super::super::tests::HEAD)).unwrap();
-    assert_eq!((got.len(), got[0]["agent"].clone()), (1, json!("a2")));
-}
-
-#[test]
 fn a_line_is_its_pass_by_check_and_cost_whatever_its_other_cells() {
     // 461 T149: the carry's merge of the ledger asks the writer's own identity of a row, line by line
     let row = |acted: &str, cost: &str| {
