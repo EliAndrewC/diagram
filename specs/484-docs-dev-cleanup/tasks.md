@@ -16,10 +16,6 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 
 ## Tasks
 
-- [ ] T01 (measurement) the inventory: metadata for every docs/ and dev/ path, capped peeks, the one-page table for the GM, under the 2,500,000-token budget and the 25% soft cap (plan D1-D3)
-      research: rendering
-- [ ] T02 (fix) the size check built, not armed: l7r-gate check md-size in the checks crate - the 20,000-byte bar, the baseline ratchet, the roll-over list - run by hand and in its tests (plan D5)
-      research: rendering
 - [ ] T03 (fix) the table's moves, merges and deletes, no GM yes waited for: one docs/ tree nested by kind, every reference changed in the same change, each tool run on the new layout, moved.md for 483 (plan D3, D6)
       research: rendering
 - [ ] T04 (fix) roll-over: dev/review-ledger.md split by month within the bar, every appended .md in docs/ and dev/ rolling over, roll-over tasks filed for the rest (plan D5, D7)
