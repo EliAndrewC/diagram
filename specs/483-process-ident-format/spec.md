@@ -191,8 +191,9 @@ by `wc -c`; "The items kept elsewhere" restates coverage.jsonl by hand; "Every m
 
 ## Success Criteria
 
-- **SC-001** (FR-001, FR-002): the pilot's directory holds exactly US1 scenario 1's files; no commit of 483 touches another ident's
-  directory; the note lists every block of the old decision.md with its new place.
+- **SC-001** (FR-001, FR-002, FR-005): the pilot's directory holds exactly US1 scenario 1's files; no commit of 483 touches another
+  ident's directory; the note lists every block of the old decision.md with its new place, and each item US1 scenario 4 found
+  outside the directory with how much exists and whether it was moved or pointed to.
 - **SC-002** (FR-004): every pointer to the GM's words in the pilot's files names a file and heading that, opened, holds those words.
 - **SC-003** (FR-003): history.md's earlier entries are byte-for-byte unchanged and the moved rulings sit in one later entry.
 - **SC-004** (FR-006, FR-007): with a test summary, the check refuses a citation lacking it or carrying a changed word, its message
@@ -205,6 +206,8 @@ by `wc -c`; "The items kept elsewhere" restates coverage.jsonl by hand; "Every m
   CLAUDE.md and why.md; the `process-drift` and `claims-triage` agent contracts name CLAUDE.md and why.md beside decision.md.
 - **SC-007** (FR-010): the proposal answers each of US4 scenario 1's three questions by name, and no file outside 483's feature
   folder changes for it.
+- **SC-008** (FR-011): the commits building FR-006 to FR-009 are on main before the pilot's restyle lands, and the check passes the
+  tree at each.
 
 ## Review history
 
