@@ -48,3 +48,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T215 a held-back filing keeps the clone's commits out of staging's ancestry: 3891dc7f55's filing said '432 commit(s) of the clone filed' (rev-list staging..HEAD), since held::without gives staging a one-parent commit and held::kept leaves the clone's own commits beside it; staging..HEAD, which builder_tree/settled.rs reads as unfiled, grows with every held filing until the held directory files (rust/gate/crates/land/src/land/file_staged/held.rs) - measure whether settled.rs or the count misleads, and say only the clone's commits staging lacks by content
       research: rendering
+- [ ] T216 a batch's tier review dispatched twice: lane-331's runner tier-cycle (lane.jsonl 17:56:14Z, spec-fidelity 870 s) and the session's own tier-cycle (993 s, 6.95M tokens in) both reviewed and recorded it (findings.jsonl 18:11:01Z f398-f403 and 18:18:15Z f404; the second overwrote lane-331.reply.md) - the Agent-dispatch hook should refuse a session tier-cycle for a batch whose runner tier-cycle is running or recorded
+      research: rendering
+- [ ] T217 make builder-done accepts a fix hand-in whose message says the rest of its work was filed as other tasks ('filed as T32-T39', 484 T05 d85b193ce5) but has no Leaves open: line, as completing its task - rust/gate/crates/land/src/land/hand_in/completes.rs should refuse or warn on 'filed as T<n>' with no Leaves open: (seen by 484 T46)
+      research: rendering

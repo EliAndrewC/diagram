@@ -133,31 +133,7 @@ is split so by T04, with its readers (D3's two answers) reading the folder.
 **Decided by a measurement?** no
 
 <!-- plan-archive: T04 to T04 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-### T05 (spec US4 scenario 4, FR-009: the oversized .md in the docs/ tree 484 leaves are split)
-
-- **Approach**: each of the 45 over-bar .md in docs/ and dev/ (b26fba943b) that stays in the docs/ tree and does not roll over (T04), docs/process-decisions.md among them, split by its own headings into files within the bar, its CLAUDE.md index or a short head file naming the parts, every reference to a split file's anchors changed (D3's search); text inside SOURCE markers untouched.
-
-### T05 Approach (checklist part A)
-
-1. **The goal, in the world.** No file in the docs/ tree too large to read.
-2. **The constraints.** US4 scenario 4, FR-009, SC-004's last clause; the table's rows; D3.
-3. **Where each comes from.** G: the 20,000-byte bar (request.md, "The size bar"); O: the spec's 45, recounted at this task's base.
-4. **Do they describe the world here?** `stat` over every .md in the docs/ tree.
-5. **The order.** After T03; before T06.
-6. **The exits.** Green: no .md in the docs/ tree over 20,000 bytes but T04's rolling files. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none
-8. **The budget.** One landing per folder group the table names.
-9. **Done, measured.** the recount, 0 over the bar; D3's search finds no reference to a removed anchor; `make done` green.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** nothing: the table's rows, not a defect.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T05 to T05 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 ### T06 (spec FR-010, SC-006: the GM's words live in request.md and docs/gm-rulings.md, a pointer elsewhere)
 
 - **Approach**: each file of the docs/ tree, outside the ident folders (483's) and docs/gm-rulings.md, that T01's table notes as quoting him at length: the quote replaced by a pointer (the feature and the request.md heading, or the docs/gm-rulings.md entry), a short inline phrase kept only where the exact wording is the rule; a quote of a ruling no feature recorded moved into docs/gm-rulings.md first.
