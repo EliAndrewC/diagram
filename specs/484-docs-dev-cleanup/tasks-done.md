@@ -6,6 +6,9 @@
 - [x] T02 (fix) the size check built, not armed: l7r-gate check md-size in the checks crate - the 20,000-byte bar, the baseline ratchet, the roll-over list - run by hand and in its tests (plan D5)
       research: rendering
       verify: DONE. landed in batch T02+T01: 484 T02: l7r-gate check md-size, the 20,000-byte bar on the .md a change touches, built and run by hand, not armed; its check-md-size row in scripts/tool-registry.json (repair r354); 484 T01: the docs/ and dev/ inventory - 2,141 paths under 29 rows, the table for T03 - landed by the lane, batch lane-307
+- [x] T04 (fix) roll-over: dev/review-ledger.md split by month within the bar, every appended .md in docs/ and dev/ rolling over, roll-over tasks filed for the rest (plan D5, D7)
+      research: rendering
+      verify: DONE. hand-in 5d9037d897 promoted onto develop; ticked at develop under the GM's 2026-12-08 ruling (TASK_TICK_BRANCH), owe #215
 - [x] T10 T03 split (a), first: dev/process, dev/audits, docs/process-decisions.md and docs/process-idents.md to docs/process/, and the 5 measurement units an ident folder cites into it (dev/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv; FR-008, 483 starts here)
       research: rendering
       verify: DONE. landed in batch 484:T10+484:T18+477:T165: 484 T10: dev/process, dev/audits, docs/process-decisions.md and docs/process-idents.md moved to docs/process/, the 5 ident-cited measurement units into their ident folders, every reference repointed; 484 T18: coverage-check bundles name an ident's measurements/ units instead of bundling them whole; measure: make spent - a pass's spent tokens from its transcripts, re-applied under 477 (477 T165) - landed by the lane, batch lane-310
@@ -38,3 +41,36 @@
 - [x] T22 specs/484-docs-dev-cleanup/moved.md's row for /diagram/dev/placement-stages/ (484 T19) says '46 untracked files ... its files are held by the tracked dev/placement-stages-frozen/'; only the 44 regular files ls listed were compared (43 identical, hamlet-placement.html an older copy), the other 2 of the 46 entries not compared and cannot be now - say so, as T21 did for inventory table row 32
       research: rendering
       verify: DONE. landed in batch 483:T03+484:T22: 484 T22: moved.md's placement-stages row says the coordinator compared only 44 of the 46 entries before the delete - landed by the lane, batch lane-319
+- [x] T23 docs/guidance/maps/usage.md lines 42 and 125 (and migration-plan.md sections 1, 8) still name the deleted Python hamletgen/ as the hamlet generator; the generator is rust/phases/ since 444 (2026-11-07) - found by 484 T13, whose migration-plan update was its status table alone
+      research: rendering
+      verify: DONE. hand-in 2b40db8c4f promoted onto develop; ticked at develop under the GM's 2026-12-08 ruling (TASK_TICK_BRANCH), owe #215
+- [x] T24 dead relative links to deleted files, seen by 484 T13: docs/guidance/maps/buildings.md:392,456 (compound_kinds/__init__.py), docs/process/TOOL_CALLS_BATCHED/history.md:15 and docs/process/WHO_MAY_WRITE_WHERE/history.md:22 (../../tests/...), pool/magistracies/{hayakawa,ochiba}-magistracy notes (pack_audit/CLAUDE.md) - repoint or drop each, and have the docs check flag a relative link to a missing file
+      research: rendering
+      verify: DONE. six links repointed and md_links.rs flags dead relative links (ask:r376-t24-unrevertable); 1daf3a2d01 promoted onto develop, ticked at develop (TASK_TICK_BRANCH)
+- [x] T25 the deleted Python gate still named as current, seen by 484 T23: docs/guidance/engine/gate.md:29,53,104,204,208 (tests/gate/ seed tests, overlap/registry.py, waterfields/ring_rules.py) and docs/guidance/maps/migration-plan.md section 2 line 88 (the settlement/ package's above-hamlet wings 'covered by tests'); all deleted 2026-11-07 by 444 - repoint each to rust/phases/ (src/driver/check.rs for the finished map's checks) or mark it history
+      research: rendering
+      verify: DONE. hand-in 512284e61e promoted onto develop; ticked at develop under the GM's 2026-12-08 ruling (TASK_TICK_BRANCH), owe #215
+- [x] T26 research: 0116's drawing page and buildings.md disagree on Ochiba's east column - questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html §119 puts the guard building (cell and barracks) below the granary, while docs/guidance/maps/buildings.md's Outer court prose and its 'granary below a barracks' claim put the barracks at the head; read pool/magistracies/ochiba's sheet and correct whichever misdescribes it (impl-drift on 484 T13's claims, noted)
+      research: rendering
+      verify: DONE. hand-in 3bbb9bffe6 promoted onto develop; ticked at develop under the GM's 2026-12-08 ruling (TASK_TICK_BRANCH), owe #215
+- [x] T27 claims: two stable decisions in docs/guidance/maps/buildings.md's Outer court section carry no claim - the stable's door at an end into the passage (a gable-entered stable) and no wall between the grooms' room and the passage, drawn as a dashed open edge (a GUESS, 449 T388); write a claim for each and check it (impl-drift UNCLAIMED on 484 T13's claims, outside the change)
+      research: rendering
+      verify: DONE. hand-in bd25203a8a promoted onto develop; ticked at develop under the GM's 2026-12-08 ruling (TASK_TICK_BRANCH), owe #215
+- [x] T28 one process folder (the GM, 2026-12-08): fold docs/guidance/process/'s 13 files (approach-checklist, container, diff-run, efficiency-tooling, guards/, iteration-loop, measurement, performance-checklist, reviews, spec-kit-and-reviews, switches, work-budget-rubric, worktrees) into docs/process/ beside process-decisions.md and process-idents.md, every reference repointed in the same commit, and docs/guidance/process/ removed
+      research: rendering
+      verify: DONE. hand-in d937dbffba promoted onto develop; ticked at develop under the GM's 2026-12-08 ruling (TASK_TICK_BRANCH), owe #215
+- [x] T29 the per-file audit the GM asked for (2026-12-08: 'have we audited each file and directory to see whether it still needs to exist?'): 484 T01 judged the 87 loose files one by one but the folders only as groups (docs/records 1,402 files, docs/process/audits 140, docs/records/measurements 146 units, docs/generated 48, the 34 guidance docs by peek) - give every file and every measurement or session unit its own keep / merge / delete verdict with its evidence (referenced by code or a reviewed doc, written by a tool, last read or cited), act on it as the GM's 2026-12-08 ruling allows (moves and deletes go ahead, he reviews the result), and record each row in the inventory table
+      research: rendering
+      verify: DONE. hand-in 8cd47fb84c promoted onto develop; ticked at develop under the GM's 2026-12-08 ruling (TASK_TICK_BRANCH), owe #215
+- [x] T30 promote docs/records/measurements/2026-12-08/484-t01-inventory/t29-audit.sh (484 T29's per-file live-citation audit: every docs/ path judged by code, Makefile, open-task and reviewed-doc citations) to an l7r-gate measure subcommand with a make target, so the next docs audit runs it, not a copy (the hand-in's 461 T211 notice)
+      research: rendering
+      verify: DONE. hand-in 67a76ecced promoted onto develop; ticked at develop under the GM's 2026-12-08 ruling (TASK_TICK_BRANCH), owe #215
+- [x] T31 docs/records/run-log.md (kept by r377: bypass-log.md links it) names the deleted Python writer scripts/_runstats.py, tests/tooling/test_runstats.py and scripts/check-file-scale.py - repoint at the Rust writer (core/src/logs.rs) and the file-scale check, or say they are gone
+      research: rendering
+      verify: DONE. hand-in 7e16dda959 promoted onto develop; ticked at develop under the GM's 2026-12-08 ruling (TASK_TICK_BRANCH), owe #215
+- [x] T32 T05 split (a): docs/process/process-decisions.md (160,571 bytes) split by its headings within the bar as T05 split the others (a head file naming docs/process/process-decisions/part-N.md), with its reader rust/gate/crates/checks/src/checks/audit_register/measured.rs (DECISIONS, read whole and by git show at a rev) reading the head and its parts; land/carry/overlap.rs's registry path widened to the parts
+      research: rendering
+      verify: DONE. hand-in 0650ecc5dc promoted onto develop; ticked at develop under the GM's 2026-12-08 ruling (TASK_TICK_BRANCH), owe #215
+- [x] T33 T05 split (b): docs/process/measurement.md (51,923 bytes, 4 SOURCE markers) split within the bar, its readers rust/gate/crates/checks/src/checks/measurement_doc.rs (DOC, section 6) and process_self_assessment/run.rs (MEASUREMENT_DOC) reading the head and its parts; the SOURCE blocks moved whole (source_block_hooks refuses a write that drops one)
+      research: rendering
+      verify: DONE. one oversized docs file split within the 20 KB bar (d9834582c2); promoted onto develop by check-1912
