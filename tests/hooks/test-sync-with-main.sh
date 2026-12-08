@@ -1037,6 +1037,43 @@ OUT=$(cd "$M/.worktrees/b1" && CLONE_MAIN="$M" CLONE_GITHUB="$D/github.git" GITH
 git -C "$M/.worktrees/b1" merge-base --is-ancestor "$dv" HEAD && no_ "a tree not the coordinator's took develop" || yes_
 }
 
+case_43() {  # 477 T184: not yet measured
+echo "43. the prompt hook's sync-in asks every gate query of the binary there is and builds none, and times its steps (477 T184)"
+# red before T184: take_develop's `layout coordinator`, the pool index's fallback and state-sync's layout queries ran with neither
+# L7R_GATE_STALE_OK nor L7R_GATE_NO_BUILD, so a stale gate was rebuilt behind a build slot inside the 60 s UserPromptSubmit hook
+# (2026-12-08 12:43:58Z and 12:44:58Z, 477 T180's report). The tree runs its own copy of the script, so its own gate is this logging
+# wrapper; its pool walk fails under STALE_OK alone, as a stale binary's can, so the Makefile's fallback runs too
+D=$(topology hook-gates)
+local c real glog; c="$D/main/.worktrees/c"; glog="$D/gate-calls"
+real=$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh
+cat > "$c/scripts/gates/l7r-gate.sh" <<EOF
+#!/usr/bin/env bash
+printf '%s %s %s\n' "\${L7R_GATE_STALE_OK:--}" "\${L7R_GATE_NO_BUILD:--}" "\$*" >> "$glog"
+[ "\$*" = "pool index" ] && [ -n "\${L7R_GATE_STALE_OK:-}" ] && [ -z "\${L7R_GATE_NO_BUILD:-}" ] && exit 1
+exec "$real" "\$@"
+EOF
+awk '/^pool-index-if-stale:/{p=1;print;next} p&&/^\t/{print;next} p{exit}' "$HERE/../../Makefile" > "$c/Makefile"
+( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
+OUT=$(cd "$c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in --background-render 2>&1)
+check "the hook's sync-in" 0 $?
+calls=$(grep -c . "$glog" 2>/dev/null)
+[ "${calls:-0}" -ge 3 ] && yes_ || no_ "the hook's sync-in asked the gate fewer than 3 times: $(cat "$glog" 2>/dev/null)"
+grep -v '^1 1 ' "$glog" >/dev/null && no_ "a gate query on the hook's path could build: $(grep -v '^1 1 ' "$glog")" || yes_
+grep -q '^1 1 layout coordinator$' "$glog" && yes_ || no_ "take_develop's layout query was not asked: $(cat "$glog")"
+grep -q '^1 1 pool index$' "$glog" && yes_ || no_ "the pool index was not asked: $(cat "$glog")"
+# each step's seconds, beside the trees: a start line, then its end with its seconds
+local steps="$D/main/.worktrees/.sync-in.steps.log"
+for s in setup fetch mirror take-main take-develop pool-index; do
+  grep -Eq " step=$s [0-9]+\.[0-9]{3}s\$" "$steps" 2>/dev/null && yes_ || no_ "no seconds for step $s: $(cat "$steps" 2>/dev/null)"
+done
+grep -Eq ' hook end exit=0 [0-9]+\.[0-9]{3}s$' "$steps" && yes_ || no_ "no end line: $(cat "$steps" 2>/dev/null)"
+# by hand the queries are as before: a fresh gate is built where it is stale
+: > "$glog"
+OUT=$(cd "$c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in 2>&1)
+check "a sync-in by hand" 0 $?
+grep -q '^- - layout coordinator$' "$glog" && yes_ || no_ "a hand sync-in asked its layout query under the hook's no-build: $(cat "$glog")"
+}
+
 # GUARD_EDIT_OK: feature 375 amendment 4 (FR-022) - THE CASES RUN IN PARALLEL PARTS. This suite is held to the whole scripts
 # tree (feature 172: its push path reaches scripts at run time), so every script change re-runs it, and at 202-230 s it was
 # the long pole of a parallel hooks-test (specs/375-enforced-wave-process/research.md R3). Each case builds its own fixture
@@ -1044,7 +1081,7 @@ git -C "$M/.worktrees/b1" merge-base --is-ancestor "$dv" HEAD && no_ "a tree not
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41 case_42)
+CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41 case_42 case_43)
 declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2 [case_39]=1 [case_40]=4)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite

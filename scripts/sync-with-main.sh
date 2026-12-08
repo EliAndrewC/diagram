@@ -41,8 +41,35 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git check
 # asked in the tree, answers `/diagram` for a tree under `/diagram/.worktrees/` (476 T56: the old shape's clone under `.clones/`
 # gone, and with it the grandparent this once answered). One gate call on every prompt: about 20-50 ms (2026-12-01).
 SYNC_GATE="$(dirname "${BASH_SOURCE[0]}")/gates/l7r-gate.sh"
+# THE PROMPT HOOK'S RUN BUILDS NO GATE (477 T184; GUARD_EDIT_OK: the hook's path builds nothing it waits on, nothing refused is
+# loosened): `--background-render` is the hook's flag (clone_sync_hooks.rs `sync_script`), and its run asks every gate query of the
+# binary there is, stale or not, building none (L7R_GATE_STALE_OK, L7R_GATE_NO_BUILD; with no binary the query fails at once) - as the
+# hook's own queries do (477 T180, `ask_gate_built`). WHY: take_develop's `layout coordinator`, the pool index's fallback and
+# state-sync's layout queries rebuilt a stale gate behind a build slot every builder held, past the hook's 60 s timeout (2026-12-08
+# 12:43:58Z and 12:44:58Z). Set per command, never exported into the script: the detached render runner builds as before. A run by
+# hand (no flag) asks as before, a stale gate rebuilt where it is asked.
+HOOK_RUN=""; RUN_BY=hand; for a in "$@"; do [ "$a" != --background-render ] || { HOOK_RUN=1; RUN_BY=""; }; done
+built_only() { if [ -n "$HOOK_RUN" ]; then L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$@"; else "$@"; fi; }
+built_only_env() { [ -z "$HOOK_RUN" ] || export L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1; }   # the same, in a subshell's environment
+# EACH STEP'S SECONDS ARE WRITTEN AS IT RUNS (477 T184): the hook's timed-out prompts of 2026-12-08 left no record of which step held
+# them, and 477 T180 read them from other logs. `step <name>` ends the step before it (its seconds written) and starts <name> (a
+# `start` line, so a run killed mid-step names the step it was in); the exit writes the end and the whole run's seconds. The log is
+# beside the trees, every tree's sync-in in one file, and moved aside to `.1` past 4 MB. Never fatal: a log not written stops nothing.
+SYNC_T0=${EPOCHREALTIME//[.,]/}; STEP=""; STEP_T0=$SYNC_T0; STEPS_LOG=""
+secs() { printf '%d.%03d' $(($1 / 1000000)) $(($1 / 1000 % 1000)); }
+step_line() {
+  [ -n "$STEPS_LOG" ] || return 0
+  printf '%s %s pid=%s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)" "$ROOT" "$$" "${HOOK_RUN:+hook}${RUN_BY}" "$1" >> "$STEPS_LOG" 2>/dev/null || :
+}
+step() {
+  local now=${EPOCHREALTIME//[.,]/}
+  [ -z "$STEP" ] || step_line "step=$STEP $(secs $((now - STEP_T0)))s"
+  STEP=${1:-}; STEP_T0=$now
+  [ -z "$STEP" ] || step_line "step=$STEP start"
+}
+steps_end() { step; step_line "end exit=$1 $(secs $((${EPOCHREALTIME//[.,]/} - SYNC_T0)))s"; }
 if [ -n "${CLONE_MAIN:-}" ]; then MAIN=$CLONE_MAIN
-else MAIN=$(cd "$ROOT" && "$SYNC_GATE" layout main-checkout </dev/null) && [ -n "$MAIN" ] \
+else MAIN=$(cd "$ROOT" && built_only "$SYNC_GATE" layout main-checkout </dev/null) && [ -n "$MAIN" ] \
   || die "the layout resolver did not answer for $ROOT (scripts/gates/l7r-gate.sh layout main-checkout, above)"; fi
 # THE LOCK AND THE RENDER RUNNER'S FILES LIE BESIDE THE TREES, under `<main>/.worktrees/` (476 T56: moved from the old shape's
 # `<main>/.clones/`, this script their last reader; the host's files moved once as it landed, while no render-sync ran)
@@ -171,7 +198,7 @@ ensure_github_origin() {
   done
   export GIT_ASKPASS="$ROOT/scripts/git-askpass-token.sh" GIT_TERMINAL_PROMPT=0
   if [ -z "${GITHUB_TOKEN:-}" ] && [ -x "$ROOT/scripts/gates/l7r-gate.sh" ]; then
-    GITHUB_TOKEN=$(cd "$ROOT" && scripts/gates/l7r-gate.sh github-token 2>/dev/null </dev/null || true)
+    GITHUB_TOKEN=$(cd "$ROOT" && built_only scripts/gates/l7r-gate.sh github-token 2>/dev/null </dev/null || true)
     export GITHUB_TOKEN
   fi
 }
@@ -235,7 +262,7 @@ then cherry-pick into it any unpushed commits (git -C $ROOT log --oneline HEAD -
 # the registry's coordinator tree: another tree takes main alone, and the guard judges it against main alone.
 take_develop() {
   local dev
-  [ "$(cd "$ROOT" && "$SYNC_GATE" layout coordinator </dev/null 2>/dev/null)" = "$ROOT" ] || return 0
+  [ "$(cd "$ROOT" && built_only "$SYNC_GATE" layout coordinator </dev/null 2>/dev/null)" = "$ROOT" ] || return 0
   dev=$(git rev-parse -q --verify refs/heads/develop) || return 0
   git merge-base --is-ancestor "$dev" HEAD && return 0
   git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" -c merge.tasks.driver="$TASKS_BY_BLOCK" \
@@ -250,8 +277,14 @@ sync_in() { # [--mirror-only] [--background-render]
   # (trial 441) - though the push had already brought the mirror to GitHub's tip. A foreground render by hand is `render-sync`.
   local mirror_only="" a skipped=""
   for a in "$@"; do case "$a" in --mirror-only) mirror_only=1 ;; --background-render) : ;; esac; done
+  STEPS_LOG=$MAIN/.worktrees/.sync-in.steps.log
+  [ "$(stat -c %s "$STEPS_LOG" 2>/dev/null || echo 0)" -le 4194304 ] || mv -f "$STEPS_LOG" "$STEPS_LOG.1" 2>/dev/null || :
+  trap 'steps_end $?' EXIT
+  STEP=setup; step_line "step=setup start"   # from the script's start: the layout query, the token, the git config
+  step fetch
   git fetch -q origin || die "cannot fetch GitHub main from $GITHUB_URL"
   refuse_unrelated_history
+  step mirror
   if [ "$(git -C "$MAIN" rev-parse -q --verify HEAD 2>/dev/null)" = "$(git rev-parse -q --verify origin/main)" ]; then
     render_sync_background  # the mirror already holds GitHub main: no refresh, no lock to wait on; the render runner (never blocking)
     # is still started, so a render an earlier pass FAILED is retried and its failure reported
@@ -265,6 +298,7 @@ sync_in() { # [--mirror-only] [--background-render]
   # hook's notice reads "mirror refresh FAILED: <the NOTE>"; a whole sync-in goes on to merge the clone, the NOTE kept by the hook
   local note="sync-with-main: NOTE - the mirror lock stayed busy for ${SYNC_LOCK_WAIT}s (a push or a render-sync holds it), so the mirror $MAIN was not refreshed this turn (it stands at $(git -C "$MAIN" rev-parse --short HEAD 2>/dev/null), GitHub main at $(git rev-parse --short origin/main 2>/dev/null)); the next message retries"
   if [ -n "$mirror_only" ]; then
+    step pool-index
     clone_index_refresh
     [ -z "$skipped" ] || { echo "$note"; return 75; }
     echo "sync-with-main: mirror refreshed from GitHub main (clone left alone - mid-task)"; return 0
@@ -277,6 +311,7 @@ sync_in() { # [--mirror-only] [--background-render]
   # edited that main changed, and the coordinator's clone holds its plan.md, tasks.md, plan-review.json and review ledger edited while
   # the lane pushes - so where the pull would stop on such a file, take-tip.sh (land-alone's step 7, kept) takes main piece by piece,
   # the uncommitted work kept; a conflict it cannot resolve moves nothing and is named.
+  step take-main
   local take owed pre
   pre=$(git rev-parse HEAD)
   take="$(dirname "${BASH_SOURCE[0]}")/take-tip.sh"
@@ -288,12 +323,17 @@ sync_in() { # [--mirror-only] [--background-render]
       || die "the clone did not take GitHub main (above) - commit or set aside the work named, then sync-in again"
   else
     git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" -c merge.tasks.driver="$TASKS_BY_BLOCK" \
-      pull --no-rebase origin main || ( cd "$ROOT" && eval "$MERGE_ARCHIVE" )
+      pull --no-rebase origin main || ( cd "$ROOT" && built_only_env && eval "$MERGE_ARCHIVE" )
   fi
+  step take-develop
   take_develop
-  ( cd "$ROOT" && eval "$PULL_STUBS" "$pre" ) || :
+  step pull-stubs
+  ( cd "$ROOT" && built_only_env && eval "$PULL_STUBS" "$pre" ) || :
+  step layout-carry
   "$(dirname "${BASH_SOURCE[0]}")/reviews/layout_carry.sh" "$ROOT"   # this clone's artifacts follow the move (FR-008)
+  step pool-index
   clone_index_refresh
+  step page
   clone_page_refresh
   # No render pull-in anymore (GM 2026-07-22): its old rationale was that a clone's stale renders
   # would flow back into main via render-sync's copy - but render-sync no longer copies anything,
@@ -301,7 +341,8 @@ sync_in() { # [--mirror-only] [--background-render]
   # renders. A clone regenerates whatever map it iterates on; the GM browses renders in main.
   # THE SESSION-CLONE SETUP RESTORES THE TOOLING STATE (feature 451 T258): a clone with no state mirror yet - a fresh clone, a lost
   # container's replacement - takes its branch's check answers and event logs back, once, in the background (nothing waits on it).
-  "$(dirname "${BASH_SOURCE[0]}")/state-sync.sh" restore --if-fresh || :
+  step state-restore
+  built_only "$(dirname "${BASH_SOURCE[0]}")/state-sync.sh" restore --if-fresh || :
   date > "$(git -C "$ROOT" rev-parse --absolute-git-dir)/sync-with-main.stamp"
   echo "sync-with-main: clone synced with GitHub main (git)"
 }
@@ -314,7 +355,7 @@ sync_in() { # [--mirror-only] [--background-render]
 # turn writes nothing. Never fatal: a broken index must not stop a sync.
 clone_index_refresh() {
   [ -f "$ROOT/Makefile" ] || return 0
-  ( cd "$ROOT" && make --no-print-directory pool-index-if-stale ) \
+  ( cd "$ROOT" && built_only_env && make --no-print-directory pool-index-if-stale ) \
     || echo "sync-with-main: WARNING - pool index refresh failed in the clone (run: make pool-index)" >&2
 }
 
