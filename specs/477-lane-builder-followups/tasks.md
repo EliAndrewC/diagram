@@ -50,3 +50,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T218 follow-up to 477 T210: a change spanning two features is still held out when its task in the feature waiting on an arbiter fix is ticked and its task in the other is open, though the landing first pass would not refuse it (seen by 477 T209)
       research: rendering
+- [ ] T221 a filing reached staging twice: 477 T220's task line and plan section stood twice at 1cce64d821 (tasks.md lines 43 and 45, plan.md 438-465 and 466-493), so check-1935's spec-lint refused 'task id T220 is taken' and develop stayed at c1f8eeffd7; the session removed the copy by hand - file-staged's content merge laid the same new block twice
+      research: rendering
