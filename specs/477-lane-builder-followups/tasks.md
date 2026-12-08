@@ -32,3 +32,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T169 an unlisted task briefed on SCHED_OK has no place to say what it waits on, so 477 T167's waits= staging start never sees it: 484 T11 (line: after (a)) had no queue entry - the session's make queue-add F=484 T=T11 KIND=fix WAITS=T10 failed (make Error 2, its refusal unread), and it was briefed unlisted at develop; give make builder-brief a WAITS= read by staging_start (rust/guard/shared/src/builder_queue/staging_start.rs waited()), or refuse an unlisted brief whose line says after/builds on without a task id
       research: rendering
+- [ ] T170 check process-idents refuses the tree: rust/gate/crates/lane/src/moot/carried.rs:31's setting PREFIX (7), added by 477 T166 (b90155fb62), cites no process decision and stands in no row of the citation baseline - tag it PROCESS: GUESS or NONE
+      research: rendering
+- [ ] T171 a build half's handoff file is keyed by task id alone, /diagram/.git/l7r-handoffs/T<n>-build.md, so two features' same-numbered tasks overwrite each other's handoff (483 T02's build half found the file already standing); key it by feature as well
+      research: rendering
