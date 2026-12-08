@@ -36,3 +36,5 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T23 docs/guidance/maps/usage.md lines 42 and 125 (and migration-plan.md sections 1, 8) still name the deleted Python hamletgen/ as the hamlet generator; the generator is rust/phases/ since 444 (2026-11-07) - found by 484 T13, whose migration-plan update was its status table alone
       research: rendering
+- [ ] T24 dead relative links to deleted files, seen by 484 T13: docs/guidance/maps/buildings.md:392,456 (compound_kinds/__init__.py), docs/process/TOOL_CALLS_BATCHED/history.md:15 and docs/process/WHO_MAY_WRITE_WHERE/history.md:22 (../../tests/...), pool/magistracies/{hayakawa,ochiba}-magistracy notes (pack_audit/CLAUDE.md) - repoint or drop each, and have the docs check flag a relative link to a missing file
+      research: rendering
