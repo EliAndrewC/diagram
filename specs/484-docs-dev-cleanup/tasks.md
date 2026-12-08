@@ -40,3 +40,5 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T25 the deleted Python gate still named as current, seen by 484 T23: docs/guidance/engine/gate.md:29,53,104,204,208 (tests/gate/ seed tests, overlap/registry.py, waterfields/ring_rules.py) and docs/guidance/maps/migration-plan.md section 2 line 88 (the settlement/ package's above-hamlet wings 'covered by tests'); all deleted 2026-11-07 by 444 - repoint each to rust/phases/ (src/driver/check.rs for the finished map's checks) or mark it history
       research: rendering
+- [ ] T26 research: 0116's drawing page and buildings.md disagree on Ochiba's east column - questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html §119 puts the guard building (cell and barracks) below the granary, while docs/guidance/maps/buildings.md's Outer court prose and its 'granary below a barracks' claim put the barracks at the head; read pool/magistracies/ochiba's sheet and correct whichever misdescribes it (impl-drift on 484 T13's claims, noted)
+      research: rendering
