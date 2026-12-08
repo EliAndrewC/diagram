@@ -69,7 +69,7 @@ fn deferred_refuses_a_research_pass_and_a_page_session_naming_the_switch() {
 }
 
 #[test]
-fn open_missing_and_malformed_are_silent() {
+fn open_missing_and_malformed_are_silent_in_a_scratch_world() {
     for body in [
         Some(r#"{"research": {"state": "open"}}"#),
         None,
@@ -186,4 +186,27 @@ fn in_the_develop_branch_layout_the_switch_is_the_coordinators_tree() {
         &super::decide(&e, &Session::from_input(&e.input)),
         "research is DEFERRED"
     ));
+}
+
+#[test]
+fn a_record_missing_from_a_tree_of_this_project_refuses_research_naming_it() {
+    let dir = tree(None);
+    std::fs::create_dir_all(dir.path().join("rust")).unwrap();
+    std::fs::write(dir.path().join("rust/Cargo.toml"), "").unwrap();
+    let a = run(&dir, "Agent", &agent("the ford's width"));
+    assert!(refused(&a, "the research switch's record is MISSING"));
+    assert!(refused(&a, "switches.json is missing, though every tree"));
+    assert!(refused(
+        &a,
+        "RESEARCH_OK=\"<why, two words or more>\" in the prompt"
+    ));
+    let b = run(&dir, "Bash", &bash("make page-session BRIEF=b"));
+    assert!(refused(&b, "BLOCKED: make page-session"));
+    assert!(refused(&b, "in the command"));
+    assert!(run(
+        &dir,
+        "Agent",
+        &agent("q\nRESEARCH_OK: the GM asked for this pass")
+    )
+    .is_empty());
 }

@@ -5,6 +5,10 @@
 //!
 //! A MISSING OR MALFORMED ENTRY READS `open`, with MALFORMED in its why: `open` is the state in which the research rules bind, as
 //! `clean` is the claims switch's, so a broken file never silently defers research.
+//!
+//! A RECORD MISSING FROM A TREE OF THIS PROJECT (477 T179, after T174) reads `open` too, but is no "never set": `missing` is set and
+//! `why` is [`crate::settings::missing`]'s sentence, for the guard to refuse a research start with (the GM may have deferred it) and
+//! `make switches` to show.
 
 use std::path::Path;
 
@@ -24,6 +28,8 @@ pub struct Research {
     pub why: String,
     pub who: String,
     pub utc: String,
+    /// The record is missing from a tree of this project (477 T179): `why` says which file, where and from which build.
+    pub missing: bool,
 }
 
 impl Research {
@@ -69,12 +75,19 @@ pub fn research_of(data: Option<&Value>) -> Research {
         why: text(raw, "why"),
         who: text(raw, "who"),
         utc: text(raw, "utc"),
+        missing: false,
     }
 }
 
-/// The research axis of the repository at `root`; no file is the default, `open`.
+/// The research axis of the repository at `root`; no file is the default, `open`, said where `root` is a tree of this project.
 #[must_use]
 pub fn research(root: &Path) -> Research {
+    if let Some(gone) = crate::settings::missing(root, FILE) {
+        return Research {
+            missing: true,
+            ..Research::open(gone)
+        };
+    }
     let Ok(body) = std::fs::read_to_string(root.join(FILE)) else {
         return Research::open(String::new());
     };

@@ -321,3 +321,29 @@ fn the_show_reads_the_tiers_from_the_resolver_s_switch_home() {
         assert!(shown.contains("  hand-in-base       staged "), "{tree:?}");
     }
 }
+
+#[test]
+fn a_record_missing_from_a_tree_of_this_project_closes_and_says_it_is_missing() {
+    let dir = repo("missing");
+    // a scratch world: no manifest, so a missing record is the defaults
+    assert!(read(&dir).error.is_empty());
+    commit(&dir, "rust/Cargo.toml", "");
+    commit(
+        &dir,
+        "docs/settings/switches.json",
+        "{\"port\": {\"state\": \"integrated\"}}",
+    );
+    std::fs::remove_file(dir.join("docs/settings/switches.json")).unwrap();
+    let sw = read(&dir);
+    assert!(sw
+        .error
+        .contains("switches.json is missing, though every tree"));
+    assert_eq!(
+        (sw.claims.state.as_str(), sw.port.state.as_str()),
+        ("clean", "integrated")
+    );
+    assert!(sw.port.why.starts_with("switches.json is MISSING"));
+    assert!(sw.research.why.contains("is missing") && sw.research.state == "open");
+    let shown = describe(&sw);
+    assert!(shown.contains("\n  MISSING - ") && !shown.contains("MALFORMED"));
+}

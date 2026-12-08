@@ -77,10 +77,18 @@ fn port_state(text: &str) -> Option<String> {
 
 /// The port switch; a malformed entry closes to the last committed file's state, the state in force. Here, below the cohort and the
 /// reviews, since feature 449 T232: the review owed lookup asks it too (a hamlet review set aside at rust-only is owed once thrown back).
+/// A record MISSING from a tree of this project (477 T179, after T174) is no "never set": it closes as a malformed one does, and says
+/// so on the gate's stderr, whichever command asked.
 #[must_use]
 pub fn port_mode(root: &Path) -> String {
-    let Ok(now) = std::fs::read_to_string(root.join(SWITCHES)) else {
-        return "rust-only".to_owned();
+    let now = if let Some(gone) = l7r_shared::settings::missing(root, SWITCHES) {
+        eprintln!("port switch: {gone} - the last committed state in force");
+        String::new()
+    } else {
+        let Ok(now) = std::fs::read_to_string(root.join(SWITCHES)) else {
+            return "rust-only".to_owned();
+        };
+        now
     };
     port_state(&now)
         .or_else(|| {

@@ -47,3 +47,15 @@ fn read_from_a_tree() {
     .unwrap();
     assert!(research(dir.path()).deferred());
 }
+
+#[test]
+fn a_record_missing_from_a_tree_of_this_project_reads_open_and_says_it_is_missing() {
+    let dir = crate::tempdir::TempDir::new("switches-missing");
+    // a scratch world: no manifest, so a missing record reads as never set
+    assert_eq!(research(dir.path()), super::Research::open(String::new()));
+    std::fs::create_dir_all(dir.path().join("rust")).unwrap();
+    std::fs::write(dir.path().join(crate::settings::PROJECT_MARK), "").unwrap();
+    let r = research(dir.path());
+    assert!(!r.deferred() && r.missing);
+    assert_eq!(r.why, crate::settings::missing(dir.path(), FILE).unwrap());
+}

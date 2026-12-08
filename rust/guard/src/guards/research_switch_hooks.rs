@@ -4,6 +4,8 @@
 //! (`docs/settings/switches.json`, read by `shared::switches`), NO SEARCH PASS AND NO PAGE SESSION STARTS UNASKED. A `research-pass` dispatch (a
 //! `check-wave` unit too, which `workflow_hooks` puts through the Agent hooks) and a `make page-session` invocation are refused, naming
 //! the switch; `RESEARCH_OK="<reason>"` in the prompt or the command lets one through, recorded. While `open` the guard is silent.
+//! The record MISSING from a tree of this project (477 T179) refuses the same starts, naming the file: whether the GM deferred
+//! research cannot be read there, and before T179 it read `open` with no word.
 // GUARD_EDIT_OK: feature 463 T022 - the switch record's tree, where the session names no clone, taken from the layout resolver
 
 use std::path::Path;
@@ -88,16 +90,22 @@ pub(crate) fn judge(event: &Event, session: &Session, root: &Path) -> Vec<Answer
         return Vec::new();
     };
     let switch = research(root);
-    if !switch.deferred() {
+    // a record missing from a tree of this project is no "open": the GM may have deferred research (477 T179)
+    if !switch.deferred() && !switch.missing {
         return Vec::new();
     }
+    let held = if switch.missing {
+        "research-record-missing"
+    } else {
+        "research-deferred"
+    };
     match escaped(event, text) {
         Escape::Escaped(why) => {
             log::fire(
                 "research-switch",
                 "escaped",
                 &why,
-                "research-deferred",
+                held,
                 &event.input,
                 session,
             );
@@ -119,7 +127,7 @@ pub(crate) fn judge(event: &Event, session: &Session, root: &Path) -> Vec<Answer
                 "research-switch",
                 "blocked",
                 what,
-                "research-deferred",
+                held,
                 &event.input,
                 session,
             );
@@ -129,6 +137,19 @@ pub(crate) fn judge(event: &Event, session: &Session, root: &Path) -> Vec<Answer
 }
 
 fn refusal(what: &str, switch: &Research) -> String {
+    let place = if what.starts_with("make") {
+        "command"
+    } else {
+        "prompt"
+    };
+    if switch.missing {
+        return format!(
+            "\n\u{1b}[1mBLOCKED: {what} - the research switch's record is MISSING\u{1b}[0m, so whether the GM deferred research cannot be read.\n\
+{}.\n\n\
+To run this one anyway: RESEARCH_OK=\"<why, two words or more>\" in the {place}.\n",
+            switch.why
+        );
+    }
     let who = if switch.who.is_empty() {
         "?"
     } else {
@@ -139,14 +160,9 @@ fn refusal(what: &str, switch: &Research) -> String {
 Instead: draw the decision as a best guess labeled UNRESEARCHED; make research-backlog lists it for later.\n\
 A physical task's boxes take `deferred: UNRESEARCHED` on their line.\n\
 To reopen, once the GM turns to research: make research-open REASON=\"<the GM's words>\".\n\
-To run this one anyway: RESEARCH_OK=\"<why, two words or more>\" in the {}.\n",
+To run this one anyway: RESEARCH_OK=\"<why, two words or more>\" in the {place}.\n",
         switch.utc,
         switch.why,
-        if what.starts_with("make") {
-            "command"
-        } else {
-            "prompt"
-        }
     )
 }
 

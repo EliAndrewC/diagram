@@ -2,6 +2,7 @@
 # Tests for research-switch-hooks (feature 451 T244): while docs/settings/switches.json's research axis is `deferred`, a research-pass dispatch
 # and a `make page-session` are refused naming the switch; RESEARCH_OK with a reason lets one through, recorded; open is silent.
 # Run: tests/hooks/test-research-switch-hooks.sh   (exit 0 = all green)
+# MISSING FROM A TREE OF THIS PROJECT (one holding rust/Cargo.toml, 477 T179) is refused naming the file; missing from a bare fixture is silent.
 #
 # Every case runs on a FIXTURE tree with its own switch file, never the live one, so the verdicts do not flip when the GM reopens.
 set -uo pipefail
@@ -56,7 +57,7 @@ if grep -rqs '"escaped"' "$GUARD_LOG_ROOT" && grep -rqs 'the GM asked for this p
 else echo "  FAIL    the escape was not recorded"; FAIL=$((FAIL+1)); fi
 
 echo
-echo "5. OPEN, MISSING OR MALFORMED: silent"
+echo "5. OPEN, MISSING FROM A BARE FIXTURE, OR MALFORMED: silent"
 switch open
 check "open: research-pass"             ok "$(agent_ev research-pass q)"
 check "open: page-session"              ok "$(bash_ev 'make page-session BRIEF=b')"
@@ -64,6 +65,16 @@ rm -f "$FIX/docs/settings/switches.json"
 check "missing: research-pass"          ok "$(agent_ev research-pass q)"
 echo 'not json' > "$FIX/docs/settings/switches.json"
 check "malformed: page-session"         ok "$(bash_ev 'make page-session BRIEF=b')"
+
+echo
+echo "6. MISSING FROM A TREE OF THIS PROJECT (477 T179): refused, naming the file; the escape still passes"
+rm -f "$FIX/docs/settings/switches.json"; mkdir -p "$FIX/rust"; : > "$FIX/rust/Cargo.toml"
+check "missing in a project tree: research-pass" blocked "$(agent_ev research-pass q)"
+check "missing in a project tree: page-session"  blocked "$(bash_ev 'make page-session BRIEF=b')"
+if grep -q "the research switch's record is MISSING" "$HOOK_ERR" && grep -q 'switches.json is missing, though every tree' "$HOOK_ERR"; then
+  echo "  ok      names the missing record and its restore"; PASS=$((PASS+1))
+else echo "  FAIL    the refusal does not name the missing record"; FAIL=$((FAIL+1)); fi
+check "missing in a project tree: escaped"       ok "$(agent_ev research-pass $'q\nRESEARCH_OK: the GM asked for this pass')"
 
 echo
 echo "passed $PASS, failed $FAIL"

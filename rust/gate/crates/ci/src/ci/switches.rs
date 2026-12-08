@@ -1,4 +1,4 @@
-//! The iteration switches (feature 132, from `l7r/diagram/switches.py`): `docs/settings/switches.json` holds `claims`, `port` and `research` (451 T244, its one reader `l7r_shared::switches`, a missing or malformed entry reading `open`). Absent is the defaults; malformed closes: remote off, claims `clean`, the port at the last
+//! The iteration switches (feature 132, from `l7r/diagram/switches.py`): `docs/settings/switches.json` holds `claims`, `port` and `research` (451 T244, its one reader `l7r_shared::switches`, a missing or malformed entry reading `open`). Absent is the defaults, but in a tree of this project (477 T179) closes as malformed does, said MISSING; malformed closes: remote off, claims `clean`, the port at the last
 //! committed state. Unknown keys are ignored, on purpose (feature 185): only the named axes are read, so a leftover block from before a lock was retired is simply not looked at.
 
 use std::fmt::Write as _;
@@ -43,7 +43,8 @@ impl Axis {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Switches {
-    /// Non-empty when the file was malformed: the axes are then closed.
+    /// Non-empty when the file was malformed, or missing from a tree of this project (477 T179): the axes are then closed. It opens
+    /// MALFORMED or MISSING.
     pub error: String,
     pub claims: Axis,
     pub port: Axis,
@@ -84,10 +85,11 @@ fn committed_port(root: &Path) -> String {
     .to_owned()
 }
 
-fn closed(error: &str, root: &Path) -> Switches {
-    let why = format!("switches.json is MALFORMED ({error}) - failing closed");
+/// The axes closed: claims `clean`, the port at the last committed state; `label` is MALFORMED or MISSING, `error` its detail.
+fn closed(label: &str, error: &str, root: &Path) -> Switches {
+    let why = format!("switches.json is {label} ({error}) - failing closed");
     Switches {
-        error: error.to_owned(),
+        error: format!("{label} - {error}"),
         claims: Axis {
             state: "clean".to_owned(),
             why: why.clone(),
@@ -142,6 +144,13 @@ fn research_axis(root: &Path) -> Axis {
 
 #[must_use]
 pub fn read(root: &Path) -> Switches {
+    // a record missing from a tree of this project is no "never set" (477 T179, after T174): it closes as a malformed one does, and says so
+    if let Some(gone) = l7r_shared::settings::missing(root, FILE) {
+        return Switches {
+            research: research_axis(root),
+            ..closed("MISSING", &gone, root)
+        };
+    }
     let path = root.join(FILE);
     if !path.is_file() {
         return Switches::defaults();
@@ -149,10 +158,10 @@ pub fn read(root: &Path) -> Switches {
     let data: Value =
         match serde_json::from_str(&std::fs::read_to_string(&path).unwrap_or_default()) {
             Ok(data) => data,
-            Err(why) => return closed(&why.to_string(), root),
+            Err(why) => return closed("MALFORMED", &why.to_string(), root),
         };
     if !data.is_object() {
-        return closed("top level is not an object", root);
+        return closed("MALFORMED", "top level is not an object", root);
     }
     // a bad port entry stands at the state in force
     let claims = axis(&data, "claims", &CLAIMS_STATES, DEFAULT_CLAIMS).unwrap_or_else(|why| Axis {
@@ -279,7 +288,7 @@ pub fn describe(sw: &Switches) -> String {
     if !sw.error.is_empty() {
         let _ = write!(
             head,
-            "\n  MALFORMED - {} - claims closed until a `make claims-*`, `make port-*` or `make research-*` rewrites it",
+            "\n  {} - claims closed until a `make claims-*`, `make port-*` or `make research-*` rewrites it",
             sw.error
         );
     }
