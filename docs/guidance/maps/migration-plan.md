@@ -35,19 +35,20 @@ A Mode B map has three layers, and only ONE of them is changing.
 
 | Layer | What it is | Size | Converting? |
 |---|---|---|---|
-| The **engine** - the `settlement/` package (split from settlement.py by feature 025) | 338 methods that DRAW things: farmhouses, paddy combs, torii, city walls, castles, markets, wards | 16.0k lines across 16 subfiles | **No.** Already spans hamlet to capital. |
+| The **engine** - the Rust stages, [`rust/phases/`](../../../rust/phases/) (the Python `settlement/` package it replaced, 338 drawing methods in 16.0k lines that spanned hamlet to capital, was deleted on 2026-11-07, feature 444) | The stages that place and draw a hamlet, run by the driver through `waterward`; the stages after it (homesteads, tracks, appurtenances) parked in [`rust/parked/`](../../../rust/parked/) | 20.3k lines across 60 files, tests included (`wc -l`, 2026-12-08) | **Ported, hamlet tier only.** The tiers above have no Rust engine yet. |
 | The **validator** - `check_village/` | RETIRED, feature 166. It was the reason this migration was safe while maps were placed by hand; once generation is scripted, a check that fires reports a bug in the placer, and the place to fix that is the placer | - | Deleted: 18,830 lines, 142 rules re-homed |
-| The **composition** - `pool/*/<name>.gen.py` | Which features exist on THIS map, where each one sits, how they relate | ~200-900 lines **per map**, hand-written | **Yes. This is the whole migration.** |
+| The **composition** - a legacy exhibit's `<name>.gen.py` (not in the tree; a scripted hamlet's is its `<name>.spec.json`) | Which features exist on THIS map, where each one sits, how they relate | ~200-900 lines **per map**, hand-written | **Yes. This is the whole migration.** |
 
 The composition layer is what costs hours per map, is where every placement bug lives, and is what
-a generator can do from a nine-line spec. `hamletgen/` (2.7k lines) replaced the per-map
-composition for hamlets: it turns
+a generator can do from a spec of a few lines. The Python `hamletgen/` (2.7k lines) replaced the per-map
+composition for hamlets, and the Rust driver in `rust/phases/` took its place (feature 444; `hamletgen/`
+deleted on 2026-11-07): `make hamlet` turns a spec such as `pool/hamlets/inashiro/inashiro.spec.json`
 
-```python
-HamletSpec("Ikegami", seed=4, households=15)
+```json
+{"name": "Inashiro", "seed": 4, "households": 15, "down_deg": 90, "water_sink": "pond", "settlement_form": "nucleated"}
 ```
 
-into a complete, gate-passing map. Name, size and (when the surrounding geography is already
+into a map, today drawn through the `waterward` stage, the stages after it parked. Name, size and (when the surrounding geography is already
 settled) the direction water runs are the facts only a person knows. Everything else - where the
 lanes go, which side the marsh is on, how many wells and who they serve, where the shrine faces -
 follows from those and is the script's job.
@@ -288,7 +289,7 @@ Ordered by value per unit of effort, not by tier.
    research/questions/0030-the-headmans-house-and-the-rich-farmers-homestead-shoya-gono.html and 520; `specs/269-research-backfill/rulings-2026-09-28.md`). The hand-drawn village maps
    are not changed for it. The rest of what 269 left owed here (the headman's kura or a village gogura, the house's
    size, the cluster's spacing, the dosojin at the entrance) is in the same feature (350). The architectural
-   question this step used to be expected to surface - whether `hamletgen/` generalizes or whether
+   question this step used to be expected to surface - whether the hamlet generator (then the Python `hamletgen/`) generalizes or whether
    tiers share a stage library - is **ANSWERED**, see below.
 6. **Town, then provincial city.**
 7. **Capital** - last, scripted like every other tier (the GM, 2026-10-07: Shiro Daika's hand pass is
@@ -297,13 +298,17 @@ Ordered by value per unit of effort, not by tier.
 
 ### The architecture question, ANSWERED (GM 2026-08-17, feature 119)
 
+**Written for the Python engine, deleted on 2026-11-07 (feature 444):** `hamletgen`, `sitegen`,
+`frame.py`, `net_acres` and the import test named below are in git history. The ruling stands for the
+Rust engine: the hamlet stages are one crate, `rust/phases/`, and no shared tier-agnostic crate exists
+yet - the village generator's first stage that needs a hamlet one moves it into one.
+
 **Tiers share a library.** `hamletgen/` does not generalize into the village generator; both stand
 on a shared package of tier-agnostic machinery, `l7r.diagram.sitegen`.
 
-The engine now lives under `l7r/diagram/`, a PEP 420 namespace portion sharing the `l7r` parent
-package with the toolkit webapp - so `import l7r.app` and `import l7r.diagram.settlement` resolve in
-one interpreter, and the webapp can render a map when we want it to. The repository root is the
-`sys.path` root, beside `pool/`, `tests/` and the gate config.
+The Python engine lived under `l7r/diagram/`, a PEP 420 namespace portion sharing the `l7r` parent
+package with the toolkit webapp; that directory now holds the interactive page, the building types and
+the tools, and the engine is Rust.
 
 **The rule that keeps `sitegen` honest, and it is the rule the village tier will actually meet:**
 

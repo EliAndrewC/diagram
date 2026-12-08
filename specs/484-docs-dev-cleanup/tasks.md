@@ -38,3 +38,5 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T24 dead relative links to deleted files, seen by 484 T13: docs/guidance/maps/buildings.md:392,456 (compound_kinds/__init__.py), docs/process/TOOL_CALLS_BATCHED/history.md:15 and docs/process/WHO_MAY_WRITE_WHERE/history.md:22 (../../tests/...), pool/magistracies/{hayakawa,ochiba}-magistracy notes (pack_audit/CLAUDE.md) - repoint or drop each, and have the docs check flag a relative link to a missing file
       research: rendering
+- [ ] T25 the deleted Python gate still named as current, seen by 484 T23: docs/guidance/engine/gate.md:29,53,104,204,208 (tests/gate/ seed tests, overlap/registry.py, waterfields/ring_rules.py) and docs/guidance/maps/migration-plan.md section 2 line 88 (the settlement/ package's above-hamlet wings 'covered by tests'); all deleted 2026-11-07 by 444 - repoint each to rust/phases/ (src/driver/check.rs for the finished map's checks) or mark it history
+      research: rendering
