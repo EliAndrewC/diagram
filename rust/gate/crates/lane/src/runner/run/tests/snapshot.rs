@@ -64,10 +64,14 @@ impl World {
         for b in ["refs/heads/staging", "refs/heads/develop"] {
             git(&self.clone, &["update-ref", b, &sha]);
         }
-        git(
-            &self.clone,
-            &["update-ref", &format!("refs/l7r/done/461-{task}"), &sha],
-        );
+        // a change of two features (`T01,462:T02`, 464 T129) kept under a ref a task, each under its own feature's
+        for t in task.split(',') {
+            let (f, t) = l7r_shared::lane_log::own("461", t);
+            git(
+                &self.clone,
+                &["update-ref", &format!("refs/l7r/done/{f}-{t}"), &sha],
+            );
+        }
         let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "handed_in": true, "base": "staged", "detail": format!("461 {task}"), "commit": sha});
         let log = self.common.join(l7r_shared::builder_queue::LOG);
         let mut text = std::fs::read_to_string(&log).unwrap_or_default();

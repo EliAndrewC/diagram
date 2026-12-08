@@ -254,6 +254,36 @@ fn a_promoted_and_ticked_change_lands_past_a_fix_pending_on_a_task_outside_the_b
     assert!(on_main(&w, "f/T01.txt") && !on_main(&w, "f/T02.txt"));
 }
 
+/// A CHANGE OF TWO FEATURES IS HELD ONLY BY THE FEATURES IT STILL TICKS (477 T218, seen by 477 T209): its task in 461, where a fix
+/// is pending on a task outside the batch, ticked on develop and its task in 462 open - the first pass drops the ticked 461 task
+/// (461 T254) and ticks only 462's, which no fix holds, so it lands; a 461 change still to tick stays held.
+#[test]
+fn a_change_of_two_features_ticked_in_the_one_a_fix_holds_lands_past_it() {
+    let w = world("lane-snapshot-held-pending-two-features");
+    pending_fix(
+        &w,
+        "462-y",
+        "T01",
+        "0123456789abcdef0123456789abcdef01234567",
+    );
+    w.staged();
+    let ticked = "- [x] T01 one\n- [ ] T02 two\n- [ ] T03 three\n- [ ] T04 four\n- [ ] T05 five\n- [ ] T06 six\n- [ ] T07 seven\n";
+    let one = w.on_develop_all(
+        "T01,462:T02",
+        &[("f/T01.txt", "1\n"), ("specs/461-x/tasks.md", ticked)],
+    );
+    let three = w.on_develop("T03", "f/T03.txt", "3\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let landed = lines_of(&w, "landed");
+    assert_eq!(landed.len(), 1, "{:?}", w.lane());
+    assert_eq!(landed[0]["landed"], json!([one]), "{:?}", w.lane());
+    let out = lines_of(&w, "held-out");
+    assert_eq!(out.len(), 1, "{:?}", w.lane());
+    assert_eq!(out[0]["held"], json!([three]));
+    assert!(on_main(&w, "f/T01.txt") && !on_main(&w, "f/T03.txt"));
+}
+
 /// The batch that carries the task the fix is pending on holds nothing back: the fix lands with it (451 T182).
 #[test]
 fn a_fix_pending_on_a_task_of_the_batch_holds_nothing_before_the_gate() {

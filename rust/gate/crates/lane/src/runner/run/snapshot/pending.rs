@@ -11,6 +11,10 @@
 //! A CHANGE WHOSE TASKS ARE ALL TICKED IN THE CANDIDATE IS NOT HELD (477 T210, the tier review of lane-331's f404): promoted and
 //! ticked on develop (477 T198), it ticks nothing at its landing - `land`'s `ticked::drop_ticked` drops its tasks before the first
 //! pass (461 T254) - so the first pass would land it, and the hold, which must agree with that pass, lets it through too.
+//!
+//! Nor is one held by a feature whose tasks of it are all ticked (477 T218, seen by 477 T209): a change of two features, its task in
+//! the feature a fix holds ticked and its task in the other open, ticks only the other at its landing - the first pass drops the
+//! ticked feature's group and asks its fix hold nothing - so only the features of its still-open tasks are asked.
 
 use std::path::Path;
 
@@ -34,11 +38,12 @@ pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
         .collect();
     let mut out = Vec::new();
     for (i, h) in todo.iter().enumerate() {
-        if ticked(&h.owned(), &dir) {
-            continue;
-        }
-        let mut dirs: Vec<std::path::PathBuf> =
-            h.owned().iter().filter_map(|(f, _)| dir(f)).collect();
+        let mut dirs: Vec<std::path::PathBuf> = h
+            .owned()
+            .iter()
+            .filter(|o| !ticked(o, &dir))
+            .filter_map(|(f, _)| dir(f))
+            .collect();
         dirs.dedup();
         let waits: Vec<Value> = dirs
             .iter()
@@ -61,16 +66,14 @@ pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
     out
 }
 
-/// Whether every task of `owned` is ticked in the candidate, as `land`'s `ticked::drop_ticked` reads a box (tasks.md or
-/// tasks-done.md, `l7r_shared::speckit::tasks::archived`): such a change ticks nothing at its landing, so nothing pending holds it.
-fn ticked(owned: &[(String, String)], dir: &dyn Fn(&str) -> Option<std::path::PathBuf>) -> bool {
-    owned.iter().all(|(f, t)| {
-        dir(f).is_some_and(|d| {
-            let text = ["tasks.md", "tasks-done.md"]
-                .map(|n| std::fs::read_to_string(d.join(n)).unwrap_or_default())
-                .join("\n");
-            l7r_shared::speckit::tasks::archived(&text, t)
-        })
+/// Whether the task `(f, t)` is ticked in the candidate, as `land`'s `ticked::drop_ticked` reads a box (tasks.md or tasks-done.md,
+/// `l7r_shared::speckit::tasks::archived`): the first pass drops it from the landing's tick, so its feature is asked nothing.
+fn ticked((f, t): &(String, String), dir: &dyn Fn(&str) -> Option<std::path::PathBuf>) -> bool {
+    dir(f).is_some_and(|d| {
+        let text = ["tasks.md", "tasks-done.md"]
+            .map(|n| std::fs::read_to_string(d.join(n)).unwrap_or_default())
+            .join("\n");
+        l7r_shared::speckit::tasks::archived(&text, t)
     })
 }
 
