@@ -13,7 +13,6 @@ mod file_scale;
 mod gm_attributions;
 mod guard_deps;
 mod house_style_delta;
-mod md_size;
 mod measurement_doc;
 mod partial_citations;
 mod pipe_race;
@@ -106,7 +105,6 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("file-scale") => (file_scale::USAGE_LOG_TOOL, file_scale::cli(rest)),
         Some("stale-dirs") => (stale_dirs::USAGE_LOG_TOOL, stale_dirs::cli(rest)),
         Some("question-size") => (question_size::USAGE_LOG_TOOL, question_size::cli(rest, root)),
-        Some("md-size") => (md_size::USAGE_LOG_TOOL, md_size::cli(rest, root)),
         Some("rust-tooling") => (rust_tooling::USAGE_LOG_TOOL, rust_tooling::cli(rest, root)),
         Some("audit-register") => (audit_register::USAGE_LOG_TOOL, audit_register::cli(rest, root)),
         Some("guard-deps") => (guard_deps::USAGE_LOG_TOOL, guard_deps::cli(rest, root)),
@@ -136,7 +134,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             let code = needs(rest.first().map_or("", String::as_str), root);
             return crate::Reply { stdout: String::new(), stderr: String::new(), code };
         }
-        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | audit-register | research-pointers | house-style-delta | gm-attributions | process-coverage | process-idents | process-self-assessment | measurement-doc | pipe-race [args]\n".to_owned(), code: 2 },
+        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | rust-tooling | guard-deps | audit-register | research-pointers | house-style-delta | gm-attributions | process-coverage | process-idents | process-self-assessment | measurement-doc | pipe-race [args]\n".to_owned(), code: 2 },
     };
     crate::stamp::record_for(
         root,

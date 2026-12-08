@@ -408,7 +408,7 @@ fn a_ledger_row_covered_by_no_ident_is_refused() {
 #[test]
 fn a_due_date_and_a_retired_ident_s_citer_are_owed() {
     let root = repo("pi-owed");
-    ident(&root, "SOME_RULE", &with("triggers", "[{\"kind\": \"date\", \"due\": \"2026-12-07\"}, {\"kind\": \"date\", \"due\": \"2099-01-01\"}]"));
+    ident(&root, "SOME_RULE", &with("triggers", "[{\"kind\": \"date\", \"due\": \"2026-12-07\"}, {\"kind\": \"date\", \"due\": \"2026-12-08\"}]"));
     ident(
         &root,
         "OLD_RULE",
