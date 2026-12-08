@@ -74,3 +74,6 @@
 - [x] T33 T05 split (b): docs/process/measurement.md (51,923 bytes, 4 SOURCE markers) split within the bar, its readers rust/gate/crates/checks/src/checks/measurement_doc.rs (DOC, section 6) and process_self_assessment/run.rs (MEASUREMENT_DOC) reading the head and its parts; the SOURCE blocks moved whole (source_block_hooks refuses a write that drops one)
       research: rendering
       verify: DONE. one oversized docs file split within the 20 KB bar (d9834582c2); promoted onto develop by check-1912
+- [x] T34 T05 split (c): docs/process/reviewer-notes.md (241,339 bytes, 94 SOURCE markers) and docs/process/coverage-sources.md (35,155, 2) split within the bar, the readers of reviewer-notes' anchors (checks/process_coverage.rs NOTES, reviews/coverage.rs NOTES) and rust/guard/shared/src/coordinator.rs's list of both carried to the parts (a HELD file: make guard-edit); SOURCE blocks moved whole
+      research: rendering
+      verify: DONE. T05 split (c) handed in 24270adcd9, promoted onto develop by check-1916; ticked at develop (TASK_TICK_BRANCH)
