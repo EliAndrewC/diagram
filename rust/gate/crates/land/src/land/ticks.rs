@@ -12,6 +12,8 @@ impl Land {
     /// feature in the subject a landing's commit has always had, and the one push carries them all; a tick refused, or a commit that
     /// fails, puts every group's ticks back - the commits already made by a revert each, never rewritten.
     pub(super) fn tick_and_push(&self, groups: &[Group], note: &str) -> Result<i32, String> {
+        // a task let through on the lane batch's snapshot's box alone has none here to tick (477 T187, `snapshot_box`)
+        let groups = &self.on_tree(groups)[..];
         let (named, plain) = (groups::named(groups), groups::plain(groups));
         // A WRITER THAT ARRIVED DURING THE GATE (451 T242): met here, before anything is ticked - the push would refuse its dirty
         // clone, and a tick's put-back would take its edits of the feature's files with the tick's
