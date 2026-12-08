@@ -16,7 +16,15 @@ use super::{git_text, py_lines, Outcome};
 pub(super) const USAGE_LOG_TOOL: &str = "check-research-pointers";
 const RECORD: &str = "research";
 const MAPPING: &str = "moved-303.json";
-const CURRENT_DIRS: [&str; 5] = ["questions", "sources", "assets", "site", "archive"];
+// `to-download` is the download list's parts folder (477 T202), never a retired page directory
+const CURRENT_DIRS: [&str; 6] = [
+    "questions",
+    "sources",
+    "assets",
+    "site",
+    "archive",
+    "to-download",
+];
 const VERBATIM: [&str; 2] = ["tests/hooks/fixtures/", "research/source-attempts.jsonl"];
 const REFUSAL_DATA: [&str; 8] = [
     "tests/tooling/test_attempts.py",

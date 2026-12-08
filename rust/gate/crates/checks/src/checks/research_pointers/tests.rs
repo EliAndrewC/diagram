@@ -188,3 +188,20 @@ fn only_a_path_from_the_repository_root_is_a_pointer() {
         Vec::<&str>::new()
     );
 }
+
+/// The download list's parts folder (477 T202) is a current directory of the record, never a retired page directory.
+#[test]
+fn the_download_lists_parts_folder_is_a_current_directory() {
+    let dir = repo("todownload");
+    record(&dir);
+    put(
+        &dir,
+        "docs/a.md",
+        "see `research/to-download/` and research/to-download/part-001.md\n",
+    );
+    commit(&dir);
+    assert_eq!(run(&dir).stderr, "");
+    put(&dir, "docs/b.md", "see `research/water/`\n");
+    commit(&dir);
+    assert!(run(&dir).stderr.contains("docs/b.md:1:"));
+}

@@ -10,7 +10,7 @@ use fancy_regex::Regex;
 use serde_json::json;
 
 use super::parse::{entries, parse, render, strip, Block, Entry, Marks, HEAD};
-use super::{compiled, read, Ctx, CANON};
+use super::{compiled, parts, read, Ctx};
 use crate::checks::py_repr;
 use crate::logs::one_line;
 use crate::measure::text_err;
@@ -295,17 +295,17 @@ fn iso_utc() -> String {
 /// The highest number any list or the ledger holds: the mirror's list, this tree's, and every tree's under the mirror's `.worktrees/`
 /// (feature 463 T046; the old layout's trees no longer read since its step 11, 476 T31).
 fn highest_held(root: &Path, mirror: &Path, ledger: &Path) -> Result<u64, String> {
-    let mut paths = vec![mirror.join(CANON), root.join(CANON)];
-    paths.extend(
+    let mut trees = vec![mirror.to_owned(), root.to_owned()];
+    trees.extend(
         std::fs::read_dir(mirror.join(l7r_shared::layout::WORKTREES))
             .into_iter()
             .flatten()
             .flatten()
-            .map(|e| e.path().join(CANON)),
+            .map(|e| e.path()),
     );
     let mut held: Vec<u64> = Vec::new();
-    for path in paths.iter().filter(|p| p.is_file()) {
-        held.extend(numbers_in(&read(path)?));
+    for tree in trees.iter().filter(|t| parts::exists(t)) {
+        held.extend(numbers_in(&parts::read(tree)?));
     }
     if ledger.is_file() {
         let text = read(ledger)?;
@@ -350,7 +350,6 @@ pub(super) fn add(ctx: &Ctx, draft: &str) -> Result<Vec<String>, String> {
         .open(&ledger_path)
         .map_err(text_err)?;
     ledger.write_all(rows.as_bytes()).map_err(text_err)?;
-    let path = ctx.root.join(CANON);
-    std::fs::write(&path, append(&read(&path)?, &new)).map_err(text_err)?;
+    parts::write(&ctx.root, &append(&parts::read(&ctx.root)?, &new))?;
     Ok(new.into_iter().map(|e| e.id).collect())
 }

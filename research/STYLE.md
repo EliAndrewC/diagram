@@ -145,7 +145,7 @@ highlights into questions ... I think that we need to come up with a different n
 - **A claim about what a page we could not read says.** "A yard at Kodaira is given as 70 tsubo, from a page we could not
   read" asserts a page's content that no one here has seen - it may be a figure an early pass took from a search summary,
   or invented. Such a claim does not stand: the page is read and quoted (a page only a person can open goes on the download
-  list, `research/to-download.md`, with `make download-add`), or the claim is removed, its history kept in a comment. An absence
+  list, `research/to-download/`, with `make download-add`), or the claim is removed, its history kept in a comment. An absence
   note supports only a stated silence ("no page we read gives it") or a GUESS of our own. (GM, 2026-09-30: *"we explicitly call out pages that we assert exist and that we further assert contain data, like specific answers, but which we are saying do not load ... why it is that we believe this information is on this page or these pages in the first place if we cannot load the page ... As of now, it looks very suspicious."*)
 - **Pointer paragraphs between merged sections** ("The size ... is at X; this question asks which ...") - after a
   merge there is nothing to point at. (inferred)

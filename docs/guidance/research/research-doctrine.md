@@ -78,7 +78,7 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   end** (GM 2026-09-14: *"each source has a link to what you think the URL is and a link to the
   Google search as a backup where the Google search should uniquely identify the resource ... saved
   in markdown in this format since that is much easier for me to find things"*):
-  the canonical list `research/to-download.md` through `make download-add` (feature 313; the GM's
+  the canonical list `research/to-download/` through `make download-add` (feature 313; the GM's
   `academic-sources/TO-DOWNLOAD.md` is their marked copy, synced from it), one markdown entry per work with the guessed
   direct link AND the uniquely identifying Google-search link, what rests on it and what blocked it,
   never handed over only in a chat message; the full shape is in the research directory's

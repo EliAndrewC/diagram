@@ -57,7 +57,7 @@ auto-loads when a session edits the record; the archive and the download list ar
   reader can open, in English translation marked as one. A source that cannot be read is not cited;
   the claim may stand with an absence note saying what was searched. The GM's own campaign notes are
   canon, not evidence, and need no citation. A source only the GM can fetch is appended to the canonical
-  download list `research/to-download.md` with `make download-add FILE=<draft>` (feature 313); the GM's
+  download list `research/to-download/` with `make download-add FILE=<draft>` (feature 313); the GM's
   `academic-sources/TO-DOWNLOAD.md` is their marked copy, written only by `make downloads-sync`.
 - The record is HTML under `research/`, each heading the question a reader would ask from the map,
   each entry written for a casual reader: glossary tooltips for terms, session notes in HTML

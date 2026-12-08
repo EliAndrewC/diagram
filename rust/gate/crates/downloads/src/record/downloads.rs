@@ -23,8 +23,10 @@ mod add;
 mod check;
 mod ingest;
 pub mod parse;
+pub mod parts;
 
-pub const CANON: &str = "research/to-download.md";
+/// The canonical list: a folder of parts since 477 T202 ([`parts`]).
+pub const CANON: &str = "research/to-download";
 const STATE: &str = "research/to-download.state.json";
 const HIGH_RISK: &str = "specs/312-uncited-source-catalog/high-risk-sources.md";
 const USAGE: &str = "usage: l7r-gate record downloads import [--gm F] [--high-risk F] | ingest [--keep IDS] [--drop IDS] [--mark ID=STATE ...] | sync | add <draft.md> | check [--base REF] | selftest | tag\n";
@@ -127,9 +129,8 @@ fn out(text: String) -> Reply {
 }
 
 fn run_tag(ctx: &Ctx) -> Result<Reply, String> {
-    let path = ctx.root.join(CANON);
-    let tagged = add::tag_all(&read(&path)?, &ctx.root.join("research"));
-    std::fs::write(&path, &tagged).map_err(text_err)?;
+    let tagged = add::tag_all(&parts::read(&ctx.root)?, &ctx.root.join("research"));
+    parts::write(&ctx.root, &tagged)?;
     let blocks = parse::parse(&tagged);
     let heads: Vec<&str> = parse::entries(&blocks)
         .map(|e| e.heading.as_str())
@@ -147,12 +148,11 @@ fn run_tag(ctx: &Ctx) -> Result<Reply, String> {
 
 fn run_import(ctx: &Ctx, gm: &Path, high_risk: &str) -> Result<Reply, String> {
     let gm_text = read(gm)?;
-    let canon = ctx.root.join(CANON);
-    if canon.exists() {
+    if parts::exists(&ctx.root) {
         return Err(format!("{CANON} exists - the import runs once"));
     }
     let imported = add::import_list(&gm_text, &read(&ctx.root.join(high_risk))?);
-    std::fs::write(&canon, &imported).map_err(text_err)?;
+    parts::write(&ctx.root, &imported)?;
     save_state(
         &ctx.root,
         &json!({"imported": {"sha256": sha(&gm_text), "date": today()}}),

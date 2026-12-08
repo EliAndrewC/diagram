@@ -24,7 +24,7 @@ answer on the issue; the ASKER closes it once it has verified the answer. Never 
 **An answer returns** three things:
 1. each question's fragment FILE, `research/questions/NNNN-<heading id>.html` (never a built page);
 2. the verdict for each figure: ATTESTED, ATTESTED ONLY FOR <the narrower case>, NOT ATTESTED or SILENT;
-3. what is still open: a source on `research/to-download.md`, a pass not yet run, a figure no source gives.
+3. what is still open: a source on `research/to-download/`, a pass not yet run, a figure no source gives.
 
 **History is recorded as found.** Where it contradicts the canon, the answer says so and the contradiction goes to the GM
 (through `escalation-check`), who decides. Nothing here edits the canon.
