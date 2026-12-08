@@ -10,7 +10,7 @@ use l7r_shared::pyjson::{dumps, sorted};
 use serde_json::{json, Map, Value};
 
 use super::super::index::{field, findings_of, Cur, Index, Store};
-use super::super::units::doc_units;
+use super::super::units::{doc_units, procedure_at};
 use super::BLOBS;
 use crate::record::repo::{fail, git, Fail};
 use crate::record::units::digest;
@@ -220,8 +220,10 @@ pub fn section_words(
     if found.len() == digests.len() {
         return found;
     }
-    for sha in git(root, &["log", "--format=%H", "-60", "--", path]).split_whitespace() {
-        let text = git(root, &["show", &format!("{sha}:{path}")]);
+    // a split document's parts too, read whole at each commit (484 T36): an edit of a part alone leaves its head untouched
+    let parts = path.strip_suffix(".md").unwrap_or(path);
+    for sha in git(root, &["log", "--format=%H", "-60", "--", path, parts]).split_whitespace() {
+        let text = procedure_at(root, sha, path);
         let units = doc_units(&text, path, None);
         for unit in units.iter().filter(|u| u.qualname == title) {
             for b in &unit.blocks {

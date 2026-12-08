@@ -7,8 +7,8 @@
 
 use std::path::Path;
 
-use super::units::{all_rust_units, doc_units, Pair, PROCEDURES};
-use crate::record::repo::{read_text, Fail};
+use super::units::{all_rust_units, doc_units, procedure_text, Pair, PROCEDURES};
+use crate::record::repo::Fail;
 
 /// Every unit in scope at `skill` with its module's errors (`all_units`), its paths relative to `skill`; `reads` puts in each Rust unit's core
 /// the crate constants it reads ([`all_rust_units`]).
@@ -19,11 +19,10 @@ use crate::record::repo::{read_text, Fail};
 pub fn all_units(skill: &Path, reads: bool) -> Result<Vec<Pair>, Fail> {
     let mut out = all_rust_units(skill, "", reads)?;
     for (doc, tops) in PROCEDURES {
-        let p = skill.join(doc);
-        if !p.is_file() {
+        // read whole from its head and parts (484 T36)
+        let Some(text) = procedure_text(skill, doc)? else {
             continue;
-        }
-        let text = read_text(&p)?;
+        };
         out.extend(
             doc_units(&text, doc, tops)
                 .into_iter()

@@ -316,3 +316,33 @@ fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() 
     put(&root, "specs/003-c/request.md", "his words");
     assert_eq!(run(&root, &[]).code, 0);
 }
+
+/// 484 T36: a split procedure document's parts are read with its head, each line at its own file and line.
+#[test]
+fn a_split_procedure_document_s_parts_are_read() {
+    let root = tree("gma-split");
+    put(&root, PAGE, "");
+    put(&root, RUST, "");
+    put(
+        &root,
+        "docs/guidance/maps/buildings.md",
+        "# Sheets\n\n## Parts\n",
+    );
+    let part = "docs/guidance/maps/buildings/part-1.md";
+    put(
+        &root,
+        part,
+        "# Sheets - part 1 of 1\n\nNorth at top (GM 2026-07).\n",
+    );
+    put(
+        &root,
+        "docs/guidance/maps/buildings/notes.txt",
+        "GM 2026-07\n",
+    );
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 1);
+    assert!(out.stderr.contains(&format!(
+        "{part}:3: a prose line names a ruling of the GM's (\"GM 2026-07\")"
+    )));
+    assert_eq!(out.stderr.lines().count(), 1, "{}", out.stderr);
+}

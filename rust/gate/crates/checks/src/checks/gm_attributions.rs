@@ -188,7 +188,15 @@ fn claim_findings(root: &Path, out: &mut Vec<Found>) {
             }
         }
     }
-    for file in PROCEDURES {
+    // each document's head, then the parts a split left beside it, each line at its own file (484 T36)
+    let mut files = Vec::new();
+    for doc in PROCEDURES {
+        files.push(doc.to_owned());
+        let part = |n| l7r_gate_core::split_doc::part_path(doc, n);
+        files.extend((1..).map(part).take_while(|p| root.join(p).is_file()));
+    }
+    for file in &files {
+        let file = file.as_str();
         let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
         for (at, line) in text.lines().enumerate() {
             let kind = if CANON.is_match(line).unwrap_or(false) {

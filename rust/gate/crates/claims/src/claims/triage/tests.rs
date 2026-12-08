@@ -868,3 +868,24 @@ fn a_pruned_block_s_words_are_found_in_the_kept_words_history() {
         b
     );
 }
+
+/// 484 T36: a split procedure document's removed words are found in the history of its parts - an edit that touched a part alone is
+/// read at that commit with the document whole.
+#[test]
+fn a_split_document_s_removed_words_are_found_in_its_parts_history() {
+    use crate::record::units::digest;
+    let root = fixture("claims-section-words-split");
+    crate::claims::tests::split_buildings(&root);
+    commit(&root, "split");
+    let part = root.join("docs/guidance/maps/buildings/part-1.md");
+    let text = std::fs::read_to_string(&part).unwrap();
+    put(
+        &root,
+        "docs/guidance/maps/buildings/part-1.md",
+        &text.replace("Walls stand.", "Walls stand tall."),
+    );
+    commit(&root, "the part alone");
+    let want: HashSet<String> = [digest(&["Walls stand tall."])].into();
+    let got = super::section_words(&root, "docs/guidance/maps/buildings.md", "Walls", &want);
+    assert_eq!(got.values().collect::<Vec<_>>(), ["Walls stand tall."]);
+}

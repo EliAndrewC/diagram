@@ -45,3 +45,5 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T42 since 484 T32's split of docs/process/process-decisions.md, coverage rows RN-110 to RN-116 (docs/process/coverage.jsonl) still name docs/process/process-decisions.md while their text sits in its parts - the reviews and checks readers cannot find it; repoint each row at the part holding its text (seen by 484 T34)
       research: rendering
+- [ ] T44 since 484 T36 the claims bundle reads a split procedure document whole (docs/guidance/maps/buildings.md, building-programs.md and their <stem>/part-N.md), but rust/gate/crates/claims/src/claims/bundle.rs's changed_lines keys the diff by file, so a line changed in a part is not marked in its section as shown (marked.get(&unit.path) finds the head's lines alone); map a part's hunks onto the whole document's lines
+      research: rendering

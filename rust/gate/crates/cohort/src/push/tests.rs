@@ -78,6 +78,11 @@ fn each_gate_judges_every_path_its_own_constants_name() {
             && covered("claims", "rust/mode_a/src/lib.rs")
             && covered("claims", "docs/guidance/maps/building-programs.md")
     );
+    // a split procedure document's parts (484 T36), which the claims tools read whole under its path
+    assert!(
+        covered("claims", "docs/guidance/maps/buildings/part-2.md")
+            && covered("claims", "docs/guidance/maps/building-programs/part-1.md")
+    );
     // what the entry-drift report reads (`l7r_gate_owed::record::entry`, feature 449 T149): the questions and the registry's modal files
     for p in [
         crate::record::units::QUESTIONS.rsplit_once('/').unwrap().0,

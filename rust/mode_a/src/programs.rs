@@ -19,6 +19,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_core::split_doc;
 use l7r_gate_core::Reply;
 use l7r_gate_research::record::site_links::relpath;
 use l7r_gate_research::Error;
@@ -29,6 +30,8 @@ use crate::types::{classification, load_types, Band, BuildingType, Kinds};
 
 /// The programs page, from the tree's root (the Python's `PROGRAMS`).
 pub const PROGRAMS: &str = "docs/guidance/maps/building-programs.md";
+/// The task each part's note names (484 T36: the page split within the 20,000-byte bar).
+const TAG: &str = "484 T36";
 
 /// One band as the table writes it: `presence`, or its w-by-h and its area, `:g` each.
 #[must_use]
@@ -280,7 +283,15 @@ pub fn main(args: &[String], tree: &Path) -> Reply {
 }
 
 fn run(check: bool, path: &str, tree: &Path) -> Result<Reply, Error> {
-    let text = l7r_gate_core::record::read_text(Path::new(path)).map_err(|e| os_error(&e, path))?;
+    // read whole from its head and the parts a split left beside it, and written back split within the bar (484 T36)
+    let head = l7r_gate_core::record::read_text(Path::new(path)).map_err(|e| os_error(&e, path))?;
+    let text = split_doc::whole(head, path, |p| {
+        match l7r_gate_core::record::read_text(Path::new(p)) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            read => read.map(Some),
+        }
+    })
+    .map_err(|e| os_error(&e, path))?;
     let (new, missing) = apply(&text, &load_types(tree)?, &mut Kinds::new(tree))?;
     let shown = relpath(path, "");
     if !missing.is_empty() {
@@ -290,7 +301,15 @@ fn run(check: bool, path: &str, tree: &Path) -> Result<Reply, Error> {
         );
         return Ok(reply(String::new(), why, 1));
     }
-    if new == text {
+    let files = split_doc::split(&new, path, TAG);
+    // current where its words are, and, written, where its files are laid as the split lays them: a write splits a page past the bar
+    let laid = || {
+        files
+            .iter()
+            .all(|(f, t)| std::fs::read_to_string(f).is_ok_and(|x| x == *t))
+            && !Path::new(&split_doc::part_path(path, files.len())).exists()
+    };
+    if new == text && (check || laid()) {
         return Ok(reply(
             format!("building-programs: {shown} is current\n"),
             String::new(),
@@ -301,7 +320,17 @@ fn run(check: bool, path: &str, tree: &Path) -> Result<Reply, Error> {
         let why = format!("building-programs: {shown} is STALE - run `make building-programs`\n");
         return Ok(reply(String::new(), why, 1));
     }
-    std::fs::write(path, new).map_err(|e| os_error(&e, path))?;
+    for (file, text) in &files {
+        if let Some(dir) = Path::new(file).parent().filter(|_| file != path) {
+            std::fs::create_dir_all(dir).map_err(|e| os_error(&e, file))?;
+        }
+        std::fs::write(file, text).map_err(|e| os_error(&e, file))?;
+    }
+    // a part the page no longer needs goes, so the page is not read on past its end
+    let mut n = files.len();
+    while std::fs::remove_file(split_doc::part_path(path, n)).is_ok() {
+        n += 1;
+    }
     Ok(reply(
         format!("building-programs: wrote {shown}\n"),
         String::new(),

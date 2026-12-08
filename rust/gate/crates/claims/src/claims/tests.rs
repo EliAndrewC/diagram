@@ -154,7 +154,7 @@ fn the_command_line_is_read_as_argparse_reads_it() {
     assert_eq!((got.code, got.stdout.as_str()), (0, "0\n"));
     let got = super::tunables_cli(&["--bogus".to_owned()]);
     assert_eq!(got.code, 2);
-    assert_eq!(super::read_paths().len(), 11);
+    assert_eq!(super::read_paths().len(), 13);
 }
 
 #[test]
@@ -352,4 +352,22 @@ fn rust_items_reads_a_constant_and_an_impl_s_and_skips_a_mod_s() {
     assert!(names.contains(&("GAP", "constant")), "{names:?}");
     assert!(names.contains(&("Thing.m", "method")), "{names:?}");
     assert!(!names.iter().any(|(n, _)| *n == "t"), "{names:?}");
+}
+
+/// The fixture's procedure document split as 484 T36 splits one: a head keeping its path, its section in `buildings/part-1.md`, whose
+/// relative links gained the `../` its folder needs. Read whole it is [`BUILDINGS`] byte for byte.
+pub fn split_buildings(root: &Path) {
+    put(
+        root,
+        "docs/guidance/maps/buildings.md",
+        "# Buildings\n\n## Parts\n\nThis file is split into 1 part (484 T36):\n\n- [part-1.md](buildings/part-1.md): Walls; Deep\n",
+    );
+    put(
+        root,
+        "docs/guidance/maps/buildings/part-1.md",
+        &format!(
+            "# Buildings - part 1 of 1\n\nPart 1 of [buildings.md](../buildings.md), which lists every part.\n\n{}",
+            BUILDINGS.trim_start_matches("# Buildings\n\n")
+        ),
+    );
 }

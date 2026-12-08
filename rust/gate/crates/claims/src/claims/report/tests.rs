@@ -355,3 +355,29 @@ fn a_finding_its_relabel_answered_is_counted_apart_and_not_listed() {
         "claims: 2 in scope; MISLABELED 1, ANSWERED 1; owed 0\n  ANSWERED       a.rs::a#a - the label should be GUESS\n  MISLABELED     a.rs::b#b - the label should be GUESS"
     );
 }
+
+/// 484 T36: a form problem of a split procedure document's section refuses when only its part changed (the problem names the
+/// document's own path, the change its part's), and the base tree holds the parts the document is read whole from.
+#[test]
+fn a_split_procedure_document_s_part_carries_its_form_problems_and_its_base() {
+    let root = fixture("claims-report-split");
+    crate::claims::tests::split_buildings(&root);
+    crate::claims::tests::commit_as_origin(&root, "split");
+    let into = crate::checks::scratch("claims-report-split-base");
+    base_tree("git", &root, "HEAD", &into).unwrap();
+    assert!(into
+        .join("docs/guidance/maps/buildings/part-1.md")
+        .is_file());
+    let part = "docs/guidance/maps/buildings/part-1.md";
+    let text = std::fs::read_to_string(root.join(part)).unwrap();
+    put(
+        &root,
+        part,
+        &text.replace("No claim here.", "No claim here yet."),
+    );
+    commit(&root, "the part alone");
+    let pairs = crate::claims::scope::all_units(&root, false).unwrap();
+    let got = delta_form_problems(&root, &pairs);
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(got[0].starts_with("docs/guidance/maps/buildings.md:14 Deep: no claim"));
+}

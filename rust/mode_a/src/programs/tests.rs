@@ -228,3 +228,90 @@ fn the_command_writes_checks_and_refuses_as_the_python_did() {
         (2, true)
     );
 }
+
+/// 484 T36: a page split into a head and parts is rendered whole - its blocks found in the parts - and checked whole.
+#[test]
+fn a_split_page_is_rendered_and_checked_whole() {
+    let dir = kinds_tree("mode-a-split");
+    let tree = dir.path();
+    std::fs::create_dir_all(tree.join("l7r/diagram/buildings")).unwrap();
+    std::fs::create_dir_all(tree.join("docs/guidance/maps/building-programs")).unwrap();
+    std::fs::write(tree.join(DECLARATION), declaration().to_string()).unwrap();
+    let page = tree.join(PROGRAMS);
+    let shown = super::relpath(&page.to_string_lossy(), "");
+    std::fs::write(&page, "# Programs\n\n## Parts\n\n- part-1.md\n").unwrap();
+    let blocks = "<!-- types.json:manor -->\nold\n<!-- /types.json:manor -->\n<!-- types.json:shrine -->\nx\n<!-- /types.json:shrine -->\n";
+    let part = tree.join("docs/guidance/maps/building-programs/part-1.md");
+    std::fs::write(
+        &part,
+        format!("# Programs - part 1 of 1\n\nPart 1.\n\n## Manor\n\n{blocks}"),
+    )
+    .unwrap();
+    let r = main(&args(&["--check"]), tree);
+    assert_eq!(
+        (r.code, r.stderr),
+        (
+            1,
+            format!("building-programs: {shown} is STALE - run `make building-programs`\n")
+        )
+    );
+    let r = main(&args(&[]), tree);
+    assert_eq!(
+        (r.code, r.stdout),
+        (0, format!("building-programs: wrote {shown}\n"))
+    );
+    // the page is within the bar now, so it is written whole and its part goes
+    assert!(!part.exists());
+    let r = main(&args(&["--check"]), tree);
+    assert_eq!(r.code, 0);
+    // a page past the bar is written split, a part it no longer needs removed, and reads back current
+    let page_text = std::fs::read_to_string(&page).unwrap();
+    let filler = format!("## Notes\n\n{}", "Words of a note.\n\n".repeat(1500));
+    let stale_big = format!(
+        "{}{filler}",
+        page_text.replacen(
+            "<!-- types.json:manor -->\n",
+            "<!-- types.json:manor -->\nstale\n",
+            1
+        )
+    );
+    std::fs::write(&page, stale_big).unwrap();
+    let extra = tree.join("docs/guidance/maps/building-programs/part-9.md");
+    std::fs::write(
+        tree.join("docs/guidance/maps/building-programs/part-3.md"),
+        "# x\n\nx\n\nleft over\n",
+    )
+    .unwrap();
+    std::fs::write(&extra, "never read\n").unwrap();
+    let r = main(&args(&[]), tree);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(part.exists() && extra.exists());
+    assert!(!tree
+        .join("docs/guidance/maps/building-programs/part-3.md")
+        .exists());
+    assert!(std::fs::read_to_string(&page)
+        .unwrap()
+        .contains("## Parts\n"));
+    let r = main(&args(&["--check"]), tree);
+    assert_eq!(
+        (r.code, r.stdout),
+        (0, format!("building-programs: {shown} is current\n"))
+    );
+    // its words current but its files laid whole: a check passes it, a write splits it
+    let parts = tree.join("docs/guidance/maps/building-programs");
+    let mut whole = std::fs::read_to_string(&page).unwrap();
+    whole.truncate(whole.find("## Parts\n").unwrap());
+    for n in 1..=2 {
+        let p = std::fs::read_to_string(parts.join(format!("part-{n}.md"))).unwrap();
+        whole.push_str(p.splitn(5, '\n').nth(4).unwrap());
+    }
+    std::fs::remove_dir_all(&parts).unwrap();
+    std::fs::write(&page, &whole).unwrap();
+    assert_eq!(main(&args(&["--check"]), tree).code, 0);
+    let r = main(&args(&[]), tree);
+    assert_eq!(
+        (r.code, r.stdout),
+        (0, format!("building-programs: wrote {shown}\n"))
+    );
+    assert!(part.exists());
+}

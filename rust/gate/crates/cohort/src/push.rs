@@ -30,6 +30,9 @@ pub fn judges(gate: &str) -> Option<(&'static [&'static str], &'static str)> {
                 "rust/",
                 "docs/guidance/maps/buildings.md",
                 "docs/guidance/maps/building-programs.md",
+                // each one's parts, which it is read whole from (484 T36)
+                "docs/guidance/maps/buildings/",
+                "docs/guidance/maps/building-programs/",
                 "docs/buildings/",
                 "research/questions/",
                 "docs/generated/claims-index.json",

@@ -144,6 +144,34 @@ pub const PROCEDURES: [(&str, Option<&[&str]>); 2] = [
     ),
 ];
 
+/// The file `rel` under `root` as the claims tools read it, or None where it is no file: a procedure document read whole from its head
+/// and the parts a split left beside it (484 T36: `docs/guidance/maps/buildings.md` and `building-programs.md` split within the
+/// 20,000-byte bar, every key, line number and fingerprint as before), any other file as it stands.
+///
+/// # Errors
+///
+/// Where a file cannot be read: the error says which and why.
+pub fn procedure_text(root: &Path, rel: &str) -> Result<Option<String>, Fail> {
+    use crate::record::repo::read_universal;
+    let Some(head) = read_universal(&root.join(rel))? else {
+        return Ok(None);
+    };
+    if !PROCEDURES.iter().any(|(doc, _)| *doc == rel) {
+        return Ok(Some(head));
+    }
+    l7r_gate_core::split_doc::whole(head, rel, |p| read_universal(&root.join(p))).map(Some)
+}
+
+/// A procedure document whole at the commit `sha` (484 T36), its head and parts each read by `git show`; empty where it is not there.
+#[must_use]
+pub fn procedure_at(root: &Path, sha: &str, rel: &str) -> String {
+    let show = |p: &str| crate::record::repo::git(root, &["show", &format!("{sha}:{p}")]);
+    l7r_gate_core::split_doc::whole(show(rel), rel, |p| {
+        Ok::<_, std::convert::Infallible>(Some(show(p)).filter(|t| !t.is_empty()))
+    })
+    .unwrap_or_else(|never| match never {})
+}
+
 static MARKER: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--\s*Research:\s*(.*?)\s*-->"));
 pub static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
 static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"\A(#{1,6})\s+(.*?)\s*\z"));

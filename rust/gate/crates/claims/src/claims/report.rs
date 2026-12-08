@@ -34,11 +34,14 @@ pub(super) static WARM: [&LazyLock<Regex>; 2] = [&CONSTANT, &CONSTANT_WHOLE];
 /// feature 449 T165: the Python's tuple named neither, so the merge base held no Rust unit and no program section, and a finding
 /// recorded on a Rust unit (or a program section) whose code had not changed read as INTRODUCED, where the same finding on a `.py`
 /// unit read as pre-existing; the push's claims gate judges both paths for the same reason (`cohort`'s `push::judges`).
-pub const BASE_PATHS: [&str; 6] = [
+/// Each procedure document's parts too (484 T36), which it is read whole from.
+pub const BASE_PATHS: [&str; 8] = [
     "l7r",
     "rust",
     "docs/guidance/maps/buildings.md",
+    "docs/guidance/maps/buildings",
     "docs/guidance/maps/building-programs.md",
+    "docs/guidance/maps/building-programs",
     "docs/buildings",
     QUESTIONS,
 ];
@@ -94,7 +97,15 @@ pub fn delta_form_problems(root: &Path, pairs: &[Pair]) -> Vec<String> {
         Some(_) => super::carry::delta_paths(root).join("\n"),
         None => git(root, &["diff", "--name-only", "origin/main...HEAD"]),
     };
-    let changed: HashSet<&str> = diff.split_whitespace().collect();
+    // a split procedure document's part changed is its document changed, whose path its sections' problems name (484 T36)
+    let heads: Vec<String> = diff
+        .split_whitespace()
+        .filter_map(l7r_gate_core::split_doc::head_of)
+        .collect();
+    let changed: HashSet<&str> = diff
+        .split_whitespace()
+        .chain(heads.iter().map(String::as_str))
+        .collect();
     if changed.is_empty() {
         return Vec::new();
     }

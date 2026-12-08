@@ -385,16 +385,16 @@ pub(super) static WARM: [&LazyLock<Regex>; 1] = [&RESEARCH_BLOCK];
 
 /// A file's text split on `\n`; None where it cannot be opened (Python's `OSError`), the failure where it is not UTF-8.
 fn lines_of(root: &Path, path: &str) -> Result<Option<Vec<String>>, Fail> {
+    let split = |t: &str| t.split('\n').map(str::to_owned).collect();
+    // a procedure document is shown whole, its section's lines where its units put them (484 T36)
+    if super::units::PROCEDURES.iter().any(|(d, _)| *d == path) {
+        return Ok(super::units::procedure_text(root, path)?.map(|t| split(&t)));
+    }
     match std::fs::read(root.join(path)) {
         Err(_) => Ok(None),
         Ok(bytes) => {
             let text = String::from_utf8(bytes).map_err(|e| format!("UnicodeDecodeError: {e}"))?;
-            Ok(Some(
-                crate::record::repo::universal(&text)
-                    .split('\n')
-                    .map(str::to_owned)
-                    .collect(),
-            ))
+            Ok(Some(split(&crate::record::repo::universal(&text))))
         }
     }
 }
