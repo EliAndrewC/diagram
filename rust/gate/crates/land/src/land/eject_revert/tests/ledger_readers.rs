@@ -70,6 +70,10 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "the record kept by a revert: the file put back, never read",
     ),
     (
+        "rust/gate/crates/task/src/builder_tree/settled.rs",
+        "no row read: the ledger's move named in a comment on following a renamed path to staging's name for it",
+    ),
+    (
         "rust/gate/crates/land/src/land/take_main.rs",
         "the taking of main: the file merged by its rows",
     ),

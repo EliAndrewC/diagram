@@ -5,7 +5,8 @@
 //! - `git revert --no-commit` of the failing commit in a clean tool-owned tree detached at the tip; then THE RECORD - everything
 //!   under `specs/` and `docs/records/review-ledger.md` - put back as the tip has it ([`kept`]), so the revert covers the code and not the
 //!   record (the round arbiter's ruling of 2026-11-28, D21 step 3's measured ground). A file of the record a first-pass red was
-//!   placed on ([`Ejection::record_red`]) is not put back: git's revert reverts it too.
+//!   placed on ([`Ejection::record_red`]) is not put back: git's revert reverts it too. A record file the revert would move is the
+//!   record at both its paths, and a revert leaving it at neither is refused (477 T168, [`kept`]).
 //! - A revert that stops on a path (a code path, or such a record file) a LATER hand-in of the chain also changed reverts that hand-in
 //!   with it, newest first ([`stops`]): the newest not yet taken that touches a stopping path, one at a time, until the reverts apply.
 //!   A merge that took main is never reverted with it.
@@ -175,11 +176,46 @@ fn as_at(tree: &Path, tip: &str, path: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// The record put back as `tip` has it (D21 step 3), but the files a first-pass red was placed on.
+/// The moves the staged revert makes against `tip` that touch the record (477 T168): each a record file's path at `tip` and the path
+/// the revert brings it back to, one of the two of the record. Read with rename detection asked by name (`--find-renames`, its
+/// default 50% likeness), so a user's `diff.renames` changes nothing.
+fn moves(tree: &Path, tip: &str) -> Result<Vec<(String, String)>, String> {
+    let out = must(
+        tree,
+        &["diff", "--cached", "--name-status", "--find-renames", tip],
+    )?;
+    Ok(lines(&out)
+        .iter()
+        .filter_map(|l| match l.split('\t').collect::<Vec<_>>()[..] {
+            [s, at, back] if s.starts_with('R') && (of_record(at) || of_record(back)) => {
+                Some((at.to_owned(), back.to_owned()))
+            }
+            _ => None,
+        })
+        .collect())
+}
+
+/// The record put back as `tip` has it (D21 step 3), but the files a first-pass red was placed on. A record file a change MOVED is
+/// the record at both its paths (477 T168): the revert 71f5bbbad5 of 484 T11 put the ledger's record path back as the tip had it
+/// (gone, moved away) and reverted its new path as code, so staging held the ledger at neither path (ask:ledger-lost-on-eject). A
+/// revert that would still leave a moved record file at neither path - a red placed on one of its paths alone - is refused, the tree
+/// back at `tip`.
 pub(super) fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String> {
-    for path in lines(&must(tree, &["diff", "--cached", "--name-only", tip])?) {
-        if of_record(&path) && !red.contains(&path) {
+    let moved = moves(tree, tip)?;
+    let record = |p: &str| of_record(p) || moved.iter().any(|(a, b)| a == p || b == p);
+    let staged = ["diff", "--cached", "--name-only", "--no-renames", tip];
+    for path in lines(&must(tree, &staged)?) {
+        if record(&path) && !red.contains(&path) {
             as_at(tree, tip, &path)?;
+        }
+    }
+    for (at, back) in &moved {
+        if lines(&must(tree, &["ls-files", "--", at, back])?).is_empty() {
+            back_to(tree, tip)?;
+            return Err(format!(
+                "the revert would leave the record file {at} (moved from {back}) at neither path - a moved record file is the record \
+                 at both (477 T168): name both paths among the red's record files, or neither"
+            ));
         }
     }
     Ok(())
