@@ -28,3 +28,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T165 make spent (l7r-gate measure spent, rust/gate/crates/measure/): a pass's spent tokens from its agent transcript, one JSON line - built for 484 as T09 (c9cec661a6, repaired 633f54c48c with its docs/measurement.md row) and ejected by lane-309 (revert 4b24ff4f08) as outside 484's scope; re-apply 633f54c48c and land it here (round arbiter, ask:lane-484-T09)
       research: rendering
+- [ ] T166 the lane files a repair for a round-arbiter ruling whose route the coordinator already carried out: ask:lane-484-T09's continue was filed as repair r359 (484 T09) after 477 T165 (1d5aef458b) had re-applied 633f54c48c under 477 as ruled, and make repair-moot refuses to close it (a ruling asking work of the change) - let repair-moot close a ruling's repair whose route a named hand-in carried out, or have the lane look for that hand-in before filing
+      research: rendering
