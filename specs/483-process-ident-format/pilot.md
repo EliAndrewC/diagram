@@ -38,7 +38,8 @@ Choices made in the writing, for the GM to keep or change:
    six and skipped (f), a hand-briefed subagent's edit (470 T13, 2026-12-02). The card, why.md and history.md now carry it, marked
    as written from the code.
 4. **One ambiguity settled by the code.** The old text listed "...`docs/records/review-ledger.md` and its git directory" among the
-   files the coordinator keeps; the guard's code refuses a write of the git directory. why.md now says the git directory is refused.
+   files the coordinator keeps; "its git directory" there was the last of that kept list, as the guard's `kept()` shows (it lets
+   `.git` through). why.md now lists the git directory among the kept files and under "Never refused".
 5. **The summary** is 90 characters, over the "about 80" aim and under the 120 limit, and holds no snake_case or CamelCase word, so
    `make lint-fix` will not quote anything in it (plan D5's risk).
 

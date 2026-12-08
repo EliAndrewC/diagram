@@ -41,13 +41,14 @@ has a builder pool: a session with no builders has nobody to hand the work to.
 Two days later the GM still saw the session's diffs scroll by (his words, above). That day it had written
 `docs/process/audits/lane-end-carry-tries.md` itself. 461 T255 added two rules:
 
-- **(d) Every other file.** An Edit, Write or NotebookEdit of any file of its clone, or of its git directory, is refused, but for
-  the files the coordinator keeps: a feature's `tasks.md` and `request.md`, the reviewer notes (`docs/process/reviewer-notes.md`),
+- **(d) Every other file.** An Edit, Write or NotebookEdit of any file of its clone is refused, but for the files the
+  coordinator keeps: a feature's `tasks.md` and `request.md`, the reviewer notes (`docs/process/reviewer-notes.md`),
   their coverage ledger (`docs/process/coverage.jsonl`, added by 479 T02), its coverage-check rulings
-  (`docs/process/coverage-rulings.jsonl`, added by 479 T18) and `docs/records/review-ledger.md`. The refusal names `make
-  builder-brief` and the tasks that automate the session's hand fixes (464 T118/T133, T130 and 461 T254). Since 461 T260 the
-  shell's writes are held too: a heredoc or redirect into `docs/process/audits/` had passed where the Edit tool was refused. A git
-  DISCARD of such a file, the committed text put back (`shared::tree::written::discards`), is left free.
+  (`docs/process/coverage-rulings.jsonl`, added by 479 T18) and `docs/records/review-ledger.md`, and its git directory, where
+  its make targets write records and reports. The refusal names `make builder-brief` and the tasks that automate the session's
+  hand fixes (464 T118/T133, T130 and 461 T254). Since 461 T260 the shell's writes are held too: a heredoc or redirect into
+  `docs/process/audits/` had passed where the Edit tool was refused. A git DISCARD of such a file, the committed text put back
+  (`shared::tree::written::discards`), is left free.
 - **(e) Scripts over the logs** (`coordinator_hooks/logs.rs`). A Bash script over `.git/l7r-events`, `.git/builder-pool.log` or
   `.git/l7r-lane` longer than a one-line read is refused, naming a measurement brief or a `model: "sonnet"` read agent. Longer
   means an interpreter (python, awk, jq, perl and the like) in a command naming a log, a loop over one, a second pipeline reading
@@ -94,8 +95,9 @@ patch given on stdin; `git pull`, `reset`, `revert`, `clean` and a whole-tree `c
 T148's line); a formatter (`cargo fmt`); a script run by name; a path only a shell variable or a computed Python expression names;
 a Python literal naming a file not yet on disk.
 
-**Never refused:** `request.md`, `tasks.md`, the reviewer notes, their coverage ledger, the review ledger, scratch (but for (g)'s
-Read), a pool tree's files, every call of a subagent (but for (f)), a session whose clone does not resolve, and a clone with no pool.
+**Never refused:** `request.md`, `tasks.md`, the reviewer notes, their coverage ledger, the review ledger, the git directory,
+scratch (but for (g)'s Read), a pool tree's files, every call of a subagent (but for (f)), a session whose clone does not resolve,
+and a clone with no pool.
 
 ## How the escapes are shaped
 
