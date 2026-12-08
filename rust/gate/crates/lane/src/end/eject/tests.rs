@@ -165,6 +165,34 @@ fn a_change_the_batch_already_ejected_is_refused() {
 }
 
 #[test]
+fn the_verb_reads_batch_change_and_reason_from_the_environment() {
+    let s = lane292("lane-eject-cli", "snapshot");
+    let vars = [
+        ("BATCH", "lane-292"),
+        ("C", s.b.as_str()),
+        ("REASON", REASON),
+    ];
+    let env = |k: &str| vars.iter().find(|v| v.0 == k).map(|v| v.1.to_owned());
+    let said = crate::lane::cli(
+        &["eject".to_owned()],
+        s.dir.path(),
+        std::path::Path::new("/nonexistent"),
+        &env,
+    );
+    assert_eq!(said.code, 0, "{said:?}");
+    assert_eq!(s.lane().last().unwrap()["event"], EVENT);
+}
+
+#[test]
+fn a_lane_log_that_cannot_be_written_refuses_the_ask_naming_it() {
+    use std::os::unix::fs::PermissionsExt;
+    let s = lane292("lane-eject-unwritable", "snapshot");
+    let file = s.common.join("l7r-lane/lane.jsonl");
+    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o444)).unwrap();
+    s.refused(("lane-292", &s.b, REASON), 1, "lane.jsonl");
+}
+
+#[test]
 fn a_live_runner_refuses_the_ask() {
     let s = lane292("lane-eject-live", "snapshot");
     let lock = l7r_shared::tool::flock_within(&crate::runner::lock_path(&s.common), 0.0)

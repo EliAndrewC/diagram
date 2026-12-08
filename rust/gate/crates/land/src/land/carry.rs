@@ -433,7 +433,7 @@ fn resolved(
         }
         sides.push(text);
     }
-    let rule = |sides: Vec<String>| ruled(root, scratch, path, plan, sha, sides);
+    let rule = |sides: Vec<String>| ruled(root, scratch, path, plan, sha, &sides);
     // a merge of two merge bases, whose stage 1 is git's virtual base, asked of each real base (477 T147)
     match crossed::by_real_bases(root, path, &sides, &rule)? {
         crossed::Bases::Agreed(text, name) => Ok((text, name)),
@@ -451,7 +451,7 @@ fn ruled(
     path: &str,
     plan: Option<&str>,
     sha: &str,
-    sides: Vec<String>,
+    sides: &[String],
 ) -> Result<(String, &'static str), String> {
     let spec = |name: &str| spec_file(path, name);
     let prose = words::kind(path);
@@ -460,7 +460,7 @@ fn ruled(
         .is_some_and(|ext| ext == "jsonl");
     let union = ledger::is_union(root, path)?;
     let mut files = Vec::new();
-    for (stage, text) in ["1", "2", "3"].iter().zip(&sides) {
+    for (stage, text) in ["1", "2", "3"].iter().zip(sides) {
         let file = scratch.join(stage);
         std::fs::write(&file, text).map_err(super::io)?;
         files.push(file.to_string_lossy().into_owned());

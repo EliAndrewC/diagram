@@ -87,41 +87,35 @@ fn a_checks_brief_both_sides_added_is_taken_where_one_side_appended_to_the_other
 #[test]
 fn a_criss_cross_is_asked_of_each_real_base_and_taken_only_where_all_agree() {
     let (_dir, root) = repo("crossed-bases");
-    let r = commit_on(&root, "HEAD", &[("f", "r\n")], "r");
-    let c = commit_on(&root, &r, &[("f", "c\n")], "c");
-    let e = commit_on(&root, &r, &[("f", "e\n")], "e");
+    let first = commit_on(&root, "HEAD", &[("f", "r\n")], "r");
+    let left = commit_on(&root, &first, &[("f", "c\n")], "c");
+    let right = commit_on(&root, &first, &[("f", "e\n")], "e");
     // each side merges c and e by hand
-    merging(&root, &c, &e);
+    merging(&root, &left, &right);
     put(&root, "f", "s\n");
     git(&root, &["commit", "-qam", "s"]);
-    let s = git(&root, &["rev-parse", "HEAD"]);
-    merging(&root, &c, &e);
+    let ours = git(&root, &["rev-parse", "HEAD"]);
+    merging(&root, &left, &right);
     put(&root, "f", "p\n");
     git(&root, &["commit", "-qam", "p"]);
-    let p = git(&root, &["rev-parse", "HEAD"]);
+    let theirs = git(&root, &["rev-parse", "HEAD"]);
     let sides = vec!["virtual\n".to_owned(), "s\n".to_owned(), "p\n".to_owned()];
-    // no merge in progress, or one with a single base: not asked
-    git(&root, &["checkout", "-q", "--detach", &s]);
-    assert_eq!(
-        by_real_bases(&root, "f", &sides, |_| Ok((String::new(), "x"))),
-        Ok(Bases::One)
-    );
-    let x = commit_on(&root, &c, &[("h", "x\n")], "x");
-    merging(&root, &s, &x);
-    assert_eq!(
-        by_real_bases(&root, "f", &sides, |_| Ok((String::new(), "x"))),
-        Ok(Bases::One)
-    );
-    git(&root, &["merge", "--abort"]);
-    merging(&root, &s, &p);
-    // every base agreeing: taken; each base's text, the sides kept
     let asked = std::cell::RefCell::new(Vec::new());
-    let agree = |three: Vec<String>| {
+    let agree = |three: Vec<String>| -> Result<(String, &'static str), String> {
         asked.borrow_mut().push(three);
         Ok(("merged\n".to_owned(), "rule"))
     };
+    // no merge in progress, or one with a single base: not asked
+    git(&root, &["checkout", "-q", "--detach", &ours]);
+    assert_eq!(by_real_bases(&root, "f", &sides, &agree), Ok(Bases::One));
+    let other = commit_on(&root, &left, &[("h", "x\n")], "x");
+    merging(&root, &ours, &other);
+    assert_eq!(by_real_bases(&root, "f", &sides, &agree), Ok(Bases::One));
+    git(&root, &["merge", "--abort"]);
+    merging(&root, &ours, &theirs);
+    // every base agreeing: taken; each base's text, the sides kept
     assert_eq!(
-        by_real_bases(&root, "f", &sides, agree),
+        by_real_bases(&root, "f", &sides, &agree),
         Ok(Bases::Agreed("merged\n".to_owned(), "rule"))
     );
     let mut bases: Vec<String> = asked.borrow().iter().map(|t| t[0].clone()).collect();
@@ -132,16 +126,23 @@ fn a_criss_cross_is_asked_of_each_real_base_and_taken_only_where_all_agree() {
         .iter()
         .all(|t| t[1] == "s\n" && t[2] == "p\n"));
     // the bases disagreeing, or one refusing: not taken
-    let differ = |three: Vec<String>| Ok((three[0].clone(), "rule"));
-    assert_eq!(by_real_bases(&root, "f", &sides, differ), Ok(Bases::Differ));
+    let differ = |three: Vec<String>| -> Result<(String, &'static str), String> {
+        Ok((three[0].clone(), "rule"))
+    };
     assert_eq!(
-        by_real_bases(&root, "f", &sides, |_| Err("no".to_owned())),
+        by_real_bases(&root, "f", &sides, &differ),
+        Ok(Bases::Differ)
+    );
+    assert_eq!(
+        by_real_bases(&root, "f", &sides, &|_| Err("no".to_owned())),
         Ok(Bases::Differ)
     );
     // a base lacking the file holds it empty
-    let empty = |three: Vec<String>| Ok((three[0].clone(), "rule"));
+    let empty = |three: Vec<String>| -> Result<(String, &'static str), String> {
+        Ok((three[0].clone(), "rule"))
+    };
     assert_eq!(
-        by_real_bases(&root, "g", &sides, empty),
+        by_real_bases(&root, "g", &sides, &empty),
         Ok(Bases::Agreed(String::new(), "rule"))
     );
 }
