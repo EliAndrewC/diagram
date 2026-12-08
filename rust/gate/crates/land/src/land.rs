@@ -58,7 +58,6 @@ mod phase;
 pub mod pull_archive;
 mod ready;
 mod route;
-mod snapshot_box;
 mod stop;
 pub mod take_main;
 pub mod taken_ids;
@@ -152,9 +151,6 @@ pub struct Land {
     /// `BOXES=1`, `land.py`'s `_box_flag`, made here in the land (feature 449 T121, its plan review: the choice is the land's, the reading
     /// of the boxes the tick's one `boxes_refusal`, in process since T131).
     box_open: RefCell<Vec<String>>,
-    /// The tasks the first pass let through on their box in the lane batch's snapshot alone, keyed as [`box_key`] keys them: landed
-    /// unticked (477 T187, `snapshot_box`).
-    off_tree: RefCell<Vec<String>>,
     /// `ARBITER_OK` set: the red-gate tripwire's hold not asked.
     arbiter_ok: bool,
     /// `L7R_LAND_FIRST_PASS` set (464 T67): the landing ends after its first pass - clean, exit 0 with nothing gated, ticked or
@@ -232,7 +228,6 @@ impl Land {
             cpus: memory::cpus_online(Path::new("/sys/devices/system/cpu/online")),
             boxes: set(root, "LAND_BOXES"),
             box_open: RefCell::new(Vec::new()),
-            off_tree: RefCell::new(Vec::new()),
             arbiter_ok: !root.var("ARBITER_OK").is_empty(),
             first_pass_only: set(root, FIRST_PASS),
             inproc: Box::new(inproc::Real),

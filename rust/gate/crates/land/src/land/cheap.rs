@@ -455,12 +455,6 @@ impl Land {
                     .push(super::box_key(d, &checked.task));
             }
             let task = checked.task.as_str();
-            // 477 T187: no box here, but open in the lane batch's snapshot - filed after main - lands unticked
-            if let Some(snap) = self.snapshot_box(d, task, &checked.tick) {
-                self.say(&format!("land: {}'s box is open in lane batch {}'s snapshot {}, not in this tree's {}/tasks.md (filed after main) - landed unticked: tick it once main holds the box (477 T187)", g.token(task), self.root.var("L7R_LANE_BATCH"), super::head(&snap, 10), super::rel_of(&self.root, d)));
-                self.off_tree.borrow_mut().push(super::box_key(d, task));
-                continue;
-            }
             if !checked.tick.is_empty() {
                 add(checked.tick, task);
                 continue;

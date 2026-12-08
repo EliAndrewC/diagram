@@ -91,39 +91,35 @@ impl Land {
 /// `landed` line of it follows (a batch done is no lane batch: a by-hand run naming it carries as before; a `stop` ends no batch, which
 /// the lane resumes); a line that does not parse is skipped, as the lane skips it.
 fn batch_named(root: &Path, batch: &str) -> Option<Vec<String>> {
-    batch_line(root, batch).map(|l| {
-        l["changes"]
-            .as_array()
-            .map(|c| {
-                c.iter()
-                    .filter_map(|s| s.as_str().map(str::to_owned))
-                    .collect()
-            })
-            .unwrap_or_default()
-    })
-}
-
-/// The last `batch` line of `batch` in `l7r-lane/lane.jsonl`, on the terms of [`batch_named`]: its `changes`, and a snapshot
-/// batch's `snapshot` (477 T187, `snapshot_box`).
-pub(super) fn batch_line(root: &Path, batch: &str) -> Option<serde_json::Value> {
     if batch.is_empty() {
         return None;
     }
     let common = l7r_shared::checks::common_dir(root);
     let text = std::fs::read_to_string(common.join("l7r-lane/lane.jsonl")).unwrap_or_default();
-    let mut line = None;
+    let mut named = None;
     for l in text
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
         .filter(|l| l["batch"] == batch)
     {
         match l["event"].as_str().unwrap_or_default() {
-            "batch" => line = Some(l),
-            "landed" => line = None,
+            "batch" => {
+                named = Some(
+                    l["changes"]
+                        .as_array()
+                        .map(|c| {
+                            c.iter()
+                                .filter_map(|s| s.as_str().map(str::to_owned))
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                );
+            }
+            "landed" => named = None,
             _ => {}
         }
     }
-    line
+    named
 }
 
 #[cfg(test)]
