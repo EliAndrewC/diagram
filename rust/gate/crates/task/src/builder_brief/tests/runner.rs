@@ -74,3 +74,33 @@ fn the_runner_s_own_brief_passes_and_again_on_its_own_tree() {
     assert_eq!(pool_of(&root).iter().filter(|t| !t.free()).count(), 1);
     drop(dir);
 }
+
+/// 477 T207 (r385, 2026-12-08): the runner briefed r385 into b5 at 17:40:47Z and wrote its moved `owed` line only at 17:42:09Z;
+/// the hand brief at 17:41:19Z between them found no line owning it and started a second builder in the same tree. Here the lane's
+/// log holds the eject alone: the runner's brief holds the tree, and a hand brief is refused on it, `REPAIR_HAND_OK` its escape.
+#[test]
+fn a_hand_brief_of_a_repair_whose_tree_holds_the_runner_s_brief_is_refused_before_its_owed_line() {
+    let (dir, root) = world("brief-runner-unowed");
+    owned(&root);
+    let change = "8".repeat(40);
+    put(
+        &common_of(&root),
+        "l7r-lane/lane.jsonl",
+        &format!("{{\"utc\": \"2026-12-04T13:06:29Z\", \"event\": \"eject\", \"batch\": \"check-9\", \"change\": \"{change}\", \"repair\": \"r213\", \"why\": \"red\"}}\n"),
+    );
+    let mut e = env(&dir);
+    e.lane_agent = true;
+    let started = run(&words(&ASK), &root, &e, "");
+    assert_eq!(started.code, 0, "{}", started.stderr);
+    let tree = pool_of(&root)[0].tree.clone();
+    e.lane_agent = false;
+    let hand = run(&words(&ASK), &root, &e, "");
+    assert_eq!(hand.code, 2, "{}", hand.stdout);
+    assert_eq!(hand.stderr, format!("builder-brief: refused - REPAIR=r213 is held by the lane's runner's brief in {} (main r213): its builder is started, so a hand brief would start a second one in its tree (r385, 2026-12-08). Only where that builder is gone: REPAIR_HAND_OK=\"<why, two words or more>\"\n", tree.display()));
+    // the escape: briefed by hand, said
+    e.repair_hand = "its builder is gone".to_owned();
+    let passed = run(&words(&ASK), &root, &e, "");
+    assert_eq!(passed.code, 0, "{}", passed.stderr);
+    assert!(passed.stderr.contains("builder-brief: REPAIR=r213 is held by the lane's runner's brief; briefed by hand on REPAIR_HAND_OK: its builder is gone\n"), "{}", passed.stderr);
+    drop(dir);
+}
