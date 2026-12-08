@@ -210,27 +210,7 @@ pub(super) fn on_chain<'h>(
         .collect()
 }
 
-/// A refused tick's reason on one line: from its `tick: refused` head to the end of the output holding it (stderr read first), each
-/// non-empty line trimmed and joined by ` | `; an output with no such head, its last non-empty line. WHY (477 T208, lane-331's f399):
-/// the last line alone named 484 T34's open arbiter fix as just "overhaul: make arbiter-fix-declined ID=...", no trigger, no cause.
-pub(crate) fn refusal_of(stdout: &str, stderr: &str) -> String {
-    for out in [stderr, stdout] {
-        let lines: Vec<&str> = out.lines().map(str::trim).collect();
-        if let Some(at) = lines.iter().position(|l| l.starts_with("tick: refused")) {
-            let kept: Vec<&str> = lines[at..]
-                .iter()
-                .copied()
-                .filter(|l| !l.is_empty())
-                .collect();
-            return kept.join(" | ");
-        }
-    }
-    let all = format!("{stdout}\n{stderr}");
-    let last = all.lines().rev().find(|l| !l.trim().is_empty());
-    last.unwrap_or("the tick failed").trim().to_owned()
-}
-
-/// One task ticked in `tree` by the landing's tick, in process; `Err` its refusal ([`refusal_of`]).
+/// One task ticked in `tree` by the landing's tick, in process; `Err` its refusal's last line.
 fn tick_one(
     tree: &Path,
     dir: &Path,
@@ -248,7 +228,9 @@ fn tick_one(
     if said.code == 0 {
         return Ok(());
     }
-    Err(refusal_of(&said.stdout, &said.stderr))
+    let all = format!("{}\n{}", said.stdout, said.stderr);
+    let last = all.lines().rev().find(|l| !l.trim().is_empty());
+    Err(last.unwrap_or("the tick failed").trim().to_owned())
 }
 
 /// `h` with only the tasks its commit's message completes (461 T247, `l7r_gate_land::land::hand_in_completed`): a measurement's
