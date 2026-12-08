@@ -1,7 +1,7 @@
 //! The process claims' two bundles (feature 479 T15; plan D14), written out of the repository as the research bundles are: the
-//! TRIAGE bundle, for the `claims-triage` agent as it stands - a section per cited `decision.md` that changed, its removed blocks as
+//! TRIAGE bundle, for the `claims-triage` agent as it stands - a section per cited decision whose files (`decision.md`, or `CLAUDE.md` and `why.md`, 483 plan D3) changed, its removed blocks as
 //! the store kept them and its new ones as they stand, then the claims citing it with their last verdicts - and the JUDGING bundle,
-//! for `process-drift` - each owed unit's source and its claims, and a copy of each cited ident's `decision.md` and `ident.json` under
+//! for `process-drift` - each owed unit's source and its claims, and a copy of each cited ident's decision files and `ident.json` under
 //! `idents/`, in place of the research bundle's question files. Each beside a JSON file of the fingerprints it was read at
 //! (`triage.json`, `units.json`), which the recording reads, so a verdict is kept at what its bundle showed.
 
@@ -25,7 +25,7 @@ fn fingerprints(root: &Path, claims: &[&Claim]) -> Value {
             json!({"code": c.code, "research": c.research, "pages": c.pages, "claim": c.said}),
         );
         for ident in c.idents() {
-            for (d, b) in found::blocks(&found::decision(root, ident)) {
+            for (d, b) in found::decision_blocks(root, ident) {
                 blocks.insert(d, json!(b));
             }
         }
@@ -67,9 +67,9 @@ pub fn triage(
             }
         }
     }
-    let mut m = String::from("# Process claims triage\n\nEach section below is one process decision's `decision.md` that changed since the claims citing it were last judged: its REMOVED blocks as they stood, its NEW and changed blocks as they stand, then the claims that cite it (a `PROCESS:` comment in the code, the unit it sits in, its last verdict). Decide for each claim whether a block could change its verdict - whether the code still does what the decision says (feature 479 T15, plan D14).\n");
+    let mut m = String::from("# Process claims triage\n\nEach section below is one process decision's `decision.md` (old layout) or `CLAUDE.md` and `why.md` (new layout) that changed since the claims citing it were last judged: its REMOVED blocks as they stood, its NEW and changed blocks as they stand, then the claims that cite it (a `PROCESS:` comment in the code, the unit it sits in, its last verdict). Decide for each claim whether a block could change its verdict - whether the code still does what the decision says (feature 479 T15, plan D14).\n");
     for (ident, cs) in &by_ident {
-        let now: Vec<(String, String)> = found::blocks(&found::decision(root, ident));
+        let now: Vec<(String, String)> = found::decision_blocks(root, ident);
         let now_d: BTreeSet<&str> = now.iter().map(|(d, _)| d.as_str()).collect();
         let mut then_d: BTreeSet<String> = BTreeSet::new();
         for c in cs {
@@ -82,9 +82,14 @@ pub fn triage(
                     .filter_map(|d| d.as_str().map(str::to_owned)),
             );
         }
+        let files: Vec<String> = found::decision(root, ident)
+            .iter()
+            .map(|(f, _)| format!("`docs/process/{ident}/{f}`"))
+            .collect();
         let _ = write!(
             m,
-            "\n## {ident} (`docs/process/{ident}/decision.md`)\n\n### Removed blocks\n\n"
+            "\n## {ident} ({})\n\n### Removed blocks\n\n",
+            files.join(", ")
         );
         for d in then_d.iter().filter(|d| !now_d.contains(d.as_str())) {
             let _ = writeln!(
@@ -127,7 +132,7 @@ pub fn judging(
     index: &Index,
     out: &Path,
 ) -> Result<std::path::PathBuf, Fail> {
-    let mut m = String::from("# Process claims bundle\n\nEach section is one unit of the tooling and the process claims it carries: a `PROCESS: <IDENT>` comment says the unit follows that process decision, `PROCESS: GUESS` that it is a setting chosen with no decision behind it yet, `PROCESS: NONE` that no process decision lies behind it. Each cited decision's `decision.md` and `ident.json` are under `idents/<IDENT>/` beside this file. Judge each KEY as the `process-drift` agent's contract says (feature 479 T15, plan D14).\n");
+    let mut m = String::from("# Process claims bundle\n\nEach section is one unit of the tooling and the process claims it carries: a `PROCESS: <IDENT>` comment says the unit follows that process decision, `PROCESS: GUESS` that it is a setting chosen with no decision behind it yet, `PROCESS: NONE` that no process decision lies behind it. Each cited decision's `decision.md` (old layout) or `CLAUDE.md` and `why.md` (new layout), and its `ident.json`, are under `idents/<IDENT>/` beside this file. Judge each KEY as the `process-drift` agent's contract says (feature 479 T15, plan D14).\n");
     let mut units: BTreeMap<(&str, &str), Vec<&(&Claim, String)>> = BTreeMap::new();
     for pair in claims {
         units
@@ -165,10 +170,9 @@ pub fn judging(
         m.push_str("```\n");
     }
     for ident in &cited {
-        for (name, text) in [
-            ("decision.md", found::decision(root, ident)),
-            ("ident.json", found::ident_json(root, ident)),
-        ] {
+        let mut files = found::decision(root, ident);
+        files.push(("ident.json", found::ident_json(root, ident)));
+        for (name, text) in files {
             if text.is_empty() {
                 let _ = writeln!(m, "\nNo `{name}` stands for {ident}.");
             } else {

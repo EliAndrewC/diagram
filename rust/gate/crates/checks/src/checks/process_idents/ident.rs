@@ -1,4 +1,4 @@
-//! An ident's directory and its `ident.json` (plan D10, D11, D12, D16): the three required files, no file of another name, a label of
+//! An ident's directory and its `ident.json` (plan D10, D11, D12, D16): the required files of its layout - the old or the new (483 plan D2) - no file of another name, a label of
 //! the five, the values' fields, the triggers' forms, the two declarations each checked on its own, and a retirement's pointer.
 
 use std::collections::BTreeMap;
@@ -8,9 +8,10 @@ use serde_json::Value;
 
 use super::{place, DIR};
 use crate::checks::process_coverage::ledger::ident_form;
+use l7r_gate_claims::claims::process::{NEW_LAYOUT, OLD_LAYOUT};
 
-/// The files an ident's directory must hold (D10).
-const REQUIRED: [&str; 3] = ["decision.md", "ident.json", "history.md"];
+/// The files an ident's directory must hold in either layout (D10; 483 plan D2), beside its layout's decision files.
+const REQUIRED: [&str; 2] = ["ident.json", "history.md"];
 /// The files it may hold where they apply (D10), the run records' directory, and the measurement units it cites (484 T10).
 const OPTIONAL: [&str; 6] = [
     "measurements.jsonl",
@@ -105,12 +106,46 @@ pub(super) fn read(root: &Path, problems: &mut Vec<String>) -> BTreeMap<String, 
         .collect()
 }
 
-/// The directory's files: the three required, each holding some text, and no file of a name D10 does not give.
+/// An ident's layout, read from the decision files its directory holds (483 plan D2): its required files in order and the words a
+/// missing one's refusal names them by, or None where it holds a mix of the two layouts' decision files or neither's.
+fn layout(dir: &Path) -> Option<(Vec<&'static str>, &'static str)> {
+    let has = |f: &&str| dir.join(f).exists();
+    let old = OLD_LAYOUT.iter().all(has);
+    let new = NEW_LAYOUT.iter().all(has);
+    let any_new = NEW_LAYOUT.iter().any(has);
+    if old && !any_new {
+        Some((
+            vec![OLD_LAYOUT[0], REQUIRED[0], REQUIRED[1]],
+            "each ident's directory holds decision.md, ident.json and history.md (plan D10)",
+        ))
+    } else if new && !OLD_LAYOUT.iter().any(has) {
+        Some((
+            vec![NEW_LAYOUT[0], REQUIRED[0], NEW_LAYOUT[1], REQUIRED[1]],
+            "a new-layout ident's directory holds CLAUDE.md, ident.json, why.md and history.md (483 plan D2)",
+        ))
+    } else {
+        None
+    }
+}
+
+/// The directory's files: its layout's required, each holding some text, and no file of a name D10 does not give.
 fn files(name: &str, dir: &Path, problems: &mut Vec<String>) {
-    for file in REQUIRED {
+    // a directory of neither layout is refused once, its decision files not refused again as unknown
+    let (required, holds, admitted) = layout(dir).map_or_else(
+        || {
+            problems.push(format!("{} holds neither layout's files - decision.md, ident.json and history.md (the old layout) or CLAUDE.md, ident.json, why.md and history.md (the new), never decision.md beside CLAUDE.md or why.md (483 plan D2)", place(name)));
+            let all: Vec<&str> = OLD_LAYOUT.iter().chain(&NEW_LAYOUT).copied().collect();
+            (REQUIRED.to_vec(), "each ident's directory holds ident.json and history.md in either layout (483 plan D2)", all)
+        },
+        |(required, holds)| (required, holds, Vec::new()),
+    );
+    for file in &required {
         match std::fs::read_to_string(dir.join(file)) {
-            Err(_) => problems.push(format!("{} has no {file} - each ident's directory holds decision.md, ident.json and history.md (plan D10)", place(name))),
-            Ok(t) if t.trim().is_empty() => problems.push(format!("{}{file} is empty - write what it records (docs/process/process-idents.md)", place(name))),
+            Err(_) => problems.push(format!("{} has no {file} - {holds}", place(name))),
+            Ok(t) if t.trim().is_empty() => problems.push(format!(
+                "{}{file} is empty - write what it records (docs/process/process-idents.md)",
+                place(name)
+            )),
             Ok(_) => {}
         }
     }
@@ -133,11 +168,12 @@ fn files(name: &str, dir: &Path, problems: &mut Vec<String>) {
         .collect();
     present.sort();
     for file in present {
-        if !REQUIRED.contains(&file.as_str()) && !OPTIONAL.contains(&file.as_str()) {
+        let f = file.as_str();
+        if !required.contains(&f) && !admitted.contains(&f) && !OPTIONAL.contains(&f) {
             problems.push(format!(
                 "{}{file} is not one of an ident's files - {}, {} (plan D10)",
                 place(name),
-                REQUIRED.join(", "),
+                required.join(", "),
                 OPTIONAL.join(", ")
             ));
         }

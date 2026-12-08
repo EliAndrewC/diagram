@@ -1,5 +1,5 @@
 //! The process claims as the tree holds them now (feature 479 T15; plan D14): each `PROCESS:` citation that `cite` reads, a claim of
-//! the unit it sits in, fingerprinted on that unit's text (`code`) and on each cited ident's `decision.md` blocks and `ident.json`
+//! the unit it sits in, fingerprinted on that unit's text (`code`) and on each cited ident's decision blocks (`decision.md`'s, or `CLAUDE.md`'s then `why.md`'s, 483 plan D3) and `ident.json`
 //! (`pages`, `research`), as a research claim is on its unit and its cited pages.
 //!
 //! ITS UNIT, by the file's kind: in Rust the item of the claims crate's own reader (`units::items`, D14's reused reader) whose
@@ -34,7 +34,7 @@ pub struct Claim {
     pub first: usize,
     pub text: String,
     pub code: String,
-    /// IDENT -> {"blocks": [its `decision.md` blocks' digests], "ident": its `ident.json`'s digest}.
+    /// IDENT -> {"blocks": [its decision blocks' digests], "ident": its `ident.json`'s digest}.
     pub pages: Map<String, Value>,
     pub research: String,
 }
@@ -46,10 +46,23 @@ impl Claim {
     }
 }
 
-/// An ident's `decision.md` at `root`, "" where it has none.
-pub fn decision(root: &Path, ident: &str) -> String {
-    std::fs::read_to_string(root.join(super::DIR).join(ident).join("decision.md"))
-        .unwrap_or_default()
+/// An ident's decision files at `root` in their order, each with its text ("" where it has none): `decision.md` in the old layout,
+/// `CLAUDE.md` then `why.md` in the new (feature 483 plan D3, `super::decision_files`).
+pub fn decision(root: &Path, ident: &str) -> Vec<(&'static str, String)> {
+    let dir = root.join(super::DIR).join(ident);
+    super::decision_files(&dir)
+        .iter()
+        .map(|f| (*f, std::fs::read_to_string(dir.join(f)).unwrap_or_default()))
+        .collect()
+}
+
+/// An ident's decision blocks at `root`: each of its decision files' blocks (`blocks`), chained in the files' order (483 plan D3) -
+/// an old-layout ident's are its `decision.md`'s alone, as before.
+pub fn decision_blocks(root: &Path, ident: &str) -> Vec<(String, String)> {
+    decision(root, ident)
+        .iter()
+        .flat_map(|(_, text)| blocks(text))
+        .collect()
 }
 
 /// An ident's `ident.json` at `root`, "" where it has none.
@@ -58,7 +71,7 @@ pub fn ident_json(root: &Path, ident: &str) -> String {
         .unwrap_or_default()
 }
 
-/// A `decision.md`'s blocks, folded as a procedure section's are (`units::section_blocks`), each with its digest.
+/// A decision file's blocks, folded as a procedure section's are (`units::section_blocks`), each with its digest.
 pub fn blocks(text: &str) -> Vec<(String, String)> {
     section_blocks(text)
         .into_iter()
@@ -127,7 +140,7 @@ fn unit_of(path: &str, text: &str, at: usize) -> (String, usize, String) {
 fn pages(root: &Path, names: &[String]) -> (Map<String, Value>, String) {
     let mut out = Map::new();
     for n in names.iter().filter(|n| !WORDS.contains(&n.as_str())) {
-        let digests: Vec<String> = blocks(&decision(root, n))
+        let digests: Vec<String> = decision_blocks(root, n)
             .into_iter()
             .map(|(d, _)| d)
             .collect();

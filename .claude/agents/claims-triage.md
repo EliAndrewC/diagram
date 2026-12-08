@@ -28,8 +28,9 @@ A section headed `<path>::<name> (a unit of code; its diff against origin/main)`
 code since main, then its claims (feature 385 T116): there the question is whether the CHANGE to the code could change a claim's
 verdict - a figure, a test, an order or a branch the claim describes - not whether the code is right.
 
-A PROCESS triage (`make claims-triage KIND=process`, feature 479 T15) has a section per process decision whose `decision.md` changed,
-its claims the tooling's citations of that decision: the same question, whether a changed block bears on what the code does.
+A PROCESS triage (`make claims-triage KIND=process`, feature 479 T15) has a section per process decision whose `decision.md` (old
+layout) or `CLAUDE.md` and `why.md` (new layout) changed, its claims the tooling's citations of that decision: the same question,
+whether a changed block bears on what the code does.
 
 ## How you decide
 

@@ -1,6 +1,6 @@
 //! The process claims (feature 479 T15; spec FR-012, FR-020; plan D9, D14; the GM 2026-12-07, "I do like your idea for reusing the
 //! existing machinery"): a `PROCESS:` citation is a claim of the unit it sits in, owed a check when it is new or when its unit's code
-//! or what it cites - its ident's `decision.md` and `ident.json` - moved since its last verdict, and run through the claims verbs with
+//! or what it cites - its ident's `decision.md` (or `CLAUDE.md` and `why.md`, 483 plan D3) and `ident.json` - moved since its last verdict, and run through the claims verbs with
 //! `--kind process` (`make claims-owed KIND=process`, and `claims-triage`, `claims-triaged`, `claims-bundle`, `claims-checked`,
 //! `claims-report` the same). Its rows are kept in their own index, `docs/process/claims-index.json`, of the research index's form
 //! and written by the same code (`index::save_index`, `triage::record_triage`), the research index untouched (the spec's Out of
@@ -42,6 +42,23 @@ pub const DIR: &str = "docs/process";
 pub const INDEX: &str = "docs/process/claims-index.json";
 /// The `decision.md` blocks the index's rows were judged at, by digest: what a triage shows as removed.
 pub const BLOCKS: &str = "docs/process/claims-blocks.json";
+/// An ident's decision files in the old layout (feature 483 plan D2): what it decided and why, in one file.
+pub const OLD_LAYOUT: [&str; 1] = ["decision.md"];
+/// An ident's decision files in the new layout (483 plan D2, D3), in the order they are read: the rule card, then its why.
+pub const NEW_LAYOUT: [&str; 2] = ["CLAUDE.md", "why.md"];
+
+/// The decision files of the ident whose directory is `dir` (483 plan D3): the new layout's where it holds no `decision.md` and
+/// either of the new layout's files, the old layout's otherwise - a mix is `check process-idents`' refusal, read here as old.
+#[must_use]
+pub fn decision_files(dir: &Path) -> &'static [&'static str] {
+    let new = !dir.join(OLD_LAYOUT[0]).exists() && NEW_LAYOUT.iter().any(|f| dir.join(f).exists());
+    if new {
+        &NEW_LAYOUT
+    } else {
+        &OLD_LAYOUT
+    }
+}
+
 /// The verdicts a process claim takes (D14): `NEEDS-RESEARCH` and `UNCLAIMED` not among them.
 pub const VERDICTS: [&str; 4] = ["IN-STEP", "DRIFTED", "MISLABELED", "CANNOT-TELL"];
 

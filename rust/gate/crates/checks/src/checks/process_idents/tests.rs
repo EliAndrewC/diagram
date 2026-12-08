@@ -622,4 +622,5 @@ fn a_bad_argument_is_a_usage_error() {
 }
 
 mod criteria;
+mod layouts;
 mod view;
