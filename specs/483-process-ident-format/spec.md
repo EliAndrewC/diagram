@@ -212,6 +212,7 @@ by `wc -c`; "The items kept elsewhere" restates coverage.jsonl by hand; "Every m
 
 - 2026-12-08, round 1: CHANGES REQUIRED, 1 item (FR-009 adds the agent contracts), applied.
 - 2026-12-08, round 2: FAITHFUL.
+- 2026-12-08, the plan's round 1 (25a4d67abd): FAITHFUL, SC-001's last clause and SC-008 judged with the plan.
 
 ## Assumptions
 
