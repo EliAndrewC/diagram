@@ -1074,6 +1074,42 @@ check "a sync-in by hand" 0 $?
 grep -q '^- - layout coordinator$' "$glog" && yes_ || no_ "a hand sync-in asked its layout query under the hook's no-build: $(cat "$glog")"
 }
 
+case_44() {  # 477 T188: not yet measured
+echo "44. the prompt hook's sync-in takes main through take-tip with its archive's gate calls building none (477 T188)"
+# red before T188: sync_in ran take-tip.sh outside built_only, so where the clone's uncommitted work sent the take there and only the
+# archive conflicted, archive_merge asked `layout common` with neither L7R_GATE_STALE_OK nor L7R_GATE_NO_BUILD and `land
+# --merge-archive` with STALE_OK alone - either could build the gate inside the hook's 60 s (477 T184's tier review, finding f390).
+# case_36's fixture (both sides tick into one archive, the clone holding an uncommitted tasks.md), its gate case_43's logging wrapper
+D=$(topology hook-take)
+local c real glog; c="$D/main/.worktrees/c"; glog="$D/gate-calls"
+real=$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh
+split() { ( cd "$1" && scripts/gates/l7r-gate.sh plan split 461 >/dev/null ); }
+( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/461-x && printf '# plan\n' > specs/461-x/plan.md \
+  && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n' > specs/461-x/tasks.md \
+  && printf '# 461-x - ticked\n\n- [x] T1 one\n' > specs/461-x/tasks-done.md && split . && git add -A && git commit -qm archive \
+  && git push -q "$D/github.git" HEAD:main )
+OUT=$(syncmain "$D" sync-in); check "sync-in takes the archive" 0 $?
+( cd "$c" && printf -- '- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n' > specs/461-x/tasks.md \
+  && printf '# 461-x - ticked\n\n- [x] T92 ninety-two\n' > specs/461-x/tasks-done.md && split . && git add -A && git commit -qm "tick T92" )
+( cd "$D/seed" && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n' > specs/461-x/tasks.md \
+  && printf '# 461-x - ticked\n\n- [x] T240 two-four-oh\n' > specs/461-x/tasks-done.md && split . \
+  && git add -A && git commit -qm "tick T240" && git push -q "$D/github.git" HEAD:main )
+printf -- '- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n- [ ] T301 filed\n' > "$c/specs/461-x/tasks.md"
+cat > "$c/scripts/gates/l7r-gate.sh" <<EOF
+#!/usr/bin/env bash
+printf '%s %s %s\n' "\${L7R_GATE_STALE_OK:--}" "\${L7R_GATE_NO_BUILD:--}" "\$*" >> "$glog"
+exec "$real" "\$@"
+EOF
+OUT=$(cd "$c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in --background-render 2>&1)
+check "the hook's sync-in over the clone's tick and its uncommitted tasks.md" 0 $?
+expect_out "a pull would stop on the clone's uncommitted specs/461-x/tasks.md"
+git -C "$c" merge-base --is-ancestor "$(git -C "$D/github.git" rev-parse main)" HEAD && yes_ || no_ "the clone did not take GitHub main: $OUT"
+[ -f "$c/specs/461-x/archive/tasks-done/003-T92-T92.md" ] && yes_ || no_ "the archive's rule did not renumber the clone's part: $(ls "$c/specs/461-x/archive/tasks-done" 2>&1)"
+grep -q '^[^ ]* [^ ]* layout common$' "$glog" && grep -q '^[^ ]* [^ ]* land --merge-archive$' "$glog" && yes_ \
+  || no_ "the take's archive merge did not ask the gate: $(cat "$glog" 2>/dev/null)"
+grep -v '^1 1 ' "$glog" >/dev/null && no_ "a gate query on the hook's take could build: $(grep -v '^1 1 ' "$glog")" || yes_
+}
+
 # GUARD_EDIT_OK: feature 375 amendment 4 (FR-022) - THE CASES RUN IN PARALLEL PARTS. This suite is held to the whole scripts
 # tree (feature 172: its push path reaches scripts at run time), so every script change re-runs it, and at 202-230 s it was
 # the long pole of a parallel hooks-test (specs/375-enforced-wave-process/research.md R3). Each case builds its own fixture
@@ -1081,7 +1117,7 @@ grep -q '^- - layout coordinator$' "$glog" && yes_ || no_ "a hand sync-in asked 
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41 case_42 case_43)
+CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41 case_42 case_43 case_44)
 declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2 [case_39]=1 [case_40]=4)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite

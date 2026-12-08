@@ -318,8 +318,10 @@ sync_in() { # [--mirror-only] [--background-render]
   owed=$("$take" --owed origin/main) || die "could not read what GitHub main changes under the clone's uncommitted edits (above)"
   if [ -n "$owed" ]; then
     echo "sync-with-main: a pull would stop on the clone's uncommitted $(printf '%s ' $owed)- taking GitHub main with that work kept (take-tip.sh)"
+    # through built_only (477 T188): the take's archive merge asks `layout common` and `land --merge-archive`, and its tasks driver
+    # `land --merge-tasks`, each a child of take-tip's Python that inherits this environment - so the hook's take builds no gate
     GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=merge.union.driver GIT_CONFIG_VALUE_0="$UNION_BY_ROW" \
-      GIT_CONFIG_KEY_1=merge.tasks.driver GIT_CONFIG_VALUE_1="$TASKS_BY_BLOCK" "$take" origin/main \
+      GIT_CONFIG_KEY_1=merge.tasks.driver GIT_CONFIG_VALUE_1="$TASKS_BY_BLOCK" built_only "$take" origin/main \
       || die "the clone did not take GitHub main (above) - commit or set aside the work named, then sync-in again"
   else
     git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" -c merge.tasks.driver="$TASKS_BY_BLOCK" \
