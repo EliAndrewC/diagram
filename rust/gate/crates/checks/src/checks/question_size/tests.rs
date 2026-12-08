@@ -208,6 +208,28 @@ fn base_names_the_revision_a_delta_run_diffs_against() {
     assert_eq!(cli_with(&args, &dir, None).code, 1);
 }
 
+/// 484 T17: a `--base` that names no commit is a usage naming it, not a run on whatever an empty base diffs to.
+#[test]
+fn a_base_that_does_not_resolve_is_a_usage_naming_it_not_a_pass() {
+    let dir = repo("bad-base");
+    put(&dir, Q, &near_cap(KEPT));
+    commit(&dir);
+    put(&dir, Q, &near_cap(CUT));
+    commit(&dir);
+    based(&dir);
+    let said = cli_with(&["--base".to_owned(), "no-such-rev".to_owned()], &dir, None);
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    assert!(
+        said.stderr.contains("--base no-such-rev"),
+        "{}",
+        said.stderr
+    );
+    assert!(said.stderr.contains(super::USAGE), "{}", said.stderr);
+    let opt = cli_with(&["--base".to_owned(), "--all".to_owned()], &dir, None);
+    assert_eq!(opt.code, 2, "an option is no rev: {}", opt.stdout);
+    assert_eq!(cli_with(&["--base".to_owned()], &dir, None).code, 2);
+}
+
 /// 451 T184: a page's own limit is read only with the size-exception check's verdict, and only above the cap.
 #[test]
 fn a_page_limit_needs_its_verdict_and_raises_the_cap_for_that_page_alone() {

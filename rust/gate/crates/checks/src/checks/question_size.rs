@@ -14,6 +14,7 @@ use super::moves::moved_only;
 use super::{git_text, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-question-size";
+const USAGE: &str = "usage: l7r-gate check question-size [--report | --all] [--base <rev>]\n";
 const CAP: usize = 20_000;
 const RECORD: &str = "research";
 const COMPANIONS: [&str; 2] = [".notes.html", ".originals.html"];
@@ -187,14 +188,33 @@ fn cli_with(args: &[String], root: &Path, escape: Option<&str>) -> Outcome {
     };
     let limit = |q: &str| limits.get(q).copied().unwrap_or(CAP);
     let all = args.iter().any(|a| a == "--all");
-    let base = args
+    let base = match args
         .iter()
         .position(|a| a == "--base")
-        .and_then(|i| args.get(i + 1))
-        .map_or_else(
-            || merge_base(root),
-            |b| git_text(root, &["rev-parse", b]).trim().to_owned(),
-        );
+        .map(|i| args.get(i + 1))
+    {
+        None => merge_base(root),
+        // `^{commit}` keeps a rev from reading as an option and asks a commit; one that fails, or none given, is refused, not
+        // a run on whatever an empty base diffs to (484 T17, md-size's 484 T15).
+        Some(None) => return Outcome::usage(USAGE),
+        Some(Some(b)) => {
+            let sha = git_text(
+                root,
+                &[
+                    "rev-parse",
+                    "--verify",
+                    "--quiet",
+                    &format!("{b}^{{commit}}"),
+                ],
+            );
+            if sha.trim().is_empty() {
+                return Outcome::usage(&format!(
+                    "question-size: --base {b} names no commit\n{USAGE}"
+                ));
+            }
+            sha.trim().to_owned()
+        }
+    };
     let pages = if all {
         every(root)
     } else {
