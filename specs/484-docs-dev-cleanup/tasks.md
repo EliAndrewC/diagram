@@ -38,3 +38,5 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T21 the inventory row for the deleted /diagram/dev/placement-stages/ (484 T19, 0b1298ba39) says 46 entries; the coordinator compared only the 44 regular files ls listed against dev/placement-stages-frozen (43 identical, hamlet-placement.html an older copy) - the other 2 entries (likely directories or dotfiles) were not compared before the delete and cannot be now (untracked, gone); the row must say so
       research: rendering
+- [ ] T22 specs/484-docs-dev-cleanup/moved.md's row for /diagram/dev/placement-stages/ (484 T19) says '46 untracked files ... its files are held by the tracked dev/placement-stages-frozen/'; only the 44 regular files ls listed were compared (43 identical, hamlet-placement.html an older copy), the other 2 of the 46 entries not compared and cannot be now - say so, as T21 did for inventory table row 32
+      research: rendering
