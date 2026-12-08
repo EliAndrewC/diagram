@@ -138,6 +138,28 @@ pub fn ask_gate(dir: &Path, script: &Path, args: &[&str], stdin: &str) -> Said {
     })
 }
 
+/// [`ask_gate`] for a hook's state query (`own-make`, `lock held`), which runs the binary there is, stale or not, and never builds
+/// one (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): with none it answers 1 at once. WHY (477 T180): the prompt's `lock held` query of the
+/// coordinator's launcher, its `l7r-gate` stale after develop moved, rebuilt it in the foreground behind a build slot every builder
+/// held, and the UserPromptSubmit hook ran past its 60 s timeout (2026-12-08 12:43:58Z and 12:44:58Z, each killed at 60.0 s, the
+/// coordinator's gate rebuilt only at 12:47:09Z). A stale binary answers these queries as well as a fresh one. Its call proves no
+/// freshness (`GATE_FRESH`): the binary it ran may be stale.
+// GUARD_EDIT_OK: 477 T180 - adding an operation: a hook's gate query that never builds, nothing loosened
+#[must_use]
+pub fn ask_gate_built(dir: &Path, script: &Path, args: &[&str]) -> Said {
+    let mut bash = command("bash");
+    bash.env("L7R_GATE_STALE_OK", "1")
+        .env("L7R_GATE_NO_BUILD", "1");
+    let s = script.to_string_lossy();
+    let all: Vec<&str> = std::iter::once(s.as_ref())
+        .chain(args.iter().copied())
+        .collect();
+    asked(bash, dir, &all, "").unwrap_or(Said {
+        code: -1,
+        ..Said::default()
+    })
+}
+
 /// [`ask_gate`] with no stdin and a limit, as [`ask_within`] asks a program (451 T500: the gate-write guard's tree check). A call
 /// killed at its limit answers -1 and proves nothing.
 #[must_use]
@@ -421,8 +443,8 @@ mod tests {
     use std::time::Duration;
 
     use super::{
-        ask, ask_gate, ask_gate_within, ask_git_private, ask_started, ask_within, gate_binary,
-        stale, within, within_by,
+        ask, ask_gate, ask_gate_built, ask_gate_within, ask_git_private, ask_started, ask_within,
+        gate_binary, stale, within, within_by,
     };
 
     #[test]
@@ -723,5 +745,56 @@ mod tests {
             .join("tool/l7r-gate");
         assert_eq!(gate_binary(&launcher), Some(default));
         assert_eq!(gate_binary(Path::new("scripts/gates/l7r-gate.sh")), None);
+    }
+
+    /// 477 T180: a hook's state query through the real launcher, its binary stale (older than every source), runs that binary and
+    /// builds nothing - the cargo seam is never called; with no binary at all it answers 1 at once, never building one from nothing.
+    #[test]
+    fn a_hooks_gate_query_runs_the_stale_binary_and_builds_nothing() {
+        let d = crate::tempdir::TempDir::new("ask-gate-built");
+        let launcher = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../scripts/gates/l7r-gate.sh")
+            .canonicalize()
+            .unwrap();
+        let (bin, cargo, built) = (
+            d.path().join("tool/l7r-gate"),
+            d.path().join("cargo"),
+            d.path().join("built"),
+        );
+        std::fs::create_dir_all(bin.parent().unwrap()).unwrap();
+        std::fs::write(&bin, "#!/bin/sh\necho \"ran $*\"\n").unwrap();
+        std::fs::write(
+            &cargo,
+            format!("#!/bin/sh\necho x >> {}\n", built.display()),
+        )
+        .unwrap();
+        for f in [&bin, &cargo] {
+            std::fs::set_permissions(f, std::os::unix::fs::PermissionsExt::from_mode(0o755))
+                .unwrap();
+        }
+        File::options()
+            .write(true)
+            .open(&bin)
+            .unwrap()
+            .set_modified(std::time::UNIX_EPOCH + Duration::from_secs(86_400))
+            .unwrap();
+        // the seams reach the launcher, a child process, by a wrapper: `crate::env` is the test thread's map alone
+        let wrap = d.path().join("l7r-gate.sh");
+        std::fs::write(
+            &wrap,
+            format!(
+                "unset L7R_GATE_FRESH L7R_TOOLS_DIR\nL7R_GATE_TARGET={} L7R_GATE_CARGO={} exec bash {} \"$@\"\n",
+                d.path().display(),
+                cargo.display(),
+                launcher.display()
+            ),
+        )
+        .unwrap();
+        let said = ask_gate_built(d.path(), &wrap, &["lock", "held", "/g"]);
+        assert_eq!((said.code, said.out.as_str()), (0, "ran lock held /g"));
+        assert!(!built.exists());
+        std::fs::remove_file(&bin).unwrap();
+        let none = ask_gate_built(d.path(), &wrap, &["own-make", ""]);
+        assert_eq!((none.code, built.exists()), (1, false));
     }
 }

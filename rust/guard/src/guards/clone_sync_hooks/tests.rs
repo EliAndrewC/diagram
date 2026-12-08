@@ -902,6 +902,26 @@ fn own_make_is_asked_by_bash_and_once_a_prompt() {
     ));
 }
 
+/// 477 T180: the prompt's two gate queries - `own-make` of the hook's tree's launcher, `lock held` of the clone's - run the binary
+/// there is and build none (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): a stale coordinator gate rebuilt behind a held build slot ran
+/// the UserPromptSubmit hook past its 60 s timeout on 2026-12-08.
+#[test]
+fn the_prompts_gate_queries_build_no_gate() {
+    let w = World::new("gate-no-build");
+    let asked = w.gitdir.join("gate-asked");
+    let stub = format!(
+        "echo \"$1 ${{L7R_GATE_STALE_OK:-}}${{L7R_GATE_NO_BUILD:-}}\" >> {}\nexit 1\n",
+        asked.display()
+    );
+    script(&w.tree.join("scripts/gates/l7r-gate.sh"), &stub);
+    script(&w.clone.join("scripts/gates/l7r-gate.sh"), &stub);
+    let _ = w.prompt("s", "");
+    assert_eq!(
+        std::fs::read_to_string(&asked).unwrap(),
+        "own-make 11\nlock 11\n"
+    );
+}
+
 /// 461 T20 (plan D9): the prompt prints each line the lane owes the coordinator past the read mark, once, and moves the mark, so a
 /// `make lane-wait` killed early loses nothing and a re-armed one does not print it again; before the only-session return, so a
 /// coordinator whose builders are subagents is told too; a repository with no lane prints nothing and is left with no `l7r-lane/`.

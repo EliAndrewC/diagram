@@ -23,7 +23,7 @@ use crate::shared::log;
 use crate::shared::make::targets;
 use crate::shared::session::Session;
 use crate::shared::state::field;
-use crate::shared::tool::{ask, ask_gate, ask_started, within, Said};
+use crate::shared::tool::{ask, ask_gate_built, ask_started, within, Said};
 
 /// The guard.
 /// The tools it takes: an edit, for the routing and the stale base, and a Bash call, for the behind-main notice. The shell was wired
@@ -113,19 +113,21 @@ impl Ctx<'_> {
         self.making(clone) || locked(clone)
     }
 
-    /// A make run in `clone` (`l7r-gate own-make`), asked of this tree's launcher through the shared gate asker (451 T500).
+    /// A make run in `clone` (`l7r-gate own-make`), asked of this tree's launcher through the shared gate asker (451 T500), by the
+    /// binary there is and never a build (477 T180, `ask_gate_built`: a stale gate rebuilt here ran the prompt past its 60 s timeout).
+    // GUARD_EDIT_OK: 477 T180 - fixing a guard: its own-make and lock-held queries build no gate inside the hook, nothing loosened
     fn making(&self, clone: &Path) -> bool {
         let gate = self.tree.join("scripts/gates/l7r-gate.sh");
-        ask_gate(clone, &gate, &["own-make", ""], "").ok()
+        ask_gate_built(clone, &gate, &["own-make", ""]).ok()
     }
 }
 
-/// A running gate's lock in `clone` (`l7r-gate lock held`), asked of the clone's own launcher.
+/// A running gate's lock in `clone` (`l7r-gate lock held`), asked of the clone's own launcher by the binary there is (477 T180).
 fn locked(clone: &Path) -> bool {
     let lock = clone.join("scripts/gates/l7r-gate.sh");
     lock.is_file() && {
         let gitdir = git(clone, &["rev-parse", "--absolute-git-dir"]).out;
-        ask_gate(Path::new("/"), &lock, &["lock", "held", &gitdir], "").ok()
+        ask_gate_built(Path::new("/"), &lock, &["lock", "held", &gitdir]).ok()
     }
 }
 
