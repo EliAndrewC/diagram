@@ -8,6 +8,7 @@
 //! - SUPERSEDED with a later hand-in of its task IN THIS BATCH (formed or carried ahead - its repair among them, which answers its
 //!   ejection): CARRIED AHEAD of the hand-in, in `built_on`'s order (oldest first), so the two land in order in one batch; its
 //!   superseder put off, cut behind a held hand-in or itself ejected, nothing answers its red, and the hand-in WAITS (477 T178);
+//!   a superseder formed but past a later wait's cut answers nothing either, and the cut moves back before that hand-in (477 T185);
 //! - any other state (ejected with its repair not yet handed in, waiting on its closing half, ...): the hand-in WAITS - the batch is
 //!   cut short of it, as [`super::form`] cuts at a held hand-in, so nothing lands ahead of it; the runner says the wait once.
 //!
@@ -48,6 +49,8 @@ pub fn chained<'a>(
     let whole = formed.clone();
     let lane: Vec<(&'a HandIn, HandInState)> = w.hand_ins.iter().zip(log::states(w)).collect();
     let mut batch: Vec<&'a HandIn> = Vec::new();
+    // each superseded dependency carried ahead, with where its dependent's run starts in `batch`
+    let mut carried: Vec<(usize, &'a HandIn)> = Vec::new();
     for h in formed {
         let mut ahead: Vec<&'a HandIn> = Vec::new();
         for x in built_on(&h.commit) {
@@ -58,31 +61,22 @@ pub fn chained<'a>(
             if on.commit == h.commit || batch.iter().chain(&ahead).any(has) {
                 continue;
             }
-            // a superseder of `on` (a later hand-in sharing its task, `log::superseded`) this batch carries: formed, or carried ahead
-            let answered = || {
-                w.all
-                    .iter()
-                    .skip_while(|o| o.commit != on.commit)
-                    .skip(1)
-                    .filter(|o| o.shares(on))
-                    .any(|o| {
-                        whole
-                            .iter()
-                            .chain(&batch)
-                            .chain(&ahead)
-                            .any(|b| b.commit == o.commit)
-                    })
-            };
             match state {
                 HandInState::Landed => {}
                 HandInState::Ejected(r) if moots.contains(r.as_str()) => {}
-                HandInState::Superseded if answered() => ahead.push(on),
+                HandInState::Superseded
+                    if answered(w, on, whole.iter().chain(&batch).chain(&ahead)) =>
+                {
+                    carried.push((batch.len(), on));
+                    ahead.push(on);
+                }
                 other => {
                     let wait = Wait {
                         change: h,
                         on,
                         state: other.clone(),
                     };
+                    cut_unanswered(w, &mut batch, &carried);
                     return Chained {
                         batch,
                         wait: Some(wait),
@@ -94,6 +88,33 @@ pub fn chained<'a>(
         batch.push(h);
     }
     Chained { batch, wait: None }
+}
+
+/// Whether `among` holds a superseder of `on`: a later hand-in sharing its task (`log::superseded`), `later` read by `w.all`'s order.
+fn answered<'b>(
+    w: &World<'_>,
+    on: &HandIn,
+    among: impl Iterator<Item = &'b &'b HandIn> + Clone,
+) -> bool {
+    w.all
+        .iter()
+        .skip_while(|o| o.commit != on.commit)
+        .skip(1)
+        .filter(|o| o.shares(on))
+        .any(|o| among.clone().any(|b| b.commit == o.commit))
+}
+
+/// A WAIT'S CUT KEEPS NO SUPERSEDED DEPENDENCY WITHOUT ITS SUPERSEDER (477 T185, the tier review of lane-325's f386): a dependency
+/// was carried ahead because its superseder was formed, but a superseder formed past the wait is cut with it, and the dependency
+/// would land with nothing to answer its red. `batch` is cut back to before the first dependent whose carried dependency has no
+/// superseder left in it, again until every one kept has one (a cut can take an earlier one's superseder too).
+fn cut_unanswered<'a>(w: &World<'a>, batch: &mut Vec<&'a HandIn>, carried: &[(usize, &'a HandIn)]) {
+    while let Some(&(start, _)) = carried
+        .iter()
+        .find(|(start, on)| *start < batch.len() && !answered(w, on, batch.iter()))
+    {
+        batch.truncate(start);
+    }
 }
 
 /// The commits of `changes` (a batch's, in order) a later one of them is built on (`built_on`): those [`chained`] carried ahead,

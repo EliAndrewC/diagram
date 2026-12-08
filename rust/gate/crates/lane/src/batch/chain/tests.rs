@@ -195,3 +195,33 @@ fn a_dependency_handed_in_later_cuts_the_batch_waiting() {
         Some((R369.to_owned(), B39.to_owned(), HandInState::Waiting))
     );
 }
+
+/// A SUPERSEDER FORMED BEHIND A HAND-IN THAT WAITS (477 T185, the tier review of lane-325's f386): b39f875c33's repair 91b6941ba5 is
+/// formed after a hand-in of another task built on b39f875c33, and itself built on fc8f56713b, ejected with no repair handed in. The
+/// repair waits, so b39f875c33 carried ahead of the first would land with nothing to answer its red: the batch is cut back to before
+/// that hand-in, and the wait names the repair's.
+#[test]
+fn a_hand_in_whose_superseded_dependency_is_answered_only_past_a_wait_is_cut() {
+    let pool = [
+        done("484 T13", B39, &[]),
+        done("484 T23", FC8, &[]),
+        done("470 T9", OTHER, &[B39]),
+        done("484 T13", R369, &[B39, FC8]),
+    ];
+    let lane = [
+        json!({"event": "batch", "batch": "lane-321", "changes": [B39, FC8]}),
+        json!({"event": "eject", "batch": "lane-321", "change": B39, "repair": "r369", "why": "refusal"}),
+        json!({"event": "eject", "batch": "lane-321", "change": FC8, "repair": "r400", "why": "refusal"}),
+        json!({"event": "landed", "batch": "lane-321", "landed": [], "ejected": [B39, FC8]}),
+    ];
+    let (batch, wait) = run(&pool, &lane, &[]);
+    assert!(batch.is_empty(), "{batch:?}");
+    assert_eq!(
+        wait,
+        Some((
+            R369.to_owned(),
+            FC8.to_owned(),
+            HandInState::Ejected("r400".to_owned())
+        ))
+    );
+}
