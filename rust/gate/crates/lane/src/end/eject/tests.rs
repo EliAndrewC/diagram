@@ -266,16 +266,29 @@ fn a_task_is_ejected_only_by_an_eject_word_before_its_feature_and_task_in_one_cl
 #[test]
 fn a_ruling_that_keeps_the_change_in_other_words_does_not_eject_it() {
     // 477 T158: a negating word anywhere in the clause before the task, not only the word just before the eject word
-    for what in [
+    let ejected: Vec<&str> = [
         "Re-run without ejecting 454 T15",
         "Rather than ejecting 454 T15, run the rest",
         "There is no need to eject 454 T15",
         "Eject neither 454 T15 nor 477 T141",
         "Instead of ejecting 454 T15, end the batch",
         "Eject nothing: 454 T15 stays",
-    ] {
-        assert!(!super::ejects(what, "454", "T15"), "{what}");
-    }
+        // 477 T160: a word that leaves the task out of the ejection, or keeps it
+        "Eject everything except 454 T15",
+        "Eject 477 T141 except 454 T15",
+        "Eject 477 T141 to keep 454 T15",
+        "Eject everything excluding 454 T15",
+        "Eject everything other than 454 T15",
+        "Eject everything apart from 454 T15",
+        "Eject everything save 454 T15",
+        "Eject 477 T141 keeping 454 T15",
+        "Eject 477 T141 to leave 454 T15 in",
+        "Eject 477 T141 leaving 454 T15",
+    ]
+    .into_iter()
+    .filter(|what| super::ejects(what, "454", "T15"))
+    .collect();
+    assert_eq!(ejected, Vec::<&str>::new());
     assert!(!super::ejects(
         "Eject neither 454 T15 nor 477 T141",
         "477",
@@ -285,6 +298,11 @@ fn a_ruling_that_keeps_the_change_in_other_words_does_not_eject_it() {
         "(2) Eject 454 T15 to a fix-up repair",
         "454",
         "T15"
+    ));
+    assert!(super::ejects(
+        "Eject 477 T141 except 454 T15",
+        "477",
+        "T141"
     ));
     assert!(super::ejects(
         "Run the rest, then eject 454 T15",

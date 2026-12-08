@@ -199,10 +199,29 @@ fn ejects(what: &str, feature: &str, task: &str) -> bool {
     })
 }
 
-/// The words that negate an eject word anywhere before its task in one clause (477 T158).
-const NEGATING: [&str; 11] = [
-    "not", "never", "no", "don't", "without", "rather", "instead", "neither", "nor", "need",
+/// The words that negate an eject word anywhere before its task in one clause (477 T158), and those that leave the task out of the
+/// ejection or keep it ("Eject everything except 454 T15", "Eject 477 T141 to keep 454 T15", 477 T160).
+const NEGATING: [&str; 20] = [
+    "not",
+    "never",
+    "no",
+    "don't",
+    "without",
+    "rather",
+    "instead",
+    "neither",
+    "nor",
+    "need",
     "nothing",
+    "except",
+    "excluding",
+    "other",
+    "apart",
+    "save",
+    "keep",
+    "keeping",
+    "leave",
+    "leaving",
 ];
 
 /// `word` without the punctuation around it, its apostrophe kept.
