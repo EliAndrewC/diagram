@@ -357,3 +357,58 @@ fn a_stopped_filing_names_make_file_pages() {
     );
     assert!(!said.stderr.contains("make file-staged"), "{}", said.stderr);
 }
+
+/// 477 T157, RED FIRST (lane-294's f370): every other reply `filing` can give from the pages door names `make file-pages` too, never
+/// `make file-staged`, which refuses that tree - a directory held back ("the next make file-staged files it then"), a swap lost past
+/// the bound ("run make file-staged again") and a commit made in the tree under the filing ("the next make file-staged files it").
+/// T147's rewrite took two exact phrases and left these three.
+#[test]
+fn no_pages_tree_reply_names_make_file_staged() {
+    let proc = std::path::Path::new("/proc");
+    let names_its_own_door = |said: &l7r_gate_core::Reply, what: &str| {
+        let text = format!("{}{}", said.stdout, said.stderr);
+        assert!(text.contains(what), "{text}");
+        assert!(text.contains("make file-pages"), "{text}");
+        assert!(!text.contains("make file-staged"), "{text}");
+    };
+    // a draft spec a page session committed: held back, the tree keeping it
+    let w = World::new("file-pages-held-door", STAGED);
+    let pages = pages_tree(&w);
+    commit_on(
+        &pages,
+        "HEAD",
+        &[(
+            "specs/467-a/spec.md",
+            "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n",
+        )],
+        "a page session's draft",
+    );
+    let said = file_pages(&pages);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    names_its_own_door(&said, "held back");
+    // every swap lost to a hand-in: the tree's commit left unfiled
+    let w = World::new("file-pages-lost-door", STAGED);
+    let pages = pages_tree(&w);
+    page_commit(&pages, "<p>one</p>\n");
+    let (tool, k) = (w.tool.clone(), std::cell::Cell::new(0));
+    let always = || {
+        k.set(k.get() + 1);
+        super::hand_in_at(&tool, &[(&format!("rust/n{}.rs", k.get()), "fn n() {}\n")]);
+    };
+    let said = super::super::pages::file_pages_at(&pages, proc, None, Some(&always));
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    names_its_own_door(&said, "times running");
+    // a commit made in the tree while the filing ran: left there
+    let w = World::new("file-pages-under-door", STAGED);
+    let pages = pages_tree(&w);
+    page_commit(&pages, "<p>one</p>\n");
+    let tree = pages.clone();
+    let writer = move || {
+        put(&tree, "docs/late.md", "a late session's line\n");
+        git(&tree, &["add", "-A"]);
+        git(&tree, &["commit", "-qm", "a commit under the filing"]);
+    };
+    let said = super::super::pages::file_pages_at(&pages, proc, None, Some(&writer));
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    names_its_own_door(&said, "moved under the filing");
+}

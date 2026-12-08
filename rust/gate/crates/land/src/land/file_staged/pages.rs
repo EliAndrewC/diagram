@@ -54,7 +54,17 @@ pub fn file_pages(tree: &Path) -> Reply {
 /// [`file_pages`] with the processes read from `proc` and the queue's own filing named by `end` (its runner's pid, [`END_VAR`]).
 #[must_use]
 pub fn file_pages_in(tree: &Path, proc: &Path, end: Option<&str>) -> Reply {
-    let reply = run(tree, proc, end)
+    file_pages_at(tree, proc, end, None)
+}
+
+/// [`file_pages_in`] with `between` the test seam between the commit and the swap ([`super::filed`]; none outside the tests).
+pub(super) fn file_pages_at(
+    tree: &Path,
+    proc: &Path,
+    end: Option<&str>,
+    between: Option<&dyn Fn()>,
+) -> Reply {
+    let reply = run(tree, proc, end, between)
         .unwrap_or_else(|why| said(String::new(), format!("file-staged: {why}\n"), 1));
     // the filing's words name the tree they moved: here the pages tree, never the clone - but only where the tree IS the pages
     // tree: another tree's refusal names the clone as its own door, as `ground` words it (477 T92, lane-266's f347)
@@ -64,19 +74,28 @@ pub fn file_pages_in(tree: &Path, proc: &Path, end: Option<&str>) -> Reply {
     {
         return reply;
     }
-    // and a stopped filing, merged by hand, is run again by its own door: `make file-staged` refuses that tree (477 T147)
+    // and a stopped filing, merged by hand, is run again by its own door: `make file-staged` refuses that tree (477 T147), so
+    // every `make file-staged` a reply names is `make file-pages`, which takes no MSG= (477 T157: a held directory, a lost swap
+    // and a commit made under the filing named it past T147's two phrases)
     let ours = |s: String| {
         s.replace("the clone", "the pages tree")
-            .replace("then make file-staged again", "then make file-pages")
             .replace(
-                "then make file-staged MSG=\"<subject>\" again",
-                "then make file-pages",
+                "make file-staged MSG=\"<subject>\" again",
+                "make file-pages",
             )
+            .replace("make file-staged again", "make file-pages")
+            .replace("make file-staged MSG=\"<subject>\"", "make file-pages")
+            .replace("make file-staged", "make file-pages")
     };
     said(ours(reply.stdout), ours(reply.stderr), reply.code)
 }
 
-fn run(tree: &Path, proc: &Path, end: Option<&str>) -> Result<Reply, String> {
+fn run(
+    tree: &Path,
+    proc: &Path,
+    end: Option<&str>,
+    between: Option<&dyn Fn()>,
+) -> Result<Reply, String> {
     if let Some(why) = ground(tree, Door::Pages)? {
         return Ok(refused(&why));
     }
@@ -88,7 +107,7 @@ fn run(tree: &Path, proc: &Path, end: Option<&str>) -> Result<Reply, String> {
         return Ok(refused(&format!("the pages tree's page-session queue is running (pid {}, its run log {}) and a filing would move its checkout under it; its end files the tree itself - make file-pages once the queue has ended (ALL DONE in its run log)", q.pid, q.run_log)));
     }
     let left = lines(&git(tree, &["diff", "HEAD", "--no-renames", "--name-only"])?.1);
-    let mut reply = filing(tree, &left, false, None)?;
+    let mut reply = filing(tree, &left, false, between)?;
     if reply.code == 0 {
         reply.stdout += &synced(tree)?;
     }
