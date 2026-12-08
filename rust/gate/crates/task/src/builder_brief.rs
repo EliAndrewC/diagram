@@ -925,6 +925,13 @@ pub(crate) fn hinted(
                     &clone,
                     env.staged.then_some(STAGING),
                     lines.iter().map(|(_, l)| l.as_str()),
+                    // 477 T190: a pending entry is ours where it names one of these tasks, `<feature>:<task>` in its own feature
+                    &|feature: &str, task: &str| {
+                        lines.iter().any(|(t, _)| {
+                            let (f, id) = t.split_once(':').unwrap_or((key.as_str(), t.as_str()));
+                            id == task && (feature == f || feature.starts_with(&format!("{f}-")))
+                        })
+                    },
                 ),
             ),
         ),

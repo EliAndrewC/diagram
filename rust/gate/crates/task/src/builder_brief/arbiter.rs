@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_gate_reviews::reviews::closing::open_fixes_in;
+use l7r_gate_reviews::reviews::closing::{landing, open_fixes_in};
 
 /// The `ask:` triggers `line` cites: `ask:` and its run of letters, digits, `.`, `_`, `-`, a closing `.` or `-` not its own.
 fn cited(line: &str) -> Vec<String> {
@@ -52,15 +52,29 @@ fn records(clone: &Path, staged: Option<&str>, trigger: &str) -> Vec<String> {
         .collect()
 }
 
-/// The triggers the task `lines` cite whose tooling fix is open, each once in the order cited.
+/// Is `trigger`'s fix already handed in by a task `ours` does not name - an entry of the clone's `arbiter-fix-landing.json` pending
+/// on another feature's or task's hand-in (477 T190)? WHY: T190's line named `ask:r376-t24-unrevertable` as the example of its gap,
+/// its brief put that trigger on its hand-in line, and that hand-in would have moved the fix 477 T187 built and handed in onto T190
+/// (`landing::add` keeps one entry a trigger). An entry on the brief's own task (a repair's brief of it) is named again.
+fn pending_elsewhere(clone: &Path, trigger: &str, ours: &dyn Fn(&str, &str) -> bool) -> bool {
+    landing::pending(clone).iter().any(|e| {
+        let text = |k: &str| e.get(k).and_then(serde_json::Value::as_str).unwrap_or("");
+        text("trigger") == trigger && !ours(text("feature"), text("task"))
+    })
+}
+
+/// The triggers the task `lines` cite whose tooling fix is open, each once in the order cited - but one another task's hand-in
+/// already keeps pending ([`pending_elsewhere`]; `ours` names the brief's own tasks by feature directory and id).
 pub(super) fn open_asks<'a>(
     clone: &Path,
     staged: Option<&str>,
     lines: impl IntoIterator<Item = &'a str>,
+    ours: &dyn Fn(&str, &str) -> bool,
 ) -> Vec<String> {
     let mut open: Vec<String> = Vec::new();
     for t in lines.into_iter().flat_map(cited) {
         if !open.contains(&t)
+            && !pending_elsewhere(clone, &t, ours)
             && records(clone, staged, &t)
                 .iter()
                 .any(|r| open_fixes_in(r).iter().any(|(k, _)| *k == t))
