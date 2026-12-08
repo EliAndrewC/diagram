@@ -35,7 +35,7 @@ use serde_json::{json, Value};
 
 use crate::lane_log::{batches, Batch, BatchState};
 
-/// GUESS knob (`LANE_HEARTBEAT_S`; `dev/audits/lane-heartbeat.md`): how long `origin/main` may stand unmoved while the lane has work
+/// GUESS knob (`LANE_HEARTBEAT_S`; `docs/process/audits/lane-heartbeat.md`): how long `origin/main` may stand unmoved while the lane has work
 /// before the stall is said - and the period it is said again. WHY an hour: the lane's honest attempts ran 0.3 to 28.5 minutes
 /// (`wake::STALL_S`'s reading of 2026-11-28), and a fix-up arrives in 8 to 50 (median 15; `stuck.rs`'s reading of 2026-12-01), so a
 /// healthy lane moves main well inside it; it is the session's own stopgap's period (an hourly cron), which it replaces.

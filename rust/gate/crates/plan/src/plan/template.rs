@@ -36,13 +36,13 @@ pub const TEMPLATE: &str = concat!(r#"### {T} (<why: the finding or measurement 
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 "#);
 
 /// The line [`TEMPLATE`] gained with 451 T320 (the GM 2026-11-26: "we should incorporate this step into that checklist-based process"):
 /// checklist question 7 asked of every task, so a tooling or process tweak a measurement decided records the decision as a `[perf]` task
 /// does. Kept so [`stubs`] still knows a stub written before it.
-const DECIDED: &str = "\n**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>\n";
+const DECIDED: &str = "\n**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>\n";
 
 /// What the template's "Performance work?" prompt said of a `[perf]` task until feature 451 T410, and what it says since: FR-013's
 /// measurement clause named. WHY: the prompt defined performance work only as what makes something faster, and on 2026-11-26/27
@@ -65,14 +65,14 @@ pub const PERFORMANCE: &str = r"
 5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
    time with the host's load - evidence, not a pass>
 6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
-7. **What was decided, and where is it recorded?** <adopted, declined, or left for more data: its entry in docs/process-decisions.md
-   or dev/audits/<slug>.md, naming each results file under dev/measurements/ - the push refuses one no entry names (451 T320)>
+7. **What was decided, and where is it recorded?** <adopted, declined, or left for more data: its entry in docs/process/process-decisions.md
+   or docs/process/audits/<slug>.md, naming each results file under dev/measurements/ - the push refuses one no entry names (451 T320)>
 ";
 
 /// Question 7 of [`PERFORMANCE`], added by 451 T320 (docs/performance-checklist.md's question 7, written 2026-11-26); a stub written
 /// before it is the checklist without it.
-const QUESTION_7: &str = "7. **What was decided, and where is it recorded?** <adopted, declined, or left for more data: its entry in docs/process-decisions.md
-   or dev/audits/<slug>.md, naming each results file under dev/measurements/ - the push refuses one no entry names (451 T320)>
+const QUESTION_7: &str = "7. **What was decided, and where is it recorded?** <adopted, declined, or left for more data: its entry in docs/process/process-decisions.md
+   or docs/process/audits/<slug>.md, naming each results file under dev/measurements/ - the push refuses one no entry names (451 T320)>
 ";
 
 /// The unfilled section `make task-add` writes for `task`, in its two forms: with the performance checklist (`PERF=1`), the longer

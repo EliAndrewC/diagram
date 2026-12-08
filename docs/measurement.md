@@ -6,10 +6,10 @@ This is the one place that says how this repository measures the time, turns, to
 counted, how the data is captured, which report answers which question, what the figures are used for, where they are known to be
 weak, and how to build the same thing in another workflow. It is written for three readers: a later session of this project, the
 process reviewer (the planned reviewer of the process itself, which judges whether the process is getting better or worse; until it
-is built, the self-assessment runs of `docs/process-idents.md` do that judging), and a Claude
+is built, the self-assessment runs of `docs/process/process-idents.md` do that judging), and a Claude
 from outside the project that wants to build the same kind of tracking at the level of merge requests. Every fact here was read from
 the code as built (feature 479 T32, 2026-12-07) and read again against it, claim by claim, by a reader that did not write it (479
-T34, `dev/audits/measurement-doc-reading.md`); where this file and the code differ, the code is right and this file is to be fixed, and
+T34, `docs/process/audits/measurement-doc-reading.md`); where this file and the code differ, the code is right and this file is to be fixed, and
 the reference table at the end names the module and a test for each concept.
 
 **Words this file uses.** The project's own terms, defined once here:
@@ -28,7 +28,7 @@ the reference table at the end names the module and a test for each concept.
   pages.
 - **Landing**: taking handed-in commits through the full check (the **gate**) and on toward `main`. It runs in batches in its own tree
   (the **lane**). The checks a builder runs in its own tree are the **first tier**; the batch's full gate is the **second tier**
-  (`docs/process-decisions.md`, "Two tiers of checking"). A **carry** applies a handed-in commit onto the batch; a **repair** or
+  (`docs/process/process-decisions.md`, "Two tiers of checking"). A **carry** applies a handed-in commit onto the batch; a **repair** or
   **fix-up** mends a batch whose gate went red.
 - **Hook**: a program Claude Code runs on each tool call and each session event; this project's hooks are the guard
   (`rust/guard/`). One of them writes the event log (section 5).
@@ -41,20 +41,20 @@ the reference table at the end names the module and a test for each concept.
 ## 1. Why we measure
 
 The GM asks for measurements so that changes to the process are judged by what they did, not by impressions, and he weighs token
-cost as heavily as speed. His words, from the process reviewer's notes (`dev/process/reviewer-notes.md`, his fifth message,
+cost as heavily as speed. His words, from the process reviewer's notes (`docs/process/reviewer-notes.md`, his fifth message,
 2026-11-27):
 
 <!-- SOURCE: GM NOTES -->
 > Sure - something I didn't emphasize in my discussion of a process reviewer before but which is crucially important, is token cost.  That's just as important as task throughput, since over the course of a week, the real limit on throughput is often tokens.  So whatever metrics we gather must include token cost, such that our holistic assessment of whether things are getting better or worse includes the token costs of each task, ideally with some kind of breakdown.
 <!-- END SOURCE -->
 
-On how exact a figure must be, his ruling on blocking time (`docs/process-decisions.md`, "What counts as blocking time"):
+On how exact a figure must be, his ruling on blocking time (`docs/process/process-decisions.md`, "What counts as blocking time"):
 
 <!-- SOURCE: GM NOTES -->
 > it doesn't have to be 100% exact ... what we're looking for here is just a broad understanding of where our time goes when we are implementing tasks.
 <!-- END SOURCE -->
 
-On why no single figure rules (the same notes, `dev/process/reviewer-notes.md`, line 268):
+On why no single figure rules (the same notes, `docs/process/reviewer-notes.md`, line 268):
 
 <!-- SOURCE: GM NOTES -->
 > This is why we are trying to collect a lot of metrics and not give any one of them supremacy
@@ -107,7 +107,7 @@ Everything measured is built from a few units, each read by code named in the re
 
 Work runs in parallel (several builders, background runs, review agents), so summed machine minutes exceed the wall clock and say
 nothing about what held a task up. The task time breakdown therefore reports each kind of work twice: its **minutes** and its
-**blocking minutes**. What makes a minute blocking is the GM's ruling of 2026-11-25, recorded in `docs/process-decisions.md`, "What
+**blocking minutes**. What makes a minute blocking is the GM's ruling of 2026-11-25, recorded in `docs/process/process-decisions.md`, "What
 counts as blocking time (decided 2026-11-25)":
 
 <!-- SOURCE: GM NOTES -->
@@ -162,7 +162,7 @@ of the two counted for each second.
 working together (`task_time/book/window.rs`, `at_once`): a main session in its own turn or run (never a wait), an agent inside one
 of its spans, a page session in one of its phases.
 
-**The falsifier** of the whole scheme (`docs/process-decisions.md`, the same section): a sample of tasks read by hand where the
+**The falsifier** of the whole scheme (`docs/process/process-decisions.md`, the same section): a sample of tasks read by hand where the
 booked blocking disagrees with what actually waited more than about one time in ten; then the clues or the defaults are wrong.
 
 
@@ -371,29 +371,29 @@ tool calls from its subagents', for `make feature-report` and `make where-time`)
 
 ## 7. What we use them for
 
-- **A process ident's MEASURED label and its falsifiers.** Each process decision is an ident (`docs/process-idents.md`,
-  `dev/process/<IDENT>/`) whose value is labeled MEASURED, RULED, CONVENTION, GUESS or UNMEASURED. MEASURED means a dated line of its
+- **A process ident's MEASURED label and its falsifiers.** Each process decision is an ident (`docs/process/process-idents.md`,
+  `docs/process/<IDENT>/`) whose value is labeled MEASURED, RULED, CONVENTION, GUESS or UNMEASURED. MEASURED means a dated line of its
   `measurements.jsonl`, with the `command` that produced it, backs the current value. A self-assessment run measures again with
   those commands (`make self-assessment-bundle IDENT=<ident> ROLE=measurer`) and judges the result; an adopted decision's audit entry (for
-  example `dev/audits/builder-count.md`) states the falsifier and threshold that would undo it.
+  example `docs/process/audits/builder-count.md`) states the falsifier and threshold that would undo it.
 - **A performance task's BENEFIT.** A performance task is filed with its expected benefit, `make task-add BENEFIT="<n> min/day|turns/day,
   <source>"` (or `BENEFIT_OK=` for an unknown, written `[benefit: unknown, GUESS]`), its rank within its class (`make task-add`'s help
   line, 461 T220), the source being where the figure came from, for example one of these reports. A task's plan section states
   whether it was decided by a measurement (`docs/performance-checklist.md`, question 7).
-- **The builder count.** How many builders run at once is set from these measurements (`dev/audits/builder-count.md`): the sampler's
+- **The builder count.** How many builders run at once is set from these measurements (`docs/process/audits/builder-count.md`): the sampler's
   memory by trees held, hand-ins per clock hour, the lane's queue wait and `make task-time`'s tokens per landed task by model.
 - **Whether a tool earns its place.** `make tool-yield`, `make fix-yield`, `make review-census` and `make review-yield` say whether a
   guard, a check or a review catches enough to be worth its cost (`docs/efficiency-tooling.md`, section 8: does it cost less than
   what it saves).
 - **Decisions on the record.** A measurement behind a decision is kept under `dev/measurements/<date>/` and the decision in
-  `docs/process-decisions.md` with its falsifier; `make figures` re-runs the recorded ones.
+  `docs/process/process-decisions.md` with its falsifier; `make figures` re-runs the recorded ones.
 
 
 ## 8. Known limits
 
 - **The blocking defaults are GUESSES.** Every default of section 3 is a GUESS at about 90% accuracy, held to the GM's "it doesn't have
   to be 100% exact"; the clue overrides it only where a dispatch or command gives one. A carry held behind a running gate and a build
-  slot the gate holds are not yet told apart (451 T319, `docs/process-decisions.md`).
+  slot the gate holds are not yet told apart (451 T319, `docs/process/process-decisions.md`).
 - **Knobs called a GUESS in the measure crate** (each in its module's doc or the constant's comment): how far back `make task-time`
   reads before its window (`--back`, 48 hours, `task_time.rs`); `make task-progress`'s read-back (`BACK_H`, 2 hours,
   `task_time/progress.rs`); a lint red's longest booked wait (`CAP_S`, an hour, `task_time/lints.rs`); the transcript read-back slack

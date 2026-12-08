@@ -1,5 +1,5 @@
 //! A SLOW TEST RUN CAUGHT ALIVE (feature 451 T463, found by T455): six green runs of the land crate's tests took 61 to 102 s, 58 to
-//! 93 s over same-time controls, and 70 runs did not reproduce one (`dev/measurements/2026-11-27/land-test-time/results.md`), so the
+//! 93 s over same-time controls, and 70 runs did not reproduce one (`docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/results.md`), so the
 //! next one is caught where it runs. A watched run - a crate's test binary run directly (`side.rs`) or its `cargo test` (`tested`) -
 //! starts a thread beside its `wait`; once the program has run past `AFTER`, the thread writes ONCE what that program and every
 //! process under it is doing, read from `/proc` as the record's `watch.sh` read it: each one's pid, parent, age, state, wait channel,
@@ -59,7 +59,7 @@ const CAP: usize = 64 * 1024;
 
 /// The most records the directory keeps, the one just written among them: a GUESS knob (451 T473). WHY 50: a record is at most
 /// `CAP`, so the directory stays under about 3.2 MiB, and a slow run is rare - T455 saw six in its window and 70 runs reproduced
-/// none (`dev/measurements/2026-11-27/land-test-time/results.md`) - so 50 holds weeks of them; a loaded day of large crates past
+/// none (`docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/results.md`) - so 50 holds weeks of them; a loaded day of large crates past
 /// `AFTER` costs the oldest records first.
 /// PROCESS: `COMPILER_RUNS_SUPERVISED`
 const KEEP: usize = 50;

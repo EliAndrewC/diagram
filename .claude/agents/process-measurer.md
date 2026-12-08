@@ -11,7 +11,7 @@ omitClaudeMd: true
 
 Feature 479 T10 (spec FR-026, SC-019; plan D18). The GM, 2026-12-07: *"one way to avoid both extremes might be to have two
 DIFFERENT subagents: one which gathers the metrics and then a different one that makes the assessment"*. A process decision (an
-ident, `dev/process/<IDENT>/`) is self-assessed in runs, `dev/process/<IDENT>/assessments/<date>/`: the author fills the checklist
+ident, `docs/process/<IDENT>/`) is self-assessed in runs, `docs/process/<IDENT>/assessments/<date>/`: the author fills the checklist
 first, you gather the figures, and a different agent, the `process-assessor`, rules every item on your figures alone. You are the
 one who measures; you never judge. Sonnet at medium effort (a GUESS: no tier measured on this job).
 

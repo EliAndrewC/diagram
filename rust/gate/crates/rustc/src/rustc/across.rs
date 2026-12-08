@@ -2,7 +2,7 @@
 //! there were linting errors, and then we fix the linting errors, then I don't think it's necessary to rerun the unit tests ... that
 //! will be caught during the next landing"). The lane tells each attempt's `make land` its attempt (`L7R_LANE_ATTEMPT=<batch>-<n>`)
 //! and a fix-up's attempt what its fix keeps (`L7R_KEPT_ACROSS=<sha> <batch>-<red attempt> <check,check>`, the lane's class table,
-//! `lane`'s `runner/run/fixup/across.rs`, `dev/audits/fixup-kept-results.md`).
+//! `lane`'s `runner/run/fixup/across.rs`, `docs/process/audits/fixup-kept-results.md`).
 //!
 //! A crate green at an attempt - run green, or its kept key standing - is MARKED with that attempt beside its kept keys
 //! (`rust-checks/<check>-<crate>.attempts`, the last [`KEEP`]). A check the fix-up's attempt is told to keep STANDS on its red
@@ -14,7 +14,7 @@
 //! (`changed::owns`, the correctness tier's reading) the fix-up's commit changes; a crate it touches runs as before, and so does every
 //! crate where git cannot read the commit. Any other fourth word keeps nothing.
 //!
-//! THE FOURTH WORD [`REACH`] (468 T203; the GM 2026-12-05, `docs/process-decisions.md` "Validation re-runs only what the fix-up
+//! THE FOURTH WORD [`REACH`] (468 T203; the GM 2026-12-05, `docs/process/process-decisions.md` "Validation re-runs only what the fix-up
 //! touched"): at `land-tier-checks` `fixup-partial` the lane keeps every check, whatever its reds' classes, only for a crate the
 //! fix-up's commit does not reach - none of the inputs its kept key reads (`Kept::reads_any`: its own files, the crates it builds
 //! from, the workspace's manifests, its declared reads) is a file the commit changes; the crates it touches and those built on

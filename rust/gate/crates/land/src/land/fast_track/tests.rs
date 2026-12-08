@@ -66,7 +66,7 @@ fn spec_only_is_the_record_of_the_work_and_nothing_beside_it() {
     for p in [
         "specs/451-x/tasks.md",
         "specs/451-x/plan.md",
-        "dev/audits/x.md",
+        "docs/process/audits/x.md",
         "dev/review-ledger.md",
     ] {
         assert!(spec_only(p), "{p}");

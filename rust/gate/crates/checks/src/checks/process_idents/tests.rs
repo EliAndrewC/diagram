@@ -131,6 +131,11 @@ fn a_missing_required_file_an_unknown_file_and_a_misnamed_ident_are_refused() {
         &format!("{DIR}/SOME_RULE/assessments/2026-12-07/run.md"),
         "a run\n",
     );
+    put(
+        &root,
+        &format!("{DIR}/SOME_RULE/measurements/2026-12-07/unit/results.md"),
+        "a unit\n",
+    );
     ident(&root, "Lower_Rule", GOOD);
     put(&root, &format!("{DIR}/NO_JSON_RULE/decision.md"), "what\n");
     put(&root, &format!("{DIR}/NO_JSON_RULE/history.md"), " \n");
@@ -141,9 +146,14 @@ fn a_missing_required_file_an_unknown_file_and_a_misnamed_ident_are_refused() {
         "SOME_RULE/measurement.jsonl is not one of an ident's files",
     );
     assert!(!out.stderr.contains("assessments is not"), "{}", out.stderr);
+    assert!(
+        !out.stderr.contains("measurements is not"),
+        "{}",
+        out.stderr
+    );
     refused(
         &out,
-        "dev/process/Lower_Rule/ holds an ident.json but its name is not an ident's form",
+        "docs/process/Lower_Rule/ holds an ident.json but its name is not an ident's form",
     );
     refused(&out, "NO_JSON_RULE/ has no ident.json");
     refused(&out, "NO_JSON_RULE/history.md is empty");
@@ -251,7 +261,7 @@ fn a_self_assessment_checklist_declared_wants_its_file() {
     // 479 T23: a checklist declared with no self-assessment.md is refused, the fix named
     refused_for(
         &declares("[{\"kind\": \"checklist\", \"what\": \"the steps\"}]"),
-        "SOME_RULE declares a self-assessment checklist but dev/process/SOME_RULE/ holds no self-assessment.md",
+        "SOME_RULE declares a self-assessment checklist but docs/process/SOME_RULE/ holds no self-assessment.md",
     );
     // the file present, it passes; a self-assessment of another kind, or a checklist only enforcing, wants none
     let root = repo("pi-sa-file");
@@ -378,7 +388,7 @@ fn a_citation_of_no_ident_is_refused_and_a_quoted_one_is_none() {
     let out = run(&root, &[]);
     refused(
         &out,
-        "rust/gate/a.rs:1 cites NO_SUCH_RULE, which has no directory dev/process/NO_SUCH_RULE/",
+        "rust/gate/a.rs:1 cites NO_SUCH_RULE, which has no directory docs/process/NO_SUCH_RULE/",
     );
     refused(
         &out,
@@ -400,7 +410,7 @@ fn a_ledger_row_covered_by_no_ident_is_refused() {
     ident(&root, "SOME_RULE", GOOD);
     put(&root, &format!("{DIR}/coverage.jsonl"), "{\"id\": \"RN-001\", \"status\": \"COVERED\", \"by\": [\"SOME_RULE\", \"GONE_RULE\", \"bad\"]}\n{\"id\": \"RN-002\", \"status\": \"COVERED\"}\n");
     let out = run(&root, &[]);
-    refused(&out, "dev/process/coverage.jsonl:1: RN-001 is COVERED by GONE_RULE, which has no directory dev/process/GONE_RULE/");
+    refused(&out, "docs/process/coverage.jsonl:1: RN-001 is COVERED by GONE_RULE, which has no directory docs/process/GONE_RULE/");
     assert!(!out.stderr.contains("SOME_RULE,"), "{}", out.stderr);
     assert!(!out.stderr.contains("bad"), "{}", out.stderr);
 }

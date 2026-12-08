@@ -84,7 +84,7 @@ pub fn triage(
         }
         let _ = write!(
             m,
-            "\n## {ident} (`dev/process/{ident}/decision.md`)\n\n### Removed blocks\n\n"
+            "\n## {ident} (`docs/process/{ident}/decision.md`)\n\n### Removed blocks\n\n"
         );
         for d in then_d.iter().filter(|d| !now_d.contains(d.as_str())) {
             let _ = writeln!(

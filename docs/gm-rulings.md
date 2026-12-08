@@ -174,7 +174,7 @@ something an expedite - the top bottleneck, normal procedure bypassed by name - 
 NOW=1`), the change is carried, its own crates' tests are run, and it is pushed on the gate guard's recorded escape
 (`GATE_STAMP_OK`, these words its reason); the full gate runs on main afterwards and what it finds is fixed forward. Its bound
 is his: that session, and a case of that weight. An officially supported route is the process reviewer's to build (his next
-message, `dev/process/reviewer-notes.md`, his thirtieth).
+message, `docs/process/reviewer-notes.md`, his thirtieth).
 
 ### The true bypass, approved (2026-11-28, evening)
 

@@ -28,7 +28,7 @@ block for that kind: the marker line `BUILDER-BRIEF <feature> <task> KIND= JOBS=
 POINT, the first-tier checks, the filing and report lines. Paste it at the head of the brief, then write the task's own text.
 Dispatch it as `subagent_type: "builder"` (the command's own note says so; 470 T103): that defined agent carries
 `omitClaudeMd: true`, so the builder loads no root CLAUDE.md (8,284 bytes since 470 T101; 2,193 tokens less a first call than
-general-purpose, measured 2026-12-04, `dev/audits/builder-agent.md`), the lane's headless
+general-purpose, measured 2026-12-04, `docs/process/audits/builder-agent.md`), the lane's headless
 builder starts on it too (`--agent builder`), and a read-only measurement goes to `measure-reader` in place of a general-purpose
 reader. A
 builder's dispatch without that marker, with a marker the pool does not bear out, or a measurement that orders a source edit, is
@@ -46,8 +46,8 @@ chosen by hand, `fixup` (461 T155), briefed only by the command the lane's `owed
 (451 T237) and the review tier (461 T171) are `builder/common.md`'s; past the 300k cap a builder's wrap-up band lets it write
 the handoff file its brief names, so a brief names its handoff file by its full path.
 
-SIZING, before you write the brief (the GM 2026-11-25, pre-approving the talk's item 12; `docs/process-decisions.md`, "The
-builders' context cap stays at 300k, builders stay, and briefs are sized"; audited as `dev/audits/builder-brief-sizing.md`):
+SIZING, before you write the brief (the GM 2026-11-25, pre-approving the talk's item 12; `docs/process/process-decisions.md`, "The
+builders' context cap stays at 300k, builders stay, and briefs are sized"; audited as `docs/process/audits/builder-brief-sizing.md`):
 
 - ONE task a builder. A BUNDLE - tasks one builder builds in one tree, as T299 and T282 were on 2026-11-26 - is briefed as one
   (`T=a,b`) where `make builder-tree T=a,b` hands a tree out for it: the marker names both, and the guard reads the tree held for
@@ -71,7 +71,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 - A one-turn edit is yours, the coordinating session's, not a builder's.
 - An assertion's failure MESSAGE on a line of its own is refused by the batch gate's coverage: the rule is in
   `builder/common.md`, which every builder reads, so a brief need not repeat it (451 T343).
-- TWO TIERS (a trial from 2026-11-26; `docs/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST
+- TWO TIERS (a trial from 2026-11-26; `docs/process/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST
   tier only, and no coverage but a batch gate's coverage repair, its checks in the foreground (the rules and their why:
   `builder/common.md`); the full gate runs once over the batch in the lane's tree (`/diagram/.worktrees/land`, `make land T="<tasks>"`). There the
   check of a repair is the batch gate itself: the order notice at `make decide` says the lane runs the staged batch there (`make lane-start`),
@@ -85,7 +85,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   kept; a repair's or a fix-up's builder stays fresh (461 T16). At `fresh`, the default, this rule stands. The value moves only
   by its record (`make tiers SET=builder-reuse=<fresh|warm> REASON=`); each brief's line of the pool's log carries it (`reuse`)
   and `make task-time`'s builder-reuse section counts builder minutes, tokens and cache reads under each
-  (`dev/audits/builder-reuse.md`).
+  (`docs/process/audits/builder-reuse.md`).
 - THE REPORT IS A FILE, THE FINAL MESSAGE THREE LINES (464 T104; `builder/common.md`): the coordinating session relays the
   headline and reads the file only where it flags a need - a refusal, an unmet stop point, something owed.
 - THE BUILDER HANDS IN ITSELF (461 T43; `make builder-done`, its conflicts and refusals, and when each kind hands in:
@@ -120,7 +120,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 - A builder's commit reaches the carry's tree by `make carry FROM=<its worktree> [COMMIT=<sha>]` run in the carry's tree, the one
   `scripts/gates/l7r-gate.sh layout carry-tree` names (the coordinator's tree, `/diagram/.worktrees/coordinator`, since the cutover; 463 T069, 451 T292), never a hand `git cherry-pick`: `make land` refuses a carry-over left unfinished.
 - TWO code builders at once, each in a REUSED worktree (its build cache warm); three or four at once only for batches that
-  compile nothing (`docs/process-decisions.md`, "Two code builders at once"; `dev/audits/parallel-builder-count.md`).
+  compile nothing (`docs/process/process-decisions.md`, "Two code builders at once"; `docs/process/audits/parallel-builder-count.md`).
 - The memory sampler starts with a handout: `make builder-tree` starts the repository's sampler (its log under the git common directory) where none runs, and the hand-started
   shell loop of 2026-11-26 is retired - `make sampler` says whether it runs, `make sampler-report` reads a batch's window (451 T274).
 - A builder that ABSORBS a filed task writes `Built here: T<n> - <what was built>` in its section (451 T307 part 2,

@@ -7,8 +7,8 @@ use super::super::super::branches::STAGING;
 use super::super::file;
 use super::{World, STAGED};
 
-const NOTES: &str = "dev/process/reviewer-notes.md";
-const LEDGER: &str = "dev/process/coverage.jsonl";
+const NOTES: &str = "docs/process/reviewer-notes.md";
+const LEDGER: &str = "docs/process/coverage.jsonl";
 const WHOLE: &str = "# Notes\n\n## His first message\n\n<!-- item: RN-001 -->\n<!-- SOURCE: GM NOTES -->\n> words\n<!-- END SOURCE -->\n";
 
 fn row(id: &str, source: &str, status: &str) -> String {
@@ -79,7 +79,7 @@ fn a_filing_of_the_notes_or_the_ledger_is_checked_and_a_refusal_stops_it() {
     );
     // with its return, and a source the filing holds (a directory too): filed
     put(&w.root, "docs/kept/x.md", "x\n");
-    let back = "{\"id\": \"RN-001\", \"source\": \"dev/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"UNCOVERED\", \"returns\": [{\"date\": \"2026-12-07\", \"reason\": \"its ident retired\"}]}\n";
+    let back = "{\"id\": \"RN-001\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"UNCOVERED\", \"returns\": [{\"date\": \"2026-12-07\", \"reason\": \"its ident retired\"}]}\n";
     put(
         &w.root,
         LEDGER,

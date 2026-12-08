@@ -7,15 +7,15 @@
 //! The passing reasons are the errors a start returns from the system's state rather than from the command: EFAULT (the measured one),
 //! EAGAIN (no process slot or thread to spare), ENOMEM, and EINTR. A missing program (ENOENT), a refused one (EACCES) and the rest are
 //! the command's own and are returned at once. [`SPAWN_TRIES`] bounds the starts, [`SPAWN_PAUSE_MS`] the pause between them; both are
-//! GUESSes (`dev/audits/spawn-tries.md`).
+//! GUESSes (`docs/process/audits/spawn-tries.md`).
 
 use std::io;
 use std::process::{Child, Command, Output, Stdio};
 use std::time::Duration;
 
-/// Starts of one child, the first among them, before a passing failure is returned: a GUESS (`dev/audits/spawn-tries.md`).
+/// Starts of one child, the first among them, before a passing failure is returned: a GUESS (`docs/process/audits/spawn-tries.md`).
 pub const SPAWN_TRIES: usize = 3;
-/// The pause between two starts, in milliseconds: a GUESS (`dev/audits/spawn-tries.md`).
+/// The pause between two starts, in milliseconds: a GUESS (`docs/process/audits/spawn-tries.md`).
 pub const SPAWN_PAUSE_MS: u64 = 50;
 
 /// Os codes a start returns from the system's state: EINTR, EAGAIN, ENOMEM, EFAULT (Linux's numbers).

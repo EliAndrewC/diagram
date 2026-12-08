@@ -26,7 +26,7 @@ pub const FIXUP: &str = "fixup";
 pub const JOBS_MAX: usize = 3;
 /// The most THINGS one measurement brief measures. GUESS: 451 T315's "one job" measured seven crates and priced eight levers and
 /// ended at 308k of context; no brief was ever sized by this count, so the bound is set under the smaller of the two and is a knob
-/// to move on the first measurement builders it sizes (`dev/audits/builder-brief-command.md`).
+/// to move on the first measurement builders it sizes (`docs/process/audits/builder-brief-command.md`).
 /// PROCESS: `BUILDER_BRIEF_FROM_TOOLING`
 pub const MEASURES_MAX: usize = 6;
 

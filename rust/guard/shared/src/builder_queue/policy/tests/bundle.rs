@@ -122,8 +122,8 @@ fn a_task_s_touch_points_and_its_size_are_read_from_its_line() {
         set(&["suite tests/hooks/test-pool-idle.sh"])
     );
     assert_eq!(
-        at("- [ ] T1 restate scripts/container/builder-brief.md and dev/audits/x.md, a doc restatement"),
-        set(&["file dev/audits/x.md", "script scripts/container/builder-brief.md"])
+        at("- [ ] T1 restate scripts/container/builder-brief.md and docs/process/audits/x.md, a doc restatement"),
+        set(&["file docs/process/audits/x.md", "script scripts/container/builder-brief.md"])
     );
     assert_eq!(
         at("- [ ] T1 make sampler-report says it; make sure of it"),

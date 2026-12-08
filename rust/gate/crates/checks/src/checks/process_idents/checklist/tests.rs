@@ -33,7 +33,7 @@ fn an_untagged_checklist_is_refused_and_a_tagged_one_passes() {
     put(&root, ".specify/templates/x-checklist.md", "- [ ] a step\n");
     put(
         &root,
-        "dev/process/notes/self-assessment.md",
+        "docs/process/notes/self-assessment.md",
         "- [ ] a step\n",
     );
     put(&root, "docs/placeholder-checklist.md", &tag("<IDENT>"));
@@ -46,7 +46,7 @@ fn an_untagged_checklist_is_refused_and_a_tagged_one_passes() {
     for path in [
         "docs/new-checklist.md",
         ".specify/templates/x-checklist.md",
-        "dev/process/notes/self-assessment.md",
+        "docs/process/notes/self-assessment.md",
         "docs/placeholder-checklist.md",
     ] {
         assert!(
@@ -62,7 +62,11 @@ fn an_untagged_checklist_is_refused_and_a_tagged_one_passes() {
     }
     put(&root, "docs/new-checklist.md", &tag("GUESS"));
     put(&root, ".specify/templates/x-checklist.md", &tag("NONE"));
-    put(&root, "dev/process/notes/self-assessment.md", &tag("GUESS"));
+    put(
+        &root,
+        "docs/process/notes/self-assessment.md",
+        &tag("GUESS"),
+    );
     put(&root, "docs/placeholder-checklist.md", &tag("GUESS"));
     let out = run(&root);
     assert_eq!(out.code, 0, "{}", out.stderr);
@@ -81,7 +85,7 @@ fn a_tag_outside_the_walk_is_judged_too() {
     put(&root, ".specify/a-checklist.md", &tag("NO_SUCH_RULE"));
     put(
         &root,
-        "dev/process/notes/self-assessment.md",
+        "docs/process/notes/self-assessment.md",
         &tag("lower_case"),
     );
     let out = run(&root);
@@ -94,7 +98,7 @@ fn a_tag_outside_the_walk_is_judged_too() {
     );
     assert!(
         out.stderr.contains(
-            "dev/process/notes/self-assessment.md:1 cites lower_case, not an ident's form"
+            "docs/process/notes/self-assessment.md:1 cites lower_case, not an ident's form"
         ),
         "{}",
         out.stderr

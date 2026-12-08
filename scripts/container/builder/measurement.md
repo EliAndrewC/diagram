@@ -21,7 +21,7 @@ closing half was sent to write the section. The cost to the builder is one secti
 the builder's; 461 T10's measurement builder took one round, 72 s, CLEAR.
 
 A measurement's DECISION ENTRY (474 T31): each record it saves under `dev/measurements/` is named, by its path, in an entry of
-`docs/process-decisions.md` or `dev/audits/` in the same commit - the push's audit-register row refuses a record no entry names (474
+`docs/process/process-decisions.md` or `docs/process/audits/` in the same commit - the push's audit-register row refuses a record no entry names (474
 T15, `audit_register/measured.rs`). The block says so in its STOP POINT, and a fix whose line measures first (the shared
 `measurement` rule) in its SHAPE line. WHY: replayed over the 143 landings on main since 2026-11-25 that saved one, 95 would have
 been refused; the block is where a builder learns it before the push does.

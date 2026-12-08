@@ -149,7 +149,7 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
     for free in [
         "specs/461-lane/request.md",
         "specs/461-lane/tasks.md",
-        "dev/process/reviewer-notes.md",
+        "docs/process/reviewer-notes.md",
         "dev/review-ledger.md",
     ] {
         assert!(edit(&clone, free).is_empty(), "{free}");
@@ -179,7 +179,7 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
         "make task-add F=461 TITLE=\"a guard, rust/guard/src\""
     )
     .is_empty());
-    assert!(bash(&clone, "echo note >> dev/process/reviewer-notes.md").is_empty());
+    assert!(bash(&clone, "echo note >> docs/process/reviewer-notes.md").is_empty());
     assert!(bash(&clone, "sed -i 's/T1/T1 [perf]/' specs/461-lane/tasks.md").is_empty());
     assert!(bash(
         &clone,
@@ -372,7 +372,7 @@ fn the_guard_reads_its_clone_and_its_clock_from_their_seams() {
     );
 }
 
-/// 461 T148, the rows of `dev/measurements/2026-11-29/461-t92-t148/results.md`: a git write of a held file in the clone is judged by
+/// 461 T148, the rows of `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-11-29/461-t92-t148/results.md`: a git write of a held file in the clone is judged by
 /// the files it names - `checkout <rev> -- <paths>`, `checkout -- <path>`, `restore`, `apply`'s patch - and `stash pop`, whose files
 /// the hook cannot read, as a write of the clone; what it writes outside every rule, the index alone or a pool tree passes.
 #[test]
@@ -580,22 +580,21 @@ fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
 }
 
 /// 461 T255 (the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): the main session's Edit
-/// or Write of any file of its clone but those it keeps is a builder's - the day's dev/audits entry written by hand among them -
+/// or Write of any file of its clone but those it keeps is a builder's - the day's docs/process/audits entry written by hand among them -
 /// and the refusal names the brief, and the tasks that automate the session's hand fixes of tooling gaps.
 #[test]
 fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     let (_dir, clone) = world("other");
-    let audit =
-        json!({"file_path": clone.join("dev/audits/lane-end-carry-tries.md"), "content": "x"});
+    let audit = json!({"file_path": clone.join("docs/process/audits/lane-end-carry-tries.md"), "content": "x"});
     let got = ask(&event("Write", &audit, &clone), &clone, 1000.0);
     assert!(refused(
         &got,
-        "BLOCKED: dev/audits/lane-end-carry-tries.md - the coordinating session writes only"
+        "BLOCKED: docs/process/audits/lane-end-carry-tries.md - the coordinating session writes only"
     ));
     // 479 T17: the coverage ledger, the session's since 479 T02, is named among the kept files a refused session may write
-    assert!(refused(&got, "dev/process/coverage.jsonl"));
+    assert!(refused(&got, "docs/process/coverage.jsonl"));
     // 479 T18: so are its coverage-check rulings, kept beside the ledger
-    assert!(refused(&got, "dev/process/coverage-rulings.jsonl"));
+    assert!(refused(&got, "docs/process/coverage-rulings.jsonl"));
     assert!(refused(
         &got,
         "make builder-brief T=<task> F=<feature> KIND=fix"
@@ -629,7 +628,7 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
         0.0
     )
     .is_empty());
-    let scratch = json!({"file_path": "/tmp/claude-1000/scratchpad/dev/audits/x.md"});
+    let scratch = json!({"file_path": "/tmp/claude-1000/scratchpad/docs/process/audits/x.md"});
     assert!(ask(&event("Write", &scratch, &clone), &clone, 0.0).is_empty());
     assert!(bash(&clone, "COORDINATOR_EDIT_OK=\"a typo in docs\" true").is_empty());
     assert!(edit(&clone, "docs/guards.md").is_empty());
@@ -723,11 +722,11 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
     ] {
         put(&clone.join(f), "x\n");
     }
-    let audit = "cat > dev/audits/lane-end-carry-tries.md <<'EOF'\n# tries\nEOF";
+    let audit = "cat > docs/process/audits/lane-end-carry-tries.md <<'EOF'\n# tries\nEOF";
     let got = bash(&clone, audit);
     assert!(refused(
         &got,
-        "BLOCKED: dev/audits/lane-end-carry-tries.md - the coordinating session writes only"
+        "BLOCKED: docs/process/audits/lane-end-carry-tries.md - the coordinating session writes only"
     ));
     assert!(refused(
         &got,
@@ -756,11 +755,11 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
     // the kept files, the git directory, scratch, a pool tree, a make target, a discard, the escape
     let tree = format!("echo x > {}/docs/x.md", pool_tree(&dir).display());
     for free in [
-        "printf x | tee -a specs/461-lane/request.md >> dev/process/reviewer-notes.md".to_owned(),
+        "printf x | tee -a specs/461-lane/request.md >> docs/process/reviewer-notes.md".to_owned(),
         "echo row >> dev/review-ledger.md".to_owned(),
         "sed -i 's/T1/T1 [perf]/' specs/461-lane/tasks.md".to_owned(),
         "scripts/sync-with-main.sh done > .git/sync-done.log 2>&1".to_owned(),
-        "echo x > /tmp/claude-1000/scratchpad/dev/audits/x.md".to_owned(),
+        "echo x > /tmp/claude-1000/scratchpad/docs/process/audits/x.md".to_owned(),
         tree,
         "make task-add F=461 TITLE=\"docs/guards.md\" > .git/t.log".to_owned(),
         "git checkout -- dev/guard-messages.tsv".to_owned(),

@@ -466,7 +466,7 @@ fn the_new_layout_reads_the_switch_record_from_the_coordinator_s_tree() {
     assert_eq!(hand_in_base(&t.common).unwrap(), Base::Staged);
 }
 
-/// RED FIRST (468 T203; the GM 2026-12-05, docs/process-decisions.md "Validation re-runs only what the fix-up touched"): the
+/// RED FIRST (468 T203; the GM 2026-12-05, docs/process/process-decisions.md "Validation re-runs only what the fix-up touched"): the
 /// landing tier's re-run after a fix-up is partial only where the record says `fixup-partial`; no record, `full`, or one that does
 /// not read is the whole gate, the rule before the value.
 #[test]

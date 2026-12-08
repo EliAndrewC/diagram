@@ -2,9 +2,9 @@
 //! existing machinery"): a `PROCESS:` citation is a claim of the unit it sits in, owed a check when it is new or when its unit's code
 //! or what it cites - its ident's `decision.md` and `ident.json` - moved since its last verdict, and run through the claims verbs with
 //! `--kind process` (`make claims-owed KIND=process`, and `claims-triage`, `claims-triaged`, `claims-bundle`, `claims-checked`,
-//! `claims-report` the same). Its rows are kept in their own index, `dev/process/claims-index.json`, of the research index's form
+//! `claims-report` the same). Its rows are kept in their own index, `docs/process/claims-index.json`, of the research index's form
 //! and written by the same code (`index::save_index`, `triage::record_triage`), the research index untouched (the spec's Out of
-//! scope); the decision blocks a triage shows removed are kept beside it, `dev/process/claims-blocks.json`.
+//! scope); the decision blocks a triage shows removed are kept beside it, `docs/process/claims-blocks.json`.
 //!
 //! WHAT OF THE MACHINERY IS REUSED, part by part (D14; the GM's ruling relayed for T15: each part reused unless it demonstrably does
 //! not fit, each left out named with its why): the citation reader (`cite`, `check process-idents`' own, moved here); the Rust unit
@@ -37,11 +37,11 @@ mod found;
 mod owed;
 
 /// Where the idents' directories live (plan D1, D10), and the process claims' records beside them.
-pub const DIR: &str = "dev/process";
+pub const DIR: &str = "docs/process";
 /// The process claims' index, of the research index's form (D14).
-pub const INDEX: &str = "dev/process/claims-index.json";
+pub const INDEX: &str = "docs/process/claims-index.json";
 /// The `decision.md` blocks the index's rows were judged at, by digest: what a triage shows as removed.
-pub const BLOCKS: &str = "dev/process/claims-blocks.json";
+pub const BLOCKS: &str = "docs/process/claims-blocks.json";
 /// The verdicts a process claim takes (D14): `NEEDS-RESEARCH` and `UNCLAIMED` not among them.
 pub const VERDICTS: [&str; 4] = ["IN-STEP", "DRIFTED", "MISLABELED", "CANNOT-TELL"];
 

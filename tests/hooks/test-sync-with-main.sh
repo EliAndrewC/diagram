@@ -16,7 +16,7 @@ unset SYNC_BACKUP L7R_LAND_ALONE
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SYNC="$HERE/../../scripts/sync-with-main.sh"
 source "$HERE/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
-source "$HERE/cited-idents.sh"  # cited_idents <dest>: the dev/process/<IDENT>/ directories scripts/ cites, copied into a fixture (481 T07)
+source "$HERE/cited-idents.sh"  # cited_idents <dest>: the docs/process/<IDENT>/ directories scripts/ cites, copied into a fixture (481 T07)
 PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 # GUARD_EDIT_OK: feature 170 - sync-with-main.sh RECORDS now (its GATE_STAMP_OK escape was the third

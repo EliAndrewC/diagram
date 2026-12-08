@@ -2,7 +2,7 @@
 //! getting captured somewhere that we are able to look it up later, right? ... I want to make sure it's actually happening" - that day
 //! three declined options had a saved measurement and no entry until he asked). A MEASUREMENT is what a delta adds under
 //! `dev/measurements/<date>/`: a directory there (`<date>/<name>/`, every file in it one measurement) or a loose file (`<date>/<file>`).
-//! It is NAMED where `docs/process-decisions.md` or a file of `dev/audits/` holds its path - the directory, a file in it, or the loose
+//! It is NAMED where `docs/process/process-decisions.md` or a file of `docs/process/audits/` holds its path - the directory, a file in it, or the loose
 //! file - followed by no further path character, so `levers` is not named by `levers-two`. Only what the delta adds is judged: the
 //! measurements saved before this check (counted by `--list`'s backfill line) are not refused at a push that adds no file to them.
 
@@ -16,7 +16,7 @@ use super::git;
 /// Where measurements are saved.
 pub(super) const DIR: &str = "dev/measurements";
 /// The decisions record; the register's directory is the other place an entry goes.
-pub(super) const DECISIONS: &str = "docs/process-decisions.md";
+pub(super) const DECISIONS: &str = "docs/process/process-decisions.md";
 
 /// The measurement a path under [`DIR`] belongs to: its `<date>/<name>/` directory (with the slash) or the loose file itself.
 pub(super) fn unit(path: &str) -> Option<String> {

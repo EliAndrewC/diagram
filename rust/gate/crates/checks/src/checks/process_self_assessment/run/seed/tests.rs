@@ -7,9 +7,9 @@ use super::{cli, close, day_before, seed, LOG, MARKS};
 use crate::checks::process_idents::DIR;
 use crate::checks::tests::{commit, put, repo};
 
-const RUN: &str = "dev/process/SOME_RULE/assessments/2026-12-07";
+const RUN: &str = "docs/process/SOME_RULE/assessments/2026-12-07";
 /// The seeded run: named as an ordinary run is, the first day before the copied run's that no run holds.
-const SEEDED: &str = "dev/process/SOME_RULE/assessments/2026-12-06";
+const SEEDED: &str = "docs/process/SOME_RULE/assessments/2026-12-06";
 const SEEDED_DATE: &str = "2026-12-06";
 
 /// The seed's key, under the git common directory, outside every tree and every bundle.
@@ -191,7 +191,7 @@ fn the_seeded_run_takes_the_first_free_day_before_the_copied_run_s_and_a_run_nam
     assert!(root
         .join(".git/l7r-seeds/SOME_RULE/2026-12-05.json")
         .is_file());
-    std::fs::create_dir_all(root.join("dev/process/SOME_RULE/assessments/legacy")).unwrap();
+    std::fs::create_dir_all(root.join("docs/process/SOME_RULE/assessments/legacy")).unwrap();
     has(
         &seed(&root, "SOME_RULE", "legacy", ITEM, "longest wait", "14").unwrap_err(),
         "names no date",

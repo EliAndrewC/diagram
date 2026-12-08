@@ -1,11 +1,11 @@
 //! `l7r-gate check process-idents [--owed | --prune | --seed | --view] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
 //! SC-012; plan D8 to D12, D16): the process decisions' idents, their directories and every citation of them.
 //!
-//! WHY: a process decision has a stable name, an ident, and a directory of predictable files under `dev/process/<IDENT>/`; code
+//! WHY: a process decision has a stable name, an ident, and a directory of predictable files under `docs/process/<IDENT>/`; code
 //! cites the name. This check says when a citation is dangling, a directory is incomplete or its `ident.json` malformed, and when a
-//! decision is due to be measured again. The convention whole is `docs/process-idents.md`.
+//! decision is due to be measured again. The convention whole is `docs/process/process-idents.md`.
 //!
-//! What is read: each directory of `dev/process/` whose name is of D8's form, an ident (`ident.rs`) - one of another name holding an
+//! What is read: each directory of `docs/process/` whose name is of D8's form, an ident (`ident.rs`) - one of another name holding an
 //! `ident.json` refused, the rest (the coverage ledger's files at the top, D1) no ident; every citation under `CITED`
 //! (`cite.rs`); each `COVERED` row's `by` idents of the coverage ledger; and what is owed (`owed.rs`): a `date` or `landings`
 //! trigger due and each citer of a retired ident, on every run, and with `--owed` (`make process-owed`) each `figure` trigger's
@@ -33,7 +33,7 @@ pub use owed::landed;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-process-idents";
 /// Where the idents' directories live, beside the coverage ledger's files (plan D1, D10).
-pub const DIR: &str = "dev/process";
+pub const DIR: &str = "docs/process";
 /// The coverage ledger, whose `COVERED` rows name the idents that cover them (479 T03).
 const LEDGER: &str = super::process_coverage::LEDGER;
 
@@ -79,7 +79,7 @@ fn ledger(root: &Path, idents: &BTreeMap<String, ident::Ident>, problems: &mut V
         {
             if super::process_coverage::ledger::ident_form(name) && !idents.contains_key(name) {
                 problems.push(format!(
-                    "{LEDGER}:{}: {id} is COVERED by {name}, which has no directory {} - write the ident's directory (docs/process-idents.md) or name the ident that covers it",
+                    "{LEDGER}:{}: {id} is COVERED by {name}, which has no directory {} - write the ident's directory (docs/process/process-idents.md) or name the ident that covers it",
                     n + 1,
                     place(name)
                 ));
@@ -107,7 +107,7 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
                 )),
                 _ => match idents.get(name) {
                     None => problems.push(format!(
-                        "{}:{} cites {name}, which has no directory {} - write it (docs/process-idents.md), or cite GUESS where no ident stands yet",
+                        "{}:{} cites {name}, which has no directory {} - write it (docs/process/process-idents.md), or cite GUESS where no ident stands yet",
                         c.path,
                         c.line,
                         place(name)

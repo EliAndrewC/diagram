@@ -1,7 +1,7 @@
 //! `l7r-gate builder-tree` (feature 451 T285): THE BUILDER POOL. A builder's worktree comes from a clone's standing pool and nothing
 //! else (the GM, 2026-11-26: "we should make it so that whatever tooling we use to create worktrees automatically enforces and
 //! performs the correct behavior without the opportunity for this kind of mistake in the future"), so its build cache is warm: a cold
-//! tree's first closing checks took 14-30 minutes on 2026-11-26 against about a minute warm (`docs/process-decisions.md`, "Two code
+//! tree's first closing checks took 14-30 minutes on 2026-11-26 against about a minute warm (`docs/process/process-decisions.md`, "Two code
 //! builders at once"). The registry and why membership is not a name: `l7r_shared::builder_pool`.
 //!
 //! - `take <tasks> [feature]` (`make builder-tree`): the tree the tasks already hold, else the first free tree brought to the

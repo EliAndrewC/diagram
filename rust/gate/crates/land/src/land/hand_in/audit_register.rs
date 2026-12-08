@@ -25,7 +25,7 @@ pub(super) fn refusal(land: &Land, asked: &Asked) -> Option<String> {
     ];
     match land.run(&cmd, &[(DELTA_BASE, asked.base)]) {
         Ok((0, _)) => None,
-        Ok((_, out)) => Some(format!("the audit register's delta check refused the work, as the push-checks would (474 T40) - write the entry its lines give under dev/audits/ (or a `covers:` line in the entry it belongs to), then run make builder-done again:\n{}", out.trim_end())),
+        Ok((_, out)) => Some(format!("the audit register's delta check refused the work, as the push-checks would (474 T40) - write the entry its lines give under docs/process/audits/ (or a `covers:` line in the entry it belongs to), then run make builder-done again:\n{}", out.trim_end())),
         Err(why) => Some(format!("the audit register's delta check could not be run: {why} - run make builder-checks BUILDER_AUDIT_REGISTER=1 in {tree} to see why")),
     }
 }

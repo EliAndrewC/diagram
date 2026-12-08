@@ -3,11 +3,11 @@
 //!
 //! WHY: the GM's notes for the process reviewer are to be translated "literally everything that is captured in them" (479's
 //! request.md), so each item of them - each quoted GM passage, and each headed section holding none - carries a written id and one
-//! row of `dev/process/coverage.jsonl` with its status, and an item loses its coverage only with a reason on record. A note added
+//! row of `docs/process/coverage.jsonl` with its status, and an item loses its coverage only with a reason on record. A note added
 //! without an id, or an item without a status, is refused here; so is coverage lost with no reason (the ratchet, `ratchet.rs`).
 //!
 //! What is read: the notes (`notes.rs`: blocks closed, ids placed, each item's words), the ledger (`ledger.rs`: the rows, their
-//! fields and their splits), the rulings of `make coverage-checked` (`dev/process/coverage-rulings.jsonl`, absent read as none), and
+//! fields and their splits), the rulings of `make coverage-checked` (`docs/process/coverage-rulings.jsonl`, absent read as none), and
 //! the ledger at the base - `L7R_DELTA_BASE` at a hand-in, else the merge base of HEAD with `origin/main`; none there, no ratchet.
 //! In `make quick`, the push's table and `make file-staged` where a filing changes the notes or the ledger (the `land` crate's
 //! `file_staged/coverage.rs`, which hands [`judge`] the filed commit's files and `staging`'s ledger as the base). A run is recorded
@@ -23,11 +23,11 @@ mod ratchet;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-process-coverage";
 /// The notes, the one place a new note for the process reviewer is written (plan D5).
-pub const NOTES: &str = "dev/process/reviewer-notes.md";
+pub const NOTES: &str = "docs/process/reviewer-notes.md";
 /// The ledger, one JSON line an item (plan D4).
-pub const LEDGER: &str = "dev/process/coverage.jsonl";
+pub const LEDGER: &str = "docs/process/coverage.jsonl";
 /// The coverage check's rulings (plan D7), which a split's `split_ruling` names.
-pub const RULINGS: &str = "dev/process/coverage-rulings.jsonl";
+pub const RULINGS: &str = "docs/process/coverage-rulings.jsonl";
 
 /// A tree as the check reads it: a file's text, and whether a path exists.
 pub struct Tree<'a> {

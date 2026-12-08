@@ -123,7 +123,7 @@ const LEDGER_READERS: &[(&str, &str)] = &[
     ),
     (
         "rust/gate/crates/task/src/task_withdraw.rs",
-        "no row read: a commit changing only the ledger (with specs/ and dev/audits/) is a record, never a task's code (464 T156)",
+        "no row read: a commit changing only the ledger (with specs/ and docs/process/audits/) is a record, never a task's code (464 T156)",
     ),
 ];
 

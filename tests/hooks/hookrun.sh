@@ -127,7 +127,7 @@ across_of() { # <gitdir> <guard>: `<key> <sha> <attempt>` where the fix-up keeps
 # main until the session killed it. A suite past the bound is failed, its name and "timed out after N s" in its log, and its whole
 # process tree killed - TERM, then after SUITE_GRACE_S (2 s, a GUESS: a suite's EXIT trap removes its scratch in well under it) KILL
 # to whatever is left. 1200 s is 2.8x the slowest green suite in the event log's 28,508 suite runs since 2026-11-22 (house-style-hooks.sh
-# 432.0 s in a loaded land run of 2026-11-28; every suite's 99th percentile under 243 s); the audit is dev/audits/hook-suite-timeout.md.
+# 432.0 s in a loaded land run of 2026-11-28; every suite's 99th percentile under 243 s); the audit is docs/process/audits/hook-suite-timeout.md.
 # A value that is no positive count keeps the default: no setting turns the bound off.
 suite_bound() { local b=${HOOKS_SUITE_TIMEOUT_S:-1200}; case $b in '' | *[!0-9]* | 0) b=1200 ;; esac; printf '%s' "$b"; }
 SUITE_GRACE_S=2

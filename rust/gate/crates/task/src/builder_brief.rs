@@ -450,10 +450,11 @@ fn staged_pick(r: &Repair) -> Option<String> {
 }
 
 /// Where a saved measurement's decision entry goes (474 T31): the push refuses a record under dev/measurements/ that no entry of
-/// docs/process-decisions.md or dev/audits/ names (474 T15, `audit_register/measured.rs`; replayed, 95 of 143 past landings would
+/// docs/process/process-decisions.md or docs/process/audits/ names (474 T15, `audit_register/measured.rs`; replayed, 95 of 143 past landings would
 /// have been). Folded into a measurement's STOP POINT and a measuring line's SHAPE, not a line of its own: the blocks stand near
 /// the prefix guard's 2,000 characters (a develop-to-main fix with SWEEP=1 at 1,982 before it, the test's count, 2026-12-02).
-const NAMED: &str = "its path named in docs/process-decisions.md or dev/audits/ (the push checks)";
+const NAMED: &str =
+    "its path named in docs/process/process-decisions.md or docs/process/audits/ (the push checks)";
 
 /// The block for `a`, in `tree`, of the feature directory named `name`, its handoff at `handoff`.
 #[expect(
@@ -497,7 +498,7 @@ fn block(
     } else {
         listed.clone()
     };
-    // TWO TIERS (451 T308; the GM 2026-11-26, docs/process-decisions.md "Two tiers of checking"): every kind that changes source runs
+    // TWO TIERS (451 T308; the GM 2026-11-26, docs/process/process-decisions.md "Two tiers of checking"): every kind that changes source runs
     // the first tier and no coverage - the closing half too, which ran `make crate-checks` until the GM's ruling that coverage is the
     // second tier's alone. The one builder that runs coverage is the one whose job is the repair of a batch gate red on it.
     // ...its one exception named in a fix's block alone, since a batch gate's coverage repair is briefed as a fix (461 T44: a build
@@ -513,7 +514,7 @@ fn block(
     // (464 T123's default reversed). The GM for feature 462 (request.md): "any amount of time that we spend fixing lint errors in the
     // builders affects our task throughput ..."; 2026-11-30: "every time we do linting in the builders it ends up being a bad idea".
     // The correctness tier reports a lint red without ejecting it (lane's snapshot::REPORTED) and the develop-to-main batch's one
-    // fix-up mends it; dev/audits/check-tier-checks.md (the why stays here, not in the line: the block sits at its 2,000-character cap)
+    // fix-up mends it; docs/process/audits/check-tier-checks.md (the why stays here, not in the line: the block sits at its 2,000-character cap)
     let lint = if fixing.is_some_and(|r| r.units.iter().any(|u| u.ends_with(" lint"))) {
         "BUILDER_LINT=1 "
     } else {

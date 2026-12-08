@@ -53,7 +53,7 @@
 //!   slot while it does (461 T253, `target_lock.rs`), and a compile
 //!   of another tree can wait in the slots' queue as long (of 160 crates pre-warmed on 2026-11-26 the median took 2.0 s, nine in
 //!   ten under 13.0 s, the longest, `rust/mode_a`, 82.7 s; the limitation accepted and the alternatives priced in
-//!   `dev/audits/builder-prewarm.md`). Do not bring the kill back to shorten that wait: a failed link costs its builder a
+//!   `docs/process/audits/builder-prewarm.md`). Do not bring the kill back to shorten that wait: a failed link costs its builder a
 //!   from-nothing rebuild (`stale.rs` heals it once), and the wait is bounded by one crate.
 //! - A HUNG BUILD IS KILLED (470 T18), AND ITS SLOT IS KEPT TO ITS END (470 T42). One crate's build is not always bounded: on
 //!   2026-12-01 a pre-warm's cargo of `rust/guard` (in `diagram-backlog-t270`) sat 5h36m in one build, holding one of the two

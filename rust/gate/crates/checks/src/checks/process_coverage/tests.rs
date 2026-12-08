@@ -390,7 +390,7 @@ fn an_item_losing_its_coverage_needs_a_recorded_return() {
     );
     assert!(out.stderr.contains("RN-002 was DECLINED at the base"));
     let now = vec![
-        "{\"id\": \"RN-001\", \"source\": \"dev/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"UNCOVERED\", \"returns\": [{\"date\": \"2026-12-06\", \"reason\": \"its ident was retired\"}]}\n".to_owned(),
+        "{\"id\": \"RN-001\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"UNCOVERED\", \"returns\": [{\"date\": \"2026-12-06\", \"reason\": \"its ident was retired\"}]}\n".to_owned(),
         row("RN-002", "\"status\": \"COVERED\", \"by\": [\"GATE_WAIT_BOUND\"], \"extent\": \"partly\", "),
         plain()[2].clone(),
         "{\"id\": \"RN-004\", \"source\": \"docs/x.md\", \"anchor\": \"judge x\", \"status\": \"UNCOVERED\", \"returns\": []}\n".to_owned(),
@@ -405,7 +405,7 @@ fn an_item_losing_its_coverage_needs_a_recorded_return() {
 #[test]
 fn a_removed_row_a_removed_return_and_a_new_row_not_uncovered_are_refused() {
     let base = vec![
-        "{\"id\": \"RN-001\", \"source\": \"dev/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"UNCOVERED\", \"returns\": [{\"date\": \"2026-12-06\", \"reason\": \"r\"}]}\n".to_owned(),
+        "{\"id\": \"RN-001\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"UNCOVERED\", \"returns\": [{\"date\": \"2026-12-06\", \"reason\": \"r\"}]}\n".to_owned(),
         plain()[1].clone(),
         plain()[2].clone(),
     ];
@@ -443,7 +443,7 @@ fn deleting_the_notes_and_the_ledger_with_rows_at_the_base_reports_every_row_gon
     let v = judge(&tree, Some(&ledger(&plain())));
     assert_eq!(v.problems.len(), 3, "{:?}", v.problems);
     // `judge` never asks `exists` with no notes to read; asked here so the stand-in is a line some test reaches.
-    assert!(!absent("dev/process/reviewer-notes.md"));
+    assert!(!absent("docs/process/reviewer-notes.md"));
     for id in ["RN-001", "RN-002", "RN-003"] {
         let gone = format!("{id} was a row at the base and is gone");
         let found = v.problems.iter().any(|p| p.contains(&gone));

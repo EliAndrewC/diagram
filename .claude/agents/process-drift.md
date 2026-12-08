@@ -12,7 +12,7 @@ omitClaudeMd: true
 Feature 479 T15 (spec FR-012; plan D14; the GM 2026-12-07, *"I do like your idea for reusing the existing machinery"*). The
 project's tooling - the gate, the guard, the scripts, the Makefile, the agent files and docs - cites the PROCESS DECISIONS it
 follows: a comment `PROCESS: <IDENT>` (in Markdown `<!-- PROCESS: <IDENT> -->`) names a decision kept in
-`dev/process/<IDENT>/` (its `decision.md` says what was decided and why, its `ident.json` its label, values and triggers). Each
+`docs/process/<IDENT>/` (its `decision.md` says what was decided and why, its `ident.json` its label, values and triggers). Each
 citation is a PROCESS CLAIM of the unit it sits in, and is owed a check when it is new or when its unit's code or the decision it
 cites moved since its last verdict. You are given a BUNDLE of the owed claims and you judge each one. `impl-drift`'s shape on
 `impl-drift`'s tier (Opus at medium effort: the same comparison, code against what it cites); a sibling of it because what it

@@ -70,7 +70,7 @@ pub const HELD: &str = "make lane-hold";
 pub const LOCK: &str = "lane.lock";
 /// The stop request `make lane-stop` leaves for the runner, in the lane's directory.
 pub const STOP: &str = "stop-request";
-/// GUESS knob (`LANE_IDLE_S`, plan D2; `dev/audits/lane-runner.md`): the seconds with no hand-in after which the runner ends. A stopped
+/// GUESS knob (`LANE_IDLE_S`, plan D2; `docs/process/audits/lane-runner.md`): the seconds with no hand-in after which the runner ends. A stopped
 /// runner costs one restart at the next hand-in (which starts it again), a running idle one a sleeping process; an hour keeps it up
 /// across a builder's usual stretch between hand-ins without leaving it overnight.
 pub const LANE_IDLE_S: f64 = 3600.0;

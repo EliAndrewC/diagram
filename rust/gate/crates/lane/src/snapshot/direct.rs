@@ -30,7 +30,7 @@
 //!    carrier's tick has gone in this move (468 T167): a home refused by that hold alone is ticked again after the move's other
 //!    ticks, and one whose carrier is refused stays held, its row never written.
 //!
-//! AN OPEN BATCH AWAITING ITS FIX-UP does not hold the route (468 T61, `docs/process-decisions.md`, "The direct route lands over a
+//! AN OPEN BATCH AWAITING ITS FIX-UP does not hold the route (468 T61, `docs/process/process-decisions.md`, "The direct route lands over a
 //! batch awaiting its fix-up"): main takes `develop`'s tip, the lane ends that batch as superseded, and the next fix-up it asks
 //! folds the superseded one's reds and parks its commit as a head start (468 T58, `runner/run/fixup/fold.rs`). Waiting would hold a
 //! blocking hand-in - often the carry of the batch before - for the fix-up's rest and one more gate.

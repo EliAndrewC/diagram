@@ -139,6 +139,8 @@ fn a_landed_note_over_work_off_main_refuses() {
     assert_eq!(landed("landed"), "");
     // this task's own commit, named in its subject, refuses with its files alone
     put(&root, "scripts/a.py", "x = 2\n");
+    // a process record, moved out of dev/ by 484 T10, is a record still
+    put(&root, "docs/process/A_RULE/history.md", "n\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "9001 T02, T01: work"]);
     assert_eq!(landed("landed"), "the NOTE says landed, but scripts/a.py is committed here and not on origin/main - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands and ticks it), then tick");

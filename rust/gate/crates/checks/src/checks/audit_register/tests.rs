@@ -51,7 +51,7 @@ fn a_guard_added_without_its_entry_is_refused_and_with_it_passes() {
         "{}",
         said.stderr
     );
-    put(&dir, "dev/audits/x.md", ENTRY);
+    put(&dir, "docs/process/audits/x.md", ENTRY);
     let said = judged(&dir);
     assert_eq!(said.code, 0, "{said:?}");
     assert!(said.stdout.contains("1 mechanism"), "{}", said.stdout);
@@ -173,12 +173,12 @@ fn an_entry_must_be_whole_and_its_dates_and_cadence_read() {
     assert!(problems(&parse("e.md", &wrong))[0].contains("YYYY-MM-DD"));
     // a malformed entry refuses the delta even with nothing added
     let dir = base("stub");
-    put(&dir, "dev/audits/stub.md", "---\ntitle: t\n---\n");
+    put(&dir, "docs/process/audits/stub.md", "---\ntitle: t\n---\n");
     let said = judged(&dir);
     assert_eq!(said.code, 1);
     assert!(
         said.stderr
-            .contains("dev/audits/stub.md: `for:` is missing"),
+            .contains("docs/process/audits/stub.md: `for:` is missing"),
         "{}",
         said.stderr
     );
@@ -205,22 +205,24 @@ fn the_escape_passes_with_a_reason_and_is_recorded() {
 #[test]
 fn the_list_puts_the_overdue_first() {
     let late = parse(
-        "dev/audits/late.md",
+        "docs/process/audits/late.md",
         &ENTRY
             .replace("the x guard", "late one")
             .replace("last-audited: 2026-11-25", "last-audited: 2026-10-01"),
     );
-    let soon = parse("dev/audits/soon.md", ENTRY);
+    let soon = parse("docs/process/audits/soon.md", ENTRY);
     let never = parse(
-        "dev/audits/never.md",
+        "docs/process/audits/never.md",
         &ENTRY
             .replace("the x guard", "never one")
             .replace("last-audited: 2026-11-25", "last-audited: never"),
     );
-    let bad = parse("dev/audits/bad.md", "---\ntitle: bad one\n---\n");
+    let bad = parse("docs/process/audits/bad.md", "---\ntitle: bad one\n---\n");
     let out = list(&[soon, late, never, bad], "2026-11-26", &[]);
     let at = |s: &str| out.find(s).expect("listed");
-    assert!(out.starts_with("audits: 4 entries in dev/audits/, 3 overdue (today 2026-11-26)"));
+    assert!(
+        out.starts_with("audits: 4 entries in docs/process/audits/, 3 overdue (today 2026-11-26)")
+    );
     assert!(at("NEVER AUDITED  [adopted] never one") < at("OVERDUE by 26 d  [adopted] late one"));
     assert!(at("late one") < at("due in 29 d  [adopted] the x guard"));
     assert!(out.contains("falsifier: f") && out.contains("MALFORMED"));
@@ -234,7 +236,7 @@ fn the_command_line_and_the_replay() {
     assert_eq!(cli(&owned(&["--delta"]), &dir).code, 2);
     assert_eq!(cli(&owned(&["--range", "HEAD"]), &dir).code, 2);
     assert_eq!(cli(&owned(&[]), &dir).code, 2);
-    put(&dir, "dev/audits/x.md", ENTRY);
+    put(&dir, "docs/process/audits/x.md", ENTRY);
     put(&dir, "rust/guard/src/guards/new_hooks.rs", "//! new\n");
     commit(&dir);
     let listed = cli(
@@ -310,7 +312,7 @@ fn the_base_is_origin_mains_and_an_empty_scope_holds_no_constant() {
     put(&dir, "Makefile", MAKE);
     put(
         &dir,
-        "dev/audits/x.md",
+        "docs/process/audits/x.md",
         "---\ntitle: t\nno colon here\ncovers:\n---\n",
     );
     commit(&dir);
@@ -331,7 +333,9 @@ fn the_base_is_origin_mains_and_an_empty_scope_holds_no_constant() {
     assert_eq!(super::base(&dir), head);
     put(&dir, "rust/guard/src/guards/new_hooks.rs", "//! new\n");
     let said = judged(&dir);
-    assert!(said.stderr.contains("dev/audits/x.md: `for:` is missing"));
+    assert!(said
+        .stderr
+        .contains("docs/process/audits/x.md: `for:` is missing"));
     assert!(said.stderr.contains("new_hooks.rs"));
 }
 
@@ -473,7 +477,7 @@ fn a_script_newly_called_from_make_lands_recipe_is_refused_until_an_entry_covers
     assert!(!said.stderr.contains("l7r-gate.sh"), "{}", said.stderr);
     put(
         &dir,
-        "dev/audits/x.md",
+        "docs/process/audits/x.md",
         &ENTRY.replace(
             "rust/guard/src/guards/new_hooks.rs",
             "landing script scripts/state-sync.sh",
@@ -559,7 +563,7 @@ fn a_duration_threshold_in_the_landing_crates_is_read() {
 #[test]
 fn a_declined_option_is_an_entry_and_a_third_kind_is_malformed() {
     let declined = parse(
-        "dev/audits/no.md",
+        "docs/process/audits/no.md",
         &ENTRY.replace("kind: adopted", "kind: declined"),
     );
     assert!(problems(&declined).is_empty());
@@ -726,7 +730,7 @@ fn a_script_a_called_script_calls_is_a_landing_script() {
 }
 
 /// 451 T320 (the GM 2026-11-26: "I want to make sure it's actually happening"): a measurement this delta saves under `dev/measurements/`
-/// is refused until an entry of `docs/process-decisions.md` or `dev/audits/` names it - its directory, a file in it, or a loose file.
+/// is refused until an entry of `docs/process/process-decisions.md` or `docs/process/audits/` names it - its directory, a file in it, or a loose file.
 #[test]
 fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it() {
     let dir = base("measured");
@@ -741,8 +745,8 @@ fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it()
     for want in [
         "measurement `dev/measurements/2026-12-01/levers/`",
         "measurement `dev/measurements/2026-12-01/loose-run.md`",
-        "docs/process-decisions.md",
-        "dev/audits/<slug>.md",
+        "docs/process/process-decisions.md",
+        "docs/process/audits/<slug>.md",
     ] {
         assert!(said.stderr.contains(want), "{want}: {}", said.stderr);
     }
@@ -750,7 +754,7 @@ fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it()
     // a name that only starts like it is not its name; the directory named, and a file in the other, pass
     put(
         &dir,
-        "docs/process-decisions.md",
+        "docs/process/process-decisions.md",
         "## x\n\nmeasured: dev/measurements/2026-12-01/levers-two/ and dev/measurements/2026-12-01/loose-run.md.\n",
     );
     let said = judged(&dir);
@@ -761,7 +765,7 @@ fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it()
     );
     put(
         &dir,
-        "dev/audits/m.md",
+        "docs/process/audits/m.md",
         &ENTRY.replace("why\n", "why: dev/measurements/2026-12-01/levers/run.py\n"),
     );
     let said = judged(&dir);
@@ -787,7 +791,7 @@ fn a_file_added_to_an_unnamed_existing_measurement_is_refused() {
     );
     put(
         &dir,
-        "docs/process-decisions.md",
+        "docs/process/process-decisions.md",
         "declined: dev/measurements/2026-12-01/old/\n",
     );
     assert_eq!(judged(&dir).code, 0);
@@ -803,7 +807,7 @@ fn the_replay_reads_a_measurements_entry_at_its_head() {
     put(&dir, "dev/measurements/2026-12-01/b.md", "b\n");
     put(
         &dir,
-        "docs/process-decisions.md",
+        "docs/process/process-decisions.md",
         "declined: dev/measurements/2026-12-01/a/results.md\n",
     );
     commit(&dir);
@@ -829,10 +833,10 @@ fn the_replay_reads_a_measurements_entry_at_its_head() {
     );
     put(
         &dir,
-        "dev/audits/b.md",
+        "docs/process/audits/b.md",
         &ENTRY.replace("why\n", "dev/measurements/2026-12-01/b.md\n"),
     );
-    put(&dir, "dev/audits/x.md", ENTRY);
+    put(&dir, "docs/process/audits/x.md", ENTRY);
     put(&dir, "rust/guard/src/guards/new_hooks.rs", "//! new\n");
     commit(&dir);
     assert_eq!(

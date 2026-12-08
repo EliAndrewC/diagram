@@ -48,7 +48,7 @@ const TAIL: u64 = 64 << 10;
 /// Bytes in a GiB.
 pub const GIB: f64 = 1_073_741_824.0;
 /// The peak, bytes, reserved for each of the lane's gate and the correctness tier's runner. MEASURED (470 T40, set by 470 T41;
-/// `dev/measurements/2026-12-02/470-t40-mem-peaks/results.md`, `docs/process-decisions.md` "The memory line reserves less than
+/// `dev/measurements/2026-12-02/470-t40-mem-peaks/results.md`, `docs/process/process-decisions.md` "The memory line reserves less than
 /// the runners' whole peaks; the count is not the peak's lever"): 0.97e9 (0.90 GiB) each put the line at 4.19 GiB with both
 /// runners idle at 470 T41's 0.6 (5.19 at 470 T69's 0.7), where the sampler's trailing 180 s read past it on 0.9% / 2.1% of 2026-12-01..02's samples at 2 / 3 trees held -
 /// against 25.6% / 30.6% at 470 T38's 1.6e9 (line 3.02), which stepped the count toward 1. The runners' compile peaks share the

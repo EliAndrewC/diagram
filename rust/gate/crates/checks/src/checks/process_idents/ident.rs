@@ -11,9 +11,10 @@ use crate::checks::process_coverage::ledger::ident_form;
 
 /// The files an ident's directory must hold (D10).
 const REQUIRED: [&str; 3] = ["decision.md", "ident.json", "history.md"];
-/// The files it may hold where they apply (D10), and the run records' directory.
-const OPTIONAL: [&str; 5] = [
+/// The files it may hold where they apply (D10), the run records' directory, and the measurement units it cites (484 T10).
+const OPTIONAL: [&str; 6] = [
     "measurements.jsonl",
+    "measurements",
     "declined.md",
     "self-assessment.md",
     "criteria.md",
@@ -56,7 +57,7 @@ fn text<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
         .filter(|s| !s.trim().is_empty())
 }
 
-/// Each directory of `dev/process/` read: an ident where its name is of D8's form, refused where another name holds an `ident.json`.
+/// Each directory of `docs/process/` read: an ident where its name is of D8's form, refused where another name holds an `ident.json`.
 pub(super) fn read(root: &Path, problems: &mut Vec<String>) -> BTreeMap<String, Ident> {
     let mut names: Vec<String> = std::fs::read_dir(root.join(DIR))
         .into_iter()
@@ -81,7 +82,7 @@ pub(super) fn read(root: &Path, problems: &mut Vec<String>) -> BTreeMap<String, 
         };
         match serde_json::from_str::<Value>(&raw) {
             Err(e) => problems.push(format!("{}ident.json does not parse: {e}", place(&name))),
-            Ok(v) if !v.is_object() => problems.push(format!("{}ident.json is not a JSON object - write {{\"label\": ..., \"triggers\": [...], \"enforcement\": ..., \"self_assessment\": ...}} (docs/process-idents.md)", place(&name))),
+            Ok(v) if !v.is_object() => problems.push(format!("{}ident.json is not a JSON object - write {{\"label\": ..., \"triggers\": [...], \"enforcement\": ..., \"self_assessment\": ...}} (docs/process/process-idents.md)", place(&name))),
             Ok(v) => parsed.push((name, v, dir)),
         }
     }
@@ -109,7 +110,7 @@ fn files(name: &str, dir: &Path, problems: &mut Vec<String>) {
     for file in REQUIRED {
         match std::fs::read_to_string(dir.join(file)) {
             Err(_) => problems.push(format!("{} has no {file} - each ident's directory holds decision.md, ident.json and history.md (plan D10)", place(name))),
-            Ok(t) if t.trim().is_empty() => problems.push(format!("{}{file} is empty - write what it records (docs/process-idents.md)", place(name))),
+            Ok(t) if t.trim().is_empty() => problems.push(format!("{}{file} is empty - write what it records (docs/process/process-idents.md)", place(name))),
             Ok(_) => {}
         }
     }
@@ -154,7 +155,7 @@ fn checklist_file(name: &str, v: &Value, dir: &Path, problems: &mut Vec<String>)
                 .any(|e| e.get("kind").and_then(Value::as_str) == Some("checklist"))
         });
     if declares && !dir.join("self-assessment.md").exists() {
-        problems.push(format!("{name} declares a self-assessment checklist but {} holds no self-assessment.md - write the checklist there (docs/process-idents.md, \"The self-assessment checklist\"), or declare a tool or reviewer self-assessment in its place (plan D10)", place(name)));
+        problems.push(format!("{name} declares a self-assessment checklist but {} holds no self-assessment.md - write the checklist there (docs/process/process-idents.md, \"The self-assessment checklist\"), or declare a tool or reviewer self-assessment in its place (plan D10)", place(name)));
     }
 }
 

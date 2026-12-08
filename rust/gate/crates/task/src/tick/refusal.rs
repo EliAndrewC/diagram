@@ -348,7 +348,13 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
         // origin/main may hold a file main already has
         let mut off: Vec<&str> = split(&ahead)
             .into_iter()
-            .filter(|f| !f.starts_with("specs/") && !f.starts_with("dev/") && off_main(root, f))
+            .filter(|f| {
+                // the process records left dev/ for docs/process/ (484 T10) and are records still
+                !f.starts_with("specs/")
+                    && !f.starts_with("dev/")
+                    && !f.starts_with("docs/process/")
+                    && off_main(root, f)
+            })
             .collect();
         off.sort_unstable();
         off.dedup();

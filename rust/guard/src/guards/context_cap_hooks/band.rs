@@ -4,7 +4,7 @@
 //! ceiling the cap is as it was. WHY: on 2026-11-26/27 three of about 35 builders reached the cap - T315's (308k) could not dispatch
 //! its plan review's second round, T325's (310k) could not run `make plan-delta`, `make claims-triage` or file the task it had found,
 //! and in both the coordinating session did those steps; T359's closing half (311k) had two code fixes owed, which a fresh builder
-//! rightly took. The cap's 300k (`docs/process-decisions.md`, "The builders' context cap stays at 300k") priced NEW work, never a
+//! rightly took. The cap's 300k (`docs/process/process-decisions.md`, "The builders' context cap stays at 300k") priced NEW work, never a
 //! builder with a few mechanical commands left; the band lets those through and still sends code to a fresh builder.
 //!
 //! WHAT IS LET THROUGH (each recorded, rule `wrap-up`, so the turns a builder spends here are counted): a Read or Grep; a Bash
@@ -30,7 +30,7 @@ use crate::shared::tree::{command_head, commands, shown, walk};
 
 /// The hard ceiling of the band, in tokens: past it every call but the handoff's is refused, as below the band's start it is not.
 /// A GUESS knob (451 T417: "a GUESS knob, say 340k"): 40k over the cap is about ten mechanical turns of a builder near 300k; what
-/// would move it is the falsifier of `dev/audits/builders-context-cap.md`.
+/// would move it is the falsifier of `docs/process/audits/builders-context-cap.md`.
 /// PROCESS: `BUILDER_CONTEXT_CAP`
 pub const CEILING_TOKENS: u64 = 340_000;
 

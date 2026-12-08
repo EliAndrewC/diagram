@@ -1,5 +1,5 @@
 //! THE PROCESS REVIEWER NOTES AND THEIR LEDGER, CHECKED WHERE THEY ARE FILED (feature 479 T03, plan D5): a filing whose commit changes
-//! `dev/process/reviewer-notes.md` or `dev/process/coverage.jsonl` is asked `l7r-gate check process-coverage`'s judgment over the
+//! `docs/process/reviewer-notes.md` or `docs/process/coverage.jsonl` is asked `l7r-gate check process-coverage`'s judgment over the
 //! commit `staging` would move to, the ratchet read against `staging`'s tip - what this filing changes - and stopped, `staging`
 //! unmoved, on any refusal.
 //!

@@ -32,7 +32,7 @@ use crate::log::{self, HandIn, HandInState, World};
 /// [`form`]'s `take` cuts nothing and a number set here cuts as before (the GM 2026-11-28: "I'm not sure why we wouldn't just do
 /// everything all at once"; "I don't know why we're not batching more, because that was originally the whole point of the two
 /// tiered landing process"). It was 6 until T101, from the two-tier threshold's "about six tasks or ninety minutes"
-/// (`docs/process-decisions.md`, "The second tier's threshold") - but that is the most that may WAIT without a gate, a trigger to
+/// (`docs/process/process-decisions.md`, "The second tier's threshold") - but that is the most that may WAIT without a gate, a trigger to
 /// run one, never the most a gate may hold; and from the 63-task batch of 2026-11-27 that "took 14 attempts", whose attempts were
 /// not shown to be its size's (461 spec, "Why", its causes "partly inferred: several attempts overwrote one log"): that night's 50
 /// attempts were 19 refusals before a gate, 10 red gates and 3 refusals at the tick, each repaired in the coordinator's turns one
@@ -44,7 +44,7 @@ use crate::log::{self, HandIn, HandInState, World};
 /// bound, were one set: the size at which an unplaced red's halving costs more gate minutes than the batches it replaced, read
 /// from the `run` lines once larger batches have run. Trial 458's verdict resets it.
 pub const LANE_MAX: usize = usize::MAX;
-// GUESS knob (`LANE_WAIT_S` = 0, plan D5; `dev/audits/lane-batch-cap.md`): the wait before a batch forms - none, so no constant: the
+// GUESS knob (`LANE_WAIT_S` = 0, plan D5; `docs/process/audits/lane-batch-cap.md`): the wait before a batch forms - none, so no constant: the
 // runner's step forms as soon as no batch is open and a hand-in waits (`runner/run.rs`), the trial's "stronger version". Mergify's
 // default 30 s (CONVENTION) priced and not taken: with a gate of minutes, hand-ins gather behind a running batch anyway. A wait
 // added here adds the `forming` event that shows it (`log.rs`). Trial 458's verdict resets it with `LANE_MAX`; each batch's size

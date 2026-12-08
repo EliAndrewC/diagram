@@ -205,7 +205,7 @@ fn fixup_line(r: &Repair) -> String {
 }
 
 /// A fix-up's CHECKS line (468 T226): `make lint-fix` where every red is a crate's lint or format and no first-pass row is refused,
-/// else `make crate-checks`. WHY: the lane keeps a lint or format fix-up's tests and coverage (468 T19, dev/audits/fixup-kept-results.md),
+/// else `make crate-checks`. WHY: the lane keeps a lint or format fix-up's tests and coverage (468 T19, docs/process/audits/fixup-kept-results.md),
 /// yet the 7 lint-only fix-ups of 2026-12-05 spent 28.2 of their 49.7 builder minutes in `make crate-checks`
 /// (dev/measurements/2026-12-05/468-t220-fixup-time/results.md). `make lint-fix` runs the format itself, so no `make format` beside it.
 pub(super) fn fixup_checks(r: Option<&Repair>, crates: &str, wait: &str) -> String {

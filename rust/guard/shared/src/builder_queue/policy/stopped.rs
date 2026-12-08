@@ -5,7 +5,7 @@
 //!
 //! The reading: a word of [`STOPS`] within [`NEAR_WORDS`] words of a word of [`SUBJECTS`] (or a batch's name, `lane-<n>`). Words
 //! are split at anything but letters, digits, `-`, `_` and `'`, so a command's name (`lane-stop`, `LANE_IDLE_S`) is one word and
-//! never a subject. The lists and the window are GUESS knobs (`dev/audits/bugfix-stop-reading.md`), set on the 135 `[bugfix]` lines
+//! never a subject. The lists and the window are GUESS knobs (`docs/process/audits/bugfix-stop-reading.md`), set on the 135 `[bugfix]` lines
 //! of 2026-11-30: they find T59, T123, T127, T146, T58's "dead lane runner" and T248's own "blocks every landing", and none of
 //! "the lane halves on a landing refusal" (T117) or a message failing a check.
 // GUARD_EDIT_OK: feature 461 T248 - a new operation, a bugfix line read for a stopped lane, runner or landing

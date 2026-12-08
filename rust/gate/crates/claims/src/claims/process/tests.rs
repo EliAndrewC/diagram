@@ -25,10 +25,10 @@ fn has(text: &str, part: &str) {
 fn world(tag: &str) -> l7r_shared::tempdir::TempDir {
     fixture_with(tag, &|root: &Path| {
         put(root, "rust/gate/src/rule.rs", &rule_rs());
-        put(root, "dev/process/SLOW_RULE/decision.md", DECISION);
+        put(root, "docs/process/SLOW_RULE/decision.md", DECISION);
         put(
             root,
-            "dev/process/SLOW_RULE/ident.json",
+            "docs/process/SLOW_RULE/ident.json",
             "{\"label\": \"MEASURED\"}\n",
         );
         put(root, "dev/claims-index.json", RESEARCH_INDEX);
@@ -126,7 +126,7 @@ fn a_changed_decision_owes_a_triage_whose_touches_owe_a_full_check_and_the_rest_
     in_step(&root);
     put(
         &root,
-        "dev/process/SLOW_RULE/decision.md",
+        "docs/process/SLOW_RULE/decision.md",
         "# Slow rule\n\nBuilders wait five minutes.\n\nThe wait is measured.\n",
     );
     let said = run(&root, &["owed"]).1;
@@ -261,7 +261,7 @@ fn code_an_ident_json_or_an_unkept_block_moved_owes_a_full_check() {
     );
     put(
         &root,
-        "dev/process/SLOW_RULE/ident.json",
+        "docs/process/SLOW_RULE/ident.json",
         "{\"label\": \"GUESS\"}\n",
     );
     let said = run(&root, &["owed"]).1;
@@ -269,11 +269,11 @@ fn code_an_ident_json_or_an_unkept_block_moved_owes_a_full_check() {
     has(&said, &format!("decision changed {WAITS}"));
     put(
         &root,
-        "dev/process/SLOW_RULE/ident.json",
+        "docs/process/SLOW_RULE/ident.json",
         "{\"label\": \"MEASURED\"}\n",
     );
     put(&root, super::BLOCKS, "{}\n");
-    put(&root, "dev/process/SLOW_RULE/decision.md", "# Slow rule\n");
+    put(&root, "docs/process/SLOW_RULE/decision.md", "# Slow rule\n");
     assert!(run(&root, &["owed"])
         .1
         .contains(&format!("decision changed {WAITS}")));
@@ -337,10 +337,10 @@ fn a_claim_citing_two_decisions_is_triaged_under_the_one_that_moved_alone() {
     let root = world("process-two");
     put(
         &root,
-        "dev/process/FAST_RULE/decision.md",
+        "docs/process/FAST_RULE/decision.md",
         "# Fast rule\n\nReaders go at once.\n",
     );
-    put(&root, "dev/process/FAST_RULE/ident.json", "{}\n");
+    put(&root, "docs/process/FAST_RULE/ident.json", "{}\n");
     put(
         &root,
         "scripts/two.sh",
@@ -351,7 +351,7 @@ fn a_claim_citing_two_decisions_is_triaged_under_the_one_that_moved_alone() {
     assert_eq!(code, 0, "{said}");
     put(
         &root,
-        "dev/process/SLOW_RULE/decision.md",
+        "docs/process/SLOW_RULE/decision.md",
         "# Slow rule\n\nBuilders wait five minutes.\n\nThe wait is measured.\n",
     );
     has(&run(&root, &["owed"]).1, &format!("triage           {two}"));
@@ -447,7 +447,7 @@ fn a_bundle_says_where_a_cited_ident_has_no_files_and_a_fresh_report_judges_none
     let said = run(&root, &["report"]).1;
     has(
         &said,
-        "3 process claim(s) in dev/process/claims-index.json; none judged",
+        "3 process claim(s) in docs/process/claims-index.json; none judged",
     );
     has(&said, "owed (3):");
     let out = root.join("g1");

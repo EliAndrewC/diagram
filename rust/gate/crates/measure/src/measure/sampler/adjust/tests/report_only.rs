@@ -1,5 +1,5 @@
 //! THE BUILD-SLOT WAITS REPORTED, NOT DECIDING (470 T106): the GM set 5 builders at 12:45:22Z on 2026-12-04 for a trial judged on
-//! task throughput alone ("slot waits and step-downs are reported, not deciding"; `docs/process-decisions.md`, "The 5-builder
+//! task throughput alone ("slot waits and step-downs are reported, not deciding"; `docs/process/process-decisions.md`, "The 5-builder
 //! trial"), and at 12:55:47Z the sampler stepped the count to 4 on "build-slot waits over 6 min a tree-hour for 10 min (26.0 now)".
 //! With the tiers' knob `slot-wait-report-only` on, the slot reading steps nothing down and holds nothing up; memory, the process
 //! slots and the host's io still step the count down.

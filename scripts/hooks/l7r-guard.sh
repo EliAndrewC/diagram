@@ -50,7 +50,7 @@ if [ -n "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" 
   # by its `clone` stamp (463 T147, `tools_use`'s rule): 'on' taken at the layout cutover with a build from before it served a guard
   # that did not know the new layout
   # MAIN'S COPY IS THE LOCKOUT FALLBACK (477 T45; the GM 2026-12-07 asked the hooks onto develop "until it gets reviewed later",
-  # docs/process-decisions.md "The hooks and guards run develop's copy, main's the fallback"): where develop's last tools build FAILED
+  # docs/process/process-decisions.md "The hooks and guards run develop's copy, main's the fallback"): where develop's last tools build FAILED
   # (`failed`, stamped by tool-source.sh's refresh and cleared by its next good build), or develop's guard CRASHES - any exit but 0, a
   # pass, and 2, a block: a panic's 101, a signal's 128+n, an exec failure's 126 - the call falls through to this tree's (main's) own
   # guard below, given the same input, and the crash goes to the guard log. So the input is read first and develop's guard runs as a

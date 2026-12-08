@@ -4,7 +4,7 @@
 //! next attempt re-ran a passed crate's tests and coverage whenever the fix moved that crate's code: a passed unit's kept key is its
 //! inputs', and a lint fix moves them.
 //!
-//! THE CLASS TABLE ([`KEEPS`], a GUESS table; `dev/audits/fixup-kept-results.md`): each class of red a fix-up answers, and the checks
+//! THE CLASS TABLE ([`KEEPS`], a GUESS table; `docs/process/audits/fixup-kept-results.md`): each class of red a fix-up answers, and the checks
 //! that passed beside it which its fix keeps. The batch's next attempt keeps a check where EVERY red the fix-up answered is of a class
 //! keeping it: the checks the classes share, none where any red is of no class (a build, a first-pass row, a guard message); where any
 //! red is a test or a coverage one, or a tier review's (468 T253, [`REVIEW`]), only in the crates the fix-up's commit does not touch
@@ -17,7 +17,7 @@
 //! beneath it as the red attempt's (the merge base of the batch as carried and `origin/main`, against the tree's and `origin/main`'s).
 //! A halving's set, a cut, a re-carry onto a moved main all keep nothing, so what is kept is only what the fix itself could change.
 //!
-//! THE PARTIAL RE-RUN (468 T203; the GM 2026-12-05, `docs/process-decisions.md` "Validation re-runs only what the fix-up
+//! THE PARTIAL RE-RUN (468 T203; the GM 2026-12-05, `docs/process/process-decisions.md` "Validation re-runs only what the fix-up
 //! touched": "I feel like the rerun gate should be partial"): at `land-tier-checks` `fixup-partial` the fix-up's own attempt keeps
 //! what EITHER rule keeps ([`partial`]): each check the class table keeps, at the class's own scope (a lint or format fix-up's crate
 //! checks and guard suites everywhere, as at `full`: the GM's 2026-12-01 words, which the partial re-run reduces further and revokes
@@ -75,7 +75,7 @@ pub(in crate::runner::run) const PARTIAL: &[&str] = &[
     "hooks",
 ];
 
-/// THE CLASS TABLE (GUESS; `dev/audits/fixup-kept-results.md`): a red's class - its unit's step - the passed checks a fix-up
+/// THE CLASS TABLE (GUESS; `docs/process/audits/fixup-kept-results.md`): a red's class - its unit's step - the passed checks a fix-up
 /// answering it keeps, and whether only in the crates its commit does not touch. A lint or a format fix moves code a test or a
 /// coverage run almost never judges differently (the GM: "the risk of a test failing because of a lint error is very small"), so
 /// neither re-runs the crate checks' tests or coverage anywhere, nor the guard suites that passed. A test or a coverage red (`<dir> test`, `<file> test`, a coverage gap
@@ -94,7 +94,7 @@ pub(in crate::runner::run) const KEEPS: [(&str, &[&str], bool); 4] = [
 /// `placements`) keeps the crate checks only in the crates the fix-up's commit does not touch, as a test or a coverage red does -
 /// a scope, redo or edge fix changes Rust code, and a prose fix can still edit a doc comment, so the crates it touches run again,
 /// the rest stand, and the next landing's gate runs every crate over the fixed code (the backstop of the GM's 2026-12-05 ruling,
-/// `docs/process-decisions.md`, "Validation re-runs only what the fix-up touched"). Before it a review red was of no class, so a
+/// `docs/process/process-decisions.md`, "Validation re-runs only what the fix-up touched"). Before it a review red was of no class, so a
 /// fix-up answering one kept nothing (lane-218 to lane-221: cover re-ran over 5, 34, 34 and 34 crates,
 /// `dev/measurements/2026-12-06/468-t223-partial-rerun/results.md`). Not here, so keeping nothing: an `interface` finding - a crate
 /// built on the one changed is untouched by the commit, yet reads the new interface - and a class no word of these.

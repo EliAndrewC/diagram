@@ -20,7 +20,7 @@
 //! crate's no-op floor in the 451 log is 0.03 to 0.15 s for `build`, `cover-build` and `lint` (each crate's fastest line), and 0.5 s
 //! for `prewarm`, whose span is polled in 0.5 s steps; a single crate's real rebuild is past 1 s (the p10 of `rust/guard/shared`'s
 //! builds 1.51 s, of `rust/gate/crates/measure`'s 1.27 s), observed 2026-11-27, method: each (step, crates) pair's fastest, p10 and
-//! median span over the 451 log's lines, pairs with 10 or more lines. A GUESS knob (`dev/audits/compile-noop-threshold.md`): a
+//! median span over the 451 log's lines, pairs with 10 or more lines. A GUESS knob (`docs/process/audits/compile-noop-threshold.md`): a
 //! cargo call that rebuilt one tiny crate in under a second is miscounted a no-op. The exact answer is the writer's: `kept.rs`'s
 //! builds already read cargo's `--message-format=json`, whose `compiler-artifact` messages carry `fresh`, and a lint's clippy output
 //! names each `Checking` crate - built by 451 T528 as the `compiled` field above.

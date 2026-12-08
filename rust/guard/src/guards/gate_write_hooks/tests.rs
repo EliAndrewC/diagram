@@ -540,7 +540,7 @@ fn a_write_after_many_triggers_is_seen_in_linear_time() {
 fn a_commit_after_its_own_write_in_one_command_is_held() {
     let w = world("heredoc-line");
     w.make(60, "/usr/bin/make", "done", &w.top);
-    let goal = "dev/process/reviewer-notes.md";
+    let goal = "docs/process/reviewer-notes.md";
     let body = "The GM's words; a pipe | and an & here,\nanother line's 'quote and it's done; x && y || z\n";
     let commit = |write: &str| {
         format!(

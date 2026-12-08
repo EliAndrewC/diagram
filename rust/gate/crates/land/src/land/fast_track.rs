@@ -25,12 +25,12 @@ use super::branches::{self, short, Swap, DEVELOP, STAGING};
 use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines};
 
-/// Whether `path` is spec-only: under `specs/` or `dev/audits/`, or another of the coordinator's own files
+/// Whether `path` is spec-only: under `specs/` or `docs/process/audits/`, or another of the coordinator's own files
 /// ([`l7r_shared::coordinator::kept_path`]: the review ledger).
 #[must_use]
 pub fn spec_only(path: &str) -> bool {
     path.starts_with("specs/")
-        || path.starts_with("dev/audits/")
+        || path.starts_with("docs/process/audits/")
         || l7r_shared::coordinator::kept_path(path)
 }
 

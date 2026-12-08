@@ -26,20 +26,20 @@
 //! write's files - `checkout <rev> -- <paths>`, `restore`, `apply`'s patch - a directory it names held where a held file can lie
 //! under it, and `stash pop|apply` a write of the clone). And under (c) since 461 T148: `git merge <rev>` and `git cherry-pick
 //! <rev>` in the clone are the hand carry `make carry` is (the measurement of 2026-11-29: 37 unescaped merges in one night wrote
-//! 431 held paths, `dev/measurements/2026-11-29/461-t92-t148/results.md`). NOT SEEN: what a program writes inside itself - `make`
+//! 431 held paths, `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-11-29/461-t92-t148/results.md`). NOT SEEN: what a program writes inside itself - `make`
 //! and its recipes (`make task-add`, `make use-feature`), the other git writes (`pull`, `reset`, `revert`, `clean`, a whole-tree
 //! `checkout`, a patch on stdin: none wrote a held file in the main session's 506 Bash calls after T148 landed, 461 T203's
 //! count of 2026-11-30, so none is read until one does), a formatter (`cargo fmt`), a script run by name, a path only a variable or a computed Python expression names.
 //!
 //! - (d) `other` (461 T255; the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): an Edit,
 //!   Write or `NotebookEdit` of ANY file of the clone but those the coordinator keeps (`l7r_shared::coordinator`) - a
-//!   feature's `tasks.md` and `request.md`, the reviewer notes (`dev/process/reviewer-notes.md`, 479 T01), their coverage ledger
-//!   (`dev/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`dev/process/coverage-rulings.jsonl`, 479 T18) and
+//!   feature's `tasks.md` and `request.md`, the reviewer notes (`docs/process/reviewer-notes.md`, 479 T01), their coverage ledger
+//!   (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
 //!   `dev/review-ledger.md` - or its git directory is refused,
 //!   naming `make builder-brief` and the tasks that automate the session's hand fixes (that day it wrote
-//!   `dev/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 dev/audits
+//!   `docs/process/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 docs/process/audits
 //!   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the kept files). Since 461 T260 the shell's writes take the
-//!   same list (a heredoc or redirect into `dev/audits/`, `docs/` or the Makefile passed where the Edit tool was refused), but a
+//!   same list (a heredoc or redirect into `docs/process/audits/`, `docs/` or the Makefile passed where the Edit tool was refused), but a
 //!   git DISCARD of such a file - the committed text put back - passes (`held_shell`);
 //! - (e) `logs` (`logs.rs`): a Bash script over `.git/l7r-events`, `.git/builder-pool.log` or `.git/l7r-lane` longer than a
 //!   one-line read, naming a measurement brief or a `model: sonnet` read agent.
@@ -443,8 +443,8 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
         }
         Rule::Other => format!(
             "BLOCKED: {rel} - the coordinating session writes only a feature's tasks.md and request.md, the reviewer notes \
-             (dev/process/reviewer-notes.md), their coverage ledger (dev/process/coverage.jsonl), its rulings \
-             (dev/process/coverage-rulings.jsonl) and dev/review-ledger.md; a source, doc or dev/audits entry goes to a builder.\n\
+             (docs/process/reviewer-notes.md), their coverage ledger (docs/process/coverage.jsonl), its rulings \
+             (docs/process/coverage-rulings.jsonl) and dev/review-ledger.md; a source, doc or docs/process/audits entry goes to a builder.\n\
              Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> TITLE=\"<title>\")\n\
              {HAND_FIXES}\n\
              {escape}\n"

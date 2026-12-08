@@ -352,7 +352,7 @@ pub fn criteria_text(tree: &Path, shown: &[&Shown]) -> String {
     if out.is_empty() {
         return out;
     }
-    format!("## The process decisions' reviewer criteria\n\nThe change(s) named under each decision below cite it (a `PROCESS:` line), and its `ident.json` names this review to apply the criteria that follow, kept in `dev/process/<IDENT>/criteria.md` (479 T11; FR-020). Judge each such change against each criterion of the decisions it cites: one it breaks is a finding, classified as any other.\n\n{out}")
+    format!("## The process decisions' reviewer criteria\n\nThe change(s) named under each decision below cite it (a `PROCESS:` line), and its `ident.json` names this review to apply the criteria that follow, kept in `docs/process/<IDENT>/criteria.md` (479 T11; FR-020). Judge each such change against each criterion of the decisions it cites: one it breaks is a finding, classified as any other.\n\n{out}")
 }
 
 /// The bundle's file for `batch` under `common`.

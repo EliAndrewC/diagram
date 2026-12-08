@@ -31,7 +31,7 @@
 //! time; the adjuster (`adjust.rs`) reads an unknown as no other container seen.
 //!
 //! THE ONE PROGRAM A SAMPLE STARTS: before 461 T230 a sample started none (the module's note, `sampler.rs`); the host's cgroups are
-//! not visible from inside the container, so this is the one door, its cost the audit entry's (`dev/audits/host-contention.md`).
+//! not visible from inside the container, so this is the one door, its cost the audit entry's (`docs/process/audits/host-contention.md`).
 
 use std::collections::BTreeMap;
 use std::io::Read as _;

@@ -1,6 +1,6 @@
 //! `l7r-gate measure sampler` (feature 451 T274): THE MEMORY AND LOAD SAMPLER. The number of builders at once is certified against
 //! the container's memory limit (10 GiB, no swap) from samples, and on 2026-11-26 those samples were a shell loop the coordinating
-//! session started by hand - so the three- and four-at-once comment batches ran unsampled (`docs/process-decisions.md`, "Two code
+//! session started by hand - so the three- and four-at-once comment batches ran unsampled (`docs/process/process-decisions.md`, "Two code
 //! builders at once"). Tooling, not remembering: `make builder-tree` starts the sampler with every handout.
 //!
 //! - `start` (`make sampler-start`): one sampler a clone. `<git common dir>/l7r-sampler.pid` holds the sampler's pid and its start

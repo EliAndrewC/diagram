@@ -6,7 +6,7 @@ use super::{bundle, close, start, Role};
 use crate::checks::process_idents::DIR;
 use crate::checks::tests::{commit, put, repo};
 
-const RUN: &str = "dev/process/SOME_RULE/assessments/2026-12-07";
+const RUN: &str = "docs/process/SOME_RULE/assessments/2026-12-07";
 
 /// The checklist: two items, each with the evidence its MET needs, the open question last.
 const FORM: &str = "# SOME_RULE: self-assessment
@@ -109,7 +109,10 @@ fn start_makes_the_run_s_directory_and_copies_the_checklist_into_author_md() {
     let again = start(&root, "SOME_RULE", "2026-12-07").unwrap_err();
     has(&again, "already stands");
     let no_ident = start(&root, "OTHER_RULE", "2026-12-07").unwrap_err();
-    has(&no_ident, "dev/process/OTHER_RULE/ is no ident's directory");
+    has(
+        &no_ident,
+        "docs/process/OTHER_RULE/ is no ident's directory",
+    );
     let bad = start(&root, "lower", "2026-12-07").unwrap_err();
     has(&bad, "is not an ident");
     std::fs::remove_file(root.join(DIR).join("SOME_RULE/self-assessment.md")).unwrap();

@@ -7,7 +7,7 @@ week, 477 T102), so a rule one kind alone needs goes in that kind's file, and a 
 that command (477 T112).
 
 THE PROJECT'S RULES (470 T103): a builder launches as the `builder` agent (`.claude/agents/builder.md`, `omitClaudeMd: true`),
-without the root CLAUDE.md (`dev/audits/builder-agent.md`). What it needs of the CLAUDE.md files is here:
+without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it needs of the CLAUDE.md files is here:
 
 - House style (the hooks correct the first two): hyphens only, no em-dashes or en-dashes; American spellings in prose, tests,
   comments and identifiers; both stop at a quotation (the GM's own writing, `request.md`, `<!-- SOURCE: GM NOTES -->` blocks,
@@ -48,7 +48,7 @@ kind that changes source stops at the FIRST TIER's checks.
 
 - An assertion's failure MESSAGE stays on the assertion's own line or is left out: on a line of its own it is never reached while
   the assertion holds, and the batch gate's coverage refuses it (451 T343).
-- TWO TIERS (`docs/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST tier only - `make
+- TWO TIERS (`docs/process/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST tier only - `make
   builder-checks CRATE="<the crates it changed>"` (format applied, then tests, then the 1,000-line bar over the delta, 462 T613)
   and a changed guard's own suite (below). No lint: the batch's one fix-up mends a lint red (464 T153), and only a lint-repair
   brief's CHECKS line names `BUILDER_LINT=1`. While ITERATING, `make rust-test CRATE=<dir> ONLY="<module::path> ..."` runs only

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TOOL_RECORD: every run appends one line to <common .git>/tooling-state.log (utc, action, outcome, seconds, bytes, what a restore brought) - dev/audits/tooling-state.md's falsifier reads it
+# TOOL_RECORD: every run appends one line to <common .git>/tooling-state.log (utc, action, outcome, seconds, bytes, what a restore brought) - docs/process/audits/tooling-state.md's falsifier reads it
 # state-sync.sh push [--detach] | restore [--if-fresh] [<branch>] - THE COMMON GIT DIRECTORY'S TOOLING STATE, KEPT OFF THE CONTAINER
 # (feature 451 T258; the GM 2026-11-25: "I created https://github.com/EliAndrewC/diagram-tooling-state for the tooling state").
 #

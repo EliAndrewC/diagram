@@ -633,7 +633,7 @@ fn a_guard_message_the_gate_names_is_a_unit_naming_the_change_that_carries_its_g
 
 /// Batch lane-42's push-checks row, as `l7r-lane/attempts/lane-42-1.log` line 5 holds it (464 T146): the audit register's refusal cut
 /// to its last 600 characters, the entry's skeleton with `covers: TRIES` and no path.
-const LANE_42_AUDIT: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  push-checks: <the measurement that would show it costs more than it saves> | threshold: <the falsifier's number (GUESS where no record states one)> | cost: <where make task-time books its cost> | last-audited: <YYYY-MM-DD, or never> | cadence-days: <a whole number of days between audits> | covers: TRIES | --- | <the reasoning: why it exists, what was weighed> | audit-register: an optimization or procedure that costs time or tokens arrives with its measurement and its falsifier (451 T259, the GM 2026-11-25); `make audits` lists the register. A thing this misreads as one: AUDIT_ENTRY_OK=\"<reason>\" (recorded) | sync-with-main: a guard module, threshold, gate-chain make target or agent file this push adds has no audit entry, or an entry is malformed (above) - 451 T259; write the entry the lines above give (dev/audits/<slug>.md), or AUDIT_ENTRY_OK=\"<reason>\" (recorded)\nmake: *** [Makefile:729: land] Error 2\n";
+const LANE_42_AUDIT: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  push-checks: <the measurement that would show it costs more than it saves> | threshold: <the falsifier's number (GUESS where no record states one)> | cost: <where make task-time books its cost> | last-audited: <YYYY-MM-DD, or never> | cadence-days: <a whole number of days between audits> | covers: TRIES | --- | <the reasoning: why it exists, what was weighed> | audit-register: an optimization or procedure that costs time or tokens arrives with its measurement and its falsifier (451 T259, the GM 2026-11-25); `make audits` lists the register. A thing this misreads as one: AUDIT_ENTRY_OK=\"<reason>\" (recorded) | sync-with-main: a guard module, threshold, gate-chain make target or agent file this push adds has no audit entry, or an entry is malformed (above) - 451 T259; write the entry the lines above give (docs/process/audits/<slug>.md), or AUDIT_ENTRY_OK=\"<reason>\" (recorded)\nmake: *** [Makefile:729: land] Error 2\n";
 
 /// AN AUDIT-REGISTER ROW IS ROUTED TO THE CHANGE ADDING ITS ITEM (464 T146): lane-42's row named no path, so it named no change and
 /// stopped the runner; the refusal now ends with the item's line naming the file adding it, so it routes to the change holding that
@@ -651,7 +651,7 @@ fn an_audit_register_row_naming_its_file_routes_to_the_change_adding_it() {
     // the row as the refusal now ends: the item's line with its file
     let now = LANE_42_AUDIT.replace(
         " | sync-with-main:",
-        " | audit-register: REFUSED - this delta adds a numeric constant `TRIES` (rust/gate/crates/lane/src/end/carry.rs) that no entry under dev/audits/ names in a `covers:` line | sync-with-main:",
+        " | audit-register: REFUSED - this delta adds a numeric constant `TRIES` (rust/gate/crates/lane/src/end/carry.rs) that no entry under docs/process/audits/ names in a `covers:` line | sync-with-main:",
     );
     let r = reds(&[], SPAN, Path::new("/lane"), &now);
     assert!(

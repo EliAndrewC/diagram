@@ -43,13 +43,13 @@
   },
   "slot-wait-report-only": {
     "state": "on",
-    "why": "470 T106, for the GM's 5-builder trial (2026-12-04: 'Yes please start the trial'), judged on task throughput alone - slot waits and step-downs reported, not deciding (docs/process-decisions.md); the sampler stepped 5 to 4 on slot waits at 12:55:47Z",
+    "why": "470 T106, for the GM's 5-builder trial (2026-12-04: 'Yes please start the trial'), judged on task throughput alone - slot waits and step-downs reported, not deciding (docs/process/process-decisions.md); the sampler stepped 5 to 4 on slot waits at 12:55:47Z",
     "who": "Eli Courtwright",
     "utc": "2026-12-04T13:40:00Z"
   },
   "host-io-report-only": {
     "state": "on",
-    "why": "470 T119, from 470 T118's measurement (dev/measurements/2026-12-04/470-t118-host-io-line/): the host io line predicts no slower builder and a step-down does not lower it - the io is this container's lane gate and tier; the GM 2026-12-05 asked builders back up unless the disk line was a real and important number (docs/process-decisions.md)",
+    "why": "470 T119, from 470 T118's measurement (dev/measurements/2026-12-04/470-t118-host-io-line/): the host io line predicts no slower builder and a step-down does not lower it - the io is this container's lane gate and tier; the GM 2026-12-05 asked builders back up unless the disk line was a real and important number (docs/process/process-decisions.md)",
     "who": "Eli Courtwright",
     "utc": "2026-12-05T03:20:00Z"
   },
@@ -61,7 +61,7 @@
   },
   "check-tier-checks": {
     "state": "rust-changed hooks-changed",
-    "why": "the GM's question 2026-12-05: lint-changed at promotion is report-only (464 T153) yet runs in sequence before develop moves - 955 s of 8,339 s over check-1101..1202 (11.5%, p90 23.8 s), 8 reported reds all mended later by the validation batch's lint fix-up (7 batches); blocking minutes with no benefit, the audit's own reopen condition (dev/audits/check-tier-checks.md)",
+    "why": "the GM's question 2026-12-05: lint-changed at promotion is report-only (464 T153) yet runs in sequence before develop moves - 955 s of 8,339 s over check-1101..1202 (11.5%, p90 23.8 s), 8 reported reds all mended later by the validation batch's lint fix-up (7 batches); blocking minutes with no benefit, the audit's own reopen condition (docs/process/audits/check-tier-checks.md)",
     "who": "Eli Courtwright",
     "utc": "2026-12-05T17:40:33Z"
   },

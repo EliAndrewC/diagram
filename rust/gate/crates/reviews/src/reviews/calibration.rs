@@ -1,6 +1,6 @@
 //! `l7r-gate reviews calibration [--root CLONE] [--json]` behind `make reviewer-calibration` (479 T13; spec FR-028, SC-021; plan D22):
 //! each reviewer's calibration, measured the same way for every reviewer, the one ident `REVIEWER_CALIBRATION` records
-//! (`dev/process/REVIEWER_CALIBRATION/`). The GM, 2026-12-07 (RN-100): "we should be tuning the degree of 'adversarialness'".
+//! (`docs/process/REVIEWER_CALIBRATION/`). The GM, 2026-12-07 (RN-100): "we should be tuning the degree of 'adversarialness'".
 //!
 //! THE TWO MEASURES (the session's, FR-028), read for each reviewer - the `check` of the review ledger's measured table
 //! (`dev/review-ledger.md`, feature 294 on) and the reviewer a round arbiter's ruling names:
@@ -412,7 +412,7 @@ pub fn report(c: &Calibration) -> String {
     }
     let _ = write!(
         out,
-        "\nThe lines, each a GUESS (dev/process/REVIEWER_CALIBRATION): a reviewer read at {MIN_RUNS} runs or more; too harsh above {HARSH_WORDING} of its findings wording-only fixes, or above {HARSH_OVERTURNED} of its capped-round rulings that say so overturning it; too lenient above a {LENIENT_PASS} pass rate with {LENIENT_REGRESSIONS} or more regressions passed.\n\n\
+        "\nThe lines, each a GUESS (docs/process/REVIEWER_CALIBRATION): a reviewer read at {MIN_RUNS} runs or more; too harsh above {HARSH_WORDING} of its findings wording-only fixes, or above {HARSH_OVERTURNED} of its capped-round rulings that say so overturning it; too lenient above a {LENIENT_PASS} pass rate with {LENIENT_REGRESSIONS} or more regressions passed.\n\n\
          What the records cannot give:\n\
          - an arbiter overturn of {} capped-round accept(s) whose ruling's `reviewer` says neither upheld nor overturned (every ruling before 479 T29): counted in no overturn share\n\
          - the ledger's rows above its measured table (feature 294 on): no class a row, so not read\n\

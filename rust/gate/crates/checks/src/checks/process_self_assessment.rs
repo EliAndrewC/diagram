@@ -7,7 +7,7 @@
 //! MET with no evidence, a NOT MET with no short, an N/A with no why fail it; a complete reply passes whatever its verdicts, a
 //! NEEDS-MEASUREMENT included. An item naming no origin is listed as a pruning candidate, never failed (FR-025).
 //!
-//! The form (`docs/process-idents.md`, "The self-assessment checklist"): items `- [ ] <the item>`, each with indented `evidence:`
+//! The form (`docs/process/process-idents.md`, "The self-assessment checklist"): items `- [ ] <the item>`, each with indented `evidence:`
 //! (what its MET needs) and `origin:` lines, then the open question as the last heading, `## What is wrong that no item covers?`.
 //! A filled copy adds `verdict:` to each item and, AFTER it, the answer's own lines - `evidence:`, `short:` or `why:`. The form's
 //! `evidence:` above the verdict is the requirement and never counts as the answer's. [`form`] is what `check process-idents` asks
@@ -122,7 +122,7 @@ pub fn form(text: &str) -> Vec<(usize, String)> {
     let r = read(text);
     let mut problems = Vec::new();
     if r.items.is_empty() {
-        problems.push((0, "holds no item - each item is a line `- [ ] <the item>`, with `evidence:` and `origin:` lines indented under it (docs/process-idents.md)".to_owned()));
+        problems.push((0, "holds no item - each item is a line `- [ ] <the item>`, with `evidence:` and `origin:` lines indented under it (docs/process/process-idents.md)".to_owned()));
     }
     for item in &r.items {
         if !item

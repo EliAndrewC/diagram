@@ -311,7 +311,7 @@ fn under_every_each_refusing_row_s_own_last_lines_ride_its_line() {
     assert_eq!(lines.len(), 3, "{}", got.stderr);
     assert_eq!(
         lines[0],
-        "sync-with-main: says refused - it said: the long detail of the row | dev/audits/x.md: no entry"
+        "sync-with-main: says refused - it said: the long detail of the row | docs/process/audits/x.md: no entry"
     );
     assert_eq!(lines[1], "sync-with-main: no refused");
     // a row's own lines are bounded by their heads (462 T631): a long line keeps its first 240 characters
@@ -362,7 +362,7 @@ const ITEM: Row = Row(
     &[
         "says",
         "the long detail of the row",
-        "dev/audits/x.md: no entry",
+        "docs/process/audits/x.md: no entry",
     ],
     "says refused",
     false,

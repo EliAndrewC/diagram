@@ -27,7 +27,7 @@ use crate::checks::process_idents::DIR;
 use crate::checks::process_self_assessment::{read, reply};
 
 /// The seeded runs' outcomes, one JSON line a close (plan D25).
-pub const LOG: &str = "dev/process/seeded-flaws.jsonl"; // PROCESS: NONE - the record's name
+pub const LOG: &str = "docs/process/seeded-flaws.jsonl"; // PROCESS: NONE - the record's name
 /// Where the seeds' keys stand, under the git common directory: `<SEEDS>/<IDENT>/<run>.json`, outside every tree, every bundle
 /// and every commit, read by the seed and the close alone (479 T14's closing half).
 const SEEDS: &str = "l7r-seeds"; // PROCESS: NONE - the keys' directory
@@ -53,7 +53,7 @@ fn key_of(root: &Path, ident: &str, date: &str) -> Option<PathBuf> {
 /// The seeded runs, each by its [`mark`], one a line: committed, so a clone without the keys (or a rebuilt common directory)
 /// still tells a seeded run from an ordinary one (479 T36, f341). It stands beside the idents' directories, never in one, so no
 /// assessor's bundle copies it, and it holds no path, date or item, so no search for a run's path or date finds it.
-pub const MARKS: &str = "dev/process/seeded-runs.txt"; // PROCESS: NONE - the record's name
+pub const MARKS: &str = "docs/process/seeded-runs.txt"; // PROCESS: NONE - the record's name
 
 /// The run `rel`'s mark in [`MARKS`]: git's blob id of its path, none where git cannot hash it.
 fn mark(root: &Path, rel: &str) -> Option<String> {

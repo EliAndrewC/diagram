@@ -3,7 +3,7 @@
 //! untracked (not ignored) file under `CITED`; a file of another kind (a JSON knob file has no comments) cites nothing.
 //!
 //! A comment marker counts only at a line's start or after white space, so a string literal holding the form (a test's fixture) is
-//! no citation; and a citation whose words open with `<` is the form written out with a placeholder (`docs/process-idents.md`), no
+//! no citation; and a citation whose words open with `<` is the form written out with a placeholder (`docs/process/process-idents.md`), no
 //! citation either.
 //!
 //! Moved here from `checks`' `process_idents` by feature 479 T15, so the process claims (`super`) read the very citations `check

@@ -62,7 +62,7 @@
 //!   T32 a sampler re-runs itself on every rebuild - 111 times in five hours on 2026-12-02, a median 7.6 min apart - so a history
 //!   held only in memory never filled the all-calm up's 20-minute window, while the at-once downs need none.
 //!
-//! Every threshold is a GUESS knob but [`COMPILE_PEAK_GIB`], measured (`dev/audits/builder-count-auto.md`).
+//! Every threshold is a GUESS knob but [`COMPILE_PEAK_GIB`], measured (`docs/process/audits/builder-count-auto.md`).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -93,7 +93,7 @@ pub const STEP_GAP_S: u64 = 600;
 /// 2026-12-02 00:00-13:38Z the reading's median was 3.9 with 2 pool trees held (over 3.0 in 54% of 615 samples) and 5.2 with 3,
 /// and 37% of a builder's waiting was on slots the correctness tier, the lane and the clone held (20%, 13%, 5%), which no step
 /// removes; replayed under 470 T62's ups, 6.0 takes the day's mean count from 2.34 to 2.94 (2.80 with the readings scaled to
-/// the count), and the memory downs, first in [`Reason::ALL`], still step it (`docs/process-decisions.md`, 470 T65).
+/// the count), and the memory downs, first in [`Reason::ALL`], still step it (`docs/process/process-decisions.md`, 470 T65).
 pub const SLOT_LINE: f64 = 6.0;
 /// The seconds of waits and samples one reading spans. GUESS: as long as the hold, so one wait of a few minutes cannot hold it.
 pub const SLOT_RATE_S: u64 = 600;

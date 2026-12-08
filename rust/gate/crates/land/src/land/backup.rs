@@ -35,10 +35,10 @@ use serde_json::{json, Map, Value};
 use super::branches::{tip, MAIN};
 use super::unfinished::git;
 
-/// A branch that has stood ahead of main this long is pushed (a GUESS knob, `dev/audits/backup-push.md`: seeded from the GM's
+/// A branch that has stood ahead of main this long is pushed (a GUESS knob, `docs/process/audits/backup-push.md`: seeded from the GM's
 /// "once every hour or something", 2026-11-28).
 pub const STAGE_BACKUP_S: u64 = 3600;
-/// ... or one that holds more than this many commits main lacks, whichever first (a GUESS knob, `dev/audits/backup-push.md`:
+/// ... or one that holds more than this many commits main lacks, whichever first (a GUESS knob, `docs/process/audits/backup-push.md`:
 /// about three hours of hand-ins at the 126 in 21.5 hours the pool's log showed, 2026-11-28, so the time fires as a rule and the
 /// count only in a burst).
 pub const STAGE_BACKUP_COMMITS: usize = 20;

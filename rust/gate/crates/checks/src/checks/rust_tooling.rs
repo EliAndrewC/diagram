@@ -11,10 +11,12 @@ use super::{git_text, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-rust-tooling";
 const INVENTORY: &str = "dev/rust-tooling.md";
-const SKIP: [&str; 5] = [
+/// What holds records and texts, no tool: `docs/` beside `dev/`, whose records 484 T10 on moves there.
+const SKIP: [&str; 6] = [
     "specs/",
     "research/",
     "dev/",
+    "docs/",
     "pool/",
     "legacy-hand-authored-pool/",
 ];

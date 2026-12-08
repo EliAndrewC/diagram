@@ -88,7 +88,7 @@ fn each_file_names_its_idents_once_and_guess_none_missing_broken_and_retired_are
     assert_eq!(out.code, 0, "{}{}", out.stdout, out.stderr);
     for line in [
         "scripts/a.sh: MISSING_RULE, BROKEN_RULE, LIST_RULE\n",
-        "  MISSING_RULE\n    no directory dev/process/MISSING_RULE/ - check process-idents refuses the citation\n",
+        "  MISSING_RULE\n    no directory docs/process/MISSING_RULE/ - check process-idents refuses the citation\n",
         "  BROKEN_RULE\n    its ident.json does not parse: ",
         "  LIST_RULE\n    its ident.json is not a JSON object\n",
         &format!("{GUARD}: SOME_RULE, OLD_RULE\n"),

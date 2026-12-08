@@ -3,7 +3,7 @@
 //!
 //! WHY: the GM, 2026-12-07, wanted "two DIFFERENT subagents: one which gathers the metrics and then a different one that makes the
 //! assessment", and the session's answers he approved have the author fill the checklist first and the reviewer re-judge it blind.
-//! So a run is a directory, `dev/process/<IDENT>/assessments/<YYYY-MM-DD>/`, of four files written in order by different hands:
+//! So a run is a directory, `docs/process/<IDENT>/assessments/<YYYY-MM-DD>/`, of four files written in order by different hands:
 //! `author.md` (the author's filled copy, committed first), `figures.md` (the measurer's, each figure with its method),
 //! `assessor.md` (the assessor's, ruled on those figures alone) and `findings.jsonl` (each item the two copies' verdicts differ on,
 //! and each answer to the open question, a proposed item), written by the close. What each hand may see is held here, not asked of
@@ -55,14 +55,14 @@ const NOTHING: [&str; 2] = ["none", "nothing"]; // PROCESS: GUESS
 /// `ident`'s directory, refused where the name is no ident or no directory holds it.
 fn ident_dir(root: &Path, ident: &str) -> Result<PathBuf, String> {
     if !ident_form(ident) {
-        return Err(format!("{ident} is not an ident - upper snake case, two words or more (docs/process-idents.md)"));
+        return Err(format!("{ident} is not an ident - upper snake case, two words or more (docs/process/process-idents.md)"));
     }
     let dir = root.join(DIR).join(ident);
     if dir.is_dir() {
         Ok(dir)
     } else {
         Err(format!(
-            "{DIR}/{ident}/ is no ident's directory - make it first (docs/process-idents.md)"
+            "{DIR}/{ident}/ is no ident's directory - make it first (docs/process/process-idents.md)"
         ))
     }
 }
@@ -241,7 +241,7 @@ fn complete(run: &Run, file: &str) -> Result<String, String> {
 pub(super) fn start(root: &Path, ident: &str, date: &str) -> Result<String, String> {
     let dir = ident_dir(root, ident)?;
     let Ok(checklist) = std::fs::read_to_string(dir.join("self-assessment.md")) else {
-        return Err(format!("{DIR}/{ident}/ holds no self-assessment.md - a run fills its checklist (docs/process-idents.md)"));
+        return Err(format!("{DIR}/{ident}/ holds no self-assessment.md - a run fills its checklist (docs/process/process-idents.md)"));
     };
     let rel = format!("{DIR}/{ident}/assessments/{date}");
     let run = dir.join("assessments").join(date);

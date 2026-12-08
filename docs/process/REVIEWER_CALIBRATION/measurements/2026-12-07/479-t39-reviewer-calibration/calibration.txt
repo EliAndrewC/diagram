@@ -1,0 +1,36 @@
+reviewer | runs | pass rate | findings | wording-only fixes | capped rounds: accept / continue / fault | overturned of those that say | regressions passed | reading
+spec-fidelity | 2720 | 0.041 | 2742 | 30 | 28: 22 / 5 / 1 | 0 of 0 | 0 | within
+source-reader | 1488 | 0.090 | 1370 | 2 (+2 cannot tell) | 27: 18 / 9 / 0 | 0 of 4 | 0 | within
+impl-drift | 1254 | 0.036 | 1309 | 61 | 0: 0 / 0 / 0 | 0 of 0 | 0 | within
+record-format | 899 | 0.083 | 840 | 22 | 30: 26 / 4 / 0 | 0 of 7 | 0 | within
+source-applicability | 848 | 0.060 | 802 | 1 | 0: 0 / 0 / 0 | 0 of 0 | 0 | within
+quote-check | 783 | 0.114 | 709 | 22 (+1 cannot tell) | 45: 31 / 14 / 0 | 0 of 4 | 0 | within
+modal-depiction | 471 | 0.335 | 316 | 33 | 48: 47 / 1 / 0 | 0 of 0 | 0 | within
+translation-check | 422 | 0.974 | 11 | 1 | 12: 7 / 5 / 0 | 0 of 3 | 0 | within
+escalation-check | 293 | 0.003 | 295 | 3 | 0: 0 / 0 / 0 | 0 of 0 | 0 | within
+spec-fidelity-verify | 291 | 0.447 | 161 | 14 | 0: 0 / 0 / 0 | 0 of 0 | 0 | within
+glyph-check | 243 | 0.325 | 164 | 2 | 7: 4 / 3 / 0 | 0 of 0 | 0 | within
+modal-research | 241 | 0.166 | 202 | 12 | 25: 23 / 1 / 1 | 0 of 0 | 0 | within
+work-budget | 236 | 0.000 | 238 | 0 | 0: 0 / 0 / 0 | 0 of 0 | 0 | within
+modal-form | 229 | 0.122 | 202 | 27 | 27: 27 / 0 / 0 | 0 of 0 | 0 | within
+message-check | 170 | 0.388 | 122 | 0 | 0: 0 / 0 / 0 | 0 of 0 | 0 | within
+intro-check | 117 | 0.197 | 94 | 0 | 0: 0 / 0 / 0 | 0 of 0 | 0 | within
+building-review | 102 | 0.265 | 75 | 12 | 15: 5 / 10 / 0 | 0 of 0 | 0 | within
+size-audit | 30 | 0.400 | 18 | 0 | 3: 1 / 2 / 0 | 0 of 0 | 0 | within
+entry-drift | 10 | 0.400 | 6 | 6 | 0: 0 / 0 / 0 | 0 of 0 | 0 | too few runs (under 20)
+settlement-review | 9 | 0.667 | 3 | 0 | 1: 1 / 0 / 0 | 0 of 0 | 0 | too few runs (under 20)
+perf-audit | 6 | 0.167 | 5 | 0 | 0: 0 / 0 / 0 | 0 of 0 | 0 | too few runs (under 20)
+fix-check | 5 | 0.400 | 3 | 0 | 0: 0 / 0 / 0 | 0 of 0 | 0 | too few runs (under 20)
+
+The lines, each a GUESS (docs/process/REVIEWER_CALIBRATION): a reviewer read at 20 runs or more; too harsh above 0.25 of its findings wording-only fixes, or above 0.25 of its capped-round rulings that say so overturning it; too lenient above a 0.9 pass rate with 1 or more regressions passed.
+
+What the records cannot give:
+- an arbiter overturn of 194 capped-round accept(s) whose ruling's `reviewer` says neither upheld nor overturned (every ruling before 479 T29): counted in no overturn share
+- the ledger's rows above its measured table (feature 294 on): no class a row, so not read
+- 393 arbiter ask ruling(s) not read: an ask names no reviewer in a field
+- a wording-only fix's `cannot tell`: a paperwork finding whose acted-on reads `applied or filed as ...`, fixed or filed
+- the seeded-flaw test's record (479 T14) is not read (plan D25)
+
+Regression marks read: 0
+Marks tied to no passing run in the ledger (their reviewer not in the records): none
+Marks whose tag cannot be read: none

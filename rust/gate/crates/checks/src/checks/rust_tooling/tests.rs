@@ -50,6 +50,12 @@ fn a_dotted_compile_a_mention_in_specs_and_another_kind_of_file_are_not_readers(
         "R = re.compile('x')\nthing.compile('x')\n",
     );
     put(&dir, "specs/1/y.py", "import ast\n");
+    // a measurement record under docs/ (484 T10 moved them out of dev/) is no tool
+    put(
+        &dir,
+        "docs/process/A_RULE/measurements/d/u/k.py",
+        "import ast\n",
+    );
     put(&dir, "scripts/z.txt", "import ast\n");
     commit(&dir);
     assert_eq!(say(&dir), Vec::<String>::new());

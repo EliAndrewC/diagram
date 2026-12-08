@@ -10,11 +10,11 @@ use super::*;
 const NOTES_TEXT: &str = "# Notes\n\nHeader text.\n\n## First message\n<!-- item: RN-001 -->\n<!-- SOURCE: GM NOTES -->\n> First words of the GM.\n<!-- END SOURCE -->\n\nSession text after the first block.\n\n<!-- item: RN-002 -->\n<!-- SOURCE: GM NOTES -->\n> Second block words.\n<!-- END SOURCE -->\n\nSession note after second.\n\n## A section with no block\n<!-- item: RN-003 -->\nSession prose of the section.\n\n### Third message\nSession text before the block.\n<!-- item: RN-004 -->\n<!-- SOURCE: GM NOTES -->\n> Fourth words.\n>\n> Fifth words.\n<!-- END SOURCE -->\nTrailing session text.\n";
 
 const LEDGER_TEXT: &str = concat!(
-    "{\"id\": \"RN-001\", \"source\": \"dev/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"COVERED\", \"by\": [\"MEASURED_MAX_BUILDERS\"], \"extent\": \"fully\", \"returns\": []}\n",
-    "{\"id\": \"RN-002\", \"source\": \"dev/process/reviewer-notes.md\", \"anchor\": \"b\", \"status\": \"UNCOVERED\", \"returns\": []}\n",
+    "{\"id\": \"RN-001\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"COVERED\", \"by\": [\"MEASURED_MAX_BUILDERS\"], \"extent\": \"fully\", \"returns\": []}\n",
+    "{\"id\": \"RN-002\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"b\", \"status\": \"UNCOVERED\", \"returns\": []}\n",
     "\n",
-    "{\"id\": \"RN-003\", \"source\": \"dev/process/reviewer-notes.md\", \"anchor\": \"c\", \"status\": \"DECLINED\", \"reason\": \"r\", \"returns\": []}\n",
-    "{\"id\": \"RN-004\", \"source\": \"dev/process/reviewer-notes.md\", \"anchor\": \"d\", \"status\": \"COVERED\", \"by\": [\"MEASURED_MAX_BUILDERS\", \"TOKEN_COST_FIRST\"], \"extent\": \"partly\", \"returns\": []}\n",
+    "{\"id\": \"RN-003\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"c\", \"status\": \"DECLINED\", \"reason\": \"r\", \"returns\": []}\n",
+    "{\"id\": \"RN-004\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"d\", \"status\": \"COVERED\", \"by\": [\"MEASURED_MAX_BUILDERS\", \"TOKEN_COST_FIRST\"], \"extent\": \"partly\", \"returns\": []}\n",
 );
 
 /// A tree holding the notes, the ledger and one ident's directory (`TOKEN_COST_FIRST` has none).
@@ -24,12 +24,12 @@ fn world(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
     put(&d, LEDGER, LEDGER_TEXT);
     put(
         &d,
-        "dev/process/MEASURED_MAX_BUILDERS/decision.md",
+        "docs/process/MEASURED_MAX_BUILDERS/decision.md",
         "The builder count is measured.\n",
     );
     put(
         &d,
-        "dev/process/MEASURED_MAX_BUILDERS/data/run.json",
+        "docs/process/MEASURED_MAX_BUILDERS/data/run.json",
         "{\"n\": 4}\n",
     );
     d
@@ -217,8 +217,8 @@ fn two_covered_items_and_a_stand_in_ident_bundle_together() {
     assert!(md.contains("UNDER: ### Third message"));
     // each ident's files once, a missing directory said
     assert_eq!(md.matches("The builder count is measured.").count(), 1);
-    assert!(md.contains("### dev/process/MEASURED_MAX_BUILDERS/data/run.json"));
-    assert!(md.contains("NO FILES: dev/process/TOKEN_COST_FIRST/ holds nothing"));
+    assert!(md.contains("### docs/process/MEASURED_MAX_BUILDERS/data/run.json"));
+    assert!(md.contains("NO FILES: docs/process/TOKEN_COST_FIRST/ holds nothing"));
     let data: Value =
         serde_json::from_str(&std::fs::read_to_string(out.join("bundle-01.json")).unwrap())
             .unwrap();
@@ -462,11 +462,11 @@ fn a_split_child_is_marked_an_uncommitted_ledger_named_and_a_record_not_json_ref
     put(
         &d,
         LEDGER,
-        "{\"id\": \"RN-300\", \"source\": \"dev/process/reviewer-notes.md\", \"anchor\": \"Second block words.\", \"status\": \"COVERED\", \"by\": [\"A_B\"], \"split_from\": \"RN-002\"}\n",
+        "{\"id\": \"RN-300\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"Second block words.\", \"status\": \"COVERED\", \"by\": [\"A_B\"], \"split_from\": \"RN-002\"}\n",
     );
     sh(
         &d,
-        "git init -q . && git add dev/process/MEASURED_MAX_BUILDERS && git -c user.email=a@b -c user.name=a commit -qm x",
+        "git init -q . && git add docs/process/MEASURED_MAX_BUILDERS && git -c user.email=a@b -c user.name=a commit -qm x",
     );
     let got = bundle_cli(&[], &d);
     assert_eq!(got.code, 0, "{}", got.stderr);

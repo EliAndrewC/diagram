@@ -9,7 +9,7 @@
 //! 1. today's refusals are asked (`Found::unready`: an unfinished operation, an unmerged path, a conflict's markers, nothing to
 //!    commit, a guard file with no `GUARD=`, the task's earlier done commit not yet carried
 //!    and not built on by the tree's handout, 461 T09), nothing done on any;
-//! 2. the base is found FIRST - the knob `hand-in-base` (a GUESS knob, `dev/audits/hand-in-base.md`, read by [`base`] from the
+//! 2. the base is found FIRST - the knob `hand-in-base` (a GUESS knob, `docs/process/audits/hand-in-base.md`, read by [`base`] from the
 //!    clone's switch record, `l7r_shared::tiers::hand_in_base`, 461 T22 and T130): `origin` (the default since T22, phase 2) `origin/main` after `git fetch
 //!    origin`, `clone` (phase 1) the clone's HEAD, `staged` `staging`'s tip (461 T133, plan D17: [`staged`], where a build half's
 //!    base is its own tree's HEAD, kept off `staging`) - but a tree the registry records started at `develop` goes onto `staging`

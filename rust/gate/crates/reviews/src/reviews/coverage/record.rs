@@ -1,4 +1,4 @@
-//! A coverage-check reply recorded (479 T04, plan D7): each ruling one line of `dev/process/coverage-rulings.jsonl`, its `id` the
+//! A coverage-check reply recorded (479 T04, plan D7): each ruling one line of `docs/process/coverage-rulings.jsonl`, its `id` the
 //! next `CR-<n>`; a reply that breaks its form is refused WHOLE, nothing written, so a wave's reply is never half recorded.
 //!
 //! The reply names its bundle (`BUNDLE: <path>`, copied from the bundle), whose `.json` beside it holds the items asked, their

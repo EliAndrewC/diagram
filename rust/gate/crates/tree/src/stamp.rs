@@ -66,7 +66,7 @@ const AREAS: [Area; 4] = [
     Area {
         name: "hooks",
         root: "",
-        // THE HOOK PATHS, THE ONE PLACE THEY ARE NAMED (468 T208; the GM 2026-12-05, docs/process-decisions.md "Validation skips the
+        // THE HOOK PATHS, THE ONE PLACE THEY ARE NAMED (468 T208; the GM 2026-12-05, docs/process/process-decisions.md "Validation skips the
         // hook tests when no hook changed": "we want to run all hook tests if any hook has changed since the last time we ran the full
         // hook tests in a validation. However, if no hook has changed, then I think it is a waste of time"). A green `make hooks-test`
         // keeps this key, so `make done` skips hooks-test and the landing's stamp check names none while no path here has changed since

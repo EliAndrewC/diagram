@@ -132,7 +132,7 @@ impl Class {
 /// The classes a batch's OWN review carries as tasks rather than fixing in place (468 T165; the GM, 2026-12-05, his fifty-fourth
 /// message: fix-in-place applied past its use, and his follow-up: "Your other ideas are all good"): the lane's record files each
 /// as a task tied to its commit (a trivial one folded, 468 T152) and defers the finding to it, so it holds nothing and draws no
-/// fix-up; `redo`, `interface` and `scope` stay the batch's red. A TRIAL (`docs/process-decisions.md`): its deciding metric is
+/// fix-up; `redo`, `interface` and `scope` stay the batch's red. A TRIAL (`docs/process/process-decisions.md`): its deciding metric is
 /// landing throughput, its guard the tooling filed-to-closed ratio against the forty-ninth message's 0.7 bar - read at 0.92 before
 /// the trial, already past it, so `prose` stays fix-in-place (the task line's bar applied as written; review f239) and `edge` alone
 /// is carried.

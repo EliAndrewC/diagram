@@ -41,7 +41,7 @@ use super::branches::{self, short, Swap, MAIN, STAGING};
 use super::carry::{self, Form};
 use super::unfinished::{git, git_dir, lines, refusals};
 
-/// A lost swap is done again this many times before the taking gives up (a GUESS knob, `dev/audits/take-main-tries.md`: a swap is lost only to a hand-in or a
+/// A lost swap is done again this many times before the taking gives up (a GUESS knob, `docs/process/audits/take-main-tries.md`: a swap is lost only to a hand-in or a
 /// tier's move made during one merge, seconds; three in a row is a writer in a loop, which a fourth try would not outlast).
 pub const TAKE_TRIES: usize = 3;
 

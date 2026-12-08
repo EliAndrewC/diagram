@@ -681,7 +681,7 @@ fn a_coverage_fix_up_s_attempt_keeps_the_crates_its_commit_does_not_touch() {
     assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);
 }
 
-/// RED FIRST (468 T203; the GM 2026-12-05, docs/process-decisions.md "Validation re-runs only what the fix-up touched"): at
+/// RED FIRST (468 T203; the GM 2026-12-05, docs/process/process-decisions.md "Validation re-runs only what the fix-up touched"): at
 /// `land-tier-checks` `fixup-partial` the fix-up's attempt keeps every check its commit does not reach, whatever its reds' classes
 ///   - the crate checks, lint, dead, format and the guard suites, scope `reach`; before it the value was refused and the class
 ///     table alone kept (a coverage gap's: the tests and coverage of the untouched crates). And what the class table keeps it

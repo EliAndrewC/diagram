@@ -22,7 +22,7 @@ pub(super) const BASELINE: &str = "dev/process-citation-baseline.jsonl";
 /// A checklist row's `kind`.
 const KIND: &str = "checklist";
 /// The fix an untagged checklist is told.
-const FIX: &str = "tag it with an HTML comment naming the ident of the process it encapsulates, or GUESS where no ident stands yet (docs/process-idents.md, \"Checklists\")";
+const FIX: &str = "tag it with an HTML comment naming the ident of the process it encapsulates, or GUESS where no ident stands yet (docs/process/process-idents.md, \"Checklists\")";
 
 /// What the checklists came to: the citations of those `CITED` does not reach, and the counts a summary names.
 pub(super) struct Checklists {

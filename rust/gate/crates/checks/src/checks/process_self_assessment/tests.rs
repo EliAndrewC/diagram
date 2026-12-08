@@ -93,13 +93,13 @@ fn a_checklist_item_lacking_its_evidence_or_the_question_not_last_fails_the_iden
     let problems = idents_problems(&no_evidence);
     assert_eq!(problems.len(), 1, "{problems:?}");
     let first = problems[0].as_str();
-    let at = "dev/process/SOME_RULE/self-assessment.md:7: ";
+    let at = "docs/process/SOME_RULE/self-assessment.md:7: ";
     assert!(first.starts_with(at), "{first}");
     assert!(first.contains("states no evidence"), "{first}");
     let empty_evidence = FORM.replace("evidence: make pool-waits' longest wait", "evidence:");
     assert!(form(&empty_evidence)[0].1.contains("states no evidence"));
     let no_question = FORM.replace("## What is wrong that no item covers?\n", "");
-    assert_eq!(idents_problems(&no_question), vec!["dev/process/SOME_RULE/self-assessment.md: does not end in the open question - its last heading is `## What is wrong that no item covers?`, after every item (spec FR-024)".to_owned()]);
+    assert_eq!(idents_problems(&no_question), vec!["docs/process/SOME_RULE/self-assessment.md: does not end in the open question - its last heading is `## What is wrong that no item covers?`, after every item (spec FR-024)".to_owned()]);
     assert!(form(&no_question)[0]
         .1
         .contains("does not end in the open question"));

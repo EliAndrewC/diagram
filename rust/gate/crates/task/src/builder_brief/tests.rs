@@ -294,7 +294,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks (461 T75)
     let measured = ask(&["T01", "9001", "measurement", "2", "6"]);
     assert_eq!(parse(&measured.stdout), Some(marker("measurement", 2)));
-    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source file. Write the record (commands, figures, units) under dev/measurements/, its path named in docs/process-decisions.md or dev/audits/ (the push checks), and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F=9001`).\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
+    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source file. Write the record (commands, figures, units) under dev/measurements/, its path named in docs/process/process-decisions.md or docs/process/audits/ (the push checks), and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F=9001`).\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
     assert!(measured.stdout.contains("earlier scripts for its question: none matched its line. A repeat analysis becomes a `measure` subcommand (rust/gate/crates/measure/), never a copied script.\nMake no advisor (consult) call.\nHAND IN last, the record written and review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
     // 461 T210: the earlier records' scripts for its question, named by the words they share with its line, the block under its cap
     for rel in [
@@ -720,12 +720,12 @@ fn a_red_alone_batch_s_repair_is_lined_and_taken_at_staging() {
     );
 }
 
-/// 474 T31: the push refuses a measurement saved under dev/measurements/ that no entry of docs/process-decisions.md or dev/audits/
+/// 474 T31: the push refuses a measurement saved under dev/measurements/ that no entry of docs/process/process-decisions.md or docs/process/audits/
 /// names (474 T15; replayed, 95 of 143 past landings would have been), so a measurement's STOP POINT, and a fix's SHAPE whose line
 /// implies one, say where its decision entry goes; a fix whose line measures nothing is not told, and both blocks stay under the cap.
 #[test]
 fn a_measurement_s_block_names_where_its_decision_entry_goes() {
-    let named = "its path named in docs/process-decisions.md or dev/audits/ (the push checks)";
+    let named = "its path named in docs/process/process-decisions.md or docs/process/audits/ (the push checks)";
     let (dir, root) = world("brief-decided");
     let e = env(&dir);
     let measured = checked(&dir, &root, &e, &["T01", "9001", "measurement", "", "2"]);

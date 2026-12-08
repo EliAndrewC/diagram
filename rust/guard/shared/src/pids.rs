@@ -3,7 +3,7 @@
 //! suites failed to fork (EAGAIN) and an unbounded backup push then deadlocked the correctness tier for 77 minutes; nothing
 //! recorded the count, so what filled it was unknown. The clone's sampler records both each sample (`pids`, `pid_top`), steps the
 //! builder count down past [`DOWN_FRAC`] (the measure crate's `sampler/adjust.rs`), and `make builder-tree` refuses a new tree past
-//! [`REFUSE_FRAC`] (the task crate's `builder_tree/pids.rs`). `dev/audits/builder-count-auto.md` holds both knobs.
+//! [`REFUSE_FRAC`] (the task crate's `builder_tree/pids.rs`). `docs/process/audits/builder-count-auto.md` holds both knobs.
 //!
 //! A TASK IS A THREAD: `pids.current` counts every thread of the cgroup, so the names are ranked by their threads (`Threads:` of
 //! each process's `status`, one where it gives none), their processes beside them.

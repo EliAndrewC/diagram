@@ -8,7 +8,7 @@
 //!
 //! WHAT IT DOES NOT LOWER: the pool's cap and the trees the cache sweep keeps warm (`crate::builder_pool::cap`,
 //! `crate::builder_queue::recorded`). A step down is a builder fewer for a while, not a tree fewer: a tree's warm cache is 7 to 13 GB
-//! and its first cold checks 166 to 198 s (`dev/audits/builder-count.md`), which a ten-minute step would throw away.
+//! and its first cold checks 166 to 198 s (`docs/process/audits/builder-count.md`), which a ten-minute step would throw away.
 //!
 //! A COUNT IS READ ONLY WHILE ITS SAMPLER LIVES: the clone's pid file (`l7r-sampler.pid`, `<pid> <start time>`) names a living process
 //! with that start time. A sampler ends (its hours, a stop) by removing the file, and a sampler killed outright leaves it, so a count

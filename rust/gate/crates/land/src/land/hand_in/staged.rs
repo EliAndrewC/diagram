@@ -27,7 +27,7 @@ use super::super::carry::apply::Applied;
 use super::{io, must, outcome, placed, said, FirstPass, Hand, REFS};
 
 /// A lost swap of `staging` is carried onto the tip that stands and tried again at most this many times before the hand-in stops (a
-/// GUESS knob, `dev/audits/hand-in-tries.md`: a swap is lost only to another hand-in or a tier's move during one commit's span,
+/// GUESS knob, `docs/process/audits/hand-in-tries.md`: a swap is lost only to another hand-in or a tier's move during one commit's span,
 /// seconds; three in a row is a writer in a loop, which a fourth carry would not outlast - the same reading as `TAKE_TRIES`).
 pub const HAND_IN_TRIES: usize = 3;
 

@@ -53,12 +53,12 @@ Constitution XII; every rule in full, with the GM's words: `docs/research-doctri
 ### Process idents
 
 New and changed tooling and every checklist cite their process idents (`PROCESS:`, or `GUESS` or `NONE`), and a new process
-reviewer note goes in `dev/process/reviewer-notes.md` alone - in full: `docs/process-idents.md`, "The rule".
+reviewer note goes in `docs/process/reviewer-notes.md` alone - in full: `docs/process/process-idents.md`, "The rule".
 
 ## Development workflow
 
 Constitution `.specify/memory/constitution.md`; the full text with the GM's rulings: `docs/spec-kit-and-reviews.md`; how
-we work and why, each decision with its numbers: `docs/process-decisions.md`.
+we work and why, each decision with its numbers: `docs/process/process-decisions.md`.
 
 - Feature work is a spec-kit feature (`/speckit-specify` -> plan -> tasks -> implement); a tweak is done directly. A number
   comes from `make claim SLUG=<slug>` (export both lines it prints).
@@ -71,7 +71,7 @@ we work and why, each decision with its numbers: `docs/process-decisions.md`.
 - Run the chain end to end, unattended; when stuck, the next step is a measurement. Do the literal thing (constitution
   XVI); a spec is reviewed by `spec-fidelity` against the GM's words before implementation.
 - No known regressions (XIII); fix defects where you find them (XIV) - a defect is a wrong outcome, not a difference.
-- A decision is recorded where it is made: `docs/process-decisions.md` or `dev/audits/`, in the same turn or landing.
+- A decision is recorded where it is made: `docs/process/process-decisions.md` or `docs/process/audits/`, in the same turn or landing.
 - An ad-hoc agent states its model: `model: sonnet` to read, fetch, translate or extract; no `model` and a prompt line
   `SESSION_MODEL: <what it judges or builds>` for anything that judges or builds. Review checks run on their occasion
   (`docs/reviews.md`); a wave of 4 or more of one type is ONE `check-wave` Workflow call.
@@ -109,7 +109,7 @@ section (463 step 11 rewords them).
 
 Every guard has a test companion (`make hooks-test`), a message naming the compliant command, and an escape stating a
 reason of two words or more; every firing is recorded (`make audit`, `make guard-log GUARD=<name>`). What is enforced:
-`make guards`; each guard's rule and ruling: the `decision.md` of the idents it cites, `dev/process/<IDENT>/` (index:
+`make guards`; each guard's rule and ruling: the `decision.md` of the idents it cites, `docs/process/<IDENT>/` (index:
 `docs/guards/CLAUDE.md`).
 
 ## Key paths

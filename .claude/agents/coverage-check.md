@@ -11,7 +11,7 @@ omitClaudeMd: true
 
 Feature 479 T04 (spec FR-005, SC-003; plan D3, D7). The GM, 2026-12-07: *"some informal adversarial sub-agent review process that
 goes back later and then looks at the original process reviewer notes, and then for each annotation, checks"*. The notes for the
-process reviewer (`dev/process/reviewer-notes.md`) are cut into items, each a row of the ledger `dev/process/coverage.jsonl`; a row
+process reviewer (`docs/process/reviewer-notes.md`) are cut into items, each a row of the ledger `docs/process/coverage.jsonl`; a row
 marked `COVERED` names the decision (one or more idents) its author says speaks to it. This check asks, adversarially, whether it does.
 
 Run when the session asks, never as a gate on a landing (FR-005). `make coverage-bundle [IDS=<ids>]` writes the bundles, eight
@@ -31,7 +31,7 @@ The bundle gives, for each item: `SOURCE` (where its words are kept), `UNDER` (t
 `BY` (the idents of the decision ledgered as covering it) and **the item's words** - for a passage of the notes, the GM's quoted
 block AND the session's text kept with it (before the block where it is its section's first, and after it to the next item), all of
 it the item. A split child's words are the one concern an earlier ruling quoted. Then, once each, every ident's directory
-(`dev/process/<IDENT>/`), each file whole; `NO FILES` where the directory holds nothing.
+(`docs/process/<IDENT>/`), each file whole; `NO FILES` where the directory holds nothing.
 
 ## What you judge
 

@@ -56,6 +56,11 @@ git -C "$C" checkout -q -- scripts/a.sh
 # GUARD_EDIT_OK: feature 383 amendment 7 - a saved workflow (.claude/workflows/) is tooling, as an agent file is
 mkdir -p "$C/.claude/workflows"; printf 'export const meta = {}\n' > "$C/.claude/workflows/w.js"; git -C "$C" add -A; git -C "$C" commit -qm "a saved workflow"
 land; ok "a saved workflow is offered as tooling" 'grep -q ".claude/workflows/w.js" "$T/out"'
+# 484 T10: the ident directories moved to docs/process/, the audit register beside them in docs/process/audits/ - an ident's
+# file is tooling, an audit entry is not, as under dev/
+mkdir -p "$C/docs/process/SOME_RULE" "$C/docs/process/audits"; printf 'd\n' > "$C/docs/process/SOME_RULE/decision.md"; printf 'a\n' > "$C/docs/process/audits/x.md"
+git -C "$C" add -A; git -C "$C" commit -qm "an ident and an audit entry"
+land; ok "an ident's file is offered as tooling, an audit entry is not" 'grep -q "docs/process/SOME_RULE/decision.md" "$T/out" && ! grep -q "docs/process/audits/x.md" "$T/out"'
 # 468 T07: an ignore file is tooling - it changes no tracked file, so cannot break the engine or a gate (2026-11-28: the cargo
 # cache's ignore line waited for a normal push, refused as "not tooling")
 printf 'target/\n' > "$C/.gitignore"; mkdir -p "$C/rust"; printf 'out/\n' > "$C/rust/.gitignore"; git -C "$C" add -A; git -C "$C" commit -qm "an ignore line"

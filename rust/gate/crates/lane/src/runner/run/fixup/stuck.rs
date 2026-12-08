@@ -33,7 +33,7 @@ use super::{asked, holds, KIND, REF};
 use crate::log::{self, Batch};
 use crate::runner::run::{landed_line, Lane};
 
-/// GUESS knob (`LANE_FIXUP_UNBUILT_S`; `dev/audits/lane-fixup.md`, "The unbuilt ceiling"): the seconds a fix-up may be owed with no
+/// GUESS knob (`LANE_FIXUP_UNBUILT_S`; `docs/process/audits/lane-fixup.md`, "The unbuilt ceiling"): the seconds a fix-up may be owed with no
 /// commit, from its `fixup` line or its newest brief, before the runner says so - and the period it says so again. WHY 45 minutes:
 /// eleven fix-ups that arrived took 8 to 50 minutes from their brief (median 15; lane-34's r66 the 50), read 2026-12-01 from
 /// `lane.jsonl` and `builder-pool.log`; lane-43's r80 never arrived.

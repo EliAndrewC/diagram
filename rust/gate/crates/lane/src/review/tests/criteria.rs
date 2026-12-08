@@ -27,10 +27,10 @@ fn ident(tree: &Path, criterion: &str) {
     let json = format!(
         r#"{{"label": "CONVENTION", "triggers": [{{"kind": "event", "case": "c"}}], "enforcement": [{{"kind": "reviewer", "what": "No count above the measured", "agent": "{AGENT}"}}, {{"kind": "reviewer", "what": "Another's", "agent": "impl-drift"}}], "self_assessment": {{"none": "n"}}}}"#
     );
-    put(tree, "dev/process/SOME_RULE/ident.json", &json);
+    put(tree, "docs/process/SOME_RULE/ident.json", &json);
     put(
         tree,
-        "dev/process/SOME_RULE/criteria.md",
+        "docs/process/SOME_RULE/criteria.md",
         &format!("# Criteria\n\n## No count above the measured\n\n{criterion}\n\n## Another's\n\nNot the tier review's.\n"),
     );
 }

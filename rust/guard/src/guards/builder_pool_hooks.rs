@@ -5,7 +5,7 @@
 //! future"): A BUILDER'S WORKTREE COMES FROM THE POOL AND NOTHING ELSE. On 2026-11-26 the coordinating session made each builder a
 //! fresh worktree by hand (`git -C <clone> worktree add --detach /diagram/.clones/<clone>-<tag> HEAD`) and removed it and its build
 //! cache after the landing, against the reused-worktrees rule it had recorded that morning, so every builder's first closing checks
-//! compiled everything: 14-30 minutes against about one (`docs/process-decisions.md`, "Two code builders at once").
+//! compiled everything: 14-30 minutes against about one (`docs/process/process-decisions.md`, "Two code builders at once").
 //!
 //! Refused, each naming the pool's command (`make builder-tree`, `rust/gate/crates/task/src/builder_tree.rs`):
 //! - `git worktree add` of a tree under the clones directory (`<mirror>/.clones/`). The trees the tooling makes there - the

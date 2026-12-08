@@ -2,7 +2,7 @@
 //!
 //! The audit register (feature 451 T259; `specs/449-rust-codebase/port-talk-agenda.md` item 13, the GM 2026-11-25: "when we make this
 //! kind of optimization, then we should be documenting the logic behind it, the measurements that we took, and then also crucially
-//! what we would look at that would falsify the notion that this is a good idea"). One Markdown file per entry under `dev/audits/`,
+//! what we would look at that would falsify the notion that this is a good idea"). One Markdown file per entry under `docs/process/audits/`,
 //! its fields a front matter of `key: value` lines between `---` lines, its reasoning the prose below - Markdown because an entry is
 //! mostly prose the GM reads, and a `key: value` front matter needs no parser the crate does not already have (JSON would hold the
 //! reasoning as escaped strings). An entry is of one of two kinds (`kind:`): `adopted`, a mechanism in force, or `declined`, an option weighed
@@ -13,7 +13,7 @@
 //! - `--delta ROOT` (`make static` and the push): every entry well formed, and each guard module, numeric threshold, gate-chain make
 //!   target, landing step (a script newly called from a landing recipe among them, 451 T269) and agent file the delta adds
 //!   (`detect.rs`) named by an entry's `covers:` line; else refused with the entry to write.
-//!   and each measurement it saves under `dev/measurements/` named by an entry of `docs/process-decisions.md` or `dev/audits/`
+//!   and each measurement it saves under `dev/measurements/` named by an entry of `docs/process/process-decisions.md` or `docs/process/audits/`
 //!   (`measured.rs`, 451 T320); `AUDIT_ENTRY_OK="<reason>"` passes it, recorded in the guard log;
 //! - `--range BASE HEAD [--root R] [--empty-register]`: the same over a past delta, the register read from HEAD (or none) - the replay
 //!   that measures whether it fires on correct work;
@@ -35,7 +35,7 @@ use detect::{Head, Item};
 /// The name its runs are recorded under in the `usage_log`.
 pub(super) const USAGE_LOG_TOOL: &str = "check-audit-register";
 /// The register's directory.
-const DIR: &str = "dev/audits";
+const DIR: &str = "docs/process/audits";
 /// git's empty tree: the base `make audits` reads the whole tree's mechanisms against, for the backfill.
 const EMPTY_TREE: &str = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 /// The escape, whose value is its reason.

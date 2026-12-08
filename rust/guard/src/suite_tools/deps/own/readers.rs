@@ -11,7 +11,7 @@
 //! behind a launcher is, and every suite runs at the develop-to-main promotion.
 //!
 //! KEPT, measured 2026-12-02 (467 T49): no promotion's full run of 115 since 461 T182 (9 since T38) was red in a guard module's
-//! suite, so none slipped through an indirect reader; don't widen to the closure without one (`docs/process-decisions.md`, "make
+//! suite, so none slipped through an indirect reader; don't widen to the closure without one (`docs/process/process-decisions.md`, "make
 //! hooks-changed keeps a shared module's direct readers").
 
 use std::path::Path;

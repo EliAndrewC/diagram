@@ -1,6 +1,6 @@
 //! THE ADVERSARIAL COVERAGE CHECK (479 T04; spec FR-005, SC-003; plan D3, D7): an agent, `coverage-check`, reads each `COVERED`
-//! item of the process reviewer's ledger (`dev/process/coverage.jsonl`) - the item's ORIGINAL WORDS (D3: a passage's block and the
-//! session's text with it, not the block alone) beside every file of each ident directory its `by` names (`dev/process/<IDENT>/`) -
+//! item of the process reviewer's ledger (`docs/process/coverage.jsonl`) - the item's ORIGINAL WORDS (D3: a passage's block and the
+//! session's text with it, not the block alone) beside every file of each ident directory its `by` names (`docs/process/<IDENT>/`) -
 //! and rules it `CAPTURED`, `PARTIAL` or `MISSED`; a `PARTIAL` says whether the passage holds DISTINCT concerns, quoting each (the
 //! ground D3's split records), or is ONE concern partly spoken to.
 //!
@@ -9,7 +9,7 @@
 //!   the record reads back (the items, their idents and words, the ledger's commit), and one dispatch line a bundle - a wave,
 //!   dispatched at once. A split passage (`split_into`) is counted by its children (D3), so it is bundled through them.
 //! - `l7r-gate reviews coverage-checked <reply>` (`make coverage-checked FILE=`): each ruling of the reply one line of
-//!   `dev/process/coverage-rulings.jsonl` - `id` (`CR-001` on, one past the file's highest, never reused), `item`, `idents`, `ruling`,
+//!   `docs/process/coverage-rulings.jsonl` - `id` (`CR-001` on, one past the file's highest, never reused), `item`, `idents`, `ruling`,
 //!   `why`, `concerns` (the quoted concerns of a DISTINCT `PARTIAL`, else empty), `date`, `ledger_commit`. A reply missing an item of
 //!   its bundle, naming one not in it, a ruling outside the three, a `PARTIAL` saying neither DISTINCT nor ONE, or a concern not
 //!   quoted from the item's words is refused whole, nothing written (`record.rs`).
@@ -38,13 +38,13 @@ use crate::Reply;
 /// Items a bundle (GUESS knob, D7: eight passages and their idents' files read well inside one agent's context; no other size tried).
 pub const BUNDLE_ITEMS: usize = 8;
 /// The ledger (D4).
-pub const LEDGER: &str = "dev/process/coverage.jsonl";
+pub const LEDGER: &str = "docs/process/coverage.jsonl";
 /// The notes, whose items carry written id lines (D3).
-pub const NOTES: &str = "dev/process/reviewer-notes.md";
+pub const NOTES: &str = "docs/process/reviewer-notes.md";
 /// The rulings' record (D7).
-pub const RULINGS: &str = "dev/process/coverage-rulings.jsonl";
-/// Where each ident's directory stands (D10): `dev/process/<IDENT>/`.
-pub const IDENTS: &str = "dev/process";
+pub const RULINGS: &str = "docs/process/coverage-rulings.jsonl";
+/// Where each ident's directory stands (D10): `docs/process/<IDENT>/`.
+pub const IDENTS: &str = "docs/process";
 /// The agent a bundle is dispatched to.
 pub const AGENT: &str = "coverage-check";
 

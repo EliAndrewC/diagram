@@ -517,7 +517,7 @@ fn tasks_of(changes: &[String], dones: &[&Value], e: &Value, key: &str) -> Vec<S
 }
 
 // GUARD_EDIT_OK: feature 468 T200 - one hand-in a task of a joined promotion repair
-/// ONE HAND-IN A TASK (468 T200; the GM 2026-12-05, `docs/process-decisions.md`, "One repair builder for promotion's ejected
+/// ONE HAND-IN A TASK (468 T200; the GM 2026-12-05, `docs/process/process-decisions.md`, "One repair builder for promotion's ejected
 /// commits"): the tasks of entry `id` (under `key`) no hand-in answers - none where it is answered whole. A done line naming it in
 /// `repair_of` answers the tasks its own detail names; a `moot` line, a done line naming no task, or one naming none of the
 /// entry's tasks answers it whole (the last as before T200: check-1211 found a hand-in under another task id). WHY: the

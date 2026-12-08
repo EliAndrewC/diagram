@@ -560,7 +560,7 @@ pub(super) fn judge(root: &Path, found: &[Setting], problems: &mut Vec<String>) 
         .filter(|(n, s)| !s.cited && !ok.contains(n))
     {
         let fix = s.stray.as_ref().map_or_else(
-            || format!("write {FORMS} in its doc comment or the comment beside it (docs/process-idents.md, plan D13)"),
+            || format!("write {FORMS} in its doc comment or the comment beside it (docs/process/process-idents.md, plan D13)"),
             |(at, own)| format!("its PROCESS: on line {at} stands mid-line, and a marker counts only opening its comment line: move it to a line of its own, `{own}`"),
         );
         problems.push(format!(

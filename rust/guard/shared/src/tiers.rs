@@ -13,7 +13,7 @@
 //!
 //! Every value is built and no reader refuses one by name: `staged` (461 T131 to T141, the develop-to-main tier's part feature
 //! 464's) and `develop` (T134), which the set refuses beside a hand-in base of `origin` ([`set`]). Each knob's audit entry is under
-//! `dev/audits/` (464 T24).
+//! `docs/process/audits/` (464 T24).
 // GUARD_EDIT_OK: feature 461 T130 - a new operation, the one reading of the tiers' knobs, which the gate and the guard share
 
 use std::path::{Path, PathBuf};
@@ -143,7 +143,7 @@ pub const KNOBS: [Knob; 14] = [
     // does imply that it would be better to use them sometimes, but again, that's the kind of thing that a process reviewer should
     // be able to affect with a tunable knob and review" - its default the rule before the knob (scripts/container/builder-brief.md:
     // a builder ENDS at its report), its two values counted by `make task-time`'s builder-reuse table, its audit
-    // dev/audits/builder-reuse.md
+    // docs/process/audits/builder-reuse.md
     Knob {
         name: BUILDER_REUSE,
         takes: Takes::Words(&["fresh", "warm"]),
@@ -167,7 +167,7 @@ pub const KNOBS: [Knob; 14] = [
         sets: "the coordinating session's context, in tokens, past which its Stop is held until make coordinator-handover has written the state a fresh session restarts from",
     },
     // 470 T106: the GM's 5-builder trial is judged on task throughput alone, "slot waits and step-downs are reported, not deciding"
-    // (docs/process-decisions.md, "The 5-builder trial"); its default the rule before the knob, the slot waits a step-down reason
+    // (docs/process/process-decisions.md, "The 5-builder trial"); its default the rule before the knob, the slot waits a step-down reason
     Knob {
         name: SLOT_WAIT_REPORT_ONLY,
         takes: Takes::Words(&["off", "on"]),

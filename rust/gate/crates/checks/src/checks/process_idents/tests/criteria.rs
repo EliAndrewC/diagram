@@ -54,7 +54,7 @@ fn an_enforcement_reviewer_entry_names_an_agent_with_a_file_and_a_criterion_crit
     let root = tree("pi-crit-none", &reviewer(ENTRY), None);
     refused(
         &run(&root, &[]),
-        "SOME_RULE's enforcement entry 2 names the criterion \"No count above the measured\", which dev/process/SOME_RULE/criteria.md lacks - write it there under the heading `## No count above the measured` (plan D17)",
+        "SOME_RULE's enforcement entry 2 names the criterion \"No count above the measured\", which docs/process/SOME_RULE/criteria.md lacks - write it there under the heading `## No count above the measured` (plan D17)",
     );
     let root = tree(
         "pi-crit-lacks",
@@ -63,7 +63,7 @@ fn an_enforcement_reviewer_entry_names_an_agent_with_a_file_and_a_criterion_crit
     );
     refused(
         &run(&root, &[]),
-        "which dev/process/SOME_RULE/criteria.md lacks",
+        "which docs/process/SOME_RULE/criteria.md lacks",
     );
     let root = tree(
         "pi-crit-noagent",

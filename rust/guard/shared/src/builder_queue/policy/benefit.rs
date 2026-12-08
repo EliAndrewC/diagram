@@ -22,7 +22,7 @@ pub const MINUTES_PER_TURN: f64 = 1.0;
 // GUARD_EDIT_OK: feature 461 T248 - the line under which a perf estimate ranks after the bugfix class
 /// THE LINE A PERFORMANCE TASK MUST CLEAR TO RANK ABOVE A BUGFIX (461 T248), in minutes a day: a `[perf]` task whose estimate is
 /// under it ranks after the bugfix class, before work of no class; at or over it, and unestimated, it stays in its class. GUESS, a
-/// knob (`dev/audits/perf-over-bugfix-line.md`): on 2026-11-30 the policy ranked 462 T614 (0.5 min/day) above 464 T143, a bugfix
+/// knob (`docs/process/audits/perf-over-bugfix-line.md`): on 2026-11-30 the policy ranked 462 T614 (0.5 min/day) above 464 T143, a bugfix
 /// that refused every landing; the open estimates that day were 0.5 and 0.2 min/day, and a stalled landing costs 30-60 min.
 pub const PERF_OVER_BUGFIX_MIN: f64 = 5.0;
 

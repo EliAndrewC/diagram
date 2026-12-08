@@ -11,7 +11,7 @@ omitClaudeMd: true
 
 Feature 479 T10 (spec FR-023, FR-024, FR-026, FR-027, SC-016, SC-019, SC-020; plan D18, D21). The GM, 2026-12-07: *"two
 DIFFERENT subagents: one which gathers the metrics and then a different one that makes the assessment"*. A process decision (an
-ident, `dev/process/<IDENT>/`) is self-assessed in runs, `dev/process/<IDENT>/assessments/<date>/`. The author has filled the
+ident, `docs/process/<IDENT>/`) is self-assessed in runs, `docs/process/<IDENT>/assessments/<date>/`. The author has filled the
 checklist first and committed it; the `process-measurer` has written the figures. You judge every item again, BLIND to the
 author's answers, on those figures alone: an item where your verdict and the author's differ is itself a finding. Opus at high
 effort (a GUESS: a judgment; no lower tier tried).

@@ -179,7 +179,7 @@ THE RULE FOR CHOOSING, in this order:
 
 - Prefer ALREADY ENFORCED, then EXTEND: look for the guard before anything else.
 - FILE only where no guard is near AND one of these is shown: the promise has been BROKEN BEFORE (the prompt, a spec's
-  `request.md`, `docs/gm-rulings.md` or `docs/process-decisions.md` records the earlier break - cite it), or breaking it would
+  `request.md`, `docs/gm-rulings.md` or `docs/process/process-decisions.md` records the earlier break - cite it), or breaking it would
   COST REAL TIME (an hour of the GM's or of builders', a lost landing, work redone) - say which and the figure. "It would be nice
   to have a check" is not grounds.
 - NOT ENFORCED for the rest: a habit of wording, a preference, a change whose break costs a sentence.

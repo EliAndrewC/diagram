@@ -243,8 +243,8 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/spec-ki
   before implementation, and what the plan review gates is the TICK and the landing, and neither moves. Why: of 301 task-level plan reviews since 2026-11-19, 224 (74%) were CLEAR on the first
   round, and of the 69 blocked tasks read 5 (about 7%) reversed built work
   (`dev/measurements/2026-11-25/reversals/summary.txt`), so work begun early is rarely thrown away; the decision, its falsifier
-  and its audit are `docs/process-decisions.md` ("Building begins before a new feature's plan review returns") and
-  `dev/audits/building-before-review-clears.md`. A plan block is still held from edits while its own review runs
+  and its audit are `docs/process/process-decisions.md` ("Building begins before a new feature's plan review returns") and
+  `docs/process/audits/building-before-review-clears.md`. A plan block is still held from edits while its own review runs
   (`rust/guard/shared/src/checks/planhold.rs`): the code moves, the block under review does not. Constitution XVI is unchanged and
   governs: its sentence ("reviewed against the GM's own words before implementation begins") still holds for the spec review. The
   rounds: up to five rounds on the initial acceptance,
@@ -300,8 +300,8 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/spec-ki
 - **A decision is recorded where it is made** (feature 451 T320; the GM 2026-11-26: *"the stuff that we have decided not to do ...
   is getting captured somewhere that we are able to look it up later, right? ... I want to make sure it's actually happening"* -
   that day three declined options had a saved measurement and no entry until he asked). Whichever way a decision went - adopted,
-  declined, or left for more data - its entry goes in `docs/process-decisions.md` (the question, the GM's words if he decided it,
-  the measurement with its date and command, the alternatives weighed, its falsifier) or `dev/audits/<slug>.md` (`kind: adopted`
+  declined, or left for more data - its entry goes in `docs/process/process-decisions.md` (the question, the GM's words if he decided it,
+  the measurement with its date and command, the alternatives weighed, its falsifier) or `docs/process/audits/<slug>.md` (`kind: adopted`
   or `declined`). A measurement saved under `dev/measurements/` (a `<date>/<name>/` directory or a loose `<date>/<file>`) is
   named by that entry in the landing that saves it: the push's `audit-register` row refuses one no entry names
   (`rust/gate/crates/checks/src/checks/audit_register/measured.rs`, escape `AUDIT_ENTRY_OK="<reason>"`, recorded). A decision

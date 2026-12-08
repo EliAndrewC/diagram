@@ -446,7 +446,7 @@ fn at_staged_a_mechanism_with_no_audit_entry_refuses_the_hand_in_with_its_fix() 
     fx.answer(
         &line,
         "out",
-        "audit-register: REFUSED - this delta adds a numeric constant `RANGE_MAX` (rust/a.rs) that no entry under dev/audits/ names in a `covers:` line\n",
+        "audit-register: REFUSED - this delta adds a numeric constant `RANGE_MAX` (rust/a.rs) that no entry under docs/process/audits/ names in a `covers:` line\n",
     );
     fx.answer(
         &line,
@@ -460,7 +460,7 @@ fn at_staged_a_mechanism_with_no_audit_entry_refuses_the_hand_in_with_its_fix() 
     super::refused_by_the_first_pass(
         &fx,
         &said,
-        "a numeric constant `RANGE_MAX` (rust/a.rs) that no entry under dev/audits/ names",
+        "a numeric constant `RANGE_MAX` (rust/a.rs) that no entry under docs/process/audits/ names",
     );
     has(
         &said.stderr,

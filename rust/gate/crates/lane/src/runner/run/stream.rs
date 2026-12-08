@@ -70,7 +70,7 @@ pub const KNOB: &str = "L7R_LANE_STREAM_S";
 pub const EVERY_S: f64 = 5.0;
 /// The environment's knob: the seconds a later red's wake is held for another red to join it (468 T37).
 pub const WAKE_KNOB: &str = "L7R_APPEND_WAKE_S";
-/// Its default (a GUESS knob, `dev/audits/lane-append-wake.md`): lane-72's 16 appended wakes came 5 to 70 s apart (median 12 s),
+/// Its default (a GUESS knob, `docs/process/audits/lane-append-wake.md`): lane-72's 16 appended wakes came 5 to 70 s apart (median 12 s),
 /// so 90 s held them as one; the cost is up to that long before a builder at work hears of the first red held.
 pub const WAKE_S: f64 = 90.0;
 /// The environment's knob: the seconds between two readings of `origin/main` while a gate runs beside an owed review (468 T166).

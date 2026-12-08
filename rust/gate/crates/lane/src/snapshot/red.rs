@@ -789,7 +789,7 @@ fn one(
     Ok(moved)
 }
 
-/// ONE REPAIR FOR PROMOTION'S EJECTIONS (468 T200; the GM 2026-12-05, `docs/process-decisions.md`, "One repair builder for
+/// ONE REPAIR FOR PROMOTION'S EJECTIONS (468 T200; the GM 2026-12-05, `docs/process/process-decisions.md`, "One repair builder for
 /// promotion's ejected commits": "all of the correctness checks are fundamentally things that have the same shape of repair"): the
 /// open repair a later red ejection of the tier's joins - the newest open `fix` entry `why` `red` of a tier snapshot (`check-<n>`),
 /// the same snapshot's re-check or a later snapshot's. Its entry's changes are its `eject` lines' (`builder_queue::repairs`), so

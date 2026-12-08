@@ -1,5 +1,5 @@
 # cited-idents.sh - sourced by the suites whose fixtures copy the real scripts/ (481 T07, repair r341): `cited_idents <dest>` copies
-# each dev/process/<IDENT>/ a `PROCESS:` comment under the real scripts/ cites into <dest>/dev/process/.
+# each docs/process/<IDENT>/ a `PROCESS:` comment under the real scripts/ cites into <dest>/docs/process/.
 # GUARD_EDIT_OK: feature 481 T07 - the one definition of the fixtures' cited idents.
 #
 # WHY: the push's process-idents row (479 T05) refuses a citation naming an ident with no directory; once 481 T07 cited
@@ -13,8 +13,8 @@ cited_idents() {
   while IFS= read -r line; do
     read -ra ids <<< "${line#*PROCESS:}"
     for id in "${ids[@]//[,\`]/}"; do
-      [[ $id =~ ^[A-Z][A-Z0-9_]*$ && -d $top/dev/process/$id ]] || continue
-      mkdir -p "$dest/dev/process" && cp -r "$top/dev/process/$id" "$dest/dev/process/"
+      [[ $id =~ ^[A-Z][A-Z0-9_]*$ && -d $top/docs/process/$id ]] || continue
+      mkdir -p "$dest/docs/process" && cp -r "$top/docs/process/$id" "$dest/docs/process/"
     done
   done < <(grep -rhE '(^|[[:space:]])#+[[:space:]]*PROCESS:' "$top/scripts")
 }

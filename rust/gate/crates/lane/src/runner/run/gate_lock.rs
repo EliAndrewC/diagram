@@ -18,7 +18,7 @@ use super::{git, stopped, Lane};
 pub const GATE_REFUSED: &str = "GATE REFUSED: a `make done` is already running";
 
 /// The seconds between two readings of the lock while its holder lives (a GUESS knob: a gate runs for minutes, and one reading of
-/// the lock and of `/proc` costs nothing; its audit entry `dev/audits/lane-gate-wait-poll.md`, beside 464 T82's `GATE_POLL_S`).
+/// the lock and of `/proc` costs nothing; its audit entry `docs/process/audits/lane-gate-wait-poll.md`, beside 464 T82's `GATE_POLL_S`).
 const GATE_LOCK_POLL_S: u64 = 1;
 
 /// The seconds git is asked again for a tree's git dir before the runner says it could not answer (a GUESS knob: a git that fails

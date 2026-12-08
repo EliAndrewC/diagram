@@ -9,7 +9,7 @@
 set -uo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-source "$HERE/cited-idents.sh"  # cited_idents <dest>: the dev/process/<IDENT>/ directories scripts/ cites, copied into a fixture (481 T07)
+source "$HERE/cited-idents.sh"  # cited_idents <dest>: the docs/process/<IDENT>/ directories scripts/ cites, copied into a fixture (481 T07)
 HOOK=$HERE/clone-sync-hooks.sh
 SYNC=$HERE/../../scripts/sync-with-main.sh
 # GUARD_EDIT_OK: feature 168 - clone-sync-hooks.sh now RECORDS its five refusals, so this suite
@@ -289,7 +289,7 @@ mkdir -p "$WT5/pool/x" && echo 'def a(): return 1' > "$WT5/pool/x/a.py"   # chec
 # (repair r316, as r315 for test-sync-with-main.sh; its other rows name files this fixture lacks, which the check refuses as stale)
 mkdir -p "$WT5/dev" && { grep -E '"file": ?"scripts/' "$HERE/../../dev/process-citation-baseline.jsonl" > "$WT5/dev/process-citation-baseline.jsonl" || true; }; cited_idents "$WT5"
 ( export GIT_AUTHOR_NAME=x GIT_AUTHOR_EMAIL=x@t GIT_COMMITTER_NAME=x GIT_COMMITTER_EMAIL=x@t
-  echo c1 > "$WT5/g"; git -C "$WT5" add g scripts pool dev; git -C "$WT5" commit -qm c1 )
+  echo c1 > "$WT5/g"; git -C "$WT5" add g scripts pool dev docs; git -C "$WT5" commit -qm c1 )
 ( cd "$WT5" && scripts/gates/l7r-gate.sh stamp --write hooks && scripts/gates/l7r-gate.sh stamp --write diagram )   # the commit changes scripts/, and a scripts/ change pushes only behind a green hooks-test stamp (GUARD_EDIT_OK: fixture follows the new gate)
 [ -z "$(git -C "$FMAIN5" config --get receive.denyCurrentBranch || true)" ] || { echo "FAIL  fixture: main5 already had denyCurrentBranch"; FAILED=1; }
 [ -z "$(git -C "$FMAIN5" config --local --get user.email || true)" ] || { echo "FAIL  fixture: main5 already had an identity"; FAILED=1; }

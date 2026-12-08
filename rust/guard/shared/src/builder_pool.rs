@@ -3,7 +3,7 @@
 //! future"). A builder's worktree is one of a clone's standing pool, handed out and released by `make builder-tree` and never made or
 //! removed by hand: on 2026-11-26 the coordinating session made a fresh worktree for each builder and deleted it and its build cache
 //! after the landing, so 21 of 22 code builders ran cold, a first closing-checks run of 14-30 minutes against about one minute warm
-//! (`docs/process-decisions.md`, "Two code builders at once").
+//! (`docs/process/process-decisions.md`, "Two code builders at once").
 //!
 //! The registry is `<git common dir>/builder-pool.json`, `{"trees": [{"tree", "feature", "tasks", "since"}]}`: the pool's trees in
 //! the order made, each free (`tasks` empty) or held by the tasks named. MEMBERSHIP IS THE REGISTRY, NOT A NAME: a new tree is

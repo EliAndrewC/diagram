@@ -6,7 +6,7 @@ use std::path::Path;
 use super::{answer, ask, cli, settle, stands, DISPUTE_CAP};
 use crate::checks::tests::{put, repo};
 
-const RUN: &str = "dev/process/SOME_RULE/assessments/2026-12-07";
+const RUN: &str = "docs/process/SOME_RULE/assessments/2026-12-07";
 const ITEM: &str = "No builder waited on a tree past ten minutes.";
 const TRIGGER: &str = "ask:sa-SOME_RULE-2026-12-07-1";
 

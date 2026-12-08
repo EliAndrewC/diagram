@@ -255,7 +255,7 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
         "rust/mode_a/src/lib.rs",
         "research/x/a.md",
         "rust/gate/CLAUDE.md",
-        "docs/process-decisions.md",
+        "docs/process/process-decisions.md",
         "specs/468/tasks.md",
     ];
     let hooks = [

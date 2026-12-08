@@ -1,6 +1,6 @@
 //! `l7r-gate lane segment` (470 T124; the GM 2026-12-05: builders and the lane run as separate processes, so the session cannot see
 //! at a glance what runs): ONE short line for the status line's project segment (`scripts/statusline-segment`, run by the user-level
-//! `usage_cap.py` every 15 s in each tree), in the GM's words and shape (470 T127, T129; `docs/process-decisions.md`, "The two stages
+//! `usage_cap.py` every 15 s in each tree), in the GM's words and shape (470 T127, T129; `docs/process/process-decisions.md`, "The two stages
 //! are PROMOTION and VALIDATION") - e.g.
 //! `3 build slots · 3 promoting since 11:55 (checking), 2 queued · 6 validating since 11:50 (gate + review)`.
 //! No batch id and no count of the builders active (the GM sees builders as subagents), never "tier", a tier number or "b <n>";

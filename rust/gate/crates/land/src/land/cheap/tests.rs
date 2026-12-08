@@ -539,11 +539,11 @@ fn every_refusing_row_of_the_push_s_table_is_said_whole() {
 #[test]
 fn a_refusing_row_s_own_lines_survive_a_later_row_s_output() {
     let out = format!(
-        "dev/audits/x.md: no entry\n{}\nsync-with-main: a guard module has no audit entry - it said: dev/audits/x.md: no entry\nsync-with-main: closing refused\n",
+        "docs/process/audits/x.md: no entry\n{}\nsync-with-main: a guard module has no audit entry - it said: docs/process/audits/x.md: no entry\nsync-with-main: closing refused\n",
         "later row ".repeat(200)
     );
     let said = super::every_row_said(&out);
-    let kept = "- it said: dev/audits/x.md: no entry | sync-with-main: closing refused";
+    let kept = "- it said: docs/process/audits/x.md: no entry | sync-with-main: closing refused";
     assert!(said.contains(kept), "{said}");
 }
 
