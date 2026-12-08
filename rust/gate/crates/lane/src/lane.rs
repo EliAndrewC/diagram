@@ -111,6 +111,16 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
                     &l7r_gate_core::record::repo::utc_now(),
                 );
             }
+            // 477 T166: `BY=<a hand-in's commit>`, the round arbiter's repair whose route that hand-in carried out
+            if let Some(by) = env("BY").filter(|b| !b.trim().is_empty()) {
+                return crate::moot::carried::moot_by(
+                    c,
+                    id.as_deref(),
+                    reason.as_deref(),
+                    &by,
+                    &l7r_gate_core::record::repo::utc_now(),
+                );
+            }
             crate::moot::moot(
                 c,
                 id.as_deref(),

@@ -878,3 +878,38 @@ fn a_moot_by_change_with_an_unwritable_log_refuses() {
     assert_eq!((r.code, r.stdout.as_str()), (1, ""));
     assert!(r.stderr.contains("builder-pool.log"), "{}", r.stderr);
 }
+
+/// RED FIRST (477 T166, r359): the round arbiter's continue on ask:lane-484-T09 asked its route of the change (re-apply it under
+/// 477), 477 T165 carried that out and was handed in, and the lane filed the repair after; `make repair-moot` refused it as a ruling
+/// asking work of the change, with no way to name the hand-in. `BY=<the hand-in's commit>` now closes it on that hand-in.
+#[test]
+fn the_verb_closes_an_arbiter_s_repair_by_the_hand_in_named_in_by() {
+    let w = world("moot-cli-by", false);
+    w.add_entry(&json!({"utc": "2026-11-30T01:00:06Z", "repair": "r359", "feature": "464-x", "tasks": ["T01"], "kind": "fix",
+        "ejected": [w.change], "batch": "lane-26", "why": "arbiter", "attempt": "ask:lane-464-T01",
+        "units": ["continue: Re-apply the change's content as a 477 task and land it under that id."]}));
+    w.add_lane(&json!({"utc": "2026-11-30T01:00:00Z", "event": "eject", "of_batch": "lane-26", "change": w.change, "repair": "r359", "why": "arbiter"}));
+    commit(w.dir.path(), "rust/b.rs", CODE);
+    let by = head(w.dir.path());
+    git(w.dir.path(), &["update-ref", "refs/heads/staging", &by]);
+    let done = json!({"utc": "2026-11-30T00:30:00Z", "event": "done", "handed_in": true, "detail": "477 T165", "commit": by, "tree": "/t"});
+    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    std::fs::write(
+        &log,
+        std::fs::read_to_string(&log).unwrap() + &done.to_string() + "\n",
+    )
+    .unwrap();
+    let vars = [("R", "r359"), ("REASON", REASON), ("BY", &by[..10])];
+    let env = |k: &str| vars.iter().find(|v| v.0 == k).map(|v| v.1.to_owned());
+    let said = crate::lane::cli(
+        &["moot".to_owned()],
+        w.dir.path(),
+        Path::new("/nonexistent"),
+        &env,
+    );
+    assert_eq!(said.code, 0, "{said:?}");
+    let pool = w.pool();
+    assert_eq!(mooted(&pool, "r359"), Some(REASON));
+    assert_eq!(pool.last().unwrap()["carried_by"], by.as_str());
+    assert!(!open(&w.common).iter().any(|r| r.id == "r359"));
+}
