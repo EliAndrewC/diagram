@@ -40,6 +40,9 @@
       - [x] quote-check confirmed
       - [x] source-applicability confirmed
       verify: DONE. sessions S3-S7 and C3-C8 ran the research pass, source-reader, quote-check and source-applicability per their briefs (ledger rows); make record-owed names no unit and make record CHECK=1 builds cleanly (4470 pages), 2026-12-08
+- [x] T06 The implementation check, the reply on #24 and the report (D6; FR-001, FR-003, FR-004, FR-008)
+      research: rendering
+      verify: DONE. landed in batch 477:T155+477:T152+477:T153+477:T157+477:T156+454:T06+481:T27: 454 T06: implementation-check.md gains 0280's line (make impl-check F=454: 1 missing to nothing missing); the reply on #24 drafted in reply-24.md, not posted; the feature report written - landed by the lane, batch lane-295
 - [x] T07 [bugfix] house-style red keeps lane-266 red (round arbiter ask:lane-479-T33): specs/454-distance-and-traded-goods-prices/briefs/c3-checks.md lines 5 and 7 write the British spelling the C3 brief reports (Ng 1980's quoted word); name it without writing it (line 5: Ng's British spelling restored; line 7: the British -re ending rewritten to -er in Ng 1980's quoted sentence)
       research: rendering
       verify: DONE. landed in batch 477:T85+477:T84+477:T86+477:T89+477:T88+477:T83+477:T90+477:T87+477:T92+477:T94+477:T93+454:T07+479:T33:  - landed by the lane, batch lane-279
