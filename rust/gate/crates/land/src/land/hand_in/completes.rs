@@ -17,15 +17,33 @@ use super::Asked;
 pub use l7r_shared::builder_queue::policy::completes::ticked;
 use l7r_shared::builder_queue::policy::completes::{ids, COMPLETES, LEAVES};
 
-/// Why a measurement's `message` does not account for each of `tasks`, `open` saying whether a task id is open in the feature's
-/// tasks.md; none where every task is accounted for, or for any other kind.
+/// The first task id `message` says work was filed as (`filed as T32-T39`, `Filed as 484 T39`, any case), or none (477 T217).
+fn filed_as(message: &str) -> Option<String> {
+    let low = message.to_ascii_lowercase();
+    low.match_indices("filed as ").find_map(|(at, said)| {
+        let next: Vec<&str> = message[at + said.len()..]
+            .split_whitespace()
+            .take(2)
+            .collect();
+        let first = ids(next.first()?).into_iter().next();
+        first.or_else(|| {
+            let feature = next.first()?.chars().all(|c| c.is_ascii_digit());
+            ids(next.get(1)?).into_iter().next().filter(|_| feature)
+        })
+    })
+}
+
+/// Why a measurement's `message`, or another kind's that says work was filed as a task (477 T217: 484 T05's fix said its rest
+/// was `filed as T32-T39` and was taken as completing T05), does not account for each of `tasks`, `open` saying whether a task id
+/// is open in the feature's tasks.md; none where every task is accounted for, or for another kind saying nothing filed.
 pub(super) fn refusal_of(
     kind: &str,
     tasks: &[String],
     message: &str,
     open: &dyn Fn(&str) -> bool,
 ) -> Option<String> {
-    if kind != "measurement" {
+    let filed = filed_as(message);
+    if kind != "measurement" && filed.is_none() {
         return None;
     }
     let (mut done, mut left, mut whys) = (Vec::new(), Vec::new(), Vec::new());
@@ -52,7 +70,16 @@ pub(super) fn refusal_of(
     if !missing.is_empty() {
         whys.push(format!("its message accounts for no task of {} - each task of the hand-in is ticked by its landing, so name the tasks the record completes on a `{COMPLETES} T<n>, ...` line and each it leaves open on a `{LEAVES} T<n> -> T<the task its rest was filed as by make task-add>` line", missing.join(", ")));
     }
-    (!whys.is_empty()).then(|| format!("a measurement's hand-in names only what it completes (464 T69: 461 T83 and T148 were ticked unbuilt): {} - then run make builder-done again", whys.join("; and ")))
+    let who = match filed {
+        Some(t) if kind != "measurement" => format!("a hand-in that says work was filed as {t} names what it completes (477 T217: 484 T05's rest, filed as T32-T39, was ticked with it)"),
+        _ => "a measurement's hand-in names only what it completes (464 T69: 461 T83 and T148 were ticked unbuilt)".to_owned(),
+    };
+    (!whys.is_empty()).then(|| {
+        format!(
+            "{who}: {} - then run make builder-done again",
+            whys.join("; and ")
+        )
+    })
 }
 
 /// [`refusal_of`] over the hand-in `asked`, the open tasks read from the feature's tasks.md in its tree.

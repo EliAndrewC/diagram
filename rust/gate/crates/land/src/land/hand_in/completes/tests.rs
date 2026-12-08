@@ -76,3 +76,32 @@ fn the_open_tasks_are_read_from_the_tree_s_tasks_md() {
     );
     assert!(super::refusal(&asked("s\n\nCompletes: T92\nLeaves open: T148 -> T207")).is_some());
 }
+
+/// 477 T217 on 484 T05's shape (d85b193ce5): a fix whose message says its rest was filed as other tasks, with no account, was
+/// taken as completing its task; it is asked the same account a measurement is. One that names only a found defect it filed
+/// answers with a `Completes:` line.
+#[test]
+fn a_fix_that_says_its_rest_was_filed_accounts_for_its_task() {
+    let open = |t: &str| t == "T32" || t == "T39";
+    let t05 = tasks(&["T05"]);
+    let said = "484 T05: 18 over-bar .md split; the 15 whose readers need more filed as T32-T39\n\nDecisions:\n- one";
+    let why = refusal_of("fix", &t05, said, &open).unwrap();
+    assert!(why.contains("says work was filed as T32"), "{why}");
+    assert!(why.contains("accounts for no task of T05"), "{why}");
+    // the account either way, a feature-prefixed or capitalized `Filed as` read too
+    for line in ["Completes: T05", "Leaves open: T05 -> T32"] {
+        assert_eq!(
+            refusal_of("fix", &t05, &format!("{said}\n{line}"), &open),
+            None
+        );
+    }
+    assert!(refusal_of("fix", &t05, "s\n\n- a bug Filed as 484 T39.", &open).is_some());
+    // no `filed as` with a task, no account asked
+    for plain in [
+        "s\n\nDecisions: none",
+        "s: the rest filed as noted",
+        "s: filed as",
+    ] {
+        assert_eq!(refusal_of("fix", &t05, plain, &open), None, "{plain}");
+    }
+}
