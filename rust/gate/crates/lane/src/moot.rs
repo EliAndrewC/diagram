@@ -852,7 +852,6 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
     }
 }
 
-pub mod carried;
 pub mod duplicate;
 pub mod on_main;
 
