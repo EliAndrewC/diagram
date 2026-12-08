@@ -38,3 +38,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T230 an arbiter tooling fix's handout is refused by the very repairs the fix answers: after ask:lane-ejects-develop-ticks, 477 T229's brief was refused 'the lane's owed repair 484 T37 (r394); 477 T199 (r399); 477 T211 (r401) holds no tree yet', though the ruling closes those repairs only once T229 stands; the session mooted all twelve first to break the deadlock. A brief whose task line names an arbiter trigger should pass the owed-repair gate
       research: rendering
+- [ ] T231 check whether 477 T224's tasks_union in under_staging can lay a block twice when a conflicted tasks.md holds it on both sides (the double-filing shape of T220/T221; seen by 477 T226)
+      research: rendering
