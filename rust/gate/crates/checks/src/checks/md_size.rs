@@ -223,7 +223,18 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
         match a.as_str() {
             "--report" => return report(root),
             "--base" => match args.get(at + 1) {
-                Some(b) => base = Some(git_text(root, &["rev-parse", b]).trim().to_owned()),
+                // `^{commit}` keeps a rev from reading as an option and asks a commit; one that fails is refused, not the
+                // working tree's diff from HEAD with the ratchet skipped (484 T15).
+                Some(b) => {
+                    let rev = format!("{b}^{{commit}}");
+                    let sha = git_text(root, &["rev-parse", "--verify", "--quiet", &rev]);
+                    if sha.trim().is_empty() {
+                        return Outcome::usage(&format!(
+                            "md-size: --base {b} names no commit\n{USAGE}"
+                        ));
+                    }
+                    base = Some(sha.trim().to_owned());
+                }
                 None => return Outcome::usage(USAGE),
             },
             _ => return Outcome::usage(USAGE),

@@ -286,6 +286,27 @@ fn a_named_base_is_diffed_from_and_a_bad_argument_is_a_usage() {
 }
 
 #[test]
+fn a_base_that_does_not_resolve_is_a_usage_naming_it_not_a_pass() {
+    let dir = at_base("bad-base", &[("a.md", "x")]);
+    put(&dir, "a.md", &bytes(CAP + 1));
+    commit(&dir);
+    let said = cli(&["--base".to_owned(), "no-such-rev".to_owned()], &dir);
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    assert!(
+        said.stderr.contains("--base no-such-rev"),
+        "{}",
+        said.stderr
+    );
+    assert!(said.stderr.contains(super::USAGE), "{}", said.stderr);
+    let opt = cli(&["--base".to_owned(), "--all".to_owned()], &dir);
+    assert_eq!(opt.code, 2, "an option is no rev: {}", opt.stdout);
+    assert_eq!(
+        cli(&["--base".to_owned(), "HEAD~1".to_owned()], &dir).code,
+        1
+    );
+}
+
+#[test]
 fn the_check_answers_by_name() {
     let dir = at_base("by-name", &[]);
     let said = super::super::cli(&["md-size".to_owned()], &dir);
