@@ -14,6 +14,13 @@ impl Land {
     pub(super) fn tick_and_push(&self, groups: &[Group], note: &str) -> Result<i32, String> {
         // a task let through on the lane batch's snapshot's box alone has none here to tick (477 T187, `snapshot_box`)
         let groups = &self.on_tree(groups)[..];
+        // A LANE BATCH TICKS NOTHING (477 T198; the GM 2026-12-08, specs/477-lane-builder-followups/request.md: "we do indeed tick off tasks as they reach develop, rather than
+        // when they reach main"): its boxes ticked as the correctness tier moved `develop` over them (the lane's
+        // `snapshot/promoted.rs`), and the batch carries those ticks; a box still open here is one that tick refused, owed to the
+        // session by its own line. A landing by hand ticks as before.
+        // PROCESS: TASK_TICK_BRANCH
+        let untick = self.lane_untick(groups);
+        let groups = untick.as_deref().unwrap_or(groups);
         let (named, plain) = (groups::named(groups), groups::plain(groups));
         // A WRITER THAT ARRIVED DURING THE GATE (451 T242): met here, before anything is ticked - the push would refuse its dirty
         // clone, and a tick's put-back would take its edits of the feature's files with the tick's
@@ -221,4 +228,34 @@ fn owner(subject: &str) -> Option<&str> {
     let digits = subject.find(|c: char| !c.is_ascii_digit())?;
     let rest = subject[digits..].strip_prefix(" T")?;
     (digits > 0 && rest.starts_with(|c: char| c.is_ascii_digit())).then(|| &subject[..digits])
+}
+
+impl Land {
+    /// Under `L7R_LANE_BATCH`, `groups` with no task left to tick, each task left said once (477 T198); `None` for a hand landing.
+    fn lane_untick(&self, groups: &[Group]) -> Option<Vec<Group>> {
+        let batch = self.root.var("L7R_LANE_BATCH");
+        let batch = l7r_shared::py_text::strip(&batch);
+        if batch.is_empty() {
+            return None;
+        }
+        let open: Vec<String> = groups
+            .iter()
+            .flat_map(|g| g.tasks.iter().map(|t| g.token(t)))
+            .collect();
+        if !open.is_empty() {
+            self.say(&format!(
+                "land: lane batch {batch} ticks nothing - a box ticks when it reaches develop (477 T198); {} still open there, its promotion's tick owed to the session (make tick F= T= NOTE=)",
+                open.join(", ")
+            ));
+        }
+        Some(
+            groups
+                .iter()
+                .map(|g| Group {
+                    tasks: Vec::new(),
+                    ..g.clone()
+                })
+                .collect(),
+        )
+    }
 }

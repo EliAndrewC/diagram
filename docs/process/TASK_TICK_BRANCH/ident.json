@@ -1,0 +1,12 @@
+{
+  "label": "RULED",
+  "values": [],
+  "triggers": [
+    {"kind": "event", "case": "the process review the GM named on 2026-12-08 rules on it, or a promotion's ticks are owed to the session (owed lines promotion-tick) more than once a day"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/lane/src/snapshot/promoted.rs cites it"},
+    {"kind": "tool", "what": "rust/gate/crates/land/src/land/ticks.rs cites it"}
+  ],
+  "self_assessment": {"none": "no self-assessment checklist yet; the promotion-tick owed lines of the lane's log count the ticks it could not make"}
+}

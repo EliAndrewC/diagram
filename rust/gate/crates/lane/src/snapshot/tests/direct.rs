@@ -298,7 +298,8 @@ fn a_blocking_change_built_on_a_change_it_leaves_is_left_to_the_batch() {
     let s = handed_in_to(&w, "78-y", "T01", BLOCKING, "");
     let pushed = |_: &Path, _: &str| -> Result<(), String> { panic!("no push owed") };
     assert!(stepped(&w, &|_, _| 0, &pushed, &|_| Ok(())));
-    assert_eq!(w.tip(DEVELOP), s);
+    // develop: the move, and the promotion's tick of both on it (477 T198)
+    assert_eq!(develop_at(&w), s);
     assert_eq!(bare_main(&origin), before);
     let l = &of(&w, direct::EVENT)[0];
     assert_eq!(l["pushed"], false);

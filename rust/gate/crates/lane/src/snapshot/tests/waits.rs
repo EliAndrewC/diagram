@@ -412,7 +412,7 @@ fn a_blocking_hand_in_between_a_waiting_dependent_and_its_repair_is_not_taken_fi
     let snaps = of(&w, "snapshot");
     assert_eq!(snaps.len(), snapshots + 1, "{snaps:?}");
     assert!(snaps[snapshots]["first"].is_null(), "{snaps:?}");
-    assert_eq!(w.tip(DEVELOP), r);
+    assert_eq!(develop_at(&w), r);
     assert_eq!(ejected(&w), [x], "the dependent {d} is never charged");
     assert_eq!(of(&w, "waits").len(), 1);
 }

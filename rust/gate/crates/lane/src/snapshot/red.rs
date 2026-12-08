@@ -447,6 +447,7 @@ fn bisect(
             )?;
             (t.refresh)(t.common);
             super::direct::after(t, &tree, snap.id, &d, &to)?;
+            super::promoted::ticks(t, &tree, snap.id, (&d, &to))?;
             base.clone_from(p);
             d = to;
         }

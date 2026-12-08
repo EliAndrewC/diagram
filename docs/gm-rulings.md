@@ -204,3 +204,14 @@ minutes), and from then, for the rest of that session, a change that fixes the p
 record, plan review, claims round or lane: its builder's first-tier checks, one commit, carried and pushed on `EXPEDITE_OK` and
 `GATE_STAMP_OK` with his words, and ONE full `make done` on main after the stretch, a red fixed forward. Its bound is his: that
 session, and changes that fix the process. Feature work keeps the normal procedure.
+
+## A task's box ticks when it reaches develop (2026-12-08)
+
+His question, on finding that a task was ticked only once it landed on main: *"if we're branching off of develop, then shouldn't
+it tick when it reaches develop?"* And, leaving for work: *"I think we should lock in a decision for now, which will eventually be
+subject to a more rigorous process review, as will all of our process decisions that are each represented by an ident. And I
+think the decision should probably be that we do indeed tick off tasks as they reach develop, rather than when they reach main."*
+His words in full: `specs/477-lane-builder-followups/request.md`, "2026-12-08 - a task's box ticks when it reaches develop". This
+is an interim ruling, pending that review. Applied: the ident `docs/process/TASK_TICK_BRANCH/` (477 T198). The correctness tier's
+promotion ticks the boxes on `develop` (`rust/gate/crates/lane/src/snapshot/promoted.rs`), and the develop-to-main batch's
+landing ticks none.

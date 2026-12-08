@@ -71,6 +71,7 @@ use l7r_gate_land::land::branches::{self, short, MAIN};
 use l7r_gate_land::land::closing_report;
 use l7r_gate_land::land::pick_copy;
 use l7r_gate_reviews::reviews::closing::landing;
+use l7r_shared::builder_queue::policy::on_main;
 use serde_json::{json, Value};
 
 use super::{chain, line, Tier};
@@ -82,7 +83,7 @@ pub const EVENT: &str = "direct";
 pub const TICK_OWED: &str = "direct-tick";
 
 /// git in `tree`: its exit 0 and its stdout and stderr joined.
-fn git(tree: &Path, args: &[&str]) -> (bool, String) {
+pub(super) fn git(tree: &Path, args: &[&str]) -> (bool, String) {
     let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(tree).args(args));
     done.map_or((false, String::new()), |o| {
         let mut said = String::from_utf8_lossy(&o.stdout).into_owned();
@@ -191,7 +192,7 @@ pub fn mirror(tree: &Path) -> Result<(), String> {
 }
 
 /// The hand-ins of `chain` (newest hand-in a commit), less those superseded or ejected, in chain order.
-fn on_chain<'h>(
+pub(super) fn on_chain<'h>(
     common: &Path,
     chain: &[String],
     hand_ins: &'h [log::HandIn],
@@ -233,11 +234,23 @@ fn tick_one(
 }
 
 /// `h` with only the tasks its commit's message completes (461 T247, `l7r_gate_land::land::hand_in_completed`): a measurement's
-/// `Leaves open:` task is never ticked from its done line; a message `dir` cannot read leaves the done line's tasks, as before.
+/// `Leaves open:` task is never ticked from its done line; a message `dir` cannot read leaves the done line's tasks, as before. A
+/// task the message builds inside it (`Built here: T<n>`, 451 T307's form, which `make builder-done ALSO=` writes, 468 T161) is
+/// completed by it too, whatever its `Completes:` line names (477 T198: the promotion's tick adds such tasks to the hand-in's own).
 pub(crate) fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
     let (read, message) = git(dir, &["show", "-s", "--format=%B", &h.commit]);
     let tasks = if read {
-        l7r_gate_land::land::hand_in_completed(&h.tasks, &message)
+        let kept = l7r_gate_land::land::hand_in_completed(&h.tasks, &message);
+        let inside = on_main::inside(&h.feature, &message);
+        let built = |t: &String| {
+            let (f, id) = l7r_shared::lane_log::own(&h.feature, t);
+            inside.iter().any(|(g, u, _)| g == f && u == id)
+        };
+        h.tasks
+            .iter()
+            .filter(|t| kept.contains(t) || built(t))
+            .cloned()
+            .collect()
     } else {
         h.tasks.clone()
     };
@@ -687,8 +700,8 @@ fn by_box(tree: &Path, to: &str, on: &[&log::HandIn]) -> (Vec<log::HandIn>, Vec<
 }
 
 /// THE TICKS OF A PICK'S TASKS MAIN HAS NO BOX FOR (468 T278, [`by_box`]): made in `tree` at `develop`'s tip `to` by the same tick
-/// and carried onto `develop` under `staging` (`fast_track::carried`, as a spec-only filing goes), their done refs dropped; main takes
-/// the ticks with the filing at the next develop-to-main batch. What was ticked, and why any was not.
+/// and carried onto `develop` under `staging` ([`ticked_on_develop`]), their done refs dropped; main takes the ticks with the filing
+/// at the next develop-to-main batch. What was ticked, and why any was not.
 fn on_develop(
     t: &Tier,
     tree: &Path,
@@ -698,13 +711,31 @@ fn on_develop(
     if on.is_empty() {
         return (Vec::new(), Vec::new());
     }
-    let _ = git(tree, &["reset", "-q", "--hard"]);
-    let _ = git(tree, &["checkout", "-q", "--detach", to]);
     let note = format!(
         "landed on main by the correctness tier's direct route ({id}) without the filing that put its box on develop - ticked on develop {}",
         short(to)
     );
     let how = format!("the direct route, {id}, on develop");
+    let on: Vec<&log::HandIn> = on.iter().collect();
+    let (done, why, commits) = ticked_on_develop(tree, to, &on, (&note, &how));
+    if !done.is_empty() {
+        drop_refs(t.common, &commits);
+    }
+    (done, why)
+}
+
+/// The ticks of `on` made in `tree` at `develop`'s tip `to` by the landing's tick, ONE commit (`<what> ticked (<how>)`) carried onto
+/// `develop` under `staging` (`fast_track::carried`, as a spec-only filing goes), a swap lost to a filing made again on `develop`'s
+/// new tip ([`tick_held_on`]): what was ticked, why any was not, and the commits whose ticks went. The pick's ticks (468 T278) and
+/// the promotion's (477 T198, `promoted.rs`).
+pub(super) fn ticked_on_develop(
+    tree: &Path,
+    to: &str,
+    on: &[&log::HandIn],
+    (note, how): (&str, &str),
+) -> (Vec<String>, Vec<String>, Vec<String>) {
+    let _ = git(tree, &["reset", "-q", "--hard"]);
+    let _ = git(tree, &["checkout", "-q", "--detach", to]);
     // the tip the carry's swap expects: `to`, then the tip a filing moved develop on to (468 T280)
     let at = std::cell::RefCell::new(to.to_owned());
     let carry = |tr: &Path, c: &str| l7r_gate_land::land::fast_track::carried(tr, &at.borrow(), c);
@@ -717,13 +748,8 @@ fn on_develop(
         name: "develop",
         moved: &moved,
     };
-    let on: Vec<&log::HandIn> = on.iter().collect();
-    let (done, why, commits) = tick_held_on(tree, &on, (&note, &how), &carry, &side);
-    let why = why.into_iter().map(|(w, _)| w).collect::<Vec<_>>();
-    if !done.is_empty() {
-        drop_refs(t.common, &commits);
-    }
-    (done, why)
+    let (done, why, commits) = tick_held_on(tree, on, (note, how), &carry, &side);
+    (done, why.into_iter().map(|(w, _)| w).collect(), commits)
 }
 
 /// The hand-ins `to` holds that `main` lacks (`git rev-list --topo-order --reverse main..to`, as a develop-to-main batch forms), less

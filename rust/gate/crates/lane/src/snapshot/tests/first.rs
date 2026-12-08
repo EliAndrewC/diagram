@@ -67,7 +67,7 @@ fn a_blocking_hand_in_at_the_tip_or_alone_runs_one_snapshot_as_before() {
     let snaps = of(&w, "snapshot");
     assert_eq!(snaps.len(), 1, "{snaps:?}");
     assert!(snaps[0]["first"].is_null());
-    assert_eq!(w.tip(DEVELOP), b);
+    assert_eq!(develop_at(&w), b);
 }
 
 #[test]
@@ -87,7 +87,7 @@ fn a_blocking_prefix_already_red_is_not_run_again_and_the_whole_snapshot_runs() 
     // once red at the prefix it is taken first no more; the rest of the step ran the snapshot over staging as the ejection left it
     assert_eq!(firsts.len(), 1, "{firsts:?}");
     assert_eq!(firsts[0]["snapshot"], b.as_str());
-    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+    assert_eq!(develop_at(&w), staging_at(&w));
 }
 
 /// 468 T47: the prefix through the blocking hand-in red for an earlier change's own red - the bisection's shorter prefixes run

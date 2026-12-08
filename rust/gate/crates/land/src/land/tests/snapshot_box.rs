@@ -42,8 +42,13 @@ fn a_task_whose_box_the_snapshot_alone_holds_lands_unticked() {
     assert_eq!(rc, Ok(0), "{:?}", fx.said());
     let (out, _) = fx.said();
     has(&out, &format!("land: T7's box is open in lane batch 449-1's snapshot {}, not in this tree's specs/449-x/tasks.md (filed after main) - landed unticked: tick it once main holds the box (477 T187)\n", &snap[..10]));
-    assert!(out.ends_with("land: T1 landed and ticked\n"), "{out}");
-    assert!(fx.subjects().contains("449-x: T1 ticked (make land)"));
+    // 477 T198: a lane batch ticks nothing - T1's box ticks at its promotion onto develop, and one left open is said
+    has(&out, "land: lane batch 449-1 ticks nothing - a box ticks when it reaches develop (477 T198); T1 still open there, its promotion's tick owed to the session (make tick F= T= NOTE=)\n");
+    assert!(
+        out.ends_with("land: the work landed - no task ticked\n"),
+        "{out}"
+    );
+    assert!(!fx.subjects().contains("ticked (make land)"));
     // T2 still open: no feature report is owed, though two tasks land against two open boxes
     let subjects = fx.subjects();
     assert!(!subjects.contains("its feature report"), "{subjects}");
