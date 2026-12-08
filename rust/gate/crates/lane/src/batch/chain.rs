@@ -3,9 +3,11 @@
 //! a change of the lane not yet landed - its `done` line's `built_on` (470 T36: the start base's first-parent commits `origin/main`
 //! lacks) - cannot be carried without that change. For each hand-in [`super::form`] took, in order, each such change of the lane:
 //!
-//! - LANDED, already in the batch, or no hand-in of the lane at all (a filing, a merge, a change off the lane): nothing;
-//! - SUPERSEDED (a later hand-in of its task stands - its repair's among them, which answers its ejection): CARRIED AHEAD of the
-//!   hand-in, in `built_on`'s order (oldest first), so the two land in order in one batch;
+//! - LANDED, already in the batch, or no hand-in of the lane at all (a filing, a merge, a change off the lane): nothing; nor one
+//!   EJECTED whose repair `make repair-moot` answered (477 T177: its code is on `origin/main`, though its state stays ejected);
+//! - SUPERSEDED with a later hand-in of its task IN THIS BATCH (formed or carried ahead - its repair among them, which answers its
+//!   ejection): CARRIED AHEAD of the hand-in, in `built_on`'s order (oldest first), so the two land in order in one batch; its
+//!   superseder put off, cut behind a held hand-in or itself ejected, nothing answers its red, and the hand-in WAITS (477 T178);
 //! - any other state (ejected with its repair not yet handed in, waiting on its closing half, ...): the hand-in WAITS - the batch is
 //!   cut short of it, as [`super::form`] cuts at a held hand-in, so nothing lands ahead of it; the runner says the wait once.
 //!
@@ -15,6 +17,8 @@
 //! at a `staging` tip holding both could carry neither. Label: the literal rule the ruling names ("carry the two in order in one
 //! batch"); the wait for an unanswered dependency the task line's other road ("or refuse the batch naming it"), a decision where the
 //! ruling is silent - carried, the dependency's own red would eject it again and the dependent's carry stop as lane-323's did.
+
+use std::collections::BTreeSet;
 
 use crate::log::{self, HandIn, HandInState, World};
 
@@ -34,12 +38,14 @@ pub struct Chained<'a> {
 }
 
 /// `formed` ([`super::form`]'s batch of `w`) with each hand-in's changes it is built on (`built_on`, by commit) carried ahead of it
-/// or the batch cut short of it (the module's doc).
+/// or the batch cut short of it (the module's doc); `moots`, the repairs a `moot` line of the pool answers (`lane_log::moots`).
 pub fn chained<'a>(
     w: &World<'a>,
     formed: Vec<&'a HandIn>,
     built_on: impl Fn(&str) -> Vec<String>,
+    moots: &BTreeSet<&str>,
 ) -> Chained<'a> {
+    let whole = formed.clone();
     let lane: Vec<(&'a HandIn, HandInState)> = w.hand_ins.iter().zip(log::states(w)).collect();
     let mut batch: Vec<&'a HandIn> = Vec::new();
     for h in formed {
@@ -52,9 +58,25 @@ pub fn chained<'a>(
             if on.commit == h.commit || batch.iter().chain(&ahead).any(has) {
                 continue;
             }
+            // a superseder of `on` (a later hand-in sharing its task, `log::superseded`) this batch carries: formed, or carried ahead
+            let answered = || {
+                w.all
+                    .iter()
+                    .skip_while(|o| o.commit != on.commit)
+                    .skip(1)
+                    .filter(|o| o.shares(on))
+                    .any(|o| {
+                        whole
+                            .iter()
+                            .chain(&batch)
+                            .chain(&ahead)
+                            .any(|b| b.commit == o.commit)
+                    })
+            };
             match state {
                 HandInState::Landed => {}
-                HandInState::Superseded => ahead.push(on),
+                HandInState::Ejected(r) if moots.contains(r.as_str()) => {}
+                HandInState::Superseded if answered() => ahead.push(on),
                 other => {
                     let wait = Wait {
                         change: h,

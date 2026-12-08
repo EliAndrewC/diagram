@@ -246,12 +246,17 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     };
     // 477 T175: each hand-in carried with the lane's changes it is built on, or the batch cut short of it ([`batch::chained`])
     let pool = log::lines_of(&l.common.join(l7r_shared::builder_queue::LOG));
-    let chain = batch::chained(&w, batch::form(&w, batch::LANE_MAX), |c| {
-        crate::snapshot::waits::built_on(&pool, c)
-            .into_iter()
-            .map(str::to_owned)
-            .collect()
-    });
+    let chain = batch::chained(
+        &w,
+        batch::form(&w, batch::LANE_MAX),
+        |c| {
+            crate::snapshot::waits::built_on(&pool, c)
+                .into_iter()
+                .map(str::to_owned)
+                .collect()
+        },
+        &l7r_shared::lane_log::moots(&pool),
+    );
     if let Some(wait) = &chain.wait {
         chain_waits(l, &lane, wait)?;
     }

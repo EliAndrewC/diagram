@@ -36,11 +36,26 @@ fn run(
     lane: &[Value],
     on_main: &[&str],
 ) -> (Vec<String>, Option<(String, String, HandInState)>) {
+    run_off(pool, lane, on_main, &[])
+}
+
+/// [`run`] with the hand-ins `off` put off (`held::put_off`): in the pool, but not the batch's to form.
+fn run_off(
+    pool: &[Value],
+    lane: &[Value],
+    on_main: &[&str],
+    off: &[&str],
+) -> (Vec<String>, Option<(String, String, HandInState)>) {
     let all = log::hand_ins(pool);
+    let hand_ins: Vec<_> = all
+        .iter()
+        .filter(|h| !off.contains(&h.commit.as_str()))
+        .cloned()
+        .collect();
     let on_main: BTreeSet<String> = on_main.iter().map(|s| (*s).to_owned()).collect();
     let batches = log::batches(lane);
     let w = World {
-        hand_ins: &all,
+        hand_ins: &hand_ins,
         all: &all,
         on_main: &on_main,
         log: lane,
@@ -52,7 +67,12 @@ fn run(
             .map(str::to_owned)
             .collect()
     };
-    let c = chained(&w, form(&w, LANE_MAX), built_on);
+    let c = chained(
+        &w,
+        form(&w, LANE_MAX),
+        built_on,
+        &l7r_shared::lane_log::moots(pool),
+    );
     (
         c.batch.iter().map(|h| h.commit.clone()).collect(),
         c.wait
@@ -120,4 +140,37 @@ fn carried_ahead_names_the_changes_a_later_one_is_built_on() {
     let all = log::hand_ins(&pool);
     let kept = super::carried_ahead(&all, |c| crate::snapshot::waits::built_on(&pool, c));
     assert_eq!(kept, [B39]);
+}
+
+/// A DEPENDENCY WHOSE REPAIR WAS ANSWERED MOOT (477 T177; `make repair-moot`, 464 T97): its change already on origin/main, the
+/// ejected change is read landed though its state stays `Ejected` - nothing carried ahead, no wait, the dependent batched.
+#[test]
+fn a_hand_in_built_on_an_ejected_change_whose_repair_is_moot_is_batched() {
+    let pool = [
+        done("484 T13", B39, &[]),
+        done("470 T9", OTHER, &[]),
+        done("484 T23", R369, &[B39]),
+        json!({"utc": "u", "event": "moot", "repair_of": "r369", "moot": "its code is on origin/main"}),
+    ];
+    let (batch, wait) = run(&pool, &ejected(B39, "r369"), &[]);
+    assert_eq!(batch, [OTHER, R369]);
+    assert!(wait.is_none());
+}
+
+/// A SUPERSEDED DEPENDENCY WHOSE SUPERSEDER IS NOT IN THE BATCH (477 T178): b39f875c33's repair 91b6941ba5 put off (`held::put_off`),
+/// a hand-in of another task built on b39f875c33 waits - carried, b39f875c33's red stands with nothing to answer it.
+#[test]
+fn a_hand_in_built_on_a_superseded_change_its_superseder_put_off_waits() {
+    let pool = [
+        done("484 T13", B39, &[]),
+        done("470 T9", OTHER, &[]),
+        done("484 T13", R369, &[B39]),
+        done("484 T23", LATER, &[B39]),
+    ];
+    let (batch, wait) = run_off(&pool, &ejected(B39, "r369"), &[], &[R369]);
+    assert_eq!(batch, [OTHER]);
+    assert_eq!(
+        wait,
+        Some((LATER.to_owned(), B39.to_owned(), HandInState::Superseded))
+    );
 }
