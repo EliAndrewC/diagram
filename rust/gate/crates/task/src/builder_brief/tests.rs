@@ -45,6 +45,7 @@ fn env(dir: &Path) -> Env {
         land: Vec::new(),
         knobs: String::new(),
         sched: String::new(),
+        built: String::new(),
         repair_hand: String::new(),
         lane_agent: false,
         tools: dir.join("tools"),
@@ -609,6 +610,8 @@ fn ask_of(t: &str) -> super::Ask<'_> {
 }
 
 mod arbiter;
+// 477 T159: a task whose line names its standing evidence of being built
+mod built;
 mod crate_checks;
 mod departs;
 mod develop;

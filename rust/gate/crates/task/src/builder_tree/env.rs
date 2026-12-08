@@ -63,6 +63,9 @@ pub(crate) struct Env {
     pub tools: PathBuf,
     /// `SCHED_OK`: the ground on which `make builder-brief` departs from the scheduling policy's pick (461 T82, FR-011).
     pub sched: String,
+    /// `BUILT_OK`: the ground on which `make builder-brief` briefs a task whose own line names evidence, standing, that it is already
+    /// built (477 T159, `builder_brief/built.rs`).
+    pub built: String,
     /// `REPAIR_HAND_OK`: the ground on which `make builder-brief` briefs by hand a repair the lane's runner owns (468 T153).
     pub repair_hand: String,
     /// The brief runs under the lane's runner (its marker `L7R_LANE_AGENT` set, 468 T153): the runner's own dispatch.
@@ -125,6 +128,7 @@ impl Env {
             develop,
             knobs,
             sched: var("SCHED_OK"),
+            built: var("BUILT_OK"),
             repair_hand: var("REPAIR_HAND_OK"),
             lane_agent: l7r_shared::lane_wake::agent::started_by(Some(&var(
                 l7r_shared::lane_wake::agent::ENV,

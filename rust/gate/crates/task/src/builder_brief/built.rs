@@ -1,0 +1,159 @@
+//! A TASK WHOSE OWN LINE NAMES ITS STANDING EVIDENCE OF BEING BUILT (477 T159). On 2026-12-08 at 00:57Z the session briefed 481 T22
+//! and T07a 19 s apart, and each builder withdrew its task as already built (657b3cf132, c3d7624a5d), a handout spent on each:
+//!
+//! - T22 asked a review of guard message key ff8983905809d86d, which lane-283's fix-up r342 (beed8e9b3e) had recorded PASS in
+//!   `dev/guard-messages.tsv` 25 minutes after T06's builder filed T22 onto `staging` - a filing the fix-up's tree, the batch as
+//!   carried, never held;
+//! - T07a, the late note T07's tick kept open as a box of its own (477 T37), named the repair meant to build it - "T07's rebuild
+//!   (repair r341)" - whose hand-in 4ef51085d7 had built it an hour before that tick made the box.
+//!
+//! So a brief (no lane repair) reads each task's line for the two forms of evidence the tools can check, and where either stands it
+//! is refused before a tree is taken, the withdrawal named: a `repair r<n>` some `done` line of the pool's log answers (its
+//! `repair_of`) with a commit `staging`, `develop` or `origin/main` holds, that line not the task's own; and a `key <16 hex>` the
+//! guard messages' record holds `PASS` (read where the task's line is: `staging`'s at `hand-in-base` `staged`). The evidence says the
+//! work may be built, not that it is - a line may name a repair to say what it broke - so `BUILT_OK="<why>"` briefs it anyway, said
+//! on the brief's notes. A DECISION: the check sits at the brief, not in `make builder-next`'s ranking - both cases were briefed by
+//! hand, and T07a's id, a letter after its digits, is no task to the queue's reader, so the ranking never saw it.
+
+use std::path::Path;
+
+use crate::git;
+
+/// The guard messages' record, relative to the clone's top (`make guard-messages`).
+const MESSAGES: &str = "dev/guard-messages.tsv";
+/// The branches a repair's done commit is looked for on, in order, as the ranking places a hand-in (`policy::on_main`).
+const BRANCHES: [(&str, &str); 3] = [
+    ("refs/heads/staging", "staging"),
+    ("refs/heads/develop", "develop"),
+    ("refs/remotes/origin/main", "origin/main"),
+];
+
+/// The words of `line` with the marks around them cut: `(repair r341)` gives `repair`, `r341`.
+fn words(line: &str) -> Vec<&str> {
+    line.split_whitespace()
+        .map(|w| w.trim_matches(|c: char| !c.is_ascii_alphanumeric()))
+        .collect()
+}
+
+/// Each word of `line` that follows `lead` and `is` accepts, in order.
+fn after<'a>(line: &'a str, lead: &str, is: &dyn Fn(&str) -> bool) -> Vec<&'a str> {
+    let w = words(line);
+    w.windows(2)
+        .filter(|p| p[0].eq_ignore_ascii_case(lead) && is(p[1]))
+        .map(|p| p[1])
+        .collect()
+}
+
+fn repair_id(w: &str) -> bool {
+    w.strip_prefix('r')
+        .is_some_and(|d| !d.is_empty() && d.chars().all(|c| c.is_ascii_digit()))
+}
+
+fn key_id(w: &str) -> bool {
+    w.len() == 16
+        && w.chars()
+            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+}
+
+/// Whether the `done` line's `detail` (`481 T07`, a fix-up's `477 477:T121,481:T05`) names `task` of the feature keyed `key`.
+fn names_task(detail: &str, key: &str, task: &str) -> bool {
+    let Some((feature, tasks)) = detail.split_once(' ') else {
+        return false;
+    };
+    tasks.split(',').any(|t| match t.split_once(':') {
+        Some((f, t)) => f == key && t == task,
+        None => feature == key && t == task,
+    })
+}
+
+/// The evidence `line` (of `task`, the feature keyed `key`) names that stands, in one clause: a repair answered by a done commit on a
+/// branch (`pool` the pool's log, `on` where a commit stands), or a key `reviewed` holds `PASS`.
+pub(super) fn evidence(
+    line: &str,
+    key: &str,
+    task: &str,
+    pool: &[serde_json::Value],
+    on: &dyn Fn(&str) -> Option<&'static str>,
+    reviewed: &dyn Fn(&str) -> bool,
+) -> Option<String> {
+    for r in after(line, "repair", &repair_id) {
+        let answered = pool.iter().filter(|l| {
+            l["event"] == "done"
+                && l["repair_of"] == r
+                && !names_task(l["detail"].as_str().unwrap_or_default(), key, task)
+        });
+        for l in answered {
+            let commit = l["commit"].as_str().unwrap_or_default();
+            if let Some(branch) = on(commit) {
+                let short = commit.get(..10).unwrap_or(commit);
+                let detail = l["detail"].as_str().unwrap_or_default();
+                return Some(format!("its line names repair {r}, whose done commit {short} ({detail}) is on {branch}"));
+            }
+        }
+    }
+    after(line, "key", &key_id)
+        .into_iter()
+        .find(|k| reviewed(k))
+        .map(|k| format!("its line names guard message key {k}, which {MESSAGES} records PASS"))
+}
+
+/// The branch of [`BRANCHES`] that holds `commit` in `clone`, none for none.
+fn on_branch(clone: &Path, commit: &str) -> Option<&'static str> {
+    if commit.is_empty() {
+        return None;
+    }
+    BRANCHES.iter().find_map(|(rev, word)| {
+        (git(clone, &["merge-base", "--is-ancestor", commit, rev]).0 == Some(0)).then_some(*word)
+    })
+}
+
+/// The keys [`MESSAGES`] holds `PASS`, read at `staging` where `staged`, else the clone's own file.
+fn passed(clone: &Path, staged: bool) -> Vec<String> {
+    let text = if staged {
+        match git(clone, &["show", &format!("refs/heads/staging:{MESSAGES}")]) {
+            (Some(0), out) => String::from_utf8_lossy(&out).into_owned(),
+            _ => String::new(),
+        }
+    } else {
+        std::fs::read_to_string(clone.join(MESSAGES)).unwrap_or_default()
+    };
+    text.lines()
+        .filter_map(|l| {
+            let mut f = l.split('\t');
+            let (k, v) = (f.next()?, f.next()?);
+            (v == "PASS").then(|| k.to_owned())
+        })
+        .collect()
+}
+
+/// The brief's refusal for the first of `lines` (each task and its line, of the feature keyed `key`) whose evidence stands, in the
+/// clone at `clone` whose git common directory is `common`; with `ok` (`BUILT_OK`) of two words or more, its note instead. None where
+/// no line names standing evidence.
+pub(super) fn refusal(
+    clone: &Path,
+    common: &Path,
+    key: &str,
+    lines: &[(&String, String)],
+    staged: bool,
+    ok: &str,
+) -> Option<Result<String, String>> {
+    let named = |l: &str| {
+        !after(l, "repair", &repair_id).is_empty() || !after(l, "key", &key_id).is_empty()
+    };
+    if !lines.iter().any(|(_, l)| named(l)) {
+        return None;
+    }
+    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let keys = passed(clone, staged);
+    let reviewed = |k: &str| keys.iter().any(|x| x == k);
+    let on = |c: &str| on_branch(clone, c);
+    let (task, why) = lines.iter().find_map(|(t, l)| {
+        evidence(l, key, t, &pool, &on, &reviewed).map(|why| (t.as_str(), why))
+    })?;
+    if l7r_shared::escape::enough(ok) {
+        return Some(Ok(format!(
+            "builder-brief: {key} {task}: {why}; briefed on BUILT_OK: {ok}\n"
+        )));
+    }
+    Some(Err(format!("builder-brief: refused - {key} {task}: {why} - the work may be built already (477 T159: 481 T22 and T07a were each briefed and withdrawn so). Read that evidence first: built, withdraw it, make task-withdraw F={key} T={task} WHY=\"already built - <the commit or record>\"; not built: BUILT_OK=\"<why, two words or more>\"\n")))
+}

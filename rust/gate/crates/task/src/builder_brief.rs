@@ -813,6 +813,12 @@ pub(crate) fn hinted(
         if let Some(why) = ticked(&key, &lines) {
             return refused(why);
         }
+        // 477 T159: ...and one whose line names its standing evidence of being built, the withdrawal named, BUILT_OK its escape
+        match built::refusal(&clone, &common, &key, &lines, env.staged, &env.built) {
+            Some(Err(why)) => return refused(why),
+            Some(Ok(note)) => notes.push_str(&note),
+            None => {}
+        }
     }
     // 461 T210: a measurement's tools line, its earlier scripts matched to its tasks' lines
     let mut tools = if a.kind == "measurement" {
@@ -929,6 +935,8 @@ pub(crate) fn hinted(
 
 mod arbiter;
 mod by_repair;
+// 477 T159: a task whose line names its standing evidence of being built
+mod built;
 mod repair_lines;
 #[cfg(test)]
 mod tests;

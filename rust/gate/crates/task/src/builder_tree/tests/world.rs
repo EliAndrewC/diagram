@@ -37,6 +37,7 @@ pub(crate) fn env(dir: &Path) -> Env {
         land: Vec::new(),
         knobs: String::new(),
         sched: String::new(),
+        built: String::new(),
         repair_hand: String::new(),
         lane_agent: false,
         tools: dir.join("tools"),
