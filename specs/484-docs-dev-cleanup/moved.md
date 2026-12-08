@@ -48,4 +48,4 @@ and cohort logs (`make records-move` copied every record; git history keeps the 
 | `dev/idle-log/CLAUDE.md` | `docs/records/idle-log.md` |
 | `docs/session-clones.md` (the pointer to `docs/worktrees.md`) | deleted |
 | `.gitignore`'s `dev/placement-stages/` and `dev/perf-raw/` | deleted (the tracked copy is `dev/placement-stages-frozen/`) |
-| `/diagram/dev/placement-stages/` (46 untracked files, 8.28 MB) | deleted by the coordinating session, 2026-12-08 about 10:40Z (484 T19): T12 dropped its `.gitignore` line only; its files are held by the tracked `dev/placement-stages-frozen/`, the one that differed, `hamlet-placement.html`, an older copy (2026-10-31 against 2026-11-07) |
+| `/diagram/dev/placement-stages/` (46 untracked entries, 8.28 MB) | deleted by the coordinating session, 2026-12-08 about 10:40Z (484 T19): T12 dropped its `.gitignore` line only; before the delete it compared the 44 regular files `ls` listed against the tracked `dev/placement-stages-frozen/`, 43 identical and `hamlet-placement.html` an older copy (2026-10-31 against 2026-11-07); the other 2 of the 46 entries were not compared and cannot be now (484 T22) |
