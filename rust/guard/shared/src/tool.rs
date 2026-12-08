@@ -196,12 +196,19 @@ fn gate_asked(script: &Path, args: &[&str], run: impl FnOnce(Command, &[&str]) -
 /// The binary `script`, a tree's `scripts/gates/l7r-gate.sh` named by its absolute path, runs for a plain subcommand, as the launcher
 /// names it: `${L7R_GATE_TARGET:-<the account's home in /etc/passwd>/.cache/l7r-cargo-target/<the tree's name>}/tool/l7r-gate`.
 fn gate_binary(script: &Path) -> Option<std::path::PathBuf> {
+    gate_binary_in(script, crate::env::opt("L7R_GATE_TARGET"))
+}
+
+/// [`gate_binary`] with `L7R_GATE_TARGET` as its caller's environment holds it (477 T174, review f388: the step-back's read of the
+/// judged tree's own build, a test's target its own).
+#[must_use]
+pub fn gate_binary_in(script: &Path, target: Option<String>) -> Option<std::path::PathBuf> {
     let tree = script
         .parent()?
         .parent()?
         .parent()
         .filter(|_| script.is_absolute())?;
-    let target = match crate::env::opt("L7R_GATE_TARGET").filter(|t| !t.is_empty()) {
+    let target = match target.filter(|t| !t.is_empty()) {
         Some(t) => std::path::PathBuf::from(t),
         None => account_home()?
             .join(".cache/l7r-cargo-target")

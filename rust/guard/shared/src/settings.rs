@@ -9,9 +9,9 @@
 //! lead its answer with. A tree of this project is one holding [`PROJECT_MARK`], the manifest these tools are built from; a test's
 //! scratch world holds none, and a record missing there still reads as unset.
 //!
-//! One fix for both tasks: the one fact either lacked was that the file was gone, not off. Running each reader from a build of the
-//! tree it reads (the tasks' other remedy) was not taken: the hook's gate would build in the coordinator's tree on a dispatch, and
-//! the runner is one process for every tree.
+//! One fix for both tasks: the one fact either lacked was that the file was gone, not off. The step-back, before it says so, asks
+//! the judged tree's own build where one is already built (review f388, `reviews checkpoint`'s `own_build_suspends`), never building
+//! one in a dispatch hook; the runner is one process for every tree, and says the cause alone.
 // GUARD_EDIT_OK: feature 477 T174 - a new operation, the missing-record check the tiers' reading and the step-back's share
 
 use std::path::Path;

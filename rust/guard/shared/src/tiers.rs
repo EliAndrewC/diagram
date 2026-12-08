@@ -10,13 +10,14 @@
 //! A MISSING FILE OR ENTRY READS THE KNOB'S DEFAULT - today's behavior, so nothing moves for a running session until a knob is
 //! set. A file missing from a tree of this project is no unset record (477 T176: a layout moved it past the build reading it,
 //! `crate::settings`), and is refused. A file or an entry that does not parse,
-// GUARD_EDIT_OK: feature 477 T176 - the header's account of a missing file brought in line with the fix and a value the knob does not take, are REFUSED with the knob's values: each
+//! and a value the knob does not take, are REFUSED with the knob's values: each
 //! caller says what it does with a refusal (the hand-in stops; the handout and the Stop rule keep their stricter reading).
 //!
 //! Every value is built and no reader refuses one by name: `staged` (461 T131 to T141, the develop-to-main tier's part feature
 //! 464's) and `develop` (T134), which the set refuses beside a hand-in base of `origin` ([`set`]). Each knob's audit entry is under
 //! `docs/process/audits/` (464 T24).
 // GUARD_EDIT_OK: feature 461 T130 - a new operation, the one reading of the tiers' knobs, which the gate and the guard share
+// GUARD_EDIT_OK: feature 477 T176 - the header's account of a missing file brought in line with the fix
 
 use std::path::{Path, PathBuf};
 

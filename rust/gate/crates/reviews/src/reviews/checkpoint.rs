@@ -456,7 +456,8 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64) -> String {
     let mark = gitdir(root).map(|g| g.join(ADMITTED));
     // the switch first (451 T491): off, the answer is "not due" whatever the clock says, and `state_in` would read the feature's whole
     // start (its event log, its reopening walk) to say so - 50 ms of every Agent call while the step-back has been off since 2026-10-21
-    let st = if suspended(root).is_empty() {
+    let moved = l7r_shared::settings::missing(root, SWITCH);
+    let st = if suspended(root).is_empty() && !(moved.is_some() && own_build_suspends(root)) {
         state_in(root, Some(at))
     } else {
         Map::new()
@@ -479,10 +480,42 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64) -> String {
     let up = "the feature's hour is up and its step-back is not open: run `make step-back` and dispatch `round-arbiter` on the bundle it \
               builds, then carry on (feature 383; the round arbiter's tooling fix on hour:374@2)";
     // A SWITCH MISSING FROM A TREE OF THIS PROJECT (477 T174): read as on, the hour's refusal alone hid that the layout had moved it
-    match l7r_shared::settings::missing(root, SWITCH) {
+    match moved {
         Some(why) => format!("{why}; so the step-back reads on, and {up}"),
         None => up.to_owned(),
     }
+}
+
+/// How long the judged tree's own build is given to say its step-back's state before the switch reads on: a GUESS (its `status`
+/// reads the feature's event log, about 50 ms measured by 451 T491).
+/// PROCESS: GUESS - a margin far past the one measured read; no process decision sets it.
+const OWN_BUILD_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// THE JUDGED TREE'S OWN BUILD ASKED (477 T174, review f388): where this build finds no switch at its path in `root`, the tree's
+/// layout may have moved it, so the build made from `root` - the binary its `scripts/gates/l7r-gate.sh` runs, already built, never
+/// built here - is asked `reviews checkpoint status` and its `suspended` read. No such build, this build itself, or an answer
+/// that is not a suspension: the switch reads on, and the refusal says the file is missing.
+fn own_build_suspends(root: &Rooted) -> bool {
+    let script = root.join("scripts/gates/l7r-gate.sh");
+    let Some(bin) = l7r_shared::tool::gate_binary_in(&script, root.opt("L7R_GATE_TARGET"))
+        .and_then(|b| b.canonicalize().ok())
+    else {
+        return false;
+    };
+    let me = std::env::current_exe().and_then(std::fs::canonicalize).ok();
+    if me.as_ref() == Some(&bin) {
+        return false;
+    }
+    let tree = root.to_string_lossy();
+    let said = l7r_shared::tool::ask_within(
+        root,
+        &bin.to_string_lossy(),
+        &["reviews", "checkpoint", "status", "--root", &tree],
+        OWN_BUILD_LIMIT,
+    );
+    said.ok()
+        && serde_json::from_str::<Value>(&said.out)
+            .is_ok_and(|v| v.get("suspended") == Some(&json!(true)))
 }
 
 fn usage(why: &str) -> Reply {

@@ -479,3 +479,59 @@ fn a_switch_missing_from_a_tree_of_this_project_leads_the_refusal() {
     assert!(got.starts_with(&head), "{got}");
     assert!(got.contains("the feature's hour is up"), "{got}");
 }
+
+/// `root`'s target holding a gate binary that prints `said` for any question, written by a child shell so no file of this test's
+/// process is open for writing when another test's child starts (ETXTBSY); the root read with that target.
+fn built(root: &Path, said: &str) -> Rooted {
+    let target = root.join("target");
+    let bin = target.join("tool/l7r-gate");
+    let script = format!("#!/bin/sh\necho '{said}'\n");
+    let wrote = std::process::Command::new("sh")
+        .args([
+            "-c",
+            "mkdir -p \"${1%/*}\" && printf '%s' \"$2\" > \"$1\" && chmod 755 \"$1\"",
+            "-",
+        ])
+        .arg(&bin)
+        .arg(script)
+        .status()
+        .unwrap();
+    assert!(wrote.success());
+    Rooted::with(root, &[("L7R_GATE_TARGET", &target.to_string_lossy())])
+}
+
+/// THE JUDGED TREE'S OWN BUILD IS ASKED (477 T174, review f388): with the switch moved past this build, the tree's own gate says
+/// the step-back is suspended and no dispatch is refused; one that says it runs, or a tree with no build, keeps the refusal.
+#[test]
+fn a_moved_switch_is_read_by_the_judged_trees_own_build() {
+    let r = repo("due-own-build");
+    feature(&r, "900-x", "- [ ] T1\n");
+    worked(&r, 7200);
+    put(&r, "rust/Cargo.toml", "");
+    let off = built(&r, r#"{"suspended": true}"#);
+    assert_eq!(super::due(&off, "Bash", "", now()), "");
+    let on = built(&r, r#"{"suspended": false}"#);
+    let got = super::due(&on, "Bash", "", now());
+    let said = got.contains("is missing") && got.contains("the feature's hour is up");
+    assert!(said, "{got}");
+    let none = Rooted::with(
+        &*r,
+        &[("L7R_GATE_TARGET", &r.join("absent").to_string_lossy())],
+    );
+    assert!(super::due(&none, "Bash", "", now()).contains("is missing"));
+}
+
+/// This build is never asked as the tree's own: it would read the same missing path again.
+#[test]
+fn this_build_is_not_asked_as_the_trees_own() {
+    let r = repo("due-own-self");
+    let target = r.join("target");
+    std::fs::create_dir_all(target.join("tool")).unwrap();
+    std::os::unix::fs::symlink(
+        std::env::current_exe().unwrap(),
+        target.join("tool/l7r-gate"),
+    )
+    .unwrap();
+    let me = Rooted::with(&*r, &[("L7R_GATE_TARGET", &target.to_string_lossy())]);
+    assert!(!own_build_suspends(&me));
+}

@@ -33,7 +33,7 @@ Four destinations, and the choice is usually obvious once the question is asked 
 |---|---|---|
 | a clearance, spacing or seat a placer decides | a UNIT TEST of that placer, on plain inputs | `rust/phases/src/seat/tests.rs` (the Python `tests/hamletgen/test_unreached_houses.py` before it) |
 | a property of a FINISHED map that no single placement owns | a CHECK in `rust/phases/src/driver/check.rs`, which `make cohort` runs on every seed it rolls (the Python seed tests of `tests/gate/`, on a cached roll, before it) | the dry plots off the paddy and the water (`check.rs`; the Python `tests/gate/test_scatter_frame.py` before it, and feature 287 moved the rest into their placers - the overlap matrix into the registry of what stands, M8) |
-| a fact about the CODE rather than about a map | a static test | the operations registry; `all_ink_is_ruled_on` |
+| a fact about the CODE rather than about a map | a static test | every mark a roll draws named by a registry kind, `every_mark_drawn_is_a_registry_kind_in_the_census` in `rust/phases/src/driver/tests.rs` (the Python `all_ink_is_ruled_on` and the operations registry before it) |
 | a feature no scripted generator produces | a RECORDED DROP, with its grounding kept | `pond_fed_from_edge`, and the urban vocabulary |
 
 The 142 rules the battery held were migrated one at a time under feature 166, and
