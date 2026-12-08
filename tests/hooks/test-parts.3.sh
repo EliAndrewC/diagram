@@ -220,10 +220,19 @@ out=$(mk "$A" hooks-test HOOKS_OWN=HEAD)
 check "... and holds it on its own green at that key" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ] || { echo "$out"; false; }'
 mk "$A" hooks-test > /dev/null
 check "... which every other run counts as green too" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ]'
+# 477 T182: `make hooks-test SUITE=<guard>` RUNS THAT ONE SUITE. hooks-test took no SUITE=, so 484 T28's builder, briefed to run it,
+# got "0 guard suites green, 16 unchanged" and nothing run; now it runs that guard's suite (every shard) even at a stamped key, and no other.
+out=$(mk "$A" hooks-test SUITE=fx-hooks)
+check "hooks-test SUITE= runs that suite, green at its stamped key or not" '[ "$(runs "$A" fx-hooks)" = $((f0 + 2)) ] && case $out in *"hooks-test: test-fx-hooks.sh green"*) true ;; *) echo "$out"; false ;; esac'
+check "... and no other" '[ "$(runs "$A" state-sync)" = "$s0" ]'
+out=$(mk "$A" hooks-test SUITE=no-such-hooks); rc=$?
+check "... and refuses a guard with no suite, naming the form" '[ "$rc" != 0 ] && case $out in *"hooks-test: no tests/hooks/test-no-such-hooks.sh"*"fix: SUITE=<a guard"*) true ;; *) echo "$out"; false ;; esac'
 
 printf '#!/bin/sh\necho "case 3: FAILED"\nexit 1\n' > "$A/tests/hooks/test-fx-hooks.sh"
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
 check "a red suite fails the run with its log, nothing judged" '[ "$rc" != 0 ] && case $out in *"case 3: FAILED"*) true ;; *) echo "$out"; false ;; esac'
+out=$(mk "$A" hooks-test SUITE=fx-hooks); rc=$?
+check "hooks-test SUITE= fails on that suite red, with its log" '[ "$rc" != 0 ] && case $out in *"case 3: FAILED"*"hooks-test: test-fx-hooks.sh is red"*) true ;; *) echo "$out"; false ;; esac'
 
 echo "parts.3: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

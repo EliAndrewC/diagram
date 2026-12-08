@@ -11,7 +11,7 @@
 #        hookrun.sh --bound                                              the seconds a suite may run (HOOKS_SUITE_TIMEOUT_S, validated)
 #        hookrun.sh --mark <gitdir>                                      mark each `<guard> <key>` line of stdin green at L7R_LANE_ATTEMPT
 #        hookrun.sh --across <gitdir> <guard>                            the key, sha and red attempt a fix-up's attempt stands on (exit 1: none)
-#        hookrun.sh --suite <gitdir> <tree store> <guard>                run one guard's suite (every shard) into the tree's store, stamped
+#        hookrun.sh --suite <gitdir> <tree store> <guard> [<target>]     run one guard's suite (every shard) into the tree's store, stamped; its lines say <target> (guard-messages, or hooks-test)
 #        hookrun.sh --stored <tree store> <guard> <out-dir> [<rendered> [<kept-dir>]]   copy that guard's stored renderings into
 #                                                                        <out-dir>, with every other suite's of it at this tree's key
 #                                                                        (477 T128, T137; exit 2: none, 3: a suite named unjudged)
@@ -217,19 +217,21 @@ case ${1:-} in
   # tier forbids, so a builder's changed wording met its message-check at the landing tier (467 T21, T22, T32, T51, 2026-12-01: the
   # session reviewed 23 and 15 keys while hooks-test stayed red on staging). Each job runs as the full run's does, at the key the full
   # run computes (`deps --keys`, a split suite's hashed with its shards'), so a green suite is stamped there and the full run skips it.
-  GITDIR=${2:?gitdir}; HOOKS_MESSAGES=${3:?tree store}; export HOOKS_MESSAGES; one_names "${4:?guard}"
+  GITDIR=${2:?gitdir}; HOOKS_MESSAGES=${3:?tree store}; export HOOKS_MESSAGES; one_names "${4:?guard}"; say=${5:-guard-messages}
+  # `make hooks-test SUITE=<guard>` RUNS IT TOO (477 T182): hooks-test took no SUITE=, so 484 T28's builder, briefed to run one suite
+  # with it, got "0 guard suites green" and nothing run; its lines name the target asked (<target>), never the other
   # make exports its command line's SUITE= (and BUNDLE=) to the recipe: a suite that runs `make guard-messages` in a fixture
   # (test-parts.3.sh) took its SUITE branch and failed 2 cases, as HOOKS_OWN did there (464 T116)
   unset SUITE BUNDLE
   ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; G="$ROOT/scripts/hooks/l7r-guard.sh"
   jobs=$("$0" --jobs "$ROOT/tests/hooks" "$T" | awk '{ $1 = ""; print substr($0, 2) }')
   case $jobs in
-  '') printf 'guard-messages: no tests/hooks/%s, nor its shards tests/hooks/%s.<k>.sh\n  fix: SUITE=<a guard on the roster, as scripts/hooks/<name>-hooks.sh names it, e.g. SUITE=static-runs-hooks>\n' "$T" "${T%.sh}" >&2; exit 1 ;;
+  '') printf '%s: no tests/hooks/%s, nor its shards tests/hooks/%s.<k>.sh\n  fix: SUITE=<a guard on the roster, as scripts/hooks/<name>-hooks.sh names it, e.g. SUITE=static-runs-hooks>\n' "$say" "$T" "${T%.sh}" >&2; exit 1 ;;
   '!') exit 1 ;;
   esac
   W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
   # the guard built first, outside any hook's 45 s, as the full run builds it (451 T449)
-  gfresh=$(L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" 2> "$W/guard-fresh" < /dev/null) || { printf 'guard-messages: the guard does not build - %s\n' "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
+  gfresh=$(L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" 2> "$W/guard-fresh" < /dev/null) || { printf '%s: the guard does not build - %s\n' "$say" "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
   export L7R_GUARD_FRESH=$gfresh
   sha=$(suite_key "$G" "$B" "$jobs")
   for j in $jobs; do "$0" "$W" "$GITDIR" "$B" "$j" "$sha"; done
@@ -240,8 +242,8 @@ case ${1:-} in
     id=$(basename "$rc" .rc); red=1
     printf 'HOOK TESTS FAILED: %s%s\n' "$id" "$(f=$(cat "$W/$id.kept" 2>/dev/null) && printf ' (whole log kept: %s/%s)' "$GITDIR" "$f")"; sed 's/^/  /' "$W/$id.log"
   done
-  [ -z "$red" ] || { printf 'guard-messages: %s is red, so none of its wordings is judged - fix the suite first\n' "$T"; exit 1; }
-  printf 'guard-messages: %s green (%s s)\n' "$T" "$(awk '{ s += $1 } END { printf "%.1f", s }' "$W"/*.s)"
+  [ -z "$red" ] || { printf '%s: %s is red%s - fix the suite first\n' "$say" "$T" "$(case $say in guard-messages) printf ', so none of its wordings is judged' ;; esac)"; exit 1; }
+  printf '%s: %s green (%s s)\n' "$say" "$T" "$(awk '{ s += $1 } END { printf "%.1f", s }' "$W"/*.s)"
   exit 0 ;;
 --stored)
   # that guard's renderings in the store, copied into <out> for `l7r-guard messages check|owed` to judge alone: a stale rendering of
