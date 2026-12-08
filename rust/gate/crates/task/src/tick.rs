@@ -150,11 +150,8 @@ pub fn checks_of(
                 box_open,
             },
             Ok(_) => {
-                let mut ask = Ask::with_env(root, dir, task, note, env);
-                ask.landing = tasks.to_vec();
-                ask.batch = batch.to_vec();
+                let mut ask = pass_ask((root, dir, task, note), env, (tasks, batch), section);
                 ask.shared = Some(&shared);
-                ask.section = section;
                 Checked {
                     task: task.clone(),
                     tick: String::new(),
@@ -170,6 +167,22 @@ pub fn checks_of(
         close_owed(root, dir, (&text, note), env, batch, &mut out)?;
     }
     Ok(out)
+}
+
+/// The first pass's [`Ask`] of `task` of `dir` in a landing of `tasks` beside `batch` ([`checks_of`]'s), and the land's of a task its
+/// tick finds no open box for in `dir` but the lane batch's snapshot holds open (477 T200): that one's [`refusal::refusal`] is asked with
+/// `tasks_text` set to the snapshot's tasks.md, where its line is - [`checks_of`] asks none where the tick refused.
+pub fn pass_ask<'a>(
+    (root, dir, task, note): (&'a Path, &'a Path, &'a str, &'a str),
+    env: Env<'a>,
+    (tasks, batch): (&[String], &[Ticked]),
+    section: Section,
+) -> Ask<'a> {
+    let mut ask = Ask::with_env(root, dir, task, note, env);
+    ask.landing = tasks.to_vec();
+    ask.batch = batch.to_vec();
+    ask.section = section;
+    ask
 }
 
 /// THE CLOSING CHECK, ASKED WITH THE FIRST PASS (feature 451 T307 part 2). WHY: [`tick`] asks it only at the tick that leaves no open

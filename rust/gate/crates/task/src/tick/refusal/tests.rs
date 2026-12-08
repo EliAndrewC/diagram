@@ -108,6 +108,22 @@ fn every_refusal_is_said_together_numbered() {
     assert!(refusal(&ask(&root, &d, "T03", "n"), true, false).is_err());
 }
 
+/// 477 T200: `tasks_text` is read in place of `dir`'s tasks.md - the lane batch's snapshot's, where the task's line is - so an
+/// unreadable tasks.md raises nothing, and the line it holds alone is asked.
+#[test]
+fn a_given_tasks_text_is_read_in_place_of_the_feature_s() {
+    let dir = repo("tasks-text");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    std::fs::write(d.join("tasks.md"), [0xff]).unwrap();
+    let mut a = ask(&root, &d, "T09", "n");
+    a.tasks_text =
+        Some("- [ ] T09 nine\n      research: physical\n      - [ ] research pass\n".to_owned());
+    let (why, _) = refusal(&a, false, false).unwrap();
+    let boxed = why.contains("T09 is a `research: physical` task with a research box unticked");
+    assert!(boxed, "{why}");
+}
+
 fn tooling(root: &std::path::Path, rows: &[serde_json::Value]) {
     let mut text = String::new();
     for r in rows {

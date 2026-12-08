@@ -49,6 +49,9 @@ pub struct Ask<'a> {
     pub shared: Option<&'a l7r_gate_plan::plan::Shared>,
     /// Whether the task's plan section is owed at this ask ([`Section`], 461 T44): always at a tick and a landing.
     pub section: Section,
+    /// The tasks.md text the task's line is read from in place of `dir`'s (477 T200): the lane batch's snapshot's, for a task the first
+    /// pass lets through on its box there (the land's `snapshot_box.rs`); None reads `dir`'s own.
+    pub tasks_text: Option<String>,
 }
 
 /// WHETHER A TASK'S PLAN SECTION IS OWED WHERE IT IS ASKED (461 T44). A build half's section is its closing half's to write, so at
@@ -94,6 +97,7 @@ impl<'a> Ask<'a> {
             env,
             shared: None,
             section: Section::Owed,
+            tasks_text: None,
         }
     }
 }
@@ -479,10 +483,10 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         vec![strip(&message).to_owned()]
     };
     let tasks = dir.join("tasks.md");
-    let text = if tasks.is_file() {
-        read_strict(&tasks)?
-    } else {
-        String::new()
+    let text = match &ask.tasks_text {
+        Some(text) => text.clone(),
+        None if tasks.is_file() => read_strict(&tasks)?,
+        None => String::new(),
     };
     let asked = [
         boxes_refusal(

@@ -117,3 +117,24 @@ fn a_snapshot_task_naming_a_file_the_candidate_lacks_is_refused() {
     assert_eq!(rc, Ok(2), "{:?}", fx.said());
     has(&fx.said().1, "T7: its Occasions line or plan section names `rust/gate/seven.rs` that the landing tree's HEAD does not hold");
 }
+
+/// RED FIRST (477 T200, the tier review's f395 on lane-330): a task let through on the snapshot's box still answers the tick's own
+/// refusal, asked of the snapshot's tasks.md, where its line is - here a research box left unticked. `checks_of` asked it only of a
+/// task whose tick passed in the tree, so T7 landed with the box open.
+#[test]
+fn a_snapshot_task_with_a_research_box_unticked_is_refused() {
+    let mut fx = fx("land-snapshot-box-refusal");
+    let snap = snapshot(
+        &fx,
+        "- [ ] T7 seven\n      research: physical\n      - [ ] research pass\n",
+    );
+    under_batch(&mut fx, Some(&snap));
+    let rc = fx
+        .land
+        .land(&fx.root.join("specs/449-x"), &tasks(&["T1", "T7"]), NOTE);
+    assert_eq!(rc, Ok(2), "{:?}", fx.said());
+    has(
+        &fx.said().1,
+        "T7: tick: refused - T7 is a `research: physical` task with a research box unticked",
+    );
+}
