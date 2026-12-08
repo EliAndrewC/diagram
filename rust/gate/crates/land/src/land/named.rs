@@ -14,7 +14,7 @@
 //!   "(`<path>` (new", or "a new module|file|test|suite|crate|script|guard|binary `<path>`" (`::item` dropped). A section also names the
 //!   files it read, deleted or moved and other tasks' files, so a path it names otherwise is not read: measured 2026-11-27 (a replay of
 //!   every `make land` tick commit since 2026-11-20, each task's line and sections from the commit's parent, against the parent's
-//!   tree - `docs/records/measurements/2026-11-27/landing-named-files/replay.py`): 486 task landings, 115 with a line naming 224 paths, 9 with
+//!   tree - `dev/measurements/2026-11-27/landing-named-files/replay.py`): 486 task landings, 115 with a line naming 224 paths, 9 with
 //!   a section naming 9 paths as new, and ONE refusal - T270's, its section's `audit/held.rs`; its Occasions line was in the unfinished
 //!   pick, not in HEAD, so the line alone would not have refused it. Today's 451 plan-done.md, by the same reading over every path:
 //!   53 of 862 paths no section marks new are absent from HEAD (deleted or moved since), which a whole-section rule would refuse.

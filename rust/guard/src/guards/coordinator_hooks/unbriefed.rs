@@ -1,7 +1,7 @@
 //! (f) `unbriefed` (feature 470 T13, filed as 462 T484 and 451 T484 by T353's builder, 2026-11-27): A BUILDER BRIEFED BY HAND IS HELD AT
 //! ITS FIRST EDIT OF THE COORDINATOR'S TREE. `builder_brief_hooks` judges a dispatch by its prompt: a pool tree named, a marker, or a
 //! `STOP POINT` line (451 T353). Of the 357 ad-hoc dispatches of 2026-11-20..27 that wrote source naming no pool tree
-//! (`docs/records/measurements/2026-11-27/builder-brief-clone/t353-week.tsv`), that rule refuses 23 and misses 334 - 331 before the line
+//! (`dev/measurements/2026-11-27/builder-brief-clone/t353-week.tsv`), that rule refuses 23 and misses 334 - 331 before the line
 //! existed, 3 after it - and since 2026-12-01 a brief kept in a file (`Your full brief is at <file>`) puts its STOP POINT line out of
 //! the prompt's sight. A prompt-reading rule cannot see a builder that names nothing; what it DOES is seen: its Edit, Write or
 //! `NotebookEdit` of a file of the coordinator's tree. So here, where the main session's own writes are judged (rule (d)), an ad-hoc

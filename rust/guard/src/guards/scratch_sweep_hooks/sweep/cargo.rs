@@ -17,7 +17,7 @@
 //!
 //! FOUR IN A COVERAGE DIRECTORY, BY KIND (473 T04, 462 T556): a `cover-<family>` directory builds one feature set a family (462
 //! T325), so keep 4 freed 11.5 GB of the 27 `cover-*` directories (5.7 GB net of `prune.rs`) and lost no time - the same 27 units
-//! compiled after a one-line edit as at 16 (`docs/records/measurements/2026-11-27/t278-variants/results.md`) - but only with a crate's units
+//! compiled after a one-line edit as at 16 (`dev/measurements/2026-11-27/t278-variants/results.md`) - but only with a crate's units
 //! grouped by their kind: grouped by name, a crate's library, build-script compile and build-script run shared a group, keep 3 took a
 //! live `serde_json` run fingerprint and keep 2 cost 297.9 s and 62 units. A unit's kind is its fingerprint's (`prune::kind_of`,
 //! T515's newest-of-kind), a `deps/` file's and a `build/` directory's read from the `.fingerprint/` entry of the same unit; an

@@ -120,7 +120,7 @@ impl Batch {
 
 /// Every batch's listings by (feature number, task), read once (472 T29): each key's batches in their order, each with the name it
 /// lists the task by - [`Batch::listed`] for every key at once. A scan of every batch's tasks for each run and agent was 3.74 G of
-/// `make task-time`'s 38.06 G instructions under callgrind on 2026-12-02 (`docs/records/measurements/2026-12-02/callgrind-472-t26-task-time/`).
+/// `make task-time`'s 38.06 G instructions under callgrind on 2026-12-02 (`dev/measurements/2026-12-02/callgrind-472-t26-task-time/`).
 pub type Listings<'a> = HashMap<(&'a str, &'a str), Vec<(usize, &'a str)>>;
 
 /// [`Listings`] of `batches`: a task `t` of a batch of feature number `n` is listed under `(n, t)` and, named `<m>:T<k>`, under

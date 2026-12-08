@@ -5,7 +5,7 @@
 //!
 //! - THE SOURCE is the clone's samples (`mem-samples.1.jsonl` then `mem-samples.jsonl`), or each `--log <file>`: a file of the
 //!   sampler's JSON lines, or one of the hand loop's of 2026-11-26 (`<utc> anon=.. cur=.. mem_some_us=.. load=.. [peak=..]
-//!   [oom_kill=..] [rustc=..] [builders=..]`, `docs/records/measurements/2026-11-26/builder-count/mem-samples-*.log`), a table a file.
+//!   [oom_kill=..] [rustc=..] [builders=..]`, `dev/measurements/2026-11-26/builder-count/mem-samples-*.log`), a table a file.
 //! - THE WINDOW is `--since`/`--until`, ISO UTC, compared as text with each sample's `utc`.
 //! - THE FIGURES: the median is the middle sample (the mean of the middle two), the 95th percentile the nearest rank (the
 //!   sample at `ceil(0.95 n)`), which reproduce the figures recorded for the kept logs. A stall and the OOM kills are counters
@@ -20,7 +20,7 @@
 //! - AGAINST `memory.peak`: the cgroup's own peak is of `memory.current`, page cache included, so the report sets the sampled
 //!   `cur` peak beside it - a sampled peak over the cgroup's is a broken report - and says how far `memory.peak` rose in the
 //!   window, which is what the samples can have missed between two of them.
-//! - THE BUILDER-COUNT QUESTION IN ONE COMMAND (461 T163; what 461 T35's own script printed, `docs/records/measurements/2026-11-28/
+//! - THE BUILDER-COUNT QUESTION IN ONE COMMAND (461 T163; what 461 T35's own script printed, `dev/measurements/2026-11-28/
 //!   t35-builders/t35-analyze.py`): a row is keyed by the trees held AND the code builders among them (`code`: a held tree whose
 //!   brief's kind is not `measurement`, by the pool's log, [`beside`]) - a measurement's tree compiles nothing of its own - and
 //!   beside each row the 90th percentile, the samples within 1 GiB of `memory.max`, the HOURS the row rests on (each counted pair's

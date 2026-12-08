@@ -18,7 +18,7 @@ missing), the review kinds HOLD. Each row is one claim: the part, the document's
 the claim, the first verdict, the evidence, and where it was not HOLDS, the fix and the verdict on the fresh re-read. Bare module
 paths are under `rust/gate/crates/measure/src/measure/`.
 
-The claim that `l7r-gate check measurement-doc` and `docs/records/measurement-ruled-out.jsonl` exist (section 8) was WRONG at the base
+The claim that `l7r-gate check measurement-doc` and `dev/measurement-ruled-out.jsonl` exist (section 8) was WRONG at the base
 read (be24675412): 479 T33 had not landed. The sentence now says "479 T33 builds the check", true whether T33 has landed or not:
 T33 landed during this task (4b46564630) and was ejected red from the base before the hand-in (e3ee412a61). On T33's base its check
 over the fixed document ran clean (`check-measurement-doc: clean - 47 measurement targets named (41 by rule 1, 6 by rule 2), 38
@@ -391,7 +391,7 @@ audit entry takes that name.
 | H12 | 368 | its four inputs | HOLDS | docs/process/audits/builder-count.md:6 | |
 | H13 | 369 | tool-yield, fix-yield, review-census, review-yield exist | HOLDS | Makefile:611,615,1408,1529 | |
 | H14 | 369-371 | efficiency-tooling.md section 8 | HOLDS | docs/efficiency-tooling.md:193,196 | |
-| H15 | 372 | measurements under docs/records/measurements/<date>/ | HOLDS | docs/records/measurements/ | |
+| H15 | 372 | measurements under dev/measurements/<date>/ | HOLDS | dev/measurements/ | |
 | H16 | 372-373 | decisions in process-decisions.md with falsifier | HOLDS | docs/performance-checklist.md:55-58 | |
 | H17 | 373 | figures re-runs the recorded ones | HOLDS | Makefile:1036 | |
 | H18 | 378 | the defaults are GUESSES | HOLDS | docs/process/process-decisions.md:302 | |
@@ -421,7 +421,7 @@ audit entry takes that name.
 | H42 | 398 | `names` falls back to the transcript's call | HOLDS | task_time/turns.rs:208-212 | |
 | H43 | 399 | `l7r-gate check measurement-doc` (479 T33) exists | WRONG | tasks.md:55 (T33 open); no such check at the base | now "479 T33 builds the check"; re-read HOLDS (tasks.md:55; plan D29), and holds with T33 landed or not (it landed and was ejected during this task) |
 | H44 | 399-400 | it places each target by two rules or a ruled-out list | WRONG | not built at the base | as H43; the sentence states T33's design (plan D29), and T33's built check did so (its output: 41 by rule 1, 6 by rule 2, 241 ruled out) |
-| H45 | 400 | `docs/records/measurement-ruled-out.jsonl` | WRONG | absent at the base | as H43; the spec'd name, which T33's commit created |
+| H45 | 400 | `dev/measurement-ruled-out.jsonl` | WRONG | absent at the base | as H43; the spec'd name, which T33's commit created |
 | H46 | 399 | spec FR-034 names the known limit | HOLDS | specs/479-process-idents/spec.md:338 | |
 | H47 | 401-402 | a target wrongly ruled out is caught by no check | CANNOT-TELL | rests on H43-H45 | re-read HOLDS against spec.md:345-348 |
 

@@ -3,7 +3,7 @@
 //!
 //! WHY: the GM approved the measurement document's shape on 2026-12-07 with its drift "enforced as tooling with a test, never by
 //! remembering", so a measurement target or module added without a word in the document fails here, and any other target added fails
-//! until `docs/records/measurement-ruled-out.jsonl` records why it reports no figure.
+//! until `dev/measurement-ruled-out.jsonl` records why it reports no figure.
 //!
 //! The sets (D29): a Makefile target is a name a line `^[a-z][a-z0-9-]*:` defines, but a `:=` or a `: export` line. The measurement
 //! targets are rule 1's, a target with a recipe line holding `l7r-gate.sh" measure ` or `scripts/measure/`, and rule 2's, the targets
@@ -31,7 +31,7 @@ use super::Outcome;
 pub(super) const USAGE_LOG_TOOL: &str = "check-measurement-doc";
 const MAKEFILE: &str = "Makefile";
 const DOC: &str = "docs/measurement.md";
-const RULED_OUT: &str = "docs/records/measurement-ruled-out.jsonl";
+const RULED_OUT: &str = "dev/measurement-ruled-out.jsonl";
 /// The measure crate: a tree without it is not the measured tree, and the check stands down.
 const CRATE: &str = "rust/gate/crates/measure";
 /// The measure crate's modules, each `.rs` file directly here.

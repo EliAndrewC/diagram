@@ -53,7 +53,7 @@ comment drifts from the text it describes, so the TEXT is read instead. Every re
 kept (`protocol::keep`, under `tests/hooks/hookrun.sh`, in `<git dir>/hooks-test/messages/`), and `make hooks-test` ends with
 `l7r-guard messages check` (`rust/guard/src/suite_tools/messages.rs`): each wording - the text with its paths, ids and numbers
 masked, keyed by a SHA-256 of guard, kind and wording - must be within its kind's budget (a notice 900 characters, a refusal or
-block 1,800, both a GUESS set from the longest of the 279 wordings measured after T170's cuts, its plan section) and have a verdict in `docs/records/guard-messages.tsv`:
+block 1,800, both a GUESS set from the longest of the 279 wordings measured after T170's cuts, its plan section) and have a verdict in `dev/guard-messages.tsv`:
 `PASS` from the `message-check` agent, or `BASELINE` (stood before T170, unreviewed; or a wording sessions already read that a
 suite renders newly, whose review would not repay itself - T177's break-even, 31,680 characters a key - recorded with its measured
 figure, `make guard-messages KEY=<key> VERDICT=BASELINE BY="<its characters a session>"`, 451 T174). A new or changed wording fails it,

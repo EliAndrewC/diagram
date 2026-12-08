@@ -1,8 +1,8 @@
 //! A COPIED MEASUREMENT SCRIPT IS FLAGGED AT HAND-IN (461 T211; the GM 2026-11-29: "measurement / review tasks should default to
 //! producing reusable metrics-gathering scripts, even if those scripts are rarely used"): a hand-in whose commit ADDS a `.py` or
-//! `.sh` under `docs/records/measurements/` that repeats an earlier record's script, or is named for a measure subcommand, is told to promote
+//! `.sh` under `dev/measurements/` that repeats an earlier record's script, or is named for a measure subcommand, is told to promote
 //! the analysis to `rust/gate/crates/measure/` - a NOTICE beside the hand-in's line, never a refusal: the measurement still lands.
-//! WHY: 249 scripts were saved under `docs/records/measurements/` in November 2026 and none was reused as a tool (461 T210's count).
+//! WHY: 249 scripts were saved under `dev/measurements/` in November 2026 and none was reused as a tool (461 T210's count).
 //!
 //! CHEAP on purpose (the task's line: names and a content hash, no diff of every script): three git calls and one file read - the
 //! scripts the commit adds (`git diff --name-only --diff-filter=A`), their blob ids at the commit and every earlier script's at the base
@@ -155,8 +155,8 @@ mod tests {
 
     #[test]
     fn a_stem_drops_the_directory_the_task_prefix_and_the_extension() {
-        assert_eq!(stem("docs/records/measurements/x/t162-census.py"), "census");
-        assert_eq!(stem("docs/records/measurements/x/t57b-census.sh"), "census");
+        assert_eq!(stem("dev/measurements/x/t162-census.py"), "census");
+        assert_eq!(stem("dev/measurements/x/t57b-census.sh"), "census");
         assert_eq!(stem("time.py"), "time");
         assert_eq!(stem("d/tasks.py"), "tasks");
         assert_eq!(stem("d/t-x.py"), "t-x");

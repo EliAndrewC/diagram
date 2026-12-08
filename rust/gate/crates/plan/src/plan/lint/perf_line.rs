@@ -12,7 +12,7 @@ const PROMPT: &str = "**Performance work?**";
 /// The sentence the refusal prints to write in the line's place.
 pub(super) const WRITE: &str = "**Performance work?** yes - a `[perf]` task under 451 FR-013's measurement clause: it measures where time goes and speeds nothing itself.";
 
-/// Each line of `section` that opens with the prompt (after its indent and a list dash), answers no and holds the word `measurement` (or its plural; a path such as `docs/records/measurements/` is no word): its offset and its text. The
+/// Each line of `section` that opens with the prompt (after its indent and a list dash), answers no and holds the word `measurement` (or its plural; a path such as `dev/measurements/` is no word): its offset and its text. The
 /// answer's first word decides it (`no`, whatever its case, and no longer word such as `none` or `not`), so the template's own
 /// unfilled prompt (`<no - or yes ...`) is no answer and a `yes` that names a measurement passes.
 pub(super) fn measured_no(section: &str) -> Vec<(usize, String)> {
@@ -27,7 +27,7 @@ pub(super) fn measured_no(section: &str) -> Vec<(usize, String)> {
         let no = answer
             .and_then(|a| a.strip_prefix("no"))
             .is_some_and(|rest| !rest.starts_with(char::is_alphanumeric));
-        // the word, never a path that holds it (`docs/records/measurements/...`)
+        // the word, never a path that holds it (`dev/measurements/...`)
         let word = |c: char| c.is_alphanumeric() || "/-_".contains(c);
         let named = lower
             .split(|c| !word(c))

@@ -1,5 +1,5 @@
 //! `make budget-set`, `budget-change`, `budget-accept`, `budget-program` - the one writer of `dev/work-budget.json`, the hamlet
-//! roll's work budgets (feature 443 T03, plan D6), and of its log `docs/records/work-budget-changes.jsonl`; ported whole from
+//! roll's work budgets (feature 443 T03, plan D6), and of its log `dev/work-budget-changes.jsonl`; ported whole from
 //! `scripts/budget_change.py` by feature 449 T134 (the round arbiter's `ask:449-phase3-remainder`), its refusals, its words and its
 //! files unchanged. `measure work-budget --write` writes `dev/work-budget.md` and the run files, none of these.
 //!
@@ -36,7 +36,7 @@ mod rules;
 mod sheets;
 
 const TABLE: &str = "dev/work-budget.json";
-const LOG: &str = "docs/records/work-budget-changes.jsonl";
+const LOG: &str = "dev/work-budget-changes.jsonl";
 const SOUND: &str = "SOUND";
 /// Feature 444 D2: a budget is per thing x the derivation's own items at each size.
 const ITEM_SIZES: [i64; 3] = [20, 40, 80];

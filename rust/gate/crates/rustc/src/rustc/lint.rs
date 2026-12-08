@@ -4,7 +4,7 @@
 //! A PASS TOLD TO COMPILE ITS CRATE ALONE TAKES THE SMALL LANE (feature 451 T355), as a test build does (`kept/alone.rs`, feature
 //! 451 T347). Until then every pass took one of the two wide build slots whatever it compiled: with both held, the lint of
 //! `rust/gate/crates/reviews` after a body edit waited 55.5 and 49.9 s for 2.6 s of work. Measured 2026-11-27
-//! (`docs/records/measurements/2026-11-27/lint-memory/results.md`): a pass that compiles one crate alone is 0.08-0.37 GiB anonymous after a
+//! (`dev/measurements/2026-11-27/lint-memory/results.md`): a pass that compiles one crate alone is 0.08-0.37 GiB anonymous after a
 //! body edit and 0.66 GiB at the most (every source of the largest crate), one to three `clippy-driver` at once and no link - under
 //! the test build's 0.19-0.64 and 1.42 GiB that the lane was sized for, and in the lane in a test build's place, never beside one.
 //!
@@ -23,13 +23,13 @@
 //! lint in a target directory, outside a repository - took a wide slot, and lint held 125.7 of the 789.0 wide-held minutes in
 //! 2026-11-30 04:43Z-11:43Z (461 T259, 979c462f30; 628 holds, median 6.6 s, 90th 30.5, max 119.6) while a pass told wide after a `core` edit ran 1.2
 //! threads mean, 1 median, 3 at most, 2 `clippy-driver` at once and 0.30 GiB anonymous at most (461 T249,
-//! `docs/records/measurements/2026-11-30/build-slots/`, `holders.txt`, `runs.txt`): a slot whose builds burst to 22 cores held for one. So
+//! `dev/measurements/2026-11-30/build-slots/`, `holders.txt`, `runs.txt`): a slot whose builds burst to 22 cores held for one. So
 //! every pass takes the lane (`Told::lane_with`), and the telling now decides only whether its key is kept (and writes its
 //! `slot-tell` line, which still counts the passes told alone). Where the lane is held it takes a wide slot free at that instant,
 //! never a place in the wide queue (451 T425's overflow). A pass told wide compiles its changed dependencies too, under that
 //! lane's 1.42 GiB class by the one figure measured (0.30); a COLD pass (a target directory with no check units, which a pool
 //! tree's pre-warm fills first) was 0.38-0.58 GiB anonymous at the most, also under it (461 T261, 979c462f30,
-//! `docs/records/measurements/2026-11-30/lint-cold/results.md`) - what would move it out of the lane is a pass measured over 1.42 GiB.
+//! `dev/measurements/2026-11-30/lint-cold/results.md`) - what would move it out of the lane is a pass measured over 1.42 GiB.
 //!
 //! Outside a repository no content id is read, so a key would hold no file and stand whatever moved: nothing is told there.
 //! A fresh run's lint (`FRESH=1`) is told like any other: cargo's fingerprints know nothing of it.
@@ -43,7 +43,7 @@
 //! A RED LINT NAMES ITS LINTS (feature 462 T580): the crate's `lint` line carries `lints`, each clippy lint the red pass named with
 //! its count ([`named`]), so a red is told mechanical (`similar_names`) from structural (`too_many_lines`, `type_complexity`) by its
 //! line and not by how long its fix took - on 2026-11-28 the builders' 96 red lint lines of 407 kept an exit code alone
-//! (`docs/records/measurements/2026-11-28/t579-lint-placement/results.md`).
+//! (`dev/measurements/2026-11-28/t579-lint-placement/results.md`).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -102,7 +102,7 @@ pub(super) fn named(stderr: &str) -> BTreeMap<String, usize> {
 /// test-only feature on in both passes above, and its lines under that feature's `not(..)` - what the tools compile - would be
 /// linted by nothing. `--lib` reads no dev-dependency. Measured 2026-11-26 over the six such crates after a touch of `core` and
 /// `l7r_shared`: 7 check compiles and 12.8 s beside the two passes' 14 and 23.9 s
-/// (`docs/records/measurements/2026-11-26/feature-unify/lint-pass.sh`).
+/// (`dev/measurements/2026-11-26/feature-unify/lint-pass.sh`).
 pub(super) fn passes(manifest: &Path) -> Vec<&'static [&'static str]> {
     let mut passes: Vec<&[&str]> = vec![
         &["clippy", "--quiet", "--all-targets"],

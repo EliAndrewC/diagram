@@ -1,7 +1,7 @@
 //! THE TREE'S TARGET LOCK BEFORE THE SLOT (feature 461 T253). Cargo holds its build directory (`<target>/<profile>/.cargo-lock`,
 //! an exclusive `flock`) for the length of a call, so a second cargo of the same tree waits on it - and a call of the checks took
 //! its build slot first and then started cargo, so it held a wide slot with no thread running while the tree's background pre-warm
-//! (`prewarm.rs`) finished the crate in flight: in 461 T249's run A 24 s of 63 (`docs/records/measurements/2026-11-30/build-slots/
+//! (`prewarm.rs`) finished the crate in flight: in 461 T249's run A 24 s of 63 (`dev/measurements/2026-11-30/build-slots/
 //! results.md`, section 2). Counted from the Phase lines of the clone's event logs and `/diagram`'s, 2026-11-26 22:00Z to
 //! 2026-12-01 02:43Z: 125 compiling steps (121 `build`, 2 `test`, 1 `lint`, 1 `cover-build`) started inside a `prewarm` line of
 //! their own tree, 1,794 s of overlap, of which up to 705 s fell in a `slot-wait` (no slot held) - so about 1,090 s of a held slot

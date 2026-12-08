@@ -245,7 +245,7 @@ fn listed_others(root: &Path) -> Vec<String> {
 /// `--delta ROOT` (feature 462 T586, `make builder-checks`): THE SAME BAR, ASKED BEFORE THE HAND-IN. The push's table asks the bar of
 /// the whole tree, and a builder first met it at `make builder-done` - 461 T110's test file at 1,037 lines and T153's `run.rs` at
 /// 1,018 each refused a first hand-in, about 1.8 minutes of split, format, check and re-run
-/// (`docs/records/measurements/2026-11-28/small-task-floor/results.md`, cut 5). The first tier asks it of the files the tree's delta names -
+/// (`dev/measurements/2026-11-28/small-task-floor/results.md`, cut 5). The first tier asks it of the files the tree's delta names -
 /// the one scan, the one refusal ([`over_said`]) - so another task's file is never this tree's red; the directory ceiling stays the
 /// push's.
 fn delta(root: &Path, shown: &dyn Fn(&str) -> String) -> Outcome {

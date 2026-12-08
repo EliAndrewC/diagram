@@ -31,7 +31,7 @@
 //! the first free tree in the registry's order (`builder_tree::take`), so at the knob's count no handout reaches a tree past them. A free
 //! tree past them is an ordinary idle tree here: all its profiles, coverage included, go past the budget or at the low-disk trigger.
 //! Kept by position, not by "the count less the held": that would chill a tree early in the order while a later one is held, and the
-//! next handout would take it cold. Measured 2026-11-27 (T520, `docs/records/measurements/2026-11-27/t520-cache-working-set/`): b1, the fourth,
+//! next handout would take it cold. Measured 2026-11-27 (T520, `dev/measurements/2026-11-27/t520-cache-working-set/`): b1, the fourth,
 //! held 15 GiB besides its coverage, idle since 10:04Z while three builders ran (0 min lost at 3); taken, a fourth builder's first
 //! `builder-checks` runs cold, 165.9 s for the guard and 197.8 s for measure against 5.9 s and 3.1 s warm - the cost of raising the
 //! knob. Declined (T520's option (a)): the kept trees' coverage profiles (23.2 GB), which coverage-repair builders build in, 1.5 to

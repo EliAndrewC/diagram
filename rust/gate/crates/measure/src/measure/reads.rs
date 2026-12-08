@@ -1,10 +1,10 @@
 //! `l7r-gate measure reads` - the bytes builders' tool calls return from named files, by day and window (472 T24); with `--rank`,
 //! every transcript's reads of every `.md` file ranked (477 T113, `reads/rank.rs`).
 //!
-//! WHY: the analysis was copied three times as a scratch script (451 T499's `docs/records/measurements/2026-11-27/plan-reads/plan-reads.py`,
+//! WHY: the analysis was copied three times as a scratch script (451 T499's `dev/measurements/2026-11-27/plan-reads/plan-reads.py`,
 //! 451 T536's `t536-builder-reads.py`, 472 T05's adaptation); a repeat analysis is a `measure` subcommand, never another copy.
 //!
-//! THE METHOD is 472 T05's (`docs/records/measurements/2026-12-01/472-t05-plan-reads/results.md`). A builder is a subagent transcript under a
+//! THE METHOD is 472 T05's (`dev/measurements/2026-12-01/472-t05-plan-reads/results.md`). A builder is a subagent transcript under a
 //! `-diagram*` project of `--projects` whose first prompt has a `BUILDER-BRIEF <feature> T<n>` line, its window the UTC day of its
 //! first timestamp (`--day`, a comma list) and, with `--before`, only those starting before that ISO time. A call counts when a Read's
 //! path, a Grep tool's path or glob, or a Bash's command matches a `--name` pattern, or a Bash's command matches `--also` (a command

@@ -35,7 +35,7 @@
 //!   Write or `NotebookEdit` of ANY file of the clone but those the coordinator keeps (`l7r_shared::coordinator`) - a
 //!   feature's `tasks.md` and `request.md`, the reviewer notes (`docs/process/reviewer-notes.md`, 479 T01), their coverage ledger
 //!   (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
-//!   `docs/records/review-ledger.md` - or its git directory is refused,
+//!   `dev/review-ledger.md` - or its git directory is refused,
 //!   naming `make builder-brief` and the tasks that automate the session's hand fixes (that day it wrote
 //!   `docs/process/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 docs/process/audits
 //!   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the kept files). Since 461 T260 the shell's writes take the
@@ -151,7 +151,7 @@ pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
 /// The rule that holds a file the shell command `cmd` writes (461 T260: T255's list for the shell as for an edit): a spec's or code's
 /// rule, a held directory's, else any file of the clone the coordinator does not keep - but a file the command only DISCARDS (the
 /// committed text put back, `shared::tree::written::discards`) under that last rule, which brings no text the session wrote: the
-/// replay of the main session's 9,090 Bash calls of 2026-11-12 to 12-01 found its git discards of `docs/records/guard-messages.tsv` and
+/// replay of the main session's 9,090 Bash calls of 2026-11-12 to 12-01 found its git discards of `dev/guard-messages.tsv` and
 /// `arbiter.jsonl` such housekeeping after a make target's stray rewrite. A discard of a spec or code file stays refused, as T148
 /// made it.
 fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Rule, String)> {
@@ -444,7 +444,7 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
         Rule::Other => format!(
             "BLOCKED: {rel} - the coordinating session writes only a feature's tasks.md and request.md, the reviewer notes \
              (docs/process/reviewer-notes.md), their coverage ledger (docs/process/coverage.jsonl), its rulings \
-             (docs/process/coverage-rulings.jsonl) and docs/records/review-ledger.md; a source, doc or docs/process/audits entry goes to a builder.\n\
+             (docs/process/coverage-rulings.jsonl) and dev/review-ledger.md; a source, doc or docs/process/audits entry goes to a builder.\n\
              Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> TITLE=\"<title>\")\n\
              {HAND_FIXES}\n\
              {escape}\n"

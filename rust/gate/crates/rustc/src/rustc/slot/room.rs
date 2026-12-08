@@ -1,7 +1,7 @@
 //! THE ROOM SLOT (feature 472 T11, moved from 462 T625 and 461 T251; a TRIAL): a wide build slot past `L7R_BUILD_SLOTS`, taken only
 //! while the containers' shared memory cap has room for one more wide build. 461 T249 measured that CPU, not memory, binds the two
 //! wide slots (a warm wide build asks 7.3-7.4 cores mean, rustc 9.6 of 11.2 live cores, anon peak 7.11 of 10 GiB;
-//! `docs/records/measurements/2026-11-30/build-slots/results.md`), with 289.4 slot-wait and 284.4 compile minutes from 2026-11-30 04:43Z to
+//! `dev/measurements/2026-11-30/build-slots/results.md`), with 289.4 slot-wait and 284.4 compile minutes from 2026-11-30 04:43Z to
 //! 11:43Z. But the 10.0 GiB cap is shared by every Claude container - character-sheet held 8.3 GB at 2026-11-30 12:45Z - so a fixed
 //! third slot could put the machine past memguard's kill: no fixed count, a slot that opens with the room.
 //!

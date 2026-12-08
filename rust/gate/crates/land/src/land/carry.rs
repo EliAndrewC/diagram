@@ -42,7 +42,7 @@
 //! - a `.jsonl`, by record ([`records`], 451 T399): each side's appended records kept, what either pruned dropped.
 //!
 //! - a file `.gitattributes` gives git's `union` merge ([`ledger`], 461 T149): the pick runs with that driver failing too, so the
-//!   file stops where both sides changed it - `docs/records/review-ledger.md` merged by its rows, a row the clone gained since the base
+//!   file stops where both sides changed it - `dev/review-ledger.md` merged by its rows, a row the clone gained since the base
 //!   never added again; any other, and the ledger where that rule does not apply, git's own union of its three stages.
 //! - a page session's `specs/*/briefs/*-checks.md` both sides added, one side's text opening with the other's whole: the longer, the
 //!   stub its session appended to; and a merge of two merge bases, its file asked of each real base, not git's virtual one
@@ -657,7 +657,7 @@ fn change_held(root: &Path, sha: &str, path: &str, form: Form) -> Result<bool, S
 /// `held` at least as often as in the commit, every line it made less frequent at most as often, and at least one line's count
 /// changed (a commit that only reorders lines is held by no count). WHY COUNTS, NOT THE PATCH REVERSED: a review ledger whose added
 /// rows the base holds with another row after them (`merge=union`, the pick merging to HEAD's own text) is held, though the
-/// patch's context no longer matches - measured 2026-11-28, `git apply -R --check` of 1136054db4's `docs/records/review-ledger.md` hunk
+/// patch's context no longer matches - measured 2026-11-28, `git apply -R --check` of 1136054db4's `dev/review-ledger.md` hunk
 /// failed against af774303de and origin/main both, the stop of the lane's batch 462-1. WHY COUNTS, NOT MEMBERSHIP: a commit adding a
 /// common line (`}`, a blank) is held only where HEAD has as many of it as the commit's file. Label: the easier route.
 fn holds_change(parent: &str, commit: &str, held: &str) -> bool {

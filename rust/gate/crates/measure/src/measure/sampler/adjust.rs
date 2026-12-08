@@ -13,7 +13,7 @@
 //!   stepping nothing down and holding no up, so a host step owed is given back at once ([`decide_rule`]): 470 T118 measured
 //!   that the line predicts no slower builder (check spans 0.98 of their group's median over it, task minutes Spearman 0.02
 //!   over 170 tasks) and that a step-down does not lower it - the io is this container's own lane gate and tier
-//!   (`docs/records/measurements/2026-12-04/470-t118-host-io-line/`).
+//!   (`dev/measurements/2026-12-04/470-t118-host-io-line/`).
 //! - DOWN ONE, too, while the pool trees' build-slot waits a tree-hour have stayed over [`SLOT_LINE`] for [`SLOT_DOWN_S`] (461
 //!   T244): under the three tiers the host runs at its build-slot ceiling - 672 min of slot waits in the 14.8 h after the switch
 //!   against 16.5 min in the night's 10 h (461 T242) - so a builder past it adds waiting, not throughput. The reading is the
@@ -103,7 +103,7 @@ pub const SLOT_DOWN_S: u64 = 600;
 pub const SLOT_UP_S: u64 = 600;
 
 /// A compile's peak anonymous memory, GiB, the room the shared cap must leave for one more builder. MEASURED (461 T249,
-/// `docs/records/measurements/2026-11-30/build-slots/results.md`): a wide build's peak was 2.54 GiB at the most (the tool build, T207's
+/// `dev/measurements/2026-11-30/build-slots/results.md`): a wide build's peak was 2.54 GiB at the most (the tool build, T207's
 /// census); a crate's build 0.69 and its cover-build 0.94 - the largest taken, as a builder's next compile may be the wide one.
 pub const COMPILE_PEAK_GIB: f64 = 2.54;
 /// The room, GiB, kept past [`COMPILE_PEAK_GIB`] before the cap is called short. GUESS (461 T257): about the gap between

@@ -53,7 +53,7 @@ pub fn repo(r: &Path) {
     );
     put(
         r,
-        "docs/records/review-ledger.md",
+        "dev/review-ledger.md",
         "x\n| date | check | subject | verdict | a | b | c | acted |\n|---|\n| 2026-01-05 | rev | s | BLOCK | a | MISSED-BY-REVIEWER | c | declined |\n| 2026-01-01 | rev | s | 0 findings | a | b | c | fixed |\n| 2025-01-01 | rev | s | BLOCK | a | b | c | x |\n| 2026-01-02 | other | s | 1 FIX | a | b | c | x |\n| 2026-01-01 | other | s | x | a | b | c | x |\n| nodate | rev | s | BLOCK | a | b | c | x |\n",
     );
     put(r, "specs/001-x/arbiter.jsonl", "{\"ruling\": \"change-route\", \"utc\": \"2026-01-03T00:00:00Z\"}\n{\"ruling\": \"continue\", \"utc\": \"2026-01-03T00:00:00Z\", \"tooling_fix\": \"x\"}\n{\"utc\": \"2026-01-03T00:00:00Z\"}\n");
@@ -196,7 +196,7 @@ fn every_tool_is_counted_and_reported() {
     put(&r, "scripts/tool-registry.json", r#"{"tools":{"bad":[]}}"#);
     assert!(collect(&r, &r.join("guard-log")).is_err());
     put(&r, "Makefile", "");
-    std::fs::write(r.join("docs/records/review-ledger.md"), b"\xff").unwrap();
+    std::fs::write(r.join("dev/review-ledger.md"), b"\xff").unwrap();
     put(&r, "scripts/tool-registry.json", "{}");
     assert!(collect(&r, &r.join("guard-log")).is_err());
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# TOOL_RECORD: a measurement, not a check; each run is seen in the directory it writes under docs/records/measurements/ (its run.txt)
+# TOOL_RECORD: a measurement, not a check; each run is seen in the directory it writes under dev/measurements/ (its run.txt)
 # callgrind.sh - `make callgrind CMD="<l7r-gate arguments>" REF=<commit> [SLUG=] [TOP=40] [JOBS=]` (feature 472 T21): runs a gate
 # tool, `l7r-gate` as built at REF, under `valgrind --tool=callgrind`, against THIS tree's data, and writes under
-# `docs/records/measurements/<UTC date>/callgrind-<slug>/<short REF>/`: `run.txt` (the ref, the command, the total instructions, the exit),
+# `dev/measurements/<UTC date>/callgrind-<slug>/<short REF>/`: `run.txt` (the ref, the command, the total instructions, the exit),
 # `self.txt` and `inclusive.txt` (callgrind_annotate's top TOP functions by their own and their inclusive instructions) and
 # `callgrind.out.gz` (the profile) and `stdout.txt.gz` (the command's output), both gzipped: as text each is past the 1,000-line
 # bar (a task-time report 1,272 lines, 2026-12-01); run.txt carries the output's sha256, so a before and an after compare at once.
@@ -34,7 +34,7 @@ short=$(git -C "$root" rev-parse --short=10 "$sha")
 slug=${SLUG:-$(printf '%s' "$CMD" | tr -cs 'A-Za-z0-9' '-' | cut -c1-40 | sed 's/^-*//; s/-*$//')}
 top=${TOP:-40}
 case $top in ''|*[!0-9]*) die "TOP=$top is no number" ;; esac
-out="$root/docs/records/measurements/$(date -u +%F)/callgrind-$slug/$short"
+out="$root/dev/measurements/$(date -u +%F)/callgrind-$slug/$short"
 real=$(getent passwd "$UID" | cut -d: -f6)
 src=${L7R_CALLGRIND_SRC:-$real/.cache/l7r-callgrind/src}
 target=${L7R_CALLGRIND_TARGET:-$real/.cache/l7r-cargo-target/callgrind}

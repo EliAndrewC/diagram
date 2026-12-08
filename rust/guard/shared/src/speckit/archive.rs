@@ -5,7 +5,7 @@
 //! WHY (the GM 2026-11-27, 462's request.md: future sessions "naively just opening these very large files and then blowing through
 //! their own context windows"): 451's plan-done.md stood at 3.6 MB and tasks-done.md at 0.6 MB; a Read, a grep or a tool reading one
 //! task's section read the whole file (`make plan-delta` plan-done.md eleven times a call, `make decide` and `make task-add`
-//! tasks-done.md five times; T536's record, `docs/records/measurements/2026-11-27/t536-record-readers/results.md`).
+//! tasks-done.md five times; T536's record, `dev/measurements/2026-11-27/t536-record-readers/results.md`).
 //!
 //! THE CUT (decided here, 451 T537): runs of whole tasks in the record's own order ([`cut`] says why not the ids'), packed under a
 //! byte bound. A byte bound,

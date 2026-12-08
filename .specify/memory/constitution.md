@@ -2406,7 +2406,7 @@ once at acceptance and at unlock (the pool re-roll, where the agent earns its
 time). Whenever a review runs it runs in the background after the map is
 handed back - or beside a LONG gate, never `make quick` - is never waited on,
 and lands its findings as follow-ups. Every pass is a row in
-`docs/records/review-ledger.md`, and a miss becomes a rule in the agent, proven to
+`dev/review-ledger.md`, and a miss becomes a rule in the agent, proven to
 fire on the unfixed artifact. Doctrine: `docs/reviews.md`.
 
 **Quick runs the unit form; the gate runs the integration form (GM 2026-08-26,

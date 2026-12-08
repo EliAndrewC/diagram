@@ -285,7 +285,7 @@ pub fn resume(common: &Path) -> Result<Option<Pause>, String> {
 /// "utc"}`, that each task `make task-add` files is held as it is filed ([`hold_filed`]) while handouts RUN - the pause's filing rule
 /// without the pause; `FILINGS=off` lifts it, the tasks held kept. WHY: in the run of 2026-12-03 13:12Z-15:40Z 4 of the coordinator's
 /// 11 pool-idle Stop blocks were tasks filed mid-run (470 T86-T89), each answered by `make pool-hold` alone, 1.6 forced turns an hour
-/// (`docs/records/measurements/2026-12-04/468-t134-pool-idle-after-t130/results.md`); the pause holds filings only while it also stops handouts.
+/// (`dev/measurements/2026-12-04/468-t134-pool-idle-after-t130/results.md`); the pause holds filings only while it also stops handouts.
 /// A damaged file is no hold on filing (as it holds no task: [`read`]).
 const ON_FILE: &str = "hold_filings";
 

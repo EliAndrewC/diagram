@@ -397,7 +397,7 @@ tools_refresh() {
   # moved a tool source, so with two kept a tree fell to its own build at its second; each is 56 MB
   # A BUILD A LIVE TREE NAMES IS KEPT besides them (461 T217): the refresh built 13 develop tips in 72 minutes on 2026-11-29/30 (one
   # per ~5.4 min), so the eight lasted about 43 and a tree's stamp outlived its build (the land tree's named 1d58993e0c, evicted by
-  # 00:53Z; its next call a full own build; docs/records/measurements/2026-11-30/461-t214-tools-share/). Chosen over a bigger knob, which
+  # 00:53Z; its next call a full own build; dev/measurements/2026-11-30/461-t214-tools-share/). Chosen over a bigger knob, which
   # only moves the horizon: a build any worktree of the clone stands at (HEAD) or whose `.tools-same.*` stamp (under
   # `L7R_TOOLS_TARGETS`, a test seam, else <home>/.cache/l7r-cargo-target, /<the tree's name>/tool/) names is not counted or
   # removed; a removed tree pins nothing. Bounded by the trees: at most three builds a tree, in practice one or two in all.

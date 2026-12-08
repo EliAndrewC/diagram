@@ -42,21 +42,12 @@ fn world(tag: &str) -> (crate::shared::tempdir::TempDir, String, PathBuf) {
     let repo = d.join("repo");
     let gates = d.join("tree/scripts/gates");
     let subagents = d.join("projects/p/s/subagents");
-    for dir in [
-        &repo.join("dev"),
-        &repo.join("docs/records"),
-        &gates,
-        &subagents,
-    ] {
+    for dir in [&repo.join("dev"), &gates, &subagents] {
         std::fs::create_dir_all(dir).unwrap();
     }
     let at = repo.canonicalize().unwrap().to_string_lossy().into_owned();
     git(&at, &["init", "-q", "-b", "main"]);
-    std::fs::write(
-        repo.join("docs/records/review-ledger.md"),
-        format!("{HEAD}{GOOD}\n"),
-    )
-    .unwrap();
+    std::fs::write(repo.join("dev/review-ledger.md"), format!("{HEAD}{GOOD}\n")).unwrap();
     std::fs::write(repo.join("other.md"), "x\n").unwrap();
     git(&at, &["add", "."]);
     git(&at, &["commit", "-q", "-m", "one"]);
@@ -94,7 +85,7 @@ fn run(cmd: &str, at: &str, tree: &Path) -> Vec<Answer> {
 
 fn short(at: &str) {
     std::fs::write(
-        format!("{at}/docs/records/review-ledger.md"),
+        format!("{at}/dev/review-ledger.md"),
         format!("{HEAD}{SHORT}\n"),
     )
     .unwrap();
@@ -121,7 +112,7 @@ fn the_commit_is_found_among_a_commands_words() {
 fn a_staged_short_row_is_refused_and_named() {
     let (_dir, at, tree) = world("short");
     short(&at);
-    git(&at, &["add", "docs/records/review-ledger.md"]);
+    git(&at, &["add", "dev/review-ledger.md"]);
     let got = run("git commit -m rows", &at, &tree);
     assert!(refused(&got, "line 5: the cost cells") && refused(&got, "make review-cost"));
     assert!(refused(
@@ -145,14 +136,14 @@ fn what_the_commit_takes_counts_as_staged() {
     ));
     assert!(refused(
         &run(
-            "git add docs/records/review-ledger.md && git commit -m rows",
+            "git add dev/review-ledger.md && git commit -m rows",
             &at,
             &tree
         ),
         "row short"
     ));
     assert!(refused(
-        &run("git add docs/ && git commit -m rows", &at, &tree),
+        &run("git add dev/ && git commit -m rows", &at, &tree),
         "row short"
     ));
     assert!(run("git add other.md && git commit -m other", &at, &tree).is_empty());
@@ -162,11 +153,11 @@ fn what_the_commit_takes_counts_as_staged() {
 fn a_row_the_command_appends_is_judged_with_the_ledger() {
     let (_dir, at, tree) = world("append");
     let append = format!(
-        "make append FILE=docs/records/review-ledger.md LINE=\"{SHORT}\" && git add dev && git commit -m row"
+        "make append FILE=dev/review-ledger.md LINE=\"{SHORT}\" && git add dev && git commit -m row"
     );
     assert!(refused(&run(&append, &at, &tree), "row short"));
     assert!(run(
-        &format!("make append FILE=docs/records/review-ledger.md LINE=\"{GOOD}\" && git add dev && git commit -m row"),
+        &format!("make append FILE=dev/review-ledger.md LINE=\"{GOOD}\" && git add dev && git commit -m row"),
         &at,
         &tree
     )
@@ -178,18 +169,18 @@ fn a_row_the_command_appends_is_judged_with_the_ledger() {
     )
     .is_empty());
     assert!(run(
-        "make append FILE=docs/records/review-ledger.md && git commit -m x",
+        "make append FILE=dev/review-ledger.md && git commit -m x",
         &at,
         &tree
     )
     .is_empty());
-    let priced = format!("make append FILE=docs/records/review-ledger.md LINE=\"{OPEN}\" AGENT=a1 && git add dev && git commit -m row");
+    let priced = format!("make append FILE=dev/review-ledger.md LINE=\"{OPEN}\" AGENT=a1 && git add dev && git commit -m row");
     assert!(run(&priced, &at, &tree).is_empty());
-    let unpriced = format!("make append FILE=docs/records/review-ledger.md LINE=\"{OPEN}\" AGENT=bad && git add dev && git commit -m row");
+    let unpriced = format!("make append FILE=dev/review-ledger.md LINE=\"{OPEN}\" AGENT=bad && git add dev && git commit -m row");
     assert!(refused(&run(&unpriced, &at, &tree), "row short"));
-    let unclosed = format!("make append FILE=docs/records/review-ledger.md LINE=\"{}\" AGENT=a1 && git add dev && git commit -m row", OPEN.trim_end_matches(" |"));
+    let unclosed = format!("make append FILE=dev/review-ledger.md LINE=\"{}\" AGENT=a1 && git add dev && git commit -m row", OPEN.trim_end_matches(" |"));
     assert!(run(&unclosed, &at, &tree).is_empty());
-    let none = format!("make append FILE=docs/records/review-ledger.md LINE=\"{OPEN}\" AGENT=nobody && git add dev && git commit -m row");
+    let none = format!("make append FILE=dev/review-ledger.md LINE=\"{OPEN}\" AGENT=nobody && git add dev && git commit -m row");
     assert!(refused(&run(&none, &at, &tree), "row short"));
 }
 
@@ -225,18 +216,14 @@ fn the_repositorys_own_tools_come_first_and_nothing_else_is_read() {
     std::fs::write(format!("{at}/scripts/gates/l7r-gate.sh"), "echo own-owed\n").unwrap();
     let got = run("git commit -m x", &at, &tree);
     assert!(matches!(&got[..], [Answer::Notice(t)] if t.contains("own-owed")));
-    std::fs::write(
-        format!("{at}/docs/records/review-ledger.md"),
-        [0xff_u8, 0xfe],
-    )
-    .unwrap();
-    git(&at, &["add", "docs"]);
+    std::fs::write(format!("{at}/dev/review-ledger.md"), [0xff_u8, 0xfe]).unwrap();
+    git(&at, &["add", "dev"]);
     let got = run("git commit -m rows", &at, &tree);
     assert!(refused(&got, "row short of a cell"));
     assert!(run("git status", &at, &tree).is_empty());
     assert!(run("echo 'then git commit -m x'", &at, &tree).is_empty());
     assert!(run("git commit -m x", "/", &tree).is_empty());
-    std::fs::remove_file(format!("{at}/docs/records/review-ledger.md")).unwrap();
+    std::fs::remove_file(format!("{at}/dev/review-ledger.md")).unwrap();
     assert!(run("git commit -m x", &at, &tree).is_empty());
 }
 
@@ -244,7 +231,7 @@ fn the_repositorys_own_tools_come_first_and_nothing_else_is_read() {
 fn the_escape_needs_a_reason_and_the_entry_runs() {
     let (_dir, at, tree) = world("esc");
     short(&at);
-    git(&at, &["add", "docs"]);
+    git(&at, &["add", "dev"]);
     assert!(run(
         "LEDGER_LINT_OK=\"the row predates it\" git commit -m rows",
         &at,
@@ -283,7 +270,7 @@ fn what_a_commit_stages_is_read_without_rewriting_the_index() {
     let (_d, at, tree) = world("stale");
     crate::shared::tool::stale(&Path::new(&at).join("other.md"));
     std::fs::write(
-        format!("{at}/docs/records/review-ledger.md"),
+        format!("{at}/dev/review-ledger.md"),
         format!("{HEAD}{GOOD}\n{GOOD}\n"),
     )
     .unwrap();

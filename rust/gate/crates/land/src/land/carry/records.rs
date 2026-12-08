@@ -1,5 +1,5 @@
 //! A line-per-record file (`.jsonl`) both sides appended to or pruned (451 T399, built with T300's part 2): the skip log
-//! `docs/records/claims-triage-skips.jsonl` (a480ff8848 against 240c7d89f9's parent, T298's carry) and the baseline
+//! `dev/claims-triage-skips.jsonl` (a480ff8848 against 240c7d89f9's parent, T298's carry) and the baseline
 //! `dev/gm-attribution-baseline.jsonl` (1bd5b1721d against e3922827ac's parent, T250's batch 8), 2 of the 30 conflicted carries of
 //! 2026-11-26. From its three whole sides: the base's records neither side removed, in the base's order, then the records the
 //! clone appended, then the builder's.

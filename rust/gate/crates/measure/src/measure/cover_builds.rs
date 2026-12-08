@@ -1,5 +1,5 @@
 //! THE WORKSPACE COVERAGE BUILDS OF A WINDOW, WITH ITS PEAK MEMORY AND ITS KILLS (470 T73, promoting 470 T51's
-//! `docs/records/measurements/2026-12-02/470-t51-cover-jobs/cover_builds.py`): `make cover-builds [SINCE=] [UNTIL=]`.
+//! `dev/measurements/2026-12-02/470-t51-cover-jobs/cover_builds.py`): `make cover-builds [SINCE=] [UNTIL=]`.
 //!
 //! WHY: 470 T48's owed step-up of the builders from 4 to 5 waits on 10 workspace coverage builds under T48, and on 2026-12-02 two
 //! read-only agents counted the same window from the lane's event log and got 6 and 0. One command counts it, so the step is

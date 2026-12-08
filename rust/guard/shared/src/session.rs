@@ -329,7 +329,7 @@ const BLOCK: u64 = 64 * 1024;
 
 /// The LAST `custom-title` record of a transcript, read BACKWARD a block at a time and stopped at the first line that answers
 /// (feature 451 T385). WHY: the forward read took every line of the file for a record that stands near its end - 383 ms of every
-/// Edit and Write in the session's clone, the transcript 274 MB, 1.4 ms a MB (`docs/records/measurements/2026-11-26/edit-hook/t373-results.md`,
+/// Edit and Write in the session's clone, the transcript 274 MB, 1.4 ms a MB (`dev/measurements/2026-11-26/edit-hook/t373-results.md`,
 /// lever C); a session's transcript reached 658 MB on 2026-11-08.
 ///
 /// What a line says is the forward read's, a line at a time ([`title_line`]): lines end as Python's text mode ends them (`\r` too),

@@ -27,7 +27,7 @@ const NOW: &str = "2026-11-28T21:00:00Z";
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 const REVIEW: &str = "specs/451-x/plan-review.json";
 const PLAN: &str = "specs/451-x/plan.md";
-const LEDGER: &str = "docs/records/review-ledger.md";
+const LEDGER: &str = "dev/review-ledger.md";
 const MAIN_REF: &str = "refs/remotes/origin/main";
 
 /// The scratch world: the clone (`main` checked out, `origin/main` at its HEAD), and a tool-owned tree detached beside it.
@@ -486,10 +486,7 @@ fn the_review_ledger_is_merged_by_its_rows_each_kept_once() {
     let w = World::new(
         "take-main-ledger",
         &[
-            (
-                ".gitattributes",
-                "docs/records/review-ledger.md merge=union\n",
-            ),
+            (".gitattributes", "dev/review-ledger.md merge=union\n"),
             (LEDGER, BASE),
         ],
     );

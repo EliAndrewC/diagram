@@ -68,8 +68,8 @@ one for the questions that fit no kind), or, with no sections, by line.
 | RN-104 | `docs/process/audits/check-tier-checks.md` | what the develop-to-main tier checks, for the reviewer to measure and evaluate |
 | RN-105 | `docs/process/audits/land-tier-checks.md` | the tier's falsifier: the reviewer's figures naming the checks as the cause |
 | RN-106 | `docs/process/audits/review-tier.md` | the review tier's setting and its findings counted by class, for the reviewer |
-| RN-107 | `docs/records/measurements/2026-11-27/t536-record-readers/results.md` | the measurement made for the seventeenth and eighteenth messages |
-| RN-108 | `docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md` | where a fix-up batch's 40+ minutes go, measured for the reviewer's concern |
+| RN-107 | `dev/measurements/2026-11-27/t536-record-readers/results.md` | the measurement made for the seventeenth and eighteenth messages |
+| RN-108 | `dev/measurements/2026-12-06/468-t252-partial-rerun/results.md` | where a fix-up batch's 40+ minutes go, measured for the reviewer's concern |
 | RN-109 | `docs/gm-rulings.md` | the official expedite route left to the reviewer to build |
 | RN-110 | `docs/process/process-decisions.md` | the reviewer's categories of new task, and the tag task left for it to file or decline |
 | RN-111 | `docs/process/process-decisions.md` | the prompt-cache rule, its measurement not yet made, the reviewer's measure and questions |
@@ -161,11 +161,11 @@ and not forgotten"; T14, deferred.
 | `docs/process/audits/check-tier-checks.md:27` | RN-104 |
 | `docs/process/audits/land-tier-checks.md:8` | RN-105 |
 | `docs/process/audits/review-tier.md:24` | RN-106 |
-| `docs/records/measurements/2026-11-27/t536-record-readers/results.md:3` | RN-107 |
-| `docs/records/measurements/2026-11-28/long-task-minutes/data.json:1` | (e) a measurement's data: agents' transcripts copying records kept elsewhere |
-| `docs/records/measurements/2026-11-28/long-task-minutes/index.json:1` | (e) a measurement's data: agents' transcripts copying records kept elsewhere |
-| `docs/records/measurements/2026-11-28/long-task-minutes/reviews.json:1` | (e) a measurement's data: agents' transcripts copying records kept elsewhere |
-| `docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md:27` | RN-108 |
+| `dev/measurements/2026-11-27/t536-record-readers/results.md:3` | RN-107 |
+| `dev/measurements/2026-11-28/long-task-minutes/data.json:1` | (e) a measurement's data: agents' transcripts copying records kept elsewhere |
+| `dev/measurements/2026-11-28/long-task-minutes/index.json:1` | (e) a measurement's data: agents' transcripts copying records kept elsewhere |
+| `dev/measurements/2026-11-28/long-task-minutes/reviews.json:1` | (e) a measurement's data: agents' transcripts copying records kept elsewhere |
+| `dev/measurements/2026-12-06/468-t252-partial-rerun/results.md:27` | RN-108 |
 | `docs/gm-rulings.md:176` | RN-109 |
 | `docs/make-targets.html:307` | (d) tier-findings' help text: the reviewer's figures |
 | `docs/process/process-decisions.md:1357` | RN-111 |

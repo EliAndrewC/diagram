@@ -12,7 +12,7 @@
 //! the build slots and the memory line (470 T25, T38). So the count is a count of trees held, as `make builder-next`'s "N of M
 //! builders in flight" and the Stop guard's idle rule (`builder_queue::idle`) read it; until 470 T66 the handout alone did not:
 //! it refused only a NEW tree past the pool's cap (the recorded count, unlowered), so a free warm tree went out whatever the
-//! step. MEASURED (2026-12-01..02, 478 takes, `docs/records/measurements/2026-12-02/470-t66-held-vs-count/`): 325 takes (68%) found the
+//! step. MEASURED (2026-12-01..02, 478 takes, `dev/measurements/2026-12-02/470-t66-held-vs-count/`): 325 takes (68%) found the
 //! trees held at or past the count the handout read - 150 ordinary, 137 on `SCHED_OK`, 34 repairs or fix-ups - and at a count
 //! of 2 the pool held 3.90 trees time-weighted; no tree stayed held past its hand-in.
 //!

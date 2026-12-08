@@ -1,6 +1,6 @@
 //! The work budget's standing record, in view (feature 443 T04, FR-007, plan D8), under feature 444's row of the report: the whole roll's
 //! line of `dev/work-budget.md`, every stage's status, and the stages whose counted operations at 40 households moved between the two
-//! newest runs in `docs/records/work-budget/`.
+//! newest runs in `dev/work-budget/`.
 //!
 //! Ported from `scripts/measure/work_budget_view.py` by feature 449 T118 because the report it prints in is ported here; the Rust land
 //! prints it too (`l7r-gate land`, T121, `ask:449-T83-scope`), one implementation for both, the `.py` deleted with `land.py`.
@@ -14,7 +14,7 @@ use serde_json::Value;
 use super::truthy;
 
 const RECORD: &str = "dev/work-budget.md";
-const RUNS: &str = "docs/records/work-budget";
+const RUNS: &str = "dev/work-budget";
 const ROLL: &str = "| **the whole roll** |";
 
 /// A file read as `read_text(encoding="utf-8")`: strict, every `\r\n` and `\r` a `\n`.

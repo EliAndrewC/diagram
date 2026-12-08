@@ -2,7 +2,7 @@
 //! `scripts/reviews/ledger_owed.py` by feature 449 T83, `ask:449-T83-scope`).
 //!
 //! WHY (the GM, 2026-10-10: *"a log of when our subagent checks find something that needs to be changed and when they don't, so that we
-//! can see how often they are paying off"*). The log is `docs/records/review-ledger.md`'s measured table, and nothing made its rows get written:
+//! can see how often they are paying off"*). The log is `dev/review-ledger.md`'s measured table, and nothing made its rows get written:
 //! feature 328 ran 26 glyph checks and wrote none of their rows, rebuilt by hand at a batch's close. So every check's pass is logged when
 //! the agent returns (the guards' `checks::passes`, into `<git common dir>/check-passes.jsonl`, with its cost cells computed as `make
 //! review-cost` computes them), and a pass is ANSWERED by a measured row carrying its check and those same cells - the table copies its
@@ -243,7 +243,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     let default_root = env.default_root();
     let opts = Opts {
         log: p.text("--log", ""),
-        ledger: p.text("--ledger", "docs/records/review-ledger.md"),
+        ledger: p.text("--ledger", "dev/review-ledger.md"),
         refuse: p.on("--refuse"),
         transcripts: p.text("--transcripts", &default_root),
         write: p.text("--write", ""),
@@ -350,10 +350,8 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         String::new()
     };
     let owed = settle::unanswered(&passes, &text)?;
-    // the ledger is `docs/records/review-ledger.md` (484 T11; `dev/review-ledger.md` before), so the repository is three up
     let repo = resolve(&ledger)
         .parent()
-        .and_then(Path::parent)
         .and_then(Path::parent)
         .map(Path::to_path_buf)
         .unwrap_or_default();
@@ -413,7 +411,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     if owed.is_empty() {
         return Ok(reply(note, String::new(), 0));
     }
-    let mut said = format!("ledger-owed: {} check pass(es) have no row in docs/records/review-ledger.md's measured table - write them from each agent's reply: make ledger-owed WRITE=\"<where you recorded what you did>\"; or add each by hand, filling the ?s:\n", owed.len());
+    let mut said = format!("ledger-owed: {} check pass(es) have no row in dev/review-ledger.md's measured table - write them from each agent's reply: make ledger-owed WRITE=\"<where you recorded what you did>\"; or add each by hand, filling the ?s:\n", owed.len());
     // A COMMIT'S NOTICE IS THE COUNT, THE FIRST ROW AND THE COMMAND FOR THE REST (451 T170, `--brief`, the ledger guard's): every
     // row on each commit was 1,695 characters a notice, 122 times in the coordinator's session, up to 7,547, measured 2026-11-23. The
     // history the notice no longer says: `WRITE=` is feature 385 FR-019's, a row's cost cells (`make review-cost`) feature 371's.

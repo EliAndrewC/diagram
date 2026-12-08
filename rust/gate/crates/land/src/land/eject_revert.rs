@@ -3,7 +3,7 @@
 //! ([`branches::advance`]); no branch is rewritten.
 //!
 //! - `git revert --no-commit` of the failing commit in a clean tool-owned tree detached at the tip; then THE RECORD - everything
-//!   under `specs/` and `docs/records/review-ledger.md` - put back as the tip has it ([`kept`]), so the revert covers the code and not the
+//!   under `specs/` and `dev/review-ledger.md` - put back as the tip has it ([`kept`]), so the revert covers the code and not the
 //!   record (the round arbiter's ruling of 2026-11-28, D21 step 3's measured ground). A file of the record a first-pass red was
 //!   placed on ([`Ejection::record_red`]) is not put back: git's revert reverts it too.
 //! - A revert that stops on a path (a code path, or such a record file) a LATER hand-in of the chain also changed reverts that hand-in
@@ -49,7 +49,7 @@ use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines, refusals};
 
 /// The review ledger, the record's one file outside `specs/`.
-pub const LEDGER: &str = "docs/records/review-ledger.md";
+pub const LEDGER: &str = "dev/review-ledger.md";
 
 /// Whether `path` is of the record (D21 step 3): under `specs/`, or the review ledger.
 #[must_use]

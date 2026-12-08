@@ -41,7 +41,7 @@ The first overturn shares (479 T29's field, absent at line 1): 18 accepts say `u
 
 message-check's pass rate fell from 0.840 to 0.388 (passes 121 to 66) while its runs grew: the records moved, not the
 reader. 477 T96 (`1a5371c247`) corrected 89 misread message-check ledger rows from their replies, 87 PASS to FAIL and 2 to PASS.
-Today's reader over that commit's parent and over the commit itself (`docs/records/review-ledger.md` and `specs/` taken by `git archive`
+Today's reader over that commit's parent and over the commit itself (`dev/review-ledger.md` and `specs/` taken by `git archive`
 into a scratch root, `l7r-gate.sh reviews calibration --root <it> --json`): message-check 163 runs both, passes 136 then 66,
 findings 30 then 113. Line 1 read the uncorrected rows; line 2 is the truer figure. It stays `within` (no regression marks, so the lenient line is not met).
 

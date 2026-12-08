@@ -36,7 +36,7 @@ use crate::record::repo::{fail, Fail};
 /// A triage bundle of this many claims or fewer goes straight to impl-drift (feature 430 T06, D6).
 const TRIAGE_SKIP_MAX: usize = 3;
 /// Where each skipped triage is recorded (feature 430 D6).
-const SKIPS: &str = "docs/records/claims-triage-skips.jsonl";
+const SKIPS: &str = "dev/claims-triage-skips.jsonl";
 
 /// What a command printed: its stdout and its stderr, in order.
 #[derive(Default)]

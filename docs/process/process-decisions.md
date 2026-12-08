@@ -65,7 +65,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
 - **Three build levers for disk and time** (declined 2026-11-26 on measurement, the talk's item 9; the GM's pre-approval of
   2026-11-25 adopts a lever only where no build or test time is lost beyond noise). Measured on a worktree of main, 22 cores,
   the gate family (28 crates) and the guard family, cold and a one-file warm rebuild, median of 3:
-  `docs/records/measurements/2026-11-26/build-levers/` (`m9-results.md` the table and each command, `m9-run.sh` the runner).
+  `dev/measurements/2026-11-26/build-levers/` (`m9-results.md` the table and each command, `m9-run.sh` the runner).
   - *Line-table debug info* in place of today's none (`rust/Cargo.toml` `[profile.dev] debug = 0`, 451 T246, already the
     lighter setting): cold +12-14%, warm +1-25%, target disk +76-114%. Reopens if a tool comes to need DWARF (coverage does
     not: it instruments).
@@ -89,7 +89,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
 - **Building the fix beside its reproduction** (declined 2026-11-26 on measurement; the GM's question that day: *"whether
   the tasks that we are looking at, where we have a known failure, are things where we already have enough information to be
   working on the fix ... while a different worktree is reproducing"*). Over 47 defect fixes of 2026-11-24..26 (42 builder
-  chains; `docs/records/measurements/2026-11-26/split-reproduction/m16-results.md`, its scripts beside it): the diagnosis in the brief was
+  chains; `dev/measurements/2026-11-26/split-reproduction/m16-results.md`, its scripts beside it): the diagnosis in the brief was
   confirmed in 18, narrowed or widened in 13, wrong in 8 and no defect in 3; the reproduction is 2 to 4 minutes of a 34-minute
   median; a split would have saved 4 to 38 wall minutes of 1,440 builder-minutes (0.3% to 2.6%) for about 480 extra
   builder-minutes, about 200 of them thrown away. A brief that states its cause as fact was still wrong one time in six; the
@@ -99,7 +99,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   minutes to reproduce) - then for that class only, and only where the cause is already measured.
 - **The escalation check on Sonnet** (not adopted 2026-11-26 on its trial; the GM had pre-approved it *"if your measurements
   show that it is just as effective"*). By the project's model-trial method, four recorded drafts replayed three times a tier
-  (`docs/records/measurements/2026-11-26/escalation-levers/m14-results.md`): Sonnet cut a question the recorded verdict had sent to the
+  (`dev/measurements/2026-11-26/escalation-levers/m14-results.md`): Sonnet cut a question the recorded verdict had sent to the
   GM, and that he did answer (the aqueduct's banks), in 3 of 3 runs - the strict rule is no such miss - and it was not cheaper:
   2.7 times the input tokens and 2.7 times the seconds. Reopens on a new trial after the check itself is made steadier (next
   entry's finding), with drafts that hold several recorded CUTs.
@@ -150,7 +150,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
 say make sense."* (item 14's report format, adopted if shorter with nothing lost), and 2026-11-26: *"The first two already
 have my pre-approval if the metrics we gather demonstrate their effectiveness"*.
 
-**Measurement** (2026-11-26, read-only over the coordinating session's transcript; `docs/records/measurements/2026-11-26/report-format/`,
+**Measurement** (2026-11-26, read-only over the coordinating session's transcript; `dev/measurements/2026-11-26/report-format/`,
 `m14r-results.md` the tables, `m14r-reports.py` and the scripts beside it the method): 38 builder reports of 2026-11-25/26,
 median 4,415 characters (about 1,100 tokens at four characters a token, uncalibrated), range 1,459 to 14,469 - the agenda's
 "2k-5k tokens" was high. By what the session went on to USE: the state, what was built, the plan review's verdict and open
@@ -228,9 +228,9 @@ coverage step passing a median of 3 minutes a builder. Built into the brief's bl
 
 **Measurement it rests on** (2026-11-26, one tier): the full checks ran twice a task (a builder's closing checks, two to four
 runs, then the landing's gate); closing checks were 63% of a small task's builder clock
-(`docs/records/measurements/2026-11-26/task-route/m11-results.md`); of a three-builder run's compile minutes coverage builds were 57.9
+(`dev/measurements/2026-11-26/task-route/m11-results.md`); of a three-builder run's compile minutes coverage builds were 57.9
 and coverage runs 19.8 against lint 33.2 and test builds 6.2, every memory and compiler peak falling where three trees were in
-a coverage build at once (`docs/records/measurements/2026-11-26/builder-count/slot-coincide.py`); in round one (three warm builders,
+a coverage build at once (`dev/measurements/2026-11-26/builder-count/slot-coincide.py`); in round one (three warm builders,
 one tier) five landing attempts failed on something other than the task landed. Two fresh builders that day closed out others'
 work, coverage gaps among them, in 8 and 22 minutes.
 
@@ -323,12 +323,12 @@ what is there. The alternative weighed was the rule as it stood (no code before 
 every time to save a reversal about once in fourteen blocked rounds. What the reviews protect - nothing unreviewed is ticked or
 reaches main - does not depend on when the code was written, so the review still gates the TICK and the landing.
 
-**How it was measured.** 2026-11-25, a read-only pass over `docs/records/review-ledger.md`'s MODE 4 spec-fidelity rows since 2026-11-19,
+**How it was measured.** 2026-11-25, a read-only pass over `dev/review-ledger.md`'s MODE 4 spec-fidelity rows since 2026-11-19,
 the verdict files, the plan-done notes and the `plan.md` diffs (features 449 and 451): of 301 tasks with a task-level plan
 review, 224 (74%) were CLEAR on the first round; of the 69 blocked tasks whose first BLOCKED round could be read, 6 asked for a
 measurement, 13 for wording or form only, 45 for code that built on what was there, and 5 (about 7%; 451 T79, T186, T46, T102
 and T197, each of low or medium confidence) reversed built work; 18 more could not be read, their verdict files overwritten.
-The scripts and the table are `docs/records/measurements/2026-11-25/reversals/` (`summary.txt` the counts, `table.tsv` each blocked task's class). Its limit: these are task-level plan reviews, where the code already preceded the review; a
+The scripts and the table are `dev/measurements/2026-11-25/reversals/` (`summary.txt` the counts, `table.tsv` each blocked task's class). Its limit: these are task-level plan reviews, where the code already preceded the review; a
 feature's first plan review is taken to behave alike, and the falsifier is what tests that.
 
 **What followed.** The root `CLAUDE.md`'s "Development workflow" line and its full text in `docs/spec-kit-and-reviews.md` now say
@@ -369,7 +369,7 @@ each cured by correcting the task line - accepted against a round of minutes for
 
 **How it was measured.** 2026-11-26, from the coordinating session's `spec-fidelity` subagent transcripts for feature 451,
 2026-11-24 to 26 (135 rounds over 79 units), each later round classed by hand from the round before it; each candidate rule replayed
-over the sections those reviews read. The record, its scripts and every round's row: `docs/records/measurements/2026-11-26/plan-review-rounds/`
+over the sections those reviews read. The record, its scripts and every round's row: `dev/measurements/2026-11-26/plan-review-rounds/`
 (`t308-results.md`).
 
 ### The builders' context cap stays at 300k, builders stay, and briefs are sized (decided 2026-11-25)
@@ -392,7 +392,7 @@ builders that hand results along, a measuring agent first; and a one-turn edit d
 **How it was measured.** 2026-11-25. The cap: across 61,271 builder turns since 2026-11-19 (634 general-purpose builder
 transcripts since 2026-11-18), time a wash at every context from 300k to 800k (within 2.5 min) and tokens favoring the handoff,
 33% fewer at 300k and 62% fewer at 800k (`docs/process/BUILDER_CONTEXT_CAP/measurements/2026-11-25/ctxcap/`). The brief (the M1 method,
-`docs/records/measurements/2026-11-25/talk-measures/` `m1.py` and `m1b.py`: the 97 general-purpose builders dispatched since 2026-11-24,
+`dev/measurements/2026-11-25/talk-measures/` `m1.py` and `m1b.py`: the 97 general-purpose builders dispatched since 2026-11-24,
 each brief's jobs counted and its transcript read for a handoff - refused at the cap, a handoff written, or context at 290k or
 more; 27 of the 97, 28%): a brief of 4 or more jobs handed off 52% of the time (12 of 23) against 16% at 1-2 jobs (4 of 25) and
 22% at 3 (11 of 49); 4 to 8 files edited 39% and 9 or more 45%, against 22% at three or fewer; a brief that began with a measurement 46%
@@ -467,7 +467,7 @@ standard (untested, and unsafe to adopt blind against a 10 GiB limit).
 
 **How it was measured.** 2026-11-26, read-only, over this session's builder dispatches from 2026-11-25 12:00 to 2026-11-26
 06:10 UTC, each builder's concurrency taken from the other builders alive across its life, with the make targets' spans from the
-guard's event log: `python3 docs/records/measurements/2026-11-26/builder-count/m1-concurrency.py -v` (the table and caveats:
+guard's event log: `python3 dev/measurements/2026-11-26/builder-count/m1-concurrency.py -v` (the table and caveats:
 `m1-results.md` beside it). Under load at two: hook suites 1.67x, rust lint 2.3x, rust test and coverage runs 1.27x; a
 builder worktree's first closing-checks run 142 s against 62 s (one builder) and 76 s (two) for a later run. Caveats: small
 groups; tasks differ in size; the one-builder baseline is 8 landings; both code builders at three ran a different model from
@@ -476,7 +476,7 @@ contention) was not run.
 
 Memory, measured 2026-11-26 12:39-13:19 UTC with two code builders compiling and testing the guard crate (451 T268 and
 T272) and a landing's gate beside them for part of it, sampled every 10 s from the container's cgroup (236 samples,
-`docs/records/measurements/2026-11-26/builder-count/mem-samples-two-builders.log`): anonymous memory median 1.9 GiB, 95th percentile
+`dev/measurements/2026-11-26/builder-count/mem-samples-two-builders.log`): anonymous memory median 1.9 GiB, 95th percentile
 5.7, peak 6.3 GiB against the 10 GiB limit - no sample over the 7 GiB margin, no OOM kill, 4.4 s of memory stall in 40
 minutes; `memory.current` reached 9.5 GiB, which is page cache and is given back. Load median 32 and peak 67 on 22 cores. Three
 code builders were then run the same day (13:37-14:27 UTC; 451 T269, T270 and T271, each cold-compiling in a fresh worktree,
@@ -496,7 +496,7 @@ the anonymous median 1.0. A builder's first closing-checks run took 191 to 531 s
 cold run above, warm trees roughly halved memory and load.
 
 The build slot (451 T284, 2026-11-26; audited as `docs/process/audits/build-slot.md`). What coincides at those peaks was then read from
-the same samples joined with the checks' `Phase` lines (`docs/records/measurements/2026-11-26/builder-count/slot-coincide.py`): all
+the same samples joined with the checks' `Phase` lines (`dev/measurements/2026-11-26/builder-count/slot-coincide.py`): all
 twelve of the highest memory samples and seven of the eight highest compiler counts fell where all three trees were in a
 COVERAGE BUILD at once, the machine ran three compiling steps at once for 1,396 of the run's 2,602 s, and one tree's own closing
 checks never ran two compiling cargo calls at once. So each cargo call of the checks that compiles (a coverage build, a test
@@ -514,7 +514,7 @@ The small lane (451 T347, 2026-11-26; the same audit). A test build the checks c
 dependencies' files and their times unmoved since the same build last passed in that target directory - takes a lane of its
 own, `L7R_BUILD_SLOTS_SMALL` wide (1, a GUESS: 0.19 to 1.42 GiB a build against the 1.6 GiB left beside two wide builds), and
 never a wide slot: with both wide slots held it waited 60 s before and 1 to 2 ms after
-(`docs/records/measurements/2026-11-26/small-build-memory/lane-results.md`). Chosen by the building session; the day's `waiting on a
+(`dev/measurements/2026-11-26/small-build-memory/lane-results.md`). Chosen by the building session; the day's `waiting on a
 build slot` minutes with the lane live are not yet read.
 
 **What followed.** `scripts/container/builder-brief.md`'s SIZING paragraph names the count; the frictions of running several
@@ -543,7 +543,7 @@ state computed and never typed (`rust/guard/shared/src/builder_queue.rs`); `make
 final message that starts `POOL_IDLE_OK: <reason>`.
 
 **Measurement** (2026-11-27, read-only over the session's transcript and the 451 event log;
-`docs/records/measurements/2026-11-27/tree-idle/results.md`, `tree-idle.py` the method): from 2026-11-26T17:00Z to 2026-11-27T01:00Z
+`dev/measurements/2026-11-27/tree-idle/results.md`, `tree-idle.py` the method): from 2026-11-26T17:00Z to 2026-11-27T01:00Z
 the three warm pool trees stood idle 336 of 1,440 tree-minutes (23%) with the queue never short - 170 with the session in
 its own turn, 105 with a landing running, 46 with the session stopped, its turn ended. This is the BEFORE figure only: the
 mechanism is not measured running, and the same table over a like window is 451 T401's.
@@ -587,11 +587,11 @@ their tag once (`rust/gate/crates/measure/src/measure/task_time/book/lane.rs`) c
 38,061,343,508 instructions (-27.3%), `hash_one` from 12.20 G to 2.51 G and `gathered::booked` from 23.35 G to 8.94 G, with
 `lane::book` gone from the top 40 (`make callgrind CMD="measure task-time --root . --since 2026-11-27T02:00Z --until
 2026-11-27T05:00Z --back 6h"`, REF 20d3dbf69d then the change, back to back, 2026-12-02;
-docs/records/measurements/2026-12-02/callgrind-472-t26-task-time/). The two reports differ only in the pool's settled builder count (4,
+dev/measurements/2026-12-02/callgrind-472-t26-task-time/). The two reports differ only in the pool's settled builder count (4,
 then 5), a live setting another session changed between the runs. The other levers T26's line named - a cheaper hasher (FxHash) on
 the events' maps - were not taken: with this scan gone, `hash_one` is 6.6% of the run, and the largest share left is the
 transcripts' reading (`read_subagents`, 10.97 G in the change's own profile,
-`docs/records/measurements/2026-12-02/callgrind-472-t26-task-time/4270dd7143/inclusive.txt`). Reopens if a later profile shows the hashing back above a fifth of the run.
+`dev/measurements/2026-12-02/callgrind-472-t26-task-time/4270dd7143/inclusive.txt`). Reopens if a later profile shows the hashing back above a fifth of the run.
 
 ### make task-time's batch listings and pool holds are read once (adopted 2026-12-02, 472 T29)
 
@@ -603,7 +603,7 @@ whole run from 38,218,154,101 to 32,536,909,175 instructions (-14.9%): `Ix::tier
 from 2.95 G to 1.04 G, the listings' build 2.3 M; the two reports are byte-identical (output sha256 21985e537d...)
 (`make callgrind CMD="measure task-time --root . --since 2026-11-27T02:00Z --until 2026-11-27T05:00Z --back 6h"`, REF 66981284ad
 then the change as an unreferenced commit object db1ef7eb18, back to back, JOBS=2, 2026-12-02;
-docs/records/measurements/2026-12-02/callgrind-472-t29-task-time/). `Batch::listed` stays for its other callers (`top.rs`,
+dev/measurements/2026-12-02/callgrind-472-t29-task-time/). `Batch::listed` stays for its other callers (`top.rs`,
 `progress.rs`), each a scan per landed task, not per run. Reopens if a later profile shows `retask` (now mostly its per-line
 `clone` and `t0` reads) above a tenth of the run.
 
@@ -680,7 +680,7 @@ Memguard killed the correctness tier's runner twice on 2026-12-02. The first kil
 sampler. The second came at 08:43Z, at 9.78 GiB, with 5 trees, the tier's run and lane-87's gate. 470 T38 then reserved 1.6e9
 bytes under the 6.00 GiB handout line for each runner. That puts the line at 3.02 GiB with both idle.
 
-The samples from 2026-12-01 to 12-02 were measured in `docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md` (its
+The samples from 2026-12-01 to 12-02 were measured in `dev/measurements/2026-12-02/470-t40-mem-peaks/results.md` (its
 `peaks.py`, `out.txt`). Each figure is over an idle floor of 2.48 GiB:
 
 | party | p99 | max |
@@ -724,7 +724,7 @@ still reaches 9.3 GiB. 470 T100 (2026-12-04) found no burst past the slots in 32
 
 470 T42 found that at the 08:42Z kill every recorded compile held a slot, so T45 measured each build-slot holder kind's memory
 against `slot.rs`'s 2.0 GiB a wide build before any further slot or builder-count change. The record is
-`docs/records/measurements/2026-12-02/470-t45-holder-peaks/results.md` (its `holders.py`, `out.txt`). It covers 3,939 holds of 20 s or
+`dev/measurements/2026-12-02/470-t45-holder-peaks/results.md` (its `holders.py`, `out.txt`). It covers 3,939 holds of 20 s or
 more, 2026-12-01T02:37Z to 12-02T10:2xZ, from the `Phase` lines against the sampler's `shared.used`. Each figure is the GiB a
 hold added over the 30 s before it, with no other wide holder beside it:
 
@@ -765,7 +765,7 @@ with none live.
 470 T62 gave each step down back on its own reading, but it barely moved the mean builder count (2.24 to 2.34). The reason is that
 `SLOT_LINE` (3.0 wait minutes a tree-hour, a GUESS from 461 T244) sits under the floor's own reading. With 2 pool trees held, the
 median reading was 3.9, over the line in 54% of 615 samples; with 3 trees it was 5.2. The record is
-`docs/records/measurements/2026-12-02/470-t65-slot-line/results.md` (its `replay.py`, `bycount.py`, `mem.py` and their `.out` files). It
+`dev/measurements/2026-12-02/470-t65-slot-line/results.md` (its `replay.py`, `bycount.py`, `mem.py` and their `.out` files). It
 replays 470 T62's rules over 2026-12-02 00:00-13:38Z (4,628 samples) for each option.
 
 While builders waited, 37% of the waiting was on slots held by the correctness tier (20%), the lane (13%) and the coordinator's
@@ -817,7 +817,7 @@ clock hour at 3 or 4 builders are no better than at 2. Builder-caused waits come
 At a stepped count of 2 the pool held 3.9 trees (470 T65). The cause was not the three paths the brief named. The handout never
 read the count: `make builder-tree` refused only a NEW tree past the pool's cap (the recorded count, never lowered), so a free
 warm tree went out whatever the step. `make builder-next`'s "N of M builders in flight" and the Stop guard's idle rule read the
-count; nothing held a handout to it. The record is `docs/records/measurements/2026-12-02/470-t66-held-vs-count/results.md` (`replay.py`
+count; nothing held a handout to it. The record is `dev/measurements/2026-12-02/470-t66-held-vs-count/results.md` (`replay.py`
 over the pool's log, `replay.out`): 2026-12-01..02, 478 takes.
 
 - 325 takes (68%) found the builders' trees held at or past the count the handout read: 150 ordinary, 137 on `SCHED_OK`, 34
@@ -879,7 +879,7 @@ indirectly. The check is the same: the batch `run` events' `red` lists, then tha
 470 T48 ran the workspace coverage build (10 or more crates) at `-j 10` holding both wide slots. Its wall-time cost was a GUESS.
 T51 read the lane gate's `cover-build` Phase lines after T48 reached the lane's tree (11:00:52Z by its reflog) against the -j 22
 baseline, and reran T45's `holders.py` over the same window. The record is
-`docs/records/measurements/2026-12-02/470-t51-cover-jobs/results.md` (its `cover_builds.py`, `out.txt`, `holders-out.txt`).
+`dev/measurements/2026-12-02/470-t51-cover-jobs/results.md` (its `cover_builds.py`, `out.txt`, `holders-out.txt`).
 
 | | builds | median | range |
 |---|---|---|---|
@@ -904,7 +904,7 @@ falls with a workspace build live.
 
 470 T48 had the workspace coverage build (10 or more crates, -j 10) hold BOTH wide slots. T76 priced the change on observed sums
 first, then ran a cold 29-crate build in one slot beside other trees' wide holders. The record is
-`docs/records/measurements/2026-12-03/470-t76-one-wide-slot/results.md`, audit entry `docs/process/audits/cover-one-wide-slot.md` (its `470-t76-pairs.py`, `470-t76-waits.py`, `470-t76-run.sh`,
+`dev/measurements/2026-12-03/470-t76-one-wide-slot/results.md`, audit entry `docs/process/audits/cover-one-wide-slot.md` (its `470-t76-pairs.py`, `470-t76-waits.py`, `470-t76-run.sh`,
 `pairs-history.txt`, `pairs-run1.txt`, `run1-samples.txt`, `waits.txt`, `holder-peaks.txt`).
 
 - **Observed.** After T48, samples with a workspace build alone peaked at 7.32 GiB shared, and samples with two other wide holders
@@ -931,7 +931,7 @@ change is itself the reopening that 470 T69's entry below names; 470 T82 re-read
 470 T25 set `REFUSE_FRAC` at 0.6, a GUESS, and 470 T40/T41 priced the line on samples that held the workspace coverage build's
 bursts. 470 T48 (10:44Z) then held that build to the wide slots. With both runners idle the line stood at 4.19 GiB, and it refused
 a third builder at 4.76. T69 read the 3,544 samples from 10:45Z to 21:14Z. The record is
-`docs/records/measurements/2026-12-02/470-t69-refuse-frac/results.md` (its `price.py`, `out.txt`).
+`dev/measurements/2026-12-02/470-t69-refuse-frac/results.md` (its `price.py`, `out.txt`).
 
 - **The peaks.** No sample passed 7.82 GiB at any count of trees held (1 to 6). None was over 8.6, and no memguard kill fell.
 - **The rise.** A sample's next 15 minutes rose least where the reading was highest: 4.43 GiB at most from 3.0-3.5, 1.78 from
@@ -948,7 +948,7 @@ samples open to a handout rises from 77.5% to 95.3%. The sampler's 180 s step-do
 - **The observed peak after a handout.** It is 8.12 at every f, so it cannot choose between them.
 
 **Re-read after 470 T76** (470 T82, 2026-12-03). T76 freed the second wide slot at 00:47Z. T82 ran T69's `price.py` over the
-4,365 samples from 00:48Z to 13:27Z: `docs/records/measurements/2026-12-03/470-t82-refuse-frac-reread/results.md` (`out.txt`, `pairs.txt`).
+4,365 samples from 00:48Z to 13:27Z: `dev/measurements/2026-12-03/470-t82-refuse-frac-reread/results.md` (`out.txt`, `pairs.txt`).
 A workspace build ran beside one or two other wide holders in 136 samples, at most 7.09 GiB. The window's peak was 7.39 (T69:
 7.82), and no kill fell. Every band's top plus its max rise plus one tree stays at or under 8.18, and 0.7 opens 97.7% of samples.
 **Kept at 0.7.** Declined: 0.75, which adds 1.1 points of open samples on a 7.0-7.5 band of 15.
@@ -962,7 +962,7 @@ The GM, 2026-12-04: *"I'm just wondering what our RAM usage is if not compiling"
 found idle flat at 3.08 GiB, and every rise over 0.5 GiB came with rustc. It also found 7% of the samples "with no slot held"
 running rustc, among them the largest rise: 2.87 to 8.50 GiB, 2026-12-04 06:58-07:01Z. 470 T100 asked which compiles bypass the
 slots, and whether the handout's line should then limit compiles rather than trees. The record is
-`docs/records/measurements/2026-12-04/470-t100-slot-bypass/results.md` (its `bypass.py`, `out.txt`).
+`dev/measurements/2026-12-04/470-t100-slot-bypass/results.md` (its `bypass.py`, `out.txt`).
 
 - **No bypass.** The sampler's `held` is the pool trees held, not the build slots. Joined to the slots' start marks (470 T49),
   4,233 of the window's 4,240 compiling samples fell inside a holder's span. The 7 others were 1 or 2 rustc at 3.45 GiB at most:
@@ -990,7 +990,7 @@ The GM, 2026-12-03, of five wakes in 14 minutes over landed and fast-forward lin
 turns!"* 468 T129 writes such lines `info`: a batch landed, a filings fast-forward, and a heartbeat while the landing runner's own
 batches move (`wake.rs`'s `MOVES`, narrowed by review f195). None of them ends `make lane-wait`. Each rides, summed up, with the next
 line that owes an action. The record, which `python3 -I replay.py /diagram/.git/l7r-lane/lane.jsonl <from> <to>` reproduces, is
-`docs/records/measurements/2026-12-03/468-t129-wake-bytes/results.md`.
+`dev/measurements/2026-12-03/468-t129-wake-bytes/results.md`.
 
 - **Wakes.** Over 08:30-11:30Z 2026-12-03, 10 -> 3. Over 11:09-11:23Z, 4 -> 0. Over 2026-12-01, 194 -> 170.
 - **Bytes.** About even: 3,190 before against 2,606 in wakes plus 611 carried to a later wake or prompt (+27). Every info line is
@@ -1004,7 +1004,7 @@ become the cost to cut: then the summary line itself would have to shrink.
 The GM, 2026-12-03, of the hourly owed holds: *"I'm seeing this pop up so much that I expect it will be costing us a lot of tokens"*.
 468 T106 names an owed item at a Stop and at a prompt only once its dated `when` has come, and a prompt otherwise carries one count
 line. 468 T116 measured it in the coordinating session's own transcript, two hours of the old code (04:41-06:41Z) against the
-session's last two hours (11:16-13:16Z, T106 on main since 10:58Z): `docs/records/measurements/2026-12-03/468-t116-owed-after/results.md`,
+session's last two hours (11:16-13:16Z, T106 on main since 10:58Z): `dev/measurements/2026-12-03/468-t116-owed-after/results.md`,
 reproduced by its `replay.py`.
 
 - **Prompt notes.** 42 notes, 69,132 bytes (1,186 or 1,876 a prompt) -> 24 notes, 890 bytes (37 or 38 a prompt).
@@ -1018,7 +1018,7 @@ visible). **Reopens** if a due item's hourly hold proves as frequent as the old 
 
 ## The measurements saved before the push's measurement check, each with its decision (474 T30, backfilled 2026-12-02)
 
-474 T15 made the push refuse a measurement under `docs/records/measurements/` that no entry here or in `docs/process/audits/` names (451 T320's rule).
+474 T15 made the push refuse a measurement under `dev/measurements/` that no entry here or in `docs/process/audits/` names (451 T320's rule).
 The 84 saved before it, counted over develop by T15's naming rule, are named below. Each was written by the task its commit names;
 the decision it bore is that task's, as its commit subject and its section in the feature's `plan-done` or `tasks-done` record state
 it, and this backfill repeats only that - it adds no reasoning of its own. Where the record states no decision, the line says so.
@@ -1028,198 +1028,198 @@ A later session reopening one starts from its task's record and its results file
 
 ### 2026-11-25 (one commit, 9d1a6f58b7: the session's measurements kept so a fresh container can pick up)
 
-- `docs/records/measurements/2026-11-25/audit-live.txt` and `docs/records/measurements/2026-11-25/evict-dry.txt` - a disk audit (the build cache
+- `dev/measurements/2026-11-25/audit-live.txt` and `dev/measurements/2026-11-25/evict-dry.txt` - a disk audit (the build cache
   182.6 GB against its 100 GB budget) and a dry eviction run. **Adopted**, as the evidence of the disk budget (`docs/process/audits/disk-budget.md`,
   451 T245/T246); that entry quotes 190 GB from its own run, and whether these files are that run the record does not say.
-- `docs/records/measurements/2026-11-25/task-time/` - the task time breakdown of 2026-11-24/25 (`tt24-final.log`). **No decision**: the source
+- `dev/measurements/2026-11-25/task-time/` - the task time breakdown of 2026-11-24/25 (`tt24-final.log`). **No decision**: the source
   of the talk's figures (`specs/449-rust-codebase/port-talk-interrogations-draft.md`), each decision of the talk recorded in its own entry.
-- `docs/records/measurements/2026-11-25/trials/` - the builders' friction notes of 451 T227-T249 (the parallel trial). **No decision** of its
+- `dev/measurements/2026-11-25/trials/` - the builders' friction notes of 451 T227-T249 (the parallel trial). **No decision** of its
   own: the record names no decision taken from these notes; the trial's count decision is "Two code builders at once" above.
 
 ### 2026-11-26
 
-- `docs/records/measurements/2026-11-26/builder-brief-replay/` - 451 T334's replay of briefs. **Adopted**: make builder-brief and its guard.
-- `docs/records/measurements/2026-11-26/cargo-hashes/` - 451 T301 part 1: a crate's 20 to 31 hashes are live build configurations, nothing
+- `dev/measurements/2026-11-26/builder-brief-replay/` - 451 T334's replay of briefs. **Adopted**: make builder-brief and its guard.
+- `dev/measurements/2026-11-26/cargo-hashes/` - 451 T301 part 1: a crate's 20 to 31 hashes are live build configurations, nothing
   rebuilt needlessly. **No decision** in part 1 (the task stayed open; its later parts are in 451's and 462's plan-done records).
-- `docs/records/measurements/2026-11-26/carry-replay/` - 451 T300 part 1: 24 of 30 conflicting carries pass where 16 did. **Adopted**: make
+- `dev/measurements/2026-11-26/carry-replay/` - 451 T300 part 1: 24 of 30 conflicting carries pass where 16 did. **Adopted**: make
   carry's by-section merge of plan.md and request.md.
-- `docs/records/measurements/2026-11-26/edit-hook/` - 451 T373: an Edit's hooks, about 10 minutes a day. **Left for more data**: six levers
+- `dev/measurements/2026-11-26/edit-hook/` - 451 T373: an Edit's hooks, about 10 minutes a day. **Left for more data**: six levers
   filed (451 T383-T388), each decided in its own task.
-- `docs/records/measurements/2026-11-26/feature-unify/` - 451 T325: one feature set per library, 58 rustc runs for 58 targets where 75 ran.
+- `dev/measurements/2026-11-26/feature-unify/` - 451 T325: one feature set per library, 58 rustc runs for 58 targets where 75 ran.
   **Adopted** (the manifests and `guard_deps/feature_sets.rs`).
-- `docs/records/measurements/2026-11-26/file-overlap/` - the m15 file-overlap measurement, kept with 451 T298-T301's filing. **No decision**
+- `dev/measurements/2026-11-26/file-overlap/` - the m15 file-overlap measurement, kept with 451 T298-T301's filing. **No decision**
   recorded against this file beyond its being kept; `rust/gate/crates/land/src/land/carry/overlap.rs` cites it.
-- `docs/records/measurements/2026-11-26/tmp-clutter/` - 451 T365: TempDir::new lists the whole temp directory (5.3 s against 2.1 s).
+- `dev/measurements/2026-11-26/tmp-clutter/` - 451 T365: TempDir::new lists the whole temp directory (5.3 s against 2.1 s).
   **Left for more data**: ten levers and findings filed; the tempdir change later built cites it (`rust/guard/shared/src/tempdir.rs`).
 
 ### 2026-11-27
 
-- `docs/records/measurements/2026-11-27/461-t03-land-alone-callers/` - 461 T03: only a session's own clone lands alone, confirmed by reading.
+- `dev/measurements/2026-11-27/461-t03-land-alone-callers/` - 461 T03: only a session's own clone lands alone, confirmed by reading.
   **No decision**: a confirmation (closing 451 T302 part 1).
-- `docs/records/measurements/2026-11-27/461-t10-phase1/` - 461 T10: the lane's phase 1 on real work (27 hand-ins, 0 of 7 landings refused
+- `dev/measurements/2026-11-27/461-t10-phase1/` - 461 T10: the lane's phase 1 on real work (27 hand-ins, 0 of 7 landings refused
   before a gate against 17 of 39). **Adopted** (phase 1 kept); 461 T59 and T60 filed.
-- `docs/records/measurements/2026-11-27/agent-hook/` - 451 T388: an Agent call's hooks, 153 to 344 ms PreToolUse. **Left for more data**:
+- `dev/measurements/2026-11-27/agent-hook/` - 451 T388: an Agent call's hooks, 153 to 344 ms PreToolUse. **Left for more data**:
   451 T491-T494 filed.
-- `docs/records/measurements/2026-11-27/builder-brief-clone/` - 451 T353/T360. **Adopted**: the builder-brief guard holds a hand-written
+- `dev/measurements/2026-11-27/builder-brief-clone/` - 451 T353/T360. **Adopted**: the builder-brief guard holds a hand-written
   STOP POINT brief to the marker; a brief with no STOP POINT line still passes, measured and stated.
-- `docs/records/measurements/2026-11-27/carry-heads/` - 451 T419/T404. **Adopted**: make carry merges plan.md by heading line; both stopped
+- `dev/measurements/2026-11-27/carry-heads/` - 451 T419/T404. **Adopted**: make carry merges plan.md by heading line; both stopped
   carries of 2026-11-27 replay through.
-- `docs/records/measurements/2026-11-27/checks-start/` - 451 T364/T341. **Adopted**: a test run ends at its program's exit; the code-views
+- `dev/measurements/2026-11-27/checks-start/` - 451 T364/T341. **Adopted**: a test run ends at its program's exit; the code-views
   cache survives the launcher's touch (first build 7.5 s to 0.3 s); 451 T434 filed.
-- `docs/records/measurements/2026-11-27/clone-sync-name/` - 451 T384: 630.6 to 94.9 ms median. **Adopted**; lever F (diff-index before
+- `dev/measurements/2026-11-27/clone-sync-name/` - 451 T384: 630.6 to 94.9 ms median. **Adopted**; lever F (diff-index before
   status) **declined**, as it changes verdicts.
-- `docs/records/measurements/2026-11-27/clone-sync-sessions/` - 451 T386: a clean Edit's reads 12,728 to 1,818. **Adopted**.
-- `docs/records/measurements/2026-11-27/guard-detached-build/` - 451 T452: a guard build past its limit finishes detached (the next call
+- `dev/measurements/2026-11-27/clone-sync-sessions/` - 451 T386: a clean Edit's reads 12,728 to 1,818. **Adopted**.
+- `dev/measurements/2026-11-27/guard-detached-build/` - 451 T452: a guard build past its limit finishes detached (the next call
   uses it 10 of 10 times). **Adopted**.
-- `docs/records/measurements/2026-11-27/hook-floor/` - 451 T439: the staleness walk as one find -newer, 4.1 ms a call less. **Adopted**; a
+- `dev/measurements/2026-11-27/hook-floor/` - 451 T439: the staleness walk as one find -newer, 4.1 ms a call less. **Adopted**; a
   kept stamp **declined** (it could miss an edit made through Bash, a fast-forward or another session); 451 T456 filed.
-- `docs/records/measurements/2026-11-27/hung-test-runs/` - 451 T445: the four long test runs were pre-warm tests, already bounded.
+- `dev/measurements/2026-11-27/hung-test-runs/` - 451 T445: the four long test runs were pre-warm tests, already bounded.
   **Left for more data**: 451 T454 and T455 filed.
 - `docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/` - 451 T455: the land crate's 61 to 102 s green runs not reproduced in 70 runs.
   **Left for more data**: catching one alive filed as 451 T463.
-- `docs/records/measurements/2026-11-27/landing-named-files/` - 451 T294: replayed over 486 landings, refuses exactly T270's. **Adopted**;
+- `dev/measurements/2026-11-27/landing-named-files/` - 451 T294: replayed over 486 landings, refuses exactly T270's. **Adopted**;
   a modify-only carry filed as 451 T447.
-- `docs/records/measurements/2026-11-27/message-delivery/` - 451 T297's second half: 14 mid-work messages all delivered. **No decision**: it
+- `dev/measurements/2026-11-27/message-delivery/` - 451 T297's second half: 14 mid-work messages all delivered. **No decision**: it
   found nothing to change; `scripts/container/builder-brief.md` states the delivery as measured.
-- `docs/records/measurements/2026-11-27/plan-reads/` - 451 T499: 3.68 MB of plan text in builders' tool results. **Adopted**, as the case for
+- `dev/measurements/2026-11-27/plan-reads/` - 451 T499: 3.68 MB of plan text in builders' tool results. **Adopted**, as the case for
   make plan-section (451 T501; `rust/gate/crates/plan/src/plan/show.rs` cites it).
-- `docs/records/measurements/2026-11-27/pool-follow-ups/` - 451 T296's four pool follow-ups. **Declined**, all four: a cache seed (260.1 s cold
+- `dev/measurements/2026-11-27/pool-follow-ups/` - 451 T296's four pool follow-ups. **Declined**, all four: a cache seed (260.1 s cold
   against 187.9 s seeded, for one cold tree in 35 h), a hold command and a range carry (covered by that night's tooling), the message
   re-render (left to 451 T338).
-- `docs/records/measurements/2026-11-27/prewarm-keys/` - 451 T367/T411: a first test build told wide 28 of 29 times before. **Adopted**: the
+- `dev/measurements/2026-11-27/prewarm-keys/` - 451 T367/T411: a first test build told wide 28 of 29 times before. **Adopted**: the
   pre-warm keeps the small lane's key and runs the lint passes (17.3 s nobody waits on).
-- `docs/records/measurements/2026-11-27/slot-waits/` - 451 T420: no real wide wait reached 5 s; 87.4 s of small-lane waiting with a wide slot
+- `dev/measurements/2026-11-27/slot-waits/` - 451 T420: no real wide wait reached 5 s; 87.4 s of small-lane waiting with a wide slot
   free. **Left for more data**: 451 T425 and T426 filed.
-- `docs/records/measurements/2026-11-27/t387-hold-writes/` - 451 T387: the check state saved only where a call changed it (0 of 22 writes
+- `dev/measurements/2026-11-27/t387-hold-writes/` - 451 T387: the check state saved only where a call changed it (0 of 22 writes
   where 22). **Adopted**; 451 T488-T490 filed.
-- `docs/records/measurements/2026-11-27/t488-wave-marks/` and `docs/records/measurements/2026-11-27/t489-dead-hold/` - 451 T488/T489: a dead hold
+- `dev/measurements/2026-11-27/t488-wave-marks/` and `dev/measurements/2026-11-27/t489-dead-hold/` - 451 T488/T489: a dead hold
   purged (95.4 to 7.8 ms), a wave's marks applied once. **Adopted**; 451 T496 filed.
-- `docs/records/measurements/2026-11-27/t490-part-read/` - 451 T490: the hot hooks read the check state in part (37 to 18 ms). **Adopted**;
+- `dev/measurements/2026-11-27/t490-part-read/` - 451 T490: the hot hooks read the check state in part (37 to 18 ms). **Adopted**;
   451 T505 and T506 filed.
-- `docs/records/measurements/2026-11-27/t505-wave-wait/` - 451 T505/T506: a check-wave row waits at most 6 h (a GUESS knob). **Adopted**; the
+- `dev/measurements/2026-11-27/t505-wave-wait/` - 451 T505/T506: a check-wave row waits at most 6 h (a GUESS knob). **Adopted**; the
   looser scan **declined** (it saves about 1 ms, not 5 to 8); 451 T507 filed.
-- `docs/records/measurements/2026-11-27/t507-part-cost/` - 451 T507: the Bash prefilters' whole-state read is 54% of a hot hook's gap.
+- `dev/measurements/2026-11-27/t507-part-cost/` - 451 T507: the Bash prefilters' whole-state read is 54% of a hot hook's gap.
   **Left for more data**, then built as 451 T508 (the next line).
-- `docs/records/measurements/2026-11-27/t508-prefilter-stream/` - 451 T508: both Bash prefilters stream the state (7.3 to 3.4 ms). **Adopted**;
+- `dev/measurements/2026-11-27/t508-prefilter-stream/` - 451 T508: both Bash prefilters stream the state (7.3 to 3.4 ms). **Adopted**;
   451 T509 filed.
-- `docs/records/measurements/2026-11-27/t515-prune/` - 451 T515: the cache sweep prunes inside live build directories (about 83 GB of
+- `dev/measurements/2026-11-27/t515-prune/` - 451 T515: the cache sweep prunes inside live build directories (about 83 GB of
   246.8 GB). **Adopted**; 451 T517 filed, T518 priced.
-- `docs/records/measurements/2026-11-27/t520-cache-working-set/` - 451 T520 (T518 inside): the per-tree working set priced. A shared
+- `dev/measurements/2026-11-27/t520-cache-working-set/` - 451 T520 (T518 inside): the per-tree working set priced. A shared
   third-party cache **declined** (sccache hit 0 across target directories); the rest as 451 T520's plan-done section records.
-- `docs/records/measurements/2026-11-27/t533-scratchpad-take/` - 462 T533: a one-off take of landed scratch (14.61 GB). **No decision**: a
+- `dev/measurements/2026-11-27/t533-scratchpad-take/` - 462 T533: a one-off take of landed scratch (14.61 GB). **No decision**: a
   one-off clean-up; 462 T550 filed.
-- `docs/records/measurements/2026-11-27/t536-record-readers/` - 451 T536: who reads 451's large records whole, the before figure. **Adopted**,
+- `dev/measurements/2026-11-27/t536-record-readers/` - 451 T536: who reads 451's large records whole, the before figure. **Adopted**,
   as the case for the records' split (`rust/guard/shared/src/speckit/archive.rs` and `rust/gate/crates/plan/src/plan/once.rs` cite it).
-- `docs/records/measurements/2026-11-27/test-selection/` - 451 T342: a test selection would save 14 to 32 builder-minutes in 11.6 h. **Left for
+- `dev/measurements/2026-11-27/test-selection/` - 451 T342: a test selection would save 14 to 32 builder-minutes in 11.6 h. **Left for
   more data** then (three hung runs cost more than it saves; 451 T435 filed), later **adopted** as 451 T435's `make rust-test ONLY=`
   (`rust/gate/crates/rustc/src/rustc/only.rs`).
-- `docs/records/measurements/2026-11-27/two-tier-trial/` - the two-tier trial's landings and task-time record (451 T308, T410). The decision
+- `dev/measurements/2026-11-27/two-tier-trial/` - the two-tier trial's landings and task-time record (451 T308, T410). The decision
   is "Two tiers of checking" above; this is its trial data.
 
 ### 2026-11-28
 
-- `docs/records/measurements/2026-11-28/461-t126-three-branches/` - 461 T126's measurements for the three branches. **Adopted**: the plan's
+- `dev/measurements/2026-11-28/461-t126-three-branches/` - 461 T126's measurements for the three branches. **Adopted**: the plan's
   D16 to D25 (`specs/461-landing-lane/archive/plan-done/010-T126-T126.md`), built as 461 T130-T142.
-- `docs/records/measurements/2026-11-28/461-t23-lane-first-batches/` - 461 T23: the lane's first 8 batches. **Adopted** as recorded: D1 stands,
+- `dev/measurements/2026-11-28/461-t23-lane-first-batches/` - 461 T23: the lane's first 8 batches. **Adopted** as recorded: D1 stands,
   D9 no limit to 27.4 min, D11 the clone's target kept; 461 T99-T101 filed.
-- `docs/records/measurements/2026-11-28/long-task-minutes/` - where nine long tasks' minutes went, six ranked changes. **No decision** recorded
+- `dev/measurements/2026-11-28/long-task-minutes/` - where nine long tasks' minutes went, six ranked changes. **No decision** recorded
   against this file: which of its six changes were taken is not tied to it in the record (its change 5 names 462 T586 as building it).
-- `docs/records/measurements/2026-11-28/small-task-floor/` - the floor of a small task, six ranked cuts. Cuts 3 and 5 **adopted** (cited by
+- `dev/measurements/2026-11-28/small-task-floor/` - the floor of a small task, six ranked cuts. Cuts 3 and 5 **adopted** (cited by
   `rust/gate/crates/land/src/land/phase.rs`, `rust/gate/crates/checks/src/checks/file_scale.rs`, `rust/gate/crates/rustc/src/rustc/fmtfile.rs`);
   the other cuts' decisions are not recorded against this file (cut 4, the advisor call, it names as the GM's word).
-- `docs/records/measurements/2026-11-28/t562-io-contention/` - 462 T562: IO contention, the levers priced. **Left for more data**: git fsync in
+- `dev/measurements/2026-11-28/t562-io-contention/` - 462 T562: IO contention, the levers priced. **Left for more data**: git fsync in
   test fixtures filed as 462 T563.
-- `docs/records/measurements/2026-11-28/t563-fsync-tmpfs/` - 462 T563: tests' git without fsync, trialled against a tmpfs TMPDIR.
+- `dev/measurements/2026-11-28/t563-fsync-tmpfs/` - 462 T563: tests' git without fsync, trialled against a tmpfs TMPDIR.
   **Adopted** (core.fsync=none in every Rust test runner); the tmpfs filed as 462 T565.
-- `docs/records/measurements/2026-11-28/t565-tmpfs-wrap/` - 462 T565: the tests' TMPDIR on a tmpfs in a user and mount namespace. **Adopted**.
-- `docs/records/measurements/2026-11-28/t567-lane-drop-flake/` - 462 T567: the lane-drop test failed at load behind a forked child's copy of
+- `dev/measurements/2026-11-28/t565-tmpfs-wrap/` - 462 T565: the tests' TMPDIR on a tmpfs in a user and mount namespace. **Adopted**.
+- `dev/measurements/2026-11-28/t567-lane-drop-flake/` - 462 T567: the lane-drop test failed at load behind a forked child's copy of
   the lock's descriptor. **Adopted**: the lock let go by flock -u.
-- `docs/records/measurements/2026-11-28/t568-hooks-fsync/` - 462 T568: the hook suites' git without fsync. **Adopted** (hookrun.sh appends
+- `dev/measurements/2026-11-28/t568-hooks-fsync/` - 462 T568: the hook suites' git without fsync. **Adopted** (hookrun.sh appends
   core.fsync=none) though four suites timed off and on showed no gain the sample can show; the record gives no further reason.
-- `docs/records/measurements/2026-11-28/t573-guard-wait/` - 462 T573: a hook's call beside a good guard binary no longer waits for its build
+- `dev/measurements/2026-11-28/t573-guard-wait/` - 462 T573: a hook's call beside a good guard binary no longer waits for its build
   (L7R_GUARD_STALE_SECS, a GUESS knob). **Adopted**.
-- `docs/records/measurements/2026-11-28/t575-load-flakes/` - 462 T575: a closing test browser waited for under a minute's ceiling (2 of 8 red
+- `dev/measurements/2026-11-28/t575-load-flakes/` - 462 T575: a closing test browser waited for under a minute's ceiling (2 of 8 red
   runs before, 0 of 16 after); four guard tests wait on the sweep's lock. **Adopted**.
-- `docs/records/measurements/2026-11-28/t579-lint-placement/` - 462 T579: lint's placement and the shared compile. **Declined** for now
+- `dev/measurements/2026-11-28/t579-lint-placement/` - 462 T579: lint's placement and the shared compile. **Declined** for now
   ("build neither now"); the landing tier's lint, the lint's text and its slot waits filed (462 T580-T582).
-- `docs/records/measurements/2026-11-28/t584-cover-step/` - 462 T584: a red coverage run names its failing step. **Adopted**.
+- `dev/measurements/2026-11-28/t584-cover-step/` - 462 T584: a red coverage run names its failing step. **Adopted**.
 
 ### 2026-11-29
 
-- `docs/records/measurements/2026-11-29/461-closeout/` and `docs/records/measurements/2026-11-29/464-closeout/` - close-out records of boxes whose work
+- `dev/measurements/2026-11-29/461-closeout/` and `dev/measurements/2026-11-29/464-closeout/` - close-out records of boxes whose work
   stands on develop or main (461 T91, T99, T105, T106, T112, T119, T154, T158, T98 and T118 withdrawn; 464 T18, T23, T26, T34, T39,
   T47, T49). **No decision**: evidence for ticks.
-- `docs/records/measurements/2026-11-29/461-t162-builds/` - 461 T162: the builds the slots do not bound traced. **Left for more data**:
+- `dev/measurements/2026-11-29/461-t162-builds/` - 461 T162: the builds the slots do not bound traced. **Left for more data**:
   461 T207-T209 filed.
-- `docs/records/measurements/2026-11-29/461-t177/` - 461 T177: none of four fix-forwards stands on develop. **No decision**: a check.
-- `docs/records/measurements/2026-11-29/461-t207-tool-slots/` - 461 T207: the tool-profile builds take a wide build slot. **Adopted**.
-- `docs/records/measurements/2026-11-29/461-t83-us6/` - 461 T83: US6 (SC-007) measured NOT LIKE (1.51 trees). **Left for more data**: 461
+- `dev/measurements/2026-11-29/461-t177/` - 461 T177: none of four fix-forwards stands on develop. **No decision**: a check.
+- `dev/measurements/2026-11-29/461-t207-tool-slots/` - 461 T207: the tool-profile builds take a wide build slot. **Adopted**.
+- `dev/measurements/2026-11-29/461-t83-us6/` - 461 T83: US6 (SC-007) measured NOT LIKE (1.51 trees). **Left for more data**: 461
   T200-T202 filed.
 - `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-11-29/461-t92-t148/` - 461 T92 and T148, the two conditional tasks read: T92 NOT ARISEN, T148 ARISEN.
   **No decision** beside those readings (T148's follow-up in its own record).
-- `docs/records/measurements/2026-11-29/rust-analyzer-off/` - 461 T157: the session's rust-analyzer plugin off (3.0 GiB RssAnon).
+- `dev/measurements/2026-11-29/rust-analyzer-off/` - 461 T157: the session's rust-analyzer plugin off (3.0 GiB RssAnon).
   **Adopted**, on the GM's word (2026-11-29): *"yes please turn it off"*; the change is outside the repository.
-- `docs/records/measurements/2026-11-29/t582-lint-slot-waits/` - 462 T582: the builders' lint slot waits (21, 6.6 min), all from
+- `dev/measurements/2026-11-29/t582-lint-slot-waits/` - 462 T582: the builders' lint slot waits (21, 6.6 min), all from
   BUILDER_LINT=1. The all-passes-in-the-lane lever **declined** (its memory premise unmeasured); 462 T613 filed.
 
 ### 2026-11-30
 
-- `docs/records/measurements/2026-11-30/461-t198-like-scan/` - 461 T198/T202: no 8 h window after the switch is LIKE the night (106 scanned).
+- `dev/measurements/2026-11-30/461-t198-like-scan/` - 461 T198/T202: no 8 h window after the switch is LIKE the night (106 scanned).
   **No decision**: the load band fails; r34's disagreement traced to 461 T114.
-- `docs/records/measurements/2026-11-30/461-t203/` - 461 T203/T191: coordinator-hooks reads a same-call diff and apply by the diff's files;
+- `dev/measurements/2026-11-30/461-t203/` - 461 T203/T191: coordinator-hooks reads a same-call diff and apply by the diff's files;
   gate-write holds three targets while a gate runs. **Adopted**.
-- `docs/records/measurements/2026-11-30/461-t214-tools-share/` - 461 T214: T213's after census (own-launcher looks 61.9%, 71 misses; io full
+- `dev/measurements/2026-11-30/461-t214-tools-share/` - 461 T214: T213's after census (own-launcher looks 61.9%, 71 misses; io full
   10.7% at five builders, past T159's 5% stop). **Left for more data**: 461 T216-T218 follow it.
-- `docs/records/measurements/2026-11-30/461-t242-net-load/` - 461 T242: D12's load band restated net of the gates. **Left for more data**:
+- `dev/measurements/2026-11-30/461-t242-net-load/` - 461 T242: D12's load band restated net of the gates. **Left for more data**:
   T198 and T202 not rerun, carried to 461 T243.
 
 ### 2026-12-01 and 2026-12-02
 
-- `docs/records/measurements/2026-12-01/462-t607-coverage/` - 462 T607: the 10 crates' coverage reds all reached by 464 T41-T43, T155.
+- `dev/measurements/2026-12-01/462-t607-coverage/` - 462 T607: the 10 crates' coverage reds all reached by 464 T41-T43, T155.
   **No decision**: nothing left to close.
-- `docs/records/measurements/2026-12-01/468-t01-t04-check-first/`, `docs/records/measurements/2026-12-01/470-t01-t03-check-first/` and
-  `docs/records/measurements/2026-12-01/470-t04-t05-check-first/` - check-first records: 468 T01 done by 461 T30 and others, T04's first half
+- `dev/measurements/2026-12-01/468-t01-t04-check-first/`, `dev/measurements/2026-12-01/470-t01-t03-check-first/` and
+  `dev/measurements/2026-12-01/470-t04-t05-check-first/` - check-first records: 468 T01 done by 461 T30 and others, T04's first half
   built; 470 T01, T03, T04, T05 overtaken by 451 T285 (and 464 T62, builder-done's commit). **No decision**: the tasks were done
   elsewhere.
-- `docs/records/measurements/2026-12-01/468-t15-clippy-fix/` - 468 T15: clippy --fix mends 2 of 14 batch lint errors. **Declined**: the
+- `dev/measurements/2026-12-01/468-t15-clippy-fix/` - 468 T15: clippy --fix mends 2 of 14 batch lint errors. **Declined**: the
   lane step not built.
-- `docs/records/measurements/2026-12-01/469-t05-stray-land-run.md` - 469 T05: the stray land test run was a builder by hand. **No decision**:
+- `dev/measurements/2026-12-01/469-t05-stray-land-run.md` - 469 T05: the stray land test run was a builder by hand. **No decision**:
   a cause found, no runner outside the leak pin.
-- `docs/records/measurements/2026-12-01/470-t10-brief-sizing-week/` - 470 T10: 906 briefs. **Declined**, both open sizing rules: no JOBS
+- `dev/measurements/2026-12-01/470-t10-brief-sizing-week/` - 470 T10: 906 briefs. **Declined**, both open sizing rules: no JOBS
   refusal on a measurement, no numbered form in EDITS.
 - `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/` - 472 T01: the close of 451 measured. CONTEXT_CAP_TOKENS **kept** at 300k (flat
   per-call speed); the rest as its record states (SC-001, SC-002 met; the D14 knob table missing).
-- `docs/records/measurements/2026-12-01/472-t05-plan-reads/` - 472 T05: a builder's plan bytes after make plan-section down 89%. **Adopted**
+- `dev/measurements/2026-12-01/472-t05-plan-reads/` - 472 T05: a builder's plan bytes after make plan-section down 89%. **Adopted**
   (make plan-section stands); levers filed as 472 T22-T24.
-- `docs/records/measurements/2026-12-01/472-t06-hand-on/` - 472 T06: keeping the prefilter's bytes costs 1.5 to 2.7 ms a no-hold call against
+- `dev/measurements/2026-12-01/472-t06-hand-on/` - 472 T06: keeping the prefilter's bytes costs 1.5 to 2.7 ms a no-hold call against
   0.45 to 0.83 ms saved. **Declined**: not built.
-- `docs/records/measurements/2026-12-01/472-t07-cover-binary-hits/` - 472 T07: T574's cover-binary key, 0 of 102 crate runs stood in. **No
+- `dev/measurements/2026-12-01/472-t07-cover-binary-hits/` - 472 T07: T574's cover-binary key, 0 of 102 crate runs stood in. **No
   decision** recorded against this file.
-- `docs/records/measurements/2026-12-01/472-t20-callgrind-task-time/` - 472 T20: 472 T10's callgrind saving not measurable through make.
+- `dev/measurements/2026-12-01/472-t20-callgrind-task-time/` - 472 T20: 472 T10's callgrind saving not measurable through make.
   **Left for more data**: the target filed as 472 T21 (the next date's line).
-- `docs/records/measurements/2026-12-02/callgrind-472-t10-task-time/` - 472 T21's make callgrind, 472 T10's saving measured (2.69 G of
+- `dev/measurements/2026-12-02/callgrind-472-t10-task-time/` - 472 T21's make callgrind, 472 T10's saving measured (2.69 G of
   53.15 G instructions). **Adopted** (the target); the saving a record of 472 T10's change.
-- `docs/records/measurements/2026-12-01/473-t08-hooks-tmpfs/` - 473 T08: each hooks suite's TMPDIR on its own tmpfs (a full run peaks at
+- `dev/measurements/2026-12-01/473-t08-hooks-tmpfs/` - 473 T08: each hooks suite's TMPDIR on its own tmpfs (a full run peaks at
   193 MB of shared memory). **Adopted**.
-- `docs/records/measurements/2026-12-01/t02-link-heal/` - 472 T02: the gate test build's link heal on a broken cache healed (73 s). **Adopted**
+- `dev/measurements/2026-12-01/t02-link-heal/` - 472 T02: the gate test build's link heal on a broken cache healed (73 s). **Adopted**
   as it stands; the narrower drop **declined** (it healed 1 of 7 in 58.5 s, not taken on two tries).
-- `docs/records/measurements/2026-12-01/t04-tmpdir/` - 469 T04: the four guard tests pass under a scratchpad TMPDIR (743/743). **No
+- `dev/measurements/2026-12-01/t04-tmpdir/` - 469 T04: the four guard tests pass under a scratchpad TMPDIR (743/743). **No
   decision**: not reproduced.
-- `docs/records/measurements/2026-12-02/463-t135-d4-cold-trees/` - 463 T135: step 7's eleven trees, their expected cold builds (the tool
+- `dev/measurements/2026-12-02/463-t135-d4-cold-trees/` - 463 T135: step 7's eleven trees, their expected cold builds (the tool
   and guard builds 6 min a pool tree, check 13, land 12) and disk (16 GB a pool tree, about 133 GB in all against 193 free). **Adopted**
   as migration.md's D4 lines; review's and pages' lines are a GUESS (no cache standing).
-- `docs/records/measurements/2026-12-02/463-t136-step7-warm/` - 463 T136: step 7's eleven trees made and warmed in turn, the two builds
+- `dev/measurements/2026-12-02/463-t136-step7-warm/` - 463 T136: step 7's eleven trees made and warmed in turn, the two builds
   4.1 to 6.9 min a tree (57.0 min in all) and 1,752 MB a tree (19.3 GB in all), no tree left cold by the disk floor. **Adopted**
   as migration.md's measured lines under D4's expected ones: the trees stand warm for step 8's cutover; D4's minutes held, its
   disk lines are a grown cache's, not a warmed one's.
-- `docs/records/measurements/2026-12-02/470-t21-page-session-tree/` - 470 T21: a page session needs nothing in a pool tree a builder lacks
+- `dev/measurements/2026-12-02/470-t21-page-session-tree/` - 470 T21: a page session needs nothing in a pool tree a builder lacks
   but one `make record` (5.9 s cold); its marker reaches no reader (a top-level `claude -p`, no `agent_id`); a replay of 201 page
   sessions found 0 of 4,790 writes a confinement would catch and 1,575 `/tmp` writes it would refuse. **Left for the session**: the
   confinement as 470 T79 (build or withdraw); the page sessions' scratch moved off named `/tmp` paths **filed** as 470 T80.
 
 ### 2026-12-03
 
-- `docs/records/measurements/2026-12-03/468-t115-hook-cost-after/` - 468 T115 and T120: 468 T107's before and after hook output in the
+- `dev/measurements/2026-12-03/468-t115-hook-cost-after/` - 468 T115 and T120: 468 T107's before and after hook output in the
   coordinating session, one blocked turn per Stop blocking entry (the unlanded first count gave 189 for 77 blocks). T107's four
   outputs fell from 5,423 to 2,788 bytes an hour (clone-sync's mid-task notice and the lane hold line 0, the wake notice 50 firings
   in 3 h to 5 in 2 h 22 min); blocked turns did not fall (11 in 3 h before, 12 after), every one pool-idle's, 5 of the 12 a pick
@@ -1228,13 +1228,13 @@ A later session reopening one starts from its task's record and its results file
 
 ### 2026-12-04
 
-- `docs/records/measurements/2026-12-04/468-t134-pool-idle-after-t130/` - 468 T134: 468 T130's after-figure. Over the run 13:12Z-15:40Z on
+- `dev/measurements/2026-12-04/468-t134-pool-idle-after-t130/` - 468 T134: 468 T130's after-figure. Over the run 13:12Z-15:40Z on
   2026-12-03, 11 Stop blocks (4.5 an hour; T107 alone 5.1, before it 3.7), none a passed-over pick re-held for a freed tree (T115's
   window: 5 of 12): no pick was named twice and the session gave no `POOL_IDLE_OK`, answering with `make pool-hold` or a handout, so
   T130's comparison had no occasion to fire. Blocked bytes an hour 3,435 to 2,037 (finished-run off the Stop, 468 T131/T132). 4 of
   the 11 were tasks filed mid-run and held at once: **filed** as 468 T146 (468 T140's pause covers only a stopped run). **Adopted**
   (T130 as built).
-- `docs/records/measurements/2026-12-04/470-t105-prompt-cache-order/` - 470 T105: the prompt cache order of a headless launch (Claude Code
+- `dev/measurements/2026-12-04/470-t105-prompt-cache-order/` - 470 T105: the prompt cache order of a headless launch (Claude Code
   2.1.333, request bodies read through a logging proxy). The one shared cache point is the end of the system prompt; the user
   CLAUDE.md, git status and the brief follow it, and the working directory sits AFTER the brief, in a system-role message with the
   skills and agent lists. So a fixed launch directory, the brief's line order and `--exclude-dynamic-system-prompt-sections` (read
@@ -1242,7 +1242,7 @@ A later session reopening one starts from its task's record and its results file
   claude.ai connectors takes a builder's first request from 12,967 read / 18,899 written to 20,844 / 8,126 (weighted -53%), a
   tier-cycle's to 17,917 / 7,584 (-23%): **filed** as 470 T109. A pool-tree launch loads no project CLAUDE.md at all (excludes),
   and is held ~300 s at its end by a project Stop hook: **filed** as 470 T110.
-- `docs/records/measurements/2026-12-04/470-t118-host-io-line/` - 470 T118: the host-io step-down's line (`HOST_DOWN_PCT` 5.0 on io full
+- `dev/measurements/2026-12-04/470-t118-host-io-line/` - 470 T118: the host-io step-down's line (`HOST_DOWN_PCT` 5.0 on io full
   avg300, a GUESS), read over the sampler's 43.5 h (2026-12-03T03:43Z to 2026-12-05T02:40Z). The io is this container's own
   (own 0.93 of host over 5%; the other containers' avg60 max 3.4%). The lane's gate and the tier drive it: pool builders' checks
   alone average 0.25% avg10, and io does not rise with builder trees at work (1.71 to 1.75 mean at 1 to 3). Over 5% for 4.0% of
@@ -1254,7 +1254,7 @@ A later session reopening one starts from its task's record and its results file
 
 ### 2026-12-05
 
-- `docs/records/measurements/2026-12-05/468-t213-one-compile-lint-cover/` - 468 T213: clippy-driver as the cover build's workspace
+- `dev/measurements/2026-12-05/468-t213-one-compile-lint-cover/` - 468 T213: clippy-driver as the cover build's workspace
   wrapper (the GM's one compile for lint and coverage), over the 32-crate joined family, two cold and two warm runs a variant.
   - **Findings:** the same as the lint passes for the code the cover build compiles. On base 0c8b665810 both name the same two
     `lane` reds. It misses binaries, the four top crates' plain libraries, the `testkit`-off `--lib` pass, the `counters`
@@ -1269,7 +1269,7 @@ A later session reopening one starts from its task's record and its results file
   - **Declined** as a replacement for validation's lint, on the CPU figure (more than the own-crate lint it would replace in both
     rounds), not filed. Two rounds of the three the task asked were run, the third cut at the coordinator's word; the CPU
     verdict holds in both, the wall one is open.
-- `docs/records/measurements/2026-12-05/468-t220-fixup-time/` - 468 T220: where the 27 runner fix-up builders' time went on
+- `dev/measurements/2026-12-05/468-t220-fixup-time/` - 468 T220: where the 27 runner fix-up builders' time went on
   2026-12-05, by class of red taken from each brief's `RED:` line. The sources were their transcripts and Phase events; nothing
   was built.
   - **Lint is not the cost.** The 7 lint-only fix-ups took 49.7 of the 349.6 builder minutes (median 8.0). The 11 red in both
@@ -1284,14 +1284,14 @@ A later session reopening one starts from its task's record and its results file
     - The 6 builder sessions killed and restarted by an appended red, 10.5 min: **468 T228**.
   - **Not filed:** the model's share. It is the coverage work, rooted in the GM's ruling that a builder's first tier runs no
     coverage.
-- `docs/records/measurements/2026-12-05/470-t134-rebuilds/` - 470 T134's rebuild durations over the day, measured by fix-up r264 (lane-220)
+- `dev/measurements/2026-12-05/470-t134-rebuilds/` - 470 T134's rebuild durations over the day, measured by fix-up r264 (lane-220)
   for review finding f279 from the lane's log (`jq` and `awk` over `l7r-lane/lane.jsonl`, 2026-12-06 00:15Z).
   - **Before 470 T134's lines:** a rebuild shows only as the gap from a runner's previous line to its tool-moved `stop`, which
     is an upper bound. The correctness tier had 152 such stops, median 30 s, total 135 min, longest 374 s; check-1249's was 278 s.
   - **After:** 470 T134's own `rebuilt` lines, from 23:33Z: 12 pairs, 5 of which moved the tool (2.2, 60.3, 0.0, 0.0 and 5.5 s).
   - **Adopted** as T134's measurement: from now on, a day's rebuild time is the sum of the `seconds` on its `rebuilt` lines
     where `moved` is true. Nothing filed.
-- `docs/records/measurements/2026-12-05/468-t235-fixup-cover-prewarm/` - 468 T235: 468 T229's fix-up coverage pre-warm on the first
+- `dev/measurements/2026-12-05/468-t235-fixup-cover-prewarm/` - 468 T235: 468 T229's fix-up coverage pre-warm on the first
   fix-ups after it landed (01:08Z on 2026-12-06). Read from the pool log's fix-up briefs, the event logs' `cover-build` and
   pre-warm Phase lines, and each tree's `prewarm.log`.
   - **It warmed nothing:** 0 coverage builds in 2 of 2 fix-ups, and 0 'its coverage build is warm' lines in the pool.
@@ -1306,7 +1306,7 @@ A later session reopening one starts from its task's record and its results file
     - Keep the coverage pre-warm going past a test or lint run, with the red crates first: **468 T254**, ~46 min/day ceiling.
     - The pre-warm's `--cover` and its log are not kept: **468 T255**. r267's log was overwritten within 41 min.
   - **T235 closed:** further fix-ups measure nothing new until T254 lands.
-- `docs/records/measurements/2026-12-06/468-t257-cover-prewarm/` - 468 T257: 468 T254's fix-up coverage pre-warm on the first 3 fix-ups
+- `dev/measurements/2026-12-06/468-t257-cover-prewarm/` - 468 T257: 468 T254's fix-up coverage pre-warm on the first 3 fix-ups
   after it landed (r274, r277, r279; 05:40Z to 13:20Z on 2026-12-06). Read from T235's scripts run in place, each
   `prewarm-<repair>.log` (T255), `make fixup-builders` and `make fixup-reruns`.
   - **Adopted: T254 works.** Its pre-warms warmed 21, 34 and 2 coverage builds, against 0 of 2 before. r274 stopped at its 900 s
@@ -1324,7 +1324,7 @@ A later session reopening one starts from its task's record and its results file
 
 ### 2026-12-07
 
-- `docs/records/measurements/2026-12-07/477-t102-md-reads/` - 477 T102: the `.md` files read most over 2026-11-30 to 2026-12-07 15:00Z
+- `dev/measurements/2026-12-07/477-t102-md-reads/` - 477 T102: the `.md` files read most over 2026-11-30 to 2026-12-07 15:00Z
   (the GM's token-budget ask), read from 2,792 `-diagram*` transcripts. A read is a Read, a Grep, a Bash print, `make
   plan-section`, or a folder `CLAUDE.md` attached as a `nested_memory`. In all, `.md` reads came to 35.43M entry tokens.
   - **The cost is the folder indexes:** folder `CLAUDE.md` files took 17.88M of the 35.43M.
@@ -1358,7 +1358,7 @@ Round two (the 12 of owed #142/#143; 470 T59 outside it, "either way") met all f
 
 472 T25 split the lane's cover step - five family builds one after another, each in its own `cover-<family>` directory with its
 own slot take - into slot wait and compile, from the land tree's `cover-build` and `slot-wait` Phase lines (the record:
-`docs/records/measurements/2026-12-03/472-t25-cover-family-builds/results.md`, its `family_builds.py` and `out.txt`). Since 470 T76, over
+`dev/measurements/2026-12-03/472-t25-cover-family-builds/results.md`, its `family_builds.py` and `out.txt`). Since 470 T76, over
 10 five-family steps: compile 286.7 s a step at the median, slot wait 31.5 s, 10.7% of the two summed (27.5% under T48's
 every-slot hold, 9.3% before it). The five families are one workspace and compile only workspace code each step, `l7r_shared`
 in every one of the five directories. **Filed** as 472 T37: one cargo call for browser, embed, gate and mode_a (guard apart, for
@@ -1425,7 +1425,7 @@ everything the fix-up's commit can reach (its crates and their reverse dependent
 select, spec-lint and the push checks over its delta); a main that moved meanwhile reruns whole. Built as 468 T203. Kept as he
 said: ONE fix-up per batch, and a fix-up that starts at the first one-pass red - both handed to the process reviewer.
 
-**Measured, too few batches** (468 T205, 2026-12-05 ~21:30Z; `docs/records/measurements/2026-12-05/468-t205-partial-rerun/results.md`,
+**Measured, too few batches** (468 T205, 2026-12-05 ~21:30Z; `dev/measurements/2026-12-05/468-t205-partial-rerun/results.md`,
 its table `reruns.txt`): of the four fix-up batches since the knob moved at 18:48Z, lane-213's runner predated T203's code,
 lane-214's fix-up touched the Makefile and `tests/hooks/hookrun.sh` (it reaches everything, 0 kept), and lane-215 and lane-216 kept
 only what the class table's lint row keeps (15 cover crates; 35 of 39 guard suites and 3 cover crates), through a defect - the
@@ -1436,7 +1436,7 @@ stamp beside kept suites), cost 11.8 more gate minutes and a wrongful ejection, 
 misattribution filed as 468 T218. The reach rule's saving is unmeasured: measured again under 468 T223 once 6 or more batches run
 at `fixup-partial` with T222 fixed. What would reopen the value: a later gate red in a crate or suite a re-run kept.
 
-**Measured again, 4 of 6** (468 T223, 2026-12-06 ~03:00Z; `docs/records/measurements/2026-12-06/468-t223-partial-rerun/results.md`,
+**Measured again, 4 of 6** (468 T223, 2026-12-06 ~03:00Z; `dev/measurements/2026-12-06/468-t223-partial-rerun/results.md`,
 its table `reruns.txt`): lane-218 to lane-221 ran with T222 in the runner (lane-222's fix-up still running). Each answered a tier
 review's red, which has no class, so the reach rule alone decided. GUARD SUITES: 36, 61, 47 and 66 of 74 kept, re-runs ran 0 to
 299 suite-seconds against 1,259 to 2,923 at the red attempt, no later gate red in a kept suite, every landing pushed. CRATE CHECKS:
@@ -1445,7 +1445,7 @@ cover (156 to 419 s, 34 crates where a fix-up touched rust/guard/shared) was the
 min. The knob stays `fixup-partial`; the rest measured under 468 T252 (by 468 T251's `measure fixup-reruns`), a review red's class
 row priced as 468 T253.
 
-**Measured, 6 of 6** (468 T252, 2026-12-06 ~06:00Z; `docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md`, its tables
+**Measured, 6 of 6** (468 T252, 2026-12-06 ~06:00Z; `dev/measurements/2026-12-06/468-t252-partial-rerun/results.md`, its tables
 `reruns.txt` and `builder-split.txt`): lane-223 and lane-224 re-ran (5.8 and 7.8 min); lane-222 ended unmerged with main, no
 re-run. Rust cover bounds the re-run in 5 of 6, rust lint in lane-224 (306.3 s against cover's 298.8 s), hooks-test in none
 (longest shard 10.6 and 18.7 s, 69 and 66 suites kept). lane-224's runner carried 468 T253's review-red row: cover kept 27 of 35
@@ -1457,7 +1457,7 @@ harness's 10-minute background limit and run again), clippy 76% of the whole; la
 79 transcripts), T264 (`measure fixup-builders`).
 
 **The fix-up builder measured by a tool** (468 T264, 2026-12-06 ~06:20Z;
-`docs/records/measurements/2026-12-06/468-t264-fixup-builders/results.md`, its output `fixup-builders.txt`): `make fixup-builders` reads
+`dev/measurements/2026-12-06/468-t264-fixup-builders/results.md`, its output `fixup-builders.txt`): `make fixup-builders` reads
 every lane fix-up builder of a window - its transcript's make runs, each run's steps from its `Phase` lines, minutes by make
 target, the model's rest, runs killed or repeated - and gives T252's hand figures back (r273 lint-fix 41.1 over 5 runs,
 crate-checks 32.1 over 3, builder-done 1.3, one kill; r270 13.8, 2.5, 0.5). Over the 4 fix-ups finished 00:00-06:20Z (142.5 min),
@@ -1465,7 +1465,7 @@ crate-checks 32.1 over 3, builder-done 1.3, one kill; r270 13.8, 2.5, 0.5). Over
 T266, the tool marking a crate unchanged since its last clean lint, so T262's saving is read per window.
 
 **T262's saving priced by the tool** (468 T266, 2026-12-06 ~06:45Z;
-`docs/records/measurements/2026-12-06/468-t266-fixup-lint-unchanged/results.md`, its output `fixup-builders.txt`): `make fixup-builders`
+`dev/measurements/2026-12-06/468-t266-fixup-lint-unchanged/results.md`, its output `fixup-builders.txt`): `make fixup-builders`
 now marks each crate a run lint-fixed `first`, `changed` or `UNCHANGED since <run>`, against its builder's last clean `lint --fix`
 of it, from the transcript's edits (`fixup_builders/edits.rs`); `(dep edited)` where only a crate it builds on was edited. Over
 T264's 4 finished fix-ups (142.5 min), 9 crate lints (23.6 min) were UNCHANGED, 10.1 min of them with no dependency edited: T262
@@ -1544,7 +1544,7 @@ Declined: holding the run for the GM's 1-per-2 bar on every filing (all counts m
 
 **DECIDED** (on the GM's ask, 2026-12-05, with the count held at 2 by "host io full avg300 over 5% for 10 min (13.6% now)": "see
 if there's a way to raise builders back up by making sure your disk threshold is a real and important number and not something
-misleading or mistaken"). 470 T118 measured that it is neither (`docs/records/measurements/2026-12-04/470-t118-host-io-line/`, the
+misleading or mistaken"). 470 T118 measured that it is neither (`dev/measurements/2026-12-04/470-t118-host-io-line/`, the
 sampler's 43.5 h, 2026-12-03T03:43Z to 2026-12-05T02:40Z): the host's io full avg300 is this container's own (0.93 of it where
 over 5%; the other containers' avg60 max 3.4%), driven by the lane's gate and the tier, not builders (builder checks alone 0.25%
 avg10 mean; 1.71 to 1.75 with 1 to 3 trees at work). It was over 5% in 4.0% of samples, and over it builder check spans ran 0.98
@@ -1590,7 +1590,7 @@ the trial begins, so the guard reads TRIPPED at the start: `prose` stays fix-in-
 ## Validation's lint goes back to the small lane (468 T231, measured by its builder, 2026-12-06)
 
 **DECIDED** (T231's line: "keep the width or set it 0"): **set it 0**, built by 468 T256. Measured
-(`docs/records/measurements/2026-12-06/468-t231-lint-width/results.md`): in the lane's 15 validations since `LINT_OWN` (2026-12-05T20:16Z
+(`dev/measurements/2026-12-06/468-t231-lint-width/results.md`): in the lane's 15 validations since `LINT_OWN` (2026-12-05T20:16Z
 to 2026-12-06T02:35Z, 8 one pass at a time, 7 wide) the static group's wall was `rust cover`'s in 14, the wide lint ending 109-449
 s before the cover, so the width cannot shorten the group's wall while the cover runs; interleaved in a pool tree at matched load,
 4 runs a side, the wide lint took 154.1 s mean (CPU 169.0 s, 84 units compiled, wide-slot waits 0-109 s) against the lane's 119.3 s
@@ -1642,7 +1642,7 @@ the work, and the last good develop build may be the better fallback for a faile
 ## The guard table's process idents counted before any is written (481 T02, spec FR-004 and SC-003, plan D10 and D11, 2026-12-07)
 
 **DECIDED** by 481's spec and plan, not here: the count is the measurement SC-003 asks to stand before any of 481's idents is
-written, so that the idents written later can be checked against it. **Measured** (`docs/records/measurements/2026-12-07/481-t02-count/`,
+written, so that the idents written later can be checked against it. **Measured** (`dev/measurements/2026-12-07/481-t02-count/`,
 its `count.jsonl` and `groups.tsv`, at base 0c3bc66dfb): the guard table's 85 rows and the knob table's 33 knobs, each read once
 and sorted by hand into the process decisions it enforces, come to 99 idents (91 from rows, 8 from knobs alone), 5 retired, 6
 exceptions. **Command**: no one command counts decisions; the rows and knobs by `grep -c` of the tables' lines less their headers,

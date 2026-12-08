@@ -379,7 +379,7 @@ fn the_view_summarizes_the_record_and_what_moved() {
     let run40 = |stages: serde_json::Value| json!({"summary": {"stages": stages}}).to_string();
     put(
         &dir,
-        "docs/records/work-budget/1.json",
+        "dev/work-budget/1.json",
         &run40(
             json!({"a": {"per": {"40": {"ops": 1500.5}}}, "b": {"per": {"40": {"ops": 7}}}, "roll": {"per": {"40": {"ops": 1}}}}),
         ),
@@ -388,7 +388,7 @@ fn the_view_summarizes_the_record_and_what_moved() {
     assert!(lines(&dir).unwrap().last().unwrap().ends_with("none"));
     put(
         &dir,
-        "docs/records/work-budget/2.json",
+        "dev/work-budget/2.json",
         &run40(
             json!({"c": {"per": {"40": {"ops": -2_500_000}}}, "b": {"per": {"40": {"ops": 7.0}}}, "roll": {"per": {"40": {"ops": 2}}}, "d": {"per": {}}, "e": {"per": {"40": {"ops": true}}}}),
         ),
@@ -413,12 +413,12 @@ fn the_view_summarizes_the_record_and_what_moved() {
         run40(json!({"a": {"per": {"40": {"ops": "many"}}}})),
         "not json".to_owned(),
     ] {
-        put(&dir, "docs/records/work-budget/3.json", &bad);
+        put(&dir, "dev/work-budget/3.json", &bad);
         assert!(lines(&dir).is_err(), "{bad}");
     }
     put(
         &dir,
-        "docs/records/work-budget/3.json",
+        "dev/work-budget/3.json",
         &json!({"summary": {}}).to_string(),
     );
     assert!(lines(&dir)
@@ -426,10 +426,10 @@ fn the_view_summarizes_the_record_and_what_moved() {
         .last()
         .unwrap()
         .ends_with("c -2,500,000 -> 0; b 7 -> 0; e 1 -> 0"));
-    std::fs::write(dir.join("docs/records/work-budget/3.json"), b"\xff").unwrap();
+    std::fs::write(dir.join("dev/work-budget/3.json"), b"\xff").unwrap();
     assert!(lines(&dir).is_err());
-    std::fs::remove_file(dir.join("docs/records/work-budget/3.json")).unwrap();
-    std::fs::create_dir_all(dir.join("docs/records/work-budget/3.json")).unwrap();
+    std::fs::remove_file(dir.join("dev/work-budget/3.json")).unwrap();
+    std::fs::create_dir_all(dir.join("dev/work-budget/3.json")).unwrap();
     assert!(lines(&dir).is_err());
     std::fs::write(dir.join("dev/work-budget.md"), b"\xff").unwrap();
     assert!(lines(&dir).is_err());

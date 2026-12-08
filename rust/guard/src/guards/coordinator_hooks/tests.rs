@@ -80,7 +80,7 @@ fn a_file_is_held_by_whole_components_of_its_path_in_the_clone() {
         "specs/461-lane/contracts/plan.md",
         "specs/449-rust-codebase/port-talk-handoff.md",
         "specs/spec.md",
-        "docs/records/review-ledger.md",
+        "dev/review-ledger.md",
         "docs/rust/x.md",
         "rust",
         "Makefile",
@@ -150,7 +150,7 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
         "specs/461-lane/request.md",
         "specs/461-lane/tasks.md",
         "docs/process/reviewer-notes.md",
-        "docs/records/review-ledger.md",
+        "dev/review-ledger.md",
     ] {
         assert!(edit(&clone, free).is_empty(), "{free}");
     }
@@ -442,7 +442,7 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
     // outside every rule: the measurement's tasks.md and guard-messages writes, the index alone, a check, a pool tree, a read
     put(
         &base.join("free.patch"),
-        "--- a/docs/records/guard-messages.tsv\n+++ b/docs/records/guard-messages.tsv\n",
+        "--- a/dev/guard-messages.tsv\n+++ b/dev/guard-messages.tsv\n",
     );
     // 461 T260: a patch of a file outside the kept files is a write of it, as an edit is
     assert!(refused(
@@ -450,12 +450,12 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
             &clone,
             &format!("git apply {}", base.join("free.patch").display())
         ),
-        "BLOCKED: docs/records/guard-messages.tsv - "
+        "BLOCKED: dev/guard-messages.tsv - "
     ));
     for free in [
         format!("git apply --check {}", base.join("held.patch").display()),
         format!("git apply --cached {}", base.join("held.patch").display()),
-        "git checkout -- docs/records/guard-messages.tsv".to_owned(),
+        "git checkout -- dev/guard-messages.tsv".to_owned(),
         "git checkout staging -- specs/464-develop-to-main-tier/tasks.md".to_owned(),
         "git restore --staged rust/guard/src/lib.rs".to_owned(),
         "git stash list".to_owned(),
@@ -481,7 +481,7 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
     let t1 = pool_tree(&dir).display().to_string();
     for f in [
         "specs/462-efficiency-backlog/plan.md",
-        "docs/records/guard-messages.tsv",
+        "dev/guard-messages.tsv",
     ] {
         put(&pool_tree(&dir).join(f), "x\n");
     }
@@ -503,18 +503,18 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
         "BLOCKED: specs/462-efficiency-backlog/plan.md"
     ));
     let free_diff = format!(
-        "git diff -- docs/records/guard-messages.tsv > {p}; git checkout -- docs/records/guard-messages.tsv; cd {c} && git apply {p}",
+        "git diff -- dev/guard-messages.tsv > {p}; git checkout -- dev/guard-messages.tsv; cd {c} && git apply {p}",
         c = clone.display()
     );
-    // 461 T260: docs/records/guard-messages.tsv is no longer a free file - the diff still names it, not the clone
+    // 461 T260: dev/guard-messages.tsv is no longer a free file - the diff still names it, not the clone
     assert!(refused(
         &bash_at(&clone, &pool_tree(&dir), &free_diff, 1000.0),
-        "BLOCKED: docs/records/guard-messages.tsv - "
+        "BLOCKED: dev/guard-messages.tsv - "
     ));
     // a directory, an appended patch, another strip, no paths, a moved prefix
-    let gm = "docs/records/guard-messages.tsv";
+    let gm = "dev/guard-messages.tsv";
     for whole in [
-        format!("git -C {t1} diff -- docs > {p}; git apply {p}"),
+        format!("git -C {t1} diff -- dev > {p}; git apply {p}"),
         format!("git -C {t1} diff -- {gm} >> {p}; git apply {p}"),
         format!("git -C {t1} diff -- {gm} > {p}; git apply -p2 {p}"),
         format!("git -C {t1} diff > {p}; git apply {p}"),
@@ -717,7 +717,7 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
     for f in [
         "Makefile",
         "CLAUDE.md",
-        "docs/records/guard-messages.tsv",
+        "dev/guard-messages.tsv",
         "dev/x.md",
     ] {
         put(&clone.join(f), "x\n");
@@ -756,14 +756,14 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
     let tree = format!("echo x > {}/docs/x.md", pool_tree(&dir).display());
     for free in [
         "printf x | tee -a specs/461-lane/request.md >> docs/process/reviewer-notes.md".to_owned(),
-        "echo row >> docs/records/review-ledger.md".to_owned(),
+        "echo row >> dev/review-ledger.md".to_owned(),
         "sed -i 's/T1/T1 [perf]/' specs/461-lane/tasks.md".to_owned(),
         "scripts/sync-with-main.sh done > .git/sync-done.log 2>&1".to_owned(),
         "echo x > /tmp/claude-1000/scratchpad/docs/process/audits/x.md".to_owned(),
         tree,
         "make task-add F=461 TITLE=\"docs/guards.md\" > .git/t.log".to_owned(),
-        "git checkout -- docs/records/guard-messages.tsv".to_owned(),
-        "git restore docs/records/guard-messages.tsv 2>&1 | tail -1".to_owned(),
+        "git checkout -- dev/guard-messages.tsv".to_owned(),
+        "git restore dev/guard-messages.tsv 2>&1 | tail -1".to_owned(),
         "git checkout HEAD -- dev".to_owned(),
         "COORDINATOR_EDIT_OK=\"a typo in docs\" sed -i 's/a/b/' docs/guards.md".to_owned(),
     ] {

@@ -27,5 +27,5 @@ load (2026-12-06 01:13Z, load 19-34 on 22 cores, eight rounds): before T142 (`a4
 1,145, median 1,776. The split's saving is within the run-to-run spread, and the ~200 ms target is not met: the command is
 CPU-bound (user time 1.1-1.9 s) on 2.3-2.6G instructions, most of them the ranking itself (`policy::ranked` 46%,
 `repairs::open_in` 25%), so the target would need an order of magnitude less work, not a faster parse. Closed at this measured
-state; the figures and method are `docs/records/measurements/2026-12-06/470-t154-builder-next/results.md`, the three callgrind runs
-`docs/records/measurements/2026-12-06/callgrind-470-t154-builder-next/`.
+state; the figures and method are `dev/measurements/2026-12-06/470-t154-builder-next/results.md`, the three callgrind runs
+`dev/measurements/2026-12-06/callgrind-470-t154-builder-next/`.

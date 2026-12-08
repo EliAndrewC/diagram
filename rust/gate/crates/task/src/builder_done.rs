@@ -1,7 +1,7 @@
 //! `l7r-gate builder-done` (feature 451 T394; the GM, 2026-11-27, on `make task-time`'s 123.3 blocking minutes for the second tier:
 //! "if our tooling indicates that we have spent over 2 hours blocking on the second tier then that's a HUGE problem, either with
 //! our measurements or with our process, and we should get to the botom of that ASAP"): A POOL TREE GOES TO ITS NEXT TASK THE
-//! MOMENT ITS BUILDER'S WORK IS COMMITTED. Measured 2026-11-27 (`docs/records/measurements/2026-11-27/tree-idle/results.md`): the three warm
+//! MOMENT ITS BUILDER'S WORK IS COMMITTED. Measured 2026-11-27 (`dev/measurements/2026-11-27/tree-idle/results.md`): the three warm
 //! trees stood idle 336 of 1,440 tree-minutes (23%) of an eight-hour window with the queue never short, because the coordinating
 //! session worked a builder's end in the order commit, carry, resolve, check, land - and only then briefed the next builder.
 //! Nothing requires that order: a linked worktree's commit is in the clone's object store, and `make carry` takes `COMMIT=`.

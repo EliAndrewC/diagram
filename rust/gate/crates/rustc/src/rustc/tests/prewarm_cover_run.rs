@@ -1,7 +1,7 @@
 //! A FIX-UP'S COVERAGE PRE-WARM GOES ON PAST ITS BUILDER'S TEST RUN, THE GATE'S RED CRATES FIRST (468 T254): 468 T229's `--cover`
 //! pre-warm warmed 0 coverage builds in 2 of 2 fix-ups - the builder's first `rust-test` or `lint-fix`, 2 to 3 min after the
 //! handout, ended it with its coverage builds still queued behind 34 or 35 test builds, and a test or lint run never builds them
-//! (`docs/records/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md`). A coverage build has its own cover directory, so a test
+//! (`dev/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md`). A coverage build has its own cover directory, so a test
 //! or lint run takes the test builds and lint passes from the pre-warm and the coverage builds go on until a coverage run starts;
 //! and the red crates named after `--cover` have their coverage builds asked before anything else.
 

@@ -19,7 +19,7 @@ trap 'rm -rf "$D"' EXIT
 A="$D/a"; B="$D/b"
 GATES="review-gate entry-gate claims-gate cohort-gate plan-gate closing-checks static-run review-tree l7r-gate"
 OTHERS="sync-with-main land-tooling state-sync"
-mkdir -p "$A/scripts/hooks" "$A/scripts/gates" "$A/tests/hooks" "$A/dev" "$A/docs/records"
+mkdir -p "$A/scripts/hooks" "$A/scripts/gates" "$A/tests/hooks" "$A/dev"
 git -C "$A" init -q -b main
 stub() { printf '#!/bin/sh\nexit 0\n' > "$1"; chmod +x "$1"; }
 for g in $GATES; do stub "$A/scripts/gates/$g.sh"; done
@@ -45,7 +45,7 @@ EOF
 for g in $GATES $OTHERS l7r-guard parts; do suite "$A" "$g" "the wording of $g"; done
 suite "$A" fx-hooks "the old wording of fx"
 printf 'runs-*\n' > "$A/.gitignore"
-printf 'key\tverdict\tchars\tguard\tkind\tby\tover\thead\n' > "$A/docs/records/guard-messages.tsv"
+printf 'key\tverdict\tchars\tguard\tkind\tby\tover\thead\n' > "$A/dev/guard-messages.tsv"
 # the user-level self-test is not this fixture's: stamped as run, at the key the recipe computes
 uk=$(cat "$HOME/.claude/hooks/test-missing-program-hook.sh" "$HOME/.claude/hooks/missing-program-hook.sh" 2>/dev/null | sha256sum | cut -c1-16)
 mkdir -p "$A/.git/hooks-test" && printf '%s' "$uk" > "$A/.git/hooks-test/missing-program-hook"
@@ -174,10 +174,10 @@ R="$A/.git/hooks-test/rendered"; M="$A/.git/hooks-test/messages"
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"refuse","text":"an older keyed wording of fx, superseded"}\n' > "$R/zz-hooks.sh@0000000000000001.jsonl"
 touch -d '1 hour ago' "$R/zz-hooks.sh@0000000000000001.jsonl"
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"refuse","text":"the old wording of fx"}\n{"guard":"state-sync","event":"PreToolUse","kind":"refuse","text":"a state-sync wording zz renders"}\n' >"$R/zz-hooks.sh@0000000000000002.jsonl"
-printf 'deadbeefdeadbeef\tPASS\t9\tfx-hooks\trefuse\tfixture\t\ta wording no suite renders\n' >> "$A/docs/records/guard-messages.tsv"
+printf 'deadbeefdeadbeef\tPASS\t9\tfx-hooks\trefuse\tfixture\t\ta wording no suite renders\n' >> "$A/dev/guard-messages.tsv"
 out=$(mk "$A" guard-messages SUITE=fx-hooks PRUNE=1); rc=$?
-check "PRUNE=1 keeps a guard's recorded wording another suite renders (its newest keyed rendering)" '[ "$rc" = 0 ] && grep -q "	fx-hooks	refuse	fixture		the old wording of fx$" "$A/docs/records/guard-messages.tsv" || { echo "$out"; false; }'
-check "... and drops the row no suite renders" '! grep -q "^deadbeefdeadbeef" "$A/docs/records/guard-messages.tsv"'
+check "PRUNE=1 keeps a guard's recorded wording another suite renders (its newest keyed rendering)" '[ "$rc" = 0 ] && grep -q "	fx-hooks	refuse	fixture		the old wording of fx$" "$A/dev/guard-messages.tsv" || { echo "$out"; false; }'
+check "... and drops the row no suite renders" '! grep -q "^deadbeefdeadbeef" "$A/dev/guard-messages.tsv"'
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
 check "... and outside PRUNE=1 neither rendering of a suite this tree lacks is judged (477 T137: no key of it here)" '[ "$rc" = 0 ] && case $out in *"1 wordings, each reviewed"*) true ;; *) echo "$out"; false ;; esac'
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"notice","text":"a wording of fx only another suite renders"}\n{"guard":"state-sync","event":"PreToolUse","kind":"refuse","text":"an unreviewed state-sync wording in that suite"}\n' > "$M/yy-hooks.sh.jsonl"

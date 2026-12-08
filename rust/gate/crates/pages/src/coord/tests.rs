@@ -83,7 +83,7 @@ fn append_writes_one_line_and_a_newline_only_where_owed() {
 
 #[test]
 fn a_ledger_row_is_linted_and_closed_with_its_cost() {
-    let ledger = Path::new("/r/docs/records/review-ledger.md");
+    let ledger = Path::new("/r/dev/review-ledger.md");
     assert!(ledger_row_problems(ledger, GOOD).is_empty());
     let bad = ledger_row_problems(ledger, "| 2026-10-02 | glyph-check | privy |");
     assert_eq!(bad.len(), 1);
@@ -117,7 +117,7 @@ fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
     let d = l7r_gate_core::ci::fixtures::scratch("coord-cli");
     let cwd = std::fs::canonicalize(&*d).unwrap();
     std::fs::write(cwd.join("c.md"), "a\nb\n").unwrap();
-    std::fs::create_dir_all(cwd.join("docs/records")).unwrap();
+    std::fs::create_dir_all(cwd.join("dev")).unwrap();
     let home = cwd.to_string_lossy().into_owned();
     let run = |a: &[&str], vars: &[(&str, &str)]| {
         let map: HashMap<String, String> = vars
@@ -169,7 +169,7 @@ fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
         "a\nb\nc \"$x\"\n"
     );
     let agent = run(
-        &["append", "docs/records/review-ledger.md"],
+        &["append", "dev/review-ledger.md"],
         &[("LINE", "| x |"), ("AGENT", "none"), ("HOME", &home)],
     );
     assert_eq!(agent.code, 2);
@@ -186,16 +186,16 @@ fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
     std::fs::write(sub.join("agent-a1.jsonl"), turn).unwrap();
     let row = "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing | - | - |";
     let closed = run(
-        &["append", "docs/records/review-ledger.md"],
+        &["append", "dev/review-ledger.md"],
         &[("LINE", row), ("AGENT", "a1"), ("HOME", &home)],
     );
     assert_eq!(closed.code, 0, "{}", closed.stderr);
     assert_eq!(
-        std::fs::read_to_string(cwd.join("docs/records/review-ledger.md")).unwrap(),
+        std::fs::read_to_string(cwd.join("dev/review-ledger.md")).unwrap(),
         format!("{row} 9 s | 0k in (0k cached) / 0.1k out |\n")
     );
     let lint = run(
-        &["append", "docs/records/review-ledger.md"],
+        &["append", "dev/review-ledger.md"],
         &[("LINE", "| short |")],
     );
     assert!(lint

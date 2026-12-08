@@ -234,7 +234,7 @@ These are the failure modes that have actually cost this project time. They are 
 The GM's standing constraint: *the difference between 5 minutes and 50 minutes to implement a change
 is huge, and inefficient loops have been the single biggest stumbling block.*
 
-**The numbers live in the record, not here**: [`docs/records/timings.md`](../docs/records/timings.md) holds the dated blocks measured
+**The numbers live in the record, not here**: [`dev/timings.md`](../dev/timings.md) holds the dated blocks measured
 before its producer was retired (feature 193), and the run record answers the live cost (`make audit`,
 `l7r-gate measure gatecost <target>`). They are deliberately NOT duplicated into this plan, because a number written in two
 places eventually disagrees with itself.

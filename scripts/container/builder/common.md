@@ -110,7 +110,7 @@ kind that changes source stops at the FIRST TIER's checks.
 - A builder FILES what it finds and leaves, from its own tree (451 T289): `make task-add F=<feature> TITLE="<title, its paths and
   figures>"` prints its id; list it in the report's CANDIDATES as `filed: T<n>`, and at review-tier `builder` write `Not fixed
   here: <why>. Filed as T<n>; lands before T<m>.` in the plan section's item. WHY: on 2026-11-26 unfiled finds cost eight plan
-  review rounds, 23.0 minutes (`docs/records/measurements/2026-11-26/plan-review-rounds/t308-results.md`).
+  review rounds, 23.0 minutes (`dev/measurements/2026-11-26/plan-review-rounds/t308-results.md`).
 - A builder reads its plan sections by `make plan-section T=<task[,task]>` (a section it names by `T=<that id>`; a `### Step <n>`
   unit by `STEP=<n>`, any other heading by `HEADING="<its opening text>"`, 474 T22), never by grep, sed or a Read over plan.md or
   plan-done.md: those carried 3.68 MB of builders' tool results in two days. `CITED=1` (every section named) printed 4.6 to 18

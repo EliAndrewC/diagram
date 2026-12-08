@@ -353,7 +353,7 @@ fn a_directory_beside_the_binary_is_emptied_for_each_process() {
 /// THE HELPER'S OWN SUBDIRECTORY (feature 462 T371, lever B of 451 T365): a process's directories go under `<temp dir>/l7r-tmp`, and its
 /// sweep lists that alone - so a dead process's leftover there goes and one at the temp directory's top level is never read. Measured
 /// 2026-11-26: a listing of a `/tmp` of 5,443 entries was 14 to 16 ms, of a directory that never grew 0.06 ms
-/// (`docs/records/measurements/2026-11-26/tmp-clutter/t365-results.md`). The sweep runs once a process (T370), so a child process shows it.
+/// (`dev/measurements/2026-11-26/tmp-clutter/t365-results.md`). The sweep runs once a process (T370), so a child process shows it.
 #[test]
 fn its_directories_and_its_sweep_stay_in_one_subdirectory() {
     if let Some(note) = std::env::var_os("L7R_TEMPDIR_SUBDIR") {

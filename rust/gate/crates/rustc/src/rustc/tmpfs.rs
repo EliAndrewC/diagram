@@ -2,11 +2,11 @@
 //! binaries side by side (`side.rs`), the coverage pass's runs (`cover.rs`) and the timer's (`times.rs`) - runs inside a user and mount
 //! namespace of its own (`unshare -Urm`) with a tmpfs mounted at its `TMPDIR`, and inside that a nested user namespace mapping the
 //! caller's own uid and gid back (`unshare --map-user --map-group -U`), so the tests run as themselves, not as the namespace's root: a
-//! read-only file still refuses a write, while exec and git work (`docs/records/measurements/2026-11-28/t563-fsync-tmpfs/t563-ns-probe.sh`).
+//! read-only file still refuses a write, while exec and git work (`dev/measurements/2026-11-28/t563-fsync-tmpfs/t563-ns-probe.sh`).
 //! WHY (462 T563, measured 2026-11-28 at load 30-84, four copies at once, two windows an arm): the shared, guard, lane and task suites'
 //! summed wall time went 56.8 s to 33.8 s (-40%; git's `core.fsync=none` alone, `run.rs`'s `UNSYNCED_GIT`, 52.2 s), the tmpfs peaking
 //! about 4.9 MB a suite; their fixture git and the browser test's Chromium profile, both under the tests' TMPDIR, no longer reach the
-//! disk's journal (`docs/records/measurements/2026-11-28/t563-fsync-tmpfs/results.md`).
+//! disk's journal (`dev/measurements/2026-11-28/t563-fsync-tmpfs/results.md`).
 //!
 //! THE LEAK PIN SEES INSIDE IT: the tmpfs lives only in the run's namespace, so from outside its mount point reads empty; each wrapped
 //! run, still inside, appends its tmpfs's entries (two levels, as `find -printf '%P'` names them) to a listing beside the mount point

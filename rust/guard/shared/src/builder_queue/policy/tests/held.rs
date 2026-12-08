@@ -96,8 +96,8 @@ fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
     );
     assert!(named("- [ ] T2 no path at all, rust/ alone").is_empty());
     assert_eq!(
-        named("- [ ] T3 docs/records/measurements/*/x.md"),
-        ["docs/records/measurements"]
+        named("- [ ] T3 dev/measurements/*/x.md"),
+        ["dev/measurements"]
     );
     // f138: a possessive and a line number are no part of a path
     assert_eq!(

@@ -460,16 +460,16 @@ fn the_command_line_refuses_what_it_cannot_read_and_says_why_a_write_failed() {
     ]));
     assert_eq!(said.code, 1);
     assert!(said.stderr.contains("is not a git repository"));
-    // `docs/records` a file: the record cannot be written, and both verbs say so
+    // `dev` a file: the record cannot be written, and both verbs say so
     hamlet(&r, "m", &["farmhouse"]);
     commit(&r, "base");
     sh(&r, "git update-ref refs/remotes/origin/main HEAD");
     hamlet(&r, "m", &["farmhouse", "well"]);
-    put(&r, "docs/records", "a file");
+    put(&r, "dev", "a file");
     let said = run(&r, "set-aside", "t", &["glyph-check--well--m"]);
     assert_eq!(said.code, 1);
     assert!(said.stderr.contains(RECORD), "{}", said.stderr);
-    std::fs::remove_file(r.join("docs/records")).unwrap();
+    std::fs::remove_file(r.join("dev")).unwrap();
     assert_eq!(run(&r, "set-aside", "t", &["glyph-check--well--m"]).code, 0);
     port(&r, "integrated");
     std::fs::set_permissions(

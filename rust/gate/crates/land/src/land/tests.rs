@@ -293,7 +293,7 @@ fn template() -> &'static Path {
                 "{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n"
             ),
         );
-        put(&root, "docs/records/review-ledger.md", "| ledger |\n");
+        put(&root, "dev/review-ledger.md", "| ledger |\n");
         // the builder's review tier, the process these tests were written for (461 T173); `hand_in::tests::decisions` moves it
         put(&root, "dev/switches.json", "{\"review-tier\": {\"state\": \"builder\"}}\n");
         // a Makefile and its make-targets page current, so a landing's first pass does not try to regenerate and commit it each time: a
@@ -498,19 +498,17 @@ fn every_cheap_refusal_is_said_together_and_nothing_runs_long() {
     let row = "\n  held by T9 nine  <- the active task\n      its second line - and T1 cannot land";
     assert!(err.contains(row));
     let asked = fx.answers.asked.borrow().join("\n");
-    assert!(asked.contains("/docs/records/review-ledger.md --refuse --landing 449-x --tasks T1"));
+    assert!(asked.contains("/dev/review-ledger.md --refuse --landing 449-x --tasks T1"));
     // the landing's own write takes its own tasks' plan reviews, an open task's being left to that task's landing (451 T231)
     let write = asked
         .lines()
         .find(|l| l.starts_with("ledger --write-plan-reviews --ledger "));
-    assert!(write
-        .is_some_and(|l| l.ends_with("/docs/records/review-ledger.md --landing 449-x --tasks T1")));
+    assert!(write.is_some_and(|l| l.ends_with("/dev/review-ledger.md --landing 449-x --tasks T1")));
     // ...and of the passes traced to its feature, its own tasks' and no other open task's (451 T305)
     let traced = asked
         .lines()
         .find(|l| l.starts_with("ledger --write specs/449-x/ "));
-    assert!(traced
-        .is_some_and(|l| l.ends_with("/docs/records/review-ledger.md --landing 449-x --tasks T1")));
+    assert!(traced.is_some_and(|l| l.ends_with("/dev/review-ledger.md --landing 449-x --tasks T1")));
     assert!(err.contains("review-gate.sh: a review is owed"));
     assert!(!fx.log().contains("stamp --check"));
 }
@@ -723,8 +721,8 @@ pub(super) fn fx_engine_with_budget(tag: &str, run: &str) -> Fx {
         "dev/work-budget.md",
         "| stage | status |\n|---|---|\n",
     );
-    put(&fx.root, "docs/records/work-budget/1.json", run);
-    put(&fx.root, "docs/records/work-budget/2.json", run);
+    put(&fx.root, "dev/work-budget/1.json", run);
+    put(&fx.root, "dev/work-budget/2.json", run);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "budget"]);
     fx.answer(

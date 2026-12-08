@@ -4,13 +4,13 @@
 # gate or guard sources moved), `scripts/hooks/l7r-guard.sh`'s detached guard build, and `tool-source.sh`'s refresh of develop's tools.
 #
 # WHY: the checks' cargo calls each hold one of the machine's build slots (`rust/gate/crates/rustc/src/rustc/slot.rs`, 451 T284), but
-# these builds took none and wrote no `Phase` line. Measured 2026-11-29 (`docs/records/measurements/2026-11-29/461-t162-builds/results.md`, a
+# these builds took none and wrote no `Phase` line. Measured 2026-11-29 (`dev/measurements/2026-11-29/461-t162-builds/results.md`, a
 # live census 19:59Z-20:33Z): 24.6% of compiler-process looks, up to 10 rustc and 1.49 GiB at once unslotted; and after 464 T62 moved
 # the clone's and the hooks' tools to one shared build of develop's tip, that refresh was the largest unslotted build of all (T207's
-# census, 2026-11-29 22:54Z on, `docs/records/measurements/2026-11-29/461-t207-tool-slots/results.md`).
+# census, 2026-11-29 22:54Z on, `dev/measurements/2026-11-29/461-t207-tool-slots/results.md`).
 #
 # WHICH SLOT: a WIDE slot, waited for in the wide queue as a check's build is (`slot.rs`' `around`). Measured, T207's census (2026-11-29
-# 22:54Z-23:08Z, 416 looks every 2 s, `docs/records/measurements/2026-11-29/461-t207-tool-slots/results.md`): one tree's tool build reached
+# 22:54Z-23:08Z, 416 looks every 2 s, `dev/measurements/2026-11-29/461-t207-tool-slots/results.md`): one tree's tool build reached
 # 11 rustc and 2.54 GiB at once (the develop refresh 10 and 2.40), past the small lane's class (1.42 GiB at the most, the 1.6 GiB of
 # room `slot.rs` prices it into) and at a wide slot's 2.0 GiB. `L7R_TOOL_BUILD_SLOT=small` (a GUESS knob) takes the lane's own rule
 # instead - the lane first, else a wide slot free at that instant, never a place in the wide queue (`around_small`, 451 T347, T425) -
@@ -106,7 +106,7 @@ build_slot_phase() {
 # <dir>/holds.jsonl at the take, the line `rust/gate/crates/rustc/src/rustc/slot/mark.rs` writes for a check's cargo (its header says
 # why and how a reader joins it to the Phase line that closes it), here its step (`tool-build`; `guard-cases` for `tests/hooks/guard-cases.sh`,
 # whose Phase line closes it since 470 T78), `name` the binary and `who` the slot's signature. WHY: a step's Phase line is written at its end, so a build the memguard killed wrote none and no census saw it (the
-# 2026-12-02 01:40:20Z kill, `docs/records/measurements/2026-12-02/470-t45-holder-peaks/results.md`). The file is moved aside to holds.1.jsonl
+# 2026-12-02 01:40:20Z kill, `dev/measurements/2026-12-02/470-t45-holder-peaks/results.md`). The file is moved aside to holds.1.jsonl
 # past 4 MiB, as mark.rs moves it; a mark that cannot be written is skipped. Its `make` is the outermost make's first goal
 # (`_build_slot_make`), as the Phase writer reads it.
 _build_slot_mark() {

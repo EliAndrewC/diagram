@@ -4,9 +4,9 @@
 //! WHY A STREAM AND NOT A STRING: each prefilter read the whole 2.6 MB state into one string to find one key - 2.7 ms and 641 page
 //! faults - and record-edit-hooks then searched it with `split_once` (1.9 ms where `contains` takes 0.25 on the same bytes): 4.8 ms of
 //! a 7.1 ms `PreToolUse` and 2.7 of a 4.7 ms `PostToolUse` on every Bash call, measured 2026-11-27
-//! (`docs/records/measurements/2026-11-27/t507-part-cost/results.md`). The file is now read [`CHUNK`] bytes at a time into one reused buffer
+//! (`dev/measurements/2026-11-27/t507-part-cost/results.md`). The file is now read [`CHUNK`] bytes at a time into one reused buffer
 //! and the key found by `memchr`'s `memmem` over the bytes. Priced against the other two routes on the same arms
-//! (`docs/records/measurements/2026-11-27/t508-prefilter-stream/results.md`), this saved the most outside a hold, the case of nearly every
+//! (`dev/measurements/2026-11-27/t508-prefilter-stream/results.md`), this saved the most outside a hold, the case of nearly every
 //! Bash call. The key is searched in the WHOLE file, never a prefix: the writer sorts the top-level keys, so `plan_holds` and
 //! `plan_snaps` sit after `dispatches`, the bulk of the file (byte 1,999,829 of 2,618,222 on 2026-11-27), and a key's place moves
 //! with every other key's size.

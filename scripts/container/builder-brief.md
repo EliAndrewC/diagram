@@ -2,7 +2,7 @@
 
 Load this file when: you, the coordinating session, are about to dispatch a builder for a code task. A builder reads its own part
 instead, as its brief's `Read` line names it (472 T22: on 2026-12-01 247 of 249 builders read this whole file, then 29,736 bytes,
-2.6 MB of builder context in a day; `docs/records/measurements/2026-12-01/472-t05-plan-reads/results.md`):
+2.6 MB of builder context in a day; `dev/measurements/2026-12-01/472-t05-plan-reads/results.md`):
 
 | file | holds |
 |---|---|
@@ -96,7 +96,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   (`make carry FROM=<the tree> COMMIT=<the commit>` by hand, or after a carry stopped), while the next builder works; `make land` is refused outside the lane's tree (461 T97). Never a hand `git commit` in a pool tree (nor a hand `git add` but a hand-in's conflict's paths), and never the
   carry before the dispatch: measured 2026-11-27, the three warm trees stood idle 23% of an eight-hour window with the queue never
   short, because the tree waited on the carry, its conflicts, the gate and the landing
-  (`docs/records/measurements/2026-11-27/tree-idle/results.md`). `make builder-trees` lists every done commit not yet carried, each with
+  (`dev/measurements/2026-11-27/tree-idle/results.md`). `make builder-trees` lists every done commit not yet carried, each with
   its carry. The SAME task's next builder (its closing half) needs no carry first either (461 T09, plan D14; 451 T398 made it wait):
   its handout applies the task's done commit onto its tree's base uncommitted (the no-commit carry, `make builder-tree` saying
   `it builds on`), and its `make builder-done` supersedes that ref - one ref, one commit of both halves. An apply that does not end
@@ -133,7 +133,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 Why: of 97 builders briefed since 2026-11-24, a brief of 4 or more jobs handed off 52% of the time against 16-22% at 1-3 jobs;
 4 or more files edited, 39-45% against 22% at three or fewer; a brief that began with a measurement, 46% against 25%. A one-turn edit by the
 coordinator costs about half a small builder's tokens (0.3-0.4M against 0.65M); past 5 minutes or several files it costs about
-1.5M, so that work goes to a builder (`docs/records/measurements/2026-11-25/talk-measures/`, `m1b.txt` and `m2b.txt`). The three-job and three-file
+1.5M, so that work goes to a builder (`dev/measurements/2026-11-25/talk-measures/`, `m1b.txt` and `m2b.txt`). The three-job and three-file
 limits are GUESS knobs set where the measured rate steps up.
 
 The block's second line, `Blocks:` (451 T243, the GM 2026-11-25: "a minute should count as blocking. When something else is
@@ -156,4 +156,4 @@ as branches the builder picks from what it has built ("if job 2 is not yet built
 are doing now". A withdrawal stops the builder's own edits, but not an agent or job it already launched in the background
 (T381's plan review ran on after TaskStop), so name what to stop and expect a late notice from it. A message after the
 builder's report resumes a finished builder, which the brief's "ends at its report" rule keeps for a question it asked.
-Measured in `docs/records/measurements/2026-11-27/message-delivery/results.md` (451 T297).
+Measured in `dev/measurements/2026-11-27/message-delivery/results.md` (451 T297).

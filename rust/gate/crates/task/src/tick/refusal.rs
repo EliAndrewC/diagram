@@ -21,7 +21,7 @@ static WAITS: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Waits on\*\*:\s*(
 static LANDED: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\blanded\b"));
 
 /// What lands beside every run and moves on its own (append-only rows), so it is never compared with main.
-const RIDERS: [&str; 1] = ["docs/records/review-ledger.md"];
+const RIDERS: [&str; 1] = ["dev/review-ledger.md"];
 
 /// One tick asked about: the repository, the feature's directory, the task and its note; and what the process hands it, read once
 /// where the command starts so the tests hand their own: `PLAN_REVIEW_OK`, and the tree whose tools the closing check runs (the
@@ -349,11 +349,10 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
         let mut off: Vec<&str> = split(&ahead)
             .into_iter()
             .filter(|f| {
-                // the process records left dev/ for docs/process/ (484 T10), the others for docs/records/ (484 T11): records still
+                // the process records left dev/ for docs/process/ (484 T10) and are records still
                 !f.starts_with("specs/")
                     && !f.starts_with("dev/")
                     && !f.starts_with("docs/process/")
-                    && !f.starts_with("docs/records/")
                     && off_main(root, f)
             })
             .collect();

@@ -1,6 +1,6 @@
 //! THE BUILDERS' QUEUE, AS A FILE CODE READS (feature 451 T313, with T395 and the first half of T297; the GM, 2026-11-26: "what you
 //! are doing sounds like something that we want our tooling to actually enforce. Because otherwise you just have to remember to keep
-//! our tasks in flight"). Measured 2026-11-27 (`docs/records/measurements/2026-11-27/tree-idle/results.md`): the three warm pool trees stood
+//! our tasks in flight"). Measured 2026-11-27 (`dev/measurements/2026-11-27/tree-idle/results.md`): the three warm pool trees stood
 //! idle 336 of 1,440 tree-minutes (23%) with the queue never short - the queue was prose (`queue.md`), so no code could name the
 //! next task. Here: the file's one format ([`parse`]), each entry's state computed and never typed ([`states`]), the overlap of two
 //! entries' files ([`overlap`], T297), the next entry to hand out ([`next`]) and the one rule the Stop guard asks ([`idle`]). The

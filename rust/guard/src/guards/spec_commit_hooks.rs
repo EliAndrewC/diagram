@@ -5,7 +5,7 @@
 //! of git: the staged paths (and the tracked changes under `-a`), or, given a pathspec, the changed paths it names (and the staged
 //! ones too under `-i`). Each must lie under `specs/<feature>-*/`, the feature the commit's message opens with (`<feature>:` or
 //! `<feature> <task>:`, the two agents' subjects), or, where no message is given, the one feature the carried paths name. Neither
-//! commits `docs/records/review-ledger.md` by git (467 T42): two cycles side by side append rows to the one working-tree ledger, and a pathspec
+//! commits `dev/review-ledger.md` by git (467 T42): two cycles side by side append rows to the one working-tree ledger, and a pathspec
 //! commit of it takes the other's uncommitted rows too, so `spec-cycle`'s rows are committed by `make ledger-owed ... COMMIT=`, its
 //! own rows alone, which the refusal names. A path outside is refused, naming the commit limited to the agent's own paths (git leaves
 //! the rest staged, so the other cycle's commit still carries them) and the command that unstages a path staged by mistake. Every
@@ -38,7 +38,7 @@ const TOKEN: &str = "SPEC_COMMIT_OK";
 /// task line in `tasks.md` is the feature's own; the review ledger's rows go by `make ledger-owed ... COMMIT=`, 467 T42).
 const HELD: [(&str, &[&str]); 2] = [("spec-amend", &[]), ("spec-cycle", &[])];
 /// The review ledger, whose rows a `spec-cycle` commits by `make ledger-owed`, never by git (467 T42).
-const LEDGER: &str = "docs/records/review-ledger.md";
+const LEDGER: &str = "dev/review-ledger.md";
 /// One `git commit` of the command: the directory git runs in, its message (if given inline) and its arguments after `commit`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Commit {

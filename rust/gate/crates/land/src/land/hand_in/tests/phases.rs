@@ -1,5 +1,5 @@
 //! The hand-in's Phase lines (feature 462 T586): `make builder-done` held a builder 39 to 157 foreground seconds a task with nothing
-//! in the record saying on what (`docs/records/measurements/2026-11-28/small-task-floor/results.md`, cut 3). Each step writes one line, `src`
+//! in the record saying on what (`dev/measurements/2026-11-28/small-task-floor/results.md`, cut 3). Each step writes one line, `src`
 //! `hand-in` - never `land`, which the readers count as a landing - and each check of the first pass one `pass:<name>` line.
 
 use std::path::Path;

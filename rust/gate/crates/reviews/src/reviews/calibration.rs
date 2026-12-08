@@ -3,7 +3,7 @@
 //! (`docs/process/REVIEWER_CALIBRATION/`). The GM, 2026-12-07 (RN-100): "we should be tuning the degree of 'adversarialness'".
 //!
 //! THE TWO MEASURES (the session's, FR-028), read for each reviewer - the `check` of the review ledger's measured table
-//! (`docs/records/review-ledger.md`, feature 294 on) and the reviewer a round arbiter's ruling names:
+//! (`dev/review-ledger.md`, feature 294 on) and the reviewer a round arbiter's ruling names:
 //! - TOO HARSH: its findings often overturned by the round arbiter, or fixed with no visible change. A capped round's `accept`
 //!   (`specs/*/arbiter.jsonl`, `kind` `round`) closes the unit whether its reviewer was upheld (its last round clean, its findings
 //!   applied or filed) or a standing finding waived - of 8 modal accepts read in full on 2026-12-07, 7 upheld their reviewer
@@ -341,7 +341,7 @@ fn features(root: &Path) -> Vec<PathBuf> {
 ///
 /// An unreadable ledger, named.
 pub fn read(root: &Path) -> Result<Calibration, String> {
-    let path = root.join("docs/records/review-ledger.md");
+    let path = root.join("dev/review-ledger.md");
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut c = Calibration::default();
     let runs = ledger(&universal(&text), &mut c.by);

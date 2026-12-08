@@ -95,7 +95,7 @@ fn a_scratch_file_at_the_repository_s_root_is_refused() {
     put(&b1, "NOTICE.md", "n\n");
     put(
         &b1,
-        "docs/records/measurements/2026-12-04/468-t151-x/468-t151-run.log",
+        "dev/measurements/2026-12-04/468-t151-x/468-t151-run.log",
         "r\n",
     );
     assert_eq!(done(&root, &e, "T01", "m", "").code, 0);

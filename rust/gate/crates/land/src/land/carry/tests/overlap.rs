@@ -36,7 +36,7 @@ fn each_class_is_named() {
         ("specs/468-x/noted.jsonl", "spec"),
         ("docs/make-targets.html", "generated"),
         ("dev/claims-index.json", "generated"),
-        ("docs/records/review-ledger.md", "record-log"),
+        ("dev/review-ledger.md", "record-log"),
         ("research/not-kept.jsonl", "record-log"),
         ("Makefile", "registry"),
         (

@@ -169,11 +169,11 @@ fn the_pulls_driver_refuses_a_wrong_call_and_a_failed_merge() {
         "/nonexistent/t187/a".to_owned(),
         "/nonexistent/t187/b".to_owned(),
     ];
-    let got = drive(&gone, "docs/records/claims-section-words.jsonl");
+    let got = drive(&gone, "dev/claims-section-words.jsonl");
     assert_eq!(got.code, 1);
     assert!(
         got.stderr.starts_with(
-            "land --merge-union: git merge-file --union of docs/records/claims-section-words.jsonl failed: "
+            "land --merge-union: git merge-file --union of dev/claims-section-words.jsonl failed: "
         ),
         "{}",
         got.stderr

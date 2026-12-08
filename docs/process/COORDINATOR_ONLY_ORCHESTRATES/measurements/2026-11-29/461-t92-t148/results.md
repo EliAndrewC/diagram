@@ -73,8 +73,8 @@ The clone's writes that touched a held file:
   Each is a hand carry. Rule (c) asks `CARRY_HERE_OK` of `make carry` but nothing of the `git merge` that does the same carry. I
   counted apart and did not count: 10 `pull` merges of origin (a sync; 9 wrote 19 held paths) and 3 `commit (cherry-pick)`
   entries (`make carry`'s own, whose `carry-here-ok` escapes are in the log).
-- Not held: the 2 `git apply` calls (`gm-verdicts.patch` and `gm-v2.patch`, both `+++ b/docs/records/guard-messages.tsv`), 2
-  `checkout -- docs/records/guard-messages.tsv`, and 2 `checkout <rev> -- specs/464.../tasks.md`.
+- Not held: the 2 `git apply` calls (`gm-verdicts.patch` and `gm-v2.patch`, both `+++ b/dev/guard-messages.tsv`), 2
+  `checkout -- dev/guard-messages.tsv`, and 2 `checkout <rev> -- specs/464.../tasks.md`.
 
 **Verdict.** ARISEN. Since the guard stood, the main session wrote held files in its clone through git, with no escape and no log
 row, in **4 single-file writes** (1 a held plan.md taken from another branch, 3 discards of its own rust/ edits) and **37 merge

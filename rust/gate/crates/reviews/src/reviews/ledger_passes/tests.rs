@@ -56,7 +56,7 @@ pub(super) fn world(tag: &str, log: &[String]) -> (l7r_shared::tempdir::Held<Pat
         std::fs::create_dir_all(r).unwrap();
         sh(r, "git init -q");
     }
-    put(&repo, "docs/records/review-ledger.md", HEAD);
+    put(&repo, "dev/review-ledger.md", HEAD);
     put(&repo, "specs/449-x/plan-review.json", &json!({"tasks": {"T6": {"reviewed": "2026-11-01"}}, "blocks": {"b": {"reviewed": "2026-11-02"}, "c": 1}}).to_string());
     put(
         &repo,
@@ -118,14 +118,14 @@ pub(super) fn world(tag: &str, log: &[String]) -> (l7r_shared::tempdir::Held<Pat
 }
 
 fn ledger(env: &Env) -> String {
-    std::fs::read_to_string(env.cwd.join("docs/records/review-ledger.md")).unwrap()
+    std::fs::read_to_string(env.cwd.join("dev/review-ledger.md")).unwrap()
 }
 
 fn usage_lines(env: &Env) -> String {
     std::fs::read_to_string(env.tree.join(".git/tool-usage.jsonl")).unwrap_or_default()
 }
 
-const L: [&str; 2] = ["--ledger", "docs/records/review-ledger.md"];
+const L: [&str; 2] = ["--ledger", "dev/review-ledger.md"];
 
 #[test]
 fn the_owed_passes_are_reported_refused_and_kept() {
@@ -172,7 +172,7 @@ fn the_owed_passes_are_reported_refused_and_kept() {
     let refused = cli(&args(&[&L[..], &["--refuse"]].concat()), &env);
     assert_eq!((refused.code, refused.stdout.as_str()), (1, ""));
     assert!(refused.stderr.contains("LEDGER_ROWS_OK"));
-    put(&env.cwd, "docs/records/review-ledger.md", &format!("{HEAD}| 2026-11-01 | quote-check | s | PASS | - | nothing | - | nothing | 12 s | 1k in (0k cached) / 1.6k out |\n| 2026-11-01 | glyph-check | s | PASS | - | nothing | - | nothing | 5 s | 1k in (0k cached) / 0.5k out |\n"));
+    put(&env.cwd, "dev/review-ledger.md", &format!("{HEAD}| 2026-11-01 | quote-check | s | PASS | - | nothing | - | nothing | 12 s | 1k in (0k cached) / 1.6k out |\n| 2026-11-01 | glyph-check | s | PASS | - | nothing | - | nothing | 5 s | 1k in (0k cached) / 0.5k out |\n"));
     assert_eq!(cli(&args(&L), &env).stdout, "");
     let passes: serde_json::Value = serde_json::from_str(&passes_cli(&[], &env).stdout).unwrap();
     assert_eq!(passes[0]["wall"], json!("12 s"));
@@ -380,7 +380,7 @@ fn what_the_python_raised_fails_the_run() {
         cli(&args(&["--ledger", "no/dir/l.md", "--write", "x"]), &env).code,
         1
     );
-    std::fs::write(env.cwd.join("docs/records/review-ledger.md"), [0xff_u8]).unwrap();
+    std::fs::write(env.cwd.join("dev/review-ledger.md"), [0xff_u8]).unwrap();
     assert_eq!(cli(&args(&L), &env).code, 1);
     std::fs::write(env.cwd.join(".git/check-passes.jsonl"), [0xff_u8]).unwrap();
     assert_eq!(passes_cli(&[], &env).code, 1);
@@ -428,7 +428,7 @@ fn the_log_and_the_kept_costs_follow_the_working_directory() {
     let log = d.join("log.jsonl").to_string_lossy().into_owned();
     let ledger = env
         .cwd
-        .join("docs/records/review-ledger.md")
+        .join("dev/review-ledger.md")
         .to_string_lossy()
         .into_owned();
     let got = cli(
@@ -580,7 +580,7 @@ fn a_commit_carries_only_its_own_rows() {
     ];
     let (_d, env) = world("own-commit", &log);
     let repo = env.cwd.clone();
-    sh(&repo, "git -c user.name=t -c user.email=t@t add docs/records/review-ledger.md && git -c user.name=t -c user.email=t@t commit -qm base");
+    sh(&repo, "git -c user.name=t -c user.email=t@t add dev/review-ledger.md && git -c user.name=t -c user.email=t@t commit -qm base");
     let other = cli(
         &args(
             &[
@@ -614,7 +614,7 @@ fn a_commit_carries_only_its_own_rows() {
     assert_eq!(got.code, 0, "{}", got.stderr);
     let said = got.stdout.contains("1 row(s) written") && got.stdout.contains("committed as ");
     assert!(said, "{}", got.stdout);
-    let committed = git_out(&repo, &["show", "HEAD:docs/records/review-ledger.md"]);
+    let committed = git_out(&repo, &["show", "HEAD:dev/review-ledger.md"]);
     let mine = committed.contains("| applied or filed as mine");
     assert!(mine, "{committed}");
     assert!(!committed.contains("the other's"), "{committed}");
@@ -630,7 +630,7 @@ fn a_commit_carries_only_its_own_rows() {
     assert_eq!(git_out(&repo, &["diff", "--cached", "--name-only"]), "");
     assert_eq!(
         git_out(&repo, &["diff", "--name-only"]),
-        "docs/records/review-ledger.md\n"
+        "dev/review-ledger.md\n"
     );
     // nothing owed: nothing committed
     let none = cli(

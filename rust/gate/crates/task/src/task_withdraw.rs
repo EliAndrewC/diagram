@@ -16,7 +16,7 @@
 //! task-unstart` named), held by a builder's pool tree with no start made (the pool's registry, `make builder-tree-release` named:
 //! 451 T366 - on 2026-11-26 `make task-withdraw F=451 T="T322 T359"` named no refusal for T359 while its builder held a tree), already ticked, not filed, with code carried in the clone (a commit since `origin/main` whose subject's head
 //! names the feature's number and the task: `451 T359: ...`, and that changes a file outside `specs/`, `docs/process/audits/` and
-//! `docs/records/review-ledger.md` - a filing or a move stays withdrawable, 464 T156), with an open box under its line (a `research: physical` task's boxes: a
+//! `dev/review-ledger.md` - a filing or a move stays withdrawable, 464 T156), with an open box under its line (a `research: physical` task's boxes: a
 //! ticked task holding one is never archived), or the feature's last open boxes (the last tick runs the closing check; this does not).
 //! The reserved id stays taken (`task-ids.txt`): a withdrawn id is never filed again. The filing lock (`task_add`'s) is held from the
 //! read to the write, so a `make task-add` beside it loses nothing.
@@ -69,13 +69,13 @@ fn names(subject: &str, number: &str, task: &str) -> bool {
 }
 
 /// The subjects of the commits that carry code, from `git log --format=%x01%s --name-only`: a commit whose every changed path is under
-/// `specs/` or `docs/process/audits/`, or is `docs/records/review-ledger.md`, is a filing, a move or a record, never a task's code (464 T156: on
+/// `specs/` or `docs/process/audits/`, or is `dev/review-ledger.md`, is a filing, a move or a record, never a task's code (464 T156: on
 /// 2026-11-30 the commit "461 T251 moved to 462 T625; ..." changed only tasks.md and request.md and held T251's withdrawal).
 fn code_subjects(log: &str) -> String {
     let record = |p: &str| {
         p.starts_with("specs/")
             || p.starts_with("docs/process/audits/")
-            || p == "docs/records/review-ledger.md"
+            || p == "dev/review-ledger.md"
     };
     log.split('\u{1}')
         .filter_map(|commit| {

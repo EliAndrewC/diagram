@@ -12,7 +12,7 @@
 /// The field's opening, as written on a task's line.
 pub const OPEN: &str = "[benefit: ";
 /// The field's form, as a refusal names it.
-pub const FORM: &str = "[benefit: <n> min/day, <source>] or [benefit: <n> turns/day, <source>] - <n> a number, <source> the record of a measured figure (a docs/records/measurements/ path, a task) or GUESS";
+pub const FORM: &str = "[benefit: <n> min/day, <source>] or [benefit: <n> turns/day, <source>] - <n> a number, <source> the record of a measured figure (a dev/measurements/ path, a task) or GUESS";
 /// The value an unknown benefit is written with (`BENEFIT_OK=`'s filing): the field present, read as unestimated.
 pub const UNKNOWN: &str = "unknown, GUESS";
 /// Minutes of the session's wall clock one turn costs, to rank `turns/day` beside `min/day` (GUESS, a knob: unmeasured; a turn of

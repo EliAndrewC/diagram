@@ -92,7 +92,7 @@ impl Land {
     /// this feature - its claims round's above all (405 T39, D13). Asked in the first pass, and again after the claims wait (405 T52,
     /// D27: T49's claims round ran beside the gate, after the first pass, and its row was written by hand).
     pub(super) fn write_ledger(&self, d: &Path, tasks: &[String]) -> Result<(), String> {
-        let ledger = self.root.join("docs/records/review-ledger.md");
+        let ledger = self.root.join("dev/review-ledger.md");
         let ledger = ledger.to_string_lossy();
         // its own tasks' plan reviews are this landing's to write, open as they still are before the tick; every other open task's
         // is left to that task's landing (451 T231, `reviews`' `ledger_passes/left.rs`)
@@ -121,7 +121,7 @@ impl Land {
             "--tasks",
             &ticks,
         ]);
-        if !self.dirty(&["docs/records/review-ledger.md"])?.is_empty() {
+        if !self.dirty(&["dev/review-ledger.md"])?.is_empty() {
             self.record_commit(&[
                 "git",
                 "commit",
@@ -129,7 +129,7 @@ impl Land {
                 "-m",
                 "the review passes' ledger rows, written at landing (make land)",
                 "--",
-                "docs/records/review-ledger.md",
+                "dev/review-ledger.md",
             ])?;
         }
         Ok(())
@@ -144,7 +144,7 @@ impl Land {
     /// A hand-in's ask (the root the pool tree the registry holds for `tasks`) counts only those tasks' passes the same way (461 T124,
     /// `left/hand_in.rs`): no variable, the registry alone.
     pub(super) fn ledger_refusal(&self, d: &Path, tasks: &[String]) -> String {
-        let ledger = self.root.join("docs/records/review-ledger.md");
+        let ledger = self.root.join("dev/review-ledger.md");
         let (name, ticks, at) = (name_of(d), tasks.join(" "), ledger.to_string_lossy());
         let asked = [
             "--ledger",

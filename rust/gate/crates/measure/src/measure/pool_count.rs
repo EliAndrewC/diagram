@@ -1,5 +1,5 @@
 //! THE TREES HELD AGAINST THE BUILDER COUNT, REPLAYED FROM THE POOL'S LOG (470 T67, promoting 470 T66's
-//! `docs/records/measurements/2026-12-02/470-t66-held-vs-count/replay.py` as the hand-in's 461 T211 notice asked): `make pool-count`.
+//! `dev/measurements/2026-12-02/470-t66-held-vs-count/replay.py` as the hand-in's 461 T211 notice asked): `make pool-count`.
 //!
 //! The pool's log (`<git common dir>/builder-pool.log`) carries each `take`, `release`, `done` and `brief` line, and each line's
 //! `builders` is the count the handout read. Over a window this says:

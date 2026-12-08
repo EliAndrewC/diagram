@@ -261,7 +261,7 @@ fn args_of(dir: &Path) -> String {
 /// THE LARGEST PROCESS OUTSIDE THE BUILDS (461 T163): its pid, command name, command line and resident bytes (`VmRSS` of its
 /// `status`), a process of the builds' own ([`BUILDS`]) or one whose program is under a `target/` directory (a test binary, a build
 /// script) left out - so a resident that is no build's shows in the samples (on 2026-11-28 the session's rust-analyzer grew from 1.4
-/// to 3.2 GiB over six hours and no sample said so: `docs/records/measurements/2026-11-28/t35-builders/`). The pid and command line since 461
+/// to 3.2 GiB over six hours and no sample said so: `dev/measurements/2026-11-28/t35-builders/`). The pid and command line since 461
 /// T209: an `l7r-gate` of 1.23 GiB was the largest 2026-11-29 16:01-16:11Z and no record said which one, nor whether it grew. None
 /// where no process gives a size.
 fn largest(proc: &Path) -> Option<Top> {

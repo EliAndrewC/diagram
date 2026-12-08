@@ -163,5 +163,5 @@ fn no_reader_of_the_review_ledger_takes_a_row_as_a_task_s_state() {
         .map(|(f, _)| (*f).to_owned())
         .collect();
     pinned.sort();
-    assert_eq!(found, pinned, "a reader of docs/records/review-ledger.md was added or removed: write what it reads the rows for in LEDGER_READERS - never a task's state (D21 step 3's rule (v))");
+    assert_eq!(found, pinned, "a reader of dev/review-ledger.md was added or removed: write what it reads the rows for in LEDGER_READERS - never a task's state (D21 step 3's rule (v))");
 }

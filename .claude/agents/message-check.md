@@ -12,7 +12,7 @@ omitClaudeMd: true
 Feature 451 T170 (the GM 2026-11-23, on hook output length: *"could we accomplish the same thing with no loss of fidelity and
 fewer tokens? ... Maybe even something mechanically enforced"*). Every guard message a hook suite renders is held to a budget by
 `make hooks-test`, and a message whose wording is new or changed fails it until this check has passed it, recorded by the
-message's content key in `docs/records/guard-messages.tsv`. Dispatch it once on the bundle `make guard-messages BUNDLE=1` writes - the MANIFEST.md
+message's content key in `dev/guard-messages.tsv`. Dispatch it once on the bundle `make guard-messages BUNDLE=1` writes - the MANIFEST.md
 path its last line prints, each tree's and suite's own (477 T21) - which holds every unit `make guard-messages` names, each judged on its own; Sonnet at medium effort (short texts against a fixed rubric).
 Where the bundle holds no older text for a changed message, the session appends it (the guard's text at HEAD) before dispatching.
 

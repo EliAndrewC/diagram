@@ -1,7 +1,7 @@
 //! THE HOLD'S START MARK (feature 470 T49): a holder killed mid-run - the memguard's kill of the compile that put the machine past
 //! its line - writes no `Phase` line, for a step's line is written at its end, so every census of holders read from the event logs
 //! missed exactly the holder that mattered. At the 2026-12-02 01:40:20Z kill (9.53 GiB), from 01:38:42Z to 01:39:04Z 12 to 19 rustc
-//! and 7.33-8.00 GiB had only a one-crate lint recorded (`docs/records/measurements/2026-12-02/470-t45-holder-peaks/results.md`).
+//! and 7.33-8.00 GiB had only a one-crate lint recorded (`dev/measurements/2026-12-02/470-t45-holder-peaks/results.md`).
 //!
 //! So each slot TAKEN writes one JSON line at its take, before the cargo starts, to `holds.jsonl` beside the slot files - in the
 //! slot directory, so it is machine-wide as the slots are, and a scratch directory's holds (a test's, a measurement script's) stay in

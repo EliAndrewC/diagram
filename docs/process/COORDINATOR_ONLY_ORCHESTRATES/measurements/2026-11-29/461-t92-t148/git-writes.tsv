@@ -27,7 +27,7 @@
 2026-11-29T02:45:59	Drw4to	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
 2026-11-29T03:00:36	rHqQUa	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
 2026-11-29T03:01:13	Dt6icn	-	/diagram/.clones/diagram-backlog	merge	--no-edit bb7fb7c5c7 > .git/merge-t135.log 2>
-2026-11-29T03:41:02	RN1Udx	-	/diagram/.clones/diagram-backlog	checkout	-- docs/records/guard-messages.tsv  # DISCARD_OK: the four verdict rows copied to a patch, applied in the clone
+2026-11-29T03:41:02	RN1Udx	-	/diagram/.clones/diagram-backlog	checkout	-- dev/guard-messages.tsv  # DISCARD_OK: the four verdict rows copied to a patch, applied in the clone
 2026-11-29T03:41:02	RN1Udx	-	/diagram/.clones/diagram-backlog	apply	/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/gm-verdicts.patch
 2026-11-29T03:44:12	Xx558g	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
 2026-11-29T03:49:15	Q4ji1b	-	/diagram/.clones/diagram-backlog	merge	--no-edit 51d34afb14 > .git/merge-t136.log 2>
@@ -38,7 +38,7 @@
 2026-11-29T04:32:09	wHuNF4	EDIT_OK	/diagram/.clones/diagram-backlog	merge	--no-edit staging > /dev/null 2>
 2026-11-29T04:32:09	wHuNF4	EDIT_OK	/diagram/.clones/diagram-backlog	merge	--no-edit b07d0a74e6 > .git/merge-t137.log 2>
 2026-11-29T04:37:48	FUWJvL	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
-2026-11-29T04:44:24	KebMd9	-	/diagram/.clones/diagram-backlog	checkout	-- docs/records/guard-messages.tsv  # DISCARD_OK: the verdict row copied to a patch for the clone
+2026-11-29T04:44:24	KebMd9	-	/diagram/.clones/diagram-backlog	checkout	-- dev/guard-messages.tsv  # DISCARD_OK: the verdict row copied to a patch for the clone
 2026-11-29T04:44:24	KebMd9	-	/diagram/.clones/diagram-backlog	apply	/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/gm-v2.patch
 2026-11-29T05:05:01	TgBmGx	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
 2026-11-29T05:10:25	QmWnqa	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>

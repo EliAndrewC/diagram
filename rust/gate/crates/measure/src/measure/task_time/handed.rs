@@ -2,7 +2,7 @@
 //! lines a hand-in writes (`src` `hand-in`, 462 T586, `rust/gate/crates/land/src/land/phase.rs`): each step's lines, their median,
 //! range and sum, the time inside a hand-in that no step's line covers, and the hand-in whole. WHY: T586 wrote the lines so the
 //! hand-in's floor could be told apart (`make builder-done` held a builder 39 to 157 s in the six smallest tasks of 2026-11-28,
-//! `docs/records/measurements/2026-11-28/small-task-floor/results.md`), and no table read them.
+//! `dev/measurements/2026-11-28/small-task-floor/results.md`), and no table read them.
 //!
 //! A HAND-IN is its `end` line: its span the hand-in whole, inside the window by its end. Its steps are the lines of the same task,
 //! feature and session inside that span. A part's line nests in its step's span - `pass:<name>` in `first-pass`'s, `apply:<part>`

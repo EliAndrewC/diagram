@@ -2,7 +2,7 @@
 //! coverage build with `-p` for the crates that owe it, and cargo unifies features over what one call selects: a feature a
 //! dev-dependency turns on - `testkit` of `core`, `research`, `registry`, `owed` and `archive` - was on in one call and off in the
 //! next, so the library and every crate above it was compiled again under another hash. After a touch of `core` the 28 gate
-//! manifests' test builds ran rustc 75 times for 58 targets (measured 2026-11-26, `docs/records/measurements/2026-11-26/feature-unify/`).
+//! manifests' test builds ran rustc 75 times for 58 targets (measured 2026-11-26, `dev/measurements/2026-11-26/feature-unify/`).
 //!
 //! THE RULE: over the test build of every crate under `rust/` - the crate, what it names in `[dependencies]` and
 //! `[dev-dependencies]`, and what those name in `[dependencies]`, a feature turning on what its `[features]` line lists - a

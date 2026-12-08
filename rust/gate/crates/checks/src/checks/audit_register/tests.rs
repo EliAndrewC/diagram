@@ -729,38 +729,22 @@ fn a_script_a_called_script_calls_is_a_landing_script() {
     assert!(read, "{out:?}");
 }
 
-/// 451 T320 (the GM 2026-11-26: "I want to make sure it's actually happening"): a measurement this delta saves under `docs/records/measurements/`
+/// 451 T320 (the GM 2026-11-26: "I want to make sure it's actually happening"): a measurement this delta saves under `dev/measurements/`
 /// is refused until an entry of `docs/process/process-decisions.md` or `docs/process/audits/` names it - its directory, a file in it, or a loose file.
 #[test]
 fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it() {
     let dir = base("measured");
-    put(
-        &dir,
-        "docs/records/measurements/2026-12-01/old/results.md",
-        "old\n",
-    );
+    put(&dir, "dev/measurements/2026-12-01/old/results.md", "old\n");
     commit(&dir);
     // a measurement already in the base owes nothing here; a new one is refused with both places an entry goes
-    put(
-        &dir,
-        "docs/records/measurements/2026-12-01/levers/results.md",
-        "r\n",
-    );
-    put(
-        &dir,
-        "docs/records/measurements/2026-12-01/levers/run.py",
-        "p\n",
-    );
-    put(
-        &dir,
-        "docs/records/measurements/2026-12-01/loose-run.md",
-        "l\n",
-    );
+    put(&dir, "dev/measurements/2026-12-01/levers/results.md", "r\n");
+    put(&dir, "dev/measurements/2026-12-01/levers/run.py", "p\n");
+    put(&dir, "dev/measurements/2026-12-01/loose-run.md", "l\n");
     let said = judged(&dir);
     assert_eq!(said.code, 1, "{said:?}");
     for want in [
-        "measurement `docs/records/measurements/2026-12-01/levers/`",
-        "measurement `docs/records/measurements/2026-12-01/loose-run.md`",
+        "measurement `dev/measurements/2026-12-01/levers/`",
+        "measurement `dev/measurements/2026-12-01/loose-run.md`",
         "docs/process/process-decisions.md",
         "docs/process/audits/<slug>.md",
     ] {
@@ -771,7 +755,7 @@ fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it()
     put(
         &dir,
         "docs/process/process-decisions.md",
-        "## x\n\nmeasured: docs/records/measurements/2026-12-01/levers-two/ and docs/records/measurements/2026-12-01/loose-run.md.\n",
+        "## x\n\nmeasured: dev/measurements/2026-12-01/levers-two/ and dev/measurements/2026-12-01/loose-run.md.\n",
     );
     let said = judged(&dir);
     assert!(
@@ -782,10 +766,7 @@ fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it()
     put(
         &dir,
         "docs/process/audits/m.md",
-        &ENTRY.replace(
-            "why\n",
-            "why: docs/records/measurements/2026-12-01/levers/run.py\n",
-        ),
+        &ENTRY.replace("why\n", "why: dev/measurements/2026-12-01/levers/run.py\n"),
     );
     let said = judged(&dir);
     assert_eq!(said.code, 0, "{said:?}");
@@ -797,29 +778,21 @@ fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it()
 #[test]
 fn a_file_added_to_an_unnamed_existing_measurement_is_refused() {
     let dir = base("measured-later");
-    put(
-        &dir,
-        "docs/records/measurements/2026-12-01/old/results.md",
-        "old\n",
-    );
+    put(&dir, "dev/measurements/2026-12-01/old/results.md", "old\n");
     commit(&dir);
-    put(
-        &dir,
-        "docs/records/measurements/2026-12-01/old/later.txt",
-        "later\n",
-    );
+    put(&dir, "dev/measurements/2026-12-01/old/later.txt", "later\n");
     let said = judged(&dir);
     assert_eq!(said.code, 1, "{said:?}");
     assert!(
         said.stderr
-            .contains("measurement `docs/records/measurements/2026-12-01/old/`"),
+            .contains("measurement `dev/measurements/2026-12-01/old/`"),
         "{}",
         said.stderr
     );
     put(
         &dir,
         "docs/process/process-decisions.md",
-        "declined: docs/records/measurements/2026-12-01/old/\n",
+        "declined: dev/measurements/2026-12-01/old/\n",
     );
     assert_eq!(judged(&dir).code, 0);
 }
@@ -830,16 +803,12 @@ fn a_file_added_to_an_unnamed_existing_measurement_is_refused() {
 fn the_replay_reads_a_measurements_entry_at_its_head() {
     let dir = base("measured-replay");
     let root = dir.display().to_string();
-    put(
-        &dir,
-        "docs/records/measurements/2026-12-01/a/results.md",
-        "a\n",
-    );
-    put(&dir, "docs/records/measurements/2026-12-01/b.md", "b\n");
+    put(&dir, "dev/measurements/2026-12-01/a/results.md", "a\n");
+    put(&dir, "dev/measurements/2026-12-01/b.md", "b\n");
     put(
         &dir,
         "docs/process/process-decisions.md",
-        "declined: docs/records/measurements/2026-12-01/a/results.md\n",
+        "declined: dev/measurements/2026-12-01/a/results.md\n",
     );
     commit(&dir);
     let replay = |extra: &[&str]| {
@@ -851,7 +820,7 @@ fn the_replay_reads_a_measurements_entry_at_its_head() {
     assert_eq!(said.code, 1, "{said:?}");
     assert!(
         said.stdout
-            .contains("measurement: docs/records/measurements/2026-12-01/b.md")
+            .contains("measurement: dev/measurements/2026-12-01/b.md")
             && !said.stdout.contains("2026-12-01/a/"),
         "{}",
         said.stdout
@@ -865,7 +834,7 @@ fn the_replay_reads_a_measurements_entry_at_its_head() {
     put(
         &dir,
         "docs/process/audits/b.md",
-        &ENTRY.replace("why\n", "docs/records/measurements/2026-12-01/b.md\n"),
+        &ENTRY.replace("why\n", "dev/measurements/2026-12-01/b.md\n"),
     );
     put(&dir, "docs/process/audits/x.md", ENTRY);
     put(&dir, "rust/guard/src/guards/new_hooks.rs", "//! new\n");

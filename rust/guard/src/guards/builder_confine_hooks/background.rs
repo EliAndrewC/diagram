@@ -6,7 +6,7 @@
 //! fix-up r273 started a `make crate-checks` in the background at 05:16:18Z, killed at 05:26:18.9Z with its tests green and shared's
 //! cover build under way, and ran it again whole (05:28:09-05:36:13Z) - 9.9 min lost with 1.7 min idle; 2 such kills, both `make
 //! crate-checks`, in 79 headless builder transcripts since 2026-12-04, while a foreground call the harness moved to the background
-//! ran on to its end (r273's 15.9 and 14.1 min runs; `docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md`). common.md's
+//! ran on to its end (r273's 15.9 and 14.1 min runs; `dev/measurements/2026-12-06/468-t252-partial-rerun/results.md`). common.md's
 //! FOREGROUND rule (464 T68) said so in words alone.
 //!
 //! WHY A REWRITE, NOT A REFUSAL (`docs/guards/CLAUDE.md`, "a guard that can produce the compliant command should produce it"): the compliant

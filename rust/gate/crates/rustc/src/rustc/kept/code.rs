@@ -9,7 +9,7 @@
 //! Unicode tables std's `char` methods read (`char::UNICODE_VERSION`). The cache's stamp is their hash (`stamp`), so an edit of any of
 //! them throws the kept views away and no other rebuild of `l7r-rust` does. Keyed by the whole binary, every rebuild - an edit of
 //! `rust/guard/shared`, `core`, `tree` or `rustc` - read and hashed all 1,504 Rust files again, 1.9 s at load 12 (measured 2026-11-27,
-//! `docs/records/measurements/2026-11-27/checks-start/`). The test `the_views_reach_nothing_outside_their_hashed_sources` holds every file
+//! `dev/measurements/2026-11-27/checks-start/`). The test `the_views_reach_nothing_outside_their_hashed_sources` holds every file
 //! `SOURCES` names to reaching only std and the other files it names: no `super`, `crate` or other crate's path, no module file, no
 //! cfg but the test module's, no compiled-in file outside the set.
 

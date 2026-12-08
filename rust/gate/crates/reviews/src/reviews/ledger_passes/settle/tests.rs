@@ -92,7 +92,7 @@ fn a_kept_cost_is_served_while_its_transcript_stands() {
         settled(&ps[..1], &root, Some(&kept_file)).unwrap()[0]["wall"],
         json!("12 s")
     );
-    let blocked = env.cwd.join("docs/records/review-ledger.md/kept.json");
+    let blocked = env.cwd.join("dev/review-ledger.md/kept.json");
     assert_eq!(settled(&ps[..1], &root, Some(&blocked)).unwrap().len(), 1);
     assert!(!same_stat(&[json!(1)], Some(&json!(["1"]))));
 }

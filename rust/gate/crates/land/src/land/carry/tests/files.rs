@@ -1,6 +1,6 @@
 //! The carry's rules for files outside a feature's spec directory (451 T300, part 2): the generated target page regenerated, a
 //! prose hunk merged by words, two added blocks kept both, a line-per-record file's records kept - each a stop of 2026-11-26 the
-//! session resolved by hand (`docs/records/measurements/2026-11-26/carry-replay/`).
+//! session resolved by hand (`dev/measurements/2026-11-26/carry-replay/`).
 
 use std::path::{Path, PathBuf};
 
@@ -229,7 +229,7 @@ fn words_both_sides_changed_stop_and_nothing_is_resolved() {
 
 #[test]
 fn a_line_per_record_file_keeps_both_sides_appended_records_and_drops_what_either_pruned() {
-    // RED FIRST: this carry exits 2 on both files. `docs/records/claims-triage-skips.jsonl` (a480ff8848 against 240c7d89f9's parent: each
+    // RED FIRST: this carry exits 2 on both files. `dev/claims-triage-skips.jsonl` (a480ff8848 against 240c7d89f9's parent: each
     // tree appended records, one of the clone's the very line the builder appended) and `dev/gm-attribution-baseline.jsonl`
     // (1bd5b1721d against e3922827ac's parent: each tree pruned its own records of one stretch)
     let line = |n: u32| format!("{{\"n\": {n}}}\n");

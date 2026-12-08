@@ -251,9 +251,9 @@ owed_units="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --landing 2>/de
 # GUARD_EDIT_OK: feature 449 T232 - WHAT IS SET ASIDE IS RECORDED, AND THE RECORD SHIPS WITH THE PUSH: the gate runs before the push,
 # and the push lands HEAD, so the record is committed here (as `make land` commits its escape records, feature 408)
 record_commit() {
-  [ -n "$(git status --porcelain -- docs/records/deferred-reviews.jsonl 2>/dev/null)" ] || return 0
-  git add -- docs/records/deferred-reviews.jsonl && git commit -q -m "$1" -- docs/records/deferred-reviews.jsonl \
-    && printf 'review-gate: docs/records/deferred-reviews.jsonl committed - %s\n' "$1"
+  [ -n "$(git status --porcelain -- dev/deferred-reviews.jsonl 2>/dev/null)" ] || return 0
+  git add -- dev/deferred-reviews.jsonl && git commit -q -m "$1" -- dev/deferred-reviews.jsonl \
+    && printf 'review-gate: dev/deferred-reviews.jsonl committed - %s\n' "$1"
 }
 # GUARD_EDIT_OK: feature 449 T233 - AT RUST-ONLY EVERY PUSH RECORDS THE HAMLETS THE PORT MOVED (444 FR-019: "its moved pool hamlets
 # owing their settlement-reviews"): a hamlet already in the pool owes no settlement-review the delta detects, so a Rust stage that moved
@@ -264,7 +264,7 @@ if [ "$port" = "rust-only" ]; then
   for unit in $owed_units; do
     # GUARD_EDIT_OK: feature 449 T220 - a hamlet is what the one pool walk classifies as one (its spec), not a folder name's tier
     if [ "$("$RG_HERE/l7r-gate.sh" pool find "${unit##*--}" 2>/dev/null | cut -f1)" = hamlet ]; then
-      printf 'review-gate: %s waits for the port switch thrown back to integrated (FR-023), recorded in docs/records/deferred-reviews.jsonl\n' "$unit"
+      printf 'review-gate: %s waits for the port switch thrown back to integrated (FR-023), recorded in dev/deferred-reviews.jsonl\n' "$unit"
       aside+=("$unit")
     else
       kept="$kept $unit"
@@ -322,7 +322,7 @@ done
 # GUARD_EDIT_OK: feature 449 T232 - A SET-ASIDE UNIT'S REVIEW IS RECORDED ON MAIN: the verdict files are each clone's own, so the record
 # says it was reviewed, in the push, and no other clone owes it again; `reviews deferred reviewed` writes only the record's open units.
 # Only on a push that ships: a review cleared on a refused one would stand for a hamlet edited again before it lands
-if [ -z "$fail" ] && [ "$port" != "rust-only" ] && [ "${#passed[@]}" -gt 0 ] && [ -f "$ROOT/docs/records/deferred-reviews.jsonl" ]; then
+if [ -z "$fail" ] && [ "$port" != "rust-only" ] && [ "${#passed[@]}" -gt 0 ] && [ -f "$ROOT/dev/deferred-reviews.jsonl" ]; then
   "$RG_HERE/l7r-gate.sh" reviews deferred reviewed --root "$ROOT" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${passed[@]}" || true
   record_commit "the review gate's reviewed set-aside hamlet reviews (444 FR-023, 449 T232)" || true
 fi

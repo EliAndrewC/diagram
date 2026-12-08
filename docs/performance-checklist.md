@@ -55,7 +55,7 @@ the time, and it costs readability. Combining functions to lower the count is po
    in `docs/process/process-decisions.md` (the question, the GM's words if he decided it, the measurement with its date and command,
    the alternatives weighed, and its falsifier: what would reopen it) or a `docs/process/audits/` entry (`kind: adopted` or
    `declined`), written in the same landing as the measurement. An option DECLINED is recorded the same way as one adopted;
-   a measurement saved under `docs/records/measurements/` with no entry naming it is unfinished work, and the push refuses it
+   a measurement saved under `dev/measurements/` with no entry naming it is unfinished work, and the push refuses it
    (451 T320: the `audit-register` row). The plan template asks it of every task (`**Decided by a measurement?**`), and of a
    `[perf]` task as its checklist's question 7.
    This holds for a tooling or process tweak as for engine speed work.

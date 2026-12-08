@@ -108,7 +108,7 @@ fn the_state_is_written_for_a_phase_task_and_cleared_for_another() {
     assert_eq!(record(&root, "9001-x", "T02", "").unwrap(), "");
     assert!(!state.exists());
     // the work budget's sources unreadable raise
-    put(&root, "docs/records/work-budget/x.json", "{bad");
+    put(&root, "dev/work-budget/x.json", "{bad");
     assert!(record(&root, "9001-x", "T01", "  phase: water_frame\n").is_err());
 }
 

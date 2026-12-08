@@ -21,7 +21,7 @@ use serde_json::Value;
 /// The feature's files a landing commits by section (`scoped.rs`): each holds every open task's section, line or verdict.
 pub const SECTIONED: [&str; 3] = ["plan.md", "tasks.md", "plan-review.json"];
 /// The review ledger, which every task's passes write a row of.
-pub const LEDGER: &str = "docs/records/review-ledger.md";
+pub const LEDGER: &str = "dev/review-ledger.md";
 /// How far back a file's last landed change is read; an edit older than this, or than its file's last landed change, is landed.
 pub const LANDED_SINCE: &str = "--since=7.days";
 

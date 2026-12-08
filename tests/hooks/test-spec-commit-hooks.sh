@@ -15,8 +15,8 @@ pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log"
 C="$W/c"
-mkdir -p "$C/specs/467-guard-hook-correctness" "$C/specs/470-other" "$C/rust" "$C/dev" "$C/docs/records"
-for f in specs/467-guard-hook-correctness/spec.md specs/470-other/spec.md rust/a.rs docs/records/review-ledger.md; do echo base > "$C/$f"; done
+mkdir -p "$C/specs/467-guard-hook-correctness" "$C/specs/470-other" "$C/rust" "$C/dev"
+for f in specs/467-guard-hook-correctness/spec.md specs/470-other/spec.md rust/a.rs dev/review-ledger.md; do echo base > "$C/$f"; done
 git -C "$C" init -q && git -C "$C" -c user.name=t -c user.email=t@t add -A && git -C "$C" -c user.name=t -c user.email=t@t commit -qm base
 
 run() {  # run <agent type or empty> <command> -> OUT, RC
@@ -47,10 +47,10 @@ expect_allow 'another agent' general-purpose "git -C $C commit -m '467: x'"
 expect_allow 'a read' spec-amend "git -C $C log --grep commit"
 # --- the ledger goes by ledger-owed's COMMIT= (467 T42: a git commit of it takes another cycle's rows), a code file nobody's
 git -C "$C" restore --staged specs/470-other/spec.md
-echo changed > "$C/docs/records/review-ledger.md"; git -C "$C" add docs/records/review-ledger.md
+echo changed > "$C/dev/review-ledger.md"; git -C "$C" add dev/review-ledger.md
 expect_block 'the cycle and its ledger' spec-cycle "git -C $C commit -m '467 T32: aligned'" 'COMMIT="467 <task>: its ledger rows"'
 expect_allow 'the cycle, its own spec' spec-cycle "git -C $C commit -m '467 T32: aligned' -- specs/467-guard-hook-correctness/spec.md"
-expect_block 'spec-amend has no ledger' spec-amend "git -C $C commit -m '467: x'" 'docs/records/review-ledger.md'
+expect_block 'spec-amend has no ledger' spec-amend "git -C $C commit -m '467: x'" 'dev/review-ledger.md'
 echo changed > "$C/rust/a.rs"; git -C "$C" add rust/a.rs
 expect_block 'a code file' spec-cycle "cd $C && git commit -m '467 T32: aligned'" 'rust/a.rs'
 seen_log=$(cat "$W"/log/* 2>/dev/null)

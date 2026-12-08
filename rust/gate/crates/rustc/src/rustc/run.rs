@@ -140,7 +140,7 @@ pub(super) fn cargo_call(
 /// throwaway repositories its fixtures make there are never read after a crash. WHY (462 T563): over 25 minutes at load about 30 git
 /// in the tests' TMPDIRs was 67% of the container's IO-wait time though it wrote 0.06 GB (462 T562's record); at load 30-84 with four
 /// copies of the shared, guard, lane and task suites at once their summed wall time went 56.8 s to 52.2 s, two windows each, a gain
-/// about the noise's size, and a 40-fixture loop alone forced 2-3 journal commits against 26-32 (T562), measured 2026-11-28 (`docs/records/measurements/2026-11-28/t563-fsync-tmpfs/`). Every test runner sets it (`cargo_call`, `side.rs`,
+/// about the noise's size, and a 40-fixture loop alone forced 2-3 journal commits against 26-32 (T562), measured 2026-11-28 (`dev/measurements/2026-11-28/t563-fsync-tmpfs/`). Every test runner sets it (`cargo_call`, `side.rs`,
 /// `cover.rs`, `times.rs`); a test of git's own durability would set its own. A `tmp` that is a tmpfs mount point (`Tmpfs::dir`) marks
 /// the run for the namespaces' wrap, which `run_seen` takes (462 T565).
 pub(super) fn tests_tmp(env: &mut BTreeMap<String, String>, tmp: &Path) {
@@ -192,7 +192,7 @@ pub(super) fn cargo_seen(
 ///
 /// THE SLOT ONLY WHILE CARGO COMPILES (461 T252): where its test build is already `built` (`stepped` asks it first, under the slot,
 /// or the binary key's build did) the run compiles nothing, and holding a wide slot through it held 133.0 of 789.0 slot minutes
-/// 2026-11-30 04:43Z-11:43Z, 17% of them (461 T259, 979c462f30), while other trees waited 538.7 min (461 T249, `docs/records/measurements/2026-11-30/build-slots/`),
+/// 2026-11-30 04:43Z-11:43Z, 17% of them (461 T259, 979c462f30), while other trees waited 538.7 min (461 T249, `dev/measurements/2026-11-30/build-slots/`),
 /// so it runs without one. The one part of a run that compiles is the doctests (rustdoc builds each), so a crate that has them
 /// (`has_doctests`) runs its binaries alone (`--tests`, a part of the build's targets, so fresh) and then `cargo test --doc` under
 /// the slot, as `side.rs` runs them - and, as `cargo test` does, no doctests after a red run. A run with no build before it (`check`)

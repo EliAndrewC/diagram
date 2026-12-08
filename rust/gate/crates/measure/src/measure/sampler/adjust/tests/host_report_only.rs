@@ -1,6 +1,6 @@
 //! THE HOST'S IO REPORTED, NOT DECIDING (470 T119): at 2026-12-05 02:26Z the sampler held the count at 2 on "host io full avg300
 //! over 5% for 10 min (13.6% now)", and 470 T118 measured that the line predicts no slower builder and that a step-down does not
-//! lower it - the io is this container's own lane gate and tier (`docs/records/measurements/2026-12-04/470-t118-host-io-line/`). With the
+//! lower it - the io is this container's own lane gate and tier (`dev/measurements/2026-12-04/470-t118-host-io-line/`). With the
 //! tiers' knob `host-io-report-only` on, the host's io steps nothing down and holds nothing up; memory, the process slots and a
 //! busy container still step the count down.
 

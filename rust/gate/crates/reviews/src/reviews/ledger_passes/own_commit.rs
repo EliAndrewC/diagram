@@ -1,5 +1,5 @@
 //! `ledger-owed --write ... --commit "<message>"` (467 T42): A WRITE COMMITS ITS OWN ROWS ALONE. Two `spec-cycle`s side by side in one
-//! clone each append rows to the one working-tree ledger, so a cycle's `git commit -- docs/records/review-ledger.md` carried the other's
+//! clone each append rows to the one working-tree ledger, so a cycle's `git commit -- dev/review-ledger.md` carried the other's
 //! uncommitted rows too: a pathspec commit takes the path's whole working-tree text, and a staged hunk is not what it commits. So the
 //! write commits HEAD's ledger with only the rows it wrote appended, built in a private index (the shared one, and every other path,
 //! untouched) and moved onto HEAD only where HEAD has not moved since it was read (`update-ref`'s old value; a moved HEAD is read again).

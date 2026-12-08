@@ -37,7 +37,7 @@
 //!   (464 T142: batch lane-42's gate named nine no-branch-hooks wordings so and read none, so they were no unit at all - a red the
 //!   record does not hold, which halves every change - `l7r-lane/attempts/lane-42-1.log`, 2026-11-30); it names its change as its
 //!   guard's suite does. One no review has ruled on yet RIDES ([`Red::rides`]): the batch's ONE fix-up answers it wherever it is
-//!   placed (one message-check, its verdicts recorded in `docs/records/guard-messages.tsv`, the fix-up's commit the one road a record takes
+//!   placed (one message-check, its verdicts recorded in `dev/guard-messages.tsv`, the fix-up's commit the one road a record takes
 //!   onto the batch's candidate); one its review FAILED, or grown past its budget since its PASS, is its change's red, ejected;
 //! - a first-pass refusal row, each line under `make land`'s `Every refusal:` (the first pass refused before anything ran) two spaces
 //!   in, one unit `first-pass <row>`, with the lines after it indented deeper, which are the same refusal's (461 T76: `land.rs`'s

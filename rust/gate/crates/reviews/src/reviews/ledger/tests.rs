@@ -27,11 +27,7 @@ fn turn(prompt: &str, secs: u32, output: u32) -> String {
 #[test]
 fn the_lint_names_each_short_row_and_reads_the_trees_ledger_by_default() {
     let d = dir("ledger-lint");
-    put(
-        &d,
-        "docs/records/review-ledger.md",
-        &format!("{HEAD}{GOOD}"),
-    );
+    put(&d, "dev/review-ledger.md", &format!("{HEAD}{GOOD}"));
     put(
         &d,
         "short.md",

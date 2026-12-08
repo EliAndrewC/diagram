@@ -123,7 +123,7 @@ fn the_tree_takes_a_tip_that_wrote_its_rows_and_archived_beside_its_edits() {
                 "specs/451-x/tasks.md",
                 "- [ ] T0 zero\n- [ ] T1 one\n- [ ] T2 two\n",
             ),
-            ("docs/records/review-ledger.md", &ledger),
+            ("dev/review-ledger.md", &ledger),
             ("docs/notes.md", "a\n"),
         ],
     );
@@ -131,7 +131,7 @@ fn the_tree_takes_a_tip_that_wrote_its_rows_and_archived_beside_its_edits() {
     let session = |wall: &str| row("spec-fidelity", wall, "451 T1 (CLEAR by its builder)");
     let other = row("quote-check", "9 s", "451 T2");
     let ledger = format!("{HEAD}{old}{}{}{other}", session("56 s"), session("41 s"));
-    put(&c, "docs/records/review-ledger.md", &ledger);
+    put(&c, "dev/review-ledger.md", &ledger);
     let plan = "### T0 the section before\n\nT0's words.\n\nT0's builder's new line.\n\n### T1 the landing's\n\nT1's words.\n\n### T2 the section after, reworded\n\nT2's words.\n\n### T3 a new task\n\nT3's words.\n";
     put(&c, "specs/451-x/plan.md", plan);
     let tasks = "- [ ] T0 zero, reworded\n- [ ] T1 one\n- [ ] T2 two, reworded\n- [ ] T3 three\n";
@@ -151,7 +151,7 @@ fn the_tree_takes_a_tip_that_wrote_its_rows_and_archived_beside_its_edits() {
         &c,
         &o,
         &[
-            ("docs/records/review-ledger.md", &tip_ledger),
+            ("dev/review-ledger.md", &tip_ledger),
             ("specs/451-x/plan.md", &tip_plan),
             ("specs/451-x/tasks.md", "- [ ] T0 zero\n- [ ] T2 two\n"),
             ("docs/notes.md", "a\nb\n"),
@@ -162,14 +162,14 @@ fn the_tree_takes_a_tip_that_wrote_its_rows_and_archived_beside_its_edits() {
     assert_eq!(rc, 0, "{owed}");
     assert_eq!(
         owed,
-        "docs/records/review-ledger.md\nspecs/451-x/plan.md\nspecs/451-x/tasks.md\n"
+        "dev/review-ledger.md\nspecs/451-x/plan.md\nspecs/451-x/tasks.md\n"
     );
     let (rc, said) = take(&c, &["origin/main"]);
     assert_eq!(rc, 0, "{said}");
     has(&said, "4 of them merged with the tree's uncommitted edits");
     assert_eq!(sh(&c, "git rev-parse HEAD"), sha);
     assert_eq!(
-        read(&c, "docs/records/review-ledger.md"),
+        read(&c, "dev/review-ledger.md"),
         format!("{tip_ledger}{other}")
     );
     let want = format!("### T0 the section before\n\nT0's words.\n\nT0's builder's new line.\n\n{MARK}### T2 the section after, reworded\n\nT2's words.\n\n### T3 a new task\n\nT3's words.\n");

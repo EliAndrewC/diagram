@@ -107,7 +107,7 @@ impl Land {
 
 /// THE HAND-IN'S PHASE LINES (feature 462 T586; the GM 2026-11-28: "twenty minutes as the floor of a tiny change is unacceptable").
 /// WHY: `make builder-done` held a builder 39 to 157 foreground seconds in the six smallest tasks of 2026-11-28 and the record could
-/// not say on what - no cargo line lies under it (`docs/records/measurements/2026-11-28/small-task-floor/results.md`, cut 3). Each step of a
+/// not say on what - no cargo line lies under it (`dev/measurements/2026-11-28/small-task-floor/results.md`, cut 3). Each step of a
 /// hand-in now writes one line, `src` [`HAND_IN`] - never `land`, whose lines the readers count as landings (`task_time.rs`, the
 /// `end` line) - with the make target it ran under (`builder-done`), its first task and its feature:
 /// - `found` (the pool tree found and its refusals asked), `ready` (the tree's start read, its scratch ref looked for and today's

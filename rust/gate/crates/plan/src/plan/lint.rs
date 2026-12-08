@@ -68,7 +68,7 @@ static MULTIPLE_RULE: LazyLock<Regex> = LazyLock::new(|| {
 /// A rounded figure with a unit, "20-odd minutes", is a figure too (feature 451 T308): T259's "before the gate's 20-odd minutes" passed
 /// the lint unlabeled and drew a NOT-REVIEWABLE plan review, 2026-11-26, since the shared figure pattern asks a numeral right before
 /// its unit; replayed over the 124 reviewed sections of 451 from 2026-11-24 to 26 it flags that sentence and no other (observed
-/// 2026-11-26, method: `docs/records/measurements/2026-11-26/plan-review-rounds/t308-figures.py`).
+/// 2026-11-26, method: `dev/measurements/2026-11-26/plan-review-rounds/t308-figures.py`).
 static ODD: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?<![\w.-])\d[\d,]*-odd\s+(?:seconds?|minutes?|hours?|days?|s|ms|min|KB|MB|GB|KiB|MiB|GiB)\b",
@@ -347,7 +347,7 @@ static COUNT: LazyLock<Regex> = LazyLock::new(|| {
 });
 // A count's numeral takes a `k`, `K` or `M` (feature 451 T308): T235's "about 70k tokens and a turn each" passed the lint unlabeled and
 // drew a NOT-REVIEWABLE plan review, 2026-11-25; replayed over the 124 reviewed sections of 451 from 2026-11-24 to 26 the suffix flags
-// that sentence and no other (observed 2026-11-26, method: `docs/records/measurements/2026-11-26/plan-review-rounds/t308-figures.py`).
+// that sentence and no other (observed 2026-11-26, method: `dev/measurements/2026-11-26/plan-review-rounds/t308-figures.py`).
 // A count is split into sentences only, where a unit figure is split at ";" too: over the sixteen reviewed sections of 449 (T121-T145),
 // the ";" split flagged 8 counts their reviews had passed, the sentence split 3, each a count no label reached (feature 449 T159).
 static SPLIT_SENTENCE: LazyLock<Regex> =

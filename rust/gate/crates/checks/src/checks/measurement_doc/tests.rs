@@ -48,7 +48,7 @@ const SIX: [Entry; 1] = [Entry::Subcommand("reviews census")];
 fn fixture(tag: &str) -> l7r_shared::tempdir::TempDir {
     let dir = crate::checks::scratch(&format!("measurement-doc-{tag}"));
     put(&dir, "Makefile", MAKEFILE);
-    put(&dir, "docs/records/measurement-ruled-out.jsonl", LIST);
+    put(&dir, "dev/measurement-ruled-out.jsonl", LIST);
     put(&dir, "docs/measurement.md", DOC);
     for m in ["one.rs", "two.rs", "one/sub.rs", "notes.txt"] {
         put(&dir, &format!("{MOD}/{m}"), "");
@@ -129,7 +129,7 @@ fn a_target_entered_by_name_passes_named_and_fails_dropped() {
     let dir = fixture("name");
     put(
         &dir,
-        "docs/records/measurement-ruled-out.jsonl",
+        "dev/measurement-ruled-out.jsonl",
         &LIST.replace(
             "{\"target\": \"hand-count\", \"reason\": \"not yet judged\"}\n",
             "",
@@ -179,7 +179,7 @@ fn a_new_target_neither_placed_nor_ruled_out_fails_named_or_not() {
         "Makefile",
         &format!("{MAKEFILE}fresh: ## [project] new\n\t@echo new\n"),
     );
-    let said = ["Makefile target `fresh` is neither a measurement target nor ruled out - if its help line says it reports a figure of the project's or the engine's work, enter it in NAMED (rust/gate/crates/checks/src/checks/measurement_doc.rs, by the gate subcommand or script its recipe runs, else by its name) and give it a line in docs/measurement.md section 6; else add {\"target\": \"fresh\", \"reason\": \"<why it reports no figure>\"} to docs/records/measurement-ruled-out.jsonl"];
+    let said = ["Makefile target `fresh` is neither a measurement target nor ruled out - if its help line says it reports a figure of the project's or the engine's work, enter it in NAMED (rust/gate/crates/checks/src/checks/measurement_doc.rs, by the gate subcommand or script its recipe runs, else by its name) and give it a line in docs/measurement.md section 6; else add {\"target\": \"fresh\", \"reason\": \"<why it reports no figure>\"} to dev/measurement-ruled-out.jsonl"];
     assert_eq!(problems(&dir, &SIX), said);
     put(&dir, "docs/measurement.md", &format!("{DOC}`make fresh`\n"));
     assert_eq!(problems(&dir, &SIX), said);
@@ -192,16 +192,16 @@ fn a_bad_ruled_out_entry_fails() {
         "\"x-var\", \"reason\": \"it acts\"",
         "\"x-var\", \"reason\": \" \"",
     );
-    put(&dir, "docs/records/measurement-ruled-out.jsonl", &format!("{list}{{\"target\": \"tidy\", \"reason\": \"again\"}}\n{{\"target\": \"tidy\", \"reason\": \"\"}}\n{{\"target\": \"map\", \"reason\": \"a figure beside its work\"}}\n{{\"target\": \"review-census\", \"reason\": \"a list\"}}\n{{\"target\": \"nowhere\", \"reason\": \"gone\"}}\n\n[1]\n{{\"target\": \"tidy\"}}\n"));
+    put(&dir, "dev/measurement-ruled-out.jsonl", &format!("{list}{{\"target\": \"tidy\", \"reason\": \"again\"}}\n{{\"target\": \"tidy\", \"reason\": \"\"}}\n{{\"target\": \"map\", \"reason\": \"a figure beside its work\"}}\n{{\"target\": \"review-census\", \"reason\": \"a list\"}}\n{{\"target\": \"nowhere\", \"reason\": \"gone\"}}\n\n[1]\n{{\"target\": \"tidy\"}}\n"));
     assert_eq!(problems(&dir, &SIX), [
-        "docs/records/measurement-ruled-out.jsonl:3: `x-var` has an empty reason - say why it reports no figure of the project's or the engine's work",
-        "docs/records/measurement-ruled-out.jsonl:6: `tidy` is listed twice - drop this line",
-        "docs/records/measurement-ruled-out.jsonl:7: `tidy` is listed twice - drop this line",
-        "docs/records/measurement-ruled-out.jsonl:8: `map` is a measurement target (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/), so it cannot be ruled out - drop this line",
-        "docs/records/measurement-ruled-out.jsonl:9: `review-census` is a measurement target (rule 2: its recipe runs the gate subcommand `reviews census`), so it cannot be ruled out - drop this line",
-        "docs/records/measurement-ruled-out.jsonl:10: `nowhere` names no Makefile target - drop this line",
-        "docs/records/measurement-ruled-out.jsonl:12: not a JSON object with a string `target` and `reason` - write {\"target\": \"<name>\", \"reason\": \"<why>\"}",
-        "docs/records/measurement-ruled-out.jsonl:13: not a JSON object with a string `target` and `reason` - write {\"target\": \"<name>\", \"reason\": \"<why>\"}",
+        "dev/measurement-ruled-out.jsonl:3: `x-var` has an empty reason - say why it reports no figure of the project's or the engine's work",
+        "dev/measurement-ruled-out.jsonl:6: `tidy` is listed twice - drop this line",
+        "dev/measurement-ruled-out.jsonl:7: `tidy` is listed twice - drop this line",
+        "dev/measurement-ruled-out.jsonl:8: `map` is a measurement target (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/), so it cannot be ruled out - drop this line",
+        "dev/measurement-ruled-out.jsonl:9: `review-census` is a measurement target (rule 2: its recipe runs the gate subcommand `reviews census`), so it cannot be ruled out - drop this line",
+        "dev/measurement-ruled-out.jsonl:10: `nowhere` names no Makefile target - drop this line",
+        "dev/measurement-ruled-out.jsonl:12: not a JSON object with a string `target` and `reason` - write {\"target\": \"<name>\", \"reason\": \"<why>\"}",
+        "dev/measurement-ruled-out.jsonl:13: not a JSON object with a string `target` and `reason` - write {\"target\": \"<name>\", \"reason\": \"<why>\"}",
     ]);
 }
 

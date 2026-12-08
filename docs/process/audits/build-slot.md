@@ -3,8 +3,8 @@ kind: adopted
 title: compiling cargo calls take a machine-wide build slot
 for: the number of builders at once is not capped by the chance that their compiles and a landing's gate coincide, because at most L7R_BUILD_SLOTS compiling cargo calls of the checks run at once on the machine, whatever tree starts them
 measured: 2026-11-26
-measurement: the three-builder run's samples joined with the checks' Phase lines (2,602 s, 292 samples, 380 phase lines) - all twelve of the highest memory samples (5.9-6.4 GiB anonymous of the container's 10) and seven of the eight highest rustc counts (39-46) fell where all three trees were in a coverage build at once; the machine ran three compiling steps at once for 1,396 s, two for 509 s, one for 631 s; coverage builds were 57.9 of the window's phase minutes, lint 33.2, test builds 6.2, cargo fmt 1.1; one tree's own closing checks never ran two compiling cargo calls at once (its five at once are coverage runs, tests, not compiles); for the small lane (451 T347), docs/records/measurements/2026-11-26/small-build-memory/results.md (a test build of one crate alone 0.19-0.64 GiB anonymous after a body edit, 1.42 GiB at the most, two rustc at once, sampled from /proc every 20 ms) and lane-results.md beside it (both wide slots held by flock for 60 s: a body-edit test build of rust/gate/crates/reviews waited 59.98 and 59.97 s before the lane and 1-2 ms in it, three runs; the telling 4-7 ms); for the lint in the lane (451 T355), docs/records/measurements/2026-11-27/lint-memory/results.md (a clippy pass of one crate alone 0.08-0.37 GiB anonymous after a body edit, 0.66 GiB at the most, one to three clippy-driver at once and no link, sampled the same way by pass; both wide slots held by flock for 60 s: the lint of rust/gate/crates/reviews in make builder-checks waited 55.5 and 49.9 s before and 1-2 ms for the lane after, three runs; the telling 5-10 ms a pass); for every lint pass in the lane (461 T258), docs/records/measurements/2026-11-30/build-slots/ (holders.txt: lint passes told wide held 125.7 of 789 wide-held minutes (846 before 461 T259 removed the coverage runs, which hold no slot) in 2026-11-30 04:43Z-11:43Z, 628 holds, median 6.6 s, 90th 30.5, max 119.6; runs.txt: a pass told wide after a core edit 1.2 threads mean, 1 median, 3 max, 2 clippy-driver at once, 0.30 GiB anonymous at most)
-command: python3 docs/records/measurements/2026-11-26/builder-count/slot-coincide.py (the join; a later run's samples as its second argument, and its last line counts the slot waits); make rust-test CRATE=rust/gate/crates/rustc (rustc::tests::slot); make task-time (the category waiting on a build slot beside compile); for the small lane, OUT=<a scratch directory> docs/records/measurements/2026-11-26/small-build-memory/lane-wait.sh <label> (its slot-tell, slot-wait and slot-small lines; lane-pair.sh <label> lane beside it for one real build queued behind a held lane - two runs of one tree take turns on the run lock and never meet in the lane) and make rust-test CRATE=rust/gate/crates/rustc (rustc::tests::alone); for the lint, OUT=<a scratch directory> docs/records/measurements/2026-11-27/lint-memory/lint-wait.sh <label> (make builder-checks' slot lines) and rustc::tests::lint
+measurement: the three-builder run's samples joined with the checks' Phase lines (2,602 s, 292 samples, 380 phase lines) - all twelve of the highest memory samples (5.9-6.4 GiB anonymous of the container's 10) and seven of the eight highest rustc counts (39-46) fell where all three trees were in a coverage build at once; the machine ran three compiling steps at once for 1,396 s, two for 509 s, one for 631 s; coverage builds were 57.9 of the window's phase minutes, lint 33.2, test builds 6.2, cargo fmt 1.1; one tree's own closing checks never ran two compiling cargo calls at once (its five at once are coverage runs, tests, not compiles); for the small lane (451 T347), dev/measurements/2026-11-26/small-build-memory/results.md (a test build of one crate alone 0.19-0.64 GiB anonymous after a body edit, 1.42 GiB at the most, two rustc at once, sampled from /proc every 20 ms) and lane-results.md beside it (both wide slots held by flock for 60 s: a body-edit test build of rust/gate/crates/reviews waited 59.98 and 59.97 s before the lane and 1-2 ms in it, three runs; the telling 4-7 ms); for the lint in the lane (451 T355), dev/measurements/2026-11-27/lint-memory/results.md (a clippy pass of one crate alone 0.08-0.37 GiB anonymous after a body edit, 0.66 GiB at the most, one to three clippy-driver at once and no link, sampled the same way by pass; both wide slots held by flock for 60 s: the lint of rust/gate/crates/reviews in make builder-checks waited 55.5 and 49.9 s before and 1-2 ms for the lane after, three runs; the telling 5-10 ms a pass); for every lint pass in the lane (461 T258), dev/measurements/2026-11-30/build-slots/ (holders.txt: lint passes told wide held 125.7 of 789 wide-held minutes (846 before 461 T259 removed the coverage runs, which hold no slot) in 2026-11-30 04:43Z-11:43Z, 628 holds, median 6.6 s, 90th 30.5, max 119.6; runs.txt: a pass told wide after a core edit 1.2 threads mean, 1 median, 3 max, 2 clippy-driver at once, 0.30 GiB anonymous at most)
+command: python3 dev/measurements/2026-11-26/builder-count/slot-coincide.py (the join; a later run's samples as its second argument, and its last line counts the slot waits); make rust-test CRATE=rust/gate/crates/rustc (rustc::tests::slot); make task-time (the category waiting on a build slot beside compile); for the small lane, OUT=<a scratch directory> dev/measurements/2026-11-26/small-build-memory/lane-wait.sh <label> (its slot-tell, slot-wait and slot-small lines; lane-pair.sh <label> lane beside it for one real build queued behind a held lane - two runs of one tree take turns on the run lock and never meet in the lane) and make rust-test CRATE=rust/gate/crates/rustc (rustc::tests::alone); for the lint, OUT=<a scratch directory> dev/measurements/2026-11-27/lint-memory/lint-wait.sh <label> (make builder-checks' slot lines) and rustc::tests::lint
 falsifier: the slot's waiting minutes exceeding the compile minutes it saves by make task-time (three builders' compile and waiting-on-a-build-slot minutes summed, against the same builders' compile minutes with L7R_BUILD_SLOTS=0), closing checks at three builders no faster with the slot than without, a memory sample past 6.4 GiB anonymous with the slot on, or a cargo call that ran without a slot at the ceiling; for the small lane (451 T347, its section below): an OOM kill or anonymous memory over the 7 GiB margin with a slot-small build running, a slot-small build seen with more than two rustc (a lint pass: more clippy-driver than the crate has targets, three at the most in this workspace), or lane waits past the wide waits the lane saved; for every lint pass in the lane (461 T258): a lint pass told wide seen over 1.42 GiB anonymous (a cold one is unmeasured), or lint's lane waits (slot-small spans inside lint lines) summing past the wide waits lint owned before (257 of the 769 waits in 461 T249's window)
 threshold: one re-measured three-builder run in which slot waits plus compile exceed the compile minutes of the unslotted run, or one ceiling line (rust-checks: waited ... on a build slot, the ceiling) in a week (either reopens the count; the first also reopens the slot); for the small lane, one OOM kill or one sample over 7 GiB anonymous while a slot-small build runs, or one slot-small build seen with more than two rustc - for a lint pass, more clippy-driver than its crate's targets, three at the most (either reopens the telling and the lane's width of one), or a make holder-peaks 24 h in which every wide holder kind's NO-WIDE p90 is under 1.76 GiB (two wide at 1.76 and two lane places at 0.64 fill 470 T45's 4.8 GiB of room) and the lane's waits (slot-wait lines followed by a slot-small line) pass 60 s a task landed (reopens the width; restated by 472 T15 from a lane-wait sum past 2026-11-26's 221.1 s of wide waits, which 472 T03 and T15 read fired at 379.8 s and 12,261.8 s with no room for a second place)
 cost: a wait where compiles coincide, booked as its own category; one flock program started a slot at each look (every half second while waiting, once where a slot is free); a hook suite's guard build takes no slot; the wrapper's own tool build takes a wide one since 461 T207 (measured at most 2.6 GiB and 13 rustc where no phase ran), and was the largest holder of 2026-11-30 (247.8 of 789 held minutes, 461 T249 as corrected by 461 T259); a test run kept its slot while its binaries run (133.0 of the 789, filed 461 T252; T249's 184 counted 51.2 coverage-run minutes that hold no slot); since 461 T258 every lint pass shares the one-wide lane with the test builds told alone, so a lint told wide can queue a small test build behind it (at most its 119.6 s max hold of 461 T249) where it queued a wide build before
@@ -36,7 +36,7 @@ the third added no throughput, and each of the three ran about 15 rustc at the p
 left at a job a core: it bounds one call's rustc, not how many calls coincide. One slot was not measured. The ceiling (900 s) and
 the poll (0.5 s) are GUESS knobs too.
 
-**Reopened 2026-11-30 (461 T249; `docs/records/measurements/2026-11-30/build-slots/results.md`).** The falsifier fired: `make task-time`
+**Reopened 2026-11-30 (461 T249; `dev/measurements/2026-11-30/build-slots/results.md`).** The falsifier fired: `make task-time`
 2026-11-30 04:43Z-12:00Z booked 289.4 min waiting on a build slot against 284.4 compiling. What binds two builds is the CPU,
 not memory. A warm wide build is not one serial rustc: a test or coverage build runs one to three rustc at 1-2 threads and
 bursts to all 22 cores (cargo's `-j` 22) for 10-15 s at a binary's codegen and link, a mean of 7.3-7.4 cores; a wide lint pass
@@ -81,7 +81,7 @@ peaks - a candidate once the re-measurement shows it coinciding).
 
 A builder's test build of one crate waited its turn behind coverage builds: four runs of `rust/gate/crates/reviews` after a body
 edit waited 57.3, 18.2, 2.5 and 34.9 s for a wide slot for compiles of 2.3 to 4.0 s. Measured 2026-11-26
-(`docs/records/measurements/2026-11-26/small-build-memory/results.md`): a test build that compiles ONE crate alone, its dependencies
+(`dev/measurements/2026-11-26/small-build-memory/results.md`): a test build that compiles ONE crate alone, its dependencies
 fresh, is 0.19-0.64 GiB anonymous after a body edit and 1.42 GiB at the most (every source of `rust/mode_a`), two rustc at
 once; a wide slot's own kind of build is 2.0 GiB a tree at three at once and a dozen rustc.
 
@@ -121,7 +121,7 @@ ms for the lane and took 3.99, 7.13 and 3.88 s. The telling cost 4 to 7 ms a cra
 three crates, about 220 key lines). One negative on the real graph: a body edit of `rust/gate/crates/core/src/difflib.rs` was NOT
 told alone (`slot-tell` code 1) and waited 56.4 s for a wide slot; the file put back by `git checkout` (its time moved, its
 content as committed) was not told alone either, and the run after that wide build was. The record:
-`docs/records/measurements/2026-11-26/small-build-memory/lane-results.md`.
+`dev/measurements/2026-11-26/small-build-memory/lane-results.md`.
 
 **Falsifier** (any one reopens the lane or its telling): an OOM kill, or a sample of anonymous memory over the 7 GiB margin,
 with a `slot-small` build running (`make sampler-report` over the window of the `slot-small` lines); a `slot-small` build seen
@@ -130,7 +130,7 @@ tests, a binary: three at the most in this workspace, counted 2026-11-27 (a wron
 in a `make task-time` window (the lane too narrow: widen it only with the wide holders measured under 1.76 GiB each at their NO-WIDE p90s, 472 T15's restatement on 470 T45's room).
 
 **The lint in the lane (451 T355, `rust/gate/crates/rustc/src/rustc/lint.rs`).** Until 2026-11-27 every clippy pass took a wide
-slot whatever it compiled. Measured that day (`docs/records/measurements/2026-11-27/lint-memory/results.md`, T347's sampler with
+slot whatever it compiled. Measured that day (`dev/measurements/2026-11-27/lint-memory/results.md`, T347's sampler with
 `clippy-driver` counted and each pass read from the live `cargo clippy`'s words): a pass that compiles one crate alone is 0.08
 to 0.37 GiB anonymous after a body edit (1 to 8 s) and 0.66 GiB at the most (every source of `rust/mode_a`, 17 s), one to three
 `clippy-driver` at once - the library, then its tests and its binary - and no link: under the test build's class at every
@@ -154,7 +154,7 @@ lint (451 T367) - and the lint after a dependency's edit, a put-back or a red wi
 
 The lint passes told wide were the fourth largest wide holder of 2026-11-30 04:43Z-11:43Z: 125.7 of 789 wide-held minutes (461 T259's correction of T249's 846), 628
 holds, median 6.6 s, 90th 30.5 s, max 119.6 s, and the owner of 257 of the window's 769 slot waits
-(`docs/records/measurements/2026-11-30/build-slots/holders.txt`, 461 T249). A pass told wide is serial whatever it compiles: after a
+(`dev/measurements/2026-11-30/build-slots/holders.txt`, 461 T249). A pass told wide is serial whatever it compiles: after a
 `core` edit, 1.2 threads running mean, 1 median, 3 at most, 2 `clippy-driver` at once, 0.30 GiB anonymous at most (`runs.txt`)
 - in a slot whose own builds burst to 22 cores. So every pass now takes the lane (`Told::lane_with`, `lint.rs`), told alone or
 not: its telling decides only whether its key is kept, and its `slot-tell` line still counts the passes told alone. With the
@@ -171,7 +171,7 @@ lint passes take a wide slot only while another is spare and are no holder the m
 **Memory.** A pass told wide compiles its moved dependencies' check units too. The one measured figure, 0.30 GiB after a `core`
 edit, is under the 0.66 GiB at the most of a pass alone and the lane's 1.42 GiB class, so the lane's width (1) and budget stand.
 A COLD pass (a target directory with no check units, which a pool tree's pre-warm normally fills first) was measured by 461 T261
-(`docs/records/measurements/2026-11-30/lint-cold/results.md`, one run each, an empty target directory, the lane taken with no wait): 0.58
+(`dev/measurements/2026-11-30/lint-cold/results.md`, one run each, an empty target directory, the lane taken with no wait): 0.58
 GiB anonymous at the most for `rust/guard` and 0.38 for `rust/gate` (all 31 of its workspace crates checked), 11-12 compilers at
 once, about 45 s - under the 1.42 GiB class, so the lane stands for it too. What would move it: a pass told wide seen over 1.42
 GiB anonymous (the falsifier above), answered by a job limit on a pass told wide or by sending a cold one wide again.
@@ -180,7 +180,7 @@ GiB anonymous (the falsifier above), answered by a job limit on a pass told wide
 with lint's lane waits (the `slot-small` lines inside `lint` lines) beside the 257 wide waits lint owned there.
 
 **The lane's first day, read (451 T380 as 472 T03, 2026-12-01).** Read-only from the clone's event logs (every feature's, a
-line in two logs counted once) by `python3 -I docs/records/measurements/2026-12-01/slot-lane-day/day.py <since> <until> -v` (its output
+line in two logs counted once) by `python3 -I dev/measurements/2026-12-01/slot-lane-day/day.py <since> <until> -v` (its output
 `before.txt` and `after.txt` beside it), and `make task-time SINCE= UNTIL=` at develop 839d9f42bc. The day after is the 24 h from
 451 T347's landing, 2026-11-26T23:30:25Z.
 
@@ -216,7 +216,7 @@ Weighed and not taken: no slot at all for the class (no ceiling on a wrong telli
 hash, which also holds what the tests read at run time).
 
 **The width ruled (472 T15, 2026-12-03): it stays 1.** Read the same way over 2026-12-02T06:00Z to 2026-12-03T06:00Z (190 tasks
-landed; `docs/records/measurements/2026-12-03/472-t15-lane-width/results.md`, its `day.py` taking the common git dir `/diagram/.git`):
+landed; `dev/measurements/2026-12-03/472-t15-lane-width/results.md`, its `day.py` taking the common git dir `/diagram/.git`):
 the lane's waits 436 lines, 12,261.8 s (64.5 s a task landed against 2.0 on the first day; median 14.3 s, 90th 66.1, max 823.9;
 `done` 4,514.4, `check-tier` 2,145.6, `builder-checks` 2,098.4, `rust-test` 1,791.2) beside the wide waits' 3,167 lines,
 103,131.0 s (542.8 s a task) - the lane 10.6% of the day's slot waits. 190 of the 436 ended on a free wide slot (the overflow):
@@ -237,7 +237,7 @@ second 0.64. The day's waits are the wide slots' and the memory's, not the lane'
 Each slot taken writes one line to `holds.jsonl` beside the slot files at its take (`rust/gate/crates/rustc/src/rustc/slot/mark.rs`,
 `scripts/hooks/lib/build-slot.sh`), so a holder the memguard kills, which writes no `Phase` line, is still there to join: at the
 2026-12-02 01:40:20Z kill, 12 to 19 rustc and 7.33-8.00 GiB had only a one-crate lint recorded
-(`docs/records/measurements/2026-12-02/470-t45-holder-peaks/results.md`). `ROTATE_BYTES` (GUESS, 4 MiB): about 20,000 marks of about 200 bytes,
+(`dev/measurements/2026-12-02/470-t45-holder-peaks/results.md`). `ROTATE_BYTES` (GUESS, 4 MiB): about 20,000 marks of about 200 bytes,
 five days at 2026-12-01's 4,000 holds, moved aside once to `holds.1.jsonl`; it costs disk, not time - one append a hold. What would
 move it: a census wanting a longer window than the two files hold.
 

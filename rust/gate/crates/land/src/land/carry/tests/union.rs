@@ -10,10 +10,10 @@ use super::super::super::unfinished::tests::repo;
 use super::super::ledger::tests::{BASE, OURS, RESOLVED, THEIRS};
 use super::{carried, cli, commit, git};
 
-const LEDGER: &str = "docs/records/review-ledger.md";
-const WORDS: &str = "docs/records/claims-section-words.jsonl";
+const LEDGER: &str = "dev/review-ledger.md";
+const WORDS: &str = "dev/claims-section-words.jsonl";
 const ATTRIBUTES: &str =
-    "docs/records/review-ledger.md merge=union\ndocs/records/claims-section-words.jsonl merge=union\n";
+    "dev/review-ledger.md merge=union\ndev/claims-section-words.jsonl merge=union\n";
 
 /// A clone holding `path` as `base` under the union driver, a builder's commit of it as `theirs` with a source file, then the
 /// clone's own commit of it as `ours`.
@@ -48,10 +48,7 @@ fn the_real_pairs_carry_keeps_each_row_main_held_once() {
     let (_dir, root, builder) = world("carry-ledger-pair", LEDGER, [BASE, OURS, THEIRS]);
     let (code, out, err) = carried(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    has(
-        &out,
-        "; resolved docs/records/review-ledger.md (each row kept once)",
-    );
+    has(&out, "; resolved dev/review-ledger.md (each row kept once)");
     let got = text(&root, LEDGER);
     assert_eq!(got.lines().count(), 37);
     assert_eq!(got, RESOLVED);
@@ -70,12 +67,12 @@ fn a_hand_ins_apply_keeps_each_row_once_too() {
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(
         &said.stdout,
-        "; resolved docs/records/review-ledger.md (each row kept once)",
+        "; resolved dev/review-ledger.md (each row kept once)",
     );
     assert_eq!(text(&root, LEDGER), RESOLVED);
     assert_eq!(
         git(&root, &["status", "--porcelain"]),
-        "M  docs/records/review-ledger.md\nA  rust/held.rs"
+        "M  dev/review-ledger.md\nA  rust/held.rs"
     );
 }
 
@@ -90,10 +87,7 @@ fn a_ledger_the_rule_does_not_fit_is_gits_union_as_before() {
     let (_dir, root, builder) = world("carry-ledger-union", LEDGER, sides);
     let (code, out, err) = carried(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    has(
-        &out,
-        "; resolved docs/records/review-ledger.md (git's union)",
-    );
+    has(&out, "; resolved dev/review-ledger.md (git's union)");
     assert_eq!(text(&root, LEDGER), "its words\n| a |\n| w |\n| z |\n");
 }
 
@@ -111,7 +105,7 @@ fn another_union_file_is_carried_as_gits_union_gave_it() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
-        "; resolved docs/records/claims-section-words.jsonl (git's union)",
+        "; resolved dev/claims-section-words.jsonl (git's union)",
     );
     // what the pick gave before the driver was failed: a plain `git cherry-pick` of the same commit, in a tree beside
     git(&root, &["reset", "-q", "--hard", "HEAD~1"]);

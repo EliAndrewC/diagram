@@ -53,7 +53,7 @@ use crate::log;
 use crate::runner::run::{git, in_tree, short, Lane};
 
 /// THE CAP ON CRATES A RUN (a GUESS knob, 468 T73): the red crates past it are left to the builder whole. Each crate is two or three
-/// clippy passes and a format in the small lane (0.08-0.66 GiB a pass alone, `docs/records/measurements/2026-11-27/lint-memory/`), run one
+/// clippy passes and a format in the small lane (0.08-0.66 GiB a pass alone, `dev/measurements/2026-11-27/lint-memory/`), run one
 /// after another, so the cap bounds the lane's minutes, not its memory; lane-84 to lane-93 were red in 1 to 6 crates. What would
 /// move it: a batch red in more crates than this, or a run whose minutes hold the lane up.
 pub(in crate::runner::run) const CAP: usize = 8;

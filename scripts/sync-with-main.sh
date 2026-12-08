@@ -120,7 +120,7 @@ ensure_git_config() {
   fi
 }
 ensure_git_config
-# THE PULLS MERGE THE REVIEW LEDGER BY ROW (461 T187): `.gitattributes` gives docs/records/review-ledger.md git's union, which writes a row both
+# THE PULLS MERGE THE REVIEW LEDGER BY ROW (461 T187): `.gitattributes` gives dev/review-ledger.md git's union, which writes a row both
 # sides appended in one hunk twice (2026-11-28's 65ebf1d46b, a pull of dfdb115a6d, doubled three block-review rows) - so both pulls of
 # main below (sync-in's, take-tip's merge in its place, and the push's locked pull) name union's driver (git asks a driver of that name
 # in its config before its built-in): the ledger by row, every other union file git's union, as the carry, the hand-in and take-main
@@ -224,7 +224,7 @@ It belongs to whoever made it - do NOT reset it unless it is yours, because the 
 refuse_unrelated_history() {
   git rev-parse -q --verify HEAD >/dev/null && git rev-parse -q --verify origin/main >/dev/null || return 0
   git merge-base HEAD origin/main >/dev/null 2>&1 && return 0
-  die "this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301.md). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/worktrees.md):
+  die "this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, dev/history-rewrite-301.md). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/worktrees.md):
   git -C $MAIN worktree add --detach $ROOT.new origin/main  # BUILDER_TREE_OK: unrelated history remade
 then cherry-pick into it any unpushed commits (git -C $ROOT log --oneline HEAD --not --remotes) and retire $ROOT - a pool tree by make builder-tree-drop TREE=$ROOT REASON=\"unrelated history\", then make builder-tree-adopt TREE=$ROOT.new"
 }
@@ -339,9 +339,9 @@ push_cmd() {
   git fetch -q origin 2>/dev/null && refuse_unrelated_history
   # GUARD_EDIT_OK: feature 385 T72 (plan D92) - the plan reviews' ledger rows, which their agents' `make plan-verdict` recorded, are
   # written and committed here as a record (as the cohort's and the gate's are); every other owed pass still refuses at the checks
-  "$ROOT/scripts/gates/l7r-gate.sh" reviews ledger-owed --write-plan-reviews --ledger "$ROOT/docs/records/review-ledger.md" >&2 || :
-  if git -C "$ROOT" rev-parse -q --verify HEAD >/dev/null && [ -n "$(git -C "$ROOT" status --porcelain -- docs/records/review-ledger.md 2>/dev/null)" ]; then  # T72: a fresh repo has no HEAD to diff
-    git -C "$ROOT" commit -q -m "the plan reviews' ledger rows, written at landing (feature 385 T72)" -- docs/records/review-ledger.md || die "the plan reviews' ledger rows could not be committed"
+  "$ROOT/scripts/gates/l7r-gate.sh" reviews ledger-owed --write-plan-reviews --ledger "$ROOT/dev/review-ledger.md" >&2 || :
+  if git -C "$ROOT" rev-parse -q --verify HEAD >/dev/null && [ -n "$(git -C "$ROOT" status --porcelain -- dev/review-ledger.md 2>/dev/null)" ]; then  # T72: a fresh repo has no HEAD to diff
+    git -C "$ROOT" commit -q -m "the plan reviews' ledger rows, written at landing (feature 385 T72)" -- dev/review-ledger.md || die "the plan reviews' ledger rows could not be committed"
   fi
   # THE CHEAP QUESTIONS FIRST (feature 405 T34, D6; landing-analysis.md): what holds the landing and the review gate's
   # occasions answer in under a second, and T12's landing met them only after `l7r-gate push-checks` and the claims gate had run.

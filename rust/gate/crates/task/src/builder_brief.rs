@@ -449,7 +449,7 @@ fn staged_pick(r: &Repair) -> Option<String> {
     })
 }
 
-/// Where a saved measurement's decision entry goes (474 T31): the push refuses a record under docs/records/measurements/ that no entry of
+/// Where a saved measurement's decision entry goes (474 T31): the push refuses a record under dev/measurements/ that no entry of
 /// docs/process/process-decisions.md or docs/process/audits/ names (474 T15, `audit_register/measured.rs`; replayed, 95 of 143 past landings would
 /// have been). Folded into a measurement's STOP POINT and a measuring line's SHAPE, not a line of its own: the blocks stand near
 /// the prefix guard's 2,000 characters (a develop-to-main fix with SWEEP=1 at 1,982 before it, the test's count, 2026-12-02).
@@ -531,9 +531,9 @@ fn block(
         // 2026-11-28), so the measurement writes it and has it reviewed, as 461 T10's builder did - one rule for every kind's landing
         "measurement" => (
             if tier.at_builder() {
-                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) in docs/records/measurements/, {NAMED}, and file each priced lever; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F={key}`).", a.measures)
+                format!("STOP POINT (measurement, {} things): change NO source file. Write the record (commands, figures, units) under dev/measurements/, {NAMED}, and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F={key}`).", a.measures)
             } else {
-                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) in docs/records/measurements/, {NAMED}, and file each priced lever; then {listed}", a.measures)
+                format!("STOP POINT (measurement, {} things): change NO source file. Write the record (commands, figures, units) under dev/measurements/, {NAMED}, and file each lever you price; then {listed}", a.measures)
             },
             // "none." alone: the STOP POINT already says it changes no source (464 T69 took the words for its account, at the cap)
             "CHECKS: none.".to_owned(),
@@ -572,7 +572,7 @@ fn block(
             format!(" `export SPECIFY_FEATURE={name} SPECIFY_FEATURE_DIRECTORY=specs/{name}`")
         },
         // 472 T22: the rules every builder holds and its own kind's part, never the session's whole rules file (on 2026-12-01 247
-        // of 249 builders read its 29,736 bytes; docs/records/measurements/2026-12-01/472-t05-plan-reads/results.md). Worded no longer than the
+        // of 249 builders read its 29,736 bytes; dev/measurements/2026-12-01/472-t05-plan-reads/results.md). Worded no longer than the
         // line it replaced: the closing half's block stood at 1,994 of its 2,000 characters
         a.kind,
         scratch.to_lowercase().replace(':', "-"),
@@ -601,7 +601,7 @@ fn block(
     // ...and a line that measures first (474 T31; the shared `measurement` rule, which a line only citing a record does not meet)
     // is told where its record's entry goes in its SHAPE's place: a measurement then a fix, never a sweep, so no hint either
     if fixing.is_none() && a.kind != "measurement" && measures {
-        let _ = writeln!(out, "SHAPE: its line measures first: the record under docs/records/measurements/, {NAMED}; then red-first for the fix.");
+        let _ = writeln!(out, "SHAPE: its line measures first: the record under dev/measurements/, {NAMED}; then red-first for the fix.");
     } else if fixing.is_none() && a.kind != "measurement" {
         out.push_str("SHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run; a bug or new behavior: red-first, then test as you go; both: settle the uncertain part, then sweep.\n");
         if a.sweep {
@@ -609,7 +609,7 @@ fn block(
         }
     }
     // 462 T589: a consult cost a small task a median 1.7 builder minutes (0.7 to 4.5) and its reply cannot be read back
-    // (docs/records/measurements/2026-11-28/small-task-floor); coverage is the landing tier's, its reds the batch's fix-up's (461 T120, T155)
+    // (dev/measurements/2026-11-28/small-task-floor); coverage is the landing tier's, its reds the batch's fix-up's (461 T120, T155)
     out.push_str("Make no advisor (consult) call.\n");
     // 461 T43 (US2: "A refusal a builder can answer is answered by the builder that has the context"): every builder hands in itself,
     // last, so a conflict or a first-pass refusal reaches the builder that holds the context - a fix and a closing half once their

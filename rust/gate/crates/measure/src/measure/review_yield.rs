@@ -217,7 +217,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     };
     let since = flag("--since").unwrap_or("2026-09-26");
     let ledger = flag("--ledger").map_or_else(
-        || root.join("docs/records/review-ledger.md"),
+        || root.join("dev/review-ledger.md"),
         std::path::PathBuf::from,
     );
     let rs = rows(&std::fs::read_to_string(ledger).unwrap_or_default(), since);

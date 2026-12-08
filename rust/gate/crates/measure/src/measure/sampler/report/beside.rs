@@ -1,5 +1,5 @@
 //! WHAT THE CLONE'S LOGS SAY BESIDE THE SAMPLES (461 T163), so the builder-count question is answered by one command where 461
-//! T35 needed a script of its own (`docs/records/measurements/2026-11-28/t35-builders/t35-analyze.py`):
+//! T35 needed a script of its own (`dev/measurements/2026-11-28/t35-builders/t35-analyze.py`):
 //!
 //! - each BRIEF's kind, by its holder (the pool's log, `<git common dir>/builder-pool.log`, its `brief` lines: `detail`, `kind`),
 //!   so a sample's held trees are split into code builders and measurements - a measurement's tree compiles nothing of its own;

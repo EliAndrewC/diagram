@@ -118,8 +118,6 @@ fn a_silent_finding_is_held_in_a_linked_worktree_and_its_search_kept_in_that_tre
         &["worktree", "add", "-q", "--detach", &root.to_string_lossy()],
     );
     assert!(root.join(".git").is_file());
-    // git carries no empty directory: the records' one, as the repository's tracked records keep it (484 T11)
-    std::fs::create_dir_all(root.join("docs/records")).unwrap();
     let key = "rust/phases/src/owed.rs::assist#help";
     let o = main.join("b").to_string_lossy().into_owned();
     assert_eq!(
@@ -801,7 +799,7 @@ fn a_small_triage_goes_straight_to_impl_drift_and_a_bare_one_to_its_full_check()
         "claims-triage: a claims triage of 1 claim(s), at most 3, goes straight to impl-drift"
     ),);
     assert!(
-        std::fs::read_to_string(root.join("docs/records/claims-triage-skips.jsonl"))
+        std::fs::read_to_string(root.join("dev/claims-triage-skips.jsonl"))
             .unwrap()
             .contains("\"claims\": 1")
     );

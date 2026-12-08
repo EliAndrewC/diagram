@@ -3,7 +3,7 @@
 use super::{must, Asked};
 
 /// Where the record a measurement hands in stands (`builder_brief.rs`'s measurement STOP POINT).
-pub(super) const RECORDS: &str = "docs/records/measurements/";
+pub(super) const RECORDS: &str = "dev/measurements/";
 
 /// A MEASUREMENT HANDS IN ITS RECORD (461 T44, a decision: the algorithmically easier ask, a file present, its content the
 /// reviewers'; since 461 T75 beside its plan section, no longer in its place): a measurement's hand-in whose work, staged against

@@ -45,7 +45,7 @@ tasks. And therefore, does not affect our throughput of tasks completed per hour
 2026-11-30, when the session had put builder lint back (05:30Z-07:00Z, 464 T123): "wait wait, every time we do linting in the
 builders it ends up being a bad idea - I'm extremely skeptical of putting it back".
 
-The measure he rejected: 464 T145 (`docs/records/measurements/2026-11-30/464-t145-builder-lint/record.md`) compared MACHINE minutes -
+The measure he rejected: 464 T145 (`dev/measurements/2026-11-30/464-t145-builder-lint/record.md`) compared MACHINE minutes -
 152.9 minutes of ejections and repairs with builder lint off against 128.5 minutes of builder lint saved - and kept builder lint
 on. Machine minutes on both sides are the wrong comparison: the measure is BLOCKING minutes per landed task, and lint's are zero
 once it leaves the builder and the correctness tier stops ejecting on it. An ejection at the correctness tier is blocking (the
@@ -66,7 +66,7 @@ consumer of an early lint report that saves validation's fix-up rounds, measured
 edit moved that crate's kept keys and `make rust-changed` picked it - `lane`'s tests ran again in 60.0 s (0.8 s standing) on one
 appended line, and 245 of the 264 commits that edited `rust/gate/CLAUDE.md` before the split touched no other file of the gate crate.
 No test reads a crate's own CLAUDE.md (`checks`' tree-wide ones declare `.`), so `rustc`'s `changed::notes` leaves it out of both
-but where compiled in or declared read (`docs/records/measurements/2026-12-07/477-t117-claude-md-keys/record.md`).
+but where compiled in or declared read (`dev/measurements/2026-12-07/477-t117-claude-md-keys/record.md`).
 
 **WHY LANE'S BINARY KEY DID NOT SAVE THE CLAUDE.md RERUN (2026-12-07, 477 T120):** the key's inputs, not the binary's bytes.
 `kept.rs`'s `run_key` hashes every non-`.rs` input of the crate beside the binaries, and before T117 the crate's CLAUDE.md was one;
@@ -74,4 +74,4 @@ T117's run 3 built with `compiled` 0 (no unit rebuilt, the dep-info names no CLA
 `changed::notes` filter in `inputs` covers both keys: the same edit now stands at the first key in 0.41 s. Of 3,488 test runs over
 compiled-nothing builds since 2026-11-27 (32,844 s), the crates that declare no read hold 72 runs and 164 s (the workspace manifests'
 ceiling, not taken); the rest are declared reads, `task`'s `specs/` (one live-tree test) 616 runs and 7,217 s at this tier
-(`docs/records/measurements/2026-12-07/477-t120-binary-key/record.md`).
+(`dev/measurements/2026-12-07/477-t120-binary-key/record.md`).

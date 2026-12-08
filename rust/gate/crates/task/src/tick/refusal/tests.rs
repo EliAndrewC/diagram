@@ -141,8 +141,6 @@ fn a_landed_note_over_work_off_main_refuses() {
     put(&root, "scripts/a.py", "x = 2\n");
     // a process record, moved out of dev/ by 484 T10, is a record still
     put(&root, "docs/process/A_RULE/history.md", "n\n");
-    // ...as is a record moved to docs/records/ by 484 T11
-    put(&root, "docs/records/measurements/a.md", "n\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "9001 T02, T01: work"]);
     assert_eq!(landed("landed"), "the NOTE says landed, but scripts/a.py is committed here and not on origin/main - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands and ticks it), then tick");
@@ -192,7 +190,7 @@ fn a_failed_tooling_run_s_files_off_main_refuse_and_a_later_run_lands_them() {
         &[row(
             "T01",
             "landed",
-            json!(["scripts/a.py", "docs/records/review-ledger.md"]),
+            json!(["scripts/a.py", "dev/review-ledger.md"]),
         )],
     );
     assert!(landed("landed").contains("scripts/a.py differs from origin/main"));

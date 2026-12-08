@@ -1,8 +1,8 @@
 //! A LANE FIX-UP'S PRE-WARM, AGAINST ITS BUILDER'S COVERAGE RUNS (468 T277): `l7r-gate measure fixup-prewarm --common <git common
 //! dir> [--since ISO] [--until ISO]`, behind `make fixup-prewarm`.
 //!
-//! WHY: 468 T235 and T257 read it by hand twice, with `docs/records/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.sh` and
-//! `first_run.sh` and a `cat` of each pre-warm log (`docs/records/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). One command
+//! WHY: 468 T235 and T257 read it by hand twice, with `dev/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.sh` and
+//! `first_run.sh` and a `cat` of each pre-warm log (`dev/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). One command
 //! reads it by the same method:
 //!
 //! - A FIX-UP is a `brief` line of `builder-pool.log` with kind `fixup` in the window, a repair counted once, by its first brief. Its

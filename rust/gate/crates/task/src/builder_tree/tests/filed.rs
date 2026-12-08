@@ -189,7 +189,7 @@ fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused
     // a spec-amend's spec, a plan round's plan, the session's ledger row and task line: the clone's own, staging lacks them
     commit(&root, "specs/358-x/spec.md", "# 358\n");
     commit(&root, "specs/463-y/plan.md", "# 463\n");
-    commit(&root, "docs/records/review-ledger.md", "| row |\n");
+    commit(&root, "dev/review-ledger.md", "| row |\n");
     commit(&root, "specs/463-y/tasks.md", "- [ ] T01 x\n");
     let head = git(&root, &["rev-parse", "HEAD"]);
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);

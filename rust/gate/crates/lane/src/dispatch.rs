@@ -106,7 +106,7 @@ pub fn send(
     start_in(common, &tree, batch, &cmd)
 }
 
-/// THE PROMPT CACHE'S FLAGS (470 T109, from 470 T105's record `docs/records/measurements/2026-12-04/470-t105-prompt-cache-order/`): a
+/// THE PROMPT CACHE'S FLAGS (470 T109, from 470 T105's record `dev/measurements/2026-12-04/470-t105-prompt-cache-order/`): a
 /// headless launch's one shared cache point is the end of its system prompt, so everything after it is written fresh each launch.
 /// The skills list and the claude.ai connectors are dropped (`--disable-slash-commands --strict-mcp-config`: no lane agent uses a
 /// skill or a connector), and the user CLAUDE.md under `home` is moved INTO the system prompt - excluded where it loads
