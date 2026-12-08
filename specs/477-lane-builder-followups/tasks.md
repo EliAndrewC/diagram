@@ -68,3 +68,4 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T195 builder pool registry lost four releases: /diagram/.git/builder-pool.json kept b1 (484 T23), b3 (484 T26), b4 (477 T183), b5 (477 T184) held for 1-2.7 hours though builder-pool.log has each one's done+release line (12:14-13:47Z); the stale entries lack start/base, so a writer rewrote the registry from an old read - the handout cap then refused new trees (4 phantom of 5) all afternoon; released by hand 14:49Z. Lock the registry's read-modify-write and add a test of two concurrent releases
       research: rendering
+      folded in: reproduced 14:59:32Z: 477 T186's done+release logged on b1 while handouts ran beside it (r382's take on b3 at 14:58:06, T30's on b4 at 14:59:16) - the registry kept b1 held; a take reads the registry before a release and writes it after
