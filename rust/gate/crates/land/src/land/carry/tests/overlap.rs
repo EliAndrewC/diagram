@@ -55,6 +55,8 @@ fn each_class_is_named() {
         ("rust/gate/CLAUDE.md", "registry"),
         ("rust/gate/crates/land/Cargo.toml", "registry"),
         ("docs/process/audits/x.md", "registry"),
+        ("docs/process/process-decisions.md", "registry"),
+        ("docs/process/process-decisions/part-3.md", "registry"),
         ("rust/gate/crates/land/src/land.rs", "code"),
         ("scripts/sync-with-main.sh", "code"),
         ("tests/hooks/x.txt", "code"),

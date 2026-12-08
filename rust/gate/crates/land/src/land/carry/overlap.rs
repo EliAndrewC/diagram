@@ -73,6 +73,8 @@ pub(in super::super) fn class(path: &str) -> &'static str {
         || path.starts_with("rust/guard/guide/")
         || name == "CLAUDE.md"
         || path == "docs/process/process-decisions.md"
+        // its parts (484 T32), named apart from the ident folders above so they stay a registry should that arm narrow
+        || path.starts_with("docs/process/process-decisions/")
         || path.starts_with("docs/process/audits/")
         || (path.starts_with("rust/") && matches!(name, "Cargo.toml" | "Cargo.lock"))
     {

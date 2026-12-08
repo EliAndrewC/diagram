@@ -2,7 +2,8 @@
 //! getting captured somewhere that we are able to look it up later, right? ... I want to make sure it's actually happening" - that day
 //! three declined options had a saved measurement and no entry until he asked). A MEASUREMENT is what a delta adds under
 //! `docs/records/measurements/<date>/`: a directory there (`<date>/<name>/`, every file in it one measurement) or a loose file (`<date>/<file>`).
-//! It is NAMED where `docs/process/process-decisions.md` or a file of `docs/process/audits/` holds its path - the directory, a file in it, or the loose
+//! It is NAMED where `docs/process/process-decisions.md`, one of its parts (`process-decisions/part-N.md`, 484 T32) or a file of
+//! `docs/process/audits/` holds its path - the directory, a file in it, or the loose
 //! file - followed by no further path character, so `levers` is not named by `levers-two`. Only what the delta adds is judged: the
 //! measurements saved before this check (counted by `--list`'s backfill line) are not refused at a push that adds no file to them.
 
@@ -17,6 +18,9 @@ use super::git;
 pub(super) const DIR: &str = "docs/records/measurements";
 /// The decisions record; the register's directory is the other place an entry goes.
 pub(super) const DECISIONS: &str = "docs/process/process-decisions.md";
+/// The decisions record's parts: split by its headings within the 20,000-byte bar (484 T32), the head lists them and an entry stands
+/// in any of them.
+pub(super) const PARTS: &str = "docs/process/process-decisions";
 
 /// The measurement a path under [`DIR`] belongs to: its `<date>/<name>/` directory (with the slash) or the loose file itself.
 pub(super) fn unit(path: &str) -> Option<String> {
@@ -68,14 +72,16 @@ fn added(root: &Path, base: &str, head: &Head<'_>) -> BTreeSet<String> {
     paths.iter().filter_map(|p| unit(p)).collect()
 }
 
-/// The texts an entry may stand in: the decisions record and every file of the register, at `head`.
+/// The texts an entry may stand in: the decisions record, its parts and every file of the register, at `head`.
 fn entries_text(root: &Path, head: &Head<'_>) -> String {
     match head {
         Head::Tree => {
             let mut text = std::fs::read_to_string(root.join(DECISIONS)).unwrap_or_default();
-            if let Ok(dir) = std::fs::read_dir(root.join(super::DIR)) {
-                for file in dir.map_while(Result::ok) {
-                    text.push_str(&std::fs::read_to_string(file.path()).unwrap_or_default());
+            for dir in [PARTS, super::DIR] {
+                if let Ok(files) = std::fs::read_dir(root.join(dir)) {
+                    for file in files.map_while(Result::ok) {
+                        text.push_str(&std::fs::read_to_string(file.path()).unwrap_or_default());
+                    }
                 }
             }
             text
@@ -84,7 +90,7 @@ fn entries_text(root: &Path, head: &Head<'_>) -> String {
             let mut text = git(root, &["show", &format!("{rev}:{DECISIONS}")]);
             for path in git(
                 root,
-                &["ls-tree", "-r", "--name-only", rev, "--", super::DIR],
+                &["ls-tree", "-r", "--name-only", rev, "--", PARTS, super::DIR],
             )
             .lines()
             {
@@ -125,7 +131,7 @@ pub(super) fn refusal(unnamed: &[String]) -> String {
     for unit in unnamed {
         let _ = writeln!(err, "audit-register: REFUSED - this delta saves the measurement `{unit}` that no entry names (451 T320: a measurement does not sit without its decision)");
     }
-    let _ = writeln!(err, "audit-register: write its decision - adopted, declined or left for more data - naming its path, in {DECISIONS} (the question, the GM's words if he decided it, the measurement with its date and command, the alternatives weighed, the falsifier) or in {}/<slug>.md (`kind: adopted` or `declined`, the skeleton above)", super::DIR);
+    let _ = writeln!(err, "audit-register: write its decision - adopted, declined or left for more data - naming its path, in {DECISIONS} or one of its parts under {PARTS}/ (the question, the GM's words if he decided it, the measurement with its date and command, the alternatives weighed, the falsifier) or in {}/<slug>.md (`kind: adopted` or `declined`, the skeleton above)", super::DIR);
     err
 }
 

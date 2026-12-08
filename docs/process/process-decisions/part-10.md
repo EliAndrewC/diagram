@@ -1,0 +1,115 @@
+# How we work, and why: the process decisions with their reasoning and numbers - part 10 of 10
+
+Part 10 of [process-decisions.md](../process-decisions.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T32).
+
+## The host's io is reported, not deciding; its owed steps given back (470 T119, from 470 T118's measurement, 2026-12-05)
+
+**DECIDED** (on the GM's ask, 2026-12-05, with the count held at 2 by "host io full avg300 over 5% for 10 min (13.6% now)": "see
+if there's a way to raise builders back up by making sure your disk threshold is a real and important number and not something
+misleading or mistaken"). 470 T118 measured that it is neither (`docs/records/measurements/2026-12-04/470-t118-host-io-line/`, the
+sampler's 43.5 h, 2026-12-03T03:43Z to 2026-12-05T02:40Z): the host's io full avg300 is this container's own (0.93 of it where
+over 5%; the other containers' avg60 max 3.4%), driven by the lane's gate and the tier, not builders (builder checks alone 0.25%
+avg10 mean; 1.71 to 1.75 with 1 to 3 trees at work). It was over 5% in 4.0% of samples, and over it builder check spans ran 0.98
+of their group's median against 1.00 under; task minutes have Spearman 0.02 with it over 170 tasks (median 9.4 min over 5%
+against 9.3 under 1%). The three step-downs sampled left as many trees at work or more, and the io at 9.7-13.8% with none at work.
+So the tiers' knob `host-io-report-only` (as 470 T106's `slot-wait-report-only`) is set **on** in `docs/settings/switches.json`: the
+host's io still lands on each sample's row and in the step-up's words, but steps nothing down and holds no up, and an owed host
+step is given back at the next sample past the step gap (`rust/gate/crates/measure/src/measure/sampler/adjust.rs`, `Deciding`).
+Memory (the shared cap and the handout's line) and the process slots stay hard step-down reasons, and a busy other container
+stays deciding (its io is not this container's). **Declined:** a raised line - no level of the reading predicted a slower
+builder, so any line would be a GUESS standing in for one. **Reopens** if builder check spans or task minutes are measured slower
+while the host's io is high, or a step-down is measured lowering it (`docs/process/audits/builder-count-auto.md`).
+
+## A tier review's edge finding is carried as a task, not fixed in place (a prose one fixed in place while its guard reads tripped) - a trial (468 T165, the GM, 2026-12-05)
+
+**DECIDED** (the GM, 2026-12-05, his fifty-fourth message: "is it that our 'fix in place' policy is too rigid ... we end up
+applying it to things like 'oh, this mostly works and we could just land this now, but let's go through a time-consuming new fix
+that could be a task'?", and his follow-up: "Your other ideas are all good though and I look forward to seeing them proposed";
+`docs/process/reviewer-notes.md`). A batch's own tier review finding of class `edge` (and `prose`, but for the guard
+below, which holds it back) is carried when
+`make tier-review DO=record` records the reply: filed as a task tied to its commit under its change's feature (a trivial one -
+a prose title - folded into the next fix-up's list, 468 T152's rule), deferred to it, so it holds nothing and draws no fix-up.
+`scope`, `redo` and `interface` findings, `prose` while its guard reads tripped, and every gate red, stay fix-in-place (`tier_review::CARRIED`,
+`rust/gate/crates/lane/src/review.rs`'s `record`). Over 2026-11-28 04:10Z to 12-05 04:10Z, 93 findings were fixed in place
+(edge 56, prose 23, scope 11, redo 2, interface 1) and 3 carried; a fix-up build took a median 14 min and 21 of 47 checked fix-ups
+drew new findings (the session's measurement, 2026-12-05, scratchpad `batches.csv`).
+
+**The deciding metric** (the fifty-third message's rule): landing throughput, changes reaching main per hour through the lane.
+**Before:** 240 changes landed by 146 lane batches in the 168 h of 2026-11-28 04:10Z to 12-05 04:10Z, **1.43 an hour** (74 of the
+146 landed nothing, 3,031 of 5,071 batch minutes; `batches.csv`'s `landed` column, lane batches with changes).
+
+**The guard** (the forty-ninth message's bar): the tooling class's filed-to-closed ratio, task boxes of features 461-475 on
+`staging` (filed: a box first appearing in the window, open, on no tasks file before it; closed: its line ticked or removed; the
+method of scratchpad `filed-closed-by-round.md`, script `468-t165/fc.py`). **Before:** **0.92** over the same week (1,104 filed,
+1,194 closed, planned decompositions included), **1.53** over its last day (66 filed, 43 closed, 463 T148-T159's planned twelve
+among them). Read as the GM set it: if the ratio nears 0.7, prose goes back to fix-in-place. It stands at 0.92, past 0.7, before
+the trial begins, so the guard reads TRIPPED at the start: `prose` stays fix-in-place and `edge` alone is carried
+(`tier_review::CARRIED = [Edge]`; the tier review's f239 on 01371dec82, which refused an earlier reading that loosened the bar to
+"rising past 0.92" - a threshold neither the task line nor the GM set). Prose joins the carried classes only if the GM rules so.
+
+**After:** owed - the same two numbers over the week after this lands, written here beside the before-figures.
+
+## Validation's lint goes back to the small lane (468 T231, measured by its builder, 2026-12-06)
+
+**DECIDED** (T231's line: "keep the width or set it 0"): **set it 0**, built by 468 T256. Measured
+(`docs/records/measurements/2026-12-06/468-t231-lint-width/results.md`): in the lane's 15 validations since `LINT_OWN` (2026-12-05T20:16Z
+to 2026-12-06T02:35Z, 8 one pass at a time, 7 wide) the static group's wall was `rust cover`'s in 14, the wide lint ending 109-449
+s before the cover, so the width cannot shorten the group's wall while the cover runs; interleaved in a pool tree at matched load,
+4 runs a side, the wide lint took 154.1 s mean (CPU 169.0 s, 84 units compiled, wide-slot waits 0-109 s) against the lane's 119.3 s
+(CPU 60.0 s, 33 units). The cover build started a median 32 s into a wide validation against 12 s before - a reading, not
+attributed to the lint's wide slot. **Declined:** a wider width or a shared place (each place re-checks a changed dependency; one
+place serializes on cargo's lock). **Reopens** if the cover leaves the static group's critical path (the lint then setting the
+wall in most validations).
+
+## The hooks and guards run develop's copy, main's the fallback (477 T45, the GM 2026-12-07; candidate ident HOOK_AND_GUARD_BRANCH, 479)
+
+**The question** (the GM, 2026-12-07): *"Most of the project uses develop, so my intuition is we should use develop as well for
+guards and hooks ... does it make sense to switch it over for now until it gets reviewed later?"* The task line's reason: T33, T37
+and T38 waited behind a 2h40m stall.
+
+**What was already so** (read 2026-12-07 by T45's builder): the guard BINARY a hook runs has been develop's since 464 T62
+(`scripts/hooks/l7r-guard.sh`, "THE TOOLS FROM DEVELOP": `~/.cache/l7r-tools/good`, at develop's tip dcc4a69937 at the time,
+`on` naming the coordinator's tree). T33's guard fix (953e14d2ed) reached develop at 01:13Z and main at 01:58Z, so a guard fix
+waits for promotion to develop, not for main. What stayed main's: the launcher `scripts/hooks/l7r-hook` and the dispatcher
+`l7r-guard.sh` (the `/diagram` mirror's copies, 449 R6). A build that failed kept develop's last good build. A crash of develop's
+guard had no fallback: `exec` handed the hook's exit to the harness, where it counted as a non-blocking error and the call went
+through unguarded.
+
+**DECIDED** (built by 477 T45):
+- **The guards are develop's, the shell main's.** The dispatcher stays main's because it IS the fallback: a develop copy with a
+  syntax error exits 2, bash's own code for one. The harness reads exit 2 as a block, so every call of every session would be
+  blocked: the lockout itself.
+- **The lockout fallback** (the part that cannot be negotiated away): a hook's call runs develop's good guard as a child, its
+  input read first. Where that guard crashes (any exit but 0, a pass, and 2, a block: a panic's 101, a signal's 128+n, an exec
+  failure's 126), main's own guard answers the same input. The crash is written to the guard log (event `develop-crashed`, with
+  its exit) and said on stderr. Where develop's last tools build failed (`~/.cache/l7r-tools/failed`, stamped by
+  `lib/tool-source.sh` and cleared by its next good build), main's guard answers without asking develop's. This is the task
+  line's literal ask; until T45 the last good develop build answered instead.
+- **Pinned** by `tests/hooks/test-l7r-guard.sh` case 6j: a crashing develop guard, one killed by a signal, a stamped failed
+  build, and develop's own block and pass passed through. Run against the old wrapper: 5 of the new checks failed (the crash's
+  answer, exit and guard-log entry, the signal, the failed build). After the change: 159 passed, 0 failed.
+- **Cost**: reading the input first costs about 0.6 ms a hook call. Medians of 80 interleaved calls at a 55-byte input were 3.33
+  ms before and 3.96 ms after, under a stub guard at load 76, 2026-12-07. Reproduce: time the HEAD^ and HEAD copies of
+  `l7r-guard.sh` with `L7R_GUARD_HOOK=1 L7R_TOOLS_DIR=<a tools fixture>` alternately.
+
+**Not covered**: a develop guard that blocks wrongly with exit 2 (a block is its answer, so no wrapper can tell it from a right
+one), and a develop guard that hangs (the harness's hook timeout ends it as a non-blocking error, unguarded). Both are mended by a
+revert on develop, as 464 T62 accepted.
+
+**Reopens** if the process reviewer's ruling on HOOK_AND_GUARD_BRANCH (479) takes the guards back to main. It also reopens if a
+develop guard's wrong block locks sessions out (the case above that the fallback does not catch), or if the guard log's
+`develop-crashed` entries show main's guard answering for long stretches. In that last case main's older guards would be doing
+the work, and the last good develop build may be the better fallback for a failed build.
+
+## The guard table's process idents counted before any is written (481 T02, spec FR-004 and SC-003, plan D10 and D11, 2026-12-07)
+
+**DECIDED** by 481's spec and plan, not here: the count is the measurement SC-003 asks to stand before any of 481's idents is
+written, so that the idents written later can be checked against it. **Measured** (`docs/records/measurements/2026-12-07/481-t02-count/`,
+its `count.jsonl` and `groups.tsv`, at base 0c3bc66dfb): the guard table's 85 rows and the knob table's 33 knobs, each read once
+and sorted by hand into the process decisions it enforces, come to 99 idents (91 from rows, 8 from knobs alone), 5 retired, 6
+exceptions. **Command**: no one command counts decisions; the rows and knobs by `grep -c` of the tables' lines less their headers,
+the idents by `cut -f6 groups.tsv | tr ',' '\n' | grep -v -e '^-$' -e '^idents$' | sort -u | wc -l` (each
+cell's comma-separated list split into single idents first), as `count.jsonl` records. **Weighed and not taken**: writing the idents
+first and counting what was written (the count would then check nothing). **Falsifier**: 481's written idents differing from
+this count by more than the rows the parts re-sort, each difference unexplained in its part's tick note. This entry exists
+because the audit register refuses a saved measurement no entry names (451 T320); lane-281's fix-up wrote it.

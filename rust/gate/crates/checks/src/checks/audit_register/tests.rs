@@ -879,3 +879,34 @@ fn the_replay_reads_a_measurements_entry_at_its_head() {
         0
     );
 }
+
+/// 484 T32: the decisions record is split into a head and its parts (`docs/process/process-decisions/part-N.md`), so an entry
+/// written in a part names its measurement - in the tree and in the replay at a rev - as one in the head does.
+#[test]
+fn an_entry_in_a_part_of_the_decisions_record_names_its_measurement() {
+    let dir = base("measured-part");
+    let root = dir.display().to_string();
+    put(
+        &dir,
+        "docs/process/process-decisions.md",
+        "# head\n\n- [part-1.md](process-decisions/part-1.md): x\n",
+    );
+    put(
+        &dir,
+        "docs/records/measurements/2026-12-08/split/results.md",
+        "r\n",
+    );
+    put(
+        &dir,
+        "docs/process/process-decisions/part-1.md",
+        "## x\n\nadopted: docs/records/measurements/2026-12-08/split/\n",
+    );
+    let said = judged(&dir);
+    assert_eq!(said.code, 0, "{said:?}");
+    commit(&dir);
+    let replay = cli(
+        &owned(&["--range", "HEAD~1", "HEAD", "--root", &root]),
+        Path::new("/"),
+    );
+    assert_eq!(replay.code, 0, "{replay:?}");
+}
