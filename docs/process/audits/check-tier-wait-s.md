@@ -15,7 +15,6 @@ covers: check-tier-wait-s
 covers: CHECK_TIER_WAIT_S
 ---
 
-No words of the GM's set the value. The ruling it serves, his words (`specs/461-landing-lane/request.md`, 2026-11-28, evening):
-"I guess moving from staging to develop is the one that really needs to be fast" - so the wait starts at none, and a measurement,
+No words of the GM's set the value. The ruling it serves, his words (`specs/461-landing-lane/request.md`, 2026-11-28, evening), `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): option 3, as three branches" - so the wait starts at none, and a measurement,
 not a guess, moves it. Its twin at the landing tier, `land-tier-wait-s` (the lane's `LANE_WAIT_S`), has its entry in
 `docs/process/audits/lane-batch-cap.md`.

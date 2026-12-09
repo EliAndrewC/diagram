@@ -15,7 +15,7 @@ covers: NOOP_BELOW_S
 ---
 
 451 T522 (`rust/gate/crates/measure/src/measure/where_time/columns/ran.rs`). The GM, 2026-11-27, on T417's 19 compiles and 28
-test runs: "I would have expected the number of compiler runs to actually be strictly higher than the number of test runs". A
+test runs, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: the order of the builders' queue (451 T313)". A
 `Phase` line says nothing of what cargo did, so the reader tells a no-op by the span alone, a GUESS knob. The exact answer is the
 writer's (`rustc/kept.rs` already reads cargo's `--message-format=json`, whose `compiler-artifact` messages carry `fresh`; a lint's
 clippy names each `Checking` crate), filed as its own task; the reader takes a line's `compiled` count first where it carries one.

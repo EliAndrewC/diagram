@@ -12,8 +12,7 @@ last-audited: 2026-11-26
 cadence-days: 30
 ---
 
-451 T293, the GM 2026-11-26: "does their tooling that we have already built allow you to see while a task is in progress where the
-time is going? ... I think that we should be able to see that kind of thing". The code is
+451 T293, the GM 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a live view of the tasks in flight (451 T293)". The code is
 `rust/gate/crates/measure/src/measure/task_time/progress.rs` with `progress/scene.rs` (who is running) and `progress/render.rs`
 (the text); its module doc states the rule and its known gaps. It books nothing of its own: a builder's minutes are
 `task_time::book`'s over the lines of that builder's family alone.

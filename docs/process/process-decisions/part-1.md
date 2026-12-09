@@ -23,8 +23,7 @@ no entry names yet are `make audits`' BACKFILL list (451 T260).
 
 ## Decisions NOT to do something are recorded the same way (the GM, 2026-11-25)
 
-The GM: *"We should also make sure our processes record decisions about what NOT to implement for future reference in the
-same way we record decisions about the processes and tooling we DO implement."* An option weighed and declined gets an entry
+The GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the audit register (451 T259)". An option weighed and declined gets an entry
 here like any decision: the question, the option, the GM's words or the measurement that declined it (dated, with its
 reproducing command), and **what would reopen it** - the measurement or change that would make it worth doing (the declined
 option's falsifier). A later session that wants the option starts from its entry and shows the reopening condition holds.
@@ -39,8 +38,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   they save by more than noise AND tokens stop favoring the handoff.
 - **A terse output style for the main session** (not adopted 2026-11-25: the main session is about 8% of output tokens, most of
   it reasoning, briefs and commands, and the GM likes the conversational style). Reopens if the main session's visible reply
-  tokens become a significant share of the day's output. The GM, 2026-11-26: *"I affirm the
-  decision to keep the current output style given how little it appears to matter."*
+  tokens become a significant share of the day's output. The GM, 2026-11-26, `docs/gm-rulings.md`, "A terse output style for the main session (2026-11-26)"
 - **Shallow clones** (not adopted 2026-11-25: a clone's git history is 404 MB; the disk was the build caches). Reopens if the
   object store grows past a gigabyte or so.
 
@@ -59,18 +57,13 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   - *Dropping a tree's coverage build at each landing*: free for a worktree that ends at its landing (the sweep already takes a
     removed worktree's build directory, 451 T245); for a tree that lands again each drop costs a cold coverage build, up to
     512 s against 123 s warm, to free about 41 GB (the session clone) and 24 GB (the landing tree). Declined under the
-    pre-approval, and by the GM's own word, 2026-11-26: *"I agree that time is more important than disk space, and we
-    definitely want those extra 6 minutes more than we want the 65G"*. Reopens only on his word.
-  - THE PRINCIPLE, for every disk rule (the GM, 2026-11-26, on an idle cache the host session's scan had found): *"the guiding
-    principle is still time saved is more important than disk usage. So we definitely don't want to clean things up if it is
-    going to cost us time later."* A cache is evicted for being unreusable (its tree removed, its hashes no live build
+    pre-approval, and by the GM's own word, 2026-11-26, `docs/gm-rulings.md`, "Three build levers for disk and time (2026-11-26)". Reopens only on his word.
+  - THE PRINCIPLE, for every disk rule (the GM, 2026-11-26, on an idle cache the host session's scan had found), `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: the disk work and the principle behind it (451 T301, T278)". A cache is evicted for being unreusable (its tree removed, its hashes no live build
     configuration can produce) or under real disk pressure (below 20% free), never for being idle (451 T278, T301). What the
     measurement found instead: 20 of cover-gate's 21 GB of incremental data is stale variants (the sweep keeps 16 a crate,
     after 12 idle hours); pruning them sooner is 451 T278.
 
-- **Building the fix beside its reproduction** (declined 2026-11-26 on measurement; the GM's question that day: *"whether
-  the tasks that we are looking at, where we have a known failure, are things where we already have enough information to be
-  working on the fix ... while a different worktree is reproducing"*). Over 47 defect fixes of 2026-11-24..26 (42 builder
+- **Building the fix beside its reproduction** (declined 2026-11-26 on measurement; the GM's question that day, `docs/gm-rulings.md`, "Building the fix beside its reproduction (2026-11-26)"). Over 47 defect fixes of 2026-11-24..26 (42 builder
   chains; `docs/records/measurements/2026-11-26/split-reproduction/m16-results.md`, its scripts beside it): the diagnosis in the brief was
   confirmed in 18, narrowed or widened in 13, wrong in 8 and no defect in 3; the reproduction is 2 to 4 minutes of a 34-minute
   median; a split would have saved 4 to 38 wall minutes of 1,440 builder-minutes (0.3% to 2.6%) for about 480 extra
@@ -93,8 +86,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   THE FINDING THAT MATTERS MORE, open for the GM: on its pinned tier the check agreed with its own recorded rulings on 53% of
   items across twelve replays and cut something the recorded verdict had sent to him in 5 of 12 runs - the filter that decides
   what reaches him varies run to run.
-- **A merge driver for a feature's `tasks.md` and `plan.md`, and one file a task** (declined 2026-11-26 by the GM: *"every
-  circumstance under which I would have multiple sessions running is one in which they would be working different features"*).
+- **A merge driver for a feature's `tasks.md` and `plan.md`, and one file a task** (declined 2026-11-26 by the GM, `specs/459-multi-session-builders/request.md`, "The GM's request (verbatim)").
   Within one session `make carry` keeps both sides (451 T289); across sessions no two append to one feature's files. One file a
   task stays a question of how features are laid out, for the structural discussion, not of conflicts.
 - **A session's own edits in a pool tree ("worktrees always")** (declined 2026-11-26, talked through with the GM): the rule is
@@ -104,9 +96,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   collide with carries or gates in the clone. *(History: since 463's cutover, 2026-12-02, the session's own tree is itself a
   worktree, `/diagram/.worktrees/coordinator`, the pool's reserved `coordinator` entry; the session still edits there, never in a
   pool tree, so one writer a tree stands.)*
-- **Keeping a builder alive for follow-up** (declined 2026-11-26 by the GM: *"being able to close out builders as they
-  complete has some advantages from a simplicity and design perspective. So I want to be wary of needing to keep them around for
-  any reason"*): a later fix, a gate failure or even a design that proved wrong, goes to a fresh agent briefed from the plan
+- **Keeping a builder alive for follow-up** (declined 2026-11-26 by the GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: two tiers of checking, and the plan review's later rounds (451 T308)"): a later fix, a gate failure or even a design that proved wrong, goes to a fresh agent briefed from the plan
   section, the commit and the report. That day two fresh builders closed out others' work in 8 and 22 minutes while the
   originals had ended at 230k to 296k of their 300k. Reopens if a fresh builder is measured to cost markedly more than the
   original would have on a class of follow-up.
@@ -127,10 +117,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
 **Question.** A builder's report enters the coordinating session's context and is re-read on every later turn (the talk's item
 14). Would a fixed short format be shorter with nothing lost?
 
-**Decided** - adopted: `scripts/container/builder-report-format.md`, read by a builder at its stop point. The GM, 2026-11-25:
-*"Yes I pre-approve the items in the table above, so that you can close them out after implementing whatever the measurements
-say make sense."* (item 14's report format, adopted if shorter with nothing lost), and 2026-11-26: *"The first two already
-have my pre-approval if the metrics we gather demonstrate their effectiveness"*.
+**Decided** - adopted: `scripts/container/builder-report-format.md`, read by a builder at its stop point. The GM, 2026-11-25, `docs/gm-rulings.md`, "The builders' report has a fixed format (2026-11-25)" (item 14's report format, adopted if shorter with nothing lost), and 2026-11-26, `docs/gm-rulings.md`, "The builders' report has a fixed format (2026-11-26)".
 
 **Measurement** (2026-11-26, read-only over the coordinating session's transcript; `docs/records/measurements/2026-11-26/report-format/`,
 `m14r-results.md` the tables, `m14r-reports.py` and the scripts beside it the method): 38 builder reports of 2026-11-25/26,

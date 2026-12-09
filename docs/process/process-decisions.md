@@ -11,9 +11,7 @@ branch, a gate repaired in it - that is history: since 463's cutover (2026-12-02
 checkout `/diagram` at `/diagram/.worktrees/<role>`, and work reaches main through `staging`, `develop` and `main` by name
 ([`worktrees.md`](../process/worktrees.md), "The layout" and "The three branches and the switch").
 
-The GM, 2026-11-25: *"we also want to make sure that these decisions are stored somewhere that the next time we talk about
-them, then it will be obvious to that new other session where it is that they can go in order to [look] up this reasoning
-and measurement and such."*
+The GM, 2026-11-25, `docs/gm-rulings.md`, "Process decisions are stored where the next session finds their reasoning (2026-11-25)".
 
 Each decision is recorded here once it is made: the question, the GM's words deciding it, the measurements it rested on
 (each dated, with its method and the command that reproduces it), the alternatives weighed, and what followed - a task

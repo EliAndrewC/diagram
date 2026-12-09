@@ -14,8 +14,8 @@ Part 1 of [process-idents.md](../process-idents.md), which lists every part; spl
 
 ## The ident names the decision, not its outcome
 
-The GM, 2026-12-07: "the thing being cited is not the specific result of the decision, but rather what the decision even is". His
-example: `MEASURED_MAX_BUILDERS` for "Max builder count is set based on measured capacity and throughput.", never a name like "the
+The GM, 2026-12-07, `specs/479-process-idents/request.md`, "The GM's request". His
+example: `MEASURED_MAX_BUILDERS` for "Max builder count is set based on measured capacity and throughput." (`specs/479-process-idents/request.md`, "The GM's request"), never a name like "the
 max number of builders is 5". The ident stays while the value it governs, and how that value is measured, change. Several settings
 may cite one ident.
 
@@ -52,8 +52,7 @@ How the checker reads a citation:
 ## Checklists (plan D15)
 
 A checklist carries `<!-- PROCESS: <IDENT> -->` for the process it encapsulates (or `GUESS`, no ident standing yet), and work done
-by a checklist cites that ident and any others relevant (the GM 2026-12-06: "the checklist has an ident, and the checklist also
-Uses that ident to refer to the documentation for the process which that checklist encapsulates"). A checklist, for the check: a
+by a checklist cites that ident and any others relevant (the GM 2026-12-06, `specs/479-process-idents/request.md`, "The GM's request"). A checklist, for the check: a
 file named `*checklist*.md` under `docs/` or `.specify/`, or a `self-assessment.md` anywhere. One with no tag is refused; its tag
 is judged as any citation is, under `.specify/` and `docs/process/` too. The checklists standing untagged when 479 T07 landed are
 rows of `docs/settings/process-citation-baseline.jsonl`, `{"kind": "checklist", "file": "<path>"}`, which only shrinks: a row whose
@@ -130,8 +129,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
 
 ## The self-assessment checklist (plan D19)
 
-Spec FR-021, FR-022, FR-024, FR-025. The GM, 2026-12-07: a self-assessment's checklist has the reviewer "actually considering each
-of the things and then checking them off, rather than just being told to consider each of the things". So `self-assessment.md`
+Spec FR-021, FR-022, FR-024, FR-025. The GM, 2026-12-07: a self-assessment's checklist has the reviewer actually consider each item and check it off, not merely be told to consider them (`specs/479-process-idents/request.md`, "Amendment 2: how a self-assessment is run (2026-12-07)"). So `self-assessment.md`
 is the form the reviewer answers on, not its brief:
 
 ```markdown
@@ -179,8 +177,7 @@ it; `agent` names the existing agent that applies it, a file `.claude/agents/<ag
 The checker refuses such an entry with no `agent`, an `agent` with no file, and a criterion `criteria.md` has no heading for. A
 `self_assessment` entry of kind `reviewer` is the assessor's (plan D18) and names no agent.
 
-The criterion reaches its reviewer in that reviewer's bundle, never its brief: the GM asked (2026-12-07) whether "the shared standard
-subagent(s) get a detailed structural brief and then are fed additional context per process decision", and the session's answer he
+The criterion reaches its reviewer in that reviewer's bundle, never its brief: the GM asked (2026-12-07) whether the shared standard subagents get a detailed structural brief and are then fed each decision's context (`specs/479-process-idents/request.md`, "Amendment 1: enforcement and self-assessment (2026-12-07)"), and the session's answer he
 approved was a few shared agents fed each decision's criteria with the work. The lane's tier review (`make tier-review DO=bundle`,
 and a fix-up's check) reads each change's diff for its `PROCESS:` lines - added, removed or context, under the paths and in the
 kinds a citation is read from - and, for each ident cited whose entry names `spec-fidelity` (the tier review's agent), adds its

@@ -10,9 +10,7 @@ Headless builders DO read the fixed prefix from cache: 29 builder launches over 
 
 A SHAKEDOWN is a set of ordinary tasks run through the system end to end to see that it basically works - landings, no rescues
 by hand, nothing stuck - before a change of course that needs a stable system (the first: 463 step 11, before the process
-reviewer; the GM, 2026-12-05: "every time in the past that we have attempted to Run through a dozen tasks or so at a time, it has
-resulted in us finding just really ... basic issues where things were not able to land, or they had to be rescued and fixed by
-hand, or they got stuck"). It starts on the GM's explicit go, once the tooling it depends on has landed, and a run going poorly
+reviewer; the GM, 2026-12-05, `docs/gm-rulings.md`, "How a shakedown run is measured (2026-12-05)"). It starts on the GM's explicit go, once the tooling it depends on has landed, and a run going poorly
 stops for a talk. Measured against a recorded start time:
 - wall time per task (hand-in to main) and tasks landed per hour;
 - batches, fix-ups, ejections and repair builders;
@@ -23,13 +21,8 @@ stops for a talk. Measured against a recorded start time:
 
 ## Validation skips the hook tests when no hook changed (the GM, 2026-12-05)
 
-**DECIDED** (the GM, ~18:55Z, dictated, then "So please make that change now"): "we want to run all hook tests if any hook has
-changed since the last time we ran the full hook tests in a validation. However, if no hook has changed, then I think it is a
-waste of time and CPU and everything to be rerunning them. ... our hook tests are essentially, in a lot of ways, just a
-different project ... I am not concerned about map generation code breaking our hook tests. ... Even though it is run side by
-side, I think that just the effect on CPU and memory alone is enough for us to want to skip it in that case." Why the rest of
-the gate does not get the same rule, in his words: "our code base can have things interact in weird ways, and you can have a
-unit test fail in one place because of code in a totally different place". This amends 461 FR-008 for hooks-test alone, by his
+**DECIDED** (the GM, ~18:55Z, dictated, then "So please make that change now"), `docs/gm-rulings.md`, "Validation skips the hook tests when no hook changed (2026-12-05)". Why the rest of
+the gate does not get the same rule, in his words, `docs/gm-rulings.md`, "Validation skips the hook tests when no hook changed (2026-12-05)". This amends 461 FR-008 for hooks-test alone, by his
 words. Built as 468 T208. Figures: hooks-test ran a median 119 s per full gate on 2026-12-05 (12 full gates; lane-213's 4.3
 min under load), beside the static group. What would reopen it: a hooks-test red that a change outside the hook paths caused.
 468 T210 widened the hook paths to the gate (`rust/gate`) and all of `scripts/`, the tools the suites call: 135 of the 146
@@ -37,10 +30,7 @@ min under load), beside the static group. What would reopen it: a hooks-test red
 
 ## Validation re-runs only what the fix-up touched (the GM, 2026-12-05)
 
-**DECIDED** (the GM, ~18:15Z, dictated): "I feel like the rerun gate should be partial, right? I mean, even if they rerun fast,
-that's not guaranteed to be the case because we will always have some tests and checks which are inherently slow. So being able
-to skip them probably massively speeds up the process ... go ahead and make that change to make reruns partial, unless there's
-some reason why we aren't doing that that I'm unaware of." The reason it was whole: 461 FR-008 ("Nothing of the existing checks
+**DECIDED** (the GM, ~18:15Z, dictated), `docs/gm-rulings.md`, "Validation re-runs only what the fix-up touched (2026-12-05)". The reason it was whole: 461 FR-008 ("Nothing of the existing checks
 is dropped: a change lands only through the same gate") and the knob `land-tier-checks` = `full`, "moved only on the GM's
 words" - these are those words. Nothing is dropped: the first attempt ran every check over the batch, and the re-run covers
 everything the fix-up's commit can reach (its crates and their reverse dependents, its files' lint, the hook suites its paths
@@ -98,10 +88,8 @@ and T262's skips are read; not filed, a builder's `timeout N make` (19 such call
 
 ## One repair builder for promotion's ejected commits (the GM, 2026-12-05)
 
-**DECIDED** (the GM, ~18:00Z, dictated: "I actually would like you to make this change now before we move forward"), after he
-asked why two ejected commits get two repair builders ("all of the correctness checks are fundamentally things that have the
-same shape of repair, which is keep iterating on them until failing correctness checks pass ... So why is two ever better than
-one then?"). The session's account of the reasons for two - parallel repairs, each task's own intent, a combined commit coupling
+**DECIDED** (the GM, ~18:00Z, dictated, `docs/gm-rulings.md`, "One repair builder for promotion's ejected commits (2026-12-05)"), after he
+asked why two ejected commits get two repair builders (`docs/gm-rulings.md`, "One repair builder for promotion's ejected commits (2026-12-05)"). The session's account of the reasons for two - parallel repairs, each task's own intent, a combined commit coupling
 two fixes, the second ejection found only after the first repair began - was weighed in his favor: none is unavoidable (one
 commit per task; a late ejection joins the running repair as validation's fix-up takes late units), and repairs are not on
 promotion's critical path. Built as 468 T200. Not measured: tokens and minutes per repair builder; the process reviewer's notes
@@ -110,18 +98,9 @@ promotion's critical path. Built as 468 T200. Not measured: tokens and minutes p
 
 ## The two stages are PROMOTION and VALIDATION; "land" stays generic (the GM, 2026-12-05)
 
-**DECIDED** (the GM, 2026-12-05, dictated): "we say that things land on any branch. So something can land from a builder onto
-staging, it can land on develop from staging, and it can land on main from develop, and that's all fine. However, something is
-promoted from staging to develop, and it is validated from develop to main. I think that promotion and validation more closely
-match what we are talking about in terms of what those steps are doing, and then that allows us to use words like landing or
-land more generically."
+**DECIDED** (the GM, 2026-12-05, dictated), `docs/gm-rulings.md`, "The two stages are PROMOTION and VALIDATION; 'land' stays generic (2026-12-05)"
 
-**Amended** (the GM, the same afternoon, ~17:30Z, dictated): "I am not saying that we need to stop calling something a
-correctness tier or that I have any problem with that ... the correctness tier is the checks, and then promotion is the act of
-moving something. So you perform the correctness tier checks in order to promote something, and that's all just fine. We don't
-need a rename. ... I think that the word check should be generic ... we do checks within the builder and we do checks at the
-Correctness tier, and we do checks ... as part of the validation process ... correctness check can remain the thing that we
-perform in order to promote something." So, the terms:
+**Amended** (the GM, the same afternoon, ~17:30Z, dictated), `docs/gm-rulings.md`, "The two stages are PROMOTION and VALIDATION; 'land' stays generic (2026-12-05)". So, the terms:
 
 - **Promotion** (`staging` -> `develop`) is the ACT of moving; **the correctness tier** (the correctness checks; the code's tier
   `check`, `check-tier-*`) is the CHECKS run in order to promote. Both names stay; they name different things.
@@ -132,8 +111,7 @@ perform in order to promote something." So, the terms:
   promotion's.
 - The status segment says "promotion queue empty" for an idle promotion (the GM, the same afternoon; 470 T127).
 - The status segment opens with the builder slots the system allows, "3 builder slots" ("1 builder slot"), before the two stages
-  (the GM, 2026-12-05: "before showing me the promoting stats and the validating stats, I would like to see something like 3
-  builder slots"; 470 T150) - the slots, never the builders active, which the GM sees.
+  (the GM, 2026-12-05, `docs/gm-rulings.md`, "The two stages are PROMOTION and VALIDATION; 'land' stays generic (2026-12-05)"; 470 T150) - the slots, never the builders active, which the GM sees.
 - The status segment's words since 470 T155 (the GM, 2026-12-05): "build slots" in place of "builder slots" ("1 build slot"),
   and "queued" in place of "waiting" for both stages ("1 promoting since 7:48 (checking), 1 queued", "validation: 3 queued").
 - No rename of any command, knob or code name. The docs' definitions say promotion and validation where they describe the
@@ -142,7 +120,7 @@ perform in order to promote something." So, the terms:
 
 ## The tooling run before the process reviewer and the Rust port, under stop rules (the GM, 2026-12-04, 470#0)
 
-**DECIDED** (the GM, 2026-12-04, ~13:10Z: "Okay, please raise the soft cap to 70% and proceed with starting the run under those rules now. You are pre-approved to permanently delete the parked old clone and trees when the time comes."). The run builds every tooling task we said we want before the process reviewer and the port resume: feature 463's chain (steps 9-13), 470's and 468's open tasks, and what they file. Engine and map work stay out. Soft cap 70% (hard stop 75%), Julie's account.
+**DECIDED** (the GM, 2026-12-04, ~13:10Z, `docs/gm-rulings.md`, "The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-04)"). The run builds every tooling task we said we want before the process reviewer and the port resume: feature 463's chain (steps 9-13), 470's and 468's open tasks, and what they file. Engine and map work stay out. Soft cap 70% (hard stop 75%), Julie's account.
 
 **The evidence it converges** (scratchpad filed-closed-by-round.md, defect-severity.md, 2026-12-04, reader agents): 103 filed against 119 closed since 12-03 02:00Z (0.87); REAL defects (a wrong outcome, not lint, wording or a nit) per closed: overnight and round one 0.43, round two 0.21, the rest run 0.65 (coordinator-found lane and hook bugs), round three 0.20. 54 of the 103 were real, 14 trivial ones became their own task, 35 were not defects (planned steps, measurements, speed-ups).
 
@@ -152,12 +130,12 @@ perform in order to promote something." So, the terms:
 
 **463 step 13** (the park deleted, the point of no return): pre-approved by the GM in the words above; it still waits for its own precondition (a day of landing on the new layout since step 12, `make layout-check` clean).
 
-**Amended** (the GM, 2026-12-05 ~09:20Z: "we can delete the old clone and old trees as soon as the new layout is confirmed to work and we know they have no unsaved work we want to keep. We don't need to wait a day."). Step 13's precondition is now: the new layout confirmed working (step 12 landed and a batch landed through it since) and nothing unsaved in the park (`make layout-check`: every parked ref and commit reachable from `/diagram`'s refs or `origin`, and no parked tree holding an uncommitted change, untracked file or stash entry). The one-day wait (GUESS: 24 hours) is dropped; 463 T036's line amended to match.
+**Amended** (the GM, 2026-12-05 ~09:20Z, `docs/gm-rulings.md`, "The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-05)"). Step 13's precondition is now: the new layout confirmed working (step 12 landed and a batch landed through it since) and nothing unsaved in the park (`make layout-check`: every parked ref and commit reachable from `/diagram`'s refs or `origin`, and no parked tree holding an uncommitted change, untracked file or stash entry). The one-day wait (GUESS: 24 hours) is dropped; 463 T036's line amended to match.
 
-Declined: holding the run for the GM's 1-per-2 bar on every filing (all counts miss it, 0.87 and 0.60; the real-defect count is the one that measures circling, his words: "only if 'defect' means a real defect and not a lint error we're trivially fixing").
+Declined: holding the run for the GM's 1-per-2 bar on every filing (all counts miss it, 0.87 and 0.60; the real-defect count is the one that measures circling, his words, `docs/gm-rulings.md`, "The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-05)").
 
-**Amended** (the GM, 2026-12-05 ~01:00Z, answering 470#1 after rule 1 tripped at 0.60: "I thought we had relaxed that rule about the ratio"; earlier, 12-04: "I am okay relaxing the specific 1 per 2 requirement so long as we are converging"). The run resumes. Rule 1 (real defects per closed) is REPORTED at each 6-hour check, not a stop; rule 2 (the open tooling list shrinking across 6 hours) is the one that stops the run, as the measure of converging.
+**Amended** (the GM, 2026-12-05 ~01:00Z, answering 470#1 after rule 1 tripped at 0.60: "I thought we had relaxed that rule about the ratio"; earlier, 12-04, `docs/gm-rulings.md`, "The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-05)"). The run resumes. Rule 1 (real defects per closed) is REPORTED at each 6-hour check, not a stop; rule 2 (the open tooling list shrinking across 6 hours) is the one that stops the run, as the measure of converging.
 
-**Amended again** (the GM, 2026-12-05 ~13:05Z: "we can stop worrying about that 6 hour window, since I'm home all day today."). The 6-hour checks end: no further TOOLING RUN CHECK is owed, and neither rule stops the run while he is home and watching. The last check (owed #171, 13:00Z) passed: open tooling tasks at develop 14 -> 10 (463 7, 468 2, 470 1, 472 0, 473 0), main 10; its rule 1 measurement was stopped unfinished, being reported only. What would reopen a window: an unattended run again (overnight or away).
+**Amended again** (the GM, 2026-12-05 ~13:05Z, `docs/gm-rulings.md`, "The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-05)"). The 6-hour checks end: no further TOOLING RUN CHECK is owed, and neither rule stops the run while he is home and watching. The last check (owed #171, 13:00Z) passed: open tooling tasks at develop 14 -> 10 (463 7, 468 2, 470 1, 472 0, 473 0), main 10; its rule 1 measurement was stopped unfinished, being reported only. What would reopen a window: an unattended run again (overnight or away).
 
 **Amended** (the GM, 2026-12-05 ~15:05Z: "also please raise the soft cap to 90%"). The weekly soft cap goes from 70% to 90%, so the hard stop moves from 75% to 95% (`usage_cap.py cap 90`; the account read 58% when it was raised). The run carries on under the new figure. What would lower it again: another word from the GM.

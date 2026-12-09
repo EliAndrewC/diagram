@@ -4,7 +4,7 @@ Part 1 of [worktrees.md](../worktrees.md), which lists every part; split by its 
 
 ## The layout
 
-(Feature 463, the GM's variant (b) of 2026-11-28: *"we are simply just going to be working out of our main checkout, and ... all of the work trees are created off of that"*; cut over 2026-12-02, 463 T140; `specs/463-develop-branch-layout/`.)
+(Feature 463, the GM's variant (b) of 2026-11-28, `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): do all of it now - the layout with the three branches"; cut over 2026-12-02, 463 T140; `specs/463-develop-branch-layout/`.)
 
 - **`/diagram` is the one checkout**, on `main` and clean. It shows landed state, the GM browses every pool render there, and its git directory `/diagram/.git` is the one store every tree shares: the branches, the builder pool's registry (`builder-pool.json`), the lane's log (`l7r-lane/`), the check answers and the event logs. GitHub `main` is main; `/diagram` fast-forwards from it and is never a workspace - render-sync is the one thing that runs there (below).
 - **Every worktree hangs off it, at `/diagram/.worktrees/<role>`** (gitignored, made by the tools - the pool's command or a tier's own script - never by hand):

@@ -18,8 +18,7 @@ covers: standing orders of .claude/agents/process-measurer.md: the bundle read o
 covers: standing orders of .claude/agents/process-assessor.md: the bundle alone read, never author.md; no measuring; each item one verdict with what backs it, NEEDS-MEASUREMENT where the figures do not settle it; the open question answered; make self-assessment-check and make self-assessment-close the only Bash; a dispute round ruled again on the same figures and recorded by make self-assessment-dispute BY=assessor
 ---
 
-479 T10 (spec FR-026, FR-027, SC-019, SC-020; plan D18, D21). The GM, 2026-12-07: "one way to avoid both extremes might be to have
-two DIFFERENT subagents: one which gathers the metrics and then a different one that makes the assessment", and "we probably need
+479 T10 (spec FR-026, FR-027, SC-019, SC-020; plan D18, D21). The GM, 2026-12-07, `specs/479-process-idents/request.md`, "Amendment 2: how a self-assessment is run (2026-12-07)", and "we probably need
 an arbiter to resolve the back and forth".
 
 Weighed and not taken: `measure-reader` as the measurer (its input is any files a prompt names; the measurer's is a decision's

@@ -40,8 +40,7 @@ over the sections those reviews read. The record, its scripts and every round's 
 **Question.** Builders kept hitting the 300k context cap and handing off, each handoff a fresh builder's re-read (the talk's
 item 12). Raise the cap, drop builders for the coordinating session's own hands, or change what a builder is given?
 
-**Decided** - the cap stays at 300k, builders stay, and a builder's brief is sized. The GM, 2026-11-25: *"Yes I pre-approve the
-items in the table above, so that you can close them out after implementing whatever the measurements say make sense."* (item
+**Decided** - the cap stays at 300k, builders stay, and a builder's brief is sized. The GM, 2026-11-25, `docs/gm-rulings.md`, "The builders' report has a fixed format (2026-11-25)" (item
 12 as pre-approved: the cap stays at 300k; builders stay unless the coordinator doing the work itself costs fewer minutes and
 tokens per landed task). Raising the cap to 600k is the declined entry above ("Declined so far").
 
@@ -68,9 +67,7 @@ figures alone.
 
 **What followed.** `scripts/container/builder-brief.md` gained its SIZING rule, read before a brief is written, and the root
 `CLAUDE.md` one line pointing at it. No guard: the rule is the coordinating session's judgment of a task's size, which a hook
-cannot count without firing on correct work. Tightened 2026-11-26 on the GM's word ("go ahead and make whatever
-tweaks you think are necessary there to the process of handing things off based on these measurements, findings, and
-guesses"): a new guard or a new command is a builder of its own, and a brief of more than one job names the order and where to
+cannot count without firing on correct work. Tightened 2026-11-26 on the GM's word to make whatever hand-off tweaks the measurements call for (`specs/457-builder-handoff-rate/request.md`, "The GM's request (verbatim)"): a new guard or a new command is a builder of its own, and a brief of more than one job names the order and where to
 stop. The day's figures: one of about fifteen builders reached the cap (the pool task, 307k, three jobs of that size) and one
 ended at 296k (two), the rest at 122k to 174k - about 7% against the 28% before sizing; the two additions are a judgment from
 those two cases, labeled GUESS, and trial 457 re-measures the rate. The cap's guard and constant are unchanged. The audit entries are
@@ -79,9 +76,7 @@ figures). **Falsifier:** over a week of builders briefed under the rule, measure
 falling below about one in five (it was 28%) - then sizing the brief is not the lever, and the task's own size or the cap is
 looked at again.
 
-**Amended 2026-11-27: a wrap-up band** (451 T417, T352). The GM: *"Does it make sense to enforce such an abrupt cutoff?  Like I
-understand wanting to hand off to a new builder, but if our builders are prevented from even finishing their handoff, then is
-that really the most efficient thing to do?"* The cap's figures above priced NEW work against a fresh builder; none looked at a
+**Amended 2026-11-27: a wrap-up band** (451 T417, T352). The GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-27: a builder at the context cap may finish its stop point (451 T417)". The cap's figures above priced NEW work against a fresh builder; none looked at a
 builder with a few mechanical commands left. The night's three cases, of about 35 builders: T315's (308k) could not dispatch its
 plan review's second round and T325's (310k) could not run `make plan-delta`, `make claims-triage` or file the task it had found -
 in both the coordinating session ran those steps - while T359's closing half (311k) had two code fixes owed, which a fresh builder

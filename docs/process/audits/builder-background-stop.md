@@ -13,8 +13,7 @@ cadence-days: 30
 covers: WAIT_S
 ---
 
-464 T83. The GM, 2026-11-30: "I'm still seeing a LOT of chatter in this session for stuff like > Agent ... is waiting on its own
-background work ... Is that not a change we've made yet?" 464 T68 had put the checks in the foreground by the brief alone, and
+464 T83. The GM, 2026-11-30, `specs/464-develop-to-main-tier/request.md`, "The GM, 2026-11-29 (evening): the develop-to-main promotion's time, and its low-hanging fruit" 464 T68 had put the checks in the foreground by the brief alone, and
 builders still started a check in the background and ended their turn on it (that night's T617, T214, T219, r58 and T621).
 
 Why 170 s and not a longer `timeout`: the harness moves a subagent's foreground call to the background at 180 s whatever its Bash
