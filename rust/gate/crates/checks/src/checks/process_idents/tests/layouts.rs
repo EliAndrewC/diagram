@@ -5,27 +5,41 @@
 use std::path::Path;
 
 use super::super::DIR;
-use super::{ident, refused, run, GOOD};
+use super::{ident, refused, run, with, GOOD};
 use crate::checks::tests::{put, repo};
 
-/// A new-layout ident: CLAUDE.md, ident.json, why.md and history.md.
+/// A new-layout ident's summary, its CLAUDE.md's first line (483 plan D5 as amended 2026-12-09).
+pub(super) const NEW_SUMMARY: &str = "the rule's summary";
+
+/// A new-layout ident's `ident.json`: `GOOD` with a summary and a self-assessment that names its measure (483 plan D2 as amended).
+pub(super) fn new_json() -> String {
+    let with_summary = with("summary", &format!("\"{NEW_SUMMARY}\""));
+    let mut v: serde_json::Value = serde_json::from_str(&with_summary).unwrap();
+    v["self_assessment"] =
+        serde_json::json!([{"kind": "tool", "what": "make guard-log counts its firings"}]);
+    v.to_string()
+}
+
+/// A new-layout ident that passes: CLAUDE.md opening with the summary alone, ident.json, why.md, history.md and one run under
+/// `measurements/results/` (483 plan D2 and D5 as amended 2026-12-09).
 pub(super) fn new_ident(root: &Path, name: &str) {
     put(
         root,
         &format!("{DIR}/{name}/CLAUDE.md"),
-        "# NEW_RULE - the rule's summary\n\nThe rule.\n",
+        &format!("{NEW_SUMMARY}\n\nThe rule.\n"),
     );
-    put(
-        root,
-        &format!("{DIR}/{name}/why.md"),
-        "Load this file when: changing, disputing or re-measuring the rule.\n\nWhy.\n",
-    );
+    put(root, &format!("{DIR}/{name}/why.md"), "Why.\n");
     put(
         root,
         &format!("{DIR}/{name}/history.md"),
-        "- 2026-12-08: written.\n",
+        "## A choice (2026-12-08, 483 T06)\n",
     );
-    put(root, &format!("{DIR}/{name}/ident.json"), GOOD);
+    put(root, &format!("{DIR}/{name}/ident.json"), &new_json());
+    put(
+        root,
+        &format!("{DIR}/{name}/measurements/results/2026-12-09T08-13-54Z/counts.tsv"),
+        "blocked\t3\n",
+    );
 }
 
 #[test]

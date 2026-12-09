@@ -1,0 +1,6 @@
+make guard-log GUARD=coordinator SINCE=2026-11-28 EVENT=blocked
+make guard-log GUARD=coordinator SINCE=2026-11-28 EVENT=rewrote
+make guard-log GUARD=coordinator SINCE=2026-11-28 EVENT=escaped
+make guard-log GUARD=coordinator SINCE=2026-11-28 EVENT=reminded
+make guard-log GUARD=coordinator SINCE=2026-11-28
+make guard-log GUARD=coordinator SINCE=2026-11-28 | awk '{print $4}' | sort | uniq -c | sort -rn

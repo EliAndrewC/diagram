@@ -624,6 +624,8 @@ fn a_bad_argument_is_a_usage_error() {
 mod criteria;
 mod delta;
 mod layouts;
+mod new_layout;
+mod refs;
 mod rewrite;
 mod summary;
 mod view;

@@ -1218,6 +1218,10 @@ process-cite: ## [project] every PROCESS: citation of one ident rewritten to car
 	@test -n "$(IDENT)" || { echo "usage: make process-cite IDENT=<the ident>" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --cite "$(IDENT)" "$$(git rev-parse --show-toplevel)"
 
+process-refs: ## [project] one ident's references, printed now and written nowhere: each PROCESS: citation of it (file, line, the line), each tracked file outside docs/process/<IDENT>/ naming it, and each tracked path and feature and task id (NNN Tn) its own tracked files name, with the file naming it; an ident with no directory exits 2 (483 T06, plan D10, docs/process/process-idents.md)   IDENT=<the ident>
+	@test -n "$(IDENT)" || { echo "usage: make process-refs IDENT=<the ident>" >&2; exit 2; }
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --refs "$(IDENT)" "$$(git rev-parse --show-toplevel)"
+
 self-assessment-check: ## [project] a filled self-assessment checklist checked for completeness, never judgment - an item with no verdict or a word outside MET, NOT MET, N/A, NEEDS-MEASUREMENT ("considered" among them), a MET with no evidence after its verdict, a NOT MET with no short or an N/A with no why fails it; an item naming no origin listed as a pruning candidate (479 T08, docs/process/process-idents.md)   FILE=<the filled self-assessment.md>
 	@test -n "$(FILE)" || { echo "usage: make self-assessment-check FILE=<the filled self-assessment.md>" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-self-assessment "$(FILE)"

@@ -6,12 +6,12 @@
 
 ## Summary
 
-Only what is done before the GM's morning review (spec FR-011): the tooling that does not depend on the new layout's final shape, then the pilot built on it, then 482's proposal written. T01 makes check-process-idents, the process-claims fingerprint, both bundles and the two agent contracts read both layouts (US3, FR-009). T02 adds the `summary` field, its citation check and the rewrite target (US2, FR-006 to FR-008). T03 restyles `COORDINATOR_ONLY_ORCHESTRATES` (US1, FR-001 to FR-005) and runs T02's target on its citation, so it lands passing both. T04 writes 482's proposal (US4, FR-010). The other 103 idents, their summaries and the rewrite of `docs/process/process-idents.md` wait for the GM's review (spec Scope) and are no task here.
+Only what is done before the GM's morning review (spec FR-011): the tooling that does not depend on the new layout's final shape, then the pilot built on it, then 482's proposal written. T01 makes check-process-idents, the process-claims fingerprint, both bundles and the two agent contracts read both layouts (US3, FR-009). T02 adds the `summary` field, its citation check and the rewrite target (US2, FR-006 to FR-008). T03 restyles `COORDINATOR_ONLY_ORCHESTRATES` (US1, FR-001 to FR-005) and runs T02's target on its citation, so it lands passing both. T04 writes 482's proposal (US4, FR-010). The other 103 idents (observed 2026-12-07, method: the request's count at 22c14a227c, less the pilot), their summaries and the rewrite of `docs/process/process-idents.md` wait for the GM's review (spec Scope) and are no task here.
 
 Amended 2026-12-09 (spec US5, FR-012 to FR-019, after the GM's review of the pilot): T06 holds the check to the revised new layout, adds
 the target printing an ident's references and writes the pilot's measured self-assessment (D2 and D5 as amended, D10, D9's
 ident.json part); T07, after it, revises the rest of the pilot and pilot.md (D9), and the pilot goes back to the GM for another
-review, revised again on each until he says to move forward. The other 104 idents still wait (FR-001).
+review, revised again on each until he says to move forward. The other 104 idents still wait (FR-001; observed 2026-12-09, method: the session's count of 105 in request.md, less the pilot).
 
 ## Technical Context
 
@@ -24,7 +24,7 @@ Rust: the gate's `checks` crate (`process_idents/`) and `claims` crate (`claims/
 - **IV. One canonical home**: PASS - the summary has one home, ident.json, which the card and every citation copy and the check holds them to (FR-007); the GM's words stay in request.md or docs/gm-rulings.md, named by feature and task (FR-015; FR-004 until 2026-12-09).
 - **V. Protecting the GM's writing**: PASS - no task edits a request.md or text inside SOURCE markers; FR-005 moves nothing out of a request.md.
 - **VI. Verify before reporting done**: PASS - each task section's item 9 names its measurement; `make done` for every task.
-- **X. Code discipline**: PASS - T01 and T02 ship Rust: `make static` (lint, format, 100% coverage of both crates), red-green tests first; `process_idents/tests.rs` (625 lines) and `settings.rs` (708) are not grown - new tests go in new files under `process_idents/tests/` and `claims/process/`'s tests beside them.
+- **X. Code discipline**: PASS - T01 and T02 ship Rust: `make static` (lint, format, 100% coverage of both crates), red-green tests first; `process_idents/tests.rs` (631 lines) and `settings.rs` (708), measured 2026-12-09 (`wc -l`, the T06 tree), are not grown - new tests go in new files under `process_idents/tests/` and `claims/process/`'s tests beside them.
 - **XIII. No known regressions**: PASS - before T01's first edit, `make claims-owed KIND=process` and `l7r-gate.sh check process-idents .` are run on unmodified code; with every ident old, both answer the same after T01 and T02 (D3, D5).
 - **XIV. Fix defects where you find them**: PASS - each section's "Found and left?".
 
@@ -53,7 +53,7 @@ choice, the simpler form), and the refusal's line to paste is the summary. An id
 Superseded 2026-12-09 where D9 differs: the index, the "load when" lines, the pointers by file and heading, the appended history
 entry and the no-fact-lost note.
 
-**D8 - 482's proposal (US4, FR-010).** `specs/483-process-ident-format/coverage-sources-proposal.md`, a page or two, answering US4 scenario 1's three questions each under its own heading, from `docs/process/coverage-sources.md`'s headings and the code that reads or writes it (found by `git grep`), read in parts. Nothing it proposes is built; 482's files are not edited.
+**D8 - 482's proposal (US4, FR-010).** `specs/483-process-ident-format/coverage-sources-proposal.md`, a page or two, answering each of US4 scenario 1's questions under its own heading, from `docs/process/coverage-sources.md`'s headings and the code that reads or writes it (found by `git grep`), read in parts. Nothing it proposes is built; 482's files are not edited.
 
 **D9 - the pilot revised (spec US5, FR-012 to FR-016, FR-019).** After D10's task, in `docs/process/COORDINATOR_ONLY_ORCHESTRATES/`
 and `specs/483-process-ident-format/pilot.md`, from the 2026-12-08 pilot's files. CLAUDE.md: the summary as its first line, then
@@ -64,7 +64,7 @@ part (461 T148, T255, T260, 464 T84, 477 T273 among them), and 461 T148's build 
 "Where the open parts live" named there or in history.md (US5 scenario 11); no title, preface, "Where the GM's words are", per-incident sections or
 "Kept elsewhere". history.md: rewritten, its changelog entries dropped; one heading per decision, `## <the decision> (<date>,
 <feature> T<n>)`, then what was weighed, the choice and why with its figures (for example 461 T129's replay, 817 calls with 110
-refused; 461 T148's 4 single-file git writes and 37 merges; the GUESS values `PERMIT_SECONDS`, `ONE_LINE_COMMANDS`, `SMALL_LINES`
+refused, observed 2026-11-28, method: why.md; 461 T148's 4 single-file git writes and 37 merges, observed 2026-11-29, method: why.md; the GUESS values `PERMIT_SECONDS`, `ONE_LINE_COMMANDS`, `SMALL_LINES`
 and `SMALL_BYTES`, each a choice taken with no figure, said so), and what would reopen it; no title and no "Append-only" line.
 ident.json, done in T06 so the tree passes D2's amended refusal: `self_assessment` becomes `[{"kind": "tool", "what": "make guard-log GUARD=coordinator counts each event since
 2026-11-28, recorded under measurements/results/"}]`, and its first run is written in `measurements/results/<YYYY-MM-DDTHH-MM-SSZ>/`
@@ -76,9 +76,9 @@ a `measurements.jsonl` (the pilot has none; the rollout moves the others' rows, 
 or two (the spec's GUESS, a knob) each for `git-writes.py` and `make guard-log`: what it is, the command as run, the command to run again.
 pilot.md: its "The new layout" section rewritten to the revised files, and a section listing each block of the 2026-12-08 files
 as kept, rewritten or cut, with a cut one's note of the GM and its place (FR-019), results.md's blocks among them, and the
-measurements layout of US5 scenario 11 written once; the five "Kept elsewhere" items and their
+measurements layout of US5 scenario 11 written once; the five "Kept elsewhere" items (observed 2026-12-09, method: why.md counted) and their
 reasons stay in its outside-items section. The citation in `rust/guard/src/guards/coordinator_hooks.rs` does not change (the
-summary does not). The three files' byte counts before and after are given in pilot.md, as a report, not a bar.
+summary does not). CLAUDE.md's, why.md's and history.md's byte counts before and after are given in pilot.md, as a report, not a bar.
 
 **D10 - the references target (spec FR-017, US5 scenario 8).** `make process-refs IDENT=<IDENT>`, running `l7r-gate.sh check
 process-idents --refs <IDENT> <root>`, a mode beside `--view`, `--owed` and `--cite` (the plan's choice, as D6's). It prints the
@@ -108,17 +108,17 @@ exits 2. The root `Makefile` is HELD.
 1. **The goal, in the world.** A new-layout ident is held to the GM's notes by the check, and an ident's references are printed on demand instead of kept by hand.
 2. **The constraints.** US5 scenarios 3, 7, 8 and 10, and 11's run form; FR-016 to FR-018; SC-010's measure, SC-011; D2, D5, D9's ident.json part, D10.
 3. **Where each comes from.** G: request.md, "The GM's review of the pilot, 2026-12-09"; O: `ident.rs`, `summary.rs`, `view.rs` at this task's base.
-4. **Do they describe the world here?** `l7r-gate.sh check process-idents .` run on unmodified code first, its answer recorded.
+4. **Do they describe the world here?** `l7r-gate.sh check process-idents .` run on unmodified code first, its answer recorded. Its answer, measured 2026-12-09 (that run in the T06 tree): exit 1, two problems, both tooling settings 477 T288 left uncited (filed as 477 T315, which cited both on staging before this hand-in), the tree then passing, exit 0.
 5. **The order.** Before the pilot's revision, so it lands passing the check.
 6. **The exits.** Green: the item 9 measurements. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** none
 8. **The budget.** One landing.
-9. **Done, measured.** `make done` and `make static` green; SC-011's three test directories refused and the tree passing with the pilot's run under `measurements/results/`; `make process-refs IDENT=COORDINATOR_ONLY_ORCHESTRATES` printing SC-011's three, `git status --porcelain` unchanged by it; the pilot's `self_assessment` a list and its run under `measurements/results/` with its commands (SC-010's measure).
+9. **Done, measured.** `make done` and `make static` green; SC-011's three test directories refused and the tree passing with the pilot's run under `measurements/results/`; `make process-refs IDENT=COORDINATOR_ONLY_ORCHESTRATES` printing SC-011's three, `git status --porcelain` unchanged by it; the pilot's `self_assessment` a list and its run under `measurements/results/` with its commands (SC-010's measure); observed 2026-12-09, method: `make rust-test ONLY=checks::process_idents` and `make process-refs` in the T06 tree.
 10. **Before moving a constant.** n/a
 11. **Before fitting things into room.** n/a
 12. **Before any fix.** nothing: a change of rule, not a defect.
 
-**Found and left?** none
+**Found and left?** none: 477 T315 cited the two settings on this task's base, so the tree passes the check SC-011 asks.
 
 **Performance work?** no
 
@@ -138,7 +138,7 @@ exits 2. The root `Makefile` is HELD.
 6. **The exits.** Green: the item 9 measurements. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** none
 8. **The budget.** One landing.
-9. **Done, measured.** `make done` green; SC-009's and SC-010's greps empty; the three files' `wc -c` before and after in pilot.md; `find measurements` showing no `measurements/2026-11-29/`, both runs under `results/`, each named in US5 scenario 11's UTC `Z` form, `git-writes.py` and `CLAUDE.md` at `measurements/`; history.md's index naming each run; `git diff --stat` touching no other ident's directory; `make claims-owed KIND=process` run.
+9. **Done, measured.** `make done` green; SC-009's and SC-010's greps empty; CLAUDE.md's, why.md's and history.md's `wc -c` before and after in pilot.md; `find measurements` showing no `measurements/2026-11-29/`, both runs under `results/`, each named in US5 scenario 11's UTC `Z` form, `git-writes.py` and `CLAUDE.md` at `measurements/`; history.md's index naming each run; `git diff --stat` touching no other ident's directory; `make claims-owed KIND=process` run.
 10. **Before moving a constant.** n/a
 11. **Before fitting things into room.** n/a
 12. **Before any fix.** nothing: a revision on review, not a defect.

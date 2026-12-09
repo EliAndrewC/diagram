@@ -1,0 +1,17 @@
+event	case	firings
+blocked	(all)	187
+rewrote	(all)	0
+escaped	(all)	476
+reminded	(all)	0
+(all)	(all)	663
+escaped	coordinator-edit-ok	253
+escaped	carry-here-ok	181
+blocked	logs	115
+escaped	coordinator-permit	29
+blocked	spec	28
+blocked	other	16
+blocked	carry	14
+blocked	code	9
+escaped	scratch-permit	8
+escaped	scratch-read-ok	5
+blocked	scratch	5

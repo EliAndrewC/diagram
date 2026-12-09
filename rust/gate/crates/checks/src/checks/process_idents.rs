@@ -1,4 +1,4 @@
-//! `l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
+//! `l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --refs IDENT] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
 //! SC-012; plan D8 to D12, D16): the process decisions' idents, their directories and every citation of them.
 //!
 //! WHY: a process decision has a stable name, an ident, and a directory of predictable files under `docs/process/<IDENT>/`; code
@@ -13,7 +13,8 @@
 //! the push's table. The settings rule (479 T06, plan D13): every tooling setting cites, or stands in the baseline, which `--prune`
 //! shrinks and `--seed` writes where none exists, and an ident's value matches the setting its `at` names (`settings.rs`). A run
 //! is recorded by `usage_log` under `USAGE_LOG_TOOL`. `--view` (`make guards`, 481 T17, plan D20) prints what is enforced, each citing
-//! file with its idents and what each `ident.json` gives, and judges nothing (`view.rs`).
+//! file with its idents and what each `ident.json` gives, and judges nothing (`view.rs`); `--refs <IDENT>` (`make process-refs`, 483 T06,
+//! plan D10) prints one ident's references, its citers, the files naming it and what its own files name (`refs.rs`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -26,6 +27,7 @@ mod cite;
 pub mod criteria;
 mod ident;
 mod owed;
+mod refs;
 mod rewrite;
 mod settings;
 mod summary;
@@ -249,28 +251,35 @@ fn delta(root: &Path) -> Outcome {
 
 /// `check process-idents [--owed | --delta | ...] [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
-    let mode = args
-        .first()
-        .map(String::as_str)
-        .filter(|a| ["--owed", "--prune", "--seed", "--view", "--cite", "--delta"].contains(a));
+    let mode = args.first().map(String::as_str).filter(|a| {
+        [
+            "--owed", "--prune", "--seed", "--view", "--cite", "--delta", "--refs",
+        ]
+        .contains(a)
+    });
     let owed_flag = mode == Some("--owed");
     let mut rest = &args[usize::from(mode.is_some())..];
+    let named = matches!(mode, Some("--cite" | "--refs"));
     let mut cited = None;
-    if mode == Some("--cite") {
+    if named {
         cited = rest.first().filter(|a| !a.starts_with("--"));
         rest = rest.get(1..).unwrap_or_default();
     }
     if rest.len() > 1
         || rest.first().is_some_and(|a| a.starts_with("--"))
-        || (mode == Some("--cite") && cited.is_none())
+        || (named && cited.is_none())
     {
         return Outcome::usage(
-            "usage: l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT] [ROOT]\n",
+            "usage: l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --refs IDENT] [ROOT]\n",
         );
     }
     let root = PathBuf::from(rest.first().map_or(".", String::as_str));
     if let Some(name) = cited {
-        return rewrite::run(&root, name);
+        return if mode == Some("--refs") {
+            refs::run(&root, name)
+        } else {
+            rewrite::run(&root, name)
+        };
     }
     if let Some(m @ ("--prune" | "--seed")) = mode {
         return match settings::write(&root, m == "--seed") {

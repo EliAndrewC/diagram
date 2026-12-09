@@ -4,7 +4,7 @@
 //! an ident with none passing as today.
 
 use super::super::DIR;
-use super::layouts::new_ident;
+use super::layouts::{new_ident, new_json};
 use super::{cite, ident, refused, refused_for, run, with, GOOD};
 use crate::checks::tests::{put, repo};
 
@@ -125,15 +125,22 @@ fn an_ident_with_no_summary_passes_its_citations_as_today() {
 fn a_new_layout_card_opens_with_the_summary() {
     let root = repo("pi-sum-card");
     new_ident(&root, "NEW_RULE");
-    put(&root, &format!("{DIR}/NEW_RULE/ident.json"), &summed());
-    refused(
-        &run(&root, &[]),
-        &format!("{DIR}/NEW_RULE/CLAUDE.md's first line does not carry its summary word for word - open it with: # NEW_RULE - {SAYS}"),
-    );
+    let mut v: serde_json::Value = serde_json::from_str(&new_json()).unwrap();
+    v["summary"] = serde_json::json!(SAYS);
+    put(&root, &format!("{DIR}/NEW_RULE/ident.json"), &v.to_string());
+    let says = format!("{DIR}/NEW_RULE/CLAUDE.md's first line is not its summary alone - open it with the summary as a plain line, no # and no ident: {SAYS}");
+    refused(&run(&root, &[]), &says);
+    // the 2026-12-08 form, the ident before the summary, is refused too (483 plan D5 as amended 2026-12-09)
     put(
         &root,
         &format!("{DIR}/NEW_RULE/CLAUDE.md"),
         &format!("# NEW_RULE - {SAYS}\n\nThe rule.\n"),
+    );
+    refused(&run(&root, &[]), &says);
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/CLAUDE.md"),
+        &format!("{SAYS}\n\nThe rule.\n"),
     );
     let out = run(&root, &[]);
     assert_eq!(out.code, 0, "{}", out.stderr);
