@@ -274,42 +274,7 @@ Decisions:
 
 **Decided by a measurement?** no
 
-### T311 (a tick under review-tier builder was refused on the whole feature's plan, so in a busy feature it was never CLEAR)
-
-- **Approach**: the tick's plan gate (`plan.rs`'s `tick_gate_in`, through `status.rs`'s new `tick_held`) now judges a TICK SCOPE (`status.rs`'s `cited_scope`): the task's own section; the section of each TICKED task its section cites by id (a landed decision it relies on); and each block outside every task's section that holds a feature-level decision `D<n>` its section cites (found as `make plan-section T=D<n>` finds one, `show.rs`'s `decision_in`). The rest that 451 T84's scope held - the ticked tasks it does not cite, the preamble, the summary, a removed shared block - is named in one line beside the passing tick (`tick: not asked of <task> ...: <n> other block(s) of plan.md owe a review (...) - make plan-delta F=<n> builds it`), never refused on. The push (`task.rs`'s `push_held`) keeps 451 T84's wide scope, so those blocks are still asked once, before main. Red-first: `plan::tests::cited::a_tick_asks_its_own_section_and_what_it_cites_never_the_rest_of_the_plan` failed on the old code (0 passed, 1 failed: refused on `preamble, ## Summary, ## T04 the drain`, observed 2026-12-09, method: `make rust-test CRATE=rust/gate/crates/plan ONLY=plan::tests::cited` before the change). Six older tests pinned the wide scope at the tick (451 T84, T180, T359, T464, T92's accept); each now asserts the block named unasked where it asserted a refusal.
-- Decisions:
-  - **T311-D1** an open task the section cites is not in its scope: under review-tier builder its section is another builder's work in flight, and the citation is a filing or an order (`Filed as T<n>; lands before T<m>`), not a decision relied on; its own tick asks it.
-  - **T311-D2** a cited `D<n>` is matched only in a block outside every task's section: task-level decisions are numbered per task (T308-D1 beside T309-D1), so a bare `D1` in another task's section is a different decision; a task-level one is cited by its task's id, and `T308-D1` cites T308.
-  - **T311-D3** the unasked blocks are named, not dropped: one line on the passing tick, so the stale preamble stays visible; the review is `make plan-delta F=<n>`'s, and the push still refuses them.
-  - **T311-D4** `owed_for` (the builder stop's block arm, `task.rs`'s `task_refusal`, and `decision_refusal`) reads the same tick scope: one rule for what a task answers for, and that arm passes on the task's own blocks CLEAR, as its tick does.
-  - **T311-D5** the neighbors, unchanged: a task built inside another's section is gated by its host (`refusal.rs`'s `gated`), so the host's section and the host's citations are asked; a plan or record missing still refuses whatever the scope; a fix-up or a task with no section of its own is not asked here (`later` in `refusal.rs`, 477 T309's brief tier, untouched); a withdrawn task's stub exemption (451 T359) holds in the wide scope that names the rest.
-- Built on: 477 T309 (f61cc77a1b, on develop): it decides WHETHER the tick's plan clause is asked (`refusal.rs`'s `later`, the brief line's tier); this task narrows WHAT it asks, inside `tick_gate_in`, and reads no tier.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the tick's scope | pinned by `plan::tests::cited` | this block | none | n/a |
-
-### T311 Approach (checklist part A)
-
-1. **The goal, in the world.** A task's tick under review-tier builder passes once its own section, and what that section relies on, is reviewed CLEAR, whatever other builders write in the plan meanwhile.
-2. **The constraints.** Feature 243 (a plan's decisions reviewed before its tasks are ticked); feature 375 FR-043 (blocks reviewed by digest); 451 T84 (a tick never answers for an open task's section); 477 T309 (the brief line's tier decides whether the clause is asked); 477 T290's pre-review trial.
-3. **Where each comes from.** O: check-2132's refusal of 477 T308 in the lane's log, 2026-12-09T15:22:03Z (`preamble, ## Summary, ## Task sections`); O: T308's report (its section CLEAR in round 1); R: T311's task line; R: `push_held`'s wide scope in `task.rs`.
-4. **Do they describe the world here?** Yes: the three blocks check-2132 named are all outside every task's section, which no builder's own review covers; the red test reproduces that refusal on a fixture.
-5. **The order.** After 477 T309 (on develop, f61cc77a1b), whose `later` clause it leaves intact.
-6. **The exits.** Green: the red test passes and the plan, task and land (`land::cheap`) tests pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: the tick's one production caller of `tick_gate_in` is `refusal.rs`; the other readers of `held_in` are `owed_for` (D4) and its tests.
-8. **The budget.** One landing.
-9. **Done, measured.** `make builder-checks CRATE=rust/gate/crates/plan` clean, the crates built on it compiled.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** The tick refused a task whose own section was CLEAR, for blocks no builder's review covers: a wrong outcome (T308's tick held, a pre-review trial that cannot tick in 477).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T311 to T311 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 ### T313 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -395,89 +360,95 @@ Decisions:
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T315 (<why: the finding or measurement that files it>)
+<!-- plan-archive: T315 to T317 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T299 (finished-run's Stop counted a running spec-cycle agent's `make wait-reply` runs as the session's own)
+
+- **Approach**: the defect was not in finished-run's attribution but in the transcript reading it asks (`set_down_hooks::still_running`,
+  `rust/guard/shared/src/guards/set_down_hooks/last_words.rs`): every run was attributed to its starter `abb4c436946c34944`, a
+  spec-cycle agent, by its launch line's `by` (observed 2026-12-09, method: `<common .git>/l7r-events/*.jsonl`, `"make":"wait-reply"`
+  lines from 13:42:13Z), but the agent read as finished. Its "finished" notice was enqueued at 13:50:53.452, the session resumed it
+  by SendMessage at 13:51:18.813, and the harness wrote the notice's dequeue (`queue-operation` `remove`, 13:51:21.363) and its
+  mid-turn delivery (`attachment` `queued_command`, stamped 13:50:53.452) AFTER the resume (transcript lines 441612-441640,
+  observed 2026-12-09, method: the coordinator transcript `c6fd72d1-...jsonl`); read in file order its last word was that stale
+  "finished", so each live `make wait-reply` it started was a stopped agent's run and the Stop was refused (13:52:23Z, 13:57:26Z,
+  14:06:35Z, 14:08:23Z, 14:09:18Z, observed 2026-12-09, method: `~/.claude/guard-log/20261209T1*.json`, rule `run-still-going`).
+  Both readings now take each id's latest word by its record's own top-level `timestamp` and skip a queue's bookkeeping lines
+  (every operation but `enqueue`); a record with no time keeps file order. `read_in_order` and `Read` moved from
+  `set_down_hooks.rs` (at the 1,000-line bar) into `last_words.rs`. Red first: `tests/late_notice.rs`'s
+  `a_notice_enqueued_before_a_resume_and_delivered_after_it_ends_nothing` failed on the old code, 1 failed of 3 (left
+  `(false, false)`, right `(true, true)`), observed 2026-12-09, method: `make rust-test ONLY=`; green after, the shared crate 1,118
+  passed and its 33 dependents checked, observed 2026-12-09, method: `make builder-checks`. Replayed on the coordinator's transcript
+  cut at line 441,700 (13:57Z, 766 MB): the agent reads running, the end-read 1 MB in 1-18 ms (observed 2026-12-09, method: a
+  scratch test, removed).
+
+### T299 Approach (checklist part A)
+
+1. **The goal, in the world.** The coordinator's Stop is not refused over a `make` run a still-running subagent of the session
+   started (a spec-cycle's `make wait-reply`), and still refused over one the session itself started and nothing will wake it for.
+2. **The constraints.** The task line ("skip runs whose ancestor is a live subagent of the session"); the guard's real case kept
+   (the brief); 477 T288's cheap Stop (the brief: ~1.3 s, observed 2026-12-09, method: 477 T288's commit message), 451 T65's reading rules (resume is a launch, interim notices).
+3. **Where each comes from.** G: the task line and brief. O: the guard log's five fires and the transcript lines above.
+4. **Do they describe the world here?** Yes: the starter was already found by the event log's `by`; the run was refused only
+   because the live agent read as stopped, so making it read as running is the task line's skip, through the existing rule.
+5. **The order.** After 477 T288 (68f4257ba9), whose end-reading this extends.
+6. **The exits.** Green: the new tests, the shared crate whole and finished-run's own tests pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** `late_notice.rs`: the measured order reads running by both readings, and the resumed run's own later end
+   ends it; a delivered notice is read back only to its enqueue (under half the file); an untimed notice keeps file order.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The five refusals of 2026-12-09 replay as a running agent (the replay above).
+
+Decisions:
+- Fixed in the shared transcript reading, not by a new skip in finished-run: the attribution (`Starter::Builder` for a running
+  agent of any type) was right, the agent's liveness was misread, and the same misreading fed the idle check's `running` and
+  the pool-idle wait's `launched.rs`.
+- Order by the record's own top-level `timestamp` (parsed with `serde_json` only on a line holding an event), not by text match of
+  a delivery to its enqueue: 164 of 6,903 deliveries in the coordinator's transcript match no enqueue's text exactly (observed
+  2026-12-09, method: a scratch count).
+- The harness meta's `finished` flag was not used: it is undocumented, and whether a resume clears it is unmeasured.
+- The end-read reads past an id's first word from the end only when that word is a notice with a time, back to the id's word
+  before it (its enqueue, milliseconds earlier), so 477 T288's bound holds; a launch is never written late and ends the read.
+- No new setting: `QUEUED` is the harness's line shape, not a knob.
+
+**Found and left?** none
+
+**Performance work?** no
+
+### T296 (the trial's five figures ran as a 7-minute script; its check-ins, T304 and T305, rerun them)
+
+- **Approach**: `l7r-gate measure pre-review` (`rust/gate/crates/measure/src/measure/pre_review.rs`, its builders' reader `pre_review/builders.rs`), `make pre-review-figures [UNTIL=] [HOURS=168] [N=60] [START=] [OUT=]`: 477 T289's `baseline.sh` ported, its method and units unchanged - the changes of the lane's `landed` events before `UNTIL`, each one's subject's tasks and the boxes its `specs/*/tasks.md` diff adds, its findings and carried findings from `findings.jsonl`; the builders read from the transcripts once each (first and last timestamp, `measure spent`'s fold), a non-builder left at its first user record. The output keeps `results.txt`'s lines, the window and last-N blocks labeled `window` and `last <N>`. Red-first: `measure::tests::the_door_says_how_to_use_it_and_the_helpers_hold` failed on the old dispatch (`pre-review` fell to the usage, exit 2, against 1 wanted; 4 passed, 2 failed with the module's own test, observed 2026-12-09T16:07Z by `make rust-test CRATE=rust/gate/crates/measure ONLY="measure::tests measure::pre_review"`). Rerun over the baseline's window (`UNTIL=2026-12-09T13:30:00Z`) it printed every figure of `results.txt` but the fix builders' sums (11,391 minutes against 11,362, tokens +0.18%: transcripts written since, the drift `record.md` names, every median and p90 the same) in 16.7 s wall, 79 MB resident, against the script's 7 min 04 s, measured 2026-12-09 (`/usr/bin/time -v make pre-review-figures UNTIL=2026-12-09T13:30:00Z`, a warm binary, diffed against `results.txt`).
+- Decisions:
+  - **T296-D1** `START` (the round arbiter's `ask:pre-review-switch-blocks-old-ticks` (c), the brief's note): the window opens at it where `HOURS` reaches earlier, and every line counts the sample alone - the tasks first briefed at or after START, a task's first brief the earliest start of ANY builder transcript naming it, read by `pre_review/builders.rs`'s `first_briefs` from every transcript's opening however long ago last written (so a task whose first builder ended before START, as T294, T298 and T307 did, stays outside whatever builder it gets later; the test's `old2` pins it). A change, builder or task row counts where every task it names is in the sample; a change naming no task is outside it. The review lines count the sample's reviewed changes (one that did not land read from git for its tasks), their findings and those findings' carries; the batch line counts a batch that landed none of the sample's changes with those that landed nothing, and says so. Without START every line is the baseline's, unchanged (the rerun over the baseline window matched it).
+
+  - **T296-D2** a change's subject and boxes come from one `git show -U0` over the whole diff, the boxes counted inside `specs/*/tasks.md` sections only: with a pathspec git prints nothing of a commit that does not touch it, its subject included (the first build lost the task of every change touching no `tasks.md`; the test's `c2` pins it).
+  - **T296-D3** the cuts `bc` made are kept (minutes to a tenth from whole seconds, rates to two places, the reviewed-change ratio to three) so a check-in's figures compare with the baseline's digit for digit; the defaults `HOURS=168`, `N=60` are the baseline's W7 and N60 (PROCESS: `BUILDER_PRE_REVIEW` at each constant).
+  - **T296-D4** `baseline.sh` stays in its record directory as the baseline's evidence; `decision.md`'s rerun command and `record.md` name the make target; the tables are named `-window`/`-last` where the baseline's say `-w7`/`-n60`, since `HOURS` and `N` are asked.
+  - **T296-D5** transcripts are found by `reads::every_transcript` (one a file name, as the other measures find them) where the script's `find` took every path: a transcript copied under two projects counts once.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| the five figures as a command | pinned by `measure::pre_review::tests` | this block | none | n/a |
 
-### T315 Approach (checklist part A)
+### T296 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** The trial's check-ins (477 T304, T305) get the five figures by one make target, in seconds, over the trial's own sample.
+2. **The constraints.** 461 T211 (a repeat analysis is a command); the GM's rule that everything runs through `make`; 477 T289's record (its five figures and units); the round arbiter's `ask:pre-review-switch-blocks-old-ticks` (the sample starts at 477 T308's brief, 2026-12-09T14:48:38Z).
+3. **Where each comes from.** R: T296's task line; R: `docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/` (`baseline.sh`, `record.md`, `results.txt`); R: the brief's note on START; O: the port's rerun over the baseline window, 2026-12-09T16:10Z.
+4. **Do they describe the world here?** Yes: the rerun reproduced the baseline's figures from the same lane logs and transcripts.
+5. **The order.** Before T304's first check-in, which runs it.
+6. **The exits.** Green: the red test passes, the rerun matches `results.txt`, `make builder-checks CRATE=rust/gate/crates/measure` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: `measure spent`'s fold and `reads::every_transcript` reused, not copied.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The rerun's figures equal the baseline's (but the drift named), 7 min 04 s to 16.7 s, measured 2026-12-09 (`/usr/bin/time -v`, the rerun of item 3).
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A new command; D2's git pathspec loss was this task's own first build's, caught by its test.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
-### T316 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T316 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
-<!-- plan-archive: T292 to T292 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
-
-### T317 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T317 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
+**Decided by a measurement?** no

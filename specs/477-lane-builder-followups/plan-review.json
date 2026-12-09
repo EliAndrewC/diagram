@@ -177,6 +177,202 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T315": {
+   "section_sha256": "cab7ed1fa787d9b0e98115210904d821d55aea2d03cbe5ec491d040d0fd236af",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T315-1",
+     "summary": "CHUNK (backward.rs:12, 1 << 20) gains a doc-comment citation PROCESS: GUESS, naming the GM's per-hook bar of 'a fraction of a second in total' as what it serves; its value is not changed",
+     "class": "within",
+     "why": "Fixes a defect 477's own T288 introduced (check process-idents red, refusing the next lane batch's push-checks). GUESS is the check's stated value for a setting no ident yet holds, and the cited bar is the GM's verbatim 2026-12-09 words in request.md. No value moves."
+    },
+    {
+     "id": "T315-2",
+     "summary": "READS (wakeup_hooks.rs:89, a #[cfg(test)] counter) cites PROCESS: NONE, as other test counters in shared/ do",
+     "class": "within",
+     "why": "A test-only counter carries no process decision; NONE is the check's own value for that case. Same defect fix, nothing the request asks for is narrowed."
+    },
+    {
+     "id": "T315-3",
+     "summary": "Citations only, no code changed; exits are check process-idents exit 0 and make builder-checks green",
+     "class": "within",
+     "why": "The check owes a citation, not a code change; the defect is wholly cured by the citation. Nothing in request.md or the spec asks more of this task."
+    },
+    {
+     "id": "T315-4",
+     "summary": "How T288 reached staging uncited is left to 477 T292 (already on staging: builder-checks runs check-process-idents --delta); nothing further filed",
+     "class": "within",
+     "why": "The root cause is already addressed by a landed task of this feature; the plan points to it rather than leaving a known defect. No narrowing of the request."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T316": {
+   "section_sha256": "8540eb60686f790200edb13fb8a75f80206f0c388e0c2e526797a2e27ed13a74",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T316-D1",
+     "summary": "Fix in template::stub_block, the one stub test: it sets the tick's archive markers (<!-- plan-archive: ... -->) on a block's tail aside, as it already does ending newlines, so a stub carrying the marker is still a stub and status::written_only leaves it out of make plan-delta's bundle.",
+     "class": "within",
+     "why": "The task line asks that an unfilled stub be skipped and the asking task's own section bundled; the measured cause is the tail marker defeating the stub test, and setting it aside is the direct repair. Using stub_block rather than naming without_stub is a choice of mechanism inside the same stub test, not a narrowing."
+    },
+    {
+     "id": "T316-D2",
+     "summary": "A marker standing among a block's words (not on its tail) is not set aside, so such a block is not a stub and still rides in a bundle.",
+     "class": "within",
+     "why": "Keeps written sections reviewable; the request is only to skip UNFILLED stubs, and a block with words in it is not one. Nothing asked for is excluded."
+    },
+    {
+     "id": "T316-D3",
+     "summary": "No setting added; every stub reader (unwritten, show::only_stub, a withdrawn block's stub_of) inherits the fix through the one comparison.",
+     "class": "within",
+     "why": "No new behavior or knob beyond the fix the task asks for; routing every reader through the same test serves the request rather than extending it."
+    },
+    {
+     "id": "T316-D4",
+     "summary": "Exits and done: red tests (both stub forms, plus a new stub_block case) pass, make builder-checks CRATE=rust/gate/crates/plan green, and the live make plan-delta F=477 bundles no stub; a claim it cannot be done goes through make arbiter-ask.",
+     "class": "within",
+     "why": "Tests whose only effect is to make the requested skip happen and keep happening enforce the request (GM 2026-09-20); no unrequested verification."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T317": {
+   "section_sha256": "b6b58faf08376cb122874ce43cc8e1bf1f2e6e6a6232b4ccc788d8265af1ef5c",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T317-D1",
+     "summary": "The push asks the landed tasks' cited scope (as 477 T311's tick) AND every block the range changes or removes outside an open task's section - the union of the task line's two alternatives.",
+     "class": "within",
+     "why": "The task line offers either narrowing; the union asks strictly more than either alone, so nothing the push lands or changes escapes review (feature 243's purpose). It drops only blocks the push neither lands nor changes, which is the defect the task fixes (a gate refusing good work for blocks no builder's review covers)."
+    },
+    {
+     "id": "T317-D2",
+     "summary": "What the push lands is read from the range (boxes ticked at the reference, open/absent at the base, tasks.md and tasks-done.md joined), not from L7R_LAND_TICKS or the lane batch; at a hand-in HEAD is the base so only a missing plan or record holds.",
+     "class": "within",
+     "why": "A mechanism choice for reading the scope; it covers lane batches of several features, hand landings and promotion pushes alike and narrows nothing asked. The hand-in case leaves the builder's own section to the tick, which already asks it (477 T311)."
+    },
+    {
+     "id": "T317-D3",
+     "summary": "A shared block changed since its review but before the range (already on the branch pushed to) is not asked or named by the push; the tick names it and make plan-delta bundles it.",
+     "class": "within",
+     "why": "This is the task line's second alternative, 'have the shared blocks reviewed only when they change': such a block changed in an earlier range, which under D1 asked it then (or, in an open task's section, its own tick does, 451 T84). The push lands nothing new of it, so feature 243's purpose - decisions reviewed before they land - is not reached by it."
+    },
+    {
+     "id": "T317-D4",
+     "summary": "Review tiers past builder are unchanged: plan push asks push_owed only at builder tier, the develop-to-main tier review standing in otherwise.",
+     "class": "within",
+     "why": "Preserves existing behavior outside the task's stated scope (review-tier builder); no change, no narrowing."
+    },
+    {
+     "id": "T317-D5",
+     "summary": "A range that resolves to no commit keeps 451 T84's whole-plan scope rather than asking nothing.",
+     "class": "within",
+     "why": "Falls back to the stricter existing scope; asks more, not less."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T299": {
+   "section_sha256": "a491bdf162c1ce264fc387c941cca05b881352b182e28a0b4b2245f87991f4ff",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 fix-in-shared-reading",
+     "summary": "Fix the shared transcript reading (set_down_hooks::still_running / last_words.rs) so a live subagent reads as running, instead of adding a new skip in finished-run; the existing Starter::Builder attribution then skips its runs.",
+     "class": "within",
+     "why": "The task line asks that runs whose ancestor is a live subagent be skipped. The plan measured that the starter was already attributed correctly (event log 'by') and the refusals came only from the agent misreading as stopped; making it read as running delivers exactly the requested skip through the existing rule. The same fix reaching the idle check and pool-idle wait corrects the same wrong outcome in readers of the same function, not new behavior."
+    },
+    {
+     "id": "D2 order-by-timestamp",
+     "summary": "Take each id's latest word by the record's own top-level timestamp and skip queue bookkeeping lines (all operations but enqueue), not by text-matching a delivery to its enqueue (164 of 6,903 deliveries match no enqueue text, observed 2026-12-09).",
+     "class": "within",
+     "why": "Mechanism choice for the requested fix; narrows nothing the task line or request asks."
+    },
+    {
+     "id": "D3 untimed-keeps-file-order",
+     "summary": "A record with no timestamp keeps file order.",
+     "class": "within",
+     "why": "Fallback for records the new ordering cannot place; preserves prior behavior only where no better reading exists, excluding no case the task line names."
+    },
+    {
+     "id": "D4 no-meta-finished-flag",
+     "summary": "The harness meta's undocumented 'finished' flag is not used.",
+     "class": "within",
+     "why": "Choice among mechanisms; the requested skip is delivered either way."
+    },
+    {
+     "id": "D5 bounded-end-read",
+     "summary": "The end-read reads past an id's first word from the end only when that word is a timed notice, back to its enqueue, so 477 T288's cheap-Stop bound holds.",
+     "class": "within",
+     "why": "Keeps an earlier task's performance property while delivering the fix; no case of the task line is left unfixed."
+    },
+    {
+     "id": "D6 move-read-helpers",
+     "summary": "read_in_order and Read move from set_down_hooks.rs (at the 1,000-line bar) into last_words.rs.",
+     "class": "within",
+     "why": "Code placement under a file-size rule; no effect on what is asked."
+    },
+    {
+     "id": "D7 no-new-setting",
+     "summary": "No new setting; QUEUED is the harness line shape.",
+     "class": "within",
+     "why": "Adds and removes nothing from the requested behavior."
+    },
+    {
+     "id": "D8 guard-real-case-kept",
+     "summary": "The Stop is still refused over a make run the session itself started that nothing will wake it for.",
+     "class": "within",
+     "why": "The task line asks only that subagent-started runs be skipped; keeping the guard for the session's own runs is the task line's own scope, not a carve-out."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T296": {
+   "section_sha256": "32227b3ef0aa2214176bdc121765d4b5ed2eaa89ed094760845fa4bd86e0b671",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T296-D1",
+     "summary": "START opens the window; every line counts only the sample (tasks first briefed at or after START, first brief = earliest start of any builder transcript naming it, read from every transcript however long ago last written); a change, builder or task row counts only if every task it names is in the sample; review lines count the sample's reviewed changes, findings and carries; batches landing none of the sample's changes are counted with those that landed nothing, and the line says so; without START every line is the baseline's",
+     "class": "within",
+     "why": "Implements ask:pre-review-switch-blocks-old-ticks (c): the sample is the tasks briefed at review-tier builder from the first builder brief, and a task briefed before it is baseline-side even if it ticks later and counts in neither check-in. Round 1's three blocked parts are fixed: first brief is read from every transcript's opening regardless of last write (old2 pins it), and the review and batch lines are filtered to the sample. Excluding a change that names any pre-START task keeps baseline work out, as the ruling requires. Dating a brief by its builder transcript's start rather than the pool-log brief line (which records no tier) is a method difference, not a defect."
+    },
+    {
+     "id": "T296-D2",
+     "summary": "a change's subject and boxes come from one git show -U0 over the whole diff, boxes counted only in specs/*/tasks.md sections",
+     "class": "within",
+     "why": "How the port is built; fixes a defect of its own first build (lost task of changes touching no tasks.md), pinned by test c2."
+    },
+    {
+     "id": "T296-D3",
+     "summary": "bc's rounding kept; defaults HOURS=168 and N=60 match the baseline's W7 and N60",
+     "class": "within",
+     "why": "Keeps the check-ins' figures comparable with T289's baseline, which the task asks the port to rerun."
+    },
+    {
+     "id": "T296-D4",
+     "summary": "baseline.sh stays as evidence; decision.md and record.md name the make target; tables named -window and -last",
+     "class": "within",
+     "why": "Renaming follows from HOURS and N being parameters, as the task line asks; nothing narrowed."
+    },
+    {
+     "id": "T296-D5",
+     "summary": "transcripts found by reads::every_transcript, one per file name, so a copy under two projects counts once",
+     "class": "within",
+     "why": "A difference from the script's find, not a defect; the task asks for the figures, not the script's file walk."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -326,6 +522,72 @@
   },
   "### T313 Approach (checklist part A)": {
    "sha256": "8c61bb044ff785ba6d83419a86f212e232525f014054b6762ac69f10c2a6b523",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T315 (check process-idents red on staging since 477 T288 - found by 483 T06's build half)": {
+   "sha256": "cafa905c24fd170d60bc53a38413fdf1f456b24203741e7e67ba3201be59d1d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T315 Approach (checklist part A)": {
+   "sha256": "959cd3beeaf1ca10b012aa062834e2d5195cb6becec3c8cedcc7879b0975780e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T316 (a stub carrying the archive's marker on its tail rode in plan-delta's bundles; 477 T292's and T315's builders, 2026-12-09)": {
+   "sha256": "7ee837122b6833cfbe73d41a52e84e7172ea6691f391dd7ff2db45d720a6f616",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T316 Approach (checklist part A)": {
+   "sha256": "621908c38b2c2eed5718f2c13d0cfc31227cd07a13c4d6d0a61fba078d34e65e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T317 (under review-tier builder the push still asked a CLEAR review of a feature's whole plan, which no builder's review covers)": {
+   "sha256": "5c5380760fa1d41c571bf72c840d4972a484e498337a8018024631521d854d1a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T317 Approach (checklist part A)": {
+   "sha256": "78614a89cd2a7b632501dbedbd2eb2bc097e84a6920189665905af331c1d4022",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T299 (finished-run's Stop counted a running spec-cycle agent's `make wait-reply` runs as the session's own)": {
+   "sha256": "d2e84d621d231ebafa29c290d022f15850cd02152d6caa54b92339aaf1582705",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T299 Approach (checklist part A)": {
+   "sha256": "7b156c4d07b4ed5238f0505138e7199314fc195e68b72ee5ce8caeefa73c732a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T314 (<why: the finding or measurement that files it>)": {
+   "sha256": "538311dad18702262304c31612d1f4274e210955d021c4207d23b3f4838c193e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T296 (the trial's five figures ran as a 7-minute script; its check-ins, T304 and T305, rerun them)": {
+   "sha256": "0a08599076eb779a883da07ddef59abbeb687498c8619151debec8323592aa76",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T296 Approach (checklist part A)": {
+   "sha256": "b769a042244878ba73a0544fcba0516b275d6771180aeeea98f3507c7b3600da",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -721,6 +983,280 @@
      "summary": "T313's section and Approach blocks are the unfilled template (placeholders only).",
      "class": "within",
      "why": "No decision is made in either block; nothing to rule. The section owes a review again when it is written."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T315 (check process-idents red on staging since 477 T288 - found by 483 T06's build half)",
+    "### T315 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T315-1",
+     "summary": "CHUNK (backward.rs:12, 1 << 20) gains a doc-comment citation PROCESS: GUESS, naming the GM's per-hook bar of 'a fraction of a second in total' as what it serves; its value is not changed",
+     "class": "within",
+     "why": "Fixes a defect 477's own T288 introduced (check process-idents red, refusing the next lane batch's push-checks). GUESS is the check's stated value for a setting no ident yet holds, and the cited bar is the GM's verbatim 2026-12-09 words in request.md. No value moves."
+    },
+    {
+     "id": "T315-2",
+     "summary": "READS (wakeup_hooks.rs:89, a #[cfg(test)] counter) cites PROCESS: NONE, as other test counters in shared/ do",
+     "class": "within",
+     "why": "A test-only counter carries no process decision; NONE is the check's own value for that case. Same defect fix, nothing the request asks for is narrowed."
+    },
+    {
+     "id": "T315-3",
+     "summary": "Citations only, no code changed; exits are check process-idents exit 0 and make builder-checks green",
+     "class": "within",
+     "why": "The check owes a citation, not a code change; the defect is wholly cured by the citation. Nothing in request.md or the spec asks more of this task."
+    },
+    {
+     "id": "T315-4",
+     "summary": "How T288 reached staging uncited is left to 477 T292 (already on staging: builder-checks runs check-process-idents --delta); nothing further filed",
+     "class": "within",
+     "why": "The root cause is already addressed by a landed task of this feature; the plan points to it rather than leaving a known defect. No narrowing of the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T316 (a stub carrying the archive's marker on its tail rode in plan-delta's bundles; 477 T292's and T315's builders, 2026-12-09)",
+    "### T316 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T316-D1",
+     "summary": "Fix in template::stub_block, the one stub test: it sets the tick's archive markers (<!-- plan-archive: ... -->) on a block's tail aside, as it already does ending newlines, so a stub carrying the marker is still a stub and status::written_only leaves it out of make plan-delta's bundle.",
+     "class": "within",
+     "why": "The task line asks that an unfilled stub be skipped and the asking task's own section bundled; the measured cause is the tail marker defeating the stub test, and setting it aside is the direct repair. Using stub_block rather than naming without_stub is a choice of mechanism inside the same stub test, not a narrowing."
+    },
+    {
+     "id": "T316-D2",
+     "summary": "A marker standing among a block's words (not on its tail) is not set aside, so such a block is not a stub and still rides in a bundle.",
+     "class": "within",
+     "why": "Keeps written sections reviewable; the request is only to skip UNFILLED stubs, and a block with words in it is not one. Nothing asked for is excluded."
+    },
+    {
+     "id": "T316-D3",
+     "summary": "No setting added; every stub reader (unwritten, show::only_stub, a withdrawn block's stub_of) inherits the fix through the one comparison.",
+     "class": "within",
+     "why": "No new behavior or knob beyond the fix the task asks for; routing every reader through the same test serves the request rather than extending it."
+    },
+    {
+     "id": "T316-D4",
+     "summary": "Exits and done: red tests (both stub forms, plus a new stub_block case) pass, make builder-checks CRATE=rust/gate/crates/plan green, and the live make plan-delta F=477 bundles no stub; a claim it cannot be done goes through make arbiter-ask.",
+     "class": "within",
+     "why": "Tests whose only effect is to make the requested skip happen and keep happening enforce the request (GM 2026-09-20); no unrequested verification."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T317 (under review-tier builder the push still asked a CLEAR review of a feature's whole plan, which no builder's review covers)",
+    "### T317 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T317-D1",
+     "summary": "The push asks the landed tasks' cited scope (as 477 T311's tick) AND every block the range changes or removes outside an open task's section - the union of the task line's two alternatives.",
+     "class": "within",
+     "why": "The task line offers either narrowing; the union asks strictly more than either alone, so nothing the push lands or changes escapes review (feature 243's purpose). It drops only blocks the push neither lands nor changes, which is the defect the task fixes (a gate refusing good work for blocks no builder's review covers)."
+    },
+    {
+     "id": "T317-D2",
+     "summary": "What the push lands is read from the range (boxes ticked at the reference, open/absent at the base, tasks.md and tasks-done.md joined), not from L7R_LAND_TICKS or the lane batch; at a hand-in HEAD is the base so only a missing plan or record holds.",
+     "class": "within",
+     "why": "A mechanism choice for reading the scope; it covers lane batches of several features, hand landings and promotion pushes alike and narrows nothing asked. The hand-in case leaves the builder's own section to the tick, which already asks it (477 T311)."
+    },
+    {
+     "id": "T317-D3",
+     "summary": "A shared block changed since its review but before the range (already on the branch pushed to) is not asked or named by the push; the tick names it and make plan-delta bundles it.",
+     "class": "within",
+     "why": "This is the task line's second alternative, 'have the shared blocks reviewed only when they change': such a block changed in an earlier range, which under D1 asked it then (or, in an open task's section, its own tick does, 451 T84). The push lands nothing new of it, so feature 243's purpose - decisions reviewed before they land - is not reached by it."
+    },
+    {
+     "id": "T317-D4",
+     "summary": "Review tiers past builder are unchanged: plan push asks push_owed only at builder tier, the develop-to-main tier review standing in otherwise.",
+     "class": "within",
+     "why": "Preserves existing behavior outside the task's stated scope (review-tier builder); no change, no narrowing."
+    },
+    {
+     "id": "T317-D5",
+     "summary": "A range that resolves to no commit keeps 451 T84's whole-plan scope rather than asking nothing.",
+     "class": "within",
+     "why": "Falls back to the stricter existing scope; asks more, not less."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T299 (finished-run's Stop counted a running spec-cycle agent's `make wait-reply` runs as the session's own)",
+    "### T299 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 fix-in-shared-reading",
+     "summary": "Fix the shared transcript reading (set_down_hooks::still_running / last_words.rs) so a live subagent reads as running, instead of adding a new skip in finished-run; the existing Starter::Builder attribution then skips its runs.",
+     "class": "within",
+     "why": "The task line asks that runs whose ancestor is a live subagent be skipped. The plan measured that the starter was already attributed correctly (event log 'by') and the refusals came only from the agent misreading as stopped; making it read as running delivers exactly the requested skip through the existing rule. The same fix reaching the idle check and pool-idle wait corrects the same wrong outcome in readers of the same function, not new behavior."
+    },
+    {
+     "id": "D2 order-by-timestamp",
+     "summary": "Take each id's latest word by the record's own top-level timestamp and skip queue bookkeeping lines (all operations but enqueue), not by text-matching a delivery to its enqueue (164 of 6,903 deliveries match no enqueue text, observed 2026-12-09).",
+     "class": "within",
+     "why": "Mechanism choice for the requested fix; narrows nothing the task line or request asks."
+    },
+    {
+     "id": "D3 untimed-keeps-file-order",
+     "summary": "A record with no timestamp keeps file order.",
+     "class": "within",
+     "why": "Fallback for records the new ordering cannot place; preserves prior behavior only where no better reading exists, excluding no case the task line names."
+    },
+    {
+     "id": "D4 no-meta-finished-flag",
+     "summary": "The harness meta's undocumented 'finished' flag is not used.",
+     "class": "within",
+     "why": "Choice among mechanisms; the requested skip is delivered either way."
+    },
+    {
+     "id": "D5 bounded-end-read",
+     "summary": "The end-read reads past an id's first word from the end only when that word is a timed notice, back to its enqueue, so 477 T288's cheap-Stop bound holds.",
+     "class": "within",
+     "why": "Keeps an earlier task's performance property while delivering the fix; no case of the task line is left unfixed."
+    },
+    {
+     "id": "D6 move-read-helpers",
+     "summary": "read_in_order and Read move from set_down_hooks.rs (at the 1,000-line bar) into last_words.rs.",
+     "class": "within",
+     "why": "Code placement under a file-size rule; no effect on what is asked."
+    },
+    {
+     "id": "D7 no-new-setting",
+     "summary": "No new setting; QUEUED is the harness line shape.",
+     "class": "within",
+     "why": "Adds and removes nothing from the requested behavior."
+    },
+    {
+     "id": "D8 guard-real-case-kept",
+     "summary": "The Stop is still refused over a make run the session itself started that nothing will wake it for.",
+     "class": "within",
+     "why": "The task line asks only that subagent-started runs be skipped; keeping the guard for the session's own runs is the task line's own scope, not a carve-out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T299 (finished-run's Stop counted a running spec-cycle agent's `make wait-reply` runs as the session's own)",
+    "### T299 Approach (checklist part A)",
+    "### T314 (<why: the finding or measurement that files it>)",
+    "### T314 Approach (checklist part A)",
+    "### T316 (<why: the finding or measurement that files it>)",
+    "### T316 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T299-fix-location",
+     "summary": "Fixed in the shared transcript reading (set_down_hooks last_words.rs) so a live resumed subagent reads as running, rather than a new ancestor skip in finished-run; attribution by the launch line's `by` was already right.",
+     "class": "within",
+     "why": "The task line's purpose is that a live subagent's make run is not counted as the session's while the session's own unwoken run still is (goal item 1 keeps both halves). The runs were already attributed to the agent; they were refused only because the agent read as stopped, so correcting liveness is the task line's skip through the existing rule. `by` versus process ancestry is how the starter is named, and the measured case shows it named the right one."
+    },
+    {
+     "id": "T299-reach",
+     "summary": "The same corrected reading feeds the idle check's `running` and the pool-idle wait's `launched.rs`.",
+     "class": "within",
+     "why": "Wider rather than narrower: one misreading (a live agent read as finished) is a defect wherever the shared reader is used, and fixing it at the waist is fixing the defect the task names, not new behavior."
+    },
+    {
+     "id": "T299-order-by-timestamp",
+     "summary": "Each id's latest word is taken by the record's top-level `timestamp`, not by text-matching a delivery to its enqueue (164 of 6,903 deliveries match no enqueue text, observed 2026-12-09, scratch count).",
+     "class": "within",
+     "why": "Mechanism choice for the fix; narrows nothing the task line asks."
+    },
+    {
+     "id": "T299-skip-queue-bookkeeping",
+     "summary": "Queue bookkeeping lines (every operation but `enqueue`) are skipped when reading last words.",
+     "class": "within",
+     "why": "Mechanism: the late `remove` line is the stale word that misread the agent; skipping it serves the fix."
+    },
+    {
+     "id": "T299-untimed-file-order",
+     "summary": "A record with no timestamp keeps file order.",
+     "class": "within",
+     "why": "An untimed record cannot be ordered by time at all, so file order is the only reading available; the measured failure involved timed records, which the fix covers. Not a carve-out from what was asked."
+    },
+    {
+     "id": "T299-no-finished-flag",
+     "summary": "The harness meta's undocumented `finished` flag is not used.",
+     "class": "within",
+     "why": "Mechanism choice declining an unmeasured signal (project rule: measured, never assumed)."
+    },
+    {
+     "id": "T299-end-read-bound",
+     "summary": "The end-read reads past an id's first word from the end only when that word is a timed notice, back to its enqueue, so 477 T288's cheap Stop (~1.3 s) holds; replay read 1 MB in 1-18 ms.",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-09 words on hook time (\"I would expect them to take, in total, no more than a second or two\"); keeps the Stop cheap rather than narrowing the fix."
+    },
+    {
+     "id": "T299-no-new-setting",
+     "summary": "No new setting; `QUEUED` is the harness's line shape, not a knob.",
+     "class": "within",
+     "why": "Adds nothing unrequested."
+    },
+    {
+     "id": "T299-code-move",
+     "summary": "`read_in_order` and `Read` move from set_down_hooks.rs (at the 1,000-line bar) into last_words.rs.",
+     "class": "within",
+     "why": "Code placement; no fidelity bearing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T296 (the trial's five figures ran as a 7-minute script; its check-ins, T304 and T305, rerun them)",
+    "### T296 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T296-D1",
+     "summary": "START opens the window; every line counts only the sample (tasks first briefed at or after START, first brief = earliest start of any builder transcript naming it, read from every transcript however long ago last written); a change, builder or task row counts only if every task it names is in the sample; review lines count the sample's reviewed changes, findings and carries; batches landing none of the sample's changes are counted with those that landed nothing, and the line says so; without START every line is the baseline's",
+     "class": "within",
+     "why": "Implements ask:pre-review-switch-blocks-old-ticks (c): the sample is the tasks briefed at review-tier builder from the first builder brief, and a task briefed before it is baseline-side even if it ticks later and counts in neither check-in. Round 1's three blocked parts are fixed: first brief is read from every transcript's opening regardless of last write (old2 pins it), and the review and batch lines are filtered to the sample. Excluding a change that names any pre-START task keeps baseline work out, as the ruling requires. Dating a brief by its builder transcript's start rather than the pool-log brief line (which records no tier) is a method difference, not a defect."
+    },
+    {
+     "id": "T296-D2",
+     "summary": "a change's subject and boxes come from one git show -U0 over the whole diff, boxes counted only in specs/*/tasks.md sections",
+     "class": "within",
+     "why": "How the port is built; fixes a defect of its own first build (lost task of changes touching no tasks.md), pinned by test c2."
+    },
+    {
+     "id": "T296-D3",
+     "summary": "bc's rounding kept; defaults HOURS=168 and N=60 match the baseline's W7 and N60",
+     "class": "within",
+     "why": "Keeps the check-ins' figures comparable with T289's baseline, which the task asks the port to rerun."
+    },
+    {
+     "id": "T296-D4",
+     "summary": "baseline.sh stays as evidence; decision.md and record.md name the make target; tables named -window and -last",
+     "class": "within",
+     "why": "Renaming follows from HOURS and N being parameters, as the task line asks; nothing narrowed."
+    },
+    {
+     "id": "T296-D5",
+     "summary": "transcripts found by reads::every_transcript, one per file name, so a copy under two projects counts once",
+     "class": "within",
+     "why": "A difference from the script's find, not a defect; the task asks for the figures, not the script's file walk."
     }
    ]
   }

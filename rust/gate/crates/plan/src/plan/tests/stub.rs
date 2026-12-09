@@ -166,3 +166,23 @@ fn a_process_fault_on_a_stub_s_round_records_no_verdict_and_the_filled_section_o
     assert!(got.stdout.contains("-blocks-T05-T07-"), "{}", got.stdout);
     assert!(bundled(&root).contains("the tub by the door"));
 }
+
+/// RED FIRST (477 T316, 2026-12-09): the tick's archive writes its `<!-- plan-archive: ... -->` marker on the TAIL of the section before
+/// the ones it moved - at the plan's end, the last-filed task's stub. That stub's last block then differed from the template by the
+/// marker, was read written, and rode in every `make plan-delta` bundle in place of the asking builder's section: T313's for 477 T292's
+/// and T315's builders, T316's own for T316's (`blocks-T316-97da873c`, 2 blocks, both the stub's).
+#[test]
+fn a_stub_carrying_the_archive_s_marker_on_its_tail_rides_in_no_bundle() {
+    for perf in [false, true] {
+        let root = repo();
+        let marked = format!(
+            "{}\n<!-- plan-archive: T03 to T03 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->\n\n\n",
+            with_stub(perf)
+        );
+        feature_at(&root, Some(&marked), None, "375-x");
+        let got = run(&root, &["delta", "375"]);
+        assert_eq!(got.code, 0, "{}", got.stderr);
+        assert!(!got.stdout.contains("T07"), "{}", got.stdout);
+        assert!(!bundled(&root).contains("T07"));
+    }
+}

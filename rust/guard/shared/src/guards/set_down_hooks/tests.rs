@@ -902,6 +902,7 @@ fn a_task_an_open_gm_question_names_is_never_the_next() {
 
 mod briefs;
 mod idle;
+mod late_notice;
 mod repeats;
 mod stalls;
 

@@ -86,6 +86,7 @@ fn absorb(r: &Value, seen: &mut Seen) -> io::Result<()> {
 #[cfg(test)]
 thread_local! {
     /// The transcript reads a test's decisions made (477 T288).
+    /// PROCESS: NONE - a test-only counter, no process decision lies behind it.
     static READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 

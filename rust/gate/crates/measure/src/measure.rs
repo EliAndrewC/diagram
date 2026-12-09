@@ -25,6 +25,7 @@ pub mod hook_output;
 pub mod lean;
 pub mod maps_moved;
 pub mod pool_count;
+pub mod pre_review;
 pub mod push_check_times;
 pub mod reads;
 pub mod regressions;
@@ -106,6 +107,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("turn-time") => turn_time::cli(rest),
         // a pass's spent tokens, its transcripts folded by message id (477 T165, first built as 484 T09; 484 T01's spent.sh)
         Some("spent") => spent::cli(rest),
+        // the builder pre-review trial's five figures (477 T296, 477 T289's baseline.sh)
+        Some("pre-review") => pre_review::cli(rest, root, &home().join(".claude/projects"), tool_yield::now()),
         // the per-file docs audit, every docs/ path kept or deleted by its live citations (484 T30, 484 T29's t29-audit.sh)
         Some("docs-audit") => docs_audit::cli(rest, root),
         // the bytes builders' tool calls return from named files (472 T24, the third copy of a scratch analysis)
@@ -137,7 +140,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | docs-audit | reads | pool-count | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | pre-review | docs-audit | reads | pool-count | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -197,6 +200,8 @@ mod tests {
         assert_eq!(ask(&["event-log"]), 2);
         assert_eq!(ask(&["step-back"]), 2);
         assert_eq!(ask(&["fix-yield"]), 2);
+        // the pre-review trial's figures (477 T296): a directory with no lane log is said, not the usage
+        assert_eq!(ask(&["pre-review", "--common", &there]), 1);
         assert_eq!(ask(&["tool-yield", "--kind", "x"]), 2);
         assert_eq!(ask(&["turn-time"]), 2);
         assert_eq!(ask(&["tier-counts", "--nope"]), 2);

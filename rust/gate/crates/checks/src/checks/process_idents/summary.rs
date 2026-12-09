@@ -4,8 +4,8 @@
 //!
 //! The field is one line, not empty, at most `LONGEST` characters and holding no `-->` (it would close an HTML citation). Every
 //! citation naming an ident with a summary names that ident alone and carries the summary word for word, or is refused with the
-//! line to paste and `make process-cite` (`rewrite.rs`), which writes it; a new-layout ident's CLAUDE.md carries it in its first
-//! line, written `# <IDENT> - <summary>`. An ident with no summary passes as before (US2's named exception: the summary is
+//! line to paste and `make process-cite` (`rewrite.rs`), which writes it; a new-layout ident's CLAUDE.md opens with it alone,
+//! its first line the summary with no `#` and no ident (plan D5 as amended 2026-12-09). An ident with no summary passes as before (US2's named exception: the summary is
 //! optional until the rollout gives every ident one).
 
 use std::collections::BTreeMap;
@@ -41,14 +41,15 @@ pub(super) fn field(name: &str, v: &Value, problems: &mut Vec<String>) -> Option
     None
 }
 
-/// A new-layout ident's CLAUDE.md opens with its summary (US2 scenario 5); an old-layout ident has no card to ask it of.
+/// A new-layout ident's CLAUDE.md opens with its summary alone, a plain line with no `#` and no ident (US5 scenario 3; plan D5 as
+/// amended 2026-12-09); an old-layout ident has no card to ask it of.
 pub(super) fn card(name: &str, dir: &Path, summary: &str, problems: &mut Vec<String>) {
     let Ok(text) = std::fs::read_to_string(dir.join("CLAUDE.md")) else {
         return;
     };
-    if !text.lines().next().unwrap_or("").contains(summary) {
+    if text.lines().next().unwrap_or("").trim() != summary {
         problems.push(format!(
-            "{}CLAUDE.md's first line does not carry its summary word for word - open it with: # {name} - {summary}",
+            "{}CLAUDE.md's first line is not its summary alone - open it with the summary as a plain line, no # and no ident: {summary}",
             place(name)
         ));
     }

@@ -4,5 +4,5 @@
   "values": [],
   "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
   "enforcement": [{"kind": "tool", "what": "rust/guard/src/guards/coordinator_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=coordinator counts each event since 2026-11-28, recorded under measurements/results/"}]
 }

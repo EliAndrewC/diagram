@@ -8,7 +8,8 @@ use std::fs::File;
 use std::io::{self, Read as _, Seek as _, SeekFrom};
 use std::path::Path;
 
-/// The bytes read a step, as `escalation_hooks::backward` reads them.
+/// The bytes read a step, as `escalation_hooks::backward` reads them; a knob unmeasured at its own size, any size reading the same lines.
+/// PROCESS: GUESS - it serves the GM's bar of "a fraction of a second in total" a hook (477 request.md), which no ident holds yet
 const CHUNK: u64 = 1 << 20;
 
 /// `path`'s lines, last first and each without its newline (an empty one skipped), handed to `visit` until it answers true; the bytes

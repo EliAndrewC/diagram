@@ -1,5 +1,5 @@
 //! An ident's directory and its `ident.json` (plan D10, D11, D12, D16): the required files of its layout - the old or the new (483 plan D2) - no file of another name, a label of
-//! the five, the values' fields, the triggers' forms, the two declarations each checked on its own, and a retirement's pointer.
+//! the five, the values' fields, the triggers' forms, the two declarations each checked on its own, a new-layout ident's measure and its runs (483 plan D2 as amended), and a retirement's pointer.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -79,27 +79,30 @@ pub(super) fn read(root: &Path, problems: &mut Vec<String>) -> BTreeMap<String, 
             }
             continue;
         }
-        files(&name, &dir, problems);
+        let new = files(&name, &dir, problems);
         let Ok(raw) = std::fs::read_to_string(dir.join("ident.json")) else {
             continue;
         };
         match serde_json::from_str::<Value>(&raw) {
             Err(e) => problems.push(format!("{}ident.json does not parse: {e}", place(&name))),
             Ok(v) if !v.is_object() => problems.push(format!("{}ident.json is not a JSON object - write {{\"label\": ..., \"triggers\": [...], \"enforcement\": ..., \"self_assessment\": ...}} (docs/process/process-idents.md)", place(&name))),
-            Ok(v) => parsed.push((name, v, dir)),
+            Ok(v) => parsed.push((name, v, dir, new)),
         }
     }
     let known: std::collections::BTreeSet<String> =
-        parsed.iter().map(|(n, _, _)| n.clone()).collect();
+        parsed.iter().map(|(n, ..)| n.clone()).collect();
     parsed
         .into_iter()
-        .map(|(name, v, dir)| {
+        .map(|(name, v, dir, new)| {
             fields(&name, &v, &dir.join("measurements.jsonl"), problems);
+            if new {
+                measured_by_runs(&name, &v, &dir, problems);
+            }
             checklist_file(&name, &v, &dir, problems);
             super::criteria::check(root, &name, &v, problems);
             let retired = retired(&name, &v, &known, problems);
             let summary = super::summary::field(&name, &v, problems);
-            if let Some(s) = &summary {
+            if let Some(s) = summary.as_deref().filter(|_| new) {
                 super::summary::card(&name, &dir, s, problems);
             }
             let triggers = v
@@ -141,8 +144,10 @@ fn layout(dir: &Path) -> Option<(Vec<&'static str>, &'static str)> {
     }
 }
 
-/// The directory's files: its layout's required, each holding some text, and no file of a name D10 does not give.
-fn files(name: &str, dir: &Path, problems: &mut Vec<String>) {
+/// The directory's files: its layout's required, each holding some text, and no file of a name D10 does not give; true where its
+/// layout is the new one.
+fn files(name: &str, dir: &Path, problems: &mut Vec<String>) -> bool {
+    let new = layout(dir).is_some_and(|(required, _)| required.contains(&NEW_LAYOUT[1]));
     // a directory of neither layout is refused once, its decision files not refused again as unknown
     let (required, holds, admitted) = layout(dir).map_or_else(
         || {
@@ -190,6 +195,28 @@ fn files(name: &str, dir: &Path, problems: &mut Vec<String>) {
                 OPTIONAL.join(", ")
             ));
         }
+    }
+    new
+}
+
+/// A new-layout ident is measured (483 plan D2 as amended 2026-12-09; spec FR-016, FR-018, US5 scenarios 7, 10 and 11): its
+/// `self_assessment` names its measure, never `{"none": ...}`, and `measurements/results/` holds a run of it, a directory of its own.
+/// An old-layout ident's none and its `measurements/<date>/<unit>/` pass until the rollout (FR-001).
+fn measured_by_runs(name: &str, v: &Value, dir: &Path, problems: &mut Vec<String>) {
+    if v.get("self_assessment")
+        .and_then(Value::as_object)
+        .is_some_and(|o| o.contains_key("none"))
+    {
+        problems.push(format!("{name}'s self_assessment is none - a new-layout ident names how it is measured, a list of {{\"kind\": \"tool\" | \"checklist\" | \"reviewer\", \"what\": \"...\"}}, each run of it under measurements/results/ (483 plan D2)"));
+    }
+    let results = dir.join("measurements").join("results");
+    let runs = std::fs::read_dir(&results)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .any(|e| e.path().is_dir());
+    if !runs {
+        problems.push(format!("{}measurements/results/ holds no run - a new-layout ident keeps each run of its measure in a directory of its own there, named for its UTC time (measurements/results/YYYY-MM-DDTHH-MM-SSZ/), holding the run's data and its commands as run (483 plan D2)", place(name)));
     }
 }
 

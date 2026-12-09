@@ -18,7 +18,10 @@ two-day check-in). `results.txt` is its output for this baseline; the tables bes
 `changes-w7.tsv` and `changes-n60.tsv` (a row a landed change: landing time, batch, commit, feature and tasks from its subject,
 builder-filed boxes, findings, findings carried), `builders-w7.tsv` (a row a builder transcript: start, feature, tasks, kind, wall
 minutes, total / fresh / cache-read / output tokens, path), `tasks-w7.tsv` and `tasks-n60.tsv` (a row a task: its builders summed).
-477 T296 ports the script to an `l7r-gate measure` subcommand with a make target (a repeat analysis is a command, not a script).
+477 T296 ported the script to `l7r-gate measure pre-review`, `make pre-review-figures` (a repeat analysis is a command, not a
+script): rerun on 2026-12-09 at 16:10Z with this `UNTIL`, it printed every figure above but the fix builders' sums (11,391 minutes
+and 3,867.6 M tokens, transcripts written since; every median and p90 the same) in 16.7 s; its tables are named `-window` and
+`-last` where these say `-w7` and `-n60`.
 
 ## The windows
 

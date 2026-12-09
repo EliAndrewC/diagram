@@ -160,6 +160,7 @@
 {"target":"port-rust-only","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"preflight","reason":"it acts and prints a figure only beside its own work"}
 {"target":"process-cite","reason":"rewrites one ident's citations to carry its summary, not a figure"}
+{"target":"process-refs","reason":"prints one ident's references - its citations, the files naming it and what its own files name - not a figure"}
 {"target":"process-owed","reason":"a list or a state, not a figure"}
 {"target":"promise-ruled","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"question-sizes","reason":"a count of the research record's or a map's contents, or of what the engine's seeds find, not a figure of work"}

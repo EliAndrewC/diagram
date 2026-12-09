@@ -1,4 +1,4 @@
-# COORDINATOR_ONLY_ORCHESTRATES - The coordinating session talks to the GM and orchestrates; agents and builders do the work
+The coordinating session talks to the GM and orchestrates; agents and builders do the work
 
 **The rule.** In a clone with a builder pool, the main session does not build. A spec or plan amendment goes to the `spec-cycle`
 agent, code and every file but its own few and a small doc edit to a builder (`make builder-brief`), a carry to the lane, a long script over the event

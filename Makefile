@@ -655,6 +655,10 @@ spent:          ## [project] a pass's spent tokens: its transcripts' assistant r
 	@if [ -z "$(TRANSCRIPT)" ]; then printf 'make spent: TRANSCRIPT="<transcript.jsonl> ..." is required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure spent $(TRANSCRIPT)
 
+.PHONY: pre-review-figures
+pre-review-figures: ## [project] the builder pre-review trial's five figures (ident BUILDER_PRE_REVIEW): follow-up tasks filed and tier-review findings a landed change, changes reaching main an hour, builder wall minutes and tokens a task - over the HOURS before UNTIL and the last N changes landed before it, START the sample's start (only tasks first briefed at or after it); OUT writes the tables (477 T296, 477 T289's baseline.sh ported)   [UNTIL=<ISO UTC>, default now] [HOURS=168] [N=60] [START=<ISO UTC>] [OUT=<dir>]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pre-review --common "$$(git rev-parse --path-format=absolute --git-common-dir)" --until "$(or $(UNTIL),now)" $(if $(HOURS),--hours "$(HOURS)",) $(if $(N),--last "$(N)",) $(if $(START),--start "$(START)",) $(if $(OUT),--out "$(OUT)",)
+
 .PHONY: fixup-reruns
 fixup-reruns:   ## [project] the partial re-run's table, one lane batch with a fix-up in the window at a time (468 T223's method): the reds its fix-up answered, the runner build's ancestry of 468 T203 and T222, the red attempt's and the re-run's minutes, the re-run's hooks-test suites kept/run/unchanged and its shards' summed and longest seconds, the kept suites priced at the red attempt, each rust check's crates run/unchanged/kept, rust cover's build, test and whole seconds, and whether the next batch's first gate went red in a kept crate or suite (468 T251)   [SINCE=<ISO UTC>, default 2026-12-05T21:00:00Z] [UNTIL=<ISO UTC>, default now]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure fixup-reruns --lane "$$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane" --repo "$$(git rev-parse --show-toplevel)" $(if $(SINCE),--since "$(SINCE)",) $(if $(UNTIL),--until "$(UNTIL)",)
@@ -1217,6 +1221,10 @@ process-owed: ## [project] every process ident owed a new measurement - a date o
 process-cite: ## [project] every PROCESS: citation of one ident rewritten to carry its ident.json summary - a one-ident line's words replaced by the ident and its summary, a several-ident line split, the ident and its summary on a new line above and the rest left; a second run changes nothing; an ident with no summary exits 2 (483 T02, plan D6, docs/process/process-idents.md)   IDENT=<the ident>
 	@test -n "$(IDENT)" || { echo "usage: make process-cite IDENT=<the ident>" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --cite "$(IDENT)" "$$(git rev-parse --show-toplevel)"
+
+process-refs: ## [project] one ident's references, printed now and written nowhere: each PROCESS: citation of it (file, line, the line), each tracked file outside docs/process/<IDENT>/ naming it, and each tracked path and feature and task id (NNN Tn) its own tracked files name, with the file naming it; an ident with no directory exits 2 (483 T06, plan D10, docs/process/process-idents.md)   IDENT=<the ident>
+	@test -n "$(IDENT)" || { echo "usage: make process-refs IDENT=<the ident>" >&2; exit 2; }
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --refs "$(IDENT)" "$$(git rev-parse --show-toplevel)"
 
 self-assessment-check: ## [project] a filled self-assessment checklist checked for completeness, never judgment - an item with no verdict or a word outside MET, NOT MET, N/A, NEEDS-MEASUREMENT ("considered" among them), a MET with no evidence after its verdict, a NOT MET with no short or an N/A with no why fails it; an item naming no origin listed as a pruning candidate (479 T08, docs/process/process-idents.md)   FILE=<the filled self-assessment.md>
 	@test -n "$(FILE)" || { echo "usage: make self-assessment-check FILE=<the filled self-assessment.md>" >&2; exit 2; }

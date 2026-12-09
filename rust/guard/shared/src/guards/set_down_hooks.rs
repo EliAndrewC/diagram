@@ -6,8 +6,6 @@
 //! for a feature or a task a ruling holds (`holds.rs`); nothing names a free builder slot while builders run (T183's MODE 4, D10).
 
 use std::collections::{HashMap, HashSet};
-use std::fs::File;
-use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -155,44 +153,9 @@ fn events(line: &str) -> Vec<(usize, Said, &str)> {
     out
 }
 
-/// A transcript read in order (451 T65): each id's last word, launched (or resumed) or interim, an id a final notice or a stop ended
-/// dropped. `me` is the agent whose own transcript it is, its every line naming it; `woken`, whether an end of its own work came after
-/// its last turn's end (read for an agent's own transcript alone).
-#[derive(Default)]
-struct Read {
-    ids: HashMap<String, Said>,
-    woken: bool,
-}
-
-fn read_in_order(path: &Path, me: &str) -> std::io::Result<Read> {
-    let mut reader = BufReader::new(File::open(path)?);
-    let mut read = Read::default();
-    let mut raw = Vec::new();
-    while reader.read_until(b'\n', &mut raw)? > 0 {
-        if !raw.starts_with(BLOB) {
-            let line = String::from_utf8_lossy(&raw);
-            if !me.is_empty()
-                && TURN_END.is_match(&line).unwrap_or(false)
-                && TEXT_BLOCK.is_match(&line).unwrap_or(false)
-            {
-                read.woken = false;
-            }
-            for (_, said, id) in events(&line) {
-                if id == me {
-                    continue;
-                }
-                if said == Said::Ended {
-                    read.ids.remove(id);
-                    read.woken = true;
-                } else {
-                    read.ids.insert(id.to_owned(), said);
-                }
-            }
-        }
-        raw.clear();
-    }
-    Ok(read)
-}
+// the in-order reading (451 T65) and its record live beside the reading from the end, each id's word taken at its record's own time
+// GUARD_EDIT_OK: 477 T299 - a notice delivered after a resume ends nothing the resume started
+use last_words::{read_in_order, Read};
 
 /// Whether an agent whose last word is an interim notice still runs (451 T65): its own transcript (`<dir>/agent-<id>.jsonl`, the
 /// session's `subagents` directory) holds work of its own running - or an interim sub-agent that does - or it was woken since its last
