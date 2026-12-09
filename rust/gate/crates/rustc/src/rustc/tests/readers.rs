@@ -278,3 +278,45 @@ fn a_module_item_after_a_named_test_s_body_is_its_module_s() {
     .unwrap();
     assert!(unnamed_readers(&root, &found).is_empty());
 }
+
+/// A test in an inline module (`mod tests { }`) is named by its true path, the module's name in it (477 T256): `tree::tests::reads`,
+/// its helpers' callers and its module's own lines read the same way, a nested module's too.
+#[test]
+fn a_test_in_an_inline_module_is_named_by_its_true_path() {
+    let (root, _world) = readers_world();
+    let src = root.join("rust/a/src");
+    std::fs::write(src.join("lib.rs"), "mod tree;\n").unwrap();
+    std::fs::write(
+        src.join("tree.rs"),
+        "fn plain() {}\n#[cfg(test)]\nmod tests {\n    const C: &str = env!(\"CARGO_MANIFEST_DIR\");\n    fn helper() -> String { top() }\n    #[test]\n    fn reads() { helper(); }\n    pub(crate) mod deep {\n        #[test]\n        fn far() { toplevel(); }\n    }\n}\nconst D: &str = env!(\"CARGO_MANIFEST_DIR\");\n",
+    )
+    .unwrap();
+    let found = [root.join("rust/a/Cargo.toml")];
+    assert_eq!(
+        unnamed_readers(&root, &found),
+        [
+            "rust/a/src/tree.rs:4 tree::tests::".to_owned(),
+            "rust/a/src/tree.rs:5 tree::tests::helper".to_owned(),
+            "rust/a/src/tree.rs:10 tree::tests::deep::far".to_owned(),
+            "rust/a/src/tree.rs:13 tree::".to_owned()
+        ]
+    );
+    std::fs::write(
+        root.join("rust/a/Cargo.toml"),
+        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::tests::reads\", \"tree::tests::deep::far\"]\n",
+    )
+    .unwrap();
+    assert_eq!(
+        unnamed_readers(&root, &found),
+        [
+            "rust/a/src/tree.rs:4 tree::tests::".to_owned(),
+            "rust/a/src/tree.rs:13 tree::".to_owned()
+        ]
+    );
+    std::fs::write(
+        root.join("rust/a/Cargo.toml"),
+        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::tests::\", \"tree::\"]\n",
+    )
+    .unwrap();
+    assert!(unnamed_readers(&root, &found).is_empty());
+}

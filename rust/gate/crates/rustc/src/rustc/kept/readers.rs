@@ -9,7 +9,8 @@
 //! What holds the names true: every line of the crate's sources that names the tree (`CARGO_MANIFEST_DIR`, `top()`, `toplevel()`) lies
 //! in a named test or module, or in a helper whose every caller is a named test ([`unnamed_readers`]), the run refused otherwise. A
 //! function ends at its closing brace, so a line between functions is its module's (477 T252); a helper's callers are looked for
-//! wherever it is seen - a private one's module and the modules under it, any other every file of the crate (477 T251). Label: the
+//! wherever it is seen - a private one's module and the modules under it, any other every file of the crate (477 T251). An inline
+//! module (`mod tests { }`) is in the path of what it holds, as libtest names it: `tree::tests::reads` (477 T256). Label: the
 //! algorithmically easier route - a source scan by lines, as `undeclared` scans for the readers, its strings, characters and
 //! comments blanked first; a call is its name followed by `(`, so a like-named function's call is counted too and refuses on the
 //! safe side.
@@ -24,6 +25,10 @@ use crate::Reply;
 
 /// A function's opening line, its visibility and its name captured.
 static FN_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(pub(?:\([^)]*\))?\s+)?fn\s+(\w+)"));
+
+/// An inline module's opening line (`mod tests {`), its name captured; a `mod x;` is a file of its own, read by [`module_of`].
+static MOD_LINE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*\{"));
 
 /// The tests a crate names as its readers of the tree (`[package.metadata.l7r] readers`), each a libtest name filter: a test's path
 /// from its crate's root (`checks::spec_lint::tests::this_feature_s_own_spec_passes_checks_1_and_3`), or a module's ending in `::`.
@@ -81,18 +86,30 @@ fn named(readers: &[String], path: &str) -> bool {
     readers.iter().any(|r| path.starts_with(r.as_str()))
 }
 
-/// One function of a file: its name, its first and last lines (from 0), and whether it is private to its module.
+/// `name` under module path `module`, as libtest names it: the name alone under the crate's root.
+fn joined(module: &str, name: &str) -> String {
+    if module.is_empty() {
+        name.to_owned()
+    } else {
+        format!("{module}::{name}")
+    }
+}
+
+/// One function of a file: its name, the module it is in (its file's and every inline module around it, 477 T256), its first and
+/// last lines (from 0), and whether it is private to that module.
 struct Func {
     name: String,
+    module: String,
     start: usize,
     end: usize,
     private: bool,
 }
 
-/// One source file as the scan reads it: its module path, its lines as written and with strings, characters and comments blanked,
-/// and its functions in the order of their first lines.
+/// One source file as the scan reads it: its module path, each line's (the file's and every inline module around the line), its lines
+/// as written and with strings, characters and comments blanked, and its functions in the order of their first lines.
 struct Source {
     module: String,
+    modules: Vec<String>,
     lines: Vec<String>,
     code: Vec<String>,
     fns: Vec<Func>,
@@ -102,6 +119,23 @@ impl Source {
     fn read(file: &Path, module: &str) -> Self {
         let text = std::fs::read_to_string(file).unwrap_or_default();
         let code: Vec<String> = blanked(&text).lines().map(str::to_owned).collect();
+        // each inline module: its name and its first and last lines, outer before inner
+        let mods: Vec<(String, usize, usize)> = code
+            .iter()
+            .enumerate()
+            .filter_map(|(i, l)| {
+                let caps = MOD_LINE.captures(l).ok()??;
+                let name = caps.get(1)?;
+                Some((name.as_str().to_owned(), i, fn_end(&code, i, name.end())))
+            })
+            .collect();
+        let modules: Vec<String> = (0..code.len())
+            .map(|i| {
+                mods.iter()
+                    .filter(|(_, start, end)| *start <= i && i <= *end)
+                    .fold(module.to_owned(), |path, (name, _, _)| joined(&path, name))
+            })
+            .collect();
         let fns = code
             .iter()
             .enumerate()
@@ -109,6 +143,7 @@ impl Source {
                 let caps = FN_LINE.captures(l).ok()??;
                 Some(Func {
                     name: caps[2].to_owned(),
+                    module: modules[i].clone(),
                     start: i,
                     end: fn_end(&code, i, caps[0].len()),
                     private: caps.get(1).is_none(),
@@ -117,18 +152,10 @@ impl Source {
             .collect();
         Source {
             module: module.to_owned(),
+            modules,
             lines: text.lines().map(str::to_owned).collect(),
             code,
             fns,
-        }
-    }
-
-    /// A name's path from the crate's root, as libtest names a test in this file.
-    fn path_of(&self, name: &str) -> String {
-        if self.module.is_empty() {
-            name.to_owned()
-        } else {
-            format!("{}::{name}", self.module)
         }
     }
 
@@ -257,10 +284,11 @@ fn unnamed_in(source: &Source, sources: &[Source], readers: &[String]) -> Vec<(u
         }
         let Some(func) = source.owner(i) else {
             // a line in no function: its module named whole, the crate's root only by the empty name
-            let own = if source.module.is_empty() {
+            let module = &source.modules[i];
+            let own = if module.is_empty() {
                 String::new()
             } else {
-                format!("{}::", source.module)
+                format!("{module}::")
             };
             if !named(readers, &own) {
                 unnamed.push((
@@ -274,7 +302,7 @@ fn unnamed_in(source: &Source, sources: &[Source], readers: &[String]) -> Vec<(u
             }
             continue;
         };
-        let path = source.path_of(&func.name);
+        let path = joined(&func.module, &func.name);
         if named(readers, &path) {
             continue;
         }
@@ -286,13 +314,13 @@ fn unnamed_in(source: &Source, sources: &[Source], readers: &[String]) -> Vec<(u
 }
 
 /// Is helper `func` of `source` covered by its callers: one at least, and every one a named test, in every file that sees it - a call
-/// outside any function no test's?
+/// outside any function no test's? Its own file is always looked in, though an inline module of it hides a private one from the rest.
 fn covered(source: &Source, func: &Func, sources: &[Source], readers: &[String]) -> bool {
     let call = re(&format!(r"(?<!fn )\b{}\s*\(", func.name));
     let mut callers = 0;
     for other in sources
         .iter()
-        .filter(|o| o.sees(&source.module, func.private))
+        .filter(|o| std::ptr::eq(*o, source) || o.sees(&func.module, func.private))
     {
         let own = std::ptr::eq(other, source);
         for (j, line) in other.code.iter().enumerate() {
@@ -303,7 +331,9 @@ fn covered(source: &Source, func: &Func, sources: &[Source], readers: &[String])
             let Some(caller) = other.owner(j) else {
                 return false;
             };
-            if !other.is_test(caller.start) || !named(readers, &other.path_of(&caller.name)) {
+            if !other.is_test(caller.start)
+                || !named(readers, &joined(&caller.module, &caller.name))
+            {
                 return false;
             }
         }
