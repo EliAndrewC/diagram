@@ -303,39 +303,7 @@ Decisions:
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-<!-- plan-archive: T314 to T296 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
-### T318 (477 T314 found the quiet rule's 477 T30 branch holding the step behind r430, a taking of main, 14:35:33Z-14:48:55Z on 2026-12-09)
-
-- **Approach**: `snapshot.rs`'s `quiet` held every batch while ANY open repair was keyed `main-<origin/main>`; `land`'s `take_main` (its `filed`) keys a taking's conflict so too, so a taking open held a `d` that merges clean with main, which 468 T136 forms at once. Both entries are `why` `main` (no `why` `base` exists: `red.rs`'s `main_repair` writes `main` for a base red), so the rule is keyed to what tells them apart in the queue's reader: a taking's entry carries `main` from its take-main line (`l7r_shared::builder_queue::repairs::staged::main_open`), a red's has none - the same mark `main_in_flight`'s `taking` reads. `quiet` now asks `r.main.is_empty()`; a `d` that does not merge clean with the taken main is still held, by `main_in_flight` (468 T136, T150). Measured 2026-12-09 by 477 T314 (lane.jsonl and builder-pool.log line times): r430 open 14:35:33Z-14:48:55Z, 13.4 min, while `main_in_flight` also held (develop did not merge clean), so no batch was lost that day.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| n/a (tooling) | n/a | n/a | n/a | n/a |
-
-Decisions:
-- Keyed by the entry's `main` (a taking's mark), not by a `why`: the task line's "why=base" names no `why` the lane writes - a base red's repair is `why` `main` like a taking's; giving it a new `why` would move every reader of `why` `main` (the brief, `Repair::crates`, the moot rules).
-
-### T318 Approach (checklist part A)
-
-1. **The goal, in the world.** An open taking of main holds no batch whose develop merges clean with that main; a red base's open repair still holds the batch over its tip.
-2. **The constraints.** 477 T30 (a base red's repair holds batches over its main), 468 T136 and T150 (`main_in_flight`: a taking in flight holds a `d` that does not merge clean), `land`'s `take_main` key `main-<main>`.
-3. **Where each comes from.** O: 477 T314's report (r430, lane.jsonl 2026-12-09). G: none. R: none.
-4. **Do they describe the world here?** Yes: the red-first test files a taking's entry and take-main line as `take_main`'s `filed` writes them, over a develop that merges clean with main.
-5. **The order.** After 477 T314 (on develop); no task waits on it.
-6. **The exits.** Green: the red-first test forms and lands the batch, the base-red quiet test and the take-main hold tests still pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none.
-8. **The budget.** One landing.
-9. **Done, measured.** `runner::run::tests::snapshot::red::base`'s `a_taking_of_main_open_holds_no_batch_whose_develop_merges_clean_with_it`: measured 2026-12-09 (`make rust-test` output): on the old code 3 passed, 1 failed (`Ok(false)`, its decline the 477 T30 rule); after, the 152 tests of `runner::run::tests::snapshot` pass, `a_red_base_s_repair_open_forms_no_batch_on_the_same_main` and `a_snapshot_files_no_integrate_repair_while_a_take_main_conflict_is_open` among them.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** A batch that could land while the tier settles a taking's conflict waited for the repair instead (r430, 13.4 min measured 2026-12-09, lane.jsonl line times, masked that day by `main_in_flight`); after, it forms at once.
-
-**Found and left?** none.
-
-**Performance work?** no.
-
-**Decided by a measurement?** no.
-
+<!-- plan-archive: T314 to T318 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 ### T319 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
