@@ -89,9 +89,6 @@ use l7r_gate_reviews::reviews::closing::landing;
 
 /// The variable that ends a landing after its first pass (464 T67, [`Land`]'s `first_pass_only`): the lane's gated attempt sets it.
 pub const FIRST_PASS: &str = "L7R_LAND_FIRST_PASS";
-/// How the landing's stop on the claims round opens, in both its wordings (`claims_wait.rs`, `claims_stop_line`): the lane reads it
-/// as no change's red (477 T239).
-pub const CLAIMS_STOPPED: &str = "land: the gates are green, but the claims round ";
 /// How long the landing waits for the claims round after its gate, asking every `CLAIMS_POLL_S` (405 T50, D23).
 const CLAIMS_WAIT_S: f64 = 1200.0;
 const CLAIMS_POLL_S: f64 = 15.0;

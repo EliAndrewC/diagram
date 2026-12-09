@@ -85,14 +85,10 @@ pub(super) fn claims_cure(out: &str, in_flight: &[String]) -> String {
 /// the wait run out - feature 427 T12's landing printed the second for the first, and read as a 20-minute wait.
 pub(super) fn claims_stop_line(why: &str) -> String {
     if CURE_OPENINGS.iter().any(|o| why.starts_with(o)) {
-        return format!(
-            "{}refuses and waiting cannot cure it - nothing landed: {why}",
-            super::CLAIMS_STOPPED
-        );
+        return format!("land: the gates are green, but the claims round refuses and waiting cannot cure it - nothing landed: {why}");
     }
     format!(
-        "{}did not finish in {:.0} min - nothing landed: {why}",
-        super::CLAIMS_STOPPED,
+        "land: the gates are green, but the claims round did not finish in {:.0} min - nothing landed: {why}",
         super::CLAIMS_WAIT_S / 60.0
     )
 }
