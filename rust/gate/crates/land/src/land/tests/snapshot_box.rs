@@ -1,8 +1,8 @@
 //! A TASK'S BOX READ FROM THE BATCH'S SNAPSHOT (477 T187; the round arbiter's ruling ask:r376-t24-unrevertable): a lane batch's
 //! task whose box the landing tree's tasks.md lacks, but the snapshot its `batch` line names holds open, is no first-pass refusal -
-//! it lands unticked, its tick its promotion's onto develop (477 T198) and owed to the session. WHY: lane-325 (2026-12-08) refused
-//! 484 T24 "no open task T24 in tasks.md", its box open in the snapshot cfb9230686, on develop and on staging but not on
-//! origin/main, where T24 was filed after; 4 runs, 20.9 minutes, nothing landed.
+//! it lands unticked, its tick owed once main holds the box. WHY: lane-325 (2026-12-08) refused 484 T24 "no open task T24 in
+//! tasks.md", its box open in the snapshot cfb9230686, on develop and on staging but not on origin/main, where T24 was filed after;
+//! 4 runs, 20.9 minutes, nothing landed.
 
 use super::*;
 
@@ -41,7 +41,7 @@ fn a_task_whose_box_the_snapshot_alone_holds_lands_unticked() {
         .land(&fx.root.join("specs/449-x"), &tasks(&["T1", "T7"]), NOTE);
     assert_eq!(rc, Ok(0), "{:?}", fx.said());
     let (out, _) = fx.said();
-    has(&out, &format!("land: T7's box is open in lane batch 449-1's snapshot {}, not in this tree's specs/449-x/tasks.md (filed after main) - landed unticked: a box ticks when it reaches develop (477 T198), so its promotion's tick is owed to the session (make tick F= T= NOTE=) (477 T187)\n", &snap[..10]));
+    has(&out, &format!("land: T7's box is open in lane batch 449-1's snapshot {}, not in this tree's specs/449-x/tasks.md (filed after main) - landed unticked: tick it once main holds the box (477 T187)\n", &snap[..10]));
     // 477 T198: a lane batch ticks nothing - T1's box ticks at its promotion onto develop, and one left open is said
     has(&out, "land: lane batch 449-1 ticks nothing - a box ticks when it reaches develop (477 T198); T1 still open there, its promotion's tick owed to the session (make tick F= T= NOTE=)\n");
     assert!(

@@ -462,7 +462,7 @@ impl Land {
             let snapped = self.snapshot_box(d, task, &checked.tick);
             let read = match &snapped {
                 Some((snap, text)) => {
-                    self.say(&format!("land: {}'s box is open in lane batch {}'s snapshot {}, not in this tree's {}/tasks.md (filed after main) - landed unticked: a box ticks when it reaches develop (477 T198), so its promotion's tick is owed to the session (make tick F= T= NOTE=) (477 T187)", g.token(task), self.root.var("L7R_LANE_BATCH"), super::head(snap, 10), super::rel_of(&self.root, d)));
+                    self.say(&format!("land: {}'s box is open in lane batch {}'s snapshot {}, not in this tree's {}/tasks.md (filed after main) - landed unticked: tick it once main holds the box (477 T187)", g.token(task), self.root.var("L7R_LANE_BATCH"), super::head(snap, 10), super::rel_of(&self.root, d)));
                     self.off_tree.borrow_mut().push(super::box_key(d, task));
                     // 477 T200: `checks_of` asked it no tick refusal (its tick refused here), so it is asked of the snapshot's line
                     let mut ask = l7r_gate_task::tick::pass_ask(

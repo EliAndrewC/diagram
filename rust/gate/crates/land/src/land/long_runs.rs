@@ -288,33 +288,10 @@ fn stop_cohort(cohort: Option<&mut Child>) -> Option<i32> {
     // landing there is pending on the shell alone and the forked child runs on in the group (check-2037's `sleep 20`, 1 in
     // 120,000 group TERMs measured); sent only where the first was, so a cohort that ended of itself, its pid free, is sent nothing
     if running {
-        end_group(child.id());
+        stop::kill_group(child.id());
     }
     stop::release(child.id());
     Some(status.map_or(1, super::code_of))
-}
-
-/// How many times [`end_group`] sends TERM to a group with a member left, [`GROUP_PAUSE`] apart, before it sends KILL.
-const GROUP_TRIES: u32 = 100;
-/// The pause between [`end_group`]'s TERMs.
-const GROUP_PAUSE: std::time::Duration = std::time::Duration::from_millis(10);
-
-/// The cohort's group, its leader waited on, sent TERM until no member is left, then KILL (477 T241, repair r413): one TERM after
-/// the wait could land on a member still between its fork and its exec, the shell's TRAP still its handler, and be swallowed as
-/// the first was (check-2048: 45 of 400 runs of the test under a loaded machine left the member running). A member that is
-/// gone, or a zombie its reaper has taken, ends the loop at its first ESRCH; one that ignores TERM is sent KILL after
-/// [`GROUP_TRIES`] pauses (1 s).
-fn end_group(pgid: u32) {
-    for _ in 0..GROUP_TRIES {
-        if !stop::kill_group(pgid) {
-            return;
-        }
-        std::thread::sleep(GROUP_PAUSE);
-    }
-    l7r_shared::signal::send(
-        l7r_shared::signal::Target::Group(pgid),
-        l7r_shared::signal::SIGKILL,
-    );
 }
 
 #[cfg(test)]
