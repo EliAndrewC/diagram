@@ -58,6 +58,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T283 a task held for the process reviewer in docs/process/reviewer-notes (e.g. part-14.md: '477 T31 ... is held for this', the GM 2026-12-07) is unknown to the scheduling policy: make builder-next and the pool-idle Stop offered 477 T31 as READY on 2026-12-09, it was briefed and its builder stopped on reading the hold (~100k tokens spent) - read the reviewer notes' held tasks as a pool hold, or have the hold write one
       research: rendering
+- [ ] T284 the PreToolUse hook takes 9.0 and 14.1 s on a git commit (2 runs, load 37, 2026-12-09 ~13:0Z, scripts/hooks/l7r-hook PreToolUse fed a Bash 'git -C . commit -q -m x' with the coordinator's session and its 763 MB transcript), against 0.1-0.4 s for a plain Bash, 0.6-1.0 s for an Agent dispatch and 0.6-3.1 s for an Edit (the GM, 2026-12-09: 'The PreToolUse hooks look like they're still taking a really long time to run') - find which commit guards spend it (per-guard timing rows, as 477 T258 did for Stop) and cut it; every builder's commit pays it too
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
