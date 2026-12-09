@@ -490,6 +490,7 @@ fn a_finding_is_placed_by_its_plan_line() {
     let joined = &sections["T01"];
     assert!(!plan.contains(joined.as_str()));
     let told = super::decide_refusal(
+        &dir,
         plan,
         joined,
         &super::decide_findings(&dir, joined, &[]),
@@ -503,6 +504,7 @@ fn a_finding_is_placed_by_its_plan_line() {
     holds(&told, &["(2) the approach gate's words"]);
     assert!(!told.contains("9 s"));
     let told = super::decide_refusal(
+        &dir,
         plan,
         &sections["T02"],
         &super::decide_findings(&dir, &sections["T02"], &[]),
@@ -671,6 +673,7 @@ fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
     let section = "### T285 (the pool)\n\nIt holds trees.\n";
     let t285 = ["T285".to_owned()];
     let told = super::decide_refusal(
+        &dir,
         section,
         section,
         &super::decide_findings(&dir, section, &t285),
@@ -762,7 +765,7 @@ fn a_performance_line_answering_no_of_a_measurement_is_refused_at_decide() {
     let section =
         "### T301 (why)\n\n**Performance work?** No: a measurement, it changes no source.\n";
     let found = super::decide_findings(&dir, section, &[]);
-    let told = super::decide_refusal(section, section, &found, None);
+    let told = super::decide_refusal(&dir, section, section, &found, None);
     holds(
         &told,
         &[
@@ -811,4 +814,64 @@ fn a_performance_line_answering_no_of_a_measurement_is_refused_at_decide() {
     ] {
         assert_eq!(super::perf_line::measured_no(passes), [], "{passes}");
     }
+}
+
+/// A rolled-over plan (477 T238) on disk at `dir`: its head and T02's section in plan.md after the parts' list, T01's section,
+/// `body`, in the one part. The whole plan as it reads back is returned.
+fn rolled_over(dir: &Path, body: &str) -> String {
+    use l7r_shared::speckit::archive::plan_parts::{END, MARK};
+    std::fs::write(
+        dir.join("plan.md"),
+        format!("# Plan\n\n{MARK}\n- `plan/01-t01.md`\n{END}\n\n## T02 b\n\nIt takes 9 s.\n"),
+    )
+    .unwrap();
+    std::fs::create_dir_all(dir.join("plan")).unwrap();
+    std::fs::write(
+        dir.join("plan/01-t01.md"),
+        format!("<!-- Part 1 of the plan -->\n\n{body}"),
+    )
+    .unwrap();
+    let whole = l7r_shared::speckit::archive::plan_parts::full(dir);
+    assert_eq!(
+        whole,
+        format!("# Plan\n\n{body}## T02 b\n\nIt takes 9 s.\n")
+    );
+    whole
+}
+
+/// 477 T331: a finding in a rolled-over plan is placed by its own file and line - a part's `plan/<part>.md:<line>`, and plan.md's
+/// own line after the parts' list - never the line it has in the whole plan read with its parts inlined.
+#[test]
+fn a_finding_in_a_rolled_over_plan_is_placed_by_its_file_and_line() {
+    let dir = scratch("t331-rolled-over");
+    let whole = rolled_over(&dir, "## T01 a\n\nIt takes 48 s.\n");
+    let bodies = [
+        (
+            "It takes 48 s.\n".to_owned(),
+            whole.find("It takes 48").unwrap(),
+        ),
+        (
+            "It takes 9 s.\n".to_owned(),
+            whole.find("It takes 9").unwrap(),
+        ),
+    ];
+    let told = plan_refusal(&dir, &whole, &bodies, &never);
+    holds(
+        &told,
+        &[
+            "plan/01-t01.md:5: It takes 48 s.",
+            "plan.md:9: It takes 9 s.",
+        ],
+    );
+}
+
+/// 477 T331: `make decide`'s refusal places a finding of a section in a part by the part's file and line.
+#[test]
+fn decide_places_a_finding_in_a_part_by_the_part_s_line() {
+    let root = scratch("t331-decide-part");
+    let dir = super::super::tests::feature_at(&root, Some("# Plan\n"), None, "998-x");
+    rolled_over(&dir, "## T01 a\n\nIt takes 48 s.\n");
+    let got = run(&root, &["decide", "998", "T01"]);
+    assert_eq!(got.code, 2, "{}", got.stderr);
+    holds(&got.stderr, &["plan/01-t01.md:5: It takes 48 s."]);
 }

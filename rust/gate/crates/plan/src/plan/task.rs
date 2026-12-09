@@ -114,7 +114,7 @@ pub(super) fn task_refusal(root: &Path, feature: &str, task: &str) -> String {
         .filter(lint::Finding::deferral)
         .collect();
     if !deferrals.is_empty() {
-        whys.push(format!("a found-and-left deferral names no filed open task - file it (`make task-add F={number} TITLE=\"...\"`) and name it, or fix it here:\n{}", lint::decide_refusal(&text, &section, &deferrals, None).trim_end()));
+        whys.push(format!("a found-and-left deferral names no filed open task - file it (`make task-add F={number} TITLE=\"...\"`) and name it, or fix it here:\n{}", lint::decide_refusal(&dir, &text, &section, &deferrals, None).trim_end()));
     }
     if whys.is_empty() {
         return String::new();

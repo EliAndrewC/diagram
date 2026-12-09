@@ -307,6 +307,7 @@ fn decide(
         .collect();
     checklist.extend(approach::apart(&plan, &members));
     let why = lint::decide_refusal(
+        &dir,
         &plan,
         &section,
         &found,

@@ -714,9 +714,29 @@ pub(super) fn decide_findings(spec_dir: &Path, section: &str, tasks: &[String]) 
     out
 }
 
-/// Why `make decide` refuses `task`'s section of `plan`, or "": every finding of `found` (see [`decide_findings`]), each placed by its
-/// plan.md line, and the approach gate's refusal, `more`, in the same report.
+/// Where offset `at` of `plan`, `spec_dir`'s whole plan as read (`once::read`), stands, as a finding names it (477 T331):
+/// `plan.md:<line>`, or a rolled-over plan's own file and line - a part's `plan/<part>.md:<line>`, or plan.md's line after the
+/// parts' list - never the line it has in the whole plan read with its parts inlined.
+fn place(spec_dir: &Path, plan: &str, at: usize) -> String {
+    let read = |rel: &str| l7r_shared::held::read(&spec_dir.join(rel));
+    match l7r_shared::speckit::archive::plan_parts::place_with(&read, at) {
+        Some((file, line)) => format!("{file}:{line}"),
+        None => format!("plan.md:{}", line_at(plan, at)),
+    }
+}
+
+/// The offset in `text` of its 1-based line `line` (its end where it has fewer).
+fn line_start(text: &str, line: usize) -> usize {
+    text.split_inclusive('\n')
+        .take(line.saturating_sub(1))
+        .map(str::len)
+        .sum()
+}
+
+/// Why `make decide` refuses `task`'s section of `plan` (`spec_dir`'s whole plan), or "": every finding of `found` (see
+/// [`decide_findings`]), each placed by its plan line ([`place`]), and the approach gate's refusal, `more`, in the same report.
 pub(super) fn decide_refusal(
+    spec_dir: &Path,
     plan: &str,
     section: &str,
     found: &[Finding],
@@ -727,7 +747,8 @@ pub(super) fn decide_refusal(
         found,
         &|at| {
             let i = line_at(section, at) - 1;
-            format!("plan.md:{}", lines.get(i).copied().unwrap_or(0))
+            let line = lines.get(i).copied().unwrap_or(1);
+            place(spec_dir, plan, line_start(plan, line))
         },
         &more.into_iter().collect::<Vec<_>>(),
     )
@@ -770,11 +791,7 @@ pub(super) fn plan_refusal(
     } else {
         vec![format!("open tasks with no `### Txx Approach (checklist part A)` block in the plan - write one for each, `make task-add`'s template has the form (feature 430 D5):\n  {}", missing.join(", "))]
     };
-    render(
-        &found,
-        &|at| format!("plan.md:{}", line_at(plan, at)),
-        &more,
-    )
+    render(&found, &|at| place(spec_dir, plan, at), &more)
 }
 
 #[cfg(test)]

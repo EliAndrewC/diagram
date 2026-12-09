@@ -1211,6 +1211,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
+  },
+  "### T331 (T329's remainder: the plan crate's History and lint still read a rolled-over plan as plan.md alone)": {
+   "sha256": "c533642be3eec109558bd8fa4ad04072d703cb3223fdde4155478ad9072f3b1e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T331 Approach (checklist part A)": {
+   "sha256": "f156bc1dbe0e320de0d4fd96ad1dba2e31e781a28e7dca2ee862822c59763b1b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2787,6 +2799,52 @@
      "summary": "Found and left: a SendMessage resuming a finished spec-cycle while another cycle on the feature runs is not refused here; the block states it is filed as T332, ordered before T307",
      "class": "within",
      "why": "The only change since round 1. The task line asks that a second spec-cycle DISPATCH be refused while one runs, naming 477 T216's dispatch refusal as the model; the incident it records is a fresh Agent dispatch beside a live cycle, which this block refuses. A SendMessage resume of an existing cycle is a different tool call the line does not name, so the block does everything its line asks; the gap is a separate review finding, stated openly and carried forward rather than hidden. The GM's request is silent on T295's scope and no cited requirement reaches it. (That T332 exists and is ordered before T307 is the block's statement, not verified from this bundle.)"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T331 (T329's remainder: the plan crate's History and lint still read a rolled-over plan as plan.md alone)",
+    "### T331 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T331-history-fetch",
+     "summary": "History reads each commit's plan.md plus the parts it lists at that commit (one more cat-file --batch, new blobs) joined by plan_parts::full_with; a listed part that cannot be read makes that version unreadable and it is never indexed.",
+     "class": "within",
+     "why": "This is the task line's own fix (read each version as plan_parts::full_with at the commit). Leaving out an unreadable version means it is not offered as an earlier text. That fails safe and narrows nothing that was asked."
+    },
+    {
+     "id": "T331-history-list",
+     "summary": "list walks commits that changed plan.md or plan/, so a commit that changed only a part is a version.",
+     "class": "within",
+     "why": "The task line asks for this directly: '(the parts' commits too)'."
+    },
+    {
+     "id": "T331-index-format-2",
+     "summary": "The on-disk digest index header moves to format 2; a format-1 file is read as nothing and re-indexed (about 5 s once per clone).",
+     "class": "within",
+     "why": "Format-1 entries read a split commit as plan.md alone, so they are wrong. Discarding them makes the fix reach plans already indexed. It is implementation inside the asked fix and keeps 451 T465's 'never stale, only incomplete'."
+    },
+    {
+     "id": "T331-lint-place-with",
+     "summary": "A lint finding is placed by its own file and line through a new shared plan_parts::place_with (plan.md head, plan/<part>.md:<line>, or plan.md's line after the list). An unsplit plan is placed as before. plan_refusal (make plan-delta) and decide_refusal (make decide, builder-stop ask, now taking the feature directory) both use it.",
+     "class": "within",
+     "why": "The task line asks for this ('place a finding by its file and line'). Putting it in the shared crate and changing decide_refusal's signature serve every reader that shows the wrong line. No behavior beyond the placement is added."
+    },
+    {
+     "id": "T331-scope-excludes-T330",
+     "summary": "Does not touch T330's tasks-file roll-over.",
+     "class": "within",
+     "why": "The task line does not reach the tasks file. Leaving another task's work to that task narrows nothing asked of T331."
+    },
+    {
+     "id": "T331-exits-and-done",
+     "summary": "Red-first tests (History 1, lint and decide 2) plus a place_with test. Done when those pass, the plan and shared crate suites pass whole and make builder-checks is green. Red is recorded, and a claim that it cannot be done goes through make arbiter-ask.",
+     "class": "within",
+     "why": "These tests only fail when the asked behavior is absent, so they enforce the request. No exception or carve-out."
     }
    ]
   }

@@ -2,6 +2,10 @@
 //! (feature 405 T102, `plan_seen.py`), and plan.md's versions read from git newest first, in chunks, only as far back as a question
 //! needs (D63). Where nothing can be read it knows nothing, and a block's earlier text found nowhere is no typo: the conservative side.
 //!
+//! A VERSION IS THE WHOLE PLAN AT ITS COMMIT (477 T331): a plan rolled over into `plan/` parts (477 T238) is read with each part it
+//! lists at that commit (`plan_parts::full_with`), and the versions are the commits that changed plan.md or a part - so a section
+//! edited in its part has its earlier texts, where reading plan.md's commits alone found none.
+//!
 //! EACH VERSION IS FETCHED AND PARSED ONCE A PROCESS (451 T457): a version, a commit's plan.md, never changes, so its blocks and task
 //! sections are indexed by digest the first time any History reads it, kept for the thread's life and shared by every History and
 //! question after. WHY: a landing's first pass asked 69 questions a task, each over a fresh History, and each question parsed every
@@ -24,6 +28,7 @@ use std::rc::Rc;
 use super::sections::{block_digest, digest, digests};
 use crate::codeid::common_git_dir;
 use index::Index;
+use l7r_shared::speckit::archive::plan_parts;
 
 mod index;
 
@@ -236,7 +241,15 @@ impl History {
         if rel.is_empty() {
             rel = self.git(&["rev-parse", "--show-prefix"]).trim().to_owned() + &name;
         }
-        let revs = self.git(&["log", "--format=%H", &self.reference, "--", &name]);
+        // a commit that changed only a rolled-over part is a version of the plan too (477 T331)
+        let revs = self.git(&[
+            "log",
+            "--format=%H",
+            &self.reference,
+            "--",
+            &name,
+            plan_parts::DIR,
+        ]);
         (revs.split_whitespace().map(str::to_owned).collect(), rel)
     }
 
@@ -403,15 +416,65 @@ fn kept_text(file: &Path, commit: &str, block: bool, key: &str, sha: &str) -> Op
     (at == sha).then(|| index::touch(&path)).map(|()| text)
 }
 
-/// Each of `revs`' version of `rel`, read by one `cat-file --batch` and parsed; None for one that could not be read whole.
+/// Each of `revs`' version of `rel`, read WHOLE (477 T331: a plan rolled over into `plan/` parts read with each part it lists, at
+/// the same commit, `plan_parts::full_with`) by two `cat-file --batch` at most - the plans, then the parts they list - and parsed;
+/// None for one that could not be read whole, a listed part missing included.
 fn fetch(dir: &Path, revs: &[&str], rel: &str) -> Vec<Option<Version>> {
-    let input: String = revs.iter().flat_map(|r| [r, ":", rel, "\n"]).collect();
-    let got = batch(dir, &input).unwrap_or_default();
+    let heads = blobs(
+        dir,
+        &revs
+            .iter()
+            .map(|r| format!("{r}:{rel}"))
+            .collect::<Vec<_>>(),
+    );
     #[cfg(test)]
     count(revs.len(), revs.len());
+    let base = rel
+        .rsplit_once('/')
+        .map_or(String::new(), |(d, _)| format!("{d}/"));
+    let at_rev = |r: &str, part: &str| format!("{r}:{base}{part}");
+    let asks: Vec<String> = revs
+        .iter()
+        .zip(&heads)
+        .flat_map(|(r, head)| {
+            plan_parts::listed(head.as_deref().unwrap_or_default())
+                .into_iter()
+                .map(|part| at_rev(r, &part))
+        })
+        .collect();
+    let parts: HashMap<String, Option<String>> =
+        asks.iter().cloned().zip(blobs(dir, &asks)).collect();
+    revs.iter()
+        .zip(heads)
+        .map(|(r, head)| {
+            let head = head?;
+            let missing = std::cell::Cell::new(false);
+            let whole = plan_parts::full_with(&|f| {
+                if f == plan_parts::PLAN {
+                    return Some(head.clone());
+                }
+                let got = parts.get(&at_rev(r, f)).cloned().flatten();
+                missing.set(missing.get() || got.is_none());
+                got
+            });
+            (!missing.get()).then(|| Version {
+                whole: true,
+                ..Version::of(&whole)
+            })
+        })
+        .collect()
+}
+
+/// Each object `names` (`<rev>:<path>`) names, read by one `cat-file --batch`; None for one that could not be read whole.
+fn blobs(dir: &Path, names: &[String]) -> Vec<Option<String>> {
+    if names.is_empty() {
+        return Vec::new();
+    }
+    let input: String = names.iter().flat_map(|n| [n.as_str(), "\n"]).collect();
+    let got = batch(dir, &input).unwrap_or_default();
     let mut at = 0;
     let mut out = Vec::new();
-    for _ in revs {
+    for _ in names {
         let end = got[at..]
             .iter()
             .position(|b| *b == b'\n')
@@ -420,10 +483,7 @@ fn fetch(dir: &Path, revs: &[&str], rel: &str) -> Vec<Option<Version>> {
         let size: Option<usize> = head.split_whitespace().nth(2).and_then(|s| s.parse().ok());
         let body = size.and_then(|size| got.get(end + 1..end + 1 + size));
         at = size.map_or(end + 1, |size| end + size + 2).min(got.len());
-        out.push(body.map(|body| Version {
-            whole: true,
-            ..Version::of(&String::from_utf8_lossy(body))
-        }));
+        out.push(body.map(|body| String::from_utf8_lossy(body).into_owned()));
     }
     out
 }

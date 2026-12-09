@@ -149,6 +149,7 @@ fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
     );
     // through the lint's report, its rule said once with each finding placed
     let report = crate::plan::lint::decide_refusal(
+        d,
         section,
         section,
         &crate::plan::lint::decide_findings(d, section, &members),

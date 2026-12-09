@@ -33,7 +33,9 @@ use super::super::sections::digest;
 use super::Version;
 
 const DIR: &str = "plan-index";
-const HEADER: &str = "l7r plan-index 1";
+/// Format 2 (477 T331): a version is the WHOLE plan at its commit, its rolled-over parts read there too, and a commit that changed
+/// only a part is one - a format-1 file read a split commit's plan.md alone, so it is read as nothing and indexed again.
+const HEADER: &str = "l7r plan-index 2";
 
 /// The header line: the format and the stamp of the code that computes the digests.
 fn header() -> &'static str {

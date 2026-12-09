@@ -356,7 +356,7 @@ fn an_index_stamped_by_other_digest_code_is_read_again_from_git() {
     assert_eq!(missing(plan.clone()), (None, (4, 4)));
     assert!(std::fs::read_to_string(&file)
         .unwrap()
-        .starts_with(&format!("l7r plan-index 1 {stamp}\n")));
+        .starts_with(&format!("l7r plan-index 2 {stamp}\n")));
     assert_eq!(missing(plan), (None, (1, 1)));
 }
 
@@ -401,4 +401,67 @@ fn a_history_looks_its_git_directory_up_once() {
         assert_eq!(history.block("## A", sha), None);
     }
     assert_eq!(git_dirs() - before, 1);
+}
+
+/// 477 T331: a plan rolled over into `plan/` parts (477 T238) is read whole at each commit, its parts at that commit too, and a
+/// commit that changed only a part is a version - so a section edited in its part has its earlier texts, as one in plan.md has.
+#[test]
+fn a_section_edited_in_a_rolled_over_part_has_its_earlier_texts() {
+    use l7r_shared::speckit::archive::plan_parts::{END, MARK};
+    let root = repo();
+    let dir = root.join("specs/1-x");
+    std::fs::create_dir_all(dir.join("plan")).unwrap();
+    let plan = dir.join("plan.md");
+    let t01 = |words: &str| format!("## T01 a\n\n{words}\n");
+    let commit = |message: &str| {
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-q", "-m", message]);
+    };
+    std::fs::write(
+        &plan,
+        format!("# Plan\n\n{}## T02 b\n\nkept\n", t01("the first")),
+    )
+    .unwrap();
+    commit("whole");
+    std::fs::write(
+        &plan,
+        format!("# Plan\n\n{MARK}\n- `plan/01-t01.md`\n{END}\n\n## T02 b\n\nkept\n"),
+    )
+    .unwrap();
+    let part = |words: &str| {
+        std::fs::write(
+            dir.join("plan/01-t01.md"),
+            format!("<!-- Part 1 of the plan -->\n\n{}", t01(words)),
+        )
+        .unwrap();
+    };
+    part("the first");
+    commit("rolled over");
+    for words in ["the second", "the third"] {
+        part(words);
+        commit(words);
+    }
+    let history = History::new(&plan, "HEAD");
+    let second = t01("the second");
+    assert_eq!(
+        history
+            .section("T01", &digest(second.as_bytes()))
+            .as_deref(),
+        Some(second.as_str())
+    );
+    assert_eq!(
+        history.block("## T01 a", &block_digest(&second)).as_deref(),
+        Some(second.as_str())
+    );
+    let first = t01("the first");
+    assert_eq!(
+        history.section("T01", &digest(first.as_bytes())).as_deref(),
+        Some(first.as_str())
+    );
+    // a fresh process's History reads the same answers from the index the walk kept
+    let again = History::new(&plan, "HEAD");
+    assert_eq!(
+        again.section("T01", &digest(second.as_bytes())).as_deref(),
+        Some(second.as_str())
+    );
 }

@@ -123,6 +123,32 @@ pub fn full(d: &Path) -> String {
     full_with(&super::files(d))
 }
 
+/// Where byte `at` of the whole plan [`full_with`] reads (each file read by `read`) stands (477 T331): its file, feature-relative,
+/// and its 1-based line there - plan.md's head, a part's sections below the part's opening line, or plan.md's lines after the
+/// list's end. None for a plan not split, where the whole plan is plan.md itself and `at` its own offset.
+#[must_use]
+pub fn place_with(read: Read, at: usize) -> Option<(String, usize)> {
+    let text = read(PLAN)?;
+    let (Some(mark), Some(end)) = (text.find(MARK), text.find(END)) else {
+        return None;
+    };
+    let line = |file: &str, offset: usize| file[..offset.min(file.len())].matches('\n').count() + 1;
+    if at < mark {
+        return Some((PLAN.to_owned(), line(&text, at)));
+    }
+    let mut start = mark;
+    for part in listed(&text) {
+        let whole = read(&part).unwrap_or_default();
+        let own = body(&whole).len();
+        if at < start + own {
+            return Some((part, line(&whole, whole.len() - own + at - start)));
+        }
+        start += own;
+    }
+    let tail = text.len() - after_end(&text, end).len();
+    Some((PLAN.to_owned(), line(&text, tail + at - start)))
+}
+
 /// The files a section of feature directory `d`'s plan may stand in: `plan.md`, then each listed part that stands.
 #[must_use]
 pub fn files(d: &Path) -> Vec<PathBuf> {

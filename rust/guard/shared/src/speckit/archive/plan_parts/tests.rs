@@ -175,3 +175,26 @@ fn a_part_is_a_markdown_file_under_a_feature_s_plan_directory() {
         assert!(!is_part(not), "{not}");
     }
 }
+
+/// 477 T331: an offset of the whole plan is placed by its own file and line - plan.md's head, a part below its opening line,
+/// plan.md's lines after the list's end - and a plan not split places nothing (the whole plan is plan.md); a listed part that
+/// cannot be read holds nothing.
+#[test]
+fn an_offset_of_the_whole_plan_is_placed_by_its_file_and_line() {
+    let head = format!(
+        "# P\n\n{MARK}\n- `plan/01-a.md`\n- `plan/02-gone.md`\n{END}\n\n## T09 c\n\nlast\n"
+    );
+    let read = |rel: &str| match rel {
+        PLAN => Some(head.clone()),
+        "plan/01-a.md" => Some("<!-- Part 1 -->\n\n## T01 a\n\nx\n".to_owned()),
+        _ => None,
+    };
+    let whole = full_with(&read);
+    assert_eq!(whole, "# P\n\n## T01 a\n\nx\n## T09 c\n\nlast\n");
+    let at = |s: &str| place_with(&read, whole.find(s).unwrap());
+    assert_eq!(at("# P"), Some((PLAN.to_owned(), 1)));
+    assert_eq!(at("x\n"), Some(("plan/01-a.md".to_owned(), 5)));
+    assert_eq!(at("last"), Some((PLAN.to_owned(), 10)));
+    let plain = |_: &str| Some("# P\n".to_owned());
+    assert_eq!(place_with(&plain, 0), None);
+}
