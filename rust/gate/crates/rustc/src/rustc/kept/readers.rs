@@ -227,7 +227,8 @@ fn blanked(text: &str) -> String {
                     i
                 }
             }
-            ('\'', Some('\\')) => (i + 2..chars.len())
+            // an escape's closing quote is past its first escaped character, which is itself `'` in `'\''` (477 T260)
+            ('\'', Some('\\')) => (i + 3..chars.len())
                 .find(|j| chars[*j] == '\'')
                 .map_or(chars.len(), |j| j + 1),
             ('\'', _) if at(i + 2) == Some('\'') => i + 3,

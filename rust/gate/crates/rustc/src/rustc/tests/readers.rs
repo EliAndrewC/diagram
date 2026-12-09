@@ -250,7 +250,7 @@ fn a_helper_called_from_another_file_by_an_unnamed_test_is_refused() {
 }
 
 /// A line naming the tree after a named test's body, outside every function, is its module's (477 T252): a function ends at its
-/// closing brace, a `{` or `}` in a string, a character or a comment not counted.
+/// closing brace, a `{` or `}` in a string, a character or a comment not counted, after an escaped quote `'\''` too (477 T260).
 #[test]
 fn a_module_item_after_a_named_test_s_body_is_its_module_s() {
     let (root, _world) = readers_world();
@@ -258,7 +258,7 @@ fn a_module_item_after_a_named_test_s_body_is_its_module_s() {
     std::fs::write(src.join("lib.rs"), "mod tree;\n").unwrap();
     std::fs::write(
         src.join("tree.rs"),
-        "#[test]\nfn reads() {\n    let _ = (\"}\\\"}\", '}', '{', '\\'', r#\"{\"#, br\"}\"); /* { /* } */ } */ // }\n    let _: &'static str = env!(\"CARGO_MANIFEST_DIR\");\n}\nstatic S: &str = env!(\"CARGO_MANIFEST_DIR\");\ntrait T { fn t(&self) -> [u8; 2]; }\nconst C: &str = env!(\"CARGO_MANIFEST_DIR\");\nfn open() {\n    top()\n",
+        "#[test]\nfn reads() {\n    let _ = (\"}\\\"}\", '}', '{', '\\'','{', r#\"{\"#, br\"}\"); /* { /* } */ } */ // }\n    let _: &'static str = env!(\"CARGO_MANIFEST_DIR\");\n}\nstatic S: &str = env!(\"CARGO_MANIFEST_DIR\");\ntrait T { fn t(&self) -> [u8; 2]; }\nconst C: &str = env!(\"CARGO_MANIFEST_DIR\");\nfn open() {\n    top()\n",
     )
     .unwrap();
     let found = [root.join("rust/a/Cargo.toml")];
