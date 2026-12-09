@@ -25,7 +25,6 @@
 {"file":"pool/magistracies/ubame-magistracy/ubame-magistracy.notes.md","bytes":69600}
 {"file":"research/CLAUDE.md","bytes":24726}
 {"file":"research/STYLE.md","bytes":22864}
-{"file":"rust/gate/crates/land/CLAUDE.md","bytes":20184}
 {"file":"rust/gate/crates/lane/CLAUDE.md","bytes":30174}
 {"file":"rust/gate/crates/trials/src/measure/work_budget_bundle/derivation/sheets/T198-placer.md","bytes":29793}
 {"file":"specs/107-ubame-town/research.md","bytes":21596}
@@ -587,9 +586,7 @@
 {"file":"specs/467-guard-hook-correctness/plan-done.md","bytes":142211}
 {"file":"specs/467-guard-hook-correctness/report.md","bytes":20690}
 {"file":"specs/467-guard-hook-correctness/tasks-done.md","bytes":48888}
-{"file":"specs/468-landing-lane-pipeline/plan-done.md","bytes":668458}
 {"file":"specs/468-landing-lane-pipeline/report.md","bytes":83413}
-{"file":"specs/468-landing-lane-pipeline/tasks-done.md","bytes":606422}
 {"file":"specs/469-flaky-red-tests/plan-done.md","bytes":26751}
 {"file":"specs/470-builder-throughput/plan-done.md","bytes":381651}
 {"file":"specs/470-builder-throughput/report.md","bytes":50126}

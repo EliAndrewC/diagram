@@ -1,0 +1,158 @@
+{
+ "feature": "468-landing-lane-pipeline",
+ "tasks": {
+  "T281": {
+   "section_sha256": "9dffa2b36af344fb7cc368eaefd26f9af59b4f63f1829e0423a732c37b622b11",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T281-1",
+     "summary": "Split rust/gate/crates/land/CLAUDE.md by topic: the carry and hand-in rows (10) move whole to rust/gate/crates/land/guide/01-carry-and-hand-in.md in the guide/ form, the original lists both parts; its md-size baseline row is removed since the file falls under the bar.",
+     "class": "within",
+     "why": "The ruling's what (2) says to brief a builder to split this file by topic; moving rows whole (md5-checked) and dropping a row for a file now under the bar follows the md-size rule that a row may shrink or go."
+    },
+    {
+     "id": "T281-2",
+     "summary": "Split specs/461-landing-lane/data-model.md: the section 'The three branches' moves whole to data-model-three-branches.md with a pointer heading; the sections code comments cite by name stay.",
+     "class": "within",
+     "why": "The ruling's what (2) says to split this file by topic. The D16-D24 named in the moved heading are 461's plan decisions, not new decisions of this task. Keeping cited sections in place is how the split avoids breaking references, and leaves nothing undone."
+    },
+    {
+     "id": "T281-3",
+     "summary": "Bring specs/483-process-ident-format/spec.md under 20,000 bytes by moving User Story 4's body whole to spec-us4-proposal.md, leaving its heading and a pointer (as US5 already does); Review history stays in spec.md because tooling reads it there.",
+     "class": "within",
+     "why": "The ruling's what (2) says to bring this spec under the bar. Text is moved whole, with no requirement or GM quotation cut or reworded, which is what the task line asks for."
+    },
+    {
+     "id": "T281-4",
+     "summary": "Remove the stale md-size baseline rows for 468's plan-done.md and tasks-done.md (archived by 3e67545c1a), which the measurement shows redden the same step.",
+     "class": "within",
+     "why": "The ruling's release condition (3) is a green md-size step at develop's tip. Rows for files that were archived give the same red, so removing them serves that condition. It is a fix of a found defect and does not widen behavior."
+    },
+    {
+     "id": "T281-5",
+     "summary": "specs/477-lane-builder-followups/plan.md is left over its row and is the only file the md-size check names after this task; it is left to 477 T238 (the plan.md roll-over). The lane attribution tooling fix is left to T282.",
+     "class": "within",
+     "why": "The ruling's what (2) routes 477's plan.md to T238 by name, and what (4) briefs the tooling fix as separate work, so leaving both out of T281 follows the ruling rather than narrowing it. Nothing in this task fixes either, but neither is a defect T281 was asked to fix."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "blocks": {
+  "### T281 (make quick's md-size step red on every lane batch: ask:lane-370-stuck-on-rows-naming-no-change)": {
+   "sha256": "384c70e76dba8ac9e253365a69685bead1aa75e85a3ab2f2f8c7cb220002b53f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T281 Approach (checklist part A)": {
+   "sha256": "488169d0ae47a12e7b8e0df71486088d7aaca16131b9094391e65d73b79f2b07",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "preamble": {
+   "sha256": "77dd49f5b4a51f0d1ec30d3847acdec7896ff535dad641fe26a0305ce540d774",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "3536de5a1f0e1a384124ca4767521d80accf473c5499fcd78a5e32785dfeca44",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "6f8f0f7fe686bc797e7e82936ec7504725c486c35071c805c9a213bb9dd4789f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T281 (make quick's md-size step red on every lane batch: ask:lane-370-stuck-on-rows-naming-no-change)",
+    "### T281 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T281-1",
+     "summary": "Split rust/gate/crates/land/CLAUDE.md by topic: the carry and hand-in rows (10) move whole to rust/gate/crates/land/guide/01-carry-and-hand-in.md in the guide/ form, the original lists both parts; its md-size baseline row is removed since the file falls under the bar.",
+     "class": "within",
+     "why": "The ruling's what (2) says to brief a builder to split this file by topic; moving rows whole (md5-checked) and dropping a row for a file now under the bar follows the md-size rule that a row may shrink or go."
+    },
+    {
+     "id": "T281-2",
+     "summary": "Split specs/461-landing-lane/data-model.md: the section 'The three branches' moves whole to data-model-three-branches.md with a pointer heading; the sections code comments cite by name stay.",
+     "class": "within",
+     "why": "The ruling's what (2) says to split this file by topic. The D16-D24 named in the moved heading are 461's plan decisions, not new decisions of this task. Keeping cited sections in place is how the split avoids breaking references, and leaves nothing undone."
+    },
+    {
+     "id": "T281-3",
+     "summary": "Bring specs/483-process-ident-format/spec.md under 20,000 bytes by moving User Story 4's body whole to spec-us4-proposal.md, leaving its heading and a pointer (as US5 already does); Review history stays in spec.md because tooling reads it there.",
+     "class": "within",
+     "why": "The ruling's what (2) says to bring this spec under the bar. Text is moved whole, with no requirement or GM quotation cut or reworded, which is what the task line asks for."
+    },
+    {
+     "id": "T281-4",
+     "summary": "Remove the stale md-size baseline rows for 468's plan-done.md and tasks-done.md (archived by 3e67545c1a), which the measurement shows redden the same step.",
+     "class": "within",
+     "why": "The ruling's release condition (3) is a green md-size step at develop's tip. Rows for files that were archived give the same red, so removing them serves that condition. It is a fix of a found defect and does not widen behavior."
+    },
+    {
+     "id": "T281-5",
+     "summary": "specs/477-lane-builder-followups/plan.md is left over its row and is the only file the md-size check names after this task; it is left to 477 T238 (the plan.md roll-over). The lane attribution tooling fix is left to T282.",
+     "class": "within",
+     "why": "The ruling's what (2) routes 477's plan.md to T238 by name, and what (4) briefs the tooling fix as separate work, so leaving both out of T281 follows the ruling rather than narrowing it. Nothing in this task fixes either, but neither is a defect T281 was asked to fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "## Summary",
+    "## Task sections",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "preamble-branch",
+     "summary": "The feature is worked on main in a session clone, with no branch of its own; its inputs are request.md and 462's plan.md.",
+     "class": "within",
+     "why": "Where the work is done is not part of the request. Naming 462's plan as the input is FR-002 (each task's plan section moved whole from 462)."
+    },
+    {
+     "id": "summary-container",
+     "summary": "The plan is a container with no design of its own. Each task's plan is its section from 462, moved whole, with only its headings renumbered.",
+     "class": "within",
+     "why": "This is FR-002 nearly word for word ('moved whole ... the feature has no design of its own'). It carries out the GM's 'split out 466 into 8 different features' without adding to or dropping anything from the moved tasks."
+    },
+    {
+     "id": "summary-id-references",
+     "summary": "A bare T<n>, D-number, FR or SC inside a moved section keeps the meaning it had in 462 (or 451).",
+     "class": "within",
+     "why": "This follows from moving each section whole and unchanged (FR-002). It is a reading convention: no task's scope narrows."
+    },
+    {
+     "id": "summary-verdicts-stay",
+     "summary": "A moved section's review verdict stays in 462's or 451's plan-review.json, where it was recorded.",
+     "class": "within",
+     "why": "Every section is moved verbatim (FR-002), so the verdict it already had still covers the same text. Nothing the GM asked to have done is dropped: FR-004 / SC-003 still require every task to be done."
+    },
+    {
+     "id": "task-sections-archived",
+     "summary": "The Task sections block holds only the generated plan-archive lines for sections moved to plan-done.md under feature 375 FR-044.",
+     "class": "within",
+     "why": "FR-044: the generated line and the removed sections owe no review. No open task's section is dropped by this block."
+    }
+   ]
+  }
+ ]
+}
