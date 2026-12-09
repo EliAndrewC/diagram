@@ -11,8 +11,27 @@ use l7r_gate_reviews::reviews::tier_review::{self, Change, Class};
 use super::{commits, follow_ups, own, shown, HOME};
 
 /// A carried finding filed as a task (464 T64): the tree it is filed in, `feature` and the task's `title`; the id it was filed
-/// under and the text it wrote ([`Filed`]), or why not.
-pub(crate) type FileTask<'a> = &'a dyn Fn(&Path, &str, &str) -> Result<Filed, String>;
+/// under and the text it wrote ([`Filed`]), or why not with what its archive step moved all the same ([`Refused`], 484 T64).
+pub(crate) type FileTask<'a> = &'a dyn Fn(&Path, &str, &str) -> Result<Filed, Refused>;
+
+/// A filing refused (484 T64; lane-348's tier review, finding f418): the reply's words, and each record its archive step moved
+/// before the refusal - the step's own work, kept by `task_add::cli_wrote` on a refusal too, which [`own`] commits as a kept
+/// filing's moves are; dropped, they stayed uncommitted in the coordinator's tree.
+#[derive(Debug)]
+pub(crate) struct Refused {
+    pub(crate) why: String,
+    pub(crate) moved: Vec<l7r_gate_task::task_add::wrote::Moved>,
+}
+
+impl From<&str> for Refused {
+    /// A refusal whose archive step moved nothing.
+    fn from(why: &str) -> Self {
+        Self {
+            why: why.to_owned(),
+            moved: Vec::new(),
+        }
+    }
+}
 
 /// A filing's id and each file it wrote with the exact text it put there, and each record its archive step moved (484 T62), which
 /// [`own`] commits alone (477 T132).
@@ -23,20 +42,25 @@ pub(crate) struct Filed {
 }
 
 /// `make task-add F=<feature> TITLE=<title>`'s own code run in `tree` (the session's clone, where `make tier-review` runs): the id
-/// its reply names and the text it wrote, or the reply's words where it filed nothing.
-pub(super) fn file_task(tree: &Path, feature: &str, title: &str) -> Result<Filed, String> {
+/// its reply names and the text it wrote, or the reply's words where it filed nothing, with what its archive step moved.
+pub(super) fn file_task(tree: &Path, feature: &str, title: &str) -> Result<Filed, Refused> {
     let (said, wrote) = l7r_gate_task::task_add::cli_wrote(&[feature.to_owned()], tree, title);
     filing_of(&said, wrote)
 }
 
-/// A `task-add` reply read as a filing: the id it names with the text it `wrote`, or the reply's words where it names none.
+/// A `task-add` reply read as a filing: the id it names with the text it `wrote`, or the reply's words where it names none, with
+/// the records `wrote` says its archive step moved (484 T64).
 pub(super) fn filing_of(
     said: &l7r_gate_core::Reply,
     wrote: l7r_gate_task::task_add::wrote::Wrote,
-) -> Result<Filed, String> {
-    filed_id(&said.stdout)
-        .map(|id| Filed { id, wrote })
-        .ok_or_else(|| format!("{}{}", said.stdout, said.stderr).trim().to_owned())
+) -> Result<Filed, Refused> {
+    match filed_id(&said.stdout) {
+        Some(id) => Ok(Filed { id, wrote }),
+        None => Err(Refused {
+            why: format!("{}{}", said.stdout, said.stderr).trim().to_owned(),
+            moved: wrote.moved,
+        }),
+    }
 }
 
 /// The id a `task-add` reply says it filed (`task-add: T<n> filed in ...`).
@@ -176,7 +200,8 @@ fn carry(
 
 /// Each carried finding of `batch` - its id, the feature it is filed under and its task's title - filed as a task and DEFERRED to
 /// it (`tier_review::defer`, 468 T106), one already carried named and deferred to its line (468 T117), a trivial one FOLDED (468
-/// T152); the filings committed alone on the tree's HEAD under `message` of the tasks filed (468 T117, [`own`]). `said` gets a line
+/// T152); the filings committed alone on the tree's HEAD under `message` of the tasks filed (468 T117, [`own`]), a refused filing's
+/// archive moves with them, or alone where none was filed (484 T64). `said` gets a line
 /// each; exit 1 where a filing, a deferral, a fold or the commit failed - the finding then red, uncarried where its record marked
 /// it carrying (468 T180, [`uncarry`]), else as the log read it.
 fn file_each(
@@ -202,11 +227,13 @@ fn file_each(
         code |= red;
         filed.extend(task);
     }
-    if filed.is_empty() {
-        return (said, code);
-    }
-    // what the carry wrote committed alone on the tree's HEAD (468 T117), which the tier-cycle's make file-staged COMMITTED=1 files
-    let message = message(&filed.join(", "));
+    // what the carry wrote committed alone on the tree's HEAD (468 T117), which the tier-cycle's make file-staged COMMITTED=1 files;
+    // with no task filed, a refused filing's archive moves alone (484 T64), and nothing written commits nothing (`own::commit`)
+    let message = if filed.is_empty() {
+        message("none, a refused filing's archive moves alone (484 T64)")
+    } else {
+        message(&filed.join(", "))
+    };
     match own::commit(tree, &wrote, &message) {
         Ok(Some(sha)) => {
             let _ = writeln!(said, "  committed alone on the tree's HEAD as {sha}: make file-staged COMMITTED=1 files it onto staging");
@@ -268,7 +295,11 @@ fn file_one(
             let code = deferred((common, now), batch, &id, &task, said);
             (Some(task), code)
         }
-        Err(why) => {
+        Err(Refused { why, moved }) => {
+            // 484 T64: a refused filing's archive moves are committed too - no later filing's records can name them again
+            for m in moved {
+                wrote.moved(tree, m);
+            }
             let _ = writeln!(said, "  carried: {id} NOT filed ({why}) - file it by hand: make task-add F={feature} TITLE=\"{}\"", title.replace('"', "'"));
             uncarry((common, now), batch, &id, said);
             (None, 1)

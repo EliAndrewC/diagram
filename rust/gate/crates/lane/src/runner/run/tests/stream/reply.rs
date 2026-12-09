@@ -146,7 +146,10 @@ fn a_record_killed_between_its_carried_finding_and_its_filing_leaves_the_finding
         ),
     )
     .unwrap();
-    let file = |_: &std::path::Path, _: &str, _: &str| -> Result<crate::review::Filed, String> {
+    let file = |_: &std::path::Path,
+                _: &str,
+                _: &str|
+     -> Result<crate::review::Filed, crate::review::Refused> {
         panic!("killed between the finding and its filing")
     };
     let killed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {

@@ -59,11 +59,11 @@ use crate::log;
 use crate::runner::run::snapshot::{review, REVIEW_ONLY};
 
 pub(crate) use carry::record;
-#[cfg(test)]
-pub(crate) use carry::Filed;
 use carry::{file_task, fixed};
 #[cfg(test)]
 use carry::{filed_id, filing_of, home};
+#[cfg(test)]
+pub(crate) use carry::{Filed, Refused};
 
 /// The bundles' directory, in the lane's directory of the git common directory.
 pub const DIR: &str = "reviews";

@@ -66,7 +66,7 @@ impl World {
         let file = |_: &Path, f: &str, t: &str| {
             asked.borrow_mut().push((f.to_owned(), t.to_owned()));
             if t.contains("refused") {
-                Err("task-add: refused".to_owned())
+                Err(crate::review::Refused::from("task-add: refused"))
             } else {
                 Ok(crate::review::Filed::bare("T9"))
             }

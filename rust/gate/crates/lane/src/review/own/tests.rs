@@ -42,7 +42,11 @@ fn tree(tag: &str) -> l7r_shared::tempdir::TempDir {
     clippy::unnecessary_wraps,
     reason = "the carry's filer, `fixed`'s `file`, answers a Result"
 )]
-fn file_box(tree: &Path, _: &str, title: &str) -> Result<crate::review::Filed, String> {
+fn file_box(
+    tree: &Path,
+    _: &str,
+    title: &str,
+) -> Result<crate::review::Filed, crate::review::Refused> {
     let tasks = tree.join("specs/461-x/tasks.md");
     let text = std::fs::read_to_string(&tasks).unwrap();
     let boxed = format!("- [ ] T09 {title}\n");
@@ -447,4 +451,88 @@ fn a_move_that_does_not_lay_or_lies_astray_commits_nothing() {
     let why = super::commit(&dir, &wrote, "m").unwrap_err();
     assert_eq!(why.matches("is not under the top of ").count(), 2, "{why}");
     assert_eq!(git(&dir, &["rev-parse", "HEAD"]), head);
+}
+
+/// 484 T64, RED FIRST (lane-348's tier review, finding f418 on 2691f3d889): a filing REFUSED after its archive step ran (484 T59)
+/// still moved a ticked box out of tasks.md into tasks-done.md; the carry took the moves from a kept filing alone, so the refusal's
+/// stayed uncommitted in the coordinator's tree, and no later filing could name them (its records before and after match). The
+/// refusal's moves are committed, the finding still said NOT filed, red.
+#[test]
+fn a_refused_filing_s_archive_moves_are_committed_all_the_same() {
+    let common = scratch("carry-own-refused-common");
+    let check = checked(&common);
+    let dir = tree("carry-own-refused");
+    put(
+        &dir,
+        "specs/461-x/tasks.md",
+        &format!("{TASKS}- [x] T03 done\n"),
+    );
+    git(&dir, &["add", "-A"]);
+    git(&dir, &["commit", "-qm", "a ticked box"]);
+    let file =
+        |t: &Path, _: &str, _: &str| -> Result<crate::review::Filed, crate::review::Refused> {
+            let d = t.join("specs/461-x");
+            let (tasks, done) = (d.join("tasks.md"), d.join("tasks-done.md"));
+            let before = std::fs::read_to_string(&tasks).unwrap();
+            let after = before.replace("- [x] T03 done\n", "");
+            std::fs::write(&tasks, &after).unwrap();
+            std::fs::write(&done, "- [x] T03 done\n").unwrap();
+            Err(crate::review::Refused {
+                why: "task-add: refused, nothing written - quick".to_owned(),
+                moved: vec![
+                    Moved {
+                        path: tasks,
+                        before: Some(before),
+                        after: Some(after),
+                    },
+                    Moved {
+                        path: done,
+                        before: None,
+                        after: Some("- [x] T03 done\n".to_owned()),
+                    },
+                ],
+            })
+        };
+    let (said, code) =
+        super::super::fixed((&common, &dir), "u", "lane-125", "fff999", &check, &file).unwrap();
+    assert_eq!(code, 1, "{said}");
+    let ok = said.contains("  carried: f2 NOT filed (task-add: refused");
+    assert!(ok, "{said}");
+    let ok = said.contains("  committed alone on the tree's HEAD as ");
+    assert!(ok, "{said}");
+    assert_eq!(
+        git(&dir, &["show", "HEAD:specs/461-x/tasks.md"]),
+        TASKS.trim_end()
+    );
+    assert_eq!(
+        git(&dir, &["show", "HEAD:specs/461-x/tasks-done.md"]),
+        "- [x] T03 done"
+    );
+    assert_eq!(git(&dir, &["status", "--porcelain", "--", "specs"]), "");
+    let subject = git(&dir, &["log", "-1", "--format=%s"]);
+    let ok = subject
+        .ends_with("filed as none, a refused filing's archive moves alone (484 T64) (468 T117)");
+    assert!(ok, "{subject}");
+}
+
+/// 484 T64 (f418): a `task-add` reply naming no id is a refusal, its words and what its archive step moved kept for the commit.
+#[test]
+fn a_reply_naming_no_id_is_a_refusal_keeping_its_archive_moves() {
+    let refused = l7r_gate_core::Reply {
+        stdout: String::new(),
+        stderr: "task-add: refused, nothing written\n".to_owned(),
+        code: 2,
+    };
+    let moved = vec![Moved {
+        path: std::path::PathBuf::from("tasks-done.md"),
+        before: None,
+        after: Some("- [x] T3 done\n".to_owned()),
+    }];
+    let wrote = Wrote {
+        inserted: Vec::new(),
+        moved: moved.clone(),
+    };
+    let why = super::super::filing_of(&refused, wrote).unwrap_err();
+    assert_eq!(why.why, "task-add: refused, nothing written");
+    assert_eq!(why.moved, moved);
 }

@@ -454,7 +454,7 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     let file = |_: &Path, f: &str, t: &str| {
         asked.borrow_mut().push((f.to_owned(), t.to_owned()));
         if t.contains("refused") {
-            Err("task-add: refused".to_owned())
+            Err(crate::review::Refused::from("task-add: refused"))
         } else {
             Ok(crate::review::Filed::bare("T9"))
         }
@@ -602,7 +602,9 @@ fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_rep
     );
     assert_eq!(super::filed_id("task-add: refused\n"), None);
     let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-file");
-    let why = super::file_task(dir.path(), "9999", "a title").unwrap_err();
+    let why = super::file_task(dir.path(), "9999", "a title")
+        .unwrap_err()
+        .why;
     assert!(why.contains("task-add: "), "{why}");
     // a reply naming its id is a filing, with the text it wrote (lane-283's r342: that arm reached by no test)
     let said = l7r_gate_core::Reply {
@@ -970,7 +972,7 @@ fn a_fold_the_log_cannot_take_is_said() {
     let file = |_: &Path, _: &str, _: &str| {
         std::fs::remove_file(&log).unwrap();
         std::fs::create_dir(&log).unwrap();
-        Err("refused".to_owned())
+        Err(crate::review::Refused::from("refused"))
     };
     let check = common.join("c1");
     std::fs::write(
