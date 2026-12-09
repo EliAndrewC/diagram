@@ -38,17 +38,67 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T282": {
+   "section_sha256": "190b9d42c65611e57d7787a043ca83fbfffe71ebdbfc7d1c3686a246e4c3efb5",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T282-unit",
+     "summary": "Where an attempt's output holds 'GATE FAILED: preflight', each 'md-size: <file> is <N> bytes' line is one unit '<file> md-size' (Kind::MdSize), its path read from the tree's root.",
+     "class": "within",
+     "why": "The ruling's tooling_fix verbatim: read make done's preflight refusal - its 'GATE FAILED: preflight' and each 'md-size: <file> is N bytes' line - as a unit '<file> md-size'."
+    },
+    {
+     "id": "T282-row",
+     "summary": "The unit is read as a first-pass row whose text is the md-size line whole; a change whose delta holds the file is routed Named with that line.",
+     "class": "within",
+     "why": "tooling_fix: 'A change whose delta holds the file is named' and the stop carries 'the true md-size row'; the line whole is that row."
+    },
+    {
+     "id": "T282-unnamed",
+     "summary": "A file no change holds is Unnamed and goes to unowned::read (a snapshot batch ends naming the file and its owner, otherwise the runner stops) - never halved.",
+     "class": "within",
+     "why": "tooling_fix: 'a file no change holds stops the lane as a row naming no change' - the plan routes it exactly as a row naming no change is routed today, and the ruling's purpose (no halving of an unread preflight red into cuts that separate a fix from its change) is met on both branches: neither halves."
+    },
+    {
+     "id": "T282-scope-lines",
+     "summary": "md-size lines naming no size ('was moved from', 'line <n> is not a row') are no unit, and md-size lines with no preflight failure beside them are none.",
+     "class": "within",
+     "why": "The ruling names only the 'md-size: <file> is N bytes' form and only beside 'GATE FAILED: preflight'; the plan reads that literally rather than narrowing it."
+    },
+    {
+     "id": "T282-order",
+     "summary": "Independent of 477 T238 and the md-size splits; lands through the lane.",
+     "class": "within",
+     "why": "The ruling's what (4): brief the tooling fix with its test and do not wait for it to land before releasing, because it lands through the lane."
+    },
+    {
+     "id": "T282-tests",
+     "summary": "attribute/tests/md_size.rs, 3 tests on lane-370 attempt 2's md-size lines verbatim, red on the old code.",
+     "class": "within",
+     "why": "Enforcement of the ruling's own tooling fix ('with its test'); deleting the fix leaves nothing for the tests to check."
+    },
+    {
+     "id": "T282-left-shared-file",
+     "summary": "A file several changes of a batch hold routes every holding change (461 T109's several-changes routing); a better route for such a file is left to T284, landing before the feature's GM review.",
+     "class": "within",
+     "why": "Not a narrowing: the ruling says a change whose delta holds the file is named, and naming every holder is that sentence read literally, with no case of it carved out. Whether a shared file should instead go to its roll-over is a judgment past the ruling, filed as its own task in this feature rather than left unrecorded."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
-  "### T281 (make quick's md-size step red on every lane batch: ask:lane-370-stuck-on-rows-naming-no-change)": {
-   "sha256": "384c70e76dba8ac9e253365a69685bead1aa75e85a3ab2f2f8c7cb220002b53f",
+  "### T282 (the round arbiter's tooling fix of `ask:lane-370-stuck-on-rows-naming-no-change`, ruled process-fault 2026-12-09T18:33Z)": {
+   "sha256": "d8a336c13e3d765b9f65c79a7051036b90aa9573e717696ab8ad3ee479010bd3",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
-  "### T281 Approach (checklist part A)": {
-   "sha256": "488169d0ae47a12e7b8e0df71486088d7aaca16131b9094391e65d73b79f2b07",
+  "### T282 Approach (checklist part A)": {
+   "sha256": "868270a32a7ad3050ff15de561568058c2a39659c4b713ea1fd16f7d0d02e974",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -67,6 +117,18 @@
   },
   "## Task sections": {
    "sha256": "6f8f0f7fe686bc797e7e82936ec7504725c486c35071c805c9a213bb9dd4789f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T281 (make quick's md-size step red on every lane batch: ask:lane-370-stuck-on-rows-naming-no-change)": {
+   "sha256": "384c70e76dba8ac9e253365a69685bead1aa75e85a3ab2f2f8c7cb220002b53f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T281 Approach (checklist part A)": {
+   "sha256": "488169d0ae47a12e7b8e0df71486088d7aaca16131b9094391e65d73b79f2b07",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -151,6 +213,58 @@
      "summary": "The Task sections block holds only the generated plan-archive lines for sections moved to plan-done.md under feature 375 FR-044.",
      "class": "within",
      "why": "FR-044: the generated line and the removed sections owe no review. No open task's section is dropped by this block."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T282 (the round arbiter's tooling fix of `ask:lane-370-stuck-on-rows-naming-no-change`, ruled process-fault 2026-12-09T18:33Z)",
+    "### T282 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T282-unit",
+     "summary": "Where an attempt's output holds 'GATE FAILED: preflight', each 'md-size: <file> is <N> bytes' line is one unit '<file> md-size' (Kind::MdSize), its path read from the tree's root.",
+     "class": "within",
+     "why": "The ruling's tooling_fix verbatim: read make done's preflight refusal - its 'GATE FAILED: preflight' and each 'md-size: <file> is N bytes' line - as a unit '<file> md-size'."
+    },
+    {
+     "id": "T282-row",
+     "summary": "The unit is read as a first-pass row whose text is the md-size line whole; a change whose delta holds the file is routed Named with that line.",
+     "class": "within",
+     "why": "tooling_fix: 'A change whose delta holds the file is named' and the stop carries 'the true md-size row'; the line whole is that row."
+    },
+    {
+     "id": "T282-unnamed",
+     "summary": "A file no change holds is Unnamed and goes to unowned::read (a snapshot batch ends naming the file and its owner, otherwise the runner stops) - never halved.",
+     "class": "within",
+     "why": "tooling_fix: 'a file no change holds stops the lane as a row naming no change' - the plan routes it exactly as a row naming no change is routed today, and the ruling's purpose (no halving of an unread preflight red into cuts that separate a fix from its change) is met on both branches: neither halves."
+    },
+    {
+     "id": "T282-scope-lines",
+     "summary": "md-size lines naming no size ('was moved from', 'line <n> is not a row') are no unit, and md-size lines with no preflight failure beside them are none.",
+     "class": "within",
+     "why": "The ruling names only the 'md-size: <file> is N bytes' form and only beside 'GATE FAILED: preflight'; the plan reads that literally rather than narrowing it."
+    },
+    {
+     "id": "T282-order",
+     "summary": "Independent of 477 T238 and the md-size splits; lands through the lane.",
+     "class": "within",
+     "why": "The ruling's what (4): brief the tooling fix with its test and do not wait for it to land before releasing, because it lands through the lane."
+    },
+    {
+     "id": "T282-tests",
+     "summary": "attribute/tests/md_size.rs, 3 tests on lane-370 attempt 2's md-size lines verbatim, red on the old code.",
+     "class": "within",
+     "why": "Enforcement of the ruling's own tooling fix ('with its test'); deleting the fix leaves nothing for the tests to check."
+    },
+    {
+     "id": "T282-left-shared-file",
+     "summary": "A file several changes of a batch hold routes every holding change (461 T109's several-changes routing); a better route for such a file is left to T284, landing before the feature's GM review.",
+     "class": "within",
+     "why": "Not a narrowing: the ruling says a change whose delta holds the file is named, and naming every holder is that sentence read literally, with no case of it carved out. Whether a shared file should instead go to its roll-over is a judgment past the ruling, filed as its own task in this feature rather than left unrecorded."
     }
    ]
   }

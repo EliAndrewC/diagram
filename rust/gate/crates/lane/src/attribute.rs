@@ -48,7 +48,15 @@
 //!   unit a stale area its `gate-stamp` lines name two spaces in, `land-stamp <area>: <why>` (`land-stamp` and the line itself where
 //!   none is read): THE LANE'S OWN RED, naming no change - the runner stops with the batch open (468 T218: lane-216 attempt 1 read
 //!   no unit, was halved and ejected 068f7e80e9 as r259 under `red in  on 468 T210`, the stamp unwritten by the lane's own
-//!   hooks-test, which kept 35 suites across fix-up 5871c8ef87; `l7r-lane/attempts/lane-216-1.log`, 2026-12-05).
+//!   hooks-test, which kept 35 suites across fix-up 5871c8ef87; `l7r-lane/attempts/lane-216-1.log`, 2026-12-05);
+//! - a markdown file past its size bar, named by `make done`'s preflight refusal ([`PREFLIGHT`]) in its `md-size: <file> is <N>
+//!   bytes` lines ([`MD_SIZE`]), one unit a file, `<file> md-size`, READ AS A FIRST-PASS ROW (its text the line whole): a change
+//!   whose delta holds the file is named and routed the line, a file no change holds is a row naming no change, which stops the
+//!   batch (468 T282, the round arbiter's tooling fix of `ask:lane-370-stuck-on-rows-naming-no-change`: lane-370 attempt 2's five
+//!   md-size lines were journaled `red:[]`, so the runner halved the 30 changes and attempt 3 ran a 4-change cut on a staging commit
+//!   that predated 477 T285 and 477's plan review, and stopped on rows later changes of the batch already answered,
+//!   `l7r-lane/attempts/lane-370-{2,3}.log`, 2026-12-09). Its other lines (`was moved from`, `is not a row`) name no size and are
+//!   no unit; the lines with no preflight failure beside them are none either.
 //!
 //! WHICH CHANGE A UNIT NAMES (D6 step 2): a crate's (each crate's of a several-crate unit) every change whose delta has a path under its directory (`dir/`, the slash kept,
 //! so `rust/gate` is no prefix of `rust/gate2`; a crate's dependents are NOT counted - a change to `core` that reddens `lane`'s tests is
@@ -130,6 +138,12 @@ pub const STAMP: &str =
 const STAMP_LINE: &str = "gate-stamp:";
 /// A stamp refusal's unit opens with this, its stale area's line after it.
 pub const STAMP_UNIT: &str = "land-stamp";
+/// `make done`'s line for a preflight red (the Makefile's `done` recipe: `make quick` failed, nothing expensive run), and the
+/// md-size check's line for a file past its bar (`checks`' `md_size.rs`), `md-size: <file> is <N> bytes, ...` (468 T282).
+pub const PREFLIGHT: &str = "GATE FAILED: preflight";
+pub const MD_SIZE: &str = "md-size: ";
+/// An md-size unit's step, after its file.
+const MD_SIZE_STEP: &str = "md-size";
 /// A several-crate unit names this many of its crates and counts the rest, so the owed line stays one line (GUESS knob, a reading aid).
 const NAMED: usize = 3;
 
@@ -142,10 +156,10 @@ pub struct Red {
 }
 
 impl Red {
-    /// Whether this is a first-pass row (the `first-pass` unit).
+    /// Whether this is a first-pass row (the `first-pass` unit), or a preflight md-size red read as one (468 T282).
     #[must_use]
     pub fn is_row(&self) -> bool {
-        matches!(self.kind, Kind::Row(_))
+        matches!(self.kind, Kind::Row(_) | Kind::MdSize { .. })
     }
 
     /// Whether this is a crate's red Phase line of `step` (464 T150: the correctness tier drops its `lint` lines, whose check it
@@ -196,11 +210,11 @@ impl Red {
     }
 
     /// A first-pass row's whole text (the unit cuts it to [`ROW_CUT`] characters); none for any other unit (462 T627: the fix-up's
-    /// brief carries a refusal whole).
+    /// brief carries a refusal whole); an md-size red's, its line (468 T282).
     #[must_use]
     pub fn row_text(&self) -> Option<&str> {
         match &self.kind {
-            Kind::Row(text) => Some(text),
+            Kind::Row(text) | Kind::MdSize { line: text, .. } => Some(text),
             _ => None,
         }
     }
@@ -218,7 +232,8 @@ impl Red {
     /// change of the batch holds that file too.
     #[must_use]
     pub fn row_naming(&self, change: &Change) -> bool {
-        matches!(&self.kind, Kind::Row(text) if !text.starts_with(HOLD))
+        (matches!(&self.kind, Kind::Row(text) if !text.starts_with(HOLD))
+            || matches!(self.kind, Kind::MdSize { .. }))
             && touches(self, change, std::slice::from_ref(change))
     }
 }
@@ -250,6 +265,8 @@ enum Kind {
     Row(String),
     /// A stale area of the green-gate stamp `make land` re-checked after green gates (468 T218): no change's.
     Stamp,
+    /// A file past its md-size bar in a preflight red, from the tree's root, and its md-size line whole (468 T282): read as a row.
+    MdSize { file: String, line: String },
 }
 
 /// A change as attribution reads it: the paths its delta touches and its tasks, each as the landing's `T=` named it - `T12`, or
@@ -420,7 +437,34 @@ pub fn reds(events: &[Value], span: (&str, &str), tree: &Path, output: &str) -> 
         add(row(done));
     }
     stamp_units(&text, &mut add);
+    md_size_units(&text, &roots, &mut add);
     out
+}
+
+/// A preflight red's md-size lines (468 T282, [`PREFLIGHT`], [`MD_SIZE`]): a unit each file whose line names its size.
+fn md_size_units(text: &str, roots: &[std::path::PathBuf], add: &mut impl FnMut(Red)) {
+    if !text.contains(PREFLIGHT) {
+        return;
+    }
+    for line in text.lines().map(str::trim) {
+        let Some((path, size)) = line
+            .strip_prefix(MD_SIZE)
+            .and_then(|rest| rest.split_once(" is "))
+        else {
+            continue;
+        };
+        if !size.starts_with(|c: char| c.is_ascii_digit()) {
+            continue;
+        }
+        let file = under(path, roots);
+        add(Red {
+            unit: format!("{file} {MD_SIZE_STEP}"),
+            kind: Kind::MdSize {
+                file,
+                line: line.to_owned(),
+            },
+        });
+    }
 }
 
 /// The green-gate stamp's refusal after green gates (468 T218, [`STAMP`]): a unit each stale area its `gate-stamp` lines name, the
@@ -563,9 +607,10 @@ fn touches(red: &Red, change: &Change, batch: &[Change]) -> bool {
             let dir = format!("{d}/");
             change.files.iter().any(|f| f.starts_with(&dir))
         }),
-        Kind::File(file) | Kind::Test(file) | Kind::Named { file, .. } => {
-            change.files.iter().any(|f| f == file)
-        }
+        Kind::File(file)
+        | Kind::Test(file)
+        | Kind::Named { file, .. }
+        | Kind::MdSize { file, .. } => change.files.iter().any(|f| f == file),
         Kind::Suite(guard) | Kind::Message { guard, .. } => {
             let stem = guard.strip_suffix(".sh").unwrap_or(guard);
             let test = format!("tests/hooks/test-{stem}.");
@@ -796,7 +841,7 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
     let rows: Vec<(&Red, &String)> = reds
         .iter()
         .filter_map(|r| match &r.kind {
-            Kind::Row(text) => Some((r, text)),
+            Kind::Row(text) | Kind::MdSize { line: text, .. } => Some((r, text)),
             _ => None,
         })
         .collect();
