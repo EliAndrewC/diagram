@@ -321,3 +321,81 @@ fn an_answer_said_outside_run_is_kept_only_under_a_suite_s_corpus() {
         )
     );
 }
+
+fn slow(_: &Event, _: &Session) -> Vec<Answer> {
+    std::thread::sleep(std::time::Duration::from_millis(30));
+    Vec::new()
+}
+
+fn stop_guard(name: &'static str, decide: fn(&Event, &Session) -> Vec<Answer>) -> Guard {
+    Guard {
+        name,
+        events: &["Stop", "SubagentStop"],
+        matcher: "*",
+        decide,
+    }
+}
+
+/// RED FIRST (477 T258): each guard that decides a Stop leaves a timing row - when, the event, the guard, its seconds, the session
+/// and its directory - so a guard grown slow (T249's pool-idle-hooks, 22-60 s against 1.2 s for the other six) shows without a hand
+/// measurement; no other event and no suite's run (a message corpus named) leaves one.
+#[test]
+fn each_guard_of_a_stop_leaves_a_timing_row() {
+    let d = crate::tempdir::TempDir::new("protocol-timing");
+    crate::env::set("GUARD_LOG_DIR", d.path().as_os_str());
+    let rows = || {
+        std::fs::read_to_string(d.join("stop-timing.tsv"))
+            .unwrap_or_default()
+            .lines()
+            .map(|l| l.split('\t').map(str::to_owned).collect::<Vec<_>>())
+            .collect::<Vec<_>>()
+    };
+    run(
+        &mut bash("ls"),
+        &[guard(allow), stop_guard("slow-hooks", slow)],
+    );
+    assert!(rows().is_empty());
+    let mut stop = Event {
+        name: "Stop".to_owned(),
+        input: json!({"session_id": "s-1", "cwd": "/t"}),
+    };
+    let pre = Guard {
+        name: "pre-hooks",
+        events: &["PreToolUse"],
+        matcher: "*",
+        decide: allow,
+    };
+    run(
+        &mut stop,
+        &[
+            stop_guard("slow-hooks", slow),
+            pre,
+            stop_guard("held-hooks", hold),
+        ],
+    );
+    let got = rows();
+    assert_eq!(got.len(), 2);
+    let named: Vec<_> = got
+        .iter()
+        .map(|r| (r[1].as_str(), r[2].as_str(), r[4].as_str(), r[5].as_str()))
+        .collect();
+    assert_eq!(
+        named,
+        [
+            ("Stop", "slow-hooks", "s-1", "/t"),
+            ("Stop", "held-hooks", "s-1", "/t")
+        ]
+    );
+    assert!(got[0][0].ends_with('Z') && got[0][0].len() == 20);
+    assert!(got[0][3].parse::<f64>().unwrap() >= 0.03);
+    assert!(got[1][3].parse::<f64>().unwrap() < 0.03);
+    // a subagent's Stop is timed as well; a suite's run is not
+    stop.name = "SubagentStop".to_owned();
+    run(&mut stop, &[stop_guard("held-hooks", hold)]);
+    assert_eq!(rows()[2][1], "SubagentStop");
+    crate::env::set("L7R_MESSAGE_CORPUS", d.join("corpus").as_os_str());
+    run(&mut stop, &[stop_guard("held-hooks", hold)]);
+    crate::env::unset("L7R_MESSAGE_CORPUS");
+    crate::env::unset("GUARD_LOG_DIR");
+    assert_eq!(rows().len(), 3);
+}

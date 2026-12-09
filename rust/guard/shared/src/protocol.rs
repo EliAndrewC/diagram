@@ -82,8 +82,15 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
     // the session's facts, read once for every guard (D6)
     let session = Session::from_input(&event.input);
     let corpus = crate::env::opt("L7R_MESSAGE_CORPUS");
+    // GUARD_EDIT_OK: 477 T258 - a new operation: each Stop guard's seconds kept as a row, no decision changed
+    let timed = timing::timed(&event.name);
+    let mut timings = Vec::new();
     for guard in takers {
+        let began = std::time::Instant::now();
         let answers = (guard.decide)(event, &session);
+        if timed {
+            timings.push((guard.name, began.elapsed().as_secs_f64()));
+        }
         for answer in answers {
             if let Some(dir) = corpus.as_deref() {
                 keep(Path::new(dir), guard.name, &event.name, &answer);
@@ -100,6 +107,7 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
             }
         }
     }
+    timing::record(&event.name, &session, &timings); // GUARD_EDIT_OK: 477 T258 - the Stop guards' rows written, no decision changed
     if !refusals.is_empty() {
         return Reply {
             stdout: String::new(),
@@ -196,6 +204,8 @@ pub fn keep_said(guard: &str, event: &str, answer: &Answer) {
         keep(Path::new(&dir), guard, event, answer);
     }
 }
+
+pub mod timing; // GUARD_EDIT_OK: 477 T258 - each Stop guard's seconds (a new operation)
 
 #[cfg(test)]
 mod tests;
