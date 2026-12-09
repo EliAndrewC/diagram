@@ -22,7 +22,8 @@ covers: ONE_RUN_S
 ---
 
 451 T316 (`rust/gate/crates/rustc/src/rustc/prewarm.rs`, started by `rust/gate/crates/task/src/builder_tree.rs`; the spare
-look in `rust/gate/crates/rustc/src/rustc/slot.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a pool tree pre-warmed at its handout (451 T316)". A warm handout (`make builder-tree`) starts, detached, `l7r-gate rust prewarm --since <the commit
+look in `rust/gate/crates/rustc/src/rustc/slot.rs`). The GM, 2026-11-26: "would it make sense to begin compiling immediately
+within a work tree builder?" A warm handout (`make builder-tree`) starts, detached, `l7r-gate rust prewarm --since <the commit
 of the tree's last handout>`: one `cargo test --no-run` for each crate whose build reads a file the commits since changed, a crate
 before the crates that build on it, with the words and environment of a real run's first step, so that run finds the build fresh.
 

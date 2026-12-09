@@ -13,7 +13,8 @@ cadence-days: 30
 covers: rule of scripts/container/builder-brief.md: the block's Blocks: line names the task the builder's time blocks
 ---
 
-Decided by the GM, 2026-11-25, recorded in full in `docs/process/process-decisions.md` ("What counts as blocking time"), `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the task time breakdown (451 T243)". Blocking is a dependency: the data
+Decided by the GM, 2026-11-25, recorded in full in `docs/process/process-decisions.md` ("What counts as blocking time"): "a minute should
+count as blocking. When something else is waiting on it to be done before it can be started". Blocking is a dependency: the data
 carries a `Blocks: <feature> T<n>` or `Blocks: none` line in a dispatch and an `L7R_BLOCKS` variable on a make run, and stated
 defaults decide where none is given (a builder's foreground command blocks its task; a background run only from when its task waits
 on it; a page session or research pass blocks nothing unless its brief names a task).

@@ -29,7 +29,8 @@ Python calls and seconds are recorded beside them, and neither is the budget.
   reaches), never at the densest cell or the last candidate, and never a product of maxima. Slack (at most 2) covers what
   varies around that mean. A cost per thing placed above the reference's 4,000 needs a reason the contract states, never one that describes the
   algorithm chosen (S11). WHY (the GM 2026-10-28,
-  on a target of 15.3M at 40 households, above what the roll counts today, `specs/444-work-budget-program/request.md`, "The GM on the step-3 target, 2026-10-28 (amendment 2, FR-014)"; ask:444-budget-standard): every factor taken at its worst at once
+  on a target of 15.3M at 40 households, above what the roll counts today: "I thought the idea was to REDUCE the number of
+  operations. Why would we be targeting something HIGHER?"; ask:444-budget-standard): every factor taken at its worst at once
   compounds, and a budget the stage already meets is no target.
 - **S9 Touch only what can win.** A stage that picks one thing, or a few, from a set - the busiest seat, the nearest site, the
   best-scored candidate - does work in proportion to the candidates that could win, not to the set they are drawn from: a bound
@@ -37,7 +38,8 @@ Python calls and seconds are recorded beside them, and neither is the budget.
   stops when the best exact score found beats the next cell's bound (branch and bound: exact, not a heuristic). A row that
   scores, sorts or paints every member of a set that grows with the map names why no bound prunes it, in the derivation's
   `- pruning:` line. Work only a knob's branch needs (an `entrance` board's ways out) is charged at that branch's share, never on
-  every roll. WHY (the GM 2026-10-29, on the notice board, `specs/444-work-budget-program/request.md`, "The GM on the budgets' source, 2026-10-29 (amendment 3, FR-015 and FR-016)"): its derivation scored every verge seat on every way and sorted them all to test about 1.3 seats - 97%
+  every roll. WHY (the GM 2026-10-29, on the notice board: "Why do we think it should take 8,730-11,277 operations to place a
+  single notice board?!"): its derivation scored every verge seat on every way and sorted them all to test about 1.3 seats - 97%
   of its count was the search for the winner - and four rounds passed it, because the cheaper-algorithm question asked for data
   structures, never whether the set needed visiting, and a reason that the stage is one thing satisfied the reference's screen.
 
@@ -53,7 +55,10 @@ Python calls and seconds are recorded beside them, and neither is the budget.
   accepted count on a raised budget - without the GM's words. Apart from the twice-the-budget count and growth, a LOOSE or an OVER
   is given for a finding only where it would move the stage's total at 40 by more than half; a tighter bound worth less is a note
   under SOUND, WITHIN or LEEWAY, owing no round. Nothing here loosens S3 or S6. WHY (the GM
-  2026-11-03, feature 444 amendment 7), `specs/444-work-budget-program/request.md`, "2026-11-03, amendment 7 - leeway on a budget, and raising one for work it missed"
+  2026-11-03, feature 444 amendment 7): "if we discover that there are things that we didn't take into account, then it makes
+  sense to raise the operations budget rather than to fight ... I would frankly be okay with things that are 50% higher or even
+  twice as high ... I don't want to just completely relax the performance requirements, because if we end up with some kind of
+  n squared algorithm, then even in Rust that will become a problem."
 
 - **S11 Reasonable, judged from first principles.** Before reading the derivation's count, the judge writes its own estimate
   of what the stage should cost at 40 households: what the contract makes the stage write (its things and their parts), and
@@ -65,7 +70,8 @@ Python calls and seconds are recorded beside them, and neither is the budget.
   once over the map that scales with its area or its cells (a raster painted, labeled or flooded over the whole window) is
   held as S9 holds a set: it is LOOSE unless the derivation shows why the work cannot be done only around the things that need
   it, or answered from an index instead. WHY (the GM 2026-11-07, on the homesteads' re-derived 1,477,085 at 40 households,
-  judged SOUND, about 36,900 a household and 64% of it three map-wide rasters, `specs/444-work-budget-program/request.md`, "2026-11-07, amendment 9 - the SOUND check judges whether a budget is reasonable"; and "our 'is it sound' check also needs to be fixed if it is not judging 'is this
+  judged SOUND, about 36,900 a household and 64% of it three map-wide rasters: "I question whether fewer than 100 homesteads
+  require 1.5 MILLION operations"; and "our 'is it sound' check also needs to be fixed if it is not judging 'is this
   reasonable'. The whole point of this process is to make things reasonable!"): the four questions judged each factor against
   the algorithm the derivation chose, so a costly algorithm, its every factor derived, passed; S8's "named reason" for a cost
   above 4,000 a thing was met by describing that algorithm.

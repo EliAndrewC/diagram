@@ -16,7 +16,9 @@ covers: TIMEOUT_MS
 covers: OWN_WITHIN
 ---
 
-461 T230 (the GM 2026-11-30, `specs/461-landing-lane/request.md`, "The GM, 2026-11-29 (evening): the builder count is found by measurement, raised until a limit shows"; and on host-diag, "yeah you can use that if it makes more sense"). Each sample now holds `host` (the
+461 T230 (the GM 2026-11-30: "do we have monitoring in place to be aware when other Claude Code sessions are busy on the box
+doing things which contend for resources ... Is that something that you're able to see or observe even indirectly from within
+your container?"; and on host-diag, "yeah you can use that if it makes more sense"). Each sample now holds `host` (the
 `/proc/pressure` files, every container's) and `own` (the cgroup's pressure files) as `[avg10, avg60, avg300]`, and `others`:
 each other libpod scope's memory, io full and cpu some averages, CPU microseconds and the cores used since the last sample, and
 bytes read and written - or `others_unknown` with why (no client, a failed or empty call, a call past `TIMEOUT_MS` with its process

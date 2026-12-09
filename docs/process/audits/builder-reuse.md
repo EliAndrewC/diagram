@@ -16,7 +16,9 @@ covers: BUILDER_REUSE
 covers: rule of scripts/container/builder-brief.md: a builder ends at its report and is not kept for follow-up, the knob builder-reuse the one exception
 ---
 
-The ruling behind it, the GM's words (`specs/461-landing-lane/request.md`, 2026-11-28, late evening), `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (late evening): the task review leaves the builder too - batched at the develop-to-main tier; the normal process, not a third route".
+The ruling behind it, the GM's words (`specs/461-landing-lane/request.md`, 2026-11-28, late evening): "the fact that warm builders
+can make use of cached context maybe does imply that it would be better to use them sometimes, but again, that's the kind of
+thing that a process reviewer should be able to affect with a tunable knob and review".
 
 The value moves only by its record (`make tiers SET=builder-reuse=<fresh|warm> REASON="<why>"`), which writes a knob line on the
 lane's log; each brief's line of the pool's log carries the value it was briefed under, so a window holding both is split task by

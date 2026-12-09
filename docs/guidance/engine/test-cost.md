@@ -8,7 +8,9 @@ live costs are `make audit` and `scripts/measure/gatecost.py <target>`, never a 
 
 ## Reading a timing on this box
 
-**The cores are not the same speed** (measured 2026-08-31). The GM ruled out the obvious answer first, `docs/gm-rulings.md`, "The cores are not the same speed (2026-08-31)". Right - the GIL is not involved.
+**The cores are not the same speed** (measured 2026-08-31). The GM ruled out the obvious answer first: *"I thought
+that our parallelization was actually letting us use different CPUs ... xdist dispatches to workers, which are
+actually different processes so that the global interpreter lock isn't an issue."* Right - the GIL is not involved.
 The host (an Intel Core Ultra 7 155H, 22 logical CPUs) has P-cores (cpu0-11), E-cores (cpu12-19) and LP-E cores
 (cpu20-21), and the same roll pinned with `taskset` took 15.7 s on a P-core and 32.1 s on an LP-E core - more than
 the clock ratio, so IPC differs too. A batch's wall time is set by its SLOWEST worker. So:
@@ -55,23 +57,28 @@ before bisecting seeds for a slow run, ask `make durations` - it names the slow 
 
 ## The gate rolls only what 100% coverage strictly needs
 
-The doctrine (feature 216, constitution VI; GM, `specs/216-the-floor-as-doctrine/request.md`, "Feature 216 - the GM's request, verbatim (2026-09-08)"): a test that rolls more belongs in the tier above the gate (`tests/soak/`, `make soak`), which no
+The doctrine (feature 216, constitution VI; GM: *"Not only should we do that here, we should always do that for the
+make done tests"*): a test that rolls more belongs in the tier above the gate (`tests/soak/`, `make soak`), which no
 ordinary run collects. Since features 216-219 the gate rolls no map of its own: its coverage is the shipped
 generators (rolled cold when their key moved, served warm with their coverage replayed) and unit tests.
 
 **The count is a gate, not a memory, because it drifted.** A week after a packing pass measured a floor of 8-9 rolls,
-a census found 37 (feature 213). The GM, `specs/213-one-roll-per-hamlet-per-gate/request.md`, "The GM's request, verbatim". So
+a census found 37 (feature 213). The GM: *"we definitely had this solved at one point, and then the problem just came
+back on its own. So that is usually a sign that something about our testing procedures is bad."* So
 `tests/rolls.py` (deleted with the Python hamlet engine, feature 444 T39) is the roster - one row per spec with what it uniquely carries - and the gate's
 census at `driver.roll_scope`, judged by `ci/rollverdict.py`, fails a second roll of a spec, an unrostered roll, a
 stale row, or a rostered roll that reaches no line of its own. `make roll-audit` answers, per roll, the engine lines
 nothing else reaches.
 
 **A roll that exists for what a TEST does, rather than for lines nothing else reaches, is a roll to question**
-(feature 214; GM, `specs/214-pack-the-roster/request.md`, "Feature 214 - the GM's request, verbatim (2026-09-08)"). The assertions almost always fit on a roll already made.
+(feature 214; GM: *"is it ACTUALLY the case ... and not just some assertions we could add onto the existing tests
+where that same hamlet was already rolled elsewhere?!"*). The assertions almost always fit on a roll already made.
 
 ### Asking whether two rolls can be one
 
-The GM's question is not subsumption (is X's coverage inside the union of the others) but PACKING, `docs/gm-rulings.md`, "Asking whether two test hamlets can be one". Subsumption cannot see a merge, because two hamlets can each carry unique lines and still be
+The GM's question is not subsumption (is X's coverage inside the union of the others) but PACKING: *"do there exist
+two or more hamlets ... which could be combined into a single hamlet while exercising all of the branches that all
+of the tests need."* Subsumption cannot see a merge, because two hamlets can each carry unique lines and still be
 mergeable. The method:
 
 - **Record what each roll's tests REQUIRE**, not what its spec happens to set, split in two: DECLARED knobs

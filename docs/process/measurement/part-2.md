@@ -10,7 +10,9 @@ Nothing is remembered; four sources are written as the work happens, and every r
 hook event (`PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `SubagentStart`, `SubagentStop`, `UserPromptSubmit`, `Stop`; `ev`
 is the payload's own event name) to
 `<git common dir>/l7r-events/<feature dir>.jsonl` (`_unassigned.jsonl` with no feature). It never refuses and never prints: a hook on
-every tool call must not be able to stop one. The GM's reason for it (2026-10-10, quoted in that module), `specs/375-enforced-wave-process/request.md`, "Feature 375 - the GM's request". A line's fields, where they apply:
+every tool call must not be able to stop one. The GM's reason for it (2026-10-10, quoted in that module): *"maybe the actual solution
+here is that we have hooks built into our tooling which will save off timestamps that allow us to mechanically and trivially calculate
+these numbers"*. A line's fields, where they apply:
 
 | field | holds |
 |---|---|

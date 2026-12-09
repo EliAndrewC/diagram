@@ -27,8 +27,10 @@ Answer each in writing in the task's plan section. One line each is enough where
    `UNRESEARCHED` and a `CONVENTION` value is **O** - a goal, free to move when it makes placement easier or the map read
    better - and so is a number no claim states. `make tunables UNDER=<the files the task touches>` lists the first three,
    `make tunables INLINE=1 UNDER=...` the last; read them before tuning anything to meet one (feature 417 T28; the GM,
-   2026-10-25, `specs/417-all-seeds-pass/request.md`, "Feature 417 - the GM's request, verbatim (2026-10-24)"). For a **G**, quote the words and ask how hard they are: a preference ("all else being equal, try
-   this first") is a tie-break, not a limit (audit #10, `specs/318-grow-outward-no-restart/request.md`, "Amendment 2 (GM, 2026-10-03, verbatim)").
+   2026-10-25: *"avoid falling into the trap where we set a number arbitrarily and then end up going through enormous
+   iterations and difficulty to try to make that number work"*). For a **G**, quote the words and ask how hard they are: a preference ("all else being equal, try
+   this first") is a tie-break, not a limit (audit #10: *"My 'ruling' on preferring to stay close was not a hard
+   requirement"*).
 4. **What each R or G rule describes, and whether it holds here.** Research usually describes the typical case. Does the
    rule still describe the world in the situation the task meets - an obstruction, a slope, a map edge, a crowded site?
    (*Lanes meet at broad angles where nothing is in the way; a rock in the way makes a sharp meeting natural.*)
@@ -65,7 +67,7 @@ Answer each in writing in the task's plan section. One line each is enough where
    behavior is fine, is fixed by restating the claim, and a found-and-left item is filed only with its visible effect or the
    finding it breaks. Asked where written: a section that writes a `12.` line answers it, and one written before this item was
    added passes without it (the gate reads the marker; feature 449 T196). (*T188-T194 fixed a chain of sub-pixel "defects" in code that no reader of the map would see*; the GM,
-   2026-11-19, `specs/449-rust-codebase/request.md`, "2026-11-19, the tolerance rule, and not fixing what is not wrong".)
+   2026-11-19: *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*.)
 
 ## B. When the work resists
 

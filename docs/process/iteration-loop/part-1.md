@@ -122,7 +122,8 @@ tagging pass was SCRIPTED from the tier names each test's body mentions, written
 ordinary decorators so it is reviewable and correctable by hand; hamlet and village share the
 homestead engine, so a test naming either stays in.
 
-**Built the same day, off the shelf (T28):** the GM's long-run idea - detecting from what code changed which tests to run, automatically (`docs/gm-rulings.md`, "Built the same day, off the shelf (T28) (2026-08-26)") - is `pytest-testmon`, adopted in `make quick`
+**Built the same day, off the shelf (T28):** the GM's long-run idea - *"based on what code changed,
+we would be able to detect ... in an automated way"* - is `pytest-testmon`, adopted in `make quick`
 on 2026-08-26 with `--testmon-forceselect` (plain `--testmon` stops selecting whenever `-m` is used).
 It records, per test, the code the test executed, and selects only tests whose executed code
 changed. Measured: nothing changed -> "no tests ran" in 3.3 s; a one-line engine edit -> 10 tests in
@@ -135,7 +136,8 @@ different question (relevance to the map on the sheet) and compose with it.
 
 ## The "collection" floor is not collection (measured 2026-08-26, after the GM asked for a quick-tests folder)
 
-The GM, `docs/gm-rulings.md`, "The quick tests in their own folder (2026-08-26)". Measured
+The GM: *"could we not move the quick tests into their own folder, and then the pytest command
+which invokes the quick tests searches only that folder? ... save us, like, five seconds."* Measured
 with a per-file collect timer and a session profile - the earlier "5.4 s collection" figure was
 wrong about WHAT it was:
 

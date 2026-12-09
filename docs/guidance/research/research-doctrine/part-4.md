@@ -15,7 +15,9 @@ auto-loads when a session edits the record; the archive and the download list ar
   only when the record is silent or contradictory, and the ask says what was searched and found. A NEW rendering decision may
   instead be drawn as a best guess labeled `UNRESEARCHED` (not yet searched), with no search and no absence note, onto the
   backlog `make research-backlog` lists by stage, each port stage's end working the items it touched; a search still runs first
-  where other code builds on the decision or a guess is likely visibly wrong (the GM, 2026-11-25, feature 451 T236, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess"). While the research switch is `deferred` (feature 451 T244, `make switches`), no search runs unasked: every new
+  where other code builds on the decision or a guess is likely visibly wrong (the GM, 2026-11-25, feature 451 T236: *"have some
+  kind of research backlog. Where we make a best guess about what to render, and then note it as being something that is
+  unresearched"*). While the research switch is `deferred` (feature 451 T244, `make switches`), no search runs unasked: every new
   decision is drawn UNRESEARCHED, a port stage's end lists the items it touched (`make research-backlog STAGE=`) without
   searching them, and a search pass or page session runs only with `RESEARCH_OK="<reason>"`.
 - The search pass looks in the ARCHIVE before the web (feature 309): `make archive-inbox` first (the GM's downloads in
@@ -27,13 +29,16 @@ auto-loads when a session edits the record; the archive and the download list ar
   rolled from the map's seed, never a choice. A degree along a continuum is calibrated liberty; a
   choice between distinct forms is a knob.
 - **Room before packing** (GM 2026-10-12): when features will not fit, the FIRST route is more room - a larger homestead,
-  wider spacing - while the map stays within the research, never hours of packing (make the homesteads slightly bigger, as things were spread out in premodern times: `docs/gm-rulings.md`, "Room before packing (2026-10-12)"; that quote stood only here and in
+  wider spacing - while the map stays within the research, never hours of packing (*"the far easier thing is to make the
+  homesteads slightly bigger. Things were pretty spread out in premodern times!"*; that quote stands only here and in
   `.claude/agents/round-arbiter.md`, no request.md holds it; his recorded words for the rule are 2026-10-21's, in
   `specs/405-engine-findings-from-385/request.md`, Amendment 8: *"adding more space between farms is fine as long as it's in
   line with our research"*). A number set only to implement against
   (an UNRESEARCHED or convenience size, reach or band) is a knob to move, never a target to defend; the round arbiter asks this
   of every ruling. So is a `GUESS` (searched, the record silent) and a `CONVENTION`, and a number no claim states at all: `make
-  tunables` lists the first three, `make tunables INLINE=1` the last (feature 417 T28; the GM, 2026-10-25, `specs/417-all-seeds-pass/request.md`, "Feature 417 - the GM's request, verbatim (2026-10-24)"). A fixing pass that moves one
+  tunables` lists the first three, `make tunables INLINE=1` the last (feature 417 T28; the GM, 2026-10-25: *"we need to avoid
+  falling into the trap where we set a number arbitrarily and then end up going through enormous iterations and difficulty to
+  try to make that number work when the number is arbitrary and not an actual hard requirement"*). A fixing pass that moves one
   says so at the point of change.
 - A `research record` feature closes only with its findings checked against the code (feature 378, GM 2026-10-10): each
   question whose findings it changed is cited (its findings page, not only its drawing page) by a `Research:` claim of

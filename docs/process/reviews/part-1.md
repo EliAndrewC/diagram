@@ -4,8 +4,9 @@ Part 1 of [reviews.md](../reviews.md), which lists every part; split by its own 
 
 ## WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)
 
-A review check is owed only on the occasion its answer can change - never because an engine change moved a manifest. The GM, `specs/294-settlement-review-rethink/request.md`, "2026-10-01 - the scope, after the session's review of the process", and of the glyph
-review, as something run only when a new element is added to the map and not at other times (`specs/294-settlement-review-rethink/request.md`, "2026-10-01 - on the draft spec's open questions") - *"a
+A review check is owed only on the occasion its answer can change - never because an engine change moved a manifest. The GM:
+*"as the number of settlements that we have in our pool grows ... This will become quickly untenable"*, and of the glyph
+review, *"something that would be run only when a new element is added to the map and then not run it other times"* - *"a
 category of thing"*. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/reviews/owed.rs`, feature 449 T89) is the one answer, asked by `make verify`, the pair guard and `review-gate.sh`:
 
 | check | owed when | looks at |
@@ -18,7 +19,9 @@ category of thing"*. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/revi
 | `work-budget` | MODE BUDGET at a stage's first budget (`make budget-set` refuses without its SOUND); MODE AUDIT at a feature-444 phase's landing (its checklist's box 7) - feature 443 | the derivation, blind to today's code and counts; then the landed code against its counters (`make work-budget-bundle`, `docs/process/work-budget-rubric.md`) |
 | `size-audit` | a sized kind new to a sheet (detected); a new program (declared) | that kind's real size, then a band the registry holds |
 
-**A hand-drawn map awaiting conversion owes nothing.** The GM, 2026-10-01, `specs/294-settlement-review-rethink/request.md`, "The GM's ruling on the hand-drawn sheets (2026-10-01, asked through `escalation-check` under plan D8)". A Mode B map in
+**A hand-drawn map awaiting conversion owes nothing.** The GM, 2026-10-01: *"All hand-drawn maps should be excempted from
+settlement reviews because they will be converted to being scripted later. Hand-drawn diagrams of magistracies and country
+shrines and later things which will never be scripted (by design) should still get setlement review."* A Mode B map in
 `legacy-hand-authored-pool/` is skipped by every occasion (`Folder::exempt` in `rust/gate/crates/reviews/src/reviews/owed.rs`); a Mode A sheet keeps its review wherever it
 lives.
 
@@ -54,7 +57,8 @@ most two rounds per unit per feature (one review and one fix-verification; a thi
 the stop hook holds the turn while an owed unit has no dispatch, run or record. An engine change that moves things under rules
 already judged owes nothing and gets no report - the GM looks at the map.
 
-**A nitpick fixed on the sheet owes a round of its edit alone** (451 T199, the GM 2026-11-23, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-23, the convergence talk: cascades that change nothing, size trims, labels, oscillation"). A building-review verdict whose sheet hashes as reviewed and
+**A nitpick fixed on the sheet owes a round of its edit alone** (451 T199, the GM 2026-11-23: *"make only the smallest possible
+changes perhaps with some kind of adversarial subagent review process"*). A building-review verdict whose sheet hashes as reviewed and
 whose open findings are only nitpick, outside or confirmation STANDS: `make verify` names it answered. A sheet edit that fixed ONLY
 nitpicks moves the hash, so after `make verify` the builder runs `make review-fixed UNIT=<unit> FINDING="<ids>"`: refused if a named
 finding is not a nitpick or an error or questionable one is open (not left by `make review-accept`), it writes a change-scoped prompt
@@ -64,7 +68,9 @@ the named fixes or made anything wrong, and records `make review-verdict ... SCO
 not red) carries the verdict to the sheet as edited, for `make verify`, the checkpoint and the push's review gate alike
 (`reviews/prereq/scoped.rs`). Anything else owes the full round.
 
-**A glyph check runs on the feature's hour** (feature 375 amendment 9, the GM 2026-10-12, `specs/375-enforced-wave-process/request.md`, "Amendment 9 (2026-10-12, the same later session)"). Its units are found as above but are DUE only when an hour of the feature's time has passed
+**A glyph check runs on the feature's hour** (feature 375 amendment 9, the GM 2026-10-12: *"run periodically rather than every
+time a map changes ... every feature which takes longer than 1 hour to implement is 'due' to run it once after every hour and
+the address findings all at once"*). Its units are found as above but are DUE only when an hour of the feature's time has passed
 - from the feature's first event in its event log (`l7r-events/` under `/diagram/.git`, which every tree shares) or its most recent reopening, whichever is later (375 amendment 10: the
 GM did not want a reopened feature's first check due at once), and from each batch it opens - and then every owed glyph unit is due together and
 stays due until dispatched (one per agent; 4 or more go as one `check-wave` workflow, which wakes the session once - 383 amendment 7;
@@ -74,7 +80,8 @@ next hour. A change with no live feature (none named, or the named one closed) o
 names the glyph units waiting and when they come due; the pair guard refuses an early glyph dispatch (`GLYPH_DUE_OK="<why>"`).
 The other checks are owed on their occasion, as the table says.
 
-**The hourly checkpoint** (feature 383, the GM 2026-10-12, `specs/383-tooling-caches-and-hourly-step-back/request.md`, "Feature 383 - the GM's request"). The glyph
+**The hourly checkpoint** (feature 383, the GM 2026-10-12: *"for longer running features, we will have a set of checks that we
+do, which previously was only the glyph check ... but now will be the glyph check and also this sanity check"*). The glyph
 clock is the feature's checkpoint. When its hour is up, `make tick` refuses until `make step-back` has opened the checkpoint
 and the round arbiter has ruled on its step-back bundle (a loop, packing against an unresearched number, a slow step or a
 misfiring guard, something for the GM - `.claude/agents/round-arbiter.md`, "An hour trigger"), and every review unit owed at
@@ -97,7 +104,8 @@ landing alone (451 T105).
 
 Launch an owed check the moment its gate is green - BEFORE your own visual pass, the docs and the commit: everything you do
 while it runs is free (measured 2026-08-08: one `settlement-review` was 22% of a task's wall clock, with the session idle for
-almost all of it). The GM (2026-08-26), `docs/gm-rulings.md`, "Invoking a review agent: launch it EARLY, in the background, and never wait on it (2026-08-26)". So:
+almost all of it). The GM (2026-08-26): *"iterating in a way that allows me to look at something more quickly will probably
+be more productive than having a built in independent reviewer, which runs multiple times on every pass."* So:
 
 - **A review runs in the BACKGROUND, after the map is handed back** - or in parallel with a LONG gate (`make done FULL=1`, a
   CodeBuild run), never alongside `make quick` (launching a multi-minute review "in parallel" with it just serializes). A
@@ -116,7 +124,10 @@ almost all of it). The GM (2026-08-26), `docs/gm-rulings.md`, "Invoking a review
 ## WHAT GOES TO THE GM, AND WHAT DOES NOT (GM 2026-09-12)
 
 The reviewers work. What failed on feature 227 was the step AFTER them: three of its findings went to
-the GM as judgment calls, and all three came back as corrections. The GM's own diagnosis is the rule, `docs/gm-rulings.md`, "WHAT GOES TO THE GM, AND WHAT DOES NOT (2026-09-12)". That last sentence is the real cost - an
+the GM as judgment calls, and all three came back as corrections. The GM's own diagnosis is the rule:
+*"I'm trying to figure out why you keep escalating things to me that when I look at them don't seem
+like problems because it might be that I simply do not understand why they are problems. And, thus,
+I'm concerned that I will be ignoring something bad."* That last sentence is the real cost - an
 escalation that is not a problem teaches the GM to doubt their own reading of the ones that are.
 
 **The rule this broke already existed, in two places.** The agent's own output contract says

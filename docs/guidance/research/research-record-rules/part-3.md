@@ -4,10 +4,13 @@ Part 3 of [research-record-rules.md](../research-record-rules.md), which lists e
 
 ## Written for the reader: tooltips, comments, no history (GM 2026-09-07, feature 209)
 
-The GM read the first entry of `homesteads.html` as a reader would and ruled three things, each a general rule for how a research section looks, not a change to that one section (`specs/209-research-entries-for-the-reader/request.md`, "The GM's request, verbatim"). They
+The GM read the first entry of `homesteads.html` as a reader would and ruled three things, each *"not only a
+change to this one specific section, but a general rule for how these research sections should look"*. They
 are the form of every entry from here, new or revised:
 
-1. **A term the reader would not know is a tooltip, as on the map.** The GM asked for the map's tooltip rules in the research entries too (`specs/209-research-entries-for-the-reader/request.md`, "The GM's request, verbatim"). ONE glossary serves both surfaces: `l7r/diagram/interactive/assets/glossary.json`, loaded by `glossary.py` (feature 207 made the entries data).
+1. **A term the reader would not know is a tooltip, as on the map.** *"Please apply the same kind of tooltip
+   rules to our research sections that we have in our diagram HTML pages ... having a tool tip with the actual
+   definition of this would be helpful."* ONE glossary serves both surfaces: `l7r/diagram/interactive/assets/glossary.json`, loaded by `glossary.py` (feature 207 made the entries data).
    Add the term there, with its variants and a definition written from the record's own text, and run
    `make glossary`, which writes `research/assets/glossary.js`; every page loads it, and `assets/record.js`
    wraps every occurrence in the visible text - headings, prose, footnotes, never a code span - in the map's
@@ -59,7 +62,10 @@ should be is the GM's question.
 
 ## The notes live on a CITATIONS PAGE, and every cited work says what it is (GM 2026-09-07, feature 211)
 
-The GM, `specs/211-citations-pages/request.md`, "The GM's request, verbatim". So every research page had, from feature 211 to 301, a citations page beside it in a
+The GM: *"this is making the research pages fairly long ... I think that we should have, inside to our research/
+directory, a research/citations directory ... All of the citations at the end of a research file can be moved into
+the citations document. We should be careful to avoid duplicating content because currently the tooltips ... display
+the actual content."* So every research page had, from feature 211 to 301, a citations page beside it in a
 `citations` directory of the record (one level deeper for a city page), and three things followed:
 
 - (Feature 301, 2026-10-01, retired the WRITTEN citations pages and their derived scripts: the site carries each
@@ -79,7 +85,11 @@ The GM, `specs/211-citations-pages/request.md`, "The GM's request, verbatim". So
 - **Every cited work is explained ONCE, in its registry entry.** Since feature 211 a `SOURCES.html` entry carries,
   after its citation line, `<p><em>What it is:</em> ...</p>` (one to three sentences: the kind of work, its authors,
   its date, what it is about) and `<p><em>Why it applies, and its limits:</em> ...</p>` (one to three sentences: why it
-  is a good and valid source for what we use it to look up, and its honest limitations - the GM's examples are in `specs/211-citations-pages/request.md`, "The GM's request, verbatim"). The WORKS section at the top of every citations page -
+  is a good and valid source for what we use it to look up, and its honest limitations - the GM's examples: *"some of
+  our research may be from the year nineteen hundred ... much of the land surveyed in China during that period was not
+  yet industrialized ... However, we should still be honest that there were modern agricultural techniques which would
+  have been employed"*; *"we use sources on Korea and Korean agriculture because we were not able to find publicly
+  available sources that were more directly applicable"*). The WORKS section at the top of every citations page -
   each work its footnotes cite, in order of first citation, with its citation line and both write-ups - is DERIVED
   from those entries by `make citations` between two markers, so a work cited from two pages has one write-up
   (*"we do not want to have multiple different write ups of a single paper"*). A cited key with no write-up fails the
@@ -92,7 +102,9 @@ The GM, `specs/211-citations-pages/request.md`, "The GM's request, verbatim". So
   at TWO moments: whenever a source's write-ups are added or changed (every new registry key), and BEFORE a session
   integrates a new source's numbers, claims or details into a map or a rule - a `research: physical` task's fifth
   box, `source-applicability confirmed` (constitution XII; `rust/gate/crates/checks/src/checks/documents/research_boxes.rs`, from feature 211 on).
-  The GM, `specs/211-citations-pages/request.md`, "The GM's request, verbatim". A source it finds NOT-APPLICABLE is recorded
+  The GM: *"whatever subagent check we create in order to justify whether a source is applicable to be used in the
+  creation of our diagrams, that subagent check should also be run when we first begin to make use of the source
+  prior to integrating its numbers or claims or details into our maps."* A source it finds NOT-APPLICABLE is recorded
   as such in its write-up and listed for the GM; the assertions resting on it keep their label until the GM rules
   what the map should call them (spec 211 D5). The check of the record's 319 cited sources on 2026-09-07 is
   `specs/211-citations-pages/research.md` R3.
@@ -101,7 +113,8 @@ The GM, `specs/211-citations-pages/request.md`, "The GM's request, verbatim". So
 
 Since 2026-09-06 the record's files are `research/<name>.html` (`cities/<name>.html`, `SOURCES.html`, and since feature
 211 `citations/<name>.html` beside each), hand-authored
-and tracked; the Markdown they were converted from is gone (the GM, `specs/194-quoted-footnotes-html-record/request.md`, "Feature 194 - the GM's request, verbatim (2026-09-06, via /goal)"). A page's `<head>` carries the charset, the title and two relative links -
+and tracked; the Markdown they were converted from is gone (the GM: *"the markdown on GitHub will no longer exist
+as it has been replaced with HTML"*). A page's `<head>` carries the charset, the title and two relative links -
 `assets/record.css` and `assets/record.js` (the footnote hover; `../assets/` from `cities/`) - plus, on a research
 page, its derived `citations/<name>.js` before `record.js` - and its body is one
 `<main>`. Section ids are the record's anchors (`github_anchor` in `interactive/sources.py` - GitHub's rule, kept
@@ -120,7 +133,10 @@ The `settlements/*.md` rule files were written to tell a session how to hand-pla
 tier was scripted the GM asked whether they still earned their place, and an audit of every pair found each
 rule file to be, by bytes, mostly text already on its research page, already in the engine with its reasoning,
 or describing the validator feature 166 deleted - with a thin layer of decision record and specification that
-existed nowhere else. The GM asked for the rule files to move into the research pages, the unscripted tiers' files with them (`specs/229-rule-files-into-research/request.md`, "Feature 229 - the GM's request, verbatim (2026-09-12)"). So since 2026-09-12:
+existed nowhere else. The GM: *"if there are ... explanations in the markdown versions of the files that explain
+what we are doing, and the research is explaining why, then that would best be combined just into the research
+files"*, and, on the tiers nothing scripts yet, *"moving those into the research pages as well is the right
+move ... those specifications will move into the scripted generators once those exist."* So since 2026-09-12:
 
 - **A research page holds, per question, three things**: the finding, the decision it drove (the GM's ruling
   with its date and words, the alternatives declined, a fix tried and reverted with its measurement), and - for
@@ -157,7 +173,9 @@ until each named pair is answered: dispatch the `entry-drift` agent at it, rewri
 DRIFTED - or, where the sections moved without any FINDING moving, discharge the lot with one recorded
 line, `ENTRY_DRIFT_OK="<what moved, and why no modal is now wrong>"`, which `make audit` lists.
 
-It is enforced rather than expected, on the GM's ruling, `specs/234-entry-owed-when-the-record-moves/request.md`, "The GM's request, as written". Narrowing the key so it would fire less was
+It is enforced rather than expected, on the GM's ruling: *"I don't believe that we should have any such
+thing as an unenforced doctrine. If it is unenforced, then it is not a doctrine. something should either
+not be considered doctrinal or it should be enforced."* Narrowing the key so it would fire less was
 priced first and does not work - firing only on what a reader SEES takes 28 of 30 research-only commits to 27 of 30 (`specs/234-entry-owed-when-the-record-moves/research.md` R5), because separating "this
 section now says something different" from "this section was maintained" is a judgment about meaning.
 

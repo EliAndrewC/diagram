@@ -15,7 +15,8 @@ covers: .claude/agents/builder.md
 covers: .claude/agents/measure-reader.md
 ---
 
-470 T103, the GM 2026-12-04, `docs/gm-rulings.md`, "The builder agent exists to control what each subagent loads (2026-12-04)". All 32 defined agents carried omitClaudeMd: true, but builders and ad-hoc measurement agents
+470 T103, the GM 2026-12-04: "I thought we were setting it for this specific reason, so we could tightly control how much got
+loaded into each subagent". All 32 defined agents carried omitClaudeMd: true, but builders and ad-hoc measurement agents
 launched as general-purpose, so the setting never reached them. The builder agent pins no model or effort (agent_models.rs's
 SESSION_TIER): builders ran on the session's model before, following the GM's switch; probed 2026-12-04 on an Opus 5.5 session, a
 model-less `builder` dispatch and a headless `--agent builder` run both ran claude-opus-5-5, and agent-model-hooks refuses a model

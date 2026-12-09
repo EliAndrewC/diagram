@@ -4,7 +4,12 @@ Part 1 of [performance.md](../performance.md), which lists every part; split by 
 
 ## Maps may change for speed - an optimization is never held to identical output
 
-The GM, 2026-09-30 (feature 297, `specs/297-placement-by-construction/request.md`, "Request (GM, 2026-09-30, verbatim)"): maps may change under these optimizations, and a guideline saying otherwise is struck and says the opposite. Earlier the same (feature 218, `specs/218-efficient-overlap-checks/request.md`, "Feature 218 - the GM's request, verbatim (2026-09-08)"), and he prefers changed output where it buys performance (feature 284). And again, 2026-10-18 (feature 387), `specs/387-scale-the-placement-loops/request.md`, "Amendment 1, continued - the GM, 2026-10-18 (verbatim, mid-turn)"
+The GM, 2026-09-30 (feature 297): *"it is perfectly acceptable for maps to change as a result of these optimizations.
+They do NOT need to remain identical in output"*, and *"if anything in our project guidelines says that maps can't change
+when making optimizations then we should strike it and say the opposite."* Earlier the same: *"It is absolutely not
+required that the changes ... result in bite identical output"* (feature 218) and *"I even prefer it if it gets us
+performance benefits"* (feature 284). And again, 2026-10-18 (feature 387): *"anytime we are trying to make things faster, it's always okay for maps to change,
+so long as the changes don't violate our research findings."*
 
 So a placer, a fill or a scatter may be rebuilt in a faster form that DECIDES differently - a coarser lattice, a
 conservative raster of the blocked ground, candidates proposed from a region instead of refused one by one, a different
@@ -12,14 +17,16 @@ order of offering - and the maps move. What an optimization is held to is the RU
 regenerated pool, every household is seated, the forms, kinds and acreage bands hold, and each moved map is reviewed as
 any changed map is. Byte-identity is a verification convenience where a change happens to preserve output, never a
 requirement and never a reason to reject or withdraw a lever - and since 2026-11-18 not for speed work alone: no port or change
-is held to identical output, so long as everything works (the GM, `specs/449-rust-codebase/request.md`, "2026-11-18, exactness again"; constitution XIII, feature 449 T180). The one thing that is not coarsened is a CHECK that
+is held to identical output, so long as everything works (the GM: *"remove any references to things needing to be bitwise
+identical or anything like that as an exactness standard"*; constitution XIII, feature 449 T180). The one thing that is not coarsened is a CHECK that
 VERIFIES a rule (a gate test): loosening it lets defects through, which is a different matter from a placer drawing a
 lawful map differently (next sections).
 
 ## Time traded for memory, deliberately - read before speeding up a render or the tests (2026-10-04/05)
 
 The containers share a 10 GB cap, and several sessions run gates and renders at once; the GM chose, measured, to give up
-some render and test time for memory (session `diagram-performance`, `docs/gm-rulings.md`, "Time traded for memory, deliberately - read before speeding up a render or the tests (2026-10-04)"). Each trade below is DELIBERATE. Undoing one buys its time back
+some render and test time for memory (session `diagram-performance`: *"we got a huge savings in RAM. And it did add a little
+bit to our render time, but in this case that is fine"*). Each trade below is DELIBERATE. Undoing one buys its time back
 and costs its memory back - put that cost to the GM, with this table, before taking it.
 
 | trade (where it lives) | memory it buys | time it costs | the record |
@@ -150,7 +157,8 @@ The resolution, and one dead end worth not re-walking:
 
 ## Shape one, found again in the lane router (feature 138, 2026-08-28)
 
-The GM asked why a 16-household polder cost ~100 s when even an n-squared or n-cubed algorithm should not matter at that size (`specs/138-cold-gate-rolls/gm-request.md`, "2026-08-28, the direction"), and the profile agreed with the GM: not NP-hard, not
+The GM asked why a 16-household polder cost ~100 s when *"even with an n squared or an n cubed
+algorithm, I wouldn't expect that to matter"*, and the profile agreed with the GM: not NP-hard, not
 the field bisection the budget file blamed, but shape one - `ways._route` built its free lattice by
 calling `clear_runs` once per cell (165,611 calls on seed 19), and each call re-derived every
 polygon's bounds from its vertices and then measured the sample against every edge of every polygon

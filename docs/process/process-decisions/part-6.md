@@ -191,7 +191,7 @@ become the cost to cut: then the summary line itself would have to shrink.
 
 ## An owed item is named only once it is due: 78,758 owed bytes and 8 held Stops in 2 h became 890 and none (468 T116, 2026-12-03)
 
-The GM, 2026-12-03, of the hourly owed holds, `docs/gm-rulings.md`, "An owed item is named only once it is due: 78,758 owed bytes and 8 held Stops in 2 h (2026-12-03)".
+The GM, 2026-12-03, of the hourly owed holds: *"I'm seeing this pop up so much that I expect it will be costing us a lot of tokens"*.
 468 T106 names an owed item at a Stop and at a prompt only once its dated `when` has come, and a prompt otherwise carries one count
 line. 468 T116 measured it in the coordinating session's own transcript, two hours of the old code (04:41-06:41Z) against the
 session's last two hours (11:16-13:16Z, T106 on main since 10:58Z): `docs/records/measurements/2026-12-03/468-t116-owed-after/results.md`,

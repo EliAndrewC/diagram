@@ -25,7 +25,8 @@ used when the Chinese reality is ambiguous or strongly region-dependent.
 
 ## Do not put a question to the GM that our documentation or history already answers
 
-**GM 2026-08-24**, `docs/gm-rulings.md`, "Do not put a question to the GM that our documentation or history already answers (2026-08-24)". Said while declining to rule on the paddy-tint question, because the code's own doctrine already
+**GM 2026-08-24**: *"you should do things the way that our documentation says you should do them unless there is a
+specific reason not to."* Said while declining to rule on the paddy-tint question, because the code's own doctrine already
 stated what the color meant: a session had read its documentation, found it clear, and queued a ruling anyway - which
 costs the GM a decision they had effectively already made and stalls the work until they make it twice. The check is one
 line before you write the question: **does something we have already written answer this?** If it does, follow it and
@@ -53,7 +54,9 @@ the spine, or a planned back lane behind the plots. One axis became a requiremen
 
 **A corollary**, from the same day's ruling on the twin detector: when a knob and the geometry disagree, that is a placer
 bug, not an axis-selection question - fix the drawing to match what was rolled. And a check measures WHAT WAS DRAWN,
-never the knob (the GM, 2026-08-24, `docs/gm-rulings.md`, "Do not put a question to the GM that our documentation or history already answers (2026-08-24)"): the placer honors the knob, the check measures the drawing, and their
+never the knob (the GM, 2026-08-24: *"we should be running the automated checks against what is actually being rendered,
+not just checking to see whether what was asked for was valid and then doing something else and then not checking
+whether what we did matches our specifications"*): the placer honors the knob, the check measures the drawing, and their
 disagreement is the bug report.
 
 ## The record is written per entry, and the pages are assembled (feature 258, GM 2026-09-20)
@@ -101,8 +104,11 @@ downloaded files in `academic-sources/` that copy a cited source are archived be
 fallback order for a dead or a refused page and the measurements: `specs/309-source-archive/`; the operative rule:
 `research/downloads.md`.
 
-**Amendment (the GM, 2026-10-02).** The download directory is a queue, `specs/309-source-archive/request.md`, "Amendment 1 (GM, 2026-10-02, verbatim)". Sources read
-and not cited are archived too, since a paper checked for one fact may be wanted later for another (`specs/309-source-archive/request.md`, "Amendment 1 (GM, 2026-10-02, verbatim)") - every page a session
+**Amendment (the GM, 2026-10-02).** The download directory is a queue: *"once something has been added to the diagram
+research repository and then pushed, then we can delete it from the academic sources directory. And in that way, looking
+at that directory is just a good way to know whether there is something that we have not processed yet."* Sources read
+and not cited are archived too - *"When we check a paper for one fact, it may not have what we need for the question that
+we are asking, but then we may end up wanting to check the paper later for a different fact"* - every page a session
 reads, the earlier reads included (the GM's choice). Then, the same day, the GM held that backfill and moved the
 uncited pages to their own feature (312): a page not worth keeping is recorded with why and never stored, and a page kept
 gets a write-up like any cited source; until it lands, a page is archived when it is cited. And the research pass looks in the archive first: *"our research

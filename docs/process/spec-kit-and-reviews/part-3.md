@@ -18,7 +18,8 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   `spec.md` exists. No feature branches: commit in your own tree (`/diagram/.worktrees/coordinator`);
   `staging`, `develop` and the task branches are the tools' (`docs/process/worktrees.md`).
 - Open work lives in `specs/` only (feature 330: the old backlog directory became features). **A feature is filed only
-  with the GM's approval** (feature 377, GM 2026-10-10, `specs/377-feature-filing-needs-approval/request.md`, "The GM's request (verbatim, 2026-10-10, session "Diagram research")"): propose it in the turn's FINAL message, never only mid-stream, and prefer extending and reopening the
+  with the GM's approval** (feature 377, GM 2026-10-10: *"spec kit features should not be filed without my explicit
+  approval"*): propose it in the turn's FINAL message, never only mid-stream, and prefer extending and reopening the
   feature the work came from over a new one. A session may reopen a feature to do work itself and close it again
   without asking; a reopen that LANDS open needs the approval too (amendment 1: the count of features with open work
   never grows without the GM). Once the GM says yes, the `spec.md` carries
@@ -66,7 +67,9 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   ticked `Withdrawn YYYY-MM-DD:` (`speckit::withdrawn_box`) and its removed block was a block of the unfilled template
   (`plan::template::stub_block`, the test the command removes a section by), the plan gate's scope passes over it, so it holds no
   later tick or push; a FILLED block removed beside a box written by hand in that form is answered for as any ticked task's is.
-- **A bundle of small tasks pays the fixed cost once** (feature 451 T141; the GM 2026-11-22, `specs/451-time-retro-and-efficiency/request.md`, "The GM, 2026-11-22, on bundling small tasks (T141)"). Open tasks tiny enough to be worked at the same time go as one: `make task-start F= T=Ta,Tb,Tc` (commas or spaces) marks
+- **A bundle of small tasks pays the fixed cost once** (feature 451 T141; the GM 2026-11-22: *"let's do that then, and not bother
+  cutting back on new tasks filed. It sounds like we canfilenew tasksjust as fast as we are now if we bundle them together when fixing
+  them."*). Open tasks tiny enough to be worked at the same time go as one: `make task-start F= T=Ta,Tb,Tc` (commas or spaces) marks
   the bundle - every member's refusal asked first, nothing written while one stands; a phase task is never a member - under its
   first task, which the event log, the static-runs guard and the plan-round tripwire count it by, so its `make static` runs and its
   review rounds count once. Its ONE plan section is `### Ta, Tb, Tc (bundle)` (the alone-off table) and `### Ta, Tb, Tc Approach
@@ -82,14 +85,16 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   would cost an hour-plus to unwind or the thing genuinely cannot be done. Persistence means
   PROGRESS, not changes: when stuck, the next step is a measurement. A PROCESS stop - a cap, a waiver,
   a stuck choice of route - goes to the round arbiter first (`make arbiter-ask`), never straight to
-  the GM (feature 379, GM 2026-10-10, `specs/379-arbiter-fix-made-not-lost/request.md`, "Amendment 2 (2026-10-10, same session)"); what to build stays the GM's question.
+  the GM (feature 379, GM 2026-10-10: *"things should go to the arbiter at the point where they were
+  previously coming to me"*); what to build stays the GM's question.
 - Do the literal thing (constitution XVI). Asked for X, build X, never "X except where Y". An
   exception that still looks necessary is put to an independent `spec-fidelity` subagent with the
   GM's request verbatim; if it agrees, carry on and raise it with the GM once the implementation
   works.
 - A spec is reviewed against the GM's own words by `spec-fidelity` before implementation
   (`scripts/gates/review-gate.sh` refuses the push otherwise). **Building may begin before the PLAN review returns** (the GM
-  2026-11-25, pre-approving the talk's item 6, `docs/gm-rulings.md`, "A bundle of small tasks pays the fixed cost once (2026-11-25)"): once the spec is FAITHFUL, a new feature's first task may
+  2026-11-25, pre-approving the talk's item 6: *"if our plan review takes, let's say, 4 minutes, then we could probably just do
+  the first 4 minutes of implementation ... and then we can adjust"*): once the spec is FAITHFUL, a new feature's first task may
   be BUILT while its plan review runs, the builder adjusting the code to the verdict when it comes; the spec review still comes
   before implementation, and what the plan review gates is the TICK and the landing, and neither moves. Why: of 301 task-level plan reviews since 2026-11-19, 224 (74%) were CLEAR on the first
   round, and of the 69 blocked tasks read 5 (about 7%) reversed built work
@@ -130,22 +135,26 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   its model DECIDED: `model: sonnet` to read, fetch, translate or extract (`haiku` only for a plain description of a page -
   it misread a table's columns where sonnet did not); for anything that judges or builds, no `model` and a line of the
   prompt `SESSION_MODEL: <what it judges or builds, two words or more>`, so it runs on the session's model and follows the
-  GM when they switch it (feature 451 T216, the GM 2026-11-24, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-24, an ad-hoc agent that judges or builds runs on the session's model"). The line passes only on a type measured to inherit -
+  GM when they switch it (feature 451 T216, the GM 2026-11-24: *"instead of Opus for anything that judges, I'd like it to be
+  inheriting the parent session model for anything that judges"*). The line passes only on a type measured to inherit -
   `general-purpose`, `Plan` or `claude`; an `Explore` runs its own definition's model, so it reads, on `sonnet`, or the work
   goes to `general-purpose` (feature 451 T217, measured 2026-11-24). `agent_model_hooks.rs` refuses a dispatch with neither -
   reading work must not land on the session's model by omission - and one that names any other model (`opus`, `fable`),
   which would not follow the switch; a Workflow script's ad-hoc `agent()` call is held to the same rule (`workflow_hooks.rs`). A DEFINED agent launches without this file, the nested `CLAUDE.md` files and the memory index
-  (`omitClaudeMd: true`, feature 256, GM 2026-09-19, `specs/256-defined-subagents-without-claude-md/request.md`, "The GM's words (2026-09-19), on being shown R5") - a rule a check needs is written in its contract, and a new agent file carries the field;
+  (`omitClaudeMd: true`, feature 256, GM 2026-09-19: *"If there's something that a subagent should know, it should be in
+  the subagent specification"*) - a rule a check needs is written in its contract, and a new agent file carries the field;
   an ad-hoc agent keeps all three (the tier test enforces the field on every agent file; `spec-fidelity`'s exception ended
   2026-10-17 when three runs a leg found every recorded item without the files - feature 383 research R14). **What every dispatch of a check shares lives in its
-  agent file** (feature 383 amendment 6, the GM 2026-10-17, `specs/383-tooling-caches-and-hourly-step-back/request.md`, "Amendment 6 (2026-10-17, same session)"): only a subagent's system prompt - its agent
+  agent file** (feature 383 amendment 6, the GM 2026-10-17: *"any context that subagents share in common is put either into
+  their system prompt, ideally, or ... at the very beginning of the prompt"*): only a subagent's system prompt - its agent
   file - is reused across launches; text placed first in a launch prompt is not (feature 383 research R16, a proxy capture),
   so a bundle or a prompt carries only its unit; `agent_prefix_hooks.rs` refuses a large block a prompt repeats from an
   earlier dispatch of its type wherever it sits, and a 4th hand launch of a type within ten seconds (a wave goes through
   `check-wave`, amendment 7), `make agent-sync` writes a shared source
   into its agents' files, and `make subagent-cache` measures what each type writes fresh. The review agents are pre-authorized through
   `scripts/container/append-system-prompt.md`; if one is skipped, check `type claude` first.
-- **A decision is recorded where it is made** (feature 451 T320; the GM 2026-11-26, `docs/gm-rulings.md`, "A decision is recorded where it is made (2026-11-26)" -
+- **A decision is recorded where it is made** (feature 451 T320; the GM 2026-11-26: *"the stuff that we have decided not to do ...
+  is getting captured somewhere that we are able to look it up later, right? ... I want to make sure it's actually happening"* -
   that day three declined options had a saved measurement and no entry until he asked). Whichever way a decision went - adopted,
   declined, or left for more data - its entry goes in `docs/process/process-decisions.md` (the question, the GM's words if he decided it,
   the measurement with its date and command, the alternatives weighed, its falsifier) or `docs/process/audits/<slug>.md` (`kind: adopted`

@@ -14,7 +14,8 @@ cadence-days: 7
 covers: rule of scripts/container/builder-brief.md: a re-scope sent to a builder in flight by SendMessage, never resent while queued, written to survive an advisor call (a stop at the next boundary or branches, never stop now)
 ---
 
-The GM, 2026-11-25, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the audit register (451 T259)". Arm (a) against (b) has a first measurement
+The GM, 2026-11-25: "we should make sure to measure whether the complexity of the handoffs actually saves time and/or tokens
+relative to either letting the builders grow or not using them in the first place". Arm (a) against (b) has a first measurement
 (`builders-context-cap.md`); arm (c) has none, and its cost lands on the coordinator's own context, re-read every turn.
 
 It is never audited, so `make audits` lists it first until the three-way comparison runs.

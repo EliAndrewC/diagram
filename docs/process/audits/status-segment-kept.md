@@ -15,7 +15,8 @@ covers: STALE
 covers: WAIT
 ---
 
-The GM, 2026-12-06, `docs/gm-rulings.md`, "The status line segment that disappears for a few seconds (2026-12-06)". FRESH (10 s) sits under the status line's 15 s redraw, so each redraw asks one
+The GM, 2026-12-06: "our job status ... will disappear temporarily, and then I will only see ... the cap and the percentage ...
+after, like, a few seconds, they will come back". FRESH (10 s) sits under the status line's 15 s redraw, so each redraw asks one
 refresh; STALE (120 s) is eight redraws, past one refresh under load, and the status line's own SEGMENT_KEEP (60 s) ends its
 segment before then; WAIT (200 ms) leaves the 0.5 s timeout room for the script's and the binary's own starts. All three are GUESS
 knobs. Weighed and not built: a resident refresher every few seconds (no lag, but make lane's reading's CPU every few seconds

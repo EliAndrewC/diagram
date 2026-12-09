@@ -17,7 +17,8 @@ covers: rust/guard/src/guards/builder_confine_hooks.rs
 ---
 
 451 T285 (`rust/gate/crates/task/src/builder_tree.rs`, `rust/guard/shared/src/builder_pool.rs`,
-`rust/guard/src/guards/builder_pool_hooks.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: builder worktrees (451 T285)".
+`rust/guard/src/guards/builder_pool_hooks.rs`). The GM, 2026-11-26: "we should make it so that whatever tooling we use to create
+worktrees automatically enforces and performs the correct behavior without the opportunity for this kind of mistake in the future".
 `make builder-tree T=<task>` hands out a free tree of the clone's pool, brought to the clone's HEAD and held by the task, and
 makes one more (cold, said so, its guard built) only when none is free and the pool is under its cap; `make land` frees a landed
 task's tree with its cache in place; `make builder-tree-drop TREE= REASON=` is the one removal. The guard refuses the hand forms.

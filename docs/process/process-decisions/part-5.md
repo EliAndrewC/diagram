@@ -24,7 +24,8 @@ if a fix-up builder's head start is lost twice in ten supersessions.
 
 ## What counts as a regression in the regression rate (471 T18, decided by the coordinating session, 2026-12-02)
 
-The GM asked for the ratio of new defects filed to tasks landed as a process metric, warning that like all metrics it can mislead and be gamed (`docs/gm-rulings.md`, "What counts as a regression in the regression rate (2026-12-02)"). Measured by hand for 2026-12-01 19:00Z to 12-02 05:00Z:
+The GM asked for the ratio of new defects filed to tasks landed as a process metric, warning that "like all metrics it can be
+misleading and gamed in unhealthy ways if we're not careful" (2026-12-02). Measured by hand for 2026-12-01 19:00Z to 12-02 05:00Z:
 8 regressions among 94 filed, against 175 closed (about 1 in 22). 471 T15's builder found no reliable text rule telling a regression
 apart in a task title. DECIDED: a `REGRESSES=<commit or task>` tag at `make task-add`, and beside it a cross-check against
 under-tagging - the `[bugfix]` lines filed in the window that name a commit sha landed in the same window, counted apart and listed
@@ -35,9 +36,22 @@ of the filed.
 
 ### For the process reviewer: kinds of new task, counted apart - four examples, the reviewer's own categories (the GM, 2026-12-05)
 
-The GM, 2026-12-05 (dictated), for the process reviewer's notes, `docs/gm-rulings.md`, "Kinds of new task, counted apart (2026-12-05)".
+The GM, 2026-12-05 (dictated), for the process reviewer's notes: "oftentimes, we will have a feature or a set of tasks within
+a feature where one or more of the initial tasks is to perform an assessment or a review or take some measurements or do some
+design work or gather requirements or whatever it is in order to be able to file a bunch of other tasks. so anytime that
+happens, we're gonna find ourselves in a situation where we completed one task and then we opened 10, or sometimes more than
+that. sometimes we complete a task and then file a new feature that has 50 tasks already filed." ... "if we make five bug
+fixes, and in the course of making those five bug fixes, we realize as part of landing on main that we introduced two new
+bugs, then that is an important ratio to understand. but that is different from us fixing five bugs and then having a linting
+error. And that situation, as well as the other one, are different from us fixing five bugs and then realizing that there is
+another bug that was already present that we had never noticed. and all of those situations are extremely categorically
+different from fixing five bugs as the initial part of a feature and then as the initial part of that same feature, filing 10
+more tasks that the feature had asked to be filed once we were at the appropriate place for it. So we should make sure that
+whatever measurements we're taking or metrics that we are using to decide what is us doing well versus doing poorly kind of
+recognizes the inherent differences between these things."
 
-The GM, the same afternoon, `docs/gm-rulings.md`, "Kinds of new task, counted apart (2026-12-05)". So
+The GM, the same afternoon: "To be clear, I am NOT saying those are the ONLY categories - those were examples. The process
+reviewer might need to periodically assess the categories for itself, including when creating them in the first place!" So
 the four below are his EXAMPLES, not a fixed list: the reviewer sets its categories itself when it first builds its metrics,
 and reassesses them periodically.
 

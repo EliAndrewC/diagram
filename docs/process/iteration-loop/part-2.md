@@ -15,7 +15,8 @@ even collected by `make quick`:
 | `tests/full/` (feature 135, 2026-08-27) | the pool sweep, the seed sweeps, the determinism tests, the coverage carriers, the real-map cache round trip | `make done FULL=1` and the AWS check only |
 | `tests/tooling/` | tests that RUN the make/ci/pipeline tooling (+ the whole ci package) | the gate and FULL, never quick (GM 2026-09-27); skipped at the gate while unchanged (never in FULL) |
 
-Feature 135 (GM 2026-08-27, `specs/135-done-test-audit/gm-request.md`, "2026-08-27, the session "Diagram tests"") added the third tree and deleted the
+Feature 135 (GM 2026-08-27: *"the directory into which we added is the thing that inherently
+determines When and under what circumstance that test is run"*) added the third tree and deleted the
 Makefile's deselect LIST, which had gone stale within a day of T29 - it still named
 `tests/hamletgen/test_driver.py` after the cohort ratchet moved to `tests/gate/`, so the FULL-only
 "seeds 41-44 ratchet" ran in every unlocked gate. A tree cannot go stale that way. The audit ledger is
@@ -63,7 +64,8 @@ reuse collection across processes.
 T11 recorded the first: an "elapsed 17 min" that was an estimate, corrected to 11 from the run-log.
 T32 did it again in the other direction - "~45 min" written into the task note at close, when the
 transcript clock says 12.5 min (request 02:19:00Z, final report 02:31:31Z). The GM then planned
-around the wrong number (`docs/gm-rulings.md`, "A task clock is read, never estimated - second incident (2026-08-27)"), which is the whole cost: a wrong clock does not just
+around the wrong number ("forty five minutes is obviously a lot longer than the six minutes ... I
+would like another detailed breakdown"), which is the whole cost: a wrong clock does not just
 misstate one task, it misleads the decision about what kind of task is affordable. The rule stands
 and gets a mechanism: **at close, the `given` stamp is already in the entry, so `elapsed` is
 `date -u` minus it - compute it, never type it.** The transcript breakdown for T32: 9.4 min model
@@ -77,7 +79,9 @@ The motivating incident: the reference-hamlet period (feature 133) locked the sc
 two days, exactly as designed, and the tripwire seeds went unrolled the whole time. At the unlock
 four regressions surfaced at once and cost a 20-minute bisect across eight milestone commits to
 attribute - T10, T41 + T32, two new checks - where a look at those seeds on each night would have
-named each culprit while it was still the last commit. The GM, `specs/136-idle-background-tests/gm-request.md`, "The GM's request - verbatim and unedited (2026-08-27, during the landing of feature 133)". So a session that finishes a turn and hears nothing for its staggered wait
+named each culprit while it was still the last commit. The GM: *"a test which is relatively
+expensive in terms of me having to wait for it time becomes very cheap because it is largely going
+to run unattended."* So a session that finishes a turn and hears nothing for its staggered wait
 (60-120 min of awake time, restarted on a laptop resume, one runner at a time across sessions) runs
 `make idle-tests` - the whole `done` gate, never the AWS-reserved FULL sweep (the GM's ruling) - in
 its tree, and the next prompt opens with the verdict (the run records store's `idle-log/`, `docs/records/idle-log.md`). What it never does: run in
@@ -135,7 +139,11 @@ per plate until the walk ended, which the gate's own memory sampler had already 
 `make` run here does get killed, and it was killed between finishing its work and flushing the line the loop watched
 for. A waiter that assumes a process either prints its pattern or is still running waits forever on the third case.
 
-**What was done about it, which is the part worth copying.** The GM's ruling, `specs/227-homestead-envelope-first/request.md`, "The GM's fourth message (2026-09-12), verbatim - the tooling, the defect, the renders, the page". So:
+**What was done about it, which is the part worth copying.** The GM's ruling: *"simply telling you to set a watch
+properly next time is bad engineering practice because that's just another version of making you remember to do
+something ... if you are waiting on output to appear somewhere, but not checking to see whether the process that is
+supposed to generate that output is still alive, then when possible, the hook should add the second proof of life
+check to what is being waited for."* So:
 
 - the no-poll guard (`rust/guard/src/guards/no_poll_hooks.rs`) ADDS the clause to every permitted file-watching wait that lacks one - `writer-alive.sh <the
   file the loop watches>`, `||`-negated for an `until` loop and ANDed for a `while` one - in the same rewrite that

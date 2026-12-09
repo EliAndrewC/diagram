@@ -40,13 +40,15 @@ switches when both images are decoded.
   rather than class groups, so every `<text>` is the browser's in both modes. A lit class's filled shapes are a 0.45
   WASH over the image, so what lies beneath a lit paddy shows through - the exact stacking and a mask were priced and
   declined (`specs/201-*/research.md` R2, R3).
-- **The lit BEADS take no wash** (feature 245, GM 2026-09-13, `specs/245-lit-beads-at-low-zoom/request.md`, "The GM's request, verbatim"): a fill-only mark a few screen pixels across under a 0.45 gold wash is an olive dot the eye never
+- **The lit BEADS take no wash** (feature 245, GM 2026-09-13: *"the bund beans don't visible light up when highlighted
+  while zoomed out"*): a fill-only mark a few screen pixels across under a 0.45 gold wash is an olive dot the eye never
   reads as lit. They are named by class in the stylesheet after the wash rule; a second class measured the same way is
   added there.
 - **The PLACARD is never hidden in raster mode** (feature 203): its card and name (`place`) and its scale bar
   (`g.scale`) stay vector in both modes, drawn last, because a lit class beneath the card was painting over the image's
   card.
-- **The raster is a RENDER** (feature 208, GM 2026-09-07, `specs/208-the-raster-is-a-render/request.md`, "The GM's request, verbatim"): `finish()` passes the PNG's own condition (`render` and no
+- **The raster is a RENDER** (feature 208, GM 2026-09-07: *"a whole lot of rasterizing that is completely pointless and
+  not actually needed for the tests"*): `finish()` passes the PNG's own condition (`render` and no
   `DIAGRAM_SKIP_RENDER`) as `with_raster`, so a test roll writes the vector-only page (`"r": 0`) and never pays the
   picture. A page with no raster at all (resvg absent) is `r: 0` too, and never leaves vector mode. The generation
   cache treats a skip-render page as it treats a skip-render PNG.

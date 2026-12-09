@@ -14,7 +14,9 @@ covers: push check audit-register selftest
 covers: push check audit-register
 ---
 
-451 T259, the GM 2026-11-25 (agenda item 13), `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the audit register (451 T259)". `rust/gate/crates/checks/src/checks/audit_register.rs` and `audit_register/detect.rs` say exactly what the
+451 T259, the GM 2026-11-25 (agenda item 13): "a list of all of the auditable optimizations and processes and procedures, and then
+each one would know the last time that it was audited ... re-audit to see if they still make sense or if they need to be tweaked or
+redone or eliminated". `rust/gate/crates/checks/src/checks/audit_register.rs` and `audit_register/detect.rs` say exactly what the
 check detects. What it does not detect - a rule line in a CLAUDE.md or `docs/` that tells a session to wait or always do a step, a
 mandatory review round, a standing order in an agent file already there - enters the initial backfill by agenda item 13's sources
 (451 T260) and after it is added as found, as the GM asked ("we can backfill as we

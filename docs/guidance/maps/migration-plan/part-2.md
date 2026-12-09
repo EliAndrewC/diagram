@@ -52,7 +52,8 @@ Ordered by value per unit of effort, not by tier.
    wood in the form of the country-shrine program's knob 8, `grove form` - behind, behind and sides, sides or
    all around, by the hall's ground, rolled among the forms that fit, its edge never ruled (feature 279; the owed entry
    "the village generator draws no shrine grove, sacred tree or basin"). The scripted village MUST gate the
-   headman's house: the nagayamon was the headman's right, and the GM confirmed it on 2026-09-28 (`specs/269-research-backfill/rulings-2026-09-28.md`, "The GM's rulings on 269's escalated findings (verbatim, 2026-09-28)";
+   headman's house: the nagayamon was the headman's right, and the GM confirmed it on 2026-09-28 ("when we begin
+   scripting our village generation ... we should absolutely make sure that the village headsman's house is gated";
    research/questions/0030-the-headmans-house-and-the-rich-farmers-homestead-shoya-gono.html and 520; `specs/269-research-backfill/rulings-2026-09-28.md`). The hand-drawn village maps
    are not changed for it. The rest of what 269 left owed here (the headman's kura or a village gogura, the house's
    size, the cluster's spacing, the dosojin at the entrance) is in the same feature (350). The architectural

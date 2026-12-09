@@ -14,7 +14,9 @@ cadence-days: 30
 covers: MINUTES_PER_TURN
 ---
 `MINUTES_PER_TURN` (1.0, a GUESS) converts a `[benefit: <n> turns/day, <source>]` estimate into minutes a day in
-`rust/guard/shared/src/builder_queue/policy/benefit.rs`, so the benefit ranking (461 T220, the GM 2026-11-30, `specs/461-landing-lane/request.md`, "The GM, 2026-11-29 (evening): the builder count is found by measurement, raised until a limit shows") compares a task that saves the session turns with one that saves wall minutes. Weighed: ranking
+`rust/guard/shared/src/builder_queue/policy/benefit.rs`, so the benefit ranking (461 T220, the GM 2026-11-30: "you are
+appropriately prioritizing these efficiency / performance tasks according to how important they are, i.e. how much benefit
+they are expected to grant?") compares a task that saves the session turns with one that saves wall minutes. Weighed: ranking
 turns and minutes separately (two scales, no order between them); converting by the measured cost of a turn in tokens (a cost,
 not a time, while the ranking is by minutes). Written by the session at lane-31's first-pass refusal, 2026-11-30, which named
 this constant uncovered.

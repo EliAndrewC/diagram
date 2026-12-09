@@ -16,7 +16,8 @@ covers: BUNDLE_ITEMS
 covers: standing orders of .claude/agents/coverage-check.md: the bundle alone read, once, whole; every item ruled CAPTURED, PARTIAL or MISSED with a WHY quoting both sides; a PARTIAL says SPLIT: DISTINCT with two or more verbatim CONCERN lines, or SPLIT: ONE; the fixed reply form opened by the bundle's path, recorded by make coverage-checked
 ---
 
-479 T04 (spec FR-005, SC-003; plan D3, D7). The GM, 2026-12-07, `specs/479-process-idents/request.md`, "The GM's request". Informal (FR-005): run when
+479 T04 (spec FR-005, SC-003; plan D3, D7). The GM, 2026-12-07: "some informal adversarial sub-agent review process that goes back
+later and then looks at the original process reviewer notes, and then for each annotation, checks". Informal (FR-005): run when
 asked, read by no gate; the rulings feed the ledger's splits (D3), which `l7r-gate check process-coverage` (479 T03) holds to the
 ruling's `concerns`.
 

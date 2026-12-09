@@ -4,7 +4,8 @@ Part 2 of [research-doctrine.md](../research-doctrine.md), which lists every par
 
 ## What enforces each citation rule (feature 312, FR-005)
 
-The GM, 2026-10-02, `specs/312-uncited-source-catalog/request.md`, "Banned sources (GM, 2026-10-02, verbatim; still not to start)". Every citation rule the five rules files state (ROOT = the project `CLAUDE.md`,
+The GM, 2026-10-02: *"we should definitely make sure that our citation rules are enforced by tooling and not just
+remembering to do the correct thing."* Every citation rule the five rules files state (ROOT = the project `CLAUDE.md`,
 RC = `research/CLAUDE.md`, RR = `docs/guidance/research/research-record-rules.md`, RD = this file, PS =
 `scripts/container/page-session-rules.md`) is listed with the tool that holds it: a script that refuses, a build refusal, a
 hook, a test, or - for a rule that needs judgment - a check agent the record gate owes on the words the rule governs

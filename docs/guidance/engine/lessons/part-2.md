@@ -198,7 +198,9 @@ closed it), the lesson is not.
 
 ## Houses before lanes: what the reorder had to learn (feature 128, 2026-08-24)
 
-The order is water, fields, drainage -> FARMHOUSES -> every lane, without exception (GM 2026-08-24, `specs/128-all-lanes-derived/gm-request.md`, "THE FEATURE, STATED PLAINLY BY THE GM (2026-08-24) - read this before anything else"). Don't re-open it with "this road
+The order is water, fields, drainage -> FARMHOUSES -> every lane, without exception (GM 2026-08-24: *"We are
+reordering the procedural layout of the hamlet generation so that farmhouses are rendered after the fields and
+water, but before any village lanes. That is what the feature is. Full stop."*). Don't re-open it with "this road
 predates the settlement": a lane drawn before the houses registers a no-build corridor the placer then refuses seats
 against, whatever the lane represents. The stages are in `docs/guidance/engine/placement.md`; what the reorder taught:
 

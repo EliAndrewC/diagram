@@ -13,7 +13,7 @@ cadence-days: 30
 covers: landing script scripts/state-sync.sh
 ---
 
-451 T258, the GM 2026-11-25, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: before three parallel builders (451 T254-T257) and the tooling-state repository (451 T258)". The repository is
+451 T258, the GM 2026-11-25: "I created https://github.com/EliAndrewC/diagram-tooling-state for the tooling state". The repository is
 PRIVATE: what it holds is never linked or copied anywhere public. `scripts/state-sync.sh` (its header holds the mechanism and why
 each part is as it is): `make land` and `make land-tooling` run `push --detach` after their own push and exit with their own code;
 `make state-restore [FROM=<branch>]` merges a branch back, and `sync-with-main.sh sync-in` does so once for a checkout with no

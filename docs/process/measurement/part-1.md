@@ -5,15 +5,24 @@ Part 1 of [measurement.md](../measurement.md), which lists every part; split by 
 ## 1. Why we measure
 
 The GM asks for measurements so that changes to the process are judged by what they did, not by impressions, and he weighs token
-cost as heavily as speed. Token cost is as important as task throughput, since over a week tokens are often the real limit on throughput (his fifth
-message of the process reviewer's notes, 2026-11-27, `docs/process/reviewer-notes.md`, which a check reads verbatim and so keeps
-his words).
+cost as heavily as speed. His words, from the process reviewer's notes (`docs/process/reviewer-notes.md`, his fifth message,
+2026-11-27):
 
-On how exact a figure must be: not 100% exact, only a broad understanding of where a task's time goes (his ruling on blocking
-time, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the task time breakdown (451 T243)").
+<!-- SOURCE: GM NOTES -->
+> Sure - something I didn't emphasize in my discussion of a process reviewer before but which is crucially important, is token cost.  That's just as important as task throughput, since over the course of a week, the real limit on throughput is often tokens.  So whatever metrics we gather must include token cost, such that our holistic assessment of whether things are getting better or worse includes the token costs of each task, ideally with some kind of breakdown.
+<!-- END SOURCE -->
 
-On why no single figure rules: many metrics are collected so that none of them has supremacy (the same notes,
-`docs/process/reviewer-notes.md`).
+On how exact a figure must be, his ruling on blocking time (`docs/process/process-decisions.md`, "What counts as blocking time"):
+
+<!-- SOURCE: GM NOTES -->
+> it doesn't have to be 100% exact ... what we're looking for here is just a broad understanding of where our time goes when we are implementing tasks.
+<!-- END SOURCE -->
+
+On why no single figure rules (the same notes, `docs/process/reviewer-notes.md`, line 268):
+
+<!-- SOURCE: GM NOTES -->
+> This is why we are trying to collect a lot of metrics and not give any one of them supremacy
+<!-- END SOURCE -->
 
 And the project's own rule, from the root `CLAUDE.md`: "when stuck, the next step is a measurement" (and
 `docs/process/spec-kit-and-reviews.md`: "when stuck, the next step is a MEASUREMENT, not another speculative edit").
@@ -63,8 +72,11 @@ Everything measured is built from a few units, each read by code named in the re
 Work runs in parallel (several builders, background runs, review agents), so summed machine minutes exceed the wall clock and say
 nothing about what held a task up. The task time breakdown therefore reports each kind of work twice: its **minutes** and its
 **blocking minutes**. What makes a minute blocking is the GM's ruling of 2026-11-25, recorded in `docs/process/process-decisions.md`, "What
-counts as blocking time (decided 2026-11-25)"; his words are in `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the task
-time breakdown (451 T243)".
+counts as blocking time (decided 2026-11-25)":
+
+<!-- SOURCE: GM NOTES -->
+> a minute should count as blocking. When something else is waiting on it to be done before it can be started. because that is a different standard than whether or not a different unrelated piece of work is able to be done at the same time ... if we need to decide which of two implementations to perform, and then in order to do that, we must perform research in order to know what is even correct, such that that research must complete prior to us beginning our implementation work, then that research is blocking. And that research would be blocking even if there was a different unrelated task happening in a different subagent at the same time.
+<!-- END SOURCE -->
 
 So blocking is a **dependency**: work blocks a task when that task's next step waits on its result.
 

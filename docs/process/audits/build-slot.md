@@ -23,7 +23,8 @@ covers: SHORTEST_S
 ---
 
 451 T284 (`rust/gate/crates/rustc/src/rustc/slot.rs`; the readers' category in
-`rust/gate/crates/measure/src/measure/where_time/columns.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a build slot instead of a builder cap (451 T284)". Each cargo call of `l7r-gate rust` that compiles - a
+`rust/gate/crates/measure/src/measure/where_time/columns.rs`). The GM, 2026-11-26: "wouldn't it be better to address that with some
+synchronization rather than pre-emptively limiting builders just in case?" Each cargo call of `l7r-gate rust` that compiles - a
 coverage build, a test build, a `cargo test`, clippy, a stage's `cargo run` - holds the `flock` of one of `L7R_BUILD_SLOTS` files
 under `~/.cache/l7r-build-slots/` for its length; a builder's checks and a landing's gate run the same code, so they take the same
 slots. A dead holder's slot is free at once (the lock is its open file's); the cargo a holder starts carries

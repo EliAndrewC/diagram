@@ -16,5 +16,6 @@ cadence-days: 30
 The table is `docs/records/measurements/2026-12-08/484-t01-inventory/table.md`; the commands and the budget readings are its `record.md`.
 It is the record of what feature 484's moves do and why, handed to the GM with the result (spec 484 US1 scenario 7), not a gate.
 
-The per-file audit (484 T29, the GM 2026-12-08, `specs/484-docs-dev-cleanup/request.md`, "One process folder, and a per-file audit (2026-12-08)") is the same folder's `per-file.tsv`, one keep / delete row for each docs/ path or unit, written by `t29-audit.sh`; its
+The per-file audit (484 T29, the GM 2026-12-08: "have we audited each file and directory to see whether it still needs to
+exist?") is the same folder's `per-file.tsv`, one keep / delete row for each docs/ path or unit, written by `t29-audit.sh`; its
 summary closes `table.md`.

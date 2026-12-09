@@ -62,7 +62,7 @@ byte-identity criterion below is retired. The known cost, accepted out loud: the
 of the `settlement/` package (towns, cities, the capital) were exercised by no live map until their tiers converted,
 so they were covered by tests instead - until 2026-11-07, when feature 444 deleted the package with the rest of the
 Python engine; the Rust stages in `rust/phases/` draw the hamlet tier alone, and the tiers above have no engine until
-they are ported. The Python gate held ONE floor, 100% over the whole tree (feature 174) - but the engine code the Rust port replaces, `docs/settings/coverage-exempt.json` (feature 448, the GM 2026-11-02, `specs/448-engine-coverage-relax/request.md`, "The GM's words, verbatim (dictated), 2026-11-02").
+they are ported. The Python gate held ONE floor, 100% over the whole tree (feature 174) - but the engine code the Rust port replaces, `docs/settings/coverage-exempt.json` (feature 448, the GM 2026-11-02: "We can relax that for the engine code at this pooint since that's going away, so long as we maintain it for our other Python code not currently slated to be removed (tools, automated checks for hand-drawn maps, etc).").
 A frozen map's defects against post-freeze rules are expected, not bugs; the fix is conversion.
 The frozen maps' renders (svg + png) are **write-once exhibits** (GM 2026-08-16), because nothing
 can faithfully re-derive them once the engine drifts. Since feature 178 no render is tracked, so the
@@ -130,7 +130,9 @@ the features filed for them (the frozen hamlets and villages, the towns, the cit
 each headed "feature 280"; read the one for the tier before drawing its first scripted map.
 
 **What a tier's generator must carry as PLACEMENT RULES, because no review judges it any more** (feature 294, GM
-2026-10-01: caste geography, agreement with a building's plan sheet and label placement are struck from the subagent review, each being something the placement rules handle once that map's generation is automated, `specs/294-settlement-review-rethink/request.md`, "2026-10-01 - the scope, after the session's review of the process"). The town and city generators owe, each as a rule its placer guarantees and a
+2026-10-01: caste geography, agreement with a building's plan sheet and label placement *"should be struck from the subagent
+review since every single one of those is something that the placement rules should handle once we have automated the
+generation of maps where they are relevant"*). The town and city generators owe, each as a rule its placer guarantees and a
 test proves:
 
 - **outcast geography** - segregated quarters, tanning, cremation, execution on marginal ground, on the way out, not among the

@@ -17,7 +17,9 @@ covers: standing orders of .claude/agents/spec-cycle.md: each nested reply waite
 covers: standing orders of .claude/agents/tier-cycle.md: the reviewer waited on in its own turn by make tier-review DO=reply (160 s a call); exactly one spec-fidelity MODE 4, its reply saved whole; recorded by make tier-review DO=record or DO=fixed; a refused record one fresh dispatch, at most two; the ledger row written; a one-line return
 ---
 
-464 T84. The GM, 2026-11-30, `specs/464-develop-to-main-tier/request.md`, "The GM, 2026-11-29 (evening): the develop-to-main promotion's time, and its low-hanging fruit", asking why the session still carried agent-waiting chatter and spec work that was no longer its job (`specs/464-develop-to-main-tier/request.md`, "The GM, 2026-11-29 (evening): the develop-to-main promotion's time, and its low-hanging fruit"). 461 T129's thin coordinator refused the session's spec edits but left it running the loop:
+464 T84. The GM, 2026-11-30: "I'm still seeing a LOT of chatter in this session for stuff like > Agent ... is waiting on its own
+background work ... Is that not a change we've made yet?" and "also a lot of stuff about specs and such - I thought that was not a
+job for the main session anymore". 461 T129's thin coordinator refused the session's spec edits but left it running the loop:
 spec-amend, spec-fidelity, the verdict back, the verify round, the ledger rows, the task line - six turns and as many wakes a review.
 
 Weighed and not taken: Workflows in `.claude/workflows/` in the shape of `check-wave` (the probe showed a defined agent may

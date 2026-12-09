@@ -41,7 +41,9 @@ keep the assembled order, and the order decides which definition wins where two 
 
 ## The record is written PER ENTRY, and the pages are assembled (feature 258)
 
-The GM, 2026-09-20, `specs/258-split-the-record-into-per-entry-files/request.md`, "The first message - the design question"
+The GM, 2026-09-20: *"split our questions into individual files and split our citations into individual
+files so that they get assembled into documents that are identical to what we have now ... but where
+when you have to make an edit, then you are opening a file which is relatively small."*
 
 | what you want | where it is |
 |---|---|
@@ -114,7 +116,8 @@ group's writing declares `<!-- page-load: kind=<kind> -->`, one of `check`, `ass
 is not capped. Keys are not known before writing, so `make reserve` refuses a write session's eleventh registry key
 with the continuation: the session writes its unreached items to `$L7R_CONTINUE`, commits and stops, and the runner
 queues that brief next, before the group's checks. Escapes: `WRITE_CAP_OK='<reason>'`, `KEY_CAP_OK='<reason>'`,
-each logged. **A brief's `Blocks:` line** (451 T243, the GM 2026-11-25, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the task time breakdown (451 T243)"): a brief carries `Blocks: <feature>
+each logged. **A brief's `Blocks:` line** (451 T243, the GM 2026-11-25: "to the extent that we can pass that kind of
+context clues to our tooling when the data is collected ... that will make it easier"): a brief carries `Blocks: <feature>
 T<n>` when that task's next step waits on the page's result (research deciding which of two implementations to build),
 `Blocks: none` when it runs beside other work; the runner writes it on the session's `Phase` line, and `make task-time`
 books the session's time as blocking that task, none given as blocking nothing. **Coordination files by line**: 619 whole reads of the claims file, 418 of handoffs and 388 of checks
@@ -131,9 +134,11 @@ that is not a format rule: who the reader is.
 ## Who the record is for, and how it is organized for them (GM 2026-09-05, feature 180)
 
 The reader this record ultimately serves is not the next session - it is the person looking at an
-interactive map. The GM describes them in `specs/180-references-as-questions/request.md`, "The GM's request, verbatim": casual RPG
-enthusiasts who want to learn a little more about why these settlements are the way they are. They are curious, not
-scholarly, and should not meet an overwhelming wall of text before they reach what they came for.
+interactive map. The GM's description of them: *"casual RPG enthusiasts who might be interested to
+learn a little more about why these settlements are the way that they are. You know, like the different
+types of crops that are grown, that kind of thing."* They are curious, not scholarly, and *"they are not
+immediately presented with an overwhelming amount of third party sources that they could go read to
+become an expert."*
 
 **So the record is organized as QUESTIONS**, and the reader reaches it through a chain with one step per
 level of curiosity:
@@ -147,8 +152,8 @@ level of curiosity:
    where the well-formatted markdown gives the finding, the decision it drove and any disclosed liberty.
 4. **The sources.** Every section ends in a `**Sources:**` line, and every key in [`SOURCES.html`](../../../../research/sources/)
    carries the URL where the work can be read (constitution v2.13.0), so a reader who truly wants to
-   check can - which shows the map rests on actual research and lets them read the public source linked
-   (the same request).
+   check can - *"which both demonstrates that this was based on actual research and also gives them the
+   ability to go read Wikipedia or whatever other public source we have linked to."*
 
 The sources are deliberately one click further out than the questions. A reader who stops at step 2 has
 learned what was looked into; one who stops at step 3 has the answer; the works themselves are for the
@@ -159,7 +164,9 @@ reader who asks for them.
 - **Its heading is the question a reader might ask from the map**, and the answer may follow in the same
   line - *"How close does a farmhouse stand to the paddy? Up against it - but never on the bund"*, *"Is
   every farmhouse reached by a lane, and in what FORM?"*. A heading is the line the reader sees on the
-  modal, so write it for them. **The bookkeeping is never in the heading** (GM 2026-09-07, `docs/gm-rulings.md`, "Its heading is the question a reader might ask from the map (2026-09-07)"): the date, the feature and the task - *"researched 2026-08-27, feature 133 T41"* - go in an HTML
+  modal, so write it for them. **The bookkeeping is never in the heading** (GM 2026-09-07: *"A parenthetical
+  footnote is not useful to a human. If it is useful to you for your future efforts, then you should save it as an
+  HTML comment"*): the date, the feature and the task - *"researched 2026-08-27, feature 133 T41"* - go in an HTML
   comment on the line after the heading, `<!-- researched 2026-08-27, feature 133 T41 -->`, where a session parsing
   the page reads it and a reader never sees it. The 28 headings that carried one were converted on 2026-09-07 and
   their anchors recomputed (`interactive/sources.py` `github_anchor` of the clean text); `question_text` still
@@ -171,8 +178,12 @@ reader who asks for them.
 - **A class's explanation names the entries it was written from** (`interactive/classes.py`, the `entry`
   field), and that pointer is the whole of what puts a question on a modal: the page resolves it at
   write time, so a new section reaches every map the moment a class entry names it. Nothing is re-typed.
-- **The questions the GM has said they will add** are of this kind (their words are in `specs/180-references-as-questions/request.md`, "The GM's request, verbatim"). Each is a research entry with its citations first, and only then a line on a modal. Feature
-  180 added none of them - it shows only the questions the record already held (the same request); the GM will say at a later time which new
+- **The questions the GM has said they will add** are of this kind, in their words: *"how many farmers
+  lived in each farmhouse, or why are there more rice plots than there are farmhouses, and how many rice
+  plots were farmed by each farmhouse, or how many different types of crops were grown, that kind of
+  thing."* Each is a research entry with its citations first, and only then a line on a modal. Feature
+  180 added none of them - it shows only the questions the record already held (*"For now, you can just
+  limit yourself to the questions that we already have"*); the GM will say at a later time which new
   questions they want added to what is shown.
 
 ## Five labels, and the GM's line between two of them (GM 2026-09-05, feature 183; the fifth GM 2026-11-25, feature 451 T236)
@@ -180,14 +191,15 @@ reader who asks for them.
 An entry's finding, and the class explanation written from it, carries one of FIVE labels (constitution
 XII): **accurate**, **deviation**,
 **convention**, **guess** (searched, the record silent), **unresearched** (not yet searched: a best guess drawn
-meanwhile, owing no search and no note until `make research-backlog`'s backlog reaches it; the GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess"). The GM's rule for the two in the middle, verbatim (its words are the rule; `specs/183-deviation-versus-drawing-convention/request.md`, "The GM's request, verbatim"): a deviation is *"our
+meanwhile, owing no search and no note until `make research-backlog`'s backlog reaches it; the GM: *"unresearched
+would mean that we know we have not yet checked"*). The GM's rule for the two in the middle, verbatim: a deviation is *"our
 fictional setting being different from the actual history and historical places it is based on"*; a map
 drawing convention is *"rendering glyphs on a map which are differently scaled or differently colored than
 what the features would be in order to make the map more readable and legible to human eyes."* So the
 oversized wellhead, the 6 ft hokora, the stand-level bamboo glyph, the dark bund beads and a stream drawn
 by rank are CONVENTIONS; a hamlet with no headman, the 6:4 dike reading and the 30 ft trunk road are
 DEVIATIONS. A convention's modal note is written in the GM's form - *"Note: we have rendered the bund
-beans as ... in order to make them visible on the map at this scale"* (the same request) - and ends with the real size or
+beans as ... in order to make them visible on the map at this scale"* - and ends with the real size or
 color from the record, or says in so many words that it was searched for and not found. Write the word
 the same way in the entry, the rule file, the code comment and the map's notes: since feature 183 the
 record says "a map drawing convention" wherever it used to say "a deviation for legibility".

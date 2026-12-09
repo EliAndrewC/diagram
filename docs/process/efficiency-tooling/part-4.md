@@ -45,12 +45,15 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
   the record (`make audit`, `l7r-gate measure gatecost <target>`), never written here.
 - `make done` reports every failure together: fix them all, re-run once. Background the final gate
   and act on its notification; never poll.
-- **Speed work may ALWAYS change maps** (the GM, 2026-10-18, `specs/387-scale-the-placement-loops/request.md`, "Amendment 1, continued - the GM, 2026-10-18 (verbatim, mid-turn)"; earlier 2026-09-30, feature 297). A faster
+- **Speed work may ALWAYS change maps** (the GM, 2026-10-18: *"anytime we are trying to make things faster, it's always okay
+  for maps to change, so long as the changes don't violate our research findings"*; earlier 2026-09-30, feature 297). A faster
   placer that decides differently is held to the rules and the research claims - the cohort, the landing cohort, the gate,
   impl-drift on the code it touched - rather than to identical output; an equivalence test is needed only where an answer is
   kept on purpose.
 - **No port or change is held to its bytes** (the GM, 2026-11-18, feature 449 T180, constitution XIII "A differing output is
-  not a regression"). After a round-arbiter ruling held a port's diagnostics to PIL's exact pixels on formats nobody passes, `specs/449-rust-codebase/request.md`, "2026-11-18, exactness again", and *"we should definitely amend our project guidelines and speckit constitution and whatever else we need to
+  not a regression"). After a round-arbiter ruling held a port's diagnostics to PIL's exact pixels on formats nobody passes:
+  *"And whyyyyy did the arbitur rule that things must match exactly when I keep saying they don't have to so long as everything
+  works?!?!"*, and *"we should definitely amend our project guidelines and speckit constitution and whatever else we need to
   update to clarify this and remove any references to things needing to be bitwise identical or anything like that as an
   exactness standard"*. His rule, for every port and every change, not maps alone: an output may differ from what it replaces -
   bytes, pixels, wording, order, format - so long as everything works: its tests pass, it does its job for its callers, its
@@ -69,7 +72,8 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
   (`settlement/_geom/indexes.py`) and asks it per candidate; a plan that adds one says how it is
   indexed.
 - Edit with `Edit`, not heredoc'd Python; a mechanical sweep uses `scripts/gates/l7r-gate.sh patch <file>`.
-- A potentially large file is edited through tooling, never opened and edited by hand (feature 376, GM 2026-10-10, `specs/376-research-group-fixed-costs/request.md`, "The GM's request (verbatim, 2026-10-10, session "Diagram research")"),
+- A potentially large file is edited through tooling, never opened and edited by hand (feature 376, GM 2026-10-10: *"any
+  time we have a process that requires editing a potentially large file, then we should use tooling to edit the file"*),
   as `make tick` edits `tasks.md`: the research claims sheet through `make research-claim` / `research-claims`. A new
   process that needs one gets its make target with it.
   Foreground-regenerate only the motivating map. Read derived data from the recorded manifest, not by

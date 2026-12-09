@@ -16,9 +16,15 @@ covers: LAND_TIER_CHECKS
 
 The rulings behind it, the GM's words (`specs/461-landing-lane/request.md`):
 
-- 2026-11-28 (evening), on why standards are checked here and not before develop, `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): more than two tiers - correctness is not the same as project standards"
-- 2026-11-28 (evening), the three branches, `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): option 3, as three branches"
-- 2026-11-29, the dependents' tests, `specs/461-landing-lane/request.md`, "The GM, 2026-11-29: the crates built on a changed crate are retested at develop-to-main, not staging-to-develop, absent precedent"
+- 2026-11-28 (evening), on why standards are checked here and not before develop: "it is perfectly legitimate to have that be a
+  thing that we gate on because code coverage is important. However, I don't think that having some uncovered code should
+  necessarily be a thing that blocks us from using what has already been completed in a previous task in order to perform a
+  follow-up task. because that is not an issue with the correctness of what we are doing. That is an issue with our project
+  standards not being fully met."
+- 2026-11-28 (evening), the three branches: "a lengthier landing process  are needed based on the full set of integration and
+  correctness checks before things make their way all the way to main."
+- 2026-11-29, the dependents' tests: "for now doing it at the develop to main level seems sensible to me unless you have data
+  indicating otherwise."
 
 461 FR-008 ("Nothing of the existing checks is dropped: a change lands only through the same gate and push checks as today") is
 the spec's, not his words. What each check's place at this tier rests on is listed, with whose words put it there, in
