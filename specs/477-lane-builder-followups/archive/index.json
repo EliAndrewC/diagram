@@ -1460,6 +1460,9 @@
       ],
       "T278": [
         "tasks-done/088-T278-T278.md"
+      ],
+      "T284": [
+        "tasks-done/089-T284-T284.md"
       ]
     }
   },
@@ -1607,7 +1610,8 @@
       "tasks-done/085-T282-T282.md",
       "tasks-done/086-T283-T283.md",
       "tasks-done/087-T275-T275.md",
-      "tasks-done/088-T278-T278.md"
+      "tasks-done/088-T278-T278.md",
+      "tasks-done/089-T284-T284.md"
     ]
   },
   "bound": 20000
