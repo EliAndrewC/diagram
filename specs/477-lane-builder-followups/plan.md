@@ -274,40 +274,7 @@ Decisions:
 
 **Decided by a measurement?** no
 
-<!-- plan-archive: T311 to T311 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
-
-### T313 (the hand-in's Decisions ask read the review tier in force, not the tier on the task's brief line as 477 T309 made the tick read - filed beside T309, 5df7e503e7)
-
-- **Approach**: `land`'s `hand_in/decisions.rs` gains `tier(asked)`, the hand-in's one tier: `task`'s `tick::briefed::of(tree, feature, tasks)`, T309's reader opened to a hand-in's tasks (the last `brief` line of the pool's log naming any of them, a line with no `tier` read by its `utc` against T309's cutoff 2026-12-09T14:48:38Z, the tier in force only where no brief names them; `briefed::tier` now calls it, its reading unchanged). The Decisions refusal asks it in place of `review_tier_at`, and so does the hand-in's other plan ask, the review asked again of a repair's section (`hand_in.rs`'s `review_again` call), so one hand-in is judged by one tier. The refusal's words say `review-tier is <tier> (the task's brief line)`, not `(make tiers)`, which named the tier in force. RED FIRST (2026-12-09, `make rust-test CRATE=rust/gate/crates/land ONLY=land::hand_in::decisions`): the new test `the_list_is_asked_by_the_tier_the_task_was_briefed_at` judges 13 hand-ins across the two tiers in force; the old code answered 6 wrongly - at builder in force T05 (briefed develop-to-main), T06 (no tier, before the cutoff), T10 and T11 (a later brief, a bundle's, at staged-to-develop) were let through with no list; at develop-to-main in force T07 (briefed builder) and T08 (no tier, from the cutoff on) were refused for one. The new code: 0 wrong; `land::hand_in` 173 passed.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the tier reader shared | `briefed::of`, T309's `briefed_tier.rs` unchanged and green | n/a | none | n/a |
-| the Decisions and review-again asks | `decisions/tests.rs`'s new test, 6 of 13 red on the old code | n/a | none | n/a |
-
-### T313 Approach (checklist part A)
-
-1. **The goal, in the world.** A builder briefed at develop-to-main who hands in after the switch to builder is asked for its Decisions list, as its brief said, not a plan section; one briefed at builder and handed in after a switch back is asked for its section, not let through on a list.
-2. **The constraints.** The task line; `ask:pre-review-switch-blocks-old-ticks`'s ruling (`specs/477-lane-builder-followups/arbiter.jsonl`, 2026-12-09T14:50:00Z): a switch is never applied to work briefed before it; the brief's note: reuse T309's reading, no second one.
-3. **Where each comes from.** G: the ruling and the task line; O: the red-first's 6 of 13.
-4. **Do they describe the world here?** The pool's log's brief lines carry `tier` since T309 and `utc` always (`builder_brief.rs`'s `logged`); the reading is the tick's own, so tick and hand-in agree on every task.
-5. **The order.** After T309 (its reader); before nothing.
-6. **The exits.** Green: the new test and `land::hand_in` green, `make builder-checks` on task and land but for the two reds of T320. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none - `review_tier_at` has two readers in the hand-in (`decisions.rs`, `hand_in.rs`'s review-again), both moved; the plan section's own ask goes through the tick's refusal, which T309 already moved.
-8. **The budget.** One landing.
-9. **Done, measured.** The red-first's 13 cases right, measured 2026-12-09 (`make rust-test CRATE=rust/gate/crates/land ONLY=land::hand_in`); the hand-in fixture's brief line (`hand_in/tests.rs`'s `brief`) written as `make builder-brief` writes it, `utc` and `tier`, its tier-switch test briefing again after its switch.
-10. **Before moving a constant.** n/a - T309's cutoff `SWITCHED` read, not moved.
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** A builder handing in after a switch is asked what its brief told it to write, not the other review's artifact.
-
-**Found and left?**
-- Not fixed here: `land::tests::a_landing_reads_its_own_escapes_and_logs_to_the_census` and `land::tests::mixed::a_tick_refused_in_one_feature_puts_every_feature_s_ticks_back` fail on the base f98dbded54 with this task's change set aside (run alone, 2026-12-09) - the tick lets through a plan changed since its CLEAR, its tier read as builder, so the cause is not the tier; outside this task's hand-in. Filed as T320; lands before T304.
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-<!-- plan-archive: T286 to T286 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
+<!-- plan-archive: T311 to T313 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 ### T312 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -394,40 +361,7 @@ Decisions:
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 
-<!-- plan-archive: T297 to T297 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
-
-### T320 (the land crate red on base f98dbded54: two land tests asserted a tick refused on a plan block outside the ticked task's own section, the scope 477 T311 rightly narrowed)
-
-- **Approach**: the two red tests, `land::tests::a_landing_reads_its_own_escapes_and_logs_to_the_census` (tests.rs) and `land::tests::mixed::a_tick_refused_in_one_feature_puts_every_feature_s_ticks_back` (tests/mixed.rs), changed their fixture's plan.md OUTSIDE every task's section (the first replaced the preamble's line, the second appended `more` after it) and asserted the tick's plan gate refused. 477 T311 (b16b16131e) made the tick ask only the task's own section and what it cites, naming the rest unasked on a passing tick, so both ticks now pass: the tests asserted the old rule a change rightly replaced. Each fixture now writes its change into `## T1 one`, T1's own section, which the tick still asks, so each test pins what it was written for (451 T94's escapes and census, 461 T101's put-back of every feature's ticks) under the new scope. No production code changes. Red-first: on the base, `make rust-test CRATE=rust/gate/crates/land ONLY="<the two tests>"` 0 passed, 2 failed (`left: 0 right: 0` at tests.rs:964; `Ok(0)` for `Ok(2)` at tests/mixed.rs:218), observed 2026-12-09; after the change 2 passed, and `make builder-checks CRATE=rust/gate/crates/land` 684 passed, 0 failed.
-- Decisions:
-  - **T320-D1** the culprit is 477 T311, not 477 T309: a temporary print in `tick::briefed::of` (removed before the commit) showed both fixtures' ticks read review-tier `builder` (the fixture's own switches.json, no brief line in its pool log), so T309's brief-line tier kept the plan clause asked; what changed is WHAT it asks - the fixtures' plan.md has no `T1` section, and T311's scope holds only the task's own section and its citations, so the preamble change is named, not refused. T298, T317 and T313 touch no tick plan scope (T317 is the push's, which keeps the wide scope).
-  - **T320-D2** the tests are changed, not the code: T311's plan section (CLEAR in round 1) decided the narrower tick scope deliberately (T311-D3: the rest is named on the passing tick and still refused at the push), and its exits named `land::cheap` alone of this crate's tests, so these two were never run against it.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the land tests' fixtures | pinned by those tests themselves | this block | none | n/a |
-
-### T320 Approach (checklist part A)
-
-1. **The goal, in the world.** The land crate green on the base, so a lane batch carrying it no longer fails on tests that assert a retired rule.
-2. **The constraints.** 477 T311 (a tick asks its own section and what it cites); 477 T309 (the brief line's tier decides whether the clause is asked); 451 T94 and 461 T101, what the tests pin.
-3. **Where each comes from.** R: T320's task line; R: T311's plan section and commit b16b16131e; O: the red run on the base (0 passed, 2 failed, 2026-12-09) and the temporary tier print (both ticks at `builder`).
-4. **Do they describe the world here?** Yes: the tier read `builder` in both fixtures, and the fixtures' plans hold no T1 section, which is exactly the case T311 stopped refusing.
-5. **The order.** After 477 T311 and T309, both on the base.
-6. **The exits.** Green: both tests pass and `make builder-checks CRATE=rust/gate/crates/land` is clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: the whole land crate runs green after the change (observed 2026-12-09, method: `make builder-checks CRATE=rust/gate/crates/land`, 684 passed), so no other land test asserted the wide tick scope.
-8. **The budget.** One landing.
-9. **Done, measured.** `make builder-checks CRATE=rust/gate/crates/land`: 684 passed, 0 failed, and the crates built on it compiled (observed 2026-12-09, method: that run's output).
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** Not a defect of the code: the tests asserted the tick scope T311 rightly replaced; the visible effect was every lane batch carrying the land crate red.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T297 to T320 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 ### T321 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
