@@ -160,3 +160,7 @@ hand-in that records the change - I authorize it"*. Applied: that record (461 T1
 The GM, the evening of 2026-11-29, recorded until 484 T49 only in `docs/records/measurements/2026-11-30/461-t243-like-restated/results.md`, "T198: T31's after figures over 19:26Z-03:26Z": *"if this landing doesnt
 work we should take more drastic action"*; then *"if there are e.g. test failures, future runs will catch them and this is
 blocking EVERYTHING"*. Applied: main fast-forwarded to develop by hand that night (f844f7ffce, 08ad203da2), as that record says.
+
+## Quote what you cite (2026-09-07)
+
+The GM, 2026-09-07 (moved here by 484 T06 from `docs/guidance/research/research-doctrine.md`, "Quote what you cite", which applies it): *"it is correct to make L7R setting notes an exception to the citation rule, so that should indeed be a documented exception"*

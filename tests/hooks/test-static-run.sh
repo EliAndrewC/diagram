@@ -60,13 +60,13 @@ out=$(cd "$T/a" && STUB_RED=$'rust lint\nrust cover' make --no-print-directory s
 [ "$rc" != 0 ] && ok "the run is red (exit $rc)" || no "the run is red" "(exit $rc)"
 seen out -q 'lint FAILED on rust/stub' && ok "lint's red is shown" || no "lint's red is shown" "$out"
 seen out -q 'cover FAILED on rust/stub' && ok "coverage's red is shown" || no "coverage's red is shown" "$out"
-seen out -q 'static FAILED: 2 of 17 steps red - rust lint, rust cover' \
+seen out -q 'static FAILED: 2 of 18 steps red - rust lint, rust cover' \
   && ok "the last line names both reds" || no "the last line names both reds" "$(tail -3 <<< "$out")"
 for w in "rust dead" "check spec-lint --delta" "check audit-register --delta" "check guard-deps" "make-docs . --check" "layout ran --selftest"; do
   grep -q "^$w" "$T/a/scripts/gates/calls" 2>/dev/null && ok "the step after the reds ran: $w" || no "the step after the reds ran: $w"
 done
 n=$(wc -l < "$T/a/scripts/gates/calls" 2>/dev/null || echo 0)
-[ "$n" = 17 ] && ok "all 17 steps ran" || no "all 17 steps ran" "($n)"
+[ "$n" = 18 ] && ok "all 18 steps ran" || no "all 18 steps ran" "($n)"
 grep -qx 'log usage --tool static-run --kind check --outcome refused' "$T/a/scripts/gates/usage" 2>/dev/null \
   && ok "the red run is recorded refused" || no "the red run is recorded refused" "$(cat "$T/a/scripts/gates/usage" 2>/dev/null)"
 
@@ -74,7 +74,7 @@ echo "== 2. all green: exit 0, each step's output under its header =="
 fixture "$T/b"
 out=$(cd "$T/b" && make --no-print-directory static 2>&1); rc=$?
 [ "$rc" = 0 ] && ok "the run is green" || no "the run is green" "(exit $rc) $out"
-seen out -q 'static: all 17 steps green' && ok "the green line" || no "the green line" "$(tail -2 <<< "$out")"
+seen out -q 'static: all 18 steps green' && ok "the green line" || no "the green line" "$(tail -2 <<< "$out")"
 seen out -q '== static: rust dead ==.* green [0-9.]* s' && ok "a step's header" || no "a step's header"
 seen out -q '^ran rust dead$' && ok "a step's output shown" || no "a step's output shown"
 grep -qx 'log usage --tool static-run --kind check --outcome passed' "$T/b/scripts/gates/usage" 2>/dev/null \
@@ -89,19 +89,19 @@ echo "== 4. LINT_OWN reaches rust lint --own, in one wide slot (468 T225); a red
 fixture "$T/d"
 out=$(cd "$T/d" && STUB_RED='check conflict --tracked' make --no-print-directory static LINT_OWN=origin/main 2>&1); rc=$?
 grep -qx 'rust lint --own origin/main --wide' "$T/d/scripts/gates/calls" && ok "lint --own origin/main" || no "lint --own origin/main" "$(grep lint "$T/d/scripts/gates/calls")"
-seen out -q 'static FAILED: 1 of 17 steps red - check conflict --tracked' && ok "a non-Rust red named" || no "a non-Rust red named" "$(tail -2 <<< "$out")"
+seen out -q 'static FAILED: 1 of 18 steps red - check conflict --tracked' && ok "a non-Rust red named" || no "a non-Rust red named" "$(tail -2 <<< "$out")"
 
 echo "== 5. each step writes its own Phase line the moment it ends: a red's kept log and first findings, while coverage still runs =="
 fixture "$T/e"
 out=$(cd "$T/e" && STUB_SEE_LINT=1 STUB_RED='rust lint' make --no-print-directory static 2>&1); rc=$?
 seen out -q 'cover saw no lint line' && no "lint's line written while coverage ran" "$(grep -E 'saw no' <<< "$out")" \
   || ok "lint's line written while coverage ran"
-seen out -q 'static FAILED: 1 of 17 steps red - rust lint' && ok "only lint red" || no "only lint red" "$(tail -2 <<< "$out")"
+seen out -q 'static FAILED: 1 of 18 steps red - rust lint' && ok "only lint red" || no "only lint red" "$(tail -2 <<< "$out")"
 P="$T/e/scripts/gates/phases"
 n=$(grep -c 'event-log phase' "$P" 2>/dev/null || echo 0)
-[ "$n" = 17 ] && ok "one Phase line a step" || no "one Phase line a step" "($n)"
+[ "$n" = 18 ] && ok "one Phase line a step" || no "one Phase line a step" "($n)"
 line=$(grep ':rust lint:' "$P" 2>/dev/null)
-grep -Eq -- "--root $T/e --src static .*static:[0-9.]+:[0-9.]+:1:rust lint:l7r-static-failed/[^ ]+-4-p[0-9]+\.log$" <<< "$line" \
+grep -Eq -- "--root $T/e --src static .*static:[0-9.]+:[0-9.]+:1:rust lint:l7r-static-failed/[^ ]+-5-p[0-9]+\.log$" <<< "$line" \
   && ok "the red line: step, span, code, name, kept log" || no "the red line: step, span, code, name, kept log" "$line"
 grep -q -- '--finding rust-checks: rust lint FAILED on rust/stub' <<< "$line" && ok "the red line's first finding" || no "the red line's first finding" "$line"
 kept=$(sed -n 's/.*:rust lint:\(l7r-static-failed\/[^ ]*\)$/\1/p' <<< "$line")

@@ -49,6 +49,7 @@ step() { LABELS+=("$1"); shift; CMDS+=("$(printf '%q ' "$@")"); }
 step "check file-scale --selftest"    "$G" check file-scale --selftest
 step "check file-scale"               "$G" check file-scale .
 step "check question-size --all"      "$G" check question-size --all
+step "check md-size --all"            "$G" check md-size --all
 step "claims coverage --rust"         "$G" claims --root "$ROOT" coverage --rust
 if [ -n "${LINT_OWN:-}" ]; then
   step "rust lint --own $LINT_OWN"    "$G" rust lint --own "$LINT_OWN" --wide
