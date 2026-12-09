@@ -1490,6 +1490,9 @@
       ],
       "T290": [
         "tasks-done/098-T290-T290.md"
+      ],
+      "T288": [
+        "tasks-done/099-T288-T288.md"
       ]
     }
   },
@@ -1647,7 +1650,8 @@
       "tasks-done/095-T269-T269.md",
       "tasks-done/096-T270-T270.md",
       "tasks-done/097-T289-T289.md",
-      "tasks-done/098-T290-T290.md"
+      "tasks-done/098-T290-T290.md",
+      "tasks-done/099-T288-T288.md"
     ]
   },
   "bound": 20000
