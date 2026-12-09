@@ -38,12 +38,6 @@ fn hit(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-static READ_GUARD: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(/scripts/(?:hooks/)?[\w-]+-hooks\.sh|/\.claude/settings\.json|/dev/switches\.json|/tests/rolls\.py)$",
-    )
-});
-static SUITE: LazyLock<Regex> = LazyLock::new(|| re(r"/tests/hooks/test-[\w-]+-hooks\.sh$"));
 static RECIPE_COMMENT: LazyLock<Regex> =
     LazyLock::new(|| re(r#"^\t\s*@?\s*:\s+"((?:[^"\\]|\\.)*)""#));
 static UNESCAPED_SUBST: LazyLock<Regex> = LazyLock::new(|| re(r"(?<!\\)\$\$[({]"));
@@ -63,13 +57,14 @@ fn git_out(path: &str, arg: &str) -> String {
         .to_owned()
 }
 
-static GRANTED: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(/scripts/(?:hooks/)?[\w-]+-hooks\.sh|/\.claude/settings\.json|/dev/switches\.json|/tests/rolls\.py)$",
-    )
-});
+/// The work budgets: a guard file `make guard-edit` refuses and a Read is not told of, its writers the budget targets (449 T225).
+fn budget(path: &str) -> bool {
+    path.ends_with("/docs/settings/work-budget.json")
+}
 
-/// The files `make guard-edit` grants (feature 170 amendment 1; feature 429: the guards live in scripts/hooks/).
+/// The files `make guard-edit` grants (feature 170 amendment 1): every file the hook holds by name (`named`) but the work budgets -
+/// THE one list since 477 T307, where a list of its own still named `dev/switches.json` after 484 T13 moved it, so the permit the
+/// hook's refusal named was refused.
 fn grantable(path: &str) -> bool {
     // `<clone>/context-cap:<agent id>`: `make context-ok`'s per-agent permit past the context cap (451 T13, plan D9)
     let context_cap = path.rsplit_once("/context-cap:").is_some_and(|(_, aid)| {
@@ -78,14 +73,8 @@ fn grantable(path: &str) -> bool {
                 .chars()
                 .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
     });
-    (hit(&GRANTED, path) && !hit(&SUITE, path))
-        || root_makefile(path)
-        || guard_source(path)
-        || context_cap
+    (named(path) && !budget(path)) || context_cap
 }
-
-// GUARD_EDIT_OK: feature 467 T23 - fixing a guard: the name rule moved to l7r_shared, which make builder-done reads too
-use crate::shared::guard_files::source as guard_source;
 
 /// `l7r-guard permit grant <file> <reason>` (`make guard-edit`, from `hm_guard_permit.py`, feature 449 T051): the reason stated once, outside the file, honored for an hour.
 #[must_use]
@@ -199,8 +188,9 @@ fn root_makefile(path: &str) -> bool {
 /// The text a Read of a guard file is told, or None: none for a copy the scratch rule frees (467 T07), since its edit passes.
 // GUARD_EDIT_OK: feature 467 T07 - a Read of a scratch copy of a guard file is no longer told it is a GUARD file
 pub(crate) fn read_context(path: &str) -> Option<&'static str> {
-    let guard = hit(&READ_GUARD, path) || root_makefile(path) || guard_source(path);
-    if !guard || hit(&SUITE, path) || scratch(path) {
+    // 477 T307: the one list (`named`), as the edit is judged; a Makefile below the top is told nothing, as before
+    let makefile_below = path.ends_with("/Makefile") && !root_makefile(path);
+    if !named(path) || budget(path) || makefile_below || scratch(path) {
         return None;
     }
     Some(if path.ends_with("/tests/rolls.py") {

@@ -474,3 +474,28 @@ fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
     let got: Vec<bool> = kept.iter().map(|f| read_context(f).is_some()).collect();
     assert_eq!(got, [true; 5], "{kept:?}");
 }
+
+/// 477 T307 (found by 477 T290, 2026-12-09): the edit hook held `docs/settings/switches.json` and named `make guard-edit`, which
+/// refused it as no guard file - `grantable` and the Read reminder kept a list of their own, still at `dev/switches.json` after 484
+/// T13 moved it. All three now read the one list (`named`); the work budgets stay ungranted (their writers are the budget targets).
+#[test]
+fn every_file_the_hook_holds_is_granted_and_told_on_a_read() {
+    for held in [
+        "/r/docs/settings/switches.json",
+        "/r/scripts/hooks/a-hooks.sh",
+        "/r/.claude/settings.json",
+        "/r/tests/rolls.py",
+        "/r/rust/guard/src/lib.rs",
+    ] {
+        assert!(super::named(held), "{held} is held");
+        assert!(super::grantable(held), "{held} is granted");
+        assert!(read_context(held).is_some(), "{held} is told on a Read");
+    }
+    let budget = "/r/docs/settings/work-budget.json";
+    assert!(super::named(budget) && !super::grantable(budget));
+    assert_eq!(read_context(budget), None);
+    for gone in ["/r/dev/switches.json", "/r/docs/settings/ratchets.json"] {
+        assert!(!super::grantable(gone), "{gone} is not granted");
+        assert_eq!(read_context(gone), None);
+    }
+}
