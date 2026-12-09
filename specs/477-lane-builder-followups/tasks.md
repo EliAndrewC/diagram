@@ -66,6 +66,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T308 make request-split F= (477 T294, bbd7b2490d) must be rerun by hand whenever a request.md passes the md-size bar again - the session appends the GM's words to request.md most turns he speaks, so run the split when a commit or make file-staged finds a request.md over the bar (or have the append go through a make target that splits), rather than leave it for the next lane gate's md-size red
       research: rendering
+- [ ] T309 a tick honors the review tier its task was briefed at (ask:pre-review-switch-blocks-old-ticks, ruled process-fault, its tooling_fix): make builder-brief's brief line in the pool log records the review tier in force (it records none today: 477 T308's brief line is kind and reuse only), and the promotion tick's plan-review clause (plan::tick_gate's 'plan decisions have no current CLEAR review (feature 243)') requires a CLEAR plan review only for a task whose brief line says builder - a brief with no tier recorded reads as develop-to-main; then tick the tasks the switch blocked (477 T307 and every task briefed before 477 T308's brief, 2026-12-09T14:48:38Z) by make tick under their brief's tier
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
