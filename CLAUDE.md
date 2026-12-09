@@ -6,6 +6,10 @@ This repository is the diagram project of the GM's L5R worldbuilding: building p
 (Mode B), deliberately one package (`docs/guidance/maps/package-boundary.md`). This file holds what every session needs every time
 and an index; the detail is in the `docs/` topic files it names, each opening with "Load this file when:".
 
+The process tooling (the lane, builders, guards, reviews; mostly `rust/gate/`, `rust/guard/`, `scripts/`) has outgrown the map
+project it serves, by design: the GM plans to extract it into its own project, and its size is not a concern to raise
+(`docs/gm-rulings.md`, 2026-12-09).
+
 | you are | read |
 |---|---|
 | drawing a map or a building plan | `docs/guidance/maps/usage.md` (Mode A detail: `docs/guidance/maps/buildings.md`; before scripting a settlement map, `docs/guidance/maps/migration-plan.md`) |
