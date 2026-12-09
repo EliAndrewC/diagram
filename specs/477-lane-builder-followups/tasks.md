@@ -72,6 +72,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T311 under review-tier builder a task's tick asks the WHOLE feature's plan review be current, so in a busy feature it is never CLEAR: check-2132 refused 477 T308's tick ('3 block(s) of plan.md changed since their review') though T308's own section was reviewed CLEAR in round 1 - other builders' sections, written in parallel, staled it; the pre-review trial (BUILDER_PRE_REVIEW) cannot tick in 477 - a task's tick should ask that ITS section and the blocks it cites are CLEAR, not every block of the feature's plan
       research: rendering
+- [ ] T313 the hand-in's Decisions-list ask (land's hand_in/decisions.rs, 461 T171) reads the review tier in force, not the tier on the task's brief line as 477 T309 (f61cc77a1b) made the promotion tick do: a task briefed at develop-to-main and handed in after the switch to builder is asked for a plan section it was told not to write, and one briefed at builder handed in after a switch back is let through on a Decisions list - read the brief line's tier, with T309's cutoff (no tier recorded: builder from 2026-12-09T14:48:38Z, develop-to-main before)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
