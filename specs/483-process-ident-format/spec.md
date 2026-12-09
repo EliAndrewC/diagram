@@ -46,8 +46,7 @@ spec. The pilot's card follows the sections of the talk-through's answer C (US1 
 or its sections is built for the pilot (the length check the session's first answer proposed is left to his review). Out too:
 building anything 482's proposal names; 482's own files are not edited here.
 
-Amended 2026-12-09: the pilot revised to the GM's review (US5) and returned for his final look; the other 104 idents wait
-(FR-001). Out, the rollout's: refusing an old-layout `"none"`, an empty history.md, the format doc.
+Amended 2026-12-09: the pilot revised and reviewed again (US5); the other 104 idents wait (FR-001). Out, the rollout's: refusing an old-layout `"none"`, an empty history.md, the format doc.
 
 ## User Scenarios & Testing
 
@@ -161,8 +160,8 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
 ## Requirements
 
 - **FR-001**: The pilot ident is restyled to the new layout of US1 scenario 1; no other ident's files change until the GM has
-  reviewed the pilot and agreed it (request.md, "The direction he gave"): no commit of 483 before then changes another ident's
-  directory.
+  reviewed the pilot and agreed it (request.md, "The direction he gave"; 2026-12-09, "keep iterating until I like what I
+  see"): no commit of 483 before then changes another ident's directory.
 - **FR-002**: Superseded 2026-12-09 by FR-019.
 - **FR-003**: Superseded 2026-12-09 by FR-013.
 - **FR-004**: Superseded 2026-12-09 by FR-014 and FR-015.
@@ -219,7 +218,7 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
   opening `# COORDINATOR_ONLY_ORCHESTRATES`; each history.md entry names its option, choice, why, reopener, feature and task;
   why.md opens with why the rule exists and is built so, and one line names its features and tasks.
 - **SC-010** (FR-015, FR-016): no phrase the 2026-12-08 pilot quoted from the GM is in it; `self_assessment` is a list; each run is in
-  `results/<YYYY-MM-DD_HH:MM:SS>/` with its command and listed by history.md; `measurements/CLAUDE.md` names `git-writes.py`.
+  `results/` with its command and listed by history.md; `measurements/CLAUDE.md` names `git-writes.py`.
 - **SC-011** (FR-017, FR-018): the target prints the coordinator_hooks.rs citation and WHO_MAY_WRITE_WHERE's decision.md and
   changes no file; the check refuses a test new-layout ident lacking each of FR-018's three, and passes the tree.
 - **SC-012** (FR-019): pilot.md lists every block of the 2026-12-08 files, results.md's among them.
