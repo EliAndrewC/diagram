@@ -72,6 +72,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T312 a builder that ends without its own make builder-done (a context-cap handoff to a fresh builder, a killed run) leaves its reversal rows in arbiter-owed.json, never reached by 477 T278's sweep (rust/guard/shared/src/guards/event_log_hooks.rs, checks::arbiter::sweep_own) since the successor's by differs; none observed since T278 landed 2026-12-09T13:02Z (T286 removed the 43 earlier ones by hand) - sweep rows whose by names no live agent
       research: rendering
+- [ ] T314 the lane runner formed no batch for 2.5 h after lane-368 landed (2026-12-09 13:08Z last batch, 14:35Z landed) with 18 hand-ins waiting and logged no reason - no wait, hold, claims or refusal event (a measure-reader read l7r-lane/lane.jsonl: 47.6 min with no restart and no batch, formation otherwise 1.5-2.4 min); the one open item was the take-main repair r430, handed in 14:48:55Z (cec254c3ee) with no later take-main or batch event; make lane said only 'forming a batch' - every runner state that declines to form a batch writes its reason line, and a declining state past ~15 min is an owed line the session sees; the session stopped and started the runner by hand at ~15:5xZ
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
