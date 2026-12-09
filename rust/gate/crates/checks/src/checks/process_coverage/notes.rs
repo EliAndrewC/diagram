@@ -4,6 +4,10 @@
 //! A line inside a GM block is the GM's: a heading or an id line there is his text, not a mark of ours. An item's words run from its
 //! id line to the next id line or the next heading (`#` to `###`), whichever comes first; a section's first item begins at its heading,
 //! so the session's text before a section's first block joins that passage, and a blockless section's item is the whole section.
+//!
+//! A POINTER LINE (484 T53, `l7r_gate_core::quoted::pointer`) stands where a block stood before the GM's words moved to their home: it
+//! is read as that block, its words the ones it finds (so a concern quoted from them stands in the item's words as before), and a
+//! pointer that finds none is refused with its fix.
 
 use std::collections::BTreeMap;
 
@@ -22,6 +26,8 @@ enum Kind {
     Id,
     /// A heading's level, 1 to 3.
     Heading(usize),
+    /// A pointer to the GM's words, read as the block it points to.
+    Pointer,
     Text,
 }
 
@@ -69,6 +75,8 @@ fn kinds(lines: &[&str], file: &str, problems: &mut Vec<String>) -> Vec<Kind> {
             Kind::Text
         } else if id_of(line).is_some() {
             Kind::Id
+        } else if l7r_gate_core::quoted::pointer(line).is_some() {
+            Kind::Pointer
         } else {
             level(line).map_or(Kind::Text, Kind::Heading)
         };
@@ -88,11 +96,39 @@ fn unclosed(file: &str, at: usize) -> String {
 /// coverage-checked` compares a concern by too (479 T26).
 pub(super) use l7r_gate_core::quoted::flat;
 
-/// The notes at `file`, `text` their content; `next` the id a new item takes, for the fixes.
-pub(super) fn read(text: &str, file: &str, next: &str) -> Notes {
-    let lines: Vec<&str> = text.lines().collect();
+/// A GM block or a pointer standing for one.
+fn is_block(kind: Kind) -> bool {
+    matches!(kind, Kind::Open | Kind::Pointer)
+}
+
+/// The notes at `file`, `text` their content; `next` the id a new item takes, for the fixes; `read_file` a file's text by its path
+/// from the root, for the pointers.
+pub(super) fn read(
+    text: &str,
+    file: &str,
+    next: &str,
+    read_file: &dyn Fn(&str) -> Option<String>,
+) -> Notes {
+    let mut lines: Vec<String> = text.lines().map(str::to_owned).collect();
     let mut problems = Vec::new();
-    let kinds = kinds(&lines, file, &mut problems);
+    let kinds = kinds(
+        &lines.iter().map(String::as_str).collect::<Vec<_>>(),
+        file,
+        &mut problems,
+    );
+    // each pointer read as the block it points to, its words in its line's place
+    for (at, kind) in kinds.iter().enumerate() {
+        if *kind != Kind::Pointer {
+            continue;
+        }
+        let at_ptr = l7r_gate_core::quoted::pointer(&lines[at])
+            .unwrap_or_else(|| unreachable!("a pointer line"));
+        match l7r_gate_core::quoted::words(&at_ptr, read_file) {
+            Ok(w) => lines[at] = l7r_gate_core::quoted::block(&w),
+            Err(why) => problems.push(format!("{file}:{}: the GM's words this line points to are not found: {why} - point it at the heading and the opening of his words as their file writes them", at + 1)),
+        }
+    }
+    let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
     let headed = |at: usize| matches!(kinds[at], Kind::Heading(_));
     // the sections: each `##` or `###` heading and whether a block opens before the next heading
     let mut blockless = vec![false; lines.len()];
@@ -101,7 +137,7 @@ pub(super) fn read(text: &str, file: &str, next: &str) -> Notes {
             let end = (at + 1..lines.len())
                 .find(|&i| headed(i))
                 .unwrap_or(lines.len());
-            let empty = !kinds[at + 1..end].contains(&Kind::Open);
+            let empty = !kinds[at + 1..end].iter().any(|k| is_block(*k));
             blockless[at] = *l > 1 && empty;
             if blockless[at] && kinds.get(at + 1) != Some(&Kind::Id) {
                 problems.push(format!("{file}:{}: the section \"{}\" holds no GM block and has no id line after its heading - write <!-- item: {next} --> on the line after it, and append its UNCOVERED row to {}", at + 1, lines[at].trim_start_matches('#').trim(), super::LEDGER));
@@ -118,12 +154,13 @@ pub(super) fn read(text: &str, file: &str, next: &str) -> Notes {
                 section_start = at;
                 first_in_section = true;
             }
-            Kind::Open if at == 0 || kinds[at - 1] != Kind::Id => {
+            Kind::Open | Kind::Pointer if at == 0 || kinds[at - 1] != Kind::Id => {
                 problems.push(format!("{file}:{}: a GM block has no id line before it - write <!-- item: {next} --> on the line before its opening, and append its UNCOVERED row to {}", at + 1, super::LEDGER));
             }
             Kind::Id => {
                 let id = id_of(lines[at]).unwrap_or_default().to_owned();
-                let marks = kinds.get(at + 1) == Some(&Kind::Open) || (at > 0 && blockless[at - 1]);
+                let marks = kinds.get(at + 1).is_some_and(|k| is_block(*k))
+                    || (at > 0 && blockless[at - 1]);
                 if !marks {
                     problems.push(format!("{file}:{}: the id line of {id} marks neither a GM block (on the line after it) nor a section holding none (its heading on the line before it) - move it to the line before its block's opening", at + 1));
                 }
@@ -151,14 +188,18 @@ pub(super) fn read(text: &str, file: &str, next: &str) -> Notes {
 
 /// The notes in `files` (a head and its parts, 484 T34), each `(path, text)` read as [`read`] reads one, in order: an id written in
 /// an earlier file and again in a later one is refused at the later, and its words are the first file's.
-pub(super) fn read_all(files: &[(String, String)], next: &str) -> Notes {
+pub(super) fn read_all(
+    files: &[(String, String)],
+    next: &str,
+    read_file: &dyn Fn(&str) -> Option<String>,
+) -> Notes {
     let mut all = Notes {
         problems: Vec::new(),
         ids: Vec::new(),
         words: BTreeMap::new(),
     };
     for (file, text) in files {
-        let one = read(text, file, next);
+        let one = read(text, file, next, read_file);
         all.problems.extend(one.problems);
         let earlier = all.ids.len();
         for (id, at) in one.ids {

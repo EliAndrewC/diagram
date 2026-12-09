@@ -1,4 +1,4 @@
-# The GM's standing rulings that no spec records, part 3 of 3
+# The GM's standing rulings that no spec records, part 3 of 12
 
 The head, with what this file is for and which part holds each entry: [../gm-rulings.md](../gm-rulings.md).
 

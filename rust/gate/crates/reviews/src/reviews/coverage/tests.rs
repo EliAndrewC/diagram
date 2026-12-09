@@ -58,7 +58,7 @@ fn row(id: &str, source: &str, anchor: &str) -> Row {
 }
 
 fn words(id: &str) -> String {
-    words::of_notes(NOTES_TEXT, id).text.unwrap()
+    words::of_notes(NOTES_TEXT, id, &|_| None).text.unwrap()
 }
 
 #[test]
@@ -72,7 +72,7 @@ fn a_passage_holds_its_block_and_the_session_text_after_it_to_the_next_item() {
         words("RN-002"),
         "<!-- SOURCE: GM NOTES -->\n> Second block words.\n<!-- END SOURCE -->\n\nSession note after second."
     );
-    let under = words::of_notes(NOTES_TEXT, "RN-002").under;
+    let under = words::of_notes(NOTES_TEXT, "RN-002", &|_| None).under;
     assert_eq!(under.as_deref(), Some("## First message"));
 }
 
@@ -94,13 +94,14 @@ fn a_section_item_is_its_heading_to_the_next_heading() {
 
 #[test]
 fn an_id_the_notes_do_not_hold_has_no_words() {
-    let w = words::of_notes(NOTES_TEXT, "RN-999");
+    let w = words::of_notes(NOTES_TEXT, "RN-999", &|_| None);
     assert_eq!(w.under, None);
     assert!(w.text.unwrap_err().contains("RN-999"));
     // a passage before any heading starts at the file's top
     let w = words::of_notes(
         "<!-- item: RN-001 -->\n<!-- SOURCE: GM NOTES -->\n> x\n",
         "RN-001",
+        &|_| None,
     );
     assert_eq!(w.text.unwrap(), "<!-- SOURCE: GM NOTES -->\n> x");
 }
@@ -520,4 +521,41 @@ fn a_split_child_is_marked_an_uncommitted_ledger_named_and_a_record_not_json_ref
     assert!(record::record(&d, &bad, "d")
         .unwrap_err()
         .contains("expected"));
+}
+
+/// The GM's words moved to their home (484 T53, spec 484 FR-010): RN-001's block left in the notes as a pointer line, its words in a
+/// rulings part, read there for the bundle as the block they were.
+const MOVED: &str = "# Rulings, part 9\n\n## RN-001: First message\n\nMoved here from the notes.\n\n<!-- SOURCE: GM NOTES -->\n> First words of the GM.\n<!-- END SOURCE -->\n\n## RN-002: Another\n\n<!-- SOURCE: GM NOTES -->\n> First words, but not these.\n<!-- END SOURCE -->\n";
+
+fn pointed() -> String {
+    NOTES_TEXT.replace(
+        "<!-- SOURCE: GM NOTES -->\n> First words of the GM.\n<!-- END SOURCE -->",
+        "The GM's words: `docs/gm-rulings/part-9.md`, \"RN-001: First message\", from \"First words\".",
+    )
+}
+
+#[test]
+fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
+    let d = dir("cov-pointer");
+    put(&d, "docs/gm-rulings/part-9.md", MOVED);
+    let notes = pointed();
+    let of = |id: &str| words_of(&d, &notes, &row(id, NOTES, "a"));
+    assert_eq!(of("RN-001").text.unwrap(), words("RN-001"));
+    assert_eq!(of("RN-001").under.as_deref(), Some("## First message"));
+    assert_eq!(of("RN-002").text.unwrap(), words("RN-002"));
+}
+
+#[test]
+fn a_pointer_that_finds_no_words_says_why() {
+    let d = dir("cov-pointer-none");
+    let notes = pointed();
+    let why = || {
+        words_of(&d, &notes, &row("RN-001", NOTES, "a"))
+            .text
+            .unwrap_err()
+    };
+    assert_eq!(
+        why(),
+        "the GM's words RN-001 points to are not found: docs/gm-rulings/part-9.md cannot be read"
+    );
 }

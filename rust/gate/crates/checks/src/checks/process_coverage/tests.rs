@@ -540,3 +540,69 @@ fn the_real_notes_and_ledger_pass() {
     assert_eq!(out.code, 0, "{}", out.stderr);
     assert!(out.stdout.contains(" UNCOVERED, "), "{}", out.stdout);
 }
+
+/// The GM's words moved to their home (484 T53, spec 484 FR-010): the block of RN-001 left as a pointer line, and its words in a
+/// rulings part.
+const MOVED_TO: &str = "docs/gm-rulings/part-9.md";
+const MOVED: &str = "# Rulings, part 9\n\n## RN-001: His first message\n\nMoved here from the notes.\n\n<!-- SOURCE: GM NOTES -->\n> First concern: builders wait on the gate.\n> Second concern: reviews repeat\n> themselves.\n<!-- END SOURCE -->\n\n## RN-002: Another\n\n<!-- SOURCE: GM NOTES -->\n> First concern: not this one.\n<!-- END SOURCE -->\n";
+
+fn pointed(notes: &str) -> String {
+    notes.replace(
+        "<!-- SOURCE: GM NOTES -->\n> First concern: builders wait on the gate.\n> Second concern: reviews repeat\n> themselves.\n<!-- END SOURCE -->",
+        "The GM's words: `docs/gm-rulings/part-9.md`, \"RN-001: His first message\", from \"First concern: builders\".",
+    )
+}
+
+#[test]
+fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
+    let notes = pointed(NOTES_TEXT);
+    assert_ne!(notes, NOTES_TEXT);
+    let rows = split("\"status\": \"UNCOVERED\", ", UNC, UNC);
+    let root = tree("pc-pointer", &notes, &rows);
+    put(&root, MOVED_TO, MOVED);
+    let out = run(&root);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert!(
+        out.stdout.contains("(3 in the notes, 1 kept elsewhere)"),
+        "{}",
+        out.stdout
+    );
+    // a child's anchor is looked for in the words where they now stand, not in the pointer line
+    let mut bad = rows.clone();
+    bad[4] = bad[4].replace("reviews repeat", "reviews rerun");
+    put(&root, LEDGER, &ledger(&bad));
+    refused(
+        &run(&root),
+        "RN-005's anchor does not stand in the words of RN-001",
+    );
+}
+
+#[test]
+fn a_pointer_that_finds_no_words_is_refused_with_its_fix() {
+    let root = tree("pc-pointer-none", &pointed(NOTES_TEXT), &plain());
+    let says = |out: &Outcome, why: &str| {
+        refused(
+            out,
+            &format!("{NOTES}:10: the GM's words this line points to are not found: {why}"),
+        );
+    };
+    says(&run(&root), &format!("{MOVED_TO} cannot be read"));
+    put(
+        &root,
+        MOVED_TO,
+        &MOVED.replace("## RN-001: His first message", "## RN-001: Moved"),
+    );
+    says(
+        &run(&root),
+        &format!("{MOVED_TO} has no heading \"RN-001: His first message\""),
+    );
+    put(
+        &root,
+        MOVED_TO,
+        &MOVED.replace("> First concern: builders", "> Concern: builders"),
+    );
+    says(
+        &run(&root),
+        &format!("{MOVED_TO}, \"RN-001: His first message\", holds no line with \"First concern: builders\""),
+    );
+}

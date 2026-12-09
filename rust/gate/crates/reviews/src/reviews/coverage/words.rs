@@ -12,8 +12,13 @@
 //!
 //! Id lines are left out of the words: they are the ledger's markers, not the GM's or the session's text. An anchor not found is
 //! said so in the words' place, never guessed.
+//!
+//! A POINTER LINE of the notes (484 T53, `l7r_gate_core::quoted::pointer`), left where a block stood when the GM's words moved to
+//! their home, is given as the block it points to, his words read there; a pointer that finds none leaves the item no words, and why.
 
 use std::path::Path;
+
+use l7r_gate_core::quoted;
 
 use super::Row;
 
@@ -54,8 +59,8 @@ pub struct Words {
     pub text: Result<String, String>,
 }
 
-/// An item of the notes by its written id line (D3).
-pub(super) fn of_notes(notes: &str, id: &str) -> Words {
+/// An item of the notes by its written id line (D3); `read` a file's text by its path from the root, for a pointer's words.
+pub(super) fn of_notes(notes: &str, id: &str, read: &dyn Fn(&str) -> Option<String>) -> Words {
     let lines: Vec<&str> = notes.lines().collect();
     let Some(at) = lines.iter().position(|l| id_line(l) == Some(id)) else {
         return Words {
@@ -71,15 +76,29 @@ pub(super) fn of_notes(notes: &str, id: &str) -> Words {
             .position(|l| section_heading(l))
             .map_or(lines.len(), |p| from + p)
     };
-    let opens_block = lines
-        .get(at + 1)
-        .is_some_and(|l| l.trim_start().starts_with("<!-- SOURCE: GM NOTES"));
+    let opens_block = lines.get(at + 1).is_some_and(|l| {
+        l.trim_start().starts_with("<!-- SOURCE: GM NOTES") || quoted::pointer(l).is_some()
+    });
     if let Some(h) = head.filter(|h| *h + 1 == at && !opens_block) {
         return Words {
             under,
             text: Ok(joined(&lines, h, next_heading(at + 1))),
         };
     }
+    let pointed = match lines.get(at + 1).and_then(|l| quoted::pointer(l)) {
+        Some(p) => match quoted::words(&p, read) {
+            Ok(w) => Some((lines[at + 1].trim_end(), quoted::block(&w))),
+            Err(why) => {
+                return Words {
+                    under,
+                    text: Err(format!(
+                        "the GM's words {id} points to are not found: {why}"
+                    )),
+                }
+            }
+        },
+        None => None,
+    };
     let first = head.map_or(0, |h| h + 1);
     let start = if lines[first..at].iter().any(|l| id_line(l).is_some()) {
         at + 1
@@ -90,9 +109,13 @@ pub(super) fn of_notes(notes: &str, id: &str) -> Words {
         .iter()
         .position(|l| section_heading(l) || id_line(l).is_some())
         .map_or(lines.len(), |p| at + 1 + p);
+    let text = joined(&lines, start, end);
     Words {
         under,
-        text: Ok(joined(&lines, start, end)),
+        text: Ok(match pointed {
+            Some((line, block)) => text.replacen(line, &block, 1),
+            None => text,
+        }),
     }
 }
 

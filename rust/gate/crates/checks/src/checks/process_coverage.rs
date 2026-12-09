@@ -106,7 +106,7 @@ pub fn judge(tree: &Tree<'_>, base: Option<&str>) -> Verdict {
     }
     let mut problems = Vec::new();
     let rows = ledger::rows(ledger_text.as_deref().unwrap_or_default(), &mut problems);
-    let notes_pre = notes::read_all(&notes_files, "");
+    let notes_pre = notes::read_all(&notes_files, "", tree.read);
     let top = rows
         .iter()
         .map(|r| number(&r.id))
@@ -114,7 +114,7 @@ pub fn judge(tree: &Tree<'_>, base: Option<&str>) -> Verdict {
         .max()
         .unwrap_or(0);
     let next = format!("RN-{:03}", top + 1);
-    let notes = notes::read_all(&notes_files, &next);
+    let notes = notes::read_all(&notes_files, &next, tree.read);
     problems.extend(notes.problems.iter().cloned());
     let rulings = ledger::rulings((tree.read)(RULINGS).as_deref());
     ledger::judge(&rows, &notes, tree, &rulings, &mut problems);
