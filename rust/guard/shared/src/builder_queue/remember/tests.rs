@@ -136,48 +136,5 @@ fn a_line_naming_an_owed_repair_holding_no_tree_waits_on_it_until_it_holds_one()
         tasks: vec!["T9".to_owned()],
         since: String::new(),
     }];
-    // its state no longer the one kept with the pass: the repair is owed no more, its tree named instead (477 T240)
-    assert_eq!(
-        super::Waits::new(&common, &held).on(line),
-        " waits on c-b2 451 T9"
-    );
-}
-
-// GUARD_EDIT_OK: feature 477 T240 - a test of Waits naming the pool tree a pass's line names, so the pass ends when it frees
-/// RED FIRST (477 T240): a pass's line naming a task a pool tree holds (`451 T5`'s builder) or the tree itself (`b0`) adds that
-/// tree's hold to the state, so the pass ends once the tree frees or is taken for other work; a free tree, a tree the line does not
-/// name, and a name only inside a longer word add nothing.
-#[test]
-fn a_line_naming_a_held_tree_or_its_task_waits_on_that_tree() {
-    let dir = crate::tempdir::TempDir::new("builder-queue-remember-tree");
-    let common = dir.join("c/.git");
-    std::fs::create_dir_all(&common).unwrap();
-    let tree = |name: &str, feature: &str, tasks: &[&str]| crate::builder_pool::Tree {
-        tree: dir.join("c/.worktrees").join(name),
-        feature: feature.to_owned(),
-        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
-        since: String::new(),
-    };
-    let held = [
-        tree("b0", "451", &["T5"]),
-        tree("b1", "", &[]),
-        tree("b2", "452", &["T7", "T8"]),
-    ];
-    let mut w = super::Waits::new(&common, &held);
-    assert_eq!(
-        w.on("451 T3 overlaps 451 T5's builder"),
-        " waits on b0 451 T5"
-    );
-    assert_eq!(
-        w.on("451 T3 waits for b2 to free"),
-        " waits on b2 452 T7 452 T8"
-    );
-    assert_eq!(w.on("451 T3 waits on 452 T8"), " waits on b2 452 T7 452 T8");
-    assert_eq!(w.on("451 T3 waits on 451 T50, b1 and lab0"), "");
-    // the tree freed: nothing, so the state kept with it reads otherwise
-    let freed = [tree("b0", "", &[])];
-    assert_eq!(
-        super::Waits::new(&common, &freed).on("451 T3 overlaps 451 T5's builder"),
-        ""
-    );
+    assert_eq!(super::Waits::new(&common, &held).on(line), "");
 }

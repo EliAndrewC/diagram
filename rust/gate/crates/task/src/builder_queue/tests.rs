@@ -973,6 +973,28 @@ fn a_blame_whose_git_did_not_start_ages_no_line() {
     assert!(!super::ages(&p, at).is_empty());
 }
 
-mod said;
+#[test]
+fn the_lane_s_runners_builders_are_said_outside_the_count() {
+    // 468 T219: a tree the runner's fix-up builder holds is no place of the count's, said apart
+    let (_dir, root, e, _tree) = queued("queue-next-runner");
+    l7r_shared::tiers::set(
+        &root,
+        l7r_shared::tiers::LANE_DISPATCH,
+        "runner",
+        l7r_shared::tiers::By {
+            why: "468 T219's test",
+            who: "test",
+            utc: "2026-12-05T12:00:00Z",
+        },
+    )
+    .unwrap();
+    put(&common_of(&root), "l7r-lane/repairs.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T07\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234561\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/a.log\"}\n");
+    put(&common_of(&root), "l7r-lane/lane.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234561\", \"repair\": \"r1\", \"why\": \"red\"}\n{\"utc\": \"2026-12-05T12:00:01Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true}\n");
+    let took = builder_tree::run(&words(&["take", "T07", "9001"]), &root, &e);
+    assert_eq!(took.code, 0, "{}", took.stderr);
+    let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
+    assert!(said.contains("builder-next: 1 of 1 builders in flight (L7R_BUILDERS) (+1 the lane's runners started, outside the count), 0 pool tree(s) free\nbuilder-next: at the count - 1 builders' tree(s) held, the count 1"), "{said}");
+}
+
 mod staged_box;
 mod walk;

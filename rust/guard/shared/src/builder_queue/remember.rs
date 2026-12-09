@@ -19,16 +19,6 @@ pub(super) fn named(skip: &str, n: &str) -> bool {
         .any(|(i, _)| !skip[i + n.len()..].starts_with(|c: char| c.is_ascii_alphanumeric()))
 }
 
-// GUARD_EDIT_OK: feature 477 T240 - a name whole on both sides, so `b0` is not read in `lab0`
-/// Whether `line` names `n` whole on both sides (477 T240): a tree `b0` is not read in `lab0`; an empty `n` never.
-fn word(line: &str, n: &str) -> bool {
-    let edge = |c: char| c.is_ascii_alphanumeric();
-    !n.is_empty()
-        && line
-            .match_indices(n)
-            .any(|(i, _)| !line[..i].ends_with(edge) && !line[i + n.len()..].starts_with(edge))
-}
-
 // GUARD_EDIT_OK: feature 470 T158 - a SCHED_OK remembered for each pick it names, with its state, in its own record
 /// A `SCHED_OK` REMEMBERED (468 T163, 470 T158): each piece of `r`'s work the line `skip` names whole kept in `crate::sched_pass`'s
 /// record (`sched-pass.json`, never the pool's hold) with the line and its state - a repair by its id with its state and its feature's open
@@ -96,47 +86,11 @@ impl<'a> Waits<'a> {
         }
     }
 
-    /// The owed repairs `line` names, as a state's suffix: ` waits on r291`, or nothing; then the held pool trees it names
-    /// ([`Self::trees`]).
+    /// The owed repairs `line` names, as a state's suffix: ` waits on r291`, or nothing.
     pub(super) fn on(&mut self, line: &str) -> String {
-        let trees = self.trees(line);
         if !crate::handout::names_id(line) {
-            return trees;
+            return String::new();
         }
-        self.owed(line) + &trees
-    }
-
-    // GUARD_EDIT_OK: feature 477 T240 - a pass's line naming a held pool tree, or a task one holds, waits on that tree
-    /// THE TREES A PASS WAITS ON (477 T240): each pool tree held for a builder's work whose name (`b2`) or one of whose tasks
-    /// (`477 T198`) `line` names whole, said with what holds it - ` waits on b2 477 T198` - so a pick set aside while that tree or
-    /// its job was busy is named again once the tree frees or is taken for other work. The lane's, the correctness tier's and the
-    /// coordinator's trees are no builder's job and are left out.
-    fn trees(&self, line: &str) -> String {
-        let mut out = String::new();
-        for t in self
-            .held
-            .iter()
-            .filter(|t| !t.free() && !t.lane() && !t.check() && !t.coordinator())
-        {
-            let base = t
-                .tree
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default();
-            let tasks: Vec<String> = t
-                .tasks
-                .iter()
-                .map(|x| format!("{} {x}", t.feature))
-                .collect();
-            if word(line, &base) || tasks.iter().any(|n| word(line, n)) {
-                let _ = write!(out, " waits on {base} {}", tasks.join(" "));
-            }
-        }
-        out
-    }
-
-    /// The owed repairs `line` names, as a state's suffix.
-    fn owed(&mut self, line: &str) -> String {
         let (common, held) = (self.common, self.held);
         let owed = self.owed.get_or_insert_with(|| {
             let held: Vec<_> = held.iter().filter(|t| !t.free()).cloned().collect();
