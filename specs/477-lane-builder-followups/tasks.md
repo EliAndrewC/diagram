@@ -56,6 +56,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T282 make arbiter-ask records under the tree's .specify/feature.json active feature with no check that it is open: the coordinator's tree still named closed 484, so ask:staging-tip-does-not-compile and its process-fault ruling (with a tooling_fix owed) went into specs/484-docs-dev-cleanup/arbiter.jsonl, where an open fix holds 484's folder back from filing (477 T255's failure); moved to 477 by hand 2026-12-09 - refuse or ask F= when the active feature is closed, and print which feature it wrote
       research: rendering
+- [ ] T283 a task held for the process reviewer in docs/process/reviewer-notes (e.g. part-14.md: '477 T31 ... is held for this', the GM 2026-12-07) is unknown to the scheduling policy: make builder-next and the pool-idle Stop offered 477 T31 as READY on 2026-12-09, it was briefed and its builder stopped on reading the hold (~100k tokens spent) - read the reviewer notes' held tasks as a pool hold, or have the hold write one
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
