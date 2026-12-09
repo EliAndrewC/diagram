@@ -14,7 +14,7 @@
 definitely"). The GM's words are under 483's headings "The question (2026-12-07)", "The direction he gave, and the filing
 (2026-12-07)", "483#0 / 483#2, answered (2026-12-07)", "482 folded in (2026-12-08)" and "The overnight pilot (2026-12-08)", and under
 482's "His concerns (2026-12-07)"; the session's escalation-checked answer is under "The coordinating session's answer". This spec
-points to them and quotes only a short phrase a requirement rests on. The settled specifics are under 483's last section, "The
+points to them and quotes only a short phrase a requirement rests on. The settled specifics are under 483's section "The
 talk-through, recorded (2026-12-08)": the session's escalation-checked answers the GM accepted, in its subsections "The session's
 answer on CLAUDE.md and the layout" (cited here as the talk-through's answer A to F), "The citation summary, as the session laid it
 out after 483#0/#2" and "The overnight plan, as the session answered the GM's request". They hold the pilot ident
@@ -186,11 +186,11 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
 - **FR-012**: The pilot's files hold no line true of every ident, no title restating the path and no index of the standard set;
   the card opens with the summary alone (US5 scenarios 1 to 3).
 - **FR-013**: The pilot's history.md records decisions weighed, never what was done, and quotes no one (US5 scenario 4).
-- **FR-014**: The pilot's why.md opens with why the rule exists and is built so, its origin one line (US5 scenario 5).
+- **FR-014**: The pilot's why.md opens with why the rule exists and is built so; origin in a line (US5 scenario 5).
 - **FR-015**: No pilot file quotes the GM; his words are named by feature and task (US5 scenario 6).
-- **FR-016**: The pilot's `self_assessment` names a measure, and `measurements/` holds a run of it (US5 scenario 7).
-- **FR-017**: A make target prints an ident's citations and the files naming it, storing nothing; it replaces FR-005's list in
-  why.md, and its name is the plan's (US5 scenario 8, its named exception).
+- **FR-016**: The pilot's `self_assessment` names a measure; `measurements/` holds a run (US5 scenario 7).
+- **FR-017**: A make target prints an ident's citations and the files naming it, storing nothing, in place of FR-005's list
+  in why.md; named by the plan (US5 scenario 8, its named exception).
 - **FR-018**: check-process-idents refuses a new-layout ident with no file in `measurements/`, a `"none"` self-assessment, or a
   card not opening with the summary alone, amending FR-007 (US5 scenario 10, its named exception).
 - **FR-019**: pilot.md lists each block of the 2026-12-08 files as kept, rewritten or cut; the pilot then goes back to the GM, and
@@ -215,7 +215,8 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
   folder changes for it.
 - **SC-008** (FR-011): the commits building FR-006 to FR-009 are made before the pilot is handed to the GM for his review.
 - **SC-009** (FR-012, FR-013, FR-014): a grep of the pilot finds none of US5 scenario 1's four lines, "Files here" or a line
-  opening `# COORDINATOR_ONLY_ORCHESTRATES`; each history.md entry names its option, choice, why, reopener, feature and task.
+  opening `# COORDINATOR_ONLY_ORCHESTRATES`; each history.md entry names its option, choice, why, reopener, feature and task;
+  why.md opens with why the rule exists and is built so, and one line names its features and tasks.
 - **SC-010** (FR-015, FR-016): no phrase the 2026-12-08 pilot quoted from the GM is in it; `self_assessment` is a list, and
   `measurements/` holds a dated run with its command.
 - **SC-011** (FR-017, FR-018): the target prints the coordinator_hooks.rs citation and WHO_MAY_WRITE_WHERE's decision.md and
