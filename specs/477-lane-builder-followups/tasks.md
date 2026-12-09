@@ -64,6 +64,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T303 agent-stall-hooks 0.08-0.54 s a UserPromptSubmit, ledger-hooks 0.43-0.47 s a git commit's PreToolUse (the gate's reviews ledger-owed query) and engine-freeze-hooks 0.06-0.25 s an Edit (477 T288's probe, 2026-12-09) - each over the GM's fraction-of-a-second bar: justify or cut
       research: rendering
+- [ ] T308 make request-split F= (477 T294, bbd7b2490d) must be rerun by hand whenever a request.md passes the md-size bar again - the session appends the GM's words to request.md most turns he speaks, so run the split when a commit or make file-staged finds a request.md over the bar (or have the append go through a make target that splits), rather than leave it for the next lane gate's md-size red
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
