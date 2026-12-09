@@ -14,12 +14,11 @@ use super::{commits, follow_ups, own, shown, HOME};
 /// under and the text it wrote ([`Filed`]), or why not.
 pub(crate) type FileTask<'a> = &'a dyn Fn(&Path, &str, &str) -> Result<Filed, String>;
 
-/// A filing's id and each file it wrote with the exact text it put there, and each record its archive step moved (484 T62), which
-/// [`own`] commits alone (477 T132).
+/// A filing's id and each file it wrote with the exact text it put there, which [`own`] commits alone (477 T132).
 #[derive(Debug)]
 pub(crate) struct Filed {
     pub(crate) id: String,
-    pub(crate) wrote: l7r_gate_task::task_add::wrote::Wrote,
+    pub(crate) wrote: Vec<(std::path::PathBuf, String)>,
 }
 
 /// `make task-add F=<feature> TITLE=<title>`'s own code run in `tree` (the session's clone, where `make tier-review` runs): the id
@@ -32,7 +31,7 @@ pub(super) fn file_task(tree: &Path, feature: &str, title: &str) -> Result<Filed
 /// A `task-add` reply read as a filing: the id it names with the text it `wrote`, or the reply's words where it names none.
 pub(super) fn filing_of(
     said: &l7r_gate_core::Reply,
-    wrote: l7r_gate_task::task_add::wrote::Wrote,
+    wrote: Vec<(std::path::PathBuf, String)>,
 ) -> Result<Filed, String> {
     filed_id(&said.stdout)
         .map(|id| Filed { id, wrote })
@@ -253,12 +252,8 @@ fn file_one(
     let feature = follow_ups::filed_into(&feature).to_owned(); // 477 T02: 468's and 470's findings filed into 477
     match file(tree, &feature, &title).map(|f| {
         // 477 T132: the filing's own text alone is committed, never another writer's edit made meanwhile
-        for (path, text) in f.wrote.inserted {
+        for (path, text) in f.wrote {
             wrote.add(tree, &path, text);
-        }
-        // 484 T62: and what its archive step moved, which no other step of the carry commits
-        for m in f.wrote.moved {
-            wrote.moved(tree, m);
         }
         f.id
     }) {
@@ -390,7 +385,7 @@ impl Filed {
     pub(crate) fn bare(id: &str) -> Self {
         Self {
             id: id.to_owned(),
-            wrote: l7r_gate_task::task_add::wrote::Wrote::default(),
+            wrote: Vec::new(),
         }
     }
 }

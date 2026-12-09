@@ -6,7 +6,6 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put, repo, scratch};
 use l7r_gate_reviews::reviews::tier_review::{self, Change};
-use l7r_gate_task::task_add::wrote::{Moved, Wrote};
 
 const TASKS: &str = "- [ ] T01 a\n- [ ] T02 b\n- [ ] GM review\n";
 
@@ -54,10 +53,7 @@ fn file_box(tree: &Path, _: &str, title: &str) -> Result<crate::review::Filed, S
     std::fs::write(&plan, format!("{text}{section}")).unwrap();
     Ok(crate::review::Filed {
         id: "T09".to_owned(),
-        wrote: Wrote {
-            inserted: vec![(tasks, boxed), (plan, section)],
-            moved: Vec::new(),
-        },
+        wrote: vec![(tasks, boxed), (plan, section)],
     })
 }
 
@@ -122,10 +118,7 @@ fn a_filing_that_does_not_lay_on_head_is_left_written_and_said() {
         .unwrap();
         Ok(crate::review::Filed {
             id: "T09".to_owned(),
-            wrote: Wrote {
-                inserted: vec![(tasks, "- [ ] T09 x\n".to_owned())],
-                moved: Vec::new(),
-            },
+            wrote: vec![(tasks, "- [ ] T09 x\n".to_owned())],
         })
     };
     let (said, code) =
@@ -214,7 +207,7 @@ fn each_git_step_that_fails_is_said_never_committed() {
     assert!(why.contains("no/such/dir"), "{why}");
     let gitdir = dir.join(".git");
     let blob = git(&dir, &["rev-parse", "HEAD:specs/461-x/tasks.md"]);
-    let blobs = [("specs/461-x/tasks.md", Some(blob))];
+    let blobs = [("specs/461-x/tasks.md", blob)];
     // a parent that is no commit (HEAD's tree): commit-tree refuses it
     let tree = git(&dir, &["rev-parse", "HEAD^{tree}"]);
     let why = super::on_head(&dir, &gitdir, &tree, &blobs, "m").unwrap_err();
@@ -339,112 +332,4 @@ fn the_carry_s_commit_waits_on_the_tree_s_commit_lock() {
     let waited = start.elapsed();
     assert!(waited.as_millis() >= 400, "{waited:?}");
     held.join().unwrap();
-}
-
-/// 484 T62, RED FIRST (lane-345's tier review, finding f417 on 4aa1b11cb5): a filing's first step archives the finished text (484
-/// T59) - a ticked box out of tasks.md into tasks-done.md, a flat record folded away - and the carry committed only the box and
-/// section, leaving those moves uncommitted in the coordinator's tree. Each move is committed with the filing; another writer's
-/// edit of the same tasks.md stays in the tree, uncommitted.
-#[test]
-fn what_the_filing_s_archive_step_moved_is_committed_with_it() {
-    let common = scratch("carry-own-archived-common");
-    let check = checked(&common);
-    let dir = tree("carry-own-archived");
-    put(
-        &dir,
-        "specs/461-x/tasks.md",
-        &format!("{TASKS}- [x] T03 done\n"),
-    );
-    put(&dir, "specs/461-x/archive/flat.md", "folded\n");
-    git(&dir, &["add", "-A"]);
-    git(&dir, &["commit", "-qm", "a ticked box, a flat record"]);
-    // the session's own edit of the same tasks.md, uncommitted
-    let edited = format!(
-        "{}- [x] T03 done\n",
-        TASKS.replace("T01 a", "T01 a, edited")
-    );
-    put(&dir, "specs/461-x/tasks.md", &edited);
-    let file = |t: &Path, feature: &str, title: &str| {
-        let d = t.join("specs/461-x");
-        let (tasks, done, flat) = (
-            d.join("tasks.md"),
-            d.join("tasks-done.md"),
-            d.join("archive/flat.md"),
-        );
-        let before = std::fs::read_to_string(&tasks).unwrap();
-        let after = before.replace("- [x] T03 done\n", "");
-        std::fs::write(&tasks, &after).unwrap();
-        std::fs::write(&done, "- [x] T03 done\n").unwrap();
-        std::fs::remove_file(&flat).unwrap();
-        let mut filed = file_box(t, feature, title)?;
-        filed.wrote.moved = vec![
-            Moved {
-                path: tasks,
-                before: Some(before),
-                after: Some(after),
-            },
-            Moved {
-                path: done,
-                before: None,
-                after: Some("- [x] T03 done\n".to_owned()),
-            },
-            Moved {
-                path: flat,
-                before: Some("folded\n".to_owned()),
-                after: None,
-            },
-        ];
-        Ok(filed)
-    };
-    let (said, code) =
-        super::super::fixed((&common, &dir), "u", "lane-125", "fff999", &check, &file).unwrap();
-    assert_eq!(code, 0, "{said}");
-    let ok = said.contains("  committed alone on the tree's HEAD as ");
-    assert!(ok, "{said}");
-    let head = git(&dir, &["show", "HEAD:specs/461-x/tasks.md"]);
-    let want = "- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 the tier review of batch lane-125: finding f2";
-    assert!(head.starts_with(want) && !head.contains("T03"), "{head}");
-    assert_eq!(
-        git(&dir, &["show", "HEAD:specs/461-x/tasks-done.md"]),
-        "- [x] T03 done"
-    );
-    let tracked = git(
-        &dir,
-        &["ls-tree", "-r", "--name-only", "HEAD", "--", "specs"],
-    );
-    assert!(!tracked.contains("flat.md"), "{tracked}");
-    // the session's edit alone stays in the tree, uncommitted, and the index follows HEAD
-    let left = git(&dir, &["status", "--porcelain", "--", "specs"]);
-    assert_eq!(left, "M specs/461-x/tasks.md");
-    let diff = git(&dir, &["diff", "HEAD", "--", "specs"]);
-    let ok = diff.contains("+- [ ] T01 a, edited") && !diff.contains("T03");
-    assert!(ok, "{diff}");
-    assert_eq!(git(&dir, &["diff", "--cached", "--name-only"]), "");
-}
-
-/// 484 T62: a move that does not lay on HEAD's text, or one outside the tree's top, commits nothing and says so.
-#[test]
-fn a_move_that_does_not_lay_or_lies_astray_commits_nothing() {
-    let dir = tree("carry-own-move-clash");
-    let head = git(&dir, &["rev-parse", "HEAD"]);
-    let tasks = dir.join("specs/461-x/tasks.md");
-    let mut wrote = super::Wrote::default();
-    let rewrite = |path| Moved {
-        path,
-        before: Some("x\n".to_owned()),
-        after: Some("y\n".to_owned()),
-    };
-    wrote.moved(&dir, rewrite(tasks));
-    let why = super::commit(&dir, &wrote, "m").unwrap_err();
-    let ok = why.starts_with("specs/461-x/tasks.md: its lines do not lay cleanly");
-    assert!(ok, "{why}");
-    let mut wrote = super::Wrote::default();
-    wrote.moved(
-        &dir,
-        rewrite(scratch("carry-own-move-elsewhere").join("tasks.md")),
-    );
-    wrote.moved(&dir, rewrite(std::path::PathBuf::new()));
-    let why = super::commit(&dir, &wrote, "m").unwrap_err();
-    assert_eq!(why.matches("is not under the top of ").count(), 2, "{why}");
-    assert_eq!(git(&dir, &["rev-parse", "HEAD"]), head);
 }
