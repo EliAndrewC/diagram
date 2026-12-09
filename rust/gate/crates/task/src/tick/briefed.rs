@@ -19,17 +19,27 @@ const SWITCHED: &str = "2026-12-09T14:48:38Z";
 /// (every one written before 477 T309) reads by its time against [`SWITCHED`]. A task no brief names (the session's own work) is
 /// asked as the tier in force at `root` says.
 pub(crate) fn tier(root: &Path, dir: &Path, task: &str) -> ReviewTier {
+    let name = dir.file_name().unwrap_or_default().to_string_lossy();
+    of(root, &name, &[task.to_owned()])
+}
+
+/// The tier the last brief naming any of `tasks` of `feature` (its number, or its spec directory's name) was written at, read as
+/// [`tier`] reads one task's - the hand-in's Decisions ask (477 T313, `land`'s `hand_in/decisions.rs`), whose tasks one brief
+/// held. PROCESS: `ask:pre-review-switch-blocks-old-ticks`'s ruling (specs/477-lane-builder-followups/arbiter.jsonl) - a switch is
+/// never applied to work briefed before it.
+#[must_use]
+pub fn of(root: &Path, feature: &str, tasks: &[String]) -> ReviewTier {
     let now = l7r_shared::tiers::review_tier_at(root);
     let log = l7r_shared::tiers::common_of(root)
         .and_then(|c| std::fs::read_to_string(c.join(l7r_shared::builder_queue::LOG)).ok())
         .unwrap_or_default();
-    let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    let number = name.split('-').next().unwrap_or_default();
-    let names = |line: &Value| {
+    let number = feature.split('-').next().unwrap_or_default();    let names = |line: &Value| {
         line["detail"]
             .as_str()
             .and_then(|d| d.split_once(' '))
-            .is_some_and(|(f, ts)| f == number && ts.split(',').any(|t| t.trim() == task))
+            .is_some_and(|(f, ts)| {
+                f == number && ts.split(',').any(|t| tasks.iter().any(|k| t.trim() == k))
+            })
     };
     log.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())

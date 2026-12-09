@@ -627,14 +627,8 @@
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
-  "### T313 (<why: the finding or measurement that files it>)": {
-   "sha256": "cde907b68cc84e12f20fa56ccbb5b9e5a79db68d4e9deca8695e699346ac3aec",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-09",
-   "declared": "spec-fidelity"
-  },
   "### T313 Approach (checklist part A)": {
-   "sha256": "8c61bb044ff785ba6d83419a86f212e232525f014054b6762ac69f10c2a6b523",
+   "sha256": "152628debe62d2f772d6cc1ff14ab17ed75dc083b246b6a7a824b0788d98fa26",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -719,6 +713,12 @@
   },
   "### T297 Approach (checklist part A)": {
    "sha256": "1613d71d445b73bd37f4c8901afa9dcef2a6fa010cd14cc50741708534050e27",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T313 (the hand-in's Decisions ask read the review tier in force, not the tier on the task's brief line as 477 T309 made the tick read - filed beside T309, 5df7e503e7)": {
+   "sha256": "364e2e7f424d4cd418f6e95fc1ef30b9a0c0bfbc9bd4fab95bc4c12d6375abf5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -1601,6 +1601,59 @@
      "summary": "repair r431: subject scan ends on first regex error (map_while, per checks::documents::regex_scans); make pre-review-figures and pre_review.rs named in measurement docs part-2 section 6 and part-3 module table",
      "class": "within",
      "why": "New since round 1. A repair making the same port pass the repository's own standing checks (a regex-scan guard and the measurement-doc listing test) that turned the snapshot red; it adds no behavior, measures nothing new and narrows nothing the GM or the task line asked. Its figures (2 of 418 failed; 418 and 583 passed) carry date and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T313 (the hand-in's Decisions ask read the review tier in force, not the tier on the task's brief line as 477 T309 made the tick read - filed beside T309, 5df7e503e7)",
+    "### T313 Approach (checklist part A)",
+    "(removed) ### T313 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T313-D1 shared reader",
+     "summary": "The hand-in reads its tier through tick::briefed::of, T309's reader opened to a hand-in's tasks; briefed::tier calls it with its reading unchanged; T309's cutoff read, not moved.",
+     "class": "within",
+     "why": "The task line says to read the brief line's tier with T309's cutoff; the ruling's point is that the tick and everything judging in-flight work read the brief's tier. One reader for both keeps tick and hand-in in agreement, which serves that rule and adds nothing to it."
+    },
+    {
+     "id": "T313-D2 one tier per hand-in",
+     "summary": "A hand-in's tier is the last brief line naming any of its tasks (a line with no tier read by its utc against the cutoff); the tier in force only where no brief names them.",
+     "class": "within",
+     "why": "The ruling: a switch is never applied to work briefed before it. The builder works to its latest brief, so that brief's tier is what it was told to write (test cases T10/T11: a later bundle brief governs). Falling back to the tier in force only where no brief exists is the old behavior where there is nothing to read. Nothing is waived wholesale: the tick still judges task by task under T309."
+    },
+    {
+     "id": "T313-D3 review-again ask moved too",
+     "summary": "hand_in.rs's review_again call (the review asked again of a repair's section) reads the same tier, not review_tier_at.",
+     "class": "within",
+     "why": "The task line names the Decisions ask, but the ruling it implements says a tier switch is never applied retroactively to work in flight; leaving the second tier read in the same hand-in on the tier in force would apply the switch retroactively there. Moving it serves the ruling's purpose rather than adding scope."
+    },
+    {
+     "id": "T313-D4 refusal wording",
+     "summary": "The refusal says 'review-tier is <tier> (the task's brief line)' instead of '(make tiers)'.",
+     "class": "within",
+     "why": "The message must name where the tier now comes from; it changes no behavior."
+    },
+    {
+     "id": "T313-D5 tests",
+     "summary": "New test the_list_is_asked_by_the_tier_the_task_was_briefed_at over 13 hand-ins in both tiers, red first (6 of 13 wrong on the old code); hand-in fixture's brief line written as make builder-brief writes it (utc and tier), its tier-switch test briefing again after the switch.",
+     "class": "within",
+     "why": "Tests that fail only when the requested behavior is absent: enforcement of the task, both directions the task line names."
+    },
+    {
+     "id": "T313-D6 found and left: two land tests red on base, filed as T320",
+     "summary": "Two land::tests failures present on base f98dbded54 with this change set aside (the tick lets through a plan changed since its CLEAR) are not fixed here; filed as T320, landing before T304; T313's builder-checks exit accepts those two reds only.",
+     "class": "within",
+     "why": "The defect is in the tick's plan-change check, not the hand-in's tier read T313 was filed for, and was shown to fail without this change. It is not left: it is filed as its own open task ordered before T304, the trial's first check-in that depends on plan reviews being enforced, as the deferral rule asks. T313's ask is not narrowed."
+    },
+    {
+     "id": "T313-removed-stub",
+     "summary": "The placeholder '### T313 (<why...>)' stub is removed, replaced by the filled heading block.",
+     "class": "within",
+     "why": "A template stub with no content replaced by the real section; nothing asked is dropped."
     }
    ]
   }

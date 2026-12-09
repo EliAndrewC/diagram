@@ -64,6 +64,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T319 make tier-counts SINCE=168h still holds 2.25 GB resident and spends most of its 65 s (after T297, 2026-12-09, load 30-57) in task_time::gathered::gather's shared readers - columns::read_subagents (transcripts, 20-60 s) and load (8-30 s) over the window plus BACK=48h (rust/gate/crates/measure/src/measure/task_time/gathered.rs, where_time/columns.rs) - the same cost make task-time pays; measure by phase and cut, or state it in both targets' help
       research: rendering
+- [ ] T320 land crate red on base f98dbded54, before 477 T313's change (run alone 2026-12-09): land::tests::a_landing_reads_its_own_escapes_and_logs_to_the_census (tests.rs:964, the tick refused 0 where its plan review is owed) and land::tests::mixed::a_tick_refused_in_one_feature_puts_every_feature_s_ticks_back (tests/mixed.rs:218, Ok(0) for Ok(2)) - the review tier reads builder there (tick/briefed.rs printed it), so the tick's plan gate passes a plan changed since its CLEAR; rust/gate/crates/land/src/land/tests.rs, tests/mixed.rs
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

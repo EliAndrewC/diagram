@@ -27,14 +27,23 @@ pub(super) fn listed(message: &str) -> bool {
     false
 }
 
-/// The refusal of a hand-in whose commit carries no Decisions list at a review tier past the builder's; none at `builder` or for a
-/// fix-up.
+/// THE HAND-IN'S REVIEW TIER (477 T313): the one its tasks' last brief line of the pool's log carries, by 477 T309's reading
+/// (`l7r_gate_task::tick::briefed::of`, a line with no tier read by its time against 477 T308's brief), the tier in force only for
+/// tasks no brief names - so a switch is never applied to work briefed before it. PROCESS: `ask:pre-review-switch-blocks-old-ticks`'s
+/// ruling (specs/477-lane-builder-followups/arbiter.jsonl): a task briefed at develop-to-main and handed in after the switch to builder
+/// was asked for a plan section its brief told its builder not to write.
+pub(super) fn tier(asked: &Asked) -> tiers::ReviewTier {
+    l7r_gate_task::tick::briefed::of(asked.tree, asked.feature, asked.tasks)
+}
+
+/// The refusal of a hand-in whose commit carries no Decisions list at a review tier past the builder's - the tier its brief carried
+/// ([`tier`]); none at `builder` or for a fix-up.
 pub(super) fn refusal(asked: &Asked) -> Option<String> {
-    let tier = tiers::review_tier_at(asked.tree);
+    let tier = tier(asked);
     if tier.at_builder() || asked.kind == repairs::FIXUP || listed(asked.message) {
         return None;
     }
-    Some(format!("review-tier is {} (make tiers): the commit's message carries no Decisions: list, which the {} tier's review reads where a plan section stood - give MSG a body: MSG=\"$(printf '{}\\n\\nDecisions:\\n- <each choice the task line did not dictate>: <its why>')\" (or Decisions: none), then run make builder-done again", tier.word(), tier.word(), asked.note))
+    Some(format!("review-tier is {} (the task's brief line): the commit's message carries no Decisions: list, which the {} tier's review reads where a plan section stood - give MSG a body: MSG=\"$(printf '{}\\n\\nDecisions:\\n- <each choice the task line did not dictate>: <its why>')\" (or Decisions: none), then run make builder-done again", tier.word(), tier.word(), asked.note))
 }
 
 /// THE HAND-IN'S COMMIT, with the message the first pass was asked of: the scratch commit's (`git commit -C`, its author and time,

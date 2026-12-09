@@ -275,33 +275,37 @@ Decisions:
 **Decided by a measurement?** no
 
 <!-- plan-archive: T311 to T311 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
-### T313 (<why: the finding or measurement that files it>)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T313 (the hand-in's Decisions ask read the review tier in force, not the tier on the task's brief line as 477 T309 made the tick read - filed beside T309, 5df7e503e7)
+
+- **Approach**: `land`'s `hand_in/decisions.rs` gains `tier(asked)`, the hand-in's one tier: `task`'s `tick::briefed::of(tree, feature, tasks)`, T309's reader opened to a hand-in's tasks (the last `brief` line of the pool's log naming any of them, a line with no `tier` read by its `utc` against T309's cutoff 2026-12-09T14:48:38Z, the tier in force only where no brief names them; `briefed::tier` now calls it, its reading unchanged). The Decisions refusal asks it in place of `review_tier_at`, and so does the hand-in's other plan ask, the review asked again of a repair's section (`hand_in.rs`'s `review_again` call), so one hand-in is judged by one tier. The refusal's words say `review-tier is <tier> (the task's brief line)`, not `(make tiers)`, which named the tier in force. RED FIRST (2026-12-09, `make rust-test CRATE=rust/gate/crates/land ONLY=land::hand_in::decisions`): the new test `the_list_is_asked_by_the_tier_the_task_was_briefed_at` judges 13 hand-ins across the two tiers in force; the old code answered 6 wrongly - at builder in force T05 (briefed develop-to-main), T06 (no tier, before the cutoff), T10 and T11 (a later brief, a bundle's, at staged-to-develop) were let through with no list; at develop-to-main in force T07 (briefed builder) and T08 (no tier, from the cutoff on) were refused for one. The new code: 0 wrong; `land::hand_in` 173 passed.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| the tier reader shared | `briefed::of`, T309's `briefed_tier.rs` unchanged and green | n/a | none | n/a |
+| the Decisions and review-again asks | `decisions/tests.rs`'s new test, 6 of 13 red on the old code | n/a | none | n/a |
 
 ### T313 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A builder briefed at develop-to-main who hands in after the switch to builder is asked for its Decisions list, as its brief said, not a plan section; one briefed at builder and handed in after a switch back is asked for its section, not let through on a list.
+2. **The constraints.** The task line; `ask:pre-review-switch-blocks-old-ticks`'s ruling (`specs/477-lane-builder-followups/arbiter.jsonl`, 2026-12-09T14:50:00Z): a switch is never applied to work briefed before it; the brief's note: reuse T309's reading, no second one.
+3. **Where each comes from.** G: the ruling and the task line; O: the red-first's 6 of 13.
+4. **Do they describe the world here?** The pool's log's brief lines carry `tier` since T309 and `utc` always (`builder_brief.rs`'s `logged`); the reading is the tick's own, so tick and hand-in agree on every task.
+5. **The order.** After T309 (its reader); before nothing.
+6. **The exits.** Green: the new test and `land::hand_in` green, `make builder-checks` on task and land but for the two reds of T320. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none - `review_tier_at` has two readers in the hand-in (`decisions.rs`, `hand_in.rs`'s review-again), both moved; the plan section's own ask goes through the tick's refusal, which T309 already moved.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The red-first's 13 cases right, measured 2026-12-09 (`make rust-test CRATE=rust/gate/crates/land ONLY=land::hand_in`); the hand-in fixture's brief line (`hand_in/tests.rs`'s `brief`) written as `make builder-brief` writes it, `utc` and `tier`, its tier-switch test briefing again after its switch.
+10. **Before moving a constant.** n/a - T309's cutoff `SWITCHED` read, not moved.
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A builder handing in after a switch is asked what its brief told it to write, not the other review's artifact.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
+- Not fixed here: `land::tests::a_landing_reads_its_own_escapes_and_logs_to_the_census` and `land::tests::mixed::a_tick_refused_in_one_feature_puts_every_feature_s_ticks_back` fail on the base f98dbded54 with this task's change set aside (run alone, 2026-12-09) - the tick lets through a plan changed since its CLEAR, its tier read as builder, so the cause is not the tier; outside this task's hand-in. Filed as T320; lands before T304.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 
 <!-- plan-archive: T286 to T286 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 ### T312 (<why: the finding or measurement that files it>)
@@ -391,3 +395,32 @@ Decisions:
 
 
 <!-- plan-archive: T297 to T297 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
+
+### T320 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T320 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+

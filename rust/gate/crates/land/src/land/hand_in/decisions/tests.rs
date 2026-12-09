@@ -59,7 +59,7 @@ fn past_the_builder_s_tier_a_hand_in_with_no_list_is_refused_and_one_with_it_acc
         assert_eq!(refusal(&asked(t.path(), LISTED, "fix")), None);
         let why = refusal(&asked(t.path(), "461 T171: the knob\n", "fix")).unwrap();
         let word = tier.unwrap_or("develop-to-main");
-        assert!(why.starts_with(&format!("review-tier is {word} (make tiers): the commit's message carries no Decisions: list")), "{why}");
+        assert!(why.starts_with(&format!("review-tier is {word} (the task's brief line): the commit's message carries no Decisions: list")), "{why}");
         let printf = why.contains("MSG=\"$(printf '461 T171: the knob\\n\\nDecisions:\\n- ");
         assert!(printf, "{why}");
         // a fix-up's commit is the batch's: no list asked
@@ -71,4 +71,68 @@ fn past_the_builder_s_tier_a_hand_in_with_no_list_is_refused_and_one_with_it_acc
         refusal(&asked(t.path(), "461 T171: the knob\n", "fix")),
         None
     );
+}
+
+/// 477 T313, RED FIRST: the Decisions list is asked by the review tier on the task's last brief line of the pool's log (477 T309's
+/// reading, `l7r_gate_task::tick::briefed`), not the tier in force at the hand-in - a task briefed at develop-to-main and handed in
+/// after the switch to builder owes its list, one briefed at builder handed in after a switch back owes none. A line with no tier
+/// reads by its time against 477 T308's brief (2026-12-09T14:48:38Z); a task no brief names is asked as the tier in force says.
+#[test]
+fn the_list_is_asked_by_the_tier_the_task_was_briefed_at() {
+    let brief = |detail: &str, tier: Option<&str>, utc: &str| {
+        let mut line = serde_json::json!({"utc": utc, "event": "brief", "tree": "/w/b1", "detail": detail, "kind": "fix"});
+        if let Some(t) = tier {
+            line["tier"] = serde_json::json!(t);
+        }
+        line.to_string()
+    };
+    let (before, after) = ("2026-12-09T14:00:00Z", "2026-12-09T14:48:38Z");
+    let log = [
+        brief("461 T05", Some("develop-to-main"), after),
+        brief("461 T06", None, before),
+        brief("461 T07", Some("builder"), before),
+        brief("461 T08", None, after),
+        // T10 briefed at builder, then again past it: the later brief decides
+        brief("461 T10", Some("builder"), after),
+        brief("461 T10,T11", Some("staged-to-develop"), after),
+        // T12's only brief is another feature's
+        brief("462 T12", Some("builder"), after),
+    ]
+    .join("\n");
+    let unlisted = "461 T171: the knob\n";
+    // T09 no brief names: the tier in force
+    let cases: [(&str, &[&str], &[&str]); 2] = [
+        (
+            "builder",
+            &["T05", "T06", "T10", "T11"],
+            &["T07", "T08", "T12", "T09"],
+        ),
+        (
+            "develop-to-main",
+            &["T05", "T06", "T10", "T12", "T09"],
+            &["T07", "T08"],
+        ),
+    ];
+    // every wrong answer gathered, so a red run counts them all (the old code's: 6 of 13)
+    let mut wrong = Vec::new();
+    for (in_force, owes, owes_none) in cases {
+        let t = tree(Some(in_force));
+        let pool = t.path().join(".git").join(l7r_shared::builder_queue::LOG);
+        std::fs::write(&pool, format!("{log}\n")).unwrap();
+        let judged = owes
+            .iter()
+            .map(|t| (t, true))
+            .chain(owes_none.iter().map(|t| (t, false)));
+        for (task, owed) in judged {
+            let tasks = [(*task).to_owned()];
+            let a = Asked {
+                tasks: &tasks,
+                ..asked(t.path(), unlisted, "fix")
+            };
+            if refusal(&a).is_some() != owed {
+                wrong.push(format!("{in_force} {task}"));
+            }
+        }
+    }
+    assert_eq!(wrong, Vec::<String>::new());
 }

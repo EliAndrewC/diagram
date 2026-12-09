@@ -775,11 +775,17 @@ fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
         "## A. the approach\n\n1. one\n13. one the stub leaves unanswered\n",
     );
     if !kind.is_empty() {
-        let line =
-            serde_json::json!({"event": "brief", "tree": tree, "detail": "449 T1", "kind": kind});
-        put(&fx.root, ".git/builder-pool.log", &format!("{line}\n"));
+        brief(&fx, &tree, kind);
     }
     (fx, tree)
+}
+
+/// The pool log's one line: the tree briefed as `kind` at the review tier in force, its `tier` (477 T309) and `utc` as `make
+/// builder-brief` writes them, which the hand-in's tier reads (477 T313).
+fn brief(fx: &Fx, tree: &Path, kind: &str) {
+    let tier = l7r_shared::tiers::review_tier_at(&fx.root).word();
+    let line = serde_json::json!({"utc": "2026-12-09T15:00:00Z", "event": "brief", "tree": tree, "detail": "449 T1", "kind": kind, "tier": tier});
+    put(&fx.root, ".git/builder-pool.log", &format!("{line}\n"));
 }
 
 /// The two asks of a stub section (observed 2026-11-27 on 461 T44's own: `l7r-gate tick --land-check 461 <note> T44`, which left
@@ -962,8 +968,10 @@ fn a_decisions_only_hand_in_is_refused_at_builder_and_accepted_at_develop_to_mai
         "docs/settings/switches.json",
         "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
     );
+    // briefed at develop-to-main: the tier its hand-in is judged by (477 T313)
+    brief(&fx, &tree, "fix");
     let said = hand(&fx, &tree, "449 T1: the work");
-    refused_by_the_first_pass(&fx, &said, "review-tier is develop-to-main (make tiers): the commit's message carries no Decisions: list");
+    refused_by_the_first_pass(&fx, &said, "review-tier is develop-to-main (the task's brief line): the commit's message carries no Decisions: list");
     assert!(
         !said.stderr.contains(UNREVIEWED) && !said.stderr.contains(NO_APPROACH),
         "{}",
