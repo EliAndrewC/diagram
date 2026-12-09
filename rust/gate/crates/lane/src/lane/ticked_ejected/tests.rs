@@ -1,9 +1,10 @@
 //! A ticked task whose newest hand-in is ejected is named while its eject's repair reads open; one whose later hand-in stands, an
-//! open one, a landed one and one whose repair no longer reads open (answered, superseded or landed) are not.
+//! open one, a landed one and one whose repair no longer reads open (answered, superseded or landed) are not; a repair a later eject
+//! joined reads open while the joined line found its task ticked (477 T287).
 
 use std::collections::BTreeSet;
 
-use l7r_gate_core::ci::fixtures::{commit, git, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
 use l7r_shared::lane_log::HandIn;
 use l7r_shared::speckit::tasks::TextsAt;
 use serde_json::{json, Value};
@@ -83,4 +84,60 @@ fn a_ticked_task_whose_newest_hand_in_is_ejected_is_named() {
         "lane: ticked, its newest hand-in ejected (477 T264) - 477:T241 (df6d53703e), 477:T8 (ffffffffff): its work is reverted under a standing tick; its repair (make builder-next) or the arbiter's ruling builds it again, else restore the revert\n"
     );
     assert_eq!(line(&all[..7], &log, &BTreeSet::new(), &mut texts), "");
+}
+
+/// 477 T287 (the tier review of lane-368, f428): the listing reads the queue's own `open` (477 T274), so a repair a later eject
+/// JOINED (468 T200, the correctness tier's `joinable`) is listed while its joined `eject` line found its task ticked: the join
+/// writes that `ticked` to its line alone, never to the entry, and the queue's rule 4 (LANDED) once closed it on the standing tick
+/// (lane-364's f425, 477 T279), dropping both tasks here while the work stayed reverted. A joined line whose `ticked` is empty
+/// (its task not yet ticked at the eject) leaves the entry to rule 4, closed once both boxes tick.
+#[test]
+fn a_joined_repair_whose_eject_found_its_task_ticked_keeps_both_tasks_listed() {
+    let dir = repo("ticked-joined");
+    commit(&dir, "specs/477-x/tasks.md", "- [x] T1 a\n- [x] T2 b\n");
+    git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let common = dir.join(".git");
+    let (a, b) = (
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    );
+    let all = [hand_in("477", &["T1"], a), hand_in("477", &["T2"], b)];
+    put(
+        &common,
+        "builder-pool.log",
+        &[
+            json!({"utc": "2026-12-09T01:00:00Z", "event": "done", "detail": "477 T1", "commit": a, "handed_in": true}),
+            json!({"utc": "2026-12-09T01:00:01Z", "event": "done", "detail": "477 T2", "commit": b, "handed_in": true}),
+        ]
+        .map(|l| l.to_string() + "\n")
+        .concat(),
+    );
+    // r1 filed by A's eject, which found T1 unticked: the entry carries no `ticked`
+    put(
+        &common,
+        "l7r-lane/repairs.jsonl",
+        &(json!({"utc": "2026-12-09T02:00:00Z", "repair": "r1", "feature": "477-x", "tasks": ["T1"], "kind": "fix", "ejected": [a], "batch": "check-1", "why": "red", "units": [], "attempt": "/a1.log"}).to_string() + "\n"),
+    );
+    let first = json!({"utc": "2026-12-09T02:00:01Z", "event": "eject", "batch": "check-1", "change": a, "repair": "r1", "why": "red", "ticked": ""});
+    let listed = |ticked: &str| {
+        let joined = json!({"utc": "2026-12-09T03:00:00Z", "event": "eject", "batch": "check-2", "change": b, "repair": "r1", "why": "red", "ticked": ticked});
+        let log = [first.clone(), joined];
+        put(
+            &common,
+            "l7r-lane/lane.jsonl",
+            &log.iter().map(|l| l.to_string() + "\n").collect::<String>(),
+        );
+        let mut texts = TextsAt::new(&dir, "origin/main");
+        let open: BTreeSet<String> =
+            l7r_shared::builder_queue::repairs::open_with(&common, &mut texts)
+                .into_iter()
+                .map(|r| r.id)
+                .collect();
+        line(&all, &log, &open, &mut texts)
+    };
+    assert_eq!(
+        listed("T2"),
+        "lane: ticked, its newest hand-in ejected (477 T264) - 477:T1 (aaaaaaaaaa), 477:T2 (bbbbbbbbbb): its work is reverted under a standing tick; its repair (make builder-next) or the arbiter's ruling builds it again, else restore the revert\n"
+    );
+    assert_eq!(listed(""), "");
 }

@@ -7,7 +7,8 @@
 //! or `moot` line, superseded, or landed - the queue's rule 3 or 4 closed 461 T101's r25 and 462 T549's r1 (ejected 2026-11-28,
 //! before 477 T264's `ticked`) with no line answering them, T101's work landed by 1aad9b90dd and T549 withdrawn, and an answered
 //! reading alone kept both listed. A held change's eject names no repair until the arbiter's ruling files one, so it stays listed;
-//! one whose eject found its tasks ticked already the queue keeps open (rule 4's `ticked`). A task whose work came back by another
+//! one whose eject found its tasks ticked already the queue keeps open (rule 4's `ticked`, the entry's or any `eject` line's naming
+//! it: a later eject JOINED to the entry, 468 T200, writes its `ticked` to its line alone; 477 T279, T287). A task whose work came back by another
 //! task's commit (T241's by 477 T263) stays listed.
 
 use std::collections::{BTreeMap, BTreeSet};
