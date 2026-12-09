@@ -117,3 +117,19 @@ F. Question for you: should this feature also take on getting the rule to the ci
 > In addition to the fact that, that leaves out the ident.json file, then I wonder whether this section is necessary at all for process decision directories that contain only the standard files and subdirectories. So, like, I understand why we wouldn't mention ident.json, because that is a mechanical file that is always there. But if Y.md and history.md are files which are always present, and if a measurements directory is something that we always expect to be present, then I don't think we should waste the space or tokens specifically listing it.
 >
 > I will review the other files next to see if I have similar feedback on them.
+
+> For the history.md file, I see that I am still being quoted, which I thought we had decided not to do anywhere except the specs.
+>
+> Similarly, this line seems like waste when it is similarly true every time:
+>
+> > Append-only: one dated entry a change.
+>
+> I'm shocked to hear that a measurements directory isn't standard. Like, shouldn't every one of these idents have measurements that we would take when reviewing them? I mean, I understand that not all of them currently have measurements today because we've just created most of them, and the things that we ported to become process decisions with their own idents are often things for which we did not already have historical measurements that we were able to copy in. But shouldn't it be the case That literally all of these can be measured? What am I missing?
+>
+> More generally, I don't really like what I'm seeing for most of these history entries. They are mostly saying what, like we did a thing. And to some extent, we are saying why in some cases, but not others. And So I think that what actually goes into a history file should be quite different than what we have here. The idea behind this kind of history file is so that when we are making changes later, we can look at things like what was already considered and measured. And thus, when we are considering a change, we can see, for example, whether we had previously considered making that change and what led us to reject it, and whether or not that kind of logic still applies or if our circumstances are now different, et cetera. But nothing that's in this file that I'm seeing looks useful. The format is wrong, and I can't imagine this actually being worthwhile. So it doesn't seem like it would do anything other than consume time and tokens.
+>
+> Also, I don't understand why we are having section headings at the top of these files like this one:
+>
+> > COORDINATOR_ONLY_ORCHESTRATES: history
+>
+> That provides no information that the directory path does not already give us, so why is it even there? The same thing should apply to our other files in the process identifier screen.
