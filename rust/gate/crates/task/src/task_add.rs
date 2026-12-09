@@ -151,14 +151,11 @@ pub fn cli(words: &[String], cwd: &Path, title: &str) -> Reply {
     cli_with(words, cwd, title, &process_env)
 }
 
-/// [`cli`], and the text a filing it KEPT wrote: each file and the exact text put into it (its box, its section), none where it kept
-/// nothing - what a caller committing only its own lines takes out of the file to find them (477 T132: the tier review's carry).
+/// [`cli`], and what the filing wrote ([`wrote::Wrote`]): each file and the exact text a filing it KEPT put into it (its box, its
+/// section), none where it kept nothing - what a caller committing only its own lines takes out of the file to find them (477 T132:
+/// the tier review's carry) - and each record its archive step changed, its text before and after, kept or refused (484 T62).
 #[must_use]
-pub fn cli_wrote(
-    words: &[String],
-    cwd: &Path,
-    title: &str,
-) -> (Reply, Vec<(std::path::PathBuf, String)>) {
+pub fn cli_wrote(words: &[String], cwd: &Path, title: &str) -> (Reply, wrote::Wrote) {
     cli_wrote_with(words, cwd, title, &process_env)
 }
 
@@ -168,11 +165,11 @@ pub(crate) fn cli_wrote_with(
     cwd: &Path,
     title: &str,
     env: Env,
-) -> (Reply, Vec<(std::path::PathBuf, String)>) {
-    let mut wrote = Vec::new();
+) -> (Reply, wrote::Wrote) {
+    let mut wrote = wrote::Wrote::default();
     let said = cli_into(words, cwd, title, env, &mut wrote);
     if said.code != 0 {
-        wrote.clear();
+        wrote.inserted.clear();
     }
     (said, wrote)
 }
@@ -368,7 +365,7 @@ fn tree_of(root: &Path, feature: &str, title: &str) -> Result<Option<released::R
 
 /// [`cli`] with the environment's variables read through `env` (a closure in the tests).
 pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
-    cli_into(words, cwd, title, env, &mut Vec::new())
+    cli_into(words, cwd, title, env, &mut wrote::Wrote::default())
 }
 
 /// 477 T140: a title over lines (a carried finding's list) filed as one line, so its box stays whole; a one-line title as given.
@@ -384,13 +381,13 @@ fn one_line(title: &str) -> std::borrow::Cow<'_, str> {
     }
 }
 
-/// [`cli_with`], each file a filing wrote and its text put into `wrote` ([`cli_wrote`]).
+/// [`cli_with`], what the filing wrote put into `wrote` ([`cli_wrote`]).
 fn cli_into(
     words: &[String],
     cwd: &Path,
     title: &str,
     env: Env,
-    wrote: &mut Vec<(std::path::PathBuf, String)>,
+    wrote: &mut wrote::Wrote,
 ) -> Reply {
     let joined = one_line(title);
     let (physical, performance, args, section, tagged) = flags(words, &joined);
@@ -467,7 +464,10 @@ fn cli_into(
     // filing does not write is left as it stands (484 T56).
     let (mut first, mut first_err) = (String::new(), String::new());
     let plan = into.is_none() && !stubless(&d, &section, performance);
+    let was = wrote::records(&d);
     crate::tick::archived(&d, "task-add", plan, &mut first, &mut first_err);
+    // 484 T62: what the step moved, named beside the filing's own text, so a caller committing only what it wrote takes it too
+    wrote.moved = wrote::moved(was, wrote::records(&d));
     let after = |mut said: Reply| {
         said.stdout.insert_str(0, &first);
         said.stderr.insert_str(0, &first_err);
@@ -511,12 +511,16 @@ fn kept(
     released: Option<&released::Released>,
     env: Env,
     (out, err, filing, placed): (String, String, Filing<'_>, Placed),
-    wrote: &mut Vec<(std::path::PathBuf, String)>,
+    wrote: &mut wrote::Wrote,
 ) -> Reply {
     let (root, d, _) = at;
-    wrote.push((d.join("tasks.md"), placed.tasks.text.clone()));
+    wrote
+        .inserted
+        .push((d.join("tasks.md"), placed.tasks.text.clone()));
     if !placed.plan.text.is_empty() {
-        wrote.push((d.join("plan.md"), placed.plan.text.clone()));
+        wrote
+            .inserted
+            .push((d.join("plan.md"), placed.plan.text.clone()));
     }
     let marked = Unmark(&filing);
     let said = checked(root, &filing, &placed, lines, (out, err), quick_ok)
@@ -872,6 +876,7 @@ pub mod in_flight;
 mod quick;
 mod released;
 pub mod trivial;
+pub mod wrote;
 
 #[cfg(test)]
 mod tests;

@@ -1,0 +1,16 @@
+# `rust/gate/crates/lane/src/review/` - the tier review's carry
+
+The `lane` crate's rows for `review.rs` and `review/`, split out of `rust/gate/crates/lane/CLAUDE.md` (484 T62) when that file
+reached its `docs/settings/md-size-baseline.jsonl` row; the crate's other rows stay there. A path a row names bare is under the
+crate's `src/`.
+
+One entry a line (468 T03): add an entry as its own row, never inside another's.
+
+| | look here when | |
+|---|---|---|
+|  | `review/own.rs` (468 T117): the fix-up check's carry commits the task lines it filed alone on the tree's HEAD (`git merge-file` of its own change onto HEAD's text, another writer's edit left), and names a finding a task line already carries (`task`'s `task_add/carried.rs`) in place of filing it |  |
+|  | `review/own.rs`'s `Wrote` (477 T132): the carry commits only the exact text each filing names (`task`'s `task_add::cli_wrote`) - the file now less that text laid onto HEAD as the base - so another writer's edit made while it filed (lane-281's d2eb2b8d64 swept a spec-cycle's) stays in the tree; a text no longer in its file, or a file outside the tree, commits nothing and says so |  |
+|  | `review.rs`'s carry (468 T152): a carried finding `task_add/trivial.rs` reads as trivial FOLDED, no task (`reviews`' `tier_review/fold.rs`), and the next fix-up the runner starts handed it under `Mend:` (`dispatch/builder.rs`'s `mend`), once |  |
+|  | `review/carry.rs` (477 T06, split out of `review.rs` at the 1,000-line bar): a tier review's carried findings filed as tasks - `fixed`'s and `record`'s filing, `home` (a fix-up's own finding filed under the answered findings' one feature, each read through `review/follow_ups.rs`'s `filed_into` first, so a 468 and 470 mix is 477, else `HOME`), the deferral and `own`'s commit |  |
+|  | `review/own.rs`'s `commit` (477 T211): the carry's commit waits on the tree's commit lock (`reviews`' `clone_lock`) before it reads HEAD, so it never lands on a merge a `make file-staged` has the clone at |  |
+|  | `review/own.rs`'s `Wrote::moved` (484 T62, lane-345's f417): each record a filing's archive step changed laid onto HEAD's text first (before -> after), a record it removed taken out of the commit, the filing's own texts then - the moves no longer left uncommitted in the coordinator's tree |  |
