@@ -16,7 +16,5 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 
 ## Tasks
 
-- [ ] T06 the check held to the revised new layout (a run under measurements/results/ required, no self_assessment none, the card's first line the summary alone) and an ident's references a generated docs/process/<IDENT>/refs.json, written by make process-refs IDENT= and refused by the check when missing or stale, the pilot's written (plan D2, D5 as amended, D10)
-      research: rendering
 - [ ] T07 the pilot revised to the GM's review of 2026-12-09: CLAUDE.md, why.md, history.md and measurements/ rewritten to his notes and pilot.md listing each block kept, rewritten or cut, its refs.json regenerated last, then returned to him for another review (plan D9)
       research: rendering
