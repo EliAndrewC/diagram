@@ -55,15 +55,31 @@ impl Limits {
     }
 }
 
+/// The first read back from a transcript's end: two of the median last line (2.1 KB, 477 T303's count).
+/// PROCESS: GUESS - a knob: a short last record in one read, a long one in a few doubling reads.
+const FIRST_STEP: u64 = 4_096;
+/// The largest read back from a transcript's end, the fixed step before 477 T303.
+/// PROCESS: GUESS - a knob: a long last record in few reads, little memory a read.
+const MAX_STEP: u64 = 65_536;
+
 /// A transcript's last JSON record, read back from its end until that line is whole; `None` when unreadable.
 pub(crate) fn last_record(path: &Path) -> Option<Value> {
-    const STEP: u64 = 65_536;
+    serde_json::from_slice(&last_line(path)?.0).ok()
+}
+
+/// A file's last non-empty line and the bytes read from its end to find it: a first step of [`FIRST_STEP`], each later one twice
+/// the last, up to [`MAX_STEP`] (477 T303: the 470 transcripts a prompt read on the coordinator, 2026-12-09, ended on lines of 2.1
+/// KB at the median and 26.6 KB at most, and a fixed 64 KiB step read 30 MB a prompt).
+// GUARD_EDIT_OK: 477 T303 - the same last record read in fewer bytes, no decision changed
+fn last_line(path: &Path) -> Option<(Vec<u8>, u64)> {
     let mut f = File::open(path).ok()?;
     let mut pos = f.seek(SeekFrom::End(0)).ok()?;
     let mut buf: Vec<u8> = Vec::new();
     let trimmed = |b: &[u8]| b.len() - b.iter().rev().take_while(|c| **c == b'\n').count();
+    let mut next = FIRST_STEP;
     while pos > 0 {
-        let step = STEP.min(pos);
+        let step = next.min(pos);
+        next = (next * 2).min(MAX_STEP);
         pos -= step;
         f.seek(SeekFrom::Start(pos)).ok()?;
         let mut chunk = vec![0; usize::try_from(step).ok()?];
@@ -74,9 +90,10 @@ pub(crate) fn last_record(path: &Path) -> Option<Value> {
             break;
         }
     }
+    let read = buf.len() as u64;
     let body = &buf[..trimmed(&buf)];
     let line = body.rsplit(|c| *c == b'\n').next()?;
-    serde_json::from_slice(line).ok()
+    Some((line.to_vec(), read))
 }
 
 /// The `type` of a transcript's last record.
@@ -93,22 +110,26 @@ fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<(String, u64, String)> {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return Vec::new();
     };
-    let mut files: Vec<PathBuf> = entries.filter_map(Result::ok).map(|e| e.path()).collect();
-    files.sort();
+    // only the transcripts, each stat'd through its directory entry - an fstatat on the listing's own descriptor, not the path walked
+    // again (477 T303: 6,203 transcripts of 12,407 entries in the coordinator's session, 2026-12-09)
+    let mut files: Vec<(String, std::fs::DirEntry)> = entries
+        .filter_map(Result::ok)
+        .map(|e| (e.file_name().to_string_lossy().into_owned(), e))
+        .filter(|(name, _)| name.starts_with("agent-") && name.ends_with(".jsonl"))
+        .collect();
+    files.sort_by(|a, b| a.0.cmp(&b.0));
     let now = SystemTime::now();
     let mut out = Vec::new();
-    for f in files {
-        let name = f
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
+    for (name, entry) in files {
         let Some(id) = name
             .strip_prefix("agent-")
             .and_then(|n| n.strip_suffix(".jsonl"))
         else {
             continue;
         };
-        let age = std::fs::metadata(&f)
+        let f = entry.path();
+        let age = entry
+            .metadata()
             .and_then(|m| m.modified())
             .ok()
             .and_then(|at| now.duration_since(at).ok())

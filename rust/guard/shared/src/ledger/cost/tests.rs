@@ -110,6 +110,23 @@ fn each_prompt_after_the_first_opens_a_return() {
     assert_eq!(segments(&[parts_prompt.as_str()]).len(), 1);
 }
 
+/// RED FIRST (477 T303): one agent's transcript is found by its name in each session's `subagents`, never by listing every
+/// transcript there - a `subagents` directory that cannot be listed (mode `--x`) still yields the file it holds. The listing of
+/// 22,620 transcripts on each of a commit notice's 14 plan-review lookups was 35.5% of ledger-owed's instructions (callgrind,
+/// 2026-12-09).
+#[test]
+fn an_agent_s_transcript_is_found_without_listing_its_directory() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let root = TempDir::new("guard-ledger-unlisted");
+    let sub = root.join("p/s/subagents");
+    std::fs::create_dir_all(&sub).unwrap();
+    std::fs::write(sub.join("agent-ab.jsonl"), "x\n").unwrap();
+    std::fs::set_permissions(&sub, std::fs::Permissions::from_mode(0o100)).unwrap();
+    let found = transcript("ab", &root);
+    std::fs::set_permissions(&sub, std::fs::Permissions::from_mode(0o755)).unwrap();
+    assert_eq!(found, Some(sub.join("agent-ab.jsonl")));
+}
+
 #[test]
 fn the_newest_transcript_is_found_and_costed() {
     let root = TempDir::new("guard-ledger-cost");

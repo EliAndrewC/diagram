@@ -391,3 +391,25 @@ fn in_the_develop_branch_layout_a_review_holds_its_own_worktree_alone() {
     // a tree whose .git names no git directory is no worktree
     assert!(held, "{got:?}");
 }
+
+/// RED FIRST (477 T303): an agent whose `meta.json` gives a type no map review has - a type a meta never changes - is read once and
+/// kept in the session's `engine-freeze-settled`, never read again: the coordinator's 6,203 metas were read and parsed at every Edit
+/// (2026-12-09). A review's meta is read every time, finished or not: a finished review may be resumed.
+#[test]
+fn a_settled_agent_s_meta_is_read_once() {
+    let w = world("settled");
+    let f = w.clone.join("x.py");
+    w.agent("a1", "source-reader", MID, "");
+    w.agent("a2", "builder", MID, ",\"finished\":true");
+    w.agent("a3", "glyph-check", MID, ",\"finished\":true");
+    assert!(w.edit(&f).is_empty());
+    // the other types' metas rewritten as a review's: read again they would hold the edit; kept, they are not read
+    w.agent("a1", "glyph-check", MID, "");
+    w.agent("a2", "glyph-check", MID, "");
+    assert!(w.edit(&f).is_empty());
+    let kept = std::fs::read_to_string(w.root.join("proj/sess/engine-freeze-settled")).unwrap();
+    assert_eq!(kept, "a1\na2\n");
+    // a finished review resumed is held again
+    w.agent("a3", "glyph-check", MID, "");
+    assert!(refused(&w.edit(&f), "a3 glyph-check live"));
+}

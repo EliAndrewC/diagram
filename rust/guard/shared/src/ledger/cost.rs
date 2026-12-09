@@ -230,22 +230,24 @@ pub fn py_mtime(meta: &std::fs::Metadata) -> f64 {
     at
 }
 
+/// A directory's entries in the order it lists them, none where it cannot be listed.
+fn listed(dir: &Path) -> Vec<PathBuf> {
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .collect()
+}
+
 /// Every `<root>/*/*/subagents/<name>` entry whose name `keep` takes, in the order the directories list them (`Path.glob`'s order),
 /// with its modification time.
 #[must_use]
 pub fn subagent_files(root: &Path, keep: &dyn Fn(&str) -> bool) -> Vec<(PathBuf, f64)> {
     let mut out = Vec::new();
-    let list = |dir: &Path| -> Vec<PathBuf> {
-        std::fs::read_dir(dir)
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.path())
-            .collect()
-    };
-    for project in list(root) {
-        for session in list(&project) {
-            for file in list(&session.join("subagents")) {
+    for project in listed(root) {
+        for session in listed(&project) {
+            for file in listed(&session.join("subagents")) {
                 let name = file.file_name().unwrap_or_default().to_string_lossy();
                 if !keep(&name) {
                     continue;
@@ -262,8 +264,20 @@ pub fn subagent_files(root: &Path, keep: &dyn Fn(&str) -> bool) -> Vec<(PathBuf,
 /// The newest transcript of agent `agent` under `root`, or none (`transcript`): sorted by time, the last of a tie the last listed.
 #[must_use]
 pub fn transcript(agent: &str, root: &Path) -> Option<PathBuf> {
+    // GUARD_EDIT_OK: 477 T303 - the same transcript found by name, no decision changed. Each session's one candidate path is asked by
+    // name, never every transcript listed: 22,620 files a lookup on the coordinator's machine, a commit notice's 14 plan-review
+    // lookups 35.5% of ledger-owed's instructions (callgrind, 2026-12-09). The hits come in the listing's order, as one `subagents`
+    // directory holds the one name at most.
     let name = format!("agent-{agent}.jsonl");
-    let mut hits = subagent_files(root, &|n| n == name);
+    let mut hits: Vec<(PathBuf, f64)> = listed(root)
+        .iter()
+        .flat_map(|project| listed(project))
+        .filter_map(|session| {
+            let file = session.join("subagents").join(&name);
+            let meta = std::fs::metadata(&file).ok()?;
+            Some((file, py_mtime(&meta)))
+        })
+        .collect();
     hits.sort_by(|a, b| a.1.total_cmp(&b.1));
     hits.pop().map(|(p, _)| p)
 }

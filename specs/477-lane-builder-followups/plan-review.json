@@ -716,6 +716,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T303": {
+   "section_sha256": "6eb796afa68db5ac904e7b43586fa2bc2f76bcea45deb441682eb35afa8274e7",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "agent-stall-tail-step",
+     "summary": "a transcript's last record read back from its end in a FIRST_STEP doubling to MAX_STEP (the old fixed step), both new GUESS knobs",
+     "class": "within",
+     "why": "cuts the read the GM asked to have looked at (hooks over a fraction of a second) without changing what the guard decides; MAX_STEP keeps the old reach for a long last line"
+    },
+    {
+     "id": "agent-stall-fstatat",
+     "summary": "scan lists only agent-*.jsonl and stats each through its directory entry, so a symlinked transcript's link is read, not its target",
+     "class": "within",
+     "why": "the stated premise (the harness writes transcripts as files, never links) leaves every decision as before; a cut of repeated work the request asked about"
+    },
+    {
+     "id": "agent-stall-no-cache",
+     "summary": "agent-stall keeps no settled list: a transcript past its window can move again, so each is still stat'd",
+     "class": "within",
+     "why": "keeps the guard's liveness decision intact; leaves the residue (0.061 s) under the GM's fraction-of-a-second bar"
+    },
+    {
+     "id": "engine-freeze-settled-ids",
+     "summary": "an agent whose meta gives a non-review type is kept in engine-freeze-settled and its meta not read again; untyped agents and every review, finished or not, are read at every Edit",
+     "class": "within",
+     "why": "the change since round 1 narrows the cache to what is provably fixed (an agent's type), so a resumed finished review is still seen - no guard decision changes, which is the constraint the task carries; the residual cost (105 small reads) is stated"
+    },
+    {
+     "id": "ledger-lookup-by-name",
+     "summary": "ledger-owed's plan-review lookups ask each session's one transcript path by name instead of listing every transcript of every project",
+     "class": "within",
+     "why": "removes the measured largest share of the commit hook's work without changing the notice's result"
+    },
+    {
+     "id": "ledger-remainder-T322",
+     "summary": "ledger-hooks left at 0.752 s median (commit PreToolUse 0.871 s); its remaining five whole-history reads in the gate's reviews crate filed as T322, following this landing; done here means under the old medians",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "the GM's words ask that anything over a fraction of a second be looked at and 'at least worth asking why, even if we ultimately decide that the answer is yes and that it's okay', with 'a second or two' in total as his expectation; the why is answered (five whole-history reads, none above a quarter of the work), the commit event is now under a second, and the rest is not dropped but filed as its own task T322 in this feature - a split of the work, not a carve-out from it"
+    },
+    {
+     "id": "other-guards-to-own-builder",
+     "summary": "pool-idle, clone-sync and escalation guards (477 T300-T302) left to their own tasks",
+     "class": "within",
+     "why": "the same request carried by sibling tasks; nothing of it is dropped"
+    },
+    {
+     "id": "engine-freeze-figure-pre-change",
+     "summary": "the engine-freeze after-figure (0.017 s) was taken before reviews' metas returned to being read at every Edit; the section says so and the done step re-runs the probe against the old medians",
+     "class": "within",
+     "why": "the figure is labeled with what it measured rather than presented as the landed code's; the exit (item 9) still requires the probe's medians on the landed change, so no scope rests on the unmeasured number"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -985,6 +1042,18 @@
   },
   "### T300, T301, T302 Approach (checklist part A)": {
    "sha256": "37d626c5a3a5f226459b138dc89c3df188f7574e64f794182be11219c08594ec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T303 (agent-stall, ledger and engine-freeze hooks over the fraction-of-a-second bar: cut, the rest justified)": {
+   "sha256": "b79466f819bb24ddfa171717bc5bc8cc6b2a3353aba31e4a01285c36f6e39119",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T303 Approach (checklist part A)": {
+   "sha256": "0d34449aea7a4af1b2605bcda8dff374cb6901b6118bbf032a3a0cc626d29604",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -2046,6 +2115,124 @@
      "summary": "Constraints: time the parts before changing anything, no new cache, measured as 477 T288 measured.",
      "class": "within",
      "why": "These follow from the brief and the GM's 'worth asking why'. They restrict method, not what is delivered."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T303 (agent-stall, ledger and engine-freeze hooks over the fraction-of-a-second bar: cut, the rest justified)",
+    "### T303 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "tail-read",
+     "summary": "agent-stall reads a transcript's last record from its end in a FIRST_STEP doubling up to MAX_STEP (the old step); both new knobs marked PROCESS: GUESS",
+     "class": "within",
+     "why": "A cut of repeated reads with no decision changed (MAX_STEP keeps the old reach for long last records); the GM asked hook time be cut or justified (2026-12-09)."
+    },
+    {
+     "id": "scan-by-dirent",
+     "summary": "agent-stall lists only agent-*.jsonl and stats each through its directory entry (fstatat), which reads a symlink's own link",
+     "class": "within",
+     "why": "A cut, the guard's decision unchanged for transcripts written as files; it rests on the block's unlabelled premise that the harness never writes transcripts as links, which the builder should hold true, not a narrowing of what was asked."
+    },
+    {
+     "id": "engine-freeze-settled",
+     "summary": "engine-freeze keeps ids whose meta.json settled them (other agent type, or finished: true) in engine-freeze-settled so each meta is read once; unsettled agents read again",
+     "class": "within",
+     "why": "A cut with the stated constraint that no decision changes; that holds only if a settled meta is never rewritten back to unsettled (the block asserts type and finished are fixed once said, without an observed label, and the same block notes agents can be resumed) - a premise to hold, not a narrowing of the request."
+    },
+    {
+     "id": "agent-stall-no-cache",
+     "summary": "agent-stall keeps no settled list; the remaining listing and stats are justified as the liveness check itself (0.061 s)",
+     "class": "within",
+     "why": "The GM's words allow justification: 'worth asking why, even if we ultimately decide that the answer is yes and that it's okay'; the remainder is named and is under a tenth of a second."
+    },
+    {
+     "id": "ledger-lookup-by-name",
+     "summary": "ledger-owed's plan-review lookups ask each session's one transcript path by name instead of listing every transcript of every project",
+     "class": "within",
+     "why": "A cut of a measured cost (35.5% of the command's instructions) with no decision changed."
+    },
+    {
+     "id": "ledger-remainder-T322",
+     "summary": "ledger-hooks left at 0.752 s median (commit PreToolUse 0.871 s); its remaining five whole-history reads in the gate's reviews crate filed as T322, following this landing; done here means under the old medians",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's request is cut or at least ask why; the why is answered (five whole-history reads, none above a quarter, by callgrind), the remainder is not declared okay but filed as its own task in this same feature (resting on the block's statement that T322 is filed; its line is not in the bundle), and the commit event's total (0.871 s) is already within his 'no more than a second or two'. Nothing the GM asked is dropped; it is split across two tasks."
+    },
+    {
+     "id": "other-guards",
+     "summary": "477 T300-T302's guards (pool-idle, clone-sync, escalation) left to their own builder",
+     "class": "within",
+     "why": "Those guards are separate filed tasks of the same request; nothing is dropped."
+    },
+    {
+     "id": "no-results-file",
+     "summary": "Not decided by a measurement: no results file saved, the timing patch uncommitted, figures kept in the section and commit",
+     "class": "within",
+     "why": "The cuts change no decision or setting a process decision records; the GM asked for no saved results."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T303 (agent-stall, ledger and engine-freeze hooks over the fraction-of-a-second bar: cut, the rest justified)",
+    "### T303 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "agent-stall-tail-step",
+     "summary": "a transcript's last record read back from its end in a FIRST_STEP doubling to MAX_STEP (the old fixed step), both new GUESS knobs",
+     "class": "within",
+     "why": "cuts the read the GM asked to have looked at (hooks over a fraction of a second) without changing what the guard decides; MAX_STEP keeps the old reach for a long last line"
+    },
+    {
+     "id": "agent-stall-fstatat",
+     "summary": "scan lists only agent-*.jsonl and stats each through its directory entry, so a symlinked transcript's link is read, not its target",
+     "class": "within",
+     "why": "the stated premise (the harness writes transcripts as files, never links) leaves every decision as before; a cut of repeated work the request asked about"
+    },
+    {
+     "id": "agent-stall-no-cache",
+     "summary": "agent-stall keeps no settled list: a transcript past its window can move again, so each is still stat'd",
+     "class": "within",
+     "why": "keeps the guard's liveness decision intact; leaves the residue (0.061 s) under the GM's fraction-of-a-second bar"
+    },
+    {
+     "id": "engine-freeze-settled-ids",
+     "summary": "an agent whose meta gives a non-review type is kept in engine-freeze-settled and its meta not read again; untyped agents and every review, finished or not, are read at every Edit",
+     "class": "within",
+     "why": "the change since round 1 narrows the cache to what is provably fixed (an agent's type), so a resumed finished review is still seen - no guard decision changes, which is the constraint the task carries; the residual cost (105 small reads) is stated"
+    },
+    {
+     "id": "ledger-lookup-by-name",
+     "summary": "ledger-owed's plan-review lookups ask each session's one transcript path by name instead of listing every transcript of every project",
+     "class": "within",
+     "why": "removes the measured largest share of the commit hook's work without changing the notice's result"
+    },
+    {
+     "id": "ledger-remainder-T322",
+     "summary": "ledger-hooks left at 0.752 s median (commit PreToolUse 0.871 s); its remaining five whole-history reads in the gate's reviews crate filed as T322, following this landing; done here means under the old medians",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "the GM's words ask that anything over a fraction of a second be looked at and 'at least worth asking why, even if we ultimately decide that the answer is yes and that it's okay', with 'a second or two' in total as his expectation; the why is answered (five whole-history reads, none above a quarter of the work), the commit event is now under a second, and the rest is not dropped but filed as its own task T322 in this feature - a split of the work, not a carve-out from it"
+    },
+    {
+     "id": "other-guards-to-own-builder",
+     "summary": "pool-idle, clone-sync and escalation guards (477 T300-T302) left to their own tasks",
+     "class": "within",
+     "why": "the same request carried by sibling tasks; nothing of it is dropped"
+    },
+    {
+     "id": "engine-freeze-figure-pre-change",
+     "summary": "the engine-freeze after-figure (0.017 s) was taken before reviews' metas returned to being read at every Edit; the section says so and the done step re-runs the probe against the old medians",
+     "class": "within",
+     "why": "the figure is labeled with what it measured rather than presented as the landed code's; the exit (item 9) still requires the probe's medians on the landed change, so no scope rests on the unmeasured number"
     }
    ]
   }

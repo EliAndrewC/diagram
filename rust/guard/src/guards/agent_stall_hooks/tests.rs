@@ -6,7 +6,7 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::json;
 
-use super::{cli, decide, judge, last_type, report, scan, Limits};
+use super::{cli, decide, judge, last_line, last_type, report, scan, Limits};
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
 
@@ -156,4 +156,18 @@ fn the_command_line_answers_each_mode() {
     assert_eq!(cli(&args(&["watch", at])).code, 0);
     assert_eq!(cli(&args(&["ack", at])).code, 2);
     assert_eq!(cli(&args(&[])).code, 2);
+}
+
+/// RED FIRST (477 T303): a short last record is found in a few kilobytes from the end, not a 64 KiB step - the 470 transcripts
+/// past `AGENT_STALE_S` of a day's session (their last lines 2.1 KB at the median, 26.6 KB at most, 2026-12-09) were 30 MB read at
+/// every prompt.
+#[test]
+fn a_short_last_record_is_read_in_a_few_kilobytes() {
+    let d = dir("short");
+    let p = d.join("agent-big.jsonl");
+    let body = format!("{{\"x\":\"{}\"}}\n", "y".repeat(100));
+    std::fs::write(&p, format!("{}{{\"type\":\"user\"}}\n", body.repeat(2_000))).unwrap();
+    let (line, read) = last_line(&p).unwrap();
+    assert_eq!(line, b"{\"type\":\"user\"}");
+    assert!(read <= 4_096, "read {read} bytes");
 }

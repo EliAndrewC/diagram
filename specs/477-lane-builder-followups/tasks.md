@@ -70,6 +70,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T325 escalation-hooks' Stop still 0.23-1.04 s after 477 T302's pre-filter (alternating probe 2026-12-09 17:39Z, load 47-53; 0.36-1.49 s before): promise::turn parses every line back to the turn's start, tools' results with them (rust/guard/src/guards/escalation_hooks/promise.rs turn) - pre-filter it as T302 did filtered_since_gm, gm_last_at and said_since_gm, and time its other reads
       research: rendering
+- [ ] T322 ledger-hooks still 0.41-0.91 s a git commit's PreToolUse after 477 T303 (median 0.75 s, load 41-56, 2026-12-09): l7r-gate reviews ledger-owed --brief re-reads the whole history each commit, 1.41G instructions (callgrind) - settle::settled 22% (the kept costs' JSON, one listing of 22,620 transcripts), unanswered 21% (measured_rows over every ledger month), recorded_plan_review 20% (reply_of reads each plan review's transcript), left::pool::Holds::read 11% (14,598 builder-pool.log lines parsed as JSON), load_passes 11% (7,161 passes) - keep the brief's answer keyed by its inputs' sizes and mtimes, or a byte screen before each parse (rust/gate/crates/reviews/src/reviews/ledger_passes.rs, settle.rs, left/pool.rs)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

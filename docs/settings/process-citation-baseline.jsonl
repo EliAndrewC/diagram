@@ -470,7 +470,6 @@
 {"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"KEEP","kind":"rust","init":"30"}
 {"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"WAVE_N","kind":"rust","init":"3"}
 {"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"WAVE_S","kind":"rust","init":"10.0"}
-{"file":"rust/guard/src/guards/agent_stall_hooks.rs","name":"last_record.STEP","kind":"rust","init":"65_536"}
 {"file":"rust/guard/src/guards/blocked_fetch_hooks.rs","name":"SOUGHT_CHARS","kind":"rust","init":"300"}
 {"file":"rust/guard/src/guards/builder_confine_hooks/background.rs","name":"TIMEOUT_MS","kind":"rust","init":"600_000"}
 {"file":"rust/guard/src/guards/builder_stop_hooks.rs","name":"ASK_LIMIT","kind":"rust","init":"Duration::from_secs(40)"}

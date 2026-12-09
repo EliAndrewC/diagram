@@ -20,6 +20,8 @@
 //! engine edit" (and more than a docstring, until feature 449 T247 deleted `codeid.py`: a docstring or comment edit waits now), asked
 //! only once something is live; (c) `REVIEW_AGENTS` read directly.
 
+use std::collections::HashSet;
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
@@ -120,6 +122,12 @@ fn review_tree(transcript: &Path) -> Option<PathBuf> {
     (tree.is_absolute() && worktree).then_some(tree)
 }
 
+/// The file beside a session's `subagents` naming, one a line, the agents whose `meta.json` gives a type no map review has - a type a
+/// meta never changes - so each such meta is read once (477 T303: the coordinator's 6,203 metas, 105 of them reviews', were read and
+/// parsed at every Edit, 2026-12-09). A review's meta is read every time: a finished review may be resumed.
+// GUARD_EDIT_OK: 477 T303 - a settled agent's meta read once and kept, no decision changed
+const SETTLED: &str = "engine-freeze-settled";
+
 /// Every unfinished map-review agent of this session.
 pub(crate) fn live_reviews(subagents: &Path, stale: u64) -> Vec<Review> {
     let mut names: Vec<String> = std::fs::read_dir(subagents)
@@ -131,19 +139,33 @@ pub(crate) fn live_reviews(subagents: &Path, stale: u64) -> Vec<Review> {
         .unwrap_or_default();
     names.sort();
     let now = SystemTime::now();
-    names
+    let kept = subagents.join(format!("../{SETTLED}"));
+    let known: HashSet<String> = std::fs::read_to_string(&kept)
+        .unwrap_or_default()
+        .lines()
+        .map(str::to_owned)
+        .collect();
+    let mut settled = String::new();
+    let live = names
         .iter()
         .filter_map(|name| {
             let id = name.strip_prefix("agent-")?.strip_suffix(".jsonl")?;
+            if known.contains(id) {
+                return None;
+            }
             let meta: Value = serde_json::from_str(
                 &std::fs::read_to_string(subagents.join(format!("agent-{id}.meta.json"))).ok()?,
             )
             .ok()?;
-            let kind = meta
-                .get("agentType")
-                .and_then(Value::as_str)
-                .filter(|t| REVIEW_AGENTS.contains(t))?;
-            if meta.get("finished") == Some(&Value::Bool(true))
+            let kind = meta.get("agentType").and_then(Value::as_str).unwrap_or("");
+            if !(kind.is_empty() || REVIEW_AGENTS.contains(&kind)) {
+                settled.push_str(id);
+                settled.push('\n');
+                return None;
+            }
+            // a review's meta is read every time: a finished one may be resumed
+            if kind.is_empty()
+                || meta.get("finished") == Some(&Value::Bool(true))
                 || subagents.join("../stall-ack").join(id).exists()
             {
                 return None;
@@ -176,7 +198,16 @@ pub(crate) fn live_reviews(subagents: &Path, stale: u64) -> Vec<Review> {
                 tree: review_tree(&path),
             })
         })
-        .collect()
+        .collect();
+    if !settled.is_empty() {
+        // one append of whole lines: two hooks at once each add theirs, a repeat costs nothing; a failed write only reads them again
+        let _ = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&kept)
+            .and_then(|mut f| f.write_all(settled.as_bytes()));
+    }
+    live
 }
 
 /// The refusal's words.
