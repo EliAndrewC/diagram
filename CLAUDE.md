@@ -12,7 +12,7 @@ and an index; the detail is in the `docs/` topic files it names, each opening wi
 | changing the engine, a pool generator or a test | `l7r/diagram/CLAUDE.md` - the dev loop; it auto-loads under `l7r/diagram/`, `pool/` and `tests/` |
 | writing or checking the research record | `research/CLAUDE.md` - it auto-loads under `research/` |
 
-`docs/` holds the documentation by kind: `guidance/` (engine, maps, research), `process/` (the decisions, idents and process guidance), `records/`, `settings/` (tools' inputs), `generated/`.
+Every top-level folder, with when to look there: "Folders", at the end.
 
 The GM's setting notes the research cites live in gm-assistant, mounted at `/host-l7r-repo/gm-assistant` (`setting/`,
 `cosmology/`, `campaigns/`), and in `/host-l7r-repo/setting/` (`make canon` searches both); the canonical campaign notes are
@@ -112,12 +112,28 @@ reason of two words or more; every firing is recorded (`make audit`, `make guard
 `make guards`; each guard's rule and ruling: the `decision.md` of the idents it cites, `docs/process/<IDENT>/` (index:
 `docs/process/guards/CLAUDE.md`).
 
-## Key paths
+## Folders
 
-- `.specify/memory/constitution.md`; `.specify/templates/plan-template.md` - the Constitution Check gate.
-- `.claude/agents/` - the review and verification agents; `docs/records/review-ledger/` - every review pass.
-- `docs/` - `worktrees.md`, `spec-kit-and-reviews.md`, `efficiency-tooling.md`, `guards/CLAUDE.md`, `gm-rulings.md` (his
-  words no spec records), `process-decisions.md`, `research-doctrine.md`, `switches.md`, `iteration-loop.md`,
-  `container.md`, `measurement.md` (how the project measures its own work).
-- `specs/NNN-*/` - the features; current status is the highest-numbered spec, its `tasks.md` and `git log`. A pre-329 path
-  under `.claude/skills/` + the project's name now drops that prefix.
+Every top-level folder and when to look there; a folder's own `CLAUDE.md` index says the rest.
+
+- `.cargo/` - the Rust build's settings: when a build's flags or target directory surprise you.
+- `.claude/` - Claude Code's settings, `agents/` (the review and verification agents), `skills/`, `workflows/`: when you
+  dispatch an agent or wire a hook. A pre-329 path under `.claude/skills/` + the project's name now drops that prefix.
+- `.specify/` - spec-kit: `memory/constitution.md`, `templates/plan-template.md` (the Constitution Check gate), its scripts:
+  when a rule cites the constitution or a spec-kit step misbehaves.
+- `docs/` - the documentation by kind: `guidance/` (engine, maps, research), `process/` (the decisions, idents and process
+  guidance; `process/measurement.md`, how the project measures its own work), `records/` (`records/review-ledger/`, every
+  review pass), `settings/` (tools' inputs), `generated/`, `gm-rulings.md` (his words no spec records): when you need how or
+  why the work is done (`docs/CLAUDE.md`).
+- `l7r/` - the engine's Python and data under `l7r/diagram/`: when you change the engine (`l7r/diagram/CLAUDE.md`).
+- `pool/` - the shipped maps, each its spec, renders and notes: when you draw, render or review a map.
+- `legacy-hand-authored-pool/` - the frozen hand-authored exhibits: only to compare with an old hand-drawn map.
+- `research/` - the research record the rendering decisions cite: before any rendering decision (`research/CLAUDE.md`).
+- `rust/` - the Rust code: `gate/` (`l7r-gate`, the checks and tools), `guard/` (the hook guards), `phases/` and `mode_a/`
+  (the engine), `browser/`, `embed/`, `parked/`: when a make target, check, guard or engine stage changes (each its
+  `CLAUDE.md` where it has one).
+- `scripts/` - the shell behind the make targets and hooks; `container/builder/` holds a builder's rules: when a target's
+  plumbing is in question (`scripts/CLAUDE.md`).
+- `specs/` - the features, `NNN-*/` (request.md, spec, plan, tasks): when you work a task; current status is the
+  highest-numbered spec, its `tasks.md` and `git log`.
+- `tests/` - the test bed (fixtures, hook tests, soak runs): when a test or fixture is in question (`tests/CLAUDE.md`).

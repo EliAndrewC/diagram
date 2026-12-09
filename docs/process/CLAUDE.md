@@ -1,0 +1,21 @@
+# `docs/process/` - how the work is run, and why
+
+Look here when you change how work is organized, a guard or check names an ident, or you need the rule behind a step.
+
+- `<IDENT>/` (upper snake case) - one process decision: its rule and ruling (`decision.md`, or a `CLAUDE.md` card and
+  `why.md`), `ident.json`, `history.md`, its cited measurements; format: `process-idents.md`; checked by `check process-idents`.
+- `process-decisions.md` - the decisions with their reasoning and numbers: before changing how work is organized.
+- `process-idents.md` - the ident format and the citation rule: when you write a check, setting, checklist or agent file.
+- `audits/` - the audit register: each adopted or declined decision, its falsifier and audit cadence (`make audits`).
+- `guards/` - what the guards enforce and where their rulings stand (its own index).
+- `reviewer-notes.md`, `coverage.jsonl`, `coverage-sources.md` - the process reviewer's notes and the ledger of what covers each.
+- `worktrees.md` - the trees, branches and tiers: starting work, a sync or pool block, a push conflict.
+- `container.md` - the dev container: a missing program, a new dependency.
+- `spec-kit-and-reviews.md` - the constitution in full, a review subagent's new rule, spec-kit's hooks.
+- `reviews.md` - which review check is owed, and when.
+- `efficiency-tooling.md`, `iteration-loop.md` - the verification rules in full, and the measured evidence behind them.
+- `measurement.md` - how the project measures its own work.
+- `approach-checklist.md`, `performance-checklist.md` - a task's approach block; a speed task's checklist.
+- `diff-run.md` - a port's differential run.
+- `switches.md` - the iteration switches (`make switches`).
+- `work-budget-rubric.md` - a hamlet stage's work-budget derivation (the `work-budget` agent's rubric).

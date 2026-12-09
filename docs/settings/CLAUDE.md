@@ -1,0 +1,18 @@
+# `docs/settings/` - the files a tool reads as its inputs
+
+Look here when a check or target behaves by a list, switch or baseline and you need to see or change it; most change through
+their own make target, named in each entry.
+
+- `switches.json` - the iteration switches (`claims`, `port`, `research`): `make switches`.
+- `builder-policy.txt` - who gets a free builder (the scheduling policy); only the GM's words set it.
+- `step-back.json` - the hourly step-back checkpoint, `off` to suspend it.
+- `ratchets.json` - the time ratchets, a pinned baseline a target: `l7r-gate measure ratchet`.
+- `work-budget.json` - each hamlet stage's work budget: `make budget-set`, `budget-change`, `budget-accept`.
+- `known-seeds.txt` - the known-failing hamlet seeds `make seeds` rolls again.
+- `coverage-exempt.json` - engine files the Rust port replaces, exempt from the coverage floor: `make coverage-exempt`.
+- `claims-deferred.json` - claims units and keys whose findings are deferred.
+- `claims-ports.json` - the port map, a deleted `.py` unit to the Rust file its claims moved to: `make claims-rekey`.
+- `gm-attribution-baseline.jsonl` - the GM attributions with no pointer when `check gm-attributions` landed; it only shrinks.
+- `process-citation-baseline.jsonl` - checklist rows owing a process citation when the check landed; it only shrinks.
+- `md-rolling.jsonl` - the `.md` files a tool appends to, each declared as rolling over at the 20,000-byte bar (`check
+  md-size`).
