@@ -425,3 +425,37 @@ fn a_fix_pending_on_a_task_ticked_here_is_carried_and_settled_where_its_tick_is_
     assert!(settle_ticked(&root, "now").is_err());
     assert_eq!(pending(&root).len(), 1);
 }
+
+/// RED FIRST (477 T254): a fix whose ruling's feature `make file-staged` held back (484, closed and owing that very fix) has its home
+/// in the clone alone, so a landing's tree at staging's tip has no such directory and [`settle_landing`] forgot the entry with no
+/// done row anywhere - the fix open for good, and its feature held back for it. The row goes to the clone's log, never into the
+/// tick commit (the landing's tree has no such path), and is put back by the undo like any other.
+#[test]
+fn a_home_held_back_from_the_landing_s_tree_gets_its_row_in_the_clone() {
+    let root = clone("landing-held-home");
+    let lane = tree_of(&root, "lane");
+    put(&lane, "specs/201-b/tasks.md", "- [ ] T1 the fix\n");
+    let mut e = entry("t1", "T1", "200-a");
+    e["feature"] = json!("201-b");
+    add(&root, e).unwrap();
+    let before = log(&root);
+    let ours = [("201-b".to_owned(), "T1".to_owned())];
+    let b = lane.join("specs/201-b");
+    let settled = settle_landing(&lane, &b, &ours, "2026-12-09T00:00:00Z", &none).unwrap();
+    assert_eq!(settled.rows, [("t1".to_owned(), "T1".to_owned())]);
+    assert!(settled.homes.is_empty());
+    let last: Value = serde_json::from_str(log(&root).lines().last().unwrap()).unwrap();
+    assert_eq!(last["note"], json!("t1 built (landed with 201-b T1)"));
+    assert_eq!(open_fixes(&root.join("specs/200-a")).len(), 1);
+    assert_eq!(
+        settled.said(),
+        format!("land: t1 settled in {}, the clone's (200-a held back from staging): its next commit and make file-staged carry the row (the round arbiter's tooling fix, landed with T1)\n", root.join("specs/200-a/arbiter.jsonl").display())
+    );
+    settled.undo().unwrap();
+    assert_eq!(log(&root), before);
+    // the lane's tree holding the home itself settles it there, as ever
+    put(&lane, "specs/200-a/arbiter.jsonl", &before);
+    let settled = settle_landing(&lane, &b, &ours, "now", &none).unwrap();
+    assert_eq!(settled.homes.len(), 1);
+    assert_eq!(log(&root), before);
+}

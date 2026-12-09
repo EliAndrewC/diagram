@@ -269,6 +269,7 @@ fn a_log_the_undo_cannot_put_back_is_said_and_a_settled_fix_hands_on_its_trigger
         triggers: vec!["ask:x".to_owned()],
         rows: Vec::new(),
         homes: vec![(gone.clone(), Vec::new())],
+        in_clone: Vec::new(),
     };
     let (mut why, mut triggers) = (Vec::new(), Vec::new());
     direct::after_ticks(Some(settled()), false, "77", &mut why, &mut triggers);

@@ -395,3 +395,61 @@ fn landing_in_the_coordinators_tree_names_the_copy_staging_holds() {
     assert!(l7r_gate_task::builder_done::holds(&tree, &filed));
     assert!(!l7r_gate_task::builder_done::holds(&tree, &own));
 }
+
+/// A pool tree `<root>/<name>` of the clone `root`: its `.git` file naming a worktree of the clone's git directory, holding the
+/// active feature 999-x with T01 open and the fix's test - and no 998-y, the directory `make file-staged` held back.
+fn pool_of(root: &Path, name: &str) -> PathBuf {
+    let tree = root.join(name);
+    let gitdir = root.join(".git/worktrees").join(name);
+    std::fs::create_dir_all(&gitdir).unwrap();
+    std::fs::write(gitdir.join("commondir"), "../..\n").unwrap();
+    for (rel, text) in [
+        (".git", format!("gitdir: {}\n", gitdir.display())),
+        (
+            ".specify/feature.json",
+            r#"{"feature_directory": "specs/999-x"}"#.to_owned(),
+        ),
+        (
+            "specs/999-x/tasks.md",
+            "# Tasks\n\n- [ ] T01 a\n".to_owned(),
+        ),
+        (TEST, "fn t() {}\n".to_owned()),
+    ] {
+        let p = tree.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, text).unwrap();
+    }
+    tree
+}
+
+/// RED FIRST (477 T254, the remainder of T250): `ask:report-over-size-bar`'s ruling stood in 484, a closed feature `make file-staged`
+/// held back for that very open fix, so its `arbiter.jsonl` row was the clone's alone (d1a44b8f3d); 477 T245's pool tree at
+/// staging's tip had no 484, and `make builder-done ARBITER_FIX=` was refused "no open tooling fix in 477". The ruling a pool tree
+/// lacks is read from the clone, its home named as ever.
+#[test]
+fn a_hand_in_finds_a_ruling_held_back_in_the_clone() {
+    let root = clone_at("landing-held-home");
+    std::fs::create_dir_all(root.join("specs/998-y")).unwrap();
+    std::fs::write(
+        root.join("specs/998-y/arbiter.jsonl"),
+        "{\"trigger\": \"ask:h1\", \"fix\": \"open\", \"tooling_fix\": \"h\"}\n",
+    )
+    .unwrap();
+    let pool = pool_of(&root, "pool");
+    let rooted = l7r_shared::env::Rooted::with(&pool, &[]);
+    let said = ("the fix built here", TEST);
+    let files = [TEST.to_owned()];
+    let got = crate::arbiter::pend_at_hand_in(&rooted, "ask:h1", said, ("999", "T01"), &files);
+    assert_eq!(got, Ok(()));
+    let entry = &pending(&root)[0];
+    let read = (&entry["feature"], &entry["task"], &entry["home"]);
+    assert_eq!(read, (&json!("999-x"), &json!("T01"), &json!("998-y")));
+    assert_eq!(entry["tree"], json!(pool.to_string_lossy()));
+    // still open in the clone: the landing writes its done row
+    assert_eq!(open_fixes(&root.join("specs/998-y")).len(), 1);
+    // a trigger the clone holds open nowhere is refused as before
+    let why = crate::arbiter::pend_at_hand_in(&rooted, "ask:h9", said, ("999", "T01"), &files);
+    assert!(why
+        .unwrap_err()
+        .contains("ask:h9 has no open tooling fix in 999-x"));
+}

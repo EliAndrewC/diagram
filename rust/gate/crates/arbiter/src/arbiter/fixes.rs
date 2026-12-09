@@ -56,6 +56,10 @@ pub fn pend_at_hand_in(
     }
 }
 
+/// The feature directory whose log holds `trigger` open: the active feature, the one an hour trigger names, every feature of the
+/// tree, then the clone's that the tree lacks ([`landing::held_homes`], 477 T254) - a ruling whose feature `make file-staged` held
+/// back stands in the clone alone, and a pool tree at `staging`'s tip handing its fix in found none ("no open tooling fix in 477",
+/// `ask:report-over-size-bar`, its ruling in 484).
 pub(super) fn fix_home(root: &Rooted, trigger: &str) -> Option<PathBuf> {
     let active = core::feature_dir_in(root, "", root.reader());
     let named = HOUR_TRIGGER
@@ -68,6 +72,7 @@ pub(super) fn fix_home(root: &Rooted, trigger: &str) -> Option<PathBuf> {
         .into_iter()
         .flatten()
         .chain(all)
+        .chain(landing::held_homes(root))
         .find(|d| d.is_dir() && open_fixes(d).iter().any(|(t, _)| t == trigger))
 }
 

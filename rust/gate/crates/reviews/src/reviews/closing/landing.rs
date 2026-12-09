@@ -326,15 +326,19 @@ pub struct Settled {
     pub triggers: Vec<String>,
     pub rows: Vec<(String, String)>,
     pub homes: Vec<(PathBuf, Vec<u8>)>,
+    /// Each row written to the CLONE's log of a home the landing's tree lacks ([`held_homes`], 477 T254): its trigger, the log and
+    /// the log's content before - never added to the tick commit, whose tree has no such path.
+    pub in_clone: Vec<(String, PathBuf, Vec<u8>)>,
 }
 
 impl Settled {
-    /// Every log put back as it was: the landing did not push.
+    /// Every log put back as it was: the landing did not push. The clone's, the last written first, so each ends as it began.
     ///
     /// # Errors
     /// A log cannot be written.
     pub fn undo(&self) -> Result<(), String> {
-        for (path, before) in &self.homes {
+        let clone = self.in_clone.iter().rev().map(|(_, p, b)| (p, b));
+        for (path, before) in self.homes.iter().map(|(p, b)| (p, b)).chain(clone) {
             std::fs::write(path, before).map_err(io)?;
         }
         Ok(())
@@ -344,7 +348,14 @@ impl Settled {
     #[must_use]
     pub fn said(&self) -> String {
         self.rows.iter().fold(String::new(), |mut out, (t, task)| {
-            let _ = writeln!(out, "land: {t} settled in the tick commit (the round arbiter's tooling fix, landed with {task})");
+            let tail = format!("(the round arbiter's tooling fix, landed with {task})");
+            let _ = match self.in_clone.iter().find(|(c, _, _)| c == t) {
+                Some((_, log, _)) => {
+                    let home = log.parent().map(name).unwrap_or_default();
+                    writeln!(out, "land: {t} settled in {}, the clone's ({home} held back from staging): its next commit and make file-staged carry the row {tail}", log.display())
+                }
+                None => writeln!(out, "land: {t} settled in the tick commit {tail}"),
+            };
             out
         })
     }
@@ -370,11 +381,35 @@ pub fn settle_landing(
         triggers: Vec::new(),
         rows: Vec::new(),
         homes: Vec::new(),
+        in_clone: Vec::new(),
     };
     for e in landing(&all, &feature, tasks, (root, held)) {
         row_of(root, e, (when, "landed"), &mut out)?;
     }
     Ok(out)
+}
+
+/// THE CLONE'S FEATURE DIRECTORIES `root`'s TREE LACKS (477 T254): a feature `make file-staged` held back stands in the clone (the
+/// coordinator's tree) alone, so a pool or lane tree at `staging`'s tip has none of it - none where `root` is the clone. WHY: 484
+/// was held back, closed and owing `ask:report-over-size-bar`'s open fix, so the ruling's row was the clone's alone; 477 T245's
+/// hand-in in a pool tree was refused "no open tooling fix in 477", and a landing whose tree lacks the home forgot the entry with no
+/// done row - the fix open for good, and 484 held back for it. Its readers: the arbiter's `fix_home`, after the tree's own
+/// directories, and [`row_of`], which writes the done row to the clone's log ([`Settled::in_clone`]).
+#[must_use]
+pub fn held_homes(root: &Path) -> Vec<PathBuf> {
+    let clone = l7r_shared::layout::Layout::of(root)
+        .map(|l| l.coordinator())
+        .filter(|c| !same_tree(c, root));
+    let mut out: Vec<PathBuf> = clone
+        .and_then(|c| std::fs::read_dir(c.join("specs")).ok())
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|d| d.is_dir() && !root.join("specs").join(name(d)).exists())
+        .collect();
+    out.sort();
+    out
 }
 
 /// `e`'s trigger added to `out`, and its done row - its note ending `(<how> with <feature> <task>)` - appended to its home's
@@ -387,13 +422,20 @@ fn row_of(
 ) -> Result<(), String> {
     let (trigger, task, of) = (text(e, "trigger"), text(e, "task"), text(e, "feature"));
     out.triggers.push(trigger.clone());
-    let home = root.join("specs").join(text(e, "home"));
+    let named = text(e, "home");
+    let held = held_homes(root).into_iter().find(|d| name(d) == named);
+    let home = held
+        .clone()
+        .unwrap_or_else(|| root.join("specs").join(&named));
     if !open_fixes(&home).iter().any(|(t, _)| *t == trigger) {
         return Ok(());
     }
     let log = home.join("arbiter.jsonl");
     let before = std::fs::read(&log).map_err(io)?;
-    if !out.homes.iter().any(|(p, _)| *p == log) {
+    if held.is_some() {
+        out.in_clone
+            .push((trigger.clone(), log.clone(), before.clone()));
+    } else if !out.homes.iter().any(|(p, _)| *p == log) {
         out.homes.push((log.clone(), before.clone()));
     }
     let mut row = Map::new();
@@ -429,6 +471,7 @@ pub fn settle_ticked(root: &Path, when: &str) -> Result<String, String> {
         triggers: Vec::new(),
         rows: Vec::new(),
         homes: Vec::new(),
+        in_clone: Vec::new(),
     };
     let all = pending(root);
     let ticked: Vec<&Value> = all.iter().filter(|e| ticked_here(e, root)).collect();
