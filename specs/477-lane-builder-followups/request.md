@@ -64,3 +64,5 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > So why are those edge cases only getting found at the review stage? Like, are you talking about the review stage after a task is worked, when it is being reviewed prior to landing on main?
 
 > The "PreToolUse hooks" look like they're still taking areally long time to run BTW
+
+> Also, our hooks, such as our pre-tool use hooks and such, still seem to be taking a noticeable amount of time. So please look at that while I'm gone. I would expect them to take, in total, no more than a second or two. And even that, quite frankly, is kind of outrageous. Like, if they're taking longer than a fraction of a second in total, then it's at least worth asking why, even if we ultimately decide that the answer is yes and that it's okay.
