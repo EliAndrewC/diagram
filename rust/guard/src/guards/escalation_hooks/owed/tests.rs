@@ -322,3 +322,49 @@ fn the_reminder_passes_an_item_a_running_agent_holds() {
     assert_eq!(late.len(), 1, "{late:?}");
     assert!(late[0].starts_with("#2 unheld"), "{late:?}");
 }
+
+/// 477 T276: an owed round-arbiter trigger is named on the session's prompt, oldest first with its age and the command that rules
+/// it, beside the owed list's line or alone - `ask:lane-477-T241` sat unruled 7 h while every prompt said `none due`. A builder's
+/// own reversal (its `by`) holds only that builder's dispatches and is not the session's to rule, so it is left out.
+#[test]
+fn a_prompt_names_the_owed_arbiter_triggers() {
+    use crate::guards::escalation_hooks::judge;
+    use crate::protocol::{Answer, Event};
+    use crate::shared::session::Session;
+    let d = world("arbiter");
+    crate::shared::env::set("L7R_OWED_NOW", "1000000");
+    let prompt = |agent: &str| {
+        let e = Event {
+            name: "UserPromptSubmit".to_owned(),
+            input: json!({"session_id": "t", "prompt": "go", "agent_id": agent}),
+        };
+        judge(&e, &Session::from_input(&e.input), &d)
+    };
+    assert!(prompt("").is_empty());
+    let owed = json!({
+        "ask:lane-477-T241": {"kind": "ask", "t": 1_000_000.0 - 7.0 * 3600.0 - 59.0},
+        "round:x|q:0001@3": {"kind": "round", "t": 1_000_000.0 - 12.0 * 60.0},
+        "reversal:/b/a.rs": {"kind": "reversal", "by": "a1", "sid": "s", "t": 1.0},
+        "reversal:/s/b.rs": {"kind": "reversal", "by": "", "sid": "s", "t": 1_000_000.0 - 3.0 * 86_400.0},
+        "cascade:449": {"kind": "cascade", "t": 1_000_000.0 - 30.0},
+    });
+    std::fs::write(d.join(".git/arbiter-owed.json"), owed.to_string()).unwrap();
+    let rule = "ARBITER OWED - rule each: make arbiter-bundle TRIGGER=\"<it>\", dispatch `round-arbiter` on its MANIFEST:\n  ";
+    let want = format!(
+        "{rule}reversal:/s/b.rs (3d); ask:lane-477-T241 (7h); round:x|q:0001@3 (12m); and 1 more"
+    );
+    assert_eq!(prompt(""), [Answer::Print(want.clone())]);
+    assert!(prompt("a1").is_empty());
+    run(&["owe", &d.to_string_lossy(), "file it", "the landing"]);
+    assert_eq!(
+        prompt(""),
+        [Answer::Print(format!(
+            "owed: 1 open, none due - `make owed`\n{want}"
+        ))]
+    );
+    // one, and a row with no clock, said once with no age
+    let one = json!({"ask:a-b": {"kind": "ask"}});
+    std::fs::write(d.join(".git/arbiter-owed.json"), one.to_string()).unwrap();
+    std::fs::write(d.join(".git/l7r-owed.jsonl"), "").unwrap();
+    assert_eq!(prompt(""), [Answer::Print(format!("{rule}ask:a-b"))]);
+}

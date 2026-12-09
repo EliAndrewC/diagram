@@ -46,6 +46,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T277 the pool-idle Stop after T265 is 1.55G instructions (main thread 1.12G; user CPU median 2.39 s, wall median 7.7 s at load 45-73 on 22 cores, 2026-12-09; target under 2 s): lane_log::objects' threaded parse 426M unchanged; open_in's per-entry passes of the done lines (own/later, 77M of index_into), alone::is's formed() pass of the lane per entry (23M), on_main::read_from's done_lines (41M) beside the reading's hand_ins, Mentions::new 37M, passed::held_over 54M (rust/guard/shared/src/builder_queue/repairs.rs, repairs/alone.rs, policy/on_main.rs); serde_json Value key lookups (SipHash over IndexMap, preserve_order) are 0.4G of every Stop
       research: rendering
+- [ ] T278 arbiter-owed.json holds 43 unruled reversal rows, every one a builder's own (its by set), oldest t=1795401656, from clones and pool trees long gone (diagram-backlog-t2xx, b1-b6): each holds only its ended builder's dispatches (checks::arbiter::holds_who), so nothing rules or sweeps it; 477 T276 leaves them off the prompt's ARBITER OWED line - sweep a builder's own reversals at its hand-in or tree release (rust/guard/shared/src/checks/arbiter.rs pop_owed)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

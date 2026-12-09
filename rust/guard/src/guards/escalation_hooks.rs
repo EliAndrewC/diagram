@@ -703,8 +703,18 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         let mine = field(&event.input, "agent_id").is_empty();
         // GUARD_EDIT_OK: feature 468 T142 - a due item a running agent holds is not named
         let transcript = field(&event.input, "transcript_path");
-        let note = mine.then(|| owed::note(&clone, transcript)).flatten();
-        note.map(Answer::Print).into_iter().collect()
+        // GUARD_EDIT_OK: feature 477 T276 - the round arbiter's owed triggers beside the owed list's line
+        if !mine {
+            return Vec::new();
+        }
+        let lines: Vec<String> = [owed::note(&clone, transcript), owed::arbiter(&clone)]
+            .into_iter()
+            .flatten()
+            .collect();
+        (!lines.is_empty())
+            .then(|| Answer::Print(lines.join("\n")))
+            .into_iter()
+            .collect()
     } else {
         pretool(event, session, &clone)
     }

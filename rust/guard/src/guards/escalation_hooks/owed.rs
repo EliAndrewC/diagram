@@ -318,6 +318,59 @@ pub(crate) fn note(clone: &Path, transcript: &str) -> Option<String> {
     ))
 }
 
+// GUARD_EDIT_OK: feature 477 T276 - the prompt names the round arbiter's owed triggers, a new notice holding nothing
+/// The age a prompt says an owed trigger has stood: whole days past a day, hours past an hour, else minutes.
+fn age(seconds: u64) -> String {
+    match seconds {
+        s if s >= 86_400 => format!("{}d", s / 86_400),
+        s if s >= 3_600 => format!("{}h", s / 3_600),
+        s => format!("{}m", s / 60),
+    }
+}
+
+/// THE OWED ARBITER TRIGGERS (477 T276): the round arbiter's unruled triggers of `arbiter-owed.json`, oldest first - [`NOTED`],
+/// then a count - each with its age, and the command that rules them; nothing while none is owed. WHY: `ask:lane-477-T241` sat
+/// there unruled from 2026-12-09T03:53Z for some 7 h while every prompt said `none due` and no Stop named it. A builder's own
+/// reversal (its row's `by`) is left out: it holds only that builder's dispatches (`checks::arbiter::blocking_for`), so it is not
+/// the session's to rule, and the 43 such rows of 2026-12-09 would have ridden every prompt.
+pub(crate) fn arbiter(clone: &Path) -> Option<String> {
+    let now = now();
+    let mut rows: Vec<(f64, String)> = crate::shared::checks::arbiter::owed(clone)
+        .into_iter()
+        .filter(|(_, v)| !(field(v, "kind") == "reversal" && !field(v, "by").is_empty()))
+        .map(|(t, v)| (v.get("t").and_then(Value::as_f64).unwrap_or(f64::NAN), t))
+        .collect();
+    if rows.is_empty() {
+        return None;
+    }
+    rows.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+    let more = rows.len().saturating_sub(NOTED);
+    let mut named: Vec<String> = rows
+        .into_iter()
+        .take(NOTED)
+        .map(|(at, t)| {
+            if !at.is_finite() {
+                return t;
+            }
+            // a row's `t` is the epoch seconds `trip` wrote; a clock behind it reads 0m
+            #[allow(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "whole seconds of an epoch time, floored at 0"
+            )]
+            let then = at.max(0.0) as u64;
+            format!("{t} ({})", age(now.saturating_sub(then)))
+        })
+        .collect();
+    if more > 0 {
+        named.push(format!("and {more} more"));
+    }
+    Some(format!(
+        "ARBITER OWED - rule each: make arbiter-bundle TRIGGER=\"<it>\", dispatch `round-arbiter` on its MANIFEST:\n  {}",
+        named.join("; ")
+    ))
+}
+
 fn record(guard: &str, event: &str, detail: &str, rule: &str) {
     let _ = log::write(&log::Entry {
         guard,

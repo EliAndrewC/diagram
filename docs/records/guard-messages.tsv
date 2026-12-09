@@ -58,6 +58,7 @@ key	verdict	chars	guard	kind	by	over	head
 1d465c24dcb735a6	PASS	625	coordinator-hooks	refuse	ac613938fd1a2cc2d		BLOCKED: <path> - a spec or plan is drafted by an agent,
 1e10dee9b6203e72	PASS	123	pool-idle-hooks	block	ac036fe6c7f77c2e2		pool-idle: POOL_IDLE_OK with no reason. Start a line with: POOL_IDLE_OK: <why the
 1e19009aec698f2d	PASS	343	clone-sync-hooks	refuse	round-arbiter ask:parked-refusal-round3		BLOCKED: <path> is PARKED - parked by `make layout-move STEP=cutover` at N-N-NTN:N:NZ.
+1e30918a9968f632	PASS	165	escalation-hooks	notice	a8ca60aa4bef0299e		owed: N open, none due - `make owed` ARBITER OWED - rule
 1e4b5a7759aaa774	PASS	169	static-runs-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: CLOSING_BARE_OK with no reason given. Give one where the token is,
 1fc1deacf0044b94	PASS	165	coordinator-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: CARRY_HERE_OK with no reason given. Give one where the token is,
 201066fbdcce67e5	BASELINE	575	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a periodic report kept as a backgrounded watcher loses its

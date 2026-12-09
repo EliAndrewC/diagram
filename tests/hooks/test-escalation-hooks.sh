@@ -256,6 +256,10 @@ seen out -q "owed #1: tag T117" && [ -s "$FIXG/l7r-owed.jsonl" ] && ok "make owe
 rc=0; final_stop 'Briefed the repair.' || rc=$?
 [ "$rc" -eq 0 ] && ok "owed this turn, the Stop passes" || no "an owed promise was still held" "(rc=$rc) $(cat "$HOOK_ERR")"
 out=$(prompt_call); [ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "with none due, every prompt carries one short count, holding nothing (468 T106)" || no "the prompt's note" "$out"
+jq -nc '{"ask:lane-477-T241":{kind:"ask",t:974741},"reversal:/b/a.rs":{kind:"reversal",by:"a1",sid:"s",t:1}}' > "$FIXG/arbiter-owed.json"
+out=$(prompt_call); want=$(printf 'owed: 1 open, none due - `make owed`\nARBITER OWED - rule each: make arbiter-bundle TRIGGER="<it>", dispatch `round-arbiter` on its MANIFEST:\n  ask:lane-477-T241 (7h)')
+[ "$out" = "$want" ] && ok "an owed arbiter trigger is named on every prompt with its age, a builder's own reversal left out (477 T276)" || no "the arbiter's owed trigger not named" "$out"
+rm -f "$FIXG/arbiter-owed.json"
 : > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"; said_mid "I'll file the deadlock as a bug afterwards."; ran f1 "make task-add F=461 TITLE=deadlock" failed
 rc=0; final_stop 'Carried on.' || rc=$?
 [ "$rc" -eq 2 ] && ok "a filing put off, tried and REFUSED in the same turn is still held" || no "a refused filing released the promise" "(rc=$rc)"
