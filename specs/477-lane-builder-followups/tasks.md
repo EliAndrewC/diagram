@@ -50,8 +50,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T330 T328's remainder, tasks.md's roll-over: a feature's tasks.md has no parts reader or writer (T238 built plan/ parts alone), so make task-add, the tick's late split (tick/late.rs, which appends boxes to tasks.md only) and the carry's tasks_union cannot start its next part at the 20,000-byte bar; the tasks.md readers (tick, builder_queue, policy, refusal, set-down, carry, fast_track spec_files) all read tasks.md alone - build tasks parts with a full() reader on plan_parts' model, then docs/settings/md-rolling.jsonl row 7 rolls true (477's tasks.md 18,137 bytes on 2026-12-09, no row)
       research: rendering
-- [ ] T332 a SendMessage resuming a finished spec-cycle on a feature passes while another spec-cycle on it runs: 477 T295's pool_idle_hooks/amending.rs reads only Agent dispatches (spec-fidelity's plan review of T295, 2026-12-09) - the same running read (subagent meta with no finished, transcript within WINDOW_S) could refuse a SendMessage to a drafter whose feature has another running
-      research: rendering
 - [ ] T333 builder-brief's 'the work may be built already' check (477 T159) fires on a task line that names a repair the task was LEFT OPEN by or is unrelated to: 2026-12-09 it refused 477 T314 (naming r430, a take-main merge fix) and T306 ('left open by the fix-up c08b459c9a', r429), each needing BUILT_OK by hand - read the line's own words ('left open by', 'carried, not fixed') or only count a repair whose done commit touches the task's named files
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
