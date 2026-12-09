@@ -311,6 +311,9 @@
       ],
       "T59": [
         "tasks-done/018-T59-T59.md"
+      ],
+      "T60": [
+        "tasks-done/019-T60-T60.md"
       ]
     },
     "plan-review.json": {
@@ -371,7 +374,8 @@
       "tasks-done/015-T56-T56.md",
       "tasks-done/016-T53-T53.md",
       "tasks-done/017-T58-T58.md",
-      "tasks-done/018-T59-T59.md"
+      "tasks-done/018-T59-T59.md",
+      "tasks-done/019-T60-T60.md"
     ],
     "plan-review.json": [
       "plan-review/001-T01-T05.json"
