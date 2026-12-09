@@ -52,6 +52,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T292 make builder-checks runs check-process-idents on the files the builder changed, so a new setting without a PROCESS: citation or a citation without its summary fails at the builder, not the lane gate: on 2026-12-09 alone it ejected 477 T241 (026e6863aa, GROUP_TRIES/GROUP_PAUSE), T249 (r418, SPAWNED), T273 (r427, doc.rs HEAD_LINES and a summary-less citation) and left T283's FEATURE_DIGITS for T291, each a lane batch red and a repair brief; a stale baseline row a removal leaves (T269's DEFAULT_HANDOVER_AT, r428/T285) is the same check
       research: rendering
+- [ ] T293 check-process-idents red on staging: rust/guard/shared/src/pool_hold/reviewer.rs:23 FEATURE_DIGITS (3), added by 477 T283 (f36dfd7c9b), cites no process decision - write PROCESS: <IDENT>, GUESS or NONE in its doc comment (docs/process/process-idents.md, plan D13); 1 problem, found by T269's lane repair r428, blocks the next lane gate's push-checks
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

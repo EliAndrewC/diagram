@@ -8,12 +8,11 @@ use serde_json::{json, Value};
 
 use super::{
     builder_reuse, builder_reuse_at, builders_at, clone_of, common_of, describe, env_refusal,
-    fixup_partial, hand_in_base, hand_in_branch, handover_at, host_io_report_only, knob,
-    review_tier, review_tier_at, runner_dispatches, seconds, set, slot_wait_report_only,
-    start_base, targets, value, By, Reuse, ReviewTier, Start, BUILDER_COUNT, BUILDER_REUSE,
-    CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S, DEFAULT_HANDOVER_AT, HANDOVER_AT, HAND_IN_BASE,
-    HAND_IN_REF, HOST_IO_REPORT_ONLY, KNOBS, LAND_TIER_CHECKS, LAND_TIER_WAIT_S, LANE_DISPATCH,
-    REVIEW_TIER, SLOT_WAIT_REPORT_ONLY, START_BASE,
+    fixup_partial, hand_in_base, hand_in_branch, host_io_report_only, knob, review_tier,
+    review_tier_at, runner_dispatches, seconds, set, slot_wait_report_only, start_base, targets,
+    value, By, Reuse, ReviewTier, Start, BUILDER_COUNT, BUILDER_REUSE, CHECK_TIER_CHECKS,
+    CHECK_TIER_WAIT_S, HAND_IN_BASE, HAND_IN_REF, HOST_IO_REPORT_ONLY, KNOBS, LAND_TIER_CHECKS,
+    LAND_TIER_WAIT_S, LANE_DISPATCH, REVIEW_TIER, SLOT_WAIT_REPORT_ONLY, START_BASE,
 };
 use crate::builder_pool::Base;
 use crate::switches::FILE;
@@ -87,7 +86,6 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "4",
             "fresh",
             "session",
-            "200000",
             "off",
             "off",
             "done-ref"
@@ -178,7 +176,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, handover-at, slot-wait-report-only, host-io-report-only, hand-in-ref");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref");
 }
 
 #[test]
@@ -266,7 +264,7 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
-    assert_eq!(lines.len(), 29);
+    assert_eq!(lines.len(), 27);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
@@ -500,29 +498,16 @@ fn the_runner_dispatches_only_where_the_record_says_runner() {
     assert!(!runner_dispatches(&bad));
 }
 
+/// 477 T269: the knob `handover-at` is retired with the Stop hold it set (the GM chose autocompact); a record still holding it
+/// leaves every other knob readable.
 #[test]
-fn the_handover_threshold_reads_its_tokens_and_its_default_where_the_record_does_not_read() {
-    // 470 T59: no record, the knob's default, which is the number the Stop rule uses
-    let t = repo("tiers-handover-none");
-    assert_eq!(handover_at(&t.common), DEFAULT_HANDOVER_AT);
-    assert_eq!(
-        knob(HANDOVER_AT).unwrap().default,
-        DEFAULT_HANDOVER_AT.to_string()
-    );
-    let (_t, common) = recorded(
-        "tiers-handover",
+fn the_retired_handover_threshold_is_no_knob() {
+    assert!(knob("handover-at").is_err());
+    let (t, _common) = recorded(
+        "tiers-handover-retired",
         &json!({"handover-at": {"state": "150000"}}),
     );
-    assert_eq!(handover_at(&common), 150_000);
-    // a value it does not take is refused with its values, and read as the default
-    let (t, common) = recorded(
-        "tiers-handover-bad",
-        &json!({"handover-at": {"state": "0"}}),
-    );
-    let err = value(t.path(), HANDOVER_AT).unwrap_err();
-    let want = "handover-at takes a whole number of context tokens, at least 1, not \"0\"";
-    assert!(err.starts_with(want), "{err}");
-    assert_eq!(handover_at(&common), DEFAULT_HANDOVER_AT);
+    assert_eq!(value(t.path(), LANE_DISPATCH).unwrap(), "session");
 }
 
 /// 470 T106: the build-slot waits only reported where the knob reads `on`; no record, `off` or a record that does not read is
