@@ -18,7 +18,6 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/06-t323-to-t325.md`
 - `plan/07-t322-to-t327.md`
 - `plan/08-t328.md`
-- `plan/09-t330.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T333 (builder-brief's 'the work may be built already' check, 477 T159, refused 477 T314 and T306 on 2026-12-09 for repairs that left them open or built nothing of theirs, each briefed on BUILT_OK by hand)
