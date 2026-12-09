@@ -3,8 +3,12 @@
 //! keeps the record as the tip has it (`land`'s `eject_revert`), so a change ejected after its promotion leaves its task ticked over
 //! reverted work: 477 T241, ticked at 9c4bc70f34 and reverted 5 minutes later by 026e6863aa, was found only by another builder's red
 //! test. A listing, never a refusal; an entry clears once a later hand-in of the task is made, or the repair its last `eject` line
-//! names is answered by a `done` or `moot` line of the pool's log (`repair_of`) - a held change's eject names none until the
-//! arbiter's ruling files one. A task whose work came back by another task's commit (T241's by 477 T263) stays listed.
+//! names no longer reads open (`l7r_shared::builder_queue::repairs::open`, the queue's own reading, 477 T274): answered by a `done`
+//! or `moot` line, superseded, or landed - the queue's rule 3 or 4 closed 461 T101's r25 and 462 T549's r1 (ejected 2026-11-28,
+//! before 477 T264's `ticked`) with no line answering them, T101's work landed by 1aad9b90dd and T549 withdrawn, and an answered
+//! reading alone kept both listed. A held change's eject names no repair until the arbiter's ruling files one, so it stays listed;
+//! one whose eject found its tasks ticked already the queue keeps open (rule 4's `ticked`). A task whose work came back by another
+//! task's commit (T241's by 477 T263) stays listed.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -13,11 +17,12 @@ use l7r_shared::speckit::tasks::{archived, TextsAt};
 use serde_json::Value;
 
 /// The `make lane` line naming each ticked task whose newest hand-in of `all` (the pool's, in its order) `log` reads ejected,
-/// ticked as `texts` (`origin/main`'s) reads it and its eject's repair not of `answered` ([`answered`]); "" where none is.
+/// ticked as `texts` (`origin/main`'s) reads it and its eject's repair one of `open` (the open repairs' ids) or none; "" where none
+/// is.
 pub(super) fn line(
     all: &[HandIn],
     log: &[Value],
-    answered: &BTreeSet<String>,
+    open: &BTreeSet<String>,
     texts: &mut TextsAt,
 ) -> String {
     let mut newest: BTreeMap<(String, String), &str> = BTreeMap::new();
@@ -31,9 +36,7 @@ pub(super) fn line(
     let named: Vec<String> = newest
         .into_iter()
         .filter(|((f, t), c)| {
-            index.ejected(c, log)
-                && !repaired(&index, c, log, answered)
-                && archived(texts.get(f), t)
+            index.ejected(c, log) && !closed(&index, c, log, open) && archived(texts.get(f), t)
         })
         .map(|((f, t), c)| format!("{f}:{t} ({})", c.get(..10).unwrap_or(c)))
         .collect();
@@ -46,22 +49,14 @@ pub(super) fn line(
     )
 }
 
-/// Whether the repair the last `eject` line naming `commit` names is of `answered`.
-fn repaired(index: &Mentions, commit: &str, log: &[Value], answered: &BTreeSet<String>) -> bool {
+/// Whether the last `eject` line naming `commit` names a repair not of `open`.
+fn closed(index: &Mentions, commit: &str, log: &[Value], open: &BTreeSet<String>) -> bool {
     index
         .lines(commit, log)
         .rev()
         .find(|l| l["event"] == "eject")
         .and_then(|l| l["repair"].as_str())
-        .is_some_and(|r| answered.contains(r))
-}
-
-/// The repairs the pool's log `pool` answers: each `done` or `moot` line's `repair_of`.
-pub(super) fn answered(pool: &[Value]) -> BTreeSet<String> {
-    pool.iter()
-        .filter(|l| l["event"] == "done" || l["event"] == "moot")
-        .filter_map(|l| l["repair_of"].as_str().map(str::to_owned))
-        .collect()
+        .is_some_and(|r| !open.contains(r))
 }
 
 #[cfg(test)]
