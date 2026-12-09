@@ -59,8 +59,9 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &crate::lane_wake::Reading) -
             .map(|d| boxes(d, &reads).0.into_iter().map(|(id, _)| id).collect())
             .unwrap_or_default()
     };
-    let owed = on_main::read_from(clone, reads.pool(), reads.lane(), &open_of); // GUARD_EDIT_OK: 470 T135
-                                                                                // 470 T149: the open repairs the Stop's count of the runners' trees built, taken from its reading
+    // GUARD_EDIT_OK: feature 477 T261 - and the tasks a landed hand-in left open, their rest filed
+    let (owed, left) = on_main::read_from(clone, reads.pool(), reads.lane(), &open_of); // GUARD_EDIT_OK: 470 T135
+                                                                                        // 470 T149: the open repairs the Stop's count of the runners' trees built, taken from its reading
     let offered = super::super::repairs::offer_in(&held, logs);
     let unqueued = crate::guards::set_down_hooks::open_unqueued(clone, &common);
     let ground = Ground {
@@ -77,6 +78,7 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &crate::lane_wake::Reading) -
         // 477 T155: a target handed in onto staging or develop is no new mechanism
         known: super::unpromoted::known_here(clone),
         on_main: owed.iter().map(on_main::Owed::name).collect(),
+        left: left.iter().map(|l| (l.name(), l.why())).collect(), // GUARD_EDIT_OK: feature 477 T261 - the left-open waits
         unqueued: unqueued
             .as_ref()
             .map(|v| {

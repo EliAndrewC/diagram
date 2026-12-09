@@ -662,3 +662,62 @@ fn a_spanning_fix_up_s_bare_id_ticked_in_one_feature_and_open_in_another_owes_no
     let got: Vec<String> = owed.iter().map(super::super::on_main::Owed::name).collect();
     assert_eq!(got, ["477 T42"]);
 }
+
+/// 477 T261, the 2026-12-09 ~08:4Z case: de0f03fcbc handed in 477 T250 saying `Leaves open: T250 -> T254`, and `make builder-next`
+/// and the pool-idle Stop offered T250 READY, a brief that would build T254's work again. A task whose last hand-in, on a branch,
+/// leaves it open with its rest filed as a task still open waits on that task, as `waits=` would; its rest ticked, it is offered
+/// again. A hand-in on no branch yet (not on staging) holds nothing. (A queue line's entry with its done line already reads Built.)
+#[test]
+fn the_2026_12_09_case_a_task_left_open_with_its_rest_filed_waits_on_that_rest() {
+    let (_dir, clone) = world("left-open", &format!("461 all{WORDS}\n462 all{WORDS}\n"));
+    put(
+        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        "- [ ] T250 [bugfix] its LANDING= half built\n- [ ] T254 [bugfix] its hand-in half\n- [ ] T122 [bugfix] readers\n- [x] T246 [bugfix] the rest, built\n- [ ] T260 [bugfix] its ARISEN form\n- [ ] T262 [bugfix] its rest\n- [ ] T270 [bugfix] on no branch\n- [ ] T271 [bugfix] its rest\n",
+    );
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let left = commit(
+        &clone,
+        "462 T250: LANDING=\n\nCompletes: T250\nLeaves open: T250 -> T254\n",
+    );
+    let rest_done = commit(&clone, "462 T122: readers\n\nLeaves open: T122 -> T246\n");
+    let queued = commit(
+        &clone,
+        "462 T260: part\n\nLeaves open: T260 (ARISEN) -> T262\n",
+    );
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let nowhere = commit(&clone, "462 T270: part\n\nLeaves open: T270 -> T271\n");
+    git(&clone, &["update-ref", "refs/heads/staging", &queued]);
+    put(
+        &clone.join(".git/builder-pool.log"),
+        &[
+            done("462 T250", &left),
+            done("462 T122", &rest_done),
+            done("462 T260", &queued),
+            done("462 T270", &nowhere),
+        ]
+        .concat(),
+    );
+    let r = ranked(&clone, "");
+    let offered = names(&r.work);
+    for gone in ["462 T250", "462 T260"] {
+        assert!(
+            !offered.contains(&gone.to_owned()),
+            "{gone} offered: {offered:?}"
+        );
+    }
+    for kept in ["462 T254", "462 T262", "462 T122", "462 T270", "462 T271"] {
+        assert!(offered.contains(&kept.to_owned()), "{kept}: {offered:?}");
+    }
+    let why = |n: &str| r.passed.iter().find(|p| p.name == n).map(|p| p.why.clone());
+    assert_eq!(
+        why("462 T250").as_deref(),
+        Some(
+            format!(
+                "its hand-in {} says Leaves open: T250 -> T254, so it waits on T254",
+                &left[..10]
+            )
+            .as_str()
+        )
+    );
+    assert!(why("462 T260").is_some_and(|w| w.contains("waits on T262")));
+}

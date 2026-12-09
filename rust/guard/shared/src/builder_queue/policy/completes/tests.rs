@@ -34,3 +34,17 @@ fn the_ids_of_a_line_are_its_task_words() {
         tasks(&["T148", "T206", "T2a"])
     );
 }
+
+/// 477 T261: a `Leaves open:` line's tasks before its `->` and the rest filed after it; prose with no `->`, or a side with no id,
+/// names no rest.
+#[test]
+fn a_leaves_open_line_names_its_task_and_the_rest_filed_by_its_arrow() {
+    let said = "s\n\nCompletes: T250\nLeaves open: T250 -> T254\n  Leaves open: T148 (ARISEN) -> 461:T206\nLeaves open: T198's rerun - filed as 461 T242.\nLeaves open: nothing -> T9\nLeaves open: T7 -> later";
+    assert_eq!(
+        super::rests(said),
+        [
+            (tasks(&["T250"]), tasks(&["T254"])),
+            (tasks(&["T148"]), tasks(&["T206"]))
+        ]
+    );
+}

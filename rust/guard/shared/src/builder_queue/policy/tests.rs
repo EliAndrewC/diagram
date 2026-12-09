@@ -421,6 +421,7 @@ fn a_repair_is_classed_by_its_own_task_s_box() {
         bugfixes: BTreeSet::new(),
         known: BTreeSet::new(),
         on_main: BTreeSet::new(),
+        left: BTreeMap::new(),
         unqueued: BTreeSet::new(),
         unqueued_err: None,
         reads: &reads,

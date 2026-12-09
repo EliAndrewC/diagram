@@ -590,6 +590,10 @@ pub struct Ground<'a> {
     /// The tasks handed in, `<key> <task>`, their box open: owed their tick, their hand-in on origin/main ([`on_main`], 464 T37), or
     /// their landing, on staging or develop only (464 T80).
     pub on_main: BTreeSet<String>,
+    // GUARD_EDIT_OK: feature 477 T261 - a task a landed hand-in left open, its rest filed and open, waits on that rest
+    /// The tasks, `<key> <task>`, whose last hand-in on a branch leaves them open with their rest filed as a task still open, each
+    /// with why ([`on_main::left`], 477 T261): passed over as waiting on that rest.
+    pub left: BTreeMap<String, String>,
     // GUARD_EDIT_OK: feature 470 T16 - an open FAITHFUL feature with no queue is put forward at its form
     /// The keys of the open features no queue names ([`crate::guards::set_down_hooks::open_unqueued`]): their boxes are their list.
     pub unqueued: BTreeSet<String>,
@@ -788,6 +792,24 @@ pub fn gather_passed(p: &Policy, g: &Ground, boards: &[Board]) -> (Vec<Work>, Ve
             .all(|t| g.on_main.contains(&format!("{} {t}", w.key)))
     };
     out.retain(|w| matches!(w.source, Source::Repair(_)) || !done(w));
+    // GUARD_EDIT_OK: feature 477 T261 - a piece with a task its landed hand-in left open, its rest filed and open, waits on the
+    // rest, said with why; a repair stays, as above
+    out.retain(|w| {
+        let why = w
+            .tasks
+            .iter()
+            .find_map(|t| g.left.get(&format!("{} {t}", w.key)));
+        match why {
+            Some(why) if !matches!(w.source, Source::Repair(_)) => {
+                passed.push(Passed {
+                    name: w.name(),
+                    why: why.clone(),
+                });
+                false
+            }
+            _ => true,
+        }
+    });
     // GUARD_EDIT_OK: feature 477 T18 - the held trees passed in, so a SCHED_OK pass on an owed repair ends once it holds a tree
     passed::held_over(&mut out, g.clone, g.reads, g.held, &mut passed); // GUARD_EDIT_OK: feature 468 T130 - make pool-hold's tasks passed over
     unpromoted::held_back(&mut out, g, &mut passed); // GUARD_EDIT_OK: feature 468 T186 - a line its tree's start lacks

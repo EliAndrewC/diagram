@@ -274,6 +274,86 @@ pub fn owed(
     out
 }
 
+// GUARD_EDIT_OK: feature 477 T261 - a task its landed hand-in leaves open, its rest filed and open, waits on that rest
+/// A task its last hand-in leaves open with its rest filed as another task still open (477 T261): the ranking passes it over as
+/// waiting on that rest, as a `waits=` would.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Left {
+    pub key: String,
+    pub task: String,
+    /// The hand-in's commit.
+    pub commit: String,
+    /// Each task its rest was filed as, open still: what it waits on.
+    pub rest: Vec<String>,
+}
+
+impl Left {
+    /// As a reader names it: `477 T250`.
+    #[must_use]
+    pub fn name(&self) -> String {
+        format!("{} {}", self.key, self.task)
+    }
+
+    /// Why it is passed over: `its hand-in de0f03fcbc says Leaves open: T250 -> T254, so it waits on T254`.
+    #[must_use]
+    pub fn why(&self) -> String {
+        let short = self.commit.get(..10).unwrap_or(&self.commit);
+        let rest = self.rest.join(", ");
+        format!(
+            "its hand-in {short} says {} {} -> {rest}, so it waits on {rest}",
+            super::completes::LEAVES,
+            self.task
+        )
+    }
+}
+
+/// THE LEFT-OPEN RULE, pure (477 T261; the 2026-12-09 case: de0f03fcbc's `Leaves open: T250 -> T254`, and T250 offered READY, a
+/// brief that would build T254's work again): of `hand_ins` in the log's order, each open task (`open`, by key) whose LAST own
+/// hand-in `at` places on a branch (ejected or on none, it holds nothing: its work is to build again) says by `messages` that it
+/// leaves the task open, its rest filed as a task of the same feature still open ([`super::completes::rests`]). Its rest ticked, it
+/// waits no more, as a `waits=` on it would not.
+#[must_use]
+pub fn left(
+    hand_ins: &[HandIn],
+    open: &BTreeMap<String, Vec<String>>,
+    messages: &BTreeMap<String, String>,
+    at: &BTreeMap<String, At>,
+) -> Vec<Left> {
+    let mut last: BTreeMap<(String, String), &str> = BTreeMap::new();
+    for h in hand_ins {
+        for p in h.owned() {
+            last.insert(p, &h.commit);
+        }
+    }
+    let mut out = Vec::new();
+    for (key, ids) in open {
+        for id in ids {
+            let Some(commit) = last.get(&(key.clone(), id.clone())) else {
+                continue;
+            };
+            if !at.contains_key(*commit) {
+                continue;
+            }
+            let text = messages.get(*commit).map_or("", String::as_str);
+            let rest: Vec<String> = super::completes::rests(text)
+                .into_iter()
+                .filter(|(tasks, _)| tasks.contains(id))
+                .flat_map(|(_, filed)| filed)
+                .filter(|f| f != id && ids.contains(f))
+                .collect();
+            if !rest.is_empty() {
+                out.push(Left {
+                    key: key.clone(),
+                    task: id.clone(),
+                    commit: (*commit).to_owned(),
+                    rest,
+                });
+            }
+        }
+    }
+    out
+}
+
 /// A git call's stdout in `clone`, `commits` after `args`; none where it fails.
 fn git(clone: &Path, args: &[&str], commits: &[&String]) -> Option<String> {
     // its start retried (462 T647)
@@ -299,7 +379,7 @@ pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) 
             .join(crate::lane_wake::DIR)
             .join(crate::lane_wake::FILE),
     );
-    read_from(clone, &pool, &lane, open_of)
+    read_from(clone, &pool, &lane, open_of).0 // GUARD_EDIT_OK: feature 477 T261 - the owed half
 }
 
 // GUARD_EDIT_OK: feature 470 T135 - the ranking's own parsed logs, not a second parse of each
@@ -310,7 +390,8 @@ pub(super) fn read_from(
     pool: &[serde_json::Value],
     lane: &[serde_json::Value],
     open_of: &dyn Fn(&str) -> Vec<String>,
-) -> Vec<Owed> {
+) -> (Vec<Owed>, Vec<Left>) {
+    // GUARD_EDIT_OK: feature 477 T261 - and the tasks left open, their rest filed ([`left`]), read from the same messages
     // GUARD_EDIT_OK: feature 477 T161 - a fix-up's message read for its Built here: lines
     let all = crate::lane_log::hand_ins_and_fix_ups(pool);
     // GUARD_EDIT_OK: feature 477 T161 fix-up r353 (review f373) - each done line's features, its tasks' and ALSO='s
@@ -357,13 +438,10 @@ pub(super) fn read_from(
     let lane = unmooted(lane, pool);
     // GUARD_EDIT_OK: feature 477 T162 (review f374 of lane-300) - every id of a spanning fix-up's features, open or ticked
     let known = known(clone, &ours, &messages, &spans, &open);
-    owed(
-        &ours,
-        &open,
-        &messages,
-        &placed(clone, &messages, &lane),
-        &spans,
-        &known,
+    let at = placed(clone, &messages, &lane); // GUARD_EDIT_OK: feature 477 T261 - placed once for both rules
+    (
+        owed(&ours, &open, &messages, &at, &spans, &known),
+        left(&ours, &open, &messages, &at),
     )
 }
 

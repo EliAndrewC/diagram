@@ -264,6 +264,7 @@ fn a_ready_feature_reached_by_its_class_alone_with_no_cause_is_said_so() {
         bugfixes: ["9131 T2".to_owned()].into(),
         known: BTreeSet::new(),
         on_main: BTreeSet::new(),
+        left: BTreeMap::new(),
         unqueued: BTreeSet::new(),
         unqueued_err: None,
         reads: &reads,

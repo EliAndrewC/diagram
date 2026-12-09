@@ -47,5 +47,19 @@ pub fn ticked(tasks: &[String], message: &str) -> Vec<String> {
         .collect()
 }
 
+// GUARD_EDIT_OK: feature 477 T261 - a Leaves open: line's filed rest read as the task's queue wait
+/// Each `Leaves open: <task> -> <filed>` line of `message` (`make builder-done`'s form, 464 T69): the tasks before its `->` with the
+/// tasks after it, the task its rest was filed as (`Leaves open: T250 -> T254`). A line with no `->` (prose: `T198's rerun - filed
+/// as 461 T242`) names no rest: none is read from it.
+#[must_use]
+pub fn rests(message: &str) -> Vec<(Vec<String>, Vec<String>)> {
+    message
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix(LEAVES)?.split_once("->"))
+        .map(|(tasks, filed)| (ids(tasks), ids(filed)))
+        .filter(|(tasks, filed)| !tasks.is_empty() && !filed.is_empty())
+        .collect()
+}
+
 #[cfg(test)]
 mod tests;
