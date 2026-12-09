@@ -230,17 +230,44 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
     // stood before the eject, so it answers nothing and the entry stays open
     put(
         &common.join("l7r-lane/repairs.jsonl"),
-        &(entries
+        &(entries.clone()
             + r#"{"utc": "2026-11-28T03:00:10Z", "repair": "r6", "feature": "461-landing-lane", "tasks": ["T16"], "kind": "fix", "ejected": ["lll"], "batch": "461-11", "why": "refusal", "units": [], "attempt": "/a6.log", "ticked": "T16"}"#
             + "\n"),
     );
     put(
         &common.join("l7r-lane/lane.jsonl"),
-        &(lane
+        &(lane.clone()
             + r#"{"utc": "2026-11-28T03:00:11Z", "event": "eject", "batch": "461-11", "change": "lll", "repair": "r6", "why": "refusal"}"#
             + "\n"),
     );
     assert_eq!(ids(&open(&common)), ["r5", "r6"]);
+    // 477 T279: r7, filed with no `ticked`, then JOINED by a later eject (468 T200, the correctness tier's `joinable`) whose line
+    // found T16 ticked: the entry never gets the field, so its joined eject line's own `ticked` keeps it open; an empty `ticked` on
+    // a joined line, as on every eject that found nothing ticked, leaves it closed
+    let entries = entries
+        + r#"{"utc": "2026-11-28T03:00:10Z", "repair": "r6", "feature": "461-landing-lane", "tasks": ["T16"], "kind": "fix", "ejected": ["lll"], "batch": "461-11", "why": "refusal", "units": [], "attempt": "/a6.log", "ticked": "T16"}"#
+        + "\n"
+        + r#"{"utc": "2026-11-28T03:00:12Z", "repair": "r7", "feature": "461-landing-lane", "tasks": ["T16"], "kind": "fix", "ejected": ["mmm"], "batch": "461-12", "why": "red", "units": [], "attempt": "/a7.log"}"#
+        + "\n";
+    put(&common.join("l7r-lane/repairs.jsonl"), &entries);
+    let lane = lane
+        + r#"{"utc": "2026-11-28T03:00:11Z", "event": "eject", "batch": "461-11", "change": "lll", "repair": "r6", "why": "refusal"}"#
+        + "\n"
+        + r#"{"utc": "2026-11-28T03:00:13Z", "event": "eject", "batch": "461-12", "change": "mmm", "repair": "r7", "why": "red", "ticked": ""}"#
+        + "\n";
+    put(&common.join("l7r-lane/lane.jsonl"), &lane);
+    assert_eq!(ids(&open(&common)), ["r5", "r6"]);
+    let joined = r#"{"utc": "2026-11-28T03:00:14Z", "event": "eject", "batch": "check-3", "change": "nnn", "repair": "r7", "why": "red", "ticked": ""}"#;
+    put(
+        &common.join("l7r-lane/lane.jsonl"),
+        &(lane.clone() + joined + "\n"),
+    );
+    assert_eq!(ids(&open(&common)), ["r5", "r6"]);
+    put(
+        &common.join("l7r-lane/lane.jsonl"),
+        &(lane + &joined.replace(r#""ticked": """#, r#""ticked": "T16""#) + "\n"),
+    );
+    assert_eq!(ids(&open(&common)), ["r5", "r6", "r7"]);
 }
 
 /// 461 T67: an arbiter's repair (T18's `file_ruled`: `attempt` the trigger, `units` the ruling's words) reads the ruling's row in

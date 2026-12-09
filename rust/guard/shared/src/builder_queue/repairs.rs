@@ -28,7 +28,8 @@
 //!    repair r2 - an entry with nothing to repair, offered first to every free builder). Never of an arbiter's entry (`why`
 //!    `arbiter`, T18): its ruling may ask a repair of the process, not of the task's code, which a tick does not answer (461 T79's
 //!    plan review), nor of one whose eject found its tasks ticked already (its `ticked`, 477 T264: 477 T241 ticked at its promotion
-//!    onto develop, its work reverted 5 minutes later, the tick left standing). Asked last, of the entries 1-3 leave open alone, so a Stop that reads no open entry runs no git: one `ls-tree`
+//!    onto develop, its work reverted 5 minutes later, the tick left standing), or whose any `eject` line found them ticked (477 T279:
+//!    a later eject JOINED to the entry, 468 T200, writes its `ticked` to its line alone). Asked last, of the entries 1-3 leave open alone, so a Stop that reads no open entry runs no git: one `ls-tree`
 //!    and a `show` a tasks file a feature (2026-11-28, an entry of 462: three git calls).
 //!
 //! A BATCH'S FIX-UP ENTRY (kind `fixup`, 461 T120 and T155; [`fixup`]) is never ejected - its batch waits whole - so rules 1, 3 and
@@ -746,7 +747,10 @@ fn open_in(
         // git read a feature; a `<feature>:<task>` (464 T111) asked of its own feature's tasks
         // 477 T264: nor of an entry whose eject found its tasks already ticked (`ticked`, `land`'s `eject_revert`): a box ticks at its
         // promotion onto develop (477 T198), so a later eject of that work leaves the tick standing, which answers nothing
-        let ticked_first = e["ticked"].as_str().is_some_and(|t| !t.is_empty());
+        // GUARD_EDIT_OK: feature 477 T279 - a joined entry's eject line's `ticked` keeps it open too (a fix: rule 4 closed it wrongly)
+        // nor of one a later eject JOINED (468 T200) whose line found them ticked: a join writes no `ticked` to the entry
+        let some = |v: &Value| v["ticked"].as_str().is_some_and(|t| !t.is_empty());
+        let ticked_first = some(&e) || ejects.iter().any(|l| some(l));
         if e["why"] != "arbiter" && !ticked_first && landed(ticks, &tasks, &key) {
             continue;
         }
