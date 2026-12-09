@@ -202,35 +202,6 @@ fn a_stop_s_runners_and_ranking_build_the_open_repairs_once() {
 }
 
 #[test]
-fn a_stop_s_offers_and_runners_count_read_the_runner_s_repairs_once() {
-    // 477 T265: the runners' count, the ranking's offer and the handout's owed repairs (the memory line's and the full rule's) each
-    // read the repairs the runner owns over the lane's log again, six reads of 32M a pool-idle Stop (callgrind 2026-12-09)
-    let (_dir, clone, common) = super::coordinator_with_queue("runner-owned-once");
-    runner(&common, "runner");
-    lane_with(&common, &[OWED_MOVED]);
-    let trees = crate::builder_pool::read(&common);
-    let r = crate::lane_wake::Reading::new(common.clone());
-    super::super::runner::OWNED_READS.set(0);
-    assert!(runner_held_in(&r, &trees).is_empty());
-    let ranking = crate::builder_queue::policy::ranked_in(&clone, "", &r);
-    let owed: Vec<String> = crate::handout::owed_in(&r, &trees)
-        .into_iter()
-        .map(|o| o.id)
-        .collect();
-    assert_eq!(crate::handout::owed_in(&r, &trees).len(), owed.len());
-    assert_eq!(super::super::runner::OWNED_READS.get(), 1);
-    // the answers are the ones made before: r1 the runner's, passed over by the ranking and owed by the handout
-    let (_, why) = ranking
-        .offered
-        .passed
-        .iter()
-        .find(|(o, _)| o.id == "r1")
-        .unwrap();
-    assert_eq!(why, RUNNER_OWNS);
-    assert!(owed.contains(&"r1".to_owned()), "{owed:?}");
-}
-
-#[test]
 fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
     // 468 T219: at a count of 1 the one tree held is the runner's fix-up builder's, outside the count - a free tree is still idle
     let (_dir, clone, common) = super::coordinator_with_queue("runner-idle");

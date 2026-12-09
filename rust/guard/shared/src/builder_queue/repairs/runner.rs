@@ -48,18 +48,12 @@ pub fn runner_owned_why(common: &Path) -> Vec<(String, &'static str)> {
 // GUARD_EDIT_OK: feature 470 T143 - the lane's log parsed only where the runner dispatches, from the caller's one reading
 /// [`runner_owned_why`] over the caller's reading `read` (470 T143), its lane's log parsed only where the runner dispatches.
 // GUARD_EDIT_OK: feature 477 T249 - reached by handout::owed_in over the Stop's one reading
-// GUARD_EDIT_OK: feature 477 T265 - the runner's repairs read once a Stop, kept in its reading
-/// Read once a reading (477 T265): the runners' count, the ranking's offer and the handout's owed repairs each read them again, six
-/// reads of 32M a pool-idle Stop (callgrind 2026-12-09); the lock and the runner's life are asked once a Stop with them.
 pub(crate) fn runner_owned_read(read: &crate::lane_wake::Reading) -> Vec<(String, &'static str)> {
-    read.runner_owned(|| {
-        let common = read.common();
-        if !crate::tiers::runner_dispatches(common) {
-            return Vec::new();
-        }
-        runner_owned_in(common, read.lane())
-    })
-    .to_vec()
+    let common = read.common();
+    if !crate::tiers::runner_dispatches(common) {
+        return Vec::new();
+    }
+    runner_owned_in(common, read.lane())
 }
 
 // GUARD_EDIT_OK: feature 468 T248 (f285) - the UNBUILT `owed` line's `why`, read here and written by the lane's runner
@@ -68,22 +62,11 @@ pub(crate) fn runner_owned_read(read: &crate::lane_wake::Reading) -> Vec<(String
 /// to the session ([`runner_owned_in`]).
 pub const FIXUP_UNBUILT: &str = "fixup-unbuilt";
 
-// GUARD_EDIT_OK: feature 477 T265 - the runner's repairs read over the lane's log, counted in a test build
-#[cfg(test)]
-thread_local! {
-    /// How many times [`runner_owned_in`] read the lane's log on this thread: a test's count of a Stop's reads (477 T265).
-    /// PROCESS: NONE (a test build's counter)
-    // GUARD_EDIT_OK: feature 477 T265 - the counter's citation
-    pub(crate) static OWNED_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-}
-
 /// [`runner_owned_why`] over the lane's log `lane` as the caller parsed it (470 T135).
 pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'static str)> {
     if !crate::tiers::runner_dispatches(common) {
         return Vec::new();
     }
-    #[cfg(test)]
-    OWNED_READS.set(OWNED_READS.get() + 1);
     let mut last: std::collections::BTreeMap<&str, bool> = std::collections::BTreeMap::new();
     for l in lane.iter().filter(|l| l["event"] == "owed") {
         if let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) {

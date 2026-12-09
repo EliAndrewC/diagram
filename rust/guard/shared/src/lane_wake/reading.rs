@@ -11,7 +11,6 @@
 use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::rc::Rc; // GUARD_EDIT_OK: feature 477 T265 - the batches' cell shared with the ranking's reads
 use std::sync::Arc;
 
 use serde_json::Value;
@@ -28,11 +27,8 @@ pub struct Reading {
     pool: OnceCell<Arc<Vec<Value>>>,
     waiting: OnceCell<Vec<HandIn>>,
     // GUARD_EDIT_OK: feature 477 T257 - the lane's batches kept once a Stop
-    // GUARD_EDIT_OK: feature 477 T265 - shared with the ranking's reads, whose lane waits formed them again
-    batches: Rc<OnceCell<Vec<Batch>>>,
+    batches: OnceCell<Vec<Batch>>,
     hand_ins: OnceCell<Vec<HandIn>>, // GUARD_EDIT_OK: feature 477 T257 - the pool's hand-ins kept once a Stop
-    // GUARD_EDIT_OK: feature 477 T265 - the repairs the lane's runner owns, read once a Stop
-    owned: OnceCell<Vec<(String, &'static str)>>,
     runners: OnceCell<Vec<Repair>>,
     open: OnceCell<Vec<Repair>>,
     // GUARD_EDIT_OK: feature 477 T249 - the waiting hand-ins origin/main holds, asked once a Stop in two spawns
@@ -48,9 +44,8 @@ impl Reading {
             lane: OnceCell::new(),
             pool: OnceCell::new(),
             waiting: OnceCell::new(),
-            batches: Rc::default(), // GUARD_EDIT_OK: feature 477 T265 - the lane's batches kept once a Stop, shared
+            batches: OnceCell::new(), // GUARD_EDIT_OK: feature 477 T257 - the lane's batches kept once a Stop
             hand_ins: OnceCell::new(), // GUARD_EDIT_OK: feature 477 T257 - the pool's hand-ins kept once a Stop
-            owned: OnceCell::new(), // GUARD_EDIT_OK: feature 477 T265 - the runner's repairs kept once a Stop
             runners: OnceCell::new(),
             open: OnceCell::new(),
             on_main: OnceCell::new(),
@@ -93,26 +88,6 @@ impl Reading {
     pub fn batches(&self) -> &[Batch] {
         self.batches
             .get_or_init(|| crate::lane_log::batches(self.lane()))
-    }
-
-    // GUARD_EDIT_OK: feature 477 T265 - the batches' cell handed to the ranking's reads, formed once between them
-    /// The cell [`Reading::batches`] forms the lane's batches in, shared (477 T265): the ranking's reads
-    /// ([`crate::builder_queue::facts::Reads`]) form them there for its lane waits, where each wait formed them again beside this
-    /// reading, 37M a time of a 1.76G-instruction pool-idle Stop (callgrind 2026-12-09). Whichever asks first forms them, over the
-    /// one lane's log both hold.
-    #[must_use]
-    pub fn batches_cell(&self) -> Rc<OnceCell<Vec<Batch>>> {
-        Rc::clone(&self.batches)
-    }
-
-    // GUARD_EDIT_OK: feature 477 T265 - the runner's repairs kept once a Stop
-    /// The repairs the lane's runner owns, each with why, made by `read` at the first ask
-    /// ([`crate::builder_queue::repairs::runner_owned_read`], 477 T265).
-    pub(crate) fn runner_owned(
-        &self,
-        read: impl FnOnce() -> Vec<(String, &'static str)>,
-    ) -> &[(String, &'static str)] {
-        self.owned.get_or_init(read)
     }
 
     /// The hand-ins waiting on the lane, `origin/main` not asked ([`super::waiting`]), assembled at the first ask.

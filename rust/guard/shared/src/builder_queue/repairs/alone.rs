@@ -49,10 +49,10 @@ pub(super) fn open(
     known: &Ancestry,
     e: &Value,
     lane: &[Value],
-    answered: &dyn Fn(&str) -> bool, // GUARD_EDIT_OK: feature 477 T265 - the done lines asked by repair, not passed an entry
+    dones: &[&Value],
 ) -> Option<Repair> {
     let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
-    if answered(id) {
+    if dones.iter().any(|d| d["repair_of"] == id) {
         return None;
     }
     let batch = e["batch"].as_str().unwrap_or_default();

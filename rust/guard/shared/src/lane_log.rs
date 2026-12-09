@@ -142,15 +142,6 @@ thread_local! {
     pub(crate) static PARSED: std::cell::RefCell<Vec<std::path::PathBuf>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-// GUARD_EDIT_OK: feature 477 T265 - the lane's batches formed, counted in a test build
-#[cfg(test)]
-thread_local! {
-    /// How many times [`batches`] formed a log's batches on this thread: a test's count of a Stop's forms (477 T265).
-    /// PROCESS: NONE (a test build's counter)
-    // GUARD_EDIT_OK: feature 477 T265 - the counter's citation
-    pub(crate) static FORMED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-}
-
 /// A hand-in, as the lane reads it from its `done` line (data-model.md, "A hand-in").
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HandIn {
@@ -481,8 +472,6 @@ pub fn state_of(lines: &[Value]) -> BatchState {
 /// Every batch of the log in the order formed, each with its lines (those carrying its id, from its `batch` line on) and state.
 #[must_use]
 pub fn batches(log: &[Value]) -> Vec<Batch> {
-    #[cfg(test)]
-    FORMED.set(FORMED.get() + 1); // GUARD_EDIT_OK: feature 477 T265 - a test build counts the batches formed
     let mut out: Vec<Batch> = Vec::new();
     for line in log {
         let Some(id) = line["batch"].as_str() else {
