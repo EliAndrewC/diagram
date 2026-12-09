@@ -1029,6 +1029,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T333": {
+   "section_sha256": "17adb7ea47c1c994d21b41a407e53b42ca5bba095175a26ea64778fbc8c7c8ee",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T333-rule1-left-open",
+     "summary": "evidence() counts no repair the task line says left it open (LEFT_OPEN phrases 'left open by', 'not fixed')",
+     "class": "within",
+     "why": "The task line's first remedy verbatim ('read the line's own words (left open by, carried, not fixed)'); 'not fixed' covers 'carried, not fixed'."
+    },
+    {
+     "id": "T333-rule2-files-touched",
+     "summary": "where the line names files (word ending in an EXTENSIONS suffix, marks cut, URLs excluded), a repair counts only if its done commit (first-parent diff for a merge) touches one of them by whole path or tail",
+     "class": "within",
+     "why": "The task line's second remedy ('only count a repair whose done commit touches the task's named files'); file detection, tail matching and first-parent diff are how it is carried out and do not narrow it."
+    },
+    {
+     "id": "T333-both-rules",
+     "summary": "both remedies applied together rather than one",
+     "class": "within",
+     "why": "The line offers the two as alternatives; applying both reaches T306, which rule 2 alone would not free (measured: c08b459c9a touches owed.rs), so both are needed to fix the case the task names."
+    },
+    {
+     "id": "T333-no-file-line-unchanged",
+     "summary": "a line naming no file (481 T07a) reads as before, and the key evidence (481 T22) is unchanged",
+     "class": "within",
+     "why": "Rule 2 needs named files to test against, so with none it has nothing to apply; keeping 477 T159's refusals for repairs that did build the task keeps the check doing its job and is not an exception to the task line, which is about repairs that left the task open or are unrelated."
+    },
+    {
+     "id": "T333-escape-unchanged",
+     "summary": "477 T159's refusal and BUILT_OK escape unchanged; BUILT_OK as last resort",
+     "class": "within",
+     "why": "The task fixes false refusals; it does not ask for the escape to change."
+    },
+    {
+     "id": "T333-red-first",
+     "summary": "red-first test pinning the 2026-12-09 T314/T306 cases (old code 3 passed, 1 failed, labeled one-shot measurement)",
+     "class": "within",
+     "why": "Enforces exactly the behavior the task line asks for."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1454,6 +1498,18 @@
   },
   "### T322 Approach (checklist part A)": {
    "sha256": "8be22b5f24b507fc011eb6123a207f39a98adbcd3d9427329b9a96e1c7395e6d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T333 (builder-brief's 'the work may be built already' check, 477 T159, refused 477 T314 and T306 on 2026-12-09 for repairs that left them open or built nothing of theirs, each briefed on BUILT_OK by hand)": {
+   "sha256": "16e0845ba0c99f946db53c16e753f166b1125885706640ac26f7b8cbcef879b1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T333 Approach (checklist part A)": {
+   "sha256": "12c76747579a89930e6e1ded17ad6e301b97f4525a039d8d2378a1b7f621f368",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -3436,6 +3492,52 @@
      "summary": "The notice still parses the whole ledger, kept costs and pass log every commit (0.27-0.65 s, labeled); a cache of the answer or of each plan review's verdict is left to T336, filed and following this landing.",
      "class": "within",
      "why": "The GM's words ask that the hooks be looked at and that time over a fraction of a second be asked about, not that every cut land in one task. This task halves the median (0.566 s to 0.284 s, labeled runs) and the remaining work is filed as T336, not dropped, so the request's purpose is carried, not gutted. The task line's suggested cache is the session's own build of the request, not the GM's words; doing it as a separate task narrows nothing the GM asked for. Slow-but-correct is not a wrong outcome under XIV, so no defect is carried past this step."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T333 (builder-brief's 'the work may be built already' check, 477 T159, refused 477 T314 and T306 on 2026-12-09 for repairs that left them open or built nothing of theirs, each briefed on BUILT_OK by hand)",
+    "### T333 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T333-rule1-left-open",
+     "summary": "evidence() counts no repair the task line says left it open (LEFT_OPEN phrases 'left open by', 'not fixed')",
+     "class": "within",
+     "why": "The task line's first remedy verbatim ('read the line's own words (left open by, carried, not fixed)'); 'not fixed' covers 'carried, not fixed'."
+    },
+    {
+     "id": "T333-rule2-files-touched",
+     "summary": "where the line names files (word ending in an EXTENSIONS suffix, marks cut, URLs excluded), a repair counts only if its done commit (first-parent diff for a merge) touches one of them by whole path or tail",
+     "class": "within",
+     "why": "The task line's second remedy ('only count a repair whose done commit touches the task's named files'); file detection, tail matching and first-parent diff are how it is carried out and do not narrow it."
+    },
+    {
+     "id": "T333-both-rules",
+     "summary": "both remedies applied together rather than one",
+     "class": "within",
+     "why": "The line offers the two as alternatives; applying both reaches T306, which rule 2 alone would not free (measured: c08b459c9a touches owed.rs), so both are needed to fix the case the task names."
+    },
+    {
+     "id": "T333-no-file-line-unchanged",
+     "summary": "a line naming no file (481 T07a) reads as before, and the key evidence (481 T22) is unchanged",
+     "class": "within",
+     "why": "Rule 2 needs named files to test against, so with none it has nothing to apply; keeping 477 T159's refusals for repairs that did build the task keeps the check doing its job and is not an exception to the task line, which is about repairs that left the task open or are unrelated."
+    },
+    {
+     "id": "T333-escape-unchanged",
+     "summary": "477 T159's refusal and BUILT_OK escape unchanged; BUILT_OK as last resort",
+     "class": "within",
+     "why": "The task fixes false refusals; it does not ask for the escape to change."
+    },
+    {
+     "id": "T333-red-first",
+     "summary": "red-first test pinning the 2026-12-09 T314/T306 cases (old code 3 passed, 1 failed, labeled one-shot measurement)",
+     "class": "within",
+     "why": "Enforces exactly the behavior the task line asks for."
     }
    ]
   }

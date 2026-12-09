@@ -126,3 +126,46 @@ fn a_repair_s_own_task_and_a_line_with_no_commit_are_no_evidence_and_staged_read
     assert_eq!(refusal(&root, &common, "9001", &[plain], true, ""), None);
     drop(dir);
 }
+
+/// 477 T333, red first: on 2026-12-09 the check refused 477 T314, whose line names the take-main repair r430 as the one item open
+/// when the runner formed no batch, and T306, whose finding was left open by r429's fix-up c08b459c9a - neither built by its repair,
+/// each briefed on BUILT_OK by hand. A line that says the repair left it open names no evidence, nor does a repair whose done commit
+/// touches none of the files the line names; one that touches a named file, or a line naming none (T07a), still does.
+#[test]
+fn the_2026_12_09_case_a_repair_the_line_says_left_it_open_or_that_touches_none_of_its_files_is_no_evidence(
+) {
+    use super::super::built::refusal;
+    let (dir, root, _) = filed("brief-built-open");
+    let common = common_of(&root);
+    put(&root, "rust/x/owed.rs", "fn owed() {}\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the fix-up"]);
+    let fixup = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    put(
+        &common,
+        "builder-pool.log",
+        &format!("{{\"event\": \"done\", \"detail\": \"9001 T274,T276\", \"commit\": \"{fixup}\", \"repair_of\": \"r429\"}}\n{{\"event\": \"done\", \"detail\": \"main r430\", \"commit\": \"{fixup}\", \"repair_of\": \"r430\"}}\n"),
+    );
+    let refused = |t: &str, line: &str| {
+        let t = t.to_owned();
+        refusal(&root, &common, "9001", &[(&t, line.to_owned())], true, "")
+    };
+    let t314 = "- [ ] T314 the lane runner formed no batch (a measure-reader read l7r-lane/lane.jsonl); the one open item was the take-main repair r430";
+    let t306 = "- [ ] T306 finding f427 (redo, left open by the fix-up c08b459c9a; carried) - the check: it changes `owed.rs` to answer repair r429";
+    assert_eq!((refused("T314", t314), refused("T306", t306)), (None, None));
+    // a repair whose commit touches a file the line names is evidence still, by its path's tail or whole
+    // ...but a URL is no file, so a line naming only one reads as naming none
+    for named in [
+        "`owed.rs`",
+        "rust/x/owed.rs,",
+        "<https://example.org/a.html>",
+    ] {
+        let line = format!("- [ ] T40 the fix in {named} (repair r429)");
+        assert!(
+            matches!(refused("T40", &line), Some(Err(w)) if w.contains("names repair r429")),
+            "{line}"
+        );
+    }
+    drop(dir);
+}

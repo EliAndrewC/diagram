@@ -66,17 +66,63 @@ fn names_task(detail: &str, key: &str, task: &str) -> bool {
     })
 }
 
+/// The extensions by which a word of a task's line is read as a file ([`files`]).
+/// PROCESS: GUESS - the kinds of file this tree holds and task lines name; a line naming another kind reads as naming none.
+const EXTENSIONS: [&str; 16] = [
+    "rs", "md", "sh", "json", "jsonl", "tsv", "toml", "txt", "yml", "yaml", "html", "css", "js",
+    "svg", "log", "lock",
+];
+
+/// The words by which a task's line says the repairs it names left it open (477 T333: 477 T306's "left open by the fix-up").
+/// PROCESS: GUESS - the two wordings the task line 477 T333 named; a line saying it otherwise is refused, `BUILT_OK` its escape.
+const LEFT_OPEN: [&str; 2] = ["left open by", "not fixed"];
+
+/// The files `line` names: each word whose last segment ends in one of [`EXTENSIONS`] (`owed.rs`, `l7r-lane/lane.jsonl`), its marks
+/// cut, a URL none.
+fn files(line: &str) -> Vec<&str> {
+    line.split_whitespace()
+        .map(|w| w.trim_matches(|c: char| !(c.is_ascii_alphanumeric() || "/._-".contains(c))))
+        .filter(|w| !w.contains("://"))
+        .filter(|w| {
+            let last = w.rsplit('/').next().unwrap_or(w);
+            last.rsplit_once('.')
+                .is_some_and(|(stem, ext)| !stem.is_empty() && EXTENSIONS.contains(&ext))
+        })
+        .collect()
+}
+
+/// Whether `path`, a file a commit touched, is `named`: the same path, or `named` its tail (`owed/tests.rs`).
+fn is_named(path: &str, named: &str) -> bool {
+    path == named || path.ends_with(&format!("/{named}"))
+}
+
 /// The evidence `line` (of `task`, the feature keyed `key`) names that stands, in one clause: a repair answered by a done commit on a
-/// branch (`pool` the pool's log, `on` where a commit stands), or a key `reviewed` holds `PASS`.
+/// branch (`pool` the pool's log, `on` where a commit stands), or a key `reviewed` holds `PASS`. 477 T333: no repair where the line
+/// says what it names left it open ([`LEFT_OPEN`]), nor one whose commit touches (`touched`, its files) none of the files the line
+/// names, where it names any - on 2026-12-09 477 T314 named the take-main repair r430 and T306 the fix-up that left its finding open,
+/// neither built by it.
 pub(super) fn evidence(
     line: &str,
     key: &str,
     task: &str,
     pool: &[serde_json::Value],
     on: &dyn Fn(&str) -> Option<&'static str>,
+    touched: &dyn Fn(&str) -> Vec<String>,
     reviewed: &dyn Fn(&str) -> bool,
 ) -> Option<String> {
-    for r in after(line, "repair", &repair_id) {
+    let lower = line.to_ascii_lowercase();
+    let open = LEFT_OPEN.iter().any(|w| lower.contains(w));
+    let named = files(line);
+    let builds = |commit: &str| {
+        named.is_empty()
+            || touched(commit)
+                .iter()
+                .any(|p| named.iter().any(|n| is_named(p, n)))
+    };
+    for r in after(line, "repair", &repair_id)
+        .into_iter()
+        .filter(|_| !open)
+    {
         let answered = pool.iter().filter(|l| {
             l["event"] == "done"
                 && l["repair_of"] == r
@@ -84,7 +130,7 @@ pub(super) fn evidence(
         });
         for l in answered {
             let commit = l["commit"].as_str().unwrap_or_default();
-            if let Some(branch) = on(commit) {
+            if let Some(branch) = on(commit).filter(|_| builds(commit)) {
                 let short = commit.get(..10).unwrap_or(commit);
                 let detail = l["detail"].as_str().unwrap_or_default();
                 return Some(format!("its line names repair {r}, whose done commit {short} ({detail}) is on {branch}"));
@@ -105,6 +151,19 @@ fn on_branch(clone: &Path, commit: &str) -> Option<&'static str> {
     BRANCHES.iter().find_map(|(rev, word)| {
         (git(clone, &["merge-base", "--is-ancestor", commit, rev]).0 == Some(0)).then_some(*word)
     })
+}
+
+/// The files `commit` changed against its first parent in `clone` (a merge's, what it brought in), none where git cannot say (its
+/// output then empty).
+fn touched_by(clone: &Path, commit: &str) -> Vec<String> {
+    let (_, out) = git(
+        clone,
+        &["diff", "--name-only", &format!("{commit}^1"), commit],
+    );
+    String::from_utf8_lossy(&out)
+        .lines()
+        .map(str::to_owned)
+        .collect()
 }
 
 /// The keys [`MESSAGES`] holds `PASS`, read at `staging` where `staged`, else the clone's own file.
@@ -147,8 +206,9 @@ pub(super) fn refusal(
     let keys = passed(clone, staged);
     let reviewed = |k: &str| keys.iter().any(|x| x == k);
     let on = |c: &str| on_branch(clone, c);
+    let touched = |c: &str| touched_by(clone, c);
     let (task, why) = lines.iter().find_map(|(t, l)| {
-        evidence(l, key, t, &pool, &on, &reviewed).map(|why| (t.as_str(), why))
+        evidence(l, key, t, &pool, &on, &touched, &reviewed).map(|why| (t.as_str(), why))
     })?;
     if l7r_shared::escape::enough(ok) {
         return Some(Ok(format!(
