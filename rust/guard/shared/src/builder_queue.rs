@@ -724,7 +724,7 @@ pub fn board_in(
         .filter(|t| !facts.open.contains_key(t))
         .collect();
     facts.gm_asked = gm::all(clone, &facts.key, &entries);
-    facts.lane = lane::all(&reads.common, reads.lane(), &entries);
+    facts.lane = lane::all(reads, &entries); // GUARD_EDIT_OK: feature 477 T265 - the ranking's batches, formed once
     let states = states(&entries, &facts);
     facts.perf = perf_of(dir, &entries, &states, &facts);
     let next = next(&entries, &states, &facts);

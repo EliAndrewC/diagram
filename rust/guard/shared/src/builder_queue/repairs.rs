@@ -689,19 +689,22 @@ fn open_in(
             continue;
         }
         // a `why` `main` entry is filed with no eject line and no task (464 T03, `staged.rs`)
+        // GUARD_EDIT_OK: feature 477 T265 - the three below ask the done lines by repair (`answers_of`), not a pass of them an
+        // entry: 76 `main` entries each over the 2,266 done lines, 41M of a 1.76G-instruction pool-idle Stop (callgrind 2026-12-09)
+        let answered = |id: &str| answers_of.contains_key(id);
         if staged::is_main(&e) {
             // GUARD_EDIT_OK: feature 477 T257 - the take-main lines gathered above, the same lines read
-            out.extend(staged::main_open(&known, &e, &took, &dones));
+            out.extend(staged::main_open(&known, &e, &took, &answered));
             continue;
         }
         // a red alone batch's entry is filed with no eject line: nothing is ejected (465 T03, `alone.rs`)
         if alone::is(&e, lane) {
-            out.extend(alone::open(&known, &e, lane, &dones));
+            out.extend(alone::open(&known, &e, lane, &answered));
             continue;
         }
         // a `why` `hold` entry is filed with no eject line by design (464 T07, `staged.rs`)
         if staged::is_hold(&e) {
-            out.extend(staged::hold_open(&known, &e, &dones));
+            out.extend(staged::hold_open(&known, &e, &answered));
             continue;
         }
         let id = e["repair"].as_str().unwrap_or_default();
@@ -803,14 +806,14 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
 // GUARD_EDIT_OK: feature 477 T249 - reached by handout::owed_in over the Stop's one reading
 pub(crate) fn offer_in(held: &[Tree], read: &crate::lane_wake::Reading) -> Offer {
     let mut o = Offer::default();
-    let (common, lane) = (read.common(), read.lane());
+    let common = read.common(); // GUARD_EDIT_OK: feature 477 T265 - the lane's log read through the reading's runner repairs
     let open = open_read(read).to_vec();
     // 472 T13: each `with` entry's revert asked of `develop` in one read
     let asks: Vec<_> = open.iter().filter_map(staged::waits_ask).collect();
     let known = staged::Ancestry::of(common, &asks);
     // GUARD_EDIT_OK: feature 468 T141 - a repair the lane's runner owns passed over, never handed to the session
-    let owned = runner_owned_in(common, lane);
-    // GUARD_EDIT_OK: feature 468 T163 - a repair held, set aside by a SCHED_OK or waiting on a tooling fix passed over
+    let owned = runner_owned_read(read); // GUARD_EDIT_OK: feature 477 T265 - the reading's own, read once a Stop
+                                         // GUARD_EDIT_OK: feature 468 T163 - a repair held, set aside by a SCHED_OK or waiting on a tooling fix passed over
     let mut aside = set_aside::Reader::new(common);
     for r in open {
         let owns = owned.iter().find(|(o, _)| *o == r.id).map(|(_, w)| *w);
@@ -845,8 +848,8 @@ pub(crate) fn offer_in(held: &[Tree], read: &crate::lane_wake::Reading) -> Offer
 
 // GUARD_EDIT_OK: 477 T152 - the runner-owned section split out past the 1,000-line bar, its public names re-exported
 mod runner;
-use runner::{open_read, runner_owned_in};
-// GUARD_EDIT_OK: feature 477 T249 - the runner's repairs over the caller's reading, for handout::owed_in
+use runner::open_read; // GUARD_EDIT_OK: feature 477 T265 - the offer reads the runner's repairs through the reading
+                       // GUARD_EDIT_OK: feature 477 T249 - the runner's repairs over the caller's reading, for handout::owed_in
 pub(crate) use runner::runner_owned_read;
 pub use runner::{
     runner_held, runner_held_in, runner_owned, runner_owned_why, FIXUP_UNBUILT, RUNNER_DUE,

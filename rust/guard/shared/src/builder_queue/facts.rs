@@ -52,6 +52,9 @@ pub struct Reads {
     texts: std::cell::RefCell<BTreeMap<std::path::PathBuf, String>>,
     /// The git common directory, where a lane wait's repair entries are read (468 T94, [`super::lane::all`]).
     pub(super) common: std::path::PathBuf,
+    // GUARD_EDIT_OK: feature 477 T265 - the lane's batches in the Stop's reading's cell, formed once between them
+    /// The lane's batches, in the cell the reading read over shares ([`crate::lane_wake::Reading::batches_cell`], 477 T265).
+    batches: std::rc::Rc<std::cell::OnceCell<Vec<crate::lane_log::Batch>>>,
 }
 
 impl Reads {
@@ -83,7 +86,15 @@ impl Reads {
             dones: std::cell::OnceCell::new(),
             texts: std::cell::RefCell::default(),
             common: read.common().to_path_buf(),
+            batches: read.batches_cell(), // GUARD_EDIT_OK: feature 477 T265 - the reading's batches, shared
         }
+    }
+
+    // GUARD_EDIT_OK: feature 477 T265 - the lane's batches formed once a ranking and its reading, for the lane waits
+    /// The lane's batches ([`crate::lane_log::batches`]), formed at the first ask of this or the reading it was read over (477 T265).
+    pub(super) fn batches(&self) -> &[crate::lane_log::Batch] {
+        self.batches
+            .get_or_init(|| crate::lane_log::batches(&self.lane))
     }
 
     /// The lane's log, as read once a ranking (468 T94: a lane wait's batch).
