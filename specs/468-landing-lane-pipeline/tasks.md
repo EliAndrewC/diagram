@@ -16,8 +16,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T282 the lane's attribution (rust/gate/crates/lane/src/attribute.rs) reads make done's preflight refusal - its 'GATE FAILED: preflight' and each 'md-size: <file> is N bytes' line - as a unit '<file> md-size': a change whose delta holds the file is named, and a file no change holds stops the lane as a row naming no change with the true md-size row; today that red is journaled red:[] and runner/run.rs halves it into cuts that separate in-batch fixes (lane-370 attempt 3 ran T283 without T285's citation and 477's plan review, ask:lane-370-stuck-on-rows-naming-no-change, its tooling_fix, 19 min)
-      research: rendering
 - [ ] T284 the lane's attribution (rust/gate/crates/lane/src/attribute.rs, 468 T282) routes a preflight md-size red on a file several changes of the batch hold to every one of them as a refusal (461 T109's several-change row rule) - each builder handed back the same growth of a shared file (a feature's plan.md) whose route is its roll-over; decide whether a file several changes hold is the session's stop, as a file no change holds is
       research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
