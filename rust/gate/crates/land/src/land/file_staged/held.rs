@@ -154,10 +154,13 @@ pub(super) fn without(
     };
     with_index(&["read-tree", to])?;
     for h in held {
+        // forced (477 T255): the index is this scratch one, read from `to`, so git's guard for staged work (a file staged at
+        // content neither the working file nor HEAD has, refused without -f) guards nothing here; 484's arbiter.jsonl hit it
         with_index(&[
             "rm",
             "-r",
             "-q",
+            "-f",
             "--cached",
             "--ignore-unmatch",
             "--",

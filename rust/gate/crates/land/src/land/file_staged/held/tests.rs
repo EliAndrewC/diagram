@@ -101,3 +101,24 @@ fn a_hand_in_that_conflicts_with_a_held_draft_leaves_the_clone_beside_its_own_fi
     let want = format!("beside staging {}, keeping", &own[..10]);
     assert!(said.contains(&want), "{said}");
 }
+
+#[test]
+fn a_held_file_whose_filed_copy_differs_from_both_the_working_file_and_head_is_still_held_back() {
+    // 477 T255, RED FIRST: the scratch index's unstaging lacked --force, so where `to` held a held directory's file at content
+    // neither the clone's working file nor its HEAD had, git refused it ("staged content different from both the file and the
+    // HEAD") and every filing stopped (484's arbiter.jsonl, 2026-12-09)
+    let dir = repo("held-without-forced");
+    commit(&dir, "specs/9-a/arbiter.jsonl", "tip\n");
+    let tip = git(&dir, &["rev-parse", "HEAD"]);
+    commit(&dir, "specs/9-a/arbiter.jsonl", "to\n");
+    let to = git(&dir, &["rev-parse", "HEAD"]);
+    git(&dir, &["reset", "-q", "--hard", &tip]);
+    put(&dir, "specs/9-a/arbiter.jsonl", "working\n");
+    let held = [super::Held {
+        dir: "specs/9-a".to_owned(),
+        why: "owes".to_owned(),
+    }];
+    let at = super::without(dir.path(), &tip, &to, &held, "file it").unwrap();
+    // `to`'s tree with the held directory as `tip` has it: nothing new, so no commit
+    assert_eq!(at, None);
+}
