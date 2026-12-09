@@ -10,6 +10,12 @@
 //! (`crate::pool_hold`), so at 2026-12-05T23:33:41Z 468 T228 and 470 T136 read as "held for the GM's go" until the session lifted them
 //! by hand (470 T151, which retired the memory whole). A pass is no hold and is never said as one.
 //!
+//! A PASS LAPSES AFTER A BOUND (477 T240, [`LAPSE_SECS`]): 477 T193, T197 and T206, set aside at 15:07Z, 16:03Z and 18:12Z on
+//! 2026-12-08, sat passed over for hours after their briefs could run - the reason each line gave (a tree in use, a job running) had
+//! ended, but the pick's state never showed it - until the session found them at ~03:30Z and cleared them by hand. A line naming a
+//! held pool tree or its task waits on that tree (`builder_queue::remember::Waits`), and `make builder-next` lists the passes kept
+//! over [`STALE_SECS`] ([`stale`]).
+//!
 //! A FILE THAT DOES NOT PARSE KEEPS NOTHING ([`read`]): a pass only silences a nudge, so failing open costs one block naming the pick.
 // GUARD_EDIT_OK: feature 470 T158 - adding an operation, a SCHED_OK's pass kept until its pick changes, outside pool-hold.json
 
@@ -19,6 +25,17 @@ use serde_json::{json, Value};
 
 /// The record's file, in the git common directory.
 pub const FILE: &str = "sched-pass.json";
+
+// GUARD_EDIT_OK: feature 477 T240 - a SCHED_OK's pass lapses after a bound, and builder-next lists the ones over an hour
+// GUARD_EDIT_OK: 477 T240 repair r415 - the two bounds cite PROCESS: GUESS, as check-process-idents asks; no behavior changes
+/// THE BOUND A PASS LAPSES AT (477 T240), in seconds since its `utc`: 4 hours, a GUESS knob - longer than a builder's usual task,
+/// so a pass on a job in flight is seldom named again before it ends, and a third of the ~12 hours 477 T193 sat passed over.
+/// PROCESS: GUESS
+pub const LAPSE_SECS: u64 = 4 * 3600;
+
+/// The age past which `make builder-next` lists a standing pass (477 T240, the task's own hour; a GUESS knob).
+/// PROCESS: GUESS
+pub const STALE_SECS: u64 = 3600;
 
 /// A pick a `SCHED_OK` passed over, as recorded.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,14 +51,78 @@ pub struct Pass {
 }
 
 impl Pass {
-    /// How a reader of the passed-over list says it.
+    // GUARD_EDIT_OK: feature 477 T240 - a pass said with the time it lapses at, its age read for the lapse and builder-next's list
+    /// How a reader of the passed-over list says it: with the time it lapses at ([`LAPSE_SECS`]) where its `utc` reads.
     #[must_use]
     pub fn said(&self) -> String {
+        let until = self.at().map_or_else(
+            || "until the pick changes".to_owned(),
+            |at| {
+                format!(
+                    "until the pick changes or {}",
+                    crate::handover::utc(at + LAPSE_SECS)
+                )
+            },
+        );
         format!(
-            "set aside by a SCHED_OK at {} until the pick changes (SCHED_OK: {}; make pool-hold CLEAR=1 TASKS=\"{}\" ends it)",
+            "set aside by a SCHED_OK at {} {until} (SCHED_OK: {}; make pool-hold CLEAR=1 TASKS=\"{}\" ends it)",
             self.utc, self.line, self.name
         )
     }
+
+    /// Its `utc` in epoch seconds; none where it does not read (every record writes one, `crate::handover::utc`).
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "epoch seconds"
+    )]
+    fn at(&self) -> Option<u64> {
+        crate::iso::parse(&self.utc).map(|t| t as u64)
+    }
+
+    /// Its age at `now` (epoch seconds); none where its `utc` does not read.
+    #[must_use]
+    pub fn age(&self, now: u64) -> Option<u64> {
+        self.at().map(|at| now.saturating_sub(at))
+    }
+
+    /// LAPSED at `now` (477 T240): kept [`LAPSE_SECS`] or longer, so it stands no more though its pick reads the same - a set-aside
+    /// whose reason ended without changing the pick's state (a tree freed, a job ended) is named again at the bound. A `utc` that
+    /// does not read never lapses.
+    #[must_use]
+    pub fn lapsed(&self, now: u64) -> bool {
+        self.age(now).is_some_and(|a| a >= LAPSE_SECS)
+    }
+}
+
+/// The epoch seconds now.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "epoch seconds"
+)]
+fn now() -> u64 {
+    crate::checks::now() as u64
+}
+
+/// The passes kept at `now` [`STALE_SECS`] or longer, not yet lapsed: what `make builder-next` lists (477 T240), so a set-aside
+/// outliving its reason is seen before its bound.
+#[must_use]
+pub fn stale(passes: &[Pass], now: u64) -> Vec<&Pass> {
+    passes
+        .iter()
+        .filter(|p| p.age(now).is_some_and(|a| a >= STALE_SECS) && !p.lapsed(now))
+        .collect()
+}
+
+/// The names of the passes lapsed at `now`, in the record's order.
+#[must_use]
+pub fn lapsed(passes: &[Pass], now: u64) -> Vec<String> {
+    passes
+        .iter()
+        .filter(|p| p.lapsed(now))
+        .map(|p| p.name.clone())
+        .collect()
 }
 
 /// The record's path under the git common directory `common`.
@@ -72,10 +153,13 @@ pub fn read(common: &Path) -> Vec<Pass> {
         .unwrap_or_default()
 }
 
-/// The pass over the pick named `name` that stands while it reads `state`, if any.
+/// The pass over the pick named `name` that stands while it reads `state`, if any; a lapsed one stands no more (477 T240).
 #[must_use]
 pub fn standing<'a>(passes: &'a [Pass], name: &str, state: &str) -> Option<&'a Pass> {
-    passes.iter().find(|p| p.name == name && p.state == state)
+    let now = now();
+    passes
+        .iter()
+        .find(|p| p.name == name && p.state == state && !p.lapsed(now))
 }
 
 /// The record written whole through a scratch file and a rename (a Stop reading it never meets a torn file); removed where none
@@ -113,7 +197,13 @@ pub fn record(
 ) -> Result<(), String> {
     let mut kept = read(common);
     kept.retain(|p| !picks.iter().any(|(n, _)| *n == p.name));
-    kept.extend(picks.iter().map(|(n, state)| Pass {
+    // 477 T240: a pick named twice is kept once, at its last state
+    let last = picks
+        .iter()
+        .enumerate()
+        .filter(|(i, (n, _))| !picks[i + 1..].iter().any(|(m, _)| m == n))
+        .map(|(_, p)| p);
+    kept.extend(last.map(|(n, state)| Pass {
         name: n.clone(),
         line: line.to_owned(),
         utc: utc.to_owned(),

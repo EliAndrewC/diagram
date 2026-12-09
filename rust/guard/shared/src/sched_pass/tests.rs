@@ -72,3 +72,48 @@ fn a_damaged_file_keeps_nothing_and_an_unwritable_one_says_its_path() {
         .contains(FILE));
     assert!(write(&common, &[]).unwrap_err().contains(FILE));
 }
+
+/// RED FIRST (477 T240; 2026-12-08T19:41:35Z the record kept `477 T220` twice from one SCHED_OK): a pick named twice in one line is
+/// kept once.
+#[test]
+fn a_pick_named_twice_is_kept_once() {
+    let dir = TempDir::new("sched-pass-twice");
+    let common = dir.join("c");
+    std::fs::create_dir_all(&common).unwrap();
+    record(
+        &common,
+        &picks(&[("477 T220", "s"), ("477 T220", "s")]),
+        "l",
+        "u",
+    )
+    .unwrap();
+    assert_eq!(read(&common).len(), 1);
+}
+
+/// 477 T240: a pass lapses at its bound, said with the time it lapses at; one kept an hour and short of the bound is stale; one whose
+/// time does not read never lapses, is never stale, and is said as before.
+#[test]
+fn a_pass_lapses_at_its_bound_and_is_stale_past_an_hour() {
+    let at = 1_764_705_600; // 2025-12-02T20:00:00Z
+    let pass = |utc: &str| Pass {
+        name: "468 T5".to_owned(),
+        line: "waits".to_owned(),
+        utc: utc.to_owned(),
+        state: "s".to_owned(),
+    };
+    let p = pass("2025-12-02T20:00:00Z");
+    assert_eq!(p.age(at + 5), Some(5));
+    assert!(!p.lapsed(at + LAPSE_SECS - 1));
+    assert!(p.lapsed(at + LAPSE_SECS));
+    let said = p.said();
+    assert!(said.contains("until the pick changes or 2025-12-03T00:00:00Z ("));
+    let all = [p, pass("u")];
+    assert!(stale(&all, at + STALE_SECS - 1).is_empty());
+    assert_eq!(stale(&all, at + STALE_SECS)[0].name, "468 T5");
+    assert!(stale(&all, at + LAPSE_SECS).is_empty());
+    assert_eq!(lapsed(&all, at + LAPSE_SECS), ["468 T5"]);
+    assert!(!all[1].lapsed(u64::MAX));
+    // a lapsed pass stands no more though its state reads the same
+    assert!(standing(&all[..1], "468 T5", "s").is_none());
+    assert!(standing(&all[1..], "468 T5", "s").is_some());
+}

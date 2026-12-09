@@ -51,9 +51,17 @@ pub(super) fn held_over(
     // GUARD_EDIT_OK: feature 470 T158 - a SCHED_OK's pass, kept in sched-pass.json, stands while its pick reads the same; a ticked
     // task's pass ended as its hold is
     let mut sched = crate::sched_pass::read(&common);
+    // 477 T240: and a lapsed pass ended too, so make pool-hold lists none that stands no more
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "epoch seconds"
+    )]
+    let now = crate::checks::now() as u64;
+    let lapsed = crate::sched_pass::lapsed(&sched, now);
     let done: Vec<String> = sched
         .iter()
-        .filter(|p| ticked(clone, reads, &p.name))
+        .filter(|p| lapsed.contains(&p.name) || ticked(clone, reads, &p.name))
         .map(|p| p.name.clone())
         .collect();
     if !done.is_empty() {

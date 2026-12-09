@@ -940,6 +940,15 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
             format!(" (+{outside} the lane's runners started, outside the count)")
         };
         let _ = writeln!(out, "builder-next: {} of {builders} builders in flight (L7R_BUILDERS){beside}, {free} pool tree(s) free", trees.len() - free - outside);
+        // 477 T240: each SCHED_OK set-aside kept over an hour, whatever the pick - 477 T193, T197 and T206 sat unnamed ~12 hours
+        let passes = l7r_shared::sched_pass::read(&p.common);
+        let at = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs());
+        for s in l7r_shared::sched_pass::stale(&passes, at) {
+            let hours = s.age(at).unwrap_or_default() / 3600;
+            let _ = writeln!(out, "builder-next: set aside by a SCHED_OK over an hour, {} since {} ({hours} h) - {}; make pool-hold CLEAR=1 TASKS=\"{}\" ends it, or it lapses at its bound", s.name, s.utc, s.line, s.name);
+        }
         // 470 T67: at the count the handout refuses a tree to tasks holding none (470 T66's count-refused) - said here, so a session
         // sees it before it briefs
         let held = builder_tree::count::held(&p.common, &trees).len();
