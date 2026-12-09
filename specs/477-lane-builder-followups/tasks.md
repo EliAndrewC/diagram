@@ -76,6 +76,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T315 [bugfix] check process-idents refuses 2 settings on staging since 477 T288 (68f4257ba9): rust/guard/shared/src/transcript/backward.rs:12 CHUNK (1 << 20) and rust/guard/src/guards/wakeup_hooks.rs:89 READS cite no PROCESS: - cite each (GUESS or NONE); the next lane batch's push-checks fails on them (found by 483 T06's build half, unfiled there)
       research: rendering
+- [ ] T316 make plan-delta F= bundles another task's placeholder stub for review instead of the asking builder's section: under review-tier builder, 477 T292's plan-delta bundled T313's blocks - the '### T313 (<why: the finding or measurement that files it>)' stub make task-add writes - not T292's, so the reviewer judged an empty placeholder; every task the session files adds such a stub - skip an unfilled stub (template's without_stub) and bundle the asking task's own section (as 477 T310 skipped tasks with no section)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
