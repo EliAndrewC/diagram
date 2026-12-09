@@ -1364,6 +1364,9 @@
       ],
       "T245": [
         "tasks-done/056-T245-T245.md"
+      ],
+      "T247": [
+        "tasks-done/057-T247-T247.md"
       ]
     }
   },
@@ -1479,7 +1482,8 @@
       "tasks-done/053-T242-T242.md",
       "tasks-done/054-T243-T243.md",
       "tasks-done/055-T244-T244.md",
-      "tasks-done/056-T245-T245.md"
+      "tasks-done/056-T245-T245.md",
+      "tasks-done/057-T247-T247.md"
     ]
   },
   "bound": 20000
