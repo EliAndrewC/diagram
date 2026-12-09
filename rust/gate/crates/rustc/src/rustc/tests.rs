@@ -23,6 +23,7 @@ mod ceiling;
 mod changed;
 mod compiled;
 mod cover;
+mod dependents;
 mod drain;
 mod failed;
 mod fmtfile;

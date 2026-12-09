@@ -25,6 +25,7 @@ mod alive;
 mod assertline;
 mod changed;
 mod cover;
+mod dependents;
 mod drain;
 mod failed;
 mod fmtfile;
@@ -44,6 +45,7 @@ mod target_lock;
 mod times;
 mod tmpfs;
 mod under_load;
+mod words;
 use cover::{covered_each, uncovered_each};
 /// Whether a crate's `cargo test` is its unit tests alone, so a green coverage run answers for it (the lane's re-check reads it too, 465 T23).
 pub use kept::unit_tests_only;
@@ -54,6 +56,7 @@ use run::{
     cargo, cargo_call, cargo_in, cargo_small, leak_checked, run, run_in, run_seen, tested,
     tests_tmp, Ran,
 };
+use words::{parse, COMMANDS};
 
 /// Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
 const USAGE_LOG_TOOL: &str = "rust_checks";
@@ -315,6 +318,7 @@ fn check(world: &World, cmd: &str, manifest: &Path, formatting_check: bool) -> R
     match cmd {
         // told nothing, so each pass told wide - in the small lane all the same (461 T258): a run's lint is `stepped`'s, which hands the run's content ids on (`lint.rs`)
         "lint" => lint::linted(world, manifest, None).0,
+        "check" => cargo(world, &dependents::WORDS, manifest, &[]),
         "test" | "test-counters" | "test-no-counters" => tested(world, cmd, manifest, false).0,
         "hamlet" => {
             // `HAMLET_BIN` runs another of the crate's binaries, `HAMLET_DEV` it in the dev profile (feature 449 T224: the work-budget
@@ -471,6 +475,7 @@ fn fix_for(cmd: &str) -> &'static str {
         "dead" => "delete the pub fn it names, or call it",
         "hamlet" => "fix the stage or the spec the driver names above",
         "test-no-counters" => "fix the test whose result hangs on the counters",
+        "check" => "a crate built on the one you changed no longer compiles: fix the call the compiler names, in that crate, in this task (477 T281)",
         _ => "fix the test the counting build fails: a count's assertion, or a result the counters change",
     }
 }
@@ -757,18 +762,6 @@ fn summed(
     }
 }
 
-const COMMANDS: [&str; 9] = [
-    "lint",
-    "format",
-    "test",
-    "test-counters",
-    "test-no-counters",
-    "hamlet",
-    "cover",
-    "dead",
-    "uncovered",
-];
-
 /// `uncovered --crate X`: the crate's unreached lines as JSON, for `cover_changed.py` until it is ported (T071).
 fn uncovered_json(world: &World, named: &[String]) -> Reply {
     let mut all: BTreeMap<String, Vec<u32>> = BTreeMap::new();
@@ -781,41 +774,6 @@ fn uncovered_json(world: &World, named: &[String]) -> Reply {
         stderr: String::new(),
         code: 0,
     }
-}
-
-fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
-    let cmd = args
-        .first()
-        .map(String::as_str)
-        .filter(|c| COMMANDS.contains(c))?;
-    let (mut named, mut flag, mut rest) = (Vec::new(), false, args[1..].iter());
-    while let Some(word) = rest.next() {
-        match word.as_str() {
-            "--check" => flag = true,
-            // one value may name several crates, as `make rust-test CRATE="a b"` passes it (461 T32), and must name one
-            "--crate" => {
-                let each: Vec<String> =
-                    rest.next()?.split_whitespace().map(str::to_owned).collect();
-                (!each.is_empty()).then_some(())?;
-                named.extend(each);
-            }
-            // the lane's lint fix (468 T73, `lint/fix.rs`) and validation's lint, side by side in one wide slot (468 T225,
-            // `lint/wide.rs`): a lint's alone
-            "--fix" | lint::wide::FLAG if cmd == "lint" => {}
-            // a filtered run is a `test` run's alone (`only.rs`, feature 451 T435): the rest keep results a part would stand in for
-            only::FLAG if cmd == "test" => {
-                only::words(rest.next()?)?;
-            }
-            // the correctness tier's crates (`changed.rs`, feature 461 T188), and the landing tier's lint's on its knob (462 T581):
-            // a `test` or `lint` run's alone, and names a revision
-            changed::FLAG if cmd == "test" || cmd == "lint" => {
-                (!rest.next()?.trim().is_empty()).then_some(())?;
-            }
-            _ => return None,
-        }
-    }
-    // a filter with no crate is refused, its message `only::uncrated`'s (feature 451 T435)
-    only::uncrated(args).is_none().then_some((cmd, named, flag))
 }
 
 fn cargo_exe(installed: &Path) -> String {
@@ -922,6 +880,10 @@ fn routed(world: &World, args: &[String]) -> Reply {
             code: 2,
         };
     };
+    // a `check --dependents` run checks the crates built on the named ones in their place (477 T281, `dependents.rs`)
+    if let Some(reply) = dependents::routed(world, args, routed) {
+        return reply;
+    }
     if cmd == "uncovered" {
         uncovered_json(world, &named)
     } else if args.iter().any(|a| a == "--fix") {

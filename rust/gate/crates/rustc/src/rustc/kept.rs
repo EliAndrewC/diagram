@@ -90,7 +90,7 @@ pub(super) enum Reads {
 /// the other, and a port agent ran `make rust-test` fourteen times while iterating, every crate's tests each time.
 pub(super) fn kept_reads(cmd: &str) -> Option<Reads> {
     match cmd {
-        "lint" | "dead" => Some(Reads::Source),
+        "lint" | "dead" | "check" => Some(Reads::Source),
         "test" | "test-counters" | "cover" => Some(Reads::Tests),
         // RUSTFMT KEPT PER CRATE (feature 449 T110; the GM 2026-11-11): a crate's formatting is its own files' alone, yet every
         // `make static` re-checked all 19 crates, 2.1 s of a core edit's 29 s and of an idle run's 4.6 s (2026-11-11)
@@ -246,7 +246,7 @@ pub(super) fn relative(to: &Path, base: &Path) -> String {
 
 /// The crates of `all` that `manifest` builds from by path, and those they build from: a dependency's dependency's edit changes this
 /// crate's build too (the gate's crates are four deep, feature 449 T92).
-fn depended<'a>(root: &Path, manifest: &Path, all: &'a [PathBuf]) -> Vec<&'a PathBuf> {
+pub(super) fn depended<'a>(root: &Path, manifest: &Path, all: &'a [PathBuf]) -> Vec<&'a PathBuf> {
     let mut found: Vec<&PathBuf> = Vec::new();
     let mut todo = vec![manifest.to_path_buf()];
     while let Some(at) = todo.pop() {
@@ -304,9 +304,9 @@ pub(super) type AllViews = (
     BTreeSet<String>,
 );
 
-/// The checks a comment cannot change (T112): clippy, the tests and coverage. rustfmt formats comments, and the dead check counts a
-/// word in one as a use, so they read the whole text.
-const BY_CODE: [&str; 4] = ["lint", "test", "test-counters", "cover"];
+/// The checks a comment cannot change (T112): clippy, the tests, coverage and a dependent's compile (477 T281). rustfmt formats
+/// comments, and the dead check counts a word in one as a use, so they read the whole text.
+const BY_CODE: [&str; 5] = ["lint", "test", "test-counters", "cover", "check"];
 
 /// `verdict_key`, each Rust file of a check in `BY_CODE` keyed by its code (`code`, its text without its plain comments) where it is
 /// given, but for a file the crate's tests declare they read, whose comments they may read.
