@@ -134,10 +134,6 @@ The GM, 2026-07-27 (moved here by 484 T06 from `docs/guidance/engine/placement/p
 
 The GM, 2026-10-04 (moved here by 484 T06 from `docs/guidance/engine/performance/part-1.md`, "Time traded for memory, deliberately - read before speeding up a render or the tests", which applies it): *"we got a huge savings in RAM. And it did add a little bit to our render time, but in this case that is fine"*
 
-## One placer for all labels (2026-09-27)
-
-The GM, 2026-09-27 (moved here by 484 T06 from `docs/guidance/maps/buildings/part-1.md`, "Scale", which applies it): *"adopt this standard into our project ... one placer for all labels"*
-
 ## The builders' report has a fixed format (2026-11-26)
 
 The GM, 2026-11-26, recorded until 484 T06 only in `docs/process/process-decisions/part-1.md`, "The builders' report has a fixed format": *"The first two already have my pre-approval if the metrics we gather demonstrate their effectiveness"* Applied: `docs/process/process-decisions/part-1.md`, "The builders' report has a fixed format".
