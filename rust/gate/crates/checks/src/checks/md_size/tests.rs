@@ -379,3 +379,87 @@ fn the_check_answers_by_name() {
         .unwrap()
         .contains("\"tool\": \"check-md-size\""));
 }
+
+/// 484 T08: `make static`'s run judges every tracked .md, touched or not, each held as a change would hold it: an unlisted file
+/// to the bar, a baseline file to its row, a rolling part to what a merge may take it to.
+#[test]
+fn with_all_every_tracked_md_is_judged_touched_or_not() {
+    let rows = format!(
+        "{{\"file\":\"docs/big.md\",\"bytes\":{}}}\n{{\"file\":\"specs/1/plan-done.md\",\"bytes\":{}}}\n",
+        CAP + 100,
+        3 * CAP
+    );
+    let rolling = "{\"file\":\"specs/*/plan-done.md\",\"rolls\":true,\"task\":\"477 T201\"}\n{\"file\":\"specs/*/tasks-done.md\",\"rolls\":true,\"task\":\"477 T201\"}\n";
+    let dir = at_base(
+        "all",
+        &[
+            ("docs/big.md", &bytes(CAP + 100)),
+            ("specs/1/plan-done.md", &bytes(3 * CAP)),
+            ("specs/1/tasks-done.md", &bytes(CAP + 500)),
+            ("docs/small.md", "s"),
+            (BASELINE, &rows),
+            (ROLLING, rolling),
+        ],
+    );
+    let all = || cli(&["--all".to_owned()], &dir);
+    assert_eq!(all().code, 0, "{}", all().stderr);
+    // an over-bar file no row covers, already at the base: no change touched it, `--all` refuses it
+    put(&dir, "docs/small.md", &bytes(CAP + 1));
+    commit(&dir);
+    based(&dir);
+    assert_eq!(run(&dir).code, 0, "untouched since the base");
+    let refused = all();
+    assert!(
+        refused.code == 1
+            && refused
+                .stderr
+                .contains("md-size: docs/small.md is 20,001 bytes, over the 20,000-byte bar"),
+        "{}",
+        refused.stderr
+    );
+    put(&dir, "docs/small.md", "s");
+    put(&dir, "docs/big.md", &bytes(CAP + 101));
+    assert!(all()
+        .stderr
+        .contains("docs/big.md is 20,101 bytes, past the 20,100"));
+    put(&dir, "docs/big.md", &bytes(CAP + 100));
+    put(&dir, "specs/1/tasks-done.md", &bytes(2 * CAP + 1));
+    assert!(all()
+        .stderr
+        .contains("specs/1/tasks-done.md is 40,001 bytes"));
+    assert_eq!(
+        cli(&["--all".to_owned(), "--bogus".to_owned()], &dir).code,
+        2
+    );
+}
+
+/// 484 T08: a rolling file already over the bar when the check armed holds to its baseline row - an edit in place (a path sweep)
+/// passes, an append past the row is refused.
+#[test]
+fn a_baseline_row_holds_a_rolling_file_over_the_bar_to_its_row() {
+    let row = format!(
+        "{{\"file\":\"specs/1/plan-done.md\",\"bytes\":{}}}\n",
+        3 * CAP
+    );
+    let rolling = "{\"file\":\"specs/*/plan-done.md\",\"rolls\":true,\"task\":\"477 T201\"}\n";
+    let dir = at_base(
+        "rolling-row",
+        &[
+            ("specs/1/plan-done.md", &bytes(3 * CAP)),
+            (BASELINE, &row),
+            (ROLLING, rolling),
+        ],
+    );
+    put(&dir, "specs/1/plan-done.md", &bytes(3 * CAP - 10));
+    assert_eq!(run(&dir).code, 0, "{}", run(&dir).stderr);
+    put(&dir, "specs/1/plan-done.md", &bytes(3 * CAP + 1));
+    let refused = run(&dir);
+    assert!(
+        refused.code == 1
+            && refused
+                .stderr
+                .contains("specs/1/plan-done.md is 60,001 bytes"),
+        "{}",
+        refused.stderr
+    );
+}
