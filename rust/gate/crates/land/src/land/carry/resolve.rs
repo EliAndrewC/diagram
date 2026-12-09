@@ -120,7 +120,7 @@ pub(in crate::land) fn clean_boxes(
     .1;
     for path in lines(&named) {
         let side = |rev: &str| git(root, &["show", &format!("{rev}:{path}")]).map(|said| said.1);
-        if !super::tasks_md(&path) || unmerged.contains(&path) {
+        if !spec_file(&path, "tasks.md") || unmerged.contains(&path) {
             continue;
         }
         let text = std::fs::read_to_string(root.join(&path)).map_err(super::super::io)?;

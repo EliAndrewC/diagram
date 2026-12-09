@@ -274,8 +274,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     };
     let mut printed: Vec<String> = Vec::new();
     let mut out = String::new();
-    // read whole, a rolled-over tasks.md's parts too (477 T330)
-    let open = super::once::tasks(dir);
+    let open = std::fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
     let mut found: Vec<(&str, Vec<String>)> = Vec::new();
     if by_heading {
         by_heading_section(dir, query, feature, &mut out, &mut printed, &mut found);

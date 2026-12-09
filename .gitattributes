@@ -23,5 +23,3 @@ specs/*/plan-review.json merge=plan-review
 # a feature's tasks list (461 T240): the pulls of main (scripts/sync-with-main.sh) define the `tasks` driver, the carry's tasks.md rules
 # (`l7r-gate land --merge-tasks`), so a tick's archived boxes and newly filed ones at the same end merge; every other merge: text
 specs/*/tasks.md merge=tasks
-# a feature's tasks rolled over into parts (477 T330): a part holds tasks.md's own boxes, so it merges by the same rules
-specs/*/tasks/*.md merge=tasks

@@ -46,8 +46,7 @@ pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> O
         return Some(task.to_owned());
     }
     let grep = ["grep", "-n", "-w", "-F", "-e", finding];
-    // the open tasks and their rolled-over parts (477 T330)
-    let spec = ["--", "specs/*/tasks.md", "specs/*/tasks/*.md"];
+    let spec = ["--", "specs/*/tasks.md"];
     let here = crate::git(root, &[&grep[..], &["--untracked"], &spec[..]].concat()).1;
     let staged = crate::git(root, &[&grep[..], &["staging"], &spec[..]].concat()).1;
     let out = format!(

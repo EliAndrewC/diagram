@@ -7,6 +7,8 @@
 
 use std::path::Path;
 
+use super::super::unfinished::git;
+
 /// The ids of a tasks.md's boxes (`- [ ] T628 ...`, `- [x] T05 ...`), as task-add numbers them.
 fn ids(tasks: &str) -> Vec<String> {
     tasks
@@ -72,25 +74,24 @@ pub(super) fn task_add_s(tree: &Path, path: &str) -> Result<bool, String> {
     if feature.is_empty() {
         return Ok(false);
     }
+    let at_head = |rel: &str| -> Result<Option<String>, String> {
+        let (rc, out) = git(tree, &["show", &format!("HEAD:{rel}")])?;
+        Ok((rc == 0).then_some(out))
+    };
     let tasks = format!("{dir}/tasks.md");
     // the plan read whole on both sides, its rolled-over parts too, so a roll-over task-add made first is no change (477 T328)
-    // and the tasks whole too, a rolled-over tasks.md's parts read (477 T330)
-    let (Some(plan_was), Some(tasks_was)) = (
-        super::rolled::at_head(tree, feature),
-        super::rolled::tasks_at(tree, "HEAD", feature),
-    ) else {
+    let (Some(plan_was), Some(tasks_was)) =
+        (super::rolled::at_head(tree, feature), at_head(&tasks)?)
+    else {
         return Ok(false);
     };
     let read =
         |rel: &str| std::fs::read_to_string(tree.join(rel)).map_err(|e| format!("{rel}: {e}"));
     let had = ids(&tasks_was);
-    read(&tasks)?;
-    let added: Vec<String> = ids(&l7r_shared::speckit::archive::tasks_parts::full(
-        &tree.join(dir),
-    ))
-    .into_iter()
-    .filter(|id| !had.contains(id))
-    .collect();
+    let added: Vec<String> = ids(&read(&tasks)?)
+        .into_iter()
+        .filter(|id| !had.contains(id))
+        .collect();
     if added.is_empty() {
         return Ok(false);
     }

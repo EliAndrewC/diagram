@@ -106,13 +106,7 @@ fn truthy(v: &Value) -> bool {
 /// ([`l7r_shared::parked::held_task`]) - the stop the GM asked for, which no arbiter ruling or usage cap holds back. A feature with no
 /// open box, or one that cannot be read, is not that stop.
 fn parked_stop(root: &Path, feature: &str) -> bool {
-    // the whole open tasks, a rolled-over part's too (477 T330)
-    let d = root.join("specs").join(feature);
-    let Some(text) = d
-        .join("tasks.md")
-        .is_file()
-        .then(|| l7r_shared::speckit::tasks::open_text(&d).ok())
-        .flatten()
+    let Ok(text) = std::fs::read_to_string(root.join("specs").join(feature).join("tasks.md"))
     else {
         return false;
     };
@@ -151,9 +145,8 @@ fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
         }
     };
     let d = root.join("specs").join(feature);
-    // the whole open tasks, a rolled-over part's too (477 T330)
     let tasks = if d.join("tasks.md").is_file() {
-        crate::open_tasks::read(&d)?
+        read_strict(&d.join("tasks.md"))?
     } else {
         String::new()
     };

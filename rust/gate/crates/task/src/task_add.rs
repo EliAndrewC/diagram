@@ -471,16 +471,9 @@ fn cli_into(
             &root,
             &d,
             incoming(&section, &section_path, performance),
-            &PLAN_ROLL,
             &mut first,
             &mut first_err,
         );
-    }
-    // 477 T330: and tasks.md its box would carry past the bar, so the box goes into tasks.md within it (one that cannot be read is
-    // put_in's to raise)
-    if let Ok(tasks) = std::fs::read_to_string(d.join("tasks.md")) {
-        let adding = add_box(&tasks, "T0000", title, physical).text.len();
-        rolled(&root, &d, adding, &TASKS_ROLL, &mut first, &mut first_err);
     }
     // 484 T62: what the step moved, named beside the filing's own text, so a caller committing only what it wrote takes it too
     wrote.moved = wrote::moved(was, wrote::records(&d));
@@ -823,52 +816,21 @@ fn incoming(section: &str, section_path: &Path, performance: bool) -> usize {
     base + if performance { PERFORMANCE.len() } else { 0 } + 2
 }
 
-/// What a filing rolls over before it writes (477 T328, T330): the file's series, the text it adds, the task that rolls it, and what
-/// moves.
-struct Roll {
-    series: &'static l7r_shared::speckit::archive::series::Series,
-    adds: &'static str,
-    cite: &'static str,
-    moves: &'static str,
-}
-
-/// The plan's roll-over before its section (477 T328).
-const PLAN_ROLL: Roll = Roll {
-    series: &l7r_shared::speckit::archive::plan_parts::SERIES,
-    adds: "section",
-    cite: "make plan-split, 477 T328",
-    moves: "sections",
-};
-
-/// The open tasks' roll-over before the box (477 T330).
-const TASKS_ROLL: Roll = Roll {
-    series: &l7r_shared::speckit::archive::tasks_parts::SERIES,
-    adds: "box",
-    cite: "477 T330",
-    moves: "tasks",
-};
-
-/// THE ROLL-OVER BEFORE THE SECTION (477 T328) AND THE BOX (477 T330): feature directory `d`'s plan.md or tasks.md rolled over into
-/// its parts (`l7r_shared`'s `archive::plan_parts`, 477 T238; `archive::tasks_parts`) where `adding` bytes would carry it past the
-/// md-size bar, its oldest open sections or tasks moved whole, said in `out`; a roll-over that fails said in `err`, the filing going
-/// on (quick then judges the file). WHY: the roll-over was `make plan-split` by hand, and 477's plan.md reached 48,580 bytes against
-/// its 25,108-byte row on 2026-12-09, every lane batch red on it (ask:lane-370-stuck-on-rows-naming-no-change); a tasks.md had none.
-fn rolled(root: &Path, d: &Path, adding: usize, roll: &Roll, out: &mut String, err: &mut String) {
+/// THE ROLL-OVER BEFORE THE SECTION (477 T328): feature directory `d`'s plan.md rolled over into its `plan/` parts
+/// (`l7r_shared`'s `archive::plan_parts`, 477 T238) where `adding` bytes would carry it past the md-size bar, its oldest open
+/// sections moved whole, said in `out`; a roll-over that fails said in `err`, the filing going on (quick then judges the plan).
+/// WHY: the roll-over was `make plan-split` by hand, and 477's plan.md reached 48,580 bytes against its 25,108-byte row on
+/// 2026-12-09, every lane batch red on it (ask:lane-370-stuck-on-rows-naming-no-change).
+fn rolled(root: &Path, d: &Path, adding: usize, out: &mut String, err: &mut String) {
     let rel = d.strip_prefix(root).unwrap_or(d).display().to_string();
-    let file = roll.series.file;
-    match roll.series.write_room(d, adding) {
+    match l7r_shared::speckit::archive::plan_parts::write_room(d, adding) {
         Ok(parts) if parts.is_empty() => {}
         Ok(parts) => {
             let parts: Vec<String> = parts.iter().map(|p| format!("{rel}/{p}")).collect();
-            let _ = writeln!(out, "task-add: {rel}/{file} would run past the {}-byte md-size bar with this filing's {}, so it rolled over first ({}): its oldest open {} moved whole into {}", l7r_shared::speckit::archive::MD_BOUND, roll.adds, roll.cite, roll.moves, parts.join(", "));
+            let _ = writeln!(out, "task-add: {rel}/plan.md would run past the {}-byte md-size bar with this filing's section, so it rolled over first (make plan-split, 477 T328): its oldest open sections moved whole into {}", l7r_shared::speckit::archive::MD_BOUND, parts.join(", "));
         }
         Err(why) => {
-            let _ = writeln!(
-                err,
-                "task-add: {rel}/{file} could not roll over before the {} went in ({}): {why}",
-                roll.adds,
-                roll.cite.trim_start_matches("make plan-split, ")
-            );
+            let _ = writeln!(err, "task-add: {rel}/plan.md could not roll over before the section went in (477 T328): {why}");
         }
     }
 }

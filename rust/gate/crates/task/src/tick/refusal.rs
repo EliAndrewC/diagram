@@ -489,8 +489,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     let tasks = dir.join("tasks.md");
     let text = match &ask.tasks_text {
         Some(text) => text.clone(),
-        // the whole open tasks, a rolled-over part's too (477 T330)
-        None if tasks.is_file() => crate::open_tasks::read(dir)?,
+        None if tasks.is_file() => read_strict(&tasks)?,
         None => String::new(),
     };
     let asked = [

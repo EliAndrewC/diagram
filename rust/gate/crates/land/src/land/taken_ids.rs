@@ -36,9 +36,7 @@ fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<String>, Strin
             let mut parts = p.splitn(3, '/');
             let (_, dir, rest) = (parts.next()?, parts.next()?, parts.next()?);
             let tasks =
-                rest == "tasks.md" || rest == "tasks-done.md" || rest.starts_with("archive/")
-                // a rolled-over tasks.md's part (477 T330)
-                || rest.starts_with("tasks/");
+                rest == "tasks.md" || rest == "tasks-done.md" || rest.starts_with("archive/");
             tasks.then(|| dir.to_owned())
         })
         .collect())

@@ -82,12 +82,6 @@ fn read_or_empty(path: &Path) -> Result<String, Fail> {
 /// The open task ids of a feature's tasks.md.
 pub fn open_ids(d: &Path) -> Result<HashSet<String>, Fail> {
     let text = read_or_empty(&d.join("tasks.md"))?;
-    // read whole, a rolled-over tasks.md's parts too (477 T330)
-    let text = if l7r_shared::speckit::archive::tasks_parts::listed(&text).is_empty() {
-        text
-    } else {
-        l7r_shared::speckit::archive::tasks_parts::full(d)
-    };
     Ok(BOX
         .captures_iter(&text)
         .map_while(Result::ok)
@@ -277,13 +271,7 @@ pub fn carry(
     if keys.is_empty() {
         return Ok("claims-carry: no carried finding is unfiled".to_owned());
     }
-    // a task's box is filed into in the file it stands in, a rolled-over part where one holds it; a new box goes into tasks.md
-    // (477 T330)
-    let tasks = if task.is_empty() {
-        d.join("tasks.md")
-    } else {
-        l7r_shared::speckit::archive::tasks_parts::holding(&d, task)
-    };
+    let tasks = d.join("tasks.md");
     let text = read_text(&tasks)?;
     let by = if ruling.is_empty() {
         "the claims gate (385 FR-013)".to_owned()
@@ -292,12 +280,7 @@ pub fn carry(
     };
     let done = l7r_shared::speckit::tasks::done_text(&d)?;
     let (text, task) = if task.is_empty() {
-        // the next id over every task, a rolled-over part's too
-        let ids = l7r_shared::speckit::tasks::joined(
-            &l7r_shared::speckit::archive::tasks_parts::full(&d),
-            &done,
-        );
-        new_box(&text, &ids, keys, ruling)
+        new_box(&text, &done, keys, ruling)
     } else if l7r_shared::speckit::tasks::archived(&done, task) {
         // a ticked task archived in tasks-done.md is ticked, not missing (feature 449 T142)
         return Err(format!(
@@ -370,10 +353,7 @@ pub fn known_drifts(
             let specs = spec_glob(root, &feat, Some("tasks.md"));
             let found = match specs.first() {
                 Some(p) => {
-                    read_text(p)?;
-                    // read whole, a rolled-over tasks.md's parts too (477 T330)
-                    let text =
-                        l7r_shared::speckit::archive::tasks_parts::full(p.parent().unwrap_or(p));
+                    let text = read_text(p)?;
                     re(&format!(r"(?m)^- \[ \] {task} .*$"))
                         .find(&text)
                         .ok()

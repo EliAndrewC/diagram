@@ -729,19 +729,20 @@ fn already_open(p: &Pool, dir: &Path, at: &str, entry: &queue::Entry) -> Option<
 /// WHY (477 T163): the clone's files alone were read, so 484 T10-T13, filed by 484 T01's hand-in and offered by `make builder-next`,
 /// could not be queued from the coordinator's tree, which syncs from main alone, until the batch reached main.
 fn boxes(p: &Pool, dir: &Path) -> (String, String) {
-    // the whole open tasks, a rolled-over part's too (477 T330), here and on `staging`
-    let mut open = l7r_shared::speckit::tasks::open_text(dir).unwrap_or_default();
+    let mut open = std::fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
     let mut done = l7r_shared::speckit::tasks::done_text(dir).unwrap_or_default();
     if l7r_shared::tiers::hand_in_base(&p.common) == Ok(builder_pool::Base::Staged) {
         let name = dir.file_name().unwrap_or_default().to_string_lossy();
         let spec = format!("specs/{name}");
-        let show = |rel: &str| {
-            let at = format!("{}:{spec}/{rel}", crate::builder_brief::STAGING);
-            let shown = crate::git_out(&p.clone, &["show", &at]).ok()?;
-            Some(String::from_utf8_lossy(&shown.stdout).into_owned())
-        };
-        let staged = l7r_shared::speckit::archive::tasks_parts::full_with(&show);
-        open = l7r_shared::speckit::tasks::joined(&open, &staged);
+        let shown = crate::git_out(
+            &p.clone,
+            &[
+                "show",
+                &format!("{}:{spec}/tasks.md", crate::builder_brief::STAGING),
+            ],
+        );
+        let staged = shown.map(|o| o.stdout).unwrap_or_default();
+        open = l7r_shared::speckit::tasks::joined(&open, &String::from_utf8_lossy(&staged));
         done = l7r_shared::speckit::tasks::joined(
             &done,
             &l7r_shared::speckit::tasks::done_text_at(

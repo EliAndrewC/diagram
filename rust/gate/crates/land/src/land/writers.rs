@@ -72,12 +72,7 @@ impl Land {
         let open: Vec<String> = self
             .each_spec("tasks.md")
             .iter()
-            // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
-            .filter_map(|rel| {
-                Some(l7r_shared::speckit::archive::tasks_parts::full(
-                    self.root.join(rel).parent()?,
-                ))
-            })
+            .filter_map(|rel| std::fs::read_to_string(self.root.join(rel)).ok())
             .flat_map(|text| open_tasks(&text))
             .collect();
         let mut found: Vec<PathBuf> = std::fs::read_dir(&dir)

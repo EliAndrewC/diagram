@@ -469,8 +469,7 @@ fn lint_held(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     let mut bad = check_withdrawn(spec_dir, tree_root);
     if tasks.is_file() {
         // the archived tasks are the feature's tasks as they were in tasks.md (feature 449 T142)
-        // a rolled-over tasks.md's parts, each a file of its open tasks (477 T330)
-        let mut files = l7r_shared::speckit::archive::tasks_parts::files(spec_dir);
+        let mut files = vec![tasks];
         let done = spec_dir.join("tasks-done.md");
         if done.is_file() {
             files.push(done);

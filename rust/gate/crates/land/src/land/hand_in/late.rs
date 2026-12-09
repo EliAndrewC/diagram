@@ -9,34 +9,22 @@
 //! base whose late notes the builder never saw.
 
 use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use l7r_gate_plan::plan::folded;
-use l7r_shared::speckit::archive::tasks_parts;
 
 use super::{io, must, Hand};
 
 /// The marks cut, as the module's doc says, from the tasks.md of `hand`'s feature in its tree; what the hand-in says of it, one line a
 /// task whose notes lost their mark, "" where none did (no spec directory, no tasks.md, or none the first scratch commit holds).
 pub(super) fn seen(hand: &Hand) -> Result<String, String> {
-    let Some((paths, held)) = read(hand) else {
+    let Some((path, now, held)) = read(hand) else {
         return Ok(String::new());
     };
-    let mut said = String::new();
-    // tasks.md and each rolled-over part it lists (477 T330): a task's notes are unmarked in the file holding its block
-    for path in paths {
-        let now = std::fs::read_to_string(&path).unwrap_or_default();
-        said += &unmarked(hand, &path, &now, &held)?;
-    }
-    Ok(said)
-}
-
-/// [`seen`] over one file of the open tasks, `path` holding `now`, the first scratch commit's tasks `held`.
-fn unmarked(hand: &Hand, path: &Path, now: &str, held: &str) -> Result<String, String> {
-    let mut text = now.to_owned();
+    let mut text = now.clone();
     let mut said = String::new();
     for task in hand.f.tasks() {
-        let findings = folded::findings(held, task);
+        let findings = folded::findings(&held, task);
         let cut: Vec<&str> = folded::late(&text, task)
             .into_iter()
             .map(|l| l.finding)
@@ -52,25 +40,22 @@ fn unmarked(hand: &Hand, path: &Path, now: &str, held: &str) -> Result<String, S
         text = folded::unmarked(&text, task, &findings);
     }
     if text != now {
-        io(std::fs::write(path, text))?;
+        io(std::fs::write(&path, text))?;
     }
     Ok(said)
 }
 
-/// The open tasks' files of `hand`'s feature in its tree (tasks.md and its rolled-over parts, 477 T330) and its whole open tasks in
-/// the first scratch commit; none where the tree holds no spec directory of the feature, or either cannot be read.
-fn read(hand: &Hand) -> Option<(Vec<PathBuf>, String)> {
+/// The tasks.md of `hand`'s feature in its tree: its path, its text now and its text in the first scratch commit; none where the tree
+/// holds no spec directory of the feature, or either text cannot be read.
+fn read(hand: &Hand) -> Option<(PathBuf, String, String)> {
     let dir = l7r_gate_task::tick::spec_dir(&hand.tree, hand.f.feature())?;
-    std::fs::read_to_string(dir.join("tasks.md")).ok()?;
+    let path = dir.join("tasks.md");
     let name = super::super::name_of(&dir);
-    let shown = |rel: &str| {
-        must(
-            &hand.tree,
-            &["show", &format!("{}:specs/{name}/{rel}", hand.held)],
-        )
-        .ok()
-    };
-    shown("tasks.md")?;
-    let held = tasks_parts::full_with(&shown);
-    Some((tasks_parts::files(&dir), held))
+    let now = std::fs::read_to_string(&path).ok()?;
+    let held = must(
+        &hand.tree,
+        &["show", &format!("{}:specs/{name}/tasks.md", hand.held)],
+    )
+    .ok()?;
+    Some((path, now, held))
 }

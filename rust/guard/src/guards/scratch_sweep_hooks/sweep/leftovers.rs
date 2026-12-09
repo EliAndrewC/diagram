@@ -350,11 +350,8 @@ pub(super) fn open_elsewhere(starts: &Path, feature: &str, numbers: &[u64]) -> V
         .iter()
         .filter(|(_, name, _)| !ours(name))
         .flat_map(|(d, _, _)| {
-            // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
-            [
-                crate::shared::speckit::tasks::open_text(d).unwrap_or_default(),
-                std::fs::read_to_string(d.join("tasks-done.md")).unwrap_or_default(),
-            ]
+            ["tasks.md", "tasks-done.md"]
+                .map(|f| std::fs::read_to_string(d.join(f)).unwrap_or_default())
         })
         .flat_map(|t| t.lines().filter_map(open_box).collect::<Vec<u64>>())
         .collect();

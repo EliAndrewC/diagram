@@ -141,8 +141,12 @@ fn holder(d: &Path) -> Raise<Option<PathBuf>> {
 
 /// The task's line in `tasks.md` and the indented lines under it ('' when the task is not there).
 fn task_lines(d: &Path, task: &str) -> Raise<String> {
-    // the whole open tasks, a rolled-over part's too (477 T330)
-    let text = l7r_shared::speckit::tasks::open_text(d)?;
+    let tasks = d.join("tasks.md");
+    let text = if tasks.is_file() {
+        read_text(&tasks)?
+    } else {
+        String::new()
+    };
     let head = re(&format!(
         r"^[{SPACE_CLASS}]*- \[[ xX]\] {}\b",
         fancy_regex::escape(task)

@@ -127,13 +127,6 @@ fn base(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
-/// Whether `file` holds a feature's open boxes: its `specs/<feature>/tasks.md`, or a part it rolled over into (477 T330).
-fn open_tasks_file(file: &str) -> bool {
-    (file.split('/').count() == 3 && glob("specs/*/tasks.md", file))
-        || (file.split('/').count() == 4
-            && l7r_shared::speckit::archive::tasks_parts::is_part(file))
-}
-
 /// A pathspec `:!<exclude>`'s reach: the path itself or anything under it.
 fn excluded(file: &str, exclude: &str) -> bool {
     file == exclude
@@ -172,7 +165,7 @@ impl Citations {
                     .or_default()
                     .insert((file.clone(), line));
             }
-            if open_tasks_file(file) {
+            if file.split('/').count() == 3 && glob("specs/*/tasks.md", file) {
                 open.extend(
                     open_lines(&String::from_utf8_lossy(&bytes))
                         .into_iter()
@@ -192,7 +185,7 @@ impl Citations {
             .flatten()
             .filter(|(f, _)| !excluded(f, exclude) && !HISTORY.iter().any(|p| glob(p, f)))
             .filter_map(|(f, n)| {
-                if open_tasks_file(f) {
+                if glob("specs/*/tasks.md", f) {
                     self.open
                         .contains(&(f.clone(), *n))
                         .then(|| format!("{f}(open)"))

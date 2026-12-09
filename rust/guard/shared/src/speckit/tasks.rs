@@ -126,26 +126,12 @@ pub fn joined(open: &str, done: &str) -> String {
     format!("{open}{gap}{done}")
 }
 
-// GUARD_EDIT_OK: 477 T330 the open tasks read with their rolled-over parts, adding no refusal
-/// The open tasks of feature directory `d` ("" where tasks.md is not a file): tasks.md as it stood unsplit, its rolled-over parts
-/// read in their place (477 T330, `archive::tasks_parts`).
-///
-/// # Errors
-/// A tasks.md that cannot be read.
-pub fn open_text(d: &Path) -> Result<String, String> {
-    let text = text_if_file(&d.join(OPEN))?;
-    if super::archive::tasks_parts::listed(&text).is_empty() {
-        return Ok(text);
-    }
-    Ok(super::archive::tasks_parts::full(d))
-}
-
 /// Every task of `d`, open and archived ([`joined`]).
 ///
 /// # Errors
 /// A tasks.md or tasks-done.md that cannot be read.
 pub fn all_text(d: &Path) -> Result<String, String> {
-    Ok(joined(&open_text(d)?, &done_text(d)?))
+    Ok(joined(&text_if_file(&d.join(OPEN))?, &done_text(d)?))
 }
 
 /// Every task of feature `key`'s spec directory (`specs/<key>` or the one `specs/<key>-*`) as `rev` holds it, read from git under
@@ -245,14 +231,12 @@ impl TextsAt {
         let parts: Vec<String> = specs
             .iter()
             .flat_map(|(_, s)| {
-                let read = |rel: &str| first.get(&format!("{s}/{rel}")).cloned().flatten();
-                // the open tasks' rolled-over parts (477 T330) read in the same second call
-                let open = super::archive::tasks_parts::listed(&read(OPEN).unwrap_or_default());
-                super::archive::part_paths(&read, DONE)
-                    .into_iter()
-                    .chain(open)
-                    .map(move |p| format!("{s}/{p}"))
-                    .collect::<Vec<_>>()
+                super::archive::part_paths(
+                    &|rel| first.get(&format!("{s}/{rel}")).cloned().flatten(),
+                    DONE,
+                )
+                .into_iter()
+                .map(move |p| format!("{s}/{p}"))
             })
             .collect();
         let more = blobs(&self.dir, &self.rev, "specs", &parts);
@@ -262,8 +246,8 @@ impl TextsAt {
                 first.get(&at).or_else(|| more.get(&at)).cloned().flatten()
             };
             let done = super::archive::text(&read, DONE);
-            let open = super::archive::tasks_parts::full_with(&read);
-            self.texts.insert(key, joined(&open, &done));
+            self.texts
+                .insert(key, joined(&read(OPEN).unwrap_or_default(), &done));
         }
     }
 }
@@ -529,34 +513,15 @@ pub fn archive(d: &Path) -> Result<Vec<String>, String> {
     }
     let name = super::py_name(d);
     // the flat tail alone: a split feature's parts are folded, never rewritten (451 T537)
-    let mut done = text_if_file(&d.join(DONE))?;
-    // GUARD_EDIT_OK: 477 T330 the ticked tasks archived from each file the open tasks stand in, tasks.md and its rolled-over parts
-    let (mut opens, mut ids) = (Vec::new(), Vec::new());
-    // the parts first, the oldest tasks, then tasks.md: the ids in the order the whole open text holds them
-    let mut files = super::archive::tasks_parts::files(d);
-    files.rotate_left(1);
-    for file in files {
-        if let Some((open, now, moved)) = archive_text(&read_text(&file)?, &done, &name) {
-            done = now;
-            ids.extend(moved);
-            // the pointer line is tasks.md's alone: a part keeps its opening line first
-            let open = match open.strip_prefix(&format!("{POINTER}\n\n")) {
-                Some(rest) if file != d.join(OPEN) => rest.to_owned(),
-                _ => open,
-            };
-            opens.push((file, open));
-        }
-    }
-    if opens.is_empty() {
+    let Some((open, done, ids)) =
+        archive_text(&read_text(&path)?, &text_if_file(&d.join(DONE))?, &name)
+    else {
         return Ok(Vec::new());
-    }
+    };
     let write =
         |p: &Path, t: &str| std::fs::write(p, t).map_err(|e| format!("{}: {e}", p.display()));
     write(&d.join(DONE), &done)?;
-    for (file, open) in &opens {
-        write(file, open)?;
-    }
-    super::archive::tasks_parts::tidy(d)?;
+    write(&path, &open)?;
     Ok(ids)
 }
 

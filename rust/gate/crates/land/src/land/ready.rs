@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use l7r_shared::py_text::strip;
 use serde_json::Value;
 
-use super::{head, name_of, rel_of, Group, Land};
+use super::{head, name_of, py_read, rel_of, Group, Land};
 
 use l7r_shared::speckit::touch::{self, last_changes, LANDED_SINCE};
 
@@ -147,7 +147,7 @@ impl Land {
         if judged.is_empty() {
             return Ok(BTreeMap::new());
         }
-        let open = open_tasks(&super::tasks_read(d)?);
+        let open = open_tasks(&py_read(&d.join("tasks.md"))?);
         let base = strip(
             &self
                 .run(&["git", "merge-base", "origin/main", "HEAD"], &[])?

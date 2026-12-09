@@ -1,4 +1,4 @@
-//! The ranking's spec reads (472 T13). `GUARD_EDIT_OK`: 477 T329 the plan read whole, its rolled-over parts too; 477 T330 the tasks likewise.
+//! The ranking's spec reads (472 T13). `GUARD_EDIT_OK`: 477 T329 the plan read whole, its rolled-over parts too.
 
 use crate::speckit::archive::plan_parts::{END, MARK};
 
@@ -17,29 +17,5 @@ fn a_rolled_over_plan_is_read_with_its_parts() {
     assert_eq!(
         text,
         "# plan\n\n### T5 Performance checklist\n### T9 (why)\n"
-    );
-}
-
-/// 477 T330: a tasks.md rolled over into `tasks/` parts is read whole, so an open box in a part is ranked.
-#[test]
-fn a_rolled_over_tasks_md_is_read_with_its_parts() {
-    use crate::speckit::archive::tasks_parts;
-    let tasks = format!(
-        "# tasks\n\n{}\n- `tasks/01-t5.md`\n{}\n\n- [ ] T9 nine\n",
-        tasks_parts::MARK,
-        tasks_parts::END
-    );
-    let read = |n: &str| match n {
-        "tasks.md" => tasks.clone(),
-        "tasks/01-t5.md" => "<!-- Part 1 -->\n\n- [ ] T5 five\n".to_owned(),
-        _ => String::new(),
-    };
-    let (open, _) = super::boxes_by(&read);
-    assert_eq!(
-        open,
-        [
-            ("T5".to_owned(), "five".to_owned()),
-            ("T9".to_owned(), "nine".to_owned())
-        ]
     );
 }

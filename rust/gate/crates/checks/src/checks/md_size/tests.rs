@@ -465,7 +465,7 @@ fn a_baseline_row_holds_a_rolling_file_over_the_bar_to_its_row() {
 }
 
 /// lane-345 f416: the tree's own rows declare a feature's tasks.md and plan.md, which `make task-add` appends to - a baselined one
-/// past its row is refused as a rolling series' file whose tool rolls over (477 T328, T330), not told to split (US4 scenario 3).
+/// with no finished text left to archive is refused past its row naming its roll-over task, not told to split (US4 scenario 3).
 #[test]
 fn the_trees_rows_declare_a_features_tasks_and_plan_naming_their_roll_over() {
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -488,8 +488,7 @@ fn the_trees_rows_declare_a_features_tasks_and_plan_naming_their_roll_over() {
     put(&dir, "specs/1/plan.md", &bytes(CAP + 6));
     let refused = run(&dir);
     assert_eq!(refused.code, 1, "{}", refused.stderr);
-    // 477 T330: the open tasks' writers roll them over too, so tasks.md is a rolling series' file, held to the bar past its row
-    let said = "md-size: specs/1/tasks.md is 20,006 bytes, over the 20,000-byte bar, a file of the rolling series specs/*/tasks.md whose tool rolls over";
+    let said = "md-size: specs/1/tasks.md is 20,006 bytes, past its recorded 20,005: its tool does not roll over yet";
     assert!(refused.stderr.contains(said), "{}", refused.stderr);
     // 477 T328: the plan's writers roll it over, so the plan is a rolling series' file, held to the bar past its row
     let said = "md-size: specs/1/plan.md is 20,006 bytes, over the 20,000-byte bar, a file of the rolling series specs/*/plan.md whose tool rolls over";

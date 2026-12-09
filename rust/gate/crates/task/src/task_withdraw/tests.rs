@@ -391,26 +391,3 @@ fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there
         plan
     );
 }
-
-/// RED FIRST (477 T330): a task whose box a roll-over moved into a `tasks/` part is withdrawn there, tasks.md left as it stood. Old
-/// code: refused, "T03 is no open task of 9001-x/tasks.md".
-#[test]
-fn a_task_in_a_rolled_over_tasks_part_is_withdrawn_there() {
-    let dir = repo("withdraw-tasks-parts");
-    let root = root_of(&dir);
-    let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
-    let d = root.join("specs/9001-x");
-    crate::open_tasks::tests::rolled(&d);
-    // T03's plan section a stub, removed with its box
-    put(
-        &root,
-        "specs/9001-x/plan.md",
-        &format!("# plan\n\n{}", stub("T03", false)),
-    );
-    let open = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    let said = cli_with(&words(&["9001", "T03"]), &root, WHY, &env);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    let part = std::fs::read_to_string(d.join("tasks/02-t03.md")).unwrap();
-    assert!(part.contains("- [x] T03 three Withdrawn "), "{part}");
-    assert_eq!(std::fs::read_to_string(d.join("tasks.md")).unwrap(), open);
-}

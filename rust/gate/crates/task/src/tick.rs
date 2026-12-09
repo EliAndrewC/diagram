@@ -136,8 +136,7 @@ pub fn checks_of(
     env: Env,
     section: Section,
 ) -> Raise<Vec<Checked>> {
-    // the whole open tasks, a rolled-over part's too (477 T330)
-    let text = crate::open_tasks::read(dir)?;
+    let text = read_strict(&dir.join("tasks.md"))?;
     let deferred = l7r_shared::switches::research(root).deferred();
     // the plan judged once for the pass, on its first task to reach the gate (451 T464): nothing below writes what it reads
     let shared = l7r_gate_plan::plan::Shared::default();
@@ -355,8 +354,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     if !why.is_empty() {
         return reply(out, format!("{why}\n"), 2);
     }
-    // the whole open tasks, a rolled-over part's too (477 T330): the box, a late note and the GM's box may stand in different files
-    let text = match crate::open_tasks::read(dir) {
+    let text = match read_strict(&path) {
         Ok(t) => t,
         Err(why) => return raised("tick", out, &err, &why),
     };
@@ -394,7 +392,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
             Err(why) => return raised("tick", out, &err, &why),
         }
     }
-    if let Err(why) = crate::open_tasks::write(dir, &new) {
+    if let Err(why) = crate::write_file(&path, new.as_bytes()) {
         return raised("tick", out, &err, &why);
     }
     let Ok(rel) = path.strip_prefix(root) else {
@@ -477,20 +475,6 @@ pub(crate) fn archived(
             "{tool}: archived the ticked task(s) {} to tasks-done.md",
             archived.join(", ")
         );
-    }
-    // ...AND THE OPEN TASKS ROLLED OVER AT THE BAR (477 T330): a late note kept open as a box of its own grows tasks.md, so what is
-    // left past the md-size bar after the archive moves its oldest tasks into `tasks/` parts, as task-add's filing does
-    match l7r_shared::speckit::archive::tasks_parts::write(dir) {
-        Ok(parts) if !parts.is_empty() => {
-            let _ = writeln!(out, "{tool}: tasks.md ran past the md-size bar, so its oldest open tasks moved whole into {}", parts.join(", "));
-        }
-        Ok(_) => {}
-        Err(why) => {
-            let _ = writeln!(
-                err,
-                "{tool}: tasks.md could not roll over (477 T330): {why}"
-            );
-        }
     }
     // ...AND FOLDED INTO PARTS (451 T537, the GM 2026-11-27 on sessions "blowing through their own context windows"): where the
     // feature's records are split (`make archive-split`), what this tick archived joins the parts; a flat record past

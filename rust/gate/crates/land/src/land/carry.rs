@@ -83,9 +83,6 @@ mod crossed;
 pub(super) mod ledger;
 pub(in crate::land) mod once;
 pub(super) mod overlap;
-mod paths;
-pub use paths::tasks_md;
-pub(super) use paths::{feature_dir, plan_file, spec_file};
 pub(super) mod pull_stubs;
 pub(super) mod pull_tasks;
 mod records;
@@ -151,6 +148,25 @@ impl Said {
             code,
         }
     }
+}
+
+/// Is `path` `specs/<feature>/<name>`?
+pub(super) fn spec_file(path: &str, name: &str) -> bool {
+    let parts: Vec<&str> = path.split('/').collect();
+    parts.len() == 3 && parts[0] == "specs" && parts[2] == name
+}
+
+/// Is `path` a feature's plan: `specs/<feature>/plan.md`, or a rolled-over part of it, `specs/<feature>/plan/<name>.md`, whose
+/// whole task sections merge by section as plan.md's do (477 T238, T329)?
+pub(super) fn plan_file(path: &str) -> bool {
+    let part = path.split('/').count() == 4 && plan_parts::is_part(path);
+    spec_file(path, "plan.md") || part
+}
+
+/// Is `path` a feature's `specs/<feature>/tasks.md`?
+#[must_use]
+pub fn tasks_md(path: &str) -> bool {
+    spec_file(path, "tasks.md")
 }
 
 /// A feature's tasks.md whose `base`, `ours` and `theirs` conflict, merged by the carry's own rules - their UNION (468 T174): every
@@ -415,10 +431,9 @@ fn resolved(
     sha: &str,
 ) -> Result<(String, &'static str), String> {
     let spec = |name: &str| spec_file(path, name);
-    let named = ["request.md", "plan-review.json"]
+    let named = ["tasks.md", "request.md", "plan-review.json"]
         .iter()
         .any(|name| spec(name))
-        || tasks_md(path)
         || plan_file(path);
     let prose = words::kind(path);
     let records = Path::new(path)
@@ -495,7 +510,7 @@ fn ruled(
             "both sides' dated sections",
         ));
     }
-    if tasks_md(path) {
+    if spec("tasks.md") {
         let kept = keep_both(&merge_file(root, &files)?, Kind::Tasks)?;
         return Ok((
             boxes::restored(&kept, [&sides[1], &sides[2]]),

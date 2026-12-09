@@ -105,8 +105,7 @@ fn tag(
         Ok(held) => held,
         Err(refused) => return Ok(Err(refused)),
     };
-    // the file holding the task's box: tasks.md or a rolled-over part (477 T330)
-    let path = l7r_shared::speckit::archive::tasks_parts::holding(&d, task);
+    let path = d.join("tasks.md");
     let shown = path
         .strip_prefix(&root)
         .unwrap_or(&path)

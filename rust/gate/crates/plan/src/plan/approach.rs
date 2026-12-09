@@ -377,9 +377,6 @@ fn last_tick(root: &Path, dir: &Path) -> i64 {
             "--grep=ticked",
             "--",
             &dir.join("tasks.md").to_string_lossy(),
-            // a tick of a task in a rolled-over part writes the part (477 T330)
-            &dir.join(l7r_shared::speckit::archive::tasks_parts::DIR)
-                .to_string_lossy(),
         ],
     )
     .parse()
@@ -389,8 +386,7 @@ fn last_tick(root: &Path, dir: &Path) -> i64 {
 /// Every task a trigger charges: the active task, and each open task of the feature started since its last tick (405, the GM
 /// 2026-10-21: the work that resisted may be any of them).
 fn in_flight(root: &Path, dir: &Path, active: &str) -> Vec<String> {
-    // read whole, a rolled-over tasks.md's parts too (477 T330)
-    let tasks = super::once::tasks(dir);
+    let tasks = std::fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
     let since = last_tick(root, dir);
     let path = git_dir(root).join("task-starts.jsonl");
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
@@ -479,7 +475,7 @@ pub(super) fn ruled_for(
         return ruled(root, trigger, now);
     }
     checklist(root)?;
-    let listed = super::once::tasks(home);
+    let listed = std::fs::read_to_string(home.join("tasks.md")).unwrap_or_default();
     let own: Vec<String> = tasks
         .iter()
         .filter(|t| {

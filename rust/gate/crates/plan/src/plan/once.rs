@@ -46,33 +46,25 @@ pub(super) fn held<T>(f: impl FnOnce() -> T) -> T {
 /// The text of `path`, or None where it cannot be read as text. A feature's `plan.md` is read WHOLE (477 T238): where it is rolled
 /// over into `plan/` parts, its head, every part's sections and its tail, as it stood unsplit (`archive::plan_parts::full_with`),
 /// each file read through the hold - so every reader of the plan here reads a section wherever it stands. A writer of plan.md never
-/// writes back what it read here: it edits the file holding a section (`plan_parts::files`), as the archive does. A feature's
-/// `tasks.md` is read whole likewise (477 T330): where it is rolled over into `tasks/` parts, its open tasks as they stood unsplit.
+/// writes back what it read here: it edits the file holding a section (`plan_parts::files`), as the archive does.
 pub(super) fn read(path: &Path) -> Option<String> {
-    use l7r_shared::speckit::archive::{plan_parts, series::Series, tasks_parts};
-    let series: Option<&Series> = match path.file_name().and_then(|n| n.to_str()) {
-        Some(plan_parts::PLAN) => Some(&plan_parts::SERIES),
-        Some(n) if n == tasks_parts::SERIES.file => Some(&tasks_parts::SERIES),
-        _ => None,
-    };
-    match (series, path.parent()) {
-        (Some(series), Some(dir)) => {
+    use l7r_shared::speckit::archive::plan_parts;
+    let dir = path
+        .parent()
+        .filter(|_| path.file_name().is_some_and(|n| n == plan_parts::PLAN));
+    match dir {
+        Some(dir) => {
             let head = l7r_shared::held::read(path)?;
-            Some(series.full_with(&|rel| {
-                if rel == series.file {
+            Some(plan_parts::full_with(&|rel| {
+                if rel == plan_parts::PLAN {
                     Some(head.clone())
                 } else {
                     l7r_shared::held::read(&dir.join(rel))
                 }
             }))
         }
-        _ => l7r_shared::held::read(path),
+        None => l7r_shared::held::read(path),
     }
-}
-
-/// [`text`] of feature directory `dir`'s open tasks, read whole ([`read`]).
-pub(super) fn tasks(dir: &Path) -> String {
-    text(&dir.join(l7r_shared::speckit::tasks::OPEN))
 }
 
 /// [`read`]'s bytes of a feature directory's whole plan, or None where it has no plan.md.

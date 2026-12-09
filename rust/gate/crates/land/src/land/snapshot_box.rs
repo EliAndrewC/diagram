@@ -12,8 +12,6 @@
 
 use std::path::Path;
 
-use l7r_shared::speckit::archive::tasks_parts;
-
 use super::carry_done::batch_line;
 use super::unfinished::git;
 
@@ -23,20 +21,13 @@ use super::unfinished::git;
 pub(super) fn open_in(root: &Path, batch: &str, rel: &str, task: &str) -> Option<(String, String)> {
     let line = batch_line(root, batch)?;
     let snap = line["snapshot"].as_str().filter(|s| !s.is_empty())?;
-    // the tasks read whole, a rolled-over tasks.md's parts too (477 T330)
-    let dir = rel.strip_suffix(tasks_parts::SERIES.file)?;
-    let shown = |r: &str| {
-        let (rc, text) = git(root, &["show", &format!("{snap}:{dir}{r}")]).ok()?;
-        (rc == 0).then_some(text)
-    };
-    shown(tasks_parts::SERIES.file)?;
-    let text = tasks_parts::full_with(&shown);
+    let (rc, text) = git(root, &["show", &format!("{snap}:{rel}")]).ok()?;
     let open = format!("- [ ] {task}");
     let boxed = text.lines().any(|l| {
         l.strip_prefix(&open)
             .is_some_and(|rest| !rest.starts_with(|c: char| c.is_alphanumeric() || c == '_'))
     });
-    boxed.then(|| (snap.to_owned(), text))
+    (rc == 0 && boxed).then(|| (snap.to_owned(), text))
 }
 
 impl super::Land {

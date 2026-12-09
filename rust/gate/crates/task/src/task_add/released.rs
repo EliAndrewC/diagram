@@ -68,9 +68,6 @@ pub(super) fn file(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) 
         "tasks-done.md",
         "plan-done.md",
         "archive",
-        // the open plan's and tasks' rolled-over parts a filing's roll-over wrote (477 T328, T330)
-        l7r_shared::speckit::archive::plan_parts::DIR,
-        l7r_shared::speckit::archive::tasks_parts::DIR,
     ]
     .iter()
     .map(|f| d.join(f).to_string_lossy().into_owned())

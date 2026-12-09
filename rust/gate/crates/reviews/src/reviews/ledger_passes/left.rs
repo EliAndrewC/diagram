@@ -78,8 +78,8 @@ pub struct Landing<'a> {
 /// only while it has one: read as "ticked in neither file", a withdrawn or renumbered task was open for ever, and once the push's write
 /// left it too (451 T231) its row would never be written.
 fn open(repo: &Path, feature: &str, task: &str) -> bool {
-    // read whole, a rolled-over tasks.md's parts too (477 T330)
-    let text = l7r_shared::speckit::archive::tasks_parts::full(&repo.join("specs").join(feature));
+    let text = std::fs::read_to_string(repo.join("specs").join(feature).join("tasks.md"))
+        .unwrap_or_default();
     text.lines().any(|line| {
         line.strip_prefix("- [ ] ")
             .is_some_and(|rest| rest.split_whitespace().next() == Some(task))

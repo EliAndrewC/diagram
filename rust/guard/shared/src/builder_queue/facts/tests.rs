@@ -198,39 +198,3 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     // Reads::done started no git after the preload
     assert_eq!(spawned(), preloaded);
 }
-
-/// 477 T330: `spec_texts` reads a rolled-over tasks.md whole - the clone's parts, and at `staged` staging's, read in one more call -
-/// and any other file as it stands.
-#[test]
-fn spec_texts_reads_a_rolled_over_tasks_md_whole() {
-    use crate::speckit::archive::tasks_parts::{END, MARK};
-    let tmp = TempDir::new("queue-tasks-parts");
-    let clone = tmp.join("clone");
-    std::fs::create_dir_all(&clone).unwrap();
-    git(&clone, &["init", "-q"]);
-    let d = clone.join("specs/1-a");
-    put(
-        &d.join("tasks.md"),
-        &format!("# t\n\n{MARK}\n- `tasks/01-t1.md`\n{END}\n\n- [ ] T2 two\n"),
-    );
-    put(
-        &d.join("tasks/01-t1.md"),
-        "<!-- Part 1 -->\n\n- [ ] T1 one\n",
-    );
-    put(&clone.join("specs/2-b/tasks.md"), "- [ ] T1 plain\n");
-    git(&clone, &["add", "-A"]);
-    git(&clone, &["commit", "-q", "-m", "one"]);
-    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
-    let dirs = vec![d.clone(), clone.join("specs/2-b")];
-    let whole = vec![
-        "# t\n\n- [ ] T1 one\n- [ ] T2 two\n".to_owned(),
-        "- [ ] T1 plain\n".to_owned(),
-    ];
-    assert_eq!(spec_texts(&dirs, "tasks.md"), whole);
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-    );
-    assert_eq!(spec_texts(&dirs, "tasks.md"), whole);
-    assert_eq!(spec_texts(&dirs[..1], "spec.md"), vec![String::new()]);
-}

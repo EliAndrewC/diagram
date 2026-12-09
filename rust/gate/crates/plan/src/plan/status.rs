@@ -527,8 +527,7 @@ pub(super) fn tick_held(
         &owned
     };
     let tasks = l7r_shared::speckit::tasks::joined(
-        // read whole, a rolled-over tasks.md's parts too (477 T330)
-        &super::once::tasks(spec_dir),
+        &std::fs::read_to_string(spec_dir.join("tasks.md")).unwrap_or_default(),
         &l7r_shared::speckit::tasks::done_text(spec_dir).unwrap_or_default(),
     );
     // a plan or record missing is held whatever the scope ([`finish`])

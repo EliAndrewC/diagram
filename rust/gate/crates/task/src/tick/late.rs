@@ -62,17 +62,11 @@ fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
                 .then(|| l["commit"].as_str().map(str::to_owned))
                 .flatten()
         })?;
-    // the commit's whole open tasks, its rolled-over parts read in their place (477 T330)
-    let show = |rel: &str| {
-        let shown = crate::git_out(root, &["show", &format!("{sha}:specs/{name}/{rel}")]).ok()?;
-        shown
-            .status
-            .success()
-            .then(|| String::from_utf8_lossy(&shown.stdout).into_owned())
-    };
-    show("tasks.md")?;
-    let text = l7r_shared::speckit::archive::tasks_parts::full_with(&show);
-    Some((sha, text))
+    let shown = crate::git_out(root, &["show", &format!("{sha}:specs/{name}/tasks.md")]).ok()?;
+    shown
+        .status
+        .success()
+        .then(|| (sha, String::from_utf8_lossy(&shown.stdout).into_owned()))
 }
 
 /// `text` with each plain note under open `task`'s box that its last hand-in's commit ([`handed`]) did not hold marked late (477

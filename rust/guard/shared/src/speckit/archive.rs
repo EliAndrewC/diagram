@@ -532,8 +532,6 @@ pub mod merge;
 pub mod plan_parts;
 pub mod report;
 pub mod request;
-pub mod series;
-pub mod tasks_parts;
 
 #[cfg(test)]
 mod tests;

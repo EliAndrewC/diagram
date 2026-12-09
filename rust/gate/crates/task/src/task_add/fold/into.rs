@@ -73,8 +73,7 @@ impl Note<'_> {
     /// The note put under the box in the file as it is now, the tree's lock held and the in-flight mark written first.
     fn put_in(&self) -> Result<Option<Insert>, String> {
         let _tree = in_flight::hold(self.root)?;
-        // the file holding the box: tasks.md or a rolled-over part (477 T330)
-        let path = l7r_shared::speckit::archive::tasks_parts::holding(self.d, self.into);
+        let path = self.d.join("tasks.md");
         let tasks = read_strict(&path)?;
         let Some(at) = at(&tasks, self.into) else {
             return Ok(None);
@@ -90,7 +89,7 @@ impl Note<'_> {
     /// The note taken out of the file as it is now, whatever else was written meanwhile.
     fn take_out(&self, put: &Insert) -> Result<(), String> {
         let _tree = in_flight::hold(self.root)?;
-        let path = l7r_shared::speckit::archive::tasks_parts::holding(self.d, self.into);
+        let path = self.d.join("tasks.md");
         let gone = format!("task-add: the note under {} is no longer in {} as it was written, so it cannot be taken out: something else edited it while make quick's checks ran; take it out by hand", self.into, path.display());
         let left = put.withdrawn(&read_strict(&path)?).ok_or(gone)?;
         write_file(&path, left.as_bytes())
@@ -200,8 +199,7 @@ pub(in crate::task_add) fn file(
         Ok(None) => return refused(&format!("FOLD_INTO={into} is no open box of {name}'s tasks.md (ticked, withdrawn or never filed): fold it into an open task, or file it as its own without FOLD_INTO=")),
         Err(why) => return raised("task-add", String::new(), "", &why),
     };
-    let held = l7r_shared::speckit::archive::tasks_parts::holding(d, into);
-    let rel = held.strip_prefix(root).unwrap_or(&held);
+    let rel = d.strip_prefix(root).unwrap_or(d).join("tasks.md");
     let mut out = format!(
         "task-add: folded into {into} - a note under its box in {}, no box of its own (477 T26)\n",
         rel.display()

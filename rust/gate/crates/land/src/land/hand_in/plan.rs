@@ -7,38 +7,13 @@
 
 use std::fmt::Write as _;
 
-use l7r_shared::speckit::archive::{plan_parts, tasks_parts, MD_BOUND};
+use l7r_shared::speckit::archive::{plan_parts, MD_BOUND};
 
 use super::Hand;
 
 /// The roll-over of `hand`'s feature's plan in its tree; what the hand-in says of it, "" where it stood within the bar (or the tree
 /// holds no spec directory of the feature).
 pub(super) fn rolled(hand: &Hand) -> Result<String, String> {
-    Ok(plan_rolled(hand)? + &tasks_rolled(hand)?)
-}
-
-/// THE OPEN TASKS ROLLED OVER AT THE HAND-IN (477 T330), as the plan is: the hand-in's feature's tasks.md past the md-size bar - the
-/// boxes the builder filed, or those landed on the base since - rolls over into its `tasks/` parts (`l7r_shared`'s
-/// `archive::tasks_parts`, which stages them); what the hand-in says of it, "" where it stood within the bar.
-fn tasks_rolled(hand: &Hand) -> Result<String, String> {
-    let Some(dir) = l7r_gate_task::tick::spec_dir(&hand.tree, hand.f.feature())
-        .filter(|d| d.join(tasks_parts::SERIES.file).is_file())
-    else {
-        return Ok(String::new());
-    };
-    let parts = tasks_parts::write(&dir)?;
-    if parts.is_empty() {
-        return Ok(String::new());
-    }
-    let rel = format!("specs/{}", super::super::name_of(&dir));
-    Ok(format!(
-        "hand-in: {rel}/tasks.md was past the {MD_BOUND}-byte md-size bar, so it rolled over (477 T330): its oldest open tasks moved whole into {}\n",
-        parts.iter().map(|p| format!("{rel}/{p}")).collect::<Vec<_>>().join(", ")
-    ))
-}
-
-/// The plan's roll-over (477 T328), [`rolled`]'s first half.
-fn plan_rolled(hand: &Hand) -> Result<String, String> {
     let Some(dir) = l7r_gate_task::tick::spec_dir(&hand.tree, hand.f.feature())
         .filter(|d| d.join(plan_parts::PLAN).is_file())
     else {
