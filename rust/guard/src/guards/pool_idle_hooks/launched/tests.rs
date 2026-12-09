@@ -148,3 +148,14 @@ fn only_a_running_background_wait_of_this_clone_counts() {
     assert!(!launched(&t, &clone));
     assert!(!launched(&dir.join("none.jsonl"), &clone));
 }
+
+#[test]
+fn a_brief_make_is_make_with_builder_brief_its_one_target() {
+    let argv = |s: &str| s.split_whitespace().map(str::to_owned).collect::<Vec<_>>();
+    assert!(super::brief_make(&argv("make -s builder-brief T=T1 F=477")));
+    assert!(super::brief_make(&argv("/usr/bin/make builder-brief")));
+    assert!(!super::brief_make(&argv("make builder-brief lane-wait")));
+    assert!(!super::brief_make(&argv("cargo builder-brief")));
+    // no words at all is no make
+    assert!(!super::brief_make(&[]));
+}
