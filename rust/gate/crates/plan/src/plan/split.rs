@@ -216,7 +216,7 @@ pub(super) fn split(dir: &Path) -> crate::Reply {
         parts.extend(review(dir)?);
         let report = dir.join(archive::report::REPORT);
         if let Ok(text) = std::fs::read_to_string(&report) {
-            parts.extend(archive::report::write(dir, &text, true)?);
+            parts.extend(archive::report::write(dir, &text)?);
         }
         // every part new, staged so a filing of tracked changes carries it (464 T81)
         archive::stage(dir)?;

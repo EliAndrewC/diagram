@@ -499,8 +499,8 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     if !p.on("--write") {
         return reply(text, String::new(), 0);
     }
-    // a split feature's report is cut into parts past the bound, as `make archive-split` cuts it (462 T555)
-    match l7r_shared::speckit::archive::report::write(&d, &text, d.join("archive").is_dir()) {
+    // a report past the md-size bar is cut into parts, as `make archive-split` cuts it (462 T555), archive/ or not (477 T245)
+    match l7r_shared::speckit::archive::report::write(&d, &text) {
         Ok(parts) => reply(
             format!("{text}\n{}", wrote(&under(&root, &d), &parts)),
             String::new(),

@@ -1,6 +1,9 @@
-//! A feature's `report.md` cut into parts (462 T555): where a split feature's report runs past [`BOUND`], its large sections move to
-//! `report/` beside it, each cut at its table's rows into parts of at most [`BOUND`] bytes, and `report.md` becomes the index - its
-//! title, a note opening "Load this file when:", its small sections inline and, for each moved one, its heading and its parts.
+//! A feature's `report.md` cut into parts (462 T555): where a feature's report runs past [`MD_BOUND`], the md-size bar, its large
+//! sections move to `report/` beside it, each cut at its table's rows into parts of at most [`MD_BOUND`] bytes, and `report.md`
+//! becomes the index - its title, a note opening "Load this file when:", its small sections inline and, for each moved one, its
+//! heading and its parts. The index stands within the bar too: where its small sections together would pass it, the largest move to
+//! parts until it fits (477 T245). WHY: cut at 64 KiB and only where `archive/` stood, 484's 27,274-byte report.md went out whole
+//! and turned lane-354 red on md-size (2026-12-08, the round arbiter's ruling `ask:report-over-size-bar`).
 //!
 //! WHY (the GM 2026-11-27, 462's request.md, on sessions "naively just opening these very large files and then blowing through their
 //! own context windows"): 451's report.md stood at 1,496,878 bytes after `make archive-split` cut its plan-done.md and tasks-done.md
@@ -9,14 +12,14 @@
 //! measured). A table is cut between rows, never inside one, each part repeating its section's heading and the table's header so a
 //! part reads alone; a task's rows (the first cell) stay in one part where they fit one.
 //!
-//! WHO READS IT: `make feature-report F= WRITE=1` writes it (through [`write`], split only where the feature is split), the close's
+//! WHO READS IT: `make feature-report F= WRITE=1` writes it (through [`write`], split past the bar, 477 T245), the close's
 //! check asks only that `report.md` stands (`reviews/closing.rs`), and the GM and the retro read it. `make archive-split` cuts an
 //! existing report the same way.
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-use super::{io, BOUND};
+use super::{io, MD_BOUND};
 
 /// The report, feature-relative.
 pub const REPORT: &str = "report.md";
@@ -65,7 +68,7 @@ struct Unit {
 
 /// `section` (its heading line first) cut at its tables' rows: (the first row's first cell, the last's, the part's text). A part
 /// opens with the section's heading and, where it starts inside a table, that table's header and separator; a section may hold
-/// several tables (451's critical path holds eight). A task's rows stay in one part where they fit half of [`BOUND`]; a longer run
+/// several tables (451's critical path holds eight). A task's rows stay in one part where they fit half of [`MD_BOUND`]; a longer run
 /// (451's decision-log skeleton held tasks of 120 KB of rows) is cut between rows.
 fn rows_cut(section: &str) -> Vec<(String, String, String)> {
     let lines: Vec<&str> = section.split_inclusive('\n').collect();
@@ -94,7 +97,7 @@ fn rows_cut(section: &str) -> Vec<(String, String, String)> {
             Some(u)
                 if u.cell == cell
                     && u.header == header
-                    && u.text.len() + line.len() <= BOUND / 2 =>
+                    && u.text.len() + line.len() <= MD_BOUND / 2 =>
             {
                 u.text += line;
             }
@@ -110,7 +113,7 @@ fn rows_cut(section: &str) -> Vec<(String, String, String)> {
     let mut parts: Vec<(String, String, String)> = Vec::new();
     let mut p = (String::new(), String::new(), heading.to_owned());
     for u in units {
-        if p.2.len() + u.text.len() > BOUND {
+        if p.2.len() + u.text.len() > MD_BOUND {
             let opening = format!("{heading}\n{}", u.header.as_deref().unwrap_or(""));
             parts.push(std::mem::replace(
                 &mut p,
@@ -130,29 +133,52 @@ fn rows_cut(section: &str) -> Vec<(String, String, String)> {
 }
 
 /// The split of a report's `text`: the index's text and each part's (its path, feature-relative, and its text); None where it is
-/// already split or no larger than [`BOUND`], to be written as it stands.
+/// already split or no larger than [`MD_BOUND`], to be written as it stands. A section past [`INLINE`] moves to parts; where the index
+/// would still pass [`MD_BOUND`], its largest inline section moves too, and so on until it fits or none is left inline (477 T245).
 #[must_use]
 pub fn split(feature: &str, text: &str) -> Option<(String, Vec<(String, String)>)> {
-    if text.len() <= BOUND || text.contains(MARK) {
+    if text.len() <= MD_BOUND || text.contains(MARK) {
         return None;
     }
     let mut starts: Vec<usize> = text.match_indices("\n## ").map(|(i, _)| i + 1).collect();
     starts.push(text.len());
+    let sections: Vec<&str> = starts.windows(2).map(|w| &text[w[0]..w[1]]).collect();
+    let mut inline: Vec<bool> = sections.iter().map(|s| s.len() <= INLINE).collect();
+    loop {
+        let (index, parts) = assemble(feature, &text[..starts[0]], &sections, &inline);
+        let largest = (0..sections.len())
+            .filter(|&n| inline[n])
+            .max_by_key(|&n| sections[n].len());
+        match largest {
+            Some(n) if index.len() > MD_BOUND => inline[n] = false,
+            _ => return Some((index, parts)),
+        }
+    }
+}
+
+/// The index and parts of a report whose preamble is `head` and whose `## ` sections are `sections`, each kept in the index where
+/// `inline` says so, else cut into parts ([`rows_cut`]).
+fn assemble(
+    feature: &str,
+    head: &str,
+    sections: &[&str],
+    inline: &[bool],
+) -> (String, Vec<(String, String)>) {
     let number = feature.split('-').next().unwrap_or(feature);
-    let mut index = text[..starts[0]].to_owned();
+    let mut index = head.to_owned();
     let _ = write!(
         index,
         "{MARK}\n\nLoad this file when: you need feature {number}'s report - where its time went, its rounds, tripwires and costs - or \
 you are about to open or grep a file under its `report/`. Its small sections are below; each large one names its parts, so open the \
 one part you need (a task's rows stand in the part whose range holds it).\n\nWHY: a report's tables ran to megabytes (451's report.md \
 1,496,878 bytes); a session that read or grepped it whole spent its context on it (the GM 2026-11-27, 462 T555). Each section past \
-{INLINE} bytes is cut at its table's rows into parts of at most {BOUND} bytes, each repeating its heading and its table's header. \
-Do not `cat report/*` or grep the directory broadly: grep with `-l` or `-c` first, then read the one part it names.\n\n"
+{INLINE} bytes, and the largest others while this index would pass {MD_BOUND} bytes (477 T245), is cut at its table's rows into \
+parts of at most {MD_BOUND} bytes, each repeating its heading and its table's header. Do not `cat report/*` or grep the directory \
+broadly: grep with `-l` or `-c` first, then read the one part it names.\n\n"
     );
     let mut parts = Vec::new();
-    for (n, w) in starts.windows(2).enumerate() {
-        let section = &text[w[0]..w[1]];
-        if section.len() <= INLINE {
+    for (n, section) in sections.iter().enumerate() {
+        if inline[n] {
             index += section;
             continue;
         }
@@ -177,17 +203,18 @@ Do not `cat report/*` or grep the directory broadly: grep with `-l` or `-c` firs
         }
         index.push('\n');
     }
-    Some((index, parts))
+    (index, parts)
 }
 
-/// Write feature directory `d`'s report `text`: split ([`split`]) where `cut` and it runs past [`BOUND`], else whole; the parts an
-/// earlier split left are removed first. The parts written, feature-relative.
+/// Write feature directory `d`'s report `text`: split ([`split`]) where it runs past [`MD_BOUND`], whether or not the feature's
+/// records are split under `archive/` (477 T245), else whole; the parts an earlier split left are removed first. The parts written,
+/// feature-relative.
 ///
 /// # Errors
 /// A file that cannot be written or removed.
-pub fn write(d: &Path, text: &str, cut: bool) -> Result<Vec<String>, String> {
+pub fn write(d: &Path, text: &str) -> Result<Vec<String>, String> {
     let feature = d.file_name().unwrap_or_default().to_string_lossy();
-    let split = if cut { split(&feature, text) } else { None };
+    let split = split(&feature, text);
     let dir = d.join(DIR);
     if !text.contains(MARK) && dir.is_dir() {
         io(&dir, std::fs::remove_dir_all(&dir))?;

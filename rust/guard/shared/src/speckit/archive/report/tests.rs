@@ -3,9 +3,10 @@
 use std::fmt::Write as _;
 
 use super::*;
+use crate::speckit::archive::BOUND;
 use crate::tempdir::TempDir;
 
-/// A report past [`BOUND`]: a title, a small section, a large table of three-row runs per task, a small table and a large section with
+/// A report past [`BOUND`], far past [`MD_BOUND`]: a title, a small section, a large table of three-row runs per task, a small table and a large section with
 /// no table.
 fn report() -> String {
     let mut t = String::from("# Feature report - 999-scratch\n\n## Where the time went\n\n- a line\n\n## Each task's phases (plan D32)\n\n| task | span |\n|---|---|\n");
@@ -48,7 +49,7 @@ fn a_large_report_is_cut_at_its_rows_and_its_index_names_every_part() {
     let mut seen = std::collections::BTreeSet::new();
     for (path, body) in &table {
         assert!(
-            body.len() <= BOUND
+            body.len() <= MD_BOUND
                 && index.contains(&format!("- `{path}` ({} bytes, rows ", body.len()))
         );
         assert!(
@@ -77,32 +78,37 @@ fn a_large_report_is_cut_at_its_rows_and_its_index_names_every_part() {
     assert!(split("999-scratch", &index).is_none() && split("999-scratch", "# small\n").is_none());
 }
 
+/// A report past the bar is split with no `archive/` beside it (477 T245: 484's went out whole for want of one).
 #[test]
-fn write_splits_only_where_asked_and_clears_an_earlier_split() {
+fn write_splits_past_the_bar_with_no_archive_and_clears_an_earlier_split() {
     let (_t, d) = scratch("write");
     let text = report();
-    let written = write(&d, &text, true).unwrap();
+    assert!(!d.join("archive").exists());
+    let written = write(&d, &text).unwrap();
     assert!(!written.is_empty() && written.iter().all(|p| d.join(p).is_file()));
     assert!(std::fs::read_to_string(d.join(REPORT))
         .unwrap()
         .contains(MARK));
     // a second split of the index keeps its parts
     let index = std::fs::read_to_string(d.join(REPORT)).unwrap();
-    assert_eq!(write(&d, &index, true).unwrap(), Vec::<String>::new());
+    assert_eq!(write(&d, &index).unwrap(), Vec::<String>::new());
     assert!(d.join(DIR).is_dir());
-    // a whole write (an unsplit feature) removes the parts
-    assert_eq!(write(&d, &text, false).unwrap(), Vec::<String>::new());
+    // a whole write (a report within the bar) removes the parts
+    assert_eq!(write(&d, "# small\n").unwrap(), Vec::<String>::new());
     assert!(!d.join(DIR).exists());
-    assert_eq!(std::fs::read_to_string(d.join(REPORT)).unwrap(), text);
+    assert_eq!(
+        std::fs::read_to_string(d.join(REPORT)).unwrap(),
+        "# small\n"
+    );
     // a part that cannot be written, and a report that cannot be
     std::fs::write(d.join(DIR), "a file where the directory goes").unwrap();
-    let e = write(&d, &text, true).unwrap_err();
+    let e = write(&d, &text).unwrap_err();
     assert!(e.contains("report"), "{e}");
     std::fs::remove_file(d.join(DIR)).unwrap();
     std::fs::remove_file(d.join(REPORT)).unwrap();
     std::fs::create_dir(d.join(REPORT)).unwrap();
-    assert!(write(&d, "# small\n", true).is_err());
-    assert!(write(&d, &text, true).is_err());
+    assert!(write(&d, "# small\n").is_err());
+    assert!(write(&d, &text).is_err());
 }
 
 #[test]
@@ -137,7 +143,7 @@ fn every_table_of_a_section_is_cut_and_a_long_run_too() {
     let parts = rows_cut(&s);
     assert!(parts
         .iter()
-        .all(|p| p.2.len() <= BOUND && p.2.starts_with("## Many\n")));
+        .all(|p| p.2.len() <= MD_BOUND && p.2.starts_with("## Many\n")));
     let joined: String = parts.iter().map(|p| p.2.as_str()).collect();
     assert_eq!(joined.matches("| T9 | y").count(), 3000);
     assert!(joined.contains("\nbetween\n"));
@@ -149,4 +155,53 @@ fn every_table_of_a_section_is_cut_and_a_long_run_too() {
             && late.1 == "T9"
     );
     assert!(parts.iter().filter(|p| p.2.contains("| T9 | y")).count() > 1);
+}
+
+/// 484's report (477 T245): 27,274 bytes, its critical path one table of about 21 KB among small sections. Every file the split
+/// writes - the index and each part - stands within the md-size bar ([`MD_BOUND`]).
+fn report_484() -> String {
+    let mut t = String::from(
+        "# Feature report - 484-scratch\n\n## Where the time went\n\n| category | time |\n|---|---|\n",
+    );
+    for n in 0..25 {
+        let _ = writeln!(t, "| category {n} | {n} min |");
+    }
+    t += "\n## The critical path\n\n| task | total | model |\n|---|---|---|\n";
+    for n in 1..=250 {
+        let _ = writeln!(t, "| T{n:02} | {n} | {} |", "0 | ".repeat(18));
+    }
+    for title in ["Dispatches", "Rounds per checked thing", "Process signals"] {
+        let _ = write!(t, "\n## {title}\n\n{}\n", "a word ".repeat(250));
+    }
+    t
+}
+
+#[test]
+fn a_report_past_the_md_bar_is_cut_and_every_file_stands_within_it() {
+    let text = report_484();
+    assert!(text.len() > MD_BOUND && text.len() < BOUND);
+    let (index, parts) = split("484-scratch", &text).unwrap();
+    assert!(index.len() <= MD_BOUND, "{}", index.len());
+    assert!(index.contains("## Where the time went\n") && index.contains("## Process signals\n"));
+    assert!(parts.len() > 1);
+    for (path, body) in &parts {
+        let ok = body.len() <= MD_BOUND && path.starts_with("report/02-the-critical-path-");
+        assert!(ok, "{path}");
+    }
+}
+
+/// Small sections that together pass the bar: the index moves its largest ones to parts until it stands within it.
+#[test]
+fn the_index_stays_within_the_bar_when_its_small_sections_together_pass_it() {
+    let mut text = String::from("# Feature report - 485-scratch\n\n");
+    for (n, words) in [500, 1500, 1400, 1300].iter().enumerate() {
+        let _ = write!(text, "## Section {n}\n\n{}\n\n", "a word ".repeat(*words));
+    }
+    assert!(text.len() > MD_BOUND);
+    let (index, parts) = split("485-scratch", &text).unwrap();
+    assert!(index.len() <= MD_BOUND, "{}", index.len());
+    assert!(index.contains("## Section 0\n\na word"));
+    // the largest moved first, the rest left inline
+    assert!(parts.iter().any(|(p, _)| p == "report/02-section-1-1.md"));
+    assert!(parts.iter().all(|(_, b)| b.len() <= MD_BOUND));
 }
