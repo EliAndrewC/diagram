@@ -77,11 +77,9 @@ thread_local! {
     pub(crate) static OWNED_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-/// [`runner_owned_why`] over the lane's log `lane` as the caller parsed it (470 T135).
+/// [`runner_owned_why`] over the lane's log `lane` as the caller parsed it (470 T135), where the runner dispatches: its one
+/// caller, [`runner_owned_read`], has asked `tiers::runner_dispatches` already (477 r429: the second ask here was never reached).
 pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'static str)> {
-    if !crate::tiers::runner_dispatches(common) {
-        return Vec::new();
-    }
     #[cfg(test)]
     OWNED_READS.set(OWNED_READS.get() + 1);
     let mut last: std::collections::BTreeMap<&str, bool> = std::collections::BTreeMap::new();
