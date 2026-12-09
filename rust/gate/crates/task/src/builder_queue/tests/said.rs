@@ -1,43 +1,76 @@
 //! `make builder-next`'s lines past the pick: the lane's runners' builders said outside the count (468 T219), and (477 T240) the
 //! `SCHED_OK` set-asides kept over an hour, whatever its pick, so one outliving its reason is seen before its bound (477 T193, T197
-//! and T206 sat passed over ~12 hours, unnamed while other picks were named).
+//! and T206 sat passed over ~12 hours, unnamed while other picks were named) - only those the ranking still sets aside (477 T247).
 
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{common_of, queued, run, words};
 use crate::builder_tree;
 
+/// The epoch seconds now, as a pass's `utc` is read.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "epoch seconds"
+)]
+fn now() -> u64 {
+    l7r_shared::checks::now() as u64
+}
+
+/// The queue with T02 on its own path, clear of T01 in flight, so the ranking offers it.
+const FREE_T02: &str = "# the order\nT01 fix crates=rust/guard files=-\nT02 fix files=docs/c.md\nT03 fix files=docs/a.md waits=T05\nT05 measurement measures=2 files=- waits=GM\nT08 fix files=docs/b.md\n";
+
+/// The state a `SCHED_OK` keeps for 9001 T02, the fixture's READY entry: its handout command (no hand-in, no repair named).
+fn t02_state(root: &std::path::Path) -> String {
+    put(root, "specs/9001-x/queue.txt", FREE_T02);
+    let r = l7r_shared::builder_queue::policy::ranked(root, "9001");
+    let w = r.work.iter().find(|w| w.work.tasks == ["T02"]).unwrap();
+    w.work.command.clone()
+}
+
+/// `name` kept by a `SCHED_OK` at `state` under `common`, its line `line`, at `utc`.
+fn pass(common: &std::path::Path, name: &str, state: &str, line: &str, utc: &str) {
+    l7r_shared::sched_pass::record(common, &[(name.to_owned(), state.to_owned())], line, utc)
+        .unwrap();
+}
+
 /// RED FIRST (477 T240): a pass kept two hours is listed with its age, its line and the command that ends it; one kept a minute is not.
 #[test]
 fn builder_next_lists_the_set_asides_kept_over_an_hour() {
     let (_dir, root, _e, _tree) = queued("queue-next-stale");
     let common = common_of(&root);
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "epoch seconds"
-    )]
-    let now = l7r_shared::checks::now() as u64;
-    let two = l7r_shared::handover::utc(now - 7200);
-    let fresh = l7r_shared::handover::utc(now - 60);
-    l7r_shared::sched_pass::record(
+    let two = l7r_shared::handover::utc(now() - 7200);
+    let fresh = l7r_shared::handover::utc(now() - 60);
+    pass(
         &common,
-        &[("9001 T05".to_owned(), "s".to_owned())],
-        "T05 waits on b9",
+        "9001 T02",
+        &t02_state(&root),
+        "T02 waits on b9",
         &two,
-    )
-    .unwrap();
-    l7r_shared::sched_pass::record(
-        &common,
-        &[("9001 T06".to_owned(), "s".to_owned())],
-        "T06 waits",
-        &fresh,
-    )
-    .unwrap();
+    );
+    pass(&common, "9001 T06", "s", "T06 waits", &fresh);
     let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
-    let want = format!("builder-next: set aside by a SCHED_OK over an hour, 9001 T05 since {two} (2 h) - T05 waits on b9; make pool-hold CLEAR=1 TASKS=\"9001 T05\" ends it, or it lapses at its bound\n");
+    let want = format!("builder-next: set aside by a SCHED_OK over an hour, 9001 T02 since {two} (2 h) - T02 waits on b9; make pool-hold CLEAR=1 TASKS=\"9001 T02\" ends it, or it lapses at its bound\n");
     assert!(said.contains(&want), "{said}");
     assert!(!said.contains("9001 T06"), "{said}");
+}
+
+/// RED FIRST (477 T247, the tier review of lane-355's finding f419): a pass kept two hours whose pick's state has changed since
+/// stands no more - the ranking offers the pick - so it is not listed as set aside beside it; nor is one over work not offered.
+#[test]
+fn builder_next_lists_no_set_aside_whose_pick_has_changed() {
+    let (_dir, root, _e, _tree) = queued("queue-next-changed");
+    let common = common_of(&root);
+    let two = l7r_shared::handover::utc(now() - 7200);
+    put(&root, "specs/9001-x/queue.txt", FREE_T02);
+    pass(&common, "9001 T02", "an older command", "waits on b9", &two);
+    pass(&common, "9001 T05", "s", "waits on b9", &two);
+    let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
+    assert!(
+        !said.contains("set aside by a SCHED_OK over an hour"),
+        "{said}"
+    );
+    assert!(said.contains("T02"), "{said}");
 }
 
 #[test]

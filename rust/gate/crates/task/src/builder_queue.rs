@@ -945,7 +945,17 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
         let at = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
-        for s in l7r_shared::sched_pass::stale(&passes, at) {
+        // 477 T247: only a pass the ranking still sets its pick aside by (its pick's state unchanged, as `held_over` and the repairs'
+        // offer read it) - one whose pick changed stood in sched-pass.json until its lapse, said set aside beside the offered pick
+        let stands = |s: &l7r_shared::sched_pass::Pass| {
+            let said = s.said();
+            r.passed.iter().any(|q| q.why == said)
+                || r.offered.passed.iter().any(|(_, why)| *why == said)
+        };
+        for s in l7r_shared::sched_pass::stale(&passes, at)
+            .into_iter()
+            .filter(|s| stands(s))
+        {
             let hours = s.age(at).unwrap_or_default() / 3600;
             let _ = writeln!(out, "builder-next: set aside by a SCHED_OK over an hour, {} since {} ({hours} h) - {}; make pool-hold CLEAR=1 TASKS=\"{}\" ends it, or it lapses at its bound", s.name, s.utc, s.line, s.name);
         }
