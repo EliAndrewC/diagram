@@ -185,6 +185,15 @@ pub struct LeftOut {
     _held: Option<std::fs::File>,
 }
 
+/// The file a filing's box went into: tasks.md, or for a note folded `under` a task, the file holding that task's box - a part a
+/// roll-over moved it to (477 T330).
+fn boxed_in(d: &Path, under: &str) -> PathBuf {
+    if under.is_empty() {
+        return d.join("tasks.md");
+    }
+    l7r_shared::speckit::archive::tasks_parts::holding(d, under)
+}
+
 /// `tree`'s live filings' text taken out of its working tree for a hand-in's run, the tree's lock held by the value.
 ///
 /// # Errors
@@ -195,7 +204,7 @@ pub fn left_out(tree: &Path) -> Result<LeftOut, String> {
         .into_iter()
         .filter_map(|mark| {
             let d = tree.join(&mark.spec);
-            let boxed = take(&d.join("tasks.md"), &mark.boxed);
+            let boxed = take(&boxed_in(&d, &mark.under), &mark.boxed);
             let section = take(&d.join("plan.md"), &mark.section);
             (boxed || section).then_some(Aside {
                 mark,
@@ -239,7 +248,7 @@ impl Drop for LeftOut {
             let d = self.tree.join(&a.mark.spec);
             if a.boxed {
                 put(
-                    &d.join("tasks.md"),
+                    &boxed_in(&d, &a.mark.under),
                     &a.mark.boxed,
                     &super::GM_BOX,
                     &a.mark.under,

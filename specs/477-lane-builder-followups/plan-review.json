@@ -1324,6 +1324,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
+  },
+  "### T330 (477 T238 and T328 rolled the open plan over into plan/ parts, its writers at the bar and its readers over the parts; a feature's tasks.md had neither, so the two series could land apart)": {
+   "sha256": "8cf56f68cbe74bf0afd010ab8c7c7a1621d24db34b75808a381c774674ba9a85",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T330 Approach (checklist part A)": {
+   "sha256": "324115c976ef028f82efea6c6964383bf230cd9f75bcc01f0b0d5a11ec7c6c8d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3027,6 +3039,94 @@
      "summary": "Quotes inside fenced code blocks still read as quotations, as they did before this task, so the bar refuses small edits there.",
      "class": "within",
      "why": "This behavior comes from T273 and f427 does not mention it. It is not a wrong outcome of the kind this task fixes: it never lets a quotation be rewritten. It sends such an edit to the full route, and COORDINATOR_EDIT_OK still covers it. Leaving it unchanged keeps T306 to its finding. Whether that over-refusal deserves its own task is a separate question for the session."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T330 (477 T238 and T328 rolled the open plan over into plan/ parts, its writers at the bar and its readers over the parts; a feature's tasks.md had neither, so the two series could land apart)",
+    "### T330 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T330-D1 one Series",
+     "summary": "T238's plan roll-over becomes one generic series (Series: list, full, files, is_part, split_room/write_room, tidy); plan_parts its first instance, tasks_parts its second, plan_parts' tests unchanged.",
+     "class": "within",
+     "why": "How the task line's 'build tasks parts with a full() reader on plan_parts' model' is built; it narrows nothing asked and keeps the plan series' behavior pinned by its existing tests."
+    },
+    {
+     "id": "T330-D2 what moves",
+     "summary": "Past the 20,000-byte bar the oldest whole task blocks (column-0 '- [ ] T<n>' to the next) move into tasks/<nn>-<first>-to-<last>.md; the last block and the GM's box below it never move; full() reads it back byte for byte.",
+     "class": "within",
+     "why": "The task line's roll-over at the bar on the plan_parts model, under 449 T142's archive rule that the head and the GM's box stay; nothing is dropped, only moved and read back whole."
+    },
+    {
+     "id": "T330-D3 writers roll at the bar",
+     "summary": "make task-add (before its box), the hand-in (after its apply) and make file-staged (before its commit) roll both series at the bar, as T328 does for the plan.",
+     "class": "within",
+     "why": "The task line asks that the filing paths start the next part at the bar; task-add, the hand-in and file-staged are those writers, the same ones T328 made roll the plan. It narrows nothing the GM asked (request.md does not reach which writer rolls)."
+    },
+    {
+     "id": "T330-D3b late split and carry not named as rollers",
+     "summary": "The task line names task-add, the tick's late split and the carry's tasks_union as writers that cannot start a part at the bar; the block makes task-add, the hand-in and file-staged the rollers, the late split and the carry appearing only as holding-file writer and as a merge, with no done-test of either rolling at the bar.",
+     "class": "within",
+     "why": "request.md does not reach which writer rolls; the task line is the session's build. The hand-in rolls after its apply, which plausibly catches boxes a late split or carry wrote, but the block does not say which roller catches them - a note for the builder, not a narrowing of the GM's request."
+    },
+    {
+     "id": "T330-D4 one-task writers write the holding file",
+     "summary": "Tick, task-withdraw, task-tag, escalation tag, fold, claims carry and the late note write the file that holds the task (tasks_parts::holding / open_tasks::write); the tick's archive takes ticked tasks from each file and tidies an emptied part.",
+     "class": "within",
+     "why": "Without it a task in a part would be unticked/unwithdrawn, the exact failure the task line names; it is the writer half of 'the two never land apart'."
+    },
+    {
+     "id": "T330-D5 readers read whole",
+     "summary": "Every reader of the open tasks (open_text, all_text, TextsAt, holding_with, plan once::read and each direct reader found by the census) reads tasks.md with its parts.",
+     "class": "within",
+     "why": "The brief's 'every reader reads the parts'. The census list names tick, the queue, refusal, set-down, carry and fast-track from the task line's reader list; 'policy' does not appear in it under that name, so its coverage rests on the plan's statement that every census hit was read, which this bundle cannot check. Reading every reader whole is the asked behavior, not new behavior."
+    },
+    {
+     "id": "T330-D6 merge and carry",
+     "summary": "A part merges by the tasks driver (.gitattributes specs/*/tasks/*.md merge=tasks); the carry, take-tip.sh and fast-track treat a part as tasks.md.",
+     "class": "within",
+     "why": "The task line names the carry's tasks_union; a part merged as an ordinary file would lose boxes, a defect the roll-over would otherwise introduce."
+    },
+    {
+     "id": "T330-D7 md-rolling row",
+     "summary": "docs/settings/md-rolling.jsonl's tasks.md row rolls true.",
+     "class": "within",
+     "why": "Named in the task line verbatim."
+    },
+    {
+     "id": "T330-D8 census and what it leaves",
+     "summary": "One search, grep -rln 'tasks\\.md' over rust/, scripts/ and the Makefile (218 files, test paths out, measured 2026-12-09), every hit read; left: comments, message text, test fixtures, .is_file() existence checks, the head's '## Occasions' reads, the diff counts of new boxes, 463 H3's one-off layout check.",
+     "class": "within",
+     "why": "The search space is stated (feature 185) and takes in the Makefile and shell scripts where the name stands as a string; the waist functions (open_text, all_text, TextsAt) are named. By the plan's own census each item left cannot be broken by a roll-over (tasks.md still exists, the head never moves, a roll-over adds no boxes, comments/messages/fixtures read no tasks) - attributed to the plan, not checked here, as the bundle bars the repository. Nothing in request.md reaches the census's reach, so it narrows nothing asked."
+    },
+    {
+     "id": "T330-D9 existing large files roll at their next filing",
+     "summary": "Baselined tasks.md files far past the bar (328, 405) are not rolled proactively; they roll over at their next filing.",
+     "class": "within",
+     "why": "The task asks that writers roll at the bar, not a sweep of every feature; rolling a baselined file at its next write is that mechanism applied as written."
+    },
+    {
+     "id": "T330-D10 order and landing",
+     "summary": "After 477 T238, T328 and T329; one landing; red-first tests on old code, then builder-checks green; a cannot-be-done claim goes to make arbiter-ask.",
+     "class": "within",
+     "why": "The brief's 'in the one change ... so the two never land apart'; ordering and exits narrow nothing."
+    },
+    {
+     "id": "T330-D11 KEEP and FILL constants",
+     "summary": "KEEP and FILL (half the bar, PROCESS: GUESS) are T238's, reused by the series.",
+     "class": "within",
+     "why": "Reuse of the plan series' existing constants on the plan_parts model the task line names; nothing moved."
+    },
+    {
+     "id": "T330-D12 two found gaps fixed here",
+     "summary": "task_start/bundle.rs reading plan.md alone (T329's gap) and task_add/released.rs committing no plan/ parts (T328's gap) are fixed in this task; released.rs also commits tasks/.",
+     "class": "within",
+     "why": "Known defects of the same roll-over mechanism - a builder handed a partial plan, a release missing its parts - fixed as found (FIX AS WE GO, GM 2026-11-18); they narrow nothing and add no unasked behavior."
     }
    ]
   }

@@ -173,3 +173,24 @@ fn a_held_lock_refuses_and_an_unreadable_file_raises() {
         said.stderr
     );
 }
+
+/// 477 T330: a box a roll-over moved into a `tasks/` part is tagged there, tasks.md left as it stood.
+#[test]
+fn a_box_in_a_rolled_over_tasks_part_is_tagged_there() {
+    let dir = repo("tag-parts");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    crate::open_tasks::tests::rolled(&d);
+    let open = std::fs::read_to_string(d.join("tasks.md")).unwrap();
+    let said = ask(&root, &["9001", "T03", "bugfix"]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("tagged [bugfix] in specs/9001-x/tasks/02-t03.md"),
+        "{}",
+        said.stdout
+    );
+    let part = std::fs::read_to_string(d.join("tasks/02-t03.md")).unwrap();
+    assert!(part.contains("- [ ] T03 [bugfix] three\n"), "{part}");
+    assert_eq!(std::fs::read_to_string(d.join("tasks.md")).unwrap(), open);
+}

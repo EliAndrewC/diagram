@@ -502,7 +502,9 @@ fn active(
     if feature.is_empty() || !tasks.is_file() {
         return Ok(Vec::new());
     }
-    let boxes = open_boxes(&read(&tasks)?);
+    read(&tasks)?;
+    // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
+    let boxes = open_boxes(&crate::speckit::tasks::open_text(&spec_dir)?);
     let set_down = !starting && set_down_since::down_since(downs, feature, since);
     if boxes.is_empty() || set_down || closed_by_status(&spec_dir) {
         return Ok(Vec::new());
@@ -562,8 +564,8 @@ fn feature_of(clone: &Path, key: &str) -> (String, Vec<(String, String)>) {
         .into_iter()
         .find(|n| key_of(n) == key)
         .unwrap_or_default();
-    let tasks = clone.join("specs").join(&name).join("tasks.md");
-    let boxes = std::fs::read_to_string(tasks)
+    // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
+    let boxes = crate::speckit::tasks::open_text(&clone.join("specs").join(&name))
         .map(|t| open_boxes(&t))
         .unwrap_or_default();
     (name, boxes)

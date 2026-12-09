@@ -19,6 +19,8 @@ pub fn kept(parts: &[&str]) -> bool {
         ["docs", "process", "reviewer-notes", name] => notes_part(name),
         // a split request's parts (477 T294, `make request-split`), the GM's words as request.md is
         ["specs", _, "request", name] => name.ends_with(".md"),
+        // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md's parts (`tasks_parts`), the open boxes as tasks.md holds them
+        ["specs", _, "tasks", name] => name.ends_with(".md"),
         _ => matches!(
             parts,
             ["specs", _, "tasks.md" | "request.md"]
@@ -48,6 +50,14 @@ pub fn kept_path(rel: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::kept_path;
+
+    /// 477 T330: a tasks.md rolled over into `tasks/` parts is kept in its parts too, its boxes the session's to file there.
+    #[test]
+    fn a_rolled_over_tasks_md_s_part_is_kept() {
+        assert!(kept_path("specs/477-x/tasks/01-t01-to-t31.md"));
+        assert!(!kept_path("specs/477-x/tasks/index.json"));
+        assert!(!kept_path("specs/477-x/plan/01-t01.md"));
+    }
 
     #[test]
     fn the_kept_files_and_nothing_beside_them() {

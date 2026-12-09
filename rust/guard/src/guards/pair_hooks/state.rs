@@ -140,6 +140,8 @@ pub fn round_number(clone: &Path, unit: &str, key: &str) -> usize {
             "origin/main",
             "--",
             &format!("{f}/tasks.md"),
+            // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md's parts land with it
+            &format!("{f}/{}/", crate::shared::speckit::archive::tasks_parts::DIR),
         ],
         "",
     )

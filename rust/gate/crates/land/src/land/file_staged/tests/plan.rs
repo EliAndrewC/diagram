@@ -118,3 +118,58 @@ fn a_plan_task_add_rolled_over_is_filed_as_its_own_with_its_parts() {
     assert_eq!(plan_parts::full(&d), format!("{was}{section}"));
     the_draft_stands(&w);
 }
+
+/// The boxes of `ids`, each about 900 bytes, after a tasks.md's head.
+fn long_tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
+    std::iter::once("# Tasks\n\n## Tasks\n\n".to_owned())
+        .chain(ids.map(|n| {
+            format!(
+                "- [ ] T{n:02} open {}\n      research: rendering\n",
+                "word ".repeat(170)
+            )
+        }))
+        .collect()
+}
+
+/// RED FIRST (477 T330): a tasks.md the filing commits past the md-size bar was filed whole; it now rolls over into its `tasks/`
+/// parts as the plan does, every part in the filing's commit, said. And a roll-over `make task-add` made first (staged) is spared as
+/// its own, the tasks read whole on both sides. Old code: filed whole, no line; the staged roll-over refused as unfinished work.
+#[test]
+fn a_filing_rolls_a_tasks_md_past_the_bar_over_and_files_a_task_add_roll_over_as_its_own() {
+    use l7r_shared::speckit::archive::tasks_parts;
+    let w = with_a_foreign_draft("file-staged-tasks-roll");
+    put(&w.root, TASKS_MD, &long_tasks_of(2..=6));
+    put(&w.root, PLAN_MD, "# Plan\n");
+    git(&w.root, &["add", "--", TASKS_MD, PLAN_MD]);
+    git(&w.root, &["commit", "-qm", "the tasks"]);
+    let whole = long_tasks_of(2..=25);
+    assert!(whole.len() > MD_BOUND, "{}", whole.len());
+    put(&w.root, TASKS_MD, &whole);
+    let said = file(&w.root, "451 T07-T25 filed", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains(&format!("file-staged: {TASKS_MD} was past the 20000-byte md-size bar, so it rolled over (477 T330) and was filed with its parts: specs/451-x/tasks/01-")), "{}", said.stdout);
+    let size = git(&w.root, &["cat-file", "-s", &format!("HEAD:{TASKS_MD}")]);
+    assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
+    let d = w.root.join("specs/451-x");
+    assert_eq!(tasks_parts::full(&d), whole);
+    // task-add's own steps on the rolled file: the roll-over again near the bar (staged), then its box (unstaged)
+    let more = long_tasks_of(26..=40).replace("# Tasks\n\n## Tasks\n\n", "");
+    let now = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
+    put(&w.root, TASKS_MD, &format!("{now}{more}"));
+    git(&w.root, &["add", "--", TASKS_MD]);
+    git(&w.root, &["commit", "-qm", "more tasks"]);
+    assert!(!tasks_parts::write_room(&d, 1_000).unwrap().is_empty());
+    let rolled = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
+    put(&w.root, TASKS_MD, &format!("{rolled}- [ ] T41 a new box\n"));
+    let said = file(&w.root, "451 T41 filed", &[], None);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert_eq!(
+        git(
+            &w.root,
+            &["status", "--porcelain", "--", TASKS_MD, "specs/451-x/tasks"]
+        ),
+        ""
+    );
+    assert!(tasks_parts::full(&d).ends_with("- [ ] T41 a new box\n"));
+    the_draft_stands(&w);
+}

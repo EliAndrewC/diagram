@@ -525,7 +525,8 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
     let Some(dir) = found.first() else {
         return Err(filing());
     };
-    let path = dir.join("tasks.md");
+    // GUARD_EDIT_OK: 477 T330 the box tagged in the file it stands in, a rolled-over tasks.md's part where one holds it
+    let path = crate::shared::speckit::archive::tasks_parts::holding(dir, id);
     let text = std::fs::read_to_string(&path).unwrap_or_default();
     let open = format!("- [ ] {id} ");
     let Some(at) = text.lines().position(|l| l.trim_start().starts_with(&open)) else {

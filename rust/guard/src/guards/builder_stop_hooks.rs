@@ -296,7 +296,8 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> bool {
         });
     let open = format!("- [ ] {task} ");
     started
-        && std::fs::read_to_string(dir.join("tasks.md"))
+        // GUARD_EDIT_OK: 477 T330 the open box read whole, a rolled-over tasks.md's parts too
+        && crate::shared::speckit::tasks::open_text(dir)
             .unwrap_or_default()
             .lines()
             .any(|l| format!("{} ", l.trim_start()).starts_with(&open))

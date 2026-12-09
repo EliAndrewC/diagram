@@ -208,3 +208,22 @@ fn a_rolled_over_plan_s_part_is_sectioned() {
         ]
     );
 }
+
+/// 477 T330: a rolled-over tasks.md's part is sectioned as tasks.md is; another feature's, or a file beside the parts, is judged.
+#[test]
+fn a_rolled_over_tasks_md_s_part_is_sectioned() {
+    let names = [
+        "specs/477-x/tasks.md",
+        "specs/477-x/tasks/01-t01.md",
+        "specs/451-x/tasks/01-t01.md",
+        "specs/477-x/tasks/notes.txt",
+    ]
+    .map(str::to_owned);
+    let got: Vec<String> = super::judged(names.to_vec(), "specs/477-x")
+        .into_iter()
+        .collect();
+    assert_eq!(
+        got,
+        ["specs/451-x/tasks/01-t01.md", "specs/477-x/tasks/notes.txt"]
+    );
+}

@@ -144,7 +144,20 @@ fn at_close(clone: &Path, features: &[&str]) -> HashMap<String, BTreeSet<String>
     for (feature, sha) in closes {
         let read =
             crate::speckit::tasks::blobs(clone, &sha, "specs", &[format!("{feature}/tasks.md")]);
-        let text = read.into_values().flatten().next().unwrap_or_default();
+        let open = read.into_values().flatten().next().unwrap_or_default();
+        // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md read whole, its parts at the closing commit
+        let parts: Vec<String> = crate::speckit::archive::tasks_parts::listed(&open)
+            .iter()
+            .map(|p| format!("{feature}/{p}"))
+            .collect();
+        let more = crate::speckit::tasks::blobs(clone, &sha, "specs", &parts);
+        let text = crate::speckit::archive::tasks_parts::full_with(&|n| {
+            if n == crate::speckit::tasks::OPEN {
+                Some(open.clone())
+            } else {
+                more.get(&format!("{feature}/{n}")).cloned().flatten()
+            }
+        });
         out.insert(feature, ids(&text));
     }
     out

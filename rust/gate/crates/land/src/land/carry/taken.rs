@@ -33,7 +33,7 @@ use l7r_shared::speckit::tasks::{done_text, joined, DONE};
 
 use super::super::unfinished::{git, index_paths, lines};
 use super::ledger::NO_UNION;
-use super::{spec_file, NO_DRIVER};
+use super::NO_DRIVER;
 
 /// A task box's id and its words: `- [ ] T126 words` or `- [x] T126 words` as `("T126", "words")`.
 fn task(line: &str) -> Option<(&str, &str)> {
@@ -181,8 +181,9 @@ pub(super) fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {
         .1,
     );
     let mut said = Vec::new();
-    for path in names.iter().filter(|p| spec_file(p, "tasks.md")) {
-        let dir = path.strip_suffix("tasks.md").unwrap_or(path);
+    // tasks.md, or a rolled-over part of it (477 T330), each file's own boxes against the base's whole tasks
+    for path in names.iter().filter(|p| super::tasks_md(p)) {
+        let dir = &super::feature_dir(path);
         let base = held_at(root, "HEAD", dir)?;
         let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
         let done = done_text(&root.join(dir)).unwrap_or_default();
@@ -264,15 +265,15 @@ fn unstubbed(root: &Path, dir: &str, boxes: &str, ids: &[String]) -> Result<Vec<
 
 /// `dir`'s tasks.md and its archive at `rev` in `root`, read as one (spec-lint's taken-id reading, 468 T12); a file `rev` lacks is empty.
 pub(super) fn held_at(root: &Path, rev: &str, dir: &str) -> Result<String, String> {
-    let (rc, open) = git(root, &["show", &format!("{rev}:{dir}tasks.md")])?;
     let read = |rel: &str| {
         git(root, &["show", &format!("{rev}:{dir}{rel}")])
             .ok()
             .filter(|(rc, _)| *rc == 0)
             .map(|(_, out)| out)
     };
+    // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
     Ok(joined(
-        if rc == 0 { &open } else { "" },
+        &archive::tasks_parts::full_with(&read),
         &archive::text(&read, DONE),
     ))
 }

@@ -69,6 +69,14 @@ fn tasks_of(clone: &Path, feature: &str) -> Option<PathBuf> {
     found.first().map(|d| d.join("tasks.md"))
 }
 
+// GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
+/// The open tasks of the feature whose tasks.md is `path`, its rolled-over parts read in their place (477 T330); "" where none.
+fn open_of(path: &Path) -> String {
+    path.parent()
+        .and_then(|d| crate::shared::speckit::tasks::open_text(d).ok())
+        .unwrap_or_default()
+}
+
 /// One task a line defers: `<feature> T<n>` and its tasks.md, shown from the clone.
 struct Owed {
     named: String,
@@ -79,7 +87,7 @@ struct Owed {
 fn open_ids(clone: &Path, feature: &str) -> Vec<String> {
     // a feature with no tasks.md reads as an empty one: no open ids
     tasks_of(clone, feature)
-        .and_then(|path| std::fs::read_to_string(path).ok())
+        .map(|path| open_of(&path))
         .unwrap_or_default()
         .lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
@@ -146,7 +154,7 @@ fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed
         for f in FEATURES.iter().filter(|f| given.is_none_or(|g| g == **f)) {
             // a feature with no tasks.md reads as an empty one (an empty path reads as nothing): no open box, passed over below
             let path = tasks_of(clone, f).unwrap_or_default();
-            let text = std::fs::read_to_string(&path).unwrap_or_default();
+            let text = open_of(&path);
             let open = format!("- [ ] {id} ");
             let Some(rest) = text
                 .lines()
@@ -165,6 +173,10 @@ fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed
             {
                 continue;
             }
+            // the file its box stands in: a rolled-over part where one holds it (477 T330)
+            let path = path.parent().map_or(path.clone(), |d| {
+                crate::shared::speckit::archive::tasks_parts::holding(d, &id)
+            });
             let file = path
                 .strip_prefix(clone)
                 .unwrap_or(&path)

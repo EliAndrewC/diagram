@@ -61,7 +61,8 @@ const CLASSES: [(&str, &str); 8] = [
         "check bundles /tmp/l7r-check/*/MANIFEST.md",
         r"^/tmp/l7r-check/.*MANIFEST\.md$",
     ),
-    ("specs/*/tasks.md", r"^specs/[^/]+/tasks\.md$"),
+    // a rolled-over tasks.md's parts read as it is (477 T330)
+    ("specs/*/tasks.md", r"^specs/[^/]+/tasks(\.md|/[^/]+\.md)$"),
     ("specs/*/plan.md read directly", r"^specs/[^/]+/plan\.md$"),
     ("specs/*/spec.md", r"^specs/[^/]+/spec\.md$"),
     ("specs/*/request.md", r"^specs/[^/]+/request\.md$"),

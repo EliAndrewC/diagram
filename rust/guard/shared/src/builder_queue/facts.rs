@@ -354,7 +354,8 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
     // a ticked box is in `tasks.md` until the tick archives it to `tasks-done.md` (449 T142), where nearly every landed task is
     // at `staged`, `staging`'s copy (464 T154, [`spec_text`])
     // tasks.md read once (472 T08: at `staged` each read is a `git show`, and this one was asked twice)
-    let open_md = reads.spec(dir, "tasks.md");
+    // GUARD_EDIT_OK: 477 T330 read whole, a rolled-over tasks.md's parts too
+    let open_md = crate::speckit::archive::tasks_parts::full_with(&|n| Some(reads.spec(dir, n)));
     // GUARD_EDIT_OK: feature 477 T22 - tasks-done.md read from where tasks.md is (staging's tasks.md beside the clone's lagging
     // tasks-done.md lost a box)
     let tasks = open_md.clone() + "\n" + &reads.done(dir);
@@ -584,7 +585,13 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
     if !staged {
         return dirs
             .iter()
-            .map(|d| std::fs::read_to_string(d.join(name)).unwrap_or_default())
+            .map(|d| {
+                if name == crate::speckit::tasks::OPEN {
+                    crate::speckit::archive::tasks_parts::full(d)
+                } else {
+                    std::fs::read_to_string(d.join(name)).unwrap_or_default()
+                }
+            })
             .collect();
     }
     let rels: Vec<String> = dirs
@@ -595,8 +602,37 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
         })
         .collect();
     let read = crate::speckit::tasks::blobs(clone, STAGING, "specs", &rels);
-    rels.iter()
+    // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md read whole, the parts it lists in one more call
+    let texts: Vec<String> = rels
+        .iter()
         .map(|r| read.get(r).cloned().flatten().unwrap_or_default())
+        .collect();
+    if name != crate::speckit::tasks::OPEN {
+        return texts;
+    }
+    let parts: Vec<String> = rels
+        .iter()
+        .zip(&texts)
+        .flat_map(|(r, t)| {
+            let feature = r.split('/').next().unwrap_or_default().to_owned();
+            crate::speckit::archive::tasks_parts::listed(t)
+                .into_iter()
+                .map(move |p| format!("{feature}/{p}"))
+        })
+        .collect();
+    let more = crate::speckit::tasks::blobs(clone, STAGING, "specs", &parts);
+    rels.iter()
+        .zip(texts)
+        .map(|(r, t)| {
+            let feature = r.split('/').next().unwrap_or_default();
+            crate::speckit::archive::tasks_parts::full_with(&|n| {
+                if n == name {
+                    Some(t.clone())
+                } else {
+                    more.get(&format!("{feature}/{n}")).cloned().flatten()
+                }
+            })
+        })
         .collect()
 }
 

@@ -78,13 +78,10 @@ fn state_for(cwd: &str) -> Option<(String, Value)> {
     let state: Value =
         serde_json::from_str(&std::fs::read_to_string(common.join("phase-sources.json")).ok()?)
             .ok()?;
-    let tasks = std::fs::read_to_string(
-        Path::new(&top)
-            .join("specs")
-            .join(field(&state, "feature"))
-            .join("tasks.md"),
-    )
-    .ok()?;
+    // GUARD_EDIT_OK: 477 T330 the open box read whole, a rolled-over tasks.md's parts too
+    let dir = Path::new(&top).join("specs").join(field(&state, "feature"));
+    std::fs::read_to_string(dir.join("tasks.md")).ok()?;
+    let tasks = crate::shared::speckit::tasks::open_text(&dir).ok()?;
     let open = format!("- [ ] {}", field(&state, "task"));
     let boxed = tasks.lines().any(|l| {
         l.strip_prefix(&open)

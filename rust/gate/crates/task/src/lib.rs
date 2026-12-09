@@ -18,6 +18,7 @@ pub mod builder_queue;
 pub mod builder_tree;
 pub mod closing_split;
 pub mod lacked;
+pub mod open_tasks;
 pub mod own_split;
 pub mod phase_sources;
 mod plan_hold;

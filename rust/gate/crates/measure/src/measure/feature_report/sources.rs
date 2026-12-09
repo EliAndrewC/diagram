@@ -242,8 +242,10 @@ pub fn plan_blocks(root: &Path, name: &str, shas: &HashSet<&str>) -> Result<usiz
 ///
 /// A `tasks.md` or `tasks-done.md` that cannot be read as UTF-8.
 pub fn tasks_done(d: &Path) -> Result<(usize, usize), Raised> {
+    super::super::events::text_if_file(&d.join("tasks.md"))?;
+    // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
     let text = l7r_shared::speckit::tasks::joined(
-        &super::super::events::text_if_file(&d.join("tasks.md"))?,
+        &l7r_shared::speckit::archive::tasks_parts::full(d),
         &l7r_shared::speckit::tasks::done_text(d)?,
     );
     Ok((

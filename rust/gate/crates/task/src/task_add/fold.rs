@@ -70,7 +70,8 @@ fn sharing(
     mine: &Entry,
     crates: &Crates,
 ) -> Vec<(String, &'static str, String)> {
-    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap_or_default();
+    // the whole open tasks, a rolled-over part's too (477 T330)
+    let tasks = l7r_shared::speckit::tasks::open_text(d).unwrap_or_default();
     let queue = std::fs::read_to_string(d.join(FILE))
         .ok()
         .and_then(|q| parse(&q).ok())

@@ -436,7 +436,7 @@ impl Land {
         held: &super::named::Held,
     ) -> Result<Vec<String>, String> {
         let (d, tasks) = (g.d.as_path(), g.tasks.as_slice());
-        let text = py_read(&d.join("tasks.md"))?;
+        let text = super::tasks_read(d)?;
         // one refusal shared by several tasks (an hour's step-back) is printed once, naming them all
         let mut by_why: Vec<(String, Vec<String>)> = Vec::new();
         let mut add = |why: String, task: &str| match by_why.iter_mut().find(|(w, _)| *w == why) {

@@ -82,7 +82,13 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
     };
     let dir = root.join("specs").join(name);
     let owned = Some(name.to_owned());
-    let Ok(tasks) = std::fs::read_to_string(dir.join("tasks.md")) else {
+    // read whole, a rolled-over tasks.md's parts too (477 T330)
+    let tasks = dir
+        .join("tasks.md")
+        .is_file()
+        .then(|| l7r_shared::speckit::tasks::open_text(&dir).ok())
+        .flatten();
+    let Some(tasks) = tasks else {
         return FeatureStatus {
             name: owned,
             ..FeatureStatus::default()

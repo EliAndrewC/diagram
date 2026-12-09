@@ -421,9 +421,9 @@ pub(super) fn push_held(
     let mut out = Vec::new();
     let base = range_base(root, range);
     for feature in touched_features(root, range) {
-        let Some(tasks) = show(root, reference, &format!("{feature}/tasks.md")) else {
+        if show(root, reference, &format!("{feature}/tasks.md")).is_none() {
             continue;
-        };
+        }
         // ...or a ticked task archived in tasks-done.md (feature 449 T142): a feature whose ticked tasks all moved still owes its review
         // either layout at the reference: the flat files, or their parts under archive/ (451 T537)
         let at = |rel: &str| {
@@ -432,7 +432,9 @@ pub(super) fn push_held(
         };
         let archived =
             l7r_shared::speckit::archive::text(&at, l7r_shared::speckit::archive::TASKS_DONE);
-        let tasks = l7r_shared::speckit::tasks::joined(&String::from_utf8_lossy(&tasks), &archived);
+        // the open tasks at the reference read whole, a rolled-over tasks.md's parts too (477 T330)
+        let open = l7r_shared::speckit::archive::tasks_parts::full_with(&at);
+        let tasks = l7r_shared::speckit::tasks::joined(&open, &archived);
         if !has_ticked(&tasks) {
             continue;
         }
@@ -451,7 +453,7 @@ pub(super) fn push_held(
                     .map(|t| String::from_utf8_lossy(&t).into_owned())
             };
             let tasks = l7r_shared::speckit::tasks::joined(
-                &at("tasks.md").unwrap_or_default(),
+                &l7r_shared::speckit::archive::tasks_parts::full_with(&at),
                 &l7r_shared::speckit::archive::text(&at, l7r_shared::speckit::archive::TASKS_DONE),
             );
             (

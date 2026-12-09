@@ -208,6 +208,8 @@ pub fn wait(clone: &Path, key: &str, task: &str) -> String {
     let range = format!("{DEVELOP}..{STAGING}");
     let added = format!("^- \\[.\\] {task} ");
     let path = format!("specs/{dir}/tasks.md");
+    // GUARD_EDIT_OK: 477 T330 a line a roll-over moved into a part is followed there too
+    let parts = format!("specs/{dir}/{}/", crate::speckit::archive::tasks_parts::DIR);
     let log = git_ok(
         clone,
         &[
@@ -218,6 +220,7 @@ pub fn wait(clone: &Path, key: &str, task: &str) -> String {
             &range,
             "--",
             &path,
+            &parts,
         ],
     )
     .unwrap_or_default();

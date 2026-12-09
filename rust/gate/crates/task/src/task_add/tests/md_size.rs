@@ -220,11 +220,64 @@ fn a_roll_over_that_cannot_read_the_plan_is_said_and_one_with_room_says_nothing(
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("plan.md"), [0xff, 0xfe]).unwrap();
     let (mut out, mut err) = (String::new(), String::new());
-    super::super::rolled(&dir, &d, 10, &mut out, &mut err);
+    super::super::rolled(&dir, &d, 10, &super::super::PLAN_ROLL, &mut out, &mut err);
     assert_eq!(out, "");
     assert!(err.starts_with("task-add: specs/9001-x/plan.md could not roll over before the section went in (477 T328): "), "{err}");
     std::fs::write(d.join("plan.md"), "# Plan\n").unwrap();
     err.clear();
-    super::super::rolled(&dir, &d, 10, &mut out, &mut err);
+    super::super::rolled(&dir, &d, 10, &super::super::PLAN_ROLL, &mut out, &mut err);
     assert_eq!((out.as_str(), err.as_str()), ("", ""));
+}
+
+/// A title long enough that its box carries the tasks.md below past the bar.
+const TITLE: &str = "a finding near the bar, its title long enough to carry the box past it";
+
+/// quick's stand-in for `check md-size` holding 9001's tasks.md to the bar, as it holds a tasks.md declared rolling (477 T330).
+const TASKS_BAR_SH: &str = "[ \"$(wc -c < specs/9001-x/tasks.md)\" -le 20000 ] && exit 0\necho 'md-size: specs/9001-x/tasks.md is over the 20,000-byte bar'\nexit 1\n";
+
+/// RED FIRST (477 T330): a tasks.md of open tasks near the md-size bar, nothing ticked to archive, took the filing's box past the bar
+/// and quick refused it. The filing now rolls tasks.md over first, its oldest open tasks moved whole into `tasks/` parts, so the box
+/// goes into tasks.md within the bar; the parts are named among what it wrote. Old code: refused, code 2.
+#[test]
+fn a_filing_rolls_a_tasks_md_near_the_bar_over_into_its_parts_first() {
+    let (_dir, root) = quick_repo("task-add-md-size-tasks-roll");
+    put(&root, "Makefile", HELD);
+    put(&root, "held.sh", TASKS_BAR_SH);
+    let tasks: String = std::iter::once("# Tasks\n\n## Tasks\n\n".to_owned())
+        .chain((2..=40).map(|n| {
+            format!(
+                "- [ ] T{n:02} open {}\n      research: rendering\n",
+                "a finding's words ".repeat(26)
+            )
+        }))
+        .collect();
+    // the box carries it past the bar: what stays within it with no filing
+    let boxed = crate::task_add::add_box(&tasks, "T41", TITLE, false)
+        .text
+        .len();
+    assert!(
+        tasks.len() < 20_000 && tasks.len() + boxed > 20_000,
+        "{}",
+        tasks.len()
+    );
+    put(&root, "specs/9001-x/tasks.md", &tasks);
+    put(&root, "specs/9001-x/plan.md", "# Plan\n");
+    landed(&root);
+    at_tier(&root, "develop-to-main");
+    let (said, wrote) = super::super::cli_wrote_with(&words(&["9001"]), &root, TITLE, &env_of(&[]));
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert!(said.stdout.starts_with("task-add: specs/9001-x/tasks.md would run past the 20000-byte md-size bar with this filing's box, so it rolled over first (477 T330): its oldest open tasks moved whole into specs/9001-x/tasks/01-"), "{}", said.stdout);
+    let d = root.join("specs/9001-x");
+    let now = std::fs::read_to_string(d.join("tasks.md")).unwrap();
+    assert!(now.len() <= 20_000, "{}", now.len());
+    assert!(now.contains(&format!("- [ ] T41 {TITLE}")), "{now}");
+    let whole = l7r_shared::speckit::archive::tasks_parts::full(&d);
+    assert!(whole.starts_with(tasks.trim_end()), "{whole}");
+    let parts: Vec<_> = wrote
+        .moved
+        .iter()
+        .filter(|m| m.path.starts_with(d.join("tasks")))
+        .collect();
+    let new = !parts.is_empty() && parts.iter().all(|m| m.before.is_none());
+    assert!(new, "{wrote:?}");
 }

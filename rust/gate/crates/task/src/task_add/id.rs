@@ -59,8 +59,20 @@ pub(super) fn next_id(d: &Path) -> Result<String, String> {
                 out
             })
     };
+    // ...and the open tasks' rolled-over parts (477 T330), here and on the two refs
+    let parts = |r: Option<&str>| {
+        let at = |rel: &str| match r {
+            None => std::fs::read_to_string(d.join(rel)).ok(),
+            Some(r) => {
+                let (code, out) = crate::git(d, &["show", &format!("{r}:./{rel}")]);
+                (code == Some(0)).then(|| String::from_utf8_lossy(&out).into_owned())
+            }
+        };
+        l7r_shared::speckit::archive::tasks_parts::full_with(&at)
+    };
     for r in [None, Some("main"), Some("origin/main")] {
         text += &index(r);
+        text += &parts(r);
     }
     let digits: Vec<String> = ID
         .captures_iter(&text)
