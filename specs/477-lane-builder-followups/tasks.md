@@ -36,3 +36,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T265 the pool-idle Stop after T257 is 1.61G instructions (median 2.35 s wall at load 30-38 on 22 cores, 2026-12-09; target under 2 s): lane_log::objects' parse of l7r-lane/lane.jsonl (5.5 MB) and builder-pool.log (3.1 MB) is 424M every Stop and grows with the logs; a cache keyed on their size and mtime would have served 3 of 16 coordinator Stops of 2026-12-09 (the lane log moved between the rest), so the parse wants an append-aware reading (only bytes past a kept offset) or typed per-consumer indexes; then repairs::runner::runners_open 267M, set_down_hooks::open_unqueued 123M, policy::on_main::read_from 137M (rust/guard/shared/src/lane_wake/reading.rs, lane_log.rs)
       research: rendering
+- [ ] T267 an audit of ticked tasks whose work is not on main, over every feature (the GM, 2026-12-09: 'An audit of ticked tasks not on main seems good'): for each [x] task in every specs/*/tasks.md and archive/tasks-done, find its hand-in commit(s) and report any whose change origin/main does not hold (reverted by an eject, as 477 T241's was by 026e6863aa, or never landed); run it once and file each finding - builds on 477 T264's check of today's reverted ticks
+      research: rendering
+- [ ] T268 docs/process/process-decisions/part-9.md:139 says an unattended run reopens the 6-hour tooling-window checks ('What would reopen a window: an unattended run again (overnight or away)'); the GM, 2026-12-09 (477 request.md): the rule 'is not a hard rule ... I have put into place at times to prevent oscillation and churn but it doesn't - and shouldn't - be a rule all the time' - reword it as a window the GM puts in place when he chooses, so escalation-check stops citing it as owed
+      research: rendering
+- [ ] GM review (make gm-reviewed F=477) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)

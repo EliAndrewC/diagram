@@ -33,3 +33,13 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 
 > Well, I have to go to work, so I think we should lock in a decision for now, which will eventually be subject to a more rigorous process review, as will all of our process decisions that are each represented by an ident. And I think the decision should probably be that we do indeed tick off tasks as they reach develop, rather than when they reach main. And that way, you can continue on in that way while I go to work.
 <!-- END SOURCE -->
+
+## The GM, 2026-12-09 ~10:3Z (after asking what the overnight 7.5 hours of 477 work consisted of)
+
+> To be clear I'm okay with spending the last 7.5 hours on tooling fixes if that's how long it took to make them, but should we be concerned that so many tooling bugs keep coming up?
+
+> The "no more than 6 hours of unattended fixes without the tooling window shrinking" is not a hard rule. That is something I have put into place at times to prevent oscillation and churn but it doesn't - and shouldn't - be a rule all the time.
+>
+> An audit of ticked tasks not on main seems good.
+>
+> I do understand that the tooling has grown bigger than the project itself but that's fine - I do plan to eventually extract the tooling itself into its own separate project - we've basically built our own "Gastown" adapted to this environment, which is fine.  So the tooling being "too big" isn't a concern I have.
