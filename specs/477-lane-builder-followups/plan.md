@@ -366,62 +366,7 @@ Decisions:
 
 **Decided by a measurement?** no
 
-<!-- plan-archive: T315 to T317 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
-
-### T299 (finished-run's Stop counted a running spec-cycle agent's `make wait-reply` runs as the session's own)
-
-- **Approach**: the defect was not in finished-run's attribution but in the transcript reading it asks (`set_down_hooks::still_running`,
-  `rust/guard/shared/src/guards/set_down_hooks/last_words.rs`): every run was attributed to its starter `abb4c436946c34944`, a
-  spec-cycle agent, by its launch line's `by` (observed 2026-12-09, method: `<common .git>/l7r-events/*.jsonl`, `"make":"wait-reply"`
-  lines from 13:42:13Z), but the agent read as finished. Its "finished" notice was enqueued at 13:50:53.452, the session resumed it
-  by SendMessage at 13:51:18.813, and the harness wrote the notice's dequeue (`queue-operation` `remove`, 13:51:21.363) and its
-  mid-turn delivery (`attachment` `queued_command`, stamped 13:50:53.452) AFTER the resume (transcript lines 441612-441640,
-  observed 2026-12-09, method: the coordinator transcript `c6fd72d1-...jsonl`); read in file order its last word was that stale
-  "finished", so each live `make wait-reply` it started was a stopped agent's run and the Stop was refused (13:52:23Z, 13:57:26Z,
-  14:06:35Z, 14:08:23Z, 14:09:18Z, observed 2026-12-09, method: `~/.claude/guard-log/20261209T1*.json`, rule `run-still-going`).
-  Both readings now take each id's latest word by its record's own top-level `timestamp` and skip a queue's bookkeeping lines
-  (every operation but `enqueue`); a record with no time keeps file order. `read_in_order` and `Read` moved from
-  `set_down_hooks.rs` (at the 1,000-line bar) into `last_words.rs`. Red first: `tests/late_notice.rs`'s
-  `a_notice_enqueued_before_a_resume_and_delivered_after_it_ends_nothing` failed on the old code, 1 failed of 3 (left
-  `(false, false)`, right `(true, true)`), observed 2026-12-09, method: `make rust-test ONLY=`; green after, the shared crate 1,118
-  passed and its 33 dependents checked, observed 2026-12-09, method: `make builder-checks`. Replayed on the coordinator's transcript
-  cut at line 441,700 (13:57Z, 766 MB): the agent reads running, the end-read 1 MB in 1-18 ms (observed 2026-12-09, method: a
-  scratch test, removed).
-
-### T299 Approach (checklist part A)
-
-1. **The goal, in the world.** The coordinator's Stop is not refused over a `make` run a still-running subagent of the session
-   started (a spec-cycle's `make wait-reply`), and still refused over one the session itself started and nothing will wake it for.
-2. **The constraints.** The task line ("skip runs whose ancestor is a live subagent of the session"); the guard's real case kept
-   (the brief); 477 T288's cheap Stop (the brief: ~1.3 s, observed 2026-12-09, method: 477 T288's commit message), 451 T65's reading rules (resume is a launch, interim notices).
-3. **Where each comes from.** G: the task line and brief. O: the guard log's five fires and the transcript lines above.
-4. **Do they describe the world here?** Yes: the starter was already found by the event log's `by`; the run was refused only
-   because the live agent read as stopped, so making it read as running is the task line's skip, through the existing rule.
-5. **The order.** After 477 T288 (68f4257ba9), whose end-reading this extends.
-6. **The exits.** Green: the new tests, the shared crate whole and finished-run's own tests pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none.
-8. **The budget.** One landing.
-9. **Done, measured.** `late_notice.rs`: the measured order reads running by both readings, and the resumed run's own later end
-   ends it; a delivered notice is read back only to its enqueue (under half the file); an untimed notice keeps file order.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The five refusals of 2026-12-09 replay as a running agent (the replay above).
-
-Decisions:
-- Fixed in the shared transcript reading, not by a new skip in finished-run: the attribution (`Starter::Builder` for a running
-  agent of any type) was right, the agent's liveness was misread, and the same misreading fed the idle check's `running` and
-  the pool-idle wait's `launched.rs`.
-- Order by the record's own top-level `timestamp` (parsed with `serde_json` only on a line holding an event), not by text match of
-  a delivery to its enqueue: 164 of 6,903 deliveries in the coordinator's transcript match no enqueue's text exactly (observed
-  2026-12-09, method: a scratch count).
-- The harness meta's `finished` flag was not used: it is undocumented, and whether a resume clears it is unmeasured.
-- The end-read reads past an id's first word from the end only when that word is a notice with a time, back to the id's word
-  before it (its enqueue, milliseconds earlier), so 477 T288's bound holds; a launch is never written late and ends the read.
-- No new setting: `QUEUED` is the harness's line shape, not a knob.
-
-**Found and left?** none
-
-**Performance work?** no
+<!-- plan-archive: T315 to T299 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 
 ### T296 (the trial's five figures ran as a 7-minute script; its check-ins, T304 and T305, rerun them)
 
