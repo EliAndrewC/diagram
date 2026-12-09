@@ -64,6 +64,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T319 make tier-counts SINCE=168h still holds 2.25 GB resident and spends most of its 65 s (after T297, 2026-12-09, load 30-57) in task_time::gathered::gather's shared readers - columns::read_subagents (transcripts, 20-60 s) and load (8-30 s) over the window plus BACK=48h (rust/gate/crates/measure/src/measure/task_time/gathered.rs, where_time/columns.rs) - the same cost make task-time pays; measure by phase and cut, or state it in both targets' help
       research: rendering
+- [ ] T321 a round-arbiter ruling recorded from a builder's pool tree (483 T07's, round:spec-fidelity|plan:483-process-ident-format#T06@4, 'accept' in specs/483-process-ident-format/arbiter.jsonl on staging) does not clear the owed list (the git common dir's arbiter-owed.json), so every prompt kept naming it as unruled (12 min and counting, 2026-12-09) and the session re-dispatched the arbiter to re-record it - clear the owed entry when make arbiter-ruled records in any tree, or have the owed line read the record
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
