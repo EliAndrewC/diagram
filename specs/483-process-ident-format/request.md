@@ -98,3 +98,22 @@ F. Question for you: should this feature also take on getting the rule to the ci
 - The pilot ident: COORDINATOR_ONLY_ORCHESTRATES (the guard-table shape 92 of 104 share).
 - 482's part: a short written proposal for coverage-sources.md's format beside the pilot, not built.
 - The other 103 idents and their summaries wait for the GM's review of the pilot.
+
+## The GM's review of the pilot, 2026-12-09 (COORDINATOR_ONLY_ORCHESTRATES's CLAUDE.md)
+
+> > A promise to do better is not enforcement: a guard holds it.
+>
+> Is that line really necessary? I mean, that's always true about everything, and so I'm nervous about putting a sentence like that into, like, every single process decision.
+
+> I also notice we've got this section:
+> ```
+> Files here
+>
+> why.md - load when changing, disputing or re-measuring the rule.
+> history.md - load when tracing when a part was added.
+> measurements/ - load when re-measuring what the guard sees.
+> ```
+>
+> In addition to the fact that, that leaves out the ident.json file, then I wonder whether this section is necessary at all for process decision directories that contain only the standard files and subdirectories. So, like, I understand why we wouldn't mention ident.json, because that is a mechanical file that is always there. But if Y.md and history.md are files which are always present, and if a measurements directory is something that we always expect to be present, then I don't think we should waste the space or tokens specifically listing it.
+>
+> I will review the other files next to see if I have similar feedback on them.
