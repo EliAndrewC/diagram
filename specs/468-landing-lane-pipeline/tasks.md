@@ -16,6 +16,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
+- [ ] T281 [bugfix] bring three files under make quick's md-size bar that redden every lane batch (ask:lane-370-stuck-on-rows-naming-no-change): split rust/gate/crates/land/CLAUDE.md (20,954 bytes against its 20,184 row) and specs/461-landing-lane/data-model.md (28,496 against 27,847) by topic, each part opening 'Load this file when:', the index in the original; bring specs/483-process-ident-format/spec.md (20,026) under the 20,000 bar without dropping a requirement or the GM's words - checked by make quick's md-size step green at develop's tip
+      research: rendering
+- [ ] T282 the lane's attribution (rust/gate/crates/lane/src/attribute.rs) reads make done's preflight refusal - its 'GATE FAILED: preflight' and each 'md-size: <file> is N bytes' line - as a unit '<file> md-size': a change whose delta holds the file is named, and a file no change holds stops the lane as a row naming no change with the true md-size row; today that red is journaled red:[] and runner/run.rs halves it into cuts that separate in-batch fixes (lane-370 attempt 3 ran T283 without T285's citation and 477's plan review, ask:lane-370-stuck-on-rows-naming-no-change, its tooling_fix, 19 min)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
