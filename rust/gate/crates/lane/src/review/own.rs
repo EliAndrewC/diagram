@@ -11,8 +11,15 @@
 //! writer's uncommitted edit of the same tasks.md stays in the tree, uncommitted, as `make ledger-owed COMMIT=` leaves another
 //! cycle's rows (467 T42, `own_commit.rs`, whose private index and compare-and-swap of HEAD this follows). A merge that does not
 //! apply cleanly commits nothing and says so; the lines stay written.
+//!
+//! AND WHAT ITS ARCHIVE STEP MOVED (484 T62; lane-345's tier review, finding f417): a filing's first step is the tick's archive
+//! (484 T59), which takes ticked boxes out of tasks.md into tasks-done.md and may fold records into `archive/` parts, removing a flat
+//! one. Each record it changed is named with its whole text before and after the step ([`Wrote::moved`]), and laid onto HEAD's text
+//! first the same way (before -> after; a record it removed taken out of the commit), the filings' own texts then laid on that.
 
 use std::path::{Path, PathBuf};
+
+use l7r_gate_task::task_add::wrote::Moved;
 use std::process::{Command, Stdio};
 
 /// The text the carry's filings wrote, by file: its path from the tree's top and each text a filing put into it; and why a filing's
@@ -20,6 +27,8 @@ use std::process::{Command, Stdio};
 #[derive(Default)]
 pub(super) struct Wrote {
     files: Vec<(String, Vec<String>)>,
+    /// each record an archive step changed, from the tree's top, with each change's text before and after it, in the order made
+    moves: Vec<(String, Vec<(Option<String>, Option<String>)>)>,
     astray: Vec<String>,
 }
 
@@ -27,25 +36,67 @@ impl Wrote {
     /// `text`, which a filing put into the file at `path` under `tree`; where the tree is in no repository or the path is outside
     /// its top, why, in place of the file.
     pub(super) fn add(&mut self, tree: &Path, path: &Path, text: String) {
-        let at = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+        let Some(rel) = self.placed(tree, path) else {
+            return;
+        };
+        match self.files.iter_mut().find(|(r, _)| *r == rel) {
+            Some((_, texts)) => texts.push(text),
+            None => self.files.push((rel, vec![text])),
+        }
+    }
+
+    /// A record a filing's archive step changed (484 T62), placed under `tree`'s top as [`Wrote::add`] places a text.
+    pub(super) fn moved(&mut self, tree: &Path, m: Moved) {
+        let Some(rel) = self.placed(tree, &m.path) else {
+            return;
+        };
+        match self.moves.iter_mut().find(|(r, _)| *r == rel) {
+            Some((_, changes)) => changes.push((m.before, m.after)),
+            None => self.moves.push((rel, vec![(m.before, m.after)])),
+        }
+    }
+
+    /// `path` from the top of `tree`'s repository; None where the tree is in none or the path is outside its top, why kept.
+    fn placed(&mut self, tree: &Path, path: &Path) -> Option<String> {
+        // a record the step removed is placed by its directory, which stands (a fold removes the flat file alone)
+        let at = |p: &Path| {
+            p.canonicalize()
+                .or_else(|e| match (p.parent(), p.file_name()) {
+                    (Some(d), Some(f)) => d.canonicalize().map(|d| d.join(f)),
+                    _ => Err(e),
+                })
+                .unwrap_or_else(|_| p.to_path_buf())
+        };
         let rel = top(tree).and_then(|top| {
             at(path)
                 .strip_prefix(at(&top))
                 .ok()
                 .map(|r| r.to_string_lossy().into_owned())
         });
-        let Some(rel) = rel else {
-            let why = format!(
+        if rel.is_none() {
+            self.astray.push(format!(
                 "{} is not under the top of {}'s repository",
                 path.display(),
                 tree.display()
-            );
-            return self.astray.push(why);
-        };
-        match self.files.iter_mut().find(|(r, _)| *r == rel) {
-            Some((_, texts)) => texts.push(text),
-            None => self.files.push((rel, vec![text])),
+            ));
         }
+        rel
+    }
+
+    /// Every path written, moves first, each once.
+    fn paths(&self) -> Vec<&str> {
+        let mut paths: Vec<&str> = Vec::new();
+        for rel in self
+            .moves
+            .iter()
+            .map(|(r, _)| r)
+            .chain(self.files.iter().map(|(r, _)| r))
+        {
+            if !paths.contains(&rel.as_str()) {
+                paths.push(rel);
+            }
+        }
+        paths
     }
 }
 
@@ -100,7 +151,7 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
     if !wrote.astray.is_empty() {
         return Err(wrote.astray.join("; "));
     }
-    if wrote.files.is_empty() {
+    if wrote.files.is_empty() && wrote.moves.is_empty() {
         return Ok(None);
     }
     let top = top(tree).ok_or_else(|| format!("{} is in no repository", tree.display()))?;
@@ -115,16 +166,32 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
         .trim()
         .to_owned();
     let mut blobs = Vec::new();
-    for (rel, texts) in &wrote.files {
-        let now = std::fs::read_to_string(top.join(rel)).unwrap_or_default();
-        // the file now less the carry's own text: another writer's edits, made before or while it filed, are on both sides
-        let was = without(&now, texts).ok_or_else(|| format!("{rel}: the carry's lines are no longer in it as written - another writer edited them"))?;
-        let at_head = git(&top, &["show", &format!("{head}:{rel}")], "", None).unwrap_or_default();
-        let text = merged(&gitdir, &at_head, &was, &now).map_err(|why| format!("{rel}: {why}"))?;
-        let blob = git(&top, &["hash-object", "-w", "--stdin"], &text, None)?
-            .trim()
-            .to_owned();
-        blobs.push((rel.as_str(), blob));
+    for rel in wrote.paths() {
+        let mut text = git(&top, &["show", &format!("{head}:{rel}")], "", None).unwrap_or_default();
+        let mut gone = false;
+        // 484 T62: the archive step's changes first, in the order made, each its before -> after laid on HEAD's text
+        let moves = wrote.moves.iter().filter(|(r, _)| r == rel);
+        for (before, after) in moves.flat_map(|(_, changes)| changes) {
+            let (base, changed) = (
+                before.as_deref().unwrap_or(""),
+                after.as_deref().unwrap_or(""),
+            );
+            text = merged(&gitdir, &text, base, changed).map_err(|why| format!("{rel}: {why}"))?;
+            gone = after.is_none();
+        }
+        if let Some((_, texts)) = wrote.files.iter().find(|(r, _)| r == rel) {
+            let now = std::fs::read_to_string(top.join(rel)).unwrap_or_default();
+            // the file now less the carry's own text: another writer's edits, made before or while it filed, are on both sides
+            let was = without(&now, texts).ok_or_else(|| format!("{rel}: the carry's lines are no longer in it as written - another writer edited them"))?;
+            text = merged(&gitdir, &text, &was, &now).map_err(|why| format!("{rel}: {why}"))?;
+            gone = false;
+        }
+        // a record the step removed (a flat tail folded into parts) is taken out of the commit, not committed empty
+        let blob = (!gone)
+            .then(|| git(&top, &["hash-object", "-w", "--stdin"], &text, None))
+            .transpose()?
+            .map(|b| b.trim().to_owned());
+        blobs.push((rel, blob));
     }
     let made = on_head(&top, &gitdir, &head, &blobs, message)?;
     let made = made.trim();
@@ -144,14 +211,31 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
             None,
         )
         .unwrap_or_default();
-        let info = format!("100644,{blob},{rel}");
-        let follow = ["update-index", "--add", "--cacheinfo", &info];
+        let follow = entry(rel, blob.as_deref());
+        let follow: Vec<&str> = follow.iter().map(String::as_str).collect();
         (staged.trim() == was.trim())
             .then(|| git(&top, &follow, "", None))
             .transpose()?;
     }
     drop(lock);
     git(&top, &["rev-parse", "--short", made], "", None).map(|s| Some(s.trim().to_owned()))
+}
+
+/// The `git update-index` that puts `blob` at `rel`, or where it is None takes `rel` out (484 T62: a record the archive removed).
+fn entry(rel: &str, blob: Option<&str>) -> Vec<String> {
+    match blob {
+        Some(blob) => [
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            &format!("100644,{blob},{rel}"),
+        ]
+        .map(str::to_owned)
+        .to_vec(),
+        None => ["update-index", "--force-remove", "--", rel]
+            .map(str::to_owned)
+            .to_vec(),
+    }
 }
 
 /// `now` with each of `texts` taken out once, None where one is not in it.
@@ -162,25 +246,21 @@ fn without(now: &str, texts: &[String]) -> Option<String> {
     })
 }
 
-/// `blobs` (each path and its blob) committed on `head` through a private index, and HEAD moved there from `head` alone (a
+/// `blobs` (each path and its blob, None for a path taken out) committed on `head` through a private index, and HEAD moved there from `head` alone (a
 /// compare-and-swap): the commit.
 fn on_head(
     top: &Path,
     gitdir: &Path,
     head: &str,
-    blobs: &[(&str, String)],
+    blobs: &[(&str, Option<String>)],
     message: &str,
 ) -> Result<String, String> {
     let index = gitdir.join(format!("l7r-carry-{}.index", std::process::id()));
     let built = git(top, &["read-tree", head], "", Some(&index)).and_then(|_| {
         for (rel, blob) in blobs {
-            let info = format!("100644,{blob},{rel}");
-            git(
-                top,
-                &["update-index", "--add", "--cacheinfo", &info],
-                "",
-                Some(&index),
-            )?;
+            let put = entry(rel, blob.as_deref());
+            let put: Vec<&str> = put.iter().map(String::as_str).collect();
+            git(top, &put, "", Some(&index))?;
         }
         git(top, &["write-tree"], "", Some(&index))
     });

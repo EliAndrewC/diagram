@@ -610,10 +610,13 @@ fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_rep
         stderr: String::new(),
         code: 0,
     };
-    let wrote = vec![(
-        std::path::PathBuf::from("tasks.md"),
-        "- [ ] T7 x\n".to_owned(),
-    )];
+    let wrote = l7r_gate_task::task_add::wrote::Wrote {
+        inserted: vec![(
+            std::path::PathBuf::from("tasks.md"),
+            "- [ ] T7 x\n".to_owned(),
+        )],
+        moved: Vec::new(),
+    };
     let filed = super::filing_of(&said, wrote.clone()).unwrap();
     assert_eq!((filed.id.as_str(), filed.wrote), ("T7", wrote));
 }
