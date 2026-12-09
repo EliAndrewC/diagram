@@ -330,46 +330,7 @@ Decisions:
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T286 (477 T278's sweep reaches only a builder's own rows at its make builder-done; 43 left by ended builders predate it)
-
-- **Approach**: the 43 rows removed once by hand, under the owed lock (`arbiter-owed.json.lock`, flock), each row's author
-  checked live first (its transcript `agent-<by>.jsonl` written in the last hour: none, the newest 21 h idle, observed 2026-12-09, method: `stat` of each transcript). Red first: 43
-  reversal rows, every one `by` set, 38 authors, oldest t=1795401656, newest 2026-12-08T17:44:59Z (all before T278 landed,
-  2026-12-09T13:02Z), 6 on pool-tree paths (b1, b2, b4, b5) where an ungated `blocking()` (no `Who`) still counts them,
-  observed 2026-12-09, method: `jq` over the file; after, `{}`, 0 rows. No code changes: the task line's "once, by hand".
-
-### T286 Approach (checklist part A)
-
-1. **The goal, in the world.** No reversal row of an ended builder in `arbiter-owed.json`.
-2. **The constraints.** Only rows whose `by` names no live agent; the session's own rows (no `by`) and any live builder's kept.
-3. **Where each comes from.** G: the task line. O: the file before and after (a copy kept as `477-t286-arbiter-owed.before.json`
-   in the scratchpad).
-4. **Do they describe the world here?** Yes: the file held exactly the 43 rows the task line counts, measured 2026-12-09 (`jq length`).
-5. **The order.** After 477 T278 (904c3ad5be), so no new row of a handed-in builder stays.
-6. **The exits.** Green: no stale row left. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`; a live author's row kept and reported.
-7. **The search smell.** none.
-8. **The budget.** One command.
-9. **Done, measured.** `jq length` 43 before, 0 after, observed 2026-12-09.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The 43 rows, observed 2026-12-09, method: `jq length`.
-
-Decisions:
-- By hand, not a one-off sweep tool: the task line allows either and nothing re-runs it; the gap T278 leaves (a builder ending
-  without its own make builder-done, a context-cap handoff or a kill) is the finding below.
-- Live means a transcript written within the hour (a GUESS knob): no live-agent registry exists, and every author was 21 h or more idle, observed 2026-12-09, method: `stat` of each transcript.
-
-**Found and left?**
-- A builder that ends without its own make builder-done (a context-cap handoff, a kill) leaves its rows, the sweep never
-  reaching them. Not fixed here: a sweep by liveness is new behavior past the task line. Filed as T312; no open task waits on it.
-- plan.md stands past its md-size baseline (27,108 of 25,108 bytes before this section, observed 2026-12-09, method: `wc -c`), so
-  every append here is md-size red; its roll-over is unfiled. Not fixed here: a roll-over tool past the task line. Not filed: plan.md
-  takes no more appends; named to the session.
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T286 to T286 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 ### T312 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
