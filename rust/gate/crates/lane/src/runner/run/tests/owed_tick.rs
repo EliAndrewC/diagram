@@ -194,3 +194,43 @@ fn a_measurement_s_left_open_task_main_holds_is_not_ticked() {
     assert!(boxes.contains("- [ ] T02 two"), "{boxes}");
     assert!(owed_ticks(&w).is_empty(), "{:?}", owed_ticks(&w));
 }
+
+/// 477 T298, the 2026-12-09 case: 477 T01's hand-in on main said `Leaves open: T01 -> T270`; T270 was withdrawn moot and T01 stood
+/// open until the session ticked it by hand. While its rest is open the step ticks nothing; once main holds the rest's box ticked
+/// (withdrawn, as `make task-withdraw` ticks it), the step ticks the left-open task, its note naming the closed rest.
+#[test]
+fn a_left_open_task_main_holds_is_ticked_once_its_rest_is_withdrawn() {
+    let w = world("lane-owed-tick-rest-closed");
+    let message = "461 T01: read\n\nLeaves open: T01 -> T03\n\nDecisions: none";
+    let one = w.hand_in_saying("461", "T01", ("a.txt", "a\n"), message);
+    git(&w.clone, &["push", "-q", "origin", &format!("{one}:main")]);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(false));
+    assert!(super::landed::main_boxes(&w).contains("- [ ] T01 one"));
+    // T03 withdrawn on main: its box ticked by hand
+    let tree = w.dir.path().join("withdraw-T03");
+    let at = tree.to_string_lossy().into_owned();
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    git(
+        &w.clone,
+        &["worktree", "add", "-q", "--detach", &at, "origin/main"],
+    );
+    let rel = "specs/461-x/tasks.md";
+    let text = std::fs::read_to_string(tree.join(rel)).unwrap();
+    put(
+        &tree,
+        rel,
+        &text.replace("- [ ] T03 three", "- [x] T03 three"),
+    );
+    git(&tree, &["commit", "-qam", "461 T03 withdrawn: moot"]);
+    git(&tree, &["push", "-q", "origin", "HEAD:main"]);
+    assert_eq!(step(&l), Ok(false));
+    let boxes = super::landed::main_boxes(&w);
+    assert!(boxes.contains("- [x] T01 one"), "{boxes}");
+    let said = tick_message(&w, "T01");
+    assert!(
+        said.contains("its rest T03 is closed (Leaves open: T01 -> T03)"),
+        "{said}"
+    );
+    assert!(owed_ticks(&w).is_empty(), "{:?}", owed_ticks(&w));
+}

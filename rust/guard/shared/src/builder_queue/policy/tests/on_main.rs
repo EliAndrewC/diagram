@@ -465,7 +465,8 @@ fn a_measurement_s_left_open_task_on_main_is_not_owed_its_tick() {
     let ids = |t: &[&str]| t.iter().map(|t| (*t).to_owned()).collect::<Vec<_>>();
     let open: BTreeMap<String, Vec<String>> = [(
         "461".to_owned(),
-        ids(&["T92", "T148", "T150", "T30", "T31"]),
+        // T148's rest T206 open (477 T298: a rest closed would make T148 owed)
+        ids(&["T92", "T148", "T150", "T30", "T31", "T206"]),
     )]
     .into();
     let messages: BTreeMap<String, String> = [
@@ -507,7 +508,8 @@ fn a_spanning_hand_in_s_bare_completes_id_owes_its_own_feature_s_task_alone() {
     }];
     let five = || vec!["T5".to_owned()];
     let open: BTreeMap<String, Vec<String>> =
-        [("462".to_owned(), five()), ("464".to_owned(), five())].into();
+        // 464 T5's rest 464:T9 open (477 T298: a rest closed would make 464 T5 owed)
+        [("462".to_owned(), five()), ("464".to_owned(), vec!["T5".to_owned(), "T9".to_owned()])].into();
     let messages: BTreeMap<String, String> = [(
         "s1".to_owned(),
         "462 T5,464:T5: read\n\nCompletes: T5\nLeaves open: 464:T5 -> 464:T9".to_owned(),
@@ -701,8 +703,8 @@ fn a_spanning_fix_up_s_bare_id_ticked_in_one_feature_and_open_in_another_owes_no
 
 /// 477 T261, the 2026-12-09 ~08:4Z case: de0f03fcbc handed in 477 T250 saying `Leaves open: T250 -> T254`, and `make builder-next`
 /// and the pool-idle Stop offered T250 READY, a brief that would build T254's work again. A task whose last hand-in, on a branch,
-/// leaves it open with its rest filed as a task still open waits on that task, as `waits=` would; its rest ticked, it is offered
-/// again. A hand-in on no branch yet (not on staging) holds nothing. (A queue line's entry with its done line already reads Built.)
+/// leaves it open with its rest filed as a task still open waits on that task, as `waits=` would; its rest ticked, it is owed its
+/// tick or promotion (477 T298), where before it was offered again. A hand-in on no branch yet (not on staging) holds nothing. (A queue line's entry with its done line already reads Built.)
 #[test]
 fn the_2026_12_09_case_a_task_left_open_with_its_rest_filed_waits_on_that_rest() {
     let (_dir, clone) = world("left-open", &format!("461 all{WORDS}\n462 all{WORDS}\n"));
@@ -738,13 +740,20 @@ fn the_2026_12_09_case_a_task_left_open_with_its_rest_filed_waits_on_that_rest()
     );
     let r = ranked(&clone, "");
     let offered = names(&r.work);
-    for gone in ["462 T250", "462 T260", "462 T272"] {
+    // 477 T298: T122, its rest T246 ticked, is done - owed its promotion (its hand-in on staging alone), no longer offered
+    for gone in ["462 T250", "462 T260", "462 T272", "462 T122"] {
         assert!(
             !offered.contains(&gone.to_owned()),
             "{gone} offered: {offered:?}"
         );
     }
-    for kept in ["462 T254", "462 T262", "462 T122", "462 T270", "462 T271"] {
+    let owed: Vec<String> = r
+        .owed
+        .iter()
+        .map(|o| format!("{} {}", o.name(), o.promotion()))
+        .collect();
+    assert_eq!(owed, ["462 T122 true"]);
+    for kept in ["462 T254", "462 T262", "462 T270", "462 T271"] {
         assert!(offered.contains(&kept.to_owned()), "{kept}: {offered:?}");
     }
     let why = |n: &str| r.passed.iter().find(|p| p.name == n).map(|p| p.why.clone());
@@ -816,6 +825,85 @@ fn a_rest_filed_in_another_feature_is_looked_up_in_that_feature() {
             ("462 T260".to_owned(), v(&["461:T262"])),
             ("462 T281".to_owned(), v(&["T282"])),
             ("462 T290".to_owned(), v(&["461:T291", "T254"])),
+        ]
+    );
+}
+
+/// RED FIRST (477 T298), the 2026-12-09 case: 477 T01's hand-in 33f5675903, on origin/main, said `Leaves open: T01 -> T270`; T270
+/// was withdrawn moot (ticked) and T01 stayed open - offered by the pool, never ticked - until the session landed its tick by hand.
+/// A task its placed hand-in leaves open is owed its tick once every rest it names is closed (ticked or withdrawn), as one its
+/// message completes: the lane's owed tick (477 T24) then makes it. Its neighbors stay as they were: a rest still open waits (477
+/// T261), a rest itself left open in turn holds its task until it ticks (one step later), a hand-in on no branch holds nothing, a
+/// second `Leaves open:` line naming no rest keeps it open, and a hand-in on staging alone is owed its promotion.
+#[test]
+fn the_2026_12_09_case_a_task_left_open_is_owed_its_tick_once_its_rest_is_closed() {
+    use super::super::on_main::{owed, At};
+    let v = |t: &[&str]| t.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+    let cases: [(&str, &str, Option<At>); 10] = [
+        (
+            "T01",
+            "477 T01: not measurable\n\nLeaves open: T01 -> T270\n",
+            Some(At::Main),
+        ),
+        ("T02", "Leaves open: T02 -> T03", Some(At::Main)),
+        ("T04", "Leaves open: T04 -> T05", Some(At::Main)),
+        ("T05", "Leaves open: T05 -> T06", Some(At::Main)),
+        ("T07", "Leaves open: T07 -> T08", Some(At::Main)),
+        (
+            "T08",
+            "Completes: T30\nLeaves open: T08 -> T09",
+            Some(At::Develop),
+        ),
+        ("T10", "Leaves open: T10 -> T11", None),
+        ("T12", "Leaves open: T12 -> 461:T13", Some(At::Staging)),
+        (
+            "T14",
+            "Leaves open: T14 -> T15\nLeaves open: T14 (its rerun)",
+            Some(At::Main),
+        ),
+        ("T17", "Leaves open: T17 -> T18, T19", Some(At::Main)),
+    ];
+    let hand_ins: Vec<crate::lane_log::HandIn> = cases
+        .iter()
+        .map(|(t, _, _)| crate::lane_log::HandIn {
+            feature: "477".into(),
+            tasks: v(&[t]),
+            commit: format!("c{t}"),
+            at: String::new(),
+            repair_of: None,
+            build_half: false,
+        })
+        .collect();
+    let messages: BTreeMap<String, String> = cases
+        .iter()
+        .map(|(t, m, _)| (format!("c{t}"), (*m).to_owned()))
+        .collect();
+    let at: BTreeMap<String, At> = cases
+        .iter()
+        .filter_map(|(t, _, a)| Some((format!("c{t}"), (*a)?)))
+        .collect();
+    let open: BTreeMap<String, Vec<String>> = [
+        (
+            "477".to_owned(),
+            v(&[
+                "T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T10", "T12", "T14", "T17",
+                "T19",
+            ]),
+        ),
+        ("461".to_owned(), v(&["T20"])),
+    ]
+    .into();
+    let none = BTreeMap::new();
+    let said: Vec<String> = owed(&hand_ins, &open, &messages, &at, &none, &none)
+        .iter()
+        .map(|o| format!("{} {:?}: {}", o.name(), o.at, o.why()))
+        .collect();
+    assert_eq!(
+        said,
+        [
+            "477 T01 Main: its done line's cT01 is on origin/main, and its rest T270 is closed (Leaves open: T01 -> T270)",
+            "477 T08 Develop: its done line's cT08 is on develop, and its rest T09 is closed (Leaves open: T08 -> T09)",
+            "477 T12 Staging: its done line's cT12 is on staging, not yet on develop, and its rest 461:T13 is closed (Leaves open: T12 -> 461:T13)",
         ]
     );
 }

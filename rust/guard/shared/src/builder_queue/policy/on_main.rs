@@ -35,6 +35,12 @@
 //! `Leaves open:` line, or on no `Completes:` line where the message has one ([`super::completes::ticked`], 461 T247) - is owed
 //! nothing and offered as before: no landing ticks it, and the lane's owed tick (477 T24) reads it by the same function, so
 //! `make builder-next` no longer names it owed its tick with a `make tick` line the lane never makes.
+//!
+//! UNTIL ITS REST CLOSES (477 T298): a task left open by `Leaves open: X -> Y` is owed as a completed one is once every rest `Y` is
+//! closed - ticked, or withdrawn (its box ticked) - so the lane's owed tick makes it ([`super::completes::closed_rests`]). Found
+//! 2026-12-09: 477 T01 (33f5675903, on main) left open to T270; T270 was withdrawn moot and T01 stayed open, offered by the pool,
+//! until the session ticked it by hand. A rest left open in turn holds its task until the rest itself ticks, one step later.
+// GUARD_EDIT_OK: feature 477 T298 - a left-open task owed its tick once its rests are closed; no guard loosened
 // GUARD_EDIT_OK: feature 477 T27 - builder-next's owed reading narrowed by the hand-in message's Completes:/Leaves open: lines
 // GUARD_EDIT_OK: feature 464 T37 - a new operation: the ranking passes over work whose hand-in is on origin/main
 // GUARD_EDIT_OK: feature 464 T80 - fixing the policy offering tasks already handed in onto staging or develop
@@ -89,6 +95,10 @@ pub struct Owed {
     pub inside: Inside,
     /// Where the hand-in stands.
     pub at: At,
+    // GUARD_EDIT_OK: feature 477 T298 - a left-open task owed its tick once its rest is closed, the rest named in its why
+    /// The rests its hand-in left it open to, every one closed (477 T298; `461:T13` where another feature's), or none where its
+    /// message completes it.
+    pub rest: Vec<String>,
 }
 
 impl Owed {
@@ -113,12 +123,27 @@ impl Owed {
             At::Staging => format!("{}, not yet on {}", At::Staging.word(), At::Develop.word()),
             at => at.word().to_owned(),
         };
-        match &self.inside {
+        let base = match &self.inside {
             None => format!("its done line's {short} is on {on}"),
             Some((by, form)) => {
                 format!("built inside {by}'s hand-in {short} ({form}), on {on}")
             }
+        };
+        // GUARD_EDIT_OK: feature 477 T298 - a left-open task's closed rests named in its why
+        if self.rest.is_empty() {
+            return base;
         }
+        let rest = self.rest.join(", ");
+        let (s, are) = if self.rest.len() == 1 {
+            ("rest", "is")
+        } else {
+            ("rests", "are")
+        };
+        format!(
+            "{base}, and its {s} {rest} {are} closed ({} {} -> {rest})",
+            super::completes::LEAVES,
+            self.task
+        )
     }
 }
 
@@ -217,7 +242,8 @@ fn bare_key(
 
 /// THE RULE, pure: of `hand_ins` in the log's order, each task's last ([`inside`] reading `messages` by commit), owed where its box
 /// is among `open` (each key's open ids, in `tasks.md`'s order), `at` places its commit ([`At`]) and its message completes it
-/// ([`super::completes::ticked`], 477 T27) - in `open`'s order. A bare id of a fix-up spanning features (`spans`) is read by
+/// ([`super::completes::ticked`], 477 T27) or leaves it open only to rests `open` holds closed ([`super::completes::closed_rests`],
+/// 477 T298; GUARD_EDIT_OK: feature 477 T298 - the owed rule's doc) - in `open`'s order. A bare id of a fix-up spanning features (`spans`) is read by
 /// [`bare_key`], over `known`, each feature's every id, open or ticked.
 #[must_use]
 pub fn owed(
@@ -255,6 +281,8 @@ pub fn owed(
             }
         }
     }
+    // GUARD_EDIT_OK: feature 477 T298 - a rest's box read open in its own feature, as [`left`] reads it
+    let is_open = |(k, t): &super::completes::Task| open.get(k).is_some_and(|ids| ids.contains(t));
     let mut out = Vec::new();
     for (key, ids) in open {
         for id in ids {
@@ -268,13 +296,24 @@ pub fn owed(
                 .unwrap_or(key.as_str());
             let task = [format!("{key}:{id}")];
             let completed = !super::completes::ticked(feature, &task, text).is_empty();
-            if let Some(at) = at.get(commit).filter(|_| completed) {
+            // GUARD_EDIT_OK: feature 477 T298 - or left open to rests all closed since (ticked or withdrawn)
+            let rest = if completed {
+                Some(Vec::new())
+            } else {
+                let own = (key.clone(), id.clone());
+                super::completes::closed_rests(feature, &own, text, &is_open)
+            };
+            if let (Some(at), Some(rest)) = (at.get(commit), rest) {
                 out.push(Owed {
                     key: key.clone(),
                     task: id.clone(),
                     commit: commit.clone(),
                     inside: inside.clone(),
                     at: *at,
+                    rest: rest
+                        .into_iter()
+                        .map(|(k, t)| if k == *key { t } else { format!("{k}:{t}") })
+                        .collect(),
                 });
             }
         }
@@ -453,14 +492,11 @@ pub(super) fn read_from(
     // GUARD_EDIT_OK: feature 477 T162 (review f374 of lane-300) - every id of a spanning fix-up's features, open or ticked
     let known = known(clone, &ours, &messages, &spans, &open);
     let at = placed(clone, &messages, &lane); // GUARD_EDIT_OK: feature 477 T261 - placed once for both rules
+                                              // GUARD_EDIT_OK: feature 477 T298 - both rules read a rest's box in its own feature, so the owed rule too takes the wide map
+    let open = wide(open, &ours, &messages, open_of);
     (
         owed(&ours, &open, &messages, &at, &spans, &known),
-        left(
-            &ours,
-            &wide(open, &ours, &messages, open_of),
-            &messages,
-            &at,
-        ),
+        left(&ours, &open, &messages, &at),
     )
 }
 
