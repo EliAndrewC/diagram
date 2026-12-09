@@ -796,23 +796,23 @@ fn a_revert_that_cannot_be_made_with_its_repairs_file_unwritable_gives_the_error
 #[test]
 fn an_eject_of_a_task_ticked_already_names_the_tick_on_its_line_and_entry() {
     let w = World::new("eject-ticked", &[(TASKS_MD, "- [ ] T2 c\n- [ ] T3 d\n")]);
-    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    let ticked = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
     w.on_staging("451 T2 ticked", &[(TASKS_MD, "- [x] T2 c\n- [ ] T3 d\n")]);
-    let mut e = w.ejection(&c);
-    e.tasks = vec!["T2".to_owned(), "T3".to_owned()];
-    assert!(eject(&w.tree, NOW, &e).is_ok());
+    let mut ejection = w.ejection(&ticked);
+    ejection.tasks = vec!["T2".to_owned(), "T3".to_owned()];
+    assert!(eject(&w.tree, NOW, &ejection).is_ok());
     assert_eq!(w.repairs()[0]["ticked"], "T2");
     assert_eq!(w.log()[1]["ticked"], "T2");
-    let d = w.on_staging("451 T3: d", &[("rust/d.rs", "fn d() {}\n")]);
-    let mut e = w.ejection(&d);
-    e.tasks = vec!["T3".to_owned()];
-    e.batch = "tier-2".to_owned();
-    assert!(eject(&w.tree, NOW, &e).is_ok());
+    let untouched = w.on_staging("451 T3: d", &[("rust/d.rs", "fn d() {}\n")]);
+    let mut ejection = w.ejection(&untouched);
+    ejection.tasks = vec!["T3".to_owned()];
+    ejection.batch = "tier-2".to_owned();
+    assert!(eject(&w.tree, NOW, &ejection).is_ok());
     assert!(w.repairs()[1].get("ticked").is_none());
-    let f = w.on_staging("451 T3: f", &[("rust/f.rs", "fn f() {}\n")]);
-    let mut e = w.ejection(&f);
-    e.tasks = vec!["T3".to_owned()];
-    e.hold = Some("ask:lane-T3".to_owned());
-    assert!(eject(&w.tree, NOW, &e).is_ok());
+    let held = w.on_staging("451 T3: f", &[("rust/f.rs", "fn f() {}\n")]);
+    let mut ejection = w.ejection(&held);
+    ejection.tasks = vec!["T3".to_owned()];
+    ejection.hold = Some("ask:lane-T3".to_owned());
+    assert!(eject(&w.tree, NOW, &ejection).is_ok());
     assert_eq!(w.log().last().unwrap()["ticked"], "");
 }

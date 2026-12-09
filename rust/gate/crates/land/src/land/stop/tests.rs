@@ -232,9 +232,10 @@ fn a_held_member_the_first_term_missed_is_ended_with_the_landing() {
         )
         .spawn()
         .unwrap();
-        while !dir.join("ready").exists() {
+        assert!((0..2000).any(|_| {
             std::thread::sleep(Duration::from_millis(5));
-        }
+            dir.join("ready").exists()
+        }));
         hold(shell.id());
         catch_term();
         std::fs::write(dir.join("held"), "").unwrap();
