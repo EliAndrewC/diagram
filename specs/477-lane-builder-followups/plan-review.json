@@ -177,6 +177,38 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T315": {
+   "section_sha256": "cab7ed1fa787d9b0e98115210904d821d55aea2d03cbe5ec491d040d0fd236af",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T315-1",
+     "summary": "CHUNK (backward.rs:12, 1 << 20) gains a doc-comment citation PROCESS: GUESS, naming the GM's per-hook bar of 'a fraction of a second in total' as what it serves; its value is not changed",
+     "class": "within",
+     "why": "Fixes a defect 477's own T288 introduced (check process-idents red, refusing the next lane batch's push-checks). GUESS is the check's stated value for a setting no ident yet holds, and the cited bar is the GM's verbatim 2026-12-09 words in request.md. No value moves."
+    },
+    {
+     "id": "T315-2",
+     "summary": "READS (wakeup_hooks.rs:89, a #[cfg(test)] counter) cites PROCESS: NONE, as other test counters in shared/ do",
+     "class": "within",
+     "why": "A test-only counter carries no process decision; NONE is the check's own value for that case. Same defect fix, nothing the request asks for is narrowed."
+    },
+    {
+     "id": "T315-3",
+     "summary": "Citations only, no code changed; exits are check process-idents exit 0 and make builder-checks green",
+     "class": "within",
+     "why": "The check owes a citation, not a code change; the defect is wholly cured by the citation. Nothing in request.md or the spec asks more of this task."
+    },
+    {
+     "id": "T315-4",
+     "summary": "How T288 reached staging uncited is left to 477 T292 (already on staging: builder-checks runs check-process-idents --delta); nothing further filed",
+     "class": "within",
+     "why": "The root cause is already addressed by a landed task of this feature; the plan points to it rather than leaving a known defect. No narrowing of the request."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -326,6 +358,18 @@
   },
   "### T313 Approach (checklist part A)": {
    "sha256": "8c61bb044ff785ba6d83419a86f212e232525f014054b6762ac69f10c2a6b523",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T315 (check process-idents red on staging since 477 T288 - found by 483 T06's build half)": {
+   "sha256": "cafa905c24fd170d60bc53a38413fdf1f456b24203741e7e67ba3201be59d1d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T315 Approach (checklist part A)": {
+   "sha256": "959cd3beeaf1ca10b012aa062834e2d5195cb6becec3c8cedcc7879b0975780e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -721,6 +765,40 @@
      "summary": "T313's section and Approach blocks are the unfilled template (placeholders only).",
      "class": "within",
      "why": "No decision is made in either block; nothing to rule. The section owes a review again when it is written."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T315 (check process-idents red on staging since 477 T288 - found by 483 T06's build half)",
+    "### T315 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T315-1",
+     "summary": "CHUNK (backward.rs:12, 1 << 20) gains a doc-comment citation PROCESS: GUESS, naming the GM's per-hook bar of 'a fraction of a second in total' as what it serves; its value is not changed",
+     "class": "within",
+     "why": "Fixes a defect 477's own T288 introduced (check process-idents red, refusing the next lane batch's push-checks). GUESS is the check's stated value for a setting no ident yet holds, and the cited bar is the GM's verbatim 2026-12-09 words in request.md. No value moves."
+    },
+    {
+     "id": "T315-2",
+     "summary": "READS (wakeup_hooks.rs:89, a #[cfg(test)] counter) cites PROCESS: NONE, as other test counters in shared/ do",
+     "class": "within",
+     "why": "A test-only counter carries no process decision; NONE is the check's own value for that case. Same defect fix, nothing the request asks for is narrowed."
+    },
+    {
+     "id": "T315-3",
+     "summary": "Citations only, no code changed; exits are check process-idents exit 0 and make builder-checks green",
+     "class": "within",
+     "why": "The check owes a citation, not a code change; the defect is wholly cured by the citation. Nothing in request.md or the spec asks more of this task."
+    },
+    {
+     "id": "T315-4",
+     "summary": "How T288 reached staging uncited is left to 477 T292 (already on staging: builder-checks runs check-process-idents --delta); nothing further filed",
+     "class": "within",
+     "why": "The root cause is already addressed by a landed task of this feature; the plan points to it rather than leaving a known defect. No narrowing of the request."
     }
    ]
   }
