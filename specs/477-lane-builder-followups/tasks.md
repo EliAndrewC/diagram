@@ -52,6 +52,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T297 make tier-counts SINCE=168h took 15m30s wall (11m57s user, 1.55 GB resident) on 2026-12-09 for one 168 h window (rust/gate/crates/measure/src/measure/tier_counts.rs), against well under a second for make tier-findings: find where the time goes and cut it, or document it in the target's help, before a trial check-in reads it (477 T289)
       research: rendering
+- [ ] T299 the Stop guard 'A MAKE RUN THIS SESSION STARTED IS STILL RUNNING' counts a subagent's make run as the session's: on 2026-12-09 it fired three times (pids 1068320, 1591417, 1750789) on make wait-reply runs started by 483's spec-cycle agent, which waits on its own reply and notifies the session on finishing, and demanded a polling loop - skip runs whose ancestor is a live subagent of the session
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
