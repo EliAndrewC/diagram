@@ -62,6 +62,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T285 the tier review of batch lane-365: finding f426 (edge, on 9163e5c6c8, 477 T269; carried, not fixed in place, 468 T165) - The retirement deleted `DEFAULT_HANDOVER_AT` from `rust/guard/shared/src/tiers.rs` but left its row (line 460) in `docs/settings/process-citation-baseline.jsonl`, so `check process-idents` now fails with "no longer found (changed or gone)". Fix: remove that row, by hand or with `scripts/gates/l7r-gate.sh check process-idents --prune`, the same way `FRESH_MARGIN`'s row was removed.
       research: rendering
+- [ ] T286 the 43 reversal rows already in arbiter-owed.json (oldest t=1795401656, by builders of diagram-backlog-t2xx and b1-b6, all ended) are not reached by 477 T278's sweep, which fires at a builder's own make builder-done return (rust/guard/shared/src/guards/event_log_hooks.rs, checks::arbiter::sweep_own): remove them once, by hand or a one-off sweep of rows whose by names no live agent
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

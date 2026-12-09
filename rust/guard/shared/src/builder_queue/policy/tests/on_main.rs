@@ -492,6 +492,42 @@ fn a_measurement_s_left_open_task_on_main_is_not_owed_its_tick() {
     assert_eq!(named, ["T92 m1", "T30 f1", "T31 f1"]);
 }
 
+/// 477 T275: a spanning hand-in (462 T5,464:T5) whose message completes `T5` owes 462's T5 its tick, not 464's: a bare id of its
+/// message is its own feature's.
+#[test]
+fn a_spanning_hand_in_s_bare_completes_id_owes_its_own_feature_s_task_alone() {
+    use super::super::on_main::{owed, At};
+    let hand_ins = [crate::lane_log::HandIn {
+        feature: "462".into(),
+        tasks: vec!["T5".into(), "464:T5".into()],
+        commit: "s1".into(),
+        at: String::new(),
+        repair_of: None,
+        build_half: false,
+    }];
+    let five = || vec!["T5".to_owned()];
+    let open: BTreeMap<String, Vec<String>> =
+        [("462".to_owned(), five()), ("464".to_owned(), five())].into();
+    let messages: BTreeMap<String, String> = [(
+        "s1".to_owned(),
+        "462 T5,464:T5: read\n\nCompletes: T5\nLeaves open: 464:T5 -> 464:T9".to_owned(),
+    )]
+    .into();
+    let at: BTreeMap<String, At> = [("s1".to_owned(), At::Main)].into();
+    let named: Vec<String> = owed(
+        &hand_ins,
+        &open,
+        &messages,
+        &at,
+        &BTreeMap::new(),
+        &BTreeMap::new(),
+    )
+    .iter()
+    .map(|o| format!("{} {}", o.key, o.task))
+    .collect();
+    assert_eq!(named, ["462 T5"]);
+}
+
 /// 477 T161: a late note's box `T<n><letter>` (`tick/late.rs`, 481 T07a) is a task to each reader of an id - the queue's (its open
 /// boxes, so `make builder-next` ranks it), a `Built here:` line's and a `Completes:` line's. Two letters, or a capital, are none.
 #[test]

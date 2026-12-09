@@ -931,3 +931,57 @@ fn a_trees_starts_pass_over_another_worktrees_and_the_refile_reads_every_one() {
     assert_eq!(tasks(super::filed::starts(&d)), ["T1", "T3"]);
     assert_eq!(tasks(super::filed::every_start(&d)), ["T1", "T2", "T3"]);
 }
+
+/// 477 T278: a builder's own reversal rows are swept when its `make builder-done` returns - the rows hold only its dispatches, which
+/// end there, so nothing else rules or sweeps them (43 such rows in arbiter-owed.json, 2026-12-09). Another builder's row stays.
+#[test]
+fn a_builder_s_own_reversals_are_swept_at_its_hand_in() {
+    let d = clone("reversal-swept");
+    let edit = |by: &str, file: &str, old: &str, new: &str| json!({"hook_event_name": "PreToolUse", "session_id": "s1", "agent_id": by, "cwd": d.to_string_lossy(), "tool_name": "Edit", "tool_input": {"file_path": file, "old_string": old, "new_string": new}});
+    for (n, (by, file)) in [("b1", "/f"), ("b2", "/g")].into_iter().enumerate() {
+        append(&edit(by, file, "A", "B"), &format!("{n}a"), &d, &none).unwrap();
+        append(&edit(by, file, "B", "A"), &format!("{n}b"), &d, &none).unwrap();
+    }
+    let bash = |ev: &str, by: &str, cmd: &str| json!({"hook_event_name": ev, "session_id": "s1", "agent_id": by, "cwd": d.to_string_lossy(), "tool_name": "Bash", "tool_input": {"command": cmd}});
+    let rows = || crate::checks::arbiter::owed(&d);
+    // a failed hand-in, another command, or the session's own call sweeps nothing
+    append(
+        &bash(
+            "PostToolUseFailure",
+            "b1",
+            "cd /t && make builder-done T=T1 F=9",
+        ),
+        "3",
+        &d,
+        &none,
+    )
+    .unwrap();
+    append(
+        &bash("PostToolUse", "b1", "make builder-checks CRATE=x"),
+        "4",
+        &d,
+        &none,
+    )
+    .unwrap();
+    append(
+        &bash("PostToolUse", "", "make builder-done T=T1 F=9"),
+        "5",
+        &d,
+        &none,
+    )
+    .unwrap();
+    assert!(rows().contains_key("reversal:/f") && rows().contains_key("reversal:/g"));
+    append(
+        &bash(
+            "PostToolUse",
+            "b1",
+            "cd /t && make builder-done T=T1 F=9 MSG=\"s\"",
+        ),
+        "6",
+        &d,
+        &none,
+    )
+    .unwrap();
+    assert!(!rows().contains_key("reversal:/f"));
+    assert!(rows().contains_key("reversal:/g"));
+}

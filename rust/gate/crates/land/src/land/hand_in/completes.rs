@@ -15,7 +15,8 @@
 use super::Asked;
 // the one reading of the two lines (477 T27): `make builder-next`'s owed tick reads it too, so the two never disagree
 pub use l7r_shared::builder_queue::policy::completes::ticked;
-use l7r_shared::builder_queue::policy::completes::{ids, COMPLETES, LEAVES};
+use l7r_shared::builder_queue::policy::completes::{ids, owned, COMPLETES, LEAVES};
+use l7r_shared::lane_log::own;
 
 /// The first task id `message` says work was filed as (`filed as T32-T39`, `Filed as 484 T39`, any case), or none (477 T217).
 fn filed_as(message: &str) -> Option<String> {
@@ -35,9 +36,12 @@ fn filed_as(message: &str) -> Option<String> {
 
 /// Why a measurement's `message`, or another kind's that says work was filed as a task (477 T217: 484 T05's fix said its rest
 /// was `filed as T32-T39` and was taken as completing T05), does not account for each of `tasks`, `open` saying whether a task id
-/// is open in the feature's tasks.md; none where every task is accounted for, or for another kind saying nothing filed.
+/// is open in the feature's tasks.md; none where every task is accounted for, or for another kind saying nothing filed. Each id is
+/// read with its own feature (`feature`'s where bare, 477 T275): `Completes: T5` accounts for a `462 T5,464:T5` hand-in's 462 T5
+/// alone, as the landing's tick ([`ticked`]) reads it.
 pub(super) fn refusal_of(
     kind: &str,
+    feature: &str,
     tasks: &[String],
     message: &str,
     open: &dyn Fn(&str) -> bool,
@@ -49,7 +53,7 @@ pub(super) fn refusal_of(
     let (mut done, mut left, mut whys) = (Vec::new(), Vec::new(), Vec::new());
     for line in message.lines().map(str::trim) {
         if let Some(rest) = line.strip_prefix(COMPLETES) {
-            done.extend(ids(rest));
+            done.extend(owned(rest, feature));
         } else if let Some(rest) = line.strip_prefix(LEAVES) {
             let named = ids(rest);
             let Some((task, filed)) = named.split_first() else {
@@ -58,14 +62,17 @@ pub(super) fn refusal_of(
             if !filed.iter().any(|f| open(f)) {
                 whys.push(format!("its `{LEAVES}` line for {task} names no open task its rest was filed as - make task-add F=<feature> TITLE=\"<the rest of {task}>\", then `{LEAVES} {task} -> T<the id it printed>`"));
             }
-            left.push(task.clone());
+            left.extend(owned(rest, feature).into_iter().take(1));
         }
     }
-    let bare = |t: &String| t.rsplit(':').next().unwrap_or(t).to_owned();
     let missing: Vec<String> = tasks
         .iter()
-        .map(bare)
-        .filter(|t| !done.contains(t) && !left.contains(t))
+        .filter(|t| {
+            let (f, id) = own(feature, t);
+            let t = (f.to_owned(), id.to_owned());
+            !done.contains(&t) && !left.contains(&t)
+        })
+        .cloned()
         .collect();
     if !missing.is_empty() {
         whys.push(format!("its message accounts for no task of {} - each task of the hand-in is ticked by its landing, so name the tasks the record completes on a `{COMPLETES} T<n>, ...` line and each it leaves open on a `{LEAVES} T<n> -> T<the task its rest was filed as by make task-add>` line", missing.join(", ")));
@@ -92,7 +99,7 @@ pub(super) fn refusal(asked: &Asked) -> Option<String> {
             .lines()
             .any(|l| l.starts_with(&format!("- [ ] {t} ")))
     };
-    refusal_of(asked.kind, asked.tasks, asked.message, &open)
+    refusal_of(asked.kind, asked.feature, asked.tasks, asked.message, &open)
 }
 
 #[cfg(test)]

@@ -11,17 +11,20 @@ fn tasks(t: &[&str]) -> Vec<String> {
 fn a_hand_in_ticks_what_its_message_completes_and_leaves_none_open() {
     let both = tasks(&["T198", "T202"]);
     let said = "461 T198,T202: no window\n\nCompletes: neither task's rerun; T202's r34 trace is done (T114 fixed it).\nLeaves open: T198 and T202's reruns - filed as 461 T242.\n\nDecisions:\n- one";
-    assert!(ticked(&both, said).is_empty());
+    assert!(ticked("461", &both, said).is_empty());
     assert_eq!(
-        ticked(&both, "461 T198,T202: fixed\n\nDecisions: none"),
+        ticked("461", &both, "461 T198,T202: fixed\n\nDecisions: none"),
         both
     );
     let one = "s\n\nCompletes: 461:T198\nLeaves open: T202 -> T242";
     assert_eq!(
-        ticked(&tasks(&["461:T198", "T202"]), one),
+        ticked("461", &tasks(&["461:T198", "T202"]), one),
         tasks(&["461:T198"])
     );
-    assert_eq!(ticked(&both, "s\n\nCompletes: T202"), tasks(&["T202"]));
+    assert_eq!(
+        ticked("461", &both, "s\n\nCompletes: T202"),
+        tasks(&["T202"])
+    );
 }
 
 // GUARD_EDIT_OK: feature 477 T161 - a late note's lettered box (T2a) is an id now
@@ -48,5 +51,25 @@ fn a_leaves_open_line_names_its_task_and_the_rest_filed_by_its_arrow() {
             (at("477", "T250"), at("477", "T254")),
             (at("477", "T148"), at("461", "T206"))
         ]
+    );
+}
+
+/// 477 T275: a spanning hand-in (462 T5,464:T5) reads a bare id as its own feature's, a prefixed one as the prefix's: `Completes: T5`
+/// ticks 462 T5 alone, and `Leaves open: T5` keeps 462 T5 open, not 464:T5.
+#[test]
+fn a_spanning_hand_in_s_bare_id_is_its_own_feature_s() {
+    let span = tasks(&["T5", "464:T5"]);
+    assert_eq!(ticked("462", &span, "s\n\nCompletes: T5"), tasks(&["T5"]));
+    assert_eq!(
+        ticked(
+            "462",
+            &span,
+            "s\n\nCompletes: T5, 464:T5\nLeaves open: T5 -> T9"
+        ),
+        tasks(&["464:T5"])
+    );
+    assert_eq!(
+        ticked("462", &span, "s\n\nCompletes: 464:T5"),
+        tasks(&["464:T5"])
     );
 }

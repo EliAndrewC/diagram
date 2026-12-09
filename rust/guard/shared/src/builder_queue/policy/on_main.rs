@@ -230,7 +230,10 @@ pub fn owed(
 ) -> Vec<Owed> {
     // each (key, task)'s last hand-in: its commit, and where another built it (`Owed::inside`)
     let mut last: BTreeMap<(String, String), (String, Inside)> = BTreeMap::new();
+    // GUARD_EDIT_OK: feature 477 T275 - a commit's message read under its hand-in's feature, so a bare id is that feature's
+    let mut feature_of: BTreeMap<&str, &str> = BTreeMap::new();
     for h in hand_ins {
+        feature_of.insert(&h.commit, &h.feature);
         // each task by its own feature (464 T129 f71): `462 T621,464:T82` is 464 T82's hand-in, not `(462, 464:T82)`'s
         let owned = h.owned();
         for p in &owned {
@@ -259,7 +262,12 @@ pub fn owed(
                 continue;
             };
             let text = messages.get(commit).map_or("", String::as_str);
-            let completed = !super::completes::ticked(std::slice::from_ref(id), text).is_empty();
+            let feature = feature_of
+                .get(commit.as_str())
+                .copied()
+                .unwrap_or(key.as_str());
+            let task = [format!("{key}:{id}")];
+            let completed = !super::completes::ticked(feature, &task, text).is_empty();
             if let Some(at) = at.get(commit).filter(|_| completed) {
                 out.push(Owed {
                     key: key.clone(),

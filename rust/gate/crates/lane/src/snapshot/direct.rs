@@ -258,7 +258,7 @@ fn tick_one(
 pub(crate) fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
     let (read, message) = git(dir, &["show", "-s", "--format=%B", &h.commit]);
     let tasks = if read {
-        let kept = l7r_gate_land::land::hand_in_completed(&h.tasks, &message);
+        let kept = l7r_gate_land::land::hand_in_completed(&h.feature, &h.tasks, &message);
         let inside = on_main::inside(&h.feature, &message);
         let built = |t: &String| {
             let (f, id) = l7r_shared::lane_log::own(&h.feature, t);

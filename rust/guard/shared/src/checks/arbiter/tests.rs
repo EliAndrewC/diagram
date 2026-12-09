@@ -658,3 +658,40 @@ fn open_fixes_read_each_trigger_s_last_open_fix_until_it_is_done() {
         ]
     );
 }
+
+/// 477 T278: a builder's sweep takes its own reversal rows alone - not another builder's, not the session's own (no `by`), not an
+/// authorless row, not another kind; a call with no builder sweeps nothing.
+#[test]
+fn a_builder_s_sweep_takes_its_own_reversals_alone() {
+    let d = clone_at("reversal-sweep");
+    let who = |sid, by| super::Who { sid, by };
+    for (file, w) in [
+        ("/f", who("s1", "b1")),
+        ("/g", who("s1", "b2")),
+        ("/h", who("s1", "")),
+        ("/i", who("", "")),
+    ] {
+        assert!(trip_as(
+            &d,
+            &format!("reversal:{file}"),
+            "reversal",
+            file,
+            "d",
+            w,
+            ""
+        ));
+    }
+    assert!(trip(&d, "cascade@1", "cascade", "", "d", &json!(0), ""));
+    let common = common_dir(&d);
+    super::sweep_own(&common, who("s1", "")).unwrap();
+    assert_eq!(owed(&d).len(), 5);
+    super::sweep_own(&common, who("s2", "b1")).unwrap();
+    super::sweep_own(&common, who("s1", "b1")).unwrap();
+    let mut left: Vec<String> = owed(&d).keys().cloned().collect();
+    left.sort();
+    assert_eq!(
+        left,
+        ["cascade@1", "reversal:/g", "reversal:/h", "reversal:/i"]
+    );
+    assert!(super::sweep_own(Path::new("/proc/nonexistent/x"), who("s", "b")).is_err());
+}

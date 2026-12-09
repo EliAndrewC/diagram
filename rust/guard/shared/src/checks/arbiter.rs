@@ -881,5 +881,30 @@ pub fn pop_owed(common: &Path, trigger: &str) -> Result<(), String> {
     })
 }
 
+// GUARD_EDIT_OK: feature 477 T278 - a builder's own reversals swept at its hand-in; they hold no one else, so no guard is loosened
+/// Removes, under the owed lock, every reversal row a builder made (`by` set, [`trip_as`]) whose author is `who` - at its hand-in,
+/// where its dispatches end. Such a row holds only its builder's dispatches ([`holds_who`]), so once the builder ends nothing rules or
+/// sweeps it: 477 T278 found 43 in arbiter-owed.json, the oldest at t=1795401656, from clones and pool trees long gone. The
+/// session's own rows (no `by`) and an authorless row stay. Writes only where a row went.
+///
+/// # Errors
+///
+/// The lock or the file cannot be had.
+pub fn sweep_own(common: &Path, who: Who) -> Result<(), String> {
+    let own = |v: &Value| {
+        !who.by.is_empty()
+            && text(v, "kind") == "reversal"
+            && text(v, "sid") == who.sid
+            && text(v, "by") == who.by
+    };
+    with_owed(common, &mut |state| {
+        let before = state.as_object().map_or(0, Map::len);
+        if let Some(map) = state.as_object_mut() {
+            map.retain(|_, v| !own(v));
+        }
+        state.as_object().map_or(0, Map::len) != before
+    })
+}
+
 #[cfg(test)]
 mod tests;

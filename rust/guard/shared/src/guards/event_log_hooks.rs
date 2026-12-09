@@ -627,6 +627,20 @@ pub fn append(
             &to.feature,
         );
     }
+    // GUARD_EDIT_OK: feature 477 T278 - a builder's own reversals swept at its hand-in; they held its dispatches alone
+    // a builder's hand-in returned: its own reversal rows, which hold only its dispatches, are swept (477 T278: 43 left by ended builders)
+    let by = text_of(row.get("by"));
+    if row.get("ev") == Some(&Value::from("PostToolUse"))
+        && row.get("tool") == Some(&Value::from("Bash"))
+        && !by.is_empty()
+        && text_of(payload.pointer("/tool_input/command")).contains("make builder-done")
+    {
+        let sid = text_of(row.get("sid"));
+        let _ = checks::arbiter::sweep_own(
+            &checks::common_dir(&root),
+            checks::arbiter::Who { sid: &sid, by: &by },
+        );
+    }
     let notice = (row.get("ev") == Some(&Value::from("UserPromptSubmit")))
         .then(|| payload.get("prompt").and_then(Value::as_str))
         .flatten()

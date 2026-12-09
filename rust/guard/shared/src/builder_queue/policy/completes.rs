@@ -26,23 +26,29 @@ pub fn ids(text: &str) -> Vec<String> {
 /// one where the message has neither line (a fix's hand-in: the done line's tasks, as before); else each a `Completes:` line names
 /// and no `Leaves open:` line does - a task on both (part done, its rest filed) stays open. Why: a tick made from a done line alone
 /// (the lane's of a hand-in main reached by another route, 461 T235, and the direct route's, T233) ticked 461 T198 and T202 from
-/// 22a0b96ac6's done line (336b688000), a measurement that completed neither; a tick follows the `Completes:` line.
+/// 22a0b96ac6's done line (336b688000), a measurement that completed neither; a tick follows the `Completes:` line. Each id, of
+/// `tasks` and of the two lines, is read with its own feature ([`owned`]; a bare id `feature`'s, the hand-in's). Why (477 T275):
+/// matched bare, `Completes: T5` on a hand-in of `462 T5,464:T5` ticked both, and `Leaves open: T5` kept both open.
+// GUARD_EDIT_OK: feature 477 T275 - each id matched with its own feature, not bare; no guard loosened
 #[must_use]
-pub fn ticked(tasks: &[String], message: &str) -> Vec<String> {
+pub fn ticked(feature: &str, tasks: &[String], message: &str) -> Vec<String> {
     let (mut done, mut left, mut said) = (Vec::new(), Vec::new(), false);
     for line in message.lines().map(str::trim) {
         if let Some(rest) = line.strip_prefix(COMPLETES) {
-            done.extend(ids(rest));
+            done.extend(owned(rest, feature));
             said = true;
         } else if let Some(rest) = line.strip_prefix(LEAVES) {
-            left.extend(ids(rest));
+            left.extend(owned(rest, feature));
             said = true;
         }
     }
-    let bare = |t: &String| t.rsplit(':').next().unwrap_or(t).to_owned();
     tasks
         .iter()
-        .filter(|t| !said || (done.contains(&bare(t)) && !left.contains(&bare(t))))
+        .filter(|t| {
+            let (f, id) = crate::lane_log::own(feature, t);
+            let t = (f.to_owned(), id.to_owned());
+            !said || (done.contains(&t) && !left.contains(&t))
+        })
         .cloned()
         .collect()
 }
@@ -67,7 +73,9 @@ pub fn rests(message: &str, feature: &str) -> Vec<(Vec<Task>, Vec<Task>)> {
 pub type Task = (String, String);
 
 /// The task ids of `text` as [`ids`] reads them, each with its own feature ([`crate::lane_log::own`]; a bare id `feature`'s).
-fn owned(text: &str, feature: &str) -> Vec<Task> {
+// GUARD_EDIT_OK: feature 477 T275 - made public for the hand-in's account check, which reads the same way
+#[must_use]
+pub fn owned(text: &str, feature: &str) -> Vec<Task> {
     text.split(|c: char| !(c.is_ascii_alphanumeric() || c == ':'))
         .map(|w| crate::lane_log::own(feature, w))
         .filter(|(_, t)| crate::builder_queue::is_task(t))
