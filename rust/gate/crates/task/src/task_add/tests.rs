@@ -440,7 +440,8 @@ fn bytes(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
 /// RED FIRST (feature 451 T19, FR-011, FR-012): the motivating case, 449 on 2026-11-19 - a task line citing a bare requirement id
 /// another feature defines passed `make task-add` and failed `make quick` at the landing. Withdrawn and refused, both files as they
 /// were (a plan.md that did not exist does not exist after); a clean line stays; the stamp and the closing line never run, and every
-/// other line does - the ruff line too, though it reads no specs/ file (the lead's ruling, 2026-11-20: no skip list to go stale).
+/// other line does - the ruff line too, though it reads no specs/ file (the lead's ruling, 2026-11-20: no skip list to go stale; the
+/// one exception, the building programs check, is 477 T237's, `tests/programs.rs`).
 #[test]
 fn a_line_quick_refuses_is_withdrawn_and_a_clean_line_stays() {
     let (_dir, root) = quick_repo("task-add-quick");
@@ -877,6 +878,7 @@ mod benefit;
 mod closed;
 mod in_flight;
 mod md_size;
+mod programs;
 mod regresses;
 mod released;
 

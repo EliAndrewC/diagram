@@ -20,12 +20,18 @@ use fancy_regex::Regex;
 
 use crate::tick::text::re;
 
-/// The one line of `make -n quick` set aside besides the closing `printf` (D16), by a text of its own line: the stamp, which would mark
-/// quick green. Every other line is RUN, so a check added to quick is run here with nothing to update. Not a list of the checks that
+/// A line of `make -n quick` set aside besides the closing `printf` (D16), by a text of its own line: the stamp, which would mark
+/// quick green. Every other line but [`UNREAD`] is RUN, so a check added to quick is run here with nothing to update. Not a list of the checks that
 /// cannot read what task-add writes: running all seven side by side costs 0.12 s against 0.10 s for the two that read a specs/ file,
 /// measured 2026-11-20 (`date +%s%N` around `sh -c`, shell `&` and `wait`, three runs), and such a list goes stale silently when a
 /// check's inputs change (the lead's ruling on T19, 2026-11-20).
 const STAMP: &str = "state write green-local";
+
+/// The one CHECK set aside, by a text of its own line (477 T237): the building programs page's staleness check reads `types.json` and
+/// the programs page, neither of which a filing writes, and under the Makefile's READ UNBUILT a filing runs it on the tree's own
+/// `l7r-mode-a` stale or not - a pool tree's built before 484 T13 moved the page read the old path, and every filing there printed
+/// its red as make quick's own (484 T04, T05, T55's builders, 2026-12-08). The landing's own `make quick` builds and runs it afresh.
+const UNREAD: &str = "mode-a building-programs";
 
 /// A location's numbers: `:12`, `:12:3`, `line 12`, `lines 12`.
 static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"(?::[0-9]+)+|\blines? [0-9]+"));
@@ -67,8 +73,8 @@ pub(super) fn mask(finding: &str) -> String {
         .into_owned()
 }
 
-/// The check lines of `make -n quick` in `root` (a line continued by a backslash read as one), the [`STAMP`] and the closing `printf`
-/// left out; the error when make cannot list them. The parent make's flags are not handed down: `-n` is asked, never inherited.
+/// The check lines of `make -n quick` in `root` (a line continued by a backslash read as one), the [`STAMP`], the [`UNREAD`] check and
+/// the closing `printf` left out; the error when make cannot list them. The parent make's flags are not handed down: `-n` is asked, never inherited.
 pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
     let out = Command::new("make")
         .args(["-n", "--no-print-directory", "quick"])
@@ -91,7 +97,9 @@ pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
     Ok(text
         .lines()
         .map(str::trim)
-        .filter(|l| !l.is_empty() && !l.starts_with("printf ") && !l.contains(STAMP))
+        .filter(|l| {
+            !l.is_empty() && !l.starts_with("printf ") && !l.contains(STAMP) && !l.contains(UNREAD)
+        })
         .map(str::to_owned)
         .collect())
 }
