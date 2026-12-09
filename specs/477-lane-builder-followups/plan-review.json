@@ -1,0 +1,87 @@
+{
+ "feature": "477-lane-builder-followups",
+ "tasks": {
+  "T308": {
+   "section_sha256": "c429b84b100e654455b2d55584d0ea8bc91e4bb90488091069bb5acf594ad545",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T308-D1",
+     "summary": "The split runs inside make file-staged (by make request-split's own write step, which stages the index and parts into the filing's one commit), not a commit hook or a new append target.",
+     "class": "within",
+     "why": "The task line names this exact option ('run the split when a commit or make file-staged finds a request.md over the bar'); choosing file-staged over a hook or an append target picks among the listed means, and the plan states that under the tiers every request.md edit the session makes reaches staging by make file-staged, so the purpose (no md-size red at the next lane gate) is served."
+    },
+    {
+     "id": "T308-D2",
+     "summary": "Only a request.md the filing changes is split; an untouched one already past the bar on its md-size baseline row (449's) is left, and is split once the session appends to it.",
+     "class": "within",
+     "why": "The task line's trigger is a request.md that 'passes the md-size bar again' because the session appends to it, and its purpose is to avoid the next lane gate's md-size red; an untouched baselined file produces no red, and an appended one is split at that filing, so nothing the task asks for is dropped."
+    },
+    {
+     "id": "T308-D3",
+     "summary": "The COMMITTED=1, held-tree and pages doors split nothing.",
+     "class": "within",
+     "why": "On the plan's stated premise that these doors commit nothing of the session's, there is no session-changed request.md for them to split, so this restates D2's rule rather than carving a case out of it. If that premise were false (a COMMITTED=1 filing carrying a request.md the session grew), this would be a gap, but the bundle gives no evidence that it is."
+    },
+    {
+     "id": "T308-D4",
+     "summary": "The Makefile's file-staged help line is left unchanged (the reply line reports the split); the land crate's CLAUDE.md gains a row.",
+     "class": "within",
+     "why": "Documentation placement only; nothing the task line or the request asks for is narrowed."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "blocks": {
+  "### T308 (make request-split was run by hand: a request.md the session appends past the md-size bar reached staging whole)": {
+   "sha256": "fc2416e27f0b978fc5632a612aa7d62cab0f8cada0def7bb73f2d4c3ee6901d5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T308 Approach (checklist part A)": {
+   "sha256": "26605aa675dafe43bd8cd11d2a6945888e179c560c62565c656d0c449ef5a2fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T308 (make request-split was run by hand: a request.md the session appends past the md-size bar reached staging whole)",
+    "### T308 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T308-D1",
+     "summary": "The split runs inside make file-staged (by make request-split's own write step, which stages the index and parts into the filing's one commit), not a commit hook or a new append target.",
+     "class": "within",
+     "why": "The task line names this exact option ('run the split when a commit or make file-staged finds a request.md over the bar'); choosing file-staged over a hook or an append target picks among the listed means, and the plan states that under the tiers every request.md edit the session makes reaches staging by make file-staged, so the purpose (no md-size red at the next lane gate) is served."
+    },
+    {
+     "id": "T308-D2",
+     "summary": "Only a request.md the filing changes is split; an untouched one already past the bar on its md-size baseline row (449's) is left, and is split once the session appends to it.",
+     "class": "within",
+     "why": "The task line's trigger is a request.md that 'passes the md-size bar again' because the session appends to it, and its purpose is to avoid the next lane gate's md-size red; an untouched baselined file produces no red, and an appended one is split at that filing, so nothing the task asks for is dropped."
+    },
+    {
+     "id": "T308-D3",
+     "summary": "The COMMITTED=1, held-tree and pages doors split nothing.",
+     "class": "within",
+     "why": "On the plan's stated premise that these doors commit nothing of the session's, there is no session-changed request.md for them to split, so this restates D2's rule rather than carving a case out of it. If that premise were false (a COMMITTED=1 filing carrying a request.md the session grew), this would be a gap, but the bundle gives no evidence that it is."
+    },
+    {
+     "id": "T308-D4",
+     "summary": "The Makefile's file-staged help line is left unchanged (the reply line reports the split); the land crate's CLAUDE.md gains a row.",
+     "class": "within",
+     "why": "Documentation placement only; nothing the task line or the request asks for is narrowed."
+    }
+   ]
+  }
+ ]
+}

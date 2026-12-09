@@ -247,8 +247,9 @@ fn named(path: &str, files: &[String]) -> bool {
 }
 
 /// What step 2 came to: whether a commit was made, the uncommitted paths it left - not the coordinator's, not named - and the
-/// paths `FILES=` named that were already committed where nothing was (477 T143).
-type Committed = (bool, Vec<String>, Vec<String>);
+/// paths `FILES=` named that were already committed where nothing was (477 T143), and a line for each request.md split on its way
+/// ([`requests_split`], 477 T308).
+type Committed = (bool, Vec<String>, Vec<String>, Vec<String>);
 
 /// Of the paths `files` names, those committed already (477 T143): tracked with nothing to add, or - its deletion committed by hand
 /// (477 T149, f367) - in neither the index nor the tree but named by HEAD's history; a path untracked, ignored or never committed
@@ -286,6 +287,7 @@ fn committed(
     files: &[String],
 ) -> Result<Result<Committed, String>, String> {
     let changed = git(tree, &["diff", "--no-renames", "--name-only", "-z"])?.1;
+    let split = requests_split(tree, &changed)?;
     let (mut mine, mut left) = (Vec::new(), Vec::new());
     for p in changed.split('\0').map(str::trim).filter(|p| !p.is_empty()) {
         // a plan.md whose only change is the sections task-add wrote beside the boxes filed (462 T628)
@@ -332,7 +334,7 @@ fn committed(
         .cloned()
         .collect();
     if mine.is_empty() && files.is_empty() && !staged {
-        return Ok(Ok((false, left, done)));
+        return Ok(Ok((false, left, done, split)));
     }
     if msg.trim().is_empty() {
         return Ok(Err("the clone holds changes to file and no MSG= names the commit: make file-staged MSG=\"<subject>\"".to_owned()));
@@ -345,7 +347,35 @@ fn committed(
         }
     }
     must(tree, &["commit", "-q", "-m", msg])?;
-    Ok(Ok((true, left, Vec::new())))
+    Ok(Ok((true, left, Vec::new(), split)))
+}
+
+/// THE REQUEST SPLIT AT ITS FILING (477 T308): of the clone's changed paths `changed` (NUL-separated), each feature's request.md
+/// past the md-size bar ([`archive::MD_BOUND`]) cut into its `request/` parts by `make request-split`'s own step
+/// ([`archive::request::write`], 477 T294, which stages the index and the parts, so step 2's commit takes them); a line each said.
+/// WHY: the session appends the GM's words to request.md most turns he speaks, and the split was run by hand, so a request.md past
+/// the bar reached `staging` whole and stood for the next lane gate's md-size red; every request the session writes reaches
+/// `staging` through this filing.
+fn requests_split(tree: &Path, changed: &str) -> Result<Vec<String>, String> {
+    let mut said = Vec::new();
+    for p in changed.split('\0').map(str::trim) {
+        let Some(feature) = p
+            .strip_prefix("specs/")
+            .and_then(|r| r.strip_suffix(&format!("/{}", archive::request::REQUEST)))
+            .filter(|f| !f.is_empty() && !f.contains('/'))
+        else {
+            continue;
+        };
+        let parts = archive::request::write(&tree.join("specs").join(feature))?;
+        if !parts.is_empty() {
+            said.push(format!(
+                "file-staged: {p} was past the {}-byte md-size bar, so it was split (make request-split, 477 T294) and filed with its parts: {}",
+                archive::MD_BOUND,
+                parts.iter().map(|part| format!("specs/{feature}/{part}")).collect::<Vec<_>>().join(", ")
+            ));
+        }
+    }
+    Ok(said)
 }
 
 /// Steps 3 to 5 where another agent's uncommitted work stands in the clone (462 T626): the swap run in a scratch tree of the clone
@@ -626,11 +656,14 @@ fn run(
         "make file-staged",
         l7r_gate_reviews::reviews::clone_lock::WAIT,
     )?;
-    let (made, left, done) = match committed(tree, msg, files)? {
+    let (made, left, done, split) = match committed(tree, msg, files)? {
         Ok(done) => done,
         Err(why) => return Ok(refused(&why)),
     };
     let mut reply = filing(tree, &left, made, between)?;
+    for line in split {
+        let _ = writeln!(reply.stdout, "{line}");
+    }
     if !done.is_empty() {
         reply.stdout.insert_str(
             0,
