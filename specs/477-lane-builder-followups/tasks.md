@@ -40,3 +40,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T256 the tree-readers scan (477 T122's kept/readers.rs, as 477 T251+T252 b3ac8746e4 left it) leaves an inline 'mod tests { }' module out of a function's path, so a test named by its true path (crate::x::tests::name) is wrongly refused as unnamed - seen by T251+T252's builder
       research: rendering
+- [ ] T257 the pool-idle Stop still costs 2.58G instructions (2.7-10.8 s wall, median 6.4 s, load 37-108 on 22 cores, 2026-12-09) after T249: keep its parsed state across Stops keyed by builder-pool.log's and l7r-lane/lane.jsonl's size and mtime and the refs it reads (callgrind: policy::ranked::ranked_in 1.09G, board_in 0.49G, repairs::runner::runners_open 0.43G, lane_log::objects parse 0.42G, heartbeat::standing_in 0.29G; rust/guard/shared/src/lane_wake/reading.rs is per Stop), decisions held identical by the pool-idle-hooks suite; target under 2 s
+      research: rendering
+- [ ] T258 record each Stop guard's seconds in a timing row (rust/guard's protocol::run, one row per guard a Stop) so a regression like T249's (pool-idle-hooks 22-60 s against 1.2 s for the other six) shows without a hand measurement
+      research: rendering

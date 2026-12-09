@@ -131,6 +131,7 @@ fn the_decision_asks_the_memory_then_the_count_then_the_base() {
         counted: 0,
         builders: 2,
         memory: Some((at(8 * G), 7 * G)),
+        read: None,
     };
     let plain = pick(&["T3"], false);
     assert!(matches!(refusal(&pool, &plain), Some(Refusal::Line { .. })));
@@ -190,6 +191,7 @@ fn an_arbiter_tooling_fix_s_handout_yields_to_no_owed_repair() {
         &clone.join("specs/477-lane/arbiter.jsonl"),
         "{\"trigger\": \"ask:lane-x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"a.rs: read all\"}\n{\"trigger\": \"ask:lane-y-done\", \"fix\": \"open\", \"tooling_fix\": \"b.rs\"}\n{\"status\": \"done\", \"fix_of\": \"ask:lane-y-done\"}\n",
     );
+    let reading = crate::lane_wake::Reading::new(common.clone());
     let mut pool = Pool {
         common: &common,
         clone: &clone,
@@ -197,6 +199,8 @@ fn an_arbiter_tooling_fix_s_handout_yields_to_no_owed_repair() {
         counted: 0,
         builders: 2,
         memory: Some((at(5 * G), 7 * G)),
+        // 477 T249: the owed repairs read over a caller's reading, as the pool-idle Stop gives its own
+        read: Some(&reading),
     };
     assert_eq!(refusal(&pool, &pick(&["T5"], false)), None);
     assert_eq!(
