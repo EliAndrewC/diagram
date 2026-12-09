@@ -347,8 +347,9 @@ pub(super) fn judge(
 pub(super) struct Scope {
     tasks: BTreeSet<String>,
     withdrawn: BTreeSet<String>,
-    /// the blocks outside every task's section it answers for: None every one (451 T84's push, `make plan-delta`'s), else these keys
-    /// alone - a tick's, the blocks holding a feature-level decision its section cites (477 T311, [`cited_scope`])
+    /// the blocks outside every task's section it answers for: None every one (`make plan-delta`'s, a push with no base read), else
+    /// these keys alone - a tick's, the blocks holding a feature-level decision its section cites (477 T311, [`cited_scope`]); a
+    /// push's, those and the blocks it changes or removes (477 T317, [`push_scope`])
     outside: Option<BTreeSet<String>>,
 }
 
@@ -421,6 +422,59 @@ fn cited_scope(
         withdrawn: wide.withdrawn,
         outside: Some(outside),
     }
+}
+
+/// The scope of a push (477 T317), `tasks` and `plan` at the reference, `was` the tasks and the plan at the range's base (None: no
+/// base read, 451 T84's whole scope, [`scope_of`]): what the push LANDS - each task it ticks, its section and what it cites
+/// ([`cited_scope`]) - and what it CHANGES that a ticked task or no task owns - a ticked task's section, a block outside every task's
+/// section, either one it removes. A block the push leaves as it was is no push's to ask: the tick named it (477 T311) and `make
+/// plan-delta` bundles it. An open task's section stays its own tick's (451 T84). WHY: as 477 T311's, under review-tier builder each
+/// builder's review clears its own section alone, so 451 T84's scope held every push of a busy feature on blocks no landing task
+/// touched (477's plan.md 33 KB).
+pub(super) fn push_scope(
+    tasks: &str,
+    plan: &str,
+    done: &str,
+    was: Option<(&str, &str)>,
+    number: &str,
+) -> Scope {
+    let Some((tasks_then, plan_then)) = was else {
+        return scope_of(tasks, &[]);
+    };
+    let ticked = |t: &str| scope_of(t, &[]).tasks;
+    let before = ticked(tasks_then);
+    let landed: Vec<String> = ticked(tasks).difference(&before).cloned().collect();
+    let landed: Vec<&str> = landed.iter().map(String::as_str).collect();
+    let sections = task_sections(plan);
+    // a landed section its tick archived (the promotion's tick) is read from plan-done.md for what it cites
+    let mut read = task_sections(done);
+    read.extend(sections.clone());
+    let mut scope = cited_scope(tasks, &landed, plan, &read, number);
+    let then = task_sections(plan_then);
+    let wide = scope_of(tasks, &[]);
+    scope.tasks.extend(
+        sections
+            .iter()
+            .filter(|(t, s)| wide.tasks.contains(*t) && then.get(*t) != Some(*s))
+            .map(|(t, _)| t.clone()),
+    );
+    let digests = |text: &str| -> BTreeMap<String, String> {
+        blocks(text)
+            .into_iter()
+            .map(|(k, b, _)| (k, block_digest(&b)))
+            .collect()
+    };
+    let (now, earlier) = (digests(plan), digests(plan_then));
+    let changed = now
+        .iter()
+        .filter(|(k, d)| earlier.get(*k) != Some(*d))
+        .map(|(k, _)| k.clone())
+        .chain(earlier.keys().filter(|k| !now.contains_key(*k)).cloned());
+    scope
+        .outside
+        .get_or_insert_with(BTreeSet::new)
+        .extend(changed);
+    scope
 }
 
 /// [`owed`] for a tick of `asked` alone (feature 451 T84): the blocks outside every task's section, and the sections of `asked` and of
@@ -566,8 +620,9 @@ fn in_scope(
                     scope.contains(*t) && !cleared(t) && !stub
                 };
                 // a removed block outside every task's section: a tick's scope never holds it (477 T311), what it cites being read
-                // from the live plan
-                return (own.is_empty() && held.outside.is_none()) || own.iter().any(owes);
+                // from the live plan; a push's where the push removes it (477 T317)
+                let shared = held.outside.as_ref().is_none_or(|keys| keys.contains(gone));
+                return (own.is_empty() && shared) || own.iter().any(owes);
             }
             // a block inside no task's section always; inside several (a bundle's, 451 T141) where `scope` holds any of them; inside a
             // task's own section, never for a task a heading there only names (451 T180: 449 T377's heading names T351, whose section

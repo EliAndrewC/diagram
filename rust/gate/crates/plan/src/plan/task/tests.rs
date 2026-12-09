@@ -482,3 +482,5 @@ fn a_heading_that_names_a_ticked_task_leaves_none_of_its_own_section_behind() {
     );
     assert_eq!(owed_for(&dir, &["T03"]), None);
 }
+
+mod push;

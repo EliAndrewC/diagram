@@ -241,6 +241,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T317": {
+   "section_sha256": "b6b58faf08376cb122874ce43cc8e1bf1f2e6e6a6232b4ccc788d8265af1ef5c",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T317-D1",
+     "summary": "The push asks the landed tasks' cited scope (as 477 T311's tick) AND every block the range changes or removes outside an open task's section - the union of the task line's two alternatives.",
+     "class": "within",
+     "why": "The task line offers either narrowing; the union asks strictly more than either alone, so nothing the push lands or changes escapes review (feature 243's purpose). It drops only blocks the push neither lands nor changes, which is the defect the task fixes (a gate refusing good work for blocks no builder's review covers)."
+    },
+    {
+     "id": "T317-D2",
+     "summary": "What the push lands is read from the range (boxes ticked at the reference, open/absent at the base, tasks.md and tasks-done.md joined), not from L7R_LAND_TICKS or the lane batch; at a hand-in HEAD is the base so only a missing plan or record holds.",
+     "class": "within",
+     "why": "A mechanism choice for reading the scope; it covers lane batches of several features, hand landings and promotion pushes alike and narrows nothing asked. The hand-in case leaves the builder's own section to the tick, which already asks it (477 T311)."
+    },
+    {
+     "id": "T317-D3",
+     "summary": "A shared block changed since its review but before the range (already on the branch pushed to) is not asked or named by the push; the tick names it and make plan-delta bundles it.",
+     "class": "within",
+     "why": "This is the task line's second alternative, 'have the shared blocks reviewed only when they change': such a block changed in an earlier range, which under D1 asked it then (or, in an open task's section, its own tick does, 451 T84). The push lands nothing new of it, so feature 243's purpose - decisions reviewed before they land - is not reached by it."
+    },
+    {
+     "id": "T317-D4",
+     "summary": "Review tiers past builder are unchanged: plan push asks push_owed only at builder tier, the develop-to-main tier review standing in otherwise.",
+     "class": "within",
+     "why": "Preserves existing behavior outside the task's stated scope (review-tier builder); no change, no narrowing."
+    },
+    {
+     "id": "T317-D5",
+     "summary": "A range that resolves to no commit keeps 451 T84's whole-plan scope rather than asking nothing.",
+     "class": "within",
+     "why": "Falls back to the stricter existing scope; asks more, not less."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -414,6 +452,18 @@
   },
   "### T316 Approach (checklist part A)": {
    "sha256": "621908c38b2c2eed5718f2c13d0cfc31227cd07a13c4d6d0a61fba078d34e65e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T317 (under review-tier builder the push still asked a CLEAR review of a feature's whole plan, which no builder's review covers)": {
+   "sha256": "5c5380760fa1d41c571bf72c840d4972a484e498337a8018024631521d854d1a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T317 Approach (checklist part A)": {
+   "sha256": "78614a89cd2a7b632501dbedbd2eb2bc097e84a6920189665905af331c1d4022",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -877,6 +927,46 @@
      "summary": "Exits and done: red tests (both stub forms, plus a new stub_block case) pass, make builder-checks CRATE=rust/gate/crates/plan green, and the live make plan-delta F=477 bundles no stub; a claim it cannot be done goes through make arbiter-ask.",
      "class": "within",
      "why": "Tests whose only effect is to make the requested skip happen and keep happening enforce the request (GM 2026-09-20); no unrequested verification."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T317 (under review-tier builder the push still asked a CLEAR review of a feature's whole plan, which no builder's review covers)",
+    "### T317 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T317-D1",
+     "summary": "The push asks the landed tasks' cited scope (as 477 T311's tick) AND every block the range changes or removes outside an open task's section - the union of the task line's two alternatives.",
+     "class": "within",
+     "why": "The task line offers either narrowing; the union asks strictly more than either alone, so nothing the push lands or changes escapes review (feature 243's purpose). It drops only blocks the push neither lands nor changes, which is the defect the task fixes (a gate refusing good work for blocks no builder's review covers)."
+    },
+    {
+     "id": "T317-D2",
+     "summary": "What the push lands is read from the range (boxes ticked at the reference, open/absent at the base, tasks.md and tasks-done.md joined), not from L7R_LAND_TICKS or the lane batch; at a hand-in HEAD is the base so only a missing plan or record holds.",
+     "class": "within",
+     "why": "A mechanism choice for reading the scope; it covers lane batches of several features, hand landings and promotion pushes alike and narrows nothing asked. The hand-in case leaves the builder's own section to the tick, which already asks it (477 T311)."
+    },
+    {
+     "id": "T317-D3",
+     "summary": "A shared block changed since its review but before the range (already on the branch pushed to) is not asked or named by the push; the tick names it and make plan-delta bundles it.",
+     "class": "within",
+     "why": "This is the task line's second alternative, 'have the shared blocks reviewed only when they change': such a block changed in an earlier range, which under D1 asked it then (or, in an open task's section, its own tick does, 451 T84). The push lands nothing new of it, so feature 243's purpose - decisions reviewed before they land - is not reached by it."
+    },
+    {
+     "id": "T317-D4",
+     "summary": "Review tiers past builder are unchanged: plan push asks push_owed only at builder tier, the develop-to-main tier review standing in otherwise.",
+     "class": "within",
+     "why": "Preserves existing behavior outside the task's stated scope (review-tier builder); no change, no narrowing."
+    },
+    {
+     "id": "T317-D5",
+     "summary": "A range that resolves to no commit keeps 451 T84's whole-plan scope rather than asking nothing.",
+     "class": "within",
+     "why": "Falls back to the stricter existing scope; asks more, not less."
     }
    ]
   }

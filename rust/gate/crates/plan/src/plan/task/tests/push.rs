@@ -1,0 +1,160 @@
+//! RED FIRST (477 T317): THE PUSH ASKS WHAT IT LANDS, NEVER THE WHOLE PLAN. Under review-tier builder each builder's review clears its
+//! own section alone, so a busy feature's other blocks - its preamble, its summary, another task's section - stay owed, and the push
+//! (451 T84's scope: every ticked task's section and every block outside a task's section) refused every push of the feature's work
+//! though each landing task's own section was CLEAR. 477 T311 narrowed the tick the same way.
+
+use std::path::{Path, PathBuf};
+
+use super::super::super::status::{judge_held, push_scope};
+use super::super::super::tests::{current, feature_at, git, repo, run, write_json};
+use super::super::{push_owed, range_base};
+
+const T05: &str = "- the bath 10 x 8 ft (GUESS)";
+
+/// A feature reviewed CLEAR whole - its preamble holding D1, a summary, the ticked T04, the open T05 and T06 - whose T05 section reads
+/// `t05`; then its preamble, summary and T06 edited past a typo with nobody's review since, and that committed as the push's base.
+fn base_of(t05: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, String) {
+    let root = repo();
+    let plan = format!("# plan\n\n**D1 - a decision.** Each tub by a door.\n\n## Summary\n\n- the baths of one house\n\n## T04 the drain\n\n- one drain a tub\n\n## T05 the bath\n\n{t05}\n\n## T06 the wells\n\n- a well by the kitchen\n");
+    let dir = feature_at(&root, Some(&plan), None, "375-x");
+    let boxes = "# Tasks\n\n- [x] T04 the drain\n- [ ] T05 the bath\n- [ ] T06 the wells\n";
+    std::fs::write(dir.join("tasks.md"), boxes).unwrap();
+    let src = write_json(&root, "w.json", &current(&[], "CLEAR", &plan));
+    assert_eq!(
+        run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
+        0
+    );
+    let stale = plan
+        .replace(
+            "Each tub by a door.",
+            "Each tub by a door, and a drain beside it.",
+        )
+        .replace(
+            "- the baths of one house",
+            "- the baths and wash-houses of one compound",
+        )
+        .replace(
+            "- a well by the kitchen",
+            "- a well by the kitchen, its depth to be measured",
+        );
+    std::fs::write(dir.join("plan.md"), stale).unwrap();
+    std::fs::remove_file(root.join("w.json")).unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    (root, dir, base)
+}
+
+/// T05 ticked, and `plan` applied to plan.md, committed: the push's range from `base`. The rules the push refused on, each feature's.
+fn landed(root: &Path, dir: &Path, base: &str, plan: impl Fn(&str) -> String) -> Vec<String> {
+    let boxes = std::fs::read_to_string(dir.join("tasks.md")).unwrap();
+    std::fs::write(
+        dir.join("tasks.md"),
+        boxes.replace("- [ ] T05", "- [x] T05"),
+    )
+    .unwrap();
+    let text = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    std::fs::write(dir.join("plan.md"), plan(&text)).unwrap();
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "work"]);
+    push_owed(root, &format!("{base}...HEAD"), "HEAD")
+        .into_iter()
+        .map(|(f, rule, reason)| format!("{f} {rule} {reason}"))
+        .collect()
+}
+
+#[test]
+fn the_push_asks_the_sections_it_lands_and_what_they_cite_never_the_rest_of_the_plan() {
+    // T05 lands citing nothing: the stale preamble, summary and open T06, unchanged by the push, refuse nothing
+    let (root, dir, base) = base_of(T05);
+    let found = landed(&root, &dir, &base, str::to_owned);
+    assert!(found.is_empty(), "{found:?}");
+    // a T05 that cites D1 answers for the block holding it
+    let (root, dir, base) = base_of("- the bath 10 x 8 ft (GUESS), by D1's door");
+    let found = landed(&root, &dir, &base, str::to_owned);
+    assert!(
+        found.len() == 1 && found[0].contains("preamble") && !found[0].contains("Summary"),
+        "{found:?}"
+    );
+    // ...and so does one its tick archived to plan-done.md, as a promotion's tick does
+    let cited = "## T05 the bath\n\n- the bath 10 x 8 ft (GUESS), by D1's door\n\n";
+    let (root, dir, base) = base_of("- the bath 10 x 8 ft (GUESS), by D1's door");
+    std::fs::write(dir.join("plan-done.md"), format!("# done\n\n{cited}")).unwrap();
+    let found = landed(&root, &dir, &base, |p| p.replace(cited, ""));
+    assert!(
+        found.len() == 1 && found[0].contains("preamble") && !found[0].contains("T05"),
+        "{found:?}"
+    );
+}
+
+#[test]
+fn the_push_asks_every_block_outside_a_task_s_section_it_changes_and_every_ticked_section() {
+    // a summary the push itself changes is asked, the preamble it leaves is not
+    let (root, dir, base) = base_of(T05);
+    let found = landed(&root, &dir, &base, |p| {
+        p.replace("of one compound", "of one compound and its farms")
+    });
+    assert!(
+        found.len() == 1 && found[0].contains("## Summary") && !found[0].contains("preamble"),
+        "{found:?}"
+    );
+    // ...so is a ticked task's section it changes, and one it removes
+    let (root, dir, base) = base_of(T05);
+    let found = landed(&root, &dir, &base, |p| {
+        p.replace("- one drain a tub", "- two drains a tub, one to the garden")
+    });
+    assert!(
+        found.len() == 1 && found[0].contains("## T04 the drain") && !found[0].contains("Summary"),
+        "{found:?}"
+    );
+    let (root, dir, base) = base_of(T05);
+    let found = landed(&root, &dir, &base, |p| {
+        p.replace(
+            "## Summary\n\n- the baths and wash-houses of one compound\n\n",
+            "",
+        )
+    });
+    assert!(
+        found.len() == 1 && found[0].contains("(removed) ## Summary"),
+        "{found:?}"
+    );
+    // an open task's section the push changes is still its own tick's to ask (451 T84)
+    let (root, dir, base) = base_of(T05);
+    let found = landed(&root, &dir, &base, |p| {
+        p.replace("its depth to be measured", "its depth 30 ft")
+    });
+    assert!(found.is_empty(), "{found:?}");
+}
+
+#[test]
+fn a_range_s_base_is_its_merge_base_its_left_side_or_itself() {
+    let (root, _dir, base) = base_of(T05);
+    assert_eq!(
+        range_base(&root, &format!("{base}...HEAD")),
+        Some(base.clone())
+    );
+    assert_eq!(
+        range_base(&root, &format!("{base}..HEAD")),
+        Some(base.clone())
+    );
+    assert_eq!(range_base(&root, "HEAD"), Some(base.clone()));
+    assert_eq!(range_base(&root, "nosuch...HEAD"), None);
+    assert_eq!(range_base(&root, "nosuch"), None);
+}
+
+#[test]
+fn a_push_whose_base_is_unread_keeps_the_whole_scope_of_451_t84() {
+    let (_root, dir, _) = base_of(T05);
+    let read = |f: &str| std::fs::read_to_string(dir.join(f)).unwrap();
+    let (tasks, plan, review) = (read("tasks.md"), read("plan.md"), read("plan-review.json"));
+    let held = |was: Option<(&str, &str)>| {
+        let scope = push_scope(&tasks, &plan, "", was, "375");
+        judge_held(Some(plan.as_bytes()), Some(&review), None, "", Some(&scope))
+            .map(|(.., keys)| keys)
+    };
+    assert_eq!(
+        held(None),
+        Some(vec!["preamble".to_owned(), "## Summary".to_owned()])
+    );
+    assert_eq!(held(Some((&tasks, &plan))), None);
+}

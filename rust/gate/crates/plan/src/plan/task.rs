@@ -10,7 +10,7 @@ use serde_json::Value;
 use super::history::History;
 use super::lint;
 use super::sections::{leading_tasks, ordered_sections, re, task_sections, wording_only, TASK_ID};
-use super::status::{judge_held, owed, owed_for, scope_of, section_clear, task_current, RECORD};
+use super::status::{judge_held, owed, owed_for, push_scope, section_clear, task_current, RECORD};
 use super::today;
 
 fn read(path: &Path) -> String {
@@ -352,6 +352,22 @@ pub fn touched_features(root: &Path, range: &str) -> Vec<String> {
     out.into_iter().collect()
 }
 
+/// The commit a push's `range` is read from (477 T317): `a...b`'s merge base, `a..b`'s `a`, a lone ref itself (the hand-in's base, its
+/// delta the working tree against it); None where it names no commit.
+pub(super) fn range_base(root: &Path, range: &str) -> Option<String> {
+    let side = |s: &str| if s.is_empty() { "HEAD" } else { s }.to_owned();
+    let base = if let Some((a, b)) = range.split_once("...") {
+        super::git_line(root, &["merge-base", &side(a), &side(b)])
+    } else {
+        side(range.split_once("..").map_or(range, |(a, _)| a))
+    };
+    let sha = super::git_line(
+        root,
+        &["rev-parse", "--verify", "-q", &format!("{base}^{{commit}}")],
+    );
+    (!base.is_empty() && !sha.is_empty()).then_some(sha)
+}
+
 /// A ticked task is a column-zero line, in either case: an indented research box is part of its task.
 fn has_ticked(tasks: &str) -> bool {
     tasks
@@ -378,6 +394,7 @@ pub(super) fn push_held(
     reference: &str,
 ) -> Vec<(String, &'static str, String, Vec<String>)> {
     let mut out = Vec::new();
+    let base = range_base(root, range);
     for feature in touched_features(root, range) {
         let Some(tasks) = show(root, reference, &format!("{feature}/tasks.md")) else {
             continue;
@@ -399,13 +416,35 @@ pub(super) fn push_held(
         let plan = show(root, reference, &format!("{feature}/plan.md"));
         let done = l7r_shared::speckit::archive::text(&at, l7r_shared::speckit::archive::PLAN_DONE);
         let history = History::new(&root.join(&feature).join("plan.md"), reference);
-        // the push answers for the ticked tasks' sections and the shared blocks, never an open task's (feature 451 T84)
+        // the push answers for what it lands and what it changes, never an open task's section (feature 451 T84) nor a block it
+        // leaves as it was (477 T317, `push_scope`): the tasks and the plan at the range's base read beside the reference's
+        let then = base.as_deref().map(|b| {
+            let at = |rel: &str| {
+                show(root, b, &format!("{feature}/{rel}"))
+                    .map(|t| String::from_utf8_lossy(&t).into_owned())
+            };
+            let tasks = l7r_shared::speckit::tasks::joined(
+                &at("tasks.md").unwrap_or_default(),
+                &l7r_shared::speckit::archive::text(&at, l7r_shared::speckit::archive::TASKS_DONE),
+            );
+            (tasks, at("plan.md").unwrap_or_default())
+        });
+        let text = String::from_utf8_lossy(plan.as_deref().unwrap_or_default());
+        let number = feature.trim_start_matches("specs/");
+        let number = number.split('-').next().unwrap_or_default();
+        let scope = push_scope(
+            &tasks,
+            &text,
+            &done,
+            then.as_ref().map(|(t, p)| (t.as_str(), p.as_str())),
+            number,
+        );
         if let Some((rule, reason, blocks)) = judge_held(
             plan.as_deref(),
             review.as_deref(),
             Some(&history),
             &done,
-            Some(&scope_of(&tasks, &[])),
+            Some(&scope),
         ) {
             out.push((feature, rule, reason, blocks));
         }
