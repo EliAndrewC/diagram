@@ -66,3 +66,7 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > The "PreToolUse hooks" look like they're still taking areally long time to run BTW
 
 > Also, our hooks, such as our pre-tool use hooks and such, still seem to be taking a noticeable amount of time. So please look at that while I'm gone. I would expect them to take, in total, no more than a second or two. And even that, quite frankly, is kind of outrageous. Like, if they're taking longer than a fraction of a second in total, then it's at least worth asking why, even if we ultimately decide that the answer is yes and that it's okay.
+
+> But do you know what I mean about that, where we could try to do something, like, for instance, turning on the pre-review for builders, which I think we clearly need some version of, and then try to holistically measure how that works, because this will be a process decision. So, it will have its own ident if it doesn't already, or if it doesn't fall under some existing ident, which it probably does 'cause it's like a setting, right? So, if it doesn't, then it probably should. And then we measure how it goes, and we then measure how it's going after a, a couple of days or some number of tasks, and then we measure again much later how it's going, some number of tasks in a week, or more generally, just a much higher number of tasks. And then we see how well it works.
+
+(the GM, 2026-12-09 morning; filed as 477 T289 baseline, T290 switch and process decision; escalation-check ruled his proposal is the approval)
