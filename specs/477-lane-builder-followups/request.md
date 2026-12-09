@@ -56,3 +56,7 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 
 > Wait EVERY feature's ticked tasks?!  Or just the recent ones?
 > Every feature is a huge mistake - we have hundreds of them - thousands of tasks,most of them old/outdated
+
+> okay yeah honestly maybe we just cancel this task entirely since it sounds dangerous in terms of token consumption
+
+> you can resume other briefs/tasks though
