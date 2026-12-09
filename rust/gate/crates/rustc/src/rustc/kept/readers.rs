@@ -7,9 +7,12 @@
 //! What the others read stood still since they passed, so their green stands as it was.
 //!
 //! What holds the names true: every line of the crate's sources that names the tree (`CARGO_MANIFEST_DIR`, `top()`, `toplevel()`) lies
-//! in a named test or module, or in a helper whose every caller in its file is a named test ([`unnamed_readers`]), the run refused
-//! otherwise. Label: the algorithmically easier route - a source scan by lines, as `undeclared` scans for the readers; a helper called
-//! from another file is seen only where its own path is named, so such a helper's module is named whole (`checks::documents::`).
+//! in a named test or module, or in a helper whose every caller is a named test ([`unnamed_readers`]), the run refused otherwise. A
+//! function ends at its closing brace, so a line between functions is its module's (477 T252); a helper's callers are looked for
+//! wherever it is seen - a private one's module and the modules under it, any other every file of the crate (477 T251). Label: the
+//! algorithmically easier route - a source scan by lines, as `undeclared` scans for the readers, its strings, characters and
+//! comments blanked first; a call is its name followed by `(`, so a like-named function's call is counted too and refuses on the
+//! safe side.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -19,8 +22,8 @@ use fancy_regex::Regex;
 use super::{metadata_list, re, World, TREE_READER};
 use crate::Reply;
 
-/// A function's opening line, its name captured.
-static FN_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(?:pub(?:\([^)]*\))?\s+)?fn\s+(\w+)"));
+/// A function's opening line, its visibility and its name captured.
+static FN_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(pub(?:\([^)]*\))?\s+)?fn\s+(\w+)"));
 
 /// The tests a crate names as its readers of the tree (`[package.metadata.l7r] readers`), each a libtest name filter: a test's path
 /// from its crate's root (`checks::spec_lint::tests::this_feature_s_own_spec_passes_checks_1_and_3`), or a module's ending in `::`.
@@ -40,14 +43,17 @@ pub(in super::super) fn unnamed_readers(root: &Path, found: &[PathBuf]) -> Vec<S
         let mut files = Vec::new();
         super::super::rust_sources(&src, &mut files);
         files.sort();
-        for file in files {
-            let text = std::fs::read_to_string(&file).unwrap_or_default();
+        let sources: Vec<Source> = files
+            .iter()
+            .map(|file| Source::read(file, &module_of(file, &src)))
+            .collect();
+        for (file, source) in files.iter().zip(&sources) {
             let shown = file
                 .strip_prefix(root)
-                .unwrap_or(&file)
+                .unwrap_or(file)
                 .display()
                 .to_string();
-            for (line, path) in unnamed_in(&text, &module_of(&file, &src), &readers) {
+            for (line, path) in unnamed_in(source, &sources, &readers) {
                 unnamed.push(format!("{shown}:{line} {path}"));
             }
         }
@@ -75,49 +81,186 @@ fn named(readers: &[String], path: &str) -> bool {
     readers.iter().any(|r| path.starts_with(r.as_str()))
 }
 
-/// The lines of one file that name the tree outside a named reader, each with its function's path (its module's, `<module>::`, for a
-/// line in no function).
-fn unnamed_in(text: &str, module: &str, readers: &[String]) -> Vec<(usize, String)> {
-    let lines: Vec<&str> = text.lines().collect();
-    let path_of = |name: &str| {
-        if module.is_empty() {
+/// One function of a file: its name, its first and last lines (from 0), and whether it is private to its module.
+struct Func {
+    name: String,
+    start: usize,
+    end: usize,
+    private: bool,
+}
+
+/// One source file as the scan reads it: its module path, its lines as written and with strings, characters and comments blanked,
+/// and its functions in the order of their first lines.
+struct Source {
+    module: String,
+    lines: Vec<String>,
+    code: Vec<String>,
+    fns: Vec<Func>,
+}
+
+impl Source {
+    fn read(file: &Path, module: &str) -> Self {
+        let text = std::fs::read_to_string(file).unwrap_or_default();
+        let code: Vec<String> = blanked(&text).lines().map(str::to_owned).collect();
+        let fns = code
+            .iter()
+            .enumerate()
+            .filter_map(|(i, l)| {
+                let caps = FN_LINE.captures(l).ok()??;
+                Some(Func {
+                    name: caps[2].to_owned(),
+                    start: i,
+                    end: fn_end(&code, i, caps[0].len()),
+                    private: caps.get(1).is_none(),
+                })
+            })
+            .collect();
+        Source {
+            module: module.to_owned(),
+            lines: text.lines().map(str::to_owned).collect(),
+            code,
+            fns,
+        }
+    }
+
+    /// A name's path from the crate's root, as libtest names a test in this file.
+    fn path_of(&self, name: &str) -> String {
+        if self.module.is_empty() {
             name.to_owned()
         } else {
-            format!("{module}::{name}")
+            format!("{}::{name}", self.module)
         }
-    };
-    // each function's name and its first line, in order
-    let fns: Vec<(usize, String)> = lines
-        .iter()
-        .enumerate()
-        .filter_map(|(i, l)| Some((i, FN_LINE.captures(l).ok()??[1].to_owned())))
-        .collect();
-    let body = |at: usize| {
-        let end = fns
-            .iter()
-            .map(|(i, _)| *i)
-            .find(|i| *i > at)
-            .unwrap_or(lines.len());
-        lines[at..end].join("\n")
-    };
-    let is_test = |at: usize| {
-        lines[..at]
+    }
+
+    /// The innermost function whose lines hold line `i`, none for a line between functions.
+    fn owner(&self, i: usize) -> Option<&Func> {
+        self.fns.iter().rev().find(|f| f.start <= i && i <= f.end)
+    }
+
+    /// Is the function opening at line `at` a test: `#[test]` among the attributes and comments just above it?
+    fn is_test(&self, at: usize) -> bool {
+        self.lines[..at]
             .iter()
             .rev()
             .take_while(|l| l.trim_start().starts_with("#[") || l.trim_start().starts_with("//"))
             .any(|l| l.trim() == "#[test]")
-    };
+    }
+
+    /// Does this file see a function of module `of`: any where it is public, else where this file is that module or one under it?
+    fn sees(&self, of: &str, private: bool) -> bool {
+        !private
+            || of.is_empty()
+            || self.module == of
+            || self.module.starts_with(&format!("{of}::"))
+    }
+}
+
+/// `text` with every string, character and comment blanked to spaces, its line breaks kept where they were.
+fn blanked(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let at = |j: usize| chars.get(j).copied();
+    let mut out = String::with_capacity(text.len());
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        let ident_before = i > 0 && (chars[i - 1].is_alphanumeric() || chars[i - 1] == '_');
+        // where the blanked span ends, exclusive; `i` for none
+        let end = match (c, at(i + 1)) {
+            ('/', Some('/')) => chars[i..]
+                .iter()
+                .position(|c| *c == '\n')
+                .map_or(chars.len(), |n| i + n),
+            ('/', Some('*')) => {
+                let (mut j, mut depth) = (i + 2, 1);
+                while j < chars.len() && depth > 0 {
+                    match (chars[j], at(j + 1)) {
+                        ('/', Some('*')) => (depth, j) = (depth + 1, j + 1),
+                        ('*', Some('/')) => (depth, j) = (depth - 1, j + 1),
+                        _ => {}
+                    }
+                    j += 1;
+                }
+                j
+            }
+            ('"', _) => {
+                let mut j = i + 1;
+                while j < chars.len() && chars[j] != '"' {
+                    j += if chars[j] == '\\' { 2 } else { 1 };
+                }
+                j + 1
+            }
+            ('r', _) if !ident_before || chars[i - 1] == 'b' => {
+                let hashes = chars[i + 1..].iter().take_while(|c| **c == '#').count();
+                let body = i + 2 + hashes;
+                if at(i + 1 + hashes) == Some('"') {
+                    (body..chars.len())
+                        .find(|j| chars[*j] == '"' && (1..=hashes).all(|h| at(j + h) == Some('#')))
+                        .map_or(chars.len(), |j| j + 1 + hashes)
+                } else {
+                    i
+                }
+            }
+            ('\'', Some('\\')) => (i + 2..chars.len())
+                .find(|j| chars[*j] == '\'')
+                .map_or(chars.len(), |j| j + 1),
+            ('\'', _) if at(i + 2) == Some('\'') => i + 3,
+            _ => i,
+        };
+        if end == i {
+            out.push(c);
+            i += 1;
+        } else {
+            let end = end.min(chars.len());
+            out.extend(
+                chars[i..end]
+                    .iter()
+                    .map(|c| if *c == '\n' { '\n' } else { ' ' }),
+            );
+            i = end;
+        }
+    }
+    out
+}
+
+/// The last line of the function opening at line `start`, its signature read from byte `from` of that line on: where its body's
+/// braces close, or where a `;` ends a function with no body.
+fn fn_end(code: &[String], start: usize, from: usize) -> usize {
+    let (mut nest, mut braces) = (0i64, 0i64);
+    for (i, line) in code.iter().enumerate().skip(start) {
+        let text = if i == start { &line[from..] } else { line };
+        for c in text.chars() {
+            match c {
+                '(' | '[' => nest += 1,
+                ')' | ']' => nest -= 1,
+                ';' if braces == 0 && nest == 0 => return i,
+                '{' => braces += 1,
+                '}' => {
+                    braces -= 1;
+                    if braces == 0 {
+                        return i;
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    code.len() - 1
+}
+
+/// The lines of one file that name the tree outside a named reader, each with its function's path (its module's, `<module>::`, for a
+/// line in no function).
+fn unnamed_in(source: &Source, sources: &[Source], readers: &[String]) -> Vec<(usize, String)> {
     let mut unnamed = Vec::new();
-    for (i, line) in lines.iter().enumerate() {
+    for (i, line) in source.lines.iter().enumerate() {
         if !TREE_READER.is_match(line).unwrap_or(false) {
             continue;
         }
-        let Some((at, name)) = fns.iter().rev().find(|(at, _)| *at <= i) else {
+        let Some(func) = source.owner(i) else {
             // a line in no function: its module named whole, the crate's root only by the empty name
-            let own = if module.is_empty() {
+            let own = if source.module.is_empty() {
                 String::new()
             } else {
-                format!("{module}::")
+                format!("{}::", source.module)
             };
             if !named(readers, &own) {
                 unnamed.push((
@@ -131,26 +274,41 @@ fn unnamed_in(text: &str, module: &str, readers: &[String]) -> Vec<(usize, Strin
             }
             continue;
         };
-        let path = path_of(name);
+        let path = source.path_of(&func.name);
         if named(readers, &path) {
             continue;
         }
-        // a helper is covered by its callers: every function of its file that calls it a named test
-        let call = re(&format!(r"\b{name}\s*\("));
-        let callers: Vec<&(usize, String)> = fns
-            .iter()
-            .filter(|(c, _)| c != at && call.is_match(&body(*c)).unwrap_or(true))
-            .collect();
-        let covered = !is_test(*at)
-            && !callers.is_empty()
-            && callers
-                .iter()
-                .all(|(c, n)| is_test(*c) && named(readers, &path_of(n)));
-        if !covered {
+        if source.is_test(func.start) || !covered(source, func, sources, readers) {
             unnamed.push((i + 1, path));
         }
     }
     unnamed
+}
+
+/// Is helper `func` of `source` covered by its callers: one at least, and every one a named test, in every file that sees it - a call
+/// outside any function no test's?
+fn covered(source: &Source, func: &Func, sources: &[Source], readers: &[String]) -> bool {
+    let call = re(&format!(r"(?<!fn )\b{}\s*\(", func.name));
+    let mut callers = 0;
+    for other in sources
+        .iter()
+        .filter(|o| o.sees(&source.module, func.private))
+    {
+        let own = std::ptr::eq(other, source);
+        for (j, line) in other.code.iter().enumerate() {
+            if own && (func.start..=func.end).contains(&j) || !call.is_match(line).unwrap_or(true) {
+                continue;
+            }
+            callers += 1;
+            let Some(caller) = other.owner(j) else {
+                return false;
+            };
+            if !other.is_test(caller.start) || !named(readers, &other.path_of(&caller.name)) {
+                return false;
+            }
+        }
+    }
+    callers > 0
 }
 
 /// The refusal where a crate names its readers but a line naming the tree lies outside them ([`unnamed_readers`]); none where all do.

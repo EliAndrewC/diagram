@@ -183,3 +183,84 @@ fn under_the_whole_tree_the_crate_s_own_files_and_the_manifests_run_it_whole() {
         [WHOLE, WHOLE, READERS, WHOLE, WHOLE, WHOLE]
     );
 }
+
+/// A helper whose callers in its own file are named tests, called by an unnamed test of another file, is no helper of the named ones
+/// (477 T251): its callers are looked for wherever its visibility reaches - a private one's module and the modules under it, any other
+/// the crate's every file.
+#[test]
+fn a_helper_called_from_another_file_by_an_unnamed_test_is_refused() {
+    let (root, _world) = readers_world();
+    let src = root.join("rust/a/src");
+    std::fs::create_dir_all(src.join("tree")).unwrap();
+    std::fs::write(src.join("lib.rs"), "mod tree;\nmod other;\n").unwrap();
+    std::fs::write(
+        src.join("tree.rs"),
+        "mod deep;\npub(crate) fn real() -> String { top() }\nfn own() -> String { top() }\n#[test]\nfn reads() { real(); own(); }\n",
+    )
+    .unwrap();
+    // `deep` sits under `tree`, so it reaches the private `own`; `other` reaches only the `pub(crate)` `real`
+    std::fs::write(
+        src.join("tree/deep.rs"),
+        "#[test]\nfn sees() { super::own(); }\n",
+    )
+    .unwrap();
+    std::fs::write(
+        src.join("other.rs"),
+        "/// not a call: real() in a comment\n#[test]\nfn uses() { crate::tree::real(); let _ = \"own()\"; }\n",
+    )
+    .unwrap();
+    let found = [root.join("rust/a/Cargo.toml")];
+    assert_eq!(
+        unnamed_readers(&root, &found),
+        [
+            "rust/a/src/tree.rs:2 tree::real".to_owned(),
+            "rust/a/src/tree.rs:3 tree::own".to_owned()
+        ]
+    );
+    std::fs::write(
+        root.join("rust/a/Cargo.toml"),
+        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::reads\", \"other::uses\", \"tree::deep::\"]\n",
+    )
+    .unwrap();
+    assert!(unnamed_readers(&root, &found).is_empty());
+    // a call outside any function - a static's initializer - is a caller no test is
+    std::fs::write(
+        src.join("other.rs"),
+        "static S: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| crate::tree::real());\n",
+    )
+    .unwrap();
+    assert_eq!(
+        unnamed_readers(&root, &found),
+        ["rust/a/src/tree.rs:2 tree::real".to_owned()]
+    );
+}
+
+/// A line naming the tree after a named test's body, outside every function, is its module's (477 T252): a function ends at its
+/// closing brace, a `{` or `}` in a string, a character or a comment not counted.
+#[test]
+fn a_module_item_after_a_named_test_s_body_is_its_module_s() {
+    let (root, _world) = readers_world();
+    let src = root.join("rust/a/src");
+    std::fs::write(src.join("lib.rs"), "mod tree;\n").unwrap();
+    std::fs::write(
+        src.join("tree.rs"),
+        "#[test]\nfn reads() {\n    let _ = (\"}\\\"}\", '}', '{', '\\'', r#\"{\"#, br\"}\"); /* { /* } */ } */ // }\n    let _: &'static str = env!(\"CARGO_MANIFEST_DIR\");\n}\nstatic S: &str = env!(\"CARGO_MANIFEST_DIR\");\ntrait T { fn t(&self) -> [u8; 2]; }\nconst C: &str = env!(\"CARGO_MANIFEST_DIR\");\nfn open() {\n    top()\n",
+    )
+    .unwrap();
+    let found = [root.join("rust/a/Cargo.toml")];
+    // a function never closed runs to the file's end
+    assert_eq!(
+        unnamed_readers(&root, &found),
+        [
+            "rust/a/src/tree.rs:6 tree::".to_owned(),
+            "rust/a/src/tree.rs:8 tree::".to_owned(),
+            "rust/a/src/tree.rs:10 tree::open".to_owned()
+        ]
+    );
+    std::fs::write(
+        root.join("rust/a/Cargo.toml"),
+        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::\"]\n",
+    )
+    .unwrap();
+    assert!(unnamed_readers(&root, &found).is_empty());
+}
