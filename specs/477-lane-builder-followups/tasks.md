@@ -48,6 +48,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T274 make lane's ticked-over-ejected listing (lane/ticked_ejected.rs, 477 T264 be9eea211e) names 461:T101 (r25) and 462:T549 (r1), 2026-11-28 ejects from before 477 T198 whose repairs the queue closed by its rule 3/4 with no done or moot line - clear an entry whose repair repairs::open no longer reads open, or moot r1 and r25; first confirm each task's change is on origin/main (477 T267's audit)
       research: rendering
+- [ ] T276 an owed round-arbiter trigger raises no reminder: ask:lane-477-T241 sat in arbiter-owed.json unruled from 2026-12-09T03:53Z to ~11:1Z (7 h) while every prompt's owed line said 'none due' and no Stop named it, found only by 477 T264's builder - name each owed arbiter trigger, with its age, on the owed line or in a Stop guard, the make arbiter-bundle TRIGGER= command beside it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
