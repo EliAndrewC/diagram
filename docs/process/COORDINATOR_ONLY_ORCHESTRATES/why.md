@@ -9,7 +9,7 @@ checked. The guard is `rust/guard/src/guards/coordinator_hooks.rs` (with `coordi
 
 ## Where the GM's words are
 
-Both rulings are the GM's (label `RULED`), and both are kept in `specs/461-landing-lane/request.md`:
+The rulings are the GM's (label `RULED`); the first two are kept in `specs/461-landing-lane/request.md`:
 
 - **2026-11-28** (461 T129), under the heading "The GM, 2026-11-28 (evening): the thin coordinator is to be enforced by tools, not
   remembered", his second quotation there: a promise that the session will act differently is to be presumed worthless without
@@ -18,6 +18,9 @@ Both rulings are the GM's (label `RULED`), and both are kept in `specs/461-landi
   until a limit shows", the quotation that opens "I'm continuing to see lots and lots of activity and diffs in this session". Its
   last words are the rule as he put it: the session was "supposed to be orchestration and talking to me". (461 T255 dates the
   ruling 2026-11-30; request.md files it under the evening heading of the 29th.)
+
+- **2026-12-09** (477 T273), under the heading "The GM, 2026-12-09 ~11:0Z (after a three-line CLAUDE.md note was filed as its own
+  builder task, 477 T272)" in `specs/477-lane-builder-followups/request.md`: rule (h), below.
 
 ## The first incident (2026-11-28): rules (a), (b) and (c)
 
@@ -70,6 +73,50 @@ Two days later the GM still saw the session's diffs scroll by (his words, above)
   design and ends at its report. The escape is `SCRATCH_READ_OK="<reason>" true`, a ten-minute permit of its own for the Read tool
   (an image, say), recorded.
 
+## The third ruling (2026-12-09): rule (h), the small doc edit
+
+On 2026-12-09 the coordinating session wanted a three-line note in the root `CLAUDE.md`. Rule (d) refused it, so the note was filed
+as its own builder task, 477 T272 - a brief, a builder, its checks and a hand-in for three lines - and `escalation-check` ruled
+that the wrong route. The GM, in his words:
+
+> Okay, so does a 1-line edit to CLAUDE.md need its own task?  That's a LOT of overhead, right? Does our tooling allow for "commit directly to staging" for things like this?
+
+> Yeah, because we have a LOT of markdown files and other doc files, so being able to tweak wording in them without a full task seems important.
+
+> How do we enforce the correct behavior for this kind of small write to save time and tokens in the future?
+
+The tooling already committed directly to `staging`: `make file-staged MSG= FILES=<paths>` files the coordinator's own commit
+there, with no builder, and the correctness tier promotes it. What stood in the way was the guard. And the only way past it,
+`COORDINATOR_EDIT_OK`, counts against the falsifier (more than two escapes a day) in `docs/process/audits/coordinator-guard.md`. So
+477 T273 made the cheap route the one the guard itself names:
+
+- **(h) passes** the main session's Edit of a `.md` file that (b) or (d) holds, where the edit is small: at most `SMALL_LINES` (6)
+  lines and `SMALL_BYTES` (1,200) bytes on either side, not `replace_all`. The pass carries one notice line naming its filing,
+  `make file-staged MSG="<subject>" FILES="<the doc>"`. Both sizes are GUESS knobs. The live case was a three-line note on its
+  anchor line (four lines); six leaves room for a sentence rewrapped, and 1,200 bytes is six lines of the docs' wrap, so a long
+  paragraph held on one line is not small.
+- **Still refused**, as a doc the session may not tweak alone:
+  - a generated file: `docs/generated/`, a feature's `archive/`, `plan-done.md`, `tasks-done.md`, and any file whose first five lines
+    say `DO NOT EDIT`;
+  - a pool map's `.notes.md`, which the engine reads (the delta's `ENGINE_DIRS` counts it as engine);
+  - a file under a `fixtures` directory, which a test reads;
+  - an edit that changes a quotation: a `>` line, or a span in straight, curly or corner quotes, from the old text that is missing
+    from the new. A straight-quoted value after `=` and the quotes inside a code span do not count. The GM's SOURCE blocks stay
+    `source_block_hooks`'.
+- **Still refused, by how it is written**: a Write (the whole file) and a shell write. Only the Edit tool states its old and new
+  text, so only an Edit can be judged small.
+- **What the refusal says**: for a `.md` doc refused for how it was written (a Write, a shell write, a larger edit, a changed
+  quotation), it opens with the reason and then the small-edit route with its limits; a builder's route and the escape come after.
+  So the session reads the cheap way in the error itself, not "brief a builder", which is the GM's question of enforcement. A file
+  refused for what it is (generated, a pool map's notes, a fixture) takes no small edit, so its refusal names what changes it and
+  a builder instead (message-check's FAIL of the first wording, which offered the route there too).
+- **Untouched**: a spec's `spec.md` and `plan.md` stay with rule (a) and the `spec-cycle` agent, as the feature's contract; files
+  that are not `.md` stay with (b) or (d).
+
+Falsifier for (h): a doc edit filed this way that a later check refuses or reverts (a broken link, a stale term, a check owed on
+the page), or the knobs passing an edit a builder's review would have caught. Either moves the knobs down or adds the file to the
+refused list.
+
 ## What counts as a write
 
 A Bash command's writes are judged as an Edit's are, by `shared::tree::written`, the event log's own reading of `writes`: a
@@ -95,7 +142,7 @@ patch given on stdin; `git pull`, `reset`, `revert`, `clean` and a whole-tree `c
 T148's line); a formatter (`cargo fmt`); a script run by name; a path only a shell variable or a computed Python expression names;
 a Python literal naming a file not yet on disk.
 
-**Never refused:** `request.md`, `tasks.md`, the reviewer notes, their coverage ledger, the review ledger, the git directory,
+**Never refused:** a small Edit of a `.md` doc ((h)), `request.md`, `tasks.md`, the reviewer notes, their coverage ledger, the review ledger, the git directory,
 scratch (but for (g)'s Read), a pool tree's files, every call of a subagent (but for (f)), a session whose clone does not resolve,
 and a clone with no pool.
 
