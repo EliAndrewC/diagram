@@ -274,42 +274,7 @@ Decisions:
 
 **Decided by a measurement?** no
 
-### T311 (a tick under review-tier builder was refused on the whole feature's plan, so in a busy feature it was never CLEAR)
-
-- **Approach**: the tick's plan gate (`plan.rs`'s `tick_gate_in`, through `status.rs`'s new `tick_held`) now judges a TICK SCOPE (`status.rs`'s `cited_scope`): the task's own section; the section of each TICKED task its section cites by id (a landed decision it relies on); and each block outside every task's section that holds a feature-level decision `D<n>` its section cites (found as `make plan-section T=D<n>` finds one, `show.rs`'s `decision_in`). The rest that 451 T84's scope held - the ticked tasks it does not cite, the preamble, the summary, a removed shared block - is named in one line beside the passing tick (`tick: not asked of <task> ...: <n> other block(s) of plan.md owe a review (...) - make plan-delta F=<n> builds it`), never refused on. The push (`task.rs`'s `push_held`) keeps 451 T84's wide scope, so those blocks are still asked once, before main. Red-first: `plan::tests::cited::a_tick_asks_its_own_section_and_what_it_cites_never_the_rest_of_the_plan` failed on the old code (0 passed, 1 failed: refused on `preamble, ## Summary, ## T04 the drain`, observed 2026-12-09, method: `make rust-test CRATE=rust/gate/crates/plan ONLY=plan::tests::cited` before the change). Six older tests pinned the wide scope at the tick (451 T84, T180, T359, T464, T92's accept); each now asserts the block named unasked where it asserted a refusal.
-- Decisions:
-  - **T311-D1** an open task the section cites is not in its scope: under review-tier builder its section is another builder's work in flight, and the citation is a filing or an order (`Filed as T<n>; lands before T<m>`), not a decision relied on; its own tick asks it.
-  - **T311-D2** a cited `D<n>` is matched only in a block outside every task's section: task-level decisions are numbered per task (T308-D1 beside T309-D1), so a bare `D1` in another task's section is a different decision; a task-level one is cited by its task's id, and `T308-D1` cites T308.
-  - **T311-D3** the unasked blocks are named, not dropped: one line on the passing tick, so the stale preamble stays visible; the review is `make plan-delta F=<n>`'s, and the push still refuses them.
-  - **T311-D4** `owed_for` (the builder stop's block arm, `task.rs`'s `task_refusal`, and `decision_refusal`) reads the same tick scope: one rule for what a task answers for, and that arm passes on the task's own blocks CLEAR, as its tick does.
-  - **T311-D5** the neighbors, unchanged: a task built inside another's section is gated by its host (`refusal.rs`'s `gated`), so the host's section and the host's citations are asked; a plan or record missing still refuses whatever the scope; a fix-up or a task with no section of its own is not asked here (`later` in `refusal.rs`, 477 T309's brief tier, untouched); a withdrawn task's stub exemption (451 T359) holds in the wide scope that names the rest.
-- Built on: 477 T309 (f61cc77a1b, on develop): it decides WHETHER the tick's plan clause is asked (`refusal.rs`'s `later`, the brief line's tier); this task narrows WHAT it asks, inside `tick_gate_in`, and reads no tier.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the tick's scope | pinned by `plan::tests::cited` | this block | none | n/a |
-
-### T311 Approach (checklist part A)
-
-1. **The goal, in the world.** A task's tick under review-tier builder passes once its own section, and what that section relies on, is reviewed CLEAR, whatever other builders write in the plan meanwhile.
-2. **The constraints.** Feature 243 (a plan's decisions reviewed before its tasks are ticked); feature 375 FR-043 (blocks reviewed by digest); 451 T84 (a tick never answers for an open task's section); 477 T309 (the brief line's tier decides whether the clause is asked); 477 T290's pre-review trial.
-3. **Where each comes from.** O: check-2132's refusal of 477 T308 in the lane's log, 2026-12-09T15:22:03Z (`preamble, ## Summary, ## Task sections`); O: T308's report (its section CLEAR in round 1); R: T311's task line; R: `push_held`'s wide scope in `task.rs`.
-4. **Do they describe the world here?** Yes: the three blocks check-2132 named are all outside every task's section, which no builder's own review covers; the red test reproduces that refusal on a fixture.
-5. **The order.** After 477 T309 (on develop, f61cc77a1b), whose `later` clause it leaves intact.
-6. **The exits.** Green: the red test passes and the plan, task and land (`land::cheap`) tests pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: the tick's one production caller of `tick_gate_in` is `refusal.rs`; the other readers of `held_in` are `owed_for` (D4) and its tests.
-8. **The budget.** One landing.
-9. **Done, measured.** `make builder-checks CRATE=rust/gate/crates/plan` clean, the crates built on it compiled.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** The tick refused a task whose own section was CLEAR, for blocks no builder's review covers: a wrong outcome (T308's tick held, a pre-review trial that cannot tick in 477).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T311 to T311 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 ### T313 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
