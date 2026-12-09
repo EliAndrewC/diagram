@@ -621,3 +621,44 @@ fn a_second_notice_finds_its_transcripts_by_the_kept_costs() {
     mode(0o755);
     assert_eq!(again.stdout, first.stdout);
 }
+
+/// 477 T336: whether a plan review's reply quotes its recorded verdict is read once and kept with its cost (`"quoted"` in its kept
+/// entry), so a later notice reads no reply while its transcript's size and mtime hold - every notice read each owed review's reply
+/// and ran the pattern over it, 226M of 1.26G instructions for 49 reviews.
+#[test]
+fn a_plan_review_s_quoted_verdict_is_kept_with_its_cost() {
+    let gone = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T7 (a decision";
+    let (d, env) = world("t336-quoted", &[review("r7", gone)]);
+    put(&env.cwd, "specs/449-x/tasks.md", "- [x] T7 seven\n");
+    let sub = d.join("home/.claude/projects/p/s/subagents");
+    put(
+        &sub,
+        "agent-r7.jsonl",
+        &transcript(&json!(gone), "CLEAR recorded for T7"),
+    );
+    let brief = args(&[&L[..], &["--brief"]].concat());
+    let first = cli(&brief, &env);
+    let said = &first.stdout;
+    assert!(said.contains("1 recorded plan review row(s)"), "{said}");
+    let kept: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(env.cwd.join(".git/l7r-cache/ledger-settled.json")).unwrap(),
+    )
+    .unwrap();
+    let quoted = &kept["r7#0#spec-fidelity#5 s"]["quoted"];
+    assert_eq!(quoted, &json!(true), "{kept}");
+    // the reply's words changed under the same size and mtime: the kept reading stands, no reply read
+    let file = sub.join("agent-r7.jsonl");
+    let when = std::fs::metadata(&file).unwrap().modified().unwrap();
+    put(
+        &sub,
+        "agent-r7.jsonl",
+        &transcript(&json!(gone), "CLEAR xxxxxxxx for T7"),
+    );
+    std::fs::File::options()
+        .write(true)
+        .open(&file)
+        .unwrap()
+        .set_modified(when)
+        .unwrap();
+    assert_eq!(cli(&brief, &env).stdout, first.stdout);
+}

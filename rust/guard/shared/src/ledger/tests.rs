@@ -28,6 +28,34 @@ fn the_rows_under_the_heading_are_read_by_line() {
     assert!(problems(&text).is_empty());
 }
 
+/// 477 T336: a rule or blank row is read without copying the line, as `strip(line.replace("|", ""))` all dashes and spaces read
+/// it - another space than ' ' passes at either end and not between dashes.
+#[test]
+fn a_rule_is_read_as_the_copy_read_it() {
+    let copied = |l: &str| {
+        crate::py_text::strip(&l.replace('|', ""))
+            .chars()
+            .all(|c| c == '-' || c == ' ')
+    };
+    for line in [
+        "|---|---|",
+        "| - | - |",
+        "|  |  |",
+        "| \t--- | --- \t|",
+        "| -\t- |",
+        "| --- |\u{2003}",
+        "| -x- |",
+        "| \u{a0}-- -\u{a0} |",
+        "| --\u{a0} \u{a0}- |",
+        "| 2026 |",
+    ] {
+        assert_eq!(super::rule(line), copied(line), "{line:?}");
+    }
+    let text = table(&["| \t--- | --- |", "| -\t- |"]);
+    assert_eq!(measured_rows(&text).len(), 1);
+    assert_eq!(super::measured_cells(&text)[0].1, ["-\t-"]);
+}
+
 #[test]
 fn a_row_short_of_a_cell_is_named_with_what_it_lacks() {
     let text = table(&[

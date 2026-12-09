@@ -1261,6 +1261,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T336": {
+   "section_sha256": "dd9009a38bb80e0fd4a1c5884dc9f3b8956e06dd2ad35ca3d652cda21681d805",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 kept reading, not keyed answer",
+     "summary": "A plan review's quoted-verdict reading is kept in its transcript's kept-cost entry, served while the transcript's size and mtime hold, rather than keeping the whole --brief answer keyed by all its inputs' sizes and mtimes",
+     "class": "within",
+     "why": "The task line names both routes as alternatives ('keep the brief's answer keyed by its inputs' sizes and mtimes, or a plan review's recorded verdict kept with its kept cost'); choosing the second serves the GM's 2026-12-09 ask that hook events take a fraction of a second, and the reading depends on the transcript alone."
+    },
+    {
+     "id": "D2 lazy reading, second write",
+     "summary": "A reading is made only for a plan review the listing asks and written back after the listing (keep_learned), not made for every plan review as it is costed",
+     "class": "within",
+     "why": "An implementation choice inside the cut; it avoids a first run reading every reply ever logged and narrows nothing the GM or the task line asked."
+    },
+    {
+     "id": "D3 shared readers sped up in place",
+     "summary": "py_lines and measured_rows are sped up in l7r_shared rather than copied into the gate; measured_rows maps measured_cells to owned cells so every other reader reads the same rows",
+     "class": "within",
+     "why": "Where the speed-up lives is design, not fidelity; the answers are held to the old scan by tests, so no caller's behavior changes and nothing asked is narrowed."
+    },
+    {
+     "id": "D4 the other cuts",
+     "summary": "plan-review.json read once a run and borrowed; costed/distinct take passes by value with string keys borrowed (non-string keyed apart as before); kept costs file found once a run",
+     "class": "within",
+     "why": "Each removes repeated work named in the task line's profile (plan-review.json parsed per pass, costed, distinct) with no answer changed; inside the task and the GM's hook-time ask."
+    },
+    {
+     "id": "D5 output unchanged as the check",
+     "summary": "Constraint 2 and Measured: the --brief notice, full listing and ledger-passes compared to the old binary's with cmp",
+     "class": "within",
+     "why": "Used as evidence that a cache and a speed-up changed no answer, not as a bar a differing-but-working output would fail; under the GM's 2026-11-18 rule a difference would be read for whether everything works, and here none arose. Narrows nothing."
+    },
+    {
+     "id": "D6 remainder left, filed T338",
+     "summary": "The remaining 624M instructions (two whole-file JSON parses, row keys, drops) are not cut here; filed as T338, landing before none",
+     "class": "within",
+     "why": "Not a defect (no wrong outcome): the notice now runs 0.167 s median, inside the GM's 'fraction of a second' bar, and the further work is filed, not dropped. The one-time 2.6 s learning run is disclosed and is a single cold run, not each hook event."
+    },
+    {
+     "id": "D7 performance work",
+     "summary": "T336 classed as a [perf] task under 451 FR-013 (the gate's commit notice faster)",
+     "class": "within",
+     "why": "451 FR-013 carries the GM's 'prioritize performance improvements' and counts gate speed as performance work; the GM asked 2026-12-09 that the hooks' time be looked at. FR-009's ordinary scheduling concerns the moved tasks; the task line shown carries no added tag (SC-007)."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1758,6 +1808,18 @@
   },
   "### T325 Approach (checklist part A)": {
    "sha256": "0f4f72f355e3d2a92e7cb7a170b04c8f943d203b63d02833de22e823c13e39ce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T336 (ledger-owed --brief still 0.27-0.65 s a commit after 477 T322, observed 2026-12-09, method: 477 T322's callgrind of its final binary: whole-history parses)": {
+   "sha256": "ac429ce6811012dc04047c61ea4125c76463b57a1213c9a38893153089e3516f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T336 Approach (checklist part A)": {
+   "sha256": "9a38c7b7c32c3186b3f28def616427a68c8c461b1513ea0984bc72d1a2b7a2a3",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -4029,6 +4091,58 @@
      "summary": "The block answers 'Performance work? yes' but gives no performance-checklist answers, as no engine speed is involved.",
      "class": "within",
      "why": "A hook-timing measurement, not engine speed; nothing in the request or cited spec asks for the checklist here."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T336 (ledger-owed --brief still 0.27-0.65 s a commit after 477 T322, observed 2026-12-09, method: 477 T322's callgrind of its final binary: whole-history parses)",
+    "### T336 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 kept reading, not keyed answer",
+     "summary": "A plan review's quoted-verdict reading is kept in its transcript's kept-cost entry, served while the transcript's size and mtime hold, rather than keeping the whole --brief answer keyed by all its inputs' sizes and mtimes",
+     "class": "within",
+     "why": "The task line names both routes as alternatives ('keep the brief's answer keyed by its inputs' sizes and mtimes, or a plan review's recorded verdict kept with its kept cost'); choosing the second serves the GM's 2026-12-09 ask that hook events take a fraction of a second, and the reading depends on the transcript alone."
+    },
+    {
+     "id": "D2 lazy reading, second write",
+     "summary": "A reading is made only for a plan review the listing asks and written back after the listing (keep_learned), not made for every plan review as it is costed",
+     "class": "within",
+     "why": "An implementation choice inside the cut; it avoids a first run reading every reply ever logged and narrows nothing the GM or the task line asked."
+    },
+    {
+     "id": "D3 shared readers sped up in place",
+     "summary": "py_lines and measured_rows are sped up in l7r_shared rather than copied into the gate; measured_rows maps measured_cells to owned cells so every other reader reads the same rows",
+     "class": "within",
+     "why": "Where the speed-up lives is design, not fidelity; the answers are held to the old scan by tests, so no caller's behavior changes and nothing asked is narrowed."
+    },
+    {
+     "id": "D4 the other cuts",
+     "summary": "plan-review.json read once a run and borrowed; costed/distinct take passes by value with string keys borrowed (non-string keyed apart as before); kept costs file found once a run",
+     "class": "within",
+     "why": "Each removes repeated work named in the task line's profile (plan-review.json parsed per pass, costed, distinct) with no answer changed; inside the task and the GM's hook-time ask."
+    },
+    {
+     "id": "D5 output unchanged as the check",
+     "summary": "Constraint 2 and Measured: the --brief notice, full listing and ledger-passes compared to the old binary's with cmp",
+     "class": "within",
+     "why": "Used as evidence that a cache and a speed-up changed no answer, not as a bar a differing-but-working output would fail; under the GM's 2026-11-18 rule a difference would be read for whether everything works, and here none arose. Narrows nothing."
+    },
+    {
+     "id": "D6 remainder left, filed T338",
+     "summary": "The remaining 624M instructions (two whole-file JSON parses, row keys, drops) are not cut here; filed as T338, landing before none",
+     "class": "within",
+     "why": "Not a defect (no wrong outcome): the notice now runs 0.167 s median, inside the GM's 'fraction of a second' bar, and the further work is filed, not dropped. The one-time 2.6 s learning run is disclosed and is a single cold run, not each hook event."
+    },
+    {
+     "id": "D7 performance work",
+     "summary": "T336 classed as a [perf] task under 451 FR-013 (the gate's commit notice faster)",
+     "class": "within",
+     "why": "451 FR-013 carries the GM's 'prioritize performance improvements' and counts gate speed as performance work; the GM asked 2026-12-09 that the hooks' time be looked at. FR-009's ordinary scheduling concerns the moved tasks; the task line shown carries no added tag (SC-007)."
     }
    ]
   }

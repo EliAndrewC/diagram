@@ -348,10 +348,11 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     let transcripts = py_path(o.transcripts);
     // one index of each agent's transcript, the costing's, asked again by whose a pass is and a plan review's reply (477 T322)
     let mut found = settle::Transcripts::new(&transcripts);
-    let passes = settle::distinct(&settle::costed(
-        &settle::load_passes(&log)?,
+    let kept_file = env.kept_file();
+    let passes = settle::distinct_owned(settle::costed(
+        settle::load_passes(&log)?,
         &mut found,
-        env.kept_file().as_deref(),
+        kept_file.as_deref(),
     )?);
     let text = if ledger.exists() {
         l7r_shared::ledger::folder::read(&ledger)
@@ -408,13 +409,15 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         // ...and a listing names a recorded plan review no landing is left to write as the next push's, never as WRITE='s (451 T105)
         let mut listed = Vec::new();
         let mut pushed = 0;
+        let mut records = rows::Records::default();
         for p in kept {
-            if rows::recorded_plan_review_in(&p, &mut found, &repo)? {
+            if rows::recorded_plan_review_in(&p, (&mut found, &mut records), &repo)? {
                 pushed += 1;
             } else {
                 listed.push(p);
             }
         }
+        settle::keep_learned(&mut found, kept_file.as_deref());
         if pushed > 0 {
             let _ = writeln!(note, "ledger-owed: {pushed} recorded plan review row(s) the next push writes (--write-plan-reviews, 385 T72; 451 T231)");
         }

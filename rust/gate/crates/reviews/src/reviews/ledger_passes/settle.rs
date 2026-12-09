@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use l7r_shared::checks::falsy;
 use l7r_shared::checks::reply::{py_lines, read_lossy};
 use l7r_shared::ledger::cost::{cells, cost, py_mtime, segments, subagent_files};
-use l7r_shared::ledger::{cell, measured_rows, COLUMNS, MEASURED_HEADING};
+use l7r_shared::ledger::{measured_cells, measured_rows, COLUMNS, MEASURED_HEADING};
 use serde_json::{json, Map, Value};
 
 use super::{field, norm, py_path, required, text, Pass};
@@ -77,6 +77,17 @@ pub(super) struct Transcripts<'a> {
     index: Option<BTreeMap<String, (f64, PathBuf)>>,
     /// where the costing found each agent's transcript; none where it found none
     known: HashMap<String, Option<PathBuf>>,
+    /// A PLAN REVIEW'S QUOTED VERDICT IS KEPT WITH ITS COST (477 T336): whether its reply quotes the recorded verdict (`rows`'
+    /// `PLAN_RECORDED`) is the finished transcript's, so it is kept in the transcript's entry beside its stat (`"quoted"`) and read
+    /// back while the stat holds. Before, every notice read each owed plan review's reply and ran the pattern over it: 226M of the
+    /// commit notice's 1.26G instructions for 49 reviews (callgrind, 2026-12-09).
+    said: HashMap<PathBuf, bool>,
+    /// each plan review transcript's kept entries, which a reading learned this run is written into
+    keys: HashMap<PathBuf, Vec<String>>,
+    /// the kept costs as the costing left them, for that second write
+    kept: Map<String, Value>,
+    /// a reading was learned this run (`learn`), so the kept costs are written again (`keep_learned`)
+    learned: bool,
 }
 
 impl<'a> Transcripts<'a> {
@@ -86,6 +97,37 @@ impl<'a> Transcripts<'a> {
             root,
             index: None,
             known: HashMap::new(),
+            said: HashMap::new(),
+            keys: HashMap::new(),
+            kept: Map::new(),
+            learned: false,
+        }
+    }
+
+    /// A plan review's kept entry `key` is the transcript at `path`, its kept reading `quoted` where it has one.
+    fn saw(&mut self, key: &str, path: &Path, quoted: Option<&Value>) {
+        if let Some(Value::Bool(b)) = quoted {
+            self.said.insert(path.to_path_buf(), *b);
+        }
+        self.keys
+            .entry(path.to_path_buf())
+            .or_default()
+            .push(key.to_owned());
+    }
+
+    /// Whether the plan review's reply in `path` quotes its recorded verdict, as kept; none where no reading is kept.
+    pub(super) fn quoted(&self, path: &Path) -> Option<bool> {
+        self.said.get(path).copied()
+    }
+
+    /// The reading of `path` learned this run, kept in each of its entries for the next run.
+    pub(super) fn learn(&mut self, path: &Path, quoted: bool) {
+        self.said.insert(path.to_path_buf(), quoted);
+        for key in self.keys.get(path).into_iter().flatten() {
+            if let Some(Value::Object(entry)) = self.kept.get_mut(key) {
+                entry.insert("quoted".to_owned(), Value::Bool(quoted));
+                self.learned = true;
+            }
         }
     }
 
@@ -138,10 +180,15 @@ fn read_kept(kept_file: Option<&Path>) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-/// The kept costs written whole by a rename, `json.dumps(kept)`; a failure costs the next run its speed, never its answer.
-fn write_kept(kept_file: &Path, kept: Map<String, Value>) {
+/// The kept costs written whole by a rename, `json.dumps(kept)`; a failure costs the next run its speed, never its answer. The map is
+/// lent to the dump and given back, never copied (477 T336: the run keeps it for a second write, `keep_learned`).
+fn write_kept(kept_file: &Path, kept: &mut Map<String, Value>) {
     let tmp = kept_file.with_extension("tmp");
-    let text = l7r_shared::pyjson::dumps(&Value::Object(kept), None, true);
+    let whole = Value::Object(std::mem::take(kept));
+    let text = l7r_shared::pyjson::dumps(&whole, None, true);
+    if let Value::Object(m) = whole {
+        *kept = m;
+    }
     let _ = kept_file
         .parent()
         .map_or(Ok(()), std::fs::create_dir_all)
@@ -150,12 +197,11 @@ fn write_kept(kept_file: &Path, kept: Map<String, Value>) {
 }
 
 /// `{**p, **cells}`: the pass with the cells laid over it, a new key after the pass's own.
-fn merged(p: &Pass, cells: &Map<String, Value>) -> Pass {
-    let mut out = p.clone();
+fn merged(mut p: Pass, cells: &Map<String, Value>) -> Pass {
     for (k, v) in cells {
-        out.insert(k.clone(), v.clone());
+        p.insert(k.clone(), v.clone());
     }
-    out
+    p
 }
 
 /// Each pass with its cells recomputed from its agent's FINISHED transcript, the segment it logged (its return) - the cells `make
@@ -172,7 +218,7 @@ pub fn settled(
     root: &Path,
     kept_file: Option<&Path>,
 ) -> Result<Vec<Pass>, String> {
-    costed(passes, &mut Transcripts::new(root), kept_file)
+    costed(passes.to_vec(), &mut Transcripts::new(root), kept_file)
 }
 
 /// [`settled`], each pass's transcript noted in `index` as it is placed (477 T322, [`Transcripts`]) for the run's later readers.
@@ -185,15 +231,19 @@ pub fn settled(
 /// # Errors
 ///
 /// As [`settled`].
+///
+/// The passes are taken and each given its cells in place (477 T336): a copy of each of the 7,186 to merge into was 55M of a commit
+/// notice's 0.84G instructions, and their drop beside.
 pub(super) fn costed(
-    passes: &[Pass],
+    passes: Vec<Pass>,
     index: &mut Transcripts,
     kept_file: Option<&Path>,
 ) -> Result<Vec<Pass>, String> {
     let mut kept = read_kept(kept_file);
     let root = index.root.to_string_lossy().into_owned();
     let (mut added, mut out) = (false, Vec::new());
-    for p in passes {
+    for owned in passes {
+        let p = &owned;
         let key = format!(
             "{}#{}#{}#{}",
             text(p, "agent"),
@@ -201,6 +251,7 @@ pub(super) fn costed(
             text(p, "check"),
             text(p, "wall")
         );
+        let review = text(p, "subject").starts_with(super::rows::PLAN_REVIEW);
         let hit = if text(p, "agent").is_empty() {
             None
         } else {
@@ -208,7 +259,7 @@ pub(super) fn costed(
         };
         if hit.is_some_and(|h| h["absent"] == json!(root)) {
             index.know(text(p, "agent"), None);
-            out.push(p.clone());
+            out.push(owned);
             continue;
         }
         if let Some(Value::Object(h)) = hit {
@@ -219,14 +270,18 @@ pub(super) fn costed(
             };
             // a transcript since deleted (Claude Code removes them after 30 days; 2026-11-10 saw 2026-10-10's go, 70 answered passes
             // reading as owed again and refusing every landing) keeps the cells it was costed at: it can change no more
-            let now = stat(&py_path(path));
+            let at = py_path(path);
+            let now = stat(&at);
             if now.is_empty() || same_stat(&now, h.get("stat")) {
                 if !now.is_empty() {
-                    index.know(text(p, "agent"), Some(py_path(path)));
+                    if review {
+                        index.saw(&key, &at, h.get("quoted"));
+                    }
+                    index.know(text(p, "agent"), Some(at));
                 }
                 out.push(match h.get("cells") {
-                    Some(Value::Object(c)) => merged(p, c),
-                    c if falsy(c) => p.clone(),
+                    Some(Value::Object(c)) => merged(owned, c),
+                    c if falsy(c) => owned,
                     _ => return Err("TypeError: kept cells are no mapping".to_owned()),
                 });
                 continue;
@@ -267,6 +322,9 @@ pub(super) fn costed(
             );
         }
         if let Some(t) = &path {
+            if review {
+                index.saw(&key, t, None);
+            }
             kept.insert(
                 key,
                 json!({"path": t.to_string_lossy(), "stat": stat(t), "cells": new_cells}),
@@ -276,19 +334,43 @@ pub(super) fn costed(
             kept.insert(key, json!({"absent": root}));
             added = true;
         }
-        out.push(merged(p, &new_cells));
+        out.push(merged(owned, &new_cells));
     }
     if let Some(f) = kept_file.filter(|_| added) {
-        write_kept(f, kept);
+        write_kept(f, &mut kept);
     }
+    index.kept = kept;
     Ok(out)
+}
+
+/// What the run learned of its plan reviews' replies (`Transcripts::learn`) written into the kept costs, where it learned any.
+pub(super) fn keep_learned(index: &mut Transcripts, kept_file: Option<&Path>) {
+    if let Some(f) = kept_file.filter(|_| index.learned) {
+        write_kept(f, &mut index.kept);
+    }
 }
 
 /// Each logged line is a pass (plan review 2: a resumed agent's every return is one); an identical repeat of an agent's line - the same
 /// return seen by two events - is one (`distinct`).
 #[must_use]
 pub fn distinct(passes: &[Pass]) -> Vec<Pass> {
-    let value_of = |p: &Pass, k: &str| p.get(k).map(ToString::to_string);
+    passes
+        .iter()
+        .zip(firsts(passes))
+        .filter_map(|(p, first)| first.then(|| p.clone()))
+        .collect()
+}
+
+/// Whether each pass is the first of its kind ([`distinct`]'s key).
+fn firsts(passes: &[Pass]) -> Vec<bool> {
+    // a string borrowed, any other value its JSON (tagged apart, as `"1"` and `1` were two keys): the JSON of every value was 94M of
+    // a commit notice's 1.26G instructions (477 T336, callgrind 2026-12-09)
+    fn value_of<'a>(p: &'a Pass, k: &str) -> Option<(bool, std::borrow::Cow<'a, str>)> {
+        p.get(k).map(|v| match v {
+            Value::String(s) => (true, std::borrow::Cow::Borrowed(s.as_str())),
+            other => (false, std::borrow::Cow::Owned(other.to_string())),
+        })
+    }
     let mut seen = HashSet::new();
     let mut out = Vec::new();
     for p in passes {
@@ -303,15 +385,23 @@ pub fn distinct(passes: &[Pass]) -> Vec<Pass> {
                 value_of(p, "agent"),
                 value_of(p, "check"),
                 None,
-                Some(norm(text(p, "wall"))),
-                Some(norm(text(p, "tokens"))),
+                Some((true, norm(text(p, "wall")).into())),
+                Some((true, norm(text(p, "tokens")).into())),
             ]
         };
-        if seen.insert(key) {
-            out.push(p.clone());
-        }
+        out.push(seen.insert(key));
     }
     out
+}
+
+/// [`distinct`], the passes taken and the first of each kept, none copied (477 T336).
+pub(super) fn distinct_owned(passes: Vec<Pass>) -> Vec<Pass> {
+    let firsts = firsts(&passes);
+    passes
+        .into_iter()
+        .zip(firsts)
+        .filter_map(|(p, first)| first.then_some(p))
+        .collect()
 }
 
 /// The pass a measured row records: its check and its two cost cells, each normalized.
@@ -321,14 +411,15 @@ pub type RowKey = (String, String, String);
 /// cost from `make review-cost`, so the cells identify the pass (this module's parent, its opening) - and none for a row short of a
 /// cell or long of one, which answers no pass. [`unanswered`] asks it of every row; the carry's merge of the ledger asks it by line
 /// ([`line_key`]), so a row is one pass to the writer and to the merge alike.
-fn row_key(cells: &[String]) -> Option<RowKey> {
-    (cells.len() == COLUMNS.len()).then(|| {
-        (
-            norm(cell(cells, "check")),
-            norm(cell(cells, "wall")),
-            norm(cell(cells, "tokens")),
-        )
-    })
+fn row_key<S: AsRef<str>>(cells: &[S]) -> Option<RowKey> {
+    let at = |column: &str| {
+        COLUMNS
+            .iter()
+            .position(|c| *c == column)
+            .map_or("", |i| cells[i].as_ref())
+    };
+    (cells.len() == COLUMNS.len())
+        .then(|| (norm(at("check")), norm(at("wall")), norm(at("tokens"))))
 }
 
 /// [`row_key`] of one line of the ledger, read as the measured table's own reader reads a row (`measured_rows`); none where the line
@@ -353,7 +444,7 @@ pub fn line_key(line: &str) -> Option<RowKey> {
 /// Where a pass has no tokens cell (the Python's `KeyError`).
 pub fn unanswered(passes: &[Pass], ledger_text: &str) -> Result<Vec<Pass>, String> {
     let mut rows: HashMap<RowKey, usize> = HashMap::new();
-    for key in measured_rows(ledger_text)
+    for key in measured_cells(ledger_text)
         .into_iter()
         .filter_map(|(_, c)| row_key(&c))
     {

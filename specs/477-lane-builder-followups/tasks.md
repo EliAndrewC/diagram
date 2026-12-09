@@ -44,6 +44,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T341 a builder that forks sub-agents can end with nothing handed in: the runner-dispatched fix-up r434 for batch lane-371 (38 changes) split its crates to two forks, wrote 'Waiting for the two forks', sat in its Stop's async wait about 74 min, then ended (the session had ended that wait by hand, which likely hastened it) with 39 files uncommitted and no commit after ~4 h; the lane read it as alive the whole time and main stayed stalled - builder briefs (scripts/container/builder/common.md) forbid forking, or builder-done refuses while a fork it started still runs, and the lane's liveness reads a builder whose only child is the Stop wait as idle, not working
       research: rendering
+- [ ] T338 ledger-owed --brief still 0.16-0.21 s a commit after 477 T336 (median 0.167 s, load 21-23, 2026-12-09), 624M instructions (callgrind), all whole-file parses and their drops: settle::costed 192M (the 2.3 MB kept costs read as one serde Value, 77M, and dropped), load_passes 126M (7,186 log lines parsed to Value), unanswered 158M (measured_cells over the 4.3 MB ledger 75M, a key normalized and hashed per row 83M), drops of the passes and kept map about 100M - keep the brief's answer keyed by its inputs' sizes and mtimes, or the kept costs read borrowed (serde borrowed structs) (rust/gate/crates/reviews/src/reviews/ledger_passes/settle.rs)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -1,6 +1,7 @@
 //! The rows a pass owes: the one to add by hand (`row_for`), the one a session's end writes from the agent's own reply (`filled_row`),
 //! and a plan review's, which records itself (`plan_review_rows`, feature 385 T72).
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -220,12 +221,11 @@ fn get<'a>(value: &'a Value, key: &str) -> Result<Option<&'a Value>, String> {
         .ok_or_else(|| format!("AttributeError: {value} has no attribute 'get'"))
 }
 
-/// `x or {}`: a falsy value read as an empty object.
-fn or_empty(value: Option<&Value>) -> Value {
+/// `x or {}`: a falsy value read as an empty object, borrowed (477 T336: the copy of a record's whole `tasks` was taken per pass).
+fn or_empty<'a>(value: Option<&'a Value>, empty: &'a Value) -> &'a Value {
     value
         .filter(|v| !l7r_shared::checks::falsy(Some(v)))
-        .cloned()
-        .unwrap_or_else(|| Value::Object(serde_json::Map::new()))
+        .unwrap_or(empty)
 }
 
 /// The pass's feature's `plan-review.json` holds a verdict for its task (or, for a block review, a block) dated the pass's day - the
@@ -235,23 +235,41 @@ fn or_empty(value: Option<&Value>) -> Value {
 ///
 /// Where the record's shape made the Python raise (a `.get` on no object).
 pub fn in_the_record(p: &Pass, repo: &Path) -> Result<bool, String> {
+    Records::default().holds(p, repo)
+}
+
+/// Each feature's `plan-review.json` read once a run (477 T336): a commit's notice parsed it again for each owed plan review its reply
+/// did not settle, 20 parses and 68M of its 1.26G instructions (callgrind, 2026-12-09); none where it is unreadable or not JSON.
+#[derive(Default)]
+pub(super) struct Records(HashMap<PathBuf, Option<Value>>);
+
+impl Records {
+    /// [`in_the_record`], each record read once.
+    fn holds(&mut self, p: &Pass, repo: &Path) -> Result<bool, String> {
+        let Some(feature) = group(&PLAN_FEATURE, text(p, "subject")) else {
+            return Ok(false);
+        };
+        let path = repo.join("specs").join(&feature).join("plan-review.json");
+        let rec = self.0.entry(path).or_insert_with_key(|path| {
+            std::fs::read_to_string(path)
+                .ok()
+                .filter(|_| path.is_file())
+                .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        });
+        rec.as_ref()
+            .map_or(Ok(false), |rec| held(p, repo, &feature, rec))
+    }
+}
+
+/// The record `rec` of `feature` holds the pass's verdict, as [`in_the_record`] says.
+fn held(p: &Pass, repo: &Path, feature: &str, rec: &Value) -> Result<bool, String> {
     let subject = text(p, "subject");
-    let Some(feature) = group(&PLAN_FEATURE, subject) else {
-        return Ok(false);
-    };
-    let path = repo.join("specs").join(&feature).join("plan-review.json");
-    let Some(rec) = std::fs::read_to_string(&path)
-        .ok()
-        .filter(|_| path.is_file())
-        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-    else {
-        return Ok(false);
-    };
     let date = field(p, "date");
+    let empty = Value::Object(serde_json::Map::new());
     if let Some(task) = group(&PLAN_TASK, subject) {
-        let tasks = or_empty(get(&rec, "tasks")?);
+        let tasks = or_empty(get(rec, "tasks")?, &empty);
         // a closed task's entry may stand in the review's parts since the split (462 T545): read there where the live record has none
-        let entry = get(&tasks, &task)?.cloned().unwrap_or_else(|| {
+        let entry = get(tasks, &task)?.cloned().unwrap_or_else(|| {
             let d = repo.join("specs").join(feature);
             let parts = l7r_shared::speckit::archive::review(
                 &l7r_shared::speckit::archive::files(&d),
@@ -264,7 +282,7 @@ pub fn in_the_record(p: &Pass, repo: &Path) -> Result<bool, String> {
         });
         return Ok(same(get(&entry, "reviewed")?, date));
     }
-    let blocks = or_empty(get(&rec, "blocks")?);
+    let blocks = or_empty(get(rec, "blocks")?, &empty);
     let values = blocks
         .as_object()
         .ok_or_else(|| "AttributeError: blocks have no attribute 'values'".to_owned())?;
@@ -310,29 +328,37 @@ pub fn recorded_plan_review(p: &Pass, root: &Path, repo: &Path) -> Result<bool, 
 /// As [`recorded_plan_review`].
 pub(super) fn recorded_plan_review_in(
     p: &Pass,
-    index: &mut super::settle::Transcripts,
+    (index, records): (&mut super::settle::Transcripts, &mut Records),
     repo: &Path,
 ) -> Result<bool, String> {
     if !text(p, "subject").starts_with(PLAN_REVIEW) {
         return Ok(false);
     }
-    recorded_in(
-        p,
-        Some(text(p, "agent"))
-            .filter(|a| !a.is_empty())
-            .and_then(|a| index.find(a)),
-        repo,
-    )
+    // the reply's reading kept with its cost while its transcript is unchanged (477 T336, `settle.rs`'s `Transcripts`), else read and
+    // kept for the next run
+    let transcript = Some(text(p, "agent"))
+        .filter(|a| !a.is_empty())
+        .and_then(|a| index.find(a));
+    let quoted = transcript.is_some_and(|t| {
+        index.quoted(&t).unwrap_or_else(|| {
+            let said = quotes(&t);
+            index.learn(&t, said);
+            said
+        })
+    });
+    Ok(quoted || records.holds(p, repo)?)
 }
 
 /// A plan review's verdict recorded: quoted in its reply (`transcript`'s last), else in its feature's record.
 fn recorded_in(p: &Pass, transcript: Option<PathBuf>, repo: &Path) -> Result<bool, String> {
-    let quoted = transcript.is_some_and(|t| {
-        PLAN_RECORDED
-            .is_match(&reply_of(&t.to_string_lossy(), ""))
-            .unwrap_or(false)
-    });
-    Ok(quoted || in_the_record(p, repo)?)
+    Ok(transcript.is_some_and(|t| quotes(&t)) || in_the_record(p, repo)?)
+}
+
+/// The reply in `transcript` quotes its recorded verdict (`PLAN_RECORDED`).
+fn quotes(transcript: &Path) -> bool {
+    PLAN_RECORDED
+        .is_match(&reply_of(&transcript.to_string_lossy(), ""))
+        .unwrap_or(false)
 }
 
 #[cfg(test)]

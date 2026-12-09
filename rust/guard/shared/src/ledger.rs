@@ -121,6 +121,16 @@ pub fn disposed(cells: &[String]) -> Option<bool> {
 /// (line number, cells) of every data row under the measured table's heading (`measured_rows`).
 #[must_use]
 pub fn measured_rows(text: &str) -> Vec<(usize, Vec<String>)> {
+    measured_cells(text)
+        .into_iter()
+        .map(|(n, cells)| (n, cells.into_iter().map(str::to_owned).collect()))
+        .collect()
+}
+
+/// [`measured_rows`], each cell borrowed from `text` (477 T336): a reader that keys every row of the 4.3 MB ledger (a commit's notice,
+/// `ledger-owed --brief`) copied each cell and each line's pipe-free copy, 208M of its 1.26G instructions (callgrind, 2026-12-09).
+#[must_use]
+pub fn measured_cells(text: &str) -> Vec<(usize, Vec<&str>)> {
     let lines = py_lines(text);
     let Some(start) = lines.iter().position(|l| strip(l) == MEASURED_HEADING) else {
         return Vec::new();
@@ -131,17 +141,13 @@ pub fn measured_rows(text: &str) -> Vec<(usize, Vec<String>)> {
         if line.starts_with("## ") && strip(line) != MEASURED_HEADING {
             break;
         }
-        if !line.starts_with("| ")
-            || strip(&line.replace('|', ""))
-                .chars()
-                .all(|c| c == '-' || c == ' ')
-        {
+        if !line.starts_with("| ") || rule(line) {
             continue;
         }
-        let cells: Vec<String> = strip(line)
+        let cells: Vec<&str> = strip(line)
             .trim_matches('|')
             .split('|')
-            .map(|c| strip(c).to_owned())
+            .map(strip)
             .collect();
         if cells[0] == "date" {
             continue;
@@ -149,6 +155,23 @@ pub fn measured_rows(text: &str) -> Vec<(usize, Vec<String>)> {
         out.push((i + 1, cells));
     }
     out
+}
+
+/// A table's rule or a blank row: the line, its pipes dropped and stripped, all dashes and spaces (`strip(line.replace("|",
+/// "")) == all '-' or ' '`), read without the copy (477 T336). Another space than ' ' passes only at either end, where the strip
+/// drops it: one after a dash is outside the rule if a dash follows it.
+fn rule(line: &str) -> bool {
+    let (mut dashed, mut odd) = (false, false);
+    for c in line.chars().filter(|c| *c != '|') {
+        match c {
+            '-' if odd => return false,
+            '-' => dashed = true,
+            ' ' => {}
+            c if crate::py_text::is_space(c) => odd |= dashed,
+            _ => return false,
+        }
+    }
+    true
 }
 
 /// Each measured row short of a cell, by line (`problems`).

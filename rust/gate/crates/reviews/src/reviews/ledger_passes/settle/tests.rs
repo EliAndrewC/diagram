@@ -142,6 +142,13 @@ fn a_repeat_is_one_pass_and_a_row_answers_by_its_cells() {
         p.remove("segment");
     }
     assert_eq!(distinct(&legacy).len(), 2);
+    // 477 T336's borrowed key: a segment that is no string (a pass made in process) is still its own key, apart from its string
+    let mut numbered = ps[0].clone();
+    numbered.insert("segment".to_owned(), json!(0));
+    assert_eq!(
+        distinct(&[ps[0].clone(), numbered.clone(), numbered]).len(),
+        2
+    );
     let row = "| d | c | s | v | f | nothing | - | - | 9 s | t |\n| short |\n";
     let text = format!("{}{row}", super::super::tests::HEAD);
     let mut logged = ps[0].clone();

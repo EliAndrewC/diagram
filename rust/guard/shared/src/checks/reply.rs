@@ -14,36 +14,64 @@ static EDIT: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 /// `str.splitlines()`: a line ends at any of Python's line boundaries, not only a newline (a transcript line's raw `\u{2028}` splits it, as the Python read it).
+///
+/// READ BY BYTE (477 T336): the newlines by `find`, the other boundaries (`split_rare`) only in a line holding one of their bytes; the
+/// char scan was 140M of the commit notice's 1.26G instructions (callgrind, 2026-12-09), the ledger's 4.3 MB and the pass log read
+/// through it.
 #[must_use]
 pub fn py_lines(text: &str) -> Vec<&str> {
     let mut out = Vec::new();
-    let mut start = 0;
-    let mut chars = text.char_indices().peekable();
-    while let Some((i, c)) = chars.next() {
-        let ends = matches!(
-            c,
-            '\n' | '\r'
-                | '\x0b'
-                | '\x0c'
-                | '\x1c'
-                | '\x1d'
-                | '\x1e'
-                | '\u{85}'
-                | '\u{2028}'
-                | '\u{2029}'
-        );
-        if ends {
-            out.push(&text[start..i]);
-            if c == '\r' && chars.peek().is_some_and(|(_, n)| *n == '\n') {
-                chars.next();
+    let mut rest = text;
+    while !rest.is_empty() {
+        // each newline found by `find` (memchr), a CR before it part of its boundary; the rarer boundaries looked for only in a
+        // line that holds one of their bytes, which a whole-line test finds without a branch a byte
+        let (line, ended) = match rest.find('\n') {
+            Some(i) => {
+                let line = &rest[..i];
+                rest = &rest[i + 1..];
+                (line.strip_suffix('\r').unwrap_or(line), true)
             }
-            start = i + c.len_utf8() + usize::from(c == '\r' && text[i + 1..].starts_with('\n'));
+            None => (std::mem::take(&mut rest), false),
+        };
+        let rare = line.bytes().fold(false, |seen, b| {
+            seen | matches!(b, 0x0b..=0x0d | 0x1c..=0x1e | 0xc2 | 0xe2)
+        });
+        let last = if rare {
+            split_rare(line, &mut out)
+        } else {
+            line
+        };
+        if ended || !last.is_empty() {
+            out.push(last);
         }
     }
-    if start < text.len() {
-        out.push(&text[start..]);
-    }
     out
+}
+
+/// The lines of `line`, which holds no newline, split at every other boundary of [`py_lines`] and pushed to `out` but the last,
+/// returned: no byte of a longer UTF-8 character is one of the ASCII boundaries or a lead byte, so a byte scan finds exactly the
+/// boundaries a char scan finds.
+fn split_rare<'a>(line: &'a str, out: &mut Vec<&'a str>) -> &'a str {
+    let bytes = line.as_bytes();
+    let (mut start, mut i) = (0, 0);
+    while i < bytes.len() {
+        let width = match bytes[i] {
+            b'\r' | 0x0b | 0x0c | 0x1c..=0x1e => 1,
+            0xc2 if bytes.get(i + 1) == Some(&0x85) => 2,
+            0xe2 if bytes.get(i + 1) == Some(&0x80)
+                && matches!(bytes.get(i + 2), Some(0xa8 | 0xa9)) =>
+            {
+                3
+            }
+            _ => 0,
+        };
+        if width > 0 {
+            out.push(&line[start..i]);
+            start = i + width;
+        }
+        i += width.max(1);
+    }
+    &line[start..]
 }
 
 /// A file read as text, undecodable bytes replaced (`errors="replace"`).
@@ -478,6 +506,38 @@ mod tests {
         assert_eq!(reply_of(&other.to_string_lossy(), ""), "said");
     }
 
+    /// `py_lines` as it read before 477 T336, char by char: the oracle its byte scan is held to.
+    fn char_lines(text: &str) -> Vec<&str> {
+        let mut out = Vec::new();
+        let mut start = 0;
+        let mut it = text.char_indices().peekable();
+        while let Some((i, c)) = it.next() {
+            if matches!(
+                c,
+                '\n' | '\r'
+                    | '\x0b'
+                    | '\x0c'
+                    | '\x1c'
+                    | '\x1d'
+                    | '\x1e'
+                    | '\u{85}'
+                    | '\u{2028}'
+                    | '\u{2029}'
+            ) {
+                out.push(&text[start..i]);
+                let crlf = c == '\r' && it.peek().is_some_and(|(_, n)| *n == '\n');
+                if crlf {
+                    it.next();
+                }
+                start = i + c.len_utf8() + usize::from(crlf);
+            }
+        }
+        if start < text.len() {
+            out.push(&text[start..]);
+        }
+        out
+    }
+
     #[test]
     fn lines_split_as_python_splits_them() {
         assert_eq!(
@@ -486,6 +546,18 @@ mod tests {
         );
         assert_eq!(super::py_lines("a\n"), ["a"]);
         assert!(super::py_lines("").is_empty());
+        // 477 T336's byte scan, against the char scan it replaced: every boundary, a CR at the end, and the characters sharing a
+        // boundary's lead byte (C2, E2 80) or ending in its last byte, which split nothing
+        for text in [
+            "x\x0by\x0cz\x1cw\x1dv\x1eu\u{85}t\u{2029}s\r",
+            "\r\r\n\n\u{a9}\u{2027}\u{202a}\u{80}\u{2018}é\u{2028}\u{2028}",
+            "\u{c5}\u{e5}\u{20ac}\r\n",
+            "no boundary",
+            "plain\n\nlines\r\n\n",
+            "a\r\r\nb\u{2028}\nc\x0b",
+        ] {
+            assert_eq!(super::py_lines(text), char_lines(text), "{text:?}");
+        }
     }
 
     #[test]
