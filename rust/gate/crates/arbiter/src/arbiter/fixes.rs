@@ -303,10 +303,11 @@ fn landing_feature(
         .filter(|o| **o != d && open_in(o, task))
         .map(|o| super::home::name_of(o))
         .collect();
-    let hint = elsewhere
-        .iter()
-        .map(|f| format!(": {task} is open in {f} (LANDING={f}:{task})"))
-        .collect::<String>();
+    let hint = elsewhere.iter().fold(String::new(), |mut s, f| {
+        use std::fmt::Write as _;
+        let _ = write!(s, ": {task} is open in {f} (LANDING={f}:{task})");
+        s
+    });
     Err(Stop::Refused(format!(
         "{task} is no open task of {} - LANDING= names the task whose make land carries the fix, F= the task's own feature, not the ruling's{hint}",
         super::home::name_of(&d)

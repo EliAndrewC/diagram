@@ -258,7 +258,7 @@ fn a_module_item_after_a_named_test_s_body_is_its_module_s() {
     std::fs::write(src.join("lib.rs"), "mod tree;\n").unwrap();
     std::fs::write(
         src.join("tree.rs"),
-        "#[test]\nfn reads() {\n    let _ = (\"}\\\"}\", '}', '{', '\\'', r#\"{\"#, br\"}\"); /* { /* } */ } */ // }\n    let _: &'static str = env!(\"CARGO_MANIFEST_DIR\");\n}\nstatic S: &str = env!(\"CARGO_MANIFEST_DIR\");\ntrait T { fn t(&self) -> [u8; 2]; }\nconst C: &str = env!(\"CARGO_MANIFEST_DIR\");\nfn open() {\n    top()\n",
+        "#[test]\nfn reads() {\n    let _ = (\"}\\\"}\", '}', '{', '\\'', r#\"{\"#, br\"}\"); /* { /* } */ } */ // }\n    let _: &'static str = env!(\"CARGO_MANIFEST_DIR\");\n}\nstatic S: &str = env!(\"CARGO_MANIFEST_DIR\");\ntrait T { fn t(&self) -> [u8; 2]; }\nconst C: &str = env!(\"CARGO_MANIFEST_DIR\");\nfn open() {\n    { top() }\n",
     )
     .unwrap();
     let found = [root.join("rust/a/Cargo.toml")];
