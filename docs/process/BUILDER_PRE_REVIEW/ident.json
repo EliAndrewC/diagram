@@ -1,0 +1,25 @@
+{
+  "label": "GUESS",
+  "values": [
+    {
+      "name": "review-tier",
+      "value": "builder",
+      "date": "2026-12-09",
+      "measurement": null,
+      "at": "docs/settings/switches.json:review-tier"
+    }
+  ],
+  "triggers": [
+    {"kind": "date", "due": "2026-12-11"},
+    {"kind": "landings", "count": 25, "since": "2026-12-09"},
+    {"kind": "date", "due": "2026-12-16"},
+    {"kind": "landings", "count": 100, "since": "2026-12-09"}
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/tiers.rs cites it at REVIEW_TIER: at builder, the plan gate, make decide, the tick's plan ask, the hand-in and the brief's STOP POINT ask each builder's plan section and plan review"
+    }
+  ],
+  "self_assessment": [{"kind": "checklist", "what": "self-assessment.md"}]
+}

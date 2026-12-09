@@ -70,5 +70,11 @@
     "why": "the GM 2026-12-05, Validation re-runs only what the fix-up touched (468 T203)",
     "who": "Eli Courtwright",
     "utc": "2026-12-05T18:48:33Z"
+  },
+  "review-tier": {
+    "state": "builder",
+    "why": "477 T290, the builder pre-review trial on the GM's proposal of 2026-12-09 (477 request.md): each builder's plan reviewed before it hands in, measured against 477 T289's baseline at 2 days or 25 landings and 7 days or 100 (docs/process/BUILDER_PRE_REVIEW)",
+    "who": "Eli Courtwright",
+    "utc": "2026-12-09T14:00:00Z"
   }
 }

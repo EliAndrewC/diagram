@@ -61,6 +61,8 @@ pub const LAND_TIER_CHECKS: &str = "land-tier-checks";
 /// The seconds the lane waits before a batch forms (plan D5's `LANE_WAIT_S`).
 pub const LAND_TIER_WAIT_S: &str = "land-tier-wait-s";
 /// Where a task's review is asked (FR-012 as amended 2026-11-28, late evening; 461 T171): [`ReviewTier`].
+///
+/// PROCESS: `BUILDER_PRE_REVIEW` - set to `builder` in `docs/settings/switches.json` as a measured trial (477 T290).
 pub const REVIEW_TIER: &str = "review-tier";
 
 /// The builders at once (461 T161): the pool's cap and the count the queue, the pool-idle guard and the cache sweep read.

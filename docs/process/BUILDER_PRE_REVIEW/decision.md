@@ -1,0 +1,66 @@
+# BUILDER_PRE_REVIEW: each builder has its task's plan reviewed before it hands in, as a measured trial
+
+## The decision
+
+The knob `review-tier` of `make tiers` (`rust/guard/shared/src/tiers.rs`, `REVIEW_TIER`) is set to `builder`: each builder writes
+its plan section, runs `make decide` and has its plan review CLEAR before it hands in (`scripts/container/builder/fix.md`,
+`scripts/container/builder/common.md`, THE REVIEW TIER). Before this decision it stood at its default, `develop-to-main`: no
+review was a builder's, and one plan review was batched over the `Decisions:` lists of the changes each landing-tier run takes.
+The setting is a trial, judged on the five figures below against their baseline at two check-ins.
+
+## Why the knob is changing
+
+THE KNOB'S REASON (461 T171, T173; `docs/process/audits/review-tier.md`): on 2026-11-28 the GM moved the task review out of the
+builder, batched at develop-to-main, measured for its effect on landing code and on errors caught late
+(`specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (late evening): the task review leaves the builder too - batched at the
+develop-to-main tier; the normal process, not a third route"). The classified blocked plan reviews of 2026-11-27 and 28 found a
+dependent would have changed in 3 of 26 (`docs/records/measurements/2026-11-28/review-blocks-classified/results.md`): few defects
+reached develop, and catching them at the builder cost a plan-review round every task (123 s a pass's median).
+
+WHAT REOPENED IT: the session's classification of 477 T150 to T279 on 2026-12-09 (recorded in 477 T290's task line,
+`specs/477-lane-builder-followups/tasks.md`; no measurement directory holds it) found about a quarter of those tasks came from
+tier-review findings on fresh fixes - work landed, reviewed at the batch, then filed and built again by another builder. Asked
+why such edge cases are only found at the review stage, the GM proposed turning on the pre-review for builders and measuring it
+holistically as a process decision with its own ident, after a couple of days or some tasks and again much later
+(`specs/477-lane-builder-followups/request.md`, the paragraph beginning "But do you know what I mean about that"; filed as 477
+T289, T290). The audit's falsifier (a dependent changed in more than 1 finding in 5) did not trip: over the baseline week a
+dependent changed in 17 of 281 findings (6.0%). The trial tests a different cost, the follow-up tasks the batch's findings make.
+
+## What it is judged on
+
+The five figures of 477 T289's baseline, at `develop-to-main` over the 168 h to 2026-12-09T13:30Z (W7) and the last 60 changes
+landed on main (N60) (`docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/record.md`):
+
+| figure | W7 | N60 |
+|---|---|---|
+| (1) follow-up tasks filed a landed change | 0.62 | 0.55 |
+| (2) tier-review findings a landed change | 0.28 | 0.30 |
+| (3) changes reaching main an hour | 4.53 | 4.16 |
+| (4) builder wall minutes a task, median | 10.6 | 10.9 |
+| (5) builder tokens a task, median | 3.23 M | 2.82 M |
+
+How the figures are weighed is a GUESS, the check-ins' to settle: the pre-review earns its place where (1) and (2) fall by more
+than (3) falls and (4) and (5) rise. Rerun, read-only, with each check-in's own `UNTIL` (and `HOURS=48` at the two-day
+check-in):
+
+    UNTIL=<the check-in's end, UTC> HOURS=168 N=60 OUT=<dir> bash docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh
+
+(477 T296 ports it to a `make` target; once it lands the check-ins run that.) A check-in's window starts at this switch's
+landing, not at 2026-12-09T13:30Z: the landings between the two are under neither setting cleanly.
+
+## Its check-ins
+
+- PART 3, after 2 days or 25 landed tasks, whichever comes first: the five figures over the window since the switch, against the
+  baseline; the knob kept, or put back to `develop-to-main` with the figures that say so.
+- PART 4, after 7 days or 100 landed tasks: the same, over the longer window, and this decision's label moved from `GUESS` to
+  `MEASURED` on that measurement.
+
+They are 477 T304 (part 3) and T305 (part 4), each queued waiting on the session (`waits=session` in
+`specs/477-lane-builder-followups/queue.txt`), which lifts the wait at its point; this ident's triggers name the same points, so
+`make process-owed` lists them when due.
+
+## Its knob
+
+| knob (where) | value | label | the data that retunes it |
+|---|---|---|---|
+| `review-tier` (`docs/settings/switches.json`, read by `rust/guard/shared/src/tiers.rs` `review_tier`) | `builder` | GUESS (a trial, 477 T290) | the five figures above, at parts 3 and 4 |
