@@ -420,6 +420,7 @@
 {"file":"rust/guard/shared/src/guards/set_down_hooks/stalls.rs","name":"STALL_SECS","kind":"rust","init":"600"}
 {"file":"rust/guard/shared/src/guards/set_down_hooks/stalls.rs","name":"LAST","kind":"rust","init":"160"}
 {"file":"rust/guard/shared/src/handout.rs","name":"COMPILE_GIB","kind":"rust","init":"2.54"}
+{"file":"rust/guard/shared/src/handover.rs","name":"FRESH_MARGIN","kind":"rust","init":"20_000"}
 {"file":"rust/guard/shared/src/html_text.rs","name":"TABLES","kind":"rust","init":"LazyLock::new(|| { let mut t = Tables { named: HashMap::new(), replaced: HashMap::new(), invalid: HashSet::new(), }; for row in HTML5.lines() { let mut cells = row.splitn(3, '\\t'); let (kind, key, value) = ( cells.next().unwrap_or(\"\"), cells.next().unwrap_or(\"\"), cells.next().unwrap_or(\"\"), ); let number = u32::from_str_radix(key, 16).unwrap_or(0); match kind { \"E\" => { t.named.insert(key, hex_text(value)); } \"C\" => { t.replaced.insert(number, hex_text(value)); } _ => { t.invalid.insert(number); } } } t })"}
 {"file":"rust/guard/shared/src/iso.rs","name":"MICROS","kind":"rust","init":"1_000_000"}
 {"file":"rust/guard/shared/src/lane_hold.rs","name":"STALE_S","kind":"rust","init":"30.0 * 60.0"}

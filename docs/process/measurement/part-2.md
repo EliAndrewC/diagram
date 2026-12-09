@@ -83,7 +83,7 @@ are given whole; the reference table gives their tests.
 | `make fixup-builders` | each lane fix-up builder in the window: its briefed, dispatched and fixed times and its make runs | `rust/gate/crates/measure/src/measure/fixup_builders.rs` |
 | `make fixup-prewarm` | each lane fix-up and its pre-warm: which coverage builds the pre-warm moved and what its builder's runs then cost | `rust/gate/crates/measure/src/measure/fixup_prewarm.rs` |
 | `make fixup-reruns` | the partial re-run's table, one lane batch with a fix-up at a time: the red attempt's and the re-run's minutes | `rust/gate/crates/measure/src/measure/fixup_reruns.rs` |
-| `make coordinator-handover` | writes the coordinating session's state, run by hand (owed items, builders in flight, the lane, the GM's last words) to `<git common dir>/l7r-handover/` | `rust/gate/crates/measure/src/measure/handover.rs` |
+| `make coordinator-handover` | writes the state a fresh main session restarts from (owed items, builders in flight, the lane, the GM's last words) to `<git common dir>/l7r-handover/` | `rust/gate/crates/measure/src/measure/handover.rs` |
 
 **Tokens, turns and tool calls**
 

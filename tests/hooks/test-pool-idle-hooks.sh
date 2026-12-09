@@ -261,21 +261,38 @@ expect_block 'a young hold ends the lane rule'"'"'s block' 'pool-idle: the lane 
 expect_block '...its one line, with the release command' "1 hand-in(s) waiting under it - no runner starts until: make -C $C lane-release"
 rm "$CM/l7r-lane/hold.json" "$CM/builder-pool.log"; git -C "$C" update-ref -d refs/l7r/done/461-T12
 expect_allow 'released: nothing said'
-# --- the handover note (470 T59; its restart half retired by 477 T269): past 200k the coordinator's Stop is held by no handover
-# rule, paused or not, and is still noted for make coordinator-handover; a SessionStart after /clear is handed nothing
+# --- the handover rule (470 T59): past handover-at (200k) the coordinator's Stop is held until make coordinator-handover has run
 printf '%s\n' '{"type":"assistant","message":{"usage":{"input_tokens":250000}}}' > "$W/s1.jsonl"
 HO=$(jq -nc --arg t "$W/s1.jsonl" '{session_id: "s1", transcript_path: $t}')
-run 'Done.' "$HO"
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a Stop past 200k is held, got rc=$RC: $OUT"; }
+handover_case() {  # <what the case is> <block|allow> <words the block holds> <final message>
+  run "$4" "$HO"
+  if [ "$2" = allow ]; then
+    if [ "$RC" -eq 0 ] && [ -z "$OUT" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW ($1), got rc=$RC: $OUT"; fi
+  elif grep -qF -- '"decision":"block"' <<< "$OUT" && grep -qF -- "$3" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$3' ($1), got rc=$RC: $OUT"; fi
+}
+handover_case 'past the threshold, held' block "pool-idle: the session's context is 250k tokens, past handover-at (200k). Before this turn ends run:" 'Done.'
+handover_case '...naming the command' block '  make coordinator-handover' 'Done.'
+handover_case 'the bare escape' block 'pool-idle: HANDOVER_OK with no reason.' 'HANDOVER_OK: soon'
+handover_case 'the escape passes' allow '' $'Done.\nHANDOVER_OK: the GM is mid-review'
+# the pool's pause (468 T140) leaves the handover rule standing
 printf '{"tasks": [], "paused": {"reason": "the GM stopped the run", "utc": "t"}}\n' > "$CM/pool-hold.json"
-run 'Done.' "$HO"
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a paused Stop past 200k is held, got rc=$RC: $OUT"; }
+handover_case 'paused, still held past the threshold' block '  make coordinator-handover' 'Done.'
 rm -f "$CM/pool-hold.json"
+grep -rqs '"rule": *"HANDOVER_OK"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the handover escape's use is not in the guard log"; }
 [ -s "$CM/l7r-handover/session.json" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the Stop did not note the session"; }
+printf '%s\n' '{"session": "s1", "tokens": 250000}' > "$CM/l7r-handover/log.jsonl"
+handover_case 'handed over: it passes' allow '' 'Done.'
+# 470 T87: after /clear the fresh coordinator's SessionStart is handed the latest handover file, once
+start() { OUT=$(printf '{"hook_event_name": "SessionStart", "session_id": "s2", "source": "%s"}' "$1" | "$HOOK" SessionStart 2>&1); RC=$?; }
 printf '# handover\n' > "$W/h1.md"
-printf '%s\n' "{\"session\": \"s1\", \"tokens\": 250000, \"file\": \"$W/h1.md\"}" > "$CM/l7r-handover/log.jsonl"
-OUT=$(printf '{"hook_event_name": "SessionStart", "session_id": "s2", "source": "clear"}' | "$HOOK" SessionStart 2>&1); RC=$?
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a start after /clear is handed a handover, got rc=$RC: $OUT"; }
+printf '%s\n' "{\"session\": \"s1\", \"tokens\": 250000, \"file\": \"$W/h1.md\"}" >> "$CM/l7r-handover/log.jsonl"
+start compact
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a compaction's start is handed nothing, got rc=$RC: $OUT"; }
+start clear
+[ "$RC" -eq 0 ] && grep -qF -- "\"additionalContext\":\"pool-idle: the coordinator handed over before this /clear. Read $W/h1.md whole" <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the start after /clear is not handed the handover, got rc=$RC: $OUT"; }
+start clear
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a second /clear is handed the same handover again, got rc=$RC: $OUT"; }
+grep -rqs '"rule": *"handover-resumed"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the handover handed is not in the guard log"; }
 unset POOL_IDLE_PROC
 printf '{}' | "$HOOK" stop >/dev/null 2>&1
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
