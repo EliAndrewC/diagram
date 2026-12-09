@@ -158,6 +158,7 @@ pub(super) fn write_json(dir: &Path, name: &str, value: &Value) -> String {
 }
 
 mod bundle;
+mod cited;
 mod mention;
 mod parse;
 mod shared;
@@ -885,6 +886,7 @@ fn what_the_other_tools_ask_of_the_plan_answers_nothing_on_an_empty_tree() {
 /// never for an open task's section nobody's tick has reached. Measured 2026-11-21 (each of feature 451's 16 landings of 2026-11-20/21
 /// replayed on its tick's tree, `plan owed` with and without the other tasks' blocks): 14 of 16 were refused on the whole feature, and 6
 /// of those 14 on other open tasks' sections or a filled template's old heading alone, so each landing took `PLAN_REVIEW_OK`.
+/// 477 T311 narrowed it again: a tick asks its own section and what it cites, and names the ticked sections and shared blocks unasked.
 #[test]
 fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     let root = repo();
@@ -957,16 +959,17 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     // T06's own tick still owes its review
     let (ok, why) = ask("T06");
     assert!(!ok && why.contains("T06 the wells"), "{why}");
-    // T06 ticked: its section answers to every later tick, as the push's
+    // T06 ticked: its section answers to the push, and a later tick that cites none of it names it unasked (477 T311)
     std::fs::write(
         dir.join("tasks.md"),
         boxes.replace("- [ ] T06", "- [x] T06"),
     )
     .unwrap();
-    // a ticked task's stale section holds every later tick
-    assert!(!ask("T05").0);
+    let (ok, said) = ask("T05");
+    let named = said.contains("not asked of T05") && said.contains("T06 the wells");
+    assert!(ok && named, "{said}");
     std::fs::write(dir.join("tasks.md"), boxes).unwrap();
-    // a block outside every task's section, changed: every tick refused
+    // a block outside every task's section, changed: named to every tick, which none refuses on (477 T311)
     std::fs::write(
         dir.join("plan.md"),
         plan.replace(
@@ -976,5 +979,5 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     )
     .unwrap();
     let (ok, why) = ask("T05");
-    assert!(!ok && why.contains("preamble"), "{why}");
+    assert!(ok && why.contains("preamble"), "{why}");
 }

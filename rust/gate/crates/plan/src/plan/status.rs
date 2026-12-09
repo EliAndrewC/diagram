@@ -347,6 +347,9 @@ pub(super) fn judge(
 pub(super) struct Scope {
     tasks: BTreeSet<String>,
     withdrawn: BTreeSet<String>,
+    /// the blocks outside every task's section it answers for: None every one (451 T84's push, `make plan-delta`'s), else these keys
+    /// alone - a tick's, the blocks holding a feature-level decision its section cites (477 T311, [`cited_scope`])
+    outside: Option<BTreeSet<String>>,
 }
 
 /// The tasks a tick of `asked` answers for (feature 451 T84): `asked` and every task ticked before it - a `[x]` box of `tasks`, the
@@ -371,6 +374,52 @@ pub(super) fn scope_of(tasks: &str, asked: &[&str]) -> Scope {
     Scope {
         tasks: all,
         withdrawn,
+        outside: None,
+    }
+}
+
+/// The scope of a tick of `asked` (477 T311): `asked`'s own sections, and what they cite ([`super::show::cited`], `number` the
+/// feature's) - a TICKED task's section (a decision already landed, which the tick relies on) and a block outside every task's section
+/// that holds a cited feature-level decision (`D<n>`, as `make plan-section` finds one). An open task it names is a filing or a task
+/// to land later: its own tick asks its section. The rest of the plan - the preamble and summary, the ticked tasks it does not cite,
+/// another builder's section - is no tick's to ask; [`tick_held`] names it, unasked. WHY: under review-tier builder each builder's
+/// review clears its own section alone, so in a busy feature every other block stays owed: check-2132 refused 477 T308's tick on
+/// `preamble, ## Summary, ## Task sections` (2026-12-09T15:22:03Z, the lane's log) though T308's own section was CLEAR in round 1.
+fn cited_scope(
+    tasks: &str,
+    asked: &[&str],
+    text: &str,
+    sections: &BTreeMap<String, String>,
+    number: &str,
+) -> Scope {
+    let wide = scope_of(tasks, asked);
+    let skip: Vec<String> = asked.iter().map(|t| (*t).to_owned()).collect();
+    let named: Vec<String> = asked
+        .iter()
+        .filter_map(|t| sections.get(*t))
+        .flat_map(|s| super::show::cited(s, number, &skip))
+        .collect();
+    let mut own: BTreeSet<String> = skip.into_iter().collect();
+    own.extend(
+        named
+            .iter()
+            .filter(|id| id.starts_with('T') && wide.tasks.contains(*id))
+            .cloned(),
+    );
+    let decisions: Vec<&String> = named.iter().filter(|id| id.starts_with('D')).collect();
+    let outside = blocks(text)
+        .into_iter()
+        .filter(|(_, body, _)| {
+            decisions
+                .iter()
+                .any(|d| super::show::decision_in(body, d).is_some())
+        })
+        .map(|(k, ..)| k)
+        .collect();
+    Scope {
+        tasks: own,
+        withdrawn: wide.withdrawn,
+        outside: Some(outside),
     }
 }
 
@@ -396,6 +445,18 @@ pub struct Shared(std::cell::OnceCell<Base>);
 
 /// [`held_for`], the task-free judgment taken from `shared` where one is given and made there on its first ask.
 pub(super) fn held_in(spec_dir: &Path, asked: &[&str], shared: Option<&Shared>) -> Option<Held> {
+    tick_held(spec_dir, asked, shared, false).0
+}
+
+/// [`held_in`]'s answer, a tick's scope ([`cited_scope`]), and - `unasked` true and it holding nothing - the blocks the wider scope
+/// of 451 T84 ([`scope_of`]: every ticked task's section, every block outside a task's section) still owes, which the tick names and
+/// leaves to `make plan-delta` (477 T311).
+pub(super) fn tick_held(
+    spec_dir: &Path,
+    asked: &[&str],
+    shared: Option<&Shared>,
+    unasked: bool,
+) -> (Option<Held>, Vec<String>) {
     let plan_path = spec_dir.join("plan.md");
     let history = History::new(&plan_path, "HEAD");
     let judged = || {
@@ -415,7 +476,21 @@ pub(super) fn held_in(spec_dir: &Path, asked: &[&str], shared: Option<&Shared>) 
         &std::fs::read_to_string(spec_dir.join("tasks.md")).unwrap_or_default(),
         &l7r_shared::speckit::tasks::done_text(spec_dir).unwrap_or_default(),
     );
-    finish(base, Some(&history), Some(&scope_of(&tasks, asked)))
+    // a plan or record missing is held whatever the scope ([`finish`])
+    let Base::Judged { text, sections, .. } = base else {
+        return (finish(base, Some(&history), None), Vec::new());
+    };
+    let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
+    let number = name.split('-').next().unwrap_or_default();
+    let scope = cited_scope(&tasks, asked, text, sections, number);
+    let held = finish(base, Some(&history), Some(&scope));
+    let rest = if unasked && held.is_none() {
+        finish(base, Some(&history), Some(&scope_of(&tasks, asked)))
+            .map_or_else(Vec::new, |(.., keys)| keys)
+    } else {
+        Vec::new()
+    };
+    (held, rest)
 }
 
 /// What [`in_scope`] reads of a plan and its record whatever the scope (451 T464): the recorded blocks, each task section's place and
@@ -490,7 +565,9 @@ fn in_scope(
                     let stub = held.withdrawn.contains(*t) && stub_of(gone, t);
                     scope.contains(*t) && !cleared(t) && !stub
                 };
-                return own.is_empty() || own.iter().any(owes);
+                // a removed block outside every task's section: a tick's scope never holds it (477 T311), what it cites being read
+                // from the live plan
+                return (own.is_empty() && held.outside.is_none()) || own.iter().any(owes);
             }
             // a block inside no task's section always; inside several (a bundle's, 451 T141) where `scope` holds any of them; inside a
             // task's own section, never for a task a heading there only names (451 T180: 449 T377's heading names T351, whose section
@@ -501,7 +578,8 @@ fn in_scope(
                     .filter(|(_, _, span)| inside(&[*span], *at))
                     .collect();
                 let owned = owners.iter().any(|(_, own, _)| *own);
-                owners.is_empty()
+                let shared = held.outside.as_ref().is_none_or(|keys| keys.contains(key));
+                (owners.is_empty() && shared)
                     || owners
                         .iter()
                         .any(|(t, own, _)| (*own || !owned) && scope.contains(t))

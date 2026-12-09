@@ -169,15 +169,33 @@ pub fn tick_gate_in(
     task: &str,
     shared: Option<&Shared>,
 ) -> (bool, String) {
-    let Some((rule, reason, blocks)) = status::held_in(spec_dir, &[task], shared) else {
+    let (held, unasked) = status::tick_held(spec_dir, &[task], shared, true);
+    let Some((rule, reason, blocks)) = held else {
         // AN ESCAPE THE GATE HAS NOTHING TO HONOR IS DROPPED, NEVER RECORDED (feature 451 T262): the tick proceeds on the gate's own
         // answer, so no reason is asked of it and nothing is written to the guard log or the bypass records
-        let said = escaped
+        let mut said: Vec<String> = escaped
             .filter(|e| !e.is_empty())
-            .map_or_else(String::new, |_| {
-                "tick: the plan gate owes nothing - drop PLAN_REVIEW_OK".to_owned()
-            });
-        return (true, said);
+            .map(|_| "tick: the plan gate owes nothing - drop PLAN_REVIEW_OK".to_owned())
+            .into_iter()
+            .collect();
+        // A TICK ASKS ITS OWN SECTION AND WHAT IT CITES (477 T311): the rest of the plan still owed is named, never refused on
+        if !unasked.is_empty() {
+            let number = spec_dir.file_name().unwrap_or_default().to_string_lossy();
+            let number = number.split('-').next().unwrap_or_default();
+            let shown: Vec<String> = unasked
+                .iter()
+                .take(3)
+                .map(|k| k.chars().take(60).collect())
+                .collect();
+            let more = unasked.len().saturating_sub(3);
+            let more = if more > 0 {
+                format!(" and {more} more")
+            } else {
+                String::new()
+            };
+            said.push(format!("tick: not asked of {task}, which neither owns nor cites them: {} other block(s) of plan.md owe a review ({}{more}) - `make plan-delta F={number}` builds it", unasked.len(), shown.join(", ")));
+        }
+        return (true, said.join("\n"));
     };
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let Some(why) = escaped.filter(|e| !e.is_empty()) else {

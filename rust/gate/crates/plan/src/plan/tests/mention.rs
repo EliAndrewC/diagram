@@ -30,12 +30,12 @@ fn a_ticked_task_named_in_an_open_task_s_heading_owns_none_of_its_section() {
     // T06's own tick still owes it
     let (ok, why) = ask("T06");
     assert!(!ok && why.contains(named), "{why}");
-    // a heading naming T04 that is no task's own still answers to T04's tick, as before
+    // a heading naming T04 that is no task's own answers to T04's tick, as before; to T05's, citing neither, it is named unasked (477 T311)
     let shared = plan.replace(
         "# plan\n\n",
         "# plan\n\n## The drains (T04)\n\n- one drain a tub\n\n",
     );
     std::fs::write(dir.join("plan.md"), shared).unwrap();
     let (ok, why) = ask("T05");
-    assert!(!ok && why.contains("## The drains (T04)"), "{why}");
+    assert!(ok && why.contains("## The drains (T04)"), "{why}");
 }

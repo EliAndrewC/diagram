@@ -43,7 +43,7 @@ fn a_landing_judges_its_plan_once_and_tells_each_task_what_it_was_told_alone() {
         .map(|t| tick_gate_in(&dir, &root, None, t, Some(&shared)))
         .collect();
     assert_eq!((judged() - before, &together), (1, &alone));
-    // a block outside every task's section changed: the next landing's own judgment holds T05 too
+    // a block outside every task's section changed: the next landing's own judgment names it to T05, unasked (477 T311)
     std::fs::write(
         dir.join("plan.md"),
         wells.replace(
@@ -54,6 +54,6 @@ fn a_landing_judges_its_plan_once_and_tells_each_task_what_it_was_told_alone() {
     .unwrap();
     let (before, next) = (judged(), Shared::default());
     let (ok, why) = tick_gate_in(&dir, &root, None, "T05", Some(&next));
-    assert!(!ok && why.contains("preamble"), "{why}");
+    assert!(ok && why.contains("preamble"), "{why}");
     assert_eq!(judged() - before, 1);
 }

@@ -74,7 +74,7 @@ fn is_decision(id: &str) -> bool {
 /// Decision `id`'s section of `text`: a heading `### D21 - ...` to the next heading of its level or above; an older plan's bold line
 /// `**D21 - ...`, or a bullet at the line's start `- **D21 <title>.** ...` (`- **D21** ...`, `- **D21, ...`; 477 T59: 49 plans write
 /// their decisions so, 479's 27 of them), to the next heading or bold or bullet decision; None where `text` defines no such decision.
-fn decision_in(text: &str, id: &str) -> Option<String> {
+pub(super) fn decision_in(text: &str, id: &str) -> Option<String> {
     let opens = |rest: &str| rest.strip_prefix(id).is_some_and(|r| r.starts_with(" -"));
     let bullet = |line: &str| {
         line.strip_prefix("- **")

@@ -305,6 +305,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
+  },
+  "### T311 (a tick under review-tier builder was refused on the whole feature's plan, so in a busy feature it was never CLEAR)": {
+   "sha256": "9aed1f1756b86edc9cf549236cc9534da79a8836d35d030addceac1953b496ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T311 Approach (checklist part A)": {
+   "sha256": "49ab6f12631dfb0185c4e831020a63cbe33272f46794c3b7390a0e84d7f99a70",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T313 (<why: the finding or measurement that files it>)": {
+   "sha256": "cde907b68cc84e12f20fa56ccbb5b9e5a79db68d4e9deca8695e699346ac3aec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T313 Approach (checklist part A)": {
+   "sha256": "8c61bb044ff785ba6d83419a86f212e232525f014054b6762ac69f10c2a6b523",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -628,6 +652,75 @@
      "summary": "develop's CHUNK and READS uncited settings left unfixed here (477 T288's); a further filing refused by make task-add and named in the report",
      "class": "within",
      "why": "Those files are not this builder's and are already tracked as 477 T288; the task asks for builder-scoped checking, not for fixing other tasks' reds. Leaving them is not a known defect of this task left unfixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T311 (a tick under review-tier builder was refused on the whole feature's plan, so in a busy feature it was never CLEAR)",
+    "### T311 Approach (checklist part A)",
+    "### T313 (<why: the finding or measurement that files it>)",
+    "### T313 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T311-scope",
+     "summary": "The tick's plan gate (tick_gate_in via tick_held) judges a tick scope - the task's own section, the sections of TICKED tasks it cites, and feature-level D<n> blocks it cites - instead of every block of plan.md; the push (push_held) keeps 451 T84's wide scope.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows feature 243's tick gate (a tick refused while any plan block lacks a CLEAR verdict). Applied literally under review-tier builder it defeats the GM's own 2026-12-09 request to trial pre-review for builders ('turning on the pre-review for builders, which I think we clearly need some version of' - 477 T290): parallel builders restale blocks outside the task's section, so check-2132 refused T308 (its own section CLEAR in round 1) on preamble, Summary and Task sections, and in a busy feature the tick is never CLEAR. The gate's purpose - the decisions a task is built on are independently reviewed before it is ticked, and no unreviewed narrowing reaches main (the 239 incident) - survives: the task's own section and every ticked task's section or feature-level D<n> block it cites are still asked. The four things dropped from the tick, each separately: (a) uncited ticked tasks' sections - decisions of other landed work this task does not rely on, each already gated at its own tick, and re-asked by the push; (b) the preamble - feature-level text; any D<n> in it the task cites is still asked, the rest is asked by the push before main; (c) the Summary - holds no decision the task cites unless by D<n>, same backstop; (d) a removed shared block - its removal is judged by plan-delta and refused by the push. The push (push_held) keeps 451 T84's wide scope, so nothing of (a)-(d) reaches main unreviewed, and D3 names them on every passing tick. The older tests flipping from refusal to 'named unasked' follow from this one decision."
+    },
+    {
+     "id": "T311-D1",
+     "summary": "An OPEN task the section cites is not in the tick scope; its own tick asks it.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrower than the task line's 'the blocks it cites', but implied by the standing rule the plan names (451 T84: a tick never answers for an open task's section), and including it would reintroduce exactly the failure T311 fixes - another builder's in-flight section holding this tick. The cited open section is not unreviewed forever: its own tick and the push ask it."
+    },
+    {
+     "id": "T311-D2",
+     "summary": "A cited bare D<n> is matched only in a block outside every task's section; task-level decisions are cited by task id (T308-D1 cites T308).",
+     "class": "within",
+     "why": "A resolution rule for which block a citation names, made necessary by per-task decision numbering; it drops nothing a task cites, since a task-level decision cited by its task id brings that task's section in (if ticked)."
+    },
+    {
+     "id": "T311-D3",
+     "summary": "The blocks outside the tick scope are named in one line on the passing tick, with the make plan-delta command; the push still refuses them.",
+     "class": "within",
+     "why": "Adds visibility to the scope decision; narrows nothing."
+    },
+    {
+     "id": "T311-D4",
+     "summary": "owed_for (the builder stop's block arm, task_refusal, decision_refusal) reads the same tick scope.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Extends the T311-scope narrowing to the other readers of what a task answers for. Ruled per arm on purpose, not on the plan's consistency reason: (1) the builder stop's block arm - left wide, it would hold a builder's stop on other builders' in-flight blocks, the same failure check-2132 showed at the tick, defeating the pre-review trial; (2) task_refusal and (3) decision_refusal - left wide, each would refuse a task for blocks its tick no longer asks, so the trial would still stall on another builder's writing. Inferred from the block's text, not measured (the only observed refusal in the bundle is the tick's). For every arm the push's wide scope remains the backstop before main."
+    },
+    {
+     "id": "T311-D5",
+     "summary": "Neighbors unchanged: a hosted task gated by its host's section and citations; a missing plan or record still refuses; fix-ups and section-less tasks stay under T309's later clause; 451 T359's withdrawn-stub exemption holds in the wide scope.",
+     "class": "within",
+     "why": "Preserves existing, already-reviewed behavior; adds no new carve-out."
+    },
+    {
+     "id": "T311-built-on-T309",
+     "summary": "T311 narrows WHAT the tick asks inside tick_gate_in and reads no tier; T309 decides WHETHER it is asked; lands after T309.",
+     "class": "within",
+     "why": "Ordering and division of labor between two filed tasks; no change of scope."
+    },
+    {
+     "id": "T311-approach",
+     "summary": "Checklist part A: constraints 243, 375 FR-043, 451 T84, 477 T309, T290; exits, done measure (make builder-checks), Found and left none.",
+     "class": "within",
+     "why": "Restates the section's decisions and constraints. The red test's result (0 passed, 1 failed) carries its date and method. The count 'Six older tests' is unlabeled and lists five ids (451 T84, T180, T359, T464, T92's accept); it decides nothing and could not be re-run from the bundle, so it is noted, not vouched for."
+    },
+    {
+     "id": "T313-stubs",
+     "summary": "T313's section and Approach blocks are the unfilled template (placeholders only).",
+     "class": "within",
+     "why": "No decision is made in either block; nothing to rule. The section owes a review again when it is written."
     }
    ]
   }

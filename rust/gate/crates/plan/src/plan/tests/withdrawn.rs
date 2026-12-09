@@ -4,6 +4,7 @@
 //! in it. So a withdrawn task's removed block that was a block of its unfilled stub owes nothing ([`l7r_shared::speckit::withdrawn_box`],
 //! the one rule of the form; `template::stub_block`, the one stub test, which `make task-withdraw` removes a section by), while a
 //! live block that names it and has no other owner is still answered for - and so is a removed block that was filled in (D15b).
+//! Since 477 T311 a later tick asks none of these, as it cites none: the blocks the push answers for are named to it, unasked.
 
 use super::super::template::stubs;
 use super::super::tick_gate;
@@ -35,7 +36,7 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     std::fs::write(dir.join("tasks.md"), ticked(line)).unwrap();
     // its earlier text unread (no commit holds the plan the review read): not known to be the stub, so answered for
     let (ok, why) = ask("T05");
-    assert!(!ok && why.contains("(removed) ### T06"), "{why}");
+    assert!(ok && why.contains("(removed) ### T06"), "{why}");
     // the reviewed plan in the history, as a feature's is: the removed blocks read as the stub's, and nothing is owed
     std::fs::write(dir.join("plan.md"), &template).unwrap();
     git(&root, &["add", "-A"]);
@@ -52,7 +53,7 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     let noted = format!("{}## Notes (T06)\n\n- why it went\n", &template[..at]);
     std::fs::write(dir.join("plan.md"), noted).unwrap();
     let (ok, why) = ask("T05");
-    assert!(!ok && why.contains("## Notes (T06)"), "{why}");
+    assert!(ok && why.contains("## Notes (T06)"), "{why}");
     std::fs::write(dir.join("plan.md"), &template[..at]).unwrap();
     // ...and a box closed BUILT INSIDE another task's section (451 T307 part 2, `inside::built_inside_box`): the same exemption
     std::fs::write(
@@ -69,7 +70,7 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     ] {
         std::fs::write(dir.join("tasks.md"), ticked(other)).unwrap();
         let (ok, why) = ask("T05");
-        assert!(!ok && why.contains("(removed) ### T06"), "{other}: {why}");
+        assert!(ok && why.contains("(removed) ### T06"), "{other}: {why}");
     }
 }
 
@@ -95,5 +96,5 @@ fn a_withdrawn_form_box_whose_filled_block_was_removed_is_still_answered_for() {
     let at = PLAN_TASKS.find("## T06 the wells").unwrap();
     std::fs::write(dir.join("plan.md"), &PLAN_TASKS[..at]).unwrap();
     let (ok, why) = tick_gate(&dir, &root, None, "T05");
-    assert!(!ok && why.contains("(removed) ## T06 the wells"), "{why}");
+    assert!(ok && why.contains("(removed) ## T06 the wells"), "{why}");
 }
