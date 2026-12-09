@@ -32,9 +32,7 @@ as T242 found: 2.69 trees, 21.53 tree-hours, median load 21.8 (0.99x of 22 cores
 
 ## T198: T31's after figures over 19:26Z-03:26Z
 
-**The window's landings were not the lane's.** On the evening of 2026-11-29 the GM took a direct route ("if this landing doesnt
-work we should take more drastic action"; then "if there are e.g. test failures, future runs will catch them and this is
-blocking EVERYTHING"): main was fast-forwarded to develop by hand at about 22:22Z (f844f7ffce), 01:47Z and 03:23Z (08ad203da2), and
+**The window's landings were not the lane's.** On the evening of 2026-11-29 the GM took a direct route (`docs/gm-rulings.md`, "A landing that blocks everything takes the direct route (2026-11-29)"): main was fast-forwarded to develop by hand at about 22:22Z (f844f7ffce), 01:47Z and 03:23Z (08ad203da2), and
 the boxes were ticked by hand commits (c5e9c576da, 2badf4bc17). `make land` landed nothing in the window. So `make task-time`
 reports **0 tasks landed**: it counts a landing's `end` Phase row with `landed`, and none was written. The on-main reading below
 counts the boxes ticked on main instead (`after-figures.py ticked`), which credits the window with work built before it (T31,

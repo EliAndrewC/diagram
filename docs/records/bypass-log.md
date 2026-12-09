@@ -2,8 +2,7 @@
 
 Load this file when: you read or write an escape's record, or ask what the bypass log holds.
 
-Where it lives (feature 462 T595, the GM 2026-11-29: "changing the paths in the code without symlinks is probably actually best ...
-we can use the existing diagram tooling state repo"): the clone's run records' store, `<git common dir>/l7r-records/bypass-log/`, one store
+Where it lives (feature 462 T595, the GM 2026-11-29: `specs/462-efficiency-backlog/request.md`, "The GM, 2026-11-29 (early): the committed run records move to the tooling-state repository now, by changing the paths in the code"): the clone's run records' store, `<git common dir>/l7r-records/bypass-log/`, one store
 for the clone and every pool tree (`rust/guard/shared/src/records.rs`, the one path helper), carried to the PRIVATE tooling-state
 repository by `scripts/state-sync.sh`. It was tracked under `dev/bypass-log/` until then; git history keeps those files, and
 `make records-move` copied them into the store. Nothing commits a record.

@@ -1,7 +1,6 @@
 # 477 T102: the .md files read most, by whom, at what token cost (2026-11-30 to 2026-12-07)
 
-The ask (the GM, 2026-12-07): "make sure we're not blowing through our token budget by reading and processing any especially large
-files over and over again ... same with any other .md file we need to read a lot". 481 (FR-014, FR-015) owns `docs/guards.md` and
+The ask (the GM, 2026-12-07): `specs/481-guard-process-idents/request.md`, "His addition (2026-12-07, after approving; dictated: "spuitting" read as "splitting")". 481 (FR-014, FR-015) owns `docs/guards.md` and
 the guard work's own reads; this record measures every other file and files a split task for each over the threshold.
 
 ## Commands

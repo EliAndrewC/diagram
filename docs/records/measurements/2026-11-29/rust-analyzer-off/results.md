@@ -17,8 +17,7 @@ only records it.
 
 One setting, in `/home/agent/.claude/settings.json`: `enabledPlugins` -> `"rust-analyzer-lsp@claude-plugins-official"` from
 `true` to `false`. The coordinating session made it on the GM's word (2026-11-29): *"yes please turn it off"*. The running
-server was stopped (0 rust-analyzer processes after). The GM authorized this hand-in that records it: *"please fix it by a
-hand-in that records the change - I authorize it"*. No file in the repository changed except this one.
+server was stopped (0 rust-analyzer processes after). The GM authorized this hand-in that records it (`docs/gm-rulings.md`, "The session's rust-analyzer turned off, and the hand-in that records it (2026-11-29)"). No file in the repository changed except this one.
 
 ## What it costs
 

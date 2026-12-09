@@ -56,8 +56,7 @@ So a repair of one small gate crate pays about **1.5 minutes** cold against unde
 up to the 7-10 minutes above.
 
 - **Verdict**: a candidate for the GM, NOT built here. Dropping a pool tree's `cover-*` at release frees about 23 GB. The cost
-  falls only on a coverage repair in that tree, a cold cover build once per family. His rule of 2026-11-26 ("we definitely want
-  those extra 6 minutes more than we want the 65G", `docs/process-decisions.md`, "reopens only on his word") was given for the
+  falls only on a coverage repair in that tree, a cold cover build once per family. His rule of 2026-11-26 (`docs/gm-rulings.md`, "Three build levers for disk and time (2026-11-26)", `docs/process-decisions.md`, "reopens only on his word") was given for the
   clone and landing tree. A repair builder is on the critical path of a red batch gate, so the same trade applies here.
   A cheaper middle course is to evict a pool tree's `cover-*` only once idle past a knob (T518's ask): t269's `cover-browser`,
   `-embed`, `-mode_a` and `-phases` last built 11-26 14-15Z (`newest=` per profile, below), with 1.4 GB idle 26 h.

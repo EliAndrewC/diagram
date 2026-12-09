@@ -2,8 +2,7 @@
 
 Load this file when: you read or write a gate run's record, or ask what the run log holds.
 
-Where it lives (feature 462 T595, the GM 2026-11-29: "changing the paths in the code without symlinks is probably actually best ...
-we can use the existing diagram tooling state repo"): the clone's run records' store, `<git common dir>/l7r-records/run-log/`, one store
+Where it lives (feature 462 T595, the GM 2026-11-29: `specs/462-efficiency-backlog/request.md`, "The GM, 2026-11-29 (early): the committed run records move to the tooling-state repository now, by changing the paths in the code"): the clone's run records' store, `<git common dir>/l7r-records/run-log/`, one store
 for the clone and every pool tree (`rust/guard/shared/src/records.rs`, the one path helper), carried to the PRIVATE tooling-state
 repository by `scripts/state-sync.sh`. It was tracked under `dev/run-log/` until then; git history keeps those files, and
 `make records-move` copied them into the store. Nothing commits a record.
@@ -42,9 +41,7 @@ concurrent push: the rule and the GM's 2026-08-24 ruling behind it are in [`perf
 
 ## Why it exists at all
 
-GM 2026-08-24: *"if there exists a make done that can be run in order to run the full tests, do we
-still have the ability to audit that it is only being run when we have fully completed a feature?
-... not just confirming that in the moment, but also being able to audit after the fact."*
+GM 2026-08-24: `docs/gm-rulings.md`, "The full gate's every run is recorded, to be audited after the fact (2026-08-24)".
 
 Before this, only BYPASSES were recorded, so plain `make done` usage was invisible and that question
 had no answer. Elapsed seconds are recorded too: a target that quietly gets slower shows up in the

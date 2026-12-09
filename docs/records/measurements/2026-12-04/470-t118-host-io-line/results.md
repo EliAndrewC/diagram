@@ -1,7 +1,6 @@
 # 470 T118: is the host-io step-down's line a real, important number? (measured 2026-12-04, 2026-12-05 UTC)
 
-The question (470 T118; the GM, 2026-12-05: "see if there's a way to raise builders back up by making sure your disk threshold
-is a real and important number and not something misleading or mistaken"). `builders-auto` stepped down 4 -> 3 -> 2 at
+The question (470 T118; the GM, 2026-12-05: `docs/gm-rulings.md`, "The host's io is reported, not deciding; its owed steps given back (2026-12-05)"). `builders-auto` stepped down 4 -> 3 -> 2 at
 01:36Z and 01:46Z and 3 -> 2 at 02:26Z on `host io full avg300 over 5% for 10 min`
 (`rust/gate/crates/measure/src/measure/sampler/adjust.rs`: `HOST_DOWN_PCT` 5.0, `HOST_DOWN_S` 600, `HOST_UP_PCT` 3.0,
 `HOST_UP_S` 1200, every one a GUESS from 461 T159's stop). The deciding question: does io full above the line make builders

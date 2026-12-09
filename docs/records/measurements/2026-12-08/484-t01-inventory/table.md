@@ -50,7 +50,7 @@ roll-over tasks' list for T04.
 
 ## The per-file audit (484 T29, 2026-12-08)
 
-The GM, 2026-12-08: "have we audited each file and directory to see whether it still needs to exist?" T01 judged the folders as
+The GM, 2026-12-08: `specs/484-docs-dev-cleanup/request.md`, "One process folder, and a per-file audit (2026-12-08)" T01 judged the folders as
 groups; T29 gave every docs/ path, or every unit of a folder of many similar files, its own row in `per-file.tsv` (617 rows over
 all 2,002 tracked docs/ paths at d040d8064b; the command is `t29-audit.sh`, metadata and `git grep` only). The test: a path stays
 where code, the Makefile, an agent or a reviewed doc names it, an OPEN task's line cites it, or a tool reads or writes it; a

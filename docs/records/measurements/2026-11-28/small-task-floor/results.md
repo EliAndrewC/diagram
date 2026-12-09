@@ -1,7 +1,6 @@
 # Where a small builder task's minutes go (measured 2026-11-28, from the record, no new build)
 
-The question: the GM's, `gm-overhead.txt` beside this file ("even a few lines of code will take 20 minutes ... should we just stop
-moving forward until we address that?"). Sources: `tt.txt` (`make task-time SINCE=6h`, 34 landed tasks) and each builder's own
+The question: the GM's, `gm-overhead.txt` beside this file (`specs/462-efficiency-backlog/request.md`, "The GM, 2026-11-28 (evening): twenty minutes as the floor of a tiny change is unacceptable - pause and fix it"). Sources: `tt.txt` (`make task-time SINCE=6h`, 34 landed tasks) and each builder's own
 transcript under `/home/agent/.claude/projects/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/subagents/`. Scripts, beside this file
 in `floor/`: `analyze.py` (walks a transcript, books every second of the builder's clock once), `bounds.json` (the step boundaries,
 set by hand from `analyze.py rows <task>`), `tables.py` (the tables), `tables.md` (every per-task table, whole), `walk.py` (the first

@@ -1,8 +1,7 @@
 # 461 T249: what limits the build slots to two, and whether two is the right count
 
 Measured 2026-11-30, 04:43Z-12:48Z UTC, from tree `diagram-backlog-b3` (a measurement brief: no source file changed). The GM,
-2026-11-30: "you're telling me that only 2 builders can compile at a time? Even on a warm cache? ... what is the resource limit
-we hit that limits us to only 2? Are you sure we're capping it at the right number?"
+2026-11-30: `specs/461-landing-lane/request.md`, "The GM, 2026-11-29 (evening): the builder count is found by measurement, raised until a limit shows"
 
 **The answer in one paragraph.** The limit two builds hit is the CPU, not memory: while both wide slots were held and a tree was
 waiting, the container used a median of about 20 of its 22 cores, almost all of it rustc (9.6 of the 11.2 cores seen in

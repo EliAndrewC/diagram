@@ -39,7 +39,7 @@ the shrine's ground was not read. The other 42 Mode A rows are fixed (449 T172-T
 beside the reception; the county example draws a detached 40 x 42 ft guest house. 444 row 74: 0019's page says canals have
 rounded corners; the polder's ring canal is four straight trunks (minor).
 
-**"Do the open findings give reason to believe hamlet generation is riddled with defects?" No.** Of 125 rows on the hamlet
+**Is hamlet generation riddled with defects, as he asked (`specs/449-rust-codebase/request.md`, "2026-11-24, real defects are found and fixed before new code")? No.** Of 125 rows on the hamlet
 engine, two clusters are confirmed wrong outcomes (one already being fixed) and a third depends on a reading; the rest are
 claim wording, check notes or faults fixed since. Not seen: these rows are claims-against-code checks that never looked at a
 map; the Rust driver draws only field, seat, hem and reeds, so nothing here judges houses, lanes or groves and the pool's full

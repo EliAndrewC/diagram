@@ -103,8 +103,7 @@ keep their registry link where they still support the sentence they stand under.
   counts only those living within the walls." with note `l7r-budgets-4`, which quotes the GM's budget notes: 「counts
   ONLY the population living within the city walls / on the city's footprint proper.」 The GM has since ruled otherwise.
   `docs/gm-rulings.md`, its last section ("A provincial city's 3,000 include the samurai country estates around it
-  (2026-11-24)": read it, about ten lines) gives his words: "Yes, the provincial cities 3,000 include the samurai country
-  estates around it." Do this:
+  (2026-11-24)": read it, about ten lines) gives his words: `docs/gm-rulings.md`, "A provincial city's 3,000 include the samurai country estates around it (2026-11-24)" Do this:
   - Restate the bold lead and the sentence to the ruling, as the setting's rule: the figure counts the city's
     inhabitants and the samurai country estates around it, and no farmers. Drop "inside its walls" and "counts only
     those living within the walls". Put the ruling - its date, 2026-11-24, and his words verbatim - in an HTML comment

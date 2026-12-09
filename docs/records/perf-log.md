@@ -2,8 +2,7 @@
 
 Load this file when: you read the performance records, or ask why the logs are directories of one file a record.
 
-Where it lives (feature 462 T595, the GM 2026-11-29: "changing the paths in the code without symlinks is probably actually best ...
-we can use the existing diagram tooling state repo"): the run records' store, `<git common dir>/l7r-records/perf-log/`
+Where it lives (feature 462 T595, the GM 2026-11-29: `specs/462-efficiency-backlog/request.md`, "The GM, 2026-11-29 (early): the committed run records move to the tooling-state repository now, by changing the paths in the code"): the run records' store, `<git common dir>/l7r-records/perf-log/`
 (`/diagram/.git/l7r-records/perf-log/`), one store every worktree shares (`rust/guard/shared/src/records.rs`, the one path
 helper), carried to the PRIVATE tooling-state repository by `scripts/state-sync.sh`. It was tracked under `dev/perf-log/` until then; git history keeps those files, and
 `make records-move` copied them into the store. Nothing commits a record.
@@ -30,9 +29,7 @@ it by hand is exactly the kind of chore that ends with someone deleting rows. A 
 because git merges disjoint new files without being asked.
 
 The rule had to be learned twice. It was written here (as a README) and then broken on 2026-08-24 by a session that
-had read it the same day, which created a single-file `run-log.jsonl`. The GM caught it: *"I thought that the general
-way to deal with this would be to have a directory rather than a file... I'm not sure if you implemented a single file
-because you figured out that this will not be a problem or if my instructions simply got dropped."* Neither - the
+had read it the same day, which created a single-file `run-log.jsonl`. The GM caught it, asking whether the single file was a choice or his instructions had been dropped (`docs/gm-rulings.md`, "A run record is a directory of files, never one file (2026-08-24)"). Neither - the
 pattern was in the repo and went unapplied. Hence a `CLAUDE.md` and not a README: a README is never loaded into a
 session's context, and anything a session must KNOW belongs in a `CLAUDE.md` or a doc one points at.
 

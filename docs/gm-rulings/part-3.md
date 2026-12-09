@@ -141,3 +141,26 @@ The GM, 2026-09-27 (moved here by 484 T06 from `docs/guidance/maps/buildings/par
 ## The builders' report has a fixed format (2026-11-26)
 
 The GM, 2026-11-26, recorded until 484 T06 only in `docs/process/process-decisions/part-1.md`, "The builders' report has a fixed format": *"The first two already have my pre-approval if the metrics we gather demonstrate their effectiveness"* Applied: `docs/process/process-decisions/part-1.md`, "The builders' report has a fixed format".
+
+## A run record is a directory of files, never one file (2026-08-24)
+
+The GM, 2026-08-24, recorded until 484 T49 only in `docs/records/perf-log.md`, "Why a directory and not one log file": *"I thought that the general
+way to deal with this would be to have a directory rather than a file... I'm not sure if you implemented a single file
+because you figured out that this will not be a problem or if my instructions simply got dropped."* Applied: `docs/records/perf-log.md` and `docs/records/run-log.md`, "Why a directory and not one log file".
+
+## The full gate's every run is recorded, to be audited after the fact (2026-08-24)
+
+The GM, 2026-08-24, recorded until 484 T49 only in `docs/records/run-log.md`, "Why it exists at all": *"if there exists a make done that can be run in order to run the full tests, do we
+still have the ability to audit that it is only being run when we have fully completed a feature?
+... not just confirming that in the moment, but also being able to audit after the fact."* Applied: `docs/records/run-log.md`, "Why it exists at all".
+
+## The session's rust-analyzer turned off, and the hand-in that records it (2026-11-29)
+
+The GM, 2026-11-29, recorded until 484 T49 only in `docs/records/measurements/2026-11-29/rust-analyzer-off/results.md`: *"yes please turn it off"*; then *"please fix it by a
+hand-in that records the change - I authorize it"*. Applied: that record (461 T157).
+
+## A landing that blocks everything takes the direct route (2026-11-29)
+
+The GM, the evening of 2026-11-29, recorded until 484 T49 only in `docs/records/measurements/2026-11-30/461-t243-like-restated/results.md`, "T198: T31's after figures over 19:26Z-03:26Z": *"if this landing doesnt
+work we should take more drastic action"*; then *"if there are e.g. test failures, future runs will catch them and this is
+blocking EVERYTHING"*. Applied: main fast-forwarded to develop by hand that night (f844f7ffce, 08ad203da2), as that record says.

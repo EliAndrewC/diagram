@@ -1,8 +1,7 @@
 # Do builders wait on the second tier? Pool trees' idle minutes, 2026-11-26T17:00Z to 2026-11-27T01:00Z
 
 Asked by the GM, 2026-11-27, on `make task-time`'s figure of 123.3 blocking minutes for the second tier over this window (its
-report says to expect near zero): "if our tooling indicates that we have spent over 2 hours blocking on the second tier then
-that's a HUGE problem, either with our measurements or with our process, and we should get to the botom of that ASAP."
+report says to expect near zero): `specs/451-time-retro-and-efficiency/request.md`, "2026-11-27: a pool tree is handed on as soon as its builder's work is committed (451 T394)"
 
 Method (`tree-idle.py`, read-only; its output is beside this file): each builder the coordinating session dispatched is tied to
 its pool tree by the tree's path in its brief (the session's transcript: 98 builders) and to its first start and last stop in
