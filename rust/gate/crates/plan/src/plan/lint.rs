@@ -456,7 +456,10 @@ fn missing_red_exits(section: &str) -> Vec<(usize, String)> {
 }
 
 /// In a plan whose tasks owe approach blocks, each open task with no `### Txx Approach` block in the plan or plan-done.md (D5); a bundle's
-/// block, `### T01, T02 Approach`, covers every task its heading lists (451 T141).
+/// block, `### T01, T02 Approach`, covers every task its heading lists (451 T141). Only a task with a section of its own (a heading
+/// opening with its id, or a bundle's listing it) owes one here: past review-tier `builder` `make task-add` files no section (484 T56),
+/// and such a task owes its block when its section is written, at its own `make decide` (`approach.rs`). WHY (477 T310): every
+/// builder's `make plan-delta` after the trial's switch (477 T290) was refused for 20 sectionless tasks filed before it (2026-12-09).
 fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
     let done = super::once::plan_done(spec_dir);
     let joined = format!("{plan}\n{done}");
@@ -476,11 +479,17 @@ fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
                 .collect::<Vec<_>>()
         })
         .collect();
+    let headed: Vec<&str> = l7r_shared::plan_text::HEAD
+        .captures_iter(&joined)
+        .map_while(Result::ok)
+        .filter_map(|c| c.get(2))
+        .flat_map(|t| l7r_shared::plan_text::leading_tasks(t.as_str()))
+        .collect();
     OPEN_TASK
         .captures_iter(&tasks)
         .map_while(Result::ok)
         .map(|c| c[1].to_owned())
-        .filter(|t| !have.contains(t))
+        .filter(|t| !have.contains(t) && headed.contains(&t.as_str()))
         .collect()
 }
 

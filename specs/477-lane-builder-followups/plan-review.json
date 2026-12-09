@@ -46,6 +46,84 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
+  },
+  "preamble": {
+   "sha256": "d7cb3996dc86096d391ee028975a3a534d9973c6ebd5554690e43f651b7fa031",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "c60045ac96af87e246508595a341ce6fb8696e25a8f32f2556f59d73b501b001",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "18c6aa1d46257a4579c0f04b758b727f5dc1a51ca96cb266d1b78dbfd3d21334",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T01 (<why: the finding or measurement that files it>)": {
+   "sha256": "ee4c9ecf7460a07e394bbaf4e57cda9b908b35df99413ec84bafb4b5f072e3bf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "1834d17993292f8710425efd733d252e14e14f267dcc1bcd3f098084eaa2c848",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T31 (<why: the finding or measurement that files it>)": {
+   "sha256": "cef4d3e34a951d121ca35b17f84a573b993896ffd5b44ea46f73b7b7ff210318",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T31 Approach (checklist part A)": {
+   "sha256": "b42c2bbeadc6fa1a5636146dd9464d373637a6ee14dd7974db50def86c008e23",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T122 (<why: the finding or measurement that files it>)": {
+   "sha256": "245a62ea49122e8870bdf887c8e86772b0d6f4d1c76be472c1bf9e3501143712",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T122 Approach (checklist part A)": {
+   "sha256": "51e0aab2e23a024a568e8ccf9a7c7969a71244961fc7b492c4485f4e49bd2a6e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T151 (<why: the finding or measurement that files it>)": {
+   "sha256": "4ce71f90185f4fa753c100fdbe35fd95d5f21431a6b41d54bfa5afd93f4f2c76",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T151 Approach (checklist part A)": {
+   "sha256": "1de2041c86d41f0a648dfc91005731e8cb1dc248546a57baa879ca390d1a59ba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T310 (make plan-delta refused every builder's plan review for open tasks filed with no plan section)": {
+   "sha256": "1bb2488efc0e8fbaff71425e8098612f9f0ec4f02726e261d46ba511269eb114",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T310 Approach (checklist part A)": {
+   "sha256": "b6d53d58090845112cbc5eb130f53f9849783580390e8d2a68d265cd9e4f9cd7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -80,6 +158,64 @@
      "summary": "The Makefile's file-staged help line is left unchanged (the reply line reports the split); the land crate's CLAUDE.md gains a row.",
      "class": "within",
      "why": "Documentation placement only; nothing the task line or the request asks for is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "## Summary",
+    "## Task sections",
+    "### T01 (<why: the finding or measurement that files it>)",
+    "### T01 Approach (checklist part A)",
+    "### T122 (<why: the finding or measurement that files it>)",
+    "### T122 Approach (checklist part A)",
+    "### T151 (<why: the finding or measurement that files it>)",
+    "### T151 Approach (checklist part A)",
+    "### T31 (<why: the finding or measurement that files it>)",
+    "### T31 Approach (checklist part A)",
+    "### T310 (make plan-delta refused every builder's plan review for open tasks filed with no plan section)",
+    "### T310 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary",
+     "summary": "477 holds the open tasks 468 and 470 leave, moved whole, the findings on their changes filed from then on, and one task of its own, T02 (T03 withdrawn).",
+     "class": "within",
+     "why": "Restates FR-001/FR-002/FR-006/FR-007 and the GM's 2026-12-06 request (close 468 and 470, their remaining work moved to a new feature); adds nothing and drops nothing."
+    },
+    {
+     "id": "stubs T01/T31/T122/T151",
+     "summary": "The four open tasks' sections and Approach blocks are task-add's template, every answer a placeholder or template wording (item 6's red exit, item 8's 'One landing').",
+     "class": "within",
+     "why": "Match the template and decide nothing (430 D5's test); no removed block accompanies them, so no moved section (FR-002, T01's 470 T86 section) is shown dropped by this bundle."
+    },
+    {
+     "id": "T310-a",
+     "summary": "make plan-delta's 430 D5 check (tasks_without_approach) owes an Approach block only of an open task with a section of its own (a heading opening with its id, or a bundle heading listing it); a sectionless task owes its block when its builder writes the section, where make decide's approach gate already refuses a task's own missing block.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows 430 D5's reach. Applied literally after 484 T56 (no stub filed past review-tier builder), the check refuses every builder's plan review for 20 sectionless tasks the reviewed builder has no part in, which defeats concretely the GM's 2026-12-09 request to turn on pre-review for builders and measure it (477 T290's trial) - the trial cannot run. D5's purpose (no review dispatched on a block a script can see is incomplete) survives: the reviewed task, once its builder writes its section, has a section and so still owes its Approach block, and a task with no section holds nothing a review could read. It also matches the arbiter's ask:pre-review-switch-blocks-old-ticks principle that a tier switch is not applied retroactively to work filed before it. Refusing good work is a defect (constitution XIV), so item 12 is answered."
+    },
+    {
+     "id": "T310-b",
+     "summary": "Not built on 477 T309's pool-log brief tier: the section's presence, not the brief's tier, decides; T310 is independent of T309 and lands before or after it.",
+     "class": "within",
+     "why": "The arbiter's tooling_fix names the promotion tick's plan-review clause (check-2129), which T309 carries; T310 touches the plan-delta lint only and adds no second reader of the brief lines. Nothing the ruling or request asked is left out."
+    },
+    {
+     "id": "T310-c",
+     "summary": "Red-first lint test an_open_task_with_no_section_of_its_own_owes_no_approach_block_yet; the three older lint tests whose owed tasks had no section now give those tasks a section.",
+     "class": "within",
+     "why": "Enforcement of T310-a; the older tests still pin that a task with a section and no Approach block is refused, so D5's surviving reach stays tested."
+    },
+    {
+     "id": "T310-d",
+     "summary": "Exits and done: the plan crate's tests pass, make plan-delta F=477 no longer lists sectionless tasks, make builder-checks clean; one landing; not performance work; no found-and-left items.",
+     "class": "within",
+     "why": "Template-shaped finish lines that measure T310-a and nothing beyond it. Aside, not a fidelity finding: item 7's 'the one caller is plan_delta' names no search, and 430 D5 says make decide runs the same lint, so the builder should confirm whether decide's path changes too."
     }
    ]
   }

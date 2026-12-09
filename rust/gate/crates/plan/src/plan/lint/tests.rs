@@ -141,7 +141,10 @@ fn each_open_task_owes_an_approach_block_once_the_plan_holds_one() {
     )
     .unwrap();
     assert_eq!(
-        tasks_without_approach(&dir, &format!("# Plan\n\n{}", approach("T01", RED))),
+        tasks_without_approach(
+            &dir,
+            &format!("# Plan\n\n{}\n### T02 (why)\n\nx\n", approach("T01", RED))
+        ),
         ["T02"]
     );
     assert_eq!(
@@ -151,10 +154,30 @@ fn each_open_task_owes_an_approach_block_once_the_plan_holds_one() {
     assert_eq!(
         tasks_without_approach(
             &dir,
-            "# Plan\n\n**Approach checklist**: docs/process/approach-checklist.md\n"
+            "# Plan\n\n**Approach checklist**: docs/process/approach-checklist.md\n\n### T01 (why)\n\n### T02 (why)\n"
         ),
         ["T01", "T02"]
     );
+}
+
+/// 477 T310: past review-tier `builder` `make task-add` files a task with no plan section (484 T56), so the open tasks filed before the
+/// trial's switch (477 T290) have none, and every builder's `make plan-delta` was refused for 20 of them (2026-12-09, T308's builder). A
+/// task with a section of its own still owes its block; one with none owes it when its section is written, at its own `make decide`.
+#[test]
+fn an_open_task_with_no_section_of_its_own_owes_no_approach_block_yet() {
+    let dir = scratch("approach-owed-sectionless");
+    std::fs::write(
+        dir.join("tasks.md"),
+        "- [ ] T01 a\n- [ ] T02 b\n- [ ] T03 c\n- [ ] T04 d\n",
+    )
+    .unwrap();
+    let plan = format!(
+        "# Plan\n\n{}\n### T02 (a finding)\n\nwritten, no block\n\n### T05 names T03 in passing\n\nx\n",
+        approach("T01", RED)
+    );
+    assert_eq!(tasks_without_approach(&dir, &plan), ["T02"]);
+    std::fs::write(dir.join("tasks.md"), "- [ ] T01 a\n- [ ] T04 d\n").unwrap();
+    assert_eq!(plan_refusal(&dir, &plan, &[], &never), "");
 }
 
 #[test]
@@ -166,7 +189,10 @@ fn a_bundle_approach_block_covers_every_task_its_heading_lists() {
     )
     .unwrap();
     assert_eq!(
-        tasks_without_approach(&dir, &format!("# Plan\n\n{}", approach("T01, T02", RED))),
+        tasks_without_approach(
+            &dir,
+            &format!("# Plan\n\n{}\n### T03 (why)\n", approach("T01, T02", RED))
+        ),
         ["T03"]
     );
 }
@@ -194,7 +220,7 @@ fn each_refusal_is_named_in_its_own_words() {
     assert!(refusal(&dir, "It takes 48 s.\n").contains("a figure with a unit"));
     assert_eq!(refusal(&dir, "plain\n"), "");
     std::fs::write(dir.join("tasks.md"), "- [ ] T02 b\n").unwrap();
-    let text = format!("# p\n\n{}", approach("T01", RED));
+    let text = format!("# p\n\n{}\n### T02 (why)\n", approach("T01", RED));
     let told = plan_refusal(&dir, &text, &[], &never);
     assert!(told.contains("open tasks with no") && told.contains("T02"));
     assert_eq!(
