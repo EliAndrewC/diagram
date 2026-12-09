@@ -13,6 +13,9 @@ cadence-days: 7
 covers: rust/guard/src/guards/coordinator_hooks.rs
 covers: .claude/agents/spec-amend.md
 covers: PERMIT_SECONDS
+covers: rust/guard/src/guards/coordinator_hooks/doc.rs
+covers: SMALL_LINES
+covers: SMALL_BYTES
 covers: standing orders of .claude/agents/spec-amend.md: the named request.md section read whole with the touched parts of spec.md or plan.md, reads in one message; make stale-terms and spec-lint run after writing; a verdict's every item applied with a Review history line and both checks re-run; a commit by pathspec; a report under 300 words in the fixed form
 covers: rust/guard/src/guards/spec_commit_hooks.rs
 ---

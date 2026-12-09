@@ -50,6 +50,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T290 the builder pre-review trial, part 2 - THE SWITCH and its process decision: set make tiers review-tier to builder (each builder writes its plan section, runs make decide and asks its plan review in parallel with the work, scripts/container/builder/fix.md), write the process decision under candidate ident BUILDER_PRE_REVIEW (the knob's reason at 461 T171/T173 and what reopened it: the 2026-12-09 classification of 477 T150-T279, a quarter from tier-review findings on fresh fixes), its self_assessment the part-1 metrics, and its check-ins: part 3 after 2 days or 25 landed tasks, part 4 after 7 days or 100
       research: rendering
+- [ ] T291 check-process-idents red on the base: rust/guard/shared/src/pool_hold/reviewer.rs:23 setting FEATURE_DIGITS (3), from 477 T283 f36dfd7c9b, cites no process decision - add PROCESS: NONE or GUESS; it reds make quick, so every lane gate's preflight
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

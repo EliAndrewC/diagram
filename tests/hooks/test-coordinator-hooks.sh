@@ -3,7 +3,7 @@
 # pool, is refused (a) a write of specs/<feature>/spec.md or plan.md, naming the spec-cycle dispatch, (b) a write under rust/ or
 # scripts/, naming make builder-brief, (c) make carry in its clone without CARRY_HERE_OK, and (461 T255) an Edit or Write of any
 # other file but tasks.md, request.md, the reviewer notes and the ledger, and a script over the lane's logs; a shell write is
-# judged as an Edit is. Never refused: request.md, tasks.md, the reviewer notes, the review ledger, scratch, a pool tree's
+# judged as an Edit is; (477 T273) a small Edit of a .md doc passes, told its make file-staged filing. Never refused: request.md, tasks.md, the reviewer notes, the review ledger, scratch, a pool tree's
 # files, every call of a subagent, a clone with no pool. Each escape passes with a reason of two words, is refused bare, and is in the guard log.
 # Red when the guard's refusals are removed: every `blocked` case then exits 0.
 # Run: tests/hooks/test-coordinator-hooks.sh   (exit 0 = all green)
@@ -83,10 +83,12 @@ check "a filing naming a log"            ok "$(bash_ev 'make task-add F=461 TITL
 echo
 echo "4b. (d) ANY OTHER FILE OF THE CLONE, AND A SCRIPT OVER THE LOGS (461 T255)"
 check "Write of a docs/process/audits entry"      blocked "$(edit_ev "$C/docs/process/audits/lane-end-carry-tries.md" Write)" 'make builder-brief T=<task> F=<feature> KIND=fix'
-check "Edit of plan-done.md"             blocked "$(edit_ev "$C/specs/461-lane/plan-done.md")" 'BLOCKED: specs/461-lane/plan-done.md - the coordinating session writes only'
-check "Edit of another port-talk note"   blocked "$(edit_ev "$C/specs/449-rust-codebase/port-talk-handoff.md")" 'a sync merge, a stale done ref.'
-check "Edit of the notes' old path (479)" blocked "$(edit_ev "$C/specs/449-rust-codebase/port-talk-gm-goal.md")" 'their coverage ledger (docs/process/coverage.jsonl), its rulings (docs/process/coverage-rulings.jsonl)'
-check "a shell append to another note"   blocked "$(bash_ev 'echo note >> specs/449-rust-codebase/port-talk-handoff.md')" 'BLOCKED: specs/449-rust-codebase/port-talk-handoff.md - the coordinating session writes only'
+check "Edit of plan-done.md"             blocked "$(edit_ev "$C/specs/461-lane/plan-done.md")" 'BLOCKED: specs/461-lane/plan-done.md - a generated file, so not the session'"'"'s small doc edit.'
+check "Edit of the Makefile"             blocked "$(edit_ev "$C/Makefile")" 'a sync merge, a stale done ref.'
+check "the refusal names the kept files" blocked "$(edit_ev "$C/.gitignore")" 'their coverage ledger (docs/process/coverage.jsonl), its rulings (docs/process/coverage-rulings.jsonl), the review ledger'"'"'s month files (docs/records/review-ledger/) and a small Edit of a .md doc'
+check "a shell append to another note"   blocked "$(bash_ev 'echo note >> specs/449-rust-codebase/port-talk-handoff.md')" 'BLOCKED: specs/449-rust-codebase/port-talk-handoff.md - a shell write'
+check "(h) a small Edit of a note (477 T273)" ok "$(edit_ev "$C/specs/449-rust-codebase/port-talk-handoff.md")"
+check "(h) a Write of a doc: the direct route first" blocked "$(edit_ev "$C/docs/process/audits/x.md" Write)" 'the Edit tool, at most 6 lines and 1200 bytes a side, no quotation changed, then  make file-staged MSG="<subject>" FILES="docs/process/audits/x.md"'
 check "a heredoc into docs/process/audits (T260)" blocked "$(bash_ev $'cat > docs/process/audits/x.md <<\'EOF\'\n# x\nEOF')" 'before the command'
 check "a loop over the lane's attempts"  blocked "$(bash_ev 'git fetch -q; for f in .git/l7r-lane/attempts/*.log; do tail -1 $f; done')" 'KIND=measurement'
 check "a python script over the events"  blocked "$(bash_ev $'python3 - <<\'PY\'\nprint(sum(1 for l in open(\'.git/l7r-events/461.jsonl\')))\nPY')" 'KIND=measurement'
@@ -155,7 +157,8 @@ chain "(a) an Edit of spec.md"             blocked "$(edit_ev "$C/specs/461-lane
 chain "(a) a heredoc append to plan.md"    blocked "$(bash_ev $'cat >> specs/461-lane/plan.md <<\'EOF\'\n### D99\nEOF')" 'BLOCKED: specs/461-lane/plan.md'
 chain "(b) an Edit under scripts/"         blocked "$(edit_ev "$C/scripts/x.sh")" "BLOCKED: scripts/x.sh - the coordinating session's own code changes go to a builder"
 chain "(b) sed -i under scripts/"          blocked "$(bash_ev "sed -i 's/a/b/' scripts/x.sh")" 'BLOCKED: scripts/x.sh'
-chain "(d) a Write of a docs/process/audits entry" blocked "$(edit_ev "$C/docs/process/audits/x.md" Write)" 'BLOCKED: docs/process/audits/x.md - the coordinating session writes only'
+chain "(d) a Write of a docs/process/audits entry" blocked "$(edit_ev "$C/docs/process/audits/x.md" Write)" 'BLOCKED: docs/process/audits/x.md - a whole-file Write'
+chain "(h) a small Edit of CLAUDE.md"      ok "$(edit_ev "$C/CLAUDE.md")"
 chain "(e) a script over the pool's log"   blocked "$(bash_ev "awk '{n++} END {print n}' .git/builder-pool.log")" 'BLOCKED: a script over the lane'"'"'s logs'
 chain "(c) make carry"                     blocked "$(bash_ev 'make carry FROM=/x COMMIT=abc')" "BLOCKED: make carry in the coordinating session's clone"
 chain "CARRY_HERE_OK with a reason"        ok "$(bash_ev 'CARRY_HERE_OK="the lane stopped on it" make carry FROM=/x')"

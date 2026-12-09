@@ -1,0 +1,178 @@
+//! (h) THE SMALL DOC EDIT (477 T273; the GM 2026-12-09: "we have a LOT of markdown files and other doc files, so being able to tweak
+//! wording in them without a full task seems important"): the main session's small Edit of a `.md` doc passes, its filing named; a
+//! Write, a shell write, a large edit, a changed quotation, a generated file and a doc the engine or a test reads stay refused, the
+//! refusal naming the direct route first.
+
+use serde_json::json;
+
+use super::{ask, bash, event, put, refused, world};
+use crate::protocol::Answer;
+
+/// The main session's Edit of `file` in `clone`, `old` replaced by `new`.
+fn edit_of(clone: &std::path::Path, file: &str, old: &str, new: &str) -> Vec<Answer> {
+    let input = json!({"file_path": clone.join(file), "old_string": old, "new_string": new});
+    ask(&event("Edit", &input, clone), clone, 1000.0)
+}
+
+/// The filing a passed doc edit is told, for `rel`.
+fn filed(got: &[Answer], rel: &str) -> bool {
+    matches!(got, [Answer::Notice(t)] if t.contains(&format!("make file-staged MSG=\"<subject>\" FILES=\"{rel}\"")))
+}
+
+#[test]
+fn a_small_edit_of_a_md_doc_passes_and_is_told_its_filing() {
+    let (_dir, clone) = world("doc-small");
+    // the live case (477 T272): a three-line note in the root CLAUDE.md, anchored on the line it follows
+    let note = "anchor\n- one\n- two\n- three";
+    assert!(filed(
+        &edit_of(&clone, "CLAUDE.md", "anchor", note),
+        "CLAUDE.md"
+    ));
+    for doc in [
+        "docs/guards.md",
+        "research/CLAUDE.md",
+        "rust/guard/CLAUDE.md",
+        "scripts/container/builder/common.md",
+        ".claude/agents/builder.md",
+        "specs/449-rust-codebase/port-talk-handoff.md",
+        "docs/process/audits/coordinator-guard.md",
+    ] {
+        assert!(filed(&edit_of(&clone, doc, "x", "y"), doc), "{doc}");
+    }
+    // a quotation the edit keeps, a value after `=` and a code span's quotes are no quotation changed
+    let kept = "the GM: \"keep it\" said, and `\"a\"` with MSG=\"x\"";
+    let moved = "the GM: \"keep it\" said, and `\"b\"` with MSG=\"y\"";
+    assert!(filed(
+        &edit_of(&clone, "docs/a.md", kept, moved),
+        "docs/a.md"
+    ));
+    // a quote mark with no close is no quotation
+    assert!(filed(
+        &edit_of(&clone, "docs/a.md", "5\" of rain", "5 inches of rain"),
+        "docs/a.md"
+    ));
+    // a file whose head names no generator, read from the disk
+    put(&clone.join("docs/b.md"), "# b\n\ntext\n");
+    assert!(filed(
+        &edit_of(&clone, "docs/b.md", "text", "words"),
+        "docs/b.md"
+    ));
+}
+
+#[test]
+fn a_doc_edit_past_small_is_refused_naming_the_direct_route_first() {
+    let (_dir, clone) = world("doc-large");
+    let lines = "a\n".repeat(super::super::doc::SMALL_LINES + 1);
+    let bytes = "a".repeat(super::super::doc::SMALL_BYTES + 1);
+    let replace = json!({"file_path": clone.join("docs/x.md"), "old_string": "x", "new_string": "y", "replace_all": true});
+    let whole = json!({"file_path": clone.join("docs/x.md"), "content": "y"});
+    for (got, why) in [
+        (edit_of(&clone, "docs/x.md", "x", &lines), "7 lines"),
+        (edit_of(&clone, "docs/x.md", &lines, "x"), "7 lines"),
+        (edit_of(&clone, "docs/x.md", "x", &bytes), "1201 bytes"),
+        (
+            ask(&event("Edit", &replace, &clone), &clone, 1000.0),
+            "replace_all",
+        ),
+        (
+            ask(&event("Write", &whole, &clone), &clone, 1000.0),
+            "a whole-file Write",
+        ),
+        (
+            edit_of(&clone, "docs/x.md", "he said \"no\" then", "he said then"),
+            "it changes a quotation",
+        ),
+        (
+            edit_of(&clone, "docs/x.md", "> the GM's line", "> a new line"),
+            "it changes a quotation",
+        ),
+        (
+            edit_of(&clone, "docs/x.md", "\u{201c}words\u{201d}", "words"),
+            "it changes a quotation",
+        ),
+    ] {
+        assert!(
+            refused(&got, &format!("BLOCKED: docs/x.md - {why}")),
+            "{why}"
+        );
+        let Answer::Refuse(text) = &got[0] else {
+            unreachable!()
+        };
+        let (route, brief) = (
+            text.find("make file-staged MSG=\"<subject>\" FILES=\"docs/x.md\"")
+                .unwrap(),
+            text.find("make builder-brief").unwrap(),
+        );
+        assert!(route < brief, "{why}");
+        assert!(text.contains("then edit within 10 minutes"), "{why}");
+    }
+    // a shell write of a doc: the Edit tool is the route, the escape in the command's own form
+    let got = bash(&clone, "echo x >> docs/x.md");
+    assert!(refused(&got, "BLOCKED: docs/x.md - a shell write"));
+    assert!(refused(
+        &got,
+        "the Edit tool, at most 6 lines and 1200 bytes a side"
+    ));
+    assert!(refused(&got, "before the command"));
+}
+
+#[test]
+fn a_generated_doc_and_one_the_engine_or_a_test_reads_stay_refused() {
+    let (_dir, clone) = world("doc-held");
+    put(
+        &clone.join("docs/made.md"),
+        "<!-- GENERATED BY `l7r-gate x` - DO NOT EDIT. -->\n# made\n",
+    );
+    for (doc, why) in [
+        ("specs/461-lane/plan-done.md", "a generated file"),
+        ("specs/461-lane/tasks-done.md", "a generated file"),
+        ("specs/461-lane/archive/INDEX.md", "a generated file"),
+        ("docs/generated/x.md", "a generated file"),
+        ("docs/made.md", "a generated file"),
+        (
+            "pool/hamlets/x.notes.md",
+            "a pool map's notes, read by the engine",
+        ),
+        ("tests/fixtures/x/y.md", "a test fixture"),
+        (
+            "rust/gate/crates/plan/src/plan/bundle/fixtures/a.md",
+            "a test fixture",
+        ),
+    ] {
+        let got = edit_of(&clone, doc, "x", "y");
+        assert!(refused(&got, &format!("BLOCKED: {doc} - {why}")), "{doc}");
+        // the file takes no small edit, so its refusal names none (message-check's FAIL), but what changes it and a builder
+        assert!(!refused(&got, "make file-staged"), "{doc}");
+        assert!(
+            refused(&got, "Change its writer or reader instead."),
+            "{doc}"
+        );
+        assert!(
+            refused(&got, "Brief a builder:  make builder-brief"),
+            "{doc}"
+        );
+    }
+    // what is no .md doc keeps its own refusal, naming no direct route
+    for (file, words) in [
+        (
+            "Makefile",
+            "BLOCKED: Makefile - the coordinating session writes only",
+        ),
+        ("rust/guard/src/lib.rs", "own code changes go to a builder"),
+        (
+            "specs/461-lane/spec.md",
+            "a spec or plan is drafted by an agent",
+        ),
+        (
+            "specs/461-lane/plan.md",
+            "a spec or plan is drafted by an agent",
+        ),
+    ] {
+        let got = edit_of(&clone, file, "x", "y");
+        assert!(refused(&got, words), "{file}");
+        assert!(!refused(&got, "make file-staged"), "{file}");
+    }
+    // the permit passes a refused doc edit as it passes the rest
+    assert!(bash(&clone, "COORDINATOR_EDIT_OK=\"a big doc rewrite\" true").is_empty());
+    assert!(edit_of(&clone, "docs/generated/x.md", "x", "y").is_empty());
+}
