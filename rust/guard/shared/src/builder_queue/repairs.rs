@@ -652,6 +652,14 @@ pub fn open_with(common: &Path, ticks: &mut crate::speckit::tasks::TextsAt) -> V
     open_in(common, ticks, entries, &lane, &pool)
 }
 
+// GUARD_EDIT_OK: 477 T323 - the entries asked counted in a test build
+#[cfg(test)]
+thread_local! {
+    /// How many repair entries [`open_in`] asked on this thread: a test's count of what a Stop's runners' count reads (477 T323).
+    /// PROCESS: NONE (a test build's counter)
+    pub(crate) static OPENED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 // GUARD_EDIT_OK: feature 470 T135 - the repairs read over a ranking's own parsed logs
 // GUARD_EDIT_OK: feature 468 T234 (r267) - open_in's own empty check removed, unreachable: both callers answer no entries first
 /// [`open_with`] over the repair `entries` (never empty: each caller answers none before it reads a log), the lane's log `lane` and the pool's log `pool` as the caller parsed
@@ -663,6 +671,9 @@ fn open_in(
     lane: &[Value],
     pool: &[Value],
 ) -> Vec<Repair> {
+    // GUARD_EDIT_OK: 477 T323 - the entries asked counted in a test build
+    #[cfg(test)]
+    OPENED.set(OPENED.get() + entries.len());
     // GUARD_EDIT_OK: feature 468 T234 (r267) - no empty check here: both callers make it before they read the logs
     // a `moot` line (464 T97, `make repair-moot`) answers its entry as a done line's `repair_of` does, every kind alike (rule 2)
     let dones: Vec<&Value> = pool

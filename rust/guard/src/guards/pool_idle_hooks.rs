@@ -255,7 +255,8 @@ fn judge_lane_in(
     let events = events.parent().unwrap_or(clone);
     // GUARD_EDIT_OK: feature 463 T021 - the common directory from the layout resolver: a tree of the new layout has a `.git` FILE
     let owed = lane_wake::owed::dispatch_owed_in(read).filter(|o| {
-        !lane_wake::owed::dispatched(transcript, &o.bundle)
+        // GUARD_EDIT_OK: 477 T323 - the transcript read back to the owed line's time, as the event logs are
+        !lane_wake::owed::dispatched(transcript, &o.bundle, &o.since)
             && !lane_wake::owed::logged(events, &o.bundle, &o.since)
     });
     // GUARD_EDIT_OK: feature 464 T160 - the heartbeat: main unmoved past its ceiling while the lane has work, read once a stop

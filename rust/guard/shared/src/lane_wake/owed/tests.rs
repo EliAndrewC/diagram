@@ -176,10 +176,69 @@ fn a_transcript_s_agent_or_task_call_naming_the_bundle_is_the_dispatch() {
             call("Agent", "another prompt").replace("\"go\"", &format!("\"{BUNDLE}\"")),
         ],
     );
-    assert!(!dispatched(&t, BUNDLE));
+    assert!(!dispatched(&t, BUNDLE, ""));
     for name in ["Agent", "Task"] {
         put(&t, &[call(name, &read)]);
-        assert!(dispatched(&t, BUNDLE));
+        assert!(dispatched(&t, BUNDLE, ""));
     }
-    assert!(!dispatched(&d.path().join("missing.jsonl"), BUNDLE));
+    assert!(!dispatched(&d.path().join("missing.jsonl"), BUNDLE, ""));
+}
+
+/// An assistant's Agent call stamped `at` whose prompt names the bundle, and a filler record stamped `at` of `pad` bytes.
+fn stamped(at: &str, prompt: &str) -> String {
+    json!({"type": "assistant", "timestamp": at, "message": {"content": [
+        {"type": "tool_use", "name": "Agent", "input": {"prompt": prompt}}
+    ]}})
+    .to_string()
+}
+
+/// 477 T323: the dispatch is read from the transcript's END back to the owed line's time (`since`), never the whole file - the
+/// coordinator's 770 MB transcript was read into memory whole at every Stop an owed line stood (the pool-idle lane rule).
+#[test]
+fn the_dispatch_is_read_from_the_transcript_s_end_back_to_the_owed_line() {
+    use super::dispatched_read;
+    let d = TempDir::new("t323-dispatched-end");
+    let t = d.path().join("t.jsonl");
+    let old: Vec<String> = (0..8_000)
+        .map(|_| stamped("2026-11-30T01:00:00.000Z", &"x".repeat(500)))
+        .collect();
+    let mut lines = old.clone();
+    lines.push(stamped(
+        "2026-11-30T02:07:00.000Z",
+        &format!("read {BUNDLE}"),
+    ));
+    put(&t, &lines);
+    let size = std::fs::metadata(&t).unwrap().len();
+    let (found, read) = dispatched_read(&t, BUNDLE, SINCE);
+    assert!(found);
+    assert!(read <= size / 4, "{read} of {size} bytes read");
+    // no dispatch since: the reading stops at the first assistant record before the owed line, short of the file's start
+    put(&t, &old);
+    let (found, read) = dispatched_read(&t, BUNDLE, SINCE);
+    assert!(!found);
+    assert!(read <= size / 4, "{read} of {size} bytes read");
+}
+
+/// 477 T323: a dispatch stamped before the owed line is an earlier ask's (a second fix-up's bundle repeats), as the event logs'
+/// mark is read (`logged`); one in the owed line's own second counts.
+#[test]
+fn a_dispatch_before_the_owed_line_is_an_earlier_ask_s() {
+    let d = TempDir::new("t323-dispatched-before");
+    let t = d.path().join("t.jsonl");
+    put(
+        &t,
+        &[stamped(
+            "2026-11-30T02:06:52.900Z",
+            &format!("read {BUNDLE}"),
+        )],
+    );
+    assert!(!super::dispatched(&t, BUNDLE, SINCE));
+    put(
+        &t,
+        &[stamped(
+            "2026-11-30T02:06:53.100Z",
+            &format!("read {BUNDLE}"),
+        )],
+    );
+    assert!(super::dispatched(&t, BUNDLE, SINCE));
 }

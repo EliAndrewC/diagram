@@ -85,27 +85,46 @@ pub fn replied(common: &Path, batch: &str, fixup: Option<&str>) -> bool {
     }
 }
 
-/// Whether the transcript at `transcript` holds an `Agent` or `Task` call whose prompt names `bundle`; false where it cannot be read.
+/// Whether the transcript at `transcript` holds an `Agent` or `Task` call whose prompt names `bundle`, said at or after the owed
+/// line's `since` (any time where it is ""); false where it cannot be read.
+// GUARD_EDIT_OK: 477 T323 - fixing a slow guard read: the transcript read from its end to the owed line's time
 #[must_use]
-pub fn dispatched(transcript: &Path, bundle: &str) -> bool {
-    let text = std::fs::read_to_string(transcript).unwrap_or_default();
-    text.lines()
-        .filter(|l| l.contains(bundle))
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|r| r["type"] == "assistant")
-        .any(|r| {
-            r.pointer("/message/content")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-                .any(|x| {
-                    x["type"] == "tool_use"
-                        && (x["name"] == "Agent" || x["name"] == "Task")
-                        && x["input"]["prompt"]
-                            .as_str()
-                            .is_some_and(|p| p.contains(bundle))
-                })
-        })
+pub fn dispatched(transcript: &Path, bundle: &str, since: &str) -> bool {
+    dispatched_read(transcript, bundle, since).0
+}
+
+/// [`dispatched`] and the bytes of the transcript read for it (477 T323): read from its END
+/// (`transcript::backward::lines`), only a line naming `bundle` parsed, and stopped at the first assistant record said before
+/// `since` - a dispatch before the owed line is an earlier ask's, as [`logged`] reads the event logs. WHY: the coordinator's 770 MB
+/// transcript was read into memory whole at every Stop an owed line stood (`read_to_string`, 477 T300's probe, 2026-12-09).
+pub(crate) fn dispatched_read(transcript: &Path, bundle: &str, since: &str) -> (bool, u64) {
+    let mut found = false;
+    let read = crate::transcript::backward::lines(transcript, &mut |raw| {
+        let line = String::from_utf8_lossy(raw);
+        if !since.is_empty() && crate::transcript::backward::said_before(&line, since) {
+            return true;
+        }
+        found = line.contains(bundle)
+            && serde_json::from_str::<Value>(&line).is_ok_and(|r| calls(&r, bundle));
+        found
+    });
+    (found, read.unwrap_or(0))
+}
+
+/// Whether the record `r` is an assistant's with an `Agent` or `Task` call whose prompt names `bundle`.
+fn calls(r: &Value, bundle: &str) -> bool {
+    r["type"] == "assistant"
+        && r.pointer("/message/content")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .any(|x| {
+                x["type"] == "tool_use"
+                    && (x["name"] == "Agent" || x["name"] == "Task")
+                    && x["input"]["prompt"]
+                        .as_str()
+                        .is_some_and(|p| p.contains(bundle))
+            })
 }
 
 /// How much of an event log is read at a time, from its end back: 256 KiB, an hour or more of the busiest log's lines (461's, 17 MB

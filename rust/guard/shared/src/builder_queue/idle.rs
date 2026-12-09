@@ -76,9 +76,6 @@ pub fn idle_walk_in<R>(
     let _memo = super::memo::Scope::begin();
     let common = common_of(clone);
     let trees = crate::builder_pool::read(&common);
-    // GUARD_EDIT_OK: feature 468 T219 - the lane's runners' own builders are outside the builder count
-    let outside = repairs::runner_held_in(read, &trees).len();
-    let held = trees.iter().filter(|t| !t.free()).count() - outside;
     // GUARD_EDIT_OK: feature 470 T160 - the quiet exits said as a walk's verdict
     let quiet = || Walk {
         verdict: Verdict::Quiet,
@@ -88,7 +85,9 @@ pub fn idle_walk_in<R>(
     let Some(free) = trees.iter().find(|t| t.free() && t.tree.is_dir()) else {
         return quiet();
     };
-    if held >= builders {
+    // GUARD_EDIT_OK: feature 468 T219 - the lane's runners' own builders are outside the builder count
+    // GUARD_EDIT_OK: 477 T323 - counted only where every held tree reaches the count: the runners' repairs read for nothing else
+    if held_at(read, &trees, builders).is_some() {
         return quiet();
     }
     // GUARD_EDIT_OK: feature 451 T313 - a queue.txt that cannot be read (features 269 and 280 hold a page session's file of that
@@ -127,6 +126,23 @@ pub fn idle_walk_in<R>(
         passed: s.passed,
         refused: s.refused,
     }
+}
+
+// GUARD_EDIT_OK: 477 T323 - the count of the builders' trees asked only where it can be reached
+/// The builders' trees of `trees` held - the lane's runners' own left out (468 T219, [`repairs::runner_held_in`] over the reading
+/// `read`) - where they reach `builders`; none under it. The runners' trees are counted only where every held tree reaches it
+/// (477 T323): under it no leaving-out reaches it, and their repairs, the Stop's slowest read, are never asked.
+#[must_use]
+pub fn held_at(
+    read: &crate::lane_wake::Reading,
+    trees: &[crate::builder_pool::Tree],
+    builders: usize,
+) -> Option<usize> {
+    let held = trees.iter().filter(|t| !t.free()).count();
+    if held < builders {
+        return None;
+    }
+    Some(held - repairs::runner_held_in(read, trees).len()).filter(|h| *h >= builders)
 }
 
 // GUARD_EDIT_OK: feature 470 T164 - the walk to the first pick the handout serves, shared by the pool-idle Stop and make builder-next

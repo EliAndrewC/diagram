@@ -932,6 +932,65 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T323": {
+   "section_sha256": "a2042f990a315217dc621bcb890db7c518574b669d676966b46d6591dcf172d0",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "FIX 1",
+     "summary": "builder_queue::held_at counts the runners' trees only where every held tree reaches the builder count; the idle rule asks for a free tree first; the full rule asks the count only with a tree free.",
+     "class": "within",
+     "why": "A cut of the Stop hook's time that the GM asked for (2026-12-09: hooks 'no more than a second or two', past 'a fraction of a second' worth asking why), argued to leave every verdict unchanged (below the count no leaving-out reaches it). On the after-measurement: the count path fell (0.79-1.79 -> 0.29-1.06 s), while the tree-free-below-the-count path went 1.52-2.00 -> 1.57-3.88 s over 3 series on a shared box and is called unchanged because the open repairs moved into the ranking's offer; a timing on a shared box is a sentence here, not a finding."
+    },
+    {
+     "id": "FIX 2",
+     "summary": "repairs/runner.rs runners_open reads only the ledger entries a held tree could hold (the runner's ids, of a held tree's feature or main); ledger parsed once a Stop.",
+     "class": "within",
+     "why": "Same request: a speed cut with the verdict argued unchanged (every open repair's key is its feature's or main, each entry open by its own lines). Red-first test names this exact property."
+    },
+    {
+     "id": "FIX 3",
+     "summary": "lane_wake::owed::dispatched reads the transcript backward and stops at the first assistant record before the owed line's time; a dispatch before the owed line no longer satisfies it; the said_before floor moved to the shared reader.",
+     "class": "within",
+     "why": "The task line names this read (read_to_string of the whole transcript whenever an owed line stands) as a cost; the floor is what bounds the backward read when no dispatch is found (red test read 1,282,179 of 1,282,179 bytes), so it is the mechanism of the requested cut, not new behavior riding along. A dispatch made before the owed line satisfying it would be a check passing work not done (a defect), and the block states the event logs' reader (logged) already floors there and the floor already existed in launched.rs; that parity is the block's claim, not verifiable from the bundle."
+    },
+    {
+     "id": "Not met: ranking path",
+     "summary": "The ranking path (tree free below the builder count; 296 of the day's verdicts against the count path's 82) is left at 1.5-3.9 s; no fix touches the ranking itself.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words set a bar ('no more than a second or two', and past 'a fraction of a second' at least worth asking why, 2026-12-09) and this residue is past both. It is legitimate only as a DEFERRAL, not as acceptance: the block measures each part (the asking why), does not itself declare the residue okay, and states the remainder is filed as T335 landing before T305. Neither 'the GM said it might be okay' (he said 'we ultimately decide', so reading acceptance in would complete his thought) nor the breadth of a reused ranking's inputs (cost) carries this ruling. T335's line is not in the bundle; this ruling rests on the block's statement that T335 carries this residue, and flips if it does not."
+    },
+    {
+     "id": "Not met: count path",
+     "summary": "The count path is left at 0.3-1.1 s: the lane log's parse 0.17-0.44 s and the lane rule 0.15-0.5 s.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Past the GM's 'fraction of a second' for one hook's part; the block gives no reason specific to these two parts (the fingerprint argument speaks to the ranking only). Legitimate on the same ground and condition as the ranking residue: measured per part and stated filed as T335 before T305, not declared acceptable. Rests on T335 carrying it."
+    },
+    {
+     "id": "Reused ranking not built here",
+     "summary": "A ranking reused across Stops (the brief's preferred cut) was weighed and not built in T323; deferred to T335.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The preference is the brief's, not the GM's words; what the GM asked is the hook's time, and the deferral to T335 keeps that owed. Not adopted as a reason: the 0.175 s stat sweep being 'past the bar' (it is past the session's 0.1 s convention, but still a fraction of a second and about a tenth of the 1.5-3.9 s it would replace), nor the breadth of inputs to fingerprint (cost). Legitimate as a deferral only."
+    },
+    {
+     "id": "Performance tag",
+     "summary": "T323 counted as performance work (451 FR-013: the builders' loop made faster).",
+     "class": "within",
+     "why": "FR-013 names work that makes the builders' loop faster as performance work; the Stop hook is that loop."
+    },
+    {
+     "id": "Probe uncommitted",
+     "summary": "The timing probe (L7R_T300 stderr timings) is a scratch probe, never committed.",
+     "class": "within",
+     "why": "A measurement instrument; nothing asked for it to be kept, and the figures carry its date, load and method."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1333,6 +1392,18 @@
   },
   "### T330 Approach (checklist part A)": {
    "sha256": "324115c976ef028f82efea6c6964383bf230cd9f75bcc01f0b0d5a11ec7c6c8d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T323 (477 T300's probe: the pool-idle Stop's ranking and the runners' repairs, observed 2026-12-09, method: its probe; the owed dispatch's whole-transcript read)": {
+   "sha256": "eadbbd71df7c04ade4fd0d4efbe5f53fc603944013011f0e0dab0c62874a8872",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T323 Approach (checklist part A)": {
+   "sha256": "b0f9cb081f6ceac2b9a46468ae005d1e2c7339795db31da6252c1784257c2c68",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -3127,6 +3198,67 @@
      "summary": "task_start/bundle.rs reading plan.md alone (T329's gap) and task_add/released.rs committing no plan/ parts (T328's gap) are fixed in this task; released.rs also commits tasks/.",
      "class": "within",
      "why": "Known defects of the same roll-over mechanism - a builder handed a partial plan, a release missing its parts - fixed as found (FIX AS WE GO, GM 2026-11-18); they narrow nothing and add no unasked behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T323 (477 T300's probe: the pool-idle Stop's ranking and the runners' repairs, observed 2026-12-09, method: its probe; the owed dispatch's whole-transcript read)",
+    "### T323 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "FIX 1",
+     "summary": "builder_queue::held_at counts the runners' trees only where every held tree reaches the builder count; the idle rule asks for a free tree first; the full rule asks the count only with a tree free.",
+     "class": "within",
+     "why": "A cut of the Stop hook's time that the GM asked for (2026-12-09: hooks 'no more than a second or two', past 'a fraction of a second' worth asking why), argued to leave every verdict unchanged (below the count no leaving-out reaches it). On the after-measurement: the count path fell (0.79-1.79 -> 0.29-1.06 s), while the tree-free-below-the-count path went 1.52-2.00 -> 1.57-3.88 s over 3 series on a shared box and is called unchanged because the open repairs moved into the ranking's offer; a timing on a shared box is a sentence here, not a finding."
+    },
+    {
+     "id": "FIX 2",
+     "summary": "repairs/runner.rs runners_open reads only the ledger entries a held tree could hold (the runner's ids, of a held tree's feature or main); ledger parsed once a Stop.",
+     "class": "within",
+     "why": "Same request: a speed cut with the verdict argued unchanged (every open repair's key is its feature's or main, each entry open by its own lines). Red-first test names this exact property."
+    },
+    {
+     "id": "FIX 3",
+     "summary": "lane_wake::owed::dispatched reads the transcript backward and stops at the first assistant record before the owed line's time; a dispatch before the owed line no longer satisfies it; the said_before floor moved to the shared reader.",
+     "class": "within",
+     "why": "The task line names this read (read_to_string of the whole transcript whenever an owed line stands) as a cost; the floor is what bounds the backward read when no dispatch is found (red test read 1,282,179 of 1,282,179 bytes), so it is the mechanism of the requested cut, not new behavior riding along. A dispatch made before the owed line satisfying it would be a check passing work not done (a defect), and the block states the event logs' reader (logged) already floors there and the floor already existed in launched.rs; that parity is the block's claim, not verifiable from the bundle."
+    },
+    {
+     "id": "Not met: ranking path",
+     "summary": "The ranking path (tree free below the builder count; 296 of the day's verdicts against the count path's 82) is left at 1.5-3.9 s; no fix touches the ranking itself.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words set a bar ('no more than a second or two', and past 'a fraction of a second' at least worth asking why, 2026-12-09) and this residue is past both. It is legitimate only as a DEFERRAL, not as acceptance: the block measures each part (the asking why), does not itself declare the residue okay, and states the remainder is filed as T335 landing before T305. Neither 'the GM said it might be okay' (he said 'we ultimately decide', so reading acceptance in would complete his thought) nor the breadth of a reused ranking's inputs (cost) carries this ruling. T335's line is not in the bundle; this ruling rests on the block's statement that T335 carries this residue, and flips if it does not."
+    },
+    {
+     "id": "Not met: count path",
+     "summary": "The count path is left at 0.3-1.1 s: the lane log's parse 0.17-0.44 s and the lane rule 0.15-0.5 s.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Past the GM's 'fraction of a second' for one hook's part; the block gives no reason specific to these two parts (the fingerprint argument speaks to the ranking only). Legitimate on the same ground and condition as the ranking residue: measured per part and stated filed as T335 before T305, not declared acceptable. Rests on T335 carrying it."
+    },
+    {
+     "id": "Reused ranking not built here",
+     "summary": "A ranking reused across Stops (the brief's preferred cut) was weighed and not built in T323; deferred to T335.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The preference is the brief's, not the GM's words; what the GM asked is the hook's time, and the deferral to T335 keeps that owed. Not adopted as a reason: the 0.175 s stat sweep being 'past the bar' (it is past the session's 0.1 s convention, but still a fraction of a second and about a tenth of the 1.5-3.9 s it would replace), nor the breadth of inputs to fingerprint (cost). Legitimate as a deferral only."
+    },
+    {
+     "id": "Performance tag",
+     "summary": "T323 counted as performance work (451 FR-013: the builders' loop made faster).",
+     "class": "within",
+     "why": "FR-013 names work that makes the builders' loop faster as performance work; the Stop hook is that loop."
+    },
+    {
+     "id": "Probe uncommitted",
+     "summary": "The timing probe (L7R_T300 stderr timings) is a scratch probe, never committed.",
+     "class": "within",
+     "why": "A measurement instrument; nothing asked for it to be kept, and the figures carry its date, load and method."
     }
    ]
   }

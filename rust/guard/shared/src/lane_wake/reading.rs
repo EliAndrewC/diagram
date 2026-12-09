@@ -8,8 +8,9 @@
 //! a 913M-instruction Stop). A reading is a Stop's alone: a long-lived process makes a new one, so nothing it keeps grows stale.
 // GUARD_EDIT_OK: feature 470 T143 - the pool's log kept in the Stop's one reading, for the runners' trees' count
 
+use std::borrow::Cow; // GUARD_EDIT_OK: 477 T323 - the runners' repairs lent or made
 use std::cell::OnceCell;
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc; // GUARD_EDIT_OK: feature 477 T265 - the batches' cell shared with the ranking's reads
 use std::sync::Arc;
@@ -33,7 +34,9 @@ pub struct Reading {
     hand_ins: OnceCell<Vec<HandIn>>, // GUARD_EDIT_OK: feature 477 T257 - the pool's hand-ins kept once a Stop
     // GUARD_EDIT_OK: feature 477 T265 - the repairs the lane's runner owns, read once a Stop
     owned: OnceCell<Vec<(String, &'static str)>>,
-    runners: OnceCell<Vec<Repair>>,
+    // GUARD_EDIT_OK: 477 T323 - the runners' open repairs kept with the held trees' features they were asked for
+    runners: OnceCell<(BTreeSet<String>, Vec<Repair>)>,
+    repairs: OnceCell<Vec<Value>>, // GUARD_EDIT_OK: 477 T323 - the repairs ledger parsed once a Stop
     open: OnceCell<Vec<Repair>>,
     // GUARD_EDIT_OK: feature 477 T249 - the waiting hand-ins origin/main holds, asked once a Stop in two spawns
     on_main: OnceCell<HashSet<String>>,
@@ -52,6 +55,7 @@ impl Reading {
             hand_ins: OnceCell::new(), // GUARD_EDIT_OK: feature 477 T257 - the pool's hand-ins kept once a Stop
             owned: OnceCell::new(), // GUARD_EDIT_OK: feature 477 T265 - the runner's repairs kept once a Stop
             runners: OnceCell::new(),
+            repairs: OnceCell::new(), // GUARD_EDIT_OK: 477 T323 - the ledger parsed once a Stop
             open: OnceCell::new(),
             on_main: OnceCell::new(),
         }
@@ -145,10 +149,30 @@ impl Reading {
             .contains(commit)
     }
 
-    /// The open repairs the lane's runners own, made by `open` at the first ask ([`crate::builder_queue::repairs::runner_held_in`],
-    /// 470 T143): the full rule's and the idle rule's count of the runners' trees ask them once a Stop.
-    pub(crate) fn runners(&self, open: impl FnOnce() -> Vec<Repair>) -> &[Repair] {
-        self.runners.get_or_init(open)
+    // GUARD_EDIT_OK: 477 T323 - the runners' open repairs asked for the held trees' features, kept with them
+    /// The open repairs the lane's runners own that a tree of a feature of `keys` could hold, made by `open` at the first ask
+    /// ([`crate::builder_queue::repairs::runner_held_in`], 470 T143) and lent while a later ask's features are among the first's;
+    /// made again, unkept, for one asking another (477 T323: `open` reads only the entries those features could hold).
+    pub(crate) fn runners(
+        &self,
+        keys: &BTreeSet<String>,
+        open: &dyn Fn(&BTreeSet<String>) -> Vec<Repair>,
+    ) -> Cow<'_, [Repair]> {
+        let (asked, kept) = self.runners.get_or_init(|| (keys.clone(), open(keys)));
+        if keys.is_subset(asked) {
+            Cow::Borrowed(kept)
+        } else {
+            Cow::Owned(open(keys))
+        }
+    }
+
+    // GUARD_EDIT_OK: 477 T323 - the repairs ledger parsed once a Stop, the runners' count and the offer alike
+    /// The lane's repairs ledger (`repairs.jsonl`), parsed at the first ask (477 T323): the runners' count reads the entries its
+    /// held trees could hold, the ranking's offer every one.
+    #[must_use]
+    pub fn repairs(&self) -> &[Value] {
+        self.repairs
+            .get_or_init(|| lines_of(&dir(&self.common).join(crate::builder_queue::repairs::FILE)))
     }
 
     // GUARD_EDIT_OK: feature 470 T149 - the lane's open repairs built once a Stop, the runners' count and the ranking's offer alike

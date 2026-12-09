@@ -2,11 +2,12 @@
 //! pool-idle guard pass over as the runner's, and the trees its builders hold outside the builder count. Split out of
 //! `repairs.rs` by 477 T152, past the 1,000-line bar; `repairs` re-exports every public name, so no caller changes.
 
+use std::collections::BTreeSet; // GUARD_EDIT_OK: 477 T323 - the held trees' features
 use std::path::Path;
 
 use serde_json::Value;
 
-use super::{lines, linted, open_in, Repair, FILE};
+use super::{key_of, linted, open_in, staged, Repair};
 use crate::builder_pool::Tree;
 
 // GUARD_EDIT_OK: feature 468 T141 - a repair the lane's runner owns is passed over by the queue and the pool-idle guard
@@ -164,7 +165,13 @@ pub fn runner_held<'a>(common: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
 /// asks the repairs and their git reads no second time.
 #[must_use]
 pub fn runner_held_in<'a>(read: &crate::lane_wake::Reading, trees: &'a [Tree]) -> Vec<&'a Tree> {
-    let theirs = read.runners(|| runners_open(read));
+    // GUARD_EDIT_OK: 477 T323 - the runners' repairs asked for the held trees' features alone
+    let keys: BTreeSet<String> = trees
+        .iter()
+        .filter(|t| !t.free())
+        .map(|t| t.feature.clone())
+        .collect();
+    let theirs = read.runners(&keys, &|keys| runners_open(read, keys));
     trees
         .iter()
         .filter(|t| {
@@ -176,8 +183,13 @@ pub fn runner_held_in<'a>(read: &crate::lane_wake::Reading, trees: &'a [Tree]) -
         .collect()
 }
 
-/// The open repairs the lane's runners own ([`runner_owned`], [`open`](super::open)) over the reading `read`: none read where no runner owns one.
-fn runners_open(read: &crate::lane_wake::Reading) -> Vec<Repair> {
+// GUARD_EDIT_OK: 477 T323 - only the entries a held tree could hold asked, where every entry was with its git reads
+/// The open repairs the lane's runners own ([`runner_owned`], [`open`](super::open)) over the reading `read` that a tree of a
+/// feature of `keys` could hold: none read where no runner owns one. Only those entries are asked (477 T323): each the runner's,
+/// of a held tree's feature or with `main` among them - every open repair's key is its entry's feature's or `main`, and each
+/// entry is open or not by its own lines. WHY: the count asked every entry of the ledger (434 on 2026-12-09) with their git
+/// reads, 0.3-2.9 s of a pool-idle Stop at load 45-62, for the few trees the runners' builders hold.
+fn runners_open(read: &crate::lane_wake::Reading, keys: &BTreeSet<String>) -> Vec<Repair> {
     let runners: Vec<String> = runner_owned_read(read)
         .into_iter()
         .map(|(r, _)| r)
@@ -185,11 +197,24 @@ fn runners_open(read: &crate::lane_wake::Reading) -> Vec<Repair> {
     if runners.is_empty() {
         return Vec::new();
     }
-    open_read(read)
+    let main = keys.contains(staged::MAIN_KEY);
+    let entries: Vec<Value> = read
+        .repairs()
         .iter()
-        .filter(|r| runners.contains(&r.id))
+        .filter(|e| {
+            e["repair"]
+                .as_str()
+                .is_some_and(|id| runners.iter().any(|r| r == id))
+        })
+        .filter(|e| main || keys.contains(&key_of(e["feature"].as_str().unwrap_or_default())))
         .cloned()
-        .collect()
+        .collect();
+    if entries.is_empty() {
+        return Vec::new();
+    }
+    let common = read.common();
+    let mut ticks = crate::speckit::tasks::TextsAt::new(common, "origin/main");
+    open_in(common, &mut ticks, entries, read.lane(), read.pool())
 }
 
 /// [`open`](super::open) over the reading `read`, built at its first ask and kept in it (470 T149): the runners' count ([`runners_open`]) and the
@@ -197,7 +222,8 @@ fn runners_open(read: &crate::lane_wake::Reading) -> Vec<Repair> {
 pub(super) fn open_read(read: &crate::lane_wake::Reading) -> &[Repair] {
     read.open_repairs(|| {
         let common = read.common();
-        let entries = lines(&common.join(crate::lane_wake::DIR).join(FILE));
+        // GUARD_EDIT_OK: 477 T323 - the ledger as the reading parsed it once
+        let entries = read.repairs().to_vec();
         if entries.is_empty() {
             return Vec::new();
         }

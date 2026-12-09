@@ -48,5 +48,20 @@ pub fn lines(path: &Path, visit: &mut dyn FnMut(&[u8]) -> bool) -> io::Result<u6
     Ok(size)
 }
 
+// GUARD_EDIT_OK: 477 T323 - the backward readers' floor, shared by the pool-idle lane-wait reading and the owed dispatch's
+/// Whether `line` is an assistant's record stamped before `since` (`YYYY-MM-DDTHH:MM:SS`, a trailing `Z` or fraction past it
+/// ignored): where a backward reader stops. An assistant's record alone, which is written when it is said - a queued notice can be
+/// written after a later record, stamped with its enqueue (477 T299).
+#[must_use]
+pub fn said_before(line: &str, since: &str) -> bool {
+    const STAMP: &str = r#""timestamp":""#;
+    let since = since.get(..19).unwrap_or(since);
+    line.contains(r#""type":"assistant""#)
+        && line
+            .find(STAMP)
+            .and_then(|at| line.get(at + STAMP.len()..at + STAMP.len() + 19))
+            .is_some_and(|stamp| stamp < since)
+}
+
 #[cfg(test)]
 mod tests;

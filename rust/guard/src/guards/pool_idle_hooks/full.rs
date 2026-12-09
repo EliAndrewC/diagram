@@ -95,10 +95,12 @@ pub(super) fn before(
 ) -> Option<String> {
     let common = read.common();
     let trees = builder_pool::read(common);
-    let outside = repairs::runner_held_in(read, &trees).len();
-    let held = trees.iter().filter(|t| !t.free()).count() - outside;
     let free = trees.iter().any(|t| t.free() && t.tree.is_dir());
-    if free && held >= builders {
+    // GUARD_EDIT_OK: 477 T323 - the runners' trees counted only with a tree free and every held tree at the count
+    let held = free
+        .then(|| builder_queue::held_at(read, &trees, builders))
+        .flatten();
+    if let Some(held) = held {
         return Some(format!(
             "builder-tree refuses every tree: {held} builders' trees are held, at or past the builder count of {builders} (470 T66)"
         ));
@@ -123,12 +125,12 @@ pub(super) fn walk(
 ) -> Walk<handout::Refusal> {
     let common = read.common();
     let trees = builder_pool::read(common);
-    let outside = repairs::runner_held_in(read, &trees).len();
     let held: Vec<_> = trees.iter().filter(|t| !t.free()).cloned().collect();
     let pool = handout::Pool {
         common,
         clone,
-        counted: held.len() - outside,
+        // GUARD_EDIT_OK: 477 T323 - the count where it is reached; under it (0) it refuses no pick, as the walk then reads it
+        counted: builder_queue::held_at(read, &trees, builders).unwrap_or(0),
         held: &held,
         builders,
         memory: memory.map(|m| (m.at, m.line)),

@@ -15,7 +15,7 @@ use serde_json::Value;
 use crate::guards::set_down_hooks::still_running;
 use crate::guards::stall_watchdog_hooks::pass;
 use crate::shared::shape::shlex;
-use crate::shared::transcript::backward::lines;
+use crate::shared::transcript::backward::{lines, said_before}; // GUARD_EDIT_OK: 477 T323 - the floor moved to the shared reader
 
 /// A request blob re-emits the history sent to the model, a call's copy among it: not read (as `set_down_hooks` reads none).
 const BLOB: &[u8] = br#"{"type":"api-request-blob""#;
@@ -94,7 +94,7 @@ fn newest_read(
         }
         let line =
             std::str::from_utf8(raw).map_or_else(|_| String::from_utf8_lossy(raw), Cow::Borrowed);
-        if since.is_some_and(|s| before(&line, s)) {
+        if since.is_some_and(|s| said_before(&line, s)) {
             return true;
         }
         if !line.contains(needle) && !line.contains("backgroundTaskId") {
@@ -150,18 +150,7 @@ pub(crate) fn session_began(proc: &Path, own: u32) -> Option<String> {
     Some(format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}"))
 }
 
-/// Whether `line` is an assistant's record stamped before `since` (its `timestamp`'s second): the point [`newest_read`] stops at.
-/// An assistant's record alone, which is written when it is said - a queued notice can be written after a later record, stamped
-/// with its enqueue (477 T299).
-fn before(line: &str, since: &str) -> bool {
-    const STAMP: &str = r#""timestamp":""#;
-    line.contains(r#""type":"assistant""#)
-        && line
-            .find(STAMP)
-            .and_then(|at| line.get(at + STAMP.len()..at + STAMP.len() + 19))
-            .is_some_and(|stamp| stamp < since)
-}
-
+// GUARD_EDIT_OK: 477 T323 - the reading's floor (`before`) moved to transcript::backward::said_before, the owed dispatch's too
 /// The record's content blocks.
 fn blocks(record: &Value) -> impl Iterator<Item = &Value> {
     record

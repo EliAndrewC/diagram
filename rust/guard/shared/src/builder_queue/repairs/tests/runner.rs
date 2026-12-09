@@ -356,3 +356,71 @@ fn a_runner_owned_repair_is_owed_a_tree_until_a_tree_holds_its_tasks() {
     assert_eq!(owed(&[tree("999")]), ["r2", "r3", "r1"]);
     assert_eq!(owed(&[tree(&r1.key)]), ["r2", "r3"]);
 }
+
+/// A tree of `feature` at `path` held by `tasks`.
+fn held(path: &str, feature: &str, tasks: &[&str]) -> Tree {
+    Tree {
+        tree: std::path::PathBuf::from(path),
+        feature: feature.to_owned(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        since: String::new(),
+    }
+}
+
+/// 477 T323: the runners' count asks only the entries a held tree could hold - the runner's own, of a held tree's feature (or
+/// `main`, every open repair's key being one of the two) - not every entry of the ledger with its git reads (0.3-2.9 s of a
+/// pool-idle Stop at load 45-62, 2026-12-09); a later count over a feature not yet asked reads them again.
+#[test]
+fn the_runners_count_asks_only_the_entries_a_held_tree_could_hold() {
+    let (_dir, common) = world("runner-narrow");
+    runner(&common, "runner");
+    let other = r#"{"utc": "2026-11-28T03:00:11Z", "event": "owed", "batch": "461-9", "repair": "r3", "line": "lane: owed r3", "moved": true}"#;
+    lane_with(&common, &[OWED_MOVED, other]);
+    // r3 the runner's too, but of 999 as filed here
+    let entries = std::fs::read_to_string(common.join("l7r-lane/repairs.jsonl")).unwrap();
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &entries.replace(
+            r#""repair": "r3", "feature": "461-landing-lane""#,
+            r#""repair": "r3", "feature": "999-other""#,
+        ),
+    );
+    let r = crate::lane_wake::Reading::new(common.clone());
+    let named = |trees: &[Tree]| -> Vec<String> {
+        runner_held_in(&r, trees)
+            .iter()
+            .map(|t| t.tree.display().to_string())
+            .collect()
+    };
+    super::super::OPENED.set(0);
+    let first = [held("/b1", "461", &["T13"]), held("/b2", "", &[])];
+    assert_eq!(named(&first), ["/b1"]);
+    assert_eq!(super::super::OPENED.get(), 1, "r1 alone asked");
+    // the same features again: the count kept
+    assert_eq!(named(&first), ["/b1"]);
+    assert_eq!(super::super::OPENED.get(), 1);
+    // a feature the first count did not ask: read for it, the answer the whole ledger's
+    let both = [held("/b1", "461", &["T13"]), held("/b3", "999", &["T16"])];
+    assert_eq!(named(&both), ["/b1", "/b3"]);
+    assert_eq!(super::super::OPENED.get(), 3);
+}
+
+/// 477 T323: where no tree is free the idle rule is quiet before it counts the runners' trees, so no repair is read (the count
+/// read the runners' open repairs, the Stop's slowest part, for a verdict that never asked it).
+#[test]
+fn with_no_tree_free_the_idle_rule_reads_no_repair() {
+    let (_dir, clone, common) = super::coordinator_with_queue("runner-none-free");
+    runner(&common, "runner");
+    lane_with(&common, &[OWED_MOVED]);
+    super::registry(&common, &[]);
+    let r = crate::lane_wake::Reading::new(common.clone());
+    super::super::OPENED.set(0);
+    super::super::runner::OWNED_READS.set(0);
+    let walk = crate::builder_queue::idle_walk_in(&clone, 3, "", &r, |_| None::<String>);
+    assert_eq!(walk.verdict, Verdict::Quiet);
+    let reads = (
+        super::super::OPENED.get(),
+        super::super::runner::OWNED_READS.get(),
+    );
+    assert_eq!(reads, (0, 0));
+}
