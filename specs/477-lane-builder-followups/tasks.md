@@ -74,6 +74,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T316 make plan-delta F= bundles another task's placeholder stub for review instead of the asking builder's section: under review-tier builder, 477 T292's plan-delta bundled T313's blocks - the '### T313 (<why: the finding or measurement that files it>)' stub make task-add writes - not T292's, so the reviewer judged an empty placeholder; every task the session files adds such a stub - skip an unfilled stub (template's without_stub) and bundle the asking task's own section (as 477 T310 skipped tasks with no section)
       research: rendering
+- [ ] T317 under review-tier builder the push (main's gate) still asks a CLEAR review of a feature's whole plan - its preamble, ## Summary and ticked sections no tick cites - which no builder's review covers, so every push of a busy feature's changes is refused or needs a whole-plan review (477's plan.md is 33 KB): narrow the push's plan clause as 477 T311 (b16b16131e) narrowed the tick's - each landing task's own section and what it cites - or have the shared blocks reviewed only when they change
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
