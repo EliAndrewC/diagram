@@ -375,60 +375,73 @@
    "verdict": "CLEAR"
   },
   "T314": {
-   "section_sha256": "3e27fd82a8121db3d6c2f7f689b59a189cc15e4260cf35b73a99b8e5e946c3e3",
+   "section_sha256": "63af3a6aafd044a359fcf25bac8ac66654991ea2a7264602eebed6e5c2a96781",
    "reviewed": "2026-12-09",
-   "declared": "spec-fidelity",
+   "declared": "round-arbiter",
    "decisions": [
     {
-     "id": "T314-fix-current",
-     "summary": "bring.rs's current reads at the step's start whether the runner's build is of the tools' ref's tip; outrun asks no compare where it was; a build behind is compared at the batch as before",
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T314@3",
      "class": "within",
-     "why": "The task line's complaint is that the runner formed no batch with 18 hand-ins waiting; this fixes the measured cause of the 15:15Z-15:56Z restarts and keeps 461 T153's behavior for a build that is behind."
-    },
-    {
-     "id": "T314-declines-line",
-     "summary": "new declines.rs: every state that declines a batch while hand-ins wait writes one declines line (why, at), once per state, cleared when it ends with no batch",
-     "class": "within",
-     "why": "This is the task line's 'every runner state that declines to form a batch writes its reason line'."
-    },
-    {
-     "id": "T314-owed-S",
-     "summary": "past OWED_S (900 s, GUESS) one owed line the session wakes on",
-     "class": "within",
-     "why": "This is the task line's 'a declining state past ~15 min is an owed line the session sees'; 900 s is that ~15 min, labeled GUESS."
-    },
-    {
-     "id": "T314-make-lane",
-     "summary": "make lane prints the standing declines line",
-     "class": "within",
-     "why": "The task line names make lane saying only 'forming a batch' as part of the failure; this makes the reason visible where it was missing."
-    },
-    {
-     "id": "T314-reasons-registered",
-     "summary": "quiet and main_in_flight return their reasons; event registered in lane_log::write::EVENTS and data-model.md",
-     "class": "within",
-     "why": "This is the mechanism needed to write the requested reason lines in the log's one event list. It adds no behavior beyond them."
-    },
-    {
-     "id": "T314-main-in-flight-kept",
-     "summary": "the 14:35Z-15:14Z main_in_flight hold (468 T136/T150) stays as designed and is only made to say its reason",
-     "class": "within",
-     "why": "The task asks for declining states to be said, not for 468 T136's hold to be removed; the hold is correct by an earlier decision, so it is not a defect left."
-    },
-    {
-     "id": "T314-order-done",
-     "summary": "after 477 T315; done by a red-first outrun test and a declines-said-once/owed-once test; one landing",
-     "class": "within",
-     "why": "Order and verification of the requested behavior; the tests fail only when the requested behavior is missing."
-    },
-    {
-     "id": "T314-found-left-T30",
-     "summary": "changed since round 1: the 477 T30 quiet rule reading an open take-main repair entry (main-<main>) as a base red, and so holding a batch even where develop merges clean, is now recorded as a defect left here and filed as T318 to land before T151; its declines line names the repair",
-     "class": "within",
-     "why": "T314 still meets what it was asked: the hold is said, because its declines line names the repair. Changing which repairs hold the step is a separate defect that the task line did not ask to fix. It is not dropped: it is filed as its own task (T318) with a stated landing order, and it lost no time on 2026-12-09 because it coincided with main_in_flight. So this defers a found defect to a filed task, not a narrowing of what T314 was asked. It is more honest than round 1's 'none', which called the outcome not wrong."
+     "summary": "the round arbiter accepted T314's section as it stands"
     }
    ],
-   "verdict": "CLEAR"
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "3e27fd82a8121db3d6c2f7f689b59a189cc15e4260cf35b73a99b8e5e946c3e3",
+    "reviewed": "2026-12-09",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "T314-fix-current",
+      "summary": "bring.rs's current reads at the step's start whether the runner's build is of the tools' ref's tip; outrun asks no compare where it was; a build behind is compared at the batch as before",
+      "class": "within",
+      "why": "The task line's complaint is that the runner formed no batch with 18 hand-ins waiting; this fixes the measured cause of the 15:15Z-15:56Z restarts and keeps 461 T153's behavior for a build that is behind."
+     },
+     {
+      "id": "T314-declines-line",
+      "summary": "new declines.rs: every state that declines a batch while hand-ins wait writes one declines line (why, at), once per state, cleared when it ends with no batch",
+      "class": "within",
+      "why": "This is the task line's 'every runner state that declines to form a batch writes its reason line'."
+     },
+     {
+      "id": "T314-owed-S",
+      "summary": "past OWED_S (900 s, GUESS) one owed line the session wakes on",
+      "class": "within",
+      "why": "This is the task line's 'a declining state past ~15 min is an owed line the session sees'; 900 s is that ~15 min, labeled GUESS."
+     },
+     {
+      "id": "T314-make-lane",
+      "summary": "make lane prints the standing declines line",
+      "class": "within",
+      "why": "The task line names make lane saying only 'forming a batch' as part of the failure; this makes the reason visible where it was missing."
+     },
+     {
+      "id": "T314-reasons-registered",
+      "summary": "quiet and main_in_flight return their reasons; event registered in lane_log::write::EVENTS and data-model.md",
+      "class": "within",
+      "why": "This is the mechanism needed to write the requested reason lines in the log's one event list. It adds no behavior beyond them."
+     },
+     {
+      "id": "T314-main-in-flight-kept",
+      "summary": "the 14:35Z-15:14Z main_in_flight hold (468 T136/T150) stays as designed and is only made to say its reason",
+      "class": "within",
+      "why": "The task asks for declining states to be said, not for 468 T136's hold to be removed; the hold is correct by an earlier decision, so it is not a defect left."
+     },
+     {
+      "id": "T314-order-done",
+      "summary": "after 477 T315; done by a red-first outrun test and a declines-said-once/owed-once test; one landing",
+      "class": "within",
+      "why": "Order and verification of the requested behavior; the tests fail only when the requested behavior is missing."
+     },
+     {
+      "id": "T314-found-left-T30",
+      "summary": "changed since round 1: the 477 T30 quiet rule reading an open take-main repair entry (main-<main>) as a base red, and so holding a batch even where develop merges clean, is now recorded as a defect left here and filed as T318 to land before T151; its declines line names the repair",
+      "class": "within",
+      "why": "T314 still meets what it was asked: the hold is said, because its declines line names the repair. Changing which repairs hold the step is a separate defect that the task line did not ask to fix. It is not dropped: it is filed as its own task (T318) with a stated landing order, and it lost no time on 2026-12-09 because it coincided with main_in_flight. So this defers a found defect to a filed task, not a narrowing of what T314 was asked. It is more honest than round 1's 'none', which called the outcome not wrong."
+     }
+    ],
+    "verdict": "CLEAR"
+   }
   }
  },
  "blocks": {
@@ -630,12 +643,6 @@
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
-  "### T314 (<why: the finding or measurement that files it>)": {
-   "sha256": "538311dad18702262304c31612d1f4274e210955d021c4207d23b3f4838c193e",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-09",
-   "declared": "spec-fidelity"
-  },
   "### T296 (the trial's five figures ran as a 7-minute script; its check-ins, T304 and T305, rerun them)": {
    "sha256": "0a08599076eb779a883da07ddef59abbeb687498c8619151debec8323592aa76",
    "verdict": "CLEAR",
@@ -655,10 +662,10 @@
    "declared": "spec-fidelity"
   },
   "### T314 Approach (checklist part A)": {
-   "sha256": "9203f3c6db1853bd4481f7a2c50cc146f0d867101e3da80557f3c9144ff8c353",
+   "sha256": "d10222fcc4116bb36dfad7942f349ffc347a607f8e1ac6f1c784480155127b84",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
-   "declared": "spec-fidelity"
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -1430,6 +1437,24 @@
      "class": "within",
      "why": "T314 still meets what it was asked: the hold is said, because its declines line names the repair. Changing which repairs hold the step is a separate defect that the task line did not ask to fix. It is not dropped: it is filed as its own task (T318) with a stated landing order, and it lost no time on 2026-12-09 because it coincided with main_in_flight. So this defers a found defect to a filed task, not a narrowing of what T314 was asked. It is more honest than round 1's 'none', which called the outcome not wrong."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T314 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T314@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T314's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T314"
    ]
   }
  ]
