@@ -173,9 +173,15 @@ pub(super) fn is_hold(e: &Value) -> bool {
 }
 
 /// A `why` `hold` entry `e`, where it is open (the module's doc): unanswered, and its held change not on `origin/main`.
-pub(super) fn hold_open(known: &Ancestry, e: &Value, dones: &[&Value]) -> Option<Repair> {
+// GUARD_EDIT_OK: feature 477 T265 - an entry's answer asked of the done lines gathered by repair, not a pass of them an entry
+/// `answered` says whether a done (or `moot`) line answers a repair id (the caller's lines by `repair_of`, 477 T265).
+pub(super) fn hold_open(
+    known: &Ancestry,
+    e: &Value,
+    answered: &dyn Fn(&str) -> bool,
+) -> Option<Repair> {
     let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
-    if dones.iter().any(|d| d["repair_of"] == id) {
+    if answered(id) {
         return None;
     }
     let changes = super::strings(&e["ejected"]);
@@ -214,10 +220,10 @@ pub(super) fn main_open(
     known: &Ancestry,
     e: &Value,
     took: &[&Value],
-    dones: &[&Value],
+    answered: &dyn Fn(&str) -> bool, // GUARD_EDIT_OK: feature 477 T265 - as hold_open's
 ) -> Option<Repair> {
     let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
-    if dones.iter().any(|d| d["repair_of"] == id) {
+    if answered(id) {
         return None;
     }
     // GUARD_EDIT_OK: feature 477 T257 - the take-main lines handed in, the same lines read

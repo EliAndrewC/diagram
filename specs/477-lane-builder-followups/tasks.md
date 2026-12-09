@@ -48,6 +48,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T276 an owed round-arbiter trigger raises no reminder: ask:lane-477-T241 sat in arbiter-owed.json unruled from 2026-12-09T03:53Z to ~11:1Z (7 h) while every prompt's owed line said 'none due' and no Stop named it, found only by 477 T264's builder - name each owed arbiter trigger, with its age, on the owed line or in a Stop guard, the make arbiter-bundle TRIGGER= command beside it
       research: rendering
+- [ ] T277 the pool-idle Stop after T265 is 1.55G instructions (main thread 1.12G; user CPU median 2.39 s, wall median 7.7 s at load 45-73 on 22 cores, 2026-12-09; target under 2 s): lane_log::objects' threaded parse 426M unchanged; open_in's per-entry passes of the done lines (own/later, 77M of index_into), alone::is's formed() pass of the lane per entry (23M), on_main::read_from's done_lines (41M) beside the reading's hand_ins, Mentions::new 37M, passed::held_over 54M (rust/guard/shared/src/builder_queue/repairs.rs, repairs/alone.rs, policy/on_main.rs); serde_json Value key lookups (SipHash over IndexMap, preserve_order) are 0.4G of every Stop
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

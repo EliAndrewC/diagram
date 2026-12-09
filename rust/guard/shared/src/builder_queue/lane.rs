@@ -7,13 +7,11 @@
 //! batch) holds NOTHING, as an unasked GM wait does: READY and flagged ([`flag`]), and `make queue-add` refuses it.
 // GUARD_EDIT_OK: feature 468 T94 - a lane-condition wait the tool checks
 
+use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
-use std::path::Path;
 
-use serde_json::Value;
-
-use crate::lane_log::{batches, BatchState};
+use crate::lane_log::{Batch, BatchState}; // GUARD_EDIT_OK: feature 477 T265 - the batches formed by the caller
 
 use super::{Entry, Facts};
 
@@ -44,29 +42,33 @@ pub(super) fn words(e: &Entry) -> impl Iterator<Item = String> + '_ {
 
 /// The batch `id` names - a batch of `lane` (the lane's log) by its own id, or a repair entry of `repairs` by its `batch` - and that
 /// batch's state; none where the log forms no such batch.
+// GUARD_EDIT_OK: feature 477 T265 - the lane's batches formed once by the caller, not again a wait
+/// `batches` is the lane's log's batches, formed once by the caller ([`crate::lane_log::batches`], 477 T265).
 #[must_use]
-pub fn resolve(id: &str, lane: &[Value], repairs: &[Value]) -> Resolved {
+pub fn resolve(id: &str, batches: &[Batch], repairs: &[Value]) -> Resolved {
     let batch = repairs
         .iter()
         .rev()
         .find(|r| r["repair"] == id)
         .and_then(|r| r["batch"].as_str())
         .unwrap_or(id);
-    let b = batches(lane).into_iter().rev().find(|b| b.id == batch)?;
-    Some((b.id, b.state))
+    let b = batches.iter().rev().find(|b| b.id == batch)?;
+    Some((b.id.clone(), b.state.clone()))
 }
 
 /// [`resolve`] for each lane wait of `entries`, by its id: what [`super::board`] fills [`Facts::lane`] with. The repairs' file is
-/// read only where an entry waits on the lane.
+/// read, and the lane's batches formed ([`super::facts::Reads::batches`], once a ranking, 477 T265), only where an entry waits on
+/// the lane.
 #[must_use]
-pub fn all(common: &Path, lane: &[Value], entries: &[Entry]) -> BTreeMap<String, Resolved> {
+pub fn all(reads: &super::facts::Reads, entries: &[Entry]) -> BTreeMap<String, Resolved> {
     let ids: Vec<&String> = entries.iter().flat_map(|e| &e.lane).collect();
     if ids.is_empty() {
         return BTreeMap::new();
     }
-    let repairs = crate::lane_log::write::repairs(common);
+    let repairs = crate::lane_log::write::repairs(&reads.common);
+    let batches = reads.batches();
     ids.into_iter()
-        .map(|id| (id.clone(), resolve(id, lane, &repairs)))
+        .map(|id| (id.clone(), resolve(id, batches, &repairs)))
         .collect()
 }
 

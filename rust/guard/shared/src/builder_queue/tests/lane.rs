@@ -107,6 +107,40 @@ fn a_lane_wait_on_a_repair_holds_until_its_batch_lands() {
 }
 
 #[test]
+fn a_ranking_s_lane_waits_take_the_stop_s_batches_formed_once() {
+    // 477 T265: each lane wait formed the lane's batches again, beside the pool-idle Stop's reading that formed them already (37M a
+    // time of a 1.76G-instruction Stop, callgrind 2026-12-09)
+    let (_d, clone) = world(
+        "lane-once",
+        "T3 fix files=a waits=lane:lane-9\nT4 fix files=b waits=lane:r4\n",
+        POOL,
+    );
+    put(
+        &crate::lane_log::write::repairs_path(&clone.join(".git")),
+        "{\"repair\":\"r4\",\"batch\":\"lane-9\"}\n",
+    );
+    lane(
+        &clone,
+        "{'event':'batch','batch':'lane-9','changes':['abc1234']}\n",
+    );
+    let r = crate::lane_wake::Reading::new(clone.join(".git"));
+    crate::lane_log::FORMED.set(0);
+    assert_eq!(r.batches().len(), 1);
+    let trees = crate::builder_pool::read(&clone.join(".git"));
+    let reads = facts::Reads::over(&clone, &r);
+    let b = board_in(&clone, &clone.join("specs/451-x"), &trees, &reads).unwrap();
+    assert_eq!(crate::lane_log::FORMED.get(), 1);
+    // the answers are the ones made before: both held on the batch, carrying
+    assert_eq!(
+        b.states[..2],
+        [
+            State::Waiting("the lane (batch lane-9 carrying)".to_owned()),
+            State::Waiting("the lane (repair r4's batch lane-9 carrying)".to_owned()),
+        ]
+    );
+}
+
+#[test]
 fn a_lane_wait_the_facts_never_read_is_named_by_its_id() {
     let q = parse("T3 fix files=a waits=lane:lane-9\n").unwrap();
     assert_eq!(
