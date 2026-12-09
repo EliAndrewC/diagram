@@ -360,41 +360,7 @@ Decisions:
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T315 (check process-idents red on staging since 477 T288 - found by 483 T06's build half)
-
-- **Approach**: the two settings 477 T288 (`68f4257ba9`) added with no citation each gain a `PROCESS:` line in their doc comment,
-  no code changed. `CHUNK` (`rust/guard/shared/src/transcript/backward.rs:12`, `1 << 20`) cites `PROCESS: GUESS`: the step size of
-  a backward transcript read, unmeasured at its own size (any size reads the same lines), serving the GM's bar of "a fraction of a
-  second in total" a hook (477 request.md, 2026-12-09), which no ident holds yet. `READS` (`rust/guard/src/guards/wakeup_hooks.rs:89`,
-  a `#[cfg(test)]` counter) cites `PROCESS: NONE`, as `shared/src/spawn.rs`'s and `shared/src/lane_log.rs`'s test counters do.
-  Red-first, 2026-12-09, `scripts/gates/l7r-gate.sh check process-idents` in this tree: on the old code exit 1, `2 problem(s)`
-  naming both settings (617 settings, 74 citing); on the new code exit 0, `none owed` (617 settings, 76 citing).
-
-### T315 Approach (checklist part A)
-
-1. **The goal, in the world.** `check process-idents` green on staging, so the next lane batch's push-checks pass.
-2. **The constraints.** The check's own rule (`docs/process/process-idents.md`, plan D13): every setting cites `PROCESS: <IDENT>`,
-   `GUESS` (no ident stands yet) or `NONE` (no process decision lies behind it).
-3. **Where each comes from.** O: the check's output naming both settings; G: the GM's per-hook bar the `CHUNK` GUESS names.
-4. **Do they describe the world here?** Yes: the red-first above, run in this tree on develop's `887b63071a`.
-5. **The order.** After 477 T288; independent of every open task.
-6. **The exits.** Green: `check process-idents` exit 0 and `make builder-checks` green on `rust/guard/shared` and `rust/guard`.
-   Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: one check run named every site.
-8. **The budget.** One landing.
-9. **Done, measured.** `check process-idents` exit 0 with `none owed`, 2026-12-09; `make builder-checks` exit 0 (1115 and 1019
-   tests passed, 32 crates built on them clean).
-10. **Before moving a constant.** n/a: no value moves, only its citation is written.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The check it breaks: `check process-idents`, a push-check, refuses the next lane batch.
-
-**Found and left?** none. How T288 reached staging uncited is answered by 477 T292 (`1b6f29b5f3`, on staging): `make
-builder-checks` now runs `check-process-idents --delta`, refusing an uncited setting at the builder.
-
-**Performance work?** no.
-
-**Decided by a measurement?** no.
-
+<!-- plan-archive: T315 to T315 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 ### T316 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
