@@ -98,10 +98,23 @@ pub fn stubs(task: &str) -> [String; 6] {
 }
 
 /// Is `block` - a heading line and the text to the next heading - a block of `task`'s unfilled stub ([`stubs`]), byte for byte? The
-/// newlines that end it aside: a stub's last block ends where its section does, and a plan's runs on to the next heading.
+/// newlines that end it aside: a stub's last block ends where its section does, and a plan's runs on to the next heading. So too the
+/// tick's archive markers on its tail (`<!-- plan-archive: ... -->`, written where the sections after it stood): no one's writing.
+/// WHY (477 T316, 2026-12-09): the plan's last stub carried the marker, was read written, and rode in every `make plan-delta` bundle
+/// in place of the asking builder's section (T313's for 477 T292's and T315's builders).
 #[must_use]
 pub fn stub_block(task: &str, block: &str) -> bool {
-    let bare = |text: &str| text.trim_end_matches('\n').to_owned();
+    let bare = |text: &str| {
+        let mut text = text.trim_end_matches('\n');
+        while let Some(at) = text.rfind('\n').filter(|at| {
+            text[at + 1..]
+                .trim_start()
+                .starts_with("<!-- plan-archive:")
+        }) {
+            text = text[..at].trim_end_matches('\n');
+        }
+        text.to_owned()
+    };
     let stubs = stubs(task);
     let mut theirs = stubs.iter().flat_map(|s| l7r_shared::plan_text::blocks(s));
     theirs.any(|(key, body, _)| key != "preamble" && bare(&body) == bare(block))
@@ -207,6 +220,13 @@ mod tests {
             &block.replace("<the place as it should be>", "the wells drawn")
         ));
         assert!(!stub_block("T07", head) && !stub_block("T07", ""));
+        // the tick's archive marker on its tail is no writing (477 T316); among its words, or on a filled block, it is no stub
+        let marker = "<!-- plan-archive: T05 to T05 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->\n";
+        assert!(stub_block("T07", &format!("{block}\n{marker}\n\n")));
+        let filled = block.replace("<the place as it should be>", "the wells drawn");
+        assert!(!stub_block("T07", &format!("{filled}\n{marker}")));
+        let amid = block.replacen("\n", &format!("\n{marker}"), 1);
+        assert!(!stub_block("T07", &amid));
     }
 
     /// The one stub test (451 T307 part 2: moved here from `make task-withdraw`, which the tick of a task built inside another asks too).

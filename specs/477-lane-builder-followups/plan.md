@@ -361,33 +361,31 @@ Decisions:
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 <!-- plan-archive: T315 to T315 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
-### T316 (<why: the finding or measurement that files it>)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T316 (a stub carrying the archive's marker on its tail rode in plan-delta's bundles; 477 T292's and T315's builders, 2026-12-09)
 
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+- **Approach**: `template::stub_block`, the one stub test, sets the tick's archive markers (`<!-- plan-archive: ... -->`) on a block's tail aside as it does its ending newlines, so `status::written_only` leaves the last-filed stub out of `make plan-delta`'s bundle again. Cause, measured 2026-12-09 by `make plan-delta F=477` on this tree before the fix: the bundle `blocks-T316-97da873c` held 2 blocks, both T316's unfilled stub, its last block ending in `<!-- plan-archive: T292 to T292 moved to plan-done.md, 2026-12-09 ... -->`, which the tick writes on the tail of the section before the ones it moved - at the plan's end, the newest stub (T313's for T292's and T315's builders, T316's here). After the fix the same command said no block is owed. A marker among a block's words is not set aside (no stub). No setting added.
 
 ### T316 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A builder's `make plan-delta` bundles its own written section, never another task's unfilled stub.
+2. **The constraints.** 451 T462 (an unwritten section rides in no bundle); 461 T74 (archive markers stand on a section's tail and are no one's words); `stub_block` stays the one stub test (451 T307 part 2).
+3. **Where each comes from.** O: the bundle `blocks-T316-97da873c` (2026-12-09); the task line; R: `carry/sections.rs`'s marker rule.
+4. **Do they describe the world here?** Yes: the red test `a_stub_carrying_the_archive_s_marker_on_its_tail_rides_in_no_bundle` (both stub forms) failed on the old code, as did the new `stub_block` case, measured 2026-12-09 (`make rust-test` ONLY the two modules: 2 failed, 4 passed); both pass after.
+5. **The order.** Independent; 477 T317 (the push's plan clause) touches other functions of this crate.
+6. **The exits.** Green: the red tests pass and the live `make plan-delta F=477` bundles no stub. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: one comparison in one function, every stub reader (`unwritten`, `show::only_stub`, a withdrawn block's `stub_of`) going through it.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make builder-checks CRATE=rust/gate/crates/plan` green; `make plan-delta F=477` before this section was written: "no block ... is owed a review".
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A reviewer judged an empty placeholder in place of the asking builder's section, and the builder's own section went unreviewed (477 T292, T315).
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 
 <!-- plan-archive: T292 to T292 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 

@@ -209,6 +209,38 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T316": {
+   "section_sha256": "8540eb60686f790200edb13fb8a75f80206f0c388e0c2e526797a2e27ed13a74",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T316-D1",
+     "summary": "Fix in template::stub_block, the one stub test: it sets the tick's archive markers (<!-- plan-archive: ... -->) on a block's tail aside, as it already does ending newlines, so a stub carrying the marker is still a stub and status::written_only leaves it out of make plan-delta's bundle.",
+     "class": "within",
+     "why": "The task line asks that an unfilled stub be skipped and the asking task's own section bundled; the measured cause is the tail marker defeating the stub test, and setting it aside is the direct repair. Using stub_block rather than naming without_stub is a choice of mechanism inside the same stub test, not a narrowing."
+    },
+    {
+     "id": "T316-D2",
+     "summary": "A marker standing among a block's words (not on its tail) is not set aside, so such a block is not a stub and still rides in a bundle.",
+     "class": "within",
+     "why": "Keeps written sections reviewable; the request is only to skip UNFILLED stubs, and a block with words in it is not one. Nothing asked for is excluded."
+    },
+    {
+     "id": "T316-D3",
+     "summary": "No setting added; every stub reader (unwritten, show::only_stub, a withdrawn block's stub_of) inherits the fix through the one comparison.",
+     "class": "within",
+     "why": "No new behavior or knob beyond the fix the task asks for; routing every reader through the same test serves the request rather than extending it."
+    },
+    {
+     "id": "T316-D4",
+     "summary": "Exits and done: red tests (both stub forms, plus a new stub_block case) pass, make builder-checks CRATE=rust/gate/crates/plan green, and the live make plan-delta F=477 bundles no stub; a claim it cannot be done goes through make arbiter-ask.",
+     "class": "within",
+     "why": "Tests whose only effect is to make the requested skip happen and keep happening enforce the request (GM 2026-09-20); no unrequested verification."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -370,6 +402,18 @@
   },
   "### T315 Approach (checklist part A)": {
    "sha256": "959cd3beeaf1ca10b012aa062834e2d5195cb6becec3c8cedcc7879b0975780e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T316 (a stub carrying the archive's marker on its tail rode in plan-delta's bundles; 477 T292's and T315's builders, 2026-12-09)": {
+   "sha256": "7ee837122b6833cfbe73d41a52e84e7172ea6691f391dd7ff2db45d720a6f616",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T316 Approach (checklist part A)": {
+   "sha256": "621908c38b2c2eed5718f2c13d0cfc31227cd07a13c4d6d0a61fba078d34e65e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -799,6 +843,40 @@
      "summary": "How T288 reached staging uncited is left to 477 T292 (already on staging: builder-checks runs check-process-idents --delta); nothing further filed",
      "class": "within",
      "why": "The root cause is already addressed by a landed task of this feature; the plan points to it rather than leaving a known defect. No narrowing of the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T316 (a stub carrying the archive's marker on its tail rode in plan-delta's bundles; 477 T292's and T315's builders, 2026-12-09)",
+    "### T316 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T316-D1",
+     "summary": "Fix in template::stub_block, the one stub test: it sets the tick's archive markers (<!-- plan-archive: ... -->) on a block's tail aside, as it already does ending newlines, so a stub carrying the marker is still a stub and status::written_only leaves it out of make plan-delta's bundle.",
+     "class": "within",
+     "why": "The task line asks that an unfilled stub be skipped and the asking task's own section bundled; the measured cause is the tail marker defeating the stub test, and setting it aside is the direct repair. Using stub_block rather than naming without_stub is a choice of mechanism inside the same stub test, not a narrowing."
+    },
+    {
+     "id": "T316-D2",
+     "summary": "A marker standing among a block's words (not on its tail) is not set aside, so such a block is not a stub and still rides in a bundle.",
+     "class": "within",
+     "why": "Keeps written sections reviewable; the request is only to skip UNFILLED stubs, and a block with words in it is not one. Nothing asked for is excluded."
+    },
+    {
+     "id": "T316-D3",
+     "summary": "No setting added; every stub reader (unwritten, show::only_stub, a withdrawn block's stub_of) inherits the fix through the one comparison.",
+     "class": "within",
+     "why": "No new behavior or knob beyond the fix the task asks for; routing every reader through the same test serves the request rather than extending it."
+    },
+    {
+     "id": "T316-D4",
+     "summary": "Exits and done: red tests (both stub forms, plus a new stub_block case) pass, make builder-checks CRATE=rust/gate/crates/plan green, and the live make plan-delta F=477 bundles no stub; a claim it cannot be done goes through make arbiter-ask.",
+     "class": "within",
+     "why": "Tests whose only effect is to make the requested skip happen and keep happening enforce the request (GM 2026-09-20); no unrequested verification."
     }
    ]
   }
