@@ -1,0 +1,194 @@
+//! x
+use self::inner::{self as deep, leaf as thru, *};
+use crate::{,};
+use self;
+use std::io::*;
+use loop_a::b as loop_a;
+use ;
+
+pub mod inner {
+    pub fn leaf() -> bool {
+        crate::Land.tick()
+    }
+
+    pub fn far() -> bool {
+        foo::bar()
+    }
+}
+
+mod a {
+    use super::b::*;
+
+    pub fn ring() -> bool {
+        missing()
+    }
+}
+
+mod b {
+    use super::a::*;
+}
+
+pub trait Ticks {
+    fn tick(&self) -> bool;
+
+    fn twice(&self) -> bool {
+        Self::tick(self)
+    }
+}
+
+pub struct Holder<T>(T);
+
+impl<T: Fn(u8)> Ticks for &'static mut Holder<T>
+where
+    T: Copy,
+{
+    fn tick(&self) -> bool {
+        fn nested() -> bool {
+            true
+        }
+        nested()
+    }
+}
+
+pub fn by_alias() -> bool {
+    deep::leaf()
+}
+
+pub fn by_super_path() -> bool {
+    self::inner::super::by_alias()
+}
+
+pub fn by_generic() -> bool {
+    <Holder<u8> as Ticks>::tick(&h)
+}
+
+pub fn by_unknown_type() -> bool {
+    Alias::tick()
+}
+
+pub fn by_known_type() -> bool {
+    Holder::tick()
+}
+
+pub fn selfish() -> bool {
+    Self::tick()
+}
+
+pub fn by_std() -> bool {
+    std::fs::exists()
+}
+
+pub fn by_bad_path() -> bool {
+    inner::gone::leaf()
+}
+
+pub fn by_thru() -> bool {
+    thru()
+}
+
+pub fn dotted() -> bool {
+    x.tick_gate()
+}
+
+pub fn looped() -> bool {
+    loop_a::f()
+}
+
+pub trait Defaulted {
+    fn spun() -> bool {
+        crate::Land.tick()
+    }
+}
+
+impl Defaulted for Holder<u8> {}
+
+pub fn by_default() -> bool {
+    Holder::spun()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn t_leaf() {
+        assert!(inner::leaf());
+    }
+
+    #[test]
+    fn t_far() {
+        assert!(inner::far());
+    }
+
+    #[test]
+    fn t_ring() {
+        assert!(a::ring());
+    }
+
+    #[test]
+    fn t_twice() {
+        assert!(h.twice());
+    }
+
+    #[test]
+    fn t_by_alias() {
+        assert!(by_alias());
+    }
+
+    #[test]
+    fn t_by_super_path() {
+        assert!(by_super_path());
+    }
+
+    #[test]
+    fn t_by_generic() {
+        assert!(by_generic());
+    }
+
+    #[test]
+    fn t_by_unknown_type() {
+        assert!(by_unknown_type());
+    }
+
+    #[test]
+    fn t_by_known_type() {
+        assert!(by_known_type());
+    }
+
+    #[test]
+    fn t_selfish() {
+        assert!(selfish());
+    }
+
+    #[test]
+    fn t_by_std() {
+        assert!(by_std());
+    }
+
+    #[test]
+    fn t_by_bad_path() {
+        assert!(by_bad_path());
+    }
+
+    #[test]
+    fn t_by_thru() {
+        assert!(by_thru());
+    }
+
+    #[test]
+    fn t_dotted() {
+        assert!(dotted());
+    }
+
+    #[test]
+    fn t_by_default() {
+        assert!(by_default());
+    }
+
+    #[test]
+    fn t_looped() {
+        assert!(looped());
+    }
+}
+
+impl<T

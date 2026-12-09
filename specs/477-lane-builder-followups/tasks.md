@@ -46,6 +46,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T336 ledger-owed --brief still 0.27-0.65 s a commit after 477 T322 (median 0.28 s, load 24-26, 2026-12-09), all whole-history parses now, 1.21G instructions (callgrind): settle::unanswered 25% (measured_rows over the 4.3 MB ledger), rows::recorded_in 24% (PLAN_RECORDED over 45 replies 135M, plan-review.json parsed per pass), settle::costed 21% (the 2.3 MB kept costs as one serde Value), load_passes 12% (7,186 log lines), distinct 8% - keep the brief's answer keyed by its inputs' sizes and mtimes, or a plan review's recorded verdict kept with its kept cost (rust/gate/crates/reviews/src/reviews/ledger_passes.rs, settle.rs, rows.rs)
       research: rendering
+- [ ] T337 builder-checks' dependents' test step (rust/gate/crates/rustc/src/rustc/kept/reach.rs, reach/scope.rs) after 477 T327 still runs 353 of land's 690 tests and 559 of lane's on 477 T311's one-line plan change (2026-12-09): trace which crossing names carry them (plan's and land's cli, task's tick, refusal and checks, crossing crates by their word) and whether those tests truly reach tick_held; narrow the crossing where they do not, the live case's two land reds still caught
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

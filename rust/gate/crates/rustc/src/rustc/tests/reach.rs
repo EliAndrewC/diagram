@@ -114,6 +114,78 @@ fn a_private_helper_s_change_reaches_the_dependent_test_that_calls_its_public_ca
     );
 }
 
+/// A bare call is the function its module sees (477 T327): `land`'s `side` has its own private `tick`, so its `sided`'s `tick()` is
+/// not `Land::tick` - by bare names `land`, `lane` and `task` took nearly every test on 477 T311's change through like-named helpers
+/// (`run`, `take`, `put`, `of`), and `Other::tick()` is `Other`'s. A method call, a `use` (a glob's too) and a path through `crate::`
+/// or `super::` still reach.
+#[test]
+fn a_bare_call_reaches_only_the_function_its_module_sees() {
+    let root = shape();
+    let lib = root.join("rust/gate/crates/land/src/lib.rs");
+    let text = std::fs::read_to_string(&lib).unwrap();
+    std::fs::write(&lib, text.replacen("//! x\n", "//! x\npub mod side;\n", 1)).unwrap();
+    std::fs::write(
+        root.join("rust/gate/crates/land/src/side.rs"),
+        "//! x\nfn tick() -> bool {\n    true\n}\n\npub fn sided() -> bool {\n    tick()\n}\n\npub fn through() -> bool {\n    crate::Land.tick()\n}\n\npub fn pathed() -> bool {\n    crate::side::nested::via()\n}\n\nstruct Other;\n\nimpl Other {\n    fn tick() -> bool {\n        true\n    }\n}\n\npub fn typed() -> bool {\n    Other::tick()\n}\n\nmod nested {\n    use super::through as it;\n\n    pub fn via() -> bool {\n        it()\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn a_same_named_helper() {\n        assert!(sided());\n    }\n\n    #[test]\n    fn a_glob_import() {\n        assert!(through());\n    }\n\n    #[test]\n    fn an_import_and_a_path() {\n        assert!(super::pathed());\n    }\n\n    #[test]\n    fn a_type_s_own() {\n        assert!(typed());\n    }\n}\n",
+    )
+    .unwrap();
+    edit(&root, "    x > 1\n", "    x > 2\n");
+    assert_eq!(
+        reaching(&root).unwrap()[0].1,
+        [
+            "side::tests::a_glob_import".to_owned(),
+            "side::tests::an_import_and_a_path".to_owned(),
+            "tests::a_tick_refuses".to_owned()
+        ]
+    );
+}
+
+/// The calls `scope.rs` resolves, one test of `land`'s `more` each (`reach_scope.txt`, read and never compiled): a module brought in
+/// under an `as`, by a glob or through `self::inner::super`, a path through a type no block names, `Self::` in a free function and a
+/// generic's `<T as U>::` reach `Land::tick`, a method taking `self`; `Holder`'s own `tick`, a `Self::` of `Ticks`, `std::`, a path
+/// leaving the modules, a cycle of globs or of imports reach nothing - nor a `.tick_gate()`, as `plan`'s `tick_gate` takes no
+/// `self`. The gate's binary meets `Land::tick` by a method, as it takes `self`.
+#[test]
+fn a_call_reaches_through_modules_imports_and_blocks_and_a_method_only_a_function_taking_self() {
+    let root = shape();
+    let land = root.join("rust/gate/crates/land/src");
+    let lib = std::fs::read_to_string(land.join("lib.rs")).unwrap();
+    std::fs::write(
+        land.join("lib.rs"),
+        lib.replacen("//! x\n", "//! x\npub mod more;\n", 1),
+    )
+    .unwrap();
+    std::fs::write(land.join("more.rs"), include_str!("reach_scope.txt")).unwrap();
+    let gate = root.join("rust/gate/src/lib.rs");
+    let text = std::fs::read_to_string(&gate).unwrap();
+    std::fs::write(
+        &gate,
+        text + "\n#[test]\nfn the_binary_ticks() {\n    assert!(land::Land.tick());\n}\n",
+    )
+    .unwrap();
+    edit(&root, "    x > 1\n", "    x > 2\n");
+    let got = reaching(&root).unwrap();
+    let more: Vec<&str> = got[0]
+        .1
+        .iter()
+        .filter_map(|t| t.strip_prefix("more::tests::"))
+        .collect();
+    assert_eq!(
+        more,
+        [
+            "t_by_alias",
+            "t_by_default",
+            "t_by_generic",
+            "t_by_super_path",
+            "t_by_thru",
+            "t_by_unknown_type",
+            "t_leaf",
+            "t_selfish"
+        ]
+    );
+    assert_eq!(got[1].1, ["the_binary_ticks"]);
+}
+
 #[test]
 fn a_changed_item_reaches_by_its_name_and_a_test_or_use_line_reaches_nothing() {
     let root = shape();

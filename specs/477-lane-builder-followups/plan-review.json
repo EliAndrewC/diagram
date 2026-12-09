@@ -1073,6 +1073,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T327": {
+   "section_sha256": "543d0fb7b4e87c4dde2033421924f54a13f4522fc23a1535a31e0f94ffd3b135",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T327-D1",
+     "summary": "Modules, imports and impl/trait blocks read by lines (no type-checked call graph); method calls still reach every like-named self-taking function; named misses (macro $crate:: paths, a function called as a value, a block function reached through an alias another block names) recorded in scope.rs's header; the landing still runs every crate whole.",
+     "class": "within",
+     "why": "The task line asks that a bare call be resolved to the function its module sees before counting; how it is resolved is method. The named misses fall in the builder tier only, whose filtered run is no crate's green (451 T435), and the landing tier still runs every crate whole, so no check passes bad work; the live case's two land reds are still caught."
+    },
+    {
+     "id": "T327-D2",
+     "summary": "The task line's 'the crate root' is read as a crate:: path, not as a fallback scope for a bare name.",
+     "class": "within",
+     "why": "The task line's governing clause is 'resolve a bare call to the function its module sees'; in Rust 2018 a module does not see the crate root's items by a bare name unless imported, so a root fallback would contradict that clause and re-admit the like-named matching the task exists to stop. Reading the parenthetical by the clause it explains is the plain reading, not a carve-out."
+    },
+    {
+     "id": "T327-D3",
+     "summary": "Method calls (.x( reaches only self-taking x) and type-path calls (T::x( reaches only blocks naming T; an unnamed type reaches every block's x) resolved as well, beyond the task line's bare calls.",
+     "class": "within",
+     "why": "The task's stated defect is tests reached 'through same-named helpers inside a crate' (its own examples take, of are method/associated names), and the measured bare-call-only result (lane 1,009 of 1,027) left that defect standing. Resolving the other call forms serves the same purpose by the same means; it narrows nothing that was asked and adds no unrequested behavior beyond the step's own selection."
+    },
+    {
+     "id": "T327-D4",
+     "summary": "A passed name crosses into a dependent crate through a method call only where every reached function bearing it takes self; a changed name of the named crate keeps crossing by any method call.",
+     "class": "within",
+     "why": "Same purpose as D3 applied at the crate boundary the step already crosses (477 T326); it errs toward running more where the change itself is named, so nothing that should run is dropped by it."
+    },
+    {
+     "id": "T327-D5",
+     "summary": "A module brought in by a glob import (use super::*; then inner::x() is resolved too.",
+     "class": "within",
+     "why": "Part of resolving 'a use' as the task line names; it widens reach to close a miss found while testing, so it narrows nothing."
+    },
+    {
+     "id": "T327-D6",
+     "summary": "No new setting, knob or environment variable.",
+     "class": "within",
+     "why": "Nothing asked for one; adding none is no narrowing."
+    },
+    {
+     "id": "T327-measure",
+     "summary": "Reached counts and the step's time re-measured on the same live case (477 T326's plan change), old code against new, with load recorded.",
+     "class": "within",
+     "why": "The task line's own closing clause: 'measure the reached counts and the step's time again on the same change'. Done on that change; the load difference against T326's 65.5 s is stated rather than hidden."
+    },
+    {
+     "id": "T327-left",
+     "summary": "The remaining cross-crate sweep (land 353, lane 559 crossing by words like cli, tick, refusal, checks) not fixed here; filed as T337, landing after T327.",
+     "class": "within",
+     "why": "The task line asks for resolution inside a crate ('a bare call is matched by name, not resolved to its module'); the crossing between crates by a word is 477 T326's rule, outside this task's remedy, and was found by this task's own measurement. Filing it as its own task ordered right after T327 leaves no part of T327's ask undone, so it is no narrowing of what was asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1522,6 +1578,18 @@
   },
   "### T312 Approach (checklist part A)": {
    "sha256": "a0c79aaa96b91874b587ac3e5f9594fb31ea7b56a5170b6acaf056692e45d7e5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T327 (477 T326's dependents' test step still ran nearly every test of task (519), land (671) and lane (1,024) on 477 T311's one-line plan change, through same-named helpers inside a crate: a bare call was matched by name, not resolved to the function its module sees)": {
+   "sha256": "37714b4629c6e503dbcce2d849c1d018cc782b00e556e6d6be1a98f339b2e35f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T327 Approach (checklist part A)": {
+   "sha256": "2475fc961763859cafab1da6baed67a73abf01560546b03922f93c36717f91c7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -3597,6 +3665,64 @@
      "summary": "No guard message is added or changed, so no guard-messages run is owed.",
      "class": "within",
      "why": "This is a statement of scope about tooling obligations. It narrows nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T327 (477 T326's dependents' test step still ran nearly every test of task (519), land (671) and lane (1,024) on 477 T311's one-line plan change, through same-named helpers inside a crate: a bare call was matched by name, not resolved to the function its module sees)",
+    "### T327 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T327-D1",
+     "summary": "Modules, imports and impl/trait blocks read by lines (no type-checked call graph); method calls still reach every like-named self-taking function; named misses (macro $crate:: paths, a function called as a value, a block function reached through an alias another block names) recorded in scope.rs's header; the landing still runs every crate whole.",
+     "class": "within",
+     "why": "The task line asks that a bare call be resolved to the function its module sees before counting; how it is resolved is method. The named misses fall in the builder tier only, whose filtered run is no crate's green (451 T435), and the landing tier still runs every crate whole, so no check passes bad work; the live case's two land reds are still caught."
+    },
+    {
+     "id": "T327-D2",
+     "summary": "The task line's 'the crate root' is read as a crate:: path, not as a fallback scope for a bare name.",
+     "class": "within",
+     "why": "The task line's governing clause is 'resolve a bare call to the function its module sees'; in Rust 2018 a module does not see the crate root's items by a bare name unless imported, so a root fallback would contradict that clause and re-admit the like-named matching the task exists to stop. Reading the parenthetical by the clause it explains is the plain reading, not a carve-out."
+    },
+    {
+     "id": "T327-D3",
+     "summary": "Method calls (.x( reaches only self-taking x) and type-path calls (T::x( reaches only blocks naming T; an unnamed type reaches every block's x) resolved as well, beyond the task line's bare calls.",
+     "class": "within",
+     "why": "The task's stated defect is tests reached 'through same-named helpers inside a crate' (its own examples take, of are method/associated names), and the measured bare-call-only result (lane 1,009 of 1,027) left that defect standing. Resolving the other call forms serves the same purpose by the same means; it narrows nothing that was asked and adds no unrequested behavior beyond the step's own selection."
+    },
+    {
+     "id": "T327-D4",
+     "summary": "A passed name crosses into a dependent crate through a method call only where every reached function bearing it takes self; a changed name of the named crate keeps crossing by any method call.",
+     "class": "within",
+     "why": "Same purpose as D3 applied at the crate boundary the step already crosses (477 T326); it errs toward running more where the change itself is named, so nothing that should run is dropped by it."
+    },
+    {
+     "id": "T327-D5",
+     "summary": "A module brought in by a glob import (use super::*; then inner::x() is resolved too.",
+     "class": "within",
+     "why": "Part of resolving 'a use' as the task line names; it widens reach to close a miss found while testing, so it narrows nothing."
+    },
+    {
+     "id": "T327-D6",
+     "summary": "No new setting, knob or environment variable.",
+     "class": "within",
+     "why": "Nothing asked for one; adding none is no narrowing."
+    },
+    {
+     "id": "T327-measure",
+     "summary": "Reached counts and the step's time re-measured on the same live case (477 T326's plan change), old code against new, with load recorded.",
+     "class": "within",
+     "why": "The task line's own closing clause: 'measure the reached counts and the step's time again on the same change'. Done on that change; the load difference against T326's 65.5 s is stated rather than hidden."
+    },
+    {
+     "id": "T327-left",
+     "summary": "The remaining cross-crate sweep (land 353, lane 559 crossing by words like cli, tick, refusal, checks) not fixed here; filed as T337, landing after T327.",
+     "class": "within",
+     "why": "The task line asks for resolution inside a crate ('a bare call is matched by name, not resolved to its module'); the crossing between crates by a word is 477 T326's rule, outside this task's remedy, and was found by this task's own measurement. Filing it as its own task ordered right after T327 leaves no part of T327's ask undone, so it is no narrowing of what was asked."
     }
    ]
   }

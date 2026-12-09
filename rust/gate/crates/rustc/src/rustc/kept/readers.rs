@@ -252,7 +252,7 @@ fn blanked(text: &str) -> String {
 
 /// The last line of the function opening at line `start`, its signature read from byte `from` of that line on: where its body's
 /// braces close, or where a `;` ends a function with no body.
-fn fn_end(code: &[String], start: usize, from: usize) -> usize {
+pub(super) fn fn_end(code: &[String], start: usize, from: usize) -> usize {
     let (mut nest, mut braces) = (0i64, 0i64);
     for (i, line) in code.iter().enumerate().skip(start) {
         let text = if i == start { &line[from..] } else { line };
