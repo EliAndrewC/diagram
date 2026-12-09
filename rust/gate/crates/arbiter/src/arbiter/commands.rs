@@ -193,7 +193,7 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
     ok(out)
 }
 
-/// `fix done|declined <ids> <note> [<test>] [--landing <task> --files "<paths>" [--feature <f>]]`: the test and the landing's flags
+/// `fix done|declined <ids> <note> [<test>] [--landing <task>|<feature>:<task> --files "<paths>" [--feature <f>]]`: the test and the landing's flags
 /// (451 T182) after the note, or None for an argument it does not take.
 fn fix_args(rest: &[String]) -> Option<(&str, Option<Landing>)> {
     let mut test = "";
@@ -224,7 +224,7 @@ pub(super) fn fix_cli(root: &Rooted, args: &[String]) -> Reply {
     let ids: Vec<&str> = args[1].split_whitespace().collect();
     let note = &args[2];
     let Some((test, landing)) = fix_args(&args[3..]) else {
-        return fail(format!("usage: fix {status} <trigger(s)> <note> [<test>] [--landing <task> --files \"<the fix's files>\" [--feature <f>]]\n"), 2);
+        return fail(format!("usage: fix {status} <trigger(s)> <note> [<test>] [--landing <task>|<feature>:<task> --files \"<the fix's files>\" [--feature <f>]]\n"), 2);
     };
     let label = format!("arbiter-fix-{status}");
     let unknown: Vec<&str> = ids
@@ -250,21 +250,33 @@ pub(super) fn fix_cli(root: &Rooted, args: &[String]) -> Reply {
         return fail(format!("{label}: refused - no open tooling fix: {wanted}; searched the active feature ({}), the feature an hour trigger names, and every feature; open now: {open_now}\n", feature_label(root)), 1);
     }
     let mut last = Value::Null;
+    // 477 T250: a LANDING= on a ticked task settles its fix at once, said per fix
+    let mut settled = Vec::new();
     for id in &ids {
         match settle_fix(root, id, status, note, test, landing.as_ref()) {
+            Ok(row) if row.get("settled").is_some() => {
+                settled.push(format!("{id}: {}", text(&row, "settled")));
+            }
             Ok(row) => last = row,
             Err(Stop::Declined(why) | Stop::Refused(why)) => {
                 return fail(format!("{label}: refused - {why}\n"), 1)
             }
         }
     }
-    if let Some(l) = &landing {
+    if !settled.is_empty() {
+        return ok(format!(
+            "{label}: {} fix(es) settled - {}\n",
+            settled.len(),
+            settled.join("; ")
+        ));
+    }
+    if landing.is_some() {
         return ok(format!(
             "{label}: {} fix(es) pending - {}: each settles as `make land F={} T={}` pushes, its done row in that landing's tick commit\n",
             ids.len(),
             ids.join(", "),
             text(&last, "feature"),
-            l.task
+            text(&last, "task")
         ));
     }
     let tail = if status == "declined" {

@@ -240,8 +240,40 @@ pub(super) fn settle_fix(
     Ok(value)
 }
 
-/// The open task `task` of the feature `named` (its directory name or number; the fix's `home` when empty), or why not.
-fn landing_feature(root: &Path, named: &str, home: &Path, task: &str) -> Result<PathBuf, Stop> {
+/// The task `LANDING=` names and the feature it names it in: `<feature>:<task>` (477 T250) or `<task>` with `F=` (`named`), never
+/// two different features.
+fn landing_task<'a>(landing: &'a str, named: &'a str) -> Result<(&'a str, &'a str), Stop> {
+    let Some((feature, task)) = landing.split_once(':') else {
+        return Ok((named, landing));
+    };
+    if !named.is_empty() && named != feature {
+        return Err(Stop::Refused(format!("LANDING={landing} names feature {feature} and F={named} another - name the task's feature once")));
+    }
+    Ok((feature, task))
+}
+
+/// Is `task` open in the feature directory `d`'s tasks.md?
+fn open_in(d: &Path, task: &str) -> bool {
+    std::fs::read_to_string(d.join("tasks.md"))
+        .unwrap_or_default()
+        .lines()
+        .any(|l| {
+            l.trim_start()
+                .strip_prefix("- [ ] ")
+                .is_some_and(|r| r.split_whitespace().next() == Some(task))
+        })
+}
+
+/// Where `LANDING=`'s task stands in the feature `named` (its directory name or number; the fix's `home` when empty): that feature's
+/// directory and whether the task is TICKED there (open, `false`), or why not. WHY THE TICKED (477 T250): a fix whose task is already
+/// ticked has nothing left to land with - 477 T245, `ask:report-over-size-bar`'s fix, was refused "no open task" and its fix stayed
+/// open in 484 until its test reached main; its box is the record that its work landed (477 T204's `ticked_here`), so it settles now.
+fn landing_feature(
+    root: &Path,
+    named: &str,
+    home: &Path,
+    task: &str,
+) -> Result<(PathBuf, bool), Stop> {
     let d = if named.is_empty() {
         home.to_path_buf()
     } else if root.join("specs").join(named).is_dir() {
@@ -257,21 +289,54 @@ fn landing_feature(root: &Path, named: &str, home: &Path, task: &str) -> Result<
             }
         }
     };
-    let open = std::fs::read_to_string(d.join("tasks.md"))
-        .unwrap_or_default()
-        .lines()
-        .any(|l| {
-            l.trim_start()
-                .strip_prefix("- [ ] ")
-                .is_some_and(|r| r.split_whitespace().next() == Some(task))
-        });
-    if !open {
-        return Err(Stop::Refused(format!(
-            "{task} is no open task of {} - LANDING= names the task whose make land carries the fix",
-            d.file_name().unwrap_or_default().to_string_lossy()
-        )));
+    if open_in(&d, task) {
+        return Ok((d, false));
     }
-    Ok(d)
+    if l7r_shared::speckit::tasks::all_text(&d)
+        .is_ok_and(|t| l7r_shared::speckit::tasks::archived(&t, task))
+    {
+        return Ok((d, true));
+    }
+    // 477 T250: `F=484`, the ruling's feature, given for 477's T245 - name where the task is open
+    let elsewhere: Vec<String> = core::spec_dirs(root, "")
+        .iter()
+        .filter(|o| **o != d && open_in(o, task))
+        .map(|o| super::home::name_of(o))
+        .collect();
+    let hint = elsewhere
+        .iter()
+        .map(|f| format!(": {task} is open in {f} (LANDING={f}:{task})"))
+        .collect::<String>();
+    Err(Stop::Refused(format!(
+        "{task} is no open task of {} - LANDING= names the task whose make land carries the fix, F= the task's own feature, not the ruling's{hint}",
+        super::home::name_of(&d)
+    )))
+}
+
+/// A fix whose task `task` of `d` is already ticked (477 T250): its done row written now to its `home`'s log, naming the tick as a
+/// landing's names its landing, and any entry pending for it forgotten.
+fn settle_ticked_now(
+    root: &Rooted,
+    (home, d): (&Path, &Path),
+    trigger: &str,
+    (note, test): (&str, &str),
+    task: &str,
+) -> Result<Value, Stop> {
+    let row = json!({
+        "fix_of": trigger,
+        "status": "done",
+        "note": format!("{note} (ticked with {} {task})", super::home::name_of(d)),
+        "test": test,
+        "utc": utc_now(),
+    });
+    append_jsonl(&home.join("arbiter.jsonl"), &row)?;
+    landing::forget(root, &[trigger.to_owned()]).map_err(Stop::Refused)?;
+    let said = format!(
+        "{} {task} is ticked, its done row written to specs/{}/arbiter.jsonl",
+        super::home::name_of(d),
+        super::home::name_of(home)
+    );
+    Ok(json!({"settled": said}))
 }
 
 /// A fix that lands with its task (feature 451 T182): its files and test committed here as they stand - or, asked by the task's
@@ -302,11 +367,19 @@ fn pend_fix(
     {
         return Err(Stop::Refused(format!("{p} is not committed as it stands - commit the fix and its test first, then the same make arbiter-fix-done")));
     }
-    let d = landing_feature(root, &l.feature, home, &l.task)?;
+    let (named, task) = landing_task(&l.task, &l.feature)?;
+    let (d, ticked) = landing_feature(root, named, home, task)?;
+    if ticked {
+        // a hand-in's fix stands uncommitted in its tree: a done row now would run ahead of its work, which no landing yet carries
+        if l.hand_in {
+            return Err(Stop::Refused(format!("{task} of {} is ticked - a hand-in's fix is kept on the open task it builds, its landing settling it", super::home::name_of(&d))));
+        }
+        return settle_ticked_now(root, (home, &d), trigger, (note, test), task);
+    }
     let mut entry = json!({
         "trigger": trigger,
         "feature": super::home::name_of(&d),
-        "task": l.task,
+        "task": task,
         "home": super::home::name_of(home),
         "note": note,
         "test": test,

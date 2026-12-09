@@ -75,10 +75,6 @@ fn a_fix_committed_with_its_task_waits_for_that_landing() {
             "T09 is no open task of 999-x",
         ),
         (
-            vec!["--landing", "T02", "--files", FIX, "--feature", "999-x"],
-            "T02 is no open task of 999-x",
-        ),
-        (
             vec!["--landing", "T01", "--files", FIX, "--feature", "998"],
             "no feature 998 under specs/",
         ),
@@ -166,6 +162,17 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
         assert!(why.contains(said), "{why}");
         assert_eq!(pending(&root), Value::Null);
     }
+    // 477 T250: a ticked task settles a committed fix at once, never a hand-in's, which stands uncommitted
+    let rooted = l7r_shared::env::Rooted::with(&root, &[]);
+    let said = ("the fix built here", TEST);
+    let why =
+        crate::arbiter::pend_at_hand_in(&rooted, "ask:e1", said, ("999", "T02"), &[FIX.to_owned()])
+            .unwrap_err();
+    assert!(
+        why.contains("T02 of 999-x is ticked - a hand-in's fix is kept on the open task"),
+        "{why}"
+    );
+    assert_eq!(open_fixes(&root.join("specs/999-x")).len(), 1);
     assert_eq!(
         at_hand_in(&root, "ask:e1", "the fix built here", TEST),
         Ok(())
@@ -178,6 +185,93 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
     assert_eq!(read, (&json!("ask:e1"), &json!("999-x"), &json!("T01")));
     assert_eq!(entry["files"], json!([FIX, TEST]));
     assert_eq!(entry["test"], TEST);
+}
+
+/// [`fixture`] with the fix committed and a second feature, 998-y, whose T05 is open and T06 ticked (archived): the fix's ruling
+/// stands in 999-x, its task in 998-y.
+fn across(tag: &str) -> l7r_shared::tempdir::Held<PathBuf> {
+    let root = fixture(tag);
+    committed(&root, FIX);
+    committed(&root, TEST);
+    std::fs::create_dir_all(root.join("specs/998-y")).unwrap();
+    std::fs::write(
+        root.join("specs/998-y/tasks.md"),
+        "# Tasks\n\n- [ ] T05 open\n",
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("specs/998-y/tasks-done.md"),
+        "# Done\n\n- [x] T06 ticked\n",
+    )
+    .unwrap();
+    root
+}
+
+/// RED FIRST (477 T250): `ask:report-over-size-bar`'s ruling stands in 484 and its fix was 477 T245. `LANDING=T245 F=484` was refused
+/// "T245 is no open task of 484" with no word that F= names the TASK's feature; `LANDING=<feature>:<task>` names it in one word.
+#[test]
+fn landing_names_another_features_task() {
+    let root = across("landing-across");
+    // F= the ruling's feature: the refusal names where the task is open, and the form that lands it
+    let r = done(
+        &root,
+        &["--landing", "T05", "--files", FIX, "--feature", "999"],
+    );
+    assert_eq!(r.code, 1);
+    assert!(r.stderr.contains("T05 is no open task of 999-x - LANDING= names the task whose make land carries the fix, F= the task's own feature, not the ruling's: T05 is open in 998-y (LANDING=998-y:T05)"), "{}", r.stderr);
+    // the feature named twice, differently
+    let r = done(
+        &root,
+        &["--landing", "998:T05", "--files", FIX, "--feature", "999"],
+    );
+    assert_eq!(r.code, 1);
+    assert!(
+        r.stderr.contains(
+            "LANDING=998:T05 names feature 998 and F=999 another - name the task's feature once"
+        ),
+        "{}",
+        r.stderr
+    );
+    // <feature>:<task>: pending on 998-y's T05, its done row due in 999-x, the ruling's
+    let r = done(&root, &["--landing", "998:T05", "--files", FIX]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout.contains("`make land F=998-y T=T05`"),
+        "{}",
+        r.stdout
+    );
+    let entry = &pending(&root)[0];
+    let read = (&entry["feature"], &entry["task"], &entry["home"]);
+    assert_eq!(read, (&json!("998-y"), &json!("T05"), &json!("999-x")));
+    assert_eq!(open_fixes(&root.join("specs/999-x")).len(), 1);
+}
+
+/// RED FIRST (477 T250): a fix whose task is already ticked - 477 T245 was, so `LANDING=T245 F=477` too was refused and the fix
+/// stayed open in 484 until its test reached main - is settled at once: its done row written to the ruling's feature, naming the
+/// tick, as a hand tick settles one pending (477 T204), and any entry pending for it forgotten.
+#[test]
+fn landing_on_a_ticked_task_settles_the_fix_now() {
+    let root = across("landing-ticked");
+    let r = done(&root, &["--landing", "998:T05", "--files", FIX]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let r = done(&root, &["--landing", "998:T06", "--files", FIX]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(
+        r.stdout,
+        "arbiter-fix-done: 1 fix(es) settled - ask:e1: 998-y T06 is ticked, its done row written to specs/999-x/arbiter.jsonl\n"
+    );
+    assert!(open_fixes(&root.join("specs/999-x")).is_empty());
+    let log = std::fs::read_to_string(root.join("specs/999-x/arbiter.jsonl")).unwrap();
+    let row: Value = serde_json::from_str(log.lines().last().unwrap()).unwrap();
+    assert_eq!(row["fix_of"], "ask:e1");
+    assert_eq!(row["status"], "done");
+    assert_eq!(row["note"], "the fix built here (ticked with 998-y T06)");
+    assert_eq!(row["test"], TEST);
+    assert_eq!(pending(&root), Value::Null);
+    // settled once: asked again, there is no open fix to settle
+    let r = done(&root, &["--landing", "T02", "--files", FIX]);
+    assert_eq!(r.code, 1);
+    assert!(r.stderr.contains("no open tooling fix"), "{}", r.stderr);
 }
 
 /// RED FIRST (477 T172): `LANDING=` run in the coordinator's tree, whose HEAD is a file-staged commit made beside staging, recorded that
