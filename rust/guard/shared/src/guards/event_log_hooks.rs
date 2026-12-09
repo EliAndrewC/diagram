@@ -636,10 +636,17 @@ pub fn append(
         && text_of(payload.pointer("/tool_input/command")).contains("make builder-done")
     {
         let sid = text_of(row.get("sid"));
-        let _ = checks::arbiter::sweep_own(
-            &checks::common_dir(&root),
-            checks::arbiter::Who { sid: &sid, by: &by },
-        );
+        let common = checks::common_dir(&root);
+        let _ = checks::arbiter::sweep_own(&common, checks::arbiter::Who { sid: &sid, by: &by });
+        // GUARD_EDIT_OK: feature 477 T312 - an ended builder's reversal rows swept; they hold only its own dispatches, which have ended
+        // ...and every ended builder's, whose own hand-in never came (477 T312: a context-cap handoff, a killed run)
+        if let Some(home) = env("HOME") {
+            let _ = checks::arbiter::sweep_ended(
+                &common,
+                &Path::new(&home).join(".claude/projects"),
+                checks::now(),
+            );
+        }
     }
     let notice = (row.get("ev") == Some(&Value::from("UserPromptSubmit")))
         .then(|| payload.get("prompt").and_then(Value::as_str))

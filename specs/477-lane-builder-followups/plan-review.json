@@ -1513,6 +1513,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
+  },
+  "### T312 (477 T278's sweep reaches only a builder that runs its own `make builder-done`; one that ends without it leaves its reversal rows in arbiter-owed.json for good, as the 43 T286 removed by hand)": {
+   "sha256": "2b2c4232eac19d64f3d107b6a714a0b0a877b25c4af277d895db331cc1e7d29e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T312 Approach (checklist part A)": {
+   "sha256": "a0c79aaa96b91874b587ac3e5f9594fb31ea7b56a5170b6acaf056692e45d7e5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3538,6 +3550,53 @@
      "summary": "red-first test pinning the 2026-12-09 T314/T306 cases (old code 3 passed, 1 failed, labeled one-shot measurement)",
      "class": "within",
      "why": "Enforces exactly the behavior the task line asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T312 (477 T278's sweep reaches only a builder that runs its own `make builder-done`; one that ends without it leaves its reversal rows in arbiter-owed.json for good, as the 43 T286 removed by hand)",
+    "### T312 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T312-D1",
+     "summary": "An author counts as live when its newest transcript was written within ENDED_S. Its SubagentStop is not used.",
+     "class": "within",
+     "why": "This is how the plan decides the task line's 'no live agent'. A killed run writes no stop, and a handoff's rows keep a by that differs from the successor's, so a quiet transcript is the one sign both of the task line's named cases share. It covers both cases and leaves neither out."
+    },
+    {
+     "id": "T312-D2",
+     "summary": "A row's own t also counts as life, so a row younger than ENDED_S is never swept, even when its author's transcript cannot be found.",
+     "class": "within",
+     "why": "This only sets when a dead row goes, not whether it goes. A row whose transcript is missing is still swept once it is ENDED_S old, at a later hand-in, so the goal of 'no ended builder's row stays for good' holds. The no-HOME and missing-projects fallback (sweep nothing) also only delays the sweep to a hand-in that has HOME set."
+    },
+    {
+     "id": "T312-D3",
+     "summary": "ENDED_S is a 6-hour GUESS knob, entered under the reversal tripwire's ident.",
+     "class": "within",
+     "why": "It is a parameter of the liveness test the task line asks for. It errs long, which only delays a sweep and drops no case. It is registered as a process knob rather than hard-coded."
+    },
+    {
+     "id": "T312-D4",
+     "summary": "The sweep runs at any builder's hand-in, with no timer or new hook.",
+     "class": "within",
+     "why": "The task asks that the rows be swept, not when. Hand-ins come often while builders run, and a dead row waiting for the next one holds no live agent. The decision chooses a trigger and drops no case."
+    },
+    {
+     "id": "T312-D5",
+     "summary": "Headless builders' rows (by empty) and the session's own rows are left unswept, as T278 left them.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The session's own rows are not narrowed: the session runs the hook, so it is live by the task's own test. Headless rows are a real carve-out against the Approach's 'however it ended'. They are legitimate because the task line's case is a row whose by names an agent ('since the successor's by differs'), and the fix it names is 'sweep rows whose by names no live agent'. An empty by names no agent whose transcript could be checked, and such a row holds every dispatch of a session that may still be live. Reading 'names no live agent' literally so that it sweeps empty-by rows would release a live session's hold, which defeats the purpose of the reversal hold (holds_who) the plan keeps as a constraint. No liveness test the task describes can be applied to these rows."
+    },
+    {
+     "id": "T312-D6",
+     "summary": "No guard message is added or changed, so no guard-messages run is owed.",
+     "class": "within",
+     "why": "This is a statement of scope about tooling obligations. It narrows nothing that was asked."
     }
    ]
   }

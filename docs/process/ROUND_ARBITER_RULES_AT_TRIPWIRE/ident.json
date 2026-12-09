@@ -28,6 +28,13 @@
       "date": "2026-12-07",
       "measurement": null,
       "at": "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs:SWEEP_AGE"
+    },
+    {
+      "name": "ENDED_S",
+      "value": 6,
+      "date": "2026-12-09",
+      "measurement": null,
+      "at": "rust/guard/shared/src/checks/arbiter/ended.rs:ENDED_S#1"
     }
   ],
   "triggers": [
@@ -52,6 +59,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/shared/src/guards/event_log_hooks/reversal.rs cites it at its knob constant(s)"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/src/checks/arbiter/ended.rs cites it at its knob constant(s)"
     },
     {
       "kind": "tool",
