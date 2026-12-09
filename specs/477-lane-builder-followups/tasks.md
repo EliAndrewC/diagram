@@ -48,6 +48,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T274 make lane's ticked-over-ejected listing (lane/ticked_ejected.rs, 477 T264 be9eea211e) names 461:T101 (r25) and 462:T549 (r1), 2026-11-28 ejects from before 477 T198 whose repairs the queue closed by its rule 3/4 with no done or moot line - clear an entry whose repair repairs::open no longer reads open, or moot r1 and r25; first confirm each task's change is on origin/main (477 T267's audit)
       research: rendering
+- [ ] T275 completes::ticked matches a spanning hand-in's tasks by bare id (rust/guard/shared/src/builder_queue/policy/completes.rs): 'Completes: T5' on a hand-in of 462 T5,464:T5 ticks both, and 'Leaves open: T5' keeps both open; read each id with its own feature as rests does since 477 T271 (found by 477 T271; 0 spanning hand-ins with a bare Completes: id measured, not searched)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -48,16 +48,30 @@ pub fn ticked(tasks: &[String], message: &str) -> Vec<String> {
 }
 
 // GUARD_EDIT_OK: feature 477 T261 - a Leaves open: line's filed rest read as the task's queue wait
+// GUARD_EDIT_OK: feature 477 T271 (review f424 of lane-363) - each side's feature kept, not dropped
 /// Each `Leaves open: <task> -> <filed>` line of `message` (`make builder-done`'s form, 464 T69): the tasks before its `->` with the
-/// tasks after it, the task its rest was filed as (`Leaves open: T250 -> T254`). A line with no `->` (prose: `T198's rerun - filed
-/// as 461 T242`) names no rest: none is read from it.
+/// tasks after it, the task its rest was filed as (`Leaves open: T250 -> T254`), each id with its own feature: a `<feature>:` prefix
+/// kept, a bare id `feature`'s, the hand-in's ([`crate::lane_log::own`]). A line with no `->` (prose: `T198's rerun - filed as 461
+/// T242`) names no rest: none is read from it. Why its feature (477 T271, review f424 of lane-363): read bare, `-> 461:T206` was looked up as the hand-in's own feature's T206, an unrelated task.
 #[must_use]
-pub fn rests(message: &str) -> Vec<(Vec<String>, Vec<String>)> {
+pub fn rests(message: &str, feature: &str) -> Vec<(Vec<Task>, Vec<Task>)> {
     message
         .lines()
         .filter_map(|l| l.trim().strip_prefix(LEAVES)?.split_once("->"))
-        .map(|(tasks, filed)| (ids(tasks), ids(filed)))
+        .map(|(tasks, filed)| (owned(tasks, feature), owned(filed, feature)))
         .filter(|(tasks, filed)| !tasks.is_empty() && !filed.is_empty())
+        .collect()
+}
+
+/// A task with its feature: `("461", "T206")`.
+pub type Task = (String, String);
+
+/// The task ids of `text` as [`ids`] reads them, each with its own feature ([`crate::lane_log::own`]; a bare id `feature`'s).
+fn owned(text: &str, feature: &str) -> Vec<Task> {
+    text.split(|c: char| !(c.is_ascii_alphanumeric() || c == ':'))
+        .map(|w| crate::lane_log::own(feature, w))
+        .filter(|(_, t)| crate::builder_queue::is_task(t))
+        .map(|(f, t)| (f.to_owned(), t.to_owned()))
         .collect()
 }
 

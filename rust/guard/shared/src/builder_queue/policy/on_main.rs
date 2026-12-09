@@ -310,7 +310,8 @@ impl Left {
 /// THE LEFT-OPEN RULE, pure (477 T261; the 2026-12-09 case: de0f03fcbc's `Leaves open: T250 -> T254`, and T250 offered READY, a
 /// brief that would build T254's work again): of `hand_ins` in the log's order, each open task (`open`, by key) whose LAST own
 /// hand-in `at` places on a branch (ejected or on none, it holds nothing: its work is to build again) says by `messages` that it
-/// leaves the task open, its rest filed as a task of the same feature still open ([`super::completes::rests`]). Its rest ticked, it
+/// leaves the task open, its rest filed as a task still open in its own feature, a bare id the hand-in's (477 T271;
+/// [`super::completes::rests`]), named `461:T206` where it is another feature's. Its rest ticked, it
 /// waits no more, as a `waits=` on it would not.
 #[must_use]
 pub fn left(
@@ -319,33 +320,38 @@ pub fn left(
     messages: &BTreeMap<String, String>,
     at: &BTreeMap<String, At>,
 ) -> Vec<Left> {
-    let mut last: BTreeMap<(String, String), &str> = BTreeMap::new();
+    // GUARD_EDIT_OK: feature 477 T271 (review f424 of lane-363) - each side matched as (feature, id), a rest in its own feature
+    let mut last: BTreeMap<(String, String), &HandIn> = BTreeMap::new();
     for h in hand_ins {
         for p in h.owned() {
-            last.insert(p, &h.commit);
+            last.insert(p, h);
         }
     }
+    let is_open = |(k, t): &(String, String)| open.get(k).is_some_and(|ids| ids.contains(t));
     let mut out = Vec::new();
     for (key, ids) in open {
         for id in ids {
-            let Some(commit) = last.get(&(key.clone(), id.clone())) else {
+            let task = (key.clone(), id.clone());
+            let Some(h) = last.get(&task) else {
                 continue;
             };
-            if !at.contains_key(*commit) {
+            let commit = &h.commit;
+            if !at.contains_key(commit) {
                 continue;
             }
-            let text = messages.get(*commit).map_or("", String::as_str);
-            let rest: Vec<String> = super::completes::rests(text)
+            let text = messages.get(commit).map_or("", String::as_str);
+            let rest: Vec<String> = super::completes::rests(text, &h.feature)
                 .into_iter()
-                .filter(|(tasks, _)| tasks.contains(id))
+                .filter(|(tasks, _)| tasks.contains(&task))
                 .flat_map(|(_, filed)| filed)
-                .filter(|f| f != id && ids.contains(f))
+                .filter(|f| *f != task && is_open(f))
+                .map(|(k, t)| if k == *key { t } else { format!("{k}:{t}") })
                 .collect();
             if !rest.is_empty() {
                 out.push(Left {
                     key: key.clone(),
                     task: id.clone(),
-                    commit: (*commit).to_owned(),
+                    commit: commit.clone(),
                     rest,
                 });
             }
@@ -441,8 +447,40 @@ pub(super) fn read_from(
     let at = placed(clone, &messages, &lane); // GUARD_EDIT_OK: feature 477 T261 - placed once for both rules
     (
         owed(&ours, &open, &messages, &at, &spans, &known),
-        left(&ours, &open, &messages, &at),
+        left(
+            &ours,
+            &wide(open, &ours, &messages, open_of),
+            &messages,
+            &at,
+        ),
     )
+}
+
+// GUARD_EDIT_OK: feature 477 T271 (review f424 of lane-363) - a rest's own feature's open boxes read for the left-open rule
+/// `open` with the open boxes (by `open_of`) of every other feature a task of `ours` or a `Leaves open:` line of its `messages`
+/// names (`464:T82`, `-> 461:T206`), for [`left`], which looks each up in its own feature (477 T271). A feature none names is
+/// never read, so the usual hand-in, its rest in its own feature, asks no more of `open_of`.
+fn wide(
+    mut open: BTreeMap<String, Vec<String>>,
+    ours: &[HandIn],
+    messages: &BTreeMap<String, String>,
+    open_of: &dyn Fn(&str) -> Vec<String>,
+) -> BTreeMap<String, Vec<String>> {
+    for h in ours {
+        let text = messages.get(&h.commit).map_or("", String::as_str);
+        let named = super::completes::rests(text, &h.feature)
+            .into_iter()
+            .flat_map(|(tasks, filed)| tasks.into_iter().chain(filed))
+            .chain(h.owned())
+            .map(|(k, _)| k);
+        for k in named {
+            if !open.contains_key(&k) {
+                let ids = open_of(&k);
+                open.insert(k, ids);
+            }
+        }
+    }
+    open
 }
 
 /// EVERY ID, OPEN OR TICKED, of the features a spanning fix-up's bare `Built here:` id is read among ([`bare_key`], 477 T162): each

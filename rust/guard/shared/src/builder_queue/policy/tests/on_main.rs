@@ -672,7 +672,7 @@ fn the_2026_12_09_case_a_task_left_open_with_its_rest_filed_waits_on_that_rest()
     let (_dir, clone) = world("left-open", &format!("461 all{WORDS}\n462 all{WORDS}\n"));
     put(
         &clone.join("specs/462-efficiency-backlog/tasks.md"),
-        "- [ ] T250 [bugfix] its LANDING= half built\n- [ ] T254 [bugfix] its hand-in half\n- [ ] T122 [bugfix] readers\n- [x] T246 [bugfix] the rest, built\n- [ ] T260 [bugfix] its ARISEN form\n- [ ] T262 [bugfix] its rest\n- [ ] T270 [bugfix] on no branch\n- [ ] T271 [bugfix] its rest\n",
+        "- [ ] T250 [bugfix] its LANDING= half built\n- [ ] T254 [bugfix] its hand-in half\n- [ ] T122 [bugfix] readers\n- [x] T246 [bugfix] the rest, built\n- [ ] T260 [bugfix] its ARISEN form\n- [ ] T262 [bugfix] its rest\n- [ ] T270 [bugfix] on no branch\n- [ ] T271 [bugfix] its rest\n- [ ] T272 [bugfix] its rest filed in 461\n",
     );
     git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let left = commit(
@@ -680,6 +680,8 @@ fn the_2026_12_09_case_a_task_left_open_with_its_rest_filed_waits_on_that_rest()
         "462 T250: LANDING=\n\nCompletes: T250\nLeaves open: T250 -> T254\n",
     );
     let rest_done = commit(&clone, "462 T122: readers\n\nLeaves open: T122 -> T246\n");
+    // GUARD_EDIT_OK: feature 477 T271 - a rest filed in 461, a feature no hand-in of the log names, read from 461's own boxes
+    let across = commit(&clone, "462 T272: part\n\nLeaves open: T272 -> 461:T82\n");
     let queued = commit(
         &clone,
         "462 T260: part\n\nLeaves open: T260 (ARISEN) -> T262\n",
@@ -692,6 +694,7 @@ fn the_2026_12_09_case_a_task_left_open_with_its_rest_filed_waits_on_that_rest()
         &[
             done("462 T250", &left),
             done("462 T122", &rest_done),
+            done("462 T272", &across),
             done("462 T260", &queued),
             done("462 T270", &nowhere),
         ]
@@ -699,7 +702,7 @@ fn the_2026_12_09_case_a_task_left_open_with_its_rest_filed_waits_on_that_rest()
     );
     let r = ranked(&clone, "");
     let offered = names(&r.work);
-    for gone in ["462 T250", "462 T260"] {
+    for gone in ["462 T250", "462 T260", "462 T272"] {
         assert!(
             !offered.contains(&gone.to_owned()),
             "{gone} offered: {offered:?}"
@@ -720,4 +723,63 @@ fn the_2026_12_09_case_a_task_left_open_with_its_rest_filed_waits_on_that_rest()
         )
     );
     assert!(why("462 T260").is_some_and(|w| w.contains("waits on T262")));
+    assert!(why("462 T272").is_some_and(|w| w.contains("waits on 461:T82")));
+}
+
+// GUARD_EDIT_OK: feature 477 T271 (review f424 of lane-363) - a Leaves open: line's ids read with their own feature
+/// 477 T271 (review f424 of lane-363): a `Leaves open:` line's ids keep their own feature, a bare one the hand-in's. A rest filed
+/// in another feature (`-> 461:T254`) is that feature's task: 462 T250 waits on 461's open T254, never on 462's unrelated T254, and
+/// 462 T260 waits on 461 T262, open in 461 alone. A spanning hand-in's bare `T281` is 462's, so 464 T281 waits on nothing.
+#[test]
+fn a_rest_filed_in_another_feature_is_looked_up_in_that_feature() {
+    use super::super::on_main::{left, At};
+    use crate::lane_log::HandIn;
+    let v = |t: &[&str]| t.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+    let hand_in = |tasks: &[&str], commit: &str| HandIn {
+        feature: "462".to_owned(),
+        tasks: v(tasks),
+        commit: commit.to_owned(),
+        at: String::new(),
+        repair_of: None,
+        build_half: false,
+    };
+    let hand_ins = [
+        hand_in(&["T250"], "c250"),
+        hand_in(&["T260"], "c260"),
+        hand_in(&["T281", "464:T281"], "c281"),
+        hand_in(&["T290"], "c290"),
+    ];
+    let open: BTreeMap<String, Vec<String>> = [
+        ("462", v(&["T250", "T254", "T260", "T281", "T282", "T290"])),
+        ("461", v(&["T262", "T291"])),
+        ("464", v(&["T281", "T282"])),
+    ]
+    .into_iter()
+    .map(|(k, ids)| (k.to_owned(), ids))
+    .collect();
+    let messages: BTreeMap<String, String> = [
+        ("c250", "Leaves open: T250 -> 461:T254"),
+        ("c260", "Leaves open: T260 -> 461:T262"),
+        ("c281", "Leaves open: T281 -> T282"),
+        ("c290", "Leaves open: 462:T290 -> 461:T291, T254"),
+    ]
+    .into_iter()
+    .map(|(c, m)| (c.to_owned(), m.to_owned()))
+    .collect();
+    let at: BTreeMap<String, At> = ["c250", "c260", "c281", "c290"]
+        .into_iter()
+        .map(|c| (c.to_owned(), At::Staging))
+        .collect();
+    let got: Vec<(String, Vec<String>)> = left(&hand_ins, &open, &messages, &at)
+        .into_iter()
+        .map(|l| (l.name(), l.rest))
+        .collect();
+    assert_eq!(
+        got,
+        [
+            ("462 T260".to_owned(), v(&["461:T262"])),
+            ("462 T281".to_owned(), v(&["T282"])),
+            ("462 T290".to_owned(), v(&["461:T291", "T254"])),
+        ]
+    );
 }
