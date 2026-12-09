@@ -18,3 +18,6 @@
 - [x] T06 the check held to the revised new layout (a run under measurements/results/ required, no self_assessment none, the card's first line the summary alone) and an ident's references a generated docs/process/<IDENT>/refs.json, written by make process-refs IDENT= and refused by the check when missing or stale, the pilot's written (plan D2, D5 as amended, D10)
       research: rendering
       verify: DONE. check process-idents holds the pilot to the amended layout and make process-refs writes refs.json (2b347160da build half, 657d31511c closing half, plan review CLEAR via the arbiter's round-4 accept); its check passes on the revised pilot (483 T07, 2fae399706)
+- [x] T07 the pilot revised to the GM's review of 2026-12-09: CLAUDE.md, why.md, history.md and measurements/ rewritten to his notes and pilot.md listing each block kept, rewritten or cut, its refs.json regenerated last, then returned to him for another review (plan D9)
+      research: rendering
+      verify: DONE. reached develop 9465f12e76 by the correctness tier's promotion (check-2157), its checks green - ticked there (477 T198, the GM 2026-12-08)
