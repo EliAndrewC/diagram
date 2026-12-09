@@ -74,6 +74,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T313 the hand-in's Decisions-list ask (land's hand_in/decisions.rs, 461 T171) reads the review tier in force, not the tier on the task's brief line as 477 T309 (f61cc77a1b) made the promotion tick do: a task briefed at develop-to-main and handed in after the switch to builder is asked for a plan section it was told not to write, and one briefed at builder handed in after a switch back is let through on a Decisions list - read the brief line's tier, with T309's cutoff (no tier recorded: builder from 2026-12-09T14:48:38Z, develop-to-main before)
       research: rendering
+- [ ] T312 a builder that ends without its own make builder-done (a context-cap handoff to a fresh builder, a killed run) leaves its reversal rows in arbiter-owed.json, never reached by 477 T278's sweep (rust/guard/shared/src/guards/event_log_hooks.rs, checks::arbiter::sweep_own) since the successor's by differs; none observed since T278 landed 2026-12-09T13:02Z (T286 removed the 43 earlier ones by hand) - sweep rows whose by names no live agent
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

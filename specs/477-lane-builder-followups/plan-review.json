@@ -82,6 +82,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T286": {
+   "section_sha256": "f4eb5eb144c72d83be75d8aec6b4657c50641a6950c54f7b6f0894a2ae39d9f1",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 by hand",
+     "summary": "Remove the 43 rows once by hand (no one-off sweep tool, no code changes).",
+     "class": "within",
+     "why": "The task line offers exactly this: 'remove them once, by hand or a one-off sweep'."
+    },
+    {
+     "id": "D2 liveness knob",
+     "summary": "A row's author is live if its transcript was written within the last hour; live authors' rows kept.",
+     "class": "within",
+     "why": "Puts the task line's own 'no live agent' into practice; every one of the 43 authors was measured 21 h or more idle, so the knob excludes no row the task names."
+    },
+    {
+     "id": "D3 constraints",
+     "summary": "Only rows whose by names no live agent; the session's own rows (no by) and any live builder's kept.",
+     "class": "within",
+     "why": "The task line covers the 43 rows by ended builders. All 43 were measured with by set, so keeping rows with no by takes none of them out of scope."
+    },
+    {
+     "id": "D4 lock and order",
+     "summary": "Edit under the arbiter-owed.json.lock flock, after 477 T278 has landed, with a before-copy kept.",
+     "class": "within",
+     "why": "Safety and ordering for the removal that was asked for; nothing is narrowed."
+    },
+    {
+     "id": "D5 gap left, filed T312",
+     "summary": "A builder that ends without its own make builder-done leaves rows the T278 sweep never reaches; not fixed here, filed as T312.",
+     "class": "within",
+     "why": "The task line asks for a one-time removal of the 43 rows, not a liveness sweep. The gap is filed into 477 (FR-006), not dropped."
+    },
+    {
+     "id": "D6 plan.md md-size left unfiled",
+     "summary": "plan.md is past its md-size baseline (27,108 of 25,108 bytes); its roll-over is not fixed or filed here, only named to the session.",
+     "class": "within",
+     "why": "Outside T286's task line, which is the 43 rows only, so leaving it narrows nothing this task was asked to do."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -183,6 +227,18 @@
   },
   "### T309 Approach (checklist part A)": {
    "sha256": "9fc2753c97b5d8b17f0e9818e538832ba2606299ac856088fd621c212447f478",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T286 (477 T278's sweep reaches only a builder's own rows at its make builder-done; 43 left by ended builders predate it)": {
+   "sha256": "62768311c7eb262526f18beeaaf2c662a8a290bd85738cf89f5128a744694767",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T286 Approach (checklist part A)": {
+   "sha256": "9f38b988afc9e0be40b6a11b3d65f9fda5199fb28f5ed49dd993891551436a10",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -410,6 +466,52 @@
      "summary": "Found and left: hand-in's Decisions-list and review-again asks still read the tier in force; not fixed here, the session files it",
      "class": "within",
      "why": "Outside what the ruling's tooling_fix and the task line ask (the promotion tick's clause); recorded and carried to a filing, not dropped, and does not narrow the fix the task carries."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T286 (477 T278's sweep reaches only a builder's own rows at its make builder-done; 43 left by ended builders predate it)",
+    "### T286 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 by hand",
+     "summary": "Remove the 43 rows once by hand (no one-off sweep tool, no code changes).",
+     "class": "within",
+     "why": "The task line offers exactly this: 'remove them once, by hand or a one-off sweep'."
+    },
+    {
+     "id": "D2 liveness knob",
+     "summary": "A row's author is live if its transcript was written within the last hour; live authors' rows kept.",
+     "class": "within",
+     "why": "Puts the task line's own 'no live agent' into practice; every one of the 43 authors was measured 21 h or more idle, so the knob excludes no row the task names."
+    },
+    {
+     "id": "D3 constraints",
+     "summary": "Only rows whose by names no live agent; the session's own rows (no by) and any live builder's kept.",
+     "class": "within",
+     "why": "The task line covers the 43 rows by ended builders. All 43 were measured with by set, so keeping rows with no by takes none of them out of scope."
+    },
+    {
+     "id": "D4 lock and order",
+     "summary": "Edit under the arbiter-owed.json.lock flock, after 477 T278 has landed, with a before-copy kept.",
+     "class": "within",
+     "why": "Safety and ordering for the removal that was asked for; nothing is narrowed."
+    },
+    {
+     "id": "D5 gap left, filed T312",
+     "summary": "A builder that ends without its own make builder-done leaves rows the T278 sweep never reaches; not fixed here, filed as T312.",
+     "class": "within",
+     "why": "The task line asks for a one-time removal of the 43 rows, not a liveness sweep. The gap is filed into 477 (FR-006), not dropped."
+    },
+    {
+     "id": "D6 plan.md md-size left unfiled",
+     "summary": "plan.md is past its md-size baseline (27,108 of 25,108 bytes); its roll-over is not fixed or filed here, only named to the session.",
+     "class": "within",
+     "why": "Outside T286's task line, which is the 43 rows only, so leaving it narrows nothing this task was asked to do."
     }
    ]
   }
