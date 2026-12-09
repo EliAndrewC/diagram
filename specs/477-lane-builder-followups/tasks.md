@@ -42,3 +42,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T255 a handout's sync onto staging fails 'git rm -r -q --cached --ignore-unmatch -- specs/484-docs-dev-cleanup failed: the following file has staged content different from both the file and the HEAD: specs/484-docs-dev-cleanup/arbiter.jsonl (use -f to force removal)' - file-staged holds a closed feature's folder back while it owes an open arbiter fix (484, ask:report-over-size-bar, owe #217) and its unstaging lacks -f, so every builder-brief at start-base develop is refused (477 T254 twice, 2026-12-09 ~05:3Z, b3); unstage a held folder with --force or reset it from HEAD
       research: rendering
+- [ ] T256 the tree-readers scan (477 T122's kept/readers.rs, as 477 T251+T252 b3ac8746e4 left it) leaves an inline 'mod tests { }' module out of a function's path, so a test named by its true path (crate::x::tests::name) is wrongly refused as unnamed - seen by T251+T252's builder
+      research: rendering
