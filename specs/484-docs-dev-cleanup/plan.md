@@ -112,37 +112,7 @@ is split so by T04, with its readers (D3's two answers) reading the folder.
 <!-- plan-archive: T05 to T05 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 <!-- plan-archive: T06 to T06 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 <!-- plan-archive: T07 to T07 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
-### T08 (spec FR-009, US4 scenarios 1, 4 and 5, SC-004: the bar armed)
-
-- **Approach**: T02's check armed by D5: the baseline recorded once, a row per tracked .md over 20,000 bytes at this task's base (the 618 outside docs/ and dev/ of the spec's finding, recounted), and `check md-size` added to `make quick` (on the .md a change touches) and `scripts/gates/static-run.sh` (every .md), as `check question-size` runs. The Makefile is HELD: `make guard-edit FILE=Makefile WHY="484 T08: the size bar armed"` first. The recount and the baseline's row count go in this section's Done line.
-
-### T08 Approach (checklist part A)
-
-1. **The goal, in the world.** No .md grows unseen past what a session or the GM can read.
-2. **The constraints.** FR-009, US4 scenarios 1, 4, 5, SC-004; D4, D5; FR-001 and SC-007 (armed after the last move).
-3. **Where each comes from.** G: the 20,000-byte bar (request.md, "The size bar"); O: the spec's 663 and 618.
-4. **Do they describe the world here?** The recount at this task's base, set beside 618 (at b26fba943b, measured 2026-12-08 (`git ls-tree -r -l`, recounted)).
-5. **The order.** Last, after T02 and T04 to T07 (SC-007).
-6. **The exits.** Green: SC-004's test changes refused and accepted by `make quick` as SC-004 says. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none
-8. **The budget.** One landing.
-9. **Done, measured.** `make done` green; the baseline's rows equal to the recount; no .md in the docs/ tree on the baseline; D4's history read, SC-007 held.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** nothing: new tooling, not a defect.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-<!-- plan-archive: T10 to T10 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-<!-- plan-archive: T11 to T11 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-<!-- plan-archive: T12 to T12 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-<!-- plan-archive: T13 to T13 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-<!-- plan-archive: T14 to T14 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-<!-- plan-archive: T15 to T15 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
+<!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 ### T16 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
