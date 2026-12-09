@@ -188,8 +188,8 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
 - **FR-013**: The pilot's history.md records decisions weighed, never what was done, and quotes no one (US5 scenario 4).
 - **FR-014**: The pilot's why.md opens with why the rule exists and is built so; origin in a line (US5 scenario 5).
 - **FR-015**: No pilot file quotes the GM; his words are named by feature and task (US5 scenario 6).
-- **FR-016**: The pilot's `self_assessment` names a measure; its runs are in `measurements/results/`, indexed by history.md,
-  its tools named in a CLAUDE.md there (US5 scenarios 7, 11 and 12).
+- **FR-016**: The pilot's `self_assessment` names a measure; `measurements/` holds its runs in `results/`, indexed by
+  history.md, and a CLAUDE.md naming its tools (US5 scenarios 7, 11 and 12).
 - **FR-017**: A make target prints an ident's citations and the files naming it, storing nothing, in place of FR-005's list
   in why.md (US5 scenario 8, its named exception).
 - **FR-018**: check-process-idents refuses a new-layout ident with no run in `measurements/results/`, a `"none"` self-assessment, or a

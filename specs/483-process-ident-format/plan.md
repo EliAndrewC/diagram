@@ -71,7 +71,7 @@ ident.json, done in T06 so the tree passes D2's amended refusal: `self_assessmen
 measurements/ (US5 scenarios 11 and 12), in T07: `measurements/2026-11-29/461-t92-t148/` moved by `git mv` to
 `measurements/results/2026-11-29_17:29:52/`, its `git-writes.py` to `measurements/`; its results.md cut to the run's data, each
 other block placed as scenario 11 says; history.md's run index, after its entries, a line a run; `measurements/CLAUDE.md`, a line
-or two each for `git-writes.py` and `make guard-log`: what it is, the command as run, the command to run again.
+or two (spec's GUESS) each for `git-writes.py` and `make guard-log`: what it is, the command as run, the command to run again.
 pilot.md: its "The new layout" section rewritten to the revised files, and a section listing each block of the 2026-12-08 files
 as kept, rewritten or cut, with a cut one's note of the GM and its place (FR-019), results.md's blocks among them, and the
 measurements layout of US5 scenario 11 written once; the five "Kept elsewhere" items and their
@@ -95,14 +95,14 @@ exits 2. The root `Makefile` is HELD.
 <!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 <!-- plan-archive: T03 to T03 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 
-### T06 (spec US5 scenarios 3, 7, 8 and 10, FR-016 to FR-018, SC-010's measure, SC-011: the check held to the revised layout, and the references target)
+### T06 (spec US5 scenarios 3, 7, 8 and 10, and 11's run form, FR-016 to FR-018, SC-010's measure, SC-011: the check held to the revised layout, and the references target)
 
 - **Approach**: D2 and D5 as amended 2026-12-09, and D10, in `rust/gate/crates/checks/src/checks/process_idents/` (`ident.rs`, `summary.rs`, a new `refs.rs`), new tests under `process_idents/tests/`, and the root `Makefile`'s `process-refs` target, HELD: `make guard-edit FILE=Makefile WHY="483 T06: make process-refs"` first. So the check it tightens passes the tree, the pilot's CLAUDE.md first line is rewritten to the summary alone here, and its ident.json's `self_assessment` and first measurement run, under `measurements/results/`, written as D9 says; nothing else of the pilot changes here, and no other ident's directory (FR-001).
 
 ### T06 Approach (checklist part A)
 
 1. **The goal, in the world.** A new-layout ident is held to the GM's notes by the check, and an ident's references are printed on demand instead of kept by hand.
-2. **The constraints.** US5 scenarios 3, 7, 8 and 10; FR-016 to FR-018; SC-010's measure, SC-011; D2, D5, D9's ident.json part, D10.
+2. **The constraints.** US5 scenarios 3, 7, 8 and 10, and 11's run form; FR-016 to FR-018; SC-010's measure, SC-011; D2, D5, D9's ident.json part, D10.
 3. **Where each comes from.** G: request.md, "The GM's review of the pilot, 2026-12-09"; O: `ident.rs`, `summary.rs`, `view.rs` at this task's base.
 4. **Do they describe the world here?** `l7r-gate.sh check process-idents .` run on unmodified code first, its answer recorded.
 5. **The order.** Before the pilot's revision, so it lands passing the check.
@@ -126,7 +126,7 @@ exits 2. The root `Makefile` is HELD.
 
 ### T07 Approach (checklist part A)
 
-1. **The goal, in the world.** The GM opens the pilot again and finds his notes of 2026-12-09 met: no always-true line, no path-restating title, no index of the standard set, a why.md that opens with why, a history.md of decisions, no quotation of him, the measured self-assessment T06 wrote kept.
+1. **The goal, in the world.** The GM opens the pilot again and finds his notes of 2026-12-09 met: no always-true line, no path-restating title, no index of the standard set, a why.md that opens with why, a history.md of decisions indexing each measurement run, no quotation of him, the measured self-assessment T06 wrote kept, and a `measurements/` laid out as US5 scenarios 11 and 12 say.
 2. **The constraints.** US5 scenarios 1 to 6, 9, 11 and 12; FR-012 to FR-016, FR-019; SC-009, SC-010, SC-012; D9 but its ident.json part (T06's).
 3. **Where each comes from.** G: request.md, "The GM's review of the pilot, 2026-12-09"; O: the 2026-12-08 pilot's files and pilot.md at this task's base, and 461's, 464's and 477's tasks for the decisions' figures.
 4. **Do they describe the world here?** Each figure history.md gives found in its feature's tasks or measurements before it is written.
@@ -134,7 +134,7 @@ exits 2. The root `Makefile` is HELD.
 6. **The exits.** Green: the item 9 measurements. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** none
 8. **The budget.** One landing.
-9. **Done, measured.** `make done` green; SC-009's and SC-010's greps empty; the three files' `wc -c` before and after in pilot.md; `git diff --stat` touching no other ident's directory; `make claims-owed KIND=process` run.
+9. **Done, measured.** `make done` green; SC-009's and SC-010's greps empty; the three files' `wc -c` before and after in pilot.md; `find measurements` showing no `measurements/2026-11-29/`, both runs under `results/`, `git-writes.py` and `CLAUDE.md` at `measurements/`; history.md's index naming each run; `git diff --stat` touching no other ident's directory; `make claims-owed KIND=process` run.
 10. **Before moving a constant.** n/a
 11. **Before fitting things into room.** n/a
 12. **Before any fix.** nothing: a revision on review, not a defect.
