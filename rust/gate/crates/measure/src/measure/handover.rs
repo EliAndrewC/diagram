@@ -1,7 +1,7 @@
-//! `make coordinator-handover` (feature 470 T59): THE STATE A FRESH COORDINATING SESSION RESTARTS FROM. The session's context grew past
-//! 400k-590k tokens, re-read on every call (2026-12-02: cache reads 87-93% of its input-equivalent cost; the reviewer notes' fiftieth
-//! entry), so past the knob `handover-at` (`l7r_shared::tiers::handover_at`, a GUESS of 200k) the pool-idle Stop rule holds the
-//! session until this has written, under `<git common dir>/l7r-handover/<utc>.md`:
+//! `make coordinator-handover` (feature 470 T59): THE COORDINATING SESSION'S STATE, WRITTEN BY HAND. Built for a restart past the knob
+//! `handover-at`, held by the pool-idle Stop; that restart half is retired (477 T269, `docs/process/audits/coordinator-handover.md`:
+//! the GM chose autocompact, so the session never `/clear`s), and the session or the GM runs it when a record that outlives a
+//! compaction's summary is wanted. It writes, under `<git common dir>/l7r-handover/<utc>.md`:
 //!
 //! - the open owed items (`make owed`) and what waits on the GM (`make gm-review`);
 //! - the builders in flight (`make task-progress`), each held pool tree's task with its brief's file (the newest brief in the
@@ -17,8 +17,7 @@
 //! Each section is the make target's own output, read whole by the fresh session as the old one read it: one reading of each state,
 //! never a second. A section is cut at [`SECTION_LINES`] lines (a GUESS), the GM's messages at the last [`GM_MESSAGES`] of them.
 //! The session is found from the Stop rule's note (`l7r_shared::handover::seen`; `--transcript` and `--session` over it). Each
-//! handover is a line of `log.jsonl` - its time, session, context and threshold - which the Stop rule reads to pass, and where the
-//! cost per closed task before and after is cut.
+//! handover is a line of `log.jsonl` - its time, session, context and file - from which the next one reads the GM's messages since.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -112,7 +111,6 @@ fn write(ask: &Ask, now: u64) -> Reply {
         .or_else(|| seen.as_ref().map(|s| s.transcript.clone()))
         .unwrap_or_default();
     let tokens = l7r_shared::context::context(Path::new(&transcript)).unwrap_or(0);
-    let at = l7r_shared::tiers::handover_at(&common);
     let utc = handover::utc(now);
     let log = handover::log(&common);
     let own = log
@@ -130,10 +128,9 @@ fn write(ask: &Ask, now: u64) -> Reply {
         .and_then(|l| l["utc"].as_str().map(str::to_owned))
         .unwrap_or_else(|| since.clone());
     let mut doc = format!(
-        "# Coordinator handover, {utc}\n\nThe coordinating session {session} handed over at {}k tokens of context (handover-at {}k). You are its fresh session: \
-read this file whole, then coordinate from it - each section below is its make target's output as it stood, run the target again for the state now.\n",
-        tokens / 1000,
-        at / 1000
+        "# Coordinator handover, {utc}\n\nThe coordinating session {session} wrote this at {}k tokens of context. Read it whole where a \
+compaction's summary lost a state or the GM's words - each section below is its make target's output as it stood, run the target again for the state now.\n",
+        tokens / 1000
     );
     for (heading, target) in SECTIONS {
         let _ = write!(
@@ -160,7 +157,7 @@ read this file whole, then coordinate from it - each section below is its make t
         .and_then(|()| {
             handover::logged(
                 &common,
-                &json!({"utc": utc, "session": session, "tokens": tokens, "at": at, "file": file, "gm": gm, "transcript": transcript}),
+                &json!({"utc": utc, "session": session, "tokens": tokens, "file": file, "gm": gm, "transcript": transcript}),
             )
         });
     if let Err(e) = wrote {
@@ -175,8 +172,7 @@ read this file whole, then coordinate from it - each section below is its make t
     }
     reply(
         format!(
-            "handover written: {}\nNow end the turn asking the GM to /clear: the fresh session's start is handed this file (470 T87). Where it is not, paste:\n  Read {} whole - the coordinator handover - and resume coordinating from it.\n",
-            file.display(),
+            "handover written: {}\nRead it after a compaction that lost a state or the GM's words.\n",
             file.display()
         ),
         String::new(),
