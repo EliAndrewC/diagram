@@ -52,6 +52,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T332 a SendMessage resuming a finished spec-cycle on a feature passes while another spec-cycle on it runs: 477 T295's pool_idle_hooks/amending.rs reads only Agent dispatches (spec-fidelity's plan review of T295, 2026-12-09) - the same running read (subagent meta with no finished, transcript within WINDOW_S) could refuse a SendMessage to a drafter whose feature has another running
       research: rendering
+- [ ] T333 builder-brief's 'the work may be built already' check (477 T159) fires on a task line that names a repair the task was LEFT OPEN by or is unrelated to: 2026-12-09 it refused 477 T314 (naming r430, a take-main merge fix) and T306 ('left open by the fix-up c08b459c9a', r429), each needing BUILT_OK by hand - read the line's own words ('left open by', 'carried, not fixed') or only count a repair whose done commit touches the task's named files
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
