@@ -16,7 +16,6 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/02-t122-to-t151.md`
 - `plan/04-t312-to-t319.md`
 - `plan/06-t323-to-t325.md`
-- `plan/07-t322-to-t327.md`
 - `plan/08-t328.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
