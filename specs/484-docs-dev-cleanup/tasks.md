@@ -17,8 +17,6 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 
 ## Tasks
 
-- [ ] T06 (fix) the GM's words: quotes in the docs/ tree replaced by pointers to request.md or docs/gm-rulings.md (spec FR-010)
-      research: rendering
 - [ ] T07 (fix) the indexes: the root CLAUDE.md's folder list, a CLAUDE.md in docs/ and each kind folder, each within 2,000 bytes (spec US3)
       research: rendering
 - [ ] T08 (fix) the size bar armed: the baseline recorded, check md-size in make quick and make static (plan D5)

@@ -110,31 +110,7 @@ is split so by T04, with its readers (D3's two answers) reading the folder.
 <!-- plan-archive: T03 to T03 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 <!-- plan-archive: T04 to T04 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 <!-- plan-archive: T05 to T05 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-### T06 (spec FR-010, SC-006: the GM's words live in request.md and docs/gm-rulings.md, a pointer elsewhere)
-
-- **Approach**: each file of the docs/ tree, outside the ident folders (483's) and docs/gm-rulings.md, that T01's table notes as quoting him at length: the quote replaced by a pointer (the feature and the request.md heading, or the docs/gm-rulings.md entry), a short inline phrase kept only where the exact wording is the rule; a quote of a ruling no feature recorded moved into docs/gm-rulings.md first.
-
-### T06 Approach (checklist part A)
-
-1. **The goal, in the world.** The GM's words in one place each, found by a pointer.
-2. **The constraints.** FR-010, SC-006; constitution IV and V; request.md is never edited.
-3. **Where each comes from.** G: request.md, "On the inventory, and on his words in the docs"; O: T01's evidence column.
-4. **Do they describe the world here?** A search of the docs/ tree for quoted passages over one line, set beside the table's list.
-5. **The order.** After T05 (both edit the same files); before T07.
-6. **The exits.** Green: the search finds no quote beyond a short phrase outside the ident folders and docs/gm-rulings.md. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none
-8. **The budget.** One landing.
-9. **Done, measured.** that search's count, 0; `make done` green.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** nothing: the table's rows, not a defect.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T06 to T06 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 ### T07 (spec US3, FR-007, SC-003: an index that says when to look)
 
 - **Approach**: the root CLAUDE.md's folder list naming every top-level folder with a short "look here when"; a CLAUDE.md index in docs/ and each kind folder under it, each entry what it is and when you would need it, at most 2,000 bytes (GUESS, US3 scenario 3); a deeper folder's index only where the table names it.
