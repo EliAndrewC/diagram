@@ -18,5 +18,5 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 
 - [ ] T06 the check held to the revised new layout (measurements/ required, no self_assessment none, the card's first line the summary alone) and make process-refs IDENT= printing an ident's references (plan D2, D5 as amended, D10)
       research: rendering
-- [ ] T07 the pilot revised to the GM's review of 2026-12-09: CLAUDE.md, why.md and history.md rewritten to his notes and pilot.md listing each block kept, rewritten or cut, then returned to him for a final look (plan D9)
+- [ ] T07 the pilot revised to the GM's review of 2026-12-09: CLAUDE.md, why.md, history.md and measurements/ rewritten to his notes and pilot.md listing each block kept, rewritten or cut, then returned to him for a final look (plan D9)
       research: rendering

@@ -60,7 +60,7 @@ this one, beside a note of what was moved where.
 
 1. **Given** the pilot's directory, **When** it is restyled, **Then** it holds (the talk-through's answer C and "The overnight
    plan"): `CLAUDE.md`, a terse rule card opening with the ident's one-line summary word for word ("The citation summary"), then the
-   rule (1-3 sentences), enforced by (bullets), escape (when fair), and trigger (no index of the other files, US5 scenario 2); about 1-1.5 KB and never holding the rationale (answer A); `ident.json` with a `summary`; `why.md` (US5 scenarios 5 and 6); `history.md`; and its `measurements/`, which 484 T10 moved
+   rule (1-3 sentences), enforced by (bullets), escape (when fair), and trigger; about 1-1.5 KB and never holding the rationale (answer A); `ident.json` with a `summary`; `why.md`; `history.md`; and its `measurements/`, which 484 T10 moved
    into the folder. decision.md is gone, split into CLAUDE.md and why.md (answer C).
 2. Superseded 2026-12-09 by US5 scenario 4.
 3. **Given** every fact decision.md held, **When** the pilot is done, **Then** each is in a new file, or is the GM's words and is
@@ -152,8 +152,8 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
 - A citation in a Markdown file (`<!-- PROCESS: ... -->`) or a shell file (`# PROCESS: ...`) carries the summary the same way,
   inside its comment form.
 - A summary containing `-->` would end a Markdown citation's HTML comment early; the check refuses such a summary in ident.json.
-- `docs/process/process-idents.md`, now an index over two parts within the bar (484 T05), is rewritten at the rollout; until
-  then the pilot's note describes the new layout and holds the always-true facts.
+- The format doc, `docs/process/process-idents.md`, is rewritten at the rollout; until then pilot.md describes the new layout
+  and holds the always-true facts.
 - The ident's CLAUDE.md loads whenever a session reads a file in its directory with the Read tool, why.md or a measurement among
   them; a grep, a bash read or check-process-idents does not load it (answer A). The GM named this cost ("The direction he gave");
   a sweep that Read-s many idents is why the card stays about 1-1.5 KB with no rationale (answer A).
@@ -188,10 +188,11 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
 - **FR-013**: The pilot's history.md records decisions weighed, never what was done, and quotes no one (US5 scenario 4).
 - **FR-014**: The pilot's why.md opens with why the rule exists and is built so; origin in a line (US5 scenario 5).
 - **FR-015**: No pilot file quotes the GM; his words are named by feature and task (US5 scenario 6).
-- **FR-016**: The pilot's `self_assessment` names a measure; `measurements/` holds a run (US5 scenario 7).
+- **FR-016**: The pilot's `self_assessment` names a measure; its runs are in `measurements/results/`, indexed by history.md,
+  its tools named in a CLAUDE.md there (US5 scenarios 7, 11 and 12).
 - **FR-017**: A make target prints an ident's citations and the files naming it, storing nothing, in place of FR-005's list
-  in why.md; named by the plan (US5 scenario 8, its named exception).
-- **FR-018**: check-process-idents refuses a new-layout ident with no file in `measurements/`, a `"none"` self-assessment, or a
+  in why.md (US5 scenario 8, its named exception).
+- **FR-018**: check-process-idents refuses a new-layout ident with no run in `measurements/results/`, a `"none"` self-assessment, or a
   card not opening with the summary alone, amending FR-007 (US5 scenario 10, its named exception).
 - **FR-019**: pilot.md lists each block of the 2026-12-08 files as kept, rewritten or cut; the pilot then goes back to the GM, and
   FR-001's gate holds until he agrees it (US5 scenario 9).
@@ -217,11 +218,11 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
 - **SC-009** (FR-012, FR-013, FR-014): a grep of the pilot finds none of US5 scenario 1's four lines, "Files here" or a line
   opening `# COORDINATOR_ONLY_ORCHESTRATES`; each history.md entry names its option, choice, why, reopener, feature and task;
   why.md opens with why the rule exists and is built so, and one line names its features and tasks.
-- **SC-010** (FR-015, FR-016): no phrase the 2026-12-08 pilot quoted from the GM is in it; `self_assessment` is a list, and
-  `measurements/` holds a dated run with its command.
+- **SC-010** (FR-015, FR-016): no phrase the 2026-12-08 pilot quoted from the GM is in it; `self_assessment` is a list; each run is in
+  `results/<YYYY-MM-DD_HH:MM:SS>/` with its command and listed by history.md; `measurements/CLAUDE.md` names `git-writes.py`.
 - **SC-011** (FR-017, FR-018): the target prints the coordinator_hooks.rs citation and WHO_MAY_WRITE_WHERE's decision.md and
   changes no file; the check refuses a test new-layout ident lacking each of FR-018's three, and passes the tree.
-- **SC-012** (FR-019): pilot.md lists every block of the 2026-12-08 files; no 483 commit touches another ident's directory.
+- **SC-012** (FR-019): pilot.md lists every block of the 2026-12-08 files, results.md's among them.
 
 ## Review history
 
