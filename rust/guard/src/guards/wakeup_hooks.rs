@@ -83,7 +83,15 @@ fn absorb(r: &Value, seen: &mut Seen) -> io::Result<()> {
     Ok(())
 }
 
+#[cfg(test)]
+thread_local! {
+    /// The transcript reads a test's decisions made (477 T288).
+    static READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 fn read(path: &str) -> io::Result<Seen> {
+    #[cfg(test)]
+    READS.with(|r| r.set(r.get() + 1));
     let mut seen = Seen::default();
     for line in BufReader::new(File::open(path)?).lines() {
         let line = line?;
@@ -165,10 +173,16 @@ fn stale_line(cron: &Value, seen: &Seen) -> Option<String> {
 }
 
 fn stop(event: &Event, session: &Session) -> Vec<Answer> {
+    // GUARD_EDIT_OK: 477 T288 - no transcript read with no cron pending, no decision changed
+    // ONLY A PENDING CRON CAN BE A STALE WAKEUP (477 T288): with none the transcript is not read - read whole, 0.7 to 2.6 s a Stop on the
+    // coordinator's 765 MB one (2026-12-09)
+    let crons = event.input.get("session_crons").and_then(Value::as_array);
+    if crons.is_none_or(Vec::is_empty) {
+        return Vec::new();
+    }
     let Ok(seen) = read(field(&event.input, "transcript_path")) else {
         return Vec::new();
     };
-    let crons = event.input.get("session_crons").and_then(Value::as_array);
     let lines: Vec<String> = crons
         .into_iter()
         .flatten()

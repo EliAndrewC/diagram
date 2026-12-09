@@ -114,6 +114,29 @@ fn a_recorded_drop_answers_it_and_needs_a_reason() {
     );
 }
 
+/// RED FIRST (477 T288): the window is read from the transcript's end back to its last turn end, never the turns before it - the
+/// coordinator's 765 MB transcript read whole took this Stop 1.6 to 6.6 s (2026-12-09); a refusal inside the window still blocks.
+#[test]
+fn only_the_last_turn_is_read() {
+    let dir = clone("tail");
+    let filler = json!({"type": "assistant", "message": {"content": [{"type": "text", "text": "x".repeat(2000)}]}});
+    let mut rows = vec![agent("0", "z", "x", BUN), refused("z")];
+    rows.extend(std::iter::repeat_n(filler, 2000));
+    rows.extend([
+        turn_end("1"),
+        agent("2", "a", "impl-drift", BUN),
+        refused("a"),
+    ]);
+    let input = transcript(&dir, &rows);
+    let path = Path::new(input["transcript_path"].as_str().unwrap());
+    let size = std::fs::metadata(path).unwrap().len();
+    let (kept, read) = rows_of(path);
+    assert_eq!((kept.len(), read < size / 2), (3, true), "{read} of {size}");
+    assert!(refusal_for(&dir, &input)
+        .unwrap()
+        .starts_with("BLOCKED: 1 dispatch(es)"));
+}
+
 #[test]
 fn what_it_cannot_read_passes() {
     let dir = clone("unread");
@@ -122,7 +145,7 @@ fn what_it_cannot_read_passes() {
         None
     );
     assert_eq!(refusal_for(&dir, &json!({})), None);
-    assert!(rows_of(&dir.join("absent")).is_empty());
+    assert!(rows_of(&dir.join("absent")).0.is_empty());
     let lines = [
         r#"{"type":"user","message":{"content":[{"type":"text","text":"mentions \"Agent\" and is_error"}]}}"#,
         "not json with turn_duration",
@@ -133,7 +156,7 @@ fn what_it_cannot_read_passes() {
         r#"{"type":"user","message":{"content":[{"type":"tool_result","is_error":false,"tool_use_id":"a","content":"ok"}]}}"#,
     ];
     std::fs::write(dir.join("mixed.jsonl"), lines.join("\n")).unwrap();
-    assert_eq!(rows_of(&dir.join("mixed.jsonl")).len(), 3);
+    assert_eq!(rows_of(&dir.join("mixed.jsonl")).0.len(), 3);
     assert_eq!(key_of(&json!({"prompt": "x", "description": "y"})), "y");
     let not_refused = [
         json!({"message": {"content": [{"type": "tool_result", "tool_use_id": "a", "is_error": true, "content": [{"text": "other"}]}]}}),

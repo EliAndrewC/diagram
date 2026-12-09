@@ -162,3 +162,24 @@ fn a_stale_wakeup_blocks_every_turn_end_and_a_reminder_never() {
     };
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
+
+/// RED FIRST (477 T288): a turn end with no cron pending reads no transcript - only a pending cron can be a stale wakeup, and the
+/// whole-transcript read took this Stop 0.7 to 2.6 s on the coordinator's 765 MB one (2026-12-09); a pending cron still reads it.
+#[test]
+fn a_turn_end_with_no_cron_pending_reads_no_transcript() {
+    let plain = transcript("unread", &[wake(WAKE)]);
+    let reads = || super::READS.with(std::cell::Cell::get);
+    let before = reads();
+    assert!(turn_end(&plain, &json!([])).is_empty());
+    let e = Event {
+        name: "Stop".to_owned(),
+        input: json!({"transcript_path": &*plain}),
+    };
+    assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
+    assert_eq!(reads() - before, 0);
+    assert!(refused(
+        &turn_end(&plain, &json!([cron("e1f0", WAKE)])),
+        "CronDelete e1f0"
+    ));
+    assert_eq!(reads() - before, 1);
+}

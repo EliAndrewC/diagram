@@ -933,3 +933,27 @@ fn a_run_that_will_wake_the_session_is_silent_at_stop() {
     watched.add(200, "bash", 1, Path::new("/"), &["bash", "-c", &wait], None);
     assert_eq!(watched.run("Stop"), Vec::new());
 }
+
+/// RED FIRST (477 T288): a run's launch line is looked for only in the event logs written since its output was made - a log last
+/// written before cannot hold it, and a launch no log names read all of the clone's 75 logs, 317 MB, at 0.26 to 1.2 s a Stop
+/// (2026-12-09). With no such time every log is read, as before.
+#[test]
+fn a_log_last_written_before_the_run_began_is_not_read() {
+    let w = world("launch-since");
+    w.launched("k1", Some("a1"));
+    let logs = w.clone.join(".git/l7r-events");
+    let log = std::fs::File::options()
+        .append(true)
+        .open(logs.join("451-x.jsonl"))
+        .unwrap();
+    let now = std::time::SystemTime::now();
+    log.set_modified(now - std::time::Duration::from_secs(3600))
+        .unwrap();
+    assert_eq!(super::launch_of(&logs, "k1", Some(now)), None);
+    assert_eq!(
+        super::launch_of(&logs, "k1", None),
+        Some((Some("a1".to_owned()), "t".to_owned()))
+    );
+    log.set_modified(now).unwrap();
+    assert!(super::launch_of(&logs, "k1", Some(now)).is_some());
+}

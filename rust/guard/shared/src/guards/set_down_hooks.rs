@@ -248,8 +248,7 @@ fn running(path: &Path) -> std::io::Result<HashSet<String>> {
 /// # Errors
 /// The transcript, or an agent's own, cannot be read.
 pub fn still_running(path: &Path, id: &str) -> std::io::Result<bool> {
-    let read = read_in_order(path, "")?;
-    alive(&read, &subagents(path), id, &mut HashMap::new(), HOPS)
+    last_words::still_running(path, id).map(|(is, _)| is)
 }
 
 /// How far up its dispatchers an agent is followed (a CONVENTION: the session's builders dispatch checks, which dispatch none, so
@@ -987,6 +986,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 mod builders;
 pub mod holds;
 mod idle;
+mod last_words;
 mod set_down_since;
 mod stalls;
 use builders::asks_the_gm;

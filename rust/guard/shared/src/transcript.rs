@@ -2,6 +2,8 @@
 //! while the session worked (`queued_command` attachments), and his answers to `AskUserQuestion` - each with its curly quotes made
 //! straight and its whitespace collapsed (`norm`).
 
+pub mod backward;
+
 use std::collections::HashSet;
 use std::sync::LazyLock;
 

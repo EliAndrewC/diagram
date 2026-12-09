@@ -241,11 +241,27 @@ fn task_id(output: &str) -> Option<&str> {
         .flatten()
 }
 
+/// How long before a run's output was made a log may last have been written and still be read for its launch (477 T288): the launch
+/// line comes after the output, so this covers only a file time's coarse grain.
+/// PROCESS: GUESS - a knob: whole seconds past any file time's grain, far under the minutes between a run and its Stop.
+// GUARD_EDIT_OK: 477 T288 - SINCE_SLACK, the margin of the launch logs' cut, with its process citation
+const SINCE_SLACK: std::time::Duration = std::time::Duration::from_secs(5);
+
 /// The agent whose call launched a background task, from the event log's line for its launch (451 T85): `event_log_hooks` writes a
 /// backgrounded call's `PostToolUse` with the task's id as `bg` and, for a subagent's call, the hook payload's own `agent_id` as
 /// `by` (none for the session's own call). The clone's logs are read newest first, a line at a time, and only a line naming the id
 /// is parsed: the line's `by` (None for a session's own call) and its `sid`, or None for a launch no log names.
-fn launch_of(logs: &Path, id: &str) -> Option<(Option<String>, String)> {
+///
+/// A LOG LAST WRITTEN BEFORE THE RUN BEGAN IS NOT READ (477 T288): its launch line is written after its output file is made, so only
+/// a log written since `since` (that file's birth, less [`SINCE_SLACK`]) can hold it - a launch no log names read all of the clone's
+/// 75 logs, 317 MB, 0.26 to 1.2 s a Stop (2026-12-09). With no `since` every log is read.
+// GUARD_EDIT_OK: 477 T288 - the logs read for a launch narrowed to those written since its run began, no decision changed
+fn launch_of(
+    logs: &Path,
+    id: &str,
+    since: Option<std::time::SystemTime>,
+) -> Option<(Option<String>, String)> {
+    let since = since.map_or(std::time::UNIX_EPOCH, |t| t - SINCE_SLACK);
     use std::io::BufRead as _;
     let needle = format!("\"bg\":\"{id}\"");
     let mut files: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(logs)
@@ -262,6 +278,7 @@ fn launch_of(logs: &Path, id: &str) -> Option<(Option<String>, String)> {
                 p,
             )
         })
+        .filter(|(at, _)| *at >= since)
         .collect();
     files.sort_unstable();
     files.reverse();
@@ -294,7 +311,9 @@ fn starter(
     (me, output): (&str, &str),
     known: &std::cell::RefCell<std::collections::HashMap<String, bool>>,
 ) -> Starter {
-    let Some((by, sid)) = task_id(output).and_then(|id| launch_of(logs, id)) else {
+    // the output's birth: no log last written before it holds the launch (477 T288)
+    let born = std::fs::metadata(output).and_then(|m| m.created()).ok();
+    let Some((by, sid)) = task_id(output).and_then(|id| launch_of(logs, id, born)) else {
         return Starter::Harness;
     };
     if !me.is_empty() && !sid.is_empty() && sid != me {

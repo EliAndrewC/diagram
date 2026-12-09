@@ -1,4 +1,5 @@
 //! A dispatch a guard refused is sent again or recorded dropped before a turn ends (feature 385 T22, plan D44; ported from `hm_dropped.py`, feature 449 T051).
+// GUARD_EDIT_OK: 477 T288 - the window read from the transcript's end, no decision changed
 //!
 //! WHY. Measured on feature 385 T05 (2026-10-18, the session transcript): of seven agents sent at 03:57, the decide-first guard refused four with identical lines that named
 //! no check. The session re-sent three at 04:02; the fourth, impl-drift round 2, was never re-sent, and the session ended its turn "waiting on" it - about 5 h idle until the
@@ -10,7 +11,6 @@
 //! or by `make dispatch-dropped`, which appends to `<gitdir>/dropped-dispatches.jsonl`.
 
 use std::collections::{HashMap, HashSet};
-use std::io::BufRead as _;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -49,24 +49,29 @@ fn key_of(input: &Value) -> String {
 }
 
 /// The rows this guard reads, a line at a time and only those kept: a session's transcript reached 658 MB on 2026-11-08, and held whole, every row parsed, the guard grew to 2.3 GB at a turn's end and the laptop's
-/// memory guard killed it.
-fn rows_of(transcript: &Path) -> Vec<Value> {
-    let Ok(file) = std::fs::File::open(transcript) else {
-        return Vec::new();
-    };
-    std::io::BufReader::new(file)
-        .split(b'\n')
-        .map_while(Result::ok)
-        .filter_map(|raw| {
-            let line = String::from_utf8_lossy(&raw);
-            let may = ["turn_duration", "\"Agent\"", "is_error"]
-                .iter()
-                .any(|k| line.contains(k));
-            may.then(|| serde_json::from_str::<Value>(&line).ok())
-                .flatten()
-        })
-        .filter(wanted)
-        .collect()
+/// memory guard killed it. FROM THE END BACK TO THE LAST TURN END ALONE (477 T288): only the window after it is judged, and the whole
+/// 765 MB transcript read took the Stop 1.6 to 6.6 s (2026-12-09); with no turn end, the whole of it. Its rows in order, and the bytes
+/// read.
+fn rows_of(transcript: &Path) -> (Vec<Value>, u64) {
+    let mut rows = Vec::new();
+    let read = crate::shared::transcript::backward::lines(transcript, &mut |raw| {
+        let line = String::from_utf8_lossy(raw);
+        let may = ["turn_duration", "\"Agent\"", "is_error"]
+            .iter()
+            .any(|k| line.contains(k));
+        let Some(row) = may
+            .then(|| serde_json::from_str::<Value>(&line).ok())
+            .flatten()
+            .filter(wanted)
+        else {
+            return false;
+        };
+        let end = row["type"] == "system" && row["subtype"] == "turn_duration";
+        rows.push(row);
+        end
+    });
+    rows.reverse();
+    (rows, read.unwrap_or(0))
 }
 
 /// A turn's end, an `Agent` call or a failed tool result: all that `last_turn_end` and `calls` read.
@@ -209,7 +214,7 @@ pub(crate) fn refusal_for(root: &Path, payload: &Value) -> Option<String> {
     if !transcript.is_file() {
         return None;
     }
-    let rows = rows_of(transcript);
+    let rows = rows_of(transcript).0;
     let left = unanswered(&rows, &last_turn_end(&rows), &dropped(root));
     (!left.is_empty()).then(|| refusal(&left, &gitdir(root)))
 }

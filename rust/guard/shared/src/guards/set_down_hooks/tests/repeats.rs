@@ -159,3 +159,38 @@ fn the_running_agents_briefs_are_their_descriptions_and_prompts() {
     );
     assert!(running_briefs(&tr.with_extension("gone")).is_err());
 }
+
+/// RED FIRST (477 T288): whether one agent runs is read from the transcript's end back to that agent's last word, never the whole
+/// transcript - finished-run-hooks' Stop read the coordinator's 765 MB one whole for it, 1.5 to 22 s (2026-12-09). An id the
+/// transcript never names is still read to its start.
+#[test]
+fn one_agent_s_last_word_is_read_from_the_end() {
+    let (_dir, _c, tr) = world("last-word", "no");
+    let head = format!(
+        "{}\n",
+        r#"{"type":"assistant","message":{"content":"filler"}}"#
+    )
+    .repeat(60_000);
+    std::fs::write(&tr, head + &std::fs::read_to_string(&tr).unwrap()).unwrap();
+    super::agent(&tr, "b1", 1, "385 T02: the next thing");
+    let size = || std::fs::metadata(&tr).unwrap().len();
+    let (is, read) = super::super::last_words::still_running(&tr, "b1").unwrap();
+    assert_eq!(
+        (is, read < size() / 2),
+        (true, true),
+        "{read} of {}",
+        size()
+    );
+    append(&tr, &notice("b1", FINISHED));
+    let (is, read) = super::super::last_words::still_running(&tr, "b1").unwrap();
+    assert_eq!(
+        (is, read < size() / 2),
+        (false, true),
+        "{read} of {}",
+        size()
+    );
+    assert_eq!(
+        super::super::last_words::still_running(&tr, "n1").unwrap(),
+        (false, size())
+    );
+}
