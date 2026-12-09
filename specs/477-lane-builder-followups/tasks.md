@@ -36,3 +36,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T261 a hand-in's 'Leaves open: X -> Y' line does not make X wait on Y: make builder-next and pool-idle offered 477 T250 as READY (2026-12-09 ~08:4Z) though de0f03fcbc says 'Leaves open: T250 -> T254', so a brief would duplicate T254; the session queued T250 WAITS=T254 by hand - read the landed Leaves-open lines as an implied queue wait (T122 -> T246 is the same shape)
       research: rendering
+- [ ] T262 a landing that settles an arbiter fix whose home feature is held back leaves its done row UNCOMMITTED in the coordinator's tree's specs/<home>/arbiter.jsonl (477 T254, c4450d5f40), and the session must remember to commit it and make file-staged before the hold lifts - make file-staged (or the landing itself) should commit that row, or a Stop guard name it while it sits uncommitted
+      research: rendering
