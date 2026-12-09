@@ -93,7 +93,12 @@ pub(super) fn hold(l: &Lane, d: &str, batch: Option<&str>, why: &str) -> Result<
 /// # Errors
 ///
 /// A line that could not be written, or the run's own (`outrun`).
-pub(in crate::runner::run) fn step(l: &Lane, d: &str, lane: &[Value]) -> Result<bool, String> {
+pub(in crate::runner::run) fn step(
+    l: &Lane,
+    d: &str,
+    lane: &[Value],
+    current: bool,
+) -> Result<bool, String> {
     let coordinator = l.coordinator_tree();
     let _ = git(&coordinator, &["fetch", "-q", "origin", "main"]);
     let ahead = rev_list(&coordinator, &[&format!("origin/main..{d}")]);
@@ -107,14 +112,14 @@ pub(in crate::runner::run) fn step(l: &Lane, d: &str, lane: &[Value]) -> Result<
     let review = review_only(l.common, &coordinator, d);
     let code = engine(&coordinator, d);
     if !review.is_empty() || !code.is_empty() {
-        return super::alone::step(l, d, lane, &review, &code);
+        return super::alone::step(l, d, lane, (&review, &code), current);
     }
     // 468 T194: a tip no tier run moved develop to (a spec-only filing put on it at once, 468 T192) waits for the tier, the clock held
     if !ran(lane, d) {
         return Ok(true);
     }
     let id = batch::next_id(lane);
-    if super::outrun(l, &id)? {
+    if super::outrun(l, &id, current)? {
         return Ok(false);
     }
     let n = ahead.len();

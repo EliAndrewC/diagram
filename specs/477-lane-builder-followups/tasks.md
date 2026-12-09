@@ -68,6 +68,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T314 the lane runner formed no batch for 2.5 h after lane-368 landed (2026-12-09 13:08Z last batch, 14:35Z landed) with 18 hand-ins waiting and logged no reason - no wait, hold, claims or refusal event (a measure-reader read l7r-lane/lane.jsonl: 47.6 min with no restart and no batch, formation otherwise 1.5-2.4 min); the one open item was the take-main repair r430, handed in 14:48:55Z (cec254c3ee) with no later take-main or batch event; make lane said only 'forming a batch' - every runner state that declines to form a batch writes its reason line, and a declining state past ~15 min is an owed line the session sees; the session stopped and started the runner by hand at ~15:5xZ
       research: rendering
+- [ ] T318 the snapshot step's quiet rule (rust/gate/crates/lane/src/runner/run/snapshot.rs quiet, 477 T30) reads an open take-main repair's entry (batch main-<origin/main>, land's take_main) as a base red's repair and holds the batch until it is answered, even where develop merges clean with main, which main_in_flight (468 T136) forms at once - on 2026-12-09 r430 (14:35:33Z-14:48:55Z, 13.4 min measured from lane.jsonl and builder-pool.log) coincided with main_in_flight, so no batch was lost that day; key the base-red rule to why=base entries only
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

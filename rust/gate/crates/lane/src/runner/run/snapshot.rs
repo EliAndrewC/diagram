@@ -66,7 +66,7 @@ use l7r_gate_land::land::take_main::take_main;
 use l7r_shared::builder_pool::Base;
 use serde_json::{json, Value};
 
-use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Attempt, Lane};
+use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Asked, Attempt, Lane};
 
 mod alone;
 mod asked;
@@ -213,33 +213,48 @@ fn last_hold(lane: &[Value]) -> Option<&Value> {
 /// which waits with no recheck until either tip moves (464 T11); or a red `origin/main` brought alone (477 T30, `red::base_red`) whose
 /// repair `main-<main>` is open, which waits until it is answered or main moves: the merge reads only the two tips, so a second asks nothing new (a
 /// hold's cut, whose prefix's merge 464 T29 rechecked here, is gone: 468 T176 holds a hold's changes out instead); or a red
-/// `staging`'s tip no longer has ended a batch frozen at `d` (465 T20, [`recheck::waits`]): `develop` moves on to the fix.
-fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
+/// `staging`'s tip no longer has ended a batch frozen at `d` (465 T20, [`recheck::waits`]): `develop` moves on to the fix. The rule
+/// that holds, said as the step's decline (477 T314); none where none does.
+fn quiet(l: &Lane, lane: &[Value], d: &str) -> Option<String> {
+    let at = short(d);
     let held = last_hold(lane).is_some_and(|h| {
         h["snapshot"] == d && (l.now)() - h["at"].as_f64().unwrap_or(0.0) < HOLD_RECHECK_S
     });
-    held || recheck::waits(lane, d)
-        || super::unowned::waits(lane, d)
-        || {
-            // 468 T157: a spent fix-up's stopping findings' repair not yet on develop
-            spent::waits(l.common, &l.coordinator_tree(), lane, d)
-        }
-        || {
-            let main = git(
-                &l.coordinator_tree(),
-                &["rev-parse", "-q", "--verify", "origin/main"],
-            )
-            .1;
-            let key = red::unmerged_key(d, main.trim());
-            // 477 T30: a red the base brings (`red::base_red`) waits while its repair, keyed by main's tip, is open
-            let base = format!("main-{}", main.trim());
-            repairs::read(l.common)
-                .iter()
-                .any(|e| e["batch"] == key.as_str())
-                || l7r_shared::builder_queue::repairs::open(l.common)
-                    .iter()
-                    .any(|r| r.batch == base)
-        }
+    if held {
+        return Some(format!("a hold ended the last snapshot, develop {at}; its row is asked again {HOLD_RECHECK_S} s on, or once develop moves (464 T07)"));
+    }
+    if recheck::waits(lane, d) {
+        return Some(format!("a re-check ended the batch frozen at develop {at}: develop moves on to the fix (465 T20)"));
+    }
+    if super::unowned::waits(lane, d) {
+        return Some(format!("a first-pass row on files no change holds ended the batch frozen at develop {at}: develop moves on to its answer (468 T11)"));
+    }
+    // 468 T157: a spent fix-up's stopping findings' repair not yet on develop
+    if spent::waits(l.common, &l.coordinator_tree(), lane, d) {
+        return Some(format!(
+            "a spent fix-up's findings' repair is not yet on develop {at} (468 T157)"
+        ));
+    }
+    let main = git(
+        &l.coordinator_tree(),
+        &["rev-parse", "-q", "--verify", "origin/main"],
+    )
+    .1;
+    let main = main.trim();
+    let key = red::unmerged_key(d, main);
+    if repairs::read(l.common)
+        .iter()
+        .any(|e| e["batch"] == key.as_str())
+    {
+        return Some(format!("develop {at} does not merge clean with origin/main {}: its integrate entry waits until either tip moves (464 T11)", short(main)));
+    }
+    // 477 T30: a red the base brings (`red::base_red`) waits while its repair, keyed by main's tip, is open - as does a taking of
+    // that tip of main stopped in conflict, whose entry `land`'s `take_main` keys the same (`main-<main>`)
+    let base = format!("main-{main}");
+    l7r_shared::builder_queue::repairs::open(l.common)
+        .iter()
+        .find(|r| r.batch == base)
+        .map(|r| format!("repair {} on origin/main {} is open: no batch forms over that tip of main until it is answered or main moves (477 T30)", r.id, short(main)))
 }
 
 /// A TAKE-MAIN IN FLIGHT (468 T136): `staging` holds `origin/main` (step 3's take-main merged it), `develop`'s tip `d` does not yet -
@@ -255,7 +270,7 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
 /// behind it (2026-12-04 lane-154's r205 behind r204). The open repairs are read only once `d` is found not to merge clean. 477 T136:
 /// a taking of an earlier tip of main open holds it too - main moved before the tier took it again (r337 open, r339 filed 24 s
 /// before the tier's r340 for the new tip).
-fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> bool {
+fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> Option<String> {
     let main = git(
         coordinator,
         &["rev-parse", "-q", "--verify", branches::MAIN],
@@ -268,14 +283,16 @@ fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> bool {
             .iter()
             .any(|r| !r.main.is_empty() && r.snapshot.is_empty())
     };
-    !main.is_empty()
+    let flight = !main.is_empty()
         && !holds(coordinator, d, main)
         && git(
             coordinator,
             &["merge-tree", "--write-tree", "--no-messages", d, main],
         )
         .0 != Some(0)
-        && (holds(coordinator, branches::STAGING, main) || taking())
+        && (holds(coordinator, branches::STAGING, main) || taking());
+    // the decline said (477 T314): 2026-12-09 14:35Z-15:15Z this held the step 40 minutes with no line
+    flight.then(|| format!("a taking of origin/main {} is in flight: develop {} does not hold it and does not merge clean with it - the batch forms once the correctness tier moves develop past it (468 T136, T150)", short(main), short(d)))
 }
 
 /// THE STEP under the staged setting, the tree's lock the caller's (`super::step`): `develop`'s snapshot formed and run where it holds
@@ -286,26 +303,30 @@ fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> bool {
 /// `develop` unreadable, the run's own, or a line that could not be written.
 pub(super) fn step(
     l: &Lane,
-    hand_ins: &[HandIn],
-    all: &[HandIn],
-    on_main: &std::collections::BTreeSet<String>,
+    (hand_ins, all, on_main): (&[HandIn], &[HandIn], &std::collections::BTreeSet<String>),
     lane: &[Value],
+    asked: &mut Asked,
 ) -> Result<bool, String> {
     red::hand_ins_built_on(l.common)?;
     let coordinator = l.coordinator_tree();
     let Some(d) = branches::tip(&coordinator, DEVELOP)? else {
+        if !hand_ins.is_empty() {
+            asked.decline("develop has no tip to snapshot (464 T01)");
+        }
         return Ok(false);
     };
     let changes = of_snapshot(&coordinator, &d, hand_ins, all, on_main, lane);
     // NO CHANGE FOR MAIN (464 T159, [`filings`]): a develop ahead of main by filings alone is fast-forwarded onto it
     if changes.is_empty() {
-        return filings::step(l, &d, lane);
+        return filings::step(l, &d, lane, asked.current);
     }
-    if quiet(l, lane, &d) || main_in_flight(l.common, &coordinator, &d) {
+    if let Some(why) = quiet(l, lane, &d).or_else(|| main_in_flight(l.common, &coordinator, &d)) {
+        asked.decline(why);
         return Ok(false);
     }
     let id = batch::next_id(lane);
-    if outrun(l, &id)? {
+    if outrun(l, &id, asked.current)? {
+        asked.decline(super::MOVED);
         return Ok(false);
     }
     let shas: Vec<&str> = changes.iter().map(|h| h.commit.as_str()).collect();

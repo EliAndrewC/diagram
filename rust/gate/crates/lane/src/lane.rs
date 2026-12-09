@@ -285,6 +285,8 @@ fn status(cwd: &Path) -> Reply {
     });
     // the lane's tree's lock held by another (461 T116): why a hand-in shows waiting with no batch formed
     let tree = crate::tree_lock::status_line(&common);
+    // the state the runner's step declines a batch in, where one stands (477 T314)
+    let tree = tree + &runner::run::declines::status_line(&r.lane);
     // a task ticked over its ejected work while its repair reads open (477 T274: the queue's reading, not done or moot lines alone)
     let open: BTreeSet<String> = repairs.iter().map(|x| x.id.clone()).collect();
     let ticked = ticked_ejected::line(&r.all, &r.lane, &open, &mut r.texts);

@@ -132,14 +132,14 @@ pub(in crate::runner::run) fn step(
     l: &Lane,
     d: &str,
     lane: &[Value],
-    review: &[String],
-    code: &[String],
+    (review, code): (&[String], &[String]),
+    current: bool,
 ) -> Result<bool, String> {
     if let Some((id, why)) = unfixed(l, lane, d) {
         return filings::hold(l, d, Some(&id), &why).map(|()| true);
     }
     let id = batch::next_id(lane);
-    if super::outrun(l, &id)? {
+    if super::outrun(l, &id, current)? {
         return Ok(false);
     }
     let commits = own_commits(&l.coordinator_tree(), d, review);

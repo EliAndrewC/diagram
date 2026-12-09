@@ -373,6 +373,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T314": {
+   "section_sha256": "3e27fd82a8121db3d6c2f7f689b59a189cc15e4260cf35b73a99b8e5e946c3e3",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T314-fix-current",
+     "summary": "bring.rs's current reads at the step's start whether the runner's build is of the tools' ref's tip; outrun asks no compare where it was; a build behind is compared at the batch as before",
+     "class": "within",
+     "why": "The task line's complaint is that the runner formed no batch with 18 hand-ins waiting; this fixes the measured cause of the 15:15Z-15:56Z restarts and keeps 461 T153's behavior for a build that is behind."
+    },
+    {
+     "id": "T314-declines-line",
+     "summary": "new declines.rs: every state that declines a batch while hand-ins wait writes one declines line (why, at), once per state, cleared when it ends with no batch",
+     "class": "within",
+     "why": "This is the task line's 'every runner state that declines to form a batch writes its reason line'."
+    },
+    {
+     "id": "T314-owed-S",
+     "summary": "past OWED_S (900 s, GUESS) one owed line the session wakes on",
+     "class": "within",
+     "why": "This is the task line's 'a declining state past ~15 min is an owed line the session sees'; 900 s is that ~15 min, labeled GUESS."
+    },
+    {
+     "id": "T314-make-lane",
+     "summary": "make lane prints the standing declines line",
+     "class": "within",
+     "why": "The task line names make lane saying only 'forming a batch' as part of the failure; this makes the reason visible where it was missing."
+    },
+    {
+     "id": "T314-reasons-registered",
+     "summary": "quiet and main_in_flight return their reasons; event registered in lane_log::write::EVENTS and data-model.md",
+     "class": "within",
+     "why": "This is the mechanism needed to write the requested reason lines in the log's one event list. It adds no behavior beyond them."
+    },
+    {
+     "id": "T314-main-in-flight-kept",
+     "summary": "the 14:35Z-15:14Z main_in_flight hold (468 T136/T150) stays as designed and is only made to say its reason",
+     "class": "within",
+     "why": "The task asks for declining states to be said, not for 468 T136's hold to be removed; the hold is correct by an earlier decision, so it is not a defect left."
+    },
+    {
+     "id": "T314-order-done",
+     "summary": "after 477 T315; done by a red-first outrun test and a declines-said-once/owed-once test; one landing",
+     "class": "within",
+     "why": "Order and verification of the requested behavior; the tests fail only when the requested behavior is missing."
+    },
+    {
+     "id": "T314-found-left-T30",
+     "summary": "changed since round 1: the 477 T30 quiet rule reading an open take-main repair entry (main-<main>) as a base red, and so holding a batch even where develop merges clean, is now recorded as a defect left here and filed as T318 to land before T151; its declines line names the repair",
+     "class": "within",
+     "why": "T314 still meets what it was asked: the hold is said, because its declines line names the repair. Changing which repairs hold the step is a separate defect that the task line did not ask to fix. It is not dropped: it is filed as its own task (T318) with a stated landing order, and it lost no time on 2026-12-09 because it coincided with main_in_flight. So this defers a found defect to a filed task, not a narrowing of what T314 was asked. It is more honest than round 1's 'none', which called the outcome not wrong."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -588,6 +644,18 @@
   },
   "### T296 Approach (checklist part A)": {
    "sha256": "b769a042244878ba73a0544fcba0516b275d6771180aeeea98f3507c7b3600da",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T314 (the lane runner formed no batch 14:35Z-15:56Z on 2026-12-09 with 18 hand-ins waiting, and logged no reason)": {
+   "sha256": "79144d741ad20cb60712b052b1708574eaa3ce24792499e42d1df8ed145d71b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T314 Approach (checklist part A)": {
+   "sha256": "9203f3c6db1853bd4481f7a2c50cc146f0d867101e3da80557f3c9144ff8c353",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -1257,6 +1325,110 @@
      "summary": "transcripts found by reads::every_transcript, one per file name, so a copy under two projects counts once",
      "class": "within",
      "why": "A difference from the script's find, not a defect; the task asks for the figures, not the script's file walk."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T314 (the lane runner formed no batch 14:35Z-15:56Z on 2026-12-09 with 18 hand-ins waiting, and logged no reason)",
+    "### T314 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T314-fix-current",
+     "summary": "bring.rs current reads at the step's start whether the runner's build is of the tools' ref tip (one rev-parse); outrun asks no compare where it was, a build behind is compared at the batch as before",
+     "class": "within",
+     "why": "The task line's failure is a runner forming no batch with hand-ins waiting; the plan measures the 15:15Z-15:56Z part as restarts from a tool promotion inside each step and removes that cause. Keeping the compare for a build that is behind preserves 461 T153 (the batch served by the tree's build), which the task did not ask to change."
+    },
+    {
+     "id": "T314-declines-line",
+     "summary": "new declines.rs: every state the step declines a batch in while hand-ins wait writes one declines line (why, at), once a state, cleared when it ends with no batch; quiet and main_in_flight return their reasons; event registered in lane_log EVENTS and data-model.md",
+     "class": "within",
+     "why": "Carries the task line's 'every runner state that declines to form a batch writes its reason line' directly; once-per-state is how a reason line is written without flooding the log, not a narrowing of 'every state'."
+    },
+    {
+     "id": "T314-owed-900s",
+     "summary": "past OWED_S (900 s, GUESS) one owed line the session wakes on; make lane prints the standing one",
+     "class": "within",
+     "why": "The task line asks that a declining state past ~15 min be an owed line the session sees; 900 s is that bound, marked GUESS; make lane printing it answers the observed 'make lane said only forming a batch'."
+    },
+    {
+     "id": "T314-main-in-flight-kept",
+     "summary": "the 14:35Z-15:15Z main_in_flight hold (468 T136/T150) is kept as designed and only made said",
+     "class": "within",
+     "why": "The task asks that declining states say their reason, not that the hold over a taking of main in flight be removed; the plan keeps the constraint and adds its line."
+    },
+    {
+     "id": "T314-found-and-left-quiet-rule",
+     "summary": "the 477 T30 quiet rule reading a take-main entry (main-<main>) as a base red's is left unchanged",
+     "class": "within",
+     "why": "By the plan's reading it holds the same step over the same span main_in_flight holds, so no batch is wrongly declined - a difference in classification, not a wrong outcome (XIV v2.36.0: not a defect); its declines line now names the repair, so the state is visible, which is what the task asked. If that coincidence of spans were measured false, it would be a defect left and owed a fix."
+    },
+    {
+     "id": "T314-order",
+     "summary": "after 477 T315; no task waits on it; one landing",
+     "class": "within",
+     "why": "Scheduling the GM left open (FR-009)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T314 (the lane runner formed no batch 14:35Z-15:56Z on 2026-12-09 with 18 hand-ins waiting, and logged no reason)",
+    "### T314 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T314-fix-current",
+     "summary": "bring.rs's current reads at the step's start whether the runner's build is of the tools' ref's tip; outrun asks no compare where it was; a build behind is compared at the batch as before",
+     "class": "within",
+     "why": "The task line's complaint is that the runner formed no batch with 18 hand-ins waiting; this fixes the measured cause of the 15:15Z-15:56Z restarts and keeps 461 T153's behavior for a build that is behind."
+    },
+    {
+     "id": "T314-declines-line",
+     "summary": "new declines.rs: every state that declines a batch while hand-ins wait writes one declines line (why, at), once per state, cleared when it ends with no batch",
+     "class": "within",
+     "why": "This is the task line's 'every runner state that declines to form a batch writes its reason line'."
+    },
+    {
+     "id": "T314-owed-S",
+     "summary": "past OWED_S (900 s, GUESS) one owed line the session wakes on",
+     "class": "within",
+     "why": "This is the task line's 'a declining state past ~15 min is an owed line the session sees'; 900 s is that ~15 min, labeled GUESS."
+    },
+    {
+     "id": "T314-make-lane",
+     "summary": "make lane prints the standing declines line",
+     "class": "within",
+     "why": "The task line names make lane saying only 'forming a batch' as part of the failure; this makes the reason visible where it was missing."
+    },
+    {
+     "id": "T314-reasons-registered",
+     "summary": "quiet and main_in_flight return their reasons; event registered in lane_log::write::EVENTS and data-model.md",
+     "class": "within",
+     "why": "This is the mechanism needed to write the requested reason lines in the log's one event list. It adds no behavior beyond them."
+    },
+    {
+     "id": "T314-main-in-flight-kept",
+     "summary": "the 14:35Z-15:14Z main_in_flight hold (468 T136/T150) stays as designed and is only made to say its reason",
+     "class": "within",
+     "why": "The task asks for declining states to be said, not for 468 T136's hold to be removed; the hold is correct by an earlier decision, so it is not a defect left."
+    },
+    {
+     "id": "T314-order-done",
+     "summary": "after 477 T315; done by a red-first outrun test and a declines-said-once/owed-once test; one landing",
+     "class": "within",
+     "why": "Order and verification of the requested behavior; the tests fail only when the requested behavior is missing."
+    },
+    {
+     "id": "T314-found-left-T30",
+     "summary": "changed since round 1: the 477 T30 quiet rule reading an open take-main repair entry (main-<main>) as a base red, and so holding a batch even where develop merges clean, is now recorded as a defect left here and filed as T318 to land before T151; its declines line names the repair",
+     "class": "within",
+     "why": "T314 still meets what it was asked: the hold is said, because its declines line names the repair. Changing which repairs hold the step is a separate defect that the task line did not ask to fix. It is not dropped: it is filed as its own task (T318) with a stated landing order, and it lost no time on 2026-12-09 because it coincided with main_in_flight. So this defers a found defect to a filed task, not a narrowing of what T314 was asked. It is more honest than round 1's 'none', which called the outcome not wrong."
     }
    ]
   }

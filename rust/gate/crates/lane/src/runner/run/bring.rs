@@ -63,16 +63,45 @@ pub(super) fn reset(l: &Lane, id: &str) -> Result<PathBuf, String> {
 /// batch's rule and its run are the next runner's, the tree's build. Asked once a batch, before its `batch` line or its resumed
 /// attempt, never at a later attempt's reset: a halving's state lives in the runner, and a batch is served whole by one build.
 ///
+/// `current` is [`current`]'s reading as the step began: true asks nothing - the batch is served by the build that was the tools'
+/// ref's tip when its step began, as a batch already running is served by the build it began on while develop moves under it.
+///
 /// # Errors
 ///
 /// The tree could not be brought, or its tool did not build.
-pub(super) fn outrun(l: &Lane, id: &str) -> Result<bool, String> {
+pub(super) fn outrun(l: &Lane, id: &str, current: bool) -> Result<bool, String> {
+    if current {
+        return Ok(false);
+    }
     let tree = reset(l, id)?;
     let own = (l.env)(l7r_gate_core::build::ENV);
     let moved = crate::runner::tool_moved_said(l.common, &tree, own.as_deref(), None)?;
     let is = moved.is_some();
     *l.moved.borrow_mut() = moved;
     Ok(is)
+}
+
+/// THE RUNNER IS THE TOOLS' REF'S BUILD AS ITS STEP BEGINS (477 T314): the commit of the runner's build id (`L7R_GATE_BUILD`,
+/// built from no uncommitted source) is the tip of the ref the tools follow ([`crate::runner::tools_ref`]: `develop` under the staged
+/// tiers) - one `rev-parse`, no tree brought and nothing built. Read once, at the step's start, and handed to [`outrun`], which then
+/// asks no compare. A runner handed no id reads current, as [`outrun`]'s compare reads it unmoved. WHY: on 2026-12-09 from 15:15Z
+/// to 15:53Z the lane runner (pid 1747620, then 3876584) formed no batch with 18 hand-ins waiting: each step spent 2.9 to 6.5
+/// minutes before it reached [`outrun`], the correctness tier promoted develop in that time (check-2133 to check-2146), so each
+/// compare found the tool moved and the runner started again, its step's reading thrown away - six restarts in a row, until
+/// lane-369 formed at 15:56:17Z in a stretch with no promotion. Asked at the step's start, the window is the seconds between a
+/// restart and its first step, not a step's minutes.
+pub(super) fn current(l: &Lane) -> bool {
+    let Some(own) = (l.env)(l7r_gate_core::build::ENV).filter(|o| !o.trim().is_empty()) else {
+        return true;
+    };
+    let id: serde_json::Value = serde_json::from_str(&own).unwrap_or_default();
+    let clean = id["dirty"]
+        .as_object()
+        .is_some_and(serde_json::Map::is_empty);
+    let commit = crate::runner::built_from(&own);
+    let (_, rev) = crate::runner::tools_ref(l.common);
+    let tip = super::git(&l.coordinator_tree(), &["rev-parse", "-q", "--verify", rev]).1;
+    clean && !commit.is_empty() && tip.trim() == commit
 }
 
 /// The tree brought to `origin/main` for batch `id` ([`reset`]) and its tool built.

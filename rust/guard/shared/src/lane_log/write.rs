@@ -29,7 +29,7 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 468 T73 - the event list grows by the linted event
 // GUARD_EDIT_OK: feature 470 T39 - adding an operation, the restart event of a killed correctness tier's runner
 // GUARD_EDIT_OK: feature 470 T134 - adding two operations, the rebuild and rebuilt events of a runner's tools build
-pub const EVENTS: [&str; 43] = [
+pub const EVENTS: [&str; 44] = [
     "start",
     "stop",
     "batch",
@@ -129,6 +129,10 @@ pub const EVENTS: [&str; 43] = [
     // the correctness tier's ticks of a move's hand-ins on `develop` (477 T198, the lane's `snapshot/promoted.rs`; the GM 2026-12-08:
     // a box ticks when it reaches develop): `id`, `develop`, `ticked`, `tick_why`
     "promoted",
+    // GUARD_EDIT_OK: feature 477 T314 - a new operation, the batch step's reason for forming no batch while hand-ins wait
+    // the batch step declined to form a batch with hand-ins waiting (477 T314, the lane's `runner/run/declines.rs`): `why`, `at` (the
+    // runner's clock) - once a state; `cleared` true and `at` where a standing state ends with no batch formed
+    "declines",
 ];
 
 /// The repairs' file, in the lane's directory.

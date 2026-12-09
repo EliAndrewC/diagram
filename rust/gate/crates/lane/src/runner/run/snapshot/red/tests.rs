@@ -571,8 +571,17 @@ fn the_batch_s_own_edges_no_develop_a_main_not_taken_and_a_hold_with_no_command(
     let h = hand_in(&w.e);
     // no develop: no batch
     let none = std::collections::BTreeSet::new();
-    let ran = super::super::step(&l, &[h.clone()], &[h.clone()], &none, &[]);
+    let mut asked = crate::runner::run::Asked {
+        current: true,
+        declined: None,
+    };
+    let ran = super::super::step(&l, (&[h.clone()], &[h.clone()], &none), &[], &mut asked);
     assert_eq!(ran, Ok(false));
+    // ... and its decline said (477 T314)
+    assert_eq!(
+        asked.declined.as_deref(),
+        Some("develop has no tip to snapshot (464 T01)")
+    );
     // main that cannot be taken into staging after a push (no staging): its own owed line
     reset(&w, &w.base);
     assert_eq!(super::super::after_push(&l, "lane-1", &w.root), Ok(()));

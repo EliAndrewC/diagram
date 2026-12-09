@@ -27,8 +27,13 @@ fn a_hand_landing_holding_the_tree_puts_the_batch_step_off_until_it_lets_go() {
     assert_eq!(step(&l), Ok(false));
     // 461 T116: the wait said once on the lane's log, naming the holder - not once a poll
     assert_eq!(step(&l), Ok(false));
-    assert_eq!(w.events(), ["tree-held"]);
+    // ... and its `declines` line, a hand-in waiting (477 T314)
+    assert_eq!(w.events(), ["tree-held", "declines"]);
     assert_eq!(w.lane()[0]["holder"], "a hand landing of 462 T563 (pid 1)");
+    assert_eq!(
+        w.lane()[1]["why"],
+        "the lane's tree is held by a hand landing of 462 T563 (pid 1) (461 T116)"
+    );
     assert_eq!(tree_head(&w), moved);
     // ... and by make lane, while it holds
     assert!(tree_lock::status_line(&w.common).contains(

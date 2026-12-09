@@ -549,11 +549,16 @@ fn a_snapshot_that_cannot_merge_main_waits_until_develop_or_main_moves() {
         "{:?}",
         w.owed()
     );
-    // neither tip moved: no batch, no line
+    // neither tip moved: no batch, one `declines` line naming the wait (477 T314), said once
     let lines = w.lane().len();
     assert_eq!(step(&l), Ok(false));
     assert_eq!(step(&l), Ok(false));
-    assert_eq!(w.lane().len(), lines);
+    assert_eq!(w.lane().len(), lines + 1);
+    let why = w.lane().pop().unwrap()["why"].as_str().unwrap().to_owned();
+    assert!(
+        why.contains("does not merge clean with origin/main"),
+        "{why}"
+    );
     // main moves (still in conflict): the next snapshot forms at once and files its own entry
     put(&w.clone, "b.txt", "b\n");
     git(&w.clone, &["add", "-A"]);
@@ -603,7 +608,11 @@ fn a_snapshot_waits_while_staging_holds_a_taken_main_develop_does_not_yet() {
         "{:?}",
         repairs::read(&w.common)
     );
-    assert!(w.lane().is_empty(), "{:?}", w.lane());
+    // 477 T314: its one line the decline's, the taking in flight
+    assert_eq!(w.lane().len(), 1, "{:?}", w.lane());
+    let why = w.lane()[0]["why"].as_str().unwrap().to_owned();
+    assert!(why.starts_with("a taking of origin/main "), "{why}");
+    assert!(why.ends_with("(468 T136, T150)"), "{why}");
     // the correctness tier moves develop to the taken main: the snapshot forms and lands
     git(
         &w.clone,
@@ -654,7 +663,8 @@ fn a_snapshot_files_no_integrate_repair_while_a_take_main_conflict_is_open() {
         "{:?}",
         repairs::read(&w.common)
     );
-    assert_eq!(w.lane().len(), lines, "{:?}", w.lane());
+    // 477 T314: one `declines` line, said once
+    assert_eq!(w.lane().len(), lines + 1, "{:?}", w.lane());
     // the repair answered (mooted): the lane files its own entry as before
     let moot = json!({"utc": now, "event": "moot", "repair_of": r});
     let pool = w.common.join("builder-pool.log");
@@ -709,7 +719,9 @@ fn a_snapshot_files_no_integrate_repair_while_a_taking_of_an_earlier_main_is_ope
         "{:?}",
         repairs::read(&w.common)
     );
-    assert_eq!(w.lane().len(), lines, "{:?}", w.lane());
+    // 477 T314: one `declines` line
+    assert_eq!(w.lane().len(), lines + 1, "{:?}", w.lane());
+    assert_eq!(w.lane().pop().unwrap()["event"], "declines");
 }
 
 /// A change that merges with `origin/main` only beside a held one is held out with it (468 T176; until then 464 T29's cut prefix that
@@ -744,10 +756,10 @@ fn a_change_that_merges_main_only_beside_a_held_one_is_held_out_with_it_until_th
         "{:?}",
         w.owed()
     );
-    // neither tip moved and the recheck not yet due: no batch, no line
+    // neither tip moved and the recheck not yet due: no batch, one `declines` line (477 T314)
     let lines = w.lane().len();
     assert_eq!(step(&l), Ok(false));
-    assert_eq!(w.lane().len(), lines);
+    assert_eq!(w.lane().len(), lines + 1);
     // the recheck, the hold cleared: develop's whole snapshot lands
     std::fs::remove_file(w.common.join("refuse-T02")).unwrap();
     let later = || 1000.0 + crate::runner::run::snapshot::HOLD_RECHECK_S + 1.0;

@@ -294,7 +294,17 @@ fn a_hold_on_the_first_change_ends_the_batch_with_one_owed_line_a_hold_rechecked
     // develop unmoved and the recheck not yet due: no batch
     let lines = w.lane().len();
     assert_eq!(step(&l), Ok(false));
-    assert_eq!(w.lane().len(), lines);
+    // ... its one `declines` line naming the quiet rule (477 T314), said once
+    assert_eq!(w.lane().len(), lines + 1);
+    let said = w.lane().pop().unwrap();
+    assert_eq!(said["event"], "declines");
+    let why = said["why"].as_str().unwrap();
+    assert!(
+        why.starts_with("a hold ended the last snapshot, develop "),
+        "{why}"
+    );
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(w.lane().len(), lines + 1);
     // the recheck: the row asked again, the batch ended again, no second owed line
     let later = || 1000.0 + HOLD_RECHECK_S + 1.0;
     assert_eq!(step(&lane_at(&w, &later)), Ok(true));
@@ -383,7 +393,13 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_snapshot_batch() {
         moved: &moved,
     };
     assert_eq!(step(&l), Ok(false));
-    assert_eq!(w.events(), ["rebuild", "rebuilt"], "{:?}", w.lane());
+    // 477 T314: the decline said
+    assert_eq!(
+        w.events(),
+        ["rebuild", "rebuilt", "declines"],
+        "{:?}",
+        w.lane()
+    );
     assert!(moved.take().is_some());
 }
 

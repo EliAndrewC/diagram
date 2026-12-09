@@ -137,10 +137,15 @@ fn a_first_pass_refused_on_specs_the_session_filed_ends_the_batch_naming_them_an
     assert_eq!(landed.len(), 1);
     assert_eq!(landed[0]["landed"], json!([]));
     assert!(log::batches(&w.lane()).pop().is_some_and(|b| !b.open()));
-    // develop unmoved: no batch forms again on the snapshot it froze, nothing said
+    // develop unmoved: no batch forms again on the snapshot it froze, its one `declines` line (477 T314) said
     let before = w.lane().len();
     assert_eq!(step(&l), Ok(false));
-    assert_eq!(w.lane().len(), before);
+    assert_eq!(w.lane().len(), before + 1);
+    let why = w.lane().pop().unwrap()["why"].as_str().unwrap().to_owned();
+    assert!(
+        why.starts_with("a first-pass row on files no change holds"),
+        "{why}"
+    );
     // the session's fix moves develop: the next snapshot forms there, both changes in it
     std::fs::remove_file(w.common.join("refuse")).unwrap();
     // (another path: the fixture's filing makes one worktree a path)

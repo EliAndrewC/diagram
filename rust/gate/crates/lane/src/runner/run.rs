@@ -196,10 +196,46 @@ fn all_hand_ins(common: &Path) -> Vec<HandIn> {
 ///
 /// The run's own (the module's doc), a line that could not be written, or the lock's file that cannot be opened.
 pub fn step(l: &Lane) -> Result<bool, String> {
+    // 477 T314: the runner's build asked against the tools' ref as the step begins ([`bring::current`]), and the state that
+    // declined the batch said ([`declines`])
+    let mut asked = Asked {
+        current: bring::current(l),
+        declined: None,
+    };
+    let ran = form(l, &mut asked)?;
+    declines::after(l, asked.declined.as_deref())?;
+    Ok(ran)
+}
+
+/// What a step reads once and its callees share (477 T314): whether the runner was the tools' ref's build as the step began, and
+/// why the step declined to form a batch with hand-ins waiting, where it did.
+pub(super) struct Asked {
+    pub(super) current: bool,
+    pub(super) declined: Option<String>,
+}
+
+impl Asked {
+    /// The step declines for `why`.
+    pub(super) fn decline(&mut self, why: impl Into<String>) {
+        self.declined = Some(why.into());
+    }
+}
+
+/// The `why` of a step whose runner's build is behind the tree's tool (461 T153).
+pub(super) const MOVED: &str = "the runner's build is behind the lane's tree's tool - it starts again on that build (461 T153)";
+
+/// [`step`]'s body: the batch formed and run where it can be, `asked` told why where it cannot.
+fn form(l: &Lane, asked: &mut Asked) -> Result<bool, String> {
     let pid = std::process::id();
     let who = format!("the lane's runner (pid {pid}), forming a batch");
     let Some(mut held) = tree_lock::take(l.common, &who)? else {
         tree_held(l)?;
+        if waiting(l) {
+            asked.decline(format!(
+                "the lane's tree is held by {} (461 T116)",
+                tree_lock::holder(l.common)
+            ));
+        }
         return Ok(false);
     };
     // the switch record first (477 T176): one that cannot be read ends the step before any batch or tick is written
@@ -267,12 +303,25 @@ pub fn step(l: &Lane) -> Result<bool, String> {
             held.name(&format!(
                 "the lane's snapshot of develop (runner pid {pid})"
             ));
-            return Ok(snapshot::step(l, &hand_ins, &all, &on_main, &lane)? || filed);
+            let ran = snapshot::step(l, (&hand_ins, &all, &on_main), &lane, asked)?;
+            return Ok(ran || filed);
+        }
+        if let Some(wait) = &chain.wait {
+            asked.decline(format!(
+                "hand-in {} waits on {}, the change it is built on (477 T175)",
+                &wait.change.commit[..wait.change.commit.len().min(10)],
+                &wait.on.commit[..wait.on.commit.len().min(10)]
+            ));
+        } else if hand_ins.iter().any(|h| off.contains(&h.commit)) {
+            asked.decline(
+                "every waiting hand-in is held and put off until origin/main moves or its recheck is due (461 T123)",
+            );
         }
         return Ok(filed);
     }
     let id = batch::next_id(&lane);
-    if outrun(l, &id)? {
+    if outrun(l, &id, asked.current)? {
+        asked.decline(MOVED);
         return Ok(filed);
     }
     let shas: Vec<&str> = picked.iter().map(|h| h.commit.as_str()).collect();
@@ -301,6 +350,13 @@ fn chain_waits(l: &Lane, lane: &[serde_json::Value], w: &batch::Wait) -> Result<
     };
     let fields = json!({"change": w.change.commit, "on": w.on.commit, "state": w.state.to_string(), "repair": repair});
     l.append("waits", &fields)
+}
+
+/// Whether a hand-in waits on the lane: one of the pool's log still the lane's by a hand-in ref or a line of the log, as the
+/// runner's loop reads them (477 T314: a held tree declines a batch only then).
+fn waiting(l: &Lane) -> bool {
+    let refs: BTreeSet<String> = done_refs(l.common).into_iter().map(|(_, s)| s).collect();
+    !log::on_lane(all_hand_ins(l.common), &refs, &log::read(l.common)).is_empty()
 }
 
 /// THE STEP PUT OFF BY ANOTHER HOLDER OF THE TREE (461 T116): a `tree-held` line naming it, once a holding - none where the log's last
@@ -352,7 +408,7 @@ pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
         return Ok(());
     }
     let _held = tree_lock::wait(l.common, &who)?;
-    if outrun(l, &b.id)? {
+    if outrun(l, &b.id, false)? {
         return Ok(());
     }
     again(l, b, remaining)
@@ -790,6 +846,7 @@ struct Redden {
 mod again;
 mod attempt;
 mod bring;
+pub(crate) mod declines;
 mod eject;
 pub(crate) mod fixup;
 mod flaky;
