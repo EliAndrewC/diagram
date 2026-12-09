@@ -108,6 +108,7 @@ are given whole; the reference table gives their tests.
 | `make review-yield` | each review check's passes, findings acted on, dismissed or deferred, findings its author missed, hours and tokens | `rust/gate/crates/measure/src/measure/review_yield.rs` |
 | `make reviewer-calibration` | each reviewer's calibration, one measure for every reviewer: runs, pass rate, wording-only fixes, capped rounds | `rust/gate/crates/reviews/src/reviews/calibration.rs` |
 | `make tier-findings` | the tier review's findings a class at a time, and how many a dependent had to change for | `rust/gate/crates/measure/src/measure/tier_findings.rs` |
+| `make pre-review-figures` | the builder pre-review trial's five figures over a window: follow-up tasks filed and tier-review findings a landed change, changes reaching main an hour, builder wall minutes and tokens a task | `rust/gate/crates/measure/src/measure/pre_review.rs` |
 | `make fix-yield` | is each tooling fix doing anything: its tools' uses, interventions and likely misfires since the fix was made, read as too new to say, doing something, no outcome record, record too new, or doing nothing | `rust/gate/crates/measure/src/measure/fix_yield.rs` |
 
 **Builds, tests, memory and the machine**

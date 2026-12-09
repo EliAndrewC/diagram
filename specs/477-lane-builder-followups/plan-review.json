@@ -688,7 +688,7 @@
    "declared": "spec-fidelity"
   },
   "### T296 (the trial's five figures ran as a 7-minute script; its check-ins, T304 and T305, rerun them)": {
-   "sha256": "0a08599076eb779a883da07ddef59abbeb687498c8619151debec8323592aa76",
+   "sha256": "b2af017c5c93c9f2eec71c0fcfffe63e105413e9b2b661cf64c8e92234271151",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -1557,6 +1557,51 @@
    ],
    "tasks": [
     "T314"
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T296 (the trial's five figures ran as a 7-minute script; its check-ins, T304 and T305, rerun them)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T296-D1",
+     "summary": "START opens the window at the first review-tier builder brief and counts only tasks first briefed at or after it; without START every line is the baseline's",
+     "class": "within",
+     "why": "Carries the arbiter's ask:pre-review-switch-blocks-old-ticks (c) verbatim in effect: the trial's sample is tasks briefed at review-tier builder, a task briefed before is baseline-side even if it ticks later; serves the GM's 'measure how it goes after a couple of days ... then much later'. Unchanged from round 1."
+    },
+    {
+     "id": "T296-D2",
+     "summary": "subject and boxes from one git show -U0 over the whole diff, boxes counted in specs/*/tasks.md sections only",
+     "class": "within",
+     "why": "Implementation of the ported method (boxes a change adds, its subject's tasks) so a change touching no tasks.md keeps its task; method unchanged. Unchanged from round 1."
+    },
+    {
+     "id": "T296-D3",
+     "summary": "bc's rounding kept; defaults HOURS=168, N=60 are the baseline's W7/N60",
+     "class": "within",
+     "why": "Keeps the check-ins comparable with the T289 baseline the GM asked to measure against; no narrowing. Unchanged from round 1."
+    },
+    {
+     "id": "T296-D4",
+     "summary": "baseline.sh kept as evidence; decision.md and record.md name the make target; tables named -window/-last",
+     "class": "within",
+     "why": "The task is the port with a make target so check-ins rerun through make; a differing table label is a difference, not a defect (no exactness standard). Unchanged from round 1."
+    },
+    {
+     "id": "T296-D5",
+     "summary": "transcripts found by reads::every_transcript, a transcript copied under two projects counted once",
+     "class": "within",
+     "why": "Brings the port into line with the other measures; a differing count from deduplication is a difference that still does the job, and the rerun over the baseline window matched but for the named transcript drift. Unchanged from round 1."
+    },
+    {
+     "id": "T296-D6",
+     "summary": "repair r431: subject scan ends on first regex error (map_while, per checks::documents::regex_scans); make pre-review-figures and pre_review.rs named in measurement docs part-2 section 6 and part-3 module table",
+     "class": "within",
+     "why": "New since round 1. A repair making the same port pass the repository's own standing checks (a regex-scan guard and the measurement-doc listing test) that turned the snapshot red; it adds no behavior, measures nothing new and narrows nothing the GM or the task line asked. Its figures (2 of 418 failed; 418 and 583 passed) carry date and method."
+    }
    ]
   }
  ]

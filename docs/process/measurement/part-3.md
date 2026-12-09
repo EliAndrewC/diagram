@@ -148,6 +148,7 @@ other crates are not listed here):
 | `rust/gate/crates/measure/src/measure/hook_output.rs` | `the_window_counts_notes_holds_and_their_forms` |
 | `rust/gate/crates/measure/src/measure/maps_moved.rs` | `a_hamlet_whose_drawing_changed_is_reported_moved` |
 | `rust/gate/crates/measure/src/measure/pool_count.rs` | `the_takes_are_counted_against_the_count_each_read` |
+| `rust/gate/crates/measure/src/measure/pre_review.rs` | `the_five_figures_over_a_window_and_the_last_changes` |
 | `rust/gate/crates/measure/src/measure/push_check_times.rs` | `each_row_reports_its_last_run_and_its_exit` |
 | `rust/gate/crates/measure/src/measure/reads.rs` | `the_lines_known_are_the_files_now_and_their_history` |
 | `rust/gate/crates/measure/src/measure/regressions.rs` | `the_window_classes_each_filing_and_drops_none` |
