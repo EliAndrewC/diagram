@@ -30,3 +30,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T206 make builder-next and builder-brief for repair r385 (477 T202, ejected from check-1924) printed CRATE="docs/generated/make-targets.html named by rust/gate/crates/checks docs/guidance/research/... specs/477-lane-builder-followups/tasks.md" - the repair's crate list is cut from the red's text, so file paths and words reach make builder-checks CRATE=; derive it from the crates holding the failing files
       research: rendering
+- [ ] T237 make quick in the builder pool trees fails 'l7r-gate mode-a building-programs --check' reading the old docs/building-programs.md (moved to docs/guidance/maps/ by 484 T13), seen by 484 T04, T05 and T55's builders on b1/b4 (2026-12-08), while the coordinator, the lane and the tier pass: the pool trees run a kept tool build (461 T213) whose mode-a sources predate the move - the kept build should be keyed by the mode-a sources too, or rebuilt when the check's path moves
+      research: rendering
