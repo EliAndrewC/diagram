@@ -585,13 +585,11 @@ fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
 #[test]
 fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     let (_dir, clone) = world("other");
-    // a file that is no .md doc (477 T273: a .md doc's refusals are `tests/doc.rs`')
-    let audit =
-        json!({"file_path": clone.join("docs/process/audits/carry-tries.tsv"), "content": "x"});
+    let audit = json!({"file_path": clone.join("docs/process/audits/lane-end-carry-tries.md"), "content": "x"});
     let got = ask(&event("Write", &audit, &clone), &clone, 1000.0);
     assert!(refused(
         &got,
-        "BLOCKED: docs/process/audits/carry-tries.tsv - the coordinating session writes only"
+        "BLOCKED: docs/process/audits/lane-end-carry-tries.md - the coordinating session writes only"
     ));
     // 479 T17: the coverage ledger, the session's since 479 T02, is named among the kept files a refused session may write
     assert!(refused(&got, "docs/process/coverage.jsonl"));
@@ -609,11 +607,15 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     assert!(!refused(&got, "464 T118"));
     assert!(refused(&got, "then edit within 10 minutes"));
     for other in [
+        "docs/guards.md",
         "Makefile",
+        "CLAUDE.md",
         ".gitignore",
         "specs/461-lane/plan-done.md",
         "specs/461-lane/archive/INDEX.md",
         "specs/461-lane/queue.txt",
+        "specs/449-rust-codebase/port-talk-handoff.md",
+        "research/CLAUDE.md",
     ] {
         let (got, words) = (edit(&clone, other), format!("BLOCKED: {other} - "));
         assert!(refused(&got, &words), "{other}");
@@ -629,11 +631,11 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     let scratch = json!({"file_path": "/tmp/claude-1000/scratchpad/docs/process/audits/x.md"});
     assert!(ask(&event("Write", &scratch, &clone), &clone, 0.0).is_empty());
     assert!(bash(&clone, "COORDINATOR_EDIT_OK=\"a typo in docs\" true").is_empty());
-    assert!(edit(&clone, "Makefile").is_empty());
+    assert!(edit(&clone, "docs/guards.md").is_empty());
     // the shell's writes take the same list (461 T260)
     assert!(refused(
-        &bash(&clone, "echo x >> dev/notes.txt"),
-        "BLOCKED: dev/notes.txt - the coordinating session writes only"
+        &bash(&clone, "echo x >> dev/notes.md"),
+        "BLOCKED: dev/notes.md - the coordinating session writes only"
     ));
 }
 
@@ -722,10 +724,9 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
     }
     let audit = "cat > docs/process/audits/lane-end-carry-tries.md <<'EOF'\n# tries\nEOF";
     let got = bash(&clone, audit);
-    // 477 T273: a shell write of a .md doc is told the Edit tool's small doc edit first
     assert!(refused(
         &got,
-        "BLOCKED: docs/process/audits/lane-end-carry-tries.md - a shell write"
+        "BLOCKED: docs/process/audits/lane-end-carry-tries.md - the coordinating session writes only"
     ));
     assert!(refused(
         &got,
@@ -989,5 +990,3 @@ fn an_unbriefed_subagent_passes_with_no_clone_and_no_pool() {
     std::fs::remove_file(common(&clone).join("builder-pool.json")).unwrap();
     assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(hand), 0.0).is_empty());
 }
-
-mod doc;
