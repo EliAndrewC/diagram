@@ -438,6 +438,8 @@ fn a_move_that_does_not_lay_or_lies_astray_commits_nothing() {
         before: Some("x\n".to_owned()),
         after: Some("y\n".to_owned()),
     };
+    // a second change of the same record joins the first's entry
+    wrote.moved(&dir, rewrite(tasks.clone()));
     wrote.moved(&dir, rewrite(tasks));
     let why = super::commit(&dir, &wrote, "m").unwrap_err();
     let ok = why.starts_with("specs/461-x/tasks.md: its lines do not lay cleanly");

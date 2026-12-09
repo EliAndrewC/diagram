@@ -58,7 +58,10 @@ use crate::{raised, read_strict, reply, write_file, Reply};
 use id::RESERVED;
 use id::{next_id, release, reserve};
 
-const PHYSICAL: &str = "      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited\n";
+/// The usage line, said where `F=` is not one word or the title is empty.
+const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [REGRESSES=<commit or task>] [FILES=\"<paths>\"] [FOLD_INTO=T<n>]\n";
+
+const PHYSICAL: &str ="      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited\n";
 
 static GM_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[[ x]\] GM review\b"));
 static CLOSE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^## T[0-9]+ - the close\b"));
@@ -393,12 +396,7 @@ fn cli_into(
     let (physical, performance, args, section, tagged) = flags(words, &joined);
     let title = tagged.as_str();
     if args.len() != 1 || title.is_empty() {
-        return reply(
-            String::new(),
-            "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [REGRESSES=<commit or task>] [FILES=\"<paths>\"] [FOLD_INTO=T<n>]\n"
-                .to_owned(),
-            2,
-        );
+        return reply(String::new(), USAGE.to_owned(), 2);
     }
     let estimated = match regresses(title, env).and_then(|m| benefit(&m, performance, env)) {
         Ok(t) => t,

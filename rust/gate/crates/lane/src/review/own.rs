@@ -22,13 +22,16 @@ use std::path::{Path, PathBuf};
 use l7r_gate_task::task_add::wrote::Moved;
 use std::process::{Command, Stdio};
 
+/// A record's changes by its archive step, in the order made: each one's text before and after it, None where no file.
+type Changes = Vec<(Option<String>, Option<String>)>;
+
 /// The text the carry's filings wrote, by file: its path from the tree's top and each text a filing put into it; and why a filing's
 /// file could not be placed under the tree's top, which [`commit`] refuses.
 #[derive(Default)]
 pub(super) struct Wrote {
     files: Vec<(String, Vec<String>)>,
     /// each record an archive step changed, from the tree's top, with each change's text before and after it, in the order made
-    moves: Vec<(String, Vec<(Option<String>, Option<String>)>)>,
+    moves: Vec<(String, Changes)>,
     astray: Vec<String>,
 }
 

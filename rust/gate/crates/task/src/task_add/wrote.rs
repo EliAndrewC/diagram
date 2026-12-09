@@ -1,6 +1,6 @@
-//! WHAT A FILING WROTE (477 T132, 484 T62): its own box and section, each the exact text put into its file, and what its first step
-//! - the tick's archive (484 T59: ticked boxes to tasks-done.md, finished plan sections to plan-done.md, the fold into `archive/`
-//! parts) - changed, each record's whole text before and after it. The tier review's carry (`lane`'s `review/own.rs`) commits these
+//! WHAT A FILING WROTE (477 T132, 484 T62): its own box and section, each the exact text put into its file, and what its first step, the
+//! tick's archive (484 T59: ticked boxes to tasks-done.md, finished plan sections to plan-done.md, the fold into `archive/`
+//! parts), changed, each record's whole text before and after it. The tier review's carry (`lane`'s `review/own.rs`) commits these
 //! alone on the coordinator's tree's HEAD; before 484 T62 it was handed the box and section alone, so the archive's moves stayed
 //! uncommitted in that tree (lane-345's tier review, finding f417).
 
