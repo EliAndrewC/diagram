@@ -442,9 +442,7 @@ fn bytes(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
 /// filing's first step archives it (484 T59), kept on a refusal too: a refused filing leaves the files as they stood after it.
 fn archived_first(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
     let d = root.join("specs/9001-x");
-    if d.join("plan.md").is_file() {
-        assert_eq!(l7r_gate_plan::plan::archive_finished(&d), ["T09"]);
-    }
+    assert_eq!(l7r_gate_plan::plan::archive_finished(&d), ["T09"]);
     assert_eq!(l7r_shared::speckit::tasks::archive(&d).unwrap(), ["T09"]);
     bytes(root)
 }

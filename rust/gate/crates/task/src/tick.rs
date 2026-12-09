@@ -327,10 +327,6 @@ fn closing_said(reasons: &[String]) -> String {
 /// last tick, the plan's finished sections archived after; the reply `make tick` prints. `make land` ticks its tasks through this in
 /// process, its `L7R_LAND_TICKS` its own list.
 #[must_use]
-#[expect(
-    clippy::too_many_lines,
-    reason = "one tick's steps in their order, each a call; a task built inside another's (451 T307 part 2) added two of them"
-)]
 pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     let Ask {
         root,
@@ -437,12 +433,12 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     reply(out, err, 0)
 }
 
-/// The finished text of feature directory `dir` archived, each step said under `who`'s name: the tick's tail, and `make task-add`'s
+/// The finished text of feature directory `dir` archived, each step said under `tool`'s name: the tick's tail, and `make task-add`'s
 /// first step (484 T59), so a baselined tasks.md or plan.md `check md-size` holds at its row has room for a filing. Whether a plan
 /// section or a ticked task moved; `plan` false leaves plan.md as it stands (a filing that writes it no section).
 pub(crate) fn archived(
     dir: &Path,
-    who: &str,
+    tool: &str,
     plan: bool,
     out: &mut String,
     err: &mut String,
@@ -458,7 +454,7 @@ pub(crate) fn archived(
     if !moved.is_empty() {
         let _ = writeln!(
             out,
-            "{who}: archived the plan sections of {} to plan-done.md",
+            "{tool}: archived the plan sections of {} to plan-done.md",
             moved.join(", ")
         );
     }
@@ -468,14 +464,14 @@ pub(crate) fn archived(
     let archived = match tasks::archive(dir) {
         Ok(ids) => ids,
         Err(why) => {
-            let _ = writeln!(err, "{who}: the ticked tasks stay in tasks.md - {why}");
+            let _ = writeln!(err, "{tool}: the ticked tasks stay in tasks.md - {why}");
             Vec::new()
         }
     };
     if !archived.is_empty() {
         let _ = writeln!(
             out,
-            "{who}: archived the ticked task(s) {} to tasks-done.md",
+            "{tool}: archived the ticked task(s) {} to tasks-done.md",
             archived.join(", ")
         );
     }
@@ -486,14 +482,14 @@ pub(crate) fn archived(
         Ok(parts) if !parts.is_empty() => {
             let _ = writeln!(
                 out,
-                "{who}: folded the archive into {} part(s) under {}/archive/",
+                "{tool}: folded the archive into {} part(s) under {}/archive/",
                 parts.len(),
                 dir.display()
             );
         }
         Ok(_) => {}
         Err(why) => {
-            let _ = writeln!(err, "{who}: the archive stays flat - {why}");
+            let _ = writeln!(err, "{tool}: the archive stays flat - {why}");
         }
     }
     // ...AND STAGED (464 T81): the parts, the index and a first flat tail are new files, which a filing of tracked changes (make
@@ -501,7 +497,7 @@ pub(crate) fn archived(
     if let Err(why) = l7r_shared::speckit::archive::stage(dir) {
         let _ = writeln!(
             err,
-            "{who}: the archive's new files stay unstaged - {why}; git add them before filing"
+            "{tool}: the archive's new files stay unstaged - {why}; git add them before filing"
         );
     }
     !(moved.is_empty() && archived.is_empty())

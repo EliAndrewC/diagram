@@ -463,3 +463,34 @@ fn a_baseline_row_holds_a_rolling_file_over_the_bar_to_its_row() {
         refused.stderr
     );
 }
+
+/// lane-345 f416: the tree's own rows declare a feature's tasks.md and plan.md, which `make task-add` appends to - a baselined one
+/// with no finished text left to archive is refused past its row naming its roll-over task, not told to split (US4 scenario 3).
+#[test]
+fn the_trees_rows_declare_a_features_tasks_and_plan_naming_their_roll_over() {
+    let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let rolling = std::fs::read_to_string(real.join(ROLLING)).unwrap();
+    let rows = format!(
+        "{{\"file\":\"specs/1/tasks.md\",\"bytes\":{}}}\n{{\"file\":\"specs/1/plan.md\",\"bytes\":{}}}\n",
+        CAP + 5,
+        CAP + 5
+    );
+    let dir = at_base(
+        "trees-rows",
+        &[
+            ("specs/1/tasks.md", &bytes(CAP + 5)),
+            ("specs/1/plan.md", &bytes(CAP + 5)),
+            (BASELINE, &rows),
+            (ROLLING, &rolling),
+        ],
+    );
+    put(&dir, "specs/1/tasks.md", &bytes(CAP + 6));
+    put(&dir, "specs/1/plan.md", &bytes(CAP + 6));
+    let refused = run(&dir);
+    assert_eq!(refused.code, 1, "{}", refused.stderr);
+    for file in ["specs/1/tasks.md", "specs/1/plan.md"] {
+        let said = format!("md-size: {file} is 20,006 bytes, past its recorded 20,005: its tool does not roll over yet");
+        assert!(refused.stderr.contains(&said), "{}", refused.stderr);
+    }
+    assert!(!refused.stderr.contains("split it"), "{}", refused.stderr);
+}

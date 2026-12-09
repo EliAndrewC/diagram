@@ -4,3 +4,5 @@
 {"file": "specs/*/archive/tasks-done/*.md", "rolls": true, "task": "477 T201"}
 {"file": "specs/*/archive/plan-done/*.md", "rolls": true, "task": "477 T201"}
 {"file": "research/to-download/*.md", "rolls": true, "task": "477 T202"}
+{"file": "specs/*/tasks.md", "rolls": false, "task": "for lane-345 f416 (not yet filed)"}
+{"file": "specs/*/plan.md", "rolls": false, "task": "for lane-345 f416 (not yet filed)"}

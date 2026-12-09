@@ -57,8 +57,14 @@ fn row(id: &str, source: &str, anchor: &str) -> Row {
     }
 }
 
+/// A reader that finds no file: the notes' own blocks need none, and a pointer read by it is not found
+/// ([`a_pointer_that_finds_no_words_says_why`]).
+fn unread(_: &str) -> Option<String> {
+    None
+}
+
 fn words(id: &str) -> String {
-    words::of_notes(NOTES_TEXT, id, &|_| None).text.unwrap()
+    words::of_notes(NOTES_TEXT, id, &unread).text.unwrap()
 }
 
 #[test]
@@ -72,7 +78,7 @@ fn a_passage_holds_its_block_and_the_session_text_after_it_to_the_next_item() {
         words("RN-002"),
         "<!-- SOURCE: GM NOTES -->\n> Second block words.\n<!-- END SOURCE -->\n\nSession note after second."
     );
-    let under = words::of_notes(NOTES_TEXT, "RN-002", &|_| None).under;
+    let under = words::of_notes(NOTES_TEXT, "RN-002", &unread).under;
     assert_eq!(under.as_deref(), Some("## First message"));
 }
 
@@ -94,14 +100,14 @@ fn a_section_item_is_its_heading_to_the_next_heading() {
 
 #[test]
 fn an_id_the_notes_do_not_hold_has_no_words() {
-    let w = words::of_notes(NOTES_TEXT, "RN-999", &|_| None);
+    let w = words::of_notes(NOTES_TEXT, "RN-999", &unread);
     assert_eq!(w.under, None);
     assert!(w.text.unwrap_err().contains("RN-999"));
     // a passage before any heading starts at the file's top
     let w = words::of_notes(
         "<!-- item: RN-001 -->\n<!-- SOURCE: GM NOTES -->\n> x\n",
         "RN-001",
-        &|_| None,
+        &unread,
     );
     assert_eq!(w.text.unwrap(), "<!-- SOURCE: GM NOTES -->\n> x");
 }
@@ -558,4 +564,7 @@ fn a_pointer_that_finds_no_words_says_why() {
         why(),
         "the GM's words RN-001 points to are not found: docs/gm-rulings/part-9.md cannot be read"
     );
+    // the notes read alone, by a reader that finds no file, say the same
+    let alone = words::of_notes(&notes, "RN-001", &unread).text.unwrap_err();
+    assert_eq!(alone, why());
 }
