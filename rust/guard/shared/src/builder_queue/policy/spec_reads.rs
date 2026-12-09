@@ -28,7 +28,9 @@ pub(super) fn boxes_by(read: &dyn Fn(&str) -> String) -> (Vec<(String, String)>,
             super::super::is_task(id).then(|| (id.to_owned(), rest.to_owned()))
         })
         .collect();
-    (open, read("plan.md"))
+    // the whole plan where `read` reads it, its rolled-over parts too (477 T329)
+    let plan = crate::speckit::archive::plan_parts::full_with(&|n| Some(read(n)));
+    (open, plan)
 }
 
 /// The directories a ranking reads first: the queues', `queues`, and those of the record's features, the held trees and the pool's
@@ -74,3 +76,6 @@ pub(super) fn ground(g: &Ground) -> Vec<PathBuf> {
         .filter_map(|k| dir_of(g.clone, k))
         .collect()
 }
+
+#[cfg(test)]
+mod tests;

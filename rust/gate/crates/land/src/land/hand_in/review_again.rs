@@ -14,6 +14,7 @@ use std::path::Path;
 
 use l7r_shared::lane_log;
 use l7r_shared::plan_text::task_sections;
+use l7r_shared::speckit::archive::plan_parts;
 
 use super::Asked;
 
@@ -53,11 +54,17 @@ pub(super) fn refusal(asked: &Asked, d: &Path, at_builder: bool) -> Option<Strin
             l7r_gate_task::tick::spec_dir(asked.tree, feature)?
         };
         let name = d.file_name()?.to_string_lossy().into_owned();
-        let now = std::fs::read_to_string(d.join("plan.md")).unwrap_or_default();
+        // each side's whole plan, its rolled-over parts too (477 T329), the ejected commit's read at it
+        let now = plan_parts::full(&d);
         let (h, repair) = lane_log::ejected_task(&all, &lane, feature, task)?;
-        let spec = format!("{}:specs/{name}/plan.md", h.commit);
-        let (rc, then) = super::super::unfinished::git(asked.tree, &["show", &spec]).ok()?;
-        if rc != 0 || !unchanged(&now, &then, task) {
+        let at = |rel: &str| {
+            let spec = format!("{}:specs/{name}/{rel}", h.commit);
+            let (rc, text) = super::super::unfinished::git(asked.tree, &["show", &spec]).ok()?;
+            (rc == 0).then_some(text)
+        };
+        at(plan_parts::PLAN)?;
+        let then = plan_parts::full_with(&at);
+        if !unchanged(&now, &then, task) {
             return None;
         }
         let short = h.commit.get(..10).unwrap_or(&h.commit);

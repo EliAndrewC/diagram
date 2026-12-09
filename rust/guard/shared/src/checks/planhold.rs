@@ -29,7 +29,10 @@ static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 static WRITE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r#"open\([^)]*['"][wa]['"]|write_text|\bsed\s+(?:-\S+\s+)*-i|>\s*['"]?\S*plan\.md|\btee\b"#)
+    // a redirect into plan.md or a rolled-over part, `plan/<n>.md` (477 T329)
+    re(
+        r#"open\([^)]*['"][wa]['"]|write_text|\bsed\s+(?:-\S+\s+)*-i|>\s*['"]?\S*plan(?:\.md|/\S+\.md)|\btee\b"#,
+    )
 });
 /// A blocks bundle's key comment, `<!-- block "<the heading as plan.md holds it>" sha256 <hex> -->` (461 T70: it was JSON-escaped,
 /// so a reviewer copying it into `make plan-verdict` was refused on a `\"`), read to the digest's fixed tail, never to a quote.
@@ -145,10 +148,22 @@ fn dead(h: &Value, now: f64) -> bool {
 /// of the plan unchanged was refused, an Edit running into a place past the first went unseen, and a live foreground shell write on
 /// text every section shares was refused for such a section alone (red on HEAD: `a_split_section_is_judged_in_each_place`).
 fn held(root: &Path, h: &Value) -> Option<(String, Vec<(usize, usize)>)> {
-    let plan = root.join("specs").join(text(h, "feature")).join("plan.md");
-    let body = std::fs::read_to_string(plan).ok()?;
+    let body = std::fs::read_to_string(plan_of(root, h)).ok()?;
     let spans = places(&body, h);
     (!spans.is_empty()).then_some((body, spans))
+}
+
+/// The file of `root`'s plan a hold's text stands in: plan.md, or the rolled-over part holding a place of it (477 T238, T329: a
+/// section moved to `plan/` is edited there, so its hold is judged and written back there); plan.md where none does.
+fn plan_of(root: &Path, h: &Value) -> PathBuf {
+    let dir = root.join("specs").join(text(h, "feature"));
+    let files = crate::speckit::archive::plan_parts::files(&dir);
+    files
+        .iter()
+        .skip(1)
+        .find(|f| !places(&std::fs::read_to_string(f).unwrap_or_default(), h).is_empty())
+        .cloned()
+        .unwrap_or_else(|| dir.join("plan.md"))
 }
 
 /// A hold whose review was launched and has not died (`hm_planhold.live`).
@@ -224,8 +239,7 @@ fn places(body: &str, h: &Value) -> Vec<(usize, usize)> {
 /// What the write-back keeps of a hold: one text a place it stands (451 T80; a write is judged against the same places, [`held`],
 /// 451 T120).
 fn held_places(root: &Path, h: &Value) -> Vec<String> {
-    let plan = root.join("specs").join(text(h, "feature")).join("plan.md");
-    let Ok(body) = std::fs::read_to_string(plan) else {
+    let Ok(body) = std::fs::read_to_string(plan_of(root, h)) else {
         return Vec::new();
     };
     places(&body, h)
@@ -312,8 +326,13 @@ fn paired(body: &str, now: &[(usize, usize)], before: &[String]) -> Vec<Option<u
 /// began, it names, and a call that restored nothing says so (451 T80: the joined section was replaced, and stands nowhere whole for a
 /// task whose own headings stand apart, so nothing was restored and "the held text is written back" said all the same).
 fn write_back(root: &Path, h: &Value, before: &[String]) -> Option<String> {
-    let feature = text(h, "feature");
-    let plan = root.join("specs").join(feature).join("plan.md");
+    // the file the held text stands in: plan.md or a rolled-over part (477 T329), named as it is
+    let plan = plan_of(root, h);
+    let file = plan
+        .strip_prefix(root.join("specs"))
+        .unwrap_or(&plan)
+        .display()
+        .to_string();
     let body = std::fs::read_to_string(&plan).ok()?;
     let now = places(&body, h);
     let pairs = paired(&body, &now, before);
@@ -352,7 +371,7 @@ fn write_back(root: &Path, h: &Value, before: &[String]) -> Option<String> {
         std::fs::write(&plan, fixed).ok()?;
     }
     let by_hand = format!(
-        "put it back by hand (`git -C {} diff -- specs/{feature}/plan.md` shows the change) or `make plan-verdict` refuses the review's verdict as changed (451 T80)",
+        "put it back by hand (`git -C {} diff -- specs/{file}` shows the change) or `make plan-verdict` refuses the review's verdict as changed (451 T80)",
         root.display()
     );
     let what = if !missed.is_empty() && restored.is_empty() {
@@ -377,7 +396,7 @@ fn write_back(root: &Path, h: &Value, before: &[String]) -> Option<String> {
         )
     };
     Some(format!(
-        "that call changed {} of specs/{feature}/plan.md while its plan review runs (agent {}) - {what}; wait for the review to return (feature 385 T85, hour 30's fix)",
+        "that call changed {} of specs/{file} while its plan review runs (agent {}) - {what}; wait for the review to return (feature 385 T85, hour 30's fix)",
         describe(h),
         text(h, "aid")
     ))
@@ -462,7 +481,9 @@ fn outside(body: &str, spans: &[(usize, usize)]) -> String {
 /// Whether a shell command writes the plan through held text: a held heading, a held line of 16 or more characters, or a quoted
 /// string held text contains; with `rest` (the plan outside the held text), only one that `rest` does not hold too (451 T78).
 fn bash_hits(cmd: &str, feature: &str, texts: &[String], rest: Option<&str>) -> bool {
-    if !(cmd.contains("plan.md") && cmd.contains(feature) && WRITE.is_match(cmd).unwrap_or(false)) {
+    // plan.md, or a rolled-over part under `plan/` (477 T329)
+    let plan = cmd.contains("plan.md") || cmd.contains("/plan/");
+    if !(plan && cmd.contains(feature) && WRITE.is_match(cmd).unwrap_or(false)) {
         return false;
     }
     let held_only = |s: &str| rest.is_none_or(|r| !r.contains(s));
@@ -507,7 +528,8 @@ pub fn refusal(state: &Value, root: Option<&Path>, tool: &str, ti: &Value, now: 
         // an Edit or Write is judged against the plan of the tree the hold was taken in, wherever the call runs: an edit of another
         // tree's plan voids no verdict, and one of the held plan by its absolute path does (451 T123)
         let tree = taken_in(&h).unwrap_or_else(|| root.to_path_buf());
-        let plan = tree.join("specs").join(text(&h, "feature")).join("plan.md");
+        // the file its text stands in, plan.md or a rolled-over part (477 T329)
+        let plan = plan_of(&tree, &h);
         let Some((body, spans)) = held(&tree, &h).filter(|_| !dead(&h, now)) else {
             continue;
         };

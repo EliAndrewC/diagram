@@ -216,7 +216,8 @@ impl Land {
 
 /// Why `task` of the feature `d` may not land for a file it names that HEAD lacks; '' where it may.
 pub(super) fn refused(d: &Path, tasks_md: &str, task: &str, held: &Held) -> String {
-    let plan = std::fs::read_to_string(d.join("plan.md")).unwrap_or_default();
+    // the whole plan, its rolled-over parts too (477 T329)
+    let plan = l7r_shared::speckit::archive::plan_parts::full(d);
     refusal(&missing(tasks_md, &plan, task, held))
 }
 

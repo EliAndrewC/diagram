@@ -172,8 +172,10 @@ fn start(
     let d = py_path(&d.to_string_lossy());
     // ...NOT A HELD FEATURE'S TASK (feature 417 T02, plan D4/D9): the hold is asked where a task becomes active
     let plan = d.join("plan.md");
+    // the whole plan, its rolled-over parts too (477 T329)
     let section = if plan.is_file() {
-        task_sections(&read_strict(&plan)?).remove(task)
+        read_strict(&plan)?;
+        task_sections(&l7r_shared::speckit::archive::plan_parts::full(&d)).remove(task)
     } else {
         None
     };

@@ -183,3 +183,28 @@ fn a_delta_carries_its_diff_by_lines() {
     let delta = delta_of(&dir, "specs/9-x").unwrap();
     assert_eq!(delta.lines["m"].adds, [super::line_digest("mine")].into());
 }
+
+/// 477 T329: a feature's plan rolled over into `plan/` parts - a part is sectioned as plan.md is, so no task's edit holds it; another
+/// feature's part and another file under the feature are judged.
+#[test]
+fn a_rolled_over_plan_s_part_is_sectioned() {
+    let names = [
+        "specs/477-x/plan.md",
+        "specs/477-x/plan/01-t01.md",
+        "specs/451-x/plan/01-t01.md",
+        "specs/477-x/plan/notes.txt",
+        "rust/a.rs",
+    ]
+    .map(str::to_owned);
+    let got: Vec<String> = super::judged(names.to_vec(), "specs/477-x")
+        .into_iter()
+        .collect();
+    assert_eq!(
+        got,
+        [
+            "rust/a.rs",
+            "specs/451-x/plan/01-t01.md",
+            "specs/477-x/plan/notes.txt"
+        ]
+    );
+}

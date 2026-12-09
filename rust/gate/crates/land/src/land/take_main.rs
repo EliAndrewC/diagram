@@ -101,7 +101,9 @@ fn records(tree: &Path, unmerged: &[String]) -> Result<Result<Vec<String>, Vec<S
         }
         let plan = path
             .strip_suffix(carry::RECORD)
-            .and_then(|dir| std::fs::read_to_string(tree.join(format!("{dir}plan.md"))).ok());
+            .filter(|dir| tree.join(format!("{dir}plan.md")).is_file())
+            // the whole plan, its rolled-over parts too (477 T329)
+            .map(|dir| l7r_shared::speckit::archive::plan_parts::full(&tree.join(dir)));
         if l7r_gate_plan::plan::merge_files(&files[0], &files[1], &files[2], plan.as_deref()).code
             != 0
         {

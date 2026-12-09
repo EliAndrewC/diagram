@@ -28,7 +28,8 @@ const SIDES: &str = "; there the clone is the side merged in, the builder HEAD";
 /// them - and the session merged it by hand (e7efe9c132). The section rule drops a section one side removed and the other left
 /// alone, keeps each side's new sections and the archiving side's markers, so it settles that case as the hand did.
 fn by_section(root: &Path, path: &str) -> Result<Option<Result<(), String>>, String> {
-    if !super::carry::spec_file(path, "plan.md") {
+    // plan.md or a rolled-over part of it (477 T329)
+    if !super::carry::plan_file(path) {
         return Ok(None);
     }
     let mut sides = Vec::new();

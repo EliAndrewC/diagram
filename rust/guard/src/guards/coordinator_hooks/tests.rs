@@ -71,6 +71,7 @@ fn a_file_is_held_by_whole_components_of_its_path_in_the_clone() {
     let at = |f: &str| held(&clone.join(f).to_string_lossy(), &clone).map(|(r, _)| r);
     assert_eq!(at("specs/461-lane/spec.md"), Some(Rule::Spec));
     assert_eq!(at("specs/461-lane/plan.md"), Some(Rule::Spec));
+    assert_eq!(at("specs/461-lane/plan/01-t01.md"), Some(Rule::Spec)); // 477 T329: a rolled-over part
     assert_eq!(at("rust/guard/src/lib.rs"), Some(Rule::Code));
     assert_eq!(at("scripts/new/file.sh"), Some(Rule::Code));
     for free in [
@@ -78,6 +79,7 @@ fn a_file_is_held_by_whole_components_of_its_path_in_the_clone() {
         "specs/461-lane/tasks.md",
         "specs/461-lane/plan-done.md",
         "specs/461-lane/contracts/plan.md",
+        "specs/461-lane/plan/notes.txt",
         "specs/449-rust-codebase/port-talk-handoff.md",
         "specs/spec.md",
         "docs/records/review-ledger/2026-12.md",

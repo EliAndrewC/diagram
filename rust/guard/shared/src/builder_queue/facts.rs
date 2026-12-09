@@ -730,9 +730,8 @@ pub(super) fn perf_of(
         let Some(title) = f.open.get(t) else {
             continue;
         };
-        let text = plan.get_or_insert_with(|| {
-            std::fs::read_to_string(dir.join("plan.md")).unwrap_or_default()
-        });
+        // the whole plan, its rolled-over parts too (477 T329)
+        let text = plan.get_or_insert_with(|| crate::speckit::archive::plan_parts::full(dir));
         if crate::guards::set_down_hooks::performance(t, title, text) {
             out.insert(t.clone());
         }

@@ -1,6 +1,6 @@
 //! A BUILDER READS ITS PLAN BY `make plan-section` (472 T23): its Read of a plan file, its Grep tool's content search of one, and a
 //! shell reader's (grep, rg, sed, awk, cat, head, tail) file operand naming one are refused, naming the `make plan-section` command
-//! for its own task. A plan file is `plan.md`, `plan-done.md` or a file under `archive/plan-done/` (451's split, 2026-11-28).
+//! for its own task. A plan file is `plan.md`, `plan-done.md`, a file under `archive/plan-done/` (451's split, 2026-11-28) or a rolled-over part under `plan/` (477 T238, T329).
 //! 477 T139: a glob that may name one (`specs/481-x/*.md`), a recursive search of a feature's directory or of `specs/` (grep `-r`,
 //! rg, the Grep tool), and a heading grep any of whose alternatives opens elsewhere (`'^### D20\|D20\b.*:'`) read it too - 481
 //! T14's and T17's reads of 2026-12-07 passed so. A recursive search of a feature's `archive` or `archive/plan-done` reads its
@@ -34,6 +34,7 @@ use serde_json::Value;
 use crate::shared::plan_text::{leading_tasks, HEAD};
 
 use crate::shared::shape::shlex;
+use crate::shared::speckit::archive::plan_parts::{self, is_part};
 use crate::shared::spelled::{command_at, name_of};
 use crate::shared::state::field;
 use crate::shared::tiers::review_tier_at;
@@ -42,10 +43,14 @@ use crate::shared::tree::{commands, glob_is, shown};
 /// The escape's token, in a Bash command or opening a line of the brief.
 pub(crate) const TOKEN: &str = "PLAN_READ_OK";
 
-/// Whether `path` names a plan file, or a glob its last part holds may name one (`specs/481-x/*.md`, 477 T139).
+/// Whether `path` names a plan file, or a glob its last part holds may name one (`specs/481-x/*.md`, 477 T139): a rolled-over part
+/// of the open plan (`specs/<feature>/plan/*.md`, 477 T238) is one (477 T329).
 pub(crate) fn is_plan(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
-    glob_is(name, "plan.md") || glob_is(name, "plan-done.md") || path.contains("archive/plan-done/")
+    glob_is(name, "plan.md")
+        || glob_is(name, "plan-done.md")
+        || path.contains("archive/plan-done/")
+        || is_part(path)
 }
 
 /// The plan file a recursive search of the directory `dir` reaches (477 T139): `<dir>/plan.md` for a feature's directory under
@@ -63,7 +68,8 @@ fn reached(dir: &str) -> Option<String> {
     };
     if under(&["archive"]) {
         Some(format!("{dir}/plan-done/*"))
-    } else if under(&["archive", "plan-done"]) {
+    } else if under(&["archive", "plan-done"]) || under(&[plan_parts::DIR]) {
+        // the archive's parts, or the open plan's (477 T329)
         Some(format!("{dir}/*"))
     } else if last == "specs" {
         Some(format!("{dir}/*/plan.md"))
@@ -231,8 +237,10 @@ pub(crate) fn served(path: &str, home: &Path, feature: &str, tasks: &[&str]) -> 
         .flatten()
         .flatten()
         .map(|e| e.path());
-    [dir.join("plan.md"), dir.join("plan-done.md")]
+    // plan.md and its rolled-over parts (477 T329), the archived plan
+    plan_parts::files(&dir)
         .into_iter()
+        .chain([dir.join("plan-done.md")])
         .chain(archive)
         .any(|f| {
             let text = std::fs::read_to_string(f).unwrap_or_default();

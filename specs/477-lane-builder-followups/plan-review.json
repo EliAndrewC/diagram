@@ -1143,6 +1143,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
+  },
+  "### T329 (477 T238 rolled 477's open plan into plan/ parts and taught the plan crate and the tick to read them; every other reader of a section still read plan.md alone)": {
+   "sha256": "1e6f7ba4a0b1b29759630a9f2a56b1095139575e2af5a44bdffef5df2ac6b5c4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T329 Approach (checklist part A)": {
+   "sha256": "87fbfcf9b6967e100885e8e768a85e973f2d3b434b34608159e423f767bbf4a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2581,6 +2593,58 @@
      "summary": "T238's review note 3 put T329 (readers of a rolled plan outside the plan crate) first; T328 lands first, so any feature whose plan passes the bar is rolled while only the plan crate and the tick read it whole; said to the session, T329 filed to land before T151.",
      "class": "within",
      "why": "An ordering decision, not a narrowing: FR-009 records the GM set no order for these tasks, the arbiter ruling (step 2) asked for the roll-over to be built now to clear the md-size red, and T329 stays filed, not dropped. FLAGGED for the dispatcher: review note 3 is not in this bundle, so this review cannot judge what outside readers get wrong on a rolled plan (e.g. a brief, a plan-review bundle or plan-gate reading only the stub part). If any such reader gives a wrong outcome once a plan is auto-rolled, that is a defect spread by this ordering; the session should confirm which features' plans will cross the bar before T329 lands, or land T329 first."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T329 (477 T238 rolled 477's open plan into plan/ parts and taught the plan crate and the tick to read them; every other reader of a section still read plan.md alone)",
+    "### T329 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T329-approach",
+     "summary": "Every reader outside the plan crate and the tick reads the whole plan (plan_parts::full / full_with); every writer takes a section or stub from the file holding it (plan_parts::files); a merge treats a plan/ part (new plan_parts::is_part) as plan.md, by section.",
+     "class": "within",
+     "why": "This is the remainder T238 left: sections that stand in a part must be read and handled like sections in plan.md. It adds no behavior beyond that. The parts exist because 477's plan was rolled over (the GM's concern in request.md about large, token-inefficient files), and leaving readers that miss sections would be a defect (a guard, landing or merge that answers wrongly)."
+    },
+    {
+     "id": "T329-census",
+     "summary": "The set of sites comes from one search, grep -rln 'plan\\.md' over rust/, scripts/ and the Makefile; every hit was read and the swept sites are listed by crate.",
+     "class": "within",
+     "why": "The enumeration names its search space, as required. That space is a string search over three roots, so it would miss a reader that reaches the plan through a constant or helper defined once (e.g. a PLAN path built elsewhere) or that lives outside those roots. This is noted, not ruled. The figures in the census (101 files, 223 Rust files, and the task line's 48) cannot all come from the one command, which is a wording or measurement inconsistency and not a fidelity decision."
+    },
+    {
+     "id": "T329-sites",
+     "summary": "The sites swept: the read guard, planhold, set_down_hooks, the queue's facts.rs and spec_reads.rs, coordinator_hooks Rule::Spec, touch.rs, task_withdraw, task_start, own_split, the land crate (named, review_again, carry, carry/taken, pull_stubs, pull_archive, fast_track/spec_files, take_main), arbiter bundle.rs, feature_report.rs and take-tip.sh. sync-with-main.sh needs no change of its own because it runs take-tip.sh and land --merge-archive.",
+     "class": "within",
+     "why": "This matches the task line's list. carry/taken.rs and take_main.rs are additions inside the same scope. sync-with-main.sh is accounted for. The task line names 'arbiter bundle/reviews.rs' and the block names 'bundle.rs'; the bundle cannot show whether that is one module or two files, and the block's account (the bundle carries plan.md and its parts) covers the arbiter's bundle either way."
+    },
+    {
+     "id": "T329-writers-left-to-T328",
+     "summary": "Splitting a plan, i.e. the writers' roll-over (task-add's filing, the tick's late split, file-staged's split), is left to 477 T328, which is in flight; nothing here splits a plan.",
+     "class": "within",
+     "why": "Another filed task of the same feature owns this work, so nothing is dropped. T329 keeps to the readers, as its brief says."
+    },
+    {
+     "id": "T329-history-and-lint-to-T331",
+     "summary": "Two defects are found and moved to a new task, T331, ordered to land before T328: History (plan/history.rs) reads earlier texts from plan.md's commits alone, and the plan lint's plan.md:<line> counts lines over the inlined plan, so a finding in a part names the wrong line.",
+     "class": "within",
+     "why": "The task line names these two under T329, but that line is the session's build, not the GM's words. Nothing in request.md or the spec requires them to be fixed in T329 specifically. The defects are re-homed as a filed task of the same feature, not left: FR-010 keeps 477 open until T331 is ticked, and T331 is ordered ahead of the writers' split (T328), which would spread them. T331's line is not in this bundle, and 'lands before T328' sits beside T328 being in flight. Both are noted, and neither changes the class."
+    },
+    {
+     "id": "T329-in-flight-stays-on-plan-md",
+     "summary": "task_add/in_flight.rs's take and put of a live filing's section stay on plan.md, on the ground that a filing writes its section after the parts' list in plan.md and a split leaves the newest sections there, so that section is always in plan.md. The block marks this 'Decided, not a defect.'",
+     "class": "within",
+     "why": "A site that already behaves correctly needs no change, so leaving it is within scope. This rests entirely on one premise: a split never moves a live filing's section into a part. No measurement and no test in item 9 pins that premise, and the split is the very behavior T328 is changing. If T328's split can take an in-flight filing's section, this becomes a defect owed in T328 or here. It is noted and does not block."
+    },
+    {
+     "id": "T329-order-exits-done",
+     "summary": "T329 lands after T238 and beside T328, touching none of T328's writers. Exits: red-first 0 of 4, the new tests and make builder-checks green, or record the failure and set the task down via arbiter-ask. Budget: one landing. Done: the named red-first and test-as-you-go tests pass.",
+     "class": "within",
+     "why": "These are ordering and verification choices. The tests do nothing but enforce the readers' correct handling of parts, which serves the task; they add no scope."
     }
    ]
   }

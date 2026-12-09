@@ -128,3 +128,23 @@ fn the_refusal_names_each_file_and_is_empty_for_none() {
     let head = "its Occasions line or plan section names `rust/a.rs`, `b.rs` that";
     assert!(said.starts_with(head), "{said}");
 }
+
+/// 477 T329: a plan rolled over into `plan/` parts (477 T238) - the file a task's section in a part names new is read there.
+#[test]
+fn a_section_in_a_rolled_over_part_is_read() {
+    use l7r_shared::speckit::archive::plan_parts::{END, MARK};
+    let dir = l7r_shared::tempdir::TempDir::new("named-parts");
+    let d = dir.path();
+    std::fs::create_dir_all(d.join("plan")).unwrap();
+    std::fs::write(
+        d.join("plan.md"),
+        format!("# plan\n\n{MARK}\n- `plan/01-t3.md`\n{END}\n"),
+    )
+    .unwrap();
+    std::fs::write(
+        d.join("plan/01-t3.md"),
+        "<!-- Part 1 -->\n\n### T3 (why)\n\n- `rust/one.rs`, new\n",
+    )
+    .unwrap();
+    assert!(super::refused(d, "", "T3", &tree(&[])).contains("`rust/one.rs`"));
+}

@@ -137,6 +137,16 @@ pub fn files(d: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
+/// Whether `path` (absolute, or relative from the repository or a directory above `specs/`) names a rolled-over part of a
+/// feature's plan, `specs/<feature>/plan/<name>.md` (477 T329): a file a task's section may stand in beside plan.md, read, held and
+/// merged as plan.md is.
+#[must_use]
+pub fn is_part(path: &str) -> bool {
+    let parts: Vec<&str> = path.split('/').collect();
+    let n = parts.len();
+    n >= 4 && parts[n - 4] == "specs" && parts[n - 2] == DIR && parts[n - 1].ends_with(".md")
+}
+
 /// A part's file name's number, none for a name that is no part's.
 fn number(path: &str) -> Option<usize> {
     let name = path.rsplit('/').next()?.strip_suffix(".md")?;

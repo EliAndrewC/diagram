@@ -346,3 +346,48 @@ fn the_last_open_boxes_are_told_from_the_rest() {
     assert!(!super::last_boxes(&root, "9001", &words(&["T01", "T09"])));
     assert!(!super::last_boxes(&root, "9002", &words(&["T01", "T03"])));
 }
+
+/// 477 T329: a plan rolled over into `plan/` parts (477 T238) - an unfilled stub in a part is removed from the part, and a filled
+/// section in a part refuses the withdrawal as one in plan.md does.
+#[test]
+fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there_refuses() {
+    use l7r_shared::speckit::archive::plan_parts::{END, MARK};
+    let dir = repo("withdraw-parts");
+    let root = root_of(&dir);
+    let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
+    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        &format!("{tasks}- [ ] T10 a duplicate\n- [ ] T11 worked\n"),
+    );
+    let plan = format!("# plan\n\n{MARK}\n- `plan/01-t10.md`\n{END}\n\n## T99 - the close\n");
+    put(&root, "specs/9001-x/plan.md", &plan);
+    let part = format!(
+        "<!-- Part 1 -->\n\n{}## T11 (why)\n\nfilled in\n",
+        stub("T10", false)
+    );
+    put(&root, "specs/9001-x/plan/01-t10.md", &part);
+    let worked = cli_with(&words(&["9001", "T11"]), &root, WHY, &env);
+    assert!(
+        worked
+            .stderr
+            .contains("T11's plan section has been filled in"),
+        "{}",
+        worked.stderr
+    );
+    let said = cli_with(&words(&["9001", "T10"]), &root, WHY, &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("its unfilled plan stub removed from specs/9001-x/plan/01-t10.md"),
+        "{}",
+        said.stdout
+    );
+    let left = std::fs::read_to_string(root.join("specs/9001-x/plan/01-t10.md")).unwrap();
+    assert_eq!(left, "<!-- Part 1 -->\n\n## T11 (why)\n\nfilled in\n");
+    assert_eq!(
+        std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap(),
+        plan
+    );
+}

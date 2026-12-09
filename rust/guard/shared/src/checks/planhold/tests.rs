@@ -784,3 +784,38 @@ fn a_hold_is_the_tree_its_bundle_was_built_from() {
     let restored = said.contains("the held text is written back") && back == theirs;
     assert!(restored, "{said}");
 }
+
+/// 477 T329: a held section rolled over into a `plan/` part (477 T238) is held there - an Edit of the part through it refused, a
+/// change written back into the part, named by the part's path.
+#[test]
+fn a_held_section_in_a_rolled_over_part_is_held_there() {
+    use crate::speckit::archive::plan_parts::{END, MARK};
+    let root = clone_at("parts");
+    let d = root.join("specs/900-a");
+    std::fs::create_dir_all(d.join("plan")).unwrap();
+    std::fs::write(
+        d.join("plan.md"),
+        format!("# plan\n\n{MARK}\n- `plan/01-t01.md`\n{END}\n\n## T02 other\n\nother text\n"),
+    )
+    .unwrap();
+    let body = "<!-- Part 1 -->\n\n## T01 the bath\n\nheld body of the section stands here\n\n";
+    std::fs::write(d.join("plan/01-t01.md"), body).unwrap();
+    let part = d.join("plan/01-t01.md").to_string_lossy().into_owned();
+    let mut state = json!({"plan_holds": {"h": running("T01", &[], 900.0)}});
+    let ti = json!({"file_path": part, "old_string": "held body"});
+    assert!(refusal(&state, Some(&root), "Edit", &ti, 1000.0).contains("(agent ag)"));
+    let shell = |c: String| refusal(&state, Some(&root), "Bash", &json!({"command": c}), 1000.0);
+    assert!(shell(format!("echo \"held body of the\" > {part}")).contains("running"));
+    snapshot(&mut state, Some(&root), 1000.0);
+    std::fs::write(
+        d.join("plan/01-t01.md"),
+        body.replace("held body", "CHANGED body"),
+    )
+    .unwrap();
+    let msg = restore(&mut state, Some(&root), "call");
+    assert!(msg.contains("of specs/900-a/plan/01-t01.md while"), "{msg}");
+    assert_eq!(
+        std::fs::read_to_string(d.join("plan/01-t01.md")).unwrap(),
+        body
+    );
+}

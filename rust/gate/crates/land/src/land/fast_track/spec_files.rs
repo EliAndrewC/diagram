@@ -28,7 +28,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use super::super::carry::{once, sections, spec_file, tasks_union};
+use super::super::carry::{once, plan_file, sections, spec_file, tasks_union};
 use super::super::unfinished::{git, lines};
 
 /// `git -C tree args` against the scratch index `index`: its stdout, or why not.
@@ -55,7 +55,8 @@ fn indexed(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
 /// the commit taken in), or why it is left.
 fn ruled(tree: &Path, path: &str, blobs: [Option<&str>; 3]) -> Result<String, String> {
     let tasks = spec_file(path, "tasks.md");
-    if !tasks && !spec_file(path, "plan.md") {
+    // plan.md or a rolled-over part of it (477 T329)
+    if !tasks && !plan_file(path) {
         return Err("no rule merges it".to_owned());
     }
     let mut sides = Vec::new();

@@ -18,7 +18,7 @@ use std::path::Path;
 use l7r_gate_core::Reply;
 
 use super::super::unfinished::lines;
-use super::{git, spec_file, taken};
+use super::{git, plan_file, taken};
 
 /// `land --pull-stubs <before>` in `root` (the module's doc): exit 0 whatever it found - a step after a pull never fails it - with
 /// one line naming what it committed, or a reason on stderr where git failed.
@@ -58,7 +58,8 @@ fn run(root: &Path, before: &str) -> Result<Option<String>, String> {
     };
     let mut paths: Vec<String> = changed(&ours)?;
     paths.extend(changed(&theirs)?);
-    paths.retain(|p| spec_file(p, "plan.md"));
+    // plan.md, or a rolled-over part of it (477 T329), each read by itself on each side
+    paths.retain(|p| plan_file(p));
     paths.sort();
     paths.dedup();
     let show = |r: &str, p: &str| -> Result<String, String> {
@@ -71,7 +72,9 @@ fn run(root: &Path, before: &str) -> Result<Option<String>, String> {
         if git(root, &["diff", "--quiet", "HEAD", "--", path])?.0 != 0 {
             continue;
         }
-        let dir = path.strip_suffix("plan.md").unwrap_or(path);
+        // the feature's directory, `specs/<feature>/`, the file's own or its part's
+        let dir: String = path.split_inclusive('/').take(2).collect();
+        let dir = dir.as_str();
         let side = |r: &str| -> Result<(String, String), String> {
             Ok((show(r, path)?, taken::held_at(root, r, dir)?))
         };

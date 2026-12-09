@@ -252,7 +252,9 @@ fn with_plan(root: &Path, d: &Path, parts: &mut Vec<String>, files: &mut Vec<Str
     let (plan_parts, plan) = plan_rounds(d);
     parts.extend(plan_parts);
     if files.is_empty() && plan.is_file() {
-        files.push(relative(&plan, root));
+        // plan.md and each rolled-over part it lists (477 T329), so the bundle carries the whole plan
+        let whole = l7r_shared::speckit::archive::plan_parts::files(d);
+        files.extend(whole.iter().map(|f| relative(f, root)));
     }
 }
 

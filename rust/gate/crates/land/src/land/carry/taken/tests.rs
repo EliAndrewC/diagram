@@ -86,7 +86,7 @@ fn an_open_box_s_stub_and_a_closed_box_with_no_stub_leave_the_plan_as_it_is() {
     std::fs::write(dir.path().join("plan.md"), &plan).unwrap();
     let boxes = "- [ ] T1 one\n- [x] T2 two\n";
     let ids = ["T1".to_owned(), "T2".to_owned()];
-    assert_eq!(unstubbed(dir.path(), "", boxes, &ids), Ok(None));
+    assert_eq!(unstubbed(dir.path(), "", boxes, &ids), Ok(Vec::new()));
     assert_eq!(
         std::fs::read_to_string(dir.path().join("plan.md")).unwrap(),
         plan

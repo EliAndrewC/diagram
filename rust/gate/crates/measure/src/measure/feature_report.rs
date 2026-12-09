@@ -442,7 +442,9 @@ fn tasks(
             out.extend(p.rows(task, *start, *end, &DECISION_AGENTS)?);
         }
     }
-    let plan_text = super::events::text_if_file(&d.join("plan.md"))?;
+    // read strictly, then whole: its rolled-over parts too (477 T329)
+    super::events::text_if_file(&d.join("plan.md"))?;
+    let plan_text = l7r_shared::speckit::archive::plan_parts::full(d);
     out.extend(
         [
             "",

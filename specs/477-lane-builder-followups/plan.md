@@ -54,33 +54,39 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** no.
 
-### T329 (<why: the finding or measurement that files it>)
+### T329 (477 T238 rolled 477's open plan into plan/ parts and taught the plan crate and the tick to read them; every other reader of a section still read plan.md alone)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: every reader outside the plan crate and the tick reads the whole plan (`l7r_shared::speckit::archive::plan_parts::full`, or `full_with` at a revision), and every writer that takes a section or stub out takes it from the file holding it (`plan_parts::files`); a merge treats a part (`specs/<feature>/plan/<n>.md`, the new `plan_parts::is_part`) as plan.md is treated, by section. Found by one search, `grep -rln 'plan\.md'` over rust/, scripts/ and the Makefile (101 files, 223 Rust files naming it, most in comments, tests or the Mode A engine's own unrelated plan.md; measured 2026-12-09 (grep -rln 'plan\.md' rust scripts Makefile, wc -l)), each named site read and swept:
+  - guards: the builder read guard `builder_confine_hooks/plan.rs` (`is_plan` takes a part, a search of `plan/` reaches it, `served` reads the parts' headings); the plan hold `checks/planhold.rs` (a held section is judged and written back in the file it stands in, `plan_of`; a shell redirect into a part is a write); `set_down_hooks.rs` and the queue's `facts.rs` and `policy/spec_reads.rs` (performance headings read in the whole plan, at `staged` through the queue's own reads); `coordinator_hooks.rs`'s `Rule::Spec` holds a part as it holds plan.md; `speckit/touch.rs`'s `judged` treats a part as sectioned.
+  - task crate: `task_withdraw.rs` (a filled section in a part refuses; a stub is taken from the part holding it), `task_start.rs` (the held-feature ask reads the whole plan), `own_split.rs` (a part is sectioned).
+  - land crate: `named.rs` (files a part's section names new), `hand_in/review_again.rs` (both sides whole, the ejected commit's at it), `carry.rs` (`plan_file`: a conflicted part merged by section; the record's own-entry sides and the merged plan beside a record read whole), `carry/taken.rs` (`unstubbed` over each file), `carry/pull_stubs.rs`, `pull_archive.rs`, `fast_track/spec_files.rs` (a part by section) and `take_main.rs` (the plan beside a record read whole).
+  - arbiter `bundle.rs` (the bundle carries plan.md and its parts), measure `feature_report.rs` (the decision log's skeleton reads the whole plan), `scripts/take-tip.sh` (a part is a sectioned file, cut as plan.md is; `sync-with-main.sh` runs it and `land --merge-archive`, so it needed no change of its own).
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
 ### T329 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A task whose section stands in a plan/ part is read, held, withdrawn, merged and landed as one in plan.md is: no guard, landing check or merge reads it as missing.
+2. **The constraints.** 477 T238's plan_parts (its `full`, `full_with`, `files`, `tidy`); 477 T328 (b1, in flight) owns the WRITERS' roll-over at the bar, so nothing here splits a plan (the brief's note).
+3. **Where each comes from.** O: the census above and T238's report (its CANDIDATES list, T329's line); G: the brief's "keep to the readers".
+4. **Do they describe the world here?** 477's plan.md lists 7 parts holding 15 open tasks' sections, measured 2026-12-09 (ls specs/477-lane-builder-followups/plan/; T238's report), so every reader swept here misses those sections today.
+5. **The order.** After 477 T238 (on staging); beside T328, touching none of its writers (task-add's filing, the tick's late split, file-staged's split).
+6. **The exits.** Green: red-first 0 of 4 on the old code, the new tests and `make builder-checks` green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none: one search, every hit read; the hits left are comments, tests, the plan crate T238 swept, and the Mode A engine's unrelated plan.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The red-first tests pass: the read guard's part (`a_rolled_over_plan_s_part_is_a_plan_file_served_where_its_task_s_heading_stands`), the coordinator's held part, the withdrawal's part (`a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there_refuses`), named's part (`a_section_in_a_rolled_over_part_is_read`); and, test as you go, the hold's (`a_held_section_in_a_rolled_over_part_is_held_there`), touch's, the spec reads', own-split's, the carry's part merge (`a_rolled_over_part_both_trees_changed_is_merged_by_section`) and `is_part`'s.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A builder reading a part directly passed the plan read guard; withdrawing a task whose filled section stood in a part ticked it withdrawn where it must refuse; a stub in a part stayed after a withdrawal; a landing let a task through whose part-held section named a file HEAD lacks; a held section in a part could be edited under its running review; a conflicted part stopped the carry for a hand.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
+- History (plan/history.rs) reads earlier texts from plan.md's commits alone, and the plan lint's `plan.md:<line>` counts lines over the plan with its parts inlined, so a finding in a part names a wrong line. Not fixed here: both are the plan crate's own readers, which T238 swept, and each needs its own redesign (History's version index over several files; a finding placed by file and line). Filed as T331; lands before T328.
+- `task_add/in_flight.rs`'s take and put of a live filing's section stay on plan.md: a filing writes its section after the parts' list in plan.md, where a split leaves the newest sections, so it is always there. Decided, not a defect.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 
 ### T238 (477's plan.md stood past its md-size row, every section an open task's, and every lane batch failed make done's preflight on it: ask:lane-370-stuck-on-rows-naming-no-change)
 
@@ -127,6 +133,34 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 |---|---|---|---|---|
 
 ### T330 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+### T331 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T331 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

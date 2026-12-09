@@ -277,3 +277,35 @@ fn plan_section_serves_a_glob_that_reaches_its_own_feature_s_plan() {
         &["T06"]
     ));
 }
+
+/// 477 T329: a plan rolled over into `plan/` parts (477 T238) - a part is a plan file, a search of the parts' directory reaches it,
+/// and plan-section serves a task whose heading stands in a listed part.
+#[test]
+fn a_rolled_over_plan_s_part_is_a_plan_file_served_where_its_task_s_heading_stands() {
+    assert!(is_plan("specs/477-x/plan/01-t01-to-t31.md"));
+    assert!(is_plan("/c/specs/477-x/plan/*.md"));
+    assert!(!is_plan("specs/477-x/plan/notes.txt"));
+    assert!(!is_plan("docs/plan/01-x.md"));
+    let p = "specs/477-x/plan";
+    assert_eq!(bash(&format!("grep -rn T01 {p}")), vec![format!("{p}/*")]);
+    let dir = TempDir::new("guard-plan-parts-served");
+    let home = dir.path();
+    let put = |rel: &str, text: &str| {
+        let f = home.join(rel);
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(f, text).unwrap();
+    };
+    let list = format!(
+        "# Plan\n\n{}\n- `plan/01-t01.md`\n{}\n\n### T09 (why)\n",
+        crate::shared::speckit::archive::plan_parts::MARK,
+        crate::shared::speckit::archive::plan_parts::END
+    );
+    put("specs/477-x/plan.md", &list);
+    put(
+        "specs/477-x/plan/01-t01.md",
+        "<!-- Part 1 -->\n\n### T01 (why)\n",
+    );
+    let part = "specs/477-x/plan/01-t01.md";
+    assert!(served(part, home, "477", &["T01"]));
+    assert!(!served(part, home, "477", &["T02"]));
+}

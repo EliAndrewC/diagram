@@ -71,6 +71,7 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 use l7r_shared::builder_queue::task_refs;
+use l7r_shared::speckit::archive::plan_parts;
 use l7r_shared::speckit::marks;
 
 use super::unfinished::{git, git_dir, lines, refusals};
@@ -153,6 +154,13 @@ impl Said {
 pub(super) fn spec_file(path: &str, name: &str) -> bool {
     let parts: Vec<&str> = path.split('/').collect();
     parts.len() == 3 && parts[0] == "specs" && parts[2] == name
+}
+
+/// Is `path` a feature's plan: `specs/<feature>/plan.md`, or a rolled-over part of it, `specs/<feature>/plan/<name>.md`, whose
+/// whole task sections merge by section as plan.md's do (477 T238, T329)?
+pub(super) fn plan_file(path: &str) -> bool {
+    let part = path.split('/').count() == 4 && plan_parts::is_part(path);
+    spec_file(path, "plan.md") || part
 }
 
 /// Is `path` a feature's `specs/<feature>/tasks.md`?
@@ -339,18 +347,24 @@ pub(super) const RECORD: &str = "plan-review.json";
 /// git's driver is never given (451 T495; mid-merge the work tree holds ours' plan, probed 2026-11-27).
 const NO_DRIVER: &str = "merge.plan-review.driver=false";
 
-/// The merged plan.md beside the record at `path`: the one this pass resolved where it was unmerged, else the one the pick wrote.
+/// The merged plan beside the record at `path`, whole - plan.md and each rolled-over part it lists (477 T329) - each file the one
+/// this pass resolved where it was unmerged, else the one the pick wrote; none where plan.md is not to be had.
 fn merged_plan(
     root: &Path,
     path: &str,
     merged: &[&String],
     texts: &[Option<Result<(String, &'static str), String>>],
 ) -> Option<String> {
-    let plan = format!("{}plan.md", path.strip_suffix(RECORD)?);
-    match merged.iter().position(|p| **p == plan) {
-        Some(i) => texts[i].as_ref()?.as_ref().ok().map(|(t, _)| t.clone()),
-        None => std::fs::read_to_string(root.join(&plan)).ok(),
-    }
+    let dir = path.strip_suffix(RECORD)?;
+    let read = |rel: &str| {
+        let file = format!("{dir}{rel}");
+        match merged.iter().position(|p| **p == file) {
+            Some(i) => texts[i].as_ref()?.as_ref().ok().map(|(t, _)| t.clone()),
+            None => std::fs::read_to_string(root.join(&file)).ok(),
+        }
+    };
+    read(plan_parts::PLAN)?;
+    Some(plan_parts::full_with(&read))
 }
 
 /// What tells the carried commit's OWN record entries from the rest (461 T147, `plan/merge.rs`): the plan.md beside the record at
@@ -359,10 +373,14 @@ fn merged_plan(
 /// (no ref - a commit carried from a tree by hand - names none, and its own are what its plan changed).
 fn own_sides(root: &Path, path: &str, sha: &str) -> Result<(String, String, Vec<String>), String> {
     let dir = path.strip_suffix(RECORD).unwrap_or_default();
-    let plan = format!("{dir}plan.md");
+    // the whole plan at `rev`, its rolled-over parts too (477 T329); "" where it holds no plan.md
     let at = |rev: String| -> Result<String, String> {
-        let (rc, text) = git(root, &["show", &format!("{rev}:{plan}")])?;
-        Ok(if rc == 0 { text } else { String::new() })
+        let show = |rel: &str| git(root, &["show", &format!("{rev}:{dir}{rel}")]);
+        if show(plan_parts::PLAN)?.0 != 0 {
+            return Ok(String::new());
+        }
+        let read = |rel: &str| show(rel).ok().filter(|(rc, _)| *rc == 0).map(|(_, t)| t);
+        Ok(plan_parts::full_with(&read))
     };
     let number = dir
         .trim_start_matches("specs/")
@@ -413,9 +431,10 @@ fn resolved(
     sha: &str,
 ) -> Result<(String, &'static str), String> {
     let spec = |name: &str| spec_file(path, name);
-    let named = ["tasks.md", "plan.md", "request.md", "plan-review.json"]
+    let named = ["tasks.md", "request.md", "plan-review.json"]
         .iter()
-        .any(|name| spec(name));
+        .any(|name| spec(name))
+        || plan_file(path);
     let prose = words::kind(path);
     let records = Path::new(path)
         .extension()
@@ -478,7 +497,7 @@ fn ruled(
             None => (ledger::union(root, &files)?, ledger::UNION),
         });
     }
-    if spec("plan.md") {
+    if plan_file(path) {
         return Ok((
             sections::merged(&sides[0], &sides[1], &sides[2])?,
             "by section",

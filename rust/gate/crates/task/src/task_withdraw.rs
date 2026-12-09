@@ -7,8 +7,8 @@
 //!   reader of a closed task already takes - the state rule and `make speckit-todo` count it ticked, the feature report counts it of
 //!   the total, the next tick archives its block to tasks-done.md - so no reader is taught a new mark; the word is a spec's own
 //!   closing status (`speckit::CLOSING`). It gets no `verify: DONE.` line: nothing was verified.
-//! - ITS UNFILLED PLAN STUB REMOVED from plan.md: the template `make task-add` wrote for the id, with or without the performance
-//!   checklist, byte for byte. A section that has been filled in, or one `plan-review.json` holds a verdict for, is refused: that task
+//! - ITS UNFILLED PLAN STUB REMOVED from plan.md, or the rolled-over part holding it (477 T329): the template `make task-add` wrote
+//!   for the id, with or without the performance checklist, byte for byte. A section that has been filled in, or one `plan-review.json` holds a verdict for, is refused: that task
 //!   was worked, and it closes by a landing.
 //! - WHO AND WHY, one `TaskWithdrawn` line a task in the feature's event log, through the hooks' writer (the tree, the session).
 //!
@@ -29,6 +29,7 @@ use l7r_shared::builder_pool;
 use l7r_shared::escape::enough;
 use l7r_shared::guards::event_log_hooks::append_row_with;
 use l7r_shared::py_text::strip;
+use l7r_shared::speckit::archive::plan_parts;
 use l7r_shared::speckit::{marks, tasks as archive};
 use serde_json::{json, Value};
 
@@ -214,8 +215,10 @@ fn withdraw(
     let number = name.split('-').next().unwrap_or_default().to_owned();
     let (tasks_path, plan_path) = (d.join("tasks.md"), d.join("plan.md"));
     let common = PathBuf::from(common_text(&root)?);
+    // the whole plan, its rolled-over parts too (477 T329): a filled section in a part refuses as one in plan.md does
     let plan = if plan_path.is_file() {
-        read_strict(&plan_path)?
+        read_strict(&plan_path)?;
+        plan_parts::full(&d)
     } else {
         String::new()
     };
@@ -256,18 +259,25 @@ fn withdraw(
         )));
     }
     let date = &utc_text(now_secs())[..10];
-    let (mut text, mut plan) = (read.tasks.clone(), read.plan.clone());
+    let mut text = read.tasks.clone();
+    // each file a stub may stand in, plan.md and its rolled-over parts (477 T329), the stub taken from the one holding it
+    let mut plans: Vec<(PathBuf, String, bool)> = plan_parts::files(&d)
+        .into_iter()
+        .filter(|p| p.is_file())
+        .map(|p| read_strict(&p).map(|t| (p, t, false)))
+        .collect::<Raise<_>>()?;
     let mut out = String::new();
     let rel = |p: &Path| p.strip_prefix(&root).unwrap_or(p).display().to_string();
     for t in tasks {
         text = ticked(&text, t, date, why);
-        let stub = without_stub(&plan, t).ok().flatten();
-        let said = if stub.is_some() {
-            format!(", its unfilled plan stub removed from {}", rel(&plan_path))
-        } else {
-            String::new()
-        };
-        plan = stub.unwrap_or(plan);
+        let mut said = String::new();
+        for (path, plan, changed) in &mut plans {
+            if let Ok(Some(left)) = without_stub(plan, t) {
+                said = format!(", its unfilled plan stub removed from {}", rel(path));
+                (*plan, *changed) = (left, true);
+                break;
+            }
+        }
         let _ = writeln!(
             out,
             "task-withdraw: {name} {t} ticked `Withdrawn {date}: {why}` in {}{said}",
@@ -276,10 +286,11 @@ fn withdraw(
     }
     write_file(&tasks_path, text.as_bytes())?;
     let mut changed = rel(&tasks_path);
-    if plan != read.plan {
-        write_file(&plan_path, plan.as_bytes())?;
-        let _ = write!(changed, " {}", rel(&plan_path));
+    for (path, plan, _) in plans.iter().filter(|p| p.2) {
+        write_file(path, plan.as_bytes())?;
+        let _ = write!(changed, " {}", rel(path));
     }
+    let _ = plan_parts::tidy(&d);
     let recorded = record(&root, name, tasks, why, env);
     let _ = writeln!(
         out,

@@ -744,7 +744,9 @@ fn open_where(
         let plan = if !perf || boxes.is_empty() || !plan_path.is_file() {
             String::new()
         } else {
-            read(&plan_path)?
+            // read strictly, then whole: its rolled-over parts' checklist headings too (477 T329)
+            read(&plan_path)?;
+            crate::speckit::archive::plan_parts::full(&root.join("specs").join(&feature))
         };
         let headings: String = plan
             .lines()

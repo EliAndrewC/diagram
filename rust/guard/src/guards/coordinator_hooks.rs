@@ -124,6 +124,8 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
         .collect();
     let rule = match parts.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["specs", _, "spec.md" | "plan.md"] => Rule::Spec,
+        // a rolled-over part of the plan, held as plan.md is (477 T329)
+        ["specs", _, "plan", name] if name.ends_with(".md") => Rule::Spec,
         ["rust" | "scripts", _, ..] => Rule::Code,
         _ => return None,
     };

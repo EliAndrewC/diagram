@@ -28,7 +28,7 @@ TIP=${1:?usage: take-tip.sh [--owed] <tip>}
 read -r -d '' PYLIB <<'PY'
 import json, os, re, shutil, subprocess, sys, tempfile
 # a feature's sectioned files, under specs/<feature>/: merged piece by piece where the line merge conflicts
-SECTIONED = re.compile(r'specs/[^/]+/(plan\.md|tasks\.md|plan-review\.json)$')
+SECTIONED = re.compile(r'specs/[^/]+/(plan\.md|plan/[^/]+\.md|tasks\.md|plan-review\.json)$')
 # the review ledger's month files (484 T04), merged at the take by line (451 T105): the tree's `make ledger-owed` rows and the tip's beside them
 LEDGER = (re.compile(r'docs/records/review-ledger/[0-9]{4}-[0-9]{2}(-[0-9]+)?\.md$'), 'review-ledger.md')
 # a feature's archive - its index, its note (464 T133) and a part (465 T06) - and its flat done files (465 T13): a merge of commits
@@ -320,7 +320,8 @@ def take(root, tip):
     def sectioned(p):
         # the name `units` cuts a sectioned file by, or None
         m = SECTIONED.match(p)
-        return m.group(1) if m else LEDGER[1] if LEDGER[0].match(p) else None
+        # a rolled-over part of the plan (`plan/<n>.md`, 477 T238) is cut as plan.md is (477 T329)
+        return ('plan.md' if m.group(1).startswith('plan/') else m.group(1)) if m else LEDGER[1] if LEDGER[0].match(p) else None
     def merged(p, ours):
         # (the merged bytes, None), or (None, what conflicts): git's line merge; a sectioned file whose line merge conflicts merged
         # piece by piece, its conflict named by the piece (a JSON or ledger hunk is never taken whole); any other, its pure-addition

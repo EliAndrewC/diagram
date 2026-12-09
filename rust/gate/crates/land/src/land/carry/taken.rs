@@ -222,39 +222,44 @@ pub(super) fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {
     Ok(said)
 }
 
-/// `dir`'s plan.md in `root`'s working tree without the unfilled stub of each of `ids` whose box in `boxes` (the tasks and their
-/// archive) is ticked, staged; the file so changed with the ids, or nothing (468 T70). WHY: a withdrawal removes its task's stub and a
+/// `dir`'s plan.md and its rolled-over parts (477 T329) in `root`'s working tree without the unfilled stub of each of `ids` whose box
+/// in `boxes` (the tasks and their archive) is ticked, staged; each file so changed with the ids (468 T70). An emptied part is left
+/// for the tick's archive to tidy. WHY: a withdrawal removes its task's stub and a
 /// tick never leaves one unfilled, so a stub standing beside a closed box is the other side's older copy - 470 T35's hand-in re-added
 /// 468 T67's 29-line stub beside staging's withdrawal. A section filled in is a decision, left for the plan review to name.
-fn unstubbed(
-    root: &Path,
-    dir: &str,
-    boxes: &str,
-    ids: &[String],
-) -> Result<Option<String>, String> {
-    let plan_md = format!("{dir}plan.md");
-    let Ok(mut plan) = std::fs::read_to_string(root.join(&plan_md)) else {
-        return Ok(None);
-    };
-    let mut gone = Vec::new();
-    for id in ids {
-        if !closed(boxes, id) || gone.contains(id) {
+fn unstubbed(root: &Path, dir: &str, boxes: &str, ids: &[String]) -> Result<Vec<String>, String> {
+    let mut said = Vec::new();
+    // plan.md and each rolled-over part it lists (477 T329), a stub dropped from the file holding it
+    for file in archive::plan_parts::files(&root.join(dir)) {
+        let Ok(mut plan) = std::fs::read_to_string(&file) else {
+            continue;
+        };
+        let mut gone = Vec::new();
+        for id in ids {
+            if !closed(boxes, id) || gone.contains(id) {
+                continue;
+            }
+            if let Ok(Some(left)) = without_stub(&plan, id) {
+                plan = left;
+                gone.push(id.clone());
+            }
+        }
+        if gone.is_empty() {
             continue;
         }
-        if let Ok(Some(left)) = without_stub(&plan, id) {
-            plan = left;
-            gone.push(id.clone());
-        }
+        let rel = file
+            .strip_prefix(root)
+            .unwrap_or(&file)
+            .display()
+            .to_string();
+        std::fs::write(&file, plan).map_err(super::super::io)?;
+        git(root, &["add", "--", &rel])?;
+        said.push(format!(
+            "{rel} (a closed task's stub, dropped: {})",
+            gone.join(", ")
+        ));
     }
-    if gone.is_empty() {
-        return Ok(None);
-    }
-    std::fs::write(root.join(&plan_md), plan).map_err(super::super::io)?;
-    git(root, &["add", "--", &plan_md])?;
-    Ok(Some(format!(
-        "{plan_md} (a closed task's stub, dropped: {})",
-        gone.join(", ")
-    )))
+    Ok(said)
 }
 
 /// `dir`'s tasks.md and its archive at `rev` in `root`, read as one (spec-lint's taken-id reading, 468 T12); a file `rev` lacks is empty.

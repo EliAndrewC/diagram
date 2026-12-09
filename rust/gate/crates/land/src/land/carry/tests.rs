@@ -817,3 +817,47 @@ fn a_committed_pick_with_no_conflict_after_the_clean_form_declined_is_carried() 
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     assert!(root.join("rust/clean.rs").exists());
 }
+
+/// 477 T329: a plan rolled over into `plan/` parts (477 T238) - two trees each adding to a task's section in the same part conflict
+/// there, and the carry merges the part by section as it does plan.md, keeping both.
+#[test]
+fn a_rolled_over_part_both_trees_changed_is_merged_by_section() {
+    let (dir, root) = repo("carry-part");
+    let part = "specs/451-x/plan/01-t9.md";
+    let base = "<!-- Part 1 -->\n\n### T9 (nine)\n\nnine words\n\n### T10 (ten)\n\nten words\n";
+    commit(
+        &root,
+        "a part",
+        &[("Makefile", "quick:\n\t@true\n"), (part, base)],
+    );
+    layout(&root);
+    at_builder(&root);
+    let mut trees = Vec::new();
+    for (name, add) in [
+        ("one", "### T10 Approach (checklist part A)\n\nfrom one\n"),
+        ("two", "### T11 (eleven)\n\nfrom two\n"),
+    ] {
+        let tree = dir.join(name);
+        git(
+            &root,
+            &["worktree", "add", "-q", "-b", name, &tree.to_string_lossy()],
+        );
+        commit(
+            &tree,
+            &format!("{name}'s section"),
+            &[(part, &format!("{base}\n{add}"))],
+        );
+        trees.push(tree);
+    }
+    let (code, out, err) = carried(&root, &trees[0]);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    let (code, out, err) = carried(&root, &trees[1]);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    has(&out, "resolved specs/451-x/plan/01-t9.md (by section)");
+    let merged = std::fs::read_to_string(root.join(part)).unwrap();
+    let both = merged.contains("from one") && merged.contains("from two");
+    assert!(
+        both && merged.starts_with("<!-- Part 1 -->\n\n### T9 (nine)"),
+        "{merged}"
+    );
+}
