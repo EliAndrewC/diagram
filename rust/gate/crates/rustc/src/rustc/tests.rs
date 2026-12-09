@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use super::cover::{cover_dir, uncovered_each};
+use super::kept::{declared_readers, unnamed_readers};
 use super::{
     answer, check, content_ids, crates, dead_public, declared_reads, dispatch, features_but,
     kept_reads, lcov_missed, own, parse, relative, run, tail, undeclared, verdict_key, Reads,
@@ -43,6 +44,7 @@ mod prewarm_late_red;
 mod prewarm_slow;
 mod prewarm_stranded;
 mod prewarm_yield;
+mod readers;
 mod room;
 mod runlock;
 mod side;

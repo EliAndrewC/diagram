@@ -21,11 +21,11 @@ pub(super) fn tests_side_by_side(
     cmd: &str,
     asked: &[(&PathBuf, Option<(Verdict, bool)>)],
 ) -> BTreeMap<PathBuf, Ran> {
-    let owed: Vec<(&PathBuf, &[String])> = asked
+    let owed: Vec<(&PathBuf, (&[String], &[String]))> = asked
         .iter()
         .filter_map(|(m, a)| match a {
             Some((verdict, false)) if !verdict.exes.is_empty() => {
-                Some((*m, verdict.exes.as_slice()))
+                Some((*m, (verdict.exes.as_slice(), verdict.readers.as_slice())))
             }
             _ => None,
         })
@@ -35,8 +35,8 @@ pub(super) fn tests_side_by_side(
     std::thread::scope(|s| {
         for _ in 0..side_by_side(owed.len()) {
             s.spawn(|| {
-                while let Some((manifest, exes)) = next(&queue) {
-                    let ran = run_built(world, cmd, manifest, exes);
+                while let Some((manifest, ran_of)) = next(&queue) {
+                    let ran = run_built(world, cmd, manifest, *ran_of);
                     done.lock()
                         .unwrap_or_else(std::sync::PoisonError::into_inner)
                         .insert((*manifest).clone(), ran);
@@ -52,7 +52,12 @@ pub(super) fn tests_side_by_side(
 /// `TMPDIR` (`leak_checked`, T101) - in cargo's order, stopping at the first that fails as cargo does; then its doctests, where its
 /// sources hold a doc comment's code block, through `cargo test --doc`, the one part of `cargo test` that is no binary.
 /// Its `test` phase line is the whole crate's run, binaries and doctests (feature 451 T05).
-fn run_built(world: &World, cmd: &str, manifest: &Path, exes: &[String]) -> Ran {
+fn run_built(
+    world: &World,
+    cmd: &str,
+    manifest: &Path,
+    (exes, readers): (&[String], &[String]),
+) -> Ran {
     let dir = manifest.parent().unwrap_or(Path::new("."));
     let began = std::time::SystemTime::now();
     // each binary watched: one run past its bound recorded alive, the first record named on the line (`alive.rs`, feature 451 T463)
@@ -92,6 +97,11 @@ fn run_built(world: &World, cmd: &str, manifest: &Path, exes: &[String]) -> Ran 
         // of its record, and the test lines are taken out of the output the checks read (`alive::split`, 451 T470)
         let mut words = own(&alive::TIMES);
         words.extend(world.only.iter().cloned());
+        // a crate whose binaries passed whole runs its readers of the tree alone where only its reads moved (477 T122,
+        // `kept/readers.rs`); a builder's filter is its own, never widened by them
+        if world.only.is_empty() {
+            words.extend(readers.iter().cloned());
+        }
         let only: Vec<&str> = world.only.iter().map(String::as_str).collect();
         for exe in exes {
             let (ran, got) = run_seen(Some(dir), exe, &words, &env, Some(&bound));

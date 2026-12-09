@@ -8,6 +8,29 @@ publish = false
 # What the tests read of the tree at run time (feature 449 T93): the checks' tests run over the real tree (file-scale, stale dirs, research pointers, question size, the spec lint's template, the run floor's ratchets), and the checks of the documents and agent files ported from six Python tests by feature 449 T133 (`checks/documents/`: `.claude/agents/`, `.claude/settings*.json`, `.claude/workflows/check-wave.js`, `scripts/`, `rust/guard/src/`, the Makefile, the CLAUDE.md files, `docs/`, `docs/guidance/engine/gate.md`, `.specify/`, `pyproject.toml`, `l7r/`). A change there runs them again.
 [package.metadata.l7r]
 reads = ["."]
+# The tests that read it (477 T122, `rustc/kept/readers.rs`): where the test binary passed whole and only the tree moved, these alone run
+# - 75 of 407 tests, 5.4 s of 29.3 s run one at a time (2026-12-08). A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel())
+# outside them is refused by `make rust-test` until it is named here.
+readers = [
+  "checks::documents::",
+  "checks::guard_deps::feature_sets::",
+  "checks::tests::a_crate_naming_the_guard_is_refused_naming_l7r_shared_and_the_real_tree_passes",
+  "checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths",
+  "checks::md_size::tests::the_trees_rows_declare_a_features_tasks_and_plan_naming_their_roll_over",
+  "checks::measurement_doc::tests::the_real_tree_names_every_measurement_target_and_module",
+  "checks::process_coverage::tests::the_real_notes_and_ledger_pass",
+  "checks::process_self_assessment::run::dispute::tests::the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it",
+  "checks::process_self_assessment::run::dispute::tests::a_dispute_past_the_cap_is_asked_through_the_real_make_arbiter_ask_and_its_real_ruling_read_back",
+  "checks::question_size::tests::every_question_page_of_the_record_is_found_and_the_cap_admits_the_first_split_under_it",
+  "checks::research_pointers::tests::every_pointer_in_the_repository_resolves_to_a_fragment",
+  "checks::research_pointers::tests::the_download_lists_parts_folder_is_a_current_directory",
+  "checks::run_plausible::tests::the_dry_run_floor_still_reads_the_ratchet_s_baseline",
+  "checks::run_plausible::tests::the_floor_catches_the_known_dry_runs_in_the_recorded_history",
+  "checks::rust_tooling::tests::the_detector_finds_a_real_reader_on_the_real_tree",
+  "checks::spec_figures::tests::the_spec_template_does_not_trip_it",
+  "checks::spec_lint::tests::this_feature_s_own_spec_passes_checks_1_and_3",
+  "checks::stale_dirs::tests::the_tree_is_clean",
+]
 
 [dependencies]
 fancy-regex = { workspace = true }

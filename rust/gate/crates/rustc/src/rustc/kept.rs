@@ -16,10 +16,17 @@ use super::{crates, own, re, run, rust_text, World};
 
 pub(super) mod alone;
 mod code;
+mod readers;
+mod run_key;
 pub(super) mod stood;
 mod test_files;
 use crate::Reply;
 pub(super) use alone::Told;
+#[cfg(test)]
+pub(super) use readers::unnamed_readers;
+pub(super) use readers::{declared_readers, readers_refused, readers_said};
+pub(super) use run_key::Covered;
+use run_key::{keyed, run_key};
 use stood::{keep_line, kept_lines, line_of, now, time_of};
 pub(super) use test_files::test_only;
 
@@ -96,13 +103,18 @@ pub(super) fn kept_reads(cmd: &str) -> Option<Reads> {
 /// the other crates' files too, but the append-only records): a change to one runs its tests again. Before T93 every crate's tests were keyed on the whole tree, so editing a
 /// spec ran all eighteen.
 pub(super) fn declared_reads(manifest: &Path) -> Vec<String> {
+    metadata_list(manifest, "reads")
+}
+
+/// A list of the manifest's `[package.metadata.l7r]`: `reads`, or `readers` (477 T122, `kept/readers.rs`).
+fn metadata_list(manifest: &Path, key: &str) -> Vec<String> {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
     let section = re(r"(?ms)^\[package\.metadata\.l7r\]\n(.*?)(?:^\[|\z)")
         .captures(&text)
         .ok()
         .flatten()
         .map_or(String::new(), |c| c[1].to_owned());
-    let list = re(r"(?ms)^reads\s*=\s*\[(.*?)\]")
+    let list = re(&format!(r"(?ms)^{key}\s*=\s*\[(.*?)\]"))
         .captures(&section)
         .ok()
         .flatten()
@@ -510,7 +522,7 @@ fn binary_key(
     kept: &Kept,
     told: &Told,
     passed: &mut bool,
-) -> Option<(String, Vec<String>)> {
+) -> Option<(String, Option<String>, Vec<String>)> {
     let args = binary_args(cmd);
     let began = std::time::SystemTime::now();
     // in the lane it was told: a build of this crate alone takes the small lane, never a wide slot (feature 451 T347)
@@ -525,57 +537,14 @@ fn binary_key(
         return None;
     }
     let exes: Vec<&Path> = exes.iter().map(Path::new).collect();
-    Some((run_key(&world.root, manifest, kept, "binary", &exes), order))
-}
-
-/// A run's key over built binaries: `tag`, the compiler, each binary's bytes, and every input of the crate's tests but its Rust
-/// sources - which the binaries are - and all of what it declares it reads ([`binary_key`]'s, and the coverage run's, 462 T574).
-fn run_key(root: &Path, manifest: &Path, kept: &Kept, tag: &str, exes: &[&Path]) -> String {
-    let mut hash: Vec<u8> = format!("{tag}\n{}\n", kept.compiler).into_bytes();
-    for exe in exes {
-        hash.extend(format!("{}\n", hash_file(exe)).into_bytes());
-    }
-    let declared = declared_reads(manifest);
-    for (path, id) in inputs(root, manifest, Reads::Tests, &kept.all, &kept.ids) {
-        if !crate::checks::has_ext(path, "rs") || declared.iter().any(|d| under(path, d)) {
-            hash.extend(format!("{path} {id}\n").into_bytes());
-        }
-    }
-    sha256::hex(&hash)
-}
-
-/// A COVERAGE RUN KEPT BY ITS INSTRUMENTED BINARY (462 T574, the sound form of 462 T572): asked after the coverage build, where the
-/// crate's coverage key moved. Its key is [`run_key`] over the instrumented test binary the build named; one among the last eight
-/// that passed coverage clean stands, so the crate runs no test and no report - the run reads nothing else the key leaves out: its
-/// lines are the binary's coverage map, its tests the binary's code. WHY (measured 2026-11-28 in diagram-backlog-t269, the sha256 of
-/// each crate's newest instrumented test binary before and after): a body edit of `l7r_shared`'s `lane_wake::runner_lives` left 29
-/// of 35 instrumented binaries byte for byte the same, while every one of the 34 owed crates ran its tests and report again, 91 s
-/// wall of a 351 s cover step. A fresh run (`L7R_RUST_FRESH`) stands on nothing, and still keeps what it finds clean.
-pub(super) struct Covered {
-    at: Option<PathBuf>,
-    kept: Vec<String>,
-    key: String,
-}
-
-impl Covered {
-    /// The instrumented binary `exe`'s kept result for `manifest`, and whether it stands.
-    pub(super) fn ask(world: &World, manifest: &Path, kept: &Kept, exe: &Path) -> (Self, bool) {
-        let at = kept_path(&kept.git_dir, "cover-binary", manifest);
-        let covered = Covered {
-            kept: kept_lines(at.as_deref()),
-            at,
-            key: run_key(&world.root, manifest, kept, "cover-binary", &[exe]),
-        };
-        let stands = !world.no_reuse
-            && covered.at.is_some()
-            && line_of(&covered.kept, &covered.key).is_some();
-        (covered, stands)
-    }
-
-    /// A clean coverage run: its binary's key kept.
-    pub(super) fn keep(self) {
-        keep_line(self.at.as_deref(), self.kept, Some(self.key), Some(now()));
-    }
+    // the key it passed WHOLE under, but for its declared reads: asked only of a crate naming its readers (477 T122)
+    let own = (!declared_readers(manifest).is_empty())
+        .then(|| readers::own_key(&world.root, manifest, kept, &exes));
+    Some((
+        run_key(&world.root, manifest, kept, "binary", &exes),
+        own,
+        order,
+    ))
 }
 
 /// The binary key's build: the crate's test build, its binaries named as JSON; the counting build's with every feature. The pre-warm
@@ -813,6 +782,10 @@ pub(super) struct Verdict {
     pub(super) told: Told,
     /// Where the key stands, when the green it stands on was kept (477 T91, `kept/stood.rs`): none where its line names no time.
     pub(super) stood: Option<u64>,
+    /// Its binaries' key without the declared reads, for a crate naming its readers (477 T122, `kept/readers.rs`).
+    whole: readers::Whole,
+    /// The readers to run alone: the binaries passed whole and only the declared reads moved since. None runs the whole crate.
+    pub(super) readers: Vec<String>,
 }
 
 impl Verdict {
@@ -850,6 +823,8 @@ impl Verdict {
             built: false,
             told: Told::wide(),
             stood: None,
+            whole: readers::Whole::default(),
+            readers: Vec::new(),
         };
         if world.no_reuse || verdict.key.is_none() {
             return (verdict, false);
@@ -866,11 +841,13 @@ impl Verdict {
             if let Some(k) = k {
                 verdict.told = Told::of(world, cmd, manifest, k, &binary_args(cmd));
             }
-            if let Some((binary, exes)) = k.and_then(|k| {
+            if let Some((binary, whole, exes)) = k.and_then(|k| {
                 binary_key(world, cmd, manifest, k, &verdict.told, &mut verdict.built)
             }) {
                 verdict.binary = Some(binary);
                 verdict.exes = exes;
+                let git_dir = k.map_or("", |k| k.git_dir.as_str());
+                (verdict.whole, verdict.readers) = readers::Whole::ask(git_dir, manifest, whole);
             }
             verdict.passed_at = k.and_then(|k| kept_path(&k.git_dir, "binary", manifest));
             verdict.passed = kept_lines(verdict.passed_at.as_deref());
@@ -927,6 +904,7 @@ impl Verdict {
             self.binary,
             Some(now()),
         );
+        self.whole.keep();
     }
 }
 

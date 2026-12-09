@@ -1,0 +1,185 @@
+//! THE TESTS THAT READ THE TREE KEYED APART (477 T122): a crate that names its tree-reading tests (`[package.metadata.l7r] readers`)
+//! runs only them where its test binaries already passed whole and only what it declares it reads moved.
+
+use super::*;
+
+/// A cargo whose test build names one executable, `exe` beside it; every other call passes.
+const ONE_BINARY: &str = r#"case "$1 $2" in
+  "test --no-run") echo '{"executable":"'"$(dirname "$0")"'/exe","target":{"kind":["lib"],"name":"a"}}';;
+esac
+exit 0"#;
+
+/// Crate `a` reads `scripts/` and names `tree::reads` its one reader; `b` reads nothing. `exe` is the fake build's binary.
+fn readers_world() -> (TempDir, Held<World>) {
+    let (root, a, _) = kept_crates();
+    std::fs::write(
+        &a,
+        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\n# the one test that reads scripts/\nreaders = [\"tree::reads\"]\n",
+    )
+    .unwrap();
+    std::fs::create_dir_all(root.join("scripts")).unwrap();
+    std::fs::write(root.join("scripts/x.sh"), "one\n").unwrap();
+    let world = world_with(&root, ONE_BINARY);
+    test_binary(&world.target.join("exe"), "binary one");
+    (root, world)
+}
+
+/// The calls of `exe`, each with its words.
+fn exe_calls(world: &World) -> Vec<String> {
+    calls(world)
+        .into_iter()
+        .filter(|c| c.starts_with("exe exe"))
+        .collect()
+}
+
+const WHOLE: &str = "exe exe -Z unstable-options --report-time";
+const READERS: &str = "exe exe -Z unstable-options --report-time tree::reads";
+
+#[test]
+fn a_moved_read_over_a_binary_that_passed_whole_runs_the_named_readers_alone() {
+    let (root, world) = readers_world();
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    assert_eq!(exe_calls(&world), [WHOLE, WHOLE]);
+    // a declared read moved, the binary did not: the readers alone run, and their green is the crate's
+    std::fs::write(root.join("scripts/x.sh"), "two\n").unwrap();
+    let read = answer(&world, "test", &[], false);
+    assert_eq!(read.code, 0, "{}", read.stderr);
+    assert_eq!(exe_calls(&world)[2..], [READERS]);
+    assert!(
+        read.stdout.contains("rust-checks: test on rust/a: its binary passed whole and only what its tests declare they read moved - its readers alone run: tree::reads\n"),
+        "{}",
+        read.stdout
+    );
+    assert!(answer(&world, "test", &[], false)
+        .stdout
+        .contains("test unchanged on rust/a"));
+    assert_eq!(exe_calls(&world).len(), 3);
+    // a red readers' run is kept as no green: the next asks them again
+    crate::write_executable(
+        &world.target.join("exe"),
+        "#!/bin/sh\n# binary one\necho \"exe $(basename \"$0\") $*\" >> \"$(dirname \"$0\")/calls\"\n[ -f \"$(dirname \"$0\")/red\" ] && exit 101\necho 'test result: ok. 1 passed'\n",
+    );
+    std::fs::write(world.target.join("red"), "").unwrap();
+    // the binary's bytes moved with its script: a whole run, red, keeps nothing
+    std::fs::write(root.join("scripts/x.sh"), "three\n").unwrap();
+    assert_eq!(answer(&world, "test", &[], false).code, 1);
+    std::fs::remove_file(world.target.join("red")).unwrap();
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    assert_eq!(exe_calls(&world)[3..], [WHOLE, WHOLE]);
+    std::fs::write(world.target.join("red"), "").unwrap();
+    std::fs::write(root.join("scripts/x.sh"), "four\n").unwrap();
+    assert_eq!(answer(&world, "test", &[], false).code, 1);
+    std::fs::remove_file(world.target.join("red")).unwrap();
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    assert_eq!(exe_calls(&world)[5..], [READERS, READERS]);
+}
+
+#[test]
+fn a_crate_naming_no_readers_or_a_builder_s_filter_runs_as_before() {
+    let (root, world) = readers_world();
+    let a = root.join("rust/a/Cargo.toml");
+    std::fs::write(
+        &a,
+        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\n",
+    )
+    .unwrap();
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    std::fs::write(root.join("scripts/x.sh"), "two\n").unwrap();
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    assert_eq!(exe_calls(&world), [WHOLE, WHOLE, WHOLE]);
+    // a builder's filter is its own words, never widened by the readers'
+    std::fs::write(
+        &a,
+        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::reads\"]\n",
+    )
+    .unwrap();
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    std::fs::write(root.join("scripts/x.sh"), "three\n").unwrap();
+    let only = world.map(|w| World {
+        only: vec!["a::other".to_owned()],
+        ..w
+    });
+    assert_eq!(answer(&only, "test", &["rust/a".to_owned()], false).code, 0);
+    assert_eq!(
+        exe_calls(&only).last().unwrap(),
+        "exe exe -Z unstable-options --report-time a::other"
+    );
+}
+
+#[test]
+fn every_test_that_names_the_tree_is_a_named_reader_or_the_run_is_refused() {
+    let (root, world) = readers_world();
+    let src = root.join("rust/a/src");
+    std::fs::create_dir_all(src.join("tree")).unwrap();
+    std::fs::write(
+        src.join("lib.rs"),
+        "mod tree;\nconst R: &str = env!(\"CARGO_MANIFEST_DIR\");\nfn g() { top() }\n",
+    )
+    .unwrap();
+    // a test that names the tree, a helper whose callers do, and a module-wide reader
+    std::fs::write(
+        src.join("tree.rs"),
+        "mod deep;\n#[test]\nfn reads() { let _ = env!(\"CARGO_MANIFEST_DIR\"); }\nfn real() -> String { top() }\n#[test]\n#[ignore]\nfn helped() { real(); }\n#[test]\nfn plain() {}\n",
+    )
+    .unwrap();
+    std::fs::write(src.join("tree/deep.rs"), "fn f() { toplevel() }\n").unwrap();
+    let a = root.join("rust/a/Cargo.toml");
+    let found = [a.clone()];
+    assert_eq!(
+        unnamed_readers(&root, &found),
+        [
+            "rust/a/src/lib.rs:2 (the crate's root)".to_owned(),
+            "rust/a/src/lib.rs:3 g".to_owned(),
+            "rust/a/src/tree/deep.rs:1 tree::deep::f".to_owned(),
+            "rust/a/src/tree.rs:4 tree::real".to_owned()
+        ]
+    );
+    let refused = answer(&world, "test", &[], false);
+    assert_eq!(refused.code, 1);
+    assert_eq!(refused.stderr, "rust-checks: these tests name the tree outside their crate (CARGO_MANIFEST_DIR, top(), toplevel()), but their crate's Cargo.toml names other readers (`readers`), so a run of the readers alone would skip them:\n  rust/a/src/lib.rs:2 (the crate's root)\n  rust/a/src/lib.rs:3 g\n  rust/a/src/tree/deep.rs:1 tree::deep::f\n  rust/a/src/tree.rs:4 tree::real\nadd each test that reaches it - its path, or its module's ending in `::` - to `readers = [...]` beside `reads`\n");
+    assert!(calls(&world).is_empty(), "refused before any cargo");
+    std::fs::write(
+        &a,
+        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::reads\", \"tree::helped\", \"tree::deep::\"]\n",
+    )
+    .unwrap();
+    assert_eq!(
+        unnamed_readers(&root, &found).len(),
+        2,
+        "the root's two lines alone"
+    );
+    std::fs::write(src.join("lib.rs"), "mod tree;\n").unwrap();
+    assert!(unnamed_readers(&root, &found).is_empty());
+    // a crate naming no readers is never asked
+    std::fs::write(
+        &a,
+        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\n",
+    )
+    .unwrap();
+    assert!(unnamed_readers(&root, &found).is_empty());
+    assert_eq!(declared_readers(&a), Vec::<String>::new());
+}
+
+/// Under `"."` the crate's own files and the workspace's manifests stay in the binaries' key without the reads: any of its tests may
+/// read them, so a move there runs the whole crate.
+#[test]
+fn under_the_whole_tree_the_crate_s_own_files_and_the_manifests_run_it_whole() {
+    let (root, world) = readers_world();
+    std::fs::write(
+        root.join("rust/a/Cargo.toml"),
+        "[package]\n[package.metadata.l7r]\nreads = [\".\"]\nreaders = [\"tree::reads\"]\n",
+    )
+    .unwrap();
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    std::fs::write(root.join("scripts/x.sh"), "two\n").unwrap();
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    std::fs::write(root.join("rust/a/fixture.txt"), "one\n").unwrap();
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    std::fs::write(root.join("rust/Cargo.toml"), "[workspace]\n# moved\n").unwrap();
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    // a's runs: whole, its readers, whole on its own file, whole on the manifest (b runs whole on the manifest too)
+    assert_eq!(
+        exe_calls(&world),
+        [WHOLE, WHOLE, READERS, WHOLE, WHOLE, WHOLE]
+    );
+}

@@ -633,6 +633,9 @@ fn answer_wide(
         if !blind.is_empty() {
             return undeclared_refusal(world, &blind);
         }
+        if let Some(refused) = kept::readers_refused(&world.root, &found) {
+            return refused;
+        }
     }
     let inputs = reads.map(|r| Kept::read(world, cmd, r, &found));
     // the correctness tier's crates (feature 461 T188, `changed.rs`): those whose own files changed, not the crates built on them
@@ -685,6 +688,7 @@ fn answer_wide(
             across::mark(world, cmd, manifest, inputs.as_ref());
             continue;
         }
+        stdout.push_str(&kept::readers_said(world, cmd, &shown, &verdict.readers));
         let (lane, ids) = ((verdict.built, &verdict.told), inputs.as_ref());
         let mut done = together
             .remove(manifest)

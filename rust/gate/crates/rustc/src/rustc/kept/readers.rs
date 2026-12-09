@@ -1,0 +1,219 @@
+//! THE TESTS THAT READ THE TREE KEYED APART (477 T122): a crate's declared reads (`reads`) moved its whole test run, every test of it,
+//! though only a few of its tests read them - `checks` declares `"."` for 75 of its 407 tests, and 1,155 of its test runs from
+//! 2026-11-27 to 2026-12-07 built nothing yet ran all of it, 9,072 s (`docs/records/measurements/2026-12-07/477-t120-binary-key/
+//! record.md`). A crate may name those tests beside its reads (`[package.metadata.l7r] readers = ["<test path>", "<module>::"]`): where
+//! its test binaries already passed WHOLE with every input of theirs but the declared reads as it is now - the `whole-binary` key,
+//! [`own_key`] - a moved read runs the named readers alone, through libtest's name filters, and their green stands for the crate.
+//! What the others read stood still since they passed, so their green stands as it was.
+//!
+//! What holds the names true: every line of the crate's sources that names the tree (`CARGO_MANIFEST_DIR`, `top()`, `toplevel()`) lies
+//! in a named test or module, or in a helper whose every caller in its file is a named test ([`unnamed_readers`]), the run refused
+//! otherwise. Label: the algorithmically easier route - a source scan by lines, as `undeclared` scans for the readers; a helper called
+//! from another file is seen only where its own path is named, so such a helper's module is named whole (`checks::documents::`).
+
+use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
+
+use fancy_regex::Regex;
+
+use super::{metadata_list, re, World, TREE_READER};
+use crate::Reply;
+
+/// A function's opening line, its name captured.
+static FN_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(?:pub(?:\([^)]*\))?\s+)?fn\s+(\w+)"));
+
+/// The tests a crate names as its readers of the tree (`[package.metadata.l7r] readers`), each a libtest name filter: a test's path
+/// from its crate's root (`checks::spec_lint::tests::this_feature_s_own_spec_passes_checks_1_and_3`), or a module's ending in `::`.
+pub(in super::super) fn declared_readers(manifest: &Path) -> Vec<String> {
+    metadata_list(manifest, "readers")
+}
+
+/// Each line of a crate naming readers that names the tree outside a named reader: `<file>:<line> <its function's path>`.
+pub(in super::super) fn unnamed_readers(root: &Path, found: &[PathBuf]) -> Vec<String> {
+    let mut unnamed = Vec::new();
+    for manifest in found {
+        let readers = declared_readers(manifest);
+        if readers.is_empty() {
+            continue;
+        }
+        let src = manifest.parent().unwrap_or(Path::new(".")).join("src");
+        let mut files = Vec::new();
+        super::super::rust_sources(&src, &mut files);
+        files.sort();
+        for file in files {
+            let text = std::fs::read_to_string(&file).unwrap_or_default();
+            let shown = file
+                .strip_prefix(root)
+                .unwrap_or(&file)
+                .display()
+                .to_string();
+            for (line, path) in unnamed_in(&text, &module_of(&file, &src), &readers) {
+                unnamed.push(format!("{shown}:{line} {path}"));
+            }
+        }
+    }
+    unnamed
+}
+
+/// A source file's module path from its crate's root, as libtest names its tests: `src/a/b.rs` and `src/a/b/mod.rs` are `a::b`,
+/// `src/lib.rs` the root itself.
+fn module_of(file: &Path, src: &Path) -> String {
+    let rel = file.strip_prefix(src).unwrap_or(file).with_extension("");
+    let parts: Vec<String> = rel
+        .iter()
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect();
+    let keep = match parts.last().map(String::as_str) {
+        Some("lib" | "main" | "mod") => parts.len() - 1,
+        _ => parts.len(),
+    };
+    parts[..keep].join("::")
+}
+
+/// Is `path` (a test's, a helper's or a module's own `<module>::`) under a reader's name?
+fn named(readers: &[String], path: &str) -> bool {
+    readers.iter().any(|r| path.starts_with(r.as_str()))
+}
+
+/// The lines of one file that name the tree outside a named reader, each with its function's path (its module's, `<module>::`, for a
+/// line in no function).
+fn unnamed_in(text: &str, module: &str, readers: &[String]) -> Vec<(usize, String)> {
+    let lines: Vec<&str> = text.lines().collect();
+    let path_of = |name: &str| {
+        if module.is_empty() {
+            name.to_owned()
+        } else {
+            format!("{module}::{name}")
+        }
+    };
+    // each function's name and its first line, in order
+    let fns: Vec<(usize, String)> = lines
+        .iter()
+        .enumerate()
+        .filter_map(|(i, l)| Some((i, FN_LINE.captures(l).ok()??[1].to_owned())))
+        .collect();
+    let body = |at: usize| {
+        let end = fns
+            .iter()
+            .map(|(i, _)| *i)
+            .find(|i| *i > at)
+            .unwrap_or(lines.len());
+        lines[at..end].join("\n")
+    };
+    let is_test = |at: usize| {
+        lines[..at]
+            .iter()
+            .rev()
+            .take_while(|l| l.trim_start().starts_with("#[") || l.trim_start().starts_with("//"))
+            .any(|l| l.trim() == "#[test]")
+    };
+    let mut unnamed = Vec::new();
+    for (i, line) in lines.iter().enumerate() {
+        if !TREE_READER.is_match(line).unwrap_or(false) {
+            continue;
+        }
+        let Some((at, name)) = fns.iter().rev().find(|(at, _)| *at <= i) else {
+            // a line in no function: its module named whole, the crate's root only by the empty name
+            let own = if module.is_empty() {
+                String::new()
+            } else {
+                format!("{module}::")
+            };
+            if !named(readers, &own) {
+                unnamed.push((
+                    i + 1,
+                    if own.is_empty() {
+                        "(the crate's root)".to_owned()
+                    } else {
+                        own
+                    },
+                ));
+            }
+            continue;
+        };
+        let path = path_of(name);
+        if named(readers, &path) {
+            continue;
+        }
+        // a helper is covered by its callers: every function of its file that calls it a named test
+        let call = re(&format!(r"\b{name}\s*\("));
+        let callers: Vec<&(usize, String)> = fns
+            .iter()
+            .filter(|(c, _)| c != at && call.is_match(&body(*c)).unwrap_or(true))
+            .collect();
+        let covered = !is_test(*at)
+            && !callers.is_empty()
+            && callers
+                .iter()
+                .all(|(c, n)| is_test(*c) && named(readers, &path_of(n)));
+        if !covered {
+            unnamed.push((i + 1, path));
+        }
+    }
+    unnamed
+}
+
+/// The refusal where a crate names its readers but a line naming the tree lies outside them ([`unnamed_readers`]); none where all do.
+pub(in super::super) fn readers_refused(root: &Path, found: &[PathBuf]) -> Option<Reply> {
+    let unnamed = unnamed_readers(root, found);
+    let names: String = unnamed.iter().map(|u| format!("  {u}\n")).collect();
+    (!unnamed.is_empty()).then(|| Reply {
+        stdout: String::new(),
+        stderr: format!("rust-checks: these tests name the tree outside their crate (CARGO_MANIFEST_DIR, top(), toplevel()), but their crate's Cargo.toml names other readers (`readers`), so a run of the readers alone would skip them:\n{names}add each test that reaches it - its path, or its module's ending in `::` - to `readers = [...]` beside `reads`\n"),
+        code: 1,
+    })
+}
+
+/// The line a crate's run of its readers alone is said by, before its result; nothing for a whole run, or a builder's filtered one,
+/// whose words are its own.
+pub(in super::super) fn readers_said(
+    world: &World,
+    cmd: &str,
+    shown: &str,
+    readers: &[String],
+) -> String {
+    if readers.is_empty() || !world.only.is_empty() {
+        return String::new();
+    }
+    format!("rust-checks: {cmd} on {shown}: its binary passed whole and only what its tests declare they read moved - its readers alone run: {}\n", readers.join(" "))
+}
+
+/// The key a crate's binaries passed WHOLE under (`whole-binary`), asked only of a crate naming readers: [`super::run_key`]'s but for
+/// what the tests declare they read - the binaries, the compiler and every other input but the Rust sources.
+pub(super) fn own_key(root: &Path, manifest: &Path, kept: &super::Kept, exes: &[&Path]) -> String {
+    super::keyed(root, manifest, kept, ("whole-binary", exes), false)
+}
+
+/// A crate's `whole-binary` keys: where they live, the last eight its binaries passed whole under, and this run's (none for a crate
+/// naming no readers, or where no binary was built).
+#[derive(Default)]
+pub(super) struct Whole {
+    at: Option<PathBuf>,
+    kept: Vec<String>,
+    key: Option<String>,
+}
+
+impl Whole {
+    /// This run's `whole-binary` key `key` asked of `manifest`'s kept ones: the readers to run alone where it passed whole before,
+    /// none where not.
+    pub(super) fn ask(git_dir: &str, manifest: &Path, key: Option<String>) -> (Self, Vec<String>) {
+        let at = key
+            .as_ref()
+            .and_then(|_| super::kept_path(git_dir, "whole-binary", manifest));
+        let kept = super::kept_lines(at.as_deref());
+        let passed = key
+            .as_deref()
+            .is_some_and(|k| super::line_of(&kept, k).is_some());
+        let readers = if passed {
+            declared_readers(manifest)
+        } else {
+            Vec::new()
+        };
+        (Whole { at, kept, key }, readers)
+    }
+
+    /// A green run, whole or its readers': the binaries' key without the reads kept, as what the other tests read still stands.
+    pub(super) fn keep(self) {
+        super::keep_line(self.at.as_deref(), self.kept, self.key, Some(super::now()));
+    }
+}
