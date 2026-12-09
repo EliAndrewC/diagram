@@ -678,12 +678,15 @@ fn unmet_waits(
         return Some(format!("waits=GM: no open GM question names {} (make gm-review lists them) - ask it first (make gm-question F={key} Q=\"<the question, naming the task>\" SOURCE=\"<what raised it>\") and write WAITS=\"GM:<feature>#<the row it prints>\"; a lane condition is no GM wait: WAITS=\"lane:lane-<n>\" or WAITS=\"lane:r<n>\", ended when that batch lands; a task wait WAITS=\"T<n>\"", entry.name()));
     }
     // 468 T94: a lane wait holds only while the lane's log forms its batch - refused here, flagged and not held where a plain edit wrote it
-    let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&p.common));
+    // 477 T280: `resolve` takes the batches formed once (477 T265), not the log's lines
+    let batches = l7r_shared::lane_log::batches(&l7r_shared::lane_log::lines_of(
+        &l7r_shared::lane_log::write::path(&p.common),
+    ));
     let repairs = l7r_shared::lane_log::write::repairs(&p.common);
     let id = entry
         .lane
         .iter()
-        .find(|id| queue::lane::resolve(id, &lane, &repairs).is_none())?;
+        .find(|id| queue::lane::resolve(id, &batches, &repairs).is_none())?;
     Some(format!("waits=lane:{id}: the lane's log names no such batch or repair (make lane lists them) - name a batch (lane-<n>) or a repair (r<n>) whose batch must land first"))
 }
 
