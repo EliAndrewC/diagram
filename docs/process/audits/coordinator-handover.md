@@ -33,3 +33,9 @@ handover only while its writer's noted context (`session.json`, its last Stop) s
 the turn that wrote it ends a few thousand tokens on. The live record that asked for it: session c6fd72d1 handed over at 285k and
 worked on to 334k, 49k past, with no newer handover. Falsifier: a handover's own closing Stop measured past 20k beyond its tokens
 (the fresh session then handed nothing it should have), or a session that worked on within 20k and left a file that misled.
+
+FIRST AUDIT ATTEMPTED, 2026-12-09 (477 T01, `docs/records/measurements/2026-12-09/477-t01-handover-cost/results.md`): not
+measurable. The log holds 2 handovers (207k and 285k, 2026-12-03/04), both of the one session c6fd72d1, with 0 `/clear` restarts:
+the GM chose autocompact over the restart, so no window after a handover is a fresh session's. And `handed_over` keys on the
+session, so the rule has held no Stop since: 17 compactions past 200k over 5.2 days drew none. The measurement waits on a restart
+the rule can ask for again, or the restart half is retired; both filed from that task.

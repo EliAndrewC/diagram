@@ -38,6 +38,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T267 an audit of ticked tasks whose work is not on main, over every feature (the GM, 2026-12-09: 'An audit of ticked tasks not on main seems good'): for each [x] task in every specs/*/tasks.md and archive/tasks-done, find its hand-in commit(s) and report any whose change origin/main does not hold (reverted by an eject, as 477 T241's was by 026e6863aa, or never landed); run it once and file each finding - builds on 477 T264's check of today's reverted ticks
       research: rendering
+- [ ] T269 the handover-at rule is silent for a session's life after its first handover (shared::handover::handed_over keys on the session id; rust/guard/src/guards/pool_idle_hooks/handover.rs): under the autocompact the GM chose the session never /clears, so 17 compactions past 200k from 2026-12-04T05:40Z to 2026-12-09 drew 0 holds - decide: re-arm per compaction (key on the latest compact_boundary) or retire the restart half (docs/records/measurements/2026-12-09/477-t01-handover-cost/results.md)
+      research: rendering
+- [ ] T270 T01's rest (470 T86): the coordinator's cost per closed task before and after a handover, measured once <git common dir>/l7r-handover/log.jsonl holds at least 3 handovers each followed by a /clear restart (a like window either side), or closed moot if T269 retires the restart half; on 2026-12-09 it held 2 handovers, 0 restarts (docs/records/measurements/2026-12-09/477-t01-handover-cost/results.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
