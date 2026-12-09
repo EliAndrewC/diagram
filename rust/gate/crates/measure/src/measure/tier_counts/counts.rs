@@ -1,6 +1,8 @@
 //! The counts of one setting's pieces of the window (the parent module's doc, "THE COUNTS").
 
-use l7r_shared::lane_log::{ejected, hand_ins, names, superseded, HandIn};
+use std::collections::HashMap;
+
+use l7r_shared::lane_log::{hand_ins, names, superseded, HandIn, Mentions};
 use serde_json::Value;
 
 use super::super::events::{fixed, ts};
@@ -81,49 +83,131 @@ fn holds(v: &Value, key: &str, sha: &str) -> bool {
         .is_some_and(|a| a.iter().any(|x| x.as_str() == Some(sha)))
 }
 
-/// The time of the first successful push, at or after `after`, of a batch whose `batch` line's `changes` hold `sha`.
-fn pushed(lane: &[(f64, Value)], sha: &str, after: f64) -> Option<f64> {
-    lane.iter()
-        .filter(|(_, v)| v["event"] == "batch" && holds(v, "changes", sha))
-        .filter_map(|(_, b)| {
-            lane.iter()
-                .find(|(t, v)| {
-                    *t >= after
-                        && v["event"] == "push"
-                        && v["batch"] == b["batch"]
-                        && v["code"] == 0
-                        && v["failed"] != true
-                })
-                .map(|(t, _)| *t)
-        })
-        .reduce(f64::min)
+/// THE LANE'S LOG BY WHAT THE COUNTS ASK OF IT (477 T297): read once a column, so a hand-in's questions - its batch's push, its
+/// `landed` line, its `moved` line, whether it was ejected - read only the lines that answer them. WHY: each of the 939 staged
+/// hand-ins of 2026-12-02T12Z to 12-09T12Z read the 19,930-line log again for each question, a `moved` line's snapshots once a
+/// `moved` line: 42 s of the report's 90 s once the tie was mended (477 T297's figures). Each answer is the one the whole log gave.
+struct Lane<'a> {
+    /// Its lines alone, for `lane_log`'s questions.
+    values: &'a [Value],
+    /// Who names each commit, for [`Mentions::ejected`].
+    mentions: Mentions,
+    /// Each commit to the batches whose `batch` line's `changes` hold it, each batch's line in the log's order.
+    batched: HashMap<&'a str, Vec<&'a Value>>,
+    /// Each batch (its `batch` value, as JSON) to the times of its successful pushes, in the log's order.
+    pushes: HashMap<String, Vec<f64>>,
+    /// Each commit to the ids (as JSON) of the correctness tier's snapshots whose `changes` hold it.
+    snapped: HashMap<&'a str, Vec<String>>,
+    /// Each id (as JSON) to the correctness tier's `moved` lines naming it: (its place in the log, its time).
+    moved: HashMap<String, Vec<(usize, f64)>>,
+    /// The `landed` lines, in the log's order.
+    landed: Vec<(f64, &'a Value)>,
+}
+
+impl<'a> Lane<'a> {
+    /// One pass over `lines`, whose values `values` are, in the same order.
+    fn new(lines: &'a [(f64, Value)], values: &'a [Value]) -> Self {
+        let mut l = Lane {
+            values,
+            mentions: Mentions::new(values),
+            batched: HashMap::new(),
+            pushes: HashMap::new(),
+            snapped: HashMap::new(),
+            moved: HashMap::new(),
+            landed: Vec::new(),
+        };
+        let changes = |v: &'a Value| {
+            v["changes"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+        };
+        for (i, (t, v)) in lines.iter().enumerate() {
+            read_one();
+            match v["event"].as_str() {
+                Some("batch") => changes(v).for_each(|c| l.batched.entry(c).or_default().push(v)),
+                Some("push") if v["code"] == 0 && v["failed"] != true => {
+                    l.pushes.entry(v["batch"].to_string()).or_default().push(*t);
+                }
+                Some("snapshot") if v["tier"] == "check" => {
+                    for c in changes(v) {
+                        l.snapped.entry(c).or_default().push(v["id"].to_string());
+                    }
+                }
+                Some("moved") if v["tier"] == "check" => {
+                    l.moved
+                        .entry(v["id"].to_string())
+                        .or_default()
+                        .push((i, *t));
+                }
+                Some("landed") => l.landed.push((*t, v)),
+                _ => {}
+            }
+        }
+        l
+    }
+
+    /// The time of the first successful push, at or after `after`, of a batch whose `batch` line's `changes` hold `sha`.
+    fn pushed(&self, sha: &str, after: f64) -> Option<f64> {
+        self.batched
+            .get(sha)?
+            .iter()
+            .filter_map(|b| {
+                self.pushes
+                    .get(&b["batch"].to_string())?
+                    .iter()
+                    .inspect(|_| read_one())
+                    .find(|t| **t >= after)
+                    .copied()
+            })
+            .reduce(f64::min)
+    }
+
+    /// The first `moved` line of the correctness tier, at or after `after`, whose snapshot's `changes` hold `sha`.
+    fn moved(&self, sha: &str, after: f64) -> Option<f64> {
+        let ids = self.snapped.get(sha)?;
+        ids.iter()
+            .filter_map(|id| {
+                self.moved
+                    .get(id)?
+                    .iter()
+                    .inspect(|_| read_one())
+                    .find(|(_, t)| *t >= after)
+            })
+            .min_by_key(|(i, _)| *i)
+            .map(|(_, t)| *t)
+    }
+
+    /// The first `landed` line, at or after `after`, listing `sha` as landed.
+    fn listed(&self, sha: &str, after: f64) -> Option<f64> {
+        self.landed
+            .iter()
+            .inspect(|_| read_one())
+            .find(|(t, v)| {
+                *t >= after
+                    && v["landed"]
+                        .as_array()
+                        .is_some_and(|a| a.iter().filter_map(Value::as_str).any(|s| names(sha, s)))
+            })
+            .map(|(t, _)| *t)
+    }
 }
 
 /// WHEN THE HAND-IN `h` (handed in at `after`) REACHED MAIN (464 T13), read from the lane's state (`l7r_shared::lane_log`) as well
-/// as a batch's push - the earliest of: the successful push of a batch holding it ([`pushed`]); a `landed` line listing it, or the
-/// first `origin/main` that held it ([`Logs::main`], a hand `make land` or the session's carry), either unless the lane's log reads it
-/// ejected (`lane_log::ejected`, 461 T136); and, where a later hand-in of its task supersedes it (`lane_log::superseded`), that
-/// later one's landing, whose commit carried its work (461 plan D14). Until T13 the push alone was read, so over 2026-11-28T00:49Z
-/// to 11-29T00:07Z 69 of 111 origin hand-ins read open: 13 landed by a `landed` line after a push that exited 2, 18 on main by
-/// hand, 35 superseded.
-fn landed(logs: &Logs, lane: &[Value], all: &[HandIn], h: &HandIn, after: f64) -> Option<f64> {
+/// as a batch's push - the earliest of: the successful push of a batch holding it ([`Lane::pushed`]); a `landed` line listing it, or
+/// the first `origin/main` that held it ([`Logs::main`], a hand `make land` or the session's carry), either unless the lane's log
+/// reads it ejected (`lane_log::ejected`, 461 T136); and, where a later hand-in of its task supersedes it (`lane_log::superseded`),
+/// that later one's landing, whose commit carried its work (461 plan D14). Until T13 the push alone was read, so over
+/// 2026-11-28T00:49Z to 11-29T00:07Z 69 of 111 origin hand-ins read open: 13 landed by a `landed` line after a push that exited 2,
+/// 18 on main by hand, 35 superseded.
+fn landed(logs: &Logs, lane: &Lane, all: &[HandIn], h: &HandIn, after: f64) -> Option<f64> {
     let sha = h.commit.as_str();
-    let listed = logs
-        .lane
-        .iter()
-        .find(|(t, v)| {
-            *t >= after
-                && v["event"] == "landed"
-                && v["landed"]
-                    .as_array()
-                    .is_some_and(|a| a.iter().filter_map(Value::as_str).any(|s| names(sha, s)))
-        })
-        .map(|(t, _)| *t);
-    let held = [listed, logs.main.get(sha).copied()]
+    let held = [lane.listed(sha, after), logs.main.get(sha).copied()]
         .into_iter()
         .flatten()
         .reduce(f64::min)
-        .filter(|_| !ejected(sha, lane));
+        .filter(|_| !lane.mentions.ejected(sha, lane.values));
     // the first later hand-in `superseded` reads as superseding it, asked one candidate at a time so the rule stays lane_log's
     let later = all
         .iter()
@@ -131,25 +215,22 @@ fn landed(logs: &Logs, lane: &[Value], all: &[HandIn], h: &HandIn, after: f64) -
         .skip(1)
         .find(|o| superseded(h, &[h.clone(), (*o).clone()]))
         .and_then(|o| landed(logs, lane, all, o, ts(&o.at).unwrap_or(after)));
-    [pushed(&logs.lane, sha, after), held, later]
+    [lane.pushed(sha, after), held, later]
         .into_iter()
         .flatten()
         .reduce(f64::min)
 }
 
-/// The first `moved` line of the correctness tier, at or after `after`, whose snapshot's `changes` hold `sha`.
-fn moved(lane: &[(f64, Value)], sha: &str, after: f64) -> Option<f64> {
-    lane.iter()
-        .filter(|(t, v)| *t >= after && v["event"] == "moved" && v["tier"] == "check")
-        .find(|(_, m)| {
-            lane.iter().any(|(_, s)| {
-                s["event"] == "snapshot"
-                    && s["tier"] == "check"
-                    && s["id"] == m["id"]
-                    && holds(s, "changes", sha)
-            })
-        })
-        .map(|(t, _)| *t)
+#[cfg(test)]
+thread_local! {
+    /// The lane log's lines the counts read on this thread: a test's count of the work a column does (477 T297).
+    pub(super) static READ: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// One lane line read, counted in a test build ([`READ`]); nothing otherwise.
+fn read_one() {
+    #[cfg(test)]
+    READ.set(READ.get() + 1);
 }
 
 /// The counts of the setting `setting` over its `pieces` of the window.
@@ -159,7 +240,8 @@ pub fn counts(logs: &Logs, setting: &str, pieces: &[(f64, f64)]) -> Counts {
     let word = |v: &Value, k: &str| v[k].as_str().unwrap_or("").to_owned();
     let staged = setting == "staged";
     let mut c = Counts::default();
-    let lane: Vec<Value> = logs.lane.iter().map(|(_, v)| v.clone()).collect();
+    let values: Vec<Value> = logs.lane.iter().map(|(_, v)| v.clone()).collect();
+    let lane = Lane::new(&logs.lane, &values);
     let pool: Vec<Value> = logs.pool.iter().map(|(_, v)| v.clone()).collect();
     let all = hand_ins(&pool);
     for (t, v) in logs.pool.iter().filter(|(t, _)| inside(*t)) {
@@ -171,11 +253,11 @@ pub fn counts(logs: &Logs, setting: &str, pieces: &[(f64, f64)]) -> Counts {
                 }
                 let landed = match all.iter().find(|h| h.commit == sha) {
                     Some(h) => landed(logs, &lane, &all, h, *t),
-                    None => pushed(&logs.lane, &sha, *t),
+                    None => lane.pushed(&sha, *t),
                 };
                 c.hand_in_to_main.add(*t, landed);
                 if staged {
-                    let at = moved(&logs.lane, &sha, *t);
+                    let at = lane.moved(&sha, *t);
                     c.to_develop.add(*t, at);
                     if let Some(m) = at {
                         c.to_main.add(m, landed);
@@ -198,7 +280,7 @@ pub fn counts(logs: &Logs, setting: &str, pieces: &[(f64, f64)]) -> Counts {
                 c.returned.push(word(v, "why"));
             }
             Some("built-on-refused") => c.built_on.push(became(v)),
-            Some("landed") if v["hold"].is_object() => hold(logs, (*t, v), &mut c.hold),
+            Some("landed") if v["hold"].is_object() => hold(logs, &lane, (*t, v), &mut c.hold),
             _ => {}
         }
     }
@@ -257,7 +339,7 @@ fn became(v: &Value) -> String {
 
 /// A `landed` line ended by a hold: counted where it is the FIRST batch that hold ended (its `rows` and first held change), from
 /// its batch's `owed` line (else the `landed` line) to the held change's landing or its `integrate` entry (`why` `hold`).
-fn hold(logs: &Logs, (t, v): (f64, &Value), span: &mut Span) {
+fn hold(logs: &Logs, lane: &Lane, (t, v): (f64, &Value), span: &mut Span) {
     let h = &v["hold"];
     let Some(first) = h["held"].get(0).and_then(Value::as_str) else {
         return;
@@ -286,7 +368,7 @@ fn hold(logs: &Logs, (t, v): (f64, &Value), span: &mut Span) {
                 && (holds(x, "held", first) || holds(x, "ejected", first) || x["change"] == first)
         })
         .map(|(u, _)| *u);
-    let end = [pushed(&logs.lane, first, from), integrated]
+    let end = [lane.pushed(first, from), integrated]
         .into_iter()
         .flatten()
         .reduce(f64::min);

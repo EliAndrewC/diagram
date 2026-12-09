@@ -68,6 +68,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T318 the snapshot step's quiet rule (rust/gate/crates/lane/src/runner/run/snapshot.rs quiet, 477 T30) reads an open take-main repair's entry (batch main-<origin/main>, land's take_main) as a base red's repair and holds the batch until it is answered, even where develop merges clean with main, which main_in_flight (468 T136) forms at once - on 2026-12-09 r430 (14:35:33Z-14:48:55Z, 13.4 min measured from lane.jsonl and builder-pool.log) coincided with main_in_flight, so no batch was lost that day; key the base-red rule to why=base entries only
       research: rendering
+- [ ] T319 make tier-counts SINCE=168h still holds 2.25 GB resident and spends most of its 65 s (after T297, 2026-12-09, load 30-57) in task_time::gathered::gather's shared readers - columns::read_subagents (transcripts, 20-60 s) and load (8-30 s) over the window plus BACK=48h (rust/gate/crates/measure/src/measure/task_time/gathered.rs, where_time/columns.rs) - the same cost make task-time pays; measure by phase and cut, or state it in both targets' help
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

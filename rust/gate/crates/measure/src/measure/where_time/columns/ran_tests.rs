@@ -201,3 +201,57 @@ fn a_slot_wait_tied_to_no_run_is_a_loose_wait() {
     assert_eq!(r.loose_waits, [(s("03:05:00"), s("03:05:30"))]);
     assert_eq!(r.loose.0, 1);
 }
+
+/// 477 T297: a line weighs only the runs of its session near its own time. One session held 22,937 of a 72-hour read's 28,058 runs
+/// (2026-12-09), and each of its 107,358 lines weighed every one: `make tier-counts SINCE=168h`'s tie took 509 s of its 692 s. Here
+/// 100 runs of one session an hour apart, a build line in each: every line still tied to its own run, and one whose `t1` is before
+/// its `t0` tied as before (the run whose span it meets), with at most a few runs weighed a line, not the 100.
+#[test]
+fn a_line_weighs_only_the_runs_near_it() {
+    let when = |i: usize, ms: &str| format!("2026-12-{:02}T{:02}:{ms}Z", 1 + i / 24, i % 24);
+    let line = |i: usize, ev_: &str, ms: &str| {
+        ev(
+            &json!({"t": when(i, ms), "sid": "s", "ev": ev_, "tool": "Bash", "id": format!("r{i}"), "by": "b", "make": "rust-test",
+            "task": "T1"}),
+        )
+    };
+    let stream: Vec<Event> = (0..100)
+        .flat_map(|i| {
+            [
+                line(i, "PreToolUse", "00:00"),
+                line(i, "PostToolUse", "01:00"),
+            ]
+        })
+        .collect();
+    let build = |i: usize, (a, b): (&str, &str)| {
+        ev(
+            &json!({"ev": "Phase", "src": "rust", "step": "build", "t0": when(i, a), "t1": when(i, b), "make": "rust-test",
+            "sid": "s", "task": "T1", "clone": "/c/pool-a"}),
+        )
+    };
+    let mut aside: Vec<Event> = (0..100).map(|i| build(i, ("00:10", "00:20"))).collect();
+    // t1 before t0: the run it meets holds it, as the one-by-one weighing read it
+    aside.push(build(50, ("00:30", "00:20")));
+    let (none, no_stops) = (HashMap::new(), HashMap::new());
+    let w = Window {
+        stopped: &no_stops,
+        queued: &HashMap::new(),
+        end: ts("2026-12-06T00:00:00Z").unwrap(),
+        enqueued: &none,
+        goal: "done",
+    };
+    WEIGHED.set(0);
+    let r = runs(&stream, &aside, &[], &w).unwrap();
+    let tied: Vec<usize> = r.runs.iter().map(|x| x.split.ran.len()).collect();
+    assert_eq!(
+        (tied.iter().sum::<usize>(), tied[50], r.loose.0),
+        (101, 2, 0)
+    );
+    assert!(tied.iter().all(|n| *n >= 1), "{tied:?}");
+    assert!(
+        WEIGHED.get() <= 3 * aside.len(),
+        "{} runs weighed for {} lines",
+        WEIGHED.get(),
+        aside.len()
+    );
+}

@@ -429,6 +429,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T297": {
+   "section_sha256": "4a74b4276d3e753e0a35f1c5e183ec86a282fb75380ea07fecc8eeb371da76b1",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T297-a",
+     "summary": "Cut where_time::columns::ran::tie's scan by filing each run under SPELL_S-second spells (900 s, a guessed work knob) its span meets, so a Phase line weighs only its own spell's runs in the runs' order; a line whose t1 precedes t0 weighs the spells from t1 to t0",
+     "class": "within",
+     "why": "The task line asks to find where the time goes and cut it; tie held 509 s of 692 s by the phase timers. The bucketing is argued to choose the same run, so tier-counts' and task-time's answers stay as they were; SPELL_S moves work, never which run a line ties to."
+    },
+    {
+     "id": "T297-b",
+     "summary": "Replace tier_counts::counts' re-reads of the whole lane log per hand-in's push/landed/moved line with a per-column Lane index built in one pass, and lane_log::Mentions for the ejection",
+     "class": "within",
+     "why": "The second scan that grew with the window (85 s); cutting it is the task's own 'cut it'."
+    },
+    {
+     "id": "T297-c",
+     "summary": "Take 'cut it' over 'document it in the target's help' (the task line's alternative)",
+     "class": "within",
+     "why": "The task line offers both; choosing to cut is the stronger of the two and serves the stated purpose that a trial check-in can read it."
+    },
+    {
+     "id": "T297-d",
+     "summary": "Constraint: the figures stay what they were (the report compared whole by diff) and make task-time, which shares tie, books the same",
+     "class": "within",
+     "why": "A speed fix whose answers are unchanged; holding the report to the old one is the check that nothing broke, not a narrowing of what was asked and not a requirement the GM struck being applied to a port."
+    },
+    {
+     "id": "T297-e",
+     "summary": "Leave the remaining minute (task_time::gathered::gather's shared transcript/event-log readers, also paid by make task-time) unfixed here, filed as T319",
+     "class": "within",
+     "why": "The task asked to cut the time before a trial check-in reads it, not to reach a given figure; 13m21s to 1m05s does that. The remainder is a measured shared reader, a wait rather than a wrong outcome (no defect left), and it is filed as T319 rather than dropped."
+    },
+    {
+     "id": "T297-f",
+     "summary": "Classed as performance work on the gate's measurement tooling, not the engine, so no performance-checklist answers are owed",
+     "class": "within",
+     "why": "A procedural classification of the tooling; it narrows nothing the GM asked for or the task line carries."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -656,6 +700,18 @@
   },
   "### T314 Approach (checklist part A)": {
    "sha256": "9203f3c6db1853bd4481f7a2c50cc146f0d867101e3da80557f3c9144ff8c353",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T297 (make tier-counts took a quarter hour a week's window: 477 T289's reading)": {
+   "sha256": "2aa7f52e88958bc630145634b84d57436d34293097012e4d3dc8055aa5bdb1eb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T297 Approach (checklist part A)": {
+   "sha256": "1613d71d445b73bd37f4c8901afa9dcef2a6fa010cd14cc50741708534050e27",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -1429,6 +1485,52 @@
      "summary": "changed since round 1: the 477 T30 quiet rule reading an open take-main repair entry (main-<main>) as a base red, and so holding a batch even where develop merges clean, is now recorded as a defect left here and filed as T318 to land before T151; its declines line names the repair",
      "class": "within",
      "why": "T314 still meets what it was asked: the hold is said, because its declines line names the repair. Changing which repairs hold the step is a separate defect that the task line did not ask to fix. It is not dropped: it is filed as its own task (T318) with a stated landing order, and it lost no time on 2026-12-09 because it coincided with main_in_flight. So this defers a found defect to a filed task, not a narrowing of what T314 was asked. It is more honest than round 1's 'none', which called the outcome not wrong."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T297 (make tier-counts took a quarter hour a week's window: 477 T289's reading)",
+    "### T297 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T297-a",
+     "summary": "Cut where_time::columns::ran::tie's scan by filing each run under SPELL_S-second spells (900 s, a guessed work knob) its span meets, so a Phase line weighs only its own spell's runs in the runs' order; a line whose t1 precedes t0 weighs the spells from t1 to t0",
+     "class": "within",
+     "why": "The task line asks to find where the time goes and cut it; tie held 509 s of 692 s by the phase timers. The bucketing is argued to choose the same run, so tier-counts' and task-time's answers stay as they were; SPELL_S moves work, never which run a line ties to."
+    },
+    {
+     "id": "T297-b",
+     "summary": "Replace tier_counts::counts' re-reads of the whole lane log per hand-in's push/landed/moved line with a per-column Lane index built in one pass, and lane_log::Mentions for the ejection",
+     "class": "within",
+     "why": "The second scan that grew with the window (85 s); cutting it is the task's own 'cut it'."
+    },
+    {
+     "id": "T297-c",
+     "summary": "Take 'cut it' over 'document it in the target's help' (the task line's alternative)",
+     "class": "within",
+     "why": "The task line offers both; choosing to cut is the stronger of the two and serves the stated purpose that a trial check-in can read it."
+    },
+    {
+     "id": "T297-d",
+     "summary": "Constraint: the figures stay what they were (the report compared whole by diff) and make task-time, which shares tie, books the same",
+     "class": "within",
+     "why": "A speed fix whose answers are unchanged; holding the report to the old one is the check that nothing broke, not a narrowing of what was asked and not a requirement the GM struck being applied to a port."
+    },
+    {
+     "id": "T297-e",
+     "summary": "Leave the remaining minute (task_time::gathered::gather's shared transcript/event-log readers, also paid by make task-time) unfixed here, filed as T319",
+     "class": "within",
+     "why": "The task asked to cut the time before a trial check-in reads it, not to reach a given figure; 13m21s to 1m05s does that. The remainder is a measured shared reader, a wait rather than a wrong outcome (no defect left), and it is filed as T319 rather than dropped."
+    },
+    {
+     "id": "T297-f",
+     "summary": "Classed as performance work on the gate's measurement tooling, not the engine, so no performance-checklist answers are owed",
+     "class": "within",
+     "why": "A procedural classification of the tooling; it narrows nothing the GM asked for or the task line carries."
     }
    ]
   }
