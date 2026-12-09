@@ -264,14 +264,11 @@ fn a_member_that_ignores_term_is_killed_with_the_cohort() {
             .ok()
             .filter(|t| t.ends_with('\n'))
     };
-    let mut text = None;
-    for _ in 0..400 {
+    // one poll a step, no branch left for a first read that finds the note (r423: the loop's fall-through went unreached)
+    let text = (0..400).find_map(|_| {
         std::thread::sleep(std::time::Duration::from_millis(5));
-        text = read();
-        if text.is_some() {
-            break;
-        }
-    }
+        read()
+    });
     let member: u32 = text.unwrap().trim().parse().unwrap();
     // the member's TERM ignored once it has exec'd `sleep`
     let deaf = (0..400).any(|_| {
