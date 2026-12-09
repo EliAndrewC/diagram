@@ -1376,6 +1376,9 @@
       ],
       "T252": [
         "tasks-done/060-T252-T252.md"
+      ],
+      "T256": [
+        "tasks-done/061-T256-T256.md"
       ]
     }
   },
@@ -1495,7 +1498,8 @@
       "tasks-done/057-T247-T247.md",
       "tasks-done/058-T248-T248.md",
       "tasks-done/059-T251-T251.md",
-      "tasks-done/060-T252-T252.md"
+      "tasks-done/060-T252-T252.md",
+      "tasks-done/061-T256-T256.md"
     ]
   },
   "bound": 20000
