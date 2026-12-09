@@ -293,18 +293,4 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-<!-- plan-archive: T207 to T207 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-<!-- plan-archive: T211 to T211 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-
-<!-- plan-archive: T215 to T215 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-<!-- plan-archive: T216 to T216 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-<!-- plan-archive: T221 to T221 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-<!-- plan-archive: T224 to T224 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-<!-- plan-archive: T226 to T226 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-<!-- plan-archive: T231 to T231 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-<!-- plan-archive: T232 to T232 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-<!-- plan-archive: T235 to T235 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-
-<!-- plan-archive: T236 to T236 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
-
-<!-- plan-archive: T237 to T237 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
+<!-- plan-archive: T207 to T237 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->

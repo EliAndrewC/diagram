@@ -252,10 +252,10 @@ pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
             .flat_map(|(_, i)| i)
             .collect();
         pos += count;
+        let first = run_before(&mut out).unwrap_or_else(|| ids[0].clone());
         let _ = writeln!(
             out,
-            "<!-- plan-archive: {} to {} moved to plan-done.md, {day} (feature 375 FR-044) -->",
-            ids[0],
+            "<!-- plan-archive: {first} to {} moved to plan-done.md, {day} (feature 375 FR-044) -->",
             ids[ids.len() - 1]
         );
         rest = &rest[at + count * MARKER.len()..];
@@ -281,6 +281,33 @@ pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
     }
     ids.extend(archive(dir, when));
     ids
+}
+
+/// The first task id of the run of archive markers `out` ends with (blank lines aside), the run cut from `out` so the new marker
+/// takes it into one line - or None, `out` untouched, where it ends with none. WHY (484 T60): each archive left a marker of 92
+/// bytes beside the last, so a plan.md held at its md-size row grew past it where a tick moved a section filed after them (477's,
+/// 25,200 bytes against its 25,108 row, `make static` red on 2026-12-09); one line for the run keeps a moved section from growing
+/// the file. FR-044's one line naming them stands: the run's first id to its last, as one archive's run of sections is written.
+fn run_before(out: &mut String) -> Option<String> {
+    let mark =
+        re(r"^<!-- plan-archive: (T\d+[a-z]?) to T\d+[a-z]? moved to plan-done\.md, .* -->$");
+    let mut cut = None;
+    let mut first = None;
+    let mut end = out.len();
+    while end > 0 {
+        let start = out[..end - 1].rfind('\n').map_or(0, |n| n + 1);
+        let line = out[start..end].trim_end();
+        if !line.is_empty() {
+            let Ok(Some(c)) = mark.captures(line) else {
+                break;
+            };
+            first = Some(c[1].to_owned());
+            cut = Some(start);
+        }
+        end = start;
+    }
+    out.truncate(cut?);
+    first
 }
 
 fn pieces_of(split: &fancy_regex::Regex, sec: &str) -> Vec<String> {
