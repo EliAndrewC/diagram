@@ -7,3 +7,4 @@ T01 fix crates=rust/gate/crates/checks,rust/gate/crates/claims files=.claude/age
 T02 fix crates=rust/gate/crates/checks,rust/gate/crates/claims files=Makefile waits=T01
 T03 fix crates=- files=docs/process/COORDINATOR_ONLY_ORCHESTRATES,rust/guard/src/guards/coordinator_hooks.rs,docs/gm-rulings.md waits=T01,T02
 T04 fix crates=- files=specs/483-process-ident-format
+T07 fix crates=- files=- waits=T06
