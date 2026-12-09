@@ -1,0 +1,149 @@
+//! A filing's task id (moved out of `task_add.rs` whole by 484 T59, past the file bar): the next free id of a feature, and the
+//! reservation every tree of the clone shares, so two trees never hand out one id.
+
+use std::fmt::Write as _;
+use std::path::Path;
+use std::sync::LazyLock;
+
+use fancy_regex::Regex;
+use l7r_shared::layout::common_dir;
+use l7r_shared::py_text::SPACE_CLASS;
+use l7r_shared::speckit::archive;
+
+use crate::read_strict;
+use crate::tick::text::re;
+
+// Python's `\s` (its whitespace) and `\d` read as ASCII digits, which every task id is
+static ID: LazyLock<Regex> = LazyLock::new(|| {
+    re(&format!(
+        r"(?m)^(?:[{SPACE_CLASS}]*- \[[ xX]\]|##) T([0-9]+)[a-z]?\b"
+    ))
+});
+
+/// One more than the highest id of the feature's own tasks - its boxes and its plan's `## T<n>` sections - zero-padded as its ids are.
+/// Never an id a title or a section merely QUOTES (feature 405 T31, D3): 405's moved titles name "(385 T147)", and reading every
+/// `T<n>` gave its new tasks T148 on.
+///
+/// ONE WRITER ACROSS TREES (feature 451 T255; the parallel trials of 2026-11-25: builders in two worktrees each filed T247, then
+/// T248, renumbered by hand): the id is also past every id of the same four files on `main` and `origin/main` as last fetched
+/// (`git show <ref>:./<file>`, no fetch under the lock), and past every id [`RESERVED`] records for the feature - the file every
+/// worktree of the clone shares, written under the filing lock ([`super::lock`], already in the git common directory) before the box goes
+/// in ([`reserve`]). A filing withdrawn gives its id back ([`release`]), so the next filing takes it, as before.
+pub(super) fn next_id(d: &Path) -> Result<String, String> {
+    let mut text = String::new();
+    for name in FILES {
+        if d.join(name).is_file() {
+            text += &read_strict(&d.join(name))?;
+        }
+        for r in ["main", "origin/main"] {
+            let (code, out) = crate::git(d, &["show", &format!("{r}:./{name}")]);
+            if code == Some(0) {
+                text += &String::from_utf8_lossy(&out);
+            }
+        }
+    }
+    // a split archive's ids from its index alone, never its parts (451 T537): here and on the two refs
+    let index = |r: Option<&str>| {
+        let at = |rel: &str| match r {
+            None => std::fs::read_to_string(d.join(rel)).ok(),
+            Some(r) => {
+                let (code, out) = crate::git(d, &["show", &format!("{r}:./{rel}")]);
+                (code == Some(0)).then(|| String::from_utf8_lossy(&out).into_owned())
+            }
+        };
+        archive::RECORDS
+            .iter()
+            .flat_map(|record| archive::ids(&at, record))
+            .fold(String::new(), |mut out, id| {
+                _ = writeln!(out, "- [x] {id}");
+                out
+            })
+    };
+    for r in [None, Some("main"), Some("origin/main")] {
+        text += &index(r);
+    }
+    let digits: Vec<String> = ID
+        .captures_iter(&text)
+        .map_while(Result::ok)
+        .map(|c| c[1].to_owned())
+        .collect();
+    let top = digits
+        .iter()
+        .filter_map(|n| n.parse::<u128>().ok())
+        .chain(reserved(d).into_iter().map(|(n, _)| n))
+        .max()
+        .unwrap_or(0);
+    // the feature's own width (474 T23): its widest zero-padded id, two digits where it has none
+    let width = digits
+        .iter()
+        .filter(|n| n.len() > 1 && n.starts_with('0'))
+        .map(String::len)
+        .max()
+        .unwrap_or(2);
+    Ok(format!("T{:0width$}", top + 1))
+}
+
+/// The files whose ids are taken: the feature's tasks, its ticked ones (feature 449 T142) and its plan's sections.
+const FILES: [&str; 4] = [
+    "tasks.md",
+    l7r_shared::speckit::tasks::DONE,
+    "plan.md",
+    "plan-done.md",
+];
+
+/// The reservation file in the git common directory: one line an id handed out, `<feature> T<n>`, never rewritten but by
+/// [`release`] under the lock. A tree git does not know has no other worktree to clash with, and keeps none.
+pub(super) const RESERVED: &str = "task-ids.txt";
+
+/// The reservation file of the repository holding `d`, none outside git: its common directory read by the layout resolver from the
+/// files (463 T065), the one store every tree of the clone - or of the develop branch layout's main checkout - shares, a tree git
+/// cannot answer for among them.
+fn reserved_path(d: &Path) -> Option<std::path::PathBuf> {
+    common_dir(d).map(|c| c.join(RESERVED))
+}
+
+/// The ids [`RESERVED`] holds for `d`'s feature, as numbers with their lines; none where it cannot be read.
+fn reserved(d: &Path) -> Vec<(u128, String)> {
+    let name = d.file_name().unwrap_or_default().to_string_lossy();
+    reserved_path(d)
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|l| {
+            let (f, t) = l.split_once(' ')?;
+            let n = t.strip_prefix('T')?.parse().ok()?;
+            (f == name).then(|| (n, l.to_owned()))
+        })
+        .collect()
+}
+
+/// `tid` recorded as handed out for `d`'s feature, under the filing lock.
+pub(super) fn reserve(d: &Path, tid: &str) -> Result<(), String> {
+    use std::io::Write as _;
+    let Some(path) = reserved_path(d) else {
+        return Ok(());
+    };
+    let name = d.file_name().unwrap_or_default().to_string_lossy();
+    std::fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .open(&path)
+        .and_then(|mut f| writeln!(f, "{name} {tid}"))
+        .map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// `tid` given back: a withdrawn filing's id is the next filing's again. A file that cannot be rewritten leaves a gap, never a clash.
+pub(super) fn release(d: &Path, tid: &str) {
+    let Some(path) = reserved_path(d) else {
+        return;
+    };
+    let name = d.file_name().unwrap_or_default().to_string_lossy();
+    let line = format!("{name} {tid}");
+    let text = std::fs::read_to_string(&path).unwrap_or_default();
+    let kept: String = text
+        .lines()
+        .filter(|l| *l != line)
+        .flat_map(|l| [l, "\n"])
+        .collect();
+    let _ = std::fs::write(&path, kept);
+}

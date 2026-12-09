@@ -13,7 +13,9 @@
 //! the GM-review box (as `claims-carry` places its boxes), else at the end, with its research line. THE SECTION, given, is a file whose
 //! text has `{T}` for the id; it goes into plan.md before the feature's `## T<n> - the close` heading, else at the end; none given, the
 //! template stub goes there at review-tier `builder` alone, and past it no section at all (484 T56: `check md-size`). The title is
-//! `TASK_TITLE`. NO LANDS-OPEN MARK OR LINE (feature 405 T32, D4; the GM 2026-10-20): a task nobody has started holds no landing, so a
+//! `TASK_TITLE`. BEFORE ANY OF IT the tick's archive step runs ([`crate::tick::archived`], 484 T59): the finished plan sections
+//! and ticked boxes moved out, so a tasks.md or plan.md `check md-size` holds at its baseline row has their room for the new text;
+//! where nothing finished is left the refusal stands, the ratchet's (FR-009). NO LANDS-OPEN MARK OR LINE (feature 405 T32, D4; the GM 2026-10-20): a task nobody has started holds no landing, so a
 //! task filed mid-feature needs neither.
 //!
 //! MAKE QUICK OVER WHAT IT WROTE (feature 451 T19, D16; FR-011): the box and section written, quick's checks run over them
@@ -46,152 +48,20 @@ use l7r_shared::checks::arbiter::LANE_FEATURE;
 use l7r_shared::escape::enough;
 use l7r_shared::layout::common_dir;
 use l7r_shared::log::Entry;
-use l7r_shared::py_text::{strip, SPACE_CLASS};
-use l7r_shared::speckit::archive;
+use l7r_shared::py_text::strip;
 use serde_json::Value;
 
 use crate::tick::text::re;
 use crate::tick::{repo_root, spec_dir, Env};
 use crate::{raised, read_strict, reply, write_file, Reply};
+#[cfg(test)]
+use id::RESERVED;
+use id::{next_id, release, reserve};
 
 const PHYSICAL: &str = "      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited\n";
 
-// Python's `\s` (its whitespace) and `\d` read as ASCII digits, which every task id is
-static ID: LazyLock<Regex> = LazyLock::new(|| {
-    re(&format!(
-        r"(?m)^(?:[{SPACE_CLASS}]*- \[[ xX]\]|##) T([0-9]+)[a-z]?\b"
-    ))
-});
 static GM_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[[ x]\] GM review\b"));
 static CLOSE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^## T[0-9]+ - the close\b"));
-
-/// One more than the highest id of the feature's own tasks - its boxes and its plan's `## T<n>` sections - zero-padded as its ids are.
-/// Never an id a title or a section merely QUOTES (feature 405 T31, D3): 405's moved titles name "(385 T147)", and reading every
-/// `T<n>` gave its new tasks T148 on.
-///
-/// ONE WRITER ACROSS TREES (feature 451 T255; the parallel trials of 2026-11-25: builders in two worktrees each filed T247, then
-/// T248, renumbered by hand): the id is also past every id of the same four files on `main` and `origin/main` as last fetched
-/// (`git show <ref>:./<file>`, no fetch under the lock), and past every id [`RESERVED`] records for the feature - the file every
-/// worktree of the clone shares, written under the filing lock ([`lock`], already in the git common directory) before the box goes
-/// in ([`reserve`]). A filing withdrawn gives its id back ([`release`]), so the next filing takes it, as before.
-fn next_id(d: &Path) -> Result<String, String> {
-    let mut text = String::new();
-    for name in FILES {
-        if d.join(name).is_file() {
-            text += &read_strict(&d.join(name))?;
-        }
-        for r in ["main", "origin/main"] {
-            let (code, out) = crate::git(d, &["show", &format!("{r}:./{name}")]);
-            if code == Some(0) {
-                text += &String::from_utf8_lossy(&out);
-            }
-        }
-    }
-    // a split archive's ids from its index alone, never its parts (451 T537): here and on the two refs
-    let index = |r: Option<&str>| {
-        let at = |rel: &str| match r {
-            None => std::fs::read_to_string(d.join(rel)).ok(),
-            Some(r) => {
-                let (code, out) = crate::git(d, &["show", &format!("{r}:./{rel}")]);
-                (code == Some(0)).then(|| String::from_utf8_lossy(&out).into_owned())
-            }
-        };
-        archive::RECORDS
-            .iter()
-            .flat_map(|record| archive::ids(&at, record))
-            .fold(String::new(), |mut out, id| {
-                _ = writeln!(out, "- [x] {id}");
-                out
-            })
-    };
-    for r in [None, Some("main"), Some("origin/main")] {
-        text += &index(r);
-    }
-    let digits: Vec<String> = ID
-        .captures_iter(&text)
-        .map_while(Result::ok)
-        .map(|c| c[1].to_owned())
-        .collect();
-    let top = digits
-        .iter()
-        .filter_map(|n| n.parse::<u128>().ok())
-        .chain(reserved(d).into_iter().map(|(n, _)| n))
-        .max()
-        .unwrap_or(0);
-    // the feature's own width (474 T23): its widest zero-padded id, two digits where it has none
-    let width = digits
-        .iter()
-        .filter(|n| n.len() > 1 && n.starts_with('0'))
-        .map(String::len)
-        .max()
-        .unwrap_or(2);
-    Ok(format!("T{:0width$}", top + 1))
-}
-
-/// The files whose ids are taken: the feature's tasks, its ticked ones (feature 449 T142) and its plan's sections.
-const FILES: [&str; 4] = [
-    "tasks.md",
-    l7r_shared::speckit::tasks::DONE,
-    "plan.md",
-    "plan-done.md",
-];
-
-/// The reservation file in the git common directory: one line an id handed out, `<feature> T<n>`, never rewritten but by
-/// [`release`] under the lock. A tree git does not know has no other worktree to clash with, and keeps none.
-const RESERVED: &str = "task-ids.txt";
-
-/// The reservation file of the repository holding `d`, none outside git: its common directory read by the layout resolver from the
-/// files (463 T065), the one store every tree of the clone - or of the develop branch layout's main checkout - shares, a tree git
-/// cannot answer for among them.
-fn reserved_path(d: &Path) -> Option<std::path::PathBuf> {
-    common_dir(d).map(|c| c.join(RESERVED))
-}
-
-/// The ids [`RESERVED`] holds for `d`'s feature, as numbers with their lines; none where it cannot be read.
-fn reserved(d: &Path) -> Vec<(u128, String)> {
-    let name = d.file_name().unwrap_or_default().to_string_lossy();
-    reserved_path(d)
-        .and_then(|p| std::fs::read_to_string(p).ok())
-        .unwrap_or_default()
-        .lines()
-        .filter_map(|l| {
-            let (f, t) = l.split_once(' ')?;
-            let n = t.strip_prefix('T')?.parse().ok()?;
-            (f == name).then(|| (n, l.to_owned()))
-        })
-        .collect()
-}
-
-/// `tid` recorded as handed out for `d`'s feature, under the filing lock.
-fn reserve(d: &Path, tid: &str) -> Result<(), String> {
-    use std::io::Write as _;
-    let Some(path) = reserved_path(d) else {
-        return Ok(());
-    };
-    let name = d.file_name().unwrap_or_default().to_string_lossy();
-    std::fs::OpenOptions::new()
-        .append(true)
-        .create(true)
-        .open(&path)
-        .and_then(|mut f| writeln!(f, "{name} {tid}"))
-        .map_err(|e| format!("{}: {e}", path.display()))
-}
-
-/// `tid` given back: a withdrawn filing's id is the next filing's again. A file that cannot be rewritten leaves a gap, never a clash.
-fn release(d: &Path, tid: &str) {
-    let Some(path) = reserved_path(d) else {
-        return;
-    };
-    let name = d.file_name().unwrap_or_default().to_string_lossy();
-    let line = format!("{name} {tid}");
-    let text = std::fs::read_to_string(&path).unwrap_or_default();
-    let kept: String = text
-        .lines()
-        .filter(|l| *l != line)
-        .flat_map(|l| [l, "\n"])
-        .collect();
-    let _ = std::fs::write(&path, kept);
-}
 
 /// What one filing puts into one file: `text` at byte `at` of the text it read.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -590,43 +460,65 @@ fn cli_into(
         Ok(held) => held,
         Err(refused) => return refused,
     };
+    // THE FINISHED TEXT ARCHIVED FIRST (484 T59), as the tick archives it: `check md-size` holds a baselined tasks.md or plan.md to
+    // its row, and 405's tasks.md stood at its 142,992 bytes with 130 ticked boxes never archived (ticked before 449 T142), so a box
+    // went in only where a ticked one had gone out. Kept whatever the filing's end: it is the tick's own step, on finished text. The
+    // plan's sections move only where the filing writes plan.md a section: their move leaves a marker line, so a plan.md the
+    // filing does not write is left as it stands (484 T56).
+    let (mut first, mut first_err) = (String::new(), String::new());
+    let plan = into.is_none() && !stubless(&d, &section, performance);
+    crate::tick::archived(&d, "task-add", plan, &mut first, &mut first_err);
+    let after = |mut said: Reply| {
+        said.stdout.insert_str(0, &first);
+        said.stderr.insert_str(0, &first_err);
+        said
+    };
     // 477 T26: the finding as a note under an open task's box, no box of its own
     if let Some(into) = into {
         let at = (root.as_path(), d.as_path(), args[0].as_str());
         let quick = (lines.as_slice(), quick_ok.as_str());
-        return fold::into::file(at, &into, title, quick, released.as_ref(), env);
+        return after(fold::into::file(
+            at,
+            &into,
+            title,
+            quick,
+            released.as_ref(),
+            env,
+        ));
     }
-    match file(
-        &root,
-        &d,
-        title,
-        &section,
-        &section_path,
-        physical,
-        performance,
-    ) {
-        Ok((out, err, filing, placed)) => {
-            wrote.push((d.join("tasks.md"), placed.tasks.text.clone()));
-            if !placed.plan.text.is_empty() {
-                wrote.push((d.join("plan.md"), placed.plan.text.clone()));
+    after(
+        match file(
+            &root,
+            &d,
+            title,
+            &section,
+            &section_path,
+            physical,
+            performance,
+        ) {
+            Ok((out, err, filing, placed)) => {
+                wrote.push((d.join("tasks.md"), placed.tasks.text.clone()));
+                if !placed.plan.text.is_empty() {
+                    wrote.push((d.join("plan.md"), placed.plan.text.clone()));
+                }
+                let marked = Unmark(&filing);
+                let said = checked(&root, &filing, &placed, &lines, (out, err), &quick_ok)
+                    .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));
+                let at = (root.as_path(), d.as_path(), args[0].as_str());
+                let ended = ended(
+                    at,
+                    released.as_ref(),
+                    &filing.tid,
+                    || drop(marked),
+                    said,
+                    env,
+                );
+                let ended = fold::told(&root, &d, &filing.tid, title, env, ended);
+                closed(&d, &filing.tid, paused(&root, &d, &filing.tid, ended))
             }
-            let marked = Unmark(&filing);
-            let said = checked(&root, &filing, &placed, &lines, (out, err), &quick_ok)
-                .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));
-            let at = (root.as_path(), d.as_path(), args[0].as_str());
-            let ended = ended(
-                at,
-                released.as_ref(),
-                &filing.tid,
-                || drop(marked),
-                said,
-                env,
-            );
-            let ended = fold::told(&root, &d, &filing.tid, title, env, ended);
-            closed(&d, &filing.tid, paused(&root, &d, &filing.tid, ended))
-        }
-        Err((err, why)) => raised("task-add", String::new(), &err, &why),
-    }
+            Err((err, why)) => raised("task-add", String::new(), &err, &why),
+        },
+    )
 }
 
 /// A filing's end under the tree's lock, after any hand-in that set it aside (468 T36), its in-flight mark removed by `unmark`: a
@@ -894,6 +786,11 @@ impl Drop for Unmark<'_, '_> {
     }
 }
 
+/// A filing of feature directory `d` that writes plan.md nothing (484 T56): no SECTION= file, no PERF=1, past review-tier `builder`.
+fn stubless(d: &Path, section: &str, performance: bool) -> bool {
+    section.is_empty() && !performance && !l7r_shared::tiers::review_tier_at(d).at_builder()
+}
+
 /// The box and the section written: what was printed, the filing and where its text went, or what raised after what was printed.
 fn file<'a>(
     root: &'a Path,
@@ -909,7 +806,7 @@ fn file<'a>(
     // 2,450 bytes were never filled - and `check md-size` (484 T08) holds a plan.md over the bar to its baseline row, which every
     // stub's growth broke, refusing each filing. A SECTION= file, or PERF=1's checklist, is still written.
     let tier = l7r_shared::tiers::review_tier_at(d);
-    let stubless = section.is_empty() && !performance && !tier.at_builder();
+    let stubless = stubless(d, section, performance);
     let base = if stubless {
         String::new()
     } else if section.is_empty() {
@@ -965,6 +862,7 @@ fn file<'a>(
 pub mod carried;
 mod fold;
 mod held;
+mod id;
 pub mod in_flight;
 mod quick;
 mod released;

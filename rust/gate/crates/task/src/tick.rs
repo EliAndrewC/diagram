@@ -430,10 +430,27 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
             Err(why) => return raised("tick", out, &err, &why),
         }
     }
+    let changed = archived(dir, "tick", true, &mut out, &mut err);
+    // one step, the plan's archive and the tasks', recorded on every tick (before T142, only where a plan.md stood)
+    let outcome = if changed { "changed" } else { "unchanged" };
+    l7r_shared::usage::record(root, USAGE_LOG_TOOL, "step", outcome);
+    reply(out, err, 0)
+}
+
+/// The finished text of feature directory `dir` archived, each step said under `who`'s name: the tick's tail, and `make task-add`'s
+/// first step (484 T59), so a baselined tasks.md or plan.md `check md-size` holds at its row has room for a filing. Whether a plan
+/// section or a ticked task moved; `plan` false leaves plan.md as it stands (a filing that writes it no section).
+pub(crate) fn archived(
+    dir: &Path,
+    who: &str,
+    plan: bool,
+    out: &mut String,
+    err: &mut String,
+) -> bool {
     // THE PLAN ARCHIVED AT THE TICK (feature 385 T63, the GM 2026-10-18: "perhaps that should be something that is run automatically
     // when certain actions are taken"): 385's plan.md reached 168 KB with 54 finished sections, every review reading them, because
     // `make plan-archive` was a step to remember. Recorded by the one usage-log writer as an automatic step (feature 406 T03, D162).
-    let moved = if dir.join("plan.md").is_file() {
+    let moved = if plan && dir.join("plan.md").is_file() {
         l7r_gate_plan::plan::archive_finished(dir)
     } else {
         Vec::new()
@@ -441,7 +458,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     if !moved.is_empty() {
         let _ = writeln!(
             out,
-            "tick: archived the plan sections of {} to plan-done.md",
+            "{who}: archived the plan sections of {} to plan-done.md",
             moved.join(", ")
         );
     }
@@ -451,14 +468,14 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     let archived = match tasks::archive(dir) {
         Ok(ids) => ids,
         Err(why) => {
-            let _ = writeln!(err, "tick: the ticked tasks stay in tasks.md - {why}");
+            let _ = writeln!(err, "{who}: the ticked tasks stay in tasks.md - {why}");
             Vec::new()
         }
     };
     if !archived.is_empty() {
         let _ = writeln!(
             out,
-            "tick: archived the ticked task(s) {} to tasks-done.md",
+            "{who}: archived the ticked task(s) {} to tasks-done.md",
             archived.join(", ")
         );
     }
@@ -469,14 +486,14 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         Ok(parts) if !parts.is_empty() => {
             let _ = writeln!(
                 out,
-                "tick: folded the archive into {} part(s) under {}/archive/",
+                "{who}: folded the archive into {} part(s) under {}/archive/",
                 parts.len(),
                 dir.display()
             );
         }
         Ok(_) => {}
         Err(why) => {
-            let _ = writeln!(err, "tick: the archive stays flat - {why}");
+            let _ = writeln!(err, "{who}: the archive stays flat - {why}");
         }
     }
     // ...AND STAGED (464 T81): the parts, the index and a first flat tail are new files, which a filing of tracked changes (make
@@ -484,17 +501,10 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     if let Err(why) = l7r_shared::speckit::archive::stage(dir) {
         let _ = writeln!(
             err,
-            "tick: the archive's new files stay unstaged - {why}; git add them before filing"
+            "{who}: the archive's new files stay unstaged - {why}; git add them before filing"
         );
     }
-    // one step, the plan's archive and the tasks', recorded on every tick (before T142, only where a plan.md stood)
-    let outcome = if moved.is_empty() && archived.is_empty() {
-        "unchanged"
-    } else {
-        "changed"
-    };
-    l7r_shared::usage::record(root, USAGE_LOG_TOOL, "step", outcome);
-    reply(out, err, 0)
+    !(moved.is_empty() && archived.is_empty())
 }
 
 /// A HAND TICK SETTLES THE FIXES PENDING ON TASKS TICKED IN ITS TREE (477 T204, `landing::settle_ticked`): after 477 T198 no lane

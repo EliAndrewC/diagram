@@ -104,6 +104,12 @@ fn a_released_tree_s_filing_is_committed_and_filed_onto_staging() {
         !dirty(&root).contains("specs/"),
         "the filing was left uncommitted"
     );
+    // 484 T59: the ticked T01 the filing archived first, committed with it - tasks-done.md a new file
+    let (_, shown) = crate::git(&root, &["show", "--name-only", "--format=", "HEAD"]);
+    assert_eq!(
+        String::from_utf8_lossy(&shown),
+        "specs/9001-x/tasks-done.md\nspecs/9001-x/tasks.md\n"
+    );
     let ran = std::fs::read_to_string(dir.join("gate.log")).unwrap();
     let here = std::fs::canonicalize(&root).unwrap();
     assert!(

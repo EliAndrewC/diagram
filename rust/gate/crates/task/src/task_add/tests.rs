@@ -67,7 +67,8 @@ fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
         " [benefit: 3 min/day, GUESS] the next thing ",
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(said.stdout, "task-add: T08 filed in specs/9001-x/tasks.md, its section in specs/9001-x/plan.md (the template: fill each <...>)\ntask-add: make quick's checks over it: clean (3 run)\n");
+    // the ticked T01 archived first (484 T59)
+    assert_eq!(said.stdout, "task-add: archived the ticked task(s) T01 to tasks-done.md\ntask-add: T08 filed in specs/9001-x/tasks.md, its section in specs/9001-x/plan.md (the template: fill each <...>)\ntask-add: make quick's checks over it: clean (3 run)\n");
     let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
     assert!(tasks.contains("- [ ] T08 [benefit: 3 min/day, GUESS] the next thing\n      research: physical\n      - [ ] research pass  - [ ] source-reader confirmed"));
     assert!(tasks.find("T08").unwrap() < tasks.find("GM review").unwrap());
@@ -437,6 +438,17 @@ fn bytes(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
     )
 }
 
+/// [`bytes`] once the fixture's ticked T09 - its box, and its plan section at the fixture's review tier `builder` - is archived, as a
+/// filing's first step archives it (484 T59), kept on a refusal too: a refused filing leaves the files as they stood after it.
+fn archived_first(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
+    let d = root.join("specs/9001-x");
+    if d.join("plan.md").is_file() {
+        assert_eq!(l7r_gate_plan::plan::archive_finished(&d), ["T09"]);
+    }
+    assert_eq!(l7r_shared::speckit::tasks::archive(&d).unwrap(), ["T09"]);
+    bytes(root)
+}
+
 /// RED FIRST (feature 451 T19, FR-011, FR-012): the motivating case, 449 on 2026-11-19 - a task line citing a bare requirement id
 /// another feature defines passed `make task-add` and failed `make quick` at the landing. Withdrawn and refused, both files as they
 /// were (a plan.md that did not exist does not exist after); a clean line stays; the stamp and the closing line never run, and every
@@ -445,7 +457,7 @@ fn bytes(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
 #[test]
 fn a_line_quick_refuses_is_withdrawn_and_a_clean_line_stays() {
     let (_dir, root) = quick_repo("task-add-quick");
-    let before = bytes(&root);
+    let before = archived_first(&root);
     let refused = cli(&words(&["9001"]), &root, "cite FR-404 bare");
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(
@@ -488,7 +500,7 @@ fn a_line_quick_refuses_is_withdrawn_and_a_clean_line_stays() {
 fn an_earlier_red_check_does_not_hide_the_line_s_own() {
     let (_dir, root) = quick_repo("task-add-quick-early");
     put(&root, "early-red", "");
-    let before = bytes(&root);
+    let before = archived_first(&root);
     let refused = cli(&words(&["9001"]), &root, "cite FR-404 bare");
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(refused.stderr.contains("cites FR-404"));
@@ -594,7 +606,7 @@ fn a_refused_line_is_withdrawn_and_another_writer_s_lines_stay() {
         "quick:\n\t@sh other.sh\n\t@sh lint.sh specs/9001-x/tasks.md\n",
     );
     put(&root, "other.sh", OTHER);
-    let (tasks, plan) = bytes(&root);
+    let (tasks, plan) = archived_first(&root);
     let refused = cli(&words(&["9001"]), &root, "cite FR-404 bare");
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(

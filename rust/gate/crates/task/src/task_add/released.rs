@@ -4,7 +4,7 @@
 //! and the tree refused its next handout until the coordinator carried the work by hand.
 //!
 //! So `make task-add` in a pool tree no task holds (its hand-in done, or never handed out) commits the filing there - its tasks.md
-//! and plan.md, nothing else - and files that commit onto `staging` as `make file-staged` does, through the land crate's door
+//! and plan.md, and the records its first step archived into (484 T59), nothing else - and files that commit onto `staging` as `make file-staged` does, through the land crate's door
 //! `land --file-onto-staging <sha>` (464 T130's, run as the gate binary's program: the land crate builds on this one). At a
 //! `hand-in-base` other than `staged` no branch would carry it, so the filing is refused before anything is written, naming the
 //! two routes that do. A held tree's filing is untouched: its hand-in commits it.
@@ -60,17 +60,28 @@ pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> 
 pub(super) fn file(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply {
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
-    let paths: Vec<String> = ["tasks.md", "plan.md"]
-        .iter()
-        .map(|f| d.join(f).to_string_lossy().into_owned())
-        .collect();
+    // with what the filing's first step archived (484 T59): the records and their parts, each present or tracked - a fold removes
+    // a flat record, and a path neither is refused by `git add`
+    let paths: Vec<String> = [
+        "tasks.md",
+        "plan.md",
+        "tasks-done.md",
+        "plan-done.md",
+        "archive",
+    ]
+    .iter()
+    .map(|f| d.join(f).to_string_lossy().into_owned())
+    .filter(|p| Path::new(p).exists() || !git(root, &["ls-files", "--", p]).1.is_empty())
+    .collect();
     let msg = format!(
         "{number} {tid} filed from the pool tree {} after its hand-in (464 T147)",
         root.file_name().unwrap_or_default().to_string_lossy()
     );
     let mut args = vec!["commit", "-q", "-m", &msg, "--"];
     args.extend(paths.iter().map(String::as_str));
-    git(root, &["add", "--", &paths[0], &paths[1]]);
+    let mut add = vec!["add", "-A", "--"];
+    add.extend(paths.iter().map(String::as_str));
+    git(root, &add);
     if git(root, &args).0 != Some(0) {
         let _ = writeln!(said.stderr, "task-add: {tid} is written but NOT committed in {} - commit its tasks.md and plan.md there, then: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD (464 T147)", root.display());
         said.code = 1;
