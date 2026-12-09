@@ -9,6 +9,7 @@
 // GUARD_EDIT_OK: feature 470 T143 - the pool's log kept in the Stop's one reading, for the runners' trees' count
 
 use std::cell::OnceCell;
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -27,6 +28,8 @@ pub struct Reading {
     waiting: OnceCell<Vec<HandIn>>,
     runners: OnceCell<Vec<Repair>>,
     open: OnceCell<Vec<Repair>>,
+    // GUARD_EDIT_OK: feature 477 T249 - the waiting hand-ins origin/main holds, asked once a Stop in two spawns
+    on_main: OnceCell<HashSet<String>>,
 }
 
 impl Reading {
@@ -40,6 +43,7 @@ impl Reading {
             waiting: OnceCell::new(),
             runners: OnceCell::new(),
             open: OnceCell::new(),
+            on_main: OnceCell::new(),
         }
     }
 
@@ -77,6 +81,19 @@ impl Reading {
     pub fn waiting(&self) -> &[HandIn] {
         self.waiting
             .get_or_init(|| super::waiting_over(&self.common, self.pool(), self.lane()))
+    }
+
+    /// Whether `origin/main` holds the waiting hand-in commit `commit` by ancestry (477 T249): every waiting one asked at the first
+    /// ask, in two git spawns ([`super::ancestry::contained`]), where what the lane holds and the heartbeat's stall each spawned one
+    /// `merge-base --is-ancestor` a hand-in.
+    #[must_use]
+    pub fn on_main(&self, commit: &str) -> bool {
+        self.on_main
+            .get_or_init(|| {
+                let waiting = self.waiting().iter().map(|h| h.commit.as_str());
+                super::ancestry::contained(&self.common, waiting, super::heartbeat::MAIN)
+            })
+            .contains(commit)
     }
 
     /// The open repairs the lane's runners own, made by `open` at the first ask ([`crate::builder_queue::repairs::runner_held_in`],

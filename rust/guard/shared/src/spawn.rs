@@ -18,6 +18,16 @@ pub const SPAWN_TRIES: usize = 3;
 /// The pause between two starts, in milliseconds: a GUESS (`docs/process/audits/spawn-tries.md`).
 pub const SPAWN_PAUSE_MS: u64 = 50;
 
+// GUARD_EDIT_OK: feature 477 T249 - a test-only count of the children started, the Stop's git spawns counted by it
+#[cfg(test)]
+std::thread_local! {
+    // GUARD_EDIT_OK: feature 477 T249 - the counter's process citation, check-process-idents red
+    /// The children [`spawn`] was asked to start on this thread (477 T249): a test counts a reader's processes by it, each test its
+    /// own thread, so tests running beside it never move its count.
+    /// PROCESS: NONE - a test-only counter, no process decision lies behind it.
+    pub static SPAWNED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// Os codes a start returns from the system's state: EINTR, EAGAIN, ENOMEM, EFAULT (Linux's numbers).
 const PASSING: [i32; 4] = [4, 11, 12, 14];
 
@@ -59,6 +69,9 @@ pub fn retried<T>(
 ///
 /// [`retried`]'s.
 pub fn spawn(cmd: &mut Command) -> io::Result<Child> {
+    // GUARD_EDIT_OK: feature 477 T249 - the test-only count of children started
+    #[cfg(test)]
+    SPAWNED.with(|n| n.set(n.get() + 1));
     retried(SPAWN_TRIES, Duration::from_millis(SPAWN_PAUSE_MS), || {
         cmd.spawn()
     })

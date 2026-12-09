@@ -132,6 +132,8 @@ pub(super) fn walk(
         held: &held,
         builders,
         memory: memory.map(|m| (m.at, m.line)),
+        // GUARD_EDIT_OK: feature 477 T249 - the owed repairs read over the Stop's one reading
+        read: Some(read),
     };
     let mut owed = None;
     builder_queue::idle_walk_in(clone, builders, skip, read, |pick| {
@@ -148,7 +150,8 @@ pub(super) fn owed(read: &Reading) -> Vec<repairs::Repair> {
         .into_iter()
         .filter(|t| !t.free())
         .collect();
-    handout::owed(read.common(), &held)
+    // GUARD_EDIT_OK: feature 477 T249 - over the Stop's one reading, its logs parsed once
+    handout::owed_in(read, &held)
 }
 
 /// A `SCHED_OK` ground that names the tool's refusal (`refused`), where the pool's log's newest release or refusal is a refusal.

@@ -16,7 +16,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 pub const FILE: &str = "stop-timing.tsv";
 
 /// Past this size the file is moved to `stop-timing.1.tsv` (the one before it dropped) before the next rows are written: about 7
-/// rows of 100 bytes a Stop, so some 5,000 Stops a file (GUESS, a knob: enough to compare a guard over days, small to read).
+/// rows of 100 bytes a Stop, so some 5,000 Stops a file.
+/// PROCESS: GUESS - a knob: enough to compare a guard over days, small to read.
+// GUARD_EDIT_OK: feature 477 T249 - ROLL_BYTES' process citation, check-process-idents red on staging
 pub const ROLL_BYTES: u64 = 4 << 20;
 
 /// Whether `event` is timed: a Stop's and a subagent's Stop's guards, outside a suite's run.

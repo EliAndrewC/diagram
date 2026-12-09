@@ -65,8 +65,19 @@ pub fn share_to(line: u64) -> u64 {
 /// (Moved from the task crate's `builder_tree/count.rs` by 470 T157, so the pool-idle Stop reads the same list.)
 #[must_use]
 pub fn owed(common: &Path, held: &[Tree]) -> Vec<Repair> {
-    let offer = repairs::offer(common, held);
-    let runners = repairs::runner_owned(common);
+    owed_in(&crate::lane_wake::Reading::new(common.to_path_buf()), held)
+}
+
+// GUARD_EDIT_OK: feature 477 T249 - the owed repairs over the caller's one reading of the lane
+/// [`owed`] over the caller's reading `read` (477 T249): the pool-idle Stop asked it twice, each call parsing the lane's and the
+/// pool's logs twice more and building the open repairs again - 1.29G of a 5.1G-instruction Stop (callgrind, 2026-12-09).
+#[must_use]
+pub fn owed_in(read: &crate::lane_wake::Reading, held: &[Tree]) -> Vec<Repair> {
+    let offer = repairs::offer_in(held, read);
+    let runners: Vec<String> = repairs::runner_owned_read(read)
+        .into_iter()
+        .map(|(r, _)| r)
+        .collect();
     let holds = |r: &Repair| {
         held.iter()
             .any(|t| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))
@@ -216,6 +227,9 @@ pub struct Pool<'a> {
     pub counted: usize,
     pub builders: usize,
     pub memory: Option<(Use, u64)>,
+    // GUARD_EDIT_OK: feature 477 T249 - the caller's one reading, the owed repairs read over it
+    /// The caller's reading of the lane under `common`, which the repairs owed are read over ([`owed_in`]); none reads afresh.
+    pub read: Option<&'a crate::lane_wake::Reading>,
 }
 
 /// Why the handout would refuse a pick.
@@ -343,8 +357,12 @@ pub fn refusal_in(pool: &Pool, pick: &Pick, owed: &mut Option<Vec<Repair>>) -> O
         return Some(Refusal::Clone(r));
     }
     let mut ask = || {
-        owed.get_or_insert_with(|| self::owed(pool.common, pool.held))
-            .clone()
+        // GUARD_EDIT_OK: feature 477 T249 - over the caller's reading where it gave one
+        owed.get_or_insert_with(|| match pool.read {
+            Some(r) => owed_in(r, pool.held),
+            None => self::owed(pool.common, pool.held),
+        })
+        .clone()
     };
     if let Some((at, line)) = pool.memory {
         let mut others = Vec::new();

@@ -384,6 +384,8 @@ fn walked<'a>(
             Path::new("/proc"),
             now,
         ),
+        // 477 T249: no reading of the lane here, the repairs owed read afresh as before
+        read: None,
     };
     let mut owed = None;
     queue::served(work, &mut |pick| {

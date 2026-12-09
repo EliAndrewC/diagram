@@ -47,7 +47,7 @@ pub const WHY: &str = "heartbeat";
 /// The field of an `owed` line a reader passes over (464 T168): written `true` where the Stop rule's block already showed the line.
 pub const SHOWN: &str = "shown";
 /// The remote-tracking ref whose moves are the lane's progress.
-const MAIN: &str = "refs/remotes/origin/main";
+pub(crate) const MAIN: &str = "refs/remotes/origin/main";
 /// The branch the correctness tier moves (461 plan D16), ahead of main while the lane owes a landing.
 const DEVELOP: &str = "refs/heads/develop";
 
@@ -274,13 +274,11 @@ pub fn standing_in(r: &super::Reading, q: &Quiet, now: f64) -> Option<Stall> {
     }
     let mut arrivals: Vec<f64> = open.iter().filter_map(opened).collect();
     let mut work: Vec<String> = open.iter().map(batch_said).collect();
-    let contained = |c: &str| {
-        run(common, &["merge-base", "--is-ancestor", c, MAIN]).is_some_and(|o| o.status.success())
-    };
+    // 477 T249: main's ancestry asked of every waiting hand-in at once, in the reading - not one `merge-base` a hand-in
     let waiting: Vec<String> = r
         .waiting()
         .iter()
-        .filter(|h| !contained(&h.commit))
+        .filter(|h| !r.on_main(&h.commit))
         .inspect(|h| arrivals.extend(arrived(Some(&h.at))))
         .map(|h| {
             let short = h.commit.get(..10).unwrap_or(&h.commit);
