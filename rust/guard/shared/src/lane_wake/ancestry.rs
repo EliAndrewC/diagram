@@ -46,10 +46,16 @@ pub fn contained<'a>(
     main: &str,
 ) -> HashSet<String> {
     let asked: Vec<&str> = commits.into_iter().collect();
+    held(common, &asked, main)
+}
+
+/// [`contained`]'s work over the commits collected, outside its generic body: a closure there is one function a caller's type,
+/// and the coverage run counts a line no test runs in any one of them as unreached.
+fn held(common: &Path, asked: &[&str], main: &str) -> HashSet<String> {
     if asked.is_empty() {
         return HashSet::new();
     }
-    let ask: String = asked.iter().map(|c| format!("{c}\n")).collect();
+    let ask: String = asked.iter().flat_map(|c| [*c, "\n"]).collect();
     let check = ["cat-file", "--batch-check=%(objectname) %(objecttype)"];
     let Some(kinds) = piped(common, &check, ask) else {
         return HashSet::new();
@@ -67,7 +73,7 @@ pub fn contained<'a>(
     if resolved.is_empty() {
         return HashSet::new();
     }
-    let walk: String = resolved.iter().map(|(_, oid)| format!("{oid}\n")).collect();
+    let walk: String = resolved.iter().flat_map(|(_, oid)| [*oid, "\n"]).collect();
     let Some(off) = piped(common, &["rev-list", "--stdin", &format!("^{main}")], walk) else {
         return HashSet::new();
     };
