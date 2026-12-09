@@ -1,0 +1,43 @@
+window W7: 2026-12-02T13:30:00Z .. 2026-12-09T13:30:00Z (168 h); N60: the last 60 changes landed before 2026-12-09T13:30:00Z; tables in /tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/477-t289-out
+
+== w7: 762 changes landed
+(1) follow-ups filed per landed change:
+    builder-filed boxes, all changes:        n=762 sum=354 mean=0.46 median=0.0 p90=1.0
+    builder-filed boxes, changes adding <=10: n=759 sum=253 mean=0.33 median=0.0 p90=1.0  (over 10: 5c9f4feb92 463 T032=14; 0adcdaa3ff 463 T033=17; 0031f0c428 476 T01=70; )
+    carried findings (deferred to a task):   n=762 sum=116 mean=0.15 median=0.0 p90=1.0
+    both, per change:                        n=762 sum=470 mean=0.62 median=0.0 p90=1.0
+(2) tier-review findings per landed change: n=762 sum=215 mean=0.28 median=0.0 p90=1.0
+
+== n60: 60 changes landed
+(1) follow-ups filed per landed change:
+    builder-filed boxes, all changes:        n=60 sum=19 mean=0.32 median=0.0 p90=1.0
+    builder-filed boxes, changes adding <=10: n=60 sum=19 mean=0.32 median=0.0 p90=1.0  (over 10: )
+    carried findings (deferred to a task):   n=60 sum=14 mean=0.23 median=0.0 p90=1.0
+    both, per change:                        n=60 sum=33 mean=0.55 median=0.0 p90=1.0
+(2) tier-review findings per landed change: n=60 sum=18 mean=0.30 median=0.0 p90=1.0
+
+== w7 reviews: 213 batch reviews over 877 distinct changes; 281 findings (.320 a reviewed change), 142 carried as tasks
+   by class: redo 13; scope 30; interface 6; edge 171; prose 61; 
+   a dependent had to change / the wrong case had occurred (review-tier's falsifier, docs/process/audits/review-tier.md): dependent 17 of 281, occurred 89 of 281
+
+(3) throughput: w7 762 changes / 168 h = 4.53 an hour
+    w7 lane batches: 272 batches, 129 landed nothing
+    n60: 60 changes landed 2026-12-08T22:28:24Z .. 2026-12-09T12:38:08Z, 14.16 h = 4.16 an hour (N-1 over the span from the first to the last landing)
+
+(4)(5) builders started in w7: 1074 transcripts; by kind: build-half 17; closing-half 20; fix 954; fixup 61; measurement 22; 
+    fix wall min: n=954 sum=11362 mean=11.91 median=9.8 p90=22.2
+    fix tokens:   n=954 sum=3860625914 mean=4046777.69 median=2899096.5 p90=8945747.0
+    measurement wall min: n=22 sum=400 mean=18.20 median=10.3 p90=32.1
+    measurement tokens:   n=22 sum=108919845 mean=4950902.05 median=4197351.5 p90=9334611.0
+    build-half wall min: n=17 sum=318 mean=18.72 median=19.0 p90=26.5
+    build-half tokens:   n=17 sum=128615141 mean=7565596.53 median=7151982.0 p90=12527820.0
+    closing-half wall min: n=20 sum=256 mean=12.81 median=10.7 p90=27.7
+    closing-half tokens:   n=20 sum=59155791 mean=2957789.55 median=2168535.0 p90=6357079.0
+    fixup wall min: n=61 sum=886 mean=14.53 median=10.9 p90=28.6
+    fixup tokens:   n=61 sum=157723069 mean=2585624.08 median=1734852.0 p90=5102816.0
+    per task (non-fixup builders summed, 923 tasks):
+      wall min: n=923 sum=12337 mean=13.37 median=10.6 p90=27.2
+      tokens:   n=923 sum=4157316691 mean=4504135.09 median=3230190.0 p90=9987870.0
+    n60: 61 tasks named by the 60 changes, 60 with a builder started in w7
+      wall min: n=60 sum=801 mean=13.35 median=10.9 p90=24.7
+      tokens:   n=60 sum=245812448 mean=4096874.13 median=2818506.0 p90=8549466.0

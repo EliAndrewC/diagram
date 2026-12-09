@@ -28,3 +28,10 @@ The rulings behind it, the GM's words (`specs/461-landing-lane/request.md`, 2026
 Weighed: `staged-to-develop` (each finding met before develop and so before a builder starts on it, at the cost of a review on the
 tier that "really needs to be fast"); `builder` (the process before the amendment, kept as the stricter reading of a record that
 does not read).
+
+The builder pre-review trial's baseline (477 T289, 2026-12-09, the GM's proposal in `specs/477-lane-builder-followups/request.md`,
+"The GM, 2026-12-09 ~11:0Z"): its five figures at `develop-to-main`, over the 168 h to 2026-12-09T13:30Z and the last 60 changes
+landed on main - 0.62 follow-up tasks filed a landed change (0.46 builder-filed boxes, 0.15 findings carried), 0.28 tier-review
+findings a landed change (0.320 a reviewed change; dependent 17 of 281), 4.53 changes reaching main an hour, and a task's builders
+a median 10.6 min wall and 3.23 M tokens - with the command that reruns them unchanged at each check-in
+(`docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/`). 477 T290 switches the knob to `builder` after it.

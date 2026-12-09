@@ -48,6 +48,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T298 a task left open by 'Leaves open: X -> Y' is never ticked when Y closes: 477 T01 (33f5675903, on main via lane-364) said 'Leaves open: T01 -> T270'; T270 was withdrawn as moot on 2026-12-09 and T01 stayed open, offered by the pool, refused by task-withdraw (plan section filled) and by make land outside the lane's tree, until the session ran LAND_HERE_OK - when Y is ticked or withdrawn, tick X whose own change is already on develop
       research: rendering
+- [ ] T296 the builder pre-review trial's five figures as a measure subcommand: port docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh (follow-ups filed per landed change, tier-review findings per change, changes landed on main an hour, builder wall minutes and tokens per task, over HOURS and the last N landed changes) to l7r-gate measure with a make target, so T290's check-ins (parts 3 and 4) rerun it through make; the script took 7m04s wall a run, most of it one jq and one l7r-gate measure spent start for each of the 1,074 builder transcripts of the week (477 T289)
+      research: rendering
+- [ ] T297 make tier-counts SINCE=168h took 15m30s wall (11m57s user, 1.55 GB resident) on 2026-12-09 for one 168 h window (rust/gate/crates/measure/src/measure/tier_counts.rs), against well under a second for make tier-findings: find where the time goes and cut it, or document it in the target's help, before a trial check-in reads it (477 T289)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

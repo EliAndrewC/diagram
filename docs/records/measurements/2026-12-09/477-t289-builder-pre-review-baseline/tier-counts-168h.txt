@@ -1,0 +1,21 @@
+# The tiers' counts, 2026-12-02T13:34:21Z to 2026-12-09T13:34:21Z UTC (464 FR-012, 461 US7 and plan D23)
+
+The window cut at every `hand-in-base` knob line: staged 2026-12-02T13:34:21Z to 2026-12-09T13:34:21Z.
+
+| count | staged: 168.0 h, 1.57 trees held, median load 26.57 (19141 samples) | origin: 0.0 h, 0.00 trees held, median load - (no samples) |
+|---|---|---|
+| hand-in to develop | 930, median 6.0 min, total 10773.3 min (8 open) | - |
+| develop to main | 895, median 69.5 min, total 80994.0 min (35 open) | - |
+| hand-in to main (the two summed) | 901, median 83.3 min, total 91632.5 min (37 open) | 0 |
+| tasks that waited on a landing | 7098.9 min (a free tree during a landing 2889.6 min; a handout refused uncarried 4815.9 min, 13 refused; builder places 3 for 1571.9 min, 2 for 406.5 min, 4 for 2058.8 min, 5 for 6042.9 min) | - |
+| conflicts met at hand-in | 75 (468 T73, 470 T39, 468 T82, 470 T13, 470 T78, 468 T89, 470 T81, 468 T92, 470 T73, 470 T59, 470 T59, main r199, main r198, 470 T87, 470 T114, 470 T121, 470 T122, 468 T158, 463 T162, 468 T193, 470 T133, 470 T135, 468 T230, 470 T142, 470 T143, 468 T240, 468 T241, 468 T269, 468 T269, 468 T262, 477 T16, 476 T79, main r308, 479 T18, 479 T07, 479 T06, 479 T06, 479 T11, 479 T09, 479 T25, 479 T10, 479 T34, main r321, 479 T34, 477 T89, 477 T88, main r326, 477 T130, 481 T06, 481 T06, 481 T07, 481 T09, 481 T10, 481 T12, 481 T14, 481 T15, 484 T11, 484 T13, 477 T191, 477 T198, 484 T04, 484 T34, 484 T37, 484 T37, 477 T202, 484 T36, 477 T201, 477 T209, 477 T219, 477 T219, main r390, 477 T227, 477 T226, 484 T08, 484 T62) | 0 |
+| conflicts returned later | 50 (with 1, conflict 2, integrate main 47) | 0 |
+| what broke on work a later tier refused | 23 (not yet handed in 23) | 0 (none by construction: no tree starts on unlanded work) |
+| minutes main waited behind a hold | 0 (1 open) | 0 |
+| handouts refused on main not merging onto develop (episodes) | 9, median 12.6 min, total 194.4 min; 22 refusal(s) | 0; 0 refusal(s) |
+
+The tier review's findings, by class, whether a dependent had to change and whether the wrong case had occurred: `make tier-findings` (464 T06).
+
+real	15m30.:00s
+user	11m57.595s
+sys	0m11.747s
