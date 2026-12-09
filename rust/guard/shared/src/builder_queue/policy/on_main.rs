@@ -474,9 +474,9 @@ fn wide(
             .chain(h.owned())
             .map(|(k, _)| k);
         for k in named {
-            if !open.contains_key(&k) {
-                let ids = open_of(&k);
-                open.insert(k, ids);
+            if let std::collections::btree_map::Entry::Vacant(slot) = open.entry(k) {
+                let ids = open_of(slot.key());
+                slot.insert(ids);
             }
         }
     }
