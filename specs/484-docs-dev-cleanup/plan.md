@@ -111,31 +111,7 @@ is split so by T04, with its readers (D3's two answers) reading the folder.
 <!-- plan-archive: T04 to T04 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 <!-- plan-archive: T05 to T05 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 <!-- plan-archive: T06 to T06 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
-### T07 (spec US3, FR-007, SC-003: an index that says when to look)
-
-- **Approach**: the root CLAUDE.md's folder list naming every top-level folder with a short "look here when"; a CLAUDE.md index in docs/ and each kind folder under it, each entry what it is and when you would need it, at most 2,000 bytes (GUESS, US3 scenario 3); a deeper folder's index only where the table names it.
-
-### T07 Approach (checklist part A)
-
-1. **The goal, in the world.** A human or a new session finds what a folder is for without opening its files.
-2. **The constraints.** US3 scenarios 1-3, FR-007, SC-003.
-3. **Where each comes from.** G: request.md, "The request"; O: the folders T03 left.
-4. **Do they describe the world here?** `ls` of the top level and of docs/ set beside the indexes' entries.
-5. **The order.** After T06, so after the last move (SC-007); before T08.
-6. **The exits.** Green: every top-level folder in the root CLAUDE.md; each index present and within 2,000 bytes (GUESS, US3 scenario 3). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none
-8. **The budget.** One landing.
-9. **Done, measured.** the two listings matched entry for entry; `stat` of each index.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** nothing: the table's rows, not a defect.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T07 to T07 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 ### T08 (spec FR-009, US4 scenarios 1, 4 and 5, SC-004: the bar armed)
 
 - **Approach**: T02's check armed by D5: the baseline recorded once, a row per tracked .md over 20,000 bytes at this task's base (the 618 outside docs/ and dev/ of the spec's finding, recounted), and `check md-size` added to `make quick` (on the .md a change touches) and `scripts/gates/static-run.sh` (every .md), as `check question-size` runs. The Makefile is HELD: `make guard-edit FILE=Makefile WHY="484 T08: the size bar armed"` first. The recount and the baseline's row count go in this section's Done line.
