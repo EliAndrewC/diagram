@@ -71,8 +71,9 @@ fn a_batch_red_only_in_lines_no_test_reaches_ejects_nothing_waits_frozen_and_lan
     );
     assert_eq!(
         lines[4]["line"],
-        format!("lane: batch lane-1 red at attempt 1 only in what one pass fixes (a.txt cover-run, b.txt cover-run) - nothing ejected, the batch open with its 2 change(s) carried at {name}: ONE fix-up builder is owed (repair r1, kind fixup), its one commit on top of that ref the batch's next attempt: {attempt} - brief it: make builder-brief T=T01,T02 F=461 KIND=fixup CRATE=\"a.txt b.txt\" REPAIR=r1")
+        format!("lane: batch lane-1 red at attempt 1 only in what one pass fixes (a.txt cover-run, b.txt cover-run) - nothing ejected, the batch open with its 2 change(s) carried at {name}: ONE fix-up builder is owed (repair r1, kind fixup), its one commit on top of that ref the batch's next attempt: {attempt} - brief it: make builder-brief T=T01,T02 F=461 KIND=fixup REPAIR=r1")
     );
+    // no CRATE= offered: `a.txt` and `b.txt` are files at the root, no crate's (477 T206's `crate_of`; 477 T243)
     // the batch as carried: both changes, on the base the lane carried them onto
     assert_eq!(git(&w.clone, &["show", &format!("{name}:a.txt")]), "a");
     assert_eq!(git(&w.clone, &["show", &format!("{name}:b.txt")]), "b");
@@ -774,7 +775,7 @@ fn at_lane_dispatch_runner_the_fix_up_s_builder_is_started_by_the_runner_and_its
     let ran = std::fs::read_to_string(w.dir.path().join("brief-ran")).unwrap();
     assert_eq!(
         ran.trim(),
-        "ran: make builder-brief T=T01,T02 F=461 KIND=fixup CRATE=\"a.txt b.txt\" REPAIR=r1"
+        "ran: make builder-brief T=T01,T02 F=461 KIND=fixup REPAIR=r1"
     );
     assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
     let out = lines[4]["agent_log"].as_str().unwrap().to_owned();

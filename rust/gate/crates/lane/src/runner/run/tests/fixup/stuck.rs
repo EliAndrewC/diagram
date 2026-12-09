@@ -327,7 +327,8 @@ fn the_next_fix_up_takes_a_superseded_one_s_reds_and_parks_its_kept_commit_as_th
     assert!(git(&w.clone, &["for-each-ref", "refs/l7r/done/461-T09"]).is_empty());
     assert!(line.contains("REPAIR=r2; fix-up r1 of batch lane-1, ended superseded, folded in (0 red(s) added; 2 a gate measures left to this batch's gate at develop's tip, which shows again each still red): its commit "), "{line}");
     assert!(line.ends_with(&format!("parked at refs/l7r/fixup-ended/lane-1, off the done refs a carry spends - no carry; give this fix-up's builder it as a head start: git cherry-pick -n {sha}")), "{line}");
-    assert!(line.contains("CRATE=\"c.txt\""), "{line}");
+    // lane-2's own red names `c.txt`, a root file no crate holds, so no CRATE= - and never r1's `a.txt b.txt` (477 T206, T243)
+    assert!(line.contains("KIND=fixup REPAIR=r2;"), "{line}");
 }
 
 /// 468 T58: a superseded fix-up nobody has handed in yet is folded too, its builder told to stop; one handed in and carried already
