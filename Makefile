@@ -1222,7 +1222,7 @@ process-cite: ## [project] every PROCESS: citation of one ident rewritten to car
 	@test -n "$(IDENT)" || { echo "usage: make process-cite IDENT=<the ident>" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --cite "$(IDENT)" "$$(git rev-parse --show-toplevel)"
 
-process-refs: ## [project] one ident's references, printed now and written nowhere: each PROCESS: citation of it (file, line, the line), each tracked file outside docs/process/<IDENT>/ naming it, and each tracked path and feature and task id (NNN Tn) its own tracked files name, with the file naming it; an ident with no directory exits 2 (483 T06, plan D10, docs/process/process-idents.md)   IDENT=<the ident>
+process-refs: ## [project] a new-layout ident's generated docs/process/<IDENT>/refs.json written: each PROCESS: citation of it (file, the line), each file outside its directory naming it, and each path and feature and task id (NNN Tn) its own files name, with the file naming it; a second run writes the same bytes, and check process-idents refuses it missing or stale; an old-layout ident or one with no directory exits 2 (483 T06, T07, plan D10, docs/process/process-idents.md)   IDENT=<the ident>
 	@test -n "$(IDENT)" || { echo "usage: make process-refs IDENT=<the ident>" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --refs "$(IDENT)" "$$(git rev-parse --show-toplevel)"
 

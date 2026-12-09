@@ -2,7 +2,7 @@ The coordinating session talks to the GM and orchestrates; agents and builders d
 
 **The rule.** In a clone with a builder pool, the main session does not build. A spec or plan amendment goes to the `spec-cycle`
 agent, code and every file but its own few and a small doc edit to a builder (`make builder-brief`), a carry to the lane, a long script over the event
-logs to a measurement agent. A promise to do better is not enforcement: a guard holds it.
+logs to a measurement agent.
 
 **Enforced by** `rust/guard/src/guards/coordinator_hooks.rs`, refusing the main session's:
 
@@ -23,9 +23,3 @@ Write, a shell write, a larger edit) is told this route first, then a builder's.
 `BUILDER_BRIEF_OK` in the dispatch for (f); `CARRY_HERE_OK` for (c); `SCRATCH_READ_OK` for (g).
 
 **Trigger.** A refusal that misfires, or an escape used, as `make guard-log GUARD=coordinator` shows.
-
-**Files here**
-
-- `why.md` - load when changing, disputing or re-measuring the rule.
-- `history.md` - load when tracing when a part was added.
-- `measurements/` - load when re-measuring what the guard sees.

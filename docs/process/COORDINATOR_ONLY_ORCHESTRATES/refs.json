@@ -1,0 +1,202 @@
+{
+  "citations": [
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
+      "citation": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
+      "citation": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work"
+    }
+  ],
+  "named_by": [
+    "docs/process/WHO_MAY_WRITE_WHERE/decision.md",
+    "docs/process/process-decisions/part-7.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/guard/shared/src/tree/written.rs",
+    "rust/guard/src/guards/coordinator_hooks.rs",
+    "rust/guard/src/guards/coordinator_hooks/doc.rs",
+    "rust/guard/src/guards/coordinator_hooks/tests.rs",
+    "specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md",
+    "specs/481-guard-process-idents/archive/tasks-done/004-T20-T20.md",
+    "specs/483-process-ident-format/pilot.md",
+    "specs/483-process-ident-format/plan-done.md",
+    "specs/483-process-ident-format/plan-review.json",
+    "specs/483-process-ident-format/plan.md",
+    "specs/483-process-ident-format/queue.txt",
+    "specs/483-process-ident-format/request.md",
+    "specs/483-process-ident-format/request/01-the-question-2026-12-07.md",
+    "specs/483-process-ident-format/request/02-the-gm-s-review-of-the-pilot-2026-12-09.md",
+    "specs/483-process-ident-format/spec-2026-12-09.md",
+    "specs/483-process-ident-format/spec.md",
+    "specs/483-process-ident-format/tasks-done.md",
+    "specs/483-process-ident-format/tasks.md",
+    "specs/484-docs-dev-cleanup/moved.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
+      "name": "rust/guard/src/guards/coordinator_hooks.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
+      "name": "477 T273"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "docs/process/audits/coordinator-guard.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "docs/process/audits/lane-end-carry-tries.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "461 T92"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "461 T129"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "461 T148"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "461 T255"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "461 T260"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "464 T84"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "470 T13"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "470 T102"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "477 T272"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "477 T273"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "483 T06"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "rust/guard/src/guards/coordinator_hooks.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
+      "name": "docs/records/guard-messages.tsv"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
+      "name": "rust/gate/crates/land/src/land/keep.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
+      "name": "rust/gate/crates/task/src/builder_brief.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
+      "name": "rust/gate/crates/task/src/builder_brief/tests.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
+      "name": "rust/guard/shared/src/builder_queue/repairs.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
+      "name": "specs/462-efficiency-backlog"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
+      "name": "specs/464-develop-to-main-tier"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
+      "name": "specs/464-develop-to-main-tier/plan.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
+      "name": "specs/464-develop-to-main-tier/tasks.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
+      "name": "464 T01"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "tests/hooks/test-coordinator-hooks.sh"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "461 T129"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "461 T148"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "461 T254"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "461 T260"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "464 T84"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "464 T118"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "470 T13"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "470 T102"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "477 T273"
+    }
+  ]
+}

@@ -2,48 +2,61 @@
  "feature": "483-process-ident-format",
  "tasks": {
   "T06": {
-   "section_sha256": "ea3e8d5a358db7eb7fd72b485ec560189d1c1b00877d74ff3b1d5bed214ff600",
+   "section_sha256": "78da1b94e52fd4e5d078464c814a2d64265c730e486e225ecfbd7cb2a9eba326",
    "reviewed": "2026-12-09",
-   "declared": "spec-fidelity",
+   "declared": "round-arbiter",
    "decisions": [
     {
-     "id": "T06-a (where it is built)",
-     "summary": "D2 and D5 as amended 2026-12-09 and D10, built in process_idents (ident.rs, summary.rs, a new refs.rs) with new tests, and the root Makefile's process-refs target edited through make guard-edit since the Makefile is held.",
+     "id": "round:spec-fidelity|plan:483-process-ident-format#T06@4",
      "class": "within",
-     "why": "Carries FR-016 to FR-018 and SC-011 as the accepted spec has them; the target is FR-017's make target; the guard-edit step is process, not scope."
-    },
-    {
-     "id": "T06-b (the pilot's part done here)",
-     "summary": "The pilot's CLAUDE.md first line rewritten to the summary alone, its ident.json self_assessment made a list and its first run written under measurements/results/ in this task, so the tightened check passes the tree; nothing else of the pilot and no other ident's directory changes.",
-     "class": "within",
-     "why": "SC-011 needs the check to pass the tree, so the pilot has to meet FR-018 when it lands; D9 assigns this part to T06; FR-001 keeps other idents untouched until the GM agrees the pilot. Nothing asked is dropped, only ordered."
-    },
-    {
-     "id": "T06-c (the two 477 T288 settings, now fixed on the base)",
-     "summary": "The changed block: the unmodified check failed with two tooling settings 477 T288 left uncited. 477 T315 cited both on staging before this hand-in, so this task's base passes and T06 builds no fix for them. Found and left: none.",
-     "class": "within",
-     "why": "Round 1's finding was a defect left while the tree was claimed to pass. The defect is now fixed, on the base rather than in this task, and item 9 still measures the tree passing, so nothing is left. Moving the fix from T06 to 477 T315 narrows nothing the GM asked for."
-    },
-    {
-     "id": "T06-d (order)",
-     "summary": "Built before the pilot's revision (T07), so the revision lands passing the check.",
-     "class": "within",
-     "why": "Sequencing only; the spec leaves it open and nothing asked is narrowed."
-    },
-    {
-     "id": "T06-e (done measures and exits)",
-     "summary": "Done: make done and make static green, SC-011's three test directories refused, the tree passing, make process-refs printing SC-011's three with git status unchanged, the pilot's self_assessment a list with its run and commands (SC-010's measure). Red exit: record it, set the task down, and rule a cannot-be-done claim through make arbiter-ask.",
-     "class": "within",
-     "why": "Each measure is one of SC-010 or SC-011's own checks. Only the SC-010 parts this task touches are claimed; the rest of SC-010 belongs to T07. These are verification of the request, not added scope."
-    },
-    {
-     "id": "T06-f (no fix)",
-     "summary": "Item 12: nothing is fixed here, because this is a change of rule and not a defect.",
-     "class": "within",
-     "why": "FR-018 amends the check's rule as US5 scenario 10 asks, and with T06-c no known defect is carried forward."
+     "summary": "the round arbiter accepted T06's section as it stands"
     }
    ],
-   "verdict": "CLEAR"
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "ea3e8d5a358db7eb7fd72b485ec560189d1c1b00877d74ff3b1d5bed214ff600",
+    "reviewed": "2026-12-09",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "T06-a (where it is built)",
+      "summary": "D2 and D5 as amended 2026-12-09 and D10, built in process_idents (ident.rs, summary.rs, a new refs.rs) with new tests, and the root Makefile's process-refs target edited through make guard-edit since the Makefile is held.",
+      "class": "within",
+      "why": "Carries FR-016 to FR-018 and SC-011 as the accepted spec has them; the target is FR-017's make target; the guard-edit step is process, not scope."
+     },
+     {
+      "id": "T06-b (the pilot's part done here)",
+      "summary": "The pilot's CLAUDE.md first line rewritten to the summary alone, its ident.json self_assessment made a list and its first run written under measurements/results/ in this task, so the tightened check passes the tree; nothing else of the pilot and no other ident's directory changes.",
+      "class": "within",
+      "why": "SC-011 needs the check to pass the tree, so the pilot has to meet FR-018 when it lands; D9 assigns this part to T06; FR-001 keeps other idents untouched until the GM agrees the pilot. Nothing asked is dropped, only ordered."
+     },
+     {
+      "id": "T06-c (the two 477 T288 settings, now fixed on the base)",
+      "summary": "The changed block: the unmodified check failed with two tooling settings 477 T288 left uncited. 477 T315 cited both on staging before this hand-in, so this task's base passes and T06 builds no fix for them. Found and left: none.",
+      "class": "within",
+      "why": "Round 1's finding was a defect left while the tree was claimed to pass. The defect is now fixed, on the base rather than in this task, and item 9 still measures the tree passing, so nothing is left. Moving the fix from T06 to 477 T315 narrows nothing the GM asked for."
+     },
+     {
+      "id": "T06-d (order)",
+      "summary": "Built before the pilot's revision (T07), so the revision lands passing the check.",
+      "class": "within",
+      "why": "Sequencing only; the spec leaves it open and nothing asked is narrowed."
+     },
+     {
+      "id": "T06-e (done measures and exits)",
+      "summary": "Done: make done and make static green, SC-011's three test directories refused, the tree passing, make process-refs printing SC-011's three with git status unchanged, the pilot's self_assessment a list with its run and commands (SC-010's measure). Red exit: record it, set the task down, and rule a cannot-be-done claim through make arbiter-ask.",
+      "class": "within",
+      "why": "Each measure is one of SC-010 or SC-011's own checks. Only the SC-010 parts this task touches are claimed; the rest of SC-010 belongs to T07. These are verification of the request, not added scope."
+     },
+     {
+      "id": "T06-f (no fix)",
+      "summary": "Item 12: nothing is fixed here, because this is a change of rule and not a defect.",
+      "class": "within",
+      "why": "FR-018 amends the check's rule as US5 scenario 10 asks, and with T06-c no known defect is carried forward."
+     }
+    ],
+    "verdict": "CLEAR"
+   }
   }
  },
  "block_reviews": [
@@ -320,74 +333,266 @@
      "why": "FR-001, FR-019, SC-009, SC-010, SC-012; enforcement of what was asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T06 (spec US5 scenarios 3, 7, 8 and 10, and 11's run form, FR-016 to FR-018, SC-010's measure, SC-011: the check held to the revised layout, and the references file)",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:483-process-ident-format#T06@4",
+     "class": "within",
+     "summary": "the round arbiter accepted T06's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T06"
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Review history",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "### T07 (spec US5 scenarios 1 to 6, 9, 11 and 12, FR-012 to FR-016, FR-019, SC-009, SC-010, SC-012: the pilot revised to the GM's review)",
+    "### T07 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary scope",
+     "summary": "Before the review: tooling, then the pilot, then 482's proposal. The other 104 idents wait. After the 2026-12-09 review, T06 then T07 revise the pilot, and it goes back to the GM for more rounds until he says to move forward.",
+     "class": "within",
+     "why": "This is the GM's 'do it maybe for one thing ... then and only then' and 'keep iterating until I like what I see prior to ... updating all of the other directories' (FR-001, FR-011, FR-019)."
+    },
+    {
+     "id": "Technical Context constraints",
+     "summary": "No other ident's directory changes; a 20,000-byte bar on each new file; Rust in the checks and claims crates.",
+     "class": "within",
+     "why": "FR-001 and the spec's Assumptions. Nothing here narrows the request."
+    },
+    {
+     "id": "Constitution X (test files not grown)",
+     "summary": "New tests go in new files, and tests.rs and settings.rs are not grown.",
+     "class": "within",
+     "why": "Where the code goes. The requested behavior does not change."
+    },
+    {
+     "id": "D1",
+     "summary": "Four tasks, tooling first.",
+     "class": "within",
+     "why": "Order only. FR-011 and SC-008 put the tooling before the review."
+    },
+    {
+     "id": "D2",
+     "summary": "The layout is read from the files present. The new layout requires CLAUDE.md, why.md, history.md and ident.json, plus measurements/ with at least one run under results/ and self_assessment as a list (amended 2026-12-09).",
+     "class": "within",
+     "why": "FR-009 and FR-018 carry this. The GM said measurements/ should be standard and every ident measurable."
+    },
+    {
+     "id": "D3",
+     "summary": "The fingerprint and both bundles read [decision.md] for an old ident and [CLAUDE.md, why.md] for a new one, and an old ident's digests are unchanged.",
+     "class": "within",
+     "why": "FR-009 and US3 scenario 4. This follows the request's 'the process claims' fingerprint and the process-drift bundle follow both layouts'. Its 'byte-for-byte' concerns fingerprint digests, which stay exact (integrity hashes). It is not a port held to its predecessor's output, so it applies no struck exactness standard."
+    },
+    {
+     "id": "D4",
+     "summary": "The two agent contracts name both layouts' files where they name decision.md.",
+     "class": "within",
+     "why": "FR-009 names these contracts."
+    },
+    {
+     "id": "D5",
+     "summary": "The summary field and its check: at most 120 characters, no '-->', every citation carries it word for word, and the line to paste is printed. Amended 2026-12-09: the card's first line is the summary alone.",
+     "class": "within",
+     "why": "This is the request's 'The citation summary' section, FR-006 and FR-007, and FR-018 (the card opens with the summary alone, so no title restating the path, as the GM asked). An ident with no summary passes; that is US2's named exception, which the spec accepted."
+    },
+    {
+     "id": "D6",
+     "summary": "make process-cite rewrites every citation of an ident from ident.json, splits a citation that names several idents, and is idempotent.",
+     "class": "within",
+     "why": "FR-008. The spec leaves the name to the plan."
+    },
+    {
+     "id": "D7",
+     "summary": "The 2026-12-08 pilot build, superseded where D9 differs (the index, the 'load when' lines, the appended history, the no-fact-lost note). WHO_MAY_WRITE_WHERE is listed and not touched.",
+     "class": "within",
+     "why": "FR-001 to FR-005. The superseded parts are exactly what the GM's 2026-12-09 review rejected."
+    },
+    {
+     "id": "D8",
+     "summary": "482's proposal is written in 483's folder and not built.",
+     "class": "within",
+     "why": "FR-010 and the request's '482's part: a short written proposal ... not built'."
+    },
+    {
+     "id": "D9 CLAUDE.md",
+     "summary": "The summary first, then the rule sections. The 'A promise to do better' line and the 'Files here' index are cut.",
+     "class": "within",
+     "why": "This applies the GM's first two notes (FR-012)."
+    },
+    {
+     "id": "D9 why.md",
+     "summary": "why.md is rewritten to open with why the rule exists and is built so, with one origin line naming the features and tasks. No title, preface, GM-words pointer, per-incident sections or 'Kept elsewhere'.",
+     "class": "within",
+     "why": "This is the GM's why.md notes verbatim in intent (FR-014, FR-015)."
+    },
+    {
+     "id": "D9 history.md",
+     "summary": "history.md is rewritten as one entry per decision: what was weighed, the choice and why with figures, GUESS values said to be choices taken with no figure, and what would reopen it. Changelog entries, the title and the 'Append-only' line are dropped, and a run index comes after the entries.",
+     "class": "within",
+     "why": "This is the GM's 'what was already considered and measured ... whether we had previously considered making that change and what led us to reject it', plus his index of measurements (FR-013, FR-016). The run index stands in place of a measurements.jsonl, which the pilot does not have. The GM asked for the history to index the measurements, and this does."
+    },
+    {
+     "id": "D9 measurements/",
+     "summary": "The old run moves to results/<UTC>Z/. git-writes.py goes at measurements/. results.md is cut to the run's data, with its conclusions moved to history.md. measurements/CLAUDE.md is a line or two for each tool.",
+     "class": "within",
+     "why": "This is the GM's results/ subdirectory per run, his split of results.md into history, why and data, and his short tooling CLAUDE.md where custom tooling exists (git-writes.py is custom). FR-016 and SC-010 carry it."
+    },
+    {
+     "id": "D9 ident.json (T06)",
+     "summary": "self_assessment becomes [{kind: tool, what: make guard-log GUARD=coordinator counts each event since 2026-11-28, recorded under measurements/results/}], with its first run written under results/<UTC>Z/ as data only.",
+     "class": "within",
+     "why": "FR-016 asks for a self_assessment that names a measure and leaves the measure to the plan. This answers the GM's 'shouldn't every one of these idents have measurements' and FR-018's refusal of 'none'."
+    },
+    {
+     "id": "D9 pilot.md",
+     "summary": "pilot.md lists each block of the 2026-12-08 files as kept, rewritten or cut, results.md's blocks among them. The 'Kept elsewhere' items stay in its outside-items section. Byte counts are given as a report.",
+     "class": "within",
+     "why": "FR-019 and SC-012 carry this. FR-017 replaces why.md's list, and pilot.md keeps the record for the review."
+    },
+    {
+     "id": "D9 citation unchanged",
+     "summary": "The coordinator_hooks.rs citation does not change, because the summary does not.",
+     "class": "within",
+     "why": "The rewrite target is idempotent, and nothing requested changes the summary."
+    },
+    {
+     "id": "D10",
+     "summary": "refs.json is stored in the ident's directory and written by make process-refs. It holds citations (with no line number), named_by and names (paths and feature/task ids), sorted and deterministic. The check assembles it on each run and refuses a new-layout ident whose refs.json is missing or stale. An old-layout ident needs none and the target exits 2 on one.",
+     "class": "within",
+     "why": "This closes round 1's NOT LEGITIMATE finding (printed, stored nothing). It is now the GM's 'another JSON file that is mechanically assembled' and FR-017 ('the check refuses it stale'). Exiting 2 on an old-layout ident keeps FR-001's gate. The JSON's name, its shape and the id pattern were left to the plan."
+    },
+    {
+     "id": "T07 order",
+     "summary": "T07 runs after the check's task, regenerates refs.json last, counts with make guard-log, and returns the pilot to the GM.",
+     "class": "within",
+     "why": "Order and tooling. FR-019 requires the return to the GM."
+    },
+    {
+     "id": "T07 choice: untracked files read",
+     "summary": "refs.json reads tracked and untracked-not-ignored files, as cite.rs does, so the stored file does not change when the hand-in commits.",
+     "class": "within",
+     "why": "FR-017 says 'the files naming it' and does not say 'tracked', so reading untracked-not-ignored files sits inside the spec and narrows nothing the GM asked. D10's text says 'tracked' and T07's Built note says otherwise; that disagreement is a wording note for the builder, not a ruling."
+    },
+    {
+     "id": "T07 choice: 2026-11-29 figures in counts.tsv",
+     "summary": "The run's figures, 461 T92's among them, are kept as data in counts.tsv.",
+     "class": "within",
+     "why": "The GM said the actual data belongs in the run's results directory."
+    },
+    {
+     "id": "T07 choice: 2026-12-09 run unweighed",
+     "summary": "history.md's run index names the 2026-12-09 run and leaves its conclusion to T10.",
+     "class": "within",
+     "why": "The index still names every run (FR-016, the GM's 'index of each of the measurements'). Weighing the guard against its falsifier is the guard's audit, not this format task, and T10 is filed for it."
+    },
+    {
+     "id": "Found and left: T08",
+     "summary": "477 T296's pre_review.rs red on the base is filed as T08 and not fixed here.",
+     "class": "within",
+     "why": "It is another feature's code and outside this request."
+    },
+    {
+     "id": "Found and left: T09",
+     "summary": "refs.json going stale on outside changes, and conflicting between branches, is filed as T09, to land before the rollout.",
+     "class": "within",
+     "why": "A refusal on stale is what FR-017 asks for, so this is not a defect left. The workflow cost only matters at the rollout, which FR-001 holds until the GM agrees, and T09 lands before then."
+    },
+    {
+     "id": "Found and left: T10",
+     "summary": "The 476 escapes past the audit's falsifier are filed as T10, a finding on the guard.",
+     "class": "within",
+     "why": "It is the guard's behavior, not the ident-directory format the GM asked about."
+    }
+   ]
   }
  ],
  "blocks": {
-  "### T06 (spec US5 scenarios 3, 7, 8 and 10, and 11's run form, FR-016 to FR-018, SC-010's measure, SC-011: the check held to the revised layout, and the references target)": {
-   "sha256": "2007543947e258df3ed0c76fd0ba736a3a4a5ef0458a66a73728b968297bae36",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-09",
-   "declared": "spec-fidelity"
-  },
   "### T06 Approach (checklist part A)": {
-   "sha256": "f185c5a6335dc602f667d599f74e3cba42b58edcdf501a1ba1d7faea91fcb437",
+   "sha256": "b060f867dffdc6fec4e70da86cb3af61552cc495d92c1a929f7a9716cafe72cf",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
-   "declared": "spec-fidelity"
+   "declared": "round-arbiter"
   },
   "preamble": {
    "sha256": "cac218e758ded3f94f7dbf905de82f9debdf56f576de2f9f08c54e4cb0cda905",
-   "verdict": "BLOCKED",
+   "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
   "## Summary": {
-   "sha256": "483b180c33ce7725fd18bd883e43a550fce8b06edcff199d9cfbbe02a07f14d5",
-   "verdict": "BLOCKED",
+   "sha256": "5debd20452aadb86da1b83de68de628dd642489855642616505c804c859d4488",
+   "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
   "## Technical Context": {
    "sha256": "9273bbfc946d2c00d1f492562124f9804dc28b8a6550af4ef3e01128045127ec",
-   "verdict": "BLOCKED",
+   "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
   "## Constitution Check": {
    "sha256": "579bdeb795195485543b012c32023ba1ba95e89df6fffb96ef1c422a9eefef61",
-   "verdict": "BLOCKED",
+   "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "d0c74a132b4d2e372241f1ad623f48c5b4130e650599ec4c9eeff0cfdefae57b",
-   "verdict": "BLOCKED",
+   "sha256": "c981206c0b34ce8e5c4e945de0512e3888a1b79b06645188b5c7f227fb5c072b",
+   "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
   "## Review history": {
    "sha256": "b623c56e07fb581d221703c198d525b804692e0208236fa1f8c378446b0c8139",
-   "verdict": "BLOCKED",
+   "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
   "## Task sections": {
    "sha256": "18c6aa1d46257a4579c0f04b758b727f5dc1a51ca96cb266d1b78dbfd3d21334",
-   "verdict": "BLOCKED",
+   "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
   "### T07 (spec US5 scenarios 1 to 6, 9, 11 and 12, FR-012 to FR-016, FR-019, SC-009, SC-010, SC-012: the pilot revised to the GM's review)": {
-   "sha256": "7432d5ab50c5305800be2d37a8c07a9fa572d71e886d2d4b3c161f92061f3c1b",
-   "verdict": "BLOCKED",
+   "sha256": "0414baf30eeb762865039d0b271be5177d6145588bc19e2559497013082133d1",
+   "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
   "### T07 Approach (checklist part A)": {
-   "sha256": "f5eeca013ba679c6ae0ee96e0b2e71ec1435888e9a10718892fb839da606bb98",
-   "verdict": "BLOCKED",
+   "sha256": "65c2130fb8e0fd3e855c0204b86875e17882fd024cb1a8621e0bc9d501301513",
+   "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
+  },
+  "### T06 (spec US5 scenarios 3, 7, 8 and 10, and 11's run form, FR-016 to FR-018, SC-010's measure, SC-011: the check held to the revised layout, and the references file)": {
+   "sha256": "a4e30882df95b4a9f634fdba021eb6de4a991d0da8184246c4624104e329fd76",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "round-arbiter"
   }
  }
 }

@@ -40,6 +40,8 @@ pub(super) fn new_ident(root: &Path, name: &str) {
         &format!("{DIR}/{name}/measurements/results/2026-12-09T08-13-54Z/counts.tsv"),
         "blocked\t3\n",
     );
+    // its generated references, written last as `make process-refs` writes them (483 plan D10)
+    assert_eq!(super::run(root, &["--refs", name]).code, 0);
 }
 
 #[test]

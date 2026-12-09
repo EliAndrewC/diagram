@@ -1,12 +1,15 @@
-//! An ident's references printed on demand (feature 483 T06; spec US5 scenario 8, FR-017, SC-011; plan D10): `check process-idents
-//! --refs <IDENT>`, `make process-refs IDENT=` - each citation of it, each tracked file outside its directory naming it, and each
-//! tracked path and feature and task id its own tracked files name - read from the files on every run and written nowhere.
+//! An ident's references, a generated `refs.json` (feature 483 T06, T07; spec US5 scenario 8, FR-017, SC-011; plan D10): `check
+//! process-idents --refs <IDENT>`, `make process-refs IDENT=`, writes each citation of it, each file outside its directory naming
+//! it, and each path and feature and task id its own files name into `docs/process/<IDENT>/refs.json`, a second run writing the
+//! same bytes; the check assembles it afresh and refuses a new-layout ident whose file is missing or differs.
 
 use std::process::Command;
 
+use serde_json::json;
+
 use super::super::DIR;
-use super::layouts::new_ident;
-use super::{cite, ident, run, GOOD};
+use super::layouts::{new_ident, NEW_SUMMARY};
+use super::{cite, ident, refused, run, GOOD};
 use crate::checks::tests::{commit, put, repo};
 
 const GUARD: &str = "rust/guard/src/guards/some_hooks.rs";
@@ -19,6 +22,10 @@ fn porcelain(root: &std::path::Path) -> String {
         .output()
         .unwrap();
     String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+fn stored(root: &std::path::Path, name: &str) -> String {
+    std::fs::read_to_string(root.join(format!("{DIR}/{name}/refs.json"))).unwrap()
 }
 
 #[test]
@@ -35,7 +42,10 @@ fn the_references_are_its_citers_its_namers_and_what_its_own_files_name() {
     put(
         &root,
         GUARD,
-        &format!("fn a() {{}}\n{}", cite("//", "NEW_RULE")),
+        &format!(
+            "fn a() {{}}\n{}",
+            cite("//", &format!("NEW_RULE - {NEW_SUMMARY}"))
+        ),
     );
     put(
         &root,
@@ -47,39 +57,144 @@ fn the_references_are_its_citers_its_namers_and_what_its_own_files_name() {
         &format!("{DIR}/NEW_RULE/measurements/tool.py"),
         "# 12345 T1 is no id here: five digits\n",
     );
+    put(&root, ".gitignore", "ignored.md\n");
     commit(&root);
-    // an untracked file of its own is read for nothing
-    std::fs::write(
-        root.join(format!("{DIR}/NEW_RULE/untracked.md")),
+    // an untracked file is read as the citations' reader reads one, so committing it changes nothing; an ignored one is not
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/measurements/untracked.md"),
         "477 T9\n",
-    )
-    .unwrap();
-    let before = porcelain(&root);
+    );
+    put(&root, "docs/also.md", "Untracked, it names NEW_RULE.\n");
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/measurements/ignored.md"),
+        "478 T1\n",
+    );
+    put(&root, "ignored.md", "NEW_RULE\n");
     let out = run(&root, &["--refs", "NEW_RULE"]);
     assert_eq!(out.code, 0, "{}{}", out.stdout, out.stderr);
-    let why = format!("{DIR}/NEW_RULE/why.md");
-    let expected = format!(
-        "cited by:\n  {GUARD}:2: // {p}: NEW_RULE\n\
-         named by:\n  {DIR}/OTHER_RULE/decision.md\n  {GUARD}\n\
-         names:\n  {DIR}/NEW_RULE/history.md: 483 T06\n  {why}: {DIR}/OTHER_RULE/decision.md\n  {why}: rust/guard\n  {why}: {GUARD}\n  {why}: 461 T129\n  {why}: 461 T148\n  {why}: 464 T84\n\
-         check-process-idents: NEW_RULE - 1 citation(s), 2 file(s) naming it outside {DIR}/NEW_RULE/, 7 reference(s) in its own tracked files; read now from the files, nothing written\n",
-        p = "PROCESS"
+    assert_eq!(
+        out.stdout,
+        format!("check-process-idents: wrote {DIR}/NEW_RULE/refs.json - 1 citation(s), 3 file(s) naming it outside {DIR}/NEW_RULE/, 8 reference(s) in its own files\n")
     );
-    assert_eq!(out.stdout, expected);
     assert!(out.stderr.is_empty(), "{}", out.stderr);
+    let why = format!("{DIR}/NEW_RULE/why.md");
+    let name = |file: &str, n: &str| json!({"file": file, "name": n});
+    let expected = json!({
+        "citations": [{"file": GUARD, "citation": format!("// {}: NEW_RULE - {NEW_SUMMARY}", "PROCESS")}],
+        "named_by": ["docs/also.md", format!("{DIR}/OTHER_RULE/decision.md"), GUARD],
+        "names": [
+            name(&format!("{DIR}/NEW_RULE/history.md"), "483 T06"),
+            name(&format!("{DIR}/NEW_RULE/measurements/untracked.md"), "477 T9"),
+            name(&why, &format!("{DIR}/OTHER_RULE/decision.md")),
+            name(&why, "rust/guard"),
+            name(&why, GUARD),
+            name(&why, "461 T129"),
+            name(&why, "461 T148"),
+            name(&why, "464 T84"),
+        ],
+    });
+    let text = stored(&root, "NEW_RULE");
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&text).unwrap(),
+        expected
+    );
+    assert!(text.ends_with("}\n"), "{text}");
+    // a second run writes the same bytes and says so; committing the untracked files changes nothing
+    let before = porcelain(&root);
+    let again = run(&root, &["--refs", "NEW_RULE"]);
+    assert_eq!(
+        again.stdout,
+        format!("check-process-idents: {DIR}/NEW_RULE/refs.json unchanged - 1 citation(s), 3 file(s) naming it outside {DIR}/NEW_RULE/, 8 reference(s) in its own files\n")
+    );
+    assert_eq!(stored(&root, "NEW_RULE"), text);
     assert_eq!(porcelain(&root), before);
+    commit(&root);
+    assert_eq!(run(&root, &[]).code, 0);
 }
 
 #[test]
-fn an_ident_referenced_by_nothing_says_none_under_each() {
+fn an_ident_referenced_by_nothing_writes_empty_lists() {
     let root = repo("pi-refs-none");
-    ident(&root, "LONE_RULE", GOOD);
-    commit(&root);
+    new_ident(&root, "LONE_RULE");
+    put(
+        &root,
+        &format!("{DIR}/LONE_RULE/history.md"),
+        "## A choice\n",
+    );
     let out = run(&root, &["--refs", "LONE_RULE"]);
     assert_eq!(out.code, 0, "{}", out.stderr);
     assert_eq!(
-        out.stdout,
-        format!("cited by:\n  none\nnamed by:\n  none\nnames:\n  none\ncheck-process-idents: LONE_RULE - 0 citation(s), 0 file(s) naming it outside {DIR}/LONE_RULE/, 0 reference(s) in its own tracked files; read now from the files, nothing written\n")
+        stored(&root, "LONE_RULE"),
+        "{\n  \"citations\": [],\n  \"named_by\": [],\n  \"names\": []\n}\n"
+    );
+}
+
+#[test]
+fn the_check_refuses_a_new_layout_ident_whose_refs_json_is_missing_or_stale() {
+    let root = repo("pi-refs-stale");
+    new_ident(&root, "NEW_RULE");
+    assert_eq!(run(&root, &[]).code, 0);
+    let file = root.join(format!("{DIR}/NEW_RULE/refs.json"));
+    let fresh = std::fs::read_to_string(&file).unwrap();
+    std::fs::remove_file(&file).unwrap();
+    let out = run(&root, &[]);
+    refused(&out, &format!("{DIR}/NEW_RULE/ has no refs.json - write it with make process-refs IDENT=NEW_RULE: generated from the files, never by hand (483 plan D10)"));
+    assert!(out.stderr.contains("1 problem(s)"), "{}", out.stderr);
+    // edited by hand
+    std::fs::write(&file, fresh.replace("483 T06", "483 T07")).unwrap();
+    refused(&run(&root, &[]), &format!("{DIR}/NEW_RULE/refs.json is stale, its names differing from what the files say now - rewrite it with make process-refs IDENT=NEW_RULE, never by hand (483 plan D10)"));
+    // the same lists, laid out otherwise
+    let compact: serde_json::Value = serde_json::from_str(&fresh).unwrap();
+    std::fs::write(&file, compact.to_string()).unwrap();
+    refused(
+        &run(&root, &[]),
+        &format!("{DIR}/NEW_RULE/refs.json is stale, its text differing"),
+    );
+    std::fs::write(&file, "not json").unwrap();
+    refused(&run(&root, &[]), &format!("{DIR}/NEW_RULE/refs.json is stale, its citations, named_by and names differing from what the files say now"));
+    // a file elsewhere newly naming it and a new citation
+    std::fs::write(&file, &fresh).unwrap();
+    put(&root, "docs/new.md", "NEW_RULE\n");
+    put(
+        &root,
+        GUARD,
+        &cite("//", &format!("NEW_RULE - {NEW_SUMMARY}")),
+    );
+    refused(
+        &run(&root, &[]),
+        "refs.json is stale, its citations and named_by differing",
+    );
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    assert_eq!(run(&root, &[]).code, 0);
+    // a refs.json that cannot be written is said so
+    std::fs::remove_file(&file).unwrap();
+    std::fs::create_dir(&file).unwrap();
+    let blocked = run(&root, &["--refs", "NEW_RULE"]);
+    assert_eq!(blocked.code, 1);
+    assert!(
+        blocked.stderr.starts_with(&format!(
+            "check-process-idents: {DIR}/NEW_RULE/refs.json could not be written: "
+        )),
+        "{}",
+        blocked.stderr
+    );
+}
+
+#[test]
+fn an_old_layout_ident_takes_no_refs_json() {
+    let root = repo("pi-refs-old");
+    ident(&root, "OLD_RULE", GOOD);
+    let out = run(&root, &["--refs", "OLD_RULE"]);
+    assert_eq!(out.code, 2);
+    assert_eq!(out.stderr, format!("check-process-idents: OLD_RULE is of the old layout - refs.json is written for a new-layout ident alone until the rollout (483 plan D10, spec FR-001)\n"));
+    assert!(!root.join(format!("{DIR}/OLD_RULE/refs.json")).exists());
+    assert_eq!(run(&root, &[]).code, 0);
+    put(&root, &format!("{DIR}/OLD_RULE/refs.json"), "{}\n");
+    refused(
+        &run(&root, &[]),
+        &format!("{DIR}/OLD_RULE/refs.json is not one of an ident's files"),
     );
 }
 

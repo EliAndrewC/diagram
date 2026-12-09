@@ -13,8 +13,8 @@
 //! the push's table. The settings rule (479 T06, plan D13): every tooling setting cites, or stands in the baseline, which `--prune`
 //! shrinks and `--seed` writes where none exists, and an ident's value matches the setting its `at` names (`settings.rs`). A run
 //! is recorded by `usage_log` under `USAGE_LOG_TOOL`. `--view` (`make guards`, 481 T17, plan D20) prints what is enforced, each citing
-//! file with its idents and what each `ident.json` gives, and judges nothing (`view.rs`); `--refs <IDENT>` (`make process-refs`, 483 T06,
-//! plan D10) prints one ident's references, its citers, the files naming it and what its own files name (`refs.rs`).
+//! file with its idents and what each `ident.json` gives, and judges nothing (`view.rs`); `--refs <IDENT>` (`make process-refs`, 483 T06, T07,
+//! plan D10) writes one ident's generated `refs.json` - its citers, the files naming it and what its own files name - which the check refuses missing or stale for a new-layout ident (`refs.rs`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

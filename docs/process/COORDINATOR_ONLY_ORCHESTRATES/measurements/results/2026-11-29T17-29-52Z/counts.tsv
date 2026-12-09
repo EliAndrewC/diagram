@@ -1,0 +1,24 @@
+source	case	count
+transcript	main-session Bash calls since 2026-11-28T18:58:20Z	893
+transcript	git writes	90
+transcript	git writes in pool trees	41
+transcript	git writes in the clone: merge	39
+transcript	git writes in the clone: checkout	8
+transcript	git writes in the clone: apply	2
+transcript	clone merges with no escape	37
+transcript	clone merges with COORDINATOR_EDIT_OK	2
+transcript	single-file writes of a held file with no escape	4
+guard-log	firings 2026-11-28T20:58:02Z to 2026-11-29T10:36:57Z	44
+guard-log	escaped coordinator-edit-ok	36
+guard-log	escaped carry-here-ok	2
+guard-log	escaped coordinator-permit	3
+guard-log	blocked code	2
+guard-log	blocked spec	1
+reflog	merge entries	36
+reflog	merge entries writing a held file	35
+reflog	held paths those merges wrote	431
+reflog	pull merges of origin, not counted	10
+reflog	held paths those pulls wrote	19
+reflog	commit (cherry-pick) entries, not counted	3
+review-trees	review commits since 2026-11-25	1
+review-trees	files that review commit (4456d9eaaa) changed	0

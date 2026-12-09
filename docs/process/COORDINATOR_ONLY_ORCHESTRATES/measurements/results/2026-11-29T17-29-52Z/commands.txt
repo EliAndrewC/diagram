@@ -1,0 +1,7 @@
+python3 ../../git-writes.py ~/.claude/projects/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51.jsonl 2026-11-28T18:58:20 > git-writes.tsv
+make guard-log GUARD=coordinator
+git reflog --date=iso-strict HEAD    # in /diagram/.clones/diagram-backlog, 2026-11-28T13:58:20-05:00 to 2026-11-29T05:30-05:00
+git diff --name-only <h>^1 <h> | grep -cE '^(rust/|scripts/|specs/[^/]+/(spec|plan)\.md$)'    # each merge entry <h> of that reflog
+ls -la --time-style=+%FT%T /diagram/.clones/diagram-backlog/.git/review-trees
+grep '"make":"verify"' .git/l7r-events/*.jsonl    # filtered to t >= 2026-11-25
+git diff --name-only 4456d9eaaa^ 4456d9eaaa | wc -l

@@ -97,6 +97,7 @@ pub(super) fn read(root: &Path, problems: &mut Vec<String>) -> BTreeMap<String, 
             fields(&name, &v, &dir.join("measurements.jsonl"), problems);
             if new {
                 measured_by_runs(&name, &v, &dir, problems);
+                super::refs::stale(root, &name, problems);
             }
             checklist_file(&name, &v, &dir, problems);
             super::criteria::check(root, &name, &v, problems);
@@ -155,7 +156,8 @@ fn files(name: &str, dir: &Path, problems: &mut Vec<String>) -> bool {
             let all: Vec<&str> = OLD_LAYOUT.iter().chain(&NEW_LAYOUT).copied().collect();
             (REQUIRED.to_vec(), "each ident's directory holds ident.json and history.md in either layout (483 plan D2)", all)
         },
-        |(required, holds)| (required, holds, Vec::new()),
+        // a new-layout ident's generated references (483 plan D10), refused by `refs::stale` where missing
+        |(required, holds)| (required, holds, if new { vec![super::refs::FILE] } else { Vec::new() }),
     );
     for file in &required {
         match std::fs::read_to_string(dir.join(file)) {
