@@ -1057,6 +1057,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
+  },
+  "### T321 (a round-arbiter ruling recorded in one tree did not clear its trigger in the others: written owed again from a tree that lacked it, and nothing could pop it)": {
+   "sha256": "ae17b3eb2bf297046186e8650c7fcfef17556cd911760cbeecc513a8161fd317",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T321 Approach (checklist part A)": {
+   "sha256": "e07d7960d67ccade7536d44a4c9529381953879bc8b19db6406cb349b0a717b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2233,6 +2245,52 @@
      "summary": "the engine-freeze after-figure (0.017 s) was taken before reviews' metas returned to being read at every Edit; the section says so and the done step re-runs the probe against the old medians",
      "class": "within",
      "why": "the figure is labeled with what it measured rather than presented as the landed code's; the exit (item 9) still requires the probe's medians on the landed change, so no scope rests on the unmeasured number"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T321 (a round-arbiter ruling recorded in one tree did not clear its trigger in the others: written owed again from a tree that lacked it, and nothing could pop it)",
+    "### T321 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T321-fix",
+     "summary": "Three readers of a trigger's ruling fixed: try_trip_row checks a shared ruled record before writing a row owed; make arbiter-ruled's 'already ruled' refusal pops the owed row; the round-arbiter dispatch guard reads the trigger's own feature's rulings (or the common record) and pops the row with its refusal, wording unchanged.",
+     "class": "within",
+     "why": "The task line asks exactly this: a guard that writes a trigger owed must read the ruling where it is recorded, and the owed entry must clear when a ruling exists in any tree ('clear the owed entry ... or have the owed line read the record'). The dispatch-guard reader is the same defect at a third reader, traced by its own red test. FR-011's one-ruling-per-trigger stays binding."
+    },
+    {
+     "id": "T321-D1",
+     "summary": "Rulings recorded in arbiter-ruled.jsonl in the git common directory, not by reading every tree or staging's blob.",
+     "class": "within",
+     "why": "Implementation choice for 'read the ruling where make arbiter-ruled records it' across trees; it widens the reach to every tree rather than narrowing it, and keeps per-trip cost low in line with the GM's 2026-12-09 hook-latency concern."
+    },
+    {
+     "id": "T321-D2",
+     "summary": "The record is keyed by trigger AND the feature it was ruled in, so feature-less triggers (cascade@n, hour:, reversal:) of one feature do not suppress another's.",
+     "class": "within",
+     "why": "A trigger in a different feature is a different unit under FR-011 ('one ruling per unit per trigger'); keying by feature keeps each unit's own trigger owed and does not leave any ruled trigger owed. Not a carve-out from the request."
+    },
+    {
+     "id": "T321-D3",
+     "summary": "The 'already ruled' refusals (single and batch) pop the owed row; the refusal itself still stands.",
+     "class": "within",
+     "why": "The task line names 'nothing could pop it (the session dropped it by hand)' as the defect; FR-011's binding single ruling is preserved because the second ruling is still refused."
+    },
+    {
+     "id": "T321-D4",
+     "summary": "Gate's home::pop_owed folded into home::pop_ruled; shared checks::arbiter::pop_owed kept.",
+     "class": "within",
+     "why": "Internal refactor with no change to what was asked."
+    },
+    {
+     "id": "T321-D5",
+     "summary": "Guard message unchanged (no guard-messages run owed); the record is a state file, so no PROCESS: citation owed.",
+     "class": "within",
+     "why": "Bookkeeping consequence of the fix; no behavior the GM asked for is narrowed."
     }
    ]
   }

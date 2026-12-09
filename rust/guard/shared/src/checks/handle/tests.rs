@@ -841,3 +841,37 @@ fn a_count_below_the_cascade_minimum_runs_no_work_tree_diff() {
     assert!(owed.contains("cascade@1"));
     assert!(owed.contains("10 check dispatches over 0 changed lines"));
 }
+
+/// RED FIRST (477 T321): the round arbiter's dispatch reads the rulings of its trigger's own feature, not the active one's (483's
+/// plan round, asked while 477 was active, was dispatched again after its ruling), and an already-ruled trigger's owed row is cleared
+/// with the refusal, so a row written owed again from a tree that lacked the ruling never outlives it.
+#[test]
+fn an_arbiter_dispatch_on_another_feature_s_ruled_trigger_is_refused_and_its_owed_row_cleared() {
+    let (root, _) = setup("t321-ruled");
+    let trigger = "round:spec-fidelity|plan:998-y#T06@4";
+    std::fs::create_dir_all(root.join("specs/998-y")).unwrap();
+    std::fs::write(
+        root.join("specs/998-y/arbiter.jsonl"),
+        format!("{}\n", json!({"trigger": trigger, "ruling": "accept"})),
+    )
+    .unwrap();
+    save(
+        &root.join(".git/arbiter-owed.json"),
+        &json!({ trigger: {"kind": "round", "feature": "998-y", "t": 1} }),
+    )
+    .unwrap();
+    let bundle = root.join("arb-MANIFEST.md");
+    std::fs::write(&bundle, format!("trigger: {trigger}\n")).unwrap();
+    let said = handle(
+        "dispatch",
+        &agent(
+            &root,
+            "round-arbiter",
+            &format!("Read {}", bundle.display()),
+            "r",
+        ),
+        Some(1.0),
+    );
+    assert!(said.contains("already ruled"), "{said}");
+    assert_eq!(load(&root.join(".git/arbiter-owed.json")), json!({}));
+}

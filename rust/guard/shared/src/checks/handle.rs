@@ -12,7 +12,9 @@ use super::pages::subject_blocks;
 use super::passes;
 use super::planhold;
 use super::rounds::{self, Dispatch, PAGE_CHECKS};
-use super::{clone_root, falsy, load, locked, map_mut, name_of, now, save, state_path, text};
+use super::{
+    clone_root, common_dir, falsy, load, locked, map_mut, name_of, now, save, state_path, text,
+};
 
 fn parent_of(p: &Path) -> &Path {
     p.parent().map_or(Path::new("."), |d| d)
@@ -395,7 +397,10 @@ fn dispatch_mode(st: &mut Part, payload: &Value, ti: &Value, path: &Path, t: f64
             .flatten()
             .map(|c| c[1].trim().to_owned());
         if let (Some(r), Some(trig)) = (root.as_deref(), trigger) {
-            if arbiter::rulings(r, "").contains_key(&trig) {
+            // its trigger's own feature's rulings, and any tree's; its owed row cleared with the refusal (477 T321)
+            if arbiter::ruled(r, &trig) {
+                let d = arbiter::feature_dir(r, &trig).map_or_else(String::new, |d| name_of(&d));
+                let _ = arbiter::pop_ruled(&common_dir(r), &d, &trig);
                 return Flow::Return(format!("{trig} is already ruled - one ruling per trigger, binding (feature 375 FR-011)"));
             }
         }

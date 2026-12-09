@@ -27,6 +27,10 @@ use crate::tool::{ask, flock};
 pub const STATE: &str = "checks-open.json";
 /// The owed triggers' file.
 pub const OWED: &str = "arbiter-owed.json";
+/// Every trigger ruled, with the feature its ruling was filed in, whatever tree recorded it (477 T321): appended under the owed lock
+/// as its owed row is popped, so a tree that lacks the ruling (a plan review's stays in the tree that asked, 468 T59) never writes
+/// the trigger owed again.
+pub const RULED: &str = "arbiter-ruled.jsonl";
 
 /// Two temporaries one process writes never share a name.
 static SERIAL: AtomicU64 = AtomicU64::new(0);

@@ -206,13 +206,13 @@ pub(super) fn ruled_in(d: &Path) -> Map<String, Value> {
     out
 }
 
-/// The trigger taken out of the owed file of `root`'s git common directory (476 T26): in the develop branch layout the main checkout
-/// and every tree under it share that one directory (463 T041), so one pop clears it everywhere. The old shape's second file, the
-/// mirror's apart from the clone's, went with that shape (step 11).
+/// The trigger, ruled in feature directory `d`, taken out of the owed file of `root`'s git common directory (476 T26): in the develop
+/// branch layout the main checkout and every tree under it share that one directory (463 T041), so one pop clears it everywhere; and
+/// noted first in that directory's record of rulings (477 T321), so no tree that lacks `d`'s ruling writes it owed again.
 ///
 /// # Errors
 ///
-/// A lock or an owed file that cannot be had.
-pub(super) fn pop_owed(root: &Path, trigger: &str) -> Result<(), String> {
-    core::pop_owed(&checks::common_dir(root), trigger)
+/// A lock or a file that cannot be had.
+pub(super) fn pop_ruled(root: &Path, d: &Path, trigger: &str) -> Result<(), String> {
+    core::pop_ruled(&checks::common_dir(root), &name_of(d), trigger)
 }

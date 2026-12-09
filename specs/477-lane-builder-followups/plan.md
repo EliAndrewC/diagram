@@ -334,33 +334,42 @@ Decisions:
 
 
 <!-- plan-archive: T297 to T320 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
-### T321 (<why: the finding or measurement that files it>)
+### T321 (a round-arbiter ruling recorded in one tree did not clear its trigger in the others: written owed again from a tree that lacked it, and nothing could pop it)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: three places read a trigger's ruling, and each read too narrowly. (1) `try_trip_row` (rust/guard/shared/src/checks/arbiter.rs), which writes a trigger owed, read the rulings of the tree it ran in and its coordinator's home tree; a plan review's ruling stays in the tree that asked it (468 T59), so 483 T07's `accept` of `round:spec-fidelity|plan:483-process-ident-format#T06@4`, recorded in its pool tree at 17:11:10Z, was invisible to the session's tree behind staging, whose round-4 dispatch wrote it owed again at 17:21:44Z. (2) `make arbiter-ruled` (`ruling_at` and `record_batch`, rust/gate/crates/arbiter/src/arbiter.rs) found the ruling and refused a second one without popping the row, so the row outlived its ruling until the session removed it by hand. (3) The round-arbiter dispatch guard (`dispatch_mode`, rust/guard/shared/src/checks/handle.rs) read `arbiter::rulings(root, "")`, the ACTIVE feature's rulings, where the gate's `home::ruled_in` reads the trigger's own feature (the arbiter's lead, confirmed): a 483 trigger dispatched under 477 was never seen as ruled. The fix: every ruling's last step is now `pop_ruled` - under the owed lock it appends `{trigger, feature, t}` to the git common directory's `arbiter-ruled.jsonl` (`checks::RULED`, one file every tree shares, as `arbiter-owed.json` is) and pops the owed row; `try_trip_row` checks that record, keyed by trigger AND feature, under the same lock before it writes; `make arbiter-ruled`'s "already ruled" refusal (single and batch) pops the row with `pop_ruled` before refusing; and the dispatch guard asks `arbiter::ruled(root, trigger)` (the trigger's own feature's rulings, or the common record) and pops the row with its refusal, its wording unchanged. Red-first, observed 2026-12-09 on base 1dd1a59788: `make rust-test CRATE=rust/gate/crates/arbiter ONLY="arbiter::tests::reowed"` 0 passed, 2 failed (the re-trip returned `Ok(true)` at reowed.rs:43; the owed row still held after the refused second ruling at reowed.rs:76), and `make rust-test CRATE=rust/guard/shared ONLY="checks::handle::tests::an_arbiter_dispatch"` 0 passed, 1 failed (the dispatch went through, tests.rs:870). After: `make builder-checks CRATE="rust/guard/shared rust/gate/crates/arbiter"` 1,120 and 70 passed, 0 failed, the 32 crates built on them compiled (observed 2026-12-09, method: that run's output).
+- Decisions:
+  - **T321-D1** a record in the common directory, not a read of every tree or of `staging`'s blob: after its builder's hand-in the pool tree that recorded a plan review's ruling is released, so no working tree may hold it, and a guard running git on each trip is a cost on every round cap; the common directory is shared by every tree at once and already holds the owed file and its lock.
+  - **T321-D2** keyed by trigger and the feature it was ruled in: `cascade@<n>`, `hour:` and `reversal:` triggers carry no feature, so a trigger alone would let 999-x's ruled `cascade@1` keep 998-y's own `cascade@1` from ever being owed (pinned in `a_trigger_ruled_in_any_tree_is_never_owed_again_in_its_feature` and the gate's `a_plan_round_ruled_in_a_builder_s_tree_is_not_owed_again_from_another`).
+  - **T321-D3** the refusals pop too: a row written owed again before this fix, or by an older build's guard, is cleared by the command that finds the ruling, so no row needs a hand edit of `arbiter-owed.json` again; the refusal itself still stands (one ruling per trigger, binding).
+  - **T321-D4** `home::pop_owed` (gate) is folded into `home::pop_ruled`, its one caller gone; `checks::arbiter::pop_owed` (shared) stays, the public pop its own tests pin.
+  - **T321-D5** the guard's message is unchanged, so no `make guard-messages` run is owed; the record is a state file, not a setting or knob, so no PROCESS: citation is owed.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| the common record of rulings, read before a trip writes | pinned by `reowed.rs` and the shared arbiter test | this block | none | n/a |
+| the "already ruled" refusals pop the row | pinned by `a_second_ruling_refused_still_clears_its_trigger_s_owed_row` | this block | none | n/a |
+| the dispatch guard reads the trigger's feature | pinned by `an_arbiter_dispatch_on_another_feature_s_ruled_trigger_is_refused_and_its_owed_row_cleared` | this block | none | n/a |
 
 ### T321 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A trigger the round arbiter has ruled stops being named owed in every tree, at once, with no hand edit of the owed file.
+2. **The constraints.** One ruling per trigger, binding (375 FR-011); a plan review's ruling stays in the tree that asked it (468 T59); every other ruling in the coordinator's tree (468 T50); the owed file is one per repository, in the common directory (476 T26), written under its lock.
+3. **Where each comes from.** R: T321's task line and the round arbiter's trace in specs/483-process-ident-format/arbiter.jsonl's second look at `round:spec-fidelity|plan:483-process-ident-format#T06@4`; R: `home_of`, `home_root`, `rulings_at`; O: the red runs above.
+4. **Do they describe the world here?** Yes: the red gate test rules in a builder's `check` tree and trips from the coordinator's, as on 2026-12-09.
+5. **The order.** After 468 T59 and 476 T26, both on the base.
+6. **The exits.** Green: the three red tests pass and `make builder-checks` over both crates is clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** Every writer of an owed row goes through `try_trip_row` (`trip`, `trip_in`, `try_trip_in`, `trip_as`, `trip_under`), and every pop of a ruled trigger through `ruling_at` (observed 2026-12-09, method: a search of rust/ for `trip(`, `pop_owed`, `already ruled`).
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make builder-checks CRATE="rust/guard/shared rust/gate/crates/arbiter"`: 1,120 and 70 passed, 0 failed, 32 dependent crates compiled (observed 2026-12-09, method: that run's output).
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** The defect: a ruled trigger stayed owed in every prompt (12 minutes and counting, observed 2026-12-09, method: the task line) and the session re-dispatched the arbiter, its cause is traced in the Approach above, each of three readers pinned by its own red test.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 
 ### T326 (<why: the finding or measurement that files it>)
 

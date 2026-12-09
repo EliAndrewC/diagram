@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use super::{common_dir, load, map_mut, name_of, now, text, with_owed, OWED};
+use super::{common_dir, load, map_mut, name_of, now, text, with_owed, OWED, RULED};
 
 /// The rulings a closing verdict is: `accept` and `process-fault` (`hm_arbiter.RULINGS[1:]`).
 const CLOSING: [&str; 2] = ["accept", "process-fault"];
@@ -831,7 +831,8 @@ fn try_trip_row(
     let common = common_dir(root);
     let mut new = false;
     with_owed(&common, &mut |state| {
-        if state.get(trigger).is_some() {
+        // read under the lock its ruling's pop takes, so a ruling recorded meanwhile in any tree is seen (477 T321)
+        if state.get(trigger).is_some() || ruled_anywhere(&common, &feature, trigger) {
             return false;
         }
         let mut row = Map::new();
@@ -865,6 +866,57 @@ fn try_trip_row(
         true
     })?;
     Ok(new)
+}
+
+/// Whether `trigger` was ruled in `feature` in any tree: a row of the common directory's [`RULED`] (477 T321). WHY: on 2026-12-09
+/// `round:spec-fidelity|plan:483-process-ident-format#T06@4`, ruled `accept` in 483 T07's pool tree at 17:11:10Z, was written owed
+/// again at 17:21:44Z by a dispatch from a tree behind staging, which read its own rulings alone.
+#[must_use]
+pub fn ruled_anywhere(common: &Path, feature: &str, trigger: &str) -> bool {
+    super::reply::py_lines(&std::fs::read_to_string(common.join(RULED)).unwrap_or_default())
+        .iter()
+        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+        .any(|row| text(&row, "trigger") == trigger && text(&row, "feature") == feature)
+}
+
+/// Whether `trigger` is ruled, as the round arbiter's dispatch asks: in its own feature's rulings (the one it names, else the active
+/// one; never the active one alone, 477 T321) or in any tree ([`ruled_anywhere`]).
+#[must_use]
+pub fn ruled(root: &Path, trigger: &str) -> bool {
+    rulings(root, trigger).contains_key(trigger)
+        || feature_dir(root, trigger)
+            .is_some_and(|d| ruled_anywhere(&common_dir(root), &name_of(&d), trigger))
+}
+
+/// A ruling's last step (477 T321): `trigger`, ruled in `feature`, noted in the common directory's [`RULED`] where it is not yet,
+/// and its owed row popped, both under the owed lock - also where a second ruling is refused, so a row written owed again from a
+/// tree that lacked the ruling is cleared by the command that finds it.
+///
+/// # Errors
+///
+/// The lock or a file cannot be had.
+pub fn pop_ruled(common: &Path, feature: &str, trigger: &str) -> Result<(), String> {
+    let mut wrote = Ok(());
+    with_owed(common, &mut |state| {
+        if !ruled_anywhere(common, feature, trigger) {
+            let line = crate::pyjson::dumps(
+                &json!({"trigger": trigger, "feature": feature, "t": now()}),
+                None,
+                false,
+            ) + "\n";
+            wrote = std::fs::OpenOptions::new()
+                .append(true)
+                .create(true)
+                .open(common.join(RULED))
+                .and_then(|mut f| std::io::Write::write_all(&mut f, line.as_bytes()))
+                .map_err(|e| format!("{RULED}: {e}"));
+        }
+        state
+            .as_object_mut()
+            .and_then(|map| map.shift_remove(trigger))
+            .is_some()
+    })?;
+    wrote
 }
 
 /// The stored JSON's `state[trigger]`, popped under the owed lock, written back only where it was there (`record_ruling`'s last step).

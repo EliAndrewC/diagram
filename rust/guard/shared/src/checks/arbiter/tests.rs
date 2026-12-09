@@ -7,8 +7,8 @@ use serde_json::{json, Value};
 use super::{
     aside, asked_feature, batch_triggers, blocking, blocking_for, cascade, cascade_state, closed,
     continues, epoch, epoch_iso, feature_dir, feature_dir_from, iso_seconds, lapsed, owed,
-    pop_owed, py_text, refusal, reversal, round_no, rulings, spec_dirs, trip, trip_as, unit_of,
-    Who, LANE_FEATURE,
+    pop_owed, pop_ruled, py_text, refusal, reversal, round_no, ruled as is_ruled, ruled_anywhere,
+    rulings, spec_dirs, trip, trip_as, unit_of, Who, LANE_FEATURE, RULED,
 };
 use crate::checks::testkit::clone_at;
 use crate::checks::{common_dir, OWED};
@@ -694,4 +694,40 @@ fn a_builder_s_sweep_takes_its_own_reversals_alone() {
         ["cascade@1", "reversal:/g", "reversal:/h", "reversal:/i"]
     );
     assert!(super::sweep_own(Path::new("/proc/nonexistent/x"), who("s", "b")).is_err());
+}
+
+/// RED FIRST (477 T321): a trigger ruled in any tree is noted in the common directory, and no tree writes it owed again - in its own
+/// feature alone, so another feature's trigger of the same name is still owed.
+#[test]
+fn a_trigger_ruled_in_any_tree_is_never_owed_again_in_its_feature() {
+    let d = clone_at("t321-ruled");
+    let common = common_dir(&d);
+    owe(
+        &d,
+        &json!({"cascade@1": {"kind": "cascade", "feature": "999-x"}}),
+    );
+    assert!(!is_ruled(&d, "cascade@1"));
+    pop_ruled(&common, "999-x", "cascade@1").unwrap();
+    pop_ruled(&common, "999-x", "cascade@1").unwrap();
+    assert_eq!(owed(&d), serde_json::Map::new());
+    let noted = std::fs::read_to_string(common.join(RULED)).unwrap();
+    assert_eq!(noted.lines().count(), 1, "{noted}");
+    assert!(ruled_anywhere(&common, "999-x", "cascade@1"));
+    assert!(!ruled_anywhere(&common, "998-y", "cascade@1"));
+    assert!(is_ruled(&d, "cascade@1"));
+    assert!(!trip(&d, "cascade@1", "cascade", "", "d", &json!(1), ""));
+    assert!(owed(&d).is_empty());
+    std::fs::create_dir_all(d.join("specs/998-y")).unwrap();
+    assert!(trip(&d, "ask:998-y-T01-x", "ask", "", "d", &json!(1), ""));
+    // a record that cannot be written is said, the owed row popped all the same
+    let held = clone_at("t321-unwritable");
+    let c = common_dir(&held);
+    std::fs::create_dir_all(c.join(RULED)).unwrap();
+    owe(
+        &held,
+        &json!({"cascade@1": {"kind": "cascade", "feature": "999-x"}}),
+    );
+    let said = pop_ruled(&c, "999-x", "cascade@1");
+    assert!(said.is_err_and(|e| e.starts_with(RULED)));
+    assert!(owed(&held).is_empty());
 }

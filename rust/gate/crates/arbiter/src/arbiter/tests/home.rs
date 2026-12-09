@@ -10,18 +10,18 @@ use super::super::home::{named, resolve};
 use super::super::{record_batch, record_ruling};
 use super::{clone_at, owe, own, python_tools, refused, rows, rule_file, run};
 
-const PLAN: &str = "# p\n\n## Shared\n\nshared\n\n## T05 the bath\n\nbody\n";
+pub(super) const PLAN: &str = "# p\n\n## Shared\n\nshared\n\n## T05 the bath\n\nbody\n";
 
-fn tasks(d: &Path, lines: &str) {
+pub(super) fn tasks(d: &Path, lines: &str) {
     std::fs::write(d.join("tasks.md"), format!("# Tasks\n\n{lines}")).unwrap();
 }
 
-fn owed_at(common: &Path) -> Value {
+pub(super) fn owed_at(common: &Path) -> Value {
     serde_json::from_str(&std::fs::read_to_string(common.join("arbiter-owed.json")).unwrap())
         .unwrap()
 }
 
-fn accept() -> Value {
+pub(super) fn accept() -> Value {
     json!({"ruling": "accept", "why": "fine", "reviewer": "upheld"})
 }
 
@@ -461,12 +461,15 @@ fn a_tree_in_no_git_tree_pops_its_own_owed_file_alone() {
     let d = l7r_shared::tempdir::TempDir::new("arbiter-home-lone");
     let root = d.path().join("lone");
     std::fs::create_dir_all(&root).unwrap();
-    assert_eq!(super::super::home::pop_owed(&root, "cascade@1"), Ok(()));
+    assert_eq!(
+        super::super::home::pop_ruled(&root, &root.join("specs/999-x"), "cascade@1"),
+        Ok(())
+    );
 }
 
 /// [`checkout`] with features 463 and 474 in the coordinator's tree, 474 active by `.specify/feature.json`, and the lane's tree
 /// `<tmp>/m/.worktrees/check` beside it, which holds the specs too (as a batch's reset leaves them).
-fn coordinator_and_check(
+pub(super) fn coordinator_and_check(
     tag: &str,
 ) -> (
     l7r_shared::tempdir::Held<PathBuf>,

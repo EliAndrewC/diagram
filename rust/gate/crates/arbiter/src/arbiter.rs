@@ -489,6 +489,8 @@ fn ruling_at(
         if !rekeys(prior, trigger, ruling)
             || unit_content_key(root, &core::unit_of(trigger)).is_empty()
         {
+            // the ruling stands, so an owed row written again from a tree that lacked it goes (477 T321)
+            home::pop_ruled(root, &d, trigger).map_err(Stop::Refused)?;
             return Err(Stop::Refused(format!("{trigger} is already ruled - one ruling per trigger, binding; the session neither re-asks nor overrules")));
         }
     }
@@ -542,7 +544,7 @@ fn ruling_at(
             &format!("accepted by the round arbiter ({trigger})"),
         )?;
     }
-    home::pop_owed(root, trigger).map_err(Stop::Refused)?;
+    home::pop_ruled(root, &d, trigger).map_err(Stop::Refused)?;
     Ok((value, d))
 }
 
@@ -664,6 +666,7 @@ fn batch_at(
     for t in &triggers {
         let d = home::resolve(root, t).map_err(|why| Stop::Refused(format!("{t}: {why}")))?;
         if home::ruled_in(&d).contains_key(t) {
+            home::pop_ruled(root, &d, t).map_err(Stop::Refused)?;
             done.push(t);
         }
     }
