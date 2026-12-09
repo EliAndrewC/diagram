@@ -346,9 +346,11 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     // the transcripts' directory as given, not joined to the working directory: the kept costs record each transcript's path under it
     // (`str(path)`), relative where it was
     let transcripts = py_path(o.transcripts);
-    let passes = settle::distinct(&settle::settled(
+    // one index of each agent's transcript, the costing's, asked again by whose a pass is and a plan review's reply (477 T322)
+    let mut found = settle::Transcripts::new(&transcripts);
+    let passes = settle::distinct(&settle::costed(
         &settle::load_passes(&log)?,
-        &transcripts,
+        &mut found,
         env.kept_file().as_deref(),
     )?);
     let text = if ledger.exists() {
@@ -376,7 +378,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
             .filter(|p| field(p, "subject").is_some_and(|s| s.starts_with(rows::PLAN_REVIEW)))
             .cloned()
             .collect();
-        let (kept, whose) = left::split(&reviews, &repo, &transcripts, &landing);
+        let (kept, whose) = left::split(&reviews, &repo, &mut found, &landing);
         let made = rows::plan_review_rows(&kept, &transcripts, &repo)?;
         if !made.is_empty() {
             for row in &made {
@@ -399,7 +401,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     }
     // every reader leaves an open task's pass to that task's landing or session (451 T147, T157, `left.rs`): the refusals, and since
     // 451 T231 the listing and a commit's notice, which named such rows as owed with "WRITE=", which refuses them
-    let (kept, mut note) = kept_of(o, env, &owed, (&repo, &transcripts), &landing, lane);
+    let (kept, mut note) = kept_of(o, env, &owed, (&repo, &mut found), &landing, lane);
     let owed = if o.refuse {
         kept
     } else {
@@ -407,7 +409,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         let mut listed = Vec::new();
         let mut pushed = 0;
         for p in kept {
-            if rows::recorded_plan_review(&p, &transcripts, &repo)? {
+            if rows::recorded_plan_review_in(&p, &mut found, &repo)? {
                 pushed += 1;
             } else {
                 listed.push(p);
@@ -444,11 +446,11 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
 
 /// The owed passes a reader counts and the note of those it leaves (`left.rs`): a refusal that is the lane's (`lane`) or a hand-in's
 /// leaves the session's own passes to the session's own push too (461 T122, T124).
-fn kept_of(
+fn kept_of<'a>(
     o: &Opts,
     env: &Env,
     owed: &[Pass],
-    (repo, transcripts): (&Path, &Path),
+    (repo, transcripts): (&'a Path, &mut settle::Transcripts<'a>),
     landing: &left::Landing,
     lane: bool,
 ) -> (Vec<Pass>, String) {

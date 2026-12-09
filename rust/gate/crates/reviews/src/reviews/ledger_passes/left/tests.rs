@@ -572,3 +572,52 @@ fn a_write_by_hand_leaves_another_open_task_s_plan_review() {
     let rows = std::fs::read_to_string(env.cwd.join("docs/records/review-ledger.md")).unwrap();
     assert!(rows.contains("| message-check | guard-messages |") && !rows.contains("task T2"));
 }
+
+/// 477 T322: a commit's notice found each owed pass's transcript again by listing every one (22,620 on the coordinator's machine) for
+/// whose a pass is, and by probing every session (501) for each plan review's reply; a pass the costing served from its kept cost has
+/// its transcript named there. So with the transcripts' directory no longer listable, a second run says what the first said.
+#[test]
+fn a_second_notice_finds_its_transcripts_by_the_kept_costs() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let plan = "MODE 4: PLAN REVIEW of feature 449-x task T5";
+    let log = [
+        pass("spec-fidelity", "a3", plan, &json!({})),
+        pass("impl-drift", "q5", "pass-q5 Judge the claims", &json!({})),
+        pass(
+            "record-format",
+            "q7",
+            "pass-q7 Run record-format",
+            &json!({}),
+        ),
+    ];
+    let metas = [
+        (
+            "main",
+            "q5",
+            json!({"description": "449 T1: impl-drift on the claims", "spawnDepth": 1}),
+        ),
+        ("main", "q7", json!(null)),
+    ];
+    let (d, env) = record_world("t322-kept", &log, &metas);
+    put(
+        &env.cwd,
+        "specs/449-x/tasks.md",
+        "- [ ] T1 one\n- [x] T5 five\n",
+    );
+    let brief = args(&[&L[..], &["--brief"]].concat());
+    let first = cli(&brief, &env);
+    assert!(
+        first.stdout.contains("1 recorded plan review row(s)")
+            && first.stdout.contains("449-x T1")
+            && first.stdout.contains("pass-q7 "),
+        "{}",
+        first.stdout
+    );
+    let projects = d.join("home/.claude/projects");
+    let mode =
+        |m: u32| std::fs::set_permissions(&projects, std::fs::Permissions::from_mode(m)).unwrap();
+    mode(0o100);
+    let again = cli(&brief, &env);
+    mode(0o755);
+    assert_eq!(again.stdout, first.stdout);
+}

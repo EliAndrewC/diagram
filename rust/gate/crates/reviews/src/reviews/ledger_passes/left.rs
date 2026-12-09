@@ -41,6 +41,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
+use super::settle::Transcripts;
 use super::{text, Pass};
 
 mod hand_in;
@@ -98,7 +99,7 @@ pub enum Side {
 
 /// Whose `p` is: a MODE 4 pass naming its feature and task is that task's while its line is open in its feature's `tasks.md` here;
 /// any other pass, the task `whose.rs` reads it as serving.
-fn side(p: &Pass, repo: &Path, clues: &mut whose::Clues, landing: &Landing) -> Side {
+fn side(p: &Pass, repo: &Path, clues: &mut whose::Clues<'_, '_>, landing: &Landing) -> Side {
     let subject = text(p, "subject");
     if !subject.starts_with(PLAN_REVIEW) {
         return clues.side(p, landing);
@@ -123,6 +124,16 @@ pub fn sides(
     transcripts: &Path,
     landing: &Landing,
 ) -> Vec<(Pass, Side)> {
+    sides_in(owed, repo, &mut Transcripts::new(transcripts), landing)
+}
+
+/// [`sides`], the transcripts asked of the run's own index (477 T322, `settle.rs`'s [`Transcripts`]).
+fn sides_in<'a>(
+    owed: &[Pass],
+    repo: &'a Path,
+    transcripts: &mut Transcripts<'a>,
+    landing: &Landing,
+) -> Vec<(Pass, Side)> {
     let mut clues = whose::Clues::new(repo, transcripts);
     owed.iter()
         .map(|p| (p.clone(), side(p, repo, &mut clues, landing)))
@@ -132,14 +143,14 @@ pub fn sides(
 /// The owed passes a refusal counts, and the open tasks (`<feature> <task>`, once each, in order) whose landings or sessions write the
 /// rest.
 #[must_use]
-pub fn split(
+pub(super) fn split<'a>(
     owed: &[Pass],
-    repo: &Path,
-    transcripts: &Path,
+    repo: &'a Path,
+    transcripts: &mut Transcripts<'a>,
     landing: &Landing,
 ) -> (Vec<Pass>, Vec<String>) {
     let (mut kept, mut left) = (Vec::new(), Vec::new());
-    for (p, side) in sides(owed, repo, transcripts, landing) {
+    for (p, side) in sides_in(owed, repo, transcripts, landing) {
         match side {
             Side::Left(whose) if !left.contains(&whose) => left.push(whose),
             Side::Left(_) => {}
@@ -154,14 +165,14 @@ pub fn split(
 /// open task's are left as there, and the rest - tied to none of the batch's tasks, the session's own - are counted, left to the
 /// session's own push.
 #[must_use]
-pub fn split_lane(
+pub(super) fn split_lane<'a>(
     owed: &[Pass],
-    repo: &Path,
-    transcripts: &Path,
+    repo: &'a Path,
+    transcripts: &mut Transcripts<'a>,
     landing: &Landing,
 ) -> (Vec<Pass>, Vec<String>, usize) {
     let (mut kept, mut left, mut session) = (Vec::new(), Vec::new(), 0);
-    for (p, side) in sides(owed, repo, transcripts, landing) {
+    for (p, side) in sides_in(owed, repo, transcripts, landing) {
         match side {
             Side::Left(whose) if !left.contains(&whose) => left.push(whose),
             Side::Left(_) => {}

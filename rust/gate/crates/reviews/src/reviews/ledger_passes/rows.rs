@@ -299,7 +299,35 @@ pub fn recorded_plan_review(p: &Pass, root: &Path, repo: &Path) -> Result<bool, 
     if !text(p, "subject").starts_with(PLAN_REVIEW) {
         return Ok(false);
     }
-    let quoted = transcript_of(p, root).is_some_and(|t| {
+    recorded_in(p, transcript_of(p, root), repo)
+}
+
+/// [`recorded_plan_review`], its transcript asked of the run's own index (477 T322, `settle.rs`'s `Transcripts`): each plan review's
+/// lookup probed all 501 sessions, 1.0 s of a commit's notice at load 77 (2026-12-09).
+///
+/// # Errors
+///
+/// As [`recorded_plan_review`].
+pub(super) fn recorded_plan_review_in(
+    p: &Pass,
+    index: &mut super::settle::Transcripts,
+    repo: &Path,
+) -> Result<bool, String> {
+    if !text(p, "subject").starts_with(PLAN_REVIEW) {
+        return Ok(false);
+    }
+    recorded_in(
+        p,
+        Some(text(p, "agent"))
+            .filter(|a| !a.is_empty())
+            .and_then(|a| index.find(a)),
+        repo,
+    )
+}
+
+/// A plan review's verdict recorded: quoted in its reply (`transcript`'s last), else in its feature's record.
+fn recorded_in(p: &Pass, transcript: Option<PathBuf>, repo: &Path) -> Result<bool, String> {
+    let quoted = transcript.is_some_and(|t| {
         PLAN_RECORDED
             .is_match(&reply_of(&t.to_string_lossy(), ""))
             .unwrap_or(false)

@@ -991,6 +991,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T322": {
+   "section_sha256": "3833ba2240eec08fd74794786ce24c710d2109f42f87d227f9848e818b59c544",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 kept miss",
+     "summary": "A pass whose transcript is not found is kept as {\"absent\": <root>} in the kept costs and not looked up again; another root's lookup is its own; its cells stay its logged ones.",
+     "class": "within",
+     "why": "A performance cut on the hook the GM asked to have looked at (2026-12-09: hooks over a fraction of a second are worth asking why). It changes no answer: a pass is logged at SubagentStop with its transcript already written, so a miss then stays a miss, and the cells served are the logged ones as before. No part of the request is narrowed."
+    },
+    {
+     "id": "D2 kept path stands for the transcript",
+     "summary": "A kept cost's transcript path is used as the agent's transcript while it exists, in place of the listing's newest-of-several choice; a found transcript is never unsaid by a later miss.",
+     "class": "within",
+     "why": "Removes a repeated listing of 22,620 transcripts. The only place the choice could differ is one agent id with two transcripts out of 11,316 names, measured to be a link to the same file (labeled observation), and the old/new outputs were diffed equal. No answer changed, nothing the GM asked for is cut."
+    },
+    {
+     "id": "D3 index for split/split_lane only",
+     "summary": "split and split_lane take the run's shared index; sides keeps its path form and its own index; recorded_plan_review keeps its by-name lookup for the writes.",
+     "class": "within",
+     "why": "Scopes the cut to the commit-time notice (the hook the GM's timing complaint is about) and leaves the write paths, which are not that hook, as they are. Leaving working code unchanged is not a narrowing of the request; the request asked about hook time, not every reader."
+    },
+    {
+     "id": "D4 reply_of tail read in the shared crate",
+     "summary": "reply_of reads from the transcript's end, TAIL_STEP 64 KiB quadrupled until a reply is found or the file is read whole, for every reader (check guards' rounds and ledger rows).",
+     "class": "within",
+     "why": "The other readers are also hooks, so the wider reach serves the same request; the answer is the whole file's last lines by construction, pinned by a test covering a grown read, an over-long last line and an unreadable path. A new GUESS knob registered in the reading-bounds audit is implementation, not scope."
+    },
+    {
+     "id": "D5 whole-history parses left, filed as T336",
+     "summary": "The notice still parses the whole ledger, kept costs and pass log every commit (0.27-0.65 s, labeled); a cache of the answer or of each plan review's verdict is left to T336, filed and following this landing.",
+     "class": "within",
+     "why": "The GM's words ask that the hooks be looked at and that time over a fraction of a second be asked about, not that every cut land in one task. This task halves the median (0.566 s to 0.284 s, labeled runs) and the remaining work is filed as T336, not dropped, so the request's purpose is carried, not gutted. The task line's suggested cache is the session's own build of the request, not the GM's words; doing it as a separate task narrows nothing the GM asked for. Slow-but-correct is not a wrong outcome under XIV, so no defect is carried past this step."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1404,6 +1442,18 @@
   },
   "### T323 Approach (checklist part A)": {
    "sha256": "b0f9cb081f6ceac2b9a46468ae005d1e2c7339795db31da6252c1784257c2c68",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T322 (ledger-hooks still 0.41-0.91 s a commit after 477 T303, observed 2026-12-09, method: 477 T303's probe: the gate's ledger-owed --brief re-read the whole history)": {
+   "sha256": "347cd1db0fa5e6084d2699a7a1a3c68400f9822d1b3834f3dc75a8890f90245f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T322 Approach (checklist part A)": {
+   "sha256": "8be22b5f24b507fc011eb6123a207f39a98adbcd3d9427329b9a96e1c7395e6d",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -3346,6 +3396,46 @@
      "summary": "NEW: T331's plan_parts::place_with, landed on develop meanwhile, used Read, body and after_end that this task moved into series, so l7r_shared failed to compile; fixed by importing body/after_end from series outside tests, making after_end pub(super), and place_with taking super::Read; red-first is the snapshot's compile failure, green is builder-checks over the 12 changed crates.",
      "class": "within",
      "why": "A mechanical integration fix so this task's own Series refactor compiles beside a sibling task's code; it changes no behavior, keeps T331's function, and narrows nothing the request or task asks for. A known defect (red build) is fixed rather than carried, as the fix-as-we-go rule requires."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T322 (ledger-hooks still 0.41-0.91 s a commit after 477 T303, observed 2026-12-09, method: 477 T303's probe: the gate's ledger-owed --brief re-read the whole history)",
+    "### T322 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 kept miss",
+     "summary": "A pass whose transcript is not found is kept as {\"absent\": <root>} in the kept costs and not looked up again; another root's lookup is its own; its cells stay its logged ones.",
+     "class": "within",
+     "why": "A performance cut on the hook the GM asked to have looked at (2026-12-09: hooks over a fraction of a second are worth asking why). It changes no answer: a pass is logged at SubagentStop with its transcript already written, so a miss then stays a miss, and the cells served are the logged ones as before. No part of the request is narrowed."
+    },
+    {
+     "id": "D2 kept path stands for the transcript",
+     "summary": "A kept cost's transcript path is used as the agent's transcript while it exists, in place of the listing's newest-of-several choice; a found transcript is never unsaid by a later miss.",
+     "class": "within",
+     "why": "Removes a repeated listing of 22,620 transcripts. The only place the choice could differ is one agent id with two transcripts out of 11,316 names, measured to be a link to the same file (labeled observation), and the old/new outputs were diffed equal. No answer changed, nothing the GM asked for is cut."
+    },
+    {
+     "id": "D3 index for split/split_lane only",
+     "summary": "split and split_lane take the run's shared index; sides keeps its path form and its own index; recorded_plan_review keeps its by-name lookup for the writes.",
+     "class": "within",
+     "why": "Scopes the cut to the commit-time notice (the hook the GM's timing complaint is about) and leaves the write paths, which are not that hook, as they are. Leaving working code unchanged is not a narrowing of the request; the request asked about hook time, not every reader."
+    },
+    {
+     "id": "D4 reply_of tail read in the shared crate",
+     "summary": "reply_of reads from the transcript's end, TAIL_STEP 64 KiB quadrupled until a reply is found or the file is read whole, for every reader (check guards' rounds and ledger rows).",
+     "class": "within",
+     "why": "The other readers are also hooks, so the wider reach serves the same request; the answer is the whole file's last lines by construction, pinned by a test covering a grown read, an over-long last line and an unreadable path. A new GUESS knob registered in the reading-bounds audit is implementation, not scope."
+    },
+    {
+     "id": "D5 whole-history parses left, filed as T336",
+     "summary": "The notice still parses the whole ledger, kept costs and pass log every commit (0.27-0.65 s, labeled); a cache of the answer or of each plan review's verdict is left to T336, filed and following this landing.",
+     "class": "within",
+     "why": "The GM's words ask that the hooks be looked at and that time over a fraction of a second be asked about, not that every cut land in one task. This task halves the median (0.566 s to 0.284 s, labeled runs) and the remaining work is filed as T336, not dropped, so the request's purpose is carried, not gutted. The task line's suggested cache is the session's own build of the request, not the GM's words; doing it as a separate task narrows nothing the GM asked for. Slow-but-correct is not a wrong outcome under XIV, so no defect is carried past this step."
     }
    ]
   }

@@ -67,25 +67,27 @@ struct Named {
 }
 
 /// What a landing reads once to say whose each pass is.
-pub(super) struct Clues<'a> {
+pub(super) struct Clues<'a, 'b> {
     repo: &'a Path,
-    transcripts: Transcripts<'a>,
+    transcripts: &'b mut Transcripts<'a>,
     starts: Vec<Start>,
     sessions: String,
-    pool: Holds,
+    /// the pool's log, read on the first pass that asks it (477 T322: 14,598 lines parsed on every commit's notice, 158M of its
+    /// 1.58G instructions, for passes no other source ties)
+    pool: std::cell::OnceCell<Holds>,
 }
 
-impl<'a> Clues<'a> {
-    pub(super) fn new(repo: &'a Path, transcripts: &'a Path) -> Self {
+impl<'a, 'b> Clues<'a, 'b> {
+    pub(super) fn new(repo: &'a Path, transcripts: &'b mut Transcripts<'a>) -> Self {
         let sessions =
             std::fs::read_to_string(common_git_dir(repo).join("page-sessions/index.txt"))
                 .unwrap_or_default();
         Self {
             repo,
-            transcripts: Transcripts::new(transcripts),
+            transcripts,
             starts: starts(repo),
             sessions,
-            pool: Holds::read(&common_git_dir(repo)),
+            pool: std::cell::OnceCell::new(),
         }
     }
 
@@ -172,10 +174,12 @@ impl<'a> Clues<'a> {
     fn pooled(&self, p: &Pass, transcript: &Path, dir: &Path, parent: &str) -> Option<Named> {
         let at = first_record(transcript).0?;
         let brief = first_record(&dir.join(format!("agent-{parent}.jsonl"))).1;
-        let (feature, tasks) = self
+        let pool = self
             .pool
+            .get_or_init(|| Holds::read(&common_git_dir(self.repo)));
+        let (feature, tasks) = pool
             .holder(text(p, "subject"), at)
-            .or_else(|| self.pool.holder(&brief, at))?;
+            .or_else(|| pool.holder(&brief, at))?;
         Some(Named {
             feature: Some(feature),
             tasks,

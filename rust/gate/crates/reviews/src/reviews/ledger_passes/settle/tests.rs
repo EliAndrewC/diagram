@@ -244,3 +244,32 @@ fn a_line_is_its_pass_by_check_and_cost_whatever_its_other_cells() {
         assert_eq!(super::line_key(line), None, "{line}");
     }
 }
+
+#[test]
+fn a_pass_whose_transcript_was_not_found_is_not_looked_up_again() {
+    // 477 T322: 377 of the clone's 7,186 logged passes have no transcript where the costing looks (wave units, transcripts gone), so
+    // every run of a commit's notice listed every subagent transcript (22,620) to find them again; the miss is kept, under its root
+    let (_d, env) = world("settle-absent", &[]);
+    let root = projects(&env);
+    let kept_file = env.cwd.join(".git/l7r-cache/ledger-settled.json");
+    let ps = passes(&[pass("quote-check", "gone", "s", &json!({}))]);
+    let first = settled(&ps, &root, Some(&kept_file)).unwrap();
+    assert!(!first[0].contains_key("logged"));
+    // its transcript put there after: the kept miss stands, no listing made
+    put(
+        &root,
+        "p/s/subagents/agent-gone.jsonl",
+        &super::super::tests::transcript(&json!("x"), "y"),
+    );
+    let again = settled(&ps, &root, Some(&kept_file)).unwrap();
+    assert_eq!(again, first);
+    // another root's lookup is its own: the miss was kept under the root it was made under
+    let other = env.cwd.join("other");
+    put(
+        &other,
+        "p/s/subagents/agent-gone.jsonl",
+        &super::super::tests::transcript(&json!("x"), "y"),
+    );
+    let there = settled(&ps, &other, Some(&kept_file)).unwrap();
+    assert_eq!(there[0]["wall"], json!("12 s"));
+}

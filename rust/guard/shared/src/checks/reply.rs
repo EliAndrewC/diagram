@@ -93,15 +93,51 @@ pub fn reply_of(transcript: &str, last: &str) -> String {
     if !last.is_empty() {
         return last.to_owned();
     }
-    let Some(lines) = read_lossy(Path::new(transcript)) else {
+    // GUARD_EDIT_OK: 477 T322 - the same reply read from the transcript's end, no decision changed
+    let Ok(mut file) = std::fs::File::open(transcript) else {
         return String::new();
     };
-    py_lines(&lines)
-        .into_iter()
-        .rev()
-        .filter_map(|raw| serde_json::from_str::<Value>(raw).ok())
-        .find_map(|d| last_text_of(&d))
-        .unwrap_or_default()
+    let len = file.metadata().map_or(0, |m| m.len());
+    let mut step = TAIL_STEP;
+    loop {
+        let from = len.saturating_sub(step);
+        let Some(tail) = tail_of(&mut file, from) else {
+            return String::new();
+        };
+        // a cut after a newline starts a line in both readings: the lines after it are the whole file's last lines, decoded alike
+        let whole = from == 0;
+        let lines = if whole {
+            &tail[..]
+        } else {
+            tail.iter()
+                .position(|b| *b == b'\n')
+                .map_or(&tail[tail.len()..], |i| &tail[i + 1..])
+        };
+        let text = String::from_utf8_lossy(lines);
+        let found = py_lines(&text)
+            .into_iter()
+            .rev()
+            .filter_map(|raw| serde_json::from_str::<Value>(raw).ok())
+            .find_map(|d| last_text_of(&d));
+        if found.is_some() || whole {
+            return found.unwrap_or_default();
+        }
+        step = step.saturating_mul(4);
+    }
+}
+
+/// The first read of a transcript's end for its reply, quadrupled until the reply is found or the file read whole (477 T322: a commit's
+/// notice read each of 45 plan reviews' transcripts whole, 276M of its 1.58G instructions). GUARD_EDIT_OK: 477 T322's knob, cited
+/// PROCESS: GUESS (a reply line's size)
+const TAIL_STEP: u64 = 64 * 1024;
+
+/// The bytes of `file` from `from` to its end; none where it cannot be read.
+fn tail_of(file: &mut std::fs::File, from: u64) -> Option<Vec<u8>> {
+    use std::io::{Read as _, Seek as _, SeekFrom};
+    let mut out = Vec::new();
+    file.seek(SeekFrom::Start(from)).ok()?;
+    file.read_to_end(&mut out).ok()?;
+    Some(out)
 }
 
 /// `t`, each line losing its indent where it carries it (`hm_checks._blocks`' undent).
@@ -376,6 +412,34 @@ mod tests {
         )
         .unwrap();
         assert_eq!(reply_file(&no_text.to_string_lossy()), "");
+    }
+
+    /// 477 T322: the reply is read from the transcript's end, the read grown until a reply is found or the file read whole - a reply
+    /// far before the end, a last line longer than the first read with no newline in it, and an earlier reply line cut by the read.
+    #[test]
+    fn a_reply_read_from_the_end_is_the_whole_file_s_last() {
+        let d = dir("reply-tail");
+        let t = d.join("t.jsonl");
+        let said = |s: &str| {
+            json!({"type": "assistant", "message": {"content": [{"type": "text", "text": s}]}})
+                .to_string()
+        };
+        let user = json!({"type": "user", "message": {"content": "x".repeat(1000)}}).to_string();
+        let long = json!({"type": "user", "message": {"content": "y".repeat(70_000)}}).to_string();
+        let body = [
+            said(&"z".repeat(100_000)),
+            said("the reply"),
+            vec![user; 100].join("\n"),
+            long,
+        ]
+        .join("\n");
+        std::fs::write(&t, &body).unwrap();
+        assert_eq!(reply_of(&t.to_string_lossy(), ""), "the reply");
+        // no reply anywhere: the file is read whole, and says nothing
+        std::fs::write(&t, &body[body.find("the reply").unwrap() + 20..]).unwrap();
+        assert_eq!(reply_of(&t.to_string_lossy(), ""), "");
+        // a directory opens but cannot be read
+        assert_eq!(reply_of(&d.to_string_lossy(), ""), "");
     }
 
     #[test]

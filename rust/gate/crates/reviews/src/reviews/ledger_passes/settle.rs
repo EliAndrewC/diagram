@@ -67,18 +67,40 @@ fn same_stat(stat: &[Value], kept: Option<&Value>) -> bool {
 
 /// The newest transcript of each agent, from ONE listing of every subagent transcript made on the first lookup (a glob per pass was most
 /// of this check's time): a later transcript replaces an earlier only when strictly newer, as `_Transcripts` kept the first of a tie.
+///
+/// AN AGENT THE COSTING PLACED IS NOT LOOKED UP AGAIN (477 T322): [`costed`] notes each pass's transcript from its kept cost (or its
+/// kept miss), and the run's later readers - whose a pass is (`left`), a plan review's reply (`rows`) - ask this same index, so a
+/// commit's notice lists nothing where every pass is costed. Before, `left` listed all 22,620 transcripts again and each plan review
+/// probed all 501 sessions: 0.4 s and 1.0 s of the notice's 2.2 s (load 77, 2026-12-09).
 pub(super) struct Transcripts<'a> {
     root: &'a Path,
     index: Option<BTreeMap<String, (f64, PathBuf)>>,
+    /// where the costing found each agent's transcript; none where it found none
+    known: HashMap<String, Option<PathBuf>>,
 }
 
 impl<'a> Transcripts<'a> {
     /// The transcripts under `root`, listed on the first lookup; `left`'s reading of whose a pass is (451 T157) shares the one listing.
-    pub(super) const fn new(root: &'a Path) -> Self {
-        Self { root, index: None }
+    pub(super) fn new(root: &'a Path) -> Self {
+        Self {
+            root,
+            index: None,
+            known: HashMap::new(),
+        }
+    }
+
+    /// `agent`'s transcript is `path` (none: it has none here), as the costing found it; a transcript found is never unsaid by a miss.
+    fn know(&mut self, agent: &str, path: Option<PathBuf>) {
+        let known = self.known.entry(agent.to_owned()).or_default();
+        if path.is_some() {
+            *known = path;
+        }
     }
 
     pub(super) fn find(&mut self, agent: &str) -> Option<PathBuf> {
+        if let Some(path) = self.known.get(agent) {
+            return path.clone();
+        }
         let root = self.root;
         let index = self.index.get_or_insert_with(|| {
             let mut found: BTreeMap<String, (f64, PathBuf)> = BTreeMap::new();
@@ -150,8 +172,27 @@ pub fn settled(
     root: &Path,
     kept_file: Option<&Path>,
 ) -> Result<Vec<Pass>, String> {
+    costed(passes, &mut Transcripts::new(root), kept_file)
+}
+
+/// [`settled`], each pass's transcript noted in `index` as it is placed (477 T322, [`Transcripts`]) for the run's later readers.
+///
+/// A PASS WHOSE TRANSCRIPT IS NOT FOUND IS KEPT AS SUCH (477 T322), under the root it was looked for in (`{"absent": <root>}`), and
+/// served its logged cells after as before: 377 of the clone's 7,186 logged passes (wave units under `workflows/`, transcripts gone)
+/// were looked up again on every run, each run a listing of all 22,620 transcripts. A pass is logged at its agent's `SubagentStop`,
+/// its transcript already written, so one not found then is not found later.
+///
+/// # Errors
+///
+/// As [`settled`].
+pub(super) fn costed(
+    passes: &[Pass],
+    index: &mut Transcripts,
+    kept_file: Option<&Path>,
+) -> Result<Vec<Pass>, String> {
     let mut kept = read_kept(kept_file);
-    let (mut index, mut added, mut out) = (Transcripts::new(root), false, Vec::new());
+    let root = index.root.to_string_lossy().into_owned();
+    let (mut added, mut out) = (false, Vec::new());
     for p in passes {
         let key = format!(
             "{}#{}#{}#{}",
@@ -165,6 +206,11 @@ pub fn settled(
         } else {
             kept.get(&key)
         };
+        if hit.is_some_and(|h| h["absent"] == json!(root)) {
+            index.know(text(p, "agent"), None);
+            out.push(p.clone());
+            continue;
+        }
         if let Some(Value::Object(h)) = hit {
             let path = match h.get("path") {
                 None => "",
@@ -175,6 +221,9 @@ pub fn settled(
             // reading as owed again and refusing every landing) keeps the cells it was costed at: it can change no more
             let now = stat(&py_path(path));
             if now.is_empty() || same_stat(&now, h.get("stat")) {
+                if !now.is_empty() {
+                    index.know(text(p, "agent"), Some(py_path(path)));
+                }
                 out.push(match h.get("cells") {
                     Some(Value::Object(c)) => merged(p, c),
                     c if falsy(c) => p.clone(),
@@ -222,6 +271,9 @@ pub fn settled(
                 key,
                 json!({"path": t.to_string_lossy(), "stat": stat(t), "cells": new_cells}),
             );
+            added = true;
+        } else if !text(p, "agent").is_empty() {
+            kept.insert(key, json!({"absent": root}));
             added = true;
         }
         out.push(merged(p, &new_cells));
