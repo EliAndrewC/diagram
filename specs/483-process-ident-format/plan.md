@@ -10,8 +10,8 @@ Only what is done before the GM's morning review (spec FR-011): the tooling that
 
 Amended 2026-12-09 (spec US5, FR-012 to FR-019, after the GM's review of the pilot): T06 holds the check to the revised new layout, adds
 the target printing an ident's references and writes the pilot's measured self-assessment (D2 and D5 as amended, D10, D9's
-ident.json part); T07, after it, revises the rest of the pilot and pilot.md (D9), and the pilot goes back to the GM for a final
-look. The other 104 idents still wait (FR-001).
+ident.json part); T07, after it, revises the rest of the pilot and pilot.md (D9), and the pilot goes back to the GM for another
+review, revised again on each until he says to move forward. The other 104 idents still wait (FR-001).
 
 ## Technical Context
 
@@ -66,12 +66,13 @@ part (461 T148, T255, T260, 464 T84, 477 T273 among them); no title, preface, "W
 refused; 461 T148's 4 single-file git writes and 37 merges; the GUESS values `PERMIT_SECONDS`, `ONE_LINE_COMMANDS`, `SMALL_LINES`
 and `SMALL_BYTES`, each a choice taken with no figure, said so), and what would reopen it; no title and no "Append-only" line.
 ident.json, done in T06 so the tree passes D2's amended refusal: `self_assessment` becomes `[{"kind": "tool", "what": "make guard-log GUARD=coordinator counts each event since
-2026-11-28, recorded under measurements/results/"}]`, and its first run is written in `measurements/results/<YYYY-MM-DD_HH:MM:SS>/`
+2026-11-28, recorded under measurements/results/"}]`, and its first run is written in `measurements/results/<YYYY-MM-DDTHH-MM-SSZ>/`
 (US5 scenario 11, UTC), the commands as run and the counts by event, data only.
 measurements/ (US5 scenarios 11 and 12), in T07: `measurements/2026-11-29/461-t92-t148/` moved by `git mv` to
-`measurements/results/2026-11-29_17:29:52/`, its `git-writes.py` to `measurements/`; its results.md cut to the run's data, each
-other block placed as scenario 11 says; history.md's run index, after its entries, a line a run; `measurements/CLAUDE.md`, a line
-or two (spec's GUESS) each for `git-writes.py` and `make guard-log`: what it is, the command as run, the command to run again.
+`measurements/results/2026-11-29T17-29-52Z/`, its `git-writes.py` to `measurements/`; its results.md cut to the run's data, each
+other block placed as scenario 11 says; history.md's run index, after its entries, a line a run with its conclusion in a clause, in place of
+a `measurements.jsonl` (the pilot has none; the rollout moves the others' rows, US5 scenario 11); `measurements/CLAUDE.md`, a line
+or two (the spec's GUESS, a knob) each for `git-writes.py` and `make guard-log`: what it is, the command as run, the command to run again.
 pilot.md: its "The new layout" section rewritten to the revised files, and a section listing each block of the 2026-12-08 files
 as kept, rewritten or cut, with a cut one's note of the GM and its place (FR-019), results.md's blocks among them, and the
 measurements layout of US5 scenario 11 written once; the five "Kept elsewhere" items and their
@@ -122,7 +123,7 @@ exits 2. The root `Makefile` is HELD.
 
 ### T07 (spec US5 scenarios 1 to 6, 9, 11 and 12, FR-012 to FR-016, FR-019, SC-009, SC-010, SC-012: the pilot revised to the GM's review)
 
-- **Approach**: D9, in `docs/process/COORDINATOR_ONLY_ORCHESTRATES/` and `specs/483-process-ident-format/pilot.md`, after the task holding the check (D10's). The guard-firing counts are run with `make guard-log`, not a script over the logs. No other ident's directory changes (FR-001); then the session returns the pilot to the GM for a final look (FR-019).
+- **Approach**: D9, in `docs/process/COORDINATOR_ONLY_ORCHESTRATES/` and `specs/483-process-ident-format/pilot.md`, after the task holding the check (D10's). The guard-firing counts are run with `make guard-log`, not a script over the logs. No other ident's directory changes (FR-001); then the session returns the pilot to the GM for another review (FR-019).
 
 ### T07 Approach (checklist part A)
 

@@ -52,6 +52,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T294 a feature's request.md (the GM's words, appended by the session) can grow past the md-size bar with no way to split it: specs/483-process-ident-format/request.md reached 20,831 bytes on 2026-12-09 from the GM's pilot review, and make quick (and every lane gate's push-checks, as 484's report.md did to 477 T206) fails md-size on it; no make target splits a request.md (archive-split cuts only plan-done.md and tasks-done.md) - split it into request.md plus request/<nn>-<heading>.md parts at the bar, whole dated sections each, the index in request.md, its readers (spec-amend, spec-fidelity, escalation-check, make gm-question) reading every part, as 477 T245 split report.md; split 483's now
       research: rendering
+- [ ] T295 nothing refuses a second spec-cycle on a feature while one runs: on 2026-12-09 a SendMessage resumed 483's spec-cycle, whose completion notice repeated its round-1 stop text, so the session dispatched a second spec-cycle on 483; the two drafters met in specs/483-process-ident-format/ (d1f78d3de2 from one, the other backed off) - a PreToolUse guard (or the spec-cycle agent itself) should refuse while another cycle on the same feature is live, naming it, as 477 T216 did for tier-cycle
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

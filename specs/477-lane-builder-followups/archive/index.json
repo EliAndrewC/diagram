@@ -1469,6 +1469,9 @@
       ],
       "T291": [
         "tasks-done/091-T291-T291.md"
+      ],
+      "T293": [
+        "tasks-done/092-T293-T293.md"
       ]
     }
   },
@@ -1619,7 +1622,8 @@
       "tasks-done/088-T278-T278.md",
       "tasks-done/089-T284-T284.md",
       "tasks-done/090-T279-T279.md",
-      "tasks-done/091-T291-T291.md"
+      "tasks-done/091-T291-T291.md",
+      "tasks-done/092-T293-T293.md"
     ]
   },
   "bound": 20000
