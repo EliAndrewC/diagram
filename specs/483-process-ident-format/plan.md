@@ -21,7 +21,7 @@ Rust: the gate's `checks` crate (`process_idents/`) and `claims` crate (`claims/
 
 - **I, II**: N/A - no UI in this repository.
 - **III, VII, VIII, IX, XII, XIX**: N/A - no pool content, in-world text, generator, map or placement changes.
-- **IV. One canonical home**: PASS - the summary has one home, ident.json, which the card and every citation copy and the check holds them to (FR-007); the GM's words stay in request.md or docs/gm-rulings.md, pointed to from why.md (FR-004).
+- **IV. One canonical home**: PASS - the summary has one home, ident.json, which the card and every citation copy and the check holds them to (FR-007); the GM's words stay in request.md or docs/gm-rulings.md, named by feature and task (FR-015; FR-004 until 2026-12-09).
 - **V. Protecting the GM's writing**: PASS - no task edits a request.md or text inside SOURCE markers; FR-005 moves nothing out of a request.md.
 - **VI. Verify before reporting done**: PASS - each task section's item 9 names its measurement; `make done` for every task.
 - **X. Code discipline**: PASS - T01 and T02 ship Rust: `make static` (lint, format, 100% coverage of both crates), red-green tests first; `process_idents/tests.rs` (625 lines) and `settings.rs` (708) are not grown - new tests go in new files under `process_idents/tests/` and `claims/process/`'s tests beside them.
@@ -89,21 +89,21 @@ exits 2. The root `Makefile` is HELD.
 <!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 <!-- plan-archive: T03 to T03 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->
 
-### T06 (spec US5 scenarios 3, 8 and 10, FR-017, FR-018, SC-011: the check held to the revised layout, and the references target)
+### T06 (spec US5 scenarios 3, 7, 8 and 10, FR-016 to FR-018, SC-010's measure, SC-011: the check held to the revised layout, and the references target)
 
 - **Approach**: D2 and D5 as amended 2026-12-09, and D10, in `rust/gate/crates/checks/src/checks/process_idents/` (`ident.rs`, `summary.rs`, a new `refs.rs`), new tests under `process_idents/tests/`, and the root `Makefile`'s `process-refs` target, HELD: `make guard-edit FILE=Makefile WHY="483 T06: make process-refs"` first. So the check it tightens passes the tree, the pilot's CLAUDE.md first line is rewritten to the summary alone here, and its ident.json's `self_assessment` and first measurement run written as D9 says; nothing else of the pilot changes here, and no other ident's directory (FR-001).
 
 ### T06 Approach (checklist part A)
 
 1. **The goal, in the world.** A new-layout ident is held to the GM's notes by the check, and an ident's references are printed on demand instead of kept by hand.
-2. **The constraints.** US5 scenarios 3, 8 and 10; FR-017, FR-018; SC-011; D2, D5, D9's ident.json part, D10.
+2. **The constraints.** US5 scenarios 3, 7, 8 and 10; FR-016 to FR-018; SC-010's measure, SC-011; D2, D5, D9's ident.json part, D10.
 3. **Where each comes from.** G: request.md, "The GM's review of the pilot, 2026-12-09"; O: `ident.rs`, `summary.rs`, `view.rs` at this task's base.
 4. **Do they describe the world here?** `l7r-gate.sh check process-idents .` run on unmodified code first, its answer recorded.
 5. **The order.** Before the pilot's revision, so it lands passing the check.
 6. **The exits.** Green: the item 9 measurements. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** none
 8. **The budget.** One landing.
-9. **Done, measured.** `make done` and `make static` green; SC-011's three test directories refused and the tree passing with the pilot's run under `measurements/`; `make process-refs IDENT=COORDINATOR_ONLY_ORCHESTRATES` printing SC-011's two, `git status --porcelain` unchanged by it.
+9. **Done, measured.** `make done` and `make static` green; SC-011's three test directories refused and the tree passing with the pilot's run under `measurements/`; `make process-refs IDENT=COORDINATOR_ONLY_ORCHESTRATES` printing SC-011's two, `git status --porcelain` unchanged by it; the pilot's `self_assessment` a list and its run under `measurements/` with its commands (SC-010).
 10. **Before moving a constant.** n/a
 11. **Before fitting things into room.** n/a
 12. **Before any fix.** nothing: a change of rule, not a defect.
