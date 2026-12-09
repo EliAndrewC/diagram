@@ -107,6 +107,27 @@ fn a_batch_s_state_is_read_from_its_lines_in_order() {
         ]),
         BatchState::Stopped
     );
+    // 477 T242: a snapshot batch's change ejected and held for the round arbiter writes a `stop` line, then its `revert` on the
+    // candidate, and the rest runs again - open, gating its next attempt (lane-354's lines, 2026-12-09T03:51Z-03:53Z)
+    let held = [
+        ev("batch", json!({"mode": "snapshot", "changes": [A, B]})),
+        ev("owed", json!({"line": "x", REVIEW_FIELD: "r.md"})),
+        ev("taken", json!({"why": "review"})),
+        ev("run", json!({"n": 1, "code": 2})),
+        ev(
+            "eject",
+            json!({"change": B, "repair": null, "why": "refusal", "arbiter": "ask:t"}),
+        ),
+        ev(
+            "stop",
+            json!({"why": "arbiter", "trigger": "ask:t", "held": [B]}),
+        ),
+        ev("revert", json!({"reverted": B, "to": C})),
+        ev("owed", json!({"line": "x"})),
+    ];
+    assert_eq!(states(&held), BatchState::Gating(2));
+    // the hand-in path's arbiter stop, no revert after it, still ends the batch
+    assert_eq!(states(&held[..6]), BatchState::Stopped);
     // 461 T120: a `fixup` line awaits the fix-up's commit, its owed line changes nothing, and the next attempt's carry gates again
     let mut fixing = lines[..3].to_vec();
     fixing.push(ev("fixup", json!({"n": 1, "repair": "r1"})));
