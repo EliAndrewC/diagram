@@ -48,6 +48,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T337 builder-checks' dependents' test step (rust/gate/crates/rustc/src/rustc/kept/reach.rs, reach/scope.rs) after 477 T327 still runs 353 of land's 690 tests and 559 of lane's on 477 T311's one-line plan change (2026-12-09): trace which crossing names carry them (plan's and land's cli, task's tick, refusal and checks, crossing crates by their word) and whether those tests truly reach tick_held; narrow the crossing where they do not, the live case's two land reds still caught
       research: rendering
+- [ ] T341 a builder that forks sub-agents can end with nothing handed in: the runner-dispatched fix-up r434 for batch lane-371 (38 changes) split its crates to two forks, wrote 'Waiting for the two forks', sat in its Stop's async wait about 74 min, then ended (the session had ended that wait by hand, which likely hastened it) with 39 files uncommitted and no commit after ~4 h; the lane read it as alive the whole time and main stayed stalled - builder briefs (scripts/container/builder/common.md) forbid forking, or builder-done refuses while a fork it started still runs, and the lane's liveness reads a builder whose only child is the Stop wait as idle, not working
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
