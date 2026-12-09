@@ -285,8 +285,10 @@ fn status(cwd: &Path) -> Reply {
     });
     // the lane's tree's lock held by another (461 T116): why a hand-in shows waiting with no batch formed
     let tree = crate::tree_lock::status_line(&common);
+    // a task ticked over its ejected work (477 T264)
+    let ticked = ticked_ejected::line(&r.all, &r.lane, &r.answered, &mut r.texts);
     reply(
-        held + &tree + &report(&r.world(), &r.subjects, &repairs) + &built + &check,
+        held + &tree + &report(&r.world(), &r.subjects, &repairs) + &ticked + &built + &check,
         String::new(),
         0,
     )
@@ -302,6 +304,8 @@ struct Reading {
     tools: String,
     lane: Vec<serde_json::Value>,
     all: Vec<log::HandIn>,
+    /// The repairs a `done` or `moot` line of the pool's log answers (477 T264).
+    answered: BTreeSet<String>,
     hand_ins: Vec<log::HandIn>,
     on_main: BTreeSet<String>,
     batches: Vec<log::Batch>,
@@ -334,6 +338,7 @@ impl Reading {
         );
         let refs: BTreeSet<String> = tips.hand_ins();
         let all = log::hand_ins(&pool);
+        let answered = ticked_ejected::answered(&pool);
         let hand_ins = log::on_lane(all.clone(), &refs, &lane);
         // 470 T97: what origin/main holds, of the hand-ins and of the repairs answering the ejected among them, and every hand-in's
         // subject, from ONE `git log --no-walk` and ONE walk of origin/main, where `repaired_on`, `landed_on` and the subjects asked
@@ -360,6 +365,7 @@ impl Reading {
             tools,
             lane,
             all,
+            answered,
             hand_ins,
             on_main,
             batches,
@@ -514,6 +520,7 @@ pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[Repair]
 }
 
 mod stop;
+mod ticked_ejected;
 
 #[cfg(test)]
 pub(crate) mod tests;

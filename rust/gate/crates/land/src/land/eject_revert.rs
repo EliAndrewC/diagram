@@ -32,6 +32,10 @@
 //! - AN ENTRY ALREADY FILED (464 T103, [`Ejection::repair`]): the change is ejected under it - its `eject` line naming it, no new
 //!   entry - so a red develop's ONE repair names every change ejected for that red.
 //!
+//! - A TASK TICKED ALREADY (477 T264, [`ticked_at`]): the tasks the kept record holds ticked - their promotion onto develop ticked
+//!   them before the eject - are named on the `eject` line and the new repair entry as `ticked`, and the repair queue's LANDED rule
+//!   closes no such entry, so the reverted work has its repair open (a held change's repair is the arbiter's ruling's, as before).
+//!
 //! Its failing change's done ref is left for the repair to supersede (D21's table).
 
 use std::fmt::Write as _;
@@ -693,13 +697,14 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
         "revert",
         &json!({"branch": e.branch, "reverted": e.change, "to": revert, "snapshot": e.snapshot, "with": withs}),
     )?;
+    let ticked = ticked_at(tree, &revert, e).join(" ");
     if let Some(trigger) = &e.hold {
         write::append(
             &common,
             now,
             "eject",
             &json!({"batch": e.batch, "change": e.change, "repair": null, "why": e.why, "arbiter": trigger,
-                    "attempt": e.attempt, "revert": revert}),
+                    "attempt": e.attempt, "revert": revert, "ticked": ticked}),
         )?;
         let with = withs
             .iter()
@@ -715,7 +720,7 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
     }
     let repair = match &e.repair {
         Some(id) => id.clone(),
-        None => write::file(
+        None => write::file_with(
             &common,
             now,
             &write::Entry {
@@ -728,13 +733,14 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
                 units: e.units.clone(),
                 attempt: e.attempt.clone(),
             },
+            &[("ticked", ticked.as_str())][..usize::from(!ticked.is_empty())],
         )?,
     };
     write::append(
         &common,
         now,
         "eject",
-        &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": e.why, "revert": revert}),
+        &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": e.why, "revert": revert, "ticked": ticked}),
     )?;
     let mut with = Vec::new();
     for sha in &withs {
@@ -747,6 +753,22 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
         repair,
         with,
     })
+}
+
+/// The tasks of `e` whose boxes the record of `rev` (the revert, which keeps the tip's record) holds ticked (477 T264): a box ticks
+/// at its promotion onto develop (477 T198), so an eject after it leaves the tick standing over reverted work - named on the `eject`
+/// line and its repair entry's `ticked`, which `l7r_shared`'s repair queue reads as no answer (477 T241, ticked at 9c4bc70f34,
+/// reverted by 026e6863aa with nothing open).
+fn ticked_at(tree: &Path, rev: &str, e: &Ejection) -> Vec<String> {
+    let mut texts = l7r_shared::speckit::tasks::TextsAt::new(tree, rev);
+    e.tasks
+        .iter()
+        .filter(|t| {
+            let (key, id) = t.split_once(':').unwrap_or((&e.feature, t));
+            l7r_shared::speckit::tasks::archived(texts.get(key), id)
+        })
+        .cloned()
+        .collect()
 }
 
 // The test seam between a commit and its swap: a second writer moving the branch first.

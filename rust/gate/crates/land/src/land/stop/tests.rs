@@ -210,6 +210,82 @@ fn term_stops_every_held_group_and_exits_143() {
     assert!(gone);
 }
 
+/// A member of a held group the first TERM missed is ended with the landing (477 T266, as `stop_cohort`'s 477 T241): the held shell's
+/// trap starts its member after the TERM, as a TERM landing between a fork and its exec leaves one, and the handler's TERMs reach it.
+/// Run in a child of the test in its own group, as [`term_stops_every_held_group_and_exits_143`] is: the handler TERMs its own group.
+#[test]
+fn a_held_member_the_first_term_missed_is_ended_with_the_landing() {
+    if let Ok(dir) = std::env::var("L7R_LAND_MISSED_CHILD") {
+        let dir = Path::new(&dir);
+        let script = format!(
+            "trap 'sleep 30 & echo $! > {}; exit 143' TERM; : > {}; while :; do sleep 0.05; done",
+            dir.join("member").display(),
+            dir.join("ready").display()
+        );
+        #[expect(
+            clippy::zombie_processes,
+            reason = "the handler under test stops the shell and exits; nothing is left to wait"
+        )]
+        let shell = std::os::unix::process::CommandExt::process_group(
+            Command::new("sh").args(["-c", &script]),
+            0,
+        )
+        .spawn()
+        .unwrap();
+        while !dir.join("ready").exists() {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        hold(shell.id());
+        catch_term();
+        std::fs::write(dir.join("held"), "").unwrap();
+        std::thread::sleep(Duration::from_secs(30));
+        return;
+    }
+    let dir = scratch("stop-missed");
+    let mut child = std::os::unix::process::CommandExt::process_group(
+        Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "land::stop::tests::a_held_member_the_first_term_missed_is_ended_with_the_landing",
+            ])
+            .env("L7R_LAND_MISSED_CHILD", &dir)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null()),
+        0,
+    )
+    .spawn()
+    .unwrap();
+    assert!((0..400).any(|_| {
+        std::thread::sleep(Duration::from_millis(25));
+        dir.join("held").exists()
+    }));
+    assert!(l7r_shared::signal::send(
+        l7r_shared::signal::Target::Process(child.id()),
+        l7r_shared::signal::SIGTERM
+    ));
+    let ended = (0..400).find_map(|_| {
+        std::thread::sleep(Duration::from_millis(25));
+        child.try_wait().unwrap()
+    });
+    let _ = child.kill();
+    assert_eq!(ended.and_then(|s| s.code()), Some(143));
+    let member: u32 = std::fs::read_to_string(dir.join("member"))
+        .unwrap()
+        .trim()
+        .parse()
+        .unwrap();
+    let gone = (0..400).any(|_| {
+        std::thread::sleep(Duration::from_millis(5));
+        ended_or_zombie(member)
+    });
+    // the test's own member, never left running whatever the outcome
+    l7r_shared::signal::send(
+        l7r_shared::signal::Target::Process(member),
+        l7r_shared::signal::SIGKILL,
+    );
+    assert!(gone);
+}
+
 /// A stopped landing still running past the wait keeps its hold (461 T186): its `/proc` entry's state is running, never zombie.
 #[test]
 fn a_landing_not_ended_in_the_wait_keeps_its_hold() {

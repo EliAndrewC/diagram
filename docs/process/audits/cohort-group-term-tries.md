@@ -8,7 +8,7 @@ measurement: old code (one TERM after the wait) 45 of 400 runs left the member r
 command: make rust-test CRATE=rust/gate/crates/land ONLY="land::long_runs"
 falsifier: a landing whose stop took GROUP_TRIES tries, then KILL, on a member that handles TERM, or a member of a stopped cohort found running after the landing ended
 threshold: 1 such member (GUESS)
-cost: at most GROUP_TRIES group signals and 1 s of pauses at a cohort's stop; one signal where the group is already empty
+cost: at most GROUP_TRIES group signals and 1 s of pauses at a cohort's stop, and at a stopped landing's for each held group (477 T266); one signal where the group is already empty
 last-audited: 2026-12-09
 cadence-days: 30
 covers: GROUP_TRIES
@@ -22,3 +22,6 @@ is empty (ESRCH), and after `GROUP_TRIES` = 100 tries (1 s) sends KILL. Both num
 well past a fork-to-exec window and 1 s well past a TERM handler's exit (`stop.rs`'s `STOP_WAIT` measures the handler in
 milliseconds). Weighed: KILL at once (a member that handles TERM gets no cleanup), and no bound (a member ignoring TERM would hold
 the landing forever).
+A stopped landing's TERM handler (`stop.rs`, `stop_groups`, 477 T266) ends each group it holds - its gates and cohort - by the
+same `end_group` after its first TERMs; its own group, of which the landing is a member, keeps its one TERM. A held leader no
+thread has reaped yet keeps its group answering, so such a stop can take the full 1 s before its KILL, well within `STOP_WAIT`.

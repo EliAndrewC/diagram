@@ -306,8 +306,8 @@ const GROUP_PAUSE: std::time::Duration = std::time::Duration::from_millis(10);
 /// the wait could land on a member still between its fork and its exec, the shell's TRAP still its handler, and be swallowed as
 /// the first was (check-2048: 45 of 400 runs of the test under a loaded machine left the member running). A member that is
 /// gone, or a zombie its reaper has taken, ends the loop at its first ESRCH; one that ignores TERM is sent KILL after
-/// [`GROUP_TRIES`] pauses (1 s).
-fn end_group(pgid: u32) {
+/// [`GROUP_TRIES`] pauses (1 s). A stopped landing's held groups are ended so too (`stop.rs`'s `stop_groups`, 477 T266).
+pub(super) fn end_group(pgid: u32) {
     for _ in 0..GROUP_TRIES {
         if !stop::kill_group(pgid) {
             return;

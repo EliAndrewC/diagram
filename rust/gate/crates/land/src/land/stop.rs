@@ -67,15 +67,22 @@ fn stopped(signum: i32) {
     stop_groups();
 }
 
-/// Every held group, then this process's own, sent TERM.
+/// Every held group, then this process's own, sent TERM; then each held group sent TERM until no member is left, then KILL (477
+/// T266, `long_runs.rs`'s `end_group`, as `stop_cohort` ends its cohort since 477 T241): one TERM could land on a member between its
+/// fork and its exec, the shell's trap still its handler, and be swallowed, the member outliving the stop. The landing's own group
+/// has its one TERM alone: the landing is a member of it, so it is never empty, and a KILL there would end the handler before its
+/// exit 143 and its scratch directories' removal.
 fn stop_groups() {
     let held = RUNNING.lock().map(|r| r.clone()).unwrap_or_default();
-    for pgid in held {
-        kill_group(pgid);
+    for pgid in &held {
+        kill_group(*pgid);
     }
     // SAFETY: getpgrp(2) only reads the caller's process group id
     let own = unsafe { getpgrp() };
     l7r_shared::signal::send(Target::Group(own.unsigned_abs()), SIGTERM);
+    for pgid in held {
+        super::long_runs::end_group(pgid);
+    }
 }
 
 /// This tree's running landings: the `l7r-gate land` processes whose working directory is `root`, never this one - nor the `sh -c`

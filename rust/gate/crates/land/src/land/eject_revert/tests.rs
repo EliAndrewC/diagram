@@ -789,3 +789,30 @@ fn a_revert_that_cannot_be_made_with_its_repairs_file_unwritable_gives_the_error
     assert!(why.contains("repairs.jsonl"), "{why}");
     assert!(!write::path(&w.common()).exists());
 }
+
+/// 477 T264: an eject of a change whose task its promotion onto develop ticked already names the tick on its `eject` line and its
+/// repair entry (`ticked`), so the repair queue's LANDED rule leaves that entry open (477 T241: ticked at 9c4bc70f34, its work
+/// reverted by 026e6863aa, nothing open); an untouched task's entry carries no `ticked`, and a held change's line names none here.
+#[test]
+fn an_eject_of_a_task_ticked_already_names_the_tick_on_its_line_and_entry() {
+    let w = World::new("eject-ticked", &[(TASKS_MD, "- [ ] T2 c\n- [ ] T3 d\n")]);
+    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    w.on_staging("451 T2 ticked", &[(TASKS_MD, "- [x] T2 c\n- [ ] T3 d\n")]);
+    let mut e = w.ejection(&c);
+    e.tasks = vec!["T2".to_owned(), "T3".to_owned()];
+    assert!(eject(&w.tree, NOW, &e).is_ok());
+    assert_eq!(w.repairs()[0]["ticked"], "T2");
+    assert_eq!(w.log()[1]["ticked"], "T2");
+    let d = w.on_staging("451 T3: d", &[("rust/d.rs", "fn d() {}\n")]);
+    let mut e = w.ejection(&d);
+    e.tasks = vec!["T3".to_owned()];
+    e.batch = "tier-2".to_owned();
+    assert!(eject(&w.tree, NOW, &e).is_ok());
+    assert!(w.repairs()[1].get("ticked").is_none());
+    let f = w.on_staging("451 T3: f", &[("rust/f.rs", "fn f() {}\n")]);
+    let mut e = w.ejection(&f);
+    e.tasks = vec!["T3".to_owned()];
+    e.hold = Some("ask:lane-T3".to_owned());
+    assert!(eject(&w.tree, NOW, &e).is_ok());
+    assert_eq!(w.log().last().unwrap()["ticked"], "");
+}
