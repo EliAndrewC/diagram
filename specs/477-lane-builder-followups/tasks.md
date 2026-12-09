@@ -52,6 +52,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T333 builder-brief's 'the work may be built already' check (477 T159) fires on a task line that names a repair the task was LEFT OPEN by or is unrelated to: 2026-12-09 it refused 477 T314 (naming r430, a take-main merge fix) and T306 ('left open by the fix-up c08b459c9a', r429), each needing BUILT_OK by hand - read the line's own words ('left open by', 'carried, not fixed') or only count a repair whose done commit touches the task's named files
       research: rendering
+- [ ] T334 the coordinator's doc-edit guard (rust/guard/src/guards/coordinator_hooks/doc.rs, 477 T273/T306) counts a quote inside a fenced code block (a quoted shell command, a JSON string) as a quotation of the GM's or a source's words, so a small wording edit to any doc holding quoted commands is refused - against the GM's 2026-12-09 ask that doc wording tweaks need no task (477 request.md); skip fenced code blocks and inline code when finding quotations, keeping the refusal for > blockquotes and the SOURCE/GM-NOTES markers (raised by 477 T306's plan review, unfiled there)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
