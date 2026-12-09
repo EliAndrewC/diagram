@@ -228,6 +228,7 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
 - 2026-12-08, round 1: CHANGES REQUIRED, 1 item (FR-009 adds the agent contracts), applied.
 - 2026-12-08, round 2: FAITHFUL.
 - 2026-12-08, the plan's round 1 (25a4d67abd): FAITHFUL, SC-001's last clause and SC-008 judged with the plan.
+- 2026-12-09, round 1 (8e9362c06c, D10 refs.json amendment): FAITHFUL.
 
 ## Assumptions
 
