@@ -65,15 +65,17 @@ fn states(lines: &[Value]) -> BatchState {
     state_of(lines)
 }
 
+/// One line of batch `461-1`: its event and its further fields.
+fn ev(e: &str, more: Value) -> Value {
+    let mut l = json!({"event": e, "batch": "461-1"});
+    for (k, v) in serde_json::from_value::<serde_json::Map<String, Value>>(more).unwrap() {
+        l[k] = v;
+    }
+    l
+}
+
 #[test]
 fn a_batch_s_state_is_read_from_its_lines_in_order() {
-    let ev = |e: &str, more: Value| {
-        let mut l = json!({"event": e, "batch": "461-1"});
-        for (k, v) in more.as_object().unwrap() {
-            l[k] = v.clone();
-        }
-        l
-    };
     let mut lines = vec![ev("batch", json!({"changes": [A, B]}))];
     assert_eq!(states(&lines), BatchState::Carrying);
     lines.push(ev("carry", json!({"code": 0})));
@@ -107,6 +109,10 @@ fn a_batch_s_state_is_read_from_its_lines_in_order() {
         ]),
         BatchState::Stopped
     );
+}
+
+#[test]
+fn a_snapshot_batch_s_arbiter_hold_stays_open() {
     // 477 T242: a snapshot batch's change ejected and held for the round arbiter writes a `stop` line, then its `revert` on the
     // candidate, and the rest runs again - open, gating its next attempt (lane-354's lines, 2026-12-09T03:51Z-03:53Z)
     let held = [
@@ -134,6 +140,16 @@ fn a_batch_s_state_is_read_from_its_lines_in_order() {
     marked[5][OPEN_FIELD] = json!(true);
     marked.push(ev("owed", json!({"line": "x"})));
     assert_eq!(states(&marked), BatchState::Gating(2));
+}
+
+#[test]
+fn a_batch_s_later_attempts_are_read_from_their_lines() {
+    // the first attempt's batch, carry and red run, as `a_batch_s_state_is_read_from_its_lines_in_order` opens
+    let lines = [
+        ev("batch", json!({"changes": [A, B]})),
+        ev("carry", json!({"code": 0})),
+        ev("run", json!({"code": 1})),
+    ];
     // 461 T120: a `fixup` line awaits the fix-up's commit, its owed line changes nothing, and the next attempt's carry gates again
     let mut fixing = lines[..3].to_vec();
     fixing.push(ev("fixup", json!({"n": 1, "repair": "r1"})));

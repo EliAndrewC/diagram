@@ -941,7 +941,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
         };
         let _ = writeln!(out, "builder-next: {} of {builders} builders in flight (L7R_BUILDERS){beside}, {free} pool tree(s) free", trees.len() - free - outside);
         // 477 T240: each SCHED_OK set-aside kept over an hour, whatever the pick - 477 T193, T197 and T206 sat unnamed ~12 hours
-        let passes = l7r_shared::sched_pass::read(&p.common);
+        let sched = l7r_shared::sched_pass::read(&p.common);
         let at = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
@@ -952,7 +952,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
             r.passed.iter().any(|q| q.why == said)
                 || r.offered.passed.iter().any(|(_, why)| *why == said)
         };
-        for s in l7r_shared::sched_pass::stale(&passes, at)
+        for s in l7r_shared::sched_pass::stale(&sched, at)
             .into_iter()
             .filter(|s| stands(s))
         {

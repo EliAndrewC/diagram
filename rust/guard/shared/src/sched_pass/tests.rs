@@ -73,7 +73,7 @@ fn a_damaged_file_keeps_nothing_and_an_unwritable_one_says_its_path() {
     assert!(write(&common, &[]).unwrap_err().contains(FILE));
 }
 
-/// RED FIRST (477 T240; 2026-12-08T19:41:35Z the record kept `477 T220` twice from one SCHED_OK): a pick named twice in one line is
+/// RED FIRST (477 T240; 2026-12-08T19:41:35Z the record kept `477 T220` twice from one `SCHED_OK`): a pick named twice in one line is
 /// kept once.
 #[test]
 fn a_pick_named_twice_is_kept_once() {

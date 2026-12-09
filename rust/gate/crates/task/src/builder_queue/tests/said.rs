@@ -95,3 +95,25 @@ fn the_lane_s_runners_builders_are_said_outside_the_count() {
     let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
     assert!(said.contains("builder-next: 1 of 1 builders in flight (L7R_BUILDERS) (+1 the lane's runners started, outside the count), 0 pool tree(s) free\nbuilder-next: at the count - 1 builders' tree(s) held, the count 1"), "{said}");
 }
+
+/// 477 T247's other reading (lane-357's coverage red, repair r417): a lane repair a `SCHED_OK` set aside two hours ago, its entry
+/// reading the same, is passed over by the repairs' offer rather than the ranking - and still listed as set aside.
+#[test]
+fn builder_next_lists_a_repair_set_aside_over_an_hour() {
+    let (_dir, root, _e, _tree) = queued("queue-next-repair-aside");
+    let common = common_of(&root);
+    put(&common, "l7r-lane/repairs.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T07\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234561\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/a.log\"}\n");
+    put(&common, "l7r-lane/lane.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234561\", \"repair\": \"r1\", \"why\": \"red\"}\n");
+    let offer = l7r_shared::builder_queue::repairs::offer(&common, &[]);
+    let r1 = offer
+        .ready
+        .iter()
+        .chain(offer.passed.iter().map(|(r, _)| r))
+        .find(|r| r.id == "r1")
+        .unwrap();
+    let two = l7r_shared::handover::utc(now() - 7200);
+    pass(&common, "r1", &r1.state(), "r1 waits on b9", &two);
+    let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
+    let want = format!("builder-next: set aside by a SCHED_OK over an hour, r1 since {two} (2 h) - r1 waits on b9; make pool-hold CLEAR=1 TASKS=\"r1\" ends it, or it lapses at its bound\n");
+    assert!(said.contains(&want), "{said}");
+}
