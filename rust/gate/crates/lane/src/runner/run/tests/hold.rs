@@ -373,3 +373,37 @@ fn a_stamp_refusal_after_green_gates_is_the_lane_s_own_red_and_stops_the_runner_
     assert!(repairs::read(&w.common).is_empty());
     assert!(open(&w).open());
 }
+
+/// Batch lane-348 attempt 1's end (`l7r-lane/attempts/lane-348-1.log`, 2026-12-08), cut: every gate green, then the landing's wait
+/// for the claims round ran out (`land`'s `claims_wait.rs`, `claims_stop_line`).
+const CLAIMS: &str = "hooks-test: 0 guard suites green, 38 unchanged since they last went green
+land: waiting for the claims round before the push - uncommitted changes: M docs/guidance/maps/building-programs/part-2.md
+land: the gates are green, but the claims round did not finish in 20 min - nothing landed: uncommitted changes: M docs/guidance/maps/building-programs/part-2.md
+make: *** [Makefile:822: land] Error 2
+";
+
+/// 477 T239, batch lane-348 attempt 1 (code 2, `red` []): the claims round's stop after green gates is said as such - its line,
+/// what it owes and the session's commands - the runner stopped with the batch open, nothing halved, bisected or ejected, where it
+/// was read as `red in ` and bisected to 250701bec0 as "a flaky red?".
+#[test]
+fn a_claims_round_stop_after_green_gates_is_said_as_such_and_never_bisected() {
+    let w = world("lane-run-claims");
+    hand_ins(&w, &["T01", "T02"]);
+    std::fs::write(w.common.join("refuse"), CLAIMS).unwrap();
+    let err = step(&lane_of(&w)).unwrap_err();
+    assert!(
+        err.contains("the claims round did not finish in 20 min"),
+        "{err}"
+    );
+    assert!(
+        err.contains("M docs/guidance/maps/building-programs/part-2.md"),
+        "{err}"
+    );
+    assert!(err.contains("make claims-owed"), "{err}");
+    assert!(err.contains("make lane-start resumes"), "{err}");
+    assert!(err.contains("nothing halved, bisected or ejected"), "{err}");
+    assert_eq!(w.events(), ["batch", "carry", "run", "owed"]);
+    assert!(ejects(&w).is_empty());
+    assert!(repairs::read(&w.common).is_empty());
+    assert!(open(&w).open());
+}
