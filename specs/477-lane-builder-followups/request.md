@@ -45,3 +45,9 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > I do understand that the tooling has grown bigger than the project itself but that's fine - I do plan to eventually extract the tooling itself into its own separate project - we've basically built our own "Gastown" adapted to this environment, which is fine.  So the tooling being "too big" isn't a concern I have.
 
 > FWIW, you can/should probably mention somewhere in the project the thing about the tooling eventually getting split out into its own project.
+
+## The GM, 2026-12-09 ~11:0Z (after a three-line CLAUDE.md note was filed as its own builder task, 477 T272)
+
+> Okay, so does a 1-line edit to CLAUDE.md need its own task?  That's a LOT of overhead, right? Does our tooling allow for "commit directly to staging" for things like this?
+
+> Yeah, because we have a LOT of markdown files and other doc files, so being able to tweak wording in them without a full task seems important.
