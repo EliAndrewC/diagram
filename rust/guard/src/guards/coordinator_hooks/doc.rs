@@ -5,7 +5,7 @@
 //! markdown files and other doc files, so being able to tweak wording in them without a full task seems important" and "How do we
 //! enforce the correct behavior for this kind of small write to save time and tokens in the future?"). The main session's Edit of a
 //! `.md` doc that rules (b) and (d) hold passes where it is small - at most [`SMALL_LINES`] lines and [`SMALL_BYTES`] bytes a side,
-//! not `replace_all`, no quotation of the old text changed - told its filing, `make file-staged MSG= FILES=<the doc>`, which commits
+//! not `replace_all`, no quotation of the file changed or added - told its filing, `make file-staged MSG= FILES=<the doc>`, which commits
 //! it onto `staging` with no builder, no brief and no hand-in. Not a small doc edit, and refused as before, the refusal naming this
 //! route first:
 //!
@@ -14,8 +14,9 @@
 //!   file whose head says `DO NOT EDIT`;
 //! - a doc that is no doc but input: a pool map's `.notes.md`, which the engine reads (the delta's `ENGINE_DIRS` counts it engine,
 //!   449 T223), and a file under a `fixtures` directory, which a test reads;
-//! - a quotation changed: a `>` line, or a span in straight, curly or corner quotes, of the old text missing from the new (a
-//!   straight-quoted value after `=` and a code span's quotes are not quotations). The GM's SOURCE blocks stay `source_block_hooks`'.
+//! - a quotation changed or added: a `>` line, or a span in straight, curly or corner quotes (wrapped over a paragraph's lines
+//!   or not), of the file before the edit missing after it, or new after it (477 T306; a straight-quoted value after `=` and a
+//!   code span's quotes are not quotations). The GM's SOURCE blocks stay `source_block_hooks`'.
 //!
 //! A spec's `spec.md` and `plan.md` stay rule (a)'s (`spec-cycle`): they are the feature's contract, judged by `spec-fidelity`.
 
@@ -65,35 +66,70 @@ fn held(rel: &str, clone: &Path) -> Option<&'static str> {
     parts.contains(&"fixtures").then_some("a test fixture")
 }
 
-/// The quotations of `text`: each `>` line, and each quoted span of a line with its code spans cut, but a straight-quoted value
-/// after `=`.
+/// The quotations of `text`, each with its whitespace runs made one space: each `>` line, and each quoted span of a paragraph
+/// (its lines up to a blank or `>` line, so a span wrapped over lines is one, 477 T306) with its code spans cut, but a
+/// straight-quoted value after `=`.
 fn quotations(text: &str) -> Vec<String> {
     let mut out = Vec::new();
-    for line in text.lines() {
-        if line.trim_start().starts_with('>') {
-            out.push(line.to_owned());
-            continue;
+    let mut paragraph: Vec<&str> = Vec::new();
+    for line in text.lines().chain([""]) {
+        let quoted = line.trim_start().starts_with('>');
+        if quoted || line.trim().is_empty() {
+            spans(&paragraph.join("\n"), &mut out);
+            paragraph.clear();
+        } else {
+            paragraph.push(line);
         }
-        let prose: String = line.split('`').step_by(2).collect::<Vec<_>>().join("`");
-        for (open, close) in PAIRS {
-            let mut rest = prose.as_str();
-            while let Some(at) = rest.find(open) {
-                let after = &rest[at + open.len_utf8()..];
-                let Some(end) = after.find(close) else {
-                    break;
-                };
-                if !(open == '"' && rest[..at].ends_with('=')) {
-                    out.push(rest[at..at + open.len_utf8() + end + close.len_utf8()].to_owned());
-                }
-                rest = &after[end + close.len_utf8()..];
-            }
+        if quoted {
+            out.push(one_spaced(line));
         }
     }
     out
 }
 
-/// Why the Edit or Write `input` of `tool` is no small doc edit, by what it writes; None where it is.
-fn large(tool: &str, input: &Value) -> Option<String> {
+/// The quoted spans of the paragraph `text` onto `out`, as [`quotations`] says.
+fn spans(text: &str, out: &mut Vec<String>) {
+    let prose: String = text.split('`').step_by(2).collect::<Vec<_>>().join("`");
+    for (open, close) in PAIRS {
+        let mut rest = prose.as_str();
+        while let Some(at) = rest.find(open) {
+            let after = &rest[at + open.len_utf8()..];
+            let Some(end) = after.find(close) else {
+                break;
+            };
+            if !(open == '"' && rest[..at].ends_with('=')) {
+                out.push(one_spaced(
+                    &rest[at..at + open.len_utf8() + end + close.len_utf8()],
+                ));
+            }
+            rest = &after[end + close.len_utf8()..];
+        }
+    }
+}
+
+/// `text` with each whitespace run made one space, so a quotation rewrapped is the same quotation.
+fn one_spaced(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// How the text `before` an edit and `after` it differ in their quotations: one of `before`'s gone or changed, or one new in
+/// `after`; None where they hold the same.
+fn requoted(before: &str, after: &str) -> Option<&'static str> {
+    let mut left = quotations(after);
+    for q in quotations(before) {
+        let Some(at) = left.iter().position(|l| *l == q) else {
+            return Some("it changes a quotation");
+        };
+        left.swap_remove(at);
+    }
+    (!left.is_empty()).then_some("it adds a quotation")
+}
+
+/// Why the Edit or Write `input` of `tool` is no small doc edit, by what it writes into `text`, the file's text before it; None
+/// where it is. The quotations are read over the whole file, before the edit and after: the usual Edit of a quotation names a
+/// fragment of it, its marks or `>` left out (477 T306). Where `old_string` is not in `text` (no file, or an Edit that will fail)
+/// they are read over the two strings alone.
+fn large(tool: &str, input: &Value, text: &str) -> Option<String> {
     if tool == "Write" {
         return Some("a whole-file Write".to_owned());
     }
@@ -109,10 +145,12 @@ fn large(tool: &str, input: &Value) -> Option<String> {
     if bytes > SMALL_BYTES {
         return Some(format!("{bytes} bytes"));
     }
-    quotations(old)
-        .iter()
-        .any(|q| !new.contains(q.as_str()))
-        .then(|| "it changes a quotation".to_owned())
+    let (before, after) = if !old.is_empty() && text.contains(old) {
+        (text.to_owned(), text.replacen(old, new, 1))
+    } else {
+        (old.to_owned(), new.to_owned())
+    };
+    requoted(&before, &after).map(str::to_owned)
 }
 
 /// Why a write of a `.md` doc is no small doc edit.
@@ -130,7 +168,10 @@ pub(super) fn judge(tool: &str, input: &Value, rel: &str, clone: &Path) -> Optio
     md(rel).then(|| {
         held(rel, clone)
             .map(Bar::File)
-            .or_else(|| large(tool, input).map(Bar::Write))
+            .or_else(|| {
+                let text = std::fs::read_to_string(clone.join(rel)).unwrap_or_default();
+                large(tool, input, &text).map(Bar::Write)
+            })
             .map_or(Ok(()), Err)
     })
 }
@@ -164,7 +205,7 @@ pub(super) fn refusal(rel: &str, bar: &Bar, escape: &str) -> String {
             why.as_str(),
             format!(
                 "A small wording edit of a .md doc is the session's own: the Edit tool, at most {SMALL_LINES} lines and \
-                 {SMALL_BYTES} bytes a side, no quotation changed, then  make file-staged MSG=\"<subject>\" FILES=\"{rel}\""
+                 {SMALL_BYTES} bytes a side, no quotation changed or added, then  make file-staged MSG=\"<subject>\" FILES=\"{rel}\""
             ),
         ),
     };

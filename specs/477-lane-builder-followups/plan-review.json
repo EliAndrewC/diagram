@@ -887,6 +887,51 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T306": {
+   "section_sha256": "695f5567faa8f28c05a6e8731c7eaa9bb1b0a089c55fa045b4afde8c5df31493",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 refuse on a changed or added quotation, not on overlap",
+     "summary": "An edit is refused where the whole file's quotations before and after the edit differ (one missing: changes; one new: adds), not wherever old_string overlaps a quotation as f427's fix words it; an old_string that takes a closing mark but leaves the quotation's words whole passes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows the task line's wording of the fix (overlap), which is the session's build, not the GM's words. What the bar is for, from T273's line and from f427's own statement of the harm ('rewrites the GM's words'), is that no small edit changes or adds a quotation of the GM's or a source's words. A before-and-after comparison over the whole file reaches every case f427 names (red-first 5 of 5 and 3 of 3) and also catches an edit that re-pairs marks, which an overlap test can miss. The only thing it passes that overlap would refuse is an edit that leaves every quotation's words as they were, so nobody's words are changed. T273's accepted decision already passes a quotation the edit keeps. Refusing those edits would also work against the GM's other stated purpose for the route (2026-12-09: being able to tweak wording in doc files without a full task), because an Edit's unique anchor often takes in a quotation's closing mark. Caveat for the builder, not a ruling: 'a quotation of the file missing after the edit' must be compared as a multiset, otherwise changing one of two identical quotations in a file passes."
+    },
+    {
+     "id": "D2 quoted spans pair within a paragraph",
+     "summary": "Quoted spans are read over a paragraph (lines up to a blank or '>' line), so a wrapped span is one, and a stray mark does not pair with a mark pages later.",
+     "class": "within",
+     "why": "f427 asks for quoted spans 'including one that wraps over lines'. Reading by paragraph covers that, and '>' lines remain quotations in their own right. This decides how a span is read; it exempts no class of quotation. Pairing across paragraphs would let one stray mark such as 5\" bar every edit up to the next mark, which is not what the bar is for."
+    },
+    {
+     "id": "D3 whitespace runs normalized to one space",
+     "summary": "A quotation's whitespace runs are made one space before comparison, so rewrapping a quotation over its lines is not a change.",
+     "class": "within",
+     "why": "Rewrapping changes no one's words. Runs become one space and are not removed, so joining or splitting words is still a change and is refused."
+    },
+    {
+     "id": "D4 fallback to the two strings when old_string is not in the file",
+     "summary": "When the file does not exist or does not contain old_string, the bar compares old_string and new_string as before.",
+     "class": "within",
+     "why": "An Edit whose old_string is not in the file fails on its own and writes nothing. For a doc that has not been written yet there is no file to read. The added-quotation refusal still applies to new_string."
+    },
+    {
+     "id": "D5 'Adding a quotation passes' withdrawn",
+     "summary": "An edit that adds a quotation is refused ('it adds a quotation').",
+     "class": "within",
+     "why": "This is exactly what f427's fix asks for ('when new_string adds a quotation')."
+    },
+    {
+     "id": "D6 found and left: quotes inside fenced code blocks read as quotations",
+     "summary": "Quotes inside fenced code blocks still read as quotations, as they did before this task, so the bar refuses small edits there.",
+     "class": "within",
+     "why": "This behavior comes from T273 and f427 does not mention it. It is not a wrong outcome of the kind this task fixes: it never lets a quotation be rewritten. It sends such an edit to the full route, and COORDINATOR_EDIT_OK still covers it. Leaving it unchanged keeps T306 to its finding. Whether that over-refusal deserves its own task is a separate question for the session."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1264,6 +1309,18 @@
   },
   "### T332 Approach (checklist part A)": {
    "sha256": "df7323422b555436966c1e58e8292a48a45602429f02386f860ae0cd69d37ae4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T306 (the tier review of batch lane-368's f427: the small doc edit's quotation bar reads only the Edit's two strings)": {
+   "sha256": "802715922b9ec35b0da3ca2b182f723a3ab452c61837f9e4155ebf748f9bb6fb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T306 Approach (checklist part A)": {
+   "sha256": "8086a8d612e55dcc9913ee59b5843ab83da2d14b1febaebea8ca943937fb84ca",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -2923,6 +2980,53 @@
      "summary": "same SPEC_CYCLE_OK escape, read from the message body; refusal wording says 'To resume it anyway: a message line' and names 'resuming <type> <id>'",
      "class": "within",
      "why": "A SendMessage has no prompt, so the message is the only place the token can be read. The escape stays the one T295 already approved, and the wording change only fits the refusal to the call it refuses."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T306 (the tier review of batch lane-368's f427: the small doc edit's quotation bar reads only the Edit's two strings)",
+    "### T306 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 refuse on a changed or added quotation, not on overlap",
+     "summary": "An edit is refused where the whole file's quotations before and after the edit differ (one missing: changes; one new: adds), not wherever old_string overlaps a quotation as f427's fix words it; an old_string that takes a closing mark but leaves the quotation's words whole passes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows the task line's wording of the fix (overlap), which is the session's build, not the GM's words. What the bar is for, from T273's line and from f427's own statement of the harm ('rewrites the GM's words'), is that no small edit changes or adds a quotation of the GM's or a source's words. A before-and-after comparison over the whole file reaches every case f427 names (red-first 5 of 5 and 3 of 3) and also catches an edit that re-pairs marks, which an overlap test can miss. The only thing it passes that overlap would refuse is an edit that leaves every quotation's words as they were, so nobody's words are changed. T273's accepted decision already passes a quotation the edit keeps. Refusing those edits would also work against the GM's other stated purpose for the route (2026-12-09: being able to tweak wording in doc files without a full task), because an Edit's unique anchor often takes in a quotation's closing mark. Caveat for the builder, not a ruling: 'a quotation of the file missing after the edit' must be compared as a multiset, otherwise changing one of two identical quotations in a file passes."
+    },
+    {
+     "id": "D2 quoted spans pair within a paragraph",
+     "summary": "Quoted spans are read over a paragraph (lines up to a blank or '>' line), so a wrapped span is one, and a stray mark does not pair with a mark pages later.",
+     "class": "within",
+     "why": "f427 asks for quoted spans 'including one that wraps over lines'. Reading by paragraph covers that, and '>' lines remain quotations in their own right. This decides how a span is read; it exempts no class of quotation. Pairing across paragraphs would let one stray mark such as 5\" bar every edit up to the next mark, which is not what the bar is for."
+    },
+    {
+     "id": "D3 whitespace runs normalized to one space",
+     "summary": "A quotation's whitespace runs are made one space before comparison, so rewrapping a quotation over its lines is not a change.",
+     "class": "within",
+     "why": "Rewrapping changes no one's words. Runs become one space and are not removed, so joining or splitting words is still a change and is refused."
+    },
+    {
+     "id": "D4 fallback to the two strings when old_string is not in the file",
+     "summary": "When the file does not exist or does not contain old_string, the bar compares old_string and new_string as before.",
+     "class": "within",
+     "why": "An Edit whose old_string is not in the file fails on its own and writes nothing. For a doc that has not been written yet there is no file to read. The added-quotation refusal still applies to new_string."
+    },
+    {
+     "id": "D5 'Adding a quotation passes' withdrawn",
+     "summary": "An edit that adds a quotation is refused ('it adds a quotation').",
+     "class": "within",
+     "why": "This is exactly what f427's fix asks for ('when new_string adds a quotation')."
+    },
+    {
+     "id": "D6 found and left: quotes inside fenced code blocks read as quotations",
+     "summary": "Quotes inside fenced code blocks still read as quotations, as they did before this task, so the bar refuses small edits there.",
+     "class": "within",
+     "why": "This behavior comes from T273 and f427 does not mention it. It is not a wrong outcome of the kind this task fixes: it never lets a quotation be rewritten. It sends such an edit to the full route, and COORDINATOR_EDIT_OK still covers it. Leaving it unchanged keeps T306 to its finding. Whether that over-refusal deserves its own task is a separate question for the session."
     }
    ]
   }

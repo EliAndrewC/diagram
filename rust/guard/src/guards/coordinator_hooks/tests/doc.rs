@@ -176,3 +176,87 @@ fn a_generated_doc_and_one_the_engine_or_a_test_reads_stay_refused() {
     assert!(bash(&clone, "COORDINATOR_EDIT_OK=\"a big doc rewrite\" true").is_empty());
     assert!(edit_of(&clone, "docs/generated/x.md", "x", "y").is_empty());
 }
+
+#[test]
+fn a_part_of_a_quotation_in_the_file_is_refused_where_the_edit_names_only_the_part() {
+    // 477 T306 (the tier review's f427): the usual minimal Edit names a fragment of the GM's words, not the whole quotation, so the
+    // bar reads the file the edit lands in
+    let (_dir, clone) = world("doc-part");
+    put(
+        &clone.join("docs/why.md"),
+        "# why\n\n> the GM's own words here\n\nthe GM said \"keep the moat wide\" then, and \"hold the\nnorth gate\" after\n\nplain prose\n",
+    );
+    let slipped = [
+        // a fragment of a `>` line without its `>`
+        ("own words", "words", "it changes a quotation"),
+        // a fragment inside a quoted span without its marks
+        ("moat wide", "moat narrow", "it changes a quotation"),
+        // a quoted span wrapped over two lines, its opening mark in the edit and its closing one not
+        ("and \"hold the", "and \"keep the", "it changes a quotation"),
+        // the wrapped span's second line alone
+        ("north gate", "south gate", "it changes a quotation"),
+        // a new quotation written in
+        (
+            "plain prose",
+            "the GM: \"new words\"",
+            "it adds a quotation",
+        ),
+    ]
+    .into_iter()
+    .filter(|(old, new, why)| {
+        !refused(
+            &edit_of(&clone, "docs/why.md", old, new),
+            &format!("BLOCKED: docs/why.md - {why}"),
+        )
+    })
+    .map(|(old, ..)| old)
+    .collect::<Vec<_>>();
+    assert!(slipped.is_empty(), "{slipped:?}");
+    // prose outside every quotation, beside them, still passes
+    assert!(filed(
+        &edit_of(&clone, "docs/why.md", "plain prose", "plainer prose"),
+        "docs/why.md"
+    ));
+    assert!(filed(
+        &edit_of(&clone, "docs/why.md", "\" then, and", "\" at first, and"),
+        "docs/why.md"
+    ));
+    // the same words quoted twice are two quotations: one copy changed is refused (the plan review's note)
+    put(
+        &clone.join("docs/twice.md"),
+        "first \"hold\" here\n\nthen \"hold\" there\n",
+    );
+    assert!(refused(
+        &edit_of(&clone, "docs/twice.md", "then \"hold\"", "then \"keep\""),
+        "BLOCKED: docs/twice.md - it changes a quotation"
+    ));
+    // a stray mark pairs within its paragraph alone, so the prose past a blank line stays editable
+    put(
+        &clone.join("docs/rain.md"),
+        "5\" of rain\n\nthe next \"line\n\nplain\n",
+    );
+    assert!(filed(
+        &edit_of(&clone, "docs/rain.md", "plain", "plainer"),
+        "docs/rain.md"
+    ));
+}
+
+#[test]
+fn a_quotation_added_by_the_edit_alone_is_refused() {
+    // 477 T306: the decision "Adding a quotation passes" let a new, unchecked quotation of the GM be written as a small edit
+    let (_dir, clone) = world("doc-add");
+    let slipped: Vec<_> = [
+        "x \"the GM's new words\"",
+        "> the GM's new line",
+        "x \u{300c}words\u{300d}",
+    ]
+    .into_iter()
+    .filter(|new| {
+        !refused(
+            &edit_of(&clone, "docs/x.md", "x", new),
+            "BLOCKED: docs/x.md - it adds a quotation",
+        )
+    })
+    .collect();
+    assert!(slipped.is_empty(), "{slipped:?}");
+}

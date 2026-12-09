@@ -88,7 +88,8 @@ check "Edit of the Makefile"             blocked "$(edit_ev "$C/Makefile")" 'a s
 check "the refusal names the kept files" blocked "$(edit_ev "$C/.gitignore")" 'their coverage ledger (docs/process/coverage.jsonl), its rulings (docs/process/coverage-rulings.jsonl), the review ledger'"'"'s month files (docs/records/review-ledger/) and a small Edit of a .md doc'
 check "a shell append to another note"   blocked "$(bash_ev 'echo note >> specs/449-rust-codebase/port-talk-handoff.md')" 'BLOCKED: specs/449-rust-codebase/port-talk-handoff.md - a shell write'
 check "(h) a small Edit of a note (477 T273)" ok "$(edit_ev "$C/specs/449-rust-codebase/port-talk-handoff.md")"
-check "(h) a Write of a doc: the direct route first" blocked "$(edit_ev "$C/docs/process/audits/x.md" Write)" 'the Edit tool, at most 6 lines and 1200 bytes a side, no quotation changed, then  make file-staged MSG="<subject>" FILES="docs/process/audits/x.md"'
+check "(h) a Write of a doc: the direct route first" blocked "$(edit_ev "$C/docs/process/audits/x.md" Write)" 'the Edit tool, at most 6 lines and 1200 bytes a side, no quotation changed or added, then  make file-staged MSG="<subject>" FILES="docs/process/audits/x.md"'
+check "(h) an Edit adding a quotation (477 T306)" blocked "$(edit_ev "$C/docs/process/audits/x.md" | jq -c '.tool_input.new_string = "the GM: \"new words\""')" 'BLOCKED: docs/process/audits/x.md - it adds a quotation, so not the session'"'"'s small doc edit.'
 check "a heredoc into docs/process/audits (T260)" blocked "$(bash_ev $'cat > docs/process/audits/x.md <<\'EOF\'\n# x\nEOF')" 'before the command'
 check "a loop over the lane's attempts"  blocked "$(bash_ev 'git fetch -q; for f in .git/l7r-lane/attempts/*.log; do tail -1 $f; done')" 'KIND=measurement'
 check "a python script over the events"  blocked "$(bash_ev $'python3 - <<\'PY\'\nprint(sum(1 for l in open(\'.git/l7r-events/461.jsonl\')))\nPY')" 'KIND=measurement'
