@@ -953,10 +953,11 @@ fn census_holding(needle: &str) -> usize {
 fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     let mut fx = fx("land-own-escapes");
     let d = fx.root.join("specs/449-x");
+    // T1's own section written since the review: the tick asks it and no block outside it (477 T311)
     put(
         &d,
         "plan.md",
-        "# Plan\n\nThe fixture's plan, changed since its review.\n",
+        "# Plan\n\nThe fixture's plan, reviewed CLEAR.\n\n## T1 one\n\nT1's own section, written since its review.\n",
     );
     let g: (&Group, &[_]) = (&Group::one(&d, &[]), &[]);
     let refused = fx.land.tick(g, "T1", NOTE).unwrap();

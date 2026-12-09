@@ -208,11 +208,12 @@ fn an_open_research_box_is_its_own_feature_s_task_s() {
 #[test]
 fn a_tick_refused_in_one_feature_puts_every_feature_s_ticks_back() {
     let fx = several("mixed-tick", &["450-y"]);
-    // 450's plan moves after the first pass asked it: its tick's plan gate refuses, 449's T1 already ticked
+    // 450's plan moves after the first pass asked it, in T1's own section (477 T311: the tick asks no block outside it): its tick's
+    // plan gate refuses, 449's T1 already ticked
     fx.answer(
         &push_call(&fx),
         "sh",
-        "printf 'more\\n' >> specs/450-y/plan.md; git commit -qam 'the plan moved'\n",
+        "printf '\\n## T1 one\\n\\nmore\\n' >> specs/450-y/plan.md; git commit -qam 'the plan moved'\n",
     );
     let both = groups(&fx, &[("449", &["T1"]), ("450", &["T1"])]);
     assert_eq!(fx.land.land_groups(&both, NOTE), Ok(2));

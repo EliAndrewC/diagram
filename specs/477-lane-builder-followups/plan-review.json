@@ -722,6 +722,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
+  },
+  "### T320 (the land crate red on base f98dbded54: two land tests asserted a tick refused on a plan block outside the ticked task's own section, the scope 477 T311 rightly narrowed)": {
+   "sha256": "a88d70414fc30086ac45cc8bb6af3135795100ed1e3478adfa84288610aa98c9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T320 Approach (checklist part A)": {
+   "sha256": "afba5fbeaab7942c9f08fd1cc37b7c40d9d620cf448c3dc36da889289d2dcef7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1654,6 +1666,34 @@
      "summary": "The placeholder '### T313 (<why...>)' stub is removed, replaced by the filled heading block.",
      "class": "within",
      "why": "A template stub with no content replaced by the real section; nothing asked is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T320 (the land crate red on base f98dbded54: two land tests asserted a tick refused on a plan block outside the ticked task's own section, the scope 477 T311 rightly narrowed)",
+    "### T320 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T320-D1",
+     "summary": "The two land tests went red because of 477 T311 (the tick asks only the task's own section and its citations), not 477 T309's tier; diagnosed by a temporary print showing review-tier builder in both fixtures and the fixtures' plan.md having no T1 section.",
+     "class": "within",
+     "why": "A diagnosis of which landed change the red tests disagree with; it settles what the task line left open (the line blamed the tier) and changes no behavior or scope of anything the GM asked for or the spec decided."
+    },
+    {
+     "id": "T320-D2",
+     "summary": "Change the tests' fixtures (write the plan change into ## T1 one, the ticked task's own section) rather than the production code; no production code changes.",
+     "class": "within",
+     "why": "The tick scope is T311's accepted decision (T311-D3: unasked blocks named on the passing tick, still refused at the push); the tests asserted the rule it replaced. Moving the fixture change into the section the tick still asks keeps each test pinning what it was written for (451 T94's escapes and census, 461 T101's put-back of every feature's ticks), so no coverage of anything requested is dropped and nothing the GM or the spec asked for is narrowed."
+    },
+    {
+     "id": "T320-A (checklist part A)",
+     "summary": "Order after T311 and T309; exits green on make builder-checks for the land crate, red set down via make arbiter-ask; done measured as 684 passed, 0 failed; no other land test asserts the wide scope (whole crate green).",
+     "class": "within",
+     "why": "Restates the approach and its measurement; no new scope, carve-out or exception."
     }
    ]
   }
