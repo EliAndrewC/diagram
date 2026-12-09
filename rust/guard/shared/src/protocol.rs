@@ -83,7 +83,7 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
     let session = Session::from_input(&event.input);
     let corpus = crate::env::opt("L7R_MESSAGE_CORPUS");
     // GUARD_EDIT_OK: 477 T258 - a new operation: each Stop guard's seconds kept as a row, no decision changed
-    let timed = timing::timed(&event.name);
+    let timed = timing::timed(); // GUARD_EDIT_OK: 477 T284 - every event's guards timed, a row kept past SLOW_SECS
     let mut timings = Vec::new();
     for guard in takers {
         let began = std::time::Instant::now();

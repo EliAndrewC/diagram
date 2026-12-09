@@ -2,7 +2,7 @@ use std::time::{Duration, UNIX_EPOCH};
 
 use serde_json::json;
 
-use super::{record, rows, timed, write_rows, FILE, ROLL_BYTES};
+use super::{kept, record, rows, timed, write_rows, FILE, ROLL_BYTES, SLOW_SECS};
 use crate::session::Session;
 
 #[test]
@@ -23,12 +23,23 @@ fn a_row_is_one_line_a_guard_its_fields_kept_to_their_columns() {
 }
 
 #[test]
-fn only_a_stop_outside_a_suite_is_timed() {
-    assert!(timed("Stop") && timed("SubagentStop"));
-    assert!(!timed("PreToolUse") && !timed("UserPromptSubmit"));
+fn every_event_outside_a_suite_is_timed() {
+    assert!(timed());
     crate::env::set("L7R_MESSAGE_CORPUS", "/c");
-    assert!(!timed("Stop"));
+    assert!(!timed());
     crate::env::unset("L7R_MESSAGE_CORPUS");
+}
+
+/// RED FIRST (477 T284): a guard of any other event keeps its row only at or past `SLOW_SECS` - the commit's 9-14 s were two
+/// PreToolUse guards no row named (feature-approval-hooks 4.2-6.9 s, ledger-hooks 0.4-49.9 s, 2026-12-09) - while a Stop keeps every
+/// guard's row, as 477 T258 kept them.
+#[test]
+fn another_events_guard_keeps_its_row_only_past_the_slow_bar() {
+    let timings = [("fast-hooks", SLOW_SECS - 0.001), ("slow-hooks", SLOW_SECS)];
+    assert_eq!(kept("PreToolUse", &timings), [("slow-hooks", SLOW_SECS)]);
+    assert_eq!(kept("UserPromptSubmit", &timings[..1]), []);
+    assert_eq!(kept("Stop", &timings), timings);
+    assert_eq!(kept("SubagentStop", &timings), timings);
 }
 
 #[test]

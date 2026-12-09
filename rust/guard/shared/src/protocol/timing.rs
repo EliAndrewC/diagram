@@ -3,10 +3,17 @@
 //! its directory, tab-separated - so a guard grown slow shows without a hand measurement. WHY: T249 found pool-idle-hooks at 22-60 s
 //! a Stop against 1.2 s for the other six only by timing each guard by hand.
 //!
+//! A SLOW GUARD OF ANY OTHER EVENT, A ROW TOO (477 T284): every event's guards are timed, and a guard of a `PreToolUse`, a prompt or
+//! any other event leaves its row in the same file at or past [`SLOW_SECS`] alone. WHY: a `git commit`'s PreToolUse took 9-14 s
+//! (the GM, 2026-12-09) and no row named the two guards that spent it - feature-approval-hooks reading the whole 763 MB transcript
+//! (4.2-6.9 s) and ledger-hooks rebuilding a stale gate (up to 49.9 s) - found only by timing each guard by hand. A row for every
+//! guard of every tool call would be some 60 rows a call; the slow ones are the ones read.
+//!
 //! A suite's run (`L7R_MESSAGE_CORPUS` named, `tests/hooks/hookrun.sh`) leaves none: not every suite names its own guard log, and its
 //! rows beside a session's would read as the session's Stops. A row that cannot be written is dropped: timing never costs the Stop
 //! its answer.
 // GUARD_EDIT_OK: 477 T258 - a new operation: each Stop guard's seconds recorded, no guard's decision changed
+// GUARD_EDIT_OK: 477 T284 - a slow guard of any event recorded too, no guard's decision changed
 
 use std::fmt::Write as _;
 use std::io::Write;
@@ -22,14 +29,34 @@ pub const FILE: &str = "stop-timing.tsv";
 // GUARD_EDIT_OK: feature 477 T249 - ROLL_BYTES' process citation, check-process-idents red on staging
 pub const ROLL_BYTES: u64 = 4 << 20;
 
-/// Whether `event` is timed: a Stop's and a subagent's Stop's guards, outside a suite's run.
+/// A guard of an event other than a Stop keeps its row at or past this many seconds (477 T284): over the plain call's whole hook
+/// (0.1-0.4 s a Bash, measured 2026-12-09), so a row says a guard costs the call a wait its caller feels.
+/// PROCESS: GUESS - a knob: low enough to name a guard before it reaches T284's seconds, high enough that a call writes none.
+// GUARD_EDIT_OK: 477 T284 - SLOW_SECS, the bar for another event's row, with its process citation
+pub const SLOW_SECS: f64 = 1.0;
+
+/// The events whose every guard keeps its row (477 T258).
+const STOPS: [&str; 2] = ["Stop", "SubagentStop"];
+
+/// Whether this run's guards are timed: every event's, outside a suite's run.
 #[must_use]
-pub fn timed(event: &str) -> bool {
-    ["Stop", "SubagentStop"].contains(&event) && crate::env::opt("L7R_MESSAGE_CORPUS").is_none()
+pub fn timed() -> bool {
+    crate::env::opt("L7R_MESSAGE_CORPUS").is_none()
 }
 
-/// Append one row a guard of `timings` (its name and seconds) for `event` of `session`, in the guard log's directory.
+/// The rows `event` keeps of `timings`: a Stop's every guard, another event's at or past [`SLOW_SECS`].
+fn kept<'a>(event: &str, timings: &[(&'a str, f64)]) -> Vec<(&'a str, f64)> {
+    timings
+        .iter()
+        .filter(|(_, took)| STOPS.contains(&event) || *took >= SLOW_SECS)
+        .copied()
+        .collect()
+}
+
+/// Append one row a guard of `timings` (its name and seconds) that `event` keeps ([`kept`]) for `session`, in the guard log's
+/// directory.
 pub fn record(event: &str, session: &crate::session::Session, timings: &[(&str, f64)]) {
+    let timings = kept(event, timings);
     if timings.is_empty() {
         return;
     }
@@ -38,7 +65,7 @@ pub fn record(event: &str, session: &crate::session::Session, timings: &[(&str, 
     crate::log::quiet();
     write_rows(
         &crate::log::dir(),
-        &rows(event, session, timings, SystemTime::now()),
+        &rows(event, session, &timings, SystemTime::now()),
     );
 }
 

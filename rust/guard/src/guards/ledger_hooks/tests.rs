@@ -207,17 +207,20 @@ fn a_pass_with_no_row_is_reported_never_refused() {
     assert!(matches!(&got[..], [Answer::Notice(t)] if t.contains("ledger-owed")));
 }
 
-/// 451 T500: the owed report is asked through the shared gate asker, so a call after an earlier one through the same launcher that
-/// exited 0 in this process is handed the fresh binary (`L7R_GATE_FRESH`) and skips the launcher's source walk.
+/// RED FIRST (477 T284): the owed report runs the gate binary there is and never builds one (`ask_gate_built`'s `L7R_GATE_STALE_OK`,
+/// `L7R_GATE_NO_BUILD`) - a commit in a tree whose gate was stale rebuilt it inside the hook, 45.0 and 49.9 s (2026-12-09). The stale
+/// binary also skips the launcher's source walk, as 451 T500's fresh one did.
 #[test]
-fn the_owed_report_rides_an_earlier_fresh_gate_call() {
-    let (_dir, at, tree) = world("fresh");
-    crate::shared::env::set("L7R_GATE_TARGET", "/t500-target");
+fn the_owed_report_never_builds_the_gate() {
+    let (_dir, at, tree) = world("built");
     let launcher = tree.join("scripts/gates/l7r-gate.sh");
-    std::fs::write(&launcher, "echo \"fresh=${L7R_GATE_FRESH:-}\"\n").unwrap();
-    assert!(crate::shared::tool::ask_gate(&tree, &launcher, &["x"], "").ok());
+    std::fs::write(
+        &launcher,
+        "echo \"stale-ok=${L7R_GATE_STALE_OK:-} no-build=${L7R_GATE_NO_BUILD:-}\"\n",
+    )
+    .unwrap();
     let got = run("git commit -m other", &at, &tree);
-    assert!(matches!(&got[..], [Answer::Notice(t)] if t == "fresh=/t500-target/tool/l7r-gate"));
+    assert!(matches!(&got[..], [Answer::Notice(t)] if t == "stale-ok=1 no-build=1"));
 }
 
 #[test]

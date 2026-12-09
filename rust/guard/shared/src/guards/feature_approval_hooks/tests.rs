@@ -173,6 +173,27 @@ fn only_a_new_feature_at_or_above_the_first_number_is_judged() {
     assert!(decide(&no_cmd, &Session::from_input(&no_cmd.input)).is_empty());
 }
 
+/// RED FIRST (477 T284): a commit or push that stages no new feature never reads the transcript - the GM's messages were read before
+/// any spec was found, 4.2 to 6.9 s a commit on the coordinator's 763 MB transcript (2026-12-09); a new spec still reads them.
+#[test]
+fn a_commit_staging_no_new_feature_reads_no_transcript() {
+    let (_dir, at, tr) = based("lazy", &[]);
+    let judged = |cmd: &str| {
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: json!({"tool_name": "Bash", "transcript_path": tr, "tool_input": {"command": cmd}}),
+        };
+        let session = Session::from_input(&e.input);
+        let got = judge(&e, &session, &at);
+        (got, session.reads.get())
+    };
+    assert_eq!(judged("git -C . commit -q -m x").1, 0);
+    assert_eq!(judged("scripts/sync-with-main.sh done").1, 0);
+    spec(&at, "380-widget", &line(QUOTE));
+    let (got, reads) = judged("git add -A");
+    assert!(got.is_empty() && reads == 1);
+}
+
 #[test]
 fn a_commit_is_read_from_the_index_unless_it_takes_the_tree() {
     let (_dir, at, _) = repo("index");
@@ -180,12 +201,12 @@ fn a_commit_is_read_from_the_index_unless_it_takes_the_tree() {
     git(&at, &["add", "."]);
     std::fs::write(format!("{at}/specs/381-index/spec.md"), "# no line now\n").unwrap();
     let said = [format!("yes, {QUOTE}")];
-    assert!(judge_staging("git commit -m x", &at, &said).is_empty());
+    assert!(judge_staging("git commit -m x", &at, || &said[..]).is_empty());
     assert_eq!(
-        judge_staging("git commit -a -m x", &at, &said)[0].0,
+        judge_staging("git commit -a -m x", &at, || &said[..])[0].0,
         "no-line"
     );
-    assert!(judge_staging("git commit -m x", "/no/such/dir", &said).is_empty());
+    assert!(judge_staging("git commit -m x", "/no/such/dir", || &said[..]).is_empty());
 }
 
 #[test]

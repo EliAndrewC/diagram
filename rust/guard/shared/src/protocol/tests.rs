@@ -338,7 +338,8 @@ fn stop_guard(name: &'static str, decide: fn(&Event, &Session) -> Vec<Answer>) -
 
 /// RED FIRST (477 T258): each guard that decides a Stop leaves a timing row - when, the event, the guard, its seconds, the session
 /// and its directory - so a guard grown slow (T249's pool-idle-hooks, 22-60 s against 1.2 s for the other six) shows without a hand
-/// measurement; no other event and no suite's run (a message corpus named) leaves one.
+/// measurement; no other event's fast guard (477 T284: only one past `timing::SLOW_SECS`) and no suite's run (a message corpus named)
+/// leaves one.
 #[test]
 fn each_guard_of_a_stop_leaves_a_timing_row() {
     let d = crate::tempdir::TempDir::new("protocol-timing");

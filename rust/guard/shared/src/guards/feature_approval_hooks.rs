@@ -165,8 +165,14 @@ pub(crate) fn standing(spec: &str, request: &str) -> bool {
         && quotes(spec).iter().any(|q| norm(q).contains(STANDING))
 }
 
-/// (problem, path) for every new feature's spec this command would stage without an approval.
-pub(crate) fn judge_staging(cmd: &str, base: &str, messages: &[String]) -> Vec<(String, String)> {
+/// (problem, path) for every new feature's spec this command would stage without an approval. `messages` is asked only for a new
+/// spec found (477 T284): the GM's messages are the whole transcript read, 4.2 to 6.9 s a commit on the coordinator's 763 MB one
+/// (2026-12-09), and a commit staging no new feature needs none of them.
+pub(crate) fn judge_staging<'m>(
+    cmd: &str,
+    base: &str,
+    messages: impl Fn() -> &'m [String],
+) -> Vec<(String, String)> {
     let worktree =
         GIT_ADD.is_match(cmd).unwrap_or(false) || GIT_COMMIT_ALL.is_match(cmd).unwrap_or(false);
     let mut out = Vec::new();
@@ -190,7 +196,7 @@ pub(crate) fn judge_staging(cmd: &str, base: &str, messages: &[String]) -> Vec<(
             continue;
         }
         let text = text_of(&top, &rel, worktree);
-        let bad = problem(&text, messages);
+        let bad = problem(&text, messages());
         let request = Path::new(&rel).with_file_name("request.md");
         let waived = bad == "not-found"
             && standing(&text, &text_of(&top, &request.to_string_lossy(), worktree));
@@ -382,7 +388,8 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
 
 /// Every feature CLOSED at the push's base and OPEN at HEAD, or with a task hidden under a status that still says closed, unless HEAD's
 /// spec adds an approval the GM wrote in this session (the GM, 2026-10-10). Reopened, worked and closed again within the delta passes.
-fn reopened(top: &str, messages: &[String]) -> Vec<(String, String)> {
+/// `messages` is asked only for a reopened feature that adds a quote (477 T284, as [`judge_staging`]).
+fn reopened<'m>(top: &str, messages: impl Fn() -> &'m [String]) -> Vec<(String, String)> {
     let base = git(top, &["merge-base", "HEAD", "origin/main"]).out;
     if base.is_empty() {
         return Vec::new();
@@ -414,9 +421,10 @@ fn reopened(top: &str, messages: &[String]) -> Vec<(String, String)> {
             .into_iter()
             .filter(|q| !earlier.contains(q) && long_enough(q))
             .collect();
-        if !added
-            .iter()
-            .any(|q| messages.iter().any(|m| m.contains(&norm(q))))
+        if added.is_empty()
+            || !added
+                .iter()
+                .any(|q| messages().iter().any(|m| m.contains(&norm(q))))
         {
             let kind = if reopen { "reopened" } else { "hidden-open" };
             let found = if added.is_empty() { "" } else { "-not-found" };
@@ -528,11 +536,11 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
     if !wanted || cmd.is_empty() {
         return Vec::new();
     }
-    let mut bad = judge_staging(cmd, base, session.gm_messages());
+    let mut bad = judge_staging(cmd, base, || session.gm_messages());
     if let Ok(Some(push)) = PUSH.find(cmd) {
         let top = push_repo(cmd, push.start(), base);
         if !top.is_empty() {
-            bad.extend(reopened(&top, session.gm_messages()));
+            bad.extend(reopened(&top, || session.gm_messages()));
         }
     }
     if bad.is_empty() {
