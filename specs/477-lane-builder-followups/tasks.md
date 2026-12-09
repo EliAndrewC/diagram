@@ -32,3 +32,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T262 a landing that settles an arbiter fix whose home feature is held back leaves its done row UNCOMMITTED in the coordinator's tree's specs/<home>/arbiter.jsonl (477 T254, c4450d5f40), and the session must remember to commit it and make file-staged before the hold lifts - make file-staged (or the landing itself) should commit that row, or a Stop guard name it while it sits uncommitted
       research: rendering
+- [ ] T264 an eject after a develop tick leaves the task ticked with its work reverted and no repair: 477 T241 ticked at promotion 9c4bc70f34 (check-2051, 22:46 -0500), ejected 5 min later by 026e6863aa (lane snapshot daa5072481, refusal), archived done in archive/tasks-done/051-T241-T241.md, its long_runs fix gone from main - found only because 477 T262's builder saw the test red (T263 restores it); the ask:lane-ejects-develop-ticks fixes (477 T227, T229) did not catch it: an eject of a ticked task must untick it or open its repair, and a check should list ticked tasks whose last commit is reverted
+      research: rendering
