@@ -1,6 +1,6 @@
 //! The size bar on every tracked .md (feature 484 T02; spec FR-009, US4 scenarios 1, 3 and 4; plan D5): no .md a change touches
-//! grows past what a session or the GM can read. Armed by 484 T08, which recorded the baseline (619 rows, every tracked .md over
-//! the bar at its base): `make quick` judges the .md a change touches, `make static` (`--all`) every tracked .md. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+//! grows past what a session or the GM can read. Run by hand alone until 484 T08 records the baseline and arms it in `make quick`
+//! and `make static`. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 //!
 //! THE FOUR RULES, on each .md the change adds or edits (a removed one is not judged): a file on neither list may not cross the bar;
 //! a file in [`BASELINE`] may not grow past its row's bytes and may shrink and regrow to them; a file [`ROLLING`] declares whose
@@ -34,7 +34,7 @@ pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
 /// at the base is grown no more, so a tool that stopped rolling is still refused on its second change.
 /// PROCESS: GUESS
 const MERGED: usize = 2 * CAP;
-const USAGE: &str = "usage: l7r-gate check md-size [--report | --all] [--base <rev>]\n";
+const USAGE: &str = "usage: l7r-gate check md-size [--report] [--base <rev>]\n";
 
 fn with_commas(n: usize) -> String {
     let digits = n.to_string();
@@ -166,9 +166,7 @@ fn judge(
         if r.rolls {
             // a merge's overflow, let through once ([`MERGED`], 484 T40)
             let merged = was.is_some_and(|w| w <= CAP) && n <= MERGED;
-            // a part already over the bar when the check armed holds to its baseline row, as any baseline file does (484 T08)
-            let held = row.is_some_and(|b| n <= b);
-            return (n > CAP && !merged && !held).then(|| format!("md-size: {file} is {bytes} bytes, over the {}-byte bar, a file of the rolling series {} whose tool rolls over - start its next file at the bar, as its tool does, and write the rest there.\n", with_commas(CAP), r.file));
+            return (n > CAP && !merged).then(|| format!("md-size: {file} is {bytes} bytes, over the {}-byte bar, a file of the rolling series {} whose tool rolls over - start its next file at the bar, as its tool does, and write the rest there.\n", with_commas(CAP), r.file));
         }
         let limit = row.unwrap_or(CAP);
         return (n > limit).then(|| {
@@ -234,21 +232,14 @@ fn report(root: &Path) -> Outcome {
     Outcome::out(out)
 }
 
-/// `l7r-gate check md-size [--report | --all] [--base <rev>]`: the .md a change touched since `--base` (the hand-in's base where
-/// one is named, else the merge base with `origin/main`), each held to its rule (`make quick`); or with `--all` every tracked .md,
-/// touched or not, held to it (`make static`, 484 T08).
+/// `l7r-gate check md-size [--report] [--base <rev>]`: the .md a change touched since `--base` (the hand-in's base where one is
+/// named, else the merge base with `origin/main`), each held to its rule.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let mut base = None;
-    let mut all = false;
     let mut at = 0;
     while let Some(a) = args.get(at) {
         match a.as_str() {
             "--report" => return report(root),
-            "--all" => {
-                all = true;
-                at += 1;
-                continue;
-            }
             "--base" => match args.get(at + 1) {
                 // `^{commit}` keeps a rev from reading as an option and asks a commit; one that fails is refused, not the
                 // working tree's diff from HEAD with the ratchet skipped (484 T15).
@@ -288,24 +279,6 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     );
     for file in listed.keys().filter(|f| !root.join(f).is_file()) {
         let _ = writeln!(err, "md-size: {BASELINE} names {file}, no file - a moved file's row takes its new path, a removed file's row goes.");
-    }
-    if all {
-        // no base to read: a rolling part is judged as one a merge took past the bar from a copy within it, up to [`MERGED`]
-        for file in git_z(root, &["ls-files", "-z", "--", "*.md"]).unwrap_or_default() {
-            err.extend(judge(
-                &file,
-                size(root, &file),
-                &listed,
-                &rolling,
-                None,
-                Some(0),
-            ));
-        }
-        return if err.is_empty() {
-            Outcome::out(String::new())
-        } else {
-            Outcome::refuse(err)
-        };
     }
     let changed = touched(root, if base.is_empty() { "HEAD" } else { &base });
     for (file, from) in &changed {

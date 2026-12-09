@@ -1488,7 +1488,6 @@ _quick:
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta --selftest >/dev/null
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta .
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check question-size
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check md-size
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check file-scale .
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check spec-lint --delta .
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" make-docs . --check

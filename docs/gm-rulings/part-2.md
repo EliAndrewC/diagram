@@ -175,3 +175,7 @@ The GM, 2026-12-04 (moved here by 484 T06 from `docs/process/process-decisions/p
 ## The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-05)
 
 The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "The tooling run before the process reviewer and the Rust port, under stop rules", which applies it): *"we can delete the old clone and old trees as soon as the new layout is confirmed to work and we know they have no unsaved work we want to keep. We don't need to wait a day."*
+
+## Quote what you cite (2026-09-07)
+
+The GM, 2026-09-07 (moved here by 484 T06 from `docs/guidance/research/research-doctrine.md`, "Quote what you cite", which applies it): *"it is correct to make L7R setting notes an exception to the citation rule, so that should indeed be a documented exception"*
