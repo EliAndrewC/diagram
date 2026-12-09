@@ -198,7 +198,8 @@ fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
     if door == Door::Clone && Path::new(&own) != common && !registry_coordinator(tree, &common)? {
         return Ok(Some(format!("{} is a linked tree, not the clone - a builder's tree hands in by make builder-done; file from the clone", tree.display())));
     }
-    let open = refusals_sparing(tree, &the_tick_s)?;
+    // a roll-over make task-add staged, the plan read whole unchanged, is no commit somebody began (477 T328)
+    let open = refusals_sparing(tree, &|p| the_tick_s(p) || rolled::only(tree, p))?;
     if !open.is_empty() {
         return Ok(Some(format!(
             "unfinished work in the clone: {}",
@@ -287,7 +288,7 @@ fn committed(
     files: &[String],
 ) -> Result<Result<Committed, String>, String> {
     let changed = git(tree, &["diff", "--no-renames", "--name-only", "-z"])?.1;
-    let split = requests_split(tree, &changed)?;
+    let mut split = requests_split(tree, &changed)?;
     let (mut mine, mut left) = (Vec::new(), Vec::new());
     for p in changed.split('\0').map(str::trim).filter(|p| !p.is_empty()) {
         // a plan.md whose only change is the sections task-add wrote beside the boxes filed (462 T628)
@@ -325,6 +326,8 @@ fn committed(
             .map(str::to_owned),
     );
     mine.sort();
+    // a plan.md it commits past the md-size bar rolled over into its parts, which go into the commit (477 T328)
+    split.extend(rolled::rolled(tree, &mine)?);
     let staged = git(tree, &["diff", "--cached", "--quiet"])?.0 != 0;
     // a named path committed already has nothing to add: its commit was `git commit`'s "HEAD detached from <sha>" refusal (477 T143)
     let done = already(tree, files)?;
@@ -982,6 +985,7 @@ mod coverage;
 mod done_rows;
 mod held;
 mod pages;
+mod rolled;
 mod sections;
 
 #[cfg(test)]

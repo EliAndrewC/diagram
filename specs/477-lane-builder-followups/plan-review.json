@@ -1131,6 +1131,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
+  },
+  "### T328 (the open plan's writers roll it over themselves at the md-size bar)": {
+   "sha256": "3d67987841c2b61f455063ebe7d436d90bbfaaef9923b81e3057482dbdc55cae",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T328 Approach (checklist part A)": {
+   "sha256": "fe26f6bb9ec5590cdff02eb05e61e083048adf3e1d3b65fceed5abcc01cc0014",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2511,6 +2523,64 @@
      "summary": "Lands before T328 and T329. Green: make quick's md-size passes 477's plan.md at develop's tip. Red: record what failed, and rule any claim of impossibility through make arbiter-ask",
      "class": "within",
      "why": "The green exit is the ruling's release condition (3), and the block's measured plan-delta result covers its second half."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T328 (the open plan's writers roll it over themselves at the md-size bar)",
+    "### T328 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T328-1 task-add rolls over first",
+     "summary": "make task-add rolls the plan over into its parts BEFORE appending its section when the section would carry plan.md past MD_BOUND (plan_parts::write_room / split_room), so the stub lands in plan.md; wrote.rs names the new parts.",
+     "class": "within",
+     "why": "Carries the task line's 'make task-add ... start plan.md's next part at the bar' and the arbiter ruling ask:lane-370-stuck-on-rows-naming-no-change step (2), whose named route for the md-size red is the plan.md roll-over. Rolling before rather than after the append is a mechanism choice inside that."
+    },
+    {
+     "id": "T328-2 hand-in rolls over",
+     "summary": "land's hand_in/plan.rs rolls a feature's plan over after the apply and before the first pass, the parts in the commit.",
+     "class": "within",
+     "why": "Not named on the task line, but it is an addition, not a narrowing: a builder's hand-written section is one of the measured appending writers of plan.md, and without it the ruling's release condition (md-size green at develop's tip, no lane batch reddened by a plan) is not reached. It serves the purpose and narrows nothing."
+    },
+    {
+     "id": "T328-3 file-staged rolls plans over",
+     "summary": "make file-staged rolls each plan.md it commits past the bar over, as it splits a request.md (477 T308).",
+     "class": "within",
+     "why": "Carries the task line's last clause, 'file-staged splits a plan past the bar as it does a request.md', as written."
+    },
+    {
+     "id": "T328-4 staged-path refusal spared for a task-add roll-over",
+     "summary": "file-staged's step 1 refusal of a staged path somebody began (464 T95) is spared for a staged roll-over task-add made, only where the index's plan read whole equals HEAD's; sections.rs's task-add test reads the plan whole on both sides.",
+     "class": "within",
+     "why": "The one 'except' in the blocks, judged on its own. It excepts an internal tooling rule, not anything in the GM's request or the spec, so it narrows nothing asked. Tested against that rule's purpose anyway: the refusal exists to keep unfinished staged edits from being filed; the carve-out holds only when the whole-read plan is identical to HEAD's, i.e. the staged change is a pure reshuffle into parts with no content, so any staged content edit is still refused. The purpose survives."
+    },
+    {
+     "id": "T328-5 md-rolling plan.md row true, tasks.md row stays false",
+     "summary": "docs/settings/md-rolling.jsonl's plan.md row rolls true; md-size's rolling refusal of a plan names make plan-split; the tasks.md row stays false.",
+     "class": "within",
+     "why": "The plan.md row flipping is the task line's 'rows 7-8 rolls true' for the half this task builds. Leaving the tasks.md row false is the consequence of decision T328-7 and correct: marking a file rolling that nothing rolls would let md-size accept it wrongly."
+    },
+    {
+     "id": "T328-6 the tick's late split rolls no plan",
+     "summary": "The task line names 'the tick's late split' as a plan writer; the plan finds tick/late.rs writes tasks.md alone, so it rolls no plan.",
+     "class": "within",
+     "why": "Rests on the block's dated census (measured 2026-12-09, grep of the writers of plan.md in rust/gate/crates/task and land), which this review did not re-measure (the bundle forbids reading the repository). If it holds, there is no plan write in the late split to roll, so nothing asked is left out; the task line's naming of it was a premise, not a requirement of the GM's."
+    },
+    {
+     "id": "T328-7 tasks.md roll-over deferred to T330",
+     "summary": "The task line's 'tasks.md rolls over likewise' is not built here; filed whole as T330 (a parts format and whole-file readers for the tick, builder_queue, policy, tasks_union), landing before T151.",
+     "class": "within",
+     "why": "Judged against the GM's request and the spec, not the task line (the session's build): neither request.md, spec-index.md nor the cited ruling asks for tasks.md to roll over - the ruling names only the plan.md roll-over. No tasks.md is in the ruling's md-size red list (477 plan.md, 483 plan.md and spec.md, land/CLAUDE.md, 461 data-model.md), so no wrong outcome is being left. And the work is not dropped: it is filed whole as T330 in this feature, which cannot close (FR-010) until it is ticked. The size argument in the block is not the ground for this class; those three facts are."
+    },
+    {
+     "id": "T328-8 lands before T329 against T238's review note 3",
+     "summary": "T238's review note 3 put T329 (readers of a rolled plan outside the plan crate) first; T328 lands first, so any feature whose plan passes the bar is rolled while only the plan crate and the tick read it whole; said to the session, T329 filed to land before T151.",
+     "class": "within",
+     "why": "An ordering decision, not a narrowing: FR-009 records the GM set no order for these tasks, the arbiter ruling (step 2) asked for the roll-over to be built now to clear the md-size red, and T329 stays filed, not dropped. FLAGGED for the dispatcher: review note 3 is not in this bundle, so this review cannot judge what outside readers get wrong on a rolled plan (e.g. a brief, a plan-review bundle or plan-gate reading only the stub part). If any such reader gives a wrong outcome once a plan is auto-rolled, that is a defect spread by this ordering; the session should confirm which features' plans will cross the bar before T329 lands, or land T329 first."
     }
    ]
   }

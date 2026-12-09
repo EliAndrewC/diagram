@@ -488,12 +488,13 @@ fn the_trees_rows_declare_a_features_tasks_and_plan_naming_their_roll_over() {
     put(&dir, "specs/1/plan.md", &bytes(CAP + 6));
     let refused = run(&dir);
     assert_eq!(refused.code, 1, "{}", refused.stderr);
-    for file in ["specs/1/tasks.md", "specs/1/plan.md"] {
-        let said = format!("md-size: {file} is 20,006 bytes, past its recorded 20,005: its tool does not roll over yet");
-        assert!(refused.stderr.contains(&said), "{}", refused.stderr);
-    }
+    let said = "md-size: specs/1/tasks.md is 20,006 bytes, past its recorded 20,005: its tool does not roll over yet";
+    assert!(refused.stderr.contains(said), "{}", refused.stderr);
+    // 477 T328: the plan's writers roll it over, so the plan is a rolling series' file, held to the bar past its row
+    let said = "md-size: specs/1/plan.md is 20,006 bytes, over the 20,000-byte bar, a file of the rolling series specs/*/plan.md whose tool rolls over";
+    assert!(refused.stderr.contains(said), "{}", refused.stderr);
     assert!(!refused.stderr.contains("split it"), "{}", refused.stderr);
-    // 477 T238: the plan names its roll-over by hand, the tasks none
+    // 477 T238: the plan names its roll-over by hand, the tasks none (the rolling refusal too, 477 T328)
     assert!(
         refused.stderr.contains(
             "make plan-split F=1`, its oldest open sections moved whole into plan/ parts.\n"

@@ -158,3 +158,73 @@ fn at_the_builder_s_review_tier_a_filing_archives_the_finished_plan_sections_fir
     let done = std::fs::read_to_string(d.join("plan-done.md")).unwrap();
     assert!(done.contains("### T01 (a finished section)"), "{done}");
 }
+
+/// quick's stand-in for `check md-size` holding 9001's plan.md to the bar, as it holds a plan.md declared rolling (477 T328).
+const BAR_SH: &str = "[ \"$(wc -c < specs/9001-x/plan.md)\" -le 20000 ] && exit 0\necho 'md-size: specs/9001-x/plan.md is over the 20,000-byte bar'\nexit 1\n";
+
+/// RED FIRST (477 T328): a plan.md of open sections near the md-size bar, with nothing finished to archive, took the builder-tier
+/// stub past the bar and quick refused the filing (477's plan.md: 40,984 bytes against its 25,108 row, 2026-12-09, every section an
+/// open task's). The filing now rolls the plan over first, its oldest open sections moved whole into `plan/` parts (477 T238's
+/// `plan_parts`), so the stub goes into plan.md within the bar; the parts are named among what it wrote. Old code: refused, code 2.
+#[test]
+fn at_the_builder_s_review_tier_a_filing_rolls_a_plan_near_the_bar_over_into_its_parts_first() {
+    let (_dir, root) = quick_repo("task-add-md-size-roll");
+    put(&root, "Makefile", HELD);
+    put(&root, "held.sh", BAR_SH);
+    let ids = 2..=8;
+    let tasks: String = ids
+        .clone()
+        .map(|n| format!("- [ ] T{n:02} open\n"))
+        .collect();
+    put(&root, "specs/9001-x/tasks.md", &tasks);
+    let plan: String = std::iter::once("# Plan\n\n".to_owned())
+        .chain(ids.map(|n| {
+            format!(
+                "### T{n:02} (an open section)\n\n{}\n",
+                "An open section's line, its task not yet built.\n".repeat(54)
+            )
+        }))
+        .collect();
+    assert!(plan.len() > 17_000 && plan.len() < 20_000, "{}", plan.len());
+    put(&root, "specs/9001-x/plan.md", &plan);
+    landed(&root);
+    at_tier(&root, "builder");
+    let (said, wrote) = super::super::cli_wrote_with(
+        &words(&["9001"]),
+        &root,
+        "a finding near the bar",
+        &env_of(&[]),
+    );
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert!(said.stdout.starts_with("task-add: specs/9001-x/plan.md would run past the 20000-byte md-size bar with this filing's section, so it rolled over first (make plan-split, 477 T328): its oldest open sections moved whole into specs/9001-x/plan/01-"), "{}", said.stdout);
+    let d = root.join("specs/9001-x");
+    let now = std::fs::read_to_string(d.join("plan.md")).unwrap();
+    assert!(now.len() <= 20_000, "{}", now.len());
+    assert!(now.contains("### T09 ("), "{now}");
+    let whole = l7r_shared::speckit::archive::plan_parts::full(&d);
+    assert!(whole.starts_with(plan.trim_end()), "{whole}");
+    let parts: Vec<_> = wrote
+        .moved
+        .iter()
+        .filter(|m| m.path.starts_with(d.join("plan")))
+        .collect();
+    let new = !parts.is_empty() && parts.iter().all(|m| m.before.is_none());
+    assert!(new, "{wrote:?}");
+}
+
+/// 477 T328: a roll-over that cannot read the plan is said on stderr and the filing goes on; one with room writes and says nothing.
+#[test]
+fn a_roll_over_that_cannot_read_the_plan_is_said_and_one_with_room_says_nothing() {
+    let dir = l7r_shared::tempdir::TempDir::new("task-add-roll-unread");
+    let d = dir.join("specs/9001-x");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("plan.md"), [0xff, 0xfe]).unwrap();
+    let (mut out, mut err) = (String::new(), String::new());
+    super::super::rolled(&dir, &d, 10, &mut out, &mut err);
+    assert_eq!(out, "");
+    assert!(err.starts_with("task-add: specs/9001-x/plan.md could not roll over before the section went in (477 T328): "), "{err}");
+    std::fs::write(d.join("plan.md"), "# Plan\n").unwrap();
+    err.clear();
+    super::super::rolled(&dir, &d, 10, &mut out, &mut err);
+    assert_eq!((out.as_str(), err.as_str()), ("", ""));
+}

@@ -464,6 +464,17 @@ fn cli_into(
     let plan = into.is_none() && !stubless(&d, &section, performance);
     let was = wrote::records(&d);
     crate::tick::archived(&d, "task-add", plan, &mut first, &mut first_err);
+    // 477 T328: a plan its section would carry past the md-size bar rolled over first, so the section goes into plan.md within it
+    // (a plan that cannot be read is put_in's to raise, as before)
+    if plan && std::fs::read_to_string(d.join("plan.md")).is_ok() {
+        rolled(
+            &root,
+            &d,
+            incoming(&section, &section_path, performance),
+            &mut first,
+            &mut first_err,
+        );
+    }
     // 484 T62: what the step moved, named beside the filing's own text, so a caller committing only what it wrote takes it too
     wrote.moved = wrote::moved(was, wrote::records(&d));
     let after = |mut said: Reply| {
@@ -790,6 +801,37 @@ struct Unmark<'a, 'b>(&'a Filing<'b>);
 impl Drop for Unmark<'_, '_> {
     fn drop(&mut self) {
         in_flight::unmark(self.0.root, self.0.d, &self.0.tid);
+    }
+}
+
+/// The bytes a filing's section adds to plan.md: the SECTION= file's, else the template's, with PERF=1's checklist and the blank line
+/// before it ([`add_section`]).
+fn incoming(section: &str, section_path: &Path, performance: bool) -> usize {
+    let base = if section.is_empty() {
+        TEMPLATE.len()
+    } else {
+        std::fs::metadata(section_path)
+            .map_or(0, |m| usize::try_from(m.len()).unwrap_or(usize::MAX))
+    };
+    base + if performance { PERFORMANCE.len() } else { 0 } + 2
+}
+
+/// THE ROLL-OVER BEFORE THE SECTION (477 T328): feature directory `d`'s plan.md rolled over into its `plan/` parts
+/// (`l7r_shared`'s `archive::plan_parts`, 477 T238) where `adding` bytes would carry it past the md-size bar, its oldest open
+/// sections moved whole, said in `out`; a roll-over that fails said in `err`, the filing going on (quick then judges the plan).
+/// WHY: the roll-over was `make plan-split` by hand, and 477's plan.md reached 48,580 bytes against its 25,108-byte row on
+/// 2026-12-09, every lane batch red on it (ask:lane-370-stuck-on-rows-naming-no-change).
+fn rolled(root: &Path, d: &Path, adding: usize, out: &mut String, err: &mut String) {
+    let rel = d.strip_prefix(root).unwrap_or(d).display().to_string();
+    match l7r_shared::speckit::archive::plan_parts::write_room(d, adding) {
+        Ok(parts) if parts.is_empty() => {}
+        Ok(parts) => {
+            let parts: Vec<String> = parts.iter().map(|p| format!("{rel}/{p}")).collect();
+            let _ = writeln!(out, "task-add: {rel}/plan.md would run past the {}-byte md-size bar with this filing's section, so it rolled over first (make plan-split, 477 T328): its oldest open sections moved whole into {}", l7r_shared::speckit::archive::MD_BOUND, parts.join(", "));
+        }
+        Err(why) => {
+            let _ = writeln!(err, "task-add: {rel}/plan.md could not roll over before the section went in (477 T328): {why}");
+        }
     }
 }
 

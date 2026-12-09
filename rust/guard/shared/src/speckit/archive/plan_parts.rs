@@ -13,6 +13,9 @@
 //! crate's reads of plan.md (`make plan-section`, `make plan-delta`, `make decide`, the verdict's record, the push at its
 //! reference) and the tick's. A writer that takes a section out (the tick's archive) takes it from the file holding it
 //! ([`files`]) and then runs [`tidy`], which drops an emptied part from the list.
+//!
+//! WHO ROLLS IT OVER (477 T328): the writers themselves - `make task-add` before its section goes in ([`write_room`]), a builder's
+//! hand-in after its work is applied onto the base, and `make file-staged` before its commit ([`write`]); `make plan-split` by hand.
 // GUARD_EDIT_OK: 477 T238 a new operation - the open plan's roll-over into parts, beside the request's split, adding no refusal
 
 use std::fmt::Write as _;
@@ -147,7 +150,13 @@ fn number(path: &str) -> Option<usize> {
 /// left; they are packed in order, each part within [`FILL`] with its opening line, a run larger than that in a part alone.
 #[must_use]
 pub fn split(feature: &str, text: &str) -> Option<(String, Vec<(String, String)>)> {
-    if text.len() <= MD_BOUND {
+    split_room(feature, text, 0)
+}
+
+/// [`split`] where `adding` more bytes would carry `text` past [`MD_BOUND`] (477 T328): a writer about to append that much rolls
+/// the plan over first, so what it appends goes into plan.md within the bar.
+fn split_room(feature: &str, text: &str, adding: usize) -> Option<(String, Vec<(String, String)>)> {
+    if text.len() + adding <= MD_BOUND {
         return None;
     }
     let had = listed(text);
@@ -238,10 +247,19 @@ pub fn split(feature: &str, text: &str) -> Option<(String, Vec<(String, String)>
 /// # Errors
 /// A plan that cannot be read, or a file that cannot be written.
 pub fn write(d: &Path) -> Result<Vec<String>, String> {
+    write_room(d, 0)
+}
+
+/// [`write`] where `adding` more bytes would carry the plan past [`MD_BOUND`] (477 T328): `make task-add` runs it before its
+/// section goes in, so the section lands in plan.md within the bar.
+///
+/// # Errors
+/// As [`write`]'s.
+pub fn write_room(d: &Path, adding: usize) -> Result<Vec<String>, String> {
     let at = d.join(PLAN);
     let text = io(&at, std::fs::read_to_string(&at))?;
     let feature = d.file_name().unwrap_or_default().to_string_lossy();
-    let Some((plan, parts)) = split(&feature, &text) else {
+    let Some((plan, parts)) = split_room(&feature, &text, adding) else {
         return Ok(Vec::new());
     };
     let dir = d.join(DIR);

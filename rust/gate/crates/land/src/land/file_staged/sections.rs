@@ -79,7 +79,10 @@ pub(super) fn task_add_s(tree: &Path, path: &str) -> Result<bool, String> {
         Ok((rc == 0).then_some(out))
     };
     let tasks = format!("{dir}/tasks.md");
-    let (Some(plan_was), Some(tasks_was)) = (at_head(path)?, at_head(&tasks)?) else {
+    // the plan read whole on both sides, its rolled-over parts too, so a roll-over task-add made first is no change (477 T328)
+    let (Some(plan_was), Some(tasks_was)) =
+        (super::rolled::at_head(tree, feature), at_head(&tasks)?)
+    else {
         return Ok(false);
     };
     let read =
@@ -92,7 +95,9 @@ pub(super) fn task_add_s(tree: &Path, path: &str) -> Result<bool, String> {
     if added.is_empty() {
         return Ok(false);
     }
-    Ok(without(&read(path)?, &added).trim_end() == plan_was.trim_end())
+    read(path)?;
+    let now = l7r_shared::speckit::archive::plan_parts::full(&tree.join(dir));
+    Ok(without(&now, &added).trim_end() == plan_was.trim_end())
 }
 
 #[cfg(test)]

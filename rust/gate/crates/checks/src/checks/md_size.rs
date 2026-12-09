@@ -157,11 +157,12 @@ fn split(file: &str, other: &str) -> String {
     }
 }
 
-/// How a feature's plan.md rolls over by hand meanwhile (477 T238): `make plan-split`, its oldest open sections moved whole into
+/// How a feature's plan.md rolls over by hand (477 T238; its writers roll it over themselves since 477 T328, so a plan past the bar was
+/// written by hand): `make plan-split`, its oldest open sections moved whole into
 /// `plan/` parts that every plan reader reads; "" for any other file.
 fn by_hand(file: &str) -> String {
     match file.strip_prefix("specs/").and_then(|r| r.strip_suffix("/plan.md")).filter(|f| !f.contains('/')) {
-        Some(feature) => format!("; a plan rolls over by hand meanwhile: `make plan-split F={}`, its oldest open sections moved whole into plan/ parts", feature.split('-').next().unwrap_or(feature)),
+        Some(feature) => format!("; a plan rolls over by hand: `make plan-split F={}`, its oldest open sections moved whole into plan/ parts", feature.split('-').next().unwrap_or(feature)),
         None => String::new(),
     }
 }
@@ -186,7 +187,7 @@ fn judge(
             let merged = was.is_some_and(|w| w <= CAP) && n <= MERGED;
             // a part already over the bar when the check armed holds to its baseline row, as any baseline file does (484 T08)
             let held = row.is_some_and(|b| n <= b);
-            return (n > CAP && !merged && !held).then(|| format!("md-size: {file} is {bytes} bytes, over the {}-byte bar, a file of the rolling series {} whose tool rolls over - start its next file at the bar, as its tool does, and write the rest there.\n", with_commas(CAP), r.file));
+            return (n > CAP && !merged && !held).then(|| format!("md-size: {file} is {bytes} bytes, over the {}-byte bar, a file of the rolling series {} whose tool rolls over - start its next file at the bar, as its tool does, and write the rest there{}.\n", with_commas(CAP), r.file, by_hand(file)));
         }
         let limit = row.unwrap_or(CAP);
         return (n > limit).then(|| {

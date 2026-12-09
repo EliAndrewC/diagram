@@ -29,6 +29,7 @@ mod makefile;
 mod moved;
 mod page;
 mod phases;
+mod plan;
 mod record;
 mod relocated;
 mod since_base;

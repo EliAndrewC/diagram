@@ -882,6 +882,8 @@ fn committed(hand: &mut Hand, first: FirstPass, began: SystemTime) -> Result<Rep
     stepped(hand.f, "settle", began, 0);
     // 477 T42: a late note this tree held - beside its section, so built - handed in unmarked, archived with its task at the tick
     let unmarked = late::seen(hand)?;
+    // 477 T328: the feature's plan.md past the md-size bar rolled over into its parts, which go into the commit
+    let rolled = plan::rolled(hand)?;
     // 474 T39: a delta changing the Makefile carries its page, regenerated before the first pass reads it
     let page = page::regenerated(&hand.tree, &staged);
     let (message, kind) = (hand.f.message(), hand.f.kind().unwrap_or_default());
@@ -956,7 +958,7 @@ fn committed(hand: &mut Hand, first: FirstPass, began: SystemTime) -> Result<Rep
     }
     let moved = staged::said_moved(onto, hand.tries);
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{unmarked}{page}{flagged}{}{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{unmarked}{rolled}{page}{flagged}{}{}",
         direct.unwrap_or_default(),
         kept.stdout
     );
@@ -976,6 +978,7 @@ pub use fixup::lane_pass;
 mod integrate;
 mod late;
 mod page;
+mod plan;
 mod record;
 use record::{record_refusal, RECORDS};
 mod relocated;

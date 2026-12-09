@@ -24,12 +24,14 @@ pub struct Wrote {
 }
 
 /// The text of each record the archive step may write in feature directory `d`: tasks.md, plan.md and the archive's own records
-/// (`l7r_shared::speckit::archive::WRITTEN`, the parts' directory walked), by path.
+/// (`l7r_shared::speckit::archive::WRITTEN`, the parts' directory walked) and the open plan's `plan/` parts a roll-over writes before the
+/// section (477 T328), by path.
 pub(super) fn records(d: &Path) -> BTreeMap<PathBuf, String> {
     let mut texts = BTreeMap::new();
     let mut paths: Vec<PathBuf> = ["tasks.md", "plan.md"]
         .into_iter()
         .chain(l7r_shared::speckit::archive::WRITTEN)
+        .chain([l7r_shared::speckit::archive::plan_parts::DIR])
         .map(|f| d.join(f))
         .collect();
     while let Some(path) = paths.pop() {

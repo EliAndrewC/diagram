@@ -143,3 +143,19 @@ fn a_fenced_heading_cuts_nothing_and_the_helpers_read_what_is_no_part_as_it_stan
     assert!(write(&t.join("absent")).unwrap_err().contains("plan.md"));
     assert!(!tidy(&t.join("absent")).unwrap());
 }
+
+/// 477 T328: a writer about to append `adding` bytes rolls a plan within the bar over where the append would carry it past, and
+/// leaves one with room for it standing.
+#[test]
+fn a_plan_the_append_would_carry_past_the_bar_rolls_over_first() {
+    let text = plan(8, 2_200);
+    let n = text.len();
+    assert!(n < MD_BOUND && n + 3_000 > MD_BOUND, "{n}");
+    let (_t, d) = scratch("room", &text);
+    assert!(write_room(&d, 100).unwrap().is_empty());
+    let written = write_room(&d, 3_000).unwrap();
+    assert!(!written.is_empty(), "{written:?}");
+    let now = std::fs::read_to_string(d.join(PLAN)).unwrap();
+    assert!(now.len() + 3_000 <= MD_BOUND, "{}", now.len());
+    assert_eq!(full(&d), text);
+}
