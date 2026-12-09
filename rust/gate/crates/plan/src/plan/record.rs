@@ -154,7 +154,7 @@ pub(super) fn record_task(
             "declined: only the `{REVIEWER}` subagent records a decision preflight (AS={REVIEWER})"
         )));
     }
-    let plan = std::fs::read_to_string(spec_dir.join("plan.md")).unwrap_or_default();
+    let plan = super::once::text(&spec_dir.join("plan.md"));
     let sections = task_sections(&plan);
     let Some(section) = sections.get(task).cloned() else {
         return refused(format!("plan.md has no section naming {task} - a task's decisions go under a heading that names it"));
@@ -241,7 +241,7 @@ pub(super) fn record(
     if declared != REVIEWER {
         return Err(Stop::Declined(format!("declined: only the `{REVIEWER}` subagent records a plan review (AS={REVIEWER}). Nothing distinguishes the shells, so this is a declaration, recorded - not a proof.")));
     }
-    let Ok(bytes) = std::fs::read(spec_dir.join("plan.md")) else {
+    let Ok(bytes) = super::once::plan_bytes(spec_dir).ok_or(()) else {
         return refused(format!(
             "{} has no plan.md to have reviewed",
             feature_name(spec_dir)
@@ -410,7 +410,7 @@ pub(super) fn record_blocks(
         return refused("blocks must name each block reviewed: {\"<heading line>\": \"<sha256>\"}");
     };
     let plan = spec_dir.join("plan.md");
-    let text = std::fs::read_to_string(&plan).unwrap_or_default();
+    let text = super::once::text(&plan);
     let now = blocks(&text);
     check_named(spec_dir, named, &now)?;
     let Some(decisions) = house_style(review.get("decisions")) else {
@@ -716,7 +716,7 @@ pub(super) fn arbiter_accept(
         return Err(Stop::Declined(format!("declined: {}'s arbiter.jsonl holds no accept on {trigger} - only the round arbiter's ruling stands as a verdict", feature_name(spec_dir))));
     }
     let plan = spec_dir.join("plan.md");
-    let text = std::fs::read_to_string(&plan).unwrap_or_default();
+    let text = super::once::text(&plan);
     let Some((tasks, whole)) = accept_scope(spec_dir, trigger, &text) else {
         return Ok(Accepted::default());
     };

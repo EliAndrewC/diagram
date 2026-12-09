@@ -13,8 +13,9 @@ use super::sections::{leading_tasks, ordered_sections, re, task_sections, wordin
 use super::status::{judge_held, owed, owed_for, push_scope, section_clear, task_current, RECORD};
 use super::today;
 
+/// A file's text, or ""; a plan.md read whole, its rolled-over parts too (477 T238, `once::read`).
 fn read(path: &Path) -> String {
-    std::fs::read_to_string(path).unwrap_or_default()
+    super::once::text(path)
 }
 
 fn review_of(dir: &Path) -> Value {
@@ -193,32 +194,18 @@ fn archivable(dir: &Path) -> Vec<String> {
 
 const MARKER: &str = "\0archived\0";
 
-/// Move the archivable sections out of plan.md into plan-done.md (D62), byte for byte, leaving one generated line where each run of
-/// them stood; the task ids moved. Piece by piece, and only what moved; and again until nothing is left (features 449, 444 T20).
-pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
-    let plan = dir.join("plan.md");
-    let mut text = read(&plan);
-    let sections = archivable(dir);
-    let done = ticked(dir);
-    // a bundle's block (451 T141: `### T158, T197, ... part B`) is in every listed task's section, so it moves only once every task it
-    // lists is ticked: 449's batch landing, 2026-11-22, archived T197's section with the shared part B 35 open tasks still owed, and
-    // each of their ticks refused for want of it
-    let open_bundle = |piece: &String| {
-        leading_tasks(
-            piece
-                .lines()
-                .next()
-                .unwrap_or("")
-                .trim_start_matches('#')
-                .trim(),
-        )
-        .iter()
-        .any(|t| !done.contains(*t))
-    };
-    let day = when.map_or_else(today, str::to_owned);
+/// `text` (one file of the plan) with the archivable `sections` it holds taken out, one generated line where each run of them stood,
+/// and the pieces taken, each with its heading's task ids, in order.
+fn take(
+    text: &str,
+    sections: &[String],
+    open_bundle: &dyn Fn(&String) -> bool,
+    day: &str,
+) -> (String, Vec<(String, Vec<String>)>) {
+    let mut text = text.to_owned();
     let split = re(r"(?m)^(?=#{2,4} )");
     let mut moved: Vec<(String, Vec<String>)> = Vec::new();
-    for sec in &sections {
+    for sec in sections {
         let ids = heading_ids(sec.lines().next().unwrap_or(""));
         let pieces = pieces_of(&split, sec);
         let pieces: Vec<String> = if text.contains(sec.as_str()) && !pieces.iter().any(open_bundle)
@@ -235,7 +222,7 @@ pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
         }
     }
     if moved.is_empty() {
-        return Vec::new();
+        return (text, moved);
     }
     let mut pos = 0;
     let mut out = String::new();
@@ -261,7 +248,45 @@ pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
         rest = &rest[at + count * MARKER.len()..];
     }
     out.push_str(rest);
-    let _ = std::fs::write(&plan, out);
+    (out, moved)
+}
+
+/// Move the archivable sections out of plan.md into plan-done.md (D62), byte for byte, leaving one generated line where each run of
+/// them stood; the task ids moved. Piece by piece, and only what moved; and again until nothing is left (features 449, 444 T20).
+pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
+    let sections = archivable(dir);
+    let done = ticked(dir);
+    // a bundle's block (451 T141: `### T158, T197, ... part B`) is in every listed task's section, so it moves only once every task it
+    // lists is ticked: 449's batch landing, 2026-11-22, archived T197's section with the shared part B 35 open tasks still owed, and
+    // each of their ticks refused for want of it
+    let open_bundle = |piece: &String| {
+        leading_tasks(
+            piece
+                .lines()
+                .next()
+                .unwrap_or("")
+                .trim_start_matches('#')
+                .trim(),
+        )
+        .iter()
+        .any(|t| !done.contains(*t))
+    };
+    let day = when.map_or_else(today, str::to_owned);
+    let mut moved: Vec<(String, Vec<String>)> = Vec::new();
+    // each file a section may stand in, plan.md and its rolled-over parts (477 T238), edited where the section stands: the
+    // sections were found in the whole plan, and a part's are taken from the part
+    for file in l7r_shared::speckit::archive::plan_parts::files(dir) {
+        let text = std::fs::read_to_string(&file).unwrap_or_default();
+        let (out, here) = take(&text, &sections, &open_bundle, &day);
+        if !here.is_empty() {
+            let _ = std::fs::write(&file, out);
+            moved.extend(here);
+        }
+    }
+    if moved.is_empty() {
+        return Vec::new();
+    }
+    let _ = l7r_shared::speckit::archive::plan_parts::tidy(dir);
     let done = dir.join("plan-done.md");
     let head = if done.is_file() {
         String::new()
@@ -413,7 +438,9 @@ pub(super) fn push_held(
         }
         let review = show(root, reference, &format!("{feature}/{RECORD}"))
             .map(|r| String::from_utf8_lossy(&r).into_owned());
-        let plan = show(root, reference, &format!("{feature}/plan.md"));
+        // the whole plan at the reference, its rolled-over parts too (477 T238); None where it has no plan.md
+        let plan = show(root, reference, &format!("{feature}/plan.md"))
+            .map(|_| l7r_shared::speckit::archive::plan_parts::full_with(&at).into_bytes());
         let done = l7r_shared::speckit::archive::text(&at, l7r_shared::speckit::archive::PLAN_DONE);
         let history = History::new(&root.join(&feature).join("plan.md"), reference);
         // the push answers for what it lands and what it changes, never an open task's section (feature 451 T84) nor a block it
@@ -427,7 +454,10 @@ pub(super) fn push_held(
                 &at("tasks.md").unwrap_or_default(),
                 &l7r_shared::speckit::archive::text(&at, l7r_shared::speckit::archive::TASKS_DONE),
             );
-            (tasks, at("plan.md").unwrap_or_default())
+            (
+                tasks,
+                l7r_shared::speckit::archive::plan_parts::full_with(&at),
+            )
         });
         let text = String::from_utf8_lossy(plan.as_deref().unwrap_or_default());
         let number = feature.trim_start_matches("specs/");

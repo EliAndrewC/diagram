@@ -473,8 +473,10 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         l7r_gate_plan::plan::tick_gate_in(dir, root, ask.escaped.as_deref(), gated, ask.shared)
     };
     let plan = dir.join("plan.md");
+    // the whole plan, its rolled-over parts too (477 T238): a section in a part is the task's section
     let plan_text = if plan.is_file() {
-        read_strict(&plan)?
+        read_strict(&plan)?;
+        l7r_shared::speckit::archive::plan_parts::full(dir)
     } else {
         String::new()
     };

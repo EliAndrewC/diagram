@@ -197,7 +197,7 @@ pub(super) fn review(dir: &Path) -> Result<Vec<String>, String> {
     let Ok(Value::Object(record)) = serde_json::from_str::<Value>(&text) else {
         return Err(format!("{}: not a JSON object, left whole", path.display()));
     };
-    let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap_or_default();
+    let plan = super::once::text(&dir.join("plan.md"));
     let (live, groups) = cut_review(record, &plan, &open_tasks(dir));
     if groups.is_empty() {
         return Ok(Vec::new());
@@ -275,6 +275,35 @@ pub(super) fn request(dir: &Path) -> crate::Reply {
             said(out)
         }
         Err(why) => fail(format!("request-split: {why}\n"), 1),
+    }
+}
+
+/// `make plan-split F=` (`l7r-gate plan plan-split`, 477 T238): the feature's plan.md past the md-size bar rolled over, its oldest
+/// open task sections moved whole into `plan/` parts and listed where they stood (`archive::plan_parts`), every reader of the plan
+/// reading them there.
+pub(super) fn open_plan(dir: &Path) -> crate::Reply {
+    use archive::plan_parts;
+    let at = dir.join(plan_parts::PLAN);
+    let size = |p: &Path| std::fs::metadata(p).map_or(0, |m| m.len());
+    match plan_parts::write(dir) {
+        Ok(parts) if parts.is_empty() => said(format!(
+            "plan-split: {} stands as it is - within the {}-byte bar, or no open task section left to move\n",
+            at.display(),
+            archive::MD_BOUND
+        )),
+        Ok(parts) => {
+            let mut out = format!(
+                "plan-split: {} is {} bytes; {} part(s) written:\n",
+                at.display(),
+                size(&at),
+                parts.len()
+            );
+            for p in &parts {
+                let _ = writeln!(out, "  {p} ({} bytes)", size(&dir.join(p)));
+            }
+            said(out)
+        }
+        Err(why) => fail(format!("plan-split: {why}\n"), 1),
     }
 }
 

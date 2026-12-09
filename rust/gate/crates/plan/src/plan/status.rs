@@ -514,7 +514,7 @@ pub(super) fn tick_held(
     let plan_path = spec_dir.join("plan.md");
     let history = History::new(&plan_path, "HEAD");
     let judged = || {
-        let plan = std::fs::read(&plan_path).ok();
+        let plan = super::once::plan_bytes(spec_dir);
         let review = std::fs::read_to_string(spec_dir.join(RECORD)).ok();
         let done = l7r_shared::speckit::archive::plan_done(spec_dir);
         base(plan.as_deref(), review.as_deref(), Some(&history), &done)
@@ -851,7 +851,7 @@ fn finish(base: &Base, history: Option<&History>, scope: Option<&Scope>) -> Opti
 /// What this feature owes, read from its directory.
 pub(super) fn owed(spec_dir: &Path) -> Option<(&'static str, String)> {
     let plan_path = spec_dir.join("plan.md");
-    let plan = std::fs::read(&plan_path).ok();
+    let plan = super::once::plan_bytes(spec_dir);
     let review = std::fs::read_to_string(spec_dir.join(RECORD)).ok();
     let done = l7r_shared::speckit::archive::plan_done(spec_dir);
     judge(

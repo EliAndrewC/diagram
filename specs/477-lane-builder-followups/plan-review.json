@@ -1119,6 +1119,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
+  },
+  "### T238 (477's plan.md stood past its md-size row, every section an open task's, and every lane batch failed make done's preflight on it: ask:lane-370-stuck-on-rows-naming-no-change)": {
+   "sha256": "e38e8b4385ac253e5e6dc21736c3aa94d81e4fc2fe36ec0cc749575c283bff55",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T238 Approach (checklist part A)": {
+   "sha256": "fbd09849056e9aabf1c2ffbc73d770c99919c7b99376d7b8145c417d3adbe80a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2427,6 +2439,78 @@
      "summary": "the within-crate over-selection through same-named helpers (run, take, put, of) left to T327, which lands after T326",
      "class": "within",
      "why": "Over-selection runs a superset of the reaching tests, so the builder tier still goes red on the breakage the task names. What is left costs time and gives no wrong outcome, so it is not a defect left (XIV). It is filed, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T238 (477's plan.md stood past its md-size row, every section an open task's, and every lane batch failed make done's preflight on it: ask:lane-370-stuck-on-rows-naming-no-change)",
+    "### T238 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T238-mechanism",
+     "summary": "plan_parts moves the oldest open task runs, whole and unchanged, into plan/<nn>-<first> to <last>.md until plan.md is within half the bar; plan.md lists the parts; full() reads the plan back as it stood",
+     "class": "within",
+     "why": "This is the plan.md roll-over that the ruling on ask:lane-370-stuck-on-rows-naming-no-change names as the route that clears the md-size red. Moving the text unchanged and reading it back joined is a round-trip of the same text, not an exactness standard held against a replaced output."
+    },
+    {
+     "id": "T238-knobs",
+     "summary": "KEEP and FILL GUESS knobs at half the bar, where the task line says the next part starts at the 20,000-byte bar",
+     "class": "within",
+     "why": "This is a design parameter, and no text in the request, the spec or the ruling sets it. The ruling's condition is only that md-size passes, which half the bar meets (8,728 bytes after the split, measured 2026-12-09)."
+    },
+    {
+     "id": "T238-readers-writer",
+     "summary": "Readers fixed in this landing: the plan crate's once::read (plan-section, plan-delta, decide, the verdict record, the review cut), the push via full_with over git show, and the tick's section lookup, id census and stub removal. The writer: the tick's archive takes from the file holding the section, and tidy drops an emptied part",
+     "class": "within",
+     "why": "These cover every path the ruling's release condition and the lane run on: make quick's md-size, plan-delta owing only the moved blocks, the push's plan gate and the tick. Without them the split itself would break the lane it is meant to free."
+    },
+    {
+     "id": "T238-plan-split",
+     "summary": "make plan-split F= runs the split by hand, and the md-size refusal of a plan.md names it",
+     "class": "within",
+     "why": "The ruling asks for 477's plan.md to be brought under its row now. A hand-run target and a refusal that names the remedy serve exactly that."
+    },
+    {
+     "id": "T238-md-rolling",
+     "summary": "md-rolling.jsonl rows 7-8 name 477 T238",
+     "class": "within",
+     "why": "The task line asks for this in so many words."
+    },
+    {
+     "id": "T238-tasks-md",
+     "summary": "Roll-over for specs/*/tasks.md, named first in T238's task line, is not addressed and not named anywhere in the blocks, Found and left included",
+     "class": "within",
+     "why": "Neither the GM's request, nor the spec, nor the cited ruling asks for tasks.md roll-over. The ruling calls T238 'the plan.md roll-over' and asks only that 477's plan.md md-size red clear, so a plan.md-only landing is inside what was asked. This is a tracking gap, not a fidelity finding: ticking T238 closes a task line that still names tasks.md roll-over, and no filed task visibly carries that part (T328's text speaks of plan.md only). The session should name where it goes in Found and left before the tick."
+    },
+    {
+     "id": "T238-defer-T328",
+     "summary": "make task-add and the tick's late split do not roll over on their own yet (plan.md may grow past its row until make plan-split is run). Filed as T328, landing before T151",
+     "class": "within",
+     "why": "Nothing in the request, the spec or the ruling asks for automatic roll-over. The remainder is filed and ordered, and the md-size refusal names make plan-split as the remedy, so a regrown plan.md is refused with its fix named rather than read wrong."
+    },
+    {
+     "id": "T238-defer-T329-guards",
+     "summary": "Deferred to T329: the read guard and the plan hold read plan.md alone and miss a section that now sits in a part",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The block itself says this leaves a wrong outcome on 477's split plan: a missed guard or hold on a moved section. So it is a defect left, and it gets a ruling. Fixing every such reader first (48 files by the block's census, about 120 by the task line) would keep the md-size red in place. That defeats the ruling's stated purpose: 'Clear the md-size red at develop's tip before anything lands, because every batch from develop will hit it again.' The paths the ruling and the lane depend on are fixed here. The defect is confined to 477's plan, because automatic roll-over (T328) is ordered after T329, so no other plan splits on its own before these readers are fixed. It is filed as T329 and ordered, not dropped."
+    },
+    {
+     "id": "T238-defer-T329-merges-take-stub",
+     "summary": "Deferred to T329: the carry and take-tip merges, task-add's in-flight take, task-withdraw's stub removal and others read plan.md alone and miss a section in a part",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled separately from the guards, on its own facts. The wrong outcomes here are a merge or take that does not see a moved section, and a withdrawn task's stub left in a part. None of them is on the release condition's path or the lane's run path, all of which this landing covers. The same purpose argument applies: the ruling wants the red cleared before anything lands, and a 48-to-120-file landing would hold every batch. T329 is filed and ordered before T328, which keeps the defect's reach to 477's plan. Reach of the census: '48 Rust files' comes from a quoted-string grep of \"plan.md\" over rust/ only, so readers in scripts, Makefiles or Python, or that build the path from parts, are outside it. T329's own census should search that wider space. This is not blocking here."
+    },
+    {
+     "id": "T238-order-exits",
+     "summary": "Lands before T328 and T329. Green: make quick's md-size passes 477's plan.md at develop's tip. Red: record what failed, and rule any claim of impossibility through make arbiter-ask",
+     "class": "within",
+     "why": "The green exit is the ruling's release condition (3), and the block's measured plan-delta result covers its second half."
     }
    ]
   }

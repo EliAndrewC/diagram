@@ -493,6 +493,16 @@ fn the_trees_rows_declare_a_features_tasks_and_plan_naming_their_roll_over() {
         assert!(refused.stderr.contains(&said), "{}", refused.stderr);
     }
     assert!(!refused.stderr.contains("split it"), "{}", refused.stderr);
+    // 477 T238: the plan names its roll-over by hand, the tasks none
+    assert!(
+        refused.stderr.contains(
+            "make plan-split F=1`, its oldest open sections moved whole into plan/ parts.\n"
+        ),
+        "{}",
+        refused.stderr
+    );
+    let named = refused.stderr.matches("make plan-split").count();
+    assert_eq!(named, 1);
 }
 
 /// A feature's request.md past the bar, or past its baseline row, is refused naming `make request-split` (477 T294); a file of

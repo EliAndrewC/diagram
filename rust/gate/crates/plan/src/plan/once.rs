@@ -43,9 +43,33 @@ pub(super) fn held<T>(f: impl FnOnce() -> T) -> T {
     l7r_shared::held::held(f)
 }
 
-/// The text of `path`, or None where it cannot be read as text.
+/// The text of `path`, or None where it cannot be read as text. A feature's `plan.md` is read WHOLE (477 T238): where it is rolled
+/// over into `plan/` parts, its head, every part's sections and its tail, as it stood unsplit (`archive::plan_parts::full_with`),
+/// each file read through the hold - so every reader of the plan here reads a section wherever it stands. A writer of plan.md never
+/// writes back what it read here: it edits the file holding a section (`plan_parts::files`), as the archive does.
 pub(super) fn read(path: &Path) -> Option<String> {
-    l7r_shared::held::read(path)
+    use l7r_shared::speckit::archive::plan_parts;
+    let dir = path
+        .parent()
+        .filter(|_| path.file_name().is_some_and(|n| n == plan_parts::PLAN));
+    match dir {
+        Some(dir) => {
+            let head = l7r_shared::held::read(path)?;
+            Some(plan_parts::full_with(&|rel| {
+                if rel == plan_parts::PLAN {
+                    Some(head.clone())
+                } else {
+                    l7r_shared::held::read(&dir.join(rel))
+                }
+            }))
+        }
+        None => l7r_shared::held::read(path),
+    }
+}
+
+/// [`read`]'s bytes of a feature directory's whole plan, or None where it has no plan.md.
+pub(super) fn plan_bytes(dir: &Path) -> Option<Vec<u8>> {
+    read(&dir.join(l7r_shared::speckit::archive::plan_parts::PLAN)).map(String::into_bytes)
 }
 
 /// The text of `path`, or "".

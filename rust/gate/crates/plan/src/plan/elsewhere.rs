@@ -32,8 +32,8 @@ pub(super) fn holding(
     holds: &dyn Fn(&str) -> bool,
 ) -> Option<PathBuf> {
     trees.iter().find_map(|t| {
-        std::fs::read_to_string(t.join("specs").join(feature).join("plan.md"))
-            .ok()
+        // the whole plan, its rolled-over parts too (477 T238)
+        super::once::read(&t.join("specs").join(feature).join("plan.md"))
             .filter(|p| holds(p))
             .map(|_| t.clone())
     })

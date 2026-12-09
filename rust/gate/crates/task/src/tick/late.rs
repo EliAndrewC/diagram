@@ -29,9 +29,9 @@ use l7r_shared::speckit::tasks::{done_text, id_key};
 fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
     let mut text = tasks.to_owned();
     text += &done_text(dir).unwrap_or_default();
-    for plan in ["plan.md", "plan-done.md"] {
-        text += &std::fs::read_to_string(dir.join(plan)).unwrap_or_default();
-    }
+    // the whole plan, its rolled-over parts too (477 T238), then its archive
+    text += &l7r_shared::speckit::archive::plan_parts::full(dir);
+    text += &std::fs::read_to_string(dir.join("plan-done.md")).unwrap_or_default();
     text.split(|c: char| !c.is_ascii_alphanumeric())
         .filter(|w| {
             let rest = w.strip_prefix('T').unwrap_or_default();

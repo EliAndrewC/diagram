@@ -29,7 +29,8 @@ struct Plans<'a> {
 /// The text of `name` a reader of `task` opens: plan.md whole, plan-done.md's parts holding the task (or the flat file).
 fn text_for(dir: &Path, name: &str, task: &str) -> String {
     if name == "plan.md" {
-        return std::fs::read_to_string(dir.join(name)).unwrap_or_default();
+        // the whole open plan, its rolled-over parts too (477 T238)
+        return l7r_shared::speckit::archive::plan_parts::full(dir);
     }
     l7r_shared::speckit::archive::task_text(&l7r_shared::speckit::archive::files(dir), name, task)
 }
@@ -143,7 +144,7 @@ fn headings_in(text: &str, query: &str) -> Vec<String> {
 fn heading(dir: &Path, query: &str) -> Option<(&'static str, String)> {
     FILES.into_iter().find_map(|name| {
         let text = if name == "plan.md" {
-            std::fs::read_to_string(dir.join(name)).unwrap_or_default()
+            l7r_shared::speckit::archive::plan_parts::full(dir)
         } else {
             l7r_shared::speckit::archive::text(&l7r_shared::speckit::archive::files(dir), name)
         };
@@ -157,7 +158,7 @@ fn heading(dir: &Path, query: &str) -> Option<(&'static str, String)> {
 fn decision(dir: &Path, id: &str) -> Option<(&'static str, String)> {
     FILES.into_iter().find_map(|name| {
         let text = if name == "plan.md" {
-            std::fs::read_to_string(dir.join(name)).unwrap_or_default()
+            l7r_shared::speckit::archive::plan_parts::full(dir)
         } else {
             l7r_shared::speckit::archive::text(&l7r_shared::speckit::archive::files(dir), name)
         };

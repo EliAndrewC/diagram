@@ -529,6 +529,7 @@ One row a record, not a part: `index.json` lists every part (477 T214).\n\n\
 }
 
 pub mod merge;
+pub mod plan_parts;
 pub mod report;
 pub mod request;
 

@@ -757,6 +757,10 @@ request-split:  ## [project] cut a feature's request.md past the md-size bar int
 	@if [ -z "$(F)" ]; then printf 'make request-split: F=<feature> is required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan request-split "$(F)"
 
+plan-split:     ## [project] roll a feature's plan.md past the md-size bar over: its oldest open task sections moved whole into specs/<feature>/plan/<nn>-<heading>.md parts, listed in plan.md where they stood, every plan reader (plan-section, plan-delta, decide, the tick, the push) reading them there (477 T238); rerunnable, staged   F=<feature>
+	@if [ -z "$(F)" ]; then printf 'make plan-split: F=<feature> is required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan plan-split "$(F)"
+
 check-closed:   ## [project] close the checks in flight on a page or pop-up whose agent went silent (the freeze names it)   SUBJECT=q:0105|modal:sheet/bath REASON="<why>" [AGENT=<id> a check you stopped yourself, closed though not silent]
 	@if [ -z "$$SUBJECT" ] || [ -z "$$REASON" ]; then printf 'make check-closed: SUBJECT=<q:NNNN or modal:<registry>/<slug>> and REASON="<why>" are required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh checks-close "$$SUBJECT" "$$REASON" $(if $(AGENT),"$(AGENT)",)

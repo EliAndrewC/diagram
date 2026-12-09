@@ -952,6 +952,7 @@ mod briefed_tier;
 mod fix_ticked;
 mod gm_box;
 mod late;
+mod parts;
 
 /// The tick refusal of a task whose line another tasks.md holds (the tier review's f395 on lane-330, 477 T200): the land's snapshot
 /// box asks it of [`pass_ask`] with `tasks_text` set, the feature's own tasks.md lacking the task; a refusal that raises fails it.

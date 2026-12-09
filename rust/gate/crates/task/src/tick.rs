@@ -575,18 +575,26 @@ fn inside_box(
 /// one stands, and a `TaskBuiltInside` line written to the feature's event log; what it says.
 fn inside_written(ask: &Ask, host: &l7r_gate_plan::plan::Host) -> Raise<String> {
     let (dir, task) = (ask.dir, ask.task);
-    let path = dir.join("plan.md");
-    // (a plan.md gone is an empty plan, said in one line: no branch of its own for coverage to miss)
-    let plan = path
-        .is_file()
-        .then(|| read_strict(&path))
-        .transpose()?
-        .unwrap_or_default();
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let mut said = format!("tick: {task} closed built inside {}'s section", host.task);
-    if let Ok(Some(left)) = l7r_gate_plan::plan::template::without_stub(&plan, task) {
-        crate::write_file(&path, left.as_bytes())?;
-        let _ = write!(said, ", its unfilled plan stub removed from {name}/plan.md");
+    // the stub taken from the file holding it: plan.md or a rolled-over part (477 T238); a plan.md gone is an empty plan
+    for path in l7r_shared::speckit::archive::plan_parts::files(dir) {
+        let plan = path
+            .is_file()
+            .then(|| read_strict(&path))
+            .transpose()?
+            .unwrap_or_default();
+        if let Ok(Some(left)) = l7r_gate_plan::plan::template::without_stub(&plan, task) {
+            crate::write_file(&path, left.as_bytes())?;
+            let rel = path
+                .strip_prefix(dir)
+                .unwrap_or(&path)
+                .display()
+                .to_string();
+            let _ = write!(said, ", its unfilled plan stub removed from {name}/{rel}");
+            let _ = l7r_shared::speckit::archive::plan_parts::tidy(dir);
+            break;
+        }
     }
     let row = json!({"ev": "TaskBuiltInside", "src": "tick", "task": task, "host": host.task, "what": host.what});
     let row = row.as_object().cloned().unwrap_or_default();

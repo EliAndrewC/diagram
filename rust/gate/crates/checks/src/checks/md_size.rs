@@ -157,6 +157,15 @@ fn split(file: &str, other: &str) -> String {
     }
 }
 
+/// How a feature's plan.md rolls over by hand meanwhile (477 T238): `make plan-split`, its oldest open sections moved whole into
+/// `plan/` parts that every plan reader reads; "" for any other file.
+fn by_hand(file: &str) -> String {
+    match file.strip_prefix("specs/").and_then(|r| r.strip_suffix("/plan.md")).filter(|f| !f.contains('/')) {
+        Some(feature) => format!("; a plan rolls over by hand meanwhile: `make plan-split F={}`, its oldest open sections moved whole into plan/ parts", feature.split('-').next().unwrap_or(feature)),
+        None => String::new(),
+    }
+}
+
 /// The refusal for one touched file, if any.
 fn judge(
     file: &str,
@@ -182,7 +191,7 @@ fn judge(
         let limit = row.unwrap_or(CAP);
         return (n > limit).then(|| {
             let past = row.map_or_else(|| format!("past the {}-byte bar", with_commas(CAP)), |b| format!("past its recorded {}", with_commas(b)));
-            format!("md-size: {file} is {bytes} bytes, {past}: its tool does not roll over yet ({ROLLING}) - append no more here until the roll-over task {} makes it roll over, or build that roll-over now.\n", r.task)
+            format!("md-size: {file} is {bytes} bytes, {past}: its tool does not roll over yet ({ROLLING}) - append no more here until the roll-over task {} makes it roll over, or build that roll-over now{}.\n", r.task, by_hand(file))
         });
     }
     if let Some(b) = row {

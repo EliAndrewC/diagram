@@ -622,7 +622,7 @@ pub fn section_wording_only(section: &str) -> bool {
 }
 
 /// The verbs `answer` takes.
-pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | merge-record <base> <ours> <theirs> | record | record-task | record-blocks | delta | archive | slim | decide | decided | section-sha | split <feature> | section <feature> <task[,task]> [--cited] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit\n";
+pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | merge-record <base> <ours> <theirs> | record | record-task | record-blocks | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit\n";
 
 #[expect(
     clippy::too_many_lines,
@@ -697,6 +697,19 @@ fn answer(
                 );
             };
             split::request(&dir)
+        }
+        // THE OPEN PLAN'S ROLL-OVER (477 T238): plan.md past the md-size bar, its oldest open sections moved into plan/ parts
+        ("plan-split", 2) => {
+            let Some(dir) = resolve(&words[1], root).filter(|d| d.join("plan.md").is_file()) else {
+                return fail(
+                    format!(
+                        "plan-split: no single specs/{}* directory with a plan.md\n",
+                        words[1]
+                    ),
+                    2,
+                );
+            };
+            split::open_plan(&dir)
         }
         ("slim" | "archive" | "delta" | "split", 2) => {
             let Some(dir) = resolve(&words[1], root).filter(|d| d.join("plan.md").is_file()) else {

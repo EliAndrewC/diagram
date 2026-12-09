@@ -161,6 +161,7 @@ mod bundle;
 mod cited;
 mod mention;
 mod parse;
+mod parts;
 mod shared;
 mod show;
 mod stub;
