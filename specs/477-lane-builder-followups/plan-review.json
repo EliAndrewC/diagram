@@ -279,6 +279,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T299": {
+   "section_sha256": "a491bdf162c1ce264fc387c941cca05b881352b182e28a0b4b2245f87991f4ff",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 fix-in-shared-reading",
+     "summary": "Fix the shared transcript reading (set_down_hooks::still_running / last_words.rs) so a live subagent reads as running, instead of adding a new skip in finished-run; the existing Starter::Builder attribution then skips its runs.",
+     "class": "within",
+     "why": "The task line asks that runs whose ancestor is a live subagent be skipped. The plan measured that the starter was already attributed correctly (event log 'by') and the refusals came only from the agent misreading as stopped; making it read as running delivers exactly the requested skip through the existing rule. The same fix reaching the idle check and pool-idle wait corrects the same wrong outcome in readers of the same function, not new behavior."
+    },
+    {
+     "id": "D2 order-by-timestamp",
+     "summary": "Take each id's latest word by the record's own top-level timestamp and skip queue bookkeeping lines (all operations but enqueue), not by text-matching a delivery to its enqueue (164 of 6,903 deliveries match no enqueue text, observed 2026-12-09).",
+     "class": "within",
+     "why": "Mechanism choice for the requested fix; narrows nothing the task line or request asks."
+    },
+    {
+     "id": "D3 untimed-keeps-file-order",
+     "summary": "A record with no timestamp keeps file order.",
+     "class": "within",
+     "why": "Fallback for records the new ordering cannot place; preserves prior behavior only where no better reading exists, excluding no case the task line names."
+    },
+    {
+     "id": "D4 no-meta-finished-flag",
+     "summary": "The harness meta's undocumented 'finished' flag is not used.",
+     "class": "within",
+     "why": "Choice among mechanisms; the requested skip is delivered either way."
+    },
+    {
+     "id": "D5 bounded-end-read",
+     "summary": "The end-read reads past an id's first word from the end only when that word is a timed notice, back to its enqueue, so 477 T288's cheap-Stop bound holds.",
+     "class": "within",
+     "why": "Keeps an earlier task's performance property while delivering the fix; no case of the task line is left unfixed."
+    },
+    {
+     "id": "D6 move-read-helpers",
+     "summary": "read_in_order and Read move from set_down_hooks.rs (at the 1,000-line bar) into last_words.rs.",
+     "class": "within",
+     "why": "Code placement under a file-size rule; no effect on what is asked."
+    },
+    {
+     "id": "D7 no-new-setting",
+     "summary": "No new setting; QUEUED is the harness line shape.",
+     "class": "within",
+     "why": "Adds and removes nothing from the requested behavior."
+    },
+    {
+     "id": "D8 guard-real-case-kept",
+     "summary": "The Stop is still refused over a make run the session itself started that nothing will wake it for.",
+     "class": "within",
+     "why": "The task line asks only that subagent-started runs be skipped; keeping the guard for the session's own runs is the task line's own scope, not a carve-out."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -464,6 +520,24 @@
   },
   "### T317 Approach (checklist part A)": {
    "sha256": "78614a89cd2a7b632501dbedbd2eb2bc097e84a6920189665905af331c1d4022",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T299 (finished-run's Stop counted a running spec-cycle agent's `make wait-reply` runs as the session's own)": {
+   "sha256": "d2e84d621d231ebafa29c290d022f15850cd02152d6caa54b92339aaf1582705",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T299 Approach (checklist part A)": {
+   "sha256": "7b156c4d07b4ed5238f0505138e7199314fc195e68b72ee5ce8caeefa73c732a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T314 (<why: the finding or measurement that files it>)": {
+   "sha256": "538311dad18702262304c31612d1f4274e210955d021c4207d23b3f4838c193e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -967,6 +1041,132 @@
      "summary": "A range that resolves to no commit keeps 451 T84's whole-plan scope rather than asking nothing.",
      "class": "within",
      "why": "Falls back to the stricter existing scope; asks more, not less."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T299 (finished-run's Stop counted a running spec-cycle agent's `make wait-reply` runs as the session's own)",
+    "### T299 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 fix-in-shared-reading",
+     "summary": "Fix the shared transcript reading (set_down_hooks::still_running / last_words.rs) so a live subagent reads as running, instead of adding a new skip in finished-run; the existing Starter::Builder attribution then skips its runs.",
+     "class": "within",
+     "why": "The task line asks that runs whose ancestor is a live subagent be skipped. The plan measured that the starter was already attributed correctly (event log 'by') and the refusals came only from the agent misreading as stopped; making it read as running delivers exactly the requested skip through the existing rule. The same fix reaching the idle check and pool-idle wait corrects the same wrong outcome in readers of the same function, not new behavior."
+    },
+    {
+     "id": "D2 order-by-timestamp",
+     "summary": "Take each id's latest word by the record's own top-level timestamp and skip queue bookkeeping lines (all operations but enqueue), not by text-matching a delivery to its enqueue (164 of 6,903 deliveries match no enqueue text, observed 2026-12-09).",
+     "class": "within",
+     "why": "Mechanism choice for the requested fix; narrows nothing the task line or request asks."
+    },
+    {
+     "id": "D3 untimed-keeps-file-order",
+     "summary": "A record with no timestamp keeps file order.",
+     "class": "within",
+     "why": "Fallback for records the new ordering cannot place; preserves prior behavior only where no better reading exists, excluding no case the task line names."
+    },
+    {
+     "id": "D4 no-meta-finished-flag",
+     "summary": "The harness meta's undocumented 'finished' flag is not used.",
+     "class": "within",
+     "why": "Choice among mechanisms; the requested skip is delivered either way."
+    },
+    {
+     "id": "D5 bounded-end-read",
+     "summary": "The end-read reads past an id's first word from the end only when that word is a timed notice, back to its enqueue, so 477 T288's cheap-Stop bound holds.",
+     "class": "within",
+     "why": "Keeps an earlier task's performance property while delivering the fix; no case of the task line is left unfixed."
+    },
+    {
+     "id": "D6 move-read-helpers",
+     "summary": "read_in_order and Read move from set_down_hooks.rs (at the 1,000-line bar) into last_words.rs.",
+     "class": "within",
+     "why": "Code placement under a file-size rule; no effect on what is asked."
+    },
+    {
+     "id": "D7 no-new-setting",
+     "summary": "No new setting; QUEUED is the harness line shape.",
+     "class": "within",
+     "why": "Adds and removes nothing from the requested behavior."
+    },
+    {
+     "id": "D8 guard-real-case-kept",
+     "summary": "The Stop is still refused over a make run the session itself started that nothing will wake it for.",
+     "class": "within",
+     "why": "The task line asks only that subagent-started runs be skipped; keeping the guard for the session's own runs is the task line's own scope, not a carve-out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T299 (finished-run's Stop counted a running spec-cycle agent's `make wait-reply` runs as the session's own)",
+    "### T299 Approach (checklist part A)",
+    "### T314 (<why: the finding or measurement that files it>)",
+    "### T314 Approach (checklist part A)",
+    "### T316 (<why: the finding or measurement that files it>)",
+    "### T316 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T299-fix-location",
+     "summary": "Fixed in the shared transcript reading (set_down_hooks last_words.rs) so a live resumed subagent reads as running, rather than a new ancestor skip in finished-run; attribution by the launch line's `by` was already right.",
+     "class": "within",
+     "why": "The task line's purpose is that a live subagent's make run is not counted as the session's while the session's own unwoken run still is (goal item 1 keeps both halves). The runs were already attributed to the agent; they were refused only because the agent read as stopped, so correcting liveness is the task line's skip through the existing rule. `by` versus process ancestry is how the starter is named, and the measured case shows it named the right one."
+    },
+    {
+     "id": "T299-reach",
+     "summary": "The same corrected reading feeds the idle check's `running` and the pool-idle wait's `launched.rs`.",
+     "class": "within",
+     "why": "Wider rather than narrower: one misreading (a live agent read as finished) is a defect wherever the shared reader is used, and fixing it at the waist is fixing the defect the task names, not new behavior."
+    },
+    {
+     "id": "T299-order-by-timestamp",
+     "summary": "Each id's latest word is taken by the record's top-level `timestamp`, not by text-matching a delivery to its enqueue (164 of 6,903 deliveries match no enqueue text, observed 2026-12-09, scratch count).",
+     "class": "within",
+     "why": "Mechanism choice for the fix; narrows nothing the task line asks."
+    },
+    {
+     "id": "T299-skip-queue-bookkeeping",
+     "summary": "Queue bookkeeping lines (every operation but `enqueue`) are skipped when reading last words.",
+     "class": "within",
+     "why": "Mechanism: the late `remove` line is the stale word that misread the agent; skipping it serves the fix."
+    },
+    {
+     "id": "T299-untimed-file-order",
+     "summary": "A record with no timestamp keeps file order.",
+     "class": "within",
+     "why": "An untimed record cannot be ordered by time at all, so file order is the only reading available; the measured failure involved timed records, which the fix covers. Not a carve-out from what was asked."
+    },
+    {
+     "id": "T299-no-finished-flag",
+     "summary": "The harness meta's undocumented `finished` flag is not used.",
+     "class": "within",
+     "why": "Mechanism choice declining an unmeasured signal (project rule: measured, never assumed)."
+    },
+    {
+     "id": "T299-end-read-bound",
+     "summary": "The end-read reads past an id's first word from the end only when that word is a timed notice, back to its enqueue, so 477 T288's cheap Stop (~1.3 s) holds; replay read 1 MB in 1-18 ms.",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-09 words on hook time (\"I would expect them to take, in total, no more than a second or two\"); keeps the Stop cheap rather than narrowing the fix."
+    },
+    {
+     "id": "T299-no-new-setting",
+     "summary": "No new setting; `QUEUED` is the harness's line shape, not a knob.",
+     "class": "within",
+     "why": "Adds nothing unrequested."
+    },
+    {
+     "id": "T299-code-move",
+     "summary": "`read_in_order` and `Read` move from set_down_hooks.rs (at the 1,000-line bar) into last_words.rs.",
+     "class": "within",
+     "why": "Code placement; no fidelity bearing."
     }
    ]
   }

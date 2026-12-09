@@ -22,6 +22,7 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `session` (the facts read once a process - the mirror, the clone, the transcript, the GM's messages - each read counted), |
 |  | `transcript` (`gm_messages`), |
 |  | `transcript::backward` (477 T288): a transcript's lines read from its end until the reader has its answer - pair-hooks' last turn, `set_down_hooks::last_words`' one agent's last word for finished-run's Stop - never the whole 765 MB one, |
+|  | `set_down_hooks::last_words` (477 T299): both readings of an agent's last word, from the end and in order, take each id's latest word by its record's own time and skip a queue's bookkeeping, so a notice delivered after a resume ends nothing the resume started, |
 |  | `log` (the guard log's one writer, `guardlog.sh`'s format, which the shell's `guard_log` reaches through `l7r-gate log guard`, T143), |
 |  | `tool` (asking a tool the guards consult, T006 decision (a)), |
 |  | `spawn` (462 T638, moved here by T640: a child's start made again where it failed for a passing reason, the gate's `l7r_gate_core::spawn` its re-export; `speckit::marks::places` and `speckit::tasks::all_text_at` start git through it, and since 462 T647 `tool`'s `ask`, `within` and `ask_within` and every other git this crate and its tests start), `sha256`, |
