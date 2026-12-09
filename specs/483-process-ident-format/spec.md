@@ -46,6 +46,9 @@ spec. The pilot's card follows the sections of the talk-through's answer C (US1 
 or its sections is built for the pilot (the length check the session's first answer proposed is left to his review). Out too:
 building anything 482's proposal names; 482's own files are not edited here.
 
+Amended 2026-12-09: the pilot revised to the GM's review (US5) and returned for his final look; the other 104 idents wait
+(FR-001). Out, the rollout's: refusing an old-layout `"none"`, an empty history.md, the format doc.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - The pilot ident, restyled (Priority: P1)
@@ -57,20 +60,12 @@ this one, beside a note of what was moved where.
 
 1. **Given** the pilot's directory, **When** it is restyled, **Then** it holds (the talk-through's answer C and "The overnight
    plan"): `CLAUDE.md`, a terse rule card opening with the ident's one-line summary word for word ("The citation summary"), then the
-   rule (1-3 sentences), enforced by (bullets), escape (when fair), trigger, and an index of the other files, each with its "load
-   when"; about 1-1.5 KB and never holding the rationale (answer A); `ident.json` with a `summary`; `why.md`, opening "Load this
-   file when: changing, disputing or re-measuring the rule.", holding the incidents and reasoning and pointing to the GM's words (a
-   feature's request.md and heading, or docs/gm-rulings.md) instead of quoting them ("The overnight plan"), with a short inline
-   phrase only where the exact wording is the rule (484 FR-010's rule); `history.md`; and its `measurements/`, which 484 T10 moved
+   rule (1-3 sentences), enforced by (bullets), escape (when fair), and trigger (no index of the other files, US5 scenario 2); about 1-1.5 KB and never holding the rationale (answer A); `ident.json` with a `summary`; `why.md` (US5 scenarios 5 and 6); `history.md`; and its `measurements/`, which 484 T10 moved
    into the folder. decision.md is gone, split into CLAUDE.md and why.md (answer C).
-2. **Given** the dated rulings and feature history inside decision.md's table cells, **When** they move, **Then** history.md stays
-   append-only: one new entry dated the day of the move holds them, each under its own original date, oldest first (the spec's
-   choice: moved entries are appended, never inserted among the old).
+2. Superseded 2026-12-09 by US5 scenario 4.
 3. **Given** every fact decision.md held, **When** the pilot is done, **Then** each is in a new file, or is the GM's words and is
-   pointed to where they are kept, and a note in 483's feature folder lists each block of the old decision.md and where it went (no
-   fact lost, as 481's SC-002 held). A quote of his that no request.md or docs/gm-rulings.md holds is entered in docs/gm-rulings.md
-   (484 FR-010) before decision.md is removed; the pilot's two quotes are in specs/461-landing-lane/request.md (`git grep`,
-   0a223fff90).
+   pointed to where they are kept, and a note in 483's feature folder lists each block of the old decision.md and where it went (kept,
+   rewritten or cut since 2026-12-09, US5 scenario 9).
 4. **Given** material about this ident tracked outside its directory (the GM: "Perhaps even pull in some things that are currently
    being tracked elsewhere"), **When** the pilot looks at the candidates the talk-through's answer D names (the ident's entry in
    docs/process/process-decisions.md, its rows in docs/gm-rulings.md and docs/process/audits/, and the arbiter rulings that name it),
@@ -145,6 +140,10 @@ by `wc -c`; "The items kept elsewhere" restates coverage.jsonl by hand; "Every m
 2. **Given** the proposal, **When** the pilot is handed over, **Then** it sits in 483's feature folder beside the pilot's note, and
    nothing it proposes is built before his direction.
 
+### User Story 5 - The pilot revised to the GM's review (Priority: P1)
+
+Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); they amend US1 to US3 where they differ.
+
 ### Edge Cases
 
 - Adding a summary to ident.json, rewriting a citation and restyling the pilot each change what the process-claims fingerprint reads
@@ -153,24 +152,20 @@ by `wc -c`; "The items kept elsewhere" restates coverage.jsonl by hand; "Every m
 - A citation in a Markdown file (`<!-- PROCESS: ... -->`) or a shell file (`# PROCESS: ...`) carries the summary the same way,
   inside its comment form.
 - A summary containing `-->` would end a Markdown citation's HTML comment early; the check refuses such a summary in ident.json.
-- `docs/process/process-idents.md` is over 484's 20,000-byte bar (31,801 bytes at 0a223fff90, `wc -c`), so it may not grow
-  (484 FR-009): the new layout is described in the pilot's note, and that file is rewritten at the rollout.
+- `docs/process/process-idents.md`, now an index over two parts within the bar (484 T05), is rewritten at the rollout; until
+  then the pilot's note describes the new layout and holds the always-true facts.
 - The ident's CLAUDE.md loads whenever a session reads a file in its directory with the Read tool, why.md or a measurement among
-  them; a grep, a bash read or check-process-idents does not load it (the talk-through's answer A). The GM named this cost (request.md,
-  "The direction he gave"); the costly case is a sweep that Read-s many idents, such as a process-drift wave, and the card is kept
-  to about 1-1.5 KB with no rationale for it (answer A).
+  them; a grep, a bash read or check-process-idents does not load it (answer A). The GM named this cost ("The direction he gave");
+  a sweep that Read-s many idents is why the card stays about 1-1.5 KB with no rationale (answer A).
 
 ## Requirements
 
 - **FR-001**: The pilot ident is restyled to the new layout of US1 scenario 1; no other ident's files change until the GM has
   reviewed the pilot and agreed it (request.md, "The direction he gave"): no commit of 483 before then changes another ident's
   directory.
-- **FR-002**: The restyle loses no fact: each block of the old decision.md is placed in a new file or, being the GM's words, pointed
-  to where they are kept, listed in a note in 483's feature folder (US1 scenario 3).
-- **FR-003**: Rulings moved out of decision.md enter history.md as one appended entry, each under its original date (US1 scenario 2).
-- **FR-004**: why.md points to the GM's words instead of quoting them, with a short inline phrase only where the exact wording is
-  the rule; each pointer names a request.md or docs/gm-rulings.md holding the words, a quote held by neither entered in
-  docs/gm-rulings.md first (US1 scenarios 1 and 3).
+- **FR-002**: Superseded 2026-12-09 by FR-019.
+- **FR-003**: Superseded 2026-12-09 by FR-013.
+- **FR-004**: Superseded 2026-12-09 by FR-014 and FR-015.
 - **FR-005**: What US1 scenario 4 finds about the pilot outside its directory, answer D's named candidates and the search's hits,
   is each moved in or pointed to from it, and the note lists each with how much exists and why it was moved or pointed to; nothing
   in a request.md moves.
@@ -188,14 +183,26 @@ by `wc -c`; "The items kept elsewhere" restates coverage.jsonl by hand; "Every m
 - **FR-011**: FR-006 to FR-009 are built before the GM's review ("The overnight plan", under the GM's "do whatever other parts of
   483 it makes sense to do in advance of that review"). Where his review renames or changes the new
   layout's files, the check, the fingerprint and the bundles follow it in the rollout's amendment.
+- **FR-012**: The pilot's files hold no line true of every ident, no title restating the path and no index of the standard set;
+  the card opens with the summary alone (US5 scenarios 1 to 3).
+- **FR-013**: The pilot's history.md records decisions weighed, never what was done, and quotes no one (US5 scenario 4).
+- **FR-014**: The pilot's why.md opens with why the rule exists and is built so, its origin one line (US5 scenario 5).
+- **FR-015**: No pilot file quotes the GM; his words are named by feature and task (US5 scenario 6).
+- **FR-016**: The pilot's `self_assessment` names a measure, and `measurements/` holds a run of it (US5 scenario 7).
+- **FR-017**: A make target prints an ident's citations and the files naming it, storing nothing; it replaces FR-005's list in
+  why.md, and its name is the plan's (US5 scenario 8, its named exception).
+- **FR-018**: check-process-idents refuses a new-layout ident with no file in `measurements/`, a `"none"` self-assessment, or a
+  card not opening with the summary alone, amending FR-007 (US5 scenario 10, its named exception).
+- **FR-019**: pilot.md lists each block of the 2026-12-08 files as kept, rewritten or cut; the pilot then goes back to the GM, and
+  FR-001's gate holds until he agrees it (US5 scenario 9).
 
 ## Success Criteria
 
 - **SC-001** (FR-001, FR-002, FR-005): the pilot's directory holds exactly US1 scenario 1's files; no commit of 483 touches another
   ident's directory; the note lists every block of the old decision.md with its new place, and each item US1 scenario 4 found
-  outside the directory with how much exists and why it was moved or pointed to.
-- **SC-002** (FR-004): every pointer to the GM's words in the pilot's files names a file and heading that, opened, holds those words.
-- **SC-003** (FR-003): history.md's earlier entries are byte-for-byte unchanged and the moved rulings sit in one later entry.
+  outside the directory with how much exists and why it was moved or pointed to. FR-002's part: SC-012.
+- **SC-002** (FR-004): Superseded 2026-12-09 by SC-010.
+- **SC-003** (FR-003): Superseded 2026-12-09 by SC-009.
 - **SC-004** (FR-006, FR-007): with a test summary, the check refuses a citation lacking it or carrying a changed word, its message
   holding the exact line to paste, and a CLAUDE.md not opening with it; it passes every ident without a summary; it refuses a
   summary holding `-->` or over 120 characters.
@@ -207,6 +214,13 @@ by `wc -c`; "The items kept elsewhere" restates coverage.jsonl by hand; "Every m
 - **SC-007** (FR-010): the proposal answers each of US4 scenario 1's three questions by name, and no file outside 483's feature
   folder changes for it.
 - **SC-008** (FR-011): the commits building FR-006 to FR-009 are made before the pilot is handed to the GM for his review.
+- **SC-009** (FR-012, FR-013, FR-014): a grep of the pilot finds none of US5 scenario 1's four lines, "Files here" or a line
+  opening `# COORDINATOR_ONLY_ORCHESTRATES`; each history.md entry names its option, choice, why, reopener, feature and task.
+- **SC-010** (FR-015, FR-016): no phrase the 2026-12-08 pilot quoted from the GM is in it; `self_assessment` is a list, and
+  `measurements/` holds a dated run with its command.
+- **SC-011** (FR-017, FR-018): the target prints the coordinator_hooks.rs citation and WHO_MAY_WRITE_WHERE's decision.md and
+  changes no file; the check refuses a test new-layout ident lacking each of FR-018's three, and passes the tree.
+- **SC-012** (FR-019): pilot.md lists every block of the 2026-12-08 files; no 483 commit touches another ident's directory.
 
 ## Review history
 
