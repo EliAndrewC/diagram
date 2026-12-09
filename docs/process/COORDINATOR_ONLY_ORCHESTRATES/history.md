@@ -50,11 +50,3 @@ the guard's code (`coordinator_hooks/unbriefed.rs`).
 
 479 T02 (2026-12-06) and 479 T18 (2026-12-07): the coverage ledger (`docs/process/coverage.jsonl`) and its coverage-check rulings
 (`docs/process/coverage-rulings.jsonl`) join (d)'s kept files.
-
-## 2026-12-09
-
-477 T273, on the GM's words of that day (`specs/477-lane-builder-followups/request.md`, "The GM, 2026-12-09 ~11:0Z (after a
-three-line CLAUDE.md note was filed as its own builder task, 477 T272)"), label `RULED`: rule (h), the small doc edit - the main
-session's small Edit of a `.md` doc that (b) or (d) held passes, filed by `make file-staged MSG= FILES=<the doc>`; the knobs
-`SMALL_LINES` (6) and `SMALL_BYTES` (1,200), both GUESS; a refused doc's message names that route first
-(`coordinator_hooks/doc.rs`). Why and what it leaves refused: `why.md`, "The third ruling (2026-12-09): rule (h)".

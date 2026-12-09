@@ -51,11 +51,6 @@
 //! - (g) `scratch` (`scratch.rs`, 470 T102): the main session's Read of a file under a Claude scratchpad, re-attached whole after
 //!   every compaction, naming its `cat` or `sed -n` through Bash; `SCRATCH_READ_OK="<reason>" true` opens a permit for the Read tool.
 //!
-//! - (h) `doc` (`doc.rs`, 477 T273; the GM 2026-12-09: "we have a LOT of markdown files and other doc files, so being able to tweak
-//!   wording in them without a full task seems important"): the main session's SMALL Edit of a `.md` doc that (b) or (d) holds
-//!   passes, told its filing by `make file-staged MSG= FILES=<the doc>` - not a generated file, a pool map's notes, a test fixture or
-//!   a changed quotation; a doc it still refuses, and a shell write of one, is told this route first, then a builder's.
-//!
 //! Scratch (but for (g)'s Read), a pool tree's files and the kept files match no rule.
 //!
 //! THE ESCAPES, each a reason of two words or more, each recorded as `coordinator` in the guard log (`make audit`):
@@ -357,23 +352,12 @@ pub(crate) fn judge(
         return answers;
     }
     if let Some((rule, rel)) = edit_hit {
-        // (h) 477 T273: a small edit of a .md doc is the session's own, filed by make file-staged
-        let doc = (rule != Rule::Spec)
-            .then(|| doc::judge(event.tool(), input, &rel, clone))
-            .flatten();
-        if doc == Some(Ok(())) {
-            return vec![Answer::Notice(doc::filed(&rel))];
-        }
         if let Some(why) = permit(clone, at) {
             record("escaped", &format!("{rel}: {why}"), "coordinator-permit");
             return Vec::new();
         }
         record("blocked", &rel, rule.name());
-        let text = match doc {
-            Some(Err(bar)) => doc::refusal(&rel, &bar, &escape(false)),
-            _ => refusal(rule, &rel, false, clone),
-        };
-        return vec![Answer::Refuse(text)];
+        return vec![Answer::Refuse(refusal(rule, &rel, false, clone))];
     }
     match escape_or_refuse(cmd, EDIT_TOKEN) {
         Escape::Escaped(why) => {
@@ -389,13 +373,7 @@ pub(crate) fn judge(
             let hit = held_shell(cmd, standing, &home, clone);
             if let Some((rule, rel)) = hit {
                 record("blocked", &rel, rule.name());
-                let doc = (rule != Rule::Spec)
-                    .then(|| doc::shell(&rel, clone))
-                    .flatten();
-                return vec![Answer::Refuse(doc.map_or_else(
-                    || refusal(rule, &rel, true, clone),
-                    |bar| doc::refusal(&rel, &bar, &escape(true)),
-                ))];
+                return vec![Answer::Refuse(refusal(rule, &rel, true, clone))];
             }
             if logs::script(cmd) {
                 record("blocked", cmd, "logs");
@@ -440,7 +418,16 @@ pub(crate) fn judge(
 /// a second permit store); the spec refusal names a first spec and the `## Review history` line as the agent's, the 8 calls of
 /// that day the session made by hand, and gives the dispatch the clone, which the agent's file says the dispatch names.
 pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> String {
-    let escape = escape(shell);
+    let own =
+        "truly the coordinator's (the repair of a conflict its own CARRY_HERE_OK carry left is)";
+    let escape = if shell {
+        format!("A write {own}:  {EDIT_TOKEN}=\"<why, two words or more>\" before the command")
+    } else {
+        format!(
+            "An edit {own}: run  {EDIT_TOKEN}=\"<why, two words or more>\" true  then edit within {} minutes",
+            PERMIT_SECONDS / 60.0
+        )
+    };
     match rule {
         Rule::Spec => {
             let dir = rel.split('/').nth(1).unwrap_or_default();
@@ -458,8 +445,7 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
         Rule::Other => format!(
             "BLOCKED: {rel} - the coordinating session writes only a feature's tasks.md and request.md, the reviewer notes \
              (docs/process/reviewer-notes.md), their coverage ledger (docs/process/coverage.jsonl), its rulings \
-             (docs/process/coverage-rulings.jsonl), the review ledger's month files (docs/records/review-ledger/) and a small \
-             Edit of a .md doc; any other file goes to a builder.\n\
+             (docs/process/coverage-rulings.jsonl) and the review ledger's month files (docs/records/review-ledger/); a source, doc or docs/process/audits entry goes to a builder.\n\
              Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> TITLE=\"<title>\")\n\
              {HAND_FIXES}\n\
              {escape}\n"
@@ -472,22 +458,6 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
     }
 }
 
-/// The escape as the call can give it: in the command (`shell`), or a permit first - its case the repair of a carry's conflict
-/// (`refusal`'s WHAT EACH NAMES).
-pub(crate) fn escape(shell: bool) -> String {
-    let own =
-        "truly the coordinator's (the repair of a conflict its own CARRY_HERE_OK carry left is)";
-    if shell {
-        format!("A write {own}:  {EDIT_TOKEN}=\"<why, two words or more>\" before the command")
-    } else {
-        format!(
-            "An edit {own}: run  {EDIT_TOKEN}=\"<why, two words or more>\" true  then edit within {} minutes",
-            PERMIT_SECONDS / 60.0
-        )
-    }
-}
-
-mod doc;
 mod logs;
 mod scratch;
 mod unbriefed;
