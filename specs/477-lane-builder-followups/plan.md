@@ -332,42 +332,7 @@ Decisions:
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T314 (the lane runner formed no batch 14:35Z-15:56Z on 2026-12-09 with 18 hand-ins waiting, and logged no reason)
-
-- **Approach**: the cause read from `/diagram/.git/l7r-lane/lane.jsonl` (lines of 2026-12-09T13:00Z-16:00Z, read 2026-12-09 16:10Z) against the batch step (`runner/run.rs`'s `step`, `snapshot.rs`'s `step`, `bring.rs`'s `outrun`) and git's ancestry of the tips it names. Two states, one after the other, neither said:
-  - 14:35:39Z-15:14:58Z (39.3 min, measured 2026-12-09 (lane.jsonl's line times)): `snapshot.rs`'s `main_in_flight` (468 T136, T150) - lane-368's push took main to c08b459c9a, its take-main conflicted (r430), develop 782133b16e and before did not hold main and did not merge clean with it (`git merge-tree` exit 1), and `staging` held main from r430's hand-in (14:48:55Z, cec254c3ee) - until check-2131 promoted develop to ed146e782e (holds c08b459c9a, merges clean). By design, but silent; to 14:48:55Z `quiet`'s 477 T30 rule held too, r430's entry keyed `main-<main>` as a base red's is.
-  - 15:14:58Z-15:56:17Z: a defect. Each step took 2.9 to 6.5 minutes, measured 2026-12-09 (lane.jsonl's line times), from the runner's `start` line to its `rebuild` line at `outrun` (15:23:15-15:28:06, 15:28:38-15:35:07, 15:39:36-15:44:38, 15:44:50-15:47:47, 15:48:20-15:52:56, 15:53:23-15:56:17); the correctness tier promoted develop, the tools' ref, inside each (check-2133 to check-2146), so each compare found the tool moved and the runner started again with its batch unformed - six restarts; the hand stop at 15:39:33Z changed nothing, and lane-369 formed at 15:56:17Z only because no promotion fell in that step.
-  - The fix: `bring.rs`'s `current` reads at the step's start whether the runner's build id (clean) is of the tools' ref's tip - one `rev-parse` - and `outrun` asks no compare where it was; a build behind is compared at the batch as before, so a runner started again forms on its first step. New `declines.rs`: every state the step declines a batch in while hand-ins wait writes one `declines` line (`why`, `at`), once a state, `cleared` when it ends with no batch; past `OWED_S` (900 s, GUESS, `PROCESS: GUESS`) one `owed` line `declines` the session wakes on; `make lane` prints the standing one. `quiet` and `main_in_flight` return their reasons; the event is registered in `l7r_shared::lane_log::write::EVENTS` and data-model.md.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| n/a (tooling) | n/a | n/a | n/a | n/a |
-
-### T314 Approach (checklist part A)
-
-1. **The goal, in the world.** A runner with hand-ins waiting forms a batch as soon as the step can, and when it cannot, `lane.jsonl` and `make lane` say why, and the session is woken once a reason has stood `OWED_S` (GUESS).
-2. **The constraints.** 461 T153 (the batch served by the tree's build), 468 T136/T150 (no batch over a taking of main in flight), the lane log's one event list (`lane_log::write::EVENTS`), data-model.md.
-3. **Where each comes from.** G: the session's brief (every declining state writes its reason line and an owed line past about a quarter hour). O: the lane log's lines of 2026-12-09 above. R: none.
-4. **Do they describe the world here?** Yes: every interval above is a pair of lines of the log; ancestry by `git merge-base --is-ancestor` and `git merge-tree` over develop's tips 782133b16e..46ad4b67d8.
-5. **The order.** After 477 T315 (develop 76dfd2f5f4); no task waits on it.
-6. **The exits.** Green: the red-first test forms the batch and `make builder-checks` is clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none.
-8. **The budget.** One landing.
-9. **Done, measured.** `runner::run::tests::outrun`'s `a_runner_current_as_its_step_begins_forms_the_batch_though_the_tool_moved_during_the_step`: red on the code before (`Ok(false)`, 1 of 6 failed with the step-start reading disabled), green after; `a_decline_is_said_once_and_owed_once_past_its_bound` and the hold test's `declines` line.
-10. **Before moving a constant.** n/a: `OWED_S` is new (GUESS: a batch forms 1.5-2.4 min after the step can; the tier's slowest run that day 15.4 min, check-2130 - measured 2026-12-09 (lane.jsonl's line times)).
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The lane's runner lost 41 minutes (15:15Z-15:56Z, measured 2026-12-09 (lane.jsonl's line times)) of landings to restarts with 18 hand-ins waiting, and a further 40 minutes (measured 2026-12-09, the same lines) of waiting on the tier said nothing; after it, a promotion during a step no longer discards it, and each wait is said.
-
-**Found and left?**
-
-- the snapshot step's 477 T30 quiet rule reads an open take-main repair's entry (keyed `main-<origin/main>`, as a base red's is) as a base red's and holds the batch until it is answered, even where develop merges clean with main, which `main_in_flight` (468 T136) forms at once: a batch held back up to the repair's life (r430: 13.4 min, measured 2026-12-09 (lane.jsonl and builder-pool.log's line times), where it coincided with `main_in_flight`, so nothing was lost that day); its `declines` line now names the repair. Not fixed here: it changes which repairs hold the step, a rule of its own beyond this task's reason lines. Filed as T318; lands before T151.
-
-**Performance work?** no - a defect fixed (landings lost to restarts), not a speed-up.
-
-**Decided by a measurement?** no
-
-<!-- plan-archive: T315 to T299 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
-
+<!-- plan-archive: T314 to T314 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 ### T296 (the trial's five figures ran as a 7-minute script; its check-ins, T304 and T305, rerun them)
 
 - **Approach**: `l7r-gate measure pre-review` (`rust/gate/crates/measure/src/measure/pre_review.rs`, its builders' reader `pre_review/builders.rs`), `make pre-review-figures [UNTIL=] [HOURS=168] [N=60] [START=] [OUT=]`: 477 T289's `baseline.sh` ported, its method and units unchanged - the changes of the lane's `landed` events before `UNTIL`, each one's subject's tasks and the boxes its `specs/*/tasks.md` diff adds, its findings and carried findings from `findings.jsonl`; the builders read from the transcripts once each (first and last timestamp, `measure spent`'s fold), a non-builder left at its first user record. The output keeps `results.txt`'s lines, the window and last-N blocks labeled `window` and `last <N>`. Red-first: `measure::tests::the_door_says_how_to_use_it_and_the_helpers_hold` failed on the old dispatch (`pre-review` fell to the usage, exit 2, against 1 wanted; 4 passed, 2 failed with the module's own test, observed 2026-12-09T16:07Z by `make rust-test CRATE=rust/gate/crates/measure ONLY="measure::tests measure::pre_review"`). Rerun over the baseline's window (`UNTIL=2026-12-09T13:30:00Z`) it printed every figure of `results.txt` but the fix builders' sums (11,391 minutes against 11,362, tokens +0.18%: transcripts written since, the drift `record.md` names, every median and p90 the same) in 16.7 s wall, 79 MB resident, against the script's 7 min 04 s, measured 2026-12-09 (`/usr/bin/time -v make pre-review-figures UNTIL=2026-12-09T13:30:00Z`, a warm binary, diffed against `results.txt`).
