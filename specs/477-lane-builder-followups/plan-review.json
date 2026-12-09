@@ -811,6 +811,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T295": {
+   "section_sha256": "3d805d0e3c6e4bab89f5eddf83c70e6b8c18d0bd06599f0b97032349ef607ffe",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T295-D1",
+     "summary": "home in pool-idle-hooks PreToolUse beside 477 T216's twice.rs",
+     "class": "within",
+     "why": "Unchanged since round 1's CLEAR; the task line names a PreToolUse guard modeled on 477 T216."
+    },
+    {
+     "id": "T295-D2",
+     "summary": "running read from the meta's finished flag, not transcript notices",
+     "class": "within",
+     "why": "Unchanged since round 1's CLEAR; a means of telling whether a cycle is live, as the task line asks."
+    },
+    {
+     "id": "T295-D3",
+     "summary": "WINDOW_S 3,600 s GUESS knob for metas never marked finished",
+     "class": "within",
+     "why": "Unchanged since round 1's CLEAR; a tuning of 'live', not a narrowing of what is refused."
+    },
+    {
+     "id": "T295-D4",
+     "summary": "session dispatches only; a cycle's own spec-amend passes, a session spec-amend beside a running cycle is refused",
+     "class": "within",
+     "why": "Unchanged since round 1's CLEAR; the cycle's own child is part of the one running cycle, not a second drafter."
+    },
+    {
+     "id": "T295-D5",
+     "summary": "escape form TOKEN=\"<why>\" per shared::escape::no_reason, parser takes both forms",
+     "class": "within",
+     "why": "Unchanged since round 1's CLEAR; form of the escape only."
+    },
+    {
+     "id": "T295-FL1",
+     "summary": "Found and left: a SendMessage resuming a finished spec-cycle while another cycle on the feature runs is not refused here; the block states it is filed as T332, ordered before T307",
+     "class": "within",
+     "why": "The only change since round 1. The task line asks that a second spec-cycle DISPATCH be refused while one runs, naming 477 T216's dispatch refusal as the model; the incident it records is a fresh Agent dispatch beside a live cycle, which this block refuses. A SendMessage resume of an existing cycle is a different tool call the line does not name, so the block does everything its line asks; the gap is a separate review finding, stated openly and carried forward rather than hidden. The GM's request is silent on T295's scope and no cited requirement reaches it. (That T332 exists and is ordered before T307 is the block's statement, not verified from this bundle.)"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1152,6 +1196,18 @@
   },
   "### T329 Approach (checklist part A)": {
    "sha256": "87fbfcf9b6967e100885e8e768a85e973f2d3b434b34608159e423f767bbf4a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T295 (on 2026-12-09 a SendMessage resumed 483's spec-cycle, its notice repeated an old round-1 stop, and the session dispatched a second spec-cycle on 483; the two drafters met in specs/483-process-ident-format/)": {
+   "sha256": "5bde90c58543fc5b1e18dd1f35e4de55960c0f35f43490872619cf53614f88be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T295 Approach (checklist part A)": {
+   "sha256": "399c8905df815900c24bca9e1e6c25a2119489da29b91b484fbc574489834002",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -2645,6 +2701,92 @@
      "summary": "T329 lands after T238 and beside T328, touching none of T328's writers. Exits: red-first 0 of 4, the new tests and make builder-checks green, or record the failure and set the task down via arbiter-ask. Budget: one landing. Done: the named red-first and test-as-you-go tests pass.",
      "class": "within",
      "why": "These are ordering and verification choices. The tests do nothing but enforce the readers' correct handling of parts, which serves the task; they add no scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T295 (on 2026-12-09 a SendMessage resumed 483's spec-cycle, its notice repeated an old round-1 stop, and the session dispatched a second spec-cycle on 483; the two drafters met in specs/483-process-ident-format/)",
+    "### T295 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T295-D1",
+     "summary": "The refusal lives in pool-idle-hooks' PreToolUse (amending.rs beside 477 T216's twice.rs), not coordinator_hooks.",
+     "class": "within",
+     "why": "The task line asks for a PreToolUse guard (or the agent itself) modeled on 477 T216's tier-cycle refusal; choosing that guard's own hook as home is an implementation choice inside it and narrows nothing."
+    },
+    {
+     "id": "T295-D2",
+     "summary": "'Running' is read from the subagent meta's finished flag plus a recently moved transcript, not from the session transcript's notices.",
+     "class": "within",
+     "why": "Operationalizes the task line's 'while one runs / is live'. The flag is recorded as observed to drop on a SendMessage resume (2026-12-09, probe agent), so the live case - a resumed cycle mid-turn 2 s before the second dispatch - is caught; the notice the plan declines to trust is the one that misled the session."
+    },
+    {
+     "id": "T295-D3",
+     "summary": "WINDOW_S = 3,600 s (GUESS knob): a meta lacking 'finished' whose transcript has not moved in an hour is taken as dead (an agent killed with its session never writes the flag).",
+     "class": "within",
+     "why": "Defines 'live' for metas orphaned by a killed session (16 of 6,238 observed 2026-12-09); the hour exceeds the cycle's own 45-minute ceiling on a child's silence, so a cycle actually running writes within the window. It does not exempt any live cycle the task names, so it is a definition of the task's term, not a carve-out."
+    },
+    {
+     "id": "T295-D4",
+     "summary": "Only the session's own dispatches (no agent_id) are checked: a cycle's own spec-amend passes; a session-dispatched spec-amend beside a running cycle on the same feature is refused.",
+     "class": "within",
+     "why": "A cycle's own spec-amend is part of the one running cycle, not a second drafter, so letting it pass exempts nothing the task asks refused. Refusing a session-dispatched spec-amend beside a running cycle serves the task line's stated harm (two drafters meeting in one feature's specs/ directory) on the same mechanism; it narrows nothing."
+    },
+    {
+     "id": "T295-D5",
+     "summary": "The escape is SPEC_CYCLE_OK=\"<why>\" in the shared bare-escape form and floor; the parser takes both that and the first wording's TOKEN: <why>.",
+     "class": "within",
+     "why": "A recorded, reasoned escape is the house form of the guard the task names as its model (477 T216); the choice concerns the token's wording only and does not narrow which dispatches are refused."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T295 (on 2026-12-09 a SendMessage resumed 483's spec-cycle, its notice repeated an old round-1 stop, and the session dispatched a second spec-cycle on 483; the two drafters met in specs/483-process-ident-format/)",
+    "### T295 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T295-D1",
+     "summary": "home in pool-idle-hooks PreToolUse beside 477 T216's twice.rs",
+     "class": "within",
+     "why": "Unchanged since round 1's CLEAR; the task line names a PreToolUse guard modeled on 477 T216."
+    },
+    {
+     "id": "T295-D2",
+     "summary": "running read from the meta's finished flag, not transcript notices",
+     "class": "within",
+     "why": "Unchanged since round 1's CLEAR; a means of telling whether a cycle is live, as the task line asks."
+    },
+    {
+     "id": "T295-D3",
+     "summary": "WINDOW_S 3,600 s GUESS knob for metas never marked finished",
+     "class": "within",
+     "why": "Unchanged since round 1's CLEAR; a tuning of 'live', not a narrowing of what is refused."
+    },
+    {
+     "id": "T295-D4",
+     "summary": "session dispatches only; a cycle's own spec-amend passes, a session spec-amend beside a running cycle is refused",
+     "class": "within",
+     "why": "Unchanged since round 1's CLEAR; the cycle's own child is part of the one running cycle, not a second drafter."
+    },
+    {
+     "id": "T295-D5",
+     "summary": "escape form TOKEN=\"<why>\" per shared::escape::no_reason, parser takes both forms",
+     "class": "within",
+     "why": "Unchanged since round 1's CLEAR; form of the escape only."
+    },
+    {
+     "id": "T295-FL1",
+     "summary": "Found and left: a SendMessage resuming a finished spec-cycle while another cycle on the feature runs is not refused here; the block states it is filed as T332, ordered before T307",
+     "class": "within",
+     "why": "The only change since round 1. The task line asks that a second spec-cycle DISPATCH be refused while one runs, naming 477 T216's dispatch refusal as the model; the incident it records is a fresh Agent dispatch beside a live cycle, which this block refuses. A SendMessage resume of an existing cycle is a different tool call the line does not name, so the block does everything its line asks; the gap is a separate review finding, stated openly and carried forward rather than hidden. The GM's request is silent on T295's scope and no cited requirement reaches it. (That T332 exists and is ordered before T307 is the block's statement, not verified from this bundle.)"
     }
    ]
   }

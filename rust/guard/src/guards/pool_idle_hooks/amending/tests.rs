@@ -1,0 +1,227 @@
+//! 477 T295: the session's `spec-cycle` or `spec-amend` dispatch on a feature whose spec-cycle still runs is refused at `PreToolUse`,
+//! naming it; a finished, stale, other-feature or other-type agent, a subagent's dispatch and the escape pass.
+
+use std::fs::File;
+use std::path::Path;
+use std::time::{Duration, SystemTime};
+
+use serde_json::{json, Value};
+
+use super::super::GUARD;
+use super::{feature_of, prompt_of, running, WINDOW_S};
+use crate::protocol::{run, Event, Reply};
+use crate::shared::tempdir::TempDir;
+
+fn agent(dir: &Path, id: &str, meta: &Value, first: &Value) {
+    std::fs::create_dir_all(dir).unwrap();
+    std::fs::write(dir.join(format!("agent-{id}.meta.json")), meta.to_string()).unwrap();
+    std::fs::write(dir.join(format!("agent-{id}.jsonl")), format!("{first}\n")).unwrap();
+}
+
+fn user(text: &str) -> Value {
+    json!({"type": "user", "message": {"role": "user", "content": text}})
+}
+
+fn dispatch(transcript: &Path, kind: &str, prompt: &str, extra: &Value) -> Reply {
+    let mut input = json!({"hook_event_name": "PreToolUse", "tool_name": "Agent",
+        "transcript_path": transcript.to_string_lossy(),
+        "tool_input": {"subagent_type": kind, "description": "spec cycle", "prompt": prompt}});
+    for (k, v) in extra.as_object().unwrap() {
+        input[k] = v.clone();
+    }
+    let mut event = Event {
+        name: "PreToolUse".to_owned(),
+        input,
+    };
+    run(&mut event, &[GUARD])
+}
+
+/// RED FIRST (477 T295, 483 on 2026-12-09): a SendMessage resumed 483's spec-cycle (abb4c436946c34944), the harness dropping its
+/// meta's `finished` flag, and the session dispatched a second spec-cycle on 483 at 13:51:35Z (a961ed2cc3f8db4ef), which drafted
+/// beside it. The second dispatch, and a spec-amend on 483, are refused naming the running agent; the escape passes with its reason
+/// and is refused bare; another feature, another type, a subagent's own dispatch and a finished agent pass.
+#[test]
+fn a_session_spec_cycle_beside_a_running_one_on_its_feature_is_refused() {
+    crate::shared::log::quiet();
+    let dir = TempDir::new("guard-pool-idle-amending");
+    let transcript = dir.join("sess.jsonl");
+    let subs = dir.join("sess/subagents");
+    let meta =
+        json!({"agentType": "spec-cycle", "description": "483 amendment: the GM's pilot review"});
+    agent(
+        &subs,
+        "abb4",
+        &meta,
+        &user("TREE=/t FEATURE=483 WHAT=the pilot review"),
+    );
+    let none = json!({});
+    let second = "TREE=/t FEATURE=483 WHAT=round 2";
+
+    let r = dispatch(&transcript, "spec-cycle", second, &none);
+    assert_eq!(r.code, 2);
+    assert!(r.stderr.contains("pool-idle: feature 483 already has a spec-cycle running (agent abb4, \"483 amendment: the GM's pilot review\", last written "));
+    assert!(r
+        .stderr
+        .contains("a second spec-cycle would draft beside it"));
+    let r = dispatch(
+        &transcript,
+        "spec-amend",
+        "Feature 483 in /t: draft it",
+        &none,
+    );
+    assert_eq!(r.code, 2);
+    let r = dispatch(
+        &transcript,
+        "spec-cycle",
+        &format!("{second}\nSPEC_CYCLE_OK: x"),
+        &none,
+    );
+    assert_eq!(r.code, 2);
+    assert!(r.stderr.contains("SPEC_CYCLE_OK with no reason given"));
+
+    for (kind, prompt, extra) in [
+        (
+            "spec-cycle",
+            format!("{second}\nSPEC_CYCLE_OK: its agent was stopped by hand"),
+            none.clone(),
+        ),
+        (
+            "spec-cycle",
+            "TREE=/t FEATURE=484 WHAT=x".to_owned(),
+            none.clone(),
+        ),
+        (
+            "spec-cycle",
+            "TREE=/t WHAT=no feature named".to_owned(),
+            none.clone(),
+        ),
+        ("spec-fidelity", second.to_owned(), none.clone()),
+        (
+            "spec-amend",
+            "Feature 483 in /t".to_owned(),
+            json!({"agent_id": "abb4"}),
+        ),
+        (
+            "spec-cycle",
+            second.to_owned(),
+            json!({"transcript_path": ""}),
+        ),
+    ] {
+        let r = dispatch(&transcript, kind, &prompt, &extra);
+        assert_eq!((r.code, r.stdout.as_str(), r.stderr.as_str()), (0, "", ""));
+    }
+    let mut event = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"hook_event_name": "PreToolUse", "tool_name": "Bash", "transcript_path": transcript.to_string_lossy(),
+            "tool_input": {"command": "true"}}),
+    };
+    assert_eq!(run(&mut event, &[GUARD]).code, 0);
+
+    agent(
+        &subs,
+        "abb4",
+        &json!({"agentType": "spec-cycle", "finished": true}),
+        &user("FEATURE=483"),
+    );
+    assert_eq!(dispatch(&transcript, "spec-cycle", second, &none).code, 0);
+}
+
+/// The feature is the prompt's first form of four, in order; a prompt naming none has none.
+#[test]
+fn the_feature_is_read_from_the_prompt_s_first_form() {
+    assert_eq!(
+        feature_of("CLONE=/c FEATURE=461-landing-lane. Finish").as_deref(),
+        Some("461")
+    );
+    assert_eq!(
+        feature_of("`export SPECIFY_FEATURE=479-process-idents`").as_deref(),
+        Some("479")
+    );
+    assert_eq!(
+        feature_of("Feature 481 (specs/482-x/): carry").as_deref(),
+        Some("481")
+    );
+    assert_eq!(
+        feature_of("amend specs/483-process-ident-format/spec.md").as_deref(),
+        Some("483")
+    );
+    assert_eq!(feature_of("FEATURE=12 feature 13").as_deref(), Some("12"));
+    assert_eq!(feature_of("features 483"), None);
+}
+
+/// The prompt is the first record's message, a string or a text block; an unreadable or malformed one has none.
+#[test]
+fn the_prompt_is_the_transcript_s_first_message() {
+    let dir = TempDir::new("guard-pool-idle-amending-prompt");
+    let at = dir.join("t.jsonl");
+    std::fs::write(
+        &at,
+        format!(
+            "{}\n{}\n",
+            json!({"message": {"content": [{"type": "text", "text": "FEATURE=7"}]}}),
+            user("later")
+        ),
+    )
+    .unwrap();
+    assert_eq!(prompt_of(&at).as_deref(), Some("FEATURE=7"));
+    std::fs::write(&at, "not json\n").unwrap();
+    assert_eq!(prompt_of(&at), None);
+    assert_eq!(prompt_of(&dir.join("absent.jsonl")), None);
+}
+
+/// Only a drafter of the feature, unfinished, its transcript moved within the window, runs: a stale transcript, a missing or
+/// malformed meta, another type, a finished one, another feature and a missing directory are none; several are named by id.
+#[test]
+fn a_running_drafter_is_unfinished_recent_and_of_the_feature() {
+    let dir = TempDir::new("guard-pool-idle-amending-running");
+    let subs = dir.join("subagents");
+    let cycle = json!({"agentType": "spec-cycle", "description": "d"});
+    let first = user("FEATURE=483");
+    agent(&subs, "b2", &cycle, &first);
+    agent(
+        &subs,
+        "a1",
+        &json!({"agentType": "spec-amend"}),
+        &user("Feature 483 in /t"),
+    );
+    agent(&subs, "c-stale", &cycle, &first);
+    let old = SystemTime::now() - Duration::from_secs(WINDOW_S + 60);
+    File::options()
+        .write(true)
+        .open(subs.join("agent-c-stale.jsonl"))
+        .unwrap()
+        .set_modified(old)
+        .unwrap();
+    agent(
+        &subs,
+        "d-fidelity",
+        &json!({"agentType": "spec-fidelity"}),
+        &first,
+    );
+    agent(
+        &subs,
+        "e-done",
+        &json!({"agentType": "spec-cycle", "finished": true}),
+        &first,
+    );
+    agent(&subs, "f-other", &cycle, &user("FEATURE=484"));
+    agent(&subs, "g-nometa", &cycle, &first);
+    std::fs::remove_file(subs.join("agent-g-nometa.meta.json")).unwrap();
+    agent(&subs, "h-badmeta", &cycle, &first);
+    std::fs::write(subs.join("agent-h-badmeta.meta.json"), "{").unwrap();
+    std::fs::write(subs.join("agent-i.meta.json"), "{}").unwrap();
+    std::fs::write(subs.join("stall-ack"), "").unwrap();
+
+    let ids: Vec<String> = running(&subs, "483").into_iter().map(|r| r.id).collect();
+    assert_eq!(ids, ["a1", "b2"]);
+    let first = running(&subs, "483").into_iter().next().unwrap();
+    assert_eq!(
+        (
+            first.kind.as_str(),
+            first.description.as_str(),
+            first.age < 60
+        ),
+        ("spec-amend", "", true)
+    );
+    assert!(running(&dir.join("absent"), "483").is_empty());
+}

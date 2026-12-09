@@ -233,6 +233,32 @@ agent "$TC"
 rm "$CM/l7r-lane/findings.jsonl"
 printf '{"event": "landed", "batch": "461-1"}\n' >> "$CM/l7r-lane/lane.jsonl"
 expect_allow 'the batch landed'
+# --- 477 T295: a session's spec-cycle (or spec-amend) on a feature whose spec-cycle still runs is refused, naming it (483 on
+# 2026-12-09: a SendMessage resumed its spec-cycle, and the session dispatched a second beside it)
+SA="$W/s/sess/subagents"; mkdir -p "$SA"
+cycle() {  # cycle <kind> <prompt> [agent_id] -> sets RC and OUT
+  OUT=$(jq -nc --arg k "$1" --arg p "$2" --arg t "$W/s/sess.jsonl" --arg a "${3:-}" '{hook_event_name: "PreToolUse", tool_name: "Agent", transcript_path: $t, tool_input: {subagent_type: $k, prompt: $p}} + (if $a == "" then {} else {agent_id: $a} end)' | "$HOOK" pretool 2>&1)
+  RC=$?
+}
+printf '{"agentType":"spec-cycle","description":"483 amendment: the GM pilot review"}' > "$SA/agent-a483.meta.json"
+jq -nc '{type: "user", message: {role: "user", content: "Feature 483 in /t: amend its spec"}}' > "$SA/agent-a483.jsonl"
+SC='TREE=/t FEATURE=483 WHAT=round 2'
+cycle spec-cycle "$SC"
+[ "$RC" -eq 2 ] && grep -qF 'pool-idle: feature 483 already has a spec-cycle running (agent a483, "483 amendment: the GM pilot review"' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a second spec-cycle on 483 is not refused, got rc=$RC: $OUT"; }
+cycle spec-amend 'Feature 483 in /t: draft it'
+[ "$RC" -eq 2 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-amend beside 483's spec-cycle is not refused, got rc=$RC: $OUT"; }
+cycle spec-cycle "$SC"$'\nSPEC_CYCLE_OK: x'
+[ "$RC" -eq 2 ] && grep -qF 'SPEC_CYCLE_OK with no reason given' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a bare SPEC_CYCLE_OK passes, got rc=$RC: $OUT"; }
+cycle spec-cycle "$SC"$'\nSPEC_CYCLE_OK: its agent was stopped by hand'
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: SPEC_CYCLE_OK with its reason is refused, got rc=$RC: $OUT"; }
+for c in "spec-cycle|TREE=/t FEATURE=484 WHAT=x|" "spec-amend|Feature 483 in /t|a483" "spec-fidelity|$SC|"; do
+  IFS='|' read -r k p a <<< "$c"
+  cycle "$k" "$p" "$a"
+  [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: expected ALLOW ($c), got rc=$RC: $OUT"; }
+done
+printf '{"agentType":"spec-cycle","description":"483 amendment: the GM pilot review","finished":true}' > "$SA/agent-a483.meta.json"
+cycle spec-cycle "$SC"
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-cycle after 483's finished one is refused, got rc=$RC: $OUT"; }
 # --- 461 T152: the lane's hold (make lane-hold). Hand-ins waiting under a hold older than LANE_HOLD_STALE_S (30 minutes) hold the
 # Stop with the release command; the escape LANE_HOLD_OK with its reason passes, recorded; a passing Stop says nothing of a hold
 # (the prompt names it: test-clone-sync-hooks.sh), and another rule's block ends with the hold's one line
