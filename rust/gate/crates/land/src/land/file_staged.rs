@@ -11,7 +11,8 @@
 //! 2. the clone's tracked changes to the coordinator's own files (a feature's `tasks.md` and `request.md`, the reviewer notes, the
 //!    review ledger: `l7r_shared::coordinator`, 462 T626; a plan.md whose only change is the sections `make task-add` wrote beside
 //!    the boxes filed: `sections`, 462 T628; a feature's `report.md` and the `report/` parts it links, new or tracked: `report_path`,
-//!    462 T630), the tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`,
+//!    462 T630; a feature's `arbiter.jsonl` whose only change is done rows appended, a held home's landing wrote: `done_rows`, 477 T262),
+//!    the tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`,
 //!    `tasks-done.md`: 464 T81 stages them, 464 T95 lets them through step 1, where any other staged path still refuses), and the
 //!    paths `FILES` names, new or tracked, committed on its HEAD as `MSG` (refused with none given); any other changed path - a
 //!    dispatched agent's draft in the same clone - is left as it stands and named in one notice line, and steps 3 to 5 then run in a
@@ -293,6 +294,8 @@ fn committed(
             || report_path(p)
             || named(p, files)
             || sections::task_add_s(tree, p)?
+            // a feature's arbiter.jsonl whose only change is done rows appended - a held home's landing's (477 T262)
+            || done_rows::settled_s(tree, p)?
         {
             mine.push(p.to_owned());
         } else {
@@ -943,6 +946,7 @@ fn chosen(tree: &Path, msg: &str, files: &[String], committed: &str) -> Reply {
 
 mod carried;
 mod coverage;
+mod done_rows;
 mod held;
 mod pages;
 mod sections;

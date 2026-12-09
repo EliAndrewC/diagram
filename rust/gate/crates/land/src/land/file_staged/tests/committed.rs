@@ -97,3 +97,33 @@ fn a_deletion_already_committed_is_said_and_the_clone_s_head_is_filed() {
         said.stderr
     );
 }
+
+const LOG: &str = "specs/451-x/arbiter.jsonl";
+const OPEN: &str = "{\"trigger\":\"ask:a\",\"fix\":\"open\"}\n";
+const DONE: &str = "{\"fix_of\":\"ask:a\",\"status\":\"done\",\"note\":\"n (landed with 451-x T9)\",\"test\":\"t\",\"utc\":\"u\"}\n";
+
+/// 477 T262 (RED FIRST): a landing that settles a fix whose home `make file-staged` held back writes its done row to the clone's log
+/// (477 T254), and step 2 left that log uncommitted as another agent's draft, so the hold the row lifts stood until the session
+/// committed it by hand. A feature's arbiter.jsonl whose only change from HEAD is done rows appended is the coordinator's, committed
+/// with the filing; one holding any other change is left and named as before.
+#[test]
+fn a_held_home_s_done_row_is_committed_with_the_filing() {
+    let w = World::new("file-staged-done-row", STAGED);
+    put(&w.root, LOG, OPEN);
+    git(&w.root, &["add", "--", LOG]);
+    git(&w.root, &["commit", "-qm", "a ruling"]);
+    put(&w.root, LOG, &format!("{OPEN}{DONE}"));
+    let said = file(&w.root, "451: the done row filed", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(git(&w.root, &["status", "--porcelain", "--", LOG]), "");
+    assert_eq!(
+        git(&w.root, &["show", &format!("{STAGING}:{LOG}")]),
+        format!("{OPEN}{DONE}").trim_end()
+    );
+    // a ruling's own line beside a done row is no landing's: left and named
+    put(&w.root, LOG, &format!("{OPEN}{DONE}{OPEN}"));
+    let said = file(&w.root, "451: none", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains(LOG), "{}", said.stdout);
+    assert_ne!(git(&w.root, &["status", "--porcelain", "--", LOG]), "");
+}

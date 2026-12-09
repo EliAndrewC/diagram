@@ -34,3 +34,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T262 a landing that settles an arbiter fix whose home feature is held back leaves its done row UNCOMMITTED in the coordinator's tree's specs/<home>/arbiter.jsonl (477 T254, c4450d5f40), and the session must remember to commit it and make file-staged before the hold lifts - make file-staged (or the landing itself) should commit that row, or a Stop guard name it while it sits uncommitted
       research: rendering
+- [ ] T263 land's long_runs test a_member_the_first_term_missed_is_ended_with_the_cohort (477 T239) red on staging's tip 74f9eca619 in a whole-crate run (3 of 3 runs, base and T262's tree; passes alone, ONLY=land::long_runs): T241's 'TERM until empty, then KILL' that fixed it was ejected by 026e6863aa while T241 stands archived done - rust/gate/crates/land/src/land/long_runs.rs, long_runs/tests.rs:244
+      research: rendering
