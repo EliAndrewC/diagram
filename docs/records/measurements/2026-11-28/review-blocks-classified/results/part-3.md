@@ -47,8 +47,8 @@ ROUNDS (all dispatched by builder af8397d036cbf798d, "Closing half: 461 T81 the 
   r2  04:54:10Z..04:58:18Z ad36c6d05cb210a8b section BLOCKED (a NEW item: the coverage exit); blocks r2 aa7043e CLEAR 04:54Z;
   r3  dispatched 04:59:28Z, CLEAR (JSON rows 93-94). Landed b596ee0c4a 05:02Z, ticked 7a17fda0c5 06:17Z.
 SUB-ENTRY A (r1a + r1b):
-1. RULED: "an unlisted `[bugfix]` task of a `share` feature" is not named, against the GM's "performance fixes and process-based bugfixes
-  get priority over everything else regardless of what feature they are attached to"; "It hits the common case: ... `make task-add
+1. RULED: "an unlisted `[bugfix]` task of a `share` feature" is not named, against the GM's order that process bugfixes come
+  first (`specs/461-landing-lane/request.md`, "2026-11-28, scheduler priorities as first-class support"); "It hits the common case: ... `make task-add
   BUGFIX=1` only add[s] the tag ... a freshly filed bugfix starts out unlisted".
   WRONG OUTCOME: a free builder (through the handout paths T82 wires) is given an ordinary task of an `all` feature ahead of a freshly
   filed process bugfix; the session must remember to queue each bugfix by hand.

@@ -41,7 +41,7 @@ ROUNDS: r1 11-27 23:02-23:07 UTC a2a02ea6e023f9b45 BLOCKED (1 NOT LEGITIMATE of 
   Dispatched by MAIN; the fix is its commit e8c191f62d (23:11). No code of these sections stood in 462 (moved designs of tasks not
   yet built there). Not a task's decision review.
 1. RULED: T301's moved text says disk work "begins later ... ordered by time saved", "the reverse of what the GM asked for" on
-  2026-11-27 ("the disk cleanup tasks to be a higher priority than most of the rest of that new feature"). WRONG OUTCOME: the
+  2026-11-27 (`specs/462-efficiency-backlog/request.md`, "2026-11-27, on the order of 462's work"). WRONG OUTCOME: the
   builders' queue and `make task-start` (451 FR-013's performance-first rule) holding 462's disk tasks behind its performance
   tasks; the coordinator dispatching in the wrong order.
 2. CLASS: SCOPE-ONLY (secondary PROSE-ONLY). No code in the fix: plan.md's Summary gained the GM's order (8 lines; 5 `451 T<n>`
