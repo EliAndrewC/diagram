@@ -48,6 +48,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T298 a task left open by 'Leaves open: X -> Y' is never ticked when Y closes: 477 T01 (33f5675903, on main via lane-364) said 'Leaves open: T01 -> T270'; T270 was withdrawn as moot on 2026-12-09 and T01 stayed open, offered by the pool, refused by task-withdraw (plan section filled) and by make land outside the lane's tree, until the session ran LAND_HERE_OK - when Y is ticked or withdrawn, tick X whose own change is already on develop
       research: rendering
+- [ ] T299 the Stop guard 'A MAKE RUN THIS SESSION STARTED IS STILL RUNNING' counts a subagent's make run as the session's: on 2026-12-09 it fired three times (pids 1068320, 1591417, 1750789) on make wait-reply runs started by 483's spec-cycle agent, which waits on its own reply and notifies the session on finishing, and demanded a polling loop - skip runs whose ancestor is a live subagent of the session
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
