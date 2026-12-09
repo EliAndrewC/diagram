@@ -135,7 +135,7 @@ exits 2. The root `Makefile` is HELD.
 6. **The exits.** Green: the item 9 measurements. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** none
 8. **The budget.** One landing.
-9. **Done, measured.** `make done` green; SC-009's and SC-010's greps empty; the three files' `wc -c` before and after in pilot.md; `find measurements` showing no `measurements/2026-11-29/`, both runs under `results/`, `git-writes.py` and `CLAUDE.md` at `measurements/`; history.md's index naming each run; `git diff --stat` touching no other ident's directory; `make claims-owed KIND=process` run.
+9. **Done, measured.** `make done` green; SC-009's and SC-010's greps empty; the three files' `wc -c` before and after in pilot.md; `find measurements` showing no `measurements/2026-11-29/`, both runs under `results/`, each named in US5 scenario 11's UTC `Z` form, `git-writes.py` and `CLAUDE.md` at `measurements/`; history.md's index naming each run; `git diff --stat` touching no other ident's directory; `make claims-owed KIND=process` run.
 10. **Before moving a constant.** n/a
 11. **Before fitting things into room.** n/a
 12. **Before any fix.** nothing: a revision on review, not a defect.

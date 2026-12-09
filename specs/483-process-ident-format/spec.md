@@ -189,12 +189,12 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
 - **FR-015**: No pilot file quotes the GM; his words are named by feature and task (US5 scenario 6).
 - **FR-016**: The pilot's `self_assessment` names a measure; `measurements/` holds its runs in `results/`, indexed by
   history.md, and a CLAUDE.md naming its tools (US5 scenarios 7, 11 and 12).
-- **FR-017**: A make target prints an ident's citations and the files naming it, storing nothing, in place of FR-005's list
-  in why.md (US5 scenario 8, its named exception).
-- **FR-018**: check-process-idents refuses a new-layout ident with no run in `measurements/results/`, a `"none"` self-assessment, or a
+- **FR-017**: A make target prints an ident's citations and the files naming it, storing nothing, in place of why.md's FR-005
+  list (US5 scenario 8, its named exception).
+- **FR-018**: check-process-idents refuses a new-layout ident with no run in `measurements/results/`, a `"none"` self-assessment or a
   card not opening with the summary alone, amending FR-007 (US5 scenario 10, its named exception).
-- **FR-019**: pilot.md lists each block of the 2026-12-08 files as kept, rewritten or cut; the pilot then goes back to the GM, and
-  FR-001's gate holds until he agrees it (US5 scenario 9).
+- **FR-019**: pilot.md lists each block of the 2026-12-08 files as kept, rewritten or cut; then the pilot goes back to the GM,
+  FR-001's gate holding until he agrees it (US5 scenario 9).
 
 ## Success Criteria
 
@@ -216,11 +216,11 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
 - **SC-008** (FR-011): the commits building FR-006 to FR-009 are made before the pilot is handed to the GM for his review.
 - **SC-009** (FR-012, FR-013, FR-014): a grep of the pilot finds none of US5 scenario 1's four lines, "Files here" or a line
   opening `# COORDINATOR_ONLY_ORCHESTRATES`; each history.md entry names its option, choice, why, reopener, feature and task;
-  why.md opens with why the rule exists and is built so, and one line names its features and tasks.
-- **SC-010** (FR-015, FR-016): no phrase the 2026-12-08 pilot quoted from the GM is in it; `self_assessment` is a list; each run is in
-  `results/` with its command and listed by history.md; `measurements/CLAUDE.md` names `git-writes.py`.
+  why.md opens with why the rule exists and is built so; one line names its features and tasks.
+- **SC-010** (FR-015, FR-016): no phrase the 2026-12-08 pilot quoted from the GM remains; `self_assessment` is a list; each run is in
+  `results/<UTC time>Z/` with its command and listed by history.md; `measurements/CLAUDE.md` names `git-writes.py`.
 - **SC-011** (FR-017, FR-018): the target prints the coordinator_hooks.rs citation and WHO_MAY_WRITE_WHERE's decision.md and
-  changes no file; the check refuses a test new-layout ident lacking each of FR-018's three, and passes the tree.
+  changes no file; the check refuses a test new-layout ident lacking each of FR-018's three and passes the tree.
 - **SC-012** (FR-019): pilot.md lists every block of the 2026-12-08 files, results.md's among them.
 
 ## Review history
