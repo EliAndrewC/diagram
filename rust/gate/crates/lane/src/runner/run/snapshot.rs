@@ -211,7 +211,7 @@ fn last_hold(lane: &[Value]) -> Option<&Value> {
 /// THE QUIET RULE (the module's doc, (c)): the last batch a hold ended froze `d` and asked its row under [`HOLD_RECHECK_S`] ago; or
 /// `d` was found not to merge clean with `origin/main` as it stands (its `integrate` entry `main-<d>-<main>` filed, [`red::unmerged`]),
 /// which waits with no recheck until either tip moves (464 T11); or a red `origin/main` brought alone (477 T30, `red::base_red`) whose
-/// repair `main-<main>` is open, which waits until it is answered or main moves: the merge reads only the two tips, so a second asks nothing new (a
+/// repair `main-<main>` is open - a red's, not a taking's of that main (477 T318) - which waits until it is answered or main moves: the merge reads only the two tips, so a second asks nothing new (a
 /// hold's cut, whose prefix's merge 464 T29 rechecked here, is gone: 468 T176 holds a hold's changes out instead); or a red
 /// `staging`'s tip no longer has ended a batch frozen at `d` (465 T20, [`recheck::waits`]): `develop` moves on to the fix. The rule
 /// that holds, said as the step's decline (477 T314); none where none does.
@@ -248,12 +248,14 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> Option<String> {
     {
         return Some(format!("develop {at} does not merge clean with origin/main {}: its integrate entry waits until either tip moves (464 T11)", short(main)));
     }
-    // 477 T30: a red the base brings (`red::base_red`) waits while its repair, keyed by main's tip, is open - as does a taking of
-    // that tip of main stopped in conflict, whose entry `land`'s `take_main` keys the same (`main-<main>`)
+    // 477 T30: a red the base brings (`red::base_red`) waits while its repair, keyed by main's tip, is open. 477 T318: a taking of
+    // that tip stopped in conflict, which `land`'s `take_main` keys the same (`main-<main>`), is told apart by the `main` its
+    // take-main line gives it (a red's repair has none) and holds nothing here: `main_in_flight` (468 T136, T150) holds a `d` that
+    // does not merge clean with main, and one that does forms at once (r430 held the step 13.4 min on 2026-12-09 so)
     let base = format!("main-{main}");
     l7r_shared::builder_queue::repairs::open(l.common)
         .iter()
-        .find(|r| r.batch == base)
+        .find(|r| r.batch == base && r.main.is_empty())
         .map(|r| format!("repair {} on origin/main {} is open: no batch forms over that tip of main until it is answered or main moves (477 T30)", r.id, short(main)))
 }
 

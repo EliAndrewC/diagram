@@ -486,6 +486,32 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T318": {
+   "section_sha256": "92d1eff65b5c7d1a43524c9a96fc52f4e25d98b735d8944ed1ea16e798b5876e",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T318-D1",
+     "summary": "Key the quiet rule's base-red hold to the repair entry's `main` field being empty (a taking's entry carries `main` from its take-main line, a base red's does not) instead of the task line's `why=base`, since no `why` `base` is written (a base red's repair is `why` `main`) and adding one would move every reader of `why` `main`.",
+     "class": "within",
+     "why": "The task line (the session's build, not the GM's words) asks that the base-red rule stop treating an open taking of main as a base red; it names `why=base` as the key on a premise the plan reports is false. Keying on the mark that actually separates the two entries implements the same distinction with the same reach: base-red repairs still hold, takings no longer do. Nothing asked is dropped."
+    },
+    {
+     "id": "T318-D2",
+     "summary": "A `d` that does not merge clean with the taken main stays held, now by `main_in_flight` (468 T136, T150) alone, not by the quiet rule.",
+     "class": "within",
+     "why": "The task line itself says main_in_flight forms the clean-merging case at once and only objects to the quiet rule holding a clean-merging develop; leaving the non-clean case to main_in_flight is exactly the behavior the task line describes as correct."
+    },
+    {
+     "id": "T318-D3",
+     "summary": "Done is measured by a red-first test (a taking's entry and take-main line as `take_main` writes them over a clean-merging develop forms and lands the batch) plus the existing base-red quiet test and take-main hold tests still passing.",
+     "class": "within",
+     "why": "Enforcement of the task's own fix and of the 477 T30 behavior it must keep; verification of what was asked, not new scope."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -731,6 +757,18 @@
   },
   "### T320 Approach (checklist part A)": {
    "sha256": "afba5fbeaab7942c9f08fd1cc37b7c40d9d620cf448c3dc36da889289d2dcef7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T318 (477 T314 found the quiet rule's 477 T30 branch holding the step behind r430, a taking of main, 14:35:33Z-14:48:55Z on 2026-12-09)": {
+   "sha256": "5d43fea7530e199e382de82ad5c1d071cb93bb120e4ff8c055334ec708fc7733",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T318 Approach (checklist part A)": {
+   "sha256": "0bf7ce659e2e9c1f91260d1452c85e93f19e6dc8557464665c5a0277d944efe4",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -1694,6 +1732,34 @@
      "summary": "Order after T311 and T309; exits green on make builder-checks for the land crate, red set down via make arbiter-ask; done measured as 684 passed, 0 failed; no other land test asserts the wide scope (whole crate green).",
      "class": "within",
      "why": "Restates the approach and its measurement; no new scope, carve-out or exception."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T318 (477 T314 found the quiet rule's 477 T30 branch holding the step behind r430, a taking of main, 14:35:33Z-14:48:55Z on 2026-12-09)",
+    "### T318 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T318-D1",
+     "summary": "Key the quiet rule's base-red hold to the repair entry's `main` field being empty (a taking's entry carries `main` from its take-main line, a base red's does not) instead of the task line's `why=base`, since no `why` `base` is written (a base red's repair is `why` `main`) and adding one would move every reader of `why` `main`.",
+     "class": "within",
+     "why": "The task line (the session's build, not the GM's words) asks that the base-red rule stop treating an open taking of main as a base red; it names `why=base` as the key on a premise the plan reports is false. Keying on the mark that actually separates the two entries implements the same distinction with the same reach: base-red repairs still hold, takings no longer do. Nothing asked is dropped."
+    },
+    {
+     "id": "T318-D2",
+     "summary": "A `d` that does not merge clean with the taken main stays held, now by `main_in_flight` (468 T136, T150) alone, not by the quiet rule.",
+     "class": "within",
+     "why": "The task line itself says main_in_flight forms the clean-merging case at once and only objects to the quiet rule holding a clean-merging develop; leaving the non-clean case to main_in_flight is exactly the behavior the task line describes as correct."
+    },
+    {
+     "id": "T318-D3",
+     "summary": "Done is measured by a red-first test (a taking's entry and take-main line as `take_main` writes them over a clean-merging develop forms and lands the batch) plus the existing base-red quiet test and take-main hold tests still passing.",
+     "class": "within",
+     "why": "Enforcement of the task's own fix and of the 477 T30 behavior it must keep; verification of what was asked, not new scope."
     }
    ]
   }
