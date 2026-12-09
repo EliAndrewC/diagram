@@ -138,15 +138,19 @@ fn only_a_running_background_wait_of_this_clone_counts() {
         ),
     ] {
         put(&t, &text);
-        assert_eq!(launched(&t, &clone), want, "{text}");
+        assert_eq!(launched(&t, &clone, &dir.join("proc")), want, "{text}");
     }
     // a blob's re-emitted copy of a call is not read, and no transcript at all is no wait
     let blob = json!({"type": "api-request-blob", "message": {"role": "assistant", "content": [
         {"type": "tool_use", "id": "toolu_9", "name": "Bash", "input": {"command": "make lane-wait", "run_in_background": true}}
     ]}, "cwd": here});
     put(&t, &format!("{blob}\n{}\n", result("toolu_9", "b9")));
-    assert!(!launched(&t, &clone));
-    assert!(!launched(&dir.join("none.jsonl"), &clone));
+    assert!(!launched(&t, &clone, &dir.join("proc")));
+    assert!(!launched(
+        &dir.join("none.jsonl"),
+        &clone,
+        &dir.join("proc")
+    ));
 }
 
 #[test]
@@ -158,4 +162,121 @@ fn a_brief_make_is_make_with_builder_brief_its_one_target() {
     assert!(!super::brief_make(&argv("cargo builder-brief")));
     // no words at all is no make
     assert!(!super::brief_make(&[]));
+}
+
+/// `lines` lines of an assistant's text, about 1 KB each, naming no wait and no background task.
+fn filler(lines: usize) -> String {
+    let line = json!({"type": "assistant", "message": {"role": "assistant", "content": [
+        {"type": "text", "text": "x".repeat(1000)}
+    ]}})
+    .to_string();
+    format!("{line}\n").repeat(lines)
+}
+
+/// RED FIRST (477 T300): the newest launch is read from the transcript's end - the coordinator's 770 MB transcript was read whole
+/// from its start every Stop (1.6-7.2 s of a 3.1-15 s pool-idle Stop, 14.3G of its 16.3G instructions, 2026-12-09) - and past the
+/// newest launches asked (`NEWEST`), an older one still running is not read for.
+#[test]
+fn the_newest_launch_is_read_from_the_transcript_s_end() {
+    let dir = TempDir::new("guard-pool-idle-launched-end");
+    let clone = dir.join("c");
+    let t = dir.join("t.jsonl");
+    let wait = format!("make -C {} -s lane-wait", clone.display());
+    let there = Path::new("/elsewhere");
+    let wanted = |call: &Value, cwd: &Path| {
+        call["input"]["run_in_background"] == true
+            && super::runs_wait(super::command(call), cwd, &clone)
+    };
+    let launch =
+        |id: &str, task: &str| format!("{}\n{}\n", call(id, &wait, true, there), result(id, task));
+    let size = |p: &Path| std::fs::metadata(p).unwrap().len();
+    put(&t, &format!("{}{}", filler(3000), launch("toolu_1", "b1")));
+    let (task, read) = super::newest_read(&t, "lane-wait", &wanted, None);
+    assert_eq!(task.as_deref(), Some("b1"));
+    assert!(read < size(&t) / 2, "{read} of {} bytes read", size(&t));
+    // an older wait still running, behind three newer ones that ended: none asked past the three, its part of the file unread
+    let ended = |n: u8| {
+        format!(
+            "{}{}\n",
+            launch(&format!("toolu_{n}"), &format!("b{n}")),
+            notice(&format!("b{n}"))
+        )
+    };
+    put(
+        &t,
+        &format!(
+            "{}{}{}{}{}{}",
+            launch("toolu_0", "b0"),
+            filler(3000),
+            ended(2),
+            ended(3),
+            ended(4),
+            filler(10)
+        ),
+    );
+    let (task, read) = super::newest_read(&t, "lane-wait", &wanted, None);
+    assert_eq!(task, None);
+    assert!(read < size(&t) / 2, "{read} of {} bytes read", size(&t));
+}
+
+/// 477 T300: the reading stops at an assistant's record stamped before the session's own process began - a wait launched before
+/// it is no call of this session - and without that floor (a suite's `/proc`) reads back to the start as before.
+#[test]
+fn the_reading_stops_where_the_session_s_process_began() {
+    let dir = TempDir::new("guard-pool-idle-launched-since");
+    let clone = dir.join("c");
+    let t = dir.join("t.jsonl");
+    let wait = format!("make -C {} -s lane-wait", clone.display());
+    let wanted = |call: &Value, cwd: &Path| {
+        call["input"]["run_in_background"] == true
+            && super::runs_wait(super::command(call), cwd, &clone)
+    };
+    let old = json!({"type": "assistant", "timestamp": "2026-12-01T10:00:00.000Z", "message": {"role": "assistant", "content": [
+        {"type": "text", "text": "x".repeat(1000)}
+    ]}});
+    let launch = format!(
+        "{}\n{}\n",
+        call("toolu_0", &wait, true, Path::new("/elsewhere")),
+        result("toolu_0", "b0")
+    );
+    put(&t, &format!("{launch}{}", format!("{old}\n").repeat(3000)));
+    let (task, read) = super::newest_read(&t, "lane-wait", &wanted, Some("2026-12-09T11:00:00"));
+    assert_eq!(task, None);
+    assert!(read < 1 << 21, "{read} bytes read");
+    assert_eq!(
+        super::newest_read(&t, "lane-wait", &wanted, Some("2026-12-01T09:00:00"))
+            .0
+            .as_deref(),
+        Some("b0")
+    );
+    assert_eq!(
+        super::newest_read(&t, "lane-wait", &wanted, None)
+            .0
+            .as_deref(),
+        Some("b0")
+    );
+}
+
+/// 477 T300: the session's process start is its nearest `claude` above the hook's process, its start ticks past the boot second.
+#[test]
+fn the_session_began_when_its_claude_process_started() {
+    let proc = TempDir::new("guard-pool-idle-launched-began");
+    let stat = |pid: u32, text: String| {
+        put(&proc.join(pid.to_string()).join("stat"), &text);
+    };
+    put(&proc.join("stat"), "cpu 1 2 3\nbtime 1796000000\n");
+    // after the name: the state, the parent, seventeen fields, then the start in ticks
+    stat(20, format!("20 (claude) S 1 {}5000 x", "0 ".repeat(17)));
+    stat(21, format!("21 (bash) S 20 {}9 x", "0 ".repeat(17)));
+    assert_eq!(
+        super::session_began(&proc, 21).as_deref(),
+        Some("2026-11-30T00:54:10")
+    );
+    // no claude above it, no stat of the system or no start: no floor
+    stat(30, format!("30 (bash) S 1 {}9 x", "0 ".repeat(17)));
+    assert_eq!(super::session_began(&proc, 30), None);
+    stat(22, "22 (claude) S 1".to_owned());
+    assert_eq!(super::session_began(&proc, 22), None);
+    std::fs::remove_file(proc.join("stat")).unwrap();
+    assert_eq!(super::session_began(&proc, 21), None);
 }

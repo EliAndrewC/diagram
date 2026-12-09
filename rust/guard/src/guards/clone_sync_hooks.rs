@@ -975,7 +975,7 @@ fn refresh_mirror(cx: &Ctx, clone: &Path, midtask: &str) -> Vec<String> {
 }
 
 mod settings;
-mod solo;
+pub(crate) mod solo;
 
 #[cfg(test)]
 mod tests;

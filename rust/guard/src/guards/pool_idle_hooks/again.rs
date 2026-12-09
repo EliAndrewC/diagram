@@ -32,9 +32,10 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
     let proc = crate::shared::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
     let transcript = Path::new(field(&event.input, "transcript_path"));
     let running = waiter(Path::new(&proc), clone).map(|p| format!("pid {p}"));
-    let Some(which) = running
-        .or_else(|| launched::running(transcript, clone).map(|t| format!("background task {t}")))
-    else {
+    let Some(which) = running.or_else(|| {
+        launched::running(transcript, clone, Path::new(&proc))
+            .map(|t| format!("background task {t}"))
+    }) else {
         return Vec::new();
     };
     let log = |kind: &str, detail: &str, rule: &str| {

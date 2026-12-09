@@ -29,11 +29,41 @@ fn stat(dir: &Path) -> Option<(u32, String)> {
     Some((parent, text[open + 1..close].to_owned()))
 }
 
-/// Every process this one can read.
+/// Every process this one can read, less each `claude` that has ended ([`ended`]) or that the lane's runner started ([`runner`]).
+// GUARD_EDIT_OK: 477 T301 - fixing a slow guard: the lane runner's own agents no longer count as other sessions
 pub(crate) fn processes(proc: &Path) -> Procs {
     let dirs = std::fs::read_dir(proc).into_iter().flatten().flatten();
-    dirs.filter_map(|d| Some((d.file_name().to_str()?.parse().ok()?, stat(&d.path())?)))
-        .collect()
+    dirs.filter_map(|d| {
+        let found = stat(&d.path())?;
+        let pid = d.file_name().to_str()?.parse().ok()?;
+        (found.1 != NAME || !(ended(&d.path()) || runner(&d.path()))).then_some((pid, found))
+    })
+    .collect()
+}
+
+/// Whether the process at `dir` has ended and waits to be reaped (its state `Z` or `X`, as `lane_wake::agent::lives` reads it): no
+/// session, and its environment no longer readable (477 T301: the runner's ended builder stood so, a zombie, 2026-12-09 16:58Z).
+// GUARD_EDIT_OK: 477 T301 - an ended claude is no other session
+fn ended(dir: &Path) -> bool {
+    let stat = std::fs::read_to_string(dir.join("stat")).unwrap_or_default();
+    let state = stat
+        .rfind(')')
+        .and_then(|i| stat[i + 1..].split_whitespace().next());
+    matches!(state, Some("Z" | "X"))
+}
+
+/// Whether the process at `dir` is one the lane's runner started: its environment holds the marker, set and not empty
+/// (`shared::lane_wake::agent`). WHY (477 T301): such a session - a headless builder or tier-cycle - moves neither main nor this
+/// session's tree (a builder hands in onto `staging`, the runner itself lands), so it is no reason to sync at each prompt; counted,
+/// it made the coordinator's every prompt run `sync-with-main.sh` while one stood (clone-sync 0.7-3.3 s a prompt, 477 T288's probe,
+/// 2026-12-09). Only a `claude`'s environment is read.
+fn runner(dir: &Path) -> bool {
+    let key = format!("{}=", crate::shared::lane_wake::agent::ENV);
+    std::fs::read(dir.join("environ"))
+        .unwrap_or_default()
+        .split(|b| *b == 0)
+        .filter_map(|kv| kv.strip_prefix(key.as_bytes()))
+        .any(|v| crate::shared::lane_wake::agent::started_by(std::str::from_utf8(v).ok()))
 }
 
 /// `start` and its ancestors only: the few reads that name the session.

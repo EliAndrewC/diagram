@@ -512,6 +512,210 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T300": {
+   "section_sha256": "b19a478a274a955859f02f9c0b103060dc5a3182a16eb1421164c3a8a6b4415c",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T300-backward-read",
+     "summary": "T300: launched::newest reads the transcript from its end through the shared transcript::backward::lines (477 T288), keyed by call id, asking each wanted call newest first until one runs or three were asked; the newest-launch order becomes by call, not by result.",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-09 ask that the hooks take a fraction of a second, and asks why first: callgrind put 87.7% of the Stop's instructions in this read (observed 2026-12-09). The change in tie order (by call instead of by result) is a difference, not a wrong outcome. The plan names no defect it introduces."
+    },
+    {
+     "id": "T300-session-began-floor",
+     "summary": "T300: the backward read stops where the session's own claude process began (session_began, /proc), so that fewer than three background briefs do not send it back to the transcript's start.",
+     "class": "within",
+     "why": "This is a speed measure that leaves the decision the same, and it relies on one premise: a background task's notice reaches only the process that launched it, and a make still running is read in /proc. The plan states that premise but does not label it observed. If the premise were false, a task launched before a restart would be missed. That would be a defect, and finding it is the tests' job. It does not narrow the request."
+    },
+    {
+     "id": "T301-runner-claude-not-other-session",
+     "summary": "T301: solo::alone no longer counts a claude process the lane runner started (L7R_LANE_AGENT in its environment) as another session, so the prompt hook stops running sync-with-main.sh because of it.",
+     "class": "within",
+     "why": "This fixes a wrong outcome measured on the coordinator: /proc and solo-1000.json showed solo:false caused by the headless builder (observed 2026-12-09 16:55Z). It removes the 0.7-3.3 s prompt cost the GM asked to have looked at."
+    },
+    {
+     "id": "T301-ended-claude-not-other-session",
+     "summary": "T301: a claude process in state Z or X is not another session.",
+     "class": "within",
+     "why": "This is a separate case from the runner-started one. An ended process is no session at all, and it was observed still counted while a zombie (2026-12-09). Counting it was a wrong outcome, and the fix serves the same hook-time ask."
+    },
+    {
+     "id": "T302-byte-prefilter",
+     "summary": "T302: escalation's readers back to the GM's last message (filtered_since_gm, gm_last_at, said_since_gm) skip a byte pre-filtered tool-result-only user record without parsing it, over the shared reader; backward still parses every line for wake-calls and promise::turn.",
+     "class": "within",
+     "why": "A speed change that keeps the decisions the same, for the escalation Stop hook the GM's ask covers. The red-first test counts lines parsed (606 against 4 wanted), so it checks the cost, not the output."
+    },
+    {
+     "id": "T323-deferral",
+     "summary": "Not fixed here: pool-idle's ranking and the runners' repairs (pool-idle still 0.7-3.3 s after) are filed as T323, landing before T305.",
+     "class": "within",
+     "why": "The 0.1 s bar is the task line's (the session's build). The GM's words are 'no more than a second or two' and 'at least worth asking why'. The plan asks why: the ranking is in-process work spread over many reads, measured at 1.13G instructions. It does not relax the bar, because the rest is carried by a filed task ordered ahead of T305 and nothing is dropped. This ruling depends on T323 actually being filed in tasks.md, which the bundle cannot show."
+    },
+    {
+     "id": "T324-deferral",
+     "summary": "Not fixed here: clone-sync's Edit, three parts of 0.04-0.38 s (0.3-0.75 s in all), filed as T324, landing before T305.",
+     "class": "within",
+     "why": "Each part is under the GM's 'fraction of a second', and the parts are named by measurement. The remainder is carried by a filed, ordered task, so the request is not narrowed. This depends on T324 being filed."
+    },
+    {
+     "id": "T325-deferral",
+     "summary": "Not fixed here: promise::turn still parses every line of the turn, filed as T325, landing before T305.",
+     "class": "within",
+     "why": "Carried by a filed, ordered task, so nothing is dropped. The plan states no cost for this part. That is a gap in what was measured, not a narrowing. This depends on T325 being filed."
+    },
+    {
+     "id": "lands-before-T305",
+     "summary": "Scheduling: T323, T324 and T325 land before T305.",
+     "class": "within",
+     "why": "Ordering follow-up work ahead of a later task narrows nothing the GM asked. FR-009/SC-007 (no added tags or waits on this feature's lines) concern tasks.md lines, not plan ordering, and are not cited in this section. If the ordering is written as a (waits: ...) on T305's line, that belongs to the tasks.md check, not to this plan review."
+    },
+    {
+     "id": "constraints-no-cache-measure-first",
+     "summary": "Constraints: time the parts before changing anything, no new cache, measured as 477 T288 measured.",
+     "class": "within",
+     "why": "These follow from the brief and the GM's 'worth asking why'. They restrict method, not what is delivered."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T301": {
+   "section_sha256": "b19a478a274a955859f02f9c0b103060dc5a3182a16eb1421164c3a8a6b4415c",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T300-backward-read",
+     "summary": "T300: launched::newest reads the transcript from its end through the shared transcript::backward::lines (477 T288), keyed by call id, asking each wanted call newest first until one runs or three were asked; the newest-launch order becomes by call, not by result.",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-09 ask that the hooks take a fraction of a second, and asks why first: callgrind put 87.7% of the Stop's instructions in this read (observed 2026-12-09). The change in tie order (by call instead of by result) is a difference, not a wrong outcome. The plan names no defect it introduces."
+    },
+    {
+     "id": "T300-session-began-floor",
+     "summary": "T300: the backward read stops where the session's own claude process began (session_began, /proc), so that fewer than three background briefs do not send it back to the transcript's start.",
+     "class": "within",
+     "why": "This is a speed measure that leaves the decision the same, and it relies on one premise: a background task's notice reaches only the process that launched it, and a make still running is read in /proc. The plan states that premise but does not label it observed. If the premise were false, a task launched before a restart would be missed. That would be a defect, and finding it is the tests' job. It does not narrow the request."
+    },
+    {
+     "id": "T301-runner-claude-not-other-session",
+     "summary": "T301: solo::alone no longer counts a claude process the lane runner started (L7R_LANE_AGENT in its environment) as another session, so the prompt hook stops running sync-with-main.sh because of it.",
+     "class": "within",
+     "why": "This fixes a wrong outcome measured on the coordinator: /proc and solo-1000.json showed solo:false caused by the headless builder (observed 2026-12-09 16:55Z). It removes the 0.7-3.3 s prompt cost the GM asked to have looked at."
+    },
+    {
+     "id": "T301-ended-claude-not-other-session",
+     "summary": "T301: a claude process in state Z or X is not another session.",
+     "class": "within",
+     "why": "This is a separate case from the runner-started one. An ended process is no session at all, and it was observed still counted while a zombie (2026-12-09). Counting it was a wrong outcome, and the fix serves the same hook-time ask."
+    },
+    {
+     "id": "T302-byte-prefilter",
+     "summary": "T302: escalation's readers back to the GM's last message (filtered_since_gm, gm_last_at, said_since_gm) skip a byte pre-filtered tool-result-only user record without parsing it, over the shared reader; backward still parses every line for wake-calls and promise::turn.",
+     "class": "within",
+     "why": "A speed change that keeps the decisions the same, for the escalation Stop hook the GM's ask covers. The red-first test counts lines parsed (606 against 4 wanted), so it checks the cost, not the output."
+    },
+    {
+     "id": "T323-deferral",
+     "summary": "Not fixed here: pool-idle's ranking and the runners' repairs (pool-idle still 0.7-3.3 s after) are filed as T323, landing before T305.",
+     "class": "within",
+     "why": "The 0.1 s bar is the task line's (the session's build). The GM's words are 'no more than a second or two' and 'at least worth asking why'. The plan asks why: the ranking is in-process work spread over many reads, measured at 1.13G instructions. It does not relax the bar, because the rest is carried by a filed task ordered ahead of T305 and nothing is dropped. This ruling depends on T323 actually being filed in tasks.md, which the bundle cannot show."
+    },
+    {
+     "id": "T324-deferral",
+     "summary": "Not fixed here: clone-sync's Edit, three parts of 0.04-0.38 s (0.3-0.75 s in all), filed as T324, landing before T305.",
+     "class": "within",
+     "why": "Each part is under the GM's 'fraction of a second', and the parts are named by measurement. The remainder is carried by a filed, ordered task, so the request is not narrowed. This depends on T324 being filed."
+    },
+    {
+     "id": "T325-deferral",
+     "summary": "Not fixed here: promise::turn still parses every line of the turn, filed as T325, landing before T305.",
+     "class": "within",
+     "why": "Carried by a filed, ordered task, so nothing is dropped. The plan states no cost for this part. That is a gap in what was measured, not a narrowing. This depends on T325 being filed."
+    },
+    {
+     "id": "lands-before-T305",
+     "summary": "Scheduling: T323, T324 and T325 land before T305.",
+     "class": "within",
+     "why": "Ordering follow-up work ahead of a later task narrows nothing the GM asked. FR-009/SC-007 (no added tags or waits on this feature's lines) concern tasks.md lines, not plan ordering, and are not cited in this section. If the ordering is written as a (waits: ...) on T305's line, that belongs to the tasks.md check, not to this plan review."
+    },
+    {
+     "id": "constraints-no-cache-measure-first",
+     "summary": "Constraints: time the parts before changing anything, no new cache, measured as 477 T288 measured.",
+     "class": "within",
+     "why": "These follow from the brief and the GM's 'worth asking why'. They restrict method, not what is delivered."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T302": {
+   "section_sha256": "b19a478a274a955859f02f9c0b103060dc5a3182a16eb1421164c3a8a6b4415c",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T300-backward-read",
+     "summary": "T300: launched::newest reads the transcript from its end through the shared transcript::backward::lines (477 T288), keyed by call id, asking each wanted call newest first until one runs or three were asked; the newest-launch order becomes by call, not by result.",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-09 ask that the hooks take a fraction of a second, and asks why first: callgrind put 87.7% of the Stop's instructions in this read (observed 2026-12-09). The change in tie order (by call instead of by result) is a difference, not a wrong outcome. The plan names no defect it introduces."
+    },
+    {
+     "id": "T300-session-began-floor",
+     "summary": "T300: the backward read stops where the session's own claude process began (session_began, /proc), so that fewer than three background briefs do not send it back to the transcript's start.",
+     "class": "within",
+     "why": "This is a speed measure that leaves the decision the same, and it relies on one premise: a background task's notice reaches only the process that launched it, and a make still running is read in /proc. The plan states that premise but does not label it observed. If the premise were false, a task launched before a restart would be missed. That would be a defect, and finding it is the tests' job. It does not narrow the request."
+    },
+    {
+     "id": "T301-runner-claude-not-other-session",
+     "summary": "T301: solo::alone no longer counts a claude process the lane runner started (L7R_LANE_AGENT in its environment) as another session, so the prompt hook stops running sync-with-main.sh because of it.",
+     "class": "within",
+     "why": "This fixes a wrong outcome measured on the coordinator: /proc and solo-1000.json showed solo:false caused by the headless builder (observed 2026-12-09 16:55Z). It removes the 0.7-3.3 s prompt cost the GM asked to have looked at."
+    },
+    {
+     "id": "T301-ended-claude-not-other-session",
+     "summary": "T301: a claude process in state Z or X is not another session.",
+     "class": "within",
+     "why": "This is a separate case from the runner-started one. An ended process is no session at all, and it was observed still counted while a zombie (2026-12-09). Counting it was a wrong outcome, and the fix serves the same hook-time ask."
+    },
+    {
+     "id": "T302-byte-prefilter",
+     "summary": "T302: escalation's readers back to the GM's last message (filtered_since_gm, gm_last_at, said_since_gm) skip a byte pre-filtered tool-result-only user record without parsing it, over the shared reader; backward still parses every line for wake-calls and promise::turn.",
+     "class": "within",
+     "why": "A speed change that keeps the decisions the same, for the escalation Stop hook the GM's ask covers. The red-first test counts lines parsed (606 against 4 wanted), so it checks the cost, not the output."
+    },
+    {
+     "id": "T323-deferral",
+     "summary": "Not fixed here: pool-idle's ranking and the runners' repairs (pool-idle still 0.7-3.3 s after) are filed as T323, landing before T305.",
+     "class": "within",
+     "why": "The 0.1 s bar is the task line's (the session's build). The GM's words are 'no more than a second or two' and 'at least worth asking why'. The plan asks why: the ranking is in-process work spread over many reads, measured at 1.13G instructions. It does not relax the bar, because the rest is carried by a filed task ordered ahead of T305 and nothing is dropped. This ruling depends on T323 actually being filed in tasks.md, which the bundle cannot show."
+    },
+    {
+     "id": "T324-deferral",
+     "summary": "Not fixed here: clone-sync's Edit, three parts of 0.04-0.38 s (0.3-0.75 s in all), filed as T324, landing before T305.",
+     "class": "within",
+     "why": "Each part is under the GM's 'fraction of a second', and the parts are named by measurement. The remainder is carried by a filed, ordered task, so the request is not narrowed. This depends on T324 being filed."
+    },
+    {
+     "id": "T325-deferral",
+     "summary": "Not fixed here: promise::turn still parses every line of the turn, filed as T325, landing before T305.",
+     "class": "within",
+     "why": "Carried by a filed, ordered task, so nothing is dropped. The plan states no cost for this part. That is a gap in what was measured, not a narrowing. This depends on T325 being filed."
+    },
+    {
+     "id": "lands-before-T305",
+     "summary": "Scheduling: T323, T324 and T325 land before T305.",
+     "class": "within",
+     "why": "Ordering follow-up work ahead of a later task narrows nothing the GM asked. FR-009/SC-007 (no added tags or waits on this feature's lines) concern tasks.md lines, not plan ordering, and are not cited in this section. If the ordering is written as a (waits: ...) on T305's line, that belongs to the tasks.md check, not to this plan review."
+    },
+    {
+     "id": "constraints-no-cache-measure-first",
+     "summary": "Constraints: time the parts before changing anything, no new cache, measured as 477 T288 measured.",
+     "class": "within",
+     "why": "These follow from the brief and the GM's 'worth asking why'. They restrict method, not what is delivered."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -769,6 +973,18 @@
   },
   "### T318 Approach (checklist part A)": {
    "sha256": "0bf7ce659e2e9c1f91260d1452c85e93f19e6dc8557464665c5a0277d944efe4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T300, T301, T302 (bundle)": {
+   "sha256": "c6d1735b1dadaa0ea1c86732d159ee3efb013eac21de35fb2912140515ef5527",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T300, T301, T302 Approach (checklist part A)": {
+   "sha256": "37d626c5a3a5f226459b138dc89c3df188f7574e64f794182be11219c08594ec",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -1760,6 +1976,76 @@
      "summary": "Done is measured by a red-first test (a taking's entry and take-main line as `take_main` writes them over a clean-merging develop forms and lands the batch) plus the existing base-red quiet test and take-main hold tests still passing.",
      "class": "within",
      "why": "Enforcement of the task's own fix and of the 477 T30 behavior it must keep; verification of what was asked, not new scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T300, T301, T302 (bundle)",
+    "### T300, T301, T302 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T300-backward-read",
+     "summary": "T300: launched::newest reads the transcript from its end through the shared transcript::backward::lines (477 T288), keyed by call id, asking each wanted call newest first until one runs or three were asked; the newest-launch order becomes by call, not by result.",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-09 ask that the hooks take a fraction of a second, and asks why first: callgrind put 87.7% of the Stop's instructions in this read (observed 2026-12-09). The change in tie order (by call instead of by result) is a difference, not a wrong outcome. The plan names no defect it introduces."
+    },
+    {
+     "id": "T300-session-began-floor",
+     "summary": "T300: the backward read stops where the session's own claude process began (session_began, /proc), so that fewer than three background briefs do not send it back to the transcript's start.",
+     "class": "within",
+     "why": "This is a speed measure that leaves the decision the same, and it relies on one premise: a background task's notice reaches only the process that launched it, and a make still running is read in /proc. The plan states that premise but does not label it observed. If the premise were false, a task launched before a restart would be missed. That would be a defect, and finding it is the tests' job. It does not narrow the request."
+    },
+    {
+     "id": "T301-runner-claude-not-other-session",
+     "summary": "T301: solo::alone no longer counts a claude process the lane runner started (L7R_LANE_AGENT in its environment) as another session, so the prompt hook stops running sync-with-main.sh because of it.",
+     "class": "within",
+     "why": "This fixes a wrong outcome measured on the coordinator: /proc and solo-1000.json showed solo:false caused by the headless builder (observed 2026-12-09 16:55Z). It removes the 0.7-3.3 s prompt cost the GM asked to have looked at."
+    },
+    {
+     "id": "T301-ended-claude-not-other-session",
+     "summary": "T301: a claude process in state Z or X is not another session.",
+     "class": "within",
+     "why": "This is a separate case from the runner-started one. An ended process is no session at all, and it was observed still counted while a zombie (2026-12-09). Counting it was a wrong outcome, and the fix serves the same hook-time ask."
+    },
+    {
+     "id": "T302-byte-prefilter",
+     "summary": "T302: escalation's readers back to the GM's last message (filtered_since_gm, gm_last_at, said_since_gm) skip a byte pre-filtered tool-result-only user record without parsing it, over the shared reader; backward still parses every line for wake-calls and promise::turn.",
+     "class": "within",
+     "why": "A speed change that keeps the decisions the same, for the escalation Stop hook the GM's ask covers. The red-first test counts lines parsed (606 against 4 wanted), so it checks the cost, not the output."
+    },
+    {
+     "id": "T323-deferral",
+     "summary": "Not fixed here: pool-idle's ranking and the runners' repairs (pool-idle still 0.7-3.3 s after) are filed as T323, landing before T305.",
+     "class": "within",
+     "why": "The 0.1 s bar is the task line's (the session's build). The GM's words are 'no more than a second or two' and 'at least worth asking why'. The plan asks why: the ranking is in-process work spread over many reads, measured at 1.13G instructions. It does not relax the bar, because the rest is carried by a filed task ordered ahead of T305 and nothing is dropped. This ruling depends on T323 actually being filed in tasks.md, which the bundle cannot show."
+    },
+    {
+     "id": "T324-deferral",
+     "summary": "Not fixed here: clone-sync's Edit, three parts of 0.04-0.38 s (0.3-0.75 s in all), filed as T324, landing before T305.",
+     "class": "within",
+     "why": "Each part is under the GM's 'fraction of a second', and the parts are named by measurement. The remainder is carried by a filed, ordered task, so the request is not narrowed. This depends on T324 being filed."
+    },
+    {
+     "id": "T325-deferral",
+     "summary": "Not fixed here: promise::turn still parses every line of the turn, filed as T325, landing before T305.",
+     "class": "within",
+     "why": "Carried by a filed, ordered task, so nothing is dropped. The plan states no cost for this part. That is a gap in what was measured, not a narrowing. This depends on T325 being filed."
+    },
+    {
+     "id": "lands-before-T305",
+     "summary": "Scheduling: T323, T324 and T325 land before T305.",
+     "class": "within",
+     "why": "Ordering follow-up work ahead of a later task narrows nothing the GM asked. FR-009/SC-007 (no added tags or waits on this feature's lines) concern tasks.md lines, not plan ordering, and are not cited in this section. If the ordering is written as a (waits: ...) on T305's line, that belongs to the tasks.md check, not to this plan review."
+    },
+    {
+     "id": "constraints-no-cache-measure-first",
+     "summary": "Constraints: time the parts before changing anything, no new cache, measured as 477 T288 measured.",
+     "class": "within",
+     "why": "These follow from the brief and the GM's 'worth asking why'. They restrict method, not what is delivered."
     }
    ]
   }

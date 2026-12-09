@@ -117,3 +117,25 @@ fn the_forced_answer_and_the_look() {
             || !alone(None, &proc, &dir("look-none2"), 1.0, 99)
     );
 }
+
+/// RED FIRST (477 T301): a `claude` the lane's runner started (its environment's `L7R_LANE_AGENT` marker set), or one ended (a zombie), is no other session -
+/// it moves neither main nor the session's tree - so the prompt's sync is not run for it; a marker left empty marks nothing. WHY:
+/// while the runner's headless builders and tier-cycles stood, the coordinator's every prompt ran `sync-with-main.sh` (clone-sync
+/// 0.7-3.3 s a prompt, 477 T288's probe, 2026-12-09).
+#[test]
+fn a_claude_the_lane_s_runner_started_is_no_other_session() {
+    let (proc, cache) = (dir("runner"), dir("runner-cache"));
+    fake(&proc, 5, "5 (claude) S 1 x");
+    fake(&proc, 8, "8 (claude) S 1 x");
+    std::fs::write(
+        proc.join("8/environ"),
+        b"PATH=/bin\0L7R_LANE_AGENT=lane-12\0",
+    )
+    .unwrap();
+    // nor is one that has ended and waits to be reaped, its environment no longer readable
+    fake(&proc, 10, "10 (claude) Z 1 x");
+    assert!(alone(None, &proc, &cache, 1.0, 5));
+    fake(&proc, 9, "9 (claude) S 1 x");
+    std::fs::write(proc.join("9/environ"), b"L7R_LANE_AGENT=\0").unwrap();
+    assert!(!alone(None, &proc, &dir("runner-cache2"), 1.0, 5));
+}

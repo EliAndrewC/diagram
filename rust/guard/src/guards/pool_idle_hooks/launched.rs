@@ -6,9 +6,8 @@
 //! `backgroundTaskId` read by `set_down_hooks::still_running`, the reading `finished-run` makes) counts as the wait running.
 // GUARD_EDIT_OK: feature 470 T33 - fixing a guard that fires on correct work: a lane-wait whose notice is on its way read as none
 
-use std::collections::HashSet;
-use std::fs::File;
-use std::io::{BufRead, BufReader};
+use std::borrow::Cow;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -16,6 +15,7 @@ use serde_json::Value;
 use crate::guards::set_down_hooks::still_running;
 use crate::guards::stall_watchdog_hooks::pass;
 use crate::shared::shape::shlex;
+use crate::shared::transcript::backward::lines;
 
 /// A request blob re-emits the history sent to the model, a call's copy among it: not read (as `set_down_hooks` reads none).
 const BLOB: &[u8] = br#"{"type":"api-request-blob""#;
@@ -25,14 +25,14 @@ const BLOB: &[u8] = br#"{"type":"api-request-blob""#;
 const NEWEST: usize = 3;
 
 /// Whether the session's transcript holds a background Bash call running a `make lane-wait` of `clone` that has not yet ended.
-pub(crate) fn launched(transcript: &Path, clone: &Path) -> bool {
-    running(transcript, clone).is_some()
+pub(crate) fn launched(transcript: &Path, clone: &Path, proc: &Path) -> bool {
+    running(transcript, clone, proc).is_some()
 }
 
 // GUARD_EDIT_OK: feature 468 T216 - the running wait's task id, which a second start's refusal names
 /// The background task id of the newest such call still running, if any.
-pub(crate) fn running(transcript: &Path, clone: &Path) -> Option<String> {
-    newest(transcript, "lane-wait", &|call, cwd| {
+pub(crate) fn running(transcript: &Path, clone: &Path, proc: &Path) -> Option<String> {
+    newest(transcript, proc, "lane-wait", &|call, cwd| {
         call["input"]["run_in_background"] == true && runs_wait(command(call), cwd, clone)
     })
 }
@@ -40,8 +40,8 @@ pub(crate) fn running(transcript: &Path, clone: &Path) -> Option<String> {
 // GUARD_EDIT_OK: feature 477 T253 - a background make builder-brief of the clone with no notice yet is the pick's handout
 /// The background task id of the newest Bash call of the session's transcript running a `make builder-brief` of `clone` that has
 /// not yet ended (477 T253): any call with a background result, a foreground one the harness moved there too.
-pub(crate) fn briefing(transcript: &Path, clone: &Path) -> Option<String> {
-    newest(transcript, "builder-brief", &|call, cwd| {
+pub(crate) fn briefing(transcript: &Path, clone: &Path, proc: &Path) -> Option<String> {
+    newest(transcript, proc, "builder-brief", &|call, cwd| {
         runs_make(command(call), cwd, clone, brief_make)
     })
 }
@@ -62,34 +62,104 @@ pub(crate) fn brief_make(argv: &[String]) -> bool {
 // GUARD_EDIT_OK: feature 477 T253 - the transcript's reading shared by the lane-wait and the brief, each naming the call it wants
 /// The task id of the newest of the transcript's Bash calls that `wanted` takes (the call's block, its record's `cwd`) and whose
 /// background task has not yet ended - only lines naming `needle` or a background task parsed.
+// GUARD_EDIT_OK: 477 T300 - read back no further than the session's own process began (`proc` its `/proc`)
 fn newest(
     transcript: &Path,
+    proc: &Path,
     needle: &str,
     wanted: &dyn Fn(&Value, &Path) -> bool,
 ) -> Option<String> {
-    let Ok(file) = File::open(transcript) else {
-        return None;
-    };
-    let mut reader = BufReader::new(file);
-    let (mut calls, mut tasks) = (HashSet::new(), Vec::new());
-    let mut raw = Vec::new();
-    while reader.read_until(b'\n', &mut raw).unwrap_or(0) > 0 {
-        let line = String::from_utf8_lossy(&raw);
-        let read = line.contains(needle) || line.contains("backgroundTaskId");
-        if !raw.starts_with(BLOB) && read {
-            if let Ok(record) = serde_json::from_str::<Value>(&line) {
-                calls.extend(called(&record, wanted));
-                tasks.extend(started(&record, &calls));
+    let since = session_began(proc, std::process::id());
+    newest_read(transcript, needle, wanted, since.as_deref()).0
+}
+
+// GUARD_EDIT_OK: 477 T300 - fixing a slow guard: the transcript read from its end, the newest launches asked as before
+/// [`newest`] and the bytes of the transcript read for it (477 T300): read from its END (`transcript::backward::lines`) - each
+/// result's background task kept by its call's id, then each wanted call met (newest first) asked whether its task still runs -
+/// until one runs or [`NEWEST`] were asked. Only a line naming `needle` or a background task, outside a request blob, is parsed.
+/// WHY: the coordinator's 770 MB transcript was read whole from its start at every Stop (1.6-7.2 s of a 3.1-15 s pool-idle Stop,
+/// 14.3G of its 16.3G instructions, 2026-12-09), and its newest launches lie at its end. The launches are taken newest by their
+/// call, where the whole reading took them by their result: the two differ only where two background results came back in the
+/// other order from their calls.
+fn newest_read(
+    transcript: &Path,
+    needle: &str,
+    wanted: &dyn Fn(&Value, &Path) -> bool,
+    since: Option<&str>,
+) -> (Option<String>, u64) {
+    let (mut tasks, mut asked, mut found) = (HashMap::new(), 0, None);
+    let read = lines(transcript, &mut |raw| {
+        if raw.starts_with(BLOB) {
+            return false;
+        }
+        let line =
+            std::str::from_utf8(raw).map_or_else(|_| String::from_utf8_lossy(raw), Cow::Borrowed);
+        if since.is_some_and(|s| before(&line, s)) {
+            return true;
+        }
+        if !line.contains(needle) && !line.contains("backgroundTaskId") {
+            return false;
+        }
+        let Ok(record) = serde_json::from_str::<Value>(&line) else {
+            return false;
+        };
+        tasks.extend(results(&record));
+        for id in called(&record, wanted).into_iter().rev() {
+            let Some(task) = tasks.get(&id) else {
+                continue;
+            };
+            asked += 1;
+            if still_running(transcript, task).unwrap_or(false) {
+                found = Some(task.clone());
+                return true;
+            }
+            if asked == NEWEST {
+                return true;
             }
         }
-        raw.clear();
-    }
-    // GUARD_EDIT_OK: feature 468 T216 - the newest running task's id returned, not only whether one runs
-    tasks
-        .into_iter()
-        .rev()
-        .take(NEWEST)
-        .find(|t| still_running(transcript, t).unwrap_or(false))
+        false
+    });
+    (found, read.unwrap_or(0))
+}
+
+// GUARD_EDIT_OK: 477 T300 - the reading's floor: the session's own process start
+/// The second (UTC, `YYYY-MM-DDTHH:MM:SS`) the session's own `claude` process began - the nearest `claude` above the process `own`,
+/// read from `proc` (`/proc`) - or None where none stands above it (a suite's, or a hook run by hand). WHY (477 T300): a background
+/// task belongs to the process that launched it, whose notice reaches it alone; one launched before this process began is no
+/// running call of this session, and a make it ran that still runs is read in `/proc`. So [`newest_read`] reads back no further:
+/// the coordinator's newest background briefs, fewer than [`NEWEST`], had it read its 770 MB transcript to the start every Stop
+/// (6-12 s, 2026-12-09 17:30Z, load 41-55).
+pub(crate) fn session_began(proc: &Path, own: u32) -> Option<String> {
+    use crate::guards::clone_sync_hooks::solo;
+    let pid = solo::session(&solo::chain(own, proc), own)?;
+    let boot: u64 = std::fs::read_to_string(proc.join("stat"))
+        .ok()?
+        .lines()
+        .find_map(|l| l.strip_prefix("btime "))?
+        .trim()
+        .parse()
+        .ok()?;
+    let stat = std::fs::read_to_string(proc.join(pid.to_string()).join("stat")).ok()?;
+    // the fields after the name in parentheses, the state first: the start, in ticks of 1/100 s since boot, is the twentieth
+    let ticks: u64 = stat[stat.rfind(')')? + 1..]
+        .split_whitespace()
+        .nth(19)?
+        .parse()
+        .ok()?;
+    let (y, mo, d, h, mi, s) = crate::shared::log::civil(boot + ticks / 100);
+    Some(format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}"))
+}
+
+/// Whether `line` is an assistant's record stamped before `since` (its `timestamp`'s second): the point [`newest_read`] stops at.
+/// An assistant's record alone, which is written when it is said - a queued notice can be written after a later record, stamped
+/// with its enqueue (477 T299).
+fn before(line: &str, since: &str) -> bool {
+    const STAMP: &str = r#""timestamp":""#;
+    line.contains(r#""type":"assistant""#)
+        && line
+            .find(STAMP)
+            .and_then(|at| line.get(at + STAMP.len()..at + STAMP.len() + 19))
+            .is_some_and(|stamp| stamp < since)
 }
 
 /// The record's content blocks.
@@ -111,25 +181,20 @@ fn called(record: &Value, wanted: &dyn Fn(&Value, &Path) -> bool) -> Vec<String>
         .collect()
 }
 
-/// The background task ids a record's results give the calls of `calls`.
-fn started(record: &Value, calls: &HashSet<String>) -> Vec<String> {
+/// The background task a record's result gives, by the id of each call its result blocks answer (a call is read after its result).
+// GUARD_EDIT_OK: 477 T300 - the results read before their calls (from the end): each kept by the id of the call it answers
+fn results(record: &Value) -> Vec<(String, String)> {
     let Some(task) = record
         .pointer("/toolUseResult/backgroundTaskId")
         .and_then(Value::as_str)
     else {
         return Vec::new();
     };
-    let ours = blocks(record).any(|b| {
-        b["type"] == "tool_result"
-            && b["tool_use_id"]
-                .as_str()
-                .is_some_and(|id| calls.contains(id))
-    });
-    if ours {
-        vec![task.to_owned()]
-    } else {
-        Vec::new()
-    }
+    blocks(record)
+        .filter(|b| b["type"] == "tool_result")
+        .filter_map(|b| b["tool_use_id"].as_str())
+        .map(|id| (id.to_owned(), task.to_owned()))
+        .collect()
 }
 
 /// Whether `command`, run in `cwd`, runs a `make lane-wait` whose directory lies in `clone`: its words split at `|`, `||`, `&&`, `;`

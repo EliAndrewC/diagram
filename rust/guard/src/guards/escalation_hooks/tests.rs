@@ -481,7 +481,8 @@ fn a_gm_message_is_told_from_a_hook_echo() {
     let tr = transcript(&d, &[blocks, meta, echo, tool, bare]);
     assert_eq!(super::gm_last_at(&tr), "b");
     let path = d.join("big.jsonl");
-    let padding = "x".repeat(usize::try_from(super::CHUNK).unwrap());
+    // a line longer than the shared reader's step (`transcript::backward`, 1 MiB)
+    let padding = "x".repeat(1 << 20);
     std::fs::write(
         &path,
         format!(
@@ -593,4 +594,29 @@ fn a_session_the_lane_s_runner_started_neither_arms_nor_spends_the_coordinator_s
     assert!(its_review.is_empty(), "{its_review:?}");
     assert_eq!(armed(&d), "settlement-review");
     assert!(refused(&stop(&d), "FINDINGS UNFILTERED: settlement-review"));
+}
+
+/// RED FIRST (477 T302): on the way back to the GM's last message, a line that cannot be his message, the filter's dispatch or the
+/// session's words - a tool's result, a call - is passed by its bytes, never parsed. WHY: every line back to his last message was
+/// parsed as JSON, 0.17-0.64 s a Stop on the coordinator's 770 MB transcript (477 T288's probe, 2026-12-09), most of them tools'
+/// results.
+#[test]
+fn a_tool_result_is_not_parsed_on_the_way_back_to_the_gm() {
+    let d = world("parsed");
+    let result = json!({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_1", "content": "ok"}]}});
+    let call = json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": "ls"}}]}});
+    let said =
+        json!({"type": "assistant", "message": {"content": [{"type": "text", "text": "Done."}]}});
+    let mut rows = vec![gm("2026-11-08T01:00:00Z")];
+    for _ in 0..100 {
+        rows.extend([call.clone(), result.clone()]);
+    }
+    rows.push(said);
+    let tr = transcript(&d, &rows);
+    super::PARSED.with(|n| n.set(0));
+    assert!(!filtered_since_gm(&tr));
+    assert_eq!(super::gm_last_at(&tr), "2026-11-08T01:00:00");
+    assert_eq!(super::said_since_gm(&tr), "Done.");
+    // the GM's message read by each of the three, and the session's words by the last
+    assert_eq!(super::PARSED.with(std::cell::Cell::get), 4);
 }

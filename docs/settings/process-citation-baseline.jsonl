@@ -479,7 +479,6 @@
 {"file":"rust/guard/src/guards/clone_sync_hooks/solo.rs","name":"CACHE_S","kind":"rust","init":"300.0"}
 {"file":"rust/guard/src/guards/coordinator_hooks.rs","name":"PERMIT_SECONDS","kind":"rust","init":"600.0"}
 {"file":"rust/guard/src/guards/coordinator_hooks/logs.rs","name":"ONE_LINE_COMMANDS","kind":"rust","init":"2"}
-{"file":"rust/guard/src/guards/escalation_hooks.rs","name":"CHUNK","kind":"rust","init":"1 << 20"}
 {"file":"rust/guard/src/guards/escalation_hooks/owed.rs","name":"HOLD_MINUTES","kind":"rust","init":"60"}
 {"file":"rust/guard/src/guards/escalation_hooks/owed.rs","name":"WAIT_MINUTES","kind":"rust","init":"10"}
 {"file":"rust/guard/src/guards/escalation_hooks/owed.rs","name":"NOTED","kind":"rust","init":"3"}

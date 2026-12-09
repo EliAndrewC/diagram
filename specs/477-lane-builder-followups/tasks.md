@@ -64,6 +64,12 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T326 make builder-checks compiles a changed crate's dependents (477 T281) but does not run their tests, so 477 T311's change to the plan crate's tick scope passed its builder-checks while the land crate's two tick tests (which asserted the old scope) went red on develop - fixed only by 477 T320 after check-2159/2160/2161 stood red on develop for over an hour; run the dependents' tests that read the changed crate's changed functions (the rustc crate's kept readers scan already maps tests to what they read), or every dependent's tests where that is cheap
       research: rendering
+- [ ] T323 pool-idle-hooks' Stop past the transcript read (477 T300's probe, 2026-12-09 17:00-17:40Z, load 30-55): the ranking (shared builder_queue::policy::ranked_in) 1.1-4.9 s wall, 1.13G instructions, spread over its reads (preload 0.2-0.75 s, boards 0.2-0.77, on_main 0.19-0.79, open_unqueued 0.17-0.83, gather 0.3-1.8; 37 git children 0.32 s in all), and runner_held_in's open repairs 0.3-2.6 s - measure under a quiet load and cut the Stop's pool rule under 0.1 s, or justify it; and lane_wake::owed::dispatched reads the whole transcript into memory (read_to_string) whenever an owed line stands
+      research: rendering
+- [ ] T324 clone-sync-hooks' Edit PreToolUse 0.3-0.75 s on the coordinator (477 T300's probe, 2026-12-09, load 30-50): git status --porcelain 0.04-0.38 s, misrouted's live-claim scan over .clones/.session-clones (2,869 files, 1,289 non-empty read) 0.05-0.23 s where only the live sessions' claims (the sessions listing it already reads) can refuse, behind's four git calls 0.04-0.29 s (rust/guard/src/guards/clone_sync_hooks.rs pretool) - cut under 0.1 s
+      research: rendering
+- [ ] T325 escalation-hooks' Stop still 0.23-1.04 s after 477 T302's pre-filter (alternating probe 2026-12-09 17:39Z, load 47-53; 0.36-1.49 s before): promise::turn parses every line back to the turn's start, tools' results with them (rust/guard/src/guards/escalation_hooks/promise.rs turn) - pre-filter it as T302 did filtered_since_gm, gm_last_at and said_since_gm, and time its other reads
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

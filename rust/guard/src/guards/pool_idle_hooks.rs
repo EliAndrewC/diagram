@@ -277,7 +277,7 @@ fn judge_lane_in(
         )
     };
     // GUARD_EDIT_OK: feature 470 T33 - a lane-wait the transcript says still runs counts: `/proc` read after it exited, its notice on its way
-    let waiting = || waits(proc, clone) || launched::launched(transcript, clone);
+    let waiting = || waits(proc, clone) || launched::launched(transcript, clone, proc);
     if let Some(why) = reason(&LANE_ESCAPE, field(input, "last_assistant_message")) {
         return match owed {
             _ if !enough(&why) => Lane::NoReason,

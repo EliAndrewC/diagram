@@ -20,7 +20,7 @@ pub(crate) fn running(input: &Value, clone: &Path, proc: &Path) -> Option<String
     });
     pid.map(|p| format!("pid {p}")).or_else(|| {
         let transcript = Path::new(field(input, "transcript_path"));
-        launched::briefing(transcript, clone).map(|t| format!("background task {t}"))
+        launched::briefing(transcript, clone, proc).map(|t| format!("background task {t}"))
     })
 }
 

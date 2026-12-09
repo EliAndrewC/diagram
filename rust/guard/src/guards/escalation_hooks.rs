@@ -15,8 +15,7 @@
 //! passes, since its return wakes the session; then the turn is refused once for it.
 
 use std::collections::BTreeSet;
-use std::fs::File;
-use std::io::{self, Read, Seek, SeekFrom};
+use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -44,8 +43,6 @@ pub const GUARD: Guard = Guard {
 /// The agents whose findings reach the GM: a short, stated roster, so a new reviewer is a deliberate addition.
 const REVIEW_AGENTS: [&str; 3] = ["settlement-review", "building-review", "size-audit"];
 const FILTER: &str = "escalation-check";
-/// CONVENTION: how much of a transcript is read at a time from its end, as `hm_gm_question.py` read it.
-const CHUNK: u64 = 1 << 20;
 
 const TOLD_AT_DISPATCH: &str = "A review is running, so its findings will need the escalation-check filter before any of them reach the GM: dispatch `escalation-check` with your DRAFT writeup as the prompt, and it returns keep/cut/rewrite per item with the norms it could not verify. The GM asked for this after three findings reached them that no project norm supported (2026-09-12). If you will relay nothing, say so with ESCALATION_OK=\"<reason>\".";
 
@@ -274,34 +271,53 @@ fn sorted(text: &str) -> (Pairs, Pairs) {
     (asks, offers)
 }
 
+#[cfg(test)]
+thread_local! {
+    // GUARD_EDIT_OK: 477 T302 - the lines parsed on this thread, for the test that pins the pre-filter
+    // PROCESS: NONE (a test count)
+    pub(crate) static PARSED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// The transcript's records, last first, read from the end (a main transcript runs to hundreds of MB), until `visit` says stop.
 // GUARD_EDIT_OK: feature 470 T60 - shared with wake-calls-hooks, unchanged
+// GUARD_EDIT_OK: 477 T302 - fixing a slow guard: the shared reader from the end, every line still parsed for its callers
 pub(crate) fn backward(path: &str, visit: &mut dyn FnMut(&Value) -> bool) -> io::Result<()> {
-    let mut file = File::open(path)?;
-    let mut pos = file.seek(SeekFrom::End(0))?;
-    let mut tail: Vec<u8> = Vec::new();
-    while pos > 0 {
-        let step = CHUNK.min(pos);
-        pos -= step;
-        file.seek(SeekFrom::Start(pos))?;
-        let mut piece = vec![0; usize::try_from(step).unwrap_or(0)];
-        file.read_exact(&mut piece)?;
-        piece.append(&mut tail);
-        let mut parts: Vec<&[u8]> = piece.split(|b| *b == b'\n').collect();
-        let first = parts.remove(0);
-        for raw in parts.iter().rev() {
-            if let Ok(rec) = serde_json::from_slice::<Value>(raw) {
-                if visit(&rec) {
-                    return Ok(());
-                }
-            }
+    backward_where(path, &|_| true, visit)
+}
+
+/// [`backward`] over the lines `keep` takes by their bytes alone, the others never parsed (477 T302): read by the shared reader
+/// from the transcript's end (`transcript::backward::lines`, 477 T288). WHY: the rules that read back to the GM's last message parsed
+/// every line on the way, most of them tools' results - 0.17-0.64 s a Stop on the coordinator's 770 MB transcript (477 T288's
+/// probe, 2026-12-09).
+pub(crate) fn backward_where(
+    path: &str,
+    keep: &dyn Fn(&[u8]) -> bool,
+    visit: &mut dyn FnMut(&Value) -> bool,
+) -> io::Result<()> {
+    crate::shared::transcript::backward::lines(Path::new(path), &mut |raw| {
+        if !keep(raw) {
+            return false;
         }
-        tail = first.to_vec();
-    }
-    if let Ok(rec) = serde_json::from_slice::<Value>(&tail) {
-        visit(&rec);
-    }
-    Ok(())
+        #[cfg(test)]
+        PARSED.with(|n| n.set(n.get() + 1));
+        serde_json::from_slice::<Value>(raw).is_ok_and(|rec| visit(&rec))
+    })
+    .map(|_| ())
+}
+
+/// Whether `raw` names `word` (a quoted JSON key and value, or a name, as the transcript writes it, compact).
+fn names(raw: &[u8], word: &str) -> bool {
+    std::str::from_utf8(raw).map_or_else(
+        |_| String::from_utf8_lossy(raw).contains(word),
+        |s| s.contains(word),
+    )
+}
+
+/// Whether the line `raw` may be the GM's message ([`is_gm_message`]) by its bytes: a user record that is not a tool's result alone -
+/// a result's line names a `tool_use_id` and, where it holds no block of words (`"type":"text"`), nothing the GM said.
+fn may_be_gm(raw: &[u8]) -> bool {
+    names(raw, r#""type":"user""#)
+        && (!names(raw, r#""tool_use_id""#) || names(raw, r#""type":"text""#))
 }
 
 fn is_gm_message(rec: &Value) -> bool {
@@ -322,26 +338,30 @@ fn is_gm_message(rec: &Value) -> bool {
 /// Was `escalation-check` dispatched after the GM's last message? True when the transcript cannot be read: never refuse on one the hook cannot see.
 fn filtered_since_gm(path: &str) -> bool {
     let mut seen = false;
-    let read = backward(path, &mut |rec| {
-        if is_gm_message(rec) {
-            return true;
-        }
-        let blocks = rec.pointer("/message/content").and_then(Value::as_array);
-        let filter = field(rec, "type") == "assistant"
-            && blocks.into_iter().flatten().any(|x| {
-                field(x, "type") == "tool_use"
-                    && ["Agent", "Task"].contains(&field(x, "name"))
-                    && x.pointer("/input/subagent_type").and_then(Value::as_str) == Some(FILTER)
-            });
-        seen = filter;
-        filter
-    });
+    let read = backward_where(
+        path,
+        &|raw| may_be_gm(raw) || names(raw, FILTER),
+        &mut |rec| {
+            if is_gm_message(rec) {
+                return true;
+            }
+            let blocks = rec.pointer("/message/content").and_then(Value::as_array);
+            let filter = field(rec, "type") == "assistant"
+                && blocks.into_iter().flatten().any(|x| {
+                    field(x, "type") == "tool_use"
+                        && ["Agent", "Task"].contains(&field(x, "name"))
+                        && x.pointer("/input/subagent_type").and_then(Value::as_str) == Some(FILTER)
+                });
+            seen = filter;
+            filter
+        },
+    );
     seen || read.is_err()
 }
 
 fn gm_last_at(path: &str) -> String {
     let mut at = String::new();
-    let _ = backward(path, &mut |rec| {
+    let _ = backward_where(path, &may_be_gm, &mut |rec| {
         if is_gm_message(rec) {
             at = field(rec, "timestamp").chars().take(19).collect();
             return true;
@@ -351,9 +371,14 @@ fn gm_last_at(path: &str) -> String {
     at
 }
 
+/// Whether the line `raw` may be the GM's message or the session's words (an assistant record holding a block of words), by its bytes.
+fn said_or_gm(raw: &[u8]) -> bool {
+    may_be_gm(raw) || (names(raw, r#""type":"assistant""#) && names(raw, r#""type":"text""#))
+}
+
 fn said_since_gm(path: &str) -> String {
     let mut out = Vec::new();
-    let _ = backward(path, &mut |rec| {
+    let _ = backward_where(path, &said_or_gm, &mut |rec| {
         if is_gm_message(rec) {
             return true;
         }
