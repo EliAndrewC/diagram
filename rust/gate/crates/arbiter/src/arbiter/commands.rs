@@ -155,12 +155,18 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
         Ok(d) => d,
         Err(why) => return fail(format!("arbiter-ask: refused - {why}\n"), 2),
     };
+    let by_words = named.is_some() || core::lane_ask(&trigger);
     let Some(d) = named.or_else(|| {
         let home = home::home_of(root, &trigger, review);
         core::feature_dir_in(root, &trigger, root.reader()).map(|d| home::at_home(root, &home, d))
     }) else {
         return fail(format!("arbiter-ask: refused - no feature to file {trigger} under: none is active (.specify/feature.json) and its SUBJECT names none (`<NNN>-...`)\n"), 2);
     };
+    // an ask filed under a closed active feature holds its folder back from filing (477 T282: the coordinator's pointer still named
+    // closed 484 on 2026-12-09, and ask:staging-tip-does-not-compile's open fix went into 484's arbiter.jsonl)
+    if !by_words && l7r_shared::speckit::closed_by_status(&d).unwrap_or(false) {
+        return fail(format!("arbiter-ask: refused - the active feature {} is closed (its spec's Status), so {trigger} would be filed in a closed feature's arbiter.jsonl: name the open feature it belongs to in SUBJECT, `ask:<NNN>-<slug>` (ask:<NNN>-{subject}), or point .specify/feature.json at it\n", home::name_of(&d)), 2);
+    }
     if home::ruled_in(&d).contains_key(&trigger) {
         return fail(format!("arbiter-ask: {trigger} is already ruled - one ruling per trigger, binding; ask a new SUBJECT for a new question\n"), 1);
     }
@@ -182,7 +188,8 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
     ) {
         return fail(format!("arbiter-ask: {trigger} was not filed - {why}\n"), 1);
     }
-    let mut out = format!("arbiter-ask: {trigger} recorded - the round arbiter rules on it, not the GM (its ruling reaches him only as a kept for_gm question, feature 432); dispatch `round-arbiter` with the MANIFEST below\n");
+    let name = home::name_of(&d);
+    let mut out = format!("arbiter-ask: {trigger} recorded under {name} (its ruling goes to specs/{name}/arbiter.jsonl) - the round arbiter rules on it, not the GM (its ruling reaches him only as a kept for_gm question, feature 432); dispatch `round-arbiter` with the MANIFEST below\n");
     if !stands.is_empty() {
         let _ = writeln!(out, "arbiter-ask: {stands}");
     } else if ASK_HINT.is_match(subject).unwrap_or(false)

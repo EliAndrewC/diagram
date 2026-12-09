@@ -248,6 +248,46 @@ fn an_ask_is_filed_under_its_feature_or_refused() {
     );
 }
 
+/// RED FIRST (477 T282): observed 2026-12-09, the coordinator's `.specify/feature.json` still named closed 484, so
+/// `ask:staging-tip-does-not-compile` and its process-fault ruling went into 484's `arbiter.jsonl`, where its open fix held 484's folder
+/// back from filing. An ask naming no feature is refused where the active one is closed, and a filed ask says the feature it went to.
+#[test]
+fn an_ask_under_a_closed_active_feature_is_refused_and_a_filed_one_names_its_feature() {
+    let root = clone_at("home-ask-closed");
+    std::fs::write(
+        root.join("specs/999-x/spec.md"),
+        "# t\n\n**Status**: Done 2026-12-08\n\n## Body\n\ntext\n",
+    )
+    .unwrap();
+    std::fs::create_dir_all(root.join("specs/477-open")).unwrap();
+    let r = run(&root, &["ask", "tip-broken", "why is this here"]);
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    assert!(
+        r.stderr.contains("the active feature 999-x is closed"),
+        "{}",
+        r.stderr
+    );
+    assert!(r.stderr.contains("`ask:<NNN>-<slug>`"), "{}", r.stderr);
+    assert!(!root.join(".git/arbiter-owed.json").exists());
+    // a lane batch's own ask is the lane's feature's, whatever is active
+    let r = run(&root, &["ask", "lane-254-closing", "why is this here"]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(r.stdout.contains("recorded under 477-open"), "{}", r.stdout);
+    // the same question naming the open feature it belongs to is filed there, and says so
+    let r = run(&root, &["ask", "477-tip-broken", "why is this here"]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout
+            .contains("ask:477-tip-broken recorded under 477-open (its ruling goes to specs/477-open/arbiter.jsonl)"),
+        "{}",
+        r.stdout
+    );
+    assert_eq!(
+        owed_at(&root.join(".git"))["ask:477-tip-broken"]["feature"],
+        "477-open"
+    );
+}
+
 #[test]
 fn the_named_feature_reads_each_form() {
     let root = clone_at("home-named");
