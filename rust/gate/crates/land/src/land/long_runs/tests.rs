@@ -244,6 +244,55 @@ fn a_member_the_first_term_missed_is_ended_with_the_cohort() {
     assert!(ended);
 }
 
+/// A member of the cohort's group that ignores TERM is sent KILL once [`super::end_group`]'s TERMs run out (477 T241, repair r413).
+#[test]
+fn a_member_that_ignores_term_is_killed_with_the_cohort() {
+    use std::os::unix::process::CommandExt;
+    let dir = super::super::tests::fx("long-deaf").dir;
+    let note = dir.path().join("member");
+    let script = format!(
+        "trap 'exit 143' TERM; (trap '' TERM; exec sleep 30) & echo $! > {}; while :; do sleep 0.05; done",
+        note.display()
+    );
+    let mut cohort = std::process::Command::new("sh")
+        .args(["-c", &script])
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    let read = || {
+        std::fs::read_to_string(&note)
+            .ok()
+            .filter(|t| t.ends_with('\n'))
+    };
+    let mut text = None;
+    for _ in 0..400 {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        text = read();
+        if text.is_some() {
+            break;
+        }
+    }
+    let member: u32 = text.unwrap().trim().parse().unwrap();
+    // the member's TERM ignored once it has exec'd `sleep`
+    let deaf = (0..400).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        std::fs::read_to_string(format!("/proc/{member}/comm")).is_ok_and(|c| c.trim() == "sleep")
+    });
+    assert!(deaf);
+    stop_cohort(Some(&mut cohort));
+    let gone = (0..400).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        !std::fs::read_to_string(format!("/proc/{member}/stat"))
+            .unwrap_or_default()
+            .contains(" S ")
+    });
+    l7r_shared::signal::send(
+        l7r_shared::signal::Target::Process(member),
+        l7r_shared::signal::SIGKILL,
+    );
+    assert!(gone);
+}
+
 #[test]
 fn the_machinery_is_python_s() {
     let names = |n: &[&str]| n.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();

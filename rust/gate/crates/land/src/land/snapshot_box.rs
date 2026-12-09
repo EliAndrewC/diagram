@@ -1,8 +1,9 @@
 //! A TASK'S BOX READ FROM THE BATCH'S SNAPSHOT (477 T187; the round arbiter's tooling fix on ask:r376-t24-unrevertable): under
 //! `L7R_LANE_BATCH`, a task the first pass's tick check finds no open box for in the landing tree's tasks.md, whose box the snapshot
 //! the batch's `batch` line names (`snapshot`) holds open, is no refusal. It lands unticked - the tree has no box to tick, and main
-//! takes the box with the filing at a later batch - said once, its tick owed by hand once main holds the box (`make tick`, as the
-//! ruling's own `what` names it).
+//! takes the box with the filing at a later batch - said once. Its tick is never this landing's: a box ticks when it reaches
+//! `develop` (477 T198, the lane's `snapshot/promoted.rs`), and one the snapshot holds open is a tick that promotion refused, owed
+//! to the session (`make tick F= T= NOTE=`, as its `promotion-tick` owed line names it).
 //!
 //! WHY: batch lane-325 (2026-12-08) gated a candidate built on `origin/main`, which lacked 484 T24's box (filed on `staging` after
 //! main), and the first pass refused "no open task T24 in tasks.md" though the snapshot cfb9230686, develop and staging all held it
