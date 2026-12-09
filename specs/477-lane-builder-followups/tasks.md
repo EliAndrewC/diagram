@@ -66,6 +66,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T320 land crate red on base f98dbded54, before 477 T313's change (run alone 2026-12-09): land::tests::a_landing_reads_its_own_escapes_and_logs_to_the_census (tests.rs:964, the tick refused 0 where its plan review is owed) and land::tests::mixed::a_tick_refused_in_one_feature_puts_every_feature_s_ticks_back (tests/mixed.rs:218, Ok(0) for Ok(2)) - the review tier reads builder there (tick/briefed.rs printed it), so the tick's plan gate passes a plan changed since its CLEAR; rust/gate/crates/land/src/land/tests.rs, tests/mixed.rs
       research: rendering
+- [ ] T321 a round-arbiter ruling recorded from a builder's pool tree (483 T07's, round:spec-fidelity|plan:483-process-ident-format#T06@4, 'accept' in specs/483-process-ident-format/arbiter.jsonl on staging) does not clear the owed list (the git common dir's arbiter-owed.json), so every prompt kept naming it as unruled (12 min and counting, 2026-12-09) and the session re-dispatched the arbiter to re-record it - clear the owed entry when make arbiter-ruled records in any tree, or have the owed line read the record
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
