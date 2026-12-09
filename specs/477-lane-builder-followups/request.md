@@ -53,3 +53,6 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > Yeah, because we have a LOT of markdown files and other doc files, so being able to tweak wording in them without a full task seems important.
 
 > How do we enforce the correct behavior for this kind of small write to save time and tokens in the future?
+
+> Wait EVERY feature's ticked tasks?!  Or just the recent ones?
+> Every feature is a huge mistake - we have hundreds of them - thousands of tasks,most of them old/outdated
