@@ -46,6 +46,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T273 let the coordinating session tweak doc wording without a task (the GM, 2026-12-09, 477 request.md: 'we have a LOT of markdown files and other doc files, so being able to tweak wording in them without a full task seems important'): coordinator_hooks (rust/guard/src/guards/coordinator_hooks.rs, rule d) refuses every doc but tasks.md/request.md/the ledgers, and its one escape COORDINATOR_EDIT_OK counts as the guard failing past twice a day (docs/process/audits/coordinator-guard.md:8) - allow a small prose edit to a .md doc (not code, not a generated file, not a quotation of the GM's or a source's words) directly, filed by make file-staged's DIRECT route, and record the ruling in COORDINATOR_ONLY_ORCHESTRATES's decision
       research: rendering
+- [ ] T274 make lane's ticked-over-ejected listing (lane/ticked_ejected.rs, 477 T264 be9eea211e) names 461:T101 (r25) and 462:T549 (r1), 2026-11-28 ejects from before 477 T198 whose repairs the queue closed by its rule 3/4 with no done or moot line - clear an entry whose repair repairs::open no longer reads open, or moot r1 and r25; first confirm each task's change is on origin/main (477 T267's audit)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
