@@ -43,3 +43,5 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > An audit of ticked tasks not on main seems good.
 >
 > I do understand that the tooling has grown bigger than the project itself but that's fine - I do plan to eventually extract the tooling itself into its own separate project - we've basically built our own "Gastown" adapted to this environment, which is fine.  So the tooling being "too big" isn't a concern I have.
+
+> FWIW, you can/should probably mention somewhere in the project the thing about the tooling eventually getting split out into its own project.
