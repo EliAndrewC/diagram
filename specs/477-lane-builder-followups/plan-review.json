@@ -855,6 +855,38 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T332": {
+   "section_sha256": "a1b814b6cf1cfb6b41716c60db006d465c9550bfd082760be50277050e7f1adb",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T332-approach",
+     "summary": "T295's guard also reads a SendMessage to a spec-cycle/spec-amend agent id with a meta file; the feature comes from that agent's first prompt (T295's four forms); refused while another drafter of the feature runs, naming it; SPEC_CYCLE_OK escape recorded; the Agent path unchanged",
+     "class": "within",
+     "why": "This is exactly the task line: the same running read refusing a SendMessage to a drafter whose feature has another running. The Agent path is left as T295 built it, so nothing already enforced is weakened."
+    },
+    {
+     "id": "T332-D1",
+     "summary": "the target is `to` read as a raw agent id (agent-<to>.meta.json); a name, a session address or an id with no meta passes after one file open",
+     "class": "within",
+     "why": "This is the mechanism for finding the target, not a carve-out from what was asked. Every subagent SendMessage in the coordinator's transcript addressed a raw id, and a meta file carries no name to resolve one by (observed 2026-12-09, method stated). Session addresses are not subagent resumes at all. No wrong outcome has been observed on the forms left unread, so the plan leaves no known defect."
+    },
+    {
+     "id": "T332-D2",
+     "summary": "the resumed agent itself is left out of the running set, finished or not",
+     "class": "within",
+     "why": "Resuming the only drafter of a feature does not make a second drafter. Counting the resumed agent would make the guard refuse the very case it should pass. Any other running drafter still refuses, so the task's purpose (one drafter per feature's specs directory) is kept in full."
+    },
+    {
+     "id": "T332-D3",
+     "summary": "same SPEC_CYCLE_OK escape, read from the message body; refusal wording says 'To resume it anyway: a message line' and names 'resuming <type> <id>'",
+     "class": "within",
+     "why": "A SendMessage has no prompt, so the message is the only place the token can be read. The escape stays the one T295 already approved, and the wording change only fits the refusal to the call it refuses."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1220,6 +1252,18 @@
   },
   "### T331 Approach (checklist part A)": {
    "sha256": "f156bc1dbe0e320de0d4fd96ad1dba2e31e781a28e7dca2ee862822c59763b1b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T332 (spec-fidelity's plan review of 477 T295, 2026-12-09: a SendMessage resuming a finished spec-cycle is no Agent dispatch, so T295's guard never met it while another drafter of its feature ran)": {
+   "sha256": "cf2f7153e8c4897628de5f0454c9e7a194328ec175e4afb43e81663dcdde7abb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T332 Approach (checklist part A)": {
+   "sha256": "df7323422b555436966c1e58e8292a48a45602429f02386f860ae0cd69d37ae4",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -2845,6 +2889,40 @@
      "summary": "Red-first tests (History 1, lint and decide 2) plus a place_with test. Done when those pass, the plan and shared crate suites pass whole and make builder-checks is green. Red is recorded, and a claim that it cannot be done goes through make arbiter-ask.",
      "class": "within",
      "why": "These tests only fail when the asked behavior is absent, so they enforce the request. No exception or carve-out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T332 (spec-fidelity's plan review of 477 T295, 2026-12-09: a SendMessage resuming a finished spec-cycle is no Agent dispatch, so T295's guard never met it while another drafter of its feature ran)",
+    "### T332 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T332-approach",
+     "summary": "T295's guard also reads a SendMessage to a spec-cycle/spec-amend agent id with a meta file; the feature comes from that agent's first prompt (T295's four forms); refused while another drafter of the feature runs, naming it; SPEC_CYCLE_OK escape recorded; the Agent path unchanged",
+     "class": "within",
+     "why": "This is exactly the task line: the same running read refusing a SendMessage to a drafter whose feature has another running. The Agent path is left as T295 built it, so nothing already enforced is weakened."
+    },
+    {
+     "id": "T332-D1",
+     "summary": "the target is `to` read as a raw agent id (agent-<to>.meta.json); a name, a session address or an id with no meta passes after one file open",
+     "class": "within",
+     "why": "This is the mechanism for finding the target, not a carve-out from what was asked. Every subagent SendMessage in the coordinator's transcript addressed a raw id, and a meta file carries no name to resolve one by (observed 2026-12-09, method stated). Session addresses are not subagent resumes at all. No wrong outcome has been observed on the forms left unread, so the plan leaves no known defect."
+    },
+    {
+     "id": "T332-D2",
+     "summary": "the resumed agent itself is left out of the running set, finished or not",
+     "class": "within",
+     "why": "Resuming the only drafter of a feature does not make a second drafter. Counting the resumed agent would make the guard refuse the very case it should pass. Any other running drafter still refuses, so the task's purpose (one drafter per feature's specs directory) is kept in full."
+    },
+    {
+     "id": "T332-D3",
+     "summary": "same SPEC_CYCLE_OK escape, read from the message body; refusal wording says 'To resume it anyway: a message line' and names 'resuming <type> <id>'",
+     "class": "within",
+     "why": "A SendMessage has no prompt, so the message is the only place the token can be read. The escape stays the one T295 already approved, and the wording change only fits the refusal to the call it refuses."
     }
    ]
   }
