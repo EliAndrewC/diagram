@@ -60,3 +60,7 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > okay yeah honestly maybe we just cancel this task entirely since it sounds dangerous in terms of token consumption
 
 > you can resume other briefs/tasks though
+
+> So why are those edge cases only getting found at the review stage? Like, are you talking about the review stage after a task is worked, when it is being reviewed prior to landing on main?
+
+> The "PreToolUse hooks" look like they're still taking areally long time to run BTW
