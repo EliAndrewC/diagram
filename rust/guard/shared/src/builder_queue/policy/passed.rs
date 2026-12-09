@@ -27,7 +27,8 @@ pub struct Passed {
 /// Beside the hold, a piece a `SCHED_OK` passed over is dropped while its command and hand-ins read as the pass kept them
 /// (`crate::sched_pass`, 470 T158; its own record, said as set aside, never as held for the GM's go) - its state read with the
 /// owed repairs the pass's line names (477 T18, `remember::Waits`, over the pool's trees `held`), so a pick set aside for a repair
-/// holding no tree is offered again once that repair holds its tree.
+/// holding no tree is offered again once that repair holds its tree. A task a process reviewer's note holds is passed over as a
+/// hold too, said with its note (477 T283, [`crate::pool_hold::reviewer`]).
 // GUARD_EDIT_OK: feature 477 T18 - the pool's trees taken in, so a pass's state reads the owed repairs its line names
 pub(super) fn held_over(
     out: &mut Vec<super::Work>,
@@ -72,6 +73,8 @@ pub(super) fn held_over(
     let mut hand_ins = super::super::remember::HandIns::new(&common, reads.pool(), reads.lane());
     // GUARD_EDIT_OK: feature 477 T18 - a pass's state with the owed repairs its line names (read only where a line names an r<n>)
     let mut waits = super::super::remember::Waits::new(&common, held);
+    // GUARD_EDIT_OK: feature 477 T283 - the reviewer notes' holds, read once a ranking (a ticked task is offered no more anyway)
+    let reviewer = crate::pool_hold::reviewer::read(clone);
     out.retain(|w| {
         if matches!(w.source, super::Source::Repair(_)) {
             return true;
@@ -81,11 +84,19 @@ pub(super) fn held_over(
             .tasks
             .iter()
             .find_map(|t| crate::pool_hold::holding(&holds, &format!("{} {t}", w.key)));
+        // GUARD_EDIT_OK: feature 477 T283 - a task a process reviewer's note holds, passed over as a pool hold, with its note
+        let noted = || {
+            w.tasks
+                .iter()
+                .find_map(|t| crate::pool_hold::holding(&reviewer, &format!("{} {t}", w.key)))
+        };
         let why = if let Some(h) = found {
             format!(
                 "held for the GM's go, make pool-hold ({}; make pool-hold CLEAR=1 lifts it)",
                 h.reason
             )
+        } else if let Some(h) = noted() {
+            h.reason.clone()
         } else {
             let pass = w.tasks.iter().find_map(|t| {
                 let name = format!("{} {t}", w.key);

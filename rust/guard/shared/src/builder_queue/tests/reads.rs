@@ -468,6 +468,50 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     let _ = dir;
 }
 
+// GUARD_EDIT_OK: feature 477 T283 - a task a process reviewer's note holds is passed over as a pool hold
+/// 477 T283: a task a process reviewer's note says is held (`docs/process/reviewer-notes/part-14.md`: "477 T31 (...) is held for
+/// this", the GM 2026-12-07) is passed over as a pool hold, said with its note; a task the same line names in another clause, and
+/// one a note says is no longer held, stay offered. Red first: on 2026-12-09 `make builder-next` and the pool-idle Stop offered
+/// 477 T31 READY, it was briefed, and its builder stopped on reading the hold (~100k tokens spent).
+#[test]
+fn a_task_a_reviewer_note_holds_is_passed_over() {
+    let (_dir, clone) = world(
+        "reviewer-hold",
+        "T3 fix files=a\nT6 fix files=b\nT7 fix files=c\n",
+        POOL,
+    );
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n- [ ] T6 open\n- [ ] T7 open\n",
+    );
+    put(
+        &clone.join("docs/process/reviewer-notes/part-14.md"),
+        "# Part 14\n\nA case (the GM, 2026-12-07): 451 T6 reached main (3 changes held 24.4 min); 451 T3 (land past a red) is \
+         held for this. 451 T7 is no longer held for it.\n",
+    );
+    let r = policy::ranked(&clone, "");
+    let held: Vec<_> = r
+        .passed
+        .iter()
+        .filter(|p| p.name.starts_with("451 "))
+        .collect();
+    assert_eq!(held.len(), 1, "{held:?}");
+    assert_eq!(held[0].name, "451 T3");
+    assert!(held[0].why.contains("process reviewer"), "{}", held[0].why);
+    assert!(
+        held[0].why.contains("reviewer-notes/part-14.md"),
+        "{}",
+        held[0].why
+    );
+    match idle(&clone, 3) {
+        Verdict::Idle(i) => assert_eq!(
+            (i.tasks.as_str(), i.next.join(" ")),
+            ("451 T6", "451 T7".to_owned())
+        ),
+        other => panic!("{other:?}"),
+    }
+}
+
 /// 470 T151: a held task whose box is ticked - in `tasks.md`, or archived in `tasks-done.md` - is lifted from the hold at the next
 /// ranking (468 T149 and 470 T104 stood held from 2026-12-04 though done); an open task, a lane repair's id and a feature the clone
 /// lacks stay held.
