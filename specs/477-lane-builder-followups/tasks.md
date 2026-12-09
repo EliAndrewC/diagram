@@ -38,8 +38,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T267 an audit of ticked tasks whose work is not on main, over every feature (the GM, 2026-12-09: 'An audit of ticked tasks not on main seems good'): for each [x] task in every specs/*/tasks.md and archive/tasks-done, find its hand-in commit(s) and report any whose change origin/main does not hold (reverted by an eject, as 477 T241's was by 026e6863aa, or never landed); run it once and file each finding - builds on 477 T264's check of today's reverted ticks
       research: rendering
-- [ ] T268 docs/process/process-decisions/part-9.md:139 says an unattended run reopens the 6-hour tooling-window checks ('What would reopen a window: an unattended run again (overnight or away)'); the GM, 2026-12-09 (477 request.md): the rule 'is not a hard rule ... I have put into place at times to prevent oscillation and churn but it doesn't - and shouldn't - be a rule all the time' - reword it as a window the GM puts in place when he chooses, so escalation-check stops citing it as owed
-      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
