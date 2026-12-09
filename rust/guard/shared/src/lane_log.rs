@@ -372,6 +372,11 @@ fn mentions(line: &Value, commit: &str) -> bool {
 /// `runner::run::snapshot::review`): such a line holds the batch [`BatchState::Reviewing`].
 pub const REVIEW_FIELD: &str = "review";
 
+/// The `stop` line's field, `true`, marking a stop that holds a change and not its batch (477 T244): a snapshot batch's change the
+/// round arbiter holds (the lane crate's `runner::run::snapshot::red`) leaves the batch and the rest runs again, its revert on the
+/// candidate made or held out (468 T176) - such a stop reads [`BatchState::Gating`], never [`BatchState::Stopped`].
+pub const OPEN_FIELD: &str = "open";
+
 /// A batch's state (data-model.md, "A batch").
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BatchState {
@@ -426,7 +431,7 @@ impl Batch {
 /// `eject` and a snapshot batch's `revert` (the rest runs again), a `flaky` line whose set runs again (461 T127) and an `again` line (461 T117) gating the next attempt; a green `run` pushing, a red one halving, as an `attribute`;
 /// `push` pushing; a `fixup` line awaiting its fix-up (461 T120: until the `carry` of the attempt that takes the fix-up's commit);
 /// an `owed` line carrying [`REVIEW_FIELD`] awaiting its tier review (464 T19: until the attempt's `run` line, the snapshot batch's
-/// next line once the reply is recorded); `landed` and `stop` end it; any other `owed` line and the runner's own change nothing.
+/// next line once the reply is recorded); `landed` and `stop` end it, but a `stop` marked [`OPEN_FIELD`] gates (477 T244); any other `owed` line and the runner's own change nothing.
 #[must_use]
 pub fn state_of(lines: &[Value]) -> BatchState {
     let mut runs = 0;
@@ -457,6 +462,9 @@ pub fn state_of(lines: &[Value]) -> BatchState {
             "owed" if l[REVIEW_FIELD].is_string() => BatchState::Reviewing,
             "push" => BatchState::Pushing,
             "landed" => BatchState::Landed,
+            // 477 T244: a snapshot hold's stop marked [`OPEN_FIELD`] held its change, and the rest runs again - its revert on the
+            // candidate may never be written (468 T176's `held_out`, an `owed` line alone), so the stop itself gates
+            "stop" if l[OPEN_FIELD] == true => BatchState::Gating(runs + 1),
             "stop" => BatchState::Stopped,
             _ => state,
         };

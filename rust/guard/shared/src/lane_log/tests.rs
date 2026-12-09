@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::{
     batches, hand_ins, names, on_lane, own, state, state_of, waiting_unasked, Batch, BatchState,
-    HandIn, HandInState, World, REVIEW_FIELD,
+    HandIn, HandInState, World, OPEN_FIELD, REVIEW_FIELD,
 };
 
 const A: &str = "aaaaaaaaaa1111111111111111111111111111111";
@@ -128,6 +128,12 @@ fn a_batch_s_state_is_read_from_its_lines_in_order() {
     assert_eq!(states(&held), BatchState::Gating(2));
     // the hand-in path's arbiter stop, no revert after it, still ends the batch
     assert_eq!(states(&held[..6]), BatchState::Stopped);
+    // 477 T244: the snapshot hold's own `stop` line is marked [`OPEN_FIELD`] - the batch goes on, its revert on the candidate made
+    // or not (`held_out`, 468 T176, writes only an `owed` line after it): gating, never stopped
+    let mut marked = held[..6].to_vec();
+    marked[5][OPEN_FIELD] = json!(true);
+    marked.push(ev("owed", json!({"line": "x"})));
+    assert_eq!(states(&marked), BatchState::Gating(2));
     // 461 T120: a `fixup` line awaits the fix-up's commit, its owed line changes nothing, and the next attempt's carry gates again
     let mut fixing = lines[..3].to_vec();
     fixing.push(ev("fixup", json!({"n": 1, "repair": "r1"})));

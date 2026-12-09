@@ -39,6 +39,7 @@ use l7r_gate_land::land::branches::{short, STAGING};
 use l7r_gate_land::land::eject_revert::{eject, of_record, Back, Ejected, Ejection};
 use l7r_shared::builder_pool;
 use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
+use l7r_shared::lane_log::OPEN_FIELD;
 use serde_json::{json, Value};
 
 use super::super::{
@@ -240,10 +241,12 @@ fn eject_twice(
             let files = tripwire::files(&trips, attempt).join(" ");
             let ask = format!("{whose} was ejected red again at the develop-to-main tier, batch {}. Rule: continue, accept, or a process fault.", s.id);
             let asked = super::super::ask_in(tree, &feature, &subject, &ask, &files, attempt);
+            // 477 T244: the stop holds the change, not the batch - marked open, so `lane_log::state_of` reads the batch gating
+            // whether the candidate's revert below is made (`revert`) or held out (`held_out`, an `owed` line alone)
             l.append(
                 "stop",
                 &json!({"batch": s.id, "why": "arbiter", "trigger": trigger, "spec": feature, "tasks": h.tasks,
-                        "held": [h.commit], "attempts": files}),
+                        "held": [h.commit], "attempts": files, OPEN_FIELD: true}),
             )?;
             (
                 revert,

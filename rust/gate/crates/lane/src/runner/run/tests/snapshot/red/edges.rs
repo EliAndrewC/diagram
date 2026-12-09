@@ -143,6 +143,21 @@ fn a_task_pinned_red_before_is_ejected_and_held_for_the_round_arbiter() {
         "{ran:?} {:?}",
         w.lane()
     );
+    // 477 T244: the hold's stop is the change's, never the batch's - marked open, so the batch reads open whether its revert on
+    // the candidate is made or held out (`held_out`, which writes only an `owed` line after it)
+    let held = stops.iter().find(|x| x["why"] == "arbiter").unwrap();
+    assert_eq!(held[l7r_shared::lane_log::OPEN_FIELD], true, "{held}");
+    let batch = held["batch"].as_str().unwrap();
+    let lines: Vec<Value> = w
+        .lane()
+        .into_iter()
+        .filter(|x| x["batch"] == batch)
+        .take_while(|x| x["event"] != "landed")
+        .collect();
+    assert!(
+        l7r_shared::lane_log::state_of(&lines) != l7r_shared::lane_log::BatchState::Stopped,
+        "{lines:?}"
+    );
     let asked = std::fs::read_to_string(w.common.join("asked")).unwrap();
     assert!(asked.contains("SUBJECT=lane-461-T01"), "{asked}");
     assert!(!ejected(&w).contains(&two));
