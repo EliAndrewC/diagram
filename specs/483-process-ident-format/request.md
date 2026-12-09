@@ -133,3 +133,17 @@ F. Question for you: should this feature also take on getting the rule to the ci
 > > COORDINATOR_ONLY_ORCHESTRATES: history
 >
 > That provides no information that the directory path does not already give us, so why is it even there? The same thing should apply to our other files in the process identifier screen.
+
+> For `why.md`:
+>
+> > Load this file when: changing, disputing or re-measuring the rule.
+>
+> It seems completely pointless to say when you should load a file at the top of a file that would already need to have been loaded for you to have that information. So this just seems counterproductive.
+>
+> This seems like always-true information we don't want to repeat every time:
+>
+> > The rule and its guard are in CLAUDE.md beside this file; the dated changes are in history.md. This file holds the reasons: the incidents behind each part, what each part refuses and passes in full, how the escapes are shaped, and how the guard was checked.
+>
+> More generally, this file looks extremely verbose and contains a lot of information that is way above and beyond what we need, and which, if anything, is likely to confuse someone looking at it in the future. One of the first things that it does is say where the GM's words are located, rather than simply listing the originating spec kit feature and tasks where this can be found. So, that is already very wasteful. But then, we go on to give what is essentially a history of how this came about, talking about the first incident and the rules, the second incident, later rules, et cetera. We go on for paragraphs talking about how we got here, rather than opening a document that is called why.md with a description of why we are doing this and why it is implemented this way. Do you understand how this entire file is just fundamentally misstructured, laid out wrong, and is not conveying the right information?
+>
+> Finally, the kept elsewhere and pointed to section looks like something that shouldn't be in this document specifically, even though it is a useful thing for us to have. Quite frankly, this looks like something that should be probably another JSON file that is mechanically assembled, rather than something that goes into a Markdown file that we have to hand edit.
