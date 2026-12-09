@@ -335,6 +335,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T296": {
+   "section_sha256": "32227b3ef0aa2214176bdc121765d4b5ed2eaa89ed094760845fa4bd86e0b671",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T296-D1",
+     "summary": "START opens the window; every line counts only the sample (tasks first briefed at or after START, first brief = earliest start of any builder transcript naming it, read from every transcript however long ago last written); a change, builder or task row counts only if every task it names is in the sample; review lines count the sample's reviewed changes, findings and carries; batches landing none of the sample's changes are counted with those that landed nothing, and the line says so; without START every line is the baseline's",
+     "class": "within",
+     "why": "Implements ask:pre-review-switch-blocks-old-ticks (c): the sample is the tasks briefed at review-tier builder from the first builder brief, and a task briefed before it is baseline-side even if it ticks later and counts in neither check-in. Round 1's three blocked parts are fixed: first brief is read from every transcript's opening regardless of last write (old2 pins it), and the review and batch lines are filtered to the sample. Excluding a change that names any pre-START task keeps baseline work out, as the ruling requires. Dating a brief by its builder transcript's start rather than the pool-log brief line (which records no tier) is a method difference, not a defect."
+    },
+    {
+     "id": "T296-D2",
+     "summary": "a change's subject and boxes come from one git show -U0 over the whole diff, boxes counted only in specs/*/tasks.md sections",
+     "class": "within",
+     "why": "How the port is built; fixes a defect of its own first build (lost task of changes touching no tasks.md), pinned by test c2."
+    },
+    {
+     "id": "T296-D3",
+     "summary": "bc's rounding kept; defaults HOURS=168 and N=60 match the baseline's W7 and N60",
+     "class": "within",
+     "why": "Keeps the check-ins' figures comparable with T289's baseline, which the task asks the port to rerun."
+    },
+    {
+     "id": "T296-D4",
+     "summary": "baseline.sh stays as evidence; decision.md and record.md name the make target; tables named -window and -last",
+     "class": "within",
+     "why": "Renaming follows from HOURS and N being parameters, as the task line asks; nothing narrowed."
+    },
+    {
+     "id": "T296-D5",
+     "summary": "transcripts found by reads::every_transcript, one per file name, so a copy under two projects counts once",
+     "class": "within",
+     "why": "A difference from the script's find, not a defect; the task asks for the figures, not the script's file walk."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -538,6 +576,18 @@
   },
   "### T314 (<why: the finding or measurement that files it>)": {
    "sha256": "538311dad18702262304c31612d1f4274e210955d021c4207d23b3f4838c193e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T296 (the trial's five figures ran as a 7-minute script; its check-ins, T304 and T305, rerun them)": {
+   "sha256": "0a08599076eb779a883da07ddef59abbeb687498c8619151debec8323592aa76",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T296 Approach (checklist part A)": {
+   "sha256": "b769a042244878ba73a0544fcba0516b275d6771180aeeea98f3507c7b3600da",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -1167,6 +1217,46 @@
      "summary": "`read_in_order` and `Read` move from set_down_hooks.rs (at the 1,000-line bar) into last_words.rs.",
      "class": "within",
      "why": "Code placement; no fidelity bearing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T296 (the trial's five figures ran as a 7-minute script; its check-ins, T304 and T305, rerun them)",
+    "### T296 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T296-D1",
+     "summary": "START opens the window; every line counts only the sample (tasks first briefed at or after START, first brief = earliest start of any builder transcript naming it, read from every transcript however long ago last written); a change, builder or task row counts only if every task it names is in the sample; review lines count the sample's reviewed changes, findings and carries; batches landing none of the sample's changes are counted with those that landed nothing, and the line says so; without START every line is the baseline's",
+     "class": "within",
+     "why": "Implements ask:pre-review-switch-blocks-old-ticks (c): the sample is the tasks briefed at review-tier builder from the first builder brief, and a task briefed before it is baseline-side even if it ticks later and counts in neither check-in. Round 1's three blocked parts are fixed: first brief is read from every transcript's opening regardless of last write (old2 pins it), and the review and batch lines are filtered to the sample. Excluding a change that names any pre-START task keeps baseline work out, as the ruling requires. Dating a brief by its builder transcript's start rather than the pool-log brief line (which records no tier) is a method difference, not a defect."
+    },
+    {
+     "id": "T296-D2",
+     "summary": "a change's subject and boxes come from one git show -U0 over the whole diff, boxes counted only in specs/*/tasks.md sections",
+     "class": "within",
+     "why": "How the port is built; fixes a defect of its own first build (lost task of changes touching no tasks.md), pinned by test c2."
+    },
+    {
+     "id": "T296-D3",
+     "summary": "bc's rounding kept; defaults HOURS=168 and N=60 match the baseline's W7 and N60",
+     "class": "within",
+     "why": "Keeps the check-ins' figures comparable with T289's baseline, which the task asks the port to rerun."
+    },
+    {
+     "id": "T296-D4",
+     "summary": "baseline.sh stays as evidence; decision.md and record.md name the make target; tables named -window and -last",
+     "class": "within",
+     "why": "Renaming follows from HOURS and N being parameters, as the task line asks; nothing narrowed."
+    },
+    {
+     "id": "T296-D5",
+     "summary": "transcripts found by reads::every_transcript, one per file name, so a copy under two projects counts once",
+     "class": "within",
+     "why": "A difference from the script's find, not a defect; the task asks for the figures, not the script's file walk."
     }
    ]
   }

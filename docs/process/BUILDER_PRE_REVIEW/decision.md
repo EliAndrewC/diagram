@@ -43,10 +43,14 @@ How the figures are weighed is a GUESS, the check-ins' to settle: the pre-review
 than (3) falls and (4) and (5) rise. Rerun, read-only, with each check-in's own `UNTIL` (and `HOURS=48` at the two-day
 check-in):
 
-    UNTIL=<the check-in's end, UTC> HOURS=168 N=60 OUT=<dir> bash docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh
+    make pre-review-figures UNTIL=<the check-in's end, UTC> HOURS=168 N=60 START=2026-12-09T14:48:38Z OUT=<dir>
 
-(477 T296 ports it to a `make` target; once it lands the check-ins run that.) A check-in's window starts at this switch's
-landing, not at 2026-12-09T13:30Z: the landings between the two are under neither setting cleanly.
+(477 T296 ported the baseline's script, `docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh`, to
+`l7r-gate measure pre-review`: the same figures for the baseline's window, 16.7 s a run against the script's 7 min 04 s.) A
+check-in's window starts at this switch's landing, not at 2026-12-09T13:30Z: the landings between the two are under neither setting
+cleanly. `START` is the trial's sample's start, the first builder-tier brief (477 T308's, per the round arbiter's
+`ask:pre-review-switch-blocks-old-ticks`): it opens the window there where `HOURS` reaches earlier, and counts only the changes,
+builders and tasks whose every task was first briefed at or after it.
 
 ## Its check-ins
 
