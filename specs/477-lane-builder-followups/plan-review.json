@@ -993,13 +993,13 @@
    "declared": "round-arbiter"
   },
   "### T297 (make tier-counts took a quarter hour a week's window: 477 T289's reading)": {
-   "sha256": "2aa7f52e88958bc630145634b84d57436d34293097012e4d3dc8055aa5bdb1eb",
+   "sha256": "6eac0e6ce2dda1d9d16e1880ef8346c0978bb44e96c16d008a69044f92d4da74",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
   "### T297 Approach (checklist part A)": {
-   "sha256": "1613d71d445b73bd37f4c8901afa9dcef2a6fa010cd14cc50741708534050e27",
+   "sha256": "6f8653042d19af764dacc1b40a0be46704a7af07c2205e10857e2caea3553db4",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -2291,6 +2291,52 @@
      "summary": "Guard message unchanged (no guard-messages run owed); the record is a state file, so no PROCESS: citation owed.",
      "class": "within",
      "why": "Bookkeeping consequence of the fix; no behavior the GM asked for is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T297 (make tier-counts took a quarter hour a week's window: 477 T289's reading)",
+    "### T297 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T297-a",
+     "summary": "tie files each run under SPELL_S-second spells and a Phase line weighs only its own spell's runs, in the runs' order, so the same run is chosen",
+     "class": "within",
+     "why": "A speed-up of the measurement tooling the GM's 2026-12-09 pre-review trial (T289) reads; the report is unchanged, so nothing asked for is narrowed."
+    },
+    {
+     "id": "T297-b",
+     "summary": "tier_counts::counts answers push/landed/moved from a Lane index built in one pass a column, and lane_log::Mentions for the ejection",
+     "class": "within",
+     "why": "Same answers, compared whole by diff; a cost cut, no scope change."
+    },
+    {
+     "id": "T297-spell",
+     "summary": "SPELL_S = 900, a GUESS work knob",
+     "class": "within",
+     "why": "Changes work done only, never which run a line ties to; not a decision about what was asked."
+    },
+    {
+     "id": "T297-tests",
+     "summary": "two counter tests, red on the old code, bound runs weighed and lane lines read, and pin the answer",
+     "class": "within",
+     "why": "Enforcement of the change itself (GM 2026-09-20): with the speed-up removed they have nothing to check."
+    },
+    {
+     "id": "T297-r433",
+     "summary": "repair r433: both test counters cite PROCESS: NONE (a test build's counter), clearing check process-idents' 2 problems",
+     "class": "within",
+     "why": "Brings the tests into the repository's ident check; changes no behavior and narrows nothing."
+    },
+    {
+     "id": "T297-left",
+     "summary": "the remaining minute and resident memory (task_time::gathered::gather's shared readers) left here, stated not a defect, held by T319",
+     "class": "within",
+     "why": "A one-minute wait with the figures right is not a wrong outcome under constitution XIV v2.36.0, so leaving it is not carrying a defect forward; the GM asked for nothing about this reader, and it stays on record as T319."
     }
    ]
   }

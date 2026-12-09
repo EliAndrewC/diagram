@@ -187,6 +187,34 @@ fn slot_waits(aside: &[Event]) -> impl Iterator<Item = (f64, f64)> + '_ {
         })
 }
 
+/// THE SPELLS A TIE LOOKS IN (477 T297): [`tie`] files each run under every spell of this many seconds its span meets, and weighs a
+/// line against its own spell's runs alone. WHY: every pool builder shares its session's id, so one session held 22,937 of the
+/// 28,058 runs a 72-hour read gathered (2026-12-09), each of its 107,358 lines weighed every one, and `make tier-counts
+/// SINCE=168h`'s tie took 509 s of its 692 s (load about 30 on 22 cores). Which run a line ties to is unchanged: a run that holds a
+/// line holds its start. The width moves only the work: a run 15 minutes or shorter is filed under one or two spells (123 of the
+/// 28,058 ran longer).
+/// PROCESS: GUESS - a work knob unmeasured at other widths; any width ties the same runs
+const SPELL_S: f64 = 900.0;
+
+/// The spell of [`SPELL_S`] seconds holding `t`.
+#[allow(clippy::cast_possible_truncation)]
+fn spell(t: f64) -> i64 {
+    (t / SPELL_S).floor() as i64
+}
+
+#[cfg(test)]
+thread_local! {
+    /// The runs [`tie`] weighed for a line on this thread: a test's count of the work a tie does (477 T297).
+    /// PROCESS: NONE (a test build's counter)
+    pub(super) static WEIGHED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// One run weighed by [`tie`], counted in a test build ([`WEIGHED`]); nothing otherwise.
+fn weighed_one() {
+    #[cfg(test)]
+    WEIGHED.set(WEIGHED.get() + 1);
+}
+
 /// Each phase of `aside` with a [`category`] or a [`kind`] tied to its run (the module's doc of `columns.rs`), the loose counted; a
 /// page session's booked by its task, a pre-warm's counted by its own.
 ///
@@ -210,9 +238,12 @@ pub(super) fn tie(
     // each session's runs, in the runs' order, so a line weighs only its own session's runs: every line once weighed every run,
     // reading its own `sid` again for each (462 T559: 10.2 million reads, 20% of a 3-hour window's instructions, observed
     // 2026-11-28, method: callgrind over `make task-time`)
-    let mut by_sid: HashMap<&str, Vec<usize>> = HashMap::new();
+    // - and of those, only the runs whose span meets the line's time ([`SPELL_S`] apart, 477 T297)
+    let mut by_sid: HashMap<(&str, i64), Vec<usize>> = HashMap::new();
     for (i, r) in out.runs.iter().enumerate() {
-        by_sid.entry(r.sid.as_str()).or_default().push(i);
+        for k in spell(r.t0.min(r.t1))..=spell(r.t0.max(r.t1)) {
+            by_sid.entry((r.sid.as_str(), k)).or_default().push(i);
+        }
     }
     out.waits.extend(slot_waits(aside));
     // the correctness tier's lines are its runner's, no session's run (`task_time::book::tier::check_tier` books them, 464 T04); the
@@ -267,11 +298,19 @@ pub(super) fn tie(
                 .is_none_or(|h| h.contains(&r.task.as_str()))
         };
         let fits = |r: &Run| (same_make(r) || same_task(r)) && holder(r) && r.t0 <= a && b <= r.t1;
-        let mine = by_sid
-            .get(or_s(p, "sid").as_str())
-            .map_or(&[][..], Vec::as_slice);
+        // a run that holds the line holds its `t0` (or, a line whose `t1` is before its `t0`, meets its span): those spells' runs,
+        // in the runs' order, so the latest of equals is the one chosen as before
+        let sid = or_s(p, "sid");
+        let mut mine: Vec<usize> = (spell(a.min(b))..=spell(a))
+            .filter_map(|k| by_sid.get(&(sid.as_str(), k)))
+            .flatten()
+            .copied()
+            .collect();
+        mine.sort_unstable();
+        mine.dedup();
         let best = mine
             .iter()
+            .inspect(|_| weighed_one())
             .map(|&i| (i, &out.runs[i]))
             .filter(|(_, r)| fits(r))
             .max_by(|(_, x), (_, y)| {
