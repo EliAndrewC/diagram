@@ -30,5 +30,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T206 make builder-next and builder-brief for repair r385 (477 T202, ejected from check-1924) printed CRATE="docs/generated/make-targets.html named by rust/gate/crates/checks docs/guidance/research/... specs/477-lane-builder-followups/tasks.md" - the repair's crate list is cut from the red's text, so file paths and words reach make builder-checks CRATE=; derive it from the crates holding the failing files
       research: rendering
-- [ ] T237 make task-add's quick run reads a pool tree's stale l7r-mode-a: UNBUILT (L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1, Makefile:598) runs the tree's old binary without a rebuild, so 'l7r-gate mode-a building-programs --check' fails on the old docs/building-programs.md in trees whose binary predates 484 T13's move (b4, b5; seen by 484 T04, T05, T55) - plain make quick rebuilds and passes (measured by T237's first builder, b2, build key 3983847588); task-add should skip quick's building-programs line, which reads nothing task-add writes
-      research: rendering
