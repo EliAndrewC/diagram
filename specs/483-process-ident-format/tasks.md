@@ -16,8 +16,6 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 
 ## Tasks
 
-- [ ] T07 the pilot revised to the GM's review of 2026-12-09: CLAUDE.md, why.md, history.md and measurements/ rewritten to his notes and pilot.md listing each block kept, rewritten or cut, its refs.json regenerated last, then returned to him for another review (plan D9)
-      research: rendering
 - [ ] T08 the checks crate is red on the base for 477 T296's rust/gate/crates/measure/src/measure/pre_review.rs (found by 483 T07's builder-checks, 2026-12-09, 418 passed 2 failed): regex_scans refuses its captures_iter(..).filter_map(Result::ok) at :214 (end it with .map_while(Result::ok)), and measurement_doc refuses make pre-review-figures and pre_review.rs unnamed in docs/process/measurement.md section 6 - belongs to 477, filed here as found
       research: rendering
 - [ ] T09 refs.json goes stale on a change outside its ident (483 T07, plan D10): its named_by list moves whenever a file starts or stops naming the ident (26 files for COORDINATOR_ONLY_ORCHESTRATES on 2026-12-09, 14 under specs/483-*), so a coordinator's file-staged commit or another builder's doc edit makes check process-idents refuse that ident, which --delta (process_idents.rs named()) charges to no one's delta; and branches regenerating it conflict on the one file at the hand-in - before the rollout to 106 idents, decide whether named_by stays stored, the refusal names the file that moved it, or the hand-in regenerates refs.json
