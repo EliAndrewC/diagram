@@ -74,6 +74,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T313 the hand-in's Decisions-list ask (land's hand_in/decisions.rs, 461 T171) reads the review tier in force, not the tier on the task's brief line as 477 T309 (f61cc77a1b) made the promotion tick do: a task briefed at develop-to-main and handed in after the switch to builder is asked for a plan section it was told not to write, and one briefed at builder handed in after a switch back is let through on a Decisions list - read the brief line's tier, with T309's cutoff (no tier recorded: builder from 2026-12-09T14:48:38Z, develop-to-main before)
       research: rendering
+- [ ] T314 the lane runner formed no batch for 2.5 h after lane-368 landed (2026-12-09 13:08Z last batch, 14:35Z landed) with 18 hand-ins waiting and logged no reason - no wait, hold, claims or refusal event (a measure-reader read l7r-lane/lane.jsonl: 47.6 min with no restart and no batch, formation otherwise 1.5-2.4 min); the one open item was the take-main repair r430, handed in 14:48:55Z (cec254c3ee) with no later take-main or batch event; make lane said only 'forming a batch' - every runner state that declines to form a batch writes its reason line, and a declining state past ~15 min is an owed line the session sees; the session stopped and started the runner by hand at ~15:5xZ
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
