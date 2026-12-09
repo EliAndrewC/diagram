@@ -33,7 +33,8 @@ pub fn of(root: &Path, feature: &str, tasks: &[String]) -> ReviewTier {
     let log = l7r_shared::tiers::common_of(root)
         .and_then(|c| std::fs::read_to_string(c.join(l7r_shared::builder_queue::LOG)).ok())
         .unwrap_or_default();
-    let number = feature.split('-').next().unwrap_or_default();    let names = |line: &Value| {
+    let number = feature.split('-').next().unwrap_or_default();
+    let names = |line: &Value| {
         line["detail"]
             .as_str()
             .and_then(|d| d.split_once(' '))
