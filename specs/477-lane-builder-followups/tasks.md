@@ -30,7 +30,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T257 the pool-idle Stop still costs 2.58G instructions (2.7-10.8 s wall, median 6.4 s, load 37-108 on 22 cores, 2026-12-09) after T249: keep its parsed state across Stops keyed by builder-pool.log's and l7r-lane/lane.jsonl's size and mtime and the refs it reads (callgrind: policy::ranked::ranked_in 1.09G, board_in 0.49G, repairs::runner::runners_open 0.43G, lane_log::objects parse 0.42G, heartbeat::standing_in 0.29G; rust/guard/shared/src/lane_wake/reading.rs is per Stop), decisions held identical by the pool-idle-hooks suite; target under 2 s
       research: rendering
-- [ ] T261 a hand-in's 'Leaves open: X -> Y' line does not make X wait on Y: make builder-next and pool-idle offered 477 T250 as READY (2026-12-09 ~08:4Z) though de0f03fcbc says 'Leaves open: T250 -> T254', so a brief would duplicate T254; the session queued T250 WAITS=T254 by hand - read the landed Leaves-open lines as an implied queue wait (T122 -> T246 is the same shape)
-      research: rendering
 - [ ] T262 a landing that settles an arbiter fix whose home feature is held back leaves its done row UNCOMMITTED in the coordinator's tree's specs/<home>/arbiter.jsonl (477 T254, c4450d5f40), and the session must remember to commit it and make file-staged before the hold lifts - make file-staged (or the landing itself) should commit that row, or a Stop guard name it while it sits uncommitted
       research: rendering
