@@ -24,3 +24,7 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 ## 2026-12-07: the knob table's row(s) moved here (481 T15)
 
 Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from `docs/process/guards/13-knob-table.md` at 5657917e50 into `decision.md`'s `## Its knobs`, the label kept: the knob rows `CHUNK` (shared `guards/event_log_hooks/reversal.rs`, line 21), `WINDOW` (line 22), `STALE` (line 23) and `SWEEP_AGE` (line 24). Cited now by `rust/guard/shared/src/guards/event_log_hooks/reversal.rs` `CHUNK` and `rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs` `WINDOW`, `STALE`, `SWEEP_AGE`, in each knob constant's doc comment (`PROCESS:`). `values` entries added to `ident.json`: `CHUNK` 256 (at `rust/guard/shared/src/guards/event_log_hooks/reversal.rs:CHUNK#1`), `WINDOW` 4096, `STALE` 1024 (`#1`) and `SWEEP_AGE` 3600 (at `rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs`). No knob's value moved.
+
+## 2026-12-09: ENDED_S (477 T312)
+
+Extended by feature 477 T312, the label kept: the knob `ENDED_S` (6 hours, a GUESS) in `rust/guard/shared/src/checks/arbiter/ended.rs`, cited there (`PROCESS:`) - how long an ended builder's reversal row, which no hand-in of its own swept (a context-cap handoff, a killed run), stands with neither the row nor its author's transcript written before any builder's `make builder-done` sweeps it. `values` entry added to `ident.json` (at `rust/guard/shared/src/checks/arbiter/ended.rs:ENDED_S#1`), and the file to its enforcement list.
