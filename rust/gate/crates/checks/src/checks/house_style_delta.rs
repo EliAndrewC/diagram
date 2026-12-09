@@ -39,7 +39,8 @@ fn exempt_path(path: &str) -> bool {
     let names = pattern(
         r"(^|/)(CLAUDE\.md|constitution\.md|l7r-style\.md|house-style-hooks\.sh|test-house-style-hooks\.sh|house_style_cases\.rs|house_style_delta\.rs|house_style_delta/tests\.rs|test_guard_firing_log\.py|hm_house\.py|house_style_hooks\.rs|house_style_words\.tsv|l7r\.md|gm-request\.md|mimetypes\.tsv)$",
     );
-    let verbatim = pattern(r"specs/[^/]+/request\.md$");
+    // a split request's parts too (477 T294)
+    let verbatim = pattern(r"specs/[^/]+/request(?:/[^/]+)?\.md$");
     let dump = pattern(r"(^|/)specs/[^/]+/measure/[^/]+_(?:cells_by_address|rows_raw)\.txt$");
     let slashed = format!("/{path}");
     [names, verbatim, dump]
@@ -239,6 +240,7 @@ fn selftest() -> Outcome {
             && spans.len() == 2
             && exempt_path("CLAUDE.md")
             && exempt_path("specs/236-x/request.md")
+            && exempt_path("specs/483-x/request/01-x.md")
             && !exempt_path("docs/a.md"),
         "check-house-style-delta selftest ok\n",
         format!("check-house-style-delta SELFTEST FAILED: {found:?}\n"),

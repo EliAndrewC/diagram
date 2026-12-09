@@ -148,6 +148,15 @@ fn size(root: &Path, rel: &str) -> usize {
     std::fs::metadata(root.join(rel)).map_or(0, |m| usize::try_from(m.len()).unwrap_or(usize::MAX))
 }
 
+/// How to split `file`: a feature's request.md by `make request-split` (477 T294), whole dated sections into parts, the GM's
+/// words never cut; any other by `other`.
+fn split(file: &str, other: &str) -> String {
+    match file.strip_prefix("specs/").and_then(|r| r.strip_suffix("/request.md")).filter(|f| !f.contains('/')) {
+        Some(feature) => format!("split it with `make request-split F={}`, its dated sections moved whole into request/ parts", feature.split('-').next().unwrap_or(feature)),
+        None => other.to_owned(),
+    }
+}
+
 /// The refusal for one touched file, if any.
 fn judge(
     file: &str,
@@ -177,7 +186,7 @@ fn judge(
         });
     }
     if let Some(b) = row {
-        return (n > b).then(|| format!("md-size: {file} is {bytes} bytes, past the {} bytes {BASELINE} records for it - it may shrink but never grow past that: split it by topic or date, or put what you add in a file of its own.\n", with_commas(b)));
+        return (n > b).then(|| format!("md-size: {file} is {bytes} bytes, past the {} bytes {BASELINE} records for it - it may shrink but never grow past that: {}.\n", with_commas(b), split(file, "split it by topic or date, or put what you add in a file of its own")));
     }
     if n <= CAP {
         return None;
@@ -185,7 +194,7 @@ fn judge(
     if let Some(old) = from.filter(|o| listed.contains_key(*o)) {
         return Some(format!("md-size: {file} was moved from {old}, whose {BASELINE} row still names {old} - change the row's path to {file} in this change.\n"));
     }
-    Some(format!("md-size: {file} is {bytes} bytes, over the {}-byte bar - split it into files each within the bar, by topic or by date; a file a tool appends to rolls over instead: declare it in {ROLLING} with its roll-over task.\n", with_commas(CAP)))
+    Some(format!("md-size: {file} is {bytes} bytes, over the {}-byte bar - {}.\n", with_commas(CAP), split(file, &format!("split it into files each within the bar, by topic or by date; a file a tool appends to rolls over instead: declare it in {ROLLING} with its roll-over task"))))
 }
 
 /// The baseline's rows the base's copy lacks or holds lower, a moved file's row matched to its old path's.

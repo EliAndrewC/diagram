@@ -433,7 +433,14 @@ pub fn feature_section(
             missing.push(name);
             continue;
         };
-        std::fs::copy(&src, out.join(name)).map_err(fail)?;
+        // the request whole, its parts too where it is split (477 T294)
+        let dir = src.parent().unwrap_or(root);
+        let text = if name == "request.md" {
+            l7r_shared::speckit::archive::request::full(dir)
+        } else {
+            std::fs::read_to_string(&src).map_err(fail)?
+        };
+        std::fs::write(out.join(name), text).map_err(fail)?;
         copied.push(format!(
             "`{name}` ({what}, from {})",
             under(src.parent().unwrap_or(root), root)

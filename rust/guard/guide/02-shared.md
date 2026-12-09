@@ -15,6 +15,7 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `ledger` (the review ledger's lint and a review's cost, which the gate's `reviews ledger-*` and `review-cost` build on, T83), |
 |  | `iso` (`datetime.fromisoformat`, T83), |
 |  | `speckit` (a spec-kit feature's state, tags and holding box; `speckit::marks`, a started-task mark per task in its own tree, and `speckit::touch`, the started tasks whose edits a delta carries, 451 T254; `speckit::tasks`, a feature's tasks open in `tasks.md` and archived in `tasks-done.md`, the one reader and the tick's move, T142 - `make speckit-todo`'s rule, which `set_down_hooks`, `feature_approval_hooks` and the gate's CI merge, glyph hour and `l7r-gate speckit-todo` read, T118), |
+|  | `speckit::archive::request` (477 T294, `make request-split`): a request.md past the md-size bar cut into `request/<nn>-<heading>.md` parts, whole dated `## ` sections, the GM's words never cut, request.md the index the session appends after; `full`/`full_with` the whole request read back, for the plan lint, the plan and arbiter bundles and a trial's bundle |
 |  | `py_text` (Python's whitespace, `repr` and `float()`, the last the gate's `measure`, `trials` and `reviews` share since T136), `plan_text`, `html_text`, |
 |  | `shape` (heredoc and quote stripping), |
 |  | `escape` (the tokens' two-word reasons), `guard_files` (the guard-file list by name, which `guard_file_hooks` and the gate's `make builder-done` read, 467 T23), |

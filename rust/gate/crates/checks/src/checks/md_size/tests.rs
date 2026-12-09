@@ -494,3 +494,30 @@ fn the_trees_rows_declare_a_features_tasks_and_plan_naming_their_roll_over() {
     }
     assert!(!refused.stderr.contains("split it"), "{}", refused.stderr);
 }
+
+/// A feature's request.md past the bar, or past its baseline row, is refused naming `make request-split` (477 T294); a file of
+/// that name under another folder is named the plain split.
+#[test]
+fn a_request_past_the_bar_or_its_row_is_named_the_request_split() {
+    let row = format!(
+        "{{\"file\":\"specs/451-x/request.md\",\"bytes\":{}}}\n",
+        CAP + 100
+    );
+    let dir = at_base(
+        "request",
+        &[
+            ("specs/483-y/request.md", "short"),
+            ("specs/451-x/request.md", &bytes(CAP + 100)),
+            ("docs/a/request.md", "short"),
+            (BASELINE, &row),
+        ],
+    );
+    put(&dir, "specs/483-y/request.md", &bytes(CAP + 1));
+    put(&dir, "specs/451-x/request.md", &bytes(CAP + 101));
+    put(&dir, "docs/a/request.md", &bytes(CAP + 1));
+    let refused = run(&dir).stderr;
+    assert!(refused.contains("specs/483-y/request.md is 20,001 bytes, over the 20,000-byte bar - split it with `make request-split F=483`"), "{refused}");
+    assert!(refused.contains("records for it - it may shrink but never grow past that: split it with `make request-split F=451`"), "{refused}");
+    let plain = "docs/a/request.md is 20,001 bytes, over the 20,000-byte bar - split it into files";
+    assert!(refused.contains(plain), "{refused}");
+}

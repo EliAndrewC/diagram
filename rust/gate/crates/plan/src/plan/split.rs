@@ -245,5 +245,38 @@ pub(super) fn split(dir: &Path) -> crate::Reply {
     }
 }
 
+/// `make request-split F=` (`l7r-gate plan request-split`, 477 T294): the feature's request.md past the md-size bar cut into
+/// `request/` parts, whole dated sections each, the index left in request.md (`archive::request`).
+pub(super) fn request(dir: &Path) -> crate::Reply {
+    let at = dir.join(archive::request::REQUEST);
+    match archive::request::write(dir) {
+        Ok(parts) if parts.is_empty() => said(format!(
+            "request-split: {} stands as it is - within the {}-byte bar, or no `## ` section left to move\n",
+            at.display(),
+            archive::MD_BOUND
+        )),
+        Ok(parts) => {
+            let size = |p: &Path| std::fs::metadata(p).map_or(0, |m| m.len());
+            let mut out = format!(
+                "request-split: {} is now the index ({} bytes); {} part(s) written:\n",
+                at.display(),
+                size(&at),
+                parts.len()
+            );
+            for p in &parts {
+                let bytes = size(&dir.join(p));
+                let over = if bytes > archive::MD_BOUND as u64 {
+                    " - one section past the bar, never cut: the GM's words"
+                } else {
+                    ""
+                };
+                let _ = writeln!(out, "  {p} ({bytes} bytes){over}");
+            }
+            said(out)
+        }
+        Err(why) => fail(format!("request-split: {why}\n"), 1),
+    }
+}
+
 #[cfg(test)]
 mod tests;

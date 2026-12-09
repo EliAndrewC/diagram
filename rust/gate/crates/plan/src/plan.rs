@@ -666,6 +666,20 @@ fn answer(
         ("record" | "record-blocks", 5) if words[3] == "--as" => record_verb(words, root),
         ("record-task", 6) if words[4] == "--as" => record_verb(words, root),
         ("section", 3 | 4) => show::cli(words, root),
+        // THE REQUEST'S SPLIT (477 T294): request.md past the md-size bar cut into request/ parts, whole dated sections each
+        ("request-split", 2) => {
+            let Some(dir) = resolve(&words[1], root).filter(|d| d.join("request.md").is_file())
+            else {
+                return fail(
+                    format!(
+                        "request-split: no single specs/{}* directory with a request.md\n",
+                        words[1]
+                    ),
+                    2,
+                );
+            };
+            split::request(&dir)
+        }
         ("slim" | "archive" | "delta" | "split", 2) => {
             let Some(dir) = resolve(&words[1], root).filter(|d| d.join("plan.md").is_file()) else {
                 return fail(

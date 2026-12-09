@@ -749,6 +749,10 @@ archive-split:  ## [project] cut a feature's plan-done.md and tasks-done.md into
 	@if [ -z "$(F)" ]; then printf 'make archive-split: F=<feature> is required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan split "$(F)"
 
+request-split:  ## [project] cut a feature's request.md past the md-size bar into request/<nn>-<heading>.md parts, whole dated sections each, the GM's words never cut, request.md left the index the session appends after (477 T294); rerunnable, what was appended since moved into the next parts, staged   F=<feature>
+	@if [ -z "$(F)" ]; then printf 'make request-split: F=<feature> is required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan request-split "$(F)"
+
 check-closed:   ## [project] close the checks in flight on a page or pop-up whose agent went silent (the freeze names it)   SUBJECT=q:0105|modal:sheet/bath REASON="<why>" [AGENT=<id> a check you stopped yourself, closed though not silent]
 	@if [ -z "$$SUBJECT" ] || [ -z "$$REASON" ]; then printf 'make check-closed: SUBJECT=<q:NNNN or modal:<registry>/<slug>> and REASON="<why>" are required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh checks-close "$$SUBJECT" "$$REASON" $(if $(AGENT),"$(AGENT)",)

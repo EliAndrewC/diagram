@@ -33,7 +33,7 @@ pub const INLINE: usize = 16_384;
 pub const MARK: &str = "<!-- report split into report/ (462 T555): what is where is below -->";
 
 /// A section's title words, for a part's name: its letters and digits in lower case, words joined by `-`, at most 40 characters.
-fn slug(title: &str) -> String {
+pub(super) fn slug(title: &str) -> String {
     let mut out = String::new();
     for w in title
         .split(|c: char| !c.is_ascii_alphanumeric())

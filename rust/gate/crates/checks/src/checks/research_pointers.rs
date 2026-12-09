@@ -464,6 +464,8 @@ fn exempt(path: &str) -> bool {
         || path == "research/moved-303.json"
         || path == "specs/303-research-organization/migration.md"
         || name == "request.md"
+        // a split request's parts (477 T294), the GM's words as request.md is
+        || (path.starts_with("specs/") && path.contains("/request/"))
         || name == "README.md"
         || EXEMPT_EXT.iter().any(|e| path.ends_with(e))
 }
@@ -631,6 +633,7 @@ fn selftest() -> Outcome {
     let (forms, mapping) = own_record();
     let wrong = wrong_rows(&SELFTEST, &forms, &mapping);
     let exempt_right = exempt("specs/180-x/request.md")
+        && exempt("specs/483-x/request/01-x.md")
         && exempt("research/moved-303.json")
         && !exempt("CLAUDE.md")
         && !exempt("research/CLAUDE.md")

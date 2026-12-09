@@ -147,6 +147,11 @@ fn bundle(feature: &Path, out: &Path, stopped: bool) -> Result<PathBuf, String> 
             copy(&feature.join(name), &out.join(name))?;
         }
     }
+    // the request whole, its parts too where it is split (477 T294)
+    if !l7r_shared::speckit::archive::request::parts(feature).is_empty() {
+        let whole = l7r_shared::speckit::archive::request::full(feature);
+        std::fs::write(out.join("request.md"), whole).map_err(fail)?;
+    }
     // A RECORDED OUTPUT RIDES WITH ITS NOTES: trial 447's tables came from JSON its scripts wrote beside them, and a bundle of the
     // Markdown alone left its reviewer re-running an hour's measurement to check them
     let research: Vec<PathBuf> = if feature.join("research").is_dir() {

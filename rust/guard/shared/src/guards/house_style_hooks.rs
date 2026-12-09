@@ -118,7 +118,9 @@ static EXEMPT: LazyLock<Regex> = LazyLock::new(|| {
 static SOURCE_BLOCK: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?si)<!--\s*SOURCE: GM NOTES.*?<!--\s*END SOURCE\s*-->"));
 static PROSE_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"\.(?:md|html|txt)(\s|$)"));
-static GM_REQUEST: LazyLock<Regex> = LazyLock::new(|| re(r"specs/[^/\s]+/request\.md"));
+// a split request's parts too (477 T294, `make request-split`): the GM's words as request.md is
+static GM_REQUEST: LazyLock<Regex> =
+    LazyLock::new(|| re(r"specs/[^/\s]+/request(?:/[^/\s]+)?\.md"));
 const CODE_AND_QUOTE: &str = "(?s)```.*?```|`[^`]*`|\u{300c}[^\u{300d}]*\u{300d}|\u{300e}[^\u{300f}]*\u{300f}|\u{201c}[^\u{201d}]*\u{201d}|<q\\b[^>]*>.*?</q>|<blockquote\\b[^>]*>.*?</blockquote>";
 static SPAN: LazyLock<Regex> = LazyLock::new(|| re(CODE_AND_QUOTE));
 static PROSE_SPAN: LazyLock<Regex> =

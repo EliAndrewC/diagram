@@ -603,6 +603,36 @@ fn a_count_spelled_as_a_word_needs_a_label() {
     }
 }
 
+/// The GM's words in a split request's part count as request.md's (477 T294): the section's quote and the task line's quote are
+/// found there, and words in neither file still refused.
+#[test]
+fn the_gms_words_in_a_split_requests_part_are_the_requests() {
+    use l7r_shared::speckit::archive::request::{END, MARK};
+    let dir = scratch("t294-split-request");
+    let words = "we should make it so that whatever tooling we use leaves no room";
+    std::fs::write(
+        dir.join("request.md"),
+        format!("# the request\n\n{MARK}\n\n- `request/01-x.md`\n\n{END}\n"),
+    )
+    .unwrap();
+    std::fs::create_dir_all(dir.join("request")).unwrap();
+    std::fs::write(
+        dir.join("request/01-x.md"),
+        format!("<!-- Part 1 -->\n\n## 2026-12-09: x\n\n> {words}\n"),
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("tasks.md"),
+        format!("- [ ] T01 a (the GM: '{words}')\n"),
+    )
+    .unwrap();
+    assert_eq!(super::task_line::missing(&dir, &["T01".to_owned()]), []);
+    assert_eq!(refusal(&dir, &format!("the GM said \"{words}\".\n")), "");
+    assert!(
+        refusal(&dir, "the GM said \"nothing like this at all\".\n").contains("add the GM's words")
+    );
+}
+
 /// The GM's words on a task's own line of tasks.md are in request.md before a review is asked (feature 451 T308): the T285 form, a
 /// single-quoted span after "the GM", an apostrophe inside it, and each way a span is not his or is too short to be a request.
 #[test]

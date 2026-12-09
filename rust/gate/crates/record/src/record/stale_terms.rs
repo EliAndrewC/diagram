@@ -200,6 +200,8 @@ fn skipped(name: &str) -> bool {
     SKIP_NAMES.contains(&last.as_ref())
         // plan-review.json's closed entries in parts since the split (462 T545), skipped as the whole file is
         || name.contains("archive/plan-review/")
+        // a split request's parts (477 T294), skipped as request.md is
+        || path.parent().is_some_and(|p| p.ends_with("request"))
         || path
             .parent()
             .is_some_and(|p| p.iter().any(|c| c == SKIP_DIR))

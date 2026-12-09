@@ -113,6 +113,23 @@ fn a_trial_review_bundles_the_brief_and_says_how_to_read_it() {
     assert!(manifest.ends_with(
         "## Files\n\n- `spec.md`\n- `request.md`\n- `research/a.md`\n- `research/b.json`\n"
     ));
+    // a split request is bundled whole, its parts read back in (477 T294)
+    use l7r_shared::speckit::archive::request::{END, MARK};
+    put(
+        &root,
+        "specs/441-stopped/request.md",
+        &format!("# r\n\n{MARK}\n\n{END}\n## later\n"),
+    );
+    put(
+        &root,
+        "specs/441-stopped/request/01-first.md",
+        "<!-- Part 1 -->\n\n## first\n",
+    );
+    assert_eq!(review("441").code, 0);
+    assert_eq!(
+        std::fs::read_to_string(out.join("request.md")).unwrap(),
+        "# r\n\n## first\n## later\n"
+    );
     let spike = review(" 447 ");
     assert!(spike
         .stdout

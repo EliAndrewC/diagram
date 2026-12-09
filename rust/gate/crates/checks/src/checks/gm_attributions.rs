@@ -68,7 +68,7 @@ pub(super) static NAMES: LazyLock<Regex> = LazyLock::new(|| {
 });
 static POINTER: LazyLock<Regex> = LazyLock::new(|| {
     compiled(
-        r"specs/[A-Za-z0-9._-]+/(?:gm-)?request\.md|docs/gm-rulings(?:/part-\d+)?\.md|specs/[A-Za-z0-9._-]+/gm-review\.jsonl|specs/[A-Za-z0-9._-]+/rulings-\d{4}-\d{2}-\d{2}\.md",
+        r"specs/[A-Za-z0-9._-]+/(?:gm-)?request(?:/[A-Za-z0-9._-]+)?\.md|docs/gm-rulings(?:/part-\d+)?\.md|specs/[A-Za-z0-9._-]+/gm-review\.jsonl|specs/[A-Za-z0-9._-]+/rulings-\d{4}-\d{2}-\d{2}\.md",
     )
 });
 /// The relabel's own words: a text saying no record of the GM's words backs it.

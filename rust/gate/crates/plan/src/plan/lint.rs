@@ -488,7 +488,8 @@ fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
 /// stopped at its first finding, and a section of four findings took four runs). A label rule's finding is dropped only where an
 /// earlier label rule found the very same span, since the one label clears both; a span inside a longer one stays, its own label owed.
 pub(super) fn findings(spec_dir: &Path, section: &str) -> Vec<Finding> {
-    let req = super::once::text(&spec_dir.join("request.md"));
+    // the whole request, its parts too where it is split (477 T294)
+    let req = l7r_shared::speckit::archive::request::full_with(spec_dir, super::once::text);
     let mut out: Vec<Finding> = gm_quotes_missing(section, &req)
         .into_iter()
         .map(|(at, q)| Finding {

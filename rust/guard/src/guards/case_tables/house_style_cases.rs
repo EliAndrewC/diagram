@@ -31,6 +31,8 @@ pub(super) fn cases() -> Vec<Case> {
         ("a straight-quoted string in CODE is still corrected", edit("/r/l7r/x.py", "", "label = \"the colour\""), "rewritten:label = \"the color\""),
         ("a quotation beside a plain violation: only the plain one is corrected", edit("/r/docs/a.md", "", "「colour」 and the colour"), "rewritten:「colour」 and the color"),
         ("the GM verbatim request is refused, not corrected", edit("/r/specs/164-x/request.md", "", "fix the colour"), "blocked"),
+        // a split request's part (477 T294) is his words as request.md is
+        ("a split request's part is refused, not corrected", edit("/r/specs/483-x/request/01-the-question.md", "", "fix the colour"), "blocked"),
         ("American spellings", edit("/r/docs/a.md", "", "the center is gray, the color honors judgment"), "ok"),
         // the files that must QUOTE the forbidden words in order to state the rule
         ("CLAUDE.md stating the rule", edit("/r/CLAUDE.md", "", "never write colour or centre"), "ok"),

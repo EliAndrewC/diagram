@@ -223,3 +223,61 @@ fn a_heading_s_example_ids_hold_no_section_back() {
         ["T01", "T02"]
     );
 }
+
+/// `plan request-split` (477 T294): a request past the bar cut into parts and staged, the bar's within-it run and a second run
+/// that finds nothing new standing, a feature without a request refused, and a part it cannot write named.
+#[test]
+fn request_split_cuts_a_request_past_the_bar_and_names_each_part() {
+    let root = repo();
+    let dir = feature_at(&root, None, None, "483-x");
+    let mut text = String::from("# 483 - x\n\n");
+    for n in 1..=6 {
+        let _ = write!(
+            text,
+            "## The GM's words {n} (2026-12-09)\n\n> {}\n\n",
+            "word ".repeat(1_000)
+        );
+    }
+    text += &format!(
+        "## A long one (2026-12-09)\n\n> {}\n",
+        "word ".repeat(archive::MD_BOUND / 4)
+    );
+    std::fs::write(dir.join("request.md"), &text).unwrap();
+    let cut = run(&root, &["request-split", "483"]);
+    assert_eq!(cut.code, 0, "{}", cut.stderr);
+    assert!(
+        cut.stdout.contains("is now the index")
+            && cut
+                .stdout
+                .contains("request/01-the-gm-s-words-1-2026-12-09.md"),
+        "{}",
+        cut.stdout
+    );
+    assert!(
+        cut.stdout.contains("never cut: the GM's words"),
+        "{}",
+        cut.stdout
+    );
+    assert_eq!(archive::request::full(&dir), text);
+    let staged = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["diff", "--cached", "--name-only"])
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&staged.stdout).contains("specs/483-x/request/01-"));
+    let again = run(&root, &["request-split", "483"]);
+    assert!(again.stdout.contains("stands as it is"), "{}", again.stdout);
+    std::fs::remove_file(dir.join("request.md")).unwrap();
+    assert_eq!(run(&root, &["request-split", "483"]).code, 2);
+    std::fs::remove_dir_all(dir.join("request")).unwrap();
+    std::fs::write(dir.join("request.md"), &text).unwrap();
+    std::fs::write(dir.join("request"), "a file in the parts' place").unwrap();
+    let refused = run(&root, &["request-split", "483"]);
+    assert_eq!(refused.code, 1);
+    assert!(
+        refused.stderr.starts_with("request-split: "),
+        "{}",
+        refused.stderr
+    );
+}

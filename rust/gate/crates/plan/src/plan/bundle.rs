@@ -489,7 +489,9 @@ pub(super) fn build(
         format!("# Every other requirement, its first sentence on one line (past {INDEX_CAP} characters cut at a word and marked [...])\n\n{index}"),
     );
     let ours = ours(&feature, under, &owners);
-    let (req, left) = trimmed_request(&read(&spec_dir.join("request.md")), answered(&ours, &spec));
+    // the whole request, its parts too where it is split (477 T294)
+    let whole = l7r_shared::speckit::archive::request::full_with(spec_dir, read);
+    let (req, left) = trimmed_request(&whole, answered(&ours, &spec));
     write("request.md", req);
     let shown = if left.is_empty() {
         "(none - the whole request is in request.md)\n".to_owned()

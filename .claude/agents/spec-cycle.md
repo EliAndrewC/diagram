@@ -69,7 +69,7 @@ already know you need in ONE message.
    NOT SETTLED line is not `nothing`, or with no COMMIT, ends the cycle (step 6).
 2. **Judge, round n.** Dispatch `spec-fidelity`: `MODE 2: SPECIFICATION REVIEW of feature specs/<feature dir> in <TREE>, at commit
    <sha> (git -C <TREE> show <sha>: the amendment). The GM's request, verbatim: specs/<feature dir>/request.md, the section
-   "<HEADING>"; read it whole.` Name `specs/<feature dir>` in the prompt: `review_round_hooks.rs` counts the feature's rounds by it
+   "<HEADING>"; read it whole (a split request.md is an index naming the request/ part that holds it, 477 T294).` Name `specs/<feature dir>` in the prompt: `review_round_hooks.rs` counts the feature's rounds by it
    and, on every round after the first, rewrites the prompt with the previous verdict and the diff and routes it to
    `spec-fidelity-verify` - dispatch it as `spec-fidelity` every round and let the guard route it. Wait for its reply with
    `make wait-reply FORM=spec-fidelity` (above). A refusal by a guard is answered as

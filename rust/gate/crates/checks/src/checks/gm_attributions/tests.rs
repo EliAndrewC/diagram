@@ -67,6 +67,17 @@ fn a_pointer_that_resolves_backs_it_and_one_that_does_not_is_named() {
     assert_eq!(out.stderr.lines().count(), 1);
     put(&root, "specs/001-a/request.md", "his words");
     assert_eq!(run(&root, &[]).code, 0);
+    // a split request's part backs it as request.md does (477 T294)
+    put(
+        &root,
+        PAGE,
+        "<!-- the GM's ruling (specs/001-a/request/02-the-pilot.md) -->\n",
+    );
+    assert!(run(&root, &[])
+        .stderr
+        .contains("(specs/001-a/request/02-the-pilot.md does not exist)"));
+    put(&root, "specs/001-a/request/02-the-pilot.md", "his words");
+    assert_eq!(run(&root, &[]).code, 0);
 }
 
 /// 484 T39: `docs/gm-rulings.md` is split into a head and `docs/gm-rulings/part-N.md`; a part that exists backs it, one that does

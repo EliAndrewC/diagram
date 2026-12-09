@@ -1,4 +1,5 @@
-//! THE FILES THE COORDINATING SESSION KEEPS BY HAND, ONE LIST (461 T255; 462 T626): a feature's `tasks.md` and `request.md`, the
+//! THE FILES THE COORDINATING SESSION KEEPS BY HAND, ONE LIST (461 T255; 462 T626): a feature's `tasks.md` and `request.md` (and
+//! the `request/<nn>-<heading>.md` parts `make request-split` cuts it into, 477 T294), the
 //! reviewer notes (`docs/process/reviewer-notes.md` and its parts `docs/process/reviewer-notes/part-<n>.md`, 484 T34; out of 449's
 //! directory since 479 T01), their coverage ledger
 //! (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
@@ -16,6 +17,8 @@ pub fn kept(parts: &[&str]) -> bool {
         ["docs", "records", "review-ledger", name] => crate::ledger::folder::part(name).is_some(),
         // the reviewer notes' parts (484 T34)
         ["docs", "process", "reviewer-notes", name] => notes_part(name),
+        // a split request's parts (477 T294, `make request-split`), the GM's words as request.md is
+        ["specs", _, "request", name] => name.ends_with(".md"),
         _ => matches!(
             parts,
             ["specs", _, "tasks.md" | "request.md"]
@@ -58,6 +61,7 @@ mod tests {
             "docs/process/coverage-rulings.jsonl",
             "docs/process/reviewer-notes/part-1.md",
             "docs/process/reviewer-notes/part-12.md",
+            "specs/483-x/request/01-the-question-2026-12-07.md",
         ] {
             assert!(kept_path(rel), "{rel}");
         }
@@ -65,6 +69,7 @@ mod tests {
             "specs/346-y/spec.md",
             "specs/346-y/plan.md",
             "specs/462-x/contracts/tasks.md",
+            "specs/483-x/request/index.json",
             "specs/450-x/port-talk-gm-goal.md",
             "docs/process/other.md",
             "docs/process/coverage-sources.md",
