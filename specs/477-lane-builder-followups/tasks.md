@@ -74,6 +74,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T314 the lane runner formed no batch for 2.5 h after lane-368 landed (2026-12-09 13:08Z last batch, 14:35Z landed) with 18 hand-ins waiting and logged no reason - no wait, hold, claims or refusal event (a measure-reader read l7r-lane/lane.jsonl: 47.6 min with no restart and no batch, formation otherwise 1.5-2.4 min); the one open item was the take-main repair r430, handed in 14:48:55Z (cec254c3ee) with no later take-main or batch event; make lane said only 'forming a batch' - every runner state that declines to form a batch writes its reason line, and a declining state past ~15 min is an owed line the session sees; the session stopped and started the runner by hand at ~15:5xZ
       research: rendering
+- [ ] T315 [bugfix] check process-idents refuses 2 settings on staging since 477 T288 (68f4257ba9): rust/guard/shared/src/transcript/backward.rs:12 CHUNK (1 << 20) and rust/guard/src/guards/wakeup_hooks.rs:89 READS cite no PROCESS: - cite each (GUESS or NONE); the next lane batch's push-checks fails on them (found by 483 T06's build half, unfiled there)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
