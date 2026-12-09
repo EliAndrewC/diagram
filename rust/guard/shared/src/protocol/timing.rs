@@ -8,6 +8,7 @@
 //! its answer.
 // GUARD_EDIT_OK: 477 T258 - a new operation: each Stop guard's seconds recorded, no guard's decision changed
 
+use std::fmt::Write as _;
 use std::io::Write;
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -52,16 +53,13 @@ fn rows(
     let (y, mo, d, h, mi, s) = crate::log::civil(secs);
     let utc = format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z");
     let clean = |t: &str| t.replace(['\t', '\n'], " ");
-    timings
-        .iter()
-        .map(|(guard, took)| {
-            format!(
-                "{utc}\t{event}\t{guard}\t{took:.3}\t{}\t{}\n",
-                clean(&session.id),
-                clean(&session.cwd)
-            )
-        })
-        .collect()
+    let (id, cwd) = (clean(&session.id), clean(&session.cwd));
+    let mut text = String::new();
+    for (guard, took) in timings {
+        // writing to a String cannot fail
+        let _ = writeln!(text, "{utc}\t{event}\t{guard}\t{took:.3}\t{id}\t{cwd}");
+    }
+    text
 }
 
 /// `text` appended to `dir`'s file in one write (two Stops never interleave within a row), the file rolled first past
