@@ -56,6 +56,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T284 the PreToolUse hook takes 9.0 and 14.1 s on a git commit (2 runs, load 37, 2026-12-09 ~13:0Z, scripts/hooks/l7r-hook PreToolUse fed a Bash 'git -C . commit -q -m x' with the coordinator's session and its 763 MB transcript), against 0.1-0.4 s for a plain Bash, 0.6-1.0 s for an Agent dispatch and 0.6-3.1 s for an Edit (the GM, 2026-12-09: 'The PreToolUse hooks look like they're still taking a really long time to run') - find which commit guards spend it (per-guard timing rows, as 477 T258 did for Stop) and cut it; every builder's commit pays it too
       research: rendering
+- [ ] T285 the tier review of batch lane-365: finding f426 (edge, on 9163e5c6c8, 477 T269; carried, not fixed in place, 468 T165) - The retirement deleted `DEFAULT_HANDOVER_AT` from `rust/guard/shared/src/tiers.rs` but left its row (line 460) in `docs/settings/process-citation-baseline.jsonl`, so `check process-idents` now fails with "no longer found (changed or gone)". Fix: remove that row, by hand or with `scripts/gates/l7r-gate.sh check process-idents --prune`, the same way `FRESH_MARGIN`'s row was removed.
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
