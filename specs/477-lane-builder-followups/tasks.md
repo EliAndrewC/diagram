@@ -28,5 +28,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T240 a SCHED_OK line in the session's final message sets its named pick aside 'until the pick changes', and nothing lifts it when the reason ends: 477 T193 (set 15:07Z), T197 (16:03Z) and T206 (18:12Z) were each passed over for hours after their briefs could run, until the session found them with make builder-next at ~03:30Z and cleared them by make pool-hold CLEAR=1 - a set-aside should lapse when its stated reason does (a tree frees, the named brief job ends) or after a bound, and make builder-next should list set-asides older than an hour
       research: rendering
-- [ ] T241 the land's snapshot-box message (rust/gate/crates/land/src/land/cheap.rs ~465), snapshot_box.rs's doc and a comment at land/ticks.rs:15 still tell the session to tick a task by hand once main holds its box - wrong since 477 T198 (ticks at promotion onto develop, a refused tick writes a promotion-tick owed line); seen by 477 T193
-      research: rendering
