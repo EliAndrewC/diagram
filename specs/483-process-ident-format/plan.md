@@ -60,7 +60,8 @@ and `specs/483-process-ident-format/pilot.md`, from the 2026-12-08 pilot's files
 the rule, enforced by, (h), escape and trigger as now, less "A promise to do better ..." and the "Files here" index. why.md:
 rewritten, not trimmed, opening with why the rule exists and why it is built as a guard of these parts; each part's reason in a
 line or two, an incident named only as the reason for a choice; one origin line naming 461 T129 and the other tasks that shaped a
-part (461 T148, T255, T260, 464 T84, 477 T273 among them); no title, preface, "Where the GM's words are", per-incident sections or
+part (461 T148, T255, T260, 464 T84, 477 T273 among them), and 461 T148's build and 461 T92's open watch from results.md's
+"Where the open parts live" named there or in history.md (US5 scenario 11); no title, preface, "Where the GM's words are", per-incident sections or
 "Kept elsewhere". history.md: rewritten, its changelog entries dropped; one heading per decision, `## <the decision> (<date>,
 <feature> T<n>)`, then what was weighed, the choice and why with its figures (for example 461 T129's replay, 817 calls with 110
 refused; 461 T148's 4 single-file git writes and 37 merges; the GUESS values `PERMIT_SECONDS`, `ONE_LINE_COMMANDS`, `SMALL_LINES`
@@ -82,7 +83,9 @@ summary does not). The three files' byte counts before and after are given in pi
 **D10 - the references target (spec FR-017, US5 scenario 8).** `make process-refs IDENT=<IDENT>`, running `l7r-gate.sh check
 process-idents --refs <IDENT> <root>`, a mode beside `--view`, `--owed` and `--cite` (the plan's choice, as D6's). It prints the
 ident's citations from `cite::read`, a line each (file, line, the citation), then each tracked file outside
-`docs/process/<IDENT>/` that names the ident, from `git grep -l -w`, a line each; it writes nothing. An ident with no directory
+`docs/process/<IDENT>/` that names the ident, from `git grep -l -w`, a line each; then what the ident's own tracked files
+name (spec US5 scenario 8): each tracked path, kept where `git ls-files` holds it, and each feature and task id, matched as
+`<three digits> T<digits>`, a line each with the file naming it (the plan's choice of pattern); it writes nothing. An ident with no directory
 exits 2. The root `Makefile` is HELD.
 
 
@@ -110,7 +113,7 @@ exits 2. The root `Makefile` is HELD.
 6. **The exits.** Green: the item 9 measurements. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** none
 8. **The budget.** One landing.
-9. **Done, measured.** `make done` and `make static` green; SC-011's three test directories refused and the tree passing with the pilot's run under `measurements/results/`; `make process-refs IDENT=COORDINATOR_ONLY_ORCHESTRATES` printing SC-011's two, `git status --porcelain` unchanged by it; the pilot's `self_assessment` a list and its run under `measurements/results/` with its commands (SC-010's measure).
+9. **Done, measured.** `make done` and `make static` green; SC-011's three test directories refused and the tree passing with the pilot's run under `measurements/results/`; `make process-refs IDENT=COORDINATOR_ONLY_ORCHESTRATES` printing SC-011's three, `git status --porcelain` unchanged by it; the pilot's `self_assessment` a list and its run under `measurements/results/` with its commands (SC-010's measure).
 10. **Before moving a constant.** n/a
 11. **Before fitting things into room.** n/a
 12. **Before any fix.** nothing: a change of rule, not a defect.
