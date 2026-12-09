@@ -11,7 +11,8 @@
 //! THE ID is one more than the highest id of the feature's own tasks in its tasks.md, tasks-done.md (the ticked tasks `make tick`
 //! archives, feature 449 T142: an id there is taken), plan.md and plan-done.md. THE BOX goes before
 //! the GM-review box (as `claims-carry` places its boxes), else at the end, with its research line. THE SECTION, given, is a file whose
-//! text has `{T}` for the id; it goes into plan.md before the feature's `## T<n> - the close` heading, else at the end. The title is
+//! text has `{T}` for the id; it goes into plan.md before the feature's `## T<n> - the close` heading, else at the end; none given, the
+//! template stub goes there at review-tier `builder` alone, and past it no section at all (484 T56: `check md-size`). The title is
 //! `TASK_TITLE`. NO LANDS-OPEN MARK OR LINE (feature 405 T32, D4; the GM 2026-10-20): a task nobody has started holds no landing, so a
 //! task filed mid-feature needs neither.
 //!
@@ -606,7 +607,9 @@ fn cli_into(
     ) {
         Ok((out, err, filing, placed)) => {
             wrote.push((d.join("tasks.md"), placed.tasks.text.clone()));
-            wrote.push((d.join("plan.md"), placed.plan.text.clone()));
+            if !placed.plan.text.is_empty() {
+                wrote.push((d.join("plan.md"), placed.plan.text.clone()));
+            }
             let marked = Unmark(&filing);
             let said = checked(&root, &filing, &placed, &lines, (out, err), &quick_ok)
                 .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));
@@ -768,6 +771,17 @@ impl Filing<'_> {
             "",
         )?;
         write_file(&tasks_path, boxed.applied(&tasks).as_bytes())?;
+        // no section to write (484 T56, [`file`]): plan.md untouched, its insert empty, which [`Filing::take_out`] passes over
+        if self.section.is_empty() {
+            return Ok(Placed {
+                tasks: boxed,
+                plan: Insert {
+                    at: 0,
+                    text: String::new(),
+                },
+                plan_made: false,
+            });
+        }
         let plan_made = !plan_path.is_file();
         let plan = if plan_made {
             String::new()
@@ -792,6 +806,7 @@ impl Filing<'_> {
             ("plan.md", &placed.plan, "section"),
         ]
         .into_iter()
+        .filter(|(_, put, _)| !put.text.is_empty())
         .filter_map(|(name, put, what)| self.take_one(name, put, what, placed.plan_made).err())
         .collect();
         if failed.is_empty() {
@@ -890,7 +905,14 @@ fn file<'a>(
     performance: bool,
 ) -> Result<(String, String, Filing<'a>, Placed), (String, String)> {
     let mut err = String::new();
-    let base = if section.is_empty() {
+    // NO STUB PAST REVIEW-TIER `builder` (484 T56): there a builder writes no plan section (461 T171, T173), so the template's
+    // 2,450 bytes were never filled - and `check md-size` (484 T08) holds a plan.md over the bar to its baseline row, which every
+    // stub's growth broke, refusing each filing. A SECTION= file, or PERF=1's checklist, is still written.
+    let tier = l7r_shared::tiers::review_tier_at(d);
+    let stubless = section.is_empty() && !performance && !tier.at_builder();
+    let base = if stubless {
+        String::new()
+    } else if section.is_empty() {
         TEMPLATE.to_owned()
     } else {
         read_strict(section_path).map_err(|why| (String::new(), why))?
@@ -917,6 +939,15 @@ fn file<'a>(
             root.display().to_string()
         ))
     })?;
+    if stubless {
+        let out = format!(
+            "task-add: {} filed in {} - no plan section: review-tier {}, where a builder writes none (484 T56)\n",
+            filing.tid,
+            rel.join("tasks.md").display(),
+            tier.word()
+        );
+        return Ok((out, err, filing, placed));
+    }
     let out = format!(
         "task-add: {} filed in {}, its section in {}{}\n",
         filing.tid,

@@ -773,7 +773,8 @@ fn a_tree_outside_git_locks_in_its_own_git_directory() {
     let filed = cli(&words(&["9001"]), &root, "a line");
     assert_eq!(filed.code, 0, "{}", filed.stderr);
     assert!(root.join(".git/task-add-9001-x.lock").is_file());
-    assert_eq!(own_lines(&root, "T02", "a line"), (1, 1));
+    // no git directory reads the default review tier, past `builder`: no plan stub (484 T56)
+    assert_eq!(own_lines(&root, "T02", "a line"), (1, 0));
 }
 
 /// RED FIRST (feature 451 T255; the parallel trials of 2026-11-25, T247 and T248 each filed twice): two trees of one checkout, each
@@ -875,6 +876,7 @@ fn the_entry_refuses_a_call_with_no_feature() {
 mod benefit;
 mod closed;
 mod in_flight;
+mod md_size;
 mod regresses;
 mod released;
 
