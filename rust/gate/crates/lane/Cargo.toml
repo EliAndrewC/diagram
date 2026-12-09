@@ -8,9 +8,19 @@ edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time: `make builders-set`'s end-to-end test runs the Makefile's own recipe (461 T161);
-# `review`'s tests pin the tier-cycle agent file's wait rule (468 T26; moved there from `review::reply`, 468 T35)
+# `review`'s tests pin the tier-cycle agent file's wait rule (468 T26; moved there from `review::reply`, 468 T35); `segment`'s script
+# tests run `scripts/statusline-segment` as checked in (470 T163; declared by 477 T246 - undeclared, a change there reran nothing)
 [package.metadata.l7r]
-reads = ["Makefile", ".claude/agents/tier-cycle.md"]
+reads = ["Makefile", ".claude/agents/tier-cycle.md", "scripts/statusline-segment"]
+# The tests that read it (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone run -
+# 6 of 1,032 tests, 0.25 s against 169.4 s whole (2026-12-09). A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel())
+# outside them is refused by `make rust-test` until it is named here.
+readers = [
+  "review::tests::the_tier_cycle_agent_file_waits_for_its_reviewer_in_its_own_turn",
+  "segment::tests::script::",
+  "tiers::tests::make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line",
+  "tiers::tests::the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates",
+]
 
 [dependencies]
 l7r_gate_core = { path = "../core" }

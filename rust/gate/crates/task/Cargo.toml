@@ -15,6 +15,12 @@ publish = false
 # tick or `make task-add` leaves this crate's kept result standing.
 [package.metadata.l7r]
 reads = ["Makefile"]
+# The test that reads it (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only the Makefile moved, it alone
+# runs - 1 of 537 tests, 0.08 s against 54.7 s whole (2026-12-09). A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel())
+# outside it is refused by `make rust-test` until it is named here.
+readers = [
+  "builder_brief::tests::crate_checks::crate_checks_fixes_and_lints_first_then_tests_then_covers_stopping_at_the_first_red",
+]
 
 [dependencies]
 fancy-regex = { workspace = true }
