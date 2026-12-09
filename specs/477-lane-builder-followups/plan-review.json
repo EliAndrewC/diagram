@@ -1129,6 +1129,138 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T324": {
+   "section_sha256": "31e3c402737612a65e30218728337d163037ccf5404a1ef3ea0ca4907efd549b",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T324-coordinator-before-status",
+     "summary": "The registry's coordinator tree, holding its bases and claimed by no other live session, is claimed and let through before git status is asked, dirty or clean.",
+     "class": "within",
+     "why": "The task line names git status --porcelain as one of the costs to cut under 0.1 s; the stated constraint keeps every refusal (live claim, stray mirror commit, stale head, fast-forward and notice), and the status answer did not change the coordinator's verdict. Serves the GM's 2026-12-09 ask to look at PreToolUse hooks taking longer than a fraction of a second."
+    },
+    {
+     "id": "T324-stale-one-rev-list",
+     "summary": "The stale-base check asks main's HEAD and one git rev-list --ignore-missing <main> develop --not HEAD, falling back to per-tip merge-base only where a tip is missing.",
+     "class": "within",
+     "why": "Same question (are both bases held) asked in fewer git calls; the fallback keeps the old answer where a tip is missing. The task line names behind's four git calls as a cost to cut."
+    },
+    {
+     "id": "T324-live-claim-live-sessions-only",
+     "summary": "The live-claim backstop walks the sessions directory's ids (already listed) and opens only a live session's claim file, never the whole claim map; the readers move to clone_sync_hooks/claims.rs at the line bar.",
+     "class": "within",
+     "why": "The task line itself records that only the live sessions' claims can refuse, so reading only those keeps the refusal; the file move is a line-bar refactor with no behavior."
+    },
+    {
+     "id": "T324-old-shape-clone-order",
+     "summary": "A clone of the old shape keeps its order (name-routing reads the session's name only for a clean clone, 451 T384).",
+     "class": "within",
+     "why": "Leaves existing behavior unchanged outside the coordinator case the task targets."
+    },
+    {
+     "id": "T324-exits-and-done",
+     "summary": "Green: probe medians under the bar (673->75 ms clean, 306->21 ms dirty, measured 2026-12-09 with method and load) and guard-messages suite green; red: recorded, set down, impossibility ruled via make arbiter-ask.",
+     "class": "within",
+     "why": "Done is measured against the task's own 0.1 s cut and the GM's fraction-of-a-second bar; the figures carry one-shot labels (date, method, load). Red exit routes an impossibility claim to the arbiter rather than narrowing."
+    },
+    {
+     "id": "T324-no-performance-checklist",
+     "summary": "Marked performance work (faster hook calls) but no engine speed, so no performance-checklist answers; not decided by a measurement.",
+     "class": "within",
+     "why": "A classification of the task's own work; it narrows nothing the GM asked for."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T334": {
+   "section_sha256": "6ab2e38b15f75e51e7f1dffe663f63c11f76a73cc22b0337155d344354f6774d",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T334-fence-skip",
+     "summary": "The doc-edit guard's quotation finder skips fenced code blocks, read as Markdown reads them (3+ backticks or tildes open, a same-mark run at least as long alone on its line closes, an unclosed fence runs to end of file, a backtick run followed by another backtick on the line is inline code not a fence).",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-09 ask that wording tweaks to the many doc files need no full task: a quoted shell command or JSON string in code is not the GM's or a source's words, and counting it refused exactly the small edit he asked to be free. Following Markdown's own fence rules is the means, not a scope change."
+    },
+    {
+     "id": "T334-outside-code-kept",
+     "summary": "A '>' line and a quoted span outside code are refused as before.",
+     "class": "within",
+     "why": "Keeps T306's existing bar on the GM's and a source's words; the GM asked for free wording tweaks of the session's own text, not for his words to become editable. The task line states the same keep."
+    },
+    {
+     "id": "T334-fence-around-quotation",
+     "summary": "Wrapping an existing quotation in a new fence reads as that quotation removed, and is refused.",
+     "class": "within",
+     "why": "Stops the new skip from becoming a way to delete or hide protected words; it preserves the existing refusal rather than narrowing the ask, which covers the session's own small edits only."
+    },
+    {
+     "id": "T334-source-blocks-untouched",
+     "summary": "The GM's SOURCE blocks stay with source_block_hooks, unchanged.",
+     "class": "within",
+     "why": "Leaves a separate guard's protection of the GM's verbatim words as it is; nothing in the ask touches it."
+    },
+    {
+     "id": "T334-done-and-exits",
+     "summary": "Done when the new red-first test passes (6 of 6 code edits passed, 3 quotation edits refused) and the coordinator-hooks guard-messages suite is green; independent of T324/T325; one landing; a cannot-be-done claim goes through make arbiter-ask.",
+     "class": "within",
+     "why": "A test that fails only when the requested behavior is absent enforces the ask; ordering, budget and exits narrow nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T325": {
+   "section_sha256": "58068562ad15bec986726ad1208916ac99bd1ccca0c56feb67aa0a4db33159e1",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 decline turn's byte pre-filter",
+     "summary": "promise::turn is left parsing every line; the pre-filter the task line named was built, measured slower (3.3/9.3 ms vs 0.8/5.1 ms) and put back, the task landing no code change.",
+     "class": "within",
+     "why": "The GM asked (2026-12-09) that the hooks' time be looked at, a fraction of a second his bar, and said asking why is owed 'even if we ultimately decide that the answer is yes and that it's okay'. The pre-filter was the session's means (task line), not the GM's words; declining a change measured to make the Stop slower serves the request's purpose rather than narrowing it, and the decline is decided by a dated, method-labeled measurement."
+    },
+    {
+     "id": "D2 time the Stop's other reads",
+     "summary": "gm_last_at, said_since_gm, filtered_since_gm, kept_rows, unnamed, judge_ask timed in process (1-8 ms each, 18-37 ms whole).",
+     "class": "within",
+     "why": "Carries the task line's 'time its other reads' and the GM's 'at least worth asking why'."
+    },
+    {
+     "id": "D3 regex compiles filed as T340, not fixed here",
+     "summary": "The cost found left (first-call fancy-regex compiles, about 36 ms judge_ask, about 65 ms turn) is filed as 477 T340 rather than fixed in T325, since gating patterns on literals changes the promise and question rules.",
+     "class": "within",
+     "why": "The fix is past the task line (which named only the turn pre-filter and the timing) and, on the plan's word, is filed as T340 in this feature, scoped to the regex compiles, not dropped. T340's line is not in this bundle, so its reach is not vouched for here; the decision to file rather than fix in T325 waives nothing the GM asked."
+    },
+    {
+     "id": "D4 rules unchanged",
+     "summary": "Constraint: no promise, owed item or kept question read differently.",
+     "class": "within",
+     "why": "The GM asked about the hooks' time, not their rules; keeping the rules unchanged adds no carve-out."
+    },
+    {
+     "id": "D5 no results file under docs/records/measurements",
+     "summary": "The decline's figures are recorded in the plan section only.",
+     "class": "within",
+     "why": "A record-keeping choice; nothing in the request or cited spec asks for a results file for this task."
+    },
+    {
+     "id": "D6 task set down with the Stop's end-to-end time partly unaccounted (unlabelled by the author)",
+     "summary": "Item 9 says the cost left is the regex compiles, but the task line's probe is 0.23-1.04 s end to end at load 47-53 while the block accounts for about 0.14 s (18-37 ms in process plus about 36 + 65 ms compiles), measured another way (Instant in a test, load 26-45).",
+     "class": "within",
+     "why": "Against the GM's 'at least worth asking why, even if we ultimately decide that the answer is yes and that it's okay': the block does not claim the bar is met (its heading says the Stop is still past it), and the why it did find is filed (T340), not dropped, so nothing asked is waived. The gap is real and is recorded here so the dispatcher sees it: the probe figure and the in-process figures were measured differently, and the remainder (process start, the transcript read under load) is not attributed by the block; item 9's 'the cost that is left is the regex compiles' should not be read as closing the GM's question."
+    },
+    {
+     "id": "D7 no performance-checklist answers",
+     "summary": "The block answers 'Performance work? yes' but gives no performance-checklist answers, as no engine speed is involved.",
+     "class": "within",
+     "why": "A hook-timing measurement, not engine speed; nothing in the request or cited spec asks for the checklist here."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1590,6 +1722,42 @@
   },
   "### T327 Approach (checklist part A)": {
    "sha256": "2475fc961763859cafab1da6baed67a73abf01560546b03922f93c36717f91c7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T324 (477 T300's survey: clone-sync-hooks' Edit PreToolUse on the coordinator past the GM's bar)": {
+   "sha256": "c8a3d3ff02d817ea2493c1c849e462231a966628893afb994641fc96d7ccb291",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T324 Approach (checklist part A)": {
+   "sha256": "3f2931e27c48bc5c4612bf5f59c05e6ee41fe9e39a782fbe77264d1465676db4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T334 (477 T306's plan review: a quote in a fenced code block read as a quotation, so a doc holding quoted commands refused a small edit)": {
+   "sha256": "d433e62136bcceb7ec7f458e754e2b3cb644131102dae269df0fa838341bb80c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T334 Approach (checklist part A)": {
+   "sha256": "0910a019bcc8e87ddd16e1db80970646e524dcee30478741f389c8ac613f5350",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T325 (477 T302's alternating probe: escalation-hooks' Stop still past the GM's bar after T302)": {
+   "sha256": "b960c03cbc906da3271066c5f0b8a0f82f5b06a225b6a2425c9093e2057d2f16",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T325 Approach (checklist part A)": {
+   "sha256": "0f4f72f355e3d2a92e7cb7a170b04c8f943d203b63d02833de22e823c13e39ce",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -3723,6 +3891,144 @@
      "summary": "The remaining cross-crate sweep (land 353, lane 559 crossing by words like cli, tick, refusal, checks) not fixed here; filed as T337, landing after T327.",
      "class": "within",
      "why": "The task line asks for resolution inside a crate ('a bare call is matched by name, not resolved to its module'); the crossing between crates by a word is 477 T326's rule, outside this task's remedy, and was found by this task's own measurement. Filing it as its own task ordered right after T327 leaves no part of T327's ask undone, so it is no narrowing of what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T324 (477 T300's survey: clone-sync-hooks' Edit PreToolUse on the coordinator past the GM's bar)",
+    "### T324 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T324-coordinator-before-status",
+     "summary": "The registry's coordinator tree, holding its bases and claimed by no other live session, is claimed and let through before git status is asked, dirty or clean.",
+     "class": "within",
+     "why": "The task line names git status --porcelain as one of the costs to cut under 0.1 s; the stated constraint keeps every refusal (live claim, stray mirror commit, stale head, fast-forward and notice), and the status answer did not change the coordinator's verdict. Serves the GM's 2026-12-09 ask to look at PreToolUse hooks taking longer than a fraction of a second."
+    },
+    {
+     "id": "T324-stale-one-rev-list",
+     "summary": "The stale-base check asks main's HEAD and one git rev-list --ignore-missing <main> develop --not HEAD, falling back to per-tip merge-base only where a tip is missing.",
+     "class": "within",
+     "why": "Same question (are both bases held) asked in fewer git calls; the fallback keeps the old answer where a tip is missing. The task line names behind's four git calls as a cost to cut."
+    },
+    {
+     "id": "T324-live-claim-live-sessions-only",
+     "summary": "The live-claim backstop walks the sessions directory's ids (already listed) and opens only a live session's claim file, never the whole claim map; the readers move to clone_sync_hooks/claims.rs at the line bar.",
+     "class": "within",
+     "why": "The task line itself records that only the live sessions' claims can refuse, so reading only those keeps the refusal; the file move is a line-bar refactor with no behavior."
+    },
+    {
+     "id": "T324-old-shape-clone-order",
+     "summary": "A clone of the old shape keeps its order (name-routing reads the session's name only for a clean clone, 451 T384).",
+     "class": "within",
+     "why": "Leaves existing behavior unchanged outside the coordinator case the task targets."
+    },
+    {
+     "id": "T324-exits-and-done",
+     "summary": "Green: probe medians under the bar (673->75 ms clean, 306->21 ms dirty, measured 2026-12-09 with method and load) and guard-messages suite green; red: recorded, set down, impossibility ruled via make arbiter-ask.",
+     "class": "within",
+     "why": "Done is measured against the task's own 0.1 s cut and the GM's fraction-of-a-second bar; the figures carry one-shot labels (date, method, load). Red exit routes an impossibility claim to the arbiter rather than narrowing."
+    },
+    {
+     "id": "T324-no-performance-checklist",
+     "summary": "Marked performance work (faster hook calls) but no engine speed, so no performance-checklist answers; not decided by a measurement.",
+     "class": "within",
+     "why": "A classification of the task's own work; it narrows nothing the GM asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T334 (477 T306's plan review: a quote in a fenced code block read as a quotation, so a doc holding quoted commands refused a small edit)",
+    "### T334 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T334-fence-skip",
+     "summary": "The doc-edit guard's quotation finder skips fenced code blocks, read as Markdown reads them (3+ backticks or tildes open, a same-mark run at least as long alone on its line closes, an unclosed fence runs to end of file, a backtick run followed by another backtick on the line is inline code not a fence).",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-09 ask that wording tweaks to the many doc files need no full task: a quoted shell command or JSON string in code is not the GM's or a source's words, and counting it refused exactly the small edit he asked to be free. Following Markdown's own fence rules is the means, not a scope change."
+    },
+    {
+     "id": "T334-outside-code-kept",
+     "summary": "A '>' line and a quoted span outside code are refused as before.",
+     "class": "within",
+     "why": "Keeps T306's existing bar on the GM's and a source's words; the GM asked for free wording tweaks of the session's own text, not for his words to become editable. The task line states the same keep."
+    },
+    {
+     "id": "T334-fence-around-quotation",
+     "summary": "Wrapping an existing quotation in a new fence reads as that quotation removed, and is refused.",
+     "class": "within",
+     "why": "Stops the new skip from becoming a way to delete or hide protected words; it preserves the existing refusal rather than narrowing the ask, which covers the session's own small edits only."
+    },
+    {
+     "id": "T334-source-blocks-untouched",
+     "summary": "The GM's SOURCE blocks stay with source_block_hooks, unchanged.",
+     "class": "within",
+     "why": "Leaves a separate guard's protection of the GM's verbatim words as it is; nothing in the ask touches it."
+    },
+    {
+     "id": "T334-done-and-exits",
+     "summary": "Done when the new red-first test passes (6 of 6 code edits passed, 3 quotation edits refused) and the coordinator-hooks guard-messages suite is green; independent of T324/T325; one landing; a cannot-be-done claim goes through make arbiter-ask.",
+     "class": "within",
+     "why": "A test that fails only when the requested behavior is absent enforces the ask; ordering, budget and exits narrow nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T325 (477 T302's alternating probe: escalation-hooks' Stop still past the GM's bar after T302)",
+    "### T325 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 decline turn's byte pre-filter",
+     "summary": "promise::turn is left parsing every line; the pre-filter the task line named was built, measured slower (3.3/9.3 ms vs 0.8/5.1 ms) and put back, the task landing no code change.",
+     "class": "within",
+     "why": "The GM asked (2026-12-09) that the hooks' time be looked at, a fraction of a second his bar, and said asking why is owed 'even if we ultimately decide that the answer is yes and that it's okay'. The pre-filter was the session's means (task line), not the GM's words; declining a change measured to make the Stop slower serves the request's purpose rather than narrowing it, and the decline is decided by a dated, method-labeled measurement."
+    },
+    {
+     "id": "D2 time the Stop's other reads",
+     "summary": "gm_last_at, said_since_gm, filtered_since_gm, kept_rows, unnamed, judge_ask timed in process (1-8 ms each, 18-37 ms whole).",
+     "class": "within",
+     "why": "Carries the task line's 'time its other reads' and the GM's 'at least worth asking why'."
+    },
+    {
+     "id": "D3 regex compiles filed as T340, not fixed here",
+     "summary": "The cost found left (first-call fancy-regex compiles, about 36 ms judge_ask, about 65 ms turn) is filed as 477 T340 rather than fixed in T325, since gating patterns on literals changes the promise and question rules.",
+     "class": "within",
+     "why": "The fix is past the task line (which named only the turn pre-filter and the timing) and, on the plan's word, is filed as T340 in this feature, scoped to the regex compiles, not dropped. T340's line is not in this bundle, so its reach is not vouched for here; the decision to file rather than fix in T325 waives nothing the GM asked."
+    },
+    {
+     "id": "D4 rules unchanged",
+     "summary": "Constraint: no promise, owed item or kept question read differently.",
+     "class": "within",
+     "why": "The GM asked about the hooks' time, not their rules; keeping the rules unchanged adds no carve-out."
+    },
+    {
+     "id": "D5 no results file under docs/records/measurements",
+     "summary": "The decline's figures are recorded in the plan section only.",
+     "class": "within",
+     "why": "A record-keeping choice; nothing in the request or cited spec asks for a results file for this task."
+    },
+    {
+     "id": "D6 task set down with the Stop's end-to-end time partly unaccounted (unlabelled by the author)",
+     "summary": "Item 9 says the cost left is the regex compiles, but the task line's probe is 0.23-1.04 s end to end at load 47-53 while the block accounts for about 0.14 s (18-37 ms in process plus about 36 + 65 ms compiles), measured another way (Instant in a test, load 26-45).",
+     "class": "within",
+     "why": "Against the GM's 'at least worth asking why, even if we ultimately decide that the answer is yes and that it's okay': the block does not claim the bar is met (its heading says the Stop is still past it), and the why it did find is filed (T340), not dropped, so nothing asked is waived. The gap is real and is recorded here so the dispatcher sees it: the probe figure and the in-process figures were measured differently, and the remainder (process start, the transcript read under load) is not attributed by the block; item 9's 'the cost that is left is the regex compiles' should not be read as closing the GM's question."
+    },
+    {
+     "id": "D7 no performance-checklist answers",
+     "summary": "The block answers 'Performance work? yes' but gives no performance-checklist answers, as no engine speed is involved.",
+     "class": "within",
+     "why": "A hook-timing measurement, not engine speed; nothing in the request or cited spec asks for the checklist here."
     }
    ]
   }

@@ -15,8 +15,9 @@
 //! - a doc that is no doc but input: a pool map's `.notes.md`, which the engine reads (the delta's `ENGINE_DIRS` counts it engine,
 //!   449 T223), and a file under a `fixtures` directory, which a test reads;
 //! - a quotation changed or added: a `>` line, or a span in straight, curly or corner quotes (wrapped over a paragraph's lines
-//!   or not), of the file before the edit missing after it, or new after it (477 T306; a straight-quoted value after `=` and a
-//!   code span's quotes are not quotations). The GM's SOURCE blocks stay `source_block_hooks`'.
+//!   or not), of the file before the edit missing after it, or new after it (477 T306; a straight-quoted value after `=`, a
+//!   code span's quotes and a fenced code block's lines are not quotations, 477 T334). The GM's SOURCE blocks stay
+//!   `source_block_hooks`'.
 //!
 //! A spec's `spec.md` and `plan.md` stay rule (a)'s (`spec-cycle`): they are the feature's contract, judged by `spec-fidelity`.
 
@@ -66,13 +67,43 @@ fn held(rel: &str, clone: &Path) -> Option<&'static str> {
     parts.contains(&"fixtures").then_some("a test fixture")
 }
 
+/// The fence a line opens or closes (its run of three or more backticks or tildes, as Markdown's fenced code block), or None. A
+/// backtick run with a backtick after it on the line (```` ```x``` ````) is inline code, no fence, as Markdown reads it.
+fn fence(line: &str) -> Option<&str> {
+    let t = line.trim_start();
+    let mark = t.chars().next().filter(|c| matches!(c, '`' | '~'))?;
+    let rest = t.trim_start_matches(mark);
+    let run = &t[..t.len() - rest.len()];
+    (run.len() >= 3 && !(mark == '`' && rest.contains('`'))).then_some(run)
+}
+
 /// The quotations of `text`, each with its whitespace runs made one space: each `>` line, and each quoted span of a paragraph
 /// (its lines up to a blank or `>` line, so a span wrapped over lines is one, 477 T306) with its code spans cut, but a
-/// straight-quoted value after `=`.
+/// straight-quoted value after `=`. A fenced code block's lines are code, none of them a quotation (477 T334): a quoted shell
+/// command or JSON string there, or a line of it opening `>`, is no one's words. A fence left open runs to the file's end, as
+/// Markdown reads it.
+// GUARD_EDIT_OK: 477 T334 - fixing a guard that refused a wording edit of a doc holding quoted commands: a fenced block is code,
+// the `>` lines and quoted spans outside code still refused
 fn quotations(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut paragraph: Vec<&str> = Vec::new();
+    let mut open: Option<&str> = None;
     for line in text.lines().chain([""]) {
+        let code = fence(line);
+        if let Some(run) = open {
+            // a fence closes on a run of its own mark at least as long, with nothing after it
+            let closes = code.is_some_and(|c| c.starts_with(run) && line.trim().len() == c.len());
+            if closes {
+                open = None;
+            }
+            continue;
+        }
+        if code.is_some() {
+            spans(&paragraph.join("\n"), &mut out);
+            paragraph.clear();
+            open = code;
+            continue;
+        }
         let quoted = line.trim_start().starts_with('>');
         if quoted || line.trim().is_empty() {
             spans(&paragraph.join("\n"), &mut out);

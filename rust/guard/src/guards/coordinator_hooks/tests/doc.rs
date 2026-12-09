@@ -260,3 +260,45 @@ fn a_quotation_added_by_the_edit_alone_is_refused() {
     .collect();
     assert!(slipped.is_empty(), "{slipped:?}");
 }
+
+#[test]
+fn a_quote_in_code_is_no_quotation_and_a_blockquote_still_is() {
+    // 477 T334: a quoted shell command or JSON string in a fenced block - one holding a blank line, or a line opening `>` - or in
+    // inline code is code, not the GM's or a source's words, so a wording edit of it, or beside it, is the session's own
+    let (_dir, clone) = world("doc-code");
+    put(
+        &clone.join("docs/how.md"),
+        "# how\n\nRun:\n\n```bash\nmake owe NOTE=\"the gap\" WHEN=\"later\"\n\necho \"done\"\n> out.txt\n```\n\n~~~json\n{\"name\": \"x\"}\n~~~\n\nthen `grep \"a\" b` and\n`\"wrapped\"` here\n\n> the GM's own words\n\nthe GM said \"keep it\" then\n",
+    );
+    let slipped: Vec<_> = [
+        ("echo \"done\"", "echo \"finished\""),
+        ("> out.txt", "> log.txt"),
+        ("{\"name\": \"x\"}", "{\"name\": \"y\"}"),
+        ("WHEN=\"later\"", "WHEN=\"soon\" \"extra\""),
+        ("`\"wrapped\"` here", "`\"folded\"` here"),
+        ("Run:", "Run, in a fence:\n\n```\n\"a\"\n```"),
+    ]
+    .into_iter()
+    .filter(|(old, new)| !filed(&edit_of(&clone, "docs/how.md", old, new), "docs/how.md"))
+    .map(|(old, _)| old)
+    .collect();
+    assert!(slipped.is_empty(), "{slipped:?}");
+    // a `>` line and a quoted span outside the code are still quotations
+    for (old, new, why) in [
+        ("own words", "words", "it changes a quotation"),
+        ("keep it", "hold it", "it changes a quotation"),
+        ("then `grep", "then \"new\" `grep", "it adds a quotation"),
+    ] {
+        let got = edit_of(&clone, "docs/how.md", old, new);
+        assert!(
+            refused(&got, &format!("BLOCKED: docs/how.md - {why}")),
+            "{old}: {got:?}"
+        );
+    }
+    // a fence opened around a quotation takes it out of the prose: refused, as a quotation gone
+    let fenced = edit_of(&clone, "docs/how.md", "the GM said", "```\nthe GM said");
+    assert!(
+        refused(&fenced, "BLOCKED: docs/how.md - it changes a quotation"),
+        "{fenced:?}"
+    );
+}

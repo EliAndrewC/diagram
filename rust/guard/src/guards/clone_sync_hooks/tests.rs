@@ -10,9 +10,8 @@ use std::sync::OnceLock;
 
 use serde_json::{json, Value};
 
-use super::{
-    both, decide, forbidden, forked_from, judge, notes, parked_by, sid_is_live, tail, Ctx, Sessions,
-};
+use super::claims::{forbidden, forked_from, parked_by, sid_is_live, Sessions, LISTINGS};
+use super::{both, decide, judge, notes, tail, Ctx};
 use crate::protocol::{Answer, Event};
 use crate::shared::builder_pool::{self, Tree, COORDINATOR};
 use crate::shared::session::Session;
@@ -504,9 +503,9 @@ fn a_parked_background_job_shares_its_parkers_tree() {
 
 /// The listings of the sessions directory one Edit of `a.txt` by `s` in the clean tree makes, and its answers.
 fn edit_listings(w: &World, transcript: &str) -> (u32, Vec<Answer>) {
-    super::LISTINGS.with(|n| n.set(0));
+    LISTINGS.with(|n| n.set(0));
     let got = w.edit("s", transcript, &w.clone.join("a.txt"));
-    (super::LISTINGS.with(std::cell::Cell::get), got)
+    (LISTINGS.with(std::cell::Cell::get), got)
 }
 
 /// 451 T386: a clean tree's Edit lists the sessions directory once, however many dead sessions claim the tree (it listed it once
@@ -948,6 +947,7 @@ fn an_unread_lane_line_is_printed_once_and_marked() {
 
 // GUARD_EDIT_OK: feature 476 T12 - the session clone's own rules, which only the old shape reaches until R0, in their own file
 mod clones;
+mod costs;
 mod layout;
 // GUARD_EDIT_OK: feature 468 T107 - the lane hold's prompt test moved to its own file for the file-scale bar
 mod hold;
