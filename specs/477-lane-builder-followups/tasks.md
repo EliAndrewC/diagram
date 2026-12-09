@@ -44,12 +44,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T307 [bugfix] the guard-file hook (rust/guard/src/guards/guard_file_hooks.rs) refuses an Edit to docs/settings/switches.json as a GUARD and names make guard-edit, but make guard-edit FILE=docs/settings/switches.json refuses it as not a guard file, so the permit it names cannot be had (477 T290, 2026-12-09; worked round by a jq write with GUARD_EDIT_OK in the command): make the two read one list of guard files
       research: rendering
-- [ ] T300 pool-idle-hooks' Stop 1.4-8.2 s a Stop on the coordinator (0.27-2.5 s an hour before; 477 T288's probe, 2026-12-09, load 27-61): in-process work past its git cat-file batch (~0.5 s seen) - time its rules' parts (rust/guard/src/guards/pool_idle_hooks.rs, lane_wake::Reading) and cut it under 0.1 s
-      research: rendering
-- [ ] T301 clone-sync-hooks 0.7-3.3 s a UserPromptSubmit and 0.1-0.6 s an Edit's PreToolUse on the coordinator (0.01-0.2 s an hour before; 477 T288's probe, 2026-12-09) - find what it asks (rust/guard/src/guards/clone_sync_hooks.rs) and cut it under 0.1 s
-      research: rendering
-- [ ] T302 escalation-hooks' Stop 0.22-0.64 s on the coordinator's 765 MB transcript (477 T288's probe, 2026-12-09): its backward reader parses every line as JSON back to the GM's last message (rust/guard/src/guards/escalation_hooks.rs backward, filtered_since_gm) - move it onto shared transcript::backward::lines with a byte pre-filter before the parse
-      research: rendering
 - [ ] T303 agent-stall-hooks 0.08-0.54 s a UserPromptSubmit, ledger-hooks 0.43-0.47 s a git commit's PreToolUse (the gate's reviews ledger-owed query) and engine-freeze-hooks 0.06-0.25 s an Edit (477 T288's probe, 2026-12-09) - each over the GM's fraction-of-a-second bar: justify or cut
       research: rendering
 - [ ] T308 make request-split F= (477 T294, bbd7b2490d) must be rerun by hand whenever a request.md passes the md-size bar again - the session appends the GM's words to request.md most turns he speaks, so run the split when a commit or make file-staged finds a request.md over the bar (or have the append go through a make target that splits), rather than leave it for the next lane gate's md-size red

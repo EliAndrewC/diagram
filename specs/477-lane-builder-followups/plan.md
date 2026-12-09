@@ -475,59 +475,7 @@ Decisions:
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 
-### T300, T301, T302 (bundle)
-
-- **Approach**: each guard's parts were timed first, by a scratch probe (stderr seconds a part, `L7R_T300`, never committed) and
-  callgrind over the coordinator's real Stop (its 770 MB transcript, cwd its tree), observed 2026-12-09 16:50-17:45Z, method:
-  `477-t300-probe.sh` and `477-t300-cg.out` in the scratchpad.
-  - T300: pool-idle's Stop was 3.1-15 s (observed 2026-12-09, method: the probe); `briefing::running`'s transcript read was 14.3G of its 16.3G instructions (87.7%) and
-    1.6-11.8 s of the wall - `launched::newest` read the whole transcript forward, parsing every line naming the needle or a
-    background task, to take the newest three launches (observed 2026-12-09, method: callgrind and the probe). It now reads from
-    the end through the shared `transcript::backward::lines` (477 T288), keeping each result's task by its call's id and asking each
-    wanted call met, newest first, until one runs or three were asked; and it reads back no further than the session's own `claude`
-    process began (`session_began`, `/proc`), since a background task's notice reaches only the process that launched it and a make
-    still running is read in `/proc` - without that floor, fewer than three background briefs in the transcript read it to its start.
-    The rest of the Stop (the ranking, 1.13G instructions and 1.1-4.9 s wall, the runners' repairs 0.3-2.6 s, observed 2026-12-09, method: the probe and callgrind) is in-process work
-    spread over many reads, not one slow part.
-  - T301: the prompt's 0.7-3.3 s was `sync-with-main.sh`, run because `solo::alone` counted the lane runner's headless builder
-    (pid 1887385, `L7R_LANE_AGENT` in its environment) as another session (observed 2026-12-09 16:55Z, method: `/proc` and
-    `~/.cache/l7r/solo-1000.json` `{"5089":{"solo":false}}`); later the same builder stood as a zombie, its environment unreadable,
-    and counted still. A `claude` the runner started, or one ended (state Z or X), is no other session now. The Edit's 0.3-0.75 s
-    is three parts (git status, the claim scan, `behind`'s git calls), none above 0.38 s (observed 2026-12-09, method: the probe).
-  - T302: escalation's three readers back to the GM's last message (`filtered_since_gm`, `gm_last_at`, `said_since_gm`) take a byte
-    pre-filter before the parse (a user record that is a tool's result alone, a call, is passed unparsed), over the shared reader;
-    `backward` itself rides the shared reader too, every line still parsed for wake-calls and `promise::turn`.
-  - Red first: `launched::tests::the_newest_launch_is_read_from_the_transcript_s_end` 3 passed, 1 failed on the old reading
-    (3,270,554 of 3,270,554 bytes read); `escalation_hooks::tests::a_tool_result_is_not_parsed_on_the_way_back_to_the_gm` 53 passed,
-    1 failed (606 lines parsed, 4 wanted); `solo::tests::a_claude_the_lane_s_runner_started_is_no_other_session` 4 passed, 1 failed;
-    observed 2026-12-09, method: `make rust-test ONLY=`. Green after: rust/guard 1,024 passed, observed 2026-12-09, method: `make
-    builder-checks`.
-  - Measured, alternating before and after binaries (base 5916bce9e4 and this change, each with a per-guard stderr probe), 3 series
-    of 2 runs, observed 2026-12-09 17:39Z, load 47-53: the Stop 2.0-5.7 s -> 1.0-4.5 s, pool-idle 0.9-4.2 -> 0.7-3.3 s (0.49-1.03 s
-    in three more runs at load 47), escalation 0.36-1.49 -> 0.23-1.04 s, finished-run (unchanged) 0.08-1.98 -> 0.05-0.13 s.
-  - Not fixed here: the ranking and the runners' repairs are a redesign of the shared ranking, not one part. Filed as T323; lands
-    before T305.
-  - Not fixed here: clone-sync's Edit (three parts of 0.04-0.38 s, observed 2026-12-09, method: the probe). Filed as T324; lands before T305.
-  - Not fixed here: `promise::turn` still parses every line of the turn. Filed as T325; lands before T305.
-
-### T300, T301, T302 Approach (checklist part A)
-
-1. **The goal, in the world.** The coordinator's Stop and prompt hooks each well under a second: the guard log's rows of
-   pool-idle (1-6 s a Stop), clone-sync (1-4 s a prompt) and escalation (0.2-1.9 s a Stop) fall (observed 2026-12-09, method:
-   `~/.claude/guard-log/stop-timing.tsv`).
-2. **The constraints.** The task lines; the brief's notes (time the parts before changing anything, no new cache, measured as 477
-   T288 measured); every decision unchanged but the newest-launch order (by call, not result) and the reading's floor.
-3. **Where each comes from.** G: the GM's bar (477 request.md, 2026-12-09) by way of the brief. O: the probe and callgrind above.
-4. **Do they describe the world here?** Yes: each slow part is named by measurement on the coordinator's own Stop.
-5. **The order.** After 477 T288 (its shared backward reader).
-6. **The exits.** Green: the three red-first tests and the crate whole. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none.
-8. **The budget.** One landing.
-9. **Done, measured.** The alternating probe's per-guard seconds above; the task lines' 0.1 s (a CONVENTION, the GM's fraction of a second) not reached
-   for pool-idle (T323) or clone-sync's Edit (T324).
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Each fix's part measured before it (the probe's rows).
+<!-- plan-archive: T300 to T302 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 
 ### T322 (<why: the finding or measurement that files it>)
 
