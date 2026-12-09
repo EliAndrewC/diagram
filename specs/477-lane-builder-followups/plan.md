@@ -193,33 +193,41 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 <!-- plan-archive: T158 to T206 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 
-### T309 (<why: the finding or measurement that files it>)
+### T309 (ask:pre-review-switch-blocks-old-ticks, ruled process-fault: the switch to review-tier builder refused 477 T307's tick)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+- **Approach**: `make builder-brief`'s pool-log `brief` line records `tier` (`builder_brief.rs`'s `logged`); the tick's plan asks
+  (CLEAR review, Approach block, a host's verdict) read the task's last brief line's tier (`tick/briefed.rs`); none reads as
+  develop-to-main before T308's brief (2026-12-09T14:48:38Z, the first at builder), as builder from it on; the tier in force for a
+  task no brief names. Red first: `tick/tests/briefed_tier.rs` failed on the old
+  code, 1 failed of 1 (T05, briefed with no tier, refused), observed 2026-12-09, method: `make rust-test ONLY=`; green after, the
+  task crate 540 passed, observed 2026-12-09, method: `make builder-checks`.
 
 ### T309 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A tier switch never refuses a tick for a review the task's brief told its builder not to ask.
+2. **The constraints.** The arbiter's tooling_fix and the task line (no tier reads as develop-to-main).
+3. **Where each comes from.** G: the ruling, 2026-12-09T14:50Z, in arbiter.jsonl. O: the test.
+4. **Do they describe the world here?** Yes: T307's tick refused on the missing plan-review.json alone (check-2129).
+5. **The order.** Before the blocked ticks, which the session runs once this lands.
+6. **The exits.** Green: the test and the crate's suite. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `a_tick_asks_the_plan_review_only_of_a_task_briefed_at_builder`: pre-switch no-tier, staged and bundle briefs pass; builder, post-switch no-tier, re-briefed and unbriefed tasks refused.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** 477 T307's and the in-flight tasks' ticks no longer refused.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+Decisions:
+- The last brief naming the task decides (a re-brief across the switch is judged by its later block); a repair's brief counts.
+- An unbriefed task (the session's own) is asked as the tier in force, not exempted.
+- The seam for T311: this decides WHETHER the clause is asked (`refusal.rs`'s `later`); WHAT it judges stays `tick_gate_in`'s scope, which T311 narrows.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Found and left?**
+- The hand-in's Decisions-list and review-again asks still read the tier in force. Not fixed here: land crate, and plan.md has no md-size room for its stub. Not filed: the session files it.
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Performance work?** no
+
+**Decided by a measurement?** no
 
 ### T308 (make request-split was run by hand: a request.md the session appends past the md-size bar reached staging whole)
 

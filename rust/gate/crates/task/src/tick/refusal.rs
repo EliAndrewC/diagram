@@ -417,7 +417,8 @@ fn inside_refusal(
     // past the builder's review tier no section owes a verdict (461 T173, FR-012 as amended 2026-11-28): the tier's batched review
     // reads the host's work, so its missing CLEAR refuses nothing (464 T67: 461 T154 and T158 refused at lane-24 for T152's, whose
     // `Built here:` lines were written after its review)
-    if !host.clear && l7r_shared::tiers::review_tier_at(ask.root).at_builder() {
+    // ...the host's tier the one its brief carried (477 T309)
+    if !host.clear && super::briefed::tier(ask.root, ask.dir, h).at_builder() {
         whys.push(format!("{h}'s section carries no current CLEAR verdict - make decide F={number} T={h}, then its plan review"));
     }
     let line = super::text::task_line("[xX]", h);
@@ -462,9 +463,10 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     let gated = host.as_ref().map_or(task, |h| h.task.as_str());
     // the plan gate's ask of the task, and its Approach block's, put off where its section is owed later (461 T44) - and at a review
     // tier past the builder's (461 T173, FR-012 as amended 2026-11-28), where no task owes a section: the tier's batched review is
-    // asked in their place (`l7r_gate_plan::plan::tier_review_owed`), at a tick, a landing and a hand-in alike
+    // asked in their place (`l7r_gate_plan::plan::tier_review_owed`), at a tick, a landing and a hand-in alike; the tier the task's
+    // brief carried, not the one in force at the ask (477 T309: a switch is never applied to work briefed before it)
     let later =
-        ask.section != Section::Owed || !l7r_shared::tiers::review_tier_at(root).at_builder();
+        ask.section != Section::Owed || !super::briefed::tier(root, dir, gated).at_builder();
     let (permitted, message) = if later {
         (true, String::new())
     } else {

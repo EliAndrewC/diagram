@@ -32,6 +32,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T309": {
+   "section_sha256": "10d9bbe8a5546d143b4c0b409d2fd1807a52babd9ae8b93fdcd4dd30b21e760e",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make builder-brief's pool-log brief line records the review tier in force (builder_brief.rs logged)",
+     "class": "within",
+     "why": "The task line's first clause and the ruling's tooling_fix (the clause reads the tier on the task's brief line, which records none today)."
+    },
+    {
+     "id": "D2",
+     "summary": "A brief line with no tier reads as develop-to-main only before T308's brief (2026-12-09T14:48:38Z, the first at builder) and as builder from it on",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE D2 was the unbounded reading; this bounds it at the switch exactly as the ruling's what says (members are briefs 'carrying develop-to-main, or none before the switch'; the trial starts at the first builder brief) and as the task line's cutoff (every task briefed before 477 T308's brief). Done-measured now tests post-switch no-tier refused."
+    },
+    {
+     "id": "D3",
+     "summary": "The three plan asks at tick (CLEAR review, Approach block, host's verdict) all read the brief's tier, not the plan-review clause alone",
+     "class": "within",
+     "why": "The ruling's why names all three as things develop-to-main builders were told not to do (no plan section, no make decide, no plan review) and its purpose is that a tier switch is never applied retroactively; a task line naming only the review clause does not make the other two owed for pre-switch work."
+    },
+    {
+     "id": "D4",
+     "summary": "The last brief naming the task decides; a re-brief across the switch is judged by the later brief; a repair's brief counts",
+     "class": "within",
+     "why": "The ruling reads the tier on the task's brief line; a builder re-briefed at builder was told to prepare the review, so asking it matches 'a task whose brief carried builder still owes its section's plan review'."
+    },
+    {
+     "id": "D5",
+     "summary": "An unbriefed task (the session's own) is asked as the tier in force, not exempted",
+     "class": "within",
+     "why": "Stricter than an exemption, applies the current rule to work started under it; the ruling exempts only pre-switch briefed work."
+    },
+    {
+     "id": "D6",
+     "summary": "Seam with T311: T309 decides whether the clause is asked; what it judges stays tick_gate_in's scope for T311",
+     "class": "within",
+     "why": "Division of work between two filed tasks; neither drops the ruling's fix."
+    },
+    {
+     "id": "D7",
+     "summary": "Found and left: hand-in's Decisions-list and review-again asks still read the tier in force; not fixed here, the session files it",
+     "class": "within",
+     "why": "Outside what the ruling's tooling_fix and the task line ask (the promotion tick's clause); recorded and carried to a filing, not dropped, and does not narrow the fix the task carries."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -121,6 +171,18 @@
   },
   "### T310 Approach (checklist part A)": {
    "sha256": "b6d53d58090845112cbc5eb130f53f9849783580390e8d2a68d265cd9e4f9cd7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T309 (ask:pre-review-switch-blocks-old-ticks, ruled process-fault: the switch to review-tier builder refused 477 T307's tick)": {
+   "sha256": "721c3c60213baa549af483747a40b719c09542fd5d6be70ae3ba323934bffb95",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T309 Approach (checklist part A)": {
+   "sha256": "9fc2753c97b5d8b17f0e9818e538832ba2606299ac856088fd621c212447f478",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -216,6 +278,138 @@
      "summary": "Exits and done: the plan crate's tests pass, make plan-delta F=477 no longer lists sectionless tasks, make builder-checks clean; one landing; not performance work; no found-and-left items.",
      "class": "within",
      "why": "Template-shaped finish lines that measure T310-a and nothing beyond it. Aside, not a fidelity finding: item 7's 'the one caller is plan_delta' names no search, and 430 D5 says make decide runs the same lint, so the builder should confirm whether decide's path changes too."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T309 (ask:pre-review-switch-blocks-old-ticks, ruled process-fault: the switch to review-tier builder refused 477 T307's tick)",
+    "### T309 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 brief line records tier",
+     "summary": "make builder-brief's pool-log brief line records the review tier (builder_brief.rs's logged).",
+     "class": "within",
+     "why": "The task line and the ruling's tooling_fix need the tier on the brief line; recording it is the fix's precondition."
+    },
+    {
+     "id": "D2 no-tier brief reads develop-to-main, unbounded in time",
+     "summary": "Every brief line with no tier reads as develop-to-main whenever it was written; the test passes no-tier briefs outright.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The ruling bounds the default: members are 'a brief line carrying develop-to-main, or none BEFORE the switch', and 'a task whose brief carried builder still owes its section's plan review as the tier says, task by task, never waived wholesale'. Brief lines record no tier today (task line: T308's is kind and reuse only), and the session's note in request.md says a builder briefed now works at review-tier builder. So every task briefed at builder before this fix lands (T308, whose 14:48:38Z brief the task line names as the cutoff, T309 itself, and any brief or re-brief until landing) has a no-tier line and builder-tier instructions, and this decision exempts it from the plan review the GM's turned-on pre-review for builders (2026-12-09, T290) owes. Not physically impossible: the brief line's timestamp exists and the task line already states the boundary. Not implied by the GM's words, and applying the bound does not defeat any purpose. Should read: a no-tier brief line dated before the first builder-tier brief (the switch; the task line puts it at 477 T308's brief, 2026-12-09T14:48:38Z) reads develop-to-main; a no-tier brief line from then on reads builder; and the test carries a no-tier brief after the boundary that is refused."
+    },
+    {
+     "id": "D3 CLEAR-review ask follows the brief's tier",
+     "summary": "The tick's CLEAR plan-review ask reads the task's brief tier, not the tier in force.",
+     "class": "within",
+     "why": "This is the ruling's tooling_fix verbatim (check-2129's feature 243 clause)."
+    },
+    {
+     "id": "D4 Approach-block ask follows the brief's tier",
+     "summary": "The tick's Approach-block ask reads the brief's tier.",
+     "class": "within",
+     "why": "The ruling's why says develop-to-main builders were told to 'write no plan section'; the ask was already tier-dependent (it read the tier in force), so only its source of tier changes, serving the tooling_fix's stated purpose that a tier switch is never applied retroactively. A task briefed at builder is still asked."
+    },
+    {
+     "id": "D5 host's-verdict ask follows the brief's tier",
+     "summary": "The tick's host-verdict ask reads the brief's tier.",
+     "class": "within",
+     "why": "Already tier-dependent (read the tier in force); develop-to-main builders were told to 'run no make decide and ask no plan review', which is the work a host's plan verdict records. Moving its tier source to the brief applies the ruling's purpose (no retroactive switch) and waives nothing a builder-tier brief owes."
+    },
+    {
+     "id": "D6 last brief naming the task decides",
+     "summary": "Where a task has several brief lines, the last one decides.",
+     "class": "within",
+     "why": "The ruling reads 'the task's brief line' without saying which of several; the last one is the rule the builder actually worked under."
+    },
+    {
+     "id": "D7 a repair's brief counts",
+     "summary": "A repair re-brief counts as the task's brief, so a pre-switch task re-briefed at builder is asked the review.",
+     "class": "within",
+     "why": "Stricter, not a narrowing: a builder re-briefed at builder was told to prepare the review, and the ruling says such a task owes it."
+    },
+    {
+     "id": "D8 unbriefed task asked at the tier in force",
+     "summary": "A task no brief names (the session's own) is asked under the tier in force, not exempted.",
+     "class": "within",
+     "why": "Stricter than the ruling's literal 'only for a task briefed at review-tier builder', but the ruling's purpose is in-flight briefed work; exempting every unbriefed task would remove feature 243's gate from the session's own tasks, which nothing asked. Keeps existing behavior for them."
+    },
+    {
+     "id": "D9 seam with T311",
+     "summary": "T309 decides whether the clause is asked; what it judges stays tick_gate_in's scope for T311.",
+     "class": "within",
+     "why": "Division of work between two filed tasks; narrows nothing asked."
+    },
+    {
+     "id": "D10 the session runs the blocked ticks",
+     "summary": "T309 lands the fix; the coordinating session then ticks the blocked tasks.",
+     "class": "within",
+     "why": "Matches the ruling's order: land on develop, then 'the owed promotion ticks settle'. The task line's 'then tick' is carried by the session, not dropped."
+    },
+    {
+     "id": "D11 hand-in asks left reading the tier in force",
+     "summary": "The hand-in's Decisions-list and review-again asks still read the tier in force; not fixed here and not filed, the session files it.",
+     "class": "within",
+     "why": "The ruling's tooling_fix names the promotion tick's plan-review clause only, so leaving the hand-in gate is not a narrowing of what was ruled. It is the same retroactive-switch fault at another gate (a check refusing good work), so it is owed a filed task; the plan hands it to the session to file, which must happen."
+    }
+   ],
+   "tasks": [
+    "T309"
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T309 (ask:pre-review-switch-blocks-old-ticks, ruled process-fault: the switch to review-tier builder refused 477 T307's tick)",
+    "### T309 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make builder-brief's pool-log brief line records the review tier in force (builder_brief.rs logged)",
+     "class": "within",
+     "why": "The task line's first clause and the ruling's tooling_fix (the clause reads the tier on the task's brief line, which records none today)."
+    },
+    {
+     "id": "D2",
+     "summary": "A brief line with no tier reads as develop-to-main only before T308's brief (2026-12-09T14:48:38Z, the first at builder) and as builder from it on",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE D2 was the unbounded reading; this bounds it at the switch exactly as the ruling's what says (members are briefs 'carrying develop-to-main, or none before the switch'; the trial starts at the first builder brief) and as the task line's cutoff (every task briefed before 477 T308's brief). Done-measured now tests post-switch no-tier refused."
+    },
+    {
+     "id": "D3",
+     "summary": "The three plan asks at tick (CLEAR review, Approach block, host's verdict) all read the brief's tier, not the plan-review clause alone",
+     "class": "within",
+     "why": "The ruling's why names all three as things develop-to-main builders were told not to do (no plan section, no make decide, no plan review) and its purpose is that a tier switch is never applied retroactively; a task line naming only the review clause does not make the other two owed for pre-switch work."
+    },
+    {
+     "id": "D4",
+     "summary": "The last brief naming the task decides; a re-brief across the switch is judged by the later brief; a repair's brief counts",
+     "class": "within",
+     "why": "The ruling reads the tier on the task's brief line; a builder re-briefed at builder was told to prepare the review, so asking it matches 'a task whose brief carried builder still owes its section's plan review'."
+    },
+    {
+     "id": "D5",
+     "summary": "An unbriefed task (the session's own) is asked as the tier in force, not exempted",
+     "class": "within",
+     "why": "Stricter than an exemption, applies the current rule to work started under it; the ruling exempts only pre-switch briefed work."
+    },
+    {
+     "id": "D6",
+     "summary": "Seam with T311: T309 decides whether the clause is asked; what it judges stays tick_gate_in's scope for T311",
+     "class": "within",
+     "why": "Division of work between two filed tasks; neither drops the ruling's fix."
+    },
+    {
+     "id": "D7",
+     "summary": "Found and left: hand-in's Decisions-list and review-again asks still read the tier in force; not fixed here, the session files it",
+     "class": "within",
+     "why": "Outside what the ruling's tooling_fix and the task line ask (the promotion tick's clause); recorded and carried to a filing, not dropped, and does not narrow the fix the task carries."
     }
    ]
   }

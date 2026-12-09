@@ -486,7 +486,7 @@ fn the_entry_a_brief_serves_is_on_the_log_and_on_its_done_line() {
     assert_eq!(took.code, 0, "{}", took.stderr);
     let tree = root.with_file_name("b1");
     let log = || std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
-    let brief = format!("{{\"utc\":\"2026-11-26T12:00:00Z\",\"event\":\"brief\",\"tree\":\"{}\",\"detail\":\"9001 T01\",\"kind\":\"closing-half\",\"entry\":2,\"reuse\":\"fresh\"}}", tree.display());
+    let brief = format!("{{\"utc\":\"2026-11-26T12:00:00Z\",\"event\":\"brief\",\"tree\":\"{}\",\"detail\":\"9001 T01\",\"kind\":\"closing-half\",\"entry\":2,\"reuse\":\"fresh\",\"tier\":\"builder\"}}", tree.display());
     assert!(log().contains(&brief), "{}", log());
     // the successor at its cap, briefed by hand with no ENTRY=: its brief line names none, and its done line still names 2
     let again = run(&at(""), &root, &e, "");
@@ -689,7 +689,8 @@ fn a_brief_records_its_builder_reuse_and_at_warm_tells_the_session() {
     let r = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
     assert!(r.stderr.contains("builder-brief: builder-reuse is warm (make tiers): this block may go whole by SendMessage to a builder that has reported and holds no tree"), "{}", r.stderr);
     let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
-    assert!(log.contains("\"kind\":\"fix\",\"reuse\":\"warm\"}"),);
+    // 477 T309: and the review tier its block was written under
+    assert!(log.contains("\"kind\":\"fix\",\"reuse\":\"warm\",\"tier\":\"builder\"}"));
 }
 
 /// 464 T124 (lane-34's f56): a review finding a stale task line alone answers is the fix-up's to restate, so its block says so.

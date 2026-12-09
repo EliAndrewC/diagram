@@ -17,6 +17,7 @@
 //! (T119's rule that no command form vanishes unannounced). `--archive <feature>` moves the feature's ticked tasks to tasks-done.md, the
 //! tick's last step alone (feature 449 T142).
 
+mod briefed;
 mod late;
 pub mod refusal;
 pub mod text;

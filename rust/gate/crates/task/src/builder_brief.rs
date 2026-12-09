@@ -235,6 +235,9 @@ fn logged(
         line[RUNNER] = json!(true);
     }
     line["reuse"] = json!(reuse.word());
+    // 477 T309: the review tier the brief's block was written under, which the tick's plan asks read (`tick/briefed.rs`) so a later
+    // switch is never applied to this task; a line before T309 has none and reads as develop-to-main
+    line["tier"] = json!(l7r_shared::tiers::review_tier_at(tree).word());
     builder_tree::log_in(common, &line);
 }
 
