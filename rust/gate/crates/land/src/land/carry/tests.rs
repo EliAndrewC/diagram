@@ -37,6 +37,16 @@ fn coordinator(root: &Path) -> PathBuf {
     root.join(".worktrees").join("coordinator")
 }
 
+/// The review tier set to `builder` in the switch record of [`layout`]'s coordinator tree (`Layout::switch_home`): there `make
+/// task-add` still writes its plan stub, which past it it leaves out (484 T56), so a test of the stub's carry files at that tier.
+fn at_builder(root: &Path) {
+    put(
+        &coordinator(root),
+        l7r_shared::switches::FILE,
+        &json!({"review-tier": {"state": "builder"}}).to_string(),
+    );
+}
+
 /// The develop branch layout around the checkout `root` (476 T32): the coordinator's linked worktree ([`coordinator`]) at its HEAD,
 /// kept out of the checkout's status, and the registry's entry naming it under the reserved holder, so the resolver answers
 /// [`Shape::Layout`](l7r_shared::layout::Shape::Layout) and the carry's tree is that one.
@@ -393,6 +403,7 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
         ],
     );
     layout(&root);
+    at_builder(&root);
     let trees: Vec<PathBuf> = ["one", "two"]
         .iter()
         .map(|name| {

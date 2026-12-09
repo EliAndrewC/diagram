@@ -6,7 +6,7 @@
 
 use super::super::super::unfinished::tests::repo;
 use super::super::sections;
-use super::{commit, filed, git, layout};
+use super::{at_builder, commit, filed, git, layout};
 
 const PLAN: &str = "specs/451-x/plan.md";
 
@@ -24,6 +24,7 @@ fn a_filed_section_merged_by_section_then_merged_back_is_clean() {
         &[("Makefile", "quick:\n\t@true\n"), (PLAN, base)],
     );
     layout(&root);
+    at_builder(&root);
     let clone = dir.join("clone");
     git(
         &root,

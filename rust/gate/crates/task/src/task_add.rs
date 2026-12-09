@@ -473,10 +473,10 @@ fn cli_into(
         said.stderr.insert_str(0, &first_err);
         said
     };
+    let at = (root.as_path(), d.as_path(), args[0].as_str());
+    let quick = (lines.as_slice(), quick_ok.as_str());
     // 477 T26: the finding as a note under an open task's box, no box of its own
     if let Some(into) = into {
-        let at = (root.as_path(), d.as_path(), args[0].as_str());
-        let quick = (lines.as_slice(), quick_ok.as_str());
         return after(fold::into::file(
             at,
             &into,
@@ -496,29 +496,34 @@ fn cli_into(
             physical,
             performance,
         ) {
-            Ok((out, err, filing, placed)) => {
-                wrote.push((d.join("tasks.md"), placed.tasks.text.clone()));
-                if !placed.plan.text.is_empty() {
-                    wrote.push((d.join("plan.md"), placed.plan.text.clone()));
-                }
-                let marked = Unmark(&filing);
-                let said = checked(&root, &filing, &placed, &lines, (out, err), &quick_ok)
-                    .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));
-                let at = (root.as_path(), d.as_path(), args[0].as_str());
-                let ended = ended(
-                    at,
-                    released.as_ref(),
-                    &filing.tid,
-                    || drop(marked),
-                    said,
-                    env,
-                );
-                let ended = fold::told(&root, &d, &filing.tid, title, env, ended);
-                closed(&d, &filing.tid, paused(&root, &d, &filing.tid, ended))
-            }
+            Ok(filed) => kept(at, quick, title, released.as_ref(), env, filed, wrote),
             Err((err, why)) => raised("task-add", String::new(), &err, &why),
         },
     )
+}
+
+/// A box [`file`] wrote, taken to its end: each file it wrote put into `wrote`, `make quick`'s lines asked of it ([`checked`]), then
+/// [`ended`], the fold told, a paused feature and a closed one said. `at` and `quick` as [`fold::into::file`] takes them.
+fn kept(
+    at: (&Path, &Path, &str),
+    (lines, quick_ok): (&[String], &str),
+    title: &str,
+    released: Option<&released::Released>,
+    env: Env,
+    (out, err, filing, placed): (String, String, Filing<'_>, Placed),
+    wrote: &mut Vec<(std::path::PathBuf, String)>,
+) -> Reply {
+    let (root, d, _) = at;
+    wrote.push((d.join("tasks.md"), placed.tasks.text.clone()));
+    if !placed.plan.text.is_empty() {
+        wrote.push((d.join("plan.md"), placed.plan.text.clone()));
+    }
+    let marked = Unmark(&filing);
+    let said = checked(root, &filing, &placed, lines, (out, err), quick_ok)
+        .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));
+    let ended = ended(at, released, &filing.tid, || drop(marked), said, env);
+    let ended = fold::told(root, d, &filing.tid, title, env, ended);
+    closed(d, &filing.tid, paused(root, d, &filing.tid, ended))
 }
 
 /// A filing's end under the tree's lock, after any hand-in that set it aside (468 T36), its in-flight mark removed by `unmark`: a
