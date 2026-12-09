@@ -104,7 +104,7 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
         for s in l7r_shared::sched_pass::read(&p.common) {
             let _ = writeln!(
                 out,
-                "pool-hold: {} set aside by a SCHED_OK since {} until the pick changes, no hold - {}",
+                "pool-hold: {} set aside by a SCHED_OK since {} until the pick changes or it lapses at its bound, no hold - {}",
                 s.name, s.utc, s.line
             );
         }

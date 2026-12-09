@@ -60,7 +60,7 @@ fn a_hold_is_set_listed_and_lifted() {
     )
     .unwrap();
     assert!(r("", "", false).stdout.ends_with(
-        "pool-hold: 9001 T03 set aside by a SCHED_OK since 2026-12-05T06:00:00Z until the pick changes, no hold - 9001 T03 waits on its review\n"
+        "pool-hold: 9001 T03 set aside by a SCHED_OK since 2026-12-05T06:00:00Z until the pick changes or it lapses at its bound, no hold - 9001 T03 waits on its review\n"
     ));
     assert!(r("9001 T03", "", true)
         .stdout
