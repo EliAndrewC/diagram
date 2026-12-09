@@ -246,6 +246,26 @@ fn landing_names_another_features_task() {
     assert_eq!(open_fixes(&root.join("specs/999-x")).len(), 1);
 }
 
+/// RED FIRST (477 T259, tier finding f422): `F=` and `LANDING=`'s feature were compared as written, so one feature named by its
+/// number in one and its directory in the other (`F=998-y LANDING=998:T05`) was refused as two. Both resolve to their directory first.
+#[test]
+fn landing_and_f_name_one_feature_two_ways() {
+    for (tag, landing, feature) in [
+        ("landing-two-ways-a", "998:T05", "998-y"),
+        ("landing-two-ways-b", "998-y:T05", "998"),
+    ] {
+        let root = across(tag);
+        let r = done(
+            &root,
+            &["--landing", landing, "--files", FIX, "--feature", feature],
+        );
+        assert_eq!(r.code, 0, "{landing} F={feature}: {}", r.stderr);
+        let entry = &pending(&root)[0];
+        let read = (&entry["feature"], &entry["task"], &entry["home"]);
+        assert_eq!(read, (&json!("998-y"), &json!("T05"), &json!("999-x")));
+    }
+}
+
 /// RED FIRST (477 T250): a fix whose task is already ticked - 477 T245 was, so `LANDING=T245 F=477` too was refused and the fix
 /// stayed open in 484 until its test reached main - is settled at once: its done row written to the ruling's feature, naming the
 /// tick, as a hand tick settles one pending (477 T204), and any entry pending for it forgotten.

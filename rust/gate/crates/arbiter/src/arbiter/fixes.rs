@@ -241,15 +241,37 @@ pub(super) fn settle_fix(
 }
 
 /// The task `LANDING=` names and the feature it names it in: `<feature>:<task>` (477 T250) or `<task>` with `F=` (`named`), never
-/// two different features.
-fn landing_task<'a>(landing: &'a str, named: &'a str) -> Result<(&'a str, &'a str), Stop> {
+/// two different features. Each is resolved to its directory before they are compared (477 T259, tier finding f422), so one feature
+/// named by its number in one and its directory in the other (`F=998-y LANDING=998:T05`) is one feature.
+fn landing_task<'a>(
+    root: &Path,
+    home: &Path,
+    landing: &'a str,
+    named: &'a str,
+) -> Result<(&'a str, &'a str), Stop> {
     let Some((feature, task)) = landing.split_once(':') else {
         return Ok((named, landing));
     };
-    if !named.is_empty() && named != feature {
+    if !named.is_empty() && feature_dir(root, named, home)? != feature_dir(root, feature, home)? {
         return Err(Stop::Refused(format!("LANDING={landing} names feature {feature} and F={named} another - name the task's feature once")));
     }
     Ok((feature, task))
+}
+
+/// The feature directory `named` names - its directory name or number, the fix's `home` when empty.
+fn feature_dir(root: &Path, named: &str, home: &Path) -> Result<PathBuf, Stop> {
+    if named.is_empty() {
+        return Ok(home.to_path_buf());
+    }
+    if root.join("specs").join(named).is_dir() {
+        return Ok(root.join("specs").join(named));
+    }
+    match core::spec_dirs(root, &format!("{named}-")).as_slice() {
+        [one] => Ok(one.clone()),
+        _ => Err(Stop::Refused(format!(
+            "no feature {named} under specs/ - F= names the feature whose task lands the fix"
+        ))),
+    }
 }
 
 /// Is `task` open in the feature directory `d`'s tasks.md?
@@ -274,21 +296,7 @@ fn landing_feature(
     home: &Path,
     task: &str,
 ) -> Result<(PathBuf, bool), Stop> {
-    let d = if named.is_empty() {
-        home.to_path_buf()
-    } else if root.join("specs").join(named).is_dir() {
-        root.join("specs").join(named)
-    } else {
-        let dirs = core::spec_dirs(root, &format!("{named}-"));
-        match dirs.as_slice() {
-            [one] => one.clone(),
-            _ => {
-                return Err(Stop::Refused(format!(
-                "no feature {named} under specs/ - F= names the feature whose task lands the fix"
-            )))
-            }
-        }
-    };
+    let d = feature_dir(root, named, home)?;
     if open_in(&d, task) {
         return Ok((d, false));
     }
@@ -367,7 +375,7 @@ fn pend_fix(
     {
         return Err(Stop::Refused(format!("{p} is not committed as it stands - commit the fix and its test first, then the same make arbiter-fix-done")));
     }
-    let (named, task) = landing_task(&l.task, &l.feature)?;
+    let (named, task) = landing_task(root, home, &l.task, &l.feature)?;
     let (d, ticked) = landing_feature(root, named, home, task)?;
     if ticked {
         // a hand-in's fix stands uncommitted in its tree: a done row now would run ahead of its work, which no landing yet carries
