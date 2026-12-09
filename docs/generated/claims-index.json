@@ -483,18 +483,16 @@
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Country shrine (a village district's shrine)#grove and burial side knob": {
-  "body": "6049597e872e1257",
-  "claim": "grove and burial side knob - CANON: follows the declared map, the GM's ruling of 2026-09-20 (specs/257-sheet-matches-map/request.md: \"we shouldn't put any trees or graveyard on the shrine diagram if those are not in correspnding places on the village map\")",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
-  "code": "c6faa3d5142b16c1",
-  "core": "7c62337c34b69528",
-  "date": "2026-12-02",
-  "note": "the claim names the GM's 2026-09-20 ruling (specs/257) and knob 4 does what it says: a sheet on a map follows the map and draws a grove or burial ground only where the map shows one in its frame; no cited page addresses whether a sheet should match the map; the off-map rolls fall under their own claims",
+  "body": "5951b7e29d8d21bd",
+  "claim": "grove and burial side knob - CANON: follows the declared map, the GM's ruling of 2026-09-20 (specs/257-sheet-matches-map/request.md, `specs/257-sheet-matches-map/request.md`, \"The GM's request (verbatim, 2026-09-20)\")",
+  "code": "11524b421c67eefb",
+  "core": "89d06ccda627d84b",
+  "date": "2026-12-08",
+  "note": "the on-map half of knob 4 (grove and burial ground drawn only where the declared map shows them, on the map's side) is the GM's 2026-09-20 ruling and is named; the off-map hill and roll cases have their own claims",
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "4f29de2c0c0d3aae",
-  "triaged": "2026-12-08",
+  "section": "89d06ccda627d84b",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Country shrine (a village district's shrine)#grove form knob": {
@@ -2566,17 +2564,16 @@
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Approaches and surroundings#sheet follows its map": {
-  "body": "4d4add44368601e8",
-  "claim": "sheet follows its map - CANON: the GM's ruling of 2026-09-20 (specs/257-sheet-matches-map/request.md: \"we shold make the diagram view match what is shown on the larger map\"), a sheet of a place a settlement map already draws follows the map",
-  "code": "e2501ec489e3c7a3",
-  "core": "97e8e96ab63205cf",
-  "date": "2026-11-26",
-  "note": "CANON names the 2026-09-20 ruling and quotes it from specs/257's request.md; the section's rule is what the ruling says",
+  "body": "267a7a9e0babc44c",
+  "claim": "sheet follows its map - CANON: the GM's ruling of 2026-09-20 (specs/257-sheet-matches-map/request.md, `specs/257-sheet-matches-map/request.md`, \"The GM's request (verbatim, 2026-09-20)\"), a sheet of a place a settlement map already draws follows the map",
+  "code": "d9a59e8f4478b6e0",
+  "core": "00b87a58abece70b",
+  "date": "2026-12-08",
+  "note": "the sheet declaring its map and showing only what the map shows is the GM's 2026-09-20 ruling, named; sizing from the research is covered by its own claim",
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "b8d9491bd9efc7cf",
-  "triaged": "2026-12-02",
+  "section": "00b87a58abece70b",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Approaches and surroundings#subject sized from the record": {
@@ -5513,27 +5510,24 @@
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Scale#residence size": {
-  "body": "141279891bd94734",
-  "claim": "residence size - samurai-residences-and-their-rooms-buke-yashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a magistracy's house about 49 tsubo with its kitchen, bath and corridor (samurai-residences-and-their-rooms-buke-yashiki.drawing: the 150-koku district magistrate's house the plan is measured against), up to about 2,400 sq ft (~67 tsubo) for a richer posting (samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a senior lot's house covers about 1,200 to 2,400 sq ft; that a rich posting's magistrate keeps a senior house is a GUESS, recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing); Ochiba's ~141 and Ubame's ~152 tsubo houses a DEVIATION recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing, the GM, 2026-10-26: \"two of them should stay the same as recorded deviations, because those two, specifically for Ochiba and Ubame, are significantly wealthier magistrates than normal\" (feature 433; specs/433-magistracy-residence-to-research/request.md)",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
-  "code": "c7f39f1e3c876d86",
-  "core": "243193541682fea4",
-  "date": "2026-12-02",
-  "note": "49 tsubo anchor, 2,400 sq ft (about 67 tsubo) cap, Hayakawa's about 65 tsubo within it, Ochiba's ~141 and Ubame's ~152 tsubo the deviation 0091's drawing page records",
+  "body": "f348d4cf88e12c60",
+  "claim": "residence size - samurai-residences-and-their-rooms-buke-yashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a magistracy's house about 49 tsubo with its kitchen, bath and corridor (samurai-residences-and-their-rooms-buke-yashiki.drawing: the 150-koku district magistrate's house the plan is measured against), up to about 2,400 sq ft (~67 tsubo) for a richer posting (samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a senior lot's house covers about 1,200 to 2,400 sq ft; that a rich posting's magistrate keeps a senior house is a GUESS, recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing); Ochiba's ~141 and Ubame's ~152 tsubo houses a DEVIATION recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing, the GM, 2026-10-26, `specs/433-magistracy-residence-to-research/request.md`, \"Request: the GM, 2026-10-26, the magistracy residences (verbatim, dictated)\" (feature 433; specs/433-magistracy-residence-to-research/request.md)",
+  "code": "190681e232b7b411",
+  "core": "7e375ad8accd440d",
+  "date": "2026-12-08",
+  "note": "Yokota house about 49 tsubo, a richer posting up to about 2,400 sq ft (about 67 tsubo; that the magistrate keeps a senior house is a GUESS recorded on 0091's drawing page), Hayakawa about 65 tsubo inside the range, Ochiba about 141 and Ubame about 152 tsubo the recorded deliberate deviation",
   "pages": {
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html": "e05b441543039933",
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html": "750be7b3fbdf49c4"
   },
   "research": "8dc6c0482530561e",
   "rests": [
-   "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:59518c99e0116898",
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:7243870bd146170d",
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:f1cec77316bd0c2e",
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:f7b4c512f3d44a49",
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html:954095005dac4440"
   ],
-  "section": "8e0ef3206565c502",
-  "triaged": "2026-12-08",
+  "section": "7e375ad8accd440d",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Scale#scale bar": {
