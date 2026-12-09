@@ -42,6 +42,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T340 escalation-hooks' Stop pays its fancy-regex compiles on every call: in-process first-call cost 36 ms for judge_ask's patterns and ~65 ms for promise::detect's and FILING (rust/guard/src/guards/escalation_hooks.rs ASK and kin, escalation_hooks/promise.rs DEFERRED, ON_THE_GM, STANDING, ITEM_*), against 18-37 ms of reads a Stop (turn 0.8-5 ms, the GM readers 1-3 ms each, kept_rows 3-4 ms; 477 T325's timing 2026-12-09, load 26-45) - gate them as shared::regex::Lazy does, on a literal the pattern cannot match without
       research: rendering
+- [ ] T341 a builder that forks sub-agents can end with nothing handed in: the runner-dispatched fix-up r434 for batch lane-371 (38 changes) split its crates to two forks, wrote 'Waiting for the two forks', sat in its Stop's async wait about 74 min, then ended (the session had ended that wait by hand, which likely hastened it) with 39 files uncommitted and no commit after ~4 h; the lane read it as alive the whole time and main stayed stalled - builder briefs (scripts/container/builder/common.md) forbid forking, or builder-done refuses while a fork it started still runs, and the lane's liveness reads a builder whose only child is the Stop wait as idle, not working
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
