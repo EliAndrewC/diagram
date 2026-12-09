@@ -948,7 +948,18 @@ pub fn cli(args: &[String]) -> Reply {
         own: changed::of(args),
         ..world_here(phase::run_target(&taker.run_what, cmd))
     };
-    let reply = locked_dispatch(&world, args, &taker);
+    // a `test --dependents` run: each crate built on the named ones runs the tests reaching their change, its own world filtered to
+    // them (477 T326, `dependents.rs`'s `tested`)
+    let reply = if cmd == "test" && args.iter().any(|a| a == dependents::FLAG) {
+        let part = |only: Vec<String>| World {
+            only,
+            own: None,
+            ..world_here(phase::run_target(&taker.run_what, cmd))
+        };
+        dependents::tested(&world, args, &part, &|w, a| locked_dispatch(w, a, &taker))
+    } else {
+        locked_dispatch(&world, args, &taker)
+    };
     crate::stamp::record_for(
         &world.root,
         USAGE_LOG_TOOL,

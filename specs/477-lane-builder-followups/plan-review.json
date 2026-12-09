@@ -773,6 +773,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T326": {
+   "section_sha256": "ca8ed15732dad8961556c6d3732f3e0c46d192e83b162467fb4ae2089d7248a6",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T326-D1",
+     "summary": "builder-checks runs each dependent's tests that reach the changed code, not every dependent's whole suite",
+     "class": "within",
+     "why": "The task line (a finding filed here under FR-006) asks to run the dependents' tests that read the changed crate's changed functions, or every dependent's tests where that is cheap; this is the first of those, with whole suites kept as the fallback for a changed line naming no function or item."
+    },
+    {
+     "id": "T326-D2",
+     "summary": "reach found by name scan (reusing the readers scan), not a resolved call graph; errs toward running more, can miss a test reaching the change only through an uncalled function reference, a static, a renamed re-export, or a test outside src/",
+     "class": "within",
+     "why": "The task line itself names the readers scan, a name-based mapping of tests to what they read, as the means. Neither the request nor the spec asks for a complete resolver. The misses are stated, none occurs in the gate's crates for tests outside src/, and the landing gate still runs every crate whole. Nothing that was asked is narrowed."
+    },
+    {
+     "id": "T326-D3",
+     "summary": "the step's cost recorded (warm 1m05.5s of a 2m08s builder-checks on the live case), with no budget set from it",
+     "class": "within",
+     "why": "A recorded measurement that informs D1 and decides nothing the spec settles."
+    },
+    {
+     "id": "T326-D4",
+     "summary": "the step is always on; no new setting or knob",
+     "class": "within",
+     "why": "The task asks for the dependents' tests to run at builder-checks; adding no switch is the plain reading."
+    },
+    {
+     "id": "T326-left",
+     "summary": "the within-crate over-selection through same-named helpers (run, take, put, of) left to T327, which lands after T326",
+     "class": "within",
+     "why": "Over-selection runs a superset of the reaching tests, so the builder tier still goes red on the breakage the task names. What is left costs time and gives no wrong outcome, so it is not a defect left (XIV). It is filed, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1066,6 +1104,18 @@
   },
   "### T321 Approach (checklist part A)": {
    "sha256": "e07d7960d67ccade7536d44a4c9529381953879bc8b19db6406cb349b0a717b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T326 (477 T311's change to the plan crate's tick scope passed its builder-checks, which compiled the crates built on `plan` but ran none of their tests, while two land tests asserted the old scope: develop red through check-2159 to check-2161 until 477 T320)": {
+   "sha256": "bf2b4bf6b55ab1563b80967d361ca84044635f70cb545816b36ec5e3670309e2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T326 Approach (checklist part A)": {
+   "sha256": "c9bc548dfd8032b9a6fa5a6f6121cb3cc0b0bb87dfab06c1140955f49fae8a19",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -2337,6 +2387,46 @@
      "summary": "the remaining minute and resident memory (task_time::gathered::gather's shared readers) left here, stated not a defect, held by T319",
      "class": "within",
      "why": "A one-minute wait with the figures right is not a wrong outcome under constitution XIV v2.36.0, so leaving it is not carrying a defect forward; the GM asked for nothing about this reader, and it stays on record as T319."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T326 (477 T311's change to the plan crate's tick scope passed its builder-checks, which compiled the crates built on `plan` but ran none of their tests, while two land tests asserted the old scope: develop red through check-2159 to check-2161 until 477 T320)",
+    "### T326 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T326-D1",
+     "summary": "builder-checks runs each dependent's tests that reach the changed code, not every dependent's whole suite",
+     "class": "within",
+     "why": "The task line (a finding filed here under FR-006) asks to run the dependents' tests that read the changed crate's changed functions, or every dependent's tests where that is cheap; this is the first of those, with whole suites kept as the fallback for a changed line naming no function or item."
+    },
+    {
+     "id": "T326-D2",
+     "summary": "reach found by name scan (reusing the readers scan), not a resolved call graph; errs toward running more, can miss a test reaching the change only through an uncalled function reference, a static, a renamed re-export, or a test outside src/",
+     "class": "within",
+     "why": "The task line itself names the readers scan, a name-based mapping of tests to what they read, as the means. Neither the request nor the spec asks for a complete resolver. The misses are stated, none occurs in the gate's crates for tests outside src/, and the landing gate still runs every crate whole. Nothing that was asked is narrowed."
+    },
+    {
+     "id": "T326-D3",
+     "summary": "the step's cost recorded (warm 1m05.5s of a 2m08s builder-checks on the live case), with no budget set from it",
+     "class": "within",
+     "why": "A recorded measurement that informs D1 and decides nothing the spec settles."
+    },
+    {
+     "id": "T326-D4",
+     "summary": "the step is always on; no new setting or knob",
+     "class": "within",
+     "why": "The task asks for the dependents' tests to run at builder-checks; adding no switch is the plain reading."
+    },
+    {
+     "id": "T326-left",
+     "summary": "the within-crate over-selection through same-named helpers (run, take, put, of) left to T327, which lands after T326",
+     "class": "within",
+     "why": "Over-selection runs a superset of the reaching tests, so the builder tier still goes red on the breakage the task names. What is left costs time and gives no wrong outcome, so it is not a defect left (XIV). It is filed, not dropped."
     }
    ]
   }

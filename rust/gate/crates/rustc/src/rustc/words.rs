@@ -45,8 +45,9 @@ pub(super) fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
             changed::FLAG if cmd == "test" || cmd == "lint" => {
                 (!rest.next()?.trim().is_empty()).then_some(())?;
             }
-            // the crates built on the named ones in their place (477 T281, `dependents.rs`): a `check` run's alone
-            dependents::FLAG if cmd == "check" => {}
+            // the crates built on the named ones in their place (477 T281, `dependents.rs`): a `check` run's, and a `test` run's
+            // of their tests reaching the change (477 T326)
+            dependents::FLAG if cmd == "check" || cmd == "test" => {}
             _ => return None,
         }
     }

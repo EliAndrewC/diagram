@@ -68,7 +68,7 @@ pub(in super::super) fn unnamed_readers(root: &Path, found: &[PathBuf]) -> Vec<S
 
 /// A source file's module path from its crate's root, as libtest names its tests: `src/a/b.rs` and `src/a/b/mod.rs` are `a::b`,
 /// `src/lib.rs` the root itself.
-fn module_of(file: &Path, src: &Path) -> String {
+pub(super) fn module_of(file: &Path, src: &Path) -> String {
     let rel = file.strip_prefix(src).unwrap_or(file).with_extension("");
     let parts: Vec<String> = rel
         .iter()
@@ -87,7 +87,7 @@ fn named(readers: &[String], path: &str) -> bool {
 }
 
 /// `name` under module path `module`, as libtest names it: the name alone under the crate's root.
-fn joined(module: &str, name: &str) -> String {
+pub(super) fn joined(module: &str, name: &str) -> String {
     if module.is_empty() {
         name.to_owned()
     } else {
@@ -97,26 +97,26 @@ fn joined(module: &str, name: &str) -> String {
 
 /// One function of a file: its name, the module it is in (its file's and every inline module around it, 477 T256), its first and
 /// last lines (from 0), and whether it is private to that module.
-struct Func {
-    name: String,
-    module: String,
-    start: usize,
-    end: usize,
-    private: bool,
+pub(super) struct Func {
+    pub(super) name: String,
+    pub(super) module: String,
+    pub(super) start: usize,
+    pub(super) end: usize,
+    pub(super) private: bool,
 }
 
 /// One source file as the scan reads it: its module path, each line's (the file's and every inline module around the line), its lines
 /// as written and with strings, characters and comments blanked, and its functions in the order of their first lines.
-struct Source {
-    module: String,
-    modules: Vec<String>,
-    lines: Vec<String>,
-    code: Vec<String>,
-    fns: Vec<Func>,
+pub(super) struct Source {
+    pub(super) module: String,
+    pub(super) modules: Vec<String>,
+    pub(super) lines: Vec<String>,
+    pub(super) code: Vec<String>,
+    pub(super) fns: Vec<Func>,
 }
 
 impl Source {
-    fn read(file: &Path, module: &str) -> Self {
+    pub(super) fn read(file: &Path, module: &str) -> Self {
         let text = std::fs::read_to_string(file).unwrap_or_default();
         let code: Vec<String> = blanked(&text).lines().map(str::to_owned).collect();
         // each inline module: its name and its first and last lines, outer before inner
@@ -160,12 +160,12 @@ impl Source {
     }
 
     /// The innermost function whose lines hold line `i`, none for a line between functions.
-    fn owner(&self, i: usize) -> Option<&Func> {
+    pub(super) fn owner(&self, i: usize) -> Option<&Func> {
         self.fns.iter().rev().find(|f| f.start <= i && i <= f.end)
     }
 
     /// Is the function opening at line `at` a test: `#[test]` among the attributes and comments just above it?
-    fn is_test(&self, at: usize) -> bool {
+    pub(super) fn is_test(&self, at: usize) -> bool {
         self.lines[..at]
             .iter()
             .rev()

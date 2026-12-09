@@ -8,6 +8,10 @@
 //! tested - `cargo check --all-targets`, so a caller in its tests is reached too - its result kept by the run's key of its sources and
 //! the crates it builds from (`kept_reads`), so only a crate whose own code or a dependency's moved is checked again. None is no
 //! work: a `--crate` list left empty would name every crate.
+//!
+//! THEIR TESTS (477 T326): `test --dependents`, the step after, runs the tests of those crates that reach what the named crates'
+//! delta changed ([`tested`], `kept/reach.rs`): 477 T311's change to the plan crate's tick scope compiled in all ten crates built on
+//! it while two of `land`'s tests asserted the old scope.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -15,7 +19,8 @@ use std::path::Path;
 use super::{crates, kept, World};
 use crate::Reply;
 
-/// The flag naming the crates built on the named ones in their place: a `check` run's alone (`parse`).
+/// The flag naming the crates built on the named ones in their place: a `check` run's, and a `test` run's of their reaching tests
+/// (477 T326, [`tested`]; `parse`).
 pub(super) const FLAG: &str = "--dependents";
 
 /// The words of a crate's check (`check`).
@@ -36,14 +41,8 @@ pub(super) fn of(root: &Path, named: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// A `--dependents` run: `then` asked with the named crates' dependents in their place, its reply opened by the line naming them;
-/// none where the flag is not given.
-pub(super) fn routed(
-    world: &World,
-    args: &[String],
-    then: fn(&World, &[String]) -> Reply,
-) -> Option<Reply> {
-    args.iter().any(|a| a == FLAG).then_some(())?;
+/// The crate directories the arguments name, each `--crate` value split on white space.
+fn named_of(args: &[String]) -> Vec<String> {
     let mut named = Vec::new();
     let mut words = args.iter();
     while let Some(word) = words.next() {
@@ -57,6 +56,27 @@ pub(super) fn routed(
             );
         }
     }
+    named
+}
+
+/// A `check --dependents` run: `then` asked with the named crates' dependents in their place, its reply opened by the line naming them;
+/// none where the flag is not given.
+pub(super) fn routed(
+    world: &World,
+    args: &[String],
+    then: fn(&World, &[String]) -> Reply,
+) -> Option<Reply> {
+    args.iter().any(|a| a == FLAG).then_some(())?;
+    // a `test` run's filtered worlds are built by the command line itself (`cli`, [`tested`]): asked here, it is a usage error
+    if args[0] == "test" {
+        return Some(Reply {
+            stdout: String::new(),
+            stderr: "rust-checks: test --dependents is l7r-gate rust's own run (477 T326), never a nested one\n"
+                .to_owned(),
+            code: 2,
+        });
+    }
+    let named = named_of(args);
     let shown = named.join(" ");
     let found = of(&world.root, &named);
     if found.is_empty() {
@@ -81,4 +101,100 @@ pub(super) fn routed(
     );
     reply.stdout.insert_str(0, &said);
     Some(reply)
+}
+
+/// Names on a run's line: the first three, and how many more.
+fn first_three(names: &[String]) -> String {
+    let more = names.len().saturating_sub(3);
+    let first = names.iter().take(3).cloned().collect::<Vec<_>>().join(" ");
+    if more > 0 {
+        format!("{first} and {more} more")
+    } else {
+        first
+    }
+}
+
+/// THE DEPENDENTS' TESTS THE CHANGE REACHES (477 T326, `kept/reach.rs`): a `test --dependents` run - each crate built on a named one
+/// runs, by libtest's name filters, the tests whose functions reach a function or item the delta since develop's merge base changed
+/// in a named crate (`part` gives the run's world with those filters), none where no test reaches it; every dependent whole where a
+/// changed line names no function or item. `then` runs each.
+pub(super) fn tested(
+    world: &World,
+    args: &[String],
+    part: &dyn Fn(Vec<String>) -> World,
+    then: &dyn Fn(&World, &[String]) -> Reply,
+) -> Reply {
+    let named = named_of(args);
+    let shown = named.join(" ");
+    let found = of(&world.root, &named);
+    let mut reply = Reply {
+        stdout: String::new(),
+        stderr: String::new(),
+        code: 0,
+    };
+    if found.is_empty() {
+        reply.stdout = format!(
+            "rust-checks: test - no crate builds on {shown}, no other crate's test to run (477 T326)\n"
+        );
+        return reply;
+    }
+    let base = Some(crate::plan::git_line(
+        &world.root,
+        &["merge-base", "develop", "HEAD"],
+    ))
+    .filter(|b| !b.is_empty())
+    .unwrap_or_else(|| "HEAD".to_owned());
+    let reached = kept::reached(
+        &world.root,
+        &crates(&world.root, &named),
+        &crates(&world.root, &found),
+        &base,
+    );
+    let reached = match reached {
+        Ok(reached) => reached,
+        Err(at) => {
+            let mut whole = then(
+                world,
+                &[args[0].clone(), "--crate".to_owned(), found.join(" ")],
+            );
+            whole.stdout.insert_str(0, &format!("rust-checks: test over the {} crate(s) built on {shown}, whole (477 T326): {at} changed outside every function and item, so what it reaches cannot be told\n", found.len()));
+            return whole;
+        }
+    };
+    let changed = if reached.changed.is_empty() {
+        "nothing a test can see".to_owned()
+    } else {
+        first_three(&reached.changed)
+    };
+    let _ = writeln!(
+        reply.stdout,
+        "rust-checks: test over the {} crate(s) built on {shown}, their tests reaching what changed since develop's merge base (477 T326): {changed}",
+        found.len()
+    );
+    for (dir, (_, tests)) in found.iter().zip(&reached.each) {
+        if tests.is_empty() {
+            let _ = writeln!(
+                reply.stdout,
+                "rust-checks: test on {dir}: none of its tests reaches the change"
+            );
+            continue;
+        }
+        let _ = writeln!(
+            reply.stdout,
+            "rust-checks: test on {dir}: {} test(s) reach the change - {}",
+            tests.len(),
+            first_three(tests)
+        );
+        let filtered = part(tests.clone());
+        let done = then(
+            &filtered,
+            &[args[0].clone(), "--crate".to_owned(), dir.clone()],
+        );
+        reply
+            .stdout
+            .push_str(&done.stdout.replace(&super::only::noted(&filtered), ""));
+        reply.stderr.push_str(&done.stderr);
+        reply.code = reply.code.max(done.code);
+    }
+    reply
 }

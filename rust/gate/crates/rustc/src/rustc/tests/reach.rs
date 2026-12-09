@@ -1,0 +1,343 @@
+//! The dependents' tests a change reaches (477 T326, `kept/reach.rs`, `dependents.rs`'s `tested`): 477 T311 changed the plan
+//! crate's tick scope and its builder's checks compiled the crates built on it, never ran their tests, so two of `land`'s went red on
+//! develop.
+
+use std::cell::RefCell;
+
+use super::*;
+use crate::rustc::dependents;
+use crate::rustc::kept::reached;
+use crate::Reply;
+
+/// The live case's shape, committed: `plan`, `land` building on it with a test reaching its tick and one that does not, the gate's
+/// binary building on `land` with a test of its own, and `core`, building on neither.
+fn shape() -> TempDir {
+    let root = scratch("rustc-reach");
+    let make = |dir: &str, deps: &str, lib: &str| {
+        std::fs::create_dir_all(root.join(format!("rust/{dir}/src"))).unwrap();
+        let manifest = format!(
+            "[package]\nname = \"{}\"\n[dependencies]\n{deps}",
+            dir.replace('/', "_")
+        );
+        std::fs::write(root.join(format!("rust/{dir}/Cargo.toml")), manifest).unwrap();
+        std::fs::write(root.join(format!("rust/{dir}/src/lib.rs")), lib).unwrap();
+    };
+    make(
+        "gate/crates/plan",
+        "",
+        "//! x\npub const WIDE: bool = true;\n\npub fn tick_gate(x: u8) -> bool {\n    held(x)\n}\n\nfn held(x: u8) -> bool {\n    x > 1\n}\n\npub fn other() -> u8 {\n    1\n}\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn holds() {\n        assert!(super::held(2));\n    }\n}\n",
+    );
+    make(
+        "gate/crates/land",
+        "plan = { path = \"../plan\" }\n",
+        "//! x\npub struct Land;\n\nimpl Land {\n    pub fn tick(&self) -> bool {\n        plan::tick_gate(2)\n    }\n}\n\npub fn untouched() -> u8 {\n    plan::other()\n}\n\npub fn wide() -> bool {\n    plan::WIDE\n}\n\npub fn held() -> bool {\n    true\n}\n\npub fn tick_gate() -> bool {\n    false\n}\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn its_own_held() {\n        assert!(super::held());\n    }\n\n    #[test]\n    fn its_own_gate() {\n        assert!(!super::tick_gate());\n    }\n\n    #[test]\n    fn a_tick_refuses() {\n        assert!(super::Land.tick());\n    }\n\n    #[test]\n    fn untouched_stays() {\n        assert_eq!(super::untouched(), 1);\n    }\n\n    #[test]\n    fn wide_is_wide() {\n        assert!(super::wide());\n    }\n}\n",
+    );
+    make(
+        "gate",
+        "land = { path = \"crates/land\" }\n",
+        "//! x\npub use land::untouched;\n\n#[test]\nfn the_binary_s_own() {\n    assert_eq!(land::untouched(), 1);\n}\n",
+    );
+    make("gate/crates/core", "", "//! x\n");
+    std::fs::write(root.join("rust/Cargo.toml"), "[workspace]\n").unwrap();
+    for args in [
+        &["init", "-q"][..],
+        &["add", "-A"],
+        &[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "core.hooksPath=/dev/null",
+            "commit",
+            "-qm",
+            "shape",
+        ],
+    ] {
+        assert!(Command::new("git")
+            .arg("-C")
+            .arg(&*root)
+            .args(args)
+            .status()
+            .unwrap()
+            .success());
+    }
+    root
+}
+
+/// `plan`'s lib.rs with `from` replaced by `to`, in the work tree.
+fn edit(root: &Path, from: &str, to: &str) {
+    let lib = root.join("rust/gate/crates/plan/src/lib.rs");
+    let text = std::fs::read_to_string(&lib).unwrap();
+    assert!(text.contains(from), "{from}");
+    std::fs::write(&lib, text.replacen(from, to, 1)).unwrap();
+}
+
+fn manifests(root: &Path, dirs: &[&str]) -> Vec<PathBuf> {
+    dirs.iter()
+        .map(|d| root.join(format!("rust/{d}/Cargo.toml")))
+        .collect()
+}
+
+/// Each dependent's reaching tests, by its directory under `rust/`, for a change of `plan` against HEAD.
+fn reaching(root: &Path) -> Result<Vec<(String, Vec<String>)>, String> {
+    let named = manifests(root, &["gate/crates/plan"]);
+    let theirs = manifests(root, &["gate/crates/land", "gate"]);
+    let got = reached(root, &named, &theirs, "HEAD")?;
+    Ok(got
+        .each
+        .into_iter()
+        .map(|(m, t)| {
+            let dir = m.parent().unwrap().strip_prefix(root.join("rust")).unwrap();
+            (dir.display().to_string(), t)
+        })
+        .collect())
+}
+
+/// `plan`'s private `held` changed: its public caller `tick_gate` crosses to `land`, met there as `plan::tick_gate(`; its own name
+/// never crosses, and `land`'s own `tick_gate`, called as `super::tick_gate(`, is not `plan`'s - so `land`'s own `held` and
+/// `tick_gate` and their tests stay unreached (the live runs' sweeps, 2026-12-09: `plan`'s private `answer` met as `land`'s own,
+/// then `plan`'s `cli` as every crate's own `super::cli(`).
+#[test]
+fn a_private_helper_s_change_reaches_the_dependent_test_that_calls_its_public_caller_alone() {
+    let root = shape();
+    edit(&root, "    x > 1\n", "    x > 2\n");
+    assert_eq!(
+        reaching(&root).unwrap(),
+        [
+            (
+                "gate/crates/land".to_owned(),
+                vec!["tests::a_tick_refuses".to_owned()]
+            ),
+            ("gate".to_owned(), vec![])
+        ]
+    );
+}
+
+#[test]
+fn a_changed_item_reaches_by_its_name_and_a_test_or_use_line_reaches_nothing() {
+    let root = shape();
+    edit(
+        &root,
+        "pub const WIDE: bool = true;",
+        "pub const WIDE: bool = false;",
+    );
+    edit(
+        &root,
+        "        assert!(super::held(2));",
+        "        assert!(super::held(3));",
+    );
+    edit(&root, "//! x\n", "//! x\nuse std::fmt::Write as _;\n");
+    assert_eq!(
+        reaching(&root).unwrap()[0].1,
+        ["tests::wide_is_wide".to_owned()]
+    );
+    let named = manifests(&root, &["gate/crates/plan"]);
+    let got = reached(&root, &named, &[], "HEAD").unwrap();
+    assert_eq!(got.changed, ["WIDE"]);
+}
+
+#[test]
+fn an_attribute_s_change_is_its_item_s_and_a_new_file_is_changed_whole() {
+    let root = shape();
+    edit(&root, "fn held(", "#[inline]\nfn held(");
+    std::fs::write(
+        root.join("rust/gate/crates/plan/src/more.rs"),
+        "pub fn more() -> u8 {\n    2\n}\n",
+    )
+    .unwrap();
+    let named = manifests(&root, &["gate/crates/plan"]);
+    let got = reached(&root, &named, &[], "HEAD").unwrap();
+    assert_eq!(got.changed, ["held", "more"]);
+}
+
+#[test]
+fn a_changed_line_no_rule_names_makes_every_dependent_whole() {
+    let root = shape();
+    edit(
+        &root,
+        "\n#[cfg(test)]\n",
+        "\nstd::thread_local!();\n\n#[cfg(test)]\n",
+    );
+    assert_eq!(
+        reaching(&root),
+        Err("rust/gate/crates/plan/src/lib.rs:16".to_owned())
+    );
+}
+
+#[test]
+fn a_deleted_file_a_test_module_s_use_line_reach_nothing_and_a_last_attribute_names_nothing() {
+    let root = shape();
+    std::fs::write(
+        root.join("rust/gate/crates/plan/src/gone.rs"),
+        "pub fn gone() {}\n",
+    )
+    .unwrap();
+    for args in [
+        &["add", "-A"][..],
+        &[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-qm",
+            "gone",
+        ],
+    ] {
+        assert!(Command::new("git")
+            .arg("-C")
+            .arg(&*root)
+            .args(args)
+            .status()
+            .unwrap()
+            .success());
+    }
+    std::fs::remove_file(root.join("rust/gate/crates/plan/src/gone.rs")).unwrap();
+    edit(
+        &root,
+        "mod tests {\n",
+        "mod tests {\n    use super::held;\n",
+    );
+    let named = manifests(&root, &["gate/crates/plan"]);
+    let got = reached(&root, &named, &[], "HEAD").unwrap();
+    assert!(got.changed.is_empty(), "{:?}", got.changed);
+    // an attribute at the file's end names no item: what it reaches cannot be told
+    edit(&root, "}\n}\n", "}\n}\n#[inline]\n");
+    assert_eq!(
+        reaching(&root),
+        Err("rust/gate/crates/plan/src/lib.rs:24".to_owned())
+    );
+}
+
+#[test]
+fn the_command_line_answers_a_crate_nothing_builds_on_with_no_run() {
+    let args: Vec<String> = ["test", "--dependents", "--crate", "rust/mode_a"]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+    let done = crate::rustc::cli(&args);
+    assert_eq!(
+        (done.code, done.stdout.as_str()),
+        (
+            0,
+            "rust-checks: test - no crate builds on rust/mode_a, no other crate's test to run (477 T326)\n"
+        )
+    );
+}
+
+/// The world a test's `part` gives: the named filters over a fresh test world (the recording `then` runs nothing).
+fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
+    move |only| World {
+        root: l7r_shared::env::Rooted::with(root, &[]),
+        cargo: "cargo".to_owned(),
+        path_dir: PathBuf::new(),
+        target_override: None,
+        no_reuse: false,
+        hamlet_features: String::new(),
+        hamlet_bin: "hamlet".to_owned(),
+        hamlet_dev: false,
+        hamlet_args: String::new(),
+        hamlet_spec: String::new(),
+        cover_work: None,
+        make: "builder-checks".to_owned(),
+        slots: super::super::slot::Slots::off(),
+        small: super::super::slot::Slots::off(),
+        target: PathBuf::new(),
+        only,
+        own: None,
+        tmpfs: super::super::tmpfs::Tmpfs::off(),
+    }
+}
+
+/// `tested` over the shape with a `then` recording each run's filter and words, `code` its answer.
+fn run_tested(root: &Path, code: i32) -> (Reply, Vec<(Vec<String>, Vec<String>)>) {
+    let world = world_with(root, "exit 0");
+    let ran = RefCell::new(Vec::new());
+    let then = |w: &World, a: &[String]| {
+        ran.borrow_mut().push((w.only.clone(), a.to_vec()));
+        Reply {
+            stdout: format!("ran\n{}", super::super::only::noted(w)),
+            stderr: if code == 0 {
+                String::new()
+            } else {
+                "red\n".to_owned()
+            },
+            code,
+        }
+    };
+    let args: Vec<String> = ["test", "--dependents", "--crate", "rust/gate/crates/plan"]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+    let done = dependents::tested(&world, &args, &part_of(root), &then);
+    (done, ran.into_inner())
+}
+
+#[test]
+fn a_dependents_test_run_filters_each_reached_crate_to_its_reaching_tests() {
+    let root = shape();
+    edit(&root, "    x > 1\n", "    x > 2\n");
+    let (done, ran) = run_tested(&root, 0);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    let land = "rust/gate/crates/land".to_owned();
+    assert_eq!(
+        ran,
+        [(
+            vec!["tests::a_tick_refuses".to_owned()],
+            vec!["test".to_owned(), "--crate".to_owned(), land]
+        )]
+    );
+    assert_eq!(done.stdout, "rust-checks: test over the 2 crate(s) built on rust/gate/crates/plan, their tests reaching what changed since develop's merge base (477 T326): held\nrust-checks: test on rust/gate: none of its tests reaches the change\nrust-checks: test on rust/gate/crates/land: 1 test(s) reach the change - tests::a_tick_refuses\nran\n");
+}
+
+#[test]
+fn a_red_reached_test_fails_the_run_and_an_unnamed_line_runs_every_dependent_whole() {
+    let root = shape();
+    edit(&root, "    x > 1\n", "    x > 2\n");
+    let (done, _) = run_tested(&root, 1);
+    assert_eq!((done.code, done.stderr.as_str()), (1, "red\n"));
+    edit(
+        &root,
+        "\n#[cfg(test)]\n",
+        "\nstd::thread_local!();\n\n#[cfg(test)]\n",
+    );
+    let (done, ran) = run_tested(&root, 0);
+    assert_eq!(
+        ran,
+        [(
+            vec![],
+            ["test", "--crate", "rust/gate rust/gate/crates/land"]
+                .iter()
+                .map(|s| (*s).to_owned())
+                .collect()
+        )]
+    );
+    assert!(done.stdout.starts_with("rust-checks: test over the 2 crate(s) built on rust/gate/crates/plan, whole (477 T326): rust/gate/crates/plan/src/lib.rs:16 changed outside every function and item, so what it reaches cannot be told\n"), "{}", done.stdout);
+}
+
+#[test]
+fn no_change_and_no_dependent_run_nothing() {
+    let root = shape();
+    let (done, ran) = run_tested(&root, 0);
+    assert!(ran.is_empty());
+    assert!(
+        done.stdout.contains("(477 T326): nothing a test can see\n"),
+        "{}",
+        done.stdout
+    );
+    let world = world_with(&root, "exit 0");
+    let args: Vec<String> = ["test", "--dependents", "--crate", "rust/gate/crates/core"]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+    let never = |_: &World, _: &[String]| -> Reply { unreachable!() };
+    let done = dependents::tested(&world, &args, &part_of(&root), &never);
+    assert_eq!(
+        done.stdout,
+        "rust-checks: test - no crate builds on rust/gate/crates/core, no other crate's test to run (477 T326)\n"
+    );
+    // asked nested, through the dispatch, it is a usage error
+    let nested = dispatch(&world, &args);
+    assert_eq!(nested.code, 2, "{}", nested.stdout);
+}

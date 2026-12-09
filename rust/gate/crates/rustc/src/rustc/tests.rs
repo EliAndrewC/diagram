@@ -45,6 +45,7 @@ mod prewarm_late_red;
 mod prewarm_slow;
 mod prewarm_stranded;
 mod prewarm_yield;
+mod reach;
 mod readers;
 mod room;
 mod runlock;

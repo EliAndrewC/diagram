@@ -16,12 +16,14 @@ use super::{crates, own, re, run, rust_text, World};
 
 pub(super) mod alone;
 mod code;
+mod reach;
 mod readers;
 mod run_key;
 pub(super) mod stood;
 mod test_files;
 use crate::Reply;
 pub(super) use alone::Told;
+pub(super) use reach::reached;
 #[cfg(test)]
 pub(super) use readers::unnamed_readers;
 pub(super) use readers::{declared_readers, readers_refused, readers_said};
