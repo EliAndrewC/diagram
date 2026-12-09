@@ -31,7 +31,9 @@ fn a_batch_of_a_measurement_ticks_only_what_its_message_completes() {
 fn a_mixed_batch_narrows_each_hand_in_by_its_own_message() {
     let w = world("lane-run-batch-completes-mixed");
     w.hand_in("461", "T01", "a.txt", "a\n");
-    let message = "462 T01,T02: read\n\nCompletes: T02\nLeaves open: T01 -> T03\n\nDecisions: none";
+    // its rest an open box (461 T03; 462 has no T03): a rest closed would complete T01 (477 T298)
+    let message =
+        "462 T01,T02: read\n\nCompletes: T02\nLeaves open: T01 -> 461:T03\n\nDecisions: none";
     w.hand_in_saying("462", "T01,T02", ("b.txt", "b\n"), message);
     assert_eq!(step(&lane_of(&w)), Ok(true));
     let lines = w.lane();

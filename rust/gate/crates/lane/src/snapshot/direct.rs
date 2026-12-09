@@ -255,6 +255,9 @@ fn tick_one(
 /// `Leaves open:` task is never ticked from its done line; a message `dir` cannot read leaves the done line's tasks, as before. A
 /// task the message builds inside it (`Built here: T<n>`, 451 T307's form, which `make builder-done ALSO=` writes, 468 T161) is
 /// completed by it too, whatever its `Completes:` line names (477 T198: the promotion's tick adds such tasks to the hand-in's own).
+/// So is a task its `Leaves open: X -> Y` lines leave open only to rests `dir`'s HEAD holds closed (477 T298,
+/// `policy::completes::closed_rests`, the reading `make builder-next`'s owed list takes): 477 T01, left open to T270, stood open
+/// after T270 was withdrawn, the lane's owed tick dropping it here.
 pub(crate) fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
     let (read, message) = git(dir, &["show", "-s", "--format=%B", &h.commit]);
     let tasks = if read {
@@ -264,15 +267,42 @@ pub(crate) fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
             let (f, id) = l7r_shared::lane_log::own(&h.feature, t);
             inside.iter().any(|(g, u, _)| g == f && u == id)
         };
+        // 477 T298: or left open only to rests the tree's HEAD holds closed (ticked, or withdrawn), read only when one is asked
+        let open =
+            std::cell::RefCell::new(std::collections::BTreeMap::<String, Vec<String>>::new());
+        let is_open = |(k, t): &(String, String)| {
+            open.borrow_mut()
+                .entry(k.clone())
+                .or_insert_with(|| open_ids(dir, k))
+                .contains(t)
+        };
+        let rest_closed = |t: &String| {
+            let (f, id) = l7r_shared::lane_log::own(&h.feature, t);
+            let own = (f.to_owned(), id.to_owned());
+            l7r_shared::builder_queue::policy::completes::closed_rests(
+                &h.feature, &own, &message, &is_open,
+            )
+            .is_some()
+        };
         h.tasks
             .iter()
-            .filter(|t| kept.contains(t) || built(t))
+            .filter(|t| kept.contains(t) || built(t) || rest_closed(t))
             .cloned()
             .collect()
     } else {
         h.tasks.clone()
     };
     log::HandIn { tasks, ..h.clone() }
+}
+
+/// The open task ids of feature `key` as `dir`'s HEAD holds them (477 T298): none where its directory is missing.
+fn open_ids(dir: &Path, key: &str) -> Vec<String> {
+    l7r_shared::speckit::tasks::all_text_at(dir, "HEAD", key)
+        .lines()
+        .filter(|l| l.starts_with("- [ ] "))
+        .filter_map(l7r_shared::speckit::tasks::line_id)
+        .map(str::to_owned)
+        .collect()
 }
 
 /// THE TICKS OF HAND-INS MAIN HOLDS, made in `tree` (at main's tip) by the landing's tick, no gate: each of `hand_ins`' tasks still open

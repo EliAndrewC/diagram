@@ -69,6 +69,41 @@ pub fn rests(message: &str, feature: &str) -> Vec<(Vec<Task>, Vec<Task>)> {
         .collect()
 }
 
+// GUARD_EDIT_OK: feature 477 T298 - a task left open is done once every rest it was filed as is closed; no guard loosened
+/// THE RESTS OF `task` THAT `message` LEAVES IT OPEN TO, EVERY ONE CLOSED (477 T298): where each `Leaves open:` line naming `task`
+/// names a rest with `->` ([`rests`], a bare id `feature`'s) and none of those rests is open by `is_open` (ticked, or withdrawn -
+/// `make task-withdraw` ticks its box), the rests, in order; none where no line leaves it open, a line names it with no rest
+/// (prose: nothing filed carries it), or a rest is open still. The hand-in's own check (`l7r_gate_land`'s `hand_in/completes.rs`)
+/// refuses a rest that names no open task when it is handed in, so a rest not open here was closed since, never a typo. Why (the
+/// 2026-12-09 case): 477 T01's hand-in said `Leaves open: T01 -> T270`, T270 was withdrawn moot, and T01 stayed open - nothing
+/// read it done - until the session ticked it by hand.
+#[must_use]
+pub fn closed_rests(
+    feature: &str,
+    task: &Task,
+    message: &str,
+    is_open: &dyn Fn(&Task) -> bool,
+) -> Option<Vec<Task>> {
+    let naming = message
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix(LEAVES))
+        .filter(|l| {
+            let left = l.split_once("->").map_or(*l, |(t, _)| t);
+            owned(left, feature).contains(task)
+        })
+        .count();
+    let with_rest: Vec<(Vec<Task>, Vec<Task>)> = rests(message, feature)
+        .into_iter()
+        .filter(|(tasks, _)| tasks.contains(task))
+        .collect();
+    let filed: Vec<Task> = with_rest
+        .iter()
+        .flat_map(|(_, f)| f.iter().filter(|f| *f != task).cloned())
+        .collect();
+    (naming > 0 && naming == with_rest.len() && !filed.is_empty() && !filed.iter().any(is_open))
+        .then_some(filed)
+}
+
 /// A task with its feature: `("461", "T206")`.
 pub type Task = (String, String);
 
