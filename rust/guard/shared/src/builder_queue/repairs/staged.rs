@@ -125,9 +125,11 @@ impl<'a> Ancestry<'a> {
 
 /// The commits [`hold_open`] and [`main_open`] will ask of the open entry `e` (unanswered: `answered` is whether a done or moot
 /// line names a repair in `repair_of`, 470 T135), each with its branch.
+// GUARD_EDIT_OK: feature 477 T257 - the lane's take-main lines handed in once, not the whole lane an entry (the same lines read)
+/// `took` is the lane's `take-main` lines, in its order ([`take_mains`]).
 pub(super) fn asks(
     e: &Value,
-    lane: &[Value],
+    took: &[&Value],
     answered: &dyn Fn(&str) -> bool,
     out: &mut Vec<(&'static str, String)>,
 ) {
@@ -145,7 +147,8 @@ pub(super) fn asks(
         );
     }
     if is_main(e) {
-        let took = lane
+        // GUARD_EDIT_OK: feature 477 T257 - the take-main lines handed in, the same lines read
+        let took = took
             .iter()
             .filter(|l| {
                 l["event"] == "take-main" && l["repair"] == id && l.get("conflict").is_some()
@@ -156,6 +159,12 @@ pub(super) fn asks(
             out.extend([(STAGING, d), (STAGING, m)]);
         }
     }
+}
+
+// GUARD_EDIT_OK: feature 477 T257 - a new operation: the lane's take-main lines gathered once a reading of the repairs
+/// The `take-main` lines of `lane`, in its order: all [`asks`] and [`main_open`] read of it (477 T257).
+pub(super) fn take_mains(lane: &[Value]) -> Vec<&Value> {
+    lane.iter().filter(|l| l["event"] == "take-main").collect()
 }
 
 /// Whether `e` is a `why` `hold` entry (464 T07).
@@ -204,15 +213,19 @@ pub(super) fn is_main(e: &Value) -> bool {
 pub(super) fn main_open(
     known: &Ancestry,
     e: &Value,
-    lane: &[Value],
+    took: &[&Value],
     dones: &[&Value],
 ) -> Option<Repair> {
     let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
     if dones.iter().any(|d| d["repair_of"] == id) {
         return None;
     }
-    let took = lane
+    // GUARD_EDIT_OK: feature 477 T257 - the take-main lines handed in, the same lines read
+    // 477 T257: `took` is the lane's take-main lines ([`take_mains`]), not the whole lane an entry (136M of a 2.42G-instruction
+    // pool-idle Stop, 76 entries each over its 19,000 lines, callgrind 2026-12-09)
+    let took = took
         .iter()
+        .copied()
         .find(|l| l["event"] == "take-main" && l["repair"] == id && l.get("conflict").is_some());
     let main = took
         .and_then(|l| l["main"].as_str())

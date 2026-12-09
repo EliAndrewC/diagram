@@ -687,6 +687,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     }
     // GUARD_EDIT_OK: feature 470 T108 - the wait named once a pair of tips (printed: a passing Stop's line forces no turn)
     let wait = waits_once(&event.input, &said).map(Answer::Print);
+    // GUARD_EDIT_OK: feature 477 T257 - the Stop's reading left to the process's exit, its decisions unchanged
+    // THE READING IS NOT FREED (477 T257): freeing the two logs' parsed values was 113M of a 2.42G-instruction Stop (callgrind,
+    // 2026-12-09), and the hook's process ends with its answer; it holds no file or lock, so leaving it to the exit loses nothing.
+    std::mem::forget(read);
     (!block.is_empty())
         .then_some(Answer::StopBlock(block))
         .into_iter()

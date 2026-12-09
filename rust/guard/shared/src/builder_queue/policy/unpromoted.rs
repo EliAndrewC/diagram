@@ -78,10 +78,15 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
 }
 
 /// The Makefile's targets at `rev` in `clone`, none where it cannot be read.
+/// Read once while a ranking's memo stands ([`super::super::memo`], 477 T257): a pool-idle Stop showed each rev's Makefile four
+/// times (`known` twice, [`Staged::read`] twice; a git shim on PATH, 2026-12-09).
+// GUARD_EDIT_OK: feature 477 T257 - the Makefile's targets at a rev read once a ranking's memo
 fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
-    crate::builder_brief::targets(
-        &git_ok(clone, &["show", &format!("{rev}:Makefile")]).unwrap_or_default(),
-    )
+    super::super::memo::kept("makefile-targets", &clone.join(rev), || {
+        crate::builder_brief::targets(
+            &git_ok(clone, &["show", &format!("{rev}:Makefile")]).unwrap_or_default(),
+        )
+    })
 }
 
 /// THE TARGETS A TASK'S LINE MAY NAME AS BUILT (477 T155), by which its kind is sized ([`crate::builder_brief::mechanism`]): the

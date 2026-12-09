@@ -151,3 +151,50 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
     let fresh = super::Reads::of(&clone, &clone.join(".git"));
     assert_eq!(fresh.spec(&a, "tasks.md"), "- [ ] T1 moved\n");
 }
+
+/// 477 T257: a ranking's preload reads each feature's archived tasks at `staged` with its tasks.md and plan.md - the flat file and
+/// the archive's index in the same `git cat-file --batch`, the parts the indexes name in one more - so `Reads::done` starts no git
+/// after it and answers as `done_text` does. WHY: each board's `Reads::done` asked `done_text_at`, two `git cat-file` starts a
+/// feature, 28 of the pool-idle Stop's 58 git starts on 2026-12-09 (a git shim on PATH logging every call).
+#[test]
+fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
+    let tmp = TempDir::new("queue-reads-done");
+    let clone = tmp.join("clone");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q"]);
+    let (a, b, c) = (
+        clone.join("specs/1-a"),
+        clone.join("specs/2-b"),
+        clone.join("specs/3-c"),
+    );
+    put(&a.join("tasks.md"), "- [ ] T2 two\n");
+    put(&a.join("tasks-done.md"), "- [x] T1 one\n");
+    put(&b.join("tasks.md"), "- [ ] T9 nine\n");
+    put(
+        &b.join("archive/index.json"),
+        "{\"parts\": {\"tasks-done.md\": [\"tasks-done-01.md\"]}}\n",
+    );
+    put(&b.join("archive/tasks-done-01.md"), "- [x] T7 seven\n");
+    put(&b.join("tasks-done.md"), "- [x] T8 eight\n");
+    put(&c.join("tasks.md"), "- [ ] T1 none archived\n");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "one"]);
+    git(&clone, &["branch", "staging"]);
+    put(
+        &clone.join("docs/settings/switches.json"),
+        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
+    );
+    let dirs = [a.clone(), b.clone(), c.clone()];
+    let want: Vec<String> = dirs.iter().map(|d| super::done_text(d)).collect();
+    assert!(want[1].contains("T7") && want[1].contains("T8"), "{want:?}");
+    let reads = super::Reads::of(&clone, &clone.join(".git"));
+    let spawned = || crate::spawn::SPAWNED.with(std::cell::Cell::get);
+    let before = spawned();
+    reads.preload(&dirs);
+    let preloaded = spawned();
+    assert!(preloaded - before <= 2, "{}", preloaded - before);
+    let got: Vec<String> = dirs.iter().map(|d| reads.done(d)).collect();
+    assert_eq!(got, want);
+    // Reads::done started no git after the preload
+    assert_eq!(spawned(), preloaded);
+}

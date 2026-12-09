@@ -66,7 +66,7 @@ impl Reads {
     #[must_use]
     pub fn over(clone: &Path, read: &crate::lane_wake::Reading) -> Self {
         let (lane, pool) = read.logs();
-        let all = crate::lane_log::hand_ins(&pool);
+        let all = read.hand_ins().to_vec(); // GUARD_EDIT_OK: feature 477 T257 - the Stop's reading's hand-ins, read once
         let refs = super::task_refs::read(clone)
             .unwrap_or_default()
             .into_iter()
@@ -216,11 +216,44 @@ impl Reads {
                 }
             }
         }
-        let rels: Vec<&str> = asked.iter().map(|(_, r)| r.as_str()).collect();
+        // GUARD_EDIT_OK: feature 477 T257 - each feature's archived tasks preloaded with its tasks.md, `done_text_at`'s two reads
+        // made once for every feature (the flat file and the archive's index beside tasks.md, then the parts the indexes name)
+        let done = crate::speckit::tasks::DONE;
+        let index = crate::speckit::archive::INDEX;
+        let mut archived: Vec<(std::path::PathBuf, String)> = Vec::new();
+        for d in dirs {
+            let at = d.join(done);
+            if !self.texts.borrow().contains_key(&at) && !archived.iter().any(|(a, _)| *a == at) {
+                let feature = d.file_name().unwrap_or_default().to_string_lossy();
+                archived.push((at, feature.into_owned()));
+            }
+        }
+        let mut rels: Vec<String> = asked.iter().map(|(_, r)| r.clone()).collect();
+        rels.extend(
+            archived
+                .iter()
+                .flat_map(|(_, f)| [format!("{f}/{index}"), format!("{f}/{done}")]),
+        );
         let read = crate::speckit::tasks::blobs(clone, STAGING, "specs", &rels);
+        let first = |f: &str, rel: &str| read.get(&format!("{f}/{rel}")).cloned().flatten();
+        let parts: Vec<String> = archived
+            .iter()
+            .flat_map(|(_, f)| {
+                crate::speckit::archive::part_paths(&|rel| first(f, rel), done)
+                    .into_iter()
+                    .map(move |p| format!("{f}/{p}"))
+            })
+            .collect();
+        let more = crate::speckit::tasks::blobs(clone, STAGING, "specs", &parts);
         let mut texts = self.texts.borrow_mut();
         for (at, rel) in asked {
             texts.insert(at, read.get(&rel).cloned().flatten().unwrap_or_default());
+        }
+        for (at, f) in archived {
+            let both = |rel: &str| {
+                first(&f, rel).or_else(|| more.get(&format!("{f}/{rel}")).cloned().flatten())
+            };
+            texts.insert(at, crate::speckit::archive::text(&both, done));
         }
     }
 
@@ -615,12 +648,19 @@ pub(super) fn ejections(
             .and_then(|l| l["repair"].as_str())
             .is_some_and(|r| reads.answered(clone, r))
     };
-    for (_, tasks) in &ours {
+    // GUARD_EDIT_OK: feature 477 T257 - each task's newest hand-in found once from the feature's own, its ejection's rule unchanged
+    // 477 T257: a task's newest hand-in is the newest of `ours` naming it (`ours` holds every hand-in naming a task of this feature,
+    // in the pool's order), found once a task here, where `ejected_task` searched every hand-in of the pool once a task a hand-in
+    let mut newest: BTreeMap<&str, &crate::lane_log::HandIn> = BTreeMap::new();
+    for (h, tasks) in &ours {
         for t in tasks {
-            if let Some((e, repair)) = index.ejected_task(all, lane, key, t) {
-                if !moot(&e.commit) {
-                    ejected.insert(t.clone(), repair);
-                }
+            newest.insert(t, h);
+        }
+    }
+    for (t, h) in newest {
+        if let Some(repair) = index.ejected_repair(&h.commit, lane) {
+            if !moot(&h.commit) {
+                ejected.insert(t.to_owned(), repair);
             }
         }
     }

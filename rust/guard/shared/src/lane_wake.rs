@@ -18,7 +18,7 @@ use serde_json::Value;
 
 use crate::builder_queue::LOG as POOL_LOG;
 // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: `lines_of` read by `Reading` alone since `waiting` was removed
-use crate::lane_log::{batches, hand_ins, waiting_unasked, Batch};
+use crate::lane_log::waiting_unasked; // GUARD_EDIT_OK: feature 477 T257 - batches and hand-ins formed by the Stop's reading
 use crate::tool::{flock, flock_within};
 
 /// The lane's directory, in the git common directory.
@@ -226,7 +226,8 @@ fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
     let common = r.common();
     // GUARD_EDIT_OK: 461 T63 - the lane's states read through `lane_log`, the one reading the lane crate re-exports
     let lane = r.lane();
-    if let Some(b) = batches(lane).into_iter().find(Batch::open) {
+    // GUARD_EDIT_OK: feature 477 T257 - the batches as the Stop's reading formed them once
+    if let Some(b) = r.batches().iter().find(|b| b.open()) {
         return Some(format!("batch {} is open", b.id));
     }
     if !origin && (lane.is_empty() || !runner_lives(common)) {
@@ -249,15 +250,19 @@ fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
 /// The hand-ins waiting on the lane under `common` (`lane`, its log), `origin/main` not asked ([`waiting_unasked`], the Stop rule's
 /// reading), over the pool's log `pool` as the caller parsed it ([`Reading::pool`], 470 T143) and the done refs read here: one
 /// assembly for [`holds_at`] and the hold's rule (`crate::lane_hold::standing`, 461 T152), through [`Reading::waiting`].
-fn waiting_over(common: &Path, pool: &[Value], lane: &[Value]) -> Vec<crate::lane_log::HandIn> {
-    let all = hand_ins(pool);
+// GUARD_EDIT_OK: feature 477 T257 - the pool's hand-ins as the Stop's reading read them once (`Reading::hand_ins`), not read again
+fn waiting_over(
+    common: &Path,
+    all: &[crate::lane_log::HandIn],
+    lane: &[Value],
+) -> Vec<crate::lane_log::HandIn> {
     // no hand-in ever: no git spawned, a Stop of every phase-2 coordinator asks this
     if all.is_empty() {
-        return all;
+        return Vec::new();
     }
     // the done refs and the task branches (463 T149), a read that failed none, as before
     let refs = crate::builder_queue::task_refs::commits(common).unwrap_or_default();
-    waiting_unasked(&all, &refs, lane)
+    waiting_unasked(all, &refs, lane)
 }
 
 // GUARD_EDIT_OK: feature 468 T78 - an agent the lane's runner started: its identity, its moved owed line, its stranded wake

@@ -21,7 +21,7 @@ use std::time::UNIX_EPOCH;
 use serde_json::Value;
 
 use super::dir;
-use crate::lane_log::{batches, lines_of, Batch, BatchState, REVIEW_FIELD};
+use crate::lane_log::{lines_of, BatchState, REVIEW_FIELD}; // GUARD_EDIT_OK: feature 477 T257 - batches formed by the Stop's reading
 
 /// The tier review's findings log, in the lane's directory (the reviews crate's `tier_review::FILE`).
 pub const FINDINGS: &str = "findings.jsonl";
@@ -48,7 +48,8 @@ pub fn dispatch_owed(common: &Path) -> Option<Owed> {
 #[must_use]
 pub fn dispatch_owed_in(r: &super::Reading) -> Option<Owed> {
     let common = r.common();
-    let b = batches(r.lane()).into_iter().rev().find(Batch::open)?;
+    // GUARD_EDIT_OK: feature 477 T257 - the batches as the Stop's reading formed them once
+    let b = r.batches().iter().rev().find(|b| b.open())?;
     if b.state != BatchState::Reviewing {
         return None;
     }

@@ -670,8 +670,10 @@ fn open_in(
     let answers_of = by_repair(&dones);
     // 472 T13: every commit the entries below ask of a branch, answered in one read a branch
     let mut asks = Vec::new();
+    // GUARD_EDIT_OK: feature 477 T257 - the lane's take-main lines gathered once for every entry's asks and main_open
+    let took = staged::take_mains(lane);
     for e in &entries {
-        staged::asks(e, lane, &|id| answers_of.contains_key(id), &mut asks);
+        staged::asks(e, &took, &|id| answers_of.contains_key(id), &mut asks);
         if alone::is(e, lane) && !dones.iter().any(|d| d["repair_of"] == e["repair"]) {
             asks.extend(alone::ask(e, lane));
         }
@@ -687,7 +689,8 @@ fn open_in(
         }
         // a `why` `main` entry is filed with no eject line and no task (464 T03, `staged.rs`)
         if staged::is_main(&e) {
-            out.extend(staged::main_open(&known, &e, lane, &dones));
+            // GUARD_EDIT_OK: feature 477 T257 - the take-main lines gathered above, the same lines read
+            out.extend(staged::main_open(&known, &e, &took, &dones));
             continue;
         }
         // a red alone batch's entry is filed with no eject line: nothing is ejected (465 T03, `alone.rs`)

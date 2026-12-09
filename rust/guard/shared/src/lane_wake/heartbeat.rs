@@ -33,7 +33,7 @@ use std::process::Command;
 
 use serde_json::{json, Value};
 
-use crate::lane_log::{batches, Batch, BatchState};
+use crate::lane_log::{Batch, BatchState}; // GUARD_EDIT_OK: feature 477 T257 - batches formed by the Stop's reading
 
 /// GUESS knob (`LANE_HEARTBEAT_S`; `docs/process/audits/lane-heartbeat.md`): how long `origin/main` may stand unmoved while the lane has work
 /// before the stall is said - and the period it is said again. WHY an hour: the lane's honest attempts ran 0.3 to 28.5 minutes
@@ -263,7 +263,8 @@ pub fn standing(common: &Path, q: &Quiet, now: f64) -> Option<Stall> {
 #[must_use]
 pub fn standing_in(r: &super::Reading, q: &Quiet, now: f64) -> Option<Stall> {
     let common = r.common();
-    let open: Vec<Batch> = batches(r.lane()).into_iter().filter(Batch::open).collect();
+    // GUARD_EDIT_OK: feature 477 T257 - the batches as the Stop's reading formed them once
+    let open: Vec<Batch> = r.batches().iter().filter(|b| b.open()).cloned().collect(); // GUARD_EDIT_OK: 477 T257 - as before, owned
     let opened = |b: &Batch| arrived(b.lines.first().and_then(|l| l["utc"].as_str()));
     // a batch forming wakes no one: the lane is moving
     if open

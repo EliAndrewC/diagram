@@ -319,17 +319,14 @@ impl Mentions {
         ejected_in(commit, self.lines(commit, log))
     }
 
-    // GUARD_EDIT_OK: feature 470 T135 - a board's ejected tasks read through the index, not the whole log a hand-in
-    /// [`ejected_task`] read through the index: `log` is the log this was built from.
+    // GUARD_EDIT_OK: feature 477 T257 - a task's newest hand-in, found by the caller, asked its ejection through the index (the
+    // index's ejected_task, which searched every hand-in of the pool once a task a hand-in, removed with its one caller's move)
+    /// [`ejected_task`]'s reading of a task whose newest hand-in commit the caller found, `commit` (477 T257: a board finds it once a
+    /// task from its own hand-ins, where each task searched every hand-in of the pool, 173M of a 2.42G-instruction pool-idle Stop):
+    /// the repair its last `eject` line names, where it is ejected. `log` is the log this was built from.
     #[must_use]
-    pub fn ejected_task<'a>(
-        &self,
-        all: &'a [HandIn],
-        log: &[Value],
-        feature: &str,
-        task: &str,
-    ) -> Option<(&'a HandIn, String)> {
-        ejected_task_by(all, feature, task, |c| self.lines(c, log))
+    pub fn ejected_repair(&self, commit: &str, log: &[Value]) -> Option<String> {
+        ejected_repair(commit, |c| self.lines(c, log))
     }
 }
 
@@ -490,8 +487,13 @@ pub fn batches(log: &[Value]) -> Vec<Batch> {
         }
         if let Some(b) = out.iter_mut().rev().find(|b| b.id == id) {
             b.lines.push(line.clone());
-            b.state = state_of(&b.lines);
         }
+    }
+    // GUARD_EDIT_OK: feature 477 T257 - each batch's state read once from its whole lines, not again a line (the same state)
+    // 477 T257: `state_of` is of the lines alone, so a batch's state from its last line's push is its state from all its lines -
+    // asked once a batch, not once a line (70M of a 2.42G-instruction pool-idle Stop, callgrind 2026-12-09)
+    for b in &mut out {
+        b.state = state_of(&b.lines);
     }
     out
 }
@@ -705,16 +707,26 @@ fn ejected_task_by<'a, 'l, I: DoubleEndedIterator<Item = &'l Value>>(
             .iter()
             .any(|t| own(&h.feature, t) == (feature, task))
     })?;
-    if !ejected_in(&newest.commit, lines(&newest.commit)) {
+    Some((newest, ejected_repair(&newest.commit, lines)?))
+}
+
+// GUARD_EDIT_OK: feature 477 T257 - the ejection of a task's newest hand-in asked of the hand-in itself, its rule unchanged
+/// Where the hand-in commit `commit` is [`ejected`], the repair its last `eject` line names (empty where none does): [`ejected_task`]'s
+/// reading of a task's newest hand-in, the lines that may name it read by `lines`.
+fn ejected_repair<'l, I: DoubleEndedIterator<Item = &'l Value>>(
+    commit: &str,
+    lines: impl Fn(&str) -> I,
+) -> Option<String> {
+    if !ejected_in(commit, lines(commit)) {
         return None;
     }
-    let repair = lines(&newest.commit)
+    let repair = lines(commit)
         .rev()
-        .find(|l| l["event"] == "eject" && mentions(l, &newest.commit))
+        .find(|l| l["event"] == "eject" && mentions(l, commit))
         .and_then(|l| l["repair"].as_str())
         .unwrap_or_default()
         .to_owned();
-    Some((newest, repair))
+    Some(repair)
 }
 
 /// The event of a pool-log line that answers a repair entry MOOT (464 T97, `make repair-moot`).

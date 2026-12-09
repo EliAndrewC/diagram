@@ -17,7 +17,7 @@ use serde_json::Value;
 
 use super::{dir, FILE, POOL_LOG};
 use crate::builder_queue::repairs::Repair;
-use crate::lane_log::{lines_of, HandIn};
+use crate::lane_log::{lines_of, Batch, HandIn}; // GUARD_EDIT_OK: feature 477 T257 - the lane's batches kept once a Stop
 
 /// The lane under one git common directory, read once: its log, the pool's log and its waiting hand-ins, each at its first use.
 #[derive(Debug)]
@@ -26,6 +26,9 @@ pub struct Reading {
     lane: OnceCell<Arc<Vec<Value>>>,
     pool: OnceCell<Arc<Vec<Value>>>,
     waiting: OnceCell<Vec<HandIn>>,
+    // GUARD_EDIT_OK: feature 477 T257 - the lane's batches kept once a Stop
+    batches: OnceCell<Vec<Batch>>,
+    hand_ins: OnceCell<Vec<HandIn>>, // GUARD_EDIT_OK: feature 477 T257 - the pool's hand-ins kept once a Stop
     runners: OnceCell<Vec<Repair>>,
     open: OnceCell<Vec<Repair>>,
     // GUARD_EDIT_OK: feature 477 T249 - the waiting hand-ins origin/main holds, asked once a Stop in two spawns
@@ -41,6 +44,8 @@ impl Reading {
             lane: OnceCell::new(),
             pool: OnceCell::new(),
             waiting: OnceCell::new(),
+            batches: OnceCell::new(), // GUARD_EDIT_OK: feature 477 T257 - the lane's batches kept once a Stop
+            hand_ins: OnceCell::new(), // GUARD_EDIT_OK: feature 477 T257 - the pool's hand-ins kept once a Stop
             runners: OnceCell::new(),
             open: OnceCell::new(),
             on_main: OnceCell::new(),
@@ -76,11 +81,30 @@ impl Reading {
         (shared(&self.lane), shared(&self.pool))
     }
 
+    // GUARD_EDIT_OK: feature 477 T257 - the lane's batches formed once a Stop, the owed dispatch, the stall and the holds alike
+    /// The lane's batches ([`crate::lane_log::batches`]), formed at the first ask (477 T257): the owed dispatch, the heartbeat's
+    /// stall and what the lane holds each formed them again, 53M a time of a 2.42G-instruction pool-idle Stop (callgrind 2026-12-09).
+    #[must_use]
+    pub fn batches(&self) -> &[Batch] {
+        self.batches
+            .get_or_init(|| crate::lane_log::batches(self.lane()))
+    }
+
     /// The hand-ins waiting on the lane, `origin/main` not asked ([`super::waiting`]), assembled at the first ask.
     #[must_use]
     pub fn waiting(&self) -> &[HandIn] {
         self.waiting
-            .get_or_init(|| super::waiting_over(&self.common, self.pool(), self.lane()))
+            .get_or_init(|| super::waiting_over(&self.common, self.hand_ins(), self.lane()))
+    }
+
+    // GUARD_EDIT_OK: feature 477 T257 - the pool's hand-ins read once a Stop, the waiting ones and the ranking's alike
+    /// The pool's hand-ins ([`crate::lane_log::hand_ins`]), read at the first ask (477 T257): the waiting hand-ins and the ranking's
+    /// reads ([`crate::builder_queue::Reads`]) each read them again, 41M a time of a 2.42G-instruction pool-idle Stop (callgrind
+    /// 2026-12-09).
+    #[must_use]
+    pub fn hand_ins(&self) -> &[HandIn] {
+        self.hand_ins
+            .get_or_init(|| crate::lane_log::hand_ins(self.pool()))
     }
 
     /// Whether `origin/main` holds the waiting hand-in commit `commit` by ancestry (477 T249): every waiting one asked at the first

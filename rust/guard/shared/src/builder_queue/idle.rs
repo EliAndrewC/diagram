@@ -71,6 +71,9 @@ pub fn idle_walk_in<R>(
     read: &crate::lane_wake::Reading,
     mut refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
 ) -> Walk<R> {
+    // GUARD_EDIT_OK: feature 477 T257 - one memo for the whole walk, so the ranking's reads (its Makefiles) serve the walk's own
+    // `known_here` too, read once a Stop where they were read twice
+    let _memo = super::memo::Scope::begin();
     let common = common_of(clone);
     let trees = crate::builder_pool::read(&common);
     // GUARD_EDIT_OK: feature 468 T219 - the lane's runners' own builders are outside the builder count
