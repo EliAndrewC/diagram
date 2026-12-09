@@ -337,7 +337,7 @@ pub(crate) fn arbiter(clone: &Path) -> Option<String> {
     let now = now();
     let mut rows: Vec<(f64, String)> = crate::shared::checks::arbiter::owed(clone)
         .into_iter()
-        .filter(|(_, v)| !(field(v, "kind") == "reversal" && !field(v, "by").is_empty()))
+        .filter(|(_, v)| field(v, "kind") != "reversal" || field(v, "by").is_empty())
         .map(|(t, v)| (v.get("t").and_then(Value::as_f64).unwrap_or(f64::NAN), t))
         .collect();
     if rows.is_empty() {

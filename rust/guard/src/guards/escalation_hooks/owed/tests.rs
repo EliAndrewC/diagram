@@ -367,4 +367,14 @@ fn a_prompt_names_the_owed_arbiter_triggers() {
     std::fs::write(d.join(".git/arbiter-owed.json"), one.to_string()).unwrap();
     std::fs::write(d.join(".git/l7r-owed.jsonl"), "").unwrap();
     assert_eq!(prompt(""), [Answer::Print(format!("{rule}ask:a-b"))]);
+    // two rows of one clock are named in their triggers' order
+    let tied = json!({
+        "round:z": {"kind": "round", "t": 1_000_000.0 - 60.0},
+        "ask:y": {"kind": "ask", "t": 1_000_000.0 - 60.0},
+    });
+    std::fs::write(d.join(".git/arbiter-owed.json"), tied.to_string()).unwrap();
+    assert_eq!(
+        prompt(""),
+        [Answer::Print(format!("{rule}ask:y (1m); round:z (1m)"))]
+    );
 }
