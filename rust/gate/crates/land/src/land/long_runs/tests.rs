@@ -194,6 +194,56 @@ fn a_gate_or_cohort_that_cannot_start_is_a_raise() {
     stop_cohort(Some(&mut done));
 }
 
+/// A member of the cohort's group the first TERM missed is ended once the cohort is waited on (477 T239): dash blocks every signal
+/// across its fork, so a TERM that lands there is pending on the shell alone and the forked `sleep` runs on in the group (check-2037's
+/// `sleep 20`; 1 in 120,000 group TERMs measured). The stand-in starts its member after the TERM, from its trap, as the race leaves one.
+#[test]
+fn a_member_the_first_term_missed_is_ended_with_the_cohort() {
+    use std::os::unix::process::CommandExt;
+    let dir = super::super::tests::fx("long-missed").dir;
+    let note = dir.path().join("member");
+    let ready = dir.path().join("ready");
+    let script = format!(
+        "trap 'sleep 30 & echo $! > {}; exit 143' TERM; : > {}; while :; do sleep 0.05; done",
+        note.display(),
+        ready.display()
+    );
+    let mut cohort = std::process::Command::new("sh")
+        .args(["-c", &script])
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    let wait = |p: &std::path::Path, whole: bool| {
+        (0..400).any(|_| {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            std::fs::read_to_string(p).is_ok_and(|t| !whole || t.ends_with('\n'))
+        })
+    };
+    assert!(wait(&ready, false));
+    stop_cohort(Some(&mut cohort));
+    assert!(wait(&note, true));
+    let member: u32 = std::fs::read_to_string(&note)
+        .unwrap()
+        .trim()
+        .parse()
+        .unwrap();
+    let alive = |pid: u32| {
+        std::fs::read_to_string(format!("/proc/{pid}/stat"))
+            .unwrap_or_default()
+            .contains(" S ")
+    };
+    let ended = (0..400).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        !alive(member)
+    });
+    // the test's own member, never left running whatever the outcome
+    l7r_shared::signal::send(
+        l7r_shared::signal::Target::Process(member),
+        l7r_shared::signal::SIGKILL,
+    );
+    assert!(ended);
+}
+
 #[test]
 fn the_machinery_is_python_s() {
     let names = |n: &[&str]| n.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();

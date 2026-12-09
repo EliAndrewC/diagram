@@ -58,6 +58,24 @@ pub(super) fn before_ticks(
     )
 }
 
+/// THE CLAIMS ROUND'S STOP AFTER GREEN GATES (477 T239, `land`'s `CLAIMS_STOPPED`): its wait run out, or a refusal waiting cannot
+/// cure, is the session's to answer, no change's red - so the runner stops with batch `id` open at attempt `n` (its file `at`), its
+/// `line` (what is owed) and the session's commands said, nothing halved, bisected or ejected. WHY: lane-348 attempt 1 (2026-12-08)
+/// read its "did not finish in 20 min" as `red in ` and bisected it to 250701bec0, "a flaky red?".
+pub(super) fn claims_stopped(
+    l: &Lane,
+    id: &str,
+    n: usize,
+    line: &str,
+    at: &str,
+) -> Result<Attempt, String> {
+    stopped(
+        l,
+        id,
+        format!("lane: batch {id}: make land's gates ran green at attempt {n}, but its claims round stopped it - no change's red: nothing halved, bisected or ejected ({line}) - the session runs the claims round (make claims-owed names what is owed), then make lane-start resumes the batch: {at}"),
+    )
+}
+
 /// THE GREEN-GATE STAMP STILL REFUSING AFTER GREEN GATES (468 T218, `attribute::STAMP`): its stale `areas` are the lane's own red -
 /// what the gates it ran left unstamped, no change's - so the runner stops with batch `id` open at attempt `n` (its file `at`),
 /// nothing halved or ejected. WHY: lane-216 attempt 1 read it as a red the record does not hold, halved, and ejected 068f7e80e9

@@ -278,11 +278,18 @@ impl Land {
 /// stopped one's minus the signal), None where none ran.
 fn stop_cohort(cohort: Option<&mut Child>) -> Option<i32> {
     let child = cohort?;
-    if matches!(child.try_wait(), Ok(None)) {
+    let running = matches!(child.try_wait(), Ok(None));
+    if running {
         stop::kill_group(child.id());
     }
     // a child already waited on answers its status again
     let status = child.wait();
+    // a member the first TERM missed, ended once its leader is gone (477 T239): dash blocks every signal across its fork, so a TERM
+    // landing there is pending on the shell alone and the forked child runs on in the group (check-2037's `sleep 20`, 1 in
+    // 120,000 group TERMs measured); sent only where the first was, so a cohort that ended of itself, its pid free, is sent nothing
+    if running {
+        stop::kill_group(child.id());
+    }
     stop::release(child.id());
     Some(status.map_or(1, super::code_of))
 }

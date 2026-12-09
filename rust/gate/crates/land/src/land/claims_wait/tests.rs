@@ -36,6 +36,9 @@ fn what_waiting_cannot_cure_is_said_with_its_cure() {
     assert!(!claims_route("introduced: x", "said", &[]).0);
     assert!(claims_stop_line(&claims_cure("introduced: x", &[])).contains("waiting cannot cure it"));
     assert!(claims_stop_line("claims-gate.sh: x").contains("did not finish in 20 min"));
+    // both stops open with the words the lane reads as no change's red (477 T239)
+    assert!(claims_stop_line(&unported).starts_with(super::super::CLAIMS_STOPPED));
+    assert!(claims_stop_line("claims-gate.sh: x").starts_with(super::super::CLAIMS_STOPPED));
 }
 
 #[test]

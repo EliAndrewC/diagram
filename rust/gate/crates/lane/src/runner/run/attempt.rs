@@ -239,6 +239,14 @@ pub(super) fn read_refusal(
     if !stamp.is_empty() {
         return again::stamp_refused(l, id, n, &stamp, &at);
     }
+    // THE CLAIMS ROUND'S STOP AFTER GREEN GATES IS THE SESSION'S (477 T239, [`again::claims_stopped`]): never halved or bisected
+    if let Some(line) = output
+        .lines()
+        .map(str::trim)
+        .find(|x| x.starts_with(l7r_gate_land::land::CLAIMS_STOPPED))
+    {
+        return again::claims_stopped(l, id, n, line, &at);
+    }
     // A FIRST-PASS ROW OVER THE FIX-UP'S OWN DELTA IS THE FIX-UP'S (461 T168, `fixup`'s doc): read as its red, which drops it and runs
     // the set again (`flaky::red`), before any row is routed to a change or stops the runner
     if !matches!(refused, Refusal::None)
