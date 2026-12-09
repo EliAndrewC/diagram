@@ -30,3 +30,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T206 make builder-next and builder-brief for repair r385 (477 T202, ejected from check-1924) printed CRATE="docs/generated/make-targets.html named by rust/gate/crates/checks docs/guidance/research/... specs/477-lane-builder-followups/tasks.md" - the repair's crate list is cut from the red's text, so file paths and words reach make builder-checks CRATE=; derive it from the crates holding the failing files
       research: rendering
+- [ ] T238 roll-over for specs/*/tasks.md and specs/*/plan.md (moved from 484 T63, outside 484's Scope: no tool roll over outside docs/ and dev/): make task-add and the tick's late split append to both, declared rolls:false in docs/settings/md-rolling.jsonl (lane-345 f416); the appending tools start the next part at the 20,000-byte bar so a baselined file with no finished text left is not refused (484 T56's filing was); about 120 reader and writer files, guards among them; also put this task's id in md-rolling.jsonl rows 7-8 in place of 'for lane-345 f416 (not yet filed)'
+      research: rendering
