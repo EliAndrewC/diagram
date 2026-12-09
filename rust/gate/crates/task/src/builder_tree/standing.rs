@@ -137,7 +137,7 @@ pub(super) fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
 
 /// Why the lane's tree may not go yet (feature 461 T49), None when it may: the lane's runner lives (`l7r-lane/lane.lock` held, the
 /// lane's `runner::held`), or a batch of `l7r-lane/lane.jsonl` is open (the lane's `log::batches` and `Batch::open`: a batch's
-/// lines are those naming it after its `batch` line, and only a `landed` or a `stop` naming it ends it - the runner's own `stop`
+/// lines are those naming it after its `batch` line, and only a `landed` or a `stop` naming it ends it (a `stop` marked open no end, 477 T248) - the runner's own `stop`
 /// names none, and its batch is resumed at the next start). Read here as `tree`'s `state::lane_run` reads them (461 T17): the
 /// lane crate builds on this one, so a dependency on it would be a cycle.
 fn lane_busy(common: &Path) -> Option<String> {
@@ -162,6 +162,8 @@ fn lane_busy(common: &Path) -> Option<String> {
         }
         if let Some(b) = batches.iter_mut().rev().find(|b| b.0 == id) {
             match event {
+                // 477 T248: a stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch, as `state_of` reads it
+                "stop" if line[l7r_shared::lane_log::OPEN_FIELD] == true => b.1 = true,
                 "landed" | "stop" => b.1 = false,
                 "carry" | "eject" | "run" | "attribute" | "push" => b.1 = true,
                 _ => {}

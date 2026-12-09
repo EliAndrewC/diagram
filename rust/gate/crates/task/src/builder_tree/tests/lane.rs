@@ -326,6 +326,17 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
             && open.stderr.contains(&format!("builder-tree-drop: {land_text} is the lane's tree and its batch b1 is open in l7r-lane/lane.jsonl - make lane-start runs it to its landing or its stop first"))
     );
     assert!(registry(&root).contains("\"lane\"") && land.exists());
+    // 477 T248: a snapshot hold's stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch, which runs on
+    lane_log(
+        &root,
+        &[
+            r#"{"event":"batch","batch":"b1"}"#,
+            r#"{"event":"stop","batch":"b1","why":"arbiter","open":true}"#,
+        ],
+    );
+    assert!(asked(&e)
+        .stderr
+        .contains("its batch b1 is open in l7r-lane/lane.jsonl"));
     // landed, then opened again by a run, then landed: no batch open, the lock file free
     lane_log(
         &root,

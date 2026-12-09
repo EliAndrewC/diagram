@@ -410,7 +410,7 @@ struct Running {
 
 /// An open batch's state in the GM's words (470 T129) from its lines after its `batch` line (`own`, oldest first) and the whole lane's
 /// log `log` (newest first, read for ejections, [`fates`]); none for one
-/// ended (`landed`, `stop`). What runs at once joined by ` + ` in one order - `gate` or `rechecking`, `review`, `fix-up`,
+/// ended (`landed`, `stop`; a `stop` marked open no end, 477 T248). What runs at once joined by ` + ` in one order - `gate` or `rechecking`, `review`, `fix-up`,
 /// `fix-up check` - else the end stage alone. Read from the runner's own lines (`run::snapshot::review`, `fixup`):
 /// - the gate runs from the `batch` line (and `carry`, `again`, a `flaky` run again, and a `taken` line, the landing's gate after a
 ///   reply, but where it takes the gate beside it, 468 T214), beside an owed review until its `beside` line, and ends at a `run`;
@@ -438,6 +438,9 @@ fn validating(id: &str, own: &[Value], replies: &[Value], log: &[&str]) -> Optio
     for x in own {
         let event = x["event"].as_str().unwrap_or_default();
         match event {
+            // 477 T248: a stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch: the rest gates again, as
+            // `state_of` reads it
+            "stop" if x[l7r_shared::lane_log::OPEN_FIELD] == true => (r.gate, r.end) = (true, None),
             "landed" | "stop" => return None,
             "carry" | "again" => (r.gate, r.end) = (true, None),
             "flaky" if x["again"] == true => (r.gate, r.end) = (true, None),

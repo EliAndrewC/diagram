@@ -201,7 +201,7 @@ fn lane_run(root: &Path, run: &Run) -> bool {
     in_tree && (batch_open(&common, &run.batch) || runner_started(&common, run.me))
 }
 
-/// A `batch` line naming `batch` with no `landed` or `stop` of it after (the lane's `log::Batch::open`, read here because the lane
+/// A `batch` line naming `batch` with no `landed` or `stop` of it after (a `stop` marked open ends nothing, 477 T248; the lane's `log::Batch::open`, read here because the lane
 /// crate builds on this one); a line that does not parse is skipped, as the lane skips it.
 fn batch_open(common: &Path, batch: &str) -> bool {
     let text = std::fs::read_to_string(common.join("l7r-lane/lane.jsonl")).unwrap_or_default();
@@ -213,6 +213,8 @@ fn batch_open(common: &Path, batch: &str) -> bool {
         if line["batch"] == batch {
             match line["event"].as_str().unwrap_or_default() {
                 "batch" => open = true,
+                // 477 T248: a stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch, as `state_of` reads it
+                "stop" if line[l7r_shared::lane_log::OPEN_FIELD] == true => open = true,
                 "landed" | "stop" => open = false,
                 _ => {}
             }
