@@ -8,3 +8,5 @@ T02 fix crates=rust/gate/crates/checks,rust/gate/crates/claims files=Makefile wa
 T03 fix crates=- files=docs/process/COORDINATOR_ONLY_ORCHESTRATES,rust/guard/src/guards/coordinator_hooks.rs,docs/gm-rulings.md waits=T01,T02
 T04 fix crates=- files=specs/483-process-ident-format
 T07 fix crates=- files=- waits=T06
+T09 fix crates=- files=- waits=GM:483#2
+T10 fix crates=- files=- waits=GM:483#2
