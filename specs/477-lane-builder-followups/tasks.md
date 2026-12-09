@@ -50,6 +50,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T275 completes::ticked matches a spanning hand-in's tasks by bare id (rust/guard/shared/src/builder_queue/policy/completes.rs): 'Completes: T5' on a hand-in of 462 T5,464:T5 ticks both, and 'Leaves open: T5' keeps both open; read each id with its own feature as rests does since 477 T271 (found by 477 T271; 0 spanning hand-ins with a bare Completes: id measured, not searched)
       research: rendering
+- [ ] T276 an owed round-arbiter trigger raises no reminder: ask:lane-477-T241 sat in arbiter-owed.json unruled from 2026-12-09T03:53Z to ~11:1Z (7 h) while every prompt's owed line said 'none due' and no Stop named it, found only by 477 T264's builder - name each owed arbiter trigger, with its age, on the owed line or in a Stop guard, the make arbiter-bundle TRIGGER= command beside it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
