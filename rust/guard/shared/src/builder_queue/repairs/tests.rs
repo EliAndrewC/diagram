@@ -581,8 +581,6 @@ mod alone;
 mod featureless;
 // GUARD_EDIT_OK: feature 468 T163 - a repair held, set aside or waiting on a tooling fix, its own module (the file-scale bar)
 mod held;
-// 477 T206, 484 T50: a named path's unit names the crates holding its failing files, never its words
-mod named;
 mod runner;
 mod staged;
 

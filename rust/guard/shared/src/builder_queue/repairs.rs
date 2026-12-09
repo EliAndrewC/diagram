@@ -174,18 +174,10 @@ impl Repair {
             let Some((_, dirs)) = words.split_last().filter(|(s, _)| STEPS.contains(s)) else {
                 continue;
             };
-            // GUARD_EDIT_OK: feature 477 T206 - fixing a repair's offered CRATE=, which carried a named unit's words and paths
-            // a path a failing test names (`<path> named by <test file> test`, 468 T48) names the test's crate, then the path's
-            // where a crate's source holds it - never its words (477 T206: r385's `CRATE=` carried `named by` and every doc path)
-            let dirs: Vec<&str> = match dirs {
-                [path, named, by, test] if (*named, *by) == ("named", "by") => vec![*test, *path],
-                _ => dirs
-                    .iter()
-                    .copied()
-                    .take_while(|d| !d.starts_with('('))
-                    .collect(),
-            };
-            for d in dirs.into_iter().filter_map(crate_of) {
+            for d in dirs.iter().take_while(|d| !d.starts_with('(')) {
+                // a file the cover step lists (`<crate>/src/<file> cover-run`, lines no test reaches) names its crate by the path
+                // before `/src/` (461 T155: its path went into `CRATE=` whole, a crate no check knows)
+                let d = d.split_once("/src/").map_or(*d, |(c, _)| c);
                 if !out.iter().any(|o| o == d) {
                     out.push(d.to_owned());
                 }
@@ -364,18 +356,6 @@ pub struct Offer {
 }
 
 /// A JSON-lines file's objects: none for a missing file, a torn line skipped.
-// GUARD_EDIT_OK: feature 477 T206 - the crate a red unit's word names, so no file path reaches a repair's CRATE=
-/// The crate a red unit's word names: a crate directory itself, or the path before `/src/` of a file a crate's source holds (461
-/// T155: a file the cover step lists, `<crate>/src/<file> cover-run`, went into `CRATE=` whole, a crate no check knows); none for
-/// any other file, its last part dotted (477 T206: `docs/a.md`, `rust/gate/crates/downloads/CLAUDE.md`).
-fn crate_of(word: &str) -> Option<&str> {
-    if let Some((c, _)) = word.split_once("/src/") {
-        return Some(c);
-    }
-    let last = word.rsplit('/').next().unwrap_or(word);
-    (!last.contains('.')).then_some(word)
-}
-
 fn lines(file: &Path) -> Vec<Value> {
     crate::lane_log::lines_of(file)
 }
