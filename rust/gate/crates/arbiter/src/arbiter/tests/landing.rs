@@ -212,10 +212,10 @@ fn across(tag: &str) -> l7r_shared::tempdir::Held<PathBuf> {
 #[test]
 fn landing_names_another_features_task() {
     let root = across("landing-across");
-    // F= the ruling's feature: the refusal names where the task is open, and the form that lands it
+    // F= the ruling's feature, by its whole directory name: the refusal names where the task is open, and the form that lands it
     let r = done(
         &root,
-        &["--landing", "T05", "--files", FIX, "--feature", "999"],
+        &["--landing", "T05", "--files", FIX, "--feature", "999-x"],
     );
     assert_eq!(r.code, 1);
     assert!(r.stderr.contains("T05 is no open task of 999-x - LANDING= names the task whose make land carries the fix, F= the task's own feature, not the ruling's: T05 is open in 998-y (LANDING=998-y:T05)"), "{}", r.stderr);
