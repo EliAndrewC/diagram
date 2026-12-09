@@ -1,19 +1,23 @@
 ---
 kind: adopted
-title: the coordinator's handover file, written by hand (its restart half retired)
-for: make coordinator-handover writes the coordinating session's state (<git common dir>/l7r-handover/<utc>.md) when the session or the GM asks for it - a record read after a compaction where the summary lost a state or the GM's words; every coordinator Stop notes its session and transcript for the command (rust/guard/src/guards/pool_idle_hooks/handover.rs). The Stop hold past handover-at and the /clear hand-off that 470 T59 and T87 built are retired (477 T269)
-measured: 2026-12-09
-first-audit: the hand-run handovers over 30 days (l7r-handover/log.jsonl's lines), and for each whether a session read it after a compaction
-measurement: 477 T01 (docs/records/measurements/2026-12-09/477-t01-handover-cost/results.md): 2 handovers (2026-12-03 at 207k, held by the rule; 2026-12-04 at 285k, run by hand), 0 /clear restarts, and 17 compactions past 200k since the last handover with 0 holds - the GM chose autocompact over the restart, so the restart half never ran. The handover written by a smoke run on 2026-12-02 was 361 lines, 34 KB (about 9k tokens), every section under SECTION_LINES, 615 of the GM's messages left out and the last 30 kept
-command: make coordinator-handover; jq -c '{utc,session,tokens}' <git common dir>/l7r-handover/log.jsonl; make rust-test CRATE=rust/gate/crates/measure ONLY="measure::handover::"
-falsifier: no handover run by hand in 30 days (the command and the Stop's note then retired too), or a session that read one after a compaction re-asked the GM or missed a builder or repair the file held
-threshold: kept while at least one hand-run handover a month is read after a compaction (GUESS)
-cost: each handover is one make run (seven make targets, a few seconds) and a read of about 9k tokens; each coordinator Stop writes one small session.json
-last-audited: 2026-12-09
-cadence-days: 30
+title: the coordinator's handover at a context threshold
+for: the coordinating session restarts from a written handover (make coordinator-handover, <git common dir>/l7r-handover/<utc>.md) once its context passes the tiers' knob handover-at, so its every call stops re-reading 400k-590k tokens; the pool-idle Stop rule (rust/guard/src/guards/pool_idle_hooks/handover.rs) holds its Stop until the handover is written, once a session (470 T59)
+measured: unmeasured
+first-audit: cost per closed task of the coordinating session before and after the first handover - its transcript's input-equivalent cost over a like window (461 FR-010) divided by the tasks landed, the windows cut at l7r-handover/log.jsonl's lines
+measurement: the finding that files it, 2026-12-02 (the reviewer notes' fiftieth entry): the session's context stood at 400k-590k tokens, cache reads 87-93% of its input-equivalent cost; no figure yet after a handover. The handover written by a smoke run on 2026-12-02 against the live pool and transcript was 361 lines, 34 KB (about 9k tokens), every section under SECTION_LINES, 615 of the GM's messages left out and the last 30 kept
+command: make tiers; make coordinator-handover; make task-time SINCE=<ISO UTC> UNTIL=<ISO UTC>; make rust-test CRATE=rust/gate/crates/measure ONLY="measure::handover::"
+falsifier: over like windows, the session's cost per closed task after handovers is no lower than before, or tasks closed per hour fall because the fresh session re-learns what the handover left out (a builder or repair it missed, a direction of the GM's it re-asked)
+threshold: a handover kept only where cost per closed task falls at least 20% (GUESS); handover-at moved up or down by the same measurement
+cost: each handover is one make run (seven make targets, a few seconds) and a fresh session's first read of about 9k tokens; the GM's /clear and one paste
+last-audited: never
+cadence-days: 14
+covers: handover-at
+covers: HANDOVER_AT
+covers: DEFAULT_HANDOVER_AT
 covers: SECTION_LINES
 covers: GM_MESSAGES
 covers: MESSAGE_CHARS
+covers: FRESH_MARGIN
 ---
 
 The task line (470 T59): "a handover at a context threshold - make coordinator-handover writes the state a fresh session needs (open
@@ -24,17 +28,14 @@ Weighed: compaction in place (the harness's own summary) loses the GM's exact wo
 the handover keeps each state as its make target prints it and the GM's messages verbatim. SECTION_LINES (150), GM_MESSAGES (30) and
 MESSAGE_CHARS (2000) are GUESS bounds that keep the file a few thousand tokens; the smoke run's sections all fit under the first.
 
+FRESH_MARGIN (20k tokens, a GUESS; review f212, lane-161's fix-up r210): a fresh session after `/clear` is handed the latest
+handover only while its writer's noted context (`session.json`, its last Stop) stands within this margin of the handover's tokens -
+the turn that wrote it ends a few thousand tokens on. The live record that asked for it: session c6fd72d1 handed over at 285k and
+worked on to 334k, 49k past, with no newer handover. Falsifier: a handover's own closing Stop measured past 20k beyond its tokens
+(the fresh session then handed nothing it should have), or a session that worked on within 20k and left a file that misled.
+
 FIRST AUDIT ATTEMPTED, 2026-12-09 (477 T01, `docs/records/measurements/2026-12-09/477-t01-handover-cost/results.md`): not
 measurable. The log holds 2 handovers (207k and 285k, 2026-12-03/04), both of the one session c6fd72d1, with 0 `/clear` restarts:
-the GM chose autocompact over the restart, so no window after a handover is a fresh session's. And `handed_over` keyed on the
-session, so the rule held no Stop after it: 17 compactions past 200k over 5.2 days drew none.
-
-THE RESTART HALF RETIRED, 2026-12-09 (477 T269; the session's decision on T269's fork, re-arm per compaction or retire): the GM
-chose autocompact ("Okay, forget starting again - I changed the /autocompact settings to autocompact at 40%", 2026-12-03), so the
-coordinating session never `/clear`s and no restart after a handover can happen; re-arming the hold per compaction would ask for a
-handover after every compaction past 200k and for a `/clear` that does not come. Retired with it: the Stop hold past `handover-at`
-and its escape `HANDOVER_OK`, the knob `handover-at` (`HANDOVER_AT`, `DEFAULT_HANDOVER_AT`), the `SessionStart` hand-off after
-`/clear` (470 T87) and its staleness margin `FRESH_MARGIN` (review f212). Kept, as serving an autocompacting session: `make
-coordinator-handover`, run by hand (the 2026-12-04 handover was), its file a record that outlives a compaction's summary, and
-the coordinator Stop's note of its transcript, which the command reads. 470 T59's first audit (cost per closed task before and
-after a restart, 477 T270) closed moot with it.
+the GM chose autocompact over the restart, so no window after a handover is a fresh session's. And `handed_over` keys on the
+session, so the rule has held no Stop since: 17 compactions past 200k over 5.2 days drew none. The measurement waits on a restart
+the rule can ask for again, or the restart half is retired; both filed from that task.

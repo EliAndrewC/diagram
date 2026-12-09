@@ -347,6 +347,7 @@ afa3398817e176ca	PASS	165	pool-idle-hooks	refuse	a7434519940796cab		BLOCKED: TIE
 b1c2137f248d6446	BASELINE	794	shell-check-hooks	refuse	unreviewed - shell-check's parse refusal, a family of 4 keys: 5 shown a session, 5,650 characters, under 4 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		BLOCKED: the command does not parse: bash: -c: line N: unexpected EOF
 b2751368fbc0ba80	PASS	269	clone-sync-hooks	notice	aab0b1d9ec687e07d		clone-sync: <path> was a clean clone BEHIND develop, so develop was merged
 b296634589950703	PASS	459	pool-idle-hooks	block	ac044f2fa011cb9b4		pool-idle: <path> is free and N TN is READY, overlapping no task
+b394ed5466348a8a	PASS	313	pool-idle-hooks	block	afdfca1453990fb1c		pool-idle: the session's context is Nk tokens, past handover-at (Nk). Before this
 b3ac3916dde75e50	PASS	377	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a shell write of a.txt (`cp <path> <path>`) while this
 b3d1a218dba70c32	BASELINE	323	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 b43cfd9d3a33a25b	PASS	286	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): an Edit of <path> while this tree's `make done` runs.
@@ -357,6 +358,7 @@ b56f0b10336b8ef7	BASELINE	100	check-bundle-hooks	refuse	unreviewed - stood befor
 b5777f6fd9c08950	BASELINE	494	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review would spend its round on work that has not
 b64312f452c9671f	PASS	927	checks-hooks	refuse	ace1afc5bc6430da1		a tripwire is owed its ruling first (reversal:<path>, reversal:<path>, and N more:
 b65a5fccfea2c3a7	PASS	535	spec-commit-hooks	refuse	a641e4d18f33a16ec		BLOCKED: a spec-amend commit carries only its own feature's files. Outside feature
+b742dfaabe46b444	PASS	104	pool-idle-hooks	block	a680cb7e54f5d2ac7		pool-idle: HANDOVER_OK with no reason. Start a line with: HANDOVER_OK: <why not
 b8816e328019a07b	BASELINE	436	review-round-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: REVIEW_ROUND_OK with no reason given. An escape is a workaround, and
 b92766a19b807288	PASS	157	static-runs-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: STATIC_OK with no reason given. Give one where the token is,
 b9a6c5cb65aa084e	BASELINE	748	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): this wait sleeps up to N s between its checks,
@@ -484,6 +486,7 @@ f4c2a3758dadc27a	BASELINE	195	house-style-hooks	notice	unreviewed - house-style'
 f59bf215705c7eac	PASS	144	research-switch-hooks	refuse	a7d96724557e39ebb		BLOCKED: RESEARCH_OK with no reason given. Put one, two words or more,
 f602762c26146fe8	PASS	410	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): a KIND=measurement brief orders a source edit:
 f6d9c81916c57b42	BASELINE	319	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
+f740752ecdb4e423	PASS	180	pool-idle-hooks	notice	afdfca1453990fb1c (its BREVITY fix applied verbatim to 61efb6b862833f6e)		pool-idle: the coordinator handed over before this <path> Read <path> whole and
 f7dd68f8d293ee02	PASS	476	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an agent() call with no agentType is not measured to run
 f83b4e1d0043a89d	PASS	312	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): make record-checked (it writes a tracked record) while this tree's
 f8cfb24182d40700	PASS	157	no-poll-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: DETACH_OK with no reason given. Give one where the token is,

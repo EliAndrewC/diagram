@@ -89,10 +89,10 @@ fn the_handover_holds_every_section_the_briefs_and_the_gm_s_words_and_is_logged(
     let file = handover::dir(&common).join("20251202T200000Z.md");
     assert_eq!(
         r.stdout,
-        format!("handover written: {}\nRead it after a compaction that lost a state or the GM's words.\n", file.display())
+        format!("handover written: {0}\nNow end the turn asking the GM to /clear: the fresh session's start is handed this file (470 T87). Where it is not, paste:\n  Read {0} whole - the coordinator handover - and resume coordinating from it.\n", file.display())
     );
     let doc = std::fs::read_to_string(&file).unwrap();
-    assert!(doc.starts_with("# Coordinator handover, 2025-12-02T20:00:00Z\n\nThe coordinating session s1 wrote this at 230k tokens of context."), "{doc}");
+    assert!(doc.starts_with("# Coordinator handover, 2025-12-02T20:00:00Z\n\nThe coordinating session s1 handed over at 230k tokens of context (handover-at 200k)."), "{doc}");
     for (heading, target) in SECTIONS {
         let want = format!("\n## {heading} (make {target})\n");
         assert!(doc.contains(&want), "{want}");
@@ -112,9 +112,9 @@ fn the_handover_holds_every_section_the_briefs_and_the_gm_s_words_and_is_logged(
     assert!(doc.contains(&format!("- {} (cut)\n", "x".repeat(2000))));
     let last = handover::last_of(&common, "s1").unwrap();
     assert_eq!(last["tokens"], 230_000);
-    // no threshold: handover-at is retired (477 T269)
-    assert!(last.get("at").is_none());
+    assert_eq!(last["at"], 200_000);
     assert_eq!(last["file"], file.display().to_string());
+    assert!(handover::handed_over(&common, "s1", 200_000));
 }
 
 #[test]

@@ -876,45 +876,31 @@ fn a_session_the_lane_s_runner_started_is_never_held() {
     assert!(!out.contains("\"decision\":\"block\""), "{out}");
 }
 
-/// 477 T269: the handover rule's restart half is retired (the GM chose autocompact, so the session never `/clear`s) - a coordinator's
-/// Stop at 250k tokens, the old threshold's 200k long past, is held by no handover rule, paused or not, and is still noted for
-/// `make coordinator-handover`; a `SessionStart` after `/clear` is handed no handover file.
+/// 470 T59: the handover rule through the guard - a coordinator's Stop past handover-at held with `make coordinator-handover`, its
+/// escape with no reason held, with one passed and recorded.
 #[test]
-fn a_coordinator_stop_past_200k_is_held_by_no_handover_rule_and_still_noted() {
+fn the_guard_holds_a_stop_past_handover_at_and_records_each_verdict() {
     crate::shared::log::quiet();
     let (dir, clone) = world("handover", "");
     let transcript = dir.join("t.jsonl");
     let row = json!({"type": "assistant", "message": {"usage": {"input_tokens": 250_000, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}}});
     put(&transcript, &format!("{row}\n"));
     crate::shared::env::set("POOL_IDLE_ROOT", &clone);
-    let ask = |name: &str, input: Value| {
+    let ask = |message: &str| {
         let mut event = Event {
-            name: name.to_owned(),
-            input,
+            name: "Stop".to_owned(),
+            input: json!({"hook_event_name": "Stop", "session_id": "s1", "transcript_path": transcript, "last_assistant_message": message}),
         };
         run(&mut event, &[GUARD]).stdout
     };
-    let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "transcript_path": transcript, "last_assistant_message": "done"});
-    let common = clone.join(".git");
-    let passed = ask("Stop", stop.clone());
-    let seen = crate::shared::handover::seen(&common);
-    crate::shared::pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
-    let paused = ask("Stop", stop);
-    // a handover written just now, as the old /clear hand-off took it
-    let file = dir.join("20261204T100000Z.md");
-    put(&file, "# handover");
-    let line = json!({"session": "s1", "tokens": 250_000, "file": file});
-    crate::shared::handover::logged(&common, &line).unwrap();
-    let start = json!({"hook_event_name": "SessionStart", "session_id": "s2", "source": "clear"});
-    let started = ask("SessionStart", start);
+    let held = ask("done");
+    let escaped = ask("HANDOVER_OK: the GM is mid-review");
+    let bare = ask("HANDOVER_OK:");
     crate::shared::env::unset("POOL_IDLE_ROOT");
-    assert_eq!(passed, "");
-    assert_eq!(paused, "");
-    assert_eq!(
-        seen.map(|s| (s.session, s.tokens)),
-        Some(("s1".to_owned(), 250_000))
-    );
-    assert_eq!(started, "");
+    let blocked = held.contains("\"decision\":\"block\"");
+    assert!(blocked && held.contains("make coordinator-handover"));
+    assert!(!escaped.contains("coordinator-handover"), "{escaped}");
+    assert!(bare.contains("HANDOVER_OK with no reason"), "{bare}");
 }
 
 /// 470 T88: the handover rule's session tree is the work tree its `cwd` stands in - from a subdirectory too - and none for an
@@ -935,6 +921,8 @@ fn the_sessions_own_tree_is_the_work_tree_its_cwd_stands_in() {
 mod base;
 // GUARD_EDIT_OK: feature 470 T140 - the Stop passed where the handout would refuse every pick, its own module (the file-scale bar)
 mod full;
+// GUARD_EDIT_OK: lane-161 fix-up r210 - the SessionStart hand-off through the guard, a module of its own (the file-scale bar)
+mod resume;
 // GUARD_EDIT_OK: feature 470 T151 - a SCHED_OK passes its own Stop alone and writes no hold, its own module (the file-scale bar)
 mod sched;
 // GUARD_EDIT_OK: feature 470 T133 - POOL_IDLE_OK over a standing undecided pick is held, its own module (the file-scale bar)
@@ -971,4 +959,25 @@ fn the_pools_pause_silences_the_stop() {
     crate::shared::pool_hold::resume(&common).unwrap();
     assert!(ask(stop("done")).contains("\"decision\":\"block\""));
     crate::shared::env::unset("POOL_IDLE_ROOT");
+}
+
+/// 468 T140: the pause silences the pool, lane and hold rules only - past handover-at the coordinator's Stop is still held with
+/// `make coordinator-handover` (a long context costs tokens whether or not the run is stopped).
+#[test]
+fn the_pools_pause_keeps_the_handover_rule() {
+    crate::shared::log::quiet();
+    let (dir, clone) = world("pause-handover", "T3 fix crates=rust/guard files=-\n");
+    let transcript = dir.join("t.jsonl");
+    let row = json!({"type": "assistant", "message": {"usage": {"input_tokens": 250_000, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}}});
+    put(&transcript, &format!("{row}\n"));
+    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    crate::shared::pool_hold::pause(&clone.join(".git"), "the GM stopped the run", "t").unwrap();
+    let mut event = Event {
+        name: "Stop".to_owned(),
+        input: json!({"hook_event_name": "Stop", "session_id": "s1", "transcript_path": transcript, "last_assistant_message": "done"}),
+    };
+    let out = run(&mut event, &[GUARD]).stdout;
+    crate::shared::env::unset("POOL_IDLE_ROOT");
+    assert!(out.contains("make coordinator-handover"), "{out}");
+    assert!(!out.contains("READY"), "{out}");
 }
