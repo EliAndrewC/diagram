@@ -47,6 +47,13 @@
 //! `origin/main`'s tips are unchanged, every handout, a repair's too, would be refused, so a free tree holds no Stop; the pass is
 //! recorded (`clone-refused`) and the refusal with its route printed once a session. WHY: from 17:36Z to 18:05Z on 2026-12-07 the
 //! Stop named r336, 477 T131 and T132 in turn over one such refusal, each answered by a `SCHED_OK`, until `make pool-pause`.
+//!
+//! A BRIEF STILL RUNNING IS THE HANDOUT (477 T253; `briefing`): where the policy names a pick and a `make builder-brief` of the clone
+//! still runs - in `/proc`, or a Bash call of this session's transcript whose background task has no notice yet - the Stop is not
+//! held, the pass recorded (`brief-running`): the brief takes the tree when it gets there. WHY: on 2026-12-09 ~05Z, while the gate
+//! tool rebuilt under the briefs of 477 T246, T248 and T250, the Stop said the same "Hand it out" block over each running brief,
+//! and the session answered each with a `SCHED_OK` that set the pick aside 4 h (477 T240).
+// GUARD_EDIT_OK: feature 477 T253 - the module's doc names a running brief as the handout
 // GUARD_EDIT_OK: feature 477 T133 - the module's doc names the take's refusal for the clone's own commits
 // GUARD_EDIT_OK: feature 470 T108 - the module's doc names the refused base
 // GUARD_EDIT_OK: feature 468 T140 - the module's doc names the pool's pause
@@ -170,6 +177,10 @@ pub(crate) enum Said {
     /// Not held, recorded: `make builder-tree` itself would refuse every pick - the builder count reached, the memory line passed, or
     /// a `SCHED_OK` naming the tool's refusal that the pool's log holds with no tree released since ([`full`]) - its reason.
     Refused(String),
+    // GUARD_EDIT_OK: feature 477 T253 - a running make builder-brief of the clone is the pick's handout
+    /// Not held, recorded: the policy names a pick, but a `make builder-brief` of the clone still runs (`briefing`) - the handout
+    /// the block would ask for - its pid or background task.
+    Briefing(String),
 }
 
 /// The lane rule's escape, which starts its line as [`ESCAPE`] does.
@@ -319,6 +330,14 @@ fn waits(proc: &Path, clone: &Path) -> bool {
 // GUARD_EDIT_OK: feature 468 T216 - the running wait's pid, which a second start's refusal names
 /// The lowest pid of a `make lane-wait`, or the `l7r-gate lane wait` it runs, working in `clone` (the make, which starts first).
 fn waiter(proc: &Path, clone: &Path) -> Option<u64> {
+    process(proc, clone, &|argv| {
+        pass::waits_on_lane(argv) || pass::lane_wait_make(argv)
+    })
+}
+
+// GUARD_EDIT_OK: feature 477 T253 - the /proc reading shared by the lane-wait and the brief, each naming the argv it wants
+/// The lowest pid in `proc` whose argv `is` takes and whose working directory lies in `clone`.
+fn process(proc: &Path, clone: &Path, is: &dyn Fn(&[String]) -> bool) -> Option<u64> {
     let all = std::fs::read_dir(proc).into_iter().flatten().flatten();
     all.filter_map(|d| {
         let pid = d.file_name().to_string_lossy().parse::<u64>().ok()?;
@@ -330,8 +349,7 @@ fn waiter(proc: &Path, clone: &Path) -> Option<u64> {
             .split(|c| *c == 0)
             .map(|a| String::from_utf8_lossy(a).into_owned())
             .collect();
-        (pass::waits_on_lane(&argv) || pass::lane_wait_make(&argv))
-            && std::fs::read_link(d.path().join("cwd")).is_ok_and(|c| c.starts_with(clone))
+        is(&argv) && std::fs::read_link(d.path().join("cwd")).is_ok_and(|c| c.starts_with(clone))
     })
     .map(|(pid, _)| pid)
     .min()
@@ -612,6 +630,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         Said::Unfiled(r, _) => log("passed", r.said.trim(), "clone-refused"),
         // GUARD_EDIT_OK: feature 470 T140 - the handout's own refusal of every pick recorded as the pass's reason
         Said::Refused(why) => log("passed", why, "handout-refused"),
+        // GUARD_EDIT_OK: feature 477 T253 - a running brief's pass recorded, its pid or background task
+        Said::Briefing(which) => log("passed", which, "brief-running"),
         Said::Held(i) => log(
             "blocked",
             &format!("{} free, {} READY", i.tree.display(), i.tasks),
@@ -786,6 +806,10 @@ pub(crate) fn judge_in(
         (Verdict::Quiet, None) => passed(Said::Quiet),
         (Verdict::Unread(why), None) => passed(Said::Unread(why)),
         (Verdict::Idle(mut i), None) => {
+            // GUARD_EDIT_OK: feature 477 T253 - a brief of the clone still running is the handout: read last, only over a pick it would hold
+            if let Some(which) = briefing::running(input, clone, &proc) {
+                return passed(Said::Briefing(which));
+            }
             i.passed = over
                 .into_iter()
                 // GUARD_EDIT_OK: feature 470 T164 - the per-pick wording is shared::handout::Refusal::passed, make builder-next's too
@@ -821,7 +845,9 @@ pub(crate) fn refusal(said: &Said) -> Option<String> {
         | Said::Unread(_)
         | Said::Waits(..)
         | Said::Unfiled(..)
-        | Said::Refused(_) => None,
+        | Said::Refused(_)
+        // GUARD_EDIT_OK: feature 477 T253 - a running brief says no block
+        | Said::Briefing(_) => None,
         // GUARD_EDIT_OK: feature 470 T133 - a POOL_IDLE_OK over an undecided pick: the pick named, then the held block (its reason in the log alone, message-check r2)
         Said::Undecided(i, _) => Some(format!(
             "pool-idle: {TOKEN} does not clear {} - only a recorded decision does.\n{}",
@@ -923,6 +949,8 @@ fn pick(i: &Idle) -> &str {
 
 // GUARD_EDIT_OK: feature 470 T33 - the transcript's reading of a background lane-wait, its own module
 mod launched;
+// GUARD_EDIT_OK: feature 477 T253 - a running make builder-brief is the pick's handout, its own module
+mod briefing;
 // GUARD_EDIT_OK: feature 477 T216 - adding an operation, a second tier-cycle of a batch refused
 mod twice;
 

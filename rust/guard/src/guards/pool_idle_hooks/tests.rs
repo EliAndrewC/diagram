@@ -933,6 +933,8 @@ mod unfiled;
 mod yields;
 // GUARD_EDIT_OK: feature 470 T160 - the Stop walks the ranked work to the first pick the handout serves, its own module
 mod walk;
+// GUARD_EDIT_OK: feature 477 T253 - a running make builder-brief passes the pool rule, its own module (the file-scale bar)
+mod briefing;
 
 /// 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing; a
 /// subagent's stop reads no pause; the resume holds it again.

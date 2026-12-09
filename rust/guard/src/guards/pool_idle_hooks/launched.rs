@@ -32,6 +32,41 @@ pub(crate) fn launched(transcript: &Path, clone: &Path) -> bool {
 // GUARD_EDIT_OK: feature 468 T216 - the running wait's task id, which a second start's refusal names
 /// The background task id of the newest such call still running, if any.
 pub(crate) fn running(transcript: &Path, clone: &Path) -> Option<String> {
+    newest(transcript, "lane-wait", &|call, cwd| {
+        call["input"]["run_in_background"] == true && runs_wait(command(call), cwd, clone)
+    })
+}
+
+// GUARD_EDIT_OK: feature 477 T253 - a background make builder-brief of the clone with no notice yet is the pick's handout
+/// The background task id of the newest Bash call of the session's transcript running a `make builder-brief` of `clone` that has
+/// not yet ended (477 T253): any call with a background result, a foreground one the harness moved there too.
+pub(crate) fn briefing(transcript: &Path, clone: &Path) -> Option<String> {
+    newest(transcript, "builder-brief", &|call, cwd| {
+        runs_make(command(call), cwd, clone, brief_make)
+    })
+}
+
+/// A Bash call block's command.
+fn command(call: &Value) -> &str {
+    call["input"]["command"].as_str().unwrap_or_default()
+}
+
+/// Whether `argv` is a `make builder-brief`: its one target `builder-brief`, past its flags and `VAR=` words (477 T253).
+pub(crate) fn brief_make(argv: &[String]) -> bool {
+    let Some((exe, rest)) = argv.split_first() else {
+        return false;
+    };
+    exe.rsplit('/').next() == Some("make") && pass::make_targets(rest) == ["builder-brief"]
+}
+
+// GUARD_EDIT_OK: feature 477 T253 - the transcript's reading shared by the lane-wait and the brief, each naming the call it wants
+/// The task id of the newest of the transcript's Bash calls that `wanted` takes (the call's block, its record's `cwd`) and whose
+/// background task has not yet ended - only lines naming `needle` or a background task parsed.
+fn newest(
+    transcript: &Path,
+    needle: &str,
+    wanted: &dyn Fn(&Value, &Path) -> bool,
+) -> Option<String> {
     let Ok(file) = File::open(transcript) else {
         return None;
     };
@@ -40,10 +75,10 @@ pub(crate) fn running(transcript: &Path, clone: &Path) -> Option<String> {
     let mut raw = Vec::new();
     while reader.read_until(b'\n', &mut raw).unwrap_or(0) > 0 {
         let line = String::from_utf8_lossy(&raw);
-        let wanted = line.contains("lane-wait") || line.contains("backgroundTaskId");
-        if !raw.starts_with(BLOB) && wanted {
+        let read = line.contains(needle) || line.contains("backgroundTaskId");
+        if !raw.starts_with(BLOB) && read {
             if let Ok(record) = serde_json::from_str::<Value>(&line) {
-                calls.extend(waits_called(&record, clone));
+                calls.extend(called(&record, wanted));
                 tasks.extend(started(&record, &calls));
             }
         }
@@ -66,19 +101,12 @@ fn blocks(record: &Value) -> impl Iterator<Item = &Value> {
         .flatten()
 }
 
-/// The ids of a record's background Bash calls that run a `make lane-wait` of `clone`, the record's `cwd` their start.
-fn waits_called(record: &Value, clone: &Path) -> Vec<String> {
+/// The ids of a record's Bash calls that `wanted` takes, the record's `cwd` their start.
+fn called(record: &Value, wanted: &dyn Fn(&Value, &Path) -> bool) -> Vec<String> {
     let cwd = Path::new(record["cwd"].as_str().unwrap_or_default());
     blocks(record)
         .filter(|b| b["type"] == "tool_use" && b["name"] == "Bash")
-        .filter(|b| b["input"]["run_in_background"] == true)
-        .filter(|b| {
-            runs_wait(
-                b["input"]["command"].as_str().unwrap_or_default(),
-                cwd,
-                clone,
-            )
-        })
+        .filter(|b| wanted(b, cwd))
         .filter_map(|b| b["id"].as_str().map(str::to_owned))
         .collect()
 }
@@ -109,6 +137,12 @@ fn started(record: &Value, calls: &HashSet<String>) -> Vec<String> {
 /// `--directory <dir>`) taken from there.
 // GUARD_EDIT_OK: feature 468 T216 - the matcher shared with a second start's refusal (`again`)
 pub(crate) fn runs_wait(command: &str, cwd: &Path, clone: &Path) -> bool {
+    runs_make(command, cwd, clone, pass::lane_wait_make)
+}
+
+// GUARD_EDIT_OK: feature 477 T253 - the matcher's make asked of `is`: a lane-wait's, or a brief's
+/// [`runs_wait`] for the make `is` takes (`pass::lane_wait_make`, [`brief_make`]).
+fn runs_make(command: &str, cwd: &Path, clone: &Path, is: fn(&[String]) -> bool) -> bool {
     let Some(words) = shlex(command) else {
         return false;
     };
@@ -131,7 +165,7 @@ pub(crate) fn runs_wait(command: &str, cwd: &Path, clone: &Path) -> bool {
             .collect();
         match argv.as_slice() {
             [cd, dir] if cd == "cd" => at = at.join(dir),
-            _ if pass::lane_wait_make(&argv) => {
+            _ if is(&argv) => {
                 let dir = argv
                     .windows(2)
                     .filter(|p| p[0] == "-C" || p[0] == "--directory")
