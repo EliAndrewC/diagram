@@ -148,6 +148,20 @@ fn every_test_that_names_the_tree_is_a_named_reader_or_the_run_is_refused() {
         2,
         "the root's two lines alone"
     );
+    // a line in no function of a module below the root: that module named whole, `tree::flat::`
+    std::fs::write(
+        src.join("tree/flat.rs"),
+        "const R: &str = env!(\"CARGO_MANIFEST_DIR\");\n",
+    )
+    .unwrap();
+    assert!(unnamed_readers(&root, &found)
+        .contains(&"rust/a/src/tree/flat.rs:1 tree::flat::".to_owned()));
+    std::fs::write(
+        &a,
+        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::reads\", \"tree::helped\", \"tree::deep::\", \"tree::flat::\"]\n",
+    )
+    .unwrap();
+    assert_eq!(unnamed_readers(&root, &found).len(), 2);
     std::fs::write(src.join("lib.rs"), "mod tree;\n").unwrap();
     assert!(unnamed_readers(&root, &found).is_empty());
     // a crate naming no readers is never asked

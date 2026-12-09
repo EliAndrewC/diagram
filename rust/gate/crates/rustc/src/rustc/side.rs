@@ -14,6 +14,9 @@ use super::cover::{next, package_name, side_by_side};
 use super::kept::{has_doctests, Verdict};
 use super::{alive, cargo_in, leak_checked, own, run_seen, tests_tmp, Ran, World};
 
+/// One owed crate's built test binaries and its tree-reading tests (`Verdict`'s `exes` and `readers`).
+type Built<'a> = (&'a [String], &'a [String]);
+
 /// Each owed crate's test run, by manifest: the crates whose kept result does not stand and whose binaries the key's build named, run
 /// side by side.
 pub(super) fn tests_side_by_side(
@@ -21,7 +24,7 @@ pub(super) fn tests_side_by_side(
     cmd: &str,
     asked: &[(&PathBuf, Option<(Verdict, bool)>)],
 ) -> BTreeMap<PathBuf, Ran> {
-    let owed: Vec<(&PathBuf, (&[String], &[String]))> = asked
+    let owed: Vec<(&PathBuf, Built)> = asked
         .iter()
         .filter_map(|(m, a)| match a {
             Some((verdict, false)) if !verdict.exes.is_empty() => {
@@ -52,12 +55,7 @@ pub(super) fn tests_side_by_side(
 /// `TMPDIR` (`leak_checked`, T101) - in cargo's order, stopping at the first that fails as cargo does; then its doctests, where its
 /// sources hold a doc comment's code block, through `cargo test --doc`, the one part of `cargo test` that is no binary.
 /// Its `test` phase line is the whole crate's run, binaries and doctests (feature 451 T05).
-fn run_built(
-    world: &World,
-    cmd: &str,
-    manifest: &Path,
-    (exes, readers): (&[String], &[String]),
-) -> Ran {
+fn run_built(world: &World, cmd: &str, manifest: &Path, (exes, readers): Built) -> Ran {
     let dir = manifest.parent().unwrap_or(Path::new("."));
     let began = std::time::SystemTime::now();
     // each binary watched: one run past its bound recorded alive, the first record named on the line (`alive.rs`, feature 451 T463)

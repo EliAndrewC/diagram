@@ -43,7 +43,7 @@ pub(super) fn keyed(
             || WORKSPACE.contains(&path);
         let read = declared.iter().any(|d| under(path, d));
         let rust = crate::checks::has_ext(path, "rs");
-        if (with_reads && (read || !rust)) || (!with_reads && !rust && (!read || mine)) {
+        if (with_reads && read) || (!read && !rust) || (!rust && mine) {
             hash.extend(format!("{path} {id}\n").into_bytes());
         }
     }
