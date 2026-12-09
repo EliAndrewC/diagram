@@ -16,3 +16,5 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 
 ## Tasks
 
+- [ ] T06 the check held to the revised new layout (measurements/ required, no self_assessment none, the card's first line the summary alone) and make process-refs IDENT= printing an ident's references (plan D2, D5 as amended, D10)
+      research: rendering
