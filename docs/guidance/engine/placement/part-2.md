@@ -4,9 +4,7 @@ Part 2 of [placement.md](../placement.md), which lists every part; split by its 
 
 ## Centers, footprints, and aggregates: which one a rule is allowed to use
 
-The GM, 2026-07-27, after the boundary-stone defect: *"I'm not sure it EVER makes sense to use a
-center instead of a footprint... we've had a lot of bugs slip through because of using centers,
-which makes me wonder whether we should just ban them."* An audit of all 42 center-distance sites
+The GM, 2026-07-27, after the boundary-stone defect, `docs/gm-rulings.md`, "Centers, footprints, and aggregates: which one a rule is allowed to use (2026-07-27)". An audit of all 42 center-distance sites
 and 29 `point_in_poly`-on-a-center sites says: a blanket ban would break three things that are
 right, and would still have missed the defect that prompted it. **Four families. Say which one your
 rule is in, in a comment, at the point of the test.**
@@ -70,9 +68,7 @@ check `all_ink_is_ruled_on` fails a scripted hamlet on ink with no class and on 
 registry does not know, so a new glyph without its class shows up at the next reference roll.
 Index: [`../l7r/diagram/interactive/CLAUDE.md`](../../../../l7r/diagram/interactive/CLAUDE.md).
 
-The GM's observation, 2026-07-25, after a new building shipped sitting on a ring road:
-*"every time we add a new type of thing, I end up looking at the map and saying 'oh, this new thing
-should not overlap with X'."* That is now a solved problem, and this is the whole of what you have
+The GM's observation, 2026-07-25, after a new building shipped sitting on a ring road, `docs/gm-rulings.md`, "Each new kind of thing names what it must not overlap (2026-07-25)". That is now a solved problem, and this is the whole of what you have
 to do.
 
 **One registry, and everything follows from it.** A new footprint feature goes in
@@ -109,8 +105,7 @@ The permission side is derived from the same registry - a group's name IS its ca
 no second list to remember. The named branches in `_label_allows` survive only for SYNONYMS: a
 caption reads "Temple of Benten" or "Governor's Mansion", not "temple" or "governor".
 
-**RECORD A FOOTPRINT THE EXTRACTOR CAN READ - classification is only half.** GM, 2026-07-27: *"in
-general we always want overlap checks to use full footprints."* `matrix_extents` reads `x`+`w`/`vw`,
+**RECORD A FOOTPRINT THE EXTRACTOR CAN READ - classification is only half.** GM, 2026-07-27, `docs/gm-rulings.md`, "RECORD A FOOTPRINT THE EXTRACTOR CAN READ - classification is only half (2026-07-27)" `matrix_extents` reads `x`+`w`/`vw`,
 a `poly`/`outline` ring, a stroked polyline, or a `parts` list of rotated quads. A record matching
 NONE of those is extracted as nothing, and a feature the extractor never reaches is invisible to
 every matrix check in both directions no matter how carefully it is classified and mounted - which
@@ -165,8 +160,7 @@ it** - and if a correction loop is not converging, suspect the measurement befor
 
 **THE REQUIREMENT IS RETIRED; THE PRACTICE STAYS (feature 219, GM 2026-09-08).** This section was written as a rule
 the gate proved - an upstream change in the number of random draws must not move a map - with the measurement below
-as its reason and the immune test as its proof. The GM retired the requirement: *"I am actually okay with an
-upstream change in the number of random draws moving a map"*. The test, `rollcache.extra_draws` and
+as its reason and the immune test as its proof. The GM retired the requirement, `specs/219-no-roll-of-our-own/request.md`, "Feature 219 - the GM's request, verbatim (2026-09-08)". The test, `rollcache.extra_draws` and
 `_perturbed_manifest` went with it, and nothing proves the property any more. What follows is how the engine's
 randomness IS structured, and why it was built that way - every current draw site uses the two mechanisms, and a new
 draw is easier to reason about if it does too - not a rule a gate enforces.

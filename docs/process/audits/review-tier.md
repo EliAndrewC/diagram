@@ -16,18 +16,14 @@ covers: REVIEW_TIER
 
 The rulings behind it, the GM's words (`specs/461-landing-lane/request.md`, 2026-11-28, late evening):
 
-- "just as we have taken away lengthy checks like our landing gates and linting from the builders that the task review maybe gets
-  taken away from the builders as well. and that also gets batched as part of having something go from the develop branch into
-  main. Does that sound right to you? because we can measure what effect that kind of thing has on landing code and whether we are
-  catching errors too late in the process in the way that in practice interferes with other things."
-- "I don't have a really strong feeling about whether this should land in the staging to develop phase versus the develop to main
-  phase. though that does actually seem like a setting that should be tunable and something that the process reviewer should be
-  able to look at."
-- "I think that number of code changes is the wrong metric unless we are classifying those code changes" - so the falsifier counts
-  findings by class, never a bare count.
-- "Given that set of findings, then I agree that develop to main is the correct place to put this because, as you say, the number
-  of defects which ended up landing on develop was relatively low, and the cost of preventing them would be disproportionately
-  high."
+- that the task review leave the builders as the landing gates and lint did, batched into the develop-to-main promotion, measured for its effect on landing code and on errors caught late (`specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (late evening): the task review leaves the builder too - batched at the develop-to-main tier; the normal process, not a third route")
+- that which tier the review belongs to is a setting, and a count of code changes is the wrong metric unless the changes are
+  classified (`specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (late evening): which tier the review belongs to is a
+  setting; a count of code changes is the wrong metric unless they are classified") - so the falsifier counts findings by class,
+  never a bare count.
+- that develop-to-main is the place, since few defects reached develop and preventing them earlier would cost far more
+  (`specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (late evening): the task review at develop-to-main, decided on the
+  classified findings").
 
 Weighed: `staged-to-develop` (each finding met before develop and so before a builder starts on it, at the cost of a review on the
 tier that "really needs to be fast"); `builder` (the process before the amendment, kept as the stricter reading of a record that

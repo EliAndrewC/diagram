@@ -8,15 +8,10 @@ answer worth four seconds. Written 2026-08-30 at the GM's request, because the m
 across `CLAUDE.md`'s guard table, [`iteration-loop.md`](iteration-loop.md) and
 [`docs/guidance/engine/loop.md`](../guidance/engine/loop.md) and had never been laid out as one thing.
 
-**The project goal it serves** (GM 2026-08-25, constitution v2.3.0): *"iterations are expensive in
-terms of wall clock time. And if me asking for a simple change results in half an hour of work being
-done when it should have only taken five minutes, then that limits the number of changes that I can
-make in a single day."* A transcript profile put **78% of wall time in model turn latency**, not tool
+**The project goal it serves** (GM 2026-08-25, constitution v2.3.0), `specs/133-reference-hamlet-acceptance/gm-request.md`, "2026-08-25, opening the feature (after feature 132 landed)". A transcript profile put **78% of wall time in model turn latency**, not tool
 execution - so the number of sequential turns is the cost, not the speed of any one command.
 
-**And several sessions at once** (GM 2026-09-07): *"I would like to get our tooling back to the point where multiple
-sessions can simply be doing their work and rely on make done running in a reasonably short period of time and without
-consuming so many resources that it will overload the available RAM and CPU and other shared resources."* Gate memory,
+**And several sessions at once** (GM 2026-09-07), `docs/gm-rulings.md`, "Several sessions at once rely on make done finishing fast (2026-09-07)". Gate memory,
 gate time and cross-session interference are first-class goals when proposing work, argued with measurements, not
 impressions (`l7r-gate lock` is the host-wide gate lock).
 

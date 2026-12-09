@@ -62,17 +62,13 @@ bug): `placement_stages.py` decides plate or no-ink card from a record-count del
 | 23 | `stage_labels` | **the LABEL PHASE** - every caption on the map, seated against the finished sheet (GM 2026-08-29, feature 157): *"after the final map feature is added ... a final phase in which we add labels for whatever map features get labels ... how we place labels will always depend on what else is on the map."* No feature draws its own caption any more; `label()` queues and `Settlement.place_labels` drains, seating every searched caption by the ONE placer (`l7r/diagram/labels/`, feature 266: the cartographic standard). Draws no ink but text, reserves nothing, and so can only ever be last |
 
 **THE HOMESTEADS COME FIRST BECAUSE THAT IS HOW LANES WERE TRODDEN** (the GM, 2026-10-02, declining a
-proposal to lay the lanes first and seat the houses along them for speed): *"Village lanes are footpaths
-that are worn by people walking between houses. But in real life, when these farming communities were set
-up, people built their homesteads, and then the village lanes came after. So it is inauthentic and
-unrealistic for us to place the lanes first."* It was tried before and made the seating harder, not easier;
+proposal to lay the lanes first and seat the houses along them for speed), `docs/gm-rulings.md`, "The homesteads come first because that is how lanes were trodden (2026-10-02)". It was tried before and made the seating harder, not easier;
 and even a measured speedup would not justify drawing a village the way villages were not made. A paved road
-is the exception the GM named - *"planned government projects, which then people build things around"* -
+is the exception the GM named - planned government projects that people then build around (`docs/gm-rulings.md`, "The homesteads come first because that is how lanes were trodden (2026-10-02)") -
 so an Imperial road may come before the settlement that fronts it. The reader's version is at
 `research/questions/0081-village-lanes.drawing.html`; do not propose lanes-first again.
 
-The rule was settled by feature 128 (GM 2026-08-24: *"farmhouses are rendered after the fields and water, but before
-any village lanes. That is what the feature is. Full stop."*); what that reorder taught is in [`lessons.md`](../lessons.md).
+The rule was settled by feature 128 (GM 2026-08-24, `specs/128-all-lanes-derived/gm-request.md`, "THE FEATURE, STATED PLAINLY BY THE GM (2026-08-24) - read this before anything else"); what that reorder taught is in [`lessons.md`](../lessons.md).
 A lane drawn before the houses registers a no-build corridor the placer then
 refuses seats against, whatever the lane represents.
 
@@ -97,10 +93,7 @@ have effects far from the diff.
 
 ## CENTER vs FOOTPRINT: the three ways placement and the checks disagree
 
-The GM, 2026-07-26, after the overlap matrix kept finding things the placer had allowed: *"if
-placement is only testing the house's center while the matrix tests its footprint, then maybe the
-placement test is wrong? Are there other placement checks which are only checking the center? That
-could explain a lot of overlap issues as well as a lot of inefficiencies."* There turned out to be **three**
+The GM, 2026-07-26, after the overlap matrix kept finding things the placer had allowed, `docs/gm-rulings.md`, "CENTER vs FOOTPRINT: the three ways placement and the checks disagree (2026-07-26)". There turned out to be **three**
 distinct disagreements. Know which you are looking at before you touch anything.
 
 1. **Center-tested keep-outs (UNDER-restrictive -> overlaps).** Fixed by SPLITTING the registry: `hard_polys` (crop,

@@ -8,12 +8,8 @@ Part 2 of [process-decisions.md](../process-decisions.md), which lists every par
 
 **Question.** Where does the full rigor run - at a builder's tree, at the session clone, or where work reaches main?
 
-**Adopted as a trial, round two of the worktree fixes** - the GM, 2026-11-26: *"we are undergoing extremely rigorous checks at
-the point where a builder in a work tree is bending over backwards to make sure that absolutely nothing wrong can land in the
-session clone, when in fact the correct place for that level of rigor is checking whether something in the session clone can
-land back in the main checkout and in the main branch on GitHub"*; and, asked whether round two runs under it and at what
-count: *"Yes, I agree that round two should run under two-tier checking as described. And yes, I agree that we should start it
-at 3 builders with a batch of 4 if the first goes well."*
+**Adopted as a trial, round two of the worktree fixes** - the GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: two tiers of checking, and the plan review's later rounds (451 T308)"; and, asked whether round two runs under it and at what
+count, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a builder runs no coverage (451 T308)"
 
 **The arrangement.** FIRST TIER, in a builder's pool tree: `make builder-checks CRATE="..."` - the changed crates' tests, lint
 and format; a changed guard's own hook suite; no coverage build, no hook-suite fan-out. The builder ENDS at its report and is
@@ -21,7 +17,7 @@ not kept (*"being able to close out builders as they complete has some advantage
 I want to be wary of needing to keep them around for any reason"*). STAGING *(history, the session clone's)*: `make carry`
 brought each finished commit into the session clone, and `scripts/sync-with-main.sh backup` pushed the clone's head to
 `backup/<session>` after every carry, deleted when its work landed on main, the GM's words of that day:
-*(history)* (*"pushing to a `diagram-backlog` branch to ensure work is not lost"*). SECOND TIER: `make land` over the batch - one full gate, one push. A
+*(history)* (`specs/458-second-tier-threshold/request.md`, "The GM's request (verbatim)"). SECOND TIER: `make land` over the batch - one full gate, one push. A
 gate failure is repaired by whoever is cheapest (the tooling for format, the session or a small fresh agent for a lint finding
 or an uncovered line, a fresh builder briefed from the plan section, the commit and the failure for anything larger). The plan
 review stays where it is. *Since 463's cutover (2026-12-02) the staging is the branch `staging`: a hand-in goes onto it, the
@@ -37,9 +33,7 @@ gain by waiting past a moment when the gate is free. With several sessions main 
 runs continuously on a snapshot may be the better form (trial 458 weighs it; feature 459 is the several-sessions arrangement).
 
 **REVERSED the same night - coverage stays in the second tier only.** The paragraph below records an amendment the session
-made on its own reading and the GM then questioned: *"Why is a builder's closing step also running coverage? Like, isn't the
-whole point of running coverage later that it's not really that much of a problem if we have a few coverage failures that we
-have to fix later? I mean, our goal is not to minimize that happening. Our goal is to maximize task throughput."* The session
+made on its own reading and the GM then questioned, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a builder runs no coverage (451 T308)". The session
 had decided on the wrong number: it counted batch gates that failed, where the goal is tasks through. By that goal the
 amendment costs each builder 7 to 111 s on its own critical path (about a minute of a 17 to 35 minute run, on every builder),
 to save repairs that block no builder: a failed batch gate delays the landing on main, while the builders go on from the
@@ -50,8 +44,7 @@ measurement that the repairs after a gate hold builders back (trees idle waiting
 step would cost them.
 
 **The amendment as the session recorded it (reversed, kept for its figures): the builder's closing step also runs coverage on the crates it changed** (recorded 2026-11-26 by the
-session, under the GM's standing pre-approval of what the measurements support - *"I thought I already pre-approved whatever
-number and arrangement of parallel builders our measurements support"* covers the arrangement; this is the session's reading,
+session, under the GM's standing pre-approval of what the measurements support - his pre-approval of whatever number and arrangement of parallel builders the measurements support (`docs/gm-rulings.md`, "The parallel builders the measurements support are pre-approved (2026-11-26)") covers the arrangement; this is the session's reading,
 his to overturn). Under the first tier as first built, 4 of the first 9 batch gates failed on lines no test reached (an
 assertion's message on a line of its own, a closure no fixture drove), each costing a fixer or a hand repair and a second gate,
 5 to 15 minutes. From 21:40 UTC each builder's brief added `make crate-checks CRATE="<its crates>"` after its first tier was
@@ -79,16 +72,14 @@ they replaced, or a defect reaching main that a builder's closing checks would h
 
 ### Clones for sessions, pooled worktrees for builders (decided 2026-11-26; superseded by 463's layout, history)
 
-**Superseded.** The GM's variant (b) of 2026-11-28 (feature 463: *"we are simply just going to be working out of our main
-checkout, and ... all of the work trees are created off of that"*), cut over 2026-12-02 (463 T140): the session and its builders
+**Superseded.** The GM's variant (b) of 2026-11-28 (feature 463, `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): do all of it now - the layout with the three branches"), cut over 2026-12-02 (463 T140): the session and its builders
 all work in worktrees of `/diagram`, at `/diagram/.worktrees/<role>` ([`worktrees.md`](../../process/worktrees.md), "The layout"); the session
 clone is parked (463 step 12). The record below is kept as it was decided, history.
 
 **Question.** Worktrees against clones as the working copies (the talk's item 8).
 
 **Decided** - a session works in its own clone and its builders in worktrees of it, handed out from the standing pool (451
-T285). The GM, 2026-11-26: *"For the work trees versus clones, then I agree with your findings and conclusions about keeping
-clones for sessions and worktrees for builders"*.
+T285). The GM, 2026-11-26, `docs/gm-rulings.md`, "Clones for sessions, pooled worktrees for builders (2026-11-26)".
 
 **Reasoning and measurement.** 2026-11-25: a fresh `git clone` of /diagram took 3.0 s and 615 MB, a worktree 2.2 s and 288
 MB with its history shared; a cold Rust build cache is 13-14 GB either way, which dwarfs both, so what matters is whether a
@@ -107,12 +98,7 @@ reasonable cost, or the object store sharing causing a lost or corrupted commit 
 **Question.** The task time breakdown (451 T243) reports each kind of work twice: its minutes, and its BLOCKING minutes.
 What makes a minute blocking?
 
-**Decided** - the GM, 2026-11-25: *"a minute should count as blocking. When something else is waiting on it to be done before
-it can be started. because that is a different standard than whether or not a different unrelated piece of work is able to be
-done at the same time ... if we need to decide which of two implementations to perform, and then in order to do that, we must
-perform research in order to know what is even correct, such that that research must complete prior to us beginning our
-implementation work, then that research is blocking. And that research would be blocking even if there was a different
-unrelated task happening in a different subagent at the same time."*
+**Decided** - the GM, 2026-11-25, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the task time breakdown (451 T243)"
 
 **Reasoning.** Two readings were tried and rejected the same day: a session's own idle waits summed (it booked a headless page
 session's turns as blocking - 949 min, half the working time - and could exceed the clock), and the project's wall clock with
@@ -136,8 +122,7 @@ held behind a running gate and a build slot the gate holds are not yet told apar
 session knows it: a `Blocks: <feature> T<n>` or `Blocks: none` line in a dispatch (builder, page-session brief, research pass,
 review agent) and an `L7R_BLOCKS` variable on a make run; where none is given, stated defaults decide (a builder's foreground
 command blocks its task; a background run only from when its task waits on it; a page session or research pass blocks
-nothing unless its brief names a task). Accuracy of about 90% is enough - the GM: *"it doesn't have to be 100% exact ...
-what we're looking for here is just a broad understanding of where our time goes when we are implementing tasks."*
+nothing unless its brief names a task). Accuracy of about 90% is enough - the GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the task time breakdown (451 T243)"
 
 **What followed.** 451 T243 builds it (`make task-time`); the builder brief and the page-session briefs carry the `Blocks:`
 line. **Falsifier:** a sample of tasks read by hand where the booked blocking disagrees with what actually waited more than
@@ -149,10 +134,7 @@ about one time in ten - then the clues or the defaults are wrong.
 **Question.** A spec-kit feature's plan review ran before any task started, and the session waited on it. May
 the first task be built while it runs, once the spec review is FAITHFUL (the talk's item 6)?
 
-**Decided** - adopted. The GM, 2026-11-25, raising it: *"if our plan review takes, let's say, 4 minutes, then we could probably
-just do the first 4 minutes of implementation ... and then we can adjust ... maybe we will need to undo or change some aspects
-... but that this will still save time"*; and pre-approving the item on its measurement: *"Yes I pre-approve the items in the
-table above, so that you can close them out after implementing whatever the measurements say make sense."*
+**Decided** - adopted. The GM, 2026-11-25, raising it, `docs/gm-rulings.md`, "Building begins before a new feature's plan review returns (2026-11-25)"; and pre-approving the item on its measurement, `docs/gm-rulings.md`, "The builders' report has a fixed format (2026-11-25)"
 
 **Reasoning.** The wait buys nothing unless a plan review's verdict throws built work away, and it rarely does: three plan reviews in
 four are CLEAR on their first round, and a BLOCKED round mostly asks for a measurement, for wording, or for code that builds on

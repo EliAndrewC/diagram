@@ -28,8 +28,7 @@ simply not looked at.
 
 ## Do not reinstate the scope axis, and keep `idle_context`
 
-The **scope** axis was retired by feature 185 (GM 2026-09-05: *"please go ahead and retire the concept of the scope lock and the
-scope unlock, i.e. retiring both the concept and the specific make targets"*). Do not bring back a piece of it in isolation.
+The **scope** axis was retired by feature 185 (GM 2026-09-05, `specs/185-retire-the-scope-lock/request.md`, "The GM's request, verbatim"). Do not bring back a piece of it in isolation.
 
 **`switches.idle_context` STAYS**, though it looks like part of the lock. The Makefile's `DONE_NAME` picks `idle-done` over `done` from
 it, and the green targets deliberately omit `idle-done`: that omission is how an unattended idle gate **neither grants nor revokes a

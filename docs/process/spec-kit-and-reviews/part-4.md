@@ -11,8 +11,7 @@ Part 4 of [spec-kit-and-reviews.md](../spec-kit-and-reviews.md), which lists eve
 - **A feature is filed only with the GM's approval** (GM 2026-10-10), proposed in the turn's FINAL message; its `spec.md`
   carries `**Approved**: the GM, YYYY-MM-DD, "<their words, verbatim>"`. A feature the GM asked to be filed - including a
   money research request gm-assistant opens for him - is approved by asking; file it without an approval round, its
-  `**Approved**:` line quoting *"you should treat features that I have asked to be filed as automatic approval, and
-  therefore you should not ask in the future"* (GM 2026-10-18). `make speckit-todo` lists what is open. Each spec carries an `**Affects**:` line; its stage is derived from it
+  `**Approved**:` line quoting his standing approval of the features he asked to be filed (GM 2026-10-18, `specs/395-shrine-building-costs/request.md`, "The GM's standing approval (2026-10-18, verbatim, dictated)"). `make speckit-todo` lists what is open. Each spec carries an `**Affects**:` line; its stage is derived from it
   (`make speckit-todo BY=affects`, `CHECK=1` at the push). An item owed at a tier goes into that tier's placeholder (380 village,
   381 town, 382 provincial city), never filed alone. A feature closes when every task is ticked, or when its status line opens
   `Done`, `Superseded by NNN` or `Withdrawn` with the evidence beside it.

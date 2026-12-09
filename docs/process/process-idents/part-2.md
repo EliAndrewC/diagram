@@ -4,8 +4,7 @@ Part 2 of [process-idents.md](../process-idents.md), which lists every part; spl
 
 ## A self-assessment run (plan D20)
 
-Spec FR-023, FR-024, FR-026, SC-016, SC-017, SC-019. The GM, 2026-12-07: "two DIFFERENT subagents: one which gathers the metrics
-and then a different one that makes the assessment". A run is `docs/process/<IDENT>/assessments/<YYYY-MM-DD>/`, its four files
+Spec FR-023, FR-024, FR-026, SC-016, SC-017, SC-019. The GM, 2026-12-07, `specs/479-process-idents/request.md`, "Amendment 2: how a self-assessment is run (2026-12-07)". A run is `docs/process/<IDENT>/assessments/<YYYY-MM-DD>/`, its four files
 written in order by different hands, and the assessor's bundle's record of `author.md`. Both bundles name `docs/process/measurement.md`, how each
 figure is measured and its known limits, by its path (479 T35, plan D30):
 
