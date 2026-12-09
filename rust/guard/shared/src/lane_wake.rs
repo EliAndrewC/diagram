@@ -233,9 +233,17 @@ fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
         return None;
     }
     // 468 T129: a hand-in `origin/main` already holds by ancestry waits on nothing (461 T169's c464a1de97, landed 2026-11-29, held
-    // the Stop on 2026-12-03) - asked of the waiting ones alone, all at once in the reading (477 T249: it was one git a hand-in,
-    // 288 a Stop), as the heartbeat's `standing` asks it
-    r.waiting().iter().find(|h| !r.on_main(&h.commit)).map(|h| {
+    // the Stop on 2026-12-03) - asked of the waiting ones alone, one git a hand-in, as the heartbeat's `standing` asks it
+    let on_main = |c: &str| {
+        crate::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(common)
+                .args(["merge-base", "--is-ancestor", c, "refs/remotes/origin/main"]),
+        )
+        .is_ok_and(|o| o.status.success())
+    };
+    r.waiting().iter().find(|h| !on_main(&h.commit)).map(|h| {
         let short = h.commit.get(..10).unwrap_or(&h.commit);
         format!(
             "hand-in {} {} ({short}) waiting",
@@ -269,9 +277,6 @@ pub mod owed;
 // GUARD_EDIT_OK: feature 470 T141 - the lane's log and its waiting hand-ins read once a Stop
 pub mod reading;
 pub use reading::Reading;
-
-// GUARD_EDIT_OK: feature 477 T249 - which waiting hand-ins origin/main holds, asked in two spawns
-pub mod ancestry;
 
 // GUARD_EDIT_OK: feature 464 T160 - the coordinator's heartbeat: origin/main unmoved past a ceiling while the lane has work
 pub mod heartbeat;

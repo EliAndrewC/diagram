@@ -793,8 +793,7 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
 /// [`offer`] over the reading `read` a ranking shares ([`super::facts::Reads`], 470 T135): its logs, and since 470 T149 its open
 /// repairs ([`open_read`]), which the Stop's count of the runners' trees has built already.
 #[must_use]
-// GUARD_EDIT_OK: feature 477 T249 - reached by handout::owed_in over the Stop's one reading
-pub(crate) fn offer_in(held: &[Tree], read: &crate::lane_wake::Reading) -> Offer {
+pub(super) fn offer_in(held: &[Tree], read: &crate::lane_wake::Reading) -> Offer {
     let mut o = Offer::default();
     let (common, lane) = (read.common(), read.lane());
     let open = open_read(read).to_vec();
@@ -839,8 +838,6 @@ pub(crate) fn offer_in(held: &[Tree], read: &crate::lane_wake::Reading) -> Offer
 // GUARD_EDIT_OK: 477 T152 - the runner-owned section split out past the 1,000-line bar, its public names re-exported
 mod runner;
 use runner::{open_read, runner_owned_in};
-// GUARD_EDIT_OK: feature 477 T249 - the runner's repairs over the caller's reading, for handout::owed_in
-pub(crate) use runner::runner_owned_read;
 pub use runner::{
     runner_held, runner_held_in, runner_owned, runner_owned_why, FIXUP_UNBUILT, RUNNER_DUE,
     RUNNER_OWNS,

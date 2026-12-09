@@ -47,8 +47,7 @@ pub fn runner_owned_why(common: &Path) -> Vec<(String, &'static str)> {
 // GUARD_EDIT_OK: feature 470 T135 - the runner's repairs read over the offer's lane log
 // GUARD_EDIT_OK: feature 470 T143 - the lane's log parsed only where the runner dispatches, from the caller's one reading
 /// [`runner_owned_why`] over the caller's reading `read` (470 T143), its lane's log parsed only where the runner dispatches.
-// GUARD_EDIT_OK: feature 477 T249 - reached by handout::owed_in over the Stop's one reading
-pub(crate) fn runner_owned_read(read: &crate::lane_wake::Reading) -> Vec<(String, &'static str)> {
+fn runner_owned_read(read: &crate::lane_wake::Reading) -> Vec<(String, &'static str)> {
     let common = read.common();
     if !crate::tiers::runner_dispatches(common) {
         return Vec::new();

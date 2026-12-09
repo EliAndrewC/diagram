@@ -102,7 +102,6 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
         let cgroup = handout::cgroup(cfg!(test));
-        let read = l7r_shared::lane_wake::Reading::new(common.to_path_buf());
         // no builder in flight: no tree held, none counted
         let pool = handout::Pool {
             common,
@@ -111,9 +110,8 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
             counted: 0,
             builders,
             memory: handout::reading(common, &cgroup, Path::new("/proc"), now),
-            // 477 T249: the repairs owed read over the walk's own reading, its logs parsed once
-            read: Some(&read),
         };
+        let read = l7r_shared::lane_wake::Reading::new(common.to_path_buf());
         let mut owed = None;
         let walk = l7r_shared::builder_queue::idle_walk_in(&tree, builders, "", &read, |p| {
             handout::refusal_in(&pool, p, &mut owed)
