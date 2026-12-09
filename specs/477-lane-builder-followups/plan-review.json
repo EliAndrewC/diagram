@@ -126,6 +126,57 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T292": {
+   "section_sha256": "0c32f3b51d1a59a92bee14f4d0281f4a4710690a1122c2a931e1eb60f37ff82a",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T292-delta-filter",
+     "summary": "check process-idents --delta runs the whole judge and refuses only problems naming a delta file (base plus untracked) or an ident whose docs/process/<IDENT>/ holds one, whole names only; the rest counted as the landing's",
+     "class": "within",
+     "why": "This is the task line's 'on the files the builder changed' made concrete; the three reds the line names (uncited setting, summary-less citation, stale baseline row) are all refused when they name a changed file, and whole-name matching only prevents false attribution."
+    },
+    {
+     "id": "T292-whole-judge-text-filter",
+     "summary": "Filter the whole judge's problems by text instead of a per-file reader (about 4 s)",
+     "class": "within",
+     "why": "An implementation choice that keeps every rule on one path; it narrows nothing the task asked to catch."
+    },
+    {
+     "id": "T292-base-develop",
+     "summary": "Delta base is develop's merge base, as spec-lint, not file-scale's origin/main default",
+     "class": "within",
+     "why": "Builders branch from develop; the origin/main base would attribute develop's reds (T288's) to every builder, which contradicts 'the files the builder changed'. The choice serves the task line literally."
+    },
+    {
+     "id": "T292-stale-ok",
+     "summary": "Run under L7R_GATE_STALE_OK; a gate binary built before --delta exits 2 and the recipe says so and skips rather than redding every builder",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "In the window before the gate rebuilds the check cannot run in delta form at all (physically impossible: the binary lacks the flag); redding every builder then would refuse work that is not theirs, defeating the task's purpose of attributing a red to its own builder. It is transient, said aloud, and the lane gate still catches the case meanwhile, as before this task."
+    },
+    {
+     "id": "T292-no-off-knob",
+     "summary": "No BUILDER_PROCESS_IDENTS=0 switch",
+     "class": "within",
+     "why": "Omitting an opt-out only keeps the requested check always on; it narrows nothing."
+    },
+    {
+     "id": "T292-owed-lines-silent",
+     "summary": "Owed lines (a process trigger due) are not printed under --delta",
+     "class": "within",
+     "why": "The task asks for a builder's uncited settings, summary-less citations and stale baseline rows; a due process trigger is none of these and belongs to no builder's files, and the full (non-delta) check still reports it."
+    },
+    {
+     "id": "T292-found-and-left",
+     "summary": "develop's CHUNK and READS uncited settings left unfixed here (477 T288's); a further filing refused by make task-add and named in the report",
+     "class": "within",
+     "why": "Those files are not this builder's and are already tracked as 477 T288; the task asks for builder-scoped checking, not for fixing other tasks' reds. Leaving them is not a known defect of this task left unfixed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -239,6 +290,18 @@
   },
   "### T286 Approach (checklist part A)": {
    "sha256": "9f38b988afc9e0be40b6a11b3d65f9fda5199fb28f5ed49dd993891551436a10",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T292 (make builder-checks runs check-process-idents on the files the builder changed)": {
+   "sha256": "6f467ed75e8e83d3d85f1821f8a6f659a3ca311aa4064cffb72ab26b4f691ae9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T292 Approach (checklist part A)": {
+   "sha256": "c331561be00ac263654297049f154fd2e07e83018082475674e7d8093910a186",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -512,6 +575,59 @@
      "summary": "plan.md is past its md-size baseline (27,108 of 25,108 bytes); its roll-over is not fixed or filed here, only named to the session.",
      "class": "within",
      "why": "Outside T286's task line, which is the 43 rows only, so leaving it narrows nothing this task was asked to do."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T292 (make builder-checks runs check-process-idents on the files the builder changed)",
+    "### T292 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T292-delta-filter",
+     "summary": "check process-idents --delta runs the whole judge and refuses only problems naming a delta file (base plus untracked) or an ident whose docs/process/<IDENT>/ holds one, whole names only; the rest counted as the landing's",
+     "class": "within",
+     "why": "This is the task line's 'on the files the builder changed' made concrete; the three reds the line names (uncited setting, summary-less citation, stale baseline row) are all refused when they name a changed file, and whole-name matching only prevents false attribution."
+    },
+    {
+     "id": "T292-whole-judge-text-filter",
+     "summary": "Filter the whole judge's problems by text instead of a per-file reader (about 4 s)",
+     "class": "within",
+     "why": "An implementation choice that keeps every rule on one path; it narrows nothing the task asked to catch."
+    },
+    {
+     "id": "T292-base-develop",
+     "summary": "Delta base is develop's merge base, as spec-lint, not file-scale's origin/main default",
+     "class": "within",
+     "why": "Builders branch from develop; the origin/main base would attribute develop's reds (T288's) to every builder, which contradicts 'the files the builder changed'. The choice serves the task line literally."
+    },
+    {
+     "id": "T292-stale-ok",
+     "summary": "Run under L7R_GATE_STALE_OK; a gate binary built before --delta exits 2 and the recipe says so and skips rather than redding every builder",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "In the window before the gate rebuilds the check cannot run in delta form at all (physically impossible: the binary lacks the flag); redding every builder then would refuse work that is not theirs, defeating the task's purpose of attributing a red to its own builder. It is transient, said aloud, and the lane gate still catches the case meanwhile, as before this task."
+    },
+    {
+     "id": "T292-no-off-knob",
+     "summary": "No BUILDER_PROCESS_IDENTS=0 switch",
+     "class": "within",
+     "why": "Omitting an opt-out only keeps the requested check always on; it narrows nothing."
+    },
+    {
+     "id": "T292-owed-lines-silent",
+     "summary": "Owed lines (a process trigger due) are not printed under --delta",
+     "class": "within",
+     "why": "The task asks for a builder's uncited settings, summary-less citations and stale baseline rows; a due process trigger is none of these and belongs to no builder's files, and the full (non-delta) check still reports it."
+    },
+    {
+     "id": "T292-found-and-left",
+     "summary": "develop's CHUNK and READS uncited settings left unfixed here (477 T288's); a further filing refused by make task-add and named in the report",
+     "class": "within",
+     "why": "Those files are not this builder's and are already tracked as 477 T288; the task asks for builder-scoped checking, not for fixing other tasks' reds. Leaving them is not a known defect of this task left unfixed."
     }
    ]
   }

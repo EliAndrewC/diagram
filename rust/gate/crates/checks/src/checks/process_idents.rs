@@ -1,4 +1,4 @@
-//! `l7r-gate check process-idents [--owed | --prune | --seed | --view] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
+//! `l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
 //! SC-012; plan D8 to D12, D16): the process decisions' idents, their directories and every citation of them.
 //!
 //! WHY: a process decision has a stable name, an ident, and a directory of predictable files under `docs/process/<IDENT>/`; code
@@ -194,12 +194,65 @@ fn run_target(root: &Path, target: &str) -> Option<String> {
     Some(String::from_utf8_lossy(&done.stdout).into_owned())
 }
 
-/// `check process-idents [--owed] [ROOT]`.
+/// Whether `problem` names one of `delta`'s files whole, or the ident whose directory `docs/process/<IDENT>/` holds one: an ident's
+/// own problems name it, not its file (`SOME_RULE's summary is empty`).
+#[must_use]
+pub fn named(problem: &str, delta: &[String]) -> bool {
+    // a match whole: no part of a longer name on either side - a sentence's closing period is no part of a path (`rust/a.rs.`),
+    // a further extension is (`rust/a.rs.bak`)
+    let whole = |word: &str, part: fn(char) -> bool| {
+        problem.match_indices(word).any(|(at, _)| {
+            let after = &problem[at + word.len()..];
+            let tail = after.strip_prefix('.').unwrap_or(after);
+            !problem[..at].chars().next_back().is_some_and(part)
+                && !tail.chars().next().is_some_and(part)
+        })
+    };
+    let path = |c: char| c.is_alphanumeric() || "_/-".contains(c);
+    let word = |c: char| c.is_alphanumeric() || c == '_';
+    delta.iter().any(|f| {
+        whole(f, path)
+            || f.strip_prefix(&format!("{DIR}/"))
+                .and_then(|rest| rest.split_once('/'))
+                .is_some_and(|(id, _)| whole(id, word))
+    })
+}
+
+/// `--delta [ROOT]` (477 T292, `make builder-checks`): THE CHECK ASKED OF THE BUILDER'S OWN DELTA. A new setting with no `PROCESS:`
+/// citation, a citation without its summary or the stale baseline row a removal leaves first met the lane's gate: on 2026-12-09 it
+/// ejected 477 T241, T249 and T273 and left T283's for T291, each a red batch and a repair brief. The same judge runs, and only the
+/// problems naming a file of the tree's delta (file-scale's: the hand-in's base, else the merge base, and the untracked) or an ident
+/// whose directory holds one refuse; the rest are counted, the landing's, and nothing owed is listed.
+fn delta(root: &Path) -> Outcome {
+    let files = super::file_scale::delta_files(root);
+    let verdict = judge(root, &l7r_gate_core::record::bundle::today(), None);
+    let (mine, rest): (Vec<&String>, Vec<&String>) =
+        verdict.problems.iter().partition(|p| named(p, &files));
+    let counts = format!(
+        "in the delta's {} file(s); {} elsewhere, the landing's",
+        files.len(),
+        rest.len()
+    );
+    if mine.is_empty() {
+        return Outcome::out(format!("check-process-idents: no problem {counts}\n"));
+    }
+    let mut refused: Vec<String> = mine
+        .iter()
+        .map(|p| format!("check-process-idents: {p}"))
+        .collect();
+    refused.push(format!(
+        "check-process-idents: {} problem(s) {counts}",
+        mine.len()
+    ));
+    Outcome::refuse(refused.join("\n") + "\n")
+}
+
+/// `check process-idents [--owed | --delta | ...] [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let mode = args
         .first()
         .map(String::as_str)
-        .filter(|a| ["--owed", "--prune", "--seed", "--view", "--cite"].contains(a));
+        .filter(|a| ["--owed", "--prune", "--seed", "--view", "--cite", "--delta"].contains(a));
     let owed_flag = mode == Some("--owed");
     let mut rest = &args[usize::from(mode.is_some())..];
     let mut cited = None;
@@ -212,7 +265,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
         || (mode == Some("--cite") && cited.is_none())
     {
         return Outcome::usage(
-            "usage: l7r-gate check process-idents [--owed | --prune | --seed | --view | --cite IDENT] [ROOT]\n",
+            "usage: l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT] [ROOT]\n",
         );
     }
     let root = PathBuf::from(rest.first().map_or(".", String::as_str));
@@ -227,6 +280,9 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     }
     if mode == Some("--view") {
         return Outcome::out(view::print(&root));
+    }
+    if mode == Some("--delta") {
+        return delta(&root);
     }
     let figure = |target: &str| run_target(&root, target);
     let verdict = judge(

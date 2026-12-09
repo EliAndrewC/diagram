@@ -228,7 +228,7 @@ fn over_said(over: &[(String, usize)], shown: &dyn Fn(&str) -> String) -> String
 
 /// The files the tree's delta names: changed against the base its landing is judged from (a hand-in's named base, else the merge
 /// base with origin/main, else HEAD), and those not yet tracked.
-fn delta_files(root: &Path) -> Vec<String> {
+pub(super) fn delta_files(root: &Path) -> Vec<String> {
     let merge = || git_z(root, &["merge-base", "HEAD", "origin/main"]).map(|v| v.concat());
     let base = l7r_gate_core::delta_base::named(root)
         .or_else(merge)
