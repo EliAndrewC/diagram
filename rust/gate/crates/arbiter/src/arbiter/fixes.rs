@@ -281,8 +281,8 @@ fn feature_dir(root: &Path, named: &str, home: &Path) -> Result<PathBuf, Stop> {
 
 /// Is `task` open in the feature directory `d`'s tasks.md?
 fn open_in(d: &Path, task: &str) -> bool {
-    std::fs::read_to_string(d.join("tasks.md"))
-        .unwrap_or_default()
+    // read whole, a rolled-over tasks.md's parts too (477 T330)
+    l7r_shared::speckit::archive::tasks_parts::full(d)
         .lines()
         .any(|l| {
             l.trim_start()

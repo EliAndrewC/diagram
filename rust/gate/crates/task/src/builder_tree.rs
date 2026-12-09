@@ -291,7 +291,8 @@ fn landed(p: &Pool, tree: &Tree) -> bool {
         })
         .flat_map(|d| {
             [
-                std::fs::read_to_string(d.join("tasks.md")).unwrap_or_default(),
+                // the whole open tasks, a rolled-over part's too (477 T330)
+                l7r_shared::speckit::tasks::open_text(d).unwrap_or_default(),
                 l7r_shared::speckit::tasks::done_text(d).unwrap_or_default(),
             ]
         })

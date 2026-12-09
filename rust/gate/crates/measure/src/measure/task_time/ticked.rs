@@ -41,11 +41,15 @@ fn id_of<'a>(line: &'a str, boxed: &str) -> Option<&'a str> {
         .then_some(id)
 }
 
-/// The feature directory of a `specs/<feature>/...` path, and whether it is that feature's `tasks.md`.
+/// The feature directory of a `specs/<feature>/...` path, and whether it is that feature's `tasks.md` or a part it rolled over into
+/// (477 T330), where a box is ticked as in tasks.md.
 fn feature_of(path: &str) -> Option<(&str, bool)> {
     let rest = path.strip_prefix("specs/")?;
     let (feature, file) = rest.split_once('/')?;
-    Some((feature, file == "tasks.md"))
+    Some((
+        feature,
+        file == "tasks.md" || l7r_shared::speckit::archive::tasks_parts::is_part(path),
+    ))
 }
 
 /// One commit's diff `lines` (`-U0`, `specs/` only): the open boxes that left a `tasks.md` and were not added back open, in order,

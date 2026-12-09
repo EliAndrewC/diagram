@@ -327,7 +327,9 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
     // either layout at the revision: tasks-done.md, or its parts under archive/ (451 T537)
     let at = |name: &str| Some(show(name)).filter(|t| !t.is_empty());
     let done = crate::speckit::archive::text(&at, crate::speckit::archive::TASKS_DONE);
-    let tasks = crate::speckit::tasks::joined(&show("tasks.md"), &done);
+    // GUARD_EDIT_OK: 477 T330 the open tasks at the revision read whole, a rolled-over tasks.md's parts too
+    let open = crate::speckit::archive::tasks_parts::full_with(&at);
+    let tasks = crate::speckit::tasks::joined(&open, &done);
     let (spec, rows) = (show("spec.md"), show("gm-review.jsonl"));
     let status = STATUS
         .captures(&spec)

@@ -457,6 +457,11 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
             "origin/main",
             "--",
             &format!("{feature}/tasks.md"),
+            // a rolled-over tasks.md's parts land with it (477 T330)
+            &format!(
+                "{feature}/{}/",
+                l7r_shared::speckit::archive::tasks_parts::DIR
+            ),
         ],
     ))
     .parse()

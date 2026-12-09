@@ -418,11 +418,14 @@ fn clone_events(g: Option<&Path>, events: &[Row]) -> Result<Vec<Row>, Raised> {
 }
 
 /// The feature's first 30 open tasks.
-fn open_tasks(tasks: &Path) -> Result<Vec<String>, Raised> {
+fn open_tasks(dir: &Path) -> Result<Vec<String>, Raised> {
+    let tasks = dir.join("tasks.md");
     if !tasks.is_file() {
         return Ok(Vec::new());
     }
-    let text = super::events::read_text(tasks)?;
+    super::events::read_text(&tasks)?;
+    // read whole, a rolled-over tasks.md's parts too (477 T330)
+    let text = l7r_shared::speckit::archive::tasks_parts::full(dir);
     Ok(splitlines(&text)
         .into_iter()
         .filter(|l| l.starts_with("- [ ]"))
@@ -523,7 +526,7 @@ pub fn build(
             or_none(&refusals(&sids, since, until, &guard_log))
         ),
     )?;
-    let open = open_tasks(&root.join("specs").join(feature).join("tasks.md"))?;
+    let open = open_tasks(&root.join("specs").join(feature))?;
     write(
         &out.join("task.md"),
         &format!("# Open tasks of {feature}\n\n{}\n", or_none(&open)),

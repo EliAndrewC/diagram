@@ -177,7 +177,8 @@ pub(super) fn pack(feature: &str, groups: BTreeMap<String, Value>) -> Vec<Part> 
 
 /// The open boxes of `dir`'s tasks.md.
 fn open_tasks(dir: &Path) -> BTreeSet<String> {
-    let text = std::fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
+    // read whole, a rolled-over tasks.md's parts too (477 T330)
+    let text = super::once::tasks(dir);
     re(r"(?m)^\s*- \[ \] (T\d+[a-z]?)")
         .captures_iter(&text)
         .map_while(Result::ok)

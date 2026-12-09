@@ -45,6 +45,19 @@ fn read_strict(path: &Path) -> String {
         .unwrap_or_default()
 }
 
+/// [`read_strict`] of feature directory `dir`'s open tasks, a rolled-over tasks.md's parts read in their place (477 T330).
+fn boxes_strict(dir: &Path) -> String {
+    let text = l7r_shared::speckit::archive::tasks_parts::full(dir);
+    crate::record::repo::universal(&text)
+}
+
+/// Feature `spec`'s open tasks (`specs/<name>` or a repository path of it) at the base, a rolled-over tasks.md's parts too (477 T330).
+fn boxes_at(shown: &mut Shown, spec: &str) -> String {
+    let cell = std::cell::RefCell::new(shown);
+    let at = |rel: &str| cell.borrow_mut().get(&format!("{spec}/{rel}"));
+    l7r_shared::speckit::archive::tasks_parts::full_with(&at)
+}
+
 /// The bundle `make verify` judges (451 T166): its feature's directory under `specs/` and the task it starts, carried in by
 /// `L7R_VERIFY_STARTED` in place of the clone's one started-task mark, which another builder's `make task-start` or `make set-down`
 /// moves while the bundle runs (measured 2026-11-23: 449 T328's two verify runs met the mark cleared by a 449 set-down and naming 451
@@ -93,7 +106,7 @@ fn active_features(
 ) -> Vec<String> {
     let mut found: BTreeSet<String> = BTreeSet::new();
     if let Some(s) = started {
-        if found_box(&read_strict(&root.join(&s.dir).join("tasks.md"))) {
+        if found_box(&boxes_strict(&root.join(&s.dir))) {
             found.insert(s.dir.clone());
         }
     }
@@ -109,7 +122,7 @@ fn active_features(
         .to_owned();
     if !pointer.is_empty() {
         let tasks = root.join(&pointer).join("tasks.md");
-        if tasks.is_file() && found_box(&read_strict(&tasks)) {
+        if tasks.is_file() && found_box(&boxes_strict(&root.join(&pointer))) {
             found.insert(pointer);
         }
     }
@@ -129,10 +142,8 @@ fn active_features(
         {
             continue;
         }
-        let was = shown
-            .get(&format!("specs/{}/tasks.md", parts[1]))
-            .unwrap_or_default();
-        let now = read_strict(&root.join("specs").join(parts[1]).join("tasks.md"));
+        let was = boxes_at(shown, &format!("specs/{}", parts[1]));
+        let now = boxes_strict(&root.join("specs").join(parts[1]));
         if !was.is_empty() && was.contains("- [x]") && !found_box(&was) && now.trim() == was.trim()
         {
             continue;
@@ -607,11 +618,7 @@ fn started_answers(
             let at = |rel: &str| cell.borrow_mut().get(&format!("{f}/{rel}"));
             l7r_shared::speckit::archive::text(&at, l7r_shared::speckit::archive::TASKS_DONE)
         };
-        if found(
-            &ticked,
-            &shown.get(&format!("{f}/tasks.md")).unwrap_or_default(),
-        ) || found(&ticked, &done)
-        {
+        if found(&ticked, &boxes_at(shown, f)) || found(&ticked, &done) {
             return (
                 false,
                 format!(

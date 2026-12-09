@@ -241,8 +241,9 @@ impl<'a> Clues<'a> {
     /// session step (`s1-write.md`, `c1-check.md`; 477 T95) - a later mention in a line's text (`in the shape of s1-write.md`) not one.
     fn session_tasks(&self, feature: &str, step: &str) -> Vec<String> {
         let step = step.to_uppercase();
-        let text = std::fs::read_to_string(self.repo.join("specs").join(feature).join("tasks.md"))
-            .unwrap_or_default();
+        // read whole, a rolled-over tasks.md's parts too (477 T330)
+        let text =
+            l7r_shared::speckit::archive::tasks_parts::full(&self.repo.join("specs").join(feature));
         text.lines()
             .filter_map(|l| SESSION_LINE.captures(l).ok().flatten())
             .filter(|c| c[2].split('+').any(|s| s == step))

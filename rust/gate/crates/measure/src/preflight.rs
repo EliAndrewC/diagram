@@ -162,6 +162,12 @@ fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
         // the review ledger's month files (484 T04)
         || l7r_shared::ledger::folder::is_ledger(path)
         || active.contains(path)
+        // the active feature's tasks.md rolled over into parts (477 T330): a part is a record as tasks.md is
+        || (l7r_shared::speckit::archive::tasks_parts::is_part(path)
+            && path
+                .rsplitn(3, '/')
+                .nth(2)
+                .is_some_and(|d| active.contains(&format!("{d}/tasks.md"))))
 }
 
 /// The paths of `changes` the gate does not see (405 T41, D15): the same bytes; one of the claims round's records.

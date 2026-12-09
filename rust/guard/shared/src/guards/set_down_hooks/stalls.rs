@@ -114,7 +114,9 @@ fn in_progress(root: &Path, number: &str, ids: &[String]) -> bool {
         .iter()
         .filter_map(|d| {
             let feature = d.file_name()?.to_string_lossy().into_owned();
-            let text = std::fs::read_to_string(d.join("tasks.md")).ok()?;
+            // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
+            std::fs::read_to_string(d.join("tasks.md")).ok()?;
+            let text = crate::speckit::tasks::open_text(d).ok()?;
             feature
                 .starts_with(&format!("{number}-"))
                 .then_some((feature, text))

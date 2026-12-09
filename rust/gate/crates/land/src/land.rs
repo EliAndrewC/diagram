@@ -759,6 +759,16 @@ fn rel_of(root: &Path, d: &Path) -> String {
         .into_owned()
 }
 
+/// Feature directory `d`'s open tasks as [`py_read`] reads tasks.md, its rolled-over `tasks/` parts read in their place (477 T330,
+/// `l7r_shared`'s `archive::tasks_parts`).
+fn tasks_read(d: &Path) -> Result<String, String> {
+    let text = py_read(&d.join("tasks.md"))?;
+    if l7r_shared::speckit::archive::tasks_parts::listed(&text).is_empty() {
+        return Ok(text);
+    }
+    Ok(l7r_shared::speckit::archive::tasks_parts::full(d))
+}
+
 /// A file as `read_text(encoding="utf-8")` reads it: strictly UTF-8, its newlines universal.
 fn py_read(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;

@@ -420,7 +420,13 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
     let last_box = re(&format!(
         r"(?m)^- \[ \] GM review \(make gm-reviewed F={f}\)"
     ));
-    if last_box.is_match(&text).unwrap_or(false) && text.matches("- [ ] ").count() == 1 {
+    // the open boxes counted whole, a rolled-over tasks.md's parts too (477 T330): the GM's box stays in tasks.md, written below
+    let whole = if l7r_shared::speckit::archive::tasks_parts::listed(&text).is_empty() {
+        text.clone()
+    } else {
+        l7r_shared::speckit::archive::tasks_parts::full(d)
+    };
+    if last_box.is_match(&text).unwrap_or(false) && whole.matches("- [ ] ").count() == 1 {
         let why = close_reasons(ctx, d)?;
         if !why.is_empty() {
             return Err(Raised::Refused(format!(

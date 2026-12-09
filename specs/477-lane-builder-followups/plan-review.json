@@ -1391,7 +1391,7 @@
    "declared": "spec-fidelity"
   },
   "### T330 Approach (checklist part A)": {
-   "sha256": "324115c976ef028f82efea6c6964383bf230cd9f75bcc01f0b0d5a11ec7c6c8d",
+   "sha256": "c3e318cdffef36db1f9c86c8b28cc18cf0468266486651565a4b0d14296109a5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -3259,6 +3259,93 @@
      "summary": "The timing probe (L7R_T300 stderr timings) is a scratch probe, never committed.",
      "class": "within",
      "why": "A measurement instrument; nothing asked for it to be kept, and the figures carry its date, load and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T330 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T330-1 goal",
+     "summary": "A feature's open tasks.md never passes the md-size bar: writers roll it into parts and every reader, writer and merge sees a task in a part as one in tasks.md.",
+     "class": "within",
+     "why": "Restates the task line: tasks parts with a full() reader on plan_parts' model, md-rolling row 7 true. Unchanged from the CLEAR round."
+    },
+    {
+     "id": "T330-2 constraints",
+     "summary": "Follow T238's parts model and T328's writers; writers and readers in one change; 449 T142's archive (GM's box and head never move).",
+     "class": "within",
+     "why": "Keeps existing models; adds no carve-out from the task. Unchanged."
+    },
+    {
+     "id": "T330-4 world",
+     "summary": "477's tasks.md 18,137 bytes with no row; baselined oversized tasks.md files (328, 405) roll over at their next filing rather than in this change.",
+     "class": "within",
+     "why": "The task asks for writers that roll at the bar; rolling existing large files at their next filing is how a writer-side roll-over reaches them, not a narrowing of the request. Figures are one-shot labeled (date and wc -c). Unchanged."
+    },
+    {
+     "id": "T330-5 order",
+     "summary": "After T238, T328, T329; plan_parts becomes a shared Series with its tests unchanged and green.",
+     "class": "within",
+     "why": "The task line says build on plan_parts' model; sharing it is implementation. Unchanged."
+    },
+    {
+     "id": "T330-6 exits",
+     "summary": "Red-first counts then builder-checks green; red exit sets the task down and routes cannot-do claims to arbiter-ask.",
+     "class": "within",
+     "why": "Standard exit; no scope change. Unchanged."
+    },
+    {
+     "id": "T330-7 search",
+     "summary": "One grep of tasks.md over rust/, scripts/, Makefile, every hit read; leaves comments, messages, fixtures, is_file checks, Occasions head reads, new-box diff counts and 463 H3's one-off layout check.",
+     "class": "within",
+     "why": "Search space is stated; each left class is one that does not read open tasks from the body (tasks.md stays, the head never moves, a roll-over adds no boxes). Unchanged."
+    },
+    {
+     "id": "T330-8 budget",
+     "summary": "One landing.",
+     "class": "within",
+     "why": "Matches the brief's 'in the one change'. Unchanged."
+    },
+    {
+     "id": "T330-9 done",
+     "summary": "Named red-first tests across shared, task, land and others, plus existing tests as you go.",
+     "class": "within",
+     "why": "Tests enforce the requested roll-over and reads; enforcement of the request. Unchanged."
+    },
+    {
+     "id": "T330-10 constants",
+     "summary": "KEEP and FILL are T238's, now the series'.",
+     "class": "within",
+     "why": "No constant moved. Unchanged."
+    },
+    {
+     "id": "T330-12 before fix",
+     "summary": "Observed defect: filing at the bar refused with no roll-over; parts would be unread by tasks.md-only readers.",
+     "class": "within",
+     "why": "Grounds the task in an observed wrong outcome with method. Unchanged."
+    },
+    {
+     "id": "T330-left-1 task_start bundle",
+     "summary": "task_start/bundle.rs reads the whole plan, not plan.md alone (gap from T329).",
+     "class": "within",
+     "why": "Same requirement as the task (every reader reads the parts), applied to the plan readers it shares the Series with; widens fixing within the brief's purpose, narrows nothing. Unchanged."
+    },
+    {
+     "id": "T330-left-2 task_add released",
+     "summary": "task_add/released.rs commits plan/ and tasks/ parts (gap from T328).",
+     "class": "within",
+     "why": "A writer that rolls must commit what it rolled; required for task-add's roll-over named in the task line. Unchanged."
+    },
+    {
+     "id": "T330-left-3 repair r435",
+     "summary": "NEW: T331's plan_parts::place_with, landed on develop meanwhile, used Read, body and after_end that this task moved into series, so l7r_shared failed to compile; fixed by importing body/after_end from series outside tests, making after_end pub(super), and place_with taking super::Read; red-first is the snapshot's compile failure, green is builder-checks over the 12 changed crates.",
+     "class": "within",
+     "why": "A mechanical integration fix so this task's own Series refactor compiles beside a sibling task's code; it changes no behavior, keeps T331's function, and narrows nothing the request or task asks for. A known defect (red build) is fixed rather than carried, as the fix-as-we-go rule requires."
     }
    ]
   }

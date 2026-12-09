@@ -685,7 +685,9 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     if started.is_empty() {
         return Ok(Vec::new());
     }
-    let text = read_text(&tasks)?;
+    // GUARD_EDIT_OK: 477 T330 a started task's open line read in its rolled-over part too
+    read_text(&tasks)?;
+    let text = tasks::open_text(d)?;
     let open: Vec<(String, String)> = started
         .iter()
         .filter_map(|t| open_line(&text, t).map(|line| (t.clone(), line)))

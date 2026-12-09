@@ -112,7 +112,12 @@ pub(super) fn start(
             Ok(String::new())
         }
     };
-    let (text, plan) = (read("tasks.md")?, read("plan.md")?);
+    // the whole open tasks, a rolled-over part's too (477 T330)
+    read("tasks.md")?;
+    // the whole plan, a rolled-over part's sections too (477 T238; left by T329, swept by T330)
+    read("plan.md")?;
+    let plan = l7r_shared::speckit::archive::plan_parts::full(&d);
+    let text = l7r_shared::speckit::tasks::open_text(&d)?;
     let sections = task_sections(&plan);
     let name = d
         .file_name()

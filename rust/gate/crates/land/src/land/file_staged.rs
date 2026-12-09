@@ -294,6 +294,8 @@ fn committed(
         // a plan.md whose only change is the sections task-add wrote beside the boxes filed (462 T628)
         // a feature's report.md and its report/ parts, which make feature-report WRITE=1 writes (462 T630)
         if coordinator::kept_path(p)
+            // a rolled-over tasks.md's part, the coordinator's as tasks.md is (477 T330)
+            || super::carry::tasks_md(p)
             || report_path(p)
             || named(p, files)
             || sections::task_add_s(tree, p)?

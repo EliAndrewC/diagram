@@ -856,8 +856,51 @@ fn a_rolled_over_part_both_trees_changed_is_merged_by_section() {
     has(&out, "resolved specs/451-x/plan/01-t9.md (by section)");
     let merged = std::fs::read_to_string(root.join(part)).unwrap();
     let both = merged.contains("from one") && merged.contains("from two");
-    assert!(
-        both && merged.starts_with("<!-- Part 1 -->\n\n### T9 (nine)"),
-        "{merged}"
+    let ok = both && merged.starts_with("<!-- Part 1 -->\n\n### T9 (nine)");
+    assert!(ok, "{merged}");
+}
+
+/// 477 T330: a tasks.md rolled over into `tasks/` parts - two trees each adding a box to the same part conflict there, and the carry
+/// merges the part as it does tasks.md, both sides' list lines kept.
+#[test]
+fn a_rolled_over_tasks_part_both_trees_changed_keeps_both_sides_boxes() {
+    let (dir, root) = repo("carry-tasks-part");
+    let part = "specs/451-x/tasks/01-t09.md";
+    let base = "<!-- Part 1 -->\n\n- [ ] T09 nine\n      research: rendering\n- [ ] T10 ten\n      research: rendering\n";
+    commit(
+        &root,
+        "a part",
+        &[("Makefile", "quick:\n\t@true\n"), (part, base)],
     );
+    layout(&root);
+    at_builder(&root);
+    let mut trees = Vec::new();
+    for (name, add) in [
+        ("one", "- [ ] T11 from one\n      research: rendering\n"),
+        ("two", "- [ ] T12 from two\n      research: rendering\n"),
+    ] {
+        let tree = dir.join(name);
+        git(
+            &root,
+            &["worktree", "add", "-q", "-b", name, &tree.to_string_lossy()],
+        );
+        commit(
+            &tree,
+            &format!("{name}'s box"),
+            &[(part, &format!("{base}{add}"))],
+        );
+        trees.push(tree);
+    }
+    let (code, out, err) = carried(&root, &trees[0]);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    let (code, out, err) = carried(&root, &trees[1]);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    has(
+        &out,
+        "resolved specs/451-x/tasks/01-t09.md (both sides' list lines)",
+    );
+    let merged = std::fs::read_to_string(root.join(part)).unwrap();
+    let both = merged.contains("T11 from one") && merged.contains("T12 from two");
+    let ok = both && merged.starts_with("<!-- Part 1 -->\n\n- [ ] T09 nine");
+    assert!(ok, "{merged}");
 }

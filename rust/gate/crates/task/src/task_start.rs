@@ -190,8 +190,9 @@ fn start(
         .into_owned();
     let common = PathBuf::from(common_text(cwd)?);
     let tasks = d.join("tasks.md");
+    // the whole open tasks, a rolled-over part's too (477 T330)
     let text = if tasks.is_file() {
-        read_strict(&tasks)?
+        crate::open_tasks::read(&d)?
     } else {
         String::new()
     };

@@ -328,3 +328,56 @@ fn done_text_at_reads_the_revs_parts_then_its_tail() {
     );
     assert_eq!(done_text_at(&root, "HEAD", "specs/10-none"), "");
 }
+
+/// A tasks.md rolled over into one part (477 T330), its text literal: T1 ticked and T2 open in the part, T3 open in tasks.md.
+const ROLLED: &str = "# Tasks - feature 9\n\n## Tasks\n\n<!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->\n- `tasks/01-t1-to-t2.md`\n<!-- the open tasks' parts end here: a task below it was filed since the last split -->\n\n- [ ] T3 third\n      research: rendering\n- [ ] GM review (make gm-reviewed F=9) [lands-open]\n";
+const PART: &str = "<!-- Part 1 of specs/9-scratch/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [x] T1 first\n      research: rendering\n- [ ] T2 second\n      research: rendering\n";
+const WHOLE: &str = "# Tasks - feature 9\n\n## Tasks\n\n- [x] T1 first\n      research: rendering\n- [ ] T2 second\n      research: rendering\n- [ ] T3 third\n      research: rendering\n- [ ] GM review (make gm-reviewed F=9) [lands-open]\n";
+
+/// RED FIRST (477 T330): the open tasks of a feature whose tasks.md rolled over are read whole, its part in its place - by the
+/// working tree's reader and at a revision - and the tick's archive takes a ticked task out of the part, dropping it once emptied.
+/// Old code: tasks.md alone, T1 and T2 unseen and T1 never archived.
+#[test]
+fn a_rolled_over_tasks_md_is_read_with_its_part_and_archived_from_it() {
+    let tmp = TempDir::new("guard-speckit-tasks-rolled");
+    let root = tmp.path().to_path_buf();
+    git_at(&root, &["init", "-q", "-b", "main"]);
+    let d = root.join("specs/9-scratch");
+    put(&d, "tasks.md", ROLLED);
+    put(&d, "tasks/01-t1-to-t2.md", PART);
+    assert_eq!(all_text(&d).unwrap(), WHOLE);
+    for args in [
+        &["add", "-A"][..],
+        &[
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-q",
+            "-m",
+            "base",
+        ],
+    ] {
+        git_at(&root, args);
+    }
+    assert_eq!(all_text_at(&root, "HEAD", "9"), WHOLE);
+    assert_eq!(archive(&d).unwrap(), vec!["T1".to_owned()]);
+    let part = std::fs::read_to_string(d.join("tasks/01-t1-to-t2.md")).unwrap();
+    let ok = !part.contains("T1 first") && part.contains("- [ ] T2 second");
+    assert!(ok, "{part}");
+    assert!(done_text(&d).unwrap().contains("- [x] T1 first\n"));
+    // T2 ticked in its part and archived: the emptied part and the list go
+    std::fs::write(
+        d.join("tasks/01-t1-to-t2.md"),
+        part.replace("- [ ] T2", "- [x] T2"),
+    )
+    .unwrap();
+    assert_eq!(archive(&d).unwrap(), vec!["T2".to_owned()]);
+    assert!(!d.join("tasks/01-t1-to-t2.md").exists());
+    let now = std::fs::read_to_string(d.join("tasks.md")).unwrap();
+    let ok = !now.contains("<!--") && now.contains("- [ ] T3 third");
+    assert!(ok, "{now}");
+}
