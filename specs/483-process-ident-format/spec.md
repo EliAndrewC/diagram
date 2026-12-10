@@ -172,7 +172,8 @@ Its scenarios are in `spec-2026-12-10.md` (kept apart for the bar); they amend U
 - **FR-021**: why.md holds only reasons particular to its ident, no origin line, nothing history.md or refs.json holds, and no
   feature or task id (US6 scenarios 3 and 4).
 - **FR-022**: The card's lettered items become named rules, cited bare in the decision's own files and as `DECISION.rule`
-  elsewhere, the pilot's code among them, and checked, amending FR-017 and FR-018 (US6 scenarios 5 to 7, the last's exception).
+  elsewhere, the pilot's code and `PROCESS:` lines among them, and checked, amending FR-007, FR-008, FR-017 and FR-018 (US6
+  scenarios 5 to 7, the last's exception).
 - **FR-023**: No pilot file uses clone-era wording for the system as it stands, and the rollout watches for it; pilot.md
   describes the revision, then the pilot goes back to the GM, FR-001 holding (US6 scenarios 8 and 9, the former's exception).
 
@@ -207,8 +208,12 @@ Its scenarios are in `spec-2026-12-10.md` (kept apart for the bar); they amend U
   Measurements; no "Measurement runs" heading; each run is under one entry; why.md holds no `Origin:` line, no
   `<feature> T<n>` id and no guard-not-note reason.
 - **SC-014** (FR-022, FR-023): the pilot's card holds `spec_and_plan_writes` and no lettered item; its code names no letter for a
-  rule; the check refuses test idents with a duplicate rule, a lettered item and an unknown `DECISION.rule`, and passes the tree;
-  refs.json lists the code's rule references; the card and why.md say no "clone"; pilot.md lists each 2026-12-10 note's change.
+  rule; the check refuses test idents with a duplicate rule, a lettered item, an unknown `DECISION.rule` (a `PROCESS:` line's
+  among them), a malformed rule name, and one whose own files (refs.json aside) name its rule in the full form; passes that same
+  reference in its refs.json, and passes a `PROCESS:` line naming a rule of its decision with the summary, which
+  `make process-cite` keeps, a second run changing nothing; and passes the tree; refs.json lists the code's rule references; the
+  card and why.md say no "clone", nor do history.md's Taken and Reopens bullets (Weighed bullets and run lines excepted, per US6
+  scenario 8); pilot.md lists each 2026-12-10 note's change.
 
 ## Review history
 
@@ -216,6 +221,12 @@ Its scenarios are in `spec-2026-12-10.md` (kept apart for the bar); they amend U
 - 2026-12-08, round 2: FAITHFUL.
 - 2026-12-08, the plan's round 1 (25a4d67abd): FAITHFUL, SC-001's last clause and SC-008 judged with the plan.
 - 2026-12-09, round 1 (8e9362c06c, D10 refs.json amendment): FAITHFUL.
+- 2026-12-10, round 1 (d910852e54, US6 second-review amendment): CHANGES REQUIRED, 3 items (D11 refuses malformed rule names;
+  SC-014 measures all four refusals; SC-014 measures history.md clone wording), applied.
+- 2026-12-10, round 2 (562e5f8309, the settlements lost off-branch): CHANGES REQUIRED, 4 items (scenario 9 session's answer
+  restored; `PROCESS:` rule lines restored, SC-014 merged; scenarios 2, 4, 8 credits restored; round 1 entry made true), applied
+  by restoring 54994cc07d and d910852e54 onto 562e5f8309.
+- 2026-12-10, round 3 (dffc8d3049, US6 second-review amendment): FAITHFUL.
 
 ## Assumptions
 
