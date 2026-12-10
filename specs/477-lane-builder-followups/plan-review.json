@@ -1746,12 +1746,6 @@
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
-  "### T328 Approach (checklist part A)": {
-   "sha256": "fe26f6bb9ec5590cdff02eb05e61e083048adf3e1d3b65fceed5abcc01cc0014",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-09",
-   "declared": "spec-fidelity"
-  },
   "### T329 (477 T238 rolled 477's open plan into plan/ parts and taught the plan crate and the tick to read them; every other reader of a section still read plan.md alone)": {
    "sha256": "1e6f7ba4a0b1b29759630a9f2a56b1095139575e2af5a44bdffef5df2ac6b5c4",
    "verdict": "CLEAR",
@@ -4446,6 +4440,21 @@
    ],
    "tasks": [
     "T295"
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "(removed) ### T328 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "removed T328 Approach",
+     "summary": "The plan's '### T328 Approach (checklist part A)' section (rolling a feature's plan.md over at the md-size bar through task-add, a builder's hand-in and a filing) is deleted from plan.md.",
+     "class": "within",
+     "why": "Removing an approach section decides nothing the spec left open: T328 is a session-filed tooling follow-up under FR-006, not a clause of the GM's request, and the work itself is carried by its box in tasks.md (FR-010 closes the feature only when every box is ticked or withdrawn), not by this section. The section's only carry-forwards - the tasks-file roll-over and the readers outside the plan crate - were filed as their own tasks T330 and T329 in the earlier text, so deleting the section drops neither. No requirement or request clause depends on the section's text; nothing is narrowed."
+    }
    ]
   }
  ]
