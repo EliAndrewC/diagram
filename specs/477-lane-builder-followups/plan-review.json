@@ -1942,6 +1942,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T337 (after 477 T327 the dependents' test step still ran 355 of land's tests and 559 of lane's on 477 T311's one-line plan change: a passed name was met by any word of any `use` naming its crate, and by any module word of that crate in a path)": {
+   "sha256": "123799a01622a479ff05bfbd3e34f58e55441d1531cc9417d58a8397fa1b08be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T337 Approach (checklist part A)": {
+   "sha256": "7d8055e4ae3e9090a9fff5079f5bf809b64f579b41df9d29707325c8a2ae400a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4361,6 +4373,46 @@
      "summary": "An idle builder is not reaped by this task; a fresh brief's restart ends the old builder in its tree.",
      "class": "within",
      "why": "The task line asks for the reading, not for killing the builder; declining to add reaping adds no unrequested behavior and drops nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T337 (after 477 T327 the dependents' test step still ran 355 of land's tests and 559 of lane's on 477 T311's one-line plan change: a passed name was met by any word of any `use` naming its crate, and by any module word of that crate in a path)",
+    "### T337 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T337-Approach",
+     "summary": "A passed name is met in a dependent only as the compiler could reach it: a bare call only through a use of the caller's own module (name, as, glob) leaving the crate by its name; a path call through a module brought in from that crate or a path word that is one of the passed function's own words; a changed item keeps the old rule; method calls unchanged.",
+     "class": "within",
+     "why": "The task (filed into 477, which the request makes the home for follow-up findings) is to stop the builder tier's dependents' step running tests that cannot reach the change while still catching T311's breakage; the rule cuts false reaches (arbiter 30 to 0, land 355 to 162) with both live reds still caught, and also now catches the aliased-import test the old code missed. Nothing the GM asked for is narrowed; the landing still runs every crate whole."
+    },
+    {
+     "id": "T337-D1",
+     "summary": "A passed function's own words are its module path segments and its crate's names, matched not resolved; a re-export called as other::x( is missed and named in reach.rs's header.",
+     "class": "within",
+     "why": "A design choice inside a builder-tier filter that by the two-tier process decision is cheap and partial, its known misses listed; the landing's gate still runs every crate whole, so no wrong outcome reaches main. The GM's words ask nothing of this step's recall, and the block records the miss rather than hiding it."
+    },
+    {
+     "id": "T337-D2",
+     "summary": "A glob use leaving the crate makes every bare call of its module meet a passed name of that name.",
+     "class": "within",
+     "why": "Errs toward running more tests; narrows nothing."
+    },
+    {
+     "id": "T337-D3",
+     "summary": "Narrowing stops at static call paths from real seeds (lane 500, land 162); method calls stay because dropping them loses land's two reds.",
+     "class": "within",
+     "why": "The task asked to narrow where tests do not reach the change; the remaining ones reach it statically, and cutting further would drop the very reds the task requires caught. Stopping here keeps what was asked."
+    },
+    {
+     "id": "T337-D4",
+     "summary": "No new setting, knob or environment variable.",
+     "class": "within",
+     "why": "Adds nothing; no process decision changed."
     }
    ]
   }

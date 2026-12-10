@@ -408,6 +408,84 @@ impl Scope {
         found
     }
 
+    /// The names in another crate `name` seen in `module` is (477 T337), each with the words of the paths it leaves the crate by: each
+    /// `use` bringing `name` in - by its name, an `as` or a glob, followed through the crate's own modules - from a path that leaves
+    /// the crate through one of `quals`, the words a crate it builds on is named by; the name that path ends in, or `name` itself for a
+    /// glob.
+    fn outside(
+        &self,
+        module: &str,
+        name: &str,
+        quals: &BTreeSet<String>,
+        seen: &mut BTreeSet<(String, String)>,
+    ) -> BTreeMap<String, BTreeSet<String>> {
+        let mut found: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        let key = (module.to_owned(), name.to_owned());
+        if !seen.insert(key.clone()) {
+            return found;
+        }
+        for import in self.imports.get(module).into_iter().flatten() {
+            let Some((last, from)) = import.path.split_last() else {
+                continue;
+            };
+            let asked = if import.seen == "*" {
+                name
+            } else if import.seen == name {
+                last.as_str()
+            } else {
+                continue;
+            };
+            match self.base(module, from, seen) {
+                Some(at) => {
+                    for (got, words) in self.outside(&at, asked, quals, seen) {
+                        found.entry(got).or_default().extend(words);
+                    }
+                }
+                None if import.path.iter().any(|s| quals.contains(s)) => {
+                    let words = import.path.iter().filter(|s| *s != "*").cloned();
+                    found.entry(asked.to_owned()).or_default().extend(words);
+                }
+                None => {}
+            }
+        }
+        seen.remove(&key);
+        found
+    }
+
+    /// The names in another crate a call written in `module` names through a `use` there (`outside`), each with the words of its
+    /// path: a bare call's own, or the name of a path call whose first segment a `use` brings in from that crate (`use plan as p;`
+    /// then `p::x(`), its segments among the words.
+    pub(super) fn called_outside(
+        &self,
+        module: &str,
+        call: &Call,
+        quals: &BTreeSet<String>,
+    ) -> BTreeMap<String, BTreeSet<String>> {
+        let mut seen = BTreeSet::new();
+        match call {
+            Call::Bare(name) => self.outside(module, name, quals, &mut seen),
+            Call::Path(segs, name) => {
+                let Some(first) = segs
+                    .first()
+                    .filter(|f| !matches!(f.as_str(), "crate" | "self" | "super"))
+                else {
+                    return BTreeMap::new();
+                };
+                let mut words: BTreeSet<String> = self
+                    .outside(module, first, quals, &mut seen)
+                    .into_values()
+                    .flatten()
+                    .collect();
+                if words.is_empty() {
+                    return BTreeMap::new();
+                }
+                words.extend(segs.iter().cloned());
+                BTreeMap::from([(name.clone(), words)])
+            }
+            Call::Method(_) => BTreeMap::new(),
+        }
+    }
+
     /// The functions of blocks named `name` that `fits` - by its block's names and whether it takes `self`.
     fn members(&self, name: &str, fits: impl Fn(&[String], bool) -> bool) -> BTreeSet<Id> {
         self.members

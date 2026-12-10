@@ -140,6 +140,47 @@ fn a_bare_call_reaches_only_the_function_its_module_sees() {
     );
 }
 
+/// A passed name is met by a bare call only where the caller's module imports it from the crate it crosses from (477 T337): `land`'s
+/// own `tick_gate` and its test stay unreached though `outer` imports `plan::tick_gate`, and an `as` or a glob of `plan` reaches - on
+/// 477 T311's live case every word of any `use` naming an upstream crate was met by every bare call of the crate, each function's own
+/// `fn cli(` among them, and `land` ran 353 tests, `lane` 559.
+/// A passed function is met by a path or an import naming where it is - a segment of its module path or its crate's name - so
+/// `plan::side::tick_gate(` is not `plan`'s root `tick_gate` (on the live case `arbiter`'s `cohort::cli(` met `plan`'s `cli`).
+#[test]
+fn a_passed_name_is_met_by_a_bare_call_only_through_its_module_s_own_import() {
+    let root = shape();
+    let plan = root.join("rust/gate/crates/plan/src/lib.rs");
+    let text = std::fs::read_to_string(&plan).unwrap();
+    let side = "pub mod side {\n    pub fn tick_gate() -> bool {\n        true\n    }\n}\n";
+    std::fs::write(&plan, text + side).unwrap();
+    for args in [&["add", "-A"][..], &["commit", "-qm", "side"]] {
+        let mut git = Command::new("git");
+        git.arg("-C")
+            .arg(&*root)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"]);
+        assert!(git.args(args).status().unwrap().success());
+    }
+    let lib = root.join("rust/gate/crates/land/src/lib.rs");
+    let text = std::fs::read_to_string(&lib).unwrap();
+    std::fs::write(&lib, text.replacen("//! x\n", "//! x\npub mod outer;\n", 1)).unwrap();
+    std::fs::write(
+        root.join("rust/gate/crates/land/src/outer.rs"),
+        "//! x\nuse plan::tick_gate;\n\npub fn imported() -> bool {\n    tick_gate(2)\n}\n\nmod aliased {\n    use plan::tick_gate as gate;\n\n    pub fn al() -> bool {\n        gate(3)\n    }\n}\n\nmod globbed {\n    use plan::*;\n\n    pub fn gl() -> bool {\n        tick_gate(4)\n    }\n}\n\nmod pathed {\n    use plan as p;\n\n    pub fn pa() -> bool {\n        p::tick_gate(5)\n    }\n}\n\npub fn sided() -> bool {\n    plan::side::tick_gate()\n}\n\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn t_imported() {\n        assert!(super::imported());\n    }\n\n    #[test]\n    fn t_aliased() {\n        assert!(super::aliased::al());\n    }\n\n    #[test]\n    fn t_globbed() {\n        assert!(super::globbed::gl());\n    }\n\n    #[test]\n    fn t_pathed() {\n        assert!(super::pathed::pa());\n    }\n\n    #[test]\n    fn t_sided() {\n        assert!(super::sided());\n    }\n}\n",
+    )
+    .unwrap();
+    edit(&root, "    x > 1\n", "    x > 2\n");
+    assert_eq!(
+        reaching(&root).unwrap()[0].1,
+        [
+            "outer::tests::t_aliased".to_owned(),
+            "outer::tests::t_globbed".to_owned(),
+            "outer::tests::t_imported".to_owned(),
+            "outer::tests::t_pathed".to_owned(),
+            "tests::a_tick_refuses".to_owned()
+        ]
+    );
+}
+
 /// The calls `scope.rs` resolves, one test of `land`'s `more` each (`reach_scope.txt`, read and never compiled): a module brought in
 /// under an `as`, by a glob or through `self::inner::super`, a path through a type no block names, `Self::` in a free function and a
 /// generic's `<T as U>::` reach `Land::tick`, a method taking `self`; `Holder`'s own `tick`, a `Self::` of `Ticks`, `std::`, a path
