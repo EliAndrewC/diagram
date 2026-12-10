@@ -68,6 +68,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T378 [kind: speed/tooling] T377 left: the lane log's facts and the pool's done-line readers still read from the parsed kept lines each Stop - after T377 (callgrind 2026-12-10, sandbox free-tree Stop warm) lane_log::objects 183M (the lane's 8,254 kept lines and the pool's done and moot lines), repairs::offer_in 183M (open_in's done lines, beside T374), facts::facts_in 100M (Reads answered, dones, Mentions), on_main::read_from 69M (spans, Mentions); fold each over the logs' appended lines as lane_log::kept::folded keeps DoneLines (batches, Mentions, ejects by repair, take-mains, moots, answers, done entries), so the Stop parses no kept line, rust/guard/shared/src/lane_log.rs, rust/guard/shared/src/builder_queue/{repairs.rs,facts.rs,policy/on_main.rs}
       research: rendering
+- [ ] T379 [kind: local/tooling] an arbiter ask filed with F=483 records its ruling, and so its open tooling fix, under 477 (the session's feature) - every 477 tick is then refused until a 483 task settles it (2026-12-10: ask:refs-json-cascade, built as 483 T12; 477 T352 refused at check-2274 and ejected from lane-396 as r452) - record the fix under the feature the ask names, or let the fix's ARBITER_FIX on another feature's task settle it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
