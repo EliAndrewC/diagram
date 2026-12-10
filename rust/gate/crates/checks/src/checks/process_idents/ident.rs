@@ -60,13 +60,8 @@ fn text<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
         .filter(|s| !s.trim().is_empty())
 }
 
-/// Each directory of `docs/process/` read: an ident where its name is of D8's form, refused where another name holds an `ident.json`; `cited`, the
-/// tree's citations, read once a run for the new-layout idents' references (477 T363).
-pub(super) fn read(
-    root: &Path,
-    cited: &[super::cite::Citation],
-    problems: &mut Vec<String>,
-) -> BTreeMap<String, Ident> {
+/// Each directory of `docs/process/` read: an ident where its name is of D8's form, refused where another name holds an `ident.json`.
+pub(super) fn read(root: &Path, problems: &mut Vec<String>) -> BTreeMap<String, Ident> {
     let mut names: Vec<String> = std::fs::read_dir(root.join(DIR))
         .into_iter()
         .flatten()
@@ -96,21 +91,14 @@ pub(super) fn read(
     }
     let known: std::collections::BTreeSet<String> =
         parsed.iter().map(|(n, ..)| n.clone()).collect();
-    // every new-layout ident's references read in one pass of the tree, never a pass each (477 T363)
-    let fresh: Vec<&str> = parsed
-        .iter()
-        .filter(|(.., new)| *new)
-        .map(|(n, ..)| n.as_str())
-        .collect();
-    let scan = super::refs::Scan::read(root, cited, &fresh);
     parsed
         .into_iter()
         .map(|(name, v, dir, new)| {
             fields(&name, &v, &dir.join("measurements.jsonl"), problems);
             if new {
                 measured_by_runs(&name, &v, &dir, problems);
-                super::refs::stale(root, &name, &scan, problems);
-                super::rules::check(root, &name, &scan, problems);
+                super::refs::stale(root, &name, problems);
+                super::rules::check(root, &name, problems);
             }
             checklist_file(&name, &v, &dir, problems);
             super::criteria::check(root, &name, &v, problems);

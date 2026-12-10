@@ -628,6 +628,5 @@ mod new_layout;
 mod refs;
 mod rewrite;
 mod rules;
-mod speed;
 mod summary;
 mod view;

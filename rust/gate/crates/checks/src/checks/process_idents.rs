@@ -42,19 +42,6 @@ pub const DIR: &str = "docs/process";
 /// The coverage ledger, whose `COVERED` rows name the idents that cover them (479 T03).
 const LEDGER: &str = super::process_coverage::LEDGER;
 
-#[cfg(test)]
-thread_local! {
-    /// The tree-wide git calls a run asked - each `git grep` of the whole tree and each `git log origin/main` - counted for the tests
-    /// that pin how often a run asks them (477 T363): a run's cost was a grep per list per new-layout ident.
-    static ASKED: std::cell::RefCell<Vec<&'static str>> = const { std::cell::RefCell::new(Vec::new()) };
-}
-
-/// One tree-wide git call counted (tests alone).
-#[cfg(test)]
-fn asked(what: &'static str) {
-    ASKED.with(|a| a.borrow_mut().push(what));
-}
-
 /// What the check found.
 pub struct Verdict {
     /// Each refusal, its place and its fix.
@@ -110,9 +97,8 @@ fn ledger(root: &Path, idents: &BTreeMap<String, ident::Ident>, problems: &mut V
 #[must_use]
 pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
     let mut problems = Vec::new();
-    // read once, the new-layout idents' references reading the same (477 T363)
+    let idents = ident::read(root, &mut problems);
     let mut cited = cite::read(root);
-    let idents = ident::read(root, &cited, &mut problems);
     let checklists = checklist::judge(root, &mut problems);
     cited.extend(checklists.cited);
     let mut owed = Vec::new();
@@ -163,11 +149,10 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
         &mut problems,
     );
     let mut events = Vec::new();
-    let main = owed::Main::new(root);
     for (name, i) in &idents {
         if i.retired.is_none() {
             owed::due(
-                &main,
+                root,
                 name,
                 &i.triggers,
                 today,
