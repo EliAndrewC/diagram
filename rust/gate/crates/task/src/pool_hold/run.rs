@@ -55,25 +55,7 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
         Err(no) => return refused(format!("pool-run: {no}\n")),
     };
     if w.clear {
-        return match pool_hold::run::clear(&p.common) {
-            Err(e) => reply(String::new(), format!("pool-run: not written - {e}\n"), 1),
-            Ok(None) => reply(
-                "pool-run: no run list stands - nothing to end\n".to_owned(),
-                String::new(),
-                0,
-            ),
-            Ok(Some(r)) => {
-                let mut out = ended("pool-run", &p.common, &r);
-                // the pause the run lifted put back: CLEAR=1 ends the list, never gives the go the pause withheld
-                if let Some(z) = &r.lifted {
-                    if let Err(e) = pool_hold::pause(&p.common, &z.reason, &z.utc) {
-                        return reply(out, format!("pool-run: the pause since {} not put back - {e}; make pool-pause REASON=\"{}\" puts it back\n", z.utc, z.reason), 1);
-                    }
-                    let _ = writeln!(out, "pool-run: the pause since {} the run lifted put back ({}) - make pool-resume gives the go", z.utc, z.reason);
-                }
-                reply(out, String::new(), 0)
-            }
-        };
+        return clear(&p.common);
     }
     if w.tasks.trim().is_empty() {
         let out = pool_hold::run::read(&p.common).map_or_else(
@@ -158,6 +140,32 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
     reply(out, String::new(), 0)
 }
 
+/// `make pool-run CLEAR=1` under the git common directory `common`: the run list ended, and the pause it lifted put back - CLEAR=1
+/// ends the list, never gives the go the pause withheld.
+fn clear(common: &Path) -> Reply {
+    match pool_hold::run::clear(common) {
+        Err(e) => reply(String::new(), format!("pool-run: not written - {e}\n"), 1),
+        Ok(None) => reply(
+            "pool-run: no run list stands - nothing to end\n".to_owned(),
+            String::new(),
+            0,
+        ),
+        Ok(Some(r)) => {
+            let mut out = ended("pool-run", common, &r);
+            if let Some(z) = &r.lifted {
+                if let Err(e) = pool_hold::pause(common, &z.reason, &z.utc) {
+                    return reply(out, format!("pool-run: the pause since {} not put back - {e}; make pool-pause REASON=\"{}\" puts it back\n", z.utc, z.reason), 1);
+                }
+                let _ = writeln!(out, "pool-run: the pause since {} the run lifted put back ({}) - make pool-resume gives the go", z.utc, z.reason);
+            }
+            reply(out, String::new(), 0)
+        }
+    }
+}
+
+/// The names of a run list, each with its depth given, and each one's kind of change by name ([`kinded`]).
+type Kinded = (Vec<(String, Option<u64>)>, BTreeMap<String, String>);
+
 /// `make builder-next`'s line of the run list the ranking `r` read: what is left of it, or that it is done and nothing else is
 /// handed out; empty where no run stands.
 pub(crate) fn next_line(r: &l7r_shared::builder_queue::policy::Ranking) -> String {
@@ -170,11 +178,7 @@ pub(crate) fn next_line(r: &l7r_shared::builder_queue::policy::Ranking) -> Strin
 /// The names `names` of the list with each one's depth given - its own `:<n>`, else its kind's, else the system-wide `default`'s
 /// depth (477 T348's [`change_kind::follow`]) - and each one's kind of change by name, as its task line under `clone` tags it; a lane
 /// repair's id, a task with no line or no tag, takes the default and names no kind (477 T360).
-fn kinded(
-    clone: &Path,
-    names: &[(String, Option<u64>)],
-    default: (u64, u64),
-) -> (Vec<(String, Option<u64>)>, BTreeMap<String, String>) {
+fn kinded(clone: &Path, names: &[(String, Option<u64>)], default: (u64, u64)) -> Kinded {
     let mut lines: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
     let mut kinds = BTreeMap::new();
     let given = names

@@ -35,8 +35,8 @@
 //! - A TASK TICKED ALREADY (477 T264, [`ticked_at`]): the tasks the kept record holds ticked - their promotion onto develop ticked
 //!   them before the eject - are named on the `eject` line and the new repair entry as `ticked`, and the repair queue's LANDED rule
 //!   closes no such entry, so the reverted work has its repair open (a held change's repair is the arbiter's ruling's, as before).
-//! - ITS TICK TAKEN BACK (477 T354, [`untick`]): such a task whose tick is a commit after the change is unticked in the revert commit
-//!   - its box open again, out of the archive - and the arbiter fix that tick settled reopened; the `eject` line names them
+//! - ITS TICK TAKEN BACK (477 T354, [`untick`]): such a task whose tick is a commit after the change is unticked in the revert
+//!   commit, its box open again and out of the archive, and the arbiter fix that tick settled reopened; the `eject` line names them
 //!   (`unticked`, `reopened`), and `ticked` still names every task the tip held ticked.
 //!
 //! Its failing change's done ref is left for the repair to supersede (D21's table).
@@ -427,6 +427,29 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
     with.sort_unstable();
     let withs: Vec<String> = with.iter().map(|i| later[*i].clone()).collect();
     let named: Vec<String> = withs.iter().map(|s| short(s)).collect();
+    let msg = message(e, tip, &named, &undone);
+    must(
+        tree,
+        &["-c", "core.editor=true", "commit", "-q", "-m", &msg],
+    )?;
+    git(tree, &["revert", "--quit"])?;
+    let left = refusals(tree)?;
+    if !left.is_empty() || branches::tip(tree, "HEAD^1")?.as_deref() != Some(tip) {
+        back_to(tree, tip)?;
+        return Err(format!(
+            "NOT VERIFIED - the revert of {} on {}: {}",
+            short(&e.change),
+            short(tip),
+            left.join("; ")
+        ));
+    }
+    let to = branches::tip(tree, "HEAD")?.unwrap_or_default();
+    Ok(Ok((to, withs, undone)))
+}
+
+/// The revert commit's message: what it reverts, the record kept, the hand-ins reverted with it (`named`, short) and the ticks taken
+/// back (`undone`).
+fn message(e: &Ejection, tip: &str, named: &[String], undone: &Untick) -> String {
     let mut msg = format!(
         "eject: revert {} {} ({}) of snapshot {} - {}\n\nThe record (specs/, {LEDGER}) kept as {} has it",
         e.feature,
@@ -447,11 +470,10 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
         );
     }
     if !undone.tasks.is_empty() {
+        let (tasks, ticks) = (undone.tasks.join(" "), undone.ticks.join(" "));
         let _ = write!(
             msg,
-            ".\n{} unticked, its tick {} taken back with the work (477 T354)",
-            undone.tasks.join(" "),
-            undone.ticks.join(" ")
+            ".\n{tasks} unticked, its tick {ticks} taken back with the work (477 T354)"
         );
         if !undone.reopened.is_empty() {
             let _ = write!(
@@ -462,23 +484,7 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
         }
     }
     msg.push_str(".\n");
-    must(
-        tree,
-        &["-c", "core.editor=true", "commit", "-q", "-m", &msg],
-    )?;
-    git(tree, &["revert", "--quit"])?;
-    let left = refusals(tree)?;
-    if !left.is_empty() || branches::tip(tree, "HEAD^1")?.as_deref() != Some(tip) {
-        back_to(tree, tip)?;
-        return Err(format!(
-            "NOT VERIFIED - the revert of {} on {}: {}",
-            short(&e.change),
-            short(tip),
-            left.join("; ")
-        ));
-    }
-    let to = branches::tip(tree, "HEAD")?.unwrap_or_default();
-    Ok(Ok((to, withs, undone)))
+    msg
 }
 
 /// The hand-in refs naming `sha`: its done refs and its task branches (463 T154, `task_refs`).

@@ -326,3 +326,32 @@ fn follow_ups_are_capped_by_their_parent_s_kind() {
     let r = pool_hold::run::read(&common).unwrap();
     assert_eq!(r.joined.len(), 15);
 }
+
+/// CLEAR=1 whose run lifted a pause that cannot be written back: the run ended, the pause's loss said with the command that puts it
+/// back.
+#[test]
+fn a_pause_that_cannot_be_put_back_is_said_with_its_command() {
+    let (_dir, root) = layout_world("pool-run-unpaused");
+    let common = common_of(&root);
+    pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
+    assert_eq!(run(&root, &words("9001 T02", ""), "u").code, 0);
+    // nothing else held: the run's end removes the file, the pause's write goes through the scratch file
+    let scratch = common.join(format!("{}.{}.tmp", pool_hold::FILE, std::process::id()));
+    std::fs::create_dir_all(scratch.join("x")).unwrap();
+    let clear = Words {
+        clear: true,
+        ..Words::default()
+    };
+    let stuck = run(&root, &clear, "u");
+    let said = stuck.code == 1
+        && stuck.stdout.contains("ended (9001 T02")
+        && stuck
+            .stderr
+            .starts_with("pool-run: the pause since t not put back - ")
+        && stuck
+            .stderr
+            .ends_with("make pool-pause REASON=\"the GM stopped the run\" puts it back\n");
+    assert!(said, "{}{}", stuck.stdout, stuck.stderr);
+    std::fs::remove_dir_all(&scratch).unwrap();
+    assert!(pool_hold::run::read(&common).is_none());
+}

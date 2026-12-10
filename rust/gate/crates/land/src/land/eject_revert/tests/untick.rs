@@ -3,7 +3,10 @@
 //! written again) - and the round arbiter's fix the tick settled is reopened, its `done` row taken out. 2026-12-10: lane-382 ejected
 //! 477 T151 (034e01d555, repair r443) while T151 stood ticked by fe913f3c0f and `ask:t151-hold-three-occurrences` recorded done.
 
+use std::fmt::Write as _;
+
 use super::super::eject;
+use super::super::untick::put;
 use super::{World, NOW, TASKS_MD};
 
 const PART: &str = "specs/451-x/archive/tasks-done/001-T2-T2.md";
@@ -35,7 +38,7 @@ fn ticked_world(tag: &str, ticked: &[&str]) -> (World, String) {
             &format!("- [ ] {t} {words}\n      research: rendering\n"),
             "",
         );
-        part += &format!("- [x] {t} {words}\n      research: rendering\n      verify: DONE. reached develop by check-1\n");
+        let _ = write!(part, "- [x] {t} {words}\n      research: rendering\n      verify: DONE. reached develop by check-1\n");
     }
     let tasks: Vec<String> = ticked
         .iter()
@@ -195,4 +198,149 @@ fn a_flat_tasks_done_gives_its_block_back_to_the_end_of_a_tasks_md_with_no_last_
     );
     assert_eq!(w.at(&revert, done).as_deref(), Some(""));
     assert_eq!(w.log()[1]["unticked"], "T2");
+}
+
+/// Two tasks of the change ticked by one commit are both unticked, that tick taken back once and both their fixes reopened.
+#[test]
+fn two_tasks_of_the_change_ticked_by_one_commit_are_both_unticked() {
+    let (w, change) = ticked_world("eject-untick-both", &["T2", "T3"]);
+    let mut ejection = w.ejection(&change);
+    ejection.tasks = vec!["T2".to_owned(), "T3".to_owned()];
+    assert!(eject(&w.tree, NOW, &ejection).is_ok());
+    let revert = w.staging();
+    let tasks = w.at(&revert, TASKS_MD).unwrap();
+    assert!(
+        tasks.contains("- [ ] T2 c\n      research: rendering\n- [ ] T3 d\n"),
+        "{tasks}"
+    );
+    assert_eq!(w.at(&revert, ARBITER).as_deref(), Some(RULING));
+    assert_eq!(w.log()[1]["unticked"], "T2 T3");
+    assert_eq!(
+        w.log()[1]["reopened"],
+        serde_json::json!(["ask:t2-fix", "ask:t3-fix"])
+    );
+    let message = git_message(&w, &revert);
+    assert!(message.contains("T2 T3 unticked, its tick "), "{message}");
+}
+
+/// The revert commit's message.
+fn git_message(w: &World, rev: &str) -> String {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&w.root)
+        .args(["log", "-1", "--format=%B", rev])
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+/// A block put back orders among lettered ids (`T1a`), and a tick's `arbiter.jsonl` line that is no row of its task (a torn line)
+/// is kept: nothing reopened.
+#[test]
+fn a_lettered_id_orders_the_block_and_a_torn_arbiter_line_reopens_nothing() {
+    let done = "specs/451-x/tasks-done.md";
+    let w = World::new(
+        "eject-untick-lettered",
+        &[
+            (TASKS_MD, "- [ ] T1a a\n- [ ] T2 c\n- [ ] T3b d\n"),
+            (ARBITER, RULING),
+        ],
+    );
+    let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    let torn = format!("{RULING}{{\"fix_of\": torn\n");
+    w.on_staging(
+        "451 T2 ticked",
+        &[
+            (TASKS_MD, "- [ ] T1a a\n- [ ] T3b d\n"),
+            (done, "- [x] T2 c\n"),
+            (ARBITER, &torn),
+        ],
+    );
+    assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
+    let revert = w.staging();
+    assert_eq!(
+        w.at(&revert, TASKS_MD).as_deref(),
+        Some("- [ ] T1a a\n- [ ] T2 c\n- [ ] T3b d\n")
+    );
+    assert_eq!(w.at(&revert, ARBITER), Some(torn));
+    assert_eq!(w.log()[1]["unticked"], "T2");
+    assert_eq!(w.log()[1]["reopened"], serde_json::json!([]));
+}
+
+/// A tick whose open block cannot be found - it changed no tasks.md, or the tasks.md it took the block from is gone at the tip - is
+/// left ticked and named `ticked` (477 T264).
+#[test]
+fn a_tick_whose_open_block_or_its_file_is_gone_stays_ticked() {
+    let done = "specs/451-x/tasks-done.md";
+    // the tick changed tasks-done.md and a new tasks part alone (no tasks.md it held T2 in): no open block to put back
+    let w = World::new("eject-untick-no-block", &[(TASKS_MD, "- [ ] T2 c\n")]);
+    let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    let part = "specs/451-x/tasks/002.md";
+    w.on_staging(
+        "451 T2 ticked",
+        &[(done, "- [x] T2 c\n"), (part, "- [ ] T9 z\n")],
+    );
+    assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
+    assert_eq!(w.at(&w.staging(), done).as_deref(), Some("- [x] T2 c\n"));
+    assert_eq!(w.log()[1]["unticked"], "");
+    assert_eq!(w.log()[1]["ticked"], "T2");
+    // the tasks.md the tick took the block from removed since
+    let w = World::new("eject-untick-no-file", &[(TASKS_MD, "- [ ] T2 c\n")]);
+    let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    w.on_staging(
+        "451 T2 ticked",
+        &[(TASKS_MD, "# Tasks\n"), (done, "- [x] T2 c\n")],
+    );
+    w.on_staging("451: tasks.md gone", &[(TASKS_MD, "")]);
+    assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
+    assert_eq!(w.at(&w.staging(), done).as_deref(), Some("- [x] T2 c\n"));
+    assert_eq!(w.log()[1]["unticked"], "");
+}
+
+/// An untick that cannot write (the archive's note a directory) stops the eject, nothing moved and the tree back at the tip.
+#[test]
+fn an_untick_that_cannot_write_stops_the_eject_and_moves_nothing() {
+    let w = World::new("eject-untick-unwritable", &[(TASKS_MD, OPEN)]);
+    let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    let open = OPEN.replace("- [ ] T2 c\n      research: rendering\n", "");
+    let index = "{\n  \"parts\": {\"tasks-done.md\": [\"tasks-done/001-T2-T2.md\"]},\n  \"tasks\": {\"tasks-done.md\": {\"T2\": [\"tasks-done/001-T2-T2.md\"]}}\n}\n";
+    w.on_staging(
+        "451 T2 ticked",
+        &[
+            (TASKS_MD, &open),
+            (
+                PART,
+                &format!("{HEAD}- [x] T2 c\n      research: rendering\n"),
+            ),
+            (INDEX, index),
+            (
+                "specs/451-x/archive/INDEX.md/held",
+                "a directory where the note goes\n",
+            ),
+        ],
+    );
+    let tip = w.staging();
+    let why = eject(&w.tree, NOW, &w.ejection(&change)).unwrap_err();
+    assert!(why.contains("INDEX.md"), "{why}");
+    assert_eq!(w.staging(), tip);
+    let status = git_status(&w);
+    assert!(status.is_empty(), "{status}");
+}
+
+/// The tree's `git status --porcelain`.
+fn git_status(w: &World) -> String {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&w.tree)
+        .args(["status", "--porcelain"])
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+#[test]
+fn a_write_that_fails_is_named_with_its_path() {
+    let dir = l7r_shared::tempdir::TempDir::new("eject-untick-put");
+    let why = put(dir.path(), "no/such/dir/tasks.md", "x").unwrap_err();
+    assert!(why.starts_with("no/such/dir/tasks.md: "), "{why}");
 }

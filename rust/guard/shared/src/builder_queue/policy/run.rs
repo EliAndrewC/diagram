@@ -130,16 +130,12 @@ pub fn open(clone: &Path, name: &str) -> bool {
     })
 }
 
-/// The run's place of the work `w`: its first listed task's, or its repair id's; none off the list.
+/// The run's place of the work `w`: its first listed task's; none off the list. A repair is never asked: [`order`] ranks an owed
+/// repair first, as the policy does.
 fn place(run: &Run, w: &Work) -> Option<usize> {
-    let by_id = match &w.source {
-        Source::Repair(id) => run.place(id),
-        _ => None,
-    };
     w.tasks
         .iter()
         .filter_map(|t| run.place(&format!("{} {t}", w.key)))
-        .chain(by_id)
         .min()
 }
 
