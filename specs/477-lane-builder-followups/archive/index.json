@@ -729,13 +729,15 @@
         "plan-done/076-T01-T01.md"
       ],
       "T295": [
-        "plan-done/077-T295-T295.md"
+        "plan-done/077-T295-T295.md",
+        "plan-done/095-T295-T332.md"
       ],
       "T331": [
         "plan-done/078-T331-T331.md"
       ],
       "T332": [
-        "plan-done/079-T332-T332.md"
+        "plan-done/079-T332-T332.md",
+        "plan-done/095-T295-T332.md"
       ],
       "T306": [
         "plan-done/080-T306-T306.md"
@@ -1863,7 +1865,8 @@
       "plan-done/091-T336-T336.md",
       "plan-done/092-T328-T335.md",
       "plan-done/093-T341-T341.md",
-      "plan-done/094-T337-T337.md"
+      "plan-done/094-T337-T337.md",
+      "plan-done/095-T295-T332.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T02-T18.md",
