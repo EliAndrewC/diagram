@@ -10,7 +10,7 @@
       research: rendering
       folded in: rust/guard/src/guards/coordinator_hooks/logs.rs's header calls the log-script rule (d) while coordinator_hooks.rs and the pilot's CLAUDE.md and why.md name it (e) ((d) is every other file): renumber logs.rs's header to (e) (found by 483 T03)
       verify: DONE. landed in batch 483:T03+484:T22: 483 T03: the pilot ident COORDINATOR_ONLY_ORCHESTRATES in the new layout - CLAUDE.md card, why.md, history.md entry, summary on its citation - landed by the lane, batch lane-319
-- [x] T04 (fix) 482's proposal for docs/process/coverage-sources.md's format written in 483's folder, not built (plan D8)
+- [x] T04 [kind: docs/tooling] (fix) 482's proposal for docs/process/coverage-sources.md's format written in 483's folder, not built (plan D8)
       research: rendering
       verify: DONE. landed in batch 483:T04+483:T01+483:T02+484:T11+484:T12+477:T168+477:T167+477:T169+477:T166+477:T171+477:T172: 483 T04: 482's proposal for coverage-sources.md's format, written in 483's folder, not built; 483 T01: check-process-idents, the process claims' fingerprint, both bundles and the process-drift and claims-triage contracts read the old and the new ident layout and refuse a mix; 483 T02: a citation carries its ident's summary word for word (check process-idents), and make process-cite IDENT= rewrites every citation of an ident to carry it - landed by the lane, batch lane-316
 - [x] T05 rust/guard/src/guards/coordinator_hooks/logs.rs's header calls the log-script rule (d) while coordinator_hooks.rs and the pilot's CLAUDE.md and why.md name it (e) ((d) is every other file): renumber logs.rs's header to (e) (found by 483 T03) Withdrawn 2026-12-08: folded into T03

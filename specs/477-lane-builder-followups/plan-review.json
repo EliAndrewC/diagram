@@ -1513,6 +1513,68 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T343": {
+   "section_sha256": "14bb186a71d947632de724b3a96ebf158d40021338ed6d10000e508874809700",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T343-D1",
+     "summary": "Five kinds (structural, mechanism, local, speed, docs) crossed with two domains (tooling, map); measurement and docs merged into one kind.",
+     "class": "within",
+     "why": "The GM asked for categories and named examples (structural vs minor, tooling vs map code) while saying he has no principled list; a five-kind set covering his examples, crossed with exactly his two domains, carries the request without narrowing it."
+    },
+    {
+     "id": "T343-D2",
+     "summary": "Each kind's expected follow-up rate is a GUESS knob (structural 1.5 ... local 0.1), retuned by T304/T305 from measured means.",
+     "class": "within",
+     "why": "The GM: 'for some types of tasks, we should expect a minimal amount of follow-up ... for other types ... a higher number'. Writing an expected rate down per kind serves that directly; marking them GUESS with retuning by the trial's check-ins narrows nothing."
+    },
+    {
+     "id": "T343-D3",
+     "summary": "make task-add asks for and refuses a box with no kind tag; FOLD_INTO notes (no line of their own) are not asked; the tier review's carry tags each carried finding itself as local/<domain of the first tagged change it names>, else local/tooling, keeping a title already tagged; test entry cli_with asks none.",
+     "class": "within",
+     "why": "Round 1 ruled an untagged carried finding NOT LEGITIMATE because it would later count as untagged. Every line-bearing filing path now carries a tag: task-add by refusal, the carry by tagging itself. Calling a review finding on a landed change a local fix, in its parent's domain, is a classification judgment inside the categorization the GM asked for, not a carve-out from it, and the finding still rolls up to its parent's kind in figure (1), which is what the GM's ratio reads. A FOLD_INTO note adds no task, so it opens nothing to count. cli_with is a test harness entry, and cli_kind_with pins the path that asks for the tag."
+    },
+    {
+     "id": "T343-D4",
+     "summary": "The builder brief's FILE line is not changed to name KIND= (the measured 2,019-char block exceeds the 2,000 cap); common.md and the refusal name the form instead.",
+     "class": "within",
+     "why": "The refusal still enforces the tag on every task-add filing, and the form is named where every builder reads it. Where a hint appears is a presentation choice and narrows nothing the GM asked for."
+    },
+    {
+     "id": "T343-D5",
+     "summary": "A follow-up's parent is attributed by the change that shook it out (boxes its diff adds, findings carried), the existing figure (1) attribution; prose parents are not parsed.",
+     "class": "within",
+     "why": "The GM asked to split the existing ratio by category ('not as a single number only, though the overall number does matter'). Rolling the existing figure's own attribution up to the parent's kind does exactly that. The 'names its parent' wording is the session's task line, not the GM's words, and the rollup it describes is delivered."
+    },
+    {
+     "id": "T343-D6",
+     "summary": "Backfill of 2026-12-08/09 boxes tags only lines whose words show their kind (79 of 256); the other 177 stay untagged rather than guessed.",
+     "class": "within",
+     "why": "The GM's words ask for no backfill; the task line's own backfill clause is conditioned on 'where their lines show it', and the plan follows that condition."
+    },
+    {
+     "id": "T343-D7",
+     "summary": "land's two carry tests file through task-add's own entry with a [kind: local/tooling] title, and their expected lines carry it.",
+     "class": "within",
+     "why": "Test fixtures follow the new filing rule; no scope change."
+    },
+    {
+     "id": "T343-D8",
+     "summary": "The single reader of a line's kind is l7r_gate_core::change_kind::of, placed in the gate's core crate (for 477 T344's limits by kind).",
+     "class": "within",
+     "why": "Code placement; it settles nothing about what is asked."
+    },
+    {
+     "id": "T343-left-T347",
+     "summary": "Tool and guard messages that print 'make task-add F= TITLE=' without KIND= are left (following one is refused once, the refusal naming the form); filed as T347, to land before T304.",
+     "class": "within",
+     "why": "Leaving these messages narrows nothing in the categorization the GM asked for. The friction this change introduces is a single refusal that names the correct form, so no work is lost or mis-recorded, and it is filed with an ordering that lands it before the check-in that reads the by-kind rows."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2076,6 +2138,18 @@
   },
   "### T151 (the round arbiter's ruling ask:t151-hold-three-occurrences: three snapshot batches - lane-292, lane-369, lane-375 - refused on first-pass rows naming no change and no file, each ended by hand)": {
    "sha256": "fc01d8987a36efcf7d794b03998a50bddde92a07148e0f1c4f6f44aedb5b6e21",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T343 (the GM, 2026-12-10, `request.md`: judge the follow-ups a change shakes out \"by category\" beside the one overall ratio - structural against minor, tooling against map code)": {
+   "sha256": "740529f970201bc84a01fd773d9071034560c7bd35fc4ad2644c218ccbf2f808",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T343 Approach (checklist part A)": {
+   "sha256": "2aeea02a4282cf1d382f311139a5cfd6d52fd3f4eb285668ab94d526852a3993",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
@@ -4984,6 +5058,168 @@
      "summary": "The placeholder block '### T151 (<why: ...>)' is removed.",
      "class": "within",
      "why": "An unfilled template duplicate of the real T151 section; its removal drops no content."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T343 (the GM, 2026-12-10, `request.md`: judge the follow-ups a change shakes out \"by category\" beside the one overall ratio - structural against minor, tooling against map code)",
+    "### T343 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T343-D1",
+     "summary": "five kinds (structural, mechanism, local, speed, docs), measurement and docs one kind",
+     "class": "within",
+     "why": "Standard used for every decision here: the GM's 2026-12-10 words and their purpose (judge the follow-up ratio by category beside the overall number); the task line is the session's build and no FR covers T343. The GM gave no principled list ('structural changes versus minor changes, etc.'), so choosing one is inside the ask."
+    },
+    {
+     "id": "T343-domains",
+     "summary": "two domains, tooling and map",
+     "class": "within",
+     "why": "The GM's own words: 'changes to tooling versus changes to the actual map code'."
+    },
+    {
+     "id": "T343-D2",
+     "summary": "expected rates per kind as GUESS knobs, retuned at T304/T305",
+     "class": "within",
+     "why": "Serves 'for some types of tasks, we should expect a minimal amount of follow-up tasks ... for other types ... a higher number'."
+    },
+    {
+     "id": "T343-D3a",
+     "summary": "make task-add asks and refuses a box with no kind tag",
+     "class": "within",
+     "why": "Setting the category at filing is how every change becomes countable by category; it widens nothing the GM excluded."
+    },
+    {
+     "id": "T343-D3b",
+     "summary": "a FOLD_INTO note is not asked a kind",
+     "class": "within",
+     "why": "It writes no task line of its own, so there is nothing to tag."
+    },
+    {
+     "id": "T343-D3c",
+     "summary": "the older test entry cli_with asks no kind; cli_kind_with carries the asked path",
+     "class": "within",
+     "why": "A test harness entry, on the block's word that it is test-only (not verifiable from the bundle); the production entry refuses."
+    },
+    {
+     "id": "T343-D3d",
+     "summary": "the tier review's carried finding (cli_wrote) is filed with no kind tag",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "By THE FIGURES' own rule a change's kind is the first tag on its task lines, else 'untagged', so every carried finding, when later worked and landed as its own change, is counted untagged: its own follow-ups are judged by no category. The rollup only places it as a follow-up of its parent; it does not give it a kind as a change. That is the largest single class of minor fixes - the backfill counted 39 carried findings among 256 boxes in two days and tagged all 39 local/tooling - so the 'local' row, the paradigm of the GM's 'minimal amount of follow-up' case, loses its main members by design: purpose-level, not word-level. The stated ground, 'the lane cannot judge the work's kind', is contradicted by the same block's BACKFILL, which judged those 39 from their lines alone. Not physically impossible, not implied by the GM's words, and applying the rule does not defeat the request's purpose. Fix: the carry writes a kind (the review lane names it, or a stated default such as local/<the parent's domain> as the backfill applied), or the plan states another point at which a carried finding gets its kind before it lands."
+    },
+    {
+     "id": "T343-D4",
+     "summary": "brief's FILE line unchanged (2,000-char cap); common.md and the refusal name KIND=",
+     "class": "within",
+     "why": "How builders learn the form; narrows nothing the GM asked."
+    },
+    {
+     "id": "T343-D5",
+     "summary": "a follow-up's parent is the change whose diff adds the box, plus its carried findings; prose parents not parsed",
+     "class": "within",
+     "why": "Under the GM's-words standard: he asked to judge the existing tasks-closed-to-opened ratio by category, and this keeps that ratio's existing definition of a follow-up. The block gives no count of follow-ups filed outside their parent's diff (filed later by hand), which this attribution would not roll up."
+    },
+    {
+     "id": "T343-untagged-first-tag",
+     "summary": "a change with no tag counts as 'untagged'; with several task lines the first well-formed tag wins",
+     "class": "within",
+     "why": "Mechanics of reading the category; the overall figure still counts every change."
+    },
+    {
+     "id": "T343-D6",
+     "summary": "backfill of 2026-12-08T00:00..2026-12-10T00:00 judged by the line's words only; 177 of 256 left untagged",
+     "class": "within",
+     "why": "The GM said nothing of a backfill; the task line's own condition is 'where their lines show it', which this follows."
+    },
+    {
+     "id": "T343-D7",
+     "summary": "land's two carry tests file through task-add's entry with their own tag",
+     "class": "within",
+     "why": "Test fixtures following the new filing rule."
+    },
+    {
+     "id": "T343-D8",
+     "summary": "one reader change_kind::of in the gate core crate, for 477 T344",
+     "class": "within",
+     "why": "Placement of code; decides nothing about what is categorized or reported."
+    },
+    {
+     "id": "T343-T347",
+     "summary": "tool and guard messages still print make task-add without KIND=; left, filed as T347 to land before T304",
+     "class": "within",
+     "why": "A wrong message the change introduces, filed and ordered before the check-in that reads the rows; it does not narrow by-category judging, and the refusal names the form."
+    }
+   ],
+   "tasks": [
+    "T343"
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T343 (the GM, 2026-12-10, `request.md`: judge the follow-ups a change shakes out \"by category\" beside the one overall ratio - structural against minor, tooling against map code)",
+    "### T343 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T343-D1",
+     "summary": "Five kinds (structural, mechanism, local, speed, docs) crossed with two domains (tooling, map); measurement and docs merged into one kind.",
+     "class": "within",
+     "why": "The GM asked for categories and named examples (structural vs minor, tooling vs map code) while saying he has no principled list; a five-kind set covering his examples, crossed with exactly his two domains, carries the request without narrowing it."
+    },
+    {
+     "id": "T343-D2",
+     "summary": "Each kind's expected follow-up rate is a GUESS knob (structural 1.5 ... local 0.1), retuned by T304/T305 from measured means.",
+     "class": "within",
+     "why": "The GM: 'for some types of tasks, we should expect a minimal amount of follow-up ... for other types ... a higher number'. Writing an expected rate down per kind serves that directly; marking them GUESS with retuning by the trial's check-ins narrows nothing."
+    },
+    {
+     "id": "T343-D3",
+     "summary": "make task-add asks for and refuses a box with no kind tag; FOLD_INTO notes (no line of their own) are not asked; the tier review's carry tags each carried finding itself as local/<domain of the first tagged change it names>, else local/tooling, keeping a title already tagged; test entry cli_with asks none.",
+     "class": "within",
+     "why": "Round 1 ruled an untagged carried finding NOT LEGITIMATE because it would later count as untagged. Every line-bearing filing path now carries a tag: task-add by refusal, the carry by tagging itself. Calling a review finding on a landed change a local fix, in its parent's domain, is a classification judgment inside the categorization the GM asked for, not a carve-out from it, and the finding still rolls up to its parent's kind in figure (1), which is what the GM's ratio reads. A FOLD_INTO note adds no task, so it opens nothing to count. cli_with is a test harness entry, and cli_kind_with pins the path that asks for the tag."
+    },
+    {
+     "id": "T343-D4",
+     "summary": "The builder brief's FILE line is not changed to name KIND= (the measured 2,019-char block exceeds the 2,000 cap); common.md and the refusal name the form instead.",
+     "class": "within",
+     "why": "The refusal still enforces the tag on every task-add filing, and the form is named where every builder reads it. Where a hint appears is a presentation choice and narrows nothing the GM asked for."
+    },
+    {
+     "id": "T343-D5",
+     "summary": "A follow-up's parent is attributed by the change that shook it out (boxes its diff adds, findings carried), the existing figure (1) attribution; prose parents are not parsed.",
+     "class": "within",
+     "why": "The GM asked to split the existing ratio by category ('not as a single number only, though the overall number does matter'). Rolling the existing figure's own attribution up to the parent's kind does exactly that. The 'names its parent' wording is the session's task line, not the GM's words, and the rollup it describes is delivered."
+    },
+    {
+     "id": "T343-D6",
+     "summary": "Backfill of 2026-12-08/09 boxes tags only lines whose words show their kind (79 of 256); the other 177 stay untagged rather than guessed.",
+     "class": "within",
+     "why": "The GM's words ask for no backfill; the task line's own backfill clause is conditioned on 'where their lines show it', and the plan follows that condition."
+    },
+    {
+     "id": "T343-D7",
+     "summary": "land's two carry tests file through task-add's own entry with a [kind: local/tooling] title, and their expected lines carry it.",
+     "class": "within",
+     "why": "Test fixtures follow the new filing rule; no scope change."
+    },
+    {
+     "id": "T343-D8",
+     "summary": "The single reader of a line's kind is l7r_gate_core::change_kind::of, placed in the gate's core crate (for 477 T344's limits by kind).",
+     "class": "within",
+     "why": "Code placement; it settles nothing about what is asked."
+    },
+    {
+     "id": "T343-left-T347",
+     "summary": "Tool and guard messages that print 'make task-add F= TITLE=' without KIND= are left (following one is refused once, the refusal naming the form); filed as T347, to land before T304.",
+     "class": "within",
+     "why": "Leaving these messages narrows nothing in the categorization the GM asked for. The friction this change introduces is a single refusal that names the correct form, so no work is lost or mis-recorded, and it is filed with an ordering that lands it before the check-in that reads the by-kind rows."
     }
    ]
   }

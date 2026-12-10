@@ -37,7 +37,7 @@ fn a_filed_section_merged_by_section_then_merged_back_is_clean() {
             &clone.to_string_lossy(),
         ],
     );
-    filed(&clone, "the clone's find");
+    filed(&clone, "[kind: local/tooling] the clone's find");
     let ours = base.replace("Its words.", "Its filled words.");
     commit(&root, "staging fills T9", &[(PLAN, &ours)]);
     let theirs = std::fs::read_to_string(clone.join(PLAN)).unwrap();

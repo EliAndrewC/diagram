@@ -68,3 +68,28 @@ They are 477 T304 (part 3) and T305 (part 4), each queued waiting on the session
 | knob (where) | value | label | the data that retunes it |
 |---|---|---|---|
 | `review-tier` (`docs/settings/switches.json`, read by `rust/guard/shared/src/tiers.rs` `review_tier`) | `builder` | GUESS (a trial, 477 T290) | the five figures above, at parts 3 and 4 |
+
+## Follow-ups by the kind of change (477 T343)
+
+The GM, 2026-12-10 (`specs/477-lane-builder-followups/request.md`, the paragraph beginning "So we've talked about the ratio"):
+for some kinds of task a follow-up is rare, for others many are reasonable, so figure (1) is judged "by category" beside the
+overall number. Every task carries a kind tag set at filing, `make task-add KIND=<kind>/<domain>` writing `[kind: <kind>/<domain>]`
+on its line (`rust/gate/crates/core/src/change_kind.rs`); the domain is `tooling` (the lane, builders, guards, reviews) or `map`
+(the map engine, its research and pages). A follow-up names its parent by the forms already in use (a hand-in's `Leaves open: X ->
+Y`, a carried finding's `finding f<n> (..., on <commit>, <task>)`, a builder's `filed by <task>'s builder`) and ROLLS UP to the
+parent's kind: `make pre-review-figures` counts each box a change's own diff adds and each finding on it carried as a task under the
+kind of the change's own tasks (an untagged change as `untagged`), each kind's mean printed beside its expected rate. The check-ins
+(parts 3 and 4) read these rows beside the overall figure.
+
+| kind | what | expected follow-ups a landed change | how it moves | label |
+|---|---|---|---|---|
+| `structural` | changes a rule many parts rely on | 1.5 | high, falling fast as the parts settle | GUESS |
+| `mechanism` | a new mechanism: a tool, a check, a record | 0.8 | falling as it is first used | GUESS |
+| `local` | a local fix | 0.1 | near zero | GUESS |
+| `speed` | the same outcome, faster or cheaper | 0.4 | the next cost found | GUESS |
+| `docs` | a measurement, a record or docs | 0.1 | near zero | GUESS |
+
+Each rate is a GUESS from 477 T343's task line on the GM's words (structural high but falling fast, local fix near zero) and the baseline's 0.62 over every
+kind together; the code holds them at `KINDS` (cited `PROCESS: BUILDER_PRE_REVIEW`), and parts 3 and 4 retune each from its kind's
+measured mean. The tasks filed 2026-12-08 and 09 were backfilled where their lines show the kind (a carried tier-review finding a
+local fix, a timing or instruction-count target speed, a measurement or audit docs); the rest stand untagged.

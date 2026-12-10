@@ -325,3 +325,71 @@ fn a_builder_s_reading_passes_by_what_is_no_record_of_its_times() {
         ("477", "T5", "fix", 10.0)
     );
 }
+
+/// 477 T343: figure (1) by the kind of change each landed change's tasks carry (`[kind: <kind>/<domain>]`, read from the tree's
+/// tasks.md and its archive), its follow-ups counted under it, beside each kind's expected rate; a change whose tasks carry no tag
+/// counted as untagged.
+#[test]
+fn the_follow_ups_are_counted_by_the_kind_of_the_change_that_shook_them_out() {
+    let dir = repo("pre-review-kinds");
+    let root = dir.path();
+    let until = (super::super::tool_yield::now() / 60.0).floor() * 60.0 + 3600.0;
+    let h = |hours: f64| iso_of(until - hours * 3600.0);
+    let c1 = change(
+        root,
+        "specs/477-x/tasks.md",
+        "- [ ] T1 [kind: structural/tooling] one\n- [ ] T5 filed\n- [ ] T6 filed\n",
+        "477 T1: a rule moved",
+    );
+    let c2 = change(
+        root,
+        "specs/477-x/archive/tasks-done/001-T2-T2.md",
+        "# part\n\n- [x] T2 [bugfix] [kind: local/tooling] two\n",
+        "477 T2: a fix",
+    );
+    let c3 = change(
+        root,
+        "specs/477-x/tasks-done.md",
+        "- [x] T2 an older copy, untagged, read before the archive\n- [x] T3 three, untagged\n- [x] T4 [kind: soon/x] bad\n",
+        "477 T3,T4: other",
+    );
+    let c4 = change(root, "c.txt", "c", "no task named");
+    let landed =
+        json!({"utc": h(2.0), "event": "landed", "batch": "b1", "landed": [c1, c2, c3, c4]})
+            .to_string();
+    let findings = [
+        json!({"utc": h(1.0), "event": "finding", "id": "f1", "commit": c2, "class": "edge"})
+            .to_string(),
+        json!({"utc": h(1.0), "event": "deferred", "id": "f1", "task": "477 T9"}).to_string(),
+    ];
+    let common = root.join(".git");
+    put(&common, "l7r-lane/lane.jsonl", &(landed + "\n"));
+    put(
+        &common,
+        "l7r-lane/findings.jsonl",
+        &(findings.join("\n") + "\n"),
+    );
+    let projects = scratch("pre-review-kinds-projects");
+    let said = cli(
+        &words(&[
+            "--common",
+            &common.display().to_string(),
+            "--until",
+            &iso_of(until),
+        ]),
+        root,
+        projects.path(),
+        until,
+    );
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let s = said.stdout;
+    for line in [
+        "(1) by the kind of change (477 T343; a follow-up counted under the change that shook it out): filed and carried a landed change, against the kind's expected rate",
+        "    structural/tooling  n=1 mean=3.00  expected 1.50 (high, falling fast as the parts settle)",
+        "    local/tooling       n=1 mean=1.00  expected 0.10 (near zero)",
+        "    untagged            n=2 mean=0.00",
+    ] {
+        assert!(s.contains(line), "{line}\n---\n{s}");
+    }
+    assert!(!s.contains("speed/"), "{s}");
+}

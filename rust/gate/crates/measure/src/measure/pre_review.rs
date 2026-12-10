@@ -12,6 +12,8 @@
 //! - (1) its builder-filed boxes (the `+- [ ] T<n>` lines its `specs/*/tasks.md` diff adds) and its carried findings (a `finding` of
 //!   `l7r-lane/findings.jsonl` naming the change with a `deferred` line); (2) its `finding` lines; (3) changes over the window's
 //!   hours, and over the last changes' span from the first landing to the last (N-1 over it), each cut to 2 places as `bc` cut it.
+//! - (1) BY KIND (477 T343, `kinds.rs`): each change under the kind tag its tasks carry, its follow-ups rolled up to it, beside the
+//!   kind's expected rate.
 //! - (4), (5): a BUILDER is a transcript under a `-diagram*` project of `--projects` whose first user prompt carries a
 //!   `BUILDER-BRIEF <feature> T<n> KIND=<kind>` line, last written at or after the window's start and starting in it: its wall
 //!   minutes its last timestamp less its first, to the second, cut to a tenth; its tokens `measure spent`'s fold. A TASK's figure
@@ -40,6 +42,7 @@ use super::task_time::iso_of;
 use crate::Reply;
 
 mod builders;
+mod kinds;
 pub use builders::Builder;
 
 /// The window's hours where `--hours` is not given: the baseline's W7 (477 T289).
@@ -71,6 +74,8 @@ struct Change {
     filed: usize,
     findings: usize,
     carried: usize,
+    /// The kind tag its tasks carry, written `<kind>/<domain>`, or `untagged` (477 T343).
+    kind: String,
 }
 
 /// What is asked, its times read.
@@ -237,6 +242,7 @@ fn changes(lane: &[Value], findings: &[Value], root: &Path, until: f64) -> Vec<C
         .filter(|f| is(f, "deferred"))
         .filter_map(|f| f["id"].as_str())
         .collect();
+    let mut lines = kinds::Lines::default();
     let mut out = Vec::new();
     for e in lane.iter().filter(|e| is(e, "landed") && at(e) < until) {
         for sha in e["landed"]
@@ -247,6 +253,9 @@ fn changes(lane: &[Value], findings: &[Value], root: &Path, until: f64) -> Vec<C
         {
             let of = |f: &&Value| is(f, "finding") && f["commit"] == sha;
             let (named, filed) = subject_and_boxes(root, sha);
+            let kind = lines
+                .kind(root, named.as_deref())
+                .map_or_else(|| kinds::UNTAGGED.to_owned(), |t| t.written());
             out.push(Change {
                 utc: e["utc"].as_str().unwrap_or_default().to_owned(),
                 at: at(e),
@@ -260,6 +269,7 @@ fn changes(lane: &[Value], findings: &[Value], root: &Path, until: f64) -> Vec<C
                     .filter(of)
                     .filter(|f| f["id"].as_str().is_some_and(|i| deferred.contains(i)))
                     .count(),
+                kind,
             });
         }
     }
@@ -346,6 +356,7 @@ fn follow_ups(out: &mut String, label: &str, rows: &[Change]) {
         "    both, per change:                        {}",
         stats(&col(rows, |c| c.filed + c.carried))
     );
+    kinds::by_kind(out, rows);
     let _ = writeln!(
         out,
         "(2) tier-review findings per landed change: {}",

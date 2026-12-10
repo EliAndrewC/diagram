@@ -4,6 +4,7 @@
 //! the test helpers the other crates' tests build on.
 
 pub mod build;
+pub mod change_kind;
 pub mod checks;
 pub mod checks_door;
 pub mod codeid;

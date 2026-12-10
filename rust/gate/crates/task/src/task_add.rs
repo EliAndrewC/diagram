@@ -59,7 +59,7 @@ use id::RESERVED;
 use id::{next_id, release, reserve};
 
 /// The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [REGRESSES=<commit or task>] [FILES=\"<paths>\"] [FOLD_INTO=T<n>]\n";
+const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FILES=\"<paths>\"] [FOLD_INTO=T<n>]\n";
 
 const PHYSICAL: &str ="      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited\n";
 
@@ -151,7 +151,13 @@ fn lacks_red_exit(section: &str) -> bool {
 /// `l7r-gate task-add ...` from `cwd`, `title` what `TASK_TITLE` says; `QUICK_OK` from the environment.
 #[must_use]
 pub fn cli(words: &[String], cwd: &Path, title: &str) -> Reply {
-    cli_with(words, cwd, title, &process_env)
+    cli_kind_with(words, cwd, title, &process_env)
+}
+
+/// [`cli`]'s own filing, with the environment's variables read through `env`: the kind tag asked of every box (477 T343,
+/// [`kind`]), where `cli_with`, the older tests' entry, and [`cli_wrote`], the tier review's carry, ask none.
+pub(crate) fn cli_kind_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
+    cli_into(words, cwd, title, env, &mut wrote::Wrote::default(), true)
 }
 
 /// [`cli`], and what the filing wrote ([`wrote::Wrote`]): each file and the exact text a filing it KEPT put into it (its box, its
@@ -170,7 +176,7 @@ pub(crate) fn cli_wrote_with(
     env: Env,
 ) -> (Reply, wrote::Wrote) {
     let mut wrote = wrote::Wrote::default();
-    let said = cli_into(words, cwd, title, env, &mut wrote);
+    let said = cli_into(words, cwd, title, env, &mut wrote, false);
     if said.code != 0 {
         wrote.inserted.clear();
     }
@@ -307,7 +313,7 @@ fn tag(title: &str, fix: bool, block: bool) -> String {
     }
 }
 
-/// The command line's words read (split out of [`cli_with`] for clippy's function length): `--physical`, `--performance`, the words
+/// The command line's words read (split out of `cli_into` for clippy's function length): `--physical`, `--performance`, the words
 /// left, `--section`'s file, and the title tagged by `--bugfix` and `--blocking`.
 fn flags(words: &[String], title: &str) -> (bool, bool, Vec<String>, String, String) {
     let physical = words.iter().any(|a| a == "--physical");
@@ -366,9 +372,11 @@ fn tree_of(root: &Path, feature: &str, title: &str) -> Result<Option<released::R
         .map_or(Ok(released), Err)
 }
 
-/// [`cli`] with the environment's variables read through `env` (a closure in the tests).
+/// [`cli`] with the environment's variables read through `env` (a closure in the tests), asking no kind tag: the older tests' entry
+/// (477 T343), whose filings keep their exact lines.
+#[cfg(test)]
 pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
-    cli_into(words, cwd, title, env, &mut wrote::Wrote::default())
+    cli_into(words, cwd, title, env, &mut wrote::Wrote::default(), false)
 }
 
 /// 477 T140: a title over lines (a carried finding's list) filed as one line, so its box stays whole; a one-line title as given.
@@ -384,13 +392,14 @@ fn one_line(title: &str) -> std::borrow::Cow<'_, str> {
     }
 }
 
-/// [`cli_with`], what the filing wrote put into `wrote` ([`cli_wrote`]).
+/// `cli_with`, what the filing wrote put into `wrote` ([`cli_wrote`]); `need_kind` where a box must carry its kind tag.
 fn cli_into(
     words: &[String],
     cwd: &Path,
     title: &str,
     env: Env,
     wrote: &mut wrote::Wrote,
+    need_kind: bool,
 ) -> Reply {
     let joined = one_line(title);
     let (physical, performance, args, section, tagged) = flags(words, &joined);
@@ -398,7 +407,10 @@ fn cli_into(
     if args.len() != 1 || title.is_empty() {
         return reply(String::new(), USAGE.to_owned(), 2);
     }
-    let estimated = match regresses(title, env).and_then(|m| benefit(&m, performance, env)) {
+    let estimated = match regresses(title, env)
+        .and_then(|m| kind::written(&m, env, need_kind))
+        .and_then(|m| benefit(&m, performance, env))
+    {
         Ok(t) => t,
         Err(refused) => return refused,
     };
@@ -957,6 +969,7 @@ mod fold;
 mod held;
 mod id;
 pub mod in_flight;
+mod kind;
 mod quick;
 mod released;
 pub mod trivial;

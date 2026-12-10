@@ -44,8 +44,20 @@ pub(crate) struct Filed {
 /// `make task-add F=<feature> TITLE=<title>`'s own code run in `tree` (the session's clone, where `make tier-review` runs): the id
 /// its reply names and the text it wrote, or the reply's words where it filed nothing, with what its archive step moved.
 pub(super) fn file_task(tree: &Path, feature: &str, title: &str) -> Result<Filed, Refused> {
-    let (said, wrote) = l7r_gate_task::task_add::cli_wrote(&[feature.to_owned()], tree, title);
+    let title = kinded(tree, title);
+    let (said, wrote) = l7r_gate_task::task_add::cli_wrote(&[feature.to_owned()], tree, &title);
     filing_of(&said, wrote)
+}
+
+/// A carried finding's title with its kind tag (477 T343, its plan review: a finding filed untagged counts as no kind once it
+/// lands): `l7r_gate_core::change_kind::carried`'s, a local fix in the domain of the change it names, written after its leading
+/// tags; a title already tagged kept as it is.
+pub(super) fn kinded(tree: &Path, title: &str) -> String {
+    use l7r_gate_core::change_kind::{carried, of, tagged};
+    if of(title).is_some() {
+        return title.to_owned();
+    }
+    tagged(title, &carried(tree, title))
 }
 
 /// A `task-add` reply read as a filing: the id it names with the text it `wrote`, or the reply's words where it names none, with
@@ -425,3 +437,6 @@ impl Filed {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

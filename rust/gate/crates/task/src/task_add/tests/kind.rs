@@ -1,0 +1,108 @@
+//! 477 T343: `make task-add KIND=<kind>/<domain>` writes the kind tag (`[kind: <kind>/<domain>]`) after the line's leading tags, the
+//! mark `make pre-review-figures` counts follow-ups by (the GM 2026-12-10: judge them "by category").
+
+use l7r_gate_core::ci::fixtures::put;
+
+use super::{landed, quick_repo, words};
+use crate::tests::env_of;
+
+#[test]
+fn kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
+    let (_dir, root) = quick_repo("task-add-kind");
+    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    put(&root, "specs/9001-x/plan.md", "");
+    landed(&root);
+    let add = |w: &[&str], title: &str, env: &[(&str, &str)]| {
+        super::super::cli_with(&words(w), &root, title, &env_of(env))
+    };
+    let tasks = || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    // a form naming no kind: refused, nothing written, the form named
+    let r = add(
+        &["9001"],
+        "the gate refuses",
+        &[("TASK_KIND", "huge/tooling")],
+    );
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    assert!(
+        r.stderr
+            .contains("KIND=`huge/tooling` names no kind and domain: give KIND=<kind>/<domain>"),
+        "{}",
+        r.stderr
+    );
+    assert!(
+        tasks().ends_with("- [x] T01 done\n") && !tasks().contains("T02"),
+        "{}",
+        tasks()
+    );
+    // given beside a title carrying its own tag: refused, one asked for
+    let r = add(
+        &["9001"],
+        "[kind: local/map] x",
+        &[("TASK_KIND", "local/map")],
+    );
+    assert_eq!(r.code, 2);
+    assert!(
+        r.stderr
+            .contains("KIND= given, and the title carries its own [kind: ...]: give one"),
+        "{}",
+        r.stderr
+    );
+    // written after [bugfix] and the regression tag
+    let r = add(
+        &["9001", "--bugfix"],
+        "the gate refuses",
+        &[
+            ("TASK_KIND", "local fix/tooling"),
+            ("TASK_REGRESSES", "T01"),
+        ],
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        tasks().contains(
+            "- [ ] T02 [bugfix] [regresses: T01] [kind: local/tooling] the gate refuses\n"
+        ),
+        "{}",
+        tasks()
+    );
+}
+
+#[test]
+fn make_task_add_s_own_filing_asks_every_box_its_kind() {
+    let (_dir, root) = quick_repo("task-add-kind-asked");
+    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 open\n");
+    put(&root, "specs/9001-x/plan.md", "");
+    landed(&root);
+    let add = |title: &str, env: &[(&str, &str)]| {
+        super::super::cli_kind_with(&words(&["9001"]), &root, title, &env_of(env))
+    };
+    let tasks = || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    // none given: refused, nothing written, the form named
+    let r = add("a slip", &[]);
+    assert_eq!(r.code, 2);
+    assert!(r.stderr.contains("a task carries the kind of change it makes, which make pre-review-figures counts the follow-ups it shakes out by (477 T343, the GM 2026-12-10): give KIND=<kind>/<domain>"), "{}", r.stderr);
+    assert!(!tasks().contains("a slip"), "{}", tasks());
+    // a title's own tag, malformed: refused; well formed: filed as it is
+    let r = add("[kind: soon/x] a slip", &[]);
+    assert_eq!(r.code, 2);
+    assert!(
+        r.stderr
+            .contains("the title's kind tag: `soon/x` names no kind"),
+        "{}",
+        r.stderr
+    );
+    let r = add("[kind: speed/map] a slow page", &[]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        tasks().contains("- [ ] T02 [kind: speed/map] a slow page\n"),
+        "{}",
+        tasks()
+    );
+    // a note under another box has no line of its own: no kind asked
+    let r = add("a note", &[("TASK_FOLD_INTO", "T01")]);
+    assert!(
+        !r.stderr.contains("the kind of change it makes"),
+        "{}",
+        r.stderr
+    );
+    assert!(tasks().contains("a note"), "{}{}", r.stderr, tasks());
+}
