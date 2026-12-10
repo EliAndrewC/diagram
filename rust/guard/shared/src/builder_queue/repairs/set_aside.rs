@@ -7,17 +7,12 @@
 //!   open_fixes_in`) - made and pending on another task's landing (`arbiter-fix-landing.json` of the git common directory), or not
 //!   made yet - since its builder's hand-in would be refused at its tick the same way, until that fix's done row is on main. An entry
 //!   of the task the fix is pending on carries it, and an arbiter's own entry, a fix-up and a `main` entry are never held so.
-//!   So does an entry of the task a done row on `develop` or `staging` names (`(landed with <feature> <task>)`, 477 T352): its
-//!   landing ticked it and settled the fix there, the pending entry forgotten as it pushed, and the lane then ejected it - the
-//!   repair IS the fix. WHY: on 2026-12-10 `make builder-next` passed over 477 T151's repair r443 as waiting on
-//!   `ask:t151-hold-three-occurrences` (open, not yet made), the fix T151 built, and it was briefed by hand with a `SCHED_OK`.
 //!
 //! WHY: from ~04:10Z on 2026-12-05 r224 (463 T151), rehanding a change ejected because 468 T156's fix for
 //! `ask:tier-463-T149-T153-T155-stuck` was not yet on main, was the pool-idle Stop's pick at every turn (a `SCHED_OK` satisfied one
 //! Stop only), and the memory line's yield to an owed repair (470 T28) and the count's pass (470 T66), which read this offer, held
 //! room for it that refused every other tree. Passed over, it is said once, by `make builder-next`'s passed list, with its reason.
 // GUARD_EDIT_OK: feature 468 T163 - adding an operation, the lane repairs passed over as held, set aside or waiting on a tooling fix
-// GUARD_EDIT_OK: feature 477 T352 - the module's account of a repair that carries its fix through a done row on develop or staging
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -25,8 +20,6 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::{staged, Repair, FIXUP};
-// GUARD_EDIT_OK: feature 477 T352 - the branches a fix's done row is read on before it reaches main
-use crate::builder_queue::policy::on_main::{DEVELOP, STAGING};
 use crate::pool_hold::{self, Held};
 // GUARD_EDIT_OK: feature 470 T158 - a repair set aside by a SCHED_OK while its state reads the same, read from sched-pass.json
 use crate::sched_pass::{self, Pass};
@@ -44,8 +37,6 @@ pub(in crate::builder_queue) struct Reader<'a> {
     run: Option<crate::pool_hold::run::Run>,
     pending: Option<Vec<Value>>,
     open: BTreeMap<String, Vec<(String, String)>>,
-    // GUARD_EDIT_OK: feature 477 T352 - each feature's fix carriers on develop and staging, read once asked
-    landed: BTreeMap<String, Vec<(String, String)>>,
 }
 
 impl<'a> Reader<'a> {
@@ -58,8 +49,6 @@ impl<'a> Reader<'a> {
             run: crate::pool_hold::run::read(common),
             pending: None,
             open: BTreeMap::new(),
-            // GUARD_EDIT_OK: feature 477 T352 - the carriers' cache
-            landed: BTreeMap::new(),
         }
     }
 
@@ -110,12 +99,7 @@ impl<'a> Reader<'a> {
             return None;
         }
         let fixes = self.open_on_main(&r.key);
-        // GUARD_EDIT_OK: feature 477 T352 - the done rows on develop and staging read only where a fix is open on main
-        if fixes.is_empty() {
-            return None;
-        }
         let pending = self.pending();
-        let landed = self.landed(&r.key);
         fixes.iter().find_map(|(trigger, _)| {
             let on = pending.iter().find(|p| p["trigger"] == trigger.as_str());
             let made = on.map(|p| {
@@ -129,10 +113,6 @@ impl<'a> Reader<'a> {
             });
             // the repair of the task the fix is pending on carries it
             if made.as_ref().is_some_and(|(k, t)| *k == r.key && r.tasks.contains(t)) {
-                return None;
-            }
-            // GUARD_EDIT_OK: feature 477 T352 - the repair of the task a done row on develop or staging names carries the fix
-            if landed.iter().any(|(t, task)| t == trigger && r.tasks.contains(task)) {
                 return None;
             }
             let state = made.map_or_else(
@@ -159,67 +139,28 @@ impl<'a> Reader<'a> {
         self.open
             .entry(key.to_owned())
             .or_insert_with(|| {
-                rows_at(common, key, "origin/main")
-                    .map(|(_, rows)| crate::checks::arbiter::open_fixes_in(&rows))
-                    .unwrap_or_default()
+                let tree = crate::layout::Layout::from_common(common).coordinator();
+                let dir = std::fs::read_dir(tree.join("specs"))
+                    .into_iter()
+                    .flatten()
+                    .flatten()
+                    .map(|d| d.file_name().to_string_lossy().into_owned())
+                    .find(|n| n == key || n.starts_with(&format!("{key}-")));
+                let Some(dir) = dir else {
+                    return Vec::new();
+                };
+                let rows = crate::spawn::output(
+                    std::process::Command::new("git")
+                        .arg("-C")
+                        .arg(&tree)
+                        .args(["show", &format!("origin/main:specs/{dir}/arbiter.jsonl")]),
+                )
+                .ok()
+                .filter(|o| o.status.success())
+                .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+                .unwrap_or_default();
+                crate::checks::arbiter::open_fixes_in(&rows)
             })
             .clone()
     }
-
-    // GUARD_EDIT_OK: feature 477 T352 - the tasks the done rows on develop and staging name as having landed each fix
-    /// Each (trigger, task) a done row of feature `key`'s `arbiter.jsonl` on `develop` or `staging` names as its fix's carrier -
-    /// its note ending `(<how> with <feature> <task>)`, the form the landing's `row_of` writes - read in the coordinator's tree.
-    fn landed(&mut self, key: &str) -> Vec<(String, String)> {
-        let common = self.common;
-        self.landed
-            .entry(key.to_owned())
-            .or_insert_with(|| {
-                [DEVELOP, STAGING]
-                    .iter()
-                    .filter_map(|at| rows_at(common, key, at))
-                    .flat_map(|(dir, rows)| carriers(&dir, &rows))
-                    .collect()
-            })
-            .clone()
-    }
-}
-
-// GUARD_EDIT_OK: feature 477 T352 - one reading of a feature's arbiter.jsonl at a ref, shared by origin/main's and develop's
-/// Feature `key`'s directory and its `arbiter.jsonl` at `at`, read in the coordinator's tree; none where either cannot be read.
-fn rows_at(common: &Path, key: &str, at: &str) -> Option<(String, String)> {
-    let tree = crate::layout::Layout::from_common(common).coordinator();
-    let dir = std::fs::read_dir(tree.join("specs"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|d| d.file_name().to_string_lossy().into_owned())
-        .find(|n| n == key || n.starts_with(&format!("{key}-")))?;
-    let out = crate::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&tree)
-            .args(["show", &format!("{at}:specs/{dir}/arbiter.jsonl")]),
-    )
-    .ok()
-    .filter(|o| o.status.success())?;
-    let rows = String::from_utf8_lossy(&out.stdout).into_owned();
-    Some((dir, rows))
-}
-
-/// The (trigger, task) of each done row in `rows` whose note ends `(<how> with <dir> <task>)`: the task of feature `dir` it landed
-/// with.
-fn carriers(dir: &str, rows: &str) -> Vec<(String, String)> {
-    rows.lines()
-        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
-        .filter(|r| r["status"] == "done")
-        .filter_map(|r| {
-            let note = r["note"].as_str()?.strip_suffix(')')?;
-            let words: Vec<&str> = note.rsplit_once('(')?.1.split_whitespace().collect();
-            let [_, "with", feature, task] = words[..] else {
-                return None;
-            };
-            let trigger = r["fix_of"].as_str()?.to_owned();
-            (feature == dir).then(|| (trigger, task.to_owned()))
-        })
-        .collect()
 }
