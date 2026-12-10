@@ -128,37 +128,3 @@ answer for his reading, and the rollout's clone-era watch.
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 <!-- plan-archive: T11 to T11 moved to plan-done.md, 2026-12-10 (feature 375 FR-044) -->
-
-### T11 repair r445 (lane-386 refused the batch: COORDINATOR_ONLY_ORCHESTRATES's refs.json stale against the batch's other changes)
-
-- **Approach**: T11's commit 0b4a18e5c7, ejected by lane-386, applied again on staging's tip 0b69800425; `refs.json` rewritten by
-  `make process-refs IDENT=COORDINATOR_ONLY_ORCHESTRATES`, never by hand (D10).
-  - Red on the old tree (2026-12-10, `scripts/gates/l7r-gate.sh check process-idents`): 1 problem, `refs.json is stale, its
-    named_by differing` - staging's archive split had moved `plan-done.md` and `tasks-done.md` to
-    `archive/plan-done/001-T01-T07.md` and `archive/tasks-done/001-T01-T11.md`, which T11's `named_by` still listed by the old
-    names. Green after the rewrite: 0 problems, 106 idents.
-  - `plan.md`'s conflict taken from staging: T11's section already stands in `archive/plan-done/002-T11-T11.md`.
-- **Built here**: nothing of another task. The staleness is 483 T09's case (a generated file stale after another landing's move),
-  held for the GM's pilot review and not built here.
-
-**Found and left?** None beyond T09.
-
-**Performance work?** No.
-
-**Decided by a measurement?** No.
-
-### T11 Approach (checklist part A)
-
-1. **The goal, in the world.** T11's pilot revision on staging with the batch gate's process-ident check clean.
-2. **The constraints.** D10: refs.json is generated, never edited by hand; FR-001 (no other ident's directory changes).
-3. **Where each comes from.** O: the lane-386 gate log (`/diagram/.git/l7r-lane/attempts/lane-386-1.log`); D10.
-4. **Do they describe the world here?** Yes: the check over this tree, on staging's tip, gave the same refusal.
-5. **The order.** Before T11 lands again; T09 (the general case) stays held for the GM's pilot review.
-6. **The exits.** Green: `check process-idents` 0 problems (observed 2026-12-10, method: `scripts/gates/l7r-gate.sh check
-   process-idents` in this tree). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** The check's line above, red before the rewrite and green after.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The defect is the batch's: a generated file named old archive paths; fixed by its generator.
