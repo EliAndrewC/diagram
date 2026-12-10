@@ -62,3 +62,7 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > Okay, yes, I agree with your note about always being the full version outside a decision's own files.
 
 (the GM, 2026-12-10, on the session's answer: rule names unique within their decision, bare only inside that decision's own files, `DECISION.rule` everywhere else)
+
+> Okay, I'm about to leave for work, but do you feel like you are able to take the proposed edits that I have suggested to our reference process decision and then while I am gone rewrite it and update the proposal so that when I get home we can see whether or not I am happy with the way that it looks and thus want you to proceed with rewriting the other $100 and some process decisions to use the same format?
+
+(the GM, 2026-12-10: revise the pilot from the second review's notes; the roll-out still waits on his reading of it)

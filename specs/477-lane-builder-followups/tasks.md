@@ -52,6 +52,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T347 [kind: local/tooling] the commands guard and tool messages print for filing still read make task-add F=<f> TITLE=... without KIND=, which make task-add refuses since 477 T343 (one refusal and a retry each): rust/guard/src/guards/coordinator_hooks.rs:472,478, coordinator_hooks/doc.rs:246, escalation_hooks/owed.rs:505,509, builder_stop_hooks.rs:359, task_add/held.rs's NOT filed line, rust/guard/shared/src/builder_queue.rs:495, builder_brief/waits.rs:24,36 and land hand_in/completes.rs:63,78 - add KIND=<kind>/<domain> to each, the guard ones by make guard-edit and their message checks; the brief's FILE line stays (its 2,000-character cap)
       research: rendering
+- [ ] T352 a lane repair of the arbiter's own open tooling fix is passed over waiting on that fix (2026-12-10: r443 repairs 477 T151, which IS ask:t151-hold-three-occurrences; make builder-next passed it over, briefed by hand with SCHED_OK) - exempt a repair of the task that carries the open fix
+      research: rendering
+- [ ] T353 the GM waits minutes for an acknowledgement of a mid-turn message (2026-12-10, 477 request.md): measure the coordinator's own command times this afternoon (make builder-brief, file-staged, task-add, owe - each from the event log) and its turns' gap from a GM message to the first text; then (a) the slow commands' cost cut and (b) a PreToolUse notice, once per GM message, that a mid-turn GM message gets a one-line text acknowledgement before the next tool call
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
