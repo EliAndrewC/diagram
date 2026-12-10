@@ -29,7 +29,7 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 468 T73 - the event list grows by the linted event
 // GUARD_EDIT_OK: feature 470 T39 - adding an operation, the restart event of a killed correctness tier's runner
 // GUARD_EDIT_OK: feature 470 T134 - adding two operations, the rebuild and rebuilt events of a runner's tools build
-pub const EVENTS: [&str; 46] = [
+pub const EVENTS: [&str; 44] = [
     "start",
     "stop",
     "batch",
@@ -133,15 +133,6 @@ pub const EVENTS: [&str; 46] = [
     // the batch step declined to form a batch with hand-ins waiting (477 T314, the lane's `runner/run/declines.rs`): `why`, `at` (the
     // runner's clock) - once a state; `cleared` true and `at` where a standing state ends with no batch formed
     "declines",
-    // GUARD_EDIT_OK: feature 477 T151 - a new operation, a snapshot batch waiting on develop for rows naming no change and no file
-    // a snapshot batch's first pass refused on rows naming no change and no file of it, waiting on `develop` (477 T151, the lane's
-    // `runner/run/unowned/develop.rs`): `batch`, `n`, `frozen`, `rows`, `state` (`pending`, `refused`, `rebuilt`, `answered`),
-    // `attempt`; `develop` (the tip re-checked) on each re-check - no attempt of the batch runs while it stands
-    "develop-wait",
-    // GUARD_EDIT_OK: feature 477 T151 - a new operation, a waiting batch ended to re-form on the develop tip that answered its rows
-    // those rows' checks passed on `develop`'s tip (477 T151): `batch`, `frozen`, `develop`, `rows`, `attempt` - the batch ends and
-    // the next step forms it on `develop`'s tip, once
-    "reformed",
 ];
 
 /// The repairs' file, in the lane's directory.

@@ -13,7 +13,7 @@ const ROW: &str = "land: refused before anything ran - nothing landed, nothing t
 
 impl World {
     /// The session's fix on `develop`: `file` removed in one filing commit, `staging` and `develop` moved to it.
-    pub(super) fn removed_on_develop(&self, file: &str) -> String {
+    fn removed_on_develop(&self, file: &str) -> String {
         let tree = self.dir.path().join("fix-on-develop");
         let tip = git(&self.clone, &["rev-parse", "refs/heads/develop"]);
         let at = tree.to_string_lossy().into_owned();
