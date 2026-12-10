@@ -1,4 +1,4 @@
-//! `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` THE SMALL DOC EDIT (477 T273; the GM 2026-12-09: "we have a LOT of markdown files and other doc files, so being able to tweak
+//! (h) THE SMALL DOC EDIT (477 T273; the GM 2026-12-09: "we have a LOT of markdown files and other doc files, so being able to tweak
 //! wording in them without a full task seems important"): the main session's small Edit of a `.md` doc passes, its filing named; a
 //! Write, a shell write, a large edit, a changed quotation, a generated file and a doc the engine or a test reads stay refused, the
 //! refusal naming the direct route first.

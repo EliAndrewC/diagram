@@ -2,12 +2,11 @@
 //! plan D10): `check process-idents --refs <IDENT>` (`make process-refs IDENT=`) writes it, and the check assembles it afresh on
 //! every run and refuses a new-layout ident whose file is missing or differs, in place of a hand-kept list in why.md.
 //!
-//! Four lists: `citations`, every `PROCESS:` citation of the ident (`cite.rs`'s reader: its file and the line as written, no line
+//! Three lists: `citations`, every `PROCESS:` citation of the ident (`cite.rs`'s reader: its file and the line as written, no line
 //! number, so an edit above it leaves the file fresh); `named_by`, every file outside `docs/process/<IDENT>/` naming it as a whole
 //! word (`git grep -l -w`); and `names`, what the ident's own files name - each path git holds (a file, or a directory holding one),
 //! written from the tree's top and outside its own directory, and each feature and task id, `<three digits> T<digits>` - with the
-//! file naming it. And `rules` (483 T11, plan D11), each `<IDENT>.<rule>` outside its directory with its file, sorted, no line
-//! (`rules.rs`). A file is read where git tracks it or would (untracked, not ignored), as the citations' reader reads one, so a
+//! file naming it. A file is read where git tracks it or would (untracked, not ignored), as the citations' reader reads one, so a
 //! commit of the same files changes nothing; `refs.json` is left out of its own scan. Each list is sorted and nothing dated, so a
 //! second run writes the same bytes. An old-layout ident takes none until the rollout (FR-001), and the target exits 2 on one, or
 //! on an ident with no directory.
@@ -25,8 +24,8 @@ use crate::checks::{git_z, Outcome};
 /// The generated file's name in an ident's directory (plan D10's choice).
 pub(super) const FILE: &str = "refs.json";
 
-/// The four lists, in the file's order.
-const LISTS: [&str; 4] = ["citations", "named_by", "names", "rules"];
+/// The three lists, in the file's order.
+const LISTS: [&str; 3] = ["citations", "named_by", "names"];
 
 /// A feature and task id, `461 T148` (plan D10's choice of pattern).
 static ID: LazyLock<Regex> = LazyLock::new(|| {
@@ -149,17 +148,10 @@ fn assemble(root: &Path, name: &str) -> Value {
             referenced.push(json!({"file": file, "name": n.text()}));
         }
     }
-    let mut rules: Vec<(String, String)> = super::rules::references(root, name)
-        .into_iter()
-        .filter(|r| !r.file.starts_with(&own))
-        .map(|r| (r.file, r.rule))
-        .collect();
-    rules.dedup();
     json!({
         "citations": citations.into_iter().map(|(file, citation)| json!({"file": file, "citation": citation})).collect::<Vec<_>>(),
         "named_by": named,
         "names": referenced,
-        "rules": rules.into_iter().map(|(file, rule)| json!({"file": file, "rule": rule})).collect::<Vec<_>>(),
     })
 }
 
@@ -192,11 +184,10 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
     let refs = assemble(root, name);
     let count = |k: &str| refs.get(k).and_then(Value::as_array).map_or(0, Vec::len);
     let counts = format!(
-        "{} citation(s), {} file(s) naming it outside {own}, {} reference(s) in its own files, {} rule reference(s) outside it",
+        "{} citation(s), {} file(s) naming it outside {own}, {} reference(s) in its own files",
         count(LISTS[0]),
         count(LISTS[1]),
-        count(LISTS[2]),
-        count(LISTS[3])
+        count(LISTS[2])
     );
     let body = text(&refs);
     let path = dir.join(FILE);

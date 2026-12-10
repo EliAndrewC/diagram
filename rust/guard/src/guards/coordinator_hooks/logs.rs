@@ -1,4 +1,4 @@
-//! Rule `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` of `coordinator-hooks` (461 T255; the GM 2026-11-30: "I'm continuing to see lots and lots of activity and
+//! Rule (e) `logs` of `coordinator-hooks` (461 T255; the GM 2026-11-30: "I'm continuing to see lots and lots of activity and
 //! diffs in this session, even though I thought this was just supposed to be orchestration and talking to me"): a Bash SCRIPT over
 //! the event logs (`.git/l7r-events`), the pool's log (`.git/builder-pool.log`) or the lane's logs (`.git/l7r-lane`) is a
 //! measurement's or a read agent's, not the coordinator's - that morning the session computed the task-time and lint figures by

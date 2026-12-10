@@ -48,9 +48,6 @@
       ],
       "T08": [
         "tasks-done/001-T01-T11.md"
-      ],
-      "T11": [
-        "tasks-done/002-T11-T11.md"
       ]
     }
   },
@@ -61,8 +58,7 @@
       "plan-done/003-T11-T11.md"
     ],
     "tasks-done.md": [
-      "tasks-done/001-T01-T11.md",
-      "tasks-done/002-T11-T11.md"
+      "tasks-done/001-T01-T11.md"
     ]
   },
   "bound": 20000

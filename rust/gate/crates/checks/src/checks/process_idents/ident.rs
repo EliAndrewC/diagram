@@ -98,7 +98,6 @@ pub(super) fn read(root: &Path, problems: &mut Vec<String>) -> BTreeMap<String, 
             if new {
                 measured_by_runs(&name, &v, &dir, problems);
                 super::refs::stale(root, &name, problems);
-                super::rules::check(root, &name, problems);
             }
             checklist_file(&name, &v, &dir, problems);
             super::criteria::check(root, &name, &v, problems);

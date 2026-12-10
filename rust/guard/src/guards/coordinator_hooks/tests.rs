@@ -374,7 +374,7 @@ fn the_guard_reads_its_clone_and_its_clock_from_their_seams() {
     );
 }
 
-/// 461 T148, the rows of `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/`: a git write of a held file in the clone is judged by
+/// 461 T148, the rows of `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-11-29/461-t92-t148/results.md`: a git write of a held file in the clone is judged by
 /// the files it names - `checkout <rev> -- <paths>`, `checkout -- <path>`, `restore`, `apply`'s patch - and `stash pop`, whose files
 /// the hook cannot read, as a write of the clone; what it writes outside every rule, the index alone or a pool tree passes.
 #[test]
@@ -529,7 +529,7 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
     }
 }
 
-/// 461 T148: rule `COORDINATOR_ONLY_ORCHESTRATES.carries` reads `git merge <rev>` and `git cherry-pick <rev>` in the clone as the hand carry they are - the night's 37
+/// 461 T148: rule (c) reads `git merge <rev>` and `git cherry-pick <rev>` in the clone as the hand carry they are - the night's 37
 /// unescaped merges - asking `CARRY_HERE_OK` as of `make carry`; a merge's or pick's own `--abort`, `--continue` or `--quit`, one in a
 /// pool tree and `merge-base` carry nothing.
 #[test]
