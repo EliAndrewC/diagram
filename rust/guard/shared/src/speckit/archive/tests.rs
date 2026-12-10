@@ -435,3 +435,33 @@ fn the_note_stays_within_the_bar_however_many_parts_a_feature_has() {
     let bare = note_text(&d, "999-scratch", &json!({"parts": {}}));
     assert!(!bare.contains("| tasks-done.md |"));
 }
+
+/// 477 T354: an eject's untick takes a task out of its tasks-done part - the part kept while another task's piece stands in it, its
+/// index entry for that task alone dropped; removed with its index rows and its note row once no piece is left.
+#[test]
+fn a_task_taken_out_of_a_part_drops_its_entry_and_an_emptied_part_goes() {
+    let (_t, d) = scratch("take-out");
+    fold(&d, true).unwrap();
+    let name = strings(&index(&files(&d))["parts"][TASKS_DONE])[0].clone();
+    let part = d.join(DIR).join(&name);
+    let text = std::fs::read_to_string(&part).unwrap();
+    std::fs::write(
+        &part,
+        text.replace("- [x] T2 the second\n      verify: DONE. two\n", ""),
+    )
+    .unwrap();
+    assert_eq!(take_out(&d, TASKS_DONE, &name, "T2"), Ok(false));
+    let now = index(&files(&d));
+    assert!(now["tasks"][TASKS_DONE].get("T2").is_none());
+    assert!(now["tasks"][TASKS_DONE].get("T3").is_some());
+    let head = text.lines().next().unwrap().to_owned() + "\n\n";
+    std::fs::write(&part, head).unwrap();
+    assert_eq!(take_out(&d, TASKS_DONE, &name, "T3"), Ok(true));
+    assert!(!part.exists());
+    let now = index(&files(&d));
+    assert_eq!(now["parts"][TASKS_DONE], json!([]));
+    assert_eq!(now["tasks"][TASKS_DONE], json!({}));
+    assert!(!std::fs::read_to_string(d.join(NOTE))
+        .unwrap()
+        .contains(&name));
+}

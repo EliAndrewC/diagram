@@ -2472,6 +2472,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T354 (2026-12-10: lane-382 ejected 477 T151's 034e01d555 as r443 while T151 stood ticked by its promotion's tick fe913f3c0f and `ask:t151-hold-three-occurrences` stood recorded done by that tick; filed by r443's builder)": {
+   "sha256": "a5d01fd50f8f0436dac800c81c84674c8e2c86ed898a7e0d76bbaf5b3a276769",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T354 Approach (checklist part A)": {
+   "sha256": "e571b8772737ba50d11f9419ef6d09bb1fc362cef36f00179364d0cb193ba59c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6317,6 +6329,139 @@
      "summary": "Ordered after 477 T353 and T357, beside T359 and T361; T361 removes coordinator builds and this task shortens the wait of those that remain; T357's escalation route left untouched.",
      "class": "within",
      "why": "Ordering and a split of work between sibling tasks; the remedy as a whole is not narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T354 (2026-12-10: lane-382 ejected 477 T151's 034e01d555 as r443 while T151 stood ticked by its promotion's tick fe913f3c0f and `ask:t151-hold-three-occurrences` stood recorded done by that tick; filed by r443's builder)",
+    "### T354 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T354-d1",
+     "summary": "Untick by blocks (the tick's parent's block put back, the ticked copy taken out, an emptied archive part removed via archive::take_out), not by a text revert of the tick commit",
+     "class": "within",
+     "why": "A means of doing exactly what the task asks (untick the box). The block route is backed by a dated measurement (reverse patch of fe913f3c0f fails at 27ff9e48f4, 2026-12-10) and avoids unticking tasks that were never ejected."
+    },
+    {
+     "id": "T354-d2",
+     "summary": "Reopen the arbiter fix by removing the tick's done rows from arbiter.jsonl, not by a new row kind",
+     "class": "within",
+     "why": "The task line asks that the fix be reopened until the repair lands; removing the tick's own done rows does that, and the repair's tick adds them again. No reader changes."
+    },
+    {
+     "id": "T354-d3",
+     "summary": "The tick's done rows are removed only when every task that tick ticked is unticked; where the tick also ticked a task left ticked, every done row stays, the ejected task's fix included",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "In this case the ejected task's fix stays recorded done while its work is reverted: the next builder is not briefed with ARBITER_FIX, which is the wrong outcome item 12 names and the task line asks to end. The ground given, that a row 'may be another task's', has no date or method; nothing shows rows cannot be tied to the task (for example by the ask whose ARBITER_FIX the task's brief carried). The case left is also not surfaced: nothing marks the fix on the eject line, and Found-and-left does not list it. Clear it either by tying the done rows to the ejected task and removing those rows, or by recording a measurement that the rows cannot be tied and filing that residue as a task carried in the same run, with the eject line naming the fix left done."
+    },
+    {
+     "id": "T354-d4",
+     "summary": "The archived plan section stays archived; the repair writes its own section (477 T342)",
+     "class": "within",
+     "why": "The task asks for the box and the fix to reopen, not the plan section, and T342 already gives a repair its own section."
+    },
+    {
+     "id": "T354-d5",
+     "summary": "ticked keeps 477 T264's meaning, read at the tip before the revert, so it names every task found ticked",
+     "class": "within",
+     "why": "Keeps existing behavior that the task did not ask to change, and keeps the repair visible if a candidate pick leaves main holding the tick."
+    },
+    {
+     "id": "T354-d6",
+     "summary": "A task of another feature (key:id) is left ticked and only named in ticked; 'T364 carries the rest'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks that the ejection untick the box. That is not impossible here: another feature's tasks file is the same operation on a different file. 'The cases measured are all same-feature' says the case has not been seen yet; it does not say it cannot happen. Being named in ticked is the state lane-382's eject line was already in while T151 stood ticked, which is the status quo the task was filed against. The blocks describe T364 only as the lane's candidate-pick route, so nothing shows it carries cross-feature unticks. Clear it by unticking key:id tasks in their own tasks file in the same revert, or by filing a task that carries this case and naming it in place of T364."
+    },
+    {
+     "id": "T354-d7",
+     "summary": "A task ticked before the ejected change is kept ticked (tick_of's range)",
+     "class": "within",
+     "why": "Only a tick after the change was made by its promotion; a task ticked before it was not ticked by the ejected work."
+    },
+    {
+     "id": "T354-d8",
+     "summary": "Found and left: the lane's pick of the staging revert onto the batch candidate can stop on the untick's tasks.md hunk, so main lands the box ticked; left to T364, which lands after T354",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The cost given (a second crate, its own fixture) is not a ground. What makes this legitimate is that the case is not dropped: it is filed as its own task, T364, ordered after this one and inside the GM's 2026-12-10 run of every follow-up of the asked items, so it is worked rather than left."
+    },
+    {
+     "id": "T354-d9",
+     "summary": "Constraint 'D21 step 3 (the revert keeps the record), here narrowed to the tick it takes back'",
+     "class": "within",
+     "why": "Taking back the tick record on an eject is the task itself, and D21 is neither in the GM's request nor in 477's spec (the bundle's spec-cited reports D21 NOT FOUND). It narrows no part of what was asked. The cite does not resolve to a source in this feature."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T354 (2026-12-10: lane-382 ejected 477 T151's 034e01d555 as r443 while T151 stood ticked by its promotion's tick fe913f3c0f and `ask:t151-hold-three-occurrences` stood recorded done by that tick; filed by r443's builder)",
+    "### T354 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T354-d1",
+     "summary": "The untick is done block by block (the tick parent's open block restored in task order, the ticked copy taken out, an emptied archive part removed and the index rewritten by archive::take_out), not by a text revert of the tick commit",
+     "class": "within",
+     "why": "This is how the untick is done, not a cut to it. The measured reverse patch failed at 27ff9e48f4 (2026-12-10, git apply --cached --check), and a text revert of a tick that covered several tasks would untick tasks that were never ejected. The task asks for the ejected task's box to be unticked, and this mechanism does exactly that."
+    },
+    {
+     "id": "T354-d2",
+     "summary": "The fix is reopened by taking the tick's done rows out of arbiter.jsonl, not by adding a new row kind",
+     "class": "within",
+     "why": "The fix then reads open to every reader of open_fixes_in, as it did before the tick, which is the reopening the task asks for. The choice of mechanism leaves nothing out."
+    },
+    {
+     "id": "T354-d3",
+     "summary": "A done row is taken out when its note names an unticked task ('(<how> with <feature> <task>)', per closing::landing::row_of), so in a tick of several tasks only the ejected task's fix reopens",
+     "class": "within",
+     "why": "This replaces round 1's NOT LEGITIMATE d3, under which every done row stayed whenever the tick also ticked a task left ticked. The ejected task's fix now always reopens, and other tasks' settled fixes stay done because their work was not ejected. It is pinned by a_tick_of_another_task_beside_it_stays_and_only_the_ejected_task_s_fix_reopens. The note shape is measured on the live T151 row."
+    },
+    {
+     "id": "T354-d4",
+     "summary": "The archived plan section stays archived; the repair writes its own section (477 T342)",
+     "class": "within",
+     "why": "The task asks for the box to be unticked and the fix reopened, and says nothing about plan sections. An existing ruling (T342) covers a repair's own section, so leaving the section where it is narrows nothing that was asked."
+    },
+    {
+     "id": "T354-d5",
+     "summary": "`ticked` keeps T264's meaning, read at the tip before the revert, so it still names every task found ticked",
+     "class": "within",
+     "why": "This keeps the existing eject-line field as it is, adds the new unticked and reopened fields beside it, and gives a backstop if the candidate pick leaves main holding the tick. It removes nothing from the request."
+    },
+    {
+     "id": "T354-d6",
+     "summary": "A task of another feature that the change names key:id is unticked the same way, in the spec directory its key names at the tip",
+     "class": "within",
+     "why": "This replaces round 1's NOT LEGITIMATE d6, under which such a task was left ticked. The untick now reaches every task of the ejected change, whatever its feature, and is pinned by a_task_of_another_feature_is_unticked_in_its_own_spec_directory. The carve-out is gone."
+    },
+    {
+     "id": "T354-d9",
+     "summary": "A tick of the ejected change's task made before the change (the range starts after the change, tick_of) is kept; only the newest tick after the change is taken back",
+     "class": "within",
+     "why": "A tick made before the ejected change cannot record that change's work: under the 2026-12-08 rule a box ticks when work reaches develop, and this change had not yet reached it. Taking such a tick back would untick earlier work that still stands, which the task does not ask for. No ejected work is left ticked by keeping it. It is pinned by a_task_ticked_before_the_change_stays_ticked."
+    },
+    {
+     "id": "T354-d7",
+     "summary": "Checklist item 2: D21 step 3 (the revert keeps the record) is narrowed to the tick the revert takes back",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The bundle has no text of D21 (spec-cited.md: NOT FOUND), so this ruling rests on the block's own gloss of it and not on D21's words. Ruled against the task line and the GM's words: the task is to untick the ejected task's box and reopen its fix, which a revert that kept the tick's record whole could not do. The GM's 2026-12-08 decision ties a tick to work reaching develop, and a tick for work the eject took off develop no longer records anything true. The narrowing reaches only the ejected tasks' boxes and their own done rows (d3, d6); the rest of the record stays."
+    },
+    {
+     "id": "T354-d8",
+     "summary": "Found and left: the lane's pick of the staging revert onto the batch candidate can stop on the untick's tasks.md hunk, so main lands the box ticked while staging holds it open; filed as T364, which lands after T354",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The text is unchanged from round 1, which ruled it LEGITIMATE. The defect is not dropped: by the block's own claim it is filed as T364 (task-lines.md shows only T354's line) and ordered after this task. T151 is in the GM's 2026-12-10 run ('the six items ... and every follow-up filed from them, at any depth'), so T364, a follow-up of T151's repair, is owed in the same run and is not deferred out of it. Meanwhile d5's ticked mark keeps the repair open. On the eject path this task changes, the untick is complete."
     }
    ]
   }

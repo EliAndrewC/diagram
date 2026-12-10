@@ -64,6 +64,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T363 [kind: speed/tooling] check process-idents is make quick's longest check and now the whole of make task-add's quick phase: 11.5 s side by side and 3.5-20.1 s alone at load 26-37 on 22 cores (b4, 2026-12-10), 4-7 s of CPU a run; refs.rs's stale reads cite::read and git ls-files again for each new-layout ident, so its cost grows as 483 moves idents to refs.json (rust/gate/crates/checks/src/checks/process_idents.rs, process_idents/refs.rs)
       research: rendering
+- [ ] T364 [kind: local/tooling] an eject's untick (477 T354, land eject_revert/untick.rs) is made on staging; the lane's pick of that revert onto the batch candidate (lane runner/run/snapshot/red/candidate.rs take_out) that stops on its tasks.md hunk falls back to reverting the code alone with the candidate's record kept, so main can land the box ticked while staging and develop hold it open - untick on the candidate too, by the same untick, where the pick stops; and a task of another feature (key:id) is left ticked by untick
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

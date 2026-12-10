@@ -406,12 +406,53 @@ fn place(
     }
     index["parts"][record] = json!(parts);
     index["bound"] = json!(MD_BOUND);
+    write_index(d, feature, index)?;
+    Ok(written)
+}
+
+/// The index and the note of feature directory `d` written from `index`.
+fn write_index(d: &Path, feature: &str, index: &Value) -> Result<(), String> {
     let at = d.join(INDEX);
-    let pretty = serde_json::to_string_pretty(&index).unwrap_or_default() + "\n";
+    let pretty = serde_json::to_string_pretty(index).unwrap_or_default() + "\n";
     io(&at, std::fs::write(&at, pretty))?;
     let note = d.join(NOTE);
-    io(&note, std::fs::write(&note, note_text(d, feature, index)))?;
-    Ok(written)
+    io(&note, std::fs::write(&note, note_text(d, feature, index)))
+}
+
+// GUARD_EDIT_OK: 477 T354 - adding an operation, an eject's untick takes back the part a tick wrote; no guard weakened
+/// Task `id` taken out of part `name` of `record` (as the index names it, `tasks-done/001-T2-T2.md`) of feature directory `d`, its
+/// text already gone from the part's file: the part dropped from `id`'s list in the index, and a part left holding no task's piece
+/// removed - its file, its place in the parts and in every task's list (a task left with none dropped too) - the index and the note
+/// written again (477 T354: an eject unticks a task its tick archived). Whether the part was removed.
+///
+/// # Errors
+/// A file that cannot be removed or written.
+pub fn take_out(d: &Path, record: &str, name: &str, id: &str) -> Result<bool, String> {
+    let mut index = index(&files(d));
+    let path = d.join(DIR).join(name);
+    let text = std::fs::read_to_string(&path).unwrap_or_default();
+    let gone = !text.lines().any(|l| owned(record, l).is_some());
+    let left =
+        |v: &Value| -> Vec<String> { strings(v).into_iter().filter(|p| p != name).collect() };
+    if gone {
+        io(&path, std::fs::remove_file(&path))?;
+        index["parts"][record] = json!(left(&index["parts"][record]));
+    }
+    if let Some(tasks) = index["tasks"][record].as_object_mut() {
+        for (task, list) in tasks.iter_mut() {
+            if gone || task == id {
+                *list = json!(left(list));
+            }
+        }
+        tasks.retain(|_, list| !strings(list).is_empty());
+    }
+    let feature = d
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    write_index(d, &feature, &index)?;
+    Ok(gone)
 }
 
 /// Add the plan review's closed entries as parts of [`REVIEW`] (462 T545): each part (its lowest id, its highest, the ids it holds, its

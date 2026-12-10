@@ -35,6 +35,9 @@
 //! - A TASK TICKED ALREADY (477 T264, [`ticked_at`]): the tasks the kept record holds ticked - their promotion onto develop ticked
 //!   them before the eject - are named on the `eject` line and the new repair entry as `ticked`, and the repair queue's LANDED rule
 //!   closes no such entry, so the reverted work has its repair open (a held change's repair is the arbiter's ruling's, as before).
+//! - ITS TICK TAKEN BACK (477 T354, [`untick`]): such a task whose tick is a commit after the change is unticked in the revert commit
+//!   - its box open again, out of the archive - and the arbiter fix that tick settled reopened; the `eject` line names them
+//!   (`unticked`, `reopened`), and `ticked` still names every task the tip held ticked.
 //!
 //! Its failing change's done ref is left for the repair to supersede (D21's table).
 
@@ -52,6 +55,7 @@ use super::carry::apply::{apply, Applied};
 use super::carry::ledger::NO_UNION;
 use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines, refusals};
+use untick::Untick;
 
 /// The review ledger, the record's one folder outside `specs/`: its month files (484 T04, `l7r_shared::ledger::folder`).
 pub const LEDGER: &str = l7r_shared::ledger::folder::DIR;
@@ -263,7 +267,7 @@ type Stop = (Option<usize>, Vec<String>);
 type Cannot = (Vec<String>, Vec<String>);
 
 /// The revert made and its changes reverted with it (oldest first), or why it cannot be made.
-type Made = Result<(String, Vec<String>), Cannot>;
+type Made = Result<(String, Vec<String>, Untick), Cannot>;
 
 /// The reverts of `change` and of `with` (chain indexes), newest first, made uncommitted on `tip`: none stopping, or the reverted
 /// commit and the paths that stop.
@@ -418,6 +422,8 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
         back_to(tree, tip)?;
         return Ok(Err((own, other)));
     }
+    // the tick of a task ticked after the change taken back with its work (477 T354, [`untick`])
+    let undone = untick::untick(tree, tip, e).or_else(|why| back_to(tree, tip).and(Err(why)))?;
     with.sort_unstable();
     let withs: Vec<String> = with.iter().map(|i| later[*i].clone()).collect();
     let named: Vec<String> = withs.iter().map(|s| short(s)).collect();
@@ -440,6 +446,21 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
             named.join(", ")
         );
     }
+    if !undone.tasks.is_empty() {
+        let _ = write!(
+            msg,
+            ".\n{} unticked, its tick {} taken back with the work (477 T354)",
+            undone.tasks.join(" "),
+            undone.ticks.join(" ")
+        );
+        if !undone.reopened.is_empty() {
+            let _ = write!(
+                msg,
+                "; the arbiter fix it settled reopened: {}",
+                undone.reopened.join(", ")
+            );
+        }
+    }
     msg.push_str(".\n");
     must(
         tree,
@@ -457,7 +478,7 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
         ));
     }
     let to = branches::tip(tree, "HEAD")?.unwrap_or_default();
-    Ok(Ok((to, withs)))
+    Ok(Ok((to, withs, undone)))
 }
 
 /// The hand-in refs naming `sha`: its done refs and its task branches (463 T154, `task_refs`).
@@ -670,7 +691,7 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
     }
     let mut old = branch_tip(tree, e)?;
     let mut tries = 0;
-    let (revert, withs) = loop {
+    let (revert, withs, undone) = loop {
         if tries == TAKE_TRIES {
             back_to(tree, &old)?;
             return Err(format!(
@@ -681,13 +702,13 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
             ));
         }
         tries += 1;
-        let (to, withs) = match made(tree, e, &old)? {
+        let (to, withs, undone) = match made(tree, e, &old)? {
             Ok(made) => made,
             Err(no) => return cannot(&common, now, e, no),
         };
         between();
         match branches::advance(tree, &e.branch, &to, &old)? {
-            Swap::Moved => break (to, withs),
+            Swap::Moved => break (to, withs, undone),
             Swap::Lost(now_at) => old = now_at,
         }
     };
@@ -697,14 +718,16 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
         "revert",
         &json!({"branch": e.branch, "reverted": e.change, "to": revert, "snapshot": e.snapshot, "with": withs}),
     )?;
-    let ticked = ticked_at(tree, &revert, e).join(" ");
+    // the tasks the tip held ticked, unticked here or not: the repair stays open against a tick main may still hold (477 T264)
+    let ticked = ticked_at(tree, &format!("{revert}^1"), e).join(" ");
+    let (unticked, reopened) = (undone.tasks.join(" "), undone.reopened);
     if let Some(trigger) = &e.hold {
         write::append(
             &common,
             now,
             "eject",
             &json!({"batch": e.batch, "change": e.change, "repair": null, "why": e.why, "arbiter": trigger,
-                    "attempt": e.attempt, "revert": revert, "ticked": ticked}),
+                    "attempt": e.attempt, "revert": revert, "ticked": ticked, "unticked": unticked, "reopened": reopened}),
         )?;
         let with = withs
             .iter()
@@ -740,7 +763,8 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
         &common,
         now,
         "eject",
-        &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": e.why, "revert": revert, "ticked": ticked}),
+        &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": e.why, "revert": revert, "ticked": ticked,
+                "unticked": unticked, "reopened": reopened}),
     )?;
     let mut with = Vec::new();
     for sha in &withs {
@@ -755,7 +779,7 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
     })
 }
 
-/// The tasks of `e` whose boxes the record of `rev` (the revert, which keeps the tip's record) holds ticked (477 T264): a box ticks
+/// The tasks of `e` whose boxes the record of `rev` (the tip the revert was made on) holds ticked (477 T264): a box ticks
 /// at its promotion onto develop (477 T198), so an eject after it leaves the tick standing over reverted work - named on the `eject`
 /// line and its repair entry's `ticked`, which `l7r_shared`'s repair queue reads as no answer (477 T241, ticked at 9c4bc70f34,
 /// reverted by 026e6863aa with nothing open).
@@ -788,6 +812,8 @@ fn between() {
 
 #[cfg(not(test))]
 fn between() {}
+
+mod untick;
 
 #[cfg(test)]
 mod tests;
