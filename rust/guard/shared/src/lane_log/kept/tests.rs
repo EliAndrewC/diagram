@@ -141,7 +141,8 @@ fn a_fold_folds_only_what_was_appended() {
     let t = TempDir::new("kept-fold-append");
     let (log, common) = setup(&t);
     assert!(folded_batches(&log, &common).is_empty(), "no log");
-    let first = "{\"batch\":\"a\"}\n{\"event\":\"knob\"}\n[1]\n{\"batch\":\"b\"}\n";
+    // a line holding the token that is no object (an array, a torn line) folds nothing
+    let first = "{\"batch\":\"a\"}\n{\"event\":\"knob\"}\n[1]\n[\"batch\"]\n{\"batch\":\n{\"batch\":\"b\"}\n";
     std::fs::write(&log, first).unwrap();
     scanned();
     assert_eq!(folded_batches(&log, &common), ["a", "b"]);

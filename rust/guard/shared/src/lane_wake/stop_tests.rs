@@ -1,6 +1,7 @@
 //! The pool-idle Stop's lane and hold rules read the lane's log and the pool's log ONCE a Stop (470 T141): the owed dispatch, the
 //! heartbeat's stall, what the lane holds and the standing hold each asked of one reading, where each parsed both logs again.
 
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
@@ -116,19 +117,21 @@ fn a_stop_parses_only_the_lines_its_rules_read() {
     let pool = common.join(super::POOL_LOG);
     let mut text = std::fs::read_to_string(&lane).unwrap();
     for i in 0..50 {
-        text.push_str(&format!(
-            "{}\n{}\n",
+        let _ = writeln!(
+            text,
+            "{}\n{}",
             json!({"event": "run", "tier": "check", "code": 0, "seconds": i}),
             json!({"event": "knob", "name": "x", "value": i})
-        ));
+        );
     }
     std::fs::write(&lane, text).unwrap();
     let mut text = std::fs::read_to_string(&pool).unwrap();
     for i in 0..50 {
-        text.push_str(&format!(
-            "{}\n",
+        let _ = writeln!(
+            text,
+            "{}",
             json!({"event": "prewarm", "tree": "/t", "detail": i})
-        ));
+        );
     }
     std::fs::write(&pool, text).unwrap();
     let answers = |r: &super::Reading| {
@@ -152,10 +155,10 @@ fn a_reading_parses_no_line_its_readers_never_read() {
     let lane = super::dir(&common).join(super::FILE);
     let pool = common.join(super::POOL_LOG);
     let mut text = std::fs::read_to_string(&lane).unwrap();
-    text.push_str(&format!("{}\n", json!({"event": "knob", "name": "x"})));
+    let _ = writeln!(text, "{}", json!({"event": "knob", "name": "x"}));
     std::fs::write(&lane, text).unwrap();
     let mut text = std::fs::read_to_string(&pool).unwrap();
-    text.push_str(&format!("{}\n", json!({"event": "prewarm", "tree": "/t"})));
+    let _ = writeln!(text, "{}", json!({"event": "prewarm", "tree": "/t"}));
     std::fs::write(&pool, text).unwrap();
     let (lane, pool) = super::Reading::new(common).logs();
     assert_eq!((lane.len(), pool.len()), (1, 1));
@@ -173,7 +176,7 @@ fn a_reading_keeps_its_lines_by_the_logs_growth() {
     let lane = super::dir(&common).join(super::FILE);
     let mut text = std::fs::read_to_string(&lane).unwrap();
     let batch = json!({"event": "batch", "batch": "461-2", "changes": []});
-    text.push_str(&format!("{batch}\n"));
+    let _ = writeln!(text, "{batch}");
     std::fs::write(&lane, text).unwrap();
     let (lane, pool) = super::Reading::new(common).logs();
     assert_eq!((lane.len(), pool.len()), (2, 1));
@@ -194,7 +197,7 @@ fn a_reading_folds_the_hand_ins_and_parses_no_brief_line() {
         json!({"event": "take", "tree": "/t/b1", "detail": "461 T13"}),
         json!({"event": "brief", "tree": "/t/b1", "detail": "461 T13", "kind": "build-half"}),
     ] {
-        text.push_str(&format!("{l}\n"));
+        let _ = writeln!(text, "{l}");
     }
     std::fs::write(&pool, &text).unwrap();
     let first = super::Reading::new(common.clone());

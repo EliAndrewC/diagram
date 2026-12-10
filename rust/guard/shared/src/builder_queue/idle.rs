@@ -104,14 +104,12 @@ pub fn idle_walk_in<R>(
     // 470 T148: the ranking, and the SCHED_OK it remembers (470 T145), over the Stop's one reading of the logs
     // GUARD_EDIT_OK: 477 T335 - the ranking kept at the last Stop served where no input it reads has changed
     let r = policy::kept::ranked(clone, read);
-    let said = |n: String| named(skip, &n);
     // GUARD_EDIT_OK: feature 470 T158 - the picks a SCHED_OK names kept until each changes, in sched-pass.json (never a pool-hold,
     // which 470 T151 found read as held for the GM's go)
     if !skip.is_empty() {
         remember(&common, &r, skip, read);
     }
-    let passed = |w: &&policy::Ranked| said(w.work.name());
-    let work: Vec<&policy::Ranked> = r.work.iter().filter(|w| !passed(w)).collect();
+    let work = unpassed(&r.work, skip);
     // GUARD_EDIT_OK: feature 451 T481 - the entry's fix flag, as make queue and make builder-next say it, so the block never names a
     // command make builder-brief refuses without saying so
     let known = policy::unpromoted::known_here(clone); // 477 T155: a target handed in is no new mechanism
@@ -138,6 +136,14 @@ pub fn idle_walk_in<R>(
         refused: s.refused,
         run_done: None,
     }
+}
+
+// GUARD_EDIT_OK: 477 fix-up r453 - the pass-over filter out of the generic walk, whose closures the coverage run read as unreached
+/// The ranked `work` less each piece whose name the `SCHED_OK` reason `skip` names ([`named`]).
+fn unpassed<'a>(work: &'a [policy::Ranked], skip: &str) -> Vec<&'a policy::Ranked> {
+    work.iter()
+        .filter(|w| !named(skip, &w.work.name()))
+        .collect()
 }
 
 // GUARD_EDIT_OK: 477 T323 - the count of the builders' trees asked only where it can be reached

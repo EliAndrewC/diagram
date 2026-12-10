@@ -82,16 +82,16 @@ fn two_ticks_parts_go_under_staging_by_the_archive_s_merge_rule() {
         .unwrap();
     let merged: serde_json::Value =
         serde_json::from_str(&show(&root, &tree, "index.json")).unwrap();
-    let three = "tasks-done/003-T9-T9.md";
+    let third = "tasks-done/003-T9-T9.md";
     assert_eq!(
         merged["parts"]["tasks-done.md"],
-        serde_json::json!([one.0, "tasks-done/002-T8-T8.md", three])
+        serde_json::json!([one.0, "tasks-done/002-T8-T8.md", third])
     );
     assert_eq!(
         merged["tasks"]["tasks-done.md"]["T9"],
-        serde_json::json!([three])
+        serde_json::json!([third])
     );
-    assert!(show(&root, &tree, three).starts_with("# 451-x - tasks-done.md, part 3 (T9 to T9)"));
+    assert!(show(&root, &tree, third).starts_with("# 451-x - tasks-done.md, part 3 (T9 to T9)"));
     let listed = git(&root, &["ls-tree", "-r", "--name-only", &tree, AT]);
     assert!(!listed.contains("002-T9-T9"), "{listed}");
     let note = show(&root, &tree, "INDEX.md");
@@ -99,7 +99,7 @@ fn two_ticks_parts_go_under_staging_by_the_archive_s_merge_rule() {
         .iter()
         .map(String::len)
         .sum();
-    let row = format!("| tasks-done.md | 3 | {bytes} | `{}` | `{three}` |", one.0);
+    let row = format!("| tasks-done.md | 3 | {bytes} | `{}` | `{third}` |", one.0);
     assert!(note.contains(&row), "{note}");
 }
 
