@@ -72,3 +72,9 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 (the GM, 2026-12-09 morning; filed as 477 T289 baseline, T290 switch and process decision; escalation-check ruled his proposal is the approval)
 
 (the session, 2026-12-09 ~15:0Z, on ask:pre-review-switch-blocks-old-ticks: the ruling had the session build the tooling fix itself so it would not wait in a blocked queue; the brief line records no tier, so the fix spans the task and plan crates with new code owing its tests, and every develop-based handout is blocked by main repair r430 in any case - so it is filed as 477 T309, a builder task settling the fix with ARBITER_FIX, briefed first when a tree frees; a builder briefed now works at review-tier builder, so its own tick is not held by the clause it fixes)
+
+> So we've talked about the ratio of tasks closed to new tasks opened and we probably need some new categories for that. [...] for some types of tasks, we should expect a minimal amount of follow-up tasks or bugs found that shook out of them. And for other types of tasks, it is reasonable to expect a higher number. [...] I think that we should judge the ratio of tasks closed to tasks opened not as a single number only, though the overall number does matter, but by category. And I don't have a principled list of categories already determined, but, you know, structural changes versus minor changes, etc. And of course, changes to tooling versus changes to the actual map code [...]
+
+> Yes, please file the task. Thank you. though this would be one of the first things that we would want worked when we resume.
+
+(the GM, 2026-12-10 ~00:xx local; full first message in the session transcript; filed as the task below)

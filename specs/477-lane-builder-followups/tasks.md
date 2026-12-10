@@ -40,6 +40,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T342 a repair of a ticked, archived task gets no real plan review under review-tier builder: repair r437 (477 T295) was cleared by the round arbiter's accept because the review hook counted T295's earlier settled rounds and called this round 3, and repair r438 (477 T328) could not run make decide or plan-delta, which read only the open plan, not plan-done/archive (2026-12-09 night) - decide whether a repair owes its own review of its section (read from the archive) or the batch's tier review stands in, and count a repair's rounds from its own start
       research: rendering
+- [ ] T343 judge follow-up tasks by the kind of change that shook them out, not one ratio (the GM, 2026-12-10, 477 request.md): every task carries a kind tag set at filing - structural (changes a rule many parts rely on), new mechanism, local fix, speed, measurement/docs - crossed with domain (tooling vs map engine); a follow-up names its parent (Leaves open, carried finding, filed by T<n>'s builder) and rolls up to the parent's kind; the pre-review trial's check-ins (477 T304, T305) and make pre-review-figures report follow-ups per landed change BY KIND beside the overall figure, with each kind's expected rate written down (structural high but falling fast, local fix near zero); backfill the kind of the 2026-12-08/09 tasks where their lines show it. The GM wants this worked FIRST when the pool resumes
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
