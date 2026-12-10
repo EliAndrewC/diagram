@@ -18,3 +18,13 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
   - The GM's review of the pilot, 2026-12-09 (COORDINATOR_ONLY_ORCHESTRATES's CLAUDE.md)
 
 <!-- the index ends here: a section below it was added since the last split and follows every part -->
+
+## The GM's second review of the pilot, 2026-12-10 (history.md)
+
+> In the reference history.md then something like this
+>
+> > Weighed: a builder task per doc tweak (477 T272 sent a three-line note through a brief, a builder, its checks and a hand-in), the escape (it counts against the falsifier), or letting a small Edit of a .md doc through, filed onto staging by make file-staged. Taken: the small Edit, [...] Rejected: [...] Reopens: [...]
+>
+> should be a bulleted list with things like "Weighed" being bolded.
+>
+> And I don't see why "Measurement runs" is its own separate section within that document.  Shouldn't each measurement run be a `Measurements:` bulleted list within a previous section, since presumably each of them is tied to one of those entries?
