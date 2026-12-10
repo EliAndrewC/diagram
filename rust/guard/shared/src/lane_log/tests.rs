@@ -834,3 +834,24 @@ fn a_part_s_panic_on_its_thread_is_raised_again_on_the_caller_s() {
     let said = raised.downcast_ref::<String>().cloned().unwrap_or_default();
     assert!(said.contains("the part's own panic"), "{said}");
 }
+
+// GUARD_EDIT_OK: feature 477 T356 - a slow guard: the lines a reader names kept whole, in order, the rest never parsed
+/// 477 T356: the lines holding a token are kept whole and in order - a token twice in a line, two tokens in one, the torn last line
+/// with no newline - and a text with none keeps nothing.
+#[test]
+fn the_lines_holding_a_token_are_kept_whole_in_order() {
+    let text = "{\"batch\":\"b\",\"set\":[]}\n{\"event\":\"run\"}\n{\"set\":1,\"set\":2}\n{\"change\":\"x\"";
+    assert_eq!(
+        super::kept_lines(text, &["\"batch\"", "\"set\"", "\"change\""]),
+        "{\"batch\":\"b\",\"set\":[]}\n{\"set\":1,\"set\":2}\n{\"change\":\"x\""
+    );
+    assert_eq!(super::kept_lines(text, &["\"knob\""]), "");
+    assert_eq!(super::kept_lines("", &["\"set\""]), "");
+    let dir = crate::tempdir::TempDir::new("kept-lines");
+    let file = dir.path().join("log.jsonl");
+    std::fs::write(&file, text).unwrap();
+    assert_eq!(
+        super::lines_with(&file, &["\"run\""]),
+        vec![json!({"event": "run"})]
+    );
+}

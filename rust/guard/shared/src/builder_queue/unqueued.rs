@@ -117,12 +117,13 @@ fn read_features(clone: &Path) -> Vec<String> {
         .into_iter()
         .filter(|d| d.join("tasks.md").is_file() && !foreign_queue(d))
         .collect();
-    // every spec in one read (472 T12, `facts::spec_texts`), not a `git show` each
-    let specs = super::facts::spec_texts(&dirs, "spec.md");
+    // every spec in one read (472 T12, `facts::spec_texts`), not a `git show` each; and only those whose feature moved since the
+    // task index kept it (477 T356, the GM's index: closed features skipped) - GUARD_EDIT_OK: feature 477 T356
+    let facts = super::task_index::spec_facts(&dirs);
     let mut out: Vec<String> = dirs
         .iter()
-        .zip(&specs)
-        .filter(|(_, s)| ready(s))
+        .zip(&facts)
+        .filter(|(_, f)| f.ready)
         .filter_map(|(d, _)| d.file_name().map(|n| n.to_string_lossy().into_owned()))
         .collect();
     out.sort();

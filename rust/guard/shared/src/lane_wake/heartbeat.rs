@@ -213,7 +213,8 @@ impl Stall {
     /// The lane's log that cannot be written, as a line naming it.
     pub fn record_shown_in(&self, r: &super::Reading, now: f64) -> Result<(), String> {
         let common = r.common();
-        if self.quiet.said(r.lane()) {
+        if self.quiet.said(r.lane_read()) {
+            // GUARD_EDIT_OK: 477 T356 - a said line is a rule's line ("heartbeat")
             return Ok(());
         }
         let mut fields = self.fields();

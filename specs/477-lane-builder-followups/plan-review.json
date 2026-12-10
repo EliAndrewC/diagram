@@ -1848,6 +1848,57 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T356": {
+   "section_sha256": "7aa8d0696eccf40f1dd652393cff18f655a192d779b55ca1b053b23d6ef55c8c",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Lane and pool log reads use a token prefilter (parse only lines holding a rule token) instead of T346 design point 1's incremental fold from a kept byte offset.",
+     "class": "within",
+     "why": "The byte-offset fold is the session's design (T346's handoff, the task line), not the GM's words. The GM's index sentences are about the ranking's features and tasks ('check only the still open features and new features since the last time'); on the lane rules' log reads he asked only that the hooks stop costing seconds. A prefilter that halves the no-free Stop with the rules' answers unchanged serves that. Text unchanged from round 1, where it was not the blocking item."
+    },
+    {
+     "id": "D2",
+     "summary": "The queryable task index (T346 design points 2-3, the JSON index under <common>/l7r-cache with a generation per feature) is not built in T356; refiled as T368, with 'the session's direction to this closing half (2026-12-10): build neither T368 nor T369 here'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Same decision round 1 ruled NOT LEGITIMATE; the diff against earlier.md shows only the renumbering (T365/T366 to T368/T369) and the added clause naming the session's direction. That clause is the session's, not the GM's; rulings.md and spec-cited.md are empty, so no arbiter ruling or requirement is cited. The stated reason (a mechanism of its own, five writers, a per-feature merge step) is size and cost, which is not a ground for an exception. The GM's words are 'we should fix that part as well, no matter what' and 'build T346, both parts', and T356's own line is 'the queryable index the GM asked for': the task named for the index builds no index, and the index has now been deferred T346 -> T356 -> T365 -> T368. The GM's 'anything that you filed as a result ... I also want you to do' guarantees filed follow-ups are worked; it does not let the directly asked-for thing be moved out into one. What would change the ruling: the index built under T356, or a cited arbiter ruling or GM words approving the split."
+    },
+    {
+     "id": "D3",
+     "summary": "lane_log::waiting_over takes the reading's own batches and one Mentions index (batches formed once, one index per Stop).",
+     "class": "within",
+     "why": "Removes a duplicate computation inside the hook the GM asked to make fast; answers unchanged."
+    },
+    {
+     "id": "D4",
+     "summary": "policy::dir_of lists specs/ once per ranking via memo::kept.",
+     "class": "within",
+     "why": "Removes repeated recomputation, the GM's complaint; no change in what is computed."
+    },
+    {
+     "id": "D5",
+     "summary": "Last resort: the whole parse when no rule line exists; a whole parse the ranking already made is reused.",
+     "class": "within",
+     "why": "A fallback that keeps answers identical; narrows nothing asked."
+    },
+    {
+     "id": "D6",
+     "summary": "The no-tree-free Stop memo (cache keyed on both logs' stats and done refs) is left, filed as T369, landing before T362.",
+     "class": "within",
+     "why": "The session's own further idea, beyond this task's line and beyond anything the GM named; leaving it as a filed follow-up narrows nothing asked."
+    },
+    {
+     "id": "D7",
+     "summary": "Classed as [perf] on the builders' loop, not the engine: no engine-speed checklist owed.",
+     "class": "within",
+     "why": "Classification of the hook as tooling, not map engine; it narrows no requested work."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  },
  "blocks": {
@@ -2567,6 +2618,18 @@
   },
   "### T362 Approach (checklist part A)": {
    "sha256": "f6b195e829ead97dc47cab6677b504b91d638b58ed005804a0a8687eb8ef3d74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T356 (T346's profile, measured 2026-12-10 (callgrind and ls -l of the live logs): the pool-idle Stop's lane rules parse the 6 MB lane.jsonl and 3.3 MB builder-pool.log whole, 0.4-0.45G of every unpaused Stop, and its ranking 1.25-1.45G of a free-tree Stop)": {
+   "sha256": "c3c106a0eee00b44449ae826a90ddfb82c07807b9b5146668b8449fac51d6b92",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T356 Approach (checklist part A)": {
+   "sha256": "1187bba548915e21f53ce236213de7bf28dc18a69e40bd7066cf89a06db99d60",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
@@ -6730,6 +6793,167 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Adjudicated separately: the parts both sides add under the ordinary numbering (the live case) are renumbered and pinned by two_ticks_parts_go_under_staging_by_the_archive_s_merge_rule; what is left is the residual same-name case the rule cannot merge, which stops named (pinned by an_archive_index_the_rule_cannot_merge_is_said_with_its_path) and is carried as open T372 of this feature under FR-010 and the GM's 2026-12-10 'actually done' instruction - deferred within the feature, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T356 (T346's profile, measured 2026-12-10 (callgrind and ls -l of the live logs): the pool-idle Stop's lane rules parse the 6 MB lane.jsonl and 3.3 MB builder-pool.log whole, 0.4-0.45G of every unpaused Stop, and its ranking 1.25-1.45G of a free-tree Stop)",
+    "### T356 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 token prefilter, not a fold from a kept byte offset",
+     "summary": "The lane and pool log reads parse only lines holding a rule token, reusing the ranking's whole parse when there is one, instead of T346 design point 1's incremental read from a kept byte offset.",
+     "class": "within",
+     "why": "The kept byte offset comes from the session's own task line and T346's design, not the GM's words. The GM asked for an end to whole recomputation and for a queryable index of open and new features. How the lane rules' log reads get faster is a design choice: the plan keeps the same answers and measures a drop (no-free Stop 696M to 355M, callgrind 2026-12-10). It does not narrow anything the GM said."
+    },
+    {
+     "id": "D2 the queryable task index not built here (filed as T365)",
+     "summary": "T346 design points 2-3, the JSON index under <common>/l7r-cache with a generation per feature and the ranking reranking only moved features, is not built in T356 and is refiled as T365.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "T356's line is headed by the queryable index, and the GM asked for it directly: 'we should be able to build a queryable index of some sort ... we should really fix that part as well, no matter what', and the session's record says 'answers 477#1 - build T346, both parts'. He then added 'so that basically the things that I have already asked to be done are actually done instead of only partially done'. The plan delivers none of the index: the ranking's 1.25-1.45G is untouched, and the free-tree Stop falls only from 2,137M to 1,906-1,979M. The reasons given (the cost is spread over ~40 readers, the per-feature split needs a merge step, 'a mechanism of its own') are size and cost of implementation. They do not show the index is physically impossible here, nothing in the GM's words implies the split, and building it as asked would not defeat the request's purpose. Refiling it is the second deferral of the GM's 'no matter what' item (T346 to T356 to T365). The bundle holds no T365 line to show it carries the index whole, and no arbiter ruling backs the deferral. Either T356 builds the index (with the prefilter as its first step if wanted), or the deferral goes to make arbiter-ask as a claim that it cannot be done here, as the plan's own exit 6 says."
+    },
+    {
+     "id": "D3 whole-parse last resort",
+     "summary": "When no rule line exists, the reading falls back to the whole parse.",
+     "class": "within",
+     "why": "A fallback inside the speed fix. It changes no answer and narrows nothing asked."
+    },
+    {
+     "id": "D4 one batches forming and one Mentions per Stop; specs/ listed once per ranking",
+     "summary": "waiting_over reuses the reading's batches and a single Mentions index; policy::dir_of is memoized per ranking.",
+     "class": "within",
+     "why": "Removes repeated computation, which is the GM's complaint ('a ridiculous amount of recomputation every time'). It narrows nothing."
+    },
+    {
+     "id": "D5 the no-tree-free Stop memo filed as T366, not built",
+     "summary": "A cache keyed on both logs' stats and the done refs, so a Stop with no log write skips the parse, is filed as T366 to land before T362.",
+     "class": "within",
+     "why": "This is new work the session found, not something in T356's line or the GM's words, so filing it rather than building it narrows nothing asked. It falls under the GM's 'every follow-up filed from them, at any depth'."
+    },
+    {
+     "id": "D6 ordering: after T346, before T365 and T366",
+     "summary": "The sequence of the speed tasks.",
+     "class": "within",
+     "why": "Sequencing only. D2's ruling decides whether the index may leave T356 at all."
+    }
+   ],
+   "tasks": [
+    "T356"
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T356 (T346's profile, measured 2026-12-10 (callgrind and ls -l of the live logs): the pool-idle Stop's lane rules parse the 6 MB lane.jsonl and 3.3 MB builder-pool.log whole, 0.4-0.45G of every unpaused Stop, and its ranking 1.25-1.45G of a free-tree Stop)",
+    "### T356 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Lane and pool log reads use a token prefilter (parse only lines holding a rule token) instead of T346 design point 1's incremental fold from a kept byte offset.",
+     "class": "within",
+     "why": "The byte-offset fold is the session's design (T346's handoff, the task line), not the GM's words. The GM's index sentences are about the ranking's features and tasks ('check only the still open features and new features since the last time'); on the lane rules' log reads he asked only that the hooks stop costing seconds. A prefilter that halves the no-free Stop with the rules' answers unchanged serves that. Text unchanged from round 1, where it was not the blocking item."
+    },
+    {
+     "id": "D2",
+     "summary": "The queryable task index (T346 design points 2-3, the JSON index under <common>/l7r-cache with a generation per feature) is not built in T356; refiled as T368, with 'the session's direction to this closing half (2026-12-10): build neither T368 nor T369 here'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Same decision round 1 ruled NOT LEGITIMATE; the diff against earlier.md shows only the renumbering (T365/T366 to T368/T369) and the added clause naming the session's direction. That clause is the session's, not the GM's; rulings.md and spec-cited.md are empty, so no arbiter ruling or requirement is cited. The stated reason (a mechanism of its own, five writers, a per-feature merge step) is size and cost, which is not a ground for an exception. The GM's words are 'we should fix that part as well, no matter what' and 'build T346, both parts', and T356's own line is 'the queryable index the GM asked for': the task named for the index builds no index, and the index has now been deferred T346 -> T356 -> T365 -> T368. The GM's 'anything that you filed as a result ... I also want you to do' guarantees filed follow-ups are worked; it does not let the directly asked-for thing be moved out into one. What would change the ruling: the index built under T356, or a cited arbiter ruling or GM words approving the split."
+    },
+    {
+     "id": "D3",
+     "summary": "lane_log::waiting_over takes the reading's own batches and one Mentions index (batches formed once, one index per Stop).",
+     "class": "within",
+     "why": "Removes a duplicate computation inside the hook the GM asked to make fast; answers unchanged."
+    },
+    {
+     "id": "D4",
+     "summary": "policy::dir_of lists specs/ once per ranking via memo::kept.",
+     "class": "within",
+     "why": "Removes repeated recomputation, the GM's complaint; no change in what is computed."
+    },
+    {
+     "id": "D5",
+     "summary": "Last resort: the whole parse when no rule line exists; a whole parse the ranking already made is reused.",
+     "class": "within",
+     "why": "A fallback that keeps answers identical; narrows nothing asked."
+    },
+    {
+     "id": "D6",
+     "summary": "The no-tree-free Stop memo (cache keyed on both logs' stats and done refs) is left, filed as T369, landing before T362.",
+     "class": "within",
+     "why": "The session's own further idea, beyond this task's line and beyond anything the GM named; leaving it as a filed follow-up narrows nothing asked."
+    },
+    {
+     "id": "D7",
+     "summary": "Classed as [perf] on the builders' loop, not the engine: no engine-speed checklist owed.",
+     "class": "within",
+     "why": "Classification of the hook as tooling, not map engine; it narrows no requested work."
+    }
+   ],
+   "tasks": [
+    "T356"
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T356 (T346's profile, measured 2026-12-10 (callgrind and ls -l of the live logs): the pool-idle Stop's lane rules parse the 6 MB lane.jsonl and 3.3 MB builder-pool.log whole, 0.4-0.45G of every unpaused Stop, and its ranking 1.25-1.45G of a free-tree Stop)",
+    "### T356 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The lane rules' log reads use a token prefilter (parse only lines holding a rule token, reuse the ranking's whole parse; one batches forming and one Mentions per Stop; specs/ listed once per ranking) instead of T346 design point 1's fold from a kept byte offset.",
+     "class": "within",
+     "why": "The GM's 477#1 words name a queryable index of features and tasks ('check only the still open features and new features since the last time that the index was updated'); they say nothing about how the lane rules read the lane and pool logs. The byte-offset fold was the session's design (T346, the task line), not the GM's ask, and choosing a different mechanism that cuts the no-free Stop 696M to 355M with the rules' answers unchanged serves his 'ridiculous amount of recomputation' complaint. Mechanism choice, not a narrowing."
+    },
+    {
+     "id": "D2",
+     "summary": "The queryable task index is built in T356 (builder_queue::task_index, <common>/l7r-cache/task-index.json, per-feature generation and spec facts; unqueued::read_features and closed::passed read through it); T368 folded back in.",
+     "class": "within",
+     "why": "This is the GM's own ask (477#1, 'no matter what') and answers rounds 1 and 2's NOT LEGITIMATE item, which was the index being refiled (T365, then T368) instead of built. A reading now reads the spec.md of only features whose generation moved or are new, which is the GM's 'check only the still open features and new features since the last time'."
+    },
+    {
+     "id": "D3",
+     "summary": "The generation is the feature directory's git tree id at staging, not a counter bumped by writers under a flock; the pool's take/release and pool-hold are not index writers (they change no feature's files and are keyed by the kept ranking's print).",
+     "class": "within",
+     "why": "The GM asked for 'a JSON file or something that our tooling updates' that lets a reading skip features unchanged since the last update; he named no writer set or counter. A content-addressed generation that every feature-file writer moves (they all commit onto staging) meets that and covers hand edits too. Dropping take/release/pool-hold from the writer list removes writers that touch no feature's files, so nothing the index is for is lost."
+    },
+    {
+     "id": "D4",
+     "summary": "The ranking is not split into per-feature parts kept by generation (T346 design point 3); ranked_in drops only 1,180.7M to 1,124.1M warm, and the remaining log-derived facts (offer_in, facts_in, on_main::read_from) are filed as T371, after T369 and before T362.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Words: the GM's index is described as letting us 'check only the still open features and new features since the last time that the index was updated for new tasks and whatnot'. The feature/spec part of that is now built and consulted (read_features 68.2M to 9.6M, closed::passed 105.1M to 49.9M). The ~1.1G left is a different cost: readings of the shared lane and pool logs and the done refs, which the block measures moving in 155 of 258 Stop pairs, so a per-feature generation key, the mechanism T346 point 3 proposed, would serve those facts stale and give a wrong ranking. That is a real reason against the mechanism, not against the goal. 'Since the last time ... and whatnot' does reach new log lines, and the block itself names the way to do it (a fold over appended lines). Purpose: on T356 alone the GM's 'so much faster' is not met for the ranking (5%), and the plan says so plainly. It does not gut the request, because that fold is filed as T371 and sequenced, and the GM's own words elsewhere in the request cover it: 'anything that you filed as a result of the 6 tasks ... I also want you to do ... at any depth' (2026-12-10). Splitting one ask across filed follow-ups that he has told us to finish is what those words imply. Why this does not follow rounds 1-2: those rounds blocked deferring the very thing the GM named, the index, while 'build neither T368 nor T369 here' left it unbuilt. Here the named index is built and only a cost the GM's index words did not foresee moves to a follow-up he has already ordered done. LEGITIMATE only while T371 stays in the run. Withdrawing it, or setting it outside the GM's run, would make this a NOT LEGITIMATE narrowing."
+    },
+    {
+     "id": "D5a",
+     "summary": "Last resort: every spec is read afresh (index not consulted) when staging cannot be read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible case: with no readable staging tree there is no generation to compare, so consulting the index would mean trusting entries nothing can validate. Falling back to the whole read keeps the ranking correct, which the GM's purpose needs, and only in a broken-ref state."
+    },
+    {
+     "id": "D5b",
+     "summary": "Last resort: every spec is read afresh when hand-in-base is not 'staged'.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "In that configuration the features' writers do not commit onto staging, so staging's tree id would not move with their writes, and an index keyed on it would serve stale spec facts and a wrong ranking. That defeats the request's purpose (a fast index that answers correctly). The fallback keeps the old correct-but-slow behavior only off the live path. I could not read the repository's settings. My evidence that the live configuration reaches the index is the block's warm-index callgrind of make builder-next on the live clone (ranked_in 1,124.1M warm vs 1,189.0M cold, read_features 68.2M to 9.6M), which could only show those drops if the index were consulted. If the live hand-in-base is not 'staged', this ruling does not hold."
+    },
+    {
+     "id": "D6",
+     "summary": "The no-tree-free Stop memo (skip re-parsing the rule lines when neither log nor the done refs moved; 355M per no-free Stop left) is filed as T369, landing before T362.",
+     "class": "within",
+     "why": "The GM's 477#1 index words are about features and tasks. His other ask in that message, checking cheaply for a free tree and builder slot before computing anything, is not what this block's Stops cover: the no-free Stop already ranks nothing ('the index is not reached, as this state ranks nothing'). Memoising the lane rules' log parse is a further speed-up beyond what this task's request names. T356 already halves that Stop, and the memo is filed and, as a follow-up of T346, inside the GM's run by his own words."
     }
    ]
   }

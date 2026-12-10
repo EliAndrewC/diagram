@@ -18,7 +18,7 @@ use serde_json::Value;
 
 use crate::builder_queue::LOG as POOL_LOG;
 // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: `lines_of` read by `Reading` alone since `waiting` was removed
-use crate::lane_log::waiting_unasked; // GUARD_EDIT_OK: feature 477 T257 - batches and hand-ins formed by the Stop's reading
+// GUARD_EDIT_OK: feature 477 T356 - a slow guard: `waiting_unasked` no longer called here (`lane_log::waiting_over`)
 use crate::tool::{flock, flock_within};
 
 /// The lane's directory, in the git common directory.
@@ -224,13 +224,12 @@ pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
 /// [`holds_at`] asked of the reading `r`.
 fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
     let common = r.common();
-    // GUARD_EDIT_OK: 461 T63 - the lane's states read through `lane_log`, the one reading the lane crate re-exports
-    let lane = r.lane();
     // GUARD_EDIT_OK: feature 477 T257 - the batches as the Stop's reading formed them once
     if let Some(b) = r.batches().iter().find(|b| b.open()) {
         return Some(format!("batch {} is open", b.id));
     }
-    if !origin && (lane.is_empty() || !runner_lives(common)) {
+    // GUARD_EDIT_OK: feature 477 T356 - a slow guard: whether the log holds a line asked of the rules' lines first
+    if !origin && (!r.lane_has_lines() || !runner_lives(common)) {
         return None;
     }
     // 468 T129: a hand-in `origin/main` already holds by ancestry waits on nothing (461 T169's c464a1de97, landed 2026-11-29, held
@@ -247,22 +246,19 @@ fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
 }
 
 // GUARD_EDIT_OK: feature 468 T230 - fix-up r264 (lane-220): `waiting`, its last caller moved onto `Reading` by 470 T143, removed
-/// The hand-ins waiting on the lane under `common` (`lane`, its log), `origin/main` not asked ([`waiting_unasked`], the Stop rule's
+/// The hand-ins waiting on the lane under `common` (`lane`, its log), `origin/main` not asked ([`crate::lane_log::waiting_unasked`], the Stop rule's
 /// reading), over the pool's log `pool` as the caller parsed it ([`Reading::pool`], 470 T143) and the done refs read here: one
 /// assembly for [`holds_at`] and the hold's rule (`crate::lane_hold::standing`, 461 T152), through [`Reading::waiting`].
 // GUARD_EDIT_OK: feature 477 T257 - the pool's hand-ins as the Stop's reading read them once (`Reading::hand_ins`), not read again
-fn waiting_over(
-    common: &Path,
-    all: &[crate::lane_log::HandIn],
-    lane: &[Value],
-) -> Vec<crate::lane_log::HandIn> {
+// GUARD_EDIT_OK: feature 477 T356 - a slow guard: over the reading's rules' lines and its own batches, formed once a Stop
+fn waiting_over(r: &Reading, all: &[crate::lane_log::HandIn]) -> Vec<crate::lane_log::HandIn> {
     // no hand-in ever: no git spawned, a Stop of every phase-2 coordinator asks this
     if all.is_empty() {
         return Vec::new();
     }
     // the done refs and the task branches (463 T149), a read that failed none, as before
-    let refs = crate::builder_queue::task_refs::commits(common).unwrap_or_default();
-    waiting_unasked(all, &refs, lane)
+    let refs = crate::builder_queue::task_refs::commits(r.common()).unwrap_or_default();
+    crate::lane_log::waiting_over(all, &refs, r.lane_read(), r.batches())
 }
 
 // GUARD_EDIT_OK: feature 468 T78 - an agent the lane's runner started: its identity, its moved owed line, its stranded wake

@@ -806,3 +806,27 @@ fn the_handout_of_no_work_is_no_pick_and_nothing_above_it() {
     let (above, pick) = handout(&[]);
     assert!(above.is_empty() && pick.is_none());
 }
+
+// GUARD_EDIT_OK: feature 477 T356 - a slow guard: the specs directory listed once a ranking
+/// 477 T356: a ranking lists `specs/` once, however many features it asks the directory of (each ask listed the 400 entries
+/// again, 99M of a 2.14G-instruction free-tree Stop, callgrind 2026-12-10); outside a ranking each ask lists afresh, and the
+/// directory found is the first by name whose key matches and that holds a tasks.md.
+#[test]
+fn a_ranking_lists_the_specs_directory_once() {
+    let t = TempDir::new("dir-of-listed");
+    put(&t.path().join("specs/470-b/tasks.md"), "");
+    put(&t.path().join("specs/470-a/spec.md"), "");
+    put(&t.path().join("specs/471-c/tasks.md"), "");
+    LISTED.set(0);
+    {
+        let _scope = super::super::memo::Scope::begin();
+        assert_eq!(dir_of(t.path(), "470"), Some(t.path().join("specs/470-b")));
+        assert_eq!(dir_of(t.path(), "471"), Some(t.path().join("specs/471-c")));
+        assert_eq!(dir_of(t.path(), "472"), None);
+    }
+    assert_eq!(LISTED.get(), 1);
+    put(&t.path().join("specs/472-d/tasks.md"), "");
+    assert_eq!(dir_of(t.path(), "472"), Some(t.path().join("specs/472-d")));
+    assert_eq!(dir_of(Path::new("/nonexistent-477-t356"), "472"), None);
+    assert_eq!(LISTED.get(), 3);
+}

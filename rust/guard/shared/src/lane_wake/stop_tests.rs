@@ -88,3 +88,55 @@ fn a_stop_parses_the_lane_log_and_the_pool_log_once() {
     assert!(stall.waits_on.iter().any(|w| w.starts_with("batch 461-1")));
     assert_eq!((parsed(super::FILE), parsed(super::POOL_LOG)), (1, 1));
 }
+
+// GUARD_EDIT_OK: feature 477 T356 - a slow guard: the Stop's reading forms the batches once and parses only the lines its rules read
+/// 477 T356: the waiting hand-ins are assembled over the reading's own batches, not formed again (`lane_log::batches` was formed
+/// twice a Stop, once by the reading and once inside `waiting_unasked`).
+#[test]
+fn a_stop_forms_the_lane_batches_once() {
+    let t = TempDir::new("lane-stop-forms");
+    let (common, now) = world(&t);
+    crate::lane_log::FORMED.set(0);
+    let r = super::Reading::new(common);
+    let _ = super::heartbeat::stall_in(&r, now, 3600.0).unwrap();
+    let _ = super::holds_in(&r);
+    assert_eq!(r.waiting().len(), 1);
+    assert_eq!(crate::lane_log::FORMED.get(), 1);
+}
+
+/// 477 T356: a reading whose whole logs no rule asked for parses only the lines its lane and hold rules can read - a line naming a
+/// batch, a commit list or the heartbeat in the lane's log, a `done`, `take`, `make`, `adopt` or `brief` line in the pool's - and
+/// its rules answer as over the whole logs.
+#[test]
+fn a_stop_parses_only_the_lines_its_rules_read() {
+    let t = TempDir::new("lane-stop-lines");
+    let (common, now) = world(&t);
+    let lane = super::dir(&common).join(super::FILE);
+    let pool = common.join(super::POOL_LOG);
+    let mut text = std::fs::read_to_string(&lane).unwrap();
+    for i in 0..50 {
+        text.push_str(&format!(
+            "{}\n{}\n",
+            json!({"event": "run", "tier": "check", "code": 0, "seconds": i}),
+            json!({"event": "knob", "name": "x", "value": i})
+        ));
+    }
+    std::fs::write(&lane, text).unwrap();
+    let mut text = std::fs::read_to_string(&pool).unwrap();
+    for i in 0..50 {
+        text.push_str(&format!(
+            "{}\n",
+            json!({"event": "prewarm", "tree": "/t", "detail": i})
+        ));
+    }
+    std::fs::write(&pool, text).unwrap();
+    let answers = |r: &super::Reading| {
+        let stall = super::heartbeat::stall_in(r, now, 3600.0).unwrap();
+        (stall.waits_on, super::holds_in(r), r.waiting().to_vec())
+    };
+    let whole = super::Reading::new(common.clone());
+    let _ = whole.logs();
+    let rules = super::Reading::new(common);
+    assert_eq!(answers(&rules), answers(&whole));
+    assert_eq!((rules.lane_read().len(), rules.pool_read().len()), (1, 1));
+}

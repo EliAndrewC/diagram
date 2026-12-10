@@ -30,11 +30,12 @@ pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
         .unwrap_or_default();
     dirs.retain(|d| d.join("tasks.md").is_file());
     dirs.sort_by(|a, b| b.cmp(a));
-    let specs = super::super::facts::spec_texts(&dirs, "spec.md");
+    // GUARD_EDIT_OK: feature 477 T356 - each Status from the task index, read only where its feature moved
+    let facts = super::super::task_index::spec_facts(&dirs);
     let closed: Vec<PathBuf> = dirs
         .into_iter()
-        .zip(specs)
-        .filter(|(_, s)| crate::speckit::closed_text(s))
+        .zip(facts)
+        .filter(|(_, f)| f.closed)
         .map(|(d, _)| d)
         .collect();
     let named: BTreeSet<String> = r

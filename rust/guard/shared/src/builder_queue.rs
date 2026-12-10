@@ -85,6 +85,8 @@ mod flags;
 pub mod task_refs;
 // GUARD_EDIT_OK: feature 468 T186 - 468 T49's staging start, moved here so the ranking asks it as the handout does
 pub mod staging_start;
+// GUARD_EDIT_OK: feature 477 T356 - the GM's queryable task index (477#1): a feature's spec facts kept by its generation
+pub mod task_index;
 pub use facts::{facts, filed_in, Reads};
 use facts::{key_of, perf_of};
 pub use flags::{flag, flagged};

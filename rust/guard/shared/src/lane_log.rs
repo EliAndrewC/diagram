@@ -54,6 +54,47 @@ pub fn lines_of(file: &Path) -> Vec<Value> {
     parse_lines(&std::fs::read_to_string(file).unwrap_or_default())
 }
 
+// GUARD_EDIT_OK: feature 477 T356 - a slow guard: a JSON-lines file parsed in only the lines its reader can read
+/// [`lines_of`] over only the lines of `file` whose text holds one of `tokens` (477 T356): the caller names a superset of what it
+/// reads - a quoted key or value its readers match - so every line it could read is parsed and the rest, never read, cost a
+/// substring search alone. A token is matched as written; a writer's spacing or escapes cannot hide a quoted key `serde_json`
+/// writes, and an extra line kept only costs its parse.
+#[must_use]
+pub fn lines_with(file: &Path, tokens: &[&str]) -> Vec<Value> {
+    #[cfg(test)]
+    PARSED.with_borrow_mut(|p| p.push(file.to_path_buf()));
+    parse_lines(&kept_lines(
+        &std::fs::read_to_string(file).unwrap_or_default(),
+        tokens,
+    ))
+}
+
+/// The lines of `text` holding one of `tokens`, in order: each token searched over the whole text at once (searched a line at a
+/// time they cost 51M instructions of the lane's 6 MB log; callgrind 2026-12-10), its finds mapped to their lines.
+fn kept_lines(text: &str, tokens: &[&str]) -> String {
+    let bytes = text.as_bytes();
+    // each line's end, one past its `\n` (the last line's the text's end)
+    let mut ends: Vec<usize> = memchr::memchr_iter(b'\n', bytes).map(|i| i + 1).collect();
+    if ends.last() != Some(&bytes.len()) {
+        ends.push(bytes.len());
+    }
+    let mut keep = vec![false; ends.len()];
+    for t in tokens {
+        for at in memchr::memmem::find_iter(bytes, t) {
+            keep[ends.partition_point(|e| *e <= at)] = true;
+        }
+    }
+    let mut out = String::new();
+    let mut start = 0;
+    for (end, kept) in ends.into_iter().zip(keep) {
+        if kept {
+            out.push_str(&text[start..end]);
+        }
+        start = end;
+    }
+    out
+}
+
 // GUARD_EDIT_OK: feature 470 T142 - the logs' parse split across threads, the same lines in the same order
 /// The least bytes a part of [`parse_lines`] holds (a GUESS knob, 470 T142): below twice this a text is parsed on the caller's
 /// thread, where a thread's start (tens of microseconds) is not worth it.
@@ -272,7 +313,17 @@ fn done_lines(pool: &[Value], fix_ups: bool) -> Vec<HandIn> {
 /// Those of `all` still the lane's: a done ref names the commit (`refs` holds the refs' commits), or a line of `log` does.
 #[must_use]
 pub fn on_lane(all: Vec<HandIn>, refs: &BTreeSet<String>, log: &[Value]) -> Vec<HandIn> {
-    let index = Mentions::new(log);
+    on_lane_by(all, refs, log, &Mentions::new(log))
+}
+
+// GUARD_EDIT_OK: feature 477 T356 - a slow guard: the waiting hand-ins read through one index of the log's mentions
+/// [`on_lane`] read through `index`, the [`Mentions`] of `log`.
+fn on_lane_by(
+    all: Vec<HandIn>,
+    refs: &BTreeSet<String>,
+    log: &[Value],
+    index: &Mentions,
+) -> Vec<HandIn> {
     all.into_iter()
         .filter(|h| {
             refs.contains(&h.commit) || index.lines(&h.commit, log).any(|l| mentions(l, &h.commit))
@@ -564,7 +615,12 @@ pub fn state(h: &HandIn, w: &World) -> HandInState {
 /// hand-ins and 7,355 lines (2026-12-04).
 #[must_use]
 pub fn states(w: &World) -> Vec<HandInState> {
-    let index = Mentions::new(w.log);
+    states_by(w, &Mentions::new(w.log))
+}
+
+// GUARD_EDIT_OK: feature 477 T356 - a slow guard: the states read through the caller's mentions index
+/// [`states`] read through `index`, the [`Mentions`] of `w.log`.
+fn states_by(w: &World, index: &Mentions) -> Vec<HandInState> {
     let later = superseded_all(w.all);
     w.hand_ins
         .iter()
@@ -823,19 +879,32 @@ fn superseded_all(all: &[HandIn]) -> BTreeSet<&str> {
 /// a turn). One assembly the Stop rule's [`crate::lane_wake::holds`] and the lane crate's `wake::waiting_on` share (461 T63).
 #[must_use]
 pub fn waiting_unasked(all: &[HandIn], refs: &BTreeSet<String>, lane: &[Value]) -> Vec<HandIn> {
-    let hand_ins = on_lane(all.to_vec(), refs, lane);
-    let batches = batches(lane);
+    waiting_over(all, refs, lane, &batches(lane))
+}
+
+// GUARD_EDIT_OK: feature 477 T356 - a slow guard: the Stop's waiting hand-ins over its own batches and one mentions index
+/// [`waiting_unasked`] over `batches`, the caller's [`batches`] of `lane` (477 T356: the Stop's reading formed them already), the
+/// log's [`Mentions`] made once for the lane's hand-ins and their states, where each made its own.
+#[must_use]
+pub fn waiting_over(
+    all: &[HandIn],
+    refs: &BTreeSet<String>,
+    lane: &[Value],
+    batches: &[Batch],
+) -> Vec<HandIn> {
+    let index = Mentions::new(lane);
+    let hand_ins = on_lane_by(all.to_vec(), refs, lane, &index);
     let none = BTreeSet::new();
     let world = World {
         hand_ins: &hand_ins,
         all,
         on_main: &none,
         log: lane,
-        batches: &batches,
+        batches,
     };
     hand_ins
         .iter()
-        .zip(states(&world))
+        .zip(states_by(&world, &index))
         .filter(|(_, s)| *s == HandInState::Waiting)
         .map(|(h, _)| h.clone())
         .collect()

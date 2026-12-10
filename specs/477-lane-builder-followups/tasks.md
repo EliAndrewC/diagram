@@ -62,6 +62,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T372 [kind: local/tooling] the fast track's archive index merge (rust/gate/crates/land/src/land/fast_track/spec_files/archive_index.rs, 477 T362) says and leaves a task archived on both sides (465 T05's fold) and a part of one name both sides added (465 T06's split), where the working-tree resolver archive::merge::resolve folds and splits them - none met on the fast track yet; give the tree merge the fold and split on blobs
       research: rendering
+- [ ] T371 [kind: speed/tooling] T356 left: the pool-idle ranking's log-derived facts after the task index - ranked_in 1,124M instructions warm (callgrind 2026-12-10, make builder-next, live clone), of it repairs::offer_in 228M, the boards' facts_in 133M, on_main::read_from 132M, Reads::over, each a reading of lane.jsonl, builder-pool.log and the done refs, which moved in 155 of 258 Stop pairs (477 T339); keep them by the logs' growth (fold the appended lines) rather than by a feature's generation, rust/guard/shared/src/builder_queue/{repairs.rs,facts.rs,policy/on_main.rs}
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -523,16 +523,39 @@ pub fn rank(p: &Policy, work: Vec<Work>, held: &[Tree], prefer: &str) -> Vec<Ran
     out
 }
 
-/// A feature directory's name for its key, under `clone/specs`.
+// GUARD_EDIT_OK: feature 477 T356 - a test build counts the specs directory's listings
+#[cfg(test)]
+thread_local! {
+    /// How many times `specs/` was listed for [`dir_of`] on this thread (477 T356).
+    /// PROCESS: NONE (a test build's counter)
+    static LISTED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// A feature directory's name for its key, under `clone/specs`: the first by name of its key holding a tasks.md.
+// GUARD_EDIT_OK: feature 477 T356 - a slow guard: the specs directory listed once a ranking (`memo::kept`), not once an ask
 fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(clone.join("specs"))
-        .ok()?
+    // shared, not copied: the memo hands each ask a clone of what it keeps
+    let dirs = super::memo::kept("spec-dirs", clone, || std::rc::Rc::new(spec_dirs(clone)));
+    dirs.iter()
+        .filter(|(k, _)| k == key)
+        .map(|(_, d)| d)
+        .find(|d| d.join("tasks.md").is_file())
+        .cloned()
+}
+
+/// Every entry of `clone/specs` with its key, sorted by path: [`dir_of`]'s listing, kept for a ranking's length.
+fn spec_dirs(clone: &Path) -> Vec<(String, PathBuf)> {
+    #[cfg(test)]
+    LISTED.set(LISTED.get() + 1);
+    let mut dirs: Vec<(String, PathBuf)> = std::fs::read_dir(clone.join("specs"))
+        .into_iter()
+        .flatten()
         .filter_map(Result::ok)
         .map(|e| e.path())
-        .filter(|d| super::key_of(d) == key && d.join("tasks.md").is_file())
+        .map(|d| (super::key_of(&d), d))
         .collect();
-    dirs.sort();
-    dirs.into_iter().next()
+    dirs.sort_by(|a, b| a.1.cmp(&b.1));
+    dirs
 }
 
 // GUARD_EDIT_OK: feature 461 T200 - a READY entry whose own command the brief's sizing refuses is set aside, never ranked
