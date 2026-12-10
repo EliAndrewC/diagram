@@ -50,6 +50,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T349 three builders in a row stopped at the 300k context cap the same afternoon (2026-12-10: 477 T343 at plan review BLOCKED, T344 build half one size fix short, T151 at its hand-in's conflict), each needing a fresh builder from its handoff - measure each one's tokens by step (reading, building, checks output, plan review rounds) from its transcript and name what to trim (a check's output read whole, a plan review's 3 rounds, rereads), or whether a fix-sized brief should be two halves
       research: rendering
+- [ ] T352 a lane repair of the arbiter's own open tooling fix is passed over waiting on that fix (2026-12-10: r443 repairs 477 T151, which IS ask:t151-hold-three-occurrences; make builder-next passed it over, briefed by hand with SCHED_OK) - exempt a repair of the task that carries the open fix
+      research: rendering
+- [ ] T353 the GM waits minutes for an acknowledgement of a mid-turn message (2026-12-10, 477 request.md): measure the coordinator's own command times this afternoon (make builder-brief, file-staged, task-add, owe - each from the event log) and its turns' gap from a GM message to the first text; then (a) the slow commands' cost cut and (b) a PreToolUse notice, once per GM message, that a mid-turn GM message gets a one-line text acknowledgement before the next tool call
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
