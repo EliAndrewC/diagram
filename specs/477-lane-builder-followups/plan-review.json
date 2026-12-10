@@ -2657,6 +2657,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T376 (policy.rs past the 1,000-line bar on staging since 477 T356 26d9100746, found by 477 T363's builder-checks; measured 2026-12-10 (check file-scale))": {
+   "sha256": "3a42bc03ed553542284f31c2935839f9de2334b344348f6246cc070882cca764",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T376 Approach (checklist part A)": {
+   "sha256": "3a25c9493c7c93cc9dbc499b38368951564e2c136853109d17d22e13c4b3afee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7173,6 +7185,40 @@
      "summary": "Repair r447: policy.rs past the 1,000-line bar (1,006) is mended forward, not by reverting 26d9100746; dir_of, spec_dirs and LISTED move unchanged into policy/spec_reads.rs, policy.rs now 973 lines, no behavior change.",
      "class": "within",
      "why": "New in this round. A file move to satisfy the repository's file-size check narrows nothing the GM asked for; it keeps the speed work and index he asked for 'no matter what', where a revert would have discarded it. No behavior changes, so the ask's scope is untouched. Figures carry one-shot labels (date and method)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T376 (policy.rs past the 1,000-line bar on staging since 477 T356 26d9100746, found by 477 T363's builder-checks; measured 2026-12-10 (check file-scale))",
+    "### T376 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T376-split",
+     "summary": "Fix the file-scale failure by splitting policy.rs (already a directory-module) into a new submodule policy/departure.rs, re-exported with pub use so no caller changes; no behavior change.",
+     "class": "within",
+     "why": "The task line asks exactly this (split policy.rs into a directory-module so check-file-scale and the repository test pass again). It serves the GM's 2026-12-10 instruction that follow-ups filed from the run's tasks (this one found by 477 T363's builder-checks) be done; a split rather than a trim follows Principle X clause 13."
+    },
+    {
+     "id": "T376-which-group",
+     "summary": "Move the hand-out group (asked, departs, departs_from, handout; 123 lines, policy.rs to 884) rather than the tag readers (39 lines, leaving about 966) or the gathering group (about 315 lines, which calls the readers 477 T371 is changing).",
+     "class": "within",
+     "why": "Choice of which code to move is an implementation detail inside the requested split; it leaves the file well under the bar (not trimmed to just under it), so the requested outcome is fully delivered. Leaving the gathering group in place leaves no defect: 884 lines passes the check, and the 666 figure is a guideline, not the bar."
+    },
+    {
+     "id": "T376-ranking-stays",
+     "summary": "The Ranking struct stays in policy.rs beside rank and gather.",
+     "class": "within",
+     "why": "Placement detail of the split; no part of the request is narrowed."
+    },
+    {
+     "id": "T376-exits",
+     "summary": "Green exit: check file-scale exit 0 and the crate's tests green; red exit: failure recorded, task set down, a cannot-be-done claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "The done condition is the task's own goal (the check and its repository test pass); the red path routes any narrowing to the arbiter rather than deciding it here."
     }
    ]
   }
