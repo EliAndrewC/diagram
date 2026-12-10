@@ -1,10 +1,10 @@
 //! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work
 //!
-//! (h) `doc` - THE SMALL DOC EDIT (477 T273; the GM 2026-12-09, after a three-line root CLAUDE.md note was filed as its own builder
+//! `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`, `doc` - THE SMALL DOC EDIT (477 T273; the GM 2026-12-09, after a three-line root CLAUDE.md note was filed as its own builder
 //! task, 477 T272: "Okay, so does a 1-line edit to CLAUDE.md need its own task?  That's a LOT of overhead, right?", "we have a LOT of
 //! markdown files and other doc files, so being able to tweak wording in them without a full task seems important" and "How do we
 //! enforce the correct behavior for this kind of small write to save time and tokens in the future?"). The main session's Edit of a
-//! `.md` doc that rules (b) and (d) hold passes where it is small - at most [`SMALL_LINES`] lines and [`SMALL_BYTES`] bytes a side,
+//! `.md` doc that rules `COORDINATOR_ONLY_ORCHESTRATES.code_writes` and `COORDINATOR_ONLY_ORCHESTRATES.other_writes` hold passes where it is small - at most [`SMALL_LINES`] lines and [`SMALL_BYTES`] bytes a side,
 //! not `replace_all`, no quotation of the file changed or added - told its filing, `make file-staged MSG= FILES=<the doc>`, which commits
 //! it onto `staging` with no builder, no brief and no hand-in. Not a small doc edit, and refused as before, the refusal naming this
 //! route first:
@@ -19,7 +19,7 @@
 //!   code span's quotes and a fenced code block's lines are not quotations, 477 T334). The GM's SOURCE blocks stay
 //!   `source_block_hooks`'.
 //!
-//! A spec's `spec.md` and `plan.md` stay rule (a)'s (`spec-cycle`): they are the feature's contract, judged by `spec-fidelity`.
+//! A spec's `spec.md` and `plan.md` stay rule `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`'s (`spec-cycle`): they are the feature's contract, judged by `spec-fidelity`.
 
 use std::path::Path;
 

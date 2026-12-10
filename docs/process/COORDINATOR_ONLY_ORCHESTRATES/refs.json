@@ -19,20 +19,28 @@
   ],
   "named_by": [
     "docs/process/WHO_MAY_WRITE_WHERE/decision.md",
+    "docs/process/audits/coordinator-guard.md",
     "docs/process/process-decisions/part-7.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/guard/guide/03-guards.md",
     "rust/guard/shared/src/tree/written.rs",
     "rust/guard/src/guards/coordinator_hooks.rs",
     "rust/guard/src/guards/coordinator_hooks/doc.rs",
+    "rust/guard/src/guards/coordinator_hooks/logs.rs",
+    "rust/guard/src/guards/coordinator_hooks/scratch.rs",
+    "rust/guard/src/guards/coordinator_hooks/scratch/tests.rs",
     "rust/guard/src/guards/coordinator_hooks/tests.rs",
+    "rust/guard/src/guards/coordinator_hooks/tests/doc.rs",
+    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
     "specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md",
     "specs/481-guard-process-idents/archive/tasks-done/004-T20-T20.md",
+    "specs/483-process-ident-format/archive/plan-done/001-T01-T07.md",
+    "specs/483-process-ident-format/archive/tasks-done/001-T01-T11.md",
     "specs/483-process-ident-format/pilot.md",
-    "specs/483-process-ident-format/plan-done.md",
     "specs/483-process-ident-format/plan-review.json",
     "specs/483-process-ident-format/plan.md",
     "specs/483-process-ident-format/queue.txt",
@@ -42,18 +50,14 @@
     "specs/483-process-ident-format/spec-2026-12-09.md",
     "specs/483-process-ident-format/spec-2026-12-10.md",
     "specs/483-process-ident-format/spec.md",
-    "specs/483-process-ident-format/tasks-done.md",
     "specs/483-process-ident-format/tasks.md",
-    "specs/484-docs-dev-cleanup/moved.md"
+    "specs/484-docs-dev-cleanup/moved.md",
+    "tests/hooks/test-coordinator-hooks.sh"
   ],
   "names": [
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
       "name": "rust/guard/src/guards/coordinator_hooks.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
-      "name": "477 T273"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -112,6 +116,10 @@
       "name": "483 T06"
     },
     {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "483 T10"
+    },
+    {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/guard/src/guards/coordinator_hooks.rs"
     },
@@ -158,46 +166,136 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
       "name": "docs/process/audits"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/audits/coordinator-guard.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
     },
     {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
-      "name": "tests/hooks/test-coordinator-hooks.sh"
+      "file": "rust/guard/guide/03-guards.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits"
     },
     {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
-      "name": "461 T129"
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
     },
     {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
-      "name": "461 T148"
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.code_writes"
     },
     {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
-      "name": "461 T254"
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.log_scripts"
     },
     {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
-      "name": "461 T260"
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
     },
     {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
-      "name": "464 T84"
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads"
     },
     {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
-      "name": "464 T118"
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits"
     },
     {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
-      "name": "470 T13"
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
     },
     {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
-      "name": "470 T102"
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
     },
     {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
-      "name": "477 T273"
+      "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.code_writes"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/doc.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/logs.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.log_scripts"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/scratch.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/scratch/tests.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/tests.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/tests/doc.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
+    },
+    {
+      "file": "specs/483-process-ident-format/pilot.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
+    },
+    {
+      "file": "specs/483-process-ident-format/request.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
+    },
+    {
+      "file": "specs/483-process-ident-format/spec-2026-12-10.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
+    },
+    {
+      "file": "tests/hooks/test-coordinator-hooks.sh",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
+    },
+    {
+      "file": "tests/hooks/test-coordinator-hooks.sh",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.code_writes"
+    },
+    {
+      "file": "tests/hooks/test-coordinator-hooks.sh",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.log_scripts"
+    },
+    {
+      "file": "tests/hooks/test-coordinator-hooks.sh",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
+    },
+    {
+      "file": "tests/hooks/test-coordinator-hooks.sh",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads"
+    },
+    {
+      "file": "tests/hooks/test-coordinator-hooks.sh",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits"
+    },
+    {
+      "file": "tests/hooks/test-coordinator-hooks.sh",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes"
+    },
+    {
+      "file": "tests/hooks/test-coordinator-hooks.sh",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
     }
   ]
 }

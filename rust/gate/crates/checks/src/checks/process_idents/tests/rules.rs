@@ -1,0 +1,204 @@
+//! A decision's named rules (feature 483 T11; spec US6 scenarios 5 to 7, FR-022, SC-014; plan D11): a new-layout card's list lines
+//! `` - `<name>`: ``, each name lowercase and unique within its decision, no item lettered; a rule cited `DECISION.rule` outside the
+//! decision's own files, a `PROCESS:` line's among them, and bare inside them; refs.json listing each reference outside; an
+//! old-layout ident's lettered items passing until the rollout (FR-001).
+
+use std::path::Path;
+
+use super::super::DIR;
+use super::layouts::{new_ident, NEW_SUMMARY};
+use super::{cite, ident, refused, run, GOOD};
+use crate::checks::tests::{put, repo};
+
+/// A card naming two rules, `held_writes` and `carries`.
+const CARD: &str = "the rule's summary\n\n**The rule.** The session hands work off.\n\n- `held_writes`: a write of a held file;\n- `carries`: `make carry` in its tree.\n\nThe others.\n";
+
+/// `NEW_RULE` with `card` as its CLAUDE.md, its refs.json written after.
+fn card(root: &Path, card: &str) {
+    new_ident(root, "NEW_RULE");
+    put(root, &format!("{DIR}/NEW_RULE/CLAUDE.md"), card);
+    assert_eq!(run(root, &["--refs", "NEW_RULE"]).code, 0);
+}
+
+fn refs(root: &Path) {
+    assert_eq!(run(root, &["--refs", "NEW_RULE"]).code, 0);
+}
+
+#[test]
+fn named_rules_cited_in_full_outside_and_bare_inside_pass_and_are_listed() {
+    let root = repo("pi-rules-pass");
+    card(&root, CARD);
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/why.md"),
+        "- **`held_writes` lists what is kept.** Why.\n",
+    );
+    put(
+        &root,
+        "rust/guard/src/guards/some_hooks.rs",
+        &format!(
+            "{}fn a() {{}}\n// `NEW_RULE.carries`: the carry.\n",
+            cite("//", &format!("NEW_RULE.held_writes - {NEW_SUMMARY}"))
+        ),
+    );
+    refs(&root);
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    let stored: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(root.join(format!("{DIR}/NEW_RULE/refs.json"))).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        stored["rules"],
+        serde_json::json!([
+            {"file": "rust/guard/src/guards/some_hooks.rs", "rule": "NEW_RULE.carries"},
+            {"file": "rust/guard/src/guards/some_hooks.rs", "rule": "NEW_RULE.held_writes"},
+        ])
+    );
+    assert_eq!(stored["citations"].as_array().unwrap().len(), 1);
+    // process-cite keeps the rule on a line that carries the summary, and a second run changes nothing
+    let cited = run(&root, &["--cite", "NEW_RULE"]);
+    assert!(
+        cited.stdout.contains("0 citation(s) rewritten"),
+        "{}",
+        cited.stdout
+    );
+    put(
+        &root,
+        "rust/guard/src/guards/some_hooks.rs",
+        &cite("//", "`NEW_RULE.held_writes` - an old summary"),
+    );
+    let out = run(&root, &[]);
+    refused(
+        &out,
+        &format!(
+            "the line to paste: // {}: NEW_RULE.held_writes - {NEW_SUMMARY}",
+            "PROCESS"
+        ),
+    );
+    assert!(run(&root, &["--cite", "NEW_RULE"])
+        .stdout
+        .contains("1 citation(s) rewritten"),);
+    let text = std::fs::read_to_string(root.join("rust/guard/src/guards/some_hooks.rs")).unwrap();
+    assert_eq!(
+        text,
+        cite("//", &format!("`NEW_RULE.held_writes` - {NEW_SUMMARY}"))
+    );
+    assert!(run(&root, &["--cite", "NEW_RULE"])
+        .stdout
+        .contains("0 citation(s) rewritten"));
+    refs(&root);
+    assert_eq!(run(&root, &[]).code, 0);
+}
+
+#[test]
+fn a_malformed_a_twice_named_and_a_lettered_rule_are_refused() {
+    let root = repo("pi-rules-card");
+    card(
+        &root,
+        "the rule's summary\n\n- `held_writes`: a write;\n- `Held-Writes`: a write again;\n- `held_writes`: twice;\n- (c) a carry;\n- plain prose, no rule.\n",
+    );
+    let out = run(&root, &[]);
+    refused(&out, "docs/process/NEW_RULE/CLAUDE.md:4: the rule name `Held-Writes` is not a rule's form - lowercase letters, digits and underscores, opening with a letter");
+    refused(&out, "docs/process/NEW_RULE/CLAUDE.md:5: the rule `held_writes` is named twice, first at line 3 - a rule's name is unique within its decision");
+    refused(
+        &out,
+        "docs/process/NEW_RULE/CLAUDE.md:6: a lettered item, (c) - name it as a rule",
+    );
+    assert!(out.stderr.contains("3 problem(s)"), "{}", out.stderr);
+}
+
+#[test]
+fn a_reference_to_no_rule_of_its_decision_is_refused_a_process_line_s_too() {
+    let root = repo("pi-rules-unknown");
+    card(&root, CARD);
+    put(
+        &root,
+        "rust/guard/src/guards/some_hooks.rs",
+        &format!(
+            "{}// `NEW_RULE.held_writes` stands, `NEW_RULE.no_such` does not\n",
+            cite("//", &format!("NEW_RULE.gone_rule - {NEW_SUMMARY}"))
+        ),
+    );
+    refs(&root);
+    let out = run(&root, &[]);
+    refused(&out, "rust/guard/src/guards/some_hooks.rs:1 names NEW_RULE.gone_rule, no rule of NEW_RULE - its rules are carries, held_writes (docs/process/NEW_RULE/CLAUDE.md)");
+    refused(
+        &out,
+        "rust/guard/src/guards/some_hooks.rs:2 names NEW_RULE.no_such, no rule of NEW_RULE",
+    );
+    assert!(out.stderr.contains("2 problem(s)"), "{}", out.stderr);
+}
+
+#[test]
+fn the_full_form_inside_its_own_files_is_refused_refs_json_aside() {
+    let root = repo("pi-rules-own");
+    card(&root, CARD);
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/why.md"),
+        "Why.\n\n- `NEW_RULE.carries` is the hook's.\n",
+    );
+    put(&root, "docs/elsewhere.md", "Held by `NEW_RULE.carries`.\n");
+    refs(&root);
+    let out = run(&root, &[]);
+    refused(&out, "docs/process/NEW_RULE/why.md:3 names NEW_RULE.carries in its own decision's files - write it bare there, `carries`; the full form is for files outside docs/process/NEW_RULE/");
+    // refs.json, which lists docs/elsewhere.md's reference in full, is not refused for it
+    assert!(out.stderr.contains("1 problem(s)"), "{}", out.stderr);
+}
+
+#[test]
+fn an_old_layout_ident_s_lettered_items_and_references_pass_until_the_rollout() {
+    let root = repo("pi-rules-old");
+    ident(&root, "OLD_RULE", GOOD);
+    put(
+        &root,
+        &format!("{DIR}/OLD_RULE/decision.md"),
+        "# The decision\n\n- (a) a write;\n- (b) a carry.\n",
+    );
+    put(&root, "docs/elsewhere.md", "Held by `OLD_RULE.no_such`.\n");
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+}
+
+/// A reference is the ident whole, a word boundary before it, and never a file name: `NEW_RULE.json`, `NEW_RULE.md` or a path's
+/// `ident.json` names no rule (483 T11's plan review).
+#[test]
+fn a_file_name_and_a_longer_ident_are_no_rule_reference() {
+    let root = repo("pi-rules-files");
+    card(&root, CARD);
+    put(
+        &root,
+        "docs/elsewhere.md",
+        "See `NEW_RULE.json`, NEW_RULE.md, NOT_NEW_RULE.no_such, XNEW_RULE.no_such and docs/process/NEW_RULE/ident.json.\n",
+    );
+    refs(&root);
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    let stored: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(root.join(format!("{DIR}/NEW_RULE/refs.json"))).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(stored["rules"], serde_json::json!([]));
+    // nor may a card name a rule a file's extension, which no reference could reach
+    card(
+        &root,
+        "the rule's summary\n\n- `json`: a rule named as a file's type;\n",
+    );
+    refused(
+        &run(&root, &[]),
+        "docs/process/NEW_RULE/CLAUDE.md:3: the rule name `json` is a file's extension",
+    );
+}
+
+#[test]
+fn a_reference_to_a_card_naming_no_rule_says_so() {
+    let root = repo("pi-rules-none");
+    card(&root, "the rule's summary\n\nThe rule, no list.\n");
+    put(&root, "docs/elsewhere.md", "Held by `NEW_RULE.carries`.\n");
+    refs(&root);
+    refused(
+        &run(&root, &[]),
+        "docs/elsewhere.md:1 names NEW_RULE.carries, no rule of NEW_RULE - it names none",
+    );
+}

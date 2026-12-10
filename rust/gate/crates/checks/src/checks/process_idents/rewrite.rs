@@ -23,14 +23,14 @@ struct Count {
     right: usize,
 }
 
-/// One citation's line rewritten: the lines to insert above it and the line itself, or None where it already carries the summary.
+/// One citation's line rewritten (a rule's `<IDENT>.<rule>` kept as written, 483 T11, plan D11): the lines to insert above it and the line itself, or None where it already carries the summary.
 fn edit(line: &str, c: &Citation, name: &str, said: &str) -> Option<(Option<String>, String)> {
     let p = &c.place;
     let html = p.marker == "<!--";
     let raw: Vec<&str> = line[p.list.clone()].split(',').map(str::trim).collect();
     let mine = raw
         .iter()
-        .position(|r| r.trim_matches('`') == name)
+        .position(|r| r.trim_matches('`').split('.').next() == Some(name))
         .unwrap_or(0);
     if c.names.len() > 1 {
         let indent = &line[..line.len() - line.trim_start().len()];
