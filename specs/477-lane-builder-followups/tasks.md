@@ -60,6 +60,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T351 a finding the lane's carry files from a listed task's commit is no FOLLOW parent of make pool-run (477 T344): only filings from the parent's own pool tree join a FOLLOW=1 run, so a batch finding carried from that task's commit is held instead of joining - pass the carried finding's task as a parent to l7r_shared::pool_hold::hold_filed_by from the lane crate's review::carry
       research: rendering
+- [ ] T367 [kind: local/tooling] tests/hooks/static-run.sh case 5 (each step's Phase line written as it ends) red under load in lane-385's gate (attempt lane-385-1.log: 6 of 27 failed - 'cover saw no lint line while it ran', 'only lint red' got both reds in 7.2 s): the case's stand-in lint and cover race; not in the batch's delta and not placed by the lane - make its ordering deterministic (cover waits on lint's line) rather than timed
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
