@@ -2705,6 +2705,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T373 repair r451 (batch lane-395: push-checks refused COORDINATOR_ONLY_ORCHESTRATES's refs.json as stale in its named_by, and the eject's revert on the candidate could not be made)": {
+   "sha256": "05809ff203dbb6a93f0c2d35e064e918b68cae540960b4456ecef723e47c8a02",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7400,6 +7406,45 @@
      "summary": "Exits: green is the red-first test and make builder-checks CRATE=rust/guard/shared clean; red is recorded and set down, a cannot-be-done claim ruled through make arbiter-ask.",
      "class": "within",
      "why": "Verification of the requested fix only (enforcement of what was asked)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T373 repair r451 (batch lane-395: push-checks refused COORDINATOR_ONLY_ORCHESTRATES's refs.json as stale in its named_by, and the eject's revert on the candidate could not be made)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T373-R0",
+     "summary": "T373's change (26cfc349ab) re-applied whole, its code unchanged, after the eject's revert was found (from git, merge-tree) to conflict with T373's own tick archiving and later changes",
+     "class": "within",
+     "why": "The arbiter's ask:refs-json-cascade step 2 asks to find why r451's revert of T373 could not be made (do not assume a cause) and to put that state right by reverting it or by dropping the eject since its only cause was this check. The block states the cause measured from git and restores T373 as it was; the refusal's cause (named_by) is gone from the check by 483 T12. Nothing of T373's task line is narrowed."
+    },
+    {
+     "id": "T373-R1",
+     "summary": "staging's refs.json kept; T373's refs.json hunk (naming files moved since) dropped rather than rewritten by make process-refs",
+     "class": "within",
+     "why": "The hunk is citation bookkeeping, not T373's asked speed work; named_by is no longer checked (483 T12, the arbiter's tooling fix) and check process-idents passes on staging's file (one-shot measured 2026-12-10). Nothing the task line or the GM asked for is removed."
+    },
+    {
+     "id": "T373-R2",
+     "summary": "T373's archived plan section moved back to the open plan whole (plan/23-t373.md), index.json and INDEX.md rows adjusted, the repair under its own heading as r450 did",
+     "class": "within",
+     "why": "Restores the plan state the eject's revert should have left; bookkeeping with no effect on what T373 does. Figures carry a dated method."
+    },
+    {
+     "id": "T373-L1",
+     "summary": "Found and left: the eject's revert of a change already promoted at its snapshot conflicts with that change's tick archiving - filed as 477 T382, lands before T380",
+     "class": "within",
+     "why": "Not left unfixed: filed as a task of this feature in the same run (the GM 2026-12-10: every follow-up filed is to be done) and ordered ahead. The arbiter's step 2 asks to put T373's state right, which the block does; fixing the lane's eject is not part of that step."
+    },
+    {
+     "id": "T373-L2",
+     "summary": "Found and left: ten duplicated part numbers in 477's archive plan-done parts - filed as 477 T383, lands before T381",
+     "class": "within",
+     "why": "Outside this repair's files, observed with a dated method, and filed in this feature's run rather than dropped; the repair carries nothing of it forward silently."
     }
    ]
   }

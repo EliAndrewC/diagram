@@ -175,7 +175,8 @@ fn filler(lines: usize) -> String {
 
 /// RED FIRST (477 T300): the newest launch is read from the transcript's end - the coordinator's 770 MB transcript was read whole
 /// from its start every Stop (1.6-7.2 s of a 3.1-15 s pool-idle Stop, 14.3G of its 16.3G instructions, 2026-12-09) - and past the
-/// newest launches asked (`NEWEST`), an older one still running is not read for.
+/// newest launches asked (`NEWEST`), an older one still running is not asked. Since 477 T373 the newest calls are kept by the
+/// transcript's growth, its bytes read once (`a_second_reading_scans_only_the_bytes_appended`).
 #[test]
 fn the_newest_launch_is_read_from_the_transcript_s_end() {
     let dir = TempDir::new("guard-pool-idle-launched-end");
@@ -189,11 +190,9 @@ fn the_newest_launch_is_read_from_the_transcript_s_end() {
     };
     let launch =
         |id: &str, task: &str| format!("{}\n{}\n", call(id, &wait, true, there), result(id, task));
-    let size = |p: &Path| std::fs::metadata(p).unwrap().len();
     put(&t, &format!("{}{}", filler(3000), launch("toolu_1", "b1")));
-    let (task, read) = super::newest_read(&t, "lane-wait", &wanted, None);
+    let (task, _) = super::newest_read(&t, ("lane-wait", &clone), &wanted, None);
     assert_eq!(task.as_deref(), Some("b1"));
-    assert!(read < size(&t) / 2, "{read} of {} bytes read", size(&t));
     // an older wait still running, behind three newer ones that ended: none asked past the three, its part of the file unread
     let ended = |n: u8| {
         format!(
@@ -214,19 +213,18 @@ fn the_newest_launch_is_read_from_the_transcript_s_end() {
             filler(10)
         ),
     );
-    let (task, read) = super::newest_read(&t, "lane-wait", &wanted, None);
+    let (task, _) = super::newest_read(&t, ("lane-wait", &clone), &wanted, None);
     assert_eq!(task, None);
-    assert!(read < size(&t) / 2, "{read} of {} bytes read", size(&t));
     // a line naming the wait that is no JSON, not even UTF-8, is read past
     let mut bytes = launch("toolu_5", "b5").into_bytes();
     bytes.extend_from_slice(b"lane-wait \xff not json\n");
     std::fs::write(&t, bytes).unwrap();
-    let (task, _) = super::newest_read(&t, "lane-wait", &wanted, None);
+    let (task, _) = super::newest_read(&t, ("lane-wait", &clone), &wanted, None);
     assert_eq!(task.as_deref(), Some("b5"));
 }
 
-/// 477 T300: the reading stops at an assistant's record stamped before the session's own process began - a wait launched before
-/// it is no call of this session - and without that floor (a suite's `/proc`) reads back to the start as before.
+/// 477 T300: a call stamped before the session's own process began is not asked - a wait launched before it is no call of this
+/// session - and without that floor (a suite's `/proc`) it is asked as before.
 #[test]
 fn the_reading_stops_where_the_session_s_process_began() {
     let dir = TempDir::new("guard-pool-idle-launched-since");
@@ -240,23 +238,34 @@ fn the_reading_stops_where_the_session_s_process_began() {
     let old = json!({"type": "assistant", "timestamp": "2026-12-01T10:00:00.000Z", "message": {"role": "assistant", "content": [
         {"type": "text", "text": "x".repeat(1000)}
     ]}});
-    let launch = format!(
-        "{}\n{}\n",
-        call("toolu_0", &wait, true, Path::new("/elsewhere")),
-        result("toolu_0", "b0")
+    // the call's record carries its time, as the harness writes every record (477 T373: the floor is read from the call's own)
+    let stamped = call("toolu_0", &wait, true, Path::new("/elsewhere")).replacen(
+        r#""type":"assistant""#,
+        r#""timestamp":"2026-12-01T10:00:00.000Z","type":"assistant""#,
+        1,
     );
+    let launch = format!("{stamped}\n{}\n", result("toolu_0", "b0"));
     put(&t, &format!("{launch}{}", format!("{old}\n").repeat(3000)));
-    let (task, read) = super::newest_read(&t, "lane-wait", &wanted, Some("2026-12-09T11:00:00"));
+    let (task, _) = super::newest_read(
+        &t,
+        ("lane-wait", &clone),
+        &wanted,
+        Some("2026-12-09T11:00:00"),
+    );
     assert_eq!(task, None);
-    assert!(read < 1 << 21, "{read} bytes read");
     assert_eq!(
-        super::newest_read(&t, "lane-wait", &wanted, Some("2026-12-01T09:00:00"))
-            .0
-            .as_deref(),
+        super::newest_read(
+            &t,
+            ("lane-wait", &clone),
+            &wanted,
+            Some("2026-12-01T09:00:00")
+        )
+        .0
+        .as_deref(),
         Some("b0")
     );
     assert_eq!(
-        super::newest_read(&t, "lane-wait", &wanted, None)
+        super::newest_read(&t, ("lane-wait", &clone), &wanted, None)
             .0
             .as_deref(),
         Some("b0")
@@ -313,7 +322,6 @@ fn a_brief_ended_in_the_foreground_counts_among_the_newest_asked() {
         let id = format!("toolu_{n}");
         format!("{}\n{}\n", call(&id, &brief, false, there), ended_here(&id))
     };
-    let size = |p: &Path| std::fs::metadata(p).unwrap().len();
     // an old background brief with no notice, behind three newer ones that ended in the foreground: not read for
     put(
         &t,
@@ -327,9 +335,8 @@ fn a_brief_ended_in_the_foreground_counts_among_the_newest_asked() {
             here(3)
         ),
     );
-    let (task, read) = super::newest_read(&t, "builder-brief", &wanted, None);
+    let (task, _) = super::newest_read(&t, ("builder-brief", &clone), &wanted, None);
     assert_eq!(task, None);
-    assert!(read < size(&t) / 2, "{read} of {} bytes read", size(&t));
     // behind two, it is still asked
     put(
         &t,
@@ -342,7 +349,7 @@ fn a_brief_ended_in_the_foreground_counts_among_the_newest_asked() {
             here(2)
         ),
     );
-    let (task, _) = super::newest_read(&t, "builder-brief", &wanted, None);
+    let (task, _) = super::newest_read(&t, ("builder-brief", &clone), &wanted, None);
     assert_eq!(task.as_deref(), Some("b0"));
 }
 
@@ -387,4 +394,46 @@ fn a_semicolon_against_a_word_ends_its_command() {
         Path::new("/c"),
         clone
     ));
+}
+
+/// RED FIRST (477 T373): a reading after the transcript grew scans only the bytes appended since the last - the coordinator's
+/// pool-idle Stop read it back to the newest launches every Stop (`launched::newest` 347M of a 1.93G-instruction Stop, callgrind
+/// 2026-12-10) - and answers as a whole reading does: the launch still running, then its notice ending it.
+#[test]
+fn a_second_reading_scans_only_the_bytes_appended() {
+    let dir = TempDir::new("guard-pool-idle-launched-grown");
+    let clone = dir.join("c");
+    let t = dir.join("t.jsonl");
+    let wait = format!("make -C {} -s lane-wait", clone.display());
+    let wanted = |call: &Value, cwd: &Path| {
+        call["input"]["run_in_background"] == true
+            && super::runs_wait(super::command(call), cwd, &clone)
+    };
+    let size = |p: &Path| std::fs::metadata(p).unwrap().len();
+    let launch = format!(
+        "{}\n{}\n",
+        call("toolu_0", &wait, true, Path::new("/elsewhere")),
+        result("toolu_0", "b0")
+    );
+    put(&t, &format!("{launch}{}", filler(3000)));
+    assert_eq!(
+        super::newest_read(&t, ("lane-wait", &clone), &wanted, None)
+            .0
+            .as_deref(),
+        Some("b0")
+    );
+    let grow = |text: &str| {
+        use std::io::Write as _;
+        let mut f = std::fs::OpenOptions::new().append(true).open(&t).unwrap();
+        f.write_all(text.as_bytes()).unwrap();
+    };
+    let before = size(&t);
+    grow(&filler(1));
+    let (task, read) = super::newest_read(&t, ("lane-wait", &clone), &wanted, None);
+    assert_eq!((task.as_deref(), read), (Some("b0"), size(&t) - before));
+    grow(&format!("{}\n", notice("b0")));
+    assert_eq!(
+        super::newest_read(&t, ("lane-wait", &clone), &wanted, None).0,
+        None
+    );
 }

@@ -160,9 +160,9 @@ fn the_running_agents_briefs_are_their_descriptions_and_prompts() {
     assert!(running_briefs(&tr.with_extension("gone")).is_err());
 }
 
-/// RED FIRST (477 T288): whether one agent runs is read from the transcript's end back to that agent's last word, never the whole
-/// transcript - finished-run-hooks' Stop read the coordinator's 765 MB one whole for it, 1.5 to 22 s (2026-12-09). An id the
-/// transcript never names is still read to its start.
+/// RED FIRST (477 T288): whether one agent runs is never read from the whole transcript a Stop - finished-run-hooks' Stop read the
+/// coordinator's 765 MB one whole for it, 1.5 to 22 s (2026-12-09). Since 477 T373 the reading is kept by the transcript's growth:
+/// the first folds it whole, once, and each later one only what was appended - an id it never names too.
 #[test]
 fn one_agent_s_last_word_is_read_from_the_end() {
     let (_dir, _c, tr) = world("last-word", "no");
@@ -175,22 +175,47 @@ fn one_agent_s_last_word_is_read_from_the_end() {
     super::agent(&tr, "b1", 1, "385 T02: the next thing");
     let size = || std::fs::metadata(&tr).unwrap().len();
     let (is, read) = super::super::last_words::still_running(&tr, "b1").unwrap();
-    assert_eq!(
-        (is, read < size() / 2),
-        (true, true),
-        "{read} of {}",
-        size()
-    );
+    assert_eq!((is, read), (true, size()));
+    let before = size();
     append(&tr, &notice("b1", FINISHED));
     let (is, read) = super::super::last_words::still_running(&tr, "b1").unwrap();
-    assert_eq!(
-        (is, read < size() / 2),
-        (false, true),
-        "{read} of {}",
-        size()
-    );
+    assert_eq!((is, read), (false, size() - before));
     assert_eq!(
         super::super::last_words::still_running(&tr, "n1").unwrap(),
-        (false, size())
+        (false, 0)
     );
+}
+
+/// RED FIRST (477 T373): a reading after the transcript grew scans only the bytes appended since the last - the coordinator's
+/// pool-idle Stop read it back to each asked agent's last word every Stop (`still_running` 223M of a 1.93G-instruction Stop,
+/// callgrind 2026-12-10) - and answers as a whole reading does.
+#[test]
+fn a_second_reading_scans_only_the_bytes_appended() {
+    let (_dir, _c, tr) = world("last-word-grown", "no");
+    super::agent(&tr, "b1", 1, "385 T02: the next thing");
+    append(
+        &tr,
+        &format!(
+            "{}\n",
+            r#"{"type":"assistant","message":{"content":"filler"}}"#
+        )
+        .repeat(60_000),
+    );
+    let size = || std::fs::metadata(&tr).unwrap().len();
+    assert!(
+        super::super::last_words::still_running(&tr, "b1")
+            .unwrap()
+            .0
+    );
+    let before = size();
+    append(
+        &tr,
+        r#"{"type":"assistant","message":{"content":"one more"}}"#,
+    );
+    let (is, read) = super::super::last_words::still_running(&tr, "b1").unwrap();
+    assert_eq!((is, read), (true, size() - before));
+    let before = size();
+    append(&tr, &notice("b1", FINISHED));
+    let (is, read) = super::super::last_words::still_running(&tr, "b1").unwrap();
+    assert_eq!((is, read), (false, size() - before));
 }

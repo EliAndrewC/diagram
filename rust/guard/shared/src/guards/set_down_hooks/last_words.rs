@@ -1,8 +1,9 @@
-//! WHETHER ONE AGENT STILL RUNS, READ FROM THE TRANSCRIPT'S END (477 T288): finished-run-hooks asks it of a builder whose run is live
-//! at a Stop, and [`read_in_order`] read the session's whole transcript for each - the coordinator's 765 MB one took that Stop
-//! 1.5 to 22 s (2026-12-09). An id's state is its LAST event, so the transcript is read from its end, a line parsed only where it
-//! names an id asked, until each id asked has its last word: the agent and the dispatchers [`super::alive`] may follow, its meta's
-//! `parentAgentId` up to [`HOPS`]. An id the transcript never names is read to its start, as before.
+//! WHETHER ONE AGENT STILL RUNS, KEPT BY THE TRANSCRIPT'S GROWTH (477 T373): finished-run-hooks and the pool-idle Stop ask it of an
+//! agent or a background task at a Stop. [`read_in_order`] read the session's whole transcript for each - the coordinator's 765 MB
+//! one took that Stop 1.5 to 22 s (2026-12-09) - and 477 T288's reading from its end still read back to each asked id's last word
+//! every Stop (223M of a 1.93G-instruction pool-idle Stop, callgrind 2026-12-10). The in-order reading's facts - each id's last word
+//! and its time - are now kept (`transcript::grown`) and folded over only the bytes appended since, a line parsed only where it can
+//! say a word. The first reading of a session's transcript folds it whole, once.
 //!
 //! AN ID'S LAST WORD IS ITS LATEST BY ITS RECORD'S OWN TIME (477 T299): the harness writes a queued notice's dequeue and its
 //! mid-turn delivery when it delivers it, after a resume that came since the notice was enqueued - on 2026-12-09 a spec-cycle agent
@@ -17,10 +18,12 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::io::{BufRead as _, BufReader};
 use std::path::Path;
+use std::sync::LazyLock;
 
 use serde_json::Value;
 
-use super::{alive, builders, events, subagents, Said, BLOB, HOPS, TEXT_BLOCK, TURN_END};
+use super::{alive, events, subagents, Said, BLOB, HOPS, TEXT_BLOCK, TURN_END};
+use crate::transcript::grown::{self, Kept}; // GUARD_EDIT_OK: 477 T373 - the kept fold
 
 /// A queue's operation line opens so (the coordinator's transcript, 2026-12-09: 17,103 `enqueue`, 11,809 `remove`, 5,214 `dequeue`,
 /// 23 `popAll`, every one of 34,149 opening the line).
@@ -52,122 +55,138 @@ fn older(at: Option<&str>, kept: Option<&str>) -> bool {
 /// A transcript read in order (451 T65): each id's last word, launched (or resumed) or interim, an id a final notice or a stop ended
 /// dropped. `me` is the agent whose own transcript it is, its every line naming it; `woken`, whether an end of its own work came after
 /// its last turn's end (read for an agent's own transcript alone); `at`, the time of each id's word kept (477 T299).
-#[derive(Default)]
+#[derive(Clone, Default)] // GUARD_EDIT_OK: 477 T373 - kept facts are cloned for an unended last line
 pub(super) struct Read {
     pub(super) ids: HashMap<String, Said>,
     pub(super) woken: bool,
     at: HashMap<String, String>,
 }
 
-/// [`Read`] of the transcript at `path`, a line at a time from its start; a word older than its id's kept one is passed (477 T299).
+/// What every word's match holds ([`events`]' patterns: a launch's quoted key, a notice's `<task-id>`, a `TaskStop`), each searched
+/// with a finder built once: a line holding none says no word, and is passed unparsed where its turn's end is not asked (477 T373).
+static NAMES: LazyLock<[memchr::memmem::Finder<'static>; 6]> = LazyLock::new(|| {
+    [
+        &br#""backgroundTaskId""#[..],
+        br#""agentId""#,
+        br#""resumedAgentId""#,
+        br#""taskId""#,
+        b"<task-id>",
+        b"TaskStop",
+    ]
+    .map(grown::finder)
+});
+
+impl Read {
+    /// One line folded in, in the transcript's order; a word older than its id's kept one is passed (477 T299).
+    // GUARD_EDIT_OK: 477 T373 - read_in_order's step, the session transcript's kept fold the same one
+    fn line(&mut self, raw: &[u8], me: &str) {
+        if unread(raw) || (me.is_empty() && NAMES.iter().all(|n| n.find(raw).is_none())) {
+            return;
+        }
+        let line = String::from_utf8_lossy(raw);
+        if !me.is_empty()
+            && TURN_END.is_match(&line).unwrap_or(false)
+            && TEXT_BLOCK.is_match(&line).unwrap_or(false)
+        {
+            self.woken = false;
+        }
+        let said = events(&line);
+        let at = if said.is_empty() { None } else { stamp(&line) };
+        for (_, said, id) in said {
+            if id == me || older(at.as_deref(), self.at.get(id).map(String::as_str)) {
+                continue;
+            }
+            if let Some(at) = &at {
+                self.at.insert(id.to_owned(), at.clone());
+            }
+            if said == Said::Ended {
+                self.ids.remove(id);
+                self.woken = true;
+            } else {
+                self.ids.insert(id.to_owned(), said);
+            }
+        }
+    }
+}
+
+/// The session transcript's reading kept (477 T373): a line an id, `<id> <L|I|-> <time|->` - its word launched, interim or none
+/// (an end), and the time of its word kept. `woken` is its own transcript's alone, never kept.
+// GUARD_EDIT_OK: 477 T373 - a slow guard: the in-order reading's facts kept by the transcript's growth
+impl Kept for Read {
+    fn save(&self, out: &mut String) {
+        use std::fmt::Write as _;
+        let mut ids: Vec<&String> = self.ids.keys().chain(self.at.keys()).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        for id in ids {
+            let said = match self.ids.get(id) {
+                Some(Said::Launched) => "L",
+                Some(Said::Interim) => "I",
+                _ => "-",
+            };
+            let at = self.at.get(id).map_or("-", String::as_str);
+            let _ = writeln!(out, "{id} {said} {at}");
+        }
+    }
+
+    fn load(lines: &[&str]) -> Option<Self> {
+        let mut read = Self::default();
+        for l in lines {
+            let mut w = l.split(' ');
+            let (id, said, at) = (w.next()?, w.next()?, w.next()?);
+            match said {
+                "L" => read.ids.insert(id.to_owned(), Said::Launched),
+                "I" => read.ids.insert(id.to_owned(), Said::Interim),
+                "-" => None,
+                _ => return None,
+            };
+            if at != "-" {
+                read.at.insert(id.to_owned(), at.to_owned());
+            }
+        }
+        Some(read)
+    }
+}
+
+/// [`Read`] of the transcript at `path`, a line at a time from its start.
 pub(super) fn read_in_order(path: &Path, me: &str) -> std::io::Result<Read> {
     let mut reader = BufReader::new(File::open(path)?);
     let mut read = Read::default();
     let mut raw = Vec::new();
     while reader.read_until(b'\n', &mut raw)? > 0 {
-        if !unread(&raw) {
-            let line = String::from_utf8_lossy(&raw);
-            if !me.is_empty()
-                && TURN_END.is_match(&line).unwrap_or(false)
-                && TEXT_BLOCK.is_match(&line).unwrap_or(false)
-            {
-                read.woken = false;
-            }
-            let said = events(&line);
-            let at = if said.is_empty() { None } else { stamp(&line) };
-            for (_, said, id) in said {
-                if id == me || older(at.as_deref(), read.at.get(id).map(String::as_str)) {
-                    continue;
-                }
-                if let Some(at) = &at {
-                    read.at.insert(id.to_owned(), at.clone());
-                }
-                if said == Said::Ended {
-                    read.ids.remove(id);
-                    read.woken = true;
-                } else {
-                    read.ids.insert(id.to_owned(), said);
-                }
-            }
-        }
+        let end = raw.len() - usize::from(raw.ends_with(b"\n"));
+        read.line(&raw[..end], me);
         raw.clear();
     }
     Ok(read)
 }
 
-/// [`super::still_running`]'s answer and the bytes of the session's transcript read for it.
-pub(super) fn still_running(path: &Path, id: &str) -> std::io::Result<(bool, u64)> {
-    let dir = subagents(path);
-    let mut asked = vec![id.to_owned()];
-    while asked.len() <= HOPS {
-        match asked
-            .last()
-            .and_then(|last| builders::parent_of(&dir, last))
-        {
-            Some(parent) if !asked.contains(&parent) => asked.push(parent),
-            _ => break,
-        }
-    }
-    let (read, bytes) = last_words(path, &asked)?;
-    Ok((alive(&read, &dir, id, &mut HashMap::new(), HOPS)?, bytes))
+/// The kept reading's version: a change to [`Read::line`] or to its kept lines reads every kept file as foreign.
+const VERSION: &str = "last-words-1";
+
+/// `answer` of the session transcript's [`read_in_order`] reading (`me` none), kept by the transcript's growth
+/// (`transcript::grown`, 477 T373), and the bytes folded for it.
+pub(super) fn kept_read<R>(
+    path: &Path,
+    answer: impl FnOnce(&Read) -> R,
+) -> std::io::Result<(R, u64)> {
+    let kept = grown::kept_at(path, "last-words");
+    grown::folded(
+        path,
+        kept.as_deref(),
+        &grown::stamp(&[VERSION]),
+        &mut |read: &mut Read, raw| read.line(raw, ""),
+        answer,
+    )
 }
 
-/// The transcript's reading for `ids` alone: each one's last word kept as [`read_in_order`] keeps it (launched or interim; an end
-/// drops it), read from the end until every id has one. A notice can be written after a later word (477 T299), so an id's notice is
-/// read back to the id's word before it: a later one there is kept in its place, and a launch, never written late, ends the read.
-fn last_words(path: &Path, ids: &[String]) -> std::io::Result<(Read, u64)> {
-    let mut open: Vec<&str> = ids
-        .iter()
-        .map(String::as_str)
-        .filter(|i| !i.is_empty())
-        .collect();
-    let mut kept: HashMap<String, (Said, Option<String>)> = HashMap::new();
-    if open.is_empty() {
-        return Ok((Read::default(), 0));
-    }
-    let bytes = crate::transcript::backward::lines(path, &mut |raw| {
-        if unread(raw) {
-            return false;
-        }
-        let named: Vec<&str> = open
-            .iter()
-            .copied()
-            .filter(|id| memchr::memmem::find(raw, id.as_bytes()).is_some())
-            .collect();
-        if named.is_empty() {
-            return false;
-        }
-        let line = String::from_utf8_lossy(raw);
-        let said = events(&line);
-        let at = if said.is_empty() { None } else { stamp(&line) };
-        for id in named {
-            let Some((_, last, _)) = said.iter().rev().find(|(_, _, e)| *e == id) else {
-                continue;
-            };
-            let done = match kept.get(id) {
-                // the id's first word from the end: a launch, or a word with no time, is its last
-                None => *last == Said::Launched || at.is_none(),
-                // written before the kept word yet said after it: the kept one was delivered late
-                Some((_, Some(k))) if at.as_deref().is_some_and(|at| at > k.as_str()) => {
-                    *last == Said::Launched
-                }
-                Some(_) => {
-                    open.retain(|o| *o != id);
-                    continue;
-                }
-            };
-            kept.insert(id.to_owned(), (*last, at.clone()));
-            if done {
-                open.retain(|o| *o != id);
-            }
-        }
-        open.is_empty()
+/// [`super::still_running`]'s answer and the bytes of the session's transcript folded for it: the kept reading's (477 T373), which
+/// folds only the bytes appended since the last - where 477 T288 read back from the end to each asked id's last word every Stop.
+// GUARD_EDIT_OK: 477 T373 - a slow guard: the reading from the end replaced by the in-order reading kept, its rule the same
+pub(super) fn still_running(path: &Path, id: &str) -> std::io::Result<(bool, u64)> {
+    let dir = subagents(path);
+    let (is, bytes) = kept_read(path, |read| {
+        alive(read, &dir, id, &mut HashMap::new(), HOPS)
     })?;
-    let mut read = Read::default();
-    read.ids.extend(
-        kept.into_iter()
-            .filter(|(_, (said, _))| *said != Said::Ended)
-            .map(|(id, (said, _))| (id, said)),
-    );
-    Ok((read, bytes))
+    Ok((is?, bytes))
 }

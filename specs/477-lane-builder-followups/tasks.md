@@ -72,6 +72,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T381 [kind: local/tooling] specs/477-lane-builder-followups/archive/index.json lists plan-done/097-T343-T343.md among plan-done's parts but no such file exists (119 listed, 118 on disk, 2026-12-10, found by T363's repair r450) - find which merge or eject dropped the part, and have the archive check catch an index entry with no file
       research: rendering
+- [ ] T382 [kind: mechanism/tooling] an eject of a change already promoted at the batch's snapshot cannot be reverted on the candidate: its tick commit archived its plan section, so a revert conflicts there (2026-12-10 lane-395, r451: 26cfc349ab's revert on 9086c51053 rename/delete plan/23-t373.md, modify/delete archive/plan-done/118-T373-T373.md, content plan.md; staging's ea0b5de086 conflicts in archive/INDEX.md and index.json; 13 tasks of 477 and 483 T11 held out) - form the eject's revert with the tick's archive moves undone, or skip ticked changes, in the lane's eject (rust/gate)
+      research: rendering
+- [ ] T383 [kind: local/tooling] specs/477-lane-builder-followups/archive/plan-done carries ten duplicated part numbers (040 041 042 043 102 112 113 114 116 119, e.g. 119-T363-T363.md and 119-T377-T377.md; 117 files, 2026-12-10, found by T373's repair r451) - find which tick or merge numbers a part already taken and renumber or make the tick's numbering read the files on disk
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
