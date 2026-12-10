@@ -36,7 +36,7 @@ fn dispatch(transcript: &Path, kind: &str, prompt: &str, extra: &Value) -> Reply
     run(&mut event, &[GUARD])
 }
 
-/// RED FIRST (477 T295, 483 on 2026-12-09): a SendMessage resumed 483's spec-cycle (abb4c436946c34944), the harness dropping its
+/// RED FIRST (477 T295, 483 on 2026-12-09): a `SendMessage` resumed 483's spec-cycle (abb4c436946c34944), the harness dropping its
 /// meta's `finished` flag, and the session dispatched a second spec-cycle on 483 at 13:51:35Z (a961ed2cc3f8db4ef), which drafted
 /// beside it. The second dispatch, and a spec-amend on 483, are refused naming the running agent; the escape passes with its reason
 /// and is refused bare; another feature, another type, a subagent's own dispatch and a finished agent pass.
@@ -235,7 +235,7 @@ fn send(transcript: &Path, to: &str, message: &str) -> Reply {
     run(&mut event, &[GUARD])
 }
 
-/// RED FIRST (477 T332): a SendMessage resuming 483's finished drafter passed while another drafter of 483 ran, T295 reading only
+/// RED FIRST (477 T332): a `SendMessage` resuming 483's finished drafter passed while another drafter of 483 ran, T295 reading only
 /// Agent dispatches. It is refused naming the running one; the escape passes with its reason and is refused bare; the resumed one
 /// alone, a non-drafter, an unknown or unreadable target, a target with no feature and a call with no tool input pass.
 #[test]
@@ -250,7 +250,7 @@ fn a_resume_of_a_drafter_beside_another_running_on_its_feature_is_refused() {
         assert_eq!(
             (r.code, r.stdout, r.stderr),
             (0, String::new(), String::new())
-        )
+        );
     };
 
     ok(send(&transcript, "a483", "round 2"));

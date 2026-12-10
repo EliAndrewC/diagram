@@ -140,7 +140,7 @@ fn git(dir: &Path, args: &[&str]) -> Said {
     #[cfg(test)]
     GITS.with(|g| {
         g.borrow_mut()
-            .push(args.first().copied().unwrap_or_default().to_owned())
+            .push(args.first().copied().unwrap_or_default().to_owned());
     });
     let d = dir.to_string_lossy();
     let all: Vec<&str> = ["-C", d.as_ref()]

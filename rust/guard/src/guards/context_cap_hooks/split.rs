@@ -14,8 +14,9 @@
 //! or more runs through `check-wave`, whose units no Agent hook sees). Its escape: `SPLIT_OK="<reason>"` in the prompt (the Workflow's
 //! input), recorded.
 //!
-//! NOR A FORK OR ANY SUB-AGENT (477 T341, [`spawn`]): its `Agent` (or `Task`) call of any type that is no defined check of its tree
-//! - `fork`, `general-purpose` (or no type named), `builder`, a built-in such as `Explore` - is refused, the same escape standing;
+//! NOR A FORK OR ANY SUB-AGENT (477 T341, [`spawn`]): its `Agent` (or `Task`) call of any type that is no defined check of its tree,
+//! as `fork`, `general-purpose` (or no type named), `builder`, a built-in such as `Explore`, is refused, the same escape standing;
+// GUARD_EDIT_OK: 477 T329 fix-up r441 - the doc's list lint, the same words with no line opening as a list item
 //! a defined check (the plan review's `spec-fidelity`, a `message-check`) passes. WHY: the runner-dispatched fix-up r434 (lane-371,
 //! pid 3419604) split its crates to two forks, sat about 74 minutes in its Stop's wait and ended with 39 files uncommitted and no
 //! hand-in; a builder works its crates itself (`scripts/container/builder/common.md`).

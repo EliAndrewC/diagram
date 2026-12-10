@@ -184,7 +184,7 @@ pub(super) fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {
     // tasks.md, or a rolled-over part of it (477 T330), each file's own boxes against the base's whole tasks
     for path in names.iter().filter(|p| super::tasks_md(p)) {
         let dir = &super::feature_dir(path);
-        let base = held_at(root, "HEAD", dir)?;
+        let base = held_at(root, "HEAD", dir);
         let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
         let done = done_text(&root.join(dir)).unwrap_or_default();
         let all = joined(&text, &done);
@@ -264,7 +264,7 @@ fn unstubbed(root: &Path, dir: &str, boxes: &str, ids: &[String]) -> Result<Vec<
 }
 
 /// `dir`'s tasks.md and its archive at `rev` in `root`, read as one (spec-lint's taken-id reading, 468 T12); a file `rev` lacks is empty.
-pub(super) fn held_at(root: &Path, rev: &str, dir: &str) -> Result<String, String> {
+pub(super) fn held_at(root: &Path, rev: &str, dir: &str) -> String {
     let read = |rel: &str| {
         git(root, &["show", &format!("{rev}:{dir}{rel}")])
             .ok()
@@ -272,10 +272,10 @@ pub(super) fn held_at(root: &Path, rev: &str, dir: &str) -> Result<String, Strin
             .map(|(_, out)| out)
     };
     // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
-    Ok(joined(
+    joined(
         &archive::tasks_parts::full_with(&read),
         &archive::text(&read, DONE),
-    ))
+    )
 }
 
 /// Does `boxes` hold `id`'s box ticked - done, or withdrawn?

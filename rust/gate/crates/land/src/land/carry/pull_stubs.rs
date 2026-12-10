@@ -76,7 +76,7 @@ fn run(root: &Path, before: &str) -> Result<Option<String>, String> {
         let dir: String = path.split_inclusive('/').take(2).collect();
         let dir = dir.as_str();
         let side = |r: &str| -> Result<(String, String), String> {
-            Ok((show(r, path)?, taken::held_at(root, r, dir)?))
+            Ok((show(r, path)?, taken::held_at(root, r, dir)))
         };
         let ((op, ot), (tp, tt)) = (side(&ours)?, side(&theirs)?);
         let (kept, ids) = taken::stale_stubs(&show("HEAD", path)?, [(&op, &ot), (&tp, &tt)]);

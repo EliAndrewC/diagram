@@ -1,6 +1,8 @@
 //! 477 T328: a filing rolls a plan.md past the md-size bar over into its `plan/` parts (477 T238's `plan_parts`) and files them, and
 //! takes a plan `make task-add` rolled over itself as that filing's own.
 
+use std::fmt::Write as _;
+
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_shared::speckit::archive::{plan_parts, MD_BOUND};
 
@@ -25,7 +27,10 @@ fn plan_of(ids: std::ops::RangeInclusive<usize>) -> String {
 
 /// The boxes of `ids`.
 fn tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
-    ids.map(|n| format!("- [ ] T{n:02} open\n")).collect()
+    ids.fold(String::new(), |mut s, n| {
+        let _ = writeln!(s, "- [ ] T{n:02} open");
+        s
+    })
 }
 
 /// RED FIRST (477 T328): a plan.md whose only change is `make task-add`'s sections was filed onto `staging` whole whatever its size,

@@ -92,6 +92,33 @@ fn commit(clone: &Path) {
     }
 }
 
+/// 477 T330: a closed feature's tasks.md rolled over into `tasks/` parts is read whole at its close, so a box a part held then is
+/// left behind on purpose, and only the box filed in tasks.md after the close is named.
+#[test]
+fn a_box_a_part_held_at_the_close_is_not_named() {
+    use crate::speckit::archive::tasks_parts::{END, MARK};
+    let (_dir, clone) = world("closed-parts", "");
+    answered(&clone);
+    feature(&clone, "9136-parts", "Done 2026-12-09 - every task ticked");
+    let tasks = clone.join("specs/9136-parts/tasks.md");
+    put(
+        &tasks,
+        &format!("- [x] T1 landed\n\n{MARK}\n- `tasks/01-t2.md`\n{END}\n"),
+    );
+    put(
+        &clone.join("specs/9136-parts/tasks/01-t2.md"),
+        "<!-- Part 1 -->\n\n- [ ] T2 held at the close\n",
+    );
+    commit(&clone);
+    let text = std::fs::read_to_string(&tasks).unwrap();
+    put(&tasks, &format!("{text}- [ ] T6 filed after the close\n"));
+    let names: Vec<String> = policy_closed::passed(&clone, &ranked(&clone, ""))
+        .into_iter()
+        .map(|p| p.name)
+        .collect();
+    assert_eq!(names, ["9136 T6"]);
+}
+
 /// 470 T159 (the tier review of lane-222, f287): a box the feature held when its Status closed it is work the close left behind on
 /// purpose - 181 such boxes in 22 closed features on 2026-12-05 (42 in 126, 36 in 405, 18 in 021) - so only a box filed after the
 /// commit that set the closing Status is named; a Status no commit holds names every open box, as no close can be dated.

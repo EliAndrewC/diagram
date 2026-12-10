@@ -460,30 +460,9 @@ fn cli_into(
     // went in only where a ticked one had gone out. Kept whatever the filing's end: it is the tick's own step, on finished text. The
     // plan's sections move only where the filing writes plan.md a section: their move leaves a marker line, so a plan.md the
     // filing does not write is left as it stands (484 T56).
-    let (mut first, mut first_err) = (String::new(), String::new());
     let plan = into.is_none() && !stubless(&d, &section, performance);
-    let was = wrote::records(&d);
-    crate::tick::archived(&d, "task-add", plan, &mut first, &mut first_err);
-    // 477 T328: a plan its section would carry past the md-size bar rolled over first, so the section goes into plan.md within it
-    // (a plan that cannot be read is put_in's to raise, as before)
-    if plan && std::fs::read_to_string(d.join("plan.md")).is_ok() {
-        rolled(
-            &root,
-            &d,
-            incoming(&section, &section_path, performance),
-            &PLAN_ROLL,
-            &mut first,
-            &mut first_err,
-        );
-    }
-    // 477 T330: and tasks.md its box would carry past the bar, so the box goes into tasks.md within it (one that cannot be read is
-    // put_in's to raise)
-    if let Ok(tasks) = std::fs::read_to_string(d.join("tasks.md")) {
-        let adding = add_box(&tasks, "T0000", title, physical).text.len();
-        rolled(&root, &d, adding, &TASKS_ROLL, &mut first, &mut first_err);
-    }
-    // 484 T62: what the step moved, named beside the filing's own text, so a caller committing only what it wrote takes it too
-    wrote.moved = wrote::moved(was, wrote::records(&d));
+    let section_bytes = plan.then(|| incoming(&section, &section_path, performance));
+    let (first, first_err) = made_room((&root, &d), section_bytes, (title, physical), wrote);
     let after = |mut said: Reply| {
         said.stdout.insert_str(0, &first);
         said.stderr.insert_str(0, &first_err);
@@ -847,6 +826,33 @@ const TASKS_ROLL: Roll = Roll {
     cite: "477 T330",
     moves: "tasks",
 };
+
+/// The filing's room made before it writes, at `root` in feature directory `d`: the tick's archive step first (484 T59); then 477
+/// T328's roll-over, a plan.md the filing's section of `section` bytes (none where it writes no section) would carry past the md-size
+/// bar rolled over, so the section goes into plan.md within it; and 477 T330's, a tasks.md the box of `boxed` (its title and whether
+/// it is physical) would carry past the bar, so the box goes into tasks.md within it. A plan.md or tasks.md that cannot be read is
+/// `put_in`'s to raise, as before. What the steps moved is put in `wrote` (484 T62), beside the filing's own text, so a caller
+/// committing only what it wrote takes it too; what they said is given back, its stdout and stderr.
+fn made_room(
+    (root, d): (&Path, &Path),
+    section: Option<usize>,
+    (title, physical): (&str, bool),
+    wrote: &mut wrote::Wrote,
+) -> (String, String) {
+    let (mut out, mut err) = (String::new(), String::new());
+    let was = wrote::records(d);
+    crate::tick::archived(d, "task-add", section.is_some(), &mut out, &mut err);
+    let plan = section.filter(|_| std::fs::read_to_string(d.join("plan.md")).is_ok());
+    if let Some(adding) = plan {
+        rolled(root, d, adding, &PLAN_ROLL, &mut out, &mut err);
+    }
+    if let Ok(tasks) = std::fs::read_to_string(d.join("tasks.md")) {
+        let adding = add_box(&tasks, "T0000", title, physical).text.len();
+        rolled(root, d, adding, &TASKS_ROLL, &mut out, &mut err);
+    }
+    wrote.moved = wrote::moved(was, wrote::records(d));
+    (out, err)
+}
 
 /// THE ROLL-OVER BEFORE THE SECTION (477 T328) AND THE BOX (477 T330): feature directory `d`'s plan.md or tasks.md rolled over into
 /// its parts (`l7r_shared`'s `archive::plan_parts`, 477 T238; `archive::tasks_parts`) where `adding` bytes would carry it past the

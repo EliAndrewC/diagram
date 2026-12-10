@@ -230,6 +230,17 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
     assert!(!is(change("notes.md", Some(b"a"), Some(b"b"))));
     assert!(!is(change("specs/405-x/plan.md", Some(b"a"), Some(b"b"))));
     assert!(!is(change("specs/406-y/tasks.md", Some(b"a"), Some(b"b"))));
+    // a part the active feature's tasks.md rolled over into (477 T330) is a record as tasks.md is; another feature's is seen
+    assert!(is(change(
+        "specs/405-x/tasks/01-t01.md",
+        Some(b"a"),
+        Some(b"b")
+    )));
+    assert!(!is(change(
+        "specs/406-y/tasks/01-t01.md",
+        Some(b"a"),
+        Some(b"b")
+    )));
     assert!(!is(change(A, Some(b"a"), None)));
     // a `.py` file's edit is seen: `codeid.py`, which could say its semantic id held, left with it (feature 449 T247)
     assert!(!is(change(

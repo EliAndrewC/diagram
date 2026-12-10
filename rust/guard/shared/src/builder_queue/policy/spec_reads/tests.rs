@@ -9,8 +9,11 @@ fn a_rolled_over_plan_is_read_with_its_parts() {
     let read = |n: &str| match n {
         "tasks.md" => "- [ ] T5 perf\n".to_owned(),
         "plan.md" => plan.clone(),
-        "plan/01-t5.md" => "<!-- Part 1 -->\n\n### T5 Performance checklist\n".to_owned(),
-        _ => String::new(),
+        // GUARD_EDIT_OK: 477 T329 fix-up r441 - the one other file read is the plan's part, so no arm stands unreached
+        n => {
+            assert_eq!(n, "plan/01-t5.md");
+            "<!-- Part 1 -->\n\n### T5 Performance checklist\n".to_owned()
+        }
     };
     let (open, text) = super::boxes_by(&read);
     assert_eq!(open, [("T5".to_owned(), "perf".to_owned())]);

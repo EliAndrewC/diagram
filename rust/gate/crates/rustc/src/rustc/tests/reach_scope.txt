@@ -20,12 +20,17 @@ mod a {
     use super::b::*;
 
     pub fn ring() -> bool {
-        missing()
+        missing() && other()
     }
 }
 
 mod b {
     use super::a::*;
+    use plan::other;
+
+    pub fn spun() -> bool {
+        true
+    }
 }
 
 pub trait Ticks {
@@ -101,6 +106,8 @@ pub trait Defaulted {
 }
 
 impl Defaulted for Holder<u8> {}
+
+impl<T: Into<Vec<u8>>> Defaulted for Holder<T> {}
 
 pub fn by_default() -> bool {
     Holder::spun()

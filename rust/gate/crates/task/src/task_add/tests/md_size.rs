@@ -3,6 +3,8 @@
 //! the check (484 plan.md 33,893 bytes against its row on 2026-12-08). Past review-tier `builder` a builder writes no plan section
 //! (461 T171, T173) and the stub is never filled, so the filing writes none there; at `builder` it still does.
 
+use std::fmt::Write as _;
+
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{landed, quick_repo, words};
@@ -172,10 +174,10 @@ fn at_the_builder_s_review_tier_a_filing_rolls_a_plan_near_the_bar_over_into_its
     put(&root, "Makefile", HELD);
     put(&root, "held.sh", BAR_SH);
     let ids = 2..=8;
-    let tasks: String = ids
-        .clone()
-        .map(|n| format!("- [ ] T{n:02} open\n"))
-        .collect();
+    let tasks = ids.clone().fold(String::new(), |mut s, n| {
+        let _ = writeln!(s, "- [ ] T{n:02} open");
+        s
+    });
     put(&root, "specs/9001-x/tasks.md", &tasks);
     let plan: String = std::iter::once("# Plan\n\n".to_owned())
         .chain(ids.map(|n| {
@@ -208,8 +210,8 @@ fn at_the_builder_s_review_tier_a_filing_rolls_a_plan_near_the_bar_over_into_its
         .iter()
         .filter(|m| m.path.starts_with(d.join("plan")))
         .collect();
-    let new = !parts.is_empty() && parts.iter().all(|m| m.before.is_none());
-    assert!(new, "{wrote:?}");
+    let fresh = !parts.is_empty() && parts.iter().all(|m| m.before.is_none());
+    assert!(fresh, "{wrote:?}");
 }
 
 /// 477 T328: a roll-over that cannot read the plan is said on stderr and the filing goes on; one with room writes and says nothing.
@@ -278,6 +280,6 @@ fn a_filing_rolls_a_tasks_md_near_the_bar_over_into_its_parts_first() {
         .iter()
         .filter(|m| m.path.starts_with(d.join("tasks")))
         .collect();
-    let new = !parts.is_empty() && parts.iter().all(|m| m.before.is_none());
-    assert!(new, "{wrote:?}");
+    let fresh = !parts.is_empty() && parts.iter().all(|m| m.before.is_none());
+    assert!(fresh, "{wrote:?}");
 }

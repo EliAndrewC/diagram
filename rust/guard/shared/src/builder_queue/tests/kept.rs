@@ -96,12 +96,10 @@ fn a_ranking_over_a_file_just_written_or_an_event_log_is_not_kept() {
     assert!(file.is_file(), "the flag lasts one ranking");
 }
 
-/// 477 T335: the print of every input the ranking reads moves with a change to any of them - a spec file, an entry made in a
-/// feature or in its plan parts, a new feature, a crate's directory or `Cargo.toml`, a settings file, a reviewer note, the
-/// Makefile, each of the common directory's files, a ref moved or made, a runner's lock, a pass lapsing, the clone asked.
-#[test]
-fn a_change_to_any_input_moves_the_print() {
-    let (_dir, clone) = world(
+/// 477 T335: the print's world - a queued task, a plan part, a crate, a setting, a reviewer note, the Makefile and every common
+/// file, committed once; the temp dir, the clone and its common directory.
+fn print_world() -> (TempDir, PathBuf, PathBuf) {
+    let (dir, clone) = world(
         "kept-print",
         "T3 fix jobs=1 crates=rust/guard files=a\n",
         POOL,
@@ -115,11 +113,25 @@ fn a_change_to_any_input_moves_the_print() {
     put(&clone.join("rust/guard/src/lib.rs"), "\n");
     put(&clone.join("docs/settings/switches.json"), "{}\n");
     put(&clone.join("docs/process/reviewer-notes/a.md"), "note\n");
+    // a folder in a flat directory is printed, not walked
+    put(
+        &clone.join("docs/process/reviewer-notes/old/b.md"),
+        "note\n",
+    );
     put(&clone.join("Makefile"), "all:\n");
     for f in policy::kept::COMMON {
         put(&common.join(f), "x\n");
     }
     git(&clone, &["commit", "-q", "--allow-empty", "-m", "one"]);
+    (dir, clone, common)
+}
+
+/// 477 T335: the print of every input the ranking reads moves with a change to any of them - a spec file, an entry made in a
+/// feature or in its plan parts, a new feature, a crate's directory or `Cargo.toml`, a settings file, a reviewer note, the
+/// Makefile, each of the common directory's files, a ref moved or made, a runner's lock, a pass lapsing, the clone asked.
+#[test]
+fn a_change_to_any_input_moves_the_print() {
+    let (_dir, clone, common) = print_world();
     let t = now();
     let moved = |what: &str, change: &dyn Fn()| {
         age(&clone);
@@ -129,7 +141,7 @@ fn a_change_to_any_input_moves_the_print() {
         assert!(!print.still(&clone, &common, t), "{what}: moved");
     };
     moved("a queue", &|| {
-        put(&clone.join("specs/451-x/queue.txt"), "T3 fix files=b\n")
+        put(&clone.join("specs/451-x/queue.txt"), "T3 fix files=b\n");
     });
     moved("a tasks.md, its size kept", &|| {
         let p = clone.join("specs/451-x/tasks.md");
@@ -139,41 +151,41 @@ fn a_change_to_any_input_moves_the_print() {
         put(&p, &text);
     });
     moved("a file made in a feature", &|| {
-        put(&clone.join("specs/451-x/spec.md"), "s\n")
+        put(&clone.join("specs/451-x/spec.md"), "s\n");
     });
     moved("a plan part", &|| {
-        put(&clone.join("specs/451-x/plan/01-t1.md"), "part two\n")
+        put(&clone.join("specs/451-x/plan/01-t1.md"), "part two\n");
     });
     moved("a plan part made", &|| {
-        put(&clone.join("specs/451-x/plan/02-t2.md"), "p\n")
+        put(&clone.join("specs/451-x/plan/02-t2.md"), "p\n");
     });
     moved("a feature made", &|| {
-        put(&clone.join("specs/452-y/queue.txt"), "T1 fix files=c\n")
+        put(&clone.join("specs/452-y/queue.txt"), "T1 fix files=c\n");
     });
     moved("a source made", &|| {
-        put(&clone.join("rust/guard/src/new.rs"), "\n")
+        put(&clone.join("rust/guard/src/new.rs"), "\n");
     });
     moved("a crate made", &|| {
-        put(&clone.join("rust/guard/src/inner/lib.rs"), "\n")
+        put(&clone.join("rust/guard/src/inner/lib.rs"), "\n");
     });
     moved("a Cargo.toml", &|| {
         put(
             &clone.join("rust/guard/Cargo.toml"),
             "[package]\nname = \"h\"\n",
-        )
+        );
     });
     moved("a setting", &|| {
-        put(&clone.join("docs/settings/switches.json"), "{\"a\": 1}\n")
+        put(&clone.join("docs/settings/switches.json"), "{\"a\": 1}\n");
     });
     moved("a reviewer note", &|| {
-        put(&clone.join("docs/process/reviewer-notes/b.md"), "n\n")
+        put(&clone.join("docs/process/reviewer-notes/b.md"), "n\n");
     });
     moved("the Makefile", &|| put(&clone.join("Makefile"), "all: x\n"));
     for f in policy::kept::COMMON {
         moved(f, &|| put(&common.join(f), "x y\n"));
     }
     moved("a ref moved", &|| {
-        git(&clone, &["commit", "-q", "--allow-empty", "-m", "two"])
+        git(&clone, &["commit", "-q", "--allow-empty", "-m", "two"]);
     });
     moved("a ref made", &|| git(&clone, &["branch", "task/451-T3"]));
     // a runner's lock held, then let go

@@ -246,15 +246,17 @@ fn read(file: &Path, clone: &Path, common: &Path, now: u64) -> Option<Ranking> {
 /// `ranking` kept at `file` with its `print`, through a scratch file and a rename (a Stop reading it never meets a torn file); a
 /// write that fails keeps nothing, and the next Stop ranks afresh.
 fn write(file: &Path, print: &Print, ranking: &Ranking) {
-    let (Ok(head), Ok(body)) = (serde_json::to_string(print), serde_json::to_string(ranking))
-    else {
-        return;
-    };
+    // GUARD_EDIT_OK: 477 T329 fix-up r441 - the two serializations one chain with the writes, no early return no input reaches
+    let text = serde_json::to_string(print)
+        .and_then(|head| Ok(format!("{head}\n{}\n", serde_json::to_string(ranking)?)));
     let scratch = file.with_extension(format!("{}.tmp", std::process::id()));
-    let _ = file
-        .parent()
-        .map_or(Ok(()), std::fs::create_dir_all)
-        .and_then(|()| std::fs::write(&scratch, format!("{head}\n{body}\n")))
+    let _ = text
+        .map_err(std::io::Error::from)
+        .and_then(|t| {
+            file.parent()
+                .map_or(Ok(()), std::fs::create_dir_all)
+                .and_then(|()| std::fs::write(&scratch, t))
+        })
         .and_then(|()| std::fs::rename(&scratch, file));
 }
 

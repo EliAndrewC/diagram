@@ -183,6 +183,48 @@ fn started(common: &Path) -> Vec<Value> {
         .collect()
 }
 
+/// What a withdrawal in feature directory `d` of the repository at `root` reads: its open tasks and finished ones, the whole plan,
+/// its plan review, the start marks, the pool, the code subjects since `origin/main`, and the tree whose own start is `own`.
+fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
+    let name = d
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    let number = name.split('-').next().unwrap_or_default().to_owned();
+    let plan_path = d.join("plan.md");
+    let common = PathBuf::from(common_text(root)?);
+    // the whole plan, its rolled-over parts too (477 T329): a filled section in a part refuses as one in plan.md does
+    let plan = if plan_path.is_file() {
+        read_strict(&plan_path)?;
+        plan_parts::full(d)
+    } else {
+        String::new()
+    };
+    Ok(Read {
+        // the whole open tasks, a rolled-over part's too (477 T330): a box in a part is withdrawn there
+        tasks: crate::open_tasks::read(d)?,
+        done: archive::done_text(d)?,
+        review: std::fs::read_to_string(d.join("plan-review.json"))
+            .ok()
+            .and_then(|t| serde_json::from_str(&t).ok())
+            .unwrap_or(Value::Null),
+        marks: started(&common),
+        pool: builder_pool::read(&common),
+        subjects: code_subjects(&String::from_utf8_lossy(
+            &git(
+                root,
+                &["log", "--format=%x01%s", "--name-only", "origin/main..HEAD"],
+            )
+            .1,
+        )),
+        plan,
+        name,
+        number,
+        own: own.map(Path::to_path_buf),
+    })
+}
+
 /// The tasks withdrawn: what was printed, or the refusal.
 fn withdraw(
     cwd: &Path,
@@ -207,43 +249,7 @@ fn withdraw(
         Ok(held) => held,
         Err(refused) => return Ok(Err(refused)),
     };
-    let name = d
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned();
-    let number = name.split('-').next().unwrap_or_default().to_owned();
-    let plan_path = d.join("plan.md");
-    let common = PathBuf::from(common_text(&root)?);
-    // the whole plan, its rolled-over parts too (477 T329): a filled section in a part refuses as one in plan.md does
-    let plan = if plan_path.is_file() {
-        read_strict(&plan_path)?;
-        plan_parts::full(&d)
-    } else {
-        String::new()
-    };
-    let read = Read {
-        // the whole open tasks, a rolled-over part's too (477 T330): a box in a part is withdrawn there
-        tasks: crate::open_tasks::read(&d)?,
-        done: archive::done_text(&d)?,
-        review: std::fs::read_to_string(d.join("plan-review.json"))
-            .ok()
-            .and_then(|t| serde_json::from_str(&t).ok())
-            .unwrap_or(Value::Null),
-        marks: started(&common),
-        pool: builder_pool::read(&common),
-        subjects: code_subjects(&String::from_utf8_lossy(
-            &git(
-                &root,
-                &["log", "--format=%x01%s", "--name-only", "origin/main..HEAD"],
-            )
-            .1,
-        )),
-        plan,
-        name,
-        number,
-        own: own.map(Path::to_path_buf),
-    };
+    let read = read_of(&root, &d, own)?;
     let (name, number) = (&read.name, &read.number);
     let mut why_not: Vec<String> = tasks.iter().filter_map(|t| refusal(&read, t)).collect();
     if why_not.is_empty() && open_boxes(&read.tasks) <= tasks.len() {

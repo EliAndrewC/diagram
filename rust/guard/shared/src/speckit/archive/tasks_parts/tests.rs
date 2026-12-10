@@ -88,6 +88,24 @@ fn a_tasks_md_past_the_bar_moves_its_oldest_tasks_whole_keeps_the_gm_box_and_rea
     assert!(!is_part("specs/999-scratch/plan/01-t1.md"));
 }
 
+/// 477 T330: a task line inside a code fence is no task block's start, and `make task-add`'s room split moves tasks where the box it
+/// adds would carry tasks.md past the bar, though tasks.md stands within it now.
+#[test]
+fn a_fenced_task_line_is_no_cut_and_a_box_to_come_makes_room() {
+    let fence = "```\n- [ ] T77 quoted in a fence\n```\n";
+    let text = tasks(2, 100).replace("## Tasks\n\n", &format!("## Tasks\n\n{fence}"));
+    assert!(cuts(&text, 0)
+        .iter()
+        .all(|at| !text[*at..].starts_with("- [ ] T77")));
+    let text = tasks(15, 900);
+    assert!(text.len() <= MD_BOUND, "{}", text.len());
+    let (_t, d) = scratch("room", &text);
+    assert!(write(&d).unwrap().is_empty());
+    let written = write_room(&d, MD_BOUND - text.len() + 1).unwrap();
+    assert!(!written.is_empty());
+    assert_eq!(full(&d), text);
+}
+
 #[test]
 fn an_emptied_part_is_dropped_and_the_list_with_the_last() {
     let text = tasks(30, 900);
