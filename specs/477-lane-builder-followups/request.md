@@ -88,3 +88,7 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > When enabling a set of tasks in the scheduler, can we also make it schedule any follow-up tasks or bugs filed by those tasks?  Or not, with the setting being toggleable?
 
 (the GM, 2026-12-10; folded into 477 T344)
+
+> good idea on the configurable depth - canwe set a system-wide default and also a per-task overide for it, which effectively counts down?
+
+(the GM, 2026-12-10; folded into 477 T344)
