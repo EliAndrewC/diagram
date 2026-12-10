@@ -245,8 +245,11 @@ fn form(l: &Lane, asked: &mut Asked) -> Result<bool, String> {
     let batches = log::batches(&lane);
     if let Some(open) = batches.iter().find(|b| b.open()) {
         // an open batch is run by its resume alone - but one whose fix-up's commit arrived is taken here (461 T120)
-        // ... and one held for its tier review whose reply is recorded (464 T09)
-        return Ok(fixup::poll(l, open)? || snapshot::review::poll(l, open)? || filed);
+        // ... and one held for its tier review whose reply is recorded (464 T09), or waiting on a develop now moved (477 T151)
+        return Ok(fixup::poll(l, open)?
+            || snapshot::review::poll(l, open)?
+            || unowned::develop::poll(l, open)?
+            || filed);
     }
     let named = done_refs(l.common);
     let refs: BTreeSet<String> = named.iter().map(|(_, s)| s.clone()).collect();
@@ -410,6 +413,10 @@ pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
     let _held = tree_lock::wait(l.common, &who)?;
     if outrun(l, &b.id, false)? {
         return Ok(());
+    }
+    // A BATCH WAITING ON DEVELOP (477 T151, `unowned::develop`) runs no attempt: re-checked once develop's tip is past its snapshot
+    if unowned::develop::held(b) {
+        return unowned::develop::poll(l, b).map(|_| ());
     }
     again(l, b, remaining)
 }

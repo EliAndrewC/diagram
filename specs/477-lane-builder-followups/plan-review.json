@@ -1582,16 +1582,10 @@
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
   },
-  "### T151 (<why: the finding or measurement that files it>)": {
-   "sha256": "4ce71f90185f4fa753c100fdbe35fd95d5f21431a6b41d54bfa5afd93f4f2c76",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-09",
-   "declared": "spec-fidelity"
-  },
   "### T151 Approach (checklist part A)": {
-   "sha256": "1de2041c86d41f0a648dfc91005731e8cb1dc248546a57baa879ca390d1a59ba",
+   "sha256": "781bf983a1b3945ef72a70f8a66f3a4305a1b280afcf8ca6d88269bbf8d521e8",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-09",
+   "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
   },
   "### T310 (make plan-delta refused every builder's plan review for open tasks filed with no plan section)": {
@@ -2076,6 +2070,12 @@
   },
   "### T339 Approach (checklist part A)": {
    "sha256": "ec6999ed005087adbf4116cd30ba30b09ec9010d17f4fd691e521a80f13bb62f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T151 (the round arbiter's ruling ask:t151-hold-three-occurrences: three snapshot batches - lane-292, lane-369, lane-375 - refused on first-pass rows naming no change and no file, each ended by hand)": {
+   "sha256": "fc01d8987a36efcf7d794b03998a50bddde92a07148e0f1c4f6f44aedb5b6e21",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
@@ -4744,6 +4744,246 @@
      "summary": "The task is classed as performance work: a measurement of the coordinator's Stop hook, the builders' loop.",
      "class": "within",
      "why": "FR-013 counts work that measures where the builders' loop's time goes as performance work."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T151 (the round arbiter's ruling ask:t151-hold-three-occurrences: three snapshot batches - lane-292, lane-369, lane-375 - refused on first-pass rows naming no change and no file, each ended by hand)",
+    "### T151 Approach (checklist part A)",
+    "(removed) ### T151 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T151-beside-empty",
+     "summary": "The develop route applies only where the refusing rows name no change and no file of the batch and no row beside them names a change of it (477 T153's beside empty).",
+     "class": "within",
+     "why": "This is the ruling's 'every refusing row names no change and no file of the batch'; a row beside them naming a batch change keeps today's stop, as the ruling says."
+    },
+    {
+     "id": "T151-recheck-timing",
+     "summary": "The one re-check runs when develop's tip is first past the snapshot (read at a resume and each step's poll), not at the refusal.",
+     "class": "within",
+     "why": "The ruling fixes no moment for the re-check against develop's tip; not re-running on the very commit just refused is within it. Its unmeasured premise (that develop's first move past the snapshot carries the answer) is ruled under T151-record-owed, where it does its harm."
+    },
+    {
+     "id": "T151-record-owed",
+     "summary": "'Waits on record-owed' is read as the wait plus the session's hold-and-ask on the stop line; the runner does not read record-owed, so a batch whose one re-check (or re-formed batch) is refused leaves the wait only by the session's hand route.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The ruling, quoting T151's line, says a batch develop also refuses 'waits ... until record-owed answers the units the row names', and the tooling fix is to take a hand step out of the lane. The plan drops that clause, so the only exit from a refused re-check is the hold, ask and lane-end the ruling exists to remove. This defeats the plan's own goal on its headline cases. The single re-check fires when develop's tip is past the snapshot, meaning ANY commit, not the answering one. The plan measured only that the answers came after the first refusal (lane-369's 2fae399706 at 17:17Z, 75 minutes after its 16:02Z refusal with 19 changes held; lane-375's 499ad55741 a minute after its), NOT that the answer was develop's first move past the snapshot. If any other commit reached develop first, the one re-check is spent on an unanswered tip, and checklist item 12's 're-forms on develop by itself ... with no hold, ask or make lane-end' fails for lane-369 and possibly lane-375. That premise is unmeasured. Nothing makes reading record-owed (or otherwise leaving the wait when the named units are answered) impossible: the plan already polls the waiting batch at each step. 'Only then' in the ruling is ambiguous, which is a reason to put the reading to the arbiter (make arbiter-ask), not to settle it by the reading that keeps the hand route. Fix: carry the clause (the waiting batch leaves the wait by itself once record-owed answers the units its rows name, the hold-and-ask only as the fallback), or rule the reading through the arbiter, and either way measure whether develop moved between each live snapshot and its answer."
+    },
+    {
+     "id": "T151-fixtures",
+     "summary": "The three fixtures are: a pathless row develop answers (re-forms), one develop refuses too (waits), and a re-formed batch refused again (not re-formed twice); Done is '3 failed on the old code, 3 pass on the new'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The ruling names its tests as three fixtures, the third being 'a row that names a batch change, which is refused as now'. The plan swaps that fixture for the refused-again one, and constraint 2 still claims the ruling's 'three fixtures'. No block names a test pinning the case where a batch-change row keeps today's refusal under the new code. It cannot be one of the three that 'failed on the old code', since it passes there, so the Done line cannot hold it as written. Fix: add that fixture, or name the existing test that pins it, beside the three, with Done stating which fail on the old code. This is enforcement of what the ruling asked for, not new scope."
+    },
+    {
+     "id": "T151-row-match",
+     "summary": "Rows are matched at develop's tip by their check (unit up to the first ':'); a first pass that cannot run there (no clean merge, no exit code, no row read on a non-zero exit) counts as refused.",
+     "class": "within",
+     "why": "This implements 'those rows' checks' on develop's tip. Counting an unrunnable pass as refused errs toward the ruling's wait, not toward a re-form the ruling did not ask for."
+    },
+    {
+     "id": "T151-recheck-scope",
+     "summary": "The re-check runs make land's first pass alone (L7R_LAND_FIRST_PASS) over the refused attempt's set in the lane's tree at develop's tip, with its output in attempts/<batch>-develop-<tip>.log.",
+     "class": "within",
+     "why": "This is how 'runs those rows' checks once more against develop's tip' is carried out; the verdict is read off those rows alone."
+    },
+    {
+     "id": "T151-keep-stop",
+     "summary": "The waiting batch keeps the runner's stop (stopped true, the session woken as today) rather than a new attempt outcome; run::resume asks develop::held before again, so no resume or hand-in runs the frozen snapshot again.",
+     "class": "within",
+     "why": "The ruling says the batch 'is not restarted into the same refusal on each later hand-in'. Keeping the stop while refusing restarts is that. What the wait ends on is ruled under T151-record-owed."
+    },
+    {
+     "id": "T151-reform-log",
+     "summary": "An answered re-check ends the batch (nothing landed or ejected) with a 'reformed' line naming the rows and the answering tip; the next step forms it on a fresh snapshot of develop's tip, once (develop::rebuilt). New lane-log events develop-wait/reformed are registered in EVENTS and 461's data-model.md.",
+     "class": "within",
+     "why": "These are the ruling's 're-forms the batch on a fresh snapshot of develop's tip by itself', 'once per batch', and 'logs it in the attempt log, naming the row and develop's answering commit'; registering the events is the existing contract for new lines."
+    },
+    {
+     "id": "T151-eject-release",
+     "summary": "A make lane-eject (477 T146) after the wait releases it: the session's ruling acted on runs the batch's next attempt, which ejects the change as before (tests/snapshot/asked.rs).",
+     "class": "within",
+     "why": "This is an exception to 'no later hand-in runs it', but it is not a hand-in restarting the same refusal: it is the session's ruled route acted on, today's route kept, and it changes the batch's set, so the refusal is not the same."
+    },
+    {
+     "id": "T151-order-exits",
+     "summary": "Order after 477 T153 and T146; green is the fixtures failing old and passing new; red is recorded and set down, with a cannot-be-done claim ruled by the arbiter; budget one landing.",
+     "class": "within",
+     "why": "These are the process defaults and dependencies the ruling's shape relies on."
+    },
+    {
+     "id": "removed-template",
+     "summary": "The placeholder block '### T151 (<why: ...>)', an unfilled template, is removed and replaced by the filled T151 block.",
+     "class": "within",
+     "why": "The block was an empty template carrying no decision; its content now lives in the named T151 block."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T151 (the round arbiter's ruling ask:t151-hold-three-occurrences: three snapshot batches - lane-292, lane-369, lane-375 - refused on first-pass rows naming no change and no file, each ended by hand)",
+    "### T151 Approach (checklist part A)",
+    "(removed) ### T151 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T151-wait-at-refusal",
+     "summary": "A snapshot batch refused only on rows naming no change and no file of the batch (beside empty) writes a develop-wait line, keeps the runner's stop, and no resume runs the frozen snapshot again.",
+     "class": "within",
+     "why": "The ruling's 'not restarted into the same refusal on each later hand-in'; keeping the stop wakes the session as today."
+    },
+    {
+     "id": "T151-recheck-each-tip",
+     "summary": "The rows' checks are re-run (first pass alone over the refused set) once on each develop tip past the snapshot, never at the refusal itself.",
+     "class": "within",
+     "why": "The ruling's 'runs those rows' checks once more against develop's tip', and re-checking each later tip is the mechanism of 'waits until record-owed answers'; the re-form itself stays once. Not checking a tip equal to the snapshot spends nothing that could answer; a tip already past is read at the next poll or resume."
+    },
+    {
+     "id": "T151-reform-on-answer",
+     "summary": "No refusing check at the tip: the batch ends (nothing landed or ejected) with a reformed line naming rows and answering tip, and the next step forms it on a fresh snapshot of develop's tip by itself.",
+     "class": "within",
+     "why": "The ruling's re-form with no hold, ask or hand lane-end, logged naming the row and develop's answering commit."
+    },
+    {
+     "id": "T151-record-owed",
+     "summary": "Develop's tip refuses too: the batch keeps waiting, the first refused tip stops the runner with hold-and-ask as the fallback, and each later tip is re-checked quietly with the row's own check (record-owed for the record gate), so the batch leaves the wait by itself on the first tip that answers.",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE item for this arm is resolved: the wait now ends on record-owed (the row's check) answering, and no hand-in runs it. 'Falls back to hold-and-ask only then' read as 'only in that case'; the session's route being available meanwhile does not displace the automatic exit."
+    },
+    {
+     "id": "T151-once",
+     "summary": "A batch the one before it re-formed, refused so again (rebuilt), is not re-formed a second time.",
+     "class": "within",
+     "why": "The ruling's own 'The lane does this once per batch'."
+    },
+    {
+     "id": "T151-rebuilt-waits-for-session-alone",
+     "summary": "The rebuilt batch 'waits for the session alone': no re-check on later develop tips and no exit or signal tied to record-owed answering; only the hand route ends it.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The ruling puts 'or the re-formed batch is refused again' under the same sentence as the develop-refuses case: 'It waits, as T151's line says, until record-owed answers the units the row names, and it falls back to today's hold-and-ask route only then.' Round 1's T151-record-owed finding named this case in so many words ('a batch whose one re-check (or re-formed batch) is refused leaves the wait only by the session's hand route'); the fix gave the refused-tip arm an exit and left this arm as it was. 'Once per batch' forbids a second re-form; it does not force 'session alone', because an exit tied to develop answering is possible without a second re-form (for example, re-checking each later tip as the other arm does and waking the session, or ending the wait, on the answering tip). The block must make the rebuilt arm's wait end on, or be signalled by, record-owed answering, with a fixture pinning it; or, if the session reads 'once per batch' as excluding that, take the tension in the ruling to make arbiter-ask rather than settle it in the plan."
+    },
+    {
+     "id": "T151-unit-match",
+     "summary": "Rows are matched at the tip by their check (unit up to the first ':'); a first pass that cannot run there counts as refused.",
+     "class": "within",
+     "why": "Defines 'those rows' checks' conservatively; a failure to run keeps the batch waiting rather than re-forming it on an unread result."
+    },
+    {
+     "id": "T151-batch-change-row",
+     "summary": "A row naming a batch change keeps today's stop, decided by 477 T153's beside check, pinned by a fourth fixture.",
+     "class": "within",
+     "why": "The ruling's 'A refusing row that names a change or a file of the batch keeps today's refusal unchanged'."
+    },
+    {
+     "id": "T151-fixtures",
+     "summary": "Fixtures: a pathless row develop answers (re-forms), one develop refuses too (waits with no hand-in running it until a tip answers), the once-only fixture, and a row naming a batch change refused as today; Done is 3 failed on the old code, all 4 pass on the new.",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE item is resolved: the ruling's third fixture is now pinned (table row 4, Done line), and the once-only fixture is added enforcement of the ruling's 'once per batch', not new scope."
+    },
+    {
+     "id": "T151-eject-releases",
+     "summary": "A make lane-eject (477 T146) after the wait releases it; the next attempt ejects the change as before.",
+     "class": "within",
+     "why": "Keeps the session's existing route (T146) working on a waiting batch; the ruling falls back to that route and does not take it away."
+    },
+    {
+     "id": "T151-events-registered",
+     "summary": "develop-wait and reformed registered in lane_log::write::EVENTS and 461's data-model.md.",
+     "class": "within",
+     "why": "The ruling's 'logs it in the attempt log'; registering the events is what makes the log lines legal."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T151 (the round arbiter's ruling ask:t151-hold-three-occurrences: three snapshot batches - lane-292, lane-369, lane-375 - refused on first-pass rows naming no change and no file, each ended by hand)",
+    "### T151 Approach (checklist part A)",
+    "(removed) ### T151 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T151-scope-trigger",
+     "summary": "The wait applies only where every refusing row names no change and no file of the batch and beside is empty; a row naming a batch change keeps today's stop.",
+     "class": "within",
+     "why": "The ruling's own trigger ('every refusing row names no change and no file of the batch') and its third case ('a refusing row that names a change or a file of the batch keeps today's refusal unchanged')."
+    },
+    {
+     "id": "T151-recheck-on-tip-move",
+     "summary": "The re-check runs on each develop tip past the snapshot, never at the refusal.",
+     "class": "within",
+     "why": "The ruling says run the rows' checks against develop's tip; running only once the tip has moved past the snapshot is the same check (at the refusal the tip is the snapshot), measured against the three live cases."
+    },
+    {
+     "id": "T151-recheck-mechanism",
+     "summary": "The re-check is make land's first pass alone over the refused attempt's set, in the lane tree brought onto origin/main at that tip, output in attempts/<batch>-develop-<tip>.log.",
+     "class": "within",
+     "why": "How 'the lane runs those rows' checks once more against develop's tip' is carried out; decides nothing the ruling left out."
+    },
+    {
+     "id": "T151-reform",
+     "summary": "Answered on the tip: the batch ends with nothing landed or ejected and a reformed line naming the rows and the answering tip, and the next step forms it on a fresh snapshot of develop's tip.",
+     "class": "within",
+     "why": "The ruling's 're-forms the batch on a fresh snapshot of develop's tip by itself ... logs it ... naming the row and develop's answering commit'."
+    },
+    {
+     "id": "T151-match-by-check",
+     "summary": "Rows matched by their check (unit up to the first ':'); a first pass that cannot run counts as refused.",
+     "class": "within",
+     "why": "Implements 'those rows' checks'; counting an unrunnable pass as refused leaves the batch waiting rather than re-formed, the safe side of the ruling."
+    },
+    {
+     "id": "T151-stop-kept",
+     "summary": "The waiting batch keeps the runner's stop; resume and every step's poll read it and no hand-in runs the frozen snapshot again.",
+     "class": "within",
+     "why": "The ruling's 'not restarted into the same refusal on each later hand-in'."
+    },
+    {
+     "id": "T151-refused-waits-until-answered",
+     "summary": "Refused on a tip: the first such tip stops the runner with the hold-and-ask as fallback; each later tip is re-checked once, quietly, and the batch leaves the wait by itself on the first tip that answers.",
+     "class": "within",
+     "why": "The ruling's 'waits ... until record-owed answers the units the row names'; the row's own check at the tip is the record gate's record-owed. Unchanged since round 2."
+    },
+    {
+     "id": "T151-rebuilt-once",
+     "summary": "A re-formed batch refused again waits the same way, each later tip re-checked once, but is not re-formed twice: the first tip that answers it wakes the session with one owed line (answered) naming the tip and make lane-end BATCH=<id>, and the wait is over.",
+     "class": "within",
+     "why": "Round 2's open item is answered. The ruling: 'The lane does this once per batch' (no second re-form), and for 'the re-formed batch is refused again' it 'waits ... until record-owed answers ... and it falls back to today's hold-and-ask route only then'. The rebuilt batch now waits with a re-check on each tip and exits on the tip where record-owed answers, handing to the session's route at exactly that point - the ruling's words read literally. Pinned by the once-only fixture."
+    },
+    {
+     "id": "T151-eject-releases",
+     "summary": "A make lane-eject (477 T146) after the wait releases it.",
+     "class": "within",
+     "why": "Keeps the session's ruling-acted-on route (lane-292's own) open; the ruling leaves the hold-and-ask route as the fallback, and this is that route working."
+    },
+    {
+     "id": "T151-events",
+     "summary": "develop-wait (pending/refused/rebuilt/answered) and reformed registered in lane_log EVENTS and 461's data-model.md.",
+     "class": "within",
+     "why": "The ruling's 'logs it'; registering the new events is what makes them valid lines."
+    },
+    {
+     "id": "T151-fixtures",
+     "summary": "Four fixtures: the ruling's three (answered re-forms, refused waits with no hand-in running it until a tip answers, batch-change row refused as today) plus the once-only one; Done: 3 failed on the old code, 4 pass on the new.",
+     "class": "within",
+     "why": "The ruling's three fixtures are all present; the fourth only enforces the ruling's 'once per batch' and its wait-until-answered for a re-formed batch."
+    },
+    {
+     "id": "T151-removed-template",
+     "summary": "The placeholder block '### T151 (<why: ...>)' is removed.",
+     "class": "within",
+     "why": "An unfilled template duplicate of the real T151 section; its removal drops no content."
     }
    ]
   }
