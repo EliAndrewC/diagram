@@ -301,9 +301,17 @@ tools_home_crates() {
 # staging's data - is judged by the tree's own build; on 2026-12-07 `check process-idents` there printed 8 false problems, 479 T30).
 # A match is kept in <stamp> (the good build's sha, then the <path>s): a later call pays one `find -newer` of the paths while neither moved.
 tools_home_same() {
-  local tree=$1 stamp=$2 sha
+  local tree=$1 stamp=$2
   shift 2
-  tools_first "$TOOLS/good/commit"; sha=$TOOLS_LINE
+  tools_first "$TOOLS/good/commit"
+  tools_same_at "$tree" "$stamp" "$TOOLS_LINE" "$@"
+}
+
+# tools_same_at <tree> <stamp> <sha> <path>...: true where commit <sha> holds the tree's own <path>s, uncommitted and untracked files
+# included; a match kept in <stamp> as `tools_home_same` keeps it.
+tools_same_at() {
+  local tree=$1 stamp=$2 sha=$3
+  shift 3
   [ -n "$sha" ] || return 1
   tools_first "$stamp"
   [ "$TOOLS_LINE" = "$sha" ] && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ] && return 0
@@ -316,6 +324,22 @@ tools_home_same() {
   fi
   rm -f "$stamp.new" "$stamp"
   return 1
+}
+
+# tools_own_same <bin> <tree> <stamp> <path>...: true where the tree's own build <bin> was built from a commit that holds the tree's
+# <path>s (`tools_same_at`), no tool source uncommitted at its build (its `.build.json`'s `dirty` empty, 451 T197). THE SWITCH HOME'S
+# OWN BUILD STANDS WHILE THE COMMAND'S CLOSURE DOES (477 T353): every staging move that touched any tool source made the coordinator's
+# next command rebuild its whole l7r-gate, though the command's closure had not moved - 4 of the 10 such moves on 2026-12-10 touched
+# only the lane crate or rust/guard/src, outside every closure but lane's, and the coordinator's builds that day took 66 to 90 s, one
+# behind a 131 s slot wait (the event log's tool-build and slot-wait lines). The closure is T74's, judged as T72 judges develop's build.
+tools_own_same() {
+  local bin=$1 json sha
+  shift
+  [ -x "$bin" ] && [ -r "$bin.build.json" ] || return 1
+  json=$(< "$bin.build.json")
+  case $json in '{"commit": "'*'", "dirty": {}}') ;; *) return 1 ;; esac
+  sha=${json#'{"commit": "'}; sha=${sha%%\"*}
+  tools_same_at "$1" "$2" "$sha" "${@:3}"
 }
 
 # tools_cargo: TOOLS_CARGO, the cargo the refresh runs, and TOOLS_REAL, the account's home - resolved as l7r-gate.sh resolves its

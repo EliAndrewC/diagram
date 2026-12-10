@@ -97,6 +97,14 @@ if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" 
       tools_crate_of "${BIN##*/}" "${1:-}"
       tools_home_crates "$TREE" "$TARGET/tool/.tools-home.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}" "$TOOLS_CRATE" $TOOLS_ALSO \
         || TOOLS_BIN=
+      # THE TREE'S OWN BUILD STANDS WHILE THE COMMAND'S CLOSURE DOES (477 T353; `tools_own_same`): a build older than a staging move
+      # that left the closure (`TOOLS_PATHS`, walked above) as it was built runs as it is, unbuilt
+      if [ -z "$TOOLS_BIN" ] && tools_own_same "$BIN" "$TREE" \
+        "$TARGET/tool/.own-home.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}" "${TOOLS_PATHS[@]}"; then
+        L7R_GATE_BUILD=$(< "$BIN.build.json")
+        export L7R_GATE_BUILD L7R_GATE_TREE="$TREE"
+        exec "$BIN" "$@"
+      fi
     fi
     if [ -n "$TOOLS_BIN" ]; then
       # the failed build's one line, said once by the next call that runs the tools (not by a runner's query, whose stderr is kept)

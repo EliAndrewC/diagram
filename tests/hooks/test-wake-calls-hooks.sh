@@ -60,6 +60,23 @@ WAKE_CALLS_BAR=9 expect_quiet "" u5
 run "" Stop ""
 if grep -qs '"src":"coordinator-wake"' "$W"/events/*.jsonl && grep -qs '"turns":5' "$W"/events/*.jsonl; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the wake's Phase line, got: $(cat "$W"/events/*.jsonl 2>&1)"; fi
 
+# 477 T353: a message the GM typed mid-turn (a queued_command attachment, origin human) is told once, quoted, below the bar too;
+# a line of text after it is no bar (a hook cannot tell an acknowledgement from a progress line)
+mid() {  # mid <with a line of text after it: 1 or "">
+  {
+    jq -nc '{type:"user",timestamp:"2026-12-10T13:21:17.000Z",message:{role:"user",content:"please look at the map"}}'
+    jq -nc '{type:"assistant",message:{id:"m1",role:"assistant",content:[{type:"tool_use",id:"v1",name:"Bash",input:{}}]}}'
+    jq -nc '{type:"user",message:{role:"user",content:[{type:"tool_result",tool_use_id:"v1"}]}}'
+    jq -nc '{type:"attachment",timestamp:"2026-12-10T13:25:34.857Z",attachment:{type:"queued_command",origin:{kind:"human"},prompt:"leaving for work"}}'
+    [ -n "$1" ] && jq -nc '{type:"assistant",message:{id:"m1b",role:"assistant",content:[{type:"text",text:"Seen."}]}}'
+    jq -nc '{type:"assistant",message:{id:"m2",role:"assistant",content:[{type:"tool_use",id:"v2",name:"Bash",input:{}}]}}'
+  } > "$W/s.jsonl"
+}
+mid 1
+expect_notice "" v2 'GM MESSAGE (13:25Z, mid-turn): \"leaving for work\". If no line of yours has acknowledged it yet'
+run "" PreToolUse v2
+grep -qF 'GM MESSAGE' <<< "$OUT" && { fail=$((fail+1)); echo "FAIL: the same message told twice: $OUT"; } || pass=$((pass+1))
+
 # a clone with no pool passes
 rm "$C/.git/builder-pool.json"
 expect_quiet "" u5

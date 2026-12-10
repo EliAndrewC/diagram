@@ -1588,6 +1588,72 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T353": {
+   "section_sha256": "60aeecf69780fb174c6cec6e296c4d462cf82e21fa3c68b99500c0f744118de5",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "b-mid-turn-only",
+     "summary": "The notice covers only GM messages typed mid-turn (a queued_command attachment), not messages that start a turn.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words: he names 'messages like the last couple that I sent you' and a wait of 'several minutes' for an acknowledgement; the plan read those messages in the live transcript as queued_command records (13:25:34Z, 13:26:20Z, 13:32:19Z) and the several-minute case is the mid-turn one (315 s to an answer), while a turn-starting message is the session's prompt and is not hidden behind a running call. The (a) cut serves every message, turn-starting ones included. Unchanged from round 1."
+    },
+    {
+     "id": "b-once-per-message-session-judges",
+     "summary": "The notice fires once for each mid-turn GM message whatever text came before, and the session judges whether its lines acknowledged it; goal (Approach 1) and done-measure (Approach 9) now name an acknowledgement, a progress line not counting.",
+     "class": "within",
+     "why": "This is round 1's NOT LEGITIMATE item (any line of text silencing the notice) corrected: the GM asked about an acknowledgement, and the notice no longer lets a progress line stand for one."
+    },
+    {
+     "id": "b-quote-first-line-80",
+     "summary": "The notice quotes the message's first line cut at 80 characters (QUOTED, a GUESS constant), the harness rendering the whole message beside it.",
+     "class": "within",
+     "why": "Presentation of the notice; it names the message and drops none of it from the session's view."
+    },
+    {
+     "id": "b-coordinator-only",
+     "summary": "The notice is decided by the WAKE NOTICE's coordinator() test: the coordinating session alone.",
+     "class": "within",
+     "why": "The GM's messages go to the coordinating session he is talking to ('before you end up responding to me'); no builder receives them."
+    },
+    {
+     "id": "b-no-new-read",
+     "summary": "The notice rides the wake's existing backward walk and adds no read, keeping the sub-second hook bar; it fires below the wake bar too.",
+     "class": "within",
+     "why": "Honors the GM's own sub-second hook expectation (request, 2026-12-09) and narrows nothing."
+    },
+    {
+     "id": "a-stale-own-build-stands",
+     "summary": "Where develop's build does not match, a stale own build whose .build.json commit holds the command's closure (no uncommitted source at its build) runs unbuilt; a move inside the closure or an uncommitted edit there builds as before.",
+     "class": "within",
+     "why": "The task's (a) cut of the slow commands' cost; a command is still run by a build of the code it runs (477 T72/T74), so nothing the GM asked for is given up."
+    },
+    {
+     "id": "T357-guard-commands",
+     "summary": "The coordinator's make-run guard commands (owe, owed-done, gm-*) still rebuild l7r-guard after each move; filed as T357, needing a ruling on which guard judges them.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked whether the slowness reflects a process issue, not for every cause to be cut in one task; this cause is filed with its figures, not dropped, and its fix rests on a decision (which guard judges those commands) that this task cannot make alone. Unchanged from round 1."
+    },
+    {
+     "id": "T358-slot-wait",
+     "summary": "The coordinator's tool builds still queue behind builders' checks for a wide slot (131 s, 79 s); filed as T358, a priority for one tree being a change to the slot policy.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Filed with its figures, not dropped; the slot is the machine's memory guard and giving one tree priority is a slot-policy decision of its own. Unchanged from round 1."
+    },
+    {
+     "id": "T359-quick-phase",
+     "summary": "task-add's quick phase (10 to 23 s) is not cut here; filed as T359, which checks a filing may skip being quick.rs's own ruling (T19).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Filed with its figures, not dropped; skipping checks on a filing is governed by an existing ruling (T19) this task does not own. Unchanged from round 1."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2187,6 +2253,18 @@
   },
   "### T346 Approach (checklist part A)": {
    "sha256": "9129d4ff08d4a09a4d129bc2cab97ec59efd5a5e67fdc327a8ce35af8c99c44a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T353 (the GM waits minutes for an acknowledgement of a mid-turn message, 2026-12-10)": {
+   "sha256": "cd99256f338414f0b6487aeaa72f6c968d3e950ee61f1293524f9bfa3081b18c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T353 Approach (checklist part A)": {
+   "sha256": "4b49e4b48720cd919697c7dab9e91a6f2737f4c889e403c8c759f4ed100902bc",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
@@ -5355,6 +5433,140 @@
      "summary": "Done is measured by sandbox callgrind instruction counts (before/after table) with the suite green, and the live stop-timing.tsv once the pool resumes; the live pool is paused so no live Stop is measured now.",
      "class": "within",
      "why": "The GM asked 'go ahead and do that measurement'; the block measured, states why a live measurement is impossible now (pool paused), and names the live record that follows. The 1.35 s median / 155 of 258 comparison is the session's task line, not the GM's words, and the live timing carries it once observable."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T353 (the GM waits minutes for an acknowledgement of a mid-turn message, 2026-12-10)",
+    "### T353 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "measure",
+     "summary": "Measure first from the event log (the coordinator's PostToolUse ms and Phase lines) and the coordinator's transcript (each GM message's gap to the next text), then build (b) and (a).",
+     "class": "within",
+     "why": "The GM asked whether the wait reflects a problem in the process. Measuring the wait and the calls under it answers that question directly, and the task line asks for exactly this measurement."
+    },
+    {
+     "id": "b-mid-turn-only",
+     "summary": "The notice covers only GM messages typed mid-turn (a queued_command attachment), not messages that start a turn.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM complained about 'messages like the last couple that I sent you', and the plan observed that those messages (13:25:34Z, 13:26:20Z, 13:32:19Z) were mid-turn. A message that starts a turn does not wait behind a running call. The GM's own words imply this scope. One gap: the plan measured 22 messages but reports the gap for only the five mid-turn ones."
+    },
+    {
+     "id": "b-text-stands-for-acknowledgement",
+     "summary": "Any line of the session's text after the message silences the notice. The goal (Approach 1) and the done-measure (Approach 9) are both 'a line of text', not an acknowledgement.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM asked for 'an acknowledgement to what I've said', and the task line says 'a one-line text acknowledgement'. The plan's own worst case is the 13:25:34Z message: its first text, 82 s on, was 'a progress line', and the answer came 315 s after the message. That is the only figure in the plan that reaches the GM's 'several minutes', and the plan never establishes that this progress line acknowledged the message. Under this plan any such line silences the notice, and the done-measure would count it as a success. The narrowing is not forced by impossibility: the notice can fire once (shared::once) on the first tool call after a mid-turn GM message whatever text came before it, worded to acknowledge the message if that has not been done, and success can be measured as the gap to an acknowledgement. FIX: in (b) and Approach 1 and 9, replace 'a line of the session's text follows it' / 'one line of text' with acknowledgement of the message, by a condition that a non-acknowledging line cannot satisfy."
+    },
+    {
+     "id": "b-mechanism",
+     "summary": "The notice's mechanism: coordinator only, by the same coordinator() test as the wake notice; once per message, keyed by its time; no read of its own (the sub-second hook bar); an 80-character quote; advisory, not a refusal.",
+     "class": "within",
+     "why": "The GM's messages go to the coordinator, and the no-read choice follows the GM's own hook-time bar of 2026-12-09. These choices are mechanism, not scope."
+    },
+    {
+     "id": "a-own-build-stands",
+     "summary": "Where develop's build does not match, a stale own build whose .build.json commit holds the command's closure (no uncommitted source) runs unbuilt. A move inside the closure, an uncommitted edit, or a build made over uncommitted sources still builds.",
+     "class": "within",
+     "why": "The change cuts the coordinator's rebuilds, which are the measured cause of its long calls. A message cannot reach the session until the running call returns, so shorter calls serve the GM's wait directly. Moves inside a closure still build, as 477 T72/T74 require (a command is judged by the build of the code it runs), so correctness is kept."
+    },
+    {
+     "id": "T357-guard-commands",
+     "summary": "The coordinator's make-run guard commands (owe, owed-done, gm-*) still rebuild l7r-guard after each move. Filed as T357, needing a ruling on which guard judges them.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The work is filed with its figures, not dropped. The GM's own words cover it: 'anything that you filed as a result of ... I also want you to do. So if there are follow-up bugs or measurements ... please do those as well.' It also needs a decision the plan cannot take alone (which guard judges these commands). A 47.6 s owe call is not the several-minutes case."
+    },
+    {
+     "id": "T358-slot-wait",
+     "summary": "The coordinator's tool builds still queue behind builders' checks for a wide slot (131 s, 79 s). Filed as T358, because a priority for one tree is a change to the slot policy.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Purpose test: no hook can acknowledge a message while a call runs, so a slot wait lengthens the GM's wait directly. However, (a) removes the out-of-closure builds and with them their slot waits, so the purpose is not gutted. The slot is the machine's memory guard, so giving one tree priority is a policy change with its own decision. The item is filed, and the GM's words on follow-ups ('please do those as well') require that it is done, not shelved. 'Lands before none' must not mean it is left out of the run."
+    },
+    {
+     "id": "T359-quick-phase",
+     "summary": "task-add's quick phase (10 to 23 s) is not cut here. Filed as T359, because which checks a filing may skip is quick.rs's own ruling (T19).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is filed with its figures, and the GM's own words cover follow-ups as above. At 10 to 23 s it is not the cause of the minutes-long wait, and the skip-list belongs to an existing ruling (T19)."
+    }
+   ],
+   "tasks": [
+    "T353"
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T353 (the GM waits minutes for an acknowledgement of a mid-turn message, 2026-12-10)",
+    "### T353 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "b-mid-turn-only",
+     "summary": "The notice covers only GM messages typed mid-turn (a queued_command attachment), not messages that start a turn.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words: he names 'messages like the last couple that I sent you' and a wait of 'several minutes' for an acknowledgement; the plan read those messages in the live transcript as queued_command records (13:25:34Z, 13:26:20Z, 13:32:19Z) and the several-minute case is the mid-turn one (315 s to an answer), while a turn-starting message is the session's prompt and is not hidden behind a running call. The (a) cut serves every message, turn-starting ones included. Unchanged from round 1."
+    },
+    {
+     "id": "b-once-per-message-session-judges",
+     "summary": "The notice fires once for each mid-turn GM message whatever text came before, and the session judges whether its lines acknowledged it; goal (Approach 1) and done-measure (Approach 9) now name an acknowledgement, a progress line not counting.",
+     "class": "within",
+     "why": "This is round 1's NOT LEGITIMATE item (any line of text silencing the notice) corrected: the GM asked about an acknowledgement, and the notice no longer lets a progress line stand for one."
+    },
+    {
+     "id": "b-quote-first-line-80",
+     "summary": "The notice quotes the message's first line cut at 80 characters (QUOTED, a GUESS constant), the harness rendering the whole message beside it.",
+     "class": "within",
+     "why": "Presentation of the notice; it names the message and drops none of it from the session's view."
+    },
+    {
+     "id": "b-coordinator-only",
+     "summary": "The notice is decided by the WAKE NOTICE's coordinator() test: the coordinating session alone.",
+     "class": "within",
+     "why": "The GM's messages go to the coordinating session he is talking to ('before you end up responding to me'); no builder receives them."
+    },
+    {
+     "id": "b-no-new-read",
+     "summary": "The notice rides the wake's existing backward walk and adds no read, keeping the sub-second hook bar; it fires below the wake bar too.",
+     "class": "within",
+     "why": "Honors the GM's own sub-second hook expectation (request, 2026-12-09) and narrows nothing."
+    },
+    {
+     "id": "a-stale-own-build-stands",
+     "summary": "Where develop's build does not match, a stale own build whose .build.json commit holds the command's closure (no uncommitted source at its build) runs unbuilt; a move inside the closure or an uncommitted edit there builds as before.",
+     "class": "within",
+     "why": "The task's (a) cut of the slow commands' cost; a command is still run by a build of the code it runs (477 T72/T74), so nothing the GM asked for is given up."
+    },
+    {
+     "id": "T357-guard-commands",
+     "summary": "The coordinator's make-run guard commands (owe, owed-done, gm-*) still rebuild l7r-guard after each move; filed as T357, needing a ruling on which guard judges them.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked whether the slowness reflects a process issue, not for every cause to be cut in one task; this cause is filed with its figures, not dropped, and its fix rests on a decision (which guard judges those commands) that this task cannot make alone. Unchanged from round 1."
+    },
+    {
+     "id": "T358-slot-wait",
+     "summary": "The coordinator's tool builds still queue behind builders' checks for a wide slot (131 s, 79 s); filed as T358, a priority for one tree being a change to the slot policy.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Filed with its figures, not dropped; the slot is the machine's memory guard and giving one tree priority is a slot-policy decision of its own. Unchanged from round 1."
+    },
+    {
+     "id": "T359-quick-phase",
+     "summary": "task-add's quick phase (10 to 23 s) is not cut here; filed as T359, which checks a filing may skip being quick.rs's own ruling (T19).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Filed with its figures, not dropped; skipping checks on a filing is governed by an existing ruling (T19) this task does not own. Unchanged from round 1."
     }
    ]
   }

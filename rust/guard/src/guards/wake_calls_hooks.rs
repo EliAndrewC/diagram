@@ -22,6 +22,15 @@
 // GUARD_EDIT_OK: feature 468 T107 - the doc names the once-a-wake rule
 //! never refuses: a long wake can be right (a GM's question that needs reading), and the count is what the reviewer reads.
 //!
+// GUARD_EDIT_OK: feature 477 T353 - the doc names the mid-turn GM notice
+//! THE GM'S MID-TURN MESSAGE (477 T353; the GM 2026-12-10, 477 request.md: "I had to wait for several minutes for an
+//! acknowledgement to what I've said to you"): a message the GM types while a turn runs reaches the session beside a tool result
+//! (a `queued_command` attachment, origin human), and on 2026-12-10 13:25:34Z one waited 82 s and 3 calls for a line of text and
+//! 315 s for its answer, its first line of text a progress line. Where the wake's walk meets such a message, `PreToolUse` says so on
+//! the next call, below the bar too, once a message (its time in the said-once record), quoting it: acknowledge it in one line before
+//! the next call if no line has. Whatever text came before is no bar to it: a hook cannot tell a line that acknowledges the message
+//! from a progress line (the plan review of T353, round 1). The walk is the one the count already pays, so it costs no read of its own.
+//!
 //! THE LOG (`Stop`): one event-log line a wake end - a `Phase` line of `src` [`SRC`], `step` the wake's kind, `t0` the wake, `t` now
 //! (the writer's own), `turns` (tool-calling turns) and `calls` (every assistant message, the final words' too: the fiftieth entry's
 //! "calls"). A `Phase` line, as `soft_cap.rs` reasons: a new `ev` would join the time-gap stream every reader books
@@ -72,6 +81,12 @@ pub(crate) struct Wake {
     /// Whether the asked call's id was found, and whether it is the first tool call of its message.
     pub found: bool,
     pub first: bool,
+    // GUARD_EDIT_OK: feature 477 T353 - the GM's mid-turn message the notice tells
+    /// The timestamp of the GM's last message typed mid-turn since the wake; "" where none.
+    pub heard: String,
+    // GUARD_EDIT_OK: feature 477 T353 - the message's words, so the notice names which message (message-check, FIDELITY)
+    /// That message's opening words, as the notice quotes them.
+    pub heard_words: String,
 }
 
 /// A record's words, the leading space trimmed.
@@ -89,6 +104,19 @@ fn text(rec: &Value) -> String {
 // GUARD_EDIT_OK: fix-up r159 - a guard that missed a Stop re-prompt as a wake (f162)
 fn stop_feedback(rec: &Value) -> bool {
     field(rec, "type") == "user" && text(rec).starts_with("Stop hook feedback")
+}
+
+// GUARD_EDIT_OK: feature 477 T353 - the GM's mid-turn message, read in the wake's one walk
+/// Whether `rec` is a message the GM typed while a turn ran: the harness writes it as an `attachment` of type `queued_command`, its
+/// origin human (a background task's notification comes the same way, its origin `task-notification`; observed in the coordinator's
+/// transcript, 2026-12-10 13:25:34Z).
+fn mid_turn_gm(rec: &Value) -> bool {
+    field(rec, "type") == "attachment"
+        && rec.pointer("/attachment/type").and_then(Value::as_str) == Some("queued_command")
+        && rec
+            .pointer("/attachment/origin/kind")
+            .and_then(Value::as_str)
+            == Some("human")
 }
 
 /// The kind of a wake's record.
@@ -118,6 +146,15 @@ pub(crate) fn read(path: &str, asked: &str) -> Wake {
             kind(rec).clone_into(&mut w.kind);
             field(rec, "timestamp").clone_into(&mut w.at);
             return true;
+        }
+        // GUARD_EDIT_OK: feature 477 T353 - the wake's newest mid-turn GM message and its opening words, quoted by the notice
+        if w.heard.is_empty() && mid_turn_gm(rec) {
+            field(rec, "timestamp").clone_into(&mut w.heard);
+            w.heard_words = opening(
+                rec.pointer("/attachment/prompt")
+                    .and_then(Value::as_str)
+                    .unwrap_or(""),
+            );
         }
         if field(rec, "type") != "assistant" {
             return false;
@@ -190,6 +227,33 @@ as parallel calls in ONE message.",
     )
 }
 
+// GUARD_EDIT_OK: feature 477 T353 - the mid-turn notice's text
+/// How many characters of the GM's message the notice quotes: enough to tell which message it is (message-check's FIDELITY), a GUESS.
+/// PROCESS: NONE (a display length: no process decision lies behind it)
+// GUARD_EDIT_OK: feature 477 T353 - the setting's PROCESS citation
+const QUOTED: usize = 80;
+
+/// The words of a message the notice quotes: its first line, at most [`QUOTED`] characters, `...` where cut.
+fn opening(text: &str) -> String {
+    let line = text.trim().lines().next().unwrap_or("");
+    let cut: String = line.chars().take(QUOTED).collect();
+    if cut.len() < line.len() {
+        cut + "..."
+    } else {
+        cut
+    }
+}
+
+/// The mid-turn notice's text: the GM's message by its time (`w.heard`) and its opening words.
+pub(crate) fn heard(w: &Wake) -> String {
+    let hhmm: String = w.heard.chars().skip(11).take(5).collect();
+    format!(
+        "GM MESSAGE ({hhmm}Z, mid-turn): \"{}\". If no line of yours has acknowledged it yet, acknowledge it in one line of text \
+before your next tool call.",
+        w.heard_words
+    )
+}
+
 pub(crate) fn judge(
     event: &Event,
     session: &Session,
@@ -227,14 +291,29 @@ pub(crate) fn judge(
         .and_then(|b| b.parse().ok())
         .unwrap_or(BAR);
     let w = read(path, field(&event.input, "tool_use_id"));
+    let said = crate::shared::once::file(&common_of(clone), &event.input);
+    // GUARD_EDIT_OK: feature 477 T353 - the GM's mid-turn message told once, below the bar too, ahead of the wake's count
+    let mut answers = Vec::new();
+    if !w.heard.is_empty()
+        && crate::shared::once::repeat(said.as_deref(), "gm-mid-turn", &w.heard, 0).is_none()
+    {
+        log::fire(
+            "wake-calls",
+            "reminded",
+            &format!("the GM's mid-turn message at {} unanswered", w.heard),
+            "gm-mid-turn",
+            &event.input,
+            session,
+        );
+        answers.push(Answer::Notice(heard(&w)));
+    }
     if w.kind.is_empty() || w.turns <= bar || !w.first {
-        return Vec::new();
+        return answers;
     }
     // GUARD_EDIT_OK: feature 468 T107 - the notice said once a wake (the GM 2026-12-03: "make each say a thing once until it
     // changes"): 50 notices in the coordinator's three hours to 2026-12-03 05:20Z, 8,465 bytes, over 10 wakes
-    let said = crate::shared::once::file(&common_of(clone), &event.input);
     if crate::shared::once::repeat(said.as_deref(), "wake-calls", &w.at, 0).is_some() {
-        return Vec::new();
+        return answers;
     }
     let detail = format!("turn {} since the {} at {}", w.turns, w.kind, w.at);
     log::fire(
@@ -245,7 +324,9 @@ pub(crate) fn judge(
         &event.input,
         session,
     );
-    vec![Answer::Notice(notice(&w, bar))]
+    // GUARD_EDIT_OK: feature 477 T353 - the wake's count after the mid-turn notice
+    answers.push(Answer::Notice(notice(&w, bar)));
+    answers
 }
 
 #[cfg(test)]

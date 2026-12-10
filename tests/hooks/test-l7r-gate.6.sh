@@ -229,5 +229,30 @@ is "the match keeps the closure walked, the dev-dependency left out" "checks cor
   "$(tail -n +2 "$TMP/c-target/tool/.tools-home.checks" | sed 's|.*/||' | tr '\n' ' ' | sed 's/ $//')"
 is "a kept match answers again with no walk" "develop v10 l7r-gate check x" "$(cgate check x)"
 
+
+# 8. THE SWITCH HOME'S OWN BUILD STANDS WHILE THE COMMAND'S CLOSURE DOES (477 T353): past develop in the checks crate, the tree's own
+# build runs a check; a later commit touching only the lane crate (no part of a check's closure) makes that build older than the
+# sources, but it was built from a commit holding the whole closure, so it runs again with no build - where every such move rebuilt it
+# (66 to 90 s on 2026-12-10). A move inside the closure, an uncommitted edit there, or a build made over uncommitted sources builds again.
+git -C "$C" checkout -q --detach develop
+echo e > "$C/rust/gate/crates/checks/lib.rs"; git -C "$C" commit -qm staging2 -- rust/gate/crates/checks/lib.rs
+before=$(owns); is "own build past develop: a check runs it" "own check x" "$(cgate check x)"
+is "own build past develop: built once" 1 "$(( $(owns) - before ))"
+sleep 1; echo e > "$C/rust/gate/crates/lane/lib.rs"; git -C "$C" commit -qm lane-only -- rust/gate/crates/lane/lib.rs
+before=$(owns); is "a move outside the check's closure: its own build runs" "own check x" "$(cgate check x)"
+is "a move outside the check's closure: no build" 0 "$(( $(owns) - before ))"
+is "a move outside the check's closure: no build, kept" 0 "$(( $(cgate check x >/dev/null; owns) - before ))"
+sleep 1; echo f > "$C/rust/guard/shared/lib.rs"; git -C "$C" commit -qm shared -- rust/guard/shared/lib.rs
+before=$(owns); is "a move inside the closure (the guard's shared crate): built again" "own check x" "$(cgate check x)"
+is "a move inside the closure: one build" 1 "$(( $(owns) - before ))"
+sleep 1; echo g > "$C/rust/gate/crates/core/lib.rs"
+before=$(owns); cgate check x > /dev/null
+is "an uncommitted edit inside the closure: built again" 1 "$(( $(owns) - before ))"
+git -C "$C" checkout -q -- rust/gate/crates/core/lib.rs; sleep 1; echo f > "$C/rust/gate/crates/lane/lib.rs"
+git -C "$C" commit -qm lane-again -- rust/gate/crates/lane/lib.rs
+before=$(owns); cgate check x > /dev/null
+is "a build made over an uncommitted edit stands for no later move: built again" 1 "$(( $(owns) - before ))"
+git -C "$C" checkout -q --detach develop
+
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.6.sh: all passed"
 exit "$FAILED"

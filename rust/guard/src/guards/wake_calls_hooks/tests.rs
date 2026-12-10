@@ -117,6 +117,8 @@ fn a_wakes_turns_are_its_tool_calling_messages_since_its_last_wake() {
         calls: 3,
         found: true,
         first: true,
+        heard: String::new(),
+        heard_words: String::new(),
     };
     assert_eq!(w, want);
     // the turn's parallel call is no first; a call not yet written is one turn more
@@ -330,4 +332,84 @@ fn a_session_the_lane_s_runner_started_is_not_counted() {
     assert!(said.is_empty(), "{said:?}");
     assert!(stopped.is_empty(), "{stopped:?}");
     assert!(lines(&clone).is_empty());
+}
+
+/// A message the GM typed while a turn ran, as the harness writes it: an `attachment` record of type `queued_command`, its origin
+/// human (a background task's notification arrives the same way, its origin `task-notification`).
+fn queued(kind: &str, t: &str) -> Value {
+    json!({"type": "attachment", "timestamp": t, "attachment": {"type": "queued_command", "commandMode": "prompt",
+        "origin": {"kind": kind}, "prompt": "Okay, I am about to leave for work", "timestamp": t}})
+}
+
+/// A transcript of a GM wake and one turn (`m1`, `u1`), then `after` and the asked turn's call `u2`.
+fn mid_turn(clone: &Path, after: &[Value]) -> String {
+    let mut rows = vec![
+        user("please look at the map", "2026-12-10T13:21:17.000Z"),
+        said("m1", "u1"),
+        result("u1"),
+    ];
+    rows.extend(after.iter().cloned());
+    rows.push(said("m2", "u2"));
+    let path = clone.join("mid.jsonl");
+    let text: Vec<String> = rows.iter().map(Value::to_string).collect();
+    put(&path, &(text.join("\n") + "\n"));
+    path.to_string_lossy().into_owned()
+}
+
+/// RED FIRST (477 T353; the GM 2026-12-10, 477 request.md: "I had to wait for several minutes for an acknowledgement to what I've said
+/// to you"): a message the GM typed mid-turn is told on the next call, quoted, below the wake's bar too - once for that message.
+#[test]
+fn a_gm_message_typed_mid_turn_is_told_once() {
+    let (_dir, clone) = world("mid-turn");
+    let path = mid_turn(&clone, &[queued("human", "2026-12-10T13:25:34.857Z")]);
+    let said = format!("{:?}", pre(&clone, &path, "u2"));
+    let want = "GM MESSAGE (13:25Z, mid-turn): \"Okay, I am about to leave for work\". If no line of yours has acknowledged it yet, \
+acknowledge it in one line of text before your next tool call.";
+    assert_eq!(said, format!("[Notice({want:?})]"));
+    // the same message: said once
+    assert!(pre(&clone, &path, "u2").is_empty());
+    // a later message is told again
+    let later = mid_turn(&clone, &[queued("human", "2026-12-10T13:26:20.499Z")]);
+    assert_eq!(pre(&clone, &later, "u2").len(), 1);
+}
+
+/// The plan review of T353, round 1: a line of text after the message is no bar - a hook cannot tell an acknowledgement from a
+/// progress line (the 13:25:34Z message's first line was one) - so it is told all the same; a task's notification says nothing,
+/// and of two messages the newest is quoted.
+#[test]
+fn a_line_of_text_after_the_message_is_no_bar_and_a_tasks_notification_says_nothing() {
+    let (_dir, clone) = world("mid-turn-text");
+    let texted = mid_turn(
+        &clone,
+        &[queued("human", "2026-12-10T13:25:34.857Z"), said("m1b", "")],
+    );
+    assert_eq!(pre(&clone, &texted, "u2").len(), 1);
+    let task = mid_turn(
+        &clone,
+        &[queued("task-notification", "2026-12-10T13:22:55.882Z")],
+    );
+    assert!(pre(&clone, &task, "u2").is_empty());
+    let mut newer = queued("human", "2026-12-10T13:26:20.499Z");
+    newer["attachment"]["prompt"] = json!("Also, implement the guard changes");
+    let two = mid_turn(
+        &clone,
+        &[queued("human", "2026-12-10T13:25:36.000Z"), newer],
+    );
+    let w = read(&two, "u2");
+    assert_eq!(
+        (w.heard.as_str(), w.heard_words.as_str()),
+        (
+            "2026-12-10T13:26:20.499Z",
+            "Also, implement the guard changes"
+        )
+    );
+}
+
+#[test]
+fn the_notice_quotes_the_messages_first_line_cut_at_eighty_characters() {
+    let long = format!("  {}\nsecond line", "word ".repeat(30));
+    let cut = super::opening(&long);
+    assert_eq!(cut, format!("{}...", "word ".repeat(16)));
+    assert_eq!(super::opening("short\nmore"), "short");
+    assert_eq!(super::opening(""), "");
 }
