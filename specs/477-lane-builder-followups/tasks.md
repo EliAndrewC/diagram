@@ -60,6 +60,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T369 [kind: speed/tooling] the no-tree-free pool-idle Stop memo - 104 of 300 consecutive coordinator Stop pairs (2026-12-09/10) saw no write to lane.jsonl or builder-pool.log, so the lane rules' batches and waiting hand-ins could be kept by those logs' stats and the done refs (355M instructions per Stop after T356, mostly the rule lines' parse)
       research: rendering
+- [ ] T370 [kind: speed/tooling] make builder-status takes 4.4 to 11.3 s on its own work with the coordinator's guard fresh (scripts/hooks/l7r-guard.sh --builder-status on the newest ~/.claude/projects/-diagram/*.jsonl, 6 runs, load 17-30, 2026-12-10, 477 T361), and make scratch-sweep DRY=1 3.0 to 62.9 s (6 runs): the coordinator waits on the command, not the launcher, once T361 removed the stale build - find where each spends it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

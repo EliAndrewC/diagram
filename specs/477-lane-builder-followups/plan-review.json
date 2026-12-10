@@ -1798,6 +1798,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T361": {
+   "section_sha256": "d508fcca2879fa2bb6b70cb6b23bd50dfe4c44ab8ee153977c9731b3dd36da80",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T361-route-develop",
+     "summary": "The launcher routes every unmarked command that writes or reads what the hooks read or write to develop's guard (crash falling to this tree's, T357's conditions): permit grant (guard-edit, context-ok), dropped drop, --builder-status, --scratch-sweep now|dry|cache|cache-dry|audit, --agent-stall, --finished-run; one case on verb and first word, callers from grep -n l7r-guard.sh Makefile and every l7r-guard.sh caller under scripts/.",
+     "class": "within",
+     "why": "The task line asks exactly this: rule per command which may run develop's guard, so the coordinator stops waiting on a build of its stale guard; the GM 2026-12-10 asked why the coordinator takes minutes to answer him and for every follow-up filed from that work to be done. The enumeration carries its search space."
+    },
+    {
+     "id": "T361-permit-new-guard-file",
+     "summary": "A guard file new on staging and not yet on develop is refused a permit by develop's guard, since no hook (develop's) guards it either.",
+     "class": "within",
+     "why": "A consequence of routing the writer to the same guard as its readers; the edit is not blocked (no hook guards that file), so no work is refused that the hooks would require a permit for. Not a defect left."
+    },
+    {
+     "id": "T361-route-kept-tree",
+     "summary": "Kept on this tree's guard: --scratch-sweep floor (make done/land/closing-checks, 451 T286 builds the tree's own guard), trees and landed (after the floor built it, nothing saved), messages, deps, trace, bench, --version, --self-check (each tests or builds this tree's own guard), and any other verb (no caller found).",
+     "class": "within",
+     "why": "This is the per-command ruling the task asks for, not a carve-out from it: routing a command that tests or deliberately builds this tree's guard to develop's would defeat that command's purpose, the floor already builds by design so no wait is saved, and an uncalled verb makes nobody wait."
+    },
+    {
+     "id": "T361-suites",
+     "summary": "Suites keep this tree's guard through tests/hooks/guard-shim.sh setting L7R_GUARD_TARGET, T357's seam, unchanged.",
+     "class": "within",
+     "why": "Preserves tests of the tree under change; no part of what was asked is withheld."
+    },
+    {
+     "id": "T361-red-first-test",
+     "summary": "tests/hooks/test-l7r-guard.sh case 6i3: the 10 routed commands build nothing here (red on the old launcher, 11 FAIL of 192), the kept-tree cases green.",
+     "class": "within",
+     "why": "Enforcement of the requested behavior: it fails only when routed commands would still build the stale guard."
+    },
+    {
+     "id": "T361-found-and-left-T370",
+     "summary": "The routed commands' own work with a fresh guard (builder-status seconds, scratch-sweep dry up to about a minute) is not fixed here; filed as T370.",
+     "class": "within",
+     "why": "Outside this task's stated scope (the stale-build wait), filed as its own task rather than dropped, and as a follow-up of this run it is within the GM's 2026-12-10 instruction to do every follow-up at any depth; no known defect is left unfiled."
+    },
+    {
+     "id": "T361-order",
+     "summary": "After 477 T357, beside T370; one landing; exits green on 6i3 and the coordinator timings, red recorded and a can't-be-done claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "Sequencing and exit criteria; settles nothing the request fixed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2493,6 +2543,18 @@
   },
   "### T360 Approach (checklist part A)": {
    "sha256": "55a5102967ad917c323d3e7ce994a20a5713ceb277a506c17ee8b26d372686cc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T361 (the coordinator's other unmarked guard commands built its stale own guard after a staging move under rust/guard, as `make owe` did; `make builder-status` 68.0 s, measured 2026-12-10 (`/usr/bin/time`))": {
+   "sha256": "da7aa70b603aee75c77daa0e43f4c39a682611ff81d19469d8ee513fced0d75b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T361 Approach (checklist part A)": {
+   "sha256": "adf54e4bea57ca6d8992b658e2918edd70b8f552310312e2e3f3cd58826003ea",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
@@ -6544,6 +6606,58 @@
      "summary": "Green and done: make builder-checks on rust/guard/shared and rust/gate/crates/task clean; red recorded and set down, an impossibility claim via make arbiter-ask; one landing; order after T344 and T348.",
      "class": "within",
      "why": "Process criteria; no scope change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T361 (the coordinator's other unmarked guard commands built its stale own guard after a staging move under rust/guard, as `make owe` did; `make builder-status` 68.0 s, measured 2026-12-10 (`/usr/bin/time`))",
+    "### T361 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T361-route-develop",
+     "summary": "The launcher routes every unmarked command that writes or reads what the hooks read or write to develop's guard (crash falling to this tree's, T357's conditions): permit grant (guard-edit, context-ok), dropped drop, --builder-status, --scratch-sweep now|dry|cache|cache-dry|audit, --agent-stall, --finished-run; one case on verb and first word, callers from grep -n l7r-guard.sh Makefile and every l7r-guard.sh caller under scripts/.",
+     "class": "within",
+     "why": "The task line asks exactly this: rule per command which may run develop's guard, so the coordinator stops waiting on a build of its stale guard; the GM 2026-12-10 asked why the coordinator takes minutes to answer him and for every follow-up filed from that work to be done. The enumeration carries its search space."
+    },
+    {
+     "id": "T361-permit-new-guard-file",
+     "summary": "A guard file new on staging and not yet on develop is refused a permit by develop's guard, since no hook (develop's) guards it either.",
+     "class": "within",
+     "why": "A consequence of routing the writer to the same guard as its readers; the edit is not blocked (no hook guards that file), so no work is refused that the hooks would require a permit for. Not a defect left."
+    },
+    {
+     "id": "T361-route-kept-tree",
+     "summary": "Kept on this tree's guard: --scratch-sweep floor (make done/land/closing-checks, 451 T286 builds the tree's own guard), trees and landed (after the floor built it, nothing saved), messages, deps, trace, bench, --version, --self-check (each tests or builds this tree's own guard), and any other verb (no caller found).",
+     "class": "within",
+     "why": "This is the per-command ruling the task asks for, not a carve-out from it: routing a command that tests or deliberately builds this tree's guard to develop's would defeat that command's purpose, the floor already builds by design so no wait is saved, and an uncalled verb makes nobody wait."
+    },
+    {
+     "id": "T361-suites",
+     "summary": "Suites keep this tree's guard through tests/hooks/guard-shim.sh setting L7R_GUARD_TARGET, T357's seam, unchanged.",
+     "class": "within",
+     "why": "Preserves tests of the tree under change; no part of what was asked is withheld."
+    },
+    {
+     "id": "T361-red-first-test",
+     "summary": "tests/hooks/test-l7r-guard.sh case 6i3: the 10 routed commands build nothing here (red on the old launcher, 11 FAIL of 192), the kept-tree cases green.",
+     "class": "within",
+     "why": "Enforcement of the requested behavior: it fails only when routed commands would still build the stale guard."
+    },
+    {
+     "id": "T361-found-and-left-T370",
+     "summary": "The routed commands' own work with a fresh guard (builder-status seconds, scratch-sweep dry up to about a minute) is not fixed here; filed as T370.",
+     "class": "within",
+     "why": "Outside this task's stated scope (the stale-build wait), filed as its own task rather than dropped, and as a follow-up of this run it is within the GM's 2026-12-10 instruction to do every follow-up at any depth; no known defect is left unfiled."
+    },
+    {
+     "id": "T361-order",
+     "summary": "After 477 T357, beside T370; one landing; exits green on 6i3 and the coordinator timings, red recorded and a can't-be-done claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "Sequencing and exit criteria; settles nothing the request fixed."
     }
    ]
   }

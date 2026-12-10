@@ -82,7 +82,21 @@ fi
 # build as before. Its stdin is left alone (a make step's may be a terminal; the commands read none). A CRASH falls to this tree's guard
 # below, as a hook's does (477 T45): a panic's 101, an exec failure's 126 or 127, a signal's 128+n. Any other exit is develop's answer -
 # these commands refuse with 1 or 2 - never asked twice. A call with a build limit, print-fresh or a seam (a suite) is this tree's.
-if [ "$EVENT" = --escalation ] && [ -z "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" ] \
+# GUARD_EDIT_OK: 477 T361 - THE OTHER COMMANDS ON THE HOOKS' STATE (`make builder-status` took 68.0 s from the coordinator's stale
+# tree, 2026-12-10), ruled one by one on the same test - does the command write or read what the hooks, develop's guard, read or write?
+#   develop's: `permit grant` (make guard-edit, context-ok: a permit the guard-file and context-cap hooks read), `dropped drop` (make
+#   dispatch-dropped: the record the pair Stop hook reads), `--builder-status` (the idle Stop check's own list), `--scratch-sweep`
+#   now|dry|cache|cache-dry|audit (make scratch-sweep, cache-clean, disk-audit: the prompt hook's daily sweep, run now), `--agent-stall`
+#   and `--finished-run` (agent-stall-hooks.sh ack|watch, writer-alive.sh and review-paired-gate: the hooks' stall and run state).
+#   this tree's: `--scratch-sweep floor` (the disk floor of make done, land, closing-checks: a tree's first build of its own guard, 451
+#   T286) and `trees`|`landed` (make land, after that floor built it, so no build is saved), `messages`, `deps`, `trace`, `bench`,
+#   `--version` and `--self-check` (each tests or builds this tree's own guard), and any other verb (no caller found, 2026-12-10).
+dev_owned=
+case "$EVENT:${2:-}" in
+  --escalation:* | permit:grant | dropped:drop | --builder-status:* | --agent-stall:* | --finished-run:* | \
+    --scratch-sweep:now | --scratch-sweep:dry | --scratch-sweep:cache | --scratch-sweep:cache-dry | --scratch-sweep:audit) dev_owned=1 ;;
+esac
+if [ -n "$dev_owned" ] && [ -z "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" ] \
   && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ]; }; then
   tools=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}
   if [ ! -e "$tools/failed" ] && [ -r "$tools/on" ] && read -r on < "$tools/on" && [ -e "$on/.git" ] && [ -x "$tools/good/l7r-guard" ] \
