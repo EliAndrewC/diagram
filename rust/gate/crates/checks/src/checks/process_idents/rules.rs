@@ -4,15 +4,15 @@
 //! `<IDENT>.<rule>`, a `PROCESS:` line's among them; inside them it is bare.
 //!
 //! Refused: a rule name not of the form, a name twice, a list line opening `- (<one letter>)`; a `<IDENT>.<rule>` anywhere in the
-//! tree (`git grep -w`, tracked or untracked-not-ignored, as `refs.rs`'s `named_by`) naming no rule of the ident; and one inside the
+//! tree (`refs.rs`'s one `git grep` a run, tracked or untracked-not-ignored, as its `named_by`) naming no rule of the ident; and one inside the
 //! ident's own directory, `refs.json` aside (it lists them in full). A bare name is not checked: it cannot be told from any other
 //! word in backticks. A reference ending in a file's extension (`<IDENT>.json`) is a file's name, not read, and no rule takes such a name
 //! (`EXTENSIONS`, the plan review's aside). An old-layout ident's lettered items pass and its name is not scanned until the rollout (FR-001).
 
 use std::path::Path;
-use std::process::Command;
 
-use super::{place, refs::FILE};
+use super::place;
+use super::refs::{Scan, FILE};
 
 /// A rule's name (spec US6 scenario 5).
 fn form(name: &str) -> bool {
@@ -69,57 +69,40 @@ pub(super) struct Reference {
     pub rule: String,
 }
 
-/// Every `name.<rule>` in the tree at `root`, tracked or untracked-not-ignored, its own directory's among them.
-pub(super) fn references(root: &Path, name: &str) -> Vec<Reference> {
-    let pattern = format!("{name}\\.[a-z][a-z0-9_]*");
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args([
-            "grep",
-            "-I",
-            "-n",
-            "-o",
-            "-w",
-            "-z",
-            "--untracked",
-            "-E",
-            "-e",
-            &pattern,
-            "--",
-            ".",
-        ])
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default();
-    let mut all: Vec<Reference> = out
-        .lines()
-        .filter_map(|l| {
-            let mut parts = l.splitn(3, '\0');
-            Some(Reference {
-                file: parts.next()?.to_owned(),
-                line: parts.next()?.to_owned(),
-                rule: parts.next()?.to_owned(),
-            })
-        })
-        .collect();
-    // a file's name, `<IDENT>.json`, is no rule
-    all.retain(|r| {
-        !r.rule
-            .split_once('.')
-            .is_some_and(|(_, ext)| EXTENSIONS.contains(&ext))
-    });
-    all.sort_by(|a, b| (&a.file, &a.rule).cmp(&(&b.file, &b.rule)));
-    all
+/// Each `name.<rule>` written in `text`, one line, as `git grep -o -w -E '<name>\.[a-z][a-z0-9_]*'` found it before the run's one
+/// grep (477 T363): a whole word, no letter, digit or `_` either side, its rule every lowercase letter, digit and `_` that follows;
+/// a file's name, `<IDENT>.json`, is no rule.
+pub(super) fn in_line(name: &str, text: &str) -> Vec<String> {
+    let part = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
+    let bytes = text.as_bytes();
+    let mut found = Vec::new();
+    for (at, _) in text.match_indices(&format!("{name}.")) {
+        let start = at + name.len() + 1;
+        let end = start
+            + bytes[start..]
+                .iter()
+                .take_while(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || **b == b'_')
+                .count();
+        let rule = &text[start..end];
+        if (at == 0 || !part(bytes[at - 1]))
+            && rule.starts_with(|c: char| c.is_ascii_lowercase())
+            && !bytes.get(end).is_some_and(|b| part(*b))
+            && !EXTENSIONS.contains(&rule)
+        {
+            found.push(text[at..end].to_owned());
+        }
+    }
+    found
 }
 
-/// A new-layout ident's rules: its card's names, and each reference to it against them and against its own directory.
-pub(super) fn check(root: &Path, name: &str, problems: &mut Vec<String>) {
+/// A new-layout ident's rules: its card's names, and each reference to it in the tree (`scan`'s) against them and against its own
+/// directory.
+pub(super) fn check(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec<String>) {
     let rules = card(root, name, problems);
     let own = place(name);
     let mut known: Vec<&str> = rules.iter().map(|(r, _)| r.as_str()).collect();
     known.sort_unstable();
-    for r in references(root, name) {
+    for r in scan.rules(name) {
         if r.file == format!("{own}{FILE}") {
             continue;
         }

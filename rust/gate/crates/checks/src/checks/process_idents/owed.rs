@@ -72,10 +72,30 @@ fn landed_after(root: &Path, base: &str) -> usize {
     ))
 }
 
+/// The tree a run reads the triggers in, and `origin/main`'s log, read at the first landings trigger that asks it and kept for the rest
+/// of the run (477 T363: a `git log` of main whole per trigger, 1.5 to 1.9 s each at load 35 on 22 cores, 2026-12-10).
+pub(super) struct Main<'a> {
+    pub root: &'a Path,
+    log: std::cell::OnceCell<String>,
+}
+
+impl<'a> Main<'a> {
+    pub(super) fn new(root: &'a Path) -> Self {
+        Self {
+            root,
+            log: std::cell::OnceCell::new(),
+        }
+    }
+}
+
 /// The tasks landed on `origin/main` since the start of `since` (none where there is no `origin/main`).
-fn landed_since(root: &Path, since: &str) -> usize {
+fn landed_since(main: &Main<'_>, since: &str) -> usize {
     // each commit's own day, compared here: git's `--since` reads a year past 2100 as no date and lists everything
-    let log = git_text(root, &["log", "origin/main", "--format=%cs %s"]);
+    let log = main.log.get_or_init(|| {
+        #[cfg(test)]
+        super::asked("log");
+        git_text(main.root, &["log", "origin/main", "--format=%cs %s"])
+    });
     let subjects: Vec<&str> = log
         .lines()
         .filter_map(|l| l.split_once(' '))
@@ -120,7 +140,7 @@ fn figure(name: &str, t: &Value, read: Figure<'_>, owed: &mut Vec<String>) {
 
 /// Each of `name`'s triggers read on `today`; `read` given, its figure and event triggers too.
 pub(super) fn due(
-    root: &Path,
+    main: &Main<'_>,
     name: &str,
     triggers: &[Value],
     today: &str,
@@ -146,12 +166,12 @@ pub(super) fn due(
                 };
                 // 479 T40: counted from the last measurement's base where there is one, so a re-measure clears the trigger on
                 // any day; by day from `since` only before the first measurement, or where its base is not in this clone
-                let (n, from) = match last_base(root, name) {
+                let (n, from) = match last_base(main.root, name) {
                     Some(base) => (
-                        landed_after(root, &base),
+                        landed_after(main.root, &base),
                         format!("{base}, its last measurement's base"),
                     ),
-                    None => (landed_since(root, since), since.to_owned()),
+                    None => (landed_since(main, since), since.to_owned()),
                 };
                 #[allow(
                     clippy::cast_precision_loss,
