@@ -86,7 +86,8 @@ fn a_stop_parses_the_lane_log_and_the_pool_log_once() {
     assert_eq!(holds.as_deref(), Some("batch 461-1 is open"));
     assert_eq!(hold.waiting, 1);
     assert!(stall.waits_on.iter().any(|w| w.starts_with("batch 461-1")));
-    assert_eq!((parsed(super::FILE), parsed(super::POOL_LOG)), (1, 1));
+    // GUARD_EDIT_OK: 477 T377 - the rules' hand-ins read from the pool's done lines folded by its growth: its lines parsed by none
+    assert_eq!((parsed(super::FILE), parsed(super::POOL_LOG)), (1, 0));
 }
 
 // GUARD_EDIT_OK: feature 477 T356 - a slow guard: the Stop's reading forms the batches once and parses only the lines its rules read
@@ -177,4 +178,43 @@ fn a_reading_keeps_its_lines_by_the_logs_growth() {
     let (lane, pool) = super::Reading::new(common).logs();
     assert_eq!((lane.len(), pool.len()), (2, 1));
     assert_eq!(lane[1]["batch"], "461-2");
+}
+
+// GUARD_EDIT_OK: 477 T377 - a slow guard: the pool's hand-ins folded by its growth, its brief lines parsed by no reading
+/// 477 T377: the pool's hand-ins are folded over its appended lines (`<common>/l7r-cache`), the briefs' kinds with them, so a
+/// reading parses no `take`, `make`, `adopt` or `brief` line: a build half's brief written before the last reading still marks the
+/// hand-in appended after it.
+#[test]
+fn a_reading_folds_the_hand_ins_and_parses_no_brief_line() {
+    let t = TempDir::new("lane-reading-hand-ins");
+    let (common, _) = world(&t);
+    let pool = common.join(super::POOL_LOG);
+    let mut text = std::fs::read_to_string(&pool).unwrap();
+    for l in [
+        json!({"event": "take", "tree": "/t/b1", "detail": "461 T13"}),
+        json!({"event": "brief", "tree": "/t/b1", "detail": "461 T13", "kind": "build-half"}),
+    ] {
+        text.push_str(&format!("{l}\n"));
+    }
+    std::fs::write(&pool, &text).unwrap();
+    let first = super::Reading::new(common.clone());
+    assert_eq!(first.pool().len(), 1, "the done line alone");
+    assert_eq!(first.hand_ins().len(), 1);
+    let done = json!({"event": "done", "handed_in": true, "tree": "/t/b1", "detail": "461 T13", "commit": "c13",
+        "utc": "2026-11-28T02:00:00Z"});
+    std::fs::write(&pool, format!("{text}{done}\n")).unwrap();
+    let next = super::Reading::new(common.clone());
+    let halves: Vec<bool> = next.hand_ins().iter().map(|h| h.build_half).collect();
+    assert_eq!(halves, [false, true]);
+    let folds = std::fs::read_dir(common.join("l7r-cache"))
+        .unwrap()
+        .filter(|e| {
+            e.as_ref()
+                .unwrap()
+                .file_name()
+                .to_string_lossy()
+                .starts_with("fold-")
+        })
+        .count();
+    assert_eq!(folds, 1, "the hand-ins' fold kept");
 }

@@ -44,8 +44,8 @@ pub(super) fn remember(
     let mut picks = Vec::new();
     let mut aside = super::repairs::Aside::new(common);
     // 470 T145: the hand-ins' states over the Stop's one reading of the logs
-    let mut hand_ins = HandIns::new(common, read.pool(), read.lane());
-    // GUARD_EDIT_OK: feature 477 T18 - a task's state names the owed repairs its line names, so the pass ends once they hold trees
+    let mut hand_ins = HandIns::new(common, read.hand_ins(), read.lane()); // GUARD_EDIT_OK: 477 T377
+                                                                           // GUARD_EDIT_OK: feature 477 T18 - a task's state names the owed repairs its line names, so the pass ends once they hold trees
     let mut waits = Waits::new(common, &r.held);
     for w in r.work.iter().filter(|w| named(skip, &w.work.name())) {
         if let policy::Source::Repair(id) = &w.work.source {
@@ -162,10 +162,11 @@ impl<'a> Waits<'a> {
 /// showed. WHY THE STATE, NOT A COUNT (468 T178, tier finding f244): T173 kept how many lines of the lane's log named the commit, and
 /// every `run` and `push` of the batch holding it named it again while its state stood, so a task set aside as waiting on its
 /// hand-in's batch was named again at the Stop after each. All read once, asked; the pool's log and the lane's are the caller's
-/// parse (470 T145: they were parsed again here, beside the ranking's).
+/// parse (470 T145: they were parsed again here, beside the ranking's), the hand-ins the caller's reading's (477 T377: its fold of
+/// the pool's done lines, [`crate::lane_wake::Reading::hand_ins`]).
 pub(super) struct HandIns<'a> {
     common: &'a Path,
-    pool: &'a [serde_json::Value],
+    all: &'a [lane_log::HandIn], // GUARD_EDIT_OK: 477 T377 - the reading's hand-ins, not the pool's lines again
     lane: &'a [serde_json::Value],
     read: Option<Vec<(super::task_refs::TaskRef, lane_log::HandInState)>>,
 }
@@ -173,12 +174,12 @@ pub(super) struct HandIns<'a> {
 impl<'a> HandIns<'a> {
     pub(super) fn new(
         common: &'a Path,
-        pool: &'a [serde_json::Value],
+        all: &'a [lane_log::HandIn],
         lane: &'a [serde_json::Value],
     ) -> Self {
         Self {
             common,
-            pool,
+            all,
             lane,
             read: None,
         }
@@ -186,8 +187,8 @@ impl<'a> HandIns<'a> {
 
     /// `key`'s task `task`, handed out by `command`, as the module's doc states it; refs that cannot be read read as none.
     pub(super) fn state(&mut self, key: &str, task: &str, command: &str) -> String {
-        let (common, pool, lane) = (self.common, self.pool, self.lane);
-        let refs = self.read.get_or_insert_with(|| on_lane(common, pool, lane));
+        let (common, all, lane) = (self.common, self.all, self.lane);
+        let refs = self.read.get_or_insert_with(|| on_lane(common, all, lane));
         let (f, t) = lane_log::own(key, task);
         let name = format!("{f}-{t}");
         let mut out = command.to_owned();
@@ -199,15 +200,14 @@ impl<'a> HandIns<'a> {
 }
 
 /// Each hand-in ref under `common` with its commit's state on the lane, read through one [`lane_log::states`]: the pool log's
-/// hand-in of the commit, or one naming no task where the log holds none (its state then read from the lane's log alone). `pool`
-/// and `log` are the pool's log and the lane's, as parsed.
+/// hand-in of the commit, or one naming no task where the log holds none (its state then read from the lane's log alone). `all`
+/// is the pool's hand-ins and `log` the lane's log, as read.
 fn on_lane(
     common: &Path,
-    pool: &[serde_json::Value],
+    all: &[lane_log::HandIn], // GUARD_EDIT_OK: 477 T377 - the reading's hand-ins
     log: &[serde_json::Value],
 ) -> Vec<(super::task_refs::TaskRef, lane_log::HandInState)> {
     let refs = super::task_refs::read(common).unwrap_or_default();
-    let all = lane_log::hand_ins(pool);
     let mine: Vec<lane_log::HandIn> = refs
         .iter()
         .map(|r| {

@@ -66,6 +66,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T377 [kind: speed/tooling] T371 left: the readers' log-derived facts folded over the appended lines, not recomputed from the kept lines each Stop - after T371 (callgrind 2026-12-10, sandbox free-tree Stop 1,926M) repairs::offer_in 185M, facts::facts_in 106M, on_main::read_from 100M, lane_log::done_lines 55M, and the kept lines' parse lane_log::objects 230M (8,254 lane and 7,291 pool lines); keep each fact (hand-ins, moots, answers, spans, batches, Mentions, ejects by repair) in <common>/l7r-cache beside T371's index, rust/guard/shared/src/builder_queue/{repairs.rs,facts.rs,policy/on_main.rs}, rust/guard/shared/src/lane_log.rs
       research: rendering
+- [ ] T378 [kind: speed/tooling] T377 left: the lane log's facts and the pool's done-line readers still read from the parsed kept lines each Stop - after T377 (callgrind 2026-12-10, sandbox free-tree Stop warm) lane_log::objects 183M (the lane's 8,254 kept lines and the pool's done and moot lines), repairs::offer_in 183M (open_in's done lines, beside T374), facts::facts_in 100M (Reads answered, dones, Mentions), on_main::read_from 69M (spans, Mentions); fold each over the logs' appended lines as lane_log::kept::folded keeps DoneLines (batches, Mentions, ejects by repair, take-mains, moots, answers, done entries), so the Stop parses no kept line, rust/guard/shared/src/lane_log.rs, rust/guard/shared/src/builder_queue/{repairs.rs,facts.rs,policy/on_main.rs}
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

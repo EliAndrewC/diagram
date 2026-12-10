@@ -2681,6 +2681,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T377 (T371 left: the readers' log-derived facts, recomputed from the kept lines each Stop)": {
+   "sha256": "264d12a17b7b87c741f008dd0088b831ee0bf5145b97daf3123458266a206e94",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T377 Approach (checklist part A)": {
+   "sha256": "b5b5b8ccc982f83773af0710fecad7528a4c20875f6cb89ebaba2c3e83aa2e9f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7284,6 +7296,52 @@
      "summary": "Green exit is the measured drop with identical answers; one landing; a speed task on the builders' Stop hooks, not the engine.",
      "class": "within",
      "why": "Bookkeeping that matches the task as asked; nothing of the request is excluded."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T377 (T371 left: the readers' log-derived facts, recomputed from the kept lines each Stop)",
+    "### T377 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T377-split",
+     "summary": "This task folds only the pool's hand-ins (and drops the take/make/adopt/brief lines read only for their kinds); the lane's facts and the pool's other done-line readers (answered, dones, open_in, offer_in, facts_in, objects) are filed as T378, landing before T375.",
+     "class": "within",
+     "why": "The plan calls this a deviation from the task line, but the task line is the session's build, not the GM's words. What the GM asked (477#1, 2026-12-10) is an index consulted for what is new since the last time, 'no matter what', and that every follow-up filed from the asked-for tasks be done at any depth ('actually done instead of only partially done'). The remainder is filed as T378, a follow-up inside that run, with its after-figures named and its order fixed (before T375); nothing the GM asked for is dropped, only sequenced across two landings. The leftover readers are a speed gap, not a defect (constitution XIV)."
+    },
+    {
+     "id": "T377-state-shape",
+     "summary": "The fold's kept state is serde JSON of typed values (not a line index); a state of another shape fails to parse and is folded afresh.",
+     "class": "within",
+     "why": "Implementation choice for the index the GM asked for ('even if it's just like a JSON file'); settles nothing the request or spec left to the GM."
+    },
+    {
+     "id": "T377-no-dedup",
+     "summary": "The folded hand-ins keep every qualifying done line and each reading (hand_ins, hand_ins_and_fix_ups) chooses its own line per commit.",
+     "class": "within",
+     "why": "Preserves both readings' answers unchanged, which the constraints require; a correctness choice, not a narrowing."
+    },
+    {
+     "id": "T377-pool-read",
+     "summary": "POOL_READ drops take, make, adopt and brief; T356's POOL_RULES retired, since no reader parses those lines now.",
+     "class": "within",
+     "why": "Follows from folding the hand-ins: stops recomputation the GM asked to stop, with answers unchanged."
+    },
+    {
+     "id": "T377-afresh",
+     "summary": "A rewritten log, a torn or foreign state is folded afresh; an unended last line is folded into the returned state but never kept.",
+     "class": "within",
+     "why": "The fallback that keeps answers correct under the index; within the request."
+    },
+    {
+     "id": "T377-exits-done",
+     "summary": "Done is the callgrind drop with identical answers (minute count aside), 100% line coverage of new code; the fold's own tests are new functions not run red.",
+     "class": "within",
+     "why": "Verification of the requested behavior; no standard the GM struck and nothing narrowed."
     }
    ]
   }

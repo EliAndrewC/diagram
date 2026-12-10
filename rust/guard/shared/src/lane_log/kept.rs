@@ -98,6 +98,84 @@ pub fn lines_kept(file: &Path, common: &Path, tokens: &[&str]) -> Vec<Value> {
     super::parse_lines(&String::from_utf8_lossy(&text))
 }
 
+// GUARD_EDIT_OK: 477 T377 - a slow guard: a reader's facts folded over the log's appended lines, kept beside the line index
+/// A READER'S FACTS FOLDED BY THE LOG'S GROWTH (477 T377): the state `S` that `fold` makes of `file`'s lines holding one of
+/// `tokens`, in order, kept at `<common>/l7r-cache/fold-<log>-<name>-<stamp>.json` with the offset folded to and each reading
+/// folding only the complete lines appended since. A rewrite is folded afresh from the log's start, as [`lines_kept`] reads one; a
+/// kept state that does not parse (a torn file, or `S` of another shape: `name` carries its version) is folded afresh too. An
+/// unended last line is folded into the state returned and never kept, so it is folded once more when it ends. The default state
+/// for a missing file.
+pub fn folded<S>(
+    file: &Path,
+    common: &Path,
+    name: &str,
+    tokens: &[&str],
+    fold: impl Fn(&mut S, &Value),
+) -> S
+where
+    S: Default + serde::Serialize + serde::de::DeserializeOwned,
+{
+    let opened = File::open(file).and_then(|f| f.metadata().map(|m| (f, m)));
+    let Ok((mut f, meta)) = opened else {
+        return S::default();
+    };
+    let stamp = stamp(tokens);
+    let log = file.file_name().unwrap_or_default().to_string_lossy();
+    let at = common
+        .join(CACHE)
+        .join(format!("fold-{log}-{name}-{stamp}.json"));
+    let old = std::fs::read(&at)
+        .ok()
+        .and_then(|b| serde_json::from_slice::<Folded<S>>(&b).ok())
+        .filter(|k| k.dev == meta.dev() && k.ino == meta.ino() && k.len <= meta.len())
+        .filter(|k| tail_of(&f, k.len) == k.tail);
+    let fresh = old.is_none();
+    let mut kept = old.unwrap_or_else(|| Folded {
+        dev: meta.dev(),
+        ino: meta.ino(),
+        len: 0,
+        tail: 0,
+        state: S::default(),
+    });
+    let mut appended = Vec::new();
+    let _ = f
+        .seek(SeekFrom::Start(kept.len))
+        .and_then(|_| f.read_to_end(&mut appended));
+    #[cfg(test)]
+    SCANNED.set(SCANNED.get() + appended.len() as u64);
+    let whole = memchr::memrchr(b'\n', &appended).map_or(0, |i| i + 1);
+    let (ended, unended) = appended.split_at(whole);
+    let each = |bytes: &[u8], state: &mut S| {
+        for (s, e) in spans(bytes, tokens) {
+            match serde_json::from_slice::<Value>(&bytes[s as usize..e as usize]) {
+                Ok(v) if v.is_object() => fold(state, &v),
+                _ => {}
+            }
+        }
+    };
+    each(ended, &mut kept.state);
+    if fresh || whole > 0 {
+        kept.len += whole as u64;
+        kept.tail = tail_of(&f, kept.len);
+        if let Ok(text) = serde_json::to_vec(&kept) {
+            write_atomic(&at, &text);
+        }
+    }
+    let mut state = kept.state;
+    each(unended, &mut state);
+    state
+}
+
+/// What [`folded`] keeps of one log: its identity, the offset folded to, the hash of the bytes before it and the state.
+#[derive(serde::Serialize, serde::Deserialize)]
+struct Folded<S> {
+    dev: u64,
+    ino: u64,
+    len: u64,
+    tail: u64,
+    state: S,
+}
+
 /// The stamp of `tokens` under [`VERSION`]: an index kept for other tokens is another file.
 fn stamp(tokens: &[&str]) -> String {
     format!(
@@ -201,11 +279,17 @@ fn write_index(at: &Path, stamp: &str, index: &Index) {
         let _ = writeln!(text, "{s} {e}");
     }
     text.push_str("end\n");
+    write_atomic(at, text.as_bytes()); // GUARD_EDIT_OK: 477 T377 - shared with the folds
+}
+
+/// `bytes` written at `at` through a scratch file and a rename, so a reader never meets a torn file; a write that fails keeps
+/// nothing.
+fn write_atomic(at: &Path, bytes: &[u8]) {
     let scratch = at.with_extension(format!("{}.tmp", std::process::id()));
     let _ = at
         .parent()
         .map_or(Ok(()), std::fs::create_dir_all)
-        .and_then(|()| std::fs::write(&scratch, text))
+        .and_then(|()| std::fs::write(&scratch, bytes))
         .and_then(|()| std::fs::rename(&scratch, at));
 }
 

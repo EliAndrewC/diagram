@@ -32,6 +32,7 @@ pub struct Reads {
     pool: std::sync::Arc<Vec<Value>>,
     lane: std::sync::Arc<Vec<Value>>,
     all: Vec<crate::lane_log::HandIn>,
+    fix_ups: Vec<crate::lane_log::HandIn>, // GUARD_EDIT_OK: 477 T377 - the reading's fold's, for the owed tick
     /// The done-ref names `<feature>-<task>` the hand-in refs stand for, done refs and task branches ([`super::task_refs::read`],
     /// 463 T149); a read that failed, none.
     pub refs: BTreeSet<String>,
@@ -79,6 +80,7 @@ impl Reads {
             lane,
             pool,
             all,
+            fix_ups: read.done_lines().hand_ins(true), // GUARD_EDIT_OK: 477 T377
             refs,
             on_main: std::cell::OnceCell::new(),
             index: std::cell::OnceCell::new(),
@@ -154,6 +156,18 @@ impl Reads {
     fn mentions(&self) -> &crate::lane_log::Mentions {
         self.index
             .get_or_init(|| crate::lane_log::Mentions::new(&self.lane))
+    }
+
+    // GUARD_EDIT_OK: 477 T377 - the hand-ins and fix-ups from the reading's fold of the pool's done lines
+    /// The pool's hand-ins, as the reading read them ([`crate::lane_wake::Reading::hand_ins`]).
+    pub(super) fn hand_ins(&self) -> &[crate::lane_log::HandIn] {
+        &self.all
+    }
+
+    /// The pool's hand-ins and fix-ups ([`crate::lane_log::hand_ins_and_fix_ups`]) from the reading's fold of the pool's done
+    /// lines ([`crate::lane_wake::Reading::done_lines`], 477 T377), for the owed tick.
+    pub(super) fn fix_ups(&self) -> Vec<crate::lane_log::HandIn> {
+        self.fix_ups.clone()
     }
 
     /// The features the pool's hand-ins name, by key: those `policy::on_main::read` asks the open boxes of (472 T31).

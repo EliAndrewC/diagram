@@ -108,3 +108,71 @@ fn a_torn_index_or_another_token_set_is_read_afresh() {
     assert_eq!(knobs.len(), 1);
     assert_eq!(index_files(&common).len(), 2);
 }
+
+/// The `batch` of each line `folded` folds, kept as its state.
+fn folded_batches(log: &Path, common: &Path) -> Vec<String> {
+    super::folded(
+        log,
+        common,
+        "batches-1",
+        &TOKENS,
+        |s: &mut Vec<String>, v| {
+            s.push(v["batch"].as_str().unwrap_or_default().to_owned());
+        },
+    )
+}
+
+fn fold_files(common: &Path) -> Vec<PathBuf> {
+    index_files(common)
+        .into_iter()
+        .filter(|p| {
+            p.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("fold-")
+        })
+        .collect()
+}
+
+/// 477 T377: a fold folds only the lines appended since the last reading into its kept state, folds an unended last line into the
+/// state it returns but keeps it only once it ends, and reads a missing log as the default state.
+#[test]
+fn a_fold_folds_only_what_was_appended() {
+    let t = TempDir::new("kept-fold-append");
+    let (log, common) = setup(&t);
+    assert!(folded_batches(&log, &common).is_empty(), "no log");
+    let first = "{\"batch\":\"a\"}\n{\"event\":\"knob\"}\n[1]\n{\"batch\":\"b\"}\n";
+    std::fs::write(&log, first).unwrap();
+    scanned();
+    assert_eq!(folded_batches(&log, &common), ["a", "b"]);
+    assert_eq!(scanned(), first.len() as u64);
+    std::fs::write(&log, format!("{first}{{\"batch\":\"c\"}}")).unwrap();
+    assert_eq!(folded_batches(&log, &common), ["a", "b", "c"]);
+    let again = folded_batches(&log, &common);
+    assert_eq!(again, ["a", "b", "c"], "the unended line folded once");
+    std::fs::write(&log, format!("{first}{{\"batch\":\"c\"}}\n")).unwrap();
+    assert_eq!(folded_batches(&log, &common), ["a", "b", "c"]);
+    scanned();
+    assert_eq!(folded_batches(&log, &common), ["a", "b", "c"]);
+    assert_eq!(scanned(), 0, "nothing appended, nothing scanned");
+    assert_eq!(fold_files(&common).len(), 1);
+}
+
+/// 477 T377: a rewritten log (shorter, or its last folded bytes changed) and a torn or foreign kept state are folded afresh.
+#[test]
+fn a_rewrite_or_a_torn_state_is_folded_afresh() {
+    let t = TempDir::new("kept-fold-rewrite");
+    let (log, common) = setup(&t);
+    std::fs::write(&log, "{\"batch\":\"a\"}\n{\"batch\":\"b\"}\n").unwrap();
+    assert_eq!(folded_batches(&log, &common), ["a", "b"]);
+    std::fs::write(&log, "{\"batch\":\"x\"}\n").unwrap();
+    assert_eq!(folded_batches(&log, &common), ["x"], "shorter");
+    std::fs::write(&log, "{\"batch\":\"y\"}\n{\"batch\":\"z\"}\n").unwrap();
+    let changed = folded_batches(&log, &common);
+    assert_eq!(changed, ["y", "z"], "its folded bytes changed");
+    let state = fold_files(&common).remove(0);
+    for torn in ["", "{\"dev\":1}", "not json"] {
+        std::fs::write(&state, torn).unwrap();
+        assert_eq!(folded_batches(&log, &common), ["y", "z"]);
+    }
+}

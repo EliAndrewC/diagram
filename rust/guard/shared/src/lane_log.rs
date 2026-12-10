@@ -194,7 +194,7 @@ thread_local! {
 }
 
 /// A hand-in, as the lane reads it from its `done` line (data-model.md, "A hand-in").
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)] // GUARD_EDIT_OK: 477 T377 - kept in the hand-ins' fold
 pub struct HandIn {
     /// The feature's key, as the done ref names it (`461`).
     pub feature: String,
@@ -242,33 +242,101 @@ impl HandIn {
     }
 }
 
-/// The kind each line's builder was briefed as, by the line's index in `pool`: the last `brief` line's `kind` for the same tree and
-/// holder (`detail`) since that tree was last taken, made or adopted - the reading `task`'s `builder_done::kind_of` makes for the
-/// hand-in's milder mode (461 T44). Why the brief's line and not a field of the done line: `make builder-brief` writes it and the
-/// builder never names it, and it is on the log for every build half handed in before T90 (462 T321's, 461 T36's), so no done line
-/// needs a new field or a migration. One pass, a tree's briefs dropped at each hold.
-fn kinds(pool: &[Value]) -> Vec<Option<String>> {
-    let mut briefed: BTreeMap<(String, String), String> = BTreeMap::new();
-    let mut out = Vec::with_capacity(pool.len());
-    for l in pool {
-        let tree = l["tree"].as_str().unwrap_or_default().to_owned();
-        let detail = l["detail"].as_str().unwrap_or_default().to_owned();
+// GUARD_EDIT_OK: 477 T377 - a slow guard: the hand-ins and the briefs' kinds as one fold over the pool's lines, kept by its growth
+/// THE POOL'S HAND-INS AS A FOLD OVER ITS LINES (477 T377): each `done` line a hand-in's or a repair's ([`hand_ins_and_fix_ups`]),
+/// with the kind its builder was briefed as, line by line, so a reading folds only the lines appended since the last
+/// ([`kept::folded`]) and parses no brief line. WHY: the pool-idle Stop read the hand-ins twice over its kept lines (`done_lines`
+/// 55M of a 1.93G-instruction Stop, callgrind 2026-12-10), and the `take`, `make`, `adopt` and `brief` lines it parsed for their
+/// kinds alone were two thirds of the pool's lines it parsed (4,900 of 7,291).
+///
+/// THE KIND (461 T90): the last `brief` line's `kind` for the same tree and holder (`detail`) since that tree was last taken, made
+/// or adopted - the reading `task`'s `builder_done::kind_of` makes for the hand-in's milder mode (461 T44). Why the brief's line
+/// and not a field of the done line: `make builder-brief` writes it and the builder never names it, and it is on the log for every
+/// build half handed in before T90 (462 T321's, 461 T36's), so no done line needs a new field or a migration.
+#[derive(Debug, Default, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DoneLines {
+    /// The kind briefed for each tree's holder, by tree and then holder; a tree's briefs dropped at each hold.
+    briefed: BTreeMap<String, BTreeMap<String, String>>,
+    /// Each `done` line a hand-in's or a repair's, in the log's order, every line of a commit (one a commit is chosen at a read).
+    lines: Vec<(HandIn, bool)>,
+}
+
+/// The pool's lines [`DoneLines::fold`] reads: a superset by quoted text of the `done` lines and the lines that settle a kind.
+pub const DONE_LINES_READ: [&str; 5] =
+    ["\"done\"", "\"take\"", "\"make\"", "\"adopt\"", "\"brief\""];
+
+impl DoneLines {
+    /// The pool's line `l` folded in, after every line before it.
+    pub fn fold(&mut self, l: &Value) {
+        let tree = l["tree"].as_str().unwrap_or_default();
+        let detail = l["detail"].as_str().unwrap_or_default();
         match (l["event"].as_str().unwrap_or_default(), l["kind"].as_str()) {
-            ("take" | "make" | "adopt", _) => briefed.retain(|(t, _), _| *t != tree),
-            ("brief", Some(k)) => {
-                briefed.insert((tree.clone(), detail.clone()), k.to_owned());
+            ("take" | "make" | "adopt", _) => {
+                self.briefed.remove(tree);
             }
+            ("brief", Some(k)) => {
+                self.briefed
+                    .entry(tree.to_owned())
+                    .or_default()
+                    .insert(detail.to_owned(), k.to_owned());
+            }
+            ("done", _) => self.done(l, tree, detail),
             _ => {}
         }
-        out.push(briefed.get(&(tree, detail)).cloned());
     }
-    out
+
+    /// A `done` line kept where it is a hand-in's, or names the repair it answers.
+    fn done(&mut self, l: &Value, tree: &str, detail: &str) {
+        let handed_in = l["handed_in"] == true;
+        if !(handed_in || l["repair_of"].is_string()) {
+            return;
+        }
+        let (Some((feature, tasks)), Some(commit)) = (detail.split_once(' '), l["commit"].as_str())
+        else {
+            return;
+        };
+        let kind = self.briefed.get(tree).and_then(|b| b.get(detail));
+        let h = HandIn {
+            feature: feature.to_owned(),
+            tasks: if handed_in {
+                tasks.split(',').map(str::to_owned).collect()
+            } else {
+                Vec::new()
+            },
+            commit: commit.to_owned(),
+            at: l["utc"].as_str().unwrap_or_default().to_owned(),
+            repair_of: l["repair_of"].as_str().map(str::to_owned),
+            build_half: kind.is_some_and(|k| k == "build-half"),
+        };
+        self.lines.push((h, handed_in));
+    }
+
+    /// The `done` lines folded with a commit, one a commit (the first kept): each hand-in's, and where `fix_ups` each repair's that
+    /// is none, owning no task.
+    #[must_use]
+    pub fn hand_ins(&self, fix_ups: bool) -> Vec<HandIn> {
+        let mut seen = BTreeSet::new();
+        self.lines
+            .iter()
+            .filter(|(_, handed_in)| *handed_in || fix_ups)
+            .filter(|(h, _)| seen.insert(h.commit.as_str()))
+            .map(|(h, _)| h.clone())
+            .collect()
+    }
+
+    /// The fold of every line of `pool`.
+    #[must_use]
+    pub fn of(pool: &[Value]) -> Self {
+        let mut out = Self::default();
+        pool.iter().for_each(|l| out.fold(l));
+        out
+    }
 }
 
 /// Every hand-in of the pool's log, in its order, one a commit (the first line of a commit kept).
 #[must_use]
 pub fn hand_ins(pool: &[Value]) -> Vec<HandIn> {
-    done_lines(pool, false)
+    DoneLines::of(pool).hand_ins(false) // GUARD_EDIT_OK: 477 T377 - the fold's reading
 }
 
 // GUARD_EDIT_OK: feature 477 T161 - a fix-up's done line read for its message's Built here: lines
@@ -279,36 +347,7 @@ pub fn hand_ins(pool: &[Value]) -> Vec<HandIn> {
 /// [`hand_ins`], so a task built inside a fix-up was never read built.
 #[must_use]
 pub fn hand_ins_and_fix_ups(pool: &[Value]) -> Vec<HandIn> {
-    done_lines(pool, true)
-}
-
-/// The `done` lines with a commit, one a commit: each hand-in's, and where `fix_ups` each repair's that is none, owning no task.
-fn done_lines(pool: &[Value], fix_ups: bool) -> Vec<HandIn> {
-    let mut seen = BTreeSet::new();
-    pool.iter()
-        .zip(kinds(pool))
-        .filter(|(l, _)| l["event"] == "done")
-        .filter_map(|(l, kind)| {
-            let handed_in = l["handed_in"] == true;
-            if !(handed_in || fix_ups && l["repair_of"].is_string()) {
-                return None;
-            }
-            let (feature, tasks) = l["detail"].as_str()?.split_once(' ')?;
-            Some(HandIn {
-                feature: feature.to_owned(),
-                tasks: if handed_in {
-                    tasks.split(',').map(str::to_owned).collect()
-                } else {
-                    Vec::new()
-                },
-                commit: l["commit"].as_str()?.to_owned(),
-                at: l["utc"].as_str().unwrap_or_default().to_owned(),
-                repair_of: l["repair_of"].as_str().map(str::to_owned),
-                build_half: kind.as_deref() == Some("build-half"),
-            })
-        })
-        .filter(|h| seen.insert(h.commit.clone()))
-        .collect()
+    DoneLines::of(pool).hand_ins(true) // GUARD_EDIT_OK: 477 T377 - the fold's reading
 }
 
 /// Those of `all` still the lane's: a done ref names the commit (`refs` holds the refs' commits), or a line of `log` does.

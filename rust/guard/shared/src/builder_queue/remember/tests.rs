@@ -38,7 +38,7 @@ fn a_task_s_state_names_its_hand_in_and_the_lane_lines_naming_it() {
     std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
     std::fs::write(common.join("l7r-lane/lane.jsonl"), lane).unwrap();
     let read = crate::lane_wake::Reading::new(common.clone());
-    let mut hand_ins = HandIns::new(&common, read.pool(), read.lane());
+    let mut hand_ins = HandIns::new(&common, read.hand_ins(), read.lane());
     assert_eq!(
         hand_ins.state("468", "T5", "make builder-brief T=T5"),
         format!("make builder-brief T=T5 hand-in refs/l7r/done/468-T5 {sha} ejected -> repair ")
@@ -75,7 +75,7 @@ fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
     let at = |lane: &str| {
         std::fs::write(common.join("l7r-lane/lane.jsonl"), lane).unwrap();
         let read = crate::lane_wake::Reading::new(common.clone());
-        HandIns::new(&common, read.pool(), read.lane()).state("468", "T7", "cmd")
+        HandIns::new(&common, read.hand_ins(), read.lane()).state("468", "T7", "cmd")
     };
     let held = at(&lane);
     assert_eq!(

@@ -432,21 +432,25 @@ pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) 
             .join(crate::lane_wake::DIR)
             .join(crate::lane_wake::FILE),
     );
-    read_from(clone, &pool, &lane, open_of).0 // GUARD_EDIT_OK: feature 477 T261 - the owed half
+    let all = crate::lane_log::hand_ins_and_fix_ups(&pool); // GUARD_EDIT_OK: 477 T377 - the caller's hand-ins
+    read_from(clone, all, &pool, &lane, open_of).0 // GUARD_EDIT_OK: feature 477 T261 - the owed half
 }
 
 // GUARD_EDIT_OK: feature 470 T135 - the ranking's own parsed logs, not a second parse of each
 /// [`read`] over the pool's log `pool` and the lane's log `lane` as a ranking already parsed them ([`super::super::Reads`], 470
 /// T135: this reader parsed both again, 0.2 of the ranking's 8.8 billion instructions on 2026-12-05).
+// GUARD_EDIT_OK: 477 T377 - the hand-ins and fix-ups `all` the caller's, a ranking's from the pool's done lines folded by its growth
+/// `all` is the pool's hand-ins and fix-ups ([`crate::lane_log::hand_ins_and_fix_ups`]), a ranking's read from its reading's fold
+/// ([`crate::lane_wake::Reading::done_lines`], 477 T377: read here over the pool's lines, 28M of a 1.93G-instruction Stop).
 pub(super) fn read_from(
     clone: &Path,
+    all: Vec<crate::lane_log::HandIn>,
     pool: &[serde_json::Value],
     lane: &[serde_json::Value],
     open_of: &dyn Fn(&str) -> Vec<String>,
 ) -> (Vec<Owed>, Vec<Left>) {
     // GUARD_EDIT_OK: feature 477 T261 - and the tasks left open, their rest filed ([`left`]), read from the same messages
     // GUARD_EDIT_OK: feature 477 T161 - a fix-up's message read for its Built here: lines
-    let all = crate::lane_log::hand_ins_and_fix_ups(pool);
     // GUARD_EDIT_OK: feature 477 T161 fix-up r353 (review f373) - each done line's features, its tasks' and ALSO='s
     let spans = spans(pool);
     let keys: BTreeSet<&str> = all

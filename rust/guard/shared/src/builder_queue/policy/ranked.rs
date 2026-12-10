@@ -60,8 +60,10 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &crate::lane_wake::Reading) -
             .unwrap_or_default()
     };
     // GUARD_EDIT_OK: feature 477 T261 - and the tasks a landed hand-in left open, their rest filed
-    let (owed, left) = on_main::read_from(clone, reads.pool(), reads.lane(), &open_of); // GUARD_EDIT_OK: 470 T135
-                                                                                        // 470 T149: the open repairs the Stop's count of the runners' trees built, taken from its reading
+    // GUARD_EDIT_OK: 477 T377 - the hand-ins and fix-ups from the reading's fold of the pool's done lines
+    let (owed, left) =
+        on_main::read_from(clone, reads.fix_ups(), reads.pool(), reads.lane(), &open_of); // GUARD_EDIT_OK: 470 T135
+                                                                                          // 470 T149: the open repairs the Stop's count of the runners' trees built, taken from its reading
     let offered = super::super::repairs::offer_in(&held, logs);
     let unqueued = crate::guards::set_down_hooks::open_unqueued(clone, &common);
     let ground = Ground {

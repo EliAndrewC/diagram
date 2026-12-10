@@ -19,7 +19,14 @@ use serde_json::Value;
 
 use super::{dir, FILE, POOL_LOG};
 use crate::builder_queue::repairs::Repair;
+use crate::lane_log::kept::folded; // GUARD_EDIT_OK: 477 T377 - the pool's done lines folded by its growth
 use crate::lane_log::kept::lines_kept; // GUARD_EDIT_OK: 477 T371 - the read lines kept by the logs' growth
+use crate::lane_log::{DoneLines, DONE_LINES_READ}; // GUARD_EDIT_OK: 477 T377
+
+// GUARD_EDIT_OK: 477 T377 - the done lines' fold's name, its version with it
+/// The name the pool's [`DoneLines`] fold is kept under: a change to its shape or its reading bumps the number, and every kept
+/// fold is folded afresh.
+const DONE_LINES_FOLD: &str = "done-lines-1";
 use crate::lane_log::{lines_of, Batch, HandIn}; // GUARD_EDIT_OK: feature 477 T257 - the lane's batches kept once a Stop
 
 /// The lane under one git common directory, read once: its log, the pool's log and its waiting hand-ins, each at its first use.
@@ -33,6 +40,8 @@ pub struct Reading {
     // GUARD_EDIT_OK: feature 477 T265 - shared with the ranking's reads, whose lane waits formed them again
     batches: Rc<OnceCell<Vec<Batch>>>,
     hand_ins: OnceCell<Vec<HandIn>>, // GUARD_EDIT_OK: feature 477 T257 - the pool's hand-ins kept once a Stop
+    // GUARD_EDIT_OK: 477 T377 - the pool's done lines folded by its growth, the hand-ins and the fix-ups read from one fold
+    done_lines: OnceCell<DoneLines>,
     // GUARD_EDIT_OK: feature 477 T265 - the repairs the lane's runner owns, read once a Stop
     owned: OnceCell<Vec<(String, &'static str)>>,
     // GUARD_EDIT_OK: 477 T323 - the runners' open repairs kept with the held trees' features they were asked for
@@ -54,6 +63,7 @@ impl Reading {
             waiting: OnceCell::new(),
             batches: Rc::default(), // GUARD_EDIT_OK: feature 477 T265 - the lane's batches kept once a Stop, shared
             hand_ins: OnceCell::new(), // GUARD_EDIT_OK: feature 477 T257 - the pool's hand-ins kept once a Stop
+            done_lines: OnceCell::new(), // GUARD_EDIT_OK: 477 T377
             owned: OnceCell::new(), // GUARD_EDIT_OK: feature 477 T265 - the runner's repairs kept once a Stop
             runners: OnceCell::new(),
             repairs: OnceCell::new(), // GUARD_EDIT_OK: 477 T323 - the ledger parsed once a Stop
@@ -147,8 +157,25 @@ impl Reading {
     /// 2026-12-09).
     #[must_use]
     pub fn hand_ins(&self) -> &[HandIn] {
+        // GUARD_EDIT_OK: 477 T377 - read from the pool's done lines folded by its growth
         self.hand_ins
-            .get_or_init(|| crate::lane_log::hand_ins(self.pool_read())) // GUARD_EDIT_OK: 477 T356 - the rules' lines
+            .get_or_init(|| self.done_lines().hand_ins(false))
+    }
+
+    // GUARD_EDIT_OK: 477 T377 - a slow guard: the pool's done lines folded by its growth, never parsed whole again
+    /// The pool's `done` lines and the briefs' kinds ([`DoneLines`]), folded over only the lines appended since the last reading
+    /// ([`crate::lane_log::kept::folded`], 477 T377) at the first ask: the hand-ins and the owed tick's fix-ups are read from it.
+    #[must_use]
+    pub fn done_lines(&self) -> &DoneLines {
+        self.done_lines.get_or_init(|| {
+            folded(
+                &self.common.join(POOL_LOG),
+                &self.common,
+                DONE_LINES_FOLD,
+                &DONE_LINES_READ,
+                DoneLines::fold,
+            )
+        })
     }
 
     /// Whether `origin/main` holds the waiting hand-in commit `commit` by ancestry (477 T249): every waiting one asked at the first
@@ -207,8 +234,9 @@ impl Reading {
         self.lane()
     }
 
-    /// The pool's log as the lane's Stop rules read it (477 T356): [`Reading::pool`], whose lines hold every one of [`POOL_RULES`]' -
-    /// the hand-ins and the briefs' kinds ([`crate::lane_log::hand_ins`]).
+    // GUARD_EDIT_OK: 477 T377 - the rules' hand-ins read from the done lines' fold
+    /// The pool's log as the lane's Stop rules read it (477 T356): [`Reading::pool`], its `done` lines; the rules' hand-ins and
+    /// their kinds are [`Reading::done_lines`]' (477 T377).
     #[must_use]
     pub fn pool_read(&self) -> &[Value] {
         self.pool()
@@ -242,16 +270,12 @@ pub const LANE_READ: [&str; 11] = [
     "\"into\"",
 ];
 
-/// THE POOL LOG'S LINES A READING'S READERS READ (477 T371): [`POOL_RULES`]' and the moots the ranking reads (`moot`,
-/// [`crate::lane_log::moots`]). Read by none: `prewarm`, `lane`, `release` and the refusals (about 36% of its bytes).
-pub const POOL_READ: [&str; 6] = [
-    "\"done\"",
-    "\"take\"",
-    "\"make\"",
-    "\"adopt\"",
-    "\"brief\"",
-    "\"moot\"",
-];
+// GUARD_EDIT_OK: 477 T377 - the briefs' kinds folded with the hand-ins, so no reading parses a take, make, adopt or brief line
+/// THE POOL LOG'S LINES A READING'S READERS READ (477 T371, T377): the `done` lines (the ranking's reads, the offer's answers) and
+/// the moots the ranking reads (`moot`, [`crate::lane_log::moots`]). The hand-ins and the lines that settle their kinds (`take`,
+/// `make`, `adopt`, `brief`) are folded apart ([`Reading::done_lines`]); read by none: `prewarm`, `lane`, `release` and the
+/// refusals.
+pub const POOL_READ: [&str; 2] = ["\"done\"", "\"moot\""];
 
 // GUARD_EDIT_OK: feature 477 T356 - the tokens of the lines the lane and hold rules read
 /// THE LANE LOG'S LINES THE STOP'S RULES READ (477 T356), a superset by quoted text: the batches (a line carrying `batch`,
@@ -268,7 +292,3 @@ pub const LANE_RULES: [&str; 7] = [
     "\"change\"",
     "\"heartbeat\"",
 ];
-
-/// THE POOL LOG'S LINES THE STOP'S RULES READ (477 T356): the hand-ins' `done` lines and the lines that settle a brief's kind
-/// (`take`, `make`, `adopt` and `brief`, [`crate::lane_log::hand_ins`]' reading).
-pub const POOL_RULES: [&str; 5] = ["\"done\"", "\"take\"", "\"make\"", "\"adopt\"", "\"brief\""];

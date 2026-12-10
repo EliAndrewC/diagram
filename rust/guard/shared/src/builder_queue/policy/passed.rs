@@ -70,8 +70,9 @@ pub(super) fn held_over(
         sched.retain(|p| !done.contains(&p.name));
     }
     // 470 T145: the hand-ins' states over the ranking's logs, never parsed again; read only where a pass names the work
-    let mut hand_ins = super::super::remember::HandIns::new(&common, reads.pool(), reads.lane());
-    // GUARD_EDIT_OK: feature 477 T18 - a pass's state with the owed repairs its line names (read only where a line names an r<n>)
+    let mut hand_ins =
+        super::super::remember::HandIns::new(&common, reads.hand_ins(), reads.lane()); // GUARD_EDIT_OK: 477 T377
+                                                                                       // GUARD_EDIT_OK: feature 477 T18 - a pass's state with the owed repairs its line names (read only where a line names an r<n>)
     let mut waits = super::super::remember::Waits::new(&common, held);
     // GUARD_EDIT_OK: feature 477 T283 - the reviewer notes' holds, read once a ranking (a ticked task is offered no more anyway)
     let reviewer = crate::pool_hold::reviewer::read(clone);
