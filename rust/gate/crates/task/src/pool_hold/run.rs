@@ -2,14 +2,17 @@
 //! [FOLLOW=1] [REASON=]` sets an allow-list over the guard's `l7r_shared::pool_hold::run` - the scheduling policy offers only those
 //! tasks, in the order given, until every one is ticked or handed in, then nothing until a new list, `make pool-run CLEAR=1` or `make
 //! pool-resume`; a bare `make pool-run` lists it. Setting it is the GM's go on what it names: the pause, if one stands, is lifted
-//! (and put back by `CLEAR=1`) and each listed task's `make pool-hold` hold with it; a name with no open box is refused. `FOLLOW=1` lets a listed task's follow-ups join the list (the knobs
-//! `run-follow-depth` and `run-follow-cap` of `make tiers`, a task's own `:<n>` over the depth).
+//! (and put back by `CLEAR=1`) and each listed task's `make pool-hold` hold with it; a name with no open box is refused. `FOLLOW=1` lets a listed task's follow-ups join the list (its kind tag's
+//! depth and cap, 477 T348 and T360; the knobs `run-follow-depth` and `run-follow-cap` of `make tiers` for a task with no kind; a
+//! task's own `:<n>` over the depth).
 
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use l7r_gate_core::{change_kind, Reply};
 use l7r_shared::pool_hold::{self, run::Run};
+use l7r_shared::speckit::tasks::id_key;
 use l7r_shared::tiers;
 
 use crate::builder_tree::{pool, refused};
@@ -109,6 +112,8 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
         (Ok(d), Ok(c)) => (d, c),
         (Err(e), _) | (_, Err(e)) => return refused(format!("pool-run: {e}\n")),
     };
+    // 477 T360: each listed task's kind sets its depth where its own `:<n>` gives none, the knob's only for a task with no kind
+    let (names, kinds) = kinded(&p.clone, &names, (depth, cap));
     let reason = match w.reason.trim() {
         "" => REASON,
         r => r,
@@ -139,12 +144,13 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
     }
     // the pause lifted recorded with the run, put back when CLEAR=1 ends it
     let set = pool_hold::run::set(&p.common, &names, (reason, utc), (follow, depth, cap))
+        .and_then(|()| pool_hold::run::kinds(&p.common, &kinds))
         .and_then(|()| paused_was.map_or(Ok(()), |z| pool_hold::run::lifted(&p.common, &z)));
     if let Err(e) = set {
         return reply(out, format!("pool-run: not written - {e}\n"), 1);
     }
     let follows = if follow {
-        format!("FOLLOW=1: a listed task's follow-ups join its end, {depth} level(s) unless a task says its own, at most {cap} joined (make tiers: run-follow-depth, run-follow-cap)")
+        format!("FOLLOW=1: a listed task's follow-ups join its end, as many levels and at most as many joined as its kind takes (make pool-run lists each), a task with no kind {depth} level(s) and {cap} joined (make tiers: run-follow-depth, run-follow-cap), a task's own :<n> over its depth")
     } else {
         "each task filed meanwhile is held as it is filed (FOLLOW=1 lets a listed task's follow-ups join)".to_owned()
     };
@@ -161,10 +167,40 @@ pub(crate) fn next_line(r: &l7r_shared::builder_queue::policy::Ranking) -> Strin
         .map_or_else(String::new, |line| format!("builder-next: {line}\n"))
 }
 
-/// The run `r` listed, a line each: what it holds, and each task with its depth.
+/// The names `names` of the list with each one's depth given - its own `:<n>`, else its kind's, else the system-wide `default`'s
+/// depth (477 T348's [`change_kind::follow`]) - and each one's kind of change by name, as its task line under `clone` tags it; a lane
+/// repair's id, a task with no line or no tag, takes the default and names no kind (477 T360).
+fn kinded(
+    clone: &Path,
+    names: &[(String, Option<u64>)],
+    default: (u64, u64),
+) -> (Vec<(String, Option<u64>)>, BTreeMap<String, String>) {
+    let mut lines: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+    let mut kinds = BTreeMap::new();
+    let given = names
+        .iter()
+        .map(|(n, d)| {
+            let line = n.split_once(' ').and_then(|(feature, id)| {
+                lines
+                    .entry(feature.to_owned())
+                    .or_insert_with(|| change_kind::lines(clone, feature))
+                    .get(&id_key(id))
+                    .cloned()
+            });
+            if let Some(Ok(t)) = line.as_deref().and_then(change_kind::of) {
+                kinds.insert(n.clone(), t.kind.word.to_owned());
+            }
+            let (depth, _) = change_kind::follow(line.as_deref(), default);
+            (n.clone(), Some(d.unwrap_or(depth)))
+        })
+        .collect();
+    (given, kinds)
+}
+
+/// The run `r` listed, a line each: what it holds, and each task with its kind, depth and the cap its follow-ups count against.
 fn listed(r: &Run) -> String {
     let mut out = format!(
-        "pool-run: a run list stands since {} - {} (FOLLOW={}, cap {}; make pool-run CLEAR=1 ends it)\n",
+        "pool-run: a run list stands since {} - {} (FOLLOW={}, cap {} for a task with no kind; make pool-run CLEAR=1 ends it)\n",
         r.utc,
         r.reason,
         u8::from(r.follow),
@@ -177,9 +213,11 @@ fn listed(r: &Run) -> String {
         } else {
             ""
         };
+        let (kind, cap) = r.cap_of(t);
+        let kind = kind.unwrap_or("no kind");
         let _ = writeln!(
             out,
-            "pool-run: {}. {t} (depth {depth}{joined})",
+            "pool-run: {}. {t} ({kind}, depth {depth}, cap {cap}{joined})",
             r.tasks.iter().position(|x| x == t).unwrap_or_default() + 1
         );
     }

@@ -111,9 +111,10 @@ fn a_follow_up_past_the_cap_is_held_and_the_run_goes_on() {
     let common = clone.join(".git");
     let listed = pool_run::parse("461 T81").unwrap();
     pool_run::set(&common, &listed, ("a set", "t"), (true, 2, 0)).unwrap();
-    let line = crate::pool_hold::hold_filed_by(&common, "461 T90", "t", &["461 T81".to_owned()])
-        .unwrap()
-        .unwrap();
+    let line =
+        crate::pool_hold::hold_filed_by(&common, "461 T90", "t", (&["461 T81".to_owned()], None))
+            .unwrap()
+            .unwrap();
     assert!(line.contains("is past the run's cap of 0"), "{line}");
     let r = ranked(&clone, "");
     assert_eq!(names(&r.work), ["461 T81"]);

@@ -86,14 +86,17 @@ pub const HOST_IO_REPORT_ONLY: &str = "host-io-report-only";
 pub const HAND_IN_REF: &str = "hand-in-ref";
 
 // GUARD_EDIT_OK: feature 477 T344 - the run list's two follow-up knobs (make pool-run FOLLOW=1)
-/// How many levels of a listed task's follow-ups join a run list under `make pool-run FOLLOW=1` (477 T344), a task's own `:<n>` in
-/// the list over it: the GM's default of 2 (2026-12-10), unmeasured.
+// GUARD_EDIT_OK: feature 477 T360 - the two knobs cite the policy that limits them to a task with no kind
+/// How many levels of a listed task's follow-ups join a run list under `make pool-run FOLLOW=1` (477 T344) for a task with no kind
+/// of change - a tagged task takes its kind's (477 T348, T360) - a task's own `:<n>` in the list over either: the GM's default of 2
+/// (2026-12-10), unmeasured, a GUESS.
 ///
-/// PROCESS: GUESS - the GM's stated default, "default 2 levels", no run measured yet.
+/// PROCESS: `BUILDER_SCHEDULING_POLICY`
 pub const RUN_FOLLOW_DEPTH: &str = "run-follow-depth";
-/// How many follow-ups may join a run list before the next stops it (477 T344): the backstop beside the depth, the GM's 10.
+/// How many follow-ups of the tasks with no kind of change may join a run list before the next is held (477 T344; a tagged task's
+/// follow-ups count against its kind's cap, 477 T348, T360): the GM's 10, unmeasured, a GUESS.
 ///
-/// PROCESS: GUESS - the GM's stated default, "or 10 tasks", no run measured yet.
+/// PROCESS: `BUILDER_SCHEDULING_POLICY`
 pub const RUN_FOLLOW_CAP: &str = "run-follow-cap";
 
 /// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
@@ -200,13 +203,13 @@ pub const KNOBS: [Knob; 15] = [
         name: RUN_FOLLOW_DEPTH,
         takes: Takes::Whole,
         default: "2",
-        sets: "how many levels of a listed task's follow-ups join a make pool-run FOLLOW=1 list: a follow-up joins while its parent's depth is above 0 and takes that depth less 1 (a task's own :<n> in the list over it)",
+        sets: "how many levels of a listed task's follow-ups join a make pool-run FOLLOW=1 list where the task has no kind tag (a tagged one takes its kind's): a follow-up joins while its parent's depth is above 0 and takes that depth less 1 (a task's own :<n> in the list over it)",
     },
     Knob {
         name: RUN_FOLLOW_CAP,
         takes: Takes::Whole,
         default: "10",
-        sets: "how many follow-ups may join a make pool-run FOLLOW=1 list before the next one stops the run, held, nothing more handed out",
+        sets: "how many follow-ups of the listed tasks with no kind tag may join a make pool-run FOLLOW=1 list before the next one is held (a tagged task's count against its kind's cap)",
     },
 ];
 

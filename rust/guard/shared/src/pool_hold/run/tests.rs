@@ -102,7 +102,7 @@ fn a_filing_under_the_run_is_held_and_with_follow_a_listed_task_s_joins() {
         (false, 2, 10),
     )
     .unwrap();
-    let line = hold_filed_by(&common, "477 T400", "u", &parents)
+    let line = hold_filed_by(&common, "477 T400", "u", (&parents, None))
         .unwrap()
         .unwrap();
     let stands = line.contains("make pool-run's list stands (a set)");
@@ -119,11 +119,11 @@ fn a_filing_under_the_run_is_held_and_with_follow_a_listed_task_s_joins() {
         (true, 2, 10),
     )
     .unwrap();
-    let line = hold_filed_by(&common, "477 T401", "u", &parents)
+    let line = hold_filed_by(&common, "477 T401", "u", (&parents, None))
         .unwrap()
         .unwrap();
     assert_eq!(line, "pool-run: 477 T401 joins the end of the run list, a follow-up of 477 T343 (depth left 1) - make pool-run lists it\n");
-    let line = hold_filed_by(&common, "477 T402", "u", &["477 T401".to_owned()])
+    let line = hold_filed_by(&common, "477 T402", "u", (&["477 T401".to_owned()], None))
         .unwrap()
         .unwrap();
     assert!(line.contains("(depth left 0)"), "{line}");
@@ -133,7 +133,7 @@ fn a_filing_under_the_run_is_held_and_with_follow_a_listed_task_s_joins() {
         ("477 T404", "477 T151"),
         ("477 T405", "468 T1"),
     ] {
-        let line = hold_filed_by(&common, name, "u", &[by.to_owned()])
+        let line = hold_filed_by(&common, name, "u", (&[by.to_owned()], None))
             .unwrap()
             .unwrap();
         assert!(line.contains("held as it is filed"), "{name}: {line}");
@@ -143,7 +143,7 @@ fn a_filing_under_the_run_is_held_and_with_follow_a_listed_task_s_joins() {
     assert_eq!(r.joined, ["477 T401", "477 T402"]);
     // under the pause every filing is held, the run untouched
     pause(&common, "the GM stopped it", "u").unwrap();
-    let line = hold_filed_by(&common, "477 T406", "u", &parents)
+    let line = hold_filed_by(&common, "477 T406", "u", (&parents, None))
         .unwrap()
         .unwrap();
     assert!(line.contains("the pool is paused"), "{line}");
@@ -161,20 +161,20 @@ fn past_the_cap_the_next_follow_up_stops_the_run_and_is_held() {
     )
     .unwrap();
     let by = ["477 T343".to_owned()];
-    assert!(hold_filed_by(&common, "477 T401", "u", &by)
+    assert!(hold_filed_by(&common, "477 T401", "u", (&by, None))
         .unwrap()
         .unwrap()
         .contains("joins"));
-    let line = hold_filed_by(&common, "477 T402", "u", &by)
+    let line = hold_filed_by(&common, "477 T402", "u", (&by, None))
         .unwrap()
         .unwrap();
-    let past = "pool-run: 477 T402, a follow-up of 477 T343, is past the run's cap of 1 follow-ups joined - held as it is filed, the run goes on with its list";
+    let past = "pool-run: 477 T402, a follow-up of 477 T343, is past the run's cap of 1 follow-ups joined under no kind (make tiers: run-follow-cap) - held as it is filed, the run goes on with its list";
     assert!(line.starts_with(past), "{line}");
     let r = read(&common).unwrap();
     assert_eq!(names(&r), ["477 T343", "477 T401"]);
     assert!(holding(&super::super::read(&common), "477 T402").is_some());
     // a later one past the cap is held the same, the run's record unchanged
-    let line = hold_filed_by(&common, "477 T403", "u", &by)
+    let line = hold_filed_by(&common, "477 T403", "u", (&by, None))
         .unwrap()
         .unwrap();
     assert!(line.contains("is past the run's cap"), "{line}");
@@ -209,4 +209,59 @@ fn the_pause_a_run_lifted_is_kept_with_it() {
         clear(&common).unwrap().unwrap().lifted.unwrap().reason,
         "the GM stopped it"
     );
+}
+
+/// 477 T360: a follow-up's own kind, given as it is filed, is recorded, and its own follow-ups are counted under it against its
+/// kind's cap, apart from those counted under its parent's; a kind recorded with no run standing writes nothing, and a word no kind
+/// is takes the run's cap.
+#[test]
+fn a_follow_up_s_own_kind_counts_its_follow_ups() {
+    let (_d, common) = common("kind");
+    let kinds = |pairs: &[(&str, &str)]| -> BTreeMap<String, String> {
+        pairs
+            .iter()
+            .map(|(n, k)| ((*n).to_owned(), (*k).to_owned()))
+            .collect()
+    };
+    super::kinds(&common, &kinds(&[("477 T343", "structural")])).unwrap();
+    assert_eq!(read(&common), None);
+    set(
+        &common,
+        &parse("477 T343:3").unwrap(),
+        ("a set", "u"),
+        (true, 2, 10),
+    )
+    .unwrap();
+    super::kinds(&common, &kinds(&[("477 T343", "structural")])).unwrap();
+    let by = |name: &str, parent: &str, kind: Option<&str>| {
+        hold_filed_by(&common, name, "u", (&[parent.to_owned()], kind))
+            .unwrap()
+            .unwrap()
+    };
+    assert!(by("477 T401", "477 T343", Some("local")).contains("joins"));
+    for name in ["477 T402", "477 T403"] {
+        assert!(by(name, "477 T401", None).contains("joins"), "{name}");
+    }
+    let line = by("477 T404", "477 T401", None);
+    let capped = line.contains(
+        "477 T404, a follow-up of 477 T401, is past local's cap of 2 follow-ups joined under it",
+    );
+    assert!(capped, "{line}");
+    let r = read(&common).unwrap();
+    assert_eq!(
+        r.kind,
+        kinds(&[("477 T343", "structural"), ("477 T401", "local")])
+    );
+    let under = kinds(&[
+        ("477 T401", "structural"),
+        ("477 T402", "local"),
+        ("477 T403", "local"),
+    ]);
+    assert_eq!(r.counted, under);
+    assert_eq!(r.cap_of("477 T343"), (Some("structural"), 12));
+    assert_eq!(r.cap_of("477 T402"), (None, 10));
+    let mut odd = r.clone();
+    odd.kind
+        .insert("477 T402".to_owned(), "no such kind".to_owned());
+    assert_eq!(odd.cap_of("477 T402"), (None, 10));
 }

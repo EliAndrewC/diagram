@@ -75,7 +75,7 @@ fn a_run_is_set_in_order_listed_and_ended() {
     assert_eq!((r.depth["9001 T02"], r.depth["9001 T01"]), (3, 2));
     assert_eq!(
         run(&root, &Words::default(), at).stdout,
-        "pool-run: a run list stands since 2026-12-10T08:00:00Z - the GM's run list (FOLLOW=0, cap 10; make pool-run CLEAR=1 ends it)\npool-run: 1. 9001 T02 (depth 3)\npool-run: 2. 9001 T01 (depth 2)\n"
+        "pool-run: a run list stands since 2026-12-10T08:00:00Z - the GM's run list (FOLLOW=0, cap 10 for a task with no kind; make pool-run CLEAR=1 ends it)\npool-run: 1. 9001 T02 (no kind, depth 3, cap 10)\npool-run: 2. 9001 T01 (no kind, depth 2, cap 10)\n"
     );
     // FOLLOW=1 with a reason: a follow-up joins, said in the listing; a filing of no listed task's builder held under it
     let mut w = words("9001 T02", "1");
@@ -83,14 +83,15 @@ fn a_run_is_set_in_order_listed_and_ended() {
     let set = run(&root, &w, at);
     assert!(
         set.stdout
-            .contains("FOLLOW=1: a listed task's follow-ups join its end, 2 level(s)"),
+            .contains("FOLLOW=1: a listed task's follow-ups join its end, as many levels and at most as many joined as its kind takes (make pool-run lists each), a task with no kind 2 level(s)"),
         "{}",
         set.stdout
     );
-    pool_hold::hold_filed_by(&common, "9001 T30", "t", &["9001 T02".to_owned()]).unwrap();
-    pool_hold::hold_filed_by(&common, "9001 T31", "t", &["9001 T77".to_owned()]).unwrap();
+    pool_hold::hold_filed_by(&common, "9001 T30", "t", (&["9001 T02".to_owned()], None)).unwrap();
+    pool_hold::hold_filed_by(&common, "9001 T31", "t", (&["9001 T77".to_owned()], None)).unwrap();
     let listed = run(&root, &Words::default(), at).stdout;
-    let joined = listed.contains("pool-run: 2. 9001 T30 (depth 1, a follow-up joined)\n");
+    let joined =
+        listed.contains("pool-run: 2. 9001 T30 (no kind, depth 1, cap 10, a follow-up joined)\n");
     assert!(joined, "{listed}");
     // the end names what it held, the follow-ups and the filing still held
     let done = run(&root, &clear, at);
@@ -128,9 +129,9 @@ fn a_follow_up_past_the_cap_is_held_the_run_listed_as_it_was() {
     let common = common_of(&root);
     let names = pool_hold::run::parse("9001 T02").unwrap();
     pool_hold::run::set(&common, &names, ("a set", "u"), (true, 2, 0)).unwrap();
-    pool_hold::hold_filed_by(&common, "9001 T30", "t", &["9001 T02".to_owned()]).unwrap();
+    pool_hold::hold_filed_by(&common, "9001 T30", "t", (&["9001 T02".to_owned()], None)).unwrap();
     let listed = run(&root, &Words::default(), "t").stdout;
-    let unchanged = listed.ends_with("pool-run: 1. 9001 T02 (depth 2)\n");
+    let unchanged = listed.ends_with("pool-run: 1. 9001 T02 (no kind, depth 2, cap 0)\n");
     assert!(unchanged, "{listed}");
     let clear = Words {
         clear: true,
@@ -258,4 +259,70 @@ fn a_bad_word_a_bad_knob_or_no_repository_is_refused() {
     assert_eq!(run(&none, &Words::default(), "u").code, 2);
     // the binary's verb (no POOL_RUN_* in a test: the listing)
     assert_eq!(crate::cli("pool-run", &[], &root).code, 0);
+}
+
+/// The fixture's tasks file with each task's kind tag (477 T360): T01 structural, T02 a local fix, T03 none.
+fn kinded(root: &std::path::Path) {
+    let tasks = "# Tasks\n\n- [ ] T01 [kind: structural/tooling] the first\n- [ ] T02 [kind: local/tooling] the second\n- [ ] T03 physical\n";
+    std::fs::write(root.join("specs/9001-x/tasks.md"), tasks).unwrap();
+}
+
+/// 477 T360, red first: a listed task's depth is its kind's (477 T348's `change_kind::follow`), the system-wide knob's only for a
+/// task with no kind, a task's own `:<n>` over either; the listing names each task's kind, depth and cap.
+#[test]
+fn a_listed_task_s_depth_is_its_kind_s_and_the_listing_names_it() {
+    let (_dir, root) = layout_world("pool-run-kind-depth");
+    let common = common_of(&root);
+    kinded(&root);
+    let set = run(&root, &words("9001 T01 9001 T02:4 9001 T03", "1"), "u");
+    assert_eq!(set.code, 0, "{}", set.stderr);
+    let r = pool_hold::run::read(&common).unwrap();
+    let depths = (
+        r.depth["9001 T01"],
+        r.depth["9001 T02"],
+        r.depth["9001 T03"],
+    );
+    assert_eq!(depths, (3, 4, 2));
+    let listed = run(&root, &Words::default(), "u").stdout;
+    let want = "pool-run: 1. 9001 T01 (structural, depth 3, cap 12)\npool-run: 2. 9001 T02 (local, depth 4, cap 2)\npool-run: 3. 9001 T03 (no kind, depth 2, cap 10)\n";
+    assert!(listed.ends_with(want), "{listed}");
+}
+
+/// 477 T360, red first: the follow-ups joined are counted under the kind of the task that shook them out, against that kind's cap
+/// - a local fix's third held while a structural change's still join - and a parent with no kind against the system-wide cap.
+#[test]
+fn follow_ups_are_capped_by_their_parent_s_kind() {
+    let (_dir, root) = layout_world("pool-run-kind-cap");
+    let common = common_of(&root);
+    kinded(&root);
+    assert_eq!(
+        run(&root, &words("9001 T01 9001 T02 9001 T03", "1"), "u").code,
+        0
+    );
+    let by = |name: &str, parent: &str| {
+        pool_hold::hold_filed_by(&common, name, "t", (&[parent.to_owned()], None))
+            .unwrap()
+            .unwrap()
+    };
+    for name in ["9001 T30", "9001 T31"] {
+        assert!(by(name, "9001 T02").contains("joins the end"), "{name}");
+    }
+    let line = by("9001 T32", "9001 T02");
+    let capped = line.contains(
+        "9001 T32, a follow-up of 9001 T02, is past local's cap of 2 follow-ups joined under it",
+    );
+    assert!(capped, "{line}");
+    for n in 40..43 {
+        let name = format!("9001 T{n}");
+        assert!(by(&name, "9001 T01").contains("joins the end"), "{name}");
+    }
+    // no kind: the system-wide cap, run-follow-cap's 10, counted apart from the kinds'
+    for n in 50..60 {
+        let name = format!("9001 T{n}");
+        assert!(by(&name, "9001 T03").contains("joins the end"), "{name}");
+    }
+    let line = by("9001 T60", "9001 T03");
+    assert!(line.contains("is past the run's cap of 10 follow-ups joined under no kind (make tiers: run-follow-cap)"), "{line}");
+    let r = pool_hold::run::read(&common).unwrap();
+    assert_eq!(r.joined.len(), 15);
 }

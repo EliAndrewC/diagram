@@ -16,8 +16,15 @@
 //! is, said as past the cap, and the run goes on with its list (a plan review of 477 T344: the GM's cap limits which follow-ups
 //! are worked, never the list he named). With FOLLOW off a follow-up is held as any filing is.
 //!
+//! EACH TASK'S KIND SETS ITS LIMITS (477 T360, wiring 477 T348's [`crate::change_kind::follow`]): a listed task with a kind tag
+//! takes its kind's depth (the gate's `make pool-run` reads its line, [`kinds`] records the kind), and the follow-ups joined are
+//! counted under the kind of the task that shook them out, against that kind's [`crate::change_kind::Kind::follow_cap`]
+//! ([`joined`]); a follow-up's own kind, given as it is filed, counts its own follow-ups in turn. The system-wide pair (the knobs
+//! above) is for a task with no kind alone, the follow-ups of every such task counted together against its cap.
+//!
 //! A FILE THAT DOES NOT PARSE STANDS NO RUN ([`read`]), as it holds no task and no pause: the pool falls back to the policy.
 // GUARD_EDIT_OK: feature 477 T344 - adding an operation, the pool's run list (make pool-run) beside the pause and the hold
+// GUARD_EDIT_OK: feature 477 T360 - adding an operation, each task's kind sets its follow limits in the run list
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -52,6 +59,12 @@ pub struct Run {
     /// pause and cleared would else leave the pool handing out every open task); none where no pause stood.
     #[serde(default)]
     pub lifted: Option<super::Pause>,
+    /// Each task's kind of change, its tag's word (`structural`), by name; a task with no kind is not named (477 T360).
+    #[serde(default)]
+    pub kind: BTreeMap<String, String>,
+    /// Each follow-up joined, by name: the kind it is counted under - its parent's, empty for a parent with no kind (477 T360).
+    #[serde(default)]
+    pub counted: BTreeMap<String, String>,
 }
 
 impl Run {
@@ -60,6 +73,27 @@ impl Run {
     pub fn place(&self, name: &str) -> Option<usize> {
         self.tasks.iter().position(|t| t == name)
     }
+
+    /// The kind `name`'s follow-ups are counted under and that kind's cap: its own kind's [`crate::change_kind::Kind::follow_cap`],
+    /// else none and the run's system-wide cap (a task with no kind, or a word no kind is).
+    #[must_use]
+    pub fn cap_of(&self, name: &str) -> (Option<&'static str>, u64) {
+        self.kind
+            .get(name)
+            .and_then(|w| crate::change_kind::KINDS.iter().find(|k| k.word == w))
+            .map_or((None, self.cap), |k| (Some(k.word), k.follow_cap))
+    }
+}
+
+/// A map of names to words as the hold's file `v` holds it under `k`.
+fn words_by(v: &Value, k: &str) -> BTreeMap<String, String> {
+    v[k].as_object()
+        .map(|o| {
+            o.iter()
+                .filter_map(|(n, w)| Some((n.clone(), w.as_str()?.to_owned())))
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// The run as the hold's file `v` holds it, none where it holds none or no task.
@@ -95,13 +129,15 @@ pub(super) fn of(v: &Value) -> Option<Run> {
             reason: reason.to_owned(),
             utc: r["lifted"]["utc"].as_str().unwrap_or_default().to_owned(),
         }),
+        kind: words_by(r, "kind"),
+        counted: words_by(r, "counted"),
     })
 }
 
 /// The run as the hold's file stores it.
 pub(super) fn value(r: &Run) -> Value {
     json!({"tasks": r.tasks, "reason": r.reason, "utc": r.utc, "follow": r.follow, "depth": r.depth, "joined": r.joined,
-        "cap": r.cap,
+        "cap": r.cap, "kind": r.kind, "counted": r.counted,
         "lifted": r.lifted.as_ref().map(|z| json!({"reason": z.reason, "utc": z.utc}))})
 }
 
@@ -175,6 +211,9 @@ pub fn set(
         cap,
         // a run set over a run keeps the pause the first one lifted, put back when the list is cleared
         lifted: read(common).and_then(|was| was.lifted),
+        // the kinds the caller records after ([`kinds`]); none joined yet
+        kind: BTreeMap::new(),
+        counted: BTreeMap::new(),
     };
     super::write_run(common, Some(&r))
 }
@@ -189,6 +228,19 @@ pub fn lifted(common: &Path, z: &super::Pause) -> Result<(), String> {
         return Ok(());
     };
     r.lifted = Some(z.clone());
+    super::write_run(common, Some(&r))
+}
+
+/// Each listed task's kind of change recorded on the standing run, by name (477 T360: the gate's `make pool-run` reads each task's
+/// line); nothing where no run stands.
+///
+/// # Errors
+/// The hold file's path and the write's error, where it cannot be written.
+pub fn kinds(common: &Path, kinds: &BTreeMap<String, String>) -> Result<(), String> {
+    let Some(mut r) = read(common) else {
+        return Ok(());
+    };
+    r.kind.clone_from(kinds);
     super::write_run(common, Some(&r))
 }
 
@@ -215,10 +267,11 @@ pub enum Follow {
     Held,
 }
 
-/// A task `name` filed under the run `r` by the builder of `parents` (the tasks its tree holds, `477 T343`): joined to the end of
-/// the list where `FOLLOW=1` stands and a parent on the list has depth left, held where the cap is reached, the run going on; `r`
-/// written back by the caller.
-pub(super) fn joined(r: &mut Run, name: &str, parents: &[String]) -> Follow {
+/// A task `name` of the kind `kind` (its tag's word, none for no tag) filed under the run `r` by the builder of `parents` (the
+/// tasks its tree holds, `477 T343`): joined to the end of the list where `FOLLOW=1` stands and a parent on the list has depth
+/// left, held where the cap of the parent's kind is reached - the follow-ups counted under that kind, or under no kind against the
+/// run's cap (477 T360) - the run going on; `r` written back by the caller.
+pub(super) fn joined(r: &mut Run, name: &str, parents: &[String], kind: Option<&str>) -> Follow {
     if !r.follow {
         return Follow::Held;
     }
@@ -230,14 +283,29 @@ pub(super) fn joined(r: &mut Run, name: &str, parents: &[String]) -> Follow {
     else {
         return Follow::Held;
     };
-    if r.joined.len() as u64 >= r.cap {
+    let (under, cap) = r.cap_of(&parent);
+    let under = under.unwrap_or_default();
+    let counted = r
+        .joined
+        .iter()
+        .filter(|j| r.counted.get(*j).map_or("", String::as_str) == under)
+        .count();
+    if counted as u64 >= cap {
+        let whose = if under.is_empty() {
+            format!("the run's cap of {cap} follow-ups joined under no kind (make tiers: run-follow-cap)")
+        } else {
+            format!("{under}'s cap of {cap} follow-ups joined under it")
+        };
         return Follow::Capped(format!(
-            "{name}, a follow-up of {parent}, is past the run's cap of {} follow-ups joined - held as it is filed, the run goes on with its list",
-            r.cap
+            "{name}, a follow-up of {parent}, is past {whose} - held as it is filed, the run goes on with its list"
         ));
     }
     r.tasks.push(name.to_owned());
     r.joined.push(name.to_owned());
+    r.counted.insert(name.to_owned(), under.to_owned());
+    if let Some(k) = kind.filter(|k| !k.is_empty()) {
+        r.kind.insert(name.to_owned(), k.to_owned());
+    }
     r.depth.insert(name.to_owned(), left - 1);
     Follow::Joined {
         parent,

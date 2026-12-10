@@ -2484,6 +2484,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T360 (T348's wiring into T344's run list, left by T348 because T344 was not yet on staging; the GM 2026-12-10, 477 request.md)": {
+   "sha256": "7a29b8003d0a9d0b592903fcb84f0f508333f92e349361fc5c39e38225738767",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T360 Approach (checklist part A)": {
+   "sha256": "55a5102967ad917c323d3e7ce994a20a5713ceb277a506c17ee8b26d372686cc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6462,6 +6474,76 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The text is unchanged from round 1, which ruled it LEGITIMATE. The defect is not dropped: by the block's own claim it is filed as T364 (task-lines.md shows only T354's line) and ordered after this task. T151 is in the GM's 2026-12-10 run ('the six items ... and every follow-up filed from them, at any depth'), so T364, a follow-up of T151's repair, is owed in the same run and is not deferred out of it. Meanwhile d5's ticked mark keeps the repair open. On the eject path this task changes, the untick is complete."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T360 (T348's wiring into T344's run list, left by T348 because T344 was not yet on staging; the GM 2026-12-10, 477 request.md)",
+    "### T360 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-depth-precedence",
+     "summary": "A listed task's depth: its own :<n> first, else its kind's follow_depth (T348), else the system-wide knob run-follow-depth.",
+     "class": "within",
+     "why": "The GM asked for a system-wide default with a per-task override (folded into T344), then that 'task categories should have sets of defaults rather than there being one set'. Per-task override over per-kind default over system-wide default is exactly that layering."
+    },
+    {
+     "id": "D2-followup-depth-counts-down",
+     "summary": "A follow-up takes its parent's depth less one (not its own kind's depth), while its own follow-ups are capped under its own kind.",
+     "class": "within",
+     "why": "The GM's 'per-task override ... which effectively counts down' is the countdown kept from T344; the kind decides the default at a listed task, and the follow-up's own kind governs what it fires (its cap), matching 'those categories should also have different default values for how many follow-up tasks by default they can fire'."
+    },
+    {
+     "id": "D3-cap-per-kind-tally",
+     "summary": "joined counts the follow-ups counted under the parent's kind against that kind's follow_cap; a parent with no kind counts under the empty kind against the run's cap, all no-kind tasks sharing one count.",
+     "class": "within",
+     "why": "Carries the GM's per-category cap into the run list. The cap's scope (a run-wide tally, 'the run's cap', r.cap in the task line) is T344's, unchanged here and outside this bundle; making it per kind adds the GM's categories without narrowing anything he asked for."
+    },
+    {
+     "id": "D4-fallbacks-to-knob",
+     "summary": "A task with no tag, a tag that does not read, or a lane repair's id (no task line) takes the system-wide pair.",
+     "class": "within",
+     "why": "The GM asked for the system-wide default to stand alongside category defaults; it applies where no category is known. Approach item 1 says so. Nothing asked is excluded."
+    },
+    {
+     "id": "D5-run-file-compat",
+     "summary": "Run gains kind and counted, serde(default), so an earlier run file reads as no kinds; run::kinds records after set, leaving set's callers unchanged.",
+     "class": "within",
+     "why": "Implementation detail; an old run falls to the system-wide pair, which is the request's own default."
+    },
+    {
+     "id": "D6-followup-own-kind",
+     "summary": "hold_filed_by takes (parents, kind); task_add's paused reads the filed box's tag so make task-add KIND= and a carried finding's tag reach the run.",
+     "class": "within",
+     "why": "The GM: 'whoever creates the task or maybe the scheduler ... makes a determination based on the type of task'. The creator's KIND= reaching the run is that determination."
+    },
+    {
+     "id": "D7-listing",
+     "summary": "make pool-run lists each task's kind, depth, cap; header cap labeled for a task with no kind; set and past-the-cap lines name the kind.",
+     "class": "within",
+     "why": "Display of the requested behavior; adds no behavior."
+    },
+    {
+     "id": "D8-citations",
+     "summary": "tiers.rs RUN_FOLLOW_DEPTH and RUN_FOLLOW_CAP cite PROCESS: BUILDER_SCHEDULING_POLICY in place of PROCESS: GUESS; values unchanged, still GUESS in docs.",
+     "class": "within",
+     "why": "The GM: the numbers and the decision 'either gets its own process decision ident or it falls under an existing' one; filed under BUILDER_SCHEDULING_POLICY. No value moved."
+    },
+    {
+     "id": "D9-limits-unmeasured",
+     "summary": "The per-kind limits stay GUESS until T304 and T305 measure each kind's rate.",
+     "class": "within",
+     "why": "The GM asked for category defaults, not for measured ones; leaving them as stated defaults is within."
+    },
+    {
+     "id": "D10-exits-done",
+     "summary": "Green and done: make builder-checks on rust/guard/shared and rust/gate/crates/task clean; red recorded and set down, an impossibility claim via make arbiter-ask; one landing; order after T344 and T348.",
+     "class": "within",
+     "why": "Process criteria; no scope change."
     }
    ]
   }

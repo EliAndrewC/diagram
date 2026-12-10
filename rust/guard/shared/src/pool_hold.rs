@@ -363,25 +363,28 @@ pub fn filings_off(common: &Path) -> Result<Option<Pause>, String> {
 /// # Errors
 /// The hold file's path and the write's error, where it cannot be written.
 pub fn hold_filed(common: &Path, name: &str, utc: &str) -> Result<Option<String>, String> {
-    hold_filed_by(common, name, utc, &[])
+    hold_filed_by(common, name, utc, (&[], None))
 }
 
 // GUARD_EDIT_OK: feature 477 T344 - a filing by a listed task's builder joins the run list under FOLLOW=1
 /// [`hold_filed`] for a task filed by the builder of `parents` (the tasks its tree holds, `477 T343`): under a run list with
 /// `FOLLOW=1` such a follow-up joins the list where a parent has depth left (477 T344, [`run::joined`]), its line saying so, in
-/// place of its hold; past the run's cap it stops the run and is held. The pause comes first: under it every filing is held.
+/// place of its hold; past the cap of its parent's kind it is held, the run going on. `kind` is the filed task's own kind of change
+/// (`make task-add KIND=`'s word, none for no tag), recorded so its own follow-ups are counted under it (477 T360). The pause comes
+/// first: under it every filing is held.
 ///
 /// # Errors
 /// The hold file's path and the write's error, where it cannot be written.
+// GUARD_EDIT_OK: feature 477 T360 - the filed task's kind passed to the run list's follow limits
 pub fn hold_filed_by(
     common: &Path,
     name: &str,
     utc: &str,
-    parents: &[String],
+    (parents, kind): (&[String], Option<&str>),
 ) -> Result<Option<String>, String> {
     if paused(common).is_none() {
         if let Some(mut r) = run::read(common) {
-            let follow = run::joined(&mut r, name, parents);
+            let follow = run::joined(&mut r, name, parents, kind);
             if matches!(follow, run::Follow::Joined { .. }) {
                 write_run(common, Some(&r))?;
             }

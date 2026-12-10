@@ -42,7 +42,7 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
         &common,
         "9001 T60",
         "t",
-        &super::super::parents(&common, &b7, &|_| None),
+        (&super::super::parents(&common, &b7, &|_| None), None),
     )
     .unwrap()
     .unwrap();
@@ -62,4 +62,31 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
     assert!(joined.stdout.contains(line), "{}", joined.stdout);
     let (usage, _) = super::super::cli_wrote_by(&[], &root, "", &["9001 T01".to_owned()]);
     assert_ne!(usage.code, 0);
+}
+
+/// 477 T360: a follow-up filed with a kind tag joins a `FOLLOW=1` run with its kind recorded, so its own follow-ups count under it;
+/// one with no tag records none.
+#[test]
+fn a_filing_s_kind_is_recorded_on_the_run() {
+    use l7r_shared::pool_hold;
+    let (_dir, root) = quick_repo("task-add-follow-kind");
+    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 listed\n");
+    landed(&root);
+    let common = common_of(&root);
+    let names = pool_hold::run::parse("9001 T01").unwrap();
+    pool_hold::run::set(&common, &names, ("a set", "t"), (true, 2, 10)).unwrap();
+    let env = crate::tests::env_of(&[(super::super::PARENTS, "9001 T01")]);
+    let title = "[kind: local/tooling] a carried finding";
+    let tagged = super::super::cli_with(&words(&["9001"]), &root, title, &env);
+    assert!(tagged.stdout.contains("joins the end"), "{}", tagged.stdout);
+    let plain = super::super::cli_with(&words(&["9001"]), &root, "another finding", &env);
+    assert!(plain.stdout.contains("joins the end"), "{}", plain.stdout);
+    let r = pool_hold::run::read(&common).unwrap();
+    assert_eq!(r.joined.len(), 2);
+    let kinds: Vec<(&str, &str)> = r
+        .kind
+        .iter()
+        .map(|(n, k)| (n.as_str(), k.as_str()))
+        .collect();
+    assert_eq!(kinds, [(r.joined[0].as_str(), "local")]);
 }

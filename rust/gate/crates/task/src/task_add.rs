@@ -603,8 +603,18 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
     let utc = l7r_gate_core::record::repo::utc_now();
     // 477 T344: the tasks the filing tree is held for, and those its caller names, a run list's FOLLOW=1 parents
     let parents = parents(&common, root, env);
-    match l7r_shared::pool_hold::hold_filed_by(&common, &format!("{number} {tid}"), &utc, &parents)
-    {
+    // 477 T360: the filed task's own kind, as its line tags it, counts its own follow-ups in a run under its kind
+    let kind = l7r_gate_core::change_kind::lines(root, &number)
+        .get(&l7r_shared::speckit::tasks::id_key(tid))
+        .and_then(|line| l7r_gate_core::change_kind::of(line))
+        .and_then(Result::ok)
+        .map(|t| t.kind.word);
+    match l7r_shared::pool_hold::hold_filed_by(
+        &common,
+        &format!("{number} {tid}"),
+        &utc,
+        (&parents, kind),
+    ) {
         Ok(Some(line)) => said.stdout.push_str(&line),
         Ok(None) => {}
         Err(e) => {
