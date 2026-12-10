@@ -34,8 +34,8 @@ static SLASHES: LazyLock<Regex> = LazyLock::new(|| build(r"(?:^|\s)(//[/!]?)\s*P
 static HASH: LazyLock<Regex> = LazyLock::new(|| build(r"(?:^|\s)(#+)\s*PROCESS:(.*)$"));
 static HTML: LazyLock<Regex> = LazyLock::new(|| build(r"(<!--)\s*PROCESS:(.*?)-->"));
 /// An ident, bare or quoted in one pair of backticks (479 T37: clippy's `doc_markdown` machine fix, `make lint-fix`, quotes a doc
-/// line's ident so); `<IDENT>.<rule>` names one of its decision's rules (483 T11, plan D11), a citation of the decision.
-const NAME: &str = r"(?:`[A-Za-z][A-Za-z0-9_]*(?:\.[a-z][a-z0-9_]*)?`|[A-Za-z][A-Za-z0-9_]*(?:\.[a-z][a-z0-9_]*)?)";
+/// line's ident so).
+const NAME: &str = r"(?:`[A-Za-z][A-Za-z0-9_]*`|[A-Za-z][A-Za-z0-9_]*)";
 static NAMES: LazyLock<Regex> =
     LazyLock::new(|| build(&format!(r"^\s*({NAME}(?:\s*,\s*{NAME})*)")));
 
@@ -44,8 +44,6 @@ pub struct Citation {
     pub path: String,
     pub line: usize,
     pub names: Vec<String>,
-    /// Each name written `<IDENT>.<rule>`, as written but its backticks (483 T11, plan D11): its ident is among `names`.
-    pub rules: Vec<String>,
     /// The words after its names (483 plan D5), a leading `-` dropped and trimmed; none where the words end at the names.
     pub summary: Option<String>,
     /// Where it stands on its line, for `check process-idents --cite` (483 plan D6).
@@ -78,8 +76,8 @@ fn form(path: &str) -> Option<&'static Regex> {
 }
 
 /// The idents a citation's words name and their list's span in the words, none where the words open with a placeholder (`None`: no
-/// citation) - each a rule's `<IDENT>.<rule>` cut to its ident - and the rules as written.
-fn names(words: &str) -> Option<(Vec<String>, Vec<String>, std::ops::Range<usize>)> {
+/// citation).
+fn names(words: &str) -> Option<(Vec<String>, std::ops::Range<usize>)> {
     if words.trim_start().starts_with('<') {
         return None;
     }
@@ -89,20 +87,12 @@ fn names(words: &str) -> Option<(Vec<String>, Vec<String>, std::ops::Range<usize
         .flatten()
         .and_then(|c| c.get(1))
         .map_or(0..0, |m| m.range());
-    let written: Vec<&str> = words[span.clone()]
-        .split(',')
-        .map(|w| w.trim().trim_matches('`'))
-        .filter(|w| !w.is_empty())
-        .collect();
     Some((
-        written
-            .iter()
-            .map(|w| w.split('.').next().unwrap_or(w).to_owned())
-            .collect(),
-        written
-            .iter()
-            .filter(|w| w.contains('.'))
-            .map(|w| (*w).to_owned())
+        words[span.clone()]
+            .split(',')
+            .map(|w| w.trim().trim_matches('`'))
+            .filter(|w| !w.is_empty())
+            .map(str::to_owned)
             .collect(),
         span,
     ))
@@ -134,13 +124,12 @@ pub fn of(path: &str, text: &str) -> Vec<Citation> {
             // both groups take part in every match of the three forms
             let marker = caps.get(1).map_or(0..0, |m| m.range());
             let words = caps.get(2).map_or(0..0, |m| m.range());
-            if let Some((names, rules, list)) = names(&line[words.clone()]) {
+            if let Some((names, list)) = names(&line[words.clone()]) {
                 let at = words.start;
                 out.push(Citation {
                     path: path.to_owned(),
                     line: n + 1,
                     names,
-                    rules,
                     summary: summary(&line[at + list.end..words.end]),
                     place: Place {
                         marker: line[marker.clone()].to_owned(),

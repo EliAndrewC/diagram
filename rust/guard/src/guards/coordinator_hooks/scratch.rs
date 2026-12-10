@@ -1,4 +1,4 @@
-//! `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`, `scratch` (470 T102): THE COORDINATING SESSION READS A SCRATCHPAD FILE THROUGH BASH. A file the Read tool read is re-attached
+//! (g) `scratch` (470 T102): THE COORDINATING SESSION READS A SCRATCHPAD FILE THROUGH BASH. A file the Read tool read is re-attached
 //! whole after every compaction, however old: on 2026-12-04 four stale scratchpad files, 20,886 bytes - two morning-report drafts, the
 //! 12-03 handover, an old brief - came back into the coordinator's context though read a day earlier. A `cat`, `sed -n` or `grep`
 //! through Bash is a tool result, not a read file, and is not re-attached. So the main session's Read of a file under a Claude

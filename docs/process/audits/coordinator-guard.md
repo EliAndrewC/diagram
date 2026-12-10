@@ -26,7 +26,7 @@ promised to stop writing spec amendments and carrying changes itself "starting n
 
 Weighed and not taken: the rule on every main session (a session with no builder pool has nobody to hand the work to, so a clone
 with no pool passes, as pool-idle's rule does); a token inside the edited text as the Edit tool's escape (it would stand in the
-spec), so a reason stated in a Bash command opens ten minutes for edits; rule `COORDINATOR_ONLY_ORCHESTRATES.carries` in the gate's carry beside `LAND_HERE_OK` (only
+spec), so a reason stated in a Bash command opens ten minutes for edits; rule (c) in the gate's carry beside `LAND_HERE_OK` (only
 a hook's payload tells the main session from a subagent). 
 
 NOT SEEN, and why: a write a program makes inside itself, whose paths no word of the command names - `make` and its recipes; `git apply` (the paths are in the patch, which may come on stdin), `git checkout <rev> -- <path>` and `git restore`, `git cherry-pick`, `git merge` and `git stash pop` (the paths are in git's objects: naming them means running git inside the hook on every such call); a formatter (`cargo fmt`); a script run by name; a path only a shell variable or a computed Python expression names; a Python literal naming a file not yet on disk. The guard reads none of the git forms rather than the two whose paths the command can spell (`apply <file>`, `checkout <rev> -- <path>`): the reader is also the event log's `writes`, and a guard that sees some git writes and not others reads as one that sees them all. Rule (c) holds the carry those repairs follow. The replay's one miss is of this kind: 2026-11-28 17:03:53Z, a `git apply` of a patch of 462's plan.md (461 T148 would see the git forms, if the escapes' counts show them used to go around the guard).

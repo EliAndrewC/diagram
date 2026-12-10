@@ -70,27 +70,3 @@ fn the_spans_name_the_words_and_the_list_on_the_line() {
     let h = one("docs/a.md", &html);
     assert_eq!(&html[h.place.words.end..], "-->");
 }
-
-/// A citation of one of its decision's rules, `<IDENT>.<rule>` (483 T11; spec US6 scenario 6, FR-022; plan D11): the decision is
-/// cited, the rule kept as written, and the summary follows the rule, bare or backticked.
-#[test]
-fn a_rule_s_citation_cites_its_decision_and_keeps_the_rule() {
-    for (written, rule) in [
-        ("SOME_RULE.held_writes", "SOME_RULE.held_writes"),
-        ("`SOME_RULE.held_writes`", "SOME_RULE.held_writes"),
-    ] {
-        let line = format!("// {P} {written} - the rule");
-        let c = one("rust/gate/src/a.rs", &format!("{line}\n"));
-        assert_eq!(c.names, ["SOME_RULE"]);
-        assert_eq!(c.rules, [rule]);
-        assert_eq!(c.summary.as_deref(), Some("the rule"));
-        assert_eq!(&line[c.place.list.clone()], written);
-    }
-    let c = one(
-        "rust/gate/src/a.rs",
-        &format!("// {P} SOME_RULE, OTHER_RULE.a_rule\n"),
-    );
-    assert_eq!(c.names, ["SOME_RULE", "OTHER_RULE"]);
-    assert_eq!(c.rules, ["OTHER_RULE.a_rule"]);
-    assert_eq!(c.summary, None);
-}
