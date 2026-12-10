@@ -210,8 +210,10 @@ detached_build() {
   # build's own ceiling (the call that started it waits only its limit, detached as ever) - a test seam takes the machine's slots
   # only where it names its own directory
   . "$HERE/lib/build-slot.sh"
+  # GUARD_EDIT_OK: 477 T358 - the coordinator's own build waits AHEAD of every other taker (`build_slot_ahead_of`); no guard weakened
   if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
-    build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool -p l7r_guard" "${secs%.*}" "$TREE" l7r-guard
+    build_slot_ahead_of "$TREE"
+    build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool -p l7r_guard" "${secs%.*}" "$TREE" l7r-guard tool-build "$BUILD_SLOT_AHEAD"
   else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
   left=$(left); rc=124
   if [ "$left" != 0 ]; then

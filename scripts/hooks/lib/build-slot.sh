@@ -22,13 +22,18 @@
 # launcher) takes none, and writes its line marked nested, its holder's step already spanning it (461 T219). The lock is the open file's, so a launcher that dies
 # frees its slot; the caller closes it (`build_slot_drop`) before it execs the tool, or the tool would hold the slot for its whole run.
 
-# build_slot_take <who> [ceiling seconds] [tree] [name] [step]: a slot taken for the build about to start, waiting while every one is held (said
+# build_slot_take <who> [ceiling seconds] [tree] [name] [step] [ahead]: a slot taken for the build about to start, waiting while every one is held (said
 # each minute on stderr), and its START MARK written beside the slots (`_build_slot_mark`, 470 T49) - <tree>, <name> and <step> (default
 # `tool-build`) the ones its Phase line will name, so a reader joins the two. Sets BUILD_SLOT_FD (the held file's descriptor, empty for none), BUILD_SLOT_KIND (wide, small or none), BUILD_SLOT_T0 and
 # BUILD_SLOT_T1 (the wait's span in epoch seconds, empty where it never waited), BUILD_SLOT_UNDER (1 under a holder's mark) and exports L7R_BUILD_SLOT_HELD where one was taken.
+# THE COORDINATOR'S BUILD WAITS AHEAD (feature 477 T358): <ahead> non-empty - the caller's tree is the registry's coordinator
+# (`build_slot_ahead_of`) - holds the `ahead` file beside the slots from its first look until it holds a slot, so no other taker
+# takes a wide slot meanwhile (`rust/gate/crates/rustc/src/rustc/slot/ahead.rs` says why, with the 2026-12-10 figures); every other
+# call, finding `ahead` held, takes no wide slot until it has gone (the lane, under `L7R_TOOL_BUILD_SLOT=small`, stays its own).
+# Where a second coordinator build holds it, this one waits behind it as any other call does.
 build_slot_take() {
-  local who=$1 ceiling=${2:-${L7R_BUILD_SLOT_CEILING:-900}} tree=${3:-} name=${4:-} step=${5:-tool-build} wide=${L7R_BUILD_SLOTS:-2} small=${L7R_BUILD_SLOTS_SMALL:-1}
-  local dir=${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots} began now next=60000000 f fd i
+  local who=$1 ceiling=${2:-${L7R_BUILD_SLOT_CEILING:-900}} tree=${3:-} name=${4:-} step=${5:-tool-build} ahead=${6:-} wide=${L7R_BUILD_SLOTS:-2} small=${L7R_BUILD_SLOTS_SMALL:-1}
+  local dir=${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots} began now next=60000000 f fd i afd= behind
   BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_T1= BUILD_SLOT_UNDER=
   [ -n "${L7R_BUILD_SLOT_HELD:-}" ] && { BUILD_SLOT_UNDER=1; return 0; }
   # a knob that is no number reads as its default, as `slot.rs` reads it
@@ -44,12 +49,21 @@ build_slot_take() {
   for ((i = 0; i < wide; i++)); do files+=("slot-$i"); done
   began=${EPOCHREALTIME/[.,]/}
   while :; do
+    # ahead of the wide slots (477 T358): the coordinator's build takes `ahead` where it can; any call not holding it, where another holds it, is behind
+    behind=
+    if [ -n "$ahead" ] && [ -z "$afd" ] && { exec {afd}<> "$dir/ahead"; } 2>/dev/null; then
+      if flock -n "$afd" 2>/dev/null; then printf '%s\n' "$who" > "$dir/ahead"; else exec {afd}>&-; afd=; fi
+    fi
+    [ -z "$afd" ] && _build_slot_ahead_held "$dir" && behind=1
     for f in "${files[@]}"; do
+      [ -n "$behind" ] && [ "${f%%-*}" = slot ] && continue
       # (the group's redirection, not exec's: `exec {fd}<> f 2>/dev/null` would send the shell's stderr to /dev/null for good)
       if ! { exec {fd}<> "$dir/$f"; } 2>/dev/null; then
+        [ -n "$afd" ] && exec {afd}>&-
         echo "l7r-tools: no build slot to take (cannot open $dir/$f) - this tool build runs without one (feature 461 T207)" >&2; return 0
       fi
       if flock -n "$fd" 2>/dev/null; then
+        [ -n "$afd" ] && exec {afd}>&-
         printf '%s\n' "$who" > "$dir/$f"
         BUILD_SLOT_FD=$fd BUILD_SLOT_KIND=wide; [ "${f%%-*}" = small ] && BUILD_SLOT_KIND=small
         export L7R_BUILD_SLOT_HELD=1
@@ -62,16 +76,38 @@ build_slot_take() {
     now=${EPOCHREALTIME/[.,]/}
     [ -n "$BUILD_SLOT_T0" ] || BUILD_SLOT_T0=$(_build_slot_s "$began")
     if [ $((now - began)) -ge $((ceiling * 1000000)) ]; then
+      [ -n "$afd" ] && exec {afd}>&-
       BUILD_SLOT_T1=$(_build_slot_s "$now")
-      echo "l7r-tools: waited $(((now - began) / 1000000)) s on a build slot, the ceiling - this tool build runs without one; held by: $(_build_slot_holders "$dir" "${files[@]}")" >&2
+      echo "l7r-tools: waited $(((now - began) / 1000000)) s on a build slot, the ceiling - this tool build runs without one; held by: $(_build_slot_holders "$dir" "${files[@]}")${behind:+; waiting ahead: $(_build_slot_holders "$dir" ahead)}" >&2
       return 0
     fi
     if [ $((now - began)) -ge "$next" ]; then
-      echo "l7r-tools: waiting on a build slot, $(((now - began) / 1000000)) s so far (feature 461 T207); held by: $(_build_slot_holders "$dir" "${files[@]}")" >&2
+      echo "l7r-tools: waiting on a build slot, $(((now - began) / 1000000)) s so far (feature 461 T207); held by: $(_build_slot_holders "$dir" "${files[@]}")${behind:+; waiting ahead: $(_build_slot_holders "$dir" ahead)}" >&2
       next=$((next + 60000000))
     fi
     sleep "${L7R_BUILD_SLOT_POLL:-0.5}"
   done
+}
+
+# _build_slot_ahead_held <dir>: true where a build waits ahead (477 T358) - `ahead` held by another's lock at this look; no file, or
+# one that cannot be opened, is none ahead (a throughput rule, never a refusal)
+_build_slot_ahead_held() {
+  local afd2
+  [ -e "$1/ahead" ] || return 1
+  { exec {afd2}<> "$1/ahead"; } 2>/dev/null || return 1
+  if flock -n "$afd2" 2>/dev/null; then exec {afd2}>&-; return 1; fi
+  exec {afd2}>&-; return 0
+}
+
+# build_slot_ahead_of <tree>: BUILD_SLOT_AHEAD `ahead` where <tree> is the tree its registry holds under `coordinator` (the
+# coordinating session's, 477 T358), else empty - read as `tool-source.sh` reads the registry, with no process started
+build_slot_ahead_of() {
+  BUILD_SLOT_AHEAD=
+  declare -F tools_coordinator > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
+  tools_common_of "$1"; [ -n "$TOOLS_COMMON" ] || return 0
+  tools_coordinator "$TOOLS_COMMON"
+  [ -n "$TOOLS_COORD" ] && [ "$TOOLS_COORD" = "$1" ] && BUILD_SLOT_AHEAD=ahead
+  return 0
 }
 
 # build_slot_drop: the slot let go (the build ended), and the mark with it

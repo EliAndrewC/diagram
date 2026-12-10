@@ -78,6 +78,10 @@
 //! the containers' shared memory cap, as the sampler's fresh row reads it, leaves a wide build's 2.54 GiB plus 0.5; taken only where
 //! every counted slot is held, its start mark `room`. 461 T249 found CPU, not memory, binding two slots; the shared cap is the room's
 //! gate, never a fixed third.
+//!
+//! THE COORDINATOR'S BUILD WAITS AHEAD (feature 477 T358, `slot/ahead.rs`): while a build waiting for a wide slot holds the `ahead`
+//! file beside the slots - the coordinating session's own tool build, the GM's message waiting on its call - no other taker takes a
+//! counted wide slot, so the next one freed is that build's; the lane and the room slot are not touched.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -89,6 +93,7 @@ use std::time::{Duration, Instant, SystemTime};
 use super::runlock::{Clock, Wall};
 use super::World;
 
+pub(super) mod ahead;
 pub(super) mod mark;
 pub(super) mod room;
 
@@ -303,9 +308,15 @@ fn slot_file(slots: &Slots, i: usize) -> PathBuf {
 }
 
 /// The first free slot, taken and signed with `who` - a room slot past the count only where every counted one is held and the
-/// shared cap has room (feature 472 T11); none where every one is held; an error where there are no slots to ask.
+/// shared cap has room (feature 472 T11); none where every one is held; an error where there are no slots to ask. No counted wide
+/// slot while a build waits ahead (477 T358, `ahead.rs`).
 fn first_free(slots: &Slots, who: &str) -> Result<Option<Hold>, String> {
-    for i in 0..slots.count {
+    let counted = if ahead::waiting(slots) {
+        0
+    } else {
+        slots.count
+    };
+    for i in 0..counted {
         if let Some(file) = lock_at(slots, i, who)? {
             return Ok(Some(Hold::of(file)));
         }
@@ -358,9 +369,14 @@ fn holders(slots: &Slots) -> String {
 /// starts a crate, and while it holds a slot itself (`prewarm.rs`) - with none spare it starts no further crate, the one in flight
 /// finished first (feature 451 T336: a build is never cut). Every tree's holders are seen, whatever slot code they run: the lock
 /// is the file's. The look holds the slot for the length of one `flock` start, so a call looking at that instant may wait a poll
-/// more.
+/// more. No counted wide slot is spare while a build waits ahead (477 T358, `ahead.rs`).
 pub(super) fn spare(slots: &Slots) -> bool {
-    (0..slots.open()).any(|i| {
+    let from = if ahead::waiting(slots) {
+        slots.count
+    } else {
+        0
+    };
+    (from..slots.open()).any(|i| {
         std::fs::OpenOptions::new()
             .read(true)
             .write(true)

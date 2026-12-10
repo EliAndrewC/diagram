@@ -212,8 +212,10 @@ elif stale; then
   # and writes a line only where it names its own (`L7R_BUILD_SLOT_DIR`, `L7R_TOOL_PHASE_GATE`)
   . "$HERE/../hooks/lib/build-slot.sh"
   seam=${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}
+  # the coordinator's own build waits AHEAD of every other taker (477 T358, `build_slot_ahead_of`): the GM's message waits on its call
   if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
-    HOME=$real build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}" "" "$TREE" "${BIN##*/}"
+    build_slot_ahead_of "$TREE"
+    HOME=$real build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}" "" "$TREE" "${BIN##*/}" tool-build "$BUILD_SLOT_AHEAD"
   else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   err=$(mktemp); build; rc=$?

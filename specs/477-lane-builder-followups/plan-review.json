@@ -2460,6 +2460,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T358 (the coordinator's own tool builds waited for a wide build slot behind builders' checks and pre-warms, the GM's message waiting on the call, 2026-12-10)": {
+   "sha256": "6274ecca64a94530ce3e93a9c7e5cd29e227a658f562b34fbd9e1cd0127ffe0e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T358 Approach (checklist part A)": {
+   "sha256": "f537e13f701cc50b090b7370241e73635362c2fcf08b47eea92a1e19fecd5a91",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6253,6 +6265,58 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Narrows T359 against its task line, which names process-idents 14.1 s, and leaves the main remaining cost of the GM's complaint (medians 10.8 to 9.4 s). The block's reasons (another crate, needs its own profile) would not by themselves make it legitimate. What does is the GM's 2026-12-10 words: follow-ups filed from the asked work are to be done too, 'so that the things I have already asked to be done are actually done instead of only partially done'. T363 is filed as a follow-up of this work, so it falls in that run at any depth: the cost is deferred to a filed task, not dropped. 'lands before none' is read as gating nothing, not as parking. A slow check is also not a defect under XIV's definition (a wrong outcome), so no known defect is carried. T363's filing is taken on the block's word; task-lines.md does not carry it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T358 (the coordinator's own tool builds waited for a wide build slot behind builders' checks and pre-warms, the GM's message waiting on the call, 2026-12-10)",
+    "### T358 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T358-D1",
+     "summary": "A coordinator-tree build waiting for a wide slot holds a new `ahead` file; while it is held no other taker (shell or Rust: checks, small-lane overflow, pre-warms) takes a counted wide slot, so the next freed slot is the coordinator's.",
+     "class": "within",
+     "why": "Answers the GM's 2026-12-10 question about why his messages wait minutes for the coordinator: the measured cause is the coordinator's tool build queued behind builders' checks and pre-warms. Giving it the next slot is the direct remedy and drops nothing the GM asked for."
+    },
+    {
+     "id": "T358-D2",
+     "summary": "Reorder the queue rather than add a coordinator slot of its own, keeping the slots' memory budget.",
+     "class": "within",
+     "why": "A choice of mechanism inside the remedy; the GM asked for nothing about extra build capacity, and the wait is shortened either way."
+    },
+    {
+     "id": "T358-D3",
+     "summary": "Only the l7r-gate.sh build and l7r-guard.sh's guard build take `ahead`; tool-source.sh's detached refresh of develop's tools does not.",
+     "class": "within",
+     "why": "The purpose is a GM message not waiting on a call; a detached build that no call waits on does not hold the GM's message, so leaving it out does not reduce what was asked."
+    },
+    {
+     "id": "T358-D4",
+     "summary": "The room slot (472 T11) and the small lane are left to their takers; `ahead` blocks only counted wide slots.",
+     "class": "within",
+     "why": "The coordinator's build takes neither, so blocking them would not shorten its wait; nothing the request reaches is excluded."
+    },
+    {
+     "id": "T358-D5",
+     "summary": "At most one coordinator build waits ahead; a second waits behind the first.",
+     "class": "within",
+     "why": "Ordering detail of the mechanism; every coordinator build still goes ahead of builders' work."
+    },
+    {
+     "id": "T358-D6",
+     "summary": "Live after-measurement deferred until the change reaches develop's tools (next day's coordinator slot-wait lines against 4,070 s/day); done in-tree is case 16 and the Rust test passing.",
+     "class": "within",
+     "why": "The measurement is still owed and named; it can only be taken once the tools are live. Nothing is narrowed."
+    },
+    {
+     "id": "T358-D7",
+     "summary": "Ordered after 477 T353 and T357, beside T359 and T361; T361 removes coordinator builds and this task shortens the wait of those that remain; T357's escalation route left untouched.",
+     "class": "within",
+     "why": "Ordering and a split of work between sibling tasks; the remedy as a whole is not narrowed."
     }
    ]
   }

@@ -554,3 +554,56 @@ fn a_take_of_every_slot_says_its_wait_and_runs_with_what_it_holds_where_one_cann
         "{line}"
     );
 }
+
+/// THE COORDINATOR'S BUILD WAITS AHEAD (477 T358): while a waiter holds the `ahead` file - the coordinator's own tool build, waiting
+/// for a wide slot (`scripts/hooks/lib/build-slot.sh`) - no other taker takes a counted wide slot, so the next one freed is its: a
+/// check's take waits, the pre-warm finds none spare and takes none, and the small lane is not touched.
+#[test]
+fn a_build_waiting_ahead_is_given_the_next_counted_wide_slot() {
+    let dir = scratch("slot-ahead");
+    std::fs::create_dir_all(&dir).unwrap();
+    let ahead = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(dir.join("ahead"))
+        .unwrap();
+    assert!(matches!(
+        crate::rustc::slot::try_lock("flock", &ahead),
+        crate::rustc::slot::Try::Got
+    ));
+    let wide = quick(&dir, 2);
+    assert!(
+        !crate::rustc::slot::spare(&wide),
+        "no slot is spare to a pre-warm"
+    );
+    assert!(crate::rustc::slot::free_now(&wide, "pre-warm\n").is_none());
+    let lane = Slots {
+        stem: "small",
+        ..quick(&dir, 1)
+    };
+    assert!(
+        take(&lane, "small\n", &mut quiet).hold.is_some(),
+        "the lane is not the coordinator's"
+    );
+    let (patient, waiting) = telling(&dir, 2);
+    let (tell, told) = channel();
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            let _ = tell.send(take(&patient, "check\n", &mut quiet));
+        });
+        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        assert!(told.try_recv().is_err(), "a check's take waits behind it");
+        drop(ahead);
+        let got = told.recv_timeout(Duration::from_secs(30)).unwrap();
+        assert!(
+            got.hold.is_some() && got.waited.is_some(),
+            "and takes a slot once it has gone"
+        );
+    });
+    assert!(
+        crate::rustc::slot::spare(&wide),
+        "with none ahead a free slot is spare again"
+    );
+}

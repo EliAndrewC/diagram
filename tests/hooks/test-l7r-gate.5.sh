@@ -245,4 +245,49 @@ L7R_GUARD_TARGET="$TMP/ctarget" L7R_GUARD_CARGO="$TMP/cargo15" "$C/tests/hooks/g
 is "guard cases, a red cargo: its code the script's" 3 "$rc"
 has "guard cases, a red cargo: its code on the line" ":3:l7r_guard" "$(last "$PHASES")"
 
+# 16. THE COORDINATOR'S OWN TOOL BUILD WAITS AHEAD (477 T358): a build in the registry's coordinator tree that finds every wide slot
+# held holds the slot directory's `ahead` file while it waits, so no other taker (a check, a pre-warm, another tree's tool build)
+# takes the next wide slot freed - its 2026-12-10 13:22:35Z builder-brief waited 131 s while pre-warms took slot after slot. Every
+# other tree's build, finding `ahead` held, waits until it has gone even with a wide slot free; the coordinator's lets it go once it
+# holds a slot. Its world: a checkout M16, its coordinator tree R16 under .worktrees/, the registry naming R16 under `coordinator`
+M16="$TMP/diagram16"; R16="$M16/.worktrees/coordinator"; git init -q -b main "$M16"; echo v > "$M16/VERSION"; git -C "$M16" add -A
+git -C "$M16" commit -qm v; echo .worktrees/ >> "$M16/.git/info/exclude"; git -C "$M16" worktree add -q -b coordinator "$R16"
+printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$R16" > "$M16/.git/builder-pool.json"
+mkdir -p "$R16/scripts/gates" "$R16/scripts/hooks/lib" "$R16/rust/gate" "$R16/rust/guard"
+cp "$ROOT/scripts/gates/l7r-gate.sh" "$R16/scripts/gates/"; cp "$ROOT/scripts/hooks/l7r-guard.sh" "$R16/scripts/hooks/"
+cp "$ROOT/scripts/hooks/lib/"*.sh "$R16/scripts/hooks/lib/"
+: > "$R16/rust/Cargo.toml"; : > "$R16/rust/Cargo.lock"; : > "$R16/rust/gate/lib.rs"; : > "$R16/rust/guard/lib.rs"
+ahead_free() { flock -n "$SLOTS/ahead" true 2>/dev/null && echo free || echo held; }
+# (a) slots free: the coordinator's build takes one at once, and holds no `ahead` after
+fresh
+L7R_GATE_TARGET="$TMP/target16" "$R16/scripts/gates/l7r-gate.sh" x > /dev/null 2> "$TMP/err"
+is "coordinator build, slots free: a wide slot taken" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+is "coordinator build, slots free: nothing left ahead" free "$(ahead_free)"
+# (b) every wide slot held: it waits holding `ahead`, takes the first freed, then lets `ahead` go
+fresh; rm -rf "$TMP/target16"; hold slot-0 slot-1
+L7R_GATE_TARGET="$TMP/target16" "$R16/scripts/gates/l7r-gate.sh" x > /dev/null 2> "$TMP/err" &
+coord=$!
+for _ in $(seq 100); do [ "$(ahead_free)" = held ] && break; sleep 0.05; done
+is "coordinator build, every wide slot held: it waits ahead" held "$(ahead_free)"
+kill "$HELD_slot_1"; wait "$coord"
+is "coordinator build: the freed slot is its" "mark=1 small-0:free slot-0:held slot-1:held" "$(last "$CALLS")"
+is "coordinator build: ahead let go once it held a slot" free "$(ahead_free)"
+release
+# (c) another tree's build finds `ahead` held: it takes no free wide slot until `ahead` has gone, and its wait is booked
+fresh; hold ahead
+( sleep 0.6; kill "$HELD_ahead" ) &
+gate x > /dev/null
+is "another tree's build behind a waiter ahead: built once it had gone" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+has "another tree's build behind a waiter ahead: its wait a slot-wait line" "slot-wait:" "$(last "$PHASES")"
+release
+# (d) the coordinator's guard build waits ahead too (its detached build, 136 s with a 79 s slot wait at 2026-12-10 13:29Z)
+fresh; hold slot-0 slot-1
+touch "$R16/rust/guard/lib.rs"
+echo '{}' | L7R_GUARD_BUILD_SECS=1 L7R_GUARD_TARGET="$TMP/g16" L7R_GUARD_CARGO="$TMP/cargo" "$R16/scripts/hooks/l7r-guard.sh" Stop > /dev/null 2>&1
+for _ in $(seq 100); do [ "$(ahead_free)" = held ] && break; sleep 0.05; done
+is "coordinator guard build, every wide slot held: it waits ahead" held "$(ahead_free)"
+release
+flock -w 20 "$TMP/g16/guard.lock" true
+is "coordinator guard build: ahead let go once it held a slot" free "$(ahead_free)"
+
 exit $FAILED
