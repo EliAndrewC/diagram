@@ -28,3 +28,5 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > should be a bulleted list with things like "Weighed" being bolded.
 >
 > And I don't see why "Measurement runs" is its own separate section within that document.  Shouldn't each measurement run be a `Measurements:` bulleted list within a previous section, since presumably each of them is tied to one of those entries?
+
+> In the main CLAUDE.md it says "in its clone" which sounds like a reference to the old system of clones.  Other than that the reference CLAUDE.md looks good - when we eventually do the rewrite to the new format we should watch out for referneces to the old system of clones.
