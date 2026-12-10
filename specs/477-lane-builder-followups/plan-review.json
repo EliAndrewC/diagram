@@ -2645,6 +2645,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T371 (T356 left: the pool-idle ranking's log-derived facts, kept by the logs' growth)": {
+   "sha256": "104a95b48cd15d9432231511e6ff165a1c66dfaba219754825a86390d0de04a1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T371 Approach (checklist part A)": {
+   "sha256": "1190f3c27389adda7ad9e40619068eda7507b8fe50ba800e2a34589b804f165d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7018,6 +7030,89 @@
      "summary": "Red-first counts git calls through a test-only thread-local ASKED in process_idents.rs.",
      "class": "within",
      "why": "Enforces the requested behavior (one grep per run); a check that fails only when the fix is absent."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T371 (T356 left: the pool-idle ranking's log-derived facts, kept by the logs' growth)",
+    "### T371 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T371 Approach: kept line index",
+     "summary": "A kept per-log index (device, inode, offset, kept::TAIL hash, spans of lines holding a token) scanned only over appended bytes; a foreign/torn index, a rewritten, shorter or other-inode log is rescanned from its start; an unended last line is reread until it ends.",
+     "class": "within",
+     "why": "Design of the index the GM asked for (2026-12-10, 477#1: 'build a queryable index ... instead of ... recomputation every time'); the rescan cases keep answers right and narrow nothing."
+    },
+    {
+     "id": "T371 Decision: one token set per log",
+     "summary": "One token set per log (LANE_READ, POOL_READ) serves the Stop's rules and the ranking from one parse, each a superset of the lines any reader matches.",
+     "class": "within",
+     "why": "Design choice inside the request; answers unchanged by construction."
+    },
+    {
+     "id": "T371 Decision: lines kept, facts not folded",
+     "summary": "Deviates from the task line's 'fold the appended lines' into each fact: the index keeps which lines are read; every reader (offer_in, facts_in, on_main::read_from, open_in, batches, Mentions, hand-ins) still re-parses and recomputes over every kept line (8,254 lane + 7,291 pool lines) on every Stop, because folding each fact 'would rewrite each reader'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM (2026-12-10, 477#1) asked for an index so the hook stops doing 'a ridiculous amount of recomputation every time' and said to fix it 'no matter what', and (same day) that the work be 'actually done instead of only partially done'. The block's quote of him is elided: in full it is about checking 'the still open features and new features since the last time', so it does not license an index over log bytes that still recomputes every fact. The stated reason (a fold would rewrite each reader) is implementation cost, which never makes an exception legitimate. The premise that saves it, 'What is left is not log-derived', is contradicted by the block's own figures: 570M + ~700M + 73M is about 1,343M of 1,926M, leaving about 580M unattributed, 230M of it the log parse (lane_log::objects) itself. The readers the task line names (offer_in 228M, facts_in 133M, read_from 132M) have no after-figures. The since-last-time part shows no gain: warm 1,926M against cold 1,892M, and no-tree-free rose from 707M to 732M, so the drop comes from the line filter alone. T374 covers only open_in's 73M. The log-derived residue is neither measured as negligible nor filed, so this part of the request is dropped. Fix: either fold the readers' facts over the appended lines, or measure each named reader's cost after T371 and the remaining log parse, and file whatever is not negligible as a task beside T373-T375. Either way, correct the 'not log-derived' sentence to match the figures."
+    },
+    {
+     "id": "T371 Decision: target not met, rest filed as T373/T374/T375",
+     "summary": "The free-tree Stop falls to 1.89-1.93G, not under 0.5G; the transcript's backward reads (570M), the spec-side ranking (~700M) and open_in's passes (73M) are filed as T373, T375 and T374 and ordered before T375/T369.",
+     "class": "within",
+     "why": "Filed and ordered follow-ups are inside the GM's run ('every follow-up filed from them, at any depth', 2026-12-10). The 0.5G target is the session's, not the GM's, so missing it is not itself a finding. The unfiled log-derived residue is covered by the decision above."
+    },
+    {
+     "id": "T371 Approach: no engine-speed checklist",
+     "summary": "A [perf] task on the builders' loop, not the engine; no engine-speed checklist owed.",
+     "class": "within",
+     "why": "Procedural classification; narrows nothing the GM asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T371 (T356 left: the pool-idle ranking's log-derived facts, kept by the logs' growth)",
+    "### T371 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T371 Approach: kept line index",
+     "summary": "Each log keeps an index (inode, offset, tail hash, spans of lines holding a token of the reading's set); a reading scans only bytes appended since the kept offset, rescans from the start on a rewrite, foreign or torn index; the Stop's rules and the ranking read through it.",
+     "class": "within",
+     "why": "This is the index the GM asked for, consulted for what is new since the last time (477#1, 2026-12-10), with answers unchanged."
+    },
+    {
+     "id": "T371 Decision: lines kept now, each reader's facts folded as T377",
+     "summary": "This task folds which lines are read over the appended bytes; folding each reader's facts (offer_in, facts_in, on_main::read_from, done_lines, the parse; about 676M measured) is filed as T377, landing before T375.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows T371's task line, not the GM's request. Round 1 blocked this because the work was dropped on a cost argument ('would rewrite each reader') and the left-over list wrongly said the remainder was not log-derived. Now the remainder is named, measured and filed as T377, and the GM's own words cover a follow-up like that: the run is the six items and 'every follow-up filed from them, at any depth', 'so that ... the things that I have already asked to be done are actually done instead of only partially done' (2026-12-10). The recomputation the GM wants fixed 'no matter what' is still owed within the run he ordered done, so the purpose stands. The work is scheduled in a later task, not carved out."
+    },
+    {
+     "id": "T371 Decision: one token set a log for the whole reading",
+     "summary": "The rules and the ranking share one parse over one superset token set a log, rather than one set a reader.",
+     "class": "within",
+     "why": "An implementation choice that keeps answers unchanged and avoids parsing shared lines twice. Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T371 Decision: target not met, remainder filed",
+     "summary": "The free-tree Stop falls from 2.19-2.26G to 1.89-1.93G instructions, not under 0.5G. The rest is itemised and filed: T377 (log-derived facts, ~676M), T373 (transcript backward reads, 570M), T375 (spec-side ranking, ~700M), T374 (open_in passes, 73M).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM expects hooks to take a fraction of a second, and 'at least worth asking why' when they do not. The block answers why with a measured breakdown, and every part of the gap is filed as a follow-up in the run the GM ordered done at any depth. No part of the gap is declared acceptable or left unfiled. The earlier text's false claim that the remainder was 'not log-derived' is corrected."
+    },
+    {
+     "id": "T371 Approach: checklist goal, constraints, order, exits",
+     "summary": "Goal: parse only the lines read and scan only what was appended, with the same answers. Constraints: answers unchanged, append-only logs, 100% coverage. Order: after T356, before T373/T374/T375. Exits: a callgrind drop with identical answers.",
+     "class": "within",
+     "why": "Restates the approach and the GM's 477#1 ask. Nothing is narrowed."
     }
    ]
   }

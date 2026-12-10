@@ -66,6 +66,14 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T376 [kind: structural/tooling] rust/guard/shared/src/builder_queue/policy.rs is 1,006 lines on staging 37a738ea58 (+6 past the 1,000-line bar, grown by 477 T356 26d9100746): check-file-scale and checks::file_scale::tests::the_repository_itself_is_under_the_bar fail in every tree based on staging; split it into a directory-module (found by 477 T363's builder-checks, 2026-12-10)
       research: rendering
+- [ ] T373 [kind: speed/tooling] T371 left: the free-tree pool-idle Stop's transcript reads - launched::newest 347M and set_down_hooks::last_words::still_running 223M (transcript::backward::lines) of a 1.93G-instruction Stop after T371 (callgrind 2026-12-10, sandbox with the coordinator transcript's last 30 MB), both reading the transcript backward each Stop; keep their answers by the transcript's growth as T371 keeps the logs, rust/guard/src/guards/pool_idle_hooks/launched.rs, rust/guard/shared/src/guards/set_down_hooks/last_words.rs
+      research: rendering
+- [ ] T374 [kind: speed/tooling] T371 left: repairs::open_in's per-entry passes over the pool's done lines - 271,041 Value lookups (73M of its 165M instructions, callgrind 2026-12-10 after T371) from the later-hand-in, own-commit and repair_of scans an entry; index the done lines once by repair, commit and task, rust/guard/shared/src/builder_queue/repairs.rs
+      research: rendering
+- [ ] T375 [kind: speed/tooling] T371 left: the ranking's spec-side readings in the free-tree Stop - gather_passed 221M, set_down_hooks open_where/waits/active about 270M, Reads::preload 98M, kept::write 74M of a 1.93G-instruction Stop (callgrind 2026-12-10 after T371), none log-derived; the per-feature ranking split (T346 design point 3) or their own memo, rust/guard/shared/src/builder_queue/policy/, rust/guard/shared/src/guards/set_down_hooks/
+      research: rendering
+- [ ] T377 [kind: speed/tooling] T371 left: the readers' log-derived facts folded over the appended lines, not recomputed from the kept lines each Stop - after T371 (callgrind 2026-12-10, sandbox free-tree Stop 1,926M) repairs::offer_in 185M, facts::facts_in 106M, on_main::read_from 100M, lane_log::done_lines 55M, and the kept lines' parse lane_log::objects 230M (8,254 lane and 7,291 pool lines); keep each fact (hand-ins, moots, answers, spans, batches, Mentions, ejects by repair) in <common>/l7r-cache beside T371's index, rust/guard/shared/src/builder_queue/{repairs.rs,facts.rs,policy/on_main.rs}, rust/guard/shared/src/lane_log.rs
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

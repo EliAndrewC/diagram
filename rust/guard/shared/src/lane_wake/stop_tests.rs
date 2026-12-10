@@ -140,3 +140,41 @@ fn a_stop_parses_only_the_lines_its_rules_read() {
     assert_eq!(answers(&rules), answers(&whole));
     assert_eq!((rules.lane_read().len(), rules.pool_read().len()), (1, 1));
 }
+
+// GUARD_EDIT_OK: 477 T371 - a slow guard: the reading's logs kept by their growth, only the lines a reader reads
+/// 477 T371: the logs as every reader of a reading gets them - the ranking's reads and its offer too - hold only the lines one of
+/// them can read: a `knob` in the lane's log, a `prewarm` in the pool's, is read by none.
+#[test]
+fn a_reading_parses_no_line_its_readers_never_read() {
+    let t = TempDir::new("lane-reading-lines");
+    let (common, _) = world(&t);
+    let lane = super::dir(&common).join(super::FILE);
+    let pool = common.join(super::POOL_LOG);
+    let mut text = std::fs::read_to_string(&lane).unwrap();
+    text.push_str(&format!("{}\n", json!({"event": "knob", "name": "x"})));
+    std::fs::write(&lane, text).unwrap();
+    let mut text = std::fs::read_to_string(&pool).unwrap();
+    text.push_str(&format!("{}\n", json!({"event": "prewarm", "tree": "/t"})));
+    std::fs::write(&pool, text).unwrap();
+    let (lane, pool) = super::Reading::new(common).logs();
+    assert_eq!((lane.len(), pool.len()), (1, 1));
+}
+
+/// 477 T371: a reading keeps the lines it read by the log's growth (`<common>/l7r-cache`), and the next reads on from there: a
+/// line appended since is read, the kept ones still served.
+#[test]
+fn a_reading_keeps_its_lines_by_the_logs_growth() {
+    let t = TempDir::new("lane-reading-kept");
+    let (common, _) = world(&t);
+    let _ = super::Reading::new(common.clone()).logs();
+    let kept = std::fs::read_dir(common.join("l7r-cache")).map_or(0, Iterator::count);
+    assert_eq!(kept, 2, "one index a log");
+    let lane = super::dir(&common).join(super::FILE);
+    let mut text = std::fs::read_to_string(&lane).unwrap();
+    let batch = json!({"event": "batch", "batch": "461-2", "changes": []});
+    text.push_str(&format!("{batch}\n"));
+    std::fs::write(&lane, text).unwrap();
+    let (lane, pool) = super::Reading::new(common).logs();
+    assert_eq!((lane.len(), pool.len()), (2, 1));
+    assert_eq!(lane[1]["batch"], "461-2");
+}

@@ -19,7 +19,8 @@ use serde_json::Value;
 
 use super::{dir, FILE, POOL_LOG};
 use crate::builder_queue::repairs::Repair;
-use crate::lane_log::{lines_of, lines_with, Batch, HandIn}; // GUARD_EDIT_OK: 477 T356 - the rules' lines // GUARD_EDIT_OK: feature 477 T257 - the lane's batches kept once a Stop
+use crate::lane_log::kept::lines_kept; // GUARD_EDIT_OK: 477 T371 - the read lines kept by the logs' growth
+use crate::lane_log::{lines_of, Batch, HandIn}; // GUARD_EDIT_OK: feature 477 T257 - the lane's batches kept once a Stop
 
 /// The lane under one git common directory, read once: its log, the pool's log and its waiting hand-ins, each at its first use.
 #[derive(Debug)]
@@ -40,9 +41,6 @@ pub struct Reading {
     open: OnceCell<Vec<Repair>>,
     // GUARD_EDIT_OK: feature 477 T249 - the waiting hand-ins origin/main holds, asked once a Stop in two spawns
     on_main: OnceCell<HashSet<String>>,
-    // GUARD_EDIT_OK: feature 477 T356 - the two logs' lines the Stop's rules read, where neither was parsed whole
-    lane_rules: OnceCell<Vec<Value>>,
-    pool_rules: OnceCell<Vec<Value>>,
 }
 
 impl Reading {
@@ -61,8 +59,6 @@ impl Reading {
             repairs: OnceCell::new(), // GUARD_EDIT_OK: 477 T323 - the ledger parsed once a Stop
             open: OnceCell::new(),
             on_main: OnceCell::new(),
-            lane_rules: OnceCell::new(), // GUARD_EDIT_OK: feature 477 T356 - the rules' lines, read at the first ask
-            pool_rules: OnceCell::new(),
         }
     }
 
@@ -72,18 +68,31 @@ impl Reading {
         &self.common
     }
 
-    /// The lane's log, parsed at the first ask.
+    // GUARD_EDIT_OK: 477 T371 - a slow guard: the logs' lines a reader of the reading reads, kept by the logs' growth
+    /// The lane's log as every reader of this reading reads it, parsed at the first ask: its lines holding a token of
+    /// [`LANE_READ`], kept by the log's growth ([`crate::lane_log::kept`], 477 T371).
     #[must_use]
     pub fn lane(&self) -> &[Value] {
-        self.lane
-            .get_or_init(|| Arc::new(lines_of(&dir(&self.common).join(FILE))))
+        self.lane.get_or_init(|| {
+            Arc::new(lines_kept(
+                &dir(&self.common).join(FILE),
+                &self.common,
+                &LANE_READ,
+            ))
+        })
     }
 
-    /// The pool's log, parsed at the first ask (470 T143).
+    /// The pool's log as every reader of this reading reads it, parsed at the first ask (470 T143): its lines holding a token of
+    /// [`POOL_READ`], kept by the log's growth (477 T371).
     #[must_use]
     pub fn pool(&self) -> &[Value] {
-        self.pool
-            .get_or_init(|| Arc::new(lines_of(&self.common.join(POOL_LOG))))
+        self.pool.get_or_init(|| {
+            Arc::new(lines_kept(
+                &self.common.join(POOL_LOG),
+                &self.common,
+                &POOL_READ,
+            ))
+        })
     }
 
     /// The lane's log and the pool's, parsed at the first ask, shared with the ranking's reads (470 T148:
@@ -189,37 +198,60 @@ impl Reading {
     }
 
     // GUARD_EDIT_OK: feature 477 T356 - a slow guard: the lane and hold rules parse only the lines they read
-    /// The lane's log as its Stop rules read it (477 T356): the whole log where something parsed it already (the ranking's reads,
-    /// a free tree's Stop), else only its lines holding a token of [`LANE_RULES`]. WHY: a Stop with no tree free asks the lane
-    /// and hold rules alone, and parsing the whole 6 MB log was most of its 697M instructions (callgrind 2026-12-10); the lines
-    /// they read are about 54% of its bytes. Every rule's answer is the whole log's (the tokens' doc).
+    // GUARD_EDIT_OK: 477 T371 - one parse of the read lines for the rules and the ranking alike, kept by the log's growth
+    /// The lane's log as its Stop rules read it (477 T356): [`Reading::lane`], whose lines (a token of [`LANE_READ`]) hold every one
+    /// of [`LANE_RULES`]', so the rules and the ranking share one parse of one kept reading (477 T371). WHY: a Stop with no tree free
+    /// asks the lane and hold rules alone, and parsing the whole 6 MB log was most of its 697M instructions (callgrind 2026-12-10).
     #[must_use]
     pub fn lane_read(&self) -> &[Value] {
-        if let Some(whole) = self.lane.get() {
-            return whole;
-        }
-        self.lane_rules
-            .get_or_init(|| lines_with(&dir(&self.common).join(FILE), &LANE_RULES))
+        self.lane()
     }
 
-    /// The pool's log as the lane's Stop rules read it (477 T356): the whole log where something parsed it already, else only its
-    /// lines holding a token of [`POOL_RULES`] - the hand-ins and the briefs' kinds ([`crate::lane_log::hand_ins`]).
+    /// The pool's log as the lane's Stop rules read it (477 T356): [`Reading::pool`], whose lines hold every one of [`POOL_RULES`]' -
+    /// the hand-ins and the briefs' kinds ([`crate::lane_log::hand_ins`]).
     #[must_use]
     pub fn pool_read(&self) -> &[Value] {
-        if let Some(whole) = self.pool.get() {
-            return whole;
-        }
-        self.pool_rules
-            .get_or_init(|| lines_with(&self.common.join(POOL_LOG), &POOL_RULES))
+        self.pool()
     }
 
-    /// Whether the lane's log holds any line (what the lane holds in phase 1 asks): asked of [`Reading::lane_read`], and of the
-    /// whole log only where none of its lines is a rule's.
+    /// Whether the lane's log holds any line (what the lane holds in phase 1 asks): asked of [`Reading::lane`], and of the whole log
+    /// only where none of its lines is a reader's.
     #[must_use]
     pub fn lane_has_lines(&self) -> bool {
-        !self.lane_read().is_empty() || !self.lane().is_empty()
+        !self.lane().is_empty() || !lines_of(&dir(&self.common).join(FILE)).is_empty()
     }
 }
+
+// GUARD_EDIT_OK: 477 T371 - the tokens of the lines every reader of a reading reads, the ranking's beside the rules'
+/// THE LANE LOG'S LINES A READING'S READERS READ (477 T371), a superset by quoted text: [`LANE_RULES`]' and the ranking's - the
+/// runner's owed and linted repairs (`repair`, `repairs::runner`), a taking's conflict (`take-main`, `repairs::staged`), a revert's
+/// changes (`with`, `staged::revert_of`) and a fold (`into`, `repairs::folded`). A fixup, an arbiter's `stop` and a reviewed `owed`
+/// line carry their `batch`. Read by none: the correctness tier's `run` and `moved`, `rebuilt`, the runner's own `start` and
+/// `stop`, `knob`, an `owed` line naming no batch or repair (about 44% of the log's bytes on 2026-12-10).
+pub const LANE_READ: [&str; 11] = [
+    "\"batch\"",
+    "\"changes\"",
+    "\"set\"",
+    "\"landed\"",
+    "\"ejected\"",
+    "\"change\"",
+    "\"heartbeat\"",
+    "\"repair\"",
+    "\"take-main\"",
+    "\"with\"",
+    "\"into\"",
+];
+
+/// THE POOL LOG'S LINES A READING'S READERS READ (477 T371): [`POOL_RULES`]' and the moots the ranking reads (`moot`,
+/// [`crate::lane_log::moots`]). Read by none: `prewarm`, `lane`, `release` and the refusals (about 36% of its bytes).
+pub const POOL_READ: [&str; 6] = [
+    "\"done\"",
+    "\"take\"",
+    "\"make\"",
+    "\"adopt\"",
+    "\"brief\"",
+    "\"moot\"",
+];
 
 // GUARD_EDIT_OK: feature 477 T356 - the tokens of the lines the lane and hold rules read
 /// THE LANE LOG'S LINES THE STOP'S RULES READ (477 T356), a superset by quoted text: the batches (a line carrying `batch`,

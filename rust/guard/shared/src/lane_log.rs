@@ -43,6 +43,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
+pub mod kept; // GUARD_EDIT_OK: 477 T371 - a slow guard: the logs' lines a reader reads, kept by the logs' growth
 pub mod write;
 
 /// A JSON-lines file's objects: none for a missing file, and a line that does not parse - the torn last line of a killed writer -
