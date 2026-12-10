@@ -36,8 +36,8 @@ fn grow(t: &Path, text: &str) {
     f.write_all(text.as_bytes()).unwrap();
 }
 
-/// The facts and the bytes folded, the kept file at its place under the stamp `v1`.
-fn read(t: &Path) -> (Vec<String>, u64) {
+/// The facts and the bytes folded, the kept file at its place under the stamp `v1`, or the error of a transcript that cannot be read.
+fn fold(t: &Path) -> std::io::Result<(Vec<String>, u64)> {
     let kept = kept_at(t, "test");
     folded(
         t,
@@ -46,11 +46,19 @@ fn read(t: &Path) -> (Vec<String>, u64) {
         &mut |f: &mut Lines, raw| f.0.push(String::from_utf8_lossy(raw).into_owned()),
         |f| f.0.clone(),
     )
-    .unwrap()
+}
+
+fn read(t: &Path) -> (Vec<String>, u64) {
+    fold(t).unwrap()
 }
 
 fn lines(n: std::ops::Range<usize>) -> String {
-    n.map(|i| format!("line {i}\n")).collect()
+    n.fold(String::new(), |mut s, i| {
+        s.push_str("line ");
+        s.push_str(&i.to_string());
+        s.push('\n');
+        s
+    })
 }
 
 /// Each reading folds only the bytes appended since the last, in a process and across processes (its memory forgotten); the facts
@@ -143,8 +151,5 @@ fn a_rewrite_or_a_torn_kept_file_is_folded_afresh() {
     assert_eq!(read(&bare).1, 0);
     let line = super::finder(b"line");
     assert!(line.find(b"a \xff line").is_some() && line.find(b"a lane").is_none());
-    let gone = d.join("gone.jsonl");
-    let none: std::io::Result<((), u64)> =
-        folded(&gone, None, "s", &mut |_: &mut Lines, _| {}, |_| ());
-    assert!(none.is_err());
+    assert!(fold(&d.join("gone.jsonl")).is_err());
 }

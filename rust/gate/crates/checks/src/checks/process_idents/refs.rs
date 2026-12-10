@@ -134,10 +134,11 @@ impl<'a> Scan<'a> {
             let mut parts = record.splitn(3, '\0');
             let (Some(file), Some(line), Some(text)) = (parts.next(), parts.next(), parts.next())
             else {
-                if let Some(file) = record
+                // git's `Binary file <name> matches`; a record of neither form (a piece of a file name holding a newline) names none
+                let binary = record
                     .strip_prefix("Binary file ")
-                    .and_then(|r| r.strip_suffix(" matches"))
-                {
+                    .and_then(|r| r.strip_suffix(" matches"));
+                for file in binary.iter().copied() {
                     let bytes = std::fs::read(root.join(file)).unwrap_or_default();
                     for name in names {
                         if whole(&bytes, name) {
