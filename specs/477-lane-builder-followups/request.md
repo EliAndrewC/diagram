@@ -98,3 +98,9 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > And I guess this set of numbers, like what the defaults are and all of that, and the decision that things work this way, that is something that either gets its own process decision ident or it falls under an existing process decision ident, whatever you think makes the most sense.
 
 (the GM, 2026-12-10; folded into 477 T344, its numbers under BUILDER_SCHEDULING_POLICY)
+
+> I'm curious, when we talk about the scheduler, then is this what we are talking about? Or is the scheduler a separate thing? Because if we have a separate scheduler, then I don't see why we would have this hook at all.
+
+> Okay, yeah, go ahead and do that measurement, because if we are able to ask whether there is a free tree and free builder slot very quickly, then we should just ask that before we even bother computing whatever it is that you're having to check. Though I must say that even then, this is an unacceptable amount of time, because we should be able to build a queryable index of some sort. I mean, even if it's just like a JSON file or something that our tooling updates, then it sounds like we are doing just a ridiculous amount of recomputation every time, instead of being able to have an index that we consult and have that index allow us to check only the still open features and new features since the last time that the index was updated for new tasks and whatnot, which should be just so much faster that we should really fix that part as well, no matter what.
+
+(the GM, 2026-12-10: answers 477#1 - build T346, both parts)
