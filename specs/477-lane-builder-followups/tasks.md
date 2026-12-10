@@ -70,6 +70,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T379 [kind: local/tooling] an arbiter ask filed with F=483 records its ruling, and so its open tooling fix, under 477 (the session's feature) - every 477 tick is then refused until a 483 task settles it (2026-12-10: ask:refs-json-cascade, built as 483 T12; 477 T352 refused at check-2274 and ejected from lane-396 as r452) - record the fix under the feature the ask names, or let the fix's ARBITER_FIX on another feature's task settle it
       research: rendering
+- [ ] T380 [kind: local/tooling] an eject of a ticked task leaves its plan section in archive/plan-done, so its re-tick is refused 'no ### T<n> Approach block in plan.md' (2026-12-10: 477 T363 r450, T373 r451; land's eject_revert/untick.rs, 477 T354, takes back the tasks-done part only) - move the plan section back to the open plan with the untick
+      research: rendering
+- [ ] T381 [kind: local/tooling] specs/477-lane-builder-followups/archive/index.json lists plan-done/097-T343-T343.md among plan-done's parts but no such file exists (119 listed, 118 on disk, 2026-12-10, found by T363's repair r450) - find which merge or eject dropped the part, and have the archive check catch an index entry with no file
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
