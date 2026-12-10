@@ -62,6 +62,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T351 a finding the lane's carry files from a listed task's commit is no FOLLOW parent of make pool-run (477 T344): only filings from the parent's own pool tree join a FOLLOW=1 run, so a batch finding carried from that task's commit is held instead of joining - pass the carried finding's task as a parent to l7r_shared::pool_hold::hold_filed_by from the lane crate's review::carry
       research: rendering
+- [ ] T363 [kind: speed/tooling] check process-idents is make quick's longest check and now the whole of make task-add's quick phase: 11.5 s side by side and 3.5-20.1 s alone at load 26-37 on 22 cores (b4, 2026-12-10), 4-7 s of CPU a run; refs.rs's stale reads cite::read and git ls-files again for each new-layout ident, so its cost grows as 483 moves idents to refs.json (rust/gate/crates/checks/src/checks/process_idents.rs, process_idents/refs.rs)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

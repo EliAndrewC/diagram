@@ -2448,6 +2448,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T359 (make task-add's quick phase took 10-23 s, measured 2026-12-10 (477 T353, the event log's quick Phase lines) - the GM's complaint: the coordinator takes minutes to answer)": {
+   "sha256": "065e6f10812be3157ad408c47810d41f80f45c73160ba0a14498f297efb8017b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T359 Approach (checklist part A)": {
+   "sha256": "87229bbdf9c8b5ea6f143c32893e5b128b17c9dd642da682e999ddfbcf630c8f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6194,6 +6206,53 @@
      "summary": "Two new knobs, run-follow-depth 2 and run-follow-cap 10 (PROCESS: GUESS, never a target). The kinds' numbers are recorded under BUILDER_SCHEDULING_POLICY by T348",
      "class": "within",
      "why": "The GM asked for the defaults to be configurable and to fall under a process ident. T348 records them there."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T359 (make task-add's quick phase took 10-23 s, measured 2026-12-10 (477 T353, the event log's quick Phase lines) - the GM's complaint: the coordinator takes minutes to answer)",
+    "### T359 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T359-fix",
+     "summary": "quick::lines leaves out RECURSION lines (a line that runs make itself) and asks the listing with TIMED=$(3), so the TIMED wrapper is no longer run as a check; sub-make lines are listed in their own right",
+     "class": "within",
+     "why": "Carries the task line's complaint (quick phase 10-23 s) by removing a second sequential run of quick, a stray green stamp, a defeated UNREAD and a stray Phase line. Every check of quick is still run (451 D16 as the block states it; D16 is 451's, not in this bundle, judged on the block's wording) since the sub-make's lines are listed."
+    },
+    {
+     "id": "T359-phase-line",
+     "summary": "a filing writes no quick Phase line; a real make quick keeps its own (451 T153)",
+     "class": "within",
+     "why": "Fixes task-time's quick column counting filings as quick runs going forward and keeps 451 T153's line for real runs; no request text is narrowed."
+    },
+    {
+     "id": "T359-past-records",
+     "summary": "event-log quick Phase lines written by filings since 451 T153 are left as written; the fix applies to every later line",
+     "class": "within",
+     "why": "The defect is the writer, fixed here. The past lines are records of runs that took place (the wrapper did run quick); nothing in the GM's words or the task line asks for the log's history to be rewritten. Item 12's 'All three go' is held to the code, which the block does."
+    },
+    {
+     "id": "T359-stamp-figure",
+     "summary": "STAMP's stale figure of 2026-11-20 restated with this task's measurement",
+     "class": "within",
+     "why": "Carries the task line's clause that quick.rs's 0.12 s figure is stale."
+    },
+    {
+     "id": "T359-order",
+     "summary": "independent of T357 and T358, no shared file; one landing",
+     "class": "within",
+     "why": "Scheduling within the task; narrows nothing."
+    },
+    {
+     "id": "T359-process-idents-deferred",
+     "summary": "check process-idents, now the whole of the quick phase's wall, is not fixed here; filed as T363 (lands before none), the next speed step for the same complaint",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows T359 against its task line, which names process-idents 14.1 s, and leaves the main remaining cost of the GM's complaint (medians 10.8 to 9.4 s). The block's reasons (another crate, needs its own profile) would not by themselves make it legitimate. What does is the GM's 2026-12-10 words: follow-ups filed from the asked work are to be done too, 'so that the things I have already asked to be done are actually done instead of only partially done'. T363 is filed as a follow-up of this work, so it falls in that run at any depth: the cost is deferred to a filed task, not dropped. 'lands before none' is read as gating nothing, not as parking. A slow check is also not a defect under XIV's definition (a wrong outcome), so no known defect is carried. T363's filing is taken on the block's word; task-lines.md does not carry it."
     }
    ]
   }

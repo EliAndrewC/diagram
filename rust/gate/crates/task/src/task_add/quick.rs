@@ -21,11 +21,19 @@ use fancy_regex::Regex;
 use crate::tick::text::re;
 
 /// A line of `make -n quick` set aside besides the closing `printf` (D16), by a text of its own line: the stamp, which would mark
-/// quick green. Every other line but [`UNREAD`] is RUN, so a check added to quick is run here with nothing to update. Not a list of the checks that
-/// cannot read what task-add writes: running all seven side by side costs 0.12 s against 0.10 s for the two that read a specs/ file,
-/// measured 2026-11-20 (`date +%s%N` around `sh -c`, shell `&` and `wait`, three runs), and such a list goes stale silently when a
-/// check's inputs change (the lead's ruling on T19, 2026-11-20).
+/// quick green. Every other line but [`UNREAD`] and a [`RECURSION`] is RUN, so a check added to quick is run here with nothing to
+/// update. Not a list of the checks that cannot read what task-add writes: such a list goes stale silently when a check's inputs
+/// change (the lead's ruling on T19, 2026-11-20). Measured again 2026-12-10 (477 T359, `date +%s.%N` around `sh -c`, shell `&` and
+/// `wait`, load 26 to 37 on 22 cores): the 13 checks side by side took 3.9 to 14.7 s, `check process-idents` the longest of them
+/// (11.5 s side by side, 3.5 to 20.1 s alone); the 0.12 s of seven checks on 2026-11-20 no longer holds.
 const STAMP: &str = "state write green-local";
+
+/// A line that runs make itself (477 T359): `make -n` runs a recursive line (`$(MAKE)`) to list its sub-make's lines after it, so the
+/// line is no check but the wrapper of checks listed in their own right - quick timed whole into its Phase line (451 T153) is
+/// `$(MAKE) _quick` between two clock reads. Run as a check, it ran every check again one after another beside the side-by-side run,
+/// wrote the [`STAMP`], ran the [`UNREAD`] check and logged a `quick` Phase line, every filing since 2026-11-22: on 2026-12-10 that
+/// line, the phase's 10 to 23 s, was what each `make task-add` waited on.
+static RECURSION: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|[;&|]\s*)(?:\S*/)?make\s"));
 
 /// The one CHECK set aside, by a text of its own line (477 T237): the building programs page's staleness check reads `types.json` and
 /// the programs page, neither of which a filing writes, and under the Makefile's READ UNBUILT a filing runs it on the tree's own
@@ -73,11 +81,13 @@ pub(super) fn mask(finding: &str) -> String {
         .into_owned()
 }
 
-/// The check lines of `make -n quick` in `root` (a line continued by a backslash read as one), the [`STAMP`], the [`UNREAD`] check and
-/// the closing `printf` left out; the error when make cannot list them. The parent make's flags are not handed down: `-n` is asked, never inherited.
+/// The check lines of `make -n quick` in `root` (a line continued by a backslash read as one), the [`STAMP`], the [`UNREAD`] check, a
+/// [`RECURSION`] and the closing `printf` left out; the error when make cannot list them. The parent make's flags are not handed down: `-n` is asked, never inherited.
 pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
+    // `TIMED` the bare command (477 T359): `make -n` runs a recursive line for real, so quick's clock reads and Phase writer around
+    // `$(MAKE) _quick` logged a `quick` Phase line for every listing
     let out = Command::new("make")
-        .args(["-n", "--no-print-directory", "quick"])
+        .args(["-n", "--no-print-directory", "quick", "TIMED=$(3)"])
         .current_dir(root)
         .env_remove("MAKEFLAGS")
         .env_remove("MFLAGS")
@@ -98,7 +108,11 @@ pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
         .lines()
         .map(str::trim)
         .filter(|l| {
-            !l.is_empty() && !l.starts_with("printf ") && !l.contains(STAMP) && !l.contains(UNREAD)
+            !l.is_empty()
+                && !l.starts_with("printf ")
+                && !l.contains(STAMP)
+                && !l.contains(UNREAD)
+                && !RECURSION.is_match(l).unwrap_or(false)
         })
         .map(str::to_owned)
         .collect())

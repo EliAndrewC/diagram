@@ -146,3 +146,30 @@ fn an_escape_taken_by_a_test_lands_in_the_scratch_log_and_not_the_real_one() {
         });
     assert!(logged, "not in the scratch log");
 }
+
+/// RED FIRST (477 T359): `make quick` timed whole into its Phase line (451 T153) is one wrapper line, `$(MAKE) _quick` between its
+/// clock reads, and `make -n quick` lists that line before the sub-make's own. Read as a check, it ran every check again one after
+/// another beside the side-by-side run, wrote quick's green stamp, ran the check set aside ([`super::UNREAD`]) and logged a `quick`
+/// Phase line for every filing: on 2026-12-10 the phase took 10-23 s of each `make task-add`. And `make -n` runs that line for real,
+/// so the listing logged a Phase line of its own. The checks alone are listed, and run, and nothing else.
+#[test]
+fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
+    let (_dir, root) = quick_repo("task-add-quick-timed");
+    let checks = "\t@sh early.sh\n\t@touch ruffed # python3 -m ruff check l7r/\n\t@touch unread # mode-a building-programs --check\n";
+    l7r_gate_core::ci::fixtures::put(
+        &root,
+        "Makefile",
+        &format!("TIMED = t0=0; $(3); rc=$$?; touch phased; exit $$rc\nquick:\n\t@$(call TIMED,quick,quick,$(MAKE) --no-print-directory _quick)\n_quick:\n{checks}\t@printf 'clean\\n' > printed\n\t@touch stamped # state write green-local quick\n"),
+    );
+    let lines = super::lines(&root).unwrap();
+    assert_eq!(
+        lines,
+        ["sh early.sh", "touch ruffed # python3 -m ruff check l7r/"]
+    );
+    assert!(super::run(&root, &lines).is_empty());
+    let ran: Vec<_> = ["ruffed", "phased", "stamped", "unread", "printed"]
+        .into_iter()
+        .filter(|f| root.join(f).exists())
+        .collect();
+    assert_eq!(ran, ["ruffed"]);
+}
