@@ -13,6 +13,8 @@ the generated references file and its target, and writes the pilot's measured se
 ident.json part); T07, after it, revises the rest of the pilot and pilot.md (D9), and the pilot goes back to the GM for another
 review, revised again on each until he says to move forward. The other 104 idents still wait (FR-001; observed 2026-12-09, method: the session's count of 105 in request.md, less the pilot).
 
+Amended 2026-12-10 (spec US6): T11 revises the pilot again (D11).
+
 ## Technical Context
 
 Rust: the gate's `checks` crate (`process_idents/`) and `claims` crate (`claims/process/`: `cite.rs`, `found.rs`, `bundles.rs`), tested by `make rust-test CRATE=<crate>`, `make static` and `make done`; Markdown for the agent contracts, the pilot's files and the two notes. Constraints: FR-001 (no other ident's directory changes), the 20,000-byte bar on each new file (spec Assumptions), no file read whole past its need. Single-artifact target, performance goals and bookends: N/A - no generator or engine change.
@@ -91,6 +93,25 @@ on each run and refuses a new-layout ident whose refs.json is missing or differs
 does). An old-layout ident needs none and the target exits 2 on one (US5 scenario 8's EXCEPTION, FR-001), or on no directory.
 The root `Makefile` is HELD.
 
+**D11 - the pilot revised to the second review (spec US6, FR-020 to FR-023; T11).** Supersedes D9's run index and why.md origin
+line (D9 stands elsewhere); adds to D2's new-layout refusals and D10's lists. One task: the check first, red-green, then the pilot's files and code,
+then pilot.md.
+The check, a new `process_idents/rules.rs`: a new-layout CLAUDE.md's rules are its list lines opening `` - `<name>`: ``, the name
+matching `[a-z][a-z0-9_]*`; a name twice, or a list line opening `- (<one letter>)`, is refused. For each new-layout ident,
+`git grep -n -o -E '<IDENT>\.[a-z][a-z0-9_]*'` over the tracked files (as `named_by`'s scan) gives its rule references; one
+naming no rule of it, or inside its own directory but refs.json, is refused. An old-layout ident's name is not scanned (US6 scenario
+7's exception). refs.json gains `rules`, each reference outside the directory as its file and `DECISION.rule`, sorted, no line.
+history.md: D9's heading; the body `- **Weighed**:`, `- **Taken**:`, `- **Rejected**:`, `- **Reopens**:`, those it has, and
+`- **Measurements**:`, a nested bullet a run (its directory, what it measured, how where `measurements/CLAUDE.md` does not say,
+its conclusion in a clause). `results/2026-11-29T17-29-52Z/` goes under "Git writes: none, some, or all of them",
+`results/2026-12-09T15-33-17Z/` under the guard's first entry, not yet weighed (483 T10); "Measurement runs" goes.
+why.md: the guard-not-note opening, each reason that would stand unchanged in another guarded ident's why.md, every
+`<feature> T<n>` id and the Origin and tests lines go; a rule is named bare.
+CLAUDE.md: (a) to (h) become `spec_and_plan_writes` and, the plan's names, `code_writes`, `carries`, `other_writes`,
+`log_scripts`, `unbriefed_edits`, `scratchpad_reads`, `small_doc_edits`; the clone phrases name the coordinator's tree, as do
+why.md and history.md's Taken and Reopens bullets. Code: `coordinator_hooks.rs` and its modules (HELD, `make guard-edit`) write
+`COORDINATOR_ONLY_ORCHESTRATES.<name>` for each letter; `make process-refs` reruns.
+pilot.md: "The new layout" rewritten, a section listing each 2026-12-10 note with its change, and the rollout's clone-era watch.
 
 ## Review history
 
@@ -101,35 +122,8 @@ The root `Makefile` is HELD.
 <!-- plan-archive: T01 to T07 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 <!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
 - `plan/01-t09.md`
+- `plan/02-t10.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
-
-### T10 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T10 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 ### T11 (<why: the finding or measurement that files it>)
 

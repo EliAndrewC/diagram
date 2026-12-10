@@ -47,6 +47,7 @@ or its sections is built for the pilot (the length check the session's first ans
 building anything 482's proposal names; 482's own files are not edited here.
 
 Amended 2026-12-09: the pilot revised and reviewed again (US5); the other 104 idents wait (FR-001). Out, the rollout's: refusing an old-layout `"none"`, an empty history.md, the format doc.
+Amended 2026-12-10: the pilot revised to the GM's second review (US6). Out, the rollout's too: its watch for clone-era wording.
 
 ## User Scenarios & Testing
 
@@ -98,31 +99,7 @@ A builder editing a file that cites an ident sees the rule in one line beside th
 
 ### User Story 3 - The tooling reads both layouts (Priority: P1)
 
-While the pilot waits for review and the rollout runs in waves, 103 directories keep the old layout and at least one has the new.
-check-process-idents accepts both layouts during the rollout, and the process claims' fingerprint and the process-drift bundle follow
-both ("The overnight plan"). Answer C says the claims are "bundled with" each cited ident's decision.md as well as fingerprinted on
-it; the triage bundle in `rust/gate/crates/claims/src/claims/process/bundles.rs` reads decision.md's changed blocks too, so the
-spec reads C's "bundled with" as taking in the triage bundle, and it follows both layouts as well (the spec's reading). The
-`process-drift` and `claims-triage` agent contracts (`.claude/agents/process-drift.md`, `.claude/agents/claims-triage.md`) tell
-the agents reading those bundles to judge against decision.md, so they name both layouts too. The list is what
-`git grep -n 'decision\.md' -- rust scripts .claude Makefile mk tests` turned up at 315d1803df that reads the file by name: the
-check (`ident.rs`), `found::decision` (`found.rs`, used by the fingerprint and both bundles) and those two agent contracts. Docs
-that only describe decision.md (`docs/guards/CLAUDE.md`, `docs/process/process-idents.md`) wait for the rollout; the process
-self-assessment, `scripts/land-tooling.sh` and the coverage check go by the folder, not the file name.
-
-**Acceptance Scenarios**:
-
-1. **Given** an ident directory holding `decision.md`, **When** check-process-idents runs, **Then** it is read as the old layout
-   (decision.md, ident.json, history.md required), as today.
-2. **Given** one holding `CLAUDE.md` and `why.md` and no decision.md, **When** the check runs, **Then** it is read as the new layout
-   (CLAUDE.md, ident.json, why.md, history.md required; the optional files as today).
-3. **Given** one holding decision.md beside CLAUDE.md or why.md, or neither layout's required files, **When** the check runs,
-   **Then** it is refused, naming the two layouts.
-4. **Given** a new-layout ident cited by code, **When** the process-claims fingerprint is taken, **Then** it reads CLAUDE.md's and
-   why.md's blocks, in that order, folded as decision.md's are, in place of decision.md's; and the triage bundle and the
-   process-drift bundle copy CLAUDE.md and why.md where they copy decision.md for an old-layout ident.
-   EXCEPTION (this spec's, for `spec-fidelity` to rule on): two layouts are accepted until the rollout ends ("The overnight plan":
-   "during the rollout"); the rollout's amendment says when the old one is refused.
+Its scenarios are in `spec-us3-layouts.md` (kept apart for the 20,000-byte bar).
 
 ### User Story 4 - 482's proposal, written not built (Priority: P2)
 
@@ -131,6 +108,10 @@ Its scenarios are in `spec-us4-proposal.md` (kept apart for the 20,000-byte bar)
 ### User Story 5 - The pilot revised to the GM's review (Priority: P1)
 
 Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); they amend US1 to US3 where they differ.
+
+### User Story 6 - The pilot revised to the GM's second review (Priority: P1)
+
+Its scenarios are in `spec-2026-12-10.md` (kept apart for the bar); they amend US5 where they differ.
 
 ### Edge Cases
 
@@ -173,8 +154,9 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
   the fingerprint and the bundles follow it in the amendment that applies that review (FR-018 for 2026-12-09).
 - **FR-012**: The pilot's files hold no line true of every ident, no title restating the path and no index of the standard set;
   the card opens with the summary alone (US5 scenarios 1 to 3).
-- **FR-013**: The pilot's history.md records decisions weighed, never what was done, and quotes no one (US5 scenario 4).
-- **FR-014**: The pilot's why.md opens with why the rule exists and is built so; origin in a line (US5 scenario 5).
+- **FR-013**: The pilot's history.md records decisions weighed, never what was done, and quotes no one (US5 scenario 4; its form,
+  FR-020).
+- **FR-014**: The pilot's why.md opens with why the rule exists and is built so (US5 scenario 5); its origin line is cut by FR-021.
 - **FR-015**: No pilot file quotes the GM; his words are named by feature and task (US5 scenario 6).
 - **FR-016**: The pilot's `self_assessment` names a measure; `measurements/` holds its runs in `results/`, indexed by
   history.md, and a CLAUDE.md naming its tools (US5 scenarios 7, 11 and 12).
@@ -185,6 +167,14 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
   card not opening with the summary alone, amending FR-007 (US5 scenario 10, its named exception).
 - **FR-019**: pilot.md lists each block of the 2026-12-08 files as kept, rewritten or cut; then the pilot goes back to the GM,
   FR-001's gate holding until he agrees it (US5 scenario 9).
+- **FR-020**: Each history.md entry is a bulleted list with bold labels, each run a Measurements bullet inside the entry it
+  informed, and no separate run index, amending FR-016 (US6 scenarios 1 and 2, the latter's named exception).
+- **FR-021**: why.md holds only reasons particular to its ident, no origin line, nothing history.md or refs.json holds, and no
+  feature or task id (US6 scenarios 3 and 4).
+- **FR-022**: The card's lettered items become named rules, cited bare in the decision's own files and as `DECISION.rule`
+  elsewhere, the pilot's code among them, and checked, amending FR-017 and FR-018 (US6 scenarios 5 to 7, the last's exception).
+- **FR-023**: No pilot file uses clone-era wording for the system as it stands, and the rollout watches for it; pilot.md
+  describes the revision, then the pilot goes back to the GM, FR-001 holding (US6 scenarios 8 and 9, the former's exception).
 
 ## Success Criteria
 
@@ -206,13 +196,19 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
 - **SC-008** (FR-011): the commits building FR-006 to FR-009 are made before the pilot is handed to the GM for his review.
 - **SC-009** (FR-012, FR-013, FR-014): a grep of the pilot finds none of US5 scenario 1's four lines, "Files here" or a line
   opening `# COORDINATOR_ONLY_ORCHESTRATES`; each history.md entry names its option, choice, why, reopener, feature and task;
-  why.md opens with why the rule exists and is built so; one line names its features and tasks.
+  why.md opens with why the rule exists and is built so; its features and tasks are named in history.md alone (SC-013).
 - **SC-010** (FR-015, FR-016): no phrase the 2026-12-08 pilot quoted from the GM remains; `self_assessment` is a list; each run is in
   `results/<UTC time>Z/` with its command and listed by history.md; `measurements/CLAUDE.md` names `git-writes.py`.
 - **SC-011** (FR-017, FR-018): the pilot's generated file lists the coordinator_hooks.rs citation, WHO_MAY_WRITE_WHERE's
   decision.md and 461 T148; a second run changes nothing; the check refuses it edited, and a test new-layout ident lacking each of
   FR-018's three, and passes the tree.
 - **SC-012** (FR-019): pilot.md lists every block of the 2026-12-08 files, results.md's among them.
+- **SC-013** (FR-020, FR-021): each history.md entry's body is bullets, each opening with a bold label or a run nested under
+  Measurements; no "Measurement runs" heading; each run is under one entry; why.md holds no `Origin:` line, no
+  `<feature> T<n>` id and no guard-not-note reason.
+- **SC-014** (FR-022, FR-023): the pilot's card holds `spec_and_plan_writes` and no lettered item; its code names no letter for a
+  rule; the check refuses test idents with a duplicate rule, a lettered item and an unknown `DECISION.rule`, and passes the tree;
+  refs.json lists the code's rule references; the card and why.md say no "clone"; pilot.md lists each 2026-12-10 note's change.
 
 ## Review history
 
