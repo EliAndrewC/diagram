@@ -37,7 +37,6 @@
     "rust/guard/src/guards/coordinator_hooks/tests/doc.rs",
     "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
     "specs/477-lane-builder-followups/arbiter.jsonl",
-    "specs/477-lane-builder-followups/archive/plan-done/114-T362-T362.md",
     "specs/477-lane-builder-followups/archive/plan-done/115-T363-T363.md",
     "specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md",
     "specs/477-lane-builder-followups/plan/19-t356.md",
