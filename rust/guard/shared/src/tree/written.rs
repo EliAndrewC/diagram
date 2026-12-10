@@ -5,7 +5,7 @@
 //! (`super::program`), each a regular file on disk. Left out: a program that only reads (`how` "read"), a target the walk cannot
 //! place, and a path that is a directory (a `make`, a `git` subcommand or a Python program writes where the shell stands).
 //! A GIT WRITE BY THE FILES IT NAMES (461 T148: the coordinating session's clone took 4 held files through git the guard never
-//! saw, `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-11-29/461-t92-t148/results.md`): `checkout <rev> -- <paths>` (or `checkout <rev> <paths>`,
+//! saw, `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/`): `checkout <rev> -- <paths>` (or `checkout <rev> <paths>`,
 //! `--ours`/`--theirs` on paths, a sole `checkout <path>` that is on disk), `restore <paths>` (not `--staged` alone, the index),
 //! `apply <patch>`'s `---`/`+++` files (not `--check`, `--stat`, `--numstat`, `--summary` or `--cached`), each resolved where git
 //! runs and kept even where it names a directory, since git writes the files under it; and `stash pop|apply`, and an `apply`

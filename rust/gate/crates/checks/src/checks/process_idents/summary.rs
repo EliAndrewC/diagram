@@ -72,7 +72,13 @@ pub(super) fn citations(
             let Some(summary) = idents.get(name).and_then(|i| i.summary.as_deref()) else {
                 continue;
             };
-            let paste = line(&c.place.marker, name, summary);
+            // a rule's citation keeps its rule (483 T11, plan D11)
+            let written = c
+                .rules
+                .iter()
+                .find(|r| r.split('.').next() == Some(name))
+                .unwrap_or(name);
+            let paste = line(&c.place.marker, written, summary);
             let fix = format!("make process-cite IDENT={name}");
             if c.names.len() > 1 {
                 let others: Vec<&str> = c

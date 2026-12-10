@@ -627,5 +627,6 @@ mod layouts;
 mod new_layout;
 mod refs;
 mod rewrite;
+mod rules;
 mod summary;
 mod view;

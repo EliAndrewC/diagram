@@ -59,99 +59,112 @@
    }
   },
   "T11": {
-   "section_sha256": "f0deb418cc44a374f93b87e31b31d75038f85ea6a24adc389c9224853ad4923a",
+   "section_sha256": "43a90288a4ccbfaa5b5f3a0985424878c95a1d87cf4565cda3268335b8de4b8a",
    "reviewed": "2026-12-10",
-   "declared": "spec-fidelity",
+   "declared": "round-arbiter",
    "decisions": [
     {
-     "id": "T11-order",
-     "summary": "The check is built first and red-first, then the pilot's files, the code's comments, then pilot.md; after T07 and before the rollout's amendment.",
+     "id": "round:spec-fidelity|plan:483-process-ident-format#T11@3",
      "class": "within",
-     "why": "D11 orders it this way; how the work is sequenced inside one task changes nothing the GM asked for."
-    },
-    {
-     "id": "T11-reader",
-     "summary": "cite.rs reads `<IDENT>.<rule>`, bare or backticked: `names` holds the ident and `rules` holds the full form. A `PROCESS: <IDENT>.<rule> - <summary>` line counts as a citation of the decision for D5, and D6's rewrite keeps the `.<rule>`.",
-     "class": "within",
-     "why": "The GM: rules are cited as `DECISION.rule` outside the decision's own files, and the references reach code comments that our static tools parse. D11 and FR-022 carry the PROCESS: form."
-    },
-    {
-     "id": "T11-card-refusals",
-     "summary": "A card's rules are its `` - `<name>`: `` list lines. The check refuses a name that does not match [a-z][a-z0-9_]*, a name used twice, a name that is a file extension, and any `- (<letter>)` item.",
-     "class": "within",
-     "why": "This enforces the requested lowercase named rules, unique within their decision, with no lettered items. The file-extension refusal only stops a rule from being named in a way its own full-form reference could never be read (see T11-extension-skip). It narrows nothing the GM asked to have, and it only takes effect when a rule is badly named."
-    },
-    {
-     "id": "T11-reference-scan",
-     "summary": "References are found with `git grep -I -n -o -w -z --untracked -E '<IDENT>\\.[a-z][a-z0-9_]*'`. The check refuses a reference to a rule that does not exist, and a full-form reference inside the ident's own directory unless it is in refs.json. refs.json is skipped because it is generated and `stale` already holds it.",
-     "class": "within",
-     "why": "This is the 'checked' the GM asked for, applied to 'bare only in the decision's own files, DECISION.rule everywhere else'. `--untracked` and `-w` widen and sharpen the search D11 states; they narrow nothing. Skipping refs.json is the exception D11 itself names, and it is the mechanically assembled refs file the GM asked to have list these references."
-    },
-    {
-     "id": "T11-extension-skip",
-     "summary": "A reference ending in one of 16 file extensions (EXTENSIONS, a GUESS) is read as a file name, not a rule reference.",
-     "class": "within",
-     "why": "A string like `NEW_RULE.json` names a file, not a rule. Refusing it would make the check refuse correct work. Because the card refuses any rule named like an extension, no real rule reference is ever skipped, so the check still reaches every rule reference the GM asked to have checked. The list is a GUESS, but its only effect is on which file names are left alone."
-    },
-    {
-     "id": "T11-refs-json",
-     "summary": "refs.json gains `rules`: each reference outside the directory, as its file and rule, sorted, placed last in the file.",
-     "class": "within",
-     "why": "The GM wants rule references in the mechanically assembled and checked refs files. Where the key sits in the file is layout."
-    },
-    {
-     "id": "T11-rule-names",
-     "summary": "(a) to (h) become spec_and_plan_writes, code_writes, carries, other_writes, log_scripts, unbriefed_edits, scratchpad_reads and small_doc_edits.",
-     "class": "within",
-     "why": "The first name is the GM's own. The other seven were chosen in the plan and D11 lists them. Choosing names is what the request leaves to the session."
-    },
-    {
-     "id": "T11-why-cuts",
-     "summary": "why.md loses the guard-not-note sentence, the always-true opening of the escapes bullet, every feature and task id, and the Origin and tests lines. Rules are named bare in it, and 'only in a clone' is reworded.",
-     "class": "within",
-     "why": "The GM asked for no always-true reasons, no Origin line, and nothing duplicated from history.md or refs. On ids he said he was ambivalent and asked what the session thought. The spec (FR-021) settles it as no ids, and the plan puts that choice in pilot.md as the session's answer for him to read, which is what the request asks for."
-    },
-    {
-     "id": "T11-history-layout",
-     "summary": "Each history.md entry body becomes bullets with bold labels. The 2026-11-29 run is nested under Measurements in 'Git writes', and the 2026-12-09 run under the guard's first entry, marked not yet weighed. The 'Measurement runs' section is removed.",
-     "class": "within",
-     "why": "This is the GM's own instruction: a bulleted list with bolded labels, and each run as a Measurements: list inside the entry it belongs to, with no separate section. D11 places the two runs."
-    },
-    {
-     "id": "T11-clone-wording-history-kept",
-     "summary": "Clone-era wording is removed from the card, from why.md, and from history.md's heading, Taken bullets and Reopens bullets. History's Weighed bullets and run lines keep the term used on their date.",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "The GM objected to wording that 'sounds like a reference to the old system of clones' being used for the system as it stands, and asked that the rollout watch for it. A Weighed bullet or a run line records what was weighed or run on a date when clones were the system. Rewording it would make a dated record false and would not serve the GM's purpose, which is wording that describes the current system. The exception covers only those dated records (US6 scenario 8, SC-014), and every bullet that speaks for the present (Taken, Reopens, the headings) is reworded. Adjudicated separately: the Weighed bullets are dated records and legitimate; the run lines are dated records and legitimate."
-    },
-    {
-     "id": "T11-old-layout-exception",
-     "summary": "Idents still in the old layout are not scanned. Their lettered items pass (US6 scenario 7), and the red run shows this case passing.",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "The GM said the rollout to the other idents waits until he has read the pilot ('then and only then can we roll it out'). Until then, old-layout idents have no named rules, so a named-rule check cannot apply to them. Refusing their letters would force the rollout the GM held back. This is implied by his own staging, and the pilot, the one ident in the new layout, is fully checked."
-    },
-    {
-     "id": "T11-code-letters",
-     "summary": "Every letter in the comments of coordinator_hooks.rs and its modules, in the test labels, in the guard guide's row and in the audit line is written in full form. The files are found with `git grep -nE \"\\(([a-h])\\)\"` over the files that named_by lists. Three comments' dead measurement path is repointed to measurements/results/2026-11-29T17-29-52Z/.",
-     "class": "within",
-     "why": "FR-022 and the GM: rules are referenced in full form in code comments. The search space is stated and derived from named_by. The dead path was left behind when T07 moved the pilot's measurements, a defect in the pilot's own references, and fixing it as part of this work is in scope."
-    },
-    {
-     "id": "T11-found-and-left-who-may-write-where",
-     "summary": "Line 15 of docs/process/WHO_MAY_WRITE_WHERE/decision.md names the coordinator guard's letters (a) to (g). It is left unchanged, because it is in another ident's directory, and the rollout's rewrite of that ident will name the rules.",
-     "class": "narrowing",
-     "ruling": "LEGITIMATE",
-     "why": "FR-001 is the GM's direction: no other ident changes until he has reviewed the pilot and agreed to it ('then and only then can we roll it out'; 'keep iterating until I like what I see'). Editing that ident now would go against the request. The reference will be stale until the rollout, and the plan names its fix in the rollout. Aside: pilot.md's rollout section should name this line so the GM sees it when he reads the pilot."
-    },
-    {
-     "id": "T11-pilot-md",
-     "summary": "pilot.md: 'The new layout' rewritten, a section listing each 2026-12-10 note and its change, the no-ids choice presented as the session's answer, 'The rollout' listing its steps including the clone-era watch, and T11's checks.",
-     "class": "within",
-     "why": "The GM asked for the proposal to be updated for his reading when he gets home, and for the rollout to watch for clone-era wording. FR-023 asks for the watch to be named, not built."
+     "summary": "the round arbiter accepted T11's section as it stands"
     }
    ],
-   "verdict": "CLEAR"
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "f0deb418cc44a374f93b87e31b31d75038f85ea6a24adc389c9224853ad4923a",
+    "reviewed": "2026-12-10",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "T11-order",
+      "summary": "The check is built first and red-first, then the pilot's files, the code's comments, then pilot.md; after T07 and before the rollout's amendment.",
+      "class": "within",
+      "why": "D11 orders it this way; how the work is sequenced inside one task changes nothing the GM asked for."
+     },
+     {
+      "id": "T11-reader",
+      "summary": "cite.rs reads `<IDENT>.<rule>`, bare or backticked: `names` holds the ident and `rules` holds the full form. A `PROCESS: <IDENT>.<rule> - <summary>` line counts as a citation of the decision for D5, and D6's rewrite keeps the `.<rule>`.",
+      "class": "within",
+      "why": "The GM: rules are cited as `DECISION.rule` outside the decision's own files, and the references reach code comments that our static tools parse. D11 and FR-022 carry the PROCESS: form."
+     },
+     {
+      "id": "T11-card-refusals",
+      "summary": "A card's rules are its `` - `<name>`: `` list lines. The check refuses a name that does not match [a-z][a-z0-9_]*, a name used twice, a name that is a file extension, and any `- (<letter>)` item.",
+      "class": "within",
+      "why": "This enforces the requested lowercase named rules, unique within their decision, with no lettered items. The file-extension refusal only stops a rule from being named in a way its own full-form reference could never be read (see T11-extension-skip). It narrows nothing the GM asked to have, and it only takes effect when a rule is badly named."
+     },
+     {
+      "id": "T11-reference-scan",
+      "summary": "References are found with `git grep -I -n -o -w -z --untracked -E '<IDENT>\\.[a-z][a-z0-9_]*'`. The check refuses a reference to a rule that does not exist, and a full-form reference inside the ident's own directory unless it is in refs.json. refs.json is skipped because it is generated and `stale` already holds it.",
+      "class": "within",
+      "why": "This is the 'checked' the GM asked for, applied to 'bare only in the decision's own files, DECISION.rule everywhere else'. `--untracked` and `-w` widen and sharpen the search D11 states; they narrow nothing. Skipping refs.json is the exception D11 itself names, and it is the mechanically assembled refs file the GM asked to have list these references."
+     },
+     {
+      "id": "T11-extension-skip",
+      "summary": "A reference ending in one of 16 file extensions (EXTENSIONS, a GUESS) is read as a file name, not a rule reference.",
+      "class": "within",
+      "why": "A string like `NEW_RULE.json` names a file, not a rule. Refusing it would make the check refuse correct work. Because the card refuses any rule named like an extension, no real rule reference is ever skipped, so the check still reaches every rule reference the GM asked to have checked. The list is a GUESS, but its only effect is on which file names are left alone."
+     },
+     {
+      "id": "T11-refs-json",
+      "summary": "refs.json gains `rules`: each reference outside the directory, as its file and rule, sorted, placed last in the file.",
+      "class": "within",
+      "why": "The GM wants rule references in the mechanically assembled and checked refs files. Where the key sits in the file is layout."
+     },
+     {
+      "id": "T11-rule-names",
+      "summary": "(a) to (h) become spec_and_plan_writes, code_writes, carries, other_writes, log_scripts, unbriefed_edits, scratchpad_reads and small_doc_edits.",
+      "class": "within",
+      "why": "The first name is the GM's own. The other seven were chosen in the plan and D11 lists them. Choosing names is what the request leaves to the session."
+     },
+     {
+      "id": "T11-why-cuts",
+      "summary": "why.md loses the guard-not-note sentence, the always-true opening of the escapes bullet, every feature and task id, and the Origin and tests lines. Rules are named bare in it, and 'only in a clone' is reworded.",
+      "class": "within",
+      "why": "The GM asked for no always-true reasons, no Origin line, and nothing duplicated from history.md or refs. On ids he said he was ambivalent and asked what the session thought. The spec (FR-021) settles it as no ids, and the plan puts that choice in pilot.md as the session's answer for him to read, which is what the request asks for."
+     },
+     {
+      "id": "T11-history-layout",
+      "summary": "Each history.md entry body becomes bullets with bold labels. The 2026-11-29 run is nested under Measurements in 'Git writes', and the 2026-12-09 run under the guard's first entry, marked not yet weighed. The 'Measurement runs' section is removed.",
+      "class": "within",
+      "why": "This is the GM's own instruction: a bulleted list with bolded labels, and each run as a Measurements: list inside the entry it belongs to, with no separate section. D11 places the two runs."
+     },
+     {
+      "id": "T11-clone-wording-history-kept",
+      "summary": "Clone-era wording is removed from the card, from why.md, and from history.md's heading, Taken bullets and Reopens bullets. History's Weighed bullets and run lines keep the term used on their date.",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "The GM objected to wording that 'sounds like a reference to the old system of clones' being used for the system as it stands, and asked that the rollout watch for it. A Weighed bullet or a run line records what was weighed or run on a date when clones were the system. Rewording it would make a dated record false and would not serve the GM's purpose, which is wording that describes the current system. The exception covers only those dated records (US6 scenario 8, SC-014), and every bullet that speaks for the present (Taken, Reopens, the headings) is reworded. Adjudicated separately: the Weighed bullets are dated records and legitimate; the run lines are dated records and legitimate."
+     },
+     {
+      "id": "T11-old-layout-exception",
+      "summary": "Idents still in the old layout are not scanned. Their lettered items pass (US6 scenario 7), and the red run shows this case passing.",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "The GM said the rollout to the other idents waits until he has read the pilot ('then and only then can we roll it out'). Until then, old-layout idents have no named rules, so a named-rule check cannot apply to them. Refusing their letters would force the rollout the GM held back. This is implied by his own staging, and the pilot, the one ident in the new layout, is fully checked."
+     },
+     {
+      "id": "T11-code-letters",
+      "summary": "Every letter in the comments of coordinator_hooks.rs and its modules, in the test labels, in the guard guide's row and in the audit line is written in full form. The files are found with `git grep -nE \"\\(([a-h])\\)\"` over the files that named_by lists. Three comments' dead measurement path is repointed to measurements/results/2026-11-29T17-29-52Z/.",
+      "class": "within",
+      "why": "FR-022 and the GM: rules are referenced in full form in code comments. The search space is stated and derived from named_by. The dead path was left behind when T07 moved the pilot's measurements, a defect in the pilot's own references, and fixing it as part of this work is in scope."
+     },
+     {
+      "id": "T11-found-and-left-who-may-write-where",
+      "summary": "Line 15 of docs/process/WHO_MAY_WRITE_WHERE/decision.md names the coordinator guard's letters (a) to (g). It is left unchanged, because it is in another ident's directory, and the rollout's rewrite of that ident will name the rules.",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "FR-001 is the GM's direction: no other ident changes until he has reviewed the pilot and agreed to it ('then and only then can we roll it out'; 'keep iterating until I like what I see'). Editing that ident now would go against the request. The reference will be stale until the rollout, and the plan names its fix in the rollout. Aside: pilot.md's rollout section should name this line so the GM sees it when he reads the pilot."
+     },
+     {
+      "id": "T11-pilot-md",
+      "summary": "pilot.md: 'The new layout' rewritten, a section listing each 2026-12-10 note and its change, the no-ids choice presented as the session's answer, 'The rollout' listing its steps including the clone-era watch, and T11's checks.",
+      "class": "within",
+      "why": "The GM asked for the proposal to be updated for his reading when he gets home, and for the rollout to watch for clone-era wording. FR-023 asks for the watch to be named, not built."
+     }
+    ],
+    "verdict": "CLEAR"
+   }
   }
  },
  "block_reviews": [
@@ -924,6 +937,25 @@
      "why": "Restates the repair's own goal and exits against D10 and FR-001; it relaxes no constraint of the earlier CLEAR approach (that approach and its rulings remain in the archived section)."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T11 Approach (checklist part A, repair r446)",
+    "### T11 repair r446 (lane-388 refused the batch: COORDINATOR_ONLY_ORCHESTRATES's refs.json stale again after staging moved on)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:483-process-ident-format#T11@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T11's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T11"
+   ]
   }
  ],
  "blocks": {
@@ -993,23 +1025,17 @@
    "reviewed": "2026-12-09",
    "declared": "round-arbiter"
   },
-  "### T11 (the GM's second review of the pilot, 2026-12-10: 483 request.md's two 2026-12-10 sections; spec US6, D11)": {
-   "sha256": "8f4399624e4c1ea66eb3333bbf59f449ae5fbf2de934b0cb609409afe4150198",
+  "### T11 repair r446 (lane-388 refused the batch: COORDINATOR_ONLY_ORCHESTRATES's refs.json stale again after staging moved on)": {
+   "sha256": "1ebda1d83793201dad21f27a47de1c89bde49b16f70453699aeada91398a88d7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
-   "declared": "spec-fidelity"
+   "declared": "round-arbiter"
   },
-  "### T11 Approach (checklist part A)": {
-   "sha256": "09cbb87701e5da203d3df5553bdcabb5c42040b4e651553a7c59037a991cbb87",
+  "### T11 Approach (checklist part A, repair r446)": {
+   "sha256": "cf428f967acc08c932ba96b824cd2ba5be18ff43fa3dee5324cf0f68de005d56",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
-   "declared": "spec-fidelity"
-  },
-  "### T11 repair r445 (lane-386 refused the batch: COORDINATOR_ONLY_ORCHESTRATES's refs.json stale against the batch's other changes)": {
-   "sha256": "d1278f301f73adc8902ed96eeeb58088b18231a0c75fe292f0143e5b5deb3d9a",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-10",
-   "declared": "spec-fidelity"
+   "declared": "round-arbiter"
   }
  }
 }
