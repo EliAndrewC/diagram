@@ -76,7 +76,8 @@ fn newest(
 // GUARD_EDIT_OK: 477 T300 - fixing a slow guard: the transcript read from its end, the newest launches asked as before
 /// [`newest`] and the bytes of the transcript read for it (477 T300): read from its END (`transcript::backward::lines`) - each
 /// result's background task kept by its call's id, then each wanted call met (newest first) asked whether its task still runs -
-/// until one runs or [`NEWEST`] were asked. Only a line naming `needle` or a background task, outside a request blob, is parsed.
+/// until one runs or [`NEWEST`] were asked, a call with no background task (it ended in the foreground) counted as asked (477
+/// T346). Only a line naming `needle` or a background task, outside a request blob, is parsed.
 /// WHY: the coordinator's 770 MB transcript was read whole from its start at every Stop (1.6-7.2 s of a 3.1-15 s pool-idle Stop,
 /// 14.3G of its 16.3G instructions, 2026-12-09), and its newest launches lie at its end. The launches are taken newest by their
 /// call, where the whole reading took them by their result: the two differ only where two background results came back in the
@@ -105,12 +106,13 @@ fn newest_read(
         };
         tasks.extend(results(&record));
         for id in called(&record, wanted).into_iter().rev() {
-            let Some(task) = tasks.get(&id) else {
-                continue;
-            };
             asked += 1;
-            if still_running(transcript, task).unwrap_or(false) {
-                found = Some(task.clone());
+            // GUARD_EDIT_OK: 477 T346 - a call with no background task ended in the foreground: asked, and not running. The
+            // coordinator's briefs run in the foreground, so none was asked and every Stop over a free tree read the transcript
+            // back to the session's start (2.75G of a 4.69G-instruction Stop, callgrind 2026-12-10)
+            let task = tasks.get(&id);
+            if task.is_some_and(|t| still_running(transcript, t).unwrap_or(false)) {
+                found = task.cloned();
                 return true;
             }
             if asked == NEWEST {
@@ -195,9 +197,40 @@ pub(crate) fn runs_wait(command: &str, cwd: &Path, clone: &Path) -> bool {
 }
 
 // GUARD_EDIT_OK: feature 477 T253 - the matcher's make asked of `is`: a lane-wait's, or a brief's
+// GUARD_EDIT_OK: 477 T346 - fixing a guard that misses correct work: a `;` against a word ends its command, as bash reads it
+/// `command` with each unquoted run of `;`, `|` and `&` set apart by spaces, so [`shlex`] gives it as a word of its own (477 T346):
+/// `x.md; S=/s; make builder-brief` is three commands, where shlex alone read one headed by its first word. A redirect's `&`
+/// (`2>&1`, `&>`) is the redirect's.
+fn spaced(command: &str) -> String {
+    let (mut out, mut quote, mut escaped) = (String::with_capacity(command.len() + 8), None, false);
+    let mut chars = command.chars().peekable();
+    while let Some(c) = chars.next() {
+        let redirect = c == '&' && (out.ends_with(['<', '>']) || chars.peek() == Some(&'>'));
+        match (quote, c) {
+            _ if escaped => escaped = false,
+            (Some('\''), '\'') | (Some('"'), '"') => quote = None,
+            (None, '\'' | '"') => quote = Some(c),
+            (Some('"') | None, '\\') => escaped = true,
+            (None, ';' | '|' | '&') if !redirect => {
+                out.push(' ');
+                out.push(c);
+                while let Some(&n @ (';' | '|' | '&')) = chars.peek() {
+                    out.push(n);
+                    chars.next();
+                }
+                out.push(' ');
+                continue;
+            }
+            _ => {}
+        }
+        out.push(c);
+    }
+    out
+}
+
 /// [`runs_wait`] for the make `is` takes (`pass::lane_wait_make`, [`brief_make`]).
 fn runs_make(command: &str, cwd: &Path, clone: &Path, is: fn(&[String]) -> bool) -> bool {
-    let Some(words) = shlex(command) else {
+    let Some(words) = shlex(&spaced(command)) else {
         return false;
     };
     let mut at: PathBuf = cwd.to_path_buf();

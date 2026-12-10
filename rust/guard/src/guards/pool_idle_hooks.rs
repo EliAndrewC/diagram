@@ -94,6 +94,7 @@ use crate::guards::stall_watchdog_hooks::pass;
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::base_refused::Refused;
 // GUARD_EDIT_OK: feature 477 T133 - the take's standing refusal for the clone's own commits read by the Stop
+use crate::shared::builder_pool; // GUARD_EDIT_OK: 477 T346 - a free tree asked of the pool first
 use crate::shared::builder_queue::{self, repairs, Idle, Verdict, Walk};
 use crate::shared::clone_refused;
 use crate::shared::escape::enough;
@@ -711,6 +712,18 @@ pub(crate) fn judge_in(
     if !skip.is_empty() && !enough(&skip) {
         return Said::NoGround;
     }
+    // where nothing stands to hand out the escape passes, recorded with its reason
+    let passed = |said: Said| escape.clone().map_or(said, Said::Escaped);
+    // GUARD_EDIT_OK: 477 T346 - no builder tree free: nothing to hand out, quiet before the take's refusal, the memory line, the
+    // count and the ranking (the old Stop read them all, the runners' trees counted over the lane's repairs, 88M of a 576M
+    // no-free-tree Stop, callgrind 2026-12-10, before the walk found no tree)
+    let common = common_of(clone);
+    if !builder_pool::read(&common)
+        .iter()
+        .any(|t| t.free() && t.tree.is_dir())
+    {
+        return passed(Said::Quiet);
+    }
     // GUARD_EDIT_OK: feature 477 T19 - a ground citing a repair with no id, while one is owed, is held naming the id: its pass
     // would else outlast the repair's wait (477 T18 ends it only where the line names the id)
     if skip.to_lowercase().contains("repair") && !handout::names_id(&skip) {
@@ -723,10 +736,7 @@ pub(crate) fn judge_in(
             };
         }
     }
-    // where nothing stands to hand out the escape passes, recorded with its reason
-    let passed = |said: Said| escape.clone().map_or(said, Said::Escaped);
     // GUARD_EDIT_OK: feature 470 T140 - the handout's own refusal of every pick (the count, the memory line, a SCHED_OK naming a refusal that stands) passes the Stop
-    let common = common_of(clone);
     // GUARD_EDIT_OK: feature 477 T133 - every take refused for the clone's own commits: read first, as the take reads it first
     if let Some(r) = clone_refused::standing(&common) {
         return passed(Said::Unfiled(r, common));

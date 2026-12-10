@@ -2178,6 +2178,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T346 (477#1, 2026-12-10: the pool-idle Stop's ranking is structural past 477 T339; the GM answered to build both parts, the free-tree short-circuit first)": {
+   "sha256": "e6c3acfffad334d1b1d4316dbf65be947e0da53b6b3e43ee74c95f2b94f3f3f0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T346 Approach (checklist part A)": {
+   "sha256": "9129d4ff08d4a09a4d129bc2cab97ec59efd5a5e67fdc327a8ce35af8c99c44a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5298,6 +5310,52 @@
    ],
    "tasks": [
     "T151"
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T346 (477#1, 2026-12-10: the pool-idle Stop's ranking is structural past 477 T339; the GM answered to build both parts, the free-tree short-circuit first)",
+    "### T346 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T346-free-tree-first",
+     "summary": "judge_in asks the pool registry for a free builder tree before the SCHED_OK repair check, the take's refusal, the memory line, the count and the walk; none free, the Stop is quiet (escape recorded as before).",
+     "class": "within",
+     "why": "The GM's 477#1 answer verbatim: 'if we are able to ask whether there is a free tree and free builder slot very quickly, then we should just ask that before we even bother computing whatever it is that you're having to check.' This is that check, placed before everything else; the measured premise correction (the reading is already lazy, the walk already returned before ranking with no tree free) only changes what the short-circuit saves, not what it does."
+    },
+    {
+     "id": "T346-count-stays",
+     "summary": "The builder-slot count is not moved ahead: held_at already asks the registry alone under the count (477 T323), so it stays where it was.",
+     "class": "within",
+     "why": "The GM asked that the free tree and free slot be asked before the costly computation. The block's own table shows the count path never paid the ranking: 'tree free, count reached' is 580M instructions before and after (callgrind, sandbox, 2026-12-10), against 4,872M when ranked, and held_at asks the registry alone under the count (477 T323). Leaving the count where it is therefore keeps the request's purpose; nothing of the ask is excluded."
+    },
+    {
+     "id": "T346-semicolon-split",
+     "summary": "launched::spaced sets unquoted runs of ; | & apart before shlex splits, so 'echo ... >> f; S=...; SCHED_OK=... make builder-brief' is seen as a brief call and the transcript read stops at it (redirect & kept).",
+     "class": "within",
+     "why": "Serves the same request: the GM called this Stop's cost 'an unacceptable amount of time' (and on 2026-12-09 set hooks at a fraction of a second to a second or two). The measured largest share (2,780M of 4,872M instructions, callgrind, sandbox, 2026-12-10) was this transcript read, caused by a matcher bug that is also a defect (a Stop held over a brief still running, 477 T253's own case). Fixing a defect on the exact path the GM asked to make fast is within, not unrequested scope."
+    },
+    {
+     "id": "T346-foreground-asked",
+     "summary": "launched::newest_read counts a wanted call ended in the foreground (no background task) among the NEWEST asked, so foreground briefs also end the read.",
+     "class": "within",
+     "why": "Same purpose and same mechanism as the ; split: it bounds the transcript read on the Stop the GM asked to make fast, and keeps 477 T300's 'NEWEST asked' constraint."
+    },
+    {
+     "id": "T346-part2-as-T356",
+     "summary": "Part 2 (the queryable index: writers in five tools and a per-feature ranking) is filed as T356 with its design in the handoff, ordered after part 1; this landing is part 1 alone, and the lane rule's log reads (0.4G per unpaused Stop) and the whole-ranking recompute are left to it.",
+     "class": "within",
+     "why": "The GM asked for part 2 'no matter what' but did not ask for both parts in one landing (the build order 'FIRST' is the task line's wording; his 'before' is the runtime order of the check). Filing part 2 as its own task of the same feature, with its design in the handoff and stated as 'Part 1 now; T356 (part 2) after it', drops nothing: FR-010 keeps 477 open until T356 is ticked or withdrawn, and the measurement is cited only to size the split, not to decide whether part 2 is built. Not verified from the bundle: T356's line itself (only T346's task line is carried); this ruling rests on the block's statement that T356 is filed unconditionally. Made conditional on the after-figures, or withdrawn, it would be a narrowing."
+    },
+    {
+     "id": "T346-done-measure",
+     "summary": "Done is measured by sandbox callgrind instruction counts (before/after table) with the suite green, and the live stop-timing.tsv once the pool resumes; the live pool is paused so no live Stop is measured now.",
+     "class": "within",
+     "why": "The GM asked 'go ahead and do that measurement'; the block measured, states why a live measurement is impossible now (pool paused), and names the live record that follows. The 1.35 s median / 155 of 258 comparison is the session's task line, not the GM's words, and the live timing carries it once observable."
+    }
    ]
   }
  ]

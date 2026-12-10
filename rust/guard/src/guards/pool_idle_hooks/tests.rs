@@ -947,6 +947,8 @@ mod yields;
 mod walk;
 // GUARD_EDIT_OK: feature 477 T253 - a running make builder-brief passes the pool rule, its own module (the file-scale bar)
 mod briefing;
+// GUARD_EDIT_OK: 477 T346 - no tree free: the pool rule quiet before its reads, its own module (the file-scale bar)
+mod free;
 
 /// 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing; a
 /// subagent's stop reads no pause; the resume holds it again.

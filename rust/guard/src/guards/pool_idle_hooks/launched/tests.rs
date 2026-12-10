@@ -286,3 +286,105 @@ fn the_session_began_when_its_claude_process_started() {
     std::fs::remove_file(proc.join("stat")).unwrap();
     assert_eq!(super::session_began(&proc, 21), None);
 }
+
+/// A Bash call's foreground result: no background task (it ended in the call).
+fn ended_here(id: &str) -> String {
+    json!({"type": "user", "message": {"role": "user", "content": [
+        {"tool_use_id": id, "type": "tool_result", "content": "BUILDER-BRIEF 451 T3"}
+    ]}, "toolUseResult": {"stdout": "BUILDER-BRIEF 451 T3", "stderr": ""}})
+    .to_string()
+}
+
+/// RED FIRST (477 T346): a brief run in the foreground has ended, and counts among the newest launches asked. The coordinator runs
+/// its `make builder-brief` in the foreground, so no brief call had a background task to ask, `NEWEST` was never reached, and every
+/// pool-idle Stop over a free tree read its transcript back to the session's start (2.75G of a 4.69G-instruction Stop, callgrind
+/// 2026-12-10, the 784 MB transcript read from 2026-12-06).
+#[test]
+fn a_brief_ended_in_the_foreground_counts_among_the_newest_asked() {
+    let dir = TempDir::new("guard-pool-idle-launched-fg");
+    let clone = dir.join("c");
+    let t = dir.join("t.jsonl");
+    let brief = format!("make -C {} builder-brief T=T3 F=451", clone.display());
+    let there = Path::new("/elsewhere");
+    let wanted = |call: &Value, cwd: &Path| {
+        super::runs_make(super::command(call), cwd, &clone, super::brief_make)
+    };
+    let here = |n: u8| {
+        let id = format!("toolu_{n}");
+        format!("{}\n{}\n", call(&id, &brief, false, there), ended_here(&id))
+    };
+    let size = |p: &Path| std::fs::metadata(p).unwrap().len();
+    // an old background brief with no notice, behind three newer ones that ended in the foreground: not read for
+    put(
+        &t,
+        &format!(
+            "{}\n{}\n{}{}{}{}",
+            call("toolu_0", &brief, true, there),
+            result("toolu_0", "b0"),
+            filler(3000),
+            here(1),
+            here(2),
+            here(3)
+        ),
+    );
+    let (task, read) = super::newest_read(&t, "builder-brief", &wanted, None);
+    assert_eq!(task, None);
+    assert!(read < size(&t) / 2, "{read} of {} bytes read", size(&t));
+    // behind two, it is still asked
+    put(
+        &t,
+        &format!(
+            "{}\n{}\n{}{}{}",
+            call("toolu_0", &brief, true, there),
+            result("toolu_0", "b0"),
+            filler(30),
+            here(1),
+            here(2)
+        ),
+    );
+    let (task, _) = super::newest_read(&t, "builder-brief", &wanted, None);
+    assert_eq!(task.as_deref(), Some("b0"));
+}
+
+/// RED FIRST (477 T346): a `;` written against a word (`... >> log.md; S=...; make builder-brief ...`) splits the command as bash
+/// splits it. The coordinator's own brief calls are written so (2026-12-10 13:43Z: `echo ... >> <file>; S=<dir>; SCHED_OK="the
+/// GM's run: 477 T353, ..." make builder-brief T=T353 F=477 KIND=fix > $S/brief-477-T353.txt 2>&1; echo rc=$?`), and the old matcher
+/// read the whole line as one command headed by `echo`: no brief call was ever met, and the Stop read the transcript to its start.
+#[test]
+fn a_semicolon_against_a_word_ends_its_command() {
+    let clone = Path::new("/c");
+    let brief = "echo \"- 13:43 handed in\" >> /s/timings.md; S=/s; SCHED_OK=\"the GM's run: 477 T353; tonight\" make builder-brief T=T353 F=477 KIND=fix > $S/brief.txt 2>&1; echo rc=$?";
+    assert!(super::runs_make(brief, clone, clone, super::brief_make));
+    assert!(super::runs_wait(
+        "cd /c/rust; make -C .. -s lane-wait 2>&1| tail -3",
+        Path::new("/"),
+        clone
+    ));
+    assert!(super::runs_wait(
+        "true&&make -C /c lane-wait&",
+        Path::new("/"),
+        clone
+    ));
+    // a `;` inside quotes splits nothing, and a redirect's `&` is the redirect's
+    assert!(!super::runs_make(
+        "echo 'x; make builder-brief'",
+        clone,
+        clone,
+        super::brief_make
+    ));
+    assert!(!super::runs_wait(
+        "echo a\\;make -C /c lane-wait",
+        Path::new("/"),
+        clone
+    ));
+    assert!(super::runs_wait(
+        "make -C /c lane-wait 2>&1 >/dev/null",
+        Path::new("/"),
+        clone
+    ));
+    assert!(!super::runs_wait(
+        "make -C /elsewhere lane-wait;",
+        Path::new("/c"),
+        clone
+    ));
+}
