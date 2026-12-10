@@ -21,3 +21,5 @@
 - [x] T07 the pilot revised to the GM's review of 2026-12-09: CLAUDE.md, why.md, history.md and measurements/ rewritten to his notes and pilot.md listing each block kept, rewritten or cut, its refs.json regenerated last, then returned to him for another review (plan D9)
       research: rendering
       verify: DONE. reached develop 9465f12e76 by the correctness tier's promotion (check-2157), its checks green - ticked there (477 T198, the GM 2026-12-08)
+- [x] T08 the checks crate is red on the base for 477 T296's rust/gate/crates/measure/src/measure/pre_review.rs (found by 483 T07's builder-checks, 2026-12-09, 418 passed 2 failed): regex_scans refuses its captures_iter(..).filter_map(Result::ok) at :214 (end it with .map_while(Result::ok)), and measurement_doc refuses make pre-review-figures and pre_review.rs unnamed in docs/process/measurement.md section 6 - belongs to 477, filed here as found Withdrawn 2026-12-09: already built - 1f709da343 (477 T296 repair r431: map_while scan at pre_review.rs:215, measurement doc part-2/part-3 name make pre-review-figures); checks crate 420 of 420 on this tree
+      research: rendering
