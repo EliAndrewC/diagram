@@ -16,8 +16,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T284 the lane's attribution (rust/gate/crates/lane/src/attribute.rs, 468 T282) routes a preflight md-size red on a file several changes of the batch hold to every one of them as a refusal (461 T109's several-change row rule) - each builder handed back the same growth of a shared file (a feature's plan.md) whose route is its roll-over; decide whether a file several changes hold is the session's stop, as a file no change holds is
-      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
