@@ -50,7 +50,7 @@ fn a_run_reads_main_s_log_once_for_every_landings_trigger() {
         ident(&root, name, &trigger);
     }
     taken("log");
-    judge(&root, "2026-12-10", None);
+    let _ = judge(&root, "2026-12-10", None);
     assert_eq!(taken("log"), 1);
 }
 

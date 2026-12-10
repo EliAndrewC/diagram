@@ -81,7 +81,17 @@ impl Kept for Calls {
     fn save(&self, out: &mut String) {
         for (id, at, task) in &self.0 {
             let word = |w: &Option<String>| w.clone().unwrap_or_else(|| "-".to_owned());
-            out.push_str(&format!("{id} {} {}\n", word(at), word(task)));
+            // GUARD_EDIT_OK: lane-398 fix-up r454 - clippy format_push_string, the same line pushed in parts
+            for part in [
+                id.clone(),
+                " ".to_owned(),
+                word(at),
+                " ".to_owned(),
+                word(task),
+                "\n".to_owned(),
+            ] {
+                out.push_str(&part);
+            }
         }
     }
 

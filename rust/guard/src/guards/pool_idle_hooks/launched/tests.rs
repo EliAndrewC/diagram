@@ -437,3 +437,41 @@ fn a_second_reading_scans_only_the_bytes_appended() {
         None
     );
 }
+
+/// The newest calls kept in the session's directory (477 T373) are read back by a new process - each call with its time and its
+/// background task, or none - and answer as the reading that kept them, folding no byte again.
+#[test]
+fn the_kept_calls_are_read_back_by_a_new_process() {
+    let dir = TempDir::new("guard-pool-idle-launched-kept");
+    let clone = dir.join("c");
+    let t = dir.join("t.jsonl");
+    std::fs::create_dir_all(dir.join("t")).unwrap();
+    let wait = format!("make -C {} -s lane-wait", clone.display());
+    let wanted = |call: &Value, cwd: &Path| {
+        call["input"]["run_in_background"] == true
+            && super::runs_wait(super::command(call), cwd, &clone)
+    };
+    let mut timed: Value =
+        serde_json::from_str(&call("toolu_0", &wait, true, Path::new("/elsewhere"))).unwrap();
+    timed["timestamp"] = json!("2026-12-10T10:00:00Z");
+    put(
+        &t,
+        &format!(
+            "{timed}\n{}\n{}\n",
+            result("toolu_0", "b0"),
+            call("toolu_1", &wait, true, Path::new("/elsewhere"))
+        ),
+    );
+    let read = || super::newest_read(&t, ("lane-wait", &clone), &wanted, None);
+    assert_eq!(read().0.as_deref(), Some("b0"));
+    let kept = std::fs::read_dir(dir.join("t"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .find(|p| p.to_string_lossy().contains("l7r-kept-lane-wait-"))
+        .unwrap();
+    let text = std::fs::read_to_string(&kept).unwrap();
+    assert!(text.contains("\ntoolu_0 2026-12-10T10:00:00Z b0\ntoolu_1 - -\nend\n"));
+    // a new thread is a new process's memory: the kept file read, no byte folded again
+    let again = std::thread::scope(|s| s.spawn(read).join().unwrap());
+    assert_eq!((again.0.as_deref(), again.1), (Some("b0"), 0));
+}
