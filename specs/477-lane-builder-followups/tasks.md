@@ -58,6 +58,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T360 [kind: mechanism/tooling] wire 477 T348's per-kind follow limits into 477 T344's run list once T344 is on staging (T348 handed in before it, its base lacking T344's uncommitted code in b5): rust/gate/crates/task/src/pool_hold/run.rs run() fills each listed task's None depth from l7r_shared::change_kind::follow(its task line via l7r_gate_core::change_kind::lines, the run-follow-depth/run-follow-cap pair); rust/guard/shared/src/pool_hold/run.rs Run records each task's kind and joined() counts the follow-ups joined under the parent's kind against that kind's follow_cap (r.cap for a parent with no kind), the filed task's KIND= passed to hold_filed_by; tiers.rs's two knobs' PROCESS: GUESS citations become BUILDER_SCHEDULING_POLICY; make pool-run's listing prints each task's kind, depth and cap
       research: rendering
+- [ ] T361 [kind: speed/tooling] the coordinator's other unmarked guard commands (make guard-edit's permit grant, context-cap, dropped, builder-status; Makefile's l7r-guard.sh calls) build its stale own l7r-guard after a staging move under rust/guard as make owe did (45.3 s, 2026-12-10 09:45, the call's 45 s wait); 477 T357 sent only --escalation to develop's guard - rule per command which may run develop's
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

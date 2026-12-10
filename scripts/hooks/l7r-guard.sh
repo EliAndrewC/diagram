@@ -73,6 +73,26 @@ if [ -n "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" 
     echo "l7r-guard: develop's guard exit $rc on $EVENT; main's copy in $TREE answered (477 T45)" >&2
   fi
 fi
+# GUARD_EDIT_OK: 477 T357 - THE OWED LIST'S COMMANDS RUN THE HOOKS' GUARD: `make owe`, `owed`, `owed-done` and `promise-ruled`
+# (`--escalation`) reach this file unmarked, so in the coordinator's tree, which stands at staging, each staging move touching rust/guard
+# made the next one build the tree's whole guard first - owe 47.6 s, owed-done 23.1 s, one build 136 s of which 79 s a build slot's wait
+# (the event log, 2026-12-10) - while the GM's messages waited on the call. The list they write is read by hooks, which run develop's
+# guard (above), so the writer is the readers' program: develop's guard, on the hook's own conditions, and nothing built here. Not 477
+# T72's closure rule (l7r-gate.sh): the guard is one crate, so every staging move under rust/guard would differ from develop's build and
+# build as before. Its stdin is left alone (a make step's may be a terminal; the commands read none). A CRASH falls to this tree's guard
+# below, as a hook's does (477 T45): a panic's 101, an exec failure's 126 or 127, a signal's 128+n. Any other exit is develop's answer -
+# these commands refuse with 1 or 2 - never asked twice. A call with a build limit, print-fresh or a seam (a suite) is this tree's.
+if [ "$EVENT" = --escalation ] && [ -z "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" ] \
+  && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ]; }; then
+  tools=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}
+  if [ ! -e "$tools/failed" ] && [ -r "$tools/on" ] && read -r on < "$tools/on" && [ -e "$on/.git" ] && [ -x "$tools/good/l7r-guard" ] \
+    && read -r built < "$tools/good/clone" 2>/dev/null && [ "$built" = "$on" ]; then
+    L7R_GUARD_TREE="$TREE" "$tools/good/l7r-guard" "$@"
+    rc=$?
+    [ "$rc" = 101 ] || [ "$rc" -ge 126 ] || exit "$rc"
+    echo "l7r-guard: develop's guard exit $rc on $EVENT; this tree's in $TREE answers (477 T357)" >&2
+  fi
+fi
 
 # newer <stamp>: true when a source is newer than <stamp>, or <stamp> is missing; a directory counts, so a file added or removed is a
 # change too. ONE `find -newer -print -quit` (451 T439): bash's `-nt` over a globstar walk was chosen to save find's fork when the walk

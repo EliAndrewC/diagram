@@ -2325,6 +2325,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T357 (the coordinator's `make owe` and `owed-done` built its own guard after each staging move under rust/guard, 2026-12-10)": {
+   "sha256": "600c92626238dc45e03fabe0302ca95cfbdc4c73f50c5f8a3504fa60e322be77",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T357 Approach (checklist part A)": {
+   "sha256": "2f505e1a838903470282e7d52bbd51d5044eb11b301d485ef72ae31ee1d7f73b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5671,6 +5683,40 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "On its own, T348 does not deliver the behavior the GM asked for ('please make that change as well'), so this is a narrowing of the task. It is legitimate because the code it would wire into is physically absent from this tree: T344 is uncommitted in another tree. The behavior is moved to a filed task (T360), not dropped. T360 falls inside the run the GM ordered ('T344, T346, T348 ... and every follow-up filed from them, at any depth'), and the section records the gap under 'Found and left'. This holds only while T360 stays filed, open and in that run. Closing T360 or withdrawing it without the wiring would leave the request undone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T357 (the coordinator's `make owe` and `owed-done` built its own guard after each staging move under rust/guard, 2026-12-10)",
+    "### T357 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T357-D1 develop's guard, not T72's closure rule",
+     "summary": "An unmarked --escalation call (make owe, owed, owed-done, promise-ruled) runs develop's good guard on the hook's own conditions and builds nothing in the tree.",
+     "class": "within",
+     "why": "The task line offers exactly these two remedies ('give them T72's closure rule or develop's guard'); choosing one of the two named remedies narrows nothing. Including owed and promise-ruled beside owe/owed-done covers the same --escalation route and serves the GM's complaint about waiting minutes for answers (2026-12-10)."
+    },
+    {
+     "id": "T357-D2 a crash falls to the tree's guard",
+     "summary": "Exit 101, 126 and up falls back to this tree's guard as a hook's does (477 T45); any other exit is develop's answer, not asked twice; stdin left alone.",
+     "class": "within",
+     "why": "Mirrors the existing hook fallback rule; keeps the commands working when develop's build fails. No requested behavior is dropped."
+    },
+    {
+     "id": "T357-D3 gm-* unchanged",
+     "summary": "The gm-* commands are not touched: 477 T353's tools_own_same already serves l7r-gate.sh gm-review unbuilt while its closure stands (1.20 s / 0.68 s measured).",
+     "class": "within",
+     "why": "The task line names gm-* and asks for T72's closure rule or develop's guard; gm-* already runs on the closure rule via T353, so the task's remedy for them is already in place and nothing asked for is withheld."
+    },
+    {
+     "id": "T357-D4 other make-run guard commands filed as T361",
+     "summary": "make guard-edit (permit grant), context-cap, dropped, builder-status reach the same stale-build path; left to T361 because whether each may run develop's guard is a per-command ruling.",
+     "class": "within",
+     "why": "Those commands are outside T357's task line (owe, owed-done, gm-*), so leaving them narrows nothing T357 was given; they are filed, not dropped, and as a follow-up of this run they fall under the GM's 2026-12-10 'every follow-up filed from them, at any depth' instruction."
     }
    ]
   }

@@ -452,6 +452,26 @@ check "tools on: a hook's call runs develop's guard" "$(L7R_TOOLS_DIR="$TD" hook
 check "tools on: and builds nothing here" "$(calls)" 0
 check "tools on: an unmarked call (a suite, a make target) runs this tree's" "$(L7R_TOOLS_DIR="$TD" run ok d3)" "d3 PreToolUse"
 check "tools on: a print-fresh call names this tree's" "$(L7R_TOOLS_DIR="$TD" L7R_GUARD_PRINT_FRESH=1 hook ok d4)" "$GOOD"
+# 6i2. THE OWED LIST'S COMMANDS RUN THE HOOKS' GUARD (477 T357): `make owe`, `owed`, `owed-done` and `promise-ruled` reach this
+# launcher unmarked, so in the coordinator's tree each staging move touching rust/guard rebuilt its guard first (owe 47.6 s, owed-done
+# 23.1 s, one build 136 s of which a 79 s slot wait, 2026-12-10) while the hooks that read the list run develop's. An `--escalation`
+# call runs develop's guard where a hook's would, builds nothing here, and never reads its stdin; a crash (a panic's 101, an exec
+# failure or a signal) falls to this tree's; a refusal's exit (1, 2) is develop's answer; a call with a build limit or a seam is this tree's
+esc() { BUILD=$1 VERSION=$2 "$T/scripts/hooks/l7r-guard.sh" --escalation owed "$T" < /dev/null; }
+touch_sources; : > "$CALLS"
+check "tools on: an escalation call runs develop's guard" "$(L7R_TOOLS_DIR="$TD" esc ok e1)" "develop --escalation owed $T"
+check "tools on: an escalation call builds nothing here" "$(calls)" 0
+check "tools on: an escalation call with a build limit runs this tree's" "$(L7R_TOOLS_DIR="$TD" L7R_GUARD_BUILD_SECS=45 esc ok e2)" "e2 --escalation owed $T"
+touch_sources
+check "tools off: an escalation call runs this tree's" "$(esc ok e3)" "e3 --escalation owed $T"
+cp "$TD/good/l7r-guard" "$W/develop-guard"
+printf '#!/usr/bin/env bash\necho "develop refuses" >&2; exit 1\n' > "$TD/good/l7r-guard"
+check "develop's guard refuses an escalation call: its answer stands" "$(L7R_TOOLS_DIR="$TD" esc ok e4 2>&1)" "develop refuses"
+check "develop's guard refuses an escalation call: its exit stands" "$(L7R_TOOLS_DIR="$TD" esc ok e4 >/dev/null 2>&1; echo $?)" 1
+printf '#!/usr/bin/env bash\necho "thread main panicked" >&2; exit 101\n' > "$TD/good/l7r-guard"
+check "develop's guard crashes on an escalation call: this tree's answers" "$(L7R_TOOLS_DIR="$TD" esc ok e5 2>/dev/null)" "e3 --escalation owed $T"
+mv "$W/develop-guard" "$TD/good/l7r-guard"
+touch_sources; run ok d3 > /dev/null  # (this tree's build as the cases below find it)
 mv "$TD/good" "$TD/none"
 check "tools on, no good build yet: a hook's call runs its own" "$(L7R_TOOLS_DIR="$TD" hook ok d5)" "d3 PreToolUse"
 settle
