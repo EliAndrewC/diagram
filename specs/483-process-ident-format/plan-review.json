@@ -165,6 +165,52 @@
     ],
     "verdict": "CLEAR"
    }
+  },
+  "T12": {
+   "section_sha256": "ab92b15e687ddca7f7f274e5d3ea722fb0d5851fb157d4bc3de913f99d7fbb0f",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T12-a",
+     "summary": "refs.rs's stale stops comparing named_by: the stored copy's named_by is laid over the one assembled now before the byte comparison, so a lagging or hand-edited committed named_by passes; citations, names, rules and layout still compared byte for byte",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows FR-017 ('the check refuses it stale'), D10 ('refuses a new-layout ident whose refs.json is missing or differs'), SC-011 ('refuses it edited') and the GM's 'refs files that are mechanically assembled and mechanically checked' (request.md, 2026-12-10). Ground: literal application defeats the request's own purpose. What the GM asked for (2026-12-09) was a list that is mechanically assembled rather than hand edited. named_by is derived from the whole tree (git grep -l -w), and once the pilot made 35 files name the ident, any batch whose changes touch one of them leaves every change's committed copy differing from the combined tree. Per-change regeneration was tried and failed across a batch (ask:t11-refs-json-loop). So the check refuses correct work: three lanes, 15 changes held, among them 483 T11, the pilot the GM is waiting to read. The round arbiter, which stands where the GM is asked, ruled it a process fault and named this exact fix (ask:refs-json-cascade tooling_fix: 'stops comparing refs.json's derived named_by and compares only its other fields'). The parts of refs.json that the ident's own files decide (citations, names, rules) stay mechanically checked; make process-refs still writes named_by from the tree, so nobody hand-keeps it. What is given up, stated plainly: a stale or hand-edited committed named_by now passes."
+    },
+    {
+     "id": "T12-b",
+     "summary": "a stored refs.json with no named_by at all passes (named_by dropped from the comparison when the stored copy lacks it)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged on its own, because absence is not lag: the measured cascade never involved a missing field. It narrows FR-017's 'lists ... the files naming it' as a checked property. Once T12-a stands, it adds no unchecked content: any stored named_by value already passes, an empty list included, so a missing key differs from '\"named_by\": []' only in layout. Refusing absence while accepting any content would enforce none of what the GM asked for. It changes nothing that is written (make process-refs still writes the field), so it does not pre-decide 483 T09. It keeps the check indifferent to T09's choice, which the tooling_fix's own 'dropped from refs.json if nothing else reads it' branch anticipates, and the ruling's 'compares only its other fields' covers it."
+    },
+    {
+     "id": "T12-c",
+     "summary": "named_by is still written to refs.json and make process-refs is unchanged; dropping the field is left to 483 T09",
+     "class": "within",
+     "why": "Keeping the field is the option inside FR-017/D10, which list 'the files naming it' among refs.json's contents; dropping it would be the narrowing. There is a tension with the tooling_fix, which says to drop the field if nothing reads it: the block's own grep found no reader, which points to the drop branch, and the block keeps the field on the ruling's other words, 'Nothing in 483 T09 is touched'. T09's line ('decide whether named_by stays stored') is quoted by the block but is not in this bundle, so the quote is unverified here; this does not change the class. The grep counts mentions of the name, not readers of the file, which would matter only if the field were dropped."
+    },
+    {
+     "id": "T12-d",
+     "summary": "the field is marked 'DERIVED AND UNCHECKED' in refs.rs's module header, stale's doc comment and the crate's CLAUDE.md row",
+     "class": "within",
+     "why": "Carries the tooling_fix's 'otherwise it is plainly marked derived and unchecked'. Aside, not a fidelity finding: all three marks sit in the checks crate, and none sits where refs.json itself is read."
+    },
+    {
+     "id": "T12-e",
+     "summary": "refusal messages never name named_by; the existing refs tests' expected messages are updated and a new test covers 'only named_by differs passes, any other list differing is refused naming it'",
+     "class": "within",
+     "why": "This is the ruling's step 1 test ('a fixture where only named_by differs from the files passes, and a fixture where any other field of refs.json differs still fails'), the enforcement of what was ruled."
+    },
+    {
+     "id": "T12-f",
+     "summary": "lands alone, as a single-change batch, before the 15 held changes are handed in again",
+     "class": "within",
+     "why": "The ruling's 'what', step 1: 'Hand it in alone, as a single-change batch, so it lands before anything else.'"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "block_reviews": [
@@ -956,6 +1002,54 @@
    "tasks": [
     "T11"
    ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T12 (the round arbiter's process-fault ruling ask:refs-json-cascade, 2026-12-10: check-process-idents refused correct work on refs.json's derived named_by - lanes 391, 392 and 395 refused, 15 changes held off main, 193 minutes, measured 2026-12-10 (the ruling's own figures, specs/477-lane-builder-followups/arbiter.jsonl))",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T12-a",
+     "summary": "refs.rs's stale stops comparing named_by: the stored copy's named_by is laid over the one assembled now before the byte comparison, so a lagging or hand-edited committed named_by passes; citations, names, rules and layout still compared byte for byte",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows FR-017 ('the check refuses it stale'), D10 ('refuses a new-layout ident whose refs.json is missing or differs'), SC-011 ('refuses it edited') and the GM's 'refs files that are mechanically assembled and mechanically checked' (request.md, 2026-12-10). Ground: literal application defeats the request's own purpose. What the GM asked for (2026-12-09) was a list that is mechanically assembled rather than hand edited. named_by is derived from the whole tree (git grep -l -w), and once the pilot made 35 files name the ident, any batch whose changes touch one of them leaves every change's committed copy differing from the combined tree. Per-change regeneration was tried and failed across a batch (ask:t11-refs-json-loop). So the check refuses correct work: three lanes, 15 changes held, among them 483 T11, the pilot the GM is waiting to read. The round arbiter, which stands where the GM is asked, ruled it a process fault and named this exact fix (ask:refs-json-cascade tooling_fix: 'stops comparing refs.json's derived named_by and compares only its other fields'). The parts of refs.json that the ident's own files decide (citations, names, rules) stay mechanically checked; make process-refs still writes named_by from the tree, so nobody hand-keeps it. What is given up, stated plainly: a stale or hand-edited committed named_by now passes."
+    },
+    {
+     "id": "T12-b",
+     "summary": "a stored refs.json with no named_by at all passes (named_by dropped from the comparison when the stored copy lacks it)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged on its own, because absence is not lag: the measured cascade never involved a missing field. It narrows FR-017's 'lists ... the files naming it' as a checked property. Once T12-a stands, it adds no unchecked content: any stored named_by value already passes, an empty list included, so a missing key differs from '\"named_by\": []' only in layout. Refusing absence while accepting any content would enforce none of what the GM asked for. It changes nothing that is written (make process-refs still writes the field), so it does not pre-decide 483 T09. It keeps the check indifferent to T09's choice, which the tooling_fix's own 'dropped from refs.json if nothing else reads it' branch anticipates, and the ruling's 'compares only its other fields' covers it."
+    },
+    {
+     "id": "T12-c",
+     "summary": "named_by is still written to refs.json and make process-refs is unchanged; dropping the field is left to 483 T09",
+     "class": "within",
+     "why": "Keeping the field is the option inside FR-017/D10, which list 'the files naming it' among refs.json's contents; dropping it would be the narrowing. There is a tension with the tooling_fix, which says to drop the field if nothing reads it: the block's own grep found no reader, which points to the drop branch, and the block keeps the field on the ruling's other words, 'Nothing in 483 T09 is touched'. T09's line ('decide whether named_by stays stored') is quoted by the block but is not in this bundle, so the quote is unverified here; this does not change the class. The grep counts mentions of the name, not readers of the file, which would matter only if the field were dropped."
+    },
+    {
+     "id": "T12-d",
+     "summary": "the field is marked 'DERIVED AND UNCHECKED' in refs.rs's module header, stale's doc comment and the crate's CLAUDE.md row",
+     "class": "within",
+     "why": "Carries the tooling_fix's 'otherwise it is plainly marked derived and unchecked'. Aside, not a fidelity finding: all three marks sit in the checks crate, and none sits where refs.json itself is read."
+    },
+    {
+     "id": "T12-e",
+     "summary": "refusal messages never name named_by; the existing refs tests' expected messages are updated and a new test covers 'only named_by differs passes, any other list differing is refused naming it'",
+     "class": "within",
+     "why": "This is the ruling's step 1 test ('a fixture where only named_by differs from the files passes, and a fixture where any other field of refs.json differs still fails'), the enforcement of what was ruled."
+    },
+    {
+     "id": "T12-f",
+     "summary": "lands alone, as a single-change batch, before the 15 held changes are handed in again",
+     "class": "within",
+     "why": "The ruling's 'what', step 1: 'Hand it in alone, as a single-change batch, so it lands before anything else.'"
+    }
+   ]
   }
  ],
  "blocks": {
@@ -1036,6 +1130,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "round-arbiter"
+  },
+  "### T12 (the round arbiter's process-fault ruling ask:refs-json-cascade, 2026-12-10: check-process-idents refused correct work on refs.json's derived named_by - lanes 391, 392 and 395 refused, 15 changes held off main, 193 minutes, measured 2026-12-10 (the ruling's own figures, specs/477-lane-builder-followups/arbiter.jsonl))": {
+   "sha256": "f4d19bd74d9f84cbca438309d766ea6a28e5965a31f93d98b1eef5a68effe48f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "d3a09bca14aeed67265126144a1c5eac55bb96ad24467c5f8372a25a433ae63d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  }
 }

@@ -4,7 +4,7 @@
 //!
 //! Four lists: `citations`, every `PROCESS:` citation of the ident (`cite.rs`'s reader: its file and the line as written, no line
 //! number, so an edit above it leaves the file fresh); `named_by`, every file outside `docs/process/<IDENT>/` naming it as a whole
-//! word (`git grep -l -w`); and `names`, what the ident's own files name - each path git holds (a file, or a directory holding one),
+//! word (`git grep -l -w`), DERIVED AND UNCHECKED - written for its reader, never compared by `stale` (483 T12); and `names`, what the ident's own files name - each path git holds (a file, or a directory holding one),
 //! written from the tree's top and outside its own directory, and each feature and task id, `<three digits> T<digits>` - with the
 //! file naming it. And `rules` (483 T11, plan D11), each `<IDENT>.<rule>` outside its directory with its file, sorted, no line
 //! (`rules.rs`). A file is read where git tracks it or would (untracked, not ignored), as the citations' reader reads one, so a
@@ -215,21 +215,30 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
     }
 }
 
-/// A new-layout ident's `refs.json` against its references assembled now: missing, or which lists differ.
+/// A new-layout ident's `refs.json` against its references assembled now: missing, or which lists differ. `named_by` is derived and
+/// unchecked (483 T12, the round arbiter's process-fault ruling `ask:refs-json-cascade`): it lists every file in the tree naming the
+/// ident, so any change of a batch touching one moved it at the batch's combined tree and refused correct work (lanes 391, 392 and
+/// 395, 15 changes held off main). The stored copy's `named_by`, or its absence, is laid over what the files say now before the
+/// bytes are compared, so every other list is held as before; whatever needs `named_by` assembles it from the tree.
 pub(super) fn stale(root: &Path, name: &str, problems: &mut Vec<String>) {
     let own = place(name);
     let Ok(stored) = std::fs::read_to_string(root.join(&own).join(FILE)) else {
         problems.push(format!("{own} has no {FILE} - write it with make process-refs IDENT={name}: generated from the files, never by hand (483 plan D10)"));
         return;
     };
-    let now = assemble(root, name);
+    let mut now = assemble(root, name);
+    let was = serde_json::from_str::<Value>(&stored).unwrap_or(Value::Null);
+    if let (Some(at), Value::Object(now)) = (was.get(LISTS[1]), &mut now) {
+        now.insert(LISTS[1].to_owned(), at.clone());
+    } else if let (Value::Object(_), Value::Object(now)) = (&was, &mut now) {
+        now.shift_remove(LISTS[1]);
+    }
     if stored == text(&now) {
         return;
     }
-    let was = serde_json::from_str::<Value>(&stored).unwrap_or(Value::Null);
     let differ: Vec<&str> = LISTS
         .into_iter()
-        .filter(|k| was.get(k) != now.get(k))
+        .filter(|k| *k != LISTS[1] && was.get(k) != now.get(k))
         .collect();
     let lists = match differ.as_slice() {
         [] => "its text".to_owned(),

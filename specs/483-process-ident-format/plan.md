@@ -129,31 +129,30 @@ answer for his reading, and the rollout's clone-era watch.
 
 <!-- plan-archive: T11 to T11 moved to plan-done.md, 2026-12-10 (feature 375 FR-044) -->
 
-### T12 (<why: the finding or measurement that files it>)
+### T12 (the round arbiter's process-fault ruling ask:refs-json-cascade, 2026-12-10: check-process-idents refused correct work on refs.json's derived named_by - lanes 391, 392 and 395 refused, 15 changes held off main, 193 minutes, measured 2026-12-10 (the ruling's own figures, specs/477-lane-builder-followups/arbiter.jsonl))
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: `rust/gate/crates/checks/src/checks/process_idents/refs.rs`'s `stale` stops comparing `named_by` and holds every other list as before. It lays the stored copy's `named_by` over the one assembled now, or drops it from what it compares when the stored copy has none, before the byte comparison. So `citations`, `names`, `rules` and the file's layout are still compared byte for byte, and a refusal never names `named_by`. Nothing else reads the committed field: `git grep -n named_by` over the tree found only `refs.rs`, its tests, `rules.rs`'s doc comment and spec and plan prose, observed 2026-12-10. The field is still written, because dropping it from the file is 483 T09's decision ("decide whether named_by stays stored") and would make every held change that regenerates refs.json conflict. It is marked "DERIVED AND UNCHECKED" in the module header, in `stale`'s doc and in the crate's CLAUDE.md row. `make process-refs` is unchanged: it still writes `named_by` from the tree. Red-first: `make rust-test CRATE=rust/gate/crates/checks ONLY="checks::process_idents::tests::refs"` failed 2 of 7 on the old code, observed 2026-12-10. The new test `a_refs_json_differing_only_in_named_by_passes_and_one_differing_in_any_other_list_is_refused` failed on its first case: a file elsewhere newly naming the ident was refused as "its named_by differing". `the_check_refuses_a_new_layout_ident_whose_refs_json_is_missing_or_stale`'s cases now expect messages with no `named_by` in them. On the new code all 74 `process_idents` tests pass, and `check process-idents` over the real tree passes, observed 2026-12-10.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
 ### T12 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A lane batch whose changes touch files that name a new-layout ident is no longer refused because refs.json's `named_by` lags the combined tree. A hand edit of refs.json's `citations`, `names` or `rules`, or an out-of-date copy of them, is still refused.
+2. **The constraints.** The arbiter's tooling_fix (specs/477-lane-builder-followups/arbiter.jsonl, ask:refs-json-cascade), which says to compare only the other fields and to keep the field marked derived and unchecked if anything reads it. 483 plan D10 (refs.json generated, never by hand). 483 T09 is left untouched.
+3. **Where each comes from.** R: the arbiter's ruling and tooling_fix. O: the cascade it measured (three lanes, 15 changes, 193 minutes), measured 2026-12-10 (the ruling's own figures, arbiter.jsonl). O: the grep for readers of `named_by`.
+4. **Do they describe the world here?** `git grep -n named_by`, 2026-12-10: no reader of the committed field outside refs.rs. `check process-idents` over the real tree passes.
+5. **The order.** This change goes first, in a batch of its own, before the 15 held changes are handed in again (the ruling's step 1).
+6. **The exits.** Green: the new test, and the refs tests whose messages changed, pass, and builder-checks on rust/gate/crates/checks is green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** 74 of 74 `process_idents` tests pass, observed 2026-12-10, method: `make rust-test CRATE=rust/gate/crates/checks ONLY="checks::process_idents::"`. A fixture where only named_by differs passes, and one where citations, names or rules differs is refused naming that list.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The check's refusal of correct work, which the arbiter ruled a process fault. It is not a map change.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no.
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
+**Decided by a measurement?** no.

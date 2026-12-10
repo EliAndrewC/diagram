@@ -154,7 +154,7 @@ fn the_check_refuses_a_new_layout_ident_whose_refs_json_is_missing_or_stale() {
         &format!("{DIR}/NEW_RULE/refs.json is stale, its text differing"),
     );
     std::fs::write(&file, "not json").unwrap();
-    refused(&run(&root, &[]), &format!("{DIR}/NEW_RULE/refs.json is stale, its citations, named_by, names and rules differing from what the files say now"));
+    refused(&run(&root, &[]), &format!("{DIR}/NEW_RULE/refs.json is stale, its citations, names and rules differing from what the files say now"));
     // a file elsewhere newly naming it and a new citation
     std::fs::write(&file, &fresh).unwrap();
     put(&root, "docs/new.md", "NEW_RULE\n");
@@ -165,7 +165,7 @@ fn the_check_refuses_a_new_layout_ident_whose_refs_json_is_missing_or_stale() {
     );
     refused(
         &run(&root, &[]),
-        "refs.json is stale, its citations and named_by differing",
+        "refs.json is stale, its citations differing from",
     );
     assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
     assert_eq!(run(&root, &[]).code, 0);
@@ -181,6 +181,42 @@ fn the_check_refuses_a_new_layout_ident_whose_refs_json_is_missing_or_stale() {
         "{}",
         blocked.stderr
     );
+}
+
+/// `named_by` is derived from the whole tree, so any change of a batch touching a file naming the ident moved it at the batch's
+/// combined tree: the check compares every other list, byte for byte, and never it (483 T12, the round arbiter's process-fault
+/// ruling `ask:refs-json-cascade`).
+#[test]
+fn a_refs_json_differing_only_in_named_by_passes_and_one_differing_in_any_other_list_is_refused() {
+    let root = repo("pi-refs-named-by");
+    new_ident(&root, "NEW_RULE");
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    let file = root.join(format!("{DIR}/NEW_RULE/refs.json"));
+    let fresh = std::fs::read_to_string(&file).unwrap();
+    // a file elsewhere newly naming it, the stored named_by now short of it
+    put(&root, "docs/new.md", "NEW_RULE\n");
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    // named_by edited, or left out, alone
+    let mut was: serde_json::Value = serde_json::from_str(&fresh).unwrap();
+    was["named_by"] = json!(["docs/gone.md"]);
+    std::fs::write(&file, serde_json::to_string_pretty(&was).unwrap() + "\n").unwrap();
+    assert_eq!(run(&root, &[]).code, 0);
+    was.as_object_mut().unwrap().shift_remove("named_by");
+    std::fs::write(&file, serde_json::to_string_pretty(&was).unwrap() + "\n").unwrap();
+    assert_eq!(run(&root, &[]).code, 0);
+    // each other list differing is refused by name, named_by never named beside it
+    for (list, value) in [
+        ("citations", json!([{"file": GUARD, "citation": "x"}])),
+        ("names", json!([])),
+        ("rules", json!([{"file": GUARD, "rule": "NEW_RULE.x"}])),
+    ] {
+        let mut was: serde_json::Value = serde_json::from_str(&fresh).unwrap();
+        was[list] = value;
+        was["named_by"] = json!(["docs/gone.md"]);
+        std::fs::write(&file, serde_json::to_string_pretty(&was).unwrap() + "\n").unwrap();
+        refused(&run(&root, &[]), &format!("{DIR}/NEW_RULE/refs.json is stale, its {list} differing from what the files say now"));
+    }
 }
 
 #[test]
