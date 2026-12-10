@@ -786,7 +786,8 @@
         "plan-done/094-T337-T337.md"
       ],
       "T151": [
-        "plan-done/096-T151-T151.md"
+        "plan-done/096-T151-T151.md",
+        "plan-done/098-T151-T151.md"
       ],
       "T343": [
         "plan-done/097-T343-T343.md"
@@ -1880,7 +1881,8 @@
       "plan-done/094-T337-T337.md",
       "plan-done/095-T295-T332.md",
       "plan-done/096-T151-T151.md",
-      "plan-done/097-T343-T343.md"
+      "plan-done/097-T343-T343.md",
+      "plan-done/098-T151-T151.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T02-T18.md",
