@@ -53,6 +53,22 @@ fn the_switch_and_the_record() {
     feature(&root);
     let d = root.join("specs/405-claims");
     assert_eq!(open_ids(&d).unwrap().len(), 2);
+    // a tasks.md rolled over into parts (477 T330) is read whole: a box in its part is open as one in tasks.md
+    {
+        use l7r_shared::speckit::archive::tasks_parts::{END, MARK};
+        put(
+            &root,
+            "specs/9407-parts/tasks.md",
+            &format!("# Tasks\n\n{MARK}\n- `tasks/01-t01.md`\n{END}\n- [ ] T02 filed since\n"),
+        );
+        put(
+            &root,
+            "specs/9407-parts/tasks/01-t01.md",
+            "<!-- Part 1 -->\n\n- [ ] T01 moved\n",
+        );
+        let ids = open_ids(&root.join("specs/9407-parts")).unwrap();
+        assert!(ids.contains("T01") && ids.contains("T02"), "{ids:?}");
+    }
     assert!(rows(&d).unwrap().is_empty());
     put(
         &root,

@@ -38,6 +38,16 @@ mod scope;
 
 use scope::{Id, Scope};
 
+/// A function's block, where it is one's: the block's names and whether the function takes `self`.
+type Member = Option<(Vec<String>, bool)>;
+
+/// What a crate is passed by the crates it builds on: the names, the words each is named by, the words a crate is named by.
+type Passed<'a> = (
+    &'a BTreeMap<String, Kind>,
+    &'a BTreeMap<String, BTreeSet<String>>,
+    &'a BTreeSet<String>,
+);
+
 /// An item's opening, its name captured: a type, a constant, a static, a module, a macro or a function.
 static ITEM: LazyLock<Regex> = LazyLock::new(|| {
     re(
@@ -461,7 +471,7 @@ impl Unit {
             }
         }
         // each file's functions with the block each is a function of, where one is
-        let mut members: Vec<Vec<Option<(Vec<String>, bool)>>> = Vec::new();
+        let mut members: Vec<Vec<Member>> = Vec::new();
         for s in &sources {
             let blocks = scope::blocks(s);
             for block in &blocks {
@@ -523,11 +533,7 @@ impl Unit {
     fn close(
         &self,
         (seed, items): (&BTreeSet<Id>, &BTreeMap<String, Kind>),
-        (passed, named_by, quals): (
-            &BTreeMap<String, Kind>,
-            &BTreeMap<String, BTreeSet<String>>,
-            &BTreeSet<String>,
-        ),
+        (passed, named_by, quals): Passed<'_>,
     ) -> BTreeSet<Id> {
         let imported: BTreeSet<String> = self
             .uses

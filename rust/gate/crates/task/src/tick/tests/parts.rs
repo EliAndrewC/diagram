@@ -97,7 +97,7 @@ fn a_tick_leaving_tasks_md_past_the_bar_rolls_it_over() {
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     let mut text = String::from("# Tasks\n\n");
     for n in 1..=30 {
-        text += &format!("- [ ] T{n:02} a task {}\n", "word ".repeat(180));
+        let _ = writeln!(text, "- [ ] T{n:02} a task {}", "word ".repeat(180));
     }
     put(&root, "specs/9001-x/tasks.md", &text);
     let ticked = tick(&ask(&root, &d, "T30", "n"), false, false);

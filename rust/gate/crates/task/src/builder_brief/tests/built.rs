@@ -129,7 +129,7 @@ fn a_repair_s_own_task_and_a_line_with_no_commit_are_no_evidence_and_staged_read
 
 /// 477 T333, red first: on 2026-12-09 the check refused 477 T314, whose line names the take-main repair r430 as the one item open
 /// when the runner formed no batch, and T306, whose finding was left open by r429's fix-up c08b459c9a - neither built by its repair,
-/// each briefed on BUILT_OK by hand. A line that says the repair left it open names no evidence, nor does a repair whose done commit
+/// each briefed on `BUILT_OK` by hand. A line that says the repair left it open names no evidence, nor does a repair whose done commit
 /// touches none of the files the line names; one that touches a named file, or a line naming none (T07a), still does.
 #[test]
 fn the_2026_12_09_case_a_repair_the_line_says_left_it_open_or_that_touches_none_of_its_files_is_no_evidence(

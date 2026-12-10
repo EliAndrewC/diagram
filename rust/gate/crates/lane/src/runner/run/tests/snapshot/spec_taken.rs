@@ -99,6 +99,13 @@ fn a_row_s_spec_files_are_its_tasks_md_and_archive_paths_alone() {
         named("first-pass spec-lint: specs/465-a/tasks.md:22: a box twice; specs/465-a/tasks.md:23 too"),
         ["specs/465-a/tasks.md"]
     );
+    // a part tasks.md rolled over into (477 T330) is taken as tasks.md is, no counterpart read after it
+    assert_eq!(
+        named(
+            "first-pass spec-lint: specs/465-a/tasks/01-t01-to-t09.md:4: a box twice (02-t10.md)"
+        ),
+        ["specs/465-a/tasks/01-t01-to-t09.md"]
+    );
     // a plan, a spec, a bare directory or a lock name no spec file the lane takes
     for row in [
         "first-pass plan-gate.sh: specs/465-a/plan.md: T11's stub",

@@ -357,7 +357,8 @@ pub fn distinct(passes: &[Pass]) -> Vec<Pass> {
     passes
         .iter()
         .zip(firsts(passes))
-        .filter_map(|(p, first)| first.then(|| p.clone()))
+        .filter(|&(_, first)| first)
+        .map(|(p, _)| p.clone())
         .collect()
 }
 

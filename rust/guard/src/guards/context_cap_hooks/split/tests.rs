@@ -275,8 +275,12 @@ fn a_code_builder_forks_or_spawns_no_sub_agent() {
     assert!(ask(f.input("Agent", &escaped)).is_empty());
     let bare = ask(f.input("Agent", &agent("fork", "SPLIT_OK build")));
     assert!(matches!(&bare[..], [Answer::Refuse(t)] if t.contains("SPLIT_OK with no reason")));
-    // another tool is no spawn
+    // another tool is no spawn, nor an Agent call carrying no input (GUARD_EDIT_OK: 477 T329 fix-up r441 a test of the empty call)
     assert!(ask(f.input("Bash", &json!({"command": "make quick"}))).is_empty());
+    let bare_call = json!({"tool_name": "Agent"});
+    assert_eq!(super::spawn(&bare_call, Path::new("/")), None);
+    let other_tool = json!({"tool_name": "Bash", "tool_input": {}});
+    assert_eq!(super::spawn(&other_tool, Path::new("/")), None);
     // the main session, and a builder with no STOP POINT line, pass
     let mut main = f.input("Agent", &agent("fork", "p"));
     main.as_object_mut().unwrap().remove("agent_id");

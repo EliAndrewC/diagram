@@ -155,7 +155,7 @@ pub fn reply_of(transcript: &str, last: &str) -> String {
 }
 
 /// The first read of a transcript's end for its reply, quadrupled until the reply is found or the file read whole (477 T322: a commit's
-/// notice read each of 45 plan reviews' transcripts whole, 276M of its 1.58G instructions). GUARD_EDIT_OK: 477 T322's knob, cited
+/// notice read each of 45 plan reviews' transcripts whole, 276M of its 1.58G instructions). `GUARD_EDIT_OK`: 477 T322's knob, cited
 /// PROCESS: GUESS (a reply line's size)
 const TAIL_STEP: u64 = 64 * 1024;
 

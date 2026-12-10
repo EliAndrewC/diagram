@@ -142,11 +142,12 @@ pub fn judged(names: Vec<String>, rel: &str) -> BTreeSet<String> {
     let boxes = format!("{rel}/{}/", super::archive::tasks_parts::DIR);
     names
         .into_iter()
+        // GUARD_EDIT_OK: 477 T329 fix-up r441 clippy nonminimal_bool, the same filter as one negation
         .filter(|n| {
-            !crate::ledger::folder::is_ledger(n)
-                && !SECTIONED.iter().any(|f| *n == format!("{rel}/{f}"))
-                && !(n.starts_with(&parts) && super::archive::plan_parts::is_part(n))
-                && !(n.starts_with(&boxes) && super::archive::tasks_parts::is_part(n))
+            !(crate::ledger::folder::is_ledger(n)
+                || SECTIONED.iter().any(|f| *n == format!("{rel}/{f}"))
+                || (n.starts_with(&parts) && super::archive::plan_parts::is_part(n))
+                || (n.starts_with(&boxes) && super::archive::tasks_parts::is_part(n)))
         })
         .collect()
 }

@@ -416,8 +416,9 @@ fn with_no_tree_free_the_idle_rule_reads_no_repair() {
     let r = crate::lane_wake::Reading::new(common.clone());
     super::super::OPENED.set(0);
     super::super::runner::OWNED_READS.set(0);
-    let walk = crate::builder_queue::idle_walk_in(&clone, 3, "", &r, |_| None::<String>);
-    assert_eq!(walk.verdict, Verdict::Quiet);
+    // GUARD_EDIT_OK: 477 T329 fix-up r441 - the walk asked through idle_past_in, so no instantiation of its own is left uncalled
+    let verdict = crate::builder_queue::idle_past_in(&clone, 3, "", &r);
+    assert_eq!(verdict, Verdict::Quiet);
     let reads = (
         super::super::OPENED.get(),
         super::super::runner::OWNED_READS.get(),
