@@ -92,3 +92,9 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > good idea on the configurable depth - canwe set a system-wide default and also a per-task overide for it, which effectively counts down?
 
 (the GM, 2026-12-10; folded into 477 T344)
+
+> You know, as I think about it, when it comes to the question of how many follow-up tasks can be filed and still worked, and the question of how many, like, iterations of file- follow-up task filings can be filed, then that's the kind of thing that it would be nice if someone, whether it's whoever creates the task or maybe the scheduler when it is first considering a task or something, makes a determination based on the type of task, which of a kind of preset suite of defaults should be used. So, as an example, if something is a change to a core piece of tooling, then as we've discussed, that's already something that is in its own category. This is probably based on just categories of tasks, kind of like what we were talking about before. So I guess what I'm really saying is that probably task categories should have sets of defaults rather than there being one set of defaults, now that I think about it. So in the same way that we judge things as going well or poorly based on the ratio of new tasks filed to tasks closed, and we judge it differently based on what category of task it is, then those categories should also have different default values for how many follow-up tasks by default they can fire, et cetera. So please make that change as well.
+>
+> And I guess this set of numbers, like what the defaults are and all of that, and the decision that things work this way, that is something that either gets its own process decision ident or it falls under an existing process decision ident, whatever you think makes the most sense.
+
+(the GM, 2026-12-10; folded into 477 T344, its numbers under BUILDER_SCHEDULING_POLICY)
