@@ -525,6 +525,89 @@
      "why": "It is the guard's behavior, not the ident-directory format the GM asked about."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "## Decisions",
+    "## Summary"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary 2026-12-10",
+     "summary": "T11 revises the pilot again (D11); the other idents still wait.",
+     "class": "within",
+     "why": "The GM 2026-12-10: rewrite the reference decision while he is at work and update the proposal so he can judge it, then decide on the rollout. One task revising the pilot, rollout still held (FR-001), is that."
+    },
+    {
+     "id": "D11 supersession and order",
+     "summary": "D11 supersedes D9's run index and why.md origin line, adds to D2's refusals and D10's lists; one task, check first red-green, then pilot files and code, then pilot.md.",
+     "class": "within",
+     "why": "The superseded parts are exactly what the GM's 2026-12-10 notes struck (the separate Measurement runs section, the Origin line). Task order is the plan's to set."
+    },
+    {
+     "id": "D11 rules check (rules.rs)",
+     "summary": "A new-layout CLAUDE.md's rules are list lines opening - `<name>`: with name [a-z][a-z0-9_]*; a duplicate name, a lettered item, or a malformed name is refused.",
+     "class": "within",
+     "why": "The GM proposed lowercased rule names in place of letters, out of concern that letters drift and leave gaps, and agreed to the session's answer that rule names are unique within their decision. A check enforcing that serves the request (FR-022, SC-014)."
+    },
+    {
+     "id": "D11 rule references scan",
+     "summary": "git grep for <IDENT>.<rule> over tracked files; a reference naming no rule, or the full form inside the ident's own directory (refs.json aside), is refused.",
+     "class": "within",
+     "why": "The GM 2026-12-10: 'I agree with your note about always being the full version outside a decision's own files' (bare inside, DECISION.rule elsewhere), with references 'mechanically assembled and mechanically checked'. Enforcing it serves the request."
+    },
+    {
+     "id": "D11 old-layout idents not scanned",
+     "summary": "An old-layout ident's name is not scanned for rule references (US6 scenario 7's exception).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Old idents have lettered items and no named rules, and the GM's own words hold the rollout until he has read the revised pilot ('thus want you to proceed with rewriting the other ... process decisions'; FR-001). Checking a reference against a rules list that cannot exist yet is impossible without restyling those idents, which he has not yet allowed. The rule reaches each ident when it is restyled, so the rule's purpose is not gutted."
+    },
+    {
+     "id": "D11 refs.json rules",
+     "summary": "refs.json gains `rules`: each reference outside the directory as its file and DECISION.rule, sorted, no line.",
+     "class": "within",
+     "why": "The GM: references to individual rules are worth keeping 'in our refs files that are mechanically assembled and mechanically checked'."
+    },
+    {
+     "id": "D11 PROCESS: IDENT.rule citations",
+     "summary": "A PROCESS: <IDENT>.<rule> line is the ident's citation to cite::read and D5, and a rule reference; D6 keeps the .<rule>.",
+     "class": "within",
+     "why": "The GM: rule references are useful 'in code comments that get parsed by our static tools'. The summary check and the rewrite target still apply to the ident."
+    },
+    {
+     "id": "D11 history.md form",
+     "summary": "D9's heading kept; body bold-labeled bullets; each run nested under Measurements in the entry it informed; the 2026-11-29 run under 'Git writes', the 2026-12-09 guard-log run under the guard's first entry, not yet weighed; 'Measurement runs' goes.",
+     "class": "within",
+     "why": "This is the GM's 2026-12-10 note: a bulleted list with bolded labels, and each run a Measurements: list inside the entry it is tied to, not a separate section. The self-assessment run is tied to the guard as a whole, which is its first entry."
+    },
+    {
+     "id": "D11 why.md cuts",
+     "summary": "The guard-not-note opening, every reason that would stand unchanged in another guarded ident, every <feature> T<n> id, and the Origin and tests lines go; rules named bare.",
+     "class": "within",
+     "why": "The GM struck always-true reasons (quoting the guard-not-note opening) and the Origin line in full, tests sentence included, as duplicating history and refs. On the ids he asked the session's view; FR-021 takes no-ids, the ids stay in history.md's headings (so his words remain named by feature and task, FR-015), and pilot.md presents the choice for his reading. Being a revision he reviews before any rollout, that is answering his question, not overriding him."
+    },
+    {
+     "id": "D11 CLAUDE.md names and clone wording",
+     "summary": "(a)-(h) become spec_and_plan_writes plus seven plan-chosen names; clone phrases name the coordinator's tree, in CLAUDE.md and in why.md and history.md's Taken and Reopens bullets.",
+     "class": "within",
+     "why": "The GM gave spec_and_plan_writes as the example for (a), leaving the others' names open. He flagged 'in its clone' in the card; extending the fix to the other files' present-tense wording goes beyond his note in his direction (FR-023), and a Weighed bullet describing a clone-era option is history, not the system as it stands."
+    },
+    {
+     "id": "D11 code",
+     "summary": "coordinator_hooks.rs and its modules write COORDINATOR_ONLY_ORCHESTRATES.<name> for each letter; make process-refs reruns.",
+     "class": "within",
+     "why": "The full form outside the decision's own files, as the GM agreed; it is the pilot's code (FR-022, SC-014)."
+    },
+    {
+     "id": "D11 pilot.md",
+     "summary": "'The new layout' rewritten; each 2026-12-10 note listed with its change; the no-ids choice given as the session's answer; the rollout's clone-era watch recorded.",
+     "class": "within",
+     "why": "The GM: 'update the proposal so that when I get home we can see whether ... I am happy', and 'when we eventually do the rewrite ... we should watch out for references to the old system of clones'."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -541,9 +624,9 @@
    "declared": "spec-fidelity"
   },
   "## Summary": {
-   "sha256": "5debd20452aadb86da1b83de68de628dd642489855642616505c804c859d4488",
+   "sha256": "3040144c5eac51392cc6245fdb9dee310779f67ca5301c6b2b3a8949d3f5fe1b",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-09",
+   "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
   },
   "## Technical Context": {
@@ -559,9 +642,9 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "c981206c0b34ce8e5c4e945de0512e3888a1b79b06645188b5c7f227fb5c072b",
+   "sha256": "25a82674bcd86d1436e82cafae07ae7ff256b1f6d2b6ba946610497c80281750",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-09",
+   "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
   },
   "## Review history": {
