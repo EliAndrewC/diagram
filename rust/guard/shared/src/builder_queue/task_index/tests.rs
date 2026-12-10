@@ -108,3 +108,8 @@ fn unstaged_reads_every_spec_and_a_torn_index_is_read_afresh() {
     assert_eq!(read(&clone), (3, vec!["1-open".to_owned()]));
     assert_eq!(read(&clone), (0, vec!["1-open".to_owned()]));
 }
+
+#[test]
+fn no_feature_directory_has_no_facts() {
+    assert!(super::spec_facts(&[]).is_empty());
+}

@@ -228,7 +228,7 @@ fn on_lane(
     let none = BTreeSet::new();
     let states = lane_log::states(&lane_log::World {
         hand_ins: &mine,
-        all: &all,
+        all,
         on_main: &none,
         log,
         batches: &batches,

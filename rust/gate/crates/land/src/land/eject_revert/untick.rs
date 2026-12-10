@@ -41,6 +41,14 @@ fn show(tree: &Path, rev: &str, path: &str) -> Option<String> {
         .map(|(_, text)| text)
 }
 
+/// `text` written to `path` of the tree, a failure named with its path.
+pub(super) fn put(tree: &Path, path: &str, text: &str) -> Result<(), String> {
+    std::fs::write(tree.join(path), text).map_err(|why| format!("{path}: {why}"))
+}
+
+/// A tick commit, the paths it changed and the tasks of the change it unticked (spec directory, id).
+type Tick = (String, Vec<String>, Vec<(String, String)>);
+
 /// A task's place in task order: its number, then its letter.
 fn order(id: &str) -> (u64, &str) {
     let end = id[1..]
@@ -138,7 +146,8 @@ fn one(tree: &Path, dir: &str, k: &str, paths: &[String], id: &str) -> Result<bo
     let dir = format!("specs/{dir}/");
     let open_file = |p: &str| {
         p == format!("{dir}tasks.md")
-            || (p.starts_with(&format!("{dir}tasks/")) && p.ends_with(".md"))
+            || (p.starts_with(&format!("{dir}tasks/"))
+                && Path::new(p).extension().is_some_and(|x| x == "md"))
     };
     let done_file = |p: &str| {
         p == format!("{dir}tasks-done.md") || p.starts_with(&format!("{dir}archive/tasks-done/"))
@@ -163,8 +172,7 @@ fn one(tree: &Path, dir: &str, k: &str, paths: &[String], id: &str) -> Result<bo
         return Ok(false);
     }
     let rest = format!("{}{}", &text[..s], &text[end..]);
-    let write =
-        |p: &str, t: &str| std::fs::write(tree.join(p), t).map_err(|why| format!("{p}: {why}"));
+    let write = |p: &str, t: &str| put(tree, p, t);
     write(&from, &rest)?;
     if let Some(name) = from.strip_prefix(&format!("{dir}{}/", archive::DIR)) {
         archive::take_out(&tree.join(&dir), archive::TASKS_DONE, name, id)?;
@@ -218,7 +226,7 @@ fn reopen(
             .filter(|l| !added.iter().any(|a| a == l.trim_end_matches('\n')))
             .collect();
         if kept != now {
-            std::fs::write(tree.join(p), kept).map_err(|why| format!("{p}: {why}"))?;
+            put(tree, p, &kept)?;
             for a in &added {
                 let v: serde_json::Value = serde_json::from_str(a).unwrap_or_default();
                 fixes.push(v["fix_of"].as_str().unwrap_or_default().to_owned());
@@ -233,7 +241,7 @@ fn reopen(
 /// doc); what it changed staged.
 pub(super) fn untick(tree: &Path, tip: &str, e: &Ejection) -> Result<Untick, String> {
     let mut out = Untick::default();
-    let mut ticks: Vec<(String, Vec<String>, Vec<(String, String)>)> = Vec::new();
+    let mut ticks: Vec<Tick> = Vec::new();
     for task in ticked_at(tree, tip, e) {
         let (key, id) = task.split_once(':').unwrap_or((&e.feature, &task));
         let dir = spec_dir(tree, tip, key)?;

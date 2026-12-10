@@ -79,7 +79,7 @@ pub fn lines_kept(file: &Path, common: &Path, tokens: &[&str]) -> Vec<Value> {
     let (ended, unended) = appended.split_at(whole);
     index
         .spans
-        .extend(spans(ended, tokens).map(|(s, e)| (grown + s, grown + e)));
+        .extend(spans(ended, tokens).map(|(s, e)| (grown + s as u64, grown + e as u64)));
     index.len = grown + whole as u64;
     if fresh || index.len != grown {
         index.tail = tail_of(&f, index.len);
@@ -93,7 +93,7 @@ pub fn lines_kept(file: &Path, common: &Path, tokens: &[&str]) -> Vec<Value> {
         }
     }
     for (s, e) in spans(unended, tokens) {
-        text.extend_from_slice(&unended[s as usize..e as usize]);
+        text.extend_from_slice(&unended[s..e]);
     }
     super::parse_lines(&String::from_utf8_lossy(&text))
 }
@@ -147,7 +147,7 @@ where
     let (ended, unended) = appended.split_at(whole);
     let each = |bytes: &[u8], state: &mut S| {
         for (s, e) in spans(bytes, tokens) {
-            match serde_json::from_slice::<Value>(&bytes[s as usize..e as usize]) {
+            match serde_json::from_slice::<Value>(&bytes[s..e]) {
                 Ok(v) if v.is_object() => fold(state, &v),
                 _ => {}
             }
@@ -191,7 +191,7 @@ fn index_path(file: &Path, common: &Path, stamp: &str) -> PathBuf {
 }
 
 /// The spans of `bytes`' lines (each to one past its `\n`) holding one of `tokens`, in order.
-fn spans<'a>(bytes: &'a [u8], tokens: &[&str]) -> impl Iterator<Item = (u64, u64)> + 'a {
+fn spans<'a>(bytes: &'a [u8], tokens: &[&str]) -> impl Iterator<Item = (usize, usize)> + 'a {
     let mut ends: Vec<usize> = memchr::memchr_iter(b'\n', bytes).map(|i| i + 1).collect();
     if ends.last().is_none_or(|e| *e != bytes.len()) && !bytes.is_empty() {
         ends.push(bytes.len());
@@ -207,7 +207,7 @@ fn spans<'a>(bytes: &'a [u8], tokens: &[&str]) -> impl Iterator<Item = (u64, u64
         .zip(ends)
         .zip(keep)
         .filter(|(_, k)| *k)
-        .map(|((s, e), _)| (s as u64, e as u64))
+        .map(|(span, _)| span)
 }
 
 /// `spans` with each run of touching spans made one, so a run is one read.

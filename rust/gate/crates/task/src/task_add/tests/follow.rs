@@ -50,9 +50,9 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
         line.contains("joins the end of the run list, a follow-up of 9001 T01 (depth left 1)");
     assert!(joins, "{line}");
     // a caller names parents beside the tree's (the tier review's carry: the tasks of the commit a finding is on)
-    let named = |k: &str| (k == super::super::PARENTS).then(|| " 9001 T02 , ,9001 T03".to_owned());
+    let given = |k: &str| (k == super::super::PARENTS).then(|| " 9001 T02 , ,9001 T03".to_owned());
     assert_eq!(
-        super::super::parents(&common, &root, &named),
+        super::super::parents(&common, &root, &given),
         ["9001 T02", "9001 T03"]
     );
     // a filing whose caller names a listed task joins, through the whole filing; cli_wrote_by names them so
@@ -60,8 +60,10 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
     let joined = super::super::cli_with(&words(&["9001"]), &root, "a carried finding", &env);
     let line = "joins the end of the run list, a follow-up of 9001 T01";
     assert!(joined.stdout.contains(line), "{}", joined.stdout);
-    let (usage, _) = super::super::cli_wrote_by(&[], &root, "", &["9001 T01".to_owned()]);
-    assert_ne!(usage.code, 0);
+    let parents = ["9001 T01".to_owned()];
+    let (by, _) =
+        super::super::cli_wrote_by(&words(&["9001"]), &root, "a second finding", &parents);
+    assert!(by.stdout.contains(line), "{}{}", by.stdout, by.stderr);
 }
 
 /// 477 T360: a follow-up filed with a kind tag joins a `FOLLOW=1` run with its kind recorded, so its own follow-ups count under it;
