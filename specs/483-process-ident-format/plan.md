@@ -97,7 +97,8 @@ The root `Makefile` is HELD.
 line (D9 stands elsewhere); adds to D2's new-layout refusals and D10's lists. One task: the check first, red-green, then the pilot's files and code,
 then pilot.md.
 The check, a new `process_idents/rules.rs`: a new-layout CLAUDE.md's rules are its list lines opening `` - `<name>`: ``, the name
-matching `[a-z][a-z0-9_]*`; a name twice, or a list line opening `- (<one letter>)`, is refused. For each new-layout ident,
+matching `[a-z][a-z0-9_]*`; a name twice, a list line opening `- (<one letter>)`, or a list line opening `` - `<name>`: `` whose name
+does not match `[a-z][a-z0-9_]*`, is refused. For each new-layout ident,
 `git grep -n -o -E '<IDENT>\.[a-z][a-z0-9_]*'` over the tracked files (as `named_by`'s scan) gives its rule references; one
 naming no rule of it, or inside its own directory but refs.json, is refused. An old-layout ident's name is not scanned (US6 scenario
 7's exception). refs.json gains `rules`, each reference outside the directory as its file and `DECISION.rule`, sorted, no line.

@@ -207,8 +207,10 @@ Its scenarios are in `spec-2026-12-10.md` (kept apart for the bar); they amend U
   Measurements; no "Measurement runs" heading; each run is under one entry; why.md holds no `Origin:` line, no
   `<feature> T<n>` id and no guard-not-note reason.
 - **SC-014** (FR-022, FR-023): the pilot's card holds `spec_and_plan_writes` and no lettered item; its code names no letter for a
-  rule; the check refuses test idents with a duplicate rule, a lettered item and an unknown `DECISION.rule`, and passes the tree;
-  refs.json lists the code's rule references; the card and why.md say no "clone"; pilot.md lists each 2026-12-10 note's change.
+  rule; the check refuses test idents with a duplicate rule, a lettered item, an unknown `DECISION.rule`, a malformed rule name,
+  and one whose own files (refs.json aside) name its rule in the full form, passes that same reference in its refs.json, and
+  passes the tree; refs.json lists the code's rule references; the card and why.md say no "clone", nor do history.md's Taken and
+  Reopens bullets (Weighed bullets and run lines excepted, per US6 scenario 8); pilot.md lists each 2026-12-10 note's change.
 
 ## Review history
 
@@ -216,6 +218,8 @@ Its scenarios are in `spec-2026-12-10.md` (kept apart for the bar); they amend U
 - 2026-12-08, round 2: FAITHFUL.
 - 2026-12-08, the plan's round 1 (25a4d67abd): FAITHFUL, SC-001's last clause and SC-008 judged with the plan.
 - 2026-12-09, round 1 (8e9362c06c, D10 refs.json amendment): FAITHFUL.
+- 2026-12-10, round 1 (d910852e54, US6 second-review amendment): CHANGES REQUIRED, 3 items (D11 refuses malformed rule names;
+  SC-014 measures all four refusals; SC-014 measures history.md clone wording), applied.
 
 ## Assumptions
 
