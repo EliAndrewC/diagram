@@ -78,3 +78,9 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > Yes, please file the task. Thank you. though this would be one of the first things that we would want worked when we resume.
 
 (the GM, 2026-12-10 ~00:xx local; full first message in the session transcript; filed as the task below)
+
+> Ok briefing those by hand sounds good, but does it make sense for the scheduler to be updated to be able to be handed a set of tasks to schedule without just turning back on and scheduling every open task or whatever?
+
+> Actually I would like it done now, thanks.  Please do that and raise the soft cap to 70%
+
+(the GM, 2026-12-10; filed as the task below, briefed at once)
