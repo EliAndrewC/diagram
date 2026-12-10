@@ -172,7 +172,8 @@ Its scenarios are in `spec-2026-12-10.md` (kept apart for the bar); they amend U
 - **FR-021**: why.md holds only reasons particular to its ident, no origin line, nothing history.md or refs.json holds, and no
   feature or task id (US6 scenarios 3 and 4).
 - **FR-022**: The card's lettered items become named rules, cited bare in the decision's own files and as `DECISION.rule`
-  elsewhere, the pilot's code among them, and checked, amending FR-017 and FR-018 (US6 scenarios 5 to 7, the last's exception).
+  elsewhere, the pilot's code and `PROCESS:` lines among them, and checked, amending FR-007, FR-008, FR-017 and FR-018 (US6
+  scenarios 5 to 7, the last's exception).
 - **FR-023**: No pilot file uses clone-era wording for the system as it stands, and the rollout watches for it; pilot.md
   describes the revision, then the pilot goes back to the GM, FR-001 holding (US6 scenarios 8 and 9, the former's exception).
 
@@ -207,10 +208,12 @@ Its scenarios are in `spec-2026-12-10.md` (kept apart for the bar); they amend U
   Measurements; no "Measurement runs" heading; each run is under one entry; why.md holds no `Origin:` line, no
   `<feature> T<n>` id and no guard-not-note reason.
 - **SC-014** (FR-022, FR-023): the pilot's card holds `spec_and_plan_writes` and no lettered item; its code names no letter for a
-  rule; the check refuses test idents with a duplicate rule, a lettered item, an unknown `DECISION.rule`, a malformed rule name,
-  and one whose own files (refs.json aside) name its rule in the full form, passes that same reference in its refs.json, and
-  passes the tree; refs.json lists the code's rule references; the card and why.md say no "clone", nor do history.md's Taken and
-  Reopens bullets (Weighed bullets and run lines excepted, per US6 scenario 8); pilot.md lists each 2026-12-10 note's change.
+  rule; the check refuses test idents with a duplicate rule, a lettered item, an unknown `DECISION.rule` (a `PROCESS:` line's
+  among them), a malformed rule name, and one whose own files (refs.json aside) name its rule in the full form; passes that same
+  reference in its refs.json, and passes a `PROCESS:` line naming a rule of its decision with the summary, which
+  `make process-cite` keeps, a second run changing nothing; and passes the tree; refs.json lists the code's rule references; the
+  card and why.md say no "clone", nor do history.md's Taken and Reopens bullets (Weighed bullets and run lines excepted, per US6
+  scenario 8); pilot.md lists each 2026-12-10 note's change.
 
 ## Review history
 
