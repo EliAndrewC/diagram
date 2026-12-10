@@ -2558,6 +2558,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T362 (2026-12-10: check-2238's promotion of 477 T246 and check-2244's of 477 T353 each stopped on `staging ... does not merge with ... cleanly: specs/477-lane-builder-followups/archive/INDEX.md (no rule merges it)`, both ticked by hand with `make tick`: 976989728f, e09a9acd2f)": {
+   "sha256": "257789a469180e94c1e9973c92fd48ad061a72cb22930ae40673785b37172767",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T362 Approach (checklist part A)": {
+   "sha256": "f6b195e829ead97dc47cab6677b504b91d638b58ed005804a0a8687eb8ef3d74",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6658,6 +6670,66 @@
      "summary": "After 477 T357, beside T370; one landing; exits green on 6i3 and the coordinator timings, red recorded and a can't-be-done claim ruled through make arbiter-ask.",
      "class": "within",
      "why": "Sequencing and exit criteria; settles nothing the request fixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T362 (2026-12-10: check-2238's promotion of 477 T246 and check-2244's of 477 T353 each stopped on `staging ... does not merge with ... cleanly: specs/477-lane-builder-followups/archive/INDEX.md (no rule merges it)`, both ticked by hand with `make tick`: 976989728f, e09a9acd2f)",
+    "### T362 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T362-D1",
+     "summary": "Index merged by the archive's existing rule (l7r_shared archive::merge::merged, 464 T133) rather than a new union or a regeneration from the parts as the task line suggested",
+     "class": "within",
+     "why": "Method only: the task line is the session's build, not the GM's words, and the outcome it asks for (a promotion's tick on archive/index.json and INDEX.md merges with no hand tick) is delivered; one rule on every route is a design choice."
+    },
+    {
+     "id": "T362-D2",
+     "summary": "The note (INDEX.md) is regenerated from the merged index, never text-merged",
+     "class": "within",
+     "why": "Implements the task line's 'regenerate' for the generated file; no scope change."
+    },
+    {
+     "id": "T362-D3",
+     "summary": "Part sizes read from the merged tree's blobs (git cat-file -s) via a new archive::note_with size reader; merged/renumbered made public; spec_files written gains paths to remove",
+     "class": "within",
+     "why": "Mechanism forced by the fast track's git merge-tree having no working tree; implementation detail inside the task."
+    },
+    {
+     "id": "T362-D4",
+     "summary": "Commit taken in (stage 3) keeps its part names; parts staging added (stage 2) are renumbered after every part either side holds, header lines with them",
+     "class": "within",
+     "why": "The same naming the working-tree merge-archive rule gives; serves the task's merge, narrows nothing."
+    },
+    {
+     "id": "T362-D5",
+     "summary": "Where only the note conflicts, the merged tree's index stands for all three sides and the note is rewritten",
+     "class": "within",
+     "why": "Covers a sub-case of the task's conflict; widens coverage within the task, not beyond it."
+    },
+    {
+     "id": "T362-D6",
+     "summary": "An index the rule cannot merge stops with the index's path named; order after 477 T224/T233/T235 and before T372",
+     "class": "within",
+     "why": "Error wording and sequencing; no requested behavior withheld."
+    },
+    {
+     "id": "T362-D7a",
+     "summary": "A task archived on both sides (465 T05's fold) is said and left, not folded, in the tree merge; filed as 477 T372",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled without resting on the plan's cost argument (cutting part text on blobs), its 'stops as before' or its unmeasured 'no live case': the known gap is not dropped but carried as an open box of this same feature (T372), which FR-010 keeps 477 open on until it is ticked or withdrawn, and which the GM's 2026-12-10 instruction that follow-ups filed from the run be 'actually done instead of only partially done' puts in the same run. The measured live shape (each side ticking a different task, both adding part 2, index and note edited; the two stops of 2026-12-10) is fixed red-first from those commits, so the purpose of the task - ticks reaching develop without hand ticks - is served for the failure observed, and the left case stops named rather than writing a wrong archive."
+    },
+    {
+     "id": "T362-D7b",
+     "summary": "A part of one name both sides added (465 T06's same-name part, beyond the renumbered staging part) is said and left, not split; filed with D7a under T372",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated separately: the parts both sides add under the ordinary numbering (the live case) are renumbered and pinned by two_ticks_parts_go_under_staging_by_the_archive_s_merge_rule; what is left is the residual same-name case the rule cannot merge, which stops named (pinned by an_archive_index_the_rule_cannot_merge_is_said_with_its_path) and is carried as open T372 of this feature under FR-010 and the GM's 2026-12-10 'actually done' instruction - deferred within the feature, not dropped."
     }
    ]
   }

@@ -156,11 +156,16 @@ fn laid_once(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> 
     if fixed.is_empty() {
         return Ok(of.to_owned());
     }
-    written(tree, of, &fixed)
+    written(tree, of, &fixed, &[])
 }
 
-/// The tree `of` with each `(mode, path, text)` of `files` put in, written by a scratch index.
-fn written(tree: &Path, of: &str, files: &[(String, String, String)]) -> Result<String, String> {
+/// The tree `of` with each `(mode, path, text)` of `files` put in and each of `gone` taken out, written by a scratch index.
+fn written(
+    tree: &Path,
+    of: &str,
+    files: &[(String, String, String)],
+    gone: &[String],
+) -> Result<String, String> {
     let dir = l7r_shared::tempdir::TempDir::new("l7r-land-under-staging");
     let index = dir.path().join("index");
     indexed(tree, &index, &["read-tree", of])?;
@@ -179,6 +184,13 @@ fn written(tree: &Path, of: &str, files: &[(String, String, String)]) -> Result<
             &["update-index", "--add", "--cacheinfo", &info],
         )?;
     }
+    for path in gone {
+        indexed(
+            tree,
+            &index,
+            &["update-index", "--force-remove", "--", path],
+        )?;
+    }
     indexed(tree, &index, &["write-tree"])
 }
 
@@ -190,12 +202,23 @@ struct Conflicted {
 }
 
 /// The merge-tree's `written` tree with each of `paths` merged by its rule, written by a scratch index - or the path left and why.
+/// A feature's archive index or note goes by the archive's rule after the others (`archive_index.rs`, 477 T362).
 fn settled(tree: &Path, of: &str, paths: &[Conflicted]) -> Result<String, String> {
     let mut files = Vec::new();
+    let mut features: Vec<&str> = Vec::new();
     for Conflicted { path, mode, blobs } in paths {
+        if let Some(d) = archive_index::feature_of(path) {
+            if !features.contains(&d) {
+                features.push(d);
+            }
+            continue;
+        }
         let text = ruled(tree, path, [0, 1, 2].map(|i| blobs[i].as_deref()))
             .map_err(|why| format!("{path} ({why})"))?;
         files.push((mode.clone(), path.clone(), text));
     }
-    written(tree, of, &files)
+    let of = written(tree, of, &files, &[])?;
+    archive_index::settled(tree, &of, &features, paths)
 }
+
+mod archive_index;

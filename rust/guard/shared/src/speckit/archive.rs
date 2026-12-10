@@ -527,8 +527,19 @@ fn git(d: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
     )
 }
 
-/// The reader's note: what is where, how to find one task, and what not to do.
+/// The reader's note of feature directory `d` ([`note_with`]), its parts' sizes read from the working tree.
 fn note_text(d: &Path, feature: &str, index: &Value) -> String {
+    note_with(
+        &|p| std::fs::metadata(d.join(DIR).join(p)).map_or(0, |m| m.len()),
+        feature,
+        index,
+    )
+}
+
+/// The reader's note: what is where, how to find one task, and what not to do - each part's bytes by `size` (its name in the
+/// index, `tasks-done/001-T2-T2.md`), so a merge with no working tree (`land`'s fast track, 477 T362) writes it from a tree's blobs.
+#[must_use]
+pub fn note_with(size: &dyn Fn(&str) -> u64, feature: &str, index: &Value) -> String {
     let number = feature.split('-').next().unwrap_or(feature);
     let mut out = format!(
         "# {feature} - its finished records, in parts\n\n\
@@ -556,10 +567,7 @@ One row a record, not a part: `index.json` lists every part (477 T214).\n\n\
         let (Some(first), Some(last)) = (parts.first(), parts.last()) else {
             continue;
         };
-        let bytes: u64 = parts
-            .iter()
-            .map(|p| std::fs::metadata(d.join(DIR).join(p)).map_or(0, |m| m.len()))
-            .sum();
+        let bytes: u64 = parts.iter().map(|p| size(p)).sum();
         _ = writeln!(
             out,
             "| {record} | {} | {bytes} | `{first}` | `{last}` |",

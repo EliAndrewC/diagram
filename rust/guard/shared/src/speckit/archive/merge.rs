@@ -131,7 +131,11 @@ fn held_in(ours: &Value, record: &str, part: &str) -> Vec<String> {
 /// task the incoming side's index newly names is its copy, kept, as its parts' names are; the stopped side's new part for it is
 /// removed, or, where that part holds other tasks too, those tasks alone stay in it. Folded here, not refused at the tick: the two
 /// ticks run in two trees on two branches, and neither can see the other's until this merge brings them together.
-fn merged(
+///
+/// Public for a merge with no working tree (477 T362, `land`'s fast track over `git merge-tree`), which applies the renames to its
+/// own tree.
+#[must_use]
+pub fn merged(
     base: &Value,
     ours: &Value,
     theirs: &Value,
@@ -246,7 +250,8 @@ fn fold_part(
 }
 
 /// A part's `text` with its header line's `part <seq of from>` made `part <seq of to>`, none where it has no such header.
-fn renumbered(text: &str, from: &str, to: &str) -> Option<String> {
+#[must_use]
+pub fn renumbered(text: &str, from: &str, to: &str) -> Option<String> {
     let was = format!(", part {} (", seq(from));
     let (head, body) = text.split_once('\n').unwrap_or((text, ""));
     (head.starts_with("# ") && head.contains(&was)).then(|| {

@@ -863,3 +863,6 @@ fn the_tier_s_move_over_a_filing_that_conflicts_in_a_tasks_md_merges_it_by_the_u
     }
     assert_eq!(got_all, want_all);
 }
+
+/// 477 T362: the archive index and note under `staging`.
+mod archive;
