@@ -146,14 +146,9 @@ fn of_batch_changes(lines: &[Value], id: &str) -> Vec<String> {
         .collect()
 }
 
-/// THE ROWS BESIDE A STOP (477 T153): each first-pass row of `reds` not among the stopping `rows` that names a file of a change of
-/// `changes` (`attribute::Red::row_naming`, read by the change's files alone), as ` - beside it, <row> names the batch's <sha>
-/// (<its subject's head>), routed to it once the row(s) naming no change clear`; empty where none does. WHY: lane-292 (2026-12-07)
-/// stopped on the record gate's pathless row while its push-checks row named 454 T17's `client.rs:25` and was placed on it, yet the
-/// stop line named the stopping row alone, and the session read T17's row as placed nowhere (the round arbiter's
-/// `ask:lane-292-record-gate`, the batch ended by hand).
-fn beside(tree: &Path, reds: &[attribute::Red], rows: &[String], changes: &[String]) -> String {
-    let each: Vec<(String, attribute::Change)> = changes
+/// Each of `changes` (batch commits) with the files its commit writes, read as a change by its files alone (no tasks).
+fn by_files(tree: &Path, changes: &[String]) -> Vec<(String, attribute::Change)> {
+    changes
         .iter()
         .map(|sha| {
             let args = [
@@ -170,7 +165,45 @@ fn beside(tree: &Path, reds: &[attribute::Red], rows: &[String], changes: &[Stri
             };
             (sha.clone(), change)
         })
-        .collect();
+        .collect()
+}
+
+/// A FILE SEVERAL CHANGES HOLD (468 T284, `attribute`'s `shared`): for each stopping md-size row of `rows` whose file two or more of
+/// the batch's changes (`each`) write, ` - <file> is held by <n> of the batch's changes, its growth theirs together: no one builder's
+/// to answer`; empty where none is - so the line's `naming no change` is not read as no change holding it.
+fn shared(
+    reds: &[attribute::Red],
+    each: &[(String, attribute::Change)],
+    rows: &[String],
+) -> String {
+    let mut said = String::new();
+    for r in reds.iter().filter(|r| rows.contains(&r.unit)) {
+        let Some(file) = r.md_size_file() else {
+            continue;
+        };
+        let n = each.iter().filter(|(_, c)| r.row_naming(c)).count();
+        if n > 1 {
+            let _ = write!(
+                said,
+                " - {file} is held by {n} of the batch's changes, its growth theirs together: no one builder's to answer (468 T284)"
+            );
+        }
+    }
+    said
+}
+
+/// THE ROWS BESIDE A STOP (477 T153): each first-pass row of `reds` not among the stopping `rows` that names a file of a change of
+/// `changes` (`attribute::Red::row_naming`, read by the change's files alone), as ` - beside it, <row> names the batch's <sha>
+/// (<its subject's head>), routed to it once the row(s) naming no change clear`; empty where none does. WHY: lane-292 (2026-12-07)
+/// stopped on the record gate's pathless row while its push-checks row named 454 T17's `client.rs:25` and was placed on it, yet the
+/// stop line named the stopping row alone, and the session read T17's row as placed nowhere (the round arbiter's
+/// `ask:lane-292-record-gate`, the batch ended by hand).
+fn beside(
+    tree: &Path,
+    reds: &[attribute::Red],
+    each: &[(String, attribute::Change)],
+    rows: &[String],
+) -> String {
     let mut said = String::new();
     for r in reds
         .iter()
@@ -240,6 +273,8 @@ pub(super) fn read(
     }
     let lines = log::read(l.common);
     let owners = by_owner(tree, &files, &of_batch(&lines, id));
+    let each = by_files(tree, &of_batch_changes(&lines, id));
+    let held = shared(&reds, &each, rows);
     let d = frozen(&lines, id).filter(|_| !halving && !files.is_empty());
     let Some(d) = d else {
         let named = if owners.is_empty() {
@@ -247,11 +282,11 @@ pub(super) fn read(
         } else {
             format!(" - {owners}")
         };
-        let beside = beside(tree, &reds, rows, &of_batch_changes(&lines, id));
+        let beside = beside(tree, &reds, &each, rows);
         return stopped(
             l,
             id,
-            format!("lane: batch {id}: make land's first pass refused at attempt {n}, a row naming no change of the batch ({}){named}{beside} - the runner stopped, the batch open, nothing ejected: {at}", rows.join("; ")),
+            format!("lane: batch {id}: make land's first pass refused at attempt {n}, a row naming no change of the batch ({}){named}{held}{beside} - the runner stopped, the batch open, nothing ejected: {at}", rows.join("; ")),
         );
     };
     // the batch before it ended on the same files: said already
@@ -312,7 +347,7 @@ pub(super) fn read(
         format!(" - {m} of the record gate's {owed} owed unit(s) answered only at develop's content ({}){other}", there.join(", "))
     });
     Ok(Attempt::Unowned(Some(format!(
-        "lane: batch {id} (develop's snapshot {}) ended - nothing landed, nothing ejected: make land's first pass refused at attempt {n} on a row naming no change of the batch ({}) - {owners}{part} - the session fixes it in its clone and files it (`make file-staged MSG=\"<subject>\"`){cmds}; the batch's changes re-form on develop's next snapshot: {at}",
+        "lane: batch {id} (develop's snapshot {}) ended - nothing landed, nothing ejected: make land's first pass refused at attempt {n} on a row naming no change of the batch ({}) - {owners}{part}{held} - the session fixes it in its clone and files it (`make file-staged MSG=\"<subject>\"`){cmds}; the batch's changes re-form on develop's next snapshot: {at}",
         short(&d),
         rows.join("; ")
     ))))

@@ -285,3 +285,28 @@ fn a_stop_on_a_pathless_row_names_the_change_a_row_beside_it_names() {
     );
     assert!(w.lane().iter().all(|x| x["event"] != "eject"));
 }
+
+/// 468 T284: a preflight md-size red on a file two changes of the batch grew ends the batch as a file no change holds does, the
+/// owed line saying how many of its changes hold it - never routed to each of them as a refusal.
+#[test]
+fn an_md_size_row_on_a_file_two_changes_hold_ends_the_batch_naming_them() {
+    let w = world("lane-unowned-md-size-shared");
+    w.staged();
+    let text = "md-size: docs/shared.md is 33,443 bytes, past its recorded 25,108: its tool does not roll over yet - build that roll-over now.\nGATE FAILED: preflight\n";
+    w.filing(PART, text);
+    w.on_develop("T01", "docs/shared.md", "a\n");
+    w.on_develop("T02", "docs/shared.md", "a\nb\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let owed = w.owed();
+    assert_eq!(owed.len(), 1, "{owed:?}");
+    assert!(owed[0].contains("(docs/shared.md md-size)"), "{owed:?}");
+    assert!(
+        owed[0].contains("docs/shared.md is held by 2 of the batch's changes"),
+        "{owed:?}"
+    );
+    assert!(w
+        .lane()
+        .iter()
+        .all(|x| x["event"] != "eject" && x[crate::wake::STOPPED] != true));
+}

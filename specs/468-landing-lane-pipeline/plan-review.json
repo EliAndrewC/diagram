@@ -88,6 +88,38 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T284": {
+   "section_sha256": "6b66b97895cddad1362bbe2c44b73a7fcf3379478087bfa0cb48524b96ea4eab",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T284-D1",
+     "summary": "An md-size preflight row on a file two or more changes of the batch hold is read as a row naming no change (Refusal::Unnamed): the session's stop via unowned's existing road, ending the snapshot batch naming the file and its owner, nothing ejected - in place of 461 T109's routing a refusal to each change.",
+     "class": "within",
+     "why": "The task line poses exactly this question ('decide whether a file several changes hold is the session's stop, as a file no change holds is'); answering it yes is the task, under FR-004 ('I want those done as well'). It narrows nothing the GM or the spec asked for and fixes the wrong outcome named (each builder handed back a growth it cannot answer alone)."
+    },
+    {
+     "id": "T284-D2",
+     "summary": "Only md-size rows change; every other row naming several changes keeps 461 T109's routing to each change, and an md-size row on a file ONE change holds is still named to it (T282).",
+     "class": "within",
+     "why": "The task line names md-size rows alone; the other rows are outside it, not carved out of it. No known defect is left: the plan gives a reason other several-change rows can be each change's own defect, and the request asks for nothing broader here."
+    },
+    {
+     "id": "T284-D3",
+     "summary": "The stop line's existing wording ('a row naming no change of the batch') is kept because land's file_staged/held.rs reads it, and a clause is added naming the file and how many changes hold it (468 T284).",
+     "class": "within",
+     "why": "A wording choice inside the task's own fix; it keeps an existing reader working and adds what the session needs to read the stop correctly. Nothing asked for is narrowed."
+    },
+    {
+     "id": "T284-D4",
+     "summary": "No new setting: the count > 1 is the rule itself, no knob, so no PROCESS citation is owed.",
+     "class": "within",
+     "why": "Introduces no tunable and no behavior beyond the task; nothing in the request or spec is narrowed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -131,6 +163,18 @@
    "sha256": "488169d0ae47a12e7b8e0df71486088d7aaca16131b9094391e65d73b79f2b07",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T284 (468 T282's found-and-left: a preflight md-size red on a file several changes of the batch hold routed to each of them)": {
+   "sha256": "29cc3ed75d1066b7bc9e16a2c1a5a7dd873a8f0aec8963e220c33a1ccb2b80e6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T284 Approach (checklist part A)": {
+   "sha256": "090a206c5c1bf33ce66d6b0fb05da4cbe1d3da47c91929725cb0ce7a28a5c651",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
   }
  },
@@ -265,6 +309,40 @@
      "summary": "A file several changes of a batch hold routes every holding change (461 T109's several-changes routing); a better route for such a file is left to T284, landing before the feature's GM review.",
      "class": "within",
      "why": "Not a narrowing: the ruling says a change whose delta holds the file is named, and naming every holder is that sentence read literally, with no case of it carved out. Whether a shared file should instead go to its roll-over is a judgment past the ruling, filed as its own task in this feature rather than left unrecorded."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T284 (468 T282's found-and-left: a preflight md-size red on a file several changes of the batch hold routed to each of them)",
+    "### T284 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T284-D1",
+     "summary": "An md-size preflight row on a file two or more changes of the batch hold is read as a row naming no change (Refusal::Unnamed): the session's stop via unowned's existing road, ending the snapshot batch naming the file and its owner, nothing ejected - in place of 461 T109's routing a refusal to each change.",
+     "class": "within",
+     "why": "The task line poses exactly this question ('decide whether a file several changes hold is the session's stop, as a file no change holds is'); answering it yes is the task, under FR-004 ('I want those done as well'). It narrows nothing the GM or the spec asked for and fixes the wrong outcome named (each builder handed back a growth it cannot answer alone)."
+    },
+    {
+     "id": "T284-D2",
+     "summary": "Only md-size rows change; every other row naming several changes keeps 461 T109's routing to each change, and an md-size row on a file ONE change holds is still named to it (T282).",
+     "class": "within",
+     "why": "The task line names md-size rows alone; the other rows are outside it, not carved out of it. No known defect is left: the plan gives a reason other several-change rows can be each change's own defect, and the request asks for nothing broader here."
+    },
+    {
+     "id": "T284-D3",
+     "summary": "The stop line's existing wording ('a row naming no change of the batch') is kept because land's file_staged/held.rs reads it, and a clause is added naming the file and how many changes hold it (468 T284).",
+     "class": "within",
+     "why": "A wording choice inside the task's own fix; it keeps an existing reader working and adds what the session needs to read the stop correctly. Nothing asked for is narrowed."
+    },
+    {
+     "id": "T284-D4",
+     "summary": "No new setting: the count > 1 is the rule itself, no knob, so no PROCESS citation is owed.",
+     "class": "within",
+     "why": "Introduces no tunable and no behavior beyond the task; nothing in the request or spec is narrowed."
     }
    ]
   }

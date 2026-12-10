@@ -219,6 +219,15 @@ impl Red {
         }
     }
 
+    /// An md-size red's file (468 T282); none for any other unit (468 T284: the lane's stop line names a file several changes hold).
+    #[must_use]
+    pub fn md_size_file(&self) -> Option<&str> {
+        match &self.kind {
+            Kind::MdSize { file, .. } => Some(file),
+            _ => None,
+        }
+    }
+
     /// Whether it is a guard message no review has ruled on yet (464 T142): one pass's, and the batch's fix-up's wherever the record
     /// places it - a wording no change of the set carries (the base's, lane-42's nine) red in every set, so a halving over it
     /// ejects every change, one by one.
@@ -830,6 +839,15 @@ fn entry_head(segment: &str) -> bool {
         })
 }
 
+/// Whether `red` is a preflight md-size row on a file several of `changes` hold (468 T284): its growth is theirs together, so no one
+/// builder's answer - each handed it back hands the same growth in again, and its route is the file's roll-over, the session's - so
+/// it is read as a row naming no change, the session's stop (the algorithmically easier route: one rule beside the no-change one,
+/// against a split of the growth among the changes).
+fn shared(red: &Red, changes: &[Change]) -> bool {
+    matches!(red.kind, Kind::MdSize { .. })
+        && changes.iter().filter(|c| touches(red, c, changes)).count() > 1
+}
+
 /// The first pass's refusal among `reds` over `changes` (the [`Refusal`] cases): a row naming no change stops the batch, though
 /// another names one - nothing lands while it stands, and its named change is ejected on the resume once it clears; else a hold
 /// naming changes by task leaves them waiting (461 T109: batch 461-5 ejected T36 and T87 on a hold that ended when T107 landed,
@@ -859,7 +877,10 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
             waiting.extend(holds);
             held.push(r.unit.clone());
             commands(text, &mut cmds);
-        } else if text.starts_with(HOLD) || !changes.iter().any(|c| touches(r, c, changes)) {
+        } else if text.starts_with(HOLD)
+            || !changes.iter().any(|c| touches(r, c, changes))
+            || shared(r, changes)
+        {
             unnamed.push(r.unit.clone());
         }
     }

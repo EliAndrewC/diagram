@@ -64,3 +64,20 @@ fn a_file_no_change_holds_stops_the_lane_as_a_row_naming_no_change() {
         Refusal::Unnamed(vec![format!("{PLAN} md-size")])
     );
 }
+
+/// 468 T284: a file several changes of the batch hold (a feature's plan.md each grew) is no one builder's to answer - each handed
+/// the same growth back hands it in again - so it is the session's stop, as a file no change holds is.
+#[test]
+fn a_file_several_changes_hold_is_the_session_s_stop() {
+    let output = format!("{PLAN_LINE}\nGATE FAILED: preflight\n");
+    let read = reds(&[], SPAN, std::path::Path::new("/lane"), &output);
+    let changes = [
+        change(&[PLAN, "rust/a.rs"], &["T01"]),
+        change(&["rust/c.rs"], &["T03"]),
+        change(&[PLAN], &["T02"]),
+    ];
+    assert_eq!(
+        refusal(&read, &changes),
+        Refusal::Unnamed(vec![format!("{PLAN} md-size")])
+    );
+}
