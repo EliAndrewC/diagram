@@ -38,6 +38,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T339 pool-idle Stop past 477 T335: a Stop whose inputs moved still ranks afresh (median 1.35 s at load 25-33, 2026-12-09, 477-t335-probe.sh), most of the day's Stops (only 72 of 222 consecutive pairs from 12:00Z saw no write to the pool log, lane log or refs between them); a ranking of parts kept apart - each board by its own feature's files (rust/guard/shared/src/builder_queue/policy/kept.rs, ranked.rs) - or a generation counter its writers bump would serve more of them
       research: rendering
+- [ ] T342 a repair of a ticked, archived task gets no real plan review under review-tier builder: repair r437 (477 T295) was cleared by the round arbiter's accept because the review hook counted T295's earlier settled rounds and called this round 3, and repair r438 (477 T328) could not run make decide or plan-delta, which read only the open plan, not plan-done/archive (2026-12-09 night) - decide whether a repair owes its own review of its section (read from the archive) or the batch's tier review stands in, and count a repair's rounds from its own start
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
