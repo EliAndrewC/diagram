@@ -320,3 +320,22 @@ fn a_test_in_an_inline_module_is_named_by_its_true_path() {
     .unwrap();
     assert!(unnamed_readers(&root, &found).is_empty());
 }
+
+/// A method of the same name (`self.top()`, `stack.toplevel()`) names no tree (477 T246): `rust/guard/shared`'s case parser keeps a
+/// stack whose `top()` its non-test code calls, which the scan read as four unnamed readers; the free `top()` still names it.
+#[test]
+fn a_method_called_top_names_no_tree() {
+    let (root, _world) = readers_world();
+    let src = root.join("rust/a/src");
+    std::fs::write(src.join("lib.rs"), "mod tree;\n").unwrap();
+    std::fs::write(
+        src.join("tree.rs"),
+        "fn peek(s: &S) -> bool { s.top() == s.toplevel() }\nfn real() -> String { top() }\n",
+    )
+    .unwrap();
+    let found = [root.join("rust/a/Cargo.toml")];
+    assert_eq!(
+        unnamed_readers(&root, &found),
+        ["rust/a/src/tree.rs:2 tree::real".to_owned()]
+    );
+}

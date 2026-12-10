@@ -75,8 +75,10 @@ static BIN_TEST: LazyLock<Regex> = LazyLock::new(|| {
 /// Code that reads the coverage build's own cfg: `cfg(coverage)`, `cfg(not(coverage))`, `cfg!(...)` and `cfg_attr(...)` forms.
 static COVERAGE_CFG: LazyLock<Regex> =
     LazyLock::new(|| re(r"\bcfg(?:_attr)?!?\s*\([^)]*\bcoverage\b"));
+/// A name of the tree: `CARGO_MANIFEST_DIR`, or a call of the free `top()` or `toplevel()` - never a method of that name, `self.top()`
+/// (477 T246: `rust/guard/shared`'s case parser's stack).
 static TREE_READER: LazyLock<Regex> =
-    LazyLock::new(|| re(r"CARGO_MANIFEST_DIR|\btop\(\)|\btoplevel\(\)"));
+    LazyLock::new(|| re(r"CARGO_MANIFEST_DIR|(?<!\.)\btop(?:level)?\(\)"));
 
 /// What a check depends on: `Source` the crate, the crates it builds from and the workspace's manifests; `Tests` that and what its tests
 /// read of the tree at run time, as its manifest declares (`[package.metadata.l7r] reads`, feature 449 T93); `Own` the crate's own files,

@@ -16,6 +16,18 @@ publish = false
 # policy's test parses (461 T81). GUARD_EDIT_OK: feature 461 T81 - adding an operation, the record its test reads declared
 [package.metadata.l7r]
 reads = ["tests/hooks/", "Makefile", "scripts/", ".claude/agents/", ".claude/settings.json", "docs/settings/builder-policy.txt"]
+# The tests that read them (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone
+# run - 6 of 1,157 tests, 0.07 s against 4.0 to 27.8 s whole (3 runs each, 2026-12-10); the other 1,151 opened none of the reads
+# (inotifywait on every declared path, the same day). A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them
+# is refused by `make rust-test` until it is named here.
+readers = [
+  "checks::reply::tests::every_check_agent_names_the_no_edit_line_the_parser_reads",
+  "guards::set_down_hooks::tests::stalls::the_hook_timeout_holds_both_waits",
+  "tool::tests::a_hooks_gate_query_runs_the_stale_binary_and_builds_nothing",
+  "tool::tests::the_gate_binary_named_is_the_one_the_launcher_runs",
+  "tree::program::tests::a_program_builds_only_the_patterns_it_reaches",
+  "tree::py_c::tests::window_307_runs_as_typed",
+]
 
 [lib]
 name = "l7r_shared"

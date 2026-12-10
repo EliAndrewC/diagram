@@ -9,6 +9,20 @@ publish = false
 # the Makefile's recipes and the hooks' helpers under scripts/. A change there runs them again.
 [package.metadata.l7r]
 reads = ["tests/hooks/", "Makefile", "scripts/"]
+# The tests that read them (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone
+# run - 25 of 1,039 tests, 2.2 s against 4.8 to 16.5 s whole (3 runs each, 2026-12-10); the other 1,014 opened none of the reads
+# (inotifywait on every declared path, the same day). A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them
+# is refused by `make rust-test` until it is named here.
+readers = [
+  "guards::case_tables::the_make_only_rows_of_the_refusal_corpus_keep_their_verdicts",
+  "guards::case_tables::the_r6_corpus_replayed",
+  "guards::clone_sync_hooks::tests::every_test_target_named_is_a_target_of_the_makefile",
+  "guards::guard_file_hooks::tests::no_recipe_comment_in_the_repository_would_run",
+  "guards::main_tree_hooks::tests::a_python_program_run_from_stdin_is_judged_by_its_body",
+  "guards::no_poll_hooks::tests::the_frozen_corpora_replayed",
+  "guards::no_poll_hooks::tests::the_frozen_corpora_through_the_pace_check",
+  "suite_tools::deps::tests::",
+]
 
 [lib]
 name = "l7r_guard"

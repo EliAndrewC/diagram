@@ -2153,6 +2153,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T246 (the other crates' declared reads reran their whole suites; T122 named checks' readers, f8f6b910a9 task's and lane's)": {
+   "sha256": "6b6dca6fcda33a3924f6f553b4003de4aded5444f095e4d3a337ffbde007f081",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T246 Approach (checklist part A)": {
+   "sha256": "a2f1629f1d6b7d34e1233972154fdbbdd2ccaa41534a01ba33a0bbf3f37e9a02",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5220,6 +5232,40 @@
      "summary": "Tool and guard messages that print 'make task-add F= TITLE=' without KIND= are left (following one is refused once, the refusal naming the form); filed as T347, to land before T304.",
      "class": "within",
      "why": "Leaving these messages narrows nothing in the categorization the GM asked for. The friction this change introduces is a single refusal that names the correct form, so no work is lost or mis-recorded, and it is filed with an ordering that lands it before the check-in that reads the by-kind rows."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T246 (the other crates' declared reads reran their whole suites; T122 named checks' readers, f8f6b910a9 task's and lane's)",
+    "### T246 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T246-D1",
+     "summary": "rust/guard/shared and rust/guard declare their tree-reading tests (readers beside reads in each Cargo.toml), as T122 did for checks; task and lane already done in f8f6b910a9",
+     "class": "within",
+     "why": "Exactly what T246's line asks for these two crates, and serves FR-006 (a filed finding worked in 477). Priced first as the line asks: 6 of 1,157 and 25 of 1,039 tests, 0.07 s and 2.2 s against 4.0-27.8 s and 4.8-16.5 s whole."
+    },
+    {
+     "id": "T246-D2",
+     "summary": "TREE_READER scan in rustc/kept.rs stops reading a method called top() (self.top(), the case-parser stack) as a tree read, red-first in rustc/tests/readers.rs",
+     "class": "within",
+     "why": "Needed to file shared's declaration at all (the scan refuses it otherwise), and it ends a check refusing correct work, which is a defect fixed on the way rather than added behavior."
+    },
+    {
+     "id": "T246-D3",
+     "summary": "rustc's readers are not named: 4 compiled-nothing runs, 43 s from 12-08 to 12-10, and naming them would first need the line scan to tell strings from code",
+     "class": "within",
+     "why": "Neither the GM's request nor the spec names rustc; only the session's task line does, and that line makes naming depend on pricing first. Leaving it costs some speed on reruns and leaves no wrong outcome (the whole suite still reruns, which is correct), so this is not a defect carried forward."
+    },
+    {
+     "id": "T246-D4",
+     "summary": "Exits and done-measure: make builder-checks green over rustc, shared and guard, and an inotify check showing the non-reader tests open none of the declared paths",
+     "class": "within",
+     "why": "Shows the declared set is complete, which is the constraint the block itself names (a stale green otherwise). It verifies the requested thing and adds nothing to it."
     }
    ]
   }
