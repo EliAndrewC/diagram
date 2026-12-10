@@ -185,9 +185,9 @@ fn awake(dir: &Path, id: &str, known: &mut HashMap<String, bool>) -> std::io::Re
 /// notice never ending anything kept 8 of a session's 58 interim agents running for good - they never notified again - and the guard
 /// silent from its line 2,132 of 50,891 on (measured 2026-11-21, a replay of `c6fd72d1-...jsonl`).
 fn running(path: &Path) -> std::io::Result<HashSet<String>> {
-    let read = read_in_order(path, "")?;
-    let (live, waiting): (Vec<_>, Vec<_>) = read
-        .ids
+    // GUARD_EDIT_OK: 477 T373 - a slow guard: the same in-order reading, kept by the transcript's growth
+    let (ids, _) = last_words::kept_read(path, |read| read.ids.clone())?;
+    let (live, waiting): (Vec<_>, Vec<_>) = ids
         .into_iter()
         .partition(|(_, said)| *said == Said::Launched);
     if !live.is_empty() {

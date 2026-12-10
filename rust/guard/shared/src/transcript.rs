@@ -3,6 +3,7 @@
 //! straight and its whitespace collapsed (`norm`).
 
 pub mod backward;
+pub mod grown; // GUARD_EDIT_OK: 477 T373 - a slow guard: a transcript's facts kept by its growth
 
 use std::collections::HashSet;
 use std::sync::LazyLock;

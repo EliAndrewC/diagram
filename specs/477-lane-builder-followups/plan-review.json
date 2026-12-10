@@ -2669,6 +2669,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T373 (T371 left: the free-tree pool-idle Stop's transcript reads, kept by the transcript's growth)": {
+   "sha256": "345bc0aaf4a39f47acaac26b9c47718d45d40f4cfb2e5ff0b51fd9eb0bc6e0be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T373 Approach (checklist part A)": {
+   "sha256": "6de1479d5c11b53329815b08535b40a8f4f8cf45eccdaf114d94eb8508c7817c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7219,6 +7231,59 @@
      "summary": "Green exit: check file-scale exit 0 and the crate's tests green; red exit: failure recorded, task set down, a cannot-be-done claim ruled through make arbiter-ask.",
      "class": "within",
      "why": "The done condition is the task's own goal (the check and its repository test pass); the red path routes any narrowing to the arbiter rather than deciding it here."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T373 (T371 left: the free-tree pool-idle Stop's transcript reads, kept by the transcript's growth)",
+    "### T373 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T373 approach: transcript::grown::folded",
+     "summary": "A shared fold keeps a reading's facts of a session transcript with the offset folded to, and folds only the appended bytes on later reads; used by still_running and launched::newest_read.",
+     "class": "within",
+     "why": "This is the GM's own ask (477#1, 2026-12-10): an index consulted for what is new since the last time, instead of recomputation every Stop; T373 is a follow-up of T371/T346 and so inside the run the GM set ('every follow-up filed from them, at any depth')."
+    },
+    {
+     "id": "T373 decision 1: where the kept facts live",
+     "summary": "Kept file in the session's own directory beside the transcript; a transcript with no session directory (an agent's own) is kept in process memory only.",
+     "class": "within",
+     "why": "A storage location for the index; the hooks being sped up read the coordinator's transcript, which has a session directory, so nothing the GM asked to be faster is left out."
+    },
+    {
+     "id": "T373 decision 2: still_running uses the in-order reading's rule",
+     "summary": "still_running asks the folded in-order reading (read_in_order, no me) instead of T288's backward last_words, with T299's late-notice answers unchanged.",
+     "class": "within",
+     "why": "Same answers, one reading; an implementation choice serving the index the GM asked for."
+    },
+    {
+     "id": "T373 decision 3: running_briefs reads the same kept reading",
+     "summary": "set_down_hooks::running (the owed list's in-flight pass), which read the whole transcript each call, reads the same kept in-order reading.",
+     "class": "within",
+     "why": "The same reading of the same transcript in the same Stop hooks; folding it too is the GM's 'fix that part as well, no matter what' applied to a reader of the same data, not new behavior."
+    },
+    {
+     "id": "T373 decision 4: session floor from each kept call's record time",
+     "summary": "T300's session floor is read from each kept call's own record timestamp; T300's test fixture now stamps its call's record as the harness does.",
+     "class": "within",
+     "why": "Answers unchanged; the fixture change makes the test match the real record shape, and the test still fails if the floor is not applied."
+    },
+    {
+     "id": "T373 decision 5 (a bar moved): first reading folds the whole transcript",
+     "summary": "T288's, T300's and T346's tests asserted a first reading under half the file; the first reading of a session now folds it whole once (measured 7.3 s first Stop on the 788 MB transcript vs 2.1 s before, then 1.1 s), and the tests assert answers plus the second reading's appended-bytes-only scan.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It relaxes a standing speed bar on the first read, so it is ruled. It is implied by the GM's own words: an index that is 'consulted' and checks only what is new 'since the last time that the index was updated' must be built once from the whole transcript before it can be consulted. The request's purpose (hooks that stop recomputing every time) is served, not defeated: the cost is paid once per session transcript (or on a rewrite), and every later Stop reads only appended bytes (launched::newest 329-332M every Stop -> 78K warm; still_running 2.30 s once -> 9 ms). The new red-first tests enforce the appended-bytes property the GM asked for."
+    },
+    {
+     "id": "T373 Approach: exits, budget, not a defect, no engine-speed checklist",
+     "summary": "Green exit is the measured drop with identical answers; one landing; a speed task on the builders' Stop hooks, not the engine.",
+     "class": "within",
+     "why": "Bookkeeping that matches the task as asked; nothing of the request is excluded."
     }
    ]
   }

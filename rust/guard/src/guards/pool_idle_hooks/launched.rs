@@ -7,7 +7,6 @@
 // GUARD_EDIT_OK: feature 470 T33 - fixing a guard that fires on correct work: a lane-wait whose notice is on its way read as none
 
 use std::borrow::Cow;
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -15,7 +14,7 @@ use serde_json::Value;
 use crate::guards::set_down_hooks::still_running;
 use crate::guards::stall_watchdog_hooks::pass;
 use crate::shared::shape::shlex;
-use crate::shared::transcript::backward::{lines, said_before}; // GUARD_EDIT_OK: 477 T323 - the floor moved to the shared reader
+use crate::shared::transcript::grown::{self, Kept}; // GUARD_EDIT_OK: 477 T373 - the newest calls kept by the transcript's growth
 
 /// A request blob re-emits the history sent to the model, a call's copy among it: not read (as `set_down_hooks` reads none).
 const BLOB: &[u8] = br#"{"type":"api-request-blob""#;
@@ -32,7 +31,7 @@ pub(crate) fn launched(transcript: &Path, clone: &Path, proc: &Path) -> bool {
 // GUARD_EDIT_OK: feature 468 T216 - the running wait's task id, which a second start's refusal names
 /// The background task id of the newest such call still running, if any.
 pub(crate) fn running(transcript: &Path, clone: &Path, proc: &Path) -> Option<String> {
-    newest(transcript, proc, "lane-wait", &|call, cwd| {
+    newest(transcript, proc, ("lane-wait", clone), &|call, cwd| {
         call["input"]["run_in_background"] == true && runs_wait(command(call), cwd, clone)
     })
 }
@@ -41,7 +40,7 @@ pub(crate) fn running(transcript: &Path, clone: &Path, proc: &Path) -> Option<St
 /// The background task id of the newest Bash call of the session's transcript running a `make builder-brief` of `clone` that has
 /// not yet ended (477 T253): any call with a background result, a foreground one the harness moved there too.
 pub(crate) fn briefing(transcript: &Path, clone: &Path, proc: &Path) -> Option<String> {
-    newest(transcript, proc, "builder-brief", &|call, cwd| {
+    newest(transcript, proc, ("builder-brief", clone), &|call, cwd| {
         runs_make(command(call), cwd, clone, brief_make)
     })
 }
@@ -66,62 +65,113 @@ pub(crate) fn brief_make(argv: &[String]) -> bool {
 fn newest(
     transcript: &Path,
     proc: &Path,
-    needle: &str,
+    (needle, clone): (&str, &Path),
     wanted: &dyn Fn(&Value, &Path) -> bool,
 ) -> Option<String> {
     let since = session_began(proc, std::process::id());
-    newest_read(transcript, needle, wanted, since.as_deref()).0
+    newest_read(transcript, (needle, clone), wanted, since.as_deref()).0
 }
 
+/// The newest wanted calls kept (477 T373), oldest first, at most [`NEWEST`]: each call's id, its record's time and its background
+/// task once its result is read - a line a call, `<id> <time|-> <task|->`.
+#[derive(Clone, Default)]
+struct Calls(Vec<(String, Option<String>, Option<String>)>);
+
+impl Kept for Calls {
+    fn save(&self, out: &mut String) {
+        for (id, at, task) in &self.0 {
+            let word = |w: &Option<String>| w.clone().unwrap_or_else(|| "-".to_owned());
+            out.push_str(&format!("{id} {} {}\n", word(at), word(task)));
+        }
+    }
+
+    fn load(lines: &[&str]) -> Option<Self> {
+        let word = |w: &str| (w != "-").then(|| w.to_owned());
+        let calls = lines.iter().map(|l| {
+            let mut w = l.split(' ');
+            let (id, at, task) = (w.next()?, w.next()?, w.next()?);
+            Some((id.to_owned(), word(at), word(task)))
+        });
+        calls.collect::<Option<Vec<_>>>().map(Self)
+    }
+}
+
+/// The kept reading's version: a change to what [`Calls`] keeps, or how, reads every kept file as foreign.
+const VERSION: &str = "launched-1";
+
 // GUARD_EDIT_OK: 477 T300 - fixing a slow guard: the transcript read from its end, the newest launches asked as before
-/// [`newest`] and the bytes of the transcript read for it (477 T300): read from its END (`transcript::backward::lines`) - each
-/// result's background task kept by its call's id, then each wanted call met (newest first) asked whether its task still runs -
-/// until one runs or [`NEWEST`] were asked, a call with no background task (it ended in the foreground) counted as asked (477
-/// T346). Only a line naming `needle` or a background task, outside a request blob, is parsed.
+// GUARD_EDIT_OK: 477 T373 - a slow guard: the newest calls kept by the transcript's growth, the same ones asked
+/// [`newest`] and the bytes of the transcript folded for it: the newest [`NEWEST`] calls `wanted` takes (of `clone`'s, by
+/// `needle`), each with its result's background task, kept by the transcript's growth (`transcript::grown`, 477 T373), then asked
+/// newest first whether its task still runs - a call with no background task (it ended in the foreground) asked and not running
+/// (477 T346), a call stamped before `since` (the session's own process start, 477 T300) not asked. Only a line naming `needle` or a
+/// background task, outside a request blob, is parsed.
 /// WHY: the coordinator's 770 MB transcript was read whole from its start at every Stop (1.6-7.2 s of a 3.1-15 s pool-idle Stop,
-/// 14.3G of its 16.3G instructions, 2026-12-09), and its newest launches lie at its end. The launches are taken newest by their
-/// call, where the whole reading took them by their result: the two differ only where two background results came back in the
-/// other order from their calls.
+/// 14.3G of its 16.3G instructions, 2026-12-09); read from its end (477 T300) it was still read back to the newest launches every
+/// Stop (347M of a 1.93G-instruction Stop, callgrind 2026-12-10). The launches are taken newest by their call, where the whole
+/// reading took them by their result: the two differ only where two background results came back in the other order from their
+/// calls.
 fn newest_read(
     transcript: &Path,
-    needle: &str,
+    (needle, clone): (&str, &Path),
     wanted: &dyn Fn(&Value, &Path) -> bool,
     since: Option<&str>,
 ) -> (Option<String>, u64) {
-    let (mut tasks, mut asked, mut found) = (HashMap::new(), 0, None);
-    let read = lines(transcript, &mut |raw| {
-        if raw.starts_with(BLOB) {
-            return false;
+    let kept = grown::kept_at(
+        transcript,
+        &format!("{needle}-{}", grown::stamp(&[&clone.to_string_lossy()])),
+    );
+    let stamp = grown::stamp(&[VERSION, needle, &clone.to_string_lossy()]);
+    let (named, task) = (
+        grown::finder(needle.as_bytes()),
+        grown::finder(b"backgroundTaskId"),
+    );
+    let step = &mut |calls: &mut Calls, raw: &[u8]| {
+        if raw.starts_with(BLOB) || (named.find(raw).is_none() && task.find(raw).is_none()) {
+            return;
         }
         let line =
             std::str::from_utf8(raw).map_or_else(|_| String::from_utf8_lossy(raw), Cow::Borrowed);
-        if since.is_some_and(|s| said_before(&line, s)) {
-            return true;
-        }
-        if !line.contains(needle) && !line.contains("backgroundTaskId") {
-            return false;
-        }
         let Ok(record) = serde_json::from_str::<Value>(&line) else {
-            return false;
+            return;
         };
-        tasks.extend(results(&record));
-        for id in called(&record, wanted).into_iter().rev() {
-            asked += 1;
-            // GUARD_EDIT_OK: 477 T346 - a call with no background task ended in the foreground: asked, and not running. The
-            // coordinator's briefs run in the foreground, so none was asked and every Stop over a free tree read the transcript
-            // back to the session's start (2.75G of a 4.69G-instruction Stop, callgrind 2026-12-10)
-            let task = tasks.get(&id);
-            if task.is_some_and(|t| still_running(transcript, t).unwrap_or(false)) {
-                found = task.cloned();
-                return true;
-            }
-            if asked == NEWEST {
-                return true;
+        for (id, task) in results(&record) {
+            if let Some(call) = calls.0.iter_mut().find(|c| c.0 == id) {
+                call.2 = Some(task);
             }
         }
-        false
-    });
-    (found, read.unwrap_or(0))
+        let at = record["timestamp"].as_str().map(str::to_owned);
+        calls.0.extend(
+            called(&record, wanted)
+                .into_iter()
+                .map(|id| (id, at.clone(), None)),
+        );
+        let past = calls.0.len().saturating_sub(NEWEST);
+        calls.0.drain(..past);
+    };
+    let asked = |calls: &Calls| {
+        calls
+            .0
+            .iter()
+            .rev()
+            .filter(|(_, at, _)| {
+                !since
+                    .zip(at.as_deref())
+                    .is_some_and(|(s, at)| before(at, s))
+            })
+            .find_map(|(_, _, task)| {
+                task.as_ref()
+                    .filter(|t| still_running(transcript, t).unwrap_or(false))
+                    .cloned()
+            })
+    };
+    grown::folded(transcript, kept.as_deref(), &stamp, step, asked).unwrap_or((None, 0))
+}
+
+/// Whether a record of time `at` was said before `since` (`YYYY-MM-DDTHH:MM:SS`, a trailing `Z` or fraction past either ignored),
+/// as `transcript::backward::said_before` reads an assistant's record.
+fn before(at: &str, since: &str) -> bool {
+    at.get(..19).unwrap_or(at) < since.get(..19).unwrap_or(since)
 }
 
 // GUARD_EDIT_OK: 477 T300 - the reading's floor: the session's own process start
