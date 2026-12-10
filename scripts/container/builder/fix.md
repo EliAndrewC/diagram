@@ -21,6 +21,12 @@ hand-in line, a build half's block with every option given ran past the 2,000-ch
 A builder whose JOB is the coverage repair of a red batch gate runs `make crate-checks CRATE="<the crates its brief names>"` -
 coverage is what it was sent to mend (`common.md`, TWO TIERS).
 
+A REPAIR OF A TICKED TASK (an integrate repair whose task's section is archived; 477 T342) writes its OWN section in the open plan,
+headed `### T<n> repair r<m> (<why>)`, never an item in the archived one: `make decide` and `make plan-delta` read the open plan
+alone, and the plan-round cap counts that heading's rounds from its own first, not the task's settled ones. WHY: on 2026-12-09/10
+r437's first round was held as round 3 for T295's two, the arbiter's accept standing in for any review, and r438 wrote into T328's
+archived section, where no `make decide` could reach it.
+
 A CORRECTNESS-TIER REPAIR (staging -> develop; the REPAIR line names a `check-<n>` batch) mends small things beside its red in its
 one commit as a fix-up does (468 T91, the GM 2026-12-03: "Should that also apply for the staging -> develop promotion too?"): a
 lint, a format, a comment, a doc line or a small behavior fix the gate's output names in the repair's own files, with its test,

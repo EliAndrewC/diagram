@@ -1961,6 +1961,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "round-arbiter"
+  },
+  "### T342 (repairs r437 and r438, 2026-12-09/10: r437's first plan round was held as round 3 for T295's two settled rounds and cleared by the round arbiter's accept, no reviewer reading it; r438 wrote its record into T328's archived section, where `make decide` and `make plan-delta` could not reach it)": {
+   "sha256": "267ce710c8578f6e4fb1545cf224b4b520b80e56610b0492ded0bdcf9d90886e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T342 Approach (checklist part A)": {
+   "sha256": "9912d71a33297b69270ebd3c2d655a506adb705ec65a00eff8a0bb7dc21317ad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4494,6 +4506,40 @@
      "summary": "the hand-removed T328 Approach (checklist part A) section of plan.md",
      "class": "within",
      "why": "The earlier text's 'Found and left' items were already filed as their own tasks (T329, T330), so removing the approach text drops no request clause, requirement or open work the spec carries. FR-001..FR-010 are untouched, and the removal makes no carve-out. Removing a section's text is not removing its task: the T328 box and its filed follow-ups stand or fall in tasks.md, not here."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T342 (repairs r437 and r438, 2026-12-09/10: r437's first plan round was held as round 3 for T295's two settled rounds and cleared by the round arbiter's accept, no reviewer reading it; r438 wrote its record into T328's archived section, where `make decide` and `make plan-delta` could not reach it)",
+    "### T342 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A repair of a ticked task owes its own plan review, of its own `### T<n> repair r<m>` section in the OPEN plan; not read from the archive, and the batch's tier review does not stand in.",
+     "class": "within",
+     "why": "The task line's open choice was 'its own review' or 'the tier review stands in'; D1 takes the own-review branch, which gives the repair a real review, the goal of the task line. Putting the section in the open plan instead of reading it from the archive is how that review gets done: decide/plan-delta already read the open plan and two of the three repairs on record already used that heading. It drops no review and narrows nothing the GM asked for. FR-044 says plan-done.md is read by no review, and D1 keeps to that."
+    },
+    {
+     "id": "D2",
+     "summary": "A repair's subject is its heading `T<n> repair r<m>`. When several repairs of one task stand, the highest r<m> in the open plan is the subject, and `r4370` does not match `r437` (word boundary).",
+     "class": "within",
+     "why": "This is how the task line's 'count a repair's rounds from its own start' is carried out. It identifies the repair and its own start, and excludes no case."
+    },
+    {
+     "id": "D3",
+     "summary": "From the repair's first row on, every later row naming the task counts toward the repair's rounds, including a later round of the Approach block alone.",
+     "class": "within",
+     "why": "Here the count is broader, not narrower. Rounds after the repair starts are counted, not exempted, so the cap's tripwire (467 T15) still holds for the repair."
+    },
+    {
+     "id": "Found-and-left: T345",
+     "summary": "The plan-review bundle's earlier.md (rounds.rs of_task, plan crate) still numbers a repair's rounds on from its ticked task's. Left out of T342 and filed as T345, ordered after T342 and before T340.",
+     "class": "within",
+     "why": "The defect is not dropped and not excepted. It is filed as its own task and ordered right after this one, so it is fixed before later work. The task line's counting clause is carried by the cap, the hook it names, and T345 carries the reviewer-facing numbering. The request's FR-006 files such findings into 477 as tasks, and that is what this does. So the work is split across two filed tasks, and nothing is narrowed."
     }
    ]
   }

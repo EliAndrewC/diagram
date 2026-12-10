@@ -486,7 +486,7 @@ fn active_task(root: &Path, ctx: &Ctx) -> (PathBuf, String) {
 
 /// Why `task`'s next plan round in `d`, its review file read as `doc`, waits for the round arbiter, or "".
 fn plan_cap_held(root: &Path, d: &Path, task: &str, doc: Option<&Value>) -> String {
-    let round_no = rounds_in(doc, task) + 1;
+    let round_no = rounds_in(doc, task, count::repair_of(d, task).as_deref()) + 1;
     if round_no <= PLAN_ROUND_CAP {
         return String::new();
     }
