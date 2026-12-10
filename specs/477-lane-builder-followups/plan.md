@@ -76,3 +76,44 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+
+### T295 repair r437 (batch lane-372: the eject could not revert b6fd96bb7c, and the lane's real refusal was the audit register's: `FIRST_LINE_MAX` named by no entry)
+
+- **Approach**: T295's change kept. The revert of b6fd96bb7c is resolved to staging's side, which holds T295 alone since 69970755bf
+  ejected T332, so the repair lands no change to the guard, its suite, its guide line or its message rows. The lane's refusal
+  (lane-372-1.log, lane-373-2.log: `audit-register: REFUSED - this delta adds a numeric constant FIRST_LINE_MAX
+  (rust/guard/src/guards/pool_idle_hooks/amending.rs) that no entry under docs/process/audits/ names in a covers: line`) is
+  answered by `docs/process/audits/spec-cycle-one-a-feature.md`, covering `amending.rs` and `FIRST_LINE_MAX`. Its measurement:
+  the first line of all 227 spec-cycle and spec-amend transcripts under the container's `~/.claude/projects/*/*/subagents/` is
+  665 to 9,872 bytes, median 1,888, so the 262,144-byte cap reads every prompt seen whole, 26 times the largest, measured
+  2026-12-09 (`head -n1 | wc -c` over each transcript whose meta names the type). Red first: `l7r-gate check audit-register
+  --range b6fd96bb7c~1 HEAD` refuses `FIRST_LINE_MAX` on the old register; `--delta` over this tree passes, 150 entries well
+  formed, the delta's 2 mechanisms each named, measured 2026-12-09 (the two commands' output).
+- Decisions:
+  - **T295-R1** keep T295 and add the entry, not complete the revert: the eject's refusal was the register's alone, and the
+    guard's own suite and crate were green at its hand-in (T295's section, archived).
+  - **T295-R2** a new entry, not a `covers:` line on `pool-idle-queue.md` (the entry `pool_idle_hooks.rs` belongs to): that
+    entry's measurement, falsifier and threshold are the builder queue's and say nothing of this cap, so an audit of it could
+    never falsify the cap.
+  - **T295-R3** the entry's threshold (1 prompt past the cap, or 1 second drafter running unescaped beside a first) and its
+    30-day cadence are GUESS knobs.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** yes - `FIRST_LINE_MAX` kept at 262,144 on the 227 transcripts' first lines above, recorded in `docs/process/audits/spec-cycle-one-a-feature.md`
+
+### T295 Approach (checklist part A)
+
+1. **The goal, in the world.** T295's one-drafter-a-feature refusal lands with the audit entry the lane's register owes for its cap, so the batch's gate passes and the guard stays in force.
+2. **The constraints.** The audit register (451 T259: every numeric constant a delta adds named by an entry's `covers:` line); the eject's rule that a revert touches only its change's own files; the brief's route (keep T295, add the entry).
+3. **Where each comes from.** R: lane-372-1.log and lane-373-2.log's refusal; R: `rust/gate/crates/checks/src/checks/audit_register.rs`'s fields; O: the 227 drafter transcripts' first lines, observed 2026-12-09, method: `head -n1 | wc -c` over each.
+4. **Do they describe the world here?** Yes: `--delta` over this tree names both mechanisms and passes, measured 2026-12-09 (`l7r-gate check audit-register --delta`).
+5. **The order.** On staging's tip after 69970755bf (T332 ejected); before T332's rebuild.
+6. **The exits.** Green: the register's delta check passes and the tree carries no change to T295's code. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none
+8. **The budget.** One landing.
+9. **Done, measured.** The register's delta check passes, measured 2026-12-09 (`l7r-gate check audit-register --delta`).
+10. **Before moving a constant.** `FIRST_LINE_MAX` is not moved: its value stands on the measurement above.
+11. **Before fitting things into room.** n/a
