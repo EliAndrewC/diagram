@@ -99,7 +99,25 @@ pub(crate) fn plan_rounds(feature_dir: &Path, task: &str) -> u64 {
     rounds_in(
         block_reviews(&feature_dir.join("plan-review.json")).as_ref(),
         task,
+        repair_of(feature_dir, task).as_deref(),
     )
+}
+
+/// The heading of `task`'s newest repair section in feature directory `d`'s open plan, its parts read too - `T295 repair r437`, the
+/// highest repair id under that task - or none (477 T342). A repair of a ticked task writes its own section there, headed
+/// `### T<n> repair r<m> (<why>)` (`scripts/container/builder/fix.md`), and is reviewed as its own subject.
+pub(super) fn repair_of(d: &Path, task: &str) -> Option<String> {
+    let heads = re(&format!(
+        r"(?m)^#{{2,4}}\s+{} repair r(\d+)\b",
+        fancy_regex::escape(task)
+    ));
+    let plan = l7r_shared::speckit::archive::plan_parts::full(d);
+    heads
+        .captures_iter(&plan)
+        .map_while(Result::ok)
+        .filter_map(|c| c.get(1)?.as_str().parse::<u64>().ok())
+        .max()
+        .map(|n| format!("{task} repair r{n}"))
 }
 
 /// A block review's block keys (its `blocks`' strings).
@@ -120,7 +138,11 @@ fn keys(r: &Value) -> Vec<&str> {
 ///   between them, and none was held because each CLEAR restarted the count; 25 of 451's 509 task sections went a third such round
 ///   unflagged (its plan-review.json before 462 took its open tasks, replayed row by row). A CLEAR is a round like any other: the
 ///   tripwire is the third round on one subject, whatever its blocks' digests.
-pub(super) fn rounds_in(doc: Option<&Value>, task: &str) -> u64 {
+///
+/// A REPAIR (477 T342; `repair` its heading, [`repair_of`]) counts from its own start: only the reviews from the first naming its
+/// heading, none before that. WHY: repair r437's first round of `### T295 repair r437` was held as round 3 for T295's two settled
+/// rounds of its archived section (2026-12-10), and the round arbiter's accept stood in for a review no reviewer gave.
+pub(super) fn rounds_in(doc: Option<&Value>, task: &str, repair: Option<&str>) -> u64 {
     let Some(doc) = doc else {
         return 0;
     };
@@ -133,6 +155,16 @@ pub(super) fn rounds_in(doc: Option<&Value>, task: &str) -> u64 {
         .get("block_reviews")
         .and_then(Value::as_array)
         .map_or(&[][..], Vec::as_slice);
+    let reviews = match repair {
+        Some(rep) => {
+            let opens = re(&format!(r"^#{{2,4}}\s+{}\b", fancy_regex::escape(rep)));
+            let first = reviews
+                .iter()
+                .position(|r| keys(r).iter().any(|s| hit(&opens, s)));
+            first.map_or(&[][..], |i| &reviews[i..])
+        }
+        None => reviews,
+    };
     let of_task = |r: &&Value| keys(r).iter().any(|s| hit(&head, s));
     // a round of the task's unfilled stub (its first heading `### <task> (<why: ...>)`, `make task-add`'s) is no round of a section:
     // the count stops there as at a CLEAR (451 T462: T448's stub rode in other tasks' bundles and its BLOCKED rounds tripped its cap)

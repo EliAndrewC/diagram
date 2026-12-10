@@ -1419,6 +1419,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T342": {
+   "section_sha256": "6677808dbc5e8ff70a04dee2e9985c68711771848bc47e21738778de1f0560be",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A repair of a ticked task owes its own plan review, of its own `### T<n> repair r<m>` section in the OPEN plan - not a section read from the archive, and not the batch's tier review standing in.",
+     "class": "within",
+     "why": "The task line leaves exactly this choice open (own review vs the tier review standing in) and the plan takes the stricter branch, a real review. Placing the section in the open plan rather than reading the archive is the mechanism for 'its own review of its section', not a reduction of it; the request.md says nothing on repairs that this narrows."
+    },
+    {
+     "id": "D2",
+     "summary": "A repair's subject is its heading `T<n> repair r<m>`; with several repairs of one task the highest r<m> in the open plan is the subject; r4370 is not r437 (word boundary).",
+     "class": "within",
+     "why": "Implements the task line's 'count a repair's rounds from its own start' for the case of more than one repair; no case is excluded from the count."
+    },
+    {
+     "id": "D3",
+     "summary": "From the repair's first row, every later review row naming the task counts toward its rounds, including an Approach block alone in a later round.",
+     "class": "within",
+     "why": "Defines where the repair's own count starts and keeps every later round counted; it loosens nothing the cap was meant to catch."
+    },
+    {
+     "id": "D4",
+     "summary": "repair_of's scan of repair headings ends on its first regex error (`.map_while(Result::ok)`) instead of skipping errors inside filter_map, to satisfy the gate's regex_scans check.",
+     "class": "within",
+     "why": "Conformance with an existing gate check (an erroring captures_iter scan can spin without advancing); it changes no requested behavior on any heading the plan can actually hold."
+    },
+    {
+     "id": "found-and-left: T345",
+     "summary": "The plan-review bundle's earlier.md (rust/gate/crates/plan/src/plan/bundle/rounds.rs, of_task) still numbers a repair's rounds on from its ticked task's; not fixed here, filed as T345, landing before T340.",
+     "class": "within",
+     "why": "The task line ties 'count a repair's rounds from its own start' to the review hook that held r437 as round 3; that count is fixed here. The bundle's display numbering is a separate reader, not dropped but filed as its own task of the same feature and sequenced (before T340), so nothing asked for is left undone."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1963,7 +2001,7 @@
    "declared": "round-arbiter"
   },
   "### T342 (repairs r437 and r438, 2026-12-09/10: r437's first plan round was held as round 3 for T295's two settled rounds and cleared by the round arbiter's accept, no reviewer reading it; r438 wrote its record into T328's archived section, where `make decide` and `make plan-delta` could not reach it)": {
-   "sha256": "267ce710c8578f6e4fb1545cf224b4b520b80e56610b0492ded0bdcf9d90886e",
+   "sha256": "548136bd55c66e39807a1edcc08768c1fb7845e19b9f06e7fe4711ff7fbfa68c",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
@@ -4540,6 +4578,46 @@
      "summary": "The plan-review bundle's earlier.md (rounds.rs of_task, plan crate) still numbers a repair's rounds on from its ticked task's. Left out of T342 and filed as T345, ordered after T342 and before T340.",
      "class": "within",
      "why": "The defect is not dropped and not excepted. It is filed as its own task and ordered right after this one, so it is fixed before later work. The task line's counting clause is carried by the cap, the hook it names, and T345 carries the reviewer-facing numbering. The request's FR-006 files such findings into 477 as tasks, and that is what this does. So the work is split across two filed tasks, and nothing is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T342 (repairs r437 and r438, 2026-12-09/10: r437's first plan round was held as round 3 for T295's two settled rounds and cleared by the round arbiter's accept, no reviewer reading it; r438 wrote its record into T328's archived section, where `make decide` and `make plan-delta` could not reach it)",
+    "### T342 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A repair of a ticked task owes its own plan review, of its own `### T<n> repair r<m>` section in the OPEN plan - not a section read from the archive, and not the batch's tier review standing in.",
+     "class": "within",
+     "why": "The task line leaves exactly this choice open (own review vs the tier review standing in) and the plan takes the stricter branch, a real review. Placing the section in the open plan rather than reading the archive is the mechanism for 'its own review of its section', not a reduction of it; the request.md says nothing on repairs that this narrows."
+    },
+    {
+     "id": "D2",
+     "summary": "A repair's subject is its heading `T<n> repair r<m>`; with several repairs of one task the highest r<m> in the open plan is the subject; r4370 is not r437 (word boundary).",
+     "class": "within",
+     "why": "Implements the task line's 'count a repair's rounds from its own start' for the case of more than one repair; no case is excluded from the count."
+    },
+    {
+     "id": "D3",
+     "summary": "From the repair's first row, every later review row naming the task counts toward its rounds, including an Approach block alone in a later round.",
+     "class": "within",
+     "why": "Defines where the repair's own count starts and keeps every later round counted; it loosens nothing the cap was meant to catch."
+    },
+    {
+     "id": "D4",
+     "summary": "repair_of's scan of repair headings ends on its first regex error (`.map_while(Result::ok)`) instead of skipping errors inside filter_map, to satisfy the gate's regex_scans check.",
+     "class": "within",
+     "why": "Conformance with an existing gate check (an erroring captures_iter scan can spin without advancing); it changes no requested behavior on any heading the plan can actually hold."
+    },
+    {
+     "id": "found-and-left: T345",
+     "summary": "The plan-review bundle's earlier.md (rust/gate/crates/plan/src/plan/bundle/rounds.rs, of_task) still numbers a repair's rounds on from its ticked task's; not fixed here, filed as T345, landing before T340.",
+     "class": "within",
+     "why": "The task line ties 'count a repair's rounds from its own start' to the review hook that held r437 as round 3; that count is fixed here. The bundle's display numbering is a separate reader, not dropped but filed as its own task of the same feature and sequenced (before T340), so nothing asked for is left undone."
     }
    ]
   }
