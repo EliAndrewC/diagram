@@ -50,6 +50,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T353 the GM waits minutes for an acknowledgement of a mid-turn message (2026-12-10, 477 request.md): measure the coordinator's own command times this afternoon (make builder-brief, file-staged, task-add, owe - each from the event log) and its turns' gap from a GM message to the first text; then (a) the slow commands' cost cut and (b) a PreToolUse notice, once per GM message, that a mid-turn GM message gets a one-line text acknowledgement before the next tool call
       research: rendering
+- [ ] T354 [kind: local/tooling] a task whose change the lane ejected stays ticked and its arbiter tooling fix stays recorded done (2026-12-10: 477 T151 ticked and ask:t151-hold-three-occurrences recorded done though lane-382 ejected 034e01d555 as r443; filed by T151's repair r443's builder) - the ejection should untick the box and reopen the fix until the repair lands
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
