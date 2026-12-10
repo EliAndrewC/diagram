@@ -120,3 +120,54 @@ fn a_sched_ok_naming_a_repair_passes_it_over_until_it_changes() {
     assert!(!common.join("pool-hold.json").exists());
     assert_eq!(pick(""), "461 T14 (repair r2), a FRESH builder");
 }
+
+/// 477 T352: the repair of the task that carries a tooling fix still open on `origin/main` - its landing ticked it on `develop` and
+/// wrote the done row there (`(landed with <feature> <task>)`), its pending entry forgotten as it pushed, and the lane ejected it -
+/// is not passed over waiting on that fix: it IS the fix. WHY: on 2026-12-10 `make builder-next` passed over 477 T151's repair r443
+/// as "waits on the round arbiter's tooling fix ask:t151-hold-three-occurrences (open, not yet made)", and it was briefed by hand.
+// GUARD_EDIT_OK: feature 477 T352 - the repair of the task a done row on develop or staging names is offered; no guard weakened
+#[test]
+fn the_repair_of_the_task_a_done_row_on_develop_names_carries_its_open_fix() {
+    let (_dir, common) = world("arbiter-fix-carried");
+    let checkout = common.parent().unwrap();
+    git(checkout, &["init", "-q", "-b", "main"]);
+    git(checkout, &["config", "user.email", "t@t"]);
+    git(checkout, &["config", "user.name", "t"]);
+    let rows = checkout.join("specs/461-landing-lane/arbiter.jsonl");
+    let open =
+        "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"eject nothing\"}\n";
+    put(&rows, open);
+    git(checkout, &["add", "-A"]);
+    git(checkout, &["commit", "-qm", "ruled"]);
+    git(
+        checkout,
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    );
+    let coord = super::coordinator(&common).to_string_lossy().into_owned();
+    git(checkout, &["worktree", "add", "-q", "--detach", &coord]);
+    assert_eq!(ids(&offer(&common, &[]).ready), Vec::<&str>::new());
+    // T13's landing ticked it on develop, settling the fix there: r1, T13's repair, carries it; r2 and r3 still wait
+    put(
+        &rows,
+        &format!("{open}{{\"fix_of\": \"ask:x-stuck\", \"status\": \"done\", \"note\": \"eject nothing (landed with 461-landing-lane T13)\"}}\n"),
+    );
+    git(checkout, &["commit", "-qam", "ticked"]);
+    git(checkout, &["update-ref", "refs/heads/develop", "HEAD"]);
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r1"]);
+    let why = passed(&common);
+    assert_eq!(
+        why.iter().map(|(r, _)| r.as_str()).collect::<Vec<_>>(),
+        ["r2", "r3"]
+    );
+    // on staging alone, the same; a row naming another feature's T13 carries nothing for 461
+    git(checkout, &["update-ref", "-d", "refs/heads/develop"]);
+    git(checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r1"]);
+    put(
+        &rows,
+        &format!("{open}{{\"fix_of\": \"ask:x-stuck\", \"status\": \"done\", \"note\": \"x (landed with 4610-other T13)\"}}\n{{\"fix_of\": \"ask:x-stuck\", \"status\": \"done\", \"note\": \"x (by hand)\"}}\n"),
+    );
+    git(checkout, &["commit", "-qam", "other"]);
+    git(checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
+    assert_eq!(ids(&offer(&common, &[]).ready), Vec::<&str>::new());
+}

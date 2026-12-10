@@ -2693,6 +2693,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T352 (2026-12-10: `make builder-next` passed over 477 T151's repair r443 as \"waits on the round arbiter's tooling fix ask:t151-hold-three-occurrences (open, not yet made)\", though T151 IS that fix; briefed by hand with SCHED_OK)": {
+   "sha256": "fa48ff52f6745b78999b4e5ace4f05c32965f36a1e0034084933d338d1680d6b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T352 Approach (checklist part A)": {
+   "sha256": "3f2e7ee6fddd0f366ab79b9cbe89317b69897dcc7cefdf6813c561c064514a4d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7342,6 +7354,52 @@
      "summary": "Done is the callgrind drop with identical answers (minute count aside), 100% line coverage of new code; the fold's own tests are new functions not run red.",
      "class": "within",
      "why": "Verification of the requested behavior; no standard the GM struck and nothing narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T352 (2026-12-10: `make builder-next` passed over 477 T151's repair r443 as \"waits on the round arbiter's tooling fix ask:t151-hold-three-occurrences (open, not yet made)\", though T151 IS that fix; briefed by hand with SCHED_OK)",
+    "### T352 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T352-1",
+     "summary": "Reader::why also exempts from the tooling-fix wait a repair of the task that a done arbiter.jsonl row on develop or staging names in its landing note, beside the existing pending-entry (arbiter-fix-landing.json) exemption.",
+     "class": "within",
+     "why": "Fixes the defect the task line records (r443, the repair of T151 which IS ask:t151-hold-three-occurrences's fix, passed over as waiting on itself) - a wrong outcome of 468 T163's pass-over, a finding on 468's change that FR-006 files here and that falls in the GM's 2026-12-10 run (follow-ups filed from the asked items)."
+    },
+    {
+     "id": "T352-2",
+     "summary": "A repair of any other task still waits on the open fix; 468 T163's pass-over, 470 T158's SCHED_OK keying and 477 T344's run list unchanged.",
+     "class": "within",
+     "why": "Keeps behavior the GM did not ask to change; the task only asks that the carrier's own repair not wait on itself. Not a carve-out from any request clause."
+    },
+    {
+     "id": "T352-3",
+     "summary": "carriers parses only the landing's row_of note form '(<how> with <feature> <task>)', feature matched whole; a done row naming another feature's task or a note of another form such as '(by hand)' carries nothing.",
+     "class": "within",
+     "why": "A note that names no task of this feature identifies no carrier, so there is nothing to exempt; this defines the mechanism's input, it does not narrow what was asked."
+    },
+    {
+     "id": "T352-4",
+     "summary": "Done rows read only where a fix is open on main and the repair is not otherwise exempt, cached per feature; rows_at made the one reading of arbiter.jsonl at a ref, open_on_main moved onto it.",
+     "class": "within",
+     "why": "Implementation and cost of the fix; no change to what is offered or held."
+    },
+    {
+     "id": "T352-5",
+     "summary": "Ordered independent of T354: where an ejection reopens the fix and unticks, the reopened fix returns to the pending file that the existing exemption already reads.",
+     "class": "within",
+     "why": "Ordering and interaction note; leaves no case of the defect unfixed."
+    },
+    {
+     "id": "T352-6",
+     "summary": "Exits: green is the red-first test and make builder-checks CRATE=rust/guard/shared clean; red is recorded and set down, a cannot-be-done claim ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "Verification of the requested fix only (enforcement of what was asked)."
     }
    ]
   }
