@@ -275,7 +275,8 @@ pub(super) fn read(
     let owners = by_owner(tree, &files, &of_batch(&lines, id));
     let each = by_files(tree, &of_batch_changes(&lines, id));
     let held = shared(&reds, &each, rows);
-    let d = frozen(&lines, id).filter(|_| !halving && !files.is_empty());
+    let snapshot = frozen(&lines, id).filter(|_| !halving);
+    let d = snapshot.clone().filter(|_| !files.is_empty());
     let Some(d) = d else {
         let named = if owners.is_empty() {
             String::new()
@@ -283,6 +284,11 @@ pub(super) fn read(
             format!(" - {owners}")
         };
         let beside = beside(tree, &reds, &each, rows);
+        // A ROW NAMING NO CHANGE AND NO FILE OF A SNAPSHOT BATCH, no row beside it naming one, waits on develop (477 T151, [`develop`]);
+        // an md-size row on a file several changes hold (468 T284's `shared`) names a file of the batch: refused as today
+        if let Some(d) = snapshot.filter(|_| beside.is_empty() && held.is_empty()) {
+            return develop::waits(l, (id, &d, n), rows, at, &lines);
+        }
         return stopped(
             l,
             id,
@@ -391,6 +397,8 @@ pub(super) fn quiet_end(l: &Lane, id: &str, runs: usize) -> Result<(), String> {
     let (fields, _, _, _) = super::landed_line(&lines, id, &[], runs);
     l.append("landed", &fields)
 }
+
+pub(super) mod develop;
 
 #[cfg(test)]
 mod tests;

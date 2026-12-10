@@ -1575,6 +1575,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T151": {
+   "section_sha256": "4bb7fa30b98964e758f7d1125597223050b720e7df40be772b487fab265983b8",
+   "reviewed": "2026-12-10",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T151@4",
+     "class": "within",
+     "summary": "the round arbiter accepted T151's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1645,10 +1658,10 @@
    "declared": "spec-fidelity"
   },
   "### T151 Approach (checklist part A)": {
-   "sha256": "781bf983a1b3945ef72a70f8a66f3a4305a1b280afcf8ca6d88269bbf8d521e8",
+   "sha256": "e7b2b5e447eea7312100a1249626e4277a0318fc3dd6197dd648e4f9392ce526",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
-   "declared": "spec-fidelity"
+   "declared": "round-arbiter"
   },
   "### T310 (make plan-delta refused every builder's plan review for open tasks filed with no plan section)": {
    "sha256": "1bb2488efc0e8fbaff71425e8098612f9f0ec4f02726e261d46ba511269eb114",
@@ -5267,6 +5280,24 @@
      "class": "within",
      "why": "Shows the declared set is complete, which is the constraint the block itself names (a stale green otherwise). It verifies the requested thing and adds nothing to it."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T151 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T151@4",
+     "class": "within",
+     "summary": "the round arbiter accepted T151's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T151"
    ]
   }
  ]
