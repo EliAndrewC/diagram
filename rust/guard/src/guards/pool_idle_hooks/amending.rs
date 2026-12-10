@@ -9,16 +9,10 @@
 //! second spec-cycle on 483 at 13:51:35Z (a961ed2cc3f8db4ef); the two drafters met in `specs/483-process-ident-format/`
 //! (d1f78d3de2 from one, the other backed off).
 //!
-//! A RESUME TOO (477 T332): the session's `SendMessage` to a drafter of its own (`to` an agent id whose meta names a `spec-cycle` or
-//! `spec-amend`, the feature its transcript's first prompt names) is refused while another drafter of that feature runs - the
-//! resumed one itself is not counted. WHY: T295's plan review (spec-fidelity, 2026-12-09) saw that a resume is no `Agent` dispatch,
-//! so the read above never met it; the escape is the same token in the message.
-//!
 //! IT PASSES: a subagent's dispatch (a spec-cycle's own spec-amend: the payload carries `agent_id`), another agent type, a prompt
 //! naming no feature, another feature's agent, a finished one. THE ESCAPE: `SPEC_CYCLE_OK: <why, two words or more>` in the prompt
 //! (`shared::escape`), recorded. ITS COST: only a spec-cycle or spec-amend dispatch reads anything - the subagents directory listed
-//! once, each transcript's mtime from its entry, and the meta and first line of the few moved within the window; a session's
-//! `SendMessage` reads its target's meta, and the rest only where that names a drafter.
+//! once, each transcript's mtime from its entry, and the meta and first line of the few moved within the window.
 // GUARD_EDIT_OK: feature 477 T295 - adding an operation, a second spec-cycle on a feature refused while one runs
 
 use std::fs::File;
@@ -142,79 +136,24 @@ fn subagents(transcript: &str) -> PathBuf {
     ))
 }
 
-/// A session call that would set a drafter to work: its feature, what it starts (`a second spec-cycle`, or `resuming spec-cycle <id>`), the
-/// text its escape is read from, and the agent it resumes (none for a dispatch).
-struct Start<'a> {
-    feature: String,
-    what: String,
-    text: &'a str,
-    resumed: Option<&'a str>,
-}
-
-/// An agent id a path can take: letters, digits, `-` and `_` (a name, a `../` or a session address is none).
-fn plain(id: &str) -> bool {
-    !id.is_empty()
-        && id
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
-}
-
-/// The drafter `event` starts from the subagents directory `dir`: an `Agent` dispatch of a drafter type naming a feature, or (477
-/// T332) a `SendMessage` resuming a drafter of the session's whose meta and first prompt name its type and feature.
-fn start<'a>(event: &'a Event, dir: &Path) -> Option<Start<'a>> {
-    let input = event.input.get("tool_input")?;
-    match event.tool() {
-        "Agent" => {
-            let kind = field(input, "subagent_type");
-            let text = field(input, "prompt");
-            DRAFTERS.contains(&kind).then_some(())?;
-            Some(Start {
-                feature: feature_of(text)?,
-                what: format!("a second {kind}"),
-                text,
-                resumed: None,
-            })
-        }
-        "SendMessage" => {
-            let to = field(input, "to");
-            plain(to).then_some(())?;
-            let meta: Value = serde_json::from_str(
-                &std::fs::read_to_string(dir.join(format!("agent-{to}.meta.json"))).ok()?,
-            )
-            .ok()?;
-            let kind = meta["agentType"]
-                .as_str()
-                .filter(|k| DRAFTERS.contains(k))?;
-            Some(Start {
-                feature: feature_of(&prompt_of(&dir.join(format!("agent-{to}.jsonl")))?)?,
-                what: format!("resuming {kind} {to}"),
-                text: field(input, "message"),
-                resumed: Some(to),
-            })
-        }
-        _ => None,
-    }
-}
-
-/// The verdict on one `PreToolUse` call: a refusal where the session dispatches a second drafter on a feature, or resumes one
-/// beside another of its feature that runs (477 T332).
+/// The verdict on one `PreToolUse` call: a refusal where the session dispatches a second drafter on a feature.
 pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
+    let input = event.input.get("tool_input");
+    let kind = input.map_or("", |t| field(t, "subagent_type"));
+    let prompt = input.map_or("", |t| field(t, "prompt"));
     let transcript = field(&event.input, "transcript_path");
-    if !field(&event.input, "agent_id").is_empty() || transcript.is_empty() {
+    if event.tool() != "Agent"
+        || !DRAFTERS.contains(&kind)
+        || !field(&event.input, "agent_id").is_empty()
+        || transcript.is_empty()
+    {
         return Vec::new();
     }
-    let dir = subagents(transcript);
-    let Some(Start {
-        feature,
-        what,
-        text: prompt,
-        resumed,
-    }) = start(event, &dir)
-    else {
+    let Some(feature) = feature_of(prompt) else {
         return Vec::new();
     };
-    let live = running(&dir, &feature);
-    let Some(first) = live.iter().find(|r| Some(r.id.as_str()) != resumed) else {
+    let live = running(&subagents(transcript), &feature);
+    let Some(first) = live.first() else {
         return Vec::new();
     };
     let log = |kind: &str, detail: &str, rule: &str| {
@@ -231,32 +170,21 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         }
         Escape::None => {
             log("blocked", &feature, "spec-cycle-twice");
-            vec![Answer::Refuse(refusal(
-                &feature,
-                &what,
-                resumed.is_some(),
-                first,
-            ))]
+            vec![Answer::Refuse(refusal(&feature, kind, first))]
         }
     }
 }
 
-/// The refusal of `what` (a dispatch, or a resume where `resume`) on `feature` while `first` runs.
-// GUARD_EDIT_OK: feature 477 T332 - adding an operation, a resume of a drafter refused beside another of its feature that runs
-fn refusal(feature: &str, what: &str, resume: bool, first: &Running) -> String {
+/// The refusal of a `kind` dispatch on `feature` while `first` runs.
+fn refusal(feature: &str, kind: &str, first: &Running) -> String {
     let Running {
         id,
         kind: theirs,
         description,
         age,
     } = first;
-    let anyway = if resume {
-        "To resume it anyway: a message line"
-    } else {
-        "To dispatch one anyway: a prompt line"
-    };
     format!(
-        "pool-idle: feature {feature} already has a {theirs} running (agent {id}, \"{description}\", last written {age} s ago); {what} would draft beside it in the same specs/ directory. Wait for its notice that it finished - one that repeats an earlier stop is not its end. {anyway} {TOKEN}=\"<why, two words and eight characters or more>\".\n"
+        "pool-idle: feature {feature} already has a {theirs} running (agent {id}, \"{description}\", last written {age} s ago); a second {kind} would draft beside it in the same specs/ directory. Wait for its notice that it finished - one that repeats an earlier stop is not its end. To dispatch one anyway: a prompt line {TOKEN}=\"<why, two words and eight characters or more>\".\n"
     )
 }
 

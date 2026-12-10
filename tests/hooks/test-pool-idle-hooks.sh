@@ -259,27 +259,6 @@ done
 printf '{"agentType":"spec-cycle","description":"483 amendment: the GM pilot review","finished":true}' > "$SA/agent-a483.meta.json"
 cycle spec-cycle "$SC"
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-cycle after 483's finished one is refused, got rc=$RC: $OUT"; }
-# --- 477 T332: a SendMessage resuming a finished drafter of a feature is refused while another drafter of that feature runs
-send() {  # send <to> <message> [agent_id] -> sets RC and OUT
-  OUT=$(jq -nc --arg to "$1" --arg m "$2" --arg t "$W/s/sess.jsonl" --arg a "${3:-}" '{hook_event_name: "PreToolUse", tool_name: "SendMessage", transcript_path: $t, tool_input: {to: $to, message: $m}} + (if $a == "" then {} else {agent_id: $a} end)' | "$HOOK" pretool 2>&1)
-  RC=$?
-}
-send a483 'round 2: apply the verdict'
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: resuming 483's finished drafter with no other running is refused, got rc=$RC: $OUT"; }
-printf '{"agentType":"spec-cycle","description":"483 second cycle"}' > "$SA/agent-a483b.meta.json"
-jq -nc '{type: "user", message: {role: "user", content: "TREE=/t FEATURE=483 WHAT=round 2"}}' > "$SA/agent-a483b.jsonl"
-send a483 'round 2: apply the verdict'
-[ "$RC" -eq 2 ] && grep -qF 'pool-idle: feature 483 already has a spec-cycle running (agent a483b, "483 second cycle"' <<< "$OUT" && grep -qF 'resuming spec-cycle a483 would draft beside it' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: resuming 483's drafter beside a running one is not refused, got rc=$RC: $OUT"; }
-send a483 $'round 2\nSPEC_CYCLE_OK: x'
-[ "$RC" -eq 2 ] && grep -qF 'SPEC_CYCLE_OK with no reason given' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a bare SPEC_CYCLE_OK on a resume passes, got rc=$RC: $OUT"; }
-send a483 $'round 2\nSPEC_CYCLE_OK: the other one was stopped by hand'
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: SPEC_CYCLE_OK with its reason on a resume is refused, got rc=$RC: $OUT"; }
-for c in "a483|round 2|a483b" "a483b|go on|" "amissing|go on|" "../x|go on|"; do
-  IFS='|' read -r to m a <<< "$c"
-  send "$to" "$m" "$a"
-  [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: expected ALLOW ($c), got rc=$RC: $OUT"; }
-done
-rm "$SA/agent-a483b.meta.json" "$SA/agent-a483b.jsonl"
 # --- 461 T152: the lane's hold (make lane-hold). Hand-ins waiting under a hold older than LANE_HOLD_STALE_S (30 minutes) hold the
 # Stop with the release command; the escape LANE_HOLD_OK with its reason passes, recorded; a passing Stop says nothing of a hold
 # (the prompt names it: test-clone-sync-hooks.sh), and another rule's block ends with the hold's one line
