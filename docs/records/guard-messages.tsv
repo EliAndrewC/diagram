@@ -130,6 +130,7 @@ key	verdict	chars	guard	kind	by	over	head
 45a9267c80f06976	BASELINE	485	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a settlement-review with no green gate for this content. A review
 466d6b3fe2198d9c	PASS	470	coordinator-hooks	refuse	af9fa528ad5ec13a0		BLOCKED: <path> - this subagent was dispatched with no BUILDER-BRIEF line and
 46f4ccbe9c41c5a4	BASELINE	420	house-style-hooks	notice	unreviewed - house-style's edit notice, a family of 6 keys: 10 shown a session, 4,220 characters, under 6 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this edit for you (`centre` -> `center`).
+4716aa30fee28ab3	PASS	320	context-cap-hooks	refuse	a1dd2653ea8c573c9		BLOCKED: a builder does not fork or spawn a sub-agent (fork). Run
 47559d07daa05c57	BASELINE	329	record-edit-hooks	notice	unreviewed - stood before 451 T170		<path> is assembled from <path> and is never hand-edited, so this edit
 47792da72a670863	BASELINE	285	clone-sync-hooks	notice	unreviewed - stood before 451 T170		clone-sync: <path> is behind main, but a make runs in it -
 478880a785b1f386	PASS	1099	spec-commit-hooks	refuse	a641e4d18f33a16ec		BLOCKED: a spec-cycle commit carries only its own feature's files. Outside feature
@@ -154,6 +155,7 @@ key	verdict	chars	guard	kind	by	over	head
 5264ad5cb4b57743	PASS	167	spec-commit-hooks	refuse	message-check a45937b4bf96d917b		BLOCKED: SPEC_COMMIT_OK with no reason given. Give one where the token is,
 526aff7b07d65070	PASS	331	no-poll-hooks	refuse	message-check ad4efe4ad7dc44b1f		BLOCKED (no-poll): this is a busy-wait loop (a loop containing `sleep`). Do
 5279a8b3f6a76ffe	PASS	279	gate-write-hooks	refuse	message-check a41ff09501f24ba2c		BLOCKED (gate-write): an Edit of a.md while this tree's `make done` runs.
+52fc0a8903b30a53	PASS	331	context-cap-hooks	refuse	a1dd2653ea8c573c9		BLOCKED: a builder does not fork or spawn a sub-agent (general-purpose). Run
 5300d59636d79d9d	BASELINE	421	house-style-hooks	notice	unreviewed - house-style's edit notice, a family of 6 keys: 10 shown a session, 4,220 characters, under 6 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this edit for you (`demesne` -> `domain`).
 5328fb4576e47036	PASS	593	static-runs-hooks	refuse	a57be608af94b949e		BLOCKED: TN of N-x has run `make static` N times since its
 53df4f011ed222e5	PASS	161	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): BUILDER_BRIEF_OK with no reason. Give one on its line: BUILDER_BRIEF_OK:
@@ -478,6 +480,7 @@ f23270b86a91468b	BASELINE	1002	main-tree-hooks	refuse	unreviewed - stood before 
 f2ff6a3968ea27c2	PASS	527	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git push origin HEAD:<path>` pushes `staging`. staging and develop are
 f31c4d0a9708ea05	BASELINE	1330	readme-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: writing a README (<path>). A README is not loaded into a
 f3aa842b8d4a7315	PASS	194	set-down-hooks	refuse	message-check a4812b3d0863881b3		BLOCKED: feature N-x has N open task(s) and nothing is running -
+f41bc04e1463db2c	PASS	323	context-cap-hooks	refuse	a1dd2653ea8c573c9		BLOCKED: a builder does not fork or spawn a sub-agent (builder). Run
 f423645fe5a68c8f	PASS	545	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): the guard cannot read a repository at <path>$CLONE, so cannot
 f4a4ac3da3e2be10	BASELINE	381	workflow-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: `escalation-check` is not an authorized wave job (source-applicability, quote-check, settlement-review, entry-drift,
 f4c2a3758dadc27a	BASELINE	195	house-style-hooks	notice	unreviewed - house-style's command notice, a family of 2 keys: 22 shown a session, 4,686 characters, under 2 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this command for you (`colour` -> `color`).

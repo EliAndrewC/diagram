@@ -14,6 +14,7 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `no_poll_hooks` (T009) - no busy-wait, the file wait made safe; a detached make or cargo run refused (451 T15) and a main-session wait slower than POLL_CHECK_S (451 T16); |
 |  | `context_cap_hooks` (451 T12) - a builder past `CONTEXT_CAP_TOKENS` of context refused all but its handoff file; |
 |  | `split.rs` (451 T237) a code builder (a `STOP POINT` line in its brief) refused a claims-triage or impl-drift dispatch; |
+|  | `split.rs`'s `spawn` (477 T341) a code builder refused any Agent call whose type is no defined check (a fork, general-purpose, builder); |
 |  | `band.rs` (451 T417) the wrap-up band, cap to `WRAP_UP_CEILING_TOKENS`, its stop point's steps only; |
 |  | `named.rs` (451 T352) the handoff file its brief names, the exit's too; |
 |  | `research_switch_hooks` (451 T244) - while the research switch (`shared::switches`, `docs/settings/switches.json`) is `deferred`, a `research-pass` dispatch and `make page-session` refused, `RESEARCH_OK` escapes; |

@@ -107,6 +107,9 @@ kind that changes source stops at the FIRST TIER's checks.
   T<n> - <what was built>` in its own plan section and leaves T<n>'s stub unfilled (451 T307); past it, it adds `ALSO=T<n>` to
   `make builder-done` (468 T161). Either way it names T<n> in FOR THE SESSION, and the session lands both. WHY: without it T<n>'s
   tick is refused for its stub (451 T393, T398, T366, T395, T410), or T<n> stays the pool-idle Stop's pick (470 T115).
+- A builder FORKS NO AGENT AND SPAWNS NO SUB-AGENT (477 T341): it works its crates itself, `make builder-checks` taking them all;
+  its one dispatch is a defined check (the plan review, a `message-check`). `context_cap_hooks/split.rs` refuses any other Agent
+  call. WHY: lane-371's fix-up r434 split its crates to two forks, waited ~74 minutes and ended with nothing handed in.
 - A builder FILES what it finds and leaves, from its own tree (451 T289): `make task-add F=<feature> TITLE="<title, its paths and
   figures>"` prints its id; list it in the report's CANDIDATES as `filed: T<n>`, and at review-tier `builder` write `Not fixed
   here: <why>. Filed as T<n>; lands before T<m>.` in the plan section's item. WHY: on 2026-11-26 unfiled finds cost eight plan

@@ -33,6 +33,7 @@ impl Fixture {
         std::fs::create_dir_all(dir.join("clone/.git")).unwrap();
         std::fs::create_dir_all(dir.join("clone/.claude/agents")).unwrap();
         std::fs::write(dir.join("clone/.claude/agents/review-x.md"), "---\n").unwrap();
+        std::fs::write(dir.join("clone/.claude/agents/spec-fidelity.md"), "---\n").unwrap();
         std::fs::create_dir_all(dir.join("proj/sess/subagents")).unwrap();
         Self { dir }
     }
@@ -242,4 +243,44 @@ fn the_guard_holds_a_code_builder_alone() {
     let h = Path::new("/h.md");
     assert!(cap_refusal(310_000, h, true).contains("does not run the claims round"));
     assert!(!cap_refusal(310_000, h, false).contains("claims round"));
+}
+
+/// 477 T341: A CODE BUILDER FORKS OR SPAWNS NO SUB-AGENT. The runner-dispatched fix-up r434 (lane-371, pid 3419604) split its crates
+/// to two forks, sat about 74 minutes in its Stop's wait and ended with nothing handed in. Its Agent call of any type that is no
+/// defined check of its tree - `fork`, `general-purpose` (or none named), `builder`, a built-in such as `Explore`, a name no path
+/// takes - is refused; a defined check (the plan review, a message-check) passes, as do an unmarked builder and the main session;
+/// `SPLIT_OK` with a reason escapes. Red before: every such call passed.
+#[test]
+fn a_code_builder_forks_or_spawns_no_sub_agent() {
+    crate::shared::log::quiet();
+    let f = Fixture::new("spawn");
+    f.brief(&user(&json!(CODE)), 120_000);
+    let ask = |input: Value| {
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input,
+        };
+        answer(&e, &Session::from_input(&e.input), Path::new("/"), &none)
+    };
+    let refused = |a: &[Answer], kind: &str| matches!(a, [Answer::Refuse(t)] if t.contains("does not fork or spawn a sub-agent") && t.contains(&format!("({kind})")) && t.contains("SPLIT_OK="));
+    for kind in ["fork", "general-purpose", "builder", "Explore", "../x"] {
+        let a = ask(f.input("Agent", &agent(kind, "build the lane crate")));
+        assert!(refused(&a, kind), "{kind}: {a:?}");
+    }
+    let a = ask(f.input("Task", &json!({"prompt": "build it"})));
+    assert!(refused(&a, "general-purpose"), "{a:?}");
+    assert!(ask(f.input("Agent", &agent("review-x", "judge it"))).is_empty());
+    assert!(ask(f.input("Agent", &agent("spec-fidelity", "MODE 4"))).is_empty());
+    let escaped = agent("fork", "SPLIT_OK=\"the GM asked for it\" build");
+    assert!(ask(f.input("Agent", &escaped)).is_empty());
+    let bare = ask(f.input("Agent", &agent("fork", "SPLIT_OK build")));
+    assert!(matches!(&bare[..], [Answer::Refuse(t)] if t.contains("SPLIT_OK with no reason")));
+    // another tool is no spawn
+    assert!(ask(f.input("Bash", &json!({"command": "make quick"}))).is_empty());
+    // the main session, and a builder with no STOP POINT line, pass
+    let mut main = f.input("Agent", &agent("fork", "p"));
+    main.as_object_mut().unwrap().remove("agent_id");
+    assert!(ask(main).is_empty());
+    f.brief(&user(&json!("Build feature 449 task T427")), 120_000);
+    assert!(ask(f.input("Agent", &agent("fork", "p"))).is_empty());
 }

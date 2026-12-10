@@ -161,3 +161,53 @@ fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
         assert!(line.contains("brief a fresh one: make builder-next (repair r9, kind fixup);"));
     }
 }
+
+/// 477 T341: the runner-dispatched fix-up r434 (lane-371, pid 3419604) waited about 74 minutes on two forks, its only process its
+/// Stop hook's wait (`memwatch-hook.sh wait`: `sh -c`, `bash`, its `python3`), and the lane read it at work the whole time. A
+/// builder whose only processes are that wait is read idle, not working: the ceiling line owes (no `INFO`) and says so, with the
+/// fresh brief. Red before: `fixup-at-work`, `running no make`, owing nothing.
+#[test]
+fn a_dispatched_builder_whose_only_process_is_its_stop_wait_is_idle_and_owes() {
+    let t = TempDir::new("lane-stuck-stop-wait");
+    let proc = t.path().join("proc");
+    fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
+    fake(
+        &proc,
+        4250,
+        4242,
+        "",
+        "/bin/sh -c bash \"$HOME/.claude/hooks/memwatch-hook.sh\" wait",
+    );
+    fake(
+        &proc,
+        4251,
+        4250,
+        "",
+        "bash /home/agent/.claude/hooks/memwatch-hook.sh wait",
+    );
+    fake(&proc, 4252, 4251, "", "python3 -c x wait /mw");
+    let l = lane_at(t.path());
+    assert_eq!(reowe_in(&l, &dispatched(), &proc), Ok(()));
+    let said = owed(t.path());
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert_eq!(said[0]["why"], UNBUILT);
+    assert!(said[0].get(l7r_shared::lane_wake::INFO).is_none());
+    let line = said[0]["line"].as_str().unwrap();
+    let idle = line.contains("its builder is alive but idle: pid 4242, dispatched by the runner at 2026-11-28T00:01:00Z, at work 1439:00, its only process its Stop hook's wait (memwatch-hook.sh wait) - its turn ended with nothing handed in;");
+    assert!(idle, "{line}");
+    assert!(line.contains("brief a fresh one: make builder-next (repair r9, kind fixup);"));
+}
+
+/// 477 T341: the Stop's wait beside a builder's own work (a `make` under it) is no idle builder: at work as before.
+#[test]
+fn a_stop_wait_beside_a_make_is_still_at_work() {
+    let t = TempDir::new("lane-stuck-stop-wait-make");
+    let proc = t.path().join("proc");
+    fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
+    fake(&proc, 4250, 4242, "", "bash /h/memwatch-hook.sh wait");
+    fake(&proc, 4260, 4242, "", "make builder-checks CRATE=lane");
+    let l = lane_at(t.path());
+    assert_eq!(reowe_in(&l, &dispatched(), &proc), Ok(()));
+    let said = owed(t.path());
+    assert_eq!(said[0]["why"], AT_WORK);
+}

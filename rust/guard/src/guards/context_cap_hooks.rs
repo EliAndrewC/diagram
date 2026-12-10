@@ -219,6 +219,10 @@ fn answer(
             log("blocked", &kind, "builder-split");
             vec![Answer::Refuse(split::refusal(&kind))]
         }
+        Some(Said::Split(Split::Spawned(kind))) => {
+            log("blocked", &kind, "builder-spawn");
+            vec![Answer::Refuse(split::spawn_refusal(&kind))]
+        }
         Some(Said::Split(Split::Escaped(why))) => {
             log("escaped", &why, "split-ok");
             Vec::new()
@@ -284,6 +288,17 @@ fn judge(
     if let Some((kind, text)) = split::dispatch(input) {
         if builder_of(input, here, env).is_some_and(|b| split::code_builder(&b.own)) {
             return Some(Said::Split(split::judge(kind, &text)));
+        }
+    }
+    // NOR A FORK OR SUB-AGENT (477 T341): any Agent call of a code builder whose type is no defined check of its tree
+    if matches!(field(input, "tool_name"), "Agent" | "Task") {
+        if let Some(b) = builder_of(input, here, env).filter(|b| split::code_builder(&b.own)) {
+            if let Some((kind, text)) = split::spawn(input, &b.tree) {
+                return Some(Said::Split(match split::judge(kind, &text) {
+                    Split::Refused(k) => Split::Spawned(k),
+                    other => other,
+                }));
+            }
         }
     }
     if field(input, "tool_name") != "SendMessage" {

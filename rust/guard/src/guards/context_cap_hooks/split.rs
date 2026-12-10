@@ -13,6 +13,12 @@
 //! WHAT IS REFUSED: its `Agent` call of `claims-triage` or `impl-drift`, or a `Workflow` naming either as an `agentType` (a wave of 4
 //! or more runs through `check-wave`, whose units no Agent hook sees). Its escape: `SPLIT_OK="<reason>"` in the prompt (the Workflow's
 //! input), recorded.
+//!
+//! NOR A FORK OR ANY SUB-AGENT (477 T341, [`spawn`]): its `Agent` (or `Task`) call of any type that is no defined check of its tree
+//! - `fork`, `general-purpose` (or no type named), `builder`, a built-in such as `Explore` - is refused, the same escape standing;
+//! a defined check (the plan review's `spec-fidelity`, a `message-check`) passes. WHY: the runner-dispatched fix-up r434 (lane-371,
+//! pid 3419604) split its crates to two forks, sat about 74 minutes in its Stop's wait and ended with 39 files uncommitted and no
+//! hand-in; a builder works its crates itself (`scripts/container/builder/common.md`).
 
 use std::path::Path;
 
@@ -36,6 +42,24 @@ pub(super) enum Split {
     Escaped(String),
     /// `SPLIT_OK` with no reason: the escape's own refusal.
     NoReason(String),
+    /// A fork or other sub-agent dispatched (477 T341): refused, naming its type.
+    Spawned(String),
+}
+
+/// The type of sub-agent an `Agent` (or `Task`) call of a builder standing in `tree` would start that is no defined check there
+/// (`general-purpose` where none is named), and its prompt, which the escape is read from (477 T341). None for any other call, or a
+/// defined check's.
+pub(super) fn spawn(input: &Value, tree: &Path) -> Option<(String, String)> {
+    if !matches!(field(input, "tool_name"), "Agent" | "Task") {
+        return None;
+    }
+    let ti = input.get("tool_input")?;
+    let kind = match field(ti, "subagent_type") {
+        "" => "general-purpose",
+        k => k,
+    };
+    let defined = super::plain(kind) && crate::shared::builder_brief::defined_check(tree, kind);
+    (!defined).then(|| (kind.to_owned(), field(ti, "prompt").to_owned()))
 }
 
 /// The claims agent a call dispatches, and the text its escape is read from: an `Agent` call's `subagent_type` and prompt, a
@@ -119,6 +143,16 @@ pub(super) fn refusal(kind: &str) -> String {
         "\n\u{1b}[1mBLOCKED: a code builder does not dispatch {kind}; the claims round is the coordinating session's.\u{1b}[0m\n\n\
 Your brief's STOP POINT: run `make claims-triage` (mechanical) and stop there. Report what you built and measured, the claim\n\
 keys you touched, what `make claims-owed` lists and the exact paths to commit.\n\n\
+Escape: {TOKEN}=\"<reason, two words or more>\" in the prompt, recorded in the guard log.\n"
+    )
+}
+
+/// The refusal of a fork or sub-agent (477 T341): its type, the work done in the session itself, the escape.
+pub(super) fn spawn_refusal(kind: &str) -> String {
+    format!(
+        "\n\u{1b}[1mBLOCKED: a builder does not fork or spawn a sub-agent ({kind}).\u{1b}[0m\n\n\
+Run the work here: one `make builder-checks CRATE=\"<crates>\"` takes every crate. A defined check (the plan review,\n\
+message-check) is still yours to dispatch.\n\n\
 Escape: {TOKEN}=\"<reason, two words or more>\" in the prompt, recorded in the guard log.\n"
     )
 }

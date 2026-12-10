@@ -32,6 +32,7 @@ printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "sinc
 PERMITS="$(g -C "$C" rev-parse --absolute-git-dir)/l7r-guard-permits.jsonl"
 mkdir -p "$C/.claude/agents" "$(dirname "$OWN")"
 printf -- '---\n' > "$C/.claude/agents/review-x.md"
+printf -- '---\n' > "$C/.claude/agents/spec-fidelity.md"  # the plan review, a defined check (477 T341)
 H="$N/.git/l7r-handoffs/$AID.md"
 
 context() {  # context <tokens>: the builder's last model call
@@ -156,6 +157,14 @@ run builder Agent "$(agent_in impl-drift 'SPLIT_OK="the GM asked for it" Judge t
 [ "$RC" -eq 0 ] && grep -lq 'the GM asked for it' "$GUARD_LOG_DIR"/* && ok "SPLIT_OK with a reason in the prompt passes, recorded" || no "the split's escape" "(rc=$RC: $OUT)"
 run builder Agent "$(agent_in impl-drift 'Judge the bundle SPLIT_OK')"
 [ "$RC" -eq 2 ] && seen OUT -q 'SPLIT_OK with no reason' && ok "a bare SPLIT_OK is refused" || no "a bare SPLIT_OK" "(rc=$RC: $OUT)"
+for t in fork general-purpose builder; do  # 477 T341: no fork or sub-agent; a defined check (above) passes
+  run builder Agent "$(agent_in "$t" 'build the lane crate')"
+  [ "$RC" -eq 2 ] && seen OUT -q "does not fork or spawn a sub-agent ($t)" && seen OUT -q 'make builder-checks' \
+    && ok "a code builder's $t dispatch is refused, naming the work done here" || no "the $t dispatch passed" "(rc=$RC: $OUT)"
+done
+grep -lq 'builder-spawn' "$GUARD_LOG_DIR"/* && ok "...recorded" || no "no record of the spawn's refusal"
+run builder Agent "$(agent_in fork 'SPLIT_OK="the GM asked for it" build')"
+[ "$RC" -eq 0 ] && ok "...SPLIT_OK with a reason lets a fork through" || no "the fork's escape" "(rc=$RC: $OUT)"
 brief $'Run the claims round for feature 449 task T431 in its tree.\nSTOP POINT. quoted from the builder brief' 120000
 run builder Agent "$(agent_in claims-triage)"
 [ "$RC" -eq 0 ] && ok "a claims-round dispatch passes, a STOP POINT line quoted in it or not" || no "the claims round refused" "(rc=$RC: $OUT)"

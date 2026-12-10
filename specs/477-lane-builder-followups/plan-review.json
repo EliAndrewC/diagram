@@ -1350,6 +1350,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T341": {
+   "section_sha256": "14608dc01f8dc671a5a9941aab748d8248117ac703133881a2448ed5023cec3d",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T341-forbid-in-common-md",
+     "summary": "Half (1) takes the task line's first option: builder briefs forbid forking via scripts/container/builder/common.md (read by every builder through its brief's Read first line), not builder-done refusing while a fork runs.",
+     "class": "within",
+     "why": "The task line offers 'builder briefs (scripts/container/builder/common.md) forbid forking, or builder-done refuses while a fork it started still runs'; choosing the first named alternative, in the file the line itself names, is inside it."
+    },
+    {
+     "id": "T341-no-line-in-brief-block",
+     "summary": "The brief block itself gains no no-fork line (near its 2,000-character cap); the rule lives in common.md, which the brief names.",
+     "class": "within",
+     "why": "The task line places the prohibition in common.md by name; not also writing it into the brief block drops nothing the line asked for."
+    },
+    {
+     "id": "T341-guard-refuses-any-non-check-subagent",
+     "summary": "A new split.rs spawn rule (builder-spawn) refuses a code builder's Agent/Task call of any type that is not a defined check of its tree (fork, general-purpose, untyped, builder, built-ins such as Explore), defined checks (spec-fidelity, message-check) passing.",
+     "class": "within",
+     "why": "The task is 'a builder that forks sub-agents can end with nothing handed in'; a general-purpose or builder sub-agent is a sub-agent that leaves the builder waiting the same way, so the reach serves the asked prohibition rather than adding behavior beyond it, and the checks common.md still has a builder dispatch are kept passing. It widens rather than narrows; it is enforcement of the asked rule, with the existing escape."
+    },
+    {
+     "id": "T341-escape-split-ok",
+     "summary": "The refusal's escape is the split's existing SPLIT_OK=\"<reason>\".",
+     "class": "within",
+     "why": "Reuses an existing escape for the same guard; the task line asks for no escape policy and this narrows nothing it asked."
+    },
+    {
+     "id": "T341-code-builder-scope",
+     "summary": "The guard applies to code builders (STOP POINT brief, by the split's own reading, headless runner-started builders included); the claims agents' own earlier refusal (451 T237) is kept and comes first.",
+     "class": "within",
+     "why": "The task line's prohibition is in common.md, the code builders' common brief, and the incident was a runner-started code fix-up builder, which is explicitly covered."
+    },
+    {
+     "id": "T341-stop-wait-only-is-idle",
+     "summary": "Half (2): at_work reads a dispatched builder whose only processes are its Stop hook's wait (memwatch-hook.sh wait: sh -c, bash, python3) as idle; a Stop wait beside a make stays at work.",
+     "class": "within",
+     "why": "Exactly the task line's 'the lane's liveness reads a builder whose only child is the Stop wait as idle, not working'; the beside-a-make case keeps the at-work reading for a builder truly at work."
+    },
+    {
+     "id": "T341-idle-owes-fresh-brief",
+     "summary": "The idle reading yields the ceiling's fixup-unbuilt line, owing (no info), naming the fresh brief, with new wording on the Stop wait.",
+     "class": "within",
+     "why": "Reading the builder as idle rather than at work is what the task asks; the lane's existing consequence for an idle unbuilt fix-up follows from that reading, so the session is told instead of left for hours."
+    },
+    {
+     "id": "T341-no-reap",
+     "summary": "An idle builder is not reaped by this task; a fresh brief's restart ends the old builder in its tree.",
+     "class": "within",
+     "why": "The task line asks for the reading, not for killing the builder; declining to add reaping adds no unrequested behavior and drops nothing asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1873,6 +1929,18 @@
    "sha256": "c00586278049c3aaa20c6b2ba57d4049adccbc0ea73559f74c0243f3263a7706",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T341 (a forking builder ended with nothing handed in: the runner-dispatched fix-up r434 of lane-371, pid 3419604, split its crates to two forks, sat ~74 minutes in its Stop's wait and ended after ~4 h with 39 files uncommitted, the lane reading it as at work the whole time - observed 2026-12-09, method: the task line as filed by 840eb8126a)": {
+   "sha256": "8aad16a532a71bddf15c83d987b9b02f9a6be15cc957521a1ad1b14ba9bc36f5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T341 Approach (checklist part A)": {
+   "sha256": "1960bc55d8783a139e92eee1c5cbafca2effd94bea71db31572caf82198daf29",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
   }
  },
@@ -4235,6 +4303,64 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The block's own reason, 'a larger change than this one', is a cost argument and does not carry the ruling. What carries it is the GM's words: a hook past a fraction of a second is 'at least worth asking why'. The block asks why with measurements (the shim's inventory and the probe's medians) and files the remainder as T339 rather than dropping or excepting it, so the GM's purpose of fast hooks stays owed by a named task. Item 12's 'a speed claim, restated' is read as NOT taking the task line's third option (the bar restated) for misses, because T339 carries the miss path; a restated bar would need its own ruling. T339 is not in this bundle's task-lines.md, so this ruling rests on the block's statement that it is filed. On these numbers the cache saves about 1 s a hit (an upper bound of 72 of 222 Stop pairs) against about 0.1 s a miss, which does not defeat the purpose."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T341 (a forking builder ended with nothing handed in: the runner-dispatched fix-up r434 of lane-371, pid 3419604, split its crates to two forks, sat ~74 minutes in its Stop's wait and ended after ~4 h with 39 files uncommitted, the lane reading it as at work the whole time - observed 2026-12-09, method: the task line as filed by 840eb8126a)",
+    "### T341 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T341-forbid-in-common-md",
+     "summary": "Half (1) takes the task line's first option: builder briefs forbid forking via scripts/container/builder/common.md (read by every builder through its brief's Read first line), not builder-done refusing while a fork runs.",
+     "class": "within",
+     "why": "The task line offers 'builder briefs (scripts/container/builder/common.md) forbid forking, or builder-done refuses while a fork it started still runs'; choosing the first named alternative, in the file the line itself names, is inside it."
+    },
+    {
+     "id": "T341-no-line-in-brief-block",
+     "summary": "The brief block itself gains no no-fork line (near its 2,000-character cap); the rule lives in common.md, which the brief names.",
+     "class": "within",
+     "why": "The task line places the prohibition in common.md by name; not also writing it into the brief block drops nothing the line asked for."
+    },
+    {
+     "id": "T341-guard-refuses-any-non-check-subagent",
+     "summary": "A new split.rs spawn rule (builder-spawn) refuses a code builder's Agent/Task call of any type that is not a defined check of its tree (fork, general-purpose, untyped, builder, built-ins such as Explore), defined checks (spec-fidelity, message-check) passing.",
+     "class": "within",
+     "why": "The task is 'a builder that forks sub-agents can end with nothing handed in'; a general-purpose or builder sub-agent is a sub-agent that leaves the builder waiting the same way, so the reach serves the asked prohibition rather than adding behavior beyond it, and the checks common.md still has a builder dispatch are kept passing. It widens rather than narrows; it is enforcement of the asked rule, with the existing escape."
+    },
+    {
+     "id": "T341-escape-split-ok",
+     "summary": "The refusal's escape is the split's existing SPLIT_OK=\"<reason>\".",
+     "class": "within",
+     "why": "Reuses an existing escape for the same guard; the task line asks for no escape policy and this narrows nothing it asked."
+    },
+    {
+     "id": "T341-code-builder-scope",
+     "summary": "The guard applies to code builders (STOP POINT brief, by the split's own reading, headless runner-started builders included); the claims agents' own earlier refusal (451 T237) is kept and comes first.",
+     "class": "within",
+     "why": "The task line's prohibition is in common.md, the code builders' common brief, and the incident was a runner-started code fix-up builder, which is explicitly covered."
+    },
+    {
+     "id": "T341-stop-wait-only-is-idle",
+     "summary": "Half (2): at_work reads a dispatched builder whose only processes are its Stop hook's wait (memwatch-hook.sh wait: sh -c, bash, python3) as idle; a Stop wait beside a make stays at work.",
+     "class": "within",
+     "why": "Exactly the task line's 'the lane's liveness reads a builder whose only child is the Stop wait as idle, not working'; the beside-a-make case keeps the at-work reading for a builder truly at work."
+    },
+    {
+     "id": "T341-idle-owes-fresh-brief",
+     "summary": "The idle reading yields the ceiling's fixup-unbuilt line, owing (no info), naming the fresh brief, with new wording on the Stop wait.",
+     "class": "within",
+     "why": "Reading the builder as idle rather than at work is what the task asks; the lane's existing consequence for an idle unbuilt fix-up follows from that reading, so the session is told instead of left for hours."
+    },
+    {
+     "id": "T341-no-reap",
+     "summary": "An idle builder is not reaped by this task; a fresh brief's restart ends the old builder in its tree.",
+     "class": "within",
+     "why": "The task line asks for the reading, not for killing the builder; declining to add reaping adds no unrequested behavior and drops nothing asked."
     }
    ]
   }

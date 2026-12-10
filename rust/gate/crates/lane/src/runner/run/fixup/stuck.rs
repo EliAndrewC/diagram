@@ -21,7 +21,9 @@
 //!    (`INFO`, no wake): its pid, time at work and the `make` it runs - lane-224's r273 was asked "is its builder briefed and
 //!    alive? ... brief a fresh one" at 05:00Z 2026-12-06 while its builder (pid 1092886) was alive at 45:21, just done with a
 //!    14-minute `make lint-fix`; its end with nothing handed in still wakes the session (`dispatch::builder::stranded`, which
-//!    passes over such a line). A DECISION: once a ceiling and not every 5 s poll - a line a poll would wake the
+//!    passes over such a line). AN IDLE ONE IS NOT AT WORK (477 T341, [`stop_wait_only`]): a builder whose only processes are
+//!    its Stop hook's wait (`memwatch-hook.sh wait`) - r434 of lane-371 sat so about 74 minutes on two forks and ended with
+//!    nothing handed in - gets the [`UNBUILT`] line, owing, saying it is alive but idle. A DECISION: once a ceiling and not every 5 s poll - a line a poll would wake the
 //!    session's `make lane-wait` 720 times an hour, each a turn. The wait's own once-said line past `LANE_FIXUP_STALL_S` (3 h,
 //!    `wake::awaiting`) stays; this is the runner's, so it is written while the runner lives, as lane-43's did.
 
@@ -146,10 +148,37 @@ fn at(line: &Value) -> Option<f64> {
     l7r_shared::iso::parse(line["utc"].as_str()?)
 }
 
+/// The word of the Stop hook's wait on a process's command line (`sh -c 'bash ".../memwatch-hook.sh" wait'`, then `bash
+/// .../memwatch-hook.sh wait` and its `python3`): the host's `asyncRewake` waiter, armed when a turn ends with background work in
+/// flight (`dispatch::reap`'s doc). A fact of the host's hook, no knob.
+/// PROCESS: NONE
+const STOP_WAIT: &str = "memwatch-hook.sh";
+
+/// Whether the processes `below` a builder are its Stop hook's wait alone (477 T341): some, and each a waiter - its command line
+/// naming [`STOP_WAIT`] and ending `wait` - or under one. WHY: r434 (lane-371, pid 3419604) sat about 74 minutes with that wait its
+/// only child, its turn ended on two forks, and the lane read it at work; a builder between its own calls has no child at all, so
+/// an empty `below` is no idle one.
+fn stop_wait_only(proc: &Path, below: &[u32]) -> bool {
+    use crate::dispatch::builder::descendants;
+    let waits: Vec<u32> = below
+        .iter()
+        .copied()
+        .filter(|p| {
+            let cmd = std::fs::read(proc.join(p.to_string()).join("cmdline")).unwrap_or_default();
+            let line = String::from_utf8_lossy(&cmd).replace('\0', " ");
+            let line = line.trim_end().trim_end_matches(['"', '\'']);
+            line.contains(STOP_WAIT) && line.ends_with(" wait")
+        })
+        .collect();
+    let under: Vec<u32> = waits.iter().flat_map(|w| descendants(proc, *w)).collect();
+    !waits.is_empty() && below.iter().all(|p| waits.contains(p) || under.contains(p))
+}
+
 /// THE DISPATCHED BUILDER AT WORK (the module's doc, 2; 468 T261): where the newest `dispatch` move of batch `b`'s repair `repair`
 /// names a process that still lives in `proc` with the batch's marker (`agent::lives`), its pid, dispatch time, time at work to
-/// `now` and the `make` it runs (the outermost under it, `builder::making`); none where no dispatch line names a pid or it ended.
-fn at_work(proc: &Path, b: &Batch, repair: &str, now: f64) -> Option<String> {
+/// `now` and the `make` it runs (the outermost under it, `builder::making`), and whether it is IDLE (477 T341: its only processes
+/// its Stop hook's wait, [`stop_wait_only`], said in the make's place); none where no dispatch line names a pid or it ended.
+fn at_work(proc: &Path, b: &Batch, repair: &str, now: f64) -> Option<(String, bool)> {
     use crate::dispatch::builder::{descendants, making};
     let sent = b.lines.iter().rev().find(|x| {
         x["event"] == crate::moves::MOVE
@@ -168,12 +197,21 @@ fn at_work(proc: &Path, b: &Batch, repair: &str, now: f64) -> Option<String> {
         reason = "a time at work is whole seconds well inside u64, floored and never below 0"
     )]
     let secs = secs as u64;
-    let running = making(proc, &descendants(proc, pid))
-        .map_or_else(|| "running no make".to_owned(), |m| format!("running {m}"));
-    Some(format!(
-        "pid {pid}, dispatched by the runner at {utc}, at work {}:{:02}, {running}",
-        secs / 60,
-        secs % 60
+    let below = descendants(proc, pid);
+    let idle = stop_wait_only(proc, &below);
+    let running = if idle {
+        format!("its only process its Stop hook's wait ({STOP_WAIT} wait)")
+    } else {
+        making(proc, &below)
+            .map_or_else(|| "running no make".to_owned(), |m| format!("running {m}"))
+    };
+    Some((
+        format!(
+            "pid {pid}, dispatched by the runner at {utc}, at work {}:{:02}, {running}",
+            secs / 60,
+            secs % 60
+        ),
+        idle,
     ))
 }
 
@@ -216,7 +254,8 @@ fn reowe_in(l: &Lane, b: &Batch, proc: &Path) -> Result<(), String> {
     let name = line["ref"]
         .as_str()
         .map_or_else(|| format!("{REF}{}", b.id), str::to_owned);
-    if let Some(work) = at_work(proc, b, repair, now) {
+    let work = at_work(proc, b, repair, now);
+    if let Some((work, false)) = &work {
         let words = format!(
             "lane: batch {}'s fix-up {repair} is owed {:.0} minutes with no commit on {name}, but its builder is alive: {work} - nothing owed; its end with nothing handed in wakes the session, and this is said again each {:.0}-minute ceiling while it works",
             b.id,
@@ -249,11 +288,20 @@ fn reowe_in(l: &Lane, b: &Batch, proc: &Path) -> Result<(), String> {
                 .map(|(_, c)| c.to_owned())
         })
         .unwrap_or_else(|| format!("make builder-next (repair {repair}, kind {KIND})"));
+    // 477 T341: a builder alive but idle (its only process its Stop hook's wait) is said so, and owes as one gone
+    let alive = match work {
+        Some((idle, _)) => format!(
+            "its builder is alive but idle: {idle} - its turn ended with nothing handed in;"
+        ),
+        None => format!(
+            "past the {:.0}-minute ceiling no fix-up builder is read as alive:",
+            ceiling / 60.0
+        ),
+    };
     let words = format!(
-        "lane: batch {}'s fix-up {repair} is owed {:.0} minutes with no commit on {name}, {when} - past the {:.0}-minute ceiling no fix-up builder is read as alive: {} Where its builder stopped (its context cap), brief a fresh one: {again}; where its changes reach origin/main, the runner ends the batch as superseded at its next poll",
+        "lane: batch {}'s fix-up {repair} is owed {:.0} minutes with no commit on {name}, {when} - {alive} {} Where its builder stopped (its context cap), brief a fresh one: {again}; where its changes reach origin/main, the runner ends the batch as superseded at its next poll",
         b.id,
         (now - owed_at) / 60.0,
-        ceiling / 60.0,
         holds(l.common, line, &b.id)
     );
     // `at` the runner's clock, which the next poll's ceiling is read against
