@@ -50,6 +50,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T348 the run list's FOLLOW defaults per task kind (the GM, 2026-12-10, 477 request.md; split from T344 so its run list lands first, after T343's kinds land): each kind ([kind: <kind>/<domain>], read by T343's l7r_gate_core::change_kind::of, moved down to rust/guard/shared if the pool policy cannot reach it) sets its own follow depth and count cap, the system-wide default only for a task with no kind, the per-task override counting down; numbers and rule under BUILDER_SCHEDULING_POLICY, each GUESS until T343's per-kind follow-up rates measure them; where it goes: /diagram/.git/l7r-handoffs/477-T344-build.md item 1
       research: rendering
+- [ ] T349 three builders in a row stopped at the 300k context cap the same afternoon (2026-12-10: 477 T343 at plan review BLOCKED, T344 build half one size fix short, T151 at its hand-in's conflict), each needing a fresh builder from its handoff - measure each one's tokens by step (reading, building, checks output, plan review rounds) from its transcript and name what to trim (a check's output read whole, a plan review's 3 rounds, rereads), or whether a fix-sized brief should be two halves
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
