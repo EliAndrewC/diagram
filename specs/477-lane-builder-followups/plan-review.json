@@ -1777,9 +1777,9 @@
    "declared": "spec-fidelity"
   },
   "### T332 (spec-fidelity's plan review of 477 T295, 2026-12-09: a SendMessage resuming a finished spec-cycle is no Agent dispatch, so T295's guard never met it while another drafter of its feature ran)": {
-   "sha256": "cf2f7153e8c4897628de5f0454c9e7a194328ec175e4afb43e81663dcdde7abb",
+   "sha256": "1636e068f25d4f33bdc0d49619edbb76db960ea10909b52d96fae8488d768ccf",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-09",
+   "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
   },
   "### T332 Approach (checklist part A)": {
@@ -4454,6 +4454,46 @@
      "summary": "The plan's '### T328 Approach (checklist part A)' section (rolling a feature's plan.md over at the md-size bar through task-add, a builder's hand-in and a filing) is deleted from plan.md.",
      "class": "within",
      "why": "Removing an approach section decides nothing the spec left open: T328 is a session-filed tooling follow-up under FR-006, not a clause of the GM's request, and the work itself is carried by its box in tasks.md (FR-010 closes the feature only when every box is ticked or withdrawn), not by this section. The section's only carry-forwards - the tasks-file roll-over and the readers outside the plan crate - were filed as their own tasks T330 and T329 in the earlier text, so deleting the section drops neither. No requirement or request clause depends on the section's text; nothing is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T332 (spec-fidelity's plan review of 477 T295, 2026-12-09: a SendMessage resuming a finished spec-cycle is no Agent dispatch, so T295's guard never met it while another drafter of its feature ran)",
+    "(removed) ### T328 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T332-D1",
+     "summary": "SendMessage target read as a raw agent id via its agent-<to>.meta.json; names, session addresses and ids with no meta pass after one file open",
+     "class": "within",
+     "why": "Unchanged since round 1's CLEAR. It is how the guard recognizes a resume of a drafter; the guard enforces the existing one-drafter-a-feature rule (T295) on a path it missed, a finding on 477's own work filed into 477 (FR-006/FR-001). Nothing the request asked for is narrowed."
+    },
+    {
+     "id": "T332-D2",
+     "summary": "the resumed agent is left out of the running set; any other running drafter of the feature refuses the resume",
+     "class": "within",
+     "why": "Unchanged since round 1. Leaving the resumed agent out keeps the guard aimed at a second drafter only. It removes nothing the request or spec asked for."
+    },
+    {
+     "id": "T332-D3",
+     "summary": "same SPEC_CYCLE_OK escape read from the message; refusal wording adapted for a resume",
+     "class": "within",
+     "why": "Unchanged since round 1. Uses the same escape and wording as T295 for the new call shape. This is no exception to anything the GM asked for."
+    },
+    {
+     "id": "T332-R1",
+     "summary": "Repair r440: restore T332's change (2330c5ecaa) unaltered on staging's tip rather than re-cut it, the lane's refusal being the audit register's on T295's FIRST_LINE_MAX, which r437's entry answers",
+     "class": "within",
+     "why": "A landing repair that ships the same change the earlier CLEAR judged. It narrows no behavior, drops no requirement and adds no scope. The plan conflict resolved to staging's side with this section added whole, so no other section is lost."
+    },
+    {
+     "id": "removed T328 Approach",
+     "summary": "the hand-removed T328 Approach (checklist part A) section of plan.md",
+     "class": "within",
+     "why": "The earlier text's 'Found and left' items were already filed as their own tasks (T329, T330), so removing the approach text drops no request clause, requirement or open work the spec carries. FR-001..FR-010 are untouched, and the removal makes no carve-out. Removing a section's text is not removing its task: the T328 box and its filed follow-ups stand or fall in tasks.md, not here."
     }
    ]
   }
