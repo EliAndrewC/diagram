@@ -58,3 +58,7 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > So then `COORDINATOR_ONLY_ORCHESTRATES` is the name of the "process decision" and `spec_and_plan_writes` is the name of the rule within that process decision. Process decision names must be globally unique, but I'm a little on the fence about whether that uniqueness should apply to rules as well. My inclination is that rule names should not be unique, and that if we need to refer to a rule outside of a file which is entirely devoted to a single process decision, then we can refer to it in a form like `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`. But even then, we probably don't need to do that unless there is another rule that happens to have the same name. And in that way, we can maintain references to both our process decision and to individual rules within a process decision, because both things seem useful to maintain references to, both in code comments that get parsed by our static tools and in our refs files that are mechanically assembled and mechanically checked, and that kind of thing.
 >
 > What do you think about that?
+
+> Okay, yes, I agree with your note about always being the full version outside a decision's own files.
+
+(the GM, 2026-12-10, on the session's answer: rule names unique within their decision, bare only inside that decision's own files, `DECISION.rule` everywhere else)
