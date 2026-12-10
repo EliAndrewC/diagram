@@ -30,3 +30,35 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > And I don't see why "Measurement runs" is its own separate section within that document.  Shouldn't each measurement run be a `Measurements:` bulleted list within a previous section, since presumably each of them is tied to one of those entries?
 
 > In the main CLAUDE.md it says "in its clone" which sounds like a reference to the old system of clones.  Other than that the reference CLAUDE.md looks good - when we eventually do the rewrite to the new format we should watch out for referneces to the old system of clones.
+
+## The GM's second review of the pilot, 2026-12-10 (why.md, and named rules)
+
+> Okay, I am now reading the why.md file.  One rule should be that we don't waste space repeating "always true" information, e.g.
+>
+> > The rule is a guard and not a note because the note failed: on 2026-11-28 the session wrote two spec amendments through ten review rounds and hand-landed five changes, then said it would stop, and nothing in the next session's context held it to that.
+>
+> That is just straightforwardly true of the project in general, why things are guards and not notes, and not specific to this rule, so we certainly don't need to capture the origin or history or whatever of this specific one.
+>
+> I also don't think that our file here should duplicate information in the history and in the refs file. So, for example this probably shouldn't be there:
+>
+> > Origin: 461 T129, widened by 461 T148, T255 and T260, 464 T84, 470 T13 and T102, and 477 T273. The guard's tests: tests/hooks/test-coordinator-hooks.sh.
+>
+> I'm ambivalent about all of the tasks and feature references in this document, because that seems duplicative of what is in the history file. Now, it doesn't really take up a lot of space, and so maybe it's good. I don't know. I'm curious what you think about that.
+>
+> I'm also slightly worried about the way that items are cross-referenced with letters. So you've got A, B, C, D, E, F, G, and H, which are in the main CLAUDE.md, and then they are referenced here. So I like the idea of that, like of having cross-referenced things, because it's a really good way to save space and whatnot. But I'm slightly nervous that these things will get out of sync if stuff gets rewritten. But maybe if the rule that we follow, and if this rule is enforced by checklists, is that we only ever add items and we don't insert them, then that won't be a concern. Though I would imagine that things could get deleted, and then in that case it would be weird because you'd have a gap. And so I wonder if it makes sense, just as process decisions themselves have idents, which are uppercased, then I wonder if it makes sense to have lowercased entries. Like, these entries are not decisions, but actually rules. So maybe a lowercased ident would be something like a rule. So for example:
+>
+> `COORDINATOR_ONLY_ORCHESTRATES` is a process decision, and its CLAUDE.md currently lists this for its (a):
+> ```
+> - (a) write of a spec.md or plan.md;
+> ```
+> So I think this could instead be something like
+> ```
+> - `spec_and_plan_writes`: write of a spec.md or plan.md;
+> ```
+> So then `COORDINATOR_ONLY_ORCHESTRATES` is the name of the "process decision" and `spec_and_plan_writes` is the name of the rule within that process decision. Process decision names must be globally unique, but I'm a little on the fence about whether that uniqueness should apply to rules as well. My inclination is that rule names should not be unique, and that if we need to refer to a rule outside of a file which is entirely devoted to a single process decision, then we can refer to it in a form like `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`. But even then, we probably don't need to do that unless there is another rule that happens to have the same name. And in that way, we can maintain references to both our process decision and to individual rules within a process decision, because both things seem useful to maintain references to, both in code comments that get parsed by our static tools and in our refs files that are mechanically assembled and mechanically checked, and that kind of thing.
+>
+> What do you think about that?
+
+> Okay, yes, I agree with your note about always being the full version outside a decision's own files.
+
+(the GM, 2026-12-10, on the session's answer: rule names unique within their decision, bare only inside that decision's own files, `DECISION.rule` everywhere else)
