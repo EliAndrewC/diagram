@@ -66,6 +66,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T364 [kind: local/tooling] an eject's untick (477 T354, land eject_revert/untick.rs) is made on staging; the lane's pick of that revert onto the batch candidate (lane runner/run/snapshot/red/candidate.rs take_out) that stops on its tasks.md hunk falls back to reverting the code alone with the candidate's record kept, so main can land the box ticked while staging and develop hold it open - untick on the candidate too, by the same untick, where the pick stops; and a task of another feature (key:id) is left ticked by untick
       research: rendering
+- [ ] T367 [kind: local/tooling] tests/hooks/static-run.sh case 5 (each step's Phase line written as it ends) red under load in lane-385's gate (attempt lane-385-1.log: 6 of 27 failed - 'cover saw no lint line while it ran', 'only lint red' got both reds in 7.2 s): the case's stand-in lint and cover race; not in the batch's delta and not placed by the lane - make its ordering deterministic (cover waits on lint's line) rather than timed
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
