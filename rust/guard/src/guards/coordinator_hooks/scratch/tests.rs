@@ -1,4 +1,4 @@
-//! Rule (g) `scratch` (470 T102): the main session's Read of a scratchpad file is refused with its Bash read named; a subagent's,
+//! Rule `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`, `scratch` (470 T102): the main session's Read of a scratchpad file is refused with its Bash read named; a subagent's,
 //! a file outside a scratchpad and a clone with no pool pass; `SCRATCH_READ_OK` opens a permit, refused bare.
 
 use std::path::{Path, PathBuf};

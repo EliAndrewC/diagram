@@ -29,6 +29,7 @@ mod ident;
 mod owed;
 mod refs;
 mod rewrite;
+mod rules;
 mod settings;
 mod summary;
 mod view;

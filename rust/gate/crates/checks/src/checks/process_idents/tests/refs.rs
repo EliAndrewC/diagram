@@ -76,7 +76,7 @@ fn the_references_are_its_citers_its_namers_and_what_its_own_files_name() {
     assert_eq!(out.code, 0, "{}{}", out.stdout, out.stderr);
     assert_eq!(
         out.stdout,
-        format!("check-process-idents: wrote {DIR}/NEW_RULE/refs.json - 1 citation(s), 3 file(s) naming it outside {DIR}/NEW_RULE/, 8 reference(s) in its own files\n")
+        format!("check-process-idents: wrote {DIR}/NEW_RULE/refs.json - 1 citation(s), 3 file(s) naming it outside {DIR}/NEW_RULE/, 8 reference(s) in its own files, 0 rule reference(s) outside it\n")
     );
     assert!(out.stderr.is_empty(), "{}", out.stderr);
     let why = format!("{DIR}/NEW_RULE/why.md");
@@ -94,6 +94,7 @@ fn the_references_are_its_citers_its_namers_and_what_its_own_files_name() {
             name(&why, "461 T148"),
             name(&why, "464 T84"),
         ],
+        "rules": [],
     });
     let text = stored(&root, "NEW_RULE");
     assert_eq!(
@@ -106,7 +107,7 @@ fn the_references_are_its_citers_its_namers_and_what_its_own_files_name() {
     let again = run(&root, &["--refs", "NEW_RULE"]);
     assert_eq!(
         again.stdout,
-        format!("check-process-idents: {DIR}/NEW_RULE/refs.json unchanged - 1 citation(s), 3 file(s) naming it outside {DIR}/NEW_RULE/, 8 reference(s) in its own files\n")
+        format!("check-process-idents: {DIR}/NEW_RULE/refs.json unchanged - 1 citation(s), 3 file(s) naming it outside {DIR}/NEW_RULE/, 8 reference(s) in its own files, 0 rule reference(s) outside it\n")
     );
     assert_eq!(stored(&root, "NEW_RULE"), text);
     assert_eq!(porcelain(&root), before);
@@ -127,7 +128,7 @@ fn an_ident_referenced_by_nothing_writes_empty_lists() {
     assert_eq!(out.code, 0, "{}", out.stderr);
     assert_eq!(
         stored(&root, "LONE_RULE"),
-        "{\n  \"citations\": [],\n  \"named_by\": [],\n  \"names\": []\n}\n"
+        "{\n  \"citations\": [],\n  \"named_by\": [],\n  \"names\": [],\n  \"rules\": []\n}\n"
     );
 }
 
@@ -153,7 +154,7 @@ fn the_check_refuses_a_new_layout_ident_whose_refs_json_is_missing_or_stale() {
         &format!("{DIR}/NEW_RULE/refs.json is stale, its text differing"),
     );
     std::fs::write(&file, "not json").unwrap();
-    refused(&run(&root, &[]), &format!("{DIR}/NEW_RULE/refs.json is stale, its citations, named_by and names differing from what the files say now"));
+    refused(&run(&root, &[]), &format!("{DIR}/NEW_RULE/refs.json is stale, its citations, named_by, names and rules differing from what the files say now"));
     // a file elsewhere newly naming it and a new citation
     std::fs::write(&file, &fresh).unwrap();
     put(&root, "docs/new.md", "NEW_RULE\n");

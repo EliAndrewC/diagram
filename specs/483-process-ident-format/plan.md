@@ -127,31 +127,67 @@ answer for his reading, and the rollout's clone-era watch.
 - `plan/02-t10.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T11 (<why: the finding or measurement that files it>)
+### T11 (the GM's second review of the pilot, 2026-12-10: 483 request.md's two 2026-12-10 sections; spec US6, D11)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: the check first, red-first, then the pilot's files, the guard's comments and pilot.md, as D11 orders.
+  - Red on the old code (2026-12-10, `make rust-test CRATE=rust/gate/crates/checks ONLY=checks::process_idents::tests::rules`):
+    4 of 5 new cases failed - the card's three refusals, the unknown-rule refusal (a `PROCESS:` line's too), the own-files
+    refusal and the pass with refs.json's `rules`; the old-layout exception passed, as it should. The claims crate's case
+    (`a_rule_s_citation_cites_its_decision_and_keeps_the_rule`) failed to compile on the old `Citation`, which had no `rules`.
+    The plan review's aside (file names, a word boundary) added a sixth case: red on `NEW_RULE.json` and `NEW_RULE.md` read as
+    rules (2 refusals), the boundary cases already held by `git grep -w`.
+  - The reader (`claims`' `process/cite.rs`): a name may carry `.<rule>`, bare or backticked; `names` holds the ident, `rules`
+    the `<IDENT>.<rule>` as written. So a `PROCESS: <IDENT>.<rule> - <summary>` line is a citation of the decision to every
+    reader of `names` (D5's "names that ident alone" admits it), `summary.rs` pastes the rule's form, and `rewrite.rs` keeps
+    `.<rule>` (D6).
+  - The check (`checks`' new `process_idents/rules.rs`, asked by `ident.rs` for a new-layout ident): the card's list lines
+    `` - `<name>`: ``, a name not `[a-z][a-z0-9_]*`, twice, a file's extension, or a `- (<letter>)` item refused; `git grep -I -n
+    -o -w -z --untracked -E '<IDENT>\.[a-z][a-z0-9_]*'` gives the references, one naming no rule refused, one inside the ident's
+    directory but refs.json refused, refs.json itself skipped (generated, held by `stale`). A reference ending in a file's
+    extension (`EXTENSIONS`, 16, a GUESS) is a file's name and not read. `refs.rs` gains `rules`, each outside reference as file
+    and rule, sorted, last in the file.
+  - The pilot: CLAUDE.md's (a) to (h) named `spec_and_plan_writes`, `code_writes`, `carries`, `other_writes`, `log_scripts`,
+    `unbriefed_edits`, `scratchpad_reads`, `small_doc_edits` (the last a list line under "Let through"); its clone phrases now
+    the coordinator's tree. why.md: the guard-not-note sentence and the escapes bullet's always-true opening cut, every feature
+    and task id, the Origin and tests lines cut, rules bare, "only in a clone" reworded. history.md: each entry's body bold-label
+    bullets, the two runs (observed 2026-12-10, method: `ls measurements/results/`) nested under Measurements (2026-11-29 under "Git writes", 2026-12-09 under the guard's first entry,
+    not yet weighed), "Measurement runs" gone; the scope entry's heading and its Reopens and the 470 T13 Taken reworded off
+    "clone", its Weighed and the run line keeping theirs.
+  - The code: every letter in `coordinator_hooks.rs` and its modules' comments, `tests/hooks/test-coordinator-hooks.sh`'s
+    labels, `rust/guard/guide/03-guards.md`'s row and `docs/process/audits/coordinator-guard.md`'s line written in the full
+    form (found by `git grep -nE "\(([a-h])\)"` over the files refs.json's `named_by` lists, the plan review's aside); three
+    comments' dead path `measurements/2026-11-29/461-t92-t148/results.md` repointed to `measurements/results/2026-11-29T17-29-52Z/`.
+  - pilot.md: "The new layout" rewritten, a section listing each 2026-12-10 note with its change and the no-ids choice as the
+    session's answer, "The rollout" listing its steps with the clone-era watch, and T11's checks.
+- **Built here**: nothing of another task.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| n/a (tooling and docs, no map) | - | - | - | - |
 
 ### T11 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** The pilot as the GM's 2026-12-10 notes ask, back for his reading; the check holding rule names.
+2. **The constraints.** FR-020 to FR-023, SC-013, SC-014, D11; FR-001 (no other ident's directory changes).
+3. **Where each comes from.** G: 483 request.md, the two 2026-12-10 sections; the spec's and session's settlements as US6 names
+   them; O: the red runs above.
+4. **Do they describe the world here?** The search for letters over `named_by`'s files; the check over the real tree passes.
+5. **The order.** After T07 (the pilot it revises); before the rollout's amendment.
+6. **The exits.** Green: the six cases (observed 2026-12-10, method: `make rust-test ... ONLY=checks::process_idents::tests::rules`, 6 ran) and the crates' tests pass, `check process-idents` passes the tree. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** SC-013 and SC-014's greps over the pilot (pilot.md, "How it was checked"); the check's tests.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** n/a: tooling and docs; the dead measurement path in three comments is fixed here.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+- `docs/process/WHO_MAY_WRITE_WHERE/decision.md` line 15 carries the coordinator guard's row with its letters (a) to (g): another
+  ident's directory, which FR-001 holds until the rollout; the rollout's rewrite of that ident names them. Not a defect today
+  (the old layout's letters pass, US6 scenario 7's exception), so not filed.
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Performance work?** No.
+
+**Decided by a measurement?** No.
 
