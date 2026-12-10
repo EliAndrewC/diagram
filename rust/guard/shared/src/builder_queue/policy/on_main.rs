@@ -62,7 +62,7 @@ pub const DEVELOP: &str = "refs/heads/develop";
 
 /// Where a task's last hand-in stands (464 T80): on [`MAIN`] or [`DEVELOP`], owed its tick; or on [`STAGING`] only, owed its
 /// promotion (477 T203).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum At {
     Main,
     Staging,
@@ -85,7 +85,7 @@ impl At {
 type Inside = Option<(String, String)>;
 
 /// A task passed over, its box open: owed its tick (its hand-in on [`MAIN`] or [`DEVELOP`]) or its promotion (on [`STAGING`] only).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Owed {
     pub key: String,
     pub task: String,

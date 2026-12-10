@@ -19,7 +19,7 @@ pub const EVENT: &str = "folded";
 pub const KEPT: &str = "refs/l7r/fixup-ended/";
 
 /// One superseded fix-up folded into a fix-up, and the commit its builder takes first.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Folded {
     /// The superseded fix-up's id, `r<n>`.
     pub repair: String,

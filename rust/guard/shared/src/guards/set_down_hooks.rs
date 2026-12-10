@@ -326,6 +326,8 @@ fn now() -> i64 {
 /// at its `t1`, for every task in its `tasks` (a batch lands several), else its `task`. A task ticked before the log carried these
 /// lines (451 T02-T05) has none, and reads as landed long ago.
 fn landings(root: &Path, feature: &str) -> Result<HashMap<String, i64>, String> {
+    // GUARD_EDIT_OK: 477 T335 - a ranking that reads an event log (it grows at every tool call) for a landing's day is never kept
+    crate::builder_queue::policy::kept::unkept();
     let log = super::event_log_hooks::log_path(root, feature);
     let mut out = HashMap::new();
     if !log.is_file() {

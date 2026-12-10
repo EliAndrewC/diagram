@@ -42,6 +42,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T338 ledger-owed --brief still 0.16-0.21 s a commit after 477 T336 (median 0.167 s, load 21-23, 2026-12-09), 624M instructions (callgrind), all whole-file parses and their drops: settle::costed 192M (the 2.3 MB kept costs read as one serde Value, 77M, and dropped), load_passes 126M (7,186 log lines parsed to Value), unanswered 158M (measured_cells over the 4.3 MB ledger 75M, a key normalized and hashed per row 83M), drops of the passes and kept map about 100M - keep the brief's answer keyed by its inputs' sizes and mtimes, or the kept costs read borrowed (serde borrowed structs) (rust/gate/crates/reviews/src/reviews/ledger_passes/settle.rs)
       research: rendering
+- [ ] T339 pool-idle Stop past 477 T335: a Stop whose inputs moved still ranks afresh (median 1.35 s at load 25-33, 2026-12-09, 477-t335-probe.sh), most of the day's Stops (only 72 of 222 consecutive pairs from 12:00Z saw no write to the pool log, lane log or refs between them); a ranking of parts kept apart - each board by its own feature's files (rust/guard/shared/src/builder_queue/policy/kept.rs, ranked.rs) - or a generation counter its writers bump would serve more of them
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

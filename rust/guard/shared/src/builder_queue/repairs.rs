@@ -98,7 +98,7 @@ pub fn rest_line(sha: &str) -> String {
 }
 
 /// A repair entry the queue may offer.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Repair {
     /// `r<n>`.
     pub id: String,
@@ -357,7 +357,7 @@ impl Repair {
 }
 
 /// What the repair entries offer.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Offer {
     /// The open entries a fresh builder can take now, in the order filed.
     pub ready: Vec<Repair>,

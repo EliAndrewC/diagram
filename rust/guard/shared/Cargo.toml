@@ -27,8 +27,9 @@ name = "l7r_shared"
 test-env = []
 
 [dependencies]
-# the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)
-serde = "1"
+# the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking); `derive` for the pool-idle Stop's ranking kept
+# across Stops (477 T335, `builder_queue::policy::kept`), its macro crate already in the lock as `serde`'s own
+serde = { version = "1", features = ["derive"] }
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 # the guards' patterns, 43 of them with lookaround or backreferences (research R8)

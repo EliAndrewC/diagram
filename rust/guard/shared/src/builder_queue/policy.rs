@@ -79,6 +79,7 @@ mod spec_reads;
 use spec_reads::{boxes, boxes_by};
 mod ranked; // GUARD_EDIT_OK: feature 470 T148 - the one reader moved out for the file-scale bar
 pub use ranked::{ranked, ranked_in};
+pub mod kept; // GUARD_EDIT_OK: 477 T335 - the pool-idle Stop's ranking kept across Stops while no input it reads changes
 pub mod unpromoted; // GUARD_EDIT_OK: feature 468 T186 - work whose line develop lacks, passed over at start-base develop
 
 /// The record, relative to the clone's top.
@@ -90,7 +91,9 @@ pub const BUGFIX_TAG: &str = "[bugfix]";
 pub const BLOCKING_TAG: &str = "[blocking]";
 
 /// A class of task ranked before every feature's other work.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
+)]
 pub enum Class {
     Perf,
     Bugfix,
@@ -109,7 +112,7 @@ impl Class {
 }
 
 /// A feature's form.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Form {
     All,
     Floor(usize),
@@ -117,7 +120,7 @@ pub enum Form {
 }
 
 /// The policy as read.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Policy {
     /// The class lines, in the record's order.
     pub classes: Vec<Class>,
@@ -228,7 +231,7 @@ pub fn parse(text: &str) -> Result<Policy, String> {
 }
 
 /// The policy a reader ranks by, and why it is the default where it is.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Read {
     pub policy: Policy,
     /// Empty where the record was read; else the record's errors (the default ranks meanwhile).
@@ -300,7 +303,7 @@ fn tagged(title: &str, mark: &str) -> bool {
 
 /// Where a piece of work comes from, in its rank within one feature (the module's step 5).
 // GUARD_EDIT_OK: feature 461 T105 - a repair ranks by its number, so r2 stands before r10
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Source {
     /// The lane's repair entry `r<n>`, ranked by its number - its filing order - and never as text, which put r10 before r2 (461
     /// T105); an id that is no `r<n>` stands after the numbered ones, by its text.
@@ -338,7 +341,7 @@ impl PartialOrd for Source {
 }
 
 /// A piece of work a free builder could take now.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Work {
     /// The feature's key, which orders features as their directories' names do (`45-` before `451-`, `451-` before `9-`).
     pub key: String,
@@ -378,7 +381,7 @@ impl Work {
 }
 
 /// A piece of work with its rank and why.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Ranked {
     pub work: Work,
     /// The class that ranks it, if any.
@@ -817,7 +820,7 @@ pub fn gather_passed(p: &Policy, g: &Ground, boards: &[Board]) -> (Vec<Work>, Ve
 }
 
 /// What [`ranked`] finds.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Ranking {
     /// The record as read.
     pub read: Read,

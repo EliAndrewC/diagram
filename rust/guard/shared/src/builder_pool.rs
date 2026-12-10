@@ -102,7 +102,7 @@ pub fn hand_in_base(value: Option<&str>) -> Result<Base, String> {
 }
 
 /// One pool tree: where it is, and the feature and tasks holding it since `since` (free since then where `tasks` is empty).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Tree {
     pub tree: PathBuf,
     pub feature: String,

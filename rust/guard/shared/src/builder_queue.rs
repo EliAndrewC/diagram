@@ -113,7 +113,7 @@ const SHAPE: &str = "<task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] c
 const EMPTY: &str = "the queue is empty: each entry is landed, built or in flight";
 
 /// One entry: a dispatch of `tasks` as `kind`.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "load, gm, alone and session are four independent words of a queue line, each read alone; 470 T72's session made the fourth"
@@ -358,7 +358,7 @@ pub fn overlap(a: &Entry, b: &Entry) -> Option<String> {
 }
 
 /// An entry's state (the module's doc).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum State {
     Landed,
     /// Its done commit is made; the words say whether the carry or the landing is owed.
@@ -371,7 +371,7 @@ pub enum State {
 }
 
 /// What the states are computed from, for the feature keyed `key`.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Facts {
     pub key: String,
     /// The tasks whose boxes are ticked.
@@ -549,7 +549,7 @@ pub fn states(entries: &[Entry], f: &Facts) -> Vec<State> {
 }
 
 /// The entry to hand out next.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Next {
     /// The READY entry that overlaps nothing in flight, an open performance task's first (FR-013), by its index.
     pub pick: Option<usize>,
@@ -673,7 +673,7 @@ pub fn queues(clone: &Path) -> Vec<PathBuf> {
 }
 
 /// A feature's queue as it stands: its entries, each one's state, the facts they were computed from and the next entry.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Board {
     pub key: String,
     pub entries: Vec<Entry>,

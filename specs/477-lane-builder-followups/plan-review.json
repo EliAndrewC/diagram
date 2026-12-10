@@ -1311,6 +1311,45 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T335": {
+   "section_sha256": "3361460550613f39716d2e032c6005bf88b438a457cd1840e461d4af1b4aa333",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T335-cache",
+     "summary": "The task line's open choice is taken as an input-fingerprinted cache: the ranking kept in <common>/l7r-cache/pool-idle-ranking.json beside a print of every input it reads (sizes, times, inodes of the paths read; refs; the two runner locks; passes lapsed; the binary; the clone), served by a Stop whose print still matches.",
+     "class": "within",
+     "why": "It is the first of the three choices the task line names, serving the GM's 2026-12-09 ask that hooks take a fraction of a second, or be asked why. The inputs the task line lists all have a home in the print: liveness is the runner locks, and the event logs fall under NEVER KEPT. switches.json is not named in the block; it is presumably under docs/settings/, which the bundle cannot confirm. That is a correctness detail for the builder's tests, not fidelity."
+    },
+    {
+     "id": "T335-scope-idle-walk",
+     "summary": "Only the pool-idle Stop's idle walk asks policy::kept; make builder-next and the other callers rank afresh as before.",
+     "class": "within",
+     "why": "The task is the pool-idle Stop's ranking path; leaving other callers unchanged leaves nothing asked undone."
+    },
+    {
+     "id": "T335-never-kept-event-log",
+     "summary": "A ranking that read a feature's event log for a landing's day is never kept (landings says kept::unkept).",
+     "class": "within",
+     "why": "A correctness guard. Such a ranking is made afresh as today, so no verdict changes and nothing the GM asked for is excepted. It narrows only the cache's reach, and the cache is the plan's own means."
+    },
+    {
+     "id": "T335-never-kept-racy",
+     "summary": "A print whose newest file is younger than RACY_SECS (2 s, a GUESS knob with its citation) is never kept.",
+     "class": "within",
+     "why": "A transient timing guard, so a write inside the timestamp tick cannot serve a stale ranking. It keeps the constraint that every verdict is unchanged, and the Stop falls back to today's behavior."
+    },
+    {
+     "id": "T335-miss-path-left",
+     "summary": "A Stop whose inputs moved still ranks afresh (median 1.35 s, about 0.1 s more than before), which by the block's own estimate is most of the day's Stops. It is left to T339, a ranking made of parts kept apart, filed to land before T305.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The block's own reason, 'a larger change than this one', is a cost argument and does not carry the ruling. What carries it is the GM's words: a hook past a fraction of a second is 'at least worth asking why'. The block asks why with measurements (the shim's inventory and the probe's medians) and files the remainder as T339 rather than dropping or excepting it, so the GM's purpose of fast hooks stays owed by a named task. Item 12's 'a speed claim, restated' is read as NOT taking the task line's third option (the bar restated) for misses, because T339 carries the miss path; a restated bar would need its own ruling. T339 is not in this bundle's task-lines.md, so this ruling rests on the block's statement that it is filed. On these numbers the cache saves about 1 s a hit (an upper bound of 72 of 222 Stop pairs) against about 0.1 s a miss, which does not defeat the purpose."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1820,6 +1859,18 @@
   },
   "### T336 Approach (checklist part A)": {
    "sha256": "9a38c7b7c32c3186b3f28def616427a68c8c461b1513ea0984bc72d1a2b7a2a3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T335 (477 T323's report: the pool-idle Stop's ranking path still 1.5-3.9 s, observed 2026-12-09, method: 477 T300's probe, with a ranking reused across Stops left open)": {
+   "sha256": "3b7317db800e7b6e88d50ead77972a666fbcff2c1a8af881d10bfa6b7a925e9f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-09",
+   "declared": "spec-fidelity"
+  },
+  "### T335 Approach (checklist part A)": {
+   "sha256": "c00586278049c3aaa20c6b2ba57d4049adccbc0ea73559f74c0243f3263a7706",
    "verdict": "CLEAR",
    "reviewed": "2026-12-09",
    "declared": "spec-fidelity"
@@ -4143,6 +4194,47 @@
      "summary": "T336 classed as a [perf] task under 451 FR-013 (the gate's commit notice faster)",
      "class": "within",
      "why": "451 FR-013 carries the GM's 'prioritize performance improvements' and counts gate speed as performance work; the GM asked 2026-12-09 that the hooks' time be looked at. FR-009's ordinary scheduling concerns the moved tasks; the task line shown carries no added tag (SC-007)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-09",
+   "blocks": [
+    "### T335 (477 T323's report: the pool-idle Stop's ranking path still 1.5-3.9 s, observed 2026-12-09, method: 477 T300's probe, with a ranking reused across Stops left open)",
+    "### T335 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T335-cache",
+     "summary": "The task line's open choice is taken as an input-fingerprinted cache: the ranking kept in <common>/l7r-cache/pool-idle-ranking.json beside a print of every input it reads (sizes, times, inodes of the paths read; refs; the two runner locks; passes lapsed; the binary; the clone), served by a Stop whose print still matches.",
+     "class": "within",
+     "why": "It is the first of the three choices the task line names, serving the GM's 2026-12-09 ask that hooks take a fraction of a second, or be asked why. The inputs the task line lists all have a home in the print: liveness is the runner locks, and the event logs fall under NEVER KEPT. switches.json is not named in the block; it is presumably under docs/settings/, which the bundle cannot confirm. That is a correctness detail for the builder's tests, not fidelity."
+    },
+    {
+     "id": "T335-scope-idle-walk",
+     "summary": "Only the pool-idle Stop's idle walk asks policy::kept; make builder-next and the other callers rank afresh as before.",
+     "class": "within",
+     "why": "The task is the pool-idle Stop's ranking path; leaving other callers unchanged leaves nothing asked undone."
+    },
+    {
+     "id": "T335-never-kept-event-log",
+     "summary": "A ranking that read a feature's event log for a landing's day is never kept (landings says kept::unkept).",
+     "class": "within",
+     "why": "A correctness guard. Such a ranking is made afresh as today, so no verdict changes and nothing the GM asked for is excepted. It narrows only the cache's reach, and the cache is the plan's own means."
+    },
+    {
+     "id": "T335-never-kept-racy",
+     "summary": "A print whose newest file is younger than RACY_SECS (2 s, a GUESS knob with its citation) is never kept.",
+     "class": "within",
+     "why": "A transient timing guard, so a write inside the timestamp tick cannot serve a stale ranking. It keeps the constraint that every verdict is unchanged, and the Stop falls back to today's behavior."
+    },
+    {
+     "id": "T335-miss-path-left",
+     "summary": "A Stop whose inputs moved still ranks afresh (median 1.35 s, about 0.1 s more than before), which by the block's own estimate is most of the day's Stops. It is left to T339, a ranking made of parts kept apart, filed to land before T305.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The block's own reason, 'a larger change than this one', is a cost argument and does not carry the ruling. What carries it is the GM's words: a hook past a fraction of a second is 'at least worth asking why'. The block asks why with measurements (the shim's inventory and the probe's medians) and files the remainder as T339 rather than dropping or excepting it, so the GM's purpose of fast hooks stays owed by a named task. Item 12's 'a speed claim, restated' is read as NOT taking the task line's third option (the bar restated) for misses, because T339 carries the miss path; a restated bar would need its own ruling. T339 is not in this bundle's task-lines.md, so this ruling rests on the block's statement that it is filed. On these numbers the cache saves about 1 s a hit (an upper bound of 72 of 222 Stop pairs) against about 0.1 s a miss, which does not defeat the purpose."
     }
    ]
   }

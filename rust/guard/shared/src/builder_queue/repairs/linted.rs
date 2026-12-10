@@ -18,7 +18,7 @@ pub const EVENT: &str = "linted";
 pub const KEPT: &str = "refs/l7r/fixup-lint/";
 
 /// The lane's lint head start for a fix-up: the commit its builder takes first, and the crates it fixed.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Linted {
     /// The commit to cherry-pick, full.
     pub commit: String,

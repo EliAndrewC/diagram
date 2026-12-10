@@ -384,7 +384,7 @@ pub const REVIEW_FIELD: &str = "review";
 pub const OPEN_FIELD: &str = "open";
 
 /// A batch's state (data-model.md, "A batch").
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum BatchState {
     Carrying,
     /// The gate's attempt under way, from 1.

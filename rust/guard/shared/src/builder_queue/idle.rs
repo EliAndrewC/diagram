@@ -98,7 +98,8 @@ pub fn idle_walk_in<R>(
     // GUARD_EDIT_OK: feature 461 T82 - the pick is the scheduling policy's (FR-011), its one reader asked only past the cheap exits
     // above (72-79 ms on the live clone, a debug test build at load 34, 2026-11-28); LANE_REPAIR_FIRST retired with it (T81 D6)
     // 470 T148: the ranking, and the SCHED_OK it remembers (470 T145), over the Stop's one reading of the logs
-    let r = policy::ranked_in(clone, "", read);
+    // GUARD_EDIT_OK: 477 T335 - the ranking kept at the last Stop served where no input it reads has changed
+    let r = policy::kept::ranked(clone, read);
     let said = |n: String| named(skip, &n);
     // GUARD_EDIT_OK: feature 470 T158 - the picks a SCHED_OK names kept until each changes, in sched-pass.json (never a pool-hold,
     // which 470 T151 found read as held for the GM's go)

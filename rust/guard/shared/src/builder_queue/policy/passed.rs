@@ -12,7 +12,7 @@ use super::super::Entry;
 use super::Board;
 
 /// An open task the ranking would offer but for one reason (the module's doc).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Passed {
     /// As a reader names it: `467 T25`.
     pub name: String,
@@ -174,7 +174,7 @@ pub fn summary(passed: &[Passed], pad: &str) -> String {
 
 /// A READY entry the ranking sets aside (461 T200): its own command is one `make builder-brief`'s sizing refuses, so naming it the
 /// pick would only send every brief past it on `SCHED_OK`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Unsized {
     /// As a reader names it: `462 T533`.
     pub name: String,
