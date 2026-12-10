@@ -222,9 +222,8 @@ fn merged(spans: &[(u64, u64)]) -> Vec<(u64, u64)> {
     out
 }
 
-/// The hash of the [`TAIL`] bytes of `f` before `len` (0 where they cannot be read); `transcript::grown` tells a rewrite so too.
-// GUARD_EDIT_OK: 477 T373 - a slow guard: the rewrite test and its hash shared with the transcript's kept facts, unchanged
-pub(crate) fn tail_of(f: &File, len: u64) -> u64 {
+/// The hash of the [`TAIL`] bytes of `f` before `len` (0 where they cannot be read).
+fn tail_of(f: &File, len: u64) -> u64 {
     let from = len.saturating_sub(TAIL);
     let mut bytes = vec![0; usize::try_from(len - from).unwrap_or_default()];
     f.read_exact_at(&mut bytes, from)
@@ -232,8 +231,7 @@ pub(crate) fn tail_of(f: &File, len: u64) -> u64 {
 }
 
 /// FNV-1a over `bytes`.
-pub(crate) fn fnv(bytes: &[u8]) -> u64 {
-    // GUARD_EDIT_OK: 477 T373 - shared with transcript::grown's stamp
+fn fnv(bytes: &[u8]) -> u64 {
     bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, b| {
         (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3)
     })

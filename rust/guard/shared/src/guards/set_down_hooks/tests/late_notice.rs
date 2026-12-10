@@ -95,9 +95,8 @@ fn a_notice_enqueued_before_a_resume_and_delivered_after_it_ends_nothing() {
     assert_eq!(runs(&tr), (false, false));
 }
 
-/// A late delivery ends nothing a later resume started, and each Stop's reading folds only what was appended since the last (477
-/// T288's bar of never the whole transcript a Stop, kept since 477 T373 by the transcript's growth: the first reading alone folds it
-/// whole).
+/// A late delivery is read back only to the id's event before it: the Stop's reading of a notice stops at its own enqueue, never the
+/// whole transcript (477 T288's bar).
 #[test]
 fn a_delivered_notice_is_read_back_only_to_its_enqueue() {
     let (_dir, _c, tr) = world("late-notice-read", "no");
@@ -115,12 +114,11 @@ fn a_delivered_notice_is_read_back_only_to_its_enqueue() {
     append(&tr, &told("2026-12-09T13:50:53.600Z", "finished"));
     let size = std::fs::metadata(&tr).unwrap().len();
     let (is, read) = last_words::still_running(&tr, ID).unwrap();
-    assert_eq!((is, read <= size), (false, true), "{read} of {size}");
+    assert_eq!((is, read < size / 2), (false, true), "{read} of {size}");
     // a launch is never delivered late: it is the last word at once
     append(&tr, &resumed("2026-12-09T13:51:18.813Z"));
     let (is, read) = last_words::still_running(&tr, ID).unwrap();
-    let grown = std::fs::metadata(&tr).unwrap().len() - size;
-    assert_eq!((is, read), (true, grown));
+    assert_eq!((is, read < size / 2), (true, true), "{read} of {size}");
 }
 
 /// A line with no time of its own (an older transcript's, or a test's) is read in file order, as before T299.
