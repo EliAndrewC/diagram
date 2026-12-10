@@ -1,5 +1,6 @@
 //! The trial's five figures over a scratch clone, its lane logs and its builders' transcripts (477 T296).
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put, repo, scratch};
@@ -42,6 +43,10 @@ fn builder(projects: &Path, name: &str, brief: &str, start: f64, minutes: f64) {
 }
 
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one scratch clone set up and every figure asked of it"
+)]
 fn the_five_figures_over_a_window_and_the_last_changes() {
     let dir = repo("pre-review");
     let root = dir.path();
@@ -61,7 +66,10 @@ fn the_five_figures_over_a_window_and_the_last_changes() {
     );
     let c2 = change(root, "a.txt", "a", "lane thing (468 T9) then (477 T2)");
     let c3 = change(root, "b.txt", "- [ ] T9 in no tasks.md\n", "no task named");
-    let many: String = (10..21).map(|n| format!("- [ ] T{n} x\n")).collect();
+    let many = (10..21).fold(String::new(), |mut s, n| {
+        let _ = writeln!(s, "- [ ] T{n} x");
+        s
+    });
     let c4 = change(
         root,
         "specs/477-x/tasks.md",
@@ -272,4 +280,48 @@ fn the_helpers_cut_and_count_as_the_baseline_did() {
     assert_eq!(cut(4.5357, 2), "4.53");
     assert_eq!(cut(0.32, 3), "0.320");
     assert_eq!(task_keys("477 T1,2"), ["477 T1", "477 T2"]);
+}
+
+/// A transcript's lines a builder's reading passes by - one not JSON, one with no timestamp, a timestamp later than the earliest
+/// before its brief and one earlier than the latest after it - and a transcript with no user record, no builder and no brief.
+#[test]
+fn a_builder_s_reading_passes_by_what_is_no_record_of_its_times() {
+    let dir = scratch("pre-review-builders");
+    let projects = dir.path();
+    let usage = json!({"input_tokens": 1, "output_tokens": 2});
+    let lines = [
+        "not json".to_owned(),
+        json!({"type": "progress"}).to_string(),
+        json!({"type": "queue-operation", "timestamp": iso_of(1_000.0)}).to_string(),
+        json!({"type": "queue-operation", "timestamp": iso_of(1_060.0)}).to_string(),
+        json!({"type": "user", "timestamp": iso_of(1_120.0), "message": {"content": [{"type": "text", "text": "BUILDER-BRIEF 477 T5 KIND=fix"}]}}).to_string(),
+        json!({"type": "assistant", "timestamp": iso_of(1_600.0), "message": {"id": "a", "usage": usage}}).to_string(),
+        json!({"type": "assistant", "timestamp": iso_of(1_300.0), "message": {"id": "b", "usage": usage}}).to_string(),
+    ];
+    put(
+        projects,
+        "-diagram-b1/s/subagents/agent-one.jsonl",
+        &(lines.join("\n") + "\n"),
+    );
+    put(
+        projects,
+        "-diagram-b1/s/subagents/agent-none.jsonl",
+        &(json!({"type": "assistant", "timestamp": iso_of(1_000.0)}).to_string() + "\n"),
+    );
+    let first = super::builders::first_briefs(projects);
+    assert_eq!(
+        first.into_iter().collect::<Vec<_>>(),
+        [("477 T5".to_owned(), 1_000.0)]
+    );
+    let read = super::builders::read(projects, 0.0, f64::MAX);
+    assert_eq!(read.len(), 1);
+    assert_eq!(
+        (
+            read[0].feature.as_str(),
+            read[0].tasks.as_str(),
+            read[0].kind.as_str(),
+            read[0].minutes
+        ),
+        ("477", "T5", "fix", 10.0)
+    );
 }

@@ -149,3 +149,13 @@ fn a_new_layout_card_opens_with_the_summary() {
     ident(&old, "SOME_RULE", &summed());
     assert_eq!(run(&old, &[]).code, 0);
 }
+
+/// A new-layout ident's card asked of a directory with no CLAUDE.md to read refuses nothing: its file's absence is the layout's
+/// refusal, said once there.
+#[test]
+fn a_card_with_no_claude_md_to_read_is_not_asked() {
+    let root = repo("pi-summary-no-card");
+    let mut problems = Vec::new();
+    super::super::summary::card("SOME_RULE", &root.join("nowhere"), SAYS, &mut problems);
+    assert_eq!(problems, Vec::<String>::new());
+}

@@ -31,7 +31,7 @@ pub(super) fn me() -> Proc {
 }
 
 /// A taker of run `run` in this process, under the live `/proc`, quick to give up.
-fn taker(run: u64, ceiling_ms: u64) -> Taker {
+pub(super) fn taker(run: u64, ceiling_ms: u64) -> Taker {
     Taker {
         proc_root: "/proc".into(),
         run: Proc { pid: run, start: 7 },

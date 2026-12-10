@@ -104,7 +104,7 @@ pub(super) fn routed(
 }
 
 /// Names on a run's line: the first three, and how many more.
-fn first_three(names: &[String]) -> String {
+pub(super) fn first_three(names: &[String]) -> String {
     let more = names.len().saturating_sub(3);
     let first = names.iter().take(3).cloned().collect::<Vec<_>>().join(" ");
     if more > 0 {

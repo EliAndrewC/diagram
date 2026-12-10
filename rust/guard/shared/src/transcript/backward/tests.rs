@@ -39,5 +39,7 @@ fn a_visit_that_answers_stops_the_read() {
     })
     .unwrap();
     assert_eq!((seen, read), (1, CHUNK));
-    assert!(lines(&path.with_extension("none"), &mut |_| true).is_err());
+    let mut stop = |_: &[u8]| true;
+    assert_eq!(lines(&path, &mut stop).unwrap(), CHUNK);
+    assert!(lines(&path.with_extension("none"), &mut stop).is_err());
 }

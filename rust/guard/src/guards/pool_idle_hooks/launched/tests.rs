@@ -217,6 +217,12 @@ fn the_newest_launch_is_read_from_the_transcript_s_end() {
     let (task, read) = super::newest_read(&t, "lane-wait", &wanted, None);
     assert_eq!(task, None);
     assert!(read < size(&t) / 2, "{read} of {} bytes read", size(&t));
+    // a line naming the wait that is no JSON, not even UTF-8, is read past
+    let mut bytes = launch("toolu_5", "b5").into_bytes();
+    bytes.extend_from_slice(b"lane-wait \xff not json\n");
+    std::fs::write(&t, bytes).unwrap();
+    let (task, _) = super::newest_read(&t, "lane-wait", &wanted, None);
+    assert_eq!(task.as_deref(), Some("b5"));
 }
 
 /// 477 T300: the reading stops at an assistant's record stamped before the session's own process began - a wait launched before

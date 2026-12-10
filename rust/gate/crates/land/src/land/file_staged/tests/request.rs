@@ -1,5 +1,7 @@
 //! 477 T308: a filing splits a request.md past the md-size bar (`make request-split`'s step) and files its parts.
 
+use std::fmt::Write as _;
+
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
@@ -12,7 +14,7 @@ const REQUEST_MD: &str = "specs/451-x/request.md";
 fn request_of(sections: usize, bytes: usize) -> String {
     let mut text = "# Feature 451 request\n\n".to_owned();
     for n in 1..=sections {
-        text += &format!("## 2026-12-0{n}: the GM's words\n\n");
+        let _ = write!(text, "## 2026-12-0{n}: the GM's words\n\n");
         text += &"He said a thing worth keeping. ".repeat(bytes / 31);
         text += "\n\n";
     }

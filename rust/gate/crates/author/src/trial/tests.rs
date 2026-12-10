@@ -4,6 +4,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{commit, git, put, scratch};
 use l7r_shared::checks::resolved;
+use l7r_shared::speckit::archive::request::{END, MARK};
 
 use super::{brief, bundle, measurement_only, review_cli, start_cli};
 
@@ -114,7 +115,6 @@ fn a_trial_review_bundles_the_brief_and_says_how_to_read_it() {
         "## Files\n\n- `spec.md`\n- `request.md`\n- `research/a.md`\n- `research/b.json`\n"
     ));
     // a split request is bundled whole, its parts read back in (477 T294)
-    use l7r_shared::speckit::archive::request::{END, MARK};
     put(
         &root,
         "specs/441-stopped/request.md",

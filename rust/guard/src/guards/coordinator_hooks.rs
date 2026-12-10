@@ -302,6 +302,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     )
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "the coordinating session's refusals asked in their fixed order"
+)]
 pub(crate) fn judge(
     event: &Event,
     session: &Session,

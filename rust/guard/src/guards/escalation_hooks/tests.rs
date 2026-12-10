@@ -620,3 +620,13 @@ fn a_tool_result_is_not_parsed_on_the_way_back_to_the_gm() {
     // the GM's message read by each of the three, and the session's words by the last
     assert_eq!(super::PARSED.with(std::cell::Cell::get), 4);
 }
+
+/// A line that is not UTF-8 is still asked for its words, read lossily.
+#[test]
+fn a_line_not_utf8_is_read_for_its_words() {
+    assert!(super::names(
+        b"{\"type\":\"user\" \xff}",
+        r#""type":"user""#
+    ));
+    assert!(!super::names(b"{\xff}", r#""type":"user""#));
+}

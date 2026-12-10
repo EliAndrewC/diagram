@@ -183,15 +183,16 @@ pub(crate) fn judge_staging<'m>(
         if found[1].parse::<u32>().unwrap_or(0) < FIRST {
             continue;
         }
-        let parent = Path::new(&path)
-            .parent()
-            .filter(|p| p.is_dir())
-            .map_or(base.to_owned(), |p| p.to_string_lossy().into_owned());
-        let top = git(&parent, &["rev-parse", "--show-toplevel"]).out;
+        // GUARD_EDIT_OK: fix-up r434 - the same choices without closures, so each reads on one line; no decision changed
+        let dir = Path::new(&path).parent().unwrap_or(Path::new(base));
+        let parent = if dir.is_dir() { dir } else { Path::new(base) };
+        let top = git(&parent.to_string_lossy(), &["rev-parse", "--show-toplevel"]).out;
         let full = realpath(Path::new(&path));
         let rel = full
             .strip_prefix(&top)
-            .map_or(path.clone(), |r| r.to_string_lossy().into_owned());
+            .unwrap_or(Path::new(&path))
+            .to_string_lossy()
+            .into_owned();
         if top.is_empty() || !is_new(&top, &rel, &found[2]) {
             continue;
         }

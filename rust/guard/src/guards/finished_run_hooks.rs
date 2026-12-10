@@ -261,8 +261,8 @@ fn launch_of(
     id: &str,
     since: Option<std::time::SystemTime>,
 ) -> Option<(Option<String>, String)> {
-    let since = since.map_or(std::time::UNIX_EPOCH, |t| t - SINCE_SLACK);
     use std::io::BufRead as _;
+    let since = since.map_or(std::time::UNIX_EPOCH, |t| t - SINCE_SLACK);
     let needle = format!("\"bg\":\"{id}\"");
     let mut files: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(logs)
         .into_iter()

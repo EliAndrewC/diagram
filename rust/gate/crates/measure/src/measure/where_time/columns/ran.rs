@@ -197,7 +197,10 @@ fn slot_waits(aside: &[Event]) -> impl Iterator<Item = (f64, f64)> + '_ {
 const SPELL_S: f64 = 900.0;
 
 /// The spell of [`SPELL_S`] seconds holding `t`.
-#[allow(clippy::cast_possible_truncation)]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "a spell count of seconds since the epoch, far below i64's range"
+)]
 fn spell(t: f64) -> i64 {
     (t / SPELL_S).floor() as i64
 }
@@ -227,6 +230,10 @@ fn weighed_one() {
 /// # Errors
 ///
 /// A `Phase` line's `t0`/`t1` the reader cannot read.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one tie's passes over a line, read in order"
+)]
 pub(super) fn tie(
     out: &mut Runs,
     aside: &[Event],

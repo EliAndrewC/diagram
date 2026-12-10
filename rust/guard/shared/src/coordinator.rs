@@ -18,7 +18,9 @@ pub fn kept(parts: &[&str]) -> bool {
         // the reviewer notes' parts (484 T34)
         ["docs", "process", "reviewer-notes", name] => notes_part(name),
         // a split request's parts (477 T294, `make request-split`), the GM's words as request.md is
-        ["specs", _, "request", name] => name.ends_with(".md"),
+        ["specs", _, "request", name] => std::path::Path::new(name)
+            .extension()
+            .is_some_and(|e| e == "md"),
         _ => matches!(
             parts,
             ["specs", _, "tasks.md" | "request.md"]

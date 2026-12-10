@@ -1,5 +1,7 @@
 //! 477 T238: a plan rolled over into `plan/` parts is read whole by the tick, and a built-inside task's stub taken from its part.
 
+use std::fmt::Write as _;
+
 use l7r_gate_core::ci::fixtures::put;
 
 use super::super::tick;
@@ -17,7 +19,7 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
     let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
     let mut plan = format!("# plan\n\n## Task sections\n\n{host}{stub}\n");
     for n in 20..=31 {
-        plan += &format!("## T{n} the task\n\n- {}\n\n", "a word ".repeat(285));
+        let _ = write!(plan, "## T{n} the task\n\n- {}\n\n", "a word ".repeat(285));
     }
     put(&root, "specs/9001-x/plan.md", &plan);
     put(

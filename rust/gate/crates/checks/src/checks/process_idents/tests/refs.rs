@@ -215,3 +215,22 @@ fn an_ident_with_no_directory_or_no_ident_exits_2() {
     assert_eq!(run(&root, &["--refs", "--view"]).code, 2);
     assert_eq!(run(&root, &["--refs", "A_RULE", "root", "extra"]).code, 2);
 }
+
+/// A file of its own that is no text (a measurement's binary) names nothing, and the rest are read past it.
+#[test]
+fn a_file_of_its_own_that_is_no_text_names_nothing() {
+    let root = repo("pi-refs-binary");
+    new_ident(&root, "NEW_RULE");
+    let at = root.join(format!("{DIR}/NEW_RULE/measurements"));
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(at.join("run.bin"), [0xff, 0xfe, 0x00, 0x34]).unwrap();
+    let out = run(&root, &["--refs", "NEW_RULE"]);
+    assert_eq!(out.code, 0, "{}{}", out.stdout, out.stderr);
+    let names = serde_json::from_str::<serde_json::Value>(&stored(&root, "NEW_RULE")).unwrap()
+        ["names"]
+        .clone();
+    assert_eq!(
+        names,
+        json!([{"file": format!("{DIR}/NEW_RULE/history.md"), "name": "483 T06"}])
+    );
+}

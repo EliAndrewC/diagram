@@ -150,17 +150,20 @@ pub fn split(feature: &str, text: &str) -> Option<(String, Vec<(String, String)>
     if text.len() <= MD_BOUND {
         return None;
     }
-    let had = listed(text);
-    let last = had.iter().filter_map(|p| number(p)).max().unwrap_or(0);
-    let (head, from) = match (text.find(MARK), text.find(END)) {
-        (Some(_), Some(end)) => (
+    let listed_parts = listed(text);
+    let last = listed_parts
+        .iter()
+        .filter_map(|p| number(p))
+        .max()
+        .unwrap_or(0);
+    let (head, from) = if let (Some(_), Some(end)) = (text.find(MARK), text.find(END)) {
+        (
             text[..end].to_owned(),
             text.len() - after_end(text, end).len(),
-        ),
-        _ => {
-            let first = *cuts(text, 0).first()?;
-            (format!("{}{MARK}\n", &text[..first]), first)
-        }
+        )
+    } else {
+        let first = *cuts(text, 0).first()?;
+        (format!("{}{MARK}\n", &text[..first]), first)
     };
     let starts = cuts(text, from);
     // each run of one task's sections, to the next run's start
@@ -186,13 +189,13 @@ pub fn split(feature: &str, text: &str) -> Option<(String, Vec<(String, String)>
     let mut packs: Vec<Vec<&str>> = vec![Vec::new()];
     for run in &runs[..take] {
         let n = last + packs.len();
-        let held = &packs[packs.len() - 1];
+        let open_pack = &packs[packs.len() - 1];
         let lead_in = if packs.len() == 1 { lead.len() } else { 0 };
         let size = header(n).len()
             + lead_in
-            + held.iter().copied().map(str::len).sum::<usize>()
+            + open_pack.iter().copied().map(str::len).sum::<usize>()
             + run.len();
-        if !held.is_empty() && size > FILL {
+        if !open_pack.is_empty() && size > FILL {
             packs.push(Vec::new());
         }
         let at = packs.len() - 1;
@@ -203,7 +206,7 @@ pub fn split(feature: &str, text: &str) -> Option<(String, Vec<(String, String)>
     for (k, pack) in packs.iter().enumerate() {
         let n = last + k + 1;
         // named for its first and last task, a stub's heading saying nothing of its task
-        let led = |run: &str| {
+        let task_of = |run: &str| {
             let title = run
                 .lines()
                 .next()
@@ -216,7 +219,7 @@ pub fn split(feature: &str, text: &str) -> Option<(String, Vec<(String, String)>
                 .unwrap_or_default()
                 .to_owned()
         };
-        let (first, last) = (led(pack[0]), led(pack[pack.len() - 1]));
+        let (first, last) = (task_of(pack[0]), task_of(pack[pack.len() - 1]));
         let ids = if first == last {
             first
         } else {
@@ -275,6 +278,10 @@ pub fn tidy(d: &Path) -> Result<bool, String> {
     let Ok(text) = std::fs::read_to_string(&at) else {
         return Ok(false);
     };
+    // no list, no part to drop (a part is listed only between the list's mark and its end)
+    let (Some(mark), Some(end)) = (text.find(MARK), text.find(END)) else {
+        return Ok(false);
+    };
     let gone: Vec<String> = listed(&text)
         .into_iter()
         .filter(|p| std::fs::read_to_string(d.join(p)).map_or(true, |t| emptied(&t)))
@@ -288,9 +295,6 @@ pub fn tidy(d: &Path) -> Result<bool, String> {
             io(&part, std::fs::remove_file(&part))?;
         }
     }
-    let (Some(mark), Some(end)) = (text.find(MARK), text.find(END)) else {
-        return Ok(false);
-    };
     let left = listed(&text).len() == gone.len();
     let out = if left {
         format!("{}{}", &text[..mark], after_end(&text, end))

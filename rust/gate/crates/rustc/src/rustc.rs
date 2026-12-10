@@ -941,12 +941,22 @@ pub fn cli(args: &[String]) -> Reply {
             Box::new(std::io::stdin()),
         );
     }
+    checks(
+        args,
+        cmd,
+        &|| world_here(phase::run_target(&taker.run_what, cmd)),
+        &taker,
+    )
+}
+
+/// A run of the checks over the world `here` reads (`cli`'s, from the environment; a test's, a scratch tree).
+fn checks(args: &[String], cmd: &str, here: &dyn Fn() -> World, taker: &runlock::Taker) -> Reply {
     // the filter is read from the arguments alone, never the environment: make exports `ONLY=` to every recipe, and only
     // `make rust-test` hands it on (feature 451 T435)
     let world = World {
         only: only::of(args),
         own: changed::of(args),
-        ..world_here(phase::run_target(&taker.run_what, cmd))
+        ..here()
     };
     // a `test --dependents` run: each crate built on the named ones runs the tests reaching their change, its own world filtered to
     // them (477 T326, `dependents.rs`'s `tested`)
@@ -954,11 +964,11 @@ pub fn cli(args: &[String]) -> Reply {
         let part = |only: Vec<String>| World {
             only,
             own: None,
-            ..world_here(phase::run_target(&taker.run_what, cmd))
+            ..here()
         };
-        dependents::tested(&world, args, &part, &|w, a| locked_dispatch(w, a, &taker))
+        dependents::tested(&world, args, &part, &|w, a| locked_dispatch(w, a, taker))
     } else {
-        locked_dispatch(&world, args, &taker)
+        locked_dispatch(&world, args, taker)
     };
     crate::stamp::record_for(
         &world.root,

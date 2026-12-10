@@ -39,6 +39,7 @@ pub struct Builder {
 
 impl Builder {
     /// The baseline's `builders-w7.tsv` row.
+    #[must_use]
     pub fn row(&self) -> String {
         format!(
             "{}\t{}\t{}\t{}\t{:.1}\t{}\t{}\t{}\t{}\t{}\n",

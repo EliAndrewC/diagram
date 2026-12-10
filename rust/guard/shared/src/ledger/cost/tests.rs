@@ -4,7 +4,8 @@
 use serde_json::json;
 
 use super::{
-    cells, cost, int_text, last_cells, read_segments, round_seconds, segments, transcript, Cost,
+    cells, cost, int_text, last_cells, read_segments, round_seconds, segments, subagent_files,
+    transcript, Cost,
 };
 use crate::tempdir::TempDir;
 
@@ -164,4 +165,18 @@ fn the_newest_transcript_is_found_and_costed() {
     assert!(last_cells("ab", &root).is_err());
     std::fs::write(new.join("agent-ab.jsonl"), "[1]\n").unwrap();
     assert!(last_cells("ab", &root).unwrap_err().contains("no object"));
+}
+
+/// The subagent transcripts under every project and session, each name `keep` takes, with its time.
+#[test]
+fn the_subagent_files_are_those_kept_with_their_times() {
+    let root = TempDir::new("guard-ledger-subagents");
+    let sub = root.join("p/s/subagents");
+    std::fs::create_dir_all(&sub).unwrap();
+    std::fs::write(sub.join("agent-ab.jsonl"), "x\n").unwrap();
+    std::fs::write(sub.join("agent-ab.meta.json"), "{}").unwrap();
+    let got = subagent_files(&root, &|n: &str| !n.contains(".meta."));
+    assert_eq!(got.len(), 1);
+    assert_eq!(got[0].0, sub.join("agent-ab.jsonl"));
+    assert!(got[0].1 > 0.0);
 }

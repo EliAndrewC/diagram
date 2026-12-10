@@ -125,6 +125,20 @@ fn tidy_drops_an_emptied_part_and_the_list_with_the_last() {
     assert!(!tidy(&d).unwrap());
 }
 
+/// Every listed part still holding its sections, tidy changes nothing; a listed part already gone from the tree is dropped from the
+/// list, nothing removed for it; a plan past the bar holding one task's run alone moves nothing.
+#[test]
+fn tidy_drops_a_listed_part_already_gone_and_one_run_stays_whole() {
+    let (_t, d) = scratch("gone", &plan(16, 2_400));
+    let written = write(&d).unwrap();
+    assert!(!tidy(&d).unwrap());
+    std::fs::remove_file(d.join(&written[0])).unwrap();
+    assert!(tidy(&d).unwrap());
+    let now = std::fs::read_to_string(d.join(PLAN)).unwrap();
+    assert_eq!(listed(&now), written[1..].to_vec());
+    assert!(split("999-scratch", &plan(1, MD_BOUND + 100)).is_none());
+}
+
 #[test]
 fn a_fenced_heading_cuts_nothing_and_the_helpers_read_what_is_no_part_as_it_stands() {
     let text = format!(
