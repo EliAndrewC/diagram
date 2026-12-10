@@ -238,7 +238,8 @@ fn request_split_cuts_a_request_past_the_bar_and_names_each_part() {
             "word ".repeat(1_000)
         );
     }
-    text += &format!(
+    let _ = write!(
+        text,
         "## A long one (2026-12-09)\n\n> {}\n",
         "word ".repeat(archive::MD_BOUND / 4)
     );

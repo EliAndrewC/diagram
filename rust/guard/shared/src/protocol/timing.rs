@@ -4,7 +4,7 @@
 //! a Stop against 1.2 s for the other six only by timing each guard by hand.
 //!
 //! A SLOW GUARD OF ANY OTHER EVENT, A ROW TOO (477 T284): every event's guards are timed, and a guard of a `PreToolUse`, a prompt or
-//! any other event leaves its row in the same file at or past [`SLOW_SECS`] alone. WHY: a `git commit`'s PreToolUse took 9-14 s
+//! any other event leaves its row in the same file at or past [`SLOW_SECS`] alone. WHY: a `git commit`'s `PreToolUse` took 9-14 s
 //! (the GM, 2026-12-09) and no row named the two guards that spent it - feature-approval-hooks reading the whole 763 MB transcript
 //! (4.2-6.9 s) and ledger-hooks rebuilding a stale gate (up to 49.9 s) - found only by timing each guard by hand. A row for every
 //! guard of every tool call would be some 60 rows a call; the slow ones are the ones read.

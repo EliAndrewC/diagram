@@ -363,8 +363,11 @@ fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
     }
 }
 
+/// One run `tested` asked of its `then`: its filter and its words.
+type Ran = (Vec<String>, Vec<String>);
+
 /// `tested` over the shape with a `then` recording each run's filter and words, `code` its answer.
-fn run_tested(root: &Path, code: i32) -> (Reply, Vec<(Vec<String>, Vec<String>)>) {
+fn run_tested(root: &Path, code: i32) -> (Reply, Vec<Ran>) {
     let world = world_with(root, "exit 0");
     let ran = RefCell::new(Vec::new());
     let then = |w: &World, a: &[String]| {
@@ -453,4 +456,51 @@ fn no_change_and_no_dependent_run_nothing() {
     // asked nested, through the dispatch, it is a usage error
     let nested = dispatch(&world, &args);
     assert_eq!(nested.code, 2, "{}", nested.stdout);
+}
+
+/// The command line's `test --dependents` over a scratch tree: the reached crate's run is filtered to its reaching test, through the
+/// run's lock and dispatch.
+#[test]
+fn the_command_line_runs_a_reached_crate_filtered_to_its_reaching_test() {
+    let root = shape();
+    edit(&root, "    x > 1\n", "    x > 2\n");
+    let target = scratch("rustc-reach-cli");
+    let cargo = fake_cargo(&target, "exit 0");
+    let here = || World {
+        cargo: cargo.clone(),
+        path_dir: target.to_path_buf(),
+        target: target.to_path_buf(),
+        ..part_of(&root)(Vec::new())
+    };
+    let taker = super::runlock::taker(std::process::id().into(), 60_000);
+    let args: Vec<String> = ["test", "--dependents", "--crate", "rust/gate/crates/plan"]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+    let done = crate::rustc::checks(&args, "test", &here, &taker);
+    assert!(done.stdout.contains("rust-checks: test on rust/gate/crates/land: 1 test(s) reach the change - tests::a_tick_refuses\n"), "{}", done.stdout);
+}
+
+#[test]
+fn a_run_s_line_names_three_and_how_many_more() {
+    let names: Vec<String> = ["a", "b", "c", "d", "e"]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+    assert_eq!(dependents::first_three(&names), "a b c and 2 more");
+    assert_eq!(dependents::first_three(&names[..2]), "a b");
+}
+
+/// A pure deletion (a hunk of no new lines) names the lines either side of it, a blank one naming nothing.
+#[test]
+fn a_deletion_reaches_by_the_lines_beside_it() {
+    let root = shape();
+    edit(&root, "\npub fn other() -> u8 {\n    1\n}\n", "");
+    assert_eq!(
+        reaching(&root).unwrap(),
+        [
+            ("gate/crates/land".to_owned(), vec![]),
+            ("gate".to_owned(), vec![])
+        ]
+    );
 }

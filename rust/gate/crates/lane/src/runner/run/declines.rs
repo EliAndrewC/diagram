@@ -71,10 +71,14 @@ pub(super) fn after(l: &Lane, why: Option<&str>) -> Result<(), String> {
         .filter(|(_, x)| x["event"] == EVENT)
         .take_while(|(_, x)| x["cleared"] != true && x["why"] == why)
         .last();
-    let Some((i, first)) = first else {
-        return Ok(());
-    };
-    let since = first["at"].as_f64().unwrap_or(now);
+    // none only were the line just written not read back: read as a state standing no time, owing nothing
+    let (i, since, utc) = first.map_or((lines.len(), now, ""), |(i, x)| {
+        (
+            i,
+            x["at"].as_f64().unwrap_or(now),
+            x["utc"].as_str().unwrap_or_default(),
+        )
+    });
     let said = lines[i..]
         .iter()
         .any(|x| x["event"] == "owed" && x["why"] == OWED);
@@ -82,11 +86,10 @@ pub(super) fn after(l: &Lane, why: Option<&str>) -> Result<(), String> {
         return Ok(());
     }
     let minutes = ((now - since) / 60.0).round();
-    let utc = first["utc"].as_str().unwrap_or_default();
-    let line = format!(
+    let note = format!(
         "lane: no batch formed for {minutes} minutes with hand-ins waiting (since {utc}) - the runner declines: {why}"
     );
-    l.append("owed", &json!({"why": OWED, "since": utc, "line": line}))
+    l.append("owed", &json!({"why": OWED, "since": utc, "line": note}))
 }
 
 /// `make lane`'s line of the standing decline (`lane.rs`'s `status`): empty where none stands.

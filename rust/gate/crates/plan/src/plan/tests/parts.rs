@@ -1,6 +1,8 @@
 //! 477 T238: a plan rolled over into `plan/` parts (`l7r_shared::speckit::archive::plan_parts`) is read whole by `make plan-section`,
 //! `make plan-delta`, `make decide` and the verdict's record, and the tick's archive takes a finished section from the part holding it.
 
+use std::fmt::Write as _;
+
 use l7r_shared::speckit::archive::plan_parts;
 
 use super::{current, feature_at, repo, run, write_json};
@@ -9,7 +11,11 @@ use super::{current, feature_at, repo, run, write_json};
 fn big() -> String {
     let mut t = String::from("# plan\n\n**D1 - a decision.** Each tub by a door.\n\n## Tasks\n\n");
     for n in 5..=16 {
-        t += &format!("### T{n:02} (thing {n})\n\n- {}\n\n", "a word ".repeat(285));
+        let _ = write!(
+            t,
+            "### T{n:02} (thing {n})\n\n- {}\n\n",
+            "a word ".repeat(285)
+        );
     }
     t
 }

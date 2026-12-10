@@ -137,13 +137,13 @@ fn a_fix_that_says_its_rest_was_filed_accounts_for_its_task() {
 /// 477 T275: a spanning measurement (462 T5,464:T5) whose `Completes: T5` accounts for its own feature's T5 alone.
 #[test]
 fn a_spanning_hand_in_s_bare_id_accounts_for_its_own_feature_s() {
-    let open = |t: &str| t == "T9";
+    // no open task is asked of: the refusal stands on the `Completes:` line alone
     let said = refusal_of(
         M,
         "462",
         &tasks(&["T5", "464:T5"]),
         "s\n\nCompletes: T5",
-        &open,
+        &str::is_empty,
     )
     .unwrap();
     assert!(said.contains("accounts for no task of 464:T5"), "{said}");

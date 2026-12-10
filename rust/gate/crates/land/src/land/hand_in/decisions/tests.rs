@@ -129,9 +129,8 @@ fn the_list_is_asked_by_the_tier_the_task_was_briefed_at() {
                 tasks: &tasks,
                 ..asked(t.path(), unlisted, "fix")
             };
-            if refusal(&a).is_some() != owed {
-                wrong.push(format!("{in_force} {task}"));
-            }
+            let right = refusal(&a).is_some() == owed;
+            wrong.extend((!right).then_some(format!("{in_force} {task}")));
         }
     }
     assert_eq!(wrong, Vec::<String>::new());

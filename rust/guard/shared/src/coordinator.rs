@@ -18,9 +18,13 @@ pub fn kept(parts: &[&str]) -> bool {
         // the reviewer notes' parts (484 T34)
         ["docs", "process", "reviewer-notes", name] => notes_part(name),
         // a split request's parts (477 T294, `make request-split`), the GM's words as request.md is
-        ["specs", _, "request", name] => name.ends_with(".md"),
+        ["specs", _, "request", name] => std::path::Path::new(name)
+            .extension()
+            .is_some_and(|e| e == "md"),
         // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md's parts (`tasks_parts`), the open boxes as tasks.md holds them
-        ["specs", _, "tasks", name] => name.ends_with(".md"),
+        ["specs", _, "tasks", name] => std::path::Path::new(name)
+            .extension()
+            .is_some_and(|e| e == "md"),
         _ => matches!(
             parts,
             ["specs", _, "tasks.md" | "request.md"]

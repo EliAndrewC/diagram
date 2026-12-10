@@ -309,18 +309,19 @@ fn col(rows: &[Change], f: impl Fn(&Change) -> usize) -> Vec<f64> {
 /// The figures (1) and (2) of one set of changes.
 fn follow_ups(out: &mut String, label: &str, rows: &[Change]) {
     let small: Vec<&Change> = rows.iter().filter(|c| c.filed <= 10).collect();
-    let over: String = rows
+    let over = rows
         .iter()
         .filter(|c| c.filed > 10)
-        .map(|c| {
-            format!(
+        .fold(String::new(), |mut s, c| {
+            let _ = write!(
+                s,
                 "{} {}={}; ",
                 &c.sha[..c.sha.len().min(10)],
                 c.named.as_deref().unwrap_or("none"),
                 c.filed
-            )
-        })
-        .collect();
+            );
+            s
+        });
     #[expect(clippy::cast_precision_loss, reason = "counts far below 2^52")]
     let small: Vec<f64> = small.iter().map(|c| c.filed as f64).collect();
     let _ = writeln!(out, "\n== {label}: {} changes landed", rows.len());
@@ -390,7 +391,10 @@ fn reviews(out: &mut String, ask: &Ask, findings: &[Value], keep: &dyn Fn(&str) 
             .entry(f["class"].as_str().unwrap_or("?"))
             .or_default() += 1;
     }
-    let by: String = classes.iter().map(|(k, n)| format!("{k} {n}; ")).collect();
+    let by = classes.iter().fold(String::new(), |mut s, (k, n)| {
+        let _ = write!(s, "{k} {n}; ");
+        s
+    });
     let true_of = |k: &str| found.iter().filter(|f| f[k] == true).count();
     #[expect(clippy::cast_precision_loss, reason = "counts far below 2^52")]
     let rate = found.len() as f64 / changes.len().max(1) as f64;
@@ -445,6 +449,10 @@ fn task_stats(out: &mut String, rows: &[TaskRow]) {
 }
 
 /// The whole report, and its tables written under `out` where asked.
+#[expect(
+    clippy::too_many_lines,
+    reason = "the five figures written in their report's order"
+)]
 fn report(
     ask: &Ask,
     lane: &[Value],
@@ -557,7 +565,10 @@ fn report(
     for b in &counted {
         *kinds.entry(b.kind.as_str()).or_default() += 1;
     }
-    let by: String = kinds.iter().map(|(k, n)| format!("{k} {n}; ")).collect();
+    let by = kinds.iter().fold(String::new(), |mut s, (k, n)| {
+        let _ = write!(s, "{k} {n}; ");
+        s
+    });
     let _ = writeln!(
         text,
         "\n(4)(5) builders started in the window: {} transcripts; by kind: {by}",
@@ -636,9 +647,10 @@ fn tables(
     last_tasks: &[TaskRow],
 ) -> std::io::Result<()> {
     let task_lines = |rows: &[TaskRow]| -> String {
-        rows.iter()
-            .map(|(k, m, t, n)| format!("{k}\t{m:.1}\t{t}\t{n}\n"))
-            .collect()
+        rows.iter().fold(String::new(), |mut s, (k, m, t, n)| {
+            let _ = writeln!(s, "{k}\t{m:.1}\t{t}\t{n}");
+            s
+        })
     };
     std::fs::create_dir_all(dir)?;
     std::fs::write(

@@ -243,7 +243,7 @@ fn bare_key(
 /// THE RULE, pure: of `hand_ins` in the log's order, each task's last ([`inside`] reading `messages` by commit), owed where its box
 /// is among `open` (each key's open ids, in `tasks.md`'s order), `at` places its commit ([`At`]) and its message completes it
 /// ([`super::completes::ticked`], 477 T27) or leaves it open only to rests `open` holds closed ([`super::completes::closed_rests`],
-/// 477 T298; GUARD_EDIT_OK: feature 477 T298 - the owed rule's doc) - in `open`'s order. A bare id of a fix-up spanning features (`spans`) is read by
+/// 477 T298; `GUARD_EDIT_OK`: feature 477 T298 - the owed rule's doc) - in `open`'s order. A bare id of a fix-up spanning features (`spans`) is read by
 /// [`bare_key`], over `known`, each feature's every id, open or ticked.
 #[must_use]
 pub fn owed(

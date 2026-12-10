@@ -114,19 +114,19 @@ fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<(String, u64, String)> {
     // again (477 T303: 6,203 transcripts of 12,407 entries in the coordinator's session, 2026-12-09)
     let mut files: Vec<(String, std::fs::DirEntry)> = entries
         .filter_map(Result::ok)
-        .map(|e| (e.file_name().to_string_lossy().into_owned(), e))
-        .filter(|(name, _)| name.starts_with("agent-") && name.ends_with(".jsonl"))
+        .filter_map(|e| {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let id = name
+                .strip_prefix("agent-")?
+                .strip_suffix(".jsonl")?
+                .to_owned();
+            Some((id, e))
+        })
         .collect();
     files.sort_by(|a, b| a.0.cmp(&b.0));
     let now = SystemTime::now();
     let mut out = Vec::new();
-    for (name, entry) in files {
-        let Some(id) = name
-            .strip_prefix("agent-")
-            .and_then(|n| n.strip_suffix(".jsonl"))
-        else {
-            continue;
-        };
+    for (id, entry) in files {
         let f = entry.path();
         let age = entry
             .metadata()
@@ -142,7 +142,7 @@ fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<(String, u64, String)> {
         } else {
             "-".to_owned()
         };
-        out.push((id.to_owned(), age, kind));
+        out.push((id.clone(), age, kind));
     }
     out
 }

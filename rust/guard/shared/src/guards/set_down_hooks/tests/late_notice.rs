@@ -1,7 +1,7 @@
 //! 477 T299: A NOTICE DELIVERED AFTER A RESUME ENDS NOTHING THE RESUME STARTED. On 2026-12-09 finished-run-hooks refused the
 //! coordinator's Stop five times (13:52:23Z to 14:09:18Z, pids 1068320, 1591417, 1750789, 1777513, 1792818) over `make wait-reply` runs
 //! its spec-cycle agent `abb4c436946c34944` started, the agent running: its "finished" notice was enqueued at 13:50:53.452, the session
-//! resumed it by SendMessage at 13:51:18.813, and the harness wrote the notice's dequeue (`queue-operation` `remove`, 13:51:21.363) and
+//! resumed it by `SendMessage` at 13:51:18.813, and the harness wrote the notice's dequeue (`queue-operation` `remove`, 13:51:21.363) and
 //! its mid-turn delivery (an `attachment` of type `queued_command`, stamped 13:50:53.452) after the resume - read in file order, the
 //! agent's last word was that stale "finished", its runs a stopped agent's. The shapes below are those lines', cut.
 
@@ -129,4 +129,18 @@ fn a_notice_with_no_time_is_read_in_file_order() {
     append(&tr, &resumed("2026-12-09T13:51:18.813Z"));
     append(&tr, &told("", "finished").replace(r#","timestamp":"""#, ""));
     assert_eq!(runs(&tr), (false, false));
+}
+
+/// A line that names the id but says no word of it is read past, the answer the word before it gives; no id asks nothing.
+#[test]
+fn a_line_naming_the_id_without_a_word_of_it_is_read_past() {
+    let (_dir, _c, tr) = world("late-notice-named", "no");
+    agent(&tr, ID, 1, "483 amendment");
+    let before = last_words::still_running(&tr, ID).unwrap().0;
+    append(
+        &tr,
+        &format!(r#"{{"type":"assistant","message":{{"content":"about {ID}"}}}}"#),
+    );
+    assert_eq!(last_words::still_running(&tr, ID).unwrap().0, before);
+    assert_eq!(last_words::still_running(&tr, "").unwrap().1, 0);
 }

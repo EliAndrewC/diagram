@@ -147,7 +147,9 @@ impl Series {
         n >= 4
             && parts[n - 4] == "specs"
             && parts[n - 2] == self.dir
-            && parts[n - 1].ends_with(".md")
+            && std::path::Path::new(parts[n - 1])
+                .extension()
+                .is_some_and(|e| e == "md")
     }
 
     /// The split of a file's `text` where `adding` more bytes would carry it past [`MD_BOUND`]: the new file's text and each new part's
@@ -164,17 +166,21 @@ impl Series {
         if text.len() + adding <= MD_BOUND {
             return None;
         }
-        let had = self.listed(text);
-        let last = had.iter().filter_map(|p| number(p)).max().unwrap_or(0);
-        let (head, from) = match (text.find(self.mark), text.find(self.end)) {
-            (Some(_), Some(end)) => (
+        let listed_parts = self.listed(text);
+        let last = listed_parts
+            .iter()
+            .filter_map(|p| number(p))
+            .max()
+            .unwrap_or(0);
+        let (head, from) = if let (Some(_), Some(end)) = (text.find(self.mark), text.find(self.end))
+        {
+            (
                 text[..end].to_owned(),
                 text.len() - after_end(text, end).len(),
-            ),
-            _ => {
-                let first = *(self.cuts)(text, 0).first()?;
-                (format!("{}{}\n", &text[..first], self.mark), first)
-            }
+            )
+        } else {
+            let first = *(self.cuts)(text, 0).first()?;
+            (format!("{}{}\n", &text[..first], self.mark), first)
         };
         let starts = (self.cuts)(text, from);
         // each unit, to the next unit's start
@@ -203,13 +209,13 @@ impl Series {
         let mut packs: Vec<Vec<&str>> = vec![Vec::new()];
         for run in &runs[..take] {
             let n = last + packs.len();
-            let held = &packs[packs.len() - 1];
+            let open_pack = &packs[packs.len() - 1];
             let lead_in = if packs.len() == 1 { lead.len() } else { 0 };
             let size = header(n).len()
                 + lead_in
-                + held.iter().copied().map(str::len).sum::<usize>()
+                + open_pack.iter().copied().map(str::len).sum::<usize>()
                 + run.len();
-            if !held.is_empty() && size > FILL {
+            if !open_pack.is_empty() && size > FILL {
                 packs.push(Vec::new());
             }
             let at = packs.len() - 1;
@@ -280,6 +286,10 @@ impl Series {
         let Ok(text) = std::fs::read_to_string(&at) else {
             return Ok(false);
         };
+        // no list, no part to drop (a part is listed only between the list's mark and its end)
+        let (Some(mark), Some(end)) = (text.find(self.mark), text.find(self.end)) else {
+            return Ok(false);
+        };
         let gone: Vec<String> = self
             .listed(&text)
             .into_iter()
@@ -294,9 +304,6 @@ impl Series {
                 io(&part, std::fs::remove_file(&part))?;
             }
         }
-        let (Some(mark), Some(end)) = (text.find(self.mark), text.find(self.end)) else {
-            return Ok(false);
-        };
         let left = self.listed(&text).len() == gone.len();
         let out = if left {
             format!("{}{}", &text[..mark], after_end(&text, end))

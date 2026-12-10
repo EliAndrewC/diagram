@@ -201,12 +201,13 @@ fn a_commit_is_read_from_the_index_unless_it_takes_the_tree() {
     git(&at, &["add", "."]);
     std::fs::write(format!("{at}/specs/381-index/spec.md"), "# no line now\n").unwrap();
     let said = [format!("yes, {QUOTE}")];
-    assert!(judge_staging("git commit -m x", &at, || &said[..]).is_empty());
+    let asked = || &said[..];
+    assert!(judge_staging("git commit -m x", &at, asked).is_empty());
     assert_eq!(
-        judge_staging("git commit -a -m x", &at, || &said[..])[0].0,
+        judge_staging("git commit -a -m x", &at, asked)[0].0,
         "no-line"
     );
-    assert!(judge_staging("git commit -m x", "/no/such/dir", || &said[..]).is_empty());
+    assert!(judge_staging("git commit -m x", "/no/such/dir", asked).is_empty());
 }
 
 #[test]

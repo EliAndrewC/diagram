@@ -124,12 +124,11 @@ pub fn split(feature: &str, text: &str, last: usize) -> Option<(String, Vec<(Str
     if text.len() <= MD_BOUND {
         return None;
     }
-    let (mut index, moved) = match (text.find(MARK), text.find(END)) {
-        (Some(_), Some(end)) => (text[..end].to_owned(), &text[line_end(text, end)..]),
-        _ => {
-            let (head, _) = sections(text);
-            (format!("{head}{}", note(feature)), &text[head.len()..])
-        }
+    let (mut index, moved) = if let (Some(_), Some(end)) = (text.find(MARK), text.find(END)) {
+        (text[..end].to_owned(), &text[line_end(text, end)..])
+    } else {
+        let (head, _) = sections(text);
+        (format!("{head}{}", note(feature)), &text[head.len()..])
     };
     let (lead, secs) = sections(moved);
     if secs.is_empty() {

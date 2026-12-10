@@ -896,7 +896,7 @@ fn a_coordinator_stop_past_200k_is_held_by_no_handover_rule_and_still_noted() {
     };
     let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "transcript_path": transcript, "last_assistant_message": "done"});
     let common = clone.join(".git");
-    let passed = ask("Stop", stop.clone());
+    let unpaused = ask("Stop", stop.clone());
     let seen = crate::shared::handover::seen(&common);
     crate::shared::pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
     let paused = ask("Stop", stop);
@@ -908,7 +908,7 @@ fn a_coordinator_stop_past_200k_is_held_by_no_handover_rule_and_still_noted() {
     let start = json!({"hook_event_name": "SessionStart", "session_id": "s2", "source": "clear"});
     let started = ask("SessionStart", start);
     crate::shared::env::unset("POOL_IDLE_ROOT");
-    assert_eq!(passed, "");
+    assert_eq!(unpaused, "");
     assert_eq!(paused, "");
     assert_eq!(
         seen.map(|s| (s.session, s.tokens)),

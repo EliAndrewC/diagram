@@ -225,7 +225,7 @@ mod tests {
         assert!(stub_block("T07", &format!("{block}\n{marker}\n\n")));
         let filled = block.replace("<the place as it should be>", "the wells drawn");
         assert!(!stub_block("T07", &format!("{filled}\n{marker}")));
-        let amid = block.replacen("\n", &format!("\n{marker}"), 1);
+        let amid = block.replacen('\n', &format!("\n{marker}"), 1);
         assert!(!stub_block("T07", &amid));
     }
 

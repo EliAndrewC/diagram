@@ -839,7 +839,7 @@ fn a_rest_filed_in_another_feature_is_looked_up_in_that_feature() {
 fn the_2026_12_09_case_a_task_left_open_is_owed_its_tick_once_its_rest_is_closed() {
     use super::super::on_main::{owed, At};
     let v = |t: &[&str]| t.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-    let cases: [(&str, &str, Option<At>); 10] = [
+    let cases: [(&str, &str, Option<At>); 11] = [
         (
             "T01",
             "477 T01: not measurable\n\nLeaves open: T01 -> T270\n",
@@ -862,6 +862,7 @@ fn the_2026_12_09_case_a_task_left_open_is_owed_its_tick_once_its_rest_is_closed
             Some(At::Main),
         ),
         ("T17", "Leaves open: T17 -> T18, T19", Some(At::Main)),
+        ("T21", "Leaves open: T21 -> T22, T23", Some(At::Main)),
     ];
     let hand_ins: Vec<crate::lane_log::HandIn> = cases
         .iter()
@@ -887,7 +888,7 @@ fn the_2026_12_09_case_a_task_left_open_is_owed_its_tick_once_its_rest_is_closed
             "477".to_owned(),
             v(&[
                 "T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T10", "T12", "T14", "T17",
-                "T19",
+                "T19", "T21",
             ]),
         ),
         ("461".to_owned(), v(&["T20"])),
@@ -904,6 +905,7 @@ fn the_2026_12_09_case_a_task_left_open_is_owed_its_tick_once_its_rest_is_closed
             "477 T01 Main: its done line's cT01 is on origin/main, and its rest T270 is closed (Leaves open: T01 -> T270)",
             "477 T08 Develop: its done line's cT08 is on develop, and its rest T09 is closed (Leaves open: T08 -> T09)",
             "477 T12 Staging: its done line's cT12 is on staging, not yet on develop, and its rest 461:T13 is closed (Leaves open: T12 -> 461:T13)",
+            "477 T21 Main: its done line's cT21 is on origin/main, and its rests T22, T23 are closed (Leaves open: T21 -> T22, T23)",
         ]
     );
 }
