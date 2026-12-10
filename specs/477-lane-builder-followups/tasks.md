@@ -52,6 +52,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T354 [kind: local/tooling] a task whose change the lane ejected stays ticked and its arbiter tooling fix stays recorded done (2026-12-10: 477 T151 ticked and ask:t151-hold-three-occurrences recorded done though lane-382 ejected 034e01d555 as r443; filed by T151's repair r443's builder) - the ejection should untick the box and reopen the fix until the repair lands
       research: rendering
+- [ ] T355 [kind: local/tooling] the coordinator's own filing moves its tree under a running spec-cycle (2026-12-10: git checkout --detach staging then make file-staged while 483's spec-cycle committed in the same tree left 54994cc07d and d910852e54 on no branch; the cycle cherry-picked them back) - the coordinator's filings should refuse, or wait, while a spec-cycle or tier-cycle of the tree runs (reviews' clone_lock), and the hand step 'checkout staging before a filing' should be the tool's own
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
