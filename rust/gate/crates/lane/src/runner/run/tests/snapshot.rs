@@ -482,7 +482,6 @@ fn mirrored_in(w: &World) -> PathBuf {
 
 mod alone;
 mod asked;
-mod develop;
 mod filings;
 mod held_out;
 mod red;
