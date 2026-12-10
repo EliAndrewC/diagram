@@ -76,7 +76,9 @@ use passed::refusal;
 pub use passed::{set_aside, Passed, Unsized};
 
 mod spec_reads;
-use spec_reads::{boxes, boxes_by};
+#[cfg(test)]
+use spec_reads::LISTED;
+use spec_reads::{boxes, boxes_by, dir_of}; // GUARD_EDIT_OK: 477 T356 r447 - dir_of moved to spec_reads at the 1,000-line bar
 mod ranked; // GUARD_EDIT_OK: feature 470 T148 - the one reader moved out for the file-scale bar
 pub use ranked::{ranked, ranked_in};
 pub mod kept; // GUARD_EDIT_OK: 477 T335 - the pool-idle Stop's ranking kept across Stops while no input it reads changes
@@ -521,41 +523,6 @@ pub fn rank(p: &Policy, work: Vec<Work>, held: &[Tree], prefer: &str) -> Vec<Ran
         .collect();
     out.sort_by(|a, b| a.key.cmp(&b.key));
     out
-}
-
-// GUARD_EDIT_OK: feature 477 T356 - a test build counts the specs directory's listings
-#[cfg(test)]
-thread_local! {
-    /// How many times `specs/` was listed for [`dir_of`] on this thread (477 T356).
-    /// PROCESS: NONE (a test build's counter)
-    static LISTED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-}
-
-/// A feature directory's name for its key, under `clone/specs`: the first by name of its key holding a tasks.md.
-// GUARD_EDIT_OK: feature 477 T356 - a slow guard: the specs directory listed once a ranking (`memo::kept`), not once an ask
-fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
-    // shared, not copied: the memo hands each ask a clone of what it keeps
-    let dirs = super::memo::kept("spec-dirs", clone, || std::rc::Rc::new(spec_dirs(clone)));
-    dirs.iter()
-        .filter(|(k, _)| k == key)
-        .map(|(_, d)| d)
-        .find(|d| d.join("tasks.md").is_file())
-        .cloned()
-}
-
-/// Every entry of `clone/specs` with its key, sorted by path: [`dir_of`]'s listing, kept for a ranking's length.
-fn spec_dirs(clone: &Path) -> Vec<(String, PathBuf)> {
-    #[cfg(test)]
-    LISTED.set(LISTED.get() + 1);
-    let mut dirs: Vec<(String, PathBuf)> = std::fs::read_dir(clone.join("specs"))
-        .into_iter()
-        .flatten()
-        .filter_map(Result::ok)
-        .map(|e| e.path())
-        .map(|d| (super::key_of(&d), d))
-        .collect();
-    dirs.sort_by(|a, b| a.1.cmp(&b.1));
-    dirs
 }
 
 // GUARD_EDIT_OK: feature 461 T200 - a READY entry whose own command the brief's sizing refuses is set aside, never ranked

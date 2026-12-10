@@ -2623,7 +2623,7 @@
    "declared": "spec-fidelity"
   },
   "### T356 (T346's profile, measured 2026-12-10 (callgrind and ls -l of the live logs): the pool-idle Stop's lane rules parse the 6 MB lane.jsonl and 3.3 MB builder-pool.log whole, 0.4-0.45G of every unpaused Stop, and its ranking 1.25-1.45G of a free-tree Stop)": {
-   "sha256": "c3c106a0eee00b44449ae826a90ddfb82c07807b9b5146668b8449fac51d6b92",
+   "sha256": "b4c6e2aa2bd7d9673181c98438a4699160c51e15b389c66655c352c0b9abd413",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
@@ -7113,6 +7113,66 @@
      "summary": "Goal: parse only the lines read and scan only what was appended, with the same answers. Constraints: answers unchanged, append-only logs, 100% coverage. Order: after T356, before T373/T374/T375. Exits: a callgrind drop with identical answers.",
      "class": "within",
      "why": "Restates the approach and the GM's 477#1 ask. Nothing is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T356 (T346's profile, measured 2026-12-10 (callgrind and ls -l of the live logs): the pool-idle Stop's lane rules parse the 6 MB lane.jsonl and 3.3 MB builder-pool.log whole, 0.4-0.45G of every unpaused Stop, and its ranking 1.25-1.45G of a free-tree Stop)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The lane rules' log reads use a token prefilter (parse only lines holding a rule token, or reuse the ranking's whole parse) rather than a fold from a kept byte offset (deviation from T346 design point 1).",
+     "class": "within",
+     "why": "The GM's words ask that the hooks stop doing 'a ridiculous amount of recomputation' and be fast; the byte-offset fold was the session's design, not his words. The prefilter delivers the speed (696M to 355M) with the same answers, asserted by a_stop_parses_only_the_lines_its_rules_read. Unchanged since round 3's CLEAR."
+    },
+    {
+     "id": "D2",
+     "summary": "The queryable task index (builder_queue::task_index, <common>/l7r-cache/task-index.json) is built in T356, T368 folded back; read_features and closed::passed read through it, reading only moved or new features' specs.",
+     "class": "within",
+     "why": "Directly the GM's 477#1 ask: 'an index that we consult ... check only the still open features and new features since the last time that the index was updated ... no matter what'. Unchanged since round 3."
+    },
+    {
+     "id": "D3",
+     "summary": "A feature's generation is its directory's git tree id at staging, not a writer-bumped counter under a flock (deviation from T346 design point 2).",
+     "class": "within",
+     "why": "The GM asked for an index updated by the tooling that checks only changed/new features; a content-addressed generation is a mechanism for that, missing no writer. Not a narrowing of his words. Unchanged since round 3."
+    },
+    {
+     "id": "D4",
+     "summary": "The ranking is not split into per-feature parts kept by generation (deviation from T346 design point 3); the remaining log-derived ranking cost is filed as T371.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's index ask is about checking only open/new features; the index now does that for the per-feature reads (read_features 68.2M to 9.6M, closed::passed 105.1M to 49.9M). The remaining cost is shared-log facts that are not per-feature, so keying them by feature generation would serve stale answers, which would defeat the purpose of a correct scheduler. Ruled LEGITIMATE in round 3; text unchanged."
+    },
+    {
+     "id": "D5a",
+     "summary": "Last resort: every spec read afresh when staging cannot be read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically the index cannot be keyed without staging's tree; falling back to the full read keeps answers correct. Ruled LEGITIMATE in round 3; unchanged."
+    },
+    {
+     "id": "D5b",
+     "summary": "Last resort: every spec read afresh when hand-in-base is not 'staged'.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The generation is defined at staging; with no staging hand-in base there is no generation to consult. Ruled LEGITIMATE in round 3; unchanged."
+    },
+    {
+     "id": "D6",
+     "summary": "One batches forming and one Mentions index per Stop (waiting_over), and specs/ listed once per ranking (dir_of via memo::kept).",
+     "class": "within",
+     "why": "Removes duplicate recomputation the GM objected to; answers unchanged. Unchanged since round 3."
+    },
+    {
+     "id": "D7",
+     "summary": "Repair r447: policy.rs past the 1,000-line bar (1,006) is mended forward, not by reverting 26d9100746; dir_of, spec_dirs and LISTED move unchanged into policy/spec_reads.rs, policy.rs now 973 lines, no behavior change.",
+     "class": "within",
+     "why": "New in this round. A file move to satisfy the repository's file-size check narrows nothing the GM asked for; it keeps the speed work and index he asked for 'no matter what', where a revert would have discarded it. No behavior changes, so the ask's scope is untouched. Figures carry one-shot labels (date and method)."
     }
    ]
   }
