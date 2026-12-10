@@ -6,6 +6,25 @@ The next builder task is the scheduling policy's pick (`docs/settings/builder-po
 
 Label `CONVENTION`: the row gives the policy's place (461 T82, FR-011) but quotes no ruling of the GM's on it.
 
+## A run list's follow limits by the kind of change (477 T348)
+
+The GM, 2026-12-10 (`specs/477-lane-builder-followups/request.md`; split from 477 T344, whose run list it limits): under `make
+pool-run FOLLOW=1` a listed task's KIND (its `[kind: <kind>/<domain>]` tag, 477 T343) sets its own follow DEPTH and COUNT CAP; the
+system-wide pair (`make tiers`' `run-follow-depth`, `run-follow-cap`) applies only to a task with no kind or a tag that does not
+read; a task's own depth in the list (`TASKS="477 T343:3"`) stands over its kind's, and a follow-up takes its parent's depth left
+less one (the countdown). The cap counts the follow-ups joined under the kind of the task that shook them out, as `make
+pre-review-figures` rolls a follow-up up to its parent (`BUILDER_PRE_REVIEW`, "Follow-ups by the kind of change"). The numbers
+live at `rust/guard/shared/src/change_kind.rs` `KINDS`, read by `change_kind::follow`; each is a `GUESS` read off its kind's
+expected follow-ups, retuned when the pre-review trial's check-ins (477 T304, T305) measure each kind's rate.
+
+| kind | expected follow-ups a landed change | follow depth | count cap | why | label |
+|---|---|---|---|---|---|
+| `structural` | 1.5 | 3 | 12 | the most expected, falling fast as the parts settle: followed deepest | GUESS |
+| `mechanism` | 0.8 | 2 | 8 | the system-wide default's depth, falling as it is first used | GUESS |
+| `local` | 0.1 | 1 | 2 | near zero: a follow-up is rare and its own rarer | GUESS |
+| `speed` | 0.4 | 1 | 4 | its trend is the next cost found, which a deeper run would chase without end | GUESS |
+| `docs` | 0.1 | 1 | 2 | near zero | GUESS |
+
 ## Its guards
 
 | rule | mechanism |

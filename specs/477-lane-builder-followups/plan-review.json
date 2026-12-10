@@ -1654,6 +1654,51 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T348": {
+   "section_sha256": "99441b8eb4f2ee63915acc21fb5eec16987ef28b30833c0a65300976917cab46",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T348-D1 per-kind pair",
+     "summary": "Each kind of change (T343's [kind: <kind>/<domain>]) carries its own follow depth and count cap, read by change_kind::follow(line, default); the system-wide pair applies only to a task with no kind, no line, or an unreadable tag.",
+     "class": "within",
+     "why": "The GM 2026-12-10: 'task categories should have sets of defaults rather than there being one set of defaults ... different default values for how many follow-up tasks by default they can fire'. Depth and cap are the two settings the request names (iterations of filings, how many filings). A task with no category has no category default, so keeping the system-wide default from his earlier message for that case alone does not cut back the rule."
+    },
+    {
+     "id": "T348-D2 move to shared",
+     "summary": "The pure part of change_kind moves verbatim to rust/guard/shared (gate core depends on shared, and T344's joined() lives in shared), re-exported from l7r_gate_core::change_kind so no caller changes; its three pure tests move with it.",
+     "class": "within",
+     "why": "This is where the code lives, not a change to what it does. The task line anticipated the move ('moved down to rust/guard/shared if the pool policy cannot reach it')."
+    },
+    {
+     "id": "T348-D3 numbers",
+     "summary": "structural 3/12, mechanism 2/8 (equal to the system-wide pair), local 1/2, speed 1/4, docs 1/2, each GUESS cited to BUILDER_SCHEDULING_POLICY until T304/T305 measure each kind's rate; a test pins that a kind expected to shake out more follows at least as deep and as far.",
+     "class": "within",
+     "why": "The GM left the numbers to the session ('this set of numbers, like what the defaults are ... gets its own process decision ident or falls under an existing one, whatever you think makes the most sense'). The values differ by kind, as asked. The monotonic test enforces the request and is not extra scope."
+    },
+    {
+     "id": "T348-D4 the rule",
+     "summary": "A listed task's own :<n> stands over its kind's depth; a follow-up takes its parent's depth less one (countdown); the cap counts follow-ups under the kind of the task that shook them out; the system-wide pair applies only to a task with no kind.",
+     "class": "within",
+     "why": "This keeps the per-task override that 'effectively counts down', from the GM's earlier message, and puts the category default in place of the one system-wide default. Charging follow-ups to the kind of the task that fired them matches 'how many follow-up tasks by default they can fire'."
+    },
+    {
+     "id": "T348-D5 decision record",
+     "summary": "The rule and numbers are recorded in docs/process/BUILDER_SCHEDULING_POLICY/decision.md, 'A run list's follow limits by the kind of change'.",
+     "class": "within",
+     "why": "The GM let the session choose between a new ident and an existing one. The task line names BUILDER_SCHEDULING_POLICY."
+    },
+    {
+     "id": "T348-D6 wiring deferred to T360",
+     "summary": "T348 builds the reader, the numbers and the rule, but not the wiring into T344's pool_hold::run, because T344 is uncommitted in b5 and not on staging (checked 2026-12-10 09:00-09:15 by git log staging). The wiring is filed as T360, ordered before T305. Until T360 lands, a FOLLOW=1 run still applies one depth and cap to every task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "On its own, T348 does not deliver the behavior the GM asked for ('please make that change as well'), so this is a narrowing of the task. It is legitimate because the code it would wire into is physically absent from this tree: T344 is uncommitted in another tree. The behavior is moved to a filed task (T360), not dropped. T360 falls inside the run the GM ordered ('T344, T346, T348 ... and every follow-up filed from them, at any depth'), and the section records the gap under 'Found and left'. This holds only while T360 stays filed, open and in that run. Closing T360 or withdrawing it without the wiring would leave the request undone."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2265,6 +2310,18 @@
   },
   "### T353 Approach (checklist part A)": {
    "sha256": "4b49e4b48720cd919697c7dab9e91a6f2737f4c889e403c8c759f4ed100902bc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T348 (the GM's third addition to T344, 2026-12-10, 477 request.md: FOLLOW defaults per task kind; split from T344 so its run list lands first)": {
+   "sha256": "ce005bbbe06d2dc783bcbac7decf2dfe392218714eb2dbce6c99327c8b53afa3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T348 Approach (checklist part A)": {
+   "sha256": "6a53a950d4fe982696a7897123beed050a2fd133e0c206949a023c15a546a386",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
@@ -5567,6 +5624,53 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Filed with its figures, not dropped; skipping checks on a filing is governed by an existing ruling (T19) this task does not own. Unchanged from round 1."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T348 (the GM's third addition to T344, 2026-12-10, 477 request.md: FOLLOW defaults per task kind; split from T344 so its run list lands first)",
+    "### T348 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T348-D1 per-kind pair",
+     "summary": "Each kind of change (T343's [kind: <kind>/<domain>]) carries its own follow depth and count cap, read by change_kind::follow(line, default); the system-wide pair applies only to a task with no kind, no line, or an unreadable tag.",
+     "class": "within",
+     "why": "The GM 2026-12-10: 'task categories should have sets of defaults rather than there being one set of defaults ... different default values for how many follow-up tasks by default they can fire'. Depth and cap are the two settings the request names (iterations of filings, how many filings). A task with no category has no category default, so keeping the system-wide default from his earlier message for that case alone does not cut back the rule."
+    },
+    {
+     "id": "T348-D2 move to shared",
+     "summary": "The pure part of change_kind moves verbatim to rust/guard/shared (gate core depends on shared, and T344's joined() lives in shared), re-exported from l7r_gate_core::change_kind so no caller changes; its three pure tests move with it.",
+     "class": "within",
+     "why": "This is where the code lives, not a change to what it does. The task line anticipated the move ('moved down to rust/guard/shared if the pool policy cannot reach it')."
+    },
+    {
+     "id": "T348-D3 numbers",
+     "summary": "structural 3/12, mechanism 2/8 (equal to the system-wide pair), local 1/2, speed 1/4, docs 1/2, each GUESS cited to BUILDER_SCHEDULING_POLICY until T304/T305 measure each kind's rate; a test pins that a kind expected to shake out more follows at least as deep and as far.",
+     "class": "within",
+     "why": "The GM left the numbers to the session ('this set of numbers, like what the defaults are ... gets its own process decision ident or falls under an existing one, whatever you think makes the most sense'). The values differ by kind, as asked. The monotonic test enforces the request and is not extra scope."
+    },
+    {
+     "id": "T348-D4 the rule",
+     "summary": "A listed task's own :<n> stands over its kind's depth; a follow-up takes its parent's depth less one (countdown); the cap counts follow-ups under the kind of the task that shook them out; the system-wide pair applies only to a task with no kind.",
+     "class": "within",
+     "why": "This keeps the per-task override that 'effectively counts down', from the GM's earlier message, and puts the category default in place of the one system-wide default. Charging follow-ups to the kind of the task that fired them matches 'how many follow-up tasks by default they can fire'."
+    },
+    {
+     "id": "T348-D5 decision record",
+     "summary": "The rule and numbers are recorded in docs/process/BUILDER_SCHEDULING_POLICY/decision.md, 'A run list's follow limits by the kind of change'.",
+     "class": "within",
+     "why": "The GM let the session choose between a new ident and an existing one. The task line names BUILDER_SCHEDULING_POLICY."
+    },
+    {
+     "id": "T348-D6 wiring deferred to T360",
+     "summary": "T348 builds the reader, the numbers and the rule, but not the wiring into T344's pool_hold::run, because T344 is uncommitted in b5 and not on staging (checked 2026-12-10 09:00-09:15 by git log staging). The wiring is filed as T360, ordered before T305. Until T360 lands, a FOLLOW=1 run still applies one depth and cap to every task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "On its own, T348 does not deliver the behavior the GM asked for ('please make that change as well'), so this is a narrowing of the task. It is legitimate because the code it would wire into is physically absent from this tree: T344 is uncommitted in another tree. The behavior is moved to a filed task (T360), not dropped. T360 falls inside the run the GM ordered ('T344, T346, T348 ... and every follow-up filed from them, at any depth'), and the section records the gap under 'Found and left'. This holds only while T360 stays filed, open and in that run. Closing T360 or withdrawing it without the wiring would leave the request undone."
     }
    ]
   }

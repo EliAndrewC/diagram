@@ -14,6 +14,8 @@ pub mod builder_brief;
 pub mod builder_pool;
 // GUARD_EDIT_OK: feature 451 T313 - adding an operation, the builders' queue
 pub mod builder_queue;
+// GUARD_EDIT_OK: feature 477 T348 - adding an operation, the kind tag's reader moved down from the gate's core for the run list's follow limits
+pub mod change_kind;
 pub mod checks;
 pub mod cited_url;
 // GUARD_EDIT_OK: feature 477 T133 - adding an operation, the handout's refusal for the clone's own commits recorded for the pool-idle Stop

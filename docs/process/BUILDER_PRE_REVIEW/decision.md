@@ -74,7 +74,7 @@ They are 477 T304 (part 3) and T305 (part 4), each queued waiting on the session
 The GM, 2026-12-10 (`specs/477-lane-builder-followups/request.md`, the paragraph beginning "So we've talked about the ratio"):
 for some kinds of task a follow-up is rare, for others many are reasonable, so figure (1) is judged "by category" beside the
 overall number. Every task carries a kind tag set at filing, `make task-add KIND=<kind>/<domain>` writing `[kind: <kind>/<domain>]`
-on its line (`rust/gate/crates/core/src/change_kind.rs`); the domain is `tooling` (the lane, builders, guards, reviews) or `map`
+on its line (`rust/guard/shared/src/change_kind.rs`, re-exported by the gate's core since 477 T348); the domain is `tooling` (the lane, builders, guards, reviews) or `map`
 (the map engine, its research and pages). A follow-up names its parent by the forms already in use (a hand-in's `Leaves open: X ->
 Y`, a carried finding's `finding f<n> (..., on <commit>, <task>)`, a builder's `filed by <task>'s builder`) and ROLLS UP to the
 parent's kind: `make pre-review-figures` counts each box a change's own diff adds and each finding on it carried as a task under the

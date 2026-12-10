@@ -17,3 +17,8 @@ Feature 477 T343, the GM's words of 2026-12-10 (`specs/477-lane-builder-followup
 change as well as overall. Five kinds crossed with two domains, a tag `make task-add KIND=` writes, each kind's expected follow-ups
 a landed change a `GUESS` at `rust/gate/crates/core/src/change_kind.rs` `KINDS` (`decision.md`, "Follow-ups by the kind of
 change"); `make pre-review-figures` prints the rows by kind. The knob `review-tier` unchanged.
+
+## 2026-12-10 (477 T348)
+
+The kinds and the tag's reader moved from `rust/gate/crates/core/src/change_kind.rs` to `rust/guard/shared/src/change_kind.rs`
+(the gate's core re-exports them) so the pool's run list reads each kind's follow limits; the expected rates unchanged.
