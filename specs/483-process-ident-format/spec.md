@@ -226,6 +226,7 @@ Its scenarios are in `spec-2026-12-10.md` (kept apart for the bar); they amend U
 - 2026-12-10, round 2 (562e5f8309, the settlements lost off-branch): CHANGES REQUIRED, 4 items (scenario 9 session's answer
   restored; `PROCESS:` rule lines restored, SC-014 merged; scenarios 2, 4, 8 credits restored; round 1 entry made true), applied
   by restoring 54994cc07d and d910852e54 onto 562e5f8309.
+- 2026-12-10, round 3 (dffc8d3049, US6 second-review amendment): FAITHFUL.
 
 ## Assumptions
 
