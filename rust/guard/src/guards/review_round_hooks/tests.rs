@@ -494,7 +494,7 @@ fn plan_rounds_whole(feature_dir: &std::path::Path, task: &str) -> u64 {
     let doc = std::fs::read_to_string(feature_dir.join("plan-review.json"))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok());
-    super::rounds_in(doc.as_ref(), task, None)
+    super::rounds_in(doc.as_ref(), task)
 }
 
 /// 451 T493: every shape the file can take - a wrong type at each level, duplicate keys, a truncated or trailing file - counts as the
@@ -634,56 +634,6 @@ fn a_section_dispatch_counts_the_section_it_names() {
     let o = spec(&delta("T03-T14"), &d, &c);
     assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T14@3"));
     assert_eq!(spec(&delta("T03"), &d, &c).rule, "other-mode");
-}
-
-/// 477 T342: a repair of a ticked task, its section `### T295 repair r437` in the open plan, counts its rounds from its own start - r437's
-/// first round was held as "round 3" for T295's two settled rounds (2026-12-10) and the round arbiter's accept stood in for any review.
-#[test]
-fn a_repair_section_counts_its_rounds_from_its_own_start() {
-    let d = world("planrepair");
-    let dir = d.join("specs/301-x");
-    let r = |v: &str, b: &[&str]| json!({"verdict": v, "blocks": b});
-    let own = [
-        "### T295 (the guard)",
-        "### T295 Approach (checklist part A)",
-    ];
-    let rep = "### T295 repair r437 (batch lane-372: the audit register)";
-    let write = |rows: &[Value]| {
-        let doc = json!({ "block_reviews": rows });
-        std::fs::write(dir.join("plan-review.json"), doc.to_string()).unwrap();
-    };
-    let settled = [r("BLOCKED", &own), r("CLEAR", &own)];
-    write(&settled);
-    let delta = "MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/l7r-check/plan-301-x-blocks-T295-0123abcd/MANIFEST.md";
-    let c = plain(&d);
-    // the task's own section, no repair open: its two rounds hold the third, as before
-    let o = spec(delta, &d, &c);
-    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T295@3"));
-    std::fs::write(dir.join("plan.md"), format!("# Plan\n\n{rep}\n\nWhat the repair did.\n\n### T295 Approach (checklist part A)\n\n- a\n")).unwrap();
-    assert_eq!(spec(delta, &d, &c).rule, "other-mode");
-    assert_eq!(plan_rounds(&dir, "T295"), 0);
-    // its own rounds count from its first, an Approach block alone in a later one too
-    let mut rows = settled.to_vec();
-    rows.extend([r("BLOCKED", &[rep, own[1]]), r("BLOCKED", &[own[1]])]);
-    write(&rows);
-    assert_eq!(plan_rounds(&dir, "T295"), 2);
-    let o = spec(delta, &d, &c);
-    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T295@3"));
-    // a later repair of the same task, its section after r437's: r450's own start, r437's rounds behind it
-    let later = "### T295 repair r450 (batch lane-380)";
-    std::fs::write(
-        dir.join("plan.md"),
-        format!("# Plan\n\n{rep}\n\nx\n\n{later}\n\ny\n"),
-    )
-    .unwrap();
-    assert_eq!(plan_rounds(&dir, "T295"), 0);
-    rows.push(r("CLEAR", &[later]));
-    write(&rows);
-    assert_eq!(plan_rounds(&dir, "T295"), 1);
-    // r4370 is no round of r437
-    std::fs::write(dir.join("plan.md"), format!("{rep}\n")).unwrap();
-    write(&[r("BLOCKED", &["### T295 repair r4370 (other)"])]);
-    assert_eq!(plan_rounds(&dir, "T295"), 0);
 }
 
 /// 451 T497: a block review naming N tasks reads `plan-review.json` once, not once a task; every task is still counted (the last is
