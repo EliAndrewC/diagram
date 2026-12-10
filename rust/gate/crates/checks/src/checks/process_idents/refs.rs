@@ -4,7 +4,7 @@
 //!
 //! Four lists: `citations`, every `PROCESS:` citation of the ident (`cite.rs`'s reader: its file and the line as written, no line
 //! number, so an edit above it leaves the file fresh); `named_by`, every file outside `docs/process/<IDENT>/` naming it as a whole
-//! word (`git grep -l -w`); and `names`, what the ident's own files name - each path git holds (a file, or a directory holding one),
+//! word (`git grep -w`, one a run for every new-layout ident, `Scan`); and `names`, what the ident's own files name - each path git holds (a file, or a directory holding one),
 //! written from the tree's top and outside its own directory, and each feature and task id, `<three digits> T<digits>` - with the
 //! file naming it. And `rules` (483 T11, plan D11), each `<IDENT>.<rule>` outside its directory with its file, sorted, no line
 //! (`rules.rs`). A file is read where git tracks it or would (untracked, not ignored), as the citations' reader reads one, so a
@@ -12,13 +12,15 @@
 //! second run writes the same bytes. An old-layout ident takes none until the rollout (FR-001), and the target exits 2 on one, or
 //! on an ident with no directory.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
+use super::rules::Reference;
 use super::{cite, place, DIR};
 use crate::checks::{git_z, Outcome};
 
@@ -50,35 +52,139 @@ impl Named {
     }
 }
 
-/// The files git tracks or would under `paths` at `root` (untracked, not ignored), sorted.
-fn files(root: &Path, paths: &[&str]) -> Vec<String> {
-    let mut args = vec![
-        "ls-files",
-        "-z",
-        "--cached",
-        "--others",
-        "--exclude-standard",
-        "--",
-    ];
-    args.extend(paths);
-    let mut all = git_z(root, &args).unwrap_or_default();
-    all.sort();
-    all.dedup();
-    all
+/// The tree read once a run for its new-layout idents' references (477 T363): its citations, its files and paths, and ONE `git grep`
+/// for every ident's name, from whose lines each ident's `named_by` and `<IDENT>.<rule>` references are told apart in process. WHY:
+/// a grep per list per ident (and `rules.rs`'s check a third) made `check process-idents` `make quick`'s longest check, 3.5 to 20.1
+/// s alone at load 26 to 37 (477 T359, 2026-12-10), its cost growing with every ident 483 moves to the new layout.
+pub(super) struct Scan<'a> {
+    cited: &'a [cite::Citation],
+    /// Every file git tracks or would (untracked, not ignored), sorted.
+    files: Vec<String>,
+    /// Each of those files and each directory holding one.
+    paths: BTreeSet<String>,
+    /// Each ident's files naming it as a whole word, its own directory's among them.
+    named_by: BTreeMap<String, BTreeSet<String>>,
+    /// Each ident's `<IDENT>.<rule>` references, in the grep's order.
+    rules: BTreeMap<String, Vec<Reference>>,
 }
 
-/// The paths of the tree at `root`: each file `files` lists and each directory holding one.
-fn tracked(root: &Path) -> BTreeSet<String> {
-    let mut all = BTreeSet::new();
-    for file in files(root, &[]) {
-        let mut at = file.as_str();
-        while let Some((dir, _)) = at.rsplit_once('/') {
-            all.insert(dir.to_owned());
-            at = dir;
+impl<'a> Scan<'a> {
+    /// The tree at `root` read for `names`; nothing asked of git where there are none.
+    pub(super) fn read(root: &Path, cited: &'a [cite::Citation], names: &[&str]) -> Self {
+        let mut scan = Self {
+            cited,
+            files: Vec::new(),
+            paths: BTreeSet::new(),
+            named_by: names
+                .iter()
+                .map(|n| ((*n).to_owned(), BTreeSet::new()))
+                .collect(),
+            rules: names
+                .iter()
+                .map(|n| ((*n).to_owned(), Vec::new()))
+                .collect(),
+        };
+        if names.is_empty() {
+            return scan;
         }
-        all.insert(file);
+        scan.files = git_z(
+            root,
+            &[
+                "ls-files",
+                "-z",
+                "--cached",
+                "--others",
+                "--exclude-standard",
+            ],
+        )
+        .unwrap_or_default();
+        scan.files.sort();
+        scan.files.dedup();
+        for file in &scan.files {
+            let mut at = file.as_str();
+            while let Some((dir, _)) = at.rsplit_once('/') {
+                scan.paths.insert(dir.to_owned());
+                at = dir;
+            }
+            scan.paths.insert(file.clone());
+        }
+        scan.grep(root, names);
+        scan
     }
-    all
+
+    /// The one grep: every line naming any of `names` as a whole word (`-w -F`, git's own test of a word), each read for each name
+    /// in turn; a binary file, which git names but does not print, read whole for the names and never for a rule (`-I` before).
+    fn grep(&mut self, root: &Path, names: &[&str]) {
+        #[cfg(test)]
+        super::asked("grep");
+        let mut args = vec!["grep", "-n", "-z", "-w", "-F", "--untracked"];
+        for name in names {
+            args.extend(["-e", name]);
+        }
+        args.extend(["--", "."]);
+        let out = Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(&args)
+            .output()
+            .map(|o| o.stdout)
+            .unwrap_or_default();
+        for record in String::from_utf8_lossy(&out).lines() {
+            let mut parts = record.splitn(3, '\0');
+            let (Some(file), Some(line), Some(text)) = (parts.next(), parts.next(), parts.next())
+            else {
+                if let Some(file) = record
+                    .strip_prefix("Binary file ")
+                    .and_then(|r| r.strip_suffix(" matches"))
+                {
+                    let bytes = std::fs::read(root.join(file)).unwrap_or_default();
+                    for name in names {
+                        if whole(&bytes, name) {
+                            self.named(name, file);
+                        }
+                    }
+                }
+                continue;
+            };
+            for name in names {
+                if whole(text.as_bytes(), name) {
+                    self.named(name, file);
+                }
+                let found = super::rules::in_line(name, text);
+                if let Some(refs) = self.rules.get_mut(*name) {
+                    refs.extend(found.into_iter().map(|rule| Reference {
+                        file: file.to_owned(),
+                        line: line.to_owned(),
+                        rule,
+                    }));
+                }
+            }
+        }
+        for refs in self.rules.values_mut() {
+            refs.sort_by(|a, b| (&a.file, &a.rule).cmp(&(&b.file, &b.rule)));
+        }
+    }
+
+    fn named(&mut self, name: &str, file: &str) {
+        if let Some(files) = self.named_by.get_mut(name) {
+            files.insert(file.to_owned());
+        }
+    }
+
+    /// Every `name.<rule>` in the tree, its own directory's among them, sorted by file and rule.
+    pub(super) fn rules(&self, name: &str) -> &[Reference] {
+        self.rules.get(name).map_or(&[], Vec::as_slice)
+    }
+}
+
+/// Whether `hay` holds `word` as a whole word: no letter, digit or `_` either side, git's `-w`.
+fn whole(hay: &[u8], word: &str) -> bool {
+    let w = word.as_bytes();
+    let part = |b: &u8| b.is_ascii_alphanumeric() || *b == b'_';
+    !w.is_empty()
+        && hay.windows(w.len()).enumerate().any(|(at, s)| {
+            s == w && (at == 0 || !part(&hay[at - 1])) && !hay.get(at + w.len()).is_some_and(part)
+        })
 }
 
 /// What `text` names: each word holding a `/` that is a path outside `own`, a trailing `/` or `.` dropped, and each id.
@@ -104,55 +210,44 @@ fn names(text: &str, paths: &BTreeSet<String>, own: &str) -> BTreeSet<Named> {
     out
 }
 
-/// `name`'s references in the tree at `root`, the JSON `refs.json` holds.
-fn assemble(root: &Path, name: &str) -> Value {
+/// `name`'s references in the tree at `root`, as `scan` read it: the JSON `refs.json` holds.
+fn assemble(root: &Path, name: &str, scan: &Scan<'_>) -> Value {
     let own = place(name);
-    let mut citations: Vec<(String, String)> = cite::read(root)
-        .into_iter()
+    let mut citations: Vec<(String, String)> = scan
+        .cited
+        .iter()
         .filter(|c| c.names.iter().any(|n| n == name))
         .map(|c| {
             let text = std::fs::read_to_string(root.join(&c.path)).unwrap_or_default();
             let line = text.lines().nth(c.line - 1).unwrap_or("").trim().to_owned();
-            (c.path, line)
+            (c.path.clone(), line)
         })
         .collect();
     citations.sort();
-    let exclude = format!(":(exclude){own}");
-    let mut named = git_z(
-        root,
-        &[
-            "grep",
-            "-l",
-            "-z",
-            "-w",
-            "-F",
-            "--untracked",
-            "-e",
-            name,
-            "--",
-            ".",
-            &exclude,
-        ],
-    )
-    .unwrap_or_default();
-    named.sort();
-    let paths = tracked(root);
+    let named: Vec<&String> = scan
+        .named_by
+        .get(name)
+        .into_iter()
+        .flatten()
+        .filter(|f| !f.starts_with(&own))
+        .collect();
     let mut referenced = Vec::new();
-    for file in files(root, &[&own]) {
-        if file == format!("{own}{FILE}") {
+    for file in scan.files.iter().filter(|f| f.starts_with(&own)) {
+        if *file == format!("{own}{FILE}") {
             continue;
         }
-        let Ok(text) = std::fs::read_to_string(root.join(&file)) else {
+        let Ok(text) = std::fs::read_to_string(root.join(file)) else {
             continue;
         };
-        for n in names(&text, &paths, &own) {
+        for n in names(&text, &scan.paths, &own) {
             referenced.push(json!({"file": file, "name": n.text()}));
         }
     }
-    let mut rules: Vec<(String, String)> = super::rules::references(root, name)
-        .into_iter()
+    let mut rules: Vec<(&str, &str)> = scan
+        .rules(name)
+        .iter()
         .filter(|r| !r.file.starts_with(&own))
-        .map(|r| (r.file, r.rule))
+        .map(|r| (r.file.as_str(), r.rule.as_str()))
         .collect();
     rules.dedup();
     json!({
@@ -189,7 +284,8 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
             "check-process-idents: {name} is of the old layout - {FILE} is written for a new-layout ident alone until the rollout (483 plan D10, spec FR-001)\n"
         ));
     }
-    let refs = assemble(root, name);
+    let cited = cite::read(root);
+    let refs = assemble(root, name, &Scan::read(root, &cited, &[name]));
     let count = |k: &str| refs.get(k).and_then(Value::as_array).map_or(0, Vec::len);
     let counts = format!(
         "{} citation(s), {} file(s) naming it outside {own}, {} reference(s) in its own files, {} rule reference(s) outside it",
@@ -216,13 +312,13 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
 }
 
 /// A new-layout ident's `refs.json` against its references assembled now: missing, or which lists differ.
-pub(super) fn stale(root: &Path, name: &str, problems: &mut Vec<String>) {
+pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec<String>) {
     let own = place(name);
     let Ok(stored) = std::fs::read_to_string(root.join(&own).join(FILE)) else {
         problems.push(format!("{own} has no {FILE} - write it with make process-refs IDENT={name}: generated from the files, never by hand (483 plan D10)"));
         return;
     };
-    let now = assemble(root, name);
+    let now = assemble(root, name, scan);
     if stored == text(&now) {
         return;
     }

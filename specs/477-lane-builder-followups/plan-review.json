@@ -2633,6 +2633,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T363 (check process-idents was make quick's longest check and the whole of make task-add's quick phase: 3.5 to 20.1 s alone at load 26-37 on 22 cores, measured 2026-12-10 (477 T359) - the GM's complaint: the coordinator takes minutes to answer)": {
+   "sha256": "c45dffb95f3c6adf02aa40f94b59b6e8e8024cb2a208043cb79b6b2398bc6fab",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T363 Approach (checklist part A)": {
+   "sha256": "a9f7783402709e3719a23eba31f6f0017421b2066ea331a02a5d853322b9eefe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6954,6 +6966,58 @@
      "summary": "The no-tree-free Stop memo (skip re-parsing the rule lines when neither log nor the done refs moved; 355M per no-free Stop left) is filed as T369, landing before T362.",
      "class": "within",
      "why": "The GM's 477#1 index words are about features and tasks. His other ask in that message, checking cheaply for a free tree and builder slot before computing anything, is not what this block's Stops cover: the no-free Stop already ranks nothing ('the index is not reached, as this state ranks nothing'). Memoising the lane rules' log parse is a further speed-up beyond what this task's request names. T356 already halves that Stop, and the memo is filed and, as a follow-up of T346, inside the GM's run by his own words."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T363 (check process-idents was make quick's longest check and the whole of make task-add's quick phase: 3.5 to 20.1 s alone at load 26-37 on 22 cores, measured 2026-12-10 (477 T359) - the GM's complaint: the coordinator takes minutes to answer)",
+    "### T363 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T363-scan-once",
+     "summary": "Replace the per-ident git greps (named_by grep, two rules greps) with one Scan per run: one git ls-files and one git grep -n -z -w -F over every new-layout ident name, matched lines read in process for whole-word named_by and <IDENT>.<rule> references; stale, rules::check and make process-refs read the scan.",
+     "class": "within",
+     "why": "The task is the speed fix of the check that made make task-add's quick phase slow, filed from 477 T359, a follow-up of the GM's 2026-12-10 complaint that the coordinator takes minutes to answer and his instruction that follow-ups filed from the run be done. Removing the per-ident cost is exactly what the task line asks; nothing narrows it."
+    },
+    {
+     "id": "T363-binary-files",
+     "summary": "A file git reports as binary is read whole for ident names but never for rule references, as the old rules grep's -I did.",
+     "class": "within",
+     "why": "Keeps what the check finds as it was; an implementation detail of the scan, not a reduction of what was asked."
+    },
+    {
+     "id": "T363-main-log-once",
+     "summary": "owed.rs's Main reads git log origin/main once per run (OnceCell) instead of once per landings trigger.",
+     "class": "within",
+     "why": "Same speed goal on the same check; the per-trigger cost was measured among the check's git calls."
+    },
+    {
+     "id": "T363-output-unchanged",
+     "summary": "Exit and Measured: the real tree's check output and refs.json are unchanged (cmp/diff), the third test pinning the lists unchanged; 483 D10/D11 (refs.json's four lists and the rules check) honored.",
+     "class": "within",
+     "why": "A pure speed change keeping the check doing its job: what it finds (the lists) is the check's meaning. Recorded as an observed result, not imposed as an exactness standard on a port; byte identity here only evidences that the lists did not move (constitution XIII as restated 2026-11-18 would not make a differing byte a defect)."
+    },
+    {
+     "id": "T363-483-T09-untouched",
+     "summary": "483 T09 (refs.json staleness, held for the GM) is not touched.",
+     "class": "within",
+     "why": "Respects work held for the GM / ruled not built tonight; it was never part of T363's line."
+    },
+    {
+     "id": "T363-left-settings-and-one-log",
+     "summary": "settings::read (0.45 s of 2.7 s) and the one remaining git log origin/main read (0.37 s) are left unfixed, as costs under a second with no wrong outcome.",
+     "class": "within",
+     "why": "T363's line asks for the per-ident growth removed; these are not per-ident costs and are not defects under constitution XIV (no wrong outcome), so leaving them does not narrow the task."
+    },
+    {
+     "id": "T363-test-counter",
+     "summary": "Red-first counts git calls through a test-only thread-local ASKED in process_idents.rs.",
+     "class": "within",
+     "why": "Enforces the requested behavior (one grep per run); a check that fails only when the fix is absent."
     }
    ]
   }

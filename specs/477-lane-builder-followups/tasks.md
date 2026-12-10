@@ -64,6 +64,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T371 [kind: speed/tooling] T356 left: the pool-idle ranking's log-derived facts after the task index - ranked_in 1,124M instructions warm (callgrind 2026-12-10, make builder-next, live clone), of it repairs::offer_in 228M, the boards' facts_in 133M, on_main::read_from 132M, Reads::over, each a reading of lane.jsonl, builder-pool.log and the done refs, which moved in 155 of 258 Stop pairs (477 T339); keep them by the logs' growth (fold the appended lines) rather than by a feature's generation, rust/guard/shared/src/builder_queue/{repairs.rs,facts.rs,policy/on_main.rs}
       research: rendering
+- [ ] T376 [kind: structural/tooling] rust/guard/shared/src/builder_queue/policy.rs is 1,006 lines on staging 37a738ea58 (+6 past the 1,000-line bar, grown by 477 T356 26d9100746): check-file-scale and checks::file_scale::tests::the_repository_itself_is_under_the_bar fail in every tree based on staging; split it into a directory-module (found by 477 T363's builder-checks, 2026-12-10)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
