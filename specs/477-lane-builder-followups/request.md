@@ -84,3 +84,7 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > Actually I would like it done now, thanks.  Please do that and raise the soft cap to 70%
 
 (the GM, 2026-12-10; filed as the task below, briefed at once)
+
+> When enabling a set of tasks in the scheduler, can we also make it schedule any follow-up tasks or bugs filed by those tasks?  Or not, with the setting being toggleable?
+
+(the GM, 2026-12-10; folded into 477 T344)
