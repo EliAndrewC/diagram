@@ -2695,7 +2695,7 @@
    "declared": "spec-fidelity"
   },
   "### T352 (2026-12-10: `make builder-next` passed over 477 T151's repair r443 as \"waits on the round arbiter's tooling fix ask:t151-hold-three-occurrences (open, not yet made)\", though T151 IS that fix; briefed by hand with SCHED_OK)": {
-   "sha256": "fa48ff52f6745b78999b4e5ace4f05c32965f36a1e0034084933d338d1680d6b",
+   "sha256": "b54236aa5a80dabc4c1f77f46064fc9bb4476335eef6cdccc3343670b57f4533",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
@@ -7445,6 +7445,69 @@
      "summary": "Found and left: ten duplicated part numbers in 477's archive plan-done parts - filed as 477 T383, lands before T381",
      "class": "within",
      "why": "Outside this repair's files, observed with a dated method, and filed in this feature's run rather than dropped; the repair carries nothing of it forward silently."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T352 (2026-12-10: `make builder-next` passed over 477 T151's repair r443 as \"waits on the round arbiter's tooling fix ask:t151-hold-three-occurrences (open, not yet made)\", though T151 IS that fix; briefed by hand with SCHED_OK)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T352-1",
+     "summary": "Reader::why also exempts from the tooling-fix wait a repair of the task that a done row on develop or staging names in its landing note, not only the task named by a pending arbiter-fix-landing.json entry.",
+     "class": "within",
+     "why": "This is what T352's line asks: exempt a repair of the task that carries the open fix. A pending entry is forgotten once the landing pushes, so the done row on develop or staging is where the carrying task is still recorded. The exemption is limited to that task and adds no other exemption."
+    },
+    {
+     "id": "T352-2",
+     "summary": "Reader::landed is read only where a fix is open on main, and cached per feature.",
+     "class": "within",
+     "why": "This is a cost bound. It changes no outcome, because a repair with no open fix on main is not waiting on one."
+    },
+    {
+     "id": "T352-3",
+     "summary": "rows_at becomes the single reader of a feature's arbiter.jsonl at a ref, and open_on_main is moved onto it.",
+     "class": "within",
+     "why": "This is an internal refactor so that main, develop and staging are all read the same way. It adds no behavior and narrows nothing."
+    },
+    {
+     "id": "T352-4",
+     "summary": "carriers parses the note form that the landing's row_of writes, '(<how> with <feature> <task>)', with the feature matched whole.",
+     "class": "within",
+     "why": "This matches the form the tooling itself writes. Matching the feature whole stops a task id in another feature from being taken for the carrier, so the exemption stays limited to the task that carries the fix."
+    },
+    {
+     "id": "T352-5",
+     "summary": "Red-first: the held test for the develop case failed on the old code and passes on the new code, with rust/guard/shared's tests green (measured 2026-12-10, method stated).",
+     "class": "within",
+     "why": "This test enforces the requested exemption. Its only effect is that the asked-for behavior happens."
+    },
+    {
+     "id": "T352-6",
+     "summary": "The map-stage table is marked n/a because this is one pool-policy fix and touches no map stage.",
+     "class": "within",
+     "why": "T352 changes no map stage, so no table applies."
+    },
+    {
+     "id": "T352-r452-1",
+     "summary": "Repair r452: both refusals came from outside T352's code (the open arbiter fix ask:refs-json-cascade, and the stale named_by check in check-process-idents). After 483 T12 built that fix, T352's code is applied again unchanged.",
+     "class": "within",
+     "why": "The arbiter's ruling on ask:refs-json-cascade says what to do here: build the fix, then hand the held changes in again. The re-application changes no decision of T352 and narrows nothing."
+    },
+    {
+     "id": "T352-r452-2",
+     "summary": "The repair drops the tree's regenerated refs.json and takes staging's, as r451 did for T373.",
+     "class": "within",
+     "why": "refs.json's named_by is derived and, after 483 T12, is no longer checked (the ruling's tooling_fix). Taking staging's copy only avoids a merge conflict on a derived file and leaves out no part of T352."
+    },
+    {
+     "id": "T352-r452-3",
+     "summary": "The repair has no red-first test, because no behavior changed. rust/guard/shared and the crates built on it are green (observed 2026-12-10, method stated).",
+     "class": "within",
+     "why": "The code is unchanged from what the round-1 red-first test already covers, so no new behavior needs a red-first test. The figure carries a one-shot label with its method."
     }
    ]
   }
