@@ -116,17 +116,17 @@ pub(in crate::runner::run) fn held(b: &Batch) -> bool {
 ///
 /// `develop` unreadable, the re-check's own, the stop, or a line that could not be written.
 pub(in crate::runner::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
-    let Some(w) = state(b).filter(|w| w["state"] != ANSWERED) else {
+    let Some(wait) = state(b).filter(|x| x["state"] != ANSWERED) else {
         return Ok(false);
     };
-    let d = w["frozen"].as_str().unwrap_or_default();
+    let frozen = wait["frozen"].as_str().unwrap_or_default();
     // the tip last re-checked, else the snapshot: each tip of develop asked once
-    let seen = w["develop"].as_str().unwrap_or(d);
+    let seen = wait["develop"].as_str().unwrap_or(frozen);
     let tip = branches::tip(&l.coordinator_tree(), DEVELOP)?.unwrap_or_default();
     if tip.is_empty() || tip == seen {
         return Ok(false);
     }
-    let rows: Vec<String> = w["rows"]
+    let rows: Vec<String> = wait["rows"]
         .as_array()
         .into_iter()
         .flatten()
@@ -134,19 +134,19 @@ pub(in crate::runner::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> 
         .collect();
     let set = set_of(l, b);
     let (passed, recheck) = recheck(l, &b.id, &tip, &rows, &set)?;
-    let n = &w["n"];
+    let n = &wait["n"];
     let head = format!(
         "lane: batch {} (develop's snapshot {}): make land's first pass refused at attempt {n} on a row naming no change of the batch and no file of it ({})",
         b.id,
-        short(d),
+        short(frozen),
         rows.join("; ")
     );
-    let rebuilt = w["state"] == REBUILT;
+    let rebuilt = wait["state"] == REBUILT;
     // A RE-FORMED BATCH A TIP ANSWERS is not re-formed twice: the session woken once, the wait ended
     if passed && rebuilt {
         l.append(
             WAIT,
-            &json!({"batch": b.id, "n": n, "frozen": d, "develop": tip, "rows": rows, "state": ANSWERED, "attempt": recheck}),
+            &json!({"batch": b.id, "n": n, "frozen": frozen, "develop": tip, "rows": rows, "state": ANSWERED, "attempt": recheck}),
         )?;
         let line = format!("{head}, and develop's tip {} answers it (those rows' checks run there: {recheck}) - it was re-formed once already, so it is not re-formed again (477 T151): `make lane-end BATCH={}` ends it and the next step forms its changes on develop's tip", short(&tip), b.id);
         l.append("owed", &json!({"batch": b.id, "line": line}))?;
@@ -155,7 +155,7 @@ pub(in crate::runner::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> 
     if passed {
         l.append(
             REFORMED,
-            &json!({"batch": b.id, "frozen": d, "develop": tip, "rows": rows, "attempt": recheck}),
+            &json!({"batch": b.id, "frozen": frozen, "develop": tip, "rows": rows, "attempt": recheck}),
         )?;
         let line = format!("{head}, and develop's tip {} answers it (those rows' checks run there: {recheck}) - the batch ended, nothing landed, nothing ejected, and re-forms on it by itself once (477 T151): its changes wait for the next step's batch", short(&tip));
         fixup::ended(l, &b.id);
@@ -163,12 +163,11 @@ pub(in crate::runner::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> 
         ended_batch(l, &b.id, &set, &[], Some(line), runs, None)?;
         return Ok(true);
     }
-    l.append(
-        WAIT,
-        &json!({"batch": b.id, "n": n, "frozen": d, "develop": tip, "rows": rows, "state": if rebuilt { REBUILT } else { "refused" }, "attempt": recheck}),
-    )?;
+    let now = if rebuilt { REBUILT } else { "refused" };
+    let refused = json!({"batch": b.id, "n": n, "frozen": frozen, "develop": tip, "rows": rows, "state": now, "attempt": recheck});
+    l.append(WAIT, &refused)?;
     // the first tip refusing it wakes the session once; a later one is said by its line alone
-    if w["state"] != PENDING {
+    if wait["state"] != PENDING {
         return Ok(true);
     }
     stopped(l, &b.id, format!("{head}, and develop's tip {} refuses it too (those rows' checks run there: {recheck}) - it waits, no hand-in running it again, each later tip of develop re-checked once and the batch re-forming on the first that answers it; should none, {}", short(&tip), hold_and_ask(&b.id)))
