@@ -46,6 +46,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T345 a repair section's plan-review bundle numbers its rounds on from its ticked task's: rust/gate/crates/plan/src/plan/bundle/rounds.rs of_task counts every row naming T<n> back to its stub, so earlier.md for ### T295 repair r437 would list T295's two settled rounds as rounds 1-2 and the repair's first as round 3, while 477 T342's plan-round cap (review_round_hooks/count.rs repair_of) counts it as round 1 - split the repair's rounds from its own first row (found by 477 T342, 2026-12-10)
       research: rendering
+- [ ] T346 pool-idle Stop's fresh ranking is structural past 477 T339: six reads of 0.2-0.8 s (1.93-5.71 s, median 3.24, test profile, load 31-41, 2026-12-10), all but open_unqueued fed by the pool's held trees or a ref, which moved in 155 of 258 Stop pairs (2026-12-09 12-24Z) - the GM's choice: restate the sub-second bar for this rule, or take the ranking off the Stop's path (the Idle async hook, or ranked by its writers); and T335's served share, unobserved while the pool is paused (docs/records/measurements/2026-12-10/477-t339-pool-idle-miss/results.md, rust/guard/shared/src/builder_queue/policy/kept.rs, ranked.rs)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

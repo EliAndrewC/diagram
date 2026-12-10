@@ -1,0 +1,96 @@
+over 0.083
+read 0.083
+queues 0.132
+preload1 0.431
+boards 0.638
+on_main 0.929
+offer 4.426
+unqueued 5.224
+ground 5.390
+preload2 5.394
+gather 5.709
+TOTAL 5.709 work 0
+over 0.053
+read 0.053
+queues 0.055
+preload1 0.561
+boards 1.604
+on_main 2.480
+offer 3.800
+unqueued 4.418
+ground 4.502
+preload2 4.505
+gather 4.705
+TOTAL 4.705 work 0
+over 0.238
+read 0.238
+queues 0.242
+preload1 0.815
+boards 1.026
+on_main 1.221
+offer 1.556
+unqueued 1.764
+ground 1.827
+preload2 1.830
+gather 1.932
+TOTAL 1.933 work 0
+over 0.075
+read 0.075
+queues 0.077
+preload1 0.505
+boards 0.804
+on_main 1.038
+offer 1.427
+unqueued 1.745
+ground 1.833
+preload2 1.836
+gather 1.937
+TOTAL 1.938 work 0
+over 0.086
+read 0.086
+queues 0.088
+preload1 0.615
+boards 1.043
+on_main 1.407
+offer 1.984
+unqueued 2.295
+ground 2.418
+preload2 2.422
+gather 2.569
+TOTAL 2.573 work 0
+over 0.135
+read 0.135
+queues 0.137
+preload1 0.673
+boards 1.070
+on_main 1.504
+offer 2.312
+unqueued 2.747
+ground 2.845
+preload2 2.853
+gather 3.017
+TOTAL 3.018 work 0
+over 0.141
+read 0.141
+queues 0.144
+preload1 0.688
+boards 1.082
+on_main 1.674
+offer 2.642
+unqueued 3.168
+ground 3.307
+preload2 3.310
+gather 3.464
+TOTAL 3.464 work 0
+over 0.170
+read 0.170
+queues 0.172
+preload1 0.977
+boards 1.717
+on_main 2.292
+offer 2.996
+unqueued 3.383
+ground 3.477
+preload2 3.480
+gather 3.607
+TOTAL 3.608 work 0

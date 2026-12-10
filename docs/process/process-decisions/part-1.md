@@ -41,6 +41,10 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   tokens become a significant share of the day's output. The GM, 2026-11-26, `docs/gm-rulings.md`, "A terse output style for the main session (2026-11-26)"
 - **Shallow clones** (not adopted 2026-11-25: a clone's git history is 404 MB; the disk was the build caches). Reopens if the
   object store grows past a gigabyte or so.
+- **The pool-idle Stop's ranking keyed finer** (declined 2026-12-10 on measurement, 477 T339: the lane runner's housekeeping
+  lines left out of the kept ranking's print serve 3 more of 258 Stop pairs; kept in parts, the steps fed by the pool or a ref
+  rank afresh on 155 of 258; `docs/process/audits/declined-pool-idle-ranking-parts.md`,
+  `docs/records/measurements/2026-12-10/477-t339-pool-idle-miss/`). Reopens on the audit entry's falsifier.
 
 - **Three build levers for disk and time** (declined 2026-11-26 on measurement, the talk's item 9; the GM's pre-approval of
   2026-11-25 adopts a lever only where no build or test time is lost beyond noise). Measured on a worktree of main, 22 cores,

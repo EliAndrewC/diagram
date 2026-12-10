@@ -1457,6 +1457,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T339": {
+   "section_sha256": "40d05f9c63d3e5d393881acf8c048a6f78668b939fb44592a13507bfebb57682",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 housekeeping-line skip declined",
+     "summary": "The print is not taught to pass over the lane runner's housekeeping lines; priced at 84 to 87 of 258 pairs served.",
+     "class": "within",
+     "why": "The lever is the session's own proposal (task line), not the GM's words. The GM asked that hooks take a fraction of a second and that a longer time be asked about (2026-12-09: 'if they're taking longer than a fraction of a second in total, then it's at least worth asking why, even if we ultimately decide that the answer is yes and that it's okay'). Declining a lever measured to serve 3 more pairs of 258 drops nothing the GM asked; the goal itself is carried to T346."
+    },
+    {
+     "id": "D2 ranking kept in parts declined",
+     "summary": "The finer keys of the kept ranking are not built; the pool- or ref-fed steps would re-rank on 155 of 258 pairs, and the one step fed by neither is 0.2-0.8 s.",
+     "class": "within",
+     "why": "Again a session-proposed lever, priced and recorded in a declined audit. The GM's bar is not dropped by declining it: the remaining cost goes to the GM as T346 (D4). Whether the parts were priced at the right granularity (per board vs per step) is design, not fidelity."
+    },
+    {
+     "id": "D3 generation counter declined",
+     "summary": "A writer-bumped generation counter is not built: it moves on the same writes the print stats, so serves no more Stops.",
+     "class": "within",
+     "why": "Session-proposed lever, declined on a stated equivalence to the existing print; nothing of the GM's request rests on it."
+    },
+    {
+     "id": "D4 cost left, bar not restated here, choice to the GM as T346",
+     "summary": "A Stop whose inputs moved still ranks afresh (median 1.35 s, 2026-12-09); the bar is neither met nor restated in this task - the choice (restate the bar for this rule, or take the ranking off the Stop's path) is filed as T346.",
+     "class": "within",
+     "why": "The GM's own words invite exactly this: ask why, and he may decide it is okay. The block does not restate the GM's bar itself (item 12's 'a speed claim, restated' is read as the session's own speed claim for T335's print, since 'Found and left' sends restating the bar to the GM); a session restating the GM's bar on its own would be a narrowing. The class rests on T346 as the block describes it, which is not in the bundle."
+    },
+    {
+     "id": "D5 T346 lands before T305",
+     "summary": "The follow-up is ordered ahead of T305.",
+     "class": "within",
+     "why": "An ordering of the session's own follow-up; it brings the GM's hook-speed ask forward, narrowing nothing."
+    },
+    {
+     "id": "D6 T335's served share left unmeasured until the pool resumes",
+     "summary": "With the pool paused, Stops rank nothing (40 Stops of 0.001-0.039 s but one), so T335's effect waits in T346.",
+     "class": "within",
+     "why": "Not measurable while paused; the measurement is carried, not dropped."
+    },
+    {
+     "id": "D7 not a defect, no code changed",
+     "summary": "Item 12: nothing a reader of the map sees; a speed matter, not a defect under constitution XIV.",
+     "class": "within",
+     "why": "A slow but correct hook is not a crash, hang, refusal or wrong answer; and the speed goal is not abandoned but carried to T346, so no defect is left behind."
+    },
+    {
+     "id": "D8 performance work (451 FR-013)",
+     "summary": "The task is classed as performance work: a measurement of the coordinator's Stop hook, the builders' loop.",
+     "class": "within",
+     "why": "FR-013 counts work that measures where the builders' loop's time goes as performance work."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2008,6 +2064,18 @@
   },
   "### T342 Approach (checklist part A)": {
    "sha256": "9912d71a33297b69270ebd3c2d655a506adb705ec65a00eff8a0bb7dc21317ad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T339 (477 T335's report: a Stop whose inputs moved still ranks afresh, median 1.35 s, observed 2026-12-09, method: `477-t335-probe.sh`)": {
+   "sha256": "c763e2b6c8fd49ecd7fc277f19af5722d877f303a2b08a4571340345090c050b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T339 Approach (checklist part A)": {
+   "sha256": "ec6999ed005087adbf4116cd30ba30b09ec9010d17f4fd691e521a80f13bb62f",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
@@ -4618,6 +4686,64 @@
      "summary": "The plan-review bundle's earlier.md (rust/gate/crates/plan/src/plan/bundle/rounds.rs, of_task) still numbers a repair's rounds on from its ticked task's; not fixed here, filed as T345, landing before T340.",
      "class": "within",
      "why": "The task line ties 'count a repair's rounds from its own start' to the review hook that held r437 as round 3; that count is fixed here. The bundle's display numbering is a separate reader, not dropped but filed as its own task of the same feature and sequenced (before T340), so nothing asked for is left undone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T339 (477 T335's report: a Stop whose inputs moved still ranks afresh, median 1.35 s, observed 2026-12-09, method: `477-t335-probe.sh`)",
+    "### T339 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 housekeeping-line skip declined",
+     "summary": "The print is not taught to pass over the lane runner's housekeeping lines; priced at 84 to 87 of 258 pairs served.",
+     "class": "within",
+     "why": "The lever is the session's own proposal (task line), not the GM's words. The GM asked that hooks take a fraction of a second and that a longer time be asked about (2026-12-09: 'if they're taking longer than a fraction of a second in total, then it's at least worth asking why, even if we ultimately decide that the answer is yes and that it's okay'). Declining a lever measured to serve 3 more pairs of 258 drops nothing the GM asked; the goal itself is carried to T346."
+    },
+    {
+     "id": "D2 ranking kept in parts declined",
+     "summary": "The finer keys of the kept ranking are not built; the pool- or ref-fed steps would re-rank on 155 of 258 pairs, and the one step fed by neither is 0.2-0.8 s.",
+     "class": "within",
+     "why": "Again a session-proposed lever, priced and recorded in a declined audit. The GM's bar is not dropped by declining it: the remaining cost goes to the GM as T346 (D4). Whether the parts were priced at the right granularity (per board vs per step) is design, not fidelity."
+    },
+    {
+     "id": "D3 generation counter declined",
+     "summary": "A writer-bumped generation counter is not built: it moves on the same writes the print stats, so serves no more Stops.",
+     "class": "within",
+     "why": "Session-proposed lever, declined on a stated equivalence to the existing print; nothing of the GM's request rests on it."
+    },
+    {
+     "id": "D4 cost left, bar not restated here, choice to the GM as T346",
+     "summary": "A Stop whose inputs moved still ranks afresh (median 1.35 s, 2026-12-09); the bar is neither met nor restated in this task - the choice (restate the bar for this rule, or take the ranking off the Stop's path) is filed as T346.",
+     "class": "within",
+     "why": "The GM's own words invite exactly this: ask why, and he may decide it is okay. The block does not restate the GM's bar itself (item 12's 'a speed claim, restated' is read as the session's own speed claim for T335's print, since 'Found and left' sends restating the bar to the GM); a session restating the GM's bar on its own would be a narrowing. The class rests on T346 as the block describes it, which is not in the bundle."
+    },
+    {
+     "id": "D5 T346 lands before T305",
+     "summary": "The follow-up is ordered ahead of T305.",
+     "class": "within",
+     "why": "An ordering of the session's own follow-up; it brings the GM's hook-speed ask forward, narrowing nothing."
+    },
+    {
+     "id": "D6 T335's served share left unmeasured until the pool resumes",
+     "summary": "With the pool paused, Stops rank nothing (40 Stops of 0.001-0.039 s but one), so T335's effect waits in T346.",
+     "class": "within",
+     "why": "Not measurable while paused; the measurement is carried, not dropped."
+    },
+    {
+     "id": "D7 not a defect, no code changed",
+     "summary": "Item 12: nothing a reader of the map sees; a speed matter, not a defect under constitution XIV.",
+     "class": "within",
+     "why": "A slow but correct hook is not a crash, hang, refusal or wrong answer; and the speed goal is not abandoned but carried to T346, so no defect is left behind."
+    },
+    {
+     "id": "D8 performance work (451 FR-013)",
+     "summary": "The task is classed as performance work: a measurement of the coordinator's Stop hook, the builders' loop.",
+     "class": "within",
+     "why": "FR-013 counts work that measures where the builders' loop's time goes as performance work."
     }
    ]
   }
