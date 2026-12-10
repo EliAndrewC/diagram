@@ -62,6 +62,8 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         // 468 T140: the pool's pause, under which the pool-idle Stop says nothing and each filing is held as it is filed
         "pool-pause" => pool_hold::pause_cli(cwd),
         "pool-resume" => pool_hold::resume(cwd),
+        // 477 T344: the run list, an allow-list the scheduling policy offers alone, in its order
+        "pool-run" => pool_hold::run::cli(cwd),
         _ => phase_sources::cli(args, cwd),
     }
 }

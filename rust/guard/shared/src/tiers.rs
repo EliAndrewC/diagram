@@ -37,6 +37,8 @@ pub enum Takes {
     Targets,
     /// A whole number of builders, at least one (461 T161).
     Count,
+    /// A whole number, 0 or more (477 T344).
+    Whole,
 }
 
 /// One knob of the record: its name (the file's key), what it takes, where it starts and what it sets.
@@ -83,8 +85,19 @@ pub const HOST_IO_REPORT_ONLY: &str = "host-io-report-only";
 /// Where a hand-in's commit is kept: under a done ref a task, or on its handout's task branch (463 T158, D5): [`hand_in_branch`].
 pub const HAND_IN_REF: &str = "hand-in-ref";
 
+// GUARD_EDIT_OK: feature 477 T344 - the run list's two follow-up knobs (make pool-run FOLLOW=1)
+/// How many levels of a listed task's follow-ups join a run list under `make pool-run FOLLOW=1` (477 T344), a task's own `:<n>` in
+/// the list over it: the GM's default of 2 (2026-12-10), unmeasured.
+///
+/// PROCESS: GUESS - the GM's stated default, "default 2 levels", no run measured yet.
+pub const RUN_FOLLOW_DEPTH: &str = "run-follow-depth";
+/// How many follow-ups may join a run list before the next stops it (477 T344): the backstop beside the depth, the GM's 10.
+///
+/// PROCESS: GUESS - the GM's stated default, "or 10 tasks", no run measured yet.
+pub const RUN_FOLLOW_CAP: &str = "run-follow-cap";
+
 /// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 13] = [
+pub const KNOBS: [Knob; 15] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -182,6 +195,19 @@ pub const KNOBS: [Knob; 13] = [
         default: "done-ref",
         sets: "where a hand-in's commit is kept: under refs/l7r/done/<feature>-<task>, one ref a task (done-ref), or on the task branch task/<feature>-<tasks> its handout made and checked its tree out on, the tree detached at its release (branch)",
     },
+    // 477 T344, the GM 2026-12-10: "a system-wide default ... default 2", each listed task's own `:<n>` over it
+    Knob {
+        name: RUN_FOLLOW_DEPTH,
+        takes: Takes::Whole,
+        default: "2",
+        sets: "how many levels of a listed task's follow-ups join a make pool-run FOLLOW=1 list: a follow-up joins while its parent's depth is above 0 and takes that depth less 1 (a task's own :<n> in the list over it)",
+    },
+    Knob {
+        name: RUN_FOLLOW_CAP,
+        takes: Takes::Whole,
+        default: "10",
+        sets: "how many follow-ups may join a make pool-run FOLLOW=1 list before the next one stops the run, held, nothing more handed out",
+    },
 ];
 
 /// Whether a hand-in's commit is kept on its handout's task branch ([`HAND_IN_REF`] `branch`, 463 T158) in the clone whose git
@@ -214,6 +240,7 @@ impl Knob {
             Takes::Seconds => "a whole number of seconds".to_owned(),
             Takes::Targets => "make targets, a space between (rust-test hooks-test)".to_owned(),
             Takes::Count => "a whole number of builders, at least 1".to_owned(),
+            Takes::Whole => "a whole number, 0 or more".to_owned(),
         }
     }
 
@@ -224,7 +251,7 @@ impl Knob {
     pub fn takes(&self, value: &str) -> Result<(), String> {
         let fits = match self.takes {
             Takes::Words(words) => words.contains(&value),
-            Takes::Seconds => value.parse::<u64>().is_ok(),
+            Takes::Seconds | Takes::Whole => value.parse::<u64>().is_ok(),
             Takes::Targets => !value.is_empty() && value.split(' ').all(target),
             Takes::Count => value.parse::<usize>().is_ok_and(|n| n >= 1),
         };
@@ -469,6 +496,15 @@ pub fn host_io_report_only(common: &Path) -> bool {
 pub fn seconds(common: &Path, name: &str) -> Result<u64, String> {
     let state = value(&clone_of(common), name)?;
     Ok(state.parse().unwrap_or_default())
+}
+
+// GUARD_EDIT_OK: feature 477 T344 - the whole-number knobs' reader (run-follow-depth, run-follow-cap)
+/// A whole-number knob's value ([`RUN_FOLLOW_DEPTH`], [`RUN_FOLLOW_CAP`]), read as [`seconds`] reads.
+///
+/// # Errors
+/// [`value`]'s.
+pub fn whole(common: &Path, name: &str) -> Result<u64, String> {
+    seconds(common, name)
 }
 
 /// THE BUILDER COUNT RECORDED IN THE CLONE HOLDING `at` (461 T161; `make builders-set N= REASON=`), any tree of it: its value, the

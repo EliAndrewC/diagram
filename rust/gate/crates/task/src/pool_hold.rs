@@ -206,14 +206,40 @@ pub fn pause(cwd: &Path, reason: &str, utc: &str) -> Reply {
 }
 
 /// `l7r-gate pool-resume` from `cwd` (468 T140): the pause lifted; the tasks filed under it stay held, listed with the command that
-/// lifts them.
+/// lifts them. A run list standing is ended too (477 T344): the pool returns to the scheduling policy.
 #[must_use]
 pub fn resume(cwd: &Path) -> Reply {
     let p = match pool(cwd) {
         Ok(p) => p,
         Err(no) => return refused(format!("pool-resume: {no}\n")),
     };
-    match pool_hold::resume(&p.common) {
+    // 477 T344: a run list ended by the resume, said before the pause's lines
+    let ended = match pool_hold::run::clear(&p.common) {
+        Err(e) => {
+            return reply(
+                String::new(),
+                format!("pool-resume: not written - {e}\n"),
+                1,
+            )
+        }
+        Ok(None) => String::new(),
+        Ok(Some(r)) => run::ended("pool-resume", &p.common, &r),
+    };
+    let mut said = resume_pause(&p.common);
+    if !ended.is_empty()
+        && said
+            .stdout
+            .starts_with("pool-resume: the pool is not paused")
+    {
+        said.stdout.clear();
+    }
+    said.stdout.insert_str(0, &ended);
+    said
+}
+
+/// The pause under `common` lifted, said ([`resume`]'s pause half).
+fn resume_pause(common: &Path) -> Reply {
+    match pool_hold::resume(common) {
         Err(e) => reply(
             String::new(),
             format!("pool-resume: not written - {e}\n"),
@@ -225,7 +251,7 @@ pub fn resume(cwd: &Path) -> Reply {
             0,
         ),
         Ok(Some(z)) => {
-            let filed: Vec<String> = pool_hold::read(&p.common)
+            let filed: Vec<String> = pool_hold::read(common)
                 .into_iter()
                 .filter(|h| h.reason.starts_with(pool_hold::FILED))
                 .map(|h| h.name)
@@ -241,6 +267,9 @@ pub fn resume(cwd: &Path) -> Reply {
         }
     }
 }
+
+// 477 T344: the run list, `make pool-run`
+pub mod run;
 
 /// THE GM'S GO ACTED ON: `tasks` of `feature` taken into a builder's tree are lifted from the hold under `common`; the line saying
 /// so, empty where none was held.

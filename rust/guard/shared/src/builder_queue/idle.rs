@@ -57,6 +57,9 @@ pub struct Walk<R> {
     pub passed: Vec<(String, R)>,
     /// The ranking's first pick's refusal where every pick was refused; none where one was served or none stands.
     pub refused: Option<R>,
+    // GUARD_EDIT_OK: feature 477 T344 - the run list's done line, which the pool-idle Stop says once
+    /// The run list's line where one stands and is done (477 T344, `policy::run::State::done`); none else.
+    pub run_done: Option<String>,
 }
 
 /// [`idle_past_in`] WALKED (470 T160): each piece of the ranked work in turn - the pick and its bundle as [`policy::handout`] makes
@@ -81,6 +84,7 @@ pub fn idle_walk_in<R>(
         verdict: Verdict::Quiet,
         passed: Vec::new(),
         refused: None,
+        run_done: None,
     };
     let Some(free) = trees.iter().find(|t| t.free() && t.tree.is_dir()) else {
         return quiet();
@@ -119,13 +123,20 @@ pub fn idle_walk_in<R>(
             .into_iter()
             .next()
             .map_or(Verdict::Quiet, Verdict::Unread);
-        return Walk { verdict, ..quiet() };
+        // GUARD_EDIT_OK: feature 477 T344 - a run list done leaves nothing to hand out: its line said in place of a pick
+        let run_done = r.run.as_ref().and_then(policy::run::State::done);
+        return Walk {
+            verdict,
+            run_done,
+            ..quiet()
+        };
     };
     let i = idle_at(&r, &work[s.at..], s.above, &s.pick, free, &known, builders);
     Walk {
         verdict: Verdict::Idle(i),
         passed: s.passed,
         refused: s.refused,
+        run_done: None,
     }
 }
 

@@ -1699,6 +1699,105 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T344": {
+   "section_sha256": "3082ab1eb00c0266eb6ab630929fd5b6d3c6ef742f691288e80d18704ca4285e",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 state file",
+     "summary": "The run is stored in pool-hold.json under \"run\", beside the deny-lists, and write_all keeps it when the pause or holds are written",
+     "class": "within",
+     "why": "Where the allow-list lives. The GM's 'handed a set of tasks to schedule' says nothing about storage."
+    },
+    {
+     "id": "D2 order is the rank key",
+     "summary": "The listed tasks are offered in the order given (rank slots 0-2 rewritten by place in the list), so departs_from refuses a brief that is off the list or out of order; a listed task is put forward whatever its feature's form",
+     "class": "within",
+     "why": "Carries 'a set of tasks to schedule', in the order the list gives, as the task line says."
+    },
+    {
+     "id": "D3 off-list work passed over, repairs included",
+     "summary": "Only listed tasks and their own repairs are offered. Every other piece of work, other lanes' repairs and fix-ups included, waits until the run ends, so the run does not deadlock behind an owed repair it never offers. A fix-up stays offered when its tasks hold a listed task",
+     "class": "within",
+     "why": "The GM asked for a set of tasks to be scheduled 'without just turning back on and scheduling every open task'. Work that is not on the list waiting is what an allow-list means. A listed task's own repairs are kept, so the listed work is not stranded."
+    },
+    {
+     "id": "D4 filings held during the run",
+     "summary": "Every filing during the run is held as a pause holds it (reason 'filed under make pool-run'), except a FOLLOW join",
+     "class": "within",
+     "why": "The same clause, 'without scheduling every open task'. A new filing is an open task the GM did not list."
+    },
+    {
+     "id": "D5 done and wait",
+     "summary": "When every listed task is ticked or handed in, make builder-next says so and the pool-idle Stop says so once without holding the turn. Nothing else is handed out until pool-run CLEAR=1 or pool-resume",
+     "class": "within",
+     "why": "A run of only the given set ends when the set is done and does not fall back to every open task. The done line and the two ways out are the task line's."
+    },
+    {
+     "id": "D6 pause lifted, kept and put back",
+     "summary": "Setting a run lifts a standing pause and the listed tasks' holds. The pause is kept with the run (Run.lifted) and put back by CLEAR=1, a new list over a run keeps it, and pool-resume is the go for both",
+     "class": "narrowing",
+     "why": "Unchanged since round 2, which ruled it LEGITIMATE. If the run did not lift the pause, a run set while paused would hand out nothing, which defeats the request's purpose of working the named set. The lifted pause is kept and put back by CLEAR=1, so clearing the list never turns the pool back on for every open task.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D7 no bundles under a run",
+     "summary": "Bundles are not formed under a run, because a bundle would hand out a later listed task before its turn",
+     "class": "within",
+     "why": "Keeps the order the list gives."
+    },
+    {
+     "id": "D8 FOLLOW toggle and join",
+     "summary": "With FOLLOW=1, a follow-up filed for a listed task joins the end of the list. Without it, follow-ups are held like any other filing",
+     "class": "within",
+     "why": "The GM: 'can we also make it schedule any follow-up tasks or bugs filed by those tasks? Or not, with the setting being toggleable?'"
+    },
+    {
+     "id": "D9 FOLLOW parent",
+     "summary": "A follow-up's parent is (a) the task the filing's pool tree is held for, (b) a task of the commit a carried tier-review finding is on, or (c) for a fix-up's own finding, a task of the findings that fix-up answered. A filing made by hand from the coordinator's tree has no parent",
+     "class": "within",
+     "why": "Carries 'follow-up tasks or bugs filed by those tasks': filings by the task's builder, findings from review of its commit, and findings on its fix-up's work. Round 2 blocked only the fix-up case (D10d), and (c) now covers it. A hand filing by the coordinator is not filed by a listed task."
+    },
+    {
+     "id": "D10 depth: a system-wide default and a per-task countdown",
+     "summary": "The run-follow-depth knob defaults to 2. A task's own :<n> overrides it. A follow-up joins where its parent's depth is above 0 and takes that depth less 1, so :0 gives none",
+     "class": "within",
+     "why": "The GM: 'set a system-wide default and also a per-task overide for it, which effectively counts down'. The value 2 is the default of a configurable knob."
+    },
+    {
+     "id": "D11 cap: past it a follow-up is held and the run goes on",
+     "summary": "The run-follow-cap knob (default 10, PROCESS: GUESS) counts joins across the run. A follow-up past the cap is held as filed and reported as past the cap, and the run carries on with its list (Run.stopped removed, Follow::Capped added)",
+     "class": "within",
+     "why": "The GM raised 'how many follow-up tasks can be filed and still worked', so a limit on joins is the GM's own question. This fixes round 2's D12b: past the cap only the follow-up is held, and listed tasks not yet handed out are no longer dropped."
+    },
+    {
+     "id": "D12 a pause outranks a run for filings; FOLLOW is checked before FILINGS=on",
+     "summary": "A pause set during a run still holds filings, and a FOLLOW join is decided before FILINGS=on would release a filing",
+     "class": "within",
+     "why": "This only orders the GM's toggle against the existing deny-lists. Neither choice hands out work the GM did not list or allow."
+    },
+    {
+     "id": "D13 the kinds' defaults are T348's",
+     "summary": "T344 ships one system-wide default and a per-task countdown. 477 T348 replaces the default with a default for each kind of change, because it needs T343's kinds",
+     "class": "within",
+     "why": "The GM's 'task categories should have sets of defaults' is carried by a named sibling task in the same feature and is ordered after its prerequisite, not dropped. T344's countdown and cap are the machinery those defaults set."
+    },
+    {
+     "id": "D14 typo refused (T350)",
+     "summary": "make pool-run refuses a listed name with no open box, read as the ranking reads the boxes",
+     "class": "within",
+     "why": "Fixes a defect in the verb: a run could otherwise end early, with the typo counted as done."
+    },
+    {
+     "id": "D15 knobs and constants",
+     "summary": "Two new knobs, run-follow-depth 2 and run-follow-cap 10 (PROCESS: GUESS, never a target). The kinds' numbers are recorded under BUILDER_SCHEDULING_POLICY by T348",
+     "class": "within",
+     "why": "The GM asked for the defaults to be configurable and to fall under a process ident. T348 records them there."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2334,6 +2433,18 @@
   },
   "### T357 Approach (checklist part A)": {
    "sha256": "2f505e1a838903470282e7d52bbd51d5044eb11b301d485ef72ae31ee1d7f73b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T344 (the GM, 2026-12-10, 477 request.md: a run list for the pool - only deny-lists exist, make pool-pause and make pool-hold, so the GM could not name the tasks to work, their order and a stop)": {
+   "sha256": "78e7d89ca3e338a33f67c85b97eda022335cbc25f7ef10d0b511fb3d22b2b977",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T344 Approach (checklist part A)": {
+   "sha256": "4a1570d3636a94033bf28944588f8d58406c8dc30b305478e6651a8802a47786",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
@@ -5717,6 +5828,372 @@
      "summary": "make guard-edit (permit grant), context-cap, dropped, builder-status reach the same stale-build path; left to T361 because whether each may run develop's guard is a per-command ruling.",
      "class": "within",
      "why": "Those commands are outside T357's task line (owe, owed-done, gm-*), so leaving them narrows nothing T357 was given; they are filed, not dropped, and as a follow-up of this run they fall under the GM's 2026-12-10 'every follow-up filed from them, at any depth' instruction."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T344 (the GM, 2026-12-10, 477 request.md: a run list for the pool - only deny-lists exist, make pool-pause and make pool-hold, so the GM could not name the tasks to work, their order and a stop)",
+    "### T344 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 storage",
+     "summary": "The run is an allow-list stored under \"run\" in pool-hold.json; write_all keeps it when the pause, hold on filing or holds are written",
+     "class": "within",
+     "why": "Where the set is kept is how the GM's 'handed a set of tasks to schedule' is carried out; it narrows nothing."
+    },
+    {
+     "id": "D2 order",
+     "summary": "Listed tasks offered in the order given; the rank key's slots 0-2 rewritten by place in the list so departs_from refuses an off-list or out-of-order brief",
+     "class": "within",
+     "why": "The GM supplies the list and its order; enforcing it narrows nothing he asked for."
+    },
+    {
+     "id": "D3 form",
+     "summary": "A listed task is put forward whatever its feature's form",
+     "class": "within",
+     "why": "The GM's named set is scheduled; nothing he named is dropped."
+    },
+    {
+     "id": "D4 other repairs wait",
+     "summary": "Only listed tasks' own repairs are offered; other lane repairs and fix-ups (repairs/set_aside.rs) wait until the run ends",
+     "class": "within",
+     "why": "Literal reading of 'a set of tasks to schedule without ... scheduling every open task'. It departs from the task line's 'owed-repair checks as now', but the task line is the session's build, not the GM's words, and the alternative deadlocks the run (step 4)."
+    },
+    {
+     "id": "D5 filings held",
+     "summary": "Every filing during the run is held as a pause holds it",
+     "class": "within",
+     "why": "New filings are not in the GM's set; holding them is what 'without scheduling every open task' asks for."
+    },
+    {
+     "id": "D6 done",
+     "summary": "When every listed task is ticked or handed in, builder-next and the pool-idle Stop say so (once, turn not held) and nothing else is handed out until CLEAR=1 or pool-resume",
+     "class": "within",
+     "why": "The pool stops at the end of the GM's set and does not fall back to every open task."
+    },
+    {
+     "id": "D7a run lifts listed tasks' holds",
+     "summary": "Setting a run lifts the holds on the listed tasks",
+     "class": "within",
+     "why": "The GM naming a task in the list is his go for that task."
+    },
+    {
+     "id": "D7b run lifts the standing pause",
+     "summary": "Setting a run lifts a standing pause (reason: else a run set while paused hands out nothing)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "As written, the pause covering every UNlisted task is erased at set time and nothing restores it; the section names CLEAR=1 beside pool-resume as what lets other work out. So pause -> pool-run -> CLEAR=1 leaves the pool fully on, scheduling every open task - the exact outcome the GM's request ('without just turning back on and scheduling every open task') exists to avoid. The reason given is not impossibility: the run can outrank the pause for listed tasks only while the pause stays recorded, so ending the run returns to paused. Fix: keep the standing pause under a run (the run outranks it for its listed tasks), or have CLEAR=1 restore the pause it found; state which."
+    },
+    {
+     "id": "D8 no bundles",
+     "summary": "No bundles under a run",
+     "class": "within",
+     "why": "A bundle would hand out a later listed task before its turn; keeps the GM's order."
+    },
+    {
+     "id": "D9 pause outranks run for filings",
+     "summary": "A pause outranks a run for filings",
+     "class": "within",
+     "why": "Holds more, not less; narrows nothing the GM asked for."
+    },
+    {
+     "id": "D10 FOLLOW join",
+     "summary": "FOLLOW=1: a filing from the pool tree held for a listed task joins the end of the list",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "With FOLLOW=1 the run works tasks the GM did not name - a carve-out from 'handed a set of tasks to schedule'. Its only stated authority is 'the GM's FOLLOW additions of 2026-12-10 (477 request.md)' / 'the GM's two messages', but the bundle's request.md, stated by request-index.md to be the whole request, holds no such message (no FOLLOW, depth, levels, T151:0 or cap), and the task line carries none either. Implied-by-the-GM's-words cannot be confirmed from a paraphrase. Fix: put the GM's FOLLOW messages in 477 request.md verbatim and re-dispatch this section, or take FOLLOW out."
+    },
+    {
+     "id": "D11 FOLLOW depth",
+     "summary": "Depth default 2 (run-follow-depth knob), a task's own :<n>, counting down; :0 gives none",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Part of FOLLOW; same ground as D10 - the GM words it cites ('default 2 levels', 'T151:0 gets none') are not in the request the bundle carries."
+    },
+    {
+     "id": "D12 FOLLOW cap",
+     "summary": "run-follow-cap knob default 10 (PROCESS: GUESS) counting joins across the run; the next join past it stops the run, which then offers nothing",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Part of FOLLOW; same ground as D10 - 'a cap' is attributed to GM messages absent from the request."
+    },
+    {
+     "id": "D13 FOLLOW parent",
+     "summary": "A FOLLOW parent is the task the filing's pool tree is held for; the coordinator's tree gives none",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Part of FOLLOW; same ground as D10."
+    },
+    {
+     "id": "D14 FOLLOW before FILINGS=on",
+     "summary": "A FOLLOW join is checked before FILINGS=on",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Part of FOLLOW; same ground as D10."
+    },
+    {
+     "id": "D15 T351 left",
+     "summary": "A finding the lane's carry files from a listed task's commit is no FOLLOW parent and is held; left, filed as T351",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Part of FOLLOW; same ground as D10. If the GM's verbatim words do say follow-ups join, a carry-filed follow-up left out is a defect left, and the reason given (another crate) is cost, not one of the three grounds; re-rule once the words are in request.md."
+    },
+    {
+     "id": "D16 T350 left",
+     "summary": "A typo in TASKS= (an id with no open box) is counted done; the run can end early with a done line naming it finished; left, filed as T350",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "A done line calling an unworked, nonexistent id finished is the tool answering wrongly, in the very line this task exists to print - a defect by the contract's definition, left in a new verb the GM asked to have done now. The reason given (a second reader at set time) is cost, not impossibility, implication or purpose. Fix: refuse (or at least name as unknown) a TASKS= entry with no open box at set time in this task."
+    }
+   ],
+   "tasks": [
+    "T344"
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T344 (the GM, 2026-12-10, 477 request.md: a run list for the pool - only deny-lists exist, make pool-pause and make pool-hold, so the GM could not name the tasks to work, their order and a stop)",
+    "### T344 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 store",
+     "summary": "The run is stored in pool-hold.json under \"run\", beside the deny-lists, kept by write_all",
+     "class": "within",
+     "why": "Mechanism only; it carries the GM's 'be able to be handed a set of tasks to schedule' and decides nothing he left open."
+    },
+    {
+     "id": "D2 order by rank key",
+     "summary": "The order given is the rank key's slots 0-2, so departs_from refuses a brief that is off the list or out of order",
+     "class": "within",
+     "why": "'a set of tasks to schedule without just turning back on and scheduling every open task'. The task line's 'in the order given' is enforced, and a brief off the list is the 'every open task' the GM asked to avoid. Passed round 1 and is unchanged."
+    },
+    {
+     "id": "D3 listed task whatever its form",
+     "summary": "A listed task is put forward whatever its feature's form",
+     "class": "within",
+     "why": "The GM names the tasks. Unchanged since round 1."
+    },
+    {
+     "id": "D4 off-list repairs wait",
+     "summary": "Only a listed task's own repairs are offered (a fix-up whose tasks hold a listed task among them); other repairs and fix-ups wait until the run ends, in the repairs' offer too, so the handout does not deadlock",
+     "class": "within",
+     "why": "Repairs of other work are not the set the GM handed over ('without ... scheduling every open task'). Confining the ranking alone would deadlock, as measured by reading ranked.rs and set_aside.rs. Passed round 1 and is unchanged."
+    },
+    {
+     "id": "D5 filings held",
+     "summary": "Every filing during the run is held as a pause holds it, a pause outranking the run for the hold's reason",
+     "class": "within",
+     "why": "Without this, filings would be scheduled while the GM's set is worked, which is the 'every open task' he asked to avoid. FOLLOW is the toggle that lets the GM opt out ('Or not, with the setting being toggleable')."
+    },
+    {
+     "id": "D6 done and stop",
+     "summary": "When every listed task is ticked or handed in, the run is done: builder-next and the pool-idle Stop say so (the Stop once, without holding the turn), and nothing else is handed out until CLEAR=1, a new list or pool-resume",
+     "class": "within",
+     "why": "Handing out nothing after the set is the point of 'without just turning back on'. The line saying so and the exits are the task line's. Unchanged."
+    },
+    {
+     "id": "D7a listed holds lifted",
+     "summary": "Setting a run lifts the listed tasks' holds",
+     "class": "within",
+     "why": "Listing a held task is the GM's explicit go for it. Passed round 1."
+    },
+    {
+     "id": "D7b pause lifted, kept and put back",
+     "summary": "Setting a run lifts a standing pause. The pause is kept with the run (Run.lifted) and put back by CLEAR=1, a new list over a run keeps it, and pool-resume is the go for both",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This answers round 1's D7b. The GM asked this while the pool was paused. Taken literally, a run set while paused hands out nothing, which defeats the request's own purpose: the scheduler 'handed a set of tasks to schedule'. Round 1's purpose-level harm was that clearing the list left the pool 'turning back on and scheduling every open task'. That harm is removed: CLEAR=1 puts the pause back."
+    },
+    {
+     "id": "D8 no bundles",
+     "summary": "No bundles under a run",
+     "class": "within",
+     "why": "A bundle would hand out a later listed task before its turn, against the order given. Unchanged."
+    },
+    {
+     "id": "D9 FOLLOW toggle and join",
+     "summary": "FOLLOW=1 (off by default) makes a follow-up of a listed task join the end of the list",
+     "class": "within",
+     "why": "Round 1 ruled this NOT LEGITIMATE without a stated reason. request.md now carries it verbatim: 'can we also make it schedule any follow-up tasks or bugs filed by those tasks? Or not, with the setting being toggleable?' Joining the end leaves the GM's own order untouched."
+    },
+    {
+     "id": "D10a parent: the pool tree",
+     "summary": "A filing from the pool tree held for a listed task has that task as its FOLLOW parent",
+     "class": "within",
+     "why": "'follow-up tasks or bugs filed by those tasks': the builder working a listed task files from that task's tree."
+    },
+    {
+     "id": "D10b parent: the coordinator's tree gives none",
+     "summary": "A filing from the coordinator's tree names no parent and is held",
+     "class": "within",
+     "why": "A task the coordinator files by hand is not 'filed by those tasks'. The GM can add it with a new list."
+    },
+    {
+     "id": "D10c parent: a carried finding names its commit's tasks (T351 fixed)",
+     "summary": "A finding the tier review's carry files from a listed task's commit names that commit's tasks as its parents",
+     "class": "within",
+     "why": "This fixes round 1's D15. A review finding on a listed task's commit is a bug 'filed by those tasks'. The block attributes the phrase 'a finding carried from the parent's commit' to the task line, but task-lines.md does not contain it. The ruling rests on the GM's words, not on that attribution."
+    },
+    {
+     "id": "D10d parent: a fix-up's own findings name none",
+     "summary": "A finding on a fix-up commit names no FOLLOW parent ('a fix-up commit is the batch's, no listed task's') and is held",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This narrows 'any follow-up tasks or bugs filed by those tasks' and is the same class round 1 failed as D15: a finding on a listed task's own work is left unparented and held instead of worked. Applying the rule is not impossible. The block's own D4 keeps a fix-up offered 'where its tasks hold a listed task', so it already reads the fix-up as that task's work through `tasks`. The stated reason ('the batch's, no listed task's') is contradicted by that rule. Nothing in the GM's words implies the carve-out, and naming the parents does not defeat the purpose: depth and cap still bound it. Required: a finding filed on a fix-up commit names, as its FOLLOW parents, the listed tasks among the fix-up's `tasks`, exactly as a carried finding names its commit's tasks."
+    },
+    {
+     "id": "D11 depth countdown",
+     "summary": "Depth is a task's own :<n>, else the run-follow-depth knob. A follow-up joins only where its parent's depth is above 0 and takes that depth less 1, so 2 gives child and grandchild and :0 gives none",
+     "class": "within",
+     "why": "Round 1 ruled this NOT LEGITIMATE. request.md now carries it: 'can we set a system-wide default and also a per-task overide for it, which effectively counts down?' The value 2 is a knob's default, chosen inside a default the GM asked for. request.md does not contain the 'GM's default of two levels' or the T151:0 example the block attributes to him, so neither is relied on here."
+    },
+    {
+     "id": "D12a cap exists, a knob, 10",
+     "summary": "A run-follow-cap knob, default 10 (PROCESS: GUESS), counts joins across the run",
+     "class": "within",
+     "why": "The GM's words carry it: 'how many follow-up tasks can be filed and still worked'. The value is a knob marked as a guess, to be replaced by kind defaults in T348."
+    },
+    {
+     "id": "D12b past the cap the run stops",
+     "summary": "The next follow-up past the cap stops the run, which then offers nothing, including listed tasks not yet handed out and follow-ups already joined",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's words bound which follow-ups are 'still worked'. They say nothing about abandoning the list he named. Stopping the run drops his own listed tasks, and follow-ups that had already joined legitimately, whenever one task over-files. The run sits idle on work he asked for. That narrows the core request ('a set of tasks to schedule'). The rule is not impossible: the follow-up past the cap can simply be held like any other filing during a run. Nothing in request.md implies a circuit breaker. Required: a follow-up past the cap does not join and is held as any filing under the run is held, and the run goes on with its list."
+    },
+    {
+     "id": "D13 FOLLOW before FILINGS=on; pause outranks run",
+     "summary": "A FOLLOW join is checked before FILINGS=on, and a pause outranks a run for filings",
+     "class": "within",
+     "why": "This orders existing mechanisms so that a follow-up the GM toggled on joins the list. Round 1 ruled D14 NOT LEGITIMATE when FOLLOW itself was unsupported. FOLLOW is now carried by request.md, and this decides nothing beyond it."
+    },
+    {
+     "id": "D14 T350 fixed: unknown name refused",
+     "summary": "make pool-run refuses a listed name with no open box, read as the ranking reads the boxes",
+     "class": "within",
+     "why": "This fixes round 1's D16. Without it, a typo is counted done and ends the GM's list early with a false done line."
+    },
+    {
+     "id": "D15 kind defaults are T348's",
+     "summary": "T344 ships one system-wide default and a per-task countdown. Category defaults ('task categories should have sets of defaults') and their process-decision ident are 477 T348's, after T343's kinds",
+     "class": "within",
+     "why": "This is sequencing, not a drop: the GM's categories message is carried whole by a named task, and it needs kinds that T343 has not yet built. T348 is not in this bundle, so its existence is taken from the block's own reference."
+    },
+    {
+     "id": "D16 1,000-line split",
+     "summary": "task_add/tests.rs is split, and parents.rs is split out of task_add.rs, at the 1,000-line bar",
+     "class": "within",
+     "why": "Housekeeping only. It decides nothing the request leaves open."
+    }
+   ],
+   "tasks": [
+    "T344"
+   ]
+  },
+  {
+   "reviewed": "2026-12-10",
+   "blocks": [
+    "### T344 (the GM, 2026-12-10, 477 request.md: a run list for the pool - only deny-lists exist, make pool-pause and make pool-hold, so the GM could not name the tasks to work, their order and a stop)",
+    "### T344 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 state file",
+     "summary": "The run is stored in pool-hold.json under \"run\", beside the deny-lists, and write_all keeps it when the pause or holds are written",
+     "class": "within",
+     "why": "Where the allow-list lives. The GM's 'handed a set of tasks to schedule' says nothing about storage."
+    },
+    {
+     "id": "D2 order is the rank key",
+     "summary": "The listed tasks are offered in the order given (rank slots 0-2 rewritten by place in the list), so departs_from refuses a brief that is off the list or out of order; a listed task is put forward whatever its feature's form",
+     "class": "within",
+     "why": "Carries 'a set of tasks to schedule', in the order the list gives, as the task line says."
+    },
+    {
+     "id": "D3 off-list work passed over, repairs included",
+     "summary": "Only listed tasks and their own repairs are offered. Every other piece of work, other lanes' repairs and fix-ups included, waits until the run ends, so the run does not deadlock behind an owed repair it never offers. A fix-up stays offered when its tasks hold a listed task",
+     "class": "within",
+     "why": "The GM asked for a set of tasks to be scheduled 'without just turning back on and scheduling every open task'. Work that is not on the list waiting is what an allow-list means. A listed task's own repairs are kept, so the listed work is not stranded."
+    },
+    {
+     "id": "D4 filings held during the run",
+     "summary": "Every filing during the run is held as a pause holds it (reason 'filed under make pool-run'), except a FOLLOW join",
+     "class": "within",
+     "why": "The same clause, 'without scheduling every open task'. A new filing is an open task the GM did not list."
+    },
+    {
+     "id": "D5 done and wait",
+     "summary": "When every listed task is ticked or handed in, make builder-next says so and the pool-idle Stop says so once without holding the turn. Nothing else is handed out until pool-run CLEAR=1 or pool-resume",
+     "class": "within",
+     "why": "A run of only the given set ends when the set is done and does not fall back to every open task. The done line and the two ways out are the task line's."
+    },
+    {
+     "id": "D6 pause lifted, kept and put back",
+     "summary": "Setting a run lifts a standing pause and the listed tasks' holds. The pause is kept with the run (Run.lifted) and put back by CLEAR=1, a new list over a run keeps it, and pool-resume is the go for both",
+     "class": "narrowing",
+     "why": "Unchanged since round 2, which ruled it LEGITIMATE. If the run did not lift the pause, a run set while paused would hand out nothing, which defeats the request's purpose of working the named set. The lifted pause is kept and put back by CLEAR=1, so clearing the list never turns the pool back on for every open task.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D7 no bundles under a run",
+     "summary": "Bundles are not formed under a run, because a bundle would hand out a later listed task before its turn",
+     "class": "within",
+     "why": "Keeps the order the list gives."
+    },
+    {
+     "id": "D8 FOLLOW toggle and join",
+     "summary": "With FOLLOW=1, a follow-up filed for a listed task joins the end of the list. Without it, follow-ups are held like any other filing",
+     "class": "within",
+     "why": "The GM: 'can we also make it schedule any follow-up tasks or bugs filed by those tasks? Or not, with the setting being toggleable?'"
+    },
+    {
+     "id": "D9 FOLLOW parent",
+     "summary": "A follow-up's parent is (a) the task the filing's pool tree is held for, (b) a task of the commit a carried tier-review finding is on, or (c) for a fix-up's own finding, a task of the findings that fix-up answered. A filing made by hand from the coordinator's tree has no parent",
+     "class": "within",
+     "why": "Carries 'follow-up tasks or bugs filed by those tasks': filings by the task's builder, findings from review of its commit, and findings on its fix-up's work. Round 2 blocked only the fix-up case (D10d), and (c) now covers it. A hand filing by the coordinator is not filed by a listed task."
+    },
+    {
+     "id": "D10 depth: a system-wide default and a per-task countdown",
+     "summary": "The run-follow-depth knob defaults to 2. A task's own :<n> overrides it. A follow-up joins where its parent's depth is above 0 and takes that depth less 1, so :0 gives none",
+     "class": "within",
+     "why": "The GM: 'set a system-wide default and also a per-task overide for it, which effectively counts down'. The value 2 is the default of a configurable knob."
+    },
+    {
+     "id": "D11 cap: past it a follow-up is held and the run goes on",
+     "summary": "The run-follow-cap knob (default 10, PROCESS: GUESS) counts joins across the run. A follow-up past the cap is held as filed and reported as past the cap, and the run carries on with its list (Run.stopped removed, Follow::Capped added)",
+     "class": "within",
+     "why": "The GM raised 'how many follow-up tasks can be filed and still worked', so a limit on joins is the GM's own question. This fixes round 2's D12b: past the cap only the follow-up is held, and listed tasks not yet handed out are no longer dropped."
+    },
+    {
+     "id": "D12 a pause outranks a run for filings; FOLLOW is checked before FILINGS=on",
+     "summary": "A pause set during a run still holds filings, and a FOLLOW join is decided before FILINGS=on would release a filing",
+     "class": "within",
+     "why": "This only orders the GM's toggle against the existing deny-lists. Neither choice hands out work the GM did not list or allow."
+    },
+    {
+     "id": "D13 the kinds' defaults are T348's",
+     "summary": "T344 ships one system-wide default and a per-task countdown. 477 T348 replaces the default with a default for each kind of change, because it needs T343's kinds",
+     "class": "within",
+     "why": "The GM's 'task categories should have sets of defaults' is carried by a named sibling task in the same feature and is ordered after its prerequisite, not dropped. T344's countdown and cap are the machinery those defaults set."
+    },
+    {
+     "id": "D14 typo refused (T350)",
+     "summary": "make pool-run refuses a listed name with no open box, read as the ranking reads the boxes",
+     "class": "within",
+     "why": "Fixes a defect in the verb: a run could otherwise end early, with the typo counted as done."
+    },
+    {
+     "id": "D15 knobs and constants",
+     "summary": "Two new knobs, run-follow-depth 2 and run-follow-cap 10 (PROCESS: GUESS, never a target). The kinds' numbers are recorded under BUILDER_SCHEDULING_POLICY by T348",
+     "class": "within",
+     "why": "The GM asked for the defaults to be configurable and to fall under a process ident. T348 records them there."
     }
    ]
   }

@@ -10,9 +10,10 @@ use l7r_gate_reviews::reviews::tier_review::{self, Change, Class};
 
 use super::{commits, follow_ups, own, shown, HOME};
 
-/// A carried finding filed as a task (464 T64): the tree it is filed in, `feature` and the task's `title`; the id it was filed
+/// A carried finding filed as a task (464 T64): the tree it is filed in, `feature`, the task's `title` and its FOLLOW parents (477
+/// T344: the tasks of the commit it is on, which a `make pool-run FOLLOW=1` list takes as a listed task's follow-up); the id it was filed
 /// under and the text it wrote ([`Filed`]), or why not with what its archive step moved all the same ([`Refused`], 484 T64).
-pub(crate) type FileTask<'a> = &'a dyn Fn(&Path, &str, &str) -> Result<Filed, Refused>;
+pub(crate) type FileTask<'a> = &'a dyn Fn(&Path, &str, &str, &[String]) -> Result<Filed, Refused>;
 
 /// A filing refused (484 T64; lane-348's tier review, finding f418): the reply's words, and each record its archive step moved
 /// before the refusal - the step's own work, kept by `task_add::cli_wrote` on a refusal too, which [`own`] commits as a kept
@@ -43,9 +44,15 @@ pub(crate) struct Filed {
 
 /// `make task-add F=<feature> TITLE=<title>`'s own code run in `tree` (the session's clone, where `make tier-review` runs): the id
 /// its reply names and the text it wrote, or the reply's words where it filed nothing, with what its archive step moved.
-pub(super) fn file_task(tree: &Path, feature: &str, title: &str) -> Result<Filed, Refused> {
+pub(super) fn file_task(
+    tree: &Path,
+    feature: &str,
+    title: &str,
+    parents: &[String],
+) -> Result<Filed, Refused> {
     let title = kinded(tree, title);
-    let (said, wrote) = l7r_gate_task::task_add::cli_wrote(&[feature.to_owned()], tree, &title);
+    let (said, wrote) =
+        l7r_gate_task::task_add::cli_wrote_by(&[feature.to_owned()], tree, &title, parents);
     filing_of(&said, wrote)
 }
 
@@ -58,6 +65,21 @@ pub(super) fn kinded(tree: &Path, title: &str) -> String {
         return title.to_owned();
     }
     tagged(title, &carried(tree, title))
+}
+
+/// The FOLLOW parents of the finding its log line `l` records (477 T344): the tasks of the commit it is on, `<feature key> T<n>` -
+/// a finding carried from a listed task's commit joins a `make pool-run FOLLOW=1` list as that task's follow-up.
+fn parents_of(l: &serde_json::Value) -> Vec<String> {
+    let feature = l["feature"].as_str().unwrap_or_default();
+    let key: String = feature.chars().take_while(char::is_ascii_digit).collect();
+    l["tasks"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(serde_json::Value::as_str)
+        .filter(|_| !key.is_empty())
+        .map(|t| format!("{key} {t}"))
+        .collect()
 }
 
 /// A `task-add` reply read as a filing: the id it names with the text it `wrote`, or the reply's words where it names none, with
@@ -176,13 +198,29 @@ fn carry(
         .iter()
         .zip(&c.found)
         .filter(|(_, f)| f.stops == Some(false));
+    // 477 T344 (a plan review's round 2): a fix-up's own finding is on the work of the tasks whose findings it answered, so it
+    // names them as its FOLLOW parents
+    let mended: Vec<String> = c
+        .answered
+        .iter()
+        .filter_map(|a| {
+            log.iter()
+                .find(|l| l["event"] == "finding" && l["batch"] == batch && l["id"] == a.as_str())
+        })
+        .flat_map(parents_of)
+        .fold(Vec::new(), |mut out, p| {
+            if !out.contains(&p) {
+                out.push(p);
+            }
+            out
+        });
     let own = carried.map(|(id, f)| {
         let title = format!(
             "the tier review of batch {batch}: the fix-up {short}'s own finding {id} ({}, stops: no; carried as the round arbiter's ask:lane-24-fixup reads) - {}",
             f.class.word(),
             f.text
         );
-        (id.clone(), home(log, batch, &c.answered), title)
+        (id.clone(), home(log, batch, &c.answered), title, mended.clone())
     });
     let left = c.carried.iter().map(|(id, why)| {
         let line = log
@@ -195,7 +233,7 @@ fn carry(
             field("class"),
             field("text")
         );
-        (id.clone(), feature, title)
+        (id.clone(), feature, title, line.map(parents_of).unwrap_or_default())
     });
     let message = |filed: &str| {
         format!("the tier review of {batch}: the fix-up {short}'s carried findings filed as {filed} (468 T117)")
@@ -219,7 +257,7 @@ fn carry(
 fn file_each(
     (common, now): (&Path, &str),
     batch: &str,
-    items: Vec<(String, String, String)>,
+    items: Vec<(String, String, String, Vec<String>)>,
     (tree, file): (&Path, FileTask),
     mut said: String,
     message: &dyn Fn(&str) -> String,
@@ -266,7 +304,7 @@ fn file_each(
 fn file_one(
     (common, now): (&Path, &str),
     batch: &str,
-    (id, feature, title): (String, String, String),
+    (id, feature, title, parents): (String, String, String, Vec<String>),
     (tree, file): (&Path, FileTask),
     wrote: &mut own::Wrote,
     said: &mut String,
@@ -290,7 +328,7 @@ fn file_one(
         return (None, 1);
     }
     let feature = follow_ups::filed_into(&feature).to_owned(); // 477 T02: 468's and 470's findings filed into 477
-    match file(tree, &feature, &title).map(|f| {
+    match file(tree, &feature, &title, &parents).map(|f| {
         // 477 T132: the filing's own text alone is committed, never another writer's edit made meanwhile
         for (path, text) in f.wrote.inserted {
             wrote.add(tree, &path, text);
@@ -411,7 +449,7 @@ pub(crate) fn record(
                 tasks.join(" "),
                 field("text")
             );
-            Some(((*id).clone(), feature, title))
+            Some(((*id).clone(), feature, title, parents_of(l)))
         })
         .collect();
     let message = |filed: &str| {

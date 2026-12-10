@@ -254,7 +254,7 @@ pub fn cli(args: &[String]) -> Reply {
             verb @ ("tick" | "task-start" | "task-unstart" | "task-withdraw" | "task-add"
             | "task-tag" | "set-down" | "phase-read" | "builder-tree" | "builder-brief"
             | "builder-done" | "queue" | "queue-add" | "builder-next" | "closing-split"
-            | "own-split" | "pool-hold" | "pool-pause" | "pool-resume"),
+            | "own-split" | "pool-hold" | "pool-pause" | "pool-resume" | "pool-run"),
         ) => task_verb(verb, &args[1..], &here()),
         Some("land") => land_or_hand_in(&args[1..]),
         // the detached backup push of staging or develop (461 T145, plan D16), started by the swap of either ref

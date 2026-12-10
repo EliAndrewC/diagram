@@ -157,6 +157,7 @@
 {"target":"pool-index-if-stale","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"pool-pause","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"pool-resume","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
+{"target":"pool-run","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"port-integrated","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"port-rust-only","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"preflight","reason":"it acts and prints a figure only beside its own work"}

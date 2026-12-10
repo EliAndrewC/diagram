@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
+// 477 T344: the run list's follow-up knobs
 use super::{
     builder_reuse, builder_reuse_at, builders_at, clone_of, common_of, describe, env_refusal,
     fixup_partial, hand_in_base, hand_in_branch, host_io_report_only, knob, review_tier,
@@ -14,6 +15,7 @@ use super::{
     CHECK_TIER_WAIT_S, HAND_IN_BASE, HAND_IN_REF, HOST_IO_REPORT_ONLY, KNOBS, LAND_TIER_CHECKS,
     LAND_TIER_WAIT_S, LANE_DISPATCH, REVIEW_TIER, SLOT_WAIT_REPORT_ONLY, START_BASE,
 };
+use super::{whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
 use crate::builder_pool::Base;
 use crate::switches::FILE;
 use crate::tempdir::{Held, TempDir};
@@ -88,8 +90,19 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "session",
             "off",
             "off",
-            "done-ref"
+            "done-ref",
+            "2",
+            "10"
         ]
+    );
+    // 477 T344: the run list's follow-up knobs, whole numbers from 0
+    assert_eq!(whole(&common, RUN_FOLLOW_DEPTH), Ok(2));
+    assert_eq!(whole(&common, RUN_FOLLOW_CAP), Ok(10));
+    let depth = knob(RUN_FOLLOW_DEPTH).unwrap();
+    assert!(depth.takes("0").is_ok());
+    assert_eq!(
+        depth.takes("-1").unwrap_err(),
+        "run-follow-depth takes a whole number, 0 or more, not \"-1\""
     );
     // 462 T588: no record is a fresh builder a task, the rule before the knob
     assert_eq!(builder_reuse(&common), Ok(Reuse::Fresh));
@@ -176,7 +189,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap");
 }
 
 #[test]
@@ -264,7 +277,8 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
-    assert_eq!(lines.len(), 27);
+    // 477 T344: two lines a knob, run-follow-depth and run-follow-cap added
+    assert_eq!(lines.len(), 31);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"

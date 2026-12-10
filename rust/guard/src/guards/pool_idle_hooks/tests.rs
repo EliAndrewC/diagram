@@ -949,6 +949,8 @@ mod walk;
 mod briefing;
 // GUARD_EDIT_OK: 477 T346 - no tree free: the pool rule quiet before its reads, its own module (the file-scale bar)
 mod free;
+// GUARD_EDIT_OK: feature 477 T344 - the run list's Stop cases, their own module (the file-scale bar)
+mod run;
 
 /// 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing; a
 /// subagent's stop reads no pause; the resume holds it again.

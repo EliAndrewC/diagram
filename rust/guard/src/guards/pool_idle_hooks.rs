@@ -181,6 +181,10 @@ pub(crate) enum Said {
     /// Not held, recorded: the policy names a pick, but a `make builder-brief` of the clone still runs (`briefing`) - the handout
     /// the block would ask for - its pid or background task.
     Briefing(String),
+    // GUARD_EDIT_OK: feature 477 T344 - the run list done: nothing else is handed out until a new list or its end
+    /// Not held, recorded and named once: a run list (`make pool-run`, `shared::pool_hold::run`) stands and every task it names is
+    /// ticked or handed in, so nothing is handed out - its line, and the git common directory whose said-once record names it once.
+    RunDone(String, PathBuf),
 }
 
 /// The lane rule's escape, which starts its line as [`ESCAPE`] does.
@@ -579,6 +583,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         Said::Unfiled(r, _) => log("passed", r.said.trim(), "clone-refused"),
         // GUARD_EDIT_OK: feature 470 T140 - the handout's own refusal of every pick recorded as the pass's reason
         Said::Refused(why) => log("passed", why, "handout-refused"),
+        // GUARD_EDIT_OK: feature 477 T344 - a run list done recorded as the pass's reason
+        Said::RunDone(line, _) => log("passed", line, "run-done"),
         // GUARD_EDIT_OK: feature 477 T253 - a running brief's pass recorded, its pid or background task
         Said::Briefing(which) => log("passed", which, "brief-running"),
         Said::Held(i) => log(
@@ -669,6 +675,8 @@ fn waits_once(input: &Value, said: &Said) -> Option<String> {
     let (line, common, key) = match said {
         Said::Waits(r, common) => (r.line(), common, "pool-idle-base"),
         Said::Unfiled(r, common) => (r.line(), common, "pool-idle-clone"),
+        // GUARD_EDIT_OK: feature 477 T344 - the run list's done line said once while its text is unchanged
+        Said::RunDone(line, common) => (format!("pool-idle: {line}"), common, "pool-idle-run"),
         _ => return None,
     };
     #[expect(clippy::cast_possible_truncation, reason = "epoch seconds")]
@@ -759,12 +767,16 @@ pub(crate) fn judge_in(
         verdict,
         passed: over,
         refused,
+        run_done,
     } = full::walk(read, clone, builders, &skip, memory.as_ref());
     match (verdict, refused) {
         // GUARD_EDIT_OK: feature 470 T108 - a refused base holds no stop over a pick that must start at develop's base
         (_, Some(handout::Refusal::Base(r))) => passed(Said::Waits(r, common)),
         (_, Some(why)) => Said::Refused(why.said()),
-        (Verdict::Quiet, None) => passed(Said::Quiet),
+        // GUARD_EDIT_OK: feature 477 T344 - a run list done holds no stop: its line said once
+        (Verdict::Quiet, None) => {
+            passed(run_done.map_or(Said::Quiet, |l| Said::RunDone(l, common)))
+        }
         (Verdict::Unread(why), None) => passed(Said::Unread(why)),
         (Verdict::Idle(mut i), None) => {
             // GUARD_EDIT_OK: feature 477 T253 - a brief of the clone still running is the handout: read last, only over a pick it would hold
@@ -807,6 +819,7 @@ pub(crate) fn refusal(said: &Said) -> Option<String> {
         | Said::Waits(..)
         | Said::Unfiled(..)
         | Said::Refused(_)
+        | Said::RunDone(..)
         // GUARD_EDIT_OK: feature 477 T253 - a running brief says no block
         | Said::Briefing(_) => None,
         // GUARD_EDIT_OK: feature 470 T133 - a POOL_IDLE_OK over an undecided pick: the pick named, then the held block (its reason in the log alone, message-check r2)

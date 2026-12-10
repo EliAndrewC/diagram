@@ -1,0 +1,210 @@
+//! `l7r-gate pool-run` - THE POOL'S RUN LIST (477 T344; the GM 2026-12-10): `make pool-run TASKS="<F> T<n>[:<depth>] ..."
+//! [FOLLOW=1] [REASON=]` sets an allow-list over the guard's `l7r_shared::pool_hold::run` - the scheduling policy offers only those
+//! tasks, in the order given, until every one is ticked or handed in, then nothing until a new list, `make pool-run CLEAR=1` or `make
+//! pool-resume`; a bare `make pool-run` lists it. Setting it is the GM's go on what it names: the pause, if one stands, is lifted
+//! (and put back by `CLEAR=1`) and each listed task's `make pool-hold` hold with it; a name with no open box is refused. `FOLLOW=1` lets a listed task's follow-ups join the list (the knobs
+//! `run-follow-depth` and `run-follow-cap` of `make tiers`, a task's own `:<n>` over the depth).
+
+use std::fmt::Write as _;
+use std::path::Path;
+
+use l7r_gate_core::Reply;
+use l7r_shared::pool_hold::{self, run::Run};
+use l7r_shared::tiers;
+
+use crate::builder_tree::{pool, refused};
+use crate::reply;
+
+/// The reason a run is recorded with where `REASON=` gives none: the list is the GM's own choice.
+const REASON: &str = "the GM's run list";
+
+/// `l7r-gate pool-run` from `cwd`, its words read from `POOL_RUN_TASKS`, `POOL_RUN_REASON`, `POOL_RUN_CLEAR` and `POOL_RUN_FOLLOW`
+/// (the Makefile's `TASKS=`, `REASON=`, `CLEAR=` and `FOLLOW=`).
+#[must_use]
+pub fn cli(cwd: &Path) -> Reply {
+    let var = |k: &str| std::env::var(format!("POOL_RUN_{k}")).unwrap_or_default();
+    run(
+        cwd,
+        &Words {
+            tasks: var("TASKS"),
+            reason: var("REASON"),
+            clear: !var("CLEAR").is_empty(),
+            follow: var("FOLLOW"),
+        },
+        &l7r_gate_core::record::repo::utc_now(),
+    )
+}
+
+/// `make pool-run`'s words.
+#[derive(Debug, Default)]
+pub struct Words {
+    pub tasks: String,
+    pub reason: String,
+    pub clear: bool,
+    pub follow: String,
+}
+
+/// The verb over the clone of `cwd`: a run set, ended or listed (the module's doc).
+#[must_use]
+pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
+    let p = match pool(cwd) {
+        Ok(p) => p,
+        Err(no) => return refused(format!("pool-run: {no}\n")),
+    };
+    if w.clear {
+        return match pool_hold::run::clear(&p.common) {
+            Err(e) => reply(String::new(), format!("pool-run: not written - {e}\n"), 1),
+            Ok(None) => reply(
+                "pool-run: no run list stands - nothing to end\n".to_owned(),
+                String::new(),
+                0,
+            ),
+            Ok(Some(r)) => {
+                let mut out = ended("pool-run", &p.common, &r);
+                // the pause the run lifted put back: CLEAR=1 ends the list, never gives the go the pause withheld
+                if let Some(z) = &r.lifted {
+                    if let Err(e) = pool_hold::pause(&p.common, &z.reason, &z.utc) {
+                        return reply(out, format!("pool-run: the pause since {} not put back - {e}; make pool-pause REASON=\"{}\" puts it back\n", z.utc, z.reason), 1);
+                    }
+                    let _ = writeln!(out, "pool-run: the pause since {} the run lifted put back ({}) - make pool-resume gives the go", z.utc, z.reason);
+                }
+                reply(out, String::new(), 0)
+            }
+        };
+    }
+    if w.tasks.trim().is_empty() {
+        let out = pool_hold::run::read(&p.common).map_or_else(
+            || "pool-run: no run list stands - the scheduling policy hands out (make pool-run TASKS=\"<F> T<n> ...\" sets one)\n".to_owned(),
+            |r| listed(&r),
+        );
+        return reply(out, String::new(), 0);
+    }
+    let follow = match w.follow.trim() {
+        "" | "0" | "off" => false,
+        "1" | "on" => true,
+        other => {
+            return refused(format!(
+                "pool-run: FOLLOW={other} - give FOLLOW=1 to let a listed task's follow-ups join, or leave it out\n"
+            ))
+        }
+    };
+    let names = match pool_hold::run::parse(&w.tasks) {
+        Ok(n) => n,
+        Err(why) => return refused(format!("pool-run: {why}\n")),
+    };
+    // a name with no open box would count done at once, and the done line name it finished
+    let shut: Vec<&str> = names
+        .iter()
+        .map(|(n, _)| n.as_str())
+        .filter(|n| !l7r_shared::builder_queue::policy::run::open(&p.clone, n))
+        .collect();
+    if !shut.is_empty() {
+        return refused(format!(
+            "pool-run: {} - no open box in its feature's tasks.md (a wrong id or feature, or ticked already); nothing set\n",
+            shut.join(", ")
+        ));
+    }
+    let knob = |name: &str| tiers::whole(&p.common, name);
+    let (depth, cap) = match (knob(tiers::RUN_FOLLOW_DEPTH), knob(tiers::RUN_FOLLOW_CAP)) {
+        (Ok(d), Ok(c)) => (d, c),
+        (Err(e), _) | (_, Err(e)) => return refused(format!("pool-run: {e}\n")),
+    };
+    let reason = match w.reason.trim() {
+        "" => REASON,
+        r => r,
+    };
+    let mut out = String::new();
+    let mut paused_was = None;
+    // the list is the GM's go on what it names: a pause lifted, each listed task's hold lifted
+    match pool_hold::resume(&p.common) {
+        Err(e) => return reply(String::new(), format!("pool-run: not written - {e}\n"), 1),
+        Ok(Some(z)) => {
+            let _ = writeln!(
+                out,
+                "pool-run: the pause since {} lifted ({}) - the run list is the go; make pool-run CLEAR=1 puts it back",
+                z.utc, z.reason
+            );
+            paused_was = Some(z);
+        }
+        Ok(None) => {}
+    }
+    let plain: Vec<String> = names.iter().map(|(n, _)| n.clone()).collect();
+    let lifted = pool_hold::clear(&p.common, &plain);
+    if !lifted.is_empty() {
+        let _ = writeln!(
+            out,
+            "pool-run: {} lifted from make pool-hold's hold - listed, its go given",
+            lifted.join(", ")
+        );
+    }
+    // the pause lifted recorded with the run, put back when CLEAR=1 ends it
+    let set = pool_hold::run::set(&p.common, &names, (reason, utc), (follow, depth, cap))
+        .and_then(|()| paused_was.map_or(Ok(()), |z| pool_hold::run::lifted(&p.common, &z)));
+    if let Err(e) = set {
+        return reply(out, format!("pool-run: not written - {e}\n"), 1);
+    }
+    let follows = if follow {
+        format!("FOLLOW=1: a listed task's follow-ups join its end, {depth} level(s) unless a task says its own, at most {cap} joined (make tiers: run-follow-depth, run-follow-cap)")
+    } else {
+        "each task filed meanwhile is held as it is filed (FOLLOW=1 lets a listed task's follow-ups join)".to_owned()
+    };
+    let _ = writeln!(out, "pool-run: the run list set - {} - make builder-next and the pool-idle Stop offer only these, in this order, a listed task's own lane repairs with them; {follows}; when every one is ticked or handed in nothing else is handed out until make pool-run CLEAR=1 or make pool-resume", plain.join(", "));
+    reply(out, String::new(), 0)
+}
+
+/// `make builder-next`'s line of the run list the ranking `r` read: what is left of it, or that it is done and nothing else is
+/// handed out; empty where no run stands.
+pub(crate) fn next_line(r: &l7r_shared::builder_queue::policy::Ranking) -> String {
+    r.run
+        .as_ref()
+        .and_then(|s| s.done().or_else(|| s.standing()))
+        .map_or_else(String::new, |line| format!("builder-next: {line}\n"))
+}
+
+/// The run `r` listed, a line each: what it holds, and each task with its depth.
+fn listed(r: &Run) -> String {
+    let mut out = format!(
+        "pool-run: a run list stands since {} - {} (FOLLOW={}, cap {}; make pool-run CLEAR=1 ends it)\n",
+        r.utc,
+        r.reason,
+        u8::from(r.follow),
+        r.cap
+    );
+    for t in &r.tasks {
+        let depth = r.depth.get(t).copied().unwrap_or_default();
+        let joined = if r.joined.contains(t) {
+            ", a follow-up joined"
+        } else {
+            ""
+        };
+        let _ = writeln!(
+            out,
+            "pool-run: {}. {t} (depth {depth}{joined})",
+            r.tasks.iter().position(|x| x == t).unwrap_or_default() + 1
+        );
+    }
+    out
+}
+
+/// The line `verb` says of the run `r` ended under `common`: what it held, the follow-ups that joined, and the tasks filed under it
+/// still held, with the command that lifts them.
+pub(crate) fn ended(verb: &str, common: &Path, r: &Run) -> String {
+    let mut out = format!(
+        "{verb}: the run list since {} ended ({}; {} follow-up(s) joined) - the scheduling policy hands out again\n",
+        r.utc,
+        r.tasks.join(", "),
+        r.joined.len()
+    );
+    let filed: Vec<String> = pool_hold::read(common)
+        .into_iter()
+        .filter(|h| h.reason.starts_with(pool_hold::run::FILED))
+        .map(|h| h.name)
+        .collect();
+    if !filed.is_empty() {
+        let _ = writeln!(out, "{verb}: {} filed under it, still held for the GM's go - make pool-hold CLEAR=1 TASKS=\"{}\" lifts them", filed.join(", "), filed.join(" "));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests;

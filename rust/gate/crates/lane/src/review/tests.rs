@@ -451,8 +451,10 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     let changes = [change("aaa111", "461"), change("bbb222", "462")];
     tier_review::record(common, "t", "b1", &changes, review).unwrap();
     let asked = RefCell::new(Vec::new());
-    let file = |_: &Path, f: &str, t: &str| {
+    let by = RefCell::new(Vec::new());
+    let file = |_: &Path, f: &str, t: &str, p: &[String]| {
         asked.borrow_mut().push((f.to_owned(), t.to_owned()));
+        by.borrow_mut().push(p.to_vec());
         if t.contains("refused") {
             Err(crate::review::Refused::from("task-add: refused"))
         } else {
@@ -476,6 +478,8 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     let t = &asked[0].1;
     let own = t.contains("fix-up fff999's own finding f2 (edge, stops: no");
     assert!(own, "{t}");
+    // 477 T344: a fix-up's own findings name the tasks of the findings it answered (f1, on 461 T1) as their FOLLOW parents
+    assert_eq!(by.into_inner()[0], ["461 T1"]);
     assert_eq!(run(&["state", "b1"], common, common).code, 0);
     // one that stops: red, nothing filed; findings answered across two features file under HOME
     let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-stops");
@@ -532,7 +536,7 @@ fn a_fix_up_s_own_finding_on_a_468_and_470_batch_is_filed_into_477() {
     let review = "FINDING aaa | edge | dependent: no | occurred: no | x\nFINDING bbb | edge | dependent: no | occurred: no | y\nVERDICT: FINDINGS\n";
     tier_review::record(common, "t", "b1", &changes, review).unwrap();
     let asked = RefCell::new(Vec::new());
-    let file = |_: &Path, f: &str, _: &str| {
+    let file = |_: &Path, f: &str, _: &str, _: &[String]| {
         asked.borrow_mut().push(f.to_owned());
         Ok(crate::review::Filed::bare("T9"))
     };
@@ -570,7 +574,7 @@ fn a_red_fix_up_checks_carried_finding_is_filed_beside_the_one_that_stops() {
     )
     .unwrap();
     let asked = RefCell::new(Vec::new());
-    let file = |_: &Path, f: &str, t: &str| {
+    let file = |_: &Path, f: &str, t: &str, _: &[String]| {
         asked.borrow_mut().push((f.to_owned(), t.to_owned()));
         Ok(crate::review::Filed::bare("T9"))
     };
@@ -602,7 +606,7 @@ fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_rep
     );
     assert_eq!(super::filed_id("task-add: refused\n"), None);
     let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-file");
-    let why = super::file_task(dir.path(), "9999", "a title")
+    let why = super::file_task(dir.path(), "9999", "a title", &[])
         .unwrap_err()
         .why;
     assert!(why.contains("task-add: "), "{why}");
@@ -672,7 +676,7 @@ fn a_fix_up_check_leaving_open_a_finding_that_stops_nothing_is_green_and_files_i
     let review = "FINDING aaa | scope | dependent: no | occurred: no | T228's box still claims part (3)\nVERDICT: FINDINGS\n";
     tier_review::record(common, "t", "lane-34", &changes, review).unwrap();
     let asked = RefCell::new(Vec::new());
-    let file = |_: &Path, f: &str, t: &str| {
+    let file = |_: &Path, f: &str, t: &str, _: &[String]| {
         asked.borrow_mut().push((f.to_owned(), t.to_owned()));
         Ok(crate::review::Filed::bare("T240"))
     };
@@ -712,7 +716,7 @@ fn an_open_finding_of_no_change_s_commit_is_filed_under_the_home_feature() {
     let review = "FINDING aaa | scope | dependent: no | occurred: no | a line\nVERDICT: FINDINGS\n";
     tier_review::record(common, "t", "lane-34", &changes, review).unwrap();
     let asked = RefCell::new(Vec::new());
-    let file = |_: &Path, f: &str, _: &str| {
+    let file = |_: &Path, f: &str, _: &str, _: &[String]| {
         asked.borrow_mut().push(f.to_owned());
         Ok(crate::review::Filed::bare("T240"))
     };
@@ -839,7 +843,7 @@ fn a_finding_the_fix_up_deferred_to_a_filed_task_stays_answered_when_the_fix_up_
     let review = "FINDING 93b9c6eb54 | prose | dependent: no | occurred: no | docs/guards.md still says hourly\n\
                   FINDING 93b9c6eb54 | scope | dependent: no | occurred: yes | no after figure\nVERDICT: FINDINGS\n";
     tier_review::record(common, "t", "lane-125", &changes, review).unwrap();
-    let file = |_: &Path, _: &str, _: &str| Ok(crate::review::Filed::bare("T116"));
+    let file = |_: &Path, _: &str, _: &str, _: &[String]| Ok(crate::review::Filed::bare("T116"));
     let check = common.join("c1");
     let reply = "ANSWERED f1 | the row restated\nOPEN f2 | stops: no | the after figure needs T106 live\nVERDICT: FINDINGS\nSTOPS: no\n";
     std::fs::write(&check, reply).unwrap();
@@ -879,7 +883,7 @@ fn a_deferral_the_log_cannot_take_is_said() {
     let review = "FINDING aaa | scope | dependent: no | occurred: no | a line\nVERDICT: FINDINGS\n";
     tier_review::record(common, "t", "lane-1", &changes, review).unwrap();
     let log = tier_review::path(common);
-    let file = |_: &Path, _: &str, _: &str| {
+    let file = |_: &Path, _: &str, _: &str, _: &[String]| {
         std::fs::remove_file(&log).unwrap();
         std::fs::create_dir(&log).unwrap();
         Ok(crate::review::Filed::bare("T9"))
@@ -915,7 +919,7 @@ fn a_fix_up_check_s_trivial_findings_are_folded_into_the_next_fix_up_and_a_real_
                   FINDING 93b9c6eb54 | prose | dependent: no | occurred: no | GUARD_EDIT_OK sits unbackticked in a doc comment\nVERDICT: FINDINGS\n";
     tier_review::record(common, "t", "lane-125", &changes, review).unwrap();
     let asked = RefCell::new(Vec::new());
-    let file = |_: &Path, f: &str, t: &str| {
+    let file = |_: &Path, f: &str, t: &str, _: &[String]| {
         asked.borrow_mut().push((f.to_owned(), t.to_owned()));
         Ok(crate::review::Filed::bare("T200"))
     };
@@ -969,7 +973,7 @@ fn a_fold_the_log_cannot_take_is_said() {
         "FINDING aaa | prose | dependent: no | occurred: no | a doc line\nVERDICT: FINDINGS\n";
     tier_review::record(common, "t", "lane-1", &changes, review).unwrap();
     let log = tier_review::path(common);
-    let file = |_: &Path, _: &str, _: &str| {
+    let file = |_: &Path, _: &str, _: &str, _: &[String]| {
         std::fs::remove_file(&log).unwrap();
         std::fs::create_dir(&log).unwrap();
         Err(crate::review::Refused::from("refused"))

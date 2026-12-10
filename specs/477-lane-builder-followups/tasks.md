@@ -58,6 +58,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T362 [kind: local/tooling] a promotion's tick misses develop on specs/<f>/archive/INDEX.md, which no merge rule takes (2026-12-10 twice: check-2238 477 T246, check-2244 477 T353; each ticked by hand with make tick) - give archive/INDEX.md and index.json a merge rule (regenerate from the archive parts, as tasks_union does for tasks.md)
       research: rendering
+- [ ] T350 make pool-run takes a listed task with no open box as already done (477 T344): a typo in TASKS= (a wrong id or feature) ends the run early with a done line that names it as finished - refuse at set time each name whose feature or open box is missing, in rust/gate/crates/task/src/pool_hold/run.rs's run() after pool_hold::run::parse, a test beside rust/gate/crates/task/src/pool_hold/run/tests.rs
+      research: rendering
+- [ ] T351 a finding the lane's carry files from a listed task's commit is no FOLLOW parent of make pool-run (477 T344): only filings from the parent's own pool tree join a FOLLOW=1 run, so a batch finding carried from that task's commit is held instead of joining - pass the carried finding's task as a parent to l7r_shared::pool_hold::hold_filed_by from the lane crate's review::carry
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

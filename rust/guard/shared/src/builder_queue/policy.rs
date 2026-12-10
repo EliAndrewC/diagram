@@ -80,7 +80,8 @@ use spec_reads::{boxes, boxes_by};
 mod ranked; // GUARD_EDIT_OK: feature 470 T148 - the one reader moved out for the file-scale bar
 pub use ranked::{ranked, ranked_in};
 pub mod kept; // GUARD_EDIT_OK: 477 T335 - the pool-idle Stop's ranking kept across Stops while no input it reads changes
-pub mod unpromoted; // GUARD_EDIT_OK: feature 468 T186 - work whose line develop lacks, passed over at start-base develop
+pub mod run;
+pub mod unpromoted; // GUARD_EDIT_OK: feature 468 T186 - work whose line develop lacks, passed over at start-base develop // GUARD_EDIT_OK: feature 477 T344 - the run list's allow-list and order (make pool-run)
 
 /// The record, relative to the clone's top.
 pub const FILE: &str = "docs/settings/builder-policy.txt";
@@ -625,11 +626,14 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
     let perf: BTreeSet<String> = g.unlisted.iter().map(|u| u.tasks.clone()).collect();
     let mut keys: BTreeSet<String> = p.features.keys().filter(|k| forward(k)).cloned().collect();
     keys.extend(g.unqueued.iter().cloned());
+    // GUARD_EDIT_OK: feature 477 T344 - a task the run list names is put forward whatever its feature's form or class
+    let run: BTreeSet<String> = run::listed(g).into_iter().collect();
     // GUARD_EDIT_OK: feature 461 T81 - an unlisted bugfix of any active feature named with its class, as performance's is
-    let classed = |t: &String| perf.contains(t) || g.bugfixes.contains(t);
+    let classed = |t: &String| perf.contains(t) || g.bugfixes.contains(t) || run.contains(t);
     keys.extend(
         perf.iter()
             .chain(&g.bugfixes)
+            .chain(&run)
             .filter_map(|t| t.split(' ').next().map(str::to_owned)),
     );
     let mut out = Vec::new();
@@ -845,6 +849,10 @@ pub struct Ranking {
     pub offered: super::repairs::Offer,
     /// Every spec file read, by its path in the clone, which [`asked`] reads before the file (472 T31).
     pub specs: BTreeMap<PathBuf, String>,
+    // GUARD_EDIT_OK: feature 477 T344 - the run list standing when the ranking was read, and what is left of it
+    /// The run list standing when it was read, with what is left of it (477 T344, [`run`]); none where none stands.
+    #[serde(default)]
+    pub run: Option<run::State>,
 }
 
 /// THE WORK A BRIEF OR A START ASKS FOR (461 T82), as the ranking would hold it: `tasks` of the feature keyed `key` in the clone at
@@ -919,7 +927,12 @@ pub fn departs_from<'a>(
     }
     let member = |t: &String| {
         let w = asked(clone, key, std::slice::from_ref(t), &r.specs);
-        rank(&r.read.policy, vec![w], &r.held, "").pop()
+        let mut one = rank(&r.read.policy, vec![w], &r.held, "");
+        // GUARD_EDIT_OK: feature 477 T344 - under a run list a member ranks by its place in it, off the list last
+        if let Some(s) = &r.run {
+            run::order(&mut one, &s.run);
+        }
+        one.pop()
     };
     tasks
         .iter()

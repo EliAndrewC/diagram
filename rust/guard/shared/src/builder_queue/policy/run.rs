@@ -1,0 +1,163 @@
+//! THE RUN LIST IN THE RANKING (477 T344, [`crate::pool_hold::run`]): while `make pool-run TASKS=` stands, the ranking offers only
+//! the tasks it lists, in the GM's order, and the lane repairs of a listed task (or a repair listed by its id); every other piece of
+//! work is passed over, said as off the list ([`confine`]). A listed task is put forward whatever its feature's form or class
+//! ([`listed`], read by `unlisted_of`), every other check standing as before - a ruling, a parked stage, a wait, a held tree's
+//! paths, a hand-in already made. Its rank is its place in the list, an owed repair first as ever ([`order`]), so the brief's
+//! departure test ranks a task off the list, or later in it, below the pick. A listed task ticked or handed in is skipped; when every
+//! one is, the run is DONE and its line ([`State::done`]) is what `make builder-next` and the pool-idle Stop say. A small listed task
+//! joins no bundle: a bundle would hand out a later task before its turn.
+// GUARD_EDIT_OK: feature 477 T344 - adding an operation, the run list's allow-list and order in the ranking
+
+use std::path::Path;
+
+use super::{boxes, boxes_by, dir_of, Ground, Passed, Ranked, Source, Work};
+use crate::pool_hold::run::Run;
+
+/// The run standing and what is left of it, as a ranking read it.
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+pub struct State {
+    /// The run list as recorded.
+    pub run: Run,
+    /// Its tasks not yet ticked or handed in, in its order (an in-flight task among them).
+    pub left: Vec<String>,
+}
+
+impl State {
+    /// The line saying the run is done, none while a listed task is left and it runs. It counts
+    /// the follow-ups that joined.
+    #[must_use]
+    pub fn done(&self) -> Option<String> {
+        let r = &self.run;
+        let joined = match r.joined.len() {
+            0 if !r.follow => String::new(),
+            n => format!(", {n} follow-up(s) joined"),
+        };
+        let then = "nothing else is handed out until make pool-run TASKS=\"...\" names a new list, or make pool-resume (or make pool-run CLEAR=1) returns the pool to the scheduling policy";
+        self.left.is_empty().then(|| {
+            format!(
+                "the run list is done ({}{joined}): {then}",
+                r.tasks.join(", ")
+            )
+        })
+    }
+
+    /// The line naming what is left of the run, none once it is done.
+    #[must_use]
+    pub fn standing(&self) -> Option<String> {
+        (!self.left.is_empty()).then(|| {
+            format!(
+                "the run list stands, {} of {} left: {} (make pool-run lists it, make pool-run CLEAR=1 ends it)",
+                self.left.len(),
+                self.run.tasks.len(),
+                self.left.join(", ")
+            )
+        })
+    }
+}
+
+/// Why a piece of work off the list is passed over.
+pub const OFF: &str =
+    "not on the run list, make pool-run (make pool-run CLEAR=1 or make pool-resume ends it)";
+
+/// The run standing over the clone `g` reads, if any.
+fn standing(g: &Ground) -> Option<Run> {
+    crate::pool_hold::run::read(&super::super::common_of(g.clone))
+}
+
+/// The tasks the run lists, `<key> <task>` (a repair's id left out): put forward by `unlisted_of` whatever their feature's form.
+pub(super) fn listed(g: &Ground) -> Vec<String> {
+    standing(g)
+        .map(|r| r.tasks.into_iter().filter(|t| t.contains(' ')).collect())
+        .unwrap_or_default()
+}
+
+/// Is the work `w` the run's: a listed task, or a repair listed by its id or of a listed task?
+fn ours(run: &Run, w: &Work) -> bool {
+    let id = match &w.source {
+        Source::Repair(id) => Some(id.as_str()),
+        _ => None,
+    };
+    id.is_some_and(|id| run.place(id).is_some())
+        || w.tasks
+            .iter()
+            .any(|t| run.place(&format!("{} {t}", w.key)).is_some())
+}
+
+/// THE ALLOW-LIST: where a run stands, each piece of `out` that is not the run's dropped, said in `passed` as [`OFF`], and the run's
+/// own joining no bundle; with what is left of the run. None where no run stands.
+pub(super) fn confine(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>) -> Option<State> {
+    let run = standing(g)?;
+    out.retain_mut(|w| {
+        if ours(&run, w) {
+            w.touches = None;
+            return true;
+        }
+        passed.push(Passed {
+            name: w.name(),
+            why: OFF.to_owned(),
+        });
+        false
+    });
+    let left = run
+        .tasks
+        .iter()
+        .filter(|name| {
+            let Some((key, id)) = name.split_once(' ') else {
+                return false;
+            };
+            let open = dir_of(g.clone, key)
+                .is_some_and(|d| boxes(&d, g.reads).0.iter().any(|(t, _)| t == id));
+            open && !g.on_main.contains(*name) && !g.uncarried.contains(&format!("{key}-{id}"))
+        })
+        .cloned()
+        .collect();
+    Some(State { run, left })
+}
+
+/// Whether the listed `name` (`477 T344`) has an open box in its feature's tasks under `clone`, as the ranking reads them: `make
+/// pool-run` refuses a name with none (a plan review of 477 T344: a typo counted done, and the done line named it finished). A
+/// repair's id (`r224`) is the lane's, never a box: always open here.
+#[must_use]
+pub fn open(clone: &Path, name: &str) -> bool {
+    let Some((key, id)) = name.split_once(' ') else {
+        return true;
+    };
+    dir_of(clone, key).is_some_and(|d| {
+        boxes_by(&|n| crate::builder_queue::facts::spec_text(&d, n))
+            .0
+            .iter()
+            .any(|(t, _)| t == id)
+    })
+}
+
+/// The run's place of the work `w`: its first listed task's, or its repair id's; none off the list.
+fn place(run: &Run, w: &Work) -> Option<usize> {
+    let by_id = match &w.source {
+        Source::Repair(id) => run.place(id),
+        _ => None,
+    };
+    w.tasks
+        .iter()
+        .filter_map(|t| run.place(&format!("{} {t}", w.key)))
+        .chain(by_id)
+        .min()
+}
+
+/// THE GM'S ORDER: each of `ranked` given its rank under the run - an owed repair first as the policy ranks it (0), then the list's
+/// order (1 on), work off the list last - and sorted by it.
+pub fn order(ranked: &mut [Ranked], run: &Run) {
+    for r in ranked.iter_mut() {
+        if matches!(r.work.source, Source::Repair(_)) {
+            continue;
+        }
+        let at = place(run, &r.work);
+        r.key.0 = at.map_or(usize::MAX, |n| n + 1);
+        r.key.1 = std::cmp::Reverse(None);
+        r.key.2 = 0;
+        if let Some(n) = at {
+            r.why = format!("place {} of the run list, make pool-run", n + 1);
+            r.short.clone_from(&r.why);
+        }
+    }
+    ranked.sort_by(|a, b| a.key.cmp(&b.key));
+}

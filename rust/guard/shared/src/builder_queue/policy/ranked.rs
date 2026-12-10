@@ -93,10 +93,17 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &crate::lane_wake::Reading) -
     };
     // 472 T13: and the features the ground puts forward, read in one more before the gather asks them
     reads.preload(&spec_reads::ground(&ground));
-    let (work, passed) = gather_passed(&read.policy, &ground, &boards);
+    let (mut work, mut passed) = gather_passed(&read.policy, &ground, &boards);
+    // GUARD_EDIT_OK: feature 477 T344 - a run list standing: only its work offered, in its order
+    let run = run::confine(&mut work, &ground, &mut passed);
     let oversized = set_aside(&boards);
+    let mut work = rank(&read.policy, work, &held, prefer);
+    if let Some(s) = &run {
+        run::order(&mut work, &s.run);
+    }
     Ranking {
-        work: rank(&read.policy, work, &held, prefer),
+        run,
+        work,
         oversized,
         passed,
         offered,

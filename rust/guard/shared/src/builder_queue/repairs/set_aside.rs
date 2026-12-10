@@ -33,6 +33,8 @@ pub(in crate::builder_queue) struct Reader<'a> {
     common: &'a Path,
     hold: Vec<Held>,
     passes: Vec<Pass>,
+    // GUARD_EDIT_OK: feature 477 T344 - the run list, which passes over every repair not of its own tasks
+    run: Option<crate::pool_hold::run::Run>,
     pending: Option<Vec<Value>>,
     open: BTreeMap<String, Vec<(String, String)>>,
 }
@@ -43,6 +45,8 @@ impl<'a> Reader<'a> {
             common,
             hold: pool_hold::read(common),
             passes: sched_pass::read(common),
+            // GUARD_EDIT_OK: feature 477 T344 - the run list read once an offer
+            run: crate::pool_hold::run::read(common),
             pending: None,
             open: BTreeMap::new(),
         }
@@ -73,6 +77,17 @@ impl<'a> Reader<'a> {
                 "held, make pool-hold ({}; make pool-hold CLEAR=1 TASKS=\"{}\" lifts it)",
                 h.reason, r.id
             ));
+        }
+        // GUARD_EDIT_OK: feature 477 T344 - under a run list only a repair listed by its id, or of a listed task, is offered, so the
+        // handout's yield and the memory line's room are never kept for one the run does not work
+        if let Some(run) = &self.run {
+            let listed = run.place(&r.id).is_some()
+                || r.tasks
+                    .iter()
+                    .any(|t| run.place(&format!("{} {t}", r.key)).is_some());
+            if !listed {
+                return Some(crate::builder_queue::policy::run::OFF.to_owned());
+            }
         }
         if self.passes.iter().any(|p| p.name == r.id) {
             let state = self.state(r);

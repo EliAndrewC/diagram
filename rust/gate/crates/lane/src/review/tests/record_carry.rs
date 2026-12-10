@@ -63,7 +63,7 @@ impl World {
     /// refused): what the record said, its code, and the filings asked.
     fn record(&self, id: &str, name: &str, text: &str) -> (String, i32, Vec<(String, String)>) {
         let asked = RefCell::new(Vec::new());
-        let file = |_: &Path, f: &str, t: &str| {
+        let file = |_: &Path, f: &str, t: &str, _: &[String]| {
             asked.borrow_mut().push((f.to_owned(), t.to_owned()));
             if t.contains("refused") {
                 Err(crate::review::Refused::from("task-add: refused"))
@@ -173,4 +173,28 @@ fn an_edge_finding_alone_is_green_at_once_and_a_refused_filing_stays_red() {
         w.state("lane-3").stdout,
         "tier review: lane-3 red - review f3 edge\n"
     );
+}
+
+/// 477 T344: a finding carried from a hand-in's commit is filed with that commit's tasks as its FOLLOW parents, so a `make pool-run
+/// FOLLOW=1` list takes it as the listed task's follow-up; a finding on a commit of no task names none.
+#[test]
+fn a_carried_finding_names_its_commit_s_tasks_as_its_parents() {
+    let w = World::new("lane-review-parents");
+    let named = RefCell::new(Vec::new());
+    let file = |_: &Path, _: &str, _: &str, p: &[String]| {
+        named.borrow_mut().push(p.to_vec());
+        Ok(crate::review::Filed::bare("T9"))
+    };
+    let p = w.root().join("r1");
+    let text = format!(
+        "FINDING {} | edge | dependent: no | occurred: no | an empty list passes\n\
+         FINDING {} | edge | dependent: no | occurred: no | no task's commit\nVERDICT: FINDINGS\n",
+        &w.a[..8],
+        &w.c[..8]
+    );
+    std::fs::write(&p, text).unwrap();
+    let (said, code) =
+        crate::review::record(&w.common(), w.root(), "u", "lane-1", &p, &[], &file).unwrap();
+    assert_eq!(code, 0, "{said}");
+    assert_eq!(named.into_inner(), [vec!["468 T01".to_owned()], Vec::new()]);
 }

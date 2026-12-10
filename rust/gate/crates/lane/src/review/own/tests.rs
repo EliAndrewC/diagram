@@ -46,6 +46,7 @@ fn file_box(
     tree: &Path,
     _: &str,
     title: &str,
+    _: &[String],
 ) -> Result<crate::review::Filed, crate::review::Refused> {
     let tasks = tree.join("specs/461-x/tasks.md");
     let text = std::fs::read_to_string(&tasks).unwrap();
@@ -117,7 +118,7 @@ fn a_filing_that_does_not_lay_on_head_is_left_written_and_said() {
         "specs/461-x/tasks.md",
         &TASKS.replace("GM review", "GM review, moved"),
     );
-    let file = |t: &Path, _: &str, _: &str| {
+    let file = |t: &Path, _: &str, _: &str, _: &[String]| {
         let tasks = t.join("specs/461-x/tasks.md");
         std::fs::write(
             &tasks,
@@ -289,14 +290,14 @@ fn another_writer_s_edits_made_while_the_carry_files_stay_out_of_its_commit() {
     let common = scratch("carry-own-midway-common");
     let check = checked(&common);
     let dir = tree("carry-own-midway");
-    let file = |t: &Path, feature: &str, title: &str| {
+    let file = |t: &Path, feature: &str, title: &str, _: &[String]| {
         // the other writer, between the carry's read and its commit: a line rewritten, the box beside the carry's taken out, a line added
         let tasks = TASKS
             .replace("T01 a", "T01 a, edited")
             .replace("- [ ] T02 b\n", "");
         put(t, "specs/461-x/tasks.md", &tasks);
         put(t, "specs/461-x/plan.md", "## T01 a\n\n- a history line\n");
-        file_box(t, feature, title)
+        file_box(t, feature, title, &[])
     };
     let (said, code) =
         super::super::fixed((&common, &dir), "u", "lane-125", "fff999", &check, &file).unwrap();
@@ -368,7 +369,7 @@ fn what_the_filing_s_archive_step_moved_is_committed_with_it() {
         TASKS.replace("T01 a", "T01 a, edited")
     );
     put(&dir, "specs/461-x/tasks.md", &edited);
-    let file = |t: &Path, feature: &str, title: &str| {
+    let file = |t: &Path, feature: &str, title: &str, _: &[String]| {
         let d = t.join("specs/461-x");
         let (tasks, done, flat) = (
             d.join("tasks.md"),
@@ -380,7 +381,7 @@ fn what_the_filing_s_archive_step_moved_is_committed_with_it() {
         std::fs::write(&tasks, &after).unwrap();
         std::fs::write(&done, "- [x] T03 done\n").unwrap();
         std::fs::remove_file(&flat).unwrap();
-        let mut filed = file_box(t, feature, title)?;
+        let mut filed = file_box(t, feature, title, &[])?;
         filed.wrote.moved = vec![
             Moved {
                 path: tasks,
@@ -471,30 +472,33 @@ fn a_refused_filing_s_archive_moves_are_committed_all_the_same() {
     );
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "a ticked box"]);
-    let file =
-        |t: &Path, _: &str, _: &str| -> Result<crate::review::Filed, crate::review::Refused> {
-            let d = t.join("specs/461-x");
-            let (tasks, done) = (d.join("tasks.md"), d.join("tasks-done.md"));
-            let before = std::fs::read_to_string(&tasks).unwrap();
-            let after = before.replace("- [x] T03 done\n", "");
-            std::fs::write(&tasks, &after).unwrap();
-            std::fs::write(&done, "- [x] T03 done\n").unwrap();
-            Err(crate::review::Refused {
-                why: "task-add: refused, nothing written - quick".to_owned(),
-                moved: vec![
-                    Moved {
-                        path: tasks,
-                        before: Some(before),
-                        after: Some(after),
-                    },
-                    Moved {
-                        path: done,
-                        before: None,
-                        after: Some("- [x] T03 done\n".to_owned()),
-                    },
-                ],
-            })
-        };
+    let file = |t: &Path,
+                _: &str,
+                _: &str,
+                _: &[String]|
+     -> Result<crate::review::Filed, crate::review::Refused> {
+        let d = t.join("specs/461-x");
+        let (tasks, done) = (d.join("tasks.md"), d.join("tasks-done.md"));
+        let before = std::fs::read_to_string(&tasks).unwrap();
+        let after = before.replace("- [x] T03 done\n", "");
+        std::fs::write(&tasks, &after).unwrap();
+        std::fs::write(&done, "- [x] T03 done\n").unwrap();
+        Err(crate::review::Refused {
+            why: "task-add: refused, nothing written - quick".to_owned(),
+            moved: vec![
+                Moved {
+                    path: tasks,
+                    before: Some(before),
+                    after: Some(after),
+                },
+                Moved {
+                    path: done,
+                    before: None,
+                    after: Some("- [x] T03 done\n".to_owned()),
+                },
+            ],
+        })
+    };
     let (said, code) =
         super::super::fixed((&common, &dir), "u", "lane-125", "fff999", &check, &file).unwrap();
     assert_eq!(code, 1, "{said}");

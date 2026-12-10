@@ -57,6 +57,8 @@ use crate::{raised, read_strict, reply, write_file, Reply};
 #[cfg(test)]
 use id::RESERVED;
 use id::{next_id, release, reserve};
+use parents::parents;
+pub use parents::{cli_wrote_by, PARENTS};
 
 /// The usage line, said where `F=` is not one word or the title is empty.
 const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FILES=\"<paths>\"] [FOLD_INTO=T<n>]\n";
@@ -534,7 +536,7 @@ fn kept(
         .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));
     let ended = ended(at, released, &filing.tid, || drop(marked), said, env);
     let ended = fold::told(root, d, &filing.tid, title, env, ended);
-    closed(d, &filing.tid, paused(root, d, &filing.tid, ended))
+    closed(d, &filing.tid, paused(root, d, &filing.tid, ended, env))
 }
 
 /// A filing's end under the tree's lock, after any hand-in that set it aside (468 T36), its in-flight mark removed by `unmark`: a
@@ -592,14 +594,17 @@ fn closed(d: &Path, tid: &str, mut said: Reply) -> Reply {
 
 /// A filing kept (`said` green) while the pool is paused (468 T140, `make pool-pause`) or `make pool-hold FILINGS=on` stands (468
 /// T146): the task held as it is filed, its line after `said`'s; a hold that cannot be written said too, the filing kept.
-fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply) -> Reply {
+fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply {
     let Some(common) = common_dir(root).filter(|_| said.code == 0) else {
         return said;
     };
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let number: String = name.chars().take_while(char::is_ascii_digit).collect();
     let utc = l7r_gate_core::record::repo::utc_now();
-    match l7r_shared::pool_hold::hold_filed(&common, &format!("{number} {tid}"), &utc) {
+    // 477 T344: the tasks the filing tree is held for, and those its caller names, a run list's FOLLOW=1 parents
+    let parents = parents(&common, root, env);
+    match l7r_shared::pool_hold::hold_filed_by(&common, &format!("{number} {tid}"), &utc, &parents)
+    {
         Ok(Some(line)) => said.stdout.push_str(&line),
         Ok(None) => {}
         Err(e) => {
@@ -970,6 +975,7 @@ mod held;
 mod id;
 pub mod in_flight;
 mod kind;
+mod parents;
 mod quick;
 mod released;
 pub mod trivial;

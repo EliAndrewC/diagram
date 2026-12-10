@@ -152,15 +152,45 @@ fn write(common: &Path, held: &[Held]) -> Result<(), String> {
     )
 }
 
-/// The hold's file written whole: the pause and the hold on filing (each if any) and the tasks; removed where none stands.
+/// The hold's file written whole: the pause and the hold on filing (each if any) and the tasks; the run list (477 T344) kept as it
+/// stands; removed where none stands.
 fn write_all(
     common: &Path,
     pause: Option<&Pause>,
     on_file: Option<&Pause>,
     held: &[Held],
 ) -> Result<(), String> {
+    write_full(common, pause, on_file, held, run::read(common).as_ref())
+}
+
+// GUARD_EDIT_OK: feature 477 T344 - the run list written beside the pause, the hold on filing and the tasks held
+/// The run list set to `r`, or ended where none, the rest of the hold's file kept.
+fn write_run(common: &Path, r: Option<&run::Run>) -> Result<(), String> {
+    write_full(
+        common,
+        paused(common).as_ref(),
+        filings(common).as_ref(),
+        &read(common),
+        r,
+    )
+}
+
+/// The hold's file as a value, `Null` where it is absent or does not parse.
+fn raw(common: &Path) -> Value {
+    let text = std::fs::read_to_string(path(common)).unwrap_or_default();
+    serde_json::from_str(&text).unwrap_or(Value::Null)
+}
+
+/// [`write_all`] with the run list given.
+fn write_full(
+    common: &Path,
+    pause: Option<&Pause>,
+    on_file: Option<&Pause>,
+    held: &[Held],
+    run: Option<&run::Run>,
+) -> Result<(), String> {
     let p = path(common);
-    if held.is_empty() && pause.is_none() && on_file.is_none() {
+    if held.is_empty() && pause.is_none() && on_file.is_none() && run.is_none() {
         return match std::fs::remove_file(&p) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
                 Err(format!("{}: {e}", p.display()))
@@ -178,6 +208,10 @@ fn write_all(
     }
     if let Some(f) = on_file {
         v[ON_FILE] = json!({"reason": f.reason, "utc": f.utc});
+    }
+    // GUARD_EDIT_OK: feature 477 T344 - the run list written with the rest of the hold's file
+    if let Some(r) = run {
+        v[run::KEY] = run::value(r);
     }
     // through a scratch file and a rename (468 T140): a Stop hook reading it never meets a torn file
     let scratch = scratch(common);
@@ -228,7 +262,7 @@ pub fn clear(common: &Path, names: &[String]) -> Vec<String> {
 /// go, listed by the resume with the command that lifts them. WHY: from 15:40Z on 2026-12-03, the run stopped, every newly filed task
 /// (470 T86-T89, T91; 472 T37-T39; 468 T138, T139) blocked the coordinator's Stop once each, ~10 forced turns spent on
 /// `make pool-hold` alone. A damaged file is no pause (as it holds no task: [`read`]).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Pause {
     /// Why, in the session's words.
     pub reason: String,
@@ -329,6 +363,49 @@ pub fn filings_off(common: &Path) -> Result<Option<Pause>, String> {
 /// # Errors
 /// The hold file's path and the write's error, where it cannot be written.
 pub fn hold_filed(common: &Path, name: &str, utc: &str) -> Result<Option<String>, String> {
+    hold_filed_by(common, name, utc, &[])
+}
+
+// GUARD_EDIT_OK: feature 477 T344 - a filing by a listed task's builder joins the run list under FOLLOW=1
+/// [`hold_filed`] for a task filed by the builder of `parents` (the tasks its tree holds, `477 T343`): under a run list with
+/// `FOLLOW=1` such a follow-up joins the list where a parent has depth left (477 T344, [`run::joined`]), its line saying so, in
+/// place of its hold; past the run's cap it stops the run and is held. The pause comes first: under it every filing is held.
+///
+/// # Errors
+/// The hold file's path and the write's error, where it cannot be written.
+pub fn hold_filed_by(
+    common: &Path,
+    name: &str,
+    utc: &str,
+    parents: &[String],
+) -> Result<Option<String>, String> {
+    if paused(common).is_none() {
+        if let Some(mut r) = run::read(common) {
+            let follow = run::joined(&mut r, name, parents);
+            if matches!(follow, run::Follow::Joined { .. }) {
+                write_run(common, Some(&r))?;
+            }
+            match follow {
+                run::Follow::Joined { parent, depth } => {
+                    return Ok(Some(format!(
+                        "pool-run: {name} joins the end of the run list, a follow-up of {parent} (depth left {depth}) - make pool-run lists it\n"
+                    )));
+                }
+                run::Follow::Capped(line) => {
+                    set(
+                        common,
+                        &[name.to_owned()],
+                        &format!("{} - {}", run::FILED, r.reason),
+                        utc,
+                    )?;
+                    return Ok(Some(format!(
+                        "pool-run: {line} - make pool-hold CLEAR=1 TASKS=\"{name}\" lifts it\n"
+                    )));
+                }
+                run::Follow::Held => {}
+            }
+        }
+    }
     let (why, stands) = if let Some(z) = paused(common) {
         (
             format!("{FILED} - {}", z.reason),
@@ -345,6 +422,15 @@ pub fn hold_filed(common: &Path, name: &str, utc: &str) -> Result<Option<String>
                 f.reason
             ),
         )
+    // GUARD_EDIT_OK: feature 477 T344 - a filing held as it is filed while the run list stands, as under the pause
+    } else if let Some(r) = run::read(common) {
+        (
+            format!("{} - {}", run::FILED, r.reason),
+            format!(
+                "make pool-run's list stands ({}); its end keeps it held",
+                r.reason
+            ),
+        )
     } else {
         return Ok(None);
     };
@@ -356,6 +442,8 @@ pub fn hold_filed(common: &Path, name: &str, utc: &str) -> Result<Option<String>
 
 // GUARD_EDIT_OK: feature 477 T283 - adding an operation, the process reviewer's notes' held tasks read as a pool hold
 pub mod reviewer;
+// GUARD_EDIT_OK: feature 477 T344 - adding an operation, the pool's run list (make pool-run), an allow-list beside the hold
+pub mod run;
 
 #[cfg(test)]
 mod tests;

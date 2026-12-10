@@ -934,6 +934,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
     }
     out += &s.rest;
     if verb == "builder-next" {
+        out += &crate::pool_hold::run::next_line(&r); // 477 T344: the run list's left or done line
         let trees = builder_pool::read(&p.common);
         let free = trees.iter().filter(|t| t.free()).count();
         // 468 T219: the lane's runners' own builders are outside the count, said apart

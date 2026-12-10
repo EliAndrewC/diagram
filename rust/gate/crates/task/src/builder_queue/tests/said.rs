@@ -117,3 +117,30 @@ fn builder_next_lists_a_repair_set_aside_over_an_hour() {
     let want = format!("builder-next: set aside by a SCHED_OK over an hour, r1 since {two} (2 h) - r1 waits on b9; make pool-hold CLEAR=1 TASKS=\"r1\" ends it, or it lapses at its bound\n");
     assert!(said.contains(&want), "{said}");
 }
+
+/// 477 T344: a run list standing is said by `make builder-next` with what is left of it, the pick its first left; done (every
+/// listed task ticked), it is said done and nothing is picked.
+#[test]
+fn builder_next_says_the_run_list_left_and_done() {
+    let (_dir, root, _e, _tree) = queued("queue-next-run");
+    let common = common_of(&root);
+    put(&root, "specs/9001-x/queue.txt", FREE_T02);
+    let names = l7r_shared::pool_hold::run::parse("9001 T02").unwrap();
+    l7r_shared::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
+    assert!(
+        said.contains(
+            "builder-next: the run list stands, 1 of 1 left: 9001 T02 (make pool-run lists it"
+        ),
+        "{said}"
+    );
+    assert!(said.contains("T=T02 F=9001"), "{said}");
+    let names = l7r_shared::pool_hold::run::parse("9001 T08").unwrap();
+    l7r_shared::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
+    assert!(
+        said.contains("builder-next: the run list is done (9001 T08): nothing else is handed out"),
+        "{said}"
+    );
+    assert!(said.contains("builder-next: no pick"), "{said}");
+}
