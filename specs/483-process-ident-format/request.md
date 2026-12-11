@@ -118,3 +118,7 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > I'm concerned about the token cost of the sampling on the rollout for the history quiz - how many were you thinking?  Like 5%?
 
 (the GM, 2026-12-11; answered: 5 idents chosen by criteria, the full-source control on the pilot only, questions from cheap sources first)
+
+> yes you may add that to the list
+
+(the GM, 2026-12-11, answering 483#3: process-format added to the agents dispatched without asking; the wave jobs wait on his roll-out decision)
