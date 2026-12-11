@@ -1,0 +1,92 @@
+//! The writer's source reaches a decision's tasks from before it had a name (483 T16's plan review, 2026-12-11: a source chosen by
+//! the ident's name alone misses the tasks that decided it before the ident existed).
+
+use super::super::bundles::writer;
+use crate::checks::process_idents::DIR;
+use crate::checks::tests::{commit, put, repo};
+
+#[test]
+fn the_writer_reaches_tasks_its_code_s_commits_and_its_own_files_name_but_never_history_s() {
+    let root = repo("hq-trace");
+    let dir = format!("{DIR}/OLD_RULE");
+    // the code that enforces it, committed under a task that never names the ident
+    put(
+        &root,
+        "rust/guard/x.rs",
+        "// PROCESS: `OLD_RULE` - the rule\n",
+    );
+    put(
+        &root,
+        &format!("{dir}/refs.json"),
+        "{\"citations\": [{\"file\": \"rust/guard/x.rs\"}], \"names\": []}\n",
+    );
+    put(&root, &format!("{dir}/why.md"), "Weighed in 470 T13.\n");
+    put(
+        &root,
+        &format!("{dir}/history.md"),
+        "- 462 T9: HISTORY-ONLY.\n",
+    );
+    put(
+        &root,
+        &format!("{dir}/measurements/results/2026-12-09T08-13-54Z/n.tsv"),
+        "463 T4\n",
+    );
+    put(
+        &root,
+        "specs/461-a/archive/tasks-done/001-T255.md",
+        "- [x] T255 a guard\n",
+    );
+    put(
+        &root,
+        "specs/470-b/tasks.md",
+        "- [x] T13 the coordinator\n- [ ] T130 other\n",
+    );
+    put(&root, "specs/462-c/tasks.md", "- [x] T9 history's own\n");
+    put(&root, "specs/463-d/tasks.md", "- [x] T4 a measurement's\n");
+    commit(&root);
+    put(
+        &root,
+        "rust/guard/x.rs",
+        "// PROCESS: `OLD_RULE` - the rule, held\n",
+    );
+    std::process::Command::new("git")
+        .arg("-C")
+        .arg(&*root)
+        .args(["commit", "-qam", "461 T255: the guard built"])
+        .output()
+        .unwrap();
+    let out = root.join("bundles");
+    let text = std::fs::read_to_string(writer(&root, "OLD_RULE", &out, false).unwrap()).unwrap();
+    let traced = text
+        .split("## Before it had a name")
+        .nth(1)
+        .unwrap_or_default();
+    assert!(
+        traced.contains("- 461 T255: specs/461-a/archive/tasks-done/001-T255.md"),
+        "{text}"
+    );
+    assert!(traced.contains("- 470 T13: specs/470-b/tasks.md"), "{text}");
+    assert!(
+        !text.contains("462 T9") && !text.contains("463 T4"),
+        "{text}"
+    );
+}
+
+#[test]
+fn a_traced_task_with_no_box_is_named_unfound_and_an_ident_with_no_trace_says_so() {
+    let root = repo("hq-trace-none");
+    let dir = format!("{DIR}/LONE_RULE");
+    put(&root, &format!("{dir}/why.md"), "Decided in 999 T1.\n");
+    put(&root, &format!("{dir}/history.md"), "- none\n");
+    commit(&root);
+    let out = root.join("bundles");
+    let text = std::fs::read_to_string(writer(&root, "LONE_RULE", &out, false).unwrap()).unwrap();
+    assert!(text.contains("- 999 T1: no task box found"), "{text}");
+    let lone = repo("hq-trace-bare");
+    put(&lone, &format!("{DIR}/BARE_RULE/history.md"), "- none\n");
+    let text = std::fs::read_to_string(writer(&lone, "BARE_RULE", &out, false).unwrap()).unwrap();
+    assert!(
+        text.contains("## Before it had a name\n\n- none found"),
+        "{text}"
+    );
+}

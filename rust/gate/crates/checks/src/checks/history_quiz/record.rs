@@ -1,0 +1,119 @@
+//! A quiz run recorded (483 T16, spec SC-017): each agent's token counts, read off its transcript as `make review-cost` reads one
+//! (`l7r_shared::ledger::cost`), and the grades counted by reader - the run's `tokens.tsv` and `summary.md`.
+
+use std::path::Path;
+
+use l7r_shared::ledger::cost::{cost, read_segments, transcript, Cost};
+
+use super::form::GRADES;
+use super::Reader;
+
+/// The recorded counts: each role with its agent and cost, and the TSV written.
+pub(super) struct Tokens {
+    pub rows: Vec<(String, String, Cost)>,
+    pub tsv: String,
+}
+
+/// `AGENTS=`'s `<role>=<agent id>` pairs read and each agent's transcript summed: every reader of the run and the grader required,
+/// the writer taken where named.
+pub(super) fn tokens(
+    agents: &str,
+    readers: &[Reader],
+    transcripts: &Path,
+) -> Result<Tokens, String> {
+    let mut roles: Vec<&str> = vec!["writer"];
+    roles.extend(readers.iter().map(|r| r.word()));
+    roles.push("grader");
+    let mut named: Vec<(&str, &str)> = Vec::new();
+    for pair in agents.split_whitespace() {
+        let Some((role, id)) = pair
+            .split_once('=')
+            .filter(|(r, id)| roles.contains(r) && !id.is_empty())
+        else {
+            return Err(format!(
+                "AGENTS= names \"{pair}\" - each is <role>=<agent id>, a role one of {}",
+                roles.join(", ")
+            ));
+        };
+        named.push((role, id));
+    }
+    let missing: Vec<&str> = roles[1..]
+        .iter()
+        .filter(|r| !named.iter().any(|(n, _)| n == *r))
+        .copied()
+        .collect();
+    if !missing.is_empty() {
+        return Err(format!("AGENTS= names no agent for {} - each dispatch's token counts are the run's record (spec SC-017)", missing.join(", ")));
+    }
+    let mut out = Tokens {
+        rows: Vec::new(),
+        tsv: "role\tagent\tcalls\tinput\tcache_read\tcache_write\toutput\ttotal\twall_s\n"
+            .to_owned(),
+    };
+    for role in roles {
+        let Some((_, id)) = named.iter().find(|(n, _)| *n == role) else {
+            continue;
+        };
+        let path = transcript(id, transcripts).ok_or_else(|| {
+            format!(
+                "no transcript for the {role}'s agent {id} under {}",
+                transcripts.display()
+            )
+        })?;
+        let parts = read_segments(&path)?;
+        let all: Vec<String> = parts.concat();
+        let c = cost(&all)?;
+        out.tsv.push_str(&format!(
+            "{role}\t{id}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+            c.calls,
+            c.input,
+            c.cache_read,
+            c.cache_write,
+            c.output,
+            c.input + c.output,
+            c.wall_s
+        ));
+        out.rows.push((role.to_owned(), (*id).to_owned(), c));
+    }
+    Ok(out)
+}
+
+/// The run's `summary.md`: each reader's grades counted, then each agent's tokens.
+pub(super) fn summary(
+    ident: &str,
+    at: &str,
+    readers: &[Reader],
+    graded: &[Vec<&'static str>],
+    tokens: &Tokens,
+) -> String {
+    let mut out = format!(
+        "# {ident}: the history quiz, run {}\n\n{} question(s). Grades by reader:\n\n| reader | {} |\n|---|{}\n",
+        at.rsplit('/').next().unwrap_or(at),
+        graded.len(),
+        GRADES.join(" | "),
+        "---|".repeat(GRADES.len()),
+    );
+    for (i, r) in readers.iter().enumerate() {
+        let counts: Vec<String> = GRADES
+            .iter()
+            .map(|g| {
+                graded
+                    .iter()
+                    .filter(|row| row.get(i) == Some(g))
+                    .count()
+                    .to_string()
+            })
+            .collect();
+        out.push_str(&format!("| {} | {} |\n", r.word(), counts.join(" | ")));
+    }
+    out.push_str("\nTokens by agent (input counts cache reads and writes; `tokens.tsv` holds each column):\n\n| role | agent | input | output | total |\n|---|---|---|---|---|\n");
+    for (role, id, c) in &tokens.rows {
+        out.push_str(&format!(
+            "| {role} | {id} | {} | {} | {} |\n",
+            c.input,
+            c.output,
+            c.input + c.output
+        ));
+    }
+    out
+}

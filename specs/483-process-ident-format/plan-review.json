@@ -211,6 +211,86 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T16": {
+   "section_sha256": "483f62eb46aee3b604cbdc3136b249c840aaf3942b3f9e75885d8dc8d8895013",
+   "reviewed": "2026-12-11",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T16-writer-source-traced",
+     "summary": "The question-writer's source is the specs/ files naming the ident whole-word AND the tasks traced (trace.rs) from each <feature> T<n> id in the commit subjects and text of files holding a PROCESS: citation of the ident and in its own files except history.md, refs.json and measurements/, each resolved to its task-box files; transcripts only for the pilot or as an answer's only record; never history.md",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE ruling: FR-028 and the task line ask for questions 'from the source', and a decision's early tasks predate its name. The trace widens the source rather than narrowing it, and keeps 'never from history.md': history.md is excluded, and so are refs.json, which carries history.md's references, and measurements/, which holds the key. The reach is measured with a stated method (2026-12-11): 9 of the pilot history.md's 12 task ids are traced with their boxes, 2 are reached by name and the 12th is not a decision. By name alone, 8 of those 9 boxes were missed."
+    },
+    {
+     "id": "T16-re-proposals-first",
+     "summary": "A choice proposed again after it was settled is asked first",
+     "class": "within",
+     "why": "The task line says 'real re-proposals first', and the GM's purpose is learning 'what was already considered'."
+    },
+    {
+     "id": "T16-bundles-outside-tree",
+     "summary": "Bundles are written under <git common dir>/l7r-history-quiz/<IDENT>/<role>/ (OUT= overrides). The run directory keeps only the record: run.json, answers-*.md, grades.md, tokens.tsv, summary.md",
+     "class": "within",
+     "why": "This departs from one reading of D14's wording, not from the request or the spec. SC-017's record (sources, the three readers' answers, grades, token counts) is still kept under measurements/quiz/<UTC>Z/, and keeping the bundles out of the run directory keeps a reader's copy away from the key."
+    },
+    {
+     "id": "T16-writes-through-tool",
+     "summary": "Each agent writes only into its own bundle directory. The next run of the command takes the file in, checked for form",
+     "class": "within",
+     "why": "A mechanism choice. It keeps the readers blind and refs.json fresh, and drops nothing that was asked."
+    },
+    {
+     "id": "T16-holdbacks-and-refs",
+     "summary": "Readers' copies hold back measurements/quiz/ (the key), and the control also holds back history.md. Each copy's refs.json drops the names entries of held-back files",
+     "class": "within",
+     "why": "This enforces the spec's 'the key held back' and the no-history control, so it is enforcement of the request, not new scope."
+    },
+    {
+     "id": "T16-full-source-pilot-only",
+     "summary": "The full-source control is tied to the PILOT constant. Its source is the paths the writer lists under sources:, read where they stand (transcripts not copied)",
+     "class": "within",
+     "why": "FR-028 says 'on the pilot alone', and that answers the GM's cost question. 'The full source' is set against the ident's directory, meaning the original material instead of its distillation. The cited sources hold every question's answer, so the control still does its job."
+    },
+    {
+     "id": "T16-run-records-questions-blob",
+     "summary": "run.json records questions.md's blob, and an open run whose questions changed is refused",
+     "class": "within",
+     "why": "Answers must be graded on the questions they answered. This is integrity of the requested measurement."
+    },
+    {
+     "id": "T16-rerun-gate",
+     "summary": "A new run after a closed one is refused while history.md's blob is unchanged, and the stored questions are reused",
+     "class": "within",
+     "why": "Spec US7 scenario 6 and D14: 'a rerun only when history.md changes', 'reuses its stored questions'."
+    },
+    {
+     "id": "T16-refs-refresh",
+     "summary": "After every write to a new-layout ident's directory, its refs.json is written again before the readers' bundles copy the directory",
+     "class": "within",
+     "why": "Keeps the mechanically assembled refs consistent with the files the tool writes. Adds no behavior beyond the spec's layout."
+    },
+    {
+     "id": "T16-agents-optional-writer",
+     "summary": "The writer is optional in AGENTS= (questions written once and reused). Every reader and the grader are required. Tokens are summed via ledger::cost into tokens.tsv when the run closes",
+     "class": "within",
+     "why": "Token counts for each dispatch are still recorded (FR-028, SC-017). The writer's single dispatch is reused by design."
+    },
+    {
+     "id": "T16-grades-no-pass-bar",
+     "summary": "Grades are exactly right | cannot tell | confidently wrong, with no pass bar",
+     "class": "within",
+     "why": "These are the spec's three grades. The spec sends the first run's figures to the GM to decide, so no threshold is invented."
+    },
+    {
+     "id": "T16-general-purpose-agents-left",
+     "summary": "Writer, readers and grader are dispatched as general-purpose agents, with blindness resting on the bundle's words. Agent types are filed as T18, before T14 and the roll-out",
+     "class": "within",
+     "why": "The blind reader is delivered the way every blind review here is: by a bundle and an instruction to read nothing else. The context shared with the root CLAUDE.md is common to the reader and the no-history control, so the history.md comparison the GM asked for still holds. Tool-level limits are a separate change, filed as T18 before the roll-out. Nothing the GM asked for is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "block_reviews": [
@@ -1307,6 +1387,174 @@
      "why": "Sequencing and exits; no requirement narrowed."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-11",
+   "blocks": [
+    "### T16 (the GM, 2026-12-11, of the pilot's terse history.md: \"that's only good if future sessions are able to learn what they need. How would we test whether they are\"; spec US7 scenario 6, FR-028, SC-017; plan D14)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T16-state-machine",
+     "summary": "make history-quiz IDENT= [AGENTS=] [OUT=] over l7r-gate check history-quiz, a state machine taken one step a run: writer's bundle and intake, run start with run.json and readers' bundles, answers intake and grader's bundle, grades intake, token sums and summary closing the run",
+     "class": "within",
+     "why": "D14 names make history-quiz IDENT= writing the bundles while the session dispatches the readers, then the grader; one step a run is how a command can sit between dispatches. Nothing asked is narrowed."
+    },
+    {
+     "id": "T16-writer-source-by-name",
+     "summary": "The question-writer's source is 'the specs/ files naming the ident whole-word' (task lines, request.md, arbiter.jsonl, other; transcripts only for the pilot or as an answer's only record; never history.md)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-028 and D14 say the writer is given 'the source' and fix a reading order; neither defines the source as files that match the ident's name. A name match is a census of the token, not of where the ident's decisions were made: request.md (2026-12-10) quotes the pilot's origin as 461 T129, 461 T148, T255, T260, 464 T84, 470 T13 and T102 and 477 T273, while the ident directories came from 481's move of the guard-table rows, so the rule's earlier decisions, the weighed and rejected options the GM says history.md exists for ('whether we had previously considered making that change and what led us to reject it'), may sit in files that never use the name. The block's only evidence of reach is a count (29 files, git grep -l -w | wc -l); step 4 shows that files were found, not that they cover the decisions history.md records. A quiz drawn from a subset of the source measures something narrower than whether history.md conveys what the source says: questions off what history.md records give cannot-tell grades that blame terseness wrongly, and questions on only the later decisions miss the earlier ones. The transcript allowance covers the pilot alone, not the roll-out sample of five. None of the three grounds holds: a wider selection is not impossible (the ident's refs.json, its old decision.md in git, its code citations' history and docs/process-decisions.md all name its features), the GM's words do not imply selection by name, and the literal 'source' does not defeat the purpose. Fix either way: measure that the name match reaches the features and tasks behind the pilot's history entries (and say how a roll-out ident's older decisions are reached), recording it; or select the source by something wider than the name, such as the feature and task ids the ident's own non-history files and code citations lead to."
+    },
+    {
+     "id": "T16-question-count",
+     "summary": "About ten questions, a GUESS from D14, a knob",
+     "class": "within",
+     "why": "D14's own figure, carried as a GUESS."
+    },
+    {
+     "id": "T16-readers",
+     "summary": "Readers: reader (the directory whole), no-history (less history.md), and on the pilot alone full-source (the directory plus the paths the questions list under sources:, transcripts read where they stand), tied to the PILOT constant",
+     "class": "within",
+     "why": "FR-028: a blind reader, a control without history.md and on the pilot alone one with the full source. Giving the full-source reader the sources the questions were written from keeps the control's job as a ceiling, what a reader with the source can answer; the PILOT constant carries 'on the pilot alone' literally."
+    },
+    {
+     "id": "T16-bundles-outside-tree",
+     "summary": "Bundles written under <git common dir>/l7r-history-quiz/<IDENT>/<role>/ (OUT= overrides); the run directory keeps only run.json, answers-*.md, grades.md, tokens.tsv, summary.md",
+     "class": "within",
+     "why": "Departs from D14's wording on where bundles are written, but what was asked (US7 scenario 6, FR-028, SC-017) is that runs are kept under measurements/quiz/<UTC>Z/, holding each question's source, the three readers' answers, the grades and the token counts; all of that stays in the run directory. Keeping the readers' copies away from questions.md protects the blindness the request asks for."
+    },
+    {
+     "id": "T16-intake-through-tool",
+     "summary": "Each agent writes only into its own bundle directory; the next run takes the file in, checked for form; refs.json rewritten (write_refs) after every write to a new-layout ident's directory",
+     "class": "within",
+     "why": "Keeps the ident's files under the tool and keeps FR-017's generated refs.json from going stale; narrows nothing asked."
+    },
+    {
+     "id": "T16-held-back",
+     "summary": "Readers' copies hold back measurements/quiz/ (the key) and, for the control, history.md; each copy's refs.json drops the names entries of held-back files",
+     "class": "within",
+     "why": "Enforces the blind reader and the control without history.md that FR-028 asks for; without the filter the control would see history.md's references."
+    },
+    {
+     "id": "T16-questions-blob",
+     "summary": "run.json records questions.md's blob; an open run whose questions changed is refused",
+     "class": "within",
+     "why": "Answers are graded on the questions they answered; protects the record SC-017 asks for."
+    },
+    {
+     "id": "T16-writer-optional",
+     "summary": "The writer is optional in AGENTS=; every reader and the grader are required",
+     "class": "within",
+     "why": "Questions are written once and reused, so a rerun has no writer dispatch to count. On the run whose questions were just written the writer's id can still be given, so 'each dispatch's token counts' (D14) and the GM's cost question are still met; the session should pass it on the pilot's first run."
+    },
+    {
+     "id": "T16-grades-no-bar",
+     "summary": "Grades are exactly right | cannot tell | confidently wrong; no pass bar",
+     "class": "within",
+     "why": "The three grades are the task line's and FR-028's; the first run's figures go to the GM, who decides."
+    },
+    {
+     "id": "T16-rerun-refusal",
+     "summary": "A new run after a closed one is refused while history.md's blob is unchanged; stored questions reused",
+     "class": "within",
+     "why": "US7 scenario 6 and D14: a rerun only when history.md changes, reusing its stored questions."
+    },
+    {
+     "id": "T16-blindness-by-words",
+     "summary": "Writer, readers and grader dispatched as general-purpose agents, blindness resting on the bundle's words; defined agent types filed as T18, before the roll-out",
+     "class": "within",
+     "why": "Neither the GM's request ('spin up a subagent and ask it') nor FR-028 asks for tool-enforced blindness; a bundle read by instruction is the project's practice. T18 is filed, not dropped. The block does not say whether the pilot's run waits on T18; that is the session's to state, not a narrowing."
+    }
+   ],
+   "tasks": [
+    "T16"
+   ]
+  },
+  {
+   "reviewed": "2026-12-11",
+   "blocks": [
+    "### T16 (the GM, 2026-12-11, of the pilot's terse history.md: \"that's only good if future sessions are able to learn what they need. How would we test whether they are\"; spec US7 scenario 6, FR-028, SC-017; plan D14)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T16-writer-source-traced",
+     "summary": "The question-writer's source is the specs/ files naming the ident whole-word AND the tasks traced (trace.rs) from each <feature> T<n> id in the commit subjects and text of files holding a PROCESS: citation of the ident and in its own files except history.md, refs.json and measurements/, each resolved to its task-box files; transcripts only for the pilot or as an answer's only record; never history.md",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE ruling: FR-028 and the task line ask for questions 'from the source', and a decision's early tasks predate its name. The trace widens the source rather than narrowing it, and keeps 'never from history.md': history.md is excluded, and so are refs.json, which carries history.md's references, and measurements/, which holds the key. The reach is measured with a stated method (2026-12-11): 9 of the pilot history.md's 12 task ids are traced with their boxes, 2 are reached by name and the 12th is not a decision. By name alone, 8 of those 9 boxes were missed."
+    },
+    {
+     "id": "T16-re-proposals-first",
+     "summary": "A choice proposed again after it was settled is asked first",
+     "class": "within",
+     "why": "The task line says 'real re-proposals first', and the GM's purpose is learning 'what was already considered'."
+    },
+    {
+     "id": "T16-bundles-outside-tree",
+     "summary": "Bundles are written under <git common dir>/l7r-history-quiz/<IDENT>/<role>/ (OUT= overrides). The run directory keeps only the record: run.json, answers-*.md, grades.md, tokens.tsv, summary.md",
+     "class": "within",
+     "why": "This departs from one reading of D14's wording, not from the request or the spec. SC-017's record (sources, the three readers' answers, grades, token counts) is still kept under measurements/quiz/<UTC>Z/, and keeping the bundles out of the run directory keeps a reader's copy away from the key."
+    },
+    {
+     "id": "T16-writes-through-tool",
+     "summary": "Each agent writes only into its own bundle directory. The next run of the command takes the file in, checked for form",
+     "class": "within",
+     "why": "A mechanism choice. It keeps the readers blind and refs.json fresh, and drops nothing that was asked."
+    },
+    {
+     "id": "T16-holdbacks-and-refs",
+     "summary": "Readers' copies hold back measurements/quiz/ (the key), and the control also holds back history.md. Each copy's refs.json drops the names entries of held-back files",
+     "class": "within",
+     "why": "This enforces the spec's 'the key held back' and the no-history control, so it is enforcement of the request, not new scope."
+    },
+    {
+     "id": "T16-full-source-pilot-only",
+     "summary": "The full-source control is tied to the PILOT constant. Its source is the paths the writer lists under sources:, read where they stand (transcripts not copied)",
+     "class": "within",
+     "why": "FR-028 says 'on the pilot alone', and that answers the GM's cost question. 'The full source' is set against the ident's directory, meaning the original material instead of its distillation. The cited sources hold every question's answer, so the control still does its job."
+    },
+    {
+     "id": "T16-run-records-questions-blob",
+     "summary": "run.json records questions.md's blob, and an open run whose questions changed is refused",
+     "class": "within",
+     "why": "Answers must be graded on the questions they answered. This is integrity of the requested measurement."
+    },
+    {
+     "id": "T16-rerun-gate",
+     "summary": "A new run after a closed one is refused while history.md's blob is unchanged, and the stored questions are reused",
+     "class": "within",
+     "why": "Spec US7 scenario 6 and D14: 'a rerun only when history.md changes', 'reuses its stored questions'."
+    },
+    {
+     "id": "T16-refs-refresh",
+     "summary": "After every write to a new-layout ident's directory, its refs.json is written again before the readers' bundles copy the directory",
+     "class": "within",
+     "why": "Keeps the mechanically assembled refs consistent with the files the tool writes. Adds no behavior beyond the spec's layout."
+    },
+    {
+     "id": "T16-agents-optional-writer",
+     "summary": "The writer is optional in AGENTS= (questions written once and reused). Every reader and the grader are required. Tokens are summed via ledger::cost into tokens.tsv when the run closes",
+     "class": "within",
+     "why": "Token counts for each dispatch are still recorded (FR-028, SC-017). The writer's single dispatch is reused by design."
+    },
+    {
+     "id": "T16-grades-no-pass-bar",
+     "summary": "Grades are exactly right | cannot tell | confidently wrong, with no pass bar",
+     "class": "within",
+     "why": "These are the spec's three grades. The spec sends the first run's figures to the GM to decide, so no threshold is invented."
+    },
+    {
+     "id": "T16-general-purpose-agents-left",
+     "summary": "Writer, readers and grader are dispatched as general-purpose agents, with blindness resting on the bundle's words. Agent types are filed as T18, before T14 and the roll-out",
+     "class": "within",
+     "why": "The blind reader is delivered the way every blind review here is: by a bundle and an instruction to read nothing else. The context shared with the root CLAUDE.md is common to the reader and the no-history control, so the history.md comparison the GM asked for still holds. Tool-level limits are a separate change, filed as T18 before the roll-out. Nothing the GM asked for is dropped."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -1414,6 +1662,18 @@
   },
   "### T15 repair r456 (lane-400 ejected 483 T15, 32c366a994, on check-process-idents' refusal \"docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json is stale, its rules differing from what the files say now\", 2026-12-11, /diagram/.git/l7r-lane/attempts/lane-400-1.log)": {
    "sha256": "9d6e73d46c9a0e683354cdfc9dcffaa5b7dd155437270d99c9adf160d114ae41",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-11",
+   "declared": "spec-fidelity"
+  },
+  "### T16 (the GM, 2026-12-11, of the pilot's terse history.md: \"that's only good if future sessions are able to learn what they need. How would we test whether they are\"; spec US7 scenario 6, FR-028, SC-017; plan D14)": {
+   "sha256": "e6a41a8fb76fe876e4a6b4430bd812cb353ec7efccd9928105278108dbbec46c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-11",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "ffba4e94c0b6780638dd0aa2e95f8a2043c6aac0f01ba814c490e834a73451c3",
    "verdict": "CLEAR",
    "reviewed": "2026-12-11",
    "declared": "spec-fidelity"
