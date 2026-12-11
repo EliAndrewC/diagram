@@ -48,7 +48,7 @@ building anything 482's proposal names; 482's own files are not edited here.
 
 Amended 2026-12-09: the pilot revised and reviewed again (US5); the other 104 idents wait (FR-001). Out, the rollout's: refusing an old-layout `"none"`, an empty history.md, the format doc.
 Amended 2026-12-10: the pilot revised to the GM's second review (US6). Out, the rollout's too: its watch for clone-era wording.
-Amended 2026-12-11: the pilot's third revision, the format review and the history quiz (US7); the clone-era watch is now a check.
+Amended 2026-12-11: the pilot's third revision, a format review, a history quiz (US7); the clone-era watch now a check.
 
 ## User Scenarios & Testing
 
@@ -167,8 +167,9 @@ Its scenarios are in `spec-2026-12-11.md` (kept apart for the bar); they amend U
 - **FR-027**: His reviews' format standards are named rules in one file, reviewed by a `process-format` agent on each new,
   rewritten or changed new-layout ident, the testable ones refused by check-process-idents, amending FR-023 (US7 scenario 5,
   its two exceptions).
-- **FR-028**: A history quiz, its questions from the full source, a blind reader, two controls and a separate grader, kept in
-  `measurements/`, run on the pilot before he decides and on a sample at the roll-out (US7 scenario 6).
+- **FR-028**: A history quiz, its questions from the source (transcripts only for the pilot or as an answer's only record), a
+  blind reader, a control without history.md and, on the pilot alone, one with the full source, and a separate grader, in
+  `measurements/quiz/`, run on the pilot before he decides, on a sample at the roll-out (US7 scenario 6, its exceptions).
 - **FR-029**: pilot.md lists each 2026-12-11 note's change; the pilot returns to the GM, FR-001 holding (US7 scenario 7).
 
 ## Success Criteria
@@ -215,7 +216,7 @@ Its scenarios are in `spec-2026-12-11.md` (kept apart for the bar); they amend U
   process-format, run on a test ident with a per-day threshold and a ruleless behavior paragraph, names both; its pilot verdict is
   recorded.
 - **SC-017** (FR-028, FR-029): the pilot's quiz run holds each question's source (none history.md), the three readers' answers,
-  the grader's counts and the token counts; pilot.md lists each 2026-12-11 note's change, the verdict and the counts.
+  the grader's and token counts; pilot.md lists each 2026-12-11 note's change, the verdict and the counts.
 
 ## Review history
 

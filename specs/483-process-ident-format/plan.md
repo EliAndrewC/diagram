@@ -134,15 +134,18 @@ red-green in a new `process_idents/format.rs`: each checked rule not already hel
 `ident.rs` keep theirs), scenario 4's `[A-Z][A-Z0-9_]*_OK` outside backticks and an ident name ending `_OK` among them, a
 new-layout ident only. Judged: `.claude/agents/process-format.md`, its tier in `agent_models.rs` (Opus at medium, as
 `record-format`; a GUESS), given one ident's directory and the standards file, never its author's context. Owed as
-`record-format` is: `make process-format-owed` lists each new-layout ident a delta adds or changes; each pass a row of
-`docs/records/review-ledger.md`, its verdict kept as a run under the ident's `measurements/results/<UTC>Z/` (the plan's choice).
+`record-format` is: `make process-format-owed` lists each new-layout ident a delta adds or changes; each pass's findings are rows
+of `docs/records/review-ledger/`, one a finding (or "caught nothing"), written by the session as for every reviewer, and its
+verdict is kept nowhere under `results/` (a verdict is a conclusion, US5 scenario 11) nor in history.md (a review done, which
+US7 scenario 5's judged rule keeps out); pilot.md gives the pilot's (scenario 7). The plan's choice.
 The roll-out's wave: a check-wave over every rewritten ident. First run: the pilot after T15.
 
 **D14 - the history quiz (US7 scenario 6, FR-028; T16, after T15).** A writer agent given the source and no history.md writes
 `measurements/quiz/questions.md`: ten questions (a GUESS), each with its answer and source, read in the order task lines,
 request.md, arbiter rulings, then transcripts only for the pilot or where they are an answer's only record. `make history-quiz
 IDENT=` writes the readers' bundles (the directory; it less history.md; on the pilot alone, the full source, the key held back)
-and the grader's under `results/<UTC>Z/`; the session dispatches the readers, then the grader, and the run keeps the grader's
+and the grader's under `measurements/quiz/<UTC>Z/`, outside `results/` and listed by no history.md entry (US7 scenario 6, its
+exception); the session dispatches the readers, then the grader, and the run keeps the grader's
 counts and each dispatch's token counts. The pilot's run comes before the GM decides. At the roll-out, five idents (a GUESS,
 the session's answer to his cost question of 2026-12-11) are quizzed, chosen by criteria when the roll-out starts: the oldest
 or longest history, the most escaped, one reopened, a small simple one and one re-proposed in a transcript. A rerun is made
