@@ -48,6 +48,7 @@ building anything 482's proposal names; 482's own files are not edited here.
 
 Amended 2026-12-09: the pilot revised and reviewed again (US5); the other 104 idents wait (FR-001). Out, the rollout's: refusing an old-layout `"none"`, an empty history.md, the format doc.
 Amended 2026-12-10: the pilot revised to the GM's second review (US6). Out, the rollout's too: its watch for clone-era wording.
+Amended 2026-12-11: the pilot's third revision, a format review, a history quiz (US7); the clone-era watch now a check.
 
 ## User Scenarios & Testing
 
@@ -74,28 +75,7 @@ this one, beside a note of what was moved where.
 
 ### User Story 2 - The summary on every citation (Priority: P1)
 
-A builder editing a file that cites an ident sees the rule in one line beside the citation, without the ident's CLAUDE.md loading.
-
-**Acceptance Scenarios**:
-
-1. **Given** an ident.json with a `summary` (one line of about 80 characters, "The citation summary"; the check refuses one over
-   120 characters, a GUESS bound on "about"), **When** check-process-idents runs, **Then** every citation naming that ident carries
-   the summary word for word after the ident, in the form `PROCESS: <IDENT> - <summary>` ("The citation summary"), and a citation
-   lacking it, or carrying other words, is refused with a message printing the exact line to paste ("The citation summary") and
-   naming the make target of scenario 3.
-2. **Given** an ident.json with no `summary`, **When** the check runs, **Then** it passes the ident and its citations as today.
-   EXCEPTION (this spec's, for `spec-fidelity` to rule on): the summary is optional until the rollout gives every ident one (the
-   other 103 idents' summaries wait for the GM's review, "The overnight plan").
-3. **Given** an ident with a summary, **When** the make target runs with that ident, **Then** every citation naming it is rewritten
-   from ident.json to carry the summary ("The citation summary"), and a second run changes nothing.
-4. **Given** a citation naming several idents (an upper bound: 50 lines at 0a223fff90 hold `PROCESS:` and a later comma, `git grep
-   -h 'PROCESS:' -- rust scripts .claude Makefile mk tests | grep -c 'PROCESS:[^,]*,'`, prose and string literals among them), **When** one of its idents has a summary, **Then** the make target splits off
-   that ident onto its own citation line carrying its summary, and the rest stay on the original line (the spec's choice: one
-   summary per line keeps the check a match on one line). The pilot's citation, `` //! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES`,
-   `WHO_MAY_WRITE_WHERE` `` in `rust/guard/src/guards/coordinator_hooks.rs`, becomes two lines, the second bare.
-5. **Given** a new-layout ident with a summary, **When** the check runs, **Then** its CLAUDE.md's first line carries the summary
-   word for word, or it is refused (the card opens with the summary, "The citation summary"; that the check holds it there too is
-   the spec's choice).
+Its scenarios are in `spec-us2-summary.md` (kept apart for the bar).
 
 ### User Story 3 - The tooling reads both layouts (Priority: P1)
 
@@ -112,6 +92,10 @@ Its scenarios are in `spec-2026-12-09.md` (kept apart for the 20,000-byte bar); 
 ### User Story 6 - The pilot revised to the GM's second review (Priority: P1)
 
 Its scenarios are in `spec-2026-12-10.md` (kept apart for the bar); they amend US5 where they differ.
+
+### User Story 7 - The pilot's third revision, the format review and the history quiz (Priority: P1)
+
+Its scenarios are in `spec-2026-12-11.md` (kept apart for the bar); they amend US6 where they differ.
 
 ### Edge Cases
 
@@ -176,6 +160,17 @@ Its scenarios are in `spec-2026-12-10.md` (kept apart for the bar); they amend U
   scenarios 5 to 7, the last's exception).
 - **FR-023**: No pilot file uses clone-era wording for the system as it stands, and the rollout watches for it; pilot.md
   describes the revision, then the pilot goes back to the GM, FR-001 holding (US6 scenarios 8 and 9, the former's exception).
+- **FR-024**: A Reopens threshold is a share of tasks, never a count per hour, day or week (US7 scenario 1).
+- **FR-025**: The pilot's scope paragraph and why.md's behavior paragraphs become named rules on the card, each cited at its exit
+  in the code, a rule's limit written beside it (US7 scenarios 2 and 3, the former's exception).
+- **FR-026**: An escape token is written backticked, and check-process-idents refuses an ident name ending `_OK` (US7 scenario 4).
+- **FR-027**: His reviews' format standards are named rules in one file, reviewed by a `process-format` agent on each new,
+  rewritten or changed new-layout ident, the testable ones refused by check-process-idents, amending FR-023 (US7 scenario 5,
+  its two exceptions).
+- **FR-028**: A history quiz, its questions from the source (transcripts only for the pilot or as an answer's only record), a
+  blind reader, a control without history.md and, on the pilot alone, one with the full source, and a separate grader, in
+  `measurements/quiz/`, run on the pilot before he decides, on a sample at the roll-out (US7 scenario 6, its exceptions).
+- **FR-029**: pilot.md lists each 2026-12-11 note's change; the pilot returns to the GM, FR-001 holding (US7 scenario 7).
 
 ## Success Criteria
 
@@ -214,6 +209,14 @@ Its scenarios are in `spec-2026-12-10.md` (kept apart for the bar); they amend U
   `make process-cite` keeps, a second run changing nothing; and passes the tree; refs.json lists the code's rule references; the
   card and why.md say no "clone", nor do history.md's Taken and Reopens bullets (Weighed bullets and run lines excepted, per US6
   scenario 8); pilot.md lists each 2026-12-10 note's change.
+- **SC-015** (FR-024, FR-025, FR-026): the pilot's Reopens say no "a day" or "a week"; its card lists `main_session_alone`,
+  `pool_required`, `edit_permit`, `escapes_separate` and `git_writes`, each named in the code as `DECISION.rule`; every `_OK`
+  token in its files is backticked; the check refuses test idents named `X_OK` or with an unbackticked token.
+- **SC-016** (FR-027): each standard is one rule of the file; the check refuses a test ident breaking each testable rule;
+  process-format, run on a test ident with a per-day threshold and a ruleless behavior paragraph, names both; its pilot verdict is
+  recorded.
+- **SC-017** (FR-028, FR-029): the pilot's quiz run holds each question's source (none history.md), the three readers' answers,
+  the grader's and token counts; pilot.md lists each 2026-12-11 note's change, the verdict and the counts.
 
 ## Review history
 

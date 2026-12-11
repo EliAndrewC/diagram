@@ -15,6 +15,9 @@ review, revised again on each until he says to move forward. The other 104 ident
 
 Amended 2026-12-10 (spec US6): T11 revises the pilot again (D11).
 
+Amended 2026-12-11 (spec US7): T15 revises the pilot (D12); after it T14, the format review (D13), and T16, the history quiz
+(D14), each run on the pilot and added to pilot.md; the pilot then goes back to the GM (FR-029).
+
 ## Technical Context
 
 Rust: the gate's `checks` crate (`process_idents/`) and `claims` crate (`claims/process/`: `cite.rs`, `found.rs`, `bundles.rs`), tested by `make rust-test CRATE=<crate>`, `make static` and `make done`; Markdown for the agent contracts, the pilot's files and the two notes. Constraints: FR-001 (no other ident's directory changes), the 20,000-byte bar on each new file (spec Assumptions), no file read whole past its need. Single-artifact target, performance goals and bookends: N/A - no generator or engine change.
@@ -115,6 +118,39 @@ why.md and history.md's Taken and Reopens bullets. Code: `coordinator_hooks.rs` 
 pilot.md: "The new layout" rewritten, a section listing each 2026-12-10 note with its change, the no-ids choice as the session's
 answer for his reading, and the rollout's clone-era watch.
 
+**D12 - the third revision (US7 scenarios 1 to 3, FR-024 and FR-025; T15).** Reopens: escapes above 10% of the last 50 landed
+tasks (`make guard-log GUARD=coordinator`'s escapes over main's tick subjects in the same span), or over a quarter of the agent's
+last 20 amendments taking more than five rounds (the specs' Review history lines); each figure a GUESS, the plan's. The card: a
+`**Who and where:**` list after the rule holding `main_session_alone` and `pool_required`, `git_writes` in Enforced by, the
+Escape a list holding `edit_permit` and `escapes_separate`; on the card since `rules.rs` reads rules only from its list lines,
+so it grows past about 1.5 KB (1,983 bytes, 2026-12-11, `wc -c`), the plan's choice, said in pilot.md. why.md: each behavior
+paragraph opens with its rule bare, the program writes as `git_writes`' limit. Code (HELD, `make guard-edit`): each exit in
+`coordinator_hooks.rs` and its modules names `COORDINATOR_ONLY_ORCHESTRATES.<rule>`; `make process-refs` reruns. pilot.md: each
+2026-12-11 note with its change, and each choice as US7 names it.
+
+**D13 - the format review (US7 scenarios 4 and 5, FR-026 and FR-027; T14, after T15).** `docs/process/process-format.md` (the
+plan's path): a list line a rule, `` - `<name>` (checked|judged): ``, its text and its scenario, US7 scenario 5's list. Checked,
+red-green in a new `process_idents/format.rs`: each checked rule not already held (`rules.rs`, `refs.rs`, `summary.rs`,
+`ident.rs` keep theirs), scenario 4's `[A-Z][A-Z0-9_]*_OK` outside backticks and an ident name ending `_OK` among them, a
+new-layout ident only. Judged: `.claude/agents/process-format.md`, its tier in `agent_models.rs` (Opus at medium, as
+`record-format`; a GUESS), given one ident's directory and the standards file, never its author's context. Owed as
+`record-format` is: `make process-format-owed` lists each new-layout ident a delta adds or changes; each pass's findings are rows
+of `docs/records/review-ledger/`, one a finding (or "caught nothing"), written by the session as for every reviewer, and its
+verdict is kept nowhere under `results/` (a verdict is a conclusion, US5 scenario 11) nor in history.md (a review done, which
+US7 scenario 5's judged rule keeps out); pilot.md gives the pilot's (scenario 7). The plan's choice.
+The roll-out's wave: a check-wave over every rewritten ident. First run: the pilot after T15.
+
+**D14 - the history quiz (US7 scenario 6, FR-028; T16, after T15).** A writer agent given the source and no history.md writes
+`measurements/quiz/questions.md`: ten questions (a GUESS), each with its answer and source, read in the order task lines,
+request.md, arbiter rulings, then transcripts only for the pilot or where they are an answer's only record. `make history-quiz
+IDENT=` writes the readers' bundles (the directory; it less history.md; on the pilot alone, the full source, the key held back)
+and the grader's under `measurements/quiz/<UTC>Z/`, outside `results/` and listed by no history.md entry (US7 scenario 6, its
+exception); the session dispatches the readers, then the grader, and the run keeps the grader's
+counts and each dispatch's token counts. The pilot's run comes before the GM decides. At the roll-out, five idents (a GUESS,
+the session's answer to his cost question of 2026-12-11) are quizzed, chosen by criteria when the roll-out starts: the oldest
+or longest history, the most escaped, one reopened, a small simple one and one re-proposed in a transcript. A rerun is made
+only when an ident's history.md changes, and reuses its stored questions.
+
 ## Review history
 
 - 2026-12-08, round 1: FAITHFUL.
@@ -127,35 +163,8 @@ answer for his reading, and the rollout's clone-era watch.
 - `plan/02-t10.md`
 - `plan/03-t13.md`
 - `plan/04-t14.md`
+- `plan/05-t15.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
-
-### T15 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T15 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 ### T16 (<why: the finding or measurement that files it>)
 
