@@ -163,7 +163,6 @@ only when an ident's history.md changes, and reuses its stored questions.
 - `plan/02-t10.md`
 - `plan/03-t13.md`
 - `plan/04-t14.md`
-- `plan/05-t15.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T16 (<why: the finding or measurement that files it>)
