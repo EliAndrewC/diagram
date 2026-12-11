@@ -96,3 +96,13 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > Okay, and do we have adversarial subagent reviews for all of these standards and sensibilities I've been laying out so that when we do our editing pass or create new process decisions in the future, something will be checking whether we did things correctly?
 
 (the GM, 2026-12-11; answered: not yet - filed as T14, before the roll-out)
+
+> okay and presumably these should also get rule idents?
+>
+> > An Edit's escape is a permit, not a token. The Edit and Write tools carry no command, so a reason stated in any Bash command opens a ten-minute permit (PERMIT_SECONDS, a GUESS) rather than a token in the edited text, which would stand in the file. CARRY_HERE_OK and COORDINATOR_EDIT_OK do not cover each other, so a carry's conflict repair states both; a mention of either token opens nothing.
+>
+> > A git write's files are judged as an Edit's, all git forms or none. A guard that sees some git writes and not others reads as one that sees them all. What it still cannot see is a write a program makes inside itself, whose paths no word of the command names (make and its recipes, a script run by name, a patch on stdin, a formatter, a whole-tree sync): seeing them means running the program's logic in the hook on every call.
+>
+> ?
+
+(the GM, 2026-12-11, reviewing the pilot's why.md)
