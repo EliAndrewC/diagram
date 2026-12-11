@@ -78,3 +78,17 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 (the GM, 2026-12-11, reviewing the pilot)
 
 > Okay, so the you're saying the tool enforcement will happen at the same time as the rest of the rollout?
+
+> Okay, so reviewing the content more, this gives me pause:
+>
+> > Reopens: the escapes used as routine (three in a day, a GUESS threshold, docs/process/audits/coordinator-guard.md), or an amendment by the agent taking more review rounds than the session's own (a median above five a week, a GUESS).
+>
+> Surely this kind of threshold should be about the percentage of tasks rather than the number of hours or calendar days.
+>
+> Another question about why.md:
+>
+> > The main session alone, and only where a builder pool stands. A subagent is who the work goes to, and a session with no builders has nobody to hand it to. The hook tells the main session by the payload's missing agent_id, as the pool-idle and context-cap guards do; the gate's carry cannot, which is why carries is the hook's and not the carry's.
+>
+> Why does that not have a rule ident like `main_session_alone`?  I would expect that paragraph to be reflected in our implementation e.g. by having subagents not execute the same hooks (or by having the relevant hooks exit immediately when run by a subagent instead of the main session).  Is that not what happens?  If not then that seems like a problem.  If so then should there not be a rule ident to reflect that behavior?
+
+(the GM, 2026-12-11, reviewing the pilot)
