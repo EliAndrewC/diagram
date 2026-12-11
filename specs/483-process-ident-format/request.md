@@ -114,3 +114,7 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > Okay, can you make the suggested edits to the reference process decision then do the pre-rollout tasks now so we can decide whether we're good to proceed with the rollout?
 
 (the GM, 2026-12-11: revise the pilot from his third review, then T13-T15 before the roll-out decision)
+
+> I'm concerned about the token cost of the sampling on the rollout for the history quiz - how many were you thinking?  Like 5%?
+
+(the GM, 2026-12-11; answered: 5 idents chosen by criteria, the full-source control on the pilot only, questions from cheap sources first)
