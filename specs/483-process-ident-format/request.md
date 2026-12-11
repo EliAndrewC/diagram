@@ -106,3 +106,7 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > ?
 
 (the GM, 2026-12-11, reviewing the pilot's why.md)
+
+> My main concern about history.md is that it's fairly terse.  Which is good in the sense that it doesn't waste space or tokens.  But that's only good if future sessions are able to learn what they need.  How would we test whether they are, do you think?  Spin up a subagent and ask it to answer questions we believe are answerable by understanding the history file?  Something else?
+
+(the GM, 2026-12-11, reviewing the pilot's history.md)
