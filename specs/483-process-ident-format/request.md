@@ -76,3 +76,5 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > Are COORDINATOR_EDIT_OK and BUILDER_BRIEF_OK and CARRY_HERE_OK the names of other process decisions? If not then why are they capitalized as if they were?
 
 (the GM, 2026-12-11, reviewing the pilot)
+
+> Okay, so the you're saying the tool enforcement will happen at the same time as the rest of the rollout?
