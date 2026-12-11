@@ -138,11 +138,15 @@ new-layout ident only. Judged: `.claude/agents/process-format.md`, its tier in `
 `docs/records/review-ledger.md`, its verdict kept as a run under the ident's `measurements/results/<UTC>Z/` (the plan's choice).
 The roll-out's wave: a check-wave over every rewritten ident. First run: the pilot after T15.
 
-**D14 - the history quiz (US7 scenario 6, FR-028; T16, after T15).** A writer agent given the full source and no history.md
-writes `measurements/quiz/questions.md`: ten questions (a GUESS), each with its answer and source. `make history-quiz IDENT=`
-writes the three readers' bundles (the directory; it less history.md; the full source, the key held back) and the grader's
-under `results/<UTC>Z/`; the session dispatches the readers, then the grader, whose counts the run keeps. At the roll-out, five
-idents (a GUESS) are quizzed.
+**D14 - the history quiz (US7 scenario 6, FR-028; T16, after T15).** A writer agent given the source and no history.md writes
+`measurements/quiz/questions.md`: ten questions (a GUESS), each with its answer and source, read in the order task lines,
+request.md, arbiter rulings, then transcripts only for the pilot or where they are an answer's only record. `make history-quiz
+IDENT=` writes the readers' bundles (the directory; it less history.md; on the pilot alone, the full source, the key held back)
+and the grader's under `results/<UTC>Z/`; the session dispatches the readers, then the grader, and the run keeps the grader's
+counts and each dispatch's token counts. The pilot's run comes before the GM decides. At the roll-out, five idents (a GUESS,
+the session's answer to his cost question of 2026-12-11) are quizzed, chosen by criteria when the roll-out starts: the oldest
+or longest history, the most escaped, one reopened, a small simple one and one re-proposed in a transcript. A rerun is made
+only when an ident's history.md changes, and reuses its stored questions.
 
 ## Review history
 

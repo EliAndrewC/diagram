@@ -168,7 +168,7 @@ Its scenarios are in `spec-2026-12-11.md` (kept apart for the bar); they amend U
   rewritten or changed new-layout ident, the testable ones refused by check-process-idents, amending FR-023 (US7 scenario 5,
   its two exceptions).
 - **FR-028**: A history quiz, its questions from the full source, a blind reader, two controls and a separate grader, kept in
-  `measurements/` and run on the pilot (US7 scenario 6).
+  `measurements/`, run on the pilot before he decides and on a sample at the roll-out (US7 scenario 6).
 - **FR-029**: pilot.md lists each 2026-12-11 note's change; the pilot returns to the GM, FR-001 holding (US7 scenario 7).
 
 ## Success Criteria
@@ -214,8 +214,8 @@ Its scenarios are in `spec-2026-12-11.md` (kept apart for the bar); they amend U
 - **SC-016** (FR-027): each standard is one rule of the file; the check refuses a test ident breaking each testable rule;
   process-format, run on a test ident with a per-day threshold and a ruleless behavior paragraph, names both; its pilot verdict is
   recorded.
-- **SC-017** (FR-028, FR-029): the pilot's quiz run holds each question's source (none history.md), the three readers' answers
-  and the grader's counts; pilot.md lists each 2026-12-11 note's change, the verdict and the counts.
+- **SC-017** (FR-028, FR-029): the pilot's quiz run holds each question's source (none history.md), the three readers' answers,
+  the grader's counts and the token counts; pilot.md lists each 2026-12-11 note's change, the verdict and the counts.
 
 ## Review history
 
