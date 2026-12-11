@@ -92,3 +92,7 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > Why does that not have a rule ident like `main_session_alone`?  I would expect that paragraph to be reflected in our implementation e.g. by having subagents not execute the same hooks (or by having the relevant hooks exit immediately when run by a subagent instead of the main session).  Is that not what happens?  If not then that seems like a problem.  If so then should there not be a rule ident to reflect that behavior?
 
 (the GM, 2026-12-11, reviewing the pilot)
+
+> Okay, and do we have adversarial subagent reviews for all of these standards and sensibilities I've been laying out so that when we do our editing pass or create new process decisions in the future, something will be checking whether we did things correctly?
+
+(the GM, 2026-12-11; answered: not yet - filed as T14, before the roll-out)
