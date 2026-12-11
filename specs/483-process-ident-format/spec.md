@@ -164,8 +164,9 @@ Its scenarios are in `spec-2026-12-11.md` (kept apart for the bar); they amend U
 - **FR-025**: The pilot's scope paragraph and why.md's behavior paragraphs become named rules on the card, each cited at its exit
   in the code, a rule's limit written beside it (US7 scenarios 2 and 3, the former's exception).
 - **FR-026**: An escape token is written backticked, and check-process-idents refuses an ident name ending `_OK` (US7 scenario 4).
-- **FR-027**: The GM's format standards are named rules in one file, reviewed by a `process-format` agent on each new, rewritten
-  or changed new-layout ident, the testable ones refused by check-process-idents (US7 scenario 5, its two exceptions).
+- **FR-027**: His reviews' format standards are named rules in one file, reviewed by a `process-format` agent on each new,
+  rewritten or changed new-layout ident, the testable ones refused by check-process-idents, amending FR-023 (US7 scenario 5,
+  its two exceptions).
 - **FR-028**: A history quiz, its questions from the full source, a blind reader, two controls and a separate grader, kept in
   `measurements/` and run on the pilot (US7 scenario 6).
 - **FR-029**: pilot.md lists each 2026-12-11 note's change; the pilot returns to the GM, FR-001 holding (US7 scenario 7).

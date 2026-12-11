@@ -118,18 +118,31 @@ why.md and history.md's Taken and Reopens bullets. Code: `coordinator_hooks.rs` 
 pilot.md: "The new layout" rewritten, a section listing each 2026-12-10 note with its change, the no-ids choice as the session's
 answer for his reading, and the rollout's clone-era watch.
 
-**D12 - the third revision (US7 scenarios 1-4; T15).** Reopens: escapes above 10% of the last 50 landed tasks, or over a
-quarter of the agent's last 20 amendments taking more than five rounds; each figure a GUESS. The card: a `**Who and where:**`
-list after the rule holding `main_session_alone` and `pool_required`, `git_writes` in Enforced by, the Escape a list holding
-`edit_permit` and `escapes_separate` (on the card, since `rules.rs` reads rules there; past about 1.5 KB, the plan's choice).
-why.md: each paragraph opens with its rule bare. Code (HELD): each exit names `COORDINATOR_ONLY_ORCHESTRATES.<rule>`.
+**D12 - the third revision (US7 scenarios 1 to 3, FR-024 and FR-025; T15).** Reopens: escapes above 10% of the last 50 landed
+tasks (`make guard-log GUARD=coordinator`'s escapes over main's tick subjects in the same span), or over a quarter of the agent's
+last 20 amendments taking more than five rounds (the specs' Review history lines); each figure a GUESS, the plan's. The card: a
+`**Who and where:**` list after the rule holding `main_session_alone` and `pool_required`, `git_writes` in Enforced by, the
+Escape a list holding `edit_permit` and `escapes_separate`; on the card since `rules.rs` reads rules only from its list lines,
+so it grows past about 1.5 KB (1,983 bytes, 2026-12-11, `wc -c`), the plan's choice, said in pilot.md. why.md: each behavior
+paragraph opens with its rule bare, the program writes as `git_writes`' limit. Code (HELD, `make guard-edit`): each exit in
+`coordinator_hooks.rs` and its modules names `COORDINATOR_ONLY_ORCHESTRATES.<rule>`; `make process-refs` reruns. pilot.md: each
+2026-12-11 note with its change, and each choice as US7 names it.
 
-**D13 - the format review (US7 scenario 5; T14).** `docs/process/process-format.md`, a list line a rule, `` - `<name>`
-(checked|judged): `` with its scenario. Checked: `process_idents/format.rs`, red-green. Judged: `.claude/agents/process-format.md`
-(Opus, medium, a GUESS), owed by `make process-format-owed` as `record-format` is; a verdict a run under `results/<UTC>Z/`.
+**D13 - the format review (US7 scenarios 4 and 5, FR-026 and FR-027; T14, after T15).** `docs/process/process-format.md` (the
+plan's path): a list line a rule, `` - `<name>` (checked|judged): ``, its text and its scenario, US7 scenario 5's list. Checked,
+red-green in a new `process_idents/format.rs`: each checked rule not already held (`rules.rs`, `refs.rs`, `summary.rs`,
+`ident.rs` keep theirs), scenario 4's `[A-Z][A-Z0-9_]*_OK` outside backticks and an ident name ending `_OK` among them, a
+new-layout ident only. Judged: `.claude/agents/process-format.md`, its tier in `agent_models.rs` (Opus at medium, as
+`record-format`; a GUESS), given one ident's directory and the standards file, never its author's context. Owed as
+`record-format` is: `make process-format-owed` lists each new-layout ident a delta adds or changes; each pass a row of
+`docs/records/review-ledger.md`, its verdict kept as a run under the ident's `measurements/results/<UTC>Z/` (the plan's choice).
+The roll-out's wave: a check-wave over every rewritten ident. First run: the pilot after T15.
 
-**D14 - the history quiz (US7 scenario 6; T16).** Ten questions (a GUESS) in `measurements/quiz/`; `make history-quiz IDENT=`
-writes each reader's and the grader's bundle under `results/<UTC>Z/`, which the session dispatches.
+**D14 - the history quiz (US7 scenario 6, FR-028; T16, after T15).** A writer agent given the full source and no history.md
+writes `measurements/quiz/questions.md`: ten questions (a GUESS), each with its answer and source. `make history-quiz IDENT=`
+writes the three readers' bundles (the directory; it less history.md; the full source, the key held back) and the grader's
+under `results/<UTC>Z/`; the session dispatches the readers, then the grader, whose counts the run keeps. At the roll-out, five
+idents (a GUESS) are quizzed.
 
 ## Review history
 
