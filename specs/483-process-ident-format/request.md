@@ -66,3 +66,13 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 > Okay, I'm about to leave for work, but do you feel like you are able to take the proposed edits that I have suggested to our reference process decision and then while I am gone rewrite it and update the proposal so that when I get home we can see whether or not I am happy with the way that it looks and thus want you to proceed with rewriting the other $100 and some process decisions to use the same format?
 
 (the GM, 2026-12-10: revise the pilot from the second review's notes; the roll-out still waits on his reading of it)
+
+> Okay, those numbers seem acceptable for now. I feel like there are other things we could do to optimize, but it seems likewe've plucked the low-hanging fruit.
+>
+> So for this in the pilot:
+>
+> > Escape, a reason of two words, recorded: COORDINATOR_EDIT_OK for spec_and_plan_writes, code_writes, other_writes, log_scripts and unbriefed_edits, and BUILDER_BRIEF_OK in the dispatch for unbriefed_edits; CARRY_HERE_OK for carries; SCRATCH_READ_OK for scratchpad_reads.
+>
+> Are COORDINATOR_EDIT_OK and BUILDER_BRIEF_OK and CARRY_HERE_OK the names of other process decisions? If not then why are they capitalized as if they were?
+
+(the GM, 2026-12-11, reviewing the pilot)
