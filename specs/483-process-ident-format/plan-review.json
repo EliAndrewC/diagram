@@ -1050,6 +1050,98 @@
      "why": "The ruling's 'what', step 1: 'Hand it in alone, as a single-change batch, so it lands before anything else.'"
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-11",
+   "blocks": [
+    "## Decisions",
+    "## Summary",
+    "### T15 (the GM's third review of the pilot, 2026-12-11: 483 request.md's notes of that date; spec US7 scenarios 1 to 4 and 7, FR-024 to FR-026 and FR-029, D12)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary 2026-12-11",
+     "summary": "T15 revises the pilot first, then T14 (format review) and T16 (history quiz) run on it, then the pilot returns to the GM",
+     "class": "within",
+     "why": "The GM, 2026-12-11: 'make the suggested edits to the reference process decision then do the pre-rollout tasks now so we can decide whether we're good to proceed'; the order is his, and FR-001/FR-029 keep the roll-out waiting on him."
+    },
+    {
+     "id": "D12 Reopens thresholds",
+     "summary": "Reopens become escapes above 10% of the last 50 landed tasks and over a quarter of the agent's last 20 amendments taking more than five rounds, each a GUESS, measured from guard-log escapes over main's tick subjects and the specs' Review history lines",
+     "class": "within",
+     "why": "The GM: 'this kind of threshold should be about the percentage of tasks rather than the number of hours or calendar days' (FR-024). The first is a share of landed tasks. The second is a share of the agent's amendments, not of tasks: within, because the thing it measures (rounds an amendment takes) is counted per amendment, an amendment is the unit of work that metric is over, and the GM's contrast is a share of work done against calendar time, which this meets; no hour, day or week remains. The numbers and the measurement route are the plan's to pick and are labeled GUESS."
+    },
+    {
+     "id": "D12 card rules and size",
+     "summary": "A 'Who and where' list (main_session_alone, pool_required), git_writes in Enforced by, edit_permit and escapes_separate under Escape, all on the card; the card grows from 1,983 to 2,650 bytes past the session's 1-1.5 KB aim, said in pilot.md",
+     "class": "within",
+     "why": "FR-025 puts the scope and behavior paragraphs' rules 'on the card', and the GM's own 2026-12-10 example writes a rule as a card list line (`- `spec_and_plan_writes`: ...`); five more rules there grow the card by what he asked to have on it. His 'keep it light, keep it small and terse' is weighed against that and the growth (to 2,650 bytes) is reported to him in pilot.md for his review (FR-029), not hidden. D12's other ground, that rules.rs reads only list lines, would not by itself justify anything."
+    },
+    {
+     "id": "D12 why.md and code citations",
+     "summary": "Each behavior paragraph opens with its rule bare, the unseen program writes written as git_writes' limit; each exit in coordinator_hooks.rs names COORDINATOR_ONLY_ORCHESTRATES.<rule>, comments only; process-refs reruns",
+     "class": "within",
+     "why": "Directly the GM's 2026-12-11 notes on why.md and FR-025 ('each cited at its exit in the code, a rule's limit written beside it')."
+    },
+    {
+     "id": "T15 main_session_alone's unbriefed_edits exception",
+     "summary": "main_session_alone cited at the runner and agent_id exits, where every rule but unbriefed_edits is passed; no behavior changed",
+     "class": "within",
+     "why": "The GM asked whether subagents skip the hook ('If not then that seems like a problem') and, if so, for a rule ident. The plan cites the existing exits where subagents and runner-started agents pass every rule but unbriefed_edits, changing no behavior. unbriefed_edits is the one rule whose subject is the dispatched agent itself: its escape is BUILDER_BRIEF_OK written 'in the dispatch' (request.md, the GM's 2026-12-11 quote of the card), so applying it inside a subagent is what that rule is, not the main session's rules reaching subagents. The GM's concern is met and the card names the case for his review (FR-029)."
+    },
+    {
+     "id": "T15 module citations",
+     "summary": "No citation in doc.rs, logs.rs, scratch.rs, unbriefed.rs since none holds these exits (measured by reading judge's body)",
+     "class": "within",
+     "why": "FR-025 asks each rule cited at its exit; the exits were read to lie in coordinator_hooks.rs alone, so citing there carries the request in full."
+    },
+    {
+     "id": "T15 history.md entry",
+     "summary": "The first entry's Reopens restated as D12's shares; a new entry records the threshold change as a decision weighed",
+     "class": "within",
+     "why": "FR-024 changes the threshold; FR-013 keeps decisions weighed in history.md, and a changed threshold is one."
+    },
+    {
+     "id": "T15 escapes",
+     "summary": "Every _OK token in the pilot's .md files already backticked (measured); the check refusing an unbackticked one is T14's",
+     "class": "within",
+     "why": "FR-026's backticks are met on the pilot; the spec places the refusal in the format checks (FR-027), so nothing of the request is dropped, only sequenced."
+    },
+    {
+     "id": "T15 pilot.md split",
+     "summary": "pilot.md over the md-size bar, so its oldest section 'Each block of the 2026-12-08 files' moves whole into pilot/01-blocks-2026-12-08.md, pilot.md keeping the heading and a link",
+     "class": "narrowing",
+     "why": "FR-019 and SC-012 say 'pilot.md lists' each 2026-12-08 block; after the move pilot.md holds the heading and a link, the list in pilot/01-blocks-2026-12-08.md. Narrows the accepted spec's literal wording, not the GM's words (his ask is that the revised proposal be there for him to review). LEGITIMATE: the md-size bar refuses the single file (23,604 bytes), so the literal form cannot land; the list survives whole, one link from pilot.md, in the project's part-folder form, and the purpose - the GM seeing each block's fate - is untouched.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D13 format review",
+     "summary": "docs/process/process-format.md holds the standards as named checked/judged rules; checked ones in process_idents/format.rs; judged ones by a process-format agent (Opus medium, a GUESS) given one ident's directory and the standards file; owed as record-format via make process-format-owed; findings as review-ledger rows, verdict not in results/ or history.md, the pilot's in pilot.md; a check-wave at the roll-out",
+     "class": "within",
+     "why": "The GM: 'do we have adversarial subagent reviews for all of these standards ... so that when we do our editing pass or create new process decisions in the future, something will be checking'. A standards file, an adversarial agent never given its author's context, and the testable rules held by check-process-idents carry it (FR-027); tier, paths and the ledger form are design choices."
+    },
+    {
+     "id": "D13 checked rules on new-layout idents only",
+     "summary": "format.rs's checked rules, the unbackticked `_OK` token refusal and the ident-name-ending-`_OK` refusal among them, apply to new-layout idents only",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-026 states the ident-name refusal with no layout limit. LEGITIMATE as implied by the GM's own words: 'then and only then can we roll it out to the rest of them' (2026-12-07, FR-001) - refusing an old-layout ident's name or text would force a change to another ident's directory before he agrees the pilot. At the roll-out every ident becomes new-layout and the check reaches all of them, which is the 'editing pass' his format-review question names, so the purpose is not gutted. The unbackticked-token rule is the same case for the same reason: old-layout files are the pre-roll-out text he has not yet had rewritten."
+    },
+    {
+     "id": "D14 history quiz",
+     "summary": "A writer agent without history.md writes ten questions (GUESS) from cheap sources first; make history-quiz builds blind, control (no history.md) and, on the pilot only, full-source readers plus a grader under measurements/quiz/<UTC>Z/, outside results/ and unindexed by history.md; token counts kept; pilot before he decides, five idents by criteria at roll-out; rerun only when history.md changes, reusing stored questions",
+     "class": "within",
+     "why": "The GM proposed 'a subagent ... answer questions we believe are answerable by understanding the history file' and asked about cost; the session's recorded answer (5 idents by criteria, full-source control on the pilot only, cheap sources first) is carried. The outside-results exception is US7 scenario 6's, already in the accepted spec. The rerun rule adds nothing the GM asked to have and removes nothing he asked for."
+    },
+    {
+     "id": "T15 Approach checklist",
+     "summary": "Goal, constraints, exits and done-measures for T15 (14 to 0 problems, builder checks, guard-messages unchanged, no 'a day'/'a week' Reopens, no unbackticked _OK)",
+     "class": "within",
+     "why": "Restates FR-024 to FR-026 and FR-029 as T15's exits; adds no scope."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -1066,9 +1158,9 @@
    "declared": "spec-fidelity"
   },
   "## Summary": {
-   "sha256": "3040144c5eac51392cc6245fdb9dee310779f67ca5301c6b2b3a8949d3f5fe1b",
+   "sha256": "f81ffbe15309d59ff0be53ae6308149329bbc43fb130f0b775a998f119755a53",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-10",
+   "reviewed": "2026-12-11",
    "declared": "spec-fidelity"
   },
   "## Technical Context": {
@@ -1084,9 +1176,9 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "25a82674bcd86d1436e82cafae07ae7ff256b1f6d2b6ba946610497c80281750",
+   "sha256": "42a7514406a955ea2196c290740fc7560a08ae85ccf5e56ed96ddab4f680827e",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-10",
+   "reviewed": "2026-12-11",
    "declared": "spec-fidelity"
   },
   "## Review history": {
@@ -1141,6 +1233,18 @@
    "sha256": "d3a09bca14aeed67265126144a1c5eac55bb96ad24467c5f8372a25a433ae63d",
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
+   "declared": "spec-fidelity"
+  },
+  "### T15 (the GM's third review of the pilot, 2026-12-11: 483 request.md's notes of that date; spec US7 scenarios 1 to 4 and 7, FR-024 to FR-026 and FR-029, D12)": {
+   "sha256": "6ac4c0678042e6c15007b55a81fd02117639cf85944693d66a3ac5f755225a8d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-11",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "13694d34e5b8d0d67e6afa3eeff4b63ffb29cd31f0c0a33f164716e5793f5ab3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-11",
    "declared": "spec-fidelity"
   }
  }

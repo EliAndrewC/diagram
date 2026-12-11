@@ -120,10 +120,10 @@ answer for his reading, and the rollout's clone-era watch.
 
 **D12 - the third revision (US7 scenarios 1 to 3, FR-024 and FR-025; T15).** Reopens: escapes above 10% of the last 50 landed
 tasks (`make guard-log GUARD=coordinator`'s escapes over main's tick subjects in the same span), or over a quarter of the agent's
-last 20 amendments taking more than five rounds (the specs' Review history lines); each figure a GUESS, the plan's. The card: a
+last 20 amendments taking more than five rounds (the specs' Review history lines), each figure a GUESS, the plan's. The card: a
 `**Who and where:**` list after the rule holding `main_session_alone` and `pool_required`, `git_writes` in Enforced by, the
 Escape a list holding `edit_permit` and `escapes_separate`; on the card since `rules.rs` reads rules only from its list lines,
-so it grows past about 1.5 KB (1,983 bytes, 2026-12-11, `wc -c`), the plan's choice, said in pilot.md. why.md: each behavior
+so it grows past about 1.5 KB (1,983 bytes, observed 2026-12-11, method: `wc -c`), the plan's choice, said in pilot.md. why.md: each behavior
 paragraph opens with its rule bare, the program writes as `git_writes`' limit. Code (HELD, `make guard-edit`): each exit in
 `coordinator_hooks.rs` and its modules names `COORDINATOR_ONLY_ORCHESTRATES.<rule>`; `make process-refs` reruns. pilot.md: each
 2026-12-11 note with its change, and each choice as US7 names it.

@@ -1,10 +1,11 @@
-# The pilot: COORDINATOR_ONLY_ORCHESTRATES in the new layout, revised to the GM's review of 2026-12-10
+# The pilot: COORDINATOR_ONLY_ORCHESTRATES in the new layout, revised to the GM's review of 2026-12-11
 
-Feature 483 T11, 2026-12-10, for the GM's third reading. The first pilot (483 T03, 2026-12-08, commit cbee27f828) moved the old
+Feature 483 T15, 2026-12-11, for the GM's fourth reading. The first pilot (483 T03, 2026-12-08, commit cbee27f828) moved the old
 `decision.md` into a card, why.md and history.md; the second (483 T07, 2026-12-09) applied his notes of 2026-12-09 (483
-request.md, part 2). This revision applies his notes of 2026-12-10 (483 request.md, "The GM's second review of the pilot,
-2026-12-10"), each listed below with its change. Nothing here is a rule yet: the other idents keep the old layout until he agrees
-this one (FR-001).
+request.md, part 2); the third (483 T11, 2026-12-10) his notes of 2026-12-10. This revision applies his notes of 2026-12-11 (483
+request.md, under "The GM's second review of the pilot, 2026-12-10", the notes dated 2026-12-11), each listed below with its
+change. The format review (T14) and the history quiz (T16) are added here when they have run on the pilot. Nothing here is a
+rule yet: the other idents keep the old layout until he agrees this one (FR-001).
 
 ## The new layout
 
@@ -51,8 +52,48 @@ The pilot's runs: `results/2026-11-29T17-29-52Z/` (moved by T07 from `measuremen
 entry "Git writes: none, some, or all of them", and `results/2026-12-09T15-33-17Z/` (T06's run of the guard log), under the
 guard's first entry, whose Reopens it measures, said not yet weighed (483 T10 open).
 
-Sizes after T07 and now: CLAUDE.md 1,718 to 1,983 bytes (the rule names are longer than letters, and `small_doc_edits` became a
-list line); why.md 4,350 to 3,891; history.md 7,952 to 8,229 (the bullets' labels). A report, not a bar.
+Sizes after T07, T11 and now: CLAUDE.md 1,718, 1,983 and 2,650 bytes (T11: the rule names are longer than letters, and
+`small_doc_edits` became a list line; T15: five rules more); why.md 4,350, 3,891 and 4,153; history.md 7,952, 8,229 and 9,160 (T11:
+the bullets' labels; T15: the thresholds' entry). A report, not a bar.
+
+## The 2026-12-11 notes, and what each changed
+
+- The escapes, "Are COORDINATOR_EDIT_OK and BUILDER_BRIEF_OK and CARRY_HERE_OK the names of other process decisions? If not then
+  why are they capitalized as if they were?" - they are not: each is the text the guard matches in a command, so its spelling
+  stays. Every escape token in the pilot's files is a backticked literal (checked: none outside backticks), as are the guard
+  log's case names (`coordinator-edit-ok`). THE SESSION'S ANSWER, FOR YOUR READING: the backticks, and check-process-idents
+  refusing an ident name ending `_OK` (T14's, not built here).
+- history.md's Reopens, "Surely this kind of threshold should be about the percentage of tasks rather than the number of hours or
+  calendar days" - the first entry's two thresholds are now shares of recent work: the escapes recorded over the last 50 landed
+  tasks above 10% of those tasks (escapes by `make guard-log GUARD=coordinator`, tasks by main's tick commits in the same span),
+  and over a quarter of the agent's last 20 amendments taking more than five review rounds (the specs' Review history lines). An
+  amendment counted as a task, and the numerators and windows, are the spec's reading; each N and share (50 and 10%, 20 and a
+  quarter) the plan's, each a GUESS. The change is a decision of its own, so history.md gains an entry, "The first entry's
+  Reopens: counts in calendar time, or a share of tasks"; the old thresholds are named there, in its Weighed bullet, and no
+  Reopens says "a day" or "a week". The 2026-12-09 run stays under the first entry, not yet weighed (483 T10); its line no longer
+  compares its figure to three escapes a day.
+- why.md's "The main session alone, and only where a builder pool stands", "Why does that not have a rule ident like
+  `main_session_alone`? ... Is that not what happens?" - it is what happens: `coordinator_hooks.rs` passes a subagent's call (an
+  `agent_id` in the payload) and a session the lane's runner started before any rule is judged, the subagent's edits going to
+  `unbriefed_edits` alone, and passes a tree that does not resolve or has no builder pool. The paragraph is two rules on the card,
+  under a new **Who and where:** list: `main_session_alone` (your name), reading "every rule but `unbriefed_edits`" (the spec's
+  exception), and `pool_required` (the session's name: one paragraph, two exits, so two rules). why.md's paragraph is split into
+  two, each opening with its rule.
+- why.md's permit and git-write paragraphs, "presumably these should also get rule idents?" - yes: `edit_permit` (a reason in a
+  Bash command opens a permit of `PERMIT_SECONDS` for the Edit and Write tools) and `escapes_separate` (`COORDINATOR_EDIT_OK` and
+  `CARRY_HERE_OK` do not cover each other; a token with no reason opens nothing) go on the card's Escape as a list, and
+  `git_writes` (every git form whose paths the command names, judged as an Edit's) goes in Enforced by, with `COORDINATOR_EDIT_OK`
+  its escape. What `git_writes` cannot see, a write a program makes inside itself, stays in why.md as "Its limit", nested under
+  that rule's paragraph: a limit, not a rule. The names and the split are the session's.
+- Each of the five rules is cited at its exit in `rust/guard/src/guards/coordinator_hooks.rs` as `COORDINATOR_ONLY_ORCHESTRATES.<rule>`:
+  `main_session_alone` at the runner and `agent_id` exits, `pool_required` at the unresolved tree and the registry read,
+  `edit_permit` at the permit read and its grant, `escapes_separate` before each token's judgment, `git_writes` at the shell
+  write's reading, and in the header's WHO and WHAT A WRITE IS. The modules (`doc.rs`, `logs.rs`, `scratch.rs`, `unbriefed.rs`)
+  hold none of these exits.
+- THE PLAN'S CHOICE, FOR YOUR READING: the five rules live on the card, since check-process-idents reads rules only from the card's
+  list lines, so the card grows from 1,983 to 2,650 bytes, past the 1-1.5 KB first aimed at.
+- history.md's terseness, "How would we test whether they are, do you think?" - the history quiz, T16, reported here when it has
+  run. The adversarial review of these standards you asked after is T14 (`process-format`), likewise.
 
 ## The 2026-12-10 notes, and what each changed
 
@@ -92,6 +133,7 @@ Each step is the rollout's amendment's, not built here (FR-001):
   eventually do the rewrite to the new format we should watch out for referneces to the old system of clones"). A watch, not a
   check.
 - Each `measurements.jsonl`'s rows moved into the history.md entries they inform, as Measurements bullets.
+- Each ident's Reopens thresholds restated as shares of recent tasks, as the pilot's are (spec US7 scenario 1).
 - `docs/process/process-idents.md`, the format's own doc, rewritten to this layout, holding once the always-true reasons cut from
   why.md (a rule is a guard and not a note because a note does not hold the next session).
 - An old-layout `"none"` self-assessment and an empty history.md refused.
@@ -99,75 +141,7 @@ Each step is the rollout's amendment's, not built here (FR-001):
 
 ## Each block of the 2026-12-08 files: kept, rewritten or cut
 
-Where a block is cut, the note of the GM's that cuts it is named, and where the fact still stands: the originating tasks
-(`specs/<feature>/tasks.md` or `tasks-done.md`), the audit entry `docs/process/audits/coordinator-guard.md`, or git at cbee27f828.
-
-**CLAUDE.md**
-
-- First line, `# COORDINATOR_ONLY_ORCHESTRATES - <summary>` - rewritten to the summary alone (T06; "no information that the
-  directory path does not already give us").
-- "The rule." - kept, less its last sentence, "A promise to do better is not enforcement: a guard holds it." - cut ("that's always
-  true about everything"); why this rule is a guard is why.md's opening.
-- "Enforced by" and (a) to (g), "Let through, its own (h)", "Escape", "Trigger" - kept word for word.
-- "Files here" (why.md, history.md, measurements/, each with when to load it) - cut ("I don't think we should waste the space or
-  tokens specifically listing it").
-
-**why.md**
-
-- Title `# COORDINATOR_ONLY_ORCHESTRATES: why` - cut (the path gives it).
-- "Load this file when: ..." - cut ("completely pointless").
-- The preface (the rule is in CLAUDE.md, the changes in history.md, the guard's files and test script) - cut ("always-true
-  information"); the test script is kept in the origin line, the guard's submodules are in its code.
-- "Where the GM's words are" (three rulings with their request.md headings, a paraphrase, the five words "supposed to be
-  orchestration and talking to me", 461 T255's dating note) - cut ("rather than simply listing the originating spec kit feature and
-  tasks"; "I am still being quoted"); the origin line names 461 T129, T255 and 477 T273, whose request.md files hold his words.
-- "The first incident" - rewritten: the incident in one sentence as the reason the rule is a guard (why.md's opening); the
-  main-session-and-pool scope its own bullet; (a) to (c) each a reason bullet. Cut: the list of `--abort` forms and the
-  `sync-in` pointer (the guard's code and refusal text; git at cbee27f828); "plan D13 had said so" (461 T129's task line).
-- "The second incident" - rewritten into the (b)/(d) and (e) bullets. Cut: the detail of what counts as a log read or a mention
-  (`coordinator_hooks/logs.rs` and its tests; git at cbee27f828).
-- "The later rules: (f) and (g)" - rewritten to one bullet each; 470 T13's figures moved to history.md; the scratchpad path form and
-  the `sed -n` form cut (the guard's refusal text).
-- "The third ruling (2026-12-09): rule (h)" - rewritten to one bullet. Its three quotations of the GM - cut ("I am still being
-  quoted"; 477 request.md and 477 T273's task line hold them). The limits and their reasons, the refused kinds and the rejected
-  wording - moved to history.md's 477 T273 entry. "What the refusal says" in detail and "Untouched" - cut (the card and
-  `coordinator_hooks/doc.rs`; git at cbee27f828). The falsifier for (h) - history.md's reopener for that entry.
-- "What counts as a write" (the git forms one by one) - rewritten to the "all git forms or none" bullet; the forms list cut
-  (`shared::tree::written` and its tests; git at cbee27f828). Its 461 T148 figures - history.md and the run's `counts.tsv`.
-- "NOT SEEN, and why" - rewritten into the same bullet, in a line.
-- "Never refused" - cut (the card's rule and kept files say it; the guard's `kept()`; git at cbee27f828).
-- "How the escapes are shaped" - rewritten to one bullet; the replay's 12 repairs and the one-token option to history.md.
-- "How it was checked before it landed" - moved to history.md's 461 T129 entry.
-- "Kept elsewhere, and pointed to" - cut ("probably another JSON file that is mechanically assembled"): `refs.json` lists what a
-  scan finds; the items and reasons are under "Outside the directory" below.
-
-**history.md**
-
-- Title and "Append-only: one dated entry a change." - cut ("provides no information", "similarly true every time").
-- 2026-12-07 (made by 481 T10, moved verbatim from the guard table) and 2026-12-08 (restyled by 483 T03) - cut: each says a thing
-  was made or moved, no decision ("They are mostly saying what, like we did a thing"); git log holds both.
-- 2026-11-28 to 2026-12-09, the dated rulings - rewritten as decisions weighed, one entry each, from 461 T129, T148, T255, T260,
-  464 T84, 470 T13, T102 and 477 T273's task lines and the audit entry's "Weighed and not taken": twelve entries, each with its
-  option, choice, why, figures and reopener. The pointers to request.md headings and the GM's words - cut, as for why.md.
-
-**measurements/2026-11-29/461-t92-t148/results.md** (moved under `results/`; the file itself split by kind)
-
-- Title and its first paragraph (two conditional tasks read, the tree at 618f24b376) - cut (the run's directory names it; git at
-  cbee27f828).
-- "T92 - make verify's review commit": its figures (1 review commit since 2026-11-25, 4456d9eaaa, changing 0 files) - data, kept in
-  `counts.tsv`, the commands in `commands.txt`; NOT ARISEN and "next step: none" - a conclusion, history.md's index line (T92's
-  watch stays open in its task); "Is own-split on a live path?" (the call sites) - cut, an explanation of another task's code
-  (461 T92; git at cbee27f828).
-- "T148 - coordinator-hooks does not see a git write": the guard log's 44 firings and their split, the 893 calls, the 90 writes
-  and their table, the reflog's 36 merges, 35 writing 431 held paths, the 10 pulls and 3 picks not counted - data, kept in
-  `counts.tsv`; `git-writes.tsv` kept; the commands - `commands.txt`. The named calls and their times (07:03:14Z, 00:02:56Z and
-  so on) - cut (`git-writes.tsv` holds each row). ARISEN and the reasoning on it - history.md's 461 T148 entry. "The line's next
-  step" (see them all, or declare git outside) - the options weighed in that entry.
-- "Where the open parts live" (T148 ticked on its build 1e99012493 in lane-24; T206 and T204 withdrawn; T92 open) - cut from the
-  run ("belongs ... as the index of things that we are referencing"): 461 T148 and T92 are named in history.md, so `refs.json`
-  lists them; the tick and withdrawals stand in 461's tasks.
-
-**ident.json** - unchanged by T07.
+In [`pilot/01-blocks-2026-12-08.md`](pilot/01-blocks-2026-12-08.md), moved out whole for the md-size bar (483 T15).
 
 ## Outside the directory
 
@@ -192,6 +166,14 @@ it is:
 `docs/gm-rulings.md` holds no row on the ident; his words are in 461's and 477's request.md.
 
 ## How it was checked
+
+T15 (2026-12-11):
+
+- Red first: the code's five new `COORDINATOR_ONLY_ORCHESTRATES.<rule>` references written before the card held the rules,
+  `check process-idents` gave 14 problems (13 references naming no rule of the ident, refs.json stale); with the card, 0.
+- Greps over the directory: no `[A-Z][A-Z0-9_]*_OK` outside backticks in CLAUDE.md, why.md, history.md or `measurements/CLAUDE.md`;
+  no "a day" or "a week" in a Reopens bullet.
+- `make process-refs IDENT=COORDINATOR_ONLY_ORCHESTRATES` run last; `check process-idents` passes the tree.
 
 T11 (2026-12-10):
 
