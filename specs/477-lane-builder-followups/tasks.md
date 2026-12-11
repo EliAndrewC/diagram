@@ -70,6 +70,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T383 [kind: local/tooling] specs/477-lane-builder-followups/archive/plan-done carries ten duplicated part numbers (040 041 042 043 102 112 113 114 116 119, e.g. 119-T363-T363.md and 119-T377-T377.md; 117 files, 2026-12-10, found by T373's repair r451) - find which tick or merge numbers a part already taken and renumber or make the tick's numbering read the files on disk
       research: rendering
+- [ ] T384 [kind: local/tooling] make plan-split cannot roll a plan whose head alone is over the bar (2026-12-11: specs/483-process-ident-format/plan.md 23,946 bytes, its ## Decisions 16,609 bytes and only one open section, T18's stub; lane-403 ejected 483 T15 as r457, lane-404 refused on it, r457's builder stopped) - let plan-split move the decisions of finished tasks (or the head's oldest blocks) into a plan/ part, the plan's index naming it, so 483 T15 can land
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
