@@ -103,7 +103,7 @@ fn each_of_the_three_refusals_is_said_at_once() {
     let mut v: serde_json::Value = serde_json::from_str(&new_json()).unwrap();
     v["self_assessment"] = serde_json::json!({"none": "no procedure yet"});
     put(&root, &format!("{DIR}/NEW_RULE/ident.json"), &v.to_string());
-    put(&root, &format!("{DIR}/NEW_RULE/CLAUDE.md"), "# A title\n");
+    put(&root, &format!("{DIR}/NEW_RULE/CLAUDE.md"), "A title\n");
     let out = run(&root, &[]);
     assert!(out.stderr.contains("3 problem(s)"), "{}", out.stderr);
 }

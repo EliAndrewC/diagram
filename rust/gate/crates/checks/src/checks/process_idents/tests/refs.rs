@@ -114,7 +114,19 @@ fn the_references_are_its_citers_its_namers_and_what_its_own_files_name() {
     assert_eq!(stored(&root, "NEW_RULE"), text);
     assert_eq!(porcelain(&root), before);
     commit(&root);
-    assert_eq!(run(&root, &[]).code, 0);
+    // refs.json fresh; its why.md naming task ids is the format's refusal alone (483 T14, `why_no_ids`)
+    let out = run(&root, &[]);
+    let refusals: Vec<&str> = out
+        .stderr
+        .lines()
+        .filter(|l| !l.contains("problem(s)"))
+        .collect();
+    assert_eq!(refusals.len(), 2, "{}", out.stderr);
+    assert!(
+        refusals.iter().all(|l| l.contains("`why_no_ids`")),
+        "{}",
+        out.stderr
+    );
 }
 
 #[test]

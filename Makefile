@@ -1241,6 +1241,12 @@ history-quiz: ## [project] the history quiz of one ident's history.md, a step a 
 	@test -n "$(IDENT)" || { echo "usage: make history-quiz IDENT=<the ident> [AGENTS=\"<role>=<agent id> ...\"] [OUT=<dir>]" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check history-quiz "$(IDENT)" "$$(git rev-parse --show-toplevel)" $(if $(AGENTS),--agents "$(AGENTS)",) $(if $(OUT),--out "$(OUT)",)
 
+process-format-owed: ## [project] each new-layout process ident the tree's delta adds or changes, owed a process-format review against the GM's format standards (docs/process/process-format.md; 483 T14, plan D13)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --format-owed "$$(git rev-parse --show-toplevel)"
+
+process-format-bundle: ## [project] one process-format bundle a new-layout ident - those IDENTS names, else the owed - under l7r-process-format/<stamp>/ of the git common directory, holding docs/process/process-format.md and the ident's files but its runs, and one dispatch line each, a check-wave at four or more; each pass's findings are review ledger rows (483 T14, plan D13)   [IDENTS="<A,B>"]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --format-bundle $(if $(IDENTS),--idents "$(IDENTS)",) "$$(git rev-parse --show-toplevel)"
+
 self-assessment-check: ## [project] a filled self-assessment checklist checked for completeness, never judgment - an item with no verdict or a word outside MET, NOT MET, N/A, NEEDS-MEASUREMENT ("considered" among them), a MET with no evidence after its verdict, a NOT MET with no short or an N/A with no why fails it; an item naming no origin listed as a pruning candidate (479 T08, docs/process/process-idents.md)   FILE=<the filled self-assessment.md>
 	@test -n "$(FILE)" || { echo "usage: make self-assessment-check FILE=<the filled self-assessment.md>" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-self-assessment "$(FILE)"

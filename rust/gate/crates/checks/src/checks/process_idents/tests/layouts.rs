@@ -32,7 +32,8 @@ pub(super) fn new_ident(root: &Path, name: &str) {
     put(
         root,
         &format!("{DIR}/{name}/history.md"),
-        "## A choice (2026-12-08, 483 T06)\n",
+        // its entry bold-labeled bullets, its run under Measurements (483 plan D13: `history_bullets`, `runs_under_entries`)
+        "## A choice (2026-12-08, 483 T06)\n\n- **Taken**: the choice.\n- **Measurements**:\n  - `2026-12-09T08-13-54Z` - its counts.\n",
     );
     put(root, &format!("{DIR}/{name}/ident.json"), &new_json());
     put(

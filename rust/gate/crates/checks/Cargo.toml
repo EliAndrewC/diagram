@@ -19,6 +19,7 @@ readers = [
   "checks::md_size::tests::the_trees_rows_declare_a_features_tasks_and_plan_naming_their_roll_over",
   "checks::measurement_doc::tests::the_real_tree_names_every_measurement_target_and_module",
   "checks::process_coverage::tests::the_real_notes_and_ledger_pass",
+  "checks::process_idents::tests::format::the_standards_file_s_checked_rules_are_each_held_by_the_check",
   "checks::process_self_assessment::run::dispute::tests::the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it",
   "checks::process_self_assessment::run::dispute::tests::a_dispute_past_the_cap_is_asked_through_the_real_make_arbiter_ask_and_its_real_ruling_read_back",
   "checks::question_size::tests::every_question_page_of_the_record_is_found_and_the_cap_admits_the_first_split_under_it",

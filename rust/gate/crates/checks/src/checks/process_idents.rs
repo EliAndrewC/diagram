@@ -15,6 +15,8 @@
 //! is recorded by `usage_log` under `USAGE_LOG_TOOL`. `--view` (`make guards`, 481 T17, plan D20) prints what is enforced, each citing
 //! file with its idents and what each `ident.json` gives, and judges nothing (`view.rs`); `--refs <IDENT>` (`make process-refs`, 483 T06, T07,
 //! plan D10) writes one ident's generated `refs.json` - its citers, the files naming it and what its own files name - which the check refuses missing or stale for a new-layout ident (`refs.rs`).
+//! The GM's format standards (483 T14, plan D13), each a named rule of `docs/process/process-format.md`: the checked ones refused
+//! (`format.rs`), the judged ones bundled for the `process-format` agent by `--format-owed` and `--format-bundle` (`review.rs`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -25,9 +27,11 @@ use super::Outcome;
 mod checklist;
 mod cite;
 pub mod criteria;
+mod format;
 mod ident;
 mod owed;
 mod refs;
+mod review;
 mod rewrite;
 mod rules;
 mod settings;
@@ -273,6 +277,9 @@ fn delta(root: &Path) -> Outcome {
 
 /// `check process-idents [--owed | --delta | ...] [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
+    if let Some(m @ ("--format-owed" | "--format-bundle")) = args.first().map(String::as_str) {
+        return review::cli(m, &args[1..]);
+    }
     let mode = args.first().map(String::as_str).filter(|a| {
         [
             "--owed", "--prune", "--seed", "--view", "--cite", "--delta", "--refs",

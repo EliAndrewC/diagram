@@ -1,0 +1,25 @@
+---
+kind: adopted
+title: the format review of a new-layout process ident - the process-format agent, its bundles, and the checked standards in check-process-idents
+for: every new or changed process ident is held to the GM's format standards (docs/process/process-format.md) when it is written, the testable ones refused by the check and the rest read by an agent that did not write the ident, so the roll-out's 106 rewrites and later edits do not drift from the pilot he approved
+measured: unmeasured
+first-audit: the pilot's first pass and the roll-out's wave - per bundle the agent's tokens and minutes, its BROKEN findings by rule, and for each whether the session or builder acted on it (an edit, a rule named) or dismissed it; and the check's refusals by rule over the roll-out's rewrites
+measurement: none yet; the checked rules are tested on fixtures (`make rust-test CRATE=rust/gate/crates/checks ONLY=checks::process_idents::tests::format`), the bundles on scratch trees (`ONLY=checks::process_idents::tests::review`); the pilot passes every checked rule (2026-12-11)
+command: make process-format-owed; make process-format-bundle [IDENTS=<A,B>]; the passes' findings counted from the review ledger's process-format rows (make ledger-owed WRITE=)
+falsifier: over its first 30 ident reviews, fewer than 1 in 10 with a BROKEN finding acted on (it finds nothing the author and the check missed), or more than half of its BROKEN findings dismissed on reading (it cries wolf); or a checked rule refusing a correct ident more than once in the roll-out (the pattern misreads)
+threshold: 1 in 10 acted on, half dismissed, one misread a rule - all GUESSES; opus at medium effort a GUESS tier (record-format's), no other tried
+cost: one opus agent at medium effort an ident, its bundle the standards file and the ident's files (runs named, not given); run on each ident a delta adds or changes, and once over every ident the roll-out rewrites; the checked rules add to check-process-idents' run in make quick
+last-audited: never
+cadence-days: 30
+covers: .claude/agents/process-format.md
+covers: standing orders of .claude/agents/process-format.md: the bundle alone read, once, whole; never the ident's author; each judged rule ruled HOLDS or BROKEN with AT, WORDS, WHY and FIX; a checked rule reported only where the check missed it; findings recorded as review ledger rows
+---
+
+483 T14 (spec US7 scenario 5, FR-027, SC-016; plan D13). The GM, 2026-12-11, `specs/483-process-ident-format/request.md`: "do we
+have adversarial subagent reviews for all of these standards and sensibilities I've been laying out so that when we do our editing
+pass or create new process decisions in the future, something will be checking whether we did things correctly?" Each standard is
+written once in `docs/process/process-format.md`; a real-tree test holds its checked rules equal to those the check refuses.
+
+Weighed and not taken: `record-format` in its place (it reads research pages for a casual reader, not a process ident against these
+standards); the verdicts as a file under the ident's `measurements/results/` or in its `history.md` (a review done is no decision
+weighed, US7 scenario 5's judged rule). The `check-wave` Workflow is not yet authorized for it: its WAVE JOBS list is the GM's.

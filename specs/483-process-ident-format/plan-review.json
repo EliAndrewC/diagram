@@ -291,6 +291,136 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T14": {
+   "section_sha256": "b6c58c39abbaa0741a5c36afd6280927da6ff4bfafb8444c8d9199e93cdd9e87",
+   "reviewed": "2026-12-11",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "standards-file-19-rules",
+     "summary": "docs/process/process-format.md names 19 rules, 12 checked and 7 judged, each with its scenario",
+     "class": "within",
+     "why": "D13 and FR-027: one file, each standard a named rule; the GM 2026-12-11 asked for every standard he set to be checked."
+    },
+    {
+     "id": "format-rs-8-checked-plus-summary-gap",
+     "summary": "format.rs refuses the 8 checked rules no module held, each refusal naming its rule, and closes summary_first's gap",
+     "class": "within",
+     "why": "D13: each checked rule not already held goes in format.rs; SC-016 asks the check to refuse a test ident breaking each testable rule."
+    },
+    {
+     "id": "four-rules-stay-in-place",
+     "summary": "4 checked rules stay in summary.rs, ident.rs, refs.rs, rules.rs; a real-tree test pins the file's checked names to CHECKED_HERE plus HELD_ELSEWHERE",
+     "class": "within",
+     "why": "D13 says those modules keep theirs; the pin enforces that every checked standard has a check (enforcement of the request)."
+    },
+    {
+     "id": "process-format-agent-opus-medium",
+     "summary": "Judged rules are .claude/agents/process-format.md's: adversarial, never the author, one bundle, HOLDS/BROKEN; tier Opus at medium (GUESS)",
+     "class": "within",
+     "why": "D13 states exactly this; the GM asked for adversarial subagent reviews of these standards."
+    },
+    {
+     "id": "owed-and-bundle-targets-ledger",
+     "summary": "--format-owed / --format-bundle (make process-format-owed / -bundle), one bundle an ident, check-wave wording at 4+, process-format joins ledger CHECKS 24 to 25",
+     "class": "within",
+     "why": "D13: owed as record-format is, each pass a ledger row; the task line's check-wave over the roll-out."
+    },
+    {
+     "id": "refs-json-left-to-T15",
+     "summary": "The pilot's stale refs.json is left to T15's repair, which rewrites it",
+     "class": "within",
+     "why": "D13 puts T14 after T15; the block records T15 lands first; nothing the GM asked is dropped, only sequenced to its owning task."
+    },
+    {
+     "id": "order-either-way-T15-first",
+     "summary": "T14's checks hold in either order; tree's make quick green once r456 (T15) lands; agent's first pilot run after T15",
+     "class": "within",
+     "why": "D13: first run on the pilot after T15."
+    },
+    {
+     "id": "found-and-left-main-session-alone",
+     "summary": "The archived T15 section citing main_session_alone, which the reverted card lacks, is left to T15's repair r456",
+     "class": "within",
+     "why": "The rule is T15's (the GM's 2026-12-10 question on main_session_alone); its repair restores it and lands before T14. Nothing is waived."
+    },
+    {
+     "id": "no-title-any-line",
+     "summary": "no_title refuses any line opening '# ' outside a fence, not only the first",
+     "class": "within",
+     "why": "Broader than the minimum; the GM: the heading 'provides no information that the directory path does not already give us'; SC-009 greps anywhere."
+    },
+    {
+     "id": "no-file-index-two-lines",
+     "summary": "no_file_index: a 'Files here' line or two list lines running that each open with a standard file's name; one file named passes",
+     "class": "within",
+     "why": "The GM objected to listing the standard set; a single citation of one file is not an index of the set. Defines the check's reach, does not exempt an index."
+    },
+    {
+     "id": "history-bullets-closed-set",
+     "summary": "history_bullets: labels are US6 scenario 1's closed set (his four and Measurements), nested bullets under Measurements alone, continuation lines allowed",
+     "class": "within",
+     "why": "FR-020 / US6 scenario 1 as specified."
+    },
+    {
+     "id": "runs-under-entries-dir-name",
+     "summary": "runs_under_entries matches a run by its directory name anywhere in a Measurements line",
+     "class": "within",
+     "why": "Both a path and a bare name place the run under the entry, which is what FR-020 asks."
+    },
+    {
+     "id": "runs-under-entries-quiz-excluded",
+     "summary": "Quiz runs (measurements/quiz/) are not required to sit under a history entry's Measurements bullet",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since rounds 1 and 2. Implied by the GM's own words: the quiz tests whether a reader learns from history.md (2026-12-11), so it is a measurement OF history.md, kept apart in measurements/quiz/ by US7 scenario 6, not a run informing a decision entry."
+    },
+    {
+     "id": "no-clone-words-scope-incl-measurements-card",
+     "summary": "no_clone_words reads every line of CLAUDE.md, why.md and now measurements/CLAUDE.md, and history.md's Taken and Reopens bullets",
+     "class": "within",
+     "why": "CHANGED since round 2: adds measurements/CLAUDE.md, the tools' card, which describes the system as it stands. This widens the check toward the GM's 2026-12-10 'we should watch out for references to the old system of clones' and FR-023; it narrows nothing. Red-first evidence is recorded with date and method."
+    },
+    {
+     "id": "no-clone-words-weighed-rejected-keep-term",
+     "summary": "Within history.md, no_clone_words skips Weighed and Rejected bullets (and run lines) so a past option keeps its date's term",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged in substance since round 2. FR-023 is 'clone-era wording for the system as it stands'; a weighed or rejected past option is not the system as it stands, and the GM's purpose for history.md (2026-12-09: see 'what was already considered ... and what led us to reject it') is served by recording it as it was weighed. A run line names a past run, likewise a record, not a description of the current system."
+    },
+    {
+     "id": "quotes-no-one-judged-every-file",
+     "summary": "'quotes no one' (FR-015) is in the judged rule decisions_weighed, applied over every file of the directory, not a mechanical check",
+     "class": "within",
+     "why": "CHANGED since round 2: scope widened from history.md's entries to every file, matching the GM 2026-12-09 'not to do anywhere except the specs' and FR-015 (no pilot file). Placing it under judged rather than checked follows FR-027's split ('the testable ones refused by check-process-idents'): telling a quotation of the GM from other quoted text is not mechanical, and the rule is still enforced by the adversarial reviewer, so nothing the GM asked goes unreviewed."
+    },
+    {
+     "id": "no-ok-ident-every-ident",
+     "summary": "no_ok_ident is asked of every ident, not new-layout only",
+     "class": "within",
+     "why": "Wider than D13's new-layout scope, and exactly FR-026 / US7 scenario 4 ('no ident's name ends _OK'); 106 idents none ending _OK, observed 2026-12-11."
+    },
+    {
+     "id": "old-layout-not-checked",
+     "summary": "An old-layout ident is neither format-checked nor bundled until the roll-out rewrites it (no_ok_ident aside)",
+     "class": "within",
+     "why": "FR-001 and FR-027 (new, rewritten or changed new-layout idents); the roll-out rewrites every ident, and its check-wave then covers all 106."
+    },
+    {
+     "id": "bundle-in-checks-crate",
+     "summary": "The bundle lives in the checks crate, not the reviews crate, because its owed list needs file_scale::delta_files",
+     "class": "within",
+     "why": "A placement choice; no fidelity bearing."
+    },
+    {
+     "id": "fixtures-adjusted",
+     "summary": "layouts::new_ident's history.md gets bullets and a named run; one fixture each in new_layout.rs and refs.rs adjusted to meet the new rules",
+     "class": "within",
+     "why": "Test fixtures brought into line with the requested rules."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "block_reviews": [
@@ -1555,6 +1685,400 @@
      "why": "The blind reader is delivered the way every blind review here is: by a bundle and an instruction to read nothing else. The context shared with the root CLAUDE.md is common to the reader and the no-history control, so the history.md comparison the GM asked for still holds. Tool-level limits are a separate change, filed as T18 before the roll-out. Nothing the GM asked for is dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-11",
+   "blocks": [
+    "### T14 (the GM, 2026-12-11, 483 request.md: every format standard set in his pilot reviews written once as named rules and checked on every new or changed ident - \"do we have adversarial subagent reviews for all of these standards\"; T13 folded in)",
+    "### T14 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "standards-file",
+     "summary": "docs/process/process-format.md names 19 rules, each `- <name> (checked|judged):` with its spec scenario: 12 checked, 7 judged",
+     "class": "within",
+     "why": "D13 and FR-027: one file, one named rule per standard, US7 scenario 5's list. Which rules are on the list was settled by the accepted spec, not by this block. The 7 judged rules match the task line's judged standards."
+    },
+    {
+     "id": "format-rs-and-held-elsewhere",
+     "summary": "format.rs refuses the 8 checked rules no module held and fills summary_first's gap; the other 4 stay in summary.rs, ident.rs, refs.rs, rules.rs; a real-tree test pins the file's checked names to CHECKED_HERE plus HELD_ELSEWHERE",
+     "class": "within",
+     "why": "D13 says each checked rule not already held goes in format.rs and the existing modules keep theirs. The pin test only makes FR-027's 'testable ones refused' keep happening, and it fails when a rule has no check, which is SC-016."
+    },
+    {
+     "id": "judged-agent-and-tier",
+     "summary": ".claude/agents/process-format.md is adversarial, never the author, one bundle, HOLDS or BROKEN with AT/WORDS/WHY/FIX, Opus at medium (a GUESS)",
+     "class": "within",
+     "why": "D13 names the agent, its isolation from the author and its tier (as record-format, a GUESS). The GM asked for 'adversarial subagent reviews'."
+    },
+    {
+     "id": "owed-and-bundle-targets",
+     "summary": "--format-owed / --format-bundle [--idents] (make process-format-owed, make process-format-bundle [IDENTS=]), one bundle per ident under the git common dir, check-wave wording at 4 or more",
+     "class": "within",
+     "why": "D13 says it is owed as record-format is, through make process-format-owed, and that the roll-out runs a check-wave over every rewritten ident."
+    },
+    {
+     "id": "bundle-runs-named-not-given",
+     "summary": "The bundle carries the standards and the ident's files, with its measurement runs named but their contents not given",
+     "class": "within",
+     "why": "D13 says 'given one ident's directory'. None of the 7 judged standards needs a run's contents: the duplication rule names CLAUDE.md, why.md, history.md and refs.json, and none of those is a run. Naming the runs still lets the reviewer see which runs history.md indexes. Nothing a judged rule reads is withheld."
+    },
+    {
+     "id": "bundle-in-checks-crate",
+     "summary": "The bundle code lives in the checks crate (process_idents/review.rs), not the reviews crate where coverage-bundle is",
+     "class": "within",
+     "why": "Where the code goes is an implementation choice that the request and the spec do not touch. The stated reason is that the reviews crate cannot reach file_scale::delta_files."
+    },
+    {
+     "id": "ledger-row",
+     "summary": "process-format joins ledger.rs CHECKS (24 to 25), so each pass is an owed review-ledger row",
+     "class": "within",
+     "why": "D13: each pass's findings are rows of docs/records/review-ledger/. The task line: 'its verdicts recorded like record-format's'."
+    },
+    {
+     "id": "no-ok-ident-every-ident",
+     "summary": "no_ok_ident is asked of every ident, not new-layout ones alone as D13 frames the format rules",
+     "class": "within",
+     "why": "This is wider, not narrower. FR-026 and US7 scenario 4 say check-process-idents refuses an ident name ending _OK, with no layout limit. None of the 106 does, so no old-layout ident's files change and FR-001 holds."
+    },
+    {
+     "id": "no-title-any-line",
+     "summary": "no_title refuses any line opening '# ' outside a fence, not only the first",
+     "class": "within",
+     "why": "The GM objected to title headings in 'our other files in the process identifier screen'. SC-009 greps for the line anywhere. This is a wider reading, not a carve-out."
+    },
+    {
+     "id": "no-file-index-two-lines",
+     "summary": "no_file_index refuses a 'Files here' line or two list lines that each open with a standard file's name; one file on one list line passes",
+     "class": "within",
+     "why": "The GM's standard is no index of the standard files. One list line citing one file is not an index, and the GM's own example was the 'Files here' block, which this refuses. This decides what counts as the thing; it does not exempt one."
+    },
+    {
+     "id": "history-bullets-labels",
+     "summary": "history_bullets takes US6 scenario 1's closed set of labels (his four, Weighed/Taken/Rejected/Reopens, plus Measurements), nested bullets under Measurements only, indented continuation lines allowed",
+     "class": "within",
+     "why": "This is the GM's 2026-12-10 form: a bulleted list, 'Weighed' and the rest bolded, runs as a Measurements bullet list. Continuation lines are wrapping of one bullet, not another form."
+    },
+    {
+     "id": "runs-under-entries-match",
+     "summary": "runs_under_entries matches a run by its directory name anywhere in a Measurements line, so a path or a bare name both count",
+     "class": "within",
+     "why": "The GM: each measurement run sits in a Measurements bulleted list inside the entry it informed. How a line names the run is a matching detail."
+    },
+    {
+     "id": "runs-under-entries-quiz-excluded",
+     "summary": "Quiz runs (measurements/quiz/) are not required to sit under a history entry's Measurements bullet",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's 2026-12-10 note was about the runs that inform a history entry: 'presumably each of them is tied to one of those entries'. A history quiz (FR-028, US7 scenario 6) tests history.md itself, the thing the GM asked about on 2026-12-11. It informs no entry, and the spec stores it apart under measurements/quiz/. Requiring it under an entry would mean inventing an entry for it, which defeats the note's purpose of tying a run to the decision it informed. This exception is implied by what the GM's own words cover."
+    },
+    {
+     "id": "no-clone-words-weighed-rejected-keep-term",
+     "summary": "Within history.md, no_clone_words skips Weighed (and Rejected) bullets so that a past option keeps its date's term",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said history.md exists so a later change can see 'what was already considered and measured' and 'what led us to reject it'. An option weighed when clones were the system is described accurately only in that system's terms. Rewording it would falsify the record that purpose depends on. The GM's 2026-12-10 concern was clone wording about the system as it stands, and Weighed and Rejected bullets describe the past."
+    },
+    {
+     "id": "no-clone-words-scope-excludes-card-and-why",
+     "summary": "no_clone_words 'reads history.md's Taken and Reopens bullets alone', so as worded it does not read CLAUDE.md or why.md",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's only example of clone-era wording (2026-12-10) was in the card: 'In the main CLAUDE.md it says \"in its clone\"'. He asked the rewrite to 'watch out for references to the old system of clones'. The block's sentence limits the rule to two kinds of history.md bullet ('alone'), and no other line in the block widens it. None of the 7 judged standards covers clone wording either. So the GM's own example would pass both the check and the review. Reading the card and why.md is not impossible, nothing in the request exempts them, and exempting them defeats the purpose. 'The spec's list' cites nothing the bundle carries (neither FR-023 nor US6 scenario 8 is named). FIX: state which files the rule reads: the card (CLAUDE.md), why.md, and history.md's Taken and Reopens bullets, or whatever FR-023 / US6 scenario 8 lists, provided it includes the card. Cite FR-023 and US6 scenario 8 by id so the next bundle carries their text. If the code already reads the card and why.md, rewording the sentence is the whole fix."
+    },
+    {
+     "id": "fixtures-adjusted",
+     "summary": "layouts::new_ident's history.md gains bullets and names its run; new_layout.rs and refs.rs each have one fixture adjusted to meet the new rules",
+     "class": "within",
+     "why": "These are the existing tests' fixtures brought into line with the rules the GM asked for. No behavior changes."
+    },
+    {
+     "id": "order-and-found-left",
+     "summary": "Order: T14 'lands in either order' with T15's repair r456, though D13 says after T15. Found and left: check process-idents is red at the base on an archived plan-done section citing main_session_alone, left to r456, which 'lands before T14'",
+     "class": "within",
+     "why": "The red check is not T14's defect: T15's eject reverted the card and kept the archived section. Its repair (r456) is in flight in the same pre-roll-out group the GM asked for on 2026-12-11 (T14, T15, T16 before the roll-out decision), so nothing is carried past this step. The block contradicts itself: Order says 'either order', while Found and left says r456 'lands before T14'. One of the two sentences should be made to agree with the other. That is a wording fix, not a fidelity finding, because both orders land before the roll-out."
+    }
+   ],
+   "tasks": [
+    "T14"
+   ]
+  },
+  {
+   "reviewed": "2026-12-11",
+   "blocks": [
+    "### T14 (the GM, 2026-12-11, 483 request.md: every format standard set in his pilot reviews written once as named rules and checked on every new or changed ident - \"do we have adversarial subagent reviews for all of these standards\"; T13 folded in)",
+    "### T14 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "standards-file",
+     "summary": "docs/process/process-format.md names 19 rules, each `- `<name>` (checked|judged):` with its scenario, 12 checked and 7 judged",
+     "class": "within",
+     "why": "FR-027 and D13: the standards from his reviews as named rules in one file (the GM 2026-12-11, 'do we have adversarial subagent reviews for all of these standards')."
+    },
+    {
+     "id": "format-rs-checked",
+     "summary": "New format.rs refuses the 8 checked rules no module held, each refusal naming its rule, and closes summary_first's gap (new-layout ident.json with no summary now refused)",
+     "class": "within",
+     "why": "D13 and FR-027: the testable rules are refused by check-process-idents; the summary_first gap closes FR-018's requirement for a new-layout ident."
+    },
+    {
+     "id": "held-elsewhere",
+     "summary": "The other 4 checked rules stay in summary.rs, ident.rs, refs.rs and rules.rs",
+     "class": "within",
+     "why": "D13 states the same: those modules keep theirs."
+    },
+    {
+     "id": "name-every-check-new-layout",
+     "summary": "format::name runs on every ident, format::check on a new-layout one alone",
+     "class": "within",
+     "why": "D13 (new-layout ident only) and FR-001 (old-layout idents unchanged until the roll-out); the name check reaches every ident by US7 scenario 4."
+    },
+    {
+     "id": "standards-pin-test",
+     "summary": "A real-tree test pins the standards file's checked names to CHECKED_HERE plus HELD_ELSEWHERE",
+     "class": "within",
+     "why": "Enforcement of the request: it fails only when a checked standard has no check (SC-016)."
+    },
+    {
+     "id": "judged-agent",
+     "summary": "Judged rules go to a new adversarial process-format agent (never the author, one bundle, HOLDS/BROKEN with AT, WORDS, WHY, FIX), Opus at medium as record-format, a GUESS",
+     "class": "within",
+     "why": "The GM asked for adversarial subagent reviews of these standards; D13 sets the agent, its tier and that it never has its author's context."
+    },
+    {
+     "id": "owed-and-bundle",
+     "summary": "--format-owed / --format-bundle (make process-format-owed, process-format-bundle [IDENTS=]): one bundle per ident under the git common dir, the standards and the ident's files, runs named not given, one dispatch line each, check-wave wording at 4 or more",
+     "class": "within",
+     "why": "D13: owed as record-format is, given one ident's directory and the standards file; the task line asks for a check-wave over the roll-out's idents."
+    },
+    {
+     "id": "ledger-checks",
+     "summary": "process-format joins ledger.rs CHECKS (24 to 25), so each pass is an owed review-ledger row",
+     "class": "within",
+     "why": "D13: each pass's findings are rows of docs/records/review-ledger/, recorded like record-format's (task line)."
+    },
+    {
+     "id": "refs-json-left-to-T15",
+     "summary": "The pilot's stale refs.json is not regenerated here; T15's repair (T17 folded in), which lands first, rewrites it",
+     "class": "within",
+     "why": "Reverses round 1's text. Generating refs.json (D10) is not T14's ask: T14 builds the checks, and refs.rs already refuses a stale refs.json. The stale file is a base defect that came from T15's eject; T15's repair fixes it and lands before T14 ('Filed as T15; lands before T14'), so no known defect is carried past this step."
+    },
+    {
+     "id": "order",
+     "summary": "Item 5 withdraws 'lands in either order': T14's own checks hold in either order, the tree's make quick is green once r456 (T15's repair) lands, and T15 lands before T14",
+     "class": "within",
+     "why": "Now agrees with D13's 'T14, after T15' and with Found and left."
+    },
+    {
+     "id": "no-title-any-line",
+     "summary": "no_title refuses any line opening '# ' outside a fence, not only the first",
+     "class": "within",
+     "why": "FR-012 and SC-009: no title line anywhere in the pilot's files."
+    },
+    {
+     "id": "no-file-index-shape",
+     "summary": "no_file_index refuses a 'Files here' line or two running list lines each opening with a standard file's name; one cited file passes",
+     "class": "within",
+     "why": "FR-012 and the GM's 2026-12-09 review (no index of the standard set); citing one file is not an index."
+    },
+    {
+     "id": "history-bullets-labels",
+     "summary": "history_bullets uses US6 scenario 1's closed label set (his four plus Measurements); nested bullets only under Measurements; indented continuation lines allowed",
+     "class": "within",
+     "why": "FR-020 and the GM 2026-12-10 ('a bulleted list with things like \"Weighed\" being bolded', Measurements inside the entry)."
+    },
+    {
+     "id": "runs-under-entries-match",
+     "summary": "runs_under_entries matches a run by directory name anywhere in a Measurements line, path or bare name",
+     "class": "within",
+     "why": "FR-020: each run is a Measurements bullet inside its entry. How a run is matched is the plan's choice and does not narrow that."
+    },
+    {
+     "id": "runs-under-entries-quiz-excluded",
+     "summary": "Quiz runs (measurements/quiz/) are not required to sit under a history entry's Measurements bullet",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1, which ruled it LEGITIMATE: a quiz (FR-028, US7 scenario 6) tests history.md and is not a measurement informing a weighed decision, so the GM's purpose ('presumably each of them is tied to one of those entries') does not reach it."
+    },
+    {
+     "id": "no-clone-words-scope-excludes-card-and-why",
+     "summary": "no_clone_words now reads every line of CLAUDE.md and why.md, plus history.md's Taken and Reopens bullets",
+     "class": "within",
+     "why": "Fixes round 1's NOT LEGITIMATE: the card, where the GM's own example ('in its clone', 2026-12-10) stood, is now read whole, as is why.md. The summary stands as the card's first line (FR-018), so it is read too; refs.json is generated."
+    },
+    {
+     "id": "no-clone-words-weighed-rejected-keep-term",
+     "summary": "Within history.md, no_clone_words skips Weighed and Rejected bullets so a past option keeps its date's term",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged and ruled LEGITIMATE in round 1. FR-023 bars clone-era wording 'for the system as it stands'; a Weighed or Rejected bullet records a past option as it was weighed, which is not a description of the system as it stands."
+    },
+    {
+     "id": "quotes-no-one-judged",
+     "summary": "'quotes no one' (FR-015) is in the judged rule decisions_weighed",
+     "class": "within",
+     "why": "A quotation of the GM cannot be told mechanically from other quoted text, and FR-027 sends only the testable rules to the check. Read at FR-015's reach, every file of the ident (the GM 2026-12-09: quoted nowhere 'except the specs'), since the block cites FR-015 and not history-only FR-013. A rule text limited to history.md would not be what this verdict accepts."
+    },
+    {
+     "id": "no-ok-ident-every-ident",
+     "summary": "no_ok_ident is asked of every ident, not new-layout ones alone",
+     "class": "within",
+     "why": "Wider than D13's new-layout scope, and exactly FR-026 and US7 scenario 4 ('refuses an ident name ending _OK', with no layout qualifier). None of 106 idents fails it."
+    },
+    {
+     "id": "bundle-in-checks-crate",
+     "summary": "The format bundle lives in the checks crate, not the reviews crate, because the owed list needs file_scale::delta_files",
+     "class": "within",
+     "why": "A placement choice that narrows nothing that was asked."
+    },
+    {
+     "id": "fixtures-adjusted",
+     "summary": "layouts::new_ident's history.md and one fixture each in new_layout.rs and refs.rs are adjusted to meet the new rules",
+     "class": "within",
+     "why": "Keeps the existing tests' fixtures valid under the requested rules and narrows nothing."
+    },
+    {
+     "id": "found-and-left-main-session-alone",
+     "summary": "The archived T15 section cites main_session_alone, which the reverted card lacks; make quick is red at the base on it; left to T15's repair r456, which lands before T14",
+     "class": "within",
+     "why": "A base defect from T15's eject, owned by T15's repair, which restores the rule the GM asked for (2026-12-11, 'Why does that not have a rule ident like main_session_alone?') and lands first. No known defect is carried past T14."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-11",
+   "blocks": [
+    "### T14 (the GM, 2026-12-11, 483 request.md: every format standard set in his pilot reviews written once as named rules and checked on every new or changed ident - \"do we have adversarial subagent reviews for all of these standards\"; T13 folded in)",
+    "### T14 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "standards-file-19-rules",
+     "summary": "docs/process/process-format.md names 19 rules, 12 checked and 7 judged, each with its scenario",
+     "class": "within",
+     "why": "D13 and FR-027: one file, each standard a named rule; the GM 2026-12-11 asked for every standard he set to be checked."
+    },
+    {
+     "id": "format-rs-8-checked-plus-summary-gap",
+     "summary": "format.rs refuses the 8 checked rules no module held, each refusal naming its rule, and closes summary_first's gap",
+     "class": "within",
+     "why": "D13: each checked rule not already held goes in format.rs; SC-016 asks the check to refuse a test ident breaking each testable rule."
+    },
+    {
+     "id": "four-rules-stay-in-place",
+     "summary": "4 checked rules stay in summary.rs, ident.rs, refs.rs, rules.rs; a real-tree test pins the file's checked names to CHECKED_HERE plus HELD_ELSEWHERE",
+     "class": "within",
+     "why": "D13 says those modules keep theirs; the pin enforces that every checked standard has a check (enforcement of the request)."
+    },
+    {
+     "id": "process-format-agent-opus-medium",
+     "summary": "Judged rules are .claude/agents/process-format.md's: adversarial, never the author, one bundle, HOLDS/BROKEN; tier Opus at medium (GUESS)",
+     "class": "within",
+     "why": "D13 states exactly this; the GM asked for adversarial subagent reviews of these standards."
+    },
+    {
+     "id": "owed-and-bundle-targets-ledger",
+     "summary": "--format-owed / --format-bundle (make process-format-owed / -bundle), one bundle an ident, check-wave wording at 4+, process-format joins ledger CHECKS 24 to 25",
+     "class": "within",
+     "why": "D13: owed as record-format is, each pass a ledger row; the task line's check-wave over the roll-out."
+    },
+    {
+     "id": "refs-json-left-to-T15",
+     "summary": "The pilot's stale refs.json is left to T15's repair, which rewrites it",
+     "class": "within",
+     "why": "D13 puts T14 after T15; the block records T15 lands first; nothing the GM asked is dropped, only sequenced to its owning task."
+    },
+    {
+     "id": "order-either-way-T15-first",
+     "summary": "T14's checks hold in either order; tree's make quick green once r456 (T15) lands; agent's first pilot run after T15",
+     "class": "within",
+     "why": "D13: first run on the pilot after T15."
+    },
+    {
+     "id": "found-and-left-main-session-alone",
+     "summary": "The archived T15 section citing main_session_alone, which the reverted card lacks, is left to T15's repair r456",
+     "class": "within",
+     "why": "The rule is T15's (the GM's 2026-12-10 question on main_session_alone); its repair restores it and lands before T14. Nothing is waived."
+    },
+    {
+     "id": "no-title-any-line",
+     "summary": "no_title refuses any line opening '# ' outside a fence, not only the first",
+     "class": "within",
+     "why": "Broader than the minimum; the GM: the heading 'provides no information that the directory path does not already give us'; SC-009 greps anywhere."
+    },
+    {
+     "id": "no-file-index-two-lines",
+     "summary": "no_file_index: a 'Files here' line or two list lines running that each open with a standard file's name; one file named passes",
+     "class": "within",
+     "why": "The GM objected to listing the standard set; a single citation of one file is not an index of the set. Defines the check's reach, does not exempt an index."
+    },
+    {
+     "id": "history-bullets-closed-set",
+     "summary": "history_bullets: labels are US6 scenario 1's closed set (his four and Measurements), nested bullets under Measurements alone, continuation lines allowed",
+     "class": "within",
+     "why": "FR-020 / US6 scenario 1 as specified."
+    },
+    {
+     "id": "runs-under-entries-dir-name",
+     "summary": "runs_under_entries matches a run by its directory name anywhere in a Measurements line",
+     "class": "within",
+     "why": "Both a path and a bare name place the run under the entry, which is what FR-020 asks."
+    },
+    {
+     "id": "runs-under-entries-quiz-excluded",
+     "summary": "Quiz runs (measurements/quiz/) are not required to sit under a history entry's Measurements bullet",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since rounds 1 and 2. Implied by the GM's own words: the quiz tests whether a reader learns from history.md (2026-12-11), so it is a measurement OF history.md, kept apart in measurements/quiz/ by US7 scenario 6, not a run informing a decision entry."
+    },
+    {
+     "id": "no-clone-words-scope-incl-measurements-card",
+     "summary": "no_clone_words reads every line of CLAUDE.md, why.md and now measurements/CLAUDE.md, and history.md's Taken and Reopens bullets",
+     "class": "within",
+     "why": "CHANGED since round 2: adds measurements/CLAUDE.md, the tools' card, which describes the system as it stands. This widens the check toward the GM's 2026-12-10 'we should watch out for references to the old system of clones' and FR-023; it narrows nothing. Red-first evidence is recorded with date and method."
+    },
+    {
+     "id": "no-clone-words-weighed-rejected-keep-term",
+     "summary": "Within history.md, no_clone_words skips Weighed and Rejected bullets (and run lines) so a past option keeps its date's term",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged in substance since round 2. FR-023 is 'clone-era wording for the system as it stands'; a weighed or rejected past option is not the system as it stands, and the GM's purpose for history.md (2026-12-09: see 'what was already considered ... and what led us to reject it') is served by recording it as it was weighed. A run line names a past run, likewise a record, not a description of the current system."
+    },
+    {
+     "id": "quotes-no-one-judged-every-file",
+     "summary": "'quotes no one' (FR-015) is in the judged rule decisions_weighed, applied over every file of the directory, not a mechanical check",
+     "class": "within",
+     "why": "CHANGED since round 2: scope widened from history.md's entries to every file, matching the GM 2026-12-09 'not to do anywhere except the specs' and FR-015 (no pilot file). Placing it under judged rather than checked follows FR-027's split ('the testable ones refused by check-process-idents'): telling a quotation of the GM from other quoted text is not mechanical, and the rule is still enforced by the adversarial reviewer, so nothing the GM asked goes unreviewed."
+    },
+    {
+     "id": "no-ok-ident-every-ident",
+     "summary": "no_ok_ident is asked of every ident, not new-layout only",
+     "class": "within",
+     "why": "Wider than D13's new-layout scope, and exactly FR-026 / US7 scenario 4 ('no ident's name ends _OK'); 106 idents none ending _OK, observed 2026-12-11."
+    },
+    {
+     "id": "old-layout-not-checked",
+     "summary": "An old-layout ident is neither format-checked nor bundled until the roll-out rewrites it (no_ok_ident aside)",
+     "class": "within",
+     "why": "FR-001 and FR-027 (new, rewritten or changed new-layout idents); the roll-out rewrites every ident, and its check-wave then covers all 106."
+    },
+    {
+     "id": "bundle-in-checks-crate",
+     "summary": "The bundle lives in the checks crate, not the reviews crate, because its owed list needs file_scale::delta_files",
+     "class": "within",
+     "why": "A placement choice; no fidelity bearing."
+    },
+    {
+     "id": "fixtures-adjusted",
+     "summary": "layouts::new_ident's history.md gets bullets and a named run; one fixture each in new_layout.rs and refs.rs adjusted to meet the new rules",
+     "class": "within",
+     "why": "Test fixtures brought into line with the requested rules."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -1674,6 +2198,18 @@
   },
   "### T16 Approach (checklist part A)": {
    "sha256": "ffba4e94c0b6780638dd0aa2e95f8a2043c6aac0f01ba814c490e834a73451c3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-11",
+   "declared": "spec-fidelity"
+  },
+  "### T14 (the GM, 2026-12-11, 483 request.md: every format standard set in his pilot reviews written once as named rules and checked on every new or changed ident - \"do we have adversarial subagent reviews for all of these standards\"; T13 folded in)": {
+   "sha256": "6fb47c974577f9d5f3ca6498c3efe7a213a60d7d7173e0e3ca881b9b5a3eb211",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-11",
+   "declared": "spec-fidelity"
+  },
+  "### T14 Approach (checklist part A)": {
+   "sha256": "faa1f9050bc7201fc4e7191dab8feb3f8cffa3dae30235c7786f2ffe9273a44b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-11",
    "declared": "spec-fidelity"

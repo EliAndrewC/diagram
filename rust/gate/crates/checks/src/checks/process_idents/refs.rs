@@ -33,7 +33,7 @@ pub(super) const FILE: &str = "refs.json";
 const LISTS: [&str; 4] = ["citations", "named_by", "names", "rules"];
 
 /// A feature and task id, `461 T148` (plan D10's choice of pattern).
-static ID: LazyLock<Regex> = LazyLock::new(|| {
+pub(super) static ID: LazyLock<Regex> = LazyLock::new(|| {
     l7r_shared::regex::build(r"\b(\d{3}) T(\d+)\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 

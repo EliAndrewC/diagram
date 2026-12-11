@@ -6,6 +6,8 @@ Look here when you change how work is organized, a guard or check names an ident
   `why.md`), `ident.json`, `history.md`, its cited measurements; format: `process-idents.md`; checked by `check process-idents`.
 - `process-decisions.md` - the decisions with their reasoning and numbers: before changing how work is organized.
 - `process-idents.md` - the ident format and the citation rule: when you write a check, setting, checklist or agent file.
+- `process-format.md` - the GM's format standards for a new-layout ident, one named rule each, checked or judged: when you write
+  or change one, or review it as `process-format`.
 - `audits/` - the audit register: each adopted or declined decision, its falsifier and audit cadence (`make audits`).
 - `guards/` - what the guards enforce and where their rulings stand (its own index).
 - `reviewer-notes.md`, `coverage.jsonl`, `coverage-sources.md` - the process reviewer's notes and the ledger of what covers each.

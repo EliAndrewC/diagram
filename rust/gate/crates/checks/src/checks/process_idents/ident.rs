@@ -84,6 +84,7 @@ pub(super) fn read(
             }
             continue;
         }
+        super::format::name(&name, problems);
         let new = files(&name, &dir, problems);
         let Ok(raw) = std::fs::read_to_string(dir.join("ident.json")) else {
             continue;
@@ -111,6 +112,7 @@ pub(super) fn read(
                 measured_by_runs(&name, &v, &dir, problems);
                 super::refs::stale(root, &name, &scan, problems);
                 super::rules::check(root, &name, &scan, problems);
+                super::format::check(&name, &dir, &v, problems);
             }
             checklist_file(&name, &v, &dir, problems);
             super::criteria::check(root, &name, &v, problems);

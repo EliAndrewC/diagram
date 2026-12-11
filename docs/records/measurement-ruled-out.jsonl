@@ -248,3 +248,5 @@
 {"target":"verify-wait","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"wait-reply","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"work-budget-bundle","reason":"a bundle or a record for an agent, not a figure of work"}
+{"target":"process-format-bundle","reason":"bundles a new-layout ident for the process-format agent: it bundles an agent's work, no figure"}
+{"target":"process-format-owed","reason":"lists the new-layout idents a delta owes a process-format review, not a figure"}

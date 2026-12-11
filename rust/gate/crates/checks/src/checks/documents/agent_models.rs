@@ -31,7 +31,7 @@ const MODELS: [&str; 2] = ["opus", "sonnet"];
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
 /// agent, model, effort.
-const TIERS: [(&str, &str, &str); 37] = [
+const TIERS: [(&str, &str, &str); 38] = [
     ("record-format", "opus", "medium"), // Sonnet missed at medium (R5) and at high (R7); opus/medium hit everything
     ("source-reader", "opus", "high"),   // Sonnet tried and missed: research R5
     ("quote-check", "opus", "medium"),
@@ -68,6 +68,7 @@ const TIERS: [(&str, &str, &str); 37] = [
     ("coverage-check", "opus", "high"), // 479 T04 (plan D7): judges whether a decision speaks to a note's words; no lower tier tried (a GUESS)
     ("process-drift", "opus", "medium"), // 479 T15 (plan D14): impl-drift's shape and tier, a process claim against its decision
     ("process-measurer", "sonnet", "medium"), // 479 T10 (plan D18): runs a run's recorded commands and reports each figure, judging nothing; no tier measured (a GUESS)
+    ("process-format", "opus", "medium"), // 483 T14 (plan D13): an ident's format against the GM's standards, record-format's shape and tier (a GUESS)
     ("process-assessor", "opus", "high"), // 479 T10 (plan D18): rules a self-assessment checklist on the figures alone; no lower tier tried (a GUESS)
 ];
 
