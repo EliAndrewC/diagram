@@ -7,7 +7,6 @@ use std::process::Command;
 
 use serde_json::json;
 
-use super::super::refs::MARKED;
 use super::super::DIR;
 use super::layouts::{new_ident, NEW_SUMMARY};
 use super::{cite, ident, refused, run, GOOD};
@@ -83,7 +82,6 @@ fn the_references_are_its_citers_its_namers_and_what_its_own_files_name() {
     let why = format!("{DIR}/NEW_RULE/why.md");
     let name = |file: &str, n: &str| json!({"file": file, "name": n});
     let expected = json!({
-        "derived_unchecked": MARKED,
         "citations": [{"file": GUARD, "citation": format!("// {}: NEW_RULE - {NEW_SUMMARY}", "PROCESS")}],
         "named_by": ["docs/also.md", format!("{DIR}/OTHER_RULE/decision.md"), GUARD],
         "names": [
@@ -142,7 +140,7 @@ fn an_ident_referenced_by_nothing_writes_empty_lists() {
     assert_eq!(out.code, 0, "{}", out.stderr);
     assert_eq!(
         stored(&root, "LONE_RULE"),
-        format!("{{\n  \"derived_unchecked\": \"{MARKED}\",\n  \"citations\": [],\n  \"named_by\": [],\n  \"names\": [],\n  \"rules\": []\n}}\n")
+        "{\n  \"citations\": [],\n  \"named_by\": [],\n  \"names\": [],\n  \"rules\": []\n}\n"
     );
 }
 
@@ -168,18 +166,18 @@ fn the_check_refuses_a_new_layout_ident_whose_refs_json_is_missing_or_stale() {
         &format!("{DIR}/NEW_RULE/refs.json is stale, its text differing"),
     );
     std::fs::write(&file, "not json").unwrap();
-    refused(
-        &run(&root, &[]),
-        &format!(
-            "{DIR}/NEW_RULE/refs.json is stale, its citations, named_by, names and rules differing from what the files say now"
-        ),
-    );
-    // its own file newly naming an id
+    refused(&run(&root, &[]), &format!("{DIR}/NEW_RULE/refs.json is stale, its citations, names and rules differing from what the files say now"));
+    // a file elsewhere newly naming it and a new citation
     std::fs::write(&file, &fresh).unwrap();
-    put(&root, &format!("{DIR}/NEW_RULE/why.md"), "Why, 461 T1.\n");
+    put(&root, "docs/new.md", "NEW_RULE\n");
+    put(
+        &root,
+        GUARD,
+        &cite("//", &format!("NEW_RULE - {NEW_SUMMARY}")),
+    );
     refused(
         &run(&root, &[]),
-        "refs.json is stale, its names differing from",
+        "refs.json is stale, its citations differing from",
     );
     assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
     assert_eq!(run(&root, &[]).code, 0);
@@ -197,101 +195,40 @@ fn the_check_refuses_a_new_layout_ident_whose_refs_json_is_missing_or_stale() {
     );
 }
 
-/// One derived list's case: `NEW_RULE` with a card naming the rule `carries`, its refs.json written; then `elsewhere`, a file
-/// outside its directory changed so `list` moves at the tree, passes, as does `list` edited alone; `list` left out is refused by
-/// name, as is the stored list `names` differing beside the edit, naming `names` alone, and the file's mark edited.
-fn only_a_derived_list_differing_passes(slug: &str, list: &str, elsewhere: (&str, &str)) {
-    let root = repo(slug);
+/// `named_by` is derived from the whole tree, so any change of a batch touching a file naming the ident moved it at the batch's
+/// combined tree: the check compares every other list, byte for byte, and never it (483 T12, the round arbiter's process-fault
+/// ruling `ask:refs-json-cascade`).
+#[test]
+fn a_refs_json_differing_only_in_named_by_passes_and_one_differing_in_any_other_list_is_refused() {
+    let root = repo("pi-refs-named-by");
     new_ident(&root, "NEW_RULE");
-    put(
-        &root,
-        &format!("{DIR}/NEW_RULE/CLAUDE.md"),
-        &format!("{NEW_SUMMARY}\n\n**The rule.** Held.\n\n- `carries`: a carry.\n"),
-    );
     assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
     let file = root.join(format!("{DIR}/NEW_RULE/refs.json"));
     let fresh = std::fs::read_to_string(&file).unwrap();
-    // a file elsewhere changed, the stored list now short of it
-    put(&root, elsewhere.0, elsewhere.1);
+    // a file elsewhere newly naming it, the stored named_by now short of it
+    put(&root, "docs/new.md", "NEW_RULE\n");
     let out = run(&root, &[]);
-    assert_eq!(out.code, 0, "{list}: {}", out.stderr);
-    let moved: serde_json::Value =
-        serde_json::from_str(&run_refs_text(&root, &file, &fresh)).unwrap();
-    let was: serde_json::Value = serde_json::from_str(&fresh).unwrap();
-    assert_ne!(moved[list], was[list], "{list} never moved");
-    // the list edited alone passes; left out, or the mark edited, it is refused
-    let write = |v: &serde_json::Value| {
-        std::fs::write(&file, serde_json::to_string_pretty(v).unwrap() + "\n").unwrap();
-    };
-    let mut edited = was.clone();
-    edited[list] = json!([{"file": "docs/gone.md", "rule": "gone"}]);
-    write(&edited);
-    assert_eq!(run(&root, &[]).code, 0, "{list} edited");
-    let mut gone = edited.clone();
-    gone.as_object_mut().unwrap().shift_remove(list);
-    write(&gone);
-    refused(
-        &run(&root, &[]),
-        &format!(
-            "{DIR}/NEW_RULE/refs.json is stale, its {list} differing from what the files say now"
-        ),
-    );
-    let mut unmarked = edited.clone();
-    unmarked["derived_unchecked"] = json!("checked");
-    write(&unmarked);
-    refused(
-        &run(&root, &[]),
-        &format!("{DIR}/NEW_RULE/refs.json is stale, its text differing"),
-    );
-    // the stored list differing beside it is refused by name, the derived one never named
-    edited["names"] = json!([]);
-    std::fs::write(&file, serde_json::to_string_pretty(&edited).unwrap() + "\n").unwrap();
-    refused(
-        &run(&root, &[]),
-        &format!(
-            "{DIR}/NEW_RULE/refs.json is stale, its names differing from what the files say now"
-        ),
-    );
-}
-
-/// The tree's refs.json as `make process-refs` writes it now, `fresh` put back after.
-fn run_refs_text(root: &std::path::Path, file: &std::path::Path, fresh: &str) -> String {
-    assert_eq!(run(root, &["--refs", "NEW_RULE"]).code, 0);
-    let now = std::fs::read_to_string(file).unwrap();
-    std::fs::write(file, fresh).unwrap();
-    now
-}
-
-/// `named_by` is derived from the whole tree, so any change of a batch touching a file naming the ident moved it at the batch's
-/// combined tree: never compared (483 T12, the round arbiter's process-fault ruling `ask:refs-json-cascade`).
-#[test]
-fn a_refs_json_differing_only_in_named_by_passes_and_one_differing_in_names_is_refused() {
-    only_a_derived_list_differing_passes(
-        "pi-refs-named-by",
-        "named_by",
-        ("docs/new.md", "NEW_RULE\n"),
-    );
-}
-
-/// `citations` is read from the citing files outside the ident's directory, as derived as `named_by` (483 T17).
-#[test]
-fn a_refs_json_differing_only_in_citations_passes_and_one_differing_in_names_is_refused() {
-    only_a_derived_list_differing_passes(
-        "pi-refs-citations",
-        "citations",
-        (GUARD, &cite("//", &format!("NEW_RULE - {NEW_SUMMARY}"))),
-    );
-}
-
-/// `rules` is every `<IDENT>.<rule>` outside the ident's directory: lane-400 ejected 483 T15 as r456 for it ("refs.json is stale,
-/// its rules differing from what the files say now"), so it is derived and never compared (483 T17).
-#[test]
-fn a_refs_json_differing_only_in_rules_passes_and_one_differing_in_names_is_refused() {
-    only_a_derived_list_differing_passes(
-        "pi-refs-rules",
-        "rules",
-        ("docs/elsewhere.md", "Held by `NEW_RULE.carries`.\n"),
-    );
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    // named_by edited, or left out, alone
+    let mut was: serde_json::Value = serde_json::from_str(&fresh).unwrap();
+    was["named_by"] = json!(["docs/gone.md"]);
+    std::fs::write(&file, serde_json::to_string_pretty(&was).unwrap() + "\n").unwrap();
+    assert_eq!(run(&root, &[]).code, 0);
+    was.as_object_mut().unwrap().shift_remove("named_by");
+    std::fs::write(&file, serde_json::to_string_pretty(&was).unwrap() + "\n").unwrap();
+    assert_eq!(run(&root, &[]).code, 0);
+    // each other list differing is refused by name, named_by never named beside it
+    for (list, value) in [
+        ("citations", json!([{"file": GUARD, "citation": "x"}])),
+        ("names", json!([])),
+        ("rules", json!([{"file": GUARD, "rule": "NEW_RULE.x"}])),
+    ] {
+        let mut was: serde_json::Value = serde_json::from_str(&fresh).unwrap();
+        was[list] = value;
+        was["named_by"] = json!(["docs/gone.md"]);
+        std::fs::write(&file, serde_json::to_string_pretty(&was).unwrap() + "\n").unwrap();
+        refused(&run(&root, &[]), &format!("{DIR}/NEW_RULE/refs.json is stale, its {list} differing from what the files say now"));
+    }
 }
 
 #[test]
