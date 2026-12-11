@@ -1,4 +1,5 @@
 {
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
@@ -37,20 +38,31 @@
     "rust/guard/src/guards/coordinator_hooks/tests/doc.rs",
     "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
     "specs/477-lane-builder-followups/arbiter.jsonl",
+    "specs/477-lane-builder-followups/archive/plan-done/114-T362-T362.md",
+    "specs/477-lane-builder-followups/archive/plan-done/120-T356-T356.md",
+    "specs/477-lane-builder-followups/archive/plan-done/121-T363-T363.md",
+    "specs/477-lane-builder-followups/archive/plan-done/122-T373-T373.md",
+    "specs/477-lane-builder-followups/archive/plan-done/123-T352-T352.md",
     "specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md",
+    "specs/477-lane-builder-followups/plan-review.json",
     "specs/481-guard-process-idents/archive/tasks-done/004-T20-T20.md",
     "specs/483-process-ident-format/archive/plan-done/001-T01-T07.md",
     "specs/483-process-ident-format/archive/plan-done/003-T11-T11.md",
+    "specs/483-process-ident-format/archive/plan-done/004-T11-T11.md",
+    "specs/483-process-ident-format/archive/plan-done/006-T15-T15.md",
     "specs/483-process-ident-format/archive/tasks-done/001-T01-T11.md",
     "specs/483-process-ident-format/pilot.md",
+    "specs/483-process-ident-format/pilot/01-blocks-2026-12-08.md",
     "specs/483-process-ident-format/plan-review.json",
     "specs/483-process-ident-format/plan.md",
+    "specs/483-process-ident-format/plan/05-t16.md",
     "specs/483-process-ident-format/queue.txt",
     "specs/483-process-ident-format/request.md",
     "specs/483-process-ident-format/request/01-the-question-2026-12-07.md",
     "specs/483-process-ident-format/request/02-the-gm-s-review-of-the-pilot-2026-12-09.md",
     "specs/483-process-ident-format/spec-2026-12-09.md",
     "specs/483-process-ident-format/spec-2026-12-10.md",
+    "specs/483-process-ident-format/spec-us2-summary.md",
     "specs/483-process-ident-format/spec.md",
     "specs/483-process-ident-format/tasks.md",
     "specs/484-docs-dev-cleanup/moved.md",
@@ -122,6 +134,10 @@
       "name": "483 T10"
     },
     {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "483 T15"
+    },
+    {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/guard/src/guards/coordinator_hooks.rs"
     },
@@ -189,11 +205,31 @@
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.edit_permit"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.escapes_separate"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_writes"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.log_scripts"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.pool_required"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
@@ -253,6 +289,14 @@
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks/unbriefed.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
+    },
+    {
+      "file": "specs/483-process-ident-format/archive/plan-done/006-T15-T15.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
+    },
+    {
+      "file": "specs/483-process-ident-format/archive/plan-done/006-T15-T15.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
     },
     {
