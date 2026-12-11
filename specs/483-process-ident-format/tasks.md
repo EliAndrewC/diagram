@@ -32,3 +32,6 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T18 [kind: local/tooling] the history quiz's question-writer, reader and grader defined as agent types (.claude/agents/), each with its tools and model, so make history-quiz's bundle dispatches them typed rather than as general-purpose (filed by 483 T16's build half, 2026-12-11)
       research: rendering
+- [ ] GM review (make gm-reviewed F=483) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)
