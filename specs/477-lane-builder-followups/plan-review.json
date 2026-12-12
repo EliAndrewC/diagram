@@ -3201,6 +3201,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T386 (the builder-brief guard refused four Notes lines that only named another task as asks to build on its commit)": {
+   "sha256": "c2ff64d5ec61ae540b02222dbce27767ff0c99ff7ef2c344f17db520a3a3f685",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T386 Approach (checklist part A)": {
+   "sha256": "0d7fd41a36d08617b30dcaf21ef1ea5a5ce94daa6da72f9dbe4e9b7c7cc8b978",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9570,6 +9582,58 @@
      "summary": "Y may stand above X after the count is lowered, because a step down stops no builder (470 T66).",
      "class": "within",
      "why": "Y reports the builders really at work, which is what 'builders active' asks. Clamping it to X would misreport."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T386 (the builder-brief guard refused four Notes lines that only named another task as asks to build on its commit)",
+    "### T386 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T386-D1 build_on() line by line",
+     "summary": "The single any-position BUILD_ON regex is replaced by a line-by-line build_on() that refuses only a build-on ASKED of the builder (order at a line/clause head, after and/then/first/please, or said of you/your tree/this/it/the builder) whose clause object names a commit, sha, task id or task branch.",
+     "class": "within",
+     "why": "This is the task line's own instruction (refuse only a line that asks the builder to ... build on a named commit or task branch); T386 is a finding on 468-lineage tooling filed here under FR-006."
+    },
+    {
+     "id": "T386-D2 pronoun object counts",
+     "summary": "A pronoun object (build on it, 'the base this builds on.') is refused when the line names a commit.",
+     "class": "within",
+     "why": "Keeps real asks refused (477 T42, 484 T11 measured as true refusals); it narrows nothing the task line asked to keep refused and serves 468 T242's rule held as a constraint."
+    },
+    {
+     "id": "T386-D3 third-party build-on left as naming",
+     "summary": "A third party's 'building on' after a comma, or a subject other than the builder ('T363 ... builds on'), is not refused.",
+     "class": "within",
+     "why": "Exactly the misreads the task line names (a line that merely names another task); dispatching them is the requested outcome."
+    },
+    {
+     "id": "T386-D4 PULLED adds checkout/merge/cherry-pick/rebase",
+     "summary": "PULLED refuses a check-out, merge, cherry-pick or rebase of a named commit or task branch, by git command or order.",
+     "class": "within",
+     "why": "The task line lists check out, merge, cherry-pick as refused; rebase of a named commit moves the tree's HEAD and falls under 468 T242's rule the task keeps. Nothing asked is narrowed."
+    },
+    {
+     "id": "T386-D5 HEAD in capitals only",
+     "summary": "'move|reset ... HEAD' is matched case-sensitively, so a plan's 'head' is no longer refused.",
+     "class": "within",
+     "why": "The measured misread 'move the head's decisions' is a line that asks nothing of the tree; the task line says refuse ONLY real asks, git's ref is HEAD, and T242's pinned lines stay refused as a stated constraint and green exit."
+    },
+    {
+     "id": "T386-D6 refusal wording unchanged",
+     "summary": "The refusal text stays as is, 'build on another task's commit' covering a merge or cherry-pick.",
+     "class": "within",
+     "why": "The task line asks only which lines are refused, not a rewording; leaving the message is no narrowing."
+    },
+    {
+     "id": "T386-D7 order, exits, budget",
+     "summary": "Check stays after the tree-held check and before the coverage ask; green on the corpus test beside T242's pins, red recorded and ruled via make arbiter-ask; one landing.",
+     "class": "within",
+     "why": "Procedure inside the task; settles nothing the request or task line left otherwise."
     }
    ]
   }

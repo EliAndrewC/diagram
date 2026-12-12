@@ -384,6 +384,7 @@ fn a_brief_line_that_asks_to_build_on_another_task_s_commit_is_refused() {
     ] {
         assert_eq!(said(&brief("fix", body)), Said::Pass, "{body}");
     }
+    build_on_misreads();
     let m = marker("fix", 1, "T334", T271);
     let (text, rule) = refusal(&Said::BuildOn(m, "build on their commits".to_owned())).unwrap();
     assert_eq!(rule, "build-on-commit");
@@ -394,4 +395,49 @@ fn a_brief_line_that_asks_to_build_on_another_task_s_commit_is_refused() {
     ] {
         assert!(text.contains(words), "{text}");
     }
+}
+
+/// RED FIRST (477 T386): four Notes lines the session sent on 2026-12-10/12 were refused as asking to build on another task's
+/// commit, each only naming one - a tag list "to build on", another task that "builds on" this one, the plan's "head" moved, a
+/// tree another task is "building on" - and re-sent reworded or escaped (the guard log's build-on-commit firings, 477 T343's
+/// brief, 483 T11's repair r448, 477 T384 twice, 477 T399). Each passes; the lines that did ask (468 T265 to 484 T11's
+/// briefs) and a check-out, merge or cherry-pick of a named commit or task branch are still refused.
+fn build_on_misreads() {
+    let mut wrong = Vec::new();
+    for line in [
+        "Notes: the GM's words are in specs/477-lane-builder-followups/request.md (2026-12-10, \"we should judge the ratio of tasks \
+         closed to tasks opened not as a single number only ... but by category\"). Existing tags to build on: [bugfix] (301 \
+         tasks), [perf] (210), [blocking], [docs], [measurement], [tidy]; follow-ups already name their parent (\"Leaves open: X -> \
+         Y\", \"carried from finding f<n> on <commit>, <task>\", \"filed by T<n>'s builder\"). The trial's figures command is make \
+         pre-review-figures (477 T296).",
+        "Notes: the revert stopped because 477 T363 (handed in since as 1b14839434, repair r449) builds on T11's process_idents code \
+         (owed.rs, tests/speed.rs, rules.rs).",
+        "Let plan-split move the head's decisions of finished tasks (or the head's oldest whole blocks) into a plan/ part named in \
+         the plan's index, readable by make plan-section and the plan review as the open plan's parts are (477 T238, T331).",
+        "its named rules the four wake layers: the lane's wake (make lane-wait), the unwoken Stop (477 T385's rule - move it from \
+         POOL_TREES_KEPT_BUSY, re-cite its code exit), the conditional waiter (477 T397, building on b5) and the watchdog (477 \
+         T398, building on b4) - write those two as rules whose code is still building",
+        "The hand-in merges the task branch itself; check out the plan section first.",
+    ] {
+        if said(&brief("fix", line)) != Said::Pass {
+            wrong.push(line);
+        }
+    }
+    for line in [
+        "From the coordinator: 468 T267 (cceae2bd0b, handed in) made it idempotent. Check that first and build on T267's change.",
+        "It builds on 477 T04's change to state_parts (d26a809dec, handed in, on staging).",
+        "From the coordinator: this builds on 477 T18 (handed in as ee62db4840, on staging).",
+        "From the coordinator: 477 T37 (ce908a92d2, on staging) is the base this builds on.",
+        "- T10 (6b5c607486, process to docs/process/) is handed in, and your tree should build on it; check that it does.",
+        "Bring it into view with `git show 926083465d` and build on it (merge staging's T184 change in if it is not in your tree).",
+        "Cherry-pick 1b14839434 before you start.",
+        "Then git merge task/477-T363 into the tree.",
+        "Check out task/477-T363 and go on from there.",
+    ] {
+        let want = Said::BuildOn(marker("fix", 1, "T334", T271), line.chars().take(120).collect());
+        if said(&brief("fix", line)) != want {
+            wrong.push(line);
+        }
+    }
+    assert_eq!(wrong, Vec::<&str>::new(), "{} misread", wrong.len());
 }
