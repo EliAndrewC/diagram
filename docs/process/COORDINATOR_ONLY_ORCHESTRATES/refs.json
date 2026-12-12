@@ -60,6 +60,7 @@
     "specs/483-process-ident-format/archive/plan-done/012-T23-T23.md",
     "specs/483-process-ident-format/archive/plan-done/013-T24-T24.md",
     "specs/483-process-ident-format/archive/tasks-done/001-T01-T11.md",
+    "specs/483-process-ident-format/archive/tasks-done/010-T25-T25.md",
     "specs/483-process-ident-format/pilot.md",
     "specs/483-process-ident-format/pilot/01-blocks-2026-12-08.md",
     "specs/483-process-ident-format/plan-decisions-done.md",
@@ -382,6 +383,70 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/grades.md",
+      "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/answers-reader.md",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/answers-reader.md",
+      "name": "docs/process/audits/lane-end-carry-tries.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/answers-reader.md",
+      "name": "461 T129"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/answers-reader.md",
+      "name": "461 T148"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/answers-reader.md",
+      "name": "461 T260"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/answers-reader.md",
+      "name": "470 T13"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/answers-reader.md",
+      "name": "477 T272"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/answers-reader.md",
+      "name": "477 T306"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/answers-reader.md",
+      "name": "477 T309"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/answers-reader.md",
+      "name": "481 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/answers-reader.md",
+      "name": "481 T20"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/answers-reader.md",
+      "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/grades-reader.md",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/grades-reader.md",
+      "name": "477 T309"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/grades-reader.md",
+      "name": "481 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T11-40-17Z/grades-reader.md",
       "name": "483 T10"
     },
     {
