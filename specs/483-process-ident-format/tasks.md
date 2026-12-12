@@ -30,6 +30,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T20 [kind: local/tooling] after 477 T384: run plan-split on 483 so the five decisions (D1, D3, D4, D7, D8) move from plan-decisions-done.md into T384's decisions part, then delete plan-decisions-done.md and the pointer line (round arbiter ask:plan-483-size-deadlock: the temporary measure's only undo)
       research: rendering
+- [ ] T21 [kind: local/tooling] a new agent definition (.claude/agents/process-format.md, 483 T14) is not dispatchable by its type in the running coordinating session - agent types load at session start - so its first run went out as general-purpose reading the definition (2026-12-12); make builder-done or the landing say a new agent definition needs a session restart to dispatch by type, and the brief or bundle line print the general-purpose fallback
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
