@@ -65,6 +65,122 @@
     {
       "file": "docs/process/NO_POLLING/ident.json",
       "name": "rust/guard/src/guards/no_poll_hooks/pace.rs"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/no_poll_hooks.rs"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/no_poll_hooks/pace.rs"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "rust/guard/src/guards/no_poll_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/164-guards-that-correct/request.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/164-guards-that-correct/research.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/164-guards-that-correct/spec.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/165-three-rulings/request.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/165-three-rulings/spec.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/212-guards-that-do-the-right-thing/spec.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/295-hook-misfires-and-silent-stalls/spec.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/449-rust-codebase/archive/tasks-done/001-T001-T147.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/001-T01-T88.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/002-T89-T160.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/003-T161-T240.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/005-T301-T344.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/plan.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/research.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/451-time-retro-and-efficiency/spec.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/467-guard-hook-correctness/tasks-done.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/470-builder-throughput/tasks-done.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/481-guard-process-idents/archive/tasks-done/003-T06-T06.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/481-guard-process-idents/archive/tasks-done/005-T08-T08.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/481-guard-process-idents/archive/tasks-done/006-T09-T09.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/481-guard-process-idents/archive/tasks-done/012-T15-T15.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/archive/plan-done/021-T33-T33.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/archive/tasks-done/017-T33-T33.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "449 T009"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "451 T15"
+    },
+    {
+      "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
+      "name": "451 T16"
     }
   ],
   "rules": [
