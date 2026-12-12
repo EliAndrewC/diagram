@@ -189,7 +189,6 @@ fn the_pause_a_run_lifted_is_kept_with_it() {
     let z = super::super::Pause {
         reason: "the GM stopped it".to_owned(),
         utc: "t".to_owned(),
-        soft_cap: None,
     };
     lifted(&common, &z).unwrap();
     assert!(read(&common).is_none());

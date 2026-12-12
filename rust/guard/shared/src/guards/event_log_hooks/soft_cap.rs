@@ -14,17 +14,47 @@
 //! `src` [`SRC`], so the line books no seconds anywhere (`land::carry::overlap`'s precedent); `make task-time` reads it.
 //! The backstop's refusal at cap + 5 writes no state and is not recorded: the stop before it already opened the window.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde_json::{Map, Value};
 
 use super::{now_stamp, write_line};
-// GUARD_EDIT_OK: feature 477 T401 - the cap's directory, a session's file name and a file's object read as the pool's pause reads them (one copy)
-use crate::pool_hold::soft_cap::{cap_dir, object, safe};
 
 /// The lines' `src`.
 pub const SRC: &str = "soft-cap";
+
+/// The cap's state directory, as `usage_cap.py` reads it: `USAGE_CAP_DIR`, else `~/.claude/usage-cap`.
+fn cap_dir(env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
+    env("USAGE_CAP_DIR")
+        .filter(|d| !d.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| {
+            env("HOME")
+                .filter(|h| !h.is_empty())
+                .map(|h| PathBuf::from(h).join(".claude/usage-cap"))
+        })
+}
+
+/// A session id as `usage_cap._sid_file` names its files: each character not `[A-Za-z0-9_-]` an underscore.
+fn safe(sid: &str) -> String {
+    sid.chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '_' || c == '-' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect()
+}
+
+fn object(p: &Path) -> Map<String, Value> {
+    std::fs::read_to_string(p)
+        .ok()
+        .and_then(|t| serde_json::from_str::<Map<String, Value>>(&t).ok())
+        .unwrap_or_default()
+}
 
 /// A line of `step` at `at`, its null fields left out.
 fn row(at: SystemTime, sid: &str, step: &str, fields: [(&str, Value); 3]) -> Map<String, Value> {

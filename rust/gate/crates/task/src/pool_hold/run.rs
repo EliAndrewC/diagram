@@ -153,7 +153,7 @@ fn clear(common: &Path) -> Reply {
         Ok(Some(r)) => {
             let mut out = ended("pool-run", common, &r);
             if let Some(z) = &r.lifted {
-                if let Err(e) = pool_hold::pause_as(common, z) {
+                if let Err(e) = pool_hold::pause(common, &z.reason, &z.utc) {
                     return reply(out, format!("pool-run: the pause since {} not put back - {e}; make pool-pause REASON=\"{}\" puts it back\n", z.utc, z.reason), 1);
                 }
                 let _ = writeln!(out, "pool-run: the pause since {} the run lifted put back ({}) - make pool-resume gives the go", z.utc, z.reason);
