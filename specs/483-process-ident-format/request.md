@@ -124,3 +124,11 @@ Load this file when: you need feature 483's request - the GM's words verbatim, t
 (the GM, 2026-12-11, answering 483#3: process-format added to the agents dispatched without asking; the wave jobs wait on his roll-out decision)
 
 > Okay, sounds good. I'm going to sleep, but hopefully when I get back in the morning, then you'll have done all of this and I'll be able to make a decision about moving forward after looking at the latest reference process decision. Thanks.
+
+> Wouldn't we want to make edits until our quiz was answered correctly with all 14 questions "right" or at least none confidently wrong?  I'm also not sure what you mean by "the history quiz", i.e. the goal is to have a quiz which determines whether or not our process decision conveys enough information about the process decision and its associated rules to not be misunderstood.  Wbat kind of questions were you asking and then what did you do about the wrong answers?
+>
+> I agree that quizzing without the full source is good, but I'm worried that we've basically found that we've not captured nearly enouhg and need to ensure we know what to capture to make this good in the future before doing the roll out.
+>
+> The process-format not converging is also concerning - flagging due to "nitpicks" is one thing, but how much "new ground" was it finding after the first round or two?  I do agree we want it to be part of the wave when we do it, and part of making new process decisions, etc so it definitely should  join the wave jobs when we eventuallt do the roll out.
+
+(the GM, 2026-12-12: process-format joins the wave jobs at the roll-out)
