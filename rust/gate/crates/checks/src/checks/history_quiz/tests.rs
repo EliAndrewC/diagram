@@ -8,6 +8,7 @@ use crate::checks::process_idents::DIR;
 use crate::checks::tests::{put, repo};
 
 mod form;
+mod parts;
 mod trace;
 
 /// Two questions, their key's first answer a string no reader's bundle may hold.

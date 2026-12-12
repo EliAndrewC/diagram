@@ -202,10 +202,10 @@ pub(super) fn grader(
     let to = fresh(out, "grader");
     write(
         &to.join("questions.md"),
-        &std::fs::read_to_string(stored).unwrap_or_default(),
+        &super::parts::read(stored).unwrap_or_default(),
     )?;
     for r in readers {
-        let text = std::fs::read_to_string(run_dir.join(format!("answers-{}.md", r.word())))
+        let text = super::parts::read(&run_dir.join(format!("answers-{}.md", r.word())))
             .unwrap_or_default();
         write(&to.join("answers").join(format!("{}.md", r.word())), &text)?;
     }

@@ -2329,6 +2329,58 @@
      "why": "No request clause or requirement puts these quiz files in T24's reach (FR-028 asks for the quiz, not their size); the failure is pre-existing and not caused by T24's text fixes. It is not dropped: filed as T25, landing before T19, so it is not carried past the roll-out. Nothing asked is narrowed."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T25 (make quick red on md-size since 159503c5b7: the pilot's first history quiz run stored a 22,678-byte questions.md and a 20,629-byte answers-full-source.md, over the 20,000-byte bar)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-parts",
+     "summary": "make history-quiz stores questions.md, each answers-<reader>.md and grades.md in parts within md-size's bar (<name>.md, <name>-2.md, ...) and reads them back joined",
+     "class": "within",
+     "why": "FR-009 holds every tracked .md under the 20,000-byte bar and lets only an existing over-bar file sit on a baseline; the quiz (D14, FR-028) must still write and reread its files. Splitting by the tool itself satisfies both without loosening either; nothing the quiz does is dropped."
+    },
+    {
+     "id": "T25-cut-rule",
+     "summary": "cut before the last '## ' heading within the bar, else after the last whole line, else at a character boundary; joined byte for byte on read",
+     "class": "within",
+     "why": "An implementation choice inside the split; the joined text is what the quiz reads, so no question, answer or grade is lost or changed."
+    },
+    {
+     "id": "T25-blob",
+     "summary": "run.json's questions_md is the blob of the joined text, so the pilot's run recorded before the split still matches",
+     "class": "within",
+     "why": "Keeps D14's run.json check and its rule that a rerun reuses the stored questions working across the change; widens nothing."
+    },
+    {
+     "id": "T25-cap",
+     "summary": "the bar is md-size's own CAP, made pub(super)",
+     "class": "within",
+     "why": "Uses FR-009's one bar rather than a second copy of it; no change to the bar."
+    },
+    {
+     "id": "T25-resplit-stored",
+     "summary": "the two oversized stored files of the pilot's run are cut by the same rule, cmp showing the joined parts identical to the originals; refs.json rewritten last",
+     "class": "within",
+     "why": "Brings the existing run under FR-009 with its content unchanged, so the pilot's quiz result (SC-017) stands as recorded."
+    },
+    {
+     "id": "T25-held-back",
+     "summary": "parts are held back from readers because bundles.rs holds back all of measurements/quiz; the grader's bundle gets the whole texts",
+     "class": "within",
+     "why": "Preserves FR-028's blind readers (the key never seen) and the separate grader's full view; no change to who sees what."
+    },
+    {
+     "id": "T25-no-exemption",
+     "summary": "md-size exempting a quiz run's files is named only as a refused last resort, not taken",
+     "class": "within",
+     "why": "The plan declines the carve-out the task line offered as an alternative; no exception to FR-009 is written, so there is nothing to rule."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -2496,6 +2548,18 @@
   },
   "### T24 Approach (checklist part A)": {
    "sha256": "5e6e5df6b1aebcd2c6b9caaafd8d56014599c6e05d741b5811eac7af59b733cb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T25 (make quick red on md-size since 159503c5b7: the pilot's first history quiz run stored a 22,678-byte questions.md and a 20,629-byte answers-full-source.md, over the 20,000-byte bar)": {
+   "sha256": "3b91f9c636b2b5df23f4c9da7f159f04ef0b81a74a67dbecdcab95182afb5047",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "c39885fa03df251c2033a300e300d6fb799614a88e707deccc3a0c6c5f93df1c",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

@@ -18,6 +18,7 @@
 //! (`tokens.tsv`, its transcript read as `make review-cost` reads one) and the scores (`summary.md`) recorded, closing the run. A run
 //! is outside `results/` and no history.md entry lists it (US7 scenario 6's exception: a quiz tests history.md, a record, and informs
 //! no decision an entry weighs). A closed run is followed by another only once history.md changes, its stored questions reused.
+//! The questions, answers and grades are stored in parts within the md-size bar and read back whole (`parts.rs`, 483 T25).
 //!
 //! Every bundle is written outside the tree, under the git common directory (`l7r-history-quiz/<IDENT>/<role>/`), so no reader's
 //! files sit beside the answer key and no copy of the directory is committed; each agent writes into its own bundle and the next run
@@ -35,6 +36,7 @@ use super::Outcome;
 
 mod bundles;
 pub mod form;
+mod parts;
 mod record;
 mod trace;
 
@@ -199,7 +201,7 @@ pub(super) fn step(s: &Step<'_>) -> Result<String, String> {
                 &p,
             )
         })?;
-        write(&stored, &text)?;
+        parts::write(&stored, &text)?;
         // before the readers' bundles copy the directory: its refs.json names what the questions name
         said.push_str(&refresh(root, ident));
         said.push_str(&format!(
@@ -207,7 +209,7 @@ pub(super) fn step(s: &Step<'_>) -> Result<String, String> {
             drafted.display()
         ));
     }
-    let text = std::fs::read_to_string(&stored).unwrap_or_default();
+    let text = parts::read(&stored).unwrap_or_default();
     let questions = form::questions(&text, pilot)
         .map_err(|p| problems(&format!("{quiz_rel}/questions.md is not well formed"), &p))?;
     let run = latest(&quiz).filter(|(_, d, _)| !d.join("summary.md").exists());
@@ -249,18 +251,15 @@ fn start(
         return Err(format!("{run_rel}/ already stands - run again in a second"));
     }
     let readers = Reader::of(ident);
+    let text = parts::read(&quiz.join("questions.md")).unwrap_or_default();
     let record = json!({
         "history_md": history,
-        "questions_md": blob(s.root, &quiz.join("questions.md")),
+        "questions_md": parts::blob(s.root, &text),
         "readers": readers.iter().map(|r| r.word()).collect::<Vec<_>>(),
     });
     write(&run_dir.join("run.json"), &format!("{record}\n"))?;
     *touched = true;
-    let sources = form::read(
-        &std::fs::read_to_string(quiz.join("questions.md")).unwrap_or_default(),
-        &[],
-    )
-    .sources;
+    let sources = form::read(&text, &[]).sources;
     let mut said = format!(
         "history-quiz: {run_rel}/ started - {} question(s), {} reader(s)\n",
         questions.len(),
@@ -307,8 +306,11 @@ fn go_on(
     touched: &mut bool,
 ) -> Result<String, String> {
     let ident = s.ident;
-    if record.get("questions_md").and_then(Value::as_str) != Some(blob(s.root, stored).as_str()) {
-        return Err(format!("questions.md changed since {at} began - its answers are graded on the questions they answered: put it back (git checkout -- {}), or remove {at}/ and run again", stored.display()));
+    let text = parts::read(stored).unwrap_or_default();
+    if record.get("questions_md").and_then(Value::as_str)
+        != Some(parts::blob(s.root, &text).as_str())
+    {
+        return Err(format!("questions.md changed since {at} began - its answers are graded on the questions they answered: put it and its parts back (git checkout -- {}), or remove {at}/ and run again", stored.with_file_name("questions*.md").display()));
     }
     let readers = readers_of(record, ident);
     let dir = s.root.join(DIR).join(ident);
@@ -331,7 +333,7 @@ fn go_on(
                     &p,
                 )
             })?;
-            write(&kept, &text)?;
+            parts::write(&kept, &text)?;
             *touched = true;
             said.push_str(&format!(
                 "history-quiz: {at}/answers-{}.md taken in\n",
@@ -341,7 +343,6 @@ fn go_on(
         }
         let mut bundle = s.out.join(reader.word()).join("bundle.md");
         if !bundle.exists() {
-            let text = std::fs::read_to_string(stored).unwrap_or_default();
             let sources = form::read(&text, &[]).sources;
             bundle = bundles::reader(ident, &dir, &s.out, *reader, questions, &sources)?;
         }
@@ -379,7 +380,7 @@ fn go_on(
                 &p,
             )
         })?;
-        write(&grades, &text)?;
+        parts::write(&grades, &text)?;
         *touched = true;
         said.push_str(&format!("history-quiz: {at}/grades.md taken in\n"));
     }
@@ -392,7 +393,7 @@ fn go_on(
             .collect();
         return Ok(said + &format!("history-quiz: {at} graded - record it: make history-quiz IDENT={ident} AGENTS=\"{}\" (writer= where this run's questions were written for it)\n", roles.join(" ")));
     };
-    let text = std::fs::read_to_string(&grades).unwrap_or_default();
+    let text = parts::read(&grades).unwrap_or_default();
     let graded = form::grades(&text, questions, &readers)
         .map_err(|p| problems(&format!("{at}/grades.md is not complete"), &p))?;
     let tokens = record::tokens(agents, &readers, &s.transcripts)?;
