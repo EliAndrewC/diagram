@@ -177,6 +177,39 @@ fn a_lost_swap_with_a_commit_made_under_it_files_and_keeps_the_commit() {
     assert!(git(&w.root, &["ls-tree", "-r", "--name-only", &tip]).contains("rust/second.rs"));
 }
 
+/// A swap lost while the filing's own scratch tree took a commit (477 T105's check kept by 477 T355, where the filing runs aside):
+/// the next try never merges over it - the filing stops, `staging` as the hand-in left it, the clone untouched at its HEAD.
+#[test]
+fn a_lost_swap_with_a_commit_made_in_the_scratch_tree_stops_the_filing() {
+    let w = World::new("file-staged-lost-aside", STAGED);
+    put(&w.root, super::TASKS_MD, &super::with_task("T10"));
+    let (tool, aside) = (
+        w.tool.clone(),
+        w.root
+            .join(".git")
+            .join(format!("l7r-file-staged-{}", std::process::id())),
+    );
+    let both = move || {
+        super::hand_in_at(&tool, &[("rust/second.rs", "fn s() {}\n")]);
+        put(&aside, "docs/late.md", "a late line\n");
+        git(&aside, &["add", "-A"]);
+        git(&aside, &["commit", "-qm", "a commit under the filing"]);
+    };
+    let said = super::super::file(&w.root, "451: T10 filed", &[], Some(&both));
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(
+        said.stderr.contains(&format!(
+            "the swap of {STAGING} was lost and the clone's HEAD moved under the filing"
+        )),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s"]),
+        "451: T10 filed"
+    );
+}
+
 /// A writer that moved the clone off the merge onto `staging`'s tip in its second: the clone goes back to its own commit, never left
 /// at the tip, which lacks it.
 #[test]
