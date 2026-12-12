@@ -3297,6 +3297,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T380 (an eject's untick left the ticked task's plan section archived, so its repair's re-tick was refused: 477 T363 under r450, T373 under r451, 2026-12-10)": {
+   "sha256": "52e6302cc381d06be7f2913a59ea5c5150a21d812dca72f29f8d009268ba64da",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T380 Approach (checklist part A)": {
+   "sha256": "86b31918c959fe1eed3d0ab78417989878fe3d2d90c8e21045deff5a96b82eb0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10482,6 +10494,64 @@
      "summary": "Done is the red-first test (filed under 483-other with its open fix there and none in the active 999-x; by directory name with REVIEW=plan; the five refusals) green and make builder-checks clean for the arbiter crate.",
      "class": "within",
      "why": "These are tests that enforce the requested behavior. Each case fails if the ask goes to the wrong feature."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T380 (an eject's untick left the ticked task's plan section archived, so its repair's re-tick was refused: 477 T363 under r450, T373 under r451, 2026-12-10)",
+    "### T380 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T380-D1",
+     "summary": "The eject's untick calls a new untick/plan.rs back() per unticked task, moving the task's archived plan sections back to the open plan",
+     "class": "within",
+     "why": "Exactly the task line's fix: 'move the plan section back to the open plan with the untick'."
+    },
+    {
+     "id": "T380-D2",
+     "summary": "Only where the tick commit took the task's own section out of the open plan (heading at the tick's parent, none at the tick); a tick that archived nothing is left alone (pinned as the control case)",
+     "class": "within",
+     "why": "Restores the open state the untick undoes; a tick that moved nothing has nothing to put back. No case the task names is excluded."
+    },
+    {
+     "id": "T380-D3",
+     "summary": "Every own section the archive holds is taken: index-named parts under plan-done.md first, then the flat plan-done.md; cut via l7r_shared archive::take_out, index and note rewritten, archive markers left in place",
+     "class": "within",
+     "why": "Covers both archive forms the defect can arise in and keeps the archive consistent; implementation of the requested move, not a narrowing."
+    },
+    {
+     "id": "T380-D4",
+     "summary": "Sections appended at the end of the open plan as the archive held them, a later edit kept, then rolled over at the md-size bar like other plan writers",
+     "class": "within",
+     "why": "Puts the section where approach::refusal reads it; the roll-over keeps the open plan inside its existing size rule. Placement differing from the original position is a difference, not a defect."
+    },
+    {
+     "id": "T380-D5",
+     "summary": "Ordering: after the box goes back, before arbiter rows reopen, all in the one revert commit staged by the untick's git add",
+     "class": "within",
+     "why": "Sequencing inside the existing untick; settles nothing the request or task left open in a narrowing direction."
+    },
+    {
+     "id": "T380-D6",
+     "summary": "Module doc's 'the archived plan section stays archived' replaced",
+     "class": "within",
+     "why": "The doc stated the defective behavior being fixed; restating it follows the fix."
+    },
+    {
+     "id": "T380-D7",
+     "summary": "Found and left: the tick's one-line plan-archive marker stays in the open plan where the section stood",
+     "class": "within",
+     "why": "Per the plan, no tool reads it for a task (run_before reads only a run at the file's end, and the restored section is appended after it), so it is a stale comment with no wrong outcome - a difference, not a defect (constitution XIV v2.36.0). The task asked for the section back, which the plan delivers in full."
+    },
+    {
+     "id": "T380-D8",
+     "summary": "Found and left: 477 T381 (index entry with no part file) and T382 (revert conflicting on the tick's archive moves) not handled here; a missing part read as holding nothing",
+     "class": "within",
+     "why": "Both are already filed as their own tasks with other roots; the task line asks for neither, and the untick tolerating a missing part means T381 does not defeat this fix."
     }
    ]
   }
