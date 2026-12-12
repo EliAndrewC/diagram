@@ -42,8 +42,6 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T42 [kind: docs/tooling] the builder-stop hold (rust/guard/src/guards/builder_stop_hooks.rs, 451 T84, T83's background rule 464 T83) and make decide's deferral form (rust/gate/crates/plan/src/plan/lint/deferral.rs, 451 T17, DEFER_FORM_OK: 36 escapes logged under plan-gate since 2026-11-28) cite no process ident; 481 T16 sorted their guard-table rows into PLAN_REVIEWED_BEFORE_TICK's history, which 483 T40's conversion ruled out of that decision (its other_holds rule) - give each its own ident or home at the roll-out
       research: rendering
-- [ ] T44 [kind: mechanism/tooling] the test-derived scenario check (the GM, 2026-12-12): make process-format-bundle adds, for an ident whose rules cite code, the list of its tests' names and asserted behaviors (the guard's tests.rs and suites under tests/hooks/ found through refs.json's citations), and process-format gains a judged rule tested_behaviors_stated - each tested behavior is stated by the card or why.md, or is a code-level edge a session would rightly look up (say which); for an ident with no code, the rule reads the record's decided cases instead and says so; it would have flagged the pilot's four last gaps (replace_all refused, a rewrap passes, diff-then-apply judged by its paths, .git not held against a subagent) - pin that as its test; then tried on 483 T40's decision and judged by one decision quiz
-      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
