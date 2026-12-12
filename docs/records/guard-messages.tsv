@@ -406,6 +406,7 @@ cbfeaa3ae6de4122	PASS	882	context-cap-hooks	refuse	ab7bffa0599f317c4		BLOCKED: t
 cc4482b1603455fc	BASELINE	599	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this `source-reader` dispatch points the agent at files IN the repository.
 ccd49b6ba141cbc9	PASS	1087	spec-commit-hooks	refuse	a641e4d18f33a16ec		BLOCKED: a spec-cycle commit carries only its own feature's files. Outside feature
 ccde69dedbb4107d	PASS	360	clone-sync-hooks	refuse	round-arbiter ask:parked-refusal-round3		BLOCKED: <path> is PARKED - parked by `make layout-move STEP=cutover`. Work in
+cd591f2bc3ef339e	FAIL	177	no-poll-hooks	notice	a3c7f156f8bc92142		This conditional wait was BACKGROUNDED for you (run_in_background): its notice wakes you
 ce0f272918914000	BASELINE	314	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 ce525931d0870695	PASS	1274	static-runs-hooks	refuse	ab4ce3468df812919		BLOCKED: TN of N-rust-codebase has run `make static` N times since its
 ce957ca92398a887	PASS	392	workflow-hooks	refuse	aa46845e7e1fd58bd		BLOCKED (builder-brief): N TN's builder is sent as agentType "general-purpose", so it

@@ -63,6 +63,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T403 [kind: local/tooling] flaky land::backup::tests::the_entry_is_cleared_once_main_holds_the_branch (rust/gate/crates/land/src/land/backup/tests.rs:202, the entry still naming staging after main was pushed and fetched): failed 1 of 703 in 477 T397's make builder-checks test --dependents step (2026-12-12, tree b1, under load), then passed alone (18 of 18) and in the whole crate (718 of 718) - find its race and pin it
       research: rendering
+- [ ] T405 [kind: local/tooling] the no-poll notice for a backgrounded conditional wait (477 T397, key cd591f2bc3ef339e) failed message-check on BREVITY: cut 'Spend the turn on the next thing.' - its wording: 'Your conditional wait was backgrounded (run_in_background); a notice wakes you when its condition holds, at once if it already does.'
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
