@@ -114,3 +114,7 @@ This feature was asked for by the GM, so it is approved by the asking (the GM 20
 > Right, but I see just above my question this: [the session's 7:55 AM message, "Brewed for 1h 19m 26s · done 7:55 AM"] which is many many hours ago.
 
 (the GM, 2026-12-11: the coordinator sat idle for hours with work owed)
+
+> okay, please proceed with that overnight, I guess
+
+(the GM, 2026-12-12: T384, the pilot's repair, process-format and the quiz on the pilot, the summary, and T385)
