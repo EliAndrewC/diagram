@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/guard/shared/src/wait_for.rs",
+      "citation": "/// PROCESS: `NO_POLLING` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
+    },
+    {
       "file": "rust/guard/src/guards/no_poll_hooks.rs",
       "citation": "//! PROCESS: `NO_POLLING` - A wait the harness tracks is not polled: a sleeping loop is refused, a file wait backgrounded"
     },
@@ -16,10 +20,13 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/review-ledger/2026-12-21.md",
+    "rust/guard/shared/src/wait_for.rs",
     "rust/guard/src/guards/no_poll_hooks.rs",
     "rust/guard/src/guards/no_poll_hooks/pace.rs",
     "specs/477-lane-builder-followups/archive/plan-done/135-T398-T398.md",
+    "specs/477-lane-builder-followups/archive/plan-done/136-T397-T397.md",
     "specs/477-lane-builder-followups/plan-review.json",
+    "specs/477-lane-builder-followups/plan/32-t397.md",
     "specs/481-guard-process-idents/archive/tasks-done/005-T08-T08.md",
     "specs/481-guard-process-idents/archive/tasks-done/006-T09-T09.md",
     "specs/483-process-ident-format/archive/plan-done/021-T33-T33.md",
@@ -27,6 +34,7 @@
     "specs/483-process-ident-format/archive/plan-done/024-T37-T37.md",
     "specs/483-process-ident-format/archive/plan-done/025-T39-T39.md",
     "specs/483-process-ident-format/archive/plan-done/027-T38-T40.md",
+    "specs/483-process-ident-format/archive/plan-done/032-T48-T48.md",
     "specs/483-process-ident-format/archive/tasks-done/019-T37-T37.md",
     "specs/483-process-ident-format/archive/tasks-done/020-T39-T39.md",
     "specs/483-process-ident-format/archive/tasks-done/022-T40-T40.md",
