@@ -1,0 +1,22 @@
+---
+kind: adopted
+title: the builders active on the status line's head
+for: the status line's head reads `<Y> / <X> builders active`, Y the pool's held builders' trees whose holder wrote a line of the event log (`<git common dir>/l7r-events/<feature>.jsonl`) within LIVE_S, so a tree held by a builder that died or a session that stopped drops out of Y - read cheaply on each 10 s refresh by opening only the event files modified within LIVE_S and reading only their last TAIL bytes (rust/gate/crates/lane/src/segment/active.rs, 477 T417)
+measured: 2026-12-12
+measurement: the busiest feature file, `477-lane-builder-followups.jsonl`, holds 259,301 bytes in its lines stamped 19:56Z to 20:11Z on 2026-12-12, 15 minutes of five builders at work (484 lines, 84,356 bytes of them other than Phase lines; measured 21:15Z; 477 T417's plan said 98,240, which no reading of the window gives), so TAIL's 4 MiB holds some sixteen times LIVE_S's window; LIVE_S's 900 s sits past the 600 s a builder's longest foreground call runs without writing a line (the guard's 600,000 ms foreground rewrite, `scripts/container/builder/common.md`'s FOREGROUND); not measured: how long a live builder goes between lines in practice, or the refresh's added time
+command: awk -F'"t":"' '{split($2,a,"\""); if (a[1] >= "2026-12-12T19:56" && a[1] < "2026-12-12T20:11") n += length($0) + 1} END {print n}' <git common dir>/l7r-events/477-lane-builder-followups.jsonl; make rust-test CRATE=rust/gate/crates/lane ONLY="segment::"
+falsifier: the GM, or a session, reading Y under the builders at work (a live builder's gap between lines past LIVE_S, or its window's bytes past TAIL), or over them for more than LIVE_S after a builder ends (a held tree's stale holder counted); or the redraw's segment timing out (`~/.cache/usage-cap-segment/failures.log`) with the reading in it
+threshold: one such misreading reported, or one feature file's 15 minutes of lines over 1 MiB (a quarter of TAIL); every one a GUESS
+cost: at each refresh, a directory listing of l7r-events/ and at most TAIL bytes read from each file modified within LIVE_S; Y lags a builder's death by up to LIVE_S
+last-audited: never
+cadence-days: 30
+covers: LIVE_S
+covers: TAIL
+---
+
+The GM, 2026-12-12, `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`: "instead of `X build
+slots`, it will say `Y / X builders active`".
+Both knobs are GUESS knobs set by 477 T417; the 15 minutes' bytes is the one figure measured. Weighed and not built: reading the
+session's transcript as `make builder-status` does (the status line's refresh has no session to name), and `ps` over the
+container's processes (a runner's headless builder and a session's are not told apart by task there, and it costs more on each
+refresh than the event log's tail).

@@ -3225,6 +3225,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T417 repair r473 (lane-434's push refused LIVE_S, an audit entry owed)": {
+   "sha256": "8241bafbe3fe1cf4b534b6bf117bf8127ede6677778eaf9e074b297a9805ea79",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T417 Approach (checklist part A, repair r473)": {
+   "sha256": "99c34f82c951097b0d9b32e6c8d3c02f59ea62f0cbbd26c0ee4d71ca1d700b30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9780,6 +9792,64 @@
      "summary": "rust/gate/crates/task/CLAUDE.md, past the bar on develop and staging, split by topic into guide/01-pool-and-queue.md and listed in the index",
      "class": "within",
      "why": "Fixes a known defect (red at the next landing) found during the work, the way the existing guide/ parts are split."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T417 Approach (checklist part A, repair r473)",
+    "### T417 repair r473 (lane-434's push refused LIVE_S, an audit entry owed)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r473-apply-as-ejected",
+     "summary": "The ejected T417 change is applied as it was, the only code-side change being the doc comment's corrected figure.",
+     "class": "within",
+     "why": "Keeps the GM's requested status-line change ('Y / X builders active', 2026-12-12) intact; the repair only clears the push refusal."
+    },
+    {
+     "id": "r473-own-audit-entry",
+     "summary": "LIVE_S and TAIL get a new audit entry docs/process/audits/status-builders-active.md rather than covers: lines on status-segment-kept.md.",
+     "class": "within",
+     "why": "Where an owed audit entry lives is bookkeeping; it neither narrows nor widens what the GM asked for."
+    },
+    {
+     "id": "r473-cover-tail",
+     "summary": "TAIL is covered as well as LIVE_S, though the gate named only LIVE_S.",
+     "class": "within",
+     "why": "Both are knobs of the mechanism that computes Y for the requested line; auditing them enforces/records that mechanism and adds no behavior."
+    },
+    {
+     "id": "r473-remeasure-figure",
+     "summary": "The window's byte figure is measured again (259,301 bytes, not 98,240) and active.rs's doc comment and TAIL's ratio (sixteen times, not forty) restated to match.",
+     "class": "within",
+     "why": "Corrects a false figure in the record (4 MiB / 259,301 is about 16); no code behavior changes, so it is a restatement, not a new requirement."
+    },
+    {
+     "id": "r473-tail-stays",
+     "summary": "TAIL stays 4 MiB (a GUESS knob), still well past the measured window.",
+     "class": "within",
+     "why": "No constant moves; the requested behavior is unchanged."
+    },
+    {
+     "id": "r473-no-escape",
+     "summary": "No AUDIT_ENTRY_OK escape is used; the entry is written instead.",
+     "class": "within",
+     "why": "Follows the brief; does not touch the request's scope."
+    },
+    {
+     "id": "r473-drop-relaid-plan-copy",
+     "summary": "The copy of T417's plan section the eject's apply re-laid in the open plan is left out, since it is already archived on staging.",
+     "class": "within",
+     "why": "Plan housekeeping; nothing the GM asked for is dropped."
+    },
+    {
+     "id": "r473-cite-request-file",
+     "summary": "The GM's words are cited from request/01-2026-12-08-a-task-s-box-ticks-when-it.md where they are stored, not request.md.",
+     "class": "within",
+     "why": "Citation location only; the quoted words are the GM's 2026-12-12 status-line request."
     }
    ]
   }
