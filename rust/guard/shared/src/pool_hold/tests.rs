@@ -340,6 +340,9 @@ fn a_soft_cap_pause_lifts_itself_once_the_cap_passes_its_usage() {
 /// week has reset; the cap's directory from `USAGE_CAP_DIR`, else the home's; a percentage said as the hook says it.
 #[test]
 fn a_session_s_usage_reading_is_read_as_the_hook_reads_it() {
+    fn env(k: &'static str, v: &'static str) -> impl Fn(&str) -> Option<String> {
+        move |n: &str| (n == k).then(|| v.to_owned())
+    }
     let dir = TempDir::new("pool-hold-reading");
     let latest = |sid: &str, v: &serde_json::Value| {
         std::fs::write(dir.join(format!("latest-{sid}.json")), v.to_string()).unwrap();
@@ -363,9 +366,6 @@ fn a_session_s_usage_reading_is_read_as_the_hook_reads_it() {
         &serde_json::json!({"seven_day": 79, "account": {"uuid": "u"}}),
     );
     assert_eq!(soft_cap::reading(&dir, "y", 50.0).unwrap().name, "");
-    fn env(k: &'static str, v: &'static str) -> impl Fn(&str) -> Option<String> {
-        move |n: &str| (n == k).then(|| v.to_owned())
-    }
     assert_eq!(
         soft_cap::cap_dir(&env("USAGE_CAP_DIR", "/c")),
         Some("/c".into())

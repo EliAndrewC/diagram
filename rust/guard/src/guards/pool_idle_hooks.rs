@@ -113,7 +113,6 @@ use crate::shared::lane_hold;
 use crate::shared::lane_wake;
 use crate::shared::layout;
 use crate::shared::log::fire;
-use crate::shared::pool_hold;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
@@ -343,13 +342,9 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // (said eagerly: the suites always name their clone, so a closure here is a line no test reaches)
     let clone = root.as_deref().or(session.clone_dir());
     // GUARD_EDIT_OK: feature 468 T216 - a second make lane-wait of the clone refused while one runs
+    // GUARD_EDIT_OK: feature 477 T401 - lane-433 fix-up r472: the PreToolUse rules in `pre_tool`, `decide` under clippy's line bar
     if event.name == "PreToolUse" {
-        // GUARD_EDIT_OK: feature 477 T216 - a session's tier-cycle over the runner's running or recorded one refused
-        let mut answers = again::decide(event, session, clone);
-        answers.extend(twice::decide(event, session, clone));
-        // GUARD_EDIT_OK: feature 477 T295 - a session's second spec-cycle on a feature refused while one runs
-        answers.extend(amending::decide(event, session));
-        return answers;
+        return pre_tool(event, session, clone);
     }
     // GUARD_EDIT_OK: feature 477 T401 - the pause read in its own module, a soft cap's lifted there once its cap passes its usage
     let (paused, lifted) = paused::read(event, session, clone);
@@ -467,6 +462,17 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .chain(wait)
         .chain(lifted.map(Answer::Print))
         .collect()
+}
+
+// GUARD_EDIT_OK: feature 477 T401 - lane-433 fix-up r472: moved out of `decide`, past clippy's line bar
+/// The `PreToolUse` rules of [`decide`]: a second make lane-wait, a tier-cycle over the runner's, a second spec-cycle.
+fn pre_tool(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answer> {
+    // GUARD_EDIT_OK: feature 477 T216 - a session's tier-cycle over the runner's running or recorded one refused
+    let mut answers = again::decide(event, session, clone);
+    answers.extend(twice::decide(event, session, clone));
+    // GUARD_EDIT_OK: feature 477 T295 - a session's second spec-cycle on a feature refused while one runs
+    answers.extend(amending::decide(event, session));
+    answers
 }
 
 // GUARD_EDIT_OK: feature 468 T230 - fix-up r264 (lane-220): the hold rule's record moved out of `decide`, past clippy's line bar
