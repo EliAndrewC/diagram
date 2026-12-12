@@ -6,12 +6,14 @@
   main-session Bash, Edit and Write calls: 110 refused (49 spec or plan writes, 37 code writes, 24 carries), 707 passed; none of
   the 11 request.md appends, 27 task filings, 12 port-talk notes and 5 tasks.md edits refused; 1 held write missed, a `git apply`
   of 462's plan.md at 17:03:53Z.
-- **Reopens**: the escapes used as routine (three in a day, a GUESS threshold, `docs/process/audits/coordinator-guard.md`), or an
-  amendment by the agent taking more review rounds than the session's own (a median above five a week, a GUESS).
+- **Reopens**: the escapes used as routine (escapes recorded over the last 50 landed tasks above 10% of those tasks, the escapes
+  by `make guard-log GUARD=coordinator`, the tasks by main's tick commits in the same span; `docs/process/audits/coordinator-guard.md`),
+  or the agent's amendments taking more review rounds than the session's own (over a quarter of its last 20 amendments taking more
+  than five rounds, by the specs' Review history lines); each figure a GUESS.
 - **Measurements**:
   - `measurements/results/2026-12-09T15-33-17Z/` - the guard's firings since 2026-11-28 by event and case (483 T06): 663, of them
-    187 refusals and 476 escapes (253 `coordinator-edit-ok`, 181 `carry-here-ok`), on average past the three escapes a day; not
-    yet weighed against this entry's Reopens (483 T10).
+    187 refusals and 476 escapes (253 `coordinator-edit-ok`, 181 `carry-here-ok`); not yet weighed against this entry's Reopens
+    (483 T10).
 
 ## Every main session, or only one with a builder pool (2026-11-28, 461 T129)
 
@@ -110,3 +112,13 @@
   map's notes and a fixture; and offering the route on a file refused for what it is (message-check failed that wording).
 - **Reopens**: a doc edit filed so that a later check refuses or reverts, or the knobs passing an edit a builder's review would
   have caught.
+
+## The first entry's Reopens: counts in calendar time, or a share of tasks (2026-12-11, 483 T15)
+
+- **Weighed**: the thresholds as first set, three escapes in a day and a weekly median above five review rounds, against shares
+  of a window of recent work.
+- **Taken**: shares of tasks - escapes above 10% of the last 50 landed tasks, and over a quarter of the agent's last 20 amendments
+  taking more than five rounds; each N and share a GUESS, no figure behind it.
+- **Rejected**: counts in calendar time, which rise and fall with the volume of work rather than with how often the work
+  needs the escape.
+- **Reopens**: a window too short to hold one escape at the work's pace, or a share that a known misuse of the escapes stays under.

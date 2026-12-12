@@ -1,4 +1,5 @@
 {
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
@@ -47,6 +48,7 @@
     "specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md",
     "specs/477-lane-builder-followups/plan-review.json",
     "specs/481-guard-process-idents/archive/tasks-done/004-T20-T20.md",
+    "specs/483-process-ident-format/arbiter.jsonl",
     "specs/483-process-ident-format/archive/plan-done/001-T01-T07.md",
     "specs/483-process-ident-format/archive/plan-done/003-T11-T11.md",
     "specs/483-process-ident-format/archive/plan-done/004-T11-T11.md",
@@ -56,8 +58,10 @@
     "specs/483-process-ident-format/archive/tasks-done/001-T01-T11.md",
     "specs/483-process-ident-format/pilot.md",
     "specs/483-process-ident-format/pilot/01-blocks-2026-12-08.md",
+    "specs/483-process-ident-format/plan-decisions-done.md",
     "specs/483-process-ident-format/plan-review.json",
     "specs/483-process-ident-format/plan.md",
+    "specs/483-process-ident-format/plan/07-t20.md",
     "specs/483-process-ident-format/queue.txt",
     "specs/483-process-ident-format/request.md",
     "specs/483-process-ident-format/request/01-the-question-2026-12-07.md",
@@ -136,6 +140,10 @@
       "name": "483 T10"
     },
     {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "483 T15"
+    },
+    {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/guard/src/guards/coordinator_hooks.rs"
     },
@@ -203,11 +211,31 @@
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.edit_permit"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.escapes_separate"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_writes"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.log_scripts"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
+    },
+    {
+      "file": "rust/guard/src/guards/coordinator_hooks.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.pool_required"
     },
     {
       "file": "rust/guard/src/guards/coordinator_hooks.rs",

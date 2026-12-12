@@ -4,11 +4,12 @@
 //!
 //! Four lists: `citations`, every `PROCESS:` citation of the ident (`cite.rs`'s reader: its file and the line as written, no line
 //! number, so an edit above it leaves the file fresh); `named_by`, every file outside `docs/process/<IDENT>/` naming it as a whole
-//! word (`git grep -w`, one a run for every new-layout ident, `Scan`), DERIVED AND UNCHECKED - written for its reader, never
-//! compared by `stale` (483 T12); and `names`, what the ident's own files name - each path git holds (a file, or a directory holding one),
-//! written from the tree's top and outside its own directory, and each feature and task id, `<three digits> T<digits>` - with the
-//! file naming it. And `rules` (483 T11, plan D11), each `<IDENT>.<rule>` outside its directory with its file, sorted, no line
-//! (`rules.rs`). A file is read where git tracks it or would (untracked, not ignored), as the citations' reader reads one, so a
+//! word (`git grep -w`, one a run for every new-layout ident, `Scan`); and `names`, what the ident's own files name - each path git
+//! holds (a file, or a directory holding one), written from the tree's top and outside its own directory, and each feature and task
+//! id, `<three digits> T<digits>` - with the file naming it. And `rules` (483 T11, plan D11), each `<IDENT>.<rule>` outside its
+//! directory with its file, sorted, no line (`rules.rs`). `citations`, `named_by` and `rules`, read from files outside the
+//! ident's directory, are DERIVED AND UNCHECKED - written for their reader, their contents never compared by `stale` (483 T12,
+//! T17), the file's first key `derived_unchecked` saying so; `names` alone is compared, and a derived list missing is refused. A file is read where git tracks it or would (untracked, not ignored), as the citations' reader reads one, so a
 //! commit of the same files changes nothing; `refs.json` is left out of its own scan. Each list is sorted and nothing dated, so a
 //! second run writes the same bytes. An old-layout ident takes none until the rollout (FR-001), and the target exits 2 on one, or
 //! on an ident with no directory.
@@ -253,6 +254,7 @@ fn assemble(root: &Path, name: &str, scan: &Scan<'_>) -> Value {
         .collect();
     rules.dedup();
     json!({
+        MARK: MARKED,
         "citations": citations.into_iter().map(|(file, citation)| json!({"file": file, "citation": citation})).collect::<Vec<_>>(),
         "named_by": named,
         "names": referenced,
@@ -313,11 +315,25 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
     }
 }
 
-/// A new-layout ident's `refs.json` against its references assembled now: missing, or which lists differ. `named_by` is derived and
-/// unchecked (483 T12, the round arbiter's process-fault ruling `ask:refs-json-cascade`): it lists every file in the tree naming the
-/// ident, so any change of a batch touching one moved it at the batch's combined tree and refused correct work (lanes 391, 392 and
-/// 395, 15 changes held off main). The stored copy's `named_by`, or its absence, is laid over what the files say now before the
-/// bytes are compared, so every other list is held as before; whatever needs `named_by` assembles it from the tree.
+/// The lists computed from files outside the ident's directory, written for their reader and never compared by `stale` (483 T12,
+/// T17): `citations` (the citing files), `named_by` (every file naming it) and `rules` (every `<IDENT>.<rule>` outside it).
+const DERIVED: [&str; 3] = ["citations", "named_by", "rules"];
+
+/// The key marking the file's derived lists plainly, the ruling `ask:refs-json-cascade`'s term ("plainly marked derived and
+/// unchecked"), written first so a reader meets it before the lists.
+const MARK: &str = "derived_unchecked";
+
+/// What `MARK` says.
+pub(super) const MARKED: &str = "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all";
+
+/// A new-layout ident's `refs.json` against its references assembled now: missing, or which lists differ. Every `DERIVED` list's
+/// contents are unchecked (483 T12, the round arbiter's process-fault ruling `ask:refs-json-cascade`; 483 T17): each is read from
+/// files outside the ident's directory, so any change of a batch touching one moved it at the batch's combined tree and refused
+/// correct work (`named_by`: lanes 391, 392 and 395, 15 changes held off main; `rules`: lane-400, 483 T15 ejected as r456). The
+/// stored copy's derived lists are laid over what the files say now before the bytes are compared, so `names`, what the ident's own
+/// files name, the `MARK` and the file's layout are held as before, and a derived list missing is refused by name: a batch's other
+/// changes move a list's contents, never its key. Whatever needs a derived list assembles it from the tree (`assemble`,
+/// `Scan::rules`), never from the stored copy.
 pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec<String>) {
     let own = place(name);
     let Ok(stored) = std::fs::read_to_string(root.join(&own).join(FILE)) else {
@@ -326,17 +342,25 @@ pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
     };
     let mut now = assemble(root, name, scan);
     let was = serde_json::from_str::<Value>(&stored).unwrap_or(Value::Null);
-    if let (Some(at), Value::Object(now)) = (was.get(LISTS[1]), &mut now) {
-        now.insert(LISTS[1].to_owned(), at.clone());
-    } else if let (Value::Object(_), Value::Object(now)) = (&was, &mut now) {
-        now.shift_remove(LISTS[1]);
+    if let (Value::Object(was), Value::Object(now)) = (&was, &mut now) {
+        for list in DERIVED {
+            if let Some(at) = was.get(list) {
+                now.insert(list.to_owned(), at.clone());
+            }
+        }
     }
     if stored == text(&now) {
         return;
     }
     let differ: Vec<&str> = LISTS
         .into_iter()
-        .filter(|k| *k != LISTS[1] && was.get(k) != now.get(k))
+        .filter(|k| {
+            if DERIVED.contains(k) {
+                was.get(k).is_none()
+            } else {
+                was.get(k) != now.get(k)
+            }
+        })
         .collect();
     let lists = match differ.as_slice() {
         [] => "its text".to_owned(),

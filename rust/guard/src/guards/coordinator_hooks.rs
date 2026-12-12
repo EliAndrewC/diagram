@@ -15,14 +15,15 @@
 //!   needs `LAND_HERE_OK` (`rust/gate/crates/land/src/land/route.rs`). WHY here and not in the gate: only a hook's payload says
 //!   whether a call is the main session's.
 //!
-//! WHO IS THE COORDINATOR: a payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), from no session
+//! WHO IS THE COORDINATOR (`COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`, `COORDINATOR_ONLY_ORCHESTRATES.pool_required`):
+//! a payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), from no session
 //! the lane's runner started (468 T81: its environment marker, `shared::lane_wake::agent`), in a clone
 //! that resolves and HAS A BUILDER POOL (`shared::builder_pool`'s registry). In the develop branch layout (feature 463) the clone is
 //! the layout resolver's coordinator tree (`<checkout>/.worktrees/coordinator`, `Session`'s answer once the registry names it), its
 //! common directory the checkout's `.git` (`common_of`), and the coordinator's own registry entry is no pool. A subagent's every call, a session whose clone does
 //! not resolve and a clone with no pool pass: a session with no builders has nobody to hand the work to.
 //!
-//! WHAT A WRITE IS: an Edit, Write or `NotebookEdit`'s file, and a Bash command's files as `shared::tree::written` reads them - the
+//! WHAT A WRITE IS (`COORDINATOR_ONLY_ORCHESTRATES.git_writes` for git's, its limit the NOT SEEN below): an Edit, Write or `NotebookEdit`'s file, and a Bash command's files as `shared::tree::written` reads them - the
 //! event log's own reading of `writes` (a redirect, `sed -i`, `tee`, `cp`, `mv`, a Python program's literals; since 461 T148 a git
 //! write's files - `checkout <rev> -- <paths>`, `restore`, `apply`'s patch - a directory it names held where a held file can lie
 //! under it, and `stash pop|apply` a write of the clone). And under `COORDINATOR_ONLY_ORCHESTRATES.carries` since 461 T148: `git merge <rev>` and `git cherry-pick
@@ -61,7 +62,9 @@
 //! THE ESCAPES, each a reason of two words or more, each recorded as `coordinator` in the guard log (`make audit`):
 //! `COORDINATOR_EDIT_OK="<reason>"` for `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`, `COORDINATOR_ONLY_ORCHESTRATES.code_writes`, `COORDINATOR_ONLY_ORCHESTRATES.other_writes` and `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - in the Bash command that writes, or, for the Edit and Write tools (which
 //! carry no command), in any Bash command first (`COORDINATOR_EDIT_OK="<reason>" true`), which opens a permit of `PERMIT_SECONDS`
-//! for the session's edits (`<git common dir>/l7r-coordinator-permit.json`); `CARRY_HERE_OK="<reason>"` for `COORDINATOR_ONLY_ORCHESTRATES.carries`.
+//! for the session's edits (`<git common dir>/l7r-coordinator-permit.json`, `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`);
+//! `CARRY_HERE_OK="<reason>"` for `COORDINATOR_ONLY_ORCHESTRATES.carries`. Neither covers the other's rules, and a token with no
+//! reason opens nothing (`COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`).
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -320,12 +323,14 @@ pub(crate) fn judge(
     // a builder or any subagent is not the coordinator, nor is a session the lane's runner started (468 T81: its environment marker,
     // `shared::lane_wake::agent`); of a subagent only `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, an unbriefed builder's edit of the coordinator's tree, is judged ([`unbriefed`])
     // GUARD_EDIT_OK: feature 468 T81 - adding an operation: a runner-started lane agent passes the thin coordinator's rules
+    // `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`: these two exits, every rule but `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits` passed
     if crate::shared::lane_wake::agent::started() {
         return Vec::new();
     }
     if !field(&event.input, "agent_id").is_empty() {
         return unbriefed::judge(event, session, clone, at);
     }
+    // `COORDINATOR_ONLY_ORCHESTRATES.pool_required`: a session whose tree does not resolve has no pool (the registry's exit below)
     let Some(clone) = clone else {
         return Vec::new();
     };
@@ -347,7 +352,7 @@ pub(crate) fn judge(
     if (tool && edit_hit.is_none()) || (read && !scratch::scratch(file)) {
         return Vec::new();
     }
-    // a clone with no builder pool has no builder to hand the work to; the coordinator's own entry in the registry (463 T016, the
+    // `COORDINATOR_ONLY_ORCHESTRATES.pool_required`: a clone with no builder pool has no builder to hand the work to; the coordinator's own entry in the registry (463 T016, the
     // develop branch layout's switch, D3) is no builder, while the lane's and the correctness tier's trees count, as they did
     if !crate::shared::builder_pool::read_all(&common_of(clone))
         .iter()
@@ -373,6 +378,7 @@ pub(crate) fn judge(
         if doc == Some(Ok(())) {
             return vec![Answer::Notice(doc::filed(&rel))];
         }
+        // `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`: the Edit tool's escape is the permit a Bash command opened
         if let Some(why) = permit(clone, at) {
             record("escaped", &format!("{rel}: {why}"), "coordinator-permit");
             return Vec::new();
@@ -384,8 +390,10 @@ pub(crate) fn judge(
         };
         return vec![Answer::Refuse(text)];
     }
+    // `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`: the edit token here and the carry token below, each judged alone
     match escape_or_refuse(cmd, EDIT_TOKEN) {
         Escape::Escaped(why) => {
+            // `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`: the reason opens the permit
             grant(clone, at, &why);
             record("escaped", &why, "coordinator-edit-ok");
         }
@@ -395,6 +403,7 @@ pub(crate) fn judge(
         }
         Escape::None => {
             let home = crate::shared::env::opt("HOME").unwrap_or_default();
+            // `COORDINATOR_ONLY_ORCHESTRATES.git_writes`: a git write's files are among the command's, judged as an Edit's
             let hit = held_shell(cmd, standing, &home, clone);
             if let Some((rule, rel)) = hit {
                 record("blocked", &rel, rule.name());
@@ -415,6 +424,7 @@ pub(crate) fn judge(
     let Some(kind) = carries_here(cmd, standing, clone) else {
         return Vec::new();
     };
+    // `COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`: a COORDINATOR_EDIT_OK reason or permit passes no carry
     match escape_or_refuse(cmd, CARRY_TOKEN) {
         Escape::Escaped(why) => {
             record("escaped", &why, "carry-here-ok");
