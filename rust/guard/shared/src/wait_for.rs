@@ -122,7 +122,17 @@ pub fn parse(text: &str) -> Option<Result<Cond, String>> {
 
 /// A git run against the common directory: its exit code (None where git did not start or was killed) and its output.
 fn git(common: &Path, args: &[&str]) -> (Option<i32>, String, String) {
-    let ran = crate::spawn::output(Command::new("git").arg("--git-dir").arg(common).args(args));
+    run("git", common, args)
+}
+
+/// [`git`] by the program `program`, so a test can name one that cannot start.
+fn run(program: &str, common: &Path, args: &[&str]) -> (Option<i32>, String, String) {
+    let ran = crate::spawn::output(
+        Command::new(program)
+            .arg("--git-dir")
+            .arg(common)
+            .args(args),
+    );
     ran.map_or_else(
         |e| (None, String::new(), e.to_string()),
         |o| {

@@ -77,6 +77,22 @@ fn a_wait_on_a_condition_that_holds_ends_at_once_and_one_that_does_not_at_its_ce
 }
 
 #[test]
+fn a_wait_whose_condition_comes_to_hold_while_it_sleeps_says_so_without_already() {
+    let (d, _, b) = world("later");
+    let at = d.to_string_lossy().into_owned();
+    // develop reaches b during the wait's one-second sleep, before its next reading
+    let (repo, tip) = (PathBuf::from(&at), b.clone());
+    let thread = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        git(&repo, &["update-ref", "refs/heads/develop", &tip]);
+    });
+    let (out, _, code) = run(&["wait-for", &at, &format!("ref:develop {b}")]);
+    thread.join().unwrap();
+    assert_eq!(code, 0, "{out}");
+    opens(&out, &format!("ref:develop {b} HOLDS: develop is at "));
+}
+
+#[test]
 fn a_wait_refuses_what_is_no_condition_and_an_item_not_open() {
     let (d, ..) = world("refused");
     let at = d.to_string_lossy().into_owned();
