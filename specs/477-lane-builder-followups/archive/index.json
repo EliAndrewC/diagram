@@ -2038,6 +2038,12 @@
       ],
       "T422": [
         "tasks-done/190-T418-T422.md"
+      ],
+      "T405": [
+        "tasks-done/190-T405-T412.md"
+      ],
+      "T412": [
+        "tasks-done/190-T405-T412.md"
       ]
     }
   },
@@ -2376,7 +2382,8 @@
       "tasks-done/187-T409-T409.md",
       "tasks-done/188-T403-T403.md",
       "tasks-done/191-T386-T386.md",
-      "tasks-done/190-T418-T422.md"
+      "tasks-done/190-T418-T422.md",
+      "tasks-done/190-T405-T412.md"
     ]
   },
   "bound": 20000

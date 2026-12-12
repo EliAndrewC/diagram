@@ -23,8 +23,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - `tasks/04-t407.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
-- [x] T412 [kind: mechanism/tooling] the plan review's bundle (make plan-delta, make decide) carries only its own feature's request.md, so a block answering another feature's GM words (477 T410 cites 483 request.md, the GM's four cuts of 2026-12-12) left the reviewer to read 483 request.md outside the bundle (observed 2026-12-12, method: T410's plan review reply) - put the request a block's heading names into the bundle Withdrawn 2026-12-12: duplicate of 477 T414 (handed in 0c10605af6: the plan review's bundle pulls in the request a block or task line cites)
-      research: rendering
 - [ ] T411 [kind: structural/tooling] the md-size bar stalls the lane on files that only grow by appending (RN-190; at least seven stalls 2026-12-10 to -12, each a repair or hand split and a lane round): every rolling-series file (request.md, plan.md, tasks.md, a row-index CLAUDE.md) is rolled over where it is written - make task-add, make file-staged, a builder's hand-in and the lane's own landing roll it with the existing tools instead of refusing - and a non-rolling .md over the bar is refused at commit time in the writer's tree, never first at the lane
       research: rendering
 - [ ] T414 [kind: local/tooling] the plan review's bundle (make plan-delta, make decide) holds only its own feature's request.md, so a task filed from another feature's request (477 T408 from 483's request.md, the GM's four cuts of 2026-12-12) was reviewed without the GM's words - the reviewer said so on 2026-12-12; pull in the request a block or task line cites
@@ -56,6 +54,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - [ ] T428 [kind: local/tooling] the working-tree archive resolver (rust/guard/shared/src/speckit/archive/merge.rs, resolve) judges a same-name part (465 T06) by listed() over the MERGED index, which names the stopped side's own unrenamed parts too: a task archived on both sides where the incoming side added no part (collide false, its task filed into a part the base held) is reported folded but never cut, its box left twice in the stopped side's part; the fast track's tree merge (477 T372, archive_index.rs) judges it by the incoming side's index and cuts it in place - give resolve the same test (side 3's index), with the in-place case's test
       research: rendering
 - [ ] T429 [kind: local/tooling] the archive index merge keeps a part's old name when the other side renamed it in an earlier merge (477 T383's finding, 2026-12-12: the root of T381's dangling 097-T343-T343) - T381's spec-lint check catches the result; fix the merge rule (rust/gate archive merge resolve) so the renamed part's old entry is dropped, red-first; withdraw if T381 (bd37fc6404) already changed the rule
+      research: rendering
+- [ ] T433 [kind: mechanism/tooling] the correctness tier's runner stopped after check-2435 went red (2026-12-12 ~23:20, pid 3927906) and nothing restarted it: staging sat 19 commits ahead of develop for 30+ minutes, main unmoved 2 h, until the session ran make lane-start by hand - find why it exited (its log), and have the lane's runner or the watchdog restart a dead correctness-tier runner as it does its own
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
