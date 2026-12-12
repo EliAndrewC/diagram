@@ -108,6 +108,94 @@ pub(super) fn rolled(tree: &Path, mine: &[String]) -> Result<Vec<String>, String
     Ok(said)
 }
 
+/// A rolling file of a feature directory as [`carried`] rolls it: the file, its parts' directory, its writer (which stages the file
+/// and its parts and names the parts written, none where the file stood within the bar) and what the line says was done.
+type Roll = (
+    &'static str,
+    &'static str,
+    fn(&Path) -> Result<Vec<String>, String>,
+    &'static str,
+);
+
+/// The three rolling series a filing carries: the GM's words (477 T294), the plan (477 T238) and the open tasks (477 T330).
+const ROLLS: [Roll; 3] = [
+    (
+        archive::request::REQUEST,
+        archive::request::DIR,
+        archive::request::write,
+        "it was split (make request-split, 477 T294)",
+    ),
+    (
+        plan_parts::PLAN,
+        plan_parts::DIR,
+        plan_parts::write,
+        "it rolled over (make plan-split, 477 T328)",
+    ),
+    (
+        tasks_parts::SERIES.file,
+        tasks_parts::DIR,
+        tasks_parts::write,
+        "it rolled over (477 T330)",
+    ),
+];
+
+/// THE ROLL-OVER OF WHAT THE CLONE'S COMMITS CARRIED (477 T411, RN-190): each rolling file ([`ROLLS`]) a commit on `tree`'s HEAD that
+/// `staging` lacks changed (`staging...HEAD`), standing past the md-size bar, rolled over by its own tool and committed on HEAD in a
+/// commit of its own (`git commit -- <file> <parts>`: nothing else staged or changed is taken), as `process_refs` commits the refs -
+/// before either clone door's by-ref filing; a file with an uncommitted edit is the session's, left as it stands - and where its
+/// carried copy stands past the bar, the filing refused (the inner error), which would file it whole. A line each said. WHY: step 2 rolls only what it commits itself, and `COMMITTED=1` nothing, so a spec-cycle's own commit of a request.md past the
+/// bar reached `staging` whole and was first refused at the lane (lane-430: 483's request.md at 22,442 bytes, 2026-12-12; lane-424
+/// 477's), a hand split and a lane round each.
+pub(super) fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
+    let range = format!("{}...HEAD", super::super::branches::STAGING);
+    let changed = super::must(tree, &["diff", "--name-only", "--no-renames", &range])?;
+    let mut said = Vec::new();
+    for (file, dir, write, done) in ROLLS {
+        let mut features: Vec<&str> = changed
+            .lines()
+            .filter_map(|p| {
+                let (feature, rest) = p.strip_prefix("specs/")?.split_once('/')?;
+                let ours =
+                    rest == file || rest.strip_prefix(dir).is_some_and(|r| r.starts_with('/'));
+                (ours && !feature.is_empty()).then_some(feature)
+            })
+            .collect();
+        features.dedup();
+        for feature in features {
+            let (at, parts_at) = (
+                format!("specs/{feature}/{file}"),
+                format!("specs/{feature}/{dir}"),
+            );
+            if !super::must(tree, &["status", "--porcelain", "--", &at, &parts_at])?.is_empty() {
+                // past the bar it cannot be rolled under the edit, and filed it would stand whole on staging: refused
+                let (_, bytes) = git(tree, &["cat-file", "-s", &format!("HEAD:{at}")])?;
+                if bytes.trim().parse::<usize>().unwrap_or(0) > archive::MD_BOUND {
+                    return Ok(Err(format!("refused - {} unmoved: {at} stands past the {}-byte md-size bar in a commit the clone's HEAD carries and holds an uncommitted edit, so it cannot be rolled over here (477 T411) - commit the edit by make file-staged MSG=\"<subject>\", which rolls it over with it, or set the edit aside, then run it again", super::super::branches::STAGING, archive::MD_BOUND)));
+                }
+                continue;
+            }
+            let parts = write(&tree.join("specs").join(feature))?;
+            if parts.is_empty() {
+                continue;
+            }
+            let short = feature.split('-').next().unwrap_or(feature);
+            let subject = format!(
+                "{short}: {file} rolled over at the md-size bar (make file-staged, 477 T411)"
+            );
+            super::must(
+                tree,
+                &["commit", "-q", "-m", &subject, "--", &at, &parts_at],
+            )?;
+            said.push(format!(
+                "file-staged: {at} was past the {}-byte md-size bar, so {done} in a commit of its own on the clone's HEAD, its parts: {}",
+                archive::MD_BOUND,
+                parts.iter().map(|part| format!("specs/{feature}/{part}")).collect::<Vec<_>>().join(", ")
+            ));
+        }
+    }
+    Ok(Ok(said))
+}
+
 #[cfg(test)]
 mod tests {
     use super::feature_of;

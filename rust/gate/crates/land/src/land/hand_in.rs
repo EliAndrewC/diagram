@@ -321,6 +321,8 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
         reasons.extend(audit_register::refusal(land, asked));
         // ...and a wording-only section the tick would refuse, over the tree's changed paths (483 T49)
         reasons.extend(wording::refusals(asked, &d));
+        // ...and the md-size bar over the .md it touches, its rolling files rolled over first, refused here and not at the lane (477 T411)
+        reasons.extend(md_size::refusal(asked));
     }
     reasons.extend(record_refusal(asked));
     // ...and its message accounts for each task it names, completed or left open to a filed task (464 T69 (3))
@@ -983,6 +985,7 @@ mod page;
 mod plan;
 mod record;
 use record::{record_refusal, RECORDS};
+mod md_size;
 mod relocated;
 mod review_again;
 mod since_base;

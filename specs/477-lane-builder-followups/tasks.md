@@ -79,6 +79,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T418 [kind: local/tooling] a plan review's bundle (make plan-delta, rust/gate/crates/plan/src/plan/bundle.rs) carries only its own feature's request.md, so a block citing another feature's request (477 T407 cites 483 request.md, 2026-12-12) is judged against the task line alone - spec-fidelity's caveat on 477 T407's review, 2026-12-12: bring in the request a block cites
       research: rendering
+- [x] T422 [kind: mechanism/tooling] the lane's own landing rolls no rolling file over (RN-190, T411's left half): the lane's tick commit and its merges (take main, the promotion's merge under staging, rust/gate/crates/lane/src/runner and land/fast_track.rs) can take a request.md, plan.md or tasks.md past the md-size bar where each side stood within it, md-size's MERGED allowance (2x the bar, rust/gate/crates/checks/src/checks/md_size.rs) letting it through once; roll it over there with archive::request::write, plan_parts::write and tasks_parts::write as file-staged's rolled.rs carried does (477 T411) Withdrawn 2026-12-12: moot within T411: specs/*/request.md declared a rolling series in md-rolling.jsonl, so md-size's merge allowance covers the lane's merges for all three rolling files, the lane's tick rolls tasks.md (tick.rs, 477 T330) and every writer rolls the next append
+      research: rendering
+- [ ] T423 [kind: structural/tooling] a row-index CLAUDE.md is no rolling series (RN-190, T411's left half): rust/gate/crates/*/CLAUDE.md and their guide/ parts grow one row a task (lane-382: rust/gate/crates/lane/CLAUDE.md past the bar ejected 477 T151; land/CLAUDE.md 16,155 bytes on 2026-12-12) and are split by hand (468 T281); declare them a series in docs/settings/md-rolling.jsonl with a tool that moves a topic's rows into its guide/ part where the row is written, or the hand-in's md-size refusal (477 T411, hand_in/md_size.rs) stays their only guard
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

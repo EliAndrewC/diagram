@@ -3213,6 +3213,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T411 (RN-190: the md-size bar stalled the lane at least seven times 2026-12-10 to -12, each found at the lane after the work)": {
+   "sha256": "20d967dca1dbf5a94c3ddd6d71396617c8f6a0b6fd97e64105806138c2eb0e16",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T411 Approach (checklist part A)": {
+   "sha256": "887334751dea00498eace3a0ba545c543da29a25758f595dfae4798c18766f8e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9634,6 +9646,140 @@
      "summary": "Check stays after the tree-held check and before the coverage ask; green on the corpus test beside T242's pins, red recorded and ruled via make arbiter-ask; one landing.",
      "class": "within",
      "why": "Procedure inside the task; settles nothing the request or task line left otherwise."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T411 (RN-190: the md-size bar stalled the lane at least seven times 2026-12-10 to -12, each found at the lane after the work)",
+    "### T411 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T411-lane-landing",
+     "summary": "The lane's own landing rolls nothing; deferred to a new task T422",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line names 'the lane's own landing' among the writers that roll a rolling file instead of refusing. The block leaves it out because it is a third writer in the lane crate and falls 'past the one landing', which is a budget and placement reason, not impossibility. The bundle holds no GM words on md-size, so nothing in the GM's words implies the carve-out. It also guts the stated purpose: items 1 and 12 say no lane batch stalls, yet the block concedes the lane's tick commit and merges can take a rolling file past the bar, and task/CLAUDE.md standing at 20,027 bytes on develop is that failure. Remedy: build the lane landing's roll in T411, or amend T411's task line through the GM's route so it no longer promises it."
+    },
+    {
+     "id": "T411-row-index-claude-md",
+     "summary": "A row-index CLAUDE.md is refused at the hand-in instead of being rolled; the roll is deferred to T423",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line lists 'a row-index CLAUDE.md' as a rolling-series file, rolled 'instead of refusing'. The block says it is 'no rolling series' and refuses it, which is the mechanism the task line rejects. The reason given, that it needs a roll tool and an md-rolling row, is cost. The refusal does keep it off the lane, but the task line asks for the roll so that no writer is stopped. With no GM words in the bundle, the narrowing rests only on the session's say-so. Remedy: build the roll in T411, or amend the task line."
+    },
+    {
+     "id": "T411-uncommitted-edit-left",
+     "summary": "file-staged's carried roll leaves a rolling file with an uncommitted edit to the session",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is an unlabeled carve-out inside gap (1)'s fix. The block does not say whether the filing is refused when such a file stands past the bar. If it is not refused, the committed over-bar version reaches staging whole, which is the lane-424/430 failure this gap exists to close, so the carve-out defeats the purpose. Not sweeping a session's uncommitted edit into a roll commit is a fair constraint, but rolling is not the only way to honor the rule. Remedy: in that case, refuse the filing in the writer's tree, naming the file, or state the mechanism that already does."
+    },
+    {
+     "id": "T411-md-size-hand-in-only",
+     "summary": "The non-rolling .md refusal is added at the builder's hand-in (staged) only",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line says a non-rolling .md over the bar is 'refused at commit time in the writer's tree, never first at the lane', for any writer. The block adds the refusal only at a builder's hand-in, because the seven stalls it read were builders'. It does not say whether the coordinator's own commits through make file-staged (the small doc edits the GM asked to go straight to staging) already run md-size. A census of past stalls is not impossibility. Remedy: name, with its search, every path that commits to the clone and show each one already refuses, or add the refusal to file-staged too."
+    },
+    {
+     "id": "T411-carried-roll-commit",
+     "summary": "file_staged/rolled.rs carried rolls request/plan/tasks changed staging...HEAD past the bar, as its own commit on HEAD before the by-ref filing",
+     "class": "within",
+     "why": "inside the task line's scope"
+    },
+    {
+     "id": "T411-hand-in-request-rolled",
+     "summary": "hand_in/plan.rs request_rolled adds request.md to the hand-in's roll-over",
+     "class": "within",
+     "why": "inside the task line's scope"
+    },
+    {
+     "id": "T411-task-add-unchanged",
+     "summary": "task-add, the hand-in and file-staged already rolled plan.md/tasks.md (477 T328, T330); no change there",
+     "class": "within",
+     "why": "inside the task line's scope"
+    },
+    {
+     "id": "T411-task-claude-md-split",
+     "summary": "rust/gate/crates/task/CLAUDE.md, over the bar on develop and staging, has its queue/pool-hold/pre-warm rows moved whole into guide/01-pool-and-queue.md",
+     "class": "within",
+     "why": "inside the task line's scope"
+    },
+    {
+     "id": "T411-no-new-setting",
+     "summary": "No new setting; uses 484's md-size rules and the existing roll tools",
+     "class": "within",
+     "why": "inside the task line's scope"
+    },
+    {
+     "id": "T411-exits-budget-order",
+     "summary": "Exits, one-landing budget, ordered after T328/T330/T355/T384, red-first tests",
+     "class": "within",
+     "why": "inside the task line's scope"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T411 (RN-190: the md-size bar stalled the lane at least seven times 2026-12-10 to -12, each found at the lane after the work)",
+    "### T411 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T411-carried-roll",
+     "summary": "file-staged's carried roll: each request.md, plan.md and tasks.md that staging...HEAD changed and stands past the bar is rolled by its own tool, as a commit of its own on HEAD before either clone door's by-ref filing (plain and COMMITTED=1)",
+     "class": "within",
+     "why": "Delivers the task line's 'make file-staged ... roll it with the existing tools instead of refusing' for the gap found (lane-424, lane-430)."
+    },
+    {
+     "id": "T411-hand-in-request",
+     "summary": "The hand-in rolls request.md too (hand_in/plan.rs request_rolled)",
+     "class": "within",
+     "why": "Completes the hand-in's roll-over for every rolling series the task line names."
+    },
+    {
+     "id": "T411-uncommitted-edit-left",
+     "summary": "A carried file with an uncommitted edit is not rolled; where its carried copy stands past the bar the filing is refused, staging unmoved and the edit kept, the refusal naming make file-staged MSG= which commits the edit and rolls it with it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1's ruling was against leaving the file to the session, with a past-bar copy still able to reach staging. That is closed: no past-bar copy reaches staging. Rolling under an uncommitted edit means committing or discarding the session's draft without its say, so a roll is not possible there, and the refusal names the one command that rolls it. The purpose (no lane stall, a refusal only at the writer) holds."
+    },
+    {
+     "id": "T411-md-size-hand-in-only",
+     "summary": "md-size is now asked at every path that commits toward staging: the builder's hand-in at staged (hand_in/md_size.rs), both doors of make file-staged in the filing's scratch tree against the merge base with staging (md_sized); task-add writes only rolling files, which it rolls; the landing as T411-lane-landing",
+     "class": "within",
+     "why": "Round 1's finding (hand-in only) is answered: the search space is stated (make help's doors onto staging and land/verbs.rs' dispatch read) and every door is covered. That matches the task line's 'refused at commit time in the writer's tree, never first at the lane'. Judging the committed HEAD in a clean checkout, not uncommitted drafts, still refuses before staging moves."
+    },
+    {
+     "id": "T411-lane-landing",
+     "summary": "The landing does not roll a merged rolling file itself: its tick rolls tasks.md and moves finished plan sections out; its merges are held by md-size's MERGED allowance (two in-bar copies up to twice the bar) for a series declared rolling, the next writer rolling it; request.md declared rolling in md-rolling.jsonl; T422 withdrawn as moot",
+     "class": "within",
+     "why": "Round 1 found the landing left unfixed and deferred. It is now fixed: the one way the landing refused a rolling file (a merged request.md with no rolling row) is gone. The task line asks the landing to stop refusing, not for a specific mechanism. This one puts request.md on the same footing plan.md and tasks.md have had since 484 T40, and the plan's reading of the seven stalls found none from that mechanism. Withdrawing T422 follows. A different mechanism from the task line's wording that does the job is not a narrowing."
+    },
+    {
+     "id": "T411-md-rolling-row",
+     "summary": "A row for specs/*/request.md (rolls: true) added to docs/settings/md-rolling.jsonl",
+     "class": "within",
+     "why": "A data row for a series every writer now rolls, as plan.md and tasks.md have. It is not a new setting, so it is consistent with constraint 2."
+    },
+    {
+     "id": "T411-row-index-claude-md",
+     "summary": "A row-index CLAUDE.md is refused at its writer (hand-in and both file-staged doors), not rolled; a topic-preserving roll tool is filed as T423, landing before T416",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged on in-bundle evidence only. The paraphrase of RN-190 and the dispatching brief carry no weight: neither is the GM's words in this bundle. The ruling rests on the purpose test. The task line says to roll 'with the existing tools', and those roll by age. Applied to a topic-indexed CLAUDE.md, an age roll scatters a topic's rows across parts that no 'Load this file when' line can name, so sessions load every part. That defeats the token-efficiency purpose in the GM's own opening words in request.md, not merely awkwardly. What changed since round 1 is that the writer refusal now covers the session's filings as well as builders. A CLAUDE.md past the bar can no longer reach the lane, which meets T411's stated purpose (no stall found at the lane after the work) and its second clause for a .md no tool rolls. The tool that would roll it correctly is new, filed, and ordered before T416, where no session exists to split it by hand."
+    },
+    {
+     "id": "T411-task-claude-md-split",
+     "summary": "rust/gate/crates/task/CLAUDE.md, past the bar on develop and staging, split by topic into guide/01-pool-and-queue.md and listed in the index",
+     "class": "within",
+     "why": "Fixes a known defect (red at the next landing) found during the work, the way the existing guide/ parts are split."
     }
    ]
   }
