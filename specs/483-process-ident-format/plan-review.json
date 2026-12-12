@@ -2079,6 +2079,55 @@
      "why": "Test fixtures brought into line with the requested rules."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "## Decisions",
+    "### T15 Approach (checklist part A)",
+    "### T15 repair r457 (lane-403 ejected 483 T15, 8b54357b55, on check md-size's refusal of specs/483-process-ident-format/plan.md over the size bar, 2026-12-11, /diagram/.git/l7r-lane/attempts/lane-403-1.log)",
+    "(removed) ### T15 (the GM's third review of the pilot, 2026-12-11: 483 request.md's notes of that date; spec US7 scenarios 1 to 4 and 7, FR-024 to FR-026 and FR-029, D12)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r457-decisions-moved",
+     "summary": "D1, D3, D4, D7, D8 (finished T01-T04) moved out of ## Decisions into plan-decisions-done.md, one pointer line left where D1 stood; D2, D5, D6, D9-D14 unchanged",
+     "class": "within",
+     "why": "A diff of the Decisions block against its CLEAR text shows only D1 replaced by the pointer line (identical to the ruling's own wording) and D3, D4, D7, D8 deleted; every other line is byte-identical. plan-decisions-done.md (read from the coordinator tree, as the ruling directs a round to) holds all five paragraphs verbatim. No decision's content changed; nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "r457-T19-split-T20-by-hand",
+     "summary": "make plan-split moved T19 into plan/06-t19.md; T20 (the undo row) moved by hand into plan/07-t20.md; this repair section written into a plan/ part",
+     "class": "within",
+     "why": "Task sections in plan/ parts are the existing plan-split form and are still read (checklist item 4: make plan-section reads T17, T19, T20 from their parts). The ruling's 'do not put anything in plan/' is about the Decisions (the block's own constraint line reads it so); no decision went to plan/. The ruling names T18 and T19; the block names T19 and T20 - T18's whereabouts are not shown in the bundle, but the ruling's measurable end (the plan under 20,000 bytes with no baseline row: 18,685 bytes, md-size exit 0) is met. No requested behavior narrowed."
+    },
+    {
+     "id": "r457-stray-t17-copy-removed",
+     "summary": "plan/06-t17.md, an unlisted byte-for-byte duplicate of plan/04-t17.md's T17 stub left by lane-400's eject, removed",
+     "class": "within",
+     "why": "Removes a duplicate; the listed T17 part is unchanged."
+    },
+    {
+     "id": "r457-refs-test-mended",
+     "summary": "r456's 'own file newly naming an id' refs test now writes the id into history.md instead of why.md, because T14's landed why_no_ids refuses ids in why.md",
+     "class": "within",
+     "why": "The test still exercises an own file naming an id (T17's line: a test per derived field); why.md holding no ids is FR-021, so the mend follows the spec rather than departing from it. The block's 'applied unchanged' refers to T15/T17's code and docs; this test change is stated separately and openly."
+    },
+    {
+     "id": "r457-T15-section-and-checklist-replaced",
+     "summary": "The earlier T15 section (removed block) and r456's checklist part A text are replaced by r457's section and checklist",
+     "class": "within",
+     "why": "r457 applies 8b54357b55 unchanged in its code and docs, so the earlier ruled choices (pilot.md split into pilot/01-blocks-2026-12-08.md; named_by, rules, citations uncompared with the derived_unchecked mark compared) still stand in what is built; r457 cites r456's section for the code. The checklist now describes the plan-size repair. A record's text changing is not a narrowing of the request."
+    },
+    {
+     "id": "D13-new-layout-only",
+     "summary": "D13's checked format rules apply to new-layout idents only (text unchanged since round 1)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried forward: D13's text is byte-identical to the text ruled LEGITIMATE in round 1; FR-026/FR-027 and US7 scenario 5 carry the new-layout scope as the spec's named exception, and FR-001 holds other idents unchanged until the GM agrees the pilot."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -2113,9 +2162,9 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "42a7514406a955ea2196c290740fc7560a08ae85ccf5e56ed96ddab4f680827e",
+   "sha256": "bbb7264a0e971a46568ff71e36644cf9f74e0555589748c0bdbd95e07d5048ba",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-11",
+   "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
   },
   "## Review history": {
@@ -2172,16 +2221,10 @@
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
   },
-  "### T15 (the GM's third review of the pilot, 2026-12-11: 483 request.md's notes of that date; spec US7 scenarios 1 to 4 and 7, FR-024 to FR-026 and FR-029, D12)": {
-   "sha256": "6ac4c0678042e6c15007b55a81fd02117639cf85944693d66a3ac5f755225a8d",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-11",
-   "declared": "spec-fidelity"
-  },
   "### T15 Approach (checklist part A)": {
-   "sha256": "081251c3e9cdfe44b17f181386ee46c1c300ff11ce173ab86e1901365d364911",
+   "sha256": "0ecba2369cd7088b54b5a040c9fd95b69104a9b1fe2e6853632d4a7ee19170f4",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-11",
+   "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
   },
   "### T15 repair r456 (lane-400 ejected 483 T15, 32c366a994, on check-process-idents' refusal \"docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json is stale, its rules differing from what the files say now\", 2026-12-11, /diagram/.git/l7r-lane/attempts/lane-400-1.log)": {
@@ -2212,6 +2255,12 @@
    "sha256": "faa1f9050bc7201fc4e7191dab8feb3f8cffa3dae30235c7786f2ffe9273a44b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-11",
+   "declared": "spec-fidelity"
+  },
+  "### T15 repair r457 (lane-403 ejected 483 T15, 8b54357b55, on check md-size's refusal of specs/483-process-ident-format/plan.md over the size bar, 2026-12-11, /diagram/.git/l7r-lane/attempts/lane-403-1.log)": {
+   "sha256": "1823a8e49011c9ae21e094da04ab28138cd50ca4e4d1877ef4249e90b58171ef",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
   }
  }
