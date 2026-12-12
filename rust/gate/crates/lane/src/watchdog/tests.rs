@@ -94,8 +94,9 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
         idle_s: 60.0,
         now: &|| clock.get(),
         sleep: &sleep,
-        find: &|| vec![finding("pick")],
-        active: &|| None,
+        // the stop said in the first wait ends the watch before it asks either
+        find: &Vec::new,
+        active: &Option::default,
     };
     assert_eq!(
         watch(&w).unwrap(),
@@ -114,6 +115,13 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
     // a log that cannot be written is the error, exit 1
     let gone = t.path().join("none");
     assert_eq!(stop(&gone, Some("nothing owed now"), 1.0).code, 1);
+    // a log that opens but takes no write (a full disk) is the error too
+    let full = t.path().join("full");
+    lane(&full);
+    std::os::unix::fs::symlink("/dev/full", super::log_path(&full)).unwrap();
+    let said = stop(&full, Some("nothing owed now"), 1.0);
+    assert_eq!(said.code, 1);
+    assert!(said.stderr.contains("watchdog: "), "{}", said.stderr);
     let w = Watch { common: &gone, ..w };
     assert!(watch(&w).is_err());
 }
@@ -140,6 +148,9 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     let second = cli(&common, &env);
     assert_eq!(second.code, 2);
     assert!(second.stderr.contains("already runs"), "{}", second.stderr);
+    // let go by `flock -u`, not the drop alone: a child another test's thread forked before its exec keeps a copy of the descriptor,
+    // so the zero-wait take below read it held (lane-428's cover run, 461 T14's reason)
+    assert!(l7r_shared::tool::flock(&held, "-u"));
     drop(held);
     let woke = cli(&common, &env);
     assert_eq!(woke.code, 0, "{}", woke.stderr);
@@ -232,7 +243,7 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
         wake(1000.0, "stall", json!({})),
         json!({"event": "stop", "reason": "nothing owed"}),
     ];
-    let text: String = log.iter().map(|l| format!("{l}\n")).collect();
+    let text: String = log.iter().map(|l| l.to_string() + "\n").collect();
     std::fs::write(l7r_shared::lane_wake::dir(common).join(super::LOG), text).unwrap();
     let owed = json!({"note": "x", "state": "done", "done": "2026-12-12T00:05:00Z"});
     std::fs::write(common.join(l7r_shared::owed_due::FILE), format!("{owed}\n")).unwrap();
