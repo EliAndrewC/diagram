@@ -478,7 +478,8 @@ fn staged_pick(r: &Repair) -> Option<String> {
 const NAMED: &str =
     "its path named in docs/process/process-decisions.md or docs/process/audits/ (the push checks)";
 
-/// The block for `a`, in `tree`, of the feature directory named `name`, its handoff at `handoff`.
+/// The block for `a`, in `tree`, of the feature directory named `name`, its handoff at `handoff` and its conversion's source notes
+/// at `sources`, where written.
 #[expect(
     clippy::too_many_lines,
     reason = "one brief's standing block, its kinds' lines in the order printed"
@@ -487,7 +488,7 @@ fn block(
     a: &Ask,
     (key, name): (&str, &str),
     tree: &Path,
-    handoff: &Path,
+    (handoff, sources): (&Path, Option<&Path>),
     (fixing, tools, measures, asks): (Option<&Repair>, &str, bool, &[String]),
 ) -> String {
     // a bundle's scratch files carry its first task's prefix, and the feature's (473 T05, 470 T24: `t01-` alone put 471 T01's and
@@ -622,8 +623,12 @@ fn block(
     // times over a 40-site path change, 26.6 min against about 8-10 batched; a measurement changes no source, a repair's shape is its line's
     // ...and a line that measures first (474 T31; the shared `measurement` rule, which a line only citing a record does not meet)
     // is told where its record's entry goes in its SHAPE's place: a measurement then a fix, never a sweep, so no hint either
+    // ...and a fix round of a conversion (477 T410) is told its conversion's source notes in the SHAPE line's place: its shape is
+    // the round's findings fixed, never a sweep or a red-first, and the line keeps the block under its cap
     if fixing.is_none() && a.kind != "measurement" && measures {
         let _ = writeln!(out, "SHAPE: its line measures first: the record under docs/records/measurements/, {NAMED}; then red-first for the fix.");
+    } else if let Some(notes) = sources.filter(|_| fixing.is_none() && a.kind != "measurement") {
+        let _ = writeln!(out, "SHAPE: a fix round of a conversion: read its source notes, {}, before any source; reread one only for what they lack.", notes.display());
     } else if fixing.is_none() && a.kind != "measurement" {
         out.push_str("SHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run; a bug or new behavior: red-first, then test as you go; both: settle the uncertain part, then sweep.\n");
         if a.sweep {
@@ -933,12 +938,13 @@ pub(crate) fn hinted(
     if a.kind == "closing-half" && !handoff.is_file() {
         let _ = writeln!(notes, "builder-brief: NOTE - the build half's handoff {} is not written yet; the closing half reads it first", handoff.display());
     }
+    let sources = sources_of(&common, &key, &bundle);
     reply(
         block(
             &a,
             (&key, &name),
             &tree,
-            &handoff,
+            (&handoff, sources.as_deref()),
             (
                 repair.as_ref(),
                 &tools,
@@ -962,27 +968,10 @@ pub(crate) fn hinted(
     )
 }
 
-/// The build half's handoff for feature `key`'s `bundle`: `<key>-<tasks>-build.md` (477 T171: keyed by task alone, 483 T02's
-/// build half wrote over another feature's `T02-build.md`). A handoff written under the old name, `<tasks>-build.md`, is still
-/// read where the new one is not written and it names this feature's task (`483 T02`), so a build half briefed before the change
-/// reaches its closing half and another feature's same-numbered handoff never does.
-fn handoff_of(common: &Path, key: &str, bundle: &[String]) -> PathBuf {
-    let dir = common.join("l7r-handoffs");
-    let tasks = bundle.join("-");
-    let keyed = dir.join(format!("{key}-{tasks}-build.md"));
-    let legacy = dir.join(format!("{tasks}-build.md"));
-    let ours = bundle.first().is_some_and(|t| {
-        std::fs::read_to_string(&legacy).is_ok_and(|text| text.contains(&format!("{key} {t}")))
-    });
-    if !keyed.is_file() && ours {
-        legacy
-    } else {
-        keyed
-    }
-}
-
 mod arbiter;
 mod by_repair;
+// 477 T410: the build half's handoff and a conversion's source notes
+mod handoffs;
 // 477 T159: a task whose line names its standing evidence of being built
 mod built;
 mod repair_lines;
@@ -991,5 +980,6 @@ mod tests;
 mod tools;
 mod waits;
 
+use handoffs::{handoff_of, sources_of};
 use repair_lines::{repair_line, FIXUP_STOP};
 use waits::{ticked, unlined, unpromoted, unpromoted_wait};
