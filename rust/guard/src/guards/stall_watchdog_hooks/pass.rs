@@ -346,6 +346,17 @@ pub(crate) fn watchdog_make(argv: &[String]) -> bool {
     exe.rsplit('/').next() == Some("make") && make_targets(rest) == ["watchdog"]
 }
 
+// GUARD_EDIT_OK: feature 477 T397 - fixing a guard that would fire on correct work: the conditional waiter runs long by design
+/// Is `argv` the conditional waiter (477 T397) - a make whose one target is `wait-for`, or `owe` (which waits where its `WHEN=` is a
+/// condition and returns at once where not)? It runs until its condition holds, up to its ceiling (`wait_for::CEILING_S`), by design,
+/// as `make lane-wait` does, so a long one is no stall to tell.
+pub(crate) fn waiter_make(argv: &[String]) -> bool {
+    let Some((exe, rest)) = argv.split_first() else {
+        return false;
+    };
+    exe.rsplit('/').next() == Some("make") && matches!(make_targets(rest)[..], ["wait-for" | "owe"])
+}
+
 /// A make's targets from its arguments (`argv` past the binary): each word that is no flag, no `VAR=` assignment and no valued flag's
 /// value, in any order (`make -C <clone> -s lane-wait`, `make -s -C <clone> lane-wait`). 470 T29: the finished-run line took the first
 /// word past the flags, so the coordinator's `make -C <clone> -s lane-wait` was named `make <clone>` (2026-12-02, pid 2370469).
@@ -698,7 +709,8 @@ fn long_run(p: &Paths, clone: &str, now: f64) -> Option<LongRun> {
         .filter_map(|d| make_in(d, clone, boot, now))
         .filter(|r| r.seconds >= whole(p.long_run))
         // GUARD_EDIT_OK: feature 477 T398 - the coordinator's make watchdog passed over as lane-wait is: it runs until it finds work
-        .filter(|r| !lane_wait_make(&r.argv) && !watchdog_make(&r.argv))
+        // GUARD_EDIT_OK: feature 477 T397 - and the conditional waiter (make wait-for, make owe on a condition), long by design
+        .filter(|r| !lane_wait_make(&r.argv) && !watchdog_make(&r.argv) && !waiter_make(&r.argv))
         .max_by_key(|r| r.seconds)
 }
 

@@ -1968,6 +1968,80 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T397": {
+   "section_sha256": "665fbb0bc7448d07408f8af2dee07d925357f4cb704a24b9755dbf95e72f89b9",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T397-forms",
+     "summary": "The waiter reads four condition forms - on-develop:<F> T<n>, landed:<F> T<n>, ref:<ref> <commit>, batch:<id> - and text with no form's word stays an ordinary (date or worded) WHEN=.",
+     "class": "within",
+     "why": "The GM asked for a command that wakes the session when 'an existing task reaches a certain stage'. The four forms cover the stages his message names (promoted to develop, landings, lanes/batches), and ref:<ref> <commit> covers any ref, so no stage he named is excluded. Leaving existing worded WHEN= items as they were keeps old behavior he never asked to change, and does not narrow the new waiter."
+    },
+    {
+     "id": "T397-D1",
+     "summary": "The reader lives in l7r_shared and is shared by owed.rs and 477 T398's watchdog.",
+     "class": "within",
+     "why": "Where the code lives. It has no effect on what is waited for or when the session is woken."
+    },
+    {
+     "id": "T397-D2",
+     "summary": "make owe WHEN=<condition> is the waiter itself, a blocking call, and is not spawned as a separate process.",
+     "class": "within",
+     "why": "The task line says make owe WHEN= 'starts the waiter'. A process that owe spawned would wake nothing, so blocking is what makes the GM's 'run a command that will automatically wake you' come true."
+    },
+    {
+     "id": "T397-D3",
+     "summary": "landed means the hand-in (from the pool log's done lines) is an ancestor of origin/main or is listed in a lane landed line.",
+     "class": "within",
+     "why": "This defines what the 'landed' stage means. It avoids a false 'holds' (a branch sitting at its base) and catches cherry-picks, so it serves 'you don't get fooled'."
+    },
+    {
+     "id": "T397-D4",
+     "summary": "on-develop holds for the task's box open or ticked, in any part or archive.",
+     "class": "within",
+     "why": "The incident's own case was a line filed onto develop that was still open there. Reading only ticked boxes would have missed exactly the case that prompted the request."
+    },
+    {
+     "id": "T397-D5",
+     "summary": "The wait has a ceiling: CEILING_S 5400 (GUESS knob L7R_WAIT_FOR_CEILING_S, 0 means none). At the ceiling it exits 1 and names the wait to arm again. POLL_S is 15.",
+     "class": "within",
+     "why": "No case or stage is excluded. At the ceiling the session is WOKEN and told to re-arm, so it is not left stalled, and a condition that already holds or holds within the window wakes it as asked. A bound also serves the request's purpose: never wait silently forever, as the 16-hour stall did, on a condition that never comes. The ceiling can be switched off with the knob. Waking about once every 90 minutes is not the every-five-minutes wake the GM objected to."
+    },
+    {
+     "id": "T397-D6",
+     "summary": "lane-wait's due_open does not count conditional items.",
+     "class": "within",
+     "why": "Counting them would give a second wake for the same event, which the GM called inefficient. A waiter that ran out its ceiling and was not re-armed is still named by the Stop and the prompt once it holds, and the reader is shared with T398's watchdog."
+    },
+    {
+     "id": "T397-D7",
+     "summary": "An owe whose condition git cannot read (an unknown ref or commit) is refused and nothing is written.",
+     "class": "within",
+     "why": "This enforces the request. Such an item could never fall due, which is the silent stall the GM asked to close. The refusal reaches only malformed or unreadable conditions on make owe."
+    },
+    {
+     "id": "T397-D8",
+     "summary": "The prompt's owed note runs one git process per open conditional item that no date makes due, on each prompt.",
+     "class": "within",
+     "why": "It is needed so an item is named once it holds. That is a performance cost, not a narrowing of what was asked."
+    },
+    {
+     "id": "T397-guard",
+     "summary": "The no-poll guard rewrites a foreground make wait-for, or a make owe on a well-formed condition, to run_in_background. The stall watchdog passes over these makes.",
+     "class": "within",
+     "why": "This makes the requested behavior happen: only a background call's exit wakes the session. The guard's reach is exactly the waiter's two commands. Owes on a date or on words, and background calls, pass through untouched."
+    },
+    {
+     "id": "T397-left",
+     "summary": "Two defects found and left out of this task (the builder-checks cargo-lock deadlock, and a land::backup test flake) are filed as T402 and T403, each landing before T398.",
+     "class": "within",
+     "why": "Both lie outside the waiter. They are filed as tasks and ordered before the next dependent task, so they are not carried forward unfixed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2918,6 +2992,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "round-arbiter"
+  },
+  "### T397 (2026-12-12, about 14:30Z: the session owed \"brief 483 T38/T39 once their lines reach develop\" while develop already held them; the GM found no queue and no builders - RN-188, the GM's fourth layer, a conditional waiter)": {
+   "sha256": "89353aae7eea248b3737dd24c9c96765146557d77c2500122e8fa2f50a37b279",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T397 Approach (checklist part A)": {
+   "sha256": "531defdfe896bbe293a58ecdbd41777ce84b6e24cf60c86dd62f4ad4e0409cf1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8624,6 +8710,82 @@
    ],
    "tasks": [
     "T398"
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T397 (2026-12-12, about 14:30Z: the session owed \"brief 483 T38/T39 once their lines reach develop\" while develop already held them; the GM found no queue and no builders - RN-188, the GM's fourth layer, a conditional waiter)",
+    "### T397 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T397-forms",
+     "summary": "The waiter reads four condition forms - on-develop:<F> T<n>, landed:<F> T<n>, ref:<ref> <commit>, batch:<id> - and text with no form's word stays an ordinary (date or worded) WHEN=.",
+     "class": "within",
+     "why": "The GM asked for a command that wakes the session when 'an existing task reaches a certain stage'. The four forms cover the stages his message names (promoted to develop, landings, lanes/batches), and ref:<ref> <commit> covers any ref, so no stage he named is excluded. Leaving existing worded WHEN= items as they were keeps old behavior he never asked to change, and does not narrow the new waiter."
+    },
+    {
+     "id": "T397-D1",
+     "summary": "The reader lives in l7r_shared and is shared by owed.rs and 477 T398's watchdog.",
+     "class": "within",
+     "why": "Where the code lives. It has no effect on what is waited for or when the session is woken."
+    },
+    {
+     "id": "T397-D2",
+     "summary": "make owe WHEN=<condition> is the waiter itself, a blocking call, and is not spawned as a separate process.",
+     "class": "within",
+     "why": "The task line says make owe WHEN= 'starts the waiter'. A process that owe spawned would wake nothing, so blocking is what makes the GM's 'run a command that will automatically wake you' come true."
+    },
+    {
+     "id": "T397-D3",
+     "summary": "landed means the hand-in (from the pool log's done lines) is an ancestor of origin/main or is listed in a lane landed line.",
+     "class": "within",
+     "why": "This defines what the 'landed' stage means. It avoids a false 'holds' (a branch sitting at its base) and catches cherry-picks, so it serves 'you don't get fooled'."
+    },
+    {
+     "id": "T397-D4",
+     "summary": "on-develop holds for the task's box open or ticked, in any part or archive.",
+     "class": "within",
+     "why": "The incident's own case was a line filed onto develop that was still open there. Reading only ticked boxes would have missed exactly the case that prompted the request."
+    },
+    {
+     "id": "T397-D5",
+     "summary": "The wait has a ceiling: CEILING_S 5400 (GUESS knob L7R_WAIT_FOR_CEILING_S, 0 means none). At the ceiling it exits 1 and names the wait to arm again. POLL_S is 15.",
+     "class": "within",
+     "why": "No case or stage is excluded. At the ceiling the session is WOKEN and told to re-arm, so it is not left stalled, and a condition that already holds or holds within the window wakes it as asked. A bound also serves the request's purpose: never wait silently forever, as the 16-hour stall did, on a condition that never comes. The ceiling can be switched off with the knob. Waking about once every 90 minutes is not the every-five-minutes wake the GM objected to."
+    },
+    {
+     "id": "T397-D6",
+     "summary": "lane-wait's due_open does not count conditional items.",
+     "class": "within",
+     "why": "Counting them would give a second wake for the same event, which the GM called inefficient. A waiter that ran out its ceiling and was not re-armed is still named by the Stop and the prompt once it holds, and the reader is shared with T398's watchdog."
+    },
+    {
+     "id": "T397-D7",
+     "summary": "An owe whose condition git cannot read (an unknown ref or commit) is refused and nothing is written.",
+     "class": "within",
+     "why": "This enforces the request. Such an item could never fall due, which is the silent stall the GM asked to close. The refusal reaches only malformed or unreadable conditions on make owe."
+    },
+    {
+     "id": "T397-D8",
+     "summary": "The prompt's owed note runs one git process per open conditional item that no date makes due, on each prompt.",
+     "class": "within",
+     "why": "It is needed so an item is named once it holds. That is a performance cost, not a narrowing of what was asked."
+    },
+    {
+     "id": "T397-guard",
+     "summary": "The no-poll guard rewrites a foreground make wait-for, or a make owe on a well-formed condition, to run_in_background. The stall watchdog passes over these makes.",
+     "class": "within",
+     "why": "This makes the requested behavior happen: only a background call's exit wakes the session. The guard's reach is exactly the waiter's two commands. Owes on a date or on words, and background calls, pass through untouched."
+    },
+    {
+     "id": "T397-left",
+     "summary": "Two defects found and left out of this task (the builder-checks cargo-lock deadlock, and a land::backup test flake) are filed as T402 and T403, each landing before T398.",
+     "class": "within",
+     "why": "Both lie outside the waiter. They are filed as tasks and ordered before the next dependent task, so they are not carried forward unfixed."
+    }
    ]
   }
  ]

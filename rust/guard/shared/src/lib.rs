@@ -86,6 +86,8 @@ pub mod tree;
 pub mod url_host;
 pub mod usage;
 pub mod wait;
+// GUARD_EDIT_OK: feature 477 T397 - adding an operation, the conditional waiter's conditions (make wait-for, make owe's WHEN=)
+pub mod wait_for;
 
 /// The guards whose code the gate's crates call (feature 451 T58): the event log and its readers (`measure`, `arbiter`, `land`, `rustc`,
 /// `bundle`, `reviews`), the house style's corrections, the feature approval's form, the set-down's performance tasks and the conflict

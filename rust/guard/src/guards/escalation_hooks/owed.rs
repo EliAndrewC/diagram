@@ -35,6 +35,8 @@ use crate::shared::log;
 pub(crate) use crate::shared::owed_due::due;
 use crate::shared::owed_due::stamp;
 use crate::shared::state::field;
+// GUARD_EDIT_OK: feature 477 T397 - the conditional waiter's conditions, read in one place
+use crate::shared::wait_for;
 
 /// GUESS knob (no measurement yet; `L7R_OWED_HOLD_MINUTES` overrides): how long an open item stands before a Stop is held over it,
 /// and before it is named again. An hour is the order of a landing's gate on 2026-11-28, the wait most items were owed across.
@@ -178,7 +180,8 @@ pub(crate) fn remind(clone: &Path, now: u64, transcript: &str) -> Vec<String> {
     let mut briefs: Option<Vec<String>> = None;
     for (i, row) in items.iter_mut().enumerate() {
         let last = secs(row, "at").max(secs(row, "reminded"));
-        if field(row, "state") != "open" || !due(row, now) || now < last + hold {
+        // GUARD_EDIT_OK: 477 T397 - an item whose condition holds is due, the condition read last (a git run)
+        if field(row, "state") != "open" || now < last + hold || !due_or_held(clone, row, now) {
             continue;
         }
         if in_hand(briefs.get_or_insert_with(|| running(transcript)), i + 1) {
@@ -275,11 +278,78 @@ pub(crate) fn unheld(
     (loose, written(&left, start))
 }
 
+// GUARD_EDIT_OK: 477 T397 - make owed says an item whose condition holds now
 fn open_items(clone: &Path) -> Vec<String> {
     open_rows(clone)
         .iter()
-        .map(|(id, r)| shown(*id, r))
+        .map(|(id, r)| {
+            let held = wait_for::row_holds(&dir(clone), r);
+            shown(*id, r) + &held.map_or_else(String::new, |e| format!(" - HOLDS NOW: {e}"))
+        })
         .collect()
+}
+
+/// THE CONDITIONAL WAITER'S DUE (477 T397): an item is due by its date ([`due`]) or, where its `when` is a condition
+/// (`wait_for::parse`), once that condition holds - the date read first, the condition (a git run) only where there is none.
+fn due_or_held(clone: &Path, row: &Value, now: u64) -> bool {
+    due(row, now) || wait_for::row_holds(&dir(clone), row).is_some()
+}
+
+/// THE WAIT (477 T397, `make wait-for` and a conditional `make owe`): [`wait_for::wait`] on `cond` by the clock, said - exit 0 where
+/// it holds (at once or at its event), 1 at its ceiling naming the wait to arm again (`again`, its `make wait-for` arguments), 2
+/// where it cannot be read; `item`, an owed item's id, is named for its `make owed-done`.
+fn waited(clone: &Path, cond: &wait_for::Cond, item: Option<usize>, again: &str) -> Reply {
+    let clock = || {
+        let d = SystemTime::now().duration_since(UNIX_EPOCH);
+        d.map_or(0, |d| d.as_secs())
+    };
+    let sleep = |s: u64| std::thread::sleep(std::time::Duration::from_secs(s));
+    match wait_for::wait(&dir(clone), cond, wait_for::knobs(), &clock, &sleep) {
+        wait_for::Ended::Holds { evidence, at_once } => {
+            let when = if at_once {
+                ", already as the wait started"
+            } else {
+                ""
+            };
+            let then = item.map_or_else(String::new, |id| {
+                format!("\ndo it now, then: make owed-done ID={id}")
+            });
+            ok(format!("{cond} HOLDS{when}: {evidence}{then}"))
+        }
+        wait_for::Ended::Ceiling(s) => Reply {
+            stdout: format!("{cond} does not hold yet after {s} s (the wait's ceiling, L7R_WAIT_FOR_CEILING_S): arm it again - make wait-for {again} with run_in_background - or drop it\n"),
+            stderr: String::new(),
+            code: 1,
+        },
+        wait_for::Ended::Unreadable(e) => no(&format!("make wait-for: {cond} cannot be read: {e}")),
+    }
+}
+
+/// `make wait-for COND=<condition>` or `OWED=<id>` (the owed item's own `when`): `what` is either.
+fn wait_cmd(clone: &Path, what: &str) -> Reply {
+    let what = what.trim();
+    let id = what.trim_start_matches('#').parse::<usize>().ok();
+    let (text, again) = match id {
+        Some(id) => {
+            let items = list(clone);
+            let row = id.checked_sub(1).and_then(|i| items.get(i));
+            let Some(row) = row.filter(|r| field(r, "state") == "open") else {
+                return no(&format!(
+                    "make wait-for: no open owed item #{id}; `make owed` lists them"
+                ));
+            };
+            (field(row, "when").to_owned(), format!("OWED={id}"))
+        }
+        None => (what.to_owned(), format!("COND=\"{what}\"")),
+    };
+    match wait_for::parse(&text) {
+        Some(Ok(cond)) => waited(clone, &cond, id, &again),
+        Some(Err(e)) => no(&format!("make wait-for: {e}")),
+        None => no(&format!(
+            "make wait-for: COND=\"{text}\" is no condition: {}",
+            wait_for::FORMS
+        )),
+    }
 }
 
 /// THE PROMPT'S NOTE (468 T106): one short count while no open item is due; else the due items on one line - [`NOTED`], then a
@@ -291,7 +361,11 @@ pub(crate) fn note(clone: &Path, transcript: &str) -> Option<String> {
         return None;
     }
     let now = now();
-    let dated: Vec<&(usize, Value)> = open.iter().filter(|(_, r)| due(r, now)).collect();
+    // GUARD_EDIT_OK: 477 T397 - an item whose condition holds is due
+    let dated: Vec<&(usize, Value)> = open
+        .iter()
+        .filter(|(_, r)| due_or_held(clone, r, now))
+        .collect();
     let briefs = if dated.is_empty() {
         Vec::new()
     } else {
@@ -403,6 +477,17 @@ fn owe(clone: &Path, note: &str, when: &str) -> Reply {
     if note.trim().is_empty() || when.trim().is_empty() {
         return no("make owe: NOTE=\"<what is owed>\" and WHEN=\"<YYYY-MM-DD[THH:MM], or its trigger in words>\" are both required - only a dated WHEN is ever reminded");
     }
+    // GUARD_EDIT_OK: 477 T397 - a WHEN= that is a condition is checked as written, then read at once and waited on
+    let cond = match wait_for::parse(when) {
+        Some(Err(e)) => return no(&format!("make owe: WHEN={e}")),
+        Some(Ok(c)) => Some(c),
+        None => None,
+    };
+    // GUARD_EDIT_OK: 477 T397 closing half - a condition git cannot read (an unknown ref or commit) is refused, nothing written: its
+    // item would never be due, with no date and a condition that never reads as holding
+    if let Some(Err(e)) = cond.as_ref().map(|c| wait_for::holds(&dir(clone), c)) {
+        return no(&format!("make owe: WHEN={when} cannot be read: {e}"));
+    }
     let (mut items, at) = (list(clone), now());
     items.push(json!({"utc": stamp(at), "at": at, "note": note, "when": when, "state": "open", "reminded": 0}));
     if !write_rows(&owed_file(clone), &items) {
@@ -410,6 +495,11 @@ fn owe(clone: &Path, note: &str, when: &str) -> Reply {
     }
     record("owed", "owed", note, when);
     let id = items.len();
+    if let Some(cond) = cond {
+        let mut r = waited(clone, &cond, Some(id), &format!("OWED={id}"));
+        r.stdout = format!("owed #{id}: {note} (when: {when})\n{}", r.stdout);
+        return r;
+    }
     ok(format!(
         "owed #{id}: {note} (when: {when})\nclose it with: make owed-done ID={id}"
     ))
@@ -623,7 +713,8 @@ pub(crate) fn cli(args: &[String]) -> Option<Reply> {
     if arg(0) == "promise-scan" {
         return Some(scan(arg(1), arg(2)));
     }
-    if !["owe", "owed", "owed-done", "promise-ruled"].contains(&arg(0)) {
+    // GUARD_EDIT_OK: 477 T397 - the conditional waiter's command
+    if !["owe", "owed", "owed-done", "promise-ruled", "wait-for"].contains(&arg(0)) {
         return None;
     }
     let Some(clone) = top_of(Path::new(arg(1))) else {
@@ -633,9 +724,13 @@ pub(crate) fn cli(args: &[String]) -> Option<Reply> {
         "owe" => owe(&clone, arg(2), arg(3)),
         "owed" => open_list(&clone),
         "owed-done" => done(&clone, arg(2), arg(3)),
+        "wait-for" => wait_cmd(&clone, arg(2)),
         _ => ruled(&clone, arg(2), arg(3), arg(4)),
     })
 }
 
 #[cfg(test)]
 mod tests;
+// GUARD_EDIT_OK: feature 477 T397 - the conditional waiter's commands' tests
+#[cfg(test)]
+mod wait_tests;

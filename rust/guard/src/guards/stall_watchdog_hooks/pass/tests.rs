@@ -700,6 +700,34 @@ fn a_make_lane_wait_is_its_one_target_past_flags_and_assignments() {
     }
 }
 
+// GUARD_EDIT_OK: feature 477 T397 - the conditional waiter's make passed over as make lane-wait is
+#[test]
+fn a_make_wait_for_or_owe_is_the_conditional_waiter() {
+    let argv = |words: &[&str]| words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
+    for yes in [
+        &["make", "wait-for", "COND=on-develop:483 T38", ""][..],
+        &[
+            "make",
+            "-C",
+            "/c",
+            "-s",
+            "owe",
+            "NOTE=x",
+            "WHEN=landed:483 T38",
+        ],
+    ] {
+        assert!(super::waiter_make(&argv(yes)));
+    }
+    for no in [
+        &["make", "lane-wait"][..],
+        &["make", "wait-for", "static"],
+        &["cargo", "wait-for"],
+        &[],
+    ] {
+        assert!(!super::waiter_make(&argv(no)));
+    }
+}
+
 /// RED FIRST (463 T024, FR-008): in the develop branch layout the coordinator's tree is a worktree of the main checkout, its `.git` a
 /// file, and the lane's runner works on the one common directory, `<main checkout>/.git` (the layout resolver's word, never
 /// `<tree>/.git`) - so the session waiting on it there is exempt as it is in today's clone.

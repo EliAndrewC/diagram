@@ -59,6 +59,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T398a from 477 T400: the pool's pause no longer silences the wake layers (pool_idle_hooks.rs: the pool and hold rules alone), so the watchdog asks its conditions under a pause too; a session the GM stopped answers it as it answers the Stop, LANE_WAIT_OK naming his stop (folded into T398 late, b4 held T398: kept open at its tick, 477 T37)
       research: rendering
+- [ ] T402 [kind: local/tooling] two make builder-checks in one tree deadlock on its cargo target lock (477 T397's build half, 2026-12-12, tree b5): run A (pid 3216347) in its test --dependents step waited on run B's test (pid 3528395) while B waited on A's l7r-rust test --dependents (pid 3613650), both printing 'waiting N s for ~/.cache/l7r-cargo-target/b5' 8+ minutes until killed by hand; the target lock is taken per step, not for the run - hold it for the whole run, or refuse a second run in the tree naming the first
+      research: rendering
+- [ ] T403 [kind: local/tooling] flaky land::backup::tests::the_entry_is_cleared_once_main_holds_the_branch (rust/gate/crates/land/src/land/backup/tests.rs:202, the entry still naming staging after main was pushed and fetched): failed 1 of 703 in 477 T397's make builder-checks test --dependents step (2026-12-12, tree b1, under load), then passed alone (18 of 18) and in the whole crate (718 of 718) - find its race and pin it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -186,6 +186,10 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
         .get("tool_input")
         .cloned()
         .unwrap_or(Value::Null);
+    // GUARD_EDIT_OK: feature 477 T397 - a foreground conditional wait is backgrounded, as a file wait is
+    if let Some(done) = waiter::backgrounded(cx, &ti) {
+        return done;
+    }
     if crate::shared::wait::background(&ti) {
         match escape_or_refuse(&cx.cmd, "CRON_OK") {
             Escape::Refused(text) => {
@@ -831,3 +835,5 @@ never comes still wakes you.";
 mod pace;
 #[cfg(test)]
 mod tests;
+// GUARD_EDIT_OK: feature 477 T397 - adding an operation: the conditional waiter backgrounded for you
+mod waiter;

@@ -246,6 +246,7 @@
 {"target":"use-feature","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"verify","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"verify-wait","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
+{"target":"wait-for","reason":"its help line names no figure: it waits on a condition of the lane, the refs or the owed list and wakes the session when it holds"}
 {"target":"wait-reply","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"work-budget-bundle","reason":"a bundle or a record for an agent, not a figure of work"}
 {"target":"process-format-bundle","reason":"bundles a new-layout ident for the process-format agent: it bundles an agent's work, no figure"}
