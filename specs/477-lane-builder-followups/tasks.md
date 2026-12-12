@@ -77,7 +77,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T417 [kind: local/tooling] the status line's head reads '<Y> / <X> builders active' in place of '<X> build slots' (the GM, 2026-12-12: 'instead of X build slots, it will say Y / X builders active'): Y the builders working now (trees held by a live builder, the runner's repairs included), X the count it reads today (l7r_shared::builder_queue::builders); rust/gate/crates/lane/src/segment.rs slots(), its tests segment/tests/slots.rs, the doc comment's example and 470 T150/T155's history kept
       research: rendering
-- [ ] T418 [kind: local/tooling] a plan review's bundle (make plan-delta, rust/gate/crates/plan/src/plan/bundle.rs) carries only its own feature's request.md, so a block citing another feature's request (477 T407 cites 483 request.md, 2026-12-12) is judged against the task line alone - spec-fidelity's caveat on 477 T407's review, 2026-12-12: bring in the request a block cites
+      research: rendering
+- [ ] T425 [kind: local/tooling] a builder tree whose base (develop) lacks a sibling task's plan-review.json, still on staging, judges every changed plan block fresh (485 T02, 2026-12-12: 9 blocks judged, not 2; BLOCKED round 1 on D3-D6, plan decisions not its own, one plan amendment and a resume to clear) - make plan-delta reads staging's plan-review.json verdicts for blocks whose hashes match, as it reads its own
+      research: rendering
+- [ ] T426 [kind: local/tooling] an integrate repair superseded by a later one stays open and wakes the session every 30 minutes as 'owed with no builder' (r476, 2026-12-12 21:40: main into staging on segment/active.rs; r477 at 21:44 names the same unit and more, owned by the correctness tier's runner) - close an integrate repair whose units a later open one of the same kind covers, and offer neither to the session while the runner owns the later
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
