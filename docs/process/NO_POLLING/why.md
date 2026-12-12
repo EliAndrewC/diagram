@@ -22,10 +22,13 @@ polled: the work is put in the background, and the turn goes to the next thing.
   harness cannot see, a port or a remote queue.
 - **`file_waits`: a file is the one state a backgrounded wait cannot get from the harness.** A run detached with `setsid
   --fork`, or another session's, writes a file and notifies nobody. The condition is read in a closed form so the permit is no
-  general bypass: a substitution is looked for in the raw condition before quotes are read, `2>/dev/null` is dropped, and each
-  `&&` or `||` part must be a `grep` of a path, a file test or a `<` from a path; an output redirect, a pipeline, a `curl` or
-  a `pgrep` makes it a busy wait. A foreground loop of that shape is returned with `run_in_background` set, not refused: the
-  wait was right, only its place was not.
+  general bypass. It is normalized in five steps (212 FR-004, `shared::wait::file_watching_loop`): a substitution is looked
+  for in the raw condition, so a quoted `"$(curl ...)"` still fails; the `|`, `<`, `>`, `;` and `&` inside each quoted string
+  are dropped, so a regex's alternation bar is no pipeline; `2>/dev/null` is dropped; the condition is split on `&&` and
+  `||`; and only then are the card's parts read, each part on its own. A foreground loop of that shape is returned with
+  `run_in_background` set, not refused: the wait was right, only its place was not. `POLL_OK` is read before this
+  correction, so an escaped file wait stays where it was run, a ceiling added; a file wait needs no `POLL_OK`, so drop it to
+  have the loop backgrounded.
 - **`patterns_bracketed` and `make_waits_scoped`: the fix is known, so the guard makes it.** A literal `pgrep -f "make done"`
   matches the shell that searches, so its wait never ends; `[m]ake done` does not. A make target's words are the same in every
   tree, so a bracketed wait on one still finds another session's run; `own-make` counts only runs whose working directory is

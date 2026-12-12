@@ -22,6 +22,7 @@
     "specs/483-process-ident-format/archive/plan-done/021-T33-T33.md",
     "specs/483-process-ident-format/archive/plan-done/022-T33-T33.md",
     "specs/483-process-ident-format/plan-review.json",
+    "specs/483-process-ident-format/plan.md",
     "specs/483-process-ident-format/tasks.md"
   ],
   "names": [
@@ -32,6 +33,10 @@
     {
       "file": "docs/process/NO_POLLING/history.md",
       "name": "docs/gm-rulings.md"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
+      "name": "227 T09"
     },
     {
       "file": "docs/process/NO_POLLING/history.md",

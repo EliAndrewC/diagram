@@ -38,8 +38,7 @@
   detached with `setsid --fork` (164 research R5); 164 FR-002 left the change to the GM as one of what the guard forbids.
 - **Rejected**: whenever backgrounded: the GM declined it in the message that chose the closed form, as usable as a general
   bypass (165 FR-002).
-- **Taken**: the file read, `file_waits`, in the closed form why.md gives; the first draft let an output redirect through,
-  caught by spec-fidelity's round 1 (165 FR-002).
+- **Taken**: the file read, `file_waits`, in the closed form why.md gives.
 - **Reopens**: a needed wait the closed form refuses, or a wait on something else that passes it.
 
 ## The file wait's condition: read raw, or normalized; a foreground one refused, or backgrounded (2026-09-08, 212 FR-004)
@@ -125,7 +124,8 @@
 - **Weighed**: one decision for everything `no_poll_hooks.rs` does, against splitting at the wait's end; both idents carried
   the same guard-table row from 481 T06.
 - **Rejected**: one decision: `WAIT_BOUNDED_BY_PRODUCER` already stands for every permitted wait ending, bounded by its
-  producer, its proof of life ruled by the GM in feature 227, and a second home for the same rule could drift from it.
+  producer, its proof of life ruled by the GM on 2026-09-12 (227 FR-009, built as 227 T09), and a second home for the same
+  rule could drift from it.
 - **Taken**: the split, `producer_elsewhere`; feature 295's fixes to the finished-run guard, the review-round guard and the
   page-session runner, carried in the same row, belong to those guards and are not this decision's.
 - **Reopens**: a change to the guard that one of the two decisions cannot hold alone.

@@ -3509,6 +3509,46 @@
      "why": "Routine completion of the conversion."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T37 (the validation trial's second process-format fix round on NO_POLLING: process-format's second run, 2026-12-12, 5 findings after 83e90fea07; observed 2026-12-12, method: the verdict file read whole)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T37-a",
+     "summary": "history.md's 165 Taken bullet loses 'the first draft let an output redirect through, caught by spec-fidelity round 1' as a build event, not an option weighed; the reason it guards (no general bypass) stays in why.md's file_waits",
+     "class": "within",
+     "why": "The GM (2026-12-09) asked that history hold what was considered and why it was rejected, not what was done; 165 FR-002 records the redirect as a draft caught in review, not an option put to the GM, and the reason a reader needs before loosening the redirect clause is kept in why.md. No fact a later change needs is lost."
+    },
+    {
+     "id": "T37-b",
+     "summary": "history.md's 483 T33 entry names the 227 ruling by date and source (2026-09-12, 227 FR-009, built as 227 T09) instead of 'feature 227'",
+     "class": "within",
+     "why": "Makes a reference precise; the GM (2026-12-09) asked for originating features and tasks to be named rather than quoted. 227 FR-009 carries the 2026-09-12 date as cited."
+    },
+    {
+     "id": "T37-c",
+     "summary": "why.md's file_waits stops repeating the card's part list and gives 212 FR-004's five normalization steps in order, so history's 'in five steps' points at five; curl and pgrep not moved to the card since each fails as no form rather than by a separate refusal",
+     "class": "within",
+     "why": "The GM (2026-12-10): 'I also don't think that our file here should duplicate information'; the five steps match 212 FR-004 1-5 as cited. Not moving curl/pgrep matches FR-004's 'Nothing wider ... a curl, a pgrep ... all still fail it' - they are not separate rules, so naming them as card parts would invent one."
+    },
+    {
+     "id": "T37-d",
+     "summary": "file_waits' foreground-to-background correction documented as having the POLL_OK escape (POLL_OK read before the busy-wait branch; an escaped foreground file wait stays foreground with a ceiling), on the card and its Escapes line, with why.md saying to drop POLL_OK for a file wait; behavior unchanged",
+     "class": "within",
+     "why": "Describes existing behavior measured by a live probe; 165 FR-002 keeps POLL_OK as the escape for every wait, and nothing in the request asks the escape's behavior changed. Not a defect: the escaped wait runs bounded and works; the gap was the card not saying so, which is what is fixed."
+    },
+    {
+     "id": "T37-e",
+     "summary": "Approach: this is the second and last process-format fix round (stopping rule), the builder reads no quiz file, and the decision quiz runs after",
+     "class": "within",
+     "why": "The GM (2026-12-12) approved 'process-format's new ground measured and its stopping rule' and the validation trial: 'convert 1 more process decision ... by the written rules ... then see if it worked by measuring whether the quiz was passed'. Not reading the quiz keeps that measurement honest; ordering the quiz after the fixes follows his sequence."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -3802,6 +3842,18 @@
   },
   "### T33 fix round 1 (process-format's first run on `NO_POLLING`, its findings fixed; the stopping rule's `fix_rounds`)": {
    "sha256": "a62ebe5f7058181e6bbf31ec3276cfc6dc616c715068f15223b05204867c163e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T37 (the validation trial's second process-format fix round on NO_POLLING: process-format's second run, 2026-12-12, 5 findings after 83e90fea07; observed 2026-12-12, method: the verdict file read whole)": {
+   "sha256": "3e0f0083248cbd0f8e5698f6e7edad798d548b941d6878604072d847c4722dc1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "2a1396cc2e44075e9759b839f6a6ae90e7a54d5e1c36cf904564ac815483f138",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
