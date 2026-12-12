@@ -16,14 +16,19 @@
 //!
 //! WHO ROLLS IT OVER (477 T328): the writers themselves - `make task-add` before its section goes in ([`write_room`]), a builder's
 //! hand-in after its work is applied onto the base, and `make file-staged` before its commit ([`write`]); `make plan-split` by hand.
+//!
+//! THE HEAD ROLLS TOO (477 T384): where the plan stands past the bar once its open sections have moved, its head's oldest decisions
+//! move whole into `plan/decisions-<nn>-...` parts ([`HEAD`]), listed where they stood, and [`full`] reads them back first. WHY: 483's
+//! plan.md stood at 23,946 bytes on 2026-12-11, its `## Decisions` alone 16,609, with one open section left, so no split could bring
+//! it under the bar and every change touching it was refused (lane-403's r457).
 // GUARD_EDIT_OK: 477 T238 a new operation - the open plan's roll-over into parts, beside the request's split, adding no refusal
 // (477 T330: its roll-over is `series::Series`, shared with tasks.md's)
 
 use std::path::{Path, PathBuf};
 
-use super::series::{after_end, body, Series};
+use super::series::Series;
 #[cfg(test)]
-use super::series::{number, FILL, KEEP};
+use super::series::{body, number, FILL, KEEP};
 #[cfg(test)]
 use super::MD_BOUND;
 use crate::plan_text::leading_tasks;
@@ -48,7 +53,80 @@ pub const SERIES: Series = Series {
     task: "477 T238",
     cuts,
     left: |l| l.starts_with("<!-- plan-archive:"),
+    prefix: "",
+    name: super::series::led,
+    head: Some(&HEAD),
 };
+
+/// The line the list of the head's decisions' parts opens with, where the moved decisions stood (477 T384).
+pub const HEAD_MARK: &str = "<!-- plan's decisions split into plan/ (477 T384): the oldest decisions that stood here are in the parts listed below, in order - read one by `make plan-section T=D<n>`, amend it in its part -->";
+/// The line that list ends at: the newer decisions follow it.
+pub const HEAD_END: &str =
+    "<!-- the decisions' parts end here: a decision below it was added since the last split -->";
+
+/// The plan's head's decisions as a series of their own (477 T384): where the plan stands past the bar once its open task sections
+/// have moved (its head alone past it, 483's plan.md of 2026-12-11 at 23,946 bytes with a 16,609-byte `## Decisions`), its oldest
+/// decisions move whole into `plan/decisions-<nn>-<first>-to-<last>.md`, listed where they stood, the newest always kept.
+pub const HEAD: Series = Series {
+    file: PLAN,
+    dir: DIR,
+    mark: HEAD_MARK,
+    end: HEAD_END,
+    holds: "its head's oldest decisions",
+    task: "477 T384",
+    cuts: decision_cuts,
+    left: |_| false,
+    prefix: "decisions-",
+    name: decision,
+    head: None,
+};
+
+/// The decision id a line opens with - a column-0 `**D<n>` paragraph or a `### D<n>` heading - none for any other line.
+fn decision(line: &str) -> String {
+    let first = line.lines().next().unwrap_or("");
+    let title = if first.starts_with('#') {
+        first.trim_start_matches('#').trim_start()
+    } else {
+        first.strip_prefix("**").unwrap_or("")
+    };
+    let digits: String = title
+        .strip_prefix('D')
+        .unwrap_or("")
+        .chars()
+        .take_while(char::is_ascii_digit)
+        .collect();
+    if digits.is_empty() {
+        String::new()
+    } else {
+        format!("D{digits}")
+    }
+}
+
+/// The start of each decision in `text` from byte `from`: [`decision`]'s lines inside the head's `## ` section titled with
+/// "decisions" (to the next `## ` heading, a heading led by a task id or the task parts' list), outside a code fence.
+fn decision_cuts(text: &str, from: usize) -> Vec<usize> {
+    let mut out = Vec::new();
+    let (mut at, mut fenced, mut inside) = (0, false, false);
+    for line in text.split_inclusive('\n') {
+        if line.starts_with("```") {
+            fenced = !fenced;
+        } else if !fenced {
+            let title = line.trim_start_matches('#').trim();
+            if line.starts_with("## ") {
+                inside = leading_tasks(title).is_empty()
+                    && title.to_ascii_lowercase().contains("decisions");
+            } else if line.starts_with(MARK)
+                || (line.starts_with("### ") && !leading_tasks(title).is_empty())
+            {
+                inside = false;
+            } else if inside && at >= from && !decision(line).is_empty() {
+                out.push(at);
+            }
+        }
+        at += line.len();
+    }
+    out
+}
 
 /// The start of each task's run of sections in `text` from byte `from`: a `## ` or `### ` heading led by a task id other than the
 /// heading before it's, outside a code fence.
@@ -94,28 +172,33 @@ pub fn full(d: &Path) -> String {
 
 /// Where byte `at` of the whole plan [`full_with`] reads (each file read by `read`) stands (477 T331): its file, feature-relative,
 /// and its 1-based line there - plan.md's head, a part's sections below the part's opening line, or plan.md's lines after the
-/// list's end. None for a plan not split, where the whole plan is plan.md itself and `at` its own offset.
+/// list's end; a decision rolled out of the head (477 T384) by its `plan/decisions-` part's line. None for a plan not split, where
+/// the whole plan is plan.md itself and `at` its own offset.
 #[must_use]
 pub fn place_with(read: super::Read, at: usize) -> Option<(String, usize)> {
-    let text = read(PLAN)?;
-    let (Some(mark), Some(end)) = (text.find(MARK), text.find(END)) else {
-        return None;
+    let raw = read(PLAN)?;
+    // the plan with its head's decisions read back, which the task parts' list is read over
+    let headed = HEAD.full_with(read);
+    let tasks = SERIES.locate(&headed, read, at);
+    let (file, offset) = tasks.clone().unwrap_or_else(|| (PLAN.to_owned(), at));
+    let decisions = if file == PLAN {
+        HEAD.locate(&raw, read, offset)
+    } else {
+        None
     };
-    let line = |file: &str, offset: usize| file[..offset.min(file.len())].matches('\n').count() + 1;
-    if at < mark {
-        return Some((PLAN.to_owned(), line(&text, at)));
+    if tasks.is_none() && decisions.is_none() {
+        return None;
     }
-    let mut start = mark;
-    for part in listed(&text) {
-        let whole = read(&part).unwrap_or_default();
-        let own = body(&whole).len();
-        if at < start + own {
-            return Some((part, line(&whole, whole.len() - own + at - start)));
-        }
-        start += own;
-    }
-    let tail = text.len() - after_end(&text, end).len();
-    Some((PLAN.to_owned(), line(&text, tail + at - start)))
+    let (file, offset) = decisions.unwrap_or((file, offset));
+    let text = if file == PLAN {
+        raw
+    } else {
+        read(&file).unwrap_or_default()
+    };
+    Some((
+        file,
+        text[..offset.min(text.len())].matches('\n').count() + 1,
+    ))
 }
 
 /// The files a section of feature directory `d`'s plan may stand in: `plan.md`, then each listed part that stands.

@@ -38,6 +38,9 @@ pub const SERIES: Series = Series {
     task: "477 T330",
     cuts,
     left: |_| false,
+    prefix: "",
+    name: super::series::led,
+    head: None,
 };
 
 /// The start of each task block in `text` from byte `from`: a column-0 task line with an id, outside a code fence.

@@ -103,3 +103,50 @@ fn the_archive_takes_a_finished_section_from_the_part_holding_it() {
         .unwrap()
         .contains("### T05"));
 }
+
+/// 477 T384: a plan whose head alone is past the bar (483's of 2026-12-11, its `## Decisions` 16,609 bytes) rolls its oldest
+/// decisions into `plan/` parts, and `make plan-section T=D<n>` and the plan review read them there, nothing owed for the move.
+#[test]
+fn plan_split_rolls_an_over_bar_head_s_decisions_and_its_readers_read_them() {
+    let mut text = format!(
+        "# plan\n\n## Summary\n\n{}\n\n## Decisions\n\n",
+        "a word ".repeat(600)
+    );
+    for n in 1..=14 {
+        let _ = write!(text, "**D{n} - choice {n}.** {}\n\n", "a word ".repeat(170));
+    }
+    text += "## Tasks\n\n### T18 (the stub)\n\n- stub\n";
+    assert!(text.len() > l7r_shared::speckit::archive::MD_BOUND);
+    let root = repo();
+    let dir = feature_at(&root, Some(&text), None, "375-x");
+    let src = write_json(&root, "w.json", &current(&[], "CLEAR", &text));
+    assert_eq!(
+        run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
+        0
+    );
+    let said = run(&root, &["plan-split", "375"]);
+    assert!(
+        said.stdout.contains("plan/decisions-01-d1-to-d"),
+        "{} {}",
+        said.stdout,
+        said.stderr
+    );
+    assert_eq!(plan_parts::full(&dir), text);
+    assert!(!std::fs::read_to_string(dir.join("plan.md"))
+        .unwrap()
+        .contains("**D2 - choice 2.**"));
+    let shown = run(&root, &["section", "375", "D2"]);
+    assert!(
+        shown.stdout.contains("**D2 - choice 2.**"),
+        "{} {}",
+        shown.stdout,
+        shown.stderr
+    );
+    let delta = run(&root, &["delta", "375"]);
+    assert!(
+        delta.stdout.contains("no block of 375-x's plan is owed"),
+        "{} {}",
+        delta.stdout,
+        delta.stderr
+    );
+}

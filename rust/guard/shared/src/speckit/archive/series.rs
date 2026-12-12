@@ -2,7 +2,9 @@
 //! where the file runs past [`MD_BOUND`], the md-size bar, its oldest units - a plan's task sections ([`super::plan_parts`]), a
 //! tasks.md's task blocks ([`super::tasks_parts`]) - move, whole and in order, to `<dir>/<nn>-<first>-to-<last>.md` beside it, and the
 //! file keeps its head, a list of the parts where the units stood, and its newer units after the list's end mark, where a filing
-//! appends as before. A later run moves the oldest units after the end mark into the next parts.
+//! appends as before. A later run moves the oldest units after the end mark into the next parts. A series may carry a second inside
+//! its file's head ([`Series::head`], 477 T384: the plan's decisions), read back first and rolled where the first leaves the file
+//! past the bar.
 //!
 //! THE FILE IS NEVER CHANGED BY THE CUT: a part holds whole units, each byte as it stood, after one comment line naming it;
 //! [`Series::full_with`] reads the file back byte for byte as it stood unsplit. A unit's own edits are made in the part that holds it.
@@ -43,6 +45,13 @@ pub struct Series {
     pub cuts: fn(&str, usize) -> Vec<usize>,
     /// Whether a part's line is one a taken-out unit leaves behind (a part of nothing else is emptied).
     pub left: fn(&str) -> bool,
+    /// What a part's file name opens with before its number ("" for the task units; the plan's decisions' `decisions-`, 477 T384).
+    pub prefix: &'static str,
+    /// The name a unit gives a part's file name: its leading task id ([`led`]), or its decision's id.
+    pub name: fn(&str) -> String,
+    /// A series rolled over inside this file's head, read back before this one's and rolled where this one's units leave the file
+    /// past the bar (477 T384: the plan's head's decisions, `plan_parts::HEAD`); none for a file whose head never rolls.
+    pub head: Option<&'static Series>,
 }
 
 /// Where the line holding `at` ends, past its newline.
@@ -73,7 +82,7 @@ pub(super) fn number(path: &str) -> Option<usize> {
 }
 
 /// The first task id a unit's first line leads with (a heading's or a box's), "" where none.
-fn led(unit: &str) -> String {
+pub fn led(unit: &str) -> String {
     let first = unit.lines().next().unwrap_or("");
     let title = first
         .trim_start_matches('#')
@@ -104,10 +113,13 @@ impl Series {
 
     /// The whole file of a feature directory as it stood unsplit, each file read by `read` (feature-relative, the working tree's or a
     /// revision's): the file itself where it is not split, else its head, every listed part's units in order and what follows the
-    /// list's end. A file that cannot be read is "".
+    /// list's end; a [`Self::head`] series' list read back first (477 T384). A file that cannot be read is "".
     #[must_use]
     pub fn full_with(&self, read: Read) -> String {
-        let text = read(self.file).unwrap_or_default();
+        let text = self.head.map_or_else(
+            || read(self.file).unwrap_or_default(),
+            |head| head.full_with(read),
+        );
         let (Some(mark), Some(end)) = (text.find(self.mark), text.find(self.end)) else {
             return text;
         };
@@ -116,6 +128,30 @@ impl Series {
             out += body(&read(&part).unwrap_or_default());
         }
         out + after_end(&text, end)
+    }
+
+    /// Where byte `at` of `text` read whole by this series' own list stands (477 T331, T384): its file, feature-relative, and its
+    /// byte there - `text`'s own before the list's mark and after its end, a part's below its opening line. `text` is the file with
+    /// any [`Self::head`] list already read back; none where it holds no list of this series.
+    #[must_use]
+    pub fn locate(&self, text: &str, read: Read, at: usize) -> Option<(String, usize)> {
+        let (Some(mark), Some(end)) = (text.find(self.mark), text.find(self.end)) else {
+            return None;
+        };
+        if at < mark {
+            return Some((self.file.to_owned(), at));
+        }
+        let mut start = mark;
+        for part in self.listed(text) {
+            let whole = read(&part).unwrap_or_default();
+            let own = body(&whole).len();
+            if at < start + own {
+                return Some((part, whole.len() - own + at - start));
+            }
+            start += own;
+        }
+        let tail = text.len() - after_end(text, end).len();
+        Some((self.file.to_owned(), tail + at - start))
     }
 
     /// [`Self::full_with`] reading feature directory `d`'s working tree.
@@ -155,9 +191,29 @@ impl Series {
     /// The split of a file's `text` where `adding` more bytes would carry it past [`MD_BOUND`]: the new file's text and each new part's
     /// (its path, feature-relative, and its text); none where it stands within or holds no unit to move. The oldest units after the
     /// list's end (after the head where it is not split yet) move, whole, until the file stands within [`KEEP`] or one unit is left;
-    /// they are packed in order, each part within [`FILL`] with its opening line, a unit larger than that in a part alone.
+    /// they are packed in order, each part within [`FILL`] with its opening line, a unit larger than that in a part alone. Where the
+    /// file still runs past the bar, its [`Self::head`] series rolls the same way (477 T384: a plan whose head alone is past it).
     #[must_use]
     pub fn split_room(
+        &self,
+        feature: &str,
+        text: &str,
+        adding: usize,
+    ) -> Option<(String, Vec<(String, String)>)> {
+        let own = self.split_units(feature, text, adding);
+        let Some(head) = self.head else {
+            return own;
+        };
+        let (file, mut parts) = own.unwrap_or_else(|| (text.to_owned(), Vec::new()));
+        if let Some((rolled, more)) = head.split_units(feature, &file, adding) {
+            parts.extend(more);
+            return Some((rolled, parts));
+        }
+        (!parts.is_empty()).then_some((file, parts))
+    }
+
+    /// [`Self::split_room`] over this series' own units alone.
+    fn split_units(
         &self,
         feature: &str,
         text: &str,
@@ -169,7 +225,7 @@ impl Series {
         let listed_parts = self.listed(text);
         let last = listed_parts
             .iter()
-            .filter_map(|p| number(p))
+            .filter_map(|p| number(p.rsplit('/').next()?.strip_prefix(self.prefix)?))
             .max()
             .unwrap_or(0);
         let (head, from) = if let (Some(_), Some(end)) = (text.find(self.mark), text.find(self.end))
@@ -226,13 +282,13 @@ impl Series {
         for (k, pack) in packs.iter().enumerate() {
             let n = last + k + 1;
             // named for its first and last task
-            let (first, last) = (led(pack[0]), led(pack[pack.len() - 1]));
+            let (first, last) = ((self.name)(pack[0]), (self.name)(pack[pack.len() - 1]));
             let ids = if first == last {
                 first
             } else {
                 format!("{first} to {last}")
             };
-            let path = format!("{}/{n:02}-{}.md", self.dir, slug(&ids));
+            let path = format!("{}/{}{n:02}-{}.md", self.dir, self.prefix, slug(&ids));
             let _ = writeln!(index, "- `{path}`");
             // the first part opens with what stood between the list's end and the first moved unit, so the order stands
             let lead_in = if k == 0 { lead } else { "" };

@@ -288,7 +288,7 @@ pub(super) fn open_plan(dir: &Path) -> crate::Reply {
     let size = |p: &Path| std::fs::metadata(p).map_or(0, |m| m.len());
     match plan_parts::write(dir) {
         Ok(parts) if parts.is_empty() => said(format!(
-            "plan-split: {} stands as it is - within the {}-byte bar, or no open task section left to move\n",
+            "plan-split: {} stands as it is - within the {}-byte bar, or no open task section or head decision left to move\n",
             at.display(),
             archive::MD_BOUND
         )),

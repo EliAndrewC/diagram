@@ -212,3 +212,133 @@ fn an_offset_of_the_whole_plan_is_placed_by_its_file_and_line() {
     let plain = |_: &str| Some("# P\n".to_owned());
     assert_eq!(place_with(&plain, 0), None);
 }
+
+/// 477 T384: a plan shaped as 483's stood on 2026-12-11 - its head about 4,200 bytes, its `## Decisions` 14 decisions of about 1,190
+/// bytes (16,609 in 483's), one part listed and one open section after the list's end, T18's stub of about 2,450 - so its head
+/// alone is past the bar and no open section is left to move.
+fn heavy() -> String {
+    let mut t = format!(
+        "# Implementation Plan: 999\n\n## Summary\n\n{}\n\n## Decisions\n\nThe plan's choices, in order.\n\n",
+        "word ".repeat(800)
+    );
+    for n in 1..=14 {
+        t += &format!("**D{n} - a choice.** {}\n\n", "word ".repeat(235));
+        if n == 5 {
+            // an amendment's paragraph stays with its decision
+            t += "Amended 2026-12-10: a later word.\n\n";
+        }
+    }
+    t += &format!(
+        "## Review history\n\nround 1 CLEAR\n\n{MARK}\n- `plan/01-t09.md`\n{END}\n\n{}",
+        section(18, 2_450)
+    );
+    t
+}
+
+/// [`heavy`] in a scratch feature directory, its one listed part written: (scratch, directory, the plan read whole).
+fn heavy_scratch(tag: &str) -> (TempDir, PathBuf, String) {
+    let (t, d) = scratch(tag, &heavy());
+    std::fs::create_dir_all(d.join(DIR)).unwrap();
+    std::fs::write(
+        d.join("plan/01-t09.md"),
+        format!("<!-- Part 1 of x -->\n\n{}", section(9, 2_400)),
+    )
+    .unwrap();
+    let whole = full(&d);
+    (t, d, whole)
+}
+
+#[test]
+fn a_plan_whose_head_alone_is_past_the_bar_moves_its_oldest_decisions_into_parts() {
+    let (_t, d, whole) = heavy_scratch("head");
+    assert!(heavy().len() > MD_BOUND && whole.contains("**D1 - a choice.**"));
+    let written = write(&d).unwrap();
+    let all = written.iter().all(|p| p.starts_with("plan/decisions-"));
+    assert!(!written.is_empty() && all, "{written:?}");
+    let w = &written;
+    assert!(w[0].starts_with("plan/decisions-01-d1-to-d"), "{w:?}");
+    for p in &written {
+        let part = std::fs::read_to_string(d.join(p)).unwrap();
+        assert!(part.len() <= FILL && part.starts_with("<!-- Part "), "{p}");
+    }
+    let now = std::fs::read_to_string(d.join(PLAN)).unwrap();
+    assert!(now.len() <= KEEP, "{}", now.len());
+    // the head keeps its heading, its newest decision, what follows the section and the open section
+    assert!(now.contains("## Decisions\n\nThe plan's choices, in order.\n\n<!-- "));
+    assert!(now.contains("**D14 - a choice.**") && !now.contains("**D1 - a choice.**"));
+    assert!(now.contains("## Review history") && now.contains("### T18 (a finding)"));
+    // read back whole, byte for byte, the task parts' list as it was
+    assert_eq!(full(&d), whole);
+    assert_eq!(listed(&now), vec!["plan/01-t09.md".to_owned()]);
+    // an amendment stays beside its decision
+    let first = std::fs::read_to_string(d.join(&written[0])).unwrap();
+    assert!(first.contains("**D5 - a choice.**") && first.contains("Amended 2026-12-10"));
+    // a second run has nothing to move
+    assert!(write(&d).unwrap().is_empty());
+    assert_eq!(full(&d), whole);
+    // a decision is placed in the part holding it, the head and the task part as before
+    let read = |rel: &str| std::fs::read_to_string(d.join(rel)).ok();
+    let at = |s: &str| place_with(&read, whole.find(s).unwrap()).unwrap();
+    assert_eq!(at("**D1 - a choice."), (written[0].clone(), 3));
+    assert_eq!(at("# Implementation"), (PLAN.to_owned(), 1));
+    let review = now[..now.find("## Review history").unwrap()]
+        .matches('\n')
+        .count()
+        + 1;
+    assert_eq!(at("## Review history"), (PLAN.to_owned(), review));
+    assert_eq!(at("### T9 (a finding)"), ("plan/01-t09.md".to_owned(), 3));
+    assert_eq!(at("### T18 (a finding)").0, PLAN.to_owned());
+}
+
+#[test]
+fn a_head_rolled_again_moves_only_the_decisions_after_its_list_and_numbers_on() {
+    let (_t, d, _) = heavy_scratch("head-again");
+    let first = write(&d).unwrap();
+    let mut now = std::fs::read_to_string(d.join(PLAN)).unwrap();
+    // decisions D15 to D30 filed after D14, before the section's end
+    let more: String = (15..=30)
+        .map(|n| format!("**D{n} - a choice.** {}\n\n", "word ".repeat(235)))
+        .collect();
+    now = now.replacen("## Review history", &format!("{more}## Review history"), 1);
+    std::fs::write(d.join(PLAN), &now).unwrap();
+    let whole = full(&d);
+    let second = write(&d).unwrap();
+    // numbered on after the first roll's parts, from the oldest decision it left
+    let oldest = &now[now.find(HEAD_END).unwrap()..];
+    let oldest = &oldest[oldest.find("**D").unwrap() + 2..];
+    let id = oldest[..oldest.find(' ').unwrap()].to_ascii_lowercase();
+    let next = format!("plan/decisions-{:02}-{id}-to-d", first.len() + 1);
+    assert!(second[0].starts_with(&next), "{second:?} {next}");
+    assert_eq!(full(&d), whole);
+    let now = std::fs::read_to_string(d.join(PLAN)).unwrap();
+    let (size, newest) = (now.len(), now.contains("**D30 - a choice.**"));
+    assert!(size <= KEEP && newest, "{size}");
+}
+
+#[test]
+fn a_head_with_no_decisions_section_or_one_decision_stands() {
+    let lone = heavy().replace("## Decisions", "## Choices");
+    let (_t, d) = scratch("no-decisions", &lone);
+    assert!(write(&d).unwrap().is_empty());
+    let one = format!(
+        "# P\n\n## Decisions\n\n**D1 - a choice.** {}\n\n```\n**D2 - fenced.**\n```\n\n### T1 (a finding)\n\nx\n",
+        "word ".repeat(MD_BOUND / 5)
+    );
+    assert!(split("999-scratch", &one).is_none());
+}
+
+#[test]
+fn a_decision_is_a_bold_paragraph_or_a_heading_led_by_its_id_in_the_decisions_section() {
+    assert_eq!(decision("### D3 - a heading\nx\n"), "D3");
+    assert_eq!(decision("**D12 - a paragraph.** x"), "D12");
+    for no in ["**Dx - none.**", "Decisions", "D4 bare", "### Done", ""] {
+        assert_eq!(decision(no), "", "{no}");
+    }
+    // a task's heading naming decisions opens no decisions section; a heading-led decision cuts there
+    let text = "# P\n\n## T05 decisions\n\n**D1 - no.**\n\n## Decisions\n\n### D2 - a\n\nx\n\n### D3 - b\n\n### T6 x\n\n**D4 - no.**\n";
+    let cut: Vec<&str> = decision_cuts(text, 0)
+        .iter()
+        .map(|&a| &text[a..a + 6])
+        .collect();
+    assert_eq!(cut, vec!["### D2", "### D3"]);
+}

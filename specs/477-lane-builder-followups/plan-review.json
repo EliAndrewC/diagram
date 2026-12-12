@@ -2723,6 +2723,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T384 (plan-split cannot roll a plan whose head alone is past the bar: 483's plan.md, lane-403's r457)": {
+   "sha256": "0b42d922db39d1c85cb801f8c4b124779226d443855c837bbf9061fd9387fac3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T384 Approach (checklist part A)": {
+   "sha256": "30d604eabd41e865a3af1db2ddb55d3718f00077b45bca17717c5ae08bc1fde7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7598,6 +7610,58 @@
      "summary": "The set-down idle check's silence through the same idle is not fixed here. It is filed as T387 in this feature, to land before the GM review.",
      "class": "within",
      "why": "This is a separate mechanism outside the Stop rule T385 changes. It is filed in the same feature and lands before that feature's GM review, so it is neither dropped nor carried past the feature."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T384 (plan-split cannot roll a plan whose head alone is past the bar: 483's plan.md, lane-403's r457)",
+    "### T384 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T384-a",
+     "summary": "Roll the plan's head: Series gains head/prefix/name; the decisions section (a '## ' title holding 'decisions', any case) is cut into units (column-0 **D<n> paragraphs or ### D<n> headings outside code fences), the oldest moved whole into plan/decisions-<nn>-<first>-to-<last>.md parts listed between HEAD_MARK and HEAD_END, until plan.md stands within KEEP.",
+     "class": "within",
+     "why": "This is the fix the task line asks for (move the head's decisions into a plan/ part the plan's index names, so a plan whose head alone is past the bar can be brought under it). The GM's request says nothing about plan-split's mechanism; nothing he asked is narrowed."
+    },
+    {
+     "id": "T384-b",
+     "summary": "The 'oldest whole blocks' reading chosen over 'decisions of finished tasks'.",
+     "class": "within",
+     "why": "The task line itself offers both readings joined by 'or'; choosing one of the two named alternatives narrows nothing, and the reason given (a decision names no task in a form a tool reads reliably) is about which alternative works, not about dropping part of what was asked."
+    },
+    {
+     "id": "T384-c",
+     "summary": "The newest decision is never moved; decision parts take their own decisions- prefix and numbering, separate from task parts.",
+     "class": "within",
+     "why": "Mirrors the existing series' rule that its last unit stays, and keeps the two part lists from colliding; neither stops the plan being brought under the bar in the case named (483's Decisions 16,609 bytes over many D<n> units)."
+    },
+    {
+     "id": "T384-d",
+     "summary": "Every reader of the whole plan reads through Series::full_with, so moved decisions read back byte for byte with no reader changed; plan_parts::place_with places a lint line by Series::locate.",
+     "class": "within",
+     "why": "Keeps T238's standing rule (the cut changes no byte as the plan reads) and T331's finding placement; serves the task's goal that the plan's decisions are still read whole."
+    },
+    {
+     "id": "T384-e",
+     "summary": "Every writer that rolls the plan (plan-split, task-add, the hand-in, file-staged) rolls the head too, through the shared write/write_room.",
+     "class": "within",
+     "why": "The task line names plan-split; the others share its roll-over function, so the same fix reaches them. This narrows nothing and adds no behavior beyond rolling an over-bar plan under the bar, which is what the task asks."
+    },
+    {
+     "id": "T384-f",
+     "summary": "KEEP and FILL (each half the 20,000-byte bar) reused for decisions unchanged.",
+     "class": "within",
+     "why": "Reuses the existing constants rather than moving one; no narrowing."
+    },
+    {
+     "id": "T384-g",
+     "summary": "Not run on 483's plan by this task; 483's own repair does that.",
+     "class": "within",
+     "why": "The task is the tooling fix; applying it to 483's plan is the separate repair (the repair commit c8a119b7a8 already brought 483's plan under the bar). The goal 'so 483 T15 can land' is served by the tool existing; dividing the run from the fix drops nothing asked."
     }
    ]
   }
