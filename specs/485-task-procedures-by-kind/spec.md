@@ -70,15 +70,20 @@ and a close-out. A task of no named kind runs today's procedure.
    default's opening - the plan section and its Approach block, `make decide` and the plan review (the GM: "I would be a little
    surprised if the task itself needs our normal planning and plan review and validation", the proposal) - only when it names the
    close-out that replaces the plan review's judgment. A kind naming none keeps the plan review as its opening check, whatever else
-   its procedure says. Where a kind replaces it, the gates that ask the plan review today (`make decide`, `plan-delta`, the tick's
-   and the push's hold) ask that kind's named close-out instead, recorded as the plan review's verdict is. Where that hold sits -
+   its procedure says. Where a kind replaces it, every gate that asks the plan review today asks that kind's named close-out
+   instead, recorded as the plan review's verdict is. The gates are found from the verdict store and `plan decided`, by every
+   caller of `grep -rln "plan_verdict\|plan-verdict\|plan_review\|plan_reviewed\|plan decided\|plan_decided" rust scripts
+   Makefile`; at 6c91b811aa that search names, among others, `make decide` and `plan-delta` (rust/gate/crates/plan), the tick's and
+   the push's hold (rust/guard/shared/src/checks/planhold.rs), the landing's first pass (rust/gate/crates/land/src/land/ready.rs)
+   and the builder-stop hold (rust/guard/src/guards/builder_stop_hooks.rs), which holds a briefed builder's stop while its task has
+   no current CLEAR verdict and already lets one class of task, those past review tier `builder`, skip the plan section, `make
+   decide` and the plan review (461 T171). Where that hold sits -
    at the hand-in, or at the tick and the push alone, since the close-out may be run by the session after the builder hands in (as
    483 T33's process-format and quiz were) - is the plan's.
-5. EXCEPTION (this spec's, for `spec-fidelity` to rule on): in this first cut a kind's close-out replaces the plan review only; the
-   claims triage and the lane's mechanical checks (`make quick`, the gate) stand for every kind. The GM proposed more: "instead of
-   the validation at the end, we have different categories of tasks having their own way of being closed out" (the proposal). The
-   claims triage is kept here because the dispatch named the plan review alone as what a kind skips; whether a kind's close-out
-   also replaces the claims triage is for a later amendment, and the lane's mechanical checks are no review.
+5. A kind's close-out replaces the default's close-out too (the GM: "instead of the validation at the end, we have different
+   categories of tasks having their own way of being closed out", the proposal): what runs at a kind's close is what its close-out
+   names. The default's close-out names the claims triage. The lane's mechanical checks (`make quick`, the gate) stand for every
+   kind, as no subagent's validation (this spec's choice, ruled legitimate in round 1).
 
 ### User Story 2 - The process-decision conversion kind (Priority: P1)
 
@@ -87,9 +92,12 @@ A task rewriting one process decision's directory into the format `docs/process/
 
 **Acceptance Scenarios**:
 
-1. **The opening check** is the written standards and nothing beyond them: the builder reads `docs/process/process-format.md` (its
-   checked, judged and capture rules) before its first edit, its brief naming the file. No plan section, Approach block,
-   `make decide` or plan review is asked (US1 scenario 4: the close-out below names what replaces the plan review).
+1. **The opening check** checks the task's scope against the kind before the first edit: the task names exactly one decision, and
+   the files it declares are that decision's directory and the comment lines citing it (scenario 5), or the check refuses and
+   the task runs the default (this spec's choice, the check scenario 5's scope wants). Beyond it, the written standards: the
+   builder reads `docs/process/process-format.md` (its checked, judged and capture rules) before its first edit, its brief naming
+   the file. No plan section, Approach block, `make decide` or plan review is asked (US1 scenario 4: the close-out below names
+   what replaces the plan review).
 2. **The working checklist** has three steps, each with its pitfall:
    - Each source is read once, and the builder leaves source notes - which source holds which reason (a feature and task, a commit,
      a ruling) - for the fix rounds to read in place of the sources. Pitfall: reading sources took 15.0 min of the trial (30%), and
@@ -103,7 +111,10 @@ A task rewriting one process decision's directory into the format `docs/process/
 3. **The close-out**: the `process-format` agent judges the decision's directory under process-format.md's stopping rule
    (`fix_rounds`, `third_run_classed`, `new_ground_fixed`, `old_text_to_arbiter`); then the decision quiz (`make decision-quiz`)
    runs on a sample of the decisions converted, its bar - none confidently wrong - met, or the decision's files fixed and the quiz
-   rerun as the quiz's own procedure says. The close-out is what replaces the plan review (US1 scenario 4).
+   rerun as the quiz's own procedure says; and the process claims triage (`make claims-triage KIND=process`), kept as the kind's
+   own choice because process-format and the quiz judge the decision's directory against its sources, never whether each
+   `PROCESS:` citation in the code still matches the rewritten text, which the triage does. The close-out is what replaces the
+   plan review and the default's close-out (US1 scenarios 4 and 5).
 4. The sample: every decision converted while the kind is on trial (483's next single-decision trial among them), then one
    decision of each batch of five converted (1 in 5, a GUESS and a knob, sized to the GM's batches of five, request.md "Approval
    and order"). Which decision of a batch is sampled is the plan's.
@@ -135,8 +146,8 @@ not settled here.
 - A task filed with a kind that has no procedure yet (research before its amendment) runs the default (US1 scenario 2).
 - A conversion whose process-format third run still finds old text goes to the round arbiter as the stopping rule says; the
   arbiter's ruling binds, and no plan review is asked in its place.
-- A conversion task's kind is wrong for its diff (US2 scenario 5): the task runs the default; how the mismatch is caught is the
-  plan's.
+- A conversion task's declared scope is wider than one decision (US2 scenario 5): the opening check refuses it and the task runs
+  the default (US2 scenario 1). How a diff that grows past the declared scope after the opening is caught is the plan's.
 - A conversion not in the quiz's sample closes on process-format's verdicts alone (US2 scenario 4).
 
 ## Requirements
@@ -147,23 +158,26 @@ not settled here.
   review (US1 scenario 2).
 - **FR-003**: A task carries its kind on its task line and queue entry, and its brief carries its kind's procedure (US1 scenario 3).
 - **FR-004**: A kind replaces the plan section, `make decide` and the plan review only where its procedure names the close-out
-  that replaces the plan review; the gates asking the plan review ask that close-out instead (US1 scenario 4, an EXCEPTION for
-  `spec-fidelity`). The claims triage and the lane's mechanical checks stand in this first cut (US1 scenario 5, an EXCEPTION for
-  `spec-fidelity`).
-- **FR-005**: The process-decision conversion kind: opening check, process-format.md read before the first edit; working
-  checklist, the three steps of US2 scenario 2; close-out, process-format under its stopping rule and the decision quiz on the
-  sample of US2 scenario 4 (1 in 5 past the trial, GUESS).
-- **FR-006**: A task reaching past a decision's directory and its citing comments is not of the conversion kind (US2 scenario 5).
+  that replaces the plan review; every gate asking the plan review, found by US1 scenario 4's search and the builder-stop hold
+  among them, asks that close-out instead (US1 scenario 4, ruled legitimate in round 1). A kind's close-out replaces the default's
+  close-out too, its claims triage included; the lane's mechanical checks stand for every kind (US1 scenario 5).
+- **FR-005**: The process-decision conversion kind: opening check, the task's declared scope checked to be one decision's
+  directory and its citing comments, and process-format.md read, before the first edit; working checklist, the three steps of US2
+  scenario 2; close-out, process-format under its stopping rule, the decision quiz on the sample of US2 scenario 4 (1 in 5 past
+  the trial, GUESS) and the process claims triage (US2 scenario 3).
+- **FR-006**: A task reaching past a decision's directory and its citing comments is not of the conversion kind; the opening
+  check refuses its declared scope (US2 scenarios 1 and 5).
 - **FR-007**: An initial list of kinds and a reading of how they relate to 477 T343's change kinds and the brief's KIND are written
   and put to the GM; the final grouping is not required (US3).
 
 ## Success Criteria
 
 - **SC-001** (FR-004, FR-005): a conversion task is ticked and pushed with no plan section, `make decide` or plan review asked,
-  once its process-format verdicts under the stopping rule, and its quiz summary where sampled, are recorded; a test task of the
-  same kind with its close-out unrecorded is held at the tick and the push.
+  and its builder's stop not held for one, once its process-format verdicts under the stopping rule, its quiz summary where
+  sampled, and its process claims triage are recorded; a test task of the same kind with its close-out unrecorded is held at the
+  tick and the push; a test conversion task declaring files past one decision is refused at its opening check.
 - **SC-002** (FR-002, FR-004): a test task of no kind, and one of a kind whose procedure names no replacing close-out, are held
-  for the plan review exactly as today.
+  for the plan review exactly as today, at the builder's stop, the tick and the push.
 - **SC-003** (FR-003): the brief of a conversion task carries the conversion procedure and not the default's opening steps; a
   default task's brief is unchanged.
 - **SC-004** (FR-005): 483's next single-decision trial runs under the kind, and its wall clock and phase breakdown are measured
@@ -172,6 +186,8 @@ not settled here.
 - **SC-005** (FR-007): the GM has the list and the reading as a question, and his answer, when given, is in request.md.
 
 ## Review history
+
+- 2026-12-12, round 1: CHANGES REQUIRED, 3 items (claims triage the kind's choice; builder-stop hold among gates; opening check checks the scope), applied.
 
 ## Assumptions
 
