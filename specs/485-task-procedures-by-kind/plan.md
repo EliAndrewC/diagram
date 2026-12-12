@@ -70,9 +70,13 @@ TIER saying so.
 pool tree, so before any edit; a refusal names the task and the default (re-file without the tag), with no escape (the spec gives
 none). For `process-decision-conversion`: the task line names exactly one ident in backticks that is a `docs/process/<IDENT>/`
 directory at the tree's base, and each path of the queue entry's `files=` is under that directory, is a file carrying a
-`PROCESS: <IDENT>` citation, or is one of the conversion's own records: `specs/<feature>/plan-review.json` (its close-out row, D6) and
-`specs/<feature>/tasks.md` (its own task line), and no other file of `specs/<feature>/` (this plan's choice; its source notes
-are outside the tree, D9). A diff that grows past that scope later is caught by the close-out recorder (D6).
+`PROCESS: <IDENT>` citation, or is one of the conversion's own records, the files a make target writes for it:
+`specs/<feature>/tasks.md` and the plan stub `make task-add` writes for a filing, and `specs/<feature>/plan-review.json`, whose
+row `make procedure-close` writes (D6). The scope bounds the builder's own edits: what `make task-add`, `make procedure-close`
+and the other make targets that write records write is the tool's write, not the conversion's edit, and stands outside it; no
+other file of `specs/<feature>/` is in it (this plan's choice; its source notes are outside the tree, D9). T03 as built admits any
+file under `specs/<feature>/`; T10 narrows its opening check to this scope. A diff that grows past that scope later is caught by
+the close-out recorder (D6).
 
 **D5 - the gates (US1 scenario 4, FR-004; the hold's place, left to the plan, settled here).** The change is made where the plan
 crate judges a review owed, `rust/gate/crates/plan/src/plan/status.rs` (`owed_for`, `owed`, its record `plan-review.json`): for a
@@ -100,9 +104,9 @@ last of the stopping rule's runs and passes, or an arbiter ruling of accept is n
 `unsampled` is allowed by D7; TRIAGE names the ident's process claims; and the task's diff holds to D4's scope: each touched file
 outside the ident's directory is in the queue entry's declared `files=` or carries the ident's `PROCESS: <IDENT>` citation, and
 changes comment lines alone (`//` in a `.rs` file, `#` in a shell, Makefile or Python file, `<!--` in a `.md` file, a GUESS of
-what a citing comment is), past the two record paths D4 admits (`specs/<feature>/plan-review.json`, `specs/<feature>/tasks.md`) and
-`docs/process/claims-index.json`, which the
-triage's record writes. A refusal names the
+what a citing comment is), past the records D4 leaves to the make targets that write them (`make task-add`'s `tasks.md` line and plan stub, `make
+procedure-close`'s `plan-review.json` row), which stand outside the builder's own edits, and `docs/process/claims-index.json`,
+which the triage's record writes. A refusal names the
 evidence missing; there is no escape, as `reviewer_records` has none.
 
 **D7 - the quiz sample (US2 scenario 4; 483 FR-035 beside it, left to the plan, settled here).** 485 FR-005's sample governs
@@ -137,16 +141,17 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 <!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
 - `plan/01-t01-to-t02.md`
 - `plan/02-t03-to-t04.md`
+- `plan/03-t05.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T05 (<why: the finding or measurement that files it>)
+### T06 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T05 Approach (checklist part A)
+### T06 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -167,14 +172,14 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T06 (<why: the finding or measurement that files it>)
+### T10 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T06 Approach (checklist part A)
+### T10 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
