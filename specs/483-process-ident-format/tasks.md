@@ -30,6 +30,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T19 [kind: mechanism/tooling] with the roll-out (the GM, 2026-12-12, 477 request.md): a change to a guard's or tool's behavior is written into its process decision, enforced - a new or changed exit, refusal or setting in tooling cites DECISION.rule (never a bare ident) for a new-layout ident, so check-process-idents refuses it until the rule exists in that decision's CLAUDE.md; and builder-done or the plan review asks, of a delta that adds or changes such an exit, which rule it adds or changes, naming the decision's files as owed in the same hand-in
       research: rendering
+- [ ] T20 [kind: local/tooling] after 477 T384: run plan-split on 483 so the five decisions (D1, D3, D4, D7, D8) move from plan-decisions-done.md into T384's decisions part, then delete plan-decisions-done.md and the pointer line (round arbiter ask:plan-483-size-deadlock: the temporary measure's only undo)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
