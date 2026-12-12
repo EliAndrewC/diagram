@@ -79,6 +79,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T416 [kind: structural/tooling] the run list dispatched without the coordinator (RN-191; the GM, 2026-12-12): the lane's runner, which already dispatches its own fix-up builders, briefs and dispatches the run list's next task as a tree frees, so a builder's finish wakes the coordinator only when its report owes the session something (a FOR THE SESSION item, a refusal, a GM question, a filed follow-up to place) or the run list is done or has landed on develop and main (one summary wake); measure the coordinator's wakes per landed task before and after
       research: rendering
+- [ ] T417 [kind: local/tooling] the status line's head reads '<Y> / <X> builders active' in place of '<X> build slots' (the GM, 2026-12-12: 'instead of X build slots, it will say Y / X builders active'): Y the builders working now (trees held by a live builder, the runner's repairs included), X the count it reads today (l7r_shared::builder_queue::builders); rust/gate/crates/lane/src/segment.rs slots(), its tests segment/tests/slots.rs, the doc comment's example and 470 T150/T155's history kept
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
