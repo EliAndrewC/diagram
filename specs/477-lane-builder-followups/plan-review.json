@@ -2743,7 +2743,7 @@
    "declared": "spec-fidelity"
   },
   "### T389 Approach (checklist part A)": {
-   "sha256": "c6744528ebacbf6ba298ec3cd1115a6176da23e049f081f695a910d1947d0708",
+   "sha256": "229e3267ddf606ff54e60eafa085c8ccab81e09b46f4bc6c888d36d195bba61d",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
@@ -2756,6 +2756,12 @@
   },
   "### T355 Approach (checklist part A)": {
    "sha256": "dd97df35ca0c7fb2adb66d0df872ce339e1218efe964f4dd867e48a7985554e0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T389 repair r461 (lane-421's integrate gate red on develop's own a7cd0a0e6d: rust lint and cover on rust/guard)": {
+   "sha256": "b60320034c7410ff191c57e6af3fb23be2da5f897b498333bae810b3ce0be641",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
@@ -7814,6 +7820,58 @@
      "summary": "Left and filed as T394: land --file-onto-staging (file_from) files the clone's HEAD without merging the kept ref. After a held filing, the clone's next round on a file beside the held directory stops there, and make file-staged then files it.",
      "class": "within",
      "why": "This does not narrow the GM's ask. A filing through that door still goes in by ref and never moves the tree. The gap is in carrying a session-era behavior (477 T41/T44's next round) across one secondary door. The stop is safe: nothing is filed wrongly and nothing is lost, and the plan names the door that files it. Constraint 2 says T41/T44's next round is 'Kept', and that holds only through make file-staged. This is a wording inaccuracy in the plan, not a departure from what the GM asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T389 Approach (checklist part A)",
+    "### T389 repair r461 (lane-421's integrate gate red on develop's own a7cd0a0e6d: rust lint and cover on rust/guard)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r461-1",
+     "summary": "clippy many_single_char_names in frozen_tests.rs later_prompt: the five one-letter bindings renamed",
+     "class": "within",
+     "why": "A test-file rename with no behavior change; it mends a lint red on T389's own landed code, the frozen-ask fix the GM asked for on 2026-12-12 ('sounds good please do that'), without touching what that fix does."
+    },
+    {
+     "id": "r461-2",
+     "summary": "clippy too_many_lines on later_round (104 of 100): the stale-terms check moved whole into stale_note, returning the note or the refusal, same checks in the same order",
+     "class": "within",
+     "why": "A behavior-preserving extraction stated as such (same checks, same order, same results); it narrows nothing the frozen-ask fix does - a later round still gets the diff without request.md and the same stale-terms handling."
+    },
+    {
+     "id": "r461-3",
+     "summary": "llvm-cov unreached line 46 of frozen_tests.rs (a find_map's _ => None arm): the helper reads its prompt through tests.rs's rewritten, made pub(super), whose None arm its suite already reaches",
+     "class": "within",
+     "why": "Test-helper reuse to remove an unreachable arm; no production behavior changes and the frozen-round test keeps checking the requested behavior (a frozen round's diff carries no request hunk)."
+    },
+    {
+     "id": "approach-goal-constraints",
+     "summary": "T389 Approach rewritten for the repair: goal is rust lint --own and rust cover clean on rust/guard; constraints no behavior change, -D clippy::pedantic, 100% line coverage",
+     "class": "within",
+     "why": "Restates the repair brief's own terms (a lint fix and a test per unreached line, no behavior change); nothing the GM asked for is dropped - T389's requested behavior landed in a7cd0a0e6d and is kept as is."
+    },
+    {
+     "id": "approach-order-exits",
+     "summary": "Work on staging's tip before lane-421's gate is re-run; green = the three checks (builder-checks lint, crate-checks cover, guard-messages review); red recorded and set down, impossibility ruled via make arbiter-ask",
+     "class": "within",
+     "why": "Ordering and exits of a repair; no carve-out from the request."
+    },
+    {
+     "id": "approach-done-measured",
+     "summary": "Done measured as crate-checks lint and cover clean; the earlier block's in-the-world after-measurement (T391's reading of the first three frozen cycles) is no longer named in this block",
+     "class": "within",
+     "why": "The block now plans the repair only; the after-measurement of the freeze is its own task (T391, named in the earlier text and in the commit history), not removed by this block, and the GM's request did not tie it to T389's checklist. No requested behavior or measurement is dropped."
+    },
+    {
+     "id": "approach-found-and-left",
+     "summary": "Found and left: none; performance work: no; decided by a measurement: no",
+     "class": "within",
+     "why": "A no-behavior-change lint and coverage repair leaves no defect and narrows nothing."
     }
    ]
   }

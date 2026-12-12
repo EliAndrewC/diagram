@@ -595,44 +595,10 @@ fn later_round(
         write_state(state, 1);
         return outcome("permitted", "first-reading-after-not-reviewable", feature);
     }
-    let mut note = String::new();
-    if prompt.contains(STALE_TOKEN) {
-        let why = reason(prompt, STALE_TOKEN);
-        if !enough(&why) {
-            return refused(
-                &format!("{STALE_TOKEN}-no-reason"),
-                first_chars(prompt, 200),
-                no_reason(STALE_TOKEN),
-            );
-        }
-        note = format!(" {STALE_TOKEN}: {why}");
-    } else {
-        let gate = ctx.tree.join("scripts/gates/l7r-gate.sh");
-        // the first few candidates and the command for the rest (451 T170: 25 reached a session at 10,345 characters)
-        let rest = format!(
-            "make stale-terms F={}",
-            feature.split('-').next().unwrap_or(feature)
-        );
-        let said = ask_gate(
-            root,
-            &gate,
-            &[
-                "record",
-                "stale-dirs",
-                &snap.to_string_lossy(),
-                &feature_dir.to_string_lossy(),
-                &rest,
-            ],
-            "",
-        );
-        if let Some((count, rendered)) = said.out.split_once('\n') {
-            return refused(
-                "stale-terms",
-                format!("{feature}: {count} candidate(s)"),
-                stale_refusal(feature, rendered),
-            );
-        }
-    }
+    let mut note = match stale_note(prompt, feature, root, (feature_dir, snap), ctx) {
+        Ok(note) => note,
+        Err(held) => return held,
+    };
     let frozen = group_of(&REQUEST_AT, prompt);
     let diff = diff_since(snap, feature_dir, frozen.is_some());
     let closed = !checks::arbiter::closed(root, &spec_cap_prefix(feature, read_pass(state)), None)
@@ -682,6 +648,55 @@ fn later_round(
     Outcome {
         answer: vec![Answer::Rewrite(updated), Answer::Notice(context)],
         ..outcome("rewrote", rule, format!("{feature} round {round_no}{note}"))
+    }
+}
+
+/// A later round's stale-terms check: the note a `STALE_TOKEN` with its reason adds, or the refusal (no reason, or the gate's
+/// stale-term candidates).
+fn stale_note(
+    prompt: &str,
+    feature: &str,
+    root: &Path,
+    (feature_dir, snap): (&Path, &Path),
+    ctx: &Ctx,
+) -> Result<String, Outcome> {
+    if prompt.contains(STALE_TOKEN) {
+        let why = reason(prompt, STALE_TOKEN);
+        if !enough(&why) {
+            return Err(refused(
+                &format!("{STALE_TOKEN}-no-reason"),
+                first_chars(prompt, 200),
+                no_reason(STALE_TOKEN),
+            ));
+        }
+        Ok(format!(" {STALE_TOKEN}: {why}"))
+    } else {
+        let gate = ctx.tree.join("scripts/gates/l7r-gate.sh");
+        // the first few candidates and the command for the rest (451 T170: 25 reached a session at 10,345 characters)
+        let rest = format!(
+            "make stale-terms F={}",
+            feature.split('-').next().unwrap_or(feature)
+        );
+        let said = ask_gate(
+            root,
+            &gate,
+            &[
+                "record",
+                "stale-dirs",
+                &snap.to_string_lossy(),
+                &feature_dir.to_string_lossy(),
+                &rest,
+            ],
+            "",
+        );
+        if let Some((count, rendered)) = said.out.split_once('\n') {
+            return Err(refused(
+                "stale-terms",
+                format!("{feature}: {count} candidate(s)"),
+                stale_refusal(feature, rendered),
+            ));
+        }
+        Ok(String::new())
     }
 }
 
