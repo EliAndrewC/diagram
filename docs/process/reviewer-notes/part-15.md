@@ -32,3 +32,10 @@ A process design written into a task line unweighed (the GM, 2026-12-12):
 The GM's words: `specs/477-lane-builder-followups/request.md`, "The GM on a process design made without review (2026-12-12)", from "So that decision you made that I just found a flaw in".
 
 Context: the session filed 477 T355's fix as "the coordinator's filings wait while a spec-cycle runs" - a design stated in the task line itself, with no options weighed and nothing reviewing it before a builder would build it. The GM saw the better one at once (filings taken by ref onto staging as a builder's hand-in is, the coordinator's tree never moved). Nothing in the process routes a design choice about the process through review before it is built: the plan review judges a plan against the task line and the GM's words, and a task line the session wrote counts as the ask.
+
+A spec-cycle round's time (the GM, 2026-12-12):
+
+<!-- item: RN-187 -->
+The GM's words: `specs/483-process-ident-format/request.md`, "The GM on the spec-cycle's round time (2026-12-12)", from "why does each round take 10-12 minutes?".
+
+Context, measured from the cycle's own files (/diagram/.git/l7r-spec-cycle/483-t29-*, their write times, 2026-12-12): the amendment for 483 T29-T31 ran four rounds in about 45 minutes; each round is two fresh agents - spec-amend about 5-6 minutes (07:06:36 to 07:12:36, 07:16:28 to 07:22:39), spec-fidelity about 4-5 (07:01:36 to 07:06:36, 07:12:36 to 07:16:28, 07:22:39 to 07:26:17). Each fresh agent reads the whole request.md (15 KB plus its request/ parts), spec.md (20 KB plus parts) and plan.md (27 KB, past the 20,000-byte bar again) from scratch, and a later fidelity round re-reviewed the whole delta rather than only the last round's change. The amendment also widened mid-run to the GM's newer words (483 T32, T33), which it reads from request.md as part of its ask.
