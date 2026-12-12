@@ -28,7 +28,9 @@ pub const RULE: &str =
 
 /// The feature directory (`specs/<feature>`) of a path in a feature's archive (its index, its note or a part), none for any other
 /// path. A part counts since 465 T06: two branches adding a part of one name leave that part unmerged too, the index sometimes not.
-fn feature_of(path: &str) -> Option<&str> {
+/// Public for the fast track's merge on a tree (477 T372).
+#[must_use]
+pub fn feature_of(path: &str) -> Option<&str> {
     let rest = path.strip_prefix("specs/")?;
     let (feature, tail) = rest.split_once('/')?;
     tail.strip_prefix(&format!("{DIR}/"))
@@ -37,8 +39,9 @@ fn feature_of(path: &str) -> Option<&str> {
 }
 
 /// Whether `index` lists `part` among any record's parts: a part the merged index still names under its own name is the
-/// incoming side's (465 T06).
-fn listed(index: &Value, part: &str) -> bool {
+/// incoming side's (465 T06). Public for the fast track's merge on a tree (477 T372).
+#[must_use]
+pub fn listed(index: &Value, part: &str) -> bool {
     index["parts"]
         .as_object()
         .into_iter()
@@ -258,6 +261,13 @@ fn strip(record: &str, text: &str, ids: &[String]) -> String {
     out
 }
 
+/// A part's `text` with the pieces owned by `ids` alone cut out (465 T05), by its record's own pieces ([`strip`]). Public for the
+/// fast track's merge on a tree (477 T372).
+#[must_use]
+pub fn cut_from(part: &str, text: &str, ids: &[String]) -> String {
+    strip(record_of(part), text, ids)
+}
+
 /// The stopped side's part `part` of feature directory `d` folded ([`Folded`]): removed (`git rm`) where `whole`, else `ids`' pieces
 /// cut from it and staged; what was done, for the resolver's report.
 fn fold_part(
@@ -275,7 +285,7 @@ fn fold_part(
         let text = io(Path::new(&at), std::fs::read_to_string(&path))?;
         io(
             Path::new(&at),
-            std::fs::write(&path, strip(record_of(part), &text, ids)),
+            std::fs::write(&path, cut_from(part, &text, ids)),
         )?;
         run(root, &["add", "--", &at], false)?;
     }
@@ -314,7 +324,7 @@ fn split(root: &Path, d: &str, from: &str, to: &str, cut: &[String]) -> Result<(
     let text = if cut.is_empty() {
         text
     } else {
-        strip(record_of(from), &text, cut)
+        cut_from(from, &text, cut)
     };
     let text = renumbered(&text, from, to).unwrap_or(text);
     io(Path::new(&b), std::fs::write(root.join(&b), text))?;

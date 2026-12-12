@@ -3333,6 +3333,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T372 (the fast track's archive merge said and left the two shapes the working-tree resolver folds and splits)": {
+   "sha256": "bcf2fd02e24df32d33fdb8fd4dd008fc9df3b83895ee9a357f8ea432f0d255f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T372 Approach (checklist part A)": {
+   "sha256": "d82d5d8b143f90af8a39919736785556f051cd4f462ba41d0c9e45dca258960e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10669,6 +10681,52 @@
      "summary": "Red-first test replaying 1c5a609aa4's three indexes in small (fails on the old code), check 8's test, builder-checks clean; done measured by the jq scan of every archive index finding no entry without a file.",
      "class": "within",
      "why": "Verification that enforces the requested fix and its check; no new behavior or unrequested scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T372 (the fast track's archive merge said and left the two shapes the working-tree resolver folds and splits)",
+    "### T372 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T372-1",
+     "summary": "The fast track's tree merge folds (465 T05) and splits (465 T06) on blobs from the same merge::merged result the working-tree resolver uses",
+     "class": "within",
+     "why": "This is exactly the task line: give the tree merge the fold and split the resolver does. Within the GM's direction that follow-ups filed from 477 work are done (2026-12-10) and FR-006."
+    },
+    {
+     "id": "T372-2",
+     "summary": "feature_of and merge::cut_from (the resolver's strip) made public in the shared crate and reused by the fast track",
+     "class": "within",
+     "why": "Implementation route for the asked behavior; narrows nothing."
+    },
+    {
+     "id": "T372-3",
+     "summary": "A part folded whole is removed; a part folded in part is cut in its renamed copy or in place; a renamed same-name part is split from staging's blob (stage 2) and renumbered; a conflicted part the merged index names takes the incoming commit's blob (stage 3)",
+     "class": "within",
+     "why": "The mechanics of the fold and split the task asks for, so each task's box is in the archive once."
+    },
+    {
+     "id": "T372-4",
+     "summary": "A conflicted part the merged index does not name, or one a side lacks, is still reported with its path (the merge stops)",
+     "class": "within",
+     "why": "Neither of the two shapes the task names (a task archived on both sides, a same-name part both sides added). The task never asked the fast track to resolve other conflicts. The change only rewords the report to give the path."
+    },
+    {
+     "id": "T372-5",
+     "summary": "Checklist item 7: the tree merge judges a same-name part from the incoming commit's index rather than by the resolver's listed-over-merged-index test, pinned by a_twice_archived_task_in_a_part_not_renamed_is_cut_in_place",
+     "class": "within",
+     "why": "A difference from the resolver is not a finding (no exactness standard). It reaches the task's goal (each box once) on the in-place fold the resolver's test misreads, and a dedicated test pins it."
+    },
+    {
+     "id": "T372-6",
+     "summary": "Found and left: the working-tree resolver's own listed-over-merged test leaves a twice-archived task's box twice when the incoming side added no part; not fixed in T372, filed as T428 to land before T347",
+     "class": "within",
+     "why": "T372 was asked to fix the fast track's merge (task line), not the working-tree resolver, so leaving the resolver's pre-existing defect to its own task narrows nothing T372 was asked. It is a real defect (a wrong outcome: a box twice), and per the block it is filed as T428 with an ordering, not dropped. This ruling rests on that filing as the block states it; T428 is not in the bundle. The fix-before-the-next-step rule is written for a port's steps, and T372 is not a port step, so it does not reach this task. T372's own goal on the fast track is met: item 7 avoids the same misreading."
     }
    ]
   }

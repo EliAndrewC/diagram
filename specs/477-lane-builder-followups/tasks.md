@@ -53,6 +53,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T427 [kind: mechanism/tooling] make file-staged stops on plan.md/tasks.md conflicts where both sides only appended task stubs (### T<n> sections, task lines) - four hand merges by the session on 2026-12-12 (CARRY_HERE_OK, about 10 min each, one of which dropped a plan amendment's text until a three-way redo): resolve an append-only stub conflict by keeping both sides' sections and lines in task order, and stop only on a changed hunk
       research: rendering
+- [ ] T428 [kind: local/tooling] the working-tree archive resolver (rust/guard/shared/src/speckit/archive/merge.rs, resolve) judges a same-name part (465 T06) by listed() over the MERGED index, which names the stopped side's own unrenamed parts too: a task archived on both sides where the incoming side added no part (collide false, its task filed into a part the base held) is reported folded but never cut, its box left twice in the stopped side's part; the fast track's tree merge (477 T372, archive_index.rs) judges it by the incoming side's index and cuts it in place - give resolve the same test (side 3's index), with the in-place case's test
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
