@@ -3097,6 +3097,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T409 (the GM's four cuts, 2026-12-12, 483 request.md: a builder's make quick went red on cheap text checks only after an engine build)": {
+   "sha256": "a8f73fef23a71d563c364ee1d8a650b91aaf432af93c0314c17830ba5389d0e5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T409 Approach (checklist part A)": {
+   "sha256": "81b50a35dc0b46a06aca4e5be23532d088f958795e4d6bd82e5984bcdcfdb2bb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9165,6 +9177,52 @@
      "summary": "Classed as performance work under 451 FR-013 (faster gate tools), not engine work, so no performance-checklist answers.",
      "class": "within",
      "why": "Follows the cited FR-013 definition (work making the gate's tools faster) and decides no scope against the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T409 (the GM's four cuts, 2026-12-12, 483 request.md: a builder's make quick went red on cheap text checks only after an engine build)",
+    "### T409 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T409-reorder",
+     "summary": "_quick's lines reordered: cheap text/size/ident checks first, then tree-wide (spec-lint --delta, file-scale), then derived files, mode-a building-programs --check last; every check kept",
+     "class": "within",
+     "why": "The task asks that the cheap text and ident checks run first and fail in seconds; moving the 342 s engine line last does exactly that, and no check is dropped or weakened."
+    },
+    {
+     "id": "T409-D1",
+     "summary": "a reorder, not a separate fail-fast first pass",
+     "class": "within",
+     "why": "make already stops at the first red line, so putting the cheap lines first IS the fail-fast pass; the request asks for the cheap checks first, not for a particular mechanism. Nothing asked for is left out."
+    },
+    {
+     "id": "T409-D2",
+     "summary": "among the cheap lines, md-size and process-idents right after house-style and question-size, then the other ident/attribution checks, then the tree-wide ones",
+     "class": "within",
+     "why": "An ordering inside the set that already runs first; every one of them costs seconds, so the ask (fail in seconds) holds whatever their order."
+    },
+    {
+     "id": "T409-D3",
+     "summary": "no new setting so no new PROCESS: value; the Makefile comment cites GATE_PREFLIGHT_FIRST; two stale derived-line figures in the Makefile comment and derived_quick.rs's CHECKED corrected beside it",
+     "class": "within",
+     "why": "No new behavior to cite; correcting figures in the very comment and constant the change touches keeps the text true and does not widen what the task does."
+    },
+    {
+     "id": "T409-pin",
+     "summary": "derived_quick.rs order_problems test: a cheap check line after the engine line is named, red first",
+     "class": "within",
+     "why": "A test whose only effect is to keep the requested order in place: enforcement of the request, not added scope (GM 2026-09-20)."
+    },
+    {
+     "id": "T409-found-left",
+     "summary": "staging's make quick red on md-size for specs/483-process-ident-format/request.md left unfixed here",
+     "class": "within",
+     "why": "That is 483's own file and outside this task's ask (reordering _quick); the plan says where it is in hand (the coordinating session's staged request-split). Leaving it does not narrow T409."
     }
    ]
   }
