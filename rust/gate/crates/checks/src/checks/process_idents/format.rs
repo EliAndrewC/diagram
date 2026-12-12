@@ -8,7 +8,7 @@
 //! rewrites 106 idents, and a standard checked when the pilot was made is left to drift in the rest (the GM, 2026-12-11: "do we
 //! have adversarial subagent reviews for all of these standards ... something will be checking whether we did things correctly?").
 
-use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -232,15 +232,12 @@ fn history(ident: &str, dir: &Path, text: &str, problems: &mut Vec<String>) {
                 .strip_prefix("**")
                 .and_then(|r| r.split_once("**"))
                 .filter(|(l, rest)| LABELS.contains(l) && rest.starts_with(':'));
-            match said {
-                Some((l, _)) => {
-                    l.clone_into(&mut label);
-                    *count += 1;
-                }
-                None => {
-                    problems.push(bullets(n, "a bullet with no bold label"));
-                    label.clear();
-                }
+            if let Some((l, _)) = said {
+                l.clone_into(&mut label);
+                *count += 1;
+            } else {
+                problems.push(bullets(n, "a bullet with no bold label"));
+                label.clear();
             }
         } else if label == "Measurements" && line.starts_with(' ') {
             // a run's nested bullet, or the line it runs on to
@@ -269,17 +266,17 @@ fn runs(ident: &str, dir: &Path, named: &[(String, String)], problems: &mut Vec<
         .collect();
     found.sort();
     for run in found {
-        let mut entries: BTreeMap<&str, ()> = BTreeMap::new();
+        let mut entries: BTreeSet<&str> = BTreeSet::new();
         for (heading, line) in named {
             if line.contains(&run) {
-                entries.insert(heading, ());
+                entries.insert(heading);
             }
         }
         let held = format!("{}measurements/results/{run}/", place(ident));
         match entries.len() {
             1 => {}
             0 => problems.push(format!("{held} is named under no entry of history.md - list it, a nested bullet under the Measurements of the entry it informed, with what it measured and its conclusion {}", rule("runs_under_entries"))),
-            more => problems.push(format!("{held} is named under {more} entries of history.md ({}) - a run informs one entry; name it under that one {}", entries.keys().copied().collect::<Vec<_>>().join("; "), rule("runs_under_entries"))),
+            more => problems.push(format!("{held} is named under {more} entries of history.md ({}) - a run informs one entry; name it under that one {}", entries.iter().copied().collect::<Vec<_>>().join("; "), rule("runs_under_entries"))),
         }
     }
 }

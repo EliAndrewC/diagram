@@ -25,6 +25,7 @@
 //! of the command takes the file in. A new-layout ident's `refs.json` is written again after each change to its directory, as `make
 //! process-refs` writes it, since the quiz's files are its own files.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -204,10 +205,11 @@ pub(super) fn step(s: &Step<'_>) -> Result<String, String> {
         parts::write(&stored, &text)?;
         // before the readers' bundles copy the directory: its refs.json names what the questions name
         said.push_str(&refresh(root, ident));
-        said.push_str(&format!(
-            "history-quiz: {quiz_rel}/questions.md taken in from {}\n",
+        let _ = writeln!(
+            said,
+            "history-quiz: {quiz_rel}/questions.md taken in from {}",
             drafted.display()
-        ));
+        );
     }
     let text = parts::read(&stored).unwrap_or_default();
     let questions = form::questions(&text, pilot)
@@ -267,15 +269,17 @@ fn start(
     );
     for reader in readers {
         let bundle = bundles::reader(ident, dir, &s.out, reader, questions, &sources)?;
-        said.push_str(&format!(
-            "history-quiz: dispatch the {} on {}\n",
+        let _ = writeln!(
+            said,
+            "history-quiz: dispatch the {} on {}",
             reader.word(),
             bundle.display()
-        ));
+        );
     }
-    said.push_str(&format!(
-        "history-quiz: then make history-quiz IDENT={ident} again\n"
-    ));
+    let _ = writeln!(
+        said,
+        "history-quiz: then make history-quiz IDENT={ident} again"
+    );
     Ok(said)
 }
 
@@ -335,10 +339,8 @@ fn go_on(
             })?;
             parts::write(&kept, &text)?;
             *touched = true;
-            said.push_str(&format!(
-                "history-quiz: {at}/answers-{}.md taken in\n",
-                reader.word()
-            ));
+            let word = reader.word();
+            let _ = writeln!(said, "history-quiz: {at}/answers-{word}.md taken in");
             continue;
         }
         let mut bundle = s.out.join(reader.word()).join("bundle.md");
@@ -382,7 +384,7 @@ fn go_on(
         })?;
         parts::write(&grades, &text)?;
         *touched = true;
-        said.push_str(&format!("history-quiz: {at}/grades.md taken in\n"));
+        let _ = writeln!(said, "history-quiz: {at}/grades.md taken in");
     }
     let Some(agents) = s.agents else {
         let roles: Vec<String> = ["writer"]
@@ -394,13 +396,13 @@ fn go_on(
         return Ok(said + &format!("history-quiz: {at} graded - record it: make history-quiz IDENT={ident} AGENTS=\"{}\" (writer= where this run's questions were written for it)\n", roles.join(" ")));
     };
     let text = parts::read(&grades).unwrap_or_default();
-    let graded = form::grades(&text, questions, &readers)
+    let marks = form::grades(&text, questions, &readers)
         .map_err(|p| problems(&format!("{at}/grades.md is not complete"), &p))?;
     let tokens = record::tokens(agents, &readers, &s.transcripts)?;
     write(&run_dir.join("tokens.tsv"), &tokens.tsv)?;
     write(
         &run_dir.join("summary.md"),
-        &record::summary(ident, at, &readers, &graded, &tokens),
+        &record::summary(ident, at, &readers, &marks, &tokens),
     )?;
     *touched = true;
     Ok(said
