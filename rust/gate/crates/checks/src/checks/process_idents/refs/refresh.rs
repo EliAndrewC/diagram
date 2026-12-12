@@ -1,0 +1,152 @@
+//! THE REFERENCES WRITTEN AGAIN WHERE A CHANGE MOVED THEM (483 T32; the GM 2026-12-12 settling T09, request.md: `refs.json` stays
+//! stored and is regenerated at landing, only for the idents whose naming files the batch changed - "we need to get that validation
+//! time down eventually"). The lane's landing and `make file-staged` hand [`refresh`] the paths their change holds; it tells the
+//! new-layout idents those paths touch without reading the tree, and writes their `refs.json` from one [`Scan`] for them alone, as
+//! `make process-refs` writes one. An ident is touched by a changed path that is
+//! - under its own directory (its `names`; a new ident's first files);
+//! - a file its stored `refs.json` lists - a citer, a namer or a rule reference's file: one that stopped naming it, or is gone;
+//! - a file that names it now, as a whole word: one that began to; or
+//! - a path, or a directory holding one, its own files name: a named path added or deleted moves `names`, the compared list. A
+//!   directory a changed file stands in counts whether or not the change made or emptied it, so an ident naming a broad directory
+//!   is written again more often than it moves, never less; the write is skipped where the bytes are the same.
+//!
+//! What is read: each changed file once, and each new-layout ident's `refs.json` and own files - never the tree's other files, and
+//! no `git grep` where nothing is touched. WHY: the whole check over 106 idents is 1.47-1.65 s a run, one `make process-refs` 0.63 s
+//! (2026-12-12). An old-layout ident takes none (FR-001).
+
+use std::collections::BTreeSet;
+use std::path::Path;
+
+use serde_json::Value;
+
+use super::super::{cite, place, DIR};
+use super::{assemble, names, new_layout, text, whole, Named, Scan, FILE};
+
+/// The tree's new-layout idents, by name.
+fn idents(root: &Path) -> Vec<String> {
+    let mut found: Vec<String> = std::fs::read_dir(root.join(DIR))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| standing(root, n))
+        .collect();
+    found.sort();
+    found
+}
+
+/// Whether `name` is an ident of the new layout whose directory stands.
+fn standing(root: &Path, name: &str) -> bool {
+    let dir = root.join(DIR).join(name);
+    crate::checks::process_coverage::ledger::ident_form(name) && dir.is_dir() && new_layout(&dir)
+}
+
+/// Every file under `dir` but `refs.json`, at any depth.
+fn own_files(dir: &Path) -> Vec<std::path::PathBuf> {
+    let mut out = Vec::new();
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            out.extend(own_files(&path));
+        } else if entry.file_name() != FILE {
+            out.push(path);
+        }
+    }
+    out
+}
+
+/// The files a stored `refs.json` lists outside its ident's directory: `named_by`'s, and each citation's and rule reference's file.
+fn listed(stored: &Value) -> BTreeSet<String> {
+    let mut files: BTreeSet<String> = stored
+        .get("named_by")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect();
+    for list in ["citations", "rules"] {
+        let entries = stored.get(list).and_then(Value::as_array);
+        files.extend(
+            entries
+                .into_iter()
+                .flatten()
+                .filter_map(|e| e.get("file").and_then(Value::as_str))
+                .map(str::to_owned),
+        );
+    }
+    files
+}
+
+/// The new-layout idents `changed` touches (the module's four ways), by name.
+fn touched(root: &Path, changed: &[String]) -> Vec<String> {
+    // each changed path and each directory it stands in, as `names` tells a path
+    let mut paths = BTreeSet::new();
+    for file in changed {
+        let mut at = file.as_str();
+        paths.insert(at.to_owned());
+        while let Some((dir, _)) = at.rsplit_once('/') {
+            paths.insert(dir.to_owned());
+            at = dir;
+        }
+    }
+    // each changed file that stands, read once
+    let texts: Vec<Vec<u8>> = changed
+        .iter()
+        .filter_map(|f| std::fs::read(root.join(f)).ok())
+        .collect();
+    idents(root)
+        .into_iter()
+        .filter(|name| {
+            let own = place(name);
+            let stored = std::fs::read_to_string(root.join(&own).join(FILE))
+                .ok()
+                .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+                .unwrap_or(Value::Null);
+            let listed = listed(&stored);
+            changed
+                .iter()
+                .any(|f| f.starts_with(&own) || listed.contains(f))
+                || texts.iter().any(|t| whole(t, name))
+                || own_files(&root.join(&own)).iter().any(|f| {
+                    let text = std::fs::read_to_string(f).unwrap_or_default();
+                    names(&text, &paths, &own)
+                        .iter()
+                        .any(|n| matches!(n, Named::Path(_)))
+                })
+        })
+        .collect()
+}
+
+/// The `refs.json` of each new-layout ident `changed` touches, written where it differs: each file written, from the tree's top.
+pub(in super::super) fn refresh(root: &Path, changed: &[String]) -> Result<Vec<String>, String> {
+    let names = touched(root, changed);
+    regenerate(root, &names.iter().map(String::as_str).collect::<Vec<_>>())
+}
+
+/// The `refs.json` of each of `names` that is a new-layout ident, written where it differs, from one scan of the tree for them all;
+/// another name passed over. Each file written, from the tree's top.
+pub(in super::super) fn regenerate(root: &Path, names: &[&str]) -> Result<Vec<String>, String> {
+    let names: Vec<&str> = names
+        .iter()
+        .copied()
+        .filter(|n| standing(root, n))
+        .collect();
+    if names.is_empty() {
+        return Ok(Vec::new());
+    }
+    let cited = cite::read(root);
+    let scan = Scan::read(root, &cited, &names);
+    let mut written = Vec::new();
+    for name in names {
+        let rel = format!("{}{FILE}", place(name));
+        let body = text(&assemble(root, name, &scan));
+        if std::fs::read_to_string(root.join(&rel)).is_ok_and(|t| t == body) {
+            continue;
+        }
+        std::fs::write(root.join(&rel), body)
+            .map_err(|e| format!("{rel} could not be written: {e}"))?;
+        written.push(rel);
+    }
+    Ok(written)
+}

@@ -3086,6 +3086,121 @@
      "why": "The GM 2026-12-12: 'convert 1 more process decision, apply our new rewrites to it, including all of the generalized lessons ... then see if it worked by measuring whether the quiz was passed'. One ident, by the rules alone, then quizzed: as asked. Naming it in T33's plan section before conversion meets SC-022 ('the plan names the trial ident with why'). Full source on the pilot only is FR-028."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "## Decisions",
+    "## Summary",
+    "### T32 (the GM's settling of T09, 2026-12-12, request.md: refs.json stays stored and is regenerated at landing, only for the idents whose naming files the batch changed)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary-2026-12-12",
+     "summary": "The Summary's 2026-12-12 paragraph orders T29, T30, T31 and then T33, and the pilot returns to the GM with the trial's verdict.",
+     "class": "within",
+     "why": "It restates the tasks that answer the GM's 2026-12-12 notes (the quiz gaps, the capture rules, process-format's new ground, and 'convert 1 more process decision ... then see if it worked') in the order he gave. It decides nothing beyond them."
+    },
+    {
+     "id": "D15-rename",
+     "summary": "history-quiz is renamed whole to decision-quiz (make target, gate check, module, bundle dir) with no alias.",
+     "class": "within",
+     "why": "FR-030 and US8 scenario 1 rename it. The GM said 'the goal is to have a quiz which determines whether or not our process decision conveys enough information'."
+    },
+    {
+     "id": "D15-scenario-questions",
+     "summary": "About half the questions are scenarios (a GUESS), keyed to the code exit and the task line. The writer gets the citing code files and refs.json and none of the ident's own files.",
+     "class": "within",
+     "why": "FR-030 asks for about half scenario questions, keyed from outside the decision. Withholding the decision's own files is what 'keyed from outside' requires."
+    },
+    {
+     "id": "D15-pass-bar",
+     "summary": "A run passes when no answer is confidently wrong. The pilot is edited from the key's named source and rerun until a run passes.",
+     "class": "within",
+     "why": "The GM asked for 'all 14 questions \"right\" or at least none confidently wrong'. The plan takes his own 'at least' bar, which is FR-031's."
+    },
+    {
+     "id": "D15-rerun-readers",
+     "summary": "A rerun names only the reader (READERS=reader) and the grader grades the readers present. A first run has D14's three readers.",
+     "class": "within",
+     "why": "FR-030: 'a rerun the reader and grader alone'. The GM endorsed the no-history control ('I agree that quizzing without the full source is good'), and the first run keeps it."
+    },
+    {
+     "id": "D15-owed-files",
+     "summary": "A run is owed when any decision file (CLAUDE.md, why.md, history.md, ident.json, measurements/CLAUDE.md) or a questions file changes, tested by blob ids in run.json. Generated refs.json, measurement scripts and run directories do not count.",
+     "class": "within",
+     "why": "This is the plan's reading of US8 scenario 3, which this bundle does not include. It widens D14's history.md-only trigger to the whole decision, matching the GM's purpose (the decision 'conveys enough information ... to not be misunderstood'). The excluded files are not the decision's text."
+    },
+    {
+     "id": "D16-capture-rules",
+     "summary": "Four judged rules (history_on_change, reasons_sourced, rules_testable, scope_and_reason) go into process-format.md, with --format-bundle carrying each entry's named source. The agent names them.",
+     "class": "within",
+     "why": "The GM asked whether the lessons 'are integrated into the general procedures for writing a process decision or the adversarial subagent reviews which validate it'. FR-032 puts them in both."
+    },
+    {
+     "id": "D16-change-marker",
+     "summary": "The mechanical check reads only ticked task lines that carry `changes <IDENT>.<rule>`. A line that merely cites a rule is not read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is narrower than the session's answer recorded in request.md: 'a mechanical check that every task citing a rule has its history entry'. Those are the session's words, not the GM's, and the GM did not ask for this check. Applied literally, it would force a history.md entry for every task that mentions a rule without changing it. That would log 'what was done', which the GM rejected for history.md on 2026-12-09 ('They are mostly saying what, like we did a thing ... what actually goes into a history file should be quite different') and which FR-013 forbids. The literal reading would therefore defeat the history file's stated purpose. A change made without the marker is still covered by the judged history_on_change rule on each changed ident and by 483 T19's cited-exit check. I adjudicated this from the bundle alone, because US8 scenario 5's text is not in it."
+    },
+    {
+     "id": "D16-after-the-check-lands",
+     "summary": "The check reads only lines ticked after it lands.",
+     "class": "within",
+     "why": "The marker is new, so no line ticked earlier can carry it, and this excludes nothing the marker would have read. The pilot's existing history.md is brought up to standard by T29's Q7/Q10 edits and by process-format."
+    },
+    {
+     "id": "D16-Q7-Q10",
+     "summary": "The reasons behind Q7 and Q10 go into history.md, the card and why.md, taken from the key's named source.",
+     "class": "within",
+     "why": "FR-031 says 'Q7 and Q10 closed'. The GM asked for these gaps to be closed before the roll-out."
+    },
+    {
+     "id": "D17-classing",
+     "summary": "Each of process-format's 44 findings is classed by a fixed-string search into four classes, taking the first class that fits. The verdicts are copied into docs/records, and the stopping rule is written from the counts as GUESSes, with T31's example weighed first.",
+     "class": "within",
+     "why": "The GM asked 'how much \"new ground\" was it finding after the first round or two?'. FR-033 asks for the findings classed by new ground and the stopping rule set from them. The tiebreak and file locations are method, not scope."
+    },
+    {
+     "id": "D18-trial",
+     "summary": "T33 starts after T29 to T31 land. Its builder names the trial ident with a reason before changing anything. The ident is converted by the written rules with no quiz, reviewed by process-format to D17's stopping rule, quizzed once as a first run, and the verdict goes to pilot.md. No second trial ident is converted under this plan.",
+     "class": "within",
+     "why": "The GM: 'before the rollout we should convert 1 more process decision, apply our new rewrites to it, including all of the generalized lessons ... then see if it worked by measuring whether the quiz was passed'. That is exactly one ident, with the GM deciding what follows (FR-034/FR-035). Naming the ident later by the spec's criteria narrows nothing."
+    },
+    {
+     "id": "T32-incremental-detection",
+     "summary": "From the changed paths alone, refresh.rs finds the new-layout idents the change touches: a path in the ident's directory, a file its stored refs.json lists, a changed file that now names it as a whole word, or a path its own files name. It regenerates only those idents from one scan.",
+     "class": "within",
+     "why": "The GM: 'only do it for decisions naming files changed in the batch, because we need to get that validation time down eventually'. The four tests are exactly the ways a change can move an ident's refs.json. Measured: 0.50-0.60 s for one ident and 8.2 ms when none is touched, against the full pass's 1.47-1.65 s."
+    },
+    {
+     "id": "T32-landing-and-filing",
+     "summary": "Regeneration runs in the landing's first pass against origin/main and in make file-staged against staging, committed on HEAD with the batch.",
+     "class": "within",
+     "why": "The GM: 'Let's regenerate at landing'. make file-staged is this project's door by which files reach staging. Leaving it out would let staging's refs.json go stale and refuse batches, which is the failure T09 named."
+    },
+    {
+     "id": "T32-carry-regenerates",
+     "summary": "A conflicted refs.json met by a carry or take of main is regenerated from the merged tree, never merged.",
+     "class": "within",
+     "why": "refs.json is generated (D10). This is needed so that regenerating at both landing and filing does not leave conflicts, and it serves the request directly."
+    },
+    {
+     "id": "T32-order",
+     "summary": "T32 is built after T09's settling and before the roll-out (Approach item 5). It is already built and green (item 9).",
+     "class": "within",
+     "why": "The GM: 'I guess that has to go after the roll-out though, since the files in question don't exist yet.' That is his inference from a premise, not an instruction: the pilot is a new-layout ident whose refs.json already exists and already went stale at takes (T09). Building it earlier narrows nothing he asked for and delivers all of it before more refs.json files appear. The block should say this in one line, because it never mentions his sentence. That is a note, not a ruling."
+    },
+    {
+     "id": "T32-found-and-left-T35",
+     "summary": "A make file-staged run while another agent's uncommitted draft stands in an ident's directory regenerates refs.json from the draft, and staging then refuses it as stale. This is not fixed in T32. It is filed as T35 to land before T33.",
+     "class": "within",
+     "why": "This is a defect (a tool writing a wrong refs.json). It is not left by the plan: T35 is a plan task ordered before T33, the next step, and before the roll-out, which is what fix-as-we-go asks for. Today only the pilot is exposed. The GM's request does not require that the task which finds a bug also fixes it. The plan only has to fix it before moving on, and this one is fixed before T33."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -3337,6 +3452,18 @@
   },
   "### T29 Approach (checklist part A)": {
    "sha256": "62d7861c756dc988f0002cbf866a790cbcfc74f51886063bd1ab6a8e92b5c071",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T32 (the GM's settling of T09, 2026-12-12, request.md: refs.json stays stored and is regenerated at landing, only for the idents whose naming files the batch changed)": {
+   "sha256": "d0ab0f47428b51c364da0a1ae46ad1590163db7bbff75fed6e8ca0ccf928b545",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T32 Approach (checklist part A)": {
+   "sha256": "cd509a73533b843e9652308dbdbc5370ae63147112d49d577a95fcb511ad2eb7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

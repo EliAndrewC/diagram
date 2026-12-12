@@ -920,6 +920,7 @@ mod held;
 mod locked;
 mod pages;
 mod plan;
+mod refs;
 mod request;
 mod uncommitted;
 mod verified;

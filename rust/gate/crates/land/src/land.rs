@@ -55,6 +55,7 @@ mod memory;
 mod named;
 mod parity;
 mod phase;
+mod process_refs;
 pub mod pull_archive;
 mod ready;
 mod route;

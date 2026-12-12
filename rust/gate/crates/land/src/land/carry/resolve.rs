@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use super::super::unfinished::{git, git_dir, lines};
-use super::{boxes, merged_plan, resolved, spec_file, Form, PAGE, RECORD};
+use super::{boxes, merged_plan, refs_ident, resolved, spec_file, Form, PAGE, RECORD};
 
 /// The stopped pick's conflicts resolved where each has a rule that resolves it - all of them, or none: each path resolved with its
 /// rule's name, or each path with why it stops. `sha` is the commit picked: the side a cleanly merged tasks.md's boxes are restored
@@ -53,7 +53,7 @@ pub(super) fn resolve_parts(
     };
     let merged: Vec<&String> = unmerged
         .iter()
-        .filter(|p| *p != PAGE && !archived.iter().any(|(a, _)| a == *p))
+        .filter(|p| *p != PAGE && refs_ident(p).is_none() && !archived.iter().any(|(a, _)| a == *p))
         .collect();
     // each record after the rest, beside its feature's merged plan.md: the one resolved here, else the one the pick wrote (451 T495)
     let mut texts: Vec<Option<Result<(String, &'static str), String>>> = merged
@@ -68,10 +68,20 @@ pub(super) fn resolve_parts(
     }
     let texts: Vec<Result<(String, &'static str), String>> = texts.into_iter().flatten().collect();
     let _ = std::fs::remove_dir_all(&scratch);
+    // an ident's refs.json is regenerated after the rest (below), so one whose directory holds no new-layout ident stops here
+    let refs: Vec<(&String, &str)> = unmerged
+        .iter()
+        .filter_map(|p| refs_ident(p).map(|name| (p, name)))
+        .collect();
     let stops: Vec<String> = merged
         .iter()
         .zip(&texts)
         .filter_map(|(p, t)| t.as_ref().err().map(|why| format!("{p} ({why})")))
+        .chain(
+            refs.iter()
+                .filter(|(_, name)| !new_layout(root, name))
+                .map(|(p, _)| format!("{p} (no new-layout ident stands to regenerate it from)")),
+        )
         .collect();
     let archived: Vec<String> = archived
         .iter()
@@ -96,6 +106,15 @@ pub(super) fn resolve_parts(
         }
         git(root, &["add", "--", PAGE])?;
         done.push(format!("{PAGE} (regenerated)"));
+    }
+    // ...and each ident's refs.json from the tree as the rules above left it (483 T32), its bytes whatever both sides held
+    if !refs.is_empty() {
+        let names: Vec<&str> = refs.iter().map(|(_, name)| *name).collect();
+        l7r_gate_checks::checks::process_idents::regenerate_refs(root, &names)?;
+        for (path, _) in &refs {
+            git(root, &["add", "--", path])?;
+            done.push(format!("{path} (regenerated)"));
+        }
     }
     // a tasks.md git merged cleanly keeps its boxes' lines too
     done.extend(clean_boxes(root, sha, every)?);
@@ -132,6 +151,16 @@ pub(in crate::land) fn clean_boxes(
         }
     }
     Ok(done)
+}
+
+/// Whether `docs/process/<name>/` holds a new-layout ident's decision files (483 plan D2), which a `refs.json` is regenerated from.
+fn new_layout(root: &Path, name: &str) -> bool {
+    use l7r_gate_claims::claims::process::{NEW_LAYOUT, OLD_LAYOUT};
+    let dir = root
+        .join(l7r_gate_checks::checks::process_idents::DIR)
+        .join(name);
+    NEW_LAYOUT.iter().all(|f| dir.join(f).exists())
+        && !OLD_LAYOUT.iter().any(|f| dir.join(f).exists())
 }
 
 /// A stop's review records written in the working tree as their rule merges them, each LEFT UNMERGED (468 T06, 462 T542): the pick

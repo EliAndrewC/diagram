@@ -40,6 +40,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T34 [kind: local/tooling] make arbiter-nit cannot apply a nit to a spec: nit_answers (rust/gate/crates/arbiter/src/arbiter/fixes.rs:420) reads a body only for a modal: subject, so a spec unit's nit (round:spec-fidelity|483-process-ident-format#spec@5, OLD "and 483 T31's line say 12)" NEW "says 12)") is refused 'must hold NEW and no longer OLD' after the edit is made (2026-12-12, 483 T29); without SPECIFY_FEATURE it refuses earlier, 'has no accept ruling on a round', reading the active feature's rulings with an empty trigger
       research: rendering
+- [ ] T35 [kind: local/tooling] make file-staged regenerates an ident's refs.json from the clone's working tree (483 T32, rust/gate/crates/land/src/land/process_refs.rs filed, checks' process_idents/refs/refresh.rs): another agent's uncommitted or untracked draft in that ident's own directory, or an untracked file its own files name, enters the committed names list, so staging's check process-idents refuses the ident stale once filed - skip (and say) an ident whose directory holds a change the filing does not commit, or regenerate in the tree 477 T355's by-ref filing takes the commits from
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

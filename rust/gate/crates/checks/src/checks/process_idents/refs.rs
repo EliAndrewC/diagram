@@ -26,6 +26,9 @@ use super::rules::Reference;
 use super::{cite, place, DIR};
 use crate::checks::{git_z, Outcome};
 
+mod refresh;
+pub(super) use refresh::{refresh, regenerate};
+
 /// The generated file's name in an ident's directory (plan D10's choice).
 pub(super) const FILE: &str = "refs.json";
 

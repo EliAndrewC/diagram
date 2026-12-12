@@ -83,6 +83,25 @@ pub(crate) fn write_refs(root: &Path, name: &str) -> Outcome {
     refs::run(root, name)
 }
 
+/// THE REFERENCES REGENERATED WHERE A CHANGE MOVED THEM (483 T32, the GM's settling of T09 on 2026-12-12): the `refs.json` of each
+/// new-layout ident `changed` (paths from the tree's top) touches written again where it differs, each file written returned - the
+/// lane's landing and `make file-staged` commit them (`land`'s `process_refs`). Which idents, and why no full scan: `refs/refresh.rs`.
+///
+/// # Errors
+/// A `refs.json` that could not be written.
+pub fn refresh_refs(root: &Path, changed: &[String]) -> Result<Vec<String>, String> {
+    refs::refresh(root, changed)
+}
+
+/// The `refs.json` of each of `names` that is a new-layout ident written again where it differs, from one scan of the tree - for a
+/// merge that met a conflict in one (`land`'s carry rules, 483 T32); each file written returned.
+///
+/// # Errors
+/// A `refs.json` that could not be written.
+pub fn regenerate_refs(root: &Path, names: &[&str]) -> Result<Vec<String>, String> {
+    refs::regenerate(root, names)
+}
+
 /// `ident`'s directory, as a problem's text names it.
 fn place(ident: &str) -> String {
     format!("{DIR}/{ident}/")

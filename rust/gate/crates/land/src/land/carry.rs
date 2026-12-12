@@ -325,6 +325,16 @@ fn merge_file(root: &Path, files: &[String]) -> Result<String, String> {
 
 /// The page `make docs` generates from the Makefile: regenerated after a conflict, never merged.
 const PAGE: &str = "docs/generated/make-targets.html";
+
+/// The ident whose generated `docs/process/<IDENT>/refs.json` `path` is, where it is one: regenerated after a conflict from the merged
+/// tree, never merged (483 T32 - the landing commits one on main and `make file-staged` on `staging`, so a take of main meets both).
+fn refs_ident(path: &str) -> Option<&str> {
+    use l7r_gate_checks::checks::process_idents::DIR;
+    path.strip_prefix(DIR)?
+        .strip_prefix('/')?
+        .strip_suffix("/refs.json")
+        .filter(|name| !name.contains('/'))
+}
 /// A feature's plan review record, merged beside its plan (451 T495).
 pub(super) const RECORD: &str = "plan-review.json";
 /// The pick's record driver, failing: a record both sides changed stops unmerged and is merged in process, beside the merged plan.md

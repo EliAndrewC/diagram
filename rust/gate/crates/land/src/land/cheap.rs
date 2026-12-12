@@ -607,6 +607,11 @@ impl Land {
                 "docs/generated/make-targets.html",
             ])?;
         }
+        // ...and each ident's refs.json the batch moved, regenerated and committed so main's copy is current (483 T32): at landing
+        // alone, as `record_commit` commits - at hand-in each branch's own regeneration met the others' at the take (483 T09)
+        if self.hand_in.borrow().is_none() {
+            super::process_refs::refreshed(&self.root, "origin/main", "at landing (make land)")?;
+        }
         // A MOVED UNIT KEEPS ITS CLAIMS' ROWS (405 T58): a file split into a package at the 1,000-line bar re-keys them, owing nothing;
         // and a PORTED one (feature 449 T166, Q10): the rows carried onto the port the map names, the deferred list re-keyed with them
         self.claims(&["rekey"]);

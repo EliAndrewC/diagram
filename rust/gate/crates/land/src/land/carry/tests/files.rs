@@ -433,3 +433,52 @@ fn a_record_changed_in_place_or_added_inside_the_file_stops() {
     assert_eq!(records::merged("1\n2\n", "1\n3\n", "1\n2\n4\n"), stop);
     assert_eq!(records::merged("1\n", "", ""), Ok(String::new()));
 }
+
+#[test]
+fn an_ident_s_refs_json_is_regenerated_from_the_merged_tree_never_merged() {
+    // RED FIRST (483 T32): the landing commits a regenerated refs.json on main and `make file-staged` on staging, so a take of main
+    // meets both sides' lists; before this rule the carry stops on it (exit 2), as it did on the generated page (451 T300)
+    let (card, why) = (
+        "docs/process/HELD_RULE/CLAUDE.md",
+        "docs/process/HELD_RULE/why.md",
+    );
+    let refs = "docs/process/HELD_RULE/refs.json";
+    let (_dir, root, (code, out, err)) = met(
+        "carry-refs",
+        &[
+            (card, ["the summary\n", "the summary\n", "the summary\n"]),
+            (why, ["Why.\n", "Why.\n", "Why.\n"]),
+            ("docs/a.md", ["", "HELD_RULE here\n", ""]),
+            ("docs/b.md", ["", "", "and HELD_RULE\n"]),
+            (
+                refs,
+                [
+                    "{\n  \"named_by\": []\n}\n",
+                    "{\n  \"named_by\": [\n    \"docs/a.md\"\n  ]\n}\n",
+                    "{\n  \"named_by\": [\n    \"docs/b.md\"\n  ]\n}\n",
+                ],
+            ),
+        ],
+    );
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    has(&out, &format!("{refs} (regenerated)"));
+    let text = read(&root, refs);
+    has(&text, "\"docs/a.md\"");
+    has(&text, "\"docs/b.md\"");
+    assert_eq!(git(&root, &["status", "--porcelain"]), "");
+}
+
+#[test]
+fn a_refs_json_whose_ident_no_longer_stands_new_stops_naming_it() {
+    // both sides changed the refs.json of a directory that holds no new-layout ident: nothing regenerates it, so the carry stops
+    let refs = "docs/process/GONE_RULE/refs.json";
+    let (_dir, _root, (code, out, err)) = met(
+        "carry-refs-gone",
+        &[(refs, ["{}\n", "{\"a\": 1}\n", "{\"b\": 2}\n"])],
+    );
+    assert_ne!(code, 0, "{out}");
+    has(
+        &format!("{out}{err}"),
+        "refs.json (no new-layout ident stands to regenerate it from)",
+    );
+}

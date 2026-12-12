@@ -242,6 +242,11 @@ pub(in super::super) fn resolve_kept(
     while more {
         let reads_aside = |p: &String| {
             (p == super::PAGE && aside.iter().any(|a| a == "Makefile"))
+                // an ident's refs.json reads its own directory (483 T32)
+                || super::refs_ident(p).is_some_and(|name| {
+                    let own = format!("{}/{name}/", l7r_gate_checks::checks::process_idents::DIR);
+                    aside.iter().any(|a| a.starts_with(&own))
+                })
                 || p.strip_suffix(super::RECORD)
                     .is_some_and(|dir| aside.contains(&format!("{dir}plan.md")))
         };

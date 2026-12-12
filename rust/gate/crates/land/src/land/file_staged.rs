@@ -679,7 +679,7 @@ fn run(
         Ok(done) => done,
         Err(why) => return Ok(refused(&why)),
     };
-    let mut reply = filing(tree, made, between, Door::Clone)?;
+    let mut reply = super::process_refs::filed(tree, || filing(tree, made, between, Door::Clone))?;
     for line in split {
         let _ = writeln!(reply.stdout, "{line}");
     }
@@ -726,7 +726,7 @@ fn committed_only(tree: &Path, between: Option<&dyn Fn()>) -> Result<Reply, Stri
         l7r_gate_reviews::reviews::clone_lock::WAIT,
     )?;
     let left = lines(&git(tree, &["diff", "HEAD", "--no-renames", "--name-only"])?.1);
-    let mut reply = filing(tree, false, between, Door::Clone)?;
+    let mut reply = super::process_refs::filed(tree, || filing(tree, false, between, Door::Clone))?;
     if !left.is_empty() {
         let _ = writeln!(
             reply.stdout,

@@ -611,3 +611,47 @@ fn a_commit_on_head_no_task_owns_changes_nothing_the_first_pass_says() {
     );
     assert_eq!(ask().unwrap(), before);
 }
+
+/// A new-layout ident's decision files, no `refs.json` yet.
+fn an_ident(root: &Path, name: &str) {
+    put(
+        root,
+        &format!("docs/process/{name}/CLAUDE.md"),
+        "the summary\n\nThe rule.\n",
+    );
+    put(root, &format!("docs/process/{name}/why.md"), "Why.\n");
+}
+
+#[test]
+fn the_landing_regenerates_and_commits_the_refs_its_delta_moved_and_a_hand_in_none() {
+    // RED FIRST (483 T32; the GM 2026-12-12 settling T09): before this the landing committed no refs.json, so a batch that began to
+    // name an ident left main's copy stale
+    let fx = fx("cheap-refs");
+    let d = fx.root.join("specs/449-x");
+    an_ident(&fx.root, "HELD_RULE");
+    an_ident(&fx.root, "OTHER_RULE");
+    // OTHER_RULE is named by a file the delta leaves alone: its refs.json is not written
+    put(&fx.root, "docs/other.md", "OTHER_RULE\n");
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "the idents"]);
+    git(&fx.root, &["push", "-q", "origin", "HEAD:main"]);
+    git(&fx.root, &["fetch", "-q", "origin"]);
+    fx.in_delta("docs/named.md", "held by HELD_RULE\n");
+    // at hand-in nothing is written: the hand-in base set
+    fx.land.hand_in.replace(Some("origin/main".to_owned()));
+    fx.land
+        .records_on_the_way(&[Group::one(&d, &tasks(&["T1"]))])
+        .unwrap();
+    assert!(!fx.root.join("docs/process/HELD_RULE/refs.json").exists());
+    fx.land.hand_in.replace(None);
+    fx.land
+        .records_on_the_way(&[Group::one(&d, &tasks(&["T1"]))])
+        .unwrap();
+    let subjects = fx.subjects();
+    let said = "docs/process/HELD_RULE/refs.json regenerated at landing";
+    assert!(subjects.contains(said), "{subjects}");
+    let stored = git(&fx.root, &["show", "HEAD:docs/process/HELD_RULE/refs.json"]);
+    assert!(stored.contains("\"docs/named.md\""), "{stored}");
+    assert!(!fx.root.join("docs/process/OTHER_RULE/refs.json").exists());
+    assert_eq!(git(&fx.root, &["status", "--porcelain"]), "");
+}
