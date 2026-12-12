@@ -2711,6 +2711,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-10",
    "declared": "spec-fidelity"
+  },
+  "### T385 (the GM's report, 2026-12-11, 477 request.md: the coordinator sat idle about 15 hours with owed #234 waiting and nothing to wake it)": {
+   "sha256": "f33116b6b324b4762c403f89d07b5022b249629e836ba4bfb0d72ec8d97c1eb0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T385 Approach (checklist part A)": {
+   "sha256": "8224240a705970826d5e5c4d0834ce436631ed9375eb8a1cd6b409045dbd6a2e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7508,6 +7520,84 @@
      "summary": "The repair has no red-first test, because no behavior changed. rust/guard/shared and the crates built on it are green (observed 2026-12-10, method stated).",
      "class": "within",
      "why": "The code is unchanged from what the round-1 red-first test already covers, so no new behavior needs a red-first test. The figure carries a one-shot label with its method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T385 (the GM's report, 2026-12-11, 477 request.md: the coordinator sat idle about 15 hours with owed #234 waiting and nothing to wake it)",
+    "### T385 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T385-unwoken",
+     "summary": "The pool-idle Stop's lane rule gains an Unwoken exit: any open owed item with no wake source running holds the coordinator's Stop, naming the ids and make lane-wait run_in_background.",
+     "class": "within",
+     "why": "This is the task itself. The GM reported the coordinator idle 'many many hours' with work owed (2026-12-11) and approved T385 to proceed (2026-12-12)."
+    },
+    {
+     "id": "T385-coordinator-alone",
+     "summary": "The rule applies to the coordinator only. A subagent's Stop and a lane runner's session pass first.",
+     "class": "within",
+     "why": "The GM's report is about the coordinating session sitting idle. Neither a subagent nor a lane runner is the session that owes the list."
+    },
+    {
+     "id": "T385-pause-stand-down",
+     "summary": "The rule stands down while make pool-pause stands, as the lane rule does.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A pause is a deliberate stop of the run. Holding the Stop under it would force the session to start a wait that wakes it to work the run was stopped from doing. That defeats the pause and does not serve the request, which is about owed work stranded while the run is meant to proceed. Under a pause no owed item needs the coordinator, which is the task line's own condition. The ruling rests on that, not on the undated '~10 forced turns' figure from 468 T140."
+    },
+    {
+     "id": "T385-every-open-item",
+     "summary": "Every open owed item counts, not only a due one, because event-triggered items (#234) are never called due by owed_due::due.",
+     "class": "within",
+     "why": "This widens the rule toward the request. A due-only reading would have missed the exact case the GM reported (#234 waited on an event)."
+    },
+    {
+     "id": "T385-wake-sources",
+     "summary": "A make lane-wait of the clone, or any agent or background task of the session's own, counts as a wake source for this rule.",
+     "class": "within",
+     "why": "The purpose is that something will wake the session. A background task's or agent's completion notice re-invokes it, as a builder's does, so it serves the same end as the task line's 'no builder'."
+    },
+    {
+     "id": "T385-older-lane-rules-unchanged",
+     "summary": "The open-batch, waiting-hand-in and stall rules keep their lane-wait-only reading.",
+     "class": "within",
+     "why": "This leaves existing stricter rules as they are. It narrows nothing of what the GM asked for."
+    },
+    {
+     "id": "T385-scheduled-wakeup-not-read",
+     "summary": "A ScheduleWakeup or cron is not read as a wake source. LANE_WAIT_OK passes such a Stop, recorded.",
+     "class": "within",
+     "why": "This makes the guard stricter, not looser: no idle case escapes it. The only cost is a rare held Stop, since wakeup_hooks refuses ScheduleWakeup outside a live /loop. That Stop is passable by the recorded escape, so no good work is blocked outright."
+    },
+    {
+     "id": "T385-escape",
+     "summary": "LANE_WAIT_OK: <why> passes an Unwoken Stop and is recorded on the guard log.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The hook cannot see every wake source (cron, scheduled wakeup). Without an escape it would refuse a Stop that does have a wake source, which would be a check refusing good work. The escape is named, takes a reason and is logged as owed-unwoken, so a misuse is visible."
+    },
+    {
+     "id": "T385-cheap-first",
+     "summary": "The list is read first. The /proc scan and the transcript readings run only when an item is open. No new setting.",
+     "class": "within",
+     "why": "This serves the GM's sub-second hook bar (2026-12-09) and narrows nothing."
+    },
+    {
+     "id": "T385-process-record",
+     "summary": "The rule is written into POOL_TREES_KEPT_BUSY's decision, guards table and history, and unwoken cites the ident.",
+     "class": "within",
+     "why": "The GM asked that process decisions live under an ident (2026-12-08, 2026-12-10). This records the new rule under the ident the pool-idle Stop already cites."
+    },
+    {
+     "id": "T385-found-and-left-T387",
+     "summary": "The set-down idle check's silence through the same idle is not fixed here. It is filed as T387 in this feature, to land before the GM review.",
+     "class": "within",
+     "why": "This is a separate mechanism outside the Stop rule T385 changes. It is filed in the same feature and lands before that feature's GM review, so it is neither dropped nor carried past the feature."
     }
    ]
   }

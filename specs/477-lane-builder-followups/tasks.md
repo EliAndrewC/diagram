@@ -76,6 +76,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T386 [kind: local/tooling] the builder-brief guard reads a Notes line that merely names another task (a case, a report, a waiting decision) as 'build on another task's commit' - three refusals on 2026-12-10/11 (477 T343's brief, 483 T11's r448, 477 T384 twice), each re-sent with reworded notes or BUILDER_BRIEF_OK - refuse only a line that asks the builder to check out, merge, cherry-pick or build on a named commit or task branch
       research: rendering
+- [ ] T387 [kind: mechanism/tooling] the set-down idle check (SESSION_SET_DOWN_CHECKED, rust/guard/shared/src/guards/set_down_hooks/idle.rs, IDLE_SECS 300 s) did not move the coordinator in about 15 hours idle from 2026-12-11 ~12:50Z with owed #234 open (477 T385's report) - find why it said nothing, or whether a coordinator is outside its reach, and fix it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

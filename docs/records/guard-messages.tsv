@@ -72,6 +72,7 @@ key	verdict	chars	guard	kind	by	over	head
 226dbffffa5e7243	PASS	322	builder-pool-hooks	refuse	message-check aa930347e449c8b72		BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill
 23bbe03847e0a013	PASS	92	escalation-hooks	refuse	message-check a86aec18df8c571c0		OWED_OK WITH NO REASON: say why in two words or more, on
 240204dc51de98ff	PASS	614	coordinator-hooks	refuse	a4377e85a414c0d84		BLOCKED: <path> - a whole-file Write, so not the session's small doc
+268b447298199276	PASS	429	pool-idle-hooks	block	a83608067f9463d25		pool-idle: the owed list holds open item(s) #N (make owed names them),
 26b127bc3fa8f46e	BASELINE	747	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
 26d741c632ced2dd	BASELINE	778	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over <path> prints lines of <path> - the old
 276084da33222382	PASS	619	review-round-hooks	refuse	ab27eab0ddbc290ad		BLOCKED: round N of TN's plan review. Nothing was dispatched. a tripwire

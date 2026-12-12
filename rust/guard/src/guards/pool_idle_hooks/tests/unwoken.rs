@@ -1,0 +1,100 @@
+//! RED FIRST (477 T385; the GM, 2026-12-11, 477 request.md: the coordinator sat idle for hours with work owed): the coordinator's
+//! Stop over an open item of the owed list, with nothing to wake the session - no `make lane-wait` of its clone, no agent or
+//! background task of its own still running - is held naming the wait; each wake source, a done list, a subagent and the lane's
+//! escape pass it.
+// GUARD_EDIT_OK: feature 477 T385 - adding an operation: the Stop held over open owed items with no wake source, its cases
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Value};
+
+use super::{process, put, stop};
+use crate::guards::pool_idle_hooks::{judge_lane, lane_refusal, Lane};
+use crate::shared::tempdir::TempDir;
+
+/// An owed list's row: its note, its trigger and its state.
+fn row(note: &str, when: &str, state: &str) -> String {
+    json!({"utc": "2026-12-11T07:00:00Z", "at": 0, "note": note, "when": when, "state": state})
+        .to_string()
+}
+
+/// A clone (no pool, its lane quiet) whose owed list holds `rows`, and a `/proc` with no process.
+fn owed_world(tag: &str, rows: &[String]) -> (TempDir, PathBuf, PathBuf) {
+    let dir = TempDir::new(&format!("guard-pool-idle-unwoken-{tag}"));
+    let clone = dir.join("c");
+    put(
+        &clone.join(".git/l7r-owed.jsonl"),
+        &(rows.join("\n") + "\n"),
+    );
+    let proc = dir.join("proc");
+    std::fs::create_dir_all(&proc).unwrap();
+    (dir, clone, proc)
+}
+
+fn stop_in(message: &str, transcript: &Path) -> Value {
+    let mut s = stop(message);
+    s["transcript_path"] = json!(transcript);
+    s
+}
+
+/// 477 request.md's case: owed #234 waiting on 477 T384's line reaching develop, an event the hook cannot see come, and no wait
+/// running - the old rule said nothing (Quiet).
+#[test]
+fn an_open_owed_item_with_nothing_to_wake_the_session_holds_the_stop_naming_the_wait() {
+    let rows = [
+        row("closed earlier", "2026-12-10", "done"),
+        row(
+            "land 477 T384's repair",
+            "477 T384's line reaching develop",
+            "open",
+        ),
+    ];
+    let (_dir, clone, proc) = owed_world("held", &rows);
+    let said = judge_lane(&stop("Waiting on T384."), Some(&clone), &proc);
+    let block = lane_refusal(&said).unwrap_or_default();
+    assert!(block.contains("#2"), "{said:?}");
+    assert!(!block.contains("#1"), "{block}");
+    let wait = format!("make -C {} lane-wait", clone.display());
+    assert!(block.contains(&wait), "{block}");
+    assert!(block.contains("run_in_background: true"), "{block}");
+    assert!(block.contains("LANE_WAIT_OK"), "{block}");
+}
+
+#[test]
+fn a_lane_wait_a_running_agent_a_done_list_a_subagent_and_the_escape_pass() {
+    let rows = [row(
+        "land 477 T384's repair",
+        "T384 reaches develop",
+        "open",
+    )];
+    let (dir, clone, proc) = owed_world("pass", &rows);
+    // a running agent of the session wakes it when it ends
+    let transcript = dir.join("session.jsonl");
+    put(&transcript, "{\"toolUseResult\": {\"agentId\": \"b1\"}}\n");
+    let busy = judge_lane(&stop_in("done", &transcript), Some(&clone), &proc);
+    assert_eq!(busy, Lane::Quiet);
+    // its notice ended it: nothing wakes the session again
+    let ended = "{\"toolUseResult\": {\"agentId\": \"b1\"}}\n<task-notification><task-id>b1</task-id></task-notification>\n";
+    put(&transcript, ended);
+    let idle = judge_lane(&stop_in("done", &transcript), Some(&clone), &proc);
+    assert!(lane_refusal(&idle).is_some(), "{idle:?}");
+    // a subagent's stop, and the lane's escape with a reason
+    let mut sub = stop("done");
+    sub["agent_id"] = json!("a1");
+    assert_eq!(judge_lane(&sub, Some(&clone), &proc), Lane::Quiet);
+    let why = "LANE_WAIT_OK: the GM's prompt will wake this session";
+    assert_eq!(
+        judge_lane(&stop(why), Some(&clone), &proc),
+        Lane::Escaped("the GM's prompt will wake this session".to_owned())
+    );
+    // a lane-wait of the clone running wakes it
+    process(&proc, "12", "make\0-C\0/c\0lane-wait\0", &clone);
+    assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
+    // every item done: nothing owed, quiet with no wait
+    let (_d2, done, proc2) = owed_world("done", &[row("x", "y", "done")]);
+    assert_eq!(judge_lane(&stop("done"), Some(&done), &proc2), Lane::Quiet);
+    // no list at all
+    let (_d3, none, proc3) = owed_world("none", &[]);
+    std::fs::remove_file(none.join(".git/l7r-owed.jsonl")).unwrap();
+    assert_eq!(judge_lane(&stop("done"), Some(&none), &proc3), Lane::Quiet);
+}

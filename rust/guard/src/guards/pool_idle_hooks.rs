@@ -78,6 +78,12 @@
 //! session); `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners will wake
 //! the session - lane-43 held the lane 12 h with no runner's line said.
 //!
+//! THE OWED LIST NEEDS A WAKE SOURCE (477 T385; `unwoken`): where the lane is otherwise quiet and the owed list holds an open item,
+//! the Stop is held naming `make lane-wait` unless a wait of the clone, or an agent or background task of the session, runs to wake
+//! it; `LANE_WAIT_OK: <reason>` passes it, and the pool's pause silences it with the lane rule. WHY: the coordinator idle about 15
+//! hours from 2026-12-11 ~12:50Z over owed #234 with nothing running to wake it.
+// GUARD_EDIT_OK: feature 477 T385 - the module's doc names the owed list's wake source
+//!
 //! THIS REVERSES A RETIREMENT: 451 T88's rolling-dispatch Stop block and its `L7R_BUILDERS` were retired by 451 T183 (D10) on the
 //! GM's "does nothing and adds nothing to the context if we are still active". T313's words are later and ask for the refusal; it
 //! is narrower than T88's - it reads a written queue and the pool's registry, never a transcript, and says one command.
@@ -211,6 +217,10 @@ pub(crate) enum Lane {
     /// Held: `origin/main` has not moved for the heartbeat's ceiling while the lane has work (`shared::lane_wake::heartbeat`) and no
     /// `make lane-wait` of the clone runs, or a `LANE_WAIT_OK` claims the runners will wake the session - the stall's line, the clone.
     Stalled { line: String, clone: PathBuf },
+    // GUARD_EDIT_OK: feature 477 T385 - adding an operation: open owed items with nothing to wake the session hold the Stop
+    /// Held: the owed list holds open items (their ids) and nothing runs to wake the session - no `make lane-wait` of the clone, no
+    /// agent or background task of the session's own (477 T385) - the ids, and the clone whose `make lane-wait` would wake it.
+    Unwoken { ids: Vec<usize>, clone: PathBuf },
 }
 
 /// Whether a `LANE_WAIT_OK` reason names what passes an owed dispatch (464 T66, FR-012: "save a stop the GM asked for or the soft
@@ -300,13 +310,47 @@ fn judge_lane_in(
     // a lane-wait running passes the stall too: the wait writes its line each ceiling the stall lasts, and so wakes the session
     // (one match, r93: a `let ... else` after the checks above was a branch no input reaches)
     match (stall(), lane_wake::holds_in(read)) {
-        (None, None) => Lane::Quiet,
+        // GUARD_EDIT_OK: feature 477 T385 - a quiet lane with open owed items and no wake source holds the Stop
+        (None, None) => unwoken(read, clone, transcript, &waiting),
         _ if waiting() => Lane::Quiet,
         (Some(s), _) => stalled(s),
         (None, Some(why)) => Lane::Held {
             why,
             clone: clone.to_path_buf(),
         },
+    }
+}
+
+// GUARD_EDIT_OK: feature 477 T385 - adding an operation: the owed list's open items need a wake source at the coordinator's Stop
+/// PROCESS: `POOL_TREES_KEPT_BUSY`
+///
+/// THE OWED LIST NEEDS A WAKE SOURCE (477 T385): where the lane is otherwise quiet and the owed list under `read`'s common directory
+/// holds an open item - due or not: one that waits on an event is the session's to act on when the event comes - the Stop is held
+/// unless something runs to wake the session: a `make lane-wait` of `clone` (`waiting`: `/proc`, or the transcript's background
+/// call with no notice yet), or an agent or background task of the session's own (`set_down_hooks::running_briefs`), whose notice
+/// wakes it. The cheap reads first: the list (one file), then the wait, then the transcript's kept reading. A scheduled wakeup is not
+/// read: `wakeup_hooks` refuses one outside a live `/loop`, and a cron is said by `LANE_WAIT_OK`. WHY: on 2026-12-11 the coordinator
+/// ended its turn about 12:50Z with owed #234 waiting on 477 T384's line reaching develop, no builder and no wait running, and sat
+/// idle about 15 hours until the GM asked (477 request.md).
+fn unwoken(
+    read: &lane_wake::Reading,
+    clone: &Path,
+    transcript: &Path,
+    waiting: &dyn Fn() -> bool,
+) -> Lane {
+    let ids = crate::shared::owed_due::open_ids(read.common());
+    let own = || {
+        let path = Some(transcript).filter(|t| !t.as_os_str().is_empty());
+        path.is_some_and(|t| {
+            crate::shared::guards::set_down_hooks::running_briefs(t).is_ok_and(|b| !b.is_empty())
+        })
+    };
+    if ids.is_empty() || waiting() || own() {
+        return Lane::Quiet;
+    }
+    Lane::Unwoken {
+        ids,
+        clone: clone.to_path_buf(),
     }
 }
 
@@ -379,6 +423,15 @@ pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
             "pool-idle: the lane has stalled, and no runner's line has said so (464 T160):\n  {line}\nAct on what it waits on, and start the wait that wakes this session each hour the stall lasts, with run_in_background: true:\n  make -C {} lane-wait\n{LANE_TOKEN} passes it only with a reason naming a stop the GM asked for or the soft cap's set-down.\n",
             clone.display()
         )),
+        // GUARD_EDIT_OK: feature 477 T385 - the owed list's block: the open ids, the wait that wakes the session, the escape (message-check's cuts)
+        Lane::Unwoken { ids, clone } => {
+            let ids: Vec<String> = ids.iter().map(|i| format!("#{i}")).collect();
+            Some(format!(
+                "pool-idle: the owed list holds open item(s) {} (make owed names them), and nothing will wake this session (no lane-wait, agent or background task). Start the wait now, with run_in_background: true:\n  make -C {} lane-wait\nOr start a line of your final message with: {LANE_TOKEN}: <why nothing need wake this session, two words or more>\n",
+                ids.join(", "),
+                clone.display()
+            ))
+        }
     }
 }
 
@@ -609,6 +662,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         Lane::Held { why, .. } => log("blocked", why, "lane-unwatched"),
         Lane::Owed(owed) => log("blocked", owed, "lane-dispatch-owed"),
         Lane::Stalled { line, .. } => log("blocked", line, "lane-stalled"),
+        // GUARD_EDIT_OK: feature 477 T385 - open owed items with no wake source recorded as held
+        Lane::Unwoken { ids, .. } => log("blocked", &format!("{ids:?}"), "owed-unwoken"),
     }
     // GUARD_EDIT_OK: feature 461 T152 - the hold rule: the stop held once hand-ins wait under an old hold, a standing one's line ending another rule's block
     let hold_said = judge_hold_in(

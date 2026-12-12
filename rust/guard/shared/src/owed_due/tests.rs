@@ -47,4 +47,7 @@ fn the_open_due_items_by_their_line_numbers() {
         .collect();
     assert_eq!(ids, vec![1, 4]);
     assert!(due_open(&t.path().join("none"), 1800).is_empty());
+    // 477 T385: every open item, due or waiting on an event
+    assert_eq!(super::open_ids(t.path()), vec![1, 4, 5]);
+    assert!(super::open_ids(&t.path().join("none")).is_empty());
 }

@@ -951,6 +951,8 @@ mod briefing;
 mod free;
 // GUARD_EDIT_OK: feature 477 T344 - the run list's Stop cases, their own module (the file-scale bar)
 mod run;
+// GUARD_EDIT_OK: feature 477 T385 - the Stop over open owed items with no wake source, its own module (the file-scale bar)
+mod unwoken;
 
 /// 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing; a
 /// subagent's stop reads no pause; the resume holds it again.

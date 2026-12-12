@@ -323,6 +323,18 @@ printf '# handover\n' > "$W/h1.md"
 printf '%s\n' "{\"session\": \"s1\", \"tokens\": 250000, \"file\": \"$W/h1.md\"}" > "$CM/l7r-handover/log.jsonl"
 OUT=$(printf '{"hook_event_name": "SessionStart", "session_id": "s2", "source": "clear"}' | "$HOOK" SessionStart 2>&1); RC=$?
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a start after /clear is handed a handover, got rc=$RC: $OUT"; }
+# --- 477 T385: an open owed item with nothing to wake the session holds the Stop naming the wait; the wait running, the escape and
+# every item done pass
+printf '{"note": "land T384", "when": "T384 reaches develop", "state": "open"}\n' > "$CM/l7r-owed.jsonl"
+rm -rf "$P/12"; mkdir -p "$P/12"; printf 'make\0lane-wait\0' > "$P/12/cmdline"; ln -s "$C" "$P/12/cwd"
+expect_allow 'an open owed item with the wait running'
+rm -rf "$P/12"
+expect_block 'an open owed item with nothing to wake the session' 'pool-idle: the owed list holds open item(s) #1 (make owed names them), and nothing will wake this session'
+expect_block '...with the wait to start' "make -C $C lane-wait"
+expect_allow 'the owed rule escaped' $'Stopping.\nLANE_WAIT_OK: the GM asked to stop'
+printf '{"note": "land T384", "when": "T384 reaches develop", "state": "done"}\n' > "$CM/l7r-owed.jsonl"
+expect_allow 'every owed item done'
+rm "$CM/l7r-owed.jsonl"
 unset POOL_IDLE_PROC
 printf '{}' | "$HOOK" stop >/dev/null 2>&1
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }

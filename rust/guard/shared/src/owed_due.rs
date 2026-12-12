@@ -78,5 +78,19 @@ pub fn due_open(common: &Path, now: u64) -> Vec<(usize, String)> {
         .collect()
 }
 
+// GUARD_EDIT_OK: feature 477 T385 - adding an operation: the open items' ids, which pool-idle's Stop asks for a wake source
+/// The ids (line numbers) of every open item of the owed list under `common`, due or not (477 T385: an item that waits on an event
+/// needs the session woken when the event comes); none where the list cannot be read. A line that does not parse keeps its number.
+#[must_use]
+pub fn open_ids(common: &Path) -> Vec<usize> {
+    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
+    text.lines()
+        .enumerate()
+        .filter_map(|(i, l)| Some((i + 1, serde_json::from_str::<Value>(l).ok()?)))
+        .filter(|(_, r)| field(r, "state") == "open")
+        .map(|(id, _)| id)
+        .collect()
+}
+
 #[cfg(test)]
 mod tests;
