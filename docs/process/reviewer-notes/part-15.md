@@ -28,7 +28,7 @@ Context: scripts/hooks/l7r-hook runs the /diagram mirror's copy first (main's, f
 
 A process design written into a task line unweighed (the GM, 2026-12-12):
 
-<!-- item: RN-102 -->
+<!-- item: RN-186 -->
 The GM's words: `specs/477-lane-builder-followups/request.md`, "The GM on a process design made without review (2026-12-12)", from "So that decision you made that I just found a flaw in".
 
 Context: the session filed 477 T355's fix as "the coordinator's filings wait while a spec-cycle runs" - a design stated in the task line itself, with no options weighed and nothing reviewing it before a builder would build it. The GM saw the better one at once (filings taken by ref onto staging as a builder's hand-in is, the coordinator's tree never moved). Nothing in the process routes a design choice about the process through review before it is built: the plan review judges a plan against the task line and the GM's words, and a task line the session wrote counts as the ask.
