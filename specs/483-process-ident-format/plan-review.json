@@ -3549,6 +3549,76 @@
      "why": "The GM (2026-12-12) approved 'process-format's new ground measured and its stopping rule' and the validation trial: 'convert 1 more process decision ... by the written rules ... then see if it worked by measuring whether the quiz was passed'. Not reading the quiz keeps that measurement honest; ordering the quiz after the fixes follows his sequence."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T39 (tighten what the quizzes showed loose: the pilot's quiz of 2026-12-12T14-09-31Z, 6 confidently wrong and 7 cannot tell of 29, and NO_POLLING's of 2026-12-12T14-14-33Z, its graders' notes on Q4 and Q6; the GM, 2026-12-12, 483 request.md)",
+    "### T39 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T39-restate",
+     "summary": "Each loose rule line is restated as the code behaves at its exit (read in the named functions); no rule's behavior changes.",
+     "class": "within",
+     "why": "The GM 2026-12-12: 'tighten the vaguely worded rules'. The quizzes found the wording broader than the code; restating wording to match working code is the tightening asked for, and constitution XIV fixes a claim the code does not match by restating the claim."
+    },
+    {
+     "id": "T39-a",
+     "summary": "(a) the pilot's lines: spec_and_plan_writes names plan/ parts; carries a merge/cherry-pick of a revision with --abort/--continue passing; log_scripts one pipeline of ONE_LINE_COMMANDS commands; small_doc_edits never a spec or plan; git_discards no conflict side or other revision; git_writes' patch by ---/+++ paths and stash pop|apply as whole tree; unbriefed_edits' passes and its limit; a mention opens no permit; KEY=value in prose no quotation; history.md T15 entry's reason for task shares.",
+     "class": "within",
+     "why": "Each item is on T39's task line and answers a quiz finding on the pilot, the tightening the GM asked for 2026-12-12. Writing unbriefed_edits' limit beside it is FR-025's 'a rule's limit written beside it', not a narrowing of what the guard was asked to do."
+    },
+    {
+     "id": "T39-b",
+     "summary": "(b) process-format.md and its agent: decisions_weighed names a GM ruling no record holds by date and holding commit/file; task_share_thresholds bounds from above where the log names no task; rules_testable states the case each escape is for; scope_and_reason gives the boundary's reason or says none is given.",
+     "class": "within",
+     "why": "The four standards the trial found vague; the GM 2026-12-12 asked the vaguely worded rules tightened before one more decision is converted. Matches the task line and FR-027/FR-032's file."
+    },
+    {
+     "id": "T39-c",
+     "summary": "(c) NO_POLLING: producer_elsewhere's proof of life on file_waits alone (POLL_OK adds ceiling and bracketing, no proof), why.md says why; periodic_reports says CRON_OK passes that rule alone, a sleeping loop still a busy_waits refusal without POLL_OK.",
+     "class": "within",
+     "why": "NO_POLLING is the trial decision whose quiz graders found these lines loose; tightening them is the same 2026-12-12 instruction, and the trial ident is FR-001's named exception (FR-035)."
+    },
+    {
+     "id": "T39-placement",
+     "summary": "Scope details go to why.md beside their rules, the card keeping a short qualifier (card 1,705 to 1,950 bytes, wc -c, 2026-12-12).",
+     "class": "within",
+     "why": "Follows the GM's 2026-12-07 'keep it light, keep it small and terse' for the CLAUDE.md and the 2026-12-08 layout (reasons on demand in why.md); terse_card is held by the standard and make quick."
+    },
+    {
+     "id": "T39-no-history",
+     "summary": "No history.md entry is added for T39, since no rule's behavior changed (history_on_change).",
+     "class": "within",
+     "why": "The GM 2026-12-09 defined history as decisions weighed, not what was done; a wording restatement weighs no option. The T15 entry is still corrected as the task line asks."
+    },
+    {
+     "id": "T39-paraphrase",
+     "summary": "The GM's 2026-12-11 ruling on task shares is paraphrased with its place, not quoted.",
+     "class": "within",
+     "why": "The GM 2026-12-09: quoting him 'not ... anywhere except the specs'; FR-015."
+    },
+    {
+     "id": "T39-grades-only",
+     "summary": "The graders' notes are read from grades.md; the questions file (keys) is not read, so the edit is not fitted to the quiz.",
+     "class": "within",
+     "why": "Keeps the rerun a real test of whether the decision is understood, the purpose the GM gave the quiz 2026-12-11/12; narrows nothing he asked."
+    },
+    {
+     "id": "T39-order-rerun",
+     "summary": "T39 runs after T33, T37 and the quiz runs and before T40; the pilot's quiz rerun follows T39 and is the session's, not inside T39's exit.",
+     "class": "within",
+     "why": "The rerun still happens next (task line: 'then the session reruns the pilot's quiz'; FR-031 rerun until none confidently wrong); placing it after the edit is ordering, not dropping it."
+    },
+    {
+     "id": "T39-exits",
+     "summary": "Green: make quick green and plan review CLEAR; red: recorded and set down, a cannot-be-done claim through make arbiter-ask.",
+     "class": "within",
+     "why": "Process mechanics; nothing the request asks is omitted."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -3854,6 +3924,18 @@
   },
   "### T37 Approach (checklist part A)": {
    "sha256": "2a1396cc2e44075e9759b839f6a6ae90e7a54d5e1c36cf904564ac815483f138",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T39 (tighten what the quizzes showed loose: the pilot's quiz of 2026-12-12T14-09-31Z, 6 confidently wrong and 7 cannot tell of 29, and NO_POLLING's of 2026-12-12T14-14-33Z, its graders' notes on Q4 and Q6; the GM, 2026-12-12, 483 request.md)": {
+   "sha256": "d171a7e42bbec1dfb99f7245547f6b28a98d9dad05bd9662eb40bba563b3435a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T39 Approach (checklist part A)": {
+   "sha256": "d567076809510b0a13f976e9f125534e0611bb5398ef0445a9853ec56f187bc4",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

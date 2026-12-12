@@ -81,33 +81,59 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 - `plan/11-t38.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T39 (<why: the finding or measurement that files it>)
+### T39 (tighten what the quizzes showed loose: the pilot's quiz of 2026-12-12T14-09-31Z, 6 confidently wrong and 7 cannot tell of 29, and NO_POLLING's of 2026-12-12T14-14-33Z, its graders' notes on Q4 and Q6; the GM, 2026-12-12, 483 request.md)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+- **Approach**: each loose line restated as the code behaves at its exit, read in `coordinator_hooks.rs` (`carry_of`,
+  `held`, `held_shell`, `judge`), `coordinator_hooks/logs.rs` (`script`), `coordinator_hooks/unbriefed.rs`,
+  `shared/src/tree/written.rs` (`discard`, the stash and patch readings), `shared/src/escape.rs` (`used`) and
+  `no_poll_hooks.rs` (`judge`, `file_wait`, `bracket_self_match`) (observed 2026-12-12, method: the functions read whole);
+  the graders' notes read from both `grades.md` files, no questions file read.
+  - (a) the pilot: the card's `spec_and_plan_writes` names a `plan/` part; `carries` a merge or cherry-pick OF A REVISION,
+    `--abort` and `--continue` passing; `log_scripts` one pipeline of `ONE_LINE_COMMANDS` commands, no loop or interpreter;
+    `small_doc_edits` never a spec or plan; `git_discards` no conflict side or other revision. why.md gives each scope and
+    reason: what a discard is (`checkout [HEAD] --`, a sole `checkout <path>`, `restore` from none or `HEAD`); git_writes'
+    patch by its `---`/`+++` paths and `stash pop|apply` as the whole tree (held by `code_writes`); the two-pipelines refusal;
+    `unbriefed_edits` passing a defined agent and an unreadable brief, its limit the subagent's shell writes unseen; a
+    mentioned token opening no permit; why `--abort`/`--continue` pass; a `KEY="value"` in prose no quotation (the quiz's
+    Q19, beside the task line's list; `doc.rs`'s 477 T334 exclusion). history.md's 483 T15 entry: shares taken on the GM's
+    2026-12-11 ruling (built as 483 T15), the 476 escapes indexed by 483 T07 and not weighed (483 T10 open; observed 2026-12-12, method: the
+    entry's run `measurements/results/2026-12-09T15-33-17Z/` as history.md names it, and T10's line read).
+  - (b) `docs/process/process-format.md` and `.claude/agents/process-format.md`: `decisions_weighed` says how a GM ruling no
+    feature, task or gm-rulings entry records is named (its date and holding commit or file, said so); `task_share_thresholds`
+    the bound from above where the log names no task; `rules_testable` the case each escape is for; `scope_and_reason` the
+    boundary's own reason, or that none is given - the four the trial's fix round 1 (83e90fea07) had to settle by itself.
+  - (c) NO_POLLING: `producer_elsewhere` gives the proof of life to `file_waits` waits alone (the `POLL_OK` branch adds a
+    ceiling and bracketing, no proof), why.md says why; `periodic_reports` says `CRON_OK` passes that rule alone, a sleeping
+    loop it covers still a `busy_waits` refusal without `POLL_OK`.
+  - `refs.json` regenerated last; `make quick` green.
+- **Choices**: the scope details went to why.md beside their rules, the card keeping a short qualifier, so the pilot's card
+  grew 1,705 to 1,950 bytes (observed 2026-12-12, method: `wc -c`) and not the 2,127 of the first draft; no rule's behavior
+  changed, so no history entry is owed (`history_on_change`); the GM's ruling is paraphrased with its place, not quoted
+  (`decisions_weighed`). The rerun of the pilot's quiz is the session's (the task line).
 
 ### T39 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** The pilot's and NO_POLLING's files saying what the code does, and the format standards no
+   longer leaving the four trial cases to the author.
+2. **The constraints.** `docs/process/process-format.md` (`terse_card`, `decisions_weighed`, `behavior_named`,
+   `scope_and_reason`); spec US8 scenario 5; the brief: the grades read, not the questions' keys.
+3. **Where each comes from.** G: 483 T39's line and request.md (2026-12-11, -12); R: the two grades files; O: the code read.
+4. **Do they describe the world here?** Each restated line read against its function at the exit.
+5. **The order.** After T33, T37 and the quiz runs; before the session's rerun of the pilot's quiz and T40.
+6. **The exits.** Green: `make quick` green and the plan review CLEAR. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make quick` green (check process-idents passing both idents); the quiz rerun is the session's.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The quizzes' findings: a reader of the old lines answered Q19, Q21, Q24, Q25, Q27 and Q11 confidently
+    wrong, and NO_POLLING's readers drew a proof of life for a `POLL_OK` wait from `producer_elsewhere`.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no.
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no.
 
 ### T40 (<why: the finding or measurement that files it>)
 

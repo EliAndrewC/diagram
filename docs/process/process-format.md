@@ -41,7 +41,9 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
   1).
 - `decisions_weighed` (judged): `history.md` records decisions weighed - the options, the choice and why, what would reopen it -
   never what was done; a review or a check run is no decision. No file of the directory quotes the GM; history.md names his
-  words by feature and task (FR-015; US5 scenarios 4 and 6, US7 scenario 5).
+  words by feature and task, or, for a ruling no feature, task or `docs/gm-rulings.md` entry records, by its date and the
+  commit or file that holds it, saying none records it - never a task made up to fit (FR-015; US5 scenarios 4 and 6, US7
+  scenario 5).
 - `no_always_true` (judged): no line or reason true of every ident or of the project in general, one that would stand unchanged in
   another guarded ident's files - why a rule is a guard and not a note, what an ident's files are for (US5 scenario 1, US6 scenario
   3).
@@ -57,7 +59,9 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
   2026-12-09, `request/02-the-gm-s-review-of-the-pilot-2026-12-09.md`: history shows "what led us to reject it"; with
   `decisions_weighed` and `particular_reasons`).
 - `task_share_thresholds` (judged): a Reopens threshold is a share of tasks over a recent window (the last N landed tasks or
-  amendments), never a count per hour, day or week (US7 scenario 1).
+  amendments), never a count per hour, day or week (US7 scenario 1). Where the log counted names no task (the guard log
+  names a tree and a time), the share is bounded from above: the escapes in the window's span over its landed tasks, each
+  escape taken as a task of its own, and the trigger or the measurement says it is a bound.
 
 ## The stopping rule
 
@@ -97,9 +101,12 @@ each says what breaks it.
   against that text. Scenario: an entry gives "the repairs were Python edits" where its task's line says they were shell writes
   the Edit tool's permit does not cover; the agent quotes both (US8 scenario 5).
 - `rules_testable` (judged): each named rule gives, on the card or in `why.md`, what happens when it fires, its escape (or that
-  it has none) and what to do instead - enough for a reader to answer "given this situation, what does the guard do, which
+  it has none), the case each escape is for - the situation it is meant to pass, not only the rule it opens - and what to do
+  instead - enough for a reader to answer "given this situation, what does the guard do, which
   escape applies, what do I do instead". Scenario: a card names a refusal and an escape token but not which rule the token
   opens; the agent names the rule a reader could not answer for (US8 scenario 5).
 - `scope_and_reason` (judged): each named rule states what it covers and where it stops, and why it is drawn there, on the card
-  or in `why.md`. Scenario: a rule refuses a read "of a scratchpad file" and nowhere says whether another session's scratchpad
+  or in `why.md`. The reason is the boundary's own - the census, incident or cost that put the line there (a rule reading
+  make and cargo alone because the census found only those left untracked) - not the rule's reason restated; where no source
+  gives one, `why.md` says the boundary is unexplained rather than supplying one. Scenario: a rule refuses a read "of a scratchpad file" and nowhere says whether another session's scratchpad
   is one, nor why; or an agent "only drafts" with no reason given (US8 scenario 5; the pilot's Q10 and Q7).

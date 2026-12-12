@@ -189,6 +189,7 @@
   of a window of recent work.
 - **Taken**: shares of tasks - escapes above 10% of the last 50 landed tasks, and over a quarter of the agent's last 20 amendments
   taking more than five rounds; each N and share a GUESS, no figure behind it.
-- **Rejected**: counts in calendar time: the guard's 476 escapes of 2026-11-28 to 12-09 (the run below the first entry) average
-  over 40 a day, thirteen times the three-a-day line, which on this guard reads its pace of work and not a misuse.
+- **Rejected**: counts in calendar time: the GM ruled on 2026-12-11, reviewing the pilot (483 request.md, built as 483 T15), that
+  such a threshold is a share of tasks, not of hours or days. The run below the first entry, 476 escapes, was indexed by 483 T07
+  and not weighed against either threshold; 483 T10 weighs it.
 - **Reopens**: a window too short to hold one escape at the work's pace, or a share that a known misuse of the escapes stays under.

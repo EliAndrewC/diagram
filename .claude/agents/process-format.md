@@ -45,7 +45,9 @@ the standards file and test every line of the ident's files against it:
 
 - `terse_card` - the card (`CLAUDE.md`) is the rule and its parts, terse; a sentence saying WHY is rationale and belongs to `why.md`.
 - `decisions_weighed` - each `history.md` entry weighs a decision: its options, the choice and why, what reopens it. A bullet saying
-  what was done (a file moved, a check run, a review passed) records no decision; a quotation of anyone breaks it.
+  what was done (a file moved, a check run, a review passed) records no decision; a quotation of anyone breaks it. A GM
+  ruling no feature, task or gm-rulings entry records holds when the entry names its date and the commit or file holding it
+  and says none records it; do not ask for a task id that does not exist.
 - `no_always_true` - the test: would the line stand unchanged in another guarded ident's files? Then it is always-true and goes
   (why a rule is a guard and not a note, what an ident's files are for, how a check works in general).
 - `particular_reasons` - `why.md` opens with why this rule exists and is built so, and each reason is this ident's own.
@@ -58,7 +60,8 @@ the standards file and test every line of the ident's files against it:
   points to why.md's rule for its reason, adding only figures; why.md says why the current rule exists and is built so, never a
   rejected option or an event. A finding asking to move a rejected option's reason into why.md breaks this split; do not make it.
 - `task_share_thresholds` - every Reopens threshold is a share of tasks (or amendments) over a recent window, never a count per hour,
-  day or week, and a GUESS is said so.
+  day or week, and a GUESS is said so. Where the log counted names no task, a share bounded from above (each escape taken
+  as a task) and said to be a bound holds.
 
 The four capture rules (483 T29, plan D16), what a decision must capture so it is not misunderstood:
 
@@ -69,9 +72,12 @@ The four capture rules (483 T29, plan D16), what a decision must capture so it i
   history.md's entries name" quotes it. Quote both where they differ; a reason the source does not hold is BROKEN, a source the
   bundle could not find ("no task line found") is reported under this rule as unverifiable, not ruled broken.
 - `rules_testable` - each named rule says, on the card or in why.md, what happens when it fires, its escape or that it has none,
-  and what to do instead: could a reader given a situation say what the guard does? Name the rule where they could not.
+  the case each escape is for (the situation it passes, not only the rule it opens), and what to do instead: could a reader
+  given a situation say what the guard does and whether the escape fits it? Name the rule where they could not.
 - `scope_and_reason` - each named rule states what it covers, where it stops and why it stops there; a boundary a reader would
-  have to guess (whose files, which sessions, which tools) is BROKEN.
+  have to guess (whose files, which sessions, which tools) is BROKEN. The reason must be the boundary's own (the census,
+  incident or cost that drew it), not the rule's reason restated; a boundary why.md calls unexplained, no source giving one,
+  holds.
 
 The checked rules are the program's: report one only where the bundle shows it broken (the check missed it, or the text slipped past
 its pattern), under the rule's name. Never rule on what the standards file does not say; a preference is not a finding.

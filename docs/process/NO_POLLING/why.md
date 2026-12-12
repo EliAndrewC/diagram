@@ -14,7 +14,9 @@ polled: the work is put in the background, and the turn goes to the next thing.
 - **`periodic_reports`: a schedule needs something that outlives the session's idle time.** A cron fires by itself. It is read
   on a backgrounded call alone, from a `POLL_OK` reason naming a period or a report, or a loop that ends on elapsed time or
   never. Do instead: the `CronCreate` call the refusal prints. A wait for an event, a file or a finished queue, stays a
-  backgrounded watcher; `CRON_OK` is for such a wait the reading takes for a report.
+  backgrounded watcher; `CRON_OK` is for such a wait the reading takes for a report. `CRON_OK` passes this rule alone: the
+  call goes on to the others, so a loop it covers whose body sleeps is still refused as a `busy_waits` loop unless it also
+  carries `POLL_OK` or is a `file_waits` loop.
 - **`busy_waits` and `disguised_sleeps`: the sleep is the poll.** A loop whose body runs `sleep` (a number or a variable)
   checks on a clock, not on an event; a `sleep` outside every loop is no poll and passes. A `command sleep`, `env sleep` or
   `/bin/sleep` is the foreground `sleep` the harness blocks on purpose, so it is refused even alone. Do instead: run the work
@@ -46,4 +48,5 @@ polled: the work is put in the background, and the turn goes to the next thing.
   bodies and quoted strings are blanked first, so a spec or a commit message that names a loop is not refused.
 - **`producer_elsewhere`: what may be waited on and how long a wait may last are separate questions.** This rule says which
   waits stand; `WAIT_BOUNDED_BY_PRODUCER` says that each one ends, with its writer or its ceiling, though the same guard does
-  both.
+  both. A proof of life checks the writer of the file a loop's condition reads, so only a `file_waits` wait is given one; a
+  `POLL_OK` wait on a port or a remote queue has no writer to check and is bounded by its ceiling alone.

@@ -24,5 +24,5 @@ A wait the harness tracks is not polled: a sleeping loop is refused, a file wait
 for `busy_waits`, `disguised_sleeps` and `file_waits`' backgrounding; a token with no reason opens nothing.
 
 - `escape_still_corrects`: a `POLL_OK` wait is still bracketed and scoped, and still held to `slow_waits`.
-- `producer_elsewhere`: a permitted wait's proof of life, its 90-minute ceiling and the refusal of a pattern that matches its
-  own command are `WAIT_BOUNDED_BY_PRODUCER`'s.
+- `producer_elsewhere`: a `file_waits` wait's proof of life, the 90-minute ceiling of every permitted wait and the refusal of
+  a pattern that matches its own command are `WAIT_BOUNDED_BY_PRODUCER`'s; a `POLL_OK` wait gets no proof of life.
