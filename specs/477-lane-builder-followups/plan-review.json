@@ -3179,7 +3179,7 @@
    "declared": "spec-fidelity"
   },
   "### T407 (the GM's cut, 483 request 2026-12-12: a builder slept a fixed timer after its plan review had replied)": {
-   "sha256": "bc93ae374b9a25c43a8ab68042c1d5f9b7667d960df920ecaf32009e31e54dff",
+   "sha256": "6bcc5ff2ad6cfb10fa7991f86f936ff7ac9992db881affeb1679bb9aa931cc63",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
@@ -10367,6 +10367,69 @@
      "summary": "Found and left: a task line or plan section citing a held note's RN- id is left as it is; no check reads RN- ids outside the notes' own check (grep stated, 2026-12-12).",
      "class": "within",
      "why": "A transient reference whose target note arrives with the next filing of its directory; no check passes bad work or refuses good work and no gate goes red, so by the constitution XIV definition it is a difference, not a defect, and leaving it is within what was asked. The earlier 'Found and left' that was ruled NOT LEGITIMATE (the unjudged final commit) is gone, fixed by D3."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T407 (the GM's cut, 483 request 2026-12-12: a builder slept a fixed timer after its plan review had replied)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T407-a",
+     "summary": "A builder waits on its plan review by its reply: make wait-reply FORM=plan-review OUTPUT=<output_file> REPLY=<scratch>.",
+     "class": "within",
+     "why": "The cut is a builder sleeping a fixed timer after its plan review replied; waiting on the reply itself is the fix asked."
+    },
+    {
+     "id": "T407-b",
+     "summary": "New Form::PlanReview closes on a line opening CLEAR or BLOCKED, markup and a Verdict: lead stripped by the shared verdict_opens.",
+     "class": "within",
+     "why": "The mechanism by which the wait ends when the reply lands; CLEAR/BLOCKED is what a MODE 4 reply ends with."
+    },
+    {
+     "id": "T407-c",
+     "summary": "WAIT stays unchanged as each call's backstop (468 T26's knob); STEP read every call.",
+     "class": "within",
+     "why": "Leaves an existing ceiling alone; it no longer decides when the wait ends, the reply does."
+    },
+    {
+     "id": "T407-d",
+     "summary": "Builder rules (common.md, FOREGROUND) name the reply wait whole and refuse a fixed sleep, pinned by a common.md test.",
+     "class": "within",
+     "why": "Enforcement of the requested behavior: delete the reply wait and the rule and its test have nothing to check."
+    },
+    {
+     "id": "T407-e",
+     "summary": "The brief's Long runs line names the wait in short only where a plan review stands (a fix or closing half at review-tier builder); other kinds' blocks keep their line, because the whole command ran past the 2,000-character block cap.",
+     "class": "within",
+     "why": "Blocks with no plan review have no plan-review wait to name; the full rule reaches every builder via common.md, so nothing asked is left uncovered."
+    },
+    {
+     "id": "T407-f",
+     "summary": "The CHECKS line's composition moves from builder_brief.rs to builder_brief/checks_line.rs, the change having taken builder_brief.rs past the 1,000-line bar.",
+     "class": "within",
+     "why": "A structural move to satisfy a project size check; no behavior narrowed."
+    },
+    {
+     "id": "T407-g",
+     "summary": "Makefile help line, docs/generated/make-targets.html and reviews CLAUDE.md name the new form.",
+     "class": "within",
+     "why": "Documentation of the requested form."
+    },
+    {
+     "id": "T407-h",
+     "summary": "Tests: a_plan_reviews_verdict_ends_the_wait_the_moment_it_lands and the task crate's fix, closing-half, wait and length tests, red first.",
+     "class": "within",
+     "why": "Verification that the requested behavior happens; fails only when it is absent."
+    },
+    {
+     "id": "T407-i",
+     "summary": "Repair r474: the new index row in rust/gate/crates/task/CLAUDE.md cut from 294 to 132 bytes so the file stays under the 20,000-byte md-size bar on origin/main, develop and staging.",
+     "class": "within",
+     "why": "A repair of the lane's own gate failure (check md-size, 20,027 bytes observed); shortening a doc index row narrows nothing the GM asked and the wait behavior is untouched. Figures carry date and method."
     }
    ]
   }

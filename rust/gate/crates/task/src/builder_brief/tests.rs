@@ -244,7 +244,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         // 451 T502: the block names the plan read (T501), so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
         "STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
-        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n".to_owned(),
+        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs, repeated: `timeout 170 tail --pid=<pid> -f /dev/null`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end.\n".to_owned(),
         format!("{SHAPE}Make no advisor (consult) call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`.\n".to_owned(),
         // 464 T104: the full report to a file, the final message its three-line headline
@@ -328,7 +328,7 @@ fn the_closing_half_s_block_reads_its_handoff_first() {
     assert!(closing.stdout.contains(hand_in), "{}", closing.stdout);
     // TWO TIERS (451 T308): the closing half runs the first tier like every kind, and no coverage - the second tier's alone
     // ...its exception, a batch gate's coverage repair, a fix's alone (461 T44)
-    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's. Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n"), "{}", closing.stdout);
+    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's. Long runs, repeated: `timeout 170 tail --pid=<pid> -f /dev/null`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end.\n"), "{}", closing.stdout);
     let was = ["real coverage", "(tests, lint, format, coverage)"];
     assert!(!was.iter().any(|w| closing.stdout.contains(w)));
     // no kind but a measurement is told of the earlier scripts for its question (461 T210)
@@ -616,8 +616,8 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
     assert!(!fix.contains("Completes:"), "{fix}");
 }
 
-/// 464 T86: a check run is waited on in 170 s blocks, since a subagent's foreground call is moved to the background at 180 s; and a
-/// repair's fix block names the coverage repair's `make crate-checks` only where a red its REPAIR line names is coverage (the cap).
+/// 464 T86: a check run is waited on in 170 s blocks, since a subagent's foreground call is moved to the background at 180 s, and
+/// a plan review by its reply (477 T407); and a repair's fix block names the coverage repair's `make crate-checks` only where a red its REPAIR line names is coverage (the cap).
 #[test]
 fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_coverage_red() {
     let (dir, root) = world("brief-wait");
@@ -635,8 +635,8 @@ fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_c
             (Some(&r), "", false, &[]),
         )
     };
-    let wait =
-        " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n";
+    // 477 T407: a fix at review-tier builder waits on its plan review by its reply, `make wait-reply FORM=plan-review`
+    let wait = " Long runs, repeated: `timeout 170 tail --pid=<pid> -f /dev/null`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end.\n";
     let note = " (a batch gate's coverage repair: `make crate-checks`).";
     let covered = at(&["rust/x/src/f1.rs cover-run"]);
     assert!(covered.contains(&format!("{note}{wait}")), "{covered}");
