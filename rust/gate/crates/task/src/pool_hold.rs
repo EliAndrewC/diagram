@@ -8,7 +8,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_shared::pool_hold::{self, soft_cap};
+use l7r_shared::pool_hold;
 
 use crate::builder_tree::{feature_key, pool, refused};
 use crate::reply;
@@ -174,16 +174,12 @@ pub fn filings(cwd: &Path, word: &str, reason: &str, utc: &str) -> Reply {
     }
 }
 
-/// `l7r-gate pool-pause` from `cwd` (468 T140): `make pool-pause REASON="<why>"`, its reason read from `POOL_PAUSE_REASON`;
-/// `SOFT_CAP=1` (`POOL_PAUSE_SOFT_CAP`, 477 T401) the weekly soft cap's pause, read from the session's own usage reading.
+/// `l7r-gate pool-pause` from `cwd` (468 T140): `make pool-pause REASON="<why>"`, its reason read from `POOL_PAUSE_REASON`.
 #[must_use]
 pub fn pause_cli(cwd: &Path) -> Reply {
-    let env = |k: &str| std::env::var(k).ok();
-    pause_with(
+    pause(
         cwd,
-        &env("POOL_PAUSE_REASON").unwrap_or_default(),
-        !env("POOL_PAUSE_SOFT_CAP").unwrap_or_default().is_empty(),
-        &env,
+        &std::env::var("POOL_PAUSE_REASON").unwrap_or_default(),
         &l7r_gate_core::record::repo::utc_now(),
     )
 }
@@ -192,106 +188,21 @@ pub fn pause_cli(cwd: &Path) -> Reply {
 /// T400) and each task filed is held as it is filed, until `make pool-resume`; refused without a reason of two words or more.
 #[must_use]
 pub fn pause(cwd: &Path, reason: &str, utc: &str) -> Reply {
-    pause_with(cwd, reason, false, &|_| None, utc)
-}
-
-/// [`pause`], or with `soft` the weekly soft cap's pause (477 T401, `l7r_shared::pool_hold::soft_cap`): the session's reading
-/// (`CLAUDE_CODE_SESSION_ID`'s `latest-<session>.json` under `USAGE_CAP_DIR` or the home's, read from `env`) and its account's cap
-/// recorded with it, so the pause lifts itself once that cap is above the figure; its reason, where none is given, says so. Refused
-/// where the session has no live reading, or its figure is under the cap (no soft cap stops the run: a pause for another reason is
-/// `REASON=` alone).
-#[must_use]
-pub fn pause_with(
-    cwd: &Path,
-    reason: &str,
-    soft: bool,
-    env: &dyn Fn(&str) -> Option<String>,
-    utc: &str,
-) -> Reply {
     let p = match pool(cwd) {
         Ok(p) => p,
         Err(no) => return refused(format!("pool-pause: {no}\n")),
     };
-    let (reason, soft_cap) = if soft {
-        match soft_cap(reason, env) {
-            Ok(both) => both,
-            Err(no) => return refused(format!("pool-pause: {no}\n")),
-        }
-    } else {
-        (reason.trim().to_owned(), None)
-    };
-    if !l7r_shared::escape::enough(&reason) {
+    if !l7r_shared::escape::enough(reason.trim()) {
         return refused("pool-pause: a pause states why - make pool-pause REASON=\"<why the run is stopped, two words or more>\"\n".to_owned());
     }
-    let lifts = soft_cap.as_ref().map_or(String::new(), |s| {
-        format!(
-            "; it lifts itself once the soft cap is above {}%",
-            soft_cap::pct(s.usage)
-        )
-    });
-    let z = pool_hold::Pause {
-        reason,
-        utc: utc.to_owned(),
-        soft_cap,
-    };
-    if let Err(e) = pool_hold::pause_as(&p.common, &z) {
+    if let Err(e) = pool_hold::pause(&p.common, reason.trim(), utc) {
         return reply(String::new(), format!("pool-pause: not written - {e}\n"), 1);
     }
     reply(
-        format!("pool-pause: the pool is PAUSED - the pool-idle Stop names no handout (its wake rules still hold) and each task make task-add files is held as it is filed, until make pool-resume{lifts}\n"),
+        "pool-pause: the pool is PAUSED - the pool-idle Stop names no handout (its wake rules still hold) and each task make task-add files is held as it is filed, until make pool-resume\n".to_owned(),
         String::new(),
         0,
     )
-}
-
-/// The soft cap's pause's reason (`reason` where given) and record, from the session's reading under `env` (477 T401).
-fn soft_cap(
-    reason: &str,
-    env: &dyn Fn(&str) -> Option<String>,
-) -> Result<(String, Option<soft_cap::SoftCap>), String> {
-    let sid = env("CLAUDE_CODE_SESSION_ID").unwrap_or_default();
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "epoch seconds as the hook's float clock"
-    )]
-    let now = crate::now_secs() as f64;
-    let reading = soft_cap::cap_dir(env)
-        .filter(|_| !sid.is_empty())
-        .and_then(|dir| Some((soft_cap::reading(&dir, &sid, now)?, dir)));
-    let Some((r, dir)) = reading else {
-        return Err("SOFT_CAP=1 reads this session's usage, and it has no live reading (CLAUDE_CODE_SESSION_ID's latest-<session>.json under ~/.claude/usage-cap, its week not reset) - make pool-pause REASON=\"<why>\" pauses it without".to_owned());
-    };
-    let cap = soft_cap::cap_in_force(&dir, &r.account);
-    if r.usage < cap {
-        return Err(format!(
-            "SOFT_CAP=1, but the weekly soft cap ({}%) is not reached: the 7-day figure is {}% - make pool-pause REASON=\"<why>\" pauses for another reason",
-            soft_cap::pct(cap),
-            soft_cap::pct(r.usage)
-        ));
-    }
-    let who = if r.name.is_empty() {
-        "this account".to_owned()
-    } else {
-        format!("{}'s account", r.name)
-    };
-    let said = if reason.trim().is_empty() {
-        format!(
-            "the weekly soft cap ({}%) is reached at {}% on {who}; it lifts itself once the cap is raised above {}% (python3 ~/.claude/hooks/usage_cap.py cap <N>)",
-            soft_cap::pct(cap),
-            soft_cap::pct(r.usage),
-            soft_cap::pct(r.usage)
-        )
-    } else {
-        reason.trim().to_owned()
-    };
-    Ok((
-        said,
-        Some(soft_cap::SoftCap {
-            account: r.account,
-            usage: r.usage,
-            cap,
-        }),
-    ))
 }
 
 /// `l7r-gate pool-resume` from `cwd` (468 T140): the pause lifted; the tasks filed under it stay held, listed with the command that
