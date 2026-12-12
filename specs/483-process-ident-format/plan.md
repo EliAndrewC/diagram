@@ -20,7 +20,9 @@ Amended 2026-12-11 (spec US7): T15 revises the pilot (D12); after it T14, the fo
 
 Amended 2026-12-12 (spec US8): T29 writes the capture rules and closes the pilot's Q7 and Q10 gaps (D16); T30 makes the history
 quiz the decision quiz and reruns the pilot's until none is confidently wrong (D15), its last rerun after T29's edits; T31
-measures process-format's new ground and writes its stopping rule (D17), at any time. The pilot then goes back to the GM (FR-034).
+measures process-format's new ground and writes its stopping rule (D17), at any time before T33. T33, after all three, converts one
+more ident to their rules without a quiz and quizzes it blind (spec US8 scenario 9, FR-035; D18). The pilot then goes back to the
+GM with the trial's verdict (FR-034).
 
 ## Technical Context
 
@@ -132,6 +134,16 @@ as `docs/records/measurements/2026-12-12/483-t31/findings.tsv` and `summary.md`;
 each named by the entry the task's "Decided by a measurement?" writes. The stopping rule is written from those counts as a section of process-format.md and a line of the agent's
 contract, each of its numbers a GUESS against them; T31's example (at most two fix rounds an ident, a third run's findings on
 text earlier runs saw going to the round arbiter, `make arbiter-ask`) is weighed first.
+
+**D18 - the validation trial (US8 scenario 9, FR-035; T33).** T33 starts only once T29, T30 and T31 have landed. Its builder first
+names the trial ident in T33's plan section with why, by scenario 9's criteria (the session's), before any of its files change;
+the plan names no ident now. The ident is converted to the new layout the pilot holds, by `docs/process/process-format.md` with
+T29's capture rules, no quiz run while it is written; process-format reviews it until D17's stopping rule ends the rounds. Then
+`make decision-quiz` runs on it once as a first run (D15: the reader and the control without history.md, the full-source control being the
+pilot's alone, FR-028),
+stored in its `measurements/quiz/`, and the grades are judged by scenario 9's two bars. The verdict and its figures go to
+pilot.md (FR-034). A fail files, through `make task-add`, the missing lesson's task and the next trial's; the next ident is again
+named with why before its files change.
 
 ## Review history
 
