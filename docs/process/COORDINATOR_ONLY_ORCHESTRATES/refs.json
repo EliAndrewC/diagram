@@ -56,6 +56,7 @@
     "specs/483-process-ident-format/archive/plan-done/007-T15-T15.md",
     "specs/483-process-ident-format/archive/plan-done/008-T16-T16.md",
     "specs/483-process-ident-format/archive/plan-done/010-T15-T15.md",
+    "specs/483-process-ident-format/archive/plan-done/011-T22-T22.md",
     "specs/483-process-ident-format/archive/tasks-done/001-T01-T11.md",
     "specs/483-process-ident-format/pilot.md",
     "specs/483-process-ident-format/pilot/01-blocks-2026-12-08.md",
@@ -144,6 +145,522 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/guard/src/guards/coordinator_hooks.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "docs/process/audits/lane-end-carry-tries.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/461-landing-lane/archive/plan-done/011-T101-T147.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/002-T60-T152.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/111-T255-T255.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/464-develop-to-main-tier/archive/tasks-done/003-T44-T125.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/477-lane-builder-followups/arbiter.jsonl"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/054-T309-T309.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/080-T306-T306.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/089-T334-T334.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/132-T306-T306.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/477-lane-builder-followups/plan-review.json"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/477-lane-builder-followups/request.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/481-guard-process-idents/archive/tasks-done/004-T20-T20.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/481-guard-process-idents/archive/tasks-done/007-T10-T10.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/483-process-ident-format/archive/tasks-done/006-T15-T15.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/483-process-ident-format/request.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "specs/483-process-ident-format/tasks.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "461 T129"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "461 T148"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "461 T203"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "461 T255"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "461 T260"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "462 T626"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "464 T84"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "470 T13"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "470 T102"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "477 T272"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "477 T273"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "477 T306"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "477 T309"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "477 T334"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "481 T02"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "481 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "481 T20"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "483 T06"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source.md",
+      "name": "483 T15"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-no-history.md",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
+      "name": "docs/process/WHO_MAY_WRITE_WHERE/decision.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
+      "name": "docs/process/audits/lane-end-carry-tries.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
+      "name": "461 T129"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
+      "name": "461 T148"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
+      "name": "461 T255"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
+      "name": "461 T260"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
+      "name": "464 T84"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
+      "name": "470 T13"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
+      "name": "477 T272"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
+      "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/grades.md",
+      "name": "477 T272"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/grades.md",
+      "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/449-rust-codebase/archive/tasks-done/003-T222-T288.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/plan-done/011-T101-T147.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/plan-done/021-T128-T176.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/plan-done/022-T177-T214.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/plan-done/029-T255-T255.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/plan-done/040-T260-T260.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/002-T60-T152.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/035-T148-T148.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/100-T203-T203.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/111-T255-T255.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/115-T254-T254.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/122-T260-T260.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/461-landing-lane/archive/tasks-done/123-T265-T265.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/462-efficiency-backlog/tasks-done.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/463-develop-branch-layout/tasks-done.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/464-develop-to-main-tier/archive/tasks-done/003-T44-T125.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/464-develop-to-main-tier/archive/tasks-done/037-T130-T130.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/468-landing-lane-pipeline/archive/tasks-done/004-T77-T90.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/470-builder-throughput/plan-done.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/470-builder-throughput/tasks-done.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/476-step-11-shakedown/tasks-done.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/arbiter.jsonl"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/080-T306-T306.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/089-T334-T334.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/114-T362-T362.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/120-T356-T356.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/121-T363-T363.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/122-T373-T373.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/123-T352-T352.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/074-T272-T272.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/120-T329-T329.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/124-T238-T238.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/132-T306-T306.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/139-T324-T324.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/archive/tasks-done/141-T334-T334.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/plan-review.json"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/477-lane-builder-followups/request.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/479-process-idents/tasks-done.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/481-guard-process-idents/archive/tasks-done/004-T20-T20.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/481-guard-process-idents/archive/tasks-done/007-T10-T10.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/arbiter.jsonl"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/archive/plan-done/006-T15-T15.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/archive/plan-done/008-T16-T16.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/archive/tasks-done/001-T01-T11.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/archive/tasks-done/002-T11-T11.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/archive/tasks-done/006-T15-T15.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/pilot.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/plan.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/request.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/request/01-the-question-2026-12-07.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/request/02-the-gm-s-review-of-the-pilot-2026-12-09.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/spec.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/483-process-ident-format/tasks.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "specs/484-docs-dev-cleanup/archive/tasks-done/001-T01-T38.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "461 T129"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "461 T148"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "461 T203"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "461 T255"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "461 T260"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "462 T626"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "464 T84"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "468 T81"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "470 T13"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "470 T102"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "477 T272"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "477 T273"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "477 T306"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "477 T309"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "477 T334"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "479 T02"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "479 T17"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "481 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "481 T20"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "483 T10"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
+      "name": "483 T15"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
