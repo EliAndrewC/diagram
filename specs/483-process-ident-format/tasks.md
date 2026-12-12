@@ -45,6 +45,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       folded in: make decide's lint (rust/gate/crates/plan/src/plan/lint.rs: a GM quote, a figure the request lacks, the GM's words only on the task line, every finding in one run) cites no process ident either; 483 T45 ruled it out of PLAN_REVIEWED_BEFORE_TICK (other_holds) - its home with the deferral form's
 - [ ] T47 [kind: docs/tooling] the third trial's second and last process-format fix round on PLAN_REVIEWED_BEFORE_TICK (stopping rule): the 15 findings of run 2 (/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/prbt-pf-verdict-2.md), 4 of them tested behaviors still unstated - each from its source; then the session runs the one decision quiz the GM asked for
       research: rendering
+- [ ] T48 [kind: docs/tooling] two process-format additions from the third trial's quiz (2026-12-12): every quantity the card or why.md names states its value and its basis (a GUESS or a measurement, as history.md says) - the texts cap's prune order and GUESS stood only in history.md, a tested behavior the T44 check had in its bundle; and ident.json's measurement agrees with what the code and history cite (its null beside the code's 728 KB sizing comment made the control reader confidently wrong); plus the withdrawal of 451 T261 into PLAN_REVIEWED_BEFORE_TICK's history.md, and 477 T398's plan section and judge.rs stop attributing the session's words ('a dispatch, a filing, an owed item closed') to the GM
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
