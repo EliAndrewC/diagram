@@ -12,11 +12,12 @@
 
 **Input**: `request.md`, whole: the GM's proposal of 2026-12-12 (its first quotation, cited here as "the proposal"), the measurement
 below it, "Approval and order (2026-12-12)" and "The GM on the existing task categories (2026-12-12)". This spec points to them and
-quotes only a short phrase a requirement rests on. Four specifics of the conversion kind are the coordinating session's proposals,
-which the GM approved in general ("your suggestions also seem good ... all four of your suggestions for cutting time ... we should
-probably do those", the proposal) and by approving this feature: the source notes, cheap checks first, the quiz on a sample, and the
-rule that a kind skips the plan review only where it names the close-out replacing it. They are the session's design under his
-approval, not his words; the session's answer itself is in neither 485's nor 483's request.md. The scope - the framework and one
+quotes only a short phrase a requirement rests on. Four specifics are the coordinating session's design under the GM's approval,
+not his words, and the session's answer itself is in neither 485's nor 483's request.md. Two of them, the source notes and cheap
+checks first, are among his four cuts (477 T410 and T409), which he approved ("all four of your suggestions for cutting time, in
+particular, seem good. So I do think that we should probably do those", the proposal). The other two, the quiz on a sample and the
+rule that a kind skips the plan review only where it names the close-out replacing it, rest on his approval of this feature and of
+the session's suggestions in general ("your suggestions also seem good", the proposal) alone. The scope - the framework and one
 kind, the other kinds later amendments - is the session's dispatch of 2026-12-12, following his order ("Starting with the process
 decision conversion kind ... And then we will want to do other types of tasks").
 
@@ -56,24 +57,28 @@ and a close-out. A task of no named kind runs today's procedure.
 
 **Acceptance Scenarios**:
 
-1. Each kind's procedure is written in one place, one file a kind (where is the plan's), in three parts: the opening check; the
+1. Each kind's procedure is written in one place, one file a kind (this spec's choice; where is the plan's), in three parts: the opening check; the
    working checklist, its steps in order, each with the pitfall it avoids beside it; and the close-out, naming what runs and what
    result closes the task.
 2. A task of no named kind - every task filed before this feature, and any task filed without one - runs the default, today's
    procedure unchanged: the plan section, its Approach block, `make decide`, the plan review, the tick's and the push's hold
    (`PLAN_REVIEWED_BEFORE_TICK`), and today's close. The default opening check is the plan review (the GM: "which by default is the
    plan review", the proposal).
-3. A task carries its kind where it is filed (its task line and its queue entry; how is the plan's), and its builder's brief
+3. A task carries its kind where it is filed (its task line and its queue entry, this spec's choice; how is the plan's), and its builder's brief
    carries its kind's procedure in place of the default's opening steps.
 4. EXCEPTION (the session's design under the GM's approval, for `spec-fidelity` to rule on): a kind's procedure replaces the
-   default's opening - the plan section and its Approach block, `make decide` and the plan review (the GM's "our normal planning
-   and plan review", the proposal) - only when it names the close-out that replaces the plan review's judgment. A kind naming none
-   keeps the plan review as its opening check, whatever else its procedure says. Where a kind replaces it, the gates that ask the
-   plan review today (`make decide`, `plan-delta`, the tick's and the push's hold) ask that kind's named close-out instead, recorded
-   as the plan review's verdict is (how is the plan's).
-5. A kind's close-out replaces the plan review only. The claims triage and the lane's mechanical checks (`make quick`, the gate)
-   stand for every kind in this first cut (this spec's choice, the simpler route: the dispatch names the plan review alone; whether
-   a kind's close-out may also replace the claims triage is for a later amendment).
+   default's opening - the plan section and its Approach block, `make decide` and the plan review (the GM: "I would be a little
+   surprised if the task itself needs our normal planning and plan review and validation", the proposal) - only when it names the
+   close-out that replaces the plan review's judgment. A kind naming none keeps the plan review as its opening check, whatever else
+   its procedure says. Where a kind replaces it, the gates that ask the plan review today (`make decide`, `plan-delta`, the tick's
+   and the push's hold) ask that kind's named close-out instead, recorded as the plan review's verdict is. Where that hold sits -
+   at the hand-in, or at the tick and the push alone, since the close-out may be run by the session after the builder hands in (as
+   483 T33's process-format and quiz were) - is the plan's.
+5. EXCEPTION (this spec's, for `spec-fidelity` to rule on): in this first cut a kind's close-out replaces the plan review only; the
+   claims triage and the lane's mechanical checks (`make quick`, the gate) stand for every kind. The GM proposed more: "instead of
+   the validation at the end, we have different categories of tasks having their own way of being closed out" (the proposal). The
+   claims triage is kept here because the dispatch named the plan review alone as what a kind skips; whether a kind's close-out
+   also replaces the claims triage is for a later amendment, and the lane's mechanical checks are no review.
 
 ### User Story 2 - The process-decision conversion kind (Priority: P1)
 
@@ -143,7 +148,8 @@ not settled here.
 - **FR-003**: A task carries its kind on its task line and queue entry, and its brief carries its kind's procedure (US1 scenario 3).
 - **FR-004**: A kind replaces the plan section, `make decide` and the plan review only where its procedure names the close-out
   that replaces the plan review; the gates asking the plan review ask that close-out instead (US1 scenario 4, an EXCEPTION for
-  `spec-fidelity`). The claims triage and the lane's mechanical checks stand (US1 scenario 5).
+  `spec-fidelity`). The claims triage and the lane's mechanical checks stand in this first cut (US1 scenario 5, an EXCEPTION for
+  `spec-fidelity`).
 - **FR-005**: The process-decision conversion kind: opening check, process-format.md read before the first edit; working
   checklist, the three steps of US2 scenario 2; close-out, process-format under its stopping rule and the decision quiz on the
   sample of US2 scenario 4 (1 in 5 past the trial, GUESS).
