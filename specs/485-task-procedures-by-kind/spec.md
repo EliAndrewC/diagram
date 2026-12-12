@@ -66,19 +66,19 @@ and a close-out. A task of no named kind runs today's procedure.
    plan review", the proposal).
 3. A task carries its kind where it is filed (its task line and its queue entry, this spec's choice; how is the plan's), and its builder's brief
    carries its kind's procedure in place of the default's opening steps.
-4. EXCEPTION (the session's design under the GM's approval, for `spec-fidelity` to rule on): a kind's procedure replaces the
+4. EXCEPTION (the session's design under the GM's approval; ruled legitimate by `spec-fidelity` in round 1): a kind's procedure replaces the
    default's opening - the plan section and its Approach block, `make decide` and the plan review (the GM: "I would be a little
    surprised if the task itself needs our normal planning and plan review and validation", the proposal) - only when it names the
    close-out that replaces the plan review's judgment. A kind naming none keeps the plan review as its opening check, whatever else
-   its procedure says. Where a kind replaces it, every gate that asks the plan review today asks that kind's named close-out
-   instead, recorded as the plan review's verdict is. The gates are found from the verdict store and `plan decided`, by every
+   its procedure says. Where a kind replaces it, every gate that asks the plan review today stops asking it for that kind's tasks;
+   each gate but the builder-stop hold asks that kind's named close-out instead, recorded as the plan review's verdict is. The gates are found from the verdict store and `plan decided`, by every
    caller of `grep -rln "plan_verdict\|plan-verdict\|plan_review\|plan_reviewed\|plan decided\|plan_decided" rust scripts
    Makefile`; at 6c91b811aa that search names, among others, `make decide` and `plan-delta` (rust/gate/crates/plan), the tick's and
    the push's hold (rust/guard/shared/src/checks/planhold.rs), the landing's first pass (rust/gate/crates/land/src/land/ready.rs)
    and the builder-stop hold (rust/guard/src/guards/builder_stop_hooks.rs), which holds a briefed builder's stop while its task has
    no current CLEAR verdict and already lets one class of task, those past review tier `builder`, skip the plan section, `make
-   decide` and the plan review (461 T171). Where that hold sits -
-   at the hand-in, or at the tick and the push alone, since the close-out may be run by the session after the builder hands in (as
+   decide` and the plan review (461 T171). Whether the builder-stop hold asks the kind's close-out instead (a hold at the
+   hand-in) or the close-out is held at the tick and the push alone, since the close-out may be run by the session after the builder hands in (as
    483 T33's process-format and quiz were) - is the plan's.
 5. A kind's close-out replaces the default's close-out too (the GM: "instead of the validation at the end, we have different
    categories of tasks having their own way of being closed out", the proposal): what runs at a kind's close is what its close-out
@@ -148,7 +148,8 @@ not settled here.
   arbiter's ruling binds, and no plan review is asked in its place.
 - A conversion task's declared scope is wider than one decision (US2 scenario 5): the opening check refuses it and the task runs
   the default (US2 scenario 1). How a diff that grows past the declared scope after the opening is caught is the plan's.
-- A conversion not in the quiz's sample closes on process-format's verdicts alone (US2 scenario 4).
+- A conversion not in the quiz's sample closes on process-format's verdicts and the process claims triage, with no quiz (US2
+  scenarios 3 and 4).
 
 ## Requirements
 
@@ -158,8 +159,10 @@ not settled here.
   review (US1 scenario 2).
 - **FR-003**: A task carries its kind on its task line and queue entry, and its brief carries its kind's procedure (US1 scenario 3).
 - **FR-004**: A kind replaces the plan section, `make decide` and the plan review only where its procedure names the close-out
-  that replaces the plan review; every gate asking the plan review, found by US1 scenario 4's search and the builder-stop hold
-  among them, asks that close-out instead (US1 scenario 4, ruled legitimate in round 1). A kind's close-out replaces the default's
+  that replaces the plan review; every gate asking the plan review, found by US1 scenario 4's search, stops asking it for that
+  kind's tasks, and each but the builder-stop hold asks that close-out instead; whether the builder-stop hold asks the close-out
+  (a hold at the hand-in) or the close-out is held at the tick and the push alone is the plan's (US1 scenario 4, ruled legitimate
+  in round 1). A kind's close-out replaces the default's
   close-out too, its claims triage included; the lane's mechanical checks stand for every kind (US1 scenario 5).
 - **FR-005**: The process-decision conversion kind: opening check, the task's declared scope checked to be one decision's
   directory and its citing comments, and process-format.md read, before the first edit; working checklist, the three steps of US2
@@ -188,9 +191,12 @@ not settled here.
 ## Review history
 
 - 2026-12-12, round 1: CHANGES REQUIRED, 3 items (claims triage the kind's choice; builder-stop hold among gates; opening check checks the scope), applied.
+- 2026-12-12, round 2: CHANGES REQUIRED, 2 items (unsampled conversion still triaged; builder-stop hold stops asking review), applied.
 
 ## Assumptions
 
-- A conversion is recognizable from its task line or its files (the decision's directory under `docs/process/`) well enough to
-  check its kind against its diff (FR-006); where it is not, the kind is the filer's word and the plan says so.
+- A conversion's declared scope - its task line's decision and its declared files (the decision's directory under
+  `docs/process/` and the comment lines citing it) - is readable well enough for the opening check to check it (FR-006); the
+  opening check never falls back to the filer's word. A diff that grows past the declared scope after the opening is the plan's
+  to catch (Edge Cases).
 - The process-format agent and `make decision-quiz` stay as 483 left them; this feature changes when they run, not what they judge.
