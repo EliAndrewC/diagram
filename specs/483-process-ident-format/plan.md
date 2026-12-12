@@ -88,7 +88,6 @@ only when an ident's history.md changes, and reuses its stored questions.
 - `plan/01-t09.md`
 - `plan/02-t10.md`
 - `plan/03-t13.md`
-- `plan/04-t17.md`
 - `plan/05-t18.md`
 - `plan/06-t19.md`
 - `plan/07-t20.md`
