@@ -923,6 +923,9 @@
       ],
       "T386": [
         "plan-done/146-T386-T386.md"
+      ],
+      "T418": [
+        "plan-done/148-T418-T418.md"
       ]
     },
     "tasks-done.md": {
@@ -2185,7 +2188,8 @@
       "plan-done/144-T403-T403.md",
       "plan-done/144-T407-T407.md",
       "plan-done/145-T417-T417.md",
-      "plan-done/146-T386-T386.md"
+      "plan-done/146-T386-T386.md",
+      "plan-done/148-T418-T418.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T02-T18.md",

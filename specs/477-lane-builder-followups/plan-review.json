@@ -3370,6 +3370,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T391 (477 T389's after-measurement: the first three spec-cycles run with the ask frozen at their start)": {
+   "sha256": "b892f87b0f6aaf28066fc62705bac90b0190c359e524a1e5d8606a526128bd4c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T391 Approach (checklist part A)": {
+   "sha256": "6c222ad65fe7b96cced741a4b9adbb2e121d6b0c08c9a001bf3dcc8857be9380",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10811,6 +10823,46 @@
    ],
    "tasks": [
     "T415"
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T391 (477 T389's after-measurement: the first three spec-cycles run with the ask frozen at their start)",
+    "### T391 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-T391-1",
+     "summary": "The figures are recorded under LATER_ROUND_READS_DIFF/measurements.jsonl (the ident review_round_hooks.rs cites), not a new ident; the freeze's own ident is left to T392.",
+     "class": "within",
+     "why": "Where a measurement is recorded is placement inside the GM's ask that process decisions be measured under an existing or new ident 'whatever makes the most sense' (2026-12-09, 2026-12-10); nothing measured is dropped."
+    },
+    {
+     "id": "D-T391-2",
+     "summary": "Two spans per cycle: launch/resume to reply, and first draft's reply to last reply, the second matching the span 483's before was read over.",
+     "class": "within",
+     "why": "A measurement method that adds a span and makes the comparison against the before like for like; it measures more than the task line asks, not less."
+    },
+    {
+     "id": "D-T391-3",
+     "summary": "No code change; the freeze kept, the record saying the lower rounds/minutes cannot be credited to the freeze (T390 landed in the same window, three cycles against one).",
+     "class": "within",
+     "why": "T391 is the after-measurement of the freeze the GM asked to build now (2026-12-12, RN-187's fixes); keeping it and recording 'left for more data' honestly is what his measure-then-review process asks (2026-12-09), not a narrowing of the freeze."
+    },
+    {
+     "id": "D-T391-4 (Approach 4)",
+     "summary": "The first spec's round 1 is read from the transcripts and commit times because its 485-r1-* reply files were overwritten by the amendment's round 1.",
+     "class": "within",
+     "why": "A source substitution for one cycle's round 1, with the order of events cross-checked; the figure is still measured."
+    },
+    {
+     "id": "D-T391-5 (Found and left)",
+     "summary": "Two guard defects seen in the measured cycles (a plan round misrouted to spec-fidelity-verify; the later-round preamble quoting STOPPED as the previous verdict) are not fixed in this measurement task but filed as T431 and T432, landing before T392.",
+     "class": "within",
+     "why": "Both are real defects, and neither is left unfixed: each is filed as its own task and ordered before the next step (T392). A measurement task not carrying a guard's routing fix is task scoping, not a narrowing of anything the GM asked."
+    }
    ]
   }
  ]

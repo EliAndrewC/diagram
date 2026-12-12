@@ -15,3 +15,9 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 | guard | what it does | escape |
 |---|---|---|
 | `review_round_hooks.rs` | a later `spec-fidelity` round is handed the diff and routed to `spec-fidelity-verify`; refused first when the feature still carries the OLD value of something the change moved (`make stale-terms`); a plan review's rounds are counted per task by its own heading or a bundle's heading listing it (`### Ta, Tb, Tc (bundle)`), so a bundle's rounds count once under the task the mark names (451 T141) | `REVIEW_ROUND_OK`, `STALE_TERMS_OK` |
+
+## 2026-12-12: the frozen ask's after-measurement (477 T391)
+
+Measured by 477 T391, its label kept: the first three spec-cycles run with `REQUEST_AT=<START>` (477 T389, which this ident's guard
+carries), recorded as `measurements.jsonl` line 1 from `docs/records/measurements/2026-12-12/477-t391-frozen-spec-cycles/`. No
+rule changed.

@@ -57,7 +57,11 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T429 [kind: local/tooling] the archive index merge keeps a part's old name when the other side renamed it in an earlier merge (477 T383's finding, 2026-12-12: the root of T381's dangling 097-T343-T343) - T381's spec-lint check catches the result; fix the merge rule (rust/gate archive merge resolve) so the renamed part's old entry is dropped, red-first; withdraw if T381 (bd37fc6404) already changed the rule
       research: rendering
+- [ ] T431 [kind: mechanism/tooling] a spec-cycle's plan-review round 2, dispatched in spec-cycle.md's one MODE 2 form, is rewritten by rust/guard/src/guards/review_round_hooks.rs as a spec VERIFY round (spec-fidelity-verify, the spec's FAITHFUL as previous verdict, 'round 1 of a new pass'); 485's first plan 2026-12-12: returned unreviewed 19:38:49Z-19:39:04Z, re-sent with REVIEW_ROUND_OK 19:41:43Z, about 3.5 min lost (docs/records/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md)
+      research: rendering
 - [ ] T430 [kind: local/tooling] check-tool-signals red in check-2433's hooks-test: rust/gate/crates/checks/src/checks/procedures.rs records check-procedures (485 T02), which scripts/tool-registry.json lacks - add its row with its kind and what it does
+      research: rendering
+- [ ] T432 [kind: mechanism/tooling] rust/guard/src/guards/review_round_hooks.rs's later-round preamble quotes a spec-cycle's STOPPED reply as the previous verdict and counts the round as 'round 1 of a new pass after FAITHFUL'; 485's first spec rounds 2 and 3 (2026-12-12 19:10:13Z, 19:14:45Z), the judges rebuilding round 1's items by hand (/diagram/.git/l7r-spec-cycle/485-r2-fidelity.md, 485-r3-fidelity.md)
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
