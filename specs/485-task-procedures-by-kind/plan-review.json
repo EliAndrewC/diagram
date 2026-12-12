@@ -124,6 +124,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T02 (spec US1 scenarios 1-3, FR-001, FR-003; plan D1, D2: the procedure tag and the one reader of a procedure file, which T03's brief and T04's gates read)": {
+   "sha256": "78baf81153eb89eb3c15a6b751282edbd3c6e1f6fe8cc290564630015d85a367",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "cd75e12e77c0d7a38934ab4cefb67046783e60d8b149c7216a00f5ffc91921c6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -785,6 +797,126 @@
      "summary": "Functions moved whole for the 1,000-line bar.",
      "class": "within",
      "why": "Code discipline; no behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "## Decisions",
+    "## Review history",
+    "## Summary",
+    "### T02 (spec US1 scenarios 1-3, FR-001, FR-003; plan D1, D2: the procedure tag and the one reader of a procedure file, which T03's brief and T04's gates read)",
+    "### T02 Approach (checklist part A)",
+    "(removed) ### T03 (spec US1 scenario 3, US2 scenarios 1 and 5, FR-003, FR-006, SC-001, SC-003: the brief carries the procedure, after its opening check)",
+    "(removed) ### T03 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary",
+     "summary": "Summary restated to match D3: the brief names the procedure's parts, counts and file, in place of the default's opening steps where it replaces the plan review, beside them where it does not.",
+     "class": "within",
+     "why": "Restates D3 and FR-002/FR-004; decides nothing D3 does not."
+    },
+    {
+     "id": "D3-names-not-prints",
+     "summary": "The brief carries a replacing procedure by naming its three parts, their item counts and its file (read whole by the builder), not by printing the file's text; the plan's reading of SC-003's 'carries'.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked that each kind of task have its own checklist, opening check and close-out that the task follows, to save time and tokens; he said nothing about the brief's text. The builder still gets the whole procedure (it is told to read the file whole) and does not get the default's plan-section/decide/plan-review lines, which is SC-003's point. Printing ~6,000 characters in every brief would spend the tokens the request is trying to save and would be refused on a second brief by the standing shared-prompt-in-file rule. Ruled the same way on T03 in its round 1. No part of the procedure is withheld from the builder, so the purpose is intact."
+    },
+    {
+     "id": "D3-replaces-nothing",
+     "summary": "For a 'replaces: nothing' procedure the brief names its three parts beside the default's plan-section, decide and plan-review lines, with today's STOP POINT.",
+     "class": "within",
+     "why": "FR-003 (the brief carries its kind's procedure) together with FR-004/SC-002 (a kind with no replacing close-out keeps the plan review)."
+    },
+    {
+     "id": "D4-scope-records",
+     "summary": "The opening check's admitted scope beyond the ident's directory and citing files is narrowed from all of specs/<feature>/ to the records make targets write: tasks.md and the plan stub (make task-add) and plan-review.json (make procedure-close).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005/FR-006 bound a conversion to one decision's directory and its citing comments. A task cannot exist without its task line and plan stub, or close without its close-out row, so those tool-written records cannot physically be outside its footprint; admitting them does not let a conversion reach other work. This is strictly tighter than the earlier CLEAR text, which admitted every file under specs/<feature>/."
+    },
+    {
+     "id": "D4-T10",
+     "summary": "T03 as built admits any file under specs/<feature>/; T10 narrows the opening check to D4's scope.",
+     "class": "within",
+     "why": "A filed task that brings the build into line with the spec. D6's close-out diff check holds the narrower scope in the meantime, so the looser opening check passes no bad work through to the tick or push."
+    },
+    {
+     "id": "D5-quiet-only-at-stop",
+     "summary": "A caller found beyond the listed gates is handled through 'plan decided'; it stays quiet only where it is a hold at the builder's stop or the hand-in.",
+     "class": "within",
+     "why": "Tightens the earlier 'through plan decided or quiet'. FR-004: every gate but the builder-stop hold (equated with a hold at the hand-in) asks the close-out instead."
+    },
+    {
+     "id": "D6-records-excluded",
+     "summary": "The close-out diff check excludes only the make-target records D4 names (task-add's tasks.md line and plan stub, procedure-close's plan-review.json row) plus claims-index.json, instead of all of specs/<feature>/.",
+     "class": "within",
+     "why": "Tightening that brings the diff check into line with D4 and FR-006."
+    },
+    {
+     "id": "D6-path-alone",
+     "summary": "The diff check tells a make target's write from a builder's hand edit by path alone; other hand edits of tasks.md or plan.md in a conversion are an accepted limit of the first cut (a GUESS, revisited if a trial shows one).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request and FR-006 bound a conversion's declared scope. The diff check is enforcement added in round 1, and the limit concerns only the two record files that every conversion necessarily touches. It does not let a conversion change code, decisions or other docs without the plan review. A hand edit of another plan block still leaves that block owing its per-block review at the tick and the push, and a hand-edited task line still meets the tick's line checks. The earlier CLEAR text admitted all of specs/<feature>/, so this is narrower than what was already accepted. The purpose (a conversion cannot be used to skip the plan review for other work) holds."
+    },
+    {
+     "id": "T02-reader",
+     "summary": "l7r_shared::procedure (of, tagged over change_kind::placed, parse, find returning Some/None/refused, check); 'l7r-gate check procedures' run by make quick after check process-idents; task-add PROCEDURE= and queue-add PROCEDURE= copying the tag as procedure=<name>.",
+     "class": "within",
+     "why": "Implements plan D1/D2 and FR-001/FR-002/FR-003 as written."
+    },
+    {
+     "id": "T02-recorder-by-name",
+     "summary": "'Names no recorder command' is checked as make procedure-close absent from the Close-out.",
+     "class": "within",
+     "why": "D2's rule, using D6's one recorder; US1 scenario 4: no replacement named, no skip."
+    },
+    {
+     "id": "T02-file-shape",
+     "summary": "Exactly three ## headings in order (a fourth refused), one replaces: line under the first, each part at least one top-level list line; nested lines never refused; ## inside a code fence is no heading.",
+     "class": "within",
+     "why": "D2's file shape made checkable. It does not require a pitfall under each step, but FR-001's pitfalls are content written in T01's file, and the GM asked for 'specific instructions for avoiding some of the pitfalls', not a pitfall under every step."
+    },
+    {
+     "id": "T02-name-charset",
+     "summary": "A procedure name is lowercase letters, digits and hyphens, so CLAUDE.md is not a procedure and a name cannot reach outside the directory.",
+     "class": "within",
+     "why": "An implementation choice inside D1/D2."
+    },
+    {
+     "id": "T02-bundle-one-procedure",
+     "summary": "queue-add refuses a bundle whose lines name different procedures; an unreadable tag is refused naming the line.",
+     "class": "within",
+     "why": "One entry is one brief and one procedure (FR-003); it matches the brief T03 built."
+    },
+    {
+     "id": "T02-entry-field",
+     "summary": "procedure= is written after files= and before waits=; the serde field defaults empty, so old records still read.",
+     "class": "within",
+     "why": "Format detail; a line with no tag runs the default (FR-002)."
+    },
+    {
+     "id": "T02-guide-part",
+     "summary": "The shared crate's guide row goes in a new part 05-shared-more.md because 02-shared.md is near the size bar.",
+     "class": "within",
+     "why": "Documentation placement, not a fidelity matter."
+    },
+    {
+     "id": "T02-found-left-T08",
+     "summary": "The checks and task crates' CLAUDE.md index rows are left out for room; filed as T08, landing before T05.",
+     "class": "within",
+     "why": "A filed documentation-index gap, ordered before T05; it narrows nothing the GM asked for."
+    },
+    {
+     "id": "removed-T03",
+     "summary": "T03 and T03 Approach removed from plan.md to plan-done.md by the FR-044 archive (generated line present).",
+     "class": "within",
+     "why": "Feature 375 FR-044: finished sections of a ticked task with a CLEAR verdict leave the plan, and a removed section owes no review. T03's blocks carried CLEAR."
     }
    ]
   }

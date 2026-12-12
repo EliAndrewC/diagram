@@ -973,6 +973,7 @@ fn a_blame_whose_git_did_not_start_ages_no_line() {
     assert!(!super::ages(&p, at).is_empty());
 }
 
+mod procedure;
 mod said;
 mod staged_box;
 mod walk;

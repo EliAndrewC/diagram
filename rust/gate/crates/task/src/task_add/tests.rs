@@ -890,6 +890,7 @@ mod follow;
 mod in_flight;
 mod kind;
 mod md_size;
+mod procedure;
 mod programs;
 mod regresses;
 mod released;

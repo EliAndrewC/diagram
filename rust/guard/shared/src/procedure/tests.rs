@@ -1,0 +1,137 @@
+//! 485 T02: the procedure tag read and placed, a procedure file's three parts and `replaces:` line checked, a name found by its
+//! file or US3's list.
+
+use super::{check, find, is_name, of, parse, tagged, Replaces, DIR, LISTED};
+
+/// A file of T01's shape (`process-decision-conversion.md`): prose and a PROCESS comment before the first part, pitfall lines nested
+/// under the steps of every part, the Close-out's among them (T01's closing builder: the reader must accept those).
+const WHOLE: &str = "# The x procedure\n\nLoad this file when: ...\n\n<!-- PROCESS: GUESS -->\n\n## Opening check\n\nreplaces: plan review\n\nRun first.\n\n- The task line names one ident.\n  - A change past it is not of this kind.\n\n## Working checklist\n\n- Read each source once.\n  - Pitfall: reading took 30%.\n\nThe builder hands in.\n\n## Close-out\n\n<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->\n\n- process-format under its stopping rule.\n  - Pitfall: 27 of 31 findings fell on old text.\n- The record: `make procedure-close F=<feature> T=<task>`.\n";
+
+#[test]
+fn a_whole_file_is_read_into_its_three_parts_its_pitfalls_kept() {
+    let p = parse("x", WHOLE).unwrap();
+    assert_eq!((p.name.as_str(), p.replaces), ("x", Replaces::PlanReview));
+    assert!(p.parts[0].contains("replaces: plan review") && p.parts[0].contains("- The task line"));
+    assert!(p.parts[1].contains("  - Pitfall: reading took 30%.") && !p.parts[1].contains("## "));
+    assert!(p.parts[2].contains("  - Pitfall: 27 of 31") && p.parts[2].ends_with("T=<task>`.\n"));
+    // replaces: nothing asks no recorder
+    let p = parse(
+        "y",
+        &WHOLE
+            .replace("plan review\n", "nothing\n")
+            .replace("make procedure-close", "make x"),
+    )
+    .unwrap();
+    assert_eq!(p.replaces, Replaces::Nothing);
+    // a heading inside a fence is the part's text, no heading
+    let fenced = WHOLE.replace("The builder hands in.", "```\n## Not a part\n```");
+    assert!(parse("x", &fenced).unwrap().parts[1].contains("## Not a part"));
+}
+
+#[test]
+fn each_part_missing_or_out_of_order_and_each_bad_replaces_line_is_refused() {
+    let refused = |text: &str| parse("x", text).unwrap_err();
+    assert_eq!(refused("# x\n"), "its `## ` headings are none, not the three parts in order: Opening check, Working checklist, Close-out");
+    let swapped = WHOLE
+        .replace("## Working checklist", "## TEMP")
+        .replace("## Close-out", "## Working checklist")
+        .replace("## TEMP", "## Close-out");
+    assert!(refused(&swapped)
+        .starts_with("its `## ` headings are Opening check, Close-out, Working checklist,"));
+    assert!(
+        refused(&WHOLE.replace("## Close-out", "## Close-out\n\n- a\n\n## More"))
+            .contains("Close-out, More, not")
+    );
+    assert_eq!(
+        refused(&WHOLE.replace("replaces: plan review\n", "")),
+        "no `replaces:` line under `## Opening check`: write `replaces: plan review` or `replaces: nothing`"
+    );
+    assert_eq!(
+        refused(&WHOLE.replace("replaces: plan review", "replaces: the review")),
+        "`replaces: the review` under `## Opening check` says neither `plan review` nor `nothing`"
+    );
+    assert_eq!(
+        refused(&WHOLE.replace("Run first.", "replaces: nothing")),
+        "2 `replaces:` lines under `## Opening check`: write one"
+    );
+    // a replaces: line under another part is no opening's
+    assert!(refused(
+        &WHOLE
+            .replace("replaces: plan review\n", "")
+            .replace("- Read each", "replaces: nothing\n- Read each")
+    )
+    .starts_with("no `replaces:` line"));
+    assert_eq!(
+        refused(&WHOLE.replace(
+            "- Read each source once.\n  - Pitfall: reading took 30%.\n",
+            ""
+        )),
+        "`## Working checklist` holds no step (a list line `- `)"
+    );
+    assert_eq!(
+        refused(&WHOLE.replace("make procedure-close", "make done")),
+        "`replaces: plan review`, and its `## Close-out` names no `make procedure-close`, which records it as the plan review's verdict is: name it, or write `replaces: nothing`"
+    );
+}
+
+#[test]
+fn a_line_s_tag_is_read_and_written_after_its_leading_tags() {
+    assert_eq!(of("- [ ] T01 [kind: docs/tooling] x"), None);
+    assert_eq!(
+        of("- [ ] T01 [kind: docs/tooling] [procedure: process-decision-conversion] x"),
+        Some(Ok("process-decision-conversion".to_owned()))
+    );
+    assert_eq!(
+        of("x [procedure: Big One] y"),
+        Some(Err(
+            "`Big One` is no procedure name (lowercase letters, digits and hyphens)".to_owned()
+        ))
+    );
+    assert_eq!(
+        of("x [procedure: y"),
+        Some(Err("the tag [procedure: ...] has no closing `]`".to_owned()))
+    );
+    assert_eq!(
+        tagged("[bugfix] [kind: local/tooling] the gate", "tooling"),
+        "[bugfix] [kind: local/tooling] [procedure: tooling] the gate"
+    );
+    assert_eq!(
+        tagged("the gate", "research"),
+        "[procedure: research] the gate"
+    );
+    assert!(is_name("a-1") && !is_name("") && !is_name("CLAUDE") && !is_name("a_b"));
+}
+
+#[test]
+fn a_name_is_found_by_its_file_or_us3_s_list_and_refused_with_neither() {
+    let d = crate::tempdir::TempDir::new("guard-procedure-find");
+    let root = d.path();
+    // no directory: no file checked, a listed name runs the default, another is refused
+    assert_eq!(check(root), Ok(vec![]));
+    assert_eq!(find(root, LISTED[0]), Ok(None));
+    assert_eq!(
+        find(root, "conversion").unwrap_err(),
+        "`conversion` has no procedure file (docs/process/procedures/conversion.md) and is none of the kinds that run the default until theirs is written (research, implementation, tooling, documentation)"
+    );
+    assert!(find(root, "../x")
+        .unwrap_err()
+        .contains("is no procedure name"));
+    std::fs::create_dir_all(root.join(DIR)).unwrap();
+    std::fs::write(root.join(DIR).join("conversion.md"), WHOLE).unwrap();
+    std::fs::write(
+        root.join(DIR).join("CLAUDE.md"),
+        "# the index, no procedure\n",
+    )
+    .unwrap();
+    std::fs::write(root.join(DIR).join("notes.txt"), "no procedure\n").unwrap();
+    assert_eq!(
+        find(root, "conversion").unwrap().unwrap().replaces,
+        Replaces::PlanReview
+    );
+    assert_eq!(check(root), Ok(vec!["conversion".to_owned()]));
+    // a listed name with a file is read from it, and a broken file is refused by name
+    std::fs::write(root.join(DIR).join("research.md"), "# r\n").unwrap();
+    let why = "docs/process/procedures/research.md: its `## ` headings are none, not the three parts in order: Opening check, Working checklist, Close-out";
+    assert_eq!(find(root, "research").unwrap_err(), why);
+    assert_eq!(check(root), Err(vec![why.to_owned()]));
+}

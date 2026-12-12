@@ -56,6 +56,8 @@ pub mod owed_due;
 pub mod parked;
 pub mod pids;
 pub mod plan_text;
+// GUARD_EDIT_OK: feature 485 T02 - adding an operation, the procedure tag's reader (plan D1, D2)
+pub mod procedure;
 // GUARD_EDIT_OK: feature 468 T130 - adding an operation, the pool's hold for the GM's go (make pool-hold, the policy's skip)
 pub mod pool_hold;
 pub mod protocol;

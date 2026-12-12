@@ -8,6 +8,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/history/index.rs",
       "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
+    },
+    {
+      "file": "rust/guard/shared/src/procedure.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
+    },
+    {
+      "file": "rust/guard/shared/src/procedure.rs",
+      "citation": "/// PROCESS: `PLAN_REVIEWED_BEFORE_TICK` - A task is ticked, and its tick pushed, only on a current CLEAR review of the plan blocks it answers for"
     }
   ],
   "named_by": [
@@ -18,6 +26,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/history/index.rs",
+    "rust/guard/shared/src/procedure.rs",
     "specs/483-process-ident-format/archive/plan-done/027-T38-T40.md",
     "specs/483-process-ident-format/archive/plan-done/030-T45-T45.md",
     "specs/483-process-ident-format/archive/plan-done/031-T47-T47.md",

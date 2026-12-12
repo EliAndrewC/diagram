@@ -40,8 +40,8 @@ use crate::builder_brief::{feature_dir, task_line};
 use crate::builder_tree::{self, feature_key, refused, Pool};
 use crate::reply;
 
-const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"]\n";
-const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and a plain edit\n# does as well. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]\n";
+const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"] [PROCEDURE=<name>: the task line's own, which is copied with none given]\n";
+const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and a plain edit\n# does as well. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]\n";
 const RULE: &str = "  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\n";
 
 /// `dir` as a reader names it: its path under the clone.
@@ -813,6 +813,11 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     if let Some(why) = unmet_waits(p, &done, &key, &at, &entry, &boxed) {
         return no(why);
     }
+    let mut entry = entry;
+    match procedure::copied(&tasks, &entry.tasks, arg(9)) {
+        Ok(name) => entry.procedure = name,
+        Err(why) => return no(why),
+    }
     if let Some(why) = already_open(p, &dir, &at, &entry) {
         return no(why);
     }
@@ -822,7 +827,6 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
         text.push('\n');
     }
     let _ = writeln!(text, "{}", entry.text());
-    let mut entry = entry;
     entry.line = text.lines().count();
     entry.ordinal = queue::parse(&text).map_or(1, |all| {
         all.iter()
@@ -991,5 +995,6 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
     )
 }
 
+mod procedure;
 #[cfg(test)]
 mod tests;
