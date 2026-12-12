@@ -63,6 +63,16 @@ sources:
 - git show -s f6fd10bb69 (477 T273's commit message: the small doc edit route)
 - docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md (read only to word the questions with today's rule names)
 - docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json (read only to word the questions)
+- /diagram/.git/l7r-decision-quiz/COORDINATOR_ONLY_ORCHESTRATES/writer/bundle.md
+- docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json
+- rust/guard/src/guards/coordinator_hooks.rs
+- rust/guard/src/guards/coordinator_hooks/doc.rs
+- rust/guard/src/guards/coordinator_hooks/logs.rs
+- rust/guard/src/guards/coordinator_hooks/scratch.rs
+- rust/guard/src/guards/coordinator_hooks/unbriefed.rs
+- rust/guard/src/guards/coordinator_hooks/tests.rs
+- rust/guard/shared/src/tree/written.rs
+- rust/guard/shared/src/coordinator.rs
 
 ## Q1
 question: The guard judges only the main session (`main_session_alone`), passes every rule in a tree with no builder pool (`pool_required`), and keeps the carry rule (`carries`) in the hook rather than in the gate's own carry beside `LAND_HERE_OK`. Why each of these three choices?
