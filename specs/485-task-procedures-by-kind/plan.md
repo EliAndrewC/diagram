@@ -124,6 +124,7 @@ where 477 T409, still open, lands a tool for it, the procedure file names it ins
 ## Review history
 
 - 2026-12-12, round 1: CHANGES REQUIRED, 5 items (source notes at T410's path; unfiled kinds run default; diff held to declared scope; batched review skips every procedure; default brief checked, not byte-matched), applied.
+- 2026-12-12, round 2: FAITHFUL.
 
 ## Task sections
 
