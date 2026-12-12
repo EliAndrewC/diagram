@@ -319,6 +319,8 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
         reasons.extend(spec_lint::refusal(land, asked));
         // ...and the audit register's delta check, seconds, which no tier ran on the staged route (474 T40)
         reasons.extend(audit_register::refusal(land, asked));
+        // ...and a wording-only section the tick would refuse, over the tree's changed paths (483 T49)
+        reasons.extend(wording::refusals(asked, &d));
     }
     reasons.extend(record_refusal(asked));
     // ...and its message accounts for each task it names, completed or left open to a filed task (464 T69 (3))
@@ -986,6 +988,7 @@ mod review_again;
 mod since_base;
 mod spec_lint;
 mod staged;
+mod wording;
 
 #[cfg(test)]
 pub(super) mod tests;

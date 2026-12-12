@@ -53,6 +53,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T53 [kind: local/tooling] the next single-decision trial (the GM, 2026-12-12): after 485 T01-T04 land, convert ONE new process decision with 485's conversion procedure (its source notes, cheap checks first, process-format, the quiz sample), measure wall clock by phase against 483 T33's 50.5 min, and report to the GM before any batch of five
       research: rendering
+- [ ] T54 [kind: mechanism/tooling] make tick's wording-only check (rust/gate/crates/task/src/wording.rs changed_in_what_runs) reads every non-merge commit on HEAD since the task's make task-start (git rev-list --since), so in a lane batch a started wording-only task is refused for any other task's hand-in committed after its start; read the task's own hand-in commit (its done line on the pool log) in place of the window (seen 2026-12-12 by 483 T49, reading the code)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

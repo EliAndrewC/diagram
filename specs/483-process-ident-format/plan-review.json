@@ -4307,6 +4307,46 @@
      "why": "Fixing the trial's findings before any further roll-out follows the GM's 2026-12-12 'iterating one at a time until we feel like we're happy'. A quiz rerun after the decision changed follows FR-031's 'edited and its quiz rerun until none is confidently wrong'. The red-first figures carry a date and a command. The block's empty step table header decides nothing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T49 (483 T47's hand-in, 6db4007da4, declared its section `**Wording only.**`, went onto `staging` and was refused only at the lane's tick - \"it has no `make task-start` to read its commits from\" - ejected at lane-427 as repair r466, 2026-12-12)",
+    "### T49 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T49-a",
+     "summary": "The hand-in's first pass at base `staged` asks the tick's own wording-only check (wording::hand_in_refusal, behind both doors) for each task whose plan section declares **Wording only.**, reading the tree's changed paths against the base (git diff --name-only plus untracked files) in place of the commits since task-start.",
+     "class": "within",
+     "why": "This is the task line's ask verbatim: 'ask the same check at the hand-in's first pass, the tree's changed paths in place of the commits since task-start'. Sharing one check between tick and hand-in is how 'the same check' is honored."
+    },
+    {
+     "id": "T49-b",
+     "summary": "Asked only at `staged`; at the other bases the first pass already asks the tick's refusal.",
+     "class": "within",
+     "why": "The gap the task line names is the staged base, where 462 T592 gave no first pass of the tick's refusal; at the other bases the hand-in already refuses as the tick would, so the purpose (refused at hand-in, never ejected from a lane batch) holds everywhere. Nothing the task asked is left unasked."
+    },
+    {
+     "id": "T49-c",
+     "summary": "Order and failure mode: a path beyond the feature's records, dev/ and a glossary entry refuses first; else a missing task-start refuses; an unreadable start log refuses, never clears; both refusals name 'then run make builder-done again' and the start command with F=/T=.",
+     "class": "within",
+     "why": "The same two refusals the tick gives, made answerable at the hand-in; failing closed on an unreadable log keeps the check from passing work the tick would refuse. The allowed set is the tick's own (D137/D138), not a new one."
+    },
+    {
+     "id": "T49-d",
+     "summary": "The tick's own refusal keeps its text but names the same start command with F=/T=.",
+     "class": "within",
+     "why": "A wording change to the shared refusal so both doors name one command; no behavior of the tick changes."
+    },
+    {
+     "id": "T49-e",
+     "summary": "Found and left: the tick's wording check reads every non-merge commit since the task's start, so in a lane batch another task's hand-in can be counted against a started wording-only task; not fixed in T49, filed as T54, landing before the feature closes.",
+     "class": "within",
+     "why": "T49's ask is the hand-in's check, not the tick's commit attribution; the defect is not carried past the feature (T54 lands before close, no open task waits on it), so it is a separately filed fix of a known defect rather than one left in place."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -4720,6 +4760,18 @@
   },
   "### T48 Approach (checklist part A)": {
    "sha256": "17963474350408d12536a7a1ef52c4a61824a6be7701b8d93f684ac6a8c1be0b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T49 (483 T47's hand-in, 6db4007da4, declared its section `**Wording only.**`, went onto `staging` and was refused only at the lane's tick - \"it has no `make task-start` to read its commits from\" - ejected at lane-427 as repair r466, 2026-12-12)": {
+   "sha256": "beb94e827e991223b75f27e0ed162bcc6e3f6d9a3b6c2ef6d1a03d665223996b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T49 Approach (checklist part A)": {
+   "sha256": "c679637d6682d4e36daa291abaecff48e4130e15844505c7b78588c8f7acd961",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

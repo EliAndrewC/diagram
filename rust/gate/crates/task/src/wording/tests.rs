@@ -6,7 +6,7 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
-use super::{refusal, started};
+use super::{hand_in_refusal, refusal, started};
 use crate::tests::{repo, root_of};
 
 const SECTION: &str = "## T01 x\n\n#### T01 Decisions\n\n**Wording only.** the words\n";
@@ -126,4 +126,34 @@ fn what_python_raised_raises() {
     assert!(refusal(&root, &d, "T01", Some(SECTION)).is_err());
     // outside a repository there is no start log
     assert_eq!(started(&dir, "9001-x", "T01").unwrap(), json!(""));
+}
+
+/// 483 T49: at the hand-in the tree's changed paths stand in for the commits since the start - a path beyond wording refuses with
+/// no start asked, the records and a glossary entry pass once started, and no start refuses as the tick refuses it.
+#[test]
+fn at_the_hand_in_the_tree_s_changed_paths_are_read_in_place_of_the_commits() {
+    let dir = repo("wording-hand-in");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    let paths = |p: &[&str]| p.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+    let ask = |section: Option<&str>, changed: &[String]| {
+        hand_in_refusal(&root, &d, "T01", section, changed).unwrap()
+    };
+    let runs = paths(&["specs/9001-x/plan.md", "docs/process/X/history.md"]);
+    assert_eq!(ask(None, &runs), "");
+    let said = ask(Some(SECTION), &runs);
+    let off = "but docs/process/X/history.md changed in what runs";
+    assert!(said.contains(off), "{said}");
+    assert!(said.ends_with("then run make builder-done again"), "{said}");
+    let words = paths(&[
+        "specs/9001-x/plan.md",
+        "l7r/diagram/interactive/assets/glossary/w.json",
+    ]);
+    let said = ask(Some(SECTION), &words);
+    assert!(said.contains("has no `make task-start`"), "{said}");
+    let start_it = "(make task-start F=9001-x T=T01), then run make builder-done again";
+    assert!(said.contains(start_it), "{said}");
+    // started, the records and a glossary entry pass
+    start(&root, &json!("2029-12-31T00:00:00Z"));
+    assert_eq!(ask(Some(SECTION), &words), "");
 }
