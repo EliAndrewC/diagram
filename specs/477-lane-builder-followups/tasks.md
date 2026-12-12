@@ -77,6 +77,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T414 [kind: local/tooling] the plan review's bundle (make plan-delta, make decide) holds only its own feature's request.md, so a task filed from another feature's request (477 T408 from 483's request.md, the GM's four cuts of 2026-12-12) was reviewed without the GM's words - the reviewer said so on 2026-12-12; pull in the request a block or task line cites
       research: rendering
+- [ ] T415 [kind: mechanism/tooling] make file-staged judges the reviewer notes' coverage (rust/gate/crates/land/src/land/file_staged.rs filed(), coverage::refusals) on the merged commit BEFORE held::without drops a held-back feature directory, so a note pointing into it lands dangling: check-2409 and check-2411 both red on docs/process/reviewer-notes/part-15.md:60, RN-190 pointing at specs/485-task-procedures-by-kind/request.md (485 held back), ejected twice (repair r471) - judge the commit staging actually moves to, after the hold-back, and hold back (or refuse naming) a note or ledger row whose pointer reaches a held-back directory
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
