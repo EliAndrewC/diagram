@@ -891,12 +891,15 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
     let clone = l7r_shared::layout::Layout::from_common(&common).coordinator();
     // the clone's HEAD beside its last held filing, by ref, as make file-staged files it (477 T394)
     let filing = kept_ref::of_clone(&clone, &head)?;
-    Ok(match filed(tree, &filing, None)? {
+    // the idents' refs.json its change moved, regenerated atop it in this tree, as make file-staged does on the clone (477 T395)
+    let (to_file, refs) = super::process_refs::handed(tree, &filing)?;
+    Ok(match filed(tree, &to_file, None)? {
         Ok(d) => {
             let clone = kept_ref::beside(tree, &clone, &head, &before, &d)?;
             said(
                 format!(
-                    "file-staged: the clone's {}{} (the sync's merges of origin/main, its own spec-cycle commits) filed onto {STAGING} from {}, {} -> {} ({}); {clone}\n{}{}",
+                    "{}file-staged: the clone's {}{} (the sync's merges of origin/main, its own spec-cycle commits) filed onto {STAGING} from {}, {} -> {} ({}); {clone}\n{}{}",
+                    refs.unwrap_or_default(),
                     short(&head),
                     if filing == head { String::new() } else { format!(" with {}", kept_ref::REF) },
                     tree.display(),

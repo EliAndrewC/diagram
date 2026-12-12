@@ -2801,6 +2801,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T395 (477 T394's found-and-left: `land --file-onto-staging` files with no `refs.json` regeneration)": {
+   "sha256": "5fe0946489b90d707e620304f3d8f94fbaf50e97dc8fb0cc5da6f42a7e6f02aa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T395 Approach (checklist part A)": {
+   "sha256": "b89b66a4aadeb2d24fce3c490c75c55fa967c56464bfc9d7350df75d806546b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8065,6 +8077,46 @@
      "summary": "Red-first test held::a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_it_once_nothing_is_held, and green on make builder-checks for the land crate.",
      "class": "within",
      "why": "A test whose only effect is to make the fix actually hold - enforcement of what was asked (GM 2026-09-20)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T395 (477 T394's found-and-left: `land --file-onto-staging` files with no `refs.json` regeneration)",
+    "### T395 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T395-D1",
+     "summary": "file_from (land --file-onto-staging) calls a new process_refs::handed(tree, filing) that runs 483 T32's existing process_refs::refreshed against staging - the same call make file-staged makes - rather than a second copy of the regeneration",
+     "class": "within",
+     "why": "Fixes a wrong outcome (staging holding an ident's refs.json stale against the files naming it, refused by check process-idents) found and left by 477 T394, a follow-up of work the GM asked be finished at any depth (2026-12-10); reuses the one hook, adds no setting and narrows nothing."
+    },
+    {
+     "id": "T395-D2",
+     "summary": "The regeneration runs in the clean held tree, with the filed commit (the clone's HEAD merged with its kept ref, 477 T394) checked out there; its commit is made atop the filed commit and the filing takes that commit; nothing is committed on the clone",
+     "class": "within",
+     "why": "Honors 477 T355 (the GM 2026-12-12: filings taken by ref as hand-ins are; the coordinator's tree is never checked out, merged or reset by a filing) and 477 T394's kept-ref filing; the goal - refs.json current on staging whichever door files - is reached for both doors."
+    },
+    {
+     "id": "T395-D3",
+     "summary": "The held tree is left at the regeneration commit, since the handout next checks it out at staging's tip and a released pool tree's own HEAD is what it filed",
+     "class": "within",
+     "why": "A mechanical consequence of D2 with no effect on what was asked; no behavior the GM asked for is dropped."
+    },
+    {
+     "id": "T395-D4",
+     "summary": "The filing's reply's first line names the regenerated files and that they were committed atop the clone's sha in the held tree, the clone untouched",
+     "class": "within",
+     "why": "Reporting of the same fix, matching make file-staged's existing behavior; it is what the red-first test checks, i.e. enforcement of the fix, not new behavior."
+    },
+    {
+     "id": "T395-D5",
+     "summary": "Exits, red-first and done-measurement: a red-first test in land::file_staged::tests::refs, green on make builder-checks for the land crate, a cannot-be-done claim ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Verification that only fails when the fix is absent; serves the fix (GM 2026-09-20 on enforcement)."
     }
    ]
   }
