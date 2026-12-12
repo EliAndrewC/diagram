@@ -37,6 +37,9 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/36-t409-to-t412.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
+<!-- plan-archive: T408 to T408 moved to plan-done.md, 2026-12-12 (feature 375 FR-044) -->
+<!-- plan-archive: T410 to T410 moved to plan-done.md, 2026-12-12 (feature 375 FR-044) -->
+
 ### T411 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.

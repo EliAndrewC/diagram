@@ -67,8 +67,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T407 [kind: speed/tooling] the GM's four cuts (2026-12-12, 483 request.md): a builder waits out a fixed 160 s timer (timeout 160 tail, make wait-reply's ceiling) after its plan review has already replied - 2 min idle twice in one trial (2026-12-12, 483 T33 conversion and fix round 1, measured from their transcripts) - wait on the reply itself
       research: rendering
-- [ ] T408 [kind: speed/tooling] the GM's four cuts (2026-12-12, 483 request.md): make guard-log GUARD=<g> takes about 121 s (2026-12-12, called twice in 483 T33's trial to read a guard's history) - measure where it goes and cut it to seconds
-      research: rendering
 - [ ] T409 [kind: speed/tooling] the GM's four cuts (2026-12-12, 483 request.md): a builder's make quick goes red on cheap text checks after about 100 s (twice in 483 T33's conversion, once in its fix round 1: escapes_backticked, md-size) - run the cheap text and ident checks first and fail in seconds
       research: rendering
 - [ ] T412 [kind: mechanism/tooling] the plan review's bundle (make plan-delta, make decide) carries only its own feature's request.md, so a block answering another feature's GM words (477 T410 cites 483 request.md, the GM's four cuts of 2026-12-12) left the reviewer to read 483 request.md outside the bundle (observed 2026-12-12, method: T410's plan review reply) - put the request a block's heading names into the bundle
