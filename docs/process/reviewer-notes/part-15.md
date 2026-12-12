@@ -29,7 +29,7 @@ Context: scripts/hooks/l7r-hook runs the /diagram mirror's copy first (main's, f
 A process design written into a task line unweighed (the GM, 2026-12-12):
 
 <!-- item: RN-186 -->
-The GM's words: `specs/477-lane-builder-followups/request.md`, "The GM on a process design made without review (2026-12-12)", from "So that decision you made that I just found a flaw in".
+The GM's words: `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on a process design made without review (2026-12-12)", from "So that decision you made that I just found a flaw in".
 
 Context: the session filed 477 T355's fix as "the coordinator's filings wait while a spec-cycle runs" - a design stated in the task line itself, with no options weighed and nothing reviewing it before a builder would build it. The GM saw the better one at once (filings taken by ref onto staging as a builder's hand-in is, the coordinator's tree never moved). Nothing in the process routes a design choice about the process through review before it is built: the plan review judges a plan against the task line and the GM's words, and a task line the session wrote counts as the ask.
 
@@ -43,6 +43,6 @@ Context, measured from the cycle's own files (/diagram/.git/l7r-spec-cycle/483-t
 What catches a coordinator that stops when it should not (the GM, 2026-12-12):
 
 <!-- item: RN-188 -->
-The GM's words: `specs/477-lane-builder-followups/request.md`, "The GM on what catches a stopped coordinator (2026-12-12)", from "Okay, well, that is another tooling bug.".
+The GM's words: `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on what catches a stopped coordinator (2026-12-12)", from "Okay, well, that is another tooling bug.".
 
 Context: two stalls in two days. 2026-12-11, about 12:50Z to 04:40Z (about 16 hours): the session ended its turn with work owed, no builder running, no make lane-wait in the background and the lane's runner idle; nothing woke it until the GM wrote (filed 477 T385: the Stop refused while work is owed and no wake source runs). 2026-12-12, about 14:30Z: the session owed "brief 483 T38/T39 once their lines reach develop" while develop already held them; the GM saw no queue and no builders (filed 477 T397). The GM's layers: (1) the lane and promotion tooling waking the session on events (make lane-wait); (2) Stop hooks refusing an end of turn that should not end; (3) a mechanical watchdog that every few minutes checks the Stop hooks' conditions and wakes the session if nothing is happening; (4) a conditional waiter - a command the session runs when it says it will act after a task reaches a stage, which wakes it at that stage and at once if the stage is already reached.

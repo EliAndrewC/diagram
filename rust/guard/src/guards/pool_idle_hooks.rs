@@ -1,3 +1,4 @@
+//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it
 //! PROCESS: `POOL_TREES_KEPT_BUSY`, `MEASURED_MAX_BUILDERS`, `BUILDER_SCHEDULING_POLICY`, `LANE_HOLD_RELEASED`
 //!
 //! `pool-idle-hooks` (feature 451 T313; the GM, 2026-11-26: "what you are doing sounds like something that we want our tooling to
@@ -199,7 +200,8 @@ static LANE_ESCAPE: LazyLock<Regex> =
 
 const LANE_TOKEN: &str = "LANE_WAIT_OK";
 
-/// What the lane rule (461 T21, D9) says of one stop.
+/// What the lane rule (461 T21, D9) says of one stop: its `Held` and `Stalled` holds are `COORDINATOR_KEPT_AWAKE.lane_wait_running`,
+/// its `Unwoken` hold `COORDINATOR_KEPT_AWAKE.unwoken_stop`, its `Owed` hold `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Lane {
     /// Not held, nothing recorded.
@@ -322,10 +324,11 @@ fn judge_lane_in(
 }
 
 // GUARD_EDIT_OK: feature 477 T385 - adding an operation: the owed list's open items need a wake source at the coordinator's Stop
-/// PROCESS: `POOL_TREES_KEPT_BUSY`
+// GUARD_EDIT_OK: feature 477 T399 - citations only (here, the module's and the lane rule's): the wake rules cite COORDINATOR_KEPT_AWAKE
+/// PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it
 ///
-/// THE OWED LIST NEEDS A WAKE SOURCE (477 T385): where the lane is otherwise quiet and the owed list under `read`'s common directory
-/// holds an open item - due or not: one that waits on an event is the session's to act on when the event comes - the Stop is held
+/// THE OWED LIST NEEDS A WAKE SOURCE (477 T385; `COORDINATOR_KEPT_AWAKE.unwoken_stop`): where the lane is otherwise quiet and the owed list
+/// under `read`'s common directory holds an open item - due or not: one that waits on an event is the session's to act on when the event comes - the Stop is held
 /// unless something runs to wake the session: a `make lane-wait` of `clone` (`waiting`: `/proc`, or the transcript's background
 /// call with no notice yet), or an agent or background task of the session's own (`set_down_hooks::running_briefs`), whose notice
 /// wakes it. The cheap reads first: the list (one file), then the wait, then the transcript's kept reading. A scheduled wakeup is not

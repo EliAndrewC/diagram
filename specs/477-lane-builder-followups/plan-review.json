@@ -1899,6 +1899,62 @@
     }
    ],
    "verdict": "BLOCKED"
+  },
+  "T399": {
+   "section_sha256": "f49cee25bfa0d6d7f82660e9abac2ef1b5b2887f2ab6737b1b6c5397e445f025",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T399-own-decision",
+     "summary": "The wake layers are one decision of their own (COORDINATOR_KEPT_AWAKE), not rules of POOL_TREES_KEPT_BUSY; unwoken_stop moved out of POOL_TREES_KEPT_BUSY with a dated history entry.",
+     "class": "within",
+     "why": "The GM: 'this should be its own process decision, or rules within an existing process decision whatever makes more sense' - either choice is his, and the move keeps one home for the rule."
+    },
+    {
+     "id": "T399-lane-wait-reach-and-owed-dispatch",
+     "summary": "lane_wait_running covers the wait, the open-batch/waiting-hand-in hold and the stall's hold; the owed tier-review dispatch hold (464 T66) becomes a fifth rule, owed_dispatch_stop, with its own history and named in the Lane enum's doc.",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE D2: the owed-dispatch hold is a Stop hook keeping the coordinator from ending a turn with work owed, squarely the GM's second class ('stop hooks that are meant to prevent you from ending a turn when you shouldn't'). The GM named classes, not a count of four, so a fifth rule is the request, not added scope."
+    },
+    {
+     "id": "T399-pause-as-limit",
+     "summary": "The pool's pause (soft cap's included) silencing the three Stop rules is written as a limit on the card and under unwoken_stop in why.md, pointing at the run; the behavior fix is filed as T400, to land before T398.",
+     "class": "within",
+     "why": "T399 is the documentation of the decision the GM asked for; recording the measured limit makes the decision truthful about where it fails. The defect itself is not left: it is filed (T400) and ordered before the watchdog it would also silence, and a guard behavior change is outside this no-behavior-change task."
+    },
+    {
+     "id": "T399-not-yet-built-rules",
+     "summary": "wait_for_conditions (477 T397) and watchdog_idle_wake (477 T398) are written as rules whose code is still to come, said so on the card and in why.md.",
+     "class": "within",
+     "why": "The GM asked for the layers as a process decision; T397/T398 build them. Stating they are unbuilt is accurate, not a narrowing."
+    },
+    {
+     "id": "T399-no-wake-rs-citation",
+     "summary": "No code citation added in rust/gate/crates/lane/src/wake.rs; the card names it and refs.json records it.",
+     "class": "within",
+     "why": "A citation-placement detail the GM's words do not reach; the decision still names the lane's wake code."
+    },
+    {
+     "id": "T399-label-and-triggers",
+     "summary": "Label RULED; review triggers: a stop the layers missed, LANE_WAIT_OK above 10% of the last 50 landed tasks, the watchdog's correct-wake share under 80% of its last 20 wakes, each labeled GUESS.",
+     "class": "within",
+     "why": "The GM asked for the decision and for measuring 'what percentage of the time that you were awoken, was it correct'; the correct-wake trigger carries exactly that, and the thresholds are labeled guesses."
+    },
+    {
+     "id": "T399-no-red-first",
+     "summary": "No red-first test; process-idents over the delta and builder-checks on rust/guard are its checks.",
+     "class": "within",
+     "why": "No behavior changes (documents and doc-comment citations); the checks named verify the format and an unchanged crate."
+    },
+    {
+     "id": "T399-reviews-not-run-here",
+     "summary": "The process-format review and the decision quiz are not run by the builder: the quiz goes to 483 T40 as the task line allows, the process-format review (make process-format-bundle, under the stopping rule) is the session's, named in the report.",
+     "class": "within",
+     "why": "Neither was in the GM's words; the task line itself says 483 T40 'may take' the quiz, and the process-format review still happens, only by the session rather than the builder. A who-does-it allocation, nothing dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2810,6 +2866,18 @@
   },
   "### T395 Approach (checklist part A)": {
    "sha256": "b89b66a4aadeb2d24fce3c490c75c55fa967c56464bfc9d7350df75d806546b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T399 (the GM, 2026-12-12, RN-188: the coordinator's wake layers as their own process decision)": {
+   "sha256": "ebe2128061753ebb7794ab5e0270ca9a772549da48887109cd3457d313f888bf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T399 Approach (checklist part A)": {
+   "sha256": "d0470ca410f6789c68f9c5204432848884faf31c1f6930bb9a0aca2012c6e330",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
@@ -8117,6 +8185,138 @@
      "summary": "Exits, red-first and done-measurement: a red-first test in land::file_staged::tests::refs, green on make builder-checks for the land crate, a cannot-be-done claim ruled through make arbiter-ask",
      "class": "within",
      "why": "Verification that only fails when the fix is absent; serves the fix (GM 2026-09-20 on enforcement)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T399 (the GM, 2026-12-12, RN-188: the coordinator's wake layers as their own process decision)",
+    "### T399 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 own ident",
+     "summary": "the wake layers as one new ident, COORDINATOR_KEPT_AWAKE, not rules of POOL_TREES_KEPT_BUSY",
+     "class": "within",
+     "why": "The GM: 'this should be its own process decision, or rules within an existing process decision whatever makes more sense' - both forms are his, and the choice is left to the session."
+    },
+    {
+     "id": "D2 lane_wait_running reach (464 T66 left out)",
+     "summary": "lane_wait_running covers the wait, the open-batch and waiting-hand-in hold and the stall's hold; the owed tier review dispatch hold (464 T66) is left out of the decision as 'no wake layer'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's classes are not only wakes: 'stop hooks that are meant to ... prevent you from ending a turn when you shouldn't'. A Stop hold that refuses the coordinator's stop while a tier review dispatch is owed is that class on its plain words, and the block's own goal is 'every way the coordinator is kept from a stop with work owed in one decision'. 'No wake layer' is the author's category, not the GM's (unwoken_stop, which the block does include, is a stop hold too), and none of the three grounds holds: covering it is possible, nothing in the GM's words implies leaving it out, and covering it does not defeat the request's purpose. The 'rules within an existing process decision' clause would cover it only if the hold is recorded in another decision, and the block does not say it is (not checkable from the bundle). Fix: name the 464 T66 hold in this decision (under unwoken_stop, lane_wait_running or a rule of its own), or name the existing ident that already carries it and cite it from the card."
+    },
+    {
+     "id": "D3 no citation in wake.rs",
+     "summary": "the lane crate's wake.rs gets no code citation; the card names it and refs.json records it",
+     "class": "within",
+     "why": "No GM clause asks for code citations at all; which files carry one is an implementation choice inside 'its own process decision'."
+    },
+    {
+     "id": "D4 RULED and triggers",
+     "summary": "label RULED; triggers: a stop the layers missed, LANE_WAIT_OK above 10% of the last 50 landed tasks, the watchdog's correct-wake share under 80% of its last 20 wakes, each a GUESS",
+     "class": "within",
+     "why": "RULED matches the GM asking for the decision. The correct-wake share serves 'what percentage of the time that you were awoken, was it correct'; the thresholds are labeled GUESS. Nothing narrows what was asked."
+    },
+    {
+     "id": "D5 no red-first",
+     "summary": "no red-first test: documents and a doc comment's citation only, checked by check process-idents and builder-checks",
+     "class": "within",
+     "why": "No behavior change is asked of this task; how a documentation task is checked is not a fidelity matter."
+    },
+    {
+     "id": "D6 process-format review and quiz not run here",
+     "summary": "the builder runs neither the process-format review nor the decision quiz; the quiz goes to 483 T40",
+     "class": "within",
+     "why": "No GM sentence asks for either inside this task; his 2026-12-12 words on review say 'not necessarily next time, since the process reviewer is still being built'. Aside: the block names a taker for the quiz (483 T40) but none for the process-format review the task line asks for; the coordinator should name one."
+    },
+    {
+     "id": "D7 unwoken_stop moved out of POOL_TREES_KEPT_BUSY",
+     "summary": "477 T385's rule moves to the new ident, its sentence and guards row removed from POOL_TREES_KEPT_BUSY with a dated history entry",
+     "class": "within",
+     "why": "Follows from D1: the GM's stop-hook class belongs in the one decision that holds the layers; the rule itself is unchanged and its move is recorded."
+    },
+    {
+     "id": "D8 last two rules written before their code",
+     "summary": "wait_for_conditions (477 T397) and watchdog_idle_wake (477 T398) written as rules whose code is still to come, said so on the card and in why.md",
+     "class": "within",
+     "why": "The GM asked for the periodic check and the hook-into-a-stage wait and for them to sit in the process decision; recording them now, marked unbuilt, narrows nothing."
+    },
+    {
+     "id": "D9 Found and left: the pause silences unwoken_stop",
+     "summary": "the pool's pause (soft-cap pause included) silences unwoken_stop - all 78 coordinator Stops in the window passed as pool-paused, the 477 T397 unwatched owe and the last Stop before the 2026-12-11 idle among them; not fixed here, filed as T400 to land before T398",
+     "class": "within",
+     "why": "A guard behavior change routed to its own task, sequenced before the watchdog, inside a task that changes no behavior: ordinary decomposition, not a narrowing of the GM's request. Whether a soft-cap pause should silence the wake layers is a real policy question (the soft cap is his budget instrument). The block does not commit to writing this limit on the card or in why.md, though its own goal says 'with its limits'; it should, since the 2026-12-11 idle and the 2026-12-12 owe both passed through it."
+    },
+    {
+     "id": "D10 request-split",
+     "summary": "make request-split F=477 run because request.md (20,323 bytes) is over the bar",
+     "class": "within",
+     "why": "File-size tooling hygiene on the request file; changes none of the GM's words. Note: the bundle's request.md is still 20,323 bytes with nothing indexed out, so the split's effect is not visible here."
+    }
+   ],
+   "tasks": [
+    "T399"
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T399 (the GM, 2026-12-12, RN-188: the coordinator's wake layers as their own process decision)",
+    "### T399 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T399-own-decision",
+     "summary": "The wake layers are one decision of their own (COORDINATOR_KEPT_AWAKE), not rules of POOL_TREES_KEPT_BUSY; unwoken_stop moved out of POOL_TREES_KEPT_BUSY with a dated history entry.",
+     "class": "within",
+     "why": "The GM: 'this should be its own process decision, or rules within an existing process decision whatever makes more sense' - either choice is his, and the move keeps one home for the rule."
+    },
+    {
+     "id": "T399-lane-wait-reach-and-owed-dispatch",
+     "summary": "lane_wait_running covers the wait, the open-batch/waiting-hand-in hold and the stall's hold; the owed tier-review dispatch hold (464 T66) becomes a fifth rule, owed_dispatch_stop, with its own history and named in the Lane enum's doc.",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE D2: the owed-dispatch hold is a Stop hook keeping the coordinator from ending a turn with work owed, squarely the GM's second class ('stop hooks that are meant to prevent you from ending a turn when you shouldn't'). The GM named classes, not a count of four, so a fifth rule is the request, not added scope."
+    },
+    {
+     "id": "T399-pause-as-limit",
+     "summary": "The pool's pause (soft cap's included) silencing the three Stop rules is written as a limit on the card and under unwoken_stop in why.md, pointing at the run; the behavior fix is filed as T400, to land before T398.",
+     "class": "within",
+     "why": "T399 is the documentation of the decision the GM asked for; recording the measured limit makes the decision truthful about where it fails. The defect itself is not left: it is filed (T400) and ordered before the watchdog it would also silence, and a guard behavior change is outside this no-behavior-change task."
+    },
+    {
+     "id": "T399-not-yet-built-rules",
+     "summary": "wait_for_conditions (477 T397) and watchdog_idle_wake (477 T398) are written as rules whose code is still to come, said so on the card and in why.md.",
+     "class": "within",
+     "why": "The GM asked for the layers as a process decision; T397/T398 build them. Stating they are unbuilt is accurate, not a narrowing."
+    },
+    {
+     "id": "T399-no-wake-rs-citation",
+     "summary": "No code citation added in rust/gate/crates/lane/src/wake.rs; the card names it and refs.json records it.",
+     "class": "within",
+     "why": "A citation-placement detail the GM's words do not reach; the decision still names the lane's wake code."
+    },
+    {
+     "id": "T399-label-and-triggers",
+     "summary": "Label RULED; review triggers: a stop the layers missed, LANE_WAIT_OK above 10% of the last 50 landed tasks, the watchdog's correct-wake share under 80% of its last 20 wakes, each labeled GUESS.",
+     "class": "within",
+     "why": "The GM asked for the decision and for measuring 'what percentage of the time that you were awoken, was it correct'; the correct-wake trigger carries exactly that, and the thresholds are labeled guesses."
+    },
+    {
+     "id": "T399-no-red-first",
+     "summary": "No red-first test; process-idents over the delta and builder-checks on rust/guard are its checks.",
+     "class": "within",
+     "why": "No behavior changes (documents and doc-comment citations); the checks named verify the format and an unchanged crate."
+    },
+    {
+     "id": "T399-reviews-not-run-here",
+     "summary": "The process-format review and the decision quiz are not run by the builder: the quiz goes to 483 T40 as the task line allows, the process-format review (make process-format-bundle, under the stopping rule) is the session's, named in the report.",
+     "class": "within",
+     "why": "Neither was in the GM's words; the task line itself says 483 T40 'may take' the quiz, and the process-format review still happens, only by the session rather than the builder. A who-does-it allocation, nothing dropped."
     }
    ]
   }

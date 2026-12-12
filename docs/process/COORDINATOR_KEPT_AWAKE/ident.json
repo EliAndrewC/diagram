@@ -1,0 +1,11 @@
+{
+  "label": "RULED",
+  "summary": "The coordinating session never ends a turn with work owed and nothing set to wake it",
+  "values": [],
+  "triggers": [{"kind": "event", "case": "a coordinator stop with work owed that no layer woke, found by the GM or a measurement; LANE_WAIT_OK (make guard-log GUARD=pool-idle) in the span of more than 10% of the last 50 landed tasks; or, once the watchdog runs, its correct-wake share under 80% of its last 20 wakes (GUESS)"}],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/guard/src/guards/pool_idle_hooks.rs cites it: the Stop held over the lane and the owed list with no wake source running"},
+    {"kind": "tool", "what": "rust/gate/crates/lane/src/wake.rs: make lane-wait, the wake on the lane's owed lines"}
+  ],
+  "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=pool-idle counts the lane and owed-list holds, their escapes and the pool's pause passes since 2026-11-27, recorded under measurements/results/"}]
+}

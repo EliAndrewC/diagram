@@ -1,0 +1,132 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "citation": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "citation": "/// PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it"
+    }
+  ],
+  "named_by": [
+    "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+    "rust/guard/src/guards/pool_idle_hooks.rs",
+    "specs/477-lane-builder-followups/plan-review.json",
+    "specs/477-lane-builder-followups/plan.md",
+    "specs/477-lane-builder-followups/tasks.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
+      "name": "rust/gate/crates/lane/src/wake.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
+      "name": "rust/guard/src/guards/pool_idle_hooks.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "docs/process/audits/lane-wake.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "461 T20"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "461 T21"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "461 T64"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "461 T107"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "464 T66"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "464 T85"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "464 T160"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "464 T170"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "468 T140"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T323"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T384"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T385"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T397"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T398"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T399"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "483 T38"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "rust/gate/crates/lane/src/wake.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "rust/guard/src/guards/pool_idle_hooks.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.owed_dispatch_stop"
+    },
+    {
+      "file": "rust/guard/src/guards/pool_idle_hooks.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
+    },
+    {
+      "file": "specs/477-lane-builder-followups/plan.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "specs/477-lane-builder-followups/tasks.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+make guard-log GUARD=pool-idle SINCE=2026-11-27 > poolidle.log
+awk '$4 ~ /\// {print $4}' poolidle.log | sort | uniq -c | sort -rn
+git log origin/main --format='%cI %s' | grep -E '^[^ ]+ [0-9]+ T[0-9]+.* ticked' | sed -n '50p'
+awk '$1 >= "2026-12-09T22:45:37" && $4 ~ /\//' poolidle.log | awk '{print $4}' | sort | uniq -c | sort -rn
+git log -1 --format=%cI 5030c94dee   # the commit that took unwoken_stop to develop
+awk '$1 >= "2026-12-12T05:13:31" && $4 ~ /\//' poolidle.log | awk '{print $4}' | sort | uniq -c | sort -rn
+awk '$1 >= "2026-12-11T12:50" && $1 < "2026-12-12T05:00" && $4 ~ /\//' poolidle.log

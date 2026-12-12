@@ -59,6 +59,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T399 [kind: structural/tooling] the coordinator's wake layers as their own process decision (the GM, 2026-12-12, RN-188: 'this should be its own process decision, or rules within an existing process decision whatever makes more sense'): a new-layout ident (e.g. COORDINATOR_KEPT_AWAKE) whose named rules are the four layers - lane_wait_running, unwoken_stop (477 T385's rule, moved from POOL_TREES_KEPT_BUSY), wait_for_conditions (477 T397), watchdog_idle_wake (477 T398, its knobs and its correct-wake share) - written by docs/process/process-format.md, process-format under the stopping rule, and the decision quiz run on it (the next single-decision trial, 483 T40, may take it)
       research: rendering
+- [ ] T400 [kind: mechanism/tooling] COORDINATOR_KEPT_AWAKE.unwoken_stop (477 T385) is silenced by any make pool-pause, the soft cap's included: all 78 coordinator Stops from 2026-12-12T05:13Z (T385 on develop) to 14:46Z passed as pool-paused ('the weekly soft cap (60%) is reached') before the rule was asked - the Stop at 14:31:23Z over 477 T397's unwatched owe among them - and so did the last Stop before the 2026-12-11 idle (12:55:37Z); 196 Stops in the last 50 landed tasks' span (docs/process/COORDINATOR_KEPT_AWAKE/measurements/results/2026-12-12T14-52-43Z/) - decide whether the soft cap's pause should silence the wake layers while the session still works the GM's asks, and fix rust/guard/src/guards/pool_idle_hooks.rs to match (and 477 T398's watchdog likewise)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -1,0 +1,37 @@
+window	event/case	firings
+since 2026-11-27	escaped/POOL_IDLE_OK	1213
+since 2026-11-27	passed/queue-unread	957
+since 2026-11-27	escaped/LANE_WAIT_OK	918
+since 2026-11-27	blocked/tree-idle	745
+since 2026-11-27	escaped/SCHED_OK	297
+since 2026-11-27	passed/handout-refused	256
+since 2026-11-27	passed/pool-paused	213
+since 2026-11-27	escaped/LANE_HOLD_OK	118
+since 2026-11-27	blocked/lane-unwatched	108
+since 2026-11-27	blocked/lane-wait-again	32
+since 2026-11-27	blocked/lane-stalled	32
+since 2026-11-27	passed/standing-escape	25
+since 2026-11-27	blocked/lane-dispatch-owed	22
+since 2026-11-27	passed/base-refused	14
+since 2026-11-27	passed/clone-refused	8
+since 2026-11-27	blocked/lane-held-stale	8
+since 2026-11-27	blocked/POOL_IDLE_OK-undecided	6
+since 2026-11-27	passed/brief-running	3
+since 2026-11-27	escaped/HANDOVER_OK	1
+since 2026-11-27	blocked/spec-cycle-twice	1
+since 2026-11-27	blocked/handover-owed	1
+last 50 landed tasks (from 2026-12-09T22:45:37)	passed/pool-paused	196
+last 50 landed tasks (from 2026-12-09T22:45:37)	passed/queue-unread	6
+last 50 landed tasks (from 2026-12-09T22:45:37)	blocked/tree-idle	4
+last 50 landed tasks (from 2026-12-09T22:45:37)	blocked/spec-cycle-twice	1
+last 50 landed tasks (from 2026-12-09T22:45:37)	blocked/lane-wait-again	1
+since unwoken_stop reached develop (from 2026-12-12T05:13:31)	passed/pool-paused	78
+2026-12-11T12:50 to 2026-12-12T05:00	passed/pool-paused at 2026-12-11T12:55:37	1
+2026-12-11T12:50 to 2026-12-12T05:00	passed/pool-paused at 2026-12-12T04:44:12	1
+2026-12-11T12:50 to 2026-12-12T05:00	passed/pool-paused at 2026-12-12T04:44:26	1
+2026-12-11T12:50 to 2026-12-12T05:00	passed/pool-paused at 2026-12-12T04:44:40	1
+2026-12-11T12:50 to 2026-12-12T05:00	passed/pool-paused at 2026-12-12T04:44:45	1
+2026-12-11T12:50 to 2026-12-12T05:00	passed/pool-paused at 2026-12-12T04:45:58	1
+2026-12-11T12:50 to 2026-12-12T05:00	passed/pool-paused at 2026-12-12T04:50:20	1
+2026-12-11T12:50 to 2026-12-12T05:00	passed/pool-paused at 2026-12-12T04:51:22	1
+2026-12-11T12:50 to 2026-12-12T05:00	passed/pool-paused at 2026-12-12T04:59:11	1
