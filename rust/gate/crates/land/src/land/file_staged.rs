@@ -28,7 +28,7 @@
 //!      as its tip had it, and the clone's own commit merged with that new tip ([`held::kept`], 477 T41) is kept as its ref
 //!      ([`kept_ref`], 477 T355: the clone itself never moves), keeping the drafts, until what it owes is paid (the spec-cycle
 //!      records FAITHFUL, the closing's owes are met) and a later filing files them; the held-tree filing below ([`file_from`],
-//!      468 T10's door) holds the same back and keeps the clone's ref the same way ([`beside`], 477 T44); so while a directory is held,
+//!      468 T10's door) holds the same back and keeps the clone's ref the same way ([`kept_ref::beside`], 477 T44); so while a directory is held,
 //!      `staging..HEAD` keeps every commit since the hold, and the reply's count is of the commits whose change `staging` lacks by
 //!      content ([`l7r_gate_task::lacked`], 477 T215);
 //!    - and at `start-base` `develop`, a filing whose every path is spec-only is laid onto `develop` at once, `staging` taking that
@@ -842,9 +842,9 @@ fn filing(
 /// `staging` by the sync's merges alone has its HEAD brought under `staging` here, by [`filed`] - the swap, a fast-forward or a merge
 /// by the taking of main's rules - in the held tree, never the clone's: the clone's HEAD is not touched (a filing in the clone checks
 /// out and, on a stop, resets) unless a directory was held back, when the clone, or the tree filing its own HEAD, is moved beside
-/// the new tip by a plain checkout, its uncommitted work carried ([`beside`], 477 T44). Refused (2), nothing done, off `staged`, in
-/// a tree not clean, with no
-/// `staging` or with `sha` naming no commit; a merge the rules cannot finish stops (1), `staging` unmoved, naming `make file-staged`.
+/// the new tip by a plain checkout, its uncommitted work carried ([`kept_ref::beside`], 477 T44). The clone's HEAD is filed merged
+/// with its kept ref, as `make file-staged` files it ([`kept_ref::of_clone`], 477 T394). Refused (2), nothing done, off `staged`, in
+/// a tree not clean, with no `staging` or with `sha` naming no commit; a merge the rules cannot finish stops (1), `staging` unmoved, naming `make file-staged`.
 #[must_use]
 pub fn file_from(tree: &Path, sha: &str) -> Reply {
     match from(tree, sha) {
@@ -888,13 +888,17 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
             0,
         ));
     }
-    Ok(match filed(tree, &head, None)? {
+    let clone = l7r_shared::layout::Layout::from_common(&common).coordinator();
+    // the clone's HEAD beside its last held filing, by ref, as make file-staged files it (477 T394)
+    let filing = kept_ref::of_clone(&clone, &head)?;
+    Ok(match filed(tree, &filing, None)? {
         Ok(d) => {
-            let clone = beside(tree, &common, &head, &before, &d)?;
+            let clone = kept_ref::beside(tree, &clone, &head, &before, &d)?;
             said(
                 format!(
-                    "file-staged: the clone's {} (the sync's merges of origin/main, its own spec-cycle commits) filed onto {STAGING} from {}, {} -> {} ({}); {clone}\n{}{}",
+                    "file-staged: the clone's {}{} (the sync's merges of origin/main, its own spec-cycle commits) filed onto {STAGING} from {}, {} -> {} ({}); {clone}\n{}{}",
                     short(&head),
+                    if filing == head { String::new() } else { format!(" with {}", kept_ref::REF) },
                     tree.display(),
                     short(&d.from),
                     short(&d.to),
@@ -916,44 +920,6 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
             1,
         ),
     })
-}
-
-/// THE CLONE BESIDE A HELD FILING FROM A HELD TREE (477 T44): where [`file_from`]'s filing held a directory back, `staging` took a
-/// commit of its own and lacks `head`, so `head` merged with the new tip is where its next round files from: `tree` itself moves
-/// there where `before`, its HEAD before the filing, was `head` (`make task-add`'s released pool tree filing its own commit, 464
-/// T147; clean, as [`from`] asks), and the clone, never moved by a filing (477 T355), keeps it as its own ref ([`kept_ref`]) where its
-/// HEAD is still `head`. Before T44 the clone stayed at its own commit and a file filed beside the held directory, changed again by
-/// the clone, stopped its next `make file-staged`. What the reply says of the clone.
-fn beside(
-    tree: &Path,
-    common: &Path,
-    head: &str,
-    before: &str,
-    d: &Done,
-) -> Result<String, String> {
-    let Some(to) = d.clone_at.as_ref().filter(|_| !d.held.is_empty()) else {
-        return Ok("the clone itself untouched".to_owned());
-    };
-    let clone = l7r_shared::layout::Layout::from_common(common).coordinator();
-    // a path that does not resolve is none, never the tree, which stands (the filing ran its git there)
-    let real = |p: &Path| std::fs::canonicalize(p).ok();
-    if before == head && real(tree) != real(&clone) {
-        must(tree, &["checkout", "-q", "--detach", to])?;
-    }
-    let at = git(&clone, &["rev-parse", "HEAD"])?.1;
-    if at.trim() != head {
-        return Ok(format!(
-            "the clone, not at {}, untouched (that commit merged with the tip, keeping what was held: {})",
-            short(head),
-            short(to)
-        ));
-    }
-    kept_ref::set(&clone, Some(to))?;
-    Ok(format!(
-        "the clone untouched, its place beside that tip, keeping what was held, kept as {} ({}) - taken by ref, never checked out (477 T355)",
-        kept_ref::REF,
-        short(to)
-    ))
 }
 
 /// `l7r-gate land --file-staged` (`make file-staged`), from the clone: `MSG`, `FILES` and `COMMITTED` ([`file_committed`]) read from

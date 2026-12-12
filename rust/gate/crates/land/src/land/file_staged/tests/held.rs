@@ -374,6 +374,64 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_
     assert!(!on_staging(&w, "specs/467-a/spec.md"));
 }
 
+/// 477 T394, RED FIRST: T44's held filing from a held tree keeps the clone's place beside `staging` as its ref (477 T355), but the
+/// clone's next round filed through the same door (`land --file-onto-staging`, the next `develop` handout) took the clone's HEAD
+/// alone, so its change to the lines filed beside the held directory stopped there as before T44 - the door merges the ref first,
+/// as `make file-staged` does, and drops it once a filing holds nothing back.
+#[test]
+fn a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_it_once_nothing_is_held(
+) {
+    const SPEC: &str = "specs/479-p/spec.md";
+    let w = World::new("file-staged-held-from-kept", STAGED);
+    put(&w.root, SPEC, FAITHFUL_SPEC);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "479: FAITHFUL"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    let amended = format!("{FAITHFUL_SPEC}\n## Amendment 1\n\nEvery ident declares it.\n");
+    put(&w.root, SPEC, &amended);
+    put(&w.root, "specs/467-a/spec.md", DRAFT);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "479: amendment 1"]);
+    let own = w.rev("HEAD");
+    hand_in_at(&w.tool, &[("rust/handed.rs", "fn h() {}\n")]);
+    let said = file_from(&w.tool, &own);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(
+        git(&w.root, &["for-each-ref", "--format=%(refname)", REF]),
+        REF
+    );
+    assert_eq!(w.rev(&format!("{REF}^1")), own);
+    // the clone's next round on the same lines, filed through the held tree's door again
+    let round = amended.replace("declares it.", "declares it, and its self-assessment.");
+    put(&w.root, SPEC, &round);
+    git(&w.root, &["commit", "-qm", "479: round 2", "--", SPEC]);
+    let next = w.rev("HEAD");
+    let said = file_from(&w.tool, &next);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert!(
+        said.stdout.contains(&format!("with {REF}")),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(
+        git(&w.root, &["show", &format!("{STAGING}:{SPEC}")]),
+        round.trim()
+    );
+    assert!(!on_staging(&w, "specs/467-a/spec.md"));
+    assert_eq!(w.rev(&format!("{REF}^2")), w.rev(STAGING));
+    assert_eq!(w.rev("HEAD"), next);
+    // the draft's directory gone from the clone: nothing held, the ref dropped
+    git(&w.root, &["rm", "-rq", "specs/467-a"]);
+    git(&w.root, &["commit", "-qm", "467: withdrawn"]);
+    let said = file_from(&w.tool, &w.rev("HEAD"));
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert!(!said.stdout.contains("held back"), "{}", said.stdout);
+    assert_eq!(
+        git(&w.root, &["for-each-ref", "--format=%(refname)", REF]),
+        ""
+    );
+}
+
 /// 477 T44 beside the clone's other states: another agent's draft in the clone - the clone untouched all the same (477 T355), its
 /// merge kept as its ref; a released pool tree filing its own HEAD (`make task-add`'s, 464 T147) moves itself, the clone untouched.
 #[test]

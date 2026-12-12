@@ -2789,6 +2789,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T394 (477 T355's plan review: its kept ref held only through `make file-staged`, not `land --file-onto-staging`)": {
+   "sha256": "d762e9676bff79bf9aceea1be6b1be81f8d7db111a8f66d9811c18f44588de6f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T394 Approach (checklist part A)": {
+   "sha256": "e6eecb842ade2cae85ed235ecabd2e61113e6db36181979107badddc70b8765c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8007,6 +8019,52 @@
      "summary": "Lands after 477 T355 and before the coordinator files again, the coordinator holding off until then",
      "class": "within",
      "why": "Scheduling that prevents the defect from recurring; it defers no part of the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T394 (477 T355's plan review: its kept ref held only through `make file-staged`, not `land --file-onto-staging`)",
+    "### T394 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T394-D1",
+     "summary": "file_from (land --file-onto-staging) asks kept_ref::of_clone: where the sha is the clone's HEAD it files HEAD merged with refs/worktree/l7r-file-staged-kept by T355's own kept_ref::from; any other sha (a released pool tree's commit, 464 T147) files as itself.",
+     "class": "within",
+     "why": "Fixes a wrong outcome in 477 T355, which the GM asked for (filings taken by ref as hand-ins are, 2026-12-12): after a held filing, a develop handout's door refused a clone round that make file-staged would file. Making the second door behave as the first serves T355's purpose and narrows nothing; 464 T147's path is kept as it was."
+    },
+    {
+     "id": "T394-D2",
+     "summary": "kept_ref::beside moved out of file_staged.rs into kept_ref.rs, to keep file_staged.rs under the 1,000-line bar.",
+     "class": "within",
+     "why": "Internal placement of code; no behavior the GM asked for is changed or left out."
+    },
+    {
+     "id": "T394-D3",
+     "summary": "beside also drops the clone's kept ref where the filing held nothing back and the clone is still at that HEAD, as make file-staged's filing does.",
+     "class": "within",
+     "why": "Mirrors T355's existing clean-up on the other door so the ref does not linger past its use; part of making the fix complete, not new scope."
+    },
+    {
+     "id": "T394-D4",
+     "summary": "The reply names ' with refs/worktree/l7r-file-staged-kept' after the clone's sha when the ref was merged.",
+     "class": "within",
+     "why": "Reports what the door did; adds no behavior beyond the fix."
+    },
+    {
+     "id": "T394-D5",
+     "summary": "483 T32's refs.json hook (process_refs::filed) is left wrapping make file-staged's doors only; land --file-onto-staging regenerating no refs.json is not fixed here but filed as T395.",
+     "class": "within",
+     "why": "T394's task is the kept-ref merge on the handout door; the refs.json gap is a separate, pre-existing behavior of a different feature's hook, which is filed as its own task rather than dropped or ruled away. Nothing T394 was asked to do is narrowed."
+    },
+    {
+     "id": "T394-D6",
+     "summary": "Red-first test held::a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_it_once_nothing_is_held, and green on make builder-checks for the land crate.",
+     "class": "within",
+     "why": "A test whose only effect is to make the fix actually hold - enforcement of what was asked (GM 2026-09-20)."
     }
    ]
   }

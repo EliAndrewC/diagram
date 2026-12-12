@@ -57,6 +57,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T394 [kind: local/tooling] land --file-onto-staging (file_staged.rs's file_from, a develop handout's door) files the clone's HEAD without merging the clone's kept ref refs/worktree/l7r-file-staged-kept (477 T355's kept_ref.rs) first, so after a held filing the clone's next round on a file filed beside the held directory stops there as before 477 T44 - make file-staged, which merges the ref, then files it; merge the ref in file_from too
       research: rendering
+- [ ] T395 [kind: local/tooling] land --file-onto-staging (file_staged.rs's file_from, a develop handout's door) files the clone's HEAD with no refs.json regeneration: 483 T32's process_refs::filed hooks make file-staged and COMMITTED=1 alone, so a clone spec-cycle commit touching a new-layout ident's naming files reaches staging through the handout with its docs/process/<IDENT>/refs.json stale until the landing's first pass regenerates it (rust/gate/crates/land/src/land/process_refs.rs, file_staged.rs)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

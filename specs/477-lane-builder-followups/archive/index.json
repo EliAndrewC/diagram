@@ -869,7 +869,8 @@
         "plan-done/125-T384-T384.md"
       ],
       "T389": [
-        "plan-done/126-T389-T389.md"
+        "plan-done/126-T389-T389.md",
+        "plan-done/128-T389-T389.md"
       ],
       "T355": [
         "plan-done/127-T355-T355.md"
@@ -2072,7 +2073,8 @@
       "plan-done/124-T385-T385.md",
       "plan-done/125-T384-T384.md",
       "plan-done/126-T389-T389.md",
-      "plan-done/127-T355-T355.md"
+      "plan-done/127-T355-T355.md",
+      "plan-done/128-T389-T389.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T02-T18.md",
