@@ -34,14 +34,11 @@ pub enum Form {
     SpecFidelity,
     /// `spec-amend`'s report: a line opening `COMMIT:` or `NOT SETTLED:`.
     SpecAmend,
-    /// A plan review's (`spec-fidelity` MODE 4, a builder's own dispatch, 477 T407): a line that opens with `CLEAR` or `BLOCKED`,
-    /// its markup and lead stripped as [`Form::SpecFidelity`]'s are.
-    PlanReview,
 }
 
 impl Form {
     /// Every form's command-line name, as the usage line gives them.
-    pub const NAMES: &'static str = "verdict|spec-fidelity|spec-amend|plan-review";
+    pub const NAMES: &'static str = "verdict|spec-fidelity|spec-amend";
 
     /// The form a command line names, None for an unknown one.
     #[must_use]
@@ -50,7 +47,6 @@ impl Form {
             "verdict" => Some(Self::Verdict),
             "spec-fidelity" => Some(Self::SpecFidelity),
             "spec-amend" => Some(Self::SpecAmend),
-            "plan-review" => Some(Self::PlanReview),
             _ => None,
         }
     }
@@ -64,24 +60,20 @@ impl Form {
             Self::Verdict => bare.starts_with(tier_review::VERDICT),
             Self::SpecAmend => bare.starts_with("COMMIT:") || bare.starts_with("NOT SETTLED:"),
             Self::SpecFidelity => {
-                verdict_opens(bare, &["FAITHFUL", "CHANGES REQUIRED", "NOT-REVIEWABLE"])
+                let markup = |c: char| c.is_whitespace() || "#*`->".contains(c);
+                let mut word = bare.trim_start_matches(markup);
+                if let Some(rest) = word
+                    .strip_prefix("Verdict")
+                    .or_else(|| word.strip_prefix("VERDICT"))
+                {
+                    word = rest.trim_start_matches(|c: char| markup(c) || c == ':');
+                }
+                ["FAITHFUL", "CHANGES REQUIRED", "NOT-REVIEWABLE"]
+                    .iter()
+                    .any(|v| word.starts_with(v))
             }
-            Self::PlanReview => verdict_opens(bare, &["CLEAR", "BLOCKED"]),
         }
     }
-}
-
-/// Whether `bare` opens with one of `words` once its markup (`#`, `*`, `` ` ``, `-`, `>`) and a `Verdict:` lead are stripped.
-fn verdict_opens(bare: &str, words: &[&str]) -> bool {
-    let markup = |c: char| c.is_whitespace() || "#*`->".contains(c);
-    let mut word = bare.trim_start_matches(markup);
-    if let Some(rest) = word
-        .strip_prefix("Verdict")
-        .or_else(|| word.strip_prefix("VERDICT"))
-    {
-        word = rest.trim_start_matches(|c: char| markup(c) || c == ':');
-    }
-    words.iter().any(|v| word.starts_with(v))
 }
 
 /// An assistant record's message id and text blocks; None for any other record.
