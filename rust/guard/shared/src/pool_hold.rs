@@ -146,7 +146,7 @@ fn is_task(w: &str) -> bool {
 fn write(common: &Path, held: &[Held]) -> Result<(), String> {
     write_all(
         common,
-        paused(common).as_ref(),
+        stored(common).as_ref(),
         filings(common).as_ref(),
         held,
     )
@@ -168,7 +168,7 @@ fn write_all(
 fn write_run(common: &Path, r: Option<&run::Run>) -> Result<(), String> {
     write_full(
         common,
-        paused(common).as_ref(),
+        stored(common).as_ref(),
         filings(common).as_ref(),
         &read(common),
         r,
@@ -204,7 +204,7 @@ fn write_full(
         .collect();
     let mut v = json!({ "tasks": tasks });
     if let Some(z) = pause {
-        v["paused"] = json!({"reason": z.reason, "utc": z.utc});
+        v["paused"] = pause_value(z);
     }
     if let Some(f) = on_file {
         v[ON_FILE] = json!({"reason": f.reason, "utc": f.utc});
@@ -268,14 +268,54 @@ pub struct Pause {
     pub reason: String,
     /// When it was paused.
     pub utc: String,
+    // GUARD_EDIT_OK: feature 477 T401 - a pause for the weekly soft cap records the cap and figure it was made at
+    /// What the weekly soft cap stood at, for a pause `make pool-pause SOFT_CAP=1` made (477 T401, [`soft_cap`]); none for the GM's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soft_cap: Option<soft_cap::SoftCap>,
+}
+
+/// A pause as the hold's file stores it.
+fn pause_value(z: &Pause) -> Value {
+    let mut v = json!({"reason": z.reason, "utc": z.utc});
+    if let Some(s) = &z.soft_cap {
+        v["soft_cap"] = soft_cap::value(s);
+    }
+    v
+}
+
+/// The pause a stored value holds, none where it holds no reason.
+pub(crate) fn pause_of(z: &Value) -> Option<Pause> {
+    Some(Pause {
+        reason: z["reason"].as_str()?.to_owned(),
+        utc: z["utc"].as_str().unwrap_or_default().to_owned(),
+        soft_cap: soft_cap::of(&z["soft_cap"]),
+    })
 }
 
 /// The reason a task filed under the pause is held for, its pause's reason after it.
 pub const FILED: &str = "filed under the pool's pause";
 
-/// The pause standing under `common`, if any.
+// GUARD_EDIT_OK: feature 477 T401 - a soft cap's pause whose cap has passed its usage stands no more for any reader
+/// The pause standing under `common`, if any: a soft cap's whose cap in force has passed the figure it was made at stands no more
+/// (477 T401, [`soft_cap`]; the cap's directory from the environment, `USAGE_CAP_DIR` or the home's).
 #[must_use]
 pub fn paused(common: &Path) -> Option<Pause> {
+    paused_in(common, soft_cap::cap_dir(&crate::env::opt).as_deref())
+}
+
+/// [`paused`] with the cap's directory given (none: no soft cap's pause lifts).
+#[must_use]
+pub fn paused_in(common: &Path, caps: Option<&Path>) -> Option<Pause> {
+    stored(common).filter(|z| raised(z, caps).is_none())
+}
+
+/// The cap in force where the pause `z` is a soft cap's and that cap has passed the figure it was made at.
+fn raised(z: &Pause, caps: Option<&Path>) -> Option<f64> {
+    soft_cap::raised(z.soft_cap.as_ref()?, caps?)
+}
+
+/// The pause as the hold's file stores it, lifted or not: what a write of the file keeps.
+fn stored(common: &Path) -> Option<Pause> {
     setting(common, "paused")
 }
 
@@ -283,11 +323,26 @@ pub fn paused(common: &Path) -> Option<Pause> {
 fn setting(common: &Path, key: &str) -> Option<Pause> {
     let text = std::fs::read_to_string(path(common)).ok()?;
     let v: Value = serde_json::from_str(&text).ok()?;
-    let z = &v[key];
-    Some(Pause {
-        reason: z["reason"].as_str()?.to_owned(),
-        utc: z["utc"].as_str().unwrap_or_default().to_owned(),
-    })
+    pause_of(&v[key])
+}
+
+/// A soft cap's pause whose cap in force under `caps` has passed the figure it was made at, taken out of the file (the tasks held
+/// kept): the line saying so, once - none where no such pause stands (477 T401).
+///
+/// # Errors
+/// The hold file's path and the write's error, where it cannot be written.
+pub fn lift_raised(common: &Path, caps: Option<&Path>) -> Result<Option<String>, String> {
+    let Some(z) = stored(common) else {
+        return Ok(None);
+    };
+    let Some(now) = raised(&z, caps) else {
+        return Ok(None);
+    };
+    write_all(common, None, filings(common).as_ref(), &read(common))?;
+    Ok(Some(format!(
+        "pool-idle: the weekly soft cap's pause lifted (the cap now {}%); handouts resume",
+        soft_cap::pct(now)
+    )))
 }
 
 /// The pool paused for `reason` at `utc`, the tasks held kept; a pause again takes the new reason.
@@ -298,8 +353,17 @@ pub fn pause(common: &Path, reason: &str, utc: &str) -> Result<(), String> {
     let z = Pause {
         reason: reason.to_owned(),
         utc: utc.to_owned(),
+        soft_cap: None,
     };
-    write_all(common, Some(&z), filings(common).as_ref(), &read(common))
+    pause_as(common, &z)
+}
+
+/// The pool paused as `z` says, its soft cap's record with it (477 T401), the tasks held kept.
+///
+/// # Errors
+/// The hold file's path and the write's error, where it cannot be written.
+pub fn pause_as(common: &Path, z: &Pause) -> Result<(), String> {
+    write_all(common, Some(z), filings(common).as_ref(), &read(common))
 }
 
 /// The pause lifted, the tasks held kept: the pause that stood, none where none did.
@@ -307,7 +371,7 @@ pub fn pause(common: &Path, reason: &str, utc: &str) -> Result<(), String> {
 /// # Errors
 /// The hold file's path and the write's error, where it cannot be written.
 pub fn resume(common: &Path) -> Result<Option<Pause>, String> {
-    let Some(z) = paused(common) else {
+    let Some(z) = stored(common) else {
         return Ok(None);
     };
     write_all(common, None, filings(common).as_ref(), &read(common))?;
@@ -340,8 +404,9 @@ pub fn filings_on(common: &Path, reason: &str, utc: &str) -> Result<(), String> 
     let f = Pause {
         reason: reason.to_owned(),
         utc: utc.to_owned(),
+        soft_cap: None,
     };
-    write_all(common, paused(common).as_ref(), Some(&f), &read(common))
+    write_all(common, stored(common).as_ref(), Some(&f), &read(common))
 }
 
 /// The hold on filing lifted, the pause and the tasks held kept: the one that stood, none where none did.
@@ -352,7 +417,7 @@ pub fn filings_off(common: &Path) -> Result<Option<Pause>, String> {
     let Some(f) = filings(common) else {
         return Ok(None);
     };
-    write_all(common, paused(common).as_ref(), None, &read(common))?;
+    write_all(common, stored(common).as_ref(), None, &read(common))?;
     Ok(Some(f))
 }
 
@@ -447,6 +512,8 @@ pub fn hold_filed_by(
 pub mod reviewer;
 // GUARD_EDIT_OK: feature 477 T344 - adding an operation, the pool's run list (make pool-run), an allow-list beside the hold
 pub mod run;
+// GUARD_EDIT_OK: feature 477 T401 - adding an operation, the soft cap's pause lifting itself once the cap in force passes its usage
+pub mod soft_cap;
 
 #[cfg(test)]
 mod tests;

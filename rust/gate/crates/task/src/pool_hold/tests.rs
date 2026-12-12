@@ -255,3 +255,82 @@ fn the_hold_on_filing_is_set_listed_and_lifted() {
         2
     );
 }
+
+/// RED FIRST (477 T401): `make pool-pause SOFT_CAP=1` reads this session's usage reading and records the account, its 7-day figure
+/// and its cap with the pause, its reason saying so where none is given; the pause lifts itself once that account's cap is raised
+/// above the figure. Refused where the session has no live reading or its figure is under the cap.
+#[test]
+fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
+    let (dir, root) = layout_world("pool-pause-soft-cap");
+    let common = common_of(&root);
+    let caps = dir.join("usage-cap");
+    std::fs::create_dir_all(&caps).unwrap();
+    let put =
+        |file: &str, v: serde_json::Value| std::fs::write(caps.join(file), v.to_string()).unwrap();
+    let reading = serde_json::json!({"seven_day": 61, "account": {"uuid": "u", "name": "Eli"}});
+    put("latest-s1.json", reading);
+    put("caps.json", serde_json::json!({"u": {"cap": 60}}));
+    let caps_dir = caps.display().to_string();
+    let env = |sid: &'static str| {
+        let d = caps_dir.clone();
+        move |k: &str| match k {
+            "USAGE_CAP_DIR" => Some(d.clone()),
+            "CLAUDE_CODE_SESSION_ID" => Some(sid.to_owned()),
+            _ => None,
+        }
+    };
+    let none = super::pause_with(&root, "", true, &env("s2"), "t");
+    assert!(
+        none.code == 2 && none.stderr.contains("no live reading"),
+        "{}",
+        none.stderr
+    );
+    let paused = super::pause_with(&root, "", true, &env("s1"), "2026-12-10T00:18:39Z");
+    assert_eq!(paused.code, 0, "{}", paused.stderr);
+    assert!(
+        paused
+            .stdout
+            .contains("it lifts itself once the soft cap is above 61%"),
+        "{}",
+        paused.stdout
+    );
+    let z = pool_hold::paused_in(&common, Some(&caps)).unwrap();
+    assert_eq!(
+        z.reason,
+        "the weekly soft cap (60%) is reached at 61% on Eli's account; it lifts itself once the cap is raised above 61% (python3 ~/.claude/hooks/usage_cap.py cap <N>)"
+    );
+    let s = z.soft_cap.unwrap();
+    assert_eq!((s.account.as_str(), s.usage, s.cap), ("u", 61.0, 60.0));
+    // the GM raises the cap: the pause stands no more
+    put("caps.json", serde_json::json!({"u": {"cap": 85}}));
+    assert_eq!(pool_hold::paused_in(&common, Some(&caps)), None);
+    // under the cap: refused; a reason given is kept, and an account with no name said as this account's
+    let under = super::pause_with(&root, "", true, &env("s1"), "t");
+    assert!(
+        under.code == 2
+            && under
+                .stderr
+                .contains("(85%) is not reached: the 7-day figure is 61%"),
+        "{}",
+        under.stderr
+    );
+    put(
+        "latest-s3.json",
+        serde_json::json!({"seven_day": 90, "account": {"uuid": "v"}}),
+    );
+    assert_eq!(
+        super::pause_with(&root, "the cap stopped us", true, &env("s3"), "t").code,
+        0
+    );
+    assert_eq!(
+        pool_hold::paused_in(&common, None).unwrap().reason,
+        "the cap stopped us"
+    );
+    assert_eq!(super::pause_with(&root, "", true, &env("s3"), "t").code, 0);
+    assert!(pool_hold::paused_in(&common, None)
+        .unwrap()
+        .reason
+        .contains("on this account"));
+    // the binary's verb with SOFT_CAP unset is the plain pause (no POOL_PAUSE_REASON in a test: refused)
+    assert_eq!(crate::cli("pool-pause", &[], &root).code, 2);
+}

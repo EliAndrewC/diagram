@@ -2042,6 +2042,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T401": {
+   "section_sha256": "52a03f5e9dbfacd218fe180148d1be7f005c88d6488bae217e27043d084d11d9",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 SOFT_CAP=1 reads cap and figure itself",
+     "summary": "make pool-pause SOFT_CAP=1 reads the session's own usage reading and the account's cap in force rather than a typed CAP=<pct> (the task line's suggestion); refuses with no live reading or a figure under the cap",
+     "class": "within",
+     "why": "A mechanism choice for recording what a soft-cap pause was made at; the task line is the session's build, not the GM's words, and its CAP=<pct> form is not something the GM asked for. The new refusal reaches only the new SOFT_CAP=1 route, so it blocks no other work."
+    },
+    {
+     "id": "D2 lift when cap in force exceeds the figure the pause was made at",
+     "summary": "the lift compares the cap in force with the 7-day usage figure recorded at pause time, not the cap recorded at pause time (task line) nor the live figure",
+     "class": "within",
+     "why": "The block's 'the brief's rule' / 'the literal ask' points at a brief not supplied in this bundle; request.md holds no GM words on lifting a pause, so this was judged against the task line and the purpose. It lifts in fewer cases than the task line's cap-versus-cap rule only where the raised cap is still under the usage at pause time, and there the hook's wind-down would fire again and re-pause, so the purpose (handouts resume once the GM raises the cap enough for work) is served the same."
+    },
+    {
+     "id": "D3a a REASON= pause the GM made never lifts itself",
+     "summary": "a pause made with REASON= alone (the GM's stop) records no cap and is never lifted by a cap raise",
+     "class": "within",
+     "why": "The task is about pauses the soft cap made; a stop the GM made for his own reasons is not one, and keeping it standing until make pool-resume preserves behavior the task does not reach."
+    },
+    {
+     "id": "D3b the standing pause of 2026-12-10T00:18:39Z is treated as such a pause and stays",
+     "summary": "the pause the task line names as the defect (reason: the weekly soft cap at 60%; cap now 85%) is classed with the GM's stop because it carries no recorded cap, and 'stays until make pool-resume, or is made again with SOFT_CAP=1'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The section's own title, the task line and checklist item 12 name this pause as the soft cap's pause and as the defect: handouts stopped while the GM wants work after raising the cap. The block files it under the GM's-stop rule by its form (reason only), one justification stretched over two unlike things: it was not the GM's stop. Followed literally, after T401 lands exactly as planned the named pause still stops handouts, so the plan's mechanism cannot reach the very case it exists for. Not impossible: the reason text names the 60% cap, and in any case a one-off make pool-resume clears it. The offered alternative fails on the block's own rule: with the cap at 85, 'made again with SOFT_CAP=1' is refused where the figure is under 85, and where it is over 85 it makes a new pause that stands. 'Stays until make pool-resume' describes a state and commits no one to clearing it. Fix: the block states that T401's landing clears the 2026-12-10 pause (make pool-resume at landing, or a step in the exits/done that resumes or converts it, with its observation recorded), or the lift reads that pause's recorded cap; the GM's-stop rule then applies only to pauses the GM made."
+    },
+    {
+     "id": "D4 every reader sees the lift; only the coordinator's Stop writes it",
+     "summary": "shared paused() reads a lifted soft-cap pause as none for every reader; the coordinator's Stop removes it, says it once, records soft-cap-lifted",
+     "class": "within",
+     "why": "Implementation of 'lift it, said once'; reaching every reader is what makes handouts actually resume."
+    },
+    {
+     "id": "D5 DEFAULT_CAP 90 mirrors usage_cap.py; usage_cap.py read never written",
+     "summary": "where caps.json names no cap, 90 is used, mirroring the user's hook default; a reset week is read as no reading",
+     "class": "within",
+     "why": "Mirrors the existing hook's own value rather than setting a new policy; cited PROCESS: NONE; the user's hook and state are only read."
+    },
+    {
+     "id": "D6 the lift's wording",
+     "summary": "'pool-idle: the weekly soft cap's pause lifted (the cap now <N>%); handouts resume', cut by message-check; with no REASON= the pause's reason is written for it",
+     "class": "within",
+     "why": "Wording and a default reason text; no scope effect."
+    },
+    {
+     "id": "D7 week reset left, filed as T404",
+     "summary": "a soft cap's pause does not lift when its week resets; filed as T404, landing after T401",
+     "class": "within",
+     "why": "The task line asks for the cap raise; the reset is a second trigger with its own record. It is a known defect, but it is filed and ordered to land directly after T401, not carried forward unaddressed, so T401's scope is not narrowed by it."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  },
  "blocks": {
@@ -3001,6 +3058,18 @@
   },
   "### T397 Approach (checklist part A)": {
    "sha256": "531defdfe896bbe293a58ecdbd41777ce84b6e24cf60c86dd62f4ad4e0409cf1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T401 (477 T400's report: the soft cap's pool pause of 2026-12-10T00:18:39Z still stood after the GM raised the cap)": {
+   "sha256": "51e8b6c49ad5a43b51ac994c5542373e0fc21da2c36d9688f3a59da828d089b8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T401 Approach (checklist part A)": {
+   "sha256": "8f3d9492e91c6e5ac44c3ef94fcfd1f9313cad91f61a135e8083e9f903fbe1e5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
@@ -8785,6 +8854,126 @@
      "summary": "Two defects found and left out of this task (the builder-checks cargo-lock deadlock, and a land::backup test flake) are filed as T402 and T403, each landing before T398.",
      "class": "within",
      "why": "Both lie outside the waiter. They are filed as tasks and ordered before the next dependent task, so they are not carried forward unfixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T401 (477 T400's report: the soft cap's pool pause of 2026-12-10T00:18:39Z still stood after the GM raised the cap)",
+    "### T401 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 SOFT_CAP=1 reads cap and figure itself",
+     "summary": "make pool-pause SOFT_CAP=1 reads the session's own usage reading and the account's cap in force rather than a typed CAP=<pct> (the task line's suggestion); refuses with no live reading or a figure under the cap",
+     "class": "within",
+     "why": "A mechanism choice for recording what a soft-cap pause was made at; the task line is the session's build, not the GM's words, and its CAP=<pct> form is not something the GM asked for. The new refusal reaches only the new SOFT_CAP=1 route, so it blocks no other work."
+    },
+    {
+     "id": "D2 lift when cap in force exceeds the figure the pause was made at",
+     "summary": "the lift compares the cap in force with the 7-day usage figure recorded at pause time, not the cap recorded at pause time (task line) nor the live figure",
+     "class": "within",
+     "why": "The block's 'the brief's rule' / 'the literal ask' points at a brief not supplied in this bundle; request.md holds no GM words on lifting a pause, so this was judged against the task line and the purpose. It lifts in fewer cases than the task line's cap-versus-cap rule only where the raised cap is still under the usage at pause time, and there the hook's wind-down would fire again and re-pause, so the purpose (handouts resume once the GM raises the cap enough for work) is served the same."
+    },
+    {
+     "id": "D3a a REASON= pause the GM made never lifts itself",
+     "summary": "a pause made with REASON= alone (the GM's stop) records no cap and is never lifted by a cap raise",
+     "class": "within",
+     "why": "The task is about pauses the soft cap made; a stop the GM made for his own reasons is not one, and keeping it standing until make pool-resume preserves behavior the task does not reach."
+    },
+    {
+     "id": "D3b the standing pause of 2026-12-10T00:18:39Z is treated as such a pause and stays",
+     "summary": "the pause the task line names as the defect (reason: the weekly soft cap at 60%; cap now 85%) is classed with the GM's stop because it carries no recorded cap, and 'stays until make pool-resume, or is made again with SOFT_CAP=1'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The section's own title, the task line and checklist item 12 name this pause as the soft cap's pause and as the defect: handouts stopped while the GM wants work after raising the cap. The block files it under the GM's-stop rule by its form (reason only), one justification stretched over two unlike things: it was not the GM's stop. Followed literally, after T401 lands exactly as planned the named pause still stops handouts, so the plan's mechanism cannot reach the very case it exists for. Not impossible: the reason text names the 60% cap, and in any case a one-off make pool-resume clears it. The offered alternative fails on the block's own rule: with the cap at 85, 'made again with SOFT_CAP=1' is refused where the figure is under 85, and where it is over 85 it makes a new pause that stands. 'Stays until make pool-resume' describes a state and commits no one to clearing it. Fix: the block states that T401's landing clears the 2026-12-10 pause (make pool-resume at landing, or a step in the exits/done that resumes or converts it, with its observation recorded), or the lift reads that pause's recorded cap; the GM's-stop rule then applies only to pauses the GM made."
+    },
+    {
+     "id": "D4 every reader sees the lift; only the coordinator's Stop writes it",
+     "summary": "shared paused() reads a lifted soft-cap pause as none for every reader; the coordinator's Stop removes it, says it once, records soft-cap-lifted",
+     "class": "within",
+     "why": "Implementation of 'lift it, said once'; reaching every reader is what makes handouts actually resume."
+    },
+    {
+     "id": "D5 DEFAULT_CAP 90 mirrors usage_cap.py; usage_cap.py read never written",
+     "summary": "where caps.json names no cap, 90 is used, mirroring the user's hook default; a reset week is read as no reading",
+     "class": "within",
+     "why": "Mirrors the existing hook's own value rather than setting a new policy; cited PROCESS: NONE; the user's hook and state are only read."
+    },
+    {
+     "id": "D6 the lift's wording",
+     "summary": "'pool-idle: the weekly soft cap's pause lifted (the cap now <N>%); handouts resume', cut by message-check; with no REASON= the pause's reason is written for it",
+     "class": "within",
+     "why": "Wording and a default reason text; no scope effect."
+    },
+    {
+     "id": "D7 week reset left, filed as T404",
+     "summary": "a soft cap's pause does not lift when its week resets; filed as T404, landing after T401",
+     "class": "within",
+     "why": "The task line asks for the cap raise; the reset is a second trigger with its own record. It is a known defect, but it is filed and ordered to land directly after T401, not carried forward unaddressed, so T401's scope is not narrowed by it."
+    }
+   ],
+   "tasks": [
+    "T401"
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T401 (477 T400's report: the soft cap's pool pause of 2026-12-10T00:18:39Z still stood after the GM raised the cap)",
+    "### T401 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "make pool-pause SOFT_CAP=1 reads the session's usage reading and caps.json's cap itself, refuses under the cap, and records soft_cap {account, usage, cap} in the pause; not a typed CAP=<pct>",
+     "class": "within",
+     "why": "The task line asks that the cap a soft-cap pause was set at be recorded so the pause can lift; reading it from the hook's own state rather than a typed figure is a means to that, and it narrows nothing. usage_cap.py is read, not written (the brief's constraint)."
+    },
+    {
+     "id": "D2",
+     "summary": "the pause lifts when the cap in force is above the 7-day figure it was made at, not the live figure",
+     "class": "within",
+     "why": "This is the brief's rule verbatim ('lifts itself when the cap in force is above the usage it was made at') and the task line's 'when caps.json's cap passes it'. A live figure above a raised cap re-fires the hook's wind-down, so the soft cap still holds."
+    },
+    {
+     "id": "D3",
+     "summary": "a pause made with REASON= alone (the GM's stop) records no cap and never lifts itself",
+     "class": "within",
+     "why": "The brief's rule: 'a pause the GM made (make pool-pause REASON=) never lifts itself'."
+    },
+    {
+     "id": "D3b",
+     "summary": "the standing 2026-12-10T00:18:39Z pause (soft cap's, made with REASON= before this, records no cap) is cleared as a step of T401's landing by the coordinating session's make pool-resume, recorded; named in the exits, the done measure (make pool-hold lists no pause) and the report's FOR THE SESSION; the SOFT_CAP=1 re-pause route is dropped",
+     "class": "within",
+     "why": "Round 1 blocked this because the pause the task line names as the defect was left standing. The plan now ends it at landing and measures that it is gone, so the outcome asked for (handouts no longer stopped by that pause while the GM wants work) is delivered. Its reason names 60% and the cap in force is 85%, so the brief's own lift rule would lift it, and a manual resume gives the same result. Leaving the coordinator's pause to the coordinating session, not the builder, is about who does the step, not what gets done."
+    },
+    {
+     "id": "D4",
+     "summary": "every reader of the hold treats the lifted soft-cap pause as none at once (a pure read in paused); only the coordinator's Stop writes the file, says the lift once and records soft-cap-lifted",
+     "class": "within",
+     "why": "This is the task line's 'lift it, said once'. Having readers see the lift immediately serves the purpose (handouts resume) and adds no behavior that was not asked for."
+    },
+    {
+     "id": "D5",
+     "summary": "DEFAULT_CAP 90 mirrors usage_cap.py's own default, cited PROCESS: NONE; usage_cap.py read and never written",
+     "class": "within",
+     "why": "This mirrors the user hook's value with no setting of the project's own. The brief's 'read its state, don't change it' is kept."
+    },
+    {
+     "id": "D6",
+     "summary": "the lift's line wording, cut by message-check",
+     "class": "within",
+     "why": "Wording of the line the task asks to be said once. Not a fidelity matter."
+    },
+    {
+     "id": "D7",
+     "summary": "found and left: a soft cap's pause does not lift on the week's reset; filed as T404, ordered after T401",
+     "class": "within",
+     "why": "The task line and the brief ask for a lift on the GM raising the cap. A reset is a second trigger outside this task's ask. It is filed and ordered to land next, not dropped, and T401 leaves nothing of what it was asked undone."
     }
    ]
   }

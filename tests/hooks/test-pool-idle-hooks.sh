@@ -63,6 +63,18 @@ expect_allow 'the pool paused'
 grep -rqs '"rule": *"pool-paused"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the pause's pass is not in the guard log"; }
 rm -f "$CM/pool-hold.json"
 expect_block 'the pause lifted' '451 T4 is READY'
+# --- the soft cap's pause (477 T401, make pool-pause SOFT_CAP=1): it stands while the account's cap is at the figure it was made
+# at; raised above it, the Stop takes it out, its line ending the block, once (the cap's state where USAGE_CAP_DIR names it)
+export USAGE_CAP_DIR="$W/usage-cap"; mkdir -p "$USAGE_CAP_DIR"
+printf '{"tasks": [], "paused": {"reason": "the weekly soft cap (60%%) is reached", "utc": "2026-12-10T00:18:39Z", "soft_cap": {"account": "a", "usage": 61, "cap": 60}}}\n' > "$CM/pool-hold.json"
+printf '{"a": {"cap": 60}}\n' > "$USAGE_CAP_DIR/caps.json"
+expect_allow 'the soft cap paused'
+printf '{"a": {"cap": 85}}\n' > "$USAGE_CAP_DIR/caps.json"
+expect_block 'the soft cap raised past the pause' 'pause lifted (the cap now 85%)'
+grep -qs '"paused"' "$CM/pool-hold.json" && { fail=$((fail+1)); echo "FAIL: the lifted pause is still in the file"; } || pass=$((pass+1))
+run 'The builders are running.'
+grep -qF 'pause lifted' <<< "$OUT" && { fail=$((fail+1)); echo "FAIL: the lift said twice: $OUT"; } || pass=$((pass+1))
+rm -f "$CM/pool-hold.json" "$USAGE_CAP_DIR/caps.json"; unset USAGE_CAP_DIR
 # --- the handout's base refused over develop and main as they are (470 T108): no block, the wait named once a session
 D=1111111111111111111111111111111111111111 M=2222222222222222222222222222222222222222
 mkdir -p "$CM/refs/remotes/origin"
