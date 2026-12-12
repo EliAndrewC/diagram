@@ -252,6 +252,7 @@ key	verdict	chars	guard	kind	by	over	head
 7d9bd0b5ed61a5ce	PASS	1227	review-round-hooks	refuse	ace1afc5bc6430da1		BLOCKED: <path> still carries the OLD value of something this change moved
 7dfe28fb4b3a6579	PASS	118	pool-idle-hooks	block	message-check a32161f2cb05f336f		pool-idle: LANE_HOLD_OK with no reason. Start a line with: LANE_HOLD_OK: <why the
 7e51fc38a8b4398c	BASELINE	1318	feature-approval-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would add a feature with open work the GM has
+7e5cca44b8b7b40f	PASS	330	workflow-hooks	refuse	ab962942d51204135		BLOCKED: `escalation-check` is not an authorized wave job (source-applicability, quote-check, settlement-review, entry-drift,
 7ea3d0d4d20c1236	BASELINE	801	shell-check-hooks	refuse	unreviewed - shell-check's co-author refusal, a family of 2 keys: 0 shown a session - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		BLOCKED: a co-author trailer addressed to 'duplicate@anthropic.com'. The co-author address is <noreply@anthropic.com>.
 7edd5ada5be97d37	PASS	133	clone-sync-hooks	notice	message-check a45937b4bf96d917b		clone-sync: auto-synced <path> with main (git)
 7f1008d6c5a732db	BASELINE	607	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a make or cargo run is started under nohup or
@@ -484,7 +485,6 @@ f31c4d0a9708ea05	BASELINE	1330	readme-hooks	refuse	unreviewed - stood before 451
 f3aa842b8d4a7315	PASS	194	set-down-hooks	refuse	message-check a4812b3d0863881b3		BLOCKED: feature N-x has N open task(s) and nothing is running -
 f41bc04e1463db2c	PASS	323	context-cap-hooks	refuse	a1dd2653ea8c573c9		BLOCKED: a builder does not fork or spawn a sub-agent (builder). Run
 f423645fe5a68c8f	PASS	545	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): the guard cannot read a repository at <path>$CLONE, so cannot
-f4a4ac3da3e2be10	BASELINE	381	workflow-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: `escalation-check` is not an authorized wave job (source-applicability, quote-check, settlement-review, entry-drift,
 f4c2a3758dadc27a	BASELINE	195	house-style-hooks	notice	unreviewed - house-style's command notice, a family of 2 keys: 22 shown a session, 4,686 characters, under 2 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this command for you (`colour` -> `color`).
 f59bf215705c7eac	PASS	144	research-switch-hooks	refuse	a7d96724557e39ebb		BLOCKED: RESEARCH_OK with no reason given. Put one, two words or more,
 f602762c26146fe8	PASS	410	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): a KIND=measurement brief orders a source edit:

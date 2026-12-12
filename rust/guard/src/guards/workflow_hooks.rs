@@ -33,8 +33,9 @@ pub const GUARD: Guard = Guard {
 };
 
 /// The jobs the appended system prompt authorizes a workflow for (`rust/gate/crates/checks/src/checks/documents/agent_waves.rs` holds the two equal). Not spec-fidelity: its round hook rewrites the
-/// prompt, which a workflow cannot carry. The GM, 2026-10-26: "I also do pre-authorize the translation check as a wave job".
-pub(crate) const WAVE_JOBS: [&str; 16] = [
+/// prompt, which a workflow cannot carry. The GM, 2026-10-26: "I also do pre-authorize the translation check as a wave job";
+/// 2026-12-11, of process-format: "yes you may add that to the list" (483 T38).
+pub(crate) const WAVE_JOBS: [&str; 17] = [
     "source-applicability",
     "quote-check",
     "settlement-review",
@@ -51,6 +52,7 @@ pub(crate) const WAVE_JOBS: [&str; 16] = [
     "claims-triage",
     "modal-triage",
     "translation-check",
+    "process-format",
 ];
 const WAVE: &str = "check-wave";
 
@@ -604,10 +606,11 @@ fn refusal(got: &str) -> String {
         _ => bold(rest),
     };
     // The model rule's refusals name no source: message-check (451 T216) ruled the trailer a word their reader can spare; and a
-    // refused unit's wrapper, its inner refusal ending at its own way out (477 T130).
+    // refused unit's wrapper, its inner refusal ending at its own way out (477 T130); and an unauthorized job, its list the way
+    // out (message-check, 483 T38).
     if matches!(
         kind,
-        "UNTYPED" | "MODEL" | "NAMED" | "PINNED" | "SESSION" | "UNIT"
+        "UNTYPED" | "MODEL" | "NAMED" | "PINNED" | "SESSION" | "UNIT" | "JOB"
     ) {
         return body.trim_end().to_owned();
     }

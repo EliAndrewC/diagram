@@ -12,7 +12,7 @@ use super::{re, read, root};
 
 /// The GM's draft list (diagram-fanout-workflows.md, recommendation 2); the authorization may add only agents that replaced
 /// general-purpose waves (the two triage agents, amendment 6), and what the GM adds himself.
-const DRAFT_JOBS: [&str; 14] = [
+const DRAFT_JOBS: [&str; 15] = [
     "source-applicability",
     "quote-check",
     "settlement-review",
@@ -27,6 +27,7 @@ const DRAFT_JOBS: [&str; 14] = [
     "modal-form",
     "round-arbiter",
     "translation-check", // added by the GM, 2026-10-26: "I also do pre-authorize the translation check as a wave job"
+    "process-format", // added by the GM, 2026-12-11: "yes you may add that to the list" (483 T38)
 ];
 const REPLACED_GP: [&str; 2] = ["claims-triage", "modal-triage"];
 const MISSING: &str =

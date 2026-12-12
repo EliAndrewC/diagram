@@ -3619,6 +3619,46 @@
      "why": "Process mechanics; nothing the request asks is omitted."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T38 (process-format into the wave jobs: the GM 2026-12-11 \"yes you may add that to the list\", 2026-12-12 \"add process format to the wave jobs, like I asked\")",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T38-three-lists",
+     "summary": "process-format added together to the prompt's WAVE JOBS list (with the GM's two dated quotations), workflow_hooks.rs WAVE_JOBS (16 to 17) and agent_waves.rs DRAFT_JOBS (14 to 15)",
+     "class": "within",
+     "why": "The GM 2026-12-12: 'add process format to the wave jobs, like I asked ... you could do that first'; 2026-12-11 'yes you may add that to the list'. D49/FR-044 admit 'the GM's additions'. DRAFT_JOBS is the list a job must be in or the authorization is refused 'not a wave job' (red-first observed), so adding it there is what makes the requested addition take effect, not extra scope."
+    },
+    {
+     "id": "T38-refusal-wording",
+     "summary": "The guard's JOB refusal, which prints WAVE_JOBS, joins the trailer-free refusal kinds after message-check round 1 failed it on brevity; old wordings pruned",
+     "class": "within",
+     "why": "A consequence of the requested list change passing the project's message check; it removes no part of what the GM asked and narrows nothing."
+    },
+    {
+     "id": "T38-prefix-hook",
+     "summary": "agent_prefix_hooks.rs reads WAVE_JOBS, so a 4th hand launch of process-format is now pointed to check-wave",
+     "class": "within",
+     "why": "This is the requested behavior itself: a wave of process-format reviews runs through check-wave as the other wave jobs do."
+    },
+    {
+     "id": "T38-order",
+     "summary": "T38 after T14 (the agent) and before the next single-decision trial T40",
+     "class": "within",
+     "why": "The GM 2026-12-12: 'you could do that first. And then instead of doing the rollout, let's do it on one additional process decision'."
+    },
+    {
+     "id": "T38-exits-and-done",
+     "summary": "Exits: builder-checks over rust/guard and the checks crate, guard-messages workflow-hooks suite, plan review CLEAR; done = agent_waves tests green with process-format in all three lists",
+     "class": "within",
+     "why": "Verification that only checks the requested addition took effect; no narrowing."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -3936,6 +3976,18 @@
   },
   "### T39 Approach (checklist part A)": {
    "sha256": "d567076809510b0a13f976e9f125534e0611bb5398ef0445a9853ec56f187bc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T38 (process-format into the wave jobs: the GM 2026-12-11 \"yes you may add that to the list\", 2026-12-12 \"add process format to the wave jobs, like I asked\")": {
+   "sha256": "c6ff8dccd042ddbdbbca1ce57c6a8866f520b14d658d16b65f3a2fb58841bdff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T38 Approach (checklist part A)": {
+   "sha256": "7949c5a88319a6f2e2ef654aa691301c8de9c80af97b920ea24103c953e89d21",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
