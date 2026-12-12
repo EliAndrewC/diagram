@@ -3309,6 +3309,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T388 (make plan-delta and the tick read what a plan owes through two readers: 483 T17's tick refused on its stub's two blocks while plan-delta owed nothing, 2026-12-12)": {
+   "sha256": "6a9cc9d868d52297c38a628d5156b24ad8aad22a93dbf8f658d3a5b6d2ffef54",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T388 Approach (checklist part A)": {
+   "sha256": "171f06a0f3e706cbb31b136376578bec6c76226a7ee8cb38c09f5fa56e0f5a43",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10552,6 +10564,65 @@
      "summary": "Found and left: 477 T381 (index entry with no part file) and T382 (revert conflicting on the tick's archive moves) not handled here; a missing part read as holding nothing",
      "class": "within",
      "why": "Both are already filed as their own tasks with other roots; the task line asks for neither, and the untick tolerating a missing part means T381 does not defeat this fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T388 (make plan-delta and the tick read what a plan owes through two readers: 483 T17's tick refused on its stub's two blocks while plan-delta owed nothing, 2026-12-12)",
+    "### T388 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T388-D1 one reader",
+     "summary": "delta_keys (make plan-delta) stops reading the plan, record and plan-done.md itself and judging by its own copy; it reads through the tick's read_base and judges through owed_in, the scoping step finish (tick, push) runs.",
+     "class": "within",
+     "why": "This is the task line's ask verbatim in substance: 'plan-delta and the tick read what is owed through one reader'. It serves the request's standing purpose that the tooling's own bugs are fixed (the GM 2026-12-09 on tooling fixes) and nothing more."
+    },
+    {
+     "id": "T388-D2 missing record",
+     "summary": "A missing or unparsed plan-review record is read as {}: a first review owes every block, as before.",
+     "class": "within",
+     "why": "Preserves existing first-review behavior; adds no scope and narrows nothing."
+    },
+    {
+     "id": "T388-D3 whole-plan records",
+     "summary": "A whole-plan record (plan_sha256, no blocks, CLEAR at the plan's digest) no longer owes plan-delta a review of blocks it holds CLEAR, matching the tick, which owed none.",
+     "class": "within",
+     "why": "The direct consequence of one reader; the red-first case shows the two readers disagreed here and the plan makes plan-delta agree with the gate that actually holds ticks and pushes."
+    },
+    {
+     "id": "T388-D4 stub kept apart",
+     "summary": "The one difference kept by design (451 T462): an unwritten stub section rides in no bundle, yet its own task's tick still owes it. Instead of making the outputs identical, stale_reason now names such a held block as the task's unfilled stub ('write it, or Built here: in a host') rather than sending the reader to a plan-delta that owes nothing.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally, 'never disagree' would mean either bundling an unwritten stub for review or letting a tick pass on a section never written. The first is not possible: an unwritten section has no text for a review to judge. The second defeats the purpose of the hold, which is that a task's plan section is written before its tick. The owed-review set is now computed by one reader for both; the stub hold is a different obligation (write the section), not a review plan-delta could build, and the plan's goal (item 1) states it that way. The recorded failure, a builder sent to plan-delta and told 'no block is owed', is what the message change removes. One case, adjudicated alone."
+    },
+    {
+     "id": "T388-D5 inside.rs clause",
+     "summary": "The task line's second clause (a task built inside another's section ticks by that section, 451 T307) is not built here: it is cited as mended by 483 T27 (166c67372b, in this tree's base), and the task line itself records the NARROWED scope.",
+     "class": "within",
+     "why": "Resting on the task line's NARROWED note and the plan's citation of 483 T27 (166c67372b, in this tree's base) as having mended it (not verified in the repository, per the bundle's instruction): the clause is recorded as built by another landed commit rather than dropped, and the remaining ask is carried whole by D1."
+    },
+    {
+     "id": "T388-D6 no plan.md",
+     "summary": "plan-delta on a feature with no plan.md now owes nothing; before, a record's blocks would have been owed as removed.",
+     "class": "within",
+     "why": "The block states the change only for plan-delta; it follows from D1, since plan-delta now reads through the tick's read_base and owed_in, so whatever the shared reader owes on a feature with no plan.md, both now owe alike. That agreement is the task line's ask; the plan changes no tick behavior and adds no carve-out of its own. Resting on the plan's implication that the shared reader owes nothing there."
+    },
+    {
+     "id": "T388-D7 485 T02 left",
+     "summary": "485 T02's 'Why 9 blocks were judged and not 2' is recorded as not this root (a tree whose base lacked 485 T01's plan-review.json; both readers would agree) and left to a hand-in onto staging.",
+     "class": "within",
+     "why": "Outside T388's ask (the two-reader disagreement); the plan states why both readers would judge alike there, so it is not a known instance of this defect carried forward."
+    },
+    {
+     "id": "T388-D8 wording unchanged",
+     "summary": "The message's rule (plan-review-stale) and every other wording are unchanged; tests pinned in status/tests.rs; one landing; no pool manifests moved.",
+     "class": "within",
+     "why": "Keeps scope to the asked fix; the three tests only fail if the one-reader agreement or the stub message is absent, so they enforce the request."
     }
    ]
   }

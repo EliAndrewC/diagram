@@ -513,12 +513,7 @@ pub(super) fn tick_held(
 ) -> (Option<Held>, Vec<String>) {
     let plan_path = spec_dir.join("plan.md");
     let history = History::new(&plan_path, "HEAD");
-    let judged = || {
-        let plan = super::once::plan_bytes(spec_dir);
-        let review = std::fs::read_to_string(spec_dir.join(RECORD)).ok();
-        let done = l7r_shared::speckit::archive::plan_done(spec_dir);
-        base(plan.as_deref(), review.as_deref(), Some(&history), &done)
-    };
+    let judged = || read_base(spec_dir, &history, false);
     let owned;
     let base = if let Some(s) = shared {
         s.0.get_or_init(judged)
@@ -648,45 +643,57 @@ fn in_scope(
 /// [`in_scope`] with every task in scope - so a `(removed)` block a task's CLEAR verdict answers for is owed there exactly as a tick
 /// owes it. WHY (451 T487, 2026-11-27): the two readers asked different questions of one record - plan-delta owed `(removed) ### T475
 /// (<why: ...>)`, T475's removed stub heading, which no tick held (T475's CLEAR task verdict answers for it), and a reviewer spent the
-/// round bb51ce5d2c on it.
+/// round bb51ce5d2c on it. ONE READER (477 T388): it reads the plan, its record and plan-done.md through the tick's own [`read_base`]
+/// and [`owed_in`], a missing or unparsed record read as empty (a first review owes every block). WHY: 483 T17's tick was refused on
+/// `### T17, ### T17 Approach` (2026-12-12) while plan-delta owed nothing, and a whole-plan record (`plan_sha256`, ten features'
+/// records) owed plan-delta every block a tick held CLEAR - two readers of one record, each step of the judgment written twice.
 pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
-    let read = |f: &str| super::once::text(&spec_dir.join(f));
-    let text = read("plan.md");
-    let review = super::once::record(spec_dir);
-    let sections = task_sections(&text);
-    let ruled = ruled_tasks(&review, &text, &sections, Some(history));
-    let (mut keys, blocked) = block_status_of(
-        &review,
-        &text,
-        &sections,
-        &ruled,
-        Some(history),
-        &super::once::plan_done(spec_dir),
+    let base = read_base(spec_dir, history, true);
+    let Base::Judged {
+        sections,
+        owed,
+        blocked,
+        ..
+    } = &base
+    else {
+        return Vec::new();
+    };
+    let tasks = l7r_shared::speckit::tasks::joined(
+        &super::once::tasks(spec_dir),
+        &super::once::tasks_done(spec_dir),
     );
-    for key in blocked {
-        if !keys.contains(&key) {
-            keys.push(key);
-        }
-    }
-    // a section still the `make task-add` template rides in no bundle (451 T462): no reviewer judges it, no round is counted for it
-    let keys = written_only(keys, &text, &BTreeSet::new());
-    let tasks =
-        l7r_shared::speckit::tasks::joined(&read("tasks.md"), &super::once::tasks_done(spec_dir));
     let mut every = scope_of(&tasks, &[]);
     every.tasks.extend(sections.keys().cloned());
-    for key in &keys {
+    for key in owed.iter().chain(blocked) {
         let title = heading_text(key.strip_prefix(REMOVED).unwrap_or(key));
         every
             .tasks
             .extend(leading_tasks(&title).into_iter().map(str::to_owned));
     }
-    in_scope(
-        keys,
-        &review,
-        &Layout::of(&review, &text, &sections),
-        &every,
-        Some(history),
-    )
+    // a section still the `make task-add` template rides in no bundle (451 T462): no reviewer judges it, no round is counted for it
+    let (mut keys, blocked) = owed_in(&base, Some(history), Some(&every), &BTreeSet::new());
+    for key in blocked {
+        if !keys.contains(&key) {
+            keys.push(key);
+        }
+    }
+    keys
+}
+
+/// [`base`] of `spec_dir`'s whole plan, review record and plan-done.md, each read through [`super::once`] (the tick's and
+/// plan-delta's one read, 477 T388); `empty_record` reads a missing or unparsed record as `{}`, as `make plan-delta` bundles a first
+/// review, where a tick is held for it.
+fn read_base(spec_dir: &Path, history: &History, empty_record: bool) -> Base {
+    let plan = super::once::plan_bytes(spec_dir);
+    let mut review = super::once::read(&spec_dir.join(RECORD));
+    let parsed = review
+        .as_deref()
+        .is_some_and(|r| serde_json::from_str::<Value>(r).is_ok());
+    if empty_record && !parsed {
+        review = Some("{}".to_owned());
+    }
+    let done = super::once::plan_done(spec_dir);
+    base(plan.as_deref(), review.as_deref(), Some(history), &done)
 }
 
 /// [`judge`], the blocks read only as far as `scope` reaches ([`in_scope`]); None reads every block.
@@ -785,45 +792,19 @@ fn base(
 
 /// A judgment's answer from its [`Base`], the blocks read only as far as `scope` reaches.
 fn finish(base: &Base, history: Option<&History>, scope: Option<&Scope>) -> Option<Held> {
-    let (review, text, sections, layout, mut owed_keys, mut blocked) = match base {
+    let (review, text) = match base {
         Base::Missing(held) => return Some(held.clone()),
-        Base::Judged {
-            review,
-            text,
-            sections,
-            owed,
-            blocked,
-            layout,
-        } => (
-            review,
-            text.as_str(),
-            sections,
-            layout,
-            owed.clone(),
-            blocked.clone(),
-        ),
+        Base::Judged { review, text, .. } => (review, text.as_str()),
     };
     // an unwritten section is owed by no judgment but its own task's (451 T462): judged per scope, so after the shared base (451 T464)
     let kept = scope.map_or_else(BTreeSet::new, |s| s.tasks.clone());
-    owed_keys = written_only(owed_keys, text, &kept);
-    blocked = written_only(blocked, text, &kept);
-    if let Some(scope) = scope {
-        let layout = layout.get_or_init(|| Layout::of(review, text, sections));
-        owed_keys = in_scope(owed_keys, review, layout, scope, history);
-        blocked = in_scope(blocked, review, layout, scope, history);
-    }
+    let (owed_keys, blocked) = owed_in(base, history, scope, &kept);
     if !owed_keys.is_empty() {
-        let shown: Vec<String> = owed_keys
-            .iter()
-            .take(5)
-            .map(|k| k.chars().take(60).collect())
-            .collect();
-        let more = if owed_keys.len() > 5 {
-            format!(" and {} more", owed_keys.len() - 5)
-        } else {
-            String::new()
-        };
-        return Some(("plan-review-stale", format!("{} block(s) of plan.md changed since their review by more than a typo (feature 375 FR-043): {}{more} - `make plan-delta F=<n>` builds the review of those blocks alone", owed_keys.len(), shown.join(", ")), owed_keys));
+        return Some((
+            "plan-review-stale",
+            stale_reason(&owed_keys, text),
+            owed_keys,
+        ));
     }
     let whole_not_clear = !matches!(review.get("verdict"), None | Some(Value::Null))
         && text_of(review, "verdict") != Some("CLEAR")
@@ -847,6 +828,80 @@ fn finish(base: &Base, history: Option<&History>, scope: Option<&Scope>) -> Opti
         return Some(("plan-review-blocked", format!("the plan review is BLOCKED ({named} ruled NOT LEGITIMATE) - withdraw or overrule the decision in plan.md, then {HOW}"), blocked));
     }
     None
+}
+
+/// The keys a judged [`Base`] owes and holds BLOCKED, read only as far as `scope` reaches ([`in_scope`]; None, every block), an
+/// unwritten section's dropped but `kept`'s tasks' ([`written_only`]): the one reading of what is owed that a tick, a push and `make
+/// plan-delta` share (477 T388). A [`Base::Missing`] owes no key: its answer is the base's own.
+fn owed_in(
+    base: &Base,
+    history: Option<&History>,
+    scope: Option<&Scope>,
+    kept: &BTreeSet<String>,
+) -> (Vec<String>, Vec<String>) {
+    let mut keys = (Vec::new(), Vec::new());
+    if let Base::Judged {
+        review,
+        text,
+        sections,
+        owed,
+        blocked,
+        layout,
+    } = base
+    {
+        keys = (
+            written_only(owed.clone(), text, kept),
+            written_only(blocked.clone(), text, kept),
+        );
+        if let Some(scope) = scope {
+            let layout = layout.get_or_init(|| Layout::of(review, text, sections));
+            keys.0 = in_scope(keys.0, review, layout, scope, history);
+            keys.1 = in_scope(keys.1, review, layout, scope, history);
+        }
+    }
+    keys
+}
+
+/// What a judgment held on `owed` says: the blocks changed since their review, which `make plan-delta` bundles, and apart from them
+/// the blocks of a section still the unfilled stub, which it never bundles (451 T462) - those are its own task's to write, or to
+/// close built inside another task's section (451 T307). WHY (477 T388): 483 T17's tick (2026-12-12) was told its two stub blocks
+/// "changed" and that plan-delta builds their review, while plan-delta owed nothing.
+fn stale_reason(owed: &[String], text: &str) -> String {
+    let blank = unwritten(text);
+    let stub_of = |k: &String| match leading_tasks(&heading_text(k))[..] {
+        [t] if blank.contains(t) => Some(t.to_owned()),
+        _ => None,
+    };
+    let (stubs, changed): (Vec<&String>, Vec<&String>) =
+        owed.iter().partition(|k| stub_of(k).is_some());
+    let listed = |keys: &[&String]| {
+        let shown: Vec<String> = keys
+            .iter()
+            .take(5)
+            .map(|k| k.chars().take(60).collect())
+            .collect();
+        let more = keys
+            .len()
+            .checked_sub(5)
+            .filter(|n| *n > 0)
+            .map_or_else(String::new, |n| format!(" and {n} more"));
+        format!("{}{more}", shown.join(", "))
+    };
+    let mut said = Vec::new();
+    if !changed.is_empty() {
+        said.push(format!("{} block(s) of plan.md changed since their review by more than a typo (feature 375 FR-043): {} - `make plan-delta F=<n>` builds the review of those blocks alone", changed.len(), listed(&changed)));
+    }
+    if !stubs.is_empty() {
+        let tasks: BTreeSet<String> = stubs.iter().filter_map(|k| stub_of(k)).collect();
+        let names: Vec<String> = tasks.iter().map(|t| format!("{t}'s")).collect();
+        let (is, stub) = if tasks.len() == 1 {
+            ("section is", "stub")
+        } else {
+            ("sections are", "stubs")
+        };
+        said.push(format!("{} {is} the unfilled `make task-add` {stub} ({}), which `make plan-delta` never bundles (451 T462): write it, then `make plan-delta F=<n>`; or, built inside another task's section, write `Built here: <task> - <what>` there", names.join(" and "), listed(&stubs)));
+    }
+    said.join("; and ")
 }
 
 /// What this feature owes, read from its directory.
