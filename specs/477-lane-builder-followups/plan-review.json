@@ -1957,7 +1957,7 @@
    "verdict": "CLEAR"
   },
   "T398": {
-   "section_sha256": "114b07039984e8210004cda74f51996ce07006ed3495498f22945b0ef1eb93a9",
+   "section_sha256": "6a118216cc8cebeb8d7b5e2fd2763e854317d8763889022dde28f6b298f6c645",
    "reviewed": "2026-12-12",
    "declared": "round-arbiter",
    "decisions": [
@@ -8597,6 +8597,22 @@
    "blocks": [
     "### T398 Approach (checklist part A)"
    ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T398@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T398's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T398"
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [],
    "verdict": "CLEAR",
    "declared": "round-arbiter",
    "decisions": [

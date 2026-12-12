@@ -18,6 +18,8 @@
     "docs/records/review-ledger/2026-12-21.md",
     "rust/guard/src/guards/no_poll_hooks.rs",
     "rust/guard/src/guards/no_poll_hooks/pace.rs",
+    "specs/477-lane-builder-followups/archive/plan-done/135-T398-T398.md",
+    "specs/477-lane-builder-followups/plan-review.json",
     "specs/481-guard-process-idents/archive/tasks-done/005-T08-T08.md",
     "specs/481-guard-process-idents/archive/tasks-done/006-T09-T09.md",
     "specs/483-process-ident-format/archive/plan-done/021-T33-T33.md",
