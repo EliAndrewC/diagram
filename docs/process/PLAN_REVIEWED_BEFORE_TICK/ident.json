@@ -10,7 +10,7 @@
       "at": "rust/gate/crates/plan/src/plan/history/index.rs:TEXTS_CAP#1"
     }
   ],
-  "triggers": [{"kind": "event", "case": "landed tasks with a PLAN_REVIEW_OK escape (make guard-log GUARD=plan-gate) above 10% of the last 50, or a narrowing of the spec found landed in a plan block the gate let through"}],
+  "triggers": [{"kind": "event", "case": "landed tasks with a `PLAN_REVIEW_OK` escape (`make guard-log GUARD=plan-gate`) above 10% of the last 50, or a narrowing of the spec found landed in a plan block the gate let through"}],
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan.rs refuses the tick, the landing's first pass and the hand-in, and answers the push for scripts/gates/plan-gate.sh"},
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/history/index.rs cites it at its knob constant(s)"}
