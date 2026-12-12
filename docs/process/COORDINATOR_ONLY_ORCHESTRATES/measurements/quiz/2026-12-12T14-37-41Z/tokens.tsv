@@ -1,0 +1,3 @@
+role	agent	calls	input	cache_read	cache_write	output	total	wall_s
+reader	a617d11080f16ef58	6	288453	214722	73719	13116	301569	93
+grader	aab2efe9a73bd59d5	6	322359	259281	63066	7201	329560	68
