@@ -81,3 +81,24 @@ fn at_staged_a_wording_only_section_with_no_task_start_is_refused_as_the_tick_re
     started(&fx);
     landed(&at(&fx, &tree));
 }
+
+#[test]
+fn a_base_git_cannot_diff_against_leaves_the_untracked_paths_alone() {
+    let (_fx, tree) = super::at_hand_in("wording-bad-base");
+    let tasks = ["T1".to_owned()];
+    let asked = super::Asked {
+        tree: &tree,
+        base: "no-such-ref",
+        feature: "449",
+        tasks: &tasks,
+        note: "",
+        message: "",
+        kind: "",
+        staged: true,
+    };
+    // `git diff` against no ref fails and names nothing; the untracked file is still read
+    assert_eq!(
+        super::super::wording::changed(&asked),
+        vec!["rust/held.rs".to_owned()]
+    );
+}
