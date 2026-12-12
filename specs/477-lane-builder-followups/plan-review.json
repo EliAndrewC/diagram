@@ -3249,6 +3249,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T414 (the plan review of 477 T407, 2026-12-12: its bundle held 477's request alone, and T407 cites 483 request.md)": {
+   "sha256": "5c90e1b67736686ad4a6b6f87be2018ea2016ef90e7b2e55f98859ed9c797fc7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T414 Approach (checklist part A)": {
+   "sha256": "e928982127b88501dd889b7c9f34fce5b5f84a663c01bc61b57ae291e644147f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10128,6 +10140,52 @@
      "summary": "Classified as new behavior, red-first (7 of 8 stubbed tests failed, 2026-12-12, method stated); green is the module's tests and both crates' whole runs.",
      "class": "within",
      "why": "Process of building; no scope change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T414 (the plan review of 477 T407, 2026-12-12: its bundle held 477's request alone, and T407 cites 483 request.md)",
+    "### T414 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T414-D1 citation scan",
+     "summary": "bundle.rs's build scans the reviewed blocks and each reviewed task's line for a cited other-feature request (483 request.md, 483's request.md, 483 request, specs/483-<name>/request.md) and writes each cited feature's whole request, request/ parts joined, as request-<n>.md named in the MANIFEST; a cited number with no request is named missing",
+     "class": "within",
+     "why": "Exactly the task line's ask: 'pull in the request a block or task line cites'. Serves the defect it names (a task filed from 483's request reviewed without the GM's words); a tooling follow-up of 477 T407, inside 477's standing direction to do the follow-ups filed from the work he asked for (the GM 2026-12-10)."
+    },
+    {
+     "id": "T414-D2 whole request, not cut by amendment",
+     "summary": "the cited request is carried whole (483's about 44.8 KB), not trimmed to an amendment",
+     "class": "within",
+     "why": "Wider rather than narrower: the reviewer gets all the GM's words; the citing text names a request, not an amendment."
+    },
+    {
+     "id": "T414-D3 lean when nothing cited",
+     "summary": "no request-<n>.md file where nothing is cited (474 T16's lean-bundle rule)",
+     "class": "within",
+     "why": "Adds nothing where no other request is cited; does not narrow the fix, which only concerns cited requests."
+    },
+    {
+     "id": "T414-D4 new module",
+     "summary": "the code goes in bundle/other_requests.rs with four tests (3 red on the old code)",
+     "class": "within",
+     "why": "Placement and red-first tests enforcing the asked behavior; not scope."
+    },
+    {
+     "id": "T414-D5 T418 withdrawn as duplicate",
+     "summary": "T418, filed by T407's builder for the same defect from the same spec-fidelity caveat, is withdrawn via make task-withdraw",
+     "class": "within",
+     "why": "Same defect, same source caveat, covered by T414's fix; withdrawing a duplicate drops no work the GM asked for. (T418's own line is not in the bundle; the block's statement that it is the same defect is taken as stated.)"
+    },
+    {
+     "id": "T414-D6 exits and done",
+     "summary": "green on the red-first tests and builder-checks; done when this section's own plan-delta bundle holds request-483.md",
+     "class": "within",
+     "why": "Verification of the asked behavior only; this very bundle carries request-483.md, the whole request through its 2026-12-12 sections."
     }
    ]
   }
