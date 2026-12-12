@@ -1,0 +1,279 @@
+{
+ "feature": "485-task-procedures-by-kind",
+ "tasks": {
+  "T01": {
+   "section_sha256": "68974b82b4f6bc5b2834eba5045d0dd8e0c419114beb6f58c0d331c607ea4e84",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T01-approach-file",
+     "summary": "One new procedure file docs/process/procedures/process-decision-conversion.md in D2's shape (three ## headings in order, 'replaces: plan review' first under Opening check, steps as list lines with nested Pitfall lines, Close-out naming make procedure-close per D6)",
+     "class": "within",
+     "why": "Carries FR-005 and the GM's 'each category of task defines its own thing that comes at the beginning ... its own way of being closed out' with 'specific instructions for avoiding some of the pitfalls'; follows accepted D2/D6 exactly."
+    },
+    {
+     "id": "T01-index-line",
+     "summary": "One index line for procedures/ in docs/process/CLAUDE.md",
+     "class": "within",
+     "why": "Makes the new file findable by the sessions that must read it; adds no behavior and narrows nothing (procedures/CLAUDE.md's list stays T05's)."
+    },
+    {
+     "id": "T01-figures",
+     "summary": "Pitfalls and shares drawn from 483 T33's trial, 50.5 min wall clock, each share restated as the spec gives it",
+     "class": "within",
+     "why": "The figures are the GM's request.md measurement, the one the request answered; restating them adds nothing unrequested."
+    },
+    {
+     "id": "T01-cheap-checks-step",
+     "summary": "Per D9, the cheap-checks step names 477 T409's landed reorder (make quick runs text, size and ident checks first) plus make process-refs instead of running check process-idents and md-size by hand; source-notes step names T410's rule and path",
+     "class": "within",
+     "why": "D9 itself says that once T409 lands a tool the procedure names it instead; the GM asked that the four cuts be done and folded into the kind. Follows the accepted plan, narrows nothing."
+    },
+    {
+     "id": "T01-citations",
+     "summary": "PROCESS: GUESS cited for the procedure as a whole and PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE above the Close-out list, each on its own line outside the lists",
+     "class": "within",
+     "why": "Sourcing annotations in house form; marks the unsourced procedure as a GUESS rather than claiming more. No scope change."
+    },
+    {
+     "id": "T01-closeout-pitfalls",
+     "summary": "Close-out steps carry pitfalls too (D2 asks them of working-checklist steps only); T02's reader is to accept them",
+     "class": "within",
+     "why": "Adds pitfall guidance where D2 neither requires nor forbids it; the GM asked for 'specific instructions for avoiding some of the pitfalls'. It widens nothing D2's reader must refuse and removes no required part."
+    },
+    {
+     "id": "T01-handin-line",
+     "summary": "Working checklist ends with a line: the builder hands in once its source notes are written; the close-out is the session's, since its dispatches are ones a builder may not make",
+     "class": "within",
+     "why": "States who runs FR-005's close-out (process-format, quiz, triage, procedure-close) without dropping any of it; the close-out stays whole and recorded per D6."
+    },
+    {
+     "id": "T01-exits-and-done",
+     "summary": "Green: make quick clean over the file and index line, T02's reader accepts it; red: recorded and set down, impossibility through make arbiter-ask; builder-checks has no crate to run (docs only)",
+     "class": "within",
+     "why": "Ordinary exits for a docs task; no requirement relaxed."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "blocks": {
+  "### T01 (spec US2 scenarios 1-3, FR-005: the conversion kind's procedure file, which T02's reader parses and 483's next trial runs)": {
+   "sha256": "99b7b8330eb143217b725316b95e4e58706481376329906fb4bd91f90c33f2e4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "4114c266948d9e0dfb6898b7cd2120cffda0818a1755f6a37f3ad810b6127c95",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "preamble": {
+   "sha256": "54c8e7240b2b2d1418e82e544832c2ee8bcf40ccf1433dff0db870bbefd29554",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "b1bf6de400e67421ad60227e1de8e810e7057b64547110c2c6d6370cf07b2daa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "e1650ce93d8312d55bf08172c99843e82747161117b662a179284b913f537311",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "afb48b95e3be020e700faf4f66587222ecc49f9f80824a6f58ab6e1748c4fd0e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "f681de43732f6a6608bc7cdf1a071f0c27d988f3150263b8fc85f881eb627247",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "## Review history": {
+   "sha256": "2196e09fd0ae4645153f53d760883a88fd140ed011ef0ecb0766f60bc18c5e70",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T01 (spec US2 scenarios 1-3, FR-005: the conversion kind's procedure file, which T02's reader parses and 483's next trial runs)",
+    "### T01 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T01-approach-file",
+     "summary": "One new procedure file docs/process/procedures/process-decision-conversion.md in D2's shape (three ## headings in order, 'replaces: plan review' first under Opening check, steps as list lines with nested Pitfall lines, Close-out naming make procedure-close per D6)",
+     "class": "within",
+     "why": "Carries FR-005 and the GM's 'each category of task defines its own thing that comes at the beginning ... its own way of being closed out' with 'specific instructions for avoiding some of the pitfalls'; follows accepted D2/D6 exactly."
+    },
+    {
+     "id": "T01-index-line",
+     "summary": "One index line for procedures/ in docs/process/CLAUDE.md",
+     "class": "within",
+     "why": "Makes the new file findable by the sessions that must read it; adds no behavior and narrows nothing (procedures/CLAUDE.md's list stays T05's)."
+    },
+    {
+     "id": "T01-figures",
+     "summary": "Pitfalls and shares drawn from 483 T33's trial, 50.5 min wall clock, each share restated as the spec gives it",
+     "class": "within",
+     "why": "The figures are the GM's request.md measurement, the one the request answered; restating them adds nothing unrequested."
+    },
+    {
+     "id": "T01-cheap-checks-step",
+     "summary": "Per D9, the cheap-checks step names 477 T409's landed reorder (make quick runs text, size and ident checks first) plus make process-refs instead of running check process-idents and md-size by hand; source-notes step names T410's rule and path",
+     "class": "within",
+     "why": "D9 itself says that once T409 lands a tool the procedure names it instead; the GM asked that the four cuts be done and folded into the kind. Follows the accepted plan, narrows nothing."
+    },
+    {
+     "id": "T01-citations",
+     "summary": "PROCESS: GUESS cited for the procedure as a whole and PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE above the Close-out list, each on its own line outside the lists",
+     "class": "within",
+     "why": "Sourcing annotations in house form; marks the unsourced procedure as a GUESS rather than claiming more. No scope change."
+    },
+    {
+     "id": "T01-closeout-pitfalls",
+     "summary": "Close-out steps carry pitfalls too (D2 asks them of working-checklist steps only); T02's reader is to accept them",
+     "class": "within",
+     "why": "Adds pitfall guidance where D2 neither requires nor forbids it; the GM asked for 'specific instructions for avoiding some of the pitfalls'. It widens nothing D2's reader must refuse and removes no required part."
+    },
+    {
+     "id": "T01-handin-line",
+     "summary": "Working checklist ends with a line: the builder hands in once its source notes are written; the close-out is the session's, since its dispatches are ones a builder may not make",
+     "class": "within",
+     "why": "States who runs FR-005's close-out (process-format, quiz, triage, procedure-close) without dropping any of it; the close-out stays whole and recorded per D6."
+    },
+    {
+     "id": "T01-exits-and-done",
+     "summary": "Green: make quick clean over the file and index line, T02's reader accepts it; red: recorded and set down, impossibility through make arbiter-ask; builder-checks has no crate to run (docs only)",
+     "class": "within",
+     "why": "Ordinary exits for a docs task; no requirement relaxed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Review history",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "preamble-nesting-deferred",
+     "summary": "The GM's later words on nesting procedures under categories are left to the next amendment; this plan is the first cut (US1, US2, then US3's list).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Deferred, not dropped: the GM's own words order it - 'prioritize the things that are blockers for our next trial of the process tasks', '485's conversion kind and the next trial first'. The accepted spec does not yet carry the nesting, so a plan cannot build it without an amendment. D1's separate [procedure:] tag beside [kind:] does not foreclose procedures nesting under categories; T05's reading is where that relationship is put, and the amendment re-opens the blocks it touches."
+    },
+    {
+     "id": "D1",
+     "summary": "[procedure: <name>] tag on the task line, one shared reader, task-add PROCEDURE=, queue-add copies it; unfiled US3 names accepted and run the default; untagged runs the default.",
+     "class": "within",
+     "why": "FR-003 leaves the form to the plan; FR-002 says a kind with no procedure and a task of no kind run the default."
+    },
+    {
+     "id": "D2",
+     "summary": "Procedure file docs/process/procedures/<name>.md with three headings and a replaces: line; reader refuses a missing part, and a replaces-plan-review file naming no recorder.",
+     "class": "within",
+     "why": "FR-001's three parts; FR-004's 'only where its procedure names the close-out that replaces the plan review'."
+    },
+    {
+     "id": "D3",
+     "summary": "The brief prints a plan-review-replacing procedure's three parts in place of the plan-section/decide/plan-review lines and a hand-in STOP POINT; the default brief is held to a test.",
+     "class": "within",
+     "why": "FR-003 and SC-003. D3 is silent on a procedure file with 'replaces: nothing'; the Summary states the brief prints the tagged procedure generically, and no such file exists in this cut, so the silence does not narrow FR-003 for any task this plan files."
+    },
+    {
+     "id": "D4",
+     "summary": "make builder-brief runs the opening check before taking the pool tree: one ident's directory; files= each under it, a PROCESS-citing file, or the feature's specs/<feature>/ files; refusal with no escape.",
+     "class": "within",
+     "why": "FR-005's opening check and FR-006's refusal; the spec gives no escape. The specs/<feature>/ admission is ruled separately (D4/D6-specs). Reading process-format.md is part of the procedure file's Opening check the brief prints (D2/D3), not dropped."
+    },
+    {
+     "id": "D4/D6-specs",
+     "summary": "The scope check admits the feature's own specs/<feature>/ files past FR-006's 'one decision's directory and its citing comments'.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005's own close-out cannot be recorded without it: the process-format verdicts and the quiz summary (483 FR-028: measurements/quiz/) are written in the feature's specs directory. Applied literally, FR-006 would refuse every conversion the spec defines, defeating US2."
+    },
+    {
+     "id": "D6-claims-index",
+     "summary": "The diff check admits docs/process/claims-index.json past FR-006's scope.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005's close-out names the process claims triage, whose record writes that file; without the admission the close-out the spec requires would trip the spec's own scope rule. Narrow: one file, written by the triage only."
+    },
+    {
+     "id": "D5",
+     "summary": "Plan crate's owed-judgment reads the close-out record for a replacing procedure; plan decided, plan-gate.sh, tick, plan-delta, landing first pass read it; builder-stop quiet, hand-in asks neither; make decide a no-op; batched builder-tier review leaves such tasks out; T04 reruns the search and edits PLAN_REVIEWED_BEFORE_TICK's claims.",
+     "class": "within",
+     "why": "FR-004: every gate asking the plan review stops asking it and asks the close-out, 'each but the builder-stop hold'; its parenthetical equates the builder-stop hold with 'a hold at the hand-in' and leaves that choice to the plan, ruled legitimate in round 1. The batched review stops asking the plan review while tick/push/landing still hold the close-out. The ident's claims edit follows from the change it describes."
+    },
+    {
+     "id": "D6",
+     "summary": "make procedure-close checks FORMAT (last stopping-rule run passes, or an arbiter accept named), QUIZ PASS or allowed unsampled, TRIAGE naming the ident's claims, and the diff (comment lines only outside the directory, a GUESS) before writing the record; no escape.",
+     "class": "within",
+     "why": "FR-004 ('recorded as the plan review's verdict is') and FR-005's close-out; the comment-only diff check enforces FR-006's 'citing comments'. The arbiter-accept path is read as the end of process-format's stopping rule (the stopping rule's text was not in the bundle); declared files= is bounded by D4 to FR-006's set, so it widens nothing."
+    },
+    {
+     "id": "D7",
+     "summary": "485 FR-005's 1-in-5 sample governs every conversion under the kind, 483 FR-035's drop notwithstanding; the conflict is put to the GM with T05; knob 1 during the trial, 5 at batches of five on the GM's words; procedure-close enforces the window.",
+     "class": "within",
+     "why": "Follows 485 FR-005's text ('1 in 5 past the trial, GUESS'), the later accepted spec, and quizzes every conversion while on trial, which 483 FR-035's trial (quizzed blind) also does. It narrows nothing asked; the 483/485 tension is put to the GM rather than settled silently."
+    },
+    {
+     "id": "D8",
+     "summary": "Order: T01, T02 then T03, T04; the trial waits on T01-T04; T05 after T04; T06 after the trial lands.",
+     "class": "within",
+     "why": "The GM: the conversion kind first, trial blockers prioritized, the next single-decision trial before batches."
+    },
+    {
+     "id": "D9",
+     "summary": "Working checklist: T410's source-notes rule and path named; cheap checks (process-idents, md-size) before make quick, replaced by T409's tool if it lands.",
+     "class": "within",
+     "why": "US2 scenario 2 via FR-005; folds the four cuts the GM approved. Scenario text not in the bundle; nothing here narrows FR-005."
+    },
+    {
+     "id": "TechContext-held-files",
+     "summary": "Crates and guard touched; HELD files opened via guard-edit.",
+     "class": "within",
+     "why": "Implementation context, no scope change."
+    },
+    {
+     "id": "ConstitutionCheck",
+     "summary": "Principle-by-principle PASS/N-A.",
+     "class": "within",
+     "why": "Restates D1-D8; no new decision."
+    }
+   ]
+  }
+ ]
+}
