@@ -1,9 +1,6 @@
 //! 470 T150 (the GM 2026-12-05: "before showing me the promoting stats and the validating stats, I would like to see something like 3
 //! builder slots"): the line opens with the builder slots the system allows - the recorded count (`make builders-set`) lowered to
-//! the living sampler's stepped one, `L7R_BUILDERS` over both, as `builder_queue::builders` reads it. 477 T417 (the GM 2026-12-12:
-//! "instead of X build slots, it will say Y / X builders active"): the builders active before them, `Y / X builders active` - the
-//! builders' trees the pool's registry holds whose holder wrote a recent event-log line (`active.rs` holds the liveness cases), a
-//! repair's tree the lane's runner briefed among them.
+//! the living sampler's stepped one, `L7R_BUILDERS` over both, as `builder_queue::builders` reads it - never the builders active.
 
 use std::path::Path;
 
@@ -12,20 +9,20 @@ use serde_json::json;
 
 use crate::lane::tests::ask;
 
-/// The whole line, its head included (the module's `segment` takes it off).
+/// The whole line, its slots included (the module's `segment` takes them off).
 fn whole(dir: &Path) -> String {
     let said = ask(&["segment"], dir);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     said.stdout
 }
 
-/// `active` of `n` builders as the line's head reads them, `L7R_BUILDERS` over `n` where the test's own process names one.
-fn head(active: usize, n: usize) -> String {
+/// `n` builder slots as the line reads them, `L7R_BUILDERS` over `n` where the test's own process names one.
+pub(super) fn head(n: usize) -> String {
     let n = std::env::var("L7R_BUILDERS")
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(n);
-    format!("{active} / {n} builders active{}", super::super::SEP)
+    format!("{}{}", super::super::slots(n), super::super::SEP)
 }
 
 /// This process, as the sampler's pid file names a living sampler: its pid and start time.
@@ -44,13 +41,13 @@ fn me() -> String {
 }
 
 #[test]
-fn the_line_opens_with_the_builders_active_of_the_recorded_slots_lowered_to_the_living_sampler_s_step(
+fn the_line_opens_with_the_recorded_slots_lowered_to_the_living_sampler_s_step_never_the_builders_active(
 ) {
     let dir = repo("lane-segment-slots");
     let root = dir.path();
     let rest = "promotion queue empty · validation queue empty\n";
-    // no record: the knob's default, 4, and no tree held
-    assert_eq!(whole(root), format!("{}{rest}", head(0, 4)));
+    // no record: the knob's default, 4
+    assert_eq!(whole(root), format!("{}{rest}", head(4)));
     // the recorded count (make builders-set N=3), in the clone and in the coordinator's tree the registry below names
     let record = |n: &str| {
         let text = json!({"builders": {"state": n}}).to_string();
@@ -58,68 +55,40 @@ fn the_line_opens_with_the_builders_active_of_the_recorded_slots_lowered_to_the_
         put(root, "coordinator/docs/settings/switches.json", &text);
     };
     record("3");
-    assert_eq!(whole(root), format!("{}{rest}", head(0, 3)));
-    // two trees held, their builders silent: none active
+    assert_eq!(whole(root), format!("{}{rest}", head(3)));
+    // two trees held by builders in flight: the slots, not the builders active
     super::pool(root, "HEAD");
-    assert_eq!(whole(root), format!("{}{rest}", head(0, 3)));
-    // each holder wrote an event-log line just now: both active; the reserved trees and the free one never
-    let now = |task: &str| json!({"t": stamp_now(), "ev": "PreToolUse", "task": task}).to_string();
-    put(root, ".git/l7r-events/470-x.jsonl", &now("T1"));
-    put(root, ".git/l7r-events/468-y.jsonl", &now("T2"));
-    assert_eq!(whole(root), format!("{}{rest}", head(2, 3)));
+    assert_eq!(whole(root), format!("{}{rest}", head(3)));
     // a step the sampler wrote with no living sampler is not read; a living one lowers the count
     put(
         root,
         ".git/l7r-builders-auto.json",
         &json!({"count": 2}).to_string(),
     );
-    assert_eq!(whole(root), format!("{}{rest}", head(2, 3)));
+    assert_eq!(whole(root), format!("{}{rest}", head(3)));
     put(root, ".git/l7r-sampler.pid", &me());
-    assert_eq!(whole(root), format!("{}{rest}", head(2, 2)));
+    assert_eq!(whole(root), format!("{}{rest}", head(2)));
     // never raised past the recorded count
     put(
         root,
         ".git/l7r-builders-auto.json",
         &json!({"count": 5}).to_string(),
     );
-    assert_eq!(whole(root), format!("{}{rest}", head(2, 3)));
-    // the builders active may stand past a count lowered under them (a step down stops no builder, 470 T66)
+    assert_eq!(whole(root), format!("{}{rest}", head(3)));
+    // one slot in the singular
     record("1");
-    assert!(whole(root).starts_with(&head(2, 1)));
+    assert!(whole(root).starts_with(&head(1)));
 }
 
 #[test]
-fn a_repair_s_tree_the_lane_s_runner_holds_is_a_builder_active() {
-    let dir = repo("lane-segment-repair");
-    let root = dir.path();
-    let registry = json!({"trees": [
-        {"tree": format!("{}/b1", root.display()), "feature": "main", "tasks": ["r5"], "since": "x"},
-        {"tree": format!("{}/b2", root.display()), "feature": "", "tasks": [], "since": "x"},
-    ]});
-    put(root, ".git/builder-pool.json", &format!("{registry:#}"));
-    let line = json!({"t": stamp_now(), "ev": "PreToolUse", "task": "r5"}).to_string();
-    put(root, ".git/l7r-events/477-x.jsonl", &line);
-    assert!(whole(root).starts_with(&head(1, 4)), "{}", whole(root));
-}
-
-/// Now as the event log stamps it, asked of `date`.
-fn stamp_now() -> String {
-    let done = std::process::Command::new("date")
-        .args(["-u", "+%Y-%m-%dT%H:%M:%S.000Z"])
-        .output()
-        .unwrap();
-    String::from_utf8_lossy(&done.stdout).trim().to_owned()
-}
-
-#[test]
-fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
+fn one_slot_reads_in_the_singular_and_more_in_the_plural() {
     use super::super::slots;
     assert_eq!(
-        (slots(0, 0), slots(1, 1), slots(2, 3)),
+        (slots(0), slots(1), slots(3)),
         (
-            "0 / 0 builders active".to_owned(),
-            "1 / 1 builders active".to_owned(),
-            "2 / 3 builders active".to_owned()
+            "0 build slots".to_owned(),
+            "1 build slot".to_owned(),
+            "3 build slots".to_owned()
         )
     );
 }
