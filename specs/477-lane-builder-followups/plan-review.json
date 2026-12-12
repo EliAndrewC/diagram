@@ -3273,6 +3273,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T415 (check-2409 and check-2411 red on `docs/process/reviewer-notes/part-15.md:60`, RN-190 pointing into 485's held-back directory, 2026-12-12)": {
+   "sha256": "2751370123c5eef01473336a9715fd1ff2e14bfac7ee3d1f442e0724ea07d03f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T415 Approach (checklist part A)": {
+   "sha256": "888f8108bc08881fcbb6ba427409e51b7d41932a352f6f8655b1a40b6418ea28",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10244,6 +10256,117 @@
      "summary": "Done when three traced cases (traced on a red crate, traced off it to a feature with no specs directory, untraced) assert the STOP POINT's words with no F=main, and the block stays under its 2,000-character cap, with builder-checks on the task crate green.",
      "class": "within",
      "why": "These tests only enforce the requested behavior (no F=main, plan steps that run). If the requested behavior is removed, nothing is left for them to check."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T415 (check-2409 and check-2411 red on `docs/process/reviewer-notes/part-15.md:60`, RN-190 pointing into 485's held-back directory, 2026-12-12)",
+    "### T415 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T415-D1",
+     "summary": "The hold-back (held::without) runs before the coverage judgment, which reads the commit staging takes rather than the merged commit.",
+     "class": "within",
+     "why": "This is the task line's own fix ('judge the commit staging actually moves to, after the hold-back') for a defect in the filing tool, filed into 477 as a follow-up (request.md l.15, l.110)."
+    },
+    {
+     "id": "T415-D2",
+     "summary": "A refusal is attributed to the hold-back when the merged commit does not have it, since the two commits differ only in the held directories.",
+     "class": "within",
+     "why": "This is a mechanism for telling the hold-back's refusals from others. It narrows nothing that was asked."
+    },
+    {
+     "id": "T415-D3",
+     "summary": "Notes and ledger files a hold-back-caused refusal names are held back with the directory and filed with it next time, and the reply names them and why. The alternative, refusing and naming them, is not chosen.",
+     "class": "within",
+     "why": "The task line offers 'hold back (or refuse naming)'. The plan picks one of the two."
+    },
+    {
+     "id": "T415-D4",
+     "summary": "Holding is done per file. A changed notes or ledger file is held whole, so other notes the filing adds to the same file wait too.",
+     "class": "within",
+     "why": "The other notes wait a filing and are then filed. That delay is a difference, not a lost item or a wrong outcome. It also feeds T415-D7, because a held file is held as the tip has it."
+    },
+    {
+     "id": "T415-D5",
+     "summary": "held::without restores a held file as staging's tip has it (update-index --cacheinfo from ls-tree), where before it read only trees.",
+     "class": "within",
+     "why": "This is the mechanism D3 needs."
+    },
+    {
+     "id": "T415-D6",
+     "summary": "Every other refusal stops the filing as before (479 T03), and there is no new setting.",
+     "class": "within",
+     "why": "It keeps the existing stop and adds nothing that was not asked for."
+    },
+    {
+     "id": "T415-D7",
+     "summary": "The commit staging actually takes once notes or ledger files are held back is not judged again (Approach 'Found and left? none', which still describes a case it leaves to the batch gate).",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks to 'judge the commit staging actually moves to'. On the notes-held path that commit is never judged, so the block's 'Found and left? none' is wrong. The block itself names a refusal that can occur there: a held notes file goes back to the tip's text, which can point to a file the filing removes or renames. The block's two-case list is argued, not measured. For example, a non-note file in the filing (a task line, a plan section) that cites a note now held back would also dangle. The block hands this to 'the batch gate's own run', but that late catch is the defect T415 fixes: a coverage-red commit reaches staging and the batch is ejected (repair r471). The new hold-back opens a new route to that wrong outcome, a check passing bad work. This is a defect left, not a mere difference, and under the GM's fix-as-we-go rule (request.md l.110, 'actually done instead of only partially done') it is not carried forward. None of the three grounds holds. A further judgment is plainly possible, since the plan already runs a second one and a third costs one run only on this path. No GM words exempt this commit. Judging it does not defeat the request's purpose; it is the purpose. Fix: judge the commit staging takes after the notes and ledger are held back, and stop on any refusal there as 479 T03 does (or hold more back, by the same attribution rule). Add a red-first fixture for the removed-file case, and correct 'Found and left?'."
+    },
+    {
+     "id": "T415-D8",
+     "summary": "filed() is asserted as the one place both filing doors (make file-staged, land --file-onto-staging) judge coverage, and that sets the reach of the change.",
+     "class": "within",
+     "why": "This states where the change applies; it narrows nothing. No search space is shown for the 'one place' claim, and I cannot check it from the bundle. That is worth stating with its grep, but it does not block on its own."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T415 (check-2409 and check-2411 red on `docs/process/reviewer-notes/part-15.md:60`, RN-190 pointing into 485's held-back directory, 2026-12-12)",
+    "### T415 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T415-D1",
+     "summary": "The hold-back (held::without) runs before the coverage judgment, which reads the commit staging actually takes rather than the merged commit.",
+     "class": "within",
+     "why": "The task line's own remedy, verbatim: 'judge the commit staging actually moves to, after the hold-back'. A finding on 477's filing tooling, filed here under FR-006."
+    },
+    {
+     "id": "T415-D2",
+     "summary": "A refusal the merged commit lacks (caused only by the hold-back) holds back the notes' and ledger's files the filing changes beside the held directory, one held::Held each, named in the reply with the refusal; the next filing files them together.",
+     "class": "within",
+     "why": "The task line offers 'hold back (or refuse naming)' a note or ledger row pointing into a held-back directory; this takes the first branch. Holding a whole changed notes file (so other notes in it wait too) delays notes, it loses none and makes no check pass bad work, so it is a design choice inside the task, not a defect left."
+    },
+    {
+     "id": "T415-D3",
+     "summary": "The commit staging takes once notes/ledger files are held back is judged again (coverage::judged, whatever the commit changes); a refusal there stops the filing with staging unmoved, pinned by a second red-first test (a tip's note pointing at a file this filing removes).",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE T415-D7 exactly: the commit staging takes is now judged, not left to the batch gate. This is the task line's 'judge the commit staging actually moves to' carried through to the final commit."
+    },
+    {
+     "id": "T415-D4",
+     "summary": "Any refusal not caused by the hold-back stops the filing as before (479 T03's coverage stop stands); no new setting.",
+     "class": "within",
+     "why": "Preserves existing protective behavior the task does not ask to change; adds nothing unrequested."
+    },
+    {
+     "id": "T415-D5",
+     "summary": "held::without restores a held FILE as staging's tip has it (update-index --cacheinfo from ls-tree), where it read only trees before.",
+     "class": "within",
+     "why": "The mechanism needed to hold back a file beside a directory; serves D2 and nothing beyond it."
+    },
+    {
+     "id": "T415-D6",
+     "summary": "Search space: filed() is the one place both filing doors judge coverage, from `grep -rn \"coverage::refusals\" rust/gate/crates/land/src`, 2026-12-12; file_from and filing both call filed().",
+     "class": "within",
+     "why": "The enumeration now carries its search space and is derived from the waist (the coverage call both doors pass through)."
+    },
+    {
+     "id": "T415-D7",
+     "summary": "Found and left: a task line or plan section citing a held note's RN- id is left as it is; no check reads RN- ids outside the notes' own check (grep stated, 2026-12-12).",
+     "class": "within",
+     "why": "A transient reference whose target note arrives with the next filing of its directory; no check passes bad work or refuses good work and no gate goes red, so by the constitution XIV definition it is a difference, not a defect, and leaving it is within what was asked. The earlier 'Found and left' that was ruled NOT LEGITIMATE (the unjudged final commit) is gone, fixed by D3."
     }
    ]
   }
