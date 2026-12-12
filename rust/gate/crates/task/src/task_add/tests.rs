@@ -963,3 +963,29 @@ fn a_filing_under_the_hold_on_filing_is_held_as_it_is_filed() {
     let why = &h[0].reason;
     assert!(why.starts_with(pool_hold::FILED_ON), "{why}");
 }
+
+/// 477 T393: since 477 T355 a filing never moves the coordinator's tree to staging's tip, so an id a builder filed on `staging` - or
+/// one `develop` took before the tree's sync-in - is not in the tree's tasks.md; the next id is past both branches' ids too, never
+/// one the next `make file-staged` stops on as taken.
+#[test]
+fn the_next_id_is_past_staging_s_and_develop_s_ids() {
+    let (_dir, root) = quick_repo("task-add-staging");
+    let d = root.join("specs/9001-x");
+    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 a\n");
+    landed(&root);
+    // the fixture's plan.md holds T09: the tree and main alone give T10
+    assert_eq!(next_id(&d).unwrap(), "T10");
+    let on = |branch: &str, tasks: &str| {
+        crate::git(&root, &["checkout", "-qb", branch]);
+        put(&root, "specs/9001-x/tasks.md", tasks);
+        crate::git(&root, &["commit", "-qam", branch]);
+        crate::git(&root, &["checkout", "-q", "main"]);
+    };
+    // a builder's filing handed in onto staging: the tree, at main, holds T01 alone
+    on("staging", "- [ ] T01 a\n- [ ] T10 filed by a builder\n");
+    // the old code handed out staging's T10 again
+    assert_eq!(next_id(&d).unwrap(), "T11");
+    // develop past staging: its id is taken too
+    on("develop", "- [ ] T01 a\n- [ ] T12 taken into develop\n");
+    assert_eq!(next_id(&d).unwrap(), "T13");
+}

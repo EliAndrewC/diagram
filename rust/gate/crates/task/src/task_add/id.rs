@@ -29,20 +29,24 @@ static ID: LazyLock<Regex> = LazyLock::new(|| {
 /// (`git show <ref>:./<file>`, no fetch under the lock), and past every id [`RESERVED`] records for the feature - the file every
 /// worktree of the clone shares, written under the filing lock ([`super::lock`], already in the git common directory) before the box goes
 /// in ([`reserve`]). A filing withdrawn gives its id back ([`release`]), so the next filing takes it, as before.
+///
+/// STAGING AND DEVELOP TOO (477 T393): since 477 T355 `make file-staged` never moves the coordinator's tree to `staging`'s tip, so an id a
+/// builder filed and handed in onto `staging` - or one `develop` took - is in the tree only once its sync-in merges `develop`; a
+/// filing there took such an id and the next `make file-staged` stopped on it as taken. The id is past every id of [`REFS`].
 pub(super) fn next_id(d: &Path) -> Result<String, String> {
     let mut text = String::new();
     for name in FILES {
         if d.join(name).is_file() {
             text += &read_strict(&d.join(name))?;
         }
-        for r in ["main", "origin/main"] {
+        for r in REFS {
             let (code, out) = crate::git(d, &["show", &format!("{r}:./{name}")]);
             if code == Some(0) {
                 text += &String::from_utf8_lossy(&out);
             }
         }
     }
-    // a split archive's ids from its index alone, never its parts (451 T537): here and on the two refs
+    // a split archive's ids from its index alone, never its parts (451 T537): here and on [`REFS`]
     let index = |r: Option<&str>| {
         let at = |rel: &str| match r {
             None => std::fs::read_to_string(d.join(rel)).ok(),
@@ -59,7 +63,7 @@ pub(super) fn next_id(d: &Path) -> Result<String, String> {
                 out
             })
     };
-    // ...and the open tasks' rolled-over parts (477 T330), here and on the two refs
+    // ...and the open tasks' rolled-over parts (477 T330), here and on [`REFS`]
     let parts = |r: Option<&str>| {
         let at = |rel: &str| match r {
             None => std::fs::read_to_string(d.join(rel)).ok(),
@@ -70,7 +74,7 @@ pub(super) fn next_id(d: &Path) -> Result<String, String> {
         };
         l7r_shared::speckit::archive::tasks_parts::full_with(&at)
     };
-    for r in [None, Some("main"), Some("origin/main")] {
+    for r in std::iter::once(None).chain(REFS.map(Some)) {
         text += &index(r);
         text += &parts(r);
     }
@@ -94,6 +98,16 @@ pub(super) fn next_id(d: &Path) -> Result<String, String> {
         .unwrap_or(2);
     Ok(format!("T{:0width$}", top + 1))
 }
+
+/// The refs whose files' ids are taken beside the tree's own: `main` and `origin/main` as last fetched (451 T255), and the lane's
+/// `staging` and `develop` (477 T393), each read where the clone has it.
+/// PROCESS: NONE - the refs a filed id can already stand on (the lane's branches, `docs/process/worktrees.md`), no decision's choice.
+const REFS: [&str; 4] = [
+    "main",
+    "origin/main",
+    "refs/heads/staging",
+    "refs/heads/develop",
+];
 
 /// The files whose ids are taken: the feature's tasks, its ticked ones (feature 449 T142) and its plan's sections.
 const FILES: [&str; 4] = [

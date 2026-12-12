@@ -31,33 +31,30 @@ A follow-ups feature (`spec.md`): the open tasks features 468 and 470 leave as t
 - `plan/30-t392.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T393 (<why: the finding or measurement that files it>)
+### T393 (477 T355's follow-up: a filing no longer moves the coordinator's tree to `staging`'s tip, so `make task-add` there could hand out an id a builder had already filed on `staging`)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+- **Approach**: `task_add/id.rs`'s `next_id` read the ids of the tree's own files (tasks.md, tasks-done.md, plan.md, plan-done.md), their split archive's index and rolled-over parts, on the tree and on `main` and `origin/main` (451 T255), with the clone's reservation file. A new `REFS` constant names the refs read - `main`, `origin/main`, `refs/heads/staging`, `refs/heads/develop` - and every read (the files, the archive index, the open tasks' parts) walk it, so an id either lane branch holds is taken. A ref the clone lacks is skipped, as before (its `git show` fails). Red-first, measured 2026-12-12 (the run's log), `make rust-test CRATE=rust/gate/crates/task ONLY="task_add::tests::the_next_id_is_past"` on the old code: 0 of 1 - staging holding T10 that the tree lacked, the old code handed out T10 again (`left: "T10"`, `right: "T11"`); on the new code 1 of 1, and `make builder-checks CRATE="rust/gate/crates/task"` clean (568 passed, measured 2026-12-12 (its log)).
 
 ### T393 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A filing in the coordinator's tree never takes an id `staging` or `develop` already holds, so the next `make file-staged` does not stop on a taken id.
+2. **The constraints.** 451 T255's one-writer rule (the id is past every id the clone can see); 477 T355 (the coordinator's tree is not moved to `staging`'s tip); nothing fetched under the filing lock.
+3. **Where each comes from.** O: the task line and 477 T355's report; R: `rust/gate/crates/land/src/land/file_staged.rs`'s `taken_ids` stop.
+4. **Do they describe the world here?** Yes: the red-first's fixture is the case - the tree at `main` holding T01, `staging` holding T10, `develop` T12.
+5. **The order.** After 477 T355; before the coordinator files again (it holds off until this lands).
+6. **The exits.** Green: the test above passes with the crate's whole suite. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: one function reads the refs, and its three reads now share one list.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `the_next_id_is_past_staging_s_and_develop_s_ids`: T11 with `staging`'s T10, T13 with `develop`'s T12 (old code: T10).
+10. **Before moving a constant.** n/a: `REFS` is new, `PROCESS: NONE` (the lane's branches, a fact of the layout, no decision's choice).
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding it breaks: `make file-staged` stopping on a task id put on a second line, the coordinator renumbering by hand.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no - a filing reads two refs more (each a `git show` per file, archive index and part), under the filing lock.
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 
 ### T394 (<why: the finding or measurement that files it>)
 

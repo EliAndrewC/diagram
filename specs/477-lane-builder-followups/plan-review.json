@@ -2777,6 +2777,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T393 (477 T355's follow-up: a filing no longer moves the coordinator's tree to `staging`'s tip, so `make task-add` there could hand out an id a builder had already filed on `staging`)": {
+   "sha256": "d5c061fcb8310782f736b455f1f06a65ffd6751759af252d4243981820ecca17",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T393 Approach (checklist part A)": {
+   "sha256": "c502ccf195ab9baa8152da725c538f123b4762d0de530303821719846f3a8d23",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7955,6 +7967,46 @@
      "summary": "T390 keeps to the round dispatch because T389 (the other RN-187 fix, the ask frozen at start) edits the same agent files; order after 468 T33, independent of T389",
      "class": "within",
      "why": "Splits the two requested fixes between their two tasks; neither is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T393 (477 T355's follow-up: a filing no longer moves the coordinator's tree to `staging`'s tip, so `make task-add` there could hand out an id a builder had already filed on `staging`)",
+    "### T393 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T393-REFS",
+     "summary": "next_id reads ids from a new REFS list - main, origin/main, refs/heads/staging, refs/heads/develop - in all three of its reads (the files, the archive index, the open tasks' parts)",
+     "class": "within",
+     "why": "Repairs a defect T355 introduced (the GM's 2026-12-12 'Should filing just go into the same commit queue the builders use?', folded into 477 T355): with the coordinator's tree no longer moved to staging's tip, task-add could hand out an id staging already holds and file-staged then stops on taken_ids. Reading staging (the task line's ask) and develop as well widens rather than narrows the fix: an id on either lane branch is taken."
+    },
+    {
+     "id": "T393-missing-ref",
+     "summary": "A ref the clone lacks is skipped, as before (its git show fails)",
+     "class": "within",
+     "why": "Keeps existing behavior for a clone without a lane branch; it drops no id that the clone can see, so 451 T255's one-writer rule still holds."
+    },
+    {
+     "id": "T393-no-fetch",
+     "summary": "Local refs only; nothing fetched under the filing lock; two extra ref reads under the lock",
+     "class": "within",
+     "why": "The lane branches are local refs in this clone, so the reads reach the ids builders filed; no part of the request asks for a fetch. Cost is noted, not a narrowing."
+    },
+    {
+     "id": "T393-process-none",
+     "summary": "REFS marked PROCESS: NONE as a fact of the branch layout, not a process decision",
+     "class": "within",
+     "why": "The list names the branches that exist in the lane layout; it chooses no policy the GM's process-decision words (2026-12-08, 2026-12-12) would cover."
+    },
+    {
+     "id": "T393-order",
+     "summary": "Lands after 477 T355 and before the coordinator files again, the coordinator holding off until then",
+     "class": "within",
+     "why": "Scheduling that prevents the defect from recurring; it defers no part of the request."
     }
    ]
   }
