@@ -3165,6 +3165,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T403 (the flaky `land::backup::tests::the_entry_is_cleared_once_main_holds_the_branch`: 1 of 703 failed in 477 T397's `make builder-checks` under load, 2026-12-12)": {
+   "sha256": "6bdd1d22748b3a3966462c94b215aba3973e24e0b93ba24a02134fb0ec517052",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T403 Approach (checklist part A)": {
+   "sha256": "80441edd9e055e121e95ab284f3af464ac3acfb8bd840bef3b7f72f37ad8c4fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9325,6 +9337,46 @@
      "summary": "No constant or setting is added; every non-twin pair keeps 451 T23's wait-then-ceiling behavior.",
      "class": "within",
      "why": "Nothing in the request or the task line asks to change the lock for other pairs. Its consequences for (a) and (b) are judged above."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T403 (the flaky `land::backup::tests::the_entry_is_cleared_once_main_holds_the_branch`: 1 of 703 failed in 477 T397's `make builder-checks` under load, 2026-12-12)",
+    "### T403 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T403-D1 race in the code",
+     "summary": "The flake is treated as a defect in backup.rs's `due` (a no-wait try_lock read a lock still held by a pre-exec fork as another child's hold), fixed in the code rather than by loosening the test.",
+     "class": "within",
+     "why": "The task line asks to find the race and pin it; fixing the code the test exposes, and keeping the test's assertion as is, is exactly that. It is a defect, not a difference: a branch main already held kept its entry, and the builders' checks refused correct work."
+    },
+    {
+     "id": "T403-D2 cleanup waits LOCK_WAIT_S",
+     "summary": "`due` becomes `due_as(.., held: false)`, whose cleanup waits LOCK_WAIT_S (1.0 s, 464 T22's existing knob) for the lock as the push does; a lock still held past that leaves the entry for a later swap, as before.",
+     "class": "within",
+     "why": "It applies the project's existing lock-wait rule (464 T22) to the one place that skipped it, and reuses the constant without moving it. Leaving the entry when the lock really is held keeps 461 T145's behavior (no swap held), which nothing in the request or the task line asks to change. The bounded wait narrows nothing that was asked."
+    },
+    {
+     "id": "T403-D3 the child's own hold",
+     "summary": "A second fault in the same function, found while diagnosing: `push_with` asks `due` while holding the lock itself, so its cleanup never cleared. Fixed by `due_as(.., held: true)`, which clears under the lock it already holds.",
+     "class": "within",
+     "why": "It is a known defect in the same function and the same cleanup path that the task covers. The standing rule (fix all known bugs in each step before moving on; Found and left: none) means a known defect gets fixed where it is found. It is a wrong outcome (an entry never cleared), not a difference from what was expected."
+    },
+    {
+     "id": "T403-D4 try_lock removed",
+     "summary": "`try_lock` is deleted; its one other use, a test, takes the lock by `flock_within(.., 0.0)`.",
+     "class": "within",
+     "why": "It removes the faulty primitive the fix replaces, and the remaining caller keeps the same behavior (a no-wait take). The removal changes no behavior the GM or the task asked to keep."
+    },
+    {
+     "id": "T403-D5 red-first tests and done measure",
+     "summary": "Two new red-first tests (a 0.3 s child holding the freed lock's file; the child clearing under its own lock), and done is measured as 50 of 50 green module runs under load (load average 38 to 71 on 22 cores) plus builder-checks clean on the land crate.",
+     "class": "within",
+     "why": "The tests only fail when the requested fix is absent, so they enforce what was asked ('pin it') and add no scope. The load run is the measurement the task needs, since the failure appeared only under load."
     }
    ]
   }

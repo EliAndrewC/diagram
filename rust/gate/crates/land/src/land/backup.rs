@@ -120,14 +120,8 @@ fn write_state(common: &Path, state: &Map<String, Value>) -> Result<(), String> 
         .map_err(|e| format!("backup-push: {}: {e}", file.display()))
 }
 
-/// The lock held without waiting: none where another holds it; a lock that could not be taken (its file unopenable, its `flock`
-/// child never started) is the error, never read as another's (464 T30).
-fn try_lock(common: &Path) -> Result<Option<std::fs::File>, String> {
-    lock_within(common, 0.0)
-}
-
-/// The lock held within `wait` seconds: none where another holds it that long; a lock file that could not be opened is an error,
-/// never read as another child's.
+/// The lock held within `wait` seconds: none where another holds it that long; a lock that could not be taken (its file
+/// unopenable, its `flock` child never started) is the error, never read as another child's (464 T30).
 fn lock_within(common: &Path, wait: f64) -> Result<Option<std::fs::File>, String> {
     let file = common.join(DIR).join(LOCK);
     l7r_shared::tool::flock_within(&file, wait)
@@ -136,12 +130,21 @@ fn lock_within(common: &Path, wait: f64) -> Result<Option<std::fs::File>, String
 
 /// The branch's tip where `name` (`refs/heads/staging` or `staging`) has stood ahead of `origin/main` past a bound at `now`
 /// (unix seconds) - from its kept push where one is kept, else from the oldest commit main lacks; none under it, where main holds
-/// the branch (its kept entry then cleared, where the lock is free) or where either names nothing.
+/// the branch (its kept entry then cleared, where the lock is free within [`LOCK_WAIT_S`]) or where either names nothing.
 ///
 /// # Errors
 ///
 /// git that could not be run, the state file that could not be written, or the lock its cleanup asks that could not be taken.
 pub fn due(root: &Path, name: &str, now: u64) -> Result<Option<String>, String> {
+    due_as(root, name, now, false)
+}
+
+/// [`due`], `held` where the caller holds the lock already (the child, [`push_with`]), its cleanup then taking none.
+///
+/// 477 T403: the cleanup took the lock with no wait, so a lock a moment past its holder's drop (a fork from another thread holding
+/// its open file until its exec, as [`LOCK_WAIT_S`] says) left the entry (1 of 703 under load, 2026-12-12); and the child, asking
+/// under its own lock, read its own hold as another's and never cleared one.
+fn due_as(root: &Path, name: &str, now: u64, held: bool) -> Result<Option<String>, String> {
     let branch = short_name(name);
     let full = format!("refs/heads/{branch}");
     let (Some(at), Some(_)) = (tip(root, &full)?, tip(root, MAIN)?) else {
@@ -156,11 +159,18 @@ pub fn due(root: &Path, name: &str, now: u64) -> Result<Option<String>, String> 
     let mut state = read_state(&common);
     if times.is_empty() {
         if state.contains_key(branch) {
-            if let Some(_held) = try_lock(&common)? {
-                let mut now_state = read_state(&common);
-                now_state.remove(branch);
-                write_state(&common, &now_state)?;
-            }
+            let lock = if held {
+                None
+            } else {
+                match lock_within(&common, LOCK_WAIT_S)? {
+                    Some(file) => Some(file),
+                    None => return Ok(None),
+                }
+            };
+            let mut now_state = read_state(&common);
+            now_state.remove(branch);
+            write_state(&common, &now_state)?;
+            drop(lock);
         }
         return Ok(None);
     }
@@ -295,7 +305,7 @@ pub fn push_with(
     let Some(_held) = lock_within(&common, LOCK_WAIT_S)? else {
         return Ok(Pushed::Busy);
     };
-    let Some(commit) = due(root, branch, now)? else {
+    let Some(commit) = due_as(root, branch, now, true)? else {
         return Ok(Pushed::NotDue);
     };
     let (rc, url) = git(root, &["remote", "get-url", "--push", "origin"])?;
