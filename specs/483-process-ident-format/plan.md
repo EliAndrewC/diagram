@@ -164,3 +164,28 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+### T33 fix round 1 (process-format's first run on `NO_POLLING`, its findings fixed; the stopping rule's `fix_rounds`)
+
+- **Approach**: each of the 13 findings of the first run (observed 2026-12-12, method: its verdict; bundle `l7r-process-format/20261212T135010Z/NO_POLLING.md`) fixed in
+  `docs/process/NO_POLLING/`, each reason from its named source. history.md: a Rejected bullet for the prose refusal (164
+  research R1 and R3) and for refusing a foreground file wait (212 FR-004 and the feature's one-sentence aim); the Taken bullets
+  of the 164, 165 and 212 entries cut to the choice, a pointer to why.md and their figures; the GM's rulings of 2026-09-08 and
+  2026-09-28 said to stand in no feature, task or `docs/gm-rulings.md` entry, the commit their record; a new entry for commit
+  535223b811's change to `own-make` (any process naming the run, against make itself; from the commit and `_own-make.sh`'s
+  comment); the first entry's Reopens and `ident.json`'s trigger a share of landed tasks with an escape, the measurement
+  restated as at most 3 of the 50 (6%, observed 2026-12-12, method: the run's `counts.tsv`, escapes bounding tasks). why.md: the periodic watcher sentence cut; each escape's case beside its rule
+  (`DETACH_OK` the saved-pid `wait $P` form, from 451 plan D12; `CRON_OK` an event wait the reading takes for a report;
+  `SLOW_POLL_OK` a main-session wait on no agent); why `untracked_runs` stops at make and cargo (451 research R4's census) and
+  why `own-make` reads the first argument. measurements/CLAUDE.md: the always-true `commands.txt` line cut. `refs.json`
+  regenerated last; `make quick` green.
+- **Choices**: findings 3 and 4 (name the ruling's feature and task) cannot be met as written: no feature, task, ask: or RN id
+  records the 2026-09-08 and 2026-09-28 rulings (searched: the commits, `specs/*/spec.md` and `docs/gm-rulings.md`), so the
+  entries say so in place of inventing one. The 10% threshold (a GUESS) is kept; the guard log names a tree, not a task, so the escapes'
+  count bounds the tasks with one from above.
+
+**Found and left?** none.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.
+

@@ -8,19 +8,22 @@
 - **Taken**: the hook, `busy_waits` and `disguised_sleeps`, for the reason why.md gives. A transcript profile of a 31-minute
   feature found 10.9 minutes (35%) spent polling two gates that had already finished: its `pgrep -f "make done"` matched its
   own shell, so both waits ran their full 351 and 401 s budgets against gates of 97 and 98 s.
-- **Reopens**: the escapes used as routine (escapes by `make guard-log GUARD=no-poll` above 10% of the last 50 landed tasks,
-  the tasks by main's tick commits in the same span), or a wait the guard let through found polling harness-tracked work; the
-  share and the window a GUESS (483 T33).
+- **Reopens**: the escapes used as routine (landed tasks with an escape above 10% of the last 50, the tasks by main's tick
+  commits, the escapes in their span by `make guard-log GUARD=no-poll`), or a wait the guard let through found polling
+  harness-tracked work; the share and the window a GUESS (483 T33).
 - **Measurements**:
   - `measurements/results/2026-12-12T13-33-55Z/` - the guard's firings since 2026-11-28 by event and case (483 T33): 2,126, of
     them 681 refusals, 1,227 rewrites and 218 escapes (211 `poll-ok`, 4 `detach-ok`, 3 `cron-ok`) over 335 landed tasks; 3
-    escapes over the last 50 landed tasks, 6%, under this entry's Reopens.
+    escapes in the span of the last 50 landed tasks, so at most 3 of the 50 tasks (6%) with an escape, under this entry's
+    Reopens.
 
 ## A literal process pattern: refused, or bracketed for the session (2026-08-30, 164 FR-002)
 
 - **Weighed**: the refusal that named the bracket form in prose, against rewriting the pattern to it.
-- **Taken**: the rewrite, `patterns_bracketed`, run after the busy-wait refusals: the guard's own suite proved the order
-  load-bearing, since in first position the rewrite let the 2026-07-25 loop through (commit f8aee7d079).
+- **Rejected**: the refusal: it already named the fix, and each firing cost the session a round trip to make it (164 research
+  R3; `no-poll` fired 32 times of the 280 refusals, each a round trip, that R1 counted in six days).
+- **Taken**: the rewrite, `patterns_bracketed`, after the refusals, for the reason why.md gives; the suite case red in first
+  position (commit f8aee7d079).
 - **Weighed**: matching the shapes as substrings, against matching invocations alone, heredoc bodies and quoted strings blanked.
 - **Rejected**: substrings: the guard refused the command writing 164's own spec, which quoted the shape, the eighth false
   positive of that kind in the repository.
@@ -35,8 +38,8 @@
   detached with `setsid --fork` (164 research R5); 164 FR-002 left the change to the GM as one of what the guard forbids.
 - **Rejected**: whenever backgrounded: the GM declined it in the message that chose the closed form, as usable as a general
   bypass (165 FR-002).
-- **Taken**: the file read, `file_waits`, without output redirection, since appending `>/dev/null` to any condition would
-  otherwise pass (the first draft's gap, caught by spec-fidelity's round 1).
+- **Taken**: the file read, `file_waits`, in the closed form why.md gives; the first draft let an output redirect through,
+  caught by spec-fidelity's round 1 (165 FR-002).
 - **Reopens**: a needed wait the closed form refuses, or a wait on something else that passes it.
 
 ## The file wait's condition: read raw, or normalized; a foreground one refused, or backgrounded (2026-09-08, 212 FR-004)
@@ -44,10 +47,13 @@
 - **Weighed**: the condition read raw, against normalized in stated steps.
 - **Rejected**: raw: of the eight backgrounded log-watching waits on record, it refused seven, each the shape 165 permitted - a
   `|` inside a quoted regex read as a pipeline, `2>/dev/null` as an output redirect, and `[ -s f ] && grep -q x f` as no form.
-- **Taken**: five steps, the substitution test on the raw condition first and each `&&` or `||` part held to a form, tighter
-  than before, where `[ -f x ] && curl -sf https://h` passed on its first part.
+- **Taken**: normalized in five steps, `file_waits` as why.md gives it; tighter than before, where `[ -f x ] && curl -sf
+  https://h` passed on its first part.
 - **Weighed**: refusing a foreground loop of the permitted shape, against returning it with `run_in_background` set.
-- **Taken**: returning it backgrounded, told that its output arrives as a notification, `file_waits`.
+- **Rejected**: refusing it: the refusal named the command that should have run, the same wait backgrounded, and a guard
+  that names it runs it instead (212's audit; one of the eight log-watching waits on record was issued in the foreground).
+- **Taken**: returning it backgrounded, told that its output arrives as a notification, for the reason why.md's `file_waits`
+  gives.
 - **Reopens**: a qualifying wait still refused, or a backgrounded rewrite the session did not expect.
 
 ## `POLL_OK`: past the corrections, or past the wait alone (2026-09-08, commit 7cb721e11f)
@@ -55,7 +61,8 @@
 - **Weighed**: the escape skipping the self-match correction, as it did, against correcting the pattern on the escaped path too.
 - **Rejected**: skipping it: an escaped waiter on a detached page-check carried a literal `pgrep -f`, matched its own shell and
   looped for hours on a gate that had finished in 7 s.
-- **Taken**: `escape_still_corrects`, ruled by the GM the same day; every literal pattern bracketed, not the first, and both
+- **Taken**: `escape_still_corrects`, ruled by the GM the same day in no feature, task or `docs/gm-rulings.md` entry, the
+  commit's message its one record; every literal pattern bracketed, not the first, and both
   firings logged (`poll-ok`, `escaped-self-match`).
 - **Reopens**: an escaped wait that a correction breaks.
 
@@ -64,9 +71,20 @@
 - **Weighed**: the bracket form alone, against counting only the asking tree's runs.
 - **Rejected**: the bracket alone: a bracketed `[m]ake done` matched other sessions' gates and held a waiter six hours past its
   own failed gate.
-- **Taken**: `make_waits_scoped`, approved by the GM that day; 12 suite cases, red without it. On 2026-09-30 a target with a
-  path joined it and `own-make` came to count only a process whose first argument is make (commit 535223b811).
+- **Taken**: `make_waits_scoped`, approved by the GM that day in no feature, task or `docs/gm-rulings.md` entry, the commit's
+  message its one record; 12 suite cases, red without it.
 - **Reopens**: a make wait in the asking tree that `own-make` misses.
+
+## A make wait's count: any process naming the run, or make itself (2026-09-30, commit 535223b811)
+
+- **Weighed**: `own-make` counting every process in the asking tree whose command line holds `make <target>`, a target with a
+  path left bracketed and not scoped, against counting only a process whose first argument is make, a target with a path
+  scoped too.
+- **Rejected**: the old count: a waiter that launched `setsid nohup make map GEN=pool/...` and waited on it in the same command
+  counted its own launching shell, in the asking tree, as the run, and waited four hours past a roll that had finished.
+- **Taken**: `make_waits_scoped` as why.md gives it, approved by the GM that day in no feature, task or `docs/gm-rulings.md`
+  entry, the commit and `_own-make.sh`'s comment its record; a suite case of a shell that only names the run.
+- **Reopens**: a make run in the asking tree whose first argument is not make, missed.
 
 ## A periodic report: a backgrounded watcher, or a cron; a `sleep` anywhere, or in a loop (2026-09-30, 295 items 5 and 7)
 

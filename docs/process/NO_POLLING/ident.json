@@ -10,7 +10,7 @@
       "at": "rust/guard/src/guards/no_poll_hooks/pace.rs:POLL_CHECK_S"
     }
   ],
-  "triggers": [{"kind": "event", "case": "its escapes, by make guard-log GUARD=no-poll, above 10% of the last 50 landed tasks, or a wait the guard let through found polling harness-tracked work"}],
+  "triggers": [{"kind": "event", "case": "landed tasks with an escape (make guard-log GUARD=no-poll) above 10% of the last 50, or a wait the guard let through found polling harness-tracked work"}],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/src/guards/no_poll_hooks.rs refuses a busy-wait and corrects a self-matching pattern"},
     {"kind": "tool", "what": "rust/guard/src/guards/no_poll_hooks/pace.rs cites it at its knob constant(s)"}

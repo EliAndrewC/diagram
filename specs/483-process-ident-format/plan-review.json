@@ -3433,6 +3433,82 @@
      "why": "A defect fix: the tool held a finished run open owing answers no one will give, which would block the next run. The summary transcribes that run's own grades and is a record of a history-only run; it does not stand in for FR-031's scenario rerun, which T36 still owes."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T33 fix round 1 (process-format's first run on `NO_POLLING`, its findings fixed; the stopping rule's `fix_rounds`)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "Each of the 13 findings of process-format's first NO_POLLING run fixed in docs/process/NO_POLLING/, each reason from its named source",
+     "class": "within",
+     "why": "T33 asks the trial ident to pass process-format under T31's stopping rule; fixing its findings from named sources is that, and applies the capture rules (FR-032)."
+    },
+    {
+     "id": "A2",
+     "summary": "history.md gains Rejected bullets for the prose refusal (164 R1, R3) and for refusing a foreground file wait (212 FR-004)",
+     "class": "within",
+     "why": "Records alternatives weighed, from their cited sources (spec-cited 212 FR-004 states the foreground wait is backgrounded rather than refused); the GM's history-format notes of 2026-12-10 ask for Weighed/Taken/Rejected bullets."
+    },
+    {
+     "id": "A3",
+     "summary": "Taken bullets of the 164, 165 and 212 entries cut to the choice, pointing to why.md and their figures",
+     "class": "within",
+     "why": "Serves the GM's 2026-12-10 rule against duplicating information between files."
+    },
+    {
+     "id": "A4",
+     "summary": "Findings 3 and 4 (name the ruling's feature and task) met by stating the 2026-09-08 and 2026-09-28 rulings stand in no feature, task, ask: or gm-rulings entry, the commit their record, rather than inventing one",
+     "class": "narrowing",
+     "why": "Narrows the finding as literally written; the search space is named (the commits, specs/*/spec.md, docs/gm-rulings.md). Physically impossible as written: no such feature or task record exists, and inventing one would defeat the capture rules' purpose (a reader following a named source must find it). Saying where the ruling is recorded (the commit) meets the finding's purpose; the next process-format round judges it.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "A5",
+     "summary": "New history entry for commit 535223b811's change to own-make, sourced from the commit and _own-make.sh's comment",
+     "class": "within",
+     "why": "A missing decision captured from its named source, per the capture rules T33 applies."
+    },
+    {
+     "id": "A6",
+     "summary": "The first entry's Reopens and ident.json's trigger restated as a share of landed tasks with an escape; measurement at most 3 of 50 (6%, observed 2026-12-12, method: counts.tsv)",
+     "class": "within",
+     "why": "FR-024 / the GM 2026-12-11: a Reopens threshold is a share of tasks. Figure carries a one-shot label."
+    },
+    {
+     "id": "A7",
+     "summary": "The 10% threshold, a GUESS, is kept",
+     "class": "within",
+     "why": "FR-024 requires a share, which it is; the GUESS label is kept honestly; no number was asked by the GM."
+    },
+    {
+     "id": "A8",
+     "summary": "Escapes' count bounds the tasks with an escape from above, since the guard log names a tree not a task",
+     "class": "within",
+     "why": "A measurement method for A6's share, stated as an upper bound ('at most'); it neither changes the threshold nor what is measured."
+    },
+    {
+     "id": "A9",
+     "summary": "why.md: periodic-watcher sentence cut; each escape's case beside its rule (DETACH_OK from 451 D12, CRON_OK, SLOW_POLL_OK); why untracked_runs stops at make and cargo (451 R4) and why own-make reads the first argument",
+     "class": "within",
+     "why": "Applies the rule-scope-and-reason capture lesson and the named-rules layout; DETACH_OK's saved-pid case matches 451 D12 as cited."
+    },
+    {
+     "id": "A10",
+     "summary": "measurements/CLAUDE.md: the always-true commands.txt line cut",
+     "class": "within",
+     "why": "The GM 2026-12-10: no space spent repeating always-true information."
+    },
+    {
+     "id": "A11",
+     "summary": "refs.json regenerated last; make quick green",
+     "class": "within",
+     "why": "Routine completion of the conversion."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -3720,6 +3796,12 @@
   },
   "### T30 Approach (checklist part A)": {
    "sha256": "616e9cdf8913668bfc26492b0ad93bbc8832c0d82c62319c0146fd82a05b5fdb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T33 fix round 1 (process-format's first run on `NO_POLLING`, its findings fixed; the stopping rule's `fix_rounds`)": {
+   "sha256": "a62ebe5f7058181e6bbf31ec3276cfc6dc616c715068f15223b05204867c163e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
