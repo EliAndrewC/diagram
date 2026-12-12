@@ -113,8 +113,8 @@ or in why.md, what happens when it fires, its escape and what to do instead, eno
 `scope_and_reason` (each named rule states what it covers and why, on the card or in why.md). The check is `process_idents`'
 (the plan's place): a ticked line of a `specs/*/tasks.md` or `tasks-done.md`, ticked after the check lands, that declares a
 change to `<IDENT>.<rule>` of a new-layout ident is refused unless that ident's history.md names its `<feature> T<n>`. The
-marker that declares the change is the plan's choice: `changes <IDENT>.<rule>` on the task line, which `history_on_change`
-has a task that changes a rule's behavior carry; a line citing a rule without it is not read (scenario 5, FR-013).
+marker that declares the change is the plan's choice: `changes <IDENT>.<rule>` on the task line; a line citing a rule
+without it is not read (scenario 5, FR-013).
 `.claude/agents/process-format.md` names the four among the rules it reads. The pilot: Q7's reason (the first amendment agent
 only drafted because a subagent cannot dispatch) goes into the history.md entry on that agent as a reason of its Weighed or
 Rejected bullet, taken from the source Q7's key names; Q10's (`scratchpad_reads` covers any Claude scratchpad, since a handover
