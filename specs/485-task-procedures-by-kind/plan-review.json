@@ -112,6 +112,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T03 (spec US1 scenario 3, US2 scenarios 1 and 5, FR-003, FR-006, SC-001, SC-003: the brief carries the procedure, after its opening check)": {
+   "sha256": "3554bb0b6b93f47d6bdee426bfc0a84b5e5dc0caf65835778b5c49d493e238cb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "4cc3b6926ab54dd449dbd693ae220563cdc217dc2f225cae3c554b7dd1e7cf1b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -272,6 +284,507 @@
      "summary": "Principle-by-principle PASS/N-A.",
      "class": "within",
      "why": "Restates D1-D8; no new decision."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Review history",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "### T03 (spec US1 scenario 3, US2 scenarios 1 and 5, FR-003, FR-006, SC-001, SC-003: the brief carries the procedure, after its opening check)",
+    "### T03 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "preamble: nesting deferred",
+     "summary": "The GM's later words on nesting procedures under categories are left to the next spec amendment; this plan builds the framework, the conversion kind and US3's list.",
+     "class": "within",
+     "why": "The GM ordered the conversion kind and the next trial first and asked that blockers for that trial be prioritized; nesting is not a blocker. Deferred to a spec amendment, not dropped, and D1 keeps the procedure tag distinct from the change-kind tag, so nothing here forecloses nesting."
+    },
+    {
+     "id": "D1",
+     "summary": "[procedure: <name>] tag, one shared reader, task-add/queue-add write and check it; US3-list names with no file run the default.",
+     "class": "within",
+     "why": "FR-003 (kind on line and queue entry), FR-002 (a kind with no procedure runs the default)."
+    },
+    {
+     "id": "D2",
+     "summary": "docs/process/procedures/<name>.md, three headings in order, a replaces: line; a replacing file naming no recorder is refused.",
+     "class": "within",
+     "why": "FR-001's three parts; FR-004 (a kind replaces the plan review only where it names the close-out)."
+    },
+    {
+     "id": "D3",
+     "summary": "The brief prints the procedure in place of the plan-section, make decide and plan-review lines; STOP POINT hand-in, close-out the session's; default block held to a test; common.md gains THE PROCEDURE.",
+     "class": "within",
+     "why": "FR-003, SC-003, FR-002."
+    },
+    {
+     "id": "D4 main",
+     "summary": "Opening check in make builder-brief before the tree is taken: one ident in backticks, its directory exists, each files= path under it or a citing file; refusal names the default, no escape.",
+     "class": "within",
+     "why": "FR-005 (declared scope checked before the first edit), FR-006, SC-001's refusal."
+    },
+    {
+     "id": "D4/D6 specs/<feature>/ and claims-index.json admitted",
+     "summary": "The conversion's own specs/<feature>/ files (D4, D6) and docs/process/claims-index.json (D6) are admitted past one decision's directory and its citing comments.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the spec's own words: FR-005's close-out is the decision quiz (483 FR-028 puts it in measurements/quiz/, a specs/ path) and the process claims triage (whose record is claims-index.json); refusing them would make FR-005's close-out impossible. Neither reaches another decision or code, so FR-006's purpose (one decision per conversion) is intact."
+    },
+    {
+     "id": "D5",
+     "summary": "status.rs judges a replacing task's close-out record; tick, push and landing's first pass hold it; builder-stop and hand-in ask neither; make decide prints and exits 0; tier-builder batched review leaves such tasks out; T04 reruns the gate search.",
+     "class": "within",
+     "why": "FR-004 leaves the hold's place to the plan and names the builder-stop hold as 'a hold at the hand-in' (ruled legitimate at spec round 1); every other gate asks the close-out; the batched review is a plan review FR-004 stops asking."
+    },
+    {
+     "id": "D6",
+     "summary": "make procedure-close checks FORMAT (last stopping-rule run passes, or an arbiter accept named), QUIZ (PASS or unsampled per D7), TRIAGE, and the diff held to D4's scope with comment-only changes outside the directory (a GUESS of comment syntax); no escape.",
+     "class": "within",
+     "why": "FR-004/FR-005 (close-out recorded as the plan review's verdict is), FR-006 enforced. The arbiter-accept route is read as part of process-format's stopping rule (483's); that rule's text is not in the bundle, so this rests on the plan's paraphrase of it."
+    },
+    {
+     "id": "D7",
+     "summary": "485 FR-005's sample governs conversions under the kind; knob conversion-quiz-every 1 on trial, 5 for batches; whether a passed 483 FR-035 trial sets 0 is put to the GM.",
+     "class": "within",
+     "why": "FR-005 (1 in 5 past the trial, GUESS); the cross-feature reading is put to the GM, not decided against him."
+    },
+    {
+     "id": "D8",
+     "summary": "Order: T01, T02; T03, T04; T05; T06 after 483's trial lands.",
+     "class": "within",
+     "why": "The GM's order: the conversion kind first, the trial waits on it."
+    },
+    {
+     "id": "D9",
+     "summary": "Working checklist steps: T410's source-notes path; cheap checks before make quick, T409's tool when it lands.",
+     "class": "within",
+     "why": "FR-005 / US2 scenario 2, and the four cuts the GM approved."
+    },
+    {
+     "id": "T03 parts by name, count and file",
+     "summary": "The brief carries the three parts by name, their item counts and the file to read whole, not the file's text.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-003/SC-003 say the brief carries the three parts; D3 says prints. The literal text (several thousand characters) cannot fit the 1,842-of-2,000 block, and a second conversion brief repeating it is refused by agent-prefix-hooks under AGENT_SHARED_PROMPT_IN_FILE, so batches of five (the GM's ordered next step) could not be briefed and every brief would spend the tokens the request exists to save: the literal reading defeats the request's purpose. The builder still receives the whole procedure by the file, as it received the plan section it replaces, and the default opening steps are gone (SC-003). D3's and the Summary's 'prints' should be brought into line with it."
+    },
+    {
+     "id": "T03 SHAPE line dropped",
+     "summary": "The default SHAPE (red-first) line is dropped for a replacing procedure, the checklist named the SHAPE; T410's source-notes SHAPE line stays.",
+     "class": "within",
+     "why": "SC-003: not the default's opening steps."
+    },
+    {
+     "id": "T03 KIND=fix only; mixed bundles refused",
+     "summary": "A replacing procedure briefed under any KIND but fix is refused; a bundle mixing procedures is refused, each briefed alone.",
+     "class": "within",
+     "why": "Enforces FR-004/SC-001: the build-half and measurement stop points ask review steps a conversion must not be asked. No task loses its procedure; each is still briefed with it."
+    },
+    {
+     "id": "T03 main repair reads no tag",
+     "summary": "A main repair's brief reads no procedure tag.",
+     "class": "within",
+     "why": "A repair of main is not a task of the kind; FR-003 does not reach it."
+    },
+    {
+     "id": "T03 repair reads no tag",
+     "summary": "A repair's brief for a tagged task reads no tag; it is briefed as the lane filed it.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-003: a tagged task's brief carries its kind's procedure; SC-001: no plan section, make decide or plan review asked. A repair of a conversion task is a brief of that task, and the only reason given is existing behavior ('as the lane filed it'). Reading the tag is not impossible, is not implied by the GM's words, and doing so does not defeat any purpose. Whether that brief today carries plan-section or plan-review lines could not be read from the bundle. Either carry the procedure in it, or show with a measurement that it carries no default step the procedure replaces, in which case nothing is narrowed."
+    },
+    {
+     "id": "T03 fix-up reads no tag",
+     "summary": "A fix-up's brief for a tagged task reads no tag.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "As for the repair. A fix-up is the fix round of the conversion's own close-out (the measured trial had one, and its make quick and process-refs time is what D9's cheap-checks-first cut saves), so leaving the working checklist out of it narrows the kind at exactly the step the GM's cuts target. The reason given is existing behavior only."
+    },
+    {
+     "id": "T03 no files= briefed",
+     "summary": "A tagged conversion task whose queue entries declare no files= is briefed with a stderr note; D6 catches the diff later.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-005: the task's declared scope is checked to be one decision's directory and its citing comments, before the first edit. FR-006: the opening check refuses. An empty declaration cannot be checked to be anything, so passing it turns the scope check into a vacuous one in exactly the case it cannot see. D6 is a backstop after the edits, which spends the time and tokens the opening check exists to save. Refusing it (or requiring files=) is not impossible. Fix: refuse it at the opening check, naming re-queueing with files=."
+    },
+    {
+     "id": "T03 no-replacement procedure",
+     "summary": "A procedure naming no replacing close-out keeps the default lines and adds its PROCEDURE line.",
+     "class": "within",
+     "why": "FR-002, FR-004, US1 scenario 4."
+    },
+    {
+     "id": "T03 local tag reader, T07",
+     "summary": "procedure.rs reads the tag itself until T02's shared reader lands; T07 switches it before T06.",
+     "class": "within",
+     "why": "Sequencing against D1's one reader, filed and ordered; not a narrowing of the request."
+    },
+    {
+     "id": "T03 builder_brief.rs split",
+     "summary": "The repair entry's functions are moved unchanged to builder_brief/repair_of.rs to keep the file under 1,000 lines.",
+     "class": "within",
+     "why": "Code discipline; no behavior change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Review history",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "### T03 (spec US1 scenario 3, US2 scenarios 1 and 5, FR-003, FR-006, SC-001, SC-003: the brief carries the procedure, after its opening check)",
+    "### T03 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "preamble nesting deferred",
+     "summary": "The GM's later words on nesting procedures under categories are left to the next amendment; this cut is US1, US2, US3's list.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words: he asked that the blockers for the next process-decision trial come first and said the final list or groupings need not be nailed down right away; the accepted spec carries US3's list and reading, and nesting is the spec amendment's to add, not this plan's."
+    },
+    {
+     "id": "D1 tag",
+     "summary": "[procedure: <name>] tag beside [kind:], one shared reader, task-add PROCEDURE=, queue-add copies it; US3 names with no file run the default; untagged runs the default.",
+     "class": "within",
+     "why": "FR-003 leaves the how to the plan; FR-002 and its edge cases are carried."
+    },
+    {
+     "id": "D2 procedure file",
+     "summary": "docs/process/procedures/<name>.md, three headings in order, a replaces: line, refused when a part, the line or a recorder command is missing.",
+     "class": "within",
+     "why": "FR-001's three parts; FR-004/US1 scenario 4's no-replacement-no-skip."
+    },
+    {
+     "id": "D3 brief",
+     "summary": "A replacing procedure's brief carries the procedure in place of the plan-section, decide and review lines; a default brief held to a test that it is unchanged; common.md gains THE PROCEDURE.",
+     "class": "within",
+     "why": "FR-003, SC-003, FR-002."
+    },
+    {
+     "id": "D4 opening check",
+     "summary": "Run in make builder-brief before the tree is taken; one ident, its directory, files= under it, citing files, or the feature's specs/ files; refusal with no escape.",
+     "class": "within",
+     "why": "FR-006 and FR-005's opening check; the specs/ admission is carried by round 1's LEGITIMATE ruling below."
+    },
+    {
+     "id": "D4/D6 specs/<feature>/ and claims-index.json admitted",
+     "summary": "The conversion's own specs/<feature>/ files and docs/process/claims-index.json are admitted past one decision's directory and its citing comments.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from round 1 on unchanged text: the close-out FR-005 itself requires (process-format records, the claims triage) writes those files, so refusing them would defeat FR-005."
+    },
+    {
+     "id": "D5 gates",
+     "summary": "status.rs judges a replacing task on its close-out record; plan-gate, tick, plan-delta, landing read it; builder-stop hold and hand-in ask neither; decide prints and exits 0; batched review leaves such tasks out; T04 reruns the search.",
+     "class": "within",
+     "why": "FR-004 leaves the hold's place to the plan, ruled legitimate in the spec's round 1; every other gate asks the close-out."
+    },
+    {
+     "id": "D6 close-out record",
+     "summary": "make procedure-close checks process-format's last run passes, the quiz bar or unsampled, the triage, and the diff held to D4's scope (comment lines only in citing files, a GUESS of what a comment is); no escape.",
+     "class": "within",
+     "why": "US1 scenario 4's 'recorded as the plan review's verdict is'; FR-005's close-out; FR-006's scope."
+    },
+    {
+     "id": "D7 quiz sample",
+     "summary": "485's 1 in 5 governs every conversion under the kind; knob 1 during the trial, 5 at batches; FR-035's interaction put to the GM with T05.",
+     "class": "within",
+     "why": "FR-005 sets 1 in 5 past the trial as a GUESS; the open question goes to the GM, not decided against him."
+    },
+    {
+     "id": "D8 order",
+     "summary": "T01/T02, then T03/T04, then T05; T06 after 483's trial lands.",
+     "class": "within",
+     "why": "The GM's order: the conversion kind first, the trial waiting on it."
+    },
+    {
+     "id": "D9 checklist steps",
+     "summary": "Source notes at T410's handoff path; cheap checks alone before make quick.",
+     "class": "within",
+     "why": "US2 scenario 2."
+    },
+    {
+     "id": "T03 parts by name, count and file",
+     "summary": "The brief carries the three parts by name, item counts and the file to read whole, not the file's text.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carried from round 1. The new bullet that D3, the Summary and T03's line still say 'prints' is a wording mismatch the session owes an amendment for, not a new decision."
+    },
+    {
+     "id": "T03 SHAPE dropped",
+     "summary": "The default SHAPE line is dropped for a replacing procedure, the checklist named the SHAPE; a fix round's source-notes SHAPE line stands.",
+     "class": "within",
+     "why": "The default's red-first shape is among the default steps SC-003 says the conversion brief does not carry."
+    },
+    {
+     "id": "T03 KIND=fix only, no mixed bundles, main repair untagged",
+     "summary": "A replacing procedure briefed as any kind but fix is refused; bundles mixing procedures refused; a main repair reads no tag.",
+     "class": "within",
+     "why": "Refusals that keep each brief carrying its own procedure; a main repair has no task line to carry a tag, so nothing is narrowed."
+    },
+    {
+     "id": "T03 repair carries the procedure",
+     "summary": "A lane repair's brief of a tagged task carries the procedure and reruns the opening check.",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE item fixed: FR-003 and SC-001 now hold for repairs."
+    },
+    {
+     "id": "T03 fix-up reads no tag",
+     "summary": "A batch's fix-up brief for a tagged task reads no tag: it carries none of the default's replaced steps, and none of the procedure either.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Unchanged behavior from round 1's NOT LEGITIMATE ruling; only a reason was added, and it answers the wrong half. It shows a batch fix-up's block asks no plan-section, decide, review or claims step (FR-004's side: nothing replaced is asked). It does not answer FR-003, 'its brief carries its kind's procedure': the fix-up of a tagged task carries no PROCEDURE line, so its builder is not pointed at the working checklist and its pitfalls - the GM's 'checklist ... with specific instructions for avoiding some of the pitfalls'. Whether FR-006's opening check has anything to check on a fix-up the plan does not say. Not physically impossible (the lane repair path now does it), not implied by the GM's words, and the literal rule defeats no purpose. To clear, either: (a) a batch fix-up of a tagged task reads the tag and carries the PROCEDURE line, as the repair does; or (b) the plan says what a batch fix-up is and shows, measured, that no fix-up can brief a tagged task - covering both a replaces: plan review procedure (D5 leaves those out of the batched review) and a replaces: nothing procedure (still in the batch) - and gives that as the reason."
+    },
+    {
+     "id": "T03 empty files= refused",
+     "summary": "A tagged task whose queue entries declare no files= is refused at the opening check, naming queue-add FILES=.",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE item fixed: enforces FR-006's check of declared scope."
+    },
+    {
+     "id": "T03 non-replacing procedure",
+     "summary": "A procedure naming no replacing close-out keeps the default lines and adds its PROCEDURE line.",
+     "class": "within",
+     "why": "US1 scenario 4, FR-002/FR-004."
+    },
+    {
+     "id": "T03 local tag reader",
+     "summary": "procedure.rs reads the tag itself while T02's shared reader is unlanded; T07 filed to switch, before T06.",
+     "class": "within",
+     "why": "Order only; the duplicate is filed and closed before the measurement."
+    },
+    {
+     "id": "T03 hand-in waits on checks clean",
+     "summary": "A replacing procedure's hand-in waits on the checks clean, not review CLEAR.",
+     "class": "within",
+     "why": "D5: the close-out is the session's after the hand-in."
+    },
+    {
+     "id": "T03 repair_of.rs split",
+     "summary": "builder_brief.rs past 1,000 lines; repair entry functions moved whole.",
+     "class": "within",
+     "why": "No behavior change."
+    },
+    {
+     "id": "T03 red-first record",
+     "summary": "Round 1's fifth test (a repair's brief) and T26's refusal were written after their fixes, not run red.",
+     "class": "within",
+     "why": "A record of test order, not a scope decision; no fidelity bearing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Review history",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "### T03 (spec US1 scenario 3, US2 scenarios 1 and 5, FR-003, FR-006, SC-001, SC-003: the brief carries the procedure, after its opening check)",
+    "### T03 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "preamble nesting deferred",
+     "summary": "The GM's later words on nesting procedures under categories are left to this feature's next amendment; this cut is US1, US2 and US3's list.",
+     "class": "narrowing",
+     "why": "The GM asked that the conversion kind and the next 483 trial come first ('prioritize the things that are blockers for our next trial'); the nesting is ordered after, inside the same feature, not dropped. Ruled LEGITIMATE in round 2; nothing changed.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "Summary",
+     "summary": "Restates D1-D8: tag, file, brief, opening check, gates judged on the close-out record, recorder, order.",
+     "class": "within",
+     "why": "Each part is ruled at its D; the stop/hand-in placement is FR-004's choice left to the plan."
+    },
+    {
+     "id": "Technical Context",
+     "summary": "Crates, guard, docs and tests touched; held files opened by guard-edit.",
+     "class": "within",
+     "why": "Locations and test commands; nothing the request or spec settles differently."
+    },
+    {
+     "id": "Constitution Check",
+     "summary": "Principles PASS/N/A, default brief and gates held to tests (SC-002, SC-003).",
+     "class": "within",
+     "why": "No scope change."
+    },
+    {
+     "id": "D1 tag [procedure: <name>], one shared reader, task-add/queue-add",
+     "summary": "The tag form and its one reader; queue-add copies it and refuses a differing PROCEDURE=.",
+     "class": "within",
+     "why": "FR-003 leaves the how to the plan."
+    },
+    {
+     "id": "D1 US3 names with no file run the default",
+     "summary": "task-add accepts research/implementation/tooling/documentation with no procedure file; such a task runs the default.",
+     "class": "within",
+     "why": "FR-002 says a kind with no procedure runs today's procedure unchanged."
+    },
+    {
+     "id": "D2 procedure file form and replaces: line",
+     "summary": "docs/process/procedures/<name>.md with three headings and a replaces: line; make quick checks every file; a replacing file naming no recorder is refused.",
+     "class": "within",
+     "why": "FR-001's three parts; FR-004 replaces the plan review only where a close-out is named."
+    },
+    {
+     "id": "D3 brief replaces default lines; default brief tested",
+     "summary": "A replacing procedure's block replaces plan-section, decide and plan-review lines; a default block is tested to still carry them.",
+     "class": "within",
+     "why": "FR-003, SC-003, FR-002."
+    },
+    {
+     "id": "D4 opening check before the take, no escape",
+     "summary": "builder-brief runs the check before the pool tree is taken; one ident, files= under its directory or citing it.",
+     "class": "within",
+     "why": "FR-005/FR-006: checked before the first edit, refused past one decision; the spec gives no escape."
+    },
+    {
+     "id": "D4/D6 specs/<feature>/ and claims-index.json admitted",
+     "summary": "The conversion's own specs/<feature>/ files and docs/process/claims-index.json are admitted past the decision's directory and citing comments.",
+     "class": "narrowing",
+     "why": "The close-out FR-005 itself requires (quiz, triage records) writes them; refusing them would make the kind's own close-out impossible. Ruled LEGITIMATE in rounds 1 and 2; unchanged.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D5 hold at tick, push, landing; stop and hand-in ask neither",
+     "summary": "The plan crate judges the close-out record for a replacing procedure; the builder-stop hold and hand-in ask neither.",
+     "class": "within",
+     "why": "FR-004 leaves this placement to the plan (ruled in spec round 1); the close-out's dispatches run after the hand-in."
+    },
+    {
+     "id": "D5 batched review leaves out replacing-procedure tasks; make decide prints and exits 0",
+     "summary": "Past tier builder, batched review skips such tasks; decide writes nothing.",
+     "class": "within",
+     "why": "FR-004: every gate asking the plan review stops asking it for that kind's tasks; the tick/push still hold on the close-out."
+    },
+    {
+     "id": "D5 T04 reruns US1 scenario 4's search and lists callers",
+     "summary": "Search at base, each caller and its handling in the Done line; process-ident changes declared.",
+     "class": "within",
+     "why": "Enforces FR-004's 'every gate'."
+    },
+    {
+     "id": "D6 procedure-close recorder and its evidence checks",
+     "summary": "One command writes the row after checking format verdict, quiz summary or allowed unsampled, triage, and the diff's scope.",
+     "class": "within",
+     "why": "FR-004/FR-005 close-out 'recorded as the plan review's verdict is'; the diff check enforces FR-006 after the edits."
+    },
+    {
+     "id": "D6 citing comment GUESS",
+     "summary": "A citing comment is a comment line by file type, labeled GUESS.",
+     "class": "within",
+     "why": "Defines FR-006's 'citing comments' without widening it."
+    },
+    {
+     "id": "D7 quiz knob 1 on trial, 5 after; 485's 1 in 5 stands past 483 FR-035",
+     "summary": "conversion-quiz-every: 1 while on trial, 5 once batches of five begin; whether a passed FR-035 trial sets 0 is put to the GM.",
+     "class": "within",
+     "why": "FR-005 sets 1 in 5 past the trial (GUESS); the plan follows its FAITHFUL spec and asks the GM the open point rather than settling it."
+    },
+    {
+     "id": "D8 order",
+     "summary": "T01/T02, then T03/T04, then T05; T06 after 483's trial.",
+     "class": "within",
+     "why": "The GM's order: conversion kind first, the trial waits on it."
+    },
+    {
+     "id": "D9 working checklist: T410's source notes, cheap checks first",
+     "summary": "Procedure names T410's handoff path and runs process-idents and md-size before make quick.",
+     "class": "within",
+     "why": "US2 scenario 2's steps; the cuts the GM approved."
+    },
+    {
+     "id": "Review history",
+     "summary": "Records rounds 1 and 2.",
+     "class": "within",
+     "why": "No decision."
+    },
+    {
+     "id": "T03 reader at the base, local tag reader until T02 (T07 filed)",
+     "summary": "builder_brief/procedure.rs reads the file at the tree's base; a local tag reader stands in for T02's, T07 filed to switch, landing before T06.",
+     "class": "within",
+     "why": "Not a defect (no wrong outcome); filed and ordered."
+    },
+    {
+     "id": "T03 parts by name, count and file",
+     "summary": "The block carries the three parts by name, item counts and the file to read whole, not its ~6,000 characters.",
+     "class": "narrowing",
+     "why": "The procedure still reaches the builder whole through the named file; the block's 2,000-character bar and AGENT_SHARED_PROMPT_IN_FILE forbid the text inline. Ruled LEGITIMATE in rounds 1 and 2.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T03 default SHAPE line dropped for a replacing procedure",
+     "summary": "The checklist is the SHAPE; a fix round's source-notes SHAPE line stands.",
+     "class": "within",
+     "why": "SC-003: the brief carries the procedure and not the default's opening steps."
+    },
+    {
+     "id": "T03 replacing procedure only as KIND=fix; mixed bundle refused; main repair reads no tag",
+     "summary": "Other kinds are refused naming KIND=fix; bundles split per procedure; a main repair has no task line to read.",
+     "class": "within",
+     "why": "Keeps a conversion off stop points that ask the replaced review steps; narrows nothing asked."
+    },
+    {
+     "id": "T03 lane repair carries the procedure and re-runs the opening check",
+     "summary": "A repair of a tagged task is briefed as its first brief was.",
+     "class": "within",
+     "why": "FR-003, SC-001; round 1's NOT LEGITIMATE item, fixed."
+    },
+    {
+     "id": "T03 fix-up carries PROCEDURE <name>: <tasks>, ask in common.md",
+     "summary": "A batch's fix-up whose tasks run a procedure with a file carries one line per procedure; its ask (read the file, fix the reds by its Working checklist) is said once in common.md's THE PROCEDURE; a fix-up spanning procedures is never refused.",
+     "class": "within",
+     "why": "Round 2's NOT LEGITIMATE item, fixed: FR-003's 'its brief carries its kind's procedure' is met by name plus the file and the shared ask, the same carrying ruled legitimate for the first brief. Only procedures with a file are named; a fileless name runs the default (FR-002). The 1,986/2,108 figures are dated with method; 1,986 was on two tasks, so a larger batch's room is unmeasured, which is a size matter, not fidelity."
+    },
+    {
+     "id": "T03 no opening check on a fix-up",
+     "summary": "A fix-up mends the batch's reds in files its tasks already changed and runs no opening check.",
+     "class": "within",
+     "why": "FR-006 refuses a task's declared scope; a fix-up declares none. Each task's check ran before its first edit (FR-005), and D6's recorder holds the final diff to that scope, so FR-006's purpose stands. The 'would stall the batch' reason is given no weight."
+    },
+    {
+     "id": "T03 tagged task with no files= refused",
+     "summary": "An empty declaration is refused at the opening check naming queue-add FILES=.",
+     "class": "within",
+     "why": "FR-005/FR-006; round 1's NOT LEGITIMATE item, fixed."
+    },
+    {
+     "id": "T03 non-replacing procedure keeps default lines plus PROCEDURE line",
+     "summary": "A procedure naming no replacing close-out keeps the plan review.",
+     "class": "within",
+     "why": "US1 scenario 4, FR-004, SC-002."
+    },
+    {
+     "id": "T03 D3 'prints' wording left to a plan amendment",
+     "summary": "D3, the summary and the task line say 'prints'; the block carries by name.",
+     "class": "within",
+     "why": "A wording note about a ruled-legitimate decision."
+    },
+    {
+     "id": "T03 repair entry moved to repair_of.rs",
+     "summary": "Functions moved whole for the 1,000-line bar.",
+     "class": "within",
+     "why": "Code discipline; no behavior."
     }
    ]
   }

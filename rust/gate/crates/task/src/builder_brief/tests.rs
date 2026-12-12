@@ -659,6 +659,7 @@ fn ask_of(t: &str) -> super::Ask<'_> {
         entry: "",
         repair: "r3",
         sweep: false,
+        procedure: None,
     }
 }
 
@@ -671,6 +672,8 @@ mod develop;
 // 477 T108: a lane repair briefed by REPAIR= alone
 mod featureless;
 mod owed;
+// 485 T03: a tagged task's brief carries its procedure, after its opening check
+mod procedure;
 mod repairs;
 mod runner;
 // 477 T410: a fix round of a conversion reads the conversion's source notes

@@ -43,6 +43,14 @@ one a line with its why, or `Decisions: none` - and writes no plan section, runs
 hand-in refuses a message with no list, and the tier's batched review reads the lists (461 T172). At `builder` every step in these
 files stands as written. The block's STOP POINT and HAND IN lines follow the setting.
 
+THE PROCEDURE (485 T03, plan D3): a task line's `[procedure: <name>]` names `docs/process/procedures/<name>.md`, its opening
+check, working checklist and close-out. `make builder-brief` runs the opening check before the tree is taken (a refusal: the
+task runs the default, re-filed without the tag) and prints a `PROCEDURE` line. Where its opening check `replaces: plan review`,
+that line stands in place of the plan-section line, the SHAPE line and the STOP POINT's plan section, `make decide` and plan
+review: read the file whole, work its checklist, hand in with the checks clean; the close-out is the session's. A name with no
+file runs the default. A fix-up's `PROCEDURE <name>: <tasks>.` line names the batch's tasks that run one: read
+`docs/process/procedures/<name>.md` and fix those tasks' reds by its Working checklist.
+
 THE KINDS: `fix`, `measurement`, `build-half`, `closing-half` and `fixup` (never chosen by hand), each with its file here. Every
 kind that changes source stops at the FIRST TIER's checks.
 

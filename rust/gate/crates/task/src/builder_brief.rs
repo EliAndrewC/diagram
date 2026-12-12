@@ -83,6 +83,8 @@ struct Ask<'a> {
     repair: &'a str,
     /// `SWEEP=1` (462 T599): the coordinator's hint that the task reads as a sweep, printed under the SHAPE line.
     sweep: bool,
+    /// The procedure its task line's tag names, its opening check passed (485 T03); none for the default.
+    procedure: Option<&'a Procedure>,
 }
 
 /// The line of `task` in a feature's tasks, open or archived.
@@ -112,90 +114,6 @@ pub(crate) fn feature_dir(clone: &Path, key: &str) -> Option<PathBuf> {
 
 fn refused(why: String) -> Reply {
     reply(String::new(), why, 2)
-}
-
-/// THE LANE'S REPAIR ENTRY `REPAIR=` names (461 T16): none where it names none; refused where no open entry has that id (an
-/// answered or superseded one included: its fresh builder was dispatched), or where the entry is not this brief's - its feature,
-/// its tasks and its kind as `make builder-next` printed them.
-fn repair_of(
-    a: &Ask,
-    key: &str,
-    tasks: &[String],
-    common: &Path,
-) -> Result<Option<Repair>, String> {
-    if a.repair.is_empty() {
-        return Ok(None);
-    }
-    let Some(r) = repairs::open(common).into_iter().find(|r| r.id == a.repair) else {
-        return Err(format!("builder-brief: refused - REPAIR={} is no open repair entry of the lane: answered, superseded or never ejected. make builder-next names the open ones\n", a.repair));
-    };
-    // an integrate entry is a fix's brief (461 T95): `brief_kind`, as its offer's command names it
-    if r.key != key || r.tasks != tasks || r.brief_kind() != a.kind {
-        return Err(format!("builder-brief: refused - REPAIR={} is {} of kind {}, not this brief's: brief it as filed\n  {}\n", r.id, r.name(), r.kind, r.command()));
-    }
-    Ok(Some(r))
-}
-
-/// The field of a `brief` line of the pool's log marking the lane's runner's own brief (468 T153).
-const RUNNER: &str = "runner";
-
-/// ONE REPAIR, ONE BUILDER (468 T153; r213 on 2026-12-04, r197/r198 on 12-03: the session and the lane's runner each briefed one
-/// repair into one tree, and both builders resolved its conflict): a hand brief of repair `r` the lane's runner owns
-/// (`repairs::runner_owned_why`: its builder started or due, or its lint head start running) is refused, `REPAIR_HAND_OK="<why>"` its escape, said in the note this
-/// returns; the runner's own brief (`env.lane_agent`, its marker set by the lane's `dispatch::builder::brief`) of a repair whose
-/// pool tree is held where the last brief of it was no runner's is refused - that builder is the session's. The runner's brief
-/// of a tree its own brief holds (a restart, 468 T100) passes. 477 T207 (r385, 2026-12-08): a hand brief of a repair whose held
-/// tree the runner's own brief holds is refused too, `REPAIR_HAND_OK` its escape - the runner writes its moved `owed` line only
-/// after its brief (r385: briefed 17:40:47Z, owed 17:42:09Z), and the hand brief at 17:41:19Z between them passed.
-fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String, String> {
-    let held = held_by(r, common);
-    if env.lane_agent {
-        let Some((tree, holder, runner)) = held else {
-            return Ok(String::new());
-        };
-        if runner {
-            return Ok(String::new());
-        }
-        return Err(format!("builder-brief: refused - REPAIR={} is held by a hand brief in {} ({holder}): its builder is the session's, so the runner starts none (r213, 2026-12-04)\n", r.id, tree.display()));
-    }
-    if let Some((tree, holder, true)) = held {
-        if l7r_shared::escape::enough(&env.repair_hand) {
-            return Ok(format!(
-                "builder-brief: REPAIR={} is held by the lane's runner's brief; briefed by hand on REPAIR_HAND_OK: {}\n",
-                r.id, env.repair_hand
-            ));
-        }
-        return Err(format!("builder-brief: refused - REPAIR={} is held by the lane's runner's brief in {} ({holder}): its builder is started, so a hand brief would start a second one in its tree (r385, 2026-12-08). Only where that builder is gone: REPAIR_HAND_OK=\"<why, two words or more>\"\n", r.id, tree.display()));
-    }
-    let owned = repairs::runner_owned_why(common);
-    let Some((_, why)) = owned.iter().find(|(o, _)| *o == r.id) else {
-        return Ok(String::new());
-    };
-    if l7r_shared::escape::enough(&env.repair_hand) {
-        return Ok(format!(
-            "builder-brief: REPAIR={} is the lane's runner's; briefed by hand on REPAIR_HAND_OK: {}\n",
-            r.id, env.repair_hand
-        ));
-    }
-    Err(format!("builder-brief: refused - REPAIR={} is the lane's runner's: {why}. A hand brief would start a second builder for it (r213, 2026-12-04). Only where the runner cannot start it: REPAIR_HAND_OK=\"<why, two words or more>\"\n", r.id))
-}
-
-/// The pool tree held for repair `r` under `common` - its path, its holder and whether the last brief of `r` in the pool's log
-/// was the lane's runner's ([`RUNNER`]); none where no tree is held for it.
-fn held_by(r: &Repair, common: &Path) -> Option<(PathBuf, String, bool)> {
-    let pool = l7r_shared::builder_pool::read(common);
-    let t = pool
-        .iter()
-        .find(|t| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))?;
-    let log =
-        std::fs::read_to_string(common.join(l7r_shared::builder_queue::LOG)).unwrap_or_default();
-    let runner = log
-        .lines()
-        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
-        .filter(|l| l["event"] == "brief" && l["repair"] == r.id.as_str())
-        .next_back()
-        .is_some_and(|l| l[RUNNER] == true);
-    Some((t.tree.clone(), t.holder(), runner))
 }
 
 /// The command for one brief of `kind`.
@@ -577,11 +495,16 @@ fn block(
         ),
         // 462 T600: red-first as the SHAPE line asks it (a bug or behavior), not of a sweep, which proves nothing red first; the
         // block's lines were trimmed so the longest kind's stays under 2,000 characters on a real pool tree's path (1,972 in the test)
+        // 485 T03 (plan D3): a procedure replacing the plan review hands in after its checklist, its close-out the session's
         _ => (
-            format!("STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then {closes}"),
+            match a.procedure.filter(|p| p.replaces) {
+                Some(p) => p.stop(),
+                None => format!("STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then {closes}"),
+            },
             first_tier,
         ),
     };
+    let replaced = a.procedure.is_some_and(|p| p.replaces);
     let mut out = format!(
         "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead first: scripts/container/builder/common.md, {}.md. Prefix scratch files `{}-`.\n{}",
         marker.line(),
@@ -599,8 +522,13 @@ fn block(
         // line it replaced: the closing half's block stood at 1,994 of its 2,000 characters
         a.kind,
         scratch.to_lowercase().replace(':', "-"),
-        // a fix-up writes no plan section, nor does a `why` `main` repair: none to read
-        if a.kind == repairs::FIXUP || key == MAIN_KEY { String::new() } else { plan_read(a.task) }
+        // a fix-up writes no plan section, nor does a `why` `main` repair: none to read; a procedure task's is its procedure (485 T03)
+        match a.procedure {
+            Some(p) if p.replaces => p.line(),
+            Some(p) => format!("{}{}", plan_read(a.task), p.line()),
+            None if a.kind == repairs::FIXUP || key == MAIN_KEY => String::new(),
+            None => plan_read(a.task),
+        }
     );
     if a.jobs > 1 {
         let _ = writeln!(
@@ -629,7 +557,8 @@ fn block(
         let _ = writeln!(out, "SHAPE: its line measures first: the record under docs/records/measurements/, {NAMED}; then red-first for the fix.");
     } else if let Some(notes) = sources.filter(|_| fixing.is_none() && a.kind != "measurement") {
         let _ = writeln!(out, "SHAPE: a fix round of a conversion: read its source notes, {}, before any source; reread one only for what they lack.", notes.display());
-    } else if fixing.is_none() && a.kind != "measurement" {
+    // ...and a procedure replacing the plan review is shaped by its own Working checklist (485 T03), its line no red-first's
+    } else if fixing.is_none() && a.kind != "measurement" && !replaced {
         out.push_str("SHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run; a bug or new behavior: red-first, then test as you go; both: settle the uncertain part, then sweep.\n");
         if a.sweep {
             out.push_str("Hint: this task reads as a sweep (the code may overrule it).\n");
@@ -644,6 +573,7 @@ fn block(
     // `section_of`, the kind read from this brief's line of the pool's log) and a measurement once its record is written and its
     // section's review CLEAR (461 T75)
     let after = match (a.kind, tier.at_builder()) {
+        _ if replaced => "the checks clean",
         ("build-half", _) => "the handoff written",
         ("measurement", true) => "the record written and review CLEAR",
         ("measurement", false) => "the record written",
@@ -768,6 +698,7 @@ pub(crate) fn hinted(
         entry: arg(8),
         repair: arg(9),
         sweep,
+        procedure: None,
     };
     let key = builder_tree::feature_key(a.feature);
     if a.task.is_empty() || key.is_empty() || a.kind.is_empty() {
@@ -848,6 +779,27 @@ pub(crate) fn hinted(
             None => {}
         }
     }
+    // 485 T03 (plan D3, D4): the procedure a task line's tag names, its opening check run before the tree is taken
+    let ran = if a.kind != repairs::FIXUP && !main {
+        let of = procedure::Of {
+            clone: &clone,
+            staged: env.staged,
+            key: &key,
+            name: &name,
+            kind: a.kind,
+            task: a.task,
+        };
+        match procedure::of(&of, &lines, &mut notes) {
+            Ok(p) => p,
+            Err(why) => return refused(why),
+        }
+    } else {
+        None
+    };
+    let a = Ask {
+        procedure: ran.as_ref(),
+        ..a
+    };
     // 461 T210: a measurement's tools line, its earlier scripts matched to its tasks' lines
     let mut tools = if a.kind == "measurement" {
         let said: Vec<String> = lines.iter().map(|(_, l)| l.clone()).collect();
@@ -872,6 +824,10 @@ pub(crate) fn hinted(
     }
     if env.staged && !main && !at_staging {
         tools.push_str(&unpromoted(&clone, &key, &name, &lines));
+    }
+    // 485 T03 (the plan review's round 2): a batch's fix-up names each procedure its tasks run
+    if a.kind == repairs::FIXUP {
+        tools.push_str(&procedure::fixup_line(&clone, env.staged, &key, &bundle));
     }
     let known = unpromoted::known(&clone, env.develop);
     let named = lines
@@ -974,12 +930,18 @@ mod by_repair;
 mod handoffs;
 // 477 T159: a task whose line names its standing evidence of being built
 mod built;
+// 485 T03: a task's procedure, its tag, file and opening check
+mod procedure;
 mod repair_lines;
+// 485 T03: moved out to keep this file under the bar
+mod repair_of;
 #[cfg(test)]
 mod tests;
 mod tools;
 mod waits;
 
 use handoffs::{handoff_of, sources_of};
+use procedure::Procedure;
 use repair_lines::{repair_line, FIXUP_STOP};
+use repair_of::{one_builder, repair_of, RUNNER};
 use waits::{ticked, unlined, unpromoted, unpromoted_wait};

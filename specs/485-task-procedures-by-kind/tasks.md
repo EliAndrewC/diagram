@@ -33,3 +33,5 @@ American spellings, hyphens only.
       research: rendering
 - [ ] T06 [kind: local/tooling] 483's next single-decision trial measured under the conversion kind (spec SC-004): its wall clock and phase breakdown from its transcripts and the event log, as 483 T33's were, read beside T33's in request.md and reported to the GM, no target set; waits on that trial's landing
       research: rendering
+- [ ] T07 [kind: local/tooling] the brief's procedure tag read by T02's l7r_shared::procedure: rust/gate/crates/task/src/builder_brief/procedure.rs's own tag() and three-part parse (485 T03, written while T02 built beside it) switched to T02's reader once both land, one reader of the tag and the file
+      research: rendering
