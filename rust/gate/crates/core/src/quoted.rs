@@ -342,5 +342,33 @@ mod tests {
             words(&at("B (2026-12-12)", "So the second"), &lost).unwrap_err(),
             "specs/477-x/request/02-b.md cannot be read"
         );
+        // a request.md never split is read as it stands, a heading in no part said plainly
+        let whole = "# 478\n\n## D (2026-12-02)\n\n> So the unsplit.\n";
+        let plain = |p: &str| (p == "specs/478-y/request.md").then(|| whole.to_owned());
+        let unsplit_at = |heading, opening| Pointer {
+            path: "specs/478-y/request.md",
+            heading,
+            opening,
+        };
+        assert_eq!(
+            words(&unsplit_at("D (2026-12-02)", "So the unsplit"), &plain).unwrap(),
+            "> So the unsplit."
+        );
+        assert_eq!(
+            words(&unsplit_at("Gone", "So"), &plain).unwrap_err(),
+            "specs/478-y/request.md has no heading \"Gone\""
+        );
+        // a request the reader holds no file for cannot be read
+        assert_eq!(
+            words(
+                &Pointer {
+                    path: "specs/479-z/request.md",
+                    ..at("A", "So")
+                },
+                &read
+            )
+            .unwrap_err(),
+            "specs/479-z/request.md cannot be read"
+        );
     }
 }

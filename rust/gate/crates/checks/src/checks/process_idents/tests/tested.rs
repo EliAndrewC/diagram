@@ -24,7 +24,7 @@ fn block<'a>(section: &'a str, words: &str) -> &'a str {
         .unwrap_or("")
 }
 
-/// 483 T44's pin: the pilot's four last gaps in its quiz of 2026-12-12T14-37-41Z (`grades.md`: Q17 replace_all refused, Q19 a
+/// 483 T44's pin: the pilot's four last gaps in its quiz of 2026-12-12T14-37-41Z (`grades.md`: Q17 `replace_all` refused, Q19 a
 /// rewrap passing, Q24 a diff-then-apply judged by its paths, Q28 the git directory not held against a subagent), each a tested
 /// behavior its bundle lists, so the agent ruling `tested_behaviors_stated` sees each and asks where its card or why.md states it.
 /// The ident's name is joined here, never written whole, so this file is not among its `refs.json` `named_by`.
@@ -116,7 +116,15 @@ fn the_tests_are_found_from_each_citing_file_and_listed_with_their_cases() {
     );
     // a library's root: its module is its directory, the tests.rs and tests/ beside it, a file there no test file
     put(&root, "rust/gate/crates/y/src/lib.rs", "mod z;\n");
-    let many: String = (0..18).map(|n| format!("\"case number {n}\", ")).collect();
+    let many: String = (0..18)
+        .flat_map(|n| {
+            [
+                "\"case number ".to_owned(),
+                n.to_string(),
+                "\", ".to_owned(),
+            ]
+        })
+        .collect();
     put(
         &root,
         "rust/gate/crates/y/src/tests.rs",
