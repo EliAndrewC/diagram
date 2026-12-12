@@ -79,14 +79,21 @@
 ## Scripts over the logs: refused past a line count (2026-11-30, 461 T255)
 
 - **Weighed**: reading the logs freely, or refusing any script over them.
-- **Taken**: a one-line read free, a script past `ONE_LINE_COMMANDS` (2) commands refused to a measurement agent - a GUESS, no
-  figure, after the session computed task-time and lint figures by hand that morning.
+- **Rejected**: reading them freely: the session computed task-time and lint figures by hand over the logs that morning, a
+  measurement spent in its own context.
+- **Rejected**: refusing any script, a one-line read with it: the task drew the line past a one-line read, sending only the
+  longer script to a measurement brief or a read agent.
+- **Taken**: a one-line read free, a script past `ONE_LINE_COMMANDS` (2) commands refused to a measurement agent, `log_scripts`,
+  for the reason why.md gives; the 2 a GUESS, no figure.
 - **Reopens**: a refusal of a read the session needed in its own context, or long log scripts passing under the count.
 
 ## The shell's writes under the same list, a git discard left free (2026-11-30, 461 T260)
 
 - **Weighed**: judging the shell only for the held paths of `spec_and_plan_writes` and `code_writes`.
 - **Rejected**: a heredoc or redirect into `docs/process/audits/` passed where the Edit tool was refused. No figure.
+- **Weighed**: refusing a git discard of such a file with the shell's other writes.
+- **Rejected**: refusing the discard: the replay's discards (of `dev/guard-messages.tsv` and `arbiter.jsonl`) were housekeeping
+  after a make target's stray rewrite of a file the session does not keep, and refusing them would only teach the escape.
 - **Taken**: the shell under the same list, and a git discard left free, `git_discards`, for the reason why.md gives.
 - **Reopens**: a discard found used to write something new.
 
@@ -171,8 +178,8 @@
   fix but not land it (ruling ask:lane-ejects-develop-ticks). When ask:pre-review-switch-blocks-old-ticks told it to, so the
   fix would not wait in a blocked queue, the fix spanned the task and plan crates with new code owing its tests, and main
   repair r430 blocked every develop-based handout in any case.
-- **Taken**: filed as builder task 477 T309, settled with `ARBITER_FIX` and briefed first when a tree freed, `code_writes`
-  standing, for the reason why.md gives.
+- **Taken**: a builder's, `code_writes` holding even against an arbiter's ruling, for the reason why.md gives; 477 T309 the
+  builder task, settled with `ARBITER_FIX`.
 - **Reopens**: an arbiter fix that cannot wait for a pool tree to free.
 
 ## The first entry's Reopens: counts in calendar time, or a share of tasks (2026-12-11, 483 T15)

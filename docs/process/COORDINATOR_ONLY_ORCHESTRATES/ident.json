@@ -2,7 +2,7 @@
   "label": "RULED",
   "summary": "The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
+  "triggers": [{"kind": "event", "case": "its escapes, by make guard-log GUARD=coordinator, above 10% of the last 50 landed tasks, or a held file found written unseen"}],
   "enforcement": [{"kind": "tool", "what": "rust/guard/src/guards/coordinator_hooks.rs cites it"}],
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=coordinator counts each event since 2026-11-28, recorded under measurements/results/"}]
 }

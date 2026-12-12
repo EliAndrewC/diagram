@@ -421,6 +421,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T24": {
+   "section_sha256": "49b32970d8fc09d9f748896874d5ae35cf1b3e58cd86e8d07b0b85df3a0b7e92",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T24-1",
+     "summary": "history.md's 477 T309 entry: Taken names the choice (a builder's; code_writes holding against an arbiter's ruling), 477 T309 kept as its figure",
+     "class": "within",
+     "why": "The GM 2026-12-09: history is for what was considered and why it was rejected, not 'we did a thing'; FR-013 (decisions weighed, never what was done). Naming the choice in Taken carries that directly."
+    },
+    {
+     "id": "T24-2",
+     "summary": "461 T255 log-scripts entry: two Rejected bullets with reasons from 461 T255's task line; the morning's computation moved out of Taken, which points to why.md's log_scripts",
+     "class": "within",
+     "why": "Rejected bullets are the GM's 2026-12-09/2026-12-10 history form (Weighed/Taken/Rejected/Reopens, FR-013, FR-020). Moving the computation out of Taken and pointing to why.md's log_scripts serves the GM's 2026-12-10 'should not duplicate information in the history and in the refs file' and FR-021; it narrows nothing asked."
+    },
+    {
+     "id": "T24-3",
+     "summary": "ident.json triggers: this ident's own - escapes above 10% of the last 50 landed tasks (each figure a GUESS) or a held file found written unseen",
+     "class": "within",
+     "why": "The GM 2026-12-11: 'Surely this kind of threshold should be about the percentage of tasks rather than the number of hours or calendar days'; FR-024 (a share of tasks). Replacing an always-true trigger answers the 2026-12-09/10 always-true notes; the triggers are drawn from the entries' own Reopens, so no new rule is invented."
+    },
+    {
+     "id": "T24-4",
+     "summary": "why.md's git_discards event moved to 461 T260's history entry as a Weighed and Rejected pair, its reason from commit b8b3f69a8d",
+     "class": "within",
+     "why": "The task line says 'a Rejected bullet'; the plan adds the Weighed half. Judged against request.md, not the task line: an event in why.md breaks FR-021 and the GM's 2026-12-09 complaint that why.md tells a history; history.md's entries are Weighed/Taken/Rejected bullets (2026-12-10, FR-020), and a Rejected bullet without what was weighed is half an entry. Sourcing the reason from the commit is fidelity to the record, not scope."
+    },
+    {
+     "id": "T24-5",
+     "summary": "why.md's escapes_separate clause repeating the card ('a token with no reason ...') cut",
+     "class": "within",
+     "why": "The GM 2026-12-10: don't duplicate across files and don't repeat always-true information; FR-021 (why.md holds nothing another file holds)."
+    },
+    {
+     "id": "T24-6",
+     "summary": "Found and left: make quick red on md-size (pilot quiz questions.md 22,678 bytes, one run's answers-full-source.md 20,629, over the 20,000 bar), pre-existing since 159503c5b7, not fixed in T24, filed as T25 landing before T19",
+     "class": "within",
+     "why": "No request clause or requirement puts these quiz files in T24's reach (FR-028 asks for the quiz, not their size); the failure is pre-existing and not caused by T24's text fixes. It is not dropped: filed as T25, landing before T19, so it is not carried past the roll-out. Nothing asked is narrowed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "block_reviews": [
@@ -2239,6 +2283,52 @@
      "why": "The task line has the session rerun process-format; FR-027/SC-016 record process-format's pilot verdict. Nothing asked is deferred past the GM's review (FR-001's gate holds)."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T24 (the process-format reviewer's third run on the pilot, 2026-12-12, bundle 20261212T055225Z: its findings left, observed 2026-12-12, method: T24's task line)",
+    "### T24 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T24-1",
+     "summary": "history.md's 477 T309 entry: Taken names the choice (a builder's; code_writes holding against an arbiter's ruling), 477 T309 kept as its figure",
+     "class": "within",
+     "why": "The GM 2026-12-09: history is for what was considered and why it was rejected, not 'we did a thing'; FR-013 (decisions weighed, never what was done). Naming the choice in Taken carries that directly."
+    },
+    {
+     "id": "T24-2",
+     "summary": "461 T255 log-scripts entry: two Rejected bullets with reasons from 461 T255's task line; the morning's computation moved out of Taken, which points to why.md's log_scripts",
+     "class": "within",
+     "why": "Rejected bullets are the GM's 2026-12-09/2026-12-10 history form (Weighed/Taken/Rejected/Reopens, FR-013, FR-020). Moving the computation out of Taken and pointing to why.md's log_scripts serves the GM's 2026-12-10 'should not duplicate information in the history and in the refs file' and FR-021; it narrows nothing asked."
+    },
+    {
+     "id": "T24-3",
+     "summary": "ident.json triggers: this ident's own - escapes above 10% of the last 50 landed tasks (each figure a GUESS) or a held file found written unseen",
+     "class": "within",
+     "why": "The GM 2026-12-11: 'Surely this kind of threshold should be about the percentage of tasks rather than the number of hours or calendar days'; FR-024 (a share of tasks). Replacing an always-true trigger answers the 2026-12-09/10 always-true notes; the triggers are drawn from the entries' own Reopens, so no new rule is invented."
+    },
+    {
+     "id": "T24-4",
+     "summary": "why.md's git_discards event moved to 461 T260's history entry as a Weighed and Rejected pair, its reason from commit b8b3f69a8d",
+     "class": "within",
+     "why": "The task line says 'a Rejected bullet'; the plan adds the Weighed half. Judged against request.md, not the task line: an event in why.md breaks FR-021 and the GM's 2026-12-09 complaint that why.md tells a history; history.md's entries are Weighed/Taken/Rejected bullets (2026-12-10, FR-020), and a Rejected bullet without what was weighed is half an entry. Sourcing the reason from the commit is fidelity to the record, not scope."
+    },
+    {
+     "id": "T24-5",
+     "summary": "why.md's escapes_separate clause repeating the card ('a token with no reason ...') cut",
+     "class": "within",
+     "why": "The GM 2026-12-10: don't duplicate across files and don't repeat always-true information; FR-021 (why.md holds nothing another file holds)."
+    },
+    {
+     "id": "T24-6",
+     "summary": "Found and left: make quick red on md-size (pilot quiz questions.md 22,678 bytes, one run's answers-full-source.md 20,629, over the 20,000 bar), pre-existing since 159503c5b7, not fixed in T24, filed as T25 landing before T19",
+     "class": "within",
+     "why": "No request clause or requirement puts these quiz files in T24's reach (FR-028 asks for the quiz, not their size); the failure is pre-existing and not caused by T24's text fixes. It is not dropped: filed as T25, landing before T19, so it is not carried past the roll-out. Nothing asked is narrowed."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -2394,6 +2484,18 @@
   },
   "### T23 Approach (checklist part A)": {
    "sha256": "152b92fe875319b54c725c86161f55d6599577d95164b99aa09604ba51b3486a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T24 (the process-format reviewer's third run on the pilot, 2026-12-12, bundle 20261212T055225Z: its findings left, observed 2026-12-12, method: T24's task line)": {
+   "sha256": "bc8769c2690a0f2671472c64c78a2c4b0b72f2c69dcdebbd6b0775ff96f4b2d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T24 Approach (checklist part A)": {
+   "sha256": "5e6e5df6b1aebcd2c6b9caaafd8d56014599c6e05d741b5811eac7af59b733cb",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

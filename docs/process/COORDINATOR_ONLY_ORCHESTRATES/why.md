@@ -13,9 +13,8 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   is one shared list (`l7r_shared::coordinator`) that `make file-staged` reads too, so what the session may write and what it
   commits cannot drift apart.
 - **`git_discards`: a discard brings no text the session wrote.** A git discard puts the committed text back and writes
-  nothing new: the session's discards were housekeeping after a make target's stray rewrite of a file it does not keep. Only
-  `other_writes` lets it through; a discard of a spec or code file is a git write `spec_and_plan_writes` or `code_writes` still
-  holds.
+  nothing new. Only `other_writes` lets it through; a discard of a spec or code file is a git write `spec_and_plan_writes` or
+  `code_writes` still holds.
 - **`carries` treats `git merge` and `git cherry-pick` as `make carry`.** Each is the same carry by another command, and the
   hook, which tells the main session apart (`main_session_alone`), judges it.
 - **`git_writes`: a git write of a held file is that file written.** It is judged as an Edit of the paths it names.
@@ -36,4 +35,4 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
 - **`edit_permit`: the Edit and Write tools carry no command to hold a token.** Their escape is stated in a Bash command, and so
   holds for a time, `PERMIT_SECONDS`, not for one call.
 - **`escapes_separate`: a carry's conflict repair states both.** The repairs after a carry are writes, a different act from the
-  carry, so each escape counts its own; a token with no reason is refused, never read as the other's.
+  carry, so each escape counts its own.
