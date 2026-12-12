@@ -885,7 +885,7 @@ fn what_the_other_tools_ask_of_the_plan_answers_nothing_on_an_empty_tree() {
 
 /// RED FIRST (feature 451 T84): A TICK ANSWERS FOR ITS OWN TASK, THE TASKS TICKED BEFORE IT AND THE BLOCKS OUTSIDE EVERY TASK'S SECTION -
 /// never for an open task's section nobody's tick has reached. Measured 2026-11-21 (each of feature 451's 16 landings of 2026-11-20/21
-/// replayed on its tick's tree, `plan owed` with and without the other tasks' blocks): 14 of 16 were refused on the whole feature, and 6
+/// replayed on its tick's tree, `plan owed` with and without the other tasks' blocks): 14 of 16 were refused on the whole feature, and 8
 /// of those 14 on other open tasks' sections or a filled template's old heading alone, so each landing took `PLAN_REVIEW_OK`.
 /// 477 T311 narrowed it again: a tick asks its own section and what it cites, and names the ticked sections and shared blocks unasked.
 #[test]

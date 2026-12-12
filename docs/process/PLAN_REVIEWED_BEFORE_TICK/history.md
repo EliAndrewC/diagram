@@ -43,7 +43,7 @@
   through the incident the gate exists for (243 research R1).
 - **Taken**: no exemption, in `tick_held`; the GM accepted the cost for older specs the same day, his words in 239's
   `request.md`.
-- **Reopens**: pushes of older features held often enough to cost more than their reviews.
+- **Reopens**: pushes held on a feature numbered below 243 above 10% of the last 50 landed tasks, a GUESS (483 T45).
 
 ## A plan's verdict: one for the whole plan, or one per block (2026-10-13, 375 amendment 11, FR-043, D60)
 
@@ -67,9 +67,9 @@
 
 - **Weighed**: judging the feature's whole plan at each tick and push, against the blocks outside every task's section and
   the sections of the task ticked and those ticked before it, never an open task's.
-- **Rejected**: the whole feature: every one of 451's 16 landings of 2026-11-20/21 took `PLAN_REVIEW_OK`; replayed, 14 were
-  owed on the whole feature, of which 6 owed nothing of their own and 4 only a filled template's old heading (451 T84's plan
-  section, part 4).
+- **Rejected**: the whole feature: every one of 451's 16 landings of 2026-11-20/21 took `PLAN_REVIEW_OK`; replayed, 14 of 16
+  were owed on the whole feature, 2 not at all; 6 of the 16 (the 2 among them) owed nothing of their own and 4 more only a
+  filled template's old heading, so the escape stood aside correct work at 10 landings (451 T84's plan section, item 4).
 - **Taken**: the tasks ticked, the scope 477 T311 and T317 later narrowed further (below).
 - **Reopens**: an open task's section landing unreviewed.
 
@@ -97,6 +97,16 @@
 - **Taken**: `TEXTS_CAP`, 4 MiB, a GUESS, in `blocks_judged`.
 - **Reopens**: refetches of pruned texts showing in a tick's time.
 
+## The tick's check: at the landing alone, or at the hand-in too (2026-11-27, 461 T06, T08)
+
+- **Weighed**: the plan review asked at the landing's tick and first pass alone, against the hand-in's first pass in the
+  builder's tree asking each task's tick check as well.
+- **Rejected**: the landing alone: the night's 19 refusals before a gate were plan review owed 6, audit entry 5, tripwire 4,
+  ledger row 3 and unclear 2, all but the tripwire a builder's to answer, and each reached the landing (461 plan D4).
+- **Taken**: `tick_held` asked by `make builder-done`'s first pass too, over the working tree against the hand-in base,
+  refused with its command and nothing committed (461 T06, T08).
+- **Reopens**: a hand-in refused on a block its builder cannot answer.
+
 ## A build half's hand-in: owes its section, or leaves it to its closing half (2026-11-27, 461 T44)
 
 - **Weighed**: asking a build half's hand-in for its plan section like any hand-in, against putting that ask off.
@@ -105,21 +115,54 @@
 - **Taken**: `build_half_later`, every other ask kept.
 - **Reopens**: a closing half that lands without its section reviewed.
 
+## A measurement's hand-in: its section put off, or owed as a fix's (2026-11-28, 461 T75)
+
+- **Weighed**: a measurement's section asks put off at hand-in as 461 T44 gave them, against the tick taking its record in
+  the section's place, against the measurement writing its section and having it reviewed before it hands in.
+- **Rejected**: putting them off: the landing's tick still asked them, so the lane's batch 462-2 stopped at 462 T278's tick
+  on its stub's Approach block and its unreviewed blocks (461 T75).
+- **Rejected**: the record in the section's place: the landing would have to learn a task's kind after its tree is released
+  and waive two asks every other task owes (461 T75, `scripts/container/builder/measurement.md`).
+- **Taken**: the section owed, `build_half_later` putting off a build half's alone.
+- **Reopens**: a measurement's hand-in refused on a section its record cannot answer.
+
 ## Where the plan review is asked: by each builder, or at a later tier (2026-11-28, 461 T171, T173)
 
 - **Weighed**: each builder's plan section reviewed before its hand-in, against a builder's commit carrying a `Decisions:`
   list and the review batched at a later tier, a knob `review-tier` choosing.
 - **Taken**: the knob, the GM's choice of develop-to-main as its start (461 T171, FR-012 as amended 2026-11-28); the plan gate
-  read at `builder` alone, `builder_tier` (461 T173). The 3 escapes of 2026-11-28 carried that ruling through the gate before
-  it read the setting (the run above).
+  read at `builder` alone, `builder_tier` (461 T173).
 - **Reopens**: the pre-review trial's measurements (`BUILDER_PRE_REVIEW`) moving the knob.
+
+## The push past review-tier builder: owes nothing, or the batch's tier review (2026-11-29, 464 T09)
+
+- **Weighed**: the push's seam at a later tier left empty (461 T173), against it returning a snapshot batch's tier review
+  while owed or red.
+- **Rejected**: the seam empty: 464's spec has `main` move only on a green batch, the review included (its task review,
+  `specs/464-develop-to-main-tier/spec.md`), which an empty seam let a push go round (464 T09).
+- **Taken**: `builder_tier`'s rows, `tier-review-owed` and `tier-review-red`, at develop-to-main once the hand-in base is
+  `staged`, for the push the lane makes for a snapshot batch; the runner asks the same before it gates (464 T09).
+- **Reopens**: a batch's push held on a review the runner already read green.
+
+## A tier review's finding on a change the batch ejected: still red, or answered (2026-11-30, 464 T138)
+
+- **Weighed**: the batch's review red until each finding is fixed, against a finding on a change the lane ejected answered by
+  the ejection.
+- **Rejected**: red until fixed: lane-41 ejected the change its review's finding was on (f71 on 464 T129, repair r77), and
+  attempt 2's first pass still refused `(tier-review-red)`, stopping the runner (2026-11-30, `lane-41-2.log`; 464 T138).
+- **Taken**: the ejected change's finding answered, in `builder_tier`; a finding on a change still in the batch stays a row.
+- **Reopens**: a finding answered by an ejection whose change returns in a later batch unreviewed.
 
 ## A tier switch: read at the tick, or from the task's brief (2026-12-09, 477 T309)
 
 - **Weighed**: the tier in force when a task is ticked, against the tier its brief was written at.
 - **Rejected**: the tier at the tick: the switch to `builder` refused 477 T307's promotion tick for a plan review its brief had
   told its builder not to ask, ruled a process fault (`ask:pre-review-switch-blocks-old-ticks`).
-- **Taken**: the brief's tier, in `builder_tier`.
+- **Taken**: the brief's tier, in `builder_tier`, the task's last brief line read. T309's line had a brief line with no tier
+  recorded read as develop-to-main; its commit (f61cc77a1b) reads one by its time instead, develop-to-main before 477 T308's
+  brief (2026-12-09T14:48:38Z) and builder from it, since the ruling put the trial's start at the first brief line carrying
+  builder and a task briefed at builder still owes its section's review. A task no brief names, the session's own work, is
+  read at the tier in force (the same commit).
 - **Reopens**: a task briefed twice across a switch judged by the wrong brief.
 
 ## A tick's and a push's scope under review-tier builder: every ticked section, or what each task lands (2026-12-09, 477 T311, T317)

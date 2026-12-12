@@ -3911,6 +3911,114 @@
      "why": "These are standing process rules. They narrow nothing the GM asked for."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T45 (process-format's first run on PLAN_REVIEWED_BEFORE_TICK, under 483 T40's trial)",
+    "### T45 Approach (checklist part A)",
+    "### T45 Decisions"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45 approach: fix round 1 of at most two",
+     "summary": "The trial ident's 26 process-format findings answered in its card, why.md or history.md, ordered after 483 T40 and before the third run, under the stopping rule of at most two rounds.",
+     "class": "within",
+     "why": "This carries out the GM's 2026-12-12 direction to try the cheaper process (process-format with the test-derived check) on one more decision and judge it by one quiz. The round cap is FR-033's stopping rule. FR-035 makes the trial ident FR-001's exception."
+    },
+    {
+     "id": "T45 approach: every rule as the code behaves, every history figure from its named source",
+     "summary": "The rules are stated as plan.rs, status.rs, sections.rs, tick/briefed.rs and plan-gate.sh behave, and each history reason and figure is taken from the task line or plan section it names.",
+     "class": "within",
+     "why": "The task line asks for each finding 'from its source', and the GM wants a decision's files to convey its rules without being misunderstood. Describing the code as it behaves serves that directly."
+    },
+    {
+     "id": "T45 approach: card cut from 1,964 to 1,562 bytes",
+     "summary": "The card is shortened toward the brief's size of about 1.5 KB.",
+     "class": "within",
+     "why": "The talk-through set the card at about 1-1.5 KB, and the GM asked for terse, small cards. 1,562 bytes is about 1.5 KB."
+    },
+    {
+     "id": "Finding 1",
+     "summary": "The card's file paths are cut and TEXTS_CAP is left to why.md's blocks_judged; blocks_judged takes one line on the card and its cases go in why.md.",
+     "class": "within",
+     "why": "This follows the GM's split: the rule goes on a small card that auto-loads, and the detail goes in why.md, read on demand (talk-through A; the 2026-12-09 review)."
+    },
+    {
+     "id": "Finding 7 / checklist item 10",
+     "summary": "The older-features Reopens is written as a share, 10% of the last 50 landed tasks, a GUESS that matches the first entry. A feature older than 243 is written as one numbered below 243.",
+     "class": "within",
+     "why": "FR-024 and the GM's 2026-12-11 note require a Reopens threshold to be a share of tasks. The new constant is labeled a GUESS. The rewording changes no meaning."
+    },
+    {
+     "id": "Finding 10",
+     "summary": "The history entry states both 477 T309's line (a tierless brief reads as develop-to-main) and what its commit f61cc77a1b actually does (it reads a tierless brief by its time against T308's brief, from the arbiter's ruling), with why. A task no brief names reads the tier in force.",
+     "class": "within",
+     "why": "Recording what was weighed and what the code does, from the sources, is what the GM asked history.md to hold (2026-12-09 review; FR-013, FR-020). Leaving nothing out keeps the decision from being misunderstood."
+    },
+    {
+     "id": "Finding 11 / checklist item 12",
+     "summary": "The history figures are taken verbatim from item 4 of 451 T84's plan section. The doc comment of the test a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks in plan/tests.rs said 6 of 14, against the plan section's 8, and is corrected.",
+     "class": "within",
+     "why": "The comment misstated a recorded figure, which is a defect, and the standing fix-as-we-go rule fixes it where found. It changes no other ident's directory, so FR-001 is untouched. The figure carries its source and the observation's date and method (the 'Found and left' line)."
+    },
+    {
+     "id": "Finding 12",
+     "summary": "The card and escape_when_held state that plan-gate.sh honors PLAN_REVIEW_OK over every row the push owes, the tier-review rows among them; builder_tier states each row's own step.",
+     "class": "within",
+     "why": "This states where the escape opens, as the code behaves (read 2026-12-12). It changes no behavior."
+    },
+    {
+     "id": "Finding 15",
+     "summary": "The gated push is named as main's (sync-with-main.sh) and each first pass (land/cheap.rs GATES). The boundary's reason given is the spec review gate's, which stands at the same points.",
+     "class": "within",
+     "why": "This documents a tested behavior from the code. Whether the borrowed reason is the best one available (243 D3/D4 are the nearest recorded reasons for the plan gate's push refusal) is accuracy for the next process-format round and the quiz, not a departure from what the GM asked."
+    },
+    {
+     "id": "Finding 16",
+     "summary": "Since 461 T75 a measurement is not under build_half_later, because its hand-in owes its section as a fix does; a history entry for 461 T75 weighs this and why.md says why.",
+     "class": "within",
+     "why": "This states a tested behavior and its reason from its sources, which the GM's capture rules and FR-020/FR-021 ask for."
+    },
+    {
+     "id": "Finding 17",
+     "summary": "The typo measure is stated from sections.rs typo_only. 375 D6 gives the reason for the guarded words but not for the three-word limit, so why.md says that limit is unexplained.",
+     "class": "within",
+     "why": "The limit's scope is stated. The plan says no reason is recorded rather than inventing one, which keeps 'each from its source'. This documents behavior and does not narrow anything the GM asked. Whether the code's limit departs from D6's wording is not raised as a wrong outcome here."
+    },
+    {
+     "id": "Findings 23 and 24: classification",
+     "summary": "The Approach-block refusal belongs to TASK_APPROACH_ANSWERED (approach.rs cites it), and make decide's lint cites no ident. Both are named under other_holds and not stated as this decision's rules.",
+     "class": "within",
+     "why": "A decision's files hold that decision's rules (FR-021: why.md holds only what is particular to its ident). Stating another ident's refusal as this decision's rule would mislead the reader the quiz tests. Naming them under other_holds answers the finding."
+    },
+    {
+     "id": "Findings 23 and 24: the lint's home deferred to 483 T42",
+     "summary": "Giving make decide's lint a citing ident is not done here. It is filed as a note under T42's box, to land before T19 (the roll-out).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words imply this. FR-001 holds every ident's directory but the trial's unchanged until he agrees the format ('no roll-out yet', one decision at a time), and the lint's home is another ident's or a new one's, so doing it in this round would breach that gate. Its purpose is not defeated: this decision's files name the lint under other_holds, so a reader is not misled; the gap has a filed home that lands before the roll-out; and it is a missing citation, not a wrong outcome of the trial ident."
+    },
+    {
+     "id": "Finding 3",
+     "summary": "The reason given is that the author's own labels let a narrowing through, written without feature 239's id, which why_no_ids keeps to history.md.",
+     "class": "within",
+     "why": "FR-021 and the GM's 2026-12-10 note keep feature and task ids out of why.md."
+    },
+    {
+     "id": "Unverifiable sources left as written",
+     "summary": "Sources the run could not verify (243 D1-D5, FR-008, research R1 and R3, 375 amendment 11, 385 D137, 239's request.md) are left as written, with no finding on them.",
+     "class": "within",
+     "why": "The run raised them as unverifiable, not wrong. No finding asks for a change, so there is nothing to do for them, and leaving them narrows no requested fix. The bundle does not hold the 26 findings themselves, so I could not confirm directly that none of them targets these sources. I rely on the plan's statement that none does."
+    },
+    {
+     "id": "T45 exits and budget",
+     "summary": "Green: check process-idents clean on the delta, builder-checks on the plan crate, make quick. Red: the failure recorded and the task set down, and an 'it cannot be done' claim ruled through make arbiter-ask. One landing.",
+     "class": "within",
+     "why": "These are the project's standing exits. They narrow nothing."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -4276,6 +4384,24 @@
   },
   "### T44 Approach (checklist part A)": {
    "sha256": "bbd944f8e9afb7c14ff7b3c4f62719382b5fe9e137ef4ad366c7a2691fff7c36",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T45 (process-format's first run on PLAN_REVIEWED_BEFORE_TICK, under 483 T40's trial)": {
+   "sha256": "af2b1ba6d46b9beea3cc48db631b7fd9230f3ab286cb6e8dd3c719e46db5e2cb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "2a5365043c96c0b901ed1ed7987b1400219d390e873fbb0c9ee2401968bac3f9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Decisions": {
+   "sha256": "c46310b55c6dbe4a320668908a136011f1bdd09abf5c8546f9bd2ce7cb3421e5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
