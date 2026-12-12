@@ -2549,6 +2549,60 @@
      "why": "A slot look must take the slot's lock to sign it; what the block reports is a one-poll wait for a just-freed slot, already documented at spare - a difference, not a wrong outcome (constitution XIV). Measured 2026-12-12, 50 of 50 green under make under-load at peak 68.2 with 477 T358's test green in all 50, so the bundle supports no red from it (measured, not argued - the determinism argument covers ahead only); leaving a non-defect is no narrowing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T17 (lane-400 ejected 483 T15 as r456 on 2026-12-11, check-process-idents refusing \"refs.json is stale, its rules differing from what the files say now\"; 483 T12 had taken only `named_by` out of the comparison)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-rules-uncompared",
+     "summary": "refs.json's `rules` list (computed by Scan from files outside the ident's directory) is left out of the staleness comparison, the stored copy laid over the assembled one.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows D10/FR-017 ('the check refuses it stale') and SC-011 ('refuses it edited'), and goes past the letter of ask:refs-json-cascade, which named named_by only. It stands on its own MODE 1 grounds: rules are read from DECISION.rule references in files outside the directory, the same class as named_by (each such file also names the ident); the arbiter found per-change regeneration of such a list cannot hold across a batch, and lane-400's eject of 483 T15 (r456) is that impossibility measured for rules - a check refusing correct work, a defect by the contract's definition. The GM's purpose (references to decisions and rules mechanically assembled and checked) survives: the check still assembles the list from the tree every run, an unknown DECISION.rule is still refused through Scan (SC-014), and rules.rs reads Scan, not the stored copy. The ruling's own 'any other field still fails' was the named_by fix's test and its 'a refusal on anything other than named_by is a new finding' sends exactly this case to a new task, which T17 is."
+    },
+    {
+     "id": "T17-citations-uncompared",
+     "summary": "refs.json's `citations` list (cite::read over the citing files across the tree) is likewise left out of the staleness comparison.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Adjudicated separately from rules. No lane eject is recorded for citations, but it is structurally the same class, not merely similar: every citing file carries a `PROCESS: <IDENT>` line and so is one of named_by's files, so any batch that stales citations is a batch that staled named_by - the arbiter's cross-batch impossibility applies to it by construction, and with named_by and rules uncompared it would be the next field to refuse correct work. The GM's purpose for citations is still enforced mechanically where it matters: each citation's summary is still held to ident.json's summary by the check (the 483#0/#2 rule), independent of refs.json, and the list is computed from the tree on every run. The red-first test (a file elsewhere moving the list, refused on the old code) shows the refusal is real."
+    },
+    {
+     "id": "T17-derived-marked-kept",
+     "summary": "The derived lists stay in refs.json, marked by a first key `derived_unchecked`; a missing derived list is still refused by name; `names` and the layout are still compared byte for byte.",
+     "class": "within",
+     "why": "The arbiter's tooling_fix allows a derived field read by nothing to be dropped or 'plainly marked derived and unchecked'; FR-017 and the GM's 'refs files that are mechanically assembled' want the lists in the file, so keeping and marking them is the option inside both. Still refusing a missing list and still comparing names and layout keep the rest of FR-017's check whole."
+    },
+    {
+     "id": "T17-test-per-field",
+     "summary": "One test per derived field (named_by, citations, rules), each also refusing a refs.json differing in names.",
+     "class": "within",
+     "why": "Enforces the change and keeps the non-derived comparison enforced; the task line asks for a test per derived field."
+    },
+    {
+     "id": "T17-record-only-handin",
+     "summary": "T17's hand-in records the work built inside T15's r456/r457 (already on staging) and changes no code.",
+     "class": "within",
+     "why": "Process bookkeeping for the tick; it decides nothing about what the GM asked for."
+    },
+    {
+     "id": "T17-T27-left",
+     "summary": "inside.rs's LINE missing the template's bold `**Built here**:` field is left unfixed here and filed as T27, landing before no task.",
+     "class": "within",
+     "why": "A defect in the built-inside tick tooling (a tool refusing valid input), which 483's request does not reach; it is filed rather than dropped, T17 works around it with its own section, and no open 483 task depends on it, so 'lands before none' holds. Filing it as its own task narrows nothing the GM asked of 483."
+    },
+    {
+     "id": "T17-order",
+     "summary": "T17 lands after T15's r457 (the code's landing); T27 after it.",
+     "class": "within",
+     "why": "Ordering only."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -2752,6 +2806,18 @@
   },
   "### T26 Approach (checklist part A)": {
    "sha256": "379f9c218002071f4ff62cd96cc242064836527adc9c14bd225ee2b6624ccd5e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T17 (lane-400 ejected 483 T15 as r456 on 2026-12-11, check-process-idents refusing \"refs.json is stale, its rules differing from what the files say now\"; 483 T12 had taken only `named_by` out of the comparison)": {
+   "sha256": "2007fd5913a55b985e22d29390285b8ad7df6e7b7348041431afa9cb95382848",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "d53d66b2123d226bceb3d9ff6455b45a01870128eebdc6bb2980d527a929806b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
