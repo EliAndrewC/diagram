@@ -214,3 +214,88 @@ fn a_reviewer_finishes_its_verdict_in_its_own_turn() {
         assert!(rule && wait, "{name} lost its in-turn rule (468 T34)");
     }
 }
+
+/// 477 T390: a later round RESUMES the round-1 spec-amend (`SendMessage`), whose transcript - the launch's `output_file`, a link to
+/// `subagents/agent-<id>.jsonl` - already ends in round 1's `COMMIT:` reply, and the resume's own prompt lands there 0.2 s to
+/// 19.3 s after the send (451 T297's record, 130 resumes). Waited on as before, that stale reply came back at once; given the
+/// reply saved for the previous prompt (`PRIOR`), only a new one is the reply.
+#[test]
+fn a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("wait-reply-resumed");
+    let out = dir.path().join("agent.output");
+    let prior = dir.path().join("r1-amend.md");
+    let reply = dir.path().join("r2-amend.md");
+    std::fs::write(&prior, format!("{AMENDED}\n")).unwrap();
+    let args = [
+        "spec-amend".to_owned(),
+        out.display().to_string(),
+        reply.display().to_string(),
+        prior.display().to_string(),
+    ];
+    // the resume's prompt not yet written, then written, then an interim stop: round 1's reply is owed, not saved
+    let resumed = json!({"type": "user", "message": {"content": "apply this spec-fidelity verdict, round 1"}}).to_string();
+    let stages = [
+        transcript(AMENDED),
+        format!("{}\n{resumed}", transcript(AMENDED)),
+        format!(
+            "{}\n{resumed}\n{}",
+            transcript(AMENDED),
+            said("m5", INTERIM)
+        ),
+    ];
+    for stage in &stages {
+        std::fs::write(&out, stage).unwrap();
+        let owed = cli(&args);
+        assert_eq!(owed.code, 3, "{}{}", owed.stdout, owed.stderr);
+        assert!(!reply.exists());
+    }
+    // without PRIOR, the old wait: round 1's reply is taken at once as round 2's
+    std::fs::write(&out, &stages[1]).unwrap();
+    let stale = cli(&args[..3]);
+    assert_eq!(stale.code, 0, "{}{}", stale.stdout, stale.stderr);
+    assert_eq!(
+        std::fs::read_to_string(&reply).unwrap(),
+        format!("{AMENDED}\n")
+    );
+    // round 2's own reply is saved whole
+    let second = "COMMIT: 4567def 468: FR-004 says Z\nNOT SETTLED: nothing";
+    let next = format!("{}\n{resumed}\n{}", transcript(AMENDED), said("m6", second));
+    std::fs::write(&out, next).unwrap();
+    let done = cli(&args);
+    assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
+    assert_eq!(
+        std::fs::read_to_string(&reply).unwrap(),
+        format!("{second}\n")
+    );
+    // a PRIOR that cannot be read is the dispatcher's error, never a wait
+    let missing = [
+        args[0].clone(),
+        args[1].clone(),
+        args[2].clone(),
+        dir.path().join("none.md").display().to_string(),
+    ];
+    let lost = cli(&missing);
+    assert_eq!(lost.code, 1, "{}", lost.stdout);
+    assert!(
+        lost.stderr.contains("cannot read the prior reply"),
+        "{}",
+        lost.stderr
+    );
+}
+
+#[test]
+fn spec_cycle_resumes_its_round_one_spec_amend_and_says_its_fallback() {
+    let text = agent("spec-cycle.md");
+    let tools = text
+        .lines()
+        .find(|l| l.starts_with("tools:"))
+        .unwrap_or_default();
+    let sends = tools.contains("SendMessage");
+    assert!(sends, "spec-cycle.md's tools lack SendMessage: {tools}");
+    for needed in ["SendMessage", "PRIOR=", "FALLBACK"] {
+        let has = text.contains(needed);
+        assert!(has, "spec-cycle.md lost `{needed}` (477 T390)");
+    }
+    let fresh = text.contains("Each round's\n  `spec-amend` is a FRESH dispatch");
+    assert!(!fresh, "spec-cycle.md: each round's spec-amend fresh");
+}

@@ -166,10 +166,42 @@ pub fn await_reply(
     wait: Duration,
     step: Duration,
 ) -> Result<(String, i32), String> {
+    await_new_reply(out, reply, form, None, wait, step)
+}
+
+/// [`await_reply`] for an agent RESUMED by `SendMessage` (477 T390): its transcript still ends in the reply to its previous prompt
+/// until the resume's own prompt lands (0.2 s to 19.3 s after the send, 451 T297's record of 130 resumes) and its new reply
+/// follows, so a final reply whose text is `prior`'s, the reply saved for that previous prompt, is no reply yet. Text, not a
+/// count of prompts: the harness writes prompts of its own into a transcript (a cut-off reply's "Write the complete response
+/// again", seen 2026-12-08), and a new reply names a new commit.
+///
+/// # Errors
+///
+/// The prior reply's file that cannot be read, or the reply's file that cannot be written.
+// PROCESS: GUESS
+pub fn await_new_reply(
+    out: &Path,
+    reply: &Path,
+    form: Form,
+    prior: Option<&Path>,
+    wait: Duration,
+    step: Duration,
+) -> Result<(String, i32), String> {
+    let stale = match prior {
+        Some(p) => Some(std::fs::read_to_string(p).map_err(|e| {
+            format!(
+                "wait-reply: cannot read the prior reply {}: {e}\n",
+                p.display()
+            )
+        })?),
+        None => None,
+    };
     let start = Instant::now();
     loop {
         let transcript = std::fs::read_to_string(out).unwrap_or_default();
-        if let Some(text) = final_reply(&transcript, form) {
+        let fresh = final_reply(&transcript, form)
+            .filter(|text| stale.as_deref().map(str::trim) != Some(text.as_str()));
+        if let Some(text) = fresh {
             let cannot = |e: std::io::Error| {
                 format!(
                     "wait-reply: cannot write the reply to {}: {e}\n",
@@ -205,26 +237,29 @@ pub fn await_reply(
     }
 }
 
-/// `l7r-gate reviews wait-reply <form> <output-file> <reply-file>`: exit 0 saved, 3 owed (run it again), 1 unwritable, 2 usage.
+/// `l7r-gate reviews wait-reply <form> <output-file> <reply-file> [<prior-reply-file>]` (the last for an agent resumed by
+/// `SendMessage`, 477 T390): exit 0 saved, 3 owed (run it again), 1 unwritable, 2 usage.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let usage = || {
         super::reply(
             String::new(),
             format!(
-                "usage: l7r-gate reviews wait-reply {} <output-file> <reply-file> (make wait-reply FORM= OUTPUT= REPLY=)\n",
+                "usage: l7r-gate reviews wait-reply {} <output-file> <reply-file> [<prior-reply-file>] (make wait-reply FORM= OUTPUT= REPLY= [PRIOR=])\n",
                 Form::NAMES
             ),
             2,
         )
     };
-    let [name, out, file] = args else {
-        return usage();
+    let (name, out, file, prior) = match args {
+        [name, out, file] => (name, out, file, None),
+        [name, out, file, prior] => (name, out, file, Some(Path::new(prior))),
+        _ => return usage(),
     };
     let Some(form) = Form::named(name) else {
         return usage();
     };
-    match await_reply(Path::new(out), Path::new(file), form, WAIT, STEP) {
+    match await_new_reply(Path::new(out), Path::new(file), form, prior, WAIT, STEP) {
         Ok((said, code)) => super::reply(said, String::new(), code),
         Err(e) => super::reply(String::new(), e, 1),
     }

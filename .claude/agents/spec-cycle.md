@@ -3,7 +3,7 @@ name: spec-cycle
 description: Runs one spec or plan amendment from draft to FAITHFUL - dispatches spec-amend, spec-fidelity and each later round, writes the ledger rows, aligns the task line - and returns one line; the coordinating session's ONE dispatch for an amendment.
 model: opus
 effort: medium
-tools: Agent, Read, Grep, Bash, Edit
+tools: Agent, SendMessage, Read, Grep, Bash, Edit
 omitClaudeMd: true
 ---
 
@@ -55,9 +55,21 @@ already know you need in ONE message.
   at 45 minutes or more (a GUESS ceiling, past any check a reviewer runs) the agent ended with no reply in its form - a "Prompt is
   too long" error, a report with no verdict word - and the cycle ends (step 6) with `no reply in form: <its last words>`. Do not read the output file yourself, and treat any notice about
   the agent as nothing to act on but that command.
-- Never `SendMessage` an agent you dispatched: measured 2026-11-29 (464 T84's probe, a nested agent resumed by `SendMessage`), the
-  message resumes it in the background and its reply comes only as a later notice, after your turn has ended. Each round's
-  `spec-amend` is a FRESH dispatch carrying the verdict and the commit it judged; its context is the spec as committed.
+- ONE `spec-amend` across the rounds (477 T390; the GM 2026-12-12, RN-187: "Considering that we're now at 45 minutes for a
+  spec-cycle this seems like a pretty big deal"): a later round RESUMES the round-1 drafter by `SendMessage` (`to` its agentId, as
+  its launch named it), its context kept, in place of a fresh agent re-reading request.md, spec.md and plan.md (a later round's
+  fresh drafter: median 4.1 minutes, 45 rounds 2026-11-28 to 12-12, about half of it before its first edit). A resumed agent's
+  reply comes as a notice after your turn only if you end it (464 T84's probe, 2026-11-29); you never do: it lands in the same
+  transcript, the round-1 launch's `output_file`, so wait on that file with `PRIOR=` naming the reply you saved for its previous
+  message (`make wait-reply` then skips that earlier reply, which stands in the transcript until the new one follows).
+  `spec-fidelity` is never resumed: the guard routes each later round to `spec-fidelity-verify`.
+- FALLBACK, a fresh `spec-amend`: where the `SendMessage` is refused or errors, or its wait ends with no reply in form (the 45-minute
+  ceiling above), dispatch a fresh one with the verdict and the diff (step 3's fallback prompt); it then is the one resumed in the
+  rounds after.
+
+<!-- PROCESS: GUESS -->
+<!-- one spec-amend across rounds and its fallback, 477 T390: no ident holds the drafter's rounds yet (LATER_ROUND_READS_DIFF is the reviewer's) -->
+
 - `subagent_type` is the defined agent's name (`spec-amend`, `spec-fidelity`), so each runs on its own pinned tier; no `model`, no
   `run_in_background` (it launches in the background whatever you ask; the wait above is yours).
 
@@ -88,11 +100,15 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
    `make wait-reply FORM=spec-fidelity` (above). A refusal by a guard is answered as
    its message says (the prompt amended, never an escape token you were not given) and the dispatch sent again once.
 3. **Read the verdict word** - the reply's last `FAITHFUL`, `CHANGES REQUIRED` or `NOT-REVIEWABLE`:
-   - `CHANGES REQUIRED`: dispatch a fresh `spec-amend`: `Feature <FEATURE> in <TREE>: apply this spec-fidelity verdict, round <n>,
-     on commit <sha>, to <WHAT>. The verdict, verbatim:` then the whole reply as its saved file holds it, and wait for its report.
-     Back to step 2 on its new commit, round n+1.
-   - `FAITHFUL`: dispatch a fresh `spec-amend`: `Feature <FEATURE> in <TREE>: spec-fidelity returned FAITHFUL at round <n> on
-     commit <sha>; record it (your Review history line) and commit.` Wait for its report, then step 4.
+   - `CHANGES REQUIRED`: `SendMessage` the round-1 `spec-amend` (above): `Apply this spec-fidelity verdict, round <n>, on commit
+     <sha>, to <WHAT>. REQUEST_AT=<START>. The verdict, verbatim:` then the whole reply as its saved file holds it; wait with `make wait-reply
+     FORM=spec-amend OUTPUT=<its launch's output_file> REPLY=<COMMON>/l7r-spec-cycle/<FEATURE>-r<n+1>-amend.md PRIOR=<the reply
+     you saved for its last message>`. The FALLBACK's fresh dispatch: `Feature <FEATURE> in <TREE>: apply this spec-fidelity
+     verdict, round <n>, on commit <sha>, to <WHAT>. The diff it judged: git -C <TREE> show <sha>. REQUEST_AT=<START>. The verdict, verbatim:` then
+     the reply, waited on without `PRIOR=`. Back to step 2 on its new commit, round n+1.
+   - `FAITHFUL`: `SendMessage` the same `spec-amend`: `spec-fidelity returned FAITHFUL at round <n> on commit <sha>; record it
+     (your Review history line) and commit. REQUEST_AT=<START>.`, waited on with `PRIOR=` as above (the FALLBACK's fresh dispatch prefixed `Feature
+     <FEATURE> in <TREE>: `). Wait for its report, then step 4.
    - `NOT-REVIEWABLE`, or no verdict word: the cycle ends (step 6).
 4. **The round cap.** The fifth round not FAITHFUL ends the cycle: past five the round arbiter rules (`review_round_hooks.rs`
    refuses a sixth dispatch and names `make arbiter-bundle`), and that ruling is the session's to ask, not yours.

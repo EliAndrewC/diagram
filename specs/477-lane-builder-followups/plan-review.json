@@ -2765,6 +2765,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T390 (RN-187; the GM 2026-12-12 on the spec-cycle's round time)": {
+   "sha256": "b756d9ef6c1bd678d674587aff4c315f59bdedf4d845e2af720b26f7cbfa5e3b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T390 Approach (checklist part A)": {
+   "sha256": "19ec51e7df9be817034b62d12e4f182b88875178d5147d09dcd7c61c85039833",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7872,6 +7884,77 @@
      "summary": "Found and left: none; performance work: no; decided by a measurement: no",
      "class": "within",
      "why": "A no-behavior-change lint and coverage repair leaves no defect and narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T390 (RN-187; the GM 2026-12-12 on the spec-cycle's round time)",
+    "### T390 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T390 D1 resume",
+     "summary": "A later spec-cycle round SendMessages the round-1 spec-amend (context kept) instead of dispatching a fresh drafter; SendMessage added to spec-cycle's tools",
+     "class": "within",
+     "why": "This is the fix the GM approved verbatim 2026-12-12 ('build two of RN-187's fixes now ... one spec-amend agent kept across rounds'); the options the task line names (resume, fresh with verdict+diff, as now) are weighed and the requested one taken."
+    },
+    {
+     "id": "T390 D2 fallback",
+     "summary": "A fresh spec-amend given the verdict and diff is dispatched only when the SendMessage is refused or errors, or the wait reaches the 45-minute no-reply ceiling; that fresh agent is then the one kept and resumed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An exception to 'one agent kept across rounds', but only where keeping it is physically impossible (the resume refused or errored) or where waiting on a silent agent past the cycle's existing ceiling would defeat the request's stated purpose, cutting a 45-minute spec cycle. The kept-agent rule resumes on the replacement, so the rule is not gutted. The task line itself asks for 'the fallback when the agent cannot be resumed'."
+    },
+    {
+     "id": "T390 D3 fidelity untouched",
+     "summary": "spec-fidelity's later rounds stay routed to spec-fidelity-verify; only the drafter is kept across rounds",
+     "class": "within",
+     "why": "The GM's words name the spec-amend agent only; leaving the reviewer's routing alone adds and removes nothing he asked for."
+    },
+    {
+     "id": "T390 D4 PRIOR",
+     "summary": "make wait-reply takes PRIOR=<previous reply>; a final reply equal to it counts as no reply; told apart by text, not by counting prompts",
+     "class": "within",
+     "why": "Mechanism needed for the resumed round's reply to be awaited at all (the round-1 reply stands last in the same transcript); implements the requested resume, narrows nothing."
+    },
+    {
+     "id": "T390 D5 await_reply signature",
+     "summary": "await_reply keeps its signature and delegates, so lane's review.rs and other crates are unchanged",
+     "class": "within",
+     "why": "Implementation choice with no effect on what was asked."
+    },
+    {
+     "id": "T390 D6 unreadable PRIOR",
+     "summary": "An unreadable PRIOR is an error (exit 1), never a wait",
+     "class": "within",
+     "why": "Guard against a wrong path waiting out the ceiling on a reply already present; enforces the requested behavior working, adds no reach beyond it."
+    },
+    {
+     "id": "T390 D7 PROCESS GUESS",
+     "summary": "New code, Makefile line, both agent files and rounds.sh marked PROCESS: GUESS; no ident placed, left for RN-187 to place when the process reviewer reviews it",
+     "class": "within",
+     "why": "The GM asked for these fixes to be built 'in advance of the process reviewer doing a formal review'; marking the change as a guess for that review is consistent with his 2026-12-12 ask that such changes go through the review process."
+    },
+    {
+     "id": "T390 D8 audit updated",
+     "summary": "docs/process/audits/review-cycle-agents.md, which listed this option as weighed and not taken (2026-11-29), is updated to record the reversal and why its reason fell (468 T33's in-turn wait-reply)",
+     "class": "within",
+     "why": "Recording that an earlier decision changed is a direct consequence of building the requested change."
+    },
+    {
+     "id": "T390 D9 measured before and after",
+     "summary": "rounds.sh measures later-round drafter time before (median 4.08 min, n=45) and after (RESUMED=1) for comparison over the next cycles",
+     "class": "within",
+     "why": "The task line asks for 'measured before and after'; it verifies the requested speed-up, nothing the GM did not ask about."
+    },
+    {
+     "id": "T390 D10 scope to the round dispatch",
+     "summary": "T390 keeps to the round dispatch because T389 (the other RN-187 fix, the ask frozen at start) edits the same agent files; order after 468 T33, independent of T389",
+     "class": "within",
+     "why": "Splits the two requested fixes between their two tasks; neither is dropped."
     }
    ]
   }

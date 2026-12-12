@@ -13,7 +13,7 @@ cadence-days: 14
 covers: .claude/agents/spec-cycle.md
 covers: .claude/agents/tier-cycle.md
 covers: WAIT
-covers: standing orders of .claude/agents/spec-cycle.md: each nested reply waited on in its own turn by make wait-reply (160 s a call); spec-amend then spec-fidelity, a fresh dispatch each round, at most five rounds; the ledger rows written by make ledger-owed; the task line aligned to the amendment; a one-line return
+covers: standing orders of .claude/agents/spec-cycle.md: each nested reply waited on in its own turn by make wait-reply (160 s a call); spec-amend then spec-fidelity, one spec-amend resumed by SendMessage across the rounds (its wait given PRIOR=, a fresh dispatch with the verdict and the diff its fallback; 477 T390), at most five rounds; the ledger rows written by make ledger-owed; the task line aligned to the amendment; a one-line return
 covers: standing orders of .claude/agents/tier-cycle.md: the reviewer waited on in its own turn by make tier-review DO=reply (160 s a call); exactly one spec-fidelity MODE 4, its reply saved whole; recorded by make tier-review DO=record or DO=fixed; a refused record one fresh dispatch, at most two; the ledger row written; a one-line return
 ---
 
@@ -23,6 +23,16 @@ spec-amend, spec-fidelity, the verdict back, the verify round, the ledger rows, 
 Weighed and not taken: Workflows in `.claude/workflows/` in the shape of `check-wave` (the probe showed a defined agent may
 dispatch agents, so the loop's judgment - read a verdict word, align a task line - can sit in an agent, which a script cannot do);
 `SendMessage` to keep spec-amend's context across rounds (its reply arrives only after the dispatcher's turn ends).
+
+Taken since, 477 T390 (the GM 2026-12-12, RN-187, `specs/477-lane-builder-followups/request.md`): the reason above fell with
+468 T33's `make wait-reply`, which waits on the agent's transcript in the dispatcher's own turn; a resume appends to that same
+transcript (451 T297's record, 130 resumes: the message a user turn in `subagents/agent-<id>.jsonl`, 0.2 s median, 19.3 s at
+most), so `PRIOR=` skips the earlier reply still standing there. Before: a later round's fresh spec-amend ran a median 4.1
+minutes (p90 7.5, 45 rounds, 2026-11-28 to 12-12, each agent's transcript first to last timestamp), and in the 27 that edited
+with Edit or Write, 1.95 minutes of 4.09 on average (48%) passed before the first edit. After: the same span from the resume's
+user turn to its reply, over the next cycles' later rounds. Both by
+`docs/records/measurements/2026-12-12/477-t390-spec-amend-rounds/rounds.sh` (`RESUMED=1` for the after), the before saved
+beside it as `before.tsv`.
 
 Known limit: `make ledger-owed WRITE=` writes every owed pass of the session under one description, so either agent writes rows
 only where the passes listed are its own, and otherwise names them in its line for the session.
