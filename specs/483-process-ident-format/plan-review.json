@@ -547,6 +547,80 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T31": {
+   "section_sha256": "661231bd91bd4add134a40b908d76665bb8e4609d132ded5b30d8bb4dda1fe3f",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T31-copy",
+     "summary": "The four verdicts copied unchanged into docs/records/measurements/2026-12-12/483-t31/ as verdict-1.md to -4.md, beside findings.tsv and summary.md.",
+     "class": "within",
+     "why": "D17 prescribes exactly this copy and location; it makes the GM's question ('how much new ground') answerable from a durable record."
+    },
+    {
+     "id": "T31-columns",
+     "summary": "findings.tsv rows carry run, finding, file, class, words, plus rule, seen and also columns.",
+     "class": "within",
+     "why": "D17's five columns are all kept; the three added columns only record more of the same measurement and narrow nothing SC-020 asks (every BROKEN entry a class and its words)."
+    },
+    {
+     "id": "T31-words-method",
+     "summary": "Each finding's WORDS are a fixed string cut from its quotation, verified verbatim in its own bundle (44 of 44), then searched in the same file's section of each earlier bundle with lines joined and whitespace collapsed.",
+     "class": "within",
+     "why": "D17 asks for a fixed-string search of the quoted words in the same file of each earlier bundle; cutting a fixed substring and collapsing whitespace is a method detail that implements that search, checked against the finding's own bundle so it cannot silently miss; it drops no finding and changes no class D17 defines."
+    },
+    {
+     "id": "T31-first-run",
+     "summary": "Run 1, having no earlier bundle, is classed first-run as the baseline.",
+     "class": "within",
+     "why": "D17's classes are all relative to an earlier bundle, which run 1 lacks; the GM's question is about new ground 'after the first round or two', so run 1 is the baseline by his own framing. Every BROKEN entry still carries a class and words (SC-020)."
+    },
+    {
+     "id": "T31-class4-also",
+     "summary": "Since every later finding names a file, one of D17's first three classes always fits, so class 4 (finer reading of a fixed finding) is never the class taken under D17's order; the hand judgment is kept in an 'also' column and counted in summary.md (10 finer readings).",
+     "class": "within",
+     "why": "This follows D17's stated precedence (first fitting class taken) literally and preserves the finer-reading judgment beside it rather than discarding it, so the 'nitpicks' dimension the GM raised remains reported; nothing measured is dropped."
+    },
+    {
+     "id": "T31-stopping-rule",
+     "summary": "Stopping rule in process-format.md and one line of the agent: fix_rounds 2 (a GUESS); the third run classed; its new ground (fix-introduced text, new files) fixed; its old-text findings to the round arbiter via make arbiter-ask; no fourth run unless the arbiter rules one; cites ROUND_ARBITER_RULES_AT_TRIPWIRE.",
+     "class": "within",
+     "why": "The GM approved 'process-format's new ground measured and its stopping rule' as a pre-roll-out task; D17 says T31's example is weighed first and its numbers are GUESSes against the counts. Judged part by part: two rounds is a marked GUESS backed by 27 of 31 later findings being old text; new ground is still fixed; old-text findings are routed to the arbiter, not dropped; a fourth run remains available by ruling. No part discards a finding, and the rule serves the GM's concern that the reviewer was not converging and his wish that it join the wave jobs without each ident running four times."
+    },
+    {
+     "id": "T31-reject-diff-only",
+     "summary": "Rejected: a third run that reads only the fix's diff.",
+     "class": "within",
+     "why": "A design alternative the GM never asked for; rejecting it keeps the full re-read, so nothing requested is narrowed."
+    },
+    {
+     "id": "T31-audit-entry",
+     "summary": "An audit entry docs/process/audits/process-format.md, measured, naming the six record files, with a falsifier on the arbiter's rulings.",
+     "class": "within",
+     "why": "Records the adoption of a measurement-decided rule per the project's 'Decided by a measurement?' convention and D17's naming requirement; it adds no behavior beyond the requested rule."
+    },
+    {
+     "id": "T31-refs-regen",
+     "summary": "The pilot's refs.json regenerated last with make process-refs IDENT=COORDINATOR_ONLY_ORCHESTRATES.",
+     "class": "within",
+     "why": "Keeps the pilot's refs.json true after T31's edits to files that may name its rules (FR-021, SC-014); it is a one-off manual regeneration, not the landing-time automation the GM's T09 answer deferred to after the roll-out, so it neither pre-empts nor narrows that."
+    },
+    {
+     "id": "T31-scope-with-T29",
+     "summary": "T29 edits the same two files; T31 is kept to the stopping rule's own section and one agent line.",
+     "class": "within",
+     "why": "Coordination of edits between two requested tasks; it narrows nothing either was asked to do."
+    },
+    {
+     "id": "T31-order",
+     "summary": "After T22-T24 (the fixes the runs followed); before T33, whose validation trial runs under this rule.",
+     "class": "within",
+     "why": "Matches FR-035 (after T29-T31, one more ident converted and quizzed) and the GM's 'do those new tasks now ... before the roll out'."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "block_reviews": [
@@ -2694,6 +2768,202 @@
      "why": "Filling the stubs changes no decision; nothing in the block names a defect left unfixed, so 'none' is consistent, and the task is a tick-path fix, not a [perf] task or a measured adoption."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T31 (process-format's four runs on the pilot, 13, 16, 5 and 10 findings (observed 2026-12-12, method: D17's count of BROKEN entries), never converging: how much new ground after the first; the GM, 2026-12-12, spec US8 scenario 6, FR-033, plan D17)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T31-copy",
+     "summary": "The four verdicts copied unchanged into docs/records/measurements/2026-12-12/483-t31/ as verdict-1.md to -4.md, beside findings.tsv and summary.md.",
+     "class": "within",
+     "why": "D17 prescribes exactly this copy and location; it makes the GM's question ('how much new ground') answerable from a durable record."
+    },
+    {
+     "id": "T31-columns",
+     "summary": "findings.tsv rows carry run, finding, file, class, words, plus rule, seen and also columns.",
+     "class": "within",
+     "why": "D17's five columns are all kept; the three added columns only record more of the same measurement and narrow nothing SC-020 asks (every BROKEN entry a class and its words)."
+    },
+    {
+     "id": "T31-words-method",
+     "summary": "Each finding's WORDS are a fixed string cut from its quotation, verified verbatim in its own bundle (44 of 44), then searched in the same file's section of each earlier bundle with lines joined and whitespace collapsed.",
+     "class": "within",
+     "why": "D17 asks for a fixed-string search of the quoted words in the same file of each earlier bundle; cutting a fixed substring and collapsing whitespace is a method detail that implements that search, checked against the finding's own bundle so it cannot silently miss; it drops no finding and changes no class D17 defines."
+    },
+    {
+     "id": "T31-first-run",
+     "summary": "Run 1, having no earlier bundle, is classed first-run as the baseline.",
+     "class": "within",
+     "why": "D17's classes are all relative to an earlier bundle, which run 1 lacks; the GM's question is about new ground 'after the first round or two', so run 1 is the baseline by his own framing. Every BROKEN entry still carries a class and words (SC-020)."
+    },
+    {
+     "id": "T31-class4-also",
+     "summary": "Since every later finding names a file, one of D17's first three classes always fits, so class 4 (finer reading of a fixed finding) is never the class taken under D17's order; the hand judgment is kept in an 'also' column and counted in summary.md (10 finer readings).",
+     "class": "within",
+     "why": "This follows D17's stated precedence (first fitting class taken) literally and preserves the finer-reading judgment beside it rather than discarding it, so the 'nitpicks' dimension the GM raised remains reported; nothing measured is dropped."
+    },
+    {
+     "id": "T31-stopping-rule",
+     "summary": "Stopping rule in process-format.md and one line of the agent: fix_rounds 2 (a GUESS); the third run classed; its new ground (fix-introduced text, new files) fixed; its old-text findings to the round arbiter via make arbiter-ask; no fourth run unless the arbiter rules one; cites ROUND_ARBITER_RULES_AT_TRIPWIRE.",
+     "class": "within",
+     "why": "The GM approved 'process-format's new ground measured and its stopping rule' as a pre-roll-out task; D17 says T31's example is weighed first and its numbers are GUESSes against the counts. Judged part by part: two rounds is a marked GUESS backed by 27 of 31 later findings being old text; new ground is still fixed; old-text findings are routed to the arbiter, not dropped; a fourth run remains available by ruling. No part discards a finding, and the rule serves the GM's concern that the reviewer was not converging and his wish that it join the wave jobs without each ident running four times."
+    },
+    {
+     "id": "T31-reject-diff-only",
+     "summary": "Rejected: a third run that reads only the fix's diff.",
+     "class": "within",
+     "why": "A design alternative the GM never asked for; rejecting it keeps the full re-read, so nothing requested is narrowed."
+    },
+    {
+     "id": "T31-audit-entry",
+     "summary": "An audit entry docs/process/audits/process-format.md, measured, naming the six record files, with a falsifier on the arbiter's rulings.",
+     "class": "within",
+     "why": "Records the adoption of a measurement-decided rule per the project's 'Decided by a measurement?' convention and D17's naming requirement; it adds no behavior beyond the requested rule."
+    },
+    {
+     "id": "T31-refs-regen",
+     "summary": "The pilot's refs.json regenerated last with make process-refs IDENT=COORDINATOR_ONLY_ORCHESTRATES.",
+     "class": "within",
+     "why": "Keeps the pilot's refs.json true after T31's edits to files that may name its rules (FR-021, SC-014); it is a one-off manual regeneration, not the landing-time automation the GM's T09 answer deferred to after the roll-out, so it neither pre-empts nor narrows that."
+    },
+    {
+     "id": "T31-scope-with-T29",
+     "summary": "T29 edits the same two files; T31 is kept to the stopping rule's own section and one agent line.",
+     "class": "within",
+     "why": "Coordination of edits between two requested tasks; it narrows nothing either was asked to do."
+    },
+    {
+     "id": "T31-order",
+     "summary": "After T22-T24 (the fixes the runs followed); before T33, whose validation trial runs under this rule.",
+     "class": "within",
+     "why": "Matches FR-035 (after T29-T31, one more ident converted and quizzed) and the GM's 'do those new tasks now ... before the roll out'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "## Decisions",
+    "## Summary",
+    "### T31 (process-format's four runs on the pilot, 13, 16, 5 and 10 findings (observed 2026-12-12, method: D17's count of BROKEN entries), never converging: how much new ground after the first; the GM, 2026-12-12, spec US8 scenario 6, FR-033, plan D17)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary-2026-12-12",
+     "summary": "Order of the US8 tasks: T29, T30 (its last rerun after T29), T31 any time before T33, T33 after all three; pilot back to the GM with the trial's verdict",
+     "class": "within",
+     "why": "Carries the GM's 2026-12-12 pre-roll-out tasks (request lines 279, 287) and FR-034/FR-035's 'after T29-T31' order; it sequences them and drops nothing."
+    },
+    {
+     "id": "D15-rename",
+     "summary": "history-quiz renamed whole to decision-quiz (make target, gate check, module, bundle dir), no alias",
+     "class": "within",
+     "why": "FR-030/SC-018: make decision-quiz replaces make history-quiz; the GM (line 267) says the quiz is about the decision and its rules being understood, not history."
+    },
+    {
+     "id": "D15-questions",
+     "summary": "About half scenario questions (GUESS), keyed to the rule's exit in code and its task line; writer given the code files and refs.json, no other file of the ident's directory; history questions as D14",
+     "class": "within",
+     "why": "FR-030: about half scenario questions, keyed from outside the decision; serves the GM's stated purpose (line 267) that the decision is not misunderstood."
+    },
+    {
+     "id": "D15-readers",
+     "summary": "READERS= names a run's readers; first run D14's three, a rerun the reader alone with the grader",
+     "class": "within",
+     "why": "FR-030 verbatim: a rerun the reader and grader alone; FR-028's controls kept on a first run."
+    },
+    {
+     "id": "D15-owed",
+     "summary": "A run is owed when CLAUDE.md, why.md, history.md, ident.json, measurements/CLAUDE.md or a questions*.md changed (blob ids in run.json); refs.json, measurement scripts and run directories excluded",
+     "class": "within",
+     "why": "Widens D14's history.md-alone trigger. The excluded files are generated or are tooling, not what states the decision; a rule-behavior change that would move refs.json also owes a history.md entry under D16's history_on_change, which re-owes the run. Does not weaken the GM's purpose (line 267)."
+    },
+    {
+     "id": "D15-pilot",
+     "summary": "Pilot: scenario questions into questions-3.md to about half; each confidently wrong answer fixed in the pilot's files from the key's named source, then reader-only reruns until a run passes",
+     "class": "within",
+     "why": "The GM's words (line 267): edit until none confidently wrong; FR-031."
+    },
+    {
+     "id": "D16-rules",
+     "summary": "Four judged capture rules in process-format.md: history_on_change, reasons_sourced (bundle carries each entry's named source text), rules_testable (plan's reading), scope_and_reason; the agent names the four",
+     "class": "within",
+     "why": "FR-032 (four capture rules in process-format.md and its agent), from the GM's question at line 289 whether the lessons are integrated into procedures and adversarial reviews; the fourth rule and the bundle's named source are the session's answer the spec accepted (line 291)."
+    },
+    {
+     "id": "D16-check",
+     "summary": "Mechanical check in process_idents: a ticked task line, ticked after the check lands, carrying 'changes <IDENT>.<rule>' for a new-layout ident is refused unless that ident's history.md names its <feature> T<n>; a line merely citing a rule is not read",
+     "class": "within",
+     "why": "The GM did not ask for a mechanical check; it is the session's addition (line 291's answer, 'every task citing a rule'), so its marker scope narrows nothing the GM asked. Reading every citing line would force history.md entries for tasks that changed no decision, against FR-013 (the GM 2026-12-09: history records what was weighed, not what was done). Lines ticked before the check lands cannot be refused, and old-layout idents have no history.md in that form (FR-001). An undeclared change is still judged by history_on_change on process-format's pass, and code exits by 483 T19 at the roll-out."
+    },
+    {
+     "id": "D16-pilot",
+     "summary": "Q7's reason into the history.md entry on the first amendment agent; Q10's onto scratchpad_reads' card line and why.md paragraph, each from the source the key names; process-refs rerun, check passes",
+     "class": "within",
+     "why": "FR-031: Q7 and Q10 closed; the GM's 'close the quiz's Q7 and Q10 gaps' (line 279)."
+    },
+    {
+     "id": "D17-scope",
+     "summary": "The four pilot bundles named; 20261211T121357Z excluded as not the pilot's (the session's word)",
+     "class": "within",
+     "why": "FR-033 and the task line speak of the pilot's runs; the GM's question (line 271) is the pilot's four. The exclusion rests on the session's word, not a measurement, and is noted to the caller, not a narrowing of what was asked."
+    },
+    {
+     "id": "D17-method",
+     "summary": "Verdicts copied into docs/records/measurements/2026-12-12/483-t31/; each BROKEN entry classed by fixed-string search of its quoted words against earlier bundles, in the order old text / fix-introduced / new file / finer reading by hand, first fitting class taken; rows and per-run counts in findings.tsv and summary.md",
+     "class": "within",
+     "why": "FR-033/SC-020: every BROKEN entry gets a class and its words; the task line's four classes; the order is a methodology choice the spec leaves to the plan, and the hand judgment is kept (T31's also column), so the answer to 'how much new ground' loses nothing."
+    },
+    {
+     "id": "D17-rule",
+     "summary": "Stopping rule written from the counts into process-format.md and the agent's contract, numbers GUESSes, the task's example weighed first",
+     "class": "within",
+     "why": "FR-033: its stopping rule set from the measured classes; answers the GM's 'not converging is concerning' (line 271)."
+    },
+    {
+     "id": "D18",
+     "summary": "T33 only after T29-T31 land; builder names the trial ident with why in T33's section before any file changes; converted by process-format.md and the capture rules, no quiz while written; process-format until the stopping rule; one first-run decision-quiz; judged by scenario 9's bars; verdict to pilot.md; no second trial ident",
+     "class": "within",
+     "why": "The GM's words (line 285): convert one more decision with the generalized lessons, then measure whether the quiz passes; FR-035 (after T29-T31, one ident, unquizzed then quizzed blind), SC-022 (the plan names the ident with why, before its files change), FR-034."
+    },
+    {
+     "id": "T31-first-run",
+     "summary": "Run 1 classed first-run, the baseline",
+     "class": "within",
+     "why": "The GM asks about new ground after the first round (line 271); run 1 has no earlier bundle to class against, and SC-020's 'has a class' is still met."
+    },
+    {
+     "id": "T31-also",
+     "summary": "Class 4 can never be the class taken under D17's order, so the hand judgment of a finer reading stands in an also column; 10 finer readings reported beside 27 old text and 4 fix-introduced",
+     "class": "within",
+     "why": "Keeps the task line's fourth class as measured data; the new-ground answer reports every class."
+    },
+    {
+     "id": "T31-stopping-rule",
+     "summary": "fix_rounds 2 (GUESS), third run classed, its new ground fixed, its old-text findings to the round arbiter, no fourth run unless the arbiter rules one; section of process-format.md citing ROUND_ARBITER_RULES_AT_TRIPWIRE and a line of the agent",
+     "class": "within",
+     "why": "FR-033's stopping rule set from the figures; the task line's own example; it bounds rounds an ident without taking process-format out of the wave or new decisions (line 271)."
+    },
+    {
+     "id": "T31-rejected",
+     "summary": "Rejected: a third run read on the fix's diff alone",
+     "class": "within",
+     "why": "A design alternative not taken; narrows nothing asked."
+    },
+    {
+     "id": "T31-audit-refs",
+     "summary": "Audit entry docs/process/audits/process-format.md naming the six files with a falsifier; pilot's refs.json regenerated last",
+     "class": "within",
+     "why": "Records the measured adoption and keeps the pilot's refs.json fresh (FR-017); narrows nothing."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -2710,9 +2980,9 @@
    "declared": "spec-fidelity"
   },
   "## Summary": {
-   "sha256": "f81ffbe15309d59ff0be53ae6308149329bbc43fb130f0b775a998f119755a53",
+   "sha256": "8cc9366d51746e4bc7f7f1be69ddd9d13f166cdb70259f92f62f924e2e2e9d3f",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-11",
+   "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
   },
   "## Technical Context": {
@@ -2728,7 +2998,7 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "bbb7264a0e971a46568ff71e36644cf9f74e0555589748c0bdbd95e07d5048ba",
+   "sha256": "f7aa46e9f8b3e727efd98bb156df7a596f3815139269ad9af20ca709422c7d46",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
@@ -2921,6 +3191,18 @@
   },
   "### T27 Approach (checklist part A)": {
    "sha256": "010b739d420169198ba81c42b01280a083c6f1b4dec32811bd121ab62e30e5af",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T31 (process-format's four runs on the pilot, 13, 16, 5 and 10 findings (observed 2026-12-12, method: D17's count of BROKEN entries), never converging: how much new ground after the first; the GM, 2026-12-12, spec US8 scenario 6, FR-033, plan D17)": {
+   "sha256": "563c63e231931886d9f2fe74328206dac8e8daa6831b546476ff6a535694a8fb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T31 Approach (checklist part A)": {
+   "sha256": "4636f9a2d549821fdc24ad372d8e909f201dde4af5102280b1d0479c08e4d6ac",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

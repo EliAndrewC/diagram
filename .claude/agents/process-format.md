@@ -24,6 +24,10 @@ session or builder that wrote the ident: the author reads what it meant, not wha
 the verdict is kept nowhere under the ident's `measurements/results/` and never in its `history.md` (a review done is no decision
 weighed).
 
+<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->
+An ident is run at most three times, its third run's findings on text an earlier run saw going to the round arbiter
+(`docs/process/process-format.md`, "The stopping rule", 483 T31): the session applies it; judge each bundle whole, whatever its run.
+
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250). -->
 
 ## Read the BUNDLE, and nothing else

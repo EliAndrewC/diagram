@@ -58,3 +58,21 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
   `decisions_weighed` and `particular_reasons`).
 - `task_share_thresholds` (judged): a Reopens threshold is a share of tasks over a recent window (the last N landed tasks or
   amendments), never a count per hour, day or week (US7 scenario 1).
+
+## The stopping rule
+
+<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->
+483 T31 (spec US8 scenario 6, FR-033, SC-020; plan D17), from the pilot's four runs (`docs/records/measurements/2026-12-12/483-t31/`:
+after the first run, 4 of 31 findings fell on text a fix wrote and 27 on text an earlier run had read whole; none on a file new
+to its bundle). The session applies it; the agent judges each bundle whole, whatever its run.
+
+- `fix_rounds`: an ident is run and fixed at most twice; its third run is its last (2, a GUESS against the pilot's runs 2 to 4:
+  15 of 16, 4 of 5 and 8 of 10 findings on text an earlier run saw).
+- `third_run_classed`: each of the third run's findings is classed by a fixed-string search of its WORDS in each earlier run's
+  bundle (`<git common dir>/l7r-process-format/<UTC>/`), each file's section joined to one line: the words in that file of an
+  earlier bundle, text an earlier run saw; the file there and the words not, text a fix wrote; the file in none, a file new to
+  the bundle.
+- `new_ground_fixed`: a third-run finding on text a fix wrote or on a file new to the bundle is fixed, with no further run.
+- `old_text_to_arbiter`: the third run's findings on text an earlier run saw go to the round arbiter in one ask (`make arbiter-ask
+  SUBJECT=<IDENT>-format WHY="<the findings>" FILES="<the verdicts>"`), whose ruling - continue, accept or process fault - binds;
+  a fourth run only where it rules one.

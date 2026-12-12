@@ -1,0 +1,45 @@
+run	finding	file	class	words	rule	seen	also
+1	1	CLAUDE.md	first-run	In the coordinator's tree, with a builder pool standing, the main session does not build.	terse_card	-	-
+1	2	history.md	first-run	one escape, since the repairs after a carry were shell writes the permit does not cover	decisions_weighed	-	-
+1	3	history.md	first-run	It also counted 461 T92's case, 1 review commit since 2026-11-25 changing 0 files	decisions_weighed	-	-
+1	4	history.md	first-run	refused to a subagent whose dispatch carried no	decisions_weighed	-	-
+1	5	history.md	first-run	**Weighed**: holding every main session.	decisions_weighed	-	-
+1	6	history.md	first-run	counts in calendar time, which rise and fall with the volume of work	no_always_true	-	-
+1	7	why.md	first-run	A git discard, which puts the committed text back, writes nothing new and is left free.	behavior_named	-	-
+1	8	why.md	first-run	Its own files are few and stable (`tasks.md`, `request.md`	no_duplication	-	-
+1	9	why.md	first-run	An amendment's draft, review and apply loop took six of the session's turns a review	no_duplication	-	-
+1	10	why.md	first-run	a session with no builders has nobody to hand the work to.** The rule would only block it.	no_duplication	-	-
+1	11	why.md	first-run	`unbriefed_edits` is the one rule judging a subagent, and only its edits of the coordinator's tree.	no_duplication	-	-
+1	12	why.md	first-run	The line, `ONE_LINE_COMMANDS` (2), is a GUESS.	no_duplication	-	-
+1	13	history.md	first-run	**Reopens**: the escape used often for what Bash cannot show.	task_share_thresholds	-	-
+2	1	CLAUDE.md	old-text	not a generated file, a pool map's notes or a test fixture	terse_card	r1:words	finer-reading of 1.1 (terse_card; 483 T22 trimmed the card)
+2	2	history.md	old-text	## Rule `carries` in the gate's carry beside `LAND_HERE_OK`, or in the hook	decisions_weighed	r1:words	-
+2	3	history.md	old-text	and offering the route on a file refused for what it is (message-check failed that wording)	decisions_weighed	r1:words	-
+2	4	why.md	old-text	Why each part is built as it is:	no_always_true	r1:words	-
+2	5	CLAUDE.md	old-text	a reason of two words, recorded	no_always_true	r1:words	-
+2	6	measurements/CLAUDE.md	old-text	each run's `commands.txt` holds the calls as run.	no_always_true	r1:words	-
+2	7	why.md	old-text	The repairs after a carry are writes, a different act from the carry, so each escape counts its own	no_duplication	r1:words	fix-introduced in history.md (1.2's fix wrote this reason into the Taken bullet)
+2	8	history.md	old-text	it would stand in the spec or file written	no_duplication	r1:words	-
+2	9	why.md	old-text	a brief, a builder, its checks and a hand-in	no_duplication	r1:words	-
+2	10	why.md	old-text	A file the Read tool read is re-attached whole after every compaction	no_duplication	r1:words	-
+2	11	why.md	old-text	the `spec-cycle` agent runs it to FAITHFUL and returns one line	no_duplication	r1:words	finer-reading of 1.9 (the same why.md paragraph; 1.9's fix kept this sentence)
+2	12	why.md	old-text	since a heredoc into `docs/process/audits/` had passed where the Edit tool was refused	no_duplication	r1:words	-
+2	13	why.md	old-text	the gate's carry cannot, which is why `carries` is the hook's and not the carry's	no_duplication	r1:words	-
+2	14	why.md	old-text	A guard that sees some git writes and not others reads as one that sees them all.	no_duplication	r1:words	-
+2	15	why.md	old-text	which the earlier STOP POINT rule mostly missed	no_duplication	r1:words	-
+2	16	CLAUDE.md	fix-introduced	the committed text put back	no_duplication	r1:file	-
+3	1	history.md	fix-introduced	filed as builder task 477 T309, settled with `ARBITER_FIX` and briefed first when a tree freed	decisions_weighed	r1:file,r2:file	-
+3	2	history.md	old-text	**Weighed**: reading the logs freely, or refusing any script over them.	decisions_weighed	r1:words,r2:words	-
+3	3	ident.json	old-text	a guard citing it misfires, or its escape is used, as	no_always_true	r1:words,r2:words	-
+3	4	why.md	old-text	the session's discards were housekeeping after a make target's stray rewrite of a file it does not keep	no_duplication	r1:file,r2:words	finer-reading of 2.16 (git_discards' paragraph; 483 T23 answered 2.16)
+3	5	why.md	old-text	a token with no reason is refused, never read as the other's	no_duplication	r1:words,r2:words	finer-reading of 2.7 (escapes_separate's paragraph; 483 T23 answered 2.7)
+4	1	measurements/quiz/questions.md	old-text	how do we enforce the correct behavior for this kind of small write	decisions_weighed	r1:nofile,r2:nofile,r3:words	-
+4	2	measurements/quiz/questions.md	old-text	lots and lots of activity and diffs	decisions_weighed	r1:nofile,r2:nofile,r3:words	-
+4	3	measurements/quiz/questions.md	old-text	Surely this kind of threshold should be about the percentage of tasks rather than the number of hours or calendar days.	decisions_weighed	r1:nofile,r2:nofile,r3:words	-
+4	4	history.md	fix-introduced	the task drew the line past a one-line read, sending only the longer script to a measurement brief or a read agent	decisions_weighed	r1:file,r2:file,r3:file	finer-reading of 3.2 (483 T24's fix wrote this Rejected bullet)
+4	5	history.md	fix-introduced	477 T309 the builder task, settled with `ARBITER_FIX`.	decisions_weighed	r1:file,r2:file,r3:file	finer-reading of 3.1 (483 T24's fix rewrote this Taken bullet)
+4	6	refs.json	old-text	citations, named_by and rules are derived from files outside this directory and never compared by check process-idents	no_always_true	r1:words,r2:words,r3:words	-
+4	7	why.md	old-text	The hook tells the main session by the payload's missing `agent_id`, as the pool-idle and context-cap guards do.	no_always_true	r1:file,r2:file,r3:words	finer-reading of 2.13 (the same why.md sentence; 2.13's fix cut its second half)
+4	8	why.md	old-text	It is judged as an Edit of the paths it names.	no_duplication	r1:file,r2:file,r3:words	finer-reading of 2.14 (the same git_writes paragraph)
+4	9	why.md	old-text	Only `other_writes` lets it through; a discard of a spec or code file is a git write	no_duplication	r1:file,r2:words,r3:words	finer-reading of 3.4 and 2.16 (git_discards' paragraph; 483 T24 answered 3.4)
+4	10	why.md	old-text	and the hook, which tells the main session apart (`main_session_alone`), judges it	no_duplication	r1:file,r2:file,r3:words	finer-reading of 2.13 (the carries reason in why.md)
