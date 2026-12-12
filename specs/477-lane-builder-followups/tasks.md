@@ -53,6 +53,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T396 [kind: local/tooling] make builder-brief gives a lane integrate repair of develop's own commits 'F=main' (2026-12-12, r461), which the plan steps refuse; the builder put its section into 477 by hand - name the feature whose task's commit the reds trace to, or a form the plan steps take
       research: rendering
+- [ ] T397 [kind: local/tooling] an owed item's WHEN= condition nothing watches (2026-12-12: the session owed 'brief 483 T38/T39 once their lines reach develop' while develop already held them - staging had been promoted; the GM saw no queue and no builders and asked) - make owe takes a checkable condition (a task line on develop, a ref reaching a commit) and the pool-idle Stop or make owed names an item whose condition already holds
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
