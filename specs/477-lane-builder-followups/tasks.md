@@ -75,6 +75,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T411 [kind: structural/tooling] the md-size bar stalls the lane on files that only grow by appending (RN-190; at least seven stalls 2026-12-10 to -12, each a repair or hand split and a lane round): every rolling-series file (request.md, plan.md, tasks.md, a row-index CLAUDE.md) is rolled over where it is written - make task-add, make file-staged, a builder's hand-in and the lane's own landing roll it with the existing tools instead of refusing - and a non-rolling .md over the bar is refused at commit time in the writer's tree, never first at the lane
       research: rendering
+- [ ] T416 [kind: structural/tooling] the run list dispatched without the coordinator (RN-191; the GM, 2026-12-12): the lane's runner, which already dispatches its own fix-up builders, briefs and dispatches the run list's next task as a tree frees, so a builder's finish wakes the coordinator only when its report owes the session something (a FOR THE SESSION item, a refusal, a GM question, a filed follow-up to place) or the run list is done or has landed on develop and main (one summary wake); measure the coordinator's wakes per landed task before and after
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

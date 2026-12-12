@@ -60,3 +60,10 @@ The md-size bar keeps stalling the lane (the GM, 2026-12-12):
 The GM's words: `specs/485-task-procedures-by-kind/request.md`, "The GM on nesting procedures under categories (2026-12-12)", from "Also, I keep seeing you describe this snag about file sizes".
 
 Context, from the session's log (2026-12-10 to -12): the 20,000-byte md-size bar stalled or ejected work at least seven times - lane-382 (rust/gate/crates/lane/CLAUDE.md, T151 ejected), r438 (477 tasks.md), lane-403/404/406 (483 plan.md, a deadlock the round arbiter broke), 483 T25 (the quiz's own files), lane-424 (477 request.md), lane-430 (483 request.md) - each found at the lane, late, after the work was done, each costing a repair or a hand split and a lane round (about 20-60 min). Most are files that only grow by appending (request.md, plan.md, tasks.md, a CLAUDE.md of rows) whose roll-over is a known tool step; the bar refuses them instead of rolling them over where they are written.
+
+The coordinator's routine wakes (the GM, 2026-12-12):
+
+<!-- item: RN-191 -->
+The GM's words: `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on the coordinator's routine wakes (2026-12-12)", from "So, it seems like you as the orchestrator get a message".
+
+Context: every builder the coordinator dispatches notifies it on finishing (the harness wakes the session for each background agent), and every lane line the coordinator's make lane-wait reads wakes it too; each wake re-reads the whole session context (feature 383 research R20: a median 405k tokens a wake). Most wakes this day only freed a tree for the next run-list pick or reported a hand-in with nothing owed, and the session answered each with a status recap. The lane's runner already dispatches its own fix-up builders without the coordinator (runner-owned repairs); run-list tasks are still dispatched by the coordinator by hand.
