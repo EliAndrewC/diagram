@@ -2143,6 +2143,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T415": {
+   "section_sha256": "73c5b30fb4528720c0a20cb0b017fe24313be9e016fd2f71b25a2ad08792b430",
+   "reviewed": "2026-12-12",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T415@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T415's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3275,10 +3288,10 @@
    "declared": "spec-fidelity"
   },
   "### T415 (check-2409 and check-2411 red on `docs/process/reviewer-notes/part-15.md:60`, RN-190 pointing into 485's held-back directory, 2026-12-12)": {
-   "sha256": "2751370123c5eef01473336a9715fd1ff2e14bfac7ee3d1f442e0724ea07d03f",
+   "sha256": "059604b7553de4200ad164c5e4539e80cc6171a3b2e94a2b9c09292debb82c5f",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
-   "declared": "spec-fidelity"
+   "declared": "round-arbiter"
   },
   "### T415 Approach (checklist part A)": {
    "sha256": "888f8108bc08881fcbb6ba427409e51b7d41932a352f6f8655b1a40b6418ea28",
@@ -10780,6 +10793,24 @@
      "class": "within",
      "why": "Verification of exactly the fix asked for; enforcement of the request, not added scope."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T415 (check-2409 and check-2411 red on `docs/process/reviewer-notes/part-15.md:60`, RN-190 pointing into 485's held-back directory, 2026-12-12)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T415@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T415's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T415"
    ]
   }
  ]

@@ -32,7 +32,7 @@ pub(super) fn other_requests(
         .collect();
     let mut numbers: Vec<String> = Vec::new();
     for text in texts {
-        for c in CITED.captures_iter(text).flatten() {
+        for c in CITED.captures_iter(text).map_while(Result::ok) {
             let n = c
                 .get(1)
                 .or_else(|| c.get(2))

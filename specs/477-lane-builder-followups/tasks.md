@@ -57,6 +57,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T429 [kind: local/tooling] the archive index merge keeps a part's old name when the other side renamed it in an earlier merge (477 T383's finding, 2026-12-12: the root of T381's dangling 097-T343-T343) - T381's spec-lint check catches the result; fix the merge rule (rust/gate archive merge resolve) so the renamed part's old entry is dropped, red-first; withdraw if T381 (bd37fc6404) already changed the rule
       research: rendering
+- [ ] T430 [kind: local/tooling] check-tool-signals red in check-2433's hooks-test: rust/gate/crates/checks/src/checks/procedures.rs records check-procedures (485 T02), which scripts/tool-registry.json lacks - add its row with its kind and what it does
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
