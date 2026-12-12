@@ -122,33 +122,4 @@ only when an ident's history.md changes, and reuses its stored questions.
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-<!-- plan-archive: T22 to T24 moved to plan-done.md, 2026-12-12 (feature 375 FR-044) -->
-### T25 (make quick red on md-size since 159503c5b7: the pilot's first history quiz run stored a 22,678-byte questions.md and a 20,629-byte answers-full-source.md, over the 20,000-byte bar)
-
-- **Approach**: `make history-quiz` stores what it writes and rereads - `measurements/quiz/questions.md`, each run's `answers-<reader>.md` and `grades.md` - in parts within md-size's bar (`history_quiz/parts.rs`): `<name>.md`, `<name>-2.md` and on, each cut before the last `## ` heading within the bar, else after the last whole line, else at a character boundary, and read back joined byte for byte. `run.json`'s `questions_md` is the blob of the joined text (`git hash-object --stdin`), so a run recorded before the split still matches: the pilot's split questions join to blob 66ec1cb657, the one its run.json records (2026-12-12, `cat questions.md questions-2.md | git hash-object --stdin`). The bar is md-size's own `CAP`, made `pub(super)`. The two stored files were cut by the same rule (questions before `## Q12` at byte 19,283; answers-full-source before `## Q14` at 19,484), `cmp` showing the joined parts identical to the originals; `refs.json` written again last (`make process-refs`).
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| store in parts | md-size green on the quiz files; `tests/parts.rs` red on the old code (1 of 1 failed: questions.md 24,038 bytes, measured 2026-12-12 (`make rust-test ONLY=checks::history_quiz::tests::parts` before the module)) | new module `parts.rs` | none | md-size exempting a quiz run's files, refused by its baseline-only-shrinks rule |
-
-### T25 Approach (checklist part A)
-
-1. **The goal, in the world.** Every quiz file within the md-size bar, the stored run still read by `make history-quiz` and a later rerun reusing its questions.
-2. **The constraints.** md-size's 20,000-byte bar (484 FR-009, plan D5); the quiz's steps (483 T16, plan D14), its run.json blob check and its readers never seeing the key (`bundles.rs`'s `held_back` holds back all of `measurements/quiz`, so a part is held back too).
-3. **Where each comes from.** O: `make -k _quick` in 483 T24's tree, 2026-12-12; G: the brief's "split by the tool's own rule, or the run's answers into parts".
-4. **Do they describe the world here?** The two files are 22,678 and 20,629 bytes and the other five run files within the bar, measured 2026-12-12 (`wc -c` on the run).
-5. **The order.** Red test, the module, the call sites, the stored files split, refs.json last.
-6. **The exits.** Green: `make builder-checks CRATE=rust/gate/crates/checks` clean and md-size clean on the delta. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none.
-8. **The budget.** One landing.
-9. **Done, measured.** `tests/parts.rs`: a quiz with 24 KB questions and answers runs to its recorded run and a rerun, every stored .md within 20,000 bytes, the grader's bundle given the whole texts, measured 2026-12-12 (`make builder-checks`).
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** `make quick` refuses every lane batch on the two files and after it none, observed 2026-12-12, method: `make -k _quick` in 483 T24's tree and md-size on this delta.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T22 to T25 moved to plan-done.md, 2026-12-12 (feature 375 FR-044) -->
