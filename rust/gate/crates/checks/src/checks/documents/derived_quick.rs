@@ -11,7 +11,8 @@
 
 use super::{re, read, root};
 
-/// Each derived target preflight regenerates, and the line of `make quick` that checks it (each 0.05 to 0.11 s, measured 2026-11-23).
+/// Each derived target preflight regenerates, and the line of `make quick` that checks it (each 0.05 to 0.11 s, measured 2026-11-23;
+/// `building-programs` 0.7 s warm but 342 s where it builds a stale `l7r-mode-a` first, measured 2026-12-12 - so it runs last).
 const CHECKED: [(&str, &str); 3] = [
     ("docs", "make-docs . --check"),
     ("building-programs", "mode-a building-programs --check"),
@@ -61,6 +62,52 @@ fn problems(makefile: &str, preflight: &str) -> Vec<String> {
         out.push("no `const DERIVED` in measure/src/preflight.rs - update this test to where preflight lists its derived files".to_owned());
     }
     out
+}
+
+/// THE ENGINE CHECK LAST (477 T409; PROCESS: `GATE_PREFLIGHT_FIRST`, the checks that cost seconds first): `mode-a ...` builds
+/// `l7r-mode-a` from the tree's own sources where it is stale (342 s cold in pool tree b4, 0.7 s warm, measured 2026-12-12), and
+/// every other line of `_quick` took 0.07 to 3.4 s, so a cheap check after it (`process-idents`' `escapes_backticked`, `md-size`)
+/// went red only after the build - about 100 s, twice in 483 T33's conversion. Each cheap check line after an engine line is named.
+fn order_problems(makefile: &str) -> Vec<String> {
+    let quick = recipe(makefile, "_quick");
+    let checks: Vec<&str> = quick
+        .lines()
+        .filter(|l| l.contains("l7r-gate.sh\" "))
+        .collect();
+    let Some(first_engine) = checks
+        .iter()
+        .position(|l| l.contains("l7r-gate.sh\" mode-a "))
+    else {
+        return Vec::new();
+    };
+    checks[first_engine..]
+        .iter()
+        .filter(|l| !l.contains("l7r-gate.sh\" mode-a "))
+        .map(|l| {
+            let what = l.rsplit("l7r-gate.sh\" ").next().unwrap_or(l);
+            format!("make quick runs the cheap `{what}` after an engine build (`mode-a`, 342 s cold) - move the `mode-a` line below it, last in `_quick:` in the Makefile")
+        })
+        .collect()
+}
+
+#[test]
+fn make_quick_runs_its_cheap_checks_before_the_engine_build() {
+    assert_eq!(
+        order_problems(&read(&root().join("Makefile"))).join("\n"),
+        ""
+    );
+}
+
+#[test]
+fn a_cheap_check_after_the_engine_line_is_named() {
+    let g = "\t@\"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh\"";
+    let late = format!("_quick:\n{g} check md-size\n{g} mode-a building-programs --check\n{g} check process-idents .\n");
+    let said = order_problems(&late);
+    assert_eq!(said.len(), 1);
+    assert!(said[0].contains("the cheap `check process-idents .` after an engine build"));
+    let last = format!("_quick:\n{g} check md-size\n{g} mode-a building-programs --check\n");
+    assert!(order_problems(&last).is_empty());
+    assert!(order_problems(&format!("_quick:\n{g} check md-size\n")).is_empty());
 }
 
 #[test]

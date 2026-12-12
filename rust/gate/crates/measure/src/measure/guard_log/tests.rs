@@ -97,3 +97,64 @@ fn a_blank_session_is_unknown_and_a_number_reads_as_text() {
     let out = ask(&d, &[]).stdout;
     assert!(out.contains("unknown"));
 }
+
+/// Every event file overwritten with what no JSON reader takes, so a listing that still shows the rows read them from the index.
+fn spoil(d: &Path) {
+    for e in std::fs::read_dir(d).unwrap().flatten() {
+        if e.path().extension().is_some_and(|x| x == "json") {
+            std::fs::write(e.path(), "x").unwrap();
+        }
+    }
+}
+
+#[test]
+fn a_second_listing_reads_the_index_not_the_event_files() {
+    let d = log(&rows());
+    let first = ask(&d, &[]).stdout;
+    spoil(&d);
+    assert_eq!(ask(&d, &[]).stdout, first);
+    assert_eq!(
+        last(&ask(&d, &["--guard", "main-tree", "--event", "rewrote"])),
+        "1 firing(s)"
+    );
+    // an entry gone unreadable since it was indexed keeps its short line in the full form
+    assert_eq!(ask(&d, &["--full"]).stdout, first);
+}
+
+#[test]
+fn the_index_takes_new_entries_and_drops_removed_ones() {
+    let d = log(&rows());
+    assert_eq!(last(&ask(&d, &[])), "4 firing(s)");
+    std::fs::remove_file(d.join("0.json")).unwrap();
+    let late =
+        json!({"utc": "2026-09-09T10:00:00", "guard": "late", "event": "blocked", "command": "z"});
+    std::fs::write(d.join("9.json"), late.to_string()).unwrap();
+    let got = ask(&d, &[]);
+    assert_eq!(last(&got), "4 firing(s)");
+    assert!(got.stdout.contains("late") && !got.stdout.contains("cat > /tmp/x"));
+}
+
+#[test]
+fn a_cut_or_garbled_index_line_is_read_past() {
+    let d = log(&rows());
+    let _ = ask(&d, &[]);
+    let index = std::fs::read_dir(&d)
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .find(|p| p.extension().is_some_and(|x| x == "jsonl"))
+        .unwrap();
+    let mut text = std::fs::read_to_string(&index).unwrap();
+    text.push_str("{\"n\":\"3.json\",\"u\":");
+    std::fs::write(&index, text).unwrap();
+    std::fs::write(
+        d.join("8.json"),
+        json!({"utc": "2026-09-10", "guard": "after", "event": "blocked"}).to_string(),
+    )
+    .unwrap();
+    assert_eq!(last(&ask(&d, &[])), "5 firing(s)");
+    spoil(&d);
+    let got = ask(&d, &[]);
+    assert_eq!(last(&got), "5 firing(s)");
+    assert!(got.stdout.contains("after"));
+}

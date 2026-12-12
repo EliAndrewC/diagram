@@ -309,3 +309,68 @@ fn a_one_file_format_takes_no_lock_and_never_waits_on_another_run() {
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert!(done.stdout.contains("already formatted"), "{}", done.stdout);
 }
+
+/// A fake `/proc` entry: `comm`, its parent, its command line and, where given, its working directory (a link); its start is
+/// `pid * 100 + 19`, so a lower pid started first.
+fn fake_proc(proc_root: &Path, pid: u64, comm: &str, ppid: u64, line: &str, cwd: Option<&Path>) {
+    let d = proc_root.join(pid.to_string());
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("comm"), format!("{comm}\n")).unwrap();
+    let rest: Vec<String> = (0..20).map(|i| (pid * 100 + i).to_string()).collect();
+    std::fs::write(
+        d.join("stat"),
+        format!("{pid} ({comm}) S {ppid} {}\n", rest[2..].join(" ")),
+    )
+    .unwrap();
+    std::fs::write(d.join("cmdline"), line).unwrap();
+    if let Some(cwd) = cwd {
+        std::os::unix::fs::symlink(cwd, d.join("cwd")).unwrap();
+    }
+}
+
+/// RED FIRST (477 T402): a second run of one make command in one tree is refused at once, naming the first, never left to take
+/// turns with it step by step - on 2026-12-12 two `make builder-checks` in tree b5 waited on each other's steps 8+ minutes, read
+/// as a deadlock and killed by hand. The first run is not refused, nor a run of another command or in another tree.
+#[test]
+fn a_second_run_of_the_same_make_in_one_tree_is_refused_naming_the_first() {
+    let proc_root = scratch("runlock-twin");
+    let tree = scratch("runlock-twin-tree");
+    let elsewhere = scratch("runlock-twin-else");
+    let line = "make\0builder-checks\0CRATE=rust/guard rust/guard/shared\0";
+    fake_proc(&proc_root, 30, "make", 1, line, Some(&*tree));
+    fake_proc(&proc_root, 60, "make", 1, line, Some(&*tree));
+    fake_proc(&proc_root, 70, "make", 1, line, Some(&*elsewhere));
+    fake_proc(&proc_root, 80, "make", 1, "make\0rust-test\0", Some(&*tree));
+    let target = scratch("runlock-twin-target");
+    let dir = target.to_path_buf();
+    let of = |pid: u64| {
+        let (run, run_what) = run_of(&proc_root, pid);
+        Taker {
+            proc_root: proc_root.to_path_buf(),
+            run,
+            run_what,
+            ..taker(pid, 0)
+        }
+    };
+    // the second: refused before it joins, the first named with the wait and the stop
+    let why = take(&[dir.clone()], &of(60), "test", &mut |_| {})
+        .err()
+        .expect("the second run is refused");
+    assert!(why.starts_with("rust-checks: REFUSED - "), "{why}");
+    assert!(
+        why.contains("`make builder-checks 'CRATE=rust/guard rust/guard/shared'`")
+            && why.contains("pid 30")
+            && why.contains("`timeout 170 tail --pid=30 -f /dev/null`")
+            && why.contains("`kill 30`"),
+        "{why}"
+    );
+    assert!(!dir.join(RECORD).exists(), "nothing joined");
+    // the first, a run in another tree and a run of another command each take the directory
+    for pid in [30, 70, 80] {
+        let t = of(pid);
+        assert!(
+            take(&[dir.clone()], &t, "test", &mut |_| {}).is_ok(),
+            "{pid}"
+        );
+    }
+}

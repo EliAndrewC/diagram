@@ -3,28 +3,97 @@
 //! WHY (GM 2026-09-07): "anytime we block a command invocation, we can see what specifically was happening and whether the command was
 //! rewritable safely." A reader, not a report generator: filters and columns, nothing derived.
 
+use std::collections::HashMap;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::reply;
 
 const EVENTS: [&str; 4] = ["blocked", "rewrote", "escaped", "reminded"];
 
-fn load(dir: &Path) -> Vec<Value> {
-    let mut names: Vec<PathBuf> = std::fs::read_dir(dir)
+/// THE INDEX (477 T408, the GM's cut of 2026-12-12 in 483's request): one JSON line a firing, beside the entries, holding what a listing
+/// filters by and its short line, so a listing reads this one file and only the entries written since the last; `--full` reads the
+/// matched entries alone. WHY: reading and parsing every entry took `make guard-log GUARD=no-poll` about 121 s twice in 483 T33's trial
+/// (221,841 entries, 40.1 s cold and 32.9 s warm here on 2026-12-12). Safe because an entry is linked into place whole and never
+/// rewritten (`l7r_shared::log`'s `place`); one removed drops out (only the directory's own names are listed), and a line cut by a
+/// crash or written twice by two listings at once is read past or read once. Its version is in its name: a change of its fields is a
+/// new file, the old one ignored.
+const INDEX: &str = "guard-log-index.v1.jsonl";
+
+/// One firing as the index holds it: its file's name, its time, its guard and event where each is text, and its short line.
+#[derive(Serialize, Deserialize)]
+struct Indexed {
+    n: String,
+    u: String,
+    g: Option<String>,
+    e: Option<String>,
+    l: String,
+}
+
+impl Indexed {
+    fn of(n: String, row: &Value) -> Self {
+        Self {
+            n,
+            u: text(row, "utc"),
+            g: row["guard"].as_str().map(str::to_owned),
+            e: row["event"].as_str().map(str::to_owned),
+            l: short(row),
+        }
+    }
+}
+
+fn entry(dir: &Path, name: &str) -> Option<Value> {
+    serde_json::from_str(&std::fs::read_to_string(dir.join(name)).ok()?).ok()
+}
+
+/// The firings in `dir`, by time: the index's rows for the entries it holds, the rest read and added to it.
+fn load(dir: &Path) -> Vec<Indexed> {
+    let mut names: Vec<String> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()
         .flatten()
         .map(|e| e.path())
         .filter(|p| p.extension().is_some_and(|x| x == "json"))
+        .filter_map(|p| Some(p.file_name()?.to_string_lossy().into_owned()))
         .collect();
     names.sort();
-    let mut rows: Vec<Value> = names
-        .iter()
-        .filter_map(|p| serde_json::from_str(&std::fs::read_to_string(p).ok()?).ok())
+    let index = dir.join(INDEX);
+    let held = std::fs::read_to_string(&index).unwrap_or_default();
+    let mut known: HashMap<String, Indexed> = held
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Indexed>(l).ok())
+        .map(|r| (r.n.clone(), r))
         .collect();
-    rows.sort_by_key(|r| text(r, "utc"));
+    let mut fresh = String::new();
+    for n in &names {
+        if known.contains_key(n) {
+            continue;
+        }
+        if let Some(row) = entry(dir, n) {
+            let r = Indexed::of(n.clone(), &row);
+            fresh += &serde_json::to_string(&r).unwrap_or_default();
+            fresh.push('\n');
+            known.insert(n.clone(), r);
+        }
+    }
+    if !fresh.is_empty() {
+        // a line a crash cut short is ended first, so the new ones each stand on their own
+        let lead = if held.is_empty() || held.ends_with('\n') {
+            ""
+        } else {
+            "\n"
+        };
+        let _ = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&index)
+            .and_then(|mut f| f.write_all(format!("{lead}{fresh}").as_bytes()));
+    }
+    let mut rows: Vec<Indexed> = names.into_iter().filter_map(|n| known.remove(&n)).collect();
+    rows.sort_by(|a, b| a.u.cmp(&b.u));
     rows
 }
 
@@ -59,10 +128,10 @@ struct Filter<'a> {
 }
 
 impl Filter<'_> {
-    fn matches(&self, row: &Value) -> bool {
-        self.guard.is_none_or(|g| row["guard"] == g)
-            && self.since.is_none_or(|s| text(row, "utc").as_str() >= s)
-            && self.event.is_none_or(|e| row["event"] == e)
+    fn matches(&self, row: &Indexed) -> bool {
+        self.guard.is_none_or(|g| row.g.as_deref() == Some(g))
+            && self.since.is_none_or(|s| row.u.as_str() >= s)
+            && self.event.is_none_or(|e| row.e.as_deref() == Some(e))
     }
 }
 
@@ -78,46 +147,59 @@ fn or_dash(s: String) -> String {
     }
 }
 
-fn render(rows: &[Value], full: bool) -> Vec<String> {
+/// The command (else the detail) and the rule (else the event) of a firing, and its head: time, session, guard, event/rule.
+fn parts(r: &Value) -> (String, String) {
+    let command = [text(r, "command"), text(r, "detail")]
+        .into_iter()
+        .find(|c| !c.is_empty())
+        .unwrap_or_default();
+    let rule = [text(r, "rule"), text(r, "event")]
+        .into_iter()
+        .find(|c| !c.is_empty())
+        .unwrap_or_default();
+    let head = format!(
+        "{}  {:<18}  {:<12}  {}/{rule}",
+        cut(&text(r, "utc"), 19),
+        cut(&session_name(r), 18),
+        text(r, "guard"),
+        text(r, "event")
+    );
+    (head, command)
+}
+
+/// A firing's one line: its head, its cwd and its command's first line.
+fn short(r: &Value) -> String {
+    let (head, command) = parts(r);
+    let first = command.split('\n').next().unwrap_or_default();
+    format!(
+        "{head}  {:<36}  {}",
+        cut(&or_dash(text(r, "cwd")), 36),
+        cut(first, 80)
+    )
+}
+
+/// The listing: each firing's short line, or with `full` its entry read whole - its cwd, tool, every line of its command and its
+/// context (an entry gone unreadable since it was indexed keeps its short line).
+fn render(dir: &Path, rows: &[Indexed], full: bool) -> Vec<String> {
     let mut out = Vec::new();
-    for r in rows {
-        let name = session_name(r);
-        let command = [text(r, "command"), text(r, "detail")]
-            .into_iter()
-            .find(|c| !c.is_empty())
-            .unwrap_or_default();
-        let first = command.split('\n').next().unwrap_or_default();
-        let rule = [text(r, "rule"), text(r, "event")]
-            .into_iter()
-            .find(|c| !c.is_empty())
-            .unwrap_or_default();
-        let head = format!(
-            "{}  {:<18}  {:<12}  {}/{rule}",
-            cut(&text(r, "utc"), 19),
-            cut(&name, 18),
-            text(r, "guard"),
-            text(r, "event")
-        );
-        if full {
-            out.push(head);
-            out.push(format!(
-                "    cwd: {}    tool: {}",
-                or_dash(text(r, "cwd")),
-                or_dash(text(r, "tool"))
-            ));
-            out.push(format!(
-                "    command: {}",
-                command.replace('\n', "\n             ")
-            ));
-            if !r["context"].is_null() && r["context"] != "" {
-                out.push(format!("    context: {}", r["context"]));
-            }
-        } else {
-            out.push(format!(
-                "{head}  {:<36}  {}",
-                cut(&or_dash(text(r, "cwd")), 36),
-                cut(first, 80)
-            ));
+    for ix in rows {
+        let Some(r) = full.then(|| entry(dir, &ix.n)).flatten() else {
+            out.push(ix.l.clone());
+            continue;
+        };
+        let (head, command) = parts(&r);
+        out.push(head);
+        out.push(format!(
+            "    cwd: {}    tool: {}",
+            or_dash(text(&r, "cwd")),
+            or_dash(text(&r, "tool"))
+        ));
+        out.push(format!(
+            "    command: {}",
+            command.replace('\n', "\n             ")
+        ));
+        if !r["context"].is_null() && r["context"] != "" {
+            out.push(format!("    context: {}", r["context"]));
         }
     }
     out
@@ -145,14 +227,14 @@ pub fn cli(args: &[String], home: &Path) -> crate::Reply {
         since: flag(args, "--since"),
         event,
     };
-    let rows: Vec<Value> = load(&dir)
+    let rows: Vec<Indexed> = load(&dir)
         .into_iter()
         .filter(|r| filter.matches(r))
         .collect();
     if rows.is_empty() {
         return reply("(no matching firings)\n".to_owned(), String::new(), 0);
     }
-    let body = render(&rows, args.iter().any(|a| a == "--full")).join("\n");
+    let body = render(&dir, &rows, args.iter().any(|a| a == "--full")).join("\n");
     reply(
         format!("{body}\n{} firing(s)\n", rows.len()),
         String::new(),
