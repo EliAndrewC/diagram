@@ -3285,6 +3285,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T379 (2026-12-10: `make arbiter-ask F=483 SUBJECT=refs-json-cascade` filed the ask, its process-fault ruling and its open tooling fix under the active 477 - every 477 tick refused until 483 T12 settled it; 477 T352 refused at check-2274 and ejected from lane-396 as r452)": {
+   "sha256": "c5c12c6b6d272989e4fbae920c7d6ad02d01e6f0ae2df42cb00add0afab31fa7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T379 Approach (checklist part A)": {
+   "sha256": "053479e838e2d4dcfedf55cf1ab62a75d5148a9001ad1b7fb6dd8ff9673a49a9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10430,6 +10442,46 @@
      "summary": "Repair r474: the new index row in rust/gate/crates/task/CLAUDE.md cut from 294 to 132 bytes so the file stays under the 20,000-byte md-size bar on origin/main, develop and staging.",
      "class": "within",
      "why": "A repair of the lane's own gate failure (check md-size, 20,027 bytes observed); shortening a doc index row narrows nothing the GM asked and the wait behavior is untouched. Figures carry date and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T379 (2026-12-10: `make arbiter-ask F=483 SUBJECT=refs-json-cascade` filed the ask, its process-fault ruling and its open tooling fix under the active 477 - every 477 tick refused until 483 T12 settled it; 477 T352 refused at check-2274 and ejected from lane-396 as r452)",
+    "### T379 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T379-remedy",
+     "summary": "Take the task line's first remedy (record the fix under the feature the ask names) and make no change for the second (a fix's ARBITER_FIX on another feature's task settling it), because fixes.rs's fix_home already searches every feature's log, shown by 483 T12's done row landing in 477's log on 2026-12-10.",
+     "class": "within",
+     "why": "The task line offers the two remedies as alternatives ('or'). The plan builds one and shows by an observed row that the other already holds. Nothing either remedy covers is dropped, and the hold on the active feature that the second cannot undo is prevented at filing."
+    },
+    {
+     "id": "T379-mechanism",
+     "summary": "make arbiter-ask passes F= on as --feature; ask_cli resolves it by directory name or number and files the owed row there, so the ruling, tooling_fix and open-fix hold land in F's arbiter.jsonl and hold only F's ticks; a REVIEW=plan ask's tasks are checked against F.",
+     "class": "within",
+     "why": "This is the first remedy itself, applied to the exact failing case (F=483 given and ignored). Checking a plan ask's tasks against F keeps the bundle and the ruling on the feature the ask names, as the remedy requires."
+    },
+    {
+     "id": "T379-refusals",
+     "summary": "Refuse a SUBJECT naming one feature with F= naming another, an F= no directory holds, and any flag other than --feature. The closed-active-feature refusal (477 T282) names F= as a third way out.",
+     "class": "within",
+     "why": "Each refusal stops an ask from being filed under a feature the asker did not name or under no real feature, which is the defect the task fixes, and it keeps the 451 T179 constraint (filed under a feature or refused). The refusal message only points to the new route. No behavior the task asked for is left out."
+    },
+    {
+     "id": "T379-unchanged-default",
+     "summary": "An ask with no F= and no feature in its SUBJECT is still filed under the active feature, as before.",
+     "class": "within",
+     "why": "The task line is about an ask given F= being filed elsewhere. It does not ask to change where an ask with no named feature goes, so leaving that path alone is the task's scope and not a carve-out from it."
+    },
+    {
+     "id": "T379-done",
+     "summary": "Done is the red-first test (filed under 483-other with its open fix there and none in the active 999-x; by directory name with REVIEW=plan; the five refusals) green and make builder-checks clean for the arbiter crate.",
+     "class": "within",
+     "why": "These are tests that enforce the requested behavior. Each case fails if the ask goes to the wrong feature."
     }
    ]
   }

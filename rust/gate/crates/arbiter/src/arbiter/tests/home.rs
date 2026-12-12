@@ -288,6 +288,96 @@ fn an_ask_under_a_closed_active_feature_is_refused_and_a_filed_one_names_its_fea
     );
 }
 
+/// RED FIRST (477 T379): observed 2026-12-10, `make arbiter-ask F=483 SUBJECT=refs-json-cascade` dropped `F=`, so the ask, its
+/// process-fault ruling and its open tooling fix went into the active 477's `arbiter.jsonl`, refusing every 477 tick until 483 T12
+/// settled it (477 T352 refused at check-2274 and ejected from lane-396 as r452). An ask given its feature (`--feature`, `make
+/// arbiter-ask F=`) is filed, bundled and ruled there, its open fix holding that feature's ticks alone.
+#[test]
+fn an_ask_given_its_feature_is_filed_and_ruled_there_never_in_the_active_one() {
+    let root = clone_at("home-ask-given");
+    let other = root.join("specs/483-other");
+    std::fs::create_dir_all(&other).unwrap();
+    tasks(&other, "- [ ] T12 the fix\n");
+    let ask = |subject: &str, review: &str, f: &str| {
+        run(
+            &root,
+            &["ask", subject, "why is this here", review, "--feature", f],
+        )
+    };
+    let r = ask("refs-json-cascade", "", "483");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout.contains("recorded under 483-other"),
+        "{}",
+        r.stdout
+    );
+    let owed = owed_at(&root.join(".git"));
+    assert_eq!(owed["ask:refs-json-cascade"]["feature"], "483-other");
+    let fault = json!({"ruling": "process-fault", "why": "the check refuses correct work", "tooling_fix": "stop comparing named_by", "fix_minutes": 193});
+    record_ruling(
+        &own(&root),
+        "ask:refs-json-cascade",
+        &fault,
+        "round-arbiter",
+        None,
+        false,
+    )
+    .unwrap();
+    assert_eq!(
+        super::open_fixes(&other),
+        vec![(
+            "ask:refs-json-cascade".to_owned(),
+            "stop comparing named_by".to_owned()
+        )]
+    );
+    assert!(super::open_fixes(&root.join("specs/999-x")).is_empty());
+    // the directory's name is taken as its number is; a plan review's tasks are the given feature's
+    let r = ask("T12-plan", "plan", "483-other");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(
+        owed_at(&root.join(".git"))["ask:T12-plan"]["feature"],
+        "483-other"
+    );
+    for (subject, f, said) in [
+        ("q", "998", "--feature 998 names no feature under specs/"),
+        (
+            "999-q",
+            "483",
+            "ask:999-q names 999-x and --feature 483-other",
+        ),
+        (
+            "lane-483-T01",
+            "999-x",
+            "names 483-other and --feature 999-x",
+        ),
+        ("T13-plan", "483", "names T13, no task of 483-other"),
+    ] {
+        let r = ask(
+            subject,
+            if subject.ends_with("plan") {
+                "plan"
+            } else {
+                ""
+            },
+            f,
+        );
+        assert_eq!(r.code, 2, "{subject}: {}", r.stderr);
+        assert!(r.stderr.contains(said), "{subject}: {}", r.stderr);
+    }
+    let r = run(
+        &root,
+        &["ask", "q", "why is this here", "", "--fature", "483"],
+    );
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    assert!(
+        r.stderr
+            .contains("takes --feature <feature> after REVIEW, not '--fature'"),
+        "{}",
+        r.stderr
+    );
+    assert!(owed_at(&root.join(".git")).get("ask:q").is_none());
+}
+
 #[test]
 fn the_named_feature_reads_each_form() {
     let root = clone_at("home-named");

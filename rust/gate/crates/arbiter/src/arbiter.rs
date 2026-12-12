@@ -778,7 +778,7 @@ fn cli_in(args: &[String], root: &Rooted) -> Reply {
         ("spec-owes", 2 | 3) if args.get(2).is_none_or(|a| a == "--engine-changed") => Reply { code: i32::from(spec_owes(Path::new(&args[1]), args.len() == 3)), stdout: String::new(), stderr: String::new() },
         ("spec-ruled", 2) => Reply { code: i32::from(spec_ruled(Path::new(&args[1])).is_empty()), stdout: String::new(), stderr: String::new() },
         ("unit-ruled", 3) => Reply { code: i32::from(core::feature_dir_in(root, "", root.reader()).is_none_or(|d| unit_ruled(&d, &args[1], &args[2]).is_empty())), stdout: String::new(), stderr: String::new() },
-        ("ask", 3 | 4) => ask_cli(root, &args[1..]),
+        ("ask", 3 | 4 | 6) => ask_cli(root, &args[1..]),
         ("fix", n) if n >= 4 && matches!(args[1].as_str(), "done" | "declined") => fix_cli(root, &args[1..]),
         ("nit", 4) => nit_cli(root, &args[1..]),
         ("bundle", _) => bundle::cli(&args[1..]),
