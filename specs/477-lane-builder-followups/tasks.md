@@ -51,10 +51,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T392 [kind: docs/tooling] a process ident for the spec-cycle's ask frozen at its start (477 T389), replacing the PROCESS: GUESS citations on REQUEST_AT in rust/guard/src/guards/review_round_hooks.rs and .claude/agents/spec-cycle.md, spec-amend.md, spec-fidelity.md, spec-fidelity-verify.md (CONCERN_FITS_EXISTING_IDENT or CONCERN_NEEDS_OWN_IDENT to rule which)
       research: rendering
-- [ ] T393 [kind: local/tooling] make task-add's next id read from staging's tasks.md too: since 477 T355 a filing never moves the coordinator's tree to staging's tip (rust/gate/crates/land/src/land/file_staged.rs), so the tree sees a builder's filed ids only once develop takes them and its sync-in merges develop; a task-add in the tree can take an id staging already holds, and the next make file-staged stops on taken_ids (rust/gate/crates/task/src/task_add.rs, THE ID)
-      research: rendering
-- [ ] T394 [kind: local/tooling] land --file-onto-staging (file_staged.rs's file_from, a develop handout's door) files the clone's HEAD without merging the clone's kept ref refs/worktree/l7r-file-staged-kept (477 T355's kept_ref.rs) first, so after a held filing the clone's next round on a file filed beside the held directory stops there as before 477 T44 - make file-staged, which merges the ref, then files it; merge the ref in file_from too
-      research: rendering
 - [ ] T395 [kind: local/tooling] land --file-onto-staging (file_staged.rs's file_from, a develop handout's door) files the clone's HEAD with no refs.json regeneration: 483 T32's process_refs::filed hooks make file-staged and COMMITTED=1 alone, so a clone spec-cycle commit touching a new-layout ident's naming files reaches staging through the handout with its docs/process/<IDENT>/refs.json stale until the landing's first pass regenerates it (rust/gate/crates/land/src/land/process_refs.rs, file_staged.rs)
       research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
