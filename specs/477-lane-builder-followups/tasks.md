@@ -65,6 +65,14 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T406 [kind: mechanism/tooling] the staged hand-in's audit-register delta check (474 T40, rust/gate/crates/land/src/land/hand_in/audit_register.rs) let 477 T401 through: its builder-done at 2026-12-12T17:07:58Z (builder-pool.log, base staged, commit 4f10ca6fd7) handed in, yet l7r-gate check audit-register --range 15a612a074 4f10ca6fd7 refuses the new numeric constant DEFAULT_CAP (rust/guard/shared/src/pool_hold/soft_cap.rs) and the lane's push-checks refused batch lane-429 on it (r468, ejected) - find why the hand-in's run cleared it (its base, its tool, or its tree read) and pin it with a hand-in test that refuses a new threshold constant
       research: rendering
+- [ ] T407 [kind: speed/tooling] the GM's four cuts (2026-12-12, 483 request.md): a builder waits out a fixed 160 s timer (timeout 160 tail, make wait-reply's ceiling) after its plan review has already replied - 2 min idle twice in one trial (2026-12-12, 483 T33 conversion and fix round 1, measured from their transcripts) - wait on the reply itself
+      research: rendering
+- [ ] T408 [kind: speed/tooling] the GM's four cuts (2026-12-12, 483 request.md): make guard-log GUARD=<g> takes about 121 s (2026-12-12, called twice in 483 T33's trial to read a guard's history) - measure where it goes and cut it to seconds
+      research: rendering
+- [ ] T409 [kind: speed/tooling] the GM's four cuts (2026-12-12, 483 request.md): a builder's make quick goes red on cheap text checks after about 100 s (twice in 483 T33's conversion, once in its fix round 1: escapes_backticked, md-size) - run the cheap text and ident checks first and fail in seconds
+      research: rendering
+- [ ] T410 [kind: speed/tooling] the GM's four cuts (2026-12-12, 483 request.md): a fix round's builder rereads every source its task's conversion read (6 of fix round 1's 14.7 min, 2026-12-12) - the conversion builder leaves its source notes (which source holds which reason) for the fix rounds to read instead
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
