@@ -105,7 +105,7 @@ run stays under `measurements/quiz/<UTC>Z/` as D14 keeps it.
 
 **D16 - the capture rules and the pilot's two gaps (US8 scenario 5, FR-031 and FR-032; T29; amends D13).** Four judged rules
 added to `docs/process/process-format.md` in D13's form, each with its scenario; the names are the plan's:
-`history_on_change` (every change to a rule's behavior adds a history.md entry; the check below enforces it), `reasons_sourced`
+`history_on_change` (every change to a rule's behavior adds a history.md entry; 483 T19 checks a cited exit with the roll-out, the check below the task line), `reasons_sourced`
 (each entry's reasons taken from its named source, the feature and task or ruling it names; `--format-bundle` adds to each
 ident's bundle the text each entry names - the task's line from that feature's tasks.md or tasks-done.md, the request.md
 section or ruling - and the agent judges each reason against it), `rules_testable` (the plan's reading of "every rule has a scenario the quiz can test": each named rule gives, on the card
