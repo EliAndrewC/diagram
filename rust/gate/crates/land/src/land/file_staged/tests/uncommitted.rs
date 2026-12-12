@@ -1,0 +1,55 @@
+//! The session's uncommitted lines under a filing taken by ref (468 T139, 477 T355).
+
+use l7r_gate_core::ci::fixtures::{git, put};
+
+use super::super::super::branches::STAGING;
+use super::TASKS;
+use super::{at_tip, filed_under, with_task, World, PLAN_MD, STAGED, TASKS_MD};
+
+/// 468 T139 (lane-144, 2026-12-03 15:22Z: the tier-cycle's `COMMITTED=1` filing moved `staging` while the session held uncommitted
+/// lines in a tasks.md and a plan.md the tip had also changed), as 477 T355 settles it: the filing takes the clone's HEAD by ref and
+/// never checks the clone out, so the session's uncommitted lines stand exactly as they were, the clone at its own commit under the
+/// tip - nothing to carry (the pages tree, which moves at its queue's end, still carries them: `carried`).
+#[test]
+fn the_session_s_uncommitted_lines_stand_as_they_were_under_a_committed_filing() {
+    let w = World::new("file-staged-carried-over", STAGED);
+    put(&w.root, PLAN_MD, "# Plan\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the plan"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    git(&w.root, &["commit", "-qam", "the tier-cycle's carried T10"]);
+    let own_commit = w.rev("HEAD");
+    let tip_tasks = TASKS.replace("# Tasks\n", "# Tasks\n\nA hand-in's line.\n");
+    w.hand_in(&[
+        (TASKS_MD, &tip_tasks),
+        (PLAN_MD, "# Plan\n\n## T11 handed\n"),
+    ]);
+    // the session's own lines, uncommitted, at the end of each file
+    let own_box = "- [ ] T12 the session's\n";
+    let tasks_was = format!("{}{own_box}", with_task("T10"));
+    put(&w.root, TASKS_MD, &tasks_was);
+    put(&w.root, PLAN_MD, "# Plan\n\n## T12 the session's\n");
+    let said = super::super::chosen(&w.root, "", &[], "1");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
+    assert!(
+        said.stdout.contains("the clone untouched at its"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(w.rev("HEAD"), own_commit);
+    assert!(filed_under(&w));
+    assert_eq!(
+        std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap(),
+        tasks_was
+    );
+    let plan = std::fs::read_to_string(w.root.join(PLAN_MD)).unwrap();
+    assert_eq!(plan, "# Plan\n\n## T12 the session's\n");
+    let tip = at_tip(&w, TASKS_MD);
+    assert!(
+        tip.contains("A hand-in's line.") && !tip.contains("T12"),
+        "{tip}"
+    );
+    assert_eq!(git(&w.root, &["diff", "--cached", "--name-only"]), "");
+}

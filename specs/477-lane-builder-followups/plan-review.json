@@ -2747,6 +2747,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T355 (2026-12-10: a hand `git checkout --detach staging` and then `make file-staged` in the coordinator's tree while 483's spec-cycle committed there left 54994cc07d and d910852e54 on no branch; widened by the GM 2026-12-12: \"Should filing just go into the same commit queue the builders use?\")": {
+   "sha256": "a43551333c92c9f9c4118cd721a7f19def7c4e61513c4dc29995de3910fb6a51",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T355 Approach (checklist part A)": {
+   "sha256": "dd97df35ca0c7fb2adb66d0df872ce339e1218efe964f4dd867e48a7985554e0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7726,6 +7738,82 @@
      "summary": "The after-measurement is the first three frozen cycles, filed as T391, rather than taken in this landing.",
      "class": "within",
      "why": "A cycle-length effect can only be read on cycles run after the change; filing it as a task keeps the task line's 'measured before and after' rather than dropping it. The GM's approval asked for the fix, not a measurement in the same landing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T355 (2026-12-10: a hand `git checkout --detach staging` and then `make file-staged` in the coordinator's tree while 483's spec-cycle committed there left 54994cc07d and d910852e54 on no branch; widened by the GM 2026-12-12: \"Should filing just go into the same commit queue the builders use?\")",
+    "### T355 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T355-mechanism",
+     "summary": "Every filing's merge onto staging's tip, held-back check and swap (a lost swap redone) run in a scratch tree off the coordinator's tree (filed_aside), laid on staging by ref the way builder-done lays a hand-in, rather than merged and checked out in the tree.",
+     "class": "within",
+     "why": "This is the GM's question answered yes (2026-12-12: 'Should filing just go into the same commit queue the builders use? Wouldn't that be easier/better?'), and he approved it going out ('that includes the fix for how we put tasks into staging'). The filing reaches staging by ref, contending on staging's tip by swap the way a hand-in does, and the tree is never touched. The bundle cannot show whether this is literally builder-done's code path or file_staged's own code doing the same thing. Either way the filing enters the same staging queue and behaves as a hand-in, and that is the substance of the question. Which code path carries it is implementation, not fidelity."
+    },
+    {
+     "id": "T355-no-move",
+     "summary": "The coordinator's tree is left where it stands: no step 5 checkout of staging's tip, no merge, no reset. It takes develop by its own sync (take_develop), and the stop replies say 'untouched'.",
+     "class": "within",
+     "why": "The GM's design is that the tree is not moved. The move-unless-HEAD-moved check (T105) and the lock (T211) are set aside because both leave a gap between check and checkout, and the design closes that gap. The stated cost, that others' hand-ins are seen only once develop takes them, follows from the design and is not a narrowing of it."
+    },
+    {
+     "id": "T355-own-commit-on-HEAD",
+     "summary": "The commit of the coordinator's own paths stays a plain git commit on the tree's HEAD, not a commit made off HEAD by commit-tree.",
+     "class": "within",
+     "why": "A git commit adds a child to whatever HEAD stands at. It moves no other writer's commit off HEAD, which was the failure (54994cc07d and d910852e54 left on no branch). The request is untouched either way. The plan chose between two mechanisms that both honor it."
+    },
+    {
+     "id": "T355-no-wait",
+     "summary": "The first design (refuse or wait while a spec-cycle runs) is set aside.",
+     "class": "within",
+     "why": "This is the GM's own correction. He called that design a flaw (2026-12-12, 'that decision you made that I just found a flaw in') and gave the hand-in design in its place."
+    },
+    {
+     "id": "T355-kept-ref",
+     "summary": "A held filing's merge (468 T13, 477 T41/T44) is kept as the per-worktree ref refs/worktree/l7r-file-staged-kept, not checked out into the clone. The next filing files HEAD merged with it, a filing that holds nothing back drops it, and file_from's beside sets the ref instead of checking it out.",
+     "class": "within",
+     "why": "The GM asked that filing stop moving the tree. Checking the held merge out into the clone would move it, so keeping the merge by ref is what lets an earlier behavior survive inside the GM's design. Nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "T355-pages-move",
+     "summary": "The pages tree (477 T88) alone still moves to staging's tip at the end of its queue (Door::Pages, carried).",
+     "class": "within",
+     "why": "The pages tree's filings also run aside by filed_aside, so its filing goes in the queue like every other. The move is a reset at the queue's end so the next queue starts from the tip. It is not part of how a filing reaches staging. It runs in a tree where no session works: 477 T154 refuses a hand filing while the queue runs, and no spec-cycle or tier-cycle commits there. The check-then-move gap the plan rejects for the coordinator's tree is a gap in which another writer commits, and no other writer exists here. The GM's question and its purpose (a committing cycle is never disturbed) do not reach this move, so it is not an exception to them."
+    },
+    {
+     "id": "T355-T211-lock-kept",
+     "summary": "477 T211's commit lock is kept (constraint 2). It binds the tier-cycle's commits, and the race tests run their second writer in the scratch tree.",
+     "class": "within",
+     "why": "The GM's flaw was a filing waiting out a whole spec-cycle. A lock held for the length of a commit is a different thing. The block puts no filing to wait on a cycle, and it says the lock binds the tier-cycle alone and never a spec-cycle."
+    },
+    {
+     "id": "T355-tests-rehomed",
+     "summary": "T139's test now pins the clone untouched with its uncommitted lines intact. The T105/T211 race tests move their second writer to the scratch tree, and the 'commit in the clone under an in-tree filing' case is replaced by by_ref.rs.",
+     "class": "within",
+     "why": "These tests enforce the requested behavior: the tree is never moved, and a commit made meanwhile is kept. Removing a case that only an in-tree merge could produce follows from the design."
+    },
+    {
+     "id": "T355-every-filing-aside-cost",
+     "summary": "Every filing pays one git worktree add, not only filings beside another agent's draft.",
+     "class": "within",
+     "why": "This is a cost of the design and not a fidelity matter. The plan records it honestly."
+    },
+    {
+     "id": "T355-left-T393",
+     "summary": "Left and filed as T393: make task-add takes ids from the tree's own tasks.md. Since the tree no longer stands at staging's tip, it can pick an id a builder's filing already took, and the next make file-staged stops on taken_ids.",
+     "class": "within",
+     "why": "This is outside what was asked. The GM asked about how a filing reaches staging, and that is implemented in full. The id rule is the task crate's. The gap existed before in a narrower form (between one filing and the next), and the change only widens it. The existing taken_ids check catches it before anything is filed, so no commit is lost, which was this task's failure. It is a follow-up of the implementation, filed, and not a carve-out from the request."
+    },
+    {
+     "id": "T355-left-T394",
+     "summary": "Left and filed as T394: land --file-onto-staging (file_from) files the clone's HEAD without merging the kept ref. After a held filing, the clone's next round on a file beside the held directory stops there, and make file-staged then files it.",
+     "class": "within",
+     "why": "This does not narrow the GM's ask. A filing through that door still goes in by ref and never moves the tree. The gap is in carrying a session-era behavior (477 T41/T44's next round) across one secondary door. The stop is safe: nothing is filed wrongly and nothing is lost, and the plan names the door that files it. Constraint 2 says T41/T44's next round is 'Kept', and that holds only through make file-staged. This is a wording inaccuracy in the plan, not a departure from what the GM asked."
     }
    ]
   }

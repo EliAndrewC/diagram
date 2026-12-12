@@ -78,8 +78,10 @@ fn an_unverified_merge_s_end_keeps_the_clone_s_commits_at_its_head() {
         "{}",
         git(&w.root, &["log", "--oneline", "-3"])
     );
+    // the second writer wrote in the filing's scratch tree, where the merge runs since 477 T355: the clone untouched
+    assert_eq!(w.rev("HEAD"), head);
     let ledger = std::fs::read_to_string(w.root.join(LEDGER)).unwrap();
-    assert_eq!(ledger, "# Ledger\na row\n");
+    assert_eq!(ledger, "# Ledger\n");
     assert!(said.stderr.contains("the clone at "), "{}", said.stderr);
 }
 
@@ -98,16 +100,14 @@ fn a_commit_made_on_the_merge_under_the_filing_is_kept_with_the_clone_s_commits(
         "{}",
         git(&w.root, &["log", "--oneline", "-3"])
     );
-    assert_eq!(
-        git(&w.root, &["log", "-1", "--format=%s"]),
-        "the ledger row"
-    );
+    // its commit was made in the filing's scratch tree (477 T355): the clone untouched at its own commit
+    assert_eq!(w.rev("HEAD"), head);
 }
 
 /// 2026-12-07's second drop (the coordinator's reflog, 09:52:02-23): a filing run aside of a spec-amend's draft (462 T626) read the
 /// clone's HEAD 9f4534b8a5, the spec-cycle committed its draft there as 2e9101c03d while the filing ran, and the filing's last
-/// checkout moved the clone from 2e9101c03d to its own commit, dropping it. A commit made in the clone under the filing stays at
-/// its HEAD; the filing says the clone was left there.
+/// checkout moved the clone from 2e9101c03d to its own commit, dropping it. Since 477 T355 the filing takes the clone by ref and
+/// never checks it out: a commit made in the clone under the filing stays at its HEAD, the reply saying the clone untouched.
 #[test]
 fn a_commit_made_in_the_clone_under_a_filing_run_aside_is_kept() {
     let w = super::with_a_foreign_draft("file-staged-aside-raced");
@@ -131,65 +131,50 @@ fn a_commit_made_in_the_clone_under_a_filing_run_aside_is_kept() {
     let subject = git(&w.root, &["log", "-1", "--format=%s"]);
     assert_eq!(subject, "481: the spec-cycle's commit");
     assert!(
-        said.stdout.contains("moved under the filing"),
+        said.stdout.contains("the clone untouched at its"),
         "{}",
         said.stdout
     );
 }
 
-/// The same race in a filing run in the clone itself: a commit made on the merge between its verified end and the clone's last
-/// checkout stays at HEAD.
+/// A swap lost to a hand-in while a commit was made in the clone: the next try runs in the filing's scratch tree from `staging`'s
+/// new tip and the filing's own commit, never over the clone (477 T355), so it files, the commit made meanwhile at the clone's HEAD
+/// and left for the next filing.
 #[test]
-fn a_commit_made_in_the_clone_under_a_filing_run_there_is_kept() {
-    let w = World::new("file-staged-clone-raced", STAGED);
-    w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
-    put(&w.root, super::TASKS_MD, &super::with_task("T10"));
-    let root = w.root.clone();
-    let writer = move || {
-        put(&root, LEDGER, "# Ledger\na row\n");
-        git(&root, &["add", LEDGER]);
-        git(&root, &["commit", "-qm", "the ledger row"]);
-    };
-    let said = super::super::file(&w.root, "451: T10 filed", &[], Some(&writer));
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(
-        git(&w.root, &["log", "-1", "--format=%s"]),
-        "the ledger row"
-    );
-    assert!(
-        said.stdout.contains("moved under the filing"),
-        "{}",
-        said.stdout
-    );
-}
-
-/// A swap lost to a hand-in while a commit was made in the clone: the next try would merge from `staging`'s new tip over it, so the
-/// filing stops there, the commit at HEAD and named.
-#[test]
-fn a_lost_swap_with_a_commit_made_under_it_stops_and_keeps_the_commit() {
+fn a_lost_swap_with_a_commit_made_under_it_files_and_keeps_the_commit() {
     let w = World::new("file-staged-lost-raced", STAGED);
     w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     put(&w.root, super::TASKS_MD, &super::with_task("T10"));
     let (root, tool) = (w.root.clone(), w.tool.clone());
+    let once = std::cell::Cell::new(false);
     let both = move || {
+        if once.replace(true) {
+            return;
+        }
         super::hand_in_at(&tool, &[("rust/second.rs", "fn s() {}\n")]);
         put(&root, LEDGER, "# Ledger\na row\n");
         git(&root, &["add", LEDGER]);
         git(&root, &["commit", "-qm", "the ledger row"]);
     };
     let said = super::super::file(&w.root, "451: T10 filed", &[], Some(&both));
-    assert_eq!(said.code, 1, "{}", said.stdout);
-    assert!(
-        said.stderr.contains(
-            "the swap of refs/heads/staging was lost and the clone's HEAD moved under the filing"
-        ),
-        "{}",
-        said.stderr
-    );
+    assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s"]),
         "the ledger row"
     );
+    let filed = w.rev("HEAD^");
+    let tip = w.rev(STAGING);
+    let under = |c: &str| {
+        let at = ["merge-base", "--is-ancestor", c, &tip];
+        let out = std::process::Command::new("git")
+            .arg("-C")
+            .arg(&w.root)
+            .args(at)
+            .status();
+        out.unwrap().success()
+    };
+    assert!(under(&filed) && !under(&w.rev("HEAD")));
+    assert!(git(&w.root, &["ls-tree", "-r", "--name-only", &tip]).contains("rust/second.rs"));
 }
 
 /// A writer that moved the clone off the merge onto `staging`'s tip in its second: the clone goes back to its own commit, never left
@@ -243,5 +228,6 @@ fn an_unverified_merge_whose_checkout_stops_is_named_never_to_be_filed() {
         said.stderr
     );
     assert_eq!(w.rev(STAGING), handed);
-    assert_ne!(w.rev("HEAD"), head);
+    // the merge and its stopped checkout were the scratch tree's (477 T355): the clone untouched at its own commit
+    assert_eq!(w.rev("HEAD"), head);
 }

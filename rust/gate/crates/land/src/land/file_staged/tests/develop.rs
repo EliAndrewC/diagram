@@ -54,11 +54,15 @@ fn a_spec_only_filing_is_on_develop_at_once_while_staging_stands_ahead_and_red()
         &["ls-tree", "--name-only", DEVELOP, "--", "rust/red.rs"]
     )
     .is_empty());
-    // staging holds develop, the hand-in and the line; the clone stands at staging's tip
+    // staging holds develop, the hand-in, the line and the clone's commit; the clone untouched at it (477 T355)
     assert!(holds(&w, DEVELOP, STAGING));
     assert!(task_line(&all_text_at(&w.root, STAGING, "451"), "T10").is_some());
-    assert!(w.root.join("rust/red.rs").is_file());
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert!(!w.root.join("rust/red.rs").exists());
+    assert!(holds(&w, "HEAD", STAGING));
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s"]),
+        "451: T10 filed"
+    );
     // a second filing goes the same way, onto develop's new tip
     put(
         &w.root,

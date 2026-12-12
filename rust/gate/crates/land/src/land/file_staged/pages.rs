@@ -107,7 +107,7 @@ fn run(
         return Ok(refused(&format!("the pages tree's page-session queue is running (pid {}, its run log {}) and a filing would move its checkout under it; its end files the tree itself - make file-pages once the queue has ended (ALL DONE in its run log)", q.pid, q.run_log)));
     }
     let left = lines(&git(tree, &["diff", "HEAD", "--no-renames", "--name-only"])?.1);
-    let mut reply = filing(tree, &left, false, between)?;
+    let mut reply = filing(tree, false, between, Door::Pages)?;
     if reply.code == 0 {
         reply.stdout += &synced(tree)?;
     }

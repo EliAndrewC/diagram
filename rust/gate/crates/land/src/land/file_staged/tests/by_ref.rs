@@ -1,0 +1,126 @@
+//! 477 T355, RED FIRST on 2026-12-10's loss: the session ran `git checkout --detach staging` and then `make file-staged` in the
+//! coordinator's tree while 483's spec-cycle committed in that same tree, and 54994cc07d and d910852e54 were left on no branch (the
+//! cycle cherry-picked them back). The GM's design (2026-12-12, "Should filing just go into the same commit queue the builders use?"):
+//! the coordinator's commits are taken onto `staging` BY REF, as a hand-in's are laid on, and the coordinator's tree is never moved -
+//! no checkout, merge or reset there - so another agent committing in it while a filing runs loses nothing.
+
+use std::cell::Cell;
+
+use l7r_gate_core::ci::fixtures::{git, put};
+
+use super::super::super::branches::STAGING;
+use super::super::{file, file_committed};
+use super::{with_task, World, STAGED, TASKS_MD};
+
+/// The tree's HEAD reflog actions newer than `since` entries back from now - each entry's first word (`commit`, `checkout`, `merge`,
+/// `reset`), newest first.
+fn actions(w: &World, since: usize) -> Vec<String> {
+    let log = git(&w.root, &["reflog", "--format=%gs", "HEAD"]);
+    let all: Vec<&str> = log.lines().collect();
+    all[..all.len() - since]
+        .iter()
+        .map(|l| l.split(':').next().unwrap_or_default().trim().to_owned())
+        .collect()
+}
+
+fn reflog_len(w: &World) -> usize {
+    git(&w.root, &["reflog", "--format=%gs", "HEAD"])
+        .lines()
+        .count()
+}
+
+/// Another agent's commit in the coordinator's tree, made on whatever HEAD the tree stands at.
+fn their_commit(w: &World, rel: &str) {
+    put(&w.root, rel, "# their draft\n");
+    git(&w.root, &["add", "--", rel]);
+    git(&w.root, &["commit", "-qm", "483: the spec-cycle's commit"]);
+}
+
+#[test]
+fn a_filing_merging_onto_a_moved_tip_never_moves_the_coordinator_s_tree_and_a_commit_made_meanwhile_is_kept(
+) {
+    let w = World::new("file-staged-by-ref", STAGED);
+    let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    let before = reflog_len(&w);
+    let made = Cell::new(false);
+    let agent = || {
+        if !made.replace(true) {
+            their_commit(&w, "docs/their-draft.md");
+        }
+    };
+    let said = file(&w.root, "451: T10 filed", &[], Some(&agent));
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
+    // the tree moved only by the two commits made in it: the filing's own, and the other agent's on it
+    assert_eq!(actions(&w, before), ["commit", "commit"]);
+    let theirs = w.rev("HEAD");
+    let own = w.rev("HEAD^");
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s", &own]),
+        "451: T10 filed"
+    );
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s", &theirs]),
+        "483: the spec-cycle's commit"
+    );
+    // the hand-in's file is staging's alone: the tree's files never took the tip
+    assert!(!w.root.join("rust/handed.rs").exists());
+    assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
+    // staging holds the filing's own commit beside the hand-in, never the other agent's commit, which the next filing takes
+    let tip = w.rev(STAGING);
+    let under = |c: &str, of: &str| {
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&w.root)
+            .args(["merge-base", "--is-ancestor", c, of])
+            .status()
+            .unwrap()
+            .success()
+    };
+    assert!(under(&own, &tip) && under(&handed, &tip) && !under(&theirs, &tip));
+    let before = reflog_len(&w);
+    let said = file_committed(&w.root, None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(under(&theirs, &w.rev(STAGING)), "{}", said.stdout);
+    assert_eq!(w.rev("HEAD"), theirs);
+    assert!(actions(&w, before).is_empty(), "{:?}", actions(&w, before));
+}
+
+/// The kept ref's three cases: none, or one HEAD already holds, files HEAD itself; one HEAD does not hold files HEAD merged with it;
+/// one that does not merge cleanly with HEAD files HEAD, the filing's own merge saying what stops.
+#[test]
+fn a_filing_files_head_merged_with_the_kept_ref_only_where_head_lacks_it_and_it_merges() {
+    use super::super::kept_ref::{from, set, REF};
+    let w = World::new("file-staged-kept-ref", STAGED);
+    let head = w.rev("HEAD");
+    assert_eq!(from(&w.root, &head).unwrap(), head);
+    // a ref HEAD holds
+    set(&w.root, Some(&head)).unwrap();
+    put(&w.root, "docs/a.md", "a\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "a"]);
+    let a = w.rev("HEAD");
+    assert_eq!(from(&w.root, &a).unwrap(), a);
+    // a ref beside HEAD that merges: HEAD merged with it, both its parents
+    git(&w.root, &["checkout", "-q", "--detach", &head]);
+    put(&w.root, "docs/b.md", "b\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "b"]);
+    set(&w.root, Some(&w.rev("HEAD"))).unwrap();
+    let kept = w.rev(REF);
+    git(&w.root, &["checkout", "-q", "--detach", &a]);
+    let merged = from(&w.root, &a).unwrap();
+    assert_eq!(w.rev(&format!("{merged}^1")), a);
+    assert_eq!(w.rev(&format!("{merged}^2")), kept);
+    // a ref that conflicts with HEAD: HEAD itself
+    put(&w.root, "docs/b.md", "not b\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "not b"]);
+    let c = w.rev("HEAD");
+    assert_eq!(from(&w.root, &c).unwrap(), c);
+    // dropped, and dropping none is no error
+    set(&w.root, None).unwrap();
+    set(&w.root, None).unwrap();
+    assert_eq!(from(&w.root, &c).unwrap(), c);
+}

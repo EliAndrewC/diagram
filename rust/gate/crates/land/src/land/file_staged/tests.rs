@@ -229,15 +229,40 @@ fn a_tip_a_hand_in_moved_is_merged_and_the_clone_s_head_stands_under_staging() {
     let said = file(&w.root, "451: T10 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
+    // taken by ref (477 T355): staging the merge of the hand-in and the clone's commit, the clone untouched at its commit
     let tip = w.rev(STAGING);
-    assert_eq!(tip, w.rev("HEAD"));
-    assert_eq!(w.rev("HEAD^1"), handed);
+    assert_eq!(w.rev(&format!("{tip}^1")), handed);
+    assert_eq!(w.rev(&format!("{tip}^2")), w.rev("HEAD"));
     assert_eq!(
-        git(&w.root, &["log", "-1", "--format=%s", "HEAD^2"]),
+        git(&w.root, &["log", "-1", "--format=%s"]),
         "451: T10 filed"
     );
-    assert!(git(&w.root, &["log", "-1", "--format=%s"]).starts_with("file-staged: the clone's "));
-    assert!(w.root.join("rust/handed.rs").is_file());
+    assert!(
+        git(&w.root, &["log", "-1", "--format=%s", &tip]).starts_with("file-staged: the clone's ")
+    );
+    assert!(
+        said.stdout.contains("the clone untouched at its"),
+        "{}",
+        said.stdout
+    );
+    assert!(!w.root.join("rust/handed.rs").exists());
+    assert_eq!(at_tip(&w, "rust/handed.rs"), "fn h() {}");
+}
+
+/// A file's text at `staging`'s tip, trimmed: what a filing by ref put there, the clone's own checkout untouched (477 T355).
+fn at_tip(w: &World, rel: &str) -> String {
+    git(&w.root, &["show", &format!("{STAGING}:{rel}")])
+}
+
+/// Whether the clone's HEAD is under `staging`'s tip: filed, the clone never moved (477 T355).
+fn filed_under(w: &World) -> bool {
+    std::process::Command::new("git")
+        .arg("-C")
+        .arg(&w.root)
+        .args(["merge-base", "--is-ancestor", "HEAD", STAGING])
+        .status()
+        .unwrap()
+        .success()
 }
 
 #[test]
@@ -254,7 +279,7 @@ fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_wi
         "{}",
         said.stdout
     );
-    let both = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
+    let both = at_tip(&w, TASKS_MD);
     assert!(both.contains("T10 filed") && both.contains("T11 filed"));
     // code both sides changed: no rule resolves it
     let held = w.hand_in(&[("rust/lib.rs", "fn b() {}\n")]);
@@ -269,7 +294,7 @@ fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_wi
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert!(
         said.stderr.contains(
-            "file-staged: STOPPED - refs/heads/staging unmoved, the clone back at its commit"
+            "file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit"
         ),
         "{}",
         said.stderr
@@ -303,9 +328,9 @@ fn a_tick_meeting_an_edit_of_its_open_line_is_settled_by_the_tick_s_rule() {
         "{}",
         said.stdout
     );
-    let text = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
+    let text = at_tip(&w, TASKS_MD);
     assert!(!text.contains("T9"), "{text}");
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert!(filed_under(&w));
 }
 
 #[test]
@@ -323,8 +348,8 @@ fn a_lost_swap_is_done_again_on_the_tip_that_stands_and_one_lost_past_the_bound_
     let said = file(&w.root, "451: T10 filed", &[], Some(&once));
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(n.get(), 2);
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
-    assert!(w.root.join("rust/first.rs").is_file());
+    assert!(filed_under(&w));
+    assert_eq!(at_tip(&w, "rust/first.rs"), "fn f() {}");
     // every swap lost: the clone's commit left at its HEAD, unfiled
     put(&w.root, TASKS_MD, &with_task("T12"));
     let k = Cell::new(0);
@@ -652,15 +677,15 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
     assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
     assert!(said.stdout.contains(SPEC_MD), "{}", said.stdout);
     the_draft_stands(&w);
-    // a tip a hand-in moved: merged, the draft untouched, the clone at staging's new tip
+    // a tip a hand-in moved: merged, the draft untouched, the clone at its own commit under staging (477 T355)
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     put(&w.root, TASKS_MD, &with_task("T11"));
     let said = file(&w.root, "451: T11 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
-    assert_eq!(w.rev("HEAD^1"), handed);
-    assert!(w.root.join("rust/handed.rs").exists());
+    assert_eq!(w.rev("staging^2"), w.rev("HEAD"));
+    assert_eq!(w.rev("staging^1"), handed);
+    assert!(!w.root.join("rust/handed.rs").exists());
     the_draft_stands(&w);
     // a merge no rule finishes stops: staging unmoved, the draft untouched (the merge's reset never reaches it)
     let held = w.hand_in(&[("rust/lib.rs", "fn b() {}\n")]);
@@ -707,8 +732,8 @@ fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_dr
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
     assert!(
-        said.stdout.contains("the clone at its commit below it")
-            && said.stdout.contains("checkout --detach refs/heads/staging"),
+        said.stdout.contains("the clone untouched at its")
+            && !said.stdout.contains("checkout --detach"),
         "{}",
         said.stdout
     );
@@ -887,6 +912,7 @@ fn a_report_path_is_a_feature_s_report_or_under_its_report_directory() {
     }
 }
 
+mod by_ref;
 mod committed;
 mod coverage;
 mod develop;
@@ -895,6 +921,7 @@ mod locked;
 mod pages;
 mod plan;
 mod request;
+mod uncommitted;
 mod verified;
 
 /// 468 T117, RED FIRST: the headless tier-cycle's commits - its carried task lines and its ledger row, each committed alone on the
@@ -939,50 +966,4 @@ fn committed_files_the_clone_s_head_alone_and_leaves_every_uncommitted_edit() {
     assert_eq!(super::file_committed(&off.root, None).code, 2);
     let nowhere = off.dir.join("nowhere");
     assert_eq!(super::file_committed(&nowhere, None).code, 1);
-}
-
-/// 468 T139, RED FIRST: lane-144 (2026-12-03 15:22Z) - the headless tier-cycle's `COMMITTED=1` filing moved `staging`, but the
-/// session held uncommitted lines in a tasks.md and a plan.md the tip had also changed, so the clone's checkout of the tip stopped
-/// and the clone stayed behind `staging`. Where the session's own change lays onto the tip's text - a clean three-way merge, or
-/// lines inserted, even at the very end another writer appended to - the clone moves to the tip carrying it, uncommitted.
-#[test]
-fn the_session_s_uncommitted_lines_are_carried_onto_the_tip_the_filing_moved_to() {
-    let w = World::new("file-staged-carried-over", STAGED);
-    put(&w.root, PLAN_MD, "# Plan\n");
-    git(&w.root, &["add", "-A"]);
-    git(&w.root, &["commit", "-qm", "the plan"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
-    put(&w.root, TASKS_MD, &with_task("T10"));
-    git(&w.root, &["commit", "-qam", "the tier-cycle's carried T10"]);
-    let tip_tasks = TASKS.replace("# Tasks\n", "# Tasks\n\nA hand-in's line.\n");
-    w.hand_in(&[
-        (TASKS_MD, &tip_tasks),
-        (PLAN_MD, "# Plan\n\n## T11 handed\n"),
-    ]);
-    // the session's own lines, uncommitted, at the end of each file
-    let own_box = "- [ ] T12 the session's\n";
-    put(&w.root, TASKS_MD, &format!("{}{own_box}", with_task("T10")));
-    put(&w.root, PLAN_MD, "# Plan\n\n## T12 the session's\n");
-    let said = super::chosen(&w.root, "", &[], "1");
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
-    assert!(
-        said.stdout.contains("the clone stands at it"),
-        "{}",
-        said.stdout
-    );
-    assert_eq!(w.rev("HEAD"), w.rev(STAGING));
-    let tasks = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
-    let want = format!(
-        "{}{own_box}",
-        with_task("T10").replace("# Tasks\n", "# Tasks\n\nA hand-in's line.\n")
-    );
-    assert_eq!(tasks, want);
-    let plan = std::fs::read_to_string(w.root.join(PLAN_MD)).unwrap();
-    assert_eq!(plan, "# Plan\n\n## T11 handed\n\n## T12 the session's\n");
-    let left = git(&w.root, &["diff", "HEAD"]);
-    let own = left.contains("+- [ ] T12 the session's") && left.contains("+## T12 the session's");
-    let ok = own && !left.contains("+## T11") && !left.contains("+- [ ] T10");
-    assert!(ok, "{left}");
-    assert_eq!(git(&w.root, &["diff", "--cached", "--name-only"]), "");
 }
