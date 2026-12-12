@@ -13,8 +13,9 @@
   "named_by": [
     "docs/process/POOL_TREES_KEPT_BUSY/history.md",
     "rust/guard/src/guards/pool_idle_hooks.rs",
+    "specs/477-lane-builder-followups/archive/plan-done/133-T399-T399.md",
+    "specs/477-lane-builder-followups/archive/tasks-done/180-T399-T399.md",
     "specs/477-lane-builder-followups/plan-review.json",
-    "specs/477-lane-builder-followups/plan.md",
     "specs/477-lane-builder-followups/tasks.md"
   ],
   "names": [
@@ -121,7 +122,7 @@
       "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
     },
     {
-      "file": "specs/477-lane-builder-followups/plan.md",
+      "file": "specs/477-lane-builder-followups/archive/plan-done/133-T399-T399.md",
       "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
     },
     {

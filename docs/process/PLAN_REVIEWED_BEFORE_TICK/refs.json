@@ -18,6 +18,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/history/index.rs",
+    "specs/483-process-ident-format/archive/plan-done/027-T38-T40.md",
+    "specs/483-process-ident-format/plan-review.json",
     "specs/483-process-ident-format/tasks.md"
   ],
   "names": [
