@@ -92,6 +92,19 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
         &env,
     );
     assert_eq!(worked.stdout, "lane: the runner stopped (idle)\n");
+    // the watchdog's verbs (477 T398), asked of the clone's common directory: a second watch refused while one holds its lock (so
+    // none runs here), a stop with no REASON= refused, the report read
+    let lock = l7r_shared::lane_wake::dir(&common).join(l7r_shared::lane_wake::WATCHDOG_LOCK);
+    let held = l7r_shared::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let second = ask(&["watchdog"], dir.path());
+    assert_eq!(second.code, 2);
+    assert!(second.stderr.contains("already runs"), "{}", second.stderr);
+    assert!(l7r_shared::tool::flock(&held, "-u"));
+    drop(held);
+    let bare = ask(&["watchdog", "stop"], dir.path());
+    assert_eq!(bare.code, 2);
+    assert!(bare.stderr.contains("REASON="), "{}", bare.stderr);
+    assert_eq!(ask(&["watchdog", "report"], dir.path()).code, 0);
     let nowhere = l7r_gate_core::ci::fixtures::scratch("lane-verbs-norepo");
     let lost = ask(&["stop"], nowhere.path());
     assert_eq!(lost.code, 1);

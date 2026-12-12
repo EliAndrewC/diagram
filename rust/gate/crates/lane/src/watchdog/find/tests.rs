@@ -32,7 +32,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         dispatch: &|| None,
         stall: &|| None,
         open: &Vec::new,
-        busy: &|| false,
+        busy: &bool::default,
     };
     assert!(find(&none).is_empty());
 }
@@ -113,4 +113,39 @@ fn the_live_readers_read_the_clone_s_files() {
     };
     l7r_shared::builder_pool::write(&common, &[held]).unwrap();
     assert!(live.busy());
+}
+
+/// The stall reader with no runner alive: `origin/main` unmoved past the heartbeat's ceiling while `develop` stands ahead of it is
+/// the heartbeat's own stall line.
+#[test]
+fn a_main_unmoved_with_develop_ahead_and_no_runner_is_a_stall() {
+    let t = TempDir::new("lane-watchdog-stall");
+    let git = |args: &[&str]| {
+        let out = std::process::Command::new("git")
+            .arg("-C")
+            .arg(t.path())
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{args:?}");
+        String::from_utf8_lossy(&out.stdout).trim().to_owned()
+    };
+    git(&["init", "-q"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "main"]);
+    let main = git(&["rev-parse", "HEAD"]);
+    git(&["update-ref", "refs/remotes/origin/main", &main]);
+    git(&["commit", "-q", "--allow-empty", "-m", "ahead"]);
+    let tip = git(&["rev-parse", "HEAD"]);
+    git(&["update-ref", "refs/heads/develop", &tip]);
+    let common = t.path().join(".git");
+    let events = t.path().join("events");
+    let live = Live {
+        common: &common,
+        events: &events,
+        transcript: None,
+    };
+    let said = live.stall(1e12).unwrap();
+    assert!(said.contains("has not moved"), "{said}");
+    assert!(said.contains("develop 1 commit(s) ahead"), "{said}");
 }

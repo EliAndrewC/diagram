@@ -673,6 +673,8 @@ fn a_long_make_watchdog_is_not_told() {
     let argv = |words: &[&str]| words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
     assert!(super::watchdog_make(&argv(&["make", "-s", "watchdog", ""])));
     assert!(!super::watchdog_make(&argv(&["make", "watchdog-stop"])));
+    // an empty argv (a process whose cmdline read empty) is no make at all
+    assert!(!super::watchdog_make(&[]));
 }
 
 #[test]

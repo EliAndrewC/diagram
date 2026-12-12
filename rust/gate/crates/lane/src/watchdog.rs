@@ -64,8 +64,7 @@ pub struct Watch<'a> {
 /// The clone's event logs' directory: where the coordinator's tree writes them (`event_log_hooks::log_path`).
 fn events_dir(common: &Path) -> std::path::PathBuf {
     let log = l7r_shared::guards::event_log_hooks::log_path(&crate::wake::pool_tree(common), "");
-    log.parent()
-        .map_or_else(|| common.to_path_buf(), Path::to_path_buf)
+    log.parent().unwrap_or(common).to_path_buf()
 }
 
 /// The log's path under `common`.
