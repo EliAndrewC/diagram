@@ -30,8 +30,6 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T21 [kind: local/tooling] a new agent definition (.claude/agents/process-format.md, 483 T14) is not dispatchable by its type in the running coordinating session - agent types load at session start - so its first run went out as general-purpose reading the definition (2026-12-12); make builder-done or the landing say a new agent definition needs a session restart to dispatch by type, and the brief or bundle line print the general-purpose fallback
       research: rendering
-- [ ] T27 [kind: local/tooling] the plan crate's inside.rs LINE regex reads only a bare 'Built here: T<n> - <what>' line, so the section template's own bold field '- **Built here**: T<n> - ...' names no task built inside (2026-12-12: 483 T15's archived sections, archive/plan-done/007-T15-T15.md and 010-T15-T15.md, both write '**Built here**: T17 - ...', built_inside(483, T17) found no host and T17's tick was refused for its stub, tick --land-check) - accept the bold field form too, or refuse it at make decide; a test per form
-      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
