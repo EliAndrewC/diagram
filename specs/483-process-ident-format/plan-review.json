@@ -4247,6 +4247,66 @@
      "why": "Nothing in the GM's request for 483 concerns builder-done's wording-only check. It is a real tooling defect: a check that passes work it should refuse, caught one step later. It is disclosed, filed and ordered rather than left. Leaving it out of a docs task narrows nothing that was asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T48 (the third trial's decision quiz of 2026-12-12, PLAN_REVIEWED_BEFORE_TICK: its Q6 confidently wrong and Q9 cannot tell for the no-history reader; 477 T398's misattribution)",
+    "### T48 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T48-1 quantities_stated",
+     "summary": "A new judged rule in docs/process/process-format.md and the process-format agent: every quantity the card or why.md names states its value and its basis (a GUESS, a measurement with its figure, or a ruling) and what the rule does past it where a reader would ask.",
+     "class": "within",
+     "why": "The GM, 2026-12-12, asked whether the quiz's general lessons are 'integrated into the general procedures for writing a process decision or the adversarial subagent reviews', and set the quiz's purpose as a decision that 'conveys enough information ... to not be misunderstood' with none 'confidently wrong'. A judged rule taken from Q6's confident error is that integration, in FR-027/FR-032's form (one named rule in the one file, read by the agent). 'What the rule does past it' is a rule's behavior, which rules_testable (D16) already places on the card or in why.md."
+    },
+    {
+     "id": "T48-2 no_duplication admits the one restatement",
+     "summary": "no_duplication (FR-021: why.md holds nothing history.md holds; the GM 2026-12-10) admits a quantity's value and basis being restated in the card or why.md although history.md also records it.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Weighed as an exception to the GM's 2026-12-10 words ('our file here should [not] duplicate information in the history and in the refs file'), each part separately. Value: a quantity the card or why.md names already carries its value there, and that repeats the code's constant, not history.md, so nothing is newly duplicated. Behavior past the quantity (the prune order) belongs in the card or why.md under rules_testable; it is not a history fact. Basis (a GUESS, or a measurement's figure): this is the real restatement, and it passes two MODE 1 tests. (a) The GM's own reviewed text implies it. The pilot's why.md that he read on 2026-12-11 carried '(PERMIT_SECONDS, a GUESS)' inline, and its Reopens carried 'a GUESS threshold'. He questioned the unit and the capitals, never the label. His duplication objection was aimed at the Origin line and the feature/task ids, and he called even those cheap ('it doesn't really take up a lot of space'). (b) The literal reading concretely defeats the purpose he set for the quiz (2026-12-11/12: 'not be misunderstood', none 'confidently wrong'). On 2026-12-12 the card-and-why.md reader was confidently wrong on Q6 because the cap's GUESS and prune order stood only in history.md. The carve-out is held to one restatement of a few words per quantity, which keeps the card terse as the GM asked ('light, small, terse'). history.md stays where the deliberation lives."
+    },
+    {
+     "id": "T48-3 measurement_recorded",
+     "summary": "A checked rule in process_idents (measurement.rs, HELD_ELSEWHERE), new-layout idents only: it refuses a null ident.json measurement when the value's code comment or a history.md bullet says 'measured' (negations excluded), and refuses a measurement naming no measurements.jsonl line with a date and a command. Other wordings are left to the agent.",
+     "class": "within",
+     "why": "FR-027: 'the testable ones refused by check-process-idents'. The checked/judged split follows D13. What the regex cannot see is handed to process-format rather than dropped, so the rule is covered whole. It reaches new-layout idents only, as every 483 check does. It enforces the requested thing (an ident whose records are not misread) and adds no unrequested behavior."
+    },
+    {
+     "id": "T48-4 the trial ident's records fixed",
+     "summary": "On the trial ident (PLAN_REVIEWED_BEFORE_TICK): measurements.jsonl line 1 records 451 T478's 728 KB over 60 texts (2026-11-27, its method from T478's line); ident.json's measurement becomes 1; why.md's TEXTS_CAP sentence gives 4 MiB, the GUESS sized from that measurement, and the prune order; history.md's Taken bullet says the same.",
+     "class": "within",
+     "why": "The null measurement beside the code's 728 KB sizing comment was a record contradicting the code, and it made a reader confidently wrong. That is a defect, fixed as found (FIX AS WE GO; FR-031's 'none confidently wrong'). The directory edited is the trial ident's, which the GM authorized ('the next trial ... on one additional process decision', 2026-12-12) and FR-001 excepts. Recording the measurement under its Taken entry follows FR-020's 'a Measurements bullet inside the entry it informed'. 4 MiB is the constant's configured value, not a measured figure, so it needs no measurement label; the other figures carry a date and a method."
+    },
+    {
+     "id": "T48-5 451 T261's withdrawal into history.md",
+     "summary": "The trial ident's history.md 451 T262 entry gains a Weighed bullet and a Rejected bullet for 451 T261's withdrawal, taken from T261's task line.",
+     "class": "within",
+     "why": "The GM, 2026-12-09, said history.md exists so a later change can see 'whether we had previously considered making that change and what led us to reject it'. A withdrawn option is exactly that. The bold Weighed/Rejected form is his 2026-12-10 format, and the reason is taken from its named source (reasons_sourced, D16)."
+    },
+    {
+     "id": "T48-6 477 T398's misattribution corrected",
+     "summary": "477 T398's plan section and watchdog/judge.rs's module doc stop presenting 'a dispatch, a filing, an owed item closed' and 'every wake recorded ... judged correct or not' as the GM's words.",
+     "class": "within",
+     "why": "A defect fix that adds no behavior: words the request does not hold are not to be presented as the GM's (FR-015's rule, constitution XVI; the GM, 2026-12-09: quoted nowhere but the specs). One caution for the builder: the plan's evidence is that 477's request.md lacks the words and the brief's note says 'relayed ... not yet in request.md'. Item (7) treats the same evidence, for watchdog.rs, as leaving the authorship 'his to confirm'. So the corrected text should state what was observed (the words are in T398's brief and not in 477's request.md) rather than positively attributing them to the session, unless that authorship is shown."
+    },
+    {
+     "id": "T48-7 Found and left: watchdog.rs's quoted figures",
+     "summary": "rust/gate/crates/lane/src/watchdog.rs's doc quotes 'every minute' and '30-60 s' as the GM's, words from the same relayed brief that 477's request.md does not hold. They are not fixed in T48 but filed as T50, landing before T19.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The reason 'the brief named judge.rs and the plan section alone' would not carry this by itself, since a literal brief is no ground for leaving a known defect. The second reason does carry it: whether the words are a misattribution depends on whether the GM said them in chat, a fact only he holds. So this is not a known defect that the session could fix correctly unaided, and a rewrite either way might itself misattribute. It is also not carried past the next step: T50 is filed and ordered before T19 (the roll-out), which meets FIX AS WE GO. One wording note: goal item 1 ('no file attributes the session's watchdog words to the GM') overclaims while this file is left; it should say 'neither judge.rs nor T398's plan section'."
+    },
+    {
+     "id": "T48-8 order, exits and done",
+     "summary": "T48 goes after 483 T44 and T47 and before the roll-out rewrites the other idents. Red-first tests (4 of 4 failing on the old code, 2026-12-12) and the real tree's refusal come first, then refs.json is regenerated. It is done when the trial ident's next decision quiz answers Q6 from the card and why.md.",
+     "class": "within",
+     "why": "Fixing the trial's findings before any further roll-out follows the GM's 2026-12-12 'iterating one at a time until we feel like we're happy'. A quiz rerun after the decision changed follows FR-031's 'edited and its quiz rerun until none is confidently wrong'. The red-first figures carry a date and a command. The block's empty step table header decides nothing."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -4648,6 +4708,18 @@
   },
   "### T47 Decisions": {
    "sha256": "e91314da2c1192c13fdc33f1501585cb3add5ff07bb933706c3aed4581107467",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T48 (the third trial's decision quiz of 2026-12-12, PLAN_REVIEWED_BEFORE_TICK: its Q6 confidently wrong and Q9 cannot tell for the no-history reader; 477 T398's misattribution)": {
+   "sha256": "6fe6d91a15a62003aa4eb279b0f5f54d1f056c4d63f2c172427950afa625f07b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T48 Approach (checklist part A)": {
+   "sha256": "17963474350408d12536a7a1ef52c4a61824a6be7701b8d93f684ac6a8c1be0b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"

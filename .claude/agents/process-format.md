@@ -62,6 +62,13 @@ the standards file and test every line of the ident's files against it:
 - `task_share_thresholds` - every Reopens threshold is a share of tasks (or amendments) over a recent window, never a count per hour,
   day or week, and a GUESS is said so. Where the log counted names no task, a share bounded from above (each escape taken
   as a task) and said to be a bound holds.
+- `quantities_stated` - each quantity the card or why.md names (a cap, a knob, a threshold, a window) states its value and its
+  basis there - a GUESS, a measurement with its figure, or a ruling, as history.md and ident.json say - and what the rule does
+  past it where a reader would ask (a prune order, a refusal). A quantity named bare, its value or basis standing only in
+  history.md or the code, is BROKEN. This restatement is not a `no_duplication` finding.
+
+`measurement_recorded` is checked, but only where the code or history.md says "measured": compare each `ident.json` value's
+`measurement` with what history.md and the bundle's code say, and report a null beside a measurement cited in other words.
 
 The four capture rules (483 T29, plan D16), what a decision must capture so it is not misunderstood:
 

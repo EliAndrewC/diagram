@@ -1955,6 +1955,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T398": {
+   "section_sha256": "114b07039984e8210004cda74f51996ce07006ed3495498f22945b0ef1eb93a9",
+   "reviewed": "2026-12-12",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T398@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T398's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2901,10 +2914,10 @@
    "declared": "spec-fidelity"
   },
   "### T398 Approach (checklist part A)": {
-   "sha256": "da9acfaa51d40a8bc7b2a54980c9fb8067cc06022d306321dca6d111f597261f",
+   "sha256": "8439230203ac3e26cd3b62adfb6faec7947d9c6da64d4e66b1b60cbce9eae5da",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
-   "declared": "spec-fidelity"
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -8577,6 +8590,24 @@
      "class": "within",
      "why": "Process exits; they narrow nothing."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T398 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:477-lane-builder-followups#T398@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T398's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T398"
    ]
   }
  ]

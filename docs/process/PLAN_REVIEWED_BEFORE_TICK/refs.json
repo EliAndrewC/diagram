@@ -20,11 +20,13 @@
     "rust/gate/crates/plan/src/plan/history/index.rs",
     "specs/483-process-ident-format/archive/plan-done/027-T38-T40.md",
     "specs/483-process-ident-format/archive/plan-done/030-T45-T45.md",
+    "specs/483-process-ident-format/archive/plan-done/031-T47-T47.md",
     "specs/483-process-ident-format/archive/tasks-done/024-T46-T46.md",
     "specs/483-process-ident-format/archive/tasks-done/026-T45-T45.md",
+    "specs/483-process-ident-format/archive/tasks-done/027-T47-T47.md",
     "specs/483-process-ident-format/gm-review.jsonl",
     "specs/483-process-ident-format/plan-review.json",
-    "specs/483-process-ident-format/plan.md",
+    "specs/483-process-ident-format/plan/14-t48.md",
     "specs/483-process-ident-format/tasks.md"
   ],
   "names": [
@@ -51,6 +53,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "451 T84"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "451 T261"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -147,6 +153,14 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "scripts/gates/plan-gate.sh"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements.jsonl",
+      "name": "451 T465"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements.jsonl",
+      "name": "451 T478"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-12T16-15-08Z/answers-no-history.md",

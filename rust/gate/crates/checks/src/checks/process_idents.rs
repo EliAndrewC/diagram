@@ -32,6 +32,7 @@ mod cite;
 pub mod criteria;
 mod format;
 mod ident;
+mod measurement;
 mod owed;
 mod refs;
 mod review;

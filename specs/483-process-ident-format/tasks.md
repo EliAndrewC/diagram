@@ -49,6 +49,10 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T51 [kind: local/tooling] review-tier staged-to-develop may owe no review anywhere: the only code that asks the tier review, rust/gate/crates/lane/src/runner/run/snapshot/review.rs asked_here, asks it at develop-to-main alone (read 2026-12-12), while a builder past the builder tier writes no plan section (common.md REVIEW TIER) - confirm whether a staged-to-develop review runs at the check batch; if none, wire it or refuse the value; raised by 483 T47's plan review (PLAN_REVIEWED_BEFORE_TICK why.md calls the push's exclusion unexplained)
       research: rendering
+- [ ] T50 [kind: docs/tooling] 477 T398's watchdog.rs doc (rust/gate/crates/lane/src/watchdog.rs lines 3, 29, 36) quotes 'every minute' and '30-60 s' as the GM's 2026-12-12 words, but they are the session's relay in T398's brief, not in 477's request.md (which holds 'every five minutes'); reword as relayed by the session, or record the GM's words if he confirms them (found by 483 T48)
+      research: rendering
+- [ ] T52 [kind: local/tooling] flaky: rust/gate/crates/lane/src/watchdog/tests.rs's the_command_refuses_a_second_and_wakes_over_a_due_owed_item failed once in a whole-crate run (2026-12-12, 483 T48's builder-checks: 1060 passed, 1 failed; 'one already runs ... watchdog.lock is held' after drop(held), left 2 right 0) and passed 3 of 3 alone - likely the lock's fd inherited by a child another test forked meanwhile (no CLOEXEC), holding the flock past the drop; the red run kept at /diagram/.git/l7r-events/rust-failed/1797093583-rust-gate-crates-lane-74886.txt (found by 483 T48)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

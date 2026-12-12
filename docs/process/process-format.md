@@ -37,6 +37,12 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
 - `escapes_backticked` (checked): an escape token, `[A-Z][A-Z0-9_]*_OK`, is written in backticks as the literal the guard matches
   (US7 scenario 4).
 - `no_ok_ident` (checked): no ident's name ends `_OK`, so an escape token is never read as a decision (US7 scenario 4).
+- `measurement_recorded` (checked): each `ident.json` value's `measurement` names the line of `measurements.jsonl` (a date and
+  a command) holding the measurement it was set or sized from, and is null only where none was taken: refused null while the
+  comment above its `at` item, or a `history.md` bullet naming it in backticks, says "measured", and refused naming no such
+  line. A measurement cited in other words is the agent's to report. Scenario: `TEXTS_CAP`'s null beside its code's "728 KB
+  ... measured 2026-11-27" made the quiz's reader without history.md answer "neither researched nor measured", confidently
+  wrong (483 T48, from the third quiz of 2026-12-12, its Q6).
 - `terse_card` (judged): the card is the rule, terse, about 1-1.5 KB, and holds no rationale; the why is `why.md`'s (US1 scenario
   1).
 - `decisions_weighed` (judged): `history.md` records decisions weighed - the options, the choice and why, what would reopen it -
@@ -62,6 +68,13 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
   amendments), never a count per hour, day or week (US7 scenario 1). Where the log counted names no task (the guard log
   names a tree and a time), the share is bounded from above: the escapes in the window's span over its landed tasks, each
   escape taken as a task of its own, and the trigger or the measurement says it is a bound.
+- `quantities_stated` (judged): every quantity the card or `why.md` names - a cap, a knob, a threshold, a window - states its
+  value and its basis there (a GUESS, a measurement with its figure, or a ruling, as `history.md` and `ident.json` say), and
+  what the rule does past it where a reader would ask; `no_duplication` admits this one restatement, since a reader of the card
+  and `why.md` alone must not take a GUESS for a measured value or an unknown. Scenario: `why.md` named `TEXTS_CAP` with
+  neither its 4 MiB nor its GUESS sized from a measured 728 KB a pass, nor its prune order, least recently read first, all
+  of which stood only in `history.md` and the code; the quiz's reader without history.md missed two of the three (483 T48,
+  from the third quiz of 2026-12-12, its Q6).
 
 ## The stopping rule
 

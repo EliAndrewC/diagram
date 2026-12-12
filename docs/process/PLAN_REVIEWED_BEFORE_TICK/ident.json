@@ -6,7 +6,7 @@
       "name": "TEXTS_CAP",
       "value": 4,
       "date": "2026-12-07",
-      "measurement": null,
+      "measurement": 1,
       "at": "rust/gate/crates/plan/src/plan/history/index.rs:TEXTS_CAP#1"
     }
   ],

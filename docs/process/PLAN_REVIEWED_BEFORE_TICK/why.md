@@ -28,7 +28,9 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   (one letter in a word of four or fewer, two otherwise), none a digit, a number word, a quantifier or a negation; whitespace,
   wrapping, case and punctuation are free. "Two" to "ten" or "all" to "any" changes a decision in a letter or two, and a
   missed decision is the failure this gate exists for; why three words is unexplained. The earlier text is read from the
-  plan's git history and kept under `TEXTS_CAP` (a text past it costs a refetch, never a wrong answer). A section declared
+  plan's git history and kept under `TEXTS_CAP`, 4 MiB, a GUESS sized from a measurement (one landing check and plan push
+  kept 728 KB, so about five such passes), the least recently read text pruned first (a text past it costs a refetch, never a
+  wrong answer). A section declared
   `**Wording only.**` decides nothing new, so it owes nothing, and a `**D<n> - ` line beside it undoes the declaration. A
   `make task-add` stub not yet written decides nothing either: it is owed by its own tick alone. A removed block is owed, as
   any change, unless it was moved unchanged to `plan-done.md` or a `plan/` part, or it was the unfilled stub of a task closed

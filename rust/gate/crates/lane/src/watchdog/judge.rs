@@ -1,8 +1,10 @@
-//! WAS THE WAKE RIGHT? (477 T398; the GM, 2026-12-12: "every wake is recorded ... and later judged correct or not"): a wake of the
+//! WAS THE WAKE RIGHT? (477 T398: every wake recorded and later judged correct or not - the session's words in T398's brief of
+//! 2026-12-12, relaying additions after RN-188 that 477's request.md does not hold): a wake of the
 //! coordinator watchdog is CORRECT where the session acted within the window after it (`LANE_WATCHDOG_ACT_S`) - an item of the owed
 //! list closed (its `done` stamp in the window), a builder briefed (a `brief` line of the pool's log in the window), a task filed
 //! (a commit on `develop` or `staging` adding an open box to a feature's `tasks.md`, its commit time in the window - a filing is
-//! among the answers the GM's relayed list names), or the lane's owed dispatch the wake named made (the clone's event
+//! among the acts that brief listed, "a dispatch, a filing, an owed item closed", the session's words, not the GM's), or the
+//! lane's owed dispatch the wake named made (the clone's event
 //! logs hold it since the wake). A wake whose window has not passed is pending, judged by no rule yet. A filing is read once
 //! committed (`make file-staged`), so one committed after the window counts as none - the share a floor; a tick adds no open box
 //! and is none.

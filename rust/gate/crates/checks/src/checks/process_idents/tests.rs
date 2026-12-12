@@ -626,6 +626,7 @@ mod criteria;
 mod delta;
 mod format;
 mod layouts;
+mod measurement;
 mod new_layout;
 mod refresh;
 mod refs;

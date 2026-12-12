@@ -73,8 +73,14 @@
 - **Taken**: the tasks ticked, the scope 477 T311 and T317 later narrowed further (below).
 - **Reopens**: an open task's section landing unreviewed.
 
-## An escape where the gate owes nothing: honored and recorded, or dropped (2026-11-26, 451 T262)
+## An escape where the gate owes nothing: honored and recorded, or dropped (2026-11-26, 451 T261, T262)
 
+- **Weighed**: the plan gate passing an unstarted task's unfilled stub, against leaving the gate as it stood (451 T261, filed
+  on the escapes' reasons naming unfilled template sections of tasks not started).
+- **Rejected**: passing the stub: 451 T261 was withdrawn before any code, its premise false - its builder replayed 12 escape
+  records at their commits and found that since 451 T84 the gate already drops every block of an unticked, unasked task's own
+  section, so the change would be a no-op; the figure counted the wording of a standing reason the session carried from push
+  to push, where the gate owed nothing in 7 of 12 replays (451 T261).
 - **Weighed**: honoring `PLAN_REVIEW_OK` before the gate is asked, against asking the gate first and dropping an escape it does
   not need.
 - **Rejected**: honoring it first: a standing reason carried from push to push was recorded where the gate owed nothing in 7
@@ -94,7 +100,8 @@
 
 - **Weighed**: the plan index keeping every earlier text it answers with, against pruning the least recently read past a cap.
 - **Rejected**: no limit: 60 files, 728 KB after one 35-task landing check and plan push, growing with each answer (451 T478).
-- **Taken**: `TEXTS_CAP`, 4 MiB, a GUESS, in `blocks_judged`.
+- **Taken**: `TEXTS_CAP`, 4 MiB, a GUESS sized from that measurement, about five such passes (`measurements.jsonl` line 1),
+  in `blocks_judged`.
 - **Reopens**: refetches of pruned texts showing in a tick's time.
 
 ## The tick's check: at the landing alone, or at the hand-in too (2026-11-27, 461 T06, T08)
