@@ -312,14 +312,14 @@ fn a_one_file_format_takes_no_lock_and_never_waits_on_another_run() {
 
 /// A fake `/proc` entry: `comm`, its parent, its command line and, where given, its working directory (a link); its start is
 /// `pid * 100 + 19`, so a lower pid started first.
-fn fake_proc(proc_root: &Path, pid: u64, comm: &str, ppid: u64, line: &str, cwd: Option<&Path>) {
+fn fake_proc(proc_root: &Path, pid: u64, comm: &str, parent: u64, line: &str, cwd: Option<&Path>) {
     let d = proc_root.join(pid.to_string());
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("comm"), format!("{comm}\n")).unwrap();
     let rest: Vec<String> = (0..20).map(|i| (pid * 100 + i).to_string()).collect();
     std::fs::write(
         d.join("stat"),
-        format!("{pid} ({comm}) S {ppid} {}\n", rest[2..].join(" ")),
+        format!("{pid} ({comm}) S {parent} {}\n", rest[2..].join(" ")),
     )
     .unwrap();
     std::fs::write(d.join("cmdline"), line).unwrap();

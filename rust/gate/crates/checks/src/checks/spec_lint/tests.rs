@@ -5,9 +5,9 @@ use std::process::Command;
 
 use super::super::scratch;
 use super::{
-    at_base, bare, check_approval, check_duplicate_tasks, check_figures, check_orphans,
-    check_stale_tasks, checks_one_to_four, cli, defined, introduced, lint, read, touched_spec_dirs,
-    wrong_rows, Row, CHECK6_MARK, GOOD, ID, POINTER, TASK,
+    at_base, bare, check_approval, check_archive_parts, check_duplicate_tasks, check_figures,
+    check_orphans, check_stale_tasks, checks_one_to_four, cli, defined, introduced, lint, read,
+    touched_spec_dirs, wrong_rows, Row, CHECK6_MARK, GOOD, ID, POINTER, TASK,
 };
 
 fn feature(
@@ -687,4 +687,30 @@ fn touched_subtracts_what_main_already_holds() {
         "{}",
         done.stdout
     );
+}
+
+/// 477 T381: check 8, an archive index entry with no file - named once, at its first line, whether a record's parts or a task's
+/// list names it; no index, or one that is not JSON, says nothing here.
+#[test]
+fn check_8_an_archive_index_entry_with_no_file() {
+    let (_root, dir) = feature(GOOD, Some(TASK), None);
+    assert_eq!(check_archive_parts(&dir), Vec::<String>::new());
+    put(&dir, "archive/plan-done/001-T1-T1.md", "# part\n");
+    put(
+        &dir,
+        "archive/index.json",
+        "{\n  \"parts\": {\"plan-done.md\": [\"plan-done/001-T1-T1.md\", \"plan-done/002-T2-T2.md\"]},\n  \
+         \"tasks\": {\"plan-done.md\": {\"T1\": [\"plan-done/001-T1-T1.md\"], \"T2\": [\"plan-done/002-T2-T2.md\"]},\n  \
+         \"tasks-done.md\": {\"T3\": [\"tasks-done/009-T3-T3.md\"]}}\n}\n",
+    );
+    let got = check_archive_parts(&dir);
+    assert_eq!(got.len(), 2, "{got:?}");
+    assert!(got[0].ends_with(&format!("archive/index.json:2: the archive index names plan-done/002-T2-T2.md, which is no file {}", super::NO_PART)), "{got:?}");
+    let second = "index.json:4: the archive index names tasks-done/009-T3-T3.md, which is no file";
+    assert!(got[1].contains(second), "{got:?}");
+    assert!(lint(&dir, &dir)
+        .iter()
+        .any(|b| b.contains("002-T2-T2.md, which is no file")));
+    put(&dir, "archive/index.json", "{");
+    assert_eq!(check_archive_parts(&dir), Vec::<String>::new());
 }

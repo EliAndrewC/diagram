@@ -11,7 +11,7 @@ use l7r_shared::speckit::archive::plan_parts;
 use super::Asked;
 
 /// The tree's changed paths against `base`: tracked (index and work tree) and untracked, the order git gives them.
-fn changed(asked: &Asked) -> Vec<String> {
+pub(super) fn changed(asked: &Asked) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for args in [
         &["diff", "--name-only", asked.base][..],

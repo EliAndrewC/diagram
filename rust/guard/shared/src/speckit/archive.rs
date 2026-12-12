@@ -382,9 +382,24 @@ fn place(
     let dir = d.join(DIR).join(stem);
     io(&dir, std::fs::create_dir_all(&dir))?;
     let mut parts = strings(&index["parts"][record]);
+    // GUARD_EDIT_OK: 477 T383 fixing the tick's numbering, which reused a taken part number; no guard weakened
+    // numbered after the highest number the index or the disk holds (477 T383): a merge's renumbering and an eject's take-out leave
+    // gaps, so the count of parts fell below it and ten of 477's plan-done numbers stood twice by 2026-12-12
+    let on_disk: Vec<String> = std::fs::read_dir(&dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    let mut n = parts
+        .iter()
+        .chain(&on_disk)
+        .map(|p| merge::seq(p))
+        .max()
+        .unwrap_or(0);
     let mut written = Vec::new();
     for (first, last, ids, body) in cut {
-        let n = parts.len() + 1;
+        n += 1;
         let name = format!("{stem}/{n:03}-{first}-{last}.{ext}");
         let path = d.join(DIR).join(&name);
         let header = if ext == "md" {

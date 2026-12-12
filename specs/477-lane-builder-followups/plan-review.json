@@ -3321,6 +3321,42 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T381 (477's archive index named parts with no file: 097-T343-T343.md among them, found by T363's repair r450 on 2026-12-10)": {
+   "sha256": "3225e4a82f4ab5912d7139e11f40f5b80cc95529f33bda62060d3409657161fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T381 Approach (checklist part A)": {
+   "sha256": "9db81191ccabb551e6d576e64f3eb1d954234af59b2b2f6773a8431d10ac25f6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T372 (the fast track's archive merge said and left the two shapes the working-tree resolver folds and splits)": {
+   "sha256": "bcf2fd02e24df32d33fdb8fd4dd008fc9df3b83895ee9a357f8ea432f0d255f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T372 Approach (checklist part A)": {
+   "sha256": "d82d5d8b143f90af8a39919736785556f051cd4f462ba41d0c9e45dca258960e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T383 (ten part numbers stood twice in 477's archive/plan-done of 117 files, observed 2026-12-10, method: T373's repair r451's listing of the archive)": {
+   "sha256": "43c833fbb8f1c874c2c69d48b482c068bd509fd8f7846592c458ebd858cef0b1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T383 Approach (checklist part A)": {
+   "sha256": "3ad6a3c4c40fe287d8e782cff7c8a5768de84830ef354a2a427b736cd33dfff6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10623,6 +10659,126 @@
      "summary": "The message's rule (plan-review-stale) and every other wording are unchanged; tests pinned in status/tests.rs; one landing; no pool manifests moved.",
      "class": "within",
      "why": "Keeps scope to the asked fix; the three tests only fail if the one-reader agreement or the stub message is absent, so they enforce the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T381 (477's archive index named parts with no file: 097-T343-T343.md among them, found by T363's repair r450 on 2026-12-10)",
+    "### T381 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T381-merge-rule",
+     "summary": "The archive merge rule (merge.rs merged) now drops from the merged parts and every task's list a base part that either side renamed away or removed, and a task left naming no part leaves with it.",
+     "class": "within",
+     "why": "The task asks to find which merge dropped the part; the trace found the merge rule as the cause, and fixing the defect that lays dead index entries is the plain reading of a filed finding (FR-006, FIX AS WE GO). It covers T380's eject untick as the other way a part is dropped, the same defect, not new behavior."
+    },
+    {
+     "id": "T381-remove-dead-entries",
+     "summary": "The four dead entries found in 477's index (plan-done 097-T343, 115-T363, 118-T373; tasks-done 148-T343) are removed, 8 lines, with INDEX.md's counts corrected (147 to 144, 190 to 189).",
+     "class": "within",
+     "why": "Repairs the defect the task names; the scan of every specs/*/archive/index.json found these four and none elsewhere, so nothing found is left."
+    },
+    {
+     "id": "T381-lint-check-8",
+     "summary": "Spec lint gains check 8: each part an index names, in a record's parts or a task's list, must exist as a file under archive/, a missing one named at its index line with its fix; it runs over every spec file a tree touches (builder-checks, hand-in, push).",
+     "class": "within",
+     "why": "The task line asks that the archive check catch an index entry with no file. Running on touched spec files is not a narrowing: a merge that lays such an entry touches that index and is refused where it lands, and the one-off scan showed no existing dead entry elsewhere. The check only refuses an index entry with no file, the exact thing asked."
+    },
+    {
+     "id": "T381-exits-and-done",
+     "summary": "Red-first test replaying 1c5a609aa4's three indexes in small (fails on the old code), check 8's test, builder-checks clean; done measured by the jq scan of every archive index finding no entry without a file.",
+     "class": "within",
+     "why": "Verification that enforces the requested fix and its check; no new behavior or unrequested scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T372 (the fast track's archive merge said and left the two shapes the working-tree resolver folds and splits)",
+    "### T372 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T372-1",
+     "summary": "The fast track's tree merge folds (465 T05) and splits (465 T06) on blobs from the same merge::merged result the working-tree resolver uses",
+     "class": "within",
+     "why": "This is exactly the task line: give the tree merge the fold and split the resolver does. Within the GM's direction that follow-ups filed from 477 work are done (2026-12-10) and FR-006."
+    },
+    {
+     "id": "T372-2",
+     "summary": "feature_of and merge::cut_from (the resolver's strip) made public in the shared crate and reused by the fast track",
+     "class": "within",
+     "why": "Implementation route for the asked behavior; narrows nothing."
+    },
+    {
+     "id": "T372-3",
+     "summary": "A part folded whole is removed; a part folded in part is cut in its renamed copy or in place; a renamed same-name part is split from staging's blob (stage 2) and renumbered; a conflicted part the merged index names takes the incoming commit's blob (stage 3)",
+     "class": "within",
+     "why": "The mechanics of the fold and split the task asks for, so each task's box is in the archive once."
+    },
+    {
+     "id": "T372-4",
+     "summary": "A conflicted part the merged index does not name, or one a side lacks, is still reported with its path (the merge stops)",
+     "class": "within",
+     "why": "Neither of the two shapes the task names (a task archived on both sides, a same-name part both sides added). The task never asked the fast track to resolve other conflicts. The change only rewords the report to give the path."
+    },
+    {
+     "id": "T372-5",
+     "summary": "Checklist item 7: the tree merge judges a same-name part from the incoming commit's index rather than by the resolver's listed-over-merged-index test, pinned by a_twice_archived_task_in_a_part_not_renamed_is_cut_in_place",
+     "class": "within",
+     "why": "A difference from the resolver is not a finding (no exactness standard). It reaches the task's goal (each box once) on the in-place fold the resolver's test misreads, and a dedicated test pins it."
+    },
+    {
+     "id": "T372-6",
+     "summary": "Found and left: the working-tree resolver's own listed-over-merged test leaves a twice-archived task's box twice when the incoming side added no part; not fixed in T372, filed as T428 to land before T347",
+     "class": "within",
+     "why": "T372 was asked to fix the fast track's merge (task line), not the working-tree resolver, so leaving the resolver's pre-existing defect to its own task narrows nothing T372 was asked. It is a real defect (a wrong outcome: a box twice), and per the block it is filed as T428 with an ordering, not dropped. This ruling rests on that filing as the block states it; T428 is not in the bundle. The fix-before-the-next-step rule is written for a port's steps, and T372 is not a port step, so it does not reach this task. T372's own goal on the fast track is met: item 7 avoids the same misreading."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T383 (ten part numbers stood twice in 477's archive/plan-done of 117 files, observed 2026-12-10, method: T373's repair r451's listing of the archive)",
+    "### T383 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T383-D1",
+     "summary": "The tick numbers a new part after the highest number held, in the index or among the record's files on disk, in place of parts.len()+1.",
+     "class": "within",
+     "why": "Fixes the cause the finding asks for (a tick reusing a number already taken); the task line names 'make the tick's numbering read the files on disk' as a remedy, and the request files findings on this tooling into 477."
+    },
+    {
+     "id": "T383-D2",
+     "summary": "The merge's own renaming (merge.rs, numbered after the highest either side holds) is left unchanged.",
+     "class": "within",
+     "why": "The plan shows the merge already numbers correctly; the reuse came from the tick counting parts after a gap. Leaving correct code alone narrows nothing."
+    },
+    {
+     "id": "T383-D3",
+     "summary": "The duplicated numbers already in plan-done (ten numbers, twenty files) are not renamed; only the cause is fixed.",
+     "class": "within",
+     "why": "The task line offers 'renumber OR make the tick's numbering read the files on disk' and the plan takes the second. Tools find a part through the index alone, so no lookup fails: two files sharing a number in a finished-sections archive no review reads (FR-044) is a difference from convention, not a wrong outcome under the defect definition, so it is not a defect left. Renaming would also rewrite the index T381 is changing in the same archive."
+    },
+    {
+     "id": "T383-D4",
+     "summary": "The root cause of T381's lost part (merge 1c5a609aa4 losing 097-T343) is reported here and its index check left to T381.",
+     "class": "within",
+     "why": "Hand-off to the task that owns that check, not a defect dropped: T381 is open and builds it."
+    },
+    {
+     "id": "T383-D5",
+     "summary": "Done is a red-first test (gap plus a stray file on disk, tick writes 012 not 010) and builder-checks clean on rust/guard/shared; one landing; independent of T381.",
+     "class": "within",
+     "why": "Verification of exactly the fix asked for; enforcement of the request, not added scope."
     }
    ]
   }

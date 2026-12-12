@@ -403,8 +403,7 @@ fn a_brief_line_that_asks_to_build_on_another_task_s_commit_is_refused() {
 /// brief, 483 T11's repair r448, 477 T384 twice, 477 T399). Each passes; the lines that did ask (468 T265 to 484 T11's
 /// briefs) and a check-out, merge or cherry-pick of a named commit or task branch are still refused.
 fn build_on_misreads() {
-    let mut wrong = Vec::new();
-    for line in [
+    let mut wrong = [
         "Notes: the GM's words are in specs/477-lane-builder-followups/request.md (2026-12-10, \"we should judge the ratio of tasks \
          closed to tasks opened not as a single number only ... but by category\"). Existing tags to build on: [bugfix] (301 \
          tasks), [perf] (210), [blocking], [docs], [measurement], [tidy]; follow-ups already name their parent (\"Leaves open: X -> \
@@ -418,12 +417,11 @@ fn build_on_misreads() {
          POOL_TREES_KEPT_BUSY, re-cite its code exit), the conditional waiter (477 T397, building on b5) and the watchdog (477 \
          T398, building on b4) - write those two as rules whose code is still building",
         "The hand-in merges the task branch itself; check out the plan section first.",
-    ] {
-        if said(&brief("fix", line)) != Said::Pass {
-            wrong.push(line);
-        }
-    }
-    for line in [
+    ]
+    .into_iter()
+    .filter(|line| said(&brief("fix", line)) != Said::Pass)
+    .collect::<Vec<_>>();
+    wrong.extend([
         "From the coordinator: 468 T267 (cceae2bd0b, handed in) made it idempotent. Check that first and build on T267's change.",
         "It builds on 477 T04's change to state_parts (d26a809dec, handed in, on staging).",
         "From the coordinator: this builds on 477 T18 (handed in as ee62db4840, on staging).",
@@ -433,11 +431,11 @@ fn build_on_misreads() {
         "Cherry-pick 1b14839434 before you start.",
         "Then git merge task/477-T363 into the tree.",
         "Check out task/477-T363 and go on from there.",
-    ] {
+    ]
+    .into_iter()
+    .filter(|line| {
         let want = Said::BuildOn(marker("fix", 1, "T334", T271), line.chars().take(120).collect());
-        if said(&brief("fix", line)) != want {
-            wrong.push(line);
-        }
-    }
+        said(&brief("fix", line)) != want
+    }));
     assert_eq!(wrong, Vec::<&str>::new(), "{} misread", wrong.len());
 }
