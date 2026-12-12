@@ -3237,6 +3237,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
+  },
+  "### T416 (RN-191; the GM 2026-12-12 on the coordinator's routine wakes, 477 request/01)": {
+   "sha256": "a428c1504b99efdc76cf55be9a8839a61afdafe193ae8778959891b9745d0056",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T416 Approach (checklist part A)": {
+   "sha256": "f1d7ff01a1e522ca5be25dc4081a5cb9e5493ad2bdb9068f1dcc00481156415c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9850,6 +9862,272 @@
      "summary": "The GM's words are cited from request/01-2026-12-08-a-task-s-box-ticks-when-it.md where they are stored, not request.md.",
      "class": "within",
      "why": "Citation location only; the quoted words are the GM's 2026-12-12 status-line request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T416 (RN-191; the GM 2026-12-12 on the coordinator's routine wakes, 477 request/01)",
+    "### T416 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T416-knob",
+     "summary": "A new knob run-dispatch (session|runner), default session; the switch lands off and its trial (the after-measurement) is T421, which lands after T419 and T420.",
+     "class": "within",
+     "why": "The GM asked whether routine wakes should stop and the task line asks for wakes measured before and after; the GM's 2026-12-09 words ask that a process change be tried and measured. Landing the switch off with its trial filed keeps the two deferred gaps (T419, T420) unreachable at the default."
+    },
+    {
+     "id": "T416-scope-run-list",
+     "summary": "Only run-list tasks are dispatched by the runner; the session's hand make builder-brief path is unchanged, so a hand-briefed builder still reports on its finish.",
+     "class": "within",
+     "why": "The GM's own carve-in: reports make sense when 'you are specifically waiting for ... a particular task', and his summary wake is for 'a set of tasks in flight' - the run list is that set. A hand brief is the session choosing a particular task."
+    },
+    {
+     "id": "T416-pick",
+     "summary": "The runner's pick is make builder-next's (free_verdict with its memory, count and overlap refusals), taken only where the run list names it and its command is a make builder-brief; the brief runs as an ordinary one with the session's tree, memory and count checks.",
+     "class": "within",
+     "why": "Reuses the existing safety checks rather than relaxing any; adds no scope. (The block credits this constraint to 'the GM's notes on T416', which are not in the bundle's request.md; judged on the request alone it is within either way.)"
+    },
+    {
+     "id": "T416-start",
+     "summary": "A headless claude -p --agent builder started in the block's tree by the fix-up builder's start path, marker run-<feature>-<task>.",
+     "class": "within",
+     "why": "Mechanism for 'the freed tree gets the next task without a coordinator turn', which removes the GM's 'any time a task starts' wake."
+    },
+    {
+     "id": "T416-wake-nothing-owed",
+     "summary": "A hand-in (or stop before building) whose report says FOR THE SESSION: nothing owed writes an info owed line - no wake, summed at the next.",
+     "class": "within",
+     "why": "This is the routine report the GM asked not to be woken for."
+    },
+    {
+     "id": "T416-wake-owed",
+     "summary": "A report with an item for the session wakes (why run), naming report, output and tree.",
+     "class": "within",
+     "why": "Something owed is work the coordinator must do, not the status information the GM called pointless."
+    },
+    {
+     "id": "T416-wake-no-report",
+     "summary": "No hand-in or no report wakes.",
+     "class": "within",
+     "why": "A builder that ended without handing in leaves a task stalled; the GM's same-day passages on the stopped coordinator ask that such a condition wake it. Not routine information."
+    },
+    {
+     "id": "T416-wake-refused",
+     "summary": "A refused brief or failed start wakes once and is not retried under that run list.",
+     "class": "within",
+     "why": "Same class as no report: without the wake the run list stalls silently. Once, not repeated, keeps it from becoming a routine wake."
+    },
+    {
+     "id": "T416-wake-landed",
+     "summary": "The run list ticked whole on develop, then on origin/main, wakes once each (run-landed, keyed by the run's utc).",
+     "class": "within",
+     "why": "The GM's words: 'notified when they have all landed on develop or when they have all landed on main'."
+    },
+    {
+     "id": "T416-withdrawn-never-whole",
+     "summary": "A withdrawn task is no ticked box, so a run list holding one is never said whole: neither the develop nor the main run-landed wake fires for it; only the lane's drain wake (wake/drained.rs) wakes once as the lane empties.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It removes, for every run list holding a withdrawn task, the two notices the GM explicitly asked for, on an implementation argument (a withdrawn task has no ticked box). Nothing is impossible here: the project's own definition of done counts a box 'ticked or withdrawn' (477 FR-010), and a list whose every other task has landed is, for the GM's purpose ('the opportunity to say, Yep, I'm done'), done. The drain wake does not stand in for both: it is one wake keyed to the lane emptying, not to this run list, and the block does not say it fires on the list reaching main - so the main notice is lost, which is the coordinator-left-waiting outcome the GM's same-day stall passages ask to prevent. Fix: treat a withdrawn task as settled when testing a run list whole (ticked or withdrawn), so both wakes fire once every non-withdrawn task has landed on develop and on main, with a test pinning it."
+    },
+    {
+     "id": "T416-idle-clock",
+     "summary": "A live run builder holds the runner's idle clock.",
+     "class": "within",
+     "why": "Keeps the runner alive while its own builder runs; needed for the requested behavior, adds none."
+    },
+    {
+     "id": "T416-deferrals",
+     "summary": "Found and left: the session can still hand-brief a run-list pick in the runner's 5 s window (filed T419), and a run list set with no runner live starts nothing (filed T420); both land before T421's trial.",
+     "class": "within",
+     "why": "Sequencing inside the same feature, not a reduction of what is delivered: the knob defaults to session, so neither gap is reachable until the trial, and both are filed to land before it."
+    },
+    {
+     "id": "T416-measure",
+     "summary": "Baseline measured 2026-12-12 from the coordinator's transcript (151 wakes, 4.4 wakes and 1.18 builder-report wakes per task landed on main); after measured by T421 from the trial's days and the lane log's run-* moves.",
+     "class": "within",
+     "why": "The task line's 'measure the coordinator's wakes per landed task before and after'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T416 (RN-191; the GM 2026-12-12 on the coordinator's routine wakes, 477 request/01)",
+    "### T416 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T416-knob",
+     "summary": "A new knob run-dispatch (session|runner), default session; the switch lands off and its trial (the after-measurement) is T421, which lands after T419 and T420.",
+     "class": "within",
+     "why": "The GM asked whether routine wakes should stop and the task line asks for wakes measured before and after; the GM's 2026-12-09 words ask that a process change be tried and measured. Landing the switch off with its trial filed keeps the two deferred gaps (T419, T420) unreachable at the default."
+    },
+    {
+     "id": "T416-scope-run-list",
+     "summary": "Only run-list tasks are dispatched by the runner; the session's hand make builder-brief path is unchanged, so a hand-briefed builder still reports on its finish.",
+     "class": "within",
+     "why": "The GM's own carve-in: reports make sense when 'you are specifically waiting for ... a particular task', and his summary wake is for 'a set of tasks in flight' - the run list is that set. A hand brief is the session choosing a particular task."
+    },
+    {
+     "id": "T416-pick",
+     "summary": "The runner's pick is make builder-next's (free_verdict with its memory, count and overlap refusals), taken only where the run list names it and its command is a make builder-brief; the brief runs as an ordinary one with the session's tree, memory and count checks.",
+     "class": "within",
+     "why": "Reuses the existing safety checks rather than relaxing any; adds no scope. (The block credits this constraint to 'the GM's notes on T416', which are not in the bundle's request.md; judged on the request alone it is within either way.)"
+    },
+    {
+     "id": "T416-start",
+     "summary": "A headless claude -p --agent builder started in the block's tree by the fix-up builder's start path, marker run-<feature>-<task>.",
+     "class": "within",
+     "why": "Mechanism for 'the freed tree gets the next task without a coordinator turn', which removes the GM's 'any time a task starts' wake."
+    },
+    {
+     "id": "T416-wake-nothing-owed",
+     "summary": "A hand-in (or stop before building) whose report says FOR THE SESSION: nothing owed writes an info owed line - no wake, summed at the next.",
+     "class": "within",
+     "why": "This is the routine report the GM asked not to be woken for."
+    },
+    {
+     "id": "T416-wake-owed",
+     "summary": "A report with an item for the session wakes (why run), naming report, output and tree.",
+     "class": "within",
+     "why": "Something owed is work the coordinator must do, not the status information the GM called pointless."
+    },
+    {
+     "id": "T416-wake-no-report",
+     "summary": "No hand-in or no report wakes.",
+     "class": "within",
+     "why": "A builder that ended without handing in leaves a task stalled; the GM's same-day passages on the stopped coordinator ask that such a condition wake it. Not routine information."
+    },
+    {
+     "id": "T416-wake-refused",
+     "summary": "A refused brief or failed start wakes once and is not retried under that run list.",
+     "class": "within",
+     "why": "Same class as no report: without the wake the run list stalls silently. Once, not repeated, keeps it from becoming a routine wake."
+    },
+    {
+     "id": "T416-wake-landed",
+     "summary": "The run list ticked whole on develop, then on origin/main, wakes once each (run-landed, keyed by the run's utc).",
+     "class": "within",
+     "why": "The GM's words: 'notified when they have all landed on develop or when they have all landed on main'."
+    },
+    {
+     "id": "T416-withdrawn-never-whole",
+     "summary": "A withdrawn task is no ticked box, so a run list holding one is never said whole: neither the develop nor the main run-landed wake fires for it; only the lane's drain wake (wake/drained.rs) wakes once as the lane empties.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It drops, for every run list holding a withdrawn task, the notice the GM asked for ('notified when they have all landed on develop or when they have all landed on main'), and its stated ground is an implementation fact (a withdrawn task has no ticked box), not an impossibility, an implication of the GM's words, or a threat to the request's purpose. Treating a withdrawn box as settled is plainly possible - by analogy, this feature counts a box 'ticked or withdrawn' as done for closing (477 FR-010) - and a list whose every other task has landed is, for the GM's purpose ('the opportunity to say, Yep, I'm done'), done. The block offers the lane's drain wake as what remains, but shows it only as firing 'as the lane empties': nothing in the block ties it to this run list, or to the list reaching develop or main. Exceptions are presumed wrong and this one is not shown to leave the requested notice intact. Fix: treat a withdrawn task as settled when testing a run list whole (ticked or withdrawn), so the develop and main wakes fire once every non-withdrawn task has landed, with a test pinning it - or show that the drain wake is that notice for this list."
+    },
+    {
+     "id": "T416-idle-clock",
+     "summary": "A live run builder holds the runner's idle clock.",
+     "class": "within",
+     "why": "Keeps the runner alive while its own builder runs; needed for the requested behavior, adds none."
+    },
+    {
+     "id": "T416-deferrals",
+     "summary": "Found and left: the session can still hand-brief a run-list pick in the runner's 5 s window (filed T419), and a run list set with no runner live starts nothing (filed T420); both land before T421's trial.",
+     "class": "within",
+     "why": "Sequencing inside the same feature, not a reduction of what is delivered: the knob defaults to session, so neither gap is reachable at the default, and both are filed to land before T421's trial (an order the block states, not a guard on the knob)."
+    },
+    {
+     "id": "T416-measure",
+     "summary": "Baseline measured 2026-12-12 from the coordinator's transcript (151 wakes, 4.4 wakes and 1.18 builder-report wakes per task landed on main); after measured by T421 from the trial's days and the lane log's run-* moves.",
+     "class": "within",
+     "why": "The task line's 'measure the coordinator's wakes per landed task before and after'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T416 (RN-191; the GM 2026-12-12 on the coordinator's routine wakes, 477 request/01)",
+    "### T416 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T416-knob-default-session",
+     "summary": "A new run-dispatch knob (session|runner), default session, citing POOL_TREES_KEPT_BUSY; the trial at runner measured by T421 against the 2026-12-12 baseline.",
+     "class": "within",
+     "why": "The GM asked 'what do you think about that?' about dropping routine wakes, and on 2026-12-09 set the pattern for process changes: try it as a setting under a process ident, then measure it over days and tasks. A switch plus a measured trial is that pattern; nothing of the request is dropped."
+    },
+    {
+     "id": "T416-pick-is-builder-next",
+     "summary": "The runner takes the run list's next task as make builder-next's free-tree pick (free_verdict, its memory, count and overlap refusals first), only where the run list names it and its command is a make builder-brief.",
+     "class": "within",
+     "why": "The task line's 'briefs and dispatches the run list's next task as a tree frees'; using the existing pick and its checks is how, not a narrowing."
+    },
+    {
+     "id": "T416-ordinary-brief",
+     "summary": "The brief runs as an ordinary one (brief_as with no L7R_LANE_AGENT) so make builder-brief holds it to the session's tree, memory and count checks; a headless claude -p --agent builder starts in the block's tree by the fix-up builder's start path, marker run-<feature>-<task>.",
+     "class": "within",
+     "why": "Implements the runner dispatching without the coordinator while keeping the same guards the session's dispatch has."
+    },
+    {
+     "id": "T416-nothing-owed-is-info",
+     "summary": "A builder's end read from its REPORT: handed in or stopped with FOR THE SESSION: nothing owed writes an info line (no wake); an item, no hand-in or no report wakes (why run).",
+     "class": "within",
+     "why": "Directly the GM's 'not have that stuff report to you unless...' and the task line's 'wakes the coordinator only when its report owes the session something'."
+    },
+    {
+     "id": "T416-refusal-wakes-once",
+     "summary": "A refused brief or failed start wakes once and is not retried under that run list (run-refused).",
+     "class": "within",
+     "why": "A refusal is something owed the session (the task line names it); one wake and no retry loop serves the request's purpose of fewer pointless turns."
+    },
+    {
+     "id": "T416-landed-develop-and-main",
+     "summary": "The run list ticked whole on develop, then on origin/main, wakes once each (run-landed, keyed by the run's utc).",
+     "class": "within",
+     "why": "The GM: 'notified when they have all landed on develop or when they have all landed on main'. Two wakes, one per landing, are his words; the task line's 'one summary wake' is a paraphrase his words do not narrow."
+    },
+    {
+     "id": "T416-withdrawn-counts-settled",
+     "summary": "A withdrawn task counts as settled for the run-landed wakes, since make task-withdraw ticks its box with ' Withdrawn <date>: <why>' appended (task_withdraw.rs, pinned by a test).",
+     "class": "within",
+     "why": "Replaces round 2's NOT LEGITIMATE decision (a list holding a withdrawn task never said whole, so the GM's landed-wakes never fired for it). A withdrawn task will never land, so treating it as settled is what lets 'notified when they have all landed' happen for every run list; the narrowing is gone."
+    },
+    {
+     "id": "T416-idle-clock",
+     "summary": "A live run builder holds the runner's idle clock (runner.rs).",
+     "class": "within",
+     "why": "Needed so the runner that watches the builder's end is alive to read it; mechanism of the request."
+    },
+    {
+     "id": "T416-session-path-unchanged",
+     "summary": "The session's make builder-brief path is unchanged.",
+     "class": "within",
+     "why": "The GM asked about fewer wakes, not about removing the coordinator's ability to dispatch; keeping hand dispatch preserves nothing he asked to change."
+    },
+    {
+     "id": "T416-baseline-and-T421",
+     "summary": "Before: 151 wakes on 2026-12-12 (one-shot, dated, method stated), 4.4 wakes and 1.18 builder-report wakes per task landed on main; after measured by T421 from the lane log's run-* moves.",
+     "class": "within",
+     "why": "The task line and the GM's 2026-12-09 measure-then-review guidance. Figures carry a date and method; 97 = 78+17+1+1 and 151/34 = 4.44, 40/34 = 1.18 check."
+    },
+    {
+     "id": "T416-hand-brief-race-to-T419",
+     "summary": "The session can still hand-brief a run-list pick in the runner's 5 s window (two builders in one tree); left to T419, which lands before T421.",
+     "class": "within",
+     "why": "Not a part of the request dropped: it is a defect of the runner setting only, which defaults to session, and the same feature fixes it in a task sequenced before the trial; the work is split across tasks, not narrowed."
+    },
+    {
+     "id": "T416-no-runner-to-T420",
+     "summary": "A run list set while no lane runner lives starts nothing; starting the runner from make pool-run and ALREADY_BUILT= left to T420, which lands before T421.",
+     "class": "within",
+     "why": "Same as T419: inert at the default, fixed within this feature before the trial measures the knob; nothing the GM asked for is excluded."
+    },
+    {
+     "id": "T416-new-behavior-not-defect",
+     "summary": "Classified as new behavior, red-first (7 of 8 stubbed tests failed, 2026-12-12, method stated); green is the module's tests and both crates' whole runs.",
+     "class": "within",
+     "why": "Process of building; no scope change."
     }
    ]
   }

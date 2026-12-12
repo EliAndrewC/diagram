@@ -19,6 +19,11 @@
 //!   user-level Stop hook's waiter - sent TERM, then KILL a minute on, each logged; and (477 T09, `dispatch/builder/tier.rs`'s
 //!   `reap`) the correctness tier's repair builder past its grace after its hand-in answered every task its brief named.
 //!
+//! - `run-dispatch`, `run-ended`, `run-refused` and `run-landed` (477 T416, `crate::dispatch::run`): at the `run-dispatch` knob's
+//!   `runner`, the run list's next task briefed into a freed pool tree and its builder started headless; its end read from its
+//!   report, waking the session only where the report owes it something; the run list ticked whole on `develop`, then on
+//!   `origin/main`, said once each.
+//!
 //! NOT MADE HERE: the fix-up's builder brief (the fix-up's `owed` line, with its head start, 468 T60) still wakes the session - a
 //! builder is a pool tree's agent the coordinator briefs and reads the report of, a further step than a tier-cycle agent (468 T81).
 
@@ -61,6 +66,14 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     // 477 T05: an agent the runner started that outlives its work (its reply recorded, its commit arrived or its batch ended) -
     // ended past its grace, the reap logged
     let env = |k: &str| l7r_shared::env::opt(k);
+    // 477 T416: at `run-dispatch` `runner`, a run-list builder's end read from its report (a wake only where it owes the session),
+    // the run list's landing said once a branch, and the run list's next task briefed into a freed tree and started
+    made.extend(crate::dispatch::run::sweep(
+        common,
+        &env,
+        now,
+        Path::new("/proc"),
+    ));
     let grace = crate::dispatch::reap::grace(&env);
     made.extend(crate::dispatch::reap::reap(
         common,

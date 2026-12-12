@@ -83,6 +83,12 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T423 [kind: structural/tooling] a row-index CLAUDE.md is no rolling series (RN-190, T411's left half): rust/gate/crates/*/CLAUDE.md and their guide/ parts grow one row a task (lane-382: rust/gate/crates/lane/CLAUDE.md past the bar ejected 477 T151; land/CLAUDE.md 16,155 bytes on 2026-12-12) and are split by hand (468 T281); declare them a series in docs/settings/md-rolling.jsonl with a tool that moves a topic's rows into its guide/ part where the row is written, or the hand-in's md-size refusal (477 T411, hand_in/md_size.rs) stays their only guard
       research: rendering
+- [ ] T419 [kind: mechanism/tooling] the run list's picks kept from the session at run-dispatch=runner (477 T416's follow-up): make builder-next, the pool-idle Stop and make lane-wait's offer wake still name a run-list pick the lane's runner takes within its 5 s poll (rust/gate/crates/lane/src/dispatch/run.rs), so a session that hand-briefs it in that window hands the task's held tree back to a second builder; pass such a pick over as the runner's (as repairs::runner_owned passes the runner's repairs) while a runner lives
+      research: rendering
+- [ ] T420 [kind: mechanism/tooling] a run list set with no lane runner alive starts nothing at run-dispatch=runner (477 T416's follow-up): rust/gate/crates/lane/src/dispatch/run.rs runs only in the runner's sweep, and the runner starts at a hand-in (runner.rs on_hand_in) and idles out LANE_IDLE_S (3600 s) after the last - so make pool-run over idle trees, or a tree freed by a release with no hand-in, waits for the session's hand brief; start the runner from make pool-run and make builder-done ALREADY_BUILT= where the knob is runner
+      research: rendering
+- [ ] T421 [kind: local/tooling] measure 477 T416's run-list dispatch after its trial (make tiers SET=run-dispatch=runner): the coordinator's wakes per task ticked on origin/main (its transcript's user entries that are no tool result, by kind, against git log origin/main's ticked commits) beside 2026-12-12's baseline of 151 wakes, 40 builder-report wakes (6 nothing owed) and 34 tasks ticked on main, and the lane log's run-dispatch, run-ended (owes true/false), run-refused and run-landed moves
+      research: rendering
 - [ ] GM review (make gm-reviewed F=477) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

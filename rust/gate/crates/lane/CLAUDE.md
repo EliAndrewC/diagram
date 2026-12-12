@@ -14,6 +14,7 @@ with when to load it - a new entry goes in its topic's part:
 |---|---|
 | this file | every other row |
 | [`guide/01-first-pass-rows.md`](guide/01-first-pass-rows.md) | a first-pass row placed on a batch's changes (`attribute.rs`) and the stop on one naming no change (`runner/run/unowned.rs`, `unowned/`) |
+| [`guide/02-run-list-rows.md`](guide/02-run-list-rows.md) | the run list taken by the runner at `run-dispatch=runner` (`dispatch/run.rs`, 477 T416) |
 
 | crate | look here when | builds on |
 |---|---|---|
