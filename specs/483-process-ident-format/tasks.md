@@ -43,6 +43,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
 - [ ] T42 [kind: docs/tooling] the builder-stop hold (rust/guard/src/guards/builder_stop_hooks.rs, 451 T84, T83's background rule 464 T83) and make decide's deferral form (rust/gate/crates/plan/src/plan/lint/deferral.rs, 451 T17, DEFER_FORM_OK: 36 escapes logged under plan-gate since 2026-11-28) cite no process ident; 481 T16 sorted their guard-table rows into PLAN_REVIEWED_BEFORE_TICK's history, which 483 T40's conversion ruled out of that decision (its other_holds rule) - give each its own ident or home at the roll-out
       research: rendering
       folded in: make decide's lint (rust/gate/crates/plan/src/plan/lint.rs: a GM quote, a figure the request lacks, the GM's words only on the task line, every finding in one run) cites no process ident either; 483 T45 ruled it out of PLAN_REVIEWED_BEFORE_TICK (other_holds) - its home with the deferral form's
+- [ ] T47 [kind: docs/tooling] the third trial's second and last process-format fix round on PLAN_REVIEWED_BEFORE_TICK (stopping rule): the 15 findings of run 2 (/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/prbt-pf-verdict-2.md), 4 of them tested behaviors still unstated - each from its source; then the session runs the one decision quiz the GM asked for
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
