@@ -51,6 +51,8 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [x] T52 [kind: local/tooling] flaky: rust/gate/crates/lane/src/watchdog/tests.rs's the_command_refuses_a_second_and_wakes_over_a_due_owed_item failed once in a whole-crate run (2026-12-12, 483 T48's builder-checks: 1060 passed, 1 failed; 'one already runs ... watchdog.lock is held' after drop(held), left 2 right 0) and passed 3 of 3 alone - likely the lock's fd inherited by a child another test forked meanwhile (no CLOEXEC), holding the flock past the drop; the red run kept at /diagram/.git/l7r-events/rust-failed/1797093583-rust-gate-crates-lane-74886.txt (found by 483 T48) Withdrawn 2026-12-12: already built - 8dfd73e2f8 (lane-428 fix-up r467, on develop and staging): the watchdog CLI test lets its held lock go by flock -u before the drop; the red run (11:39) predates it (12:20). Under 22-core CPU load with a forking companion test: drop-only 28 of 50 red, flock -u 0 of 50 red
       research: rendering
+- [ ] T53 [kind: local/tooling] the next single-decision trial (the GM, 2026-12-12): after 485 T01-T04 land, convert ONE new process decision with 485's conversion procedure (its source notes, cheap checks first, process-format, the quiz sample), measure wall clock by phase against 483 T33's 50.5 min, and report to the GM before any batch of five
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

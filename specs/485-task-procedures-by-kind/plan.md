@@ -44,8 +44,9 @@ and the root `Makefile`. Single-artifact target, performance goals and bookends:
 **D1 - the kind on a task (US1 scenario 3, FR-003; how is the plan's).** The tag is `[procedure: <name>]`, written after a task
 line's leading tags beside `[kind: <change kind>/<domain>]`; the word "procedure" keeps it apart from 477 T343's change kind and the
 brief's KIND= (this plan's choice). The first name is `process-decision-conversion`. One reader in the shared crate,
-`l7r_shared::procedure`, lists the procedures and reads a line's tag; `make task-add PROCEDURE=<name>` writes it, refusing a name
-with no procedure file; `make queue-add` copies the line's tag into the entry as `procedure=<name>`, refusing a `PROCEDURE=` that
+`l7r_shared::procedure`, lists the procedures and reads a line's tag; `make task-add PROCEDURE=<name>` writes it. It accepts a
+name with a procedure file, or one of US3's list with none yet (`research`, `implementation`, `tooling`, `documentation`), whose
+task runs the default (FR-002, Edge Cases); it refuses only a name with neither. `make queue-add` copies the line's tag into the entry as `procedure=<name>`, refusing a `PROCEDURE=` that
 differs from the line. A line with no tag runs the default (FR-002).
 
 **D2 - the procedure file (US1 scenario 1, FR-001; where is the plan's).** `docs/process/procedures/<name>.md`, three `## `
@@ -57,16 +58,16 @@ skip). `docs/process/procedures/CLAUDE.md` holds US3's list (T05).
 
 **D3 - the brief (US1 scenario 3, SC-003).** `make builder-brief` reads the task's tag. For a procedure replacing the plan review,
 its standing block prints the procedure file's three parts in place of its plan-section, `make decide` and plan-review lines, and
-its STOP POINT line reads: hand in; the close-out is the session's. A default task's block is unchanged byte for byte, held to a
-test against a fixture of today's output. `scripts/container/builder/common.md` gains a paragraph THE PROCEDURE beside THE REVIEW
+its STOP POINT line reads: hand in; the close-out is the session's. A default task's block is held to a test that it still carries
+its plan-section, `make decide` and plan-review lines and today's STOP POINT, and none of a procedure's text (FR-002, SC-003). `scripts/container/builder/common.md` gains a paragraph THE PROCEDURE beside THE REVIEW
 TIER saying so.
 
 **D4 - the opening check (US2 scenario 1, FR-006).** `make builder-brief` runs the procedure's opening check before it takes the
 pool tree, so before any edit; a refusal names the task and the default (re-file without the tag), with no escape (the spec gives
 none). For `process-decision-conversion`: the task line names exactly one ident in backticks that is a `docs/process/<IDENT>/`
 directory at the tree's base, and each path of the queue entry's `files=` is under that directory, is a file carrying a
-`PROCESS: <IDENT>` citation, or is one of the paths a conversion writes beside them: its source notes (D9) and the
-feature's own `specs/<feature>/` files. A diff that grows past that scope later is caught by the close-out recorder (D6).
+`PROCESS: <IDENT>` citation, or is the feature's own `specs/<feature>/` files, which the conversion's records write (its
+source notes are outside the tree, D9). A diff that grows past that scope later is caught by the close-out recorder (D6).
 
 **D5 - the gates (US1 scenario 4, FR-004; the hold's place, left to the plan, settled here).** The change is made where the plan
 crate judges a review owed, `rust/gate/crates/plan/src/plan/status.rs` (`owed_for`, `owed`, its record `plan-review.json`): for a
@@ -80,8 +81,9 @@ task, beside 461 T171's tier return, and the hand-in (`make builder-done`) asks 
 quiz are dispatches the session makes after the hand-in (483 T33's brief; 483 T36's line, "agent dispatches a builder may not
 make"), so a hold at the stop or the hand-in would wait on what cannot run yet. The hold therefore sits at the tick, the push and
 the landing's first pass alone. `make decide` for such a task prints that its procedure replaces the plan review, names the
-close-out command, writes nothing and exits 0. Past review tier `builder`, the tier's batched review leaves out a task whose
-close-out is recorded. T04 reruns the spec's search (US1 scenario 4) at its base and lists each caller with its handling in its
+close-out command, writes nothing and exits 0. Past review tier `builder`, the tier's batched review leaves out every task whose
+procedure replaces the plan review, recorded or not; the tick, the push and the landing still hold it until its close-out is
+recorded. T04 reruns the spec's search (US1 scenario 4) at its base and lists each caller with its handling in its
 Done line; one it finds beyond these is handled the same way, through `plan decided` or quiet. T04's line carries
 `` changes `PLAN_REVIEWED_BEFORE_TICK.tick_held` ``, `` changes `PLAN_REVIEWED_BEFORE_TICK.push_held` `` and `` changes
 `PLAN_REVIEWED_BEFORE_TICK.reviewer_records` ``, and that ident's `history.md` gains the entry `check process-idents` asks.
@@ -90,9 +92,10 @@ Done line; one it finds beyond these is handled the same way, through `plan deci
 T=<task> FORMAT=<verdict file> QUIZ=<summary.md>|unsampled TRIAGE=<claims-triaged reply>` writes the task's row into its
 `plan-review.json` in the verdict's form, `as: procedure` and its evidence paths, after checking each: FORMAT's verdict is the
 last of the stopping rule's runs and passes, or an arbiter ruling of accept is named; QUIZ's summary reads the bar PASS, or
-`unsampled` is allowed by D7; TRIAGE names the ident's process claims; and the task's diff touches the ident's directory and, in
-any other file, comment lines alone (lines opening `//`, `#` or `<!--`, a GUESS of what a citing comment is), past the paths
-D4 admits beside them (the source notes, the feature's `specs/<feature>/` files) and `docs/process/claims-index.json`, which the
+`unsampled` is allowed by D7; TRIAGE names the ident's process claims; and the task's diff holds to D4's scope: each touched file
+outside the ident's directory is in the queue entry's declared `files=` or carries the ident's `PROCESS: <IDENT>` citation, and
+changes comment lines alone (`//` in a `.rs` file, `#` in a shell, Makefile or Python file, `<!--` in a `.md` file, a GUESS of
+what a citing comment is), past the feature's `specs/<feature>/` files D4 admits and `docs/process/claims-index.json`, which the
 triage's record writes. A refusal names the
 evidence missing; there is no escape, as `reviewer_records` has none.
 
@@ -111,12 +114,17 @@ in parallel; T03 (the brief and the opening check) and T04 (the gates and the re
 conversion kind; 483's next single-decision trial waits on all four. T05 (US3's list and reading, to the GM) after T04. T06
 (SC-004's measurement) waits on that 483 trial's landing.
 
-**D9 - the working checklist's steps (US2 scenario 2).** Source notes: `specs/<feature>/source-notes/T<n>.md`, one line a reason
-- the reason in a phrase, its source (feature and task, commit, ruling) and where in it - committed with the conversion and named
-in each fix round's brief. Cheap checks first: `l7r-gate check process-idents` and `check md-size` run alone before `make quick`.
-Where 477 T410 or T409 lands a tool or a path for either, the procedure file names it instead (US2 scenario 2's last line).
+**D9 - the working checklist's steps (US2 scenario 2).** Source notes: 477 T410 has landed (7b8509d928) process-format.md's `source_notes` rule -
+the converting builder writes `<git common dir>/l7r-handoffs/<feature>-<task>-sources.md` before it hands in, outside the tree,
+the builder's and never the ident's, and `make builder-brief` names it in that task's later briefs
+(`rust/gate/crates/task/src/builder_brief/handoffs.rs`). The procedure file names that rule and path (US2 scenario 2's last
+line); it is in no diff. Cheap checks first: `l7r-gate check process-idents` and `check md-size` run alone before `make quick`;
+where 477 T409, still open, lands a tool for it, the procedure file names it instead.
 
 ## Review history
+
+- 2026-12-12, round 1: CHANGES REQUIRED, 5 items (source notes at T410's path; unfiled kinds run default; diff held to declared scope; batched review skips every procedure; default brief checked, not byte-matched), applied.
+- 2026-12-12, round 2: FAITHFUL.
 
 ## Task sections
 
