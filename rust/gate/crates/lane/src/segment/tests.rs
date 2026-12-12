@@ -8,17 +8,14 @@ use serde_json::json;
 
 use crate::lane::tests::ask;
 
-/// The line after its head, `<Y> / <X> builders active` (470 T150, 477 T417; `slots`' own tests read its counts), nothing outside
-/// a repository.
+/// The line after its builder slots (470 T150, the knob's default here; `slots`' own tests read them), nothing outside a repository.
 fn segment(dir: &Path) -> String {
     let said = ask(&["segment"], dir);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    let rest = said
-        .stdout
-        .split_once(super::SEP)
-        .filter(|(head, _)| head.ends_with(" builders active"));
+    let head = slots::head(4);
+    let rest = said.stdout.strip_prefix(&head);
     assert!(said.stdout.is_empty() || rest.is_some(), "{}", said.stdout);
-    rest.map(|(_, r)| r.to_owned()).unwrap_or_default()
+    rest.unwrap_or_default().to_owned()
 }
 
 /// 470 T162: a hand-in as `make lane` reads it - a commit with a subject of its own (one main's commit shares reads as carried
@@ -986,7 +983,6 @@ fn lane_214_reads_its_review_ended_at_its_reply_and_each_gate_run_after_the_firs
     assert_eq!(got, want);
 }
 
-mod active;
 mod held;
 mod kept;
 mod queued;

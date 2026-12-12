@@ -2,18 +2,15 @@
 //! at a glance what runs): ONE short line for the status line's project segment (`scripts/statusline-segment`, run by the user-level
 //! `usage_cap.py` every 15 s in each tree), in the GM's words and shape (470 T127, T129; `docs/process/process-decisions.md`, "The two stages
 //! are PROMOTION and VALIDATION") - e.g.
-//! `2 / 3 builders active · 3 promoting since 11:55 (checking), 2 queued · 6 validating since 11:50 (gate + review)`.
-//! No batch id, never "tier", a tier number or "b <n>";
+//! `3 build slots · 3 promoting since 11:55 (checking), 2 queued · 6 validating since 11:50 (gate + review)`.
+//! No batch id and no count of the builders active (the GM sees builders as subagents), never "tier", a tier number or "b <n>";
 //! `, <m> queued` only where m > 0 (the GM: no `0 waiting`; 470 T155, the GM 2026-12-05: "queued", not "waiting"):
 //!
-//! - THE BUILDERS FIRST (470 T150; the GM 2026-12-05: "before showing me the promoting stats and the validating stats, I would
-//!   like to see something like 3 builder slots"; 470 T155, the GM the same day: "build", not "builder", read `<n> build slots`
-//!   until 477 T417, the GM 2026-12-12: "instead of X build slots, it will say Y / X builders active"): `<Y> / <X> builders
-//!   active` ([`slots`]) - X the count the system allows as `l7r_shared::builder_queue::builders` reads it (the recorded count,
-//!   `make builders-set`, lowered to the living sampler's stepped one, `L7R_BUILDERS` over both; the sampler's liveness from its
-//!   pid file and `/proc`'s `stat`, no `ps`), Y the builders working now ([`active`]): the builders' trees the pool's registry
-//!   holds, a repair's the lane's runner briefed among them, whose holder wrote a line of the event log within 15 minutes - a
-//!   dead builder's tree, still held, is none;
+//! - THE BUILD SLOTS FIRST (470 T150; the GM 2026-12-05: "before showing me the promoting stats and the validating stats, I would
+//!   like to see something like 3 builder slots"; 470 T155, the GM the same day: "build", not "builder"): `<n> build slots`,
+//!   `1 build slot` in the singular ([`slots`]) - the count the system allows as `l7r_shared::builder_queue::builders` reads it (the recorded count, `make builders-set`, lowered to the living
+//!   sampler's stepped one, `L7R_BUILDERS` over both), read from files (the sampler's liveness from its pid file and `/proc`'s
+//!   `stat`, no `ps`), never the builders active;
 //! - PROMOTION (staging -> develop), the correctness runner's last snapshot: `<n> promoting since HH:MM (<state>), <m> queued`, its
 //!   state `checking`, `finding the bad commit` (a red's placing or bisection), `rechecking` (the snapshot after an ejection),
 //!   `stuck` (a red no change can be ejected for, waiting for staging to move) or `stopped` (its runner's `stop` line, 470 T126)
@@ -60,7 +57,7 @@
 //! reads it waiting.
 //!
 //! FROM FILES AND REFS ALONE (no make, no cargo, no network; the coordinator: never `ps`): the registry, the switch record and the
-//! sampler's step and pid file (470 T150), the event log's recently written ends (477 T417, [`active`]), a hold of the lane's tree's lock (470 T156: the holder's name in `land-alone.lock`, its
+//! sampler's step and pid file (470 T150), a hold of the lane's tree's lock (470 T156: the holder's name in `land-alone.lock`, its
 //! `pid` still under `/proc/<pid>`, the lock file's mtime its start), the lane's log read from its end, `make lane`'s git reads, one
 //! `git rev-list --count`, and `date` for each start shown. Outside any repository it prints nothing. Neither runner's liveness
 //! is otherwise read (it is `/proc`'s; `make lane-wait` says a dead runner). THE STATUS LINE NEVER WAITS FOR IT (470 T162,
@@ -101,7 +98,7 @@ pub fn line(common: &Path, cwd: &Path) -> String {
     let lines: Vec<&str> = text.lines().rev().collect();
     let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
     [
-        slots(active(common), builder_queue::builders(Some(cwd))),
+        slots(builder_queue::builders(Some(cwd))),
         promotion(&lines, common, cwd),
         validation(
             &lines,
@@ -151,14 +148,10 @@ fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
     (done.status.success() && !said.is_empty()).then_some(said)
 }
 
-/// The line's head (470 T150; 477 T417, the GM's form): `<active> / <n> builders active`, "builders" whatever the counts.
-fn slots(active: usize, n: usize) -> String {
-    format!("{active} / {n} builders active")
-}
-
-/// The builders working now under `common` (477 T417, [`active::count`]).
-fn active(common: &Path) -> usize {
-    active::count(common, std::time::SystemTime::now())
+/// The line's head (470 T150, T155): `<n> build slots`, `1 build slot` in the singular.
+fn slots(n: usize) -> String {
+    let s = if n == 1 { "" } else { "s" };
+    format!("{n} build slot{s}")
 }
 
 /// The queued count's tail: `, <m> queued` (470 T155), nothing where none waits (the GM, 470 T129: no `0 waiting`).
@@ -619,7 +612,6 @@ fn replied(x: &Value, replies: &[Value]) -> bool {
     })
 }
 
-mod active;
 pub(crate) mod kept;
 mod rebuild;
 mod stuck;
