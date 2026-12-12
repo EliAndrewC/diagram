@@ -47,6 +47,10 @@ Every task is tooling or documentation, so every task is `research: rendering`. 
       research: rendering
 - [ ] T48 [kind: docs/tooling] two process-format additions from the third trial's quiz (2026-12-12): every quantity the card or why.md names states its value and its basis (a GUESS or a measurement, as history.md says) - the texts cap's prune order and GUESS stood only in history.md, a tested behavior the T44 check had in its bundle; and ident.json's measurement agrees with what the code and history cite (its null beside the code's 728 KB sizing comment made the control reader confidently wrong); plus the withdrawal of 451 T261 into PLAN_REVIEWED_BEFORE_TICK's history.md, and 477 T398's plan section and judge.rs stop attributing the session's words ('a dispatch, a filing, an owed item closed') to the GM
       research: rendering
+- [ ] T49 [kind: local/tooling] make builder-done hands in a section declaring **Wording only.** whose tree changes files outside specs/, dev/ and a glossary entry; only make tick refuses it (rust/gate/crates/task/src/wording.rs refusal, its sole caller tick/refusal.rs:517), after the lane ran: 483 T47's hand-in (6db4007da4, docs/process/PLAN_REVIEWED_BEFORE_TICK/ changed) was ejected at lane-427 as repair r466 - ask the same check at the hand-in's first pass, the tree's changed paths in place of the commits since task-start
+      research: rendering
+- [ ] T51 [kind: local/tooling] review-tier staged-to-develop may owe no review anywhere: the only code that asks the tier review, rust/gate/crates/lane/src/runner/run/snapshot/review.rs asked_here, asks it at develop-to-main alone (read 2026-12-12), while a builder past the builder tier writes no plan section (common.md REVIEW TIER) - confirm whether a staged-to-develop review runs at the check batch; if none, wire it or refuse the value; raised by 483 T47's plan review (PLAN_REVIEWED_BEFORE_TICK why.md calls the push's exclusion unexplained)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=483) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

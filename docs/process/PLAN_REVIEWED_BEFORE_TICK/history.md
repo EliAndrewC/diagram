@@ -43,7 +43,8 @@
   through the incident the gate exists for (243 research R1).
 - **Taken**: no exemption, in `tick_held`; the GM accepted the cost for older specs the same day, his words in 239's
   `request.md`.
-- **Reopens**: pushes held on a feature numbered below 243 above 10% of the last 50 landed tasks, a GUESS (483 T45).
+- **Reopens**: pushes held on a feature numbered below 243 (`make guard-log GUARD=plan-gate`), each taken as a task of its
+  own, so a bound, above 10% of the last 50 landed tasks, a GUESS (483 T45).
 
 ## A plan's verdict: one for the whole plan, or one per block (2026-10-13, 375 amendment 11, FR-043, D60)
 
@@ -73,6 +74,17 @@
 - **Taken**: the tasks ticked, the scope 477 T311 and T317 later narrowed further (below).
 - **Reopens**: an open task's section landing unreviewed.
 
+## A bundle of small tasks: one section a task, or one shared section (2026-11-22, 451 T141)
+
+- **Weighed**: every task its own section, decision and review, against a bundle of small tasks sharing one section
+  (`### T05, T06, T07`), one `make decide` dispatch judging every task in it and one verdict recorded under each.
+- **Rejected**: a section a task: each task paid the whole fixed cost - a builder reading in, a replay, a closing run, a
+  12-item section, `make decide`, review rounds, a landing - whatever its fix's size, where the GM asked that small defects be
+  bundled and worked at the same time (451 T141's line, his words of 2026-11-22).
+- **Taken**: the bundle's section each member's, in `tick_scope`; `make decide` refuses a member that keeps a section of its
+  own (451 T141).
+- **Reopens**: one member's decision passed unjudged under a verdict the reviewer gave the bundle's others.
+
 ## An escape where the gate owes nothing: honored and recorded, or dropped (2026-11-26, 451 T262)
 
 - **Weighed**: honoring `PLAN_REVIEW_OK` before the gate is asked, against asking the gate first and dropping an escape it does
@@ -81,6 +93,29 @@
   of 12 replays, and 155 of the 160 escape records of 2026-11-25/26 named a cause the gate never had (451 T262).
 - **Taken**: `escape_when_held`, an honored escape's record carrying the blocks held.
 - **Reopens**: an escape needed where the gate reports nothing owed.
+
+## A withdrawn task's removed stub: owed as any removed block, or nothing (2026-11-26, 451 T359, D15b)
+
+- **Weighed**: the unfilled stub `make task-withdraw` removes owed as any removed block, against owing nothing; and the
+  exemption read from the box's `Withdrawn` form alone, against the removed block's earlier text being the template's.
+- **Rejected**: owed as any removed block: a filed task found a duplicate or no defect had no way out but a full landing that
+  asked a review of nothing - `make land` refused 451 T322, T323, T356 and T358 for unfilled plan stubs (451 T359).
+- **Rejected**: the box's form alone: a filled block removed beside a hand-written `Withdrawn` box is a decision taken away
+  unreviewed (451 plan D15b, its test `a_withdrawn_form_box_whose_filled_block_was_removed_is_still_answered_for`).
+- **Taken**: the stub exempt where the history shows its earlier text was the template's, in `blocks_judged`; with no earlier
+  text found, owed (2207da07bc).
+- **Reopens**: a filled section removed under a withdrawn box and passed as a stub.
+
+## A task built inside another's section: its stub owed, or the host's review answering (2026-11-26, 451 T307 part 2)
+
+- **Weighed**: a filed task whose work was built inside another task's reviewed section owing its own section and review,
+  against the host's section naming it in a `Built here: T<n> - <what>` line its review rules on, the task's stub then
+  removed as a withdrawn one's is.
+- **Rejected**: its own section: such a task had no way out - its stub unfilled, its tick was refused, and `make
+  task-withdraw` refused it for its carried code (451 T393 in T391, T398 in T394, T366 in T359, T395 in T313, T410 in T308,
+  2026-11-26/27; `rust/gate/crates/plan/src/plan/inside.rs`).
+- **Taken**: the `Built here:` line, in `blocks_judged` and `tick_scope` (its host's section), 22bfbec23c.
+- **Reopens**: a `Built here:` line naming work its host's section did not hold.
 
 ## An unwritten task stub: owed in every review, or at its own tick alone (2026-11-27, 451 T462)
 
@@ -97,13 +132,23 @@
 - **Taken**: `TEXTS_CAP`, 4 MiB, a GUESS, in `blocks_judged`.
 - **Reopens**: refetches of pruned texts showing in a tick's time.
 
+## A block a split moved: owed as removed, or read where it went (2026-11-27 to 2026-12-12, 451 T537, 477 T238, T384)
+
+- **Weighed**: a block moved unchanged into `plan-done.md`'s archive parts or a `plan/` part owed as a removed block, against
+  every reader reading the plan and its archive whole, parts included, so a moved block is still found.
+- **Rejected**: owed as removed: the splits move text for size alone, never changing it - the archive cut into parts a
+  session can read safely (451 T537), the open plan rolled over past the md-size bar (477 T238), and a plan whose head alone
+  was past the bar, which held 483 T15's landing (477 T384).
+- **Taken**: the parts read as the whole, in `blocks_judged` (8a03954cd4, 92b096e834, 8900077c8b).
+- **Reopens**: a block changed in its move and read as moved unchanged.
+
 ## The tick's check: at the landing alone, or at the hand-in too (2026-11-27, 461 T06, T08)
 
 - **Weighed**: the plan review asked at the landing's tick and first pass alone, against the hand-in's first pass in the
   builder's tree asking each task's tick check as well.
 - **Rejected**: the landing alone: the night's 19 refusals before a gate were plan review owed 6, audit entry 5, tripwire 4,
   ledger row 3 and unclear 2, all but the tripwire a builder's to answer, and each reached the landing (461 plan D4).
-- **Taken**: `tick_held` asked by `make builder-done`'s first pass too, over the working tree against the hand-in base,
+- **Taken**: `tick_held` and `push_held` (its `plan-gate.sh`) asked by `make builder-done`'s first pass too, over the working tree against the hand-in base,
   refused with its command and nothing committed (461 T06, T08).
 - **Reopens**: a hand-in refused on a block its builder cannot answer.
 
@@ -130,8 +175,11 @@
 
 - **Weighed**: each builder's plan section reviewed before its hand-in, against a builder's commit carrying a `Decisions:`
   list and the review batched at a later tier, a knob `review-tier` choosing.
-- **Taken**: the knob, the GM's choice of develop-to-main as its start (461 T171, FR-012 as amended 2026-11-28); the plan gate
-  read at `builder` alone, `builder_tier` (461 T173).
+- **Rejected**: each builder's review always: the defects that reached develop were few and preventing them at each builder
+  would cost disproportionately more, the GM's reading of the classified findings, and he asked that where it runs be a
+  setting the process reviewer can tune (461 FR-012 as amended 2026-11-28, his words in 461's `request.md`).
+- **Taken**: the knob, starting at develop-to-main (461 T171); the plan gate read at `builder` alone, in `builder_tier`, for
+  the reason why.md gives (461 T173).
 - **Reopens**: the pre-review trial's measurements (`BUILDER_PRE_REVIEW`) moving the knob.
 
 ## The push past review-tier builder: owes nothing, or the batch's tier review (2026-11-29, 464 T09)
@@ -158,12 +206,20 @@
 - **Weighed**: the tier in force when a task is ticked, against the tier its brief was written at.
 - **Rejected**: the tier at the tick: the switch to `builder` refused 477 T307's promotion tick for a plan review its brief had
   told its builder not to ask, ruled a process fault (`ask:pre-review-switch-blocks-old-ticks`).
-- **Taken**: the brief's tier, in `builder_tier`, the task's last brief line read. T309's line had a brief line with no tier
-  recorded read as develop-to-main; its commit (f61cc77a1b) reads one by its time instead, develop-to-main before 477 T308's
-  brief (2026-12-09T14:48:38Z) and builder from it, since the ruling put the trial's start at the first brief line carrying
-  builder and a task briefed at builder still owes its section's review. A task no brief names, the session's own work, is
-  read at the tier in force (the same commit).
+- **Taken**: the brief's tier, in `builder_tier`, the task's last brief line read; a task no brief names, the session's own
+  work, read at the tier in force (its commit, f61cc77a1b).
 - **Reopens**: a task briefed twice across a switch judged by the wrong brief.
+
+## A brief line with no tier recorded: read as develop-to-main, or by its time (2026-12-09, 477 T309)
+
+- **Weighed**: every brief line written before briefs recorded a tier read as develop-to-main, as 477 T309's line had it,
+  against reading one by its time: develop-to-main before 477 T308's brief (2026-12-09T14:48:38Z), the first at builder, and
+  builder from it.
+- **Rejected**: all as develop-to-main: the tasks briefed at builder before briefs recorded a tier, 477 T308's the first,
+  would tick with no plan review, where the ruling puts the trial's start at the first brief carrying builder and holds a task
+  briefed at builder to its section's review, never waived wholesale (`ask:pre-review-switch-blocks-old-ticks`).
+- **Taken**: by its time, in `builder_tier`, for the reason why.md gives (f61cc77a1b).
+- **Reopens**: a brief line with no tier read on the wrong side of the switch's time.
 
 ## A tick's and a push's scope under review-tier builder: every ticked section, or what each task lands (2026-12-09, 477 T311, T317)
 

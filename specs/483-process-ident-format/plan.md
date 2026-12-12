@@ -79,17 +79,18 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 - `plan/09-t30-to-t32.md`
 - `plan/10-t34-to-t36.md`
 - `plan/12-t40-to-t41.md`
+- `plan/13-t42-to-t47.md`
+- `plan/14-t48.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-<!-- plan-archive: T39 to T39 moved to plan-done.md, 2026-12-12 (feature 375 FR-044) -->
-### T42 (<why: the finding or measurement that files it>)
+### T49 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T42 Approach (checklist part A)
+### T49 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -110,60 +111,14 @@ pilot.md (FR-034), a fail with the lesson it shows missing; no second trial iden
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-<!-- plan-archive: T43 to T45 moved to plan-done.md, 2026-12-12 (feature 375 FR-044) -->
-
-### T47 (process-format's second run on PLAN_REVIEWED_BEFORE_TICK, under 483 T40's trial: the last fix round)
-
-- **Approach**: fix round 2, the last of the stopping rule's two, on `docs/process/PLAN_REVIEWED_BEFORE_TICK/` - each of the
-  run's 15 findings (observed 2026-12-12, method: its verdict file) answered in `why.md`, `history.md` or `ident.json`, every
-  rule as `plan.rs`, `status.rs` and `tick/briefed.rs` and their tests behave (read 2026-12-12), every history reason from the
-  task line, plan decision, ruling or commit it names; `refs.json` regenerated last. No code changes.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the ident's files | n/a: docs | n/a | none | n/a |
-
-### T47 Approach (checklist part A)
-
-1. **The goal, in the world.** No map changes. A reader of the ident finds each rule's reason once, in the file whose job it is, each behavior the gate's tests assert stated, and each widening of a rule weighed in `history.md` from its source.
-2. **The constraints.** `docs/process/process-format.md`'s rules (483 T14, T29, T44) and its stopping rule (483 T31): this is the last fix round; `why_no_ids` keeps feature and task ids out of `why.md`; no file of the directory quotes the GM.
-3. **Where each comes from.** O: the run's verdict (the session's scratchpad `prbt-pf-verdict-2.md`) and its bundle; O: the code read (`plan.rs` `tier_review_owed_for`, `status.rs` `in_scope` and `removed_blocks`, `once.rs` `read`, `inside.rs`, `bundle.rs`, `tick/briefed.rs`); O: the tests `a_wording_only_section_is_named_and_a_missing_request_writes_no_bundle`, `a_ticked_task_named_in_an_open_task_s_heading_owns_none_of_its_section`, `a_withdrawn_task_s_removed_stub_holds_no_later_tick`, `a_withdrawn_form_box_whose_filled_block_was_removed_is_still_answered_for`, `a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks`; O: the task lines of 451 T141, T307, T359, T537, 461 T06, 477 T238, T384; O: 461's spec, FR-012 as amended 2026-11-28, and 464's FR-012; O: the commits f61cc77a1b, 2207da07bc, 22bfbec23c, 8a03954cd4, 92b096e834, 8900077c8b; O: the ruling `ask:pre-review-switch-blocks-old-ticks` as the bundle carries it.
-4. **Do they describe the world here?** Read in this tree on 2026-12-12, at 3b743b841a.
-5. **The order.** After 483 T45 (round 1); the session's decision quiz after it.
-6. **The exits.** Green: `make quick` clean, `check process-idents` among it. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `make process-refs IDENT=PLAN_REVIEWED_BEFORE_TICK` then `make quick`: clean, rc 0 (2026-12-12).
-10. **Before moving a constant.** n/a: no constant moves.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** A reader of the ident sees each rejected option's reason once, in `history.md`, and the four tested behaviors the run named stated in `why.md`.
-
-### T47 Decisions
-
-**Wording only.** The ident's files restate what the code and its tests already do, and history entries record decisions already landed (451 T141, T307 part 2, T359, T537, 477 T238, T309, T384); no rule's behavior changes.
-
-- Finding 1: the Rejected reason taken from 461 FR-012 as amended 2026-11-28 (the defects reaching develop few, their prevention at each builder disproportionate, the place a tunable setting); `why.md`'s `builder_tier` gives the knob's reason positively.
-- Finding 2: the tierless brief line is its own entry; its reason (a builder-briefed task still owes its review) moved to `why.md`'s `builder_tier`.
-- Finding 8: an entry each (read 2026-12-12, method: the code and commits named) - the withdrawn stub (451 T359 and its plan's D15b, commit 2207da07bc), built inside (451 T307 part 2, as `inside.rs` cites it, commit 22bfbec23c), and the splits' parts (451 T537, 477 T238, T384: the parts read as the whole by `once.rs`).
-- Finding 10: an `origin` batch and a push naming no batch have no develop-to-main snapshot batch, the one 464 FR-012 reviews; no source says why `staged-to-develop` owes nothing at the push (461 T173 names that tier's run, 464 T09 wired develop-to-main's alone), so `why.md` says it is unexplained.
-- Finding 12: stated as the code has it (`status.rs` `in_scope`): a task's own removed block is answered by its section's CLEAR verdict.
-- Finding 13: written without a task id, which `why_no_ids` keeps out of `why.md`.
-- Finding 15: `make guard-log GUARD=plan-gate` in the trigger backticked beside the escape token.
-
-**Found and left?** None.
-
-**Performance work?** No.
-
-**Decided by a measurement?** No.
-
-### T48 (<why: the finding or measurement that files it>)
+### T51 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T48 Approach (checklist part A)
+### T51 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

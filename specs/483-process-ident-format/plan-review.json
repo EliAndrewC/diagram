@@ -771,6 +771,74 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T47": {
+   "section_sha256": "4f19826ec0c821d205cd463790c833c07eecb00c968b8fd294c49d3e3a93250a",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T47-approach",
+     "summary": "Fix round 2, the last under the stopping rule (FR-033): each of run 2's 15 process-format findings answered in why.md, history.md or ident.json from the code, tests, task lines, rulings and commits named; refs.json regenerated; no code changes; then the one decision quiz.",
+     "class": "within",
+     "why": "The GM's 2026-12-12 direction: one more decision converted (T40), the test-derived check tried on it, evaluated by a single quiz; the stopping rule is FR-033's. Answering a run's findings in the ident's docs before that quiz is the trial as asked, and changes no behavior."
+    },
+    {
+     "id": "T47-not-wording-only",
+     "summary": "The section is not declared wording-only: new history.md entries and why.md statements are content.",
+     "class": "within",
+     "why": "A classification of the task for the tick, not a change to what was asked; it widens the review owed, never narrows the request."
+    },
+    {
+     "id": "finding-1",
+     "summary": "The Rejected reason for keeping review off the builder is taken from 461 FR-012 as amended 2026-11-28; why.md's builder_tier gives the knob's reason positively.",
+     "class": "within",
+     "why": "461 FR-012 (cited in full) carries the measured basis and 'a setting that should be tunable'; the reason is read from its source, as the GM's capture direction asks."
+    },
+    {
+     "id": "finding-2",
+     "summary": "The tierless brief line becomes its own history entry; its reason (a builder-briefed task still owes review) moves to why.md's builder_tier.",
+     "class": "within",
+     "why": "Each rule's reason once, in the file whose job it is - the GM's 2026-12-10 no-duplication note; matches the cited ruling's 'a task whose brief carried builder still owes its section's plan review'."
+    },
+    {
+     "id": "finding-8",
+     "summary": "Three history entries: the withdrawn task's removed stub (451 T359, its plan's D15b), built inside another's section (451 T307 part 2), the splits' parts (451 T537, 477 T238, T384).",
+     "class": "within",
+     "why": "Each widening weighed in history.md from its source, as the request's history.md direction asks; D15b is 451's plan's, not 483's, so its absence from 483's spec is expected."
+    },
+    {
+     "id": "finding-10",
+     "summary": "why.md states that no source explains why staged-to-develop owes nothing at the push (only develop-to-main's snapshot batch is reviewed, per 464 FR-012).",
+     "class": "within",
+     "why": "Stating a reason no source holds as unexplained, rather than inventing one, is faithful capture; the behavior is unchanged and works, so no defect is left (XIV)."
+    },
+    {
+     "id": "finding-12",
+     "summary": "A task's own removed block is stated as answered by its section's CLEAR verdict, as status.rs in_scope has it.",
+     "class": "within",
+     "why": "A tested behavior stated as the code has it; no rule changes."
+    },
+    {
+     "id": "finding-13",
+     "summary": "Written without a task id, as why_no_ids keeps them out of why.md.",
+     "class": "within",
+     "why": "Follows the GM's 2026-12-10 note on ids duplicating history.md, as process-format encodes it."
+    },
+    {
+     "id": "finding-15",
+     "summary": "make guard-log GUARD=plan-gate backticked beside the escape token in the trigger.",
+     "class": "within",
+     "why": "Formatting only."
+    },
+    {
+     "id": "found-and-left-builder-done",
+     "summary": "make builder-done accepting a wording-only section whose tree changes non-record files is not fixed here; filed as T49, landing before T19.",
+     "class": "within",
+     "why": "The GM's request asks nothing of builder-done; the defect is filed and scheduled, not dropped, and leaving it out of a docs fix round narrows nothing that was asked of T47."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "block_reviews": [
@@ -4019,6 +4087,166 @@
      "why": "These are the project's standing exits. They narrow nothing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T47 (process-format's second run on PLAN_REVIEWED_BEFORE_TICK, under 483 T40's trial: the last fix round)",
+    "### T47 Approach (checklist part A)",
+    "### T47 Decisions"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T47-approach",
+     "summary": "Fix round 2, the last under the stopping rule (FR-033): each of run 2's 15 process-format findings answered in why.md, history.md or ident.json from the code, tests, task lines, rulings and commits named; refs.json regenerated; no code changes; then the one decision quiz.",
+     "class": "within",
+     "why": "The GM's 2026-12-12 direction: one more decision converted (T40), the test-derived check tried on it, evaluated by a single quiz; the stopping rule is FR-033's. Answering a run's findings in the ident's docs before that quiz is the trial as asked, and changes no behavior."
+    },
+    {
+     "id": "T47-not-wording-only",
+     "summary": "The section is not declared wording-only: new history.md entries and why.md statements are content.",
+     "class": "within",
+     "why": "A classification of the task for the tick, not a change to what was asked; it widens the review owed, never narrows the request."
+    },
+    {
+     "id": "finding-1",
+     "summary": "The Rejected reason for keeping review off the builder is taken from 461 FR-012 as amended 2026-11-28; why.md's builder_tier gives the knob's reason positively.",
+     "class": "within",
+     "why": "461 FR-012 (cited in full) carries the measured basis and 'a setting that should be tunable'; the reason is read from its source, as the GM's capture direction asks."
+    },
+    {
+     "id": "finding-2",
+     "summary": "The tierless brief line becomes its own history entry; its reason (a builder-briefed task still owes review) moves to why.md's builder_tier.",
+     "class": "within",
+     "why": "Each rule's reason once, in the file whose job it is - the GM's 2026-12-10 no-duplication note; matches the cited ruling's 'a task whose brief carried builder still owes its section's plan review'."
+    },
+    {
+     "id": "finding-8",
+     "summary": "Three history entries: the withdrawn task's removed stub (451 T359, its plan's D15b), built inside another's section (451 T307 part 2), the splits' parts (451 T537, 477 T238, T384).",
+     "class": "within",
+     "why": "Each widening weighed in history.md from its source, as the request's history.md direction asks; D15b is 451's plan's, not 483's, so its absence from 483's spec is expected."
+    },
+    {
+     "id": "finding-10",
+     "summary": "why.md states that no source explains why staged-to-develop owes nothing at the push (only develop-to-main's snapshot batch is reviewed, per 464 FR-012).",
+     "class": "within",
+     "why": "Stating a reason no source holds as unexplained, rather than inventing one, is faithful capture; the behavior is unchanged and works, so no defect is left (XIV)."
+    },
+    {
+     "id": "finding-12",
+     "summary": "A task's own removed block is stated as answered by its section's CLEAR verdict, as status.rs in_scope has it.",
+     "class": "within",
+     "why": "A tested behavior stated as the code has it; no rule changes."
+    },
+    {
+     "id": "finding-13",
+     "summary": "Written without a task id, as why_no_ids keeps them out of why.md.",
+     "class": "within",
+     "why": "Follows the GM's 2026-12-10 note on ids duplicating history.md, as process-format encodes it."
+    },
+    {
+     "id": "finding-15",
+     "summary": "make guard-log GUARD=plan-gate backticked beside the escape token in the trigger.",
+     "class": "within",
+     "why": "Formatting only."
+    },
+    {
+     "id": "found-and-left-builder-done",
+     "summary": "make builder-done accepting a wording-only section whose tree changes non-record files is not fixed here; filed as T49, landing before T19.",
+     "class": "within",
+     "why": "The GM's request asks nothing of builder-done; the defect is filed and scheduled, not dropped, and leaving it out of a docs fix round narrows nothing that was asked of T47."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-12",
+   "blocks": [
+    "### T47 (process-format's second run on PLAN_REVIEWED_BEFORE_TICK, under 483 T40's trial: the last fix round)",
+    "### T47 Approach (checklist part A)",
+    "### T47 Decisions"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T47-scope",
+     "summary": "Edit the trial ident PLAN_REVIEWED_BEFORE_TICK's files to answer all 15 findings of process-format's run 2",
+     "class": "within",
+     "why": "The GM on 2026-12-12 asked for the cheaper process (process-format with its test-derived check) to be tried on one more decision and judged by one quiz ('let me know how that next trial goes on one additional process decision'); FR-035 excepts the trial ident from FR-001's hold. Every finding is answered, none set aside."
+    },
+    {
+     "id": "T47-last-round",
+     "summary": "This is fix round 2, the last the stopping rule allows; the decision quiz follows (item 5)",
+     "class": "within",
+     "why": "FR-033 sets the stopping rule from the GM's 2026-12-12 concern that process-format was not converging; the order (fix, then one quiz) is the GM's 'evaluated by a single quiz'."
+    },
+    {
+     "id": "T47-docs-only",
+     "summary": "No code changes: each rule is stated as plan.rs, status.rs, tick/briefed.rs and their tests behave; history reasons come from named task lines, decisions, rulings and commits",
+     "class": "within",
+     "why": "The task documents a decision; nothing in the request asks for the gate's behavior to change. Stating the rule as the code has it is what the GM's quiz goal ('conveys enough ... to not be misunderstood') needs."
+    },
+    {
+     "id": "T47-not-wording-only",
+     "summary": "The task is classed as content, not wording-only (after lane-427's refusal, r466)",
+     "class": "within",
+     "why": "A classification of the change's kind for the tick; narrows nothing asked."
+    },
+    {
+     "id": "T47-constraints",
+     "summary": "No GM quote in the directory; no feature or task id in why.md (why_no_ids); process-format.md's rules apply",
+     "class": "within",
+     "why": "FR-015, FR-021 and FR-027/FR-032 as asked by the GM's reviews of 2026-12-09 to 12-11."
+    },
+    {
+     "id": "Finding-1",
+     "summary": "The builder-tier option's Rejected reason taken from 461 FR-012 as amended 2026-11-28 (defects reaching develop few, prevention at each builder disproportionate, the place a tunable setting); why.md's builder_tier gives the knob's reason positively",
+     "class": "within",
+     "why": "Read against 461 FR-012 as the bundle carries it: the measured basis (of 17 code-changing findings, the wrong case occurred in 3, a dependent changed in 3, a few lines each), 'defer the review until the actual landing' and 'a setting that should be tunable' support the paraphrase; FR-020's Rejected label and FR-021 placement as asked."
+    },
+    {
+     "id": "Finding-2",
+     "summary": "The tierless brief line gets its own history entry; its reason (a builder-briefed task still owes its review) moves to why.md builder_tier",
+     "class": "within",
+     "why": "Matches the ruling ask:pre-review-switch-blocks-old-ticks as the bundle carries it (a brief with none before the switch is baseline-side; a builder-briefed task still owes its section's plan review). Decision weighed in history.md, reason in why.md, per FR-013/FR-021."
+    },
+    {
+     "id": "Finding-8",
+     "summary": "Three new history entries: the withdrawn stub (451 T359, its plan's D15b, 2207da07bc), built inside (451 T307 part 2, 22bfbec23c), the splits' parts (451 T537, 477 T238, T384)",
+     "class": "within",
+     "why": "History records decisions weighed with their sources (FR-013, FR-020) and the GM's 2026-12-11 aim that history teach future sessions what they need. The cited sources are not in the bundle and were not verified here."
+    },
+    {
+     "id": "Finding-10",
+     "summary": "why.md says it is unexplained why the staged-to-develop review tier owes nothing at the push (origin batches and batchless pushes have no develop-to-main snapshot batch)",
+     "class": "within",
+     "why": "Says what the code does and claims no reason it cannot source; no code change is asked of 483. Caveat: 461 FR-012 says the review 'runs at the tier review-tier names' and, under origin, 'either value but builder runs the review at that landing', so a reason may be in that text. And if no staged-to-develop review runs ANYWHERE (the block's 'T173 names that tier's run, T09 wired develop-to-main's alone'), that is a wrong outcome for the knob's value and belongs under Found and left. The bundle cannot settle which; it is not a narrowing of 483's request either way."
+    },
+    {
+     "id": "Finding-12",
+     "summary": "A task's own removed block stated as answered by its section's CLEAR verdict, as status.rs in_scope has it",
+     "class": "within",
+     "why": "States the tested behavior as it is; no change of behavior asked."
+    },
+    {
+     "id": "Finding-13",
+     "summary": "The text rewritten without a task id",
+     "class": "within",
+     "why": "FR-021 / why_no_ids, as asked."
+    },
+    {
+     "id": "Finding-15",
+     "summary": "make guard-log GUARD=plan-gate backticked beside the escape token in the trigger",
+     "class": "within",
+     "why": "FR-026's backtick standard; format only."
+    },
+    {
+     "id": "Found-and-left-T49",
+     "summary": "make builder-done accepts a section declared wording-only whose tree changes non-record files; only make tick refuses at the lane. Not fixed here; filed as T49, landing before T19",
+     "class": "within",
+     "why": "Nothing in the GM's request for 483 concerns builder-done's wording-only check. It is a real tooling defect: a check that passes work it should refuse, caught one step later. It is disclosed, filed and ordered rather than left. Leaving it out of a docs task narrows nothing that was asked."
+    }
+   ]
   }
  ],
  "blocks": {
@@ -4402,6 +4630,24 @@
   },
   "### T45 Decisions": {
    "sha256": "c46310b55c6dbe4a320668908a136011f1bdd09abf5c8546f9bd2ce7cb3421e5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T47 (process-format's second run on PLAN_REVIEWED_BEFORE_TICK, under 483 T40's trial: the last fix round)": {
+   "sha256": "fdd1cf319cc7c655674dabce05aa9a4bcf87d55780722aefc9637f41864f102e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T47 Approach (checklist part A)": {
+   "sha256": "f3447bbb7c2959eeb40b06622226c5c2b8c9ec67e6057c459e30f5df48e3785b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-12",
+   "declared": "spec-fidelity"
+  },
+  "### T47 Decisions": {
+   "sha256": "e91314da2c1192c13fdc33f1501585cb3add5ff07bb933706c3aed4581107467",
    "verdict": "CLEAR",
    "reviewed": "2026-12-12",
    "declared": "spec-fidelity"
